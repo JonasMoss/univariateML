@@ -551,3 +551,8 @@ public import UnivariateML.Family.D7CMB
 public import UnivariateML.Family.D7DGamma
 public import UnivariateML.Generic.D7SecondOrder
 public import UnivariateML.Generic.D7Trace
+public import UnivariateML.Family.AE13GED
+public import UnivariateML.Family.AE13Huber
+public import UnivariateML.Family.AE13SGED
+public import UnivariateML.Generic.AE13Counts
+public import UnivariateML.Generic.AE13Power
