@@ -158,7 +158,7 @@ paralogis,all free,UnivariateML.BurrFree.paralogistic_two_level_tie,dev/lean/Uni
       let f := fun p : ℝ × ℝ ↦ Paralogistic.logLik x p.1 p.2
       ∃ p ∈ Weibull.domain, ∃ q ∈ Weibull.domain,
         p.1 < 1/10000 ∧ 1/10000 < q.1 ∧
-        IsMaxOn f Weibull.domain p ∧ IsMaxOn f Weibull.domain q",Proves at least two maximizers in the source family. Exact cardinality and uniqueness of the crossing remain open.,,,"{""uniqueness"":""full""}"
+        IsMaxOn f Weibull.domain p ∧ IsMaxOn f Weibull.domain q",Proves at least two maximizers in the source family. Exact cardinality and uniqueness of the crossing remain open.,,,"{""uniqueness"":""partial""}"
 invparalogis,all free,UnivariateML.BurrFree.inverse_paralogistic_two_level_tie,dev/lean/UnivariateML/Family/BurrFree.lean,2000,The reciprocal two-level family includes an exact sample at which global maximizers exist on both sides of shape 1/10000.,":
     ∃ K ∈ Ioo (7/5 : ℝ) (8/5),
       let x : Fin 10000 → ℝ := fun i ↦ if i = 0 then 1 else exp (-(100000000*K))

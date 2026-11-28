@@ -230,7 +230,7 @@ bnbinom,alpha+beta,UnivariateML.Discrete3BNBinom.held_alpha_beta,dev/lean/Univar
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∃! r, r ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLikelihood x t a b) (Ioi 0) r",Scoped result,,Both beta-prior shapes are positive and fixed.,"{""criterion"":""partial"",""uniqueness"":""full""}"
 bnbinom,all free,UnivariateML.Discrete3BNBinom.logLikelihood_swap,dev/lean/UnivariateML/Family/Discrete3BNBinom.lean,990,Swapping size and beta preserves the entire log likelihood.,"{n : ℕ} (x : Fin n → ℕ) (r a b : ℝ) :
-    logLikelihood x r a b = logLikelihood x b a r",Scoped result,,The symmetry yields the second held-alpha scalar result.,"{""uniqueness"":""full""}"
+    logLikelihood x r a b = logLikelihood x b a r",Scoped result,,The symmetry yields the second held-alpha scalar result.,"{""uniqueness"":""partial""}"
 bnbinom,alpha+size,UnivariateML.Discrete3BNBinom.held_alpha_size,dev/lean/UnivariateML/Family/Discrete3BNBinom.lean,1002,Free beta has a unique positive maximizer on a positive sample.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℕ} (hx : ∃ i, 0 < x i)
     {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     ∃! b, b ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLikelihood x r a t) (Ioi 0) b",Scoped result,,Alpha and size are positive and fixed.,"{""criterion"":""partial"",""uniqueness"":""full""}"

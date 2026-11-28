@@ -30,7 +30,7 @@ bbinom,size,UnivariateML.Base8bBBinom.held_size_criterion,dev/lean/UnivariateML/
       m = 0 ∨
       (m = 1 ∧ (∃ i, x i = 0) ∧ ∃ i, x i = 1) ∨
       (2 ≤ m ∧ (∃ i, 0 < x i ∧ x i < m) ∧
-        (m : ℝ) * proportion m x * (1 - proportion m x) < variance x)",,,Atlas target criterion.,"{""criterion"":""full""}"
+        (m : ℝ) * proportion m x * (1 - proportion m x) < variance x)",,,Atlas target criterion.,"{""criterion"":""partial""}"
 bbinom,size,UnivariateML.Base8bBBinom.held_size_failure,dev/lean/UnivariateML/Family/Base8bBBinom.lean,2615,"Joins the strictly excluded binomial, point-mass and mixed-endpoint heights at size at least two, with recovering likelihood paths for all branches.","theorem held_size_failure {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n)
     (x : Fin n → ℕ) (hx : ∀ i, x i ≤ m) :
     let L := fun q : ℝ × ℝ ↦ logLik m x q.1 q.2
@@ -49,7 +49,7 @@ bbinom,size,UnivariateML.Base8bBBinom.held_size_failure,dev/lean/UnivariateML/Fa
       let p := proportion 1 y
       let B := binomialLogLik 1 y p
       Excluded B ∧
-        Tendsto (fun s : ℝ ↦ logLik m x (p*s) ((1-p)*s)) (𝓝[>] 0) (𝓝 B))",,,Atlas target failure.,"{""failure"":""full"",""limit:2"":""full""}"
+        Tendsto (fun s : ℝ ↦ logLik m x (p*s) ((1-p)*s)) (𝓝[>] 0) (𝓝 B))",,,Atlas target failure.,"{""failure"":""partial"",""limit:2"":""full""}"
 cmb,all free,UnivariateML.Base8bCMB.all_free_pair_failure,dev/lean/UnivariateML/Family/Base8bCMB.lean,166,The capped likelihood supremum is the saturated pair height for the two exceptional histograms. A mixed binary fit attains that height at size one while larger adjacent faces tie it.,"theorem all_free_pair_failure {n B l u : ℕ} (hn : 0 < n) (huB : u ≤ B)
     (x : Fin n → ℕ) (hx : ∀ i, x i = l ∨ x i = u) (hlu : l < u)
     (hl : ∃ i, x i = l) (hu : ∃ i, x i = u) (he : l = 0 ∨ u = l+1) :

@@ -28,7 +28,7 @@ invparalogis,all free,UnivariateML.TiesParalogistic.reciprocal_joint_maximizers,
         (fun q : ℝ × ℝ ↦ InvParalogistic.logLik x q.1 q.2) Weibull.domain p}
       {p ∈ Weibull.domain | IsMaxOn
         (fun q : ℝ × ℝ ↦ Paralogistic.logLik (Transfer.reciprocal x) q.1 q.2)
-        Weibull.domain p}",,,The shape is preserved and scale is inverted. The theorem also applies when both maximizing sets are empty.,"{""uniqueness"":""full""}"
+        Weibull.domain p}",,,The shape is preserved and scale is inverted. The theorem also applies when both maximizing sets are empty.,"{""uniqueness"":""partial""}"
 invparalogis,scale,UnivariateML.TiesParalogistic.reciprocal_held_scale_maximizers,dev/lean/UnivariateML/Family/TiesParalogistic.lean,51,Reciprocal data and reciprocal held scale preserve the complete maximizing set of shapes.,"{n : ℕ} {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) {s : ℝ} (_hs : 0 < s) :
     {a ∈ Ioi 0 | IsMaxOn (fun b ↦ InvParalogistic.logLik x b s) (Ioi 0) a} =
@@ -49,7 +49,7 @@ paralogis,all free,UnivariateML.TiesParalogisticJoint.joint_global_tie,dev/lean/
       let x : Fin 10000 → ℝ := fun i ↦ if i = 0 then 1 else exp (100000000 * K)
       ∃ p q : ℝ × ℝ, p.1 < 1 / 10000 ∧ 1 / 10000 < q.1 ∧
         {v ∈ Weibull.domain | IsMaxOn (fun b : ℝ × ℝ ↦
-          Paralogistic.logLik x b.1 b.2) Weibull.domain v} = {p, q}",,,The complete maximizing set is a pair whose shapes straddle 1/10000.,"{""uniqueness"":""full""}"
+          Paralogistic.logLik x b.1 b.2) Weibull.domain v} = {p, q}",,,The complete maximizing set is a pair whose shapes straddle 1/10000.,"{""uniqueness"":""partial""}"
 invparalogis,all free,UnivariateML.TiesParalogisticJoint.inverse_joint_global_tie,dev/lean/UnivariateML/Family/TiesParalogisticJoint.lean,1176,The reciprocal all-free sample has exactly two global maximizers at its unique crossing.,":
     ∃! K, K ∈ Ioo (7 / 5 : ℝ) (8 / 5) ∧
       let x : Fin 10000 → ℝ := fun i ↦ if i = 0 then 1 else exp (-(100000000 * K))
