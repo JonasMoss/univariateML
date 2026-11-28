@@ -540,3 +540,8 @@ public import UnivariateML.Generic.TL3CriticalBox
 public import UnivariateML.Family.GT3FellerPareto
 public import UnivariateML.Family.GT3GeneralizedGamma
 public import UnivariateML.Family.GT3TransformedGamma
+public import UnivariateML.Family.MC1Burr
+public import UnivariateML.Family.MC1GPD
+public import UnivariateML.Family.MC1Ged
+public import UnivariateML.Family.MC1Huber
+public import UnivariateML.Family.MC1SN
