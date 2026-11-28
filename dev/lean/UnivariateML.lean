@@ -537,3 +537,6 @@ public import UnivariateML.Family.TL3HeldLambda
 public import UnivariateML.Family.TL3HeldMu
 public import UnivariateML.Family.TL3HeldScaleUnique
 public import UnivariateML.Generic.TL3CriticalBox
+public import UnivariateML.Family.GT3FellerPareto
+public import UnivariateML.Family.GT3GeneralizedGamma
+public import UnivariateML.Family.GT3TransformedGamma
