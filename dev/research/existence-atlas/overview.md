@@ -171,17 +171,17 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ged | nu | lean (iff) | lean (exact) | lean (exact) |
 | ged | nu+sd | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | all free | lean (iff) | lean (exact) | lean (exact) |
-| genbeta | scale+shape1 | lean (iff) | written (exact) · partial Lean | written (exact) |
+| genbeta | scale+shape1 | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | genbeta | scale+shape1+shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | scale+shape1+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | scale+shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | scale+shape3 | lean (iff) | lean (exact) | lean (exact) |
-| genbeta | shape1 | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| genbeta | shape1 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | shape1+shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | shape1+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
-| genbeta | shape3 | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| genbeta | shape3 | lean (iff) | lean (exact) | lean (exact) |
 | gengamma | Q | lean (iff) | lean (exact) | lean (exact) |
 | gengamma | Q+mu | lean (iff) | lean (exact) | lean (exact) |
 | gengamma | Q+sigma | lean (iff) | lean (exact) | lean (exact) |
@@ -477,9 +477,9 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | sd | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| genbeta | scale | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| genbeta | scale+shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
-| genbeta | shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
+| genbeta | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| genbeta | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
+| genbeta | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | gengamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | gengamma | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
