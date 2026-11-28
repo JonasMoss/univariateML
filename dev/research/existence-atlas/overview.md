@@ -47,17 +47,16 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 87 families, 520 regimes.
 
-### All three questions proved (370)
+### All three questions proved (355)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
 | bbinom | alpha+size | lean (iff) | lean (exact) | lean (exact) |
 | bbinom | beta | lean (iff) | lean (exact) | lean (exact) |
 | bbinom | beta+size | lean (iff) | lean (exact) | lean (exact) |
-| beta | all free | lean (iff) | lean (exact) | lean (exact) |
 | beta | shape1 | lean (iff) | lean (exact) | lean (exact) |
 | beta | shape2 | lean (iff) | lean (exact) | lean (exact) |
-| betapr | scale | lean (iff) | lean (exact) | lean (exact) |
+| betapr | scale | written (iff) · partial Lean | written (exact) · partial Lean | lean (exact) |
 | betapr | scale+shape1 | lean (iff) | lean (exact) | lean (exact) |
 | betapr | scale+shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | betapr | scale+shape2 | lean (iff) | lean (exact) | lean (exact) |
@@ -66,22 +65,17 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bhatt | a+mu | lean (iff) | lean (exact) | lean (exact) |
 | bhatt | a+mu+sigma | lean (iff) | lean (exact) | lean (exact) |
 | bhatt | a+sigma | lean (iff) | lean (exact) | lean (exact) |
-| binom | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
-| binom | prob | lean (iff) | lean (exact) | lean (exact) |
+| binom | all free | lean (iff) | cited (exact) · partial Lean | written (exact) · partial Lean |
+| binom | prob | written (iff) · partial Lean | written (exact) · partial Lean | written (exact) · partial Lean |
 | binom | prob+size | lean (iff) | lean (exact) | lean (exact) |
-| binom | size | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | alpha+beta | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | alpha+beta+size | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | alpha+size | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | beta+size | lean (iff) | lean (exact) | lean (exact) |
-| burr | scale | lean (iff) | lean (exact) | lean (exact) |
 | burr | scale+shape1 | lean (iff) | lean (exact) | lean (exact) |
 | burr | scale+shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | burr | scale+shape2 | lean (iff) | lean (exact) | lean (exact) |
-| burr | shape1 | lean (iff) | lean (exact) | lean (exact) |
 | burr | shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
-| cauchy | all free | lean (iff) | lean (exact) | lean (exact) |
-| cauchy | location | lean (iff) | lean (exact) | lean (exact) |
 | cauchy | location+scale | lean (iff) | lean (exact) | lean (exact) |
 | cmb | nu+prob | lean (iff) | lean (exact) | lean (exact) |
 | cmb | nu+prob+size | lean (iff) | lean (exact) | lean (exact) |
@@ -93,14 +87,11 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | cmp | lambda | lean (iff) | lean (exact) | lean (exact) |
 | cmp | lambda+nu | lean (iff) | lean (exact) | lean (exact) |
 | cmp | nu | lean (iff) | lean (exact) | lean (exact) |
-| dblpareto | all free | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | left_rate | written (iff) · partial Lean | lean (exact) | lean (exact) |
-| dblpareto | left_rate+right_rate | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | left_rate+right_rate+scale | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | left_rate+scale | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | right_rate | written (iff) · partial Lean | lean (exact) | lean (exact) |
 | dblpareto | right_rate+scale | lean (iff) | lean (exact) | lean (exact) |
-| dblpareto | scale | lean (iff) | lean (exact) | lean (exact) |
 | dgamma | rate | lean (iff) | lean (exact) | lean (exact) |
 | dgamma | rate+shape | lean (iff) | lean (exact) | lean (exact) |
 | dgamma | shape | lean (iff) | lean (exact) | lean (exact) |
@@ -117,7 +108,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | dunif | max+min | lean (iff) | lean (exact) | lean (exact) |
 | dunif | min | lean (iff) | lean (exact) | lean (exact) |
 | dweibull | all free | lean (iff) | lean (exact) | lean (exact) |
-| dweibull | shape1 | lean (iff) | lean (exact) | lean (exact) |
+| dweibull | shape1 | written (iff) · partial Lean | lean (exact) | written (exact) · partial Lean |
 | dweibull | shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | dweibull | shape2 | lean (iff) | lean (exact) | lean (exact) |
 | emg | lambda+mu+sigma | lean (iff) | lean (exact) | lean (exact) |
@@ -130,11 +121,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | expweibull | scale+shape | lean (iff) | lean (exact) | lean (exact) |
 | expweibull | shape | lean (iff) | lean (exact) | lean (exact) |
 | fatigue | all free | lean (iff) | lean (exact) | lean (exact) |
-| fatigue | beta+mu | lean (iff) | lean (exact) | lean (exact) |
-| fatigue | mu | lean (iff) | lean (exact) | lean (exact) |
-| foldnorm | mu | lean (iff) | lean (exact) | lean (exact) |
+| foldnorm | mu | written (iff) · partial Lean | lean (exact) | lean (exact) |
 | foldnorm | mu+sigma | lean (iff) | lean (exact) | lean (exact) |
-| foldnorm | sigma | lean (iff) | lean (exact) | lean (exact) |
 | fpareto | all free | lean (iff) | lean (exact) | lean (exact) |
 | fpareto | min+scale+shape1+shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | fpareto | min+scale+shape2 | lean (iff) | lean (exact) | lean (exact) |
@@ -153,22 +141,20 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | fpareto | shape2 | lean (iff) | lean (exact) | lean (exact) |
 | fpareto | shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | fpareto | shape3 | lean (iff) | lean (exact) | lean (exact) |
-| frechet | lambda | lean (iff) | lean (exact) | lean (exact) |
 | frechet | lambda+mu | lean (iff) | lean (exact) | lean (exact) |
 | frechet | lambda+mu+sigma | lean (iff) | lean (exact) | lean (exact) |
 | frechet | lambda+sigma | lean (iff) | lean (exact) | lean (exact) |
 | frechet | mu | lean (iff) | lean (exact) | lean (exact) |
 | frechet | mu+sigma | lean (iff) | lean (exact) | lean (exact) |
-| gamma | all free | lean (iff) | lean (exact) | lean (exact) |
+| gamma | all free | written (iff) · partial Lean | lean (exact) | lean (exact) |
 | gamma | scale | lean (iff) | lean (exact) | lean (exact) |
 | gamma | shape | lean (iff) | lean (exact) | lean (exact) |
 | gb2 | scale+shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | gb2 | scale+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | gb2 | scale+shape2+shape3 | lean (iff) | lean (exact) | lean (exact) |
 | gb2 | shape1+shape3 | lean (iff) | lean (exact) | lean (exact) |
-| ged | mean+nu | lean (iff) | lean (exact) | lean (exact) |
 | ged | mean+nu+sd | lean (iff) | lean (exact) | lean (exact) |
-| ged | nu | lean (iff) | lean (exact) | lean (exact) |
+| ged | nu | written (iff) · partial Lean | lean (exact) | lean (exact) |
 | ged | nu+sd | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | genbeta | scale+shape1 | lean (iff) | written (exact) · partial Lean | written (exact) |
@@ -187,9 +173,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gengamma | Q+sigma | lean (iff) | lean (exact) | lean (exact) |
 | geom | all free | lean (iff) | lean (exact) | lean (exact) |
 | geom | prob | lean (iff) | lean (exact) | lean (exact) |
-| gev | xi | lean (iff) | lean (exact) | lean (exact) |
-| gompertz | all free | lean (iff) | lean (exact) | lean (exact) |
-| gompertz | a | lean (iff) | lean (exact) | lean (exact) |
+| gev | xi | written (iff) · partial Lean | written (exact) · partial Lean | lean (exact) |
+| gompertz | a | written (iff) · partial Lean | lean (exact) | written (exact) · partial Lean |
 | gompertz | a+b | lean (iff) | lean (exact) | lean (exact) |
 | gompertz | b | lean (iff) | lean (exact) | lean (exact) |
 | gpd | all free | lean (iff) | lean (exact) | lean (exact) |
@@ -422,7 +407,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (145)
+### Criterion proved, uniqueness open (147)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -442,9 +427,11 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | burr | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | burr | shape2 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |
+| cauchy | all free | lean (iff) | unproved (exact) · partial Lean | unproved (exact) · partial Lean |
+| cauchy | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | cmb | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | cmb | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| dblpareto | left_rate+right_rate | lean (iff) | lean (exact) | unproved (exact) · partial Lean |
 | dgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | lambda | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -572,16 +559,29 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | trgamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | trgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 
-### Criterion and cardinality proved, failure classification open (1)
+### Criterion and cardinality proved, failure classification open (4)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
+| dblpareto | scale | lean (iff) | unproved (exact) · partial Lean | lean (exact) |
+| frechet | lambda | written (iff) · partial Lean | unproved (exact) · partial Lean | lean (exact) |
+| gompertz | all free | written (iff) · partial Lean | unproved (exact) · partial Lean | written (exact) · partial Lean |
 | hcauchy | all free | lean (iff) | unproved (exact) · partial Lean | written (exact) · partial Lean |
 
-### Criterion open (4)
+### Criterion open (14)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
+| beta | all free | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
+| binom | size | unproved (iff) · partial Lean | lean (exact) | unproved (exact) · partial Lean |
+| burr | scale | unproved (iff) · partial Lean | unproved (exact) · partial Lean | lean (exact) |
+| burr | shape1 | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
+| cauchy | location | unproved (iff) · partial Lean | written (exact) · partial Lean | lean (exact) |
+| dblpareto | all free | unproved (iff) · partial Lean | unproved (exact) · partial Lean | lean (exact) |
+| fatigue | beta+mu | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
+| fatigue | mu | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
+| foldnorm | sigma | unproved (iff) · partial Lean | unproved (exact) · partial Lean | unproved (exact) · partial Lean |
+| ged | mean+nu | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
 | huber | epsilon | unproved (iff) · partial Lean | lean (exact) | unproved (exact) · partial Lean |
 | huber | epsilon+mu | unproved (iff) · partial Lean | lean (exact) | lean (exact) |
 | hyper | N+k | unproved (iff) · partial Lean | lean (exact) | unproved (exact) · partial Lean |
