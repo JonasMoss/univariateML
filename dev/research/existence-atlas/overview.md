@@ -465,8 +465,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | fatigue | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | foldnorm | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | fpareto | min | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| fpareto | min+shape1 | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| fpareto | min+shape3 | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| fpareto | min+shape1 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| fpareto | min+shape3 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | scale+shape2+shape3 | lean (iff) | lean (exact) | lean (one-sided) |
 | frechet | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | frechet | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -480,7 +480,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | genbeta | scale | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | genbeta | scale+shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
 | genbeta | shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
-| gengamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| gengamma | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gengamma | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -504,7 +504,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | invpareto | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| invtrgamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| invtrgamma | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | invtrgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | lomax | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
@@ -573,7 +573,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | lambda+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | mu | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) |
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| trgamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| trgamma | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 
 ### Criterion and cardinality proved, failure classification open (1)

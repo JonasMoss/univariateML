@@ -3,7 +3,7 @@ fpareto,min,UnivariateML.GT3FellerPareto.likelihood_chart,dev/lean/UnivariateML/
     (hx : ∀ i, threshold < x i) (v a p q : ℝ) :
     ShapeFacesFellerPareto.logLikelihood x threshold a (exp v) (p, q) +
         ∑ i, log (x i - threshold) =
-      ∑ i, GBTGB2.logDensity v a p q (log (x i - threshold))",Coordinate chart,,,
+      ∑ i, GBTGB2.logDensity v a p q (log (x i - threshold))",Coordinate chart,,,""
 fpareto,min+shape1,UnivariateML.GT3FellerPareto.shape1_criterion,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,54,A finite stationary value reaching both optimized faces is equivalent to attainment. Constant excesses are unbounded.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
     (_hx : ∀ i, threshold < x i) {q : ℝ}
     (hq : 0 < q) :
@@ -16,10 +16,10 @@ fpareto,min+shape1,UnivariateML.GT3FellerPareto.shape1_criterion,dev/lean/Univar
         ∃ a > 0, ∃ m, (∀ b > 0, ∀ t, gammaFace y' q b t ≤ gammaFace y' q a m) ∧
           ((∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
             ∃ z ∈ heldDomain, HasFDerivAt (𝕜 := ℝ) F 0 z ∧
-              -1 - log (y j - Gamma.avg y) ≤ F z ∧ gammaFace y' q a m ≤ F z))",Criterion,,,
+              -1 - log (y j - Gamma.avg y) ≤ F z ∧ gammaFace y' q a m ≤ F z))",Criterion,,,"{""criterion"":""full""}"
 fpareto,min+shape1,UnivariateML.GT3FellerPareto.shape1_failure,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,70,Joint limits on positive likelihood superlevels give the inverse transformed-gamma and upper-cutoff power faces. Constant excesses concentrate.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
     (_hx : ∀ i, threshold < x i) {q : ℝ} (hq : 0 < q) :
-    GB2CJoined.HeldFailure (fun i ↦ -(log (x i - threshold))) q",Failure,,,
+    GB2CJoined.HeldFailure (fun i ↦ -(log (x i - threshold))) q",Failure,,,"{""failure"":""full""}"
 fpareto,min+shape3,UnivariateML.GT3FellerPareto.shape3_criterion,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,76,A finite stationary value reaching both optimized faces is equivalent to attainment. Constant excesses are unbounded.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
     (_hx : ∀ i, threshold < x i) {p : ℝ}
     (hp : 0 < p) :
@@ -31,16 +31,16 @@ fpareto,min+shape3,UnivariateML.GT3FellerPareto.shape3_criterion,dev/lean/Univar
         ∃ a > 0, ∃ m, (∀ b > 0, ∀ t, gammaFace y p b t ≤ gammaFace y p a m) ∧
           ((∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
             ∃ z ∈ heldDomain, HasFDerivAt (𝕜 := ℝ) F 0 z ∧
-              -1 - log (Gamma.avg y - y j) ≤ F z ∧ gammaFace y p a m ≤ F z))",Criterion,,,
+              -1 - log (Gamma.avg y - y j) ≤ F z ∧ gammaFace y p a m ≤ F z))",Criterion,,,"{""criterion"":""full""}"
 fpareto,min+shape3,UnivariateML.GT3FellerPareto.shape3_failure,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,91,Joint limits on positive likelihood superlevels give the transformed-gamma and lower-cutoff Pareto faces. Constant excesses concentrate.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
     (_hx : ∀ i, threshold < x i) {p : ℝ} (hp : 0 < p) :
-    GB2CJoined.HeldFailure (fun i ↦ log (x i - threshold)) p",Failure,,,
+    GB2CJoined.HeldFailure (fun i ↦ log (x i - threshold)) p",Failure,,,"{""failure"":""full""}"
 fpareto,min,UnivariateML.GT3FellerPareto.min_exponential_cost_at_observation,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,227,The square-root cost for optimized exponential faces on logs reaches its minimum at a sample log excess.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (threshold : ℝ) (_hx : ∀ i, threshold < x i) :
     let y := fun i ↦ log (x i - threshold)
     let C := fun m ↦ sqrt ((∑ i, max (m - y i) 0) / n) +
       sqrt ((∑ i, max (y i - m) 0) / n)
-    ∃ j, ∀ m, C (y j) ≤ C m","Criterion, exponential face optimization",,,
+    ∃ j, ∀ m, C (y j) ≤ C m","Criterion, exponential face optimization",,,"{""criterion"":""partial""}"
 fpareto,min,UnivariateML.GT3FellerPareto.min_constant_and_two_rates,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,246,Constant excesses diverge at fixed beta shapes. All two-positive-rate asymmetric-Laplace log traces are reachable.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (threshold : ℝ) (hx : ∀ i, threshold < x i) :
     let L := ShapeFacesFellerPareto.logLikelihood x threshold
@@ -50,7 +50,7 @@ fpareto,min,UnivariateML.GT3FellerPareto.min_constant_and_two_rates,dev/lean/Uni
     (∀ A > 0, ∀ D > 0, ∀ μ : ℝ,
       Tendsto (fun a : ℝ ↦ L a (exp μ) (A / a, D / a)) atTop
         (𝓝 (∑ i, (log (A * D / (A + D)) - A * max (μ - y i) 0 -
-          D * max (y i - μ) 0 - y i))))","Failure, constant and two-finite-rate paths",,,
+          D * max (y i - μ) 0 - y i))))","Failure, constant and two-finite-rate paths",,,"{""failure"":""partial"",""path:3"":""full"",""limit:3"":""full"",""path:9"":""partial""}"
 fpareto,min,UnivariateML.GT3FellerPareto.min_no_two_infinite_rates,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,413,The two log-tail rates cannot both diverge at large power on a nonconstant likelihood superlevel.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (threshold : ℝ) (hx : ∀ i, threshold < x i) (hne : ∃ i j, x i ≠ x j)
     (c : ℝ) {a p q v : ℕ → ℝ} (ha : Tendsto a atTop atTop)
@@ -58,7 +58,7 @@ fpareto,min,UnivariateML.GT3FellerPareto.min_no_two_infinite_rates,dev/lean/Univ
     (hA : Tendsto (fun j ↦ a j * p j) atTop atTop)
     (hD : Tendsto (fun j ↦ a j * q j) atTop atTop) :
     ¬ ∀ j, c ≤ ShapeFacesFellerPareto.logLikelihood x threshold
-      (a j) (exp (v j)) (p j, q j) / n","Failure, double-infinite-rate exclusion",,,
+      (a j) (exp (v j)) (p j, q j) / n","Failure, double-infinite-rate exclusion",,,"{""failure"":""partial""}"
 fpareto,min,UnivariateML.GT3FellerPareto.min_one_infinite_support,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,501,"When one log-tail rate diverges, every log excess must be on the surviving side of the limiting mode.","{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (threshold : ℝ) (hx : ∀ i, threshold < x i) (hne : ∃ i j, x i ≠ x j)
     (c : ℝ) {a p q v : ℕ → ℝ} {m : ℝ} (ha : Tendsto a atTop atTop)
@@ -69,7 +69,7 @@ fpareto,min,UnivariateML.GT3FellerPareto.min_one_infinite_support,dev/lean/Univa
     ((∃ A > 0, Tendsto (fun j ↦ a j * p j) atTop (𝓝 A)) →
         Tendsto (fun j ↦ a j * q j) atTop atTop → ∀ i, log (x i - threshold) ≤ m) ∧
     ((∃ D > 0, Tendsto (fun j ↦ a j * q j) atTop (𝓝 D)) →
-        Tendsto (fun j ↦ a j * p j) atTop atTop → ∀ i, m ≤ log (x i - threshold))","Failure, supported one-sided cutoffs",,,
+        Tendsto (fun j ↦ a j * p j) atTop atTop → ∀ i, m ≤ log (x i - threshold))","Failure, supported one-sided cutoffs",,,"{""failure"":""partial""}"
 fpareto,min,UnivariateML.GT3FellerPareto.min_two_finite_rates_trace,dev/lean/UnivariateML/Family/GT3FellerPareto.lean,535,"Two convergent positive rates and a convergent mode give the asymmetric-Laplace trace, including all contacts.","{n : ℕ} {x : Fin n → ℝ} {threshold : ℝ}
     (hx : ∀ i, threshold < x i) {a p q v : ℕ → ℝ} {A D m : ℝ}
     (hA : 0 < A) (hD : 0 < D) (ha : Tendsto a atTop atTop)
@@ -80,7 +80,7 @@ fpareto,min,UnivariateML.GT3FellerPareto.min_two_finite_rates_trace,dev/lean/Uni
     Tendsto (fun j ↦ ShapeFacesFellerPareto.logLikelihood x threshold
       (a j) (exp (v j)) (p j, q j)) atTop
       (𝓝 (∑ i, (log (A * D / (A + D)) - A * max (m - y i) 0 -
-        D * max (y i - m) 0 - y i)))","Failure, two-finite-rate trace",,,
+        D * max (y i - m) 0 - y i)))","Failure, two-finite-rate trace",,,"{""failure"":""partial"",""path:9"":""partial""}"
 trgamma,all free,UnivariateML.GT3TransformedGamma.criterion,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,60,Attainment is equivalent to a stationary witness with fitted nuisance coefficients reaching both fitted faces. Constant samples diverge.,"(hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (j : Fin n) (hj : ∀ i, log (x i) ≤ log (x j)) :
     let V := UnivariateML.Gamma.avg (fun i ↦ (log (x i) - UnivariateML.Gamma.avgLog x)^2)
@@ -96,7 +96,7 @@ trgamma,all free,UnivariateML.GT3TransformedGamma.criterion,dev/lean/UnivariateM
           HasDerivAt (fun p ↦ TransformedGamma.logLik x k p a) 0 t ∧
           max N P ≤ TransformedGamma.logLik x k t a)) ∧
     ((∀ i j, x i = x j) →
-      ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < TransformedGamma.logLik x k t a)",Criterion without a stationary root count,,,
+      ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < TransformedGamma.logLik x k t a)",Criterion without a stationary root count,,,"{""criterion"":""partial""}"
 invtrgamma,all free,UnivariateML.GT3TransformedGamma.inverse_criterion,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,93,Reciprocity gives an attainment iff for stationary witnesses reaching the fitted lognormal and Pareto heights. Constant samples diverge.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (j : Fin n) (hj : ∀ i, x j ≤ x i) :
     let V := Gamma.avg (fun i ↦ (log (x i) - Gamma.avgLog x)^2)
@@ -112,7 +112,7 @@ invtrgamma,all free,UnivariateML.GT3TransformedGamma.inverse_criterion,dev/lean/
           HasDerivAt (fun p ↦ InverseTransformedGamma.logLik x k p a) 0 t ∧
           max N P ≤ InverseTransformedGamma.logLik x k t a)) ∧
     ((∀ i j, x i = x j) →
-      ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < InverseTransformedGamma.logLik x k t a)",Criterion without a stationary root count,,,
+      ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < InverseTransformedGamma.logLik x k t a)",Criterion without a stationary root count,,,"{""criterion"":""partial""}"
 trgamma,all free,UnivariateML.GT3TransformedGamma.failure,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,125,Constant likelihood diverges. The two uniform power-end bounds accompany the lognormal and upper-cutoff power paths.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) :
     let L := TransformedGamma.logLik x
@@ -132,7 +132,7 @@ trgamma,all free,UnivariateML.GT3TransformedGamma.failure,dev/lean/UnivariateML/
             ((log (x i) - μ) / σ)^2 / 2)))) ∧
       (∀ A d : ℝ, 0 < A → 0 < d → (∀ i, x i ≤ A) →
         Tendsto (fun q : ℝ ↦ L (d * q) q⁻¹ (exp (log A - q * log q))) (𝓝[>] 0)
-          (𝓝 (log d - Gamma.avgLog x + Gamma.avg (fun i ↦ d * (log (x i) - log A))))))","Failure, power exteriors and realizing paths",,,
+          (𝓝 (log d - Gamma.avgLog x + Gamma.avg (fun i ↦ d * (log (x i) - log A))))))","Failure, power exteriors and realizing paths",,,"{""failure"":""partial"",""path:2"":""full"",""limit:2"":""partial"",""path:3"":""full"",""path:4"":""full""}"
 invtrgamma,all free,UnivariateML.GT3TransformedGamma.inverse_failure,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,161,Constant likelihood diverges. The reciprocal power-end bounds accompany the lognormal and lower-cutoff Pareto paths.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) :
     let L := InverseTransformedGamma.logLik x
@@ -152,23 +152,23 @@ invtrgamma,all free,UnivariateML.GT3TransformedGamma.inverse_failure,dev/lean/Un
             ((log (x i) - μ) / σ)^2 / 2)))) ∧
       (∀ A d : ℝ, 0 < A → 0 < d → (∀ i, A ≤ x i) →
         Tendsto (fun q : ℝ ↦ L (d * q) q⁻¹ (exp (log A⁻¹ - q * log q))⁻¹) (𝓝[>] 0)
-          (𝓝 (log d - Gamma.avgLog x + Gamma.avg (fun i ↦ d * (log A - log (x i)))))))","Failure, power exteriors and realizing paths",,,
+          (𝓝 (log d - Gamma.avgLog x + Gamma.avg (fun i ↦ d * (log A - log (x i)))))))","Failure, power exteriors and realizing paths",,,"{""failure"":""partial"",""path:2"":""full"",""limit:2"":""partial"",""path:3"":""full"",""path:4"":""full""}"
 trgamma,all free,UnivariateML.GT3TransformedGamma.tail_shape_bound,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,233,"For sufficiently large power, power times fitted shape is strictly below the best cutoff rate.","{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (j : Fin n) {t k : ℝ} (_ht : 0 < t) (hk : 0 < k)
     (hs : Gamma.scoreGap k = Gamma.jensenGap (TransformedGamma.powerSample x t))
     (hlarge : (n : ℝ) * exp (-Gamma.digamma 1) < t * (log (x j) - Gamma.avgLog x)) :
-    k < (t * (log (x j) - Gamma.avgLog x))⁻¹","Criterion, large-power shape bound",,,
+    k < (t * (log (x j) - Gamma.avgLog x))⁻¹","Criterion, large-power shape bound",,,""
 trgamma,all free,UnivariateML.GT3TransformedGamma.tail_score_positive,dev/lean/UnivariateML/Family/GT3TransformedGamma.lean,256,At fitted nuisance parameters the power derivative is strictly positive in the large-power exterior.,"{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     (j : Fin n) (hj : ∀ i, log (x i) ≤ log (x j)) {t k : ℝ} (ht : 0 < t) (hk : 0 < k)
     (hs : Gamma.scoreGap k = Gamma.jensenGap (TransformedGamma.powerSample x t))
     (hlarge : (n : ℝ) * exp (-Gamma.digamma 1) < t * (log (x j) - Gamma.avgLog x)) :
-    0 < deriv (fun p ↦ TransformedGamma.logLik x k p (TransformedGamma.scale x k t)) t","Criterion, stationary-root exclusion",,,
+    0 < deriv (fun p ↦ TransformedGamma.logLik x k p (TransformedGamma.scale x k t)) t","Criterion, stationary-root exclusion",,,"{""criterion"":""partial""}"
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.small_shape_competitive_box,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,274,Nonconstant superlevels confine the effective rate and the moving cutoff jointly when gamma shape is small.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) (c : ℝ) :
     ∃ a₀ > 0, ∃ a₁ M : ℝ, ∀ (k A μ ε : ℝ), 0 < k → k ≤ 1 →
       k * log k - log (Real.Gamma (k + 1)) - k ≤ 1 → 0 < A → |ε| = 1 →
       c ≤ GenGammaTwoPoint.sampleLogLik x (μ, sqrt k / A, ε / sqrt k) →
-      A ∈ Icc a₀ a₁ ∧ |μ| ≤ M","Failure, small-shape compactness",,,
+      A ∈ Icc a₀ a₁ ∧ |μ| ≤ M","Failure, small-shape compactness",,,""
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.small_shape_exhaustion,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,365,Every positive superlevel sequence at small gamma shape has a supported subsequence trace with a common nonnegative contact penalty.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) (C ε : ℝ) (hε : |ε| = 1)
     {k A μ : ℕ → ℝ} (hk : Tendsto k atTop (𝓝[>] 0)) (hA : ∀ j, 0 < A j)
@@ -180,11 +180,11 @@ gengamma,all free,UnivariateML.GT3GeneralizedGamma.small_shape_exhaustion,dev/le
       Tendsto (fun j ↦ GenGammaTwoPoint.sampleLogLik x
         (μ (φ j), sqrt (k (φ j)) / A (φ j), ε / sqrt (k (φ j)))) atTop
         (𝓝 (log a + (∑ i, (a * (ε * (log (x i) - m)) - log (x i) -
-          (if ε * (log (x i) - m) = 0 then c else 0))) / n))","Failure, joint small-shape escape",,,
+          (if ε * (log (x i) - m) = 0 then c else 0))) / n))","Failure, joint small-shape escape",,,"{""failure"":""partial""}"
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.bounded_shape_competitive_box,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,627,Nonconstant superlevels confine location and positive scale on every bounded signed-shape strip.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) {R : ℝ} (hR : 0 ≤ R) (b : ℝ) :
     ∃ lo hi M : ℝ, 0 < lo ∧ ∀ μ σ Q : ℝ, 0 < σ → |Q| ≤ R →
-      b ≤ GenGammaTwoPoint.sampleLogLik x (μ, σ, Q) → σ ∈ Icc lo hi ∧ |μ| ≤ M","Failure, compactness through the normal seam",,,
+      b ≤ GenGammaTwoPoint.sampleLogLik x (μ, σ, Q) → σ ∈ Icc lo hi ∧ |μ| ≤ M","Failure, compactness through the normal seam",,,""
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.joint_exhaustion,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,767,Every nonconstant superlevel sequence admits a finite parameter subsequence or a supported power or Pareto trace.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) (B : ℝ)
     {μ σ Q : ℕ → ℝ} (hσ : ∀ j, 0 < σ j)
@@ -197,7 +197,7 @@ gengamma,all free,UnivariateML.GT3GeneralizedGamma.joint_exhaustion,dev/lean/Uni
           (∀ i, ε * (log (x i) - m) ≤ 0) ∧
           Tendsto (fun j ↦ GenGammaTwoPoint.sampleLogLik x (μ (φ j), σ (φ j), Q (φ j)))
             atTop (𝓝 (log a + (∑ i, (a * (ε * (log (x i) - m)) - log (x i) -
-              (if ε * (log (x i) - m) = 0 then c else 0))) / n))))","Failure, joint exhaustion",,,
+              (if ε * (log (x i) - m) = 0 then c else 0))) / n))))","Failure, joint exhaustion",,,"{""failure"":""partial""}"
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.failure,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,822,Constants collapse at any fixed shape. Every nonconstant escape has a supported endpoint trace with a nonnegative contact penalty. Fixing the cutoff realizes the full trace.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     let L := GenGammaTwoPoint.sampleLogLik x
     ((∀ i j, x i = x j) → ∀ i Q,
@@ -223,13 +223,13 @@ gengamma,all free,UnivariateML.GT3GeneralizedGamma.failure,dev/lean/UnivariateML
               (∀ i, ε * (log (x i) - m) ≤ 0) ∧
               Tendsto (fun j ↦ L (μ (φ j), σ (φ j), Q (φ j))) atTop
                 (𝓝 (log a + (∑ i, (a * (ε * (log (x i) - m)) - log (x i) -
-                  (if ε * (log (x i) - m) = 0 then c else 0))) / n))))))",Failure,,,
+                  (if ε * (log (x i) - m) = 0 then c else 0))) / n))))))",Failure,,,"{""failure"":""full"",""path:1"":""full"",""path:2"":""full"",""path:3"":""full"",""limit:3"":""full""}"
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.face_bound_of_max,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,865,Every maximizer reaches the optimized full-contact face height at each supported cutoff and orientation.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     (hne : ∃ i j, x i ≠ x j)
     {p : ℝ × ℝ × ℝ} (hm : IsMaxOn (GenGammaTwoPoint.sampleLogLik x) GenGammaTwoPoint.domain p)
     (μ ε : ℝ) (hε : |ε| = 1) (hs : ∀ i, ε * (log (x i) - μ) ≤ 0) :
     let D := -(∑ i, ε * (log (x i) - μ)) / n
-    (-1 - log D - Gamma.avgLog x ≤ GenGammaTwoPoint.sampleLogLik x p)","Criterion, necessary endpoint comparison",,,
+    (-1 - log D - Gamma.avgLog x ≤ GenGammaTwoPoint.sampleLogLik x p)","Criterion, necessary endpoint comparison",,,"{""criterion"":""partial""}"
 gengamma,all free,UnivariateML.GT3GeneralizedGamma.stationary_criterion,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,948,Finite attainment is equivalent to a fitted normal height or signed stationary height reaching both endpoint values. Constants are unbounded.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     (lo hi : Fin n) (hlo : ∀ i, x lo ≤ x i) (hhi : ∀ i, x i ≤ x hi) :
     let F := GenGammaTwoPoint.sampleLogLik x
@@ -241,14 +241,14 @@ gengamma,all free,UnivariateML.GT3GeneralizedGamma.stationary_criterion,dev/lean
     ((∃ i j, x i ≠ x j) →
       ((∃ p ∈ GenGammaTwoPoint.domain, IsMaxOn F GenGammaTwoPoint.domain p) ↔
         ∃ p ∈ GenGammaTwoPoint.domain, max P R ≤ F p ∧
-          (p = (μ, sqrt V, 0) ∨ (p.2.2 ≠ 0 ∧ HasFDerivAt (𝕜 := ℝ) F 0 p))))",Criterion without a stationary root count,,,
+          (p = (μ, sqrt V, 0) ∨ (p.2.2 ≠ 0 ∧ HasFDerivAt (𝕜 := ℝ) F 0 p))))",Criterion without a stationary root count,,,"{""criterion"":""partial""}"
 trgamma,all free,UnivariateML.GT3GeneralizedGamma.trgamma_failure,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,1168,The positive signed chart exhausts at the excluded normal seam or a supported upper-cutoff power face. Constants collapse.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     (∀ k t a : ℝ, 0 < k → 0 < t →
       GenGammaTwoPoint.sampleLogLik x
         (log a + log k / t, (sqrt k)⁻¹ / t, (sqrt k)⁻¹) =
-        TransformedGamma.logLik x k t a) ∧ OrientedFailure x 1",Failure,,,
+        TransformedGamma.logLik x k t a) ∧ OrientedFailure x 1",Failure,,,"{""failure"":""full"",""path:2"":""full"",""limit:2"":""partial"",""path:3"":""full"",""path:4"":""full""}"
 invtrgamma,all free,UnivariateML.GT3GeneralizedGamma.invtrgamma_failure,dev/lean/UnivariateML/Family/GT3GeneralizedGamma.lean,1184,The negative signed chart exhausts at the excluded normal seam or a supported lower-cutoff Pareto face. Constants collapse.,"{n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     (∀ k t a : ℝ, 0 < k → 0 < t →
       GenGammaTwoPoint.sampleLogLik x
         (log a - log k / t, (sqrt k)⁻¹ / t, -(sqrt k)⁻¹) =
-        InverseTransformedGamma.logLik x k t a) ∧ OrientedFailure x (-1)",Failure,,,
+        InverseTransformedGamma.logLik x k t a) ∧ OrientedFailure x (-1)",Failure,,,"{""failure"":""full"",""path:2"":""full"",""limit:2"":""partial"",""path:3"":""full"",""path:4"":""full""}"
