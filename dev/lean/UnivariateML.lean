@@ -556,3 +556,5 @@ public import UnivariateML.Family.AE13Huber
 public import UnivariateML.Family.AE13SGED
 public import UnivariateML.Generic.AE13Counts
 public import UnivariateML.Generic.AE13Power
+public import UnivariateML.Family.AE12SSTD
+public import UnivariateML.Generic.AE12Spacing
