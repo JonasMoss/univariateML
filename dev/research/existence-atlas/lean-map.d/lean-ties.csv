@@ -38,12 +38,12 @@ paralogis,scale,UnivariateML.TiesParalogistic.held_scale_global_tie,dev/lean/Uni
     ∃! r, r ∈ Ioo (3 / 1000 : ℝ) (5 / 1000) ∧
       ∃ a ∈ Icc (2 : ℝ) 4, ∃ b ∈ Icc (6500 : ℝ) 10000,
         {k ∈ Ioi 0 | IsMaxOn (fun t ↦ Paralogistic.logLik
-          (fun i ↦ exp (tieLogs r i)) t 1) (Ioi 0) k} = {a, b}",,,The held scale is one. The complement of the bands is excluded by exact rational inequalities.,"{""uniqueness"":""full"",""case:band-tie"":""full""}"
+          (fun i ↦ exp (tieLogs r i)) t 1) (Ioi 0) k} = {a, b}",,,The held scale is one. The complement of the bands is excluded by exact rational inequalities.,"{""uniqueness"":""partial"",""case:band-tie"":""full""}"
 invparalogis,scale,UnivariateML.TiesParalogistic.inverse_held_scale_global_tie,dev/lean/UnivariateML/Family/TiesParalogistic.lean,464,The reciprocal two-observation sample has the same unique crossing and the same two maximizing shapes.,":
     ∃! r, r ∈ Ioo (3 / 1000 : ℝ) (5 / 1000) ∧
       ∃ a ∈ Icc (2 : ℝ) 4, ∃ b ∈ Icc (6500 : ℝ) 10000,
         {k ∈ Ioi 0 | IsMaxOn (fun t ↦ InvParalogistic.logLik
-          (fun i ↦ exp (-(tieLogs r i))) t 1) (Ioi 0) k} = {a, b}",,,The held scale is one.,"{""uniqueness"":""full""}"
+          (fun i ↦ exp (-(tieLogs r i))) t 1) (Ioi 0) k} = {a, b}",,,The held scale is one.,"{""uniqueness"":""partial""}"
 paralogis,all free,UnivariateML.TiesParalogisticJoint.joint_global_tie,dev/lean/UnivariateML/Family/TiesParalogisticJoint.lean,1127,The source two-level all-free sample has a unique crossing with exactly two global maximizers.,":
     ∃! K, K ∈ Ioo (7 / 5 : ℝ) (8 / 5) ∧
       let x : Fin 10000 → ℝ := fun i ↦ if i = 0 then 1 else exp (100000000 * K)

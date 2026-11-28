@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 87 families, 520 regimes.
 
-### All three questions proved (376)
+### All three questions proved (375)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -215,7 +215,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ht | mu+nu+sigma | lean (iff) | lean (exact) | lean (exact) |
 | ht | nu | lean (iff) | lean (exact) | lean (exact) |
 | ht | nu+sigma | lean (iff) | lean (exact) | lean (exact) |
-| huber | epsilon | lean (iff) | lean (exact) | lean (exact) |
 | huber | epsilon+mu | lean (iff) | lean (exact) | lean (exact) |
 | huber | epsilon+sigma | lean (iff) | lean (exact) | lean (exact) |
 | hyper | N+k | lean (iff) | lean (exact) | lean (exact) |
@@ -368,7 +367,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | power | all free | lean (iff) | lean (exact) | lean (exact) |
 | power | alpha | lean (iff) | lean (exact) | lean (exact) |
 | power | alpha+beta | lean (iff) | lean (exact) | lean (exact) |
-| power | beta | lean (iff) | lean (exact) | lean (exact) |
+| power | beta | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | rayleigh | all free | lean (iff) | lean (exact) | lean (exact) |
 | rayleigh | sigma | lean (iff) | lean (exact) | lean (exact) |
 | sged | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
@@ -428,7 +427,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (144)
+### Criterion proved, uniqueness open (145)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -493,6 +492,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ht | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ht | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | huber | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) |
+| huber | epsilon | lean (iff) | lean (exact) | unproved (exact) · partial Lean |
 | huber | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -503,7 +503,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invburr | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | invburr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
+| invparalogis | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | invpareto | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | invtrgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -515,7 +515,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
+| paralogis | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |
 | pareto4 | min | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | pareto4 | min+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
