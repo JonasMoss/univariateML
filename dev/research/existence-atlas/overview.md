@@ -491,10 +491,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ht | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ht | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ht | sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| huber | all free | lean (iff) | lean (exact) | written (one-sided) |
+| huber | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| huber | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| huber | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | hyper | N | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | k | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
