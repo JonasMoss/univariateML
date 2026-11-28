@@ -72,4 +72,8 @@ open, by modifier and family group, is the closing table of the
 Reviews on 2026-11-28 found five inherited `full` grades that overstate their theorems against the current claim
 wording (invburr criterion; gengamma all-free criterion and failure; burr all-free criterion and failure). Each was
 regraded `partial` with an exception row. atlas-audit1 (TASK-527) checks the remaining full grades on claims with
-sufficient conditions or named samples, and a seeded random sample of 30 older full grades.
+sufficient conditions or named samples, and a seeded random sample of 30 older full grades. Result: 7 of 30 random
+older grades (23%) and 2 of 12 targeted grades overstate the theorem, mostly a branch proved only in a sibling theorem;
+the nine regrades are applied with exception rows (huber epsilon uniqueness is unproved until a joined statement lands).
+Full re-audit of the remaining older full grades: TASK-528 to TASK-530 (main map, by family) and TASK-531 (other older
+fragments); a joins job then repairs what can be repaired by joining sibling theorems.
