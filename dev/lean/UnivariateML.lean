@@ -434,3 +434,10 @@ public import UnivariateML.Family.W1GEV
 public import UnivariateML.Family.W1ShiftedGompertz
 public import UnivariateML.Generic.W1Bounds
 public import UnivariateML.Generic.W1Crossing
+public import UnivariateML.Family.TP3GEDMoments
+public import UnivariateML.Family.TP3GEDSd
+public import UnivariateML.Family.TP3NormalMean
+public import UnivariateML.Family.TP3NormalMoments
+public import UnivariateML.Family.TP3NormalSd
+public import UnivariateML.Generic.TP3Candidates
+public import UnivariateML.Generic.TP3Endpoint
