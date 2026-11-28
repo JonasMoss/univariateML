@@ -357,3 +357,11 @@ public import UnivariateML.Family.RBHuber
 public import UnivariateML.Generic.RBProfile
 public import UnivariateML.Family.AE5Lomax
 public import UnivariateML.Generic.AE5Weighted
+public import UnivariateML.Family.SG3FixedMoments
+public import UnivariateML.Family.SG3FixedShape
+public import UnivariateML.Family.SG3MeanShape
+public import UnivariateML.Family.SG3MeanShapeSkew
+public import UnivariateML.Family.SG3Uniform
+public import UnivariateML.Generic.SG3HalfTrace
+public import UnivariateML.Generic.SG3Interval
+public import UnivariateML.Generic.SG3Localization
