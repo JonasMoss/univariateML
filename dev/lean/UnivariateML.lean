@@ -428,3 +428,9 @@ public import UnivariateML.Family.J2ParetoIV
 public import UnivariateML.Family.J2SGEDFixedMoments
 public import UnivariateML.Family.J2SGEDUniform
 public import UnivariateML.Family.J2SkewNormal
+public import UnivariateML.Family.W1FoldedNormal
+public import UnivariateML.Family.W1Frechet
+public import UnivariateML.Family.W1GEV
+public import UnivariateML.Family.W1ShiftedGompertz
+public import UnivariateML.Generic.W1Bounds
+public import UnivariateML.Generic.W1Crossing
