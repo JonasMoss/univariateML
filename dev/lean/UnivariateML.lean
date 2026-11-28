@@ -611,3 +611,7 @@ public import UnivariateML.Family.MC2HyperHeld
 public import UnivariateML.Family.MC2Triangular
 public import UnivariateML.Family.MC2TukeyLambda
 public import UnivariateML.Generic.MC2TrigammaIntegral
+public import UnivariateML.Family.MC3FellerPareto
+public import UnivariateML.Family.MC3GED
+public import UnivariateML.Family.MC3GPD
+public import UnivariateML.Generic.MC3GammaBounds
