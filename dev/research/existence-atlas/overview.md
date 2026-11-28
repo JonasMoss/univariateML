@@ -361,11 +361,11 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sn | omega+xi | lean (iff) | lean (exact) | lean (exact) |
 | sn | xi | lean (iff) | written (exact) · partial Lean | lean (exact) |
 | snorm | all free | lean (iff) | written (exact) · partial Lean | lean (exact) |
-| snorm | mean | written (iff) · partial Lean | written (exact) · partial Lean | written (exact) |
-| snorm | mean+sd | lean (iff) | lean (exact) | written (exact) |
+| snorm | mean | lean (iff) | lean (exact) | lean (exact) |
+| snorm | mean+sd | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean+sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean+xi | lean (iff) | lean (exact) | lean (exact) |
-| snorm | sd | written (iff) · partial Lean | written (exact) · partial Lean | written (exact) |
+| snorm | sd | lean (iff) | lean (exact) | lean (exact) |
 | snorm | sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | snorm | xi | lean (iff) | lean (exact) | lean (exact) |
 | sstd | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
@@ -447,8 +447,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gb2 | shape3 | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | ged | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| ged | mean+sd | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| ged | sd | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| ged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| ged | sd | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | genbeta | scale | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | genbeta | scale+shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
 | genbeta | shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
