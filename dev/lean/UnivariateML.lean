@@ -441,3 +441,13 @@ public import UnivariateML.Family.TP3NormalMoments
 public import UnivariateML.Family.TP3NormalSd
 public import UnivariateML.Generic.TP3Candidates
 public import UnivariateML.Generic.TP3Endpoint
+public import UnivariateML.Family.SG4Chart
+public import UnivariateML.Family.SG4Deformation
+public import UnivariateML.Family.SG4FixedMomentsShape
+public import UnivariateML.Family.SG4FreeWidth
+public import UnivariateML.Family.SG4HeldMoments
+public import UnivariateML.Family.SG4HeldSd
+public import UnivariateML.Family.SG4HeldSdSkew
+public import UnivariateML.Family.SG4TwoLevel
+public import UnivariateML.Generic.SG4Envelope
+public import UnivariateML.Generic.SG4Power
