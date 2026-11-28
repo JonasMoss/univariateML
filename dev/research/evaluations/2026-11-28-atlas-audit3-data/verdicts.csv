@@ -1,0 +1,173 @@
+fragment,family,held,question,theorem,line,verdict,missing,sibling_declarations
+lean-map.csv,gpd,all free,criterion,UnivariateML.GPD.freeThreshold_unbounded,73,full stands,,
+lean-map.csv,gpd,all free,failure,UnivariateML.GPD.freeThreshold_unbounded,73,full stands,,
+lean-map.csv,gpd,all free,uniqueness,UnivariateML.GPD.freeThreshold_unbounded,73,full stands,,
+lean-map.csv,gpd,mu,uniqueness,UnivariateML.GPD.exact_joint_tie,777,partial,The named uniform/interior tie is proved. The statement omits almost-everywhere uniqueness when attained on strictly positive samples with at least two occupied levels.,
+lean-map.csv,gpd,mu+xi,criterion,UnivariateML.GPD.heldShape_scale_unique,265,partial,"Strictly positive excesses and shape above minus one are covered. The criterion also needs the uniform branch, nonnegative samples containing zeros, and the nonattainment side, including all-zero and nonpositive-exponent cases.",GPD.uniform_scale_unique; LocScaleGPD.held_uniform_shape_unique; LocScaleGPD.held_nonuniform_scale_criterion; LocScaleGPD.constant_fixed_shape_collapse; LocScaleGPD.held_positive_shape_critical_face; LocScaleGPD.held_positive_shape_negative_exponent
+lean-map.csv,gpd,mu+xi,criterion,UnivariateML.GPD.uniform_scale_unique,196,partial,"Only strictly positive excesses at the uniform shape are covered. The criterion also needs uniform data containing zeros with positive maximum, the all-zero exclusion, and both sides of the nonuniform exponent criterion.",LocScaleGPD.held_uniform_shape_unique; LocScaleGPD.constant_fixed_shape_collapse; LocScaleGPD.held_nonuniform_scale_criterion; LocScaleGPD.held_positive_shape_critical_face; LocScaleGPD.held_positive_shape_negative_exponent
+lean-map.csv,gpd,mu+xi,failure,UnivariateML.GPD.shapeBelow_unbounded,133,partial,"The statement concerns shapes below minus one, outside the claim's fitted domain. It omits fitted all-zero divergence, finite strict nonattainment at critical exponent, and negative-exponent collapse. The fitted attainment statements are also needed to exclude other failures.",LocScaleGPD.constant_fixed_shape_collapse; LocScaleGPD.held_positive_shape_collapse_trace; LocScaleGPD.held_positive_shape_critical_face; LocScaleGPD.held_positive_shape_negative_exponent; LocScaleGPD.held_nonuniform_scale_criterion; LocScaleGPD.held_uniform_shape_unique
+lean-map.csv,gpd,mu+xi,uniqueness,UnivariateML.GPD.heldShape_scale_unique,265,partial,"The statement gives cardinality for strictly positive excesses at nonuniform fitted shape. It omits the tight uniform, zero-excess and empty-set branches, and identification of the nonuniform winner as the scale-score root.",GPD.uniform_scale_unique; LocScaleGPD.held_uniform_shape_unique; LocScaleGPD.held_nonuniform_scale_criterion; LocScaleGPD.constant_fixed_shape_collapse; LocScaleGPD.held_positive_shape_critical_face; LocScaleGPD.held_positive_shape_negative_exponent
+lean-map.csv,gpd,mu+xi,uniqueness,UnivariateML.GPD.uniform_scale_unique,196,partial,"The tight uniform is identified on strictly positive data only. The statement omits uniform samples containing zeros, the nonuniform scale-score root and exponent condition, and the empty-set branches.",LocScaleGPD.held_uniform_shape_unique; LocScaleGPD.held_nonuniform_scale_criterion; LocScaleGPD.constant_fixed_shape_collapse; LocScaleGPD.held_positive_shape_critical_face; LocScaleGPD.held_positive_shape_negative_exponent
+lean-map.csv,gumbel,all free,criterion,UnivariateML.LocScaleInstances.gumbel_existsUnique_mle,143,partial,Proves attainment for nonconstant samples. Omits nonattainment for constant samples.,LocationScale.not_bddAbove_logLik_constant
+lean-map.csv,gumbel,all free,criterion,UnivariateML.LocationScale.not_bddAbove_logLik_constant,271,partial,Rules out attainment for constants. Omits attainment for nonconstant samples.,LocScaleInstances.gumbel_existsUnique_mle
+lean-map.csv,gumbel,all free,failure,UnivariateML.LocationScale.not_bddAbove_logLik_constant,271,full stands,,
+lean-map.csv,gumbel,all free,uniqueness,UnivariateML.LocScaleInstances.gumbel_existsUnique_mle,143,full stands,,
+lean-map.csv,hcauchy,all free,criterion,UnivariateML.HalfCauchy.joint_iff,203,full stands,,
+lean-map.csv,hcauchy,all free,failure,UnivariateML.HalfCauchy.joint_half_collapse,283,partial,Gives the strictly unattained scale-zero height at half multiplicity. Omits majority divergence.,HalfCauchy.joint_majority_unbounded; HalfCauchy.majority_collapse
+lean-map.csv,hcauchy,all free,failure,UnivariateML.HalfCauchy.joint_majority_unbounded,306,partial,"Gives majority divergence. Omits the finite, strictly unattained half-mass collapse height.",HalfCauchy.joint_half_collapse
+lean-map.csv,hcauchy,all free,uniqueness,UnivariateML.HalfCauchy.joint_argmax,179,partial,Reduces every joint winner to the sample minimum and a held-endpoint scale winner. Omits uniqueness of that scale on the attained regime.,HalfCauchy.heldEndpoint_root; HalfCauchy.joint_iff
+lean-map.csv,hcauchy,mu,criterion,UnivariateML.HalfCauchy.heldEndpoint_iff,148,full stands,,
+lean-map.csv,hcauchy,mu,failure,UnivariateML.HalfCauchy.half_collapse,224,partial,Gives the limiting supremum and strict loss at half mass. Omits divergence above half.,HalfCauchy.majority_collapse
+lean-map.csv,hcauchy,mu,failure,UnivariateML.HalfCauchy.majority_collapse,220,partial,"Gives scale-zero divergence above half mass. Omits the finite, strictly unattained half-mass limit.",HalfCauchy.half_collapse
+lean-map.csv,hcauchy,mu,uniqueness,UnivariateML.HalfCauchy.heldEndpoint_root,142,full stands,,
+lean-map.csv,hcauchy,sigma,criterion,UnivariateML.HalfCauchy.heldScale,153,full stands,,
+lean-map.csv,hcauchy,sigma,failure,UnivariateML.HalfCauchy.heldScale,153,full stands,,
+lean-map.csv,hcauchy,sigma,uniqueness,UnivariateML.HalfCauchy.heldScale,153,full stands,,
+lean-map.csv,hnorm,all free,criterion,UnivariateML.HalfNormal.existsUnique_mle_iff,618,full stands,,
+lean-map.csv,hnorm,all free,failure,UnivariateML.HalfNormal.constant_unbounded,606,full stands,,
+lean-map.csv,hnorm,all free,uniqueness,UnivariateML.HalfNormal.existsUnique_mle_iff,618,full stands,,
+lean-map.csv,hnorm,mu,criterion,UnivariateML.HalfNormal.existsUnique_heldLocation_iff,530,full stands,,
+lean-map.csv,hnorm,mu,failure,UnivariateML.HalfNormal.heldLocation_unbounded,516,full stands,,
+lean-map.csv,hnorm,mu,uniqueness,UnivariateML.HalfNormal.existsUnique_heldLocation_iff,530,full stands,,
+lean-map.csv,hnorm,sigma,criterion,UnivariateML.HalfNormal.heldScale,564,full stands,,
+lean-map.csv,hnorm,sigma,failure,UnivariateML.HalfNormal.heldScale,564,full stands,,
+lean-map.csv,hnorm,sigma,uniqueness,UnivariateML.HalfNormal.heldScale,564,full stands,,
+lean-map.csv,huber,epsilon,criterion,UnivariateML.Huber.joint_constant_unbounded,134,partial,Rules out constant samples by unboundedness. Omits attainment for nonconstant samples at positive tuning.,Huber.joint_exists
+lean-map.csv,huber,epsilon,criterion,UnivariateML.Huber.joint_exists,129,partial,Gives attainment on nonconstant samples. Omits the constant-sample exclusion.,Huber.joint_constant_unbounded
+lean-map.csv,huber,epsilon,failure,UnivariateML.Huber.joint_constant_unbounded,134,full stands,,
+lean-map.csv,huber,epsilon+mu,criterion,UnivariateML.Huber.heldLocation_existsUnique,633,partial,Gives attainment if some residual is nonzero. Omits nonattainment at zero residuals.,Huber.heldLocation_unbounded
+lean-map.csv,huber,epsilon+mu,criterion,UnivariateML.Huber.heldLocation_unbounded,652,partial,Rules out attainment at zero residuals. Omits attainment when a residual is nonzero.,Huber.heldLocation_existsUnique
+lean-map.csv,huber,epsilon+mu,failure,UnivariateML.Huber.heldLocation_existsUnique,633,partial,Attainment on the complementary branch does not prove unbounded scale collapse when every residual is zero.,Huber.heldLocation_unbounded
+lean-map.csv,huber,epsilon+mu,failure,UnivariateML.Huber.heldLocation_unbounded,652,full stands,,
+lean-map.csv,huber,epsilon+mu,uniqueness,UnivariateML.Huber.heldLocation_existsUnique,633,full stands,,
+lean-map.csv,huber,epsilon+mu,uniqueness,UnivariateML.Huber.heldLocation_unbounded,652,partial,The declaration concerns the excluded zero-residual branch. It gives no cardinality on the attained branch.,Huber.heldLocation_existsUnique
+lean-map.csv,huber,epsilon+sigma,criterion,UnivariateML.Huber.heldScale_exists,294,full stands,,
+lean-map.csv,huber,epsilon+sigma,failure,UnivariateML.Huber.heldScale_exists,294,full stands,,
+lean-map.csv,huber,epsilon+sigma,uniqueness,UnivariateML.Huber.heldScale_interval,449,partial,Identifies the maximizing interval when the eroded interval is nonempty. Omits the singleton branch when the eroded interval is empty.,Huber.heldScale_unique_iff; Huber.mem_locationMaximizers_iff
+lean-map.csv,huber,epsilon+sigma,uniqueness,UnivariateML.Huber.heldScale_unique_iff,462,partial,Gives the singleton criterion. Omits the location interval when the maximizing set is nonsingleton.,Huber.heldScale_interval; Huber.mem_locationMaximizers_iff
+lean-map.csv,hyper,N,uniqueness,UnivariateML.Hypergeometric.distinct_swap_maximizers,760,partial,Gives swap symmetry conditional on an off-diagonal winner. Omits the exact fixed-population slice and height procedure and both named winner sets.,Hypergeometric.composition_maximizers; Discrete4Hyper.fixed_population_attainment; Base7bHyperBinary.mixed_binary_maximizers
+lean-map.csv,hyper,N+k,criterion,UnivariateML.Hypergeometric.composition_maximizers,469,partial,The positive-draw composition statement omits compatible zero draws. All compositions then attain on all-zero data.,Hypergeometric.composition_flat
+lean-map.csv,hyper,N+k,failure,UnivariateML.Hypergeometric.composition_maximizers,469,full stands,,
+lean-map.csv,hyper,N+k,uniqueness,UnivariateML.Hypergeometric.composition_maximizers,469,partial,The positive-draw theorem omits the entire feasible composition interval of winners when draws are zero and data are compatible.,Hypergeometric.composition_flat
+lean-map.csv,hyper,N+m,criterion,UnivariateML.Hypergeometric.draws_maximizers,505,partial,The positive-mark draw-count statement omits compatible zero marks. All draw counts then attain on all-zero data.,Hypergeometric.composition_flat; Hypergeometric.likelihood_swap
+lean-map.csv,hyper,N+m,failure,UnivariateML.Hypergeometric.draws_maximizers,505,full stands,,
+lean-map.csv,hyper,N+m,uniqueness,UnivariateML.Hypergeometric.draws_maximizers,505,partial,The positive-mark theorem omits the entire feasible draw-count interval when the held marked count is zero and data are compatible.,Hypergeometric.composition_flat; Hypergeometric.likelihood_swap
+lean-map.csv,hyper,k+m,criterion,UnivariateML.Hypergeometric.population_flat,523,partial,Gives height one on the zero-held-count branch only. Omits the positive-held-count attainment criterion.,Hypergeometric.population_nonattainment_iff
+lean-map.csv,hyper,k+m,criterion,UnivariateML.Hypergeometric.population_nonattainment_iff,737,full stands,,
+lean-map.csv,hyper,k+m,failure,UnivariateML.Hypergeometric.population_zero_escape,677,full stands,,
+lean-map.csv,hyper,k+m,uniqueness,UnivariateML.Hypergeometric.population_maximizers,632,partial,Gives singleton or adjacent-pair geometry on feasible positive-count samples with positive holds. Omits the other regimes and the explicit ratio test and sample specialization. Empty feasibility follows from the domain definition.,Hypergeometric.population_adjacent; Hypergeometric.population_flat; Hypergeometric.population_zero_escape; Hypergeometric.capped_zero_population_maximizer
+lean-map.csv,invexp,all free,criterion,UnivariateML.InverseExponential.mle,188,full stands,,
+lean-map.csv,invexp,all free,failure,UnivariateML.InverseExponential.mle,188,full stands,,
+lean-map.csv,invexp,all free,uniqueness,UnivariateML.InverseExponential.mle,188,full stands,,
+lean-map.csv,invgamma,all free,criterion,UnivariateML.Transfer.InvGamma.constant_unbounded,248,partial,Rules out positive constants by divergence. Omits attainment on nonconstant positive data.,Transfer.InvGamma.jointMLE
+lean-map.csv,invgamma,all free,criterion,UnivariateML.Transfer.InvGamma.jointMLE,211,partial,Gives attainment on nonconstant positive data. Omits the constant-sample exclusion.,Transfer.InvGamma.constant_unbounded
+lean-map.csv,invgamma,all free,failure,UnivariateML.Transfer.InvGamma.constant_unbounded,248,full stands,,
+lean-map.csv,invgamma,all free,uniqueness,UnivariateML.Transfer.InvGamma.jointMLE,211,full stands,,
+lean-map.csv,invgamma,alpha,criterion,UnivariateML.Transfer.InvGamma.heldShape_unique,226,full stands,,
+lean-map.csv,invgamma,alpha,failure,UnivariateML.Transfer.InvGamma.heldShape_unique,226,full stands,,
+lean-map.csv,invgamma,alpha,uniqueness,UnivariateML.Transfer.InvGamma.heldShape_unique,226,full stands,,
+lean-map.csv,invgamma,alpha+beta,criterion,UnivariateML.Transfer.InvGamma.fullyHeld_unique,233,full stands,,
+lean-map.csv,invgamma,alpha+beta,failure,UnivariateML.Transfer.InvGamma.fullyHeld_unique,233,full stands,,
+lean-map.csv,invgamma,alpha+beta,uniqueness,UnivariateML.Transfer.InvGamma.fullyHeld_unique,233,full stands,,
+lean-map.csv,invgamma,beta,criterion,UnivariateML.Transfer.InvGamma.heldScale_unique,220,full stands,,
+lean-map.csv,invgamma,beta,failure,UnivariateML.Transfer.InvGamma.heldScale_unique,220,full stands,,
+lean-map.csv,invgamma,beta,uniqueness,UnivariateML.Transfer.InvGamma.heldScale_unique,220,full stands,,
+lean-map.csv,invgauss,all free,criterion,UnivariateML.InverseGaussian.existsUnique_mle_iff,554,full stands,,
+lean-map.csv,invgauss,all free,failure,UnivariateML.InverseGaussian.constant_unbounded,542,full stands,,
+lean-map.csv,invgauss,all free,uniqueness,UnivariateML.InverseGaussian.existsUnique_mle_iff,554,full stands,,
+lean-map.csv,invgauss,mean,criterion,UnivariateML.InverseGaussian.existsUnique_heldMean_iff,560,full stands,,
+lean-map.csv,invgauss,mean,failure,UnivariateML.InverseGaussian.heldMean_unbounded,523,full stands,,
+lean-map.csv,invgauss,mean,uniqueness,UnivariateML.InverseGaussian.existsUnique_heldMean_iff,560,full stands,,
+lean-map.csv,invgauss,shape,criterion,UnivariateML.InverseGaussian.heldShape,495,full stands,,
+lean-map.csv,invgauss,shape,failure,UnivariateML.InverseGaussian.heldShape,495,full stands,,
+lean-map.csv,invgauss,shape,uniqueness,UnivariateML.InverseGaussian.heldShape,495,full stands,,
+lean-map.csv,invparalogis,scale,criterion,UnivariateML.InvParalogistic.heldScale_exists,972,full stands,,
+lean-map.csv,invparalogis,scale,failure,UnivariateML.InvParalogistic.heldScale_exists,972,full stands,,
+lean-map.csv,invparalogis,shape,criterion,UnivariateML.InvParalogistic.heldShape,954,full stands,,
+lean-map.csv,invparalogis,shape,failure,UnivariateML.InvParalogistic.heldShape,954,full stands,,
+lean-map.csv,invparalogis,shape,uniqueness,UnivariateML.InvParalogistic.heldShape,954,full stands,,
+lean-map.csv,invpareto,all free,criterion,UnivariateML.Transfer.InvPareto.exists_max_iff,338,full stands,,
+lean-map.csv,invpareto,scale,criterion,UnivariateML.Transfer.InvPareto.heldScale_unique,349,full stands,,
+lean-map.csv,invpareto,scale,failure,UnivariateML.Transfer.InvPareto.heldScale_unique,349,full stands,,
+lean-map.csv,invpareto,scale,uniqueness,UnivariateML.Transfer.InvPareto.heldScale_unique,349,full stands,,
+lean-map.csv,invpareto,shape,criterion,UnivariateML.Transfer.InvPareto.heldShape_unique,354,full stands,,
+lean-map.csv,invpareto,shape,failure,UnivariateML.Transfer.InvPareto.heldShape_unique,354,full stands,,
+lean-map.csv,invpareto,shape,uniqueness,UnivariateML.Transfer.InvPareto.heldShape_unique,354,full stands,,
+lean-map.csv,invtrgamma,scale+shape1,criterion,UnivariateML.InverseTransformedGamma.heldScaleShape_exists_iff,514,full stands,,
+lean-map.csv,invtrgamma,scale+shape1,failure,UnivariateML.InverseTransformedGamma.heldScaleShape_unbounded,505,full stands,,
+lean-map.csv,invtrgamma,scale+shape1,uniqueness,UnivariateML.InverseTransformedGamma.heldScaleShape,495,full stands,,
+lean-map.csv,invtrgamma,scale+shape2,criterion,UnivariateML.InverseTransformedGamma.heldScalePower,480,full stands,,
+lean-map.csv,invtrgamma,scale+shape2,failure,UnivariateML.InverseTransformedGamma.heldScalePower,480,full stands,,
+lean-map.csv,invtrgamma,scale+shape2,uniqueness,UnivariateML.InverseTransformedGamma.heldScalePower,480,full stands,,
+lean-map.csv,invtrgamma,shape1,criterion,UnivariateML.InverseTransformedGamma.heldShape,454,partial,Gives attainment on nonconstant positive data. Omits the constant-sample exclusion.,InverseTransformedGamma.heldShape_constant_unbounded
+lean-map.csv,invtrgamma,shape1,criterion,UnivariateML.InverseTransformedGamma.heldShape_constant_unbounded,473,partial,Rules out constant positive data. Omits attainment for nonconstant positive data.,InverseTransformedGamma.heldShape
+lean-map.csv,invtrgamma,shape1,uniqueness,UnivariateML.InverseTransformedGamma.heldShape,454,full stands,,
+lean-map.csv,invtrgamma,shape1+shape2,criterion,UnivariateML.InverseTransformedGamma.heldShapes,435,full stands,,
+lean-map.csv,invtrgamma,shape1+shape2,failure,UnivariateML.InverseTransformedGamma.heldShapes,435,full stands,,
+lean-map.csv,invtrgamma,shape1+shape2,uniqueness,UnivariateML.InverseTransformedGamma.heldShapes,435,full stands,,
+lean-map.csv,invtrgamma,shape2,criterion,UnivariateML.InverseTransformedGamma.heldPower,443,partial,Gives attainment for nonconstant positive data. Omits the constant-sample exclusion.,InverseTransformedGamma.heldPower_constant_unbounded
+lean-map.csv,invtrgamma,shape2,criterion,UnivariateML.InverseTransformedGamma.heldPower_constant_unbounded,465,partial,Rules out constant positive data. Omits attainment for nonconstant positive data.,InverseTransformedGamma.heldPower
+lean-map.csv,invtrgamma,shape2,failure,UnivariateML.InverseTransformedGamma.heldPower_constant_unbounded,465,full stands,,
+lean-map.csv,invtrgamma,shape2,uniqueness,UnivariateML.InverseTransformedGamma.heldPower,443,full stands,,
+lean-map.csv,invweibull,all free,criterion,UnivariateML.Weibull.Inverse.constant_unbounded,648,partial,Rules out constant positive data. Omits attainment for nonconstant positive data.,Weibull.Inverse.jointMLE
+lean-map.csv,invweibull,all free,criterion,UnivariateML.Weibull.Inverse.jointMLE,634,partial,Gives attainment for nonconstant positive data. Omits the constant-sample exclusion.,Weibull.Inverse.constant_unbounded
+lean-map.csv,invweibull,all free,failure,UnivariateML.Weibull.Inverse.constant_unbounded,648,full stands,,
+lean-map.csv,invweibull,all free,uniqueness,UnivariateML.Weibull.Inverse.jointMLE,634,full stands,,
+lean-map.csv,invweibull,scale,criterion,UnivariateML.Weibull.Inverse.heldScale,670,partial,Gives attainment when some positive observation differs from held scale. Omits nonattainment when every observation equals it.,Weibull.Inverse.heldScale_unbounded
+lean-map.csv,invweibull,scale,criterion,UnivariateML.Weibull.Inverse.heldScale_unbounded,685,partial,Rules out the sample equal to held scale. Omits attainment when some observation differs.,Weibull.Inverse.heldScale
+lean-map.csv,invweibull,scale,failure,UnivariateML.Weibull.Inverse.heldScale_unbounded,685,full stands,,
+lean-map.csv,invweibull,scale,uniqueness,UnivariateML.Weibull.Inverse.heldScale,670,full stands,,
+lean-map.csv,invweibull,shape,criterion,UnivariateML.Weibull.Inverse.heldShape,549,full stands,,
+lean-map.csv,invweibull,shape,failure,UnivariateML.Weibull.Inverse.heldShape,549,full stands,,
+lean-map.csv,invweibull,shape,uniqueness,UnivariateML.Weibull.Inverse.heldShape,549,full stands,,
+lean-map.csv,kumar,a,criterion,UnivariateML.Kumaraswamy.held_a,81,full stands,,
+lean-map.csv,kumar,a,failure,UnivariateML.Kumaraswamy.held_a,81,full stands,,
+lean-map.csv,kumar,a,uniqueness,UnivariateML.Kumaraswamy.held_a,81,full stands,,
+lean-map.csv,kumar,all free,criterion,UnivariateML.Kumaraswamy.constant_unbounded,489,partial,Rules out constant interior samples. Omits attainment on nonconstant interior samples.,Kumaraswamy.existsUnique_joint
+lean-map.csv,kumar,all free,criterion,UnivariateML.Kumaraswamy.existsUnique_joint,415,partial,Gives attainment for nonconstant interior samples. Omits the constant-sample exclusion.,Kumaraswamy.constant_unbounded
+lean-map.csv,kumar,all free,failure,UnivariateML.Kumaraswamy.constant_unbounded,489,full stands,,
+lean-map.csv,kumar,all free,uniqueness,UnivariateML.Kumaraswamy.existsUnique_joint,415,full stands,,
+lean-map.csv,kumar,b,criterion,UnivariateML.Kumaraswamy.held_b,384,full stands,,
+lean-map.csv,kumar,b,failure,UnivariateML.Kumaraswamy.held_b,384,full stands,,
+lean-map.csv,kumar,b,uniqueness,UnivariateML.Kumaraswamy.held_b,384,full stands,,
+lean-map.csv,laplace,all free,criterion,UnivariateML.Laplace.joint_exists_iff,336,full stands,,
+lean-map.csv,laplace,all free,failure,UnivariateML.Laplace.joint_unbounded,328,full stands,,
+lean-map.csv,laplace,all free,uniqueness,UnivariateML.Laplace.joint_graph,316,full stands,,
+lean-map.csv,laplace,all free,uniqueness,UnivariateML.Laplace.joint_unique_iff,349,partial,Gives the singleton criterion. Omits the maximizing graph of all medians and their common fitted scale.,Laplace.joint_graph; Laplace.meanAbsDev_eq_of_mem_medianSet
+lean-map.csv,laplace,mu,criterion,UnivariateML.Laplace.heldLocation,244,partial,Identifies the maximizer for positive residual deviation. Omits nonattainment when every residual vanishes.,Laplace.heldLocation_unbounded
+lean-map.csv,laplace,mu,criterion,UnivariateML.Laplace.heldLocation_unbounded,260,partial,Rules out a maximum at zero residual deviation. Omits attainment at positive deviation.,Laplace.heldLocation
+lean-map.csv,laplace,mu,failure,UnivariateML.Laplace.heldLocation_unbounded,260,full stands,,
+lean-map.csv,laplace,sigma,criterion,UnivariateML.Laplace.heldScale,197,full stands,,
+lean-map.csv,laplace,sigma,failure,UnivariateML.Laplace.heldScale,197,full stands,,
+lean-map.csv,laplace,sigma,uniqueness,UnivariateML.Laplace.heldScale,197,full stands,,
+lean-map.csv,lgamma,all free,criterion,UnivariateML.LogGamma.joint_exists_iff,579,full stands,,
+lean-map.csv,lgamma,all free,failure,UnivariateML.LogGamma.constant_unbounded,573,full stands,,
+lean-map.csv,lgamma,all free,uniqueness,UnivariateML.LogGamma.jointMLE,563,full stands,,
+lean-map.csv,lgamma,ratelog,criterion,UnivariateML.LogGamma.heldRate,546,full stands,,
+lean-map.csv,lgamma,ratelog,failure,UnivariateML.LogGamma.heldRate,546,full stands,,
+lean-map.csv,lgamma,ratelog,uniqueness,UnivariateML.LogGamma.heldRate,546,full stands,,
+lean-map.csv,lgamma,shapelog,criterion,UnivariateML.LogGamma.heldShape,554,full stands,,
+lean-map.csv,lgamma,shapelog,failure,UnivariateML.LogGamma.heldShape,554,full stands,,
+lean-map.csv,lgamma,shapelog,uniqueness,UnivariateML.LogGamma.heldShape,554,full stands,,
+lean-map.csv,lgser,all free,criterion,UnivariateML.LogSeries.existsUnique_mle_iff,657,full stands,,
+lean-map.csv,lgser,all free,failure,UnivariateML.LogSeries.allOnes_boundary,632,full stands,,
+lean-map.csv,lgser,all free,uniqueness,UnivariateML.LogSeries.existsUnique_mle_iff,657,full stands,,
+lean-map.csv,llogis,all free,criterion,UnivariateML.LogLogistic.constant_unbounded,111,partial,Rules out constant positive samples. Omits attainment on nonconstant positive samples.,LogLogistic.jointMLE
+lean-map.csv,llogis,all free,criterion,UnivariateML.LogLogistic.jointMLE,87,partial,Gives attainment for nonconstant positive samples. Omits the constant-sample exclusion.,LogLogistic.constant_unbounded
+lean-map.csv,llogis,all free,failure,UnivariateML.LogLogistic.constant_unbounded,111,full stands,,
+lean-map.csv,llogis,all free,uniqueness,UnivariateML.LogLogistic.jointMLE,87,full stands,,
+lean-map.csv,llogis,scale,criterion,UnivariateML.LogLogistic.heldScale_unbounded,96,partial,Rules out the all-at-held-scale sample. Omits attainment when some observation differs from held scale. The companion criterion row was already marked partial by audit 1.,LogLogistic.heldScale_unique
+lean-map.csv,llogis,scale,failure,UnivariateML.LogLogistic.heldScale_unbounded,96,full stands,,
+lean-map.csv,llogis,scale,uniqueness,UnivariateML.LogLogistic.heldScale_unique,279,full stands,,
+lean-map.csv,llogis,shape,criterion,UnivariateML.LogLogistic.heldShape_unique,270,full stands,,
+lean-map.csv,llogis,shape,failure,UnivariateML.LogLogistic.heldShape_unique,270,full stands,,
+lean-map.csv,llogis,shape,uniqueness,UnivariateML.LogLogistic.heldShape_unique,270,full stands,,
+lean-map.csv,lnorm,all free,criterion,UnivariateML.Lognormal.existsUnique_mle_iff,363,full stands,,
+lean-map.csv,lnorm,all free,failure,UnivariateML.Lognormal.constant_unbounded,350,full stands,,
+lean-map.csv,lnorm,all free,uniqueness,UnivariateML.Lognormal.existsUnique_mle_iff,363,full stands,,
+lean-map.csv,lnorm,meanlog,criterion,UnivariateML.Lognormal.existsUnique_heldMean_iff,369,full stands,,
+lean-map.csv,lnorm,meanlog,failure,UnivariateML.Lognormal.heldMean_unbounded,340,full stands,,
+lean-map.csv,lnorm,meanlog,uniqueness,UnivariateML.Lognormal.existsUnique_heldMean_iff,369,full stands,,
+lean-map.csv,lnorm,sdlog,criterion,UnivariateML.Lognormal.heldSd,312,full stands,,
+lean-map.csv,lnorm,sdlog,failure,UnivariateML.Lognormal.heldSd,312,full stands,,
+lean-map.csv,lnorm,sdlog,uniqueness,UnivariateML.Lognormal.heldSd,312,full stands,,
