@@ -532,3 +532,8 @@ public import UnivariateML.Family.D6HyperPoisson
 public import UnivariateML.Family.D6Hypergeometric
 public import UnivariateML.Family.D6Triangular
 public import UnivariateML.Generic.D6Exp
+public import UnivariateML.Family.TL3AllFree
+public import UnivariateML.Family.TL3HeldLambda
+public import UnivariateML.Family.TL3HeldMu
+public import UnivariateML.Family.TL3HeldScaleUnique
+public import UnivariateML.Generic.TL3CriticalBox
