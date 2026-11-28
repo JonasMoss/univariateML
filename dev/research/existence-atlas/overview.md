@@ -446,7 +446,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| burr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| burr | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | burr | shape2 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | cmb | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
