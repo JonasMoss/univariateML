@@ -458,3 +458,10 @@ public import UnivariateML.Generic.AE11Cross
 public import UnivariateML.Generic.AE11MovingKernel
 public import UnivariateML.Generic.AE11MovingPower
 public import UnivariateML.Generic.AE11Occupied
+public import UnivariateML.Family.J3Criteria
+public import UnivariateML.Family.J3Endpoints
+public import UnivariateML.Family.J3GPD
+public import UnivariateML.Family.J3HalfCauchy
+public import UnivariateML.Family.J3Huber
+public import UnivariateML.Family.J3Hypergeometric
+public import UnivariateML.Family.J3Paralogistic
