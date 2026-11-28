@@ -90,7 +90,7 @@ binom,,path:1,The trial count tends to infinity and the probability tends to zer
 binom,,uniqueness,"All zeros maximize on the size-zero and probability-zero axes. A positive constant M gives (M,1). Otherwise, with size unrestricted, the maximizing set is empty at variance at least the mean. Below that threshold it is exactly the pairs (N,mean/N) at feasible sizes with incoming ratio at least one and outgoing ratio at most one, omitting the incoming test at the minimum size. This is a singleton or an adjacent pair whose lower size is not a prime power.",exact,written,dev/research/evaluations/2026-11-27-uniq-discrete-math-report.md#binom-held-all-free,Existence of a positive-mean tie at a composite lower size with at least two prime factors is open.,TASK-413
 binom,prob,case:adjacent-pair,"On counts (0,1,2) and at the held probability in the theorem, exactly the displayed neighboring sizes maximize.",one-sided,,,,existence.statement
 binom,prob,criterion,"A finite maximum exists at interior probability; at p=0 only zeros are compatible, and at p=1 only constant data are compatible.",iff,written,univariateML-cpp/include/cppunivariate/distributions/binom/README.md#existence.reason,,existence.statement
-binom,prob,failure,No escape on compatible data.,exact,written,univariateML-cpp/include/cppunivariate/distributions/binom/README.md#existence.reason,,existence.statement
+binom,prob,failure,"Every compatible sample has a finite maximizing size. At p=0 on all-zero data every compatible size maximizes, including along sequences with size tending to infinity.",exact,written,univariateML-cpp/include/cppunivariate/distributions/binom/README.md#existence.reason,,existence.statement
 binom,prob,uniqueness,"One or two adjacent sizes at interior probability; at p=1 the common count is the size, and at p=0 all sizes fit zeros.",exact,written,univariateML-cpp/include/cppunivariate/distributions/binom/README.md#existence.reason,,existence.statement
 binom,prob+size,criterion,Singleton feasible domain.,iff,written,overview.md#existence-atlas,,existence.statement
 binom,size,criterion,Always on counts compatible with the held size.,iff,,,,existence.statement
@@ -127,7 +127,7 @@ burr,,path:3,The shape $k$ tends to infinity while $s k^{-1/c}$ tends to a posit
 burr,,path:4,The power $c$ tends to infinity while $kc$ tends to a positive Pareto shape and $s$ stays at its endpoint.,one-sided,written,dev/research/evaluations/2026-11-25-burr-math-report.md#all-free-burr-xii,,
 burr,,uniqueness,Unique when attained for almost every sample on each count stratum with at least four levels. Not unique in general: the exact replicated-log sample at u_* specified in the report has separated global winners above both faces.,one-sided,written,dev/research/evaluations/2026-11-27-uniq-shape-math-report.md#burr-held-all-free,See the regime proof for unresolved smaller strata and pointwise root or component comparisons.,TASK-416
 burr,scale,criterion,Exactly when the sample is nonconstant and at least one observation lies below scale.,iff,,,,existence.statement
-burr,scale,failure,"Constants at or below scale give divergence; with all observations at or above scale and some strictly above, Pareto is the unattained supremum.",exact,,,,existence.statement
+burr,scale,failure,"Constant samples at or below held scale s give unbounded likelihood. If every observation is at least s and some exceed it, the joint log-likelihood supremum is the maximized endpoint-s Pareto log likelihood less Z log(2), where Z counts observations equal to s. No finite Burr parameter attains this height.",exact,,,,existence.statement
 burr,scale,limit:5,Only scale is held and all observations are at least $s$. The all-equal-to-$s$ case has unbounded likelihood instead.,one-sided,,,,
 burr,scale,path:5,The power $c$ tends to infinity while $kc$ tends to a positive Pareto shape and $s$ stays at its endpoint.,one-sided,,,,
 burr,scale,uniqueness,Unique.,exact,,,,existence.statement
@@ -258,7 +258,7 @@ dlaplace,,criterion,Exactly nonconstant integer data.,iff,,,,
 dlaplace,,failure,Constant data approach the excluded zero-scale mass.,exact,,,,
 dlaplace,,limit:1,Scale is free and all observations equal the estimated or held location.,one-sided,,,,
 dlaplace,,path:1,The geometric probability $b$ tends to zero with integer location $\mu$ fixed.,one-sided,,,,
-dlaplace,,uniqueness,All integer medians with the same scale and unique iff the median interval is a singleton.,exact,,,,
+dlaplace,,uniqueness,For nonconstant data the maximizing set consists of all integer medians paired with one common fitted scale. It is a singleton exactly when the sample is nonconstant and the median interval is a singleton. Constant data have no maximizer.,exact,,,,
 dlaplace,location,criterion,Exactly when some observation differs from the held location.,iff,,,,existence.statement
 dlaplace,location,failure,All observations at the held location give excluded point mass.,exact,,,,existence.statement
 dlaplace,location,uniqueness,Unique on attainment.,exact,,,,existence.statement
@@ -856,7 +856,7 @@ laplace,,criterion,Exactly nonconstant samples.,iff,,,,
 laplace,,failure,Constant samples have unbounded scale collapse.,exact,,,,
 laplace,,limit:1,Scale is free and every observation equals the estimated or held location.,one-sided,,,,
 laplace,,path:1,The scale $b$ tends to zero at the estimated or held location $\mu$.,one-sided,,,,
-laplace,,uniqueness,All medians paired with a common positive scale; singleton iff median interval degenerates.,exact,,,,
+laplace,,uniqueness,For nonconstant data the maximizing set is the median interval paired with one common positive fitted scale. It is a singleton exactly when the sample is nonconstant and the median interval degenerates. Constant data have no maximizer.,exact,,,,
 laplace,mu,criterion,Exactly when some residual is nonzero.,iff,written,univariateML-cpp/include/cppunivariate/distributions/laplace/README.md#existence.reason,,existence.statement
 laplace,mu,failure,Zero residuals give unbounded scale collapse.,exact,,,,existence.statement
 laplace,mu,uniqueness,Unique.,exact,,,,existence.statement
