@@ -583,3 +583,14 @@ public import UnivariateML.Family.GG4TransformedGamma
 public import UnivariateML.Generic.GG4FiniteZeros
 public import UnivariateML.Generic.GG4NormalEnd
 public import UnivariateML.Generic.GG4ScoreGap
+public import UnivariateML.Family.GB4Criterion
+public import UnivariateML.Family.GB4FaceHeights
+public import UnivariateML.Family.GB4Failure
+public import UnivariateML.Family.GB4FellerPareto
+public import UnivariateML.Family.GB4Gamma
+public import UnivariateML.Family.GB4LargePower
+public import UnivariateML.Family.GB4Modal
+public import UnivariateML.Family.GB4Normal
+public import UnivariateML.Family.GB4Optimized
+public import UnivariateML.Generic.GB4Curvature
+public import UnivariateML.Generic.GB4PotentialLimit
