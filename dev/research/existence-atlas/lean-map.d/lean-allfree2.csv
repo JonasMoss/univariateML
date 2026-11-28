@@ -96,7 +96,7 @@ trgamma,all free,UnivariateML.AllFreeTransformedGamma.face_rate_optimized,dev/le
 gengamma,all free,UnivariateML.AllFreeGenGamma.constant_concentration,dev/lean/UnivariateML/Family/AllFreeGenGamma.lean,19,"With location equal to the common log observation, taking scale to zero makes log likelihood unbounded for every fixed shape, including zero.","{n : ℕ} (hn : 0 < n) (μ Q : ℝ)
     {x : Fin n → ℝ} (hx : ∀ i, x i = exp μ) :
     Tendsto (fun σ : ℝ ↦ GenGammaTwoPoint.sampleLogLik x (μ, σ, Q))
-      (𝓝[>] 0) atTop",,,,"{""criterion"":""full"",""path:3"":""full"",""limit:3"":""full""}"
+      (𝓝[>] 0) atTop",,,,"{""criterion"":""partial"",""path:3"":""full"",""limit:3"":""full""}"
 gengamma,mu,UnivariateML.AllFreeGenGamma.constant_concentration,dev/lean/UnivariateML/Family/AllFreeGenGamma.lean,19,"With location equal to the common log observation, taking scale to zero makes log likelihood unbounded for every fixed shape, including zero.","{n : ℕ} (hn : 0 < n) (μ Q : ℝ)
     {x : Fin n → ℝ} (hx : ∀ i, x i = exp μ) :
     Tendsto (fun σ : ℝ ↦ GenGammaTwoPoint.sampleLogLik x (μ, σ, Q))

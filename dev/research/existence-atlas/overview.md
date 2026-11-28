@@ -481,7 +481,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | genbeta | scale | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | genbeta | scale+shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
 | genbeta | shape2 | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
-| gengamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| gengamma | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | gengamma | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gengamma | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
