@@ -494,18 +494,18 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | shape | lean (iff) | lean (exact) | lean (one-sided) |
-| sged | all free | written (iff) | written (exact) | written (one-sided) · partial Lean |
-| sged | mean | written (iff) | written (exact) | written (one-sided) · partial Lean |
+| sged | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| sged | mean | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | sged | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu+xi | lean (iff) | lean (exact) | lean (one-sided) |
-| sged | mean+sd | written (iff) | written (exact) | written (one-sided) · partial Lean |
+| sged | mean+sd | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | sged | mean+sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sged | sd | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| sged | sd+xi | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| sged | sd | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| sged | sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | xi | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
 | sgomp | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | skellam | all free | lean (iff) | lean (exact) | lean (one-sided) |
