@@ -7,10 +7,10 @@ gb2,all free,UnivariateML.GB2CCurvatureChart.modal_curvature_bounds,dev/lean/Uni
     C * exp (-3 * R) ≤ deriv (deriv U) d ∧ deriv (deriv U) d ≤ C * exp (3 * R)",Log-observation chart.,,"Failure, escape or concentration estimate.",
 gb2,all free,UnivariateML.GB2CCurvatureChart.asymmetric_laplace_height_bound,dev/lean/UnivariateML/Family/GB2CCurvatureChart.lean,64,"With the log cutoff fixed, the nonnegative left and right mean deviations give the asymmetric-Laplace height bound. This includes cutoffs with a zero deviation, where the bound is the one-sided value.","{L R A D : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R)
     (hS : 0 < sqrt L + sqrt R) (hA : 0 < A) (hD : 0 < D) :
-    log (A * D / (A + D)) - A * L - D * R ≤ -1 - 2 * log (sqrt L + sqrt R)",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+    log (A * D / (A + D)) - A * L - D * R ≤ -1 - 2 * log (sqrt L + sqrt R)",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB2CCurvatureChart.asymmetric_laplace_height_attains,dev/lean/UnivariateML/Family/GB2CCurvatureChart.lean,94,"When both deviations are positive, a finite pair of positive rates achieves the asymmetric-Laplace height bound at the fixed cutoff.","{L R : ℝ} (hL : 0 < L) (hR : 0 < R) :
     ∃ A > 0, ∃ D > 0,
-      log (A * D / (A + D)) - A * L - D * R = -1 - 2 * log (sqrt L + sqrt R)",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+      log (A * D / (A + D)) - A * L - D * R = -1 - 2 * log (sqrt L + sqrt R)",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB2CExponential.two_finite_rates,dev/lean/UnivariateML/Family/GB2CExponential.lean,87,"When both large-power tail rates have positive finite limits, the GB2 log density converges to asymmetric Laplace pointwise, including at every observation tied at the limiting cutoff.","{ι : Type*} {l : Filter ι} {a p q v : ι → ℝ}
     {A D μ y : ℝ} (hA : 0 < A) (hD : 0 < D)
     (ha : Tendsto a l atTop)
@@ -18,11 +18,11 @@ gb2,all free,UnivariateML.GB2CExponential.two_finite_rates,dev/lean/UnivariateML
     (hq : Tendsto (fun j ↦ a j * q j) l (𝓝 D))
     (hv : Tendsto v l (𝓝 μ)) :
     Tendsto (fun j ↦ GBTGB2.logDensity (v j) (a j) (p j) (q j) y) l
-      (𝓝 (log (A * D / (A + D)) - A * max (μ - y) 0 - D * max (y - μ) 0))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (log (A * D / (A + D)) - A * max (μ - y) 0 - D * max (y - μ) 0))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial"",""path:9"":""partial""}"
 gb2,all free,UnivariateML.GB2CExponential.two_finite_rates_path,dev/lean/UnivariateML/Family/GB2CExponential.lean,139,Every positive pair of limiting rates is reachable by a GB2 path at the desired cutoff. The sample sum includes the unpenalized cusp.,"{n : ℕ} (y : Fin n → ℝ) {A D μ : ℝ}
     (hA : 0 < A) (hD : 0 < D) :
     Tendsto (fun a : ℝ ↦ ∑ i, GBTGB2.logDensity μ a (A / a) (D / a) (y i)) atTop
-      (𝓝 (∑ i, (log (A * D / (A + D)) - A * max (μ - y i) 0 - D * max (y i - μ) 0)))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (∑ i, (log (A * D / (A + D)) - A * max (μ - y i) 0 - D * max (y i - μ) 0)))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial"",""path:9"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_large_power_shape,dev/lean/UnivariateML/Family/GB2CHeld.lean,151,"On a fixed nonconstant log-sample superlevel, arbitrarily large power forces the unheld upper beta shape to zero when the lower shape is fixed. The bound is uniform over log scale.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {p : ℝ} (hp : 0 < p) (c : ℝ) {δ : ℝ}
     (hδ : 0 < δ) :
@@ -40,7 +40,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_finite_contact,dev/lean/UnivariateML
     (hv : Tendsto v l (𝓝 y))
     (ht : Tendsto (fun j ↦ a j * (y - v j)) l (𝓝 t)) :
     Tendsto (fun j ↦ GBTGB2.logDensity (v j) (a j) p (q j) y) l
-      (𝓝 (log D - p * log (1 + exp (-t))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (log D - p * log (1 + exp (-t))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_cutoff_trace,dev/lean/UnivariateML/Family/GB2CHeld.lean,227,"The large-power density trace takes the limiting sigmoid value at each observation. This includes zero, full and penalized contacts.","{ι : Type*} {l : Filter ι} {p D μ y u : ℝ}
     (hp : 0 < p) (hD : 0 < D) {a q v : ι → ℝ}
     (ha : Tendsto a l atTop) (hq : Tendsto q l (𝓝[>] 0))
@@ -48,7 +48,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_cutoff_trace,dev/lean/UnivariateML/F
     (hv : Tendsto v l (𝓝 μ))
     (hu : Tendsto (fun j ↦ sigmoid (a j * (y - v j))) l (𝓝 u)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) p (q j) y)) l
-      (𝓝 (exp (log D - D * (y - μ)) * u ^ p))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (exp (log D - D * (y - μ)) * u ^ p))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_off_contact,dev/lean/UnivariateML/Family/GB2CHeld.lean,261,"Away from the cutoff, the held-lower face trace is exponential on the supported side and vanishes on the unsupported side.","{ι : Type*} {l : Filter ι} {p D μ y : ℝ}
     (hp : 0 < p) (hD : 0 < D) {a q v : ι → ℝ}
     (ha : Tendsto a l atTop) (hq : Tendsto q l (𝓝[>] 0))
@@ -57,7 +57,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_off_contact,dev/lean/UnivariateML/Fa
     (μ < y → Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) p (q j) y)) l
       (𝓝 (exp (log D - D * (y - μ))))) ∧
     (y < μ → Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) p (q j) y)) l
-      (𝓝 0))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 0))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_large_power_subseq,dev/lean/UnivariateML/Family/GB2CHeld.lean,285,"Large-power superlevels admit simultaneous limits of the unheld rate and the log scale, with strictly positive limiting rate.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {p : ℝ} (hp : 0 < p) (c : ℝ)
     {a q v : ℕ → ℝ} (ha : Tendsto a atTop atTop)
@@ -76,7 +76,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_large_power_limit,dev/lean/Univariat
       (∀ i, μ ≤ y i) ∧ (∀ i, y i = μ → 0 < u) ∧
       ∀ i, Tendsto
         (fun j ↦ exp (GBTGB2.logDensity (v (φ j)) (a (φ j)) p (q (φ j)) (y i))) atTop
-        (𝓝 (exp (log D - D * (y i - μ)) * (if y i = μ then u ^ p else 1)))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+        (𝓝 (exp (log D - D * (y i - μ)) * (if y i = μ then u ^ p else 1)))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_bounded_power_limit,dev/lean/UnivariateML/Family/GB2CHeld.lean,398,A nonconstant held-lower superlevel with bounded power has a subsequence converging at finite parameters or at the transformed-gamma face. Both limiting power and any finite limiting upper shape are positive.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {p : ℝ} (hp : 0 < p) (c : ℝ)
     {a q v : ℕ → ℝ} {a₀ : ℝ} (ha : Tendsto a atTop (𝓝 a₀))
@@ -88,7 +88,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_bounded_power_limit,dev/lean/Univari
       ∃ m₀ : ℝ, Tendsto (q ∘ φ) atTop atTop ∧
         Tendsto (fun j ↦ ∑ i, GBTGB2.logDensity (v (φ j)) (a (φ j)) p (q (φ j)) (y i))
           atTop (𝓝 (∑ i, (log a₀ + p * log p - log (Real.Gamma p) +
-            p * a₀ * (y i - m₀) - p * exp (a₀ * (y i - m₀))))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+            p * a₀ * (y i - m₀) - p * exp (a₀ * (y i - m₀))))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_large_power_shape,dev/lean/UnivariateML/Family/GB2CHeld.lean,456,"With the upper beta shape fixed, large power on a nonconstant superlevel forces the lower shape to zero.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {q : ℝ} (hq : 0 < q) (c : ℝ) {δ : ℝ}
     (hδ : 0 < δ) :
@@ -106,7 +106,7 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_finite_contact,dev/lean/UnivariateML
     (hv : Tendsto v l (𝓝 y))
     (ht : Tendsto (fun j ↦ a j * (v j - y)) l (𝓝 t)) :
     Tendsto (fun j ↦ GBTGB2.logDensity (v j) (a j) (p j) q y) l
-      (𝓝 (log A - q * log (1 + exp (-t))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (log A - q * log (1 + exp (-t))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_cutoff_trace,dev/lean/UnivariateML/Family/GB2CHeld.lean,500,Reflection transports the full large-power density trace to the power face when the upper beta shape is held.,"{ι : Type*} {l : Filter ι} {q A μ y u : ℝ}
     (hq : 0 < q) (hA : 0 < A) {a p v : ι → ℝ}
     (ha : Tendsto a l atTop) (hp : Tendsto p l (𝓝[>] 0))
@@ -114,7 +114,7 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_cutoff_trace,dev/lean/UnivariateML/F
     (hv : Tendsto v l (𝓝 μ))
     (hu : Tendsto (fun j ↦ sigmoid (a j * (v j - y))) l (𝓝 u)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) q y)) l
-      (𝓝 (exp (log A - A * (μ - y)) * u ^ q))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 (exp (log A - A * (μ - y)) * u ^ q))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_off_contact,dev/lean/UnivariateML/Family/GB2CHeld.lean,515,"Away from the upper cutoff, the reflected face has its left-side exponential density on support and zero density above it.","{ι : Type*} {l : Filter ι} {q A μ y : ℝ}
     (hq : 0 < q) (hA : 0 < A) {a p v : ι → ℝ}
     (ha : Tendsto a l atTop) (hp : Tendsto p l (𝓝[>] 0))
@@ -123,7 +123,7 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_off_contact,dev/lean/UnivariateML/Fa
     (y < μ → Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) q y)) l
       (𝓝 (exp (log A - A * (μ - y))))) ∧
     (μ < y → Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) q y)) l
-      (𝓝 0))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      (𝓝 0))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_large_power_limit,dev/lean/UnivariateML/Family/GB2CHeld.lean,529,"Every large-power sequence in a nonconstant held-upper superlevel has a power-face subsequence, including a common factor at tied contacts.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {q : ℝ} (hq : 0 < q) (c : ℝ)
     {a p v : ℕ → ℝ} (ha : Tendsto a atTop atTop)
@@ -133,7 +133,7 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_large_power_limit,dev/lean/Univariat
       (∀ i, y i ≤ μ) ∧ (∀ i, y i = μ → 0 < u) ∧
       ∀ i, Tendsto
         (fun j ↦ exp (GBTGB2.logDensity (v (φ j)) (a (φ j)) (p (φ j)) q (y i))) atTop
-        (𝓝 (exp (log A - A * (μ - y i)) * (if y i = μ then u ^ q else 1)))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+        (𝓝 (exp (log A - A * (μ - y i)) * (if y i = μ then u ^ q else 1)))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_bounded_power_limit,dev/lean/UnivariateML/Family/GB2CHeld.lean,554,"At finite limiting power, the held-upper superlevel has a finite subsequence or converges to the reflected transformed-gamma face.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {q : ℝ} (hq : 0 < q) (c : ℝ)
     {a p v : ℕ → ℝ} {a₀ : ℝ} (ha : Tendsto a atTop (𝓝 a₀))
@@ -145,7 +145,7 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_bounded_power_limit,dev/lean/Univari
       ∃ m₀ : ℝ, Tendsto (p ∘ φ) atTop atTop ∧
         Tendsto (fun j ↦ ∑ i, GBTGB2.logDensity (v (φ j)) (a (φ j)) (p (φ j)) q (y i))
           atTop (𝓝 (∑ i, (log a₀ + q * log q - log (Real.Gamma q) +
-            q * a₀ * (m₀ - y i) - q * exp (a₀ * (m₀ - y i))))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+            q * a₀ * (m₀ - y i) - q * exp (a₀ * (m₀ - y i))))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_joint_exhaustion,dev/lean/UnivariateML/Family/GB2CHeld.lean,580,"The joint held-lower chart has three positive subsequence limits: finite parameters, transformed gamma, and a Pareto trace.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {p : ℝ} (hp : 0 < p) (c : ℝ)
     {a q v : ℕ → ℝ} (ha₀ : ∀ j, 0 < a j) (hq₀ : ∀ j, 0 < q j)
@@ -162,7 +162,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_joint_exhaustion,dev/lean/Univariate
         (∀ i, μ ≤ y i) ∧ (∀ i, y i = μ → 0 < u) ∧
         ∀ i, Tendsto
           (fun j ↦ exp (GBTGB2.logDensity (v (φ j)) (a (φ j)) p (q (φ j)) (y i))) atTop
-          (𝓝 (exp (log D - D * (y i - μ)) * (if y i = μ then u ^ p else 1)))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+          (𝓝 (exp (log D - D * (y i - μ)) * (if y i = μ then u ^ p else 1)))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_joint_exhaustion,dev/lean/UnivariateML/Family/GB2CHeld.lean,625,"The joint held-upper chart gives the finite, inverse transformed-gamma, and power alternatives on reflected log observations.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {q : ℝ} (hq : 0 < q) (c : ℝ)
     {a p v : ℕ → ℝ} (ha₀ : ∀ j, 0 < a j) (hp₀ : ∀ j, 0 < p j)
@@ -179,27 +179,27 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_joint_exhaustion,dev/lean/Univariate
         (∀ i, y i ≤ μ) ∧ (∀ i, y i = μ → 0 < u) ∧
         ∀ i, Tendsto
           (fun j ↦ exp (GBTGB2.logDensity (v (φ j)) (a (φ j)) (p (φ j)) q (y i))) atTop
-          (𝓝 (exp (log A - A * (μ - y i)) * (if y i = μ then u ^ q else 1)))))",Log-observation chart.,,"Failure, escape or concentration estimate.",
+          (𝓝 (exp (log A - A * (μ - y i)) * (if y i = μ then u ^ q else 1)))))",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_cutoff_optimum,dev/lean/UnivariateML/Family/GB2CHeld.lean,679,The supported lower cutoff has an optimal rate and cutoff. Its full contact value is the fitted Pareto height on log observations.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (j : Fin n) (hj : ∀ i, y j ≤ y i) :
     let Δ := Gamma.avg y - y j
     0 < Δ ∧
       (∀ D > 0, ∀ μ, (∀ i, μ ≤ y i) →
         log D - D * (Gamma.avg y - μ) ≤ -1 - log Δ) ∧
-      log Δ⁻¹ - Δ⁻¹ * (Gamma.avg y - y j) = -1 - log Δ",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+      log Δ⁻¹ - Δ⁻¹ * (Gamma.avg y - y j) = -1 - log Δ",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_cutoff_optimum,dev/lean/UnivariateML/Family/GB2CHeld.lean,700,The supported upper cutoff attains the fitted power height at the maximum observation and the reciprocal mean gap.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (j : Fin n) (hj : ∀ i, y i ≤ y j) :
     let Δ := y j - Gamma.avg y
     0 < Δ ∧
       (∀ A > 0, ∀ μ, (∀ i, y i ≤ μ) →
         log A - A * (μ - Gamma.avg y) ≤ -1 - log Δ) ∧
-      log Δ⁻¹ - Δ⁻¹ * (y j - Gamma.avg y) = -1 - log Δ",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+      log Δ⁻¹ - Δ⁻¹ * (y j - Gamma.avg y) = -1 - log Δ",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_superlevel_compact,dev/lean/UnivariateML/Family/GB2CHeld.lean,776,"Above every transformed-gamma height and the fitted Pareto height, a closed nonconstant held-lower superlevel is compact in finite parameters.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (j : Fin n) (hj : ∀ i, y j ≤ y i)
     {p : ℝ} (hp : 0 < p) {c : ℝ}
     (hG : ∀ a > 0, ∀ m, gammaFace y p a m < c)
     (hE : -1 - log (Gamma.avg y - y j) < c) :
-    IsCompact {z ∈ heldDomain | c ≤ heldObjective y p z}",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+    IsCompact {z ∈ heldDomain | c ≤ heldObjective y p z}",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_stationary_criterion,dev/lean/UnivariateML/Family/GB2CHeld.lean,861,"At a held lower shape, a finite global maximum exists exactly when some finite stationary likelihood reaches the fitted Pareto height and majorizes the entire transformed-gamma face. Equality is allowed.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (j : Fin n) (hj : ∀ i, y j ≤ y i)
     {p : ℝ} (hp : 0 < p) :
@@ -207,7 +207,7 @@ gb2,shape3,UnivariateML.GB2CHeld.held_lower_stationary_criterion,dev/lean/Univar
     let E := -1 - log (Gamma.avg y - y j)
     (∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
       ∃ z ∈ heldDomain, fderiv ℝ F z = 0 ∧ E ≤ F z ∧
-        ∀ a > 0, ∀ m, gammaFace y p a m ≤ F z",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+        ∀ a > 0, ∀ m, gammaFace y p a m ≤ F z",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape1,UnivariateML.GB2CHeld.held_upper_stationary_criterion,dev/lean/UnivariateML/Family/GB2CHeld.lean,893,"At a held upper shape, the finite stationary comparison uses the fitted power height and every inverse transformed-gamma height. The free log-scale coordinate in this statement is the negative log scale.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (j : Fin n) (hj : ∀ i, y i ≤ y j)
     {q : ℝ} (hq : 0 < q) :
@@ -216,10 +216,10 @@ gb2,shape1,UnivariateML.GB2CHeld.held_upper_stationary_criterion,dev/lean/Univar
     let E := -1 - log (y j - Gamma.avg y)
     (∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
       ∃ z ∈ heldDomain, fderiv ℝ F z = 0 ∧ E ≤ F z ∧
-        ∀ a > 0, ∀ m, gammaFace y' q a m ≤ F z",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+        ∀ a > 0, ∀ m, gammaFace y' q a m ≤ F z",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.held_lower_gamma_optimum,dev/lean/UnivariateML/Family/GB2CHeld.lean,1041,The held-shape transformed-gamma face has a greatest finite height on every nonconstant log sample. Reflection gives the inverse face.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {p : ℝ} (hp : 0 < p) :
-    ∃ a > 0, ∃ m, ∀ b > 0, ∀ t, gammaFace y p b t ≤ gammaFace y p a m",Log-observation chart.,,"Criterion, face heights or superlevel compactness.",
+    ∃ a > 0, ∃ m, ∀ b > 0, ∀ t, gammaFace y p b t ≤ gammaFace y p a m",Log-observation chart.,,"Criterion, face heights or superlevel compactness.","{""criterion"":""partial""}"
 gb2,shape3,UnivariateML.GB2CHeld.shape3_criterion,dev/lean/UnivariateML/Family/GB2CHeld.lean,1068,"At held shape3, constant samples have unbounded likelihood. On a nonconstant sample the finite stationary comparison is against the optimized gamma and full-contact Pareto heights, including equality.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {p : ℝ}
     (hp : 0 < p) :
     let F := heldObjective y p
@@ -229,7 +229,7 @@ gb2,shape3,UnivariateML.GB2CHeld.shape3_criterion,dev/lean/UnivariateML/Family/G
         ∃ a > 0, ∃ m, (∀ b > 0, ∀ t, gammaFace y p b t ≤ gammaFace y p a m) ∧
           ((∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
             ∃ z ∈ heldDomain, HasFDerivAt (𝕜 := ℝ) F 0 z ∧
-              -1 - log (Gamma.avg y - y j) ≤ F z ∧ gammaFace y p a m ≤ F z))",Log-observation chart.,,Criterion and constant branch.,
+              -1 - log (Gamma.avg y - y j) ≤ F z ∧ gammaFace y p a m ≤ F z))",Log-observation chart.,,Criterion and constant branch.,"{""criterion"":""full""}"
 gb2,shape1,UnivariateML.GB2CHeld.shape1_criterion,dev/lean/UnivariateML/Family/GB2CHeld.lean,1096,"At held shape1, constants give unbounded likelihood and the two optimized values on nonconstant data are inverse transformed gamma and the full-contact power face. The finite chart uses negative log scale.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {q : ℝ}
     (hq : 0 < q) :
     let y' := fun i ↦ -y i
@@ -240,11 +240,11 @@ gb2,shape1,UnivariateML.GB2CHeld.shape1_criterion,dev/lean/UnivariateML/Family/G
         ∃ a > 0, ∃ m, (∀ b > 0, ∀ t, gammaFace y' q b t ≤ gammaFace y' q a m) ∧
           ((∃ z ∈ heldDomain, IsMaxOn F heldDomain z) ↔
             ∃ z ∈ heldDomain, HasFDerivAt (𝕜 := ℝ) F 0 z ∧
-              -1 - log (y j - Gamma.avg y) ≤ F z ∧ gammaFace y' q a m ≤ F z))",Log-observation chart.,,Criterion and constant branch.,
+              -1 - log (y j - Gamma.avg y) ≤ F z ∧ gammaFace y' q a m ≤ F z))",Log-observation chart.,,Criterion and constant branch.,"{""criterion"":""full""}"
 gb2,shape3,UnivariateML.GB2CJoined.shape3_failure,dev/lean/UnivariateML/Family/GB2CJoined.lean,72,"For held shape3, the two positive escaping families are transformed gamma and Pareto. Constants can diverge and every diverging constant path concentrates at its common observation.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {p : ℝ} (hp : 0 < p) :
-    HeldFailure y p",Log-observation chart.,,Failure and constant branch.,
+    HeldFailure y p",Log-observation chart.,,Failure and constant branch.,"{""failure"":""full"",""path:1"":""partial""}"
 gb2,shape1,UnivariateML.GB2CJoined.shape1_failure,dev/lean/UnivariateML/Family/GB2CJoined.lean,106,"With shape1 held, reflection gives the inverse transformed-gamma and power faces with the full upper-cutoff trace, together with constant divergence and concentration.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {q : ℝ} (hq : 0 < q) :
-    HeldFailure (fun i ↦ -y i) q",Log-observation chart.,,Failure and constant branch.,
+    HeldFailure (fun i ↦ -y i) q",Log-observation chart.,,Failure and constant branch.,"{""failure"":""full"",""path:2"":""partial""}"
 gb2,all free,UnivariateML.GB2CModal.modal_potential_deriv,dev/lean/UnivariateML/Family/GB2CModal.lean,64,"The centered log-density loss has the outward slope in the all-free chart, with tail rates (A=ap) and (D=aq).","(v : ℝ) {a p q : ℝ} (ha : 0 < a) (hp : 0 < p)
     (hq : 0 < q) (d : ℝ) :
     let m := v + log (p / q) / a
@@ -269,6 +269,6 @@ gb2,all free,UnivariateML.GB2CModal.constant_path_concentration,dev/lean/Univari
     Tendsto (fun j ↦ ∫ x in Iic (y - ε),
       exp (GBTGB2.logDensity (v j) (a j) (p j) (q j) x)) l (𝓝 0) ∧
     Tendsto (fun j ↦ ∫ x in Ioi (y + ε),
-      exp (GBTGB2.logDensity (v j) (a j) (p j) (q j) x)) l (𝓝 0)",Log-observation chart.,,"Failure, escape or concentration estimate.",
+      exp (GBTGB2.logDensity (v j) (a j) (p j) (q j) x)) l (𝓝 0)",Log-observation chart.,,"Failure, escape or concentration estimate.","{""failure"":""partial"",""path:3"":""partial""}"
 gb2,all free,UnivariateML.GB2CModal.constant_sample_unbounded,dev/lean/UnivariateML/Family/GB2CModal.lean,260,"With any positive beta shapes fixed, holding log scale at the common observed level and increasing power makes the total log likelihood diverge. This path is feasible under all three hold masks.","{n : ℕ} (hn : 0 < n) (y p q : ℝ) :
-    Tendsto (fun a : ℝ ↦ ∑ _i : Fin n, GBTGB2.logDensity y a p q y) atTop atTop",Log-observation chart.,,"Failure, escape or concentration estimate.",
+    Tendsto (fun a : ℝ ↦ ∑ _i : Fin n, GBTGB2.logDensity y a p q y) atTop atTop",Log-observation chart.,,"Failure, escape or concentration estimate.","{""criterion"":""partial"",""failure"":""partial"",""limit:3"":""full"",""path:3"":""full""}"
