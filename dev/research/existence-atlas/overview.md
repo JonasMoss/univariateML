@@ -197,7 +197,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gpd | mu+sigma+xi | lean (iff) | lean (exact) | lean (exact) |
 | gpd | mu+xi | lean (iff) | lean (exact) | lean (exact) |
 | gpd | sigma | lean (iff) | lean (exact) | lean (exact) |
-| gpd | xi | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| gpd | xi | lean (iff) | lean (exact) | lean (exact) |
 | gumbel | all free | lean (iff) | lean (exact) | lean (exact) |
 | gumbel | mu | lean (iff) | lean (exact) | lean (exact) |
 | gumbel | mu+sigma | lean (iff) | lean (exact) | lean (exact) |
