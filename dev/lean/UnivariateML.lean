@@ -519,3 +519,11 @@ public import UnivariateML.Family.J6Rayleigh
 public import UnivariateML.Family.J6SGED
 public import UnivariateML.Family.J6Student
 public import UnivariateML.Family.J6Triangular
+public import UnivariateML.Family.GB3EndpointBound
+public import UnivariateML.Family.GB3HeldScaleConstant
+public import UnivariateML.Family.GB3HeldScaleShape2
+public import UnivariateML.Family.GB3MovingPower
+public import UnivariateML.Family.GB3UnitFirstShape
+public import UnivariateML.Generic.GB3ConcaveLimit
+public import UnivariateML.Generic.GB3Concentration
+public import UnivariateML.Generic.GB3GammaRatio
