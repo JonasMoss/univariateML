@@ -443,8 +443,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | frechet | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | frechet | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gb2 | all free | written (iff) · partial Lean | written (exact) · partial Lean | lean (one-sided) |
-| gb2 | shape1 | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| gb2 | shape3 | written (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| gb2 | shape1 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| gb2 | shape3 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
