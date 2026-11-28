@@ -594,3 +594,6 @@ public import UnivariateML.Family.GB4Normal
 public import UnivariateML.Family.GB4Optimized
 public import UnivariateML.Generic.GB4Curvature
 public import UnivariateML.Generic.GB4PotentialLimit
+public import UnivariateML.Family.AE14EMG
+public import UnivariateML.Family.AE14GenGamma
+public import UnivariateML.Family.AE14TrGammaScale
