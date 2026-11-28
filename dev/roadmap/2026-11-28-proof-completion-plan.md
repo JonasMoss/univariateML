@@ -76,4 +76,6 @@ sufficient conditions or named samples, and a seeded random sample of 30 older f
 older grades (23%) and 2 of 12 targeted grades overstate the theorem, mostly a branch proved only in a sibling theorem;
 the nine regrades are applied with exception rows (huber epsilon uniqueness is unproved until a joined statement lands).
 Full re-audit of the remaining older full grades: TASK-528 to TASK-530 (main map, by family) and TASK-531 (other older
-fragments); a joins job then repairs what can be repaired by joining sibling theorems.
+fragments); a joins job then repairs what can be repaired by joining sibling theorems. TASK-529 (gpd..lnorm): 46 of
+172 grades partial, 45 with named sibling declarations; applied, 26 claims lose Lean status (9 have no written row and
+show as unproved until joined).
