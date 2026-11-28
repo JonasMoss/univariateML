@@ -597,3 +597,9 @@ public import UnivariateML.Generic.GB4PotentialLimit
 public import UnivariateML.Family.AE14EMG
 public import UnivariateML.Family.AE14GenGamma
 public import UnivariateML.Family.AE14TrGammaScale
+public import UnivariateML.Family.AE16GEV
+public import UnivariateML.Family.AE16Half
+public import UnivariateML.Family.AE16Skew
+public import UnivariateML.Family.AE16Slash
+public import UnivariateML.Family.AE16Tukey
+public import UnivariateML.Generic.AE16Laplace
