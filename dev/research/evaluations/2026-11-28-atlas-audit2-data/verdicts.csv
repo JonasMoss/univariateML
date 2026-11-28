@@ -1,0 +1,207 @@
+fragment,family,held,question,theorem,line,verdict,missing,sibling_declarations
+lean-map.csv,beta,shape1,criterion,UnivariateML.Beta.heldFirst,409,full stands,,
+lean-map.csv,beta,shape1,failure,UnivariateML.Beta.heldFirst,409,full stands,,
+lean-map.csv,beta,shape1,uniqueness,UnivariateML.Beta.heldFirst,409,full stands,,
+lean-map.csv,beta,shape2,criterion,UnivariateML.Beta.heldSecond,461,full stands,,
+lean-map.csv,beta,shape2,failure,UnivariateML.Beta.heldSecond,461,full stands,,
+lean-map.csv,beta,shape2,uniqueness,UnivariateML.Beta.heldSecond,461,full stands,,
+lean-map.csv,beta,all free,criterion,UnivariateML.Beta.jointMLE_iff,570,partial,The reverse implication excludes a unique fit on constants but does not exclude a non-singleton argmax. Constant-data divergence supplies actual nonattainment.,UnivariateML.Beta.constant_noMLE; UnivariateML.Beta.constant_unbounded
+lean-map.csv,beta,all free,uniqueness,UnivariateML.Beta.jointMLE_iff,570,full stands,,
+lean-map.csv,burr,shape1,criterion,UnivariateML.BurrHeld.first_existsUnique,299,partial,Only nonconstant-data attainment is stated. Constant-data nonattainment follows from divergence.,UnivariateML.BurrHeld.first_constant_unbounded
+lean-map.csv,burr,shape1,failure,UnivariateML.BurrHeld.first_existsUnique,299,partial,"The hypothesis requires nonconstancy, while the claim is divergence on constant data.",UnivariateML.BurrHeld.first_constant_unbounded
+lean-map.csv,burr,shape1,uniqueness,UnivariateML.BurrHeld.first_existsUnique,299,full stands,,
+lean-map.csv,burr,shape1,criterion,UnivariateML.BurrHeld.first_constant_unbounded,307,partial,It excludes constant-data fits but omits attainment on nonconstant data.,UnivariateML.BurrHeld.first_existsUnique
+lean-map.csv,burr,shape1,failure,UnivariateML.BurrHeld.first_constant_unbounded,307,full stands,,
+lean-map.csv,burr,shape1,uniqueness,UnivariateML.BurrHeld.first_constant_unbounded,307,partial,It gives divergence on the excluded branch and does not characterize the attained fit.,UnivariateML.BurrHeld.first_existsUnique
+lean-map.csv,burr,scale,failure,UnivariateML.BurrHeld.scale_pareto_supremum,455,partial,It gives the strict Pareto supremum but omits divergence on constants at or below held scale.,UnivariateML.BurrHeld.scale_constant_unbounded
+lean-map.csv,burr,scale,criterion,UnivariateML.BurrHeld.scale_pareto_no_max,472,partial,It excludes the nonnegative log-ratio branch with a positive log-ratio but omits nonconstant-data attainment below scale and divergence for constants at or below scale.,UnivariateML.BurrHeld.scale_existsUnique; UnivariateML.BurrHeld.scale_constant_unbounded
+lean-map.csv,burr,scale,criterion,UnivariateML.BurrHeld.scale_existsUnique,790,partial,It gives the attaining branch but omits Pareto nonattainment above scale and divergence for constants at or below scale.,UnivariateML.BurrHeld.scale_pareto_no_max; UnivariateML.BurrHeld.scale_constant_unbounded
+lean-map.csv,burr,scale,uniqueness,UnivariateML.BurrHeld.scale_existsUnique,790,full stands,,
+lean-map.csv,burr,scale,criterion,UnivariateML.BurrHeld.scale_constant_unbounded,818,partial,It excludes constants at or below scale but omits nonconstant-data attainment below scale and Pareto nonattainment when all observations are at or above scale with some above.,UnivariateML.BurrHeld.scale_existsUnique; UnivariateML.BurrHeld.scale_pareto_no_max
+lean-map.csv,burr,scale,failure,UnivariateML.BurrHeld.scale_constant_unbounded,818,partial,It gives constant-data divergence but omits the strict unattained Pareto supremum when all observations are at or above scale with some above.,UnivariateML.BurrHeld.scale_pareto_supremum
+lean-map.csv,cauchy,scale,criterion,UnivariateML.Cauchy.heldScale_exists,165,full stands,,
+lean-map.csv,cauchy,scale,failure,UnivariateML.Cauchy.heldScale_exists,165,full stands,,
+lean-map.csv,cauchy,all free,failure,UnivariateML.Cauchy.half_no_jointMLE,345,partial,It excludes a maximum on the unbalanced half branch but omits the finite collapse height and path and the strict-majority divergence branch.,UnivariateML.Cauchy.half_supremum; UnivariateML.Cauchy.half_collapse; UnivariateML.Cauchy.majority_collapse
+lean-map.csv,cauchy,all free,uniqueness,UnivariateML.Cauchy.balanced_joint_argmax,444,partial,It gives the balanced semicircle but omits a singleton for strict minority at every atom.,UnivariateML.Cauchy.jointMLE
+lean-map.csv,cauchy,location,uniqueness,UnivariateML.Cauchy.heldLocation_unique,594,full stands,,
+lean-map.csv,cauchy,all free,uniqueness,UnivariateML.Cauchy.jointMLE,907,partial,It gives the strict-regime singleton but omits the balanced semicircle.,UnivariateML.Cauchy.balanced_joint_argmax
+lean-map.csv,cauchy,all free,criterion,UnivariateML.Cauchy.joint_exists_iff,944,full stands,,
+lean-map.csv,cauchy,scale,uniqueness,UnivariateML.Cauchy.balanced_heldScale_argmax,1000,partial,"It gives the balanced-pair formula but omits the other one- and two-level cases, the finite polynomial candidate and product comparison, and fixed-count almost-everywhere uniqueness from three levels. The joined weighted ordinary-Student theorem at df one supplies all three omitted clauses through a fixed-scale additive likelihood shift.",UnivariateML.AE7Student.lst_df_sigma; UnivariateML.Cauchy.heldScale_argmax
+lean-map.csv,cauchy,location,criterion,UnivariateML.Cauchy.heldLocation_iff,1057,partial,The equivalence is for a unique maximum. Actual nonattainment at and above half mass needs the separate no-MLE statement.,UnivariateML.Cauchy.heldLocation_noMLE
+lean-map.csv,exp,all free,failure,UnivariateML.Exponential.allZero_unbounded,395,full stands,,
+lean-map.csv,exp,all free,criterion,UnivariateML.Exponential.existsUnique_mle_iff,410,full stands,,
+lean-map.csv,exp,all free,uniqueness,UnivariateML.Exponential.existsUnique_mle_iff,410,full stands,,
+lean-map.csv,binom,size,criterion,UnivariateML.Discrete.Binomial.zero_size_mle,191,partial,It covers size zero only and omits existence at every compatible positive size.,UnivariateML.Discrete.Binomial.sample_fixed_size_mle
+lean-map.csv,binom,size,failure,UnivariateML.Discrete.Binomial.zero_size_mle,191,full stands,,
+lean-map.csv,binom,size,uniqueness,UnivariateML.Discrete.Binomial.zero_size_mle,191,partial,It gives the all-probabilities maximizing set at size zero but omits the empirical-proportion singleton at positive size.,UnivariateML.Discrete.Binomial.sample_fixed_size_mle
+lean-map.csv,binom,prob,criterion,UnivariateML.Discrete.Binomial.held_interior_size_mle,381,partial,It covers interior probabilities but omits compatibility at p=0 and p=1.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood
+lean-map.csv,binom,prob,failure,UnivariateML.Discrete.Binomial.held_interior_size_mle,381,partial,It gives finite attainment at interior probability but omits finite attainment on the compatible endpoint branches.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood
+lean-map.csv,binom,prob,uniqueness,UnivariateML.Discrete.Binomial.held_interior_size_mle,381,partial,It gives the one or two adjacent interior-probability sizes but omits the maximizing sets at p=0 and p=1.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood
+lean-map.csv,geom,all free,criterion,UnivariateML.Discrete.Geometric.unique_mle,538,full stands,,
+lean-map.csv,geom,all free,failure,UnivariateML.Discrete.Geometric.unique_mle,538,full stands,,
+lean-map.csv,geom,all free,uniqueness,UnivariateML.Discrete.Geometric.unique_mle,538,full stands,,
+lean-map.csv,dlaplace,location,criterion,UnivariateML.DiscreteLaplace.heldLocation_existsUnique_iff,325,full stands,,
+lean-map.csv,dlaplace,location,uniqueness,UnivariateML.DiscreteLaplace.heldLocation_existsUnique_iff,325,full stands,,
+lean-map.csv,dlaplace,scale,criterion,UnivariateML.DiscreteLaplace.heldScale,360,full stands,,
+lean-map.csv,dlaplace,scale,failure,UnivariateML.DiscreteLaplace.heldScale,360,full stands,,
+lean-map.csv,dlaplace,scale,uniqueness,UnivariateML.DiscreteLaplace.heldScale,360,full stands,,
+lean-map.csv,dlaplace,all free,uniqueness,UnivariateML.DiscreteLaplace.joint,402,full stands,,
+lean-map.csv,dlaplace,all free,failure,UnivariateML.DiscreteLaplace.joint_constant_boundary,425,full stands,,
+lean-map.csv,dlaplace,location,failure,UnivariateML.DiscreteLaplace.heldLocation_boundary,438,full stands,,
+lean-map.csv,dlaplace,all free,criterion,UnivariateML.DiscreteLaplace.joint_exists_iff,446,full stands,,
+lean-map.csv,dlaplace,all free,uniqueness,UnivariateML.DiscreteLaplace.joint_unique_iff,475,partial,It gives the singleton equivalence but omits the full median-by-common-scale maximizing set when the median interval is nontrivial.,UnivariateML.DiscreteLaplace.joint; UnivariateML.DiscreteLaplace.median_scale_eq
+lean-map.csv,dblpareto,scale,criterion,UnivariateML.DoublePareto.held_kink_exists_iff,256,full stands,,
+lean-map.csv,dblpareto,all free,uniqueness,UnivariateML.DoublePareto.joint_maximizers,567,full stands,,
+lean-map.csv,dblpareto,left_rate+right_rate,criterion,UnivariateML.DoublePareto.held_rates_exists,868,full stands,,
+lean-map.csv,dblpareto,left_rate+right_rate,failure,UnivariateML.DoublePareto.held_rates_exists,868,full stands,,
+lean-map.csv,dblpareto,left_rate+right_rate,uniqueness,UnivariateML.DoublePareto.held_rates_interval,906,partial,"It gives a flat interval between consecutive occupied levels at exact balance but omits the general quantile rule, including a strict crossing at a single knot.",UnivariateML.DoublePareto.held_rates_maximizers
+lean-map.csv,dblpareto,all free,criterion,UnivariateML.DoublePareto.joint_exists_iff,952,partial,It gives the envelope comparison for nonconstant data but assumes away the constant branch.,UnivariateML.DoublePareto.constant_unbounded
+lean-map.csv,fatigue,beta+mu,criterion,UnivariateML.Fatigue.heldScale_unique,213,partial,It proves the positive-residual branch. Zero residual requires a separate divergence statement.,UnivariateML.Fatigue.heldScale_unbounded
+lean-map.csv,fatigue,beta+mu,failure,UnivariateML.Fatigue.heldScale_unique,213,partial,It requires positive shapeSq and omits the zero-residual divergence.,UnivariateML.Fatigue.heldScale_unbounded
+lean-map.csv,fatigue,beta+mu,uniqueness,UnivariateML.Fatigue.heldScale_unique,213,full stands,,
+lean-map.csv,fatigue,mu,criterion,UnivariateML.Fatigue.jointMLE,471,partial,It gives the nonconstant-data fit but omits constant-data nonattainment.,UnivariateML.Fatigue.constant_unbounded
+lean-map.csv,fatigue,mu,failure,UnivariateML.Fatigue.jointMLE,471,partial,It assumes away constant data and does not give their scale-of-concentration path.,UnivariateML.Fatigue.constant_unbounded
+lean-map.csv,fatigue,mu,uniqueness,UnivariateML.Fatigue.jointMLE,471,full stands,,
+lean-map.csv,fatigue,beta+mu,criterion,UnivariateML.Fatigue.heldScale_unbounded,529,partial,It gives zero-residual divergence but omits positive-residual attainment.,UnivariateML.Fatigue.heldScale_unique
+lean-map.csv,fatigue,beta+mu,failure,UnivariateML.Fatigue.heldScale_unbounded,529,full stands,,
+lean-map.csv,fatigue,beta+mu,uniqueness,UnivariateML.Fatigue.heldScale_unbounded,529,partial,It proves collapse where there is no fit and omits uniqueness at positive residual.,UnivariateML.Fatigue.heldScale_unique
+lean-map.csv,fatigue,mu,criterion,UnivariateML.Fatigue.constant_unbounded,540,partial,It excludes constant data but omits finite attainment on nonconstant excesses.,UnivariateML.Fatigue.jointMLE
+lean-map.csv,fatigue,mu,failure,UnivariateML.Fatigue.constant_unbounded,540,full stands,,
+lean-map.csv,fatigue,mu,uniqueness,UnivariateML.Fatigue.constant_unbounded,540,partial,It proves the constant-data collapse branch and omits uniqueness on nonconstant data.,UnivariateML.Fatigue.jointMLE
+lean-map.csv,foldnorm,mu,criterion,UnivariateML.FoldedNormal.heldLocation,248,partial,It gives attainment at positive residual second moment but omits nonattainment at zero.,UnivariateML.FoldedNormal.heldLocation_unbounded
+lean-map.csv,foldnorm,mu,uniqueness,UnivariateML.FoldedNormal.heldLocation,248,full stands,,
+lean-map.csv,foldnorm,mu,criterion,UnivariateML.FoldedNormal.heldLocation_unbounded,270,partial,It gives zero-residual divergence but omits attainment at positive residual second moment.,UnivariateML.FoldedNormal.heldLocation
+lean-map.csv,foldnorm,mu,failure,UnivariateML.FoldedNormal.heldLocation_unbounded,270,full stands,,
+lean-map.csv,foldnorm,sigma,criterion,UnivariateML.FoldedNormal.heldScale_zero,450,partial,It gives the zero-location fit under the weak second-moment inequality but omits the positive-location branch when the inequality reverses.,UnivariateML.FoldedNormal.heldScale_positive
+lean-map.csv,foldnorm,sigma,failure,UnivariateML.FoldedNormal.heldScale_zero,450,partial,It gives the zero-location fit under the weak second-moment inequality but omits the positive-location branch when the inequality reverses.,UnivariateML.FoldedNormal.heldScale_positive
+lean-map.csv,foldnorm,sigma,uniqueness,UnivariateML.FoldedNormal.heldScale_zero,450,partial,It gives the zero-location fit under the weak second-moment inequality but omits the positive-location branch when the inequality reverses.,UnivariateML.FoldedNormal.heldScale_positive
+lean-map.csv,foldnorm,sigma,criterion,UnivariateML.FoldedNormal.heldScale_positive,472,partial,It gives the positive-location fit but omits the zero-location branch when second moment is at most held variance.,UnivariateML.FoldedNormal.heldScale_zero
+lean-map.csv,foldnorm,sigma,failure,UnivariateML.FoldedNormal.heldScale_positive,472,partial,It gives the positive-location fit but omits the zero-location branch when second moment is at most held variance.,UnivariateML.FoldedNormal.heldScale_zero
+lean-map.csv,foldnorm,sigma,uniqueness,UnivariateML.FoldedNormal.heldScale_positive,472,partial,It gives the positive-location fit but omits the zero-location branch when second moment is at most held variance.,UnivariateML.FoldedNormal.heldScale_zero
+lean-map.csv,frechet,lambda+mu,criterion,UnivariateML.Frechet.heldShape,89,full stands,,
+lean-map.csv,frechet,lambda+mu,failure,UnivariateML.Frechet.heldShape,89,full stands,,
+lean-map.csv,frechet,lambda+mu,uniqueness,UnivariateML.Frechet.heldShape,89,full stands,,
+lean-map.csv,frechet,lambda,criterion,UnivariateML.Frechet.heldShape_joint_unique,375,partial,It gives attainment at positive collapse exponent but omits divergence below zero and finite nonattainment at equality.,UnivariateML.Frechet.heldShape_unbounded; UnivariateML.Frechet.heldShape_collapse_eq
+lean-map.csv,frechet,lambda,uniqueness,UnivariateML.Frechet.heldShape_joint_unique,375,full stands,,
+lean-map.csv,frechet,lambda,criterion,UnivariateML.Frechet.heldShape_unbounded,484,partial,It gives divergence below zero but omits the equality exclusion and attainment at positive exponent.,UnivariateML.Frechet.heldShape_collapse_eq; UnivariateML.Frechet.heldShape_joint_unique
+lean-map.csv,frechet,lambda,failure,UnivariateML.Frechet.heldShape_unbounded,484,partial,It gives negative-exponent divergence but omits the finite unattained face at zero exponent.,UnivariateML.Frechet.heldShape_collapse_eq
+lean-map.csv,frechet,lambda,criterion,UnivariateML.Frechet.heldShape_collapse_eq,501,partial,It gives nonattainment at equality but omits divergence below zero and attainment at positive exponent.,UnivariateML.Frechet.heldShape_unbounded; UnivariateML.Frechet.heldShape_joint_unique
+lean-map.csv,frechet,lambda,failure,UnivariateML.Frechet.heldShape_collapse_eq,501,partial,It gives the finite unattained face at zero exponent but omits divergence below zero.,UnivariateML.Frechet.heldShape_unbounded
+lean-map.csv,gev,xi,failure,UnivariateML.GEV.positive_unbounded,163,partial,"It gives the negative-exponent positive-shape branch but omits equality, constant-data divergence in other shapes, and the below-minus-one branch.",UnivariateML.GEV.positive_collapse_eq; UnivariateML.GEV.constant_unbounded; UnivariateML.GEV.negative_unbounded
+lean-map.csv,gev,xi,failure,UnivariateML.GEV.positive_collapse_eq,191,partial,"It gives finite nonattainment at equality but omits negative-exponent divergence, constants, and shapes below minus one.",UnivariateML.GEV.positive_unbounded; UnivariateML.GEV.constant_unbounded; UnivariateML.GEV.negative_unbounded
+lean-map.csv,gev,xi,failure,UnivariateML.GEV.negative_unbounded,588,partial,It covers divergence below minus one only. It omits the positive-shape exponent branches and constants at other shapes.,UnivariateML.GEV.positive_unbounded; UnivariateML.GEV.positive_collapse_eq; UnivariateML.GEV.constant_unbounded
+lean-map.csv,gev,xi,criterion,UnivariateML.GEV.constant_unbounded,661,partial,It excludes constants but omits the entire nonconstant shape and exponent decision.,UnivariateML.GEV.fixed_shape_exists_iff
+lean-map.csv,gev,xi,failure,UnivariateML.GEV.constant_unbounded,661,partial,It gives divergence on constants but omits both positive-shape exponent branches for nonconstant data and the below-minus-one divergence there.,UnivariateML.GEV.positive_unbounded; UnivariateML.GEV.positive_collapse_eq; UnivariateML.GEV.negative_unbounded
+lean-map.csv,gev,xi,uniqueness,UnivariateML.GEV.constant_unbounded,661,partial,It excludes constants but gives no cardinality for an attained fit.,UnivariateML.GEV.fixed_shape_unique
+lean-map.csv,gev,xi,criterion,UnivariateML.GEV.fixed_shape_exists_iff,684,partial,It gives the complete nonconstant shape and exponent decision but assumes away constant nonattainment.,UnivariateML.GEV.constant_unbounded
+lean-map.csv,gev,xi,uniqueness,UnivariateML.GEV.fixed_shape_unique,710,full stands,,
+lean-map.csv,gamma,shape,criterion,UnivariateML.Gamma.heldShape,94,full stands,,
+lean-map.csv,gamma,shape,failure,UnivariateML.Gamma.heldShape,94,full stands,,
+lean-map.csv,gamma,shape,uniqueness,UnivariateML.Gamma.heldShape,94,full stands,,
+lean-map.csv,gamma,all free,criterion,UnivariateML.Gamma.jointMLE,327,partial,It gives a finite unique fit for nonconstant samples but omits constant-data nonattainment.,UnivariateML.Gamma.constant_unbounded
+lean-map.csv,gamma,all free,uniqueness,UnivariateML.Gamma.jointMLE,327,full stands,,
+lean-map.csv,gamma,scale,criterion,UnivariateML.Gamma.heldRate,449,full stands,,
+lean-map.csv,gamma,scale,failure,UnivariateML.Gamma.heldRate,449,full stands,,
+lean-map.csv,gamma,scale,uniqueness,UnivariateML.Gamma.heldRate,449,full stands,,
+lean-map.csv,ged,mean+nu,criterion,UnivariateML.Ged.collapse,165,partial,It gives the zero-residual exclusion but omits finite attainment with nonzero residuals.,UnivariateML.Ged.heldLocation
+lean-map.csv,ged,mean+nu,failure,UnivariateML.Ged.collapse,165,full stands,,
+lean-map.csv,ged,mean+nu,uniqueness,UnivariateML.Ged.collapse,165,partial,It gives divergence on zero residuals but omits uniqueness in the attaining regime.,UnivariateML.Ged.heldLocation
+lean-map.csv,ged,mean+nu,criterion,UnivariateML.Ged.heldLocation,198,partial,It proves the nonzero-residual branch but omits zero-residual nonattainment.,UnivariateML.Ged.collapse
+lean-map.csv,ged,mean+nu,failure,UnivariateML.Ged.heldLocation,198,partial,It assumes nonzero residuals and omits the all-zero residual collapse path.,UnivariateML.Ged.collapse
+lean-map.csv,ged,mean+nu,uniqueness,UnivariateML.Ged.heldLocation,198,full stands,,
+lean-map.csv,ged,nu,criterion,UnivariateML.Ged.joint_exists_iff,333,partial,It assumes held shape at least one. Subunit positive holds remain admissible and require their own attainment branch.,UnivariateML.TwoPieceGED.heldShape_belowOne; UnivariateML.TwoPiece2GED.heldShape_maximizers
+lean-map.csv,dunif,all free,criterion,UnivariateML.DiscreteUniform.joint_maximizer,898,full stands,,
+lean-map.csv,dunif,all free,failure,UnivariateML.DiscreteUniform.joint_maximizer,898,full stands,,
+lean-map.csv,dunif,all free,uniqueness,UnivariateML.DiscreteUniform.joint_maximizer,898,full stands,,
+lean-map.csv,dunif,min,criterion,UnivariateML.DiscreteUniform.held_lower_maximizer,920,full stands,,
+lean-map.csv,dunif,min,failure,UnivariateML.DiscreteUniform.held_lower_maximizer,920,full stands,,
+lean-map.csv,dunif,min,uniqueness,UnivariateML.DiscreteUniform.held_lower_maximizer,920,full stands,,
+lean-map.csv,dunif,max,criterion,UnivariateML.DiscreteUniform.held_upper_maximizer,941,full stands,,
+lean-map.csv,dunif,max,failure,UnivariateML.DiscreteUniform.held_upper_maximizer,941,full stands,,
+lean-map.csv,dunif,max,uniqueness,UnivariateML.DiscreteUniform.held_upper_maximizer,941,full stands,,
+lean-map.csv,gompertz,a,criterion,UnivariateML.Gompertz.rate_exists_iff,578,partial,The private abstract result requires a strictly decreasing score. It omits the Gompertz specialization and threshold identity and cannot include the flat all-zero branch.,UnivariateML.Gompertz.heldHazard_iff; UnivariateML.Gompertz.heldHazard_face; UnivariateML.Gompertz.heldHazard_zero
+lean-map.csv,gompertz,a,failure,UnivariateML.Gompertz.rate_exists_iff,578,partial,The private score criterion gives no boundary height or approach to b=0 in the Gompertz likelihood.,UnivariateML.Gompertz.heldHazard_face
+lean-map.csv,gompertz,a,uniqueness,UnivariateML.Gompertz.rate_exists_iff,578,partial,The private score criterion needs specialization for positive-sum samples and omits the zero sample's full maximizing ray.,UnivariateML.Gompertz.heldHazard_iff; UnivariateML.Gompertz.heldHazard_zero
+lean-map.csv,gompertz,a,criterion,UnivariateML.Gompertz.heldHazard_iff,663,partial,It gives the positive-sum unique-existence test but omits the all-zero branch and the actual nonattainment assertion at a nonpositive score.,UnivariateML.Gompertz.heldHazard_zero; UnivariateML.Gompertz.heldHazard_face
+lean-map.csv,gompertz,a,failure,UnivariateML.Gompertz.heldHazard_iff,663,partial,It tests unique existence but does not give the boundary supremum at b=0.,UnivariateML.Gompertz.heldHazard_face
+lean-map.csv,gompertz,a,uniqueness,UnivariateML.Gompertz.heldHazard_iff,663,partial,It gives the singleton in the positive-sum attained branch but omits the all-zero maximizing ray.,UnivariateML.Gompertz.heldHazard_zero
+lean-map.csv,gompertz,a,criterion,UnivariateML.Gompertz.heldHazard_face,671,partial,It gives the nonattaining positive-sum branch but omits attainment on a positive score and on all zeros.,UnivariateML.Gompertz.heldHazard_iff; UnivariateML.Gompertz.heldHazard_zero
+lean-map.csv,gompertz,a,failure,UnivariateML.Gompertz.heldHazard_face,671,full stands,,
+lean-map.csv,gompertz,a,uniqueness,UnivariateML.Gompertz.heldHazard_face,671,partial,It addresses the nonattaining branch and gives neither the positive-sum singleton nor the all-zero maximizing ray.,UnivariateML.Gompertz.heldHazard_iff; UnivariateML.Gompertz.heldHazard_zero
+lean-map.csv,gompertz,a,criterion,UnivariateML.Gompertz.heldHazard_zero,683,partial,It gives all-zero attainment but omits the positive-sum threshold decision.,UnivariateML.Gompertz.heldHazard_iff; UnivariateML.Gompertz.heldHazard_face
+lean-map.csv,gompertz,a,failure,UnivariateML.Gompertz.heldHazard_zero,683,partial,It concerns all zeros and omits the b=0 supremum for positive-sum samples with a nonpositive score.,UnivariateML.Gompertz.heldHazard_face
+lean-map.csv,gompertz,a,uniqueness,UnivariateML.Gompertz.heldHazard_zero,683,partial,It gives all-zero nonidentification but omits uniqueness for positive-sum attained data.,UnivariateML.Gompertz.heldHazard_iff
+lean-map.csv,gompertz,b,criterion,UnivariateML.Gompertz.heldRate_zero,689,partial,It excludes all-zero data but omits positive-sum attainment.,UnivariateML.Gompertz.heldRate_iff
+lean-map.csv,gompertz,b,failure,UnivariateML.Gompertz.heldRate_zero,689,full stands,,
+lean-map.csv,gompertz,b,criterion,UnivariateML.Gompertz.heldRate_iff,694,full stands,,
+lean-map.csv,gompertz,b,uniqueness,UnivariateML.Gompertz.heldRate_iff,694,full stands,,
+lean-map.csv,gompertz,all free,uniqueness,UnivariateML.Gompertz.joint_argmax,824,partial,It identifies joint maximizers with a profile graph but does not bound the cardinality of the profile argmax.,UnivariateML.Gompertz.profile_iff; UnivariateML.Gompertz.joint_iff
+lean-map.csv,gompertz,all free,criterion,UnivariateML.Gompertz.joint_iff,836,partial,It gives the unique-existence test for nonconstant data but omits constant-data divergence and nonattainment above or at the moment threshold.,UnivariateML.Gompertz.constant_unbounded; UnivariateML.Gompertz.exponential_face
+lean-map.csv,burr,shape2,criterion,UnivariateML.Transfer.Burr.exists_max_iff,498,full stands,,
+lean-map.csv,burr,shape2,failure,UnivariateML.Transfer.Burr.exponential_sup_of_no_witness,504,full stands,,
+lean-map.csv,burr,scale+shape2,criterion,UnivariateML.Transfer.Burr.heldScale_unique,511,full stands,,
+lean-map.csv,burr,scale+shape2,failure,UnivariateML.Transfer.Burr.heldScale_unique,511,full stands,,
+lean-map.csv,burr,scale+shape2,uniqueness,UnivariateML.Transfer.Burr.heldScale_unique,511,full stands,,
+lean-map.csv,burr,shape1+shape2,criterion,UnivariateML.Transfer.Burr.heldShape_unique,517,full stands,,
+lean-map.csv,burr,shape1+shape2,failure,UnivariateML.Transfer.Burr.heldShape_unique,517,full stands,,
+lean-map.csv,burr,shape1+shape2,uniqueness,UnivariateML.Transfer.Burr.heldShape_unique,517,full stands,,
+lean-map.csv,beta,all free,failure,UnivariateML.Beta.constant_unbounded,541,full stands,,
+lean-map.csv,binom,size,criterion,UnivariateML.Discrete.Binomial.sample_fixed_size_mle,197,partial,It gives attainment for positive size but omits the included size-zero branch.,UnivariateML.Discrete.Binomial.zero_size_mle
+lean-map.csv,binom,size,failure,UnivariateML.Discrete.Binomial.sample_fixed_size_mle,197,full stands,,
+lean-map.csv,binom,size,uniqueness,UnivariateML.Discrete.Binomial.sample_fixed_size_mle,197,partial,It gives the empirical-proportion singleton for positive size but omits the entire maximizing interval at size zero.,UnivariateML.Discrete.Binomial.zero_size_mle
+lean-map.csv,cauchy,all free,failure,UnivariateML.Cauchy.majority_collapse,222,partial,It gives strict-majority divergence but omits finite unattained collapse at an unbalanced half atom.,UnivariateML.Cauchy.half_supremum; UnivariateML.Cauchy.half_no_jointMLE; UnivariateML.Cauchy.half_collapse
+lean-map.csv,dblpareto,all free,failure,UnivariateML.DoublePareto.scan_supremum,555,partial,"It gives the supremum at a winning knot on nonconstant data but does not identify excluded endpoint models, prove nonattainment without an interior winner, or treat constants.",UnivariateML.DoublePareto.sample_minimum_pareto; UnivariateML.DoublePareto.sample_maximum_power; UnivariateML.DoublePareto.joint_exists_iff; UnivariateML.DoublePareto.constant_unbounded
+lean-map.csv,dblpareto,all free,failure,UnivariateML.DoublePareto.constant_unbounded,290,partial,It gives divergence on constants but omits selection and nonattainment of the Pareto or power endpoint for nonconstant data without a winning interior knot.,UnivariateML.DoublePareto.scan_supremum; UnivariateML.DoublePareto.joint_exists_iff; UnivariateML.DoublePareto.sample_minimum_pareto; UnivariateML.DoublePareto.sample_maximum_power
+lean-map.csv,dblpareto,scale,criterion,UnivariateML.DoublePareto.zero_distances_unbounded,241,partial,It excludes two zero deviations but omits finite attainment with both positive and nonattainment with exactly one zero.,UnivariateML.DoublePareto.held_kink_exists_iff
+lean-map.csv,dblpareto,scale,failure,UnivariateML.DoublePareto.zero_distances_unbounded,241,partial,It covers two zero deviations but omits both finite one-sided faces.,UnivariateML.DoublePareto.pareto_face; UnivariateML.DoublePareto.power_face
+lean-map.csv,dblpareto,scale,failure,UnivariateML.DoublePareto.pareto_face,198,partial,It gives the Pareto branch but omits the power branch and divergence at two zero deviations.,UnivariateML.DoublePareto.power_face; UnivariateML.DoublePareto.zero_distances_unbounded
+lean-map.csv,dblpareto,scale,failure,UnivariateML.DoublePareto.power_face,231,partial,It gives the power branch but omits the Pareto branch and divergence at two zero deviations.,UnivariateML.DoublePareto.pareto_face; UnivariateML.DoublePareto.zero_distances_unbounded
+lean-map.csv,gamma,all free,criterion,UnivariateML.Gamma.constant_unbounded,371,partial,It excludes constant samples but omits finite attainment on nonconstant samples.,UnivariateML.Gamma.jointMLE
+lean-map.csv,gamma,all free,failure,UnivariateML.Gamma.constant_unbounded,371,full stands,,
+lean-map.csv,ged,nu,failure,UnivariateML.Ged.collapse,165,full stands,,
+lean-map.csv,gompertz,all free,failure,UnivariateML.Gompertz.exponential_face,853,partial,It gives the exponential face on nonconstant failure cases but omits constant-data divergence.,UnivariateML.Gompertz.constant_unbounded
+lean-map.csv,gompertz,all free,criterion,UnivariateML.Gompertz.constant_unbounded,885,partial,It excludes constants only and omits the nonconstant-data moment decision.,UnivariateML.Gompertz.joint_iff; UnivariateML.Gompertz.exponential_face
+lean-map.csv,gompertz,all free,failure,UnivariateML.Gompertz.constant_unbounded,885,partial,It covers divergence on constants but omits the exponential face of nonconstant failure cases.,UnivariateML.Gompertz.exponential_face
+lean-map.csv,betapr,scale,criterion,UnivariateML.BetaPrime.jointMLE_iff,250,partial,"It tests unique existence. The constant branch requires exclusion of any maximizer, including a non-singleton set.",UnivariateML.BetaPrime.joint_unbounded
+lean-map.csv,betapr,scale,uniqueness,UnivariateML.BetaPrime.jointMLE_iff,250,full stands,,
+lean-map.csv,betapr,scale,criterion,UnivariateML.BetaPrime.joint_unbounded,256,partial,It excludes constants but omits nonconstant-data attainment.,UnivariateML.BetaPrime.jointMLE_iff
+lean-map.csv,betapr,scale,failure,UnivariateML.BetaPrime.joint_unbounded,256,partial,The statement proves unboundedness but leaves the beta concentration path implicit. Apply the beta path at the constant transformed observation and add the fixed log Jacobian.,UnivariateML.Beta.constant_unbounded; UnivariateML.BetaPrime.logLik_transfer
+lean-map.csv,betapr,scale+shape1,criterion,UnivariateML.BetaPrime.heldFirst,264,full stands,,
+lean-map.csv,betapr,scale+shape1,failure,UnivariateML.BetaPrime.heldFirst,264,full stands,,
+lean-map.csv,betapr,scale+shape1,uniqueness,UnivariateML.BetaPrime.heldFirst,264,full stands,,
+lean-map.csv,betapr,scale+shape2,criterion,UnivariateML.BetaPrime.heldSecond,270,full stands,,
+lean-map.csv,betapr,scale+shape2,failure,UnivariateML.BetaPrime.heldSecond,270,full stands,,
+lean-map.csv,betapr,scale+shape2,uniqueness,UnivariateML.BetaPrime.heldSecond,270,full stands,,
+lean-map.csv,dweibull,all free,uniqueness,UnivariateML.DiscreteWeibull.strictConcave_logLik,330,full stands,,
+lean-map.csv,dweibull,all free,uniqueness,UnivariateML.DiscreteWeibull.existsUnique_joint_of_gap,472,full stands,,
+lean-map.csv,dweibull,shape1,criterion,UnivariateML.DiscreteWeibull.fixedProbability_all_zero,530,partial,It covers all-zero attainment but omits attainment with a count at least two and exclusion of positive samples confined to zero and one.,UnivariateML.DiscreteWeibull.fixedProbability_existsUnique_iff
+lean-map.csv,dweibull,shape1,uniqueness,UnivariateML.DiscreteWeibull.fixedProbability_all_zero,530,partial,It shows all free shapes maximize on zeros but omits the singleton when a count is at least two.,UnivariateML.DiscreteWeibull.fixedProbability_existsUnique_iff
+lean-map.csv,dweibull,shape2,criterion,UnivariateML.DiscreteWeibull.fixedShape_all_zero_no_max,539,partial,The private declaration excludes all-zero samples but omits positive-count attainment.,UnivariateML.DiscreteWeibull.fixedShape_existsUnique_iff
+lean-map.csv,dweibull,shape2,criterion,UnivariateML.DiscreteWeibull.fixedShape_existsUnique_iff,551,full stands,,
+lean-map.csv,dweibull,shape2,uniqueness,UnivariateML.DiscreteWeibull.fixedShape_existsUnique_iff,551,full stands,,
+lean-map.csv,dweibull,shape1,criterion,UnivariateML.DiscreteWeibull.fixedProbability_zero_one_no_max,559,partial,The private declaration only excludes positive samples confined to zero and one. It omits both attainable branches.,UnivariateML.DiscreteWeibull.fixedProbability_all_zero; UnivariateML.DiscreteWeibull.fixedProbability_existsUnique_iff
+lean-map.csv,dweibull,shape1,criterion,UnivariateML.DiscreteWeibull.fixedProbability_existsUnique_iff,589,partial,It tests unique existence only for samples with a positive count. All-zero samples attain nonuniquely. Actual nonattainment on positive samples confined to zero and one is stated by the private fixedProbability_zero_one_no_max.,UnivariateML.DiscreteWeibull.fixedProbability_all_zero; UnivariateML.DiscreteWeibull.strictConcave_logLik
+lean-map.csv,dweibull,shape1,uniqueness,UnivariateML.DiscreteWeibull.fixedProbability_existsUnique_iff,589,partial,It gives uniqueness with a count at least two but omits the entire all-zero maximizing ray.,UnivariateML.DiscreteWeibull.fixedProbability_all_zero
+lean-map.csv,dweibull,all free,criterion,UnivariateML.DiscreteWeibull.constant_sup,653,partial,It excludes constant samples but omits adjacent-count nonattainment and attainment with a gap of at least two.,UnivariateML.DiscreteWeibull.adjacent_sup; UnivariateML.DiscreteWeibull.existsUnique_joint_of_gap; UnivariateML.JoinsDiscreteWeibull.all_free_classification
+lean-map.csv,dweibull,all free,failure,UnivariateML.DiscreteWeibull.constant_sup,653,partial,It gives the constant-sample saturated height and nonattainment but omits the adjacent-count saturated branch.,UnivariateML.DiscreteWeibull.adjacent_sup; UnivariateML.JoinsDiscreteWeibull.all_free_classification
+lean-map.csv,dweibull,all free,criterion,UnivariateML.DiscreteWeibull.adjacent_sup,703,partial,It excludes the adjacent-count branch but omits constant-data nonattainment and attainment with a gap of at least two.,UnivariateML.DiscreteWeibull.constant_sup; UnivariateML.DiscreteWeibull.existsUnique_joint_of_gap; UnivariateML.JoinsDiscreteWeibull.all_free_classification
+lean-map.csv,dweibull,all free,failure,UnivariateML.DiscreteWeibull.adjacent_sup,703,partial,It gives the adjacent-count saturated height and nonattainment but omits the constant-sample saturated branch.,UnivariateML.DiscreteWeibull.constant_sup; UnivariateML.JoinsDiscreteWeibull.all_free_classification
+lean-map.csv,dweibull,all free,criterion,UnivariateML.DiscreteWeibull.joint_existsUnique_iff,777,partial,It tests unique existence only. The constant and adjacent branches require exclusion of all finite maximizers.,UnivariateML.DiscreteWeibull.constant_sup; UnivariateML.DiscreteWeibull.adjacent_sup; UnivariateML.JoinsDiscreteWeibull.all_free_classification
+lean-map.csv,binom,all free,failure,UnivariateML.BinomialSize.profile_lt_poisson_of_overdispersion,490,partial,Strict loss of each finite size does not establish that the Poisson value is approached and hence is the supremum.,UnivariateML.BinomialSize.profile_sSup_eq_poisson; UnivariateML.BinomialSize.profile_tendsto_poisson
+lean-map.csv,binom,all free,failure,UnivariateML.BinomialSize.profile_sSup_eq_poisson,546,partial,It identifies the Poisson supremum but does not establish strict loss of all feasible sizes.,UnivariateML.BinomialSize.profile_lt_poisson_of_overdispersion; UnivariateML.BinomialSize.joint_mle_iff_underdispersion
+lean-map.csv,binom,all free,criterion,UnivariateML.BinomialSize.joint_mle_iff_underdispersion,726,partial,It gives the exact positive-mean rule but omits all-zero attainment and its maximizing set.,UnivariateML.BinomialSize.all_zero_maximizers; UnivariateML.JoinsBinomialSize.all_free_criterion
+lean-map.csv,binom,all free,failure,UnivariateML.BinomialSize.joint_mle_iff_underdispersion,726,partial,It proves nonattainment in the relevant regime but does not identify Poisson as the supremum.,UnivariateML.BinomialSize.profile_sSup_eq_poisson; UnivariateML.BinomialSize.joint_maximizers_eq_profile_graph; UnivariateML.BinomialSize.exp_profile_eq_sampleLikelihood
+lean-map.csv,binom,all free,criterion,UnivariateML.BinomialSize.all_zero_maximizers,742,partial,It gives all-zero attainment and the full maximizing set but omits the positive-mean dispersion decision.,UnivariateML.BinomialSize.joint_mle_iff_underdispersion; UnivariateML.JoinsBinomialSize.all_free_criterion
+lean-map.csv,binom,prob,criterion,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff,216,partial,It gives compatibility at p=0 only. The interior existence and p=1 compatibility clauses are absent.,UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,failure,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff,216,partial,It gives compatibility at p=0 only. It omits finite attainment at interior p and on the p=1 compatible branch.,UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,uniqueness,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff,216,partial,It identifies compatible sizes at p=0 only. The p=1 singleton and the one or two adjacent sizes at interior p are absent.,UnivariateML.Discrete.Binomial.one_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,criterion,UnivariateML.Discrete.Binomial.one_prob_compatible_iff,223,partial,It gives compatibility at p=1 only. The interior existence and p=0 compatibility clauses are absent.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,failure,UnivariateML.Discrete.Binomial.one_prob_compatible_iff,223,partial,It gives compatibility at p=1 only. It omits finite attainment at interior p and on the p=0 compatible branch.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,uniqueness,UnivariateML.Discrete.Binomial.one_prob_compatible_iff,223,partial,It identifies the sole compatible size at p=1 only. The p=0 maximizing ray and the one or two adjacent sizes at interior p are absent.,UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.endpoint_sample_likelihood; UnivariateML.Discrete.Binomial.held_interior_size_mle
+lean-map.csv,binom,prob,criterion,UnivariateML.Discrete.Binomial.endpoint_sample_likelihood,288,partial,It gives endpoint likelihood conditional on compatibility. The interior existence and endpoint compatibility classifications are absent.,UnivariateML.Discrete.Binomial.held_interior_size_mle; UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff
+lean-map.csv,binom,prob,failure,UnivariateML.Discrete.Binomial.endpoint_sample_likelihood,288,partial,It gives likelihood one on compatible endpoint holds. It omits finite attainment at interior p.,UnivariateML.Discrete.Binomial.held_interior_size_mle; UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff
+lean-map.csv,binom,prob,uniqueness,UnivariateML.Discrete.Binomial.endpoint_sample_likelihood,288,partial,It evaluates compatible endpoint likelihoods only. It omits the interior argmax rule and takes endpoint compatibility as a hypothesis.,UnivariateML.Discrete.Binomial.held_interior_size_mle; UnivariateML.Discrete.Binomial.zero_prob_compatible_iff; UnivariateML.Discrete.Binomial.one_prob_compatible_iff
+lean-map.csv,gompertz,all free,uniqueness,UnivariateML.Gompertz.profile_iff,809,partial,"It proves uniqueness for the profile, while the graded claim concerns the joint fit. The joint graph and conditional hazard identity are separate.",UnivariateML.Gompertz.joint_argmax; UnivariateML.Gompertz.joint_iff
+lean-map.csv,cauchy,location,failure,UnivariateML.Cauchy.majority_collapse,222,partial,It gives above-half divergence only. The finite half-tie limit and its upper bound are separate.,UnivariateML.Cauchy.half_collapse; UnivariateML.Cauchy.heldLocation_noMLE; UnivariateML.Cauchy.half_bound
+lean-map.csv,cauchy,location,failure,UnivariateML.Cauchy.half_collapse,250,partial,It gives a finite half-tie limit but omits above-half divergence and the bound establishing that the half-tie limit is the supremum.,UnivariateML.Cauchy.majority_collapse; UnivariateML.Cauchy.heldLocation_noMLE; UnivariateML.Cauchy.half_bound
+lean-map.csv,foldnorm,all free,failure,UnivariateML.FoldedNormal.heldLocation_unbounded,270,full stands,,
