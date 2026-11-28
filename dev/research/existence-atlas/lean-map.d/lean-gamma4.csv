@@ -1,11 +1,11 @@
 family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
 gengamma,all free,UnivariateML.GG4GeneralizedGamma.finite_signed_candidates,dev/lean/UnivariateML/Family/GG4GeneralizedGamma.lean,49,The union of the two signed lists of fitted stationary points is finite.,"(hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) :
-    (SignedCandidates x).Finite",all free,,,
+    (SignedCandidates x).Finite",all free,,,"{""criterion"":""partial""}"
 gengamma,all free,UnivariateML.GG4GeneralizedGamma.signed_stationary_iff,dev/lean/UnivariateML/Family/GG4GeneralizedGamma.lean,437,The signed lists consist exactly of the nonzero-shape zeros of the Fréchet derivative in the Prentice domain.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     (hne : ∃ i j, x i ≠ x j) (q : ℝ × ℝ × ℝ) :
     q ∈ SignedCandidates x ↔ q ∈ GenGammaTwoPoint.domain ∧ q.2.2 ≠ 0 ∧
-      HasFDerivAt (𝕜 := ℝ) (GenGammaTwoPoint.sampleLogLik x) 0 q",all free,,,
+      HasFDerivAt (𝕜 := ℝ) (GenGammaTwoPoint.sampleLogLik x) 0 q",all free,,,"{""criterion"":""partial""}"
 gengamma,all free,UnivariateML.GG4GeneralizedGamma.all_free_criterion,dev/lean/UnivariateML/Family/GG4GeneralizedGamma.lean,460,A finite MLE exists exactly when the fitted lognormal seam or an entry of the complete signed lists reaches both fitted power and Pareto heights. Constant samples have unbounded likelihood.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     ∃ lo hi : Fin n, (∀ i, x lo ≤ x i) ∧ (∀ i, x i ≤ x hi) ∧
       let F := GenGammaTwoPoint.sampleLogLik x
@@ -17,12 +17,12 @@ gengamma,all free,UnivariateML.GG4GeneralizedGamma.all_free_criterion,dev/lean/U
       ((∃ i j, x i ≠ x j) →
         ∃ S : Finset (ℝ × ℝ × ℝ), (∀ p, p ∈ S ↔ p ∈ SignedCandidates x) ∧
           ((∃ p ∈ GenGammaTwoPoint.domain, IsMaxOn F GenGammaTwoPoint.domain p) ↔
-            ∃ p ∈ insert (μ, sqrt V, 0) S, max P R ≤ F p))",all free,,,
+            ∃ p ∈ insert (μ, sqrt V, 0) S, max P R ≤ F p))",all free,,,"{""failure"":""partial"",""criterion"":""full""}"
 invtrgamma,all free,UnivariateML.GG4InverseTransformedGamma.stationary_iff_reciprocal,dev/lean/UnivariateML/Family/GG4InverseTransformedGamma.lean,28,Reciprocity preserves stationary powers and reciprocates their conditional scales.,"(x : Fin n → ℝ) (p : ℝ) :
     Stationary x p ↔ GG4TransformedGamma.Stationary (InverseTransformedGamma.reciprocal x) p",all free,,,
 invtrgamma,all free,UnivariateML.GG4InverseTransformedGamma.finite_stationary,dev/lean/UnivariateML/Family/GG4InverseTransformedGamma.lean,48,The conditionally fitted inverse stationary powers form a finite set for every positive nonconstant sample.,"(hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) :
-    {p | Stationary x p}.Finite",all free,,,
+    {p | Stationary x p}.Finite",all free,,,"{""criterion"":""partial""}"
 invtrgamma,all free,UnivariateML.GG4InverseTransformedGamma.all_free_criterion,dev/lean/UnivariateML/Family/GG4InverseTransformedGamma.lean,61,A finite MLE exists exactly when an entry of the complete stationary list reaches the larger of the fitted lognormal and Pareto heights. Constant samples have unbounded likelihood.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     ∃ j : Fin n, (∀ i, x j ≤ x i) ∧
       let V := Gamma.avg (fun i ↦ (log (x i) - Gamma.avgLog x)^2)
@@ -37,10 +37,10 @@ invtrgamma,all free,UnivariateML.GG4InverseTransformedGamma.all_free_criterion,d
                 InverseTransformedGamma.logLik x k t a) ∧
               max N P ≤ InverseTransformedGamma.logLik x k t a)) ∧
       ((∀ i j, x i = x j) →
-        ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < InverseTransformedGamma.logLik x k t a)",all free,,,
+        ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < InverseTransformedGamma.logLik x k t a)",all free,,,"{""failure"":""partial"",""criterion"":""full""}"
 trgamma,all free,UnivariateML.GG4TransformedGamma.finite_stationary,dev/lean/UnivariateML/Family/GG4TransformedGamma.lean,314,The conditionally fitted stationary powers form a finite set for every positive nonconstant sample.,"(hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) :
-    {p | Stationary x p}.Finite",all free,,,
+    {p | Stationary x p}.Finite",all free,,,"{""criterion"":""partial""}"
 trgamma,all free,UnivariateML.GG4TransformedGamma.all_free_criterion,dev/lean/UnivariateML/Family/GG4TransformedGamma.lean,322,A finite MLE exists exactly when an entry of the complete stationary list reaches the larger of the fitted lognormal and power heights. Constant samples have unbounded likelihood.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     ∃ j : Fin n, (∀ i, log (x i) ≤ log (x j)) ∧
       let V := Gamma.avg (fun i ↦ (log (x i) - Gamma.avgLog x)^2)
@@ -55,4 +55,4 @@ trgamma,all free,UnivariateML.GG4TransformedGamma.all_free_criterion,dev/lean/Un
                 TransformedGamma.logLik x k t a) ∧
               max N P ≤ TransformedGamma.logLik x k t a)) ∧
       ((∀ i j, x i = x j) →
-        ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < TransformedGamma.logLik x k t a)",all free,,,
+        ∀ C : ℝ, ∃ k > 0, ∃ t > 0, ∃ a > 0, C < TransformedGamma.logLik x k t a)",all free,,,"{""failure"":""partial"",""criterion"":""full""}"

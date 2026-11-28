@@ -1,7 +1,7 @@
 family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
 gb2,all free,UnivariateML.GB4Criterion.greatest_face_height,dev/lean/UnivariateML/Family/GB4Criterion.lean,111,The greatest joint face height is finite and realized by a supported face.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) :
-    ∃ B : ℝ, GreatestFaceHeight y B",Criterion,,,
+    ∃ B : ℝ, GreatestFaceHeight y B",Criterion,,,"{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB4Criterion.superlevel_compact,dev/lean/UnivariateML/Family/GB4Criterion.lean,174,Every finite-parameter superlevel strictly above all face heights is compact.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {c : ℝ}
     (hc : ∀ f : Face, f.supported y → f.height y < c) :
@@ -9,24 +9,24 @@ gb2,all free,UnivariateML.GB4Criterion.superlevel_compact,dev/lean/UnivariateML/
 gb2,all free,UnivariateML.GB4Criterion.stationary_criterion,dev/lean/UnivariateML/Family/GB4Criterion.lean,191,"Attainment is equivalent to a finite stationary witness reaching the greatest face height, including equality.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) {B : ℝ} (hB : GreatestFaceHeight y B) :
     (∃ z ∈ Domain, IsMaxOn (objective y) Domain z) ↔
-      ∃ z ∈ Domain, fderiv ℝ (objective y) z = 0 ∧ B ≤ objective y z",Criterion,,,
+      ∃ z ∈ Domain, fderiv ℝ (objective y) z = 0 ∧ B ≤ objective y z",Criterion,,,"{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB4Criterion.all_free_criterion,dev/lean/UnivariateML/Family/GB4Criterion.lean,221,The joined GB2 criterion gives constant divergence and the stationary-witness equivalence for all nonconstant samples.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) :
     ((∀ i, y i = y ⟨0, hn⟩) → ∀ c, ∃ z ∈ Domain, c < objective y z) ∧
     ((∃ i j, y i ≠ y j) → ∃ B, GreatestFaceHeight y B ∧
       ((∃ z ∈ Domain, IsMaxOn (objective y) Domain z) ↔
-        ∃ z ∈ Domain, fderiv ℝ (objective y) z = 0 ∧ B ≤ objective y z))",Criterion,,,
+        ∃ z ∈ Domain, fderiv ℝ (objective y) z = 0 ∧ B ≤ objective y z))",Criterion,,,"{""failure"":""partial"",""criterion"":""full""}"
 gb2,all free,UnivariateML.GB4FaceHeights.normal_face_optimum,dev/lean/UnivariateML/Family/GB4FaceHeights.lean,46,The Gaussian face is fitted at the sample mean and reciprocal variance.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) :
     let μ := Normal.mean y
     let C := (Normal.sd y μ ^ 2)⁻¹
     (Face.normal μ C).supported y ∧
-      ∀ m C' : ℝ, 0 < C' → (Face.normal m C').height y ≤ (Face.normal μ C).height y",Criterion,,,
+      ∀ m C' : ℝ, 0 < C' → (Face.normal m C').height y ≤ (Face.normal μ C).height y",Criterion,,,"{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB4FaceHeights.exponential_face_optimum,dev/lean/UnivariateML/Family/GB4FaceHeights.lean,241,"A sample knot attains the best two-sided or one-sided exponential face height, including zero-deviation cases.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) :
     ∃ i u w, (Face.exponential (y i) u w).supported y ∧
       (Face.exponential (y i) u w).height y = -1 - 2 * log (exponentialCost y (y i)) ∧
       ∀ m u' w', (Face.exponential m u' w').supported y →
-        (Face.exponential m u' w').height y ≤ -1 - 2 * log (exponentialCost y (y i))",Criterion,,,
+        (Face.exponential m u' w').height y ≤ -1 - 2 * log (exponentialCost y (y i))",Criterion,,,"{""criterion"":""partial""}"
 gb2,all free,UnivariateML.GB4Failure.superlevel_exhaustion,dev/lean/UnivariateML/Family/GB4Failure.lean,119,Nonconstant superlevel sequences have a finite parameter subsequence or a positive supported face trace.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     (hne : ∃ i j, y i ≠ y j) (c : ℝ) (z : ℕ → Param)
     (hz : ∀ j, z j ∈ Domain) (hh : ∀ j, c ≤ objective y (z j)) :
@@ -35,7 +35,7 @@ gb2,all free,UnivariateML.GB4Failure.superlevel_exhaustion,dev/lean/UnivariateML
        (∃ f : Face, f.supported y ∧ ∃ θ, f.contactFactor θ ∧
           ∀ i, 0 < f.trace θ (y i) ∧
             Tendsto (fun j ↦ exp (logDensity (z (φ j)) (y i))) atTop
-              (𝓝 (f.trace θ (y i)))))",Failure,,,
+              (𝓝 (f.trace θ (y i)))))",Failure,,,"{""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4Failure.sample_trace_height,dev/lean/UnivariateML/Family/GB4Failure.lean,284,Each positive trace has a finite log height bounded by its full face height.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ)
     {z : ℕ → Param} {f : Face} (hf : f.supported y) {θ : ℝ}
     (hθ : f.contactFactor θ)
@@ -47,14 +47,14 @@ gb2,all free,UnivariateML.GB4Failure.full_face_reachable,dev/lean/UnivariateML/F
     ∃ z : ℕ → Param, (∀ j, z j ∈ Domain) ∧ Tendsto (escapeSize ∘ z) atTop atTop ∧
       (∀ i, Tendsto (fun j ↦ exp (logDensity (z j) (y i))) atTop
         (𝓝 (f.trace 1 (y i)))) ∧
-      Tendsto (fun j ↦ objective y (z j)) atTop (𝓝 (f.height y))",Failure,,,
+      Tendsto (fun j ↦ objective y (z j)) atTop (𝓝 (f.height y))",Failure,,,"{""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4Failure.constant_unbounded,dev/lean/UnivariateML/Family/GB4Failure.lean,364,A nonempty constant sample has unbounded likelihood.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (t : ℝ)
     (hy : ∀ i, y i = t) :
-    ∀ c, ∃ z ∈ Domain, c < objective y z",Failure and criterion,,,
+    ∀ c, ∃ z ∈ Domain, c < objective y z",Failure and criterion,,,"{""criterion"":""partial"",""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4Failure.constant_concentration,dev/lean/UnivariateML/Family/GB4Failure.lean,384,Every diverging likelihood sequence for a constant sample concentrates at the common log observation.,"{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) (t : ℝ)
     (hy : ∀ i, y i = t) (z : ℕ → Param) (hz : ∀ j, z j ∈ Domain)
     (ht : Tendsto (fun j ↦ objective y (z j)) atTop atTop) :
-    Concentrates z t",Failure,,,
+    Concentrates z t",Failure,,,"{""failure"":""partial"",""path:3"":""partial""}"
 gb2,all free,UnivariateML.GB4Failure.all_free_failure,dev/lean/UnivariateML/Family/GB4Failure.lean,402,"The joined all-free GB2 theorem covers constant concentration, exhaustion, and reachability at full tied contacts.","{n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) :
     ((∀ i, y i = y ⟨0, hn⟩) →
       (∀ c, ∃ z ∈ Domain, c < objective y z) ∧
@@ -72,7 +72,7 @@ gb2,all free,UnivariateML.GB4Failure.all_free_failure,dev/lean/UnivariateML/Fami
       ∃ z : ℕ → Param, (∀ j, z j ∈ Domain) ∧ Tendsto (escapeSize ∘ z) atTop atTop ∧
         (∀ i, Tendsto (fun j ↦ exp (logDensity (z j) (y i))) atTop
           (𝓝 (f.trace 1 (y i)))) ∧
-        Tendsto (fun j ↦ objective y (z j)) atTop (𝓝 (f.height y))",Failure,,,
+        Tendsto (fun j ↦ objective y (z j)) atTop (𝓝 (f.height y))",Failure,,,"{""failure"":""full"",""limit:3"":""full"",""path:3"":""partial""}"
 fpareto,min,UnivariateML.GB4FellerPareto.physical_chart,dev/lean/UnivariateML/Family/GB4FellerPareto.lean,31,The mean physical objective differs from the GB2 log-excess objective by a fixed sample Jacobian.,"{n : ℕ} {x : Fin n → ℝ} {threshold : ℝ}
     (hx : ∀ i, threshold < x i) (z : Param) :
     physicalObjective x threshold z = objective (logExcess x threshold) z - jacobian x threshold",Coordinate chart,,,
@@ -98,7 +98,7 @@ fpareto,min,UnivariateML.GB4FellerPareto.min_failure,dev/lean/UnivariateML/Famil
       ∃ z : ℕ → Param, (∀ j, z j ∈ Domain) ∧ Tendsto (escapeSize ∘ z) atTop atTop ∧
         (∀ i, Tendsto (fun j ↦ exp (logDensity (z j) (y i))) atTop
           (𝓝 (f.trace 1 (y i)))) ∧
-        Tendsto (fun j ↦ F (z j)) atTop (𝓝 (f.height y - J))",Failure,,,
+        Tendsto (fun j ↦ F (z j)) atTop (𝓝 (f.height y - J))",Failure,,,"{""failure"":""full"",""limit:3"":""full"",""path:3"":""partial""}"
 fpareto,min,UnivariateML.GB4FellerPareto.min_criterion,dev/lean/UnivariateML/Family/GB4FellerPareto.lean,111,"A finite stationary physical likelihood reaching the greatest shifted face height is equivalent to attainment, with unboundedness on constants.","{n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
     (hx : ∀ i, threshold < x i) :
     let y := logExcess x threshold
@@ -107,21 +107,21 @@ fpareto,min,UnivariateML.GB4FellerPareto.min_criterion,dev/lean/UnivariateML/Fam
     ((∀ i, x i = x ⟨0, hn⟩) → ∀ c, ∃ z ∈ Domain, c < F z) ∧
     ((∃ i j, x i ≠ x j) → ∃ B, GB4Criterion.GreatestFaceHeight y (B + J) ∧
       ((∃ z ∈ Domain, IsMaxOn F Domain z) ↔
-        ∃ z ∈ Domain, fderiv ℝ F z = 0 ∧ B ≤ F z))",Criterion without a stationary-component count,,,
+        ∃ z ∈ Domain, fderiv ℝ F z = 0 ∧ B ≤ F z))",Criterion without a stationary-component count,,,"{""criterion"":""partial"",""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4Gamma.gamma_trace,dev/lean/UnivariateML/Family/GB4Gamma.lean,127,One diverging beta shape at positive limiting power gives a normalized transformed-gamma trace at moving offsets.,"{ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {v a p q d : ι → ℝ} {a₀ p₀ t : ℝ} (ha₀ : 0 < a₀) (hp₀ : 0 < p₀)
     (ha : Tendsto a l (𝓝 a₀)) (hp : Tendsto p l (𝓝 p₀)) (hq : Tendsto q l atTop)
     (hd : Tendsto d l (𝓝 t)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j)
       (mode (v j) (a j) (p j) (q j) + d j))) l
-      (𝓝 (exp (-gammaLoss a₀ p₀ t) / gammaIntegral a₀ p₀))",Failure,,,
+      (𝓝 (exp (-gammaLoss a₀ p₀ t) / gammaIntegral a₀ p₀))",Failure,,,"{""failure"":""partial"",""path:4"":""partial""}"
 gb2,all free,UnivariateML.GB4Gamma.inverse_gamma_trace,dev/lean/UnivariateML/Family/GB4Gamma.lean,162,Divergence of the other beta shape yields the normalized reflected transformed-gamma trace.,"{ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {v a p q d : ι → ℝ} {a₀ q₀ t : ℝ} (ha₀ : 0 < a₀) (hq₀ : 0 < q₀)
     (ha : Tendsto a l (𝓝 a₀)) (hp : Tendsto p l atTop) (hq : Tendsto q l (𝓝 q₀))
     (hd : Tendsto d l (𝓝 t)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j)
       (mode (v j) (a j) (p j) (q j) + d j))) l
-      (𝓝 (exp (-gammaLoss a₀ q₀ (-t)) / gammaIntegral a₀ q₀))",Failure,,,
+      (𝓝 (exp (-gammaLoss a₀ q₀ (-t)) / gammaIntegral a₀ q₀))",Failure,,,"{""failure"":""partial"",""path:5"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.large_power_reciprocal_peak,dev/lean/UnivariateML/Family/GB4LargePower.lean,140,The limiting reciprocal peak is the sum of the two limiting reciprocal rates.,"{ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {a p q v : ι → ℝ} {u w : ℝ} (hu : 0 ≤ u) (hw : 0 ≤ w)
     (ha : Tendsto a l atTop) (hp : ∀ᶠ j in l, 0 < p j) (hq : ∀ᶠ j in l, 0 < q j)
@@ -136,7 +136,7 @@ gb2,all free,UnivariateML.GB4LargePower.no_two_infinite_rates,dev/lean/Univariat
     (hA : Tendsto (fun j ↦ a j * p j) atTop atTop)
     (hD : Tendsto (fun j ↦ a j * q j) atTop atTop) :
     ¬ (∀ᶠ j in atTop, c ≤
-      (∑ i, GBTGB2.logDensity (v j) (a j) (p j) (q j) (y i)) / n)",Failure,,,
+      (∑ i, GBTGB2.logDensity (v j) (a j) (p j) (q j) (y i)) / n)",Failure,,,"{""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.large_power_off_contact,dev/lean/UnivariateML/Family/GB4LargePower.lean,258,"At moving noncontact offsets the limiting density is the normalized exponential kernel, with zero on an excluded half-line.","{ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
     {a p q v d : ι → ℝ} {u w t : ℝ} (hu : 0 ≤ u) (hw : 0 ≤ w) (hsum : 0 < u + w)
     (ht : t ≠ 0) (hd : Tendsto d l (𝓝 t))
@@ -144,7 +144,7 @@ gb2,all free,UnivariateML.GB4LargePower.large_power_off_contact,dev/lean/Univari
     (hA : Tendsto (fun j ↦ (a j * p j)⁻¹) l (𝓝 u))
     (hD : Tendsto (fun j ↦ (a j * q j)⁻¹) l (𝓝 w)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j)
-      (mode (v j) (a j) (p j) (q j) + d j))) l (𝓝 (kernel u w t / (u + w)))",Failure,,,
+      (mode (v j) (a j) (p j) (q j) + d j))) l (𝓝 (kernel u w t / (u + w)))",Failure,,,"{""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.large_power_sample_trace,dev/lean/UnivariateML/Family/GB4LargePower.lean,332,"A sample subsequence has a common contact factor for all ties, equal to one when both rates are finite.","{n : ℕ} (y : Fin n → ℝ)
     {a p q v : ℕ → ℝ} {u w m : ℝ} (hu : 0 ≤ u) (hw : 0 ≤ w) (hsum : 0 < u + w)
     (ha : Tendsto a atTop atTop) (hp : ∀ᶠ j in atTop, 0 < p j)
@@ -156,23 +156,23 @@ gb2,all free,UnivariateML.GB4LargePower.large_power_sample_trace,dev/lean/Univar
       ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∀ i,
       Tendsto (fun j ↦ exp (GBTGB2.logDensity (v (ψ j)) (a (ψ j))
         (p (ψ j)) (q (ψ j)) (y i))) atTop
-        (𝓝 ((if y i = m then θ else kernel u w (y i - m)) / (u + w)))",Failure,,,
+        (𝓝 ((if y i = m then θ else kernel u w (y i - m)) / (u + w)))",Failure,,,"{""failure"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.large_power_full_contact,dev/lean/UnivariateML/Family/GB4LargePower.lean,374,A fixed mode realizes the full exponential trace at every sample observation simultaneously.,"{n : ℕ} (y : Fin n → ℝ) (m : ℝ)
     {u w : ℝ} (hu : 0 ≤ u) (hw : 0 ≤ w) (hsum : 0 < u + w) :
     ∃ a p q v : ℕ → ℝ, (∀ j, 0 < a j ∧ 0 < p j ∧ 0 < q j) ∧
       Tendsto a atTop atTop ∧ ∀ i,
       Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j) (y i))) atTop
-        (𝓝 (kernel u w (y i - m) / (u + w)))",Failure,,,
+        (𝓝 (kernel u w (y i - m) / (u + w)))",Failure,,,"{""failure"":""partial"",""path:9"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.right_exponential_contact_path,dev/lean/UnivariateML/Family/GB4LargePower.lean,429,Every common contact factor from zero to one is realizable at a right-exponential cutoff.,"{n : ℕ} (y : Fin n → ℝ) (m : ℝ)
     {w θ : ℝ} (hw : 0 < w) (hθ : θ ∈ Icc (0 : ℝ) 1) :
     ∃ v : ℝ → ℝ, ∀ i,
       Tendsto (fun a ↦ exp (GBTGB2.logDensity (v a) a 1 (w⁻¹ / a) (y i))) atTop
-        (𝓝 ((if y i = m then θ else kernel 0 w (y i - m)) / w))",Failure,,,
+        (𝓝 ((if y i = m then θ else kernel 0 w (y i - m)) / w))",Failure,,,"{""failure"":""partial"",""path:7"":""partial""}"
 gb2,all free,UnivariateML.GB4LargePower.left_exponential_contact_path,dev/lean/UnivariateML/Family/GB4LargePower.lean,472,Every common contact factor from zero to one is realizable at a left-exponential cutoff.,"{n : ℕ} (y : Fin n → ℝ) (m : ℝ)
     {u θ : ℝ} (hu : 0 < u) (hθ : θ ∈ Icc (0 : ℝ) 1) :
     ∃ v : ℝ → ℝ, ∀ i,
       Tendsto (fun a ↦ exp (GBTGB2.logDensity (v a) a (u⁻¹ / a) 1 (y i))) atTop
-        (𝓝 ((if y i = m then θ else kernel u 0 (y i - m)) / u))",Failure,,,
+        (𝓝 ((if y i = m then θ else kernel u 0 (y i - m)) / u))",Failure,,,"{""failure"":""partial"",""path:8"":""partial""}"
 gb2,all free,UnivariateML.GB4Modal.modal_loss_convex,dev/lean/UnivariateML/Family/GB4Modal.lean,26,"Modal loss is convex, vanishes at the mode, and is nonnegative.","(v : ℝ) {a p q : ℝ}
     (ha : 0 < a) (hp : 0 < p) (hq : 0 < q) :
     ConvexOn ℝ univ (modalLoss v a p q) ∧ modalLoss v a p q 0 = 0 ∧
@@ -217,12 +217,12 @@ gb2,all free,UnivariateML.GB4Normal.normal_trace,dev/lean/UnivariateML/Family/GB
     (hC : Tendsto (fun j ↦ curvature (a j) (p j) (q j)) l (𝓝 C)) :
     Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j)
       (mode (v j) (a j) (p j) (q j) + d j))) l
-      (𝓝 (exp (-(C / 2) * t ^ 2) / sqrt (π / (C / 2))))",Failure,,,
+      (𝓝 (exp (-(C / 2) * t ^ 2) / sqrt (π / (C / 2))))",Failure,,,"{""failure"":""partial"",""path:6"":""partial""}"
 gb2,all free,UnivariateML.GB4Normal.normal_path,dev/lean/UnivariateML/Family/GB4Normal.lean,79,Equal beta shapes realize every Gaussian face at vanishing power.,"{n : ℕ} (y : Fin n → ℝ) (m : ℝ) {C : ℝ} (hC : 0 < C) :
     ∃ a p q v : ℕ → ℝ, (∀ j, 0 < a j ∧ 0 < p j ∧ 0 < q j) ∧
       Tendsto a atTop (𝓝 0) ∧ ∀ i,
       Tendsto (fun j ↦ exp (GBTGB2.logDensity (v j) (a j) (p j) (q j) (y i)))
-        atTop (𝓝 (exp (-(C / 2) * (y i - m) ^ 2) / sqrt (π / (C / 2))))",Failure,,,
+        atTop (𝓝 (exp (-(C / 2) * (y i - m) ^ 2) / sqrt (π / (C / 2))))",Failure,,,"{""failure"":""partial"",""path:6"":""partial""}"
 gb2,all free,UnivariateML.GB4Optimized.gamma_height_formula,dev/lean/UnivariateML/Family/GB4Optimized.lean,35,Both gamma orientations have the normalized log transformed-gamma height in modal coordinates.,"{n : ℕ} (y : Fin n → ℝ) (reflected : Bool)
     (m : ℝ) {a p : ℝ} (ha : 0 < a) (hp : 0 < p) :
     (gammaFace reflected m a p).height y =
@@ -233,4 +233,4 @@ gb2,all free,UnivariateML.GB4Optimized.greatest_height_formula,dev/lean/Univaria
     let μ := Normal.mean y
     let N := (Face.normal μ (Normal.sd y μ ^ 2)⁻¹).height y
     ∃ i, B = max N (max (sSup (gammaHeights y false))
-      (max (sSup (gammaHeights y true)) (-1 - 2 * log (exponentialCost y (y i)))))",Criterion,,,
+      (max (sSup (gammaHeights y true)) (-1 - 2 * log (exponentialCost y (y i)))))",Criterion,,,"{""criterion"":""partial""}"
