@@ -508,3 +508,14 @@ public import UnivariateML.Family.J4SNorm
 public import UnivariateML.Family.J4Student
 public import UnivariateML.Family.J4Triangular
 public import UnivariateML.Generic.J4PoissonSupport
+public import UnivariateML.Family.J6Discrete
+public import UnivariateML.Family.J6Endpoint
+public import UnivariateML.Family.J6Logistic
+public import UnivariateML.Family.J6NegBinomial
+public import UnivariateML.Family.J6Normal
+public import UnivariateML.Family.J6Paralogistic
+public import UnivariateML.Family.J6Positive
+public import UnivariateML.Family.J6Rayleigh
+public import UnivariateML.Family.J6SGED
+public import UnivariateML.Family.J6Student
+public import UnivariateML.Family.J6Triangular
