@@ -4,7 +4,7 @@ tlambda,mu,UnivariateML.TL3HeldMu.held_mu_criterion,dev/lean/UnivariateML/Family
       0 < graphLikelihood l s (m,p) ∧
       ∀ a ≤ 1, ∀ t > 0, ∀ q : Fin n → ℝ, (m,q) ∈ graph x a t →
         graphLikelihood a t (m,q) ≤ graphLikelihood l s (m,p)) ↔
-    ∀ j, x j ≠ m",criterion,,,
+    ∀ j, x j ≠ m",criterion,,,"{""criterion"": ""full""}"
 tlambda,mu,UnivariateML.TL3HeldMu.held_mu_failure,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1015,"The joint finite-shape and negative-infinite-shape zero-scale envelopes are zero or infinite with the stated tie conditions, and all outer escapes vanish.","{n : ℕ} (x : Fin n → ℝ) (m : ℝ) (hn : 0 < n) :
     (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ≤ 1, ∀ p : Fin n → ℝ,
       (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
@@ -24,13 +24,13 @@ tlambda,mu,UnivariateML.TL3HeldMu.held_mu_failure,dev/lean/UnivariateML/Family/T
         ∃ p : Fin n → ℝ, (m,p) ∈ graph x (-a) s ∧ B < graphLikelihood (-a) s (m,p)
     else
       ∀ c > 0, ∃ A : ℝ, ∀ a > A, ∀ s > 0, ∀ p : Fin n → ℝ,
-        (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < c)",failure,,,
+        (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < c)",failure,,,"{""failure"": ""full""}"
 tlambda,lambda+mu,UnivariateML.TL3HeldScaleUnique.held_lambda_mu_unique,dev/lean/UnivariateML/Family/TL3HeldScaleUnique.lean,576,"Whenever a positive held-location, held-shape scale fit exists, the whole maximizing scale set is a singleton.","{n : ℕ} (x : Fin n → ℝ) (m l : ℝ) (hn : 0 < n) :
     let M : Set ℝ := {s | 0 < s ∧ ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
       0 < graphLikelihood l s (m,p) ∧
       ∀ t > 0, ∀ q : Fin n → ℝ, (m,q) ∈ graph x l t →
         graphLikelihood l t (m,q) ≤ graphLikelihood l s (m,p)}
-    M.Nonempty → ∃ s, M = {s}",uniqueness,,,
+    M.Nonempty → ∃ s, M = {s}",uniqueness,,,"{""uniqueness"": ""full""}"
 tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_criterion,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1066,"At fixed shape, positive attainment is classified by range or exponent signs and the exact critical compact comparison.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) (l : ℝ) :
     (0 ≤ l → (HeldShapeAttains x l ↔ ∃ j, x j ≠ x i)) ∧
     (l < 0 →
@@ -47,7 +47,7 @@ tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_criterion,dev/lean/Univari
             graphLikelihood l w.2 (w.1,q) ≤ graphLikelihood l v.2 (v.1,p)) ∧
           (∀ w : ℝ × ℝ, 0 < w.2 → w ∉ Icc (-M) M ×ˢ Icc δ S →
             ∀ q : Fin n → ℝ, (w.1,q) ∈ graph x l w.2 → graphLikelihood l w.2 (w.1,q) < B j) ∧
-          (HeldShapeAttains x l ↔ B j ≤ graphLikelihood l v.2 (v.1,p))))",criterion,,,
+          (HeldShapeAttains x l ↔ B j ≤ graphLikelihood l v.2 (v.1,p))))",criterion,,,"{""criterion"": ""full""}"
 tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_failure,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1260,The simultaneous free-location and free-scale envelopes at fixed shape are classified at every collapse location and at infinity.,"{n : ℕ} (x : Fin n → ℝ) (l : ℝ) (i : Fin n) :
     (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ m p, (m,p) ∈ graph x l s →
       graphLikelihood l s (m,p) < c) ∧
@@ -68,7 +68,7 @@ tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_failure,dev/lean/Univariat
           (∃ p : ℝ → Fin n → ℝ, (∀ s > 0, (t,p s) ∈ graph x l s) ∧
             Tendsto (fun s ↦ graphLikelihood l s (t,p s)) (𝓝[>] 0) (𝓝 B)))
       else
-        ((∀ j, x j = t) → infinite) ∧ ((∃ j, x j ≠ t) → zero))",failure,,,
+        ((∀ j, x j = t) → infinite) ∧ ((∃ j, x j ≠ t) → zero))",failure,,,"{""failure"": ""full""}"
 tlambda,all free,UnivariateML.TL3AllFree.all_free_criterion,dev/lean/UnivariateML/Family/TL3AllFree.lean,305,"Strict majority prevents attainment, strict sub-half multiplicity gives attainment, and the exact-half case is decided by the compact maximum against the largest critical height.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     ((∃ t, n < 2*TLCollapse.multiplicity x t) → ¬ FittedAttains x) ∧
     ((∀ t, 2*TLCollapse.multiplicity x t < n) → FittedAttains x) ∧
@@ -85,7 +85,7 @@ tlambda,all free,UnivariateML.TL3AllFree.all_free_criterion,dev/lean/UnivariateM
             (∀ a ∈ Icc (-1:ℝ) 1, ∀ t > 0, ∀ u (v : Fin n → ℝ),
               (u,v) ∈ graph x a t → (u ∉ Icc (-M) M ∨ t ∉ Icc δ S) →
                 graphLikelihood a t (u,v) < B (x j)) ∧
-            (FittedAttains x ↔ B (x j) ≤ graphLikelihood l s (m,p)))",criterion,,,
+            (FittedAttains x ↔ B (x j) ≤ graphLikelihood l s (m,p)))",criterion,,,"{""criterion"": ""partial""}"
 tlambda,all free,UnivariateML.TL3AllFree.all_free_failure,dev/lean/UnivariateML/Family/TL3AllFree.lean,213,"The fitted outer envelopes vanish and zero-scale escapes are classified by multiplicity and limiting shape, with unrestricted-shape divergence on every nonempty sample.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ∈ Icc (-1 : ℝ) 1, ∀ m (p : Fin n → ℝ),
       (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
@@ -112,22 +112,22 @@ tlambda,all free,UnivariateML.TL3AllFree.all_free_failure,dev/lean/UnivariateML/
         (∃ p : ℝ → Fin n → ℝ, (∀ s > 0, (-1,(t,p s)) ∈ fittedGraph x s) ∧
           Tendsto (fun s ↦ fittedLikelihood s (-1,(t,p s))) (𝓝[>] 0) (𝓝 B)))) ∧
     (∀ B : ℝ, ∃ l > 1, ∃ s > 0, ∃ p : Fin n → ℝ,
-      (x i,p) ∈ graph x l s ∧ B < graphLikelihood l s (x i,p))",failure,,,
+      (x i,p) ∈ graph x l s ∧ B < graphLikelihood l s (x i,p))",failure,,,"{""failure"": ""full""}"
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_subhalf_collapse_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1126,"At a strict sub-half atom, the zero-scale envelope vanishes uniformly in fitted shape and nearby location, including at zero counts.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ)
     (he : 2*TLCollapse.multiplicity x t < n) :
     ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
       ∀ l ∈ Icc (-1 : ℝ) 1, ∀ p : Fin n → ℝ,
-      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,"{""failure"": ""partial""}"
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_outer_escape_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1191,Infinite scale and infinite location have zero joint envelopes uniformly over the fitted shape interval.,"{n : ℕ} (x : Fin n → ℝ) (hn : 0 < n) :
     (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ∈ Icc (-1 : ℝ) 1, ∀ m (p : Fin n → ℝ),
       (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
     (∀ c > 0, ∃ M > 0, ∀ m, M < |m| → ∀ s > 0, ∀ l ∈ Icc (-1 : ℝ) 1,
-      ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c)",failure,,,
+      ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c)",failure,,,"{""failure"": ""partial""}"
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_half_away_floor_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1237,"At a half atom, every finite limiting shape above minus one gives zero joint zero-scale envelope.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ) (hn : 0 < n)
     (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (l₀ : ℝ) (hl₀ : l₀ ∈ Ioc (-1 : ℝ) 1) :
     ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
       ∀ l ≤ 1, |l-l₀| < δ → ∀ p : Fin n → ℝ,
-      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,"{""failure"": ""partial""}"
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_logistic_witness,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1304,A positive feasible product likelihood is realized at shape zero and unit scale on every nonempty sample.,"{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     ∃ p : Fin n → ℝ, (x i,p) ∈ graph x 0 1 ∧ 0 < graphLikelihood 0 1 (x i,p)",criterion,,,
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_box_max_of_cutoffs,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1324,"Given strict local cutoffs at a positive height, a nuisance rectangle contains all points at that height or higher and has a positive maximizing point.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n)
@@ -150,7 +150,7 @@ tlambda,all free,UnivariateML.TL3HeldMu.fitted_subhalf_attains,dev/lean/Univaria
     ∃ l ∈ Icc (-1 : ℝ) 1, ∃ s > 0, ∃ m, ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
       0 < graphLikelihood l s (m,p) ∧
       ∀ a ∈ Icc (-1 : ℝ) 1, ∀ t > 0, ∀ u (q : Fin n → ℝ),
-        (u,q) ∈ graph x a t → graphLikelihood a t (u,q) ≤ graphLikelihood l s (m,p)",criterion,,,
+        (u,q) ∈ graph x a t → graphLikelihood a t (u,q) ≤ graphLikelihood l s (m,p)",criterion,,,"{""criterion"": ""partial""}"
 tlambda,all free,UnivariateML.TL3HeldLambda.fitted_half_atom_joint_upper,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1328,The exact half-atom coefficient bounds joint traces toward the lower fitted shape endpoint with vanishing scale.,"{n : ℕ} (x : Fin n → ℝ) (t : ℝ)
     (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (a m s : ℕ → ℝ) (p : ℕ → Fin n → ℝ)
     (ha : ∀ᶠ j in atTop, a j ∈ Ioc (0 : ℝ) 1) (hs : ∀ j, 0 < s j)
@@ -158,12 +158,12 @@ tlambda,all free,UnivariateML.TL3HeldLambda.fitted_half_atom_joint_upper,dev/lea
     (hA : Tendsto a atTop (𝓝 1)) (hM : Tendsto m atTop (𝓝 t))
     (hS : Tendsto s atTop (𝓝 0)) :
     let B := ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2
-    ∀ c > B, ∀ᶠ j in atTop, graphLikelihood (-(a j)) (s j) (m j,p j) < c",failure,,,
+    ∀ c > B, ∀ᶠ j in atTop, graphLikelihood (-(a j)) (s j) (m j,p j) < c",failure,,,"{""failure"": ""partial""}"
 tlambda,all free,UnivariateML.TL3HeldLambda.fitted_half_floor_collar,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1592,"A uniform strict exclusion collar holds at a half atom near shape minus one, with both location-drift regimes included.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ) (hn : 0 < n)
     (hk : (n:ℝ)=2*TLCollapse.multiplicity x t) :
     let B := ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2
     ∃ δ > 0, ∀ a ≤ 1, |a-1| < δ → ∀ s ∈ Ioo (0:ℝ) δ, ∀ m, |m-t| < δ →
-      ∀ p : Fin n → ℝ, (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < B",criterion,,,
+      ∀ p : Fin n → ℝ, (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < B",criterion,,,"{""criterion"": ""partial""}"
 tlambda,all free,UnivariateML.TL3AllFree.half_atom_floor_strict,dev/lean/UnivariateML/Family/TL3AllFree.lean,150,Every finite point at shape minus one lies strictly below the critical height of each half atom.,"{n : ℕ} (x : Fin n → ℝ) (t m s : ℝ) (hn : 0 < n)
     (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (hs : 0 < s) (p : Fin n → ℝ)
     (hp : (m,p) ∈ graph x (-1) s) :
