@@ -465,3 +465,9 @@ public import UnivariateML.Family.J3HalfCauchy
 public import UnivariateML.Family.J3Huber
 public import UnivariateML.Family.J3Hypergeometric
 public import UnivariateML.Family.J3Paralogistic
+public import UnivariateML.Family.GB2CCurvatureChart
+public import UnivariateML.Family.GB2CExponential
+public import UnivariateML.Family.GB2CHeld
+public import UnivariateML.Family.GB2CJoined
+public import UnivariateML.Family.GB2CModal
+public import UnivariateML.Generic.GB2CCurvature
