@@ -8,7 +8,7 @@ bbinom,size,UnivariateML.D7BBinom.held_size_criterion,dev/lean/UnivariateML/Fami
           (m : ℝ) * proportion m x * (1 - proportion m x) < variance x)) ∧
     (m = 0 → ∀ q ∈ domain, IsMaxOn L domain q) ∧
     (m = 1 → (∃ i, x i = 0) → (∃ i, x i = 1) →
-      ∀ q ∈ domain, IsMaxOn L domain q ↔ q.1 / (q.1 + q.2) = proportion m x)",,,Atlas target criterion.,
+      ∀ q ∈ domain, IsMaxOn L domain q ↔ q.1 / (q.1 + q.2) = proportion m x)",,,Atlas target criterion.,"{""criterion"":""full"",""uniqueness"":""partial""}"
 bbinom,size,UnivariateML.D7BBinom.held_size_failure,dev/lean/UnivariateML/Family/D7BBinom.lean,56,"Identifies the excluded binomial, point, and endpoint-mixture heights, and gives the complete size-one failure and size-zero flat branches.","theorem held_size_failure {m n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∀ i, x i ≤ m) :
     let L := fun q : ℝ × ℝ ↦ logLik m x q.1 q.2
@@ -28,7 +28,7 @@ bbinom,size,UnivariateML.D7BBinom.held_size_failure,dev/lean/UnivariateML/Family
         Tendsto (fun s : ℝ ↦ logLik m x (p*s) ((1-p)*s)) (𝓝[>] 0) (𝓝 B)) ∧
     (m = 0 → ∀ q ∈ domain, L q = 0 ∧ IsMaxOn L domain q) ∧
     (m = 1 → ((¬ ∃ q ∈ domain, IsMaxOn L domain q) ↔
-      (∀ i, x i = 0) ∨ (∀ i, x i = 1)))",,,Atlas target failure.,
+      (∀ i, x i = 0) ∨ (∀ i, x i = 1)))",,,Atlas target failure.,"{""failure"":""full"",""limit:1"":""full"",""limit:2"":""full"",""limit:3"":""partial"",""path:1"":""partial"",""path:2"":""partial""}"
 bbinom,all free,UnivariateML.D7BBinom.all_free_criterion_branches,dev/lean/UnivariateML/Family/D7BBinom.lean,119,"Joins constants, mixed binary data, mixed endpoints, and the underdispersed cutoff comparison.","theorem all_free_criterion_branches {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2
@@ -43,7 +43,7 @@ bbinom,all free,UnivariateML.D7BBinom.all_free_criterion_branches,dev/lean/Univa
     (∀ M : ℕ, (∃ i, x i = M) → (∃ i, 0 < x i ∧ x i < M) →
       variance x < mean x →
       (Attains ↔ ∃ q ∈ D, (q.1 : ℝ) < mean x ^ 2 / (mean x - variance x) ∧
-        sSup (BinomialSize.profile x '' BinomialSize.feasible x) ≤ L q))",,,"Atlas target criterion, uniqueness.",
+        sSup (BinomialSize.profile x '' BinomialSize.feasible x) ≤ L q))",,,"Atlas target criterion, uniqueness.","{""criterion"":""partial"",""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D7BBinom.underdispersed_maximizers,dev/lean/UnivariateML/Family/D7BBinom.lean,158,Retains every prefix maximizer at or above the best binomial height.,"theorem underdispersed_maximizers {n M : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hM : ∃ i, x i = M) (hi : ∃ i, 0 < x i ∧ x i < M)
     (hv : variance x < mean x) :
@@ -52,7 +52,7 @@ bbinom,all free,UnivariateML.D7BBinom.underdispersed_maximizers,dev/lean/Univari
     let cutoff := mean x ^ 2 / (mean x - variance x)
     let B := sSup (BinomialSize.profile x '' BinomialSize.feasible x)
     let C : Set (ℕ × ℝ × ℝ) := {q ∈ D | (q.1 : ℝ) < cutoff}
-    ∀ q ∈ D, IsMaxOn L D q ↔ q ∈ C ∧ B ≤ L q ∧ IsMaxOn L C q",,,Atlas target uniqueness.,
+    ∀ q ∈ D, IsMaxOn L D q ↔ q ∈ C ∧ B ≤ L q ∧ IsMaxOn L C q",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 bbinom,alpha,UnivariateML.D7BBinom.held_alpha_elementary_maximizers,dev/lean/UnivariateML/Family/D7BBinom.lean,189,"Gives the all-zero ray, positive-constant empty set, and mixed-binary singleton at every positive held alpha.","theorem held_alpha_elementary_maximizers {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     {a : ℝ} (ha : 0 < a) :
     let D : Set (ℕ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ 0 < q.2}
@@ -61,14 +61,14 @@ bbinom,alpha,UnivariateML.D7BBinom.held_alpha_elementary_maximizers,dev/lean/Uni
     (∀ c > 0, (∀ i, x i = c) → ¬ ∃ q ∈ D, IsMaxOn L D q) ∧
     ((∀ i, x i ≤ 1) → (∃ i, x i = 0) → (∃ i, x i = 1) →
       (∀ q ∈ D, IsMaxOn L D q ↔ q.1 = 1 ∧ a/(a+q.2) = proportion 1 x) ∧
-      ∃! q, q ∈ D ∧ IsMaxOn L D q)",,,Atlas target uniqueness.,
+      ∃! q, q ∈ D ∧ IsMaxOn L D q)",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D7BBinom.all_zero_growing_escape,dev/lean/UnivariateML/Family/D7BBinom.lean,235,Gives all zero-data winners and a growing-size path to the same likelihood.,"theorem all_zero_growing_escape {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hz : ∀ i, x i = 0) {a : ℝ} (ha : 0 < a) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2
     IsLUB (L '' D) 0 ∧
       (∀ q ∈ D, IsMaxOn L D q ↔ q.1 = 0) ∧
-      Tendsto (fun N : ℕ ↦ exp (L (N,a,((N : ℝ)+1)^2))) atTop (𝓝 1)",,,"Atlas target failure, uniqueness.",
+      Tendsto (fun N : ℕ ↦ exp (L (N,a,((N : ℝ)+1)^2))) atTop (𝓝 1)",,,"Atlas target failure, uniqueness.","{""failure"":""partial"",""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D7BBinom.poisson_height_le_upper_bound,dev/lean/UnivariateML/Family/D7BBinom.lean,259,Shows that the fitted Poisson height is a lower bound on the unrestricted supremum by successive binomial limits.,"theorem poisson_height_le_upper_bound {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hμ : 0 < mean x) {C : ℝ}
     (hC : ∀ (N : ℕ), (∀ i, x i ≤ N) → ∀ a > 0, ∀ b > 0, logLik N x a b ≤ C) :
@@ -83,7 +83,7 @@ bnbinom,all free,UnivariateML.D7BNBinom.all_free_zero_failure,dev/lean/Univariat
         let z : ℝ := if k = 0 then 1 else 0
         Tendsto (fun t ↦ m t a b) (𝓝[>] 0) (𝓝 z) ∧
         Tendsto (fun t ↦ m r a t) (𝓝[>] 0) (𝓝 z) ∧
-        Tendsto (fun t ↦ m r t b) atTop (𝓝 z)",,,"Atlas target criterion, failure.",
+        Tendsto (fun t ↦ m r t b) atTop (𝓝 z)",,,"Atlas target criterion, failure.","{""criterion"":""partial"",""failure"":""partial"",""path:3"":""full"",""limit:3"":""full""}"
 bnbinom,all free,UnivariateML.D7BNBinom.all_free_face_lower_bounds,dev/lean/UnivariateML/Family/D7BNBinom.lean,47,Shows that the unrestricted likelihood supremum is at least every NB and Poisson face height.,"theorem all_free_face_lower_bounds {n : ℕ} (x : Fin n → ℕ) {H : ℝ}
     (hH : ∀ r > 0, ∀ a > 0, ∀ b > 0,
       (∏ i, Base8bBNBinom.gammaMass (x i) r a b) ≤ H) :
@@ -96,7 +96,7 @@ bnbinom,all free,UnivariateML.D7BNBinom.canonical_maximizers,dev/lean/Univariate
     let swap := fun q : ℝ × ℝ × ℝ ↦ (q.2.2,q.2.1,q.1)
     (∀ q ∈ D, IsMaxOn L D q ↔
       ∃ c ∈ C, IsMaxOn L C c ∧ (q = c ∨ q = swap c)) ∧
-    (∀ c ∈ C, swap c = c ↔ c.1 = c.2.2)",,,Atlas target uniqueness.,
+    (∀ c ∈ C, swap c = c ↔ c.1 = c.2.2)",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 bnbinom,all free,UnivariateML.D7BNBinom.canonical_stationary,dev/lean/UnivariateML/Family/D7BNBinom.lean,144,"Gives all three labeled stationarity conditions at every canonical winner, including the seam.","theorem canonical_stationary {n : ℕ} (x : Fin n → ℕ)
     {r a b : ℝ} (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (hle : r ≤ b)
     (hm : IsMaxOn
@@ -104,11 +104,11 @@ bnbinom,all free,UnivariateML.D7BNBinom.canonical_stationary,dev/lean/Univariate
       {q ∈ Ioi (0 : ℝ) ×ˢ Ioi 0 ×ˢ Ioi 0 | q.1 ≤ q.2.2} (r,a,b)) :
     deriv (fun t ↦ logLikelihood x t a b) r = 0 ∧
       deriv (fun t ↦ logLikelihood x r t b) a = 0 ∧
-      deriv (fun t ↦ logLikelihood x r a t) b = 0",,,Atlas target criterion.,
+      deriv (fun t ↦ logLikelihood x r a t) b = 0",,,Atlas target criterion.,"{""criterion"":""partial""}"
 bnbinom,all free,UnivariateML.D7BNBinom.small_numerator_mass_bound,dev/lean/UnivariateML/Family/D7BNBinom.lean,199,Uniformly bounds every fixed positive count mass by either small numerator shape.,"theorem small_numerator_mass_bound {k : ℕ} (hk : 0 < k) {r a b : ℝ}
     (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) :
     (r ≤ 1 → Base8bBNBinom.gammaMass k r a b ≤ r) ∧
-      (b ≤ 1 → Base8bBNBinom.gammaMass k r a b ≤ b)",,,Atlas target failure.,
+      (b ≤ 1 → Base8bBNBinom.gammaMass k r a b ≤ b)",,,Atlas target failure.,"{""failure"":""partial""}"
 bnbinom,all free,UnivariateML.D7BNBinom.adjacent_poisson_support,dev/lean/UnivariateML/Family/D7BNBinom.lean,235,"Proves the supporting inequality for adjacent counts and positive constants, with strict inequality away from the mean at positive rates.","theorem adjacent_poisson_support (j : ℕ) {w : ℝ} (hw : w ∈ Icc 0 1)
     (hμ : 0 < (j : ℝ) + w) :
     let μ := (j : ℝ) + w
@@ -147,7 +147,7 @@ bnbinom,beta,UnivariateML.D7BNBinom.integer_held_size_beta_maximizers,dev/lean/U
     ((∀ i, x i = 0) → (¬ ∃ q ∈ D, IsMaxOn L D q) ∧ (¬ ∃ q ∈ D, IsMaxOn R D q)) ∧
     ((∃ i, 0 < x i) →
       ((∃ q ∈ D, IsMaxOn L D q) ↔ ∃ q ∈ D, F ≤ L q) ∧
-      ((∃ q ∈ D, IsMaxOn R D q) ↔ ∃ q ∈ D, F ≤ R q))",,,Atlas target uniqueness.,
+      ((∃ q ∈ D, IsMaxOn R D q) ↔ ∃ q ∈ D, F ≤ R q))",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 bnbinom,size,UnivariateML.D7BNBinom.integer_held_size_beta_maximizers,dev/lean/UnivariateML/Family/D7BNBinom.lean,396,"Characterizes both integer-hold argmax sets by the same exact rational comparison, with the zero branch and weak comparison to the NB face.","theorem integer_held_size_beta_maximizers {n B : ℕ} (hn : 0 < n) (hB : 0 < B)
     (x : Fin n → ℕ) :
     let D := Ioi (0 : ℝ) ×ˢ Ioi 0
@@ -166,7 +166,7 @@ bnbinom,size,UnivariateML.D7BNBinom.integer_held_size_beta_maximizers,dev/lean/U
     ((∀ i, x i = 0) → (¬ ∃ q ∈ D, IsMaxOn L D q) ∧ (¬ ∃ q ∈ D, IsMaxOn R D q)) ∧
     ((∃ i, 0 < x i) →
       ((∃ q ∈ D, IsMaxOn L D q) ↔ ∃ q ∈ D, F ≤ L q) ∧
-      ((∃ q ∈ D, IsMaxOn R D q) ↔ ∃ q ∈ D, F ≤ R q))",,,Atlas target uniqueness.,
+      ((∃ q ∈ D, IsMaxOn R D q) ↔ ∃ q ∈ D, F ≤ R q))",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 cmb,nu,UnivariateML.D7CMB.held_dispersion_maximizers,dev/lean/UnivariateML/Family/D7CMB.lean,31,"Gives finite algebraic comparison, all tied fits, the constant branches, the smallest size at dispersion zero, and the first exact real crossing.","theorem held_dispersion_maximizers {B n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let S : Set ℕ := {N | N ≤ B ∧ ∀ i, x i ≤ N}
     let D : Set (ℕ × ℝ) := {q | q.1 ∈ S ∧ q.2 ∈ Icc 0 1}
@@ -203,7 +203,7 @@ cmb,nu,UnivariateML.D7CMB.held_dispersion_maximizers,dev/lean/UnivariateML/Famil
       ∃ ν ∈ Ioo (0 : ℝ) 1,
         IsLeast {v ∈ Icc 0 1 | J.sup' hJ (fun N ↦ H N v) = H 13 v} ν ∧
         ∃ p, ∃ q ∈ E, 13 < q.1 ∧ (13,p) ∈ E ∧
-          IsMaxOn (F ν) E (13,p) ∧ IsMaxOn (F ν) E q)",,,Atlas target uniqueness.,
+          IsMaxOn (F ν) E (13,p) ∧ IsMaxOn (F ν) E q)",,,Atlas target uniqueness.,"{""uniqueness"":""full""}"
 cmb,all free,UnivariateML.D7CMB.full_support_saturation,dev/lean/UnivariateML/Family/D7CMB.lean,107,Characterizes exact normalized mass matching by endpoint odds and interior frequency ratios.,"theorem full_support_saturation {M : ℕ} (hM : 0 < M) (f : ℕ → ℝ)
     (hf : ∀ j ≤ M, 0 < f j) {r : ℝ} (hr : 0 < r) (ν : ℝ) :
     let W := fun j : ℕ ↦ r^j * (M.choose j : ℝ)^ν
@@ -220,16 +220,16 @@ cmb,all free,UnivariateML.D7CMB.saturated_maximizer,dev/lean/UnivariateML/Family
     let W := fun (q : ℕ × ℝ × ℝ) (j : ℕ) ↦ q.2.1^j * (q.1.choose j : ℝ)^q.2.2
     let P := fun q j ↦ W q j / (∑ k ∈ Finset.range (q.1+1), W q k)
     let L := fun q ↦ ∑ j ∈ Finset.range (M+1), f j * log (P q j)
-    ∀ q ∈ D, IsMaxOn L D q ↔ q = (M,r,ν)",,,Atlas target uniqueness.,
+    ∀ q ∈ D, IsMaxOn L D q ↔ q = (M,r,ν)",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 cmb,all free,UnivariateML.D7CMB.saturation_small_sizes,dev/lean/UnivariateML/Family/D7CMB.lean,263,Proves size-two saturation and the size-three cubic frequency test.,"theorem saturation_small_sizes {u v w : ℝ} (hu : 0 < u) (hv : 0 < v) (_hw : 0 < w) :
     (∃ r > 0, ∃ ν : ℝ, u = r * (2 : ℝ) ^ ν ∧ v = r^2) ∧
     ((∃ r > 0, ∃ ν : ℝ, u = r * (3 : ℝ) ^ ν ∧
-      v = r^2 * (3 : ℝ) ^ ν ∧ w = r^3) ↔ (v/u)^3 = w)",,,Atlas target uniqueness.,
+      v = r^2 * (3 : ℝ) ^ ν ∧ w = r^3) ↔ (v/u)^3 = w)",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 cmb,all free,UnivariateML.D7CMB.rational_saturation_prime_exponents,dev/lean/UnivariateML/Family/D7CMB.lean,296,Gives an exact prime-exponent comparison for equality to a rational power.,"theorem rational_saturation_prime_exponents {u v C d a b : ℕ}
     (hu : 0 < u) (hv : 0 < v) (hC : 0 < C) (hd : 0 < d) :
     (u : ℝ)/v = (C : ℝ)^(((a : ℝ)-b)/d) ↔
       ∀ p, d*u.factorization p + b*C.factorization p =
-        d*v.factorization p + a*C.factorization p",,,Atlas target uniqueness.,
+        d*v.factorization p + a*C.factorization p",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 cmb,all free,UnivariateML.D7CMB.all_free_maximizers,dev/lean/UnivariateML/Family/D7CMB.lean,514,"Joins all capped argmax branches with global saturation uniqueness, both small-size tests, and exact rational prime-exponent comparisons.","theorem all_free_maximizers {n B : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let S : Set ℕ := {N | N ≤ B ∧ ∀ i, x i ≤ N}
     let P := Icc (0 : ℝ) 1 ×ˢ (univ : Set ℝ)
@@ -265,7 +265,7 @@ cmb,all free,UnivariateML.D7CMB.all_free_maximizers,dev/lean/UnivariateML/Family
         (Sat r (((a : ℝ)-b)/(d*(M : ℝ))) ↔
           ∀ j, 0 < j → j < M → ∀ p,
             d*(count j^M*count 0^j).factorization p + b*(M.choose j).factorization p =
-            d*(count 0^M*count M^j).factorization p + a*(M.choose j).factorization p)))",,,Atlas target uniqueness.,
+            d*(count 0^M*count M^j).factorization p + a*(M.choose j).factorization p)))",,,Atlas target uniqueness.,"{""uniqueness"":""full"",""criterion"":""full"",""failure"":""partial""}"
 dgamma,all free,UnivariateML.D7DGamma.all_free_maximizers_of_profile,dev/lean/UnivariateML/Family/D7DGamma.lean,27,Excludes the nonattaining ranges and recovers the full finite argmax from a rate profile with analytic score and confined roots.,"theorem all_free_maximizers_of_profile {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (R : ℝ → ℝ)
     (hR : (∃ i j, x i + 1 < x j) → ∀ a > 0,
@@ -282,7 +282,7 @@ dgamma,all free,UnivariateML.D7DGamma.all_free_maximizers_of_profile,dev/lean/Un
     ((∃ i j, x i + 1 < x j) →
       ∃ C : Set ℝ, C.Finite ∧
         ∀ q, (q ∈ D ∧ IsMaxOn L D q) ↔
-          q.1 ∈ C ∧ q.2 = R q.1 ∧ IsMaxOn P C q.1)",,,Atlas target uniqueness.,
+          q.1 ∈ C ∧ q.2 = R q.1 ∧ IsMaxOn P C q.1)",,,Atlas target uniqueness.,"{""uniqueness"":""partial""}"
 dgamma,all free,UnivariateML.D7DGamma.two_cell_trace_limit,dev/lean/UnivariateML/Family/D7DGamma.lean,82,Proves convergence of the two-cell arithmetic trace bound to the fixed zero fraction and eventual strictness below one.,"theorem two_cell_trace_limit {w : ℝ} (hw : w ∈ Ioo 0 1) :
     let m := fun K : ℕ ↦ (1 - w) * (K : ℝ)
     let δ := fun K ↦ log (w + m K) - (1 - w) * log (K : ℝ)

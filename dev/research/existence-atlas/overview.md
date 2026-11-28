@@ -195,7 +195,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gpd | all free | lean (iff) | lean (exact) | lean (exact) |
 | gpd | mu+sigma | lean (iff) | lean (exact) | lean (exact) |
 | gpd | mu+sigma+xi | lean (iff) | lean (exact) | lean (exact) |
-| gpd | mu+xi | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| gpd | mu+xi | lean (iff) | lean (exact) | lean (exact) |
 | gpd | sigma | lean (iff) | lean (exact) | lean (exact) |
 | gpd | xi | lean (iff) | written (exact) · partial Lean | lean (exact) |
 | gumbel | all free | lean (iff) | lean (exact) | lean (exact) |
@@ -385,7 +385,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sn | alpha+omega+xi | lean (iff) | lean (exact) | lean (exact) |
 | sn | alpha+xi | lean (iff) | lean (exact) | lean (exact) |
 | sn | omega+xi | lean (iff) | lean (exact) | lean (exact) |
-| sn | xi | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| sn | xi | lean (iff) | lean (exact) | lean (exact) |
 | snorm | all free | lean (iff) | written (exact) · partial Lean | lean (exact) |
 | snorm | mean | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean+sd | lean (iff) | lean (exact) | lean (exact) |
@@ -445,11 +445,11 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| burr | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| burr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | burr | shape2 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |
-| cmb | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| cmb | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| cmb | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| cmb | nu | lean (iff) | lean (exact) | lean (one-sided) |
 | dgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | lambda | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -476,7 +476,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ged | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| ged | sd | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| ged | sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | genbeta | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | genbeta | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | genbeta | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
@@ -491,7 +491,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | ht | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ht | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ht | sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| huber | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) |
+| huber | all free | lean (iff) | lean (exact) | written (one-sided) |
 | huber | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -499,7 +499,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | hyper | N | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | k | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | hyper | m | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| invburr | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| invburr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | invburr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
