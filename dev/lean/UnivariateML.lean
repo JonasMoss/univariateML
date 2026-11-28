@@ -375,3 +375,5 @@ public import UnivariateML.Family.AE6ParetoContact
 public import UnivariateML.Family.AE6SN
 public import UnivariateML.Generic.AE6Compete
 public import UnivariateML.Generic.AE6Counts
+public import UnivariateML.Family.AE7Student
+public import UnivariateML.Generic.AE7Envelope
