@@ -558,3 +558,4 @@ public import UnivariateML.Generic.AE13Counts
 public import UnivariateML.Generic.AE13Power
 public import UnivariateML.Family.AE12SSTD
 public import UnivariateML.Generic.AE12Spacing
+public import UnivariateML.Family.ST3Student
