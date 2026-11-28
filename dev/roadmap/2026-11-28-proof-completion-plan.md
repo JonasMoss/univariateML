@@ -6,7 +6,8 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 
 ## Where the base atlas stands
 
-Every one of the 1,560 base claims has a reviewed written proof. Full Lean
+Every base claim has a reviewed written proof or full Lean coverage, except the rayleigh all-free failure claim (its
+fitter-rejection clause is about the C++ guard; the likelihood clause is in Lean, TASK-539). Full Lean
 coverage, from `atlas.csv` after the grade audits and the reviews up to atlas-coverage26 (evening of 2026-11-28):
 
 | Question | Full Lean | Written only | Unproved | of which almost-everywhere |
