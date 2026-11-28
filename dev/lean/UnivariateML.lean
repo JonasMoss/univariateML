@@ -527,3 +527,8 @@ public import UnivariateML.Family.GB3UnitFirstShape
 public import UnivariateML.Generic.GB3ConcaveLimit
 public import UnivariateML.Generic.GB3Concentration
 public import UnivariateML.Generic.GB3GammaRatio
+public import UnivariateML.Family.D6Binomial
+public import UnivariateML.Family.D6HyperPoisson
+public import UnivariateML.Family.D6Hypergeometric
+public import UnivariateML.Family.D6Triangular
+public import UnivariateML.Generic.D6Exp
