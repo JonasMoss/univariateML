@@ -545,3 +545,9 @@ public import UnivariateML.Family.MC1GPD
 public import UnivariateML.Family.MC1Ged
 public import UnivariateML.Family.MC1Huber
 public import UnivariateML.Family.MC1SN
+public import UnivariateML.Family.D7BBinom
+public import UnivariateML.Family.D7BNBinom
+public import UnivariateML.Family.D7CMB
+public import UnivariateML.Family.D7DGamma
+public import UnivariateML.Generic.D7SecondOrder
+public import UnivariateML.Generic.D7Trace
