@@ -386,7 +386,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sn | alpha+xi | lean (iff) | lean (exact) | lean (exact) |
 | sn | omega+xi | lean (iff) | lean (exact) | lean (exact) |
 | sn | xi | lean (iff) | lean (exact) | lean (exact) |
-| snorm | all free | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| snorm | all free | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean+sd | lean (iff) | lean (exact) | lean (exact) |
 | snorm | mean+sd+xi | lean (iff) | lean (exact) | lean (exact) |
@@ -521,7 +521,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | shape | lean (iff) | lean (exact) | lean (one-sided) |
-| sged | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| sged | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -540,7 +540,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | slash | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | sn | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sn | omega | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| sstd | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
