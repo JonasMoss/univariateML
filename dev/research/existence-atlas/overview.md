@@ -369,7 +369,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | power | alpha | lean (iff) | lean (exact) | lean (exact) |
 | power | alpha+beta | lean (iff) | lean (exact) | lean (exact) |
 | power | beta | lean (iff) | lean (exact) | lean (exact) |
-| rayleigh | all free | lean (iff) | written (exact) · partial Lean | lean (exact) |
+| rayleigh | all free | lean (iff) | lean (exact) | lean (exact) |
 | rayleigh | sigma | lean (iff) | lean (exact) | lean (exact) |
 | sged | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | sged | nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
@@ -484,7 +484,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gengamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gengamma | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| gengamma | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| gengamma | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gev | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gev | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gev | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -506,7 +506,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | invpareto | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| invtrgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| invtrgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | lomax | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | lst | df | lean (iff) | lean (exact) | lean (one-sided) |
@@ -575,7 +575,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | mu | lean (iff) | lean (exact) | written (one-sided) |
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| trgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 
 <!-- END GENERATED ATLAS -->
 
