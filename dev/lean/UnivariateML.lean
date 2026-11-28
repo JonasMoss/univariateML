@@ -577,3 +577,9 @@ public import UnivariateML.Generic.AF3GEDProfile
 public import UnivariateML.Generic.AF3HalfWidth
 public import UnivariateML.Generic.AF3LaplaceOrder
 public import UnivariateML.Generic.AF3RootIsolation
+public import UnivariateML.Family.GG4GeneralizedGamma
+public import UnivariateML.Family.GG4InverseTransformedGamma
+public import UnivariateML.Family.GG4TransformedGamma
+public import UnivariateML.Generic.GG4FiniteZeros
+public import UnivariateML.Generic.GG4NormalEnd
+public import UnivariateML.Generic.GG4ScoreGap
