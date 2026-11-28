@@ -451,3 +451,10 @@ public import UnivariateML.Family.SG4HeldSdSkew
 public import UnivariateML.Family.SG4TwoLevel
 public import UnivariateML.Generic.SG4Envelope
 public import UnivariateML.Generic.SG4Power
+public import UnivariateML.Family.AE11Skew
+public import UnivariateML.Family.AE11Slash
+public import UnivariateML.Generic.AE11CompactIntegral
+public import UnivariateML.Generic.AE11Cross
+public import UnivariateML.Generic.AE11MovingKernel
+public import UnivariateML.Generic.AE11MovingPower
+public import UnivariateML.Generic.AE11Occupied
