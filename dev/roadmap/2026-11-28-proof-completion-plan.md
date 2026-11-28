@@ -7,13 +7,13 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 ## Where the base atlas stands
 
 Every one of the 1,560 base claims has a reviewed written proof. Full Lean
-coverage, from `atlas.csv` after the review atlas-coverage9 (TASK-505):
+coverage, from `atlas.csv` after the grade audits and the reviews up to atlas-coverage26 (evening of 2026-11-28):
 
-| Question | Full Lean | Written only | of which almost-everywhere |
-| --- | ---: | ---: | ---: |
-| Criterion | 468 | 52 | 0 |
-| Failure | 466 | 54 | 0 |
-| Uniqueness | 386 | 134 | 115 |
+| Question | Full Lean | Written only | Unproved | of which almost-everywhere |
+| --- | ---: | ---: | ---: | ---: |
+| Criterion | 497 | 23 | 0 | 0 |
+| Failure | 490 | 29 | 1 | 0 |
+| Uniqueness | 413 | 107 | 0 | 89 |
 
 Steps 1 to 5 are closed: the 125 written-only claims outside almost-everywhere
 uniqueness rest on their reviewed written proofs, and the missing Lean step for
