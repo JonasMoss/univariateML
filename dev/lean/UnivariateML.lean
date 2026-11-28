@@ -405,3 +405,6 @@ public import UnivariateML.Family.SS3VariableShape
 public import UnivariateML.Generic.SS3Interval
 public import UnivariateML.Generic.SS3Sequence
 public import UnivariateML.Generic.SS3Sides
+public import UnivariateML.Family.AE10GEV
+public import UnivariateML.Family.AE10ShiftedGompertz
+public import UnivariateML.Family.AE10TukeyLambda
