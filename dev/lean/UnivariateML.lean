@@ -603,3 +603,11 @@ public import UnivariateML.Family.AE16Skew
 public import UnivariateML.Family.AE16Slash
 public import UnivariateML.Family.AE16Tukey
 public import UnivariateML.Generic.AE16Laplace
+public import UnivariateML.Family.MC2Binomial
+public import UnivariateML.Family.MC2GeneralizedBeta
+public import UnivariateML.Family.MC2HyperExpansion
+public import UnivariateML.Family.MC2HyperGrid
+public import UnivariateML.Family.MC2HyperHeld
+public import UnivariateML.Family.MC2Triangular
+public import UnivariateML.Family.MC2TukeyLambda
+public import UnivariateML.Generic.MC2TrigammaIntegral
