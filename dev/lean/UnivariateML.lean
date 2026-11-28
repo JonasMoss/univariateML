@@ -408,3 +408,10 @@ public import UnivariateML.Generic.SS3Sides
 public import UnivariateML.Family.AE10GEV
 public import UnivariateML.Family.AE10ShiftedGompertz
 public import UnivariateML.Family.AE10TukeyLambda
+public import UnivariateML.Family.AE9BetaPrime
+public import UnivariateML.Family.AE9Bhatt
+public import UnivariateML.Family.AE9Burr
+public import UnivariateML.Family.AE9BurrFree
+public import UnivariateML.Family.AE9EMG
+public import UnivariateML.Family.AE9Fatigue
+public import UnivariateML.Family.AE9FoldedNormal
