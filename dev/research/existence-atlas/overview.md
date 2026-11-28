@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 87 families, 520 regimes.
 
-### All three questions proved (375)
+### All three questions proved (376)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -369,6 +369,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | power | alpha | lean (iff) | lean (exact) | lean (exact) |
 | power | alpha+beta | lean (iff) | lean (exact) | lean (exact) |
 | power | beta | lean (iff) | lean (exact) | lean (exact) |
+| rayleigh | all free | lean (iff) | written (exact) · partial Lean | lean (exact) |
 | rayleigh | sigma | lean (iff) | lean (exact) | lean (exact) |
 | sged | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | sged | nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
@@ -575,12 +576,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-
-### Criterion and cardinality proved, failure classification open (1)
-
-| Family | Held coefficients | Criterion | Failure modes | Cardinality |
-| --- | --- | --- | --- | --- |
-| rayleigh | all free | lean (iff) | unproved (exact) · partial Lean | lean (exact) |
 
 <!-- END GENERATED ATLAS -->
 
