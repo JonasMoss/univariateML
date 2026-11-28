@@ -544,15 +544,15 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sstd | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+nu+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| sstd | mean+nu+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| sstd | mean+sd+xi | lean (iff) | lean (exact) | lean (one-sided) |
+| sstd | mean+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | nu+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| sstd | sd+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | xi | lean (iff) | lean (exact) | lean (one-sided) |
 | st | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | st | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
