@@ -415,3 +415,16 @@ public import UnivariateML.Family.AE9BurrFree
 public import UnivariateML.Family.AE9EMG
 public import UnivariateML.Family.AE9Fatigue
 public import UnivariateML.Family.AE9FoldedNormal
+public import UnivariateML.Family.J2BetaPrime
+public import UnivariateML.Family.J2CMB
+public import UnivariateML.Family.J2EMG
+public import UnivariateML.Family.J2GEV
+public import UnivariateML.Family.J2GenBeta
+public import UnivariateML.Family.J2HalfStudent
+public import UnivariateML.Family.J2InverseBurr
+public import UnivariateML.Family.J2LomaxCriteria
+public import UnivariateML.Family.J2PGW
+public import UnivariateML.Family.J2ParetoIV
+public import UnivariateML.Family.J2SGEDFixedMoments
+public import UnivariateML.Family.J2SGEDUniform
+public import UnivariateML.Family.J2SkewNormal
