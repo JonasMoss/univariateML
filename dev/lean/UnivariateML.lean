@@ -365,3 +365,13 @@ public import UnivariateML.Family.SG3Uniform
 public import UnivariateML.Generic.SG3HalfTrace
 public import UnivariateML.Generic.SG3Interval
 public import UnivariateML.Generic.SG3Localization
+public import UnivariateML.Family.AE6EMG
+public import UnivariateML.Family.AE6ExpWeibull
+public import UnivariateML.Family.AE6Fatigue
+public import UnivariateML.Family.AE6Frechet
+public import UnivariateML.Family.AE6GenBeta
+public import UnivariateML.Family.AE6PGW
+public import UnivariateML.Family.AE6ParetoContact
+public import UnivariateML.Family.AE6SN
+public import UnivariateML.Generic.AE6Compete
+public import UnivariateML.Generic.AE6Counts
