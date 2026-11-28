@@ -402,10 +402,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | trgamma | shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | trgamma | shape2 | written (iff) · partial Lean | lean (exact) | lean (exact) |
 | triang | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
-| triang | a | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| triang | a | lean (iff) | lean (exact) | lean (exact) |
 | triang | a+b+c | lean (iff) | lean (exact) | lean (exact) |
 | triang | a+c | lean (iff) | lean (exact) | lean (exact) |
-| triang | b | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| triang | b | lean (iff) | lean (exact) | lean (exact) |
 | triang | b+c | lean (iff) | lean (exact) | lean (exact) |
 | triang | c | lean (iff) | lean (exact) | lean (exact) |
 | unif | max | written (iff) · partial Lean | lean (exact) | lean (exact) |
@@ -488,8 +488,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | huber | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | hyper | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | hyper | N | lean (iff) | lean (exact) | lean (one-sided) |
-| hyper | k | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
-| hyper | m | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| hyper | k | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| hyper | m | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | invburr | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | invburr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
