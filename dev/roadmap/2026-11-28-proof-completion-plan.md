@@ -80,7 +80,7 @@ fragments); a joins job then repairs what can be repaired by joining sibling the
 172 grades partial, 45 with named sibling declarations; applied, 26 claims lose Lean status (9 have no written row and
 show as unproved until joined). Joins for audits 1 and 3: TASK-533 (31 theorems for 37 claim keys, incl. all nine unproved; review TASK-543: 30 of 31 full). TASK-531 (30 other older fragments): 47 of 525 partial (43 with siblings);
 applied, 35 claims back to written; joins TASK-535. TASK-528 (main map, bbinom..gompertz): 115 of 206 partial;
-TASK-530 (logis..zeta): 73 of 181 partial; both applied (41 and 40 claims lose Lean status); joins TASK-536 and
+TASK-530 (logis..zeta): 73 of 181 partial; both applied (41 and 40 claims lose Lean status); joins TASK-536 (31 declarations for 58 claim keys; review TASK-547: all 58 keys full) and
 TASK-539 (also joins four lean-sged4 targets split over companions, per atlas-coverage20). After all audits and the coverage19 promotions: criterion 420 Lean, 80 written,
 20 unproved; failure 444 / 60 / 15
 (plus 1 cited); uniqueness 375 / 135 / 10. The unproved claims never had a
