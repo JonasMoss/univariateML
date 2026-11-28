@@ -377,3 +377,9 @@ public import UnivariateML.Generic.AE6Compete
 public import UnivariateML.Generic.AE6Counts
 public import UnivariateML.Family.AE7Student
 public import UnivariateML.Generic.AE7Envelope
+public import UnivariateML.Family.AE8GB2
+public import UnivariateML.Family.AE8GenBeta
+public import UnivariateML.Family.AE8GenGamma
+public import UnivariateML.Family.AE8TrGamma
+public import UnivariateML.Family.AE8TrGammaFaces
+public import UnivariateML.Generic.AE8Heights
