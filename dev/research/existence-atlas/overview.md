@@ -507,10 +507,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invtrgamma | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | invtrgamma | scale | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | lomax | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| lst | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| lst | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | lst | df | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | df+sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| lst | mu | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| lst | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
@@ -563,8 +563,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | st | nu+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | st | omega | lean (iff) | lean (exact) | lean (one-sided) |
 | st | xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| std | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
-| std | mean | lean (iff) | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| std | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| std | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | std | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | std | nu+sd | lean (iff) | lean (exact) | lean (one-sided) |
 | std | sd | lean (iff) | lean (exact) | lean (one-sided) |
