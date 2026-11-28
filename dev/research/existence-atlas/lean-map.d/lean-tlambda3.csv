@@ -1,0 +1,171 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+tlambda,mu,UnivariateML.TL3HeldMu.held_mu_criterion,dev/lean/UnivariateML/Family/TL3HeldMu.lean,590,"With location held, a positive fitted maximum exists exactly when every residual is nonzero.","{n : ℕ} (x : Fin n → ℝ) (m : ℝ) (hn : 0 < n) :
+    (∃ l ≤ 1, ∃ s > 0, ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
+      0 < graphLikelihood l s (m,p) ∧
+      ∀ a ≤ 1, ∀ t > 0, ∀ q : Fin n → ℝ, (m,q) ∈ graph x a t →
+        graphLikelihood a t (m,q) ≤ graphLikelihood l s (m,p)) ↔
+    ∀ j, x j ≠ m",criterion,,,
+tlambda,mu,UnivariateML.TL3HeldMu.held_mu_failure,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1015,"The joint finite-shape and negative-infinite-shape zero-scale envelopes are zero or infinite with the stated tie conditions, and all outer escapes vanish.","{n : ℕ} (x : Fin n → ℝ) (m : ℝ) (hn : 0 < n) :
+    (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ≤ 1, ∀ p : Fin n → ℝ,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+    (∀ d > 0, ∀ c > 0, ∃ A > 0, ∀ a > A, ∀ s ≥ d, ∀ p : Fin n → ℝ,
+      (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < c) ∧
+    (∀ l₀ ≤ 1,
+      let divergent := if l₀ < 0 then ((n : ℝ)-TLCollapse.multiplicity x m)/(-l₀)-TLCollapse.multiplicity x m ≤ 0
+        else ∀ j, x j = m
+      (divergent →
+        ∀ B : ℝ, ∀ δ > 0, ∃ l ≤ 1, |l-l₀| < δ ∧ ∃ s ∈ Ioo (0 : ℝ) δ,
+          ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧ B < graphLikelihood l s (m,p)) ∧
+      (¬ divergent →
+        ∀ c > 0, ∃ δ > 0, ∀ l ≤ 1, |l-l₀| < δ → ∀ s ∈ Ioo (0 : ℝ) δ,
+          ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c)) ∧
+    (if ∃ i, x i = m then
+      ∀ A B : ℝ, ∀ δ > 0, ∃ a > A, 0 < a ∧ ∃ s ∈ Ioo (0 : ℝ) δ,
+        ∃ p : Fin n → ℝ, (m,p) ∈ graph x (-a) s ∧ B < graphLikelihood (-a) s (m,p)
+    else
+      ∀ c > 0, ∃ A : ℝ, ∀ a > A, ∀ s > 0, ∀ p : Fin n → ℝ,
+        (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < c)",failure,,,
+tlambda,lambda+mu,UnivariateML.TL3HeldScaleUnique.held_lambda_mu_unique,dev/lean/UnivariateML/Family/TL3HeldScaleUnique.lean,576,"Whenever a positive held-location, held-shape scale fit exists, the whole maximizing scale set is a singleton.","{n : ℕ} (x : Fin n → ℝ) (m l : ℝ) (hn : 0 < n) :
+    let M : Set ℝ := {s | 0 < s ∧ ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
+      0 < graphLikelihood l s (m,p) ∧
+      ∀ t > 0, ∀ q : Fin n → ℝ, (m,q) ∈ graph x l t →
+        graphLikelihood l t (m,q) ≤ graphLikelihood l s (m,p)}
+    M.Nonempty → ∃ s, M = {s}",uniqueness,,,
+tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_criterion,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1066,"At fixed shape, positive attainment is classified by range or exponent signs and the exact critical compact comparison.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) (l : ℝ) :
+    (0 ≤ l → (HeldShapeAttains x l ↔ ∃ j, x j ≠ x i)) ∧
+    (l < 0 →
+      let e (j : Fin n) := ((n : ℝ)-TLCollapse.multiplicity x (x j))/(-l)-TLCollapse.multiplicity x (x j)
+      let B (j : Fin n) := ∏ k, if x k = x j then weight l (1/2)
+        else 1/((-l)*|x k-x j|)^(((-l)+1)/(-l))
+      ((∃ j, e j < 0) → ¬ HeldShapeAttains x l) ∧
+      ((∀ j, 0 < e j) → HeldShapeAttains x l) ∧
+      ((∀ j, 0 ≤ e j) → (∃ j, e j = 0) →
+        ∃ j, e j = 0 ∧ (∀ k, e k = 0 → B k ≤ B j) ∧
+        ∃ δ > 0, ∃ S, ∃ M, ∃ v ∈ Icc (-M) M ×ˢ Icc δ S,
+          ∃ p : Fin n → ℝ, (v.1,p) ∈ graph x l v.2 ∧
+          (∀ w ∈ Icc (-M) M ×ˢ Icc δ S, ∀ q : Fin n → ℝ, (w.1,q) ∈ graph x l w.2 →
+            graphLikelihood l w.2 (w.1,q) ≤ graphLikelihood l v.2 (v.1,p)) ∧
+          (∀ w : ℝ × ℝ, 0 < w.2 → w ∉ Icc (-M) M ×ˢ Icc δ S →
+            ∀ q : Fin n → ℝ, (w.1,q) ∈ graph x l w.2 → graphLikelihood l w.2 (w.1,q) < B j) ∧
+          (HeldShapeAttains x l ↔ B j ≤ graphLikelihood l v.2 (v.1,p))))",criterion,,,
+tlambda,lambda,UnivariateML.TL3HeldLambda.held_lambda_failure,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1260,The simultaneous free-location and free-scale envelopes at fixed shape are classified at every collapse location and at infinity.,"{n : ℕ} (x : Fin n → ℝ) (l : ℝ) (i : Fin n) :
+    (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ m p, (m,p) ∈ graph x l s →
+      graphLikelihood l s (m,p) < c) ∧
+    (∀ c > 0, ∃ M > 0, ∀ m, M < |m| → ∀ s > 0, ∀ p : Fin n → ℝ,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+    (∀ t : ℝ,
+      let zero := ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
+        ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c
+      let infinite := ∀ B : ℝ, ∀ δ > 0, ∃ s ∈ Ioo (0 : ℝ) δ, ∃ p : Fin n → ℝ,
+        (t,p) ∈ graph x l s ∧ B < graphLikelihood l s (t,p)
+      if l < 0 then
+        let e := ((n : ℝ)-TLCollapse.multiplicity x t)/(-l)-TLCollapse.multiplicity x t
+        (0 < e → zero) ∧ (e < 0 → infinite) ∧
+        (e = 0 →
+          let B := ∏ j, if x j = t then weight l (1/2) else 1/((-l)*|x j-t|)^(((-l)+1)/(-l))
+          (∀ c > B, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
+            ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+          (∃ p : ℝ → Fin n → ℝ, (∀ s > 0, (t,p s) ∈ graph x l s) ∧
+            Tendsto (fun s ↦ graphLikelihood l s (t,p s)) (𝓝[>] 0) (𝓝 B)))
+      else
+        ((∀ j, x j = t) → infinite) ∧ ((∃ j, x j ≠ t) → zero))",failure,,,
+tlambda,all free,UnivariateML.TL3AllFree.all_free_criterion,dev/lean/UnivariateML/Family/TL3AllFree.lean,305,"Strict majority prevents attainment, strict sub-half multiplicity gives attainment, and the exact-half case is decided by the compact maximum against the largest critical height.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
+    ((∃ t, n < 2*TLCollapse.multiplicity x t) → ¬ FittedAttains x) ∧
+    ((∀ t, 2*TLCollapse.multiplicity x t < n) → FittedAttains x) ∧
+    ((∀ t, 2*TLCollapse.multiplicity x t ≤ n) →
+      (∃ t, 2*TLCollapse.multiplicity x t = n) →
+      let B (t : ℝ) := ∏ j, if x j=t then weight (-1) (1/2) else 1/|x j-t|^2
+      ∃ j : Fin n, 2*TLCollapse.multiplicity x (x j) = n ∧
+        (∀ t, 2*TLCollapse.multiplicity x t = n → B t ≤ B (x j)) ∧
+        ∃ δ > 0, ∃ S M : ℝ, ∃ l ∈ Icc (-1:ℝ) 1, ∃ s ∈ Icc δ S, ∃ m ∈ Icc (-M) M,
+          ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
+            (∀ a ∈ Icc (-1:ℝ) 1, ∀ t ∈ Icc δ S, ∀ u ∈ Icc (-M) M,
+              ∀ v : Fin n → ℝ, (u,v) ∈ graph x a t →
+                graphLikelihood a t (u,v) ≤ graphLikelihood l s (m,p)) ∧
+            (∀ a ∈ Icc (-1:ℝ) 1, ∀ t > 0, ∀ u (v : Fin n → ℝ),
+              (u,v) ∈ graph x a t → (u ∉ Icc (-M) M ∨ t ∉ Icc δ S) →
+                graphLikelihood a t (u,v) < B (x j)) ∧
+            (FittedAttains x ↔ B (x j) ≤ graphLikelihood l s (m,p)))",criterion,,,
+tlambda,all free,UnivariateML.TL3AllFree.all_free_failure,dev/lean/UnivariateML/Family/TL3AllFree.lean,213,"The fitted outer envelopes vanish and zero-scale escapes are classified by multiplicity and limiting shape, with unrestricted-shape divergence on every nonempty sample.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
+    (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ∈ Icc (-1 : ℝ) 1, ∀ m (p : Fin n → ℝ),
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+    (∀ c > 0, ∃ M > 0, ∀ m, M < |m| → ∀ s > 0, ∀ l ∈ Icc (-1 : ℝ) 1,
+      ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+    (∀ t : ℝ,
+      ((2*TLCollapse.multiplicity x t < n) →
+        ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
+          ∀ l ∈ Icc (-1 : ℝ) 1, ∀ p : Fin n → ℝ,
+          (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+      ((n : ℝ) < 2*TLCollapse.multiplicity x t →
+        ∀ B : ℝ, ∀ δ > 0, ∃ s ∈ Ioo (0 : ℝ) δ, ∃ p : Fin n → ℝ,
+          (-1,(t,p)) ∈ fittedGraph x s ∧ B < fittedLikelihood s (-1,(t,p))) ∧
+      ((n : ℝ) = 2*TLCollapse.multiplicity x t →
+        let B := ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2
+        (∀ l₀ ∈ Ioc (-1 : ℝ) 1, ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ,
+          ∀ m, |m-t| < δ → ∀ l ≤ 1, |l-l₀| < δ → ∀ p : Fin n → ℝ,
+            (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+        (∀ l m s : ℕ → ℝ, ∀ p : ℕ → Fin n → ℝ,
+          (∀ j, l j ∈ Icc (-1 : ℝ) 1) → (∀ j, 0 < s j) →
+          (∀ j, (m j,p j) ∈ graph x (l j) (s j)) →
+          Tendsto l atTop (𝓝 (-1)) → Tendsto m atTop (𝓝 t) → Tendsto s atTop (𝓝 0) →
+          ∀ c > B, ∀ᶠ j in atTop, graphLikelihood (l j) (s j) (m j,p j) < c) ∧
+        (∃ p : ℝ → Fin n → ℝ, (∀ s > 0, (-1,(t,p s)) ∈ fittedGraph x s) ∧
+          Tendsto (fun s ↦ fittedLikelihood s (-1,(t,p s))) (𝓝[>] 0) (𝓝 B)))) ∧
+    (∀ B : ℝ, ∃ l > 1, ∃ s > 0, ∃ p : Fin n → ℝ,
+      (x i,p) ∈ graph x l s ∧ B < graphLikelihood l s (x i,p))",failure,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_subhalf_collapse_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1126,"At a strict sub-half atom, the zero-scale envelope vanishes uniformly in fitted shape and nearby location, including at zero counts.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ)
+    (he : 2*TLCollapse.multiplicity x t < n) :
+    ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
+      ∀ l ∈ Icc (-1 : ℝ) 1, ∀ p : Fin n → ℝ,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_outer_escape_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1191,Infinite scale and infinite location have zero joint envelopes uniformly over the fitted shape interval.,"{n : ℕ} (x : Fin n → ℝ) (hn : 0 < n) :
+    (∀ c > 0, ∃ S > 0, ∀ s > S, ∀ l ∈ Icc (-1 : ℝ) 1, ∀ m (p : Fin n → ℝ),
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c) ∧
+    (∀ c > 0, ∃ M > 0, ∀ m, M < |m| → ∀ s > 0, ∀ l ∈ Icc (-1 : ℝ) 1,
+      ∀ p : Fin n → ℝ, (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c)",failure,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_half_away_floor_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1237,"At a half atom, every finite limiting shape above minus one gives zero joint zero-scale envelope.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ) (hn : 0 < n)
+    (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (l₀ : ℝ) (hl₀ : l₀ ∈ Ioc (-1 : ℝ) 1) :
+    ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →
+      ∀ l ≤ 1, |l-l₀| < δ → ∀ p : Fin n → ℝ,
+      (m,p) ∈ graph x l s → graphLikelihood l s (m,p) < c",failure,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_logistic_witness,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1304,A positive feasible product likelihood is realized at shape zero and unit scale on every nonempty sample.,"{n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
+    ∃ p : Fin n → ℝ, (x i,p) ∈ graph x 0 1 ∧ 0 < graphLikelihood 0 1 (x i,p)",criterion,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_box_max_of_cutoffs,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1324,"Given strict local cutoffs at a positive height, a nuisance rectangle contains all points at that height or higher and has a positive maximizing point.","{n : ℕ} (x : Fin n → ℝ) (i : Fin n)
+    {c : ℝ} (hc : 0 < c) (p : Fin n → ℝ) (hp : (x i,p) ∈ graph x 0 1)
+    (hpos : 0 < graphLikelihood 0 1 (x i,p))
+    (hlocal : ∀ t, ∃ δ > 0, ∀ s ∈ Ioo (0:ℝ) δ, ∀ m, |m-t| < δ →
+      ∀ l ∈ Icc (-1:ℝ) 1, ∀ q : Fin n → ℝ, (m,q) ∈ graph x l s →
+        graphLikelihood l s (m,q) < c) :
+    ∃ δ > 0, ∃ S M : ℝ, ∃ l ∈ Icc (-1:ℝ) 1, ∃ s ∈ Icc δ S, ∃ m ∈ Icc (-M) M,
+      ∃ q : Fin n → ℝ, (m,q) ∈ graph x l s ∧
+        graphLikelihood 0 1 (x i,p) ≤ graphLikelihood l s (m,q) ∧
+        (∀ a ∈ Icc (-1:ℝ) 1, ∀ t ∈ Icc δ S, ∀ u ∈ Icc (-M) M,
+          ∀ v : Fin n → ℝ, (u,v) ∈ graph x a t →
+            graphLikelihood a t (u,v) ≤ graphLikelihood l s (m,q)) ∧
+        (∀ a ∈ Icc (-1:ℝ) 1, ∀ t > 0, ∀ u (v : Fin n → ℝ),
+          (u,v) ∈ graph x a t → (u ∉ Icc (-M) M ∨ t ∉ Icc δ S) →
+            graphLikelihood a t (u,v) < c)",criterion,,,
+tlambda,all free,UnivariateML.TL3HeldMu.fitted_subhalf_attains,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1380,Strict sub-half multiplicities give an attained all-free fit on the closed shape interval.,"{n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
+    (hk : ∀ t, 2*TLCollapse.multiplicity x t < n) :
+    ∃ l ∈ Icc (-1 : ℝ) 1, ∃ s > 0, ∃ m, ∃ p : Fin n → ℝ, (m,p) ∈ graph x l s ∧
+      0 < graphLikelihood l s (m,p) ∧
+      ∀ a ∈ Icc (-1 : ℝ) 1, ∀ t > 0, ∀ u (q : Fin n → ℝ),
+        (u,q) ∈ graph x a t → graphLikelihood a t (u,q) ≤ graphLikelihood l s (m,p)",criterion,,,
+tlambda,all free,UnivariateML.TL3HeldLambda.fitted_half_atom_joint_upper,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1328,The exact half-atom coefficient bounds joint traces toward the lower fitted shape endpoint with vanishing scale.,"{n : ℕ} (x : Fin n → ℝ) (t : ℝ)
+    (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (a m s : ℕ → ℝ) (p : ℕ → Fin n → ℝ)
+    (ha : ∀ᶠ j in atTop, a j ∈ Ioc (0 : ℝ) 1) (hs : ∀ j, 0 < s j)
+    (hp : ∀ j, (m j,p j) ∈ graph x (-(a j)) (s j))
+    (hA : Tendsto a atTop (𝓝 1)) (hM : Tendsto m atTop (𝓝 t))
+    (hS : Tendsto s atTop (𝓝 0)) :
+    let B := ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2
+    ∀ c > B, ∀ᶠ j in atTop, graphLikelihood (-(a j)) (s j) (m j,p j) < c",failure,,,
+tlambda,all free,UnivariateML.TL3HeldLambda.fitted_half_floor_collar,dev/lean/UnivariateML/Family/TL3HeldLambda.lean,1592,"A uniform strict exclusion collar holds at a half atom near shape minus one, with both location-drift regimes included.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ) (hn : 0 < n)
+    (hk : (n:ℝ)=2*TLCollapse.multiplicity x t) :
+    let B := ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2
+    ∃ δ > 0, ∀ a ≤ 1, |a-1| < δ → ∀ s ∈ Ioo (0:ℝ) δ, ∀ m, |m-t| < δ →
+      ∀ p : Fin n → ℝ, (m,p) ∈ graph x (-a) s → graphLikelihood (-a) s (m,p) < B",criterion,,,
+tlambda,all free,UnivariateML.TL3AllFree.half_atom_floor_strict,dev/lean/UnivariateML/Family/TL3AllFree.lean,150,Every finite point at shape minus one lies strictly below the critical height of each half atom.,"{n : ℕ} (x : Fin n → ℝ) (t m s : ℝ) (hn : 0 < n)
+    (hk : (n : ℝ) = 2*TLCollapse.multiplicity x t) (hs : 0 < s) (p : Fin n → ℝ)
+    (hp : (m,p) ∈ graph x (-1) s) :
+    graphLikelihood (-1) s (m,p) <
+      ∏ j, if x j = t then weight (-1) (1/2) else 1/|x j-t|^2",criterion,,,
