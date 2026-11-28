@@ -45,7 +45,8 @@ missing Lean step.
 | 3 | positive-shape families: genbeta, gb2, betapr, fpareto, pgw, expweibull, fatigue, frechet, trgamma, invtrgamma, invburr, nsbeta, gev | 53 | TASK-493 (broad pass merged, 4 complete); TASK-495 (gev, frechet, expweibull: all 7 proved); TASK-496 (genbeta, nsbeta: 5 of 15 closed); TASK-497 (gb2, fpareto, trgamma, invtrgamma: building blocks only, no claim closed); TASK-499 (betapr, invburr: all targets, invburr via certificate hypotheses); TASK-500 (pgw, fatigue: all 6 proved) |
 | 4 | tlambda; huber, bhatt, emg (deep passes only) | 30 | TASK-501 (tlambda: 6 of 13 closed); TASK-502 (huber, bhatt, emg: all 17 targets addressed) |
 | 5 | std, lst, st, sstd, sged, snorm, sn, ged | — | done: both passes already ran (lean-locscale, lean-skewls, lean-twopiece, lean-student, then lean-twopiece2, lean-student2, lean-ged); their written-only claims stand |
-| 6 | almost-everywhere uniqueness, all families | 115 | TASK-504 (classification, shared theorem, pilot lomax/invpareto/pareto2; rows awaiting review) |
+| 6 | almost-everywhere uniqueness, all families | 115 | TASK-504 (classification, shared theorem, pilot lomax/invpareto/pareto2); TASK-506 (review); running: TASK-507 (analytic-incidence group, 18), TASK-508 (Student rational, 13), TASK-511 (direct group: GB2 tree and gengamma, 15) |
+| 7 | third passes, extending the bounded rule (Jonas, 2026-11-28: "don't hold back") | — | TASK-510 sged (13 of 24 joined; review TASK-512); running: TASK-509 sstd (26) |
 
 Steps 4 and 5 were reduced on 2026-11-28: the families in step 5 have already had a
 broad round and a dedicated second round, so under the bounded-effort rule their
