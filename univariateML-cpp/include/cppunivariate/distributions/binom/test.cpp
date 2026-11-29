@@ -955,3 +955,91 @@ TEST_CASE("binom: a second profile peak beyond the first nonpositive increment")
   CHECK(cppunivariate::outcome(endpoint).certified);
   CHECK(endpoint.singleton_proved);
 }
+
+TEST_CASE("binom: full truncation and held zero inflation inherit the joint certificate") {
+  const auto check = [](const std::vector<int>& x, int maxit, double size, bool certified) {
+    const auto base = cppunivariate::binom_mle(as_ispan(x), NAN, 1e-10, maxit);
+    REQUIRE(base.status == cppunivariate::BinomStatus::Ok);
+    REQUIRE(base.certified == certified);
+    REQUIRE(base.size == size);
+    const auto window = cppunivariate::tbinom_design_mle(
+        as_ispan(x), -0.5, INFINITY, NAN, NAN, 1e-10, maxit);
+    const auto inflated = cppunivariate::zib_mle(as_ispan(x), 1e-10, maxit, NAN, NAN, 0);
+    REQUIRE(window.status == cppunivariate::TbinomStatus::Ok);
+    REQUIRE(inflated.status == cppunivariate::ZibStatus::Ok);
+    CHECK(window.size == size);
+    CHECK(window.prob == base.prob);
+    CHECK(window.logLik == base.logLik);
+    CHECK(inflated.size == size);
+    CHECK(inflated.prob == base.prob);
+    CHECK(inflated.pi == 0);
+    CHECK(inflated.logLik == doctest::Approx(base.logLik).epsilon(1e-12));
+    for (const auto claim : {cppunivariate::outcome(window), cppunivariate::outcome(inflated)}) {
+      CHECK(claim.kind == cppunivariate::OutcomeKind::Estimate);
+      CHECK(claim.certified == certified);
+      CHECK(claim.uniqueness_known == certified);
+      CHECK(claim.unique == certified);
+    }
+  };
+  std::vector<int> starved(21, 20);
+  starved[0] = 0;
+  check(starved, 11, 136, false);
+
+  std::vector<int> two_peaks(178, 100);
+  two_peaks[0] = 0;
+  check(two_peaks, 100, 103, true);
+}
+
+TEST_CASE("zib: the no-zero reduction preserves the binomial singleton with an inflation shift") {
+  const std::vector<int> x{2,6,6};
+  const auto base = cppunivariate::binom_mle(as_ispan(x), NAN);
+  for (const double held_pi : {double(NAN), 0.25}) {
+    const auto fit = cppunivariate::zib_mle(as_ispan(x), 1e-10, 100, NAN, NAN, held_pi);
+    REQUIRE(fit.status == cppunivariate::ZibStatus::Ok);
+    const double pi = std::isnan(held_pi) ? 0 : held_pi;
+    CHECK(fit.size == base.size);
+    CHECK(fit.prob == base.prob);
+    CHECK(fit.pi == pi);
+    CHECK(fit.logLik == doctest::Approx(base.logLik + x.size() * std::log1p(-pi)));
+    const auto claim = cppunivariate::outcome(fit);
+    CHECK(claim.certified);
+    CHECK(claim.uniqueness_known);
+    CHECK(claim.unique);
+  }
+}
+
+TEST_CASE("binomial delegate maps preserve co-winner points and their enclosures") {
+  cppunivariate::MaximizerSet base;
+  base.dimension = 2;
+  const std::array<cppunivariate::Point, 2> points{{
+      {{{3., .5}}, {}},
+      {{{4., .375}}, cppunivariate::Enclosure{{{4., .374}}, {{4., .376}}}}
+  }};
+  REQUIRE(base.add_points({points.data(), points.size()}) == cppunivariate::MaxsetStatus::Ok);
+  auto window = cppunivariate::tbinom_detail::full_window_maximizers(base);
+  auto inflated = cppunivariate::zib_fit_detail::binomial_maximizers(base, .25);
+  REQUIRE(window.seal() == cppunivariate::MaxsetStatus::Ok);
+  REQUIRE(inflated.seal() == cppunivariate::MaxsetStatus::Ok);
+  CHECK(window.dimension == 2);
+  CHECK(inflated.dimension == 3);
+  CHECK(window.contains({{.5, 3.}}));
+  CHECK(window.contains({{.374, 4.}}));
+  CHECK_FALSE(window.contains({{.374, 3.}}));
+  CHECK_FALSE(window.contains({{.377, 4.}}));
+  CHECK(inflated.contains({{3., .5, .25}}));
+  CHECK(inflated.contains({{4., .374, .25}}));
+  CHECK_FALSE(inflated.contains({{4., .374, 0.}}));
+}
+
+TEST_CASE("zib: held zero inflation inherits the base all-zero maximizing set") {
+  const std::vector<int> x{0, 0};
+  const auto fit = cppunivariate::zib_mle(as_ispan(x), 1e-10, 100, NAN, NAN, 0);
+  REQUIRE(fit.status == cppunivariate::ZibStatus::Ok);
+  const auto claim = cppunivariate::outcome(fit);
+  CHECK(claim.certified);
+  CHECK(claim.uniqueness_known);
+  CHECK_FALSE(claim.unique);
+  CHECK(fit.maximizers.contains({{0., .5, 0.}}));
+  CHECK(fit.maximizers.contains({{8., 0., 0.}}));
+  CHECK_FALSE(fit.maximizers.contains({{8., 0., 1.}}));
+}

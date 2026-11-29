@@ -564,11 +564,13 @@ TEST_CASE("zib: exact-input density from likelihood seam replay") {
  CHECK(cppunivariate::distributions::dzib(1000003,1000023.0,0.9999816004231903,0.0,true)==doctest::Approx(-2.4885944485828846).epsilon(1e-10));
 }
 
-TEST_CASE("zib: certified large-count binomial delegate likelihood") {
+TEST_CASE("zib: large-count binomial delegate likelihood and certification") {
   const std::vector<int> x{1000000,1000001,1000003,1000008,1000011};
+  const auto base=cppunivariate::binom_mle({x.data(),x.size()},NAN,1e-10,200);
   const auto fit=cppunivariate::zib_mle({x.data(),x.size()});
+  REQUIRE(base.status==cppunivariate::BinomStatus::Ok);
   REQUIRE(fit.status==cppunivariate::ZibStatus::Ok);
-  CHECK(fit.certified);
+  CHECK(fit.certified==base.certified);
   CHECK(fit.size==1000023);
   CHECK(fit.pi==0);
   // 80-digit log-gamma reference at the returned binary64 probability.
