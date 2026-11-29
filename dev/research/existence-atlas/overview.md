@@ -446,8 +446,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| burr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| burr | shape2 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| burr | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| burr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | cmb | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | cmb | nu | lean (iff) | lean (exact) | lean (one-sided) |
@@ -472,8 +472,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | frechet | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | frechet | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | gb2 | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| gb2 | shape1 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| gb2 | shape3 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| gb2 | shape1 | lean (iff) | lean (exact) | lean (one-sided) |
+| gb2 | shape3 | lean (iff) | lean (exact) | lean (one-sided) |
 | ged | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | ged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -500,7 +500,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | hyper | N | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | k | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | m | lean (iff) | lean (exact) | lean (one-sided) |
-| invburr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| invburr | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invburr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
@@ -517,7 +517,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |
-| pareto4 | min | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| pareto4 | min | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | min+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | scale | lean (iff) | lean (exact) | lean (one-sided) |
