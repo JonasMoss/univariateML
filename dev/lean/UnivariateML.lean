@@ -621,3 +621,13 @@ public import UnivariateML.Family.AE15Fatigue
 public import UnivariateML.Family.AE15FatigueAlpha
 public import UnivariateML.Family.AE15Frechet
 public import UnivariateML.Family.AE15SN
+public import UnivariateML.Family.D8BBinomAlpha
+public import UnivariateML.Family.D8BBinomSize
+public import UnivariateML.Family.D8BNBinomAlpha
+public import UnivariateML.Family.D8BNBinomEscape
+public import UnivariateML.Family.D8BNBinomHeld
+public import UnivariateML.Family.D8BNBinomMixture
+public import UnivariateML.Family.D8DGamma
+public import UnivariateML.Generic.D8ExpInteger
+public import UnivariateML.Generic.D8PoissonSupport
+public import UnivariateML.Generic.D8SecondOrder
