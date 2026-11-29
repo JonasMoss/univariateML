@@ -1,0 +1,8 @@
+rep1e7 complete=1 size=33333335000000 models=21 pieces=73 points=105 units=1057
+rep3e7 complete=1 size=300000005000000 models=22 pieces=76 points=108 units=1132
+rep1e8 complete=0 size=0 models=24 pieces=79 points=113 units=1232
+rep2e9 complete=0 size=0 models=0 pieces=0 points=0 units=48
+top2e9 complete=1 size=2147483647 models=28 pieces=32 points=40 units=1367
+spread2e9 complete=1 size=2000000497 models=28 pieces=42 points=44 units=1346
+near_poisson complete=1 size=101 models=4 pieces=6 points=36 units=196
+q_small_g complete=1 size=334169 models=7 pieces=31 points=61 units=368

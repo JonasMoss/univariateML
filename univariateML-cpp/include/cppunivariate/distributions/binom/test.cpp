@@ -1043,3 +1043,82 @@ TEST_CASE("zib: held zero inflation inherits the base all-zero maximizing set") 
   CHECK(fit.maximizers.contains({{8., 0., 0.}}));
   CHECK_FALSE(fit.maximizers.contains({{8., 0., 1.}}));
 }
+
+namespace {
+cppunivariate::binom_detail::TaylorScan taylor_run(std::vector<int> values, std::vector<int> counts,
+                                                   std::uint64_t hint, std::int64_t budget =
+                                                       cppunivariate::certificate_budget(100)) {
+  std::uint64_t n = 0, sum = 0;
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    n += static_cast<std::uint64_t>(counts[i]);
+    sum += static_cast<std::uint64_t>(values[i]) * static_cast<std::uint64_t>(counts[i]);
+  }
+  return cppunivariate::binom_detail::taylor_certificate(as_ispan(values), as_ispan(counts), n,
+                                                         sum, hint, budget);
+}
+}  // namespace
+
+TEST_CASE("binom: the Taylor certificate closes joint sizes above a million") {
+  // TASK-597. Each size is confirmed at 80 digits by an argument independent of
+  // the certificate (2026-11-29-binom-fastcert-data/verify_large.py): a one-zero
+  // gate, or m <= mean + 1 with a positive endpoint increment, plus the signs of
+  // the two increments at the crossing. The hint m forces a full bisection.
+  const struct { std::vector<int> values, counts; std::uint64_t size; } cases[] = {
+      {{1000000, 1000001, 1000003, 1000008, 1000011}, {1, 1, 1, 1, 1}, 1000023},
+      {{0, 1000}, {1, 1000}, 333500},
+      {{0, 5000}, {1, 5000}, 8334166},
+      {{0, 1000000}, {1, 1000000}, 333333500000ULL},
+  };
+  for (const auto& c : cases) {
+    const auto scan = taylor_run(c.values, c.counts, static_cast<std::uint64_t>(c.values.back()));
+    CHECK(scan.complete);
+    CHECK(scan.size == c.size);
+    CHECK(scan.used <= cppunivariate::certificate_budget(100));
+  }
+}
+
+TEST_CASE("binom: the Taylor certificate on the peak witnesses and a wrong hint") {
+  // One zero and 177 copies of 100: the search stops at 100, the global size is 103.
+  const auto w177 = taylor_run({0, 100}, {1, 177}, 100);
+  REQUIRE(w177.complete);
+  CHECK(w177.size == 103);
+  CHECK(w177.heights == 2);
+  const auto w178 = taylor_run({0, 100}, {1, 178}, 100);
+  REQUIRE(w178.complete);
+  CHECK(w178.size == 100);
+  CHECK(w178.heights == 2);
+  // Two strict interior peaks at 2001 and 2003.
+  const auto interior = taylor_run({0, 1999, 2000}, {1, 3766, 150}, 2001);
+  REQUIRE(interior.complete);
+  CHECK(interior.size == 2003);
+  CHECK(interior.heights == 2);
+  // A hint far from the maximum only costs bisection steps.
+  const auto repaired = taylor_run({2, 6}, {1, 2}, 30);
+  REQUIRE(repaired.complete);
+  CHECK(repaired.size == 13);
+  // A starved ledger declines instead of guessing.
+  CHECK_FALSE(taylor_run({2, 6}, {1, 2}, 13, 40).complete);
+  CHECK_FALSE(taylor_run({0, 100}, {1, 177}, 100, 120).complete);
+}
+
+TEST_CASE("binom: the Taylor certificate agrees with the finite scan on ordinary fits") {
+  const auto golden = mltest::load_distribution_golden("binom");
+  for (const auto& x : {as_ints(golden.data), std::vector<int>{2,6,6},
+                       std::vector<int>{1,2,3,4,5}, std::vector<int>{1,3,3,4},
+                       std::vector<int>{1,4,4,4}, std::vector<int>{0,20,20,20,20,20,20,20,
+                       20,20,20,20,20,20,20,20,20,20,20,20,20}}) {
+    const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
+    REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
+    REQUIRE(fit.certified);
+    std::map<int, int> histogram;
+    for (int v : x) ++histogram[v];
+    std::vector<int> values, counts;
+    for (const auto& kv : histogram) {
+      values.push_back(kv.first);
+      counts.push_back(kv.second);
+    }
+    const auto scan = taylor_run(values, counts, static_cast<std::uint64_t>(fit.size));
+    REQUIRE(scan.complete);
+    CHECK(static_cast<double>(scan.size) == fit.size);
+  }
+}

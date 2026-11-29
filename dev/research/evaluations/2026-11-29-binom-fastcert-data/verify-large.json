@@ -1,0 +1,308 @@
+{
+ "r1000": {
+  "size": 333500,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "379.578670229",
+  "delta_before": "2.02613263426e-15",
+  "delta_after": "-1.15008604941e-14",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "r5000": {
+  "size": 8334166,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "1923.14754294",
+  "delta_before": "3.52922576895e-18",
+  "delta_after": "-7.92504219189e-19",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "r1e6": {
+  "size": 333333500000,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "386280.738755",
+  "delta_before": "2.02500112501e-30",
+  "delta_after": "-1.1475025875e-29",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "large": {
+  "size": 1000023,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "1.186905955",
+  "delta_before": "0.00812990960409",
+  "delta_after": "-0.000379799615078",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep1e7": {
+  "size": 33333335000000,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "3862927.68625",
+  "delta_before": "2.0250001125e-35",
+  "delta_after": "-1.14750025875e-34",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep3e7": {
+  "size": 300000005000000,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "11588813.81",
+  "delta_before": "8.33333348765e-38",
+  "delta_after": "-4.72222257716e-37",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "top2e9": {
+  "size": 2147483647,
+  "gate": "upper excess test",
+  "m_le_mu_plus_1": true,
+  "delta_m": "-813.030141757",
+  "delta_before": "1.0",
+  "delta_after": "-813.030141757",
+  "unique_global_max": "one-zero gate (upper excess test) and Delta(m) < 0"
+ },
+ "spread2e9": {
+  "size": 2000000497,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "3.6686565751",
+  "delta_before": "4.16783663868e-6",
+  "delta_after": "-0.000170954388094",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q50_p0.5": {
+  "size": 50,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "6.32280556751",
+  "delta_before": "0.00818378145855",
+  "delta_after": "-0.0327570180414",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q50_p0.2": {
+  "size": 50,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "4.83953837845",
+  "delta_before": "0.000518269071324",
+  "delta_after": "-0.00200822044739",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q200_p0.5": {
+  "size": 200,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "10.88578438",
+  "delta_before": "0.000875000072046",
+  "delta_after": "-0.00164481288985",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q200_p0.2": {
+  "size": 199,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "9.03110592532",
+  "delta_before": "7.24205423865e-5",
+  "delta_after": "-8.82788102626e-5",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q1000_p0.5": {
+  "size": 988,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "14.8093578017",
+  "delta_before": "9.25911572835e-6",
+  "delta_after": "-9.83348641336e-5",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q1000_p0.2": {
+  "size": 979,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "13.8109662448",
+  "delta_before": "6.519360175e-6",
+  "delta_after": "-3.7718154439e-7",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q5000_p0.5": {
+  "size": 4968,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "17.0846138781",
+  "delta_before": "7.84074236633e-7",
+  "delta_after": "-3.37413570675e-6",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q5000_p0.2": {
+  "size": 4884,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "16.318220264",
+  "delta_before": "1.29173474932e-7",
+  "delta_after": "-1.48792389568e-7",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q20000_p0.5": {
+  "size": 19889,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "18.4342729961",
+  "delta_before": "2.54935083952e-7",
+  "delta_after": "-3.62341986071e-9",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q20000_p0.2": {
+  "size": 19452,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "17.9662207066",
+  "delta_before": "7.87433540854e-9",
+  "delta_after": "-9.83740993112e-9",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q100000_p0.5": {
+  "size": 99349,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "19.4911153718",
+  "delta_before": "1.34945474835e-9",
+  "delta_after": "-9.05116618852e-9",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q100000_p0.2": {
+  "size": 97267,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "19.1249476539",
+  "delta_before": "9.39136480341e-11",
+  "delta_after": "-6.14267158596e-10",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q1000000_p0.5": {
+  "size": 993630,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "20.8532006859",
+  "delta_before": "2.27967397473e-11",
+  "delta_after": "-8.11205905242e-11",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q1000000_p0.2": {
+  "size": 974851,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "20.5844166209",
+  "delta_before": "5.1484388016e-12",
+  "delta_after": "-1.86204406751e-12",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q10000000_p0.5": {
+  "size": 9936414,
+  "gate": "integer mean",
+  "m_le_mu_plus_1": false,
+  "delta_m": "22.0886846809",
+  "delta_before": "1.74557528477e-13",
+  "delta_after": "-8.64542934299e-13",
+  "unique_global_max": "one-zero gate (integer mean) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "q10000000_p0.2": {
+  "size": 9749925,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "21.8527437456",
+  "delta_before": "3.60051052074e-15",
+  "delta_after": "-6.64582466974e-14",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "w_0_100x177": {
+  "size": 103,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "-0.126830648036",
+  "delta_before": "0.162627632124",
+  "delta_after": "-0.122200327056",
+  "unique_global_max": null
+ },
+ "w_0_100x178": {
+  "size": 100,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "-0.677033504693",
+  "delta_before": "1.0",
+  "delta_after": "-0.677033504693",
+  "unique_global_max": null
+ },
+ "w_two_interior": {
+  "size": 2003,
+  "gate": null,
+  "m_le_mu_plus_1": false,
+  "delta_m": "0.104335110076",
+  "delta_before": "0.0488856966557",
+  "delta_after": "-0.127998960625",
+  "unique_global_max": null
+ },
+ "golden_like_2_6_6": {
+  "size": 13,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "0.396206583579",
+  "delta_before": "0.00187173466143",
+  "delta_after": "-6.84994646336e-6",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep_0_20x20": {
+  "size": 136,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "4.87044668272",
+  "delta_before": "3.8678775118e-6",
+  "delta_after": "-9.11624977057e-7",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep_0_100x100": {
+  "size": 3350,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "34.2066335863",
+  "delta_before": "2.03701370209e-10",
+  "delta_after": "-1.17321884074e-9",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep_0_1000x1000": {
+  "size": 333500,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "379.578670229",
+  "delta_before": "2.02613263426e-15",
+  "delta_after": "-1.15008604941e-14",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep_0_5000x5000": {
+  "size": 8334166,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "1923.14754294",
+  "delta_before": "3.52922576895e-18",
+  "delta_after": "-7.92504219189e-19",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "rep_0_1000000x1000000": {
+  "size": 333333500000,
+  "gate": null,
+  "m_le_mu_plus_1": true,
+  "delta_m": "386280.738755",
+  "delta_before": "2.02500112501e-30",
+  "delta_after": "-1.1475025875e-29",
+  "unique_global_max": "m <= mean+1, Delta(m) > 0 and Delta(N-1) > 0 > Delta(N)"
+ },
+ "large_counts": {
+  "size": 1000023,
+  "gate": "ceiling count test fails",
+  "m_le_mu_plus_1": false,
+  "delta_m": "1.186905955",
+  "delta_before": "0.00812990960409",
+  "delta_after": "-0.000379799615078",
+  "unique_global_max": "one-zero gate (ceiling count test fails) and Delta(N-1) > 0 > Delta(N)"
+ }
+}

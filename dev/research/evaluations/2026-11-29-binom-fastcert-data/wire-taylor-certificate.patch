@@ -1,0 +1,40 @@
+--- a/univariateML-cpp/include/cppunivariate/distributions/binom/mle.hpp	2026-11-29 22:45:46.213221884 +0100
++++ b/univariateML-cpp/include/cppunivariate/distributions/binom/mle.hpp	2026-11-29 22:45:46.232103667 +0100
+@@ -1185,17 +1185,30 @@
+   MaximizerSet ties;
+   if (hi <= maxset_count && sum_x <= maxset_count && n <= std::numeric_limits<int>::max() &&
+       std::numeric_limits<ExtendedReal>::is_iec559) {
+-    const auto scan = binom_detail::scan_profile(
++    // The Taylor-model certificate proves a strict global maximizer at a
++    // cost logarithmic in the size. The branch-and-bound scan, with its own
++    // unchanged budget, remains for exact ties and unresolved expansions.
++    const auto fast = binom_detail::taylor_certificate(
+         {uniq.data(), uniq.size()}, {counts.data(), counts.size()},
+         n, static_cast<std::uint64_t>(sum_x), static_cast<std::uint64_t>(hi),
+         certificate_budget(maxit));
+-    if (!scan.complete && scan.size != hi)
+-      return {kNaN,kNaN,kNaN,iterations,BinomStatus::IterationFailure};
+-    if (scan.complete) {
+-      best_size = static_cast<double>(scan.size);
+-      ties = scan.ties;
++    if (fast.complete) {
++      best_size = static_cast<double>(fast.size);
+       certified = true;
+-      singleton_proved = ties.size == 0;
++      singleton_proved = true;
++    } else {
++      const auto scan = binom_detail::scan_profile(
++          {uniq.data(), uniq.size()}, {counts.data(), counts.size()},
++          n, static_cast<std::uint64_t>(sum_x), static_cast<std::uint64_t>(hi),
++          certificate_budget(maxit));
++      if (!scan.complete && scan.size != hi)
++        return {kNaN,kNaN,kNaN,iterations,BinomStatus::IterationFailure};
++      if (scan.complete) {
++        best_size = static_cast<double>(scan.size);
++        ties = scan.ties;
++        certified = true;
++        singleton_proved = ties.size == 0;
++      }
+     }
+   }
+   BinomResult result{best_size,x_bar/best_size,log_likelihood(best_size),iterations,BinomStatus::Ok};
