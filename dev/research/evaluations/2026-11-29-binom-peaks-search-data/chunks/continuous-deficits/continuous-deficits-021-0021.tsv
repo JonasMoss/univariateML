@@ -1,0 +1,5 @@
+open_continuous_shift	5000:17,4999:1,4998:1,4993:2
+open_continuous_shift	5000:16,4999:2,4996:2,4992:1
+open_continuous_shift	5000:14,4999:4,4998:2,4989:1
+summary	21	21	2565	0	0	2268	0	1594	5303	0	3	0
+seconds	0.698000
