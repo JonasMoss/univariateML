@@ -505,7 +505,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | invpareto | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| invtrgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| invtrgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | lomax | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -541,7 +541,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | slash | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | sn | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | sn | omega | lean (iff) | lean (exact) | lean (one-sided) |
-| sstd | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| sstd | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -574,7 +574,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | lambda+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | mu | lean (iff) | lean (exact) | written (one-sided) |
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| trgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 
 <!-- END GENERATED ATLAS -->
