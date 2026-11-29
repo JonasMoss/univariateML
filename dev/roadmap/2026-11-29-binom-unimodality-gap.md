@@ -20,6 +20,16 @@ Consequences:
   still need the certificate carried through (TASK-590).
 - **Atlas.** The `binom / all free / uniqueness` claim (neighbor rule, singleton or adjacent pair) was false. It now
   reads as the argmax over the finite range below the Poisson-witness cutoff, with the counterexample named.
+- **Peak count (reviewed).** At most two strict local maxima, at most three zeros of the score and of the
+  forward difference; both peaks can be interior (one 0, 3766 copies of 1999, 150 copies of 2000). No integer
+  bimodality for $n\le45$ at any values; the smallest two-valued bimodal sample has $n=94$. Theory:
+  [binom-peaks-theory](../research/evaluations/2026-11-29-binom-peaks-theory-report.md), review:
+  [binom-peaks-review](../research/evaluations/2026-11-29-binom-peaks-review-report.md), search:
+  [binom-peaks-search](../research/evaluations/2026-11-29-binom-peaks-search-report.md), literature:
+  [binom-peaks-lit](../research/evaluations/2026-11-29-binom-peaks-lit-report.md) (no earlier bimodal sample
+  found; CRAN univariateML `mlbinom` and Montoya 2022 both fail on the witnesses), Lean:
+  `UnivariateML.BP1BinomialPeaks` (both witnesses, full maximizing sets). Paper outline:
+  [binom-peaks paper](2026-11-29-binom-peaks-paper.md).
 - The literature and the analysis below are kept as found.
 
 Found 2026-11-28 by the Lean job lean-misc2 (TASK-562,
