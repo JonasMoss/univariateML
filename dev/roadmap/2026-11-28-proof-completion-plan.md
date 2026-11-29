@@ -6,15 +6,40 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 
 ## Where the base atlas stands
 
-Every base claim has a reviewed written proof or full Lean coverage, except the rayleigh all-free failure claim (its
-fitter-rejection clause is about the C++ guard; the likelihood clause is in Lean, TASK-539). Full Lean
-coverage, from `atlas.csv` after the grade audits and the reviews up to atlas-coverage26 (evening of 2026-11-28):
+Every base claim has a reviewed written proof or full Lean coverage; no claim is unproved. The rayleigh all-free
+failure claim was reworded on 2026-11-28 to the likelihood statement alone (the fitter guard is a C++ matter) and rests
+on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage43 (night of
+2026-11-28 to 29):
 
-| Question | Full Lean | Written only | Unproved | of which almost-everywhere |
+| Question | Full Lean | Written only | Unproved | Written only, almost-everywhere |
 | --- | ---: | ---: | ---: | ---: |
-| Criterion | 497 | 23 | 0 | 0 |
-| Failure | 490 | 29 | 1 | 0 |
-| Uniqueness | 413 | 107 | 0 | 89 |
+| Criterion | 517 | 3 | 0 | 0 |
+| Failure | 520 | 0 | 0 | 0 |
+| Uniqueness | 441 | 79 | 0 | 69 |
+
+At the previous update (reviews up to atlas-coverage26) the counts were 497 / 490 (+1 unproved) / 413.
+
+The three written-only criteria:
+
+- bbinom all free: strictness of the exact equidispersion boundary.
+- fpareto min: finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
+  stalled on it, last lean-burrwit (TASK-573). The same step blocks fpareto min+shape1 and min+shape3 uniqueness.
+  These claims rest on their written proofs.
+- sstd all free: the 20-observation certificate; lean-cert1 (TASK-575) is running on it.
+
+Open finding: the binomial both-free uniqueness proof cites DeRiggi (1983) for unimodality of the size profile, and
+lean-misc2 found that Wang's (1995) example refutes DeRiggi's coefficient step. The claim stays written; the fitter
+and atlas decisions are on TASK-577 (Needs decision) and in
+[the gap note](2026-11-29-binom-unimodality-gap.md).
+
+Reviewer rewordings that would narrow a claim are not joined; they stay in the review data folders
+(atlas-coverage29 tlambda all free, atlas-coverage32 ged mean and huber mu+sigma, atlas-coverage33 sstd
+mean+sd+xi and mean+xi, atlas-coverage38 st xi, atlas-coverage39 binom all-free uniqueness).
+
+Jobs merged since the previous update (each Lean job followed by its review): lean-tlambda3, lean-gbtree3,
+lean-misc1, lean-disc7, lean-ae12, lean-ae13, lean-student3, lean-allfree3, lean-gamma4, lean-gb2af, lean-ae14,
+lean-ae16, lean-misc2, lean-misc3, lean-ae15, lean-disc8, lean-burrwit; reviews atlas-coverage27 to
+atlas-coverage43.
 
 Steps 1 to 5 are closed: the 125 written-only claims outside almost-everywhere
 uniqueness rest on their reviewed written proofs, and the missing Lean step for
@@ -46,8 +71,8 @@ missing Lean step.
 | 3 | positive-shape families: genbeta, gb2, betapr, fpareto, pgw, expweibull, fatigue, frechet, trgamma, invtrgamma, invburr, nsbeta, gev | 53 | TASK-493 (broad pass merged, 4 complete); TASK-495 (gev, frechet, expweibull: all 7 proved); TASK-496 (genbeta, nsbeta: 5 of 15 closed); TASK-497 (gb2, fpareto, trgamma, invtrgamma: building blocks only, no claim closed); TASK-499 (betapr, invburr: all targets, invburr via certificate hypotheses); TASK-500 (pgw, fatigue: all 6 proved) |
 | 4 | tlambda; huber, bhatt, emg (deep passes only) | 30 | TASK-501 (tlambda: 6 of 13 closed); TASK-502 (huber, bhatt, emg: all 17 targets addressed) |
 | 5 | std, lst, st, sstd, sged, snorm, sn, ged | — | done: both passes already ran (lean-locscale, lean-skewls, lean-twopiece, lean-student, then lean-twopiece2, lean-student2, lean-ged); their written-only claims stand |
-| 6 | almost-everywhere uniqueness, all families | 115 | TASK-504 (classification, shared theorem, pilot); reviewed groups: TASK-507 analytic incidence, TASK-508 Student rational, TASK-511 direct (GB2 tree, gengamma), TASK-513 direct and missing score, TASK-515 moving branch, TASK-519 analytic germs (st, slash), TASK-523 named crossing witnesses (inventory; folded normal joined). Running: TASK-552 sstd piecewise group. Open: the named "not unique in general" witnesses (interval covers), piecewise sged, ged, huber. |
-| 7 | third passes and repairs (Jonas, 2026-11-28: "don't hold back") | — | Reviewed: TASK-509 sstd held masks, TASK-510 and TASK-521 sged, TASK-525 snorm and ged, TASK-532 gb2 held shapes, TASK-517 joins, and the audit repairs TASK-533 and TASK-536. Merged, review running: TASK-535 and TASK-539 audit repairs, TASK-540 genbeta. Running: TASK-541 tlambda, TASK-542 binom/triang/hyper, TASK-544 GB2-tree descendants, TASK-546 bbinom/bnbinom/cmb/dgamma, TASK-548 std/lst all free, TASK-550 scattered leftovers. |
+| 6 | almost-everywhere uniqueness, all families | 115 | TASK-504 (classification, shared theorem, pilot); reviewed groups: TASK-507 analytic incidence, TASK-508 Student rational, TASK-511 direct (GB2 tree, gengamma), TASK-513 direct and missing score, TASK-515 moving branch, TASK-519 analytic germs (st, slash), TASK-523 named crossing witnesses (inventory; folded normal joined). Then TASK-552 sstd piecewise, TASK-554, TASK-564, TASK-568 and TASK-570 (lean-ae12 to lean-ae16), TASK-573 Burr witnesses; all merged and reviewed. 69 claims stay written-only. |
+| 7 | third passes and repairs (Jonas, 2026-11-28: "don't hold back") | — | Reviewed: TASK-509 sstd held masks, TASK-510 and TASK-521 sged, TASK-525 snorm and ged, TASK-532 gb2 held shapes, TASK-517 joins, and the audit repairs TASK-533 and TASK-536. Later merged and reviewed: TASK-535, TASK-539, TASK-540, TASK-541, TASK-542, TASK-544, TASK-546, TASK-548, TASK-550, then TASK-556, TASK-559, TASK-560, TASK-562, TASK-566, TASK-572. Running: TASK-575 (lean-cert1). |
 
 Steps 4 and 5 were reduced on 2026-11-28: the families in step 5 have already had a
 broad round and a dedicated second round, so under the bounded-effort rule their
