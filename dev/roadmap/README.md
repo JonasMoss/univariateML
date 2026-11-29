@@ -187,3 +187,7 @@ the queue.
   *(not scheduled)*: for the ~100 comparison-form atlas criteria, prove sufficient
   conditions on both sides and measure the gap; also the 15 regimes with a
   one-sided criterion (hypergeometric has a variance-versus-mean procedure already).
+- [2026-11-29 — Trimmed and resolution likelihood](2026-11-29-trimmed-and-resolution-likelihood.md)
+  *(parked; outside scope)*: top-$k$ trimmed likelihood is Smith's estimator for threshold families but keeps
+  the mixture spike escape; the rounded-data likelihood always has a maximum, but which one depends on the cell
+  size relative to $1/(nf)$, so float storage precision is the wrong grid. FP4 to FP64 cell table.

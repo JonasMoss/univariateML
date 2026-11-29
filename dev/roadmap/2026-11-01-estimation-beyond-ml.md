@@ -149,7 +149,8 @@ It is not a global GPD fit or an existence proof.
 
 Ties make ordinary continuous MPS identically zero. Distinguish measurement
 rounding, true discrete observations and numerical duplication. Grouped-data
-likelihood with declared measurement bins is coherent but is not ordinary MPS.
+likelihood with declared measurement bins is coherent but is not ordinary MPS
+([experiments with float and decimal grids](2026-11-29-trimmed-and-resolution-likelihood.md#resolution-likelihood)).
 Density replacements for zero spacings define a modified criterion and need
 separate dimensional, invariance, existence and inference checks. Do not jitter
 silently or apply a continuous theorem to discrete data.

@@ -1,0 +1,4 @@
+
+n=50: degenerate beats best regular fit in 7/10; median gap 1.16, log n = 3.91
+
+n=200: degenerate beats best regular fit in 9/10; median gap 2.45, log n = 5.30
