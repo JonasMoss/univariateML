@@ -43,6 +43,18 @@ copies of $h$, with $d=h/(k+1)$ held near a fixed value, gives these interior of
 Offset over $h$ settles near a constant $c(d)$ that increases with $d$. Not proved; deriving $c(d)$ from the
 fixed-$d$ asymptotics is open.
 
+## Cost of the certificate (coordinator experiment, 29 November)
+
+A float64 replica of the two stages on near-binomial quantile samples ($n=200$, $p\in\{0.5,0.2\}$, true size 50
+to 20,000; [scripts and output](../research/evaluations/2026-11-29-binom-cert-cost-data/)): the doubling-bisection
+search took 6 to 17 step evaluations, while branch and bound took about five profile evaluations per unit of the
+fitted size (254 at $\hat N=50$, 108,886 at $\hat N=19{,}890$). Blocks of width one cover everything up to about
+$2\hat N$: each of $G$ and $L$ has slope near $n\mu^2/(2N^2)$, far larger than the curvature of their difference.
+Replacing the Poisson cutoff by the signed-tail cutoff barely changes the count. Ideas for a logarithmic
+certificate: subtract the leading $1/N$ terms from $G$ and $L$ before bounding (both remainders stay monotone), or a
+Taylor model in $u=1/N$; and the reduction that the integer maximum lies among $m$ and the floors and ceilings of
+the at most two continuous local maxima.
+
 ## Open before writing
 
 - The exact minimum length for integer bimodality (between 46 and 94).
