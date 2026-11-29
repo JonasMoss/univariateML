@@ -50,7 +50,7 @@ to 20,000; [scripts and output](../research/evaluations/2026-11-29-binom-cert-co
 search took 6 to 17 step evaluations, while branch and bound took about five profile evaluations per unit of the
 fitted size (254 at $\hat N=50$, 108,886 at $\hat N=19{,}890$). Blocks of width one cover everything up to about
 $2\hat N$: each of $G$ and $L$ has slope near $n\mu^2/(2N^2)$, far larger than the curvature of their difference.
-Replacing the Poisson cutoff by the signed-tail cutoff barely changes the count. Ideas for a logarithmic
+Replacing the Poisson cutoff by the signed-tail cutoff barely changes the count for the larger samples. Ideas for a logarithmic
 certificate: subtract the leading $1/N$ terms from $G$ and $L$ before bounding (both remainders stay monotone), or a
 Taylor model in $u=1/N$; and the reduction that the integer maximum lies among $m$ and the floors and ceilings of
 the at most two continuous local maxima.
