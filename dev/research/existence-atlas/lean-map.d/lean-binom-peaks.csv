@@ -1,0 +1,37 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+binom,all free,UnivariateML.BP1BinomialPeaks.underdispersed_samples,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,154,Both samples have positive variance strictly below their empirical mean.,"theorem underdispersed_samples :
+    (0 < variance (sample 177) ∧ variance (sample 177) < mean (sample 177)) ∧
+    (0 < variance (sample 178) ∧ variance (sample 178) < mean (sample 178))",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.peaks_177,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,174,Size 100 is a strict endpoint peak. Size 103 is a strict interior peak and is higher.,"theorem peaks_177 :
+    profile (sample 177) 101 < profile (sample 177) 100 ∧
+    profile (sample 177) 101 < profile (sample 177) 102 ∧
+    profile (sample 177) 102 < profile (sample 177) 103 ∧
+    profile (sample 177) 104 < profile (sample 177) 103 ∧
+    profile (sample 177) 100 < profile (sample 177) 103",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.peaks_178,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,185,Size 100 is a strict endpoint peak and is higher than the strict interior peak at 102.,"theorem peaks_178 :
+    profile (sample 178) 101 < profile (sample 178) 100 ∧
+    profile (sample 178) 101 < profile (sample 178) 102 ∧
+    profile (sample 178) 103 < profile (sample 178) 102 ∧
+    profile (sample 178) 102 < profile (sample 178) 100",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.decreasing_tails,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,414,Both profiles strictly decrease on the integer ray starting at size 125.,"theorem decreasing_tails :
+    StrictAntiOn (profile (sample 177)) (Set.Ici 125) ∧
+    StrictAntiOn (profile (sample 178)) (Set.Ici 125)",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.decreasing_after_peaks,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,436,The first profile strictly decreases from 103 and the second strictly decreases from 102.,"theorem decreasing_after_peaks :
+    StrictAntiOn (profile (sample 177)) (Set.Ici 103) ∧
+    StrictAntiOn (profile (sample 178)) (Set.Ici 102)",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.joint_maximizers_177,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,523,"The sample with 177 copies has the unique joint maximizer (103, 8850/9167), with probability equal to the empirical mean divided by 103.","theorem joint_maximizers_177 :
+    {q ∈ parameterDomain | IsMaxOn
+      (fun q ↦ Discrete.Binomial.sampleLikelihood (sample 177) q.1 q.2) parameterDomain q} =
+      {((103 : ℕ), (8850 / 9167 : ℝ))}",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.joint_maximizers_178,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,532,"The sample with 178 copies has the unique joint maximizer (100, 178/179).","theorem joint_maximizers_178 :
+    {q ∈ parameterDomain | IsMaxOn
+      (fun q ↦ Discrete.Binomial.sampleLikelihood (sample 178) q.1 q.2) parameterDomain q} =
+      {((100 : ℕ), (178 / 179 : ℝ))}",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.not_at_most_one_sign_change,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,552,"Among strictly underdispersed samples, three ordered increments can have alternating signs. The proof uses sizes 100, 101 and 103 on the first sample.","theorem not_at_most_one_sign_change :
+    ¬ (∀ (n : ℕ) (x : Fin n → ℕ), 0 < variance x → variance x < mean x →
+      ¬ TwoSignChanges x)",Strictly underdispersed integer samples,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.losing_peaks_pass_neighbor_rule,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,568,The neighbor test accepts size 100 on the first sample and size 102 on the second sample.,"theorem losing_peaks_pass_neighbor_rule :
+    100 ∈ neighborSizes (sample 177) ∧ 102 ∈ neighborSizes (sample 178)",One zero and 177 or 178 copies of 100,,,
+binom,all free,UnivariateML.BP1BinomialPeaks.not_neighbor_rule_argmax,dev/lean/UnivariateML/Family/BP1BinomialPeaks.lean,583,The neighbor rule can return a strict local peak below the maximum. Size 100 passes the rule on the first sample and loses to 103.,"theorem not_neighbor_rule_argmax :
+    ¬ (∀ (n : ℕ) (x : Fin n → ℕ), 0 < variance x → variance x < mean x →
+      neighborSizes x = {N ∈ feasible x | IsMaxOn (profile x) (feasible x) N})",Strictly underdispersed integer samples,,,
