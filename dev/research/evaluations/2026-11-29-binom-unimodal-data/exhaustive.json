@@ -1,0 +1,94 @@
+{
+  "integer_unresolved": [],
+  "integer_reversals": [],
+  "continuous_unresolved": [],
+  "continuous_reversals": [],
+  "strata": [
+    {
+      "n": 2,
+      "multisets": 231,
+      "underdispersed": 94,
+      "maximum_tail": 665,
+      "maximum_cutoff_bound": 14477501,
+      "direct": 3999,
+      "iv_fallback": 0,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 0.418
+    },
+    {
+      "n": 3,
+      "multisets": 1771,
+      "underdispersed": 507,
+      "maximum_tail": 1654,
+      "maximum_cutoff_bound": 141944033,
+      "direct": 33450,
+      "iv_fallback": 0,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 1.315
+    },
+    {
+      "n": 4,
+      "multisets": 10626,
+      "underdispersed": 2035,
+      "maximum_tail": 3836,
+      "maximum_cutoff_bound": 965799373,
+      "direct": 220104,
+      "iv_fallback": 16,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 3.199
+    },
+    {
+      "n": 5,
+      "multisets": 53130,
+      "underdispersed": 6901,
+      "maximum_tail": 5918,
+      "maximum_cutoff_bound": 2010789037,
+      "direct": 786169,
+      "iv_fallback": 149,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 8.654
+    },
+    {
+      "n": 6,
+      "multisets": 230230,
+      "underdispersed": 21284,
+      "maximum_tail": 8732,
+      "maximum_cutoff_bound": 5460791789,
+      "direct": 3621008,
+      "iv_fallback": 4437,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 22.509
+    },
+    {
+      "n": 7,
+      "multisets": 888030,
+      "underdispersed": 59907,
+      "maximum_tail": 11659,
+      "maximum_cutoff_bound": 7606391149,
+      "direct": 10579326,
+      "iv_fallback": 24782,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 62.317
+    },
+    {
+      "n": 8,
+      "multisets": 3108105,
+      "underdispersed": 156778,
+      "maximum_tail": 15821,
+      "maximum_cutoff_bound": 22467735501,
+      "direct": 36129763,
+      "iv_fallback": 306770,
+      "continuous_subdivided": 0,
+      "continuous_points": 0,
+      "seconds": 176.58
+    }
+  ],
+  "seconds": 274.993,
+  "elapsed_seconds": 275.083
+}
