@@ -179,7 +179,7 @@ def score_tail(deficits, b, mean, g):
         p3 += count * (x * (x - 1) // 2)**2
     p2 = Fraction(p2, n)
     p3 = Fraction(p3, n)
-    correction = max(0, p2 - mean**3 / 3)
+    correction = max(Fraction(0), p2 - mean**3 / 3)
     left, right = b - 1, b + ceil(2 * p2 / g)
     while right - left > 1:
         mid = (left + right) // 2
