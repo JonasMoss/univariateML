@@ -1,0 +1,544 @@
+[
+  {
+    "n": 2,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 3,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 4,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 5,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 6,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 7,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 8,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 9,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 10,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 11,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 12,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 13,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 14,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 15,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 16,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 17,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 18,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 19,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 20,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 21,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 22,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 23,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 24,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 25,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 26,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 27,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 28,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 29,
+    "certified_by_rank": {
+      "5": 1
+    },
+    "remaining": []
+  },
+  {
+    "n": 30,
+    "certified_by_rank": {},
+    "remaining": []
+  },
+  {
+    "n": 31,
+    "certified_by_rank": {
+      "5": 1
+    },
+    "remaining": []
+  },
+  {
+    "n": 32,
+    "certified_by_rank": {
+      "5": 9
+    },
+    "remaining": []
+  },
+  {
+    "n": 33,
+    "certified_by_rank": {
+      "7": 1
+    },
+    "remaining": []
+  },
+  {
+    "n": 34,
+    "certified_by_rank": {
+      "5": 1,
+      "6": 9
+    },
+    "remaining": []
+  },
+  {
+    "n": 35,
+    "certified_by_rank": {
+      "8": 1,
+      "5": 43
+    },
+    "remaining": []
+  },
+  {
+    "n": 36,
+    "certified_by_rank": {
+      "6": 10,
+      "5": 64
+    },
+    "remaining": []
+  },
+  {
+    "n": 37,
+    "certified_by_rank": {
+      "8": 1,
+      "5": 162,
+      "6": 33
+    },
+    "remaining": []
+  },
+  {
+    "n": 38,
+    "certified_by_rank": {
+      "6": 1,
+      "7": 10,
+      "5": 353
+    },
+    "remaining": []
+  },
+  {
+    "n": 39,
+    "certified_by_rank": {
+      "5": 322,
+      "6": 9,
+      "7": 37
+    },
+    "remaining": []
+  },
+  {
+    "n": 40,
+    "certified_by_rank": {
+      "8": 1,
+      "7": 10,
+      "5": 733,
+      "6": 84
+    },
+    "remaining": []
+  },
+  {
+    "n": 41,
+    "certified_by_rank": {
+      "6": 142,
+      "7": 51,
+      "5": 1143
+    },
+    "remaining": []
+  },
+  {
+    "n": 42,
+    "certified_by_rank": {
+      "5": 1554,
+      "6": 57,
+      "7": 94
+    },
+    "remaining": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          40
+        ],
+        [
+          24,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "n": 43,
+    "certified_by_rank": {
+      "7": 1,
+      "8": 11,
+      "5": 1621,
+      "6": 272
+    },
+    "remaining": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          40
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          24,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "n": 44,
+    "certified_by_rank": {
+      "6": 442,
+      "7": 49,
+      "5": 2381
+    },
+    "remaining": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          25,
+          1
+        ]
+      ]
+    ]
+  },
+  {
+    "n": 45,
+    "certified_by_rank": {
+      "5": 3579,
+      "8": 1,
+      "6": 56,
+      "7": 120
+    },
+    "remaining": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          25,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          24,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          23,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          22,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          20,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          19,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          18,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          17,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          16,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          15,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          42
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          1
+        ]
+      ]
+    ]
+  }
+]
