@@ -11,7 +11,7 @@ bbinom,alpha,UnivariateML.D8BBinomAlpha.strict_witness_prefix,dev/lean/Univariat
       (∀ m ∈ S, 0 < b m) ∧
       (∀ q ∈ D, K < q.1 → L q < L w) ∧
       ∀ q ∈ D, IsMaxOn L D q ↔
-        q.1 ∈ S ∧ q.2 = b q.1 ∧ IsMaxOn (fun m ↦ L (m,b m)) S q.1",,,Atlas target: uniqueness,
+        q.1 ∈ S ∧ q.2 = b q.1 ∧ IsMaxOn (fun m ↦ L (m,b m)) S q.1",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.moving_finite_alpha_trace,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,249,Moving bounded positive alpha gives the NB cell limit at a positive inverse-size scale.,"theorem moving_finite_alpha_trace {ι : Type*} {F : Filter ι} {N : ι → ℕ}
     {a b : ι → ℝ} {A p : ℝ} (hA : 0 < A) (hp : p ∈ Icc 0 1)
     (ha : Tendsto a F (𝓝 A)) (hb : ∀ᶠ t in F, 0 < b t)
@@ -21,7 +21,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.moving_finite_alpha_trace,dev/lean/Un
       ((N t).choose k : ℝ) * ((∏ j ∈ Finset.range k, (a t+(j : ℝ))) *
         (∏ j ∈ Finset.range (N t-k), (b t+(j : ℝ)))) /
           (∏ j ∈ Finset.range (N t), (a t+b t+(j : ℝ)))) F
-      (𝓝 (p^A * ((∏ j ∈ Finset.range k, (A+(j : ℝ))) / k.factorial) * (1-p)^k))",,,Atlas target: failure,
+      (𝓝 (p^A * ((∏ j ∈ Finset.range k, (A+(j : ℝ))) / k.factorial) * (1-p)^k))",,,Atlas target: failure,"{""failure"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.growing_alpha_poisson_trace,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,403,Diverging alpha with a positive limiting count rate gives the Poisson cell limit.,"theorem growing_alpha_poisson_trace {ι : Type*} {F : Filter ι} {N : ι → ℕ}
     {a b : ι → ℝ} {ell : ℝ} (hb : ∀ᶠ t in F, 0 < b t)
     (hA : Tendsto a F atTop) (hN : Tendsto N F atTop)
@@ -30,7 +30,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.growing_alpha_poisson_trace,dev/lean/
       ((N t).choose k : ℝ) * ((∏ j ∈ Finset.range k, (a t+(j : ℝ))) *
         (∏ j ∈ Finset.range (N t-k), (b t+(j : ℝ)))) /
           (∏ j ∈ Finset.range (N t), (a t+b t+(j : ℝ)))) F
-      (𝓝 (exp (-ell) * ell^k / k.factorial))",,,Atlas target: failure,
+      (𝓝 (exp (-ell) * ell^k / k.factorial))",,,Atlas target: failure,"{""failure"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.positive_growing_subsequence,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,647,A fixed positive-count mass bounded away from zero at growing size forces an NB or Poisson trace along a subsequence.,"theorem positive_growing_subsequence {N : ℕ → ℕ} {a b : ℕ → ℝ}
     (hN : Tendsto N atTop atTop) (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b j)
     {m : ℕ} (hm : 0 < m) {e : ℝ} (he : 0 < e)
@@ -47,7 +47,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.positive_growing_subsequence,dev/lean
         Tendsto (fun j ↦ P j k) atTop
           (𝓝 (p^A*((∏ i ∈ Finset.range k, (A+(i : ℝ)))/k.factorial)*(1-p)^k))) ∨
       (∃ ell > 0, ∀ k, Tendsto (fun j ↦ P j k) atTop
-        (𝓝 (exp (-ell)*ell^k/k.factorial))))",,,Atlas target: failure,
+        (𝓝 (exp (-ell)*ell^k/k.factorial))))",,,Atlas target: failure,"{""failure"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.growing_size_cutoff,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,754,Every height strictly above both optimized infinite-size faces is excluded uniformly over the shapes at large sizes.,"theorem growing_size_cutoff {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∃ i, 0 < x i) {B v : ℝ}
     (hNB : ∀ a > 0, NegBinomial.profile x a ≤ B)
@@ -74,7 +74,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.active_face_attainment,dev/lean/Univa
     (∀ w ∈ D, B < L w → ∃ K : ℕ,
       let P := {q ∈ D | q.1 ≤ K}
       w ∈ P ∧ ∃ q ∈ D, IsMaxOn L D q ∧
-        ∀ q ∈ D, IsMaxOn L D q ↔ q ∈ P ∧ IsMaxOn L P q)",,,Atlas target: criterion; uniqueness,
+        ∀ q ∈ D, IsMaxOn L D q ↔ q ∈ P ∧ IsMaxOn L P q)",,,Atlas target: criterion; uniqueness,"{""criterion"":""partial"",""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.all_free_criterion,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,983,"Joins constants, mixed binary data, mixed endpoints, the underdispersed cutoff, and the weak threshold at and above equidispersion.","theorem all_free_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2
@@ -93,7 +93,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.all_free_criterion,dev/lean/Univariat
     (∀ M : ℕ, (∃ i, x i = M) → (∃ i, 0 < x i ∧ x i < M) →
       mean x ≤ variance x →
       let F := sSup ((fun q : ℝ × ℝ ↦ NegBinomial.logLik x q.1 q.2) '' NegBinomial.domain)
-      (Attains ↔ ∃ q ∈ D, F ≤ L q))",,,Atlas target: criterion,
+      (Attains ↔ ∃ q ∈ D, F ≤ L q))",,,Atlas target: criterion,"{""criterion"":""partial"",""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.losing_poisson_tail_prefix,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,1010,"Given a strictly losing tail, the complete maximizing set is determined by the finite size prefix and the Poisson threshold.","theorem losing_poisson_tail_prefix {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∃ i, 0 < x i) (K : ℕ) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
@@ -101,7 +101,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.losing_poisson_tail_prefix,dev/lean/U
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2
     (∀ q ∈ D, K < q.1 → L q < NegBinomial.poisson x) →
     ∀ q ∈ D, IsMaxOn L D q ↔
-      q ∈ P ∧ NegBinomial.poisson x ≤ L q ∧ IsMaxOn L P q",,,Atlas target: uniqueness,
+      q ∈ P ∧ NegBinomial.poisson x ≤ L q ∧ IsMaxOn L P q",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.growing_nb_normalized,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,1091,The NB cell trace sums to one.,"theorem growing_nb_normalized {A p : ℝ} (hA : 0 < A) (hp : p ∈ Ioo 0 1) :
     HasSum (fun k : ℕ ↦ p^A*((∏ j ∈ Finset.range k, (A+(j : ℝ)))/k.factorial)*(1-p)^k) 1 := by
   let D := p/(1-p)
@@ -124,7 +124,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.bounded_size_escape,dev/lean/Univaria
       ((∀ k ≤ m, Tendsto (fun j ↦ P j k) atTop
         (𝓝 ((m.choose k : ℝ)*p^k*(1-p)^(m-k)))) ∨
       (∀ k ≤ m, Tendsto (fun j ↦ P j k) atTop
-        (𝓝 (if k = 0 then 1-p else if k = m then p else 0))))",,,Atlas target: failure,
+        (𝓝 (if k = 0 then 1-p else if k = m then p else 0))))",,,Atlas target: failure,"{""failure"":""partial""}"
 bbinom,all free,UnivariateML.D8BBinomAlpha.all_free_failure,dev/lean/UnivariateML/Family/D8BBinomAlpha.lean,1276,"Joins the bounded-size traces, the normalized positive growing-size traces, and zero-data attainment and escape.","theorem all_free_failure {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let P := fun (m : ℕ) (a b : ℝ) (k : ℕ) ↦
       (m.choose k : ℝ) * ((∏ j ∈ Finset.range k, (a+(j : ℝ))) *
@@ -158,7 +158,7 @@ bbinom,all free,UnivariateML.D8BBinomAlpha.all_free_failure,dev/lean/UnivariateM
         (∃ ell > 0,
           let Q := fun k : ℕ ↦ exp (-ell)*ell^k/k.factorial
           HasSum Q 1 ∧ ∀ k,
-            Tendsto (fun j ↦ P (N (φ j)) (a (φ j)) (b (φ j)) k) atTop (𝓝 (Q k)))))",,,Atlas target: failure,
+            Tendsto (fun j ↦ P (N (φ j)) (a (φ j)) (b (φ j)) k) atTop (𝓝 (Q k)))))",,,Atlas target: failure,"{""failure"":""full""}"
 bbinom,size,UnivariateML.D8BBinomSize.size_two_maximizers,dev/lean/UnivariateML/Family/D8BBinomSize.lean,60,"At size two the unique finite fit, when it exists, has the empirical three-cell law. The theorem includes the nonattaining compatible samples.","theorem size_two_maximizers {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) (hx : ∀ i, x i ≤ 2) :
     let p := proportion 2 x
     let w := ((Finset.univ.filter fun i ↦ x i = 1).card : ℝ)/n
@@ -166,13 +166,13 @@ bbinom,size,UnivariateML.D8BBinomSize.size_two_maximizers,dev/lean/UnivariateML/
     let L := fun q : ℝ × ℝ ↦ logLik 2 x q.1 q.2
     ((∃ q ∈ domain, IsMaxOn L domain q) ↔ 0 < w ∧ w < 2*p*(1-p)) ∧
     (∀ q ∈ domain, IsMaxOn L domain q ↔
-      0 < w ∧ w < 2*p*(1-p) ∧ q = (p*t,(1-p)*t))",,,Atlas target: uniqueness,
+      0 < w ∧ w < 2*p*(1-p) ∧ q = (p*t,(1-p)*t))",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bnbinom,alpha,UnivariateML.D8BNBinomAlpha.binary_maximizers,dev/lean/UnivariateML/Family/D8BNBinomAlpha.lean,315,All-zero data have no finite maximizer. Every binary sample with a positive count has one maximizer on the size–beta seam.,"theorem binary_maximizers {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∀ i, x i ≤ 1) {a : ℝ} (ha : 0 < a) :
     let D : Set (ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0
     let L := fun q : ℝ × ℝ ↦ ∏ i, gammaMass (x i) q.1 a q.2
     ((∀ i, x i = 0) → ¬ ∃ q ∈ D, IsMaxOn L D q) ∧
-    ((∃ i, 0 < x i) → ∃ t > 0, ∀ q ∈ D, IsMaxOn L D q ↔ q = (t,t))",,,Atlas target: uniqueness,
+    ((∃ i, 0 < x i) → ∃ t > 0, ∀ q ∈ D, IsMaxOn L D q ↔ q = (t,t))",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bnbinom,alpha,UnivariateML.D8BNBinomAlpha.golden_witness_mass,dev/lean/UnivariateML/Family/D8BNBinomAlpha.lean,419,"At the specified off-seam witness, the mass of each count is given by a positive rational formula.","theorem golden_witness_mass (k : ℕ) :
     gammaMass k 1 2 5 = 60 / ((5+(k : ℝ))*(6+k)*(7+k))",,,Atlas target: uniqueness,
 bnbinom,alpha,UnivariateML.D8BNBinomAlpha.binary_and_two_count_tie,dev/lean/UnivariateML/Family/D8BNBinomAlpha.lean,443,"Joins the binary classification with the distinct swapped global maximizers for the sample (0, 200) at alpha two.","theorem binary_and_two_count_tie :
@@ -186,12 +186,12 @@ bnbinom,alpha,UnivariateML.D8BNBinomAlpha.binary_and_two_count_tie,dev/lean/Univ
         (Gamma (2 + r + b + k) * Gamma r * Gamma b * k.factorial)
      let S : Set (ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0
      let f := fun p : ℝ × ℝ ↦ mass p.1 p.2 0 * mass p.1 p.2 200
-     ∃ p ∈ S, p.1 ≠ p.2 ∧ IsMaxOn f S p ∧ p.swap ∈ S ∧ IsMaxOn f S p.swap)",,,Atlas target: uniqueness,
+     ∃ p ∈ S, p.1 ≠ p.2 ∧ IsMaxOn f S p ∧ p.swap ∈ S ∧ IsMaxOn f S p.swap)",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bnbinom,all free,UnivariateML.D8BNBinomEscape.growing_poisson_trace,dev/lean/UnivariateML/Family/D8BNBinomEscape.lean,154,A finite positive rate on the diverging canonical-size branch gives the Poisson trace.,"theorem growing_poisson_trace {ι : Type*} {F : Filter ι} {r a b : ι → ℝ}
     {ell : ℝ} (hr : Tendsto r F atTop) (ha : Tendsto a F atTop) (hb : Tendsto b F atTop)
     (hR : Tendsto (fun t ↦ r t*b t/a t) F (𝓝 ell)) (k : ℕ) :
     Tendsto (fun t ↦ gammaMass k (r t) (a t) (b t)) F
-      (𝓝 (exp (-ell)*ell^k/k.factorial))",,,Atlas target: failure,
+      (𝓝 (exp (-ell)*ell^k/k.factorial))",,,Atlas target: failure,"{""failure"":""partial"",""path:2"":""full""}"
 bnbinom,all free,UnivariateML.D8BNBinomEscape.moving_finite_size_trace,dev/lean/UnivariateML/Family/D8BNBinomEscape.lean,257,A positive finite canonical size with growing beta gives an NB trace at positive limiting scale.,"theorem moving_finite_size_trace {ι : Type*} {F : Filter ι} {r a b : ι → ℝ}
     {R p : ℝ} (hR : 0 < R) (hp : p ∈ Icc 0 1)
     (hr : Tendsto r F (𝓝 R)) (ha : ∀ᶠ t in F, 0 < a t) (hb : Tendsto b F atTop)
@@ -199,7 +199,7 @@ bnbinom,all free,UnivariateML.D8BNBinomEscape.moving_finite_size_trace,dev/lean/
     Tendsto (fun t ↦ gammaMass k (r t) (a t) (b t)) F (𝓝 (faceMass k R p)) := by
   let T (t : ι) := a t+b t
   have hb0 := hb.eventually_gt_atTop (0 : ℝ)
-  have hT : Tendsto T F atTop",,,Atlas target: failure,
+  have hT : Tendsto T F atTop",,,Atlas target: failure,"{""failure"":""partial"",""path:1"":""full""}"
 bnbinom,all free,UnivariateML.D8BNBinomEscape.positive_escaping_subsequence,dev/lean/UnivariateML/Family/D8BNBinomEscape.lean,513,A positive count mass bounded away from zero forces a canonical NB or Poisson subsequence along an escape.,"theorem positive_escaping_subsequence {r a b : ℕ → ℝ}
     (hr : ∀ j, 0 < r j) (ha : ∀ j, 0 < a j) (hb : ∀ j, 0 < b j)
     (hcanon : ∀ j, r j ≤ b j)
@@ -215,7 +215,7 @@ bnbinom,all free,UnivariateML.D8BNBinomEscape.positive_escaping_subsequence,dev/
           (𝓝 (exp (-Q)*Q^m/m.factorial)))) := by
   let δ := min e 1
   have hδ : 0 < δ := lt_min he one_pos
-  have hbase : ∀ᶠ j in atTop, δ ≤ r j ∧ δ ≤ b j",,,Atlas target: failure,
+  have hbase : ∀ᶠ j in atTop, δ ≤ r j ∧ δ ≤ b j",,,Atlas target: failure,"{""failure"":""partial""}"
 bnbinom,all free,UnivariateML.D8BNBinomEscape.all_free_criterion,dev/lean/UnivariateML/Family/D8BNBinomEscape.lean,847,"There is no finite all-zero fit. With positive counts, a canonical stationary height meeting the active optimized face, including equality, is equivalent to attainment.","theorem all_free_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℝ × ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0 ×ˢ Ioi 0
     let C := {q ∈ D | q.1 ≤ q.2.2}
@@ -226,7 +226,7 @@ bnbinom,all free,UnivariateML.D8BNBinomEscape.all_free_criterion,dev/lean/Univar
       ∃ q ∈ C, B ≤ L q ∧
         deriv (fun t ↦ L (t,q.2.1,q.2.2)) q.1 = 0 ∧
         deriv (fun t ↦ L (q.1,t,q.2.2)) q.2.1 = 0 ∧
-        deriv (fun t ↦ L (q.1,q.2.1,t)) q.2.2 = 0))",,,Atlas target: criterion,
+        deriv (fun t ↦ L (q.1,q.2.1,t)) q.2.2 = 0))",,,Atlas target: criterion,"{""criterion"":""full"",""limit:3"":""full""}"
 bnbinom,all free,UnivariateML.D8BNBinomEscape.all_free_failure,dev/lean/UnivariateML/Family/D8BNBinomEscape.lean,1115,"Winning escapes approach the zero atom on all-zero data. On positive data, winning escaping subsequences have the fitted NB or Poisson law selected by dispersion.","theorem all_free_failure {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℝ × ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0 ×ˢ Ioi 0
     let L := fun q : ℝ × ℝ × ℝ ↦ ∏ i, gammaMass (x i) q.1 q.2.1 q.2.2
@@ -249,7 +249,7 @@ bnbinom,all free,UnivariateML.D8BNBinomEscape.all_free_failure,dev/lean/Univaria
           (μ < V ∧ ∃ q ∈ NegBinomial.domain, IsMaxOn
             (fun q : ℝ × ℝ ↦ NegBinomial.logLik x q.1 q.2) NegBinomial.domain q ∧
             ∀ k, Tendsto (fun j ↦ gammaMass k (r (φ j)) (a (φ j)) (b (φ j))) atTop
-              (𝓝 (faceMass k q.1 q.2)))))",,,Atlas target: failure,
+              (𝓝 (faceMass k q.1 q.2)))))",,,Atlas target: failure,"{""failure"":""full"",""limit:3"":""full""}"
 bnbinom,beta,UnivariateML.D8BNBinomHeld.held_shape_strict_witness,dev/lean/UnivariateML/Family/D8BNBinomHeld.lean,29,A strict witness above the held-shape NB face puts all global maximizers in a compact box in either symmetric labeling.,"theorem held_shape_strict_witness {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∃ i, 0 < x i) {b : ℝ} (hb : 0 < b) :
     let D := Ioi (0 : ℝ) ×ˢ Ioi 0
@@ -261,7 +261,7 @@ bnbinom,beta,UnivariateML.D8BNBinomHeld.held_shape_strict_witness,dev/lean/Univa
       let C := Icc δ M ×ˢ Icc δ M
       (∃ q ∈ C, IsMaxOn L D q ∧ IsMaxOn R D q) ∧
       ∀ q ∈ D, (IsMaxOn L D q ↔ q ∈ C ∧ IsMaxOn L C q) ∧
-        (IsMaxOn R D q ↔ q ∈ C ∧ IsMaxOn R C q)",,,Atlas target: uniqueness,
+        (IsMaxOn R D q ↔ q ∈ C ∧ IsMaxOn R C q)",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bnbinom,size,UnivariateML.D8BNBinomHeld.held_shape_strict_witness,dev/lean/UnivariateML/Family/D8BNBinomHeld.lean,29,A strict witness above the held-shape NB face puts all global maximizers in a compact box in either symmetric labeling.,"theorem held_shape_strict_witness {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     (hx : ∃ i, 0 < x i) {b : ℝ} (hb : 0 < b) :
     let D := Ioi (0 : ℝ) ×ˢ Ioi 0
@@ -273,7 +273,7 @@ bnbinom,size,UnivariateML.D8BNBinomHeld.held_shape_strict_witness,dev/lean/Univa
       let C := Icc δ M ×ˢ Icc δ M
       (∃ q ∈ C, IsMaxOn L D q ∧ IsMaxOn R D q) ∧
       ∀ q ∈ D, (IsMaxOn L D q ↔ q ∈ C ∧ IsMaxOn L C q) ∧
-        (IsMaxOn R D q ↔ q ∈ C ∧ IsMaxOn R C q)",,,Atlas target: uniqueness,
+        (IsMaxOn R D q ↔ q ∈ C ∧ IsMaxOn R C q)",,,Atlas target: uniqueness,"{""uniqueness"":""partial""}"
 bnbinom,all free,UnivariateML.D8BNBinomMixture.poisson_mixture_mass,dev/lean/UnivariateML/Family/D8BNBinomMixture.lean,214,Each beta-negative-binomial cell is exactly a gamma–beta Poisson mixture.,"theorem poisson_mixture_mass {r a b : ℝ} (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (k : ℕ) :
     (∫ z : ℝ × ℝ, exp (-(((1-z.1)/z.1)*z.2))*(((1-z.1)/z.1)*z.2)^k/k.factorial
       ∂(betaMeasure a b).prod (gammaMeasure r 1)) =
@@ -284,7 +284,7 @@ bnbinom,all free,UnivariateML.D8BNBinomMixture.poisson_support_excludes,dev/lean
     let D := Ioi (0 : ℝ) ×ˢ Ioi 0 ×ˢ Ioi 0
     let L := fun z : ℝ × ℝ × ℝ ↦ ∏ i, Base8bBNBinom.gammaMass (x i) z.1 z.2.1 z.2.2
     let Q := ∏ i, exp (-μ)*μ^(x i)/(x i).factorial
-    IsLUB (L '' D) Q ∧ ∀ z ∈ D, L z < Q",,,Atlas target: uniqueness,
+    IsLUB (L '' D) Q ∧ ∀ z ∈ D, L z < Q",,,Atlas target: uniqueness,"{""uniqueness"":""partial"",""limit:2"":""partial""}"
 bnbinom,all free,UnivariateML.D8BNBinomMixture.all_free_poisson_support_and_orbits,dev/lean/UnivariateML/Family/D8BNBinomMixture.lean,385,"Joins exclusion by Poisson support, automatic support for adjacent counts, and the one- or two-label rule for winning orbits.","theorem all_free_poisson_support_and_orbits {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let μ := NegBinomial.mean x
     let D : Set (ℝ × ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0 ×ˢ Ioi 0
@@ -297,7 +297,7 @@ bnbinom,all free,UnivariateML.D8BNBinomMixture.all_free_poisson_support_and_orbi
       IsLUB (L '' D) Q ∧ ∀ z ∈ D, L z < Q) ∧
     (∀ q ∈ D, IsMaxOn L D q ↔
       ∃ c ∈ C, IsMaxOn L C c ∧ (q = c ∨ q = swap c)) ∧
-    (∀ c ∈ C, swap c = c ↔ c.1 = c.2.2)",,,Atlas target: uniqueness,
+    (∀ c ∈ C, swap c = c ↔ c.1 = c.2.2)",,,Atlas target: uniqueness,"{""uniqueness"":""full"",""limit:2"":""partial""}"
 bnbinom,all free,UnivariateML.D8BNBinomMixture.count_mass_normalized,dev/lean/UnivariateML/Family/D8BNBinomMixture.lean,427,The complete beta-negative-binomial mass sums to one using the Poisson mixture.,"theorem count_mass_normalized {r a b : ℝ} (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) :
     HasSum (fun k ↦ Base8bBNBinom.gammaMass k r a b) 1 := by
   let M := (betaMeasure a b).prod (gammaMeasure r 1)
