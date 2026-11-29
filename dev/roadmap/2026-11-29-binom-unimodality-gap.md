@@ -15,7 +15,9 @@ Consequences:
 
 - **Fitter bug.** The current `binom_mle` returns size 100 for the 178-observation sample with status `Ok`,
   `certified` and `singleton_proved` set (checked by compiling the header, 2026-11-29). binom-scan (TASK-588)
-  replaces the bisection certificate with a global tail cutoff and branch-and-bound.
+  replaced the bisection certificate with a global tail cutoff and branch-and-bound (merged 1f00078f; the
+  counterexample is a regression test and now fits size 103, certified). Delegating routes in `tbinom` and `zib`
+  still need the certificate carried through (TASK-590).
 - **Atlas.** The `binom / all free / uniqueness` claim (neighbor rule, singleton or adjacent pair) was false. It now
   reads as the argmax over the finite range below the Poisson-witness cutoff, with the counterexample named.
 - The literature and the analysis below are kept as found.
