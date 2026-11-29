@@ -110,7 +110,10 @@ inline FitResult fit_tbinom_controlled(cppunivariate::ispan x, Held prob_arg, He
     out.fixed.erase(std::remove_if(out.fixed.begin(),out.fixed.end(),
         [](const auto& p){return p=="a"||p=="b";}),out.fixed.end());
   }
-  if (r.adjacent_odds.denominator)
+  if (r.maximizers.size && !include_bounds)
+    attach_maximizer_set(out, cppunivariate::tbinom_detail::full_window_maximizers(r.maximizers),
+                         "binom", [&](const auto&) { return r.logLik; });
+  else if (r.adjacent_odds.denominator)
     attach_maximizer_set(out, cppunivariate::tbinom_adjacent_maximizers(r, include_bounds),
                          include_bounds ? "tbinom" : "binom", [&](const auto&) { return r.logLik; });
   return out;

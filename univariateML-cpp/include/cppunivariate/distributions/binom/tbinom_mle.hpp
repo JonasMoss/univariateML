@@ -228,7 +228,26 @@ struct TbinomDesignResult {
   bool unique = true;
   bool singleton_proved=false;
   Level adjacent_odds{};
+  MaximizerSet maximizers{};  // (prob, size) at the result's fixed bounds
 };
+
+namespace tbinom_detail {
+inline MaximizerSet full_window_maximizers(MaximizerSet set) {
+  for (std::size_t i = 0; i < set.size; ++i) {
+    auto& points = std::get<Points>(set.pieces[i].value);
+    const auto reorder = [](Coordinates& x) { std::swap(x.values[0], x.values[1]); };
+    for (std::size_t j = 0; j < points.size; ++j) {
+      auto& point = points.values[j];
+      reorder(point.estimate);
+      if (point.enclosure) {
+        reorder(point.enclosure->lower);
+        reorder(point.enclosure->upper);
+      }
+    }
+  }
+  return set;
+}
+} // namespace tbinom_detail
 
 inline MaximizerSet tbinom_adjacent_maximizers(const TbinomDesignResult& fit, bool include_bounds) {
   MaximizerSet set;
@@ -325,12 +344,15 @@ inline TbinomDesignResult tbinom_design_proposal(ispan x,double a,double b,doubl
   if(std::isnan(a)||std::isnan(b)||a>=b||!std::isfinite(lo)||lo>xmin||upper<xmax)return invalid();
   if(xmin==xmax)return {1.0,a,b,static_cast<double>(xmax),0.0,0,TbinomStatus::Ok};
   if(lo==0 && upper==INFINITY) {
-    // The untruncated subcase has DeRiggi's proved unimodal profile and
-    // the binomial fitter's cancellation-free adjacent difference.
+    // Conditioning on the full support preserves the binomial likelihood.
     const auto r=binom_mle(x,std::numeric_limits<double>::quiet_NaN(),tol,maxit);
     const auto status=r.status==BinomStatus::Ok ? TbinomStatus::Ok :
       (r.status==BinomStatus::Underdispersed ? TbinomStatus::TpoisLimit : TbinomStatus::NumericalFailure);
     TbinomDesignResult out{r.prob,a,b,r.size,r.logLik,r.iterations,status};
+    out.certified=r.certified;
+    out.unique=r.unique;
+    out.singleton_proved=r.singleton_proved;
+    out.maximizers=tbinom_detail::full_window_maximizers(r.maximizers);
     if(status==TbinomStatus::TpoisLimit) out.stop_detail=discrete_face(StopModel::Tpois,{r.stop_detail.limit_coef[0],a,b},r.stop_detail.limit_loglik);
     return out;
   }
@@ -739,7 +761,7 @@ inline TbinomDesignResult design_mle_impl(ispan x,double a,double b,double size,
   return best;
   };
   auto best=checked();
-  if(best.status==TbinomStatus::TpoisLimit && best.a<=-1 && best.b==INFINITY)return best;
+  if(std::isnan(size) && std::isnan(prob) && best.a<0 && best.b==INFINITY)return best;
   // Preserve a resolved face when the coverage pass cannot close globally.
   if(margin_face && best.stop_detail.limit_model==StopModel::Tpois &&
      best.status!=TbinomStatus::Ok &&

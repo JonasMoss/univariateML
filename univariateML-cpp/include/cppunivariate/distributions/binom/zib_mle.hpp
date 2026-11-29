@@ -15,8 +15,29 @@ struct ZibResult {double size, prob, pi, logLik;int iterations;ZibStatus status;
   bool unique = true;
   bool evaluation_failure = false;
   bool singleton_proved=false;
+  MaximizerSet maximizers{};
 };
 namespace zib_fit_detail {
+inline MaximizerSet binomial_maximizers(MaximizerSet set, double pi) {
+  if (!set.size) return set;
+  set.dimension = 3;
+  for (std::size_t i = 0; i < set.size; ++i) {
+    auto& piece = set.pieces[i].value;
+    if (std::holds_alternative<Points>(piece)) {
+      auto& points = std::get<Points>(piece);
+      for (std::size_t j = 0; j < points.size; ++j) {
+        auto& point = points.values[j];
+        point.estimate.values[2] = pi;
+        if (point.enclosure)
+          point.enclosure->lower.values[2] = point.enclosure->upper.values[2] = pi;
+      }
+    } else {
+      std::get<Box>(piece).axes[2] = fixed(pi);
+    }
+  }
+  return set;
+}
+
 inline ZibResult zib_mle_proposal(ispan x,double tol=1e-10,int maxit=200,
     double fixed_size=std::numeric_limits<double>::quiet_NaN(),
     double fixed_prob=std::numeric_limits<double>::quiet_NaN(),double fixed_pi=std::numeric_limits<double>::quiet_NaN()) {
@@ -386,7 +407,7 @@ inline ZibResult zib_mle_search(ispan x,double tol=1e-10,int maxit=200,
     }
     return out;
   };
-  // Zero inflation, or a sample without zeros, reduces to ordinary
+  // Holding inflation at zero, or observing no zeros, reduces to ordinary
   // binomial profiling. Held nonzero inflation adds only a constant in
   // the latter case; free inflation is then maximized at zero.
   bool nozeros=x.size()>0;for(int v:x)if(v==0)nozeros=false;
@@ -399,6 +420,10 @@ inline ZibResult zib_mle_search(ispan x,double tol=1e-10,int maxit=200,
     ZibResult out{f.size,f.prob,pi,f.logLik+shift,f.iterations,ZibStatus::IterationFailure};
     if(f.status==BinomStatus::Ok) {
       out.status=ZibStatus::Ok;
+      out.certified=f.certified;
+      out.unique=f.unique;
+      out.singleton_proved=f.singleton_proved;
+      out.maximizers=zib_fit_detail::binomial_maximizers(f.maximizers,pi);
       // Keep the delegate's search, but evaluate its returned coefficients
       // with the same stable mass used by the other inflation profiles.
       out.logLik=shift;
@@ -412,7 +437,7 @@ inline ZibResult zib_mle_search(ispan x,double tol=1e-10,int maxit=200,
     } else if(out.status==ZibStatus::IterationFailure) {
       binomial_certificate_detail::witness(out.stop_detail,{out.size,out.prob,pi},out.logLik,f.stop_detail.budget_exhausted);
     }
-    return checked_precision(out);
+    return out.certified ? checked_precision(out) : out;
   }
   // The support {0,1} is saturated at size one, even with inflation held.
   if((std::isnan(fixed_size)||fixed_size==1) && std::isnan(fixed_prob) && x.size()>0 && maxit>1 && tol>0 && std::isfinite(tol)) {
@@ -478,8 +503,13 @@ inline ZibResult zib_mle_search(ispan x,double tol=1e-10,int maxit=200,
       const auto base=binom_mle(x,NAN,tol,maxit);
       if(base.status==BinomStatus::Underdispersed)
         end=zib_fit_detail::boundary_zip_cutoff(x,best.stop_detail.limit_loglik,work,exhausted);
-      else if(base.status==BinomStatus::Ok)
+      else if(base.status==BinomStatus::Ok) {
+        // A finite binomial fit is a witness on the pi=0 face. The
+        // inflated profile still has to be covered to prove global optimality.
         best={base.size,base.prob,0,base.logLik,base.iterations,ZibStatus::Ok};
+        best.certified=false;
+        candidate_ready=true;
+      }
       else {
         best.status=ZibStatus::IterationFailure;
         binomial_certificate_detail::witness(best.stop_detail,{best.size,best.prob,best.pi},best.logLik,base.stop_detail.budget_exhausted);return best;
@@ -590,8 +620,8 @@ inline ZibResult zib_mle(ispan x,double tol=1e-10,int maxit=200,
   // With size held, a free inflation parameter profiles to either the
   // ordinary binomial or the strictly concave positive-count likelihood.
   // Holding prob instead leaves a Bernoulli zero-indicator equation.
-  r.singleton_proved=std::isfinite(fixed_size) &&
-      (std::isfinite(fixed_prob) || std::isnan(fixed_pi) || fixed_pi==0);
+  r.singleton_proved=r.singleton_proved || (std::isfinite(fixed_size) &&
+      (std::isfinite(fixed_prob) || std::isnan(fixed_pi) || fixed_pi==0));
   if(r.size==1 && r.prob==1 &&
       std::all_of(x.begin(),x.end(),[](int v){return v==1;}))
     r.singleton_proved=true;

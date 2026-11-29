@@ -54,7 +54,10 @@ inline FitResult fit_zib(cppunivariate::ispan x, Held size_arg = {}, Held prob_a
   if(pi.supplied)fixed.push_back("pi");
   return [&]() { FitResult out; out.warnings = warnings; out.estimates = {{"size",res.size},{"prob",res.prob},{"pi",res.pi}};  out.logLik = res.logLik; out.iterations = res.iterations; out.has_iterations = true; out.fixed = fixed; out.has_fixed = true;
     const bool all_zero = std::all_of(x.begin(), x.end(), [](int v) { return v == 0; });
-    if (all_zero && (res.size == 0 || res.prob == 0 || res.pi == 1)) {
+    if (res.maximizers.size) {
+      attach_maximizer_set(out, res.maximizers, "zib", [&](const auto&) { return res.logLik; });
+    }
+    else if (all_zero && (res.size == 0 || res.prob == 0 || res.pi == 1)) {
       // The mixture is a zero atom exactly when inflation is one or the parent is a zero atom.
       cppunivariate::MaximizerSet set;
       set.dimension = 3;
