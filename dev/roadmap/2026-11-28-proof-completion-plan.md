@@ -24,7 +24,10 @@ The three written-only criteria:
 - bbinom all free: strictness of the exact equidispersion boundary.
 - fpareto min: finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
   stalled on it, last lean-burrwit (TASK-573). The same step blocks fpareto min+shape1 and min+shape3 uniqueness.
-  These claims rest on their written proofs.
+  These claims rest on their written proofs. A possible route that avoids o-minimality (not checked): if the
+  escape analysis shows a compact superlevel set inside the open parameter domain, the stationary set there is
+  the zero set of a real-analytic map, and Łojasiewicz's local finiteness of semianalytic sets gives finitely
+  many components on it. Mathlib has neither theory, so either route is a large Lean project.
 - sstd all free: the 20-observation certificate; lean-cert1 (TASK-575) is running on it.
 
 Open finding: the binomial both-free uniqueness proof cites DeRiggi (1983) for unimodality of the size profile, and
