@@ -14,6 +14,15 @@ checks both signs and the underdispersion exactly: `UnivariateML.MC2Binomial.sco
 in `dev/lean/UnivariateML/Family/MC2Binomial.lean`. The example does not show that the profile fails to be
 unimodal. It shows only that the cited proof does not establish it.
 
+## Literature (prior-findings, TASK-585)
+
+The gap is known: Wang (1995, §5.3, Example 5.3.1) states that neither DeRiggi's method nor Levin's
+(Olkin, Petkau and Zidek 1981) proves unimodality, and treats it as unsettled. His §5.4 gives a finite upper
+bound for the size estimate under underdispersion without unimodality. No later proof of unimodality and no
+sample with two separated integer-profile maxima was found
+([report](../research/evaluations/2026-11-29-prior-findings-report.md#1-unknown-size-binomial)). The atlas and
+dossier should cite Wang (1995) next to DeRiggi (1983).
+
 ## Where unimodality is used
 
 - `univariateML-cpp/include/cppunivariate/distributions/binom/mle.hpp` (comment before the size bracket)
