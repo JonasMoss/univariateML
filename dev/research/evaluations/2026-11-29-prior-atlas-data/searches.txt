@@ -1,0 +1,195 @@
+TASK-584 web ledger, 2026-11-29
+
+70 search queries (general web index)
+1. survey catalogue distributions existence uniqueness maximum likelihood estimation univariate families handbook nonexistence
+2. maximum likelihood estimator existence survey nonregular unbounded likelihood distributions Cheng Traylor
+3. maximum likelihood existence uniqueness generalized Pareto Grimshaw 1993 GEV Zhang Shaby 2022
+4. Pareto II III IV Lomax maximum likelihood existence uniqueness exponential limit
+5. Lomax existence uniqueness maximum likelihood Diebolt 2022 2023 coefficient variation
+6. Pareto III IV MLE existence Arnold Burr Singh Maddala maximum likelihood
+7. Burr XII Dagum inverse Burr maximum likelihood existence uniqueness
+8. GB2 generalized beta second kind maximum likelihood nonexistence uniqueness McDonald
+9. generalized beta first kind Feller Pareto beta prime maximum likelihood existence uniqueness
+10. noncentral beta maximum likelihood existence uniqueness noncentrality
+11. truncated gamma inverse gamma maximum likelihood existence uniqueness del Castillo
+12. power generalized Weibull exponentiated Weibull maximum likelihood existence uniqueness
+13. generalized gamma maximum likelihood existence uniqueness Stacy Hager lognormal
+14. Birnbaum Saunders fatigue maximum likelihood existence uniqueness theorem
+15. Tukey lambda maximum likelihood existence uniqueness likelihood unbounded
+16. skew Student t skew generalized error Hansen Fernandez Steel maximum likelihood existence uniqueness
+17. skew normal maximum likelihood infinite shape existence uniqueness Azzalini
+18. skew logistic skew exponential power GED maximum likelihood existence uniqueness
+19. Huber distribution likelihood location scale maximum likelihood uniqueness
+20. exponentially modified Gaussian maximum likelihood existence uniqueness normal boundary
+21. Bhattacharjee Bhattacharya distribution maximum likelihood existence uniqueness bhatt
+22. binomial unknown size maximum likelihood existence uniqueness DeRiggi 1983
+23. beta binomial maximum likelihood existence overdispersion uniqueness theorem
+24. beta negative binomial maximum likelihood existence uniqueness size
+25. Conway Maxwell Poisson maximum likelihood existence unique convex support sample
+26. Conway Maxwell binomial maximum likelihood existence unique convex support sample
+27. Poisson inverse Gaussian maximum likelihood existence inverse Gaussian Poisson boundary
+28. Skellam maximum likelihood existence uniqueness two Poisson parameters
+29. hypergeometric distribution maximum likelihood unknown population size existence uniqueness
+30. Fisher noncentral hypergeometric maximum likelihood existence uniqueness odds endpoints
+31. triangular distribution maximum likelihood three parameters existence uniqueness van dorp kotz
+32. 2020 2026 existence uniqueness maximum likelihood Lomax Burr Weibull Pareto arxiv
+33. site:arxiv.org existence uniqueness maximum likelihood distribution 2025 2026 Lomax Pareto Weibull
+34. 2024 2025 2026 maximum likelihood exists unique distribution ChatGPT generative AI gamma Weibull Burr
+35. maximum likelihood estimation unbounded likelihood distributions Meeker Escobar 1994 examples
+36. maximum likelihood existence uniqueness distribution catalogue Johnson Kotz handbook Venzon Moolgavkar
+37. Lomax likelihood existence global maximum coefficient variation R Lomax Bourguignon Nombebe
+38. Lomax maximum likelihood existence multiple maxima Lee 2003 1992
+39. beta binomial likelihood existence mean variance Tarone Wilcox maximum likelihood
+40. inverse Gaussian Poisson existence maximum likelihood Willmot Sichel overdispersion
+41. three parameter Birnbaum Saunders threshold unbounded likelihood Cheng
+42. two piece scale model Fernandez Steel existence likelihood skew t scale collapse Rubio Steel
+43. exponential power distribution unbounded likelihood shape zero existence maximum likelihood
+44. ex-Gaussian exgauss likelihood no maximum zero skew exponential normal
+45. negative hypergeometric distribution maximum likelihood population inverse sampling
+46. Skellam maximum likelihood uniqueness profile boundary Bessel
+47. Conway Maxwell binomial exponential family Kadane 2016
+48. directions of recession exponential family Geyer existence convex support
+49. beta prime Pearson VI unknown scale likelihood gamma escape maximum likelihood
+50. Burr XII Singh Maddala likelihood Weibull Pareto boundary nonexistence
+51. Dagum maximum likelihood existence likelihood maximum Kleiber
+52. Bhattacharjee normal uniform convolution maximum likelihood distribution Bhattacharyya
+53. noncentral beta maximum likelihood support unknown endpoint unbounded likelihood
+54. power generalized Weibull Bagdonavicius Nikulin likelihood existence
+55. exponentiated Weibull maximum likelihood multiple maxima Mudholkar Srivastava
+56. generalized gamma maximum likelihood no solution existence Wingo Prentice
+57. simultaneous maximum likelihood for several univariate distributions existence uniqueness catalogue Del Castillo
+58. 2026 2025 Lomax MLE existence uniqueness ChatGPT inverse Weibull existence
+59. 2025 2026 maximum likelihood estimation existence uniqueness theorem "generative AI" distributions
+60. triangular distribution unknown endpoints maximum likelihood three parameter existence unique MLE
+61. "Finite sample" Lomax maximum likelihood nonexistence Kozubowski
+62. Lomax maximum likelihood existence Balakrishnan 2003 Ghitany
+63. Bhattacharjee normal uniform distribution convolution likelihood Bhattacharjee 1989
+64. Wingo 1993 maximum likelihood Burr XII existence uniqueness Shao
+65. hypergeometric maximum likelihood unknown N m k all parameters estimation
+66. beta binomial maximum likelihood existence unique Tripathi Prentice Tam 1983
+67. Fernandez Steel 1998 skewness kurtosis scale likelihood posterior two piece normal maximum likelihood
+68. On the non-existence maximum likelihood exponential power distribution authors pdf
+69. Cheng Iles embedded models three parameter 1990 lognormal gamma Burr exponential Lomax 1992
+70. global maximum likelihood existence and uniqueness two parameter inverse Weibull 2026 AI authors pdf
+
+120 page operations, counting failed opens, within-page finds and repeat opens
+1. https://academic.oup.com/jrsssb/article/57/1/3/7035899
+2. https://rss.onlinelibrary.wiley.com/doi/abs/10.1111/j.2517-6161.1983.tb01268.x
+3. https://link.springer.com/article/10.1186/2195-5832-1-11
+4. https://www.nist.gov/publications/survey-tables-probability-distributions
+5. https://arxiv.org/abs/2206.15178
+6. https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/mle.htm
+7. https://repository.lsu.edu/ag_exst_pubs/40/
+8. https://orbilu.uni.lu/bitstream/10993/57849/1/2012.13348v2.pdf
+9. https://escholarship.org/uc/item/42t9f5z0
+10. https://www.tandfonline.com/doi/abs/10.1080/00401706.1993.10485040
+11. https://www.mdpi.com/2073-8994/18/8/1380
+12. https://www.mdpi.com/2079-3197/11/3/44
+13. https://repositum.tuwien.at/bitstream/20.500.12708/199484/1/Holynski%20Tomasz%20-%202024%20-%20Statistical%20inference%20based%20on%20empirical%20integral...pdf
+14. https://www.dss.uniroma1.it/RePec/mtn/articoli/2003-2-2.pdf
+15. https://academic.oup.com/biomet/article-abstract/72/1/67/242523?login=true
+16. https://www.sciencedirect.com/science/article/pii/S2590123026019134
+17. https://www2.seas.gwu.edu/~dorpjr/Publications/JournalPapers/TheStatistician2002.pdf
+18. https://arxiv.org/abs/1602.03692
+19. https://arxiv.org/abs/2611.01030
+20. https://raw.githubusercontent.com/mlresearch/v235/main/assets/hodgson24a/hodgson24a.pdf
+21. https://www.tandfonline.com/doi/abs/10.1080/01621459.1983.10477949
+22. https://www.ism.ac.jp/editsec/aism/pdf/055_2_0309.pdf
+23. https://statistics.stanford.edu/technical-reports/existence-and-uniqueness-maximum-likelihood-estimator-two-parameter-negative
+24. https://university.open.ac.uk/stem/mathematics-and-statistics/sites/www.open.ac.uk.stem.mathematics-and-statistics/files/files/Onthemaximisation.pdf
+25. https://arxiv.org/pdf/1203.2376
+26. https://www.idescat.cat/sort/sort321/32.1.3.martinez-etal.pdf
+27. https://stat.cmu.edu/technometrics/80-89/VOL-22-03/v2203409.pdf
+28. https://scholarsmine.mst.edu/math_stat_facwork/1295/
+29. https://www.itl.nist.gov/div898/handbook/eda/section3/eda366f.htm
+30. https://www.jstage.jst.go.jp/article/tqs/7/3/7_137/_pdf
+31. https://cran.rstudio.org/web/packages/skellam/refman/skellam.html
+32. https://academic.oup.com/biomet/article-abstract/69/2/467/388211
+33. https://rss.onlinelibrary.wiley.com/doi/full/10.1111/rssb.12394
+34. https://cran.csail.mit.edu/web/packages/GB2/GB2.pdf
+35. https://www.sciencedirect.com/science/article/pii/S0378375804002277
+36. https://arxiv.org/abs/1807.10763
+37. https://arxiv.org/pdf/2008.06400
+38. https://arxiv.org/pdf/2611.01030
+39. https://arxiv.org/pdf/1602.03692
+40. https://proceedings.mlr.press/v235/hodgson24a.html
+41. https://academic.oup.com/jrsssc/article/32/2/196/6985066
+42. https://www.sciencedirect.com/science/article/abs/pii/S0167715215002886
+43. https://www.lem.santannapisa.it/WPLem/files/2006-19.pdf
+44. https://academic.oup.com/jrsssb/article/52/1/135/7027883
+45. https://www.stat.umn.edu/geyer/gdor/phase3.pdf
+46. https://www.columbia.edu/~zw2393/publication/comm/COMM.pdf
+47. https://www.asasrms.org/Proceedings/y2011/Files/301179_66064.pdf
+48. https://www.sciencedirect.com/science/article/abs/pii/S0167947399000249
+49. https://www.econstor.eu/bitstream/10419/123385/1/wp2007-23.pdf
+50. https://pmc.ncbi.nlm.nih.gov/articles/PMC4125467/
+51. https://d-nb.info/1372488901/34
+52. https://pmc.ncbi.nlm.nih.gov/articles/PMC11854032/
+53. https://www.mdpi.com/2073-8994/16/5/610
+54. https://www.sciencedirect.com/science/article/pii/S0378375806002576
+55. https://www.stat.rice.edu/~dobelman/textfiles/distributions.r-forge.pdf
+56. https://search.r-project.org/CRAN/refmans/triangle/html/standard_triangle_mle.html
+57. https://home.iitk.ac.in/~kundu/paper154.pdf
+58. https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.00612/full
+59. https://www.tandfonline.com/doi/abs/10.1080/03610928908829919
+60. https://www.ism.ac.jp/editsec/aism/49/17.html
+61. https://arxiv.org/abs/1507.04017
+62. https://www.mdpi.com/2073-8994/17/7/1153
+63. https://link.springer.com/article/10.1007/s42967-025-00503-4
+64. https://rss.onlinelibrary.wiley.com/doi/full/10.1111/j.1467-9876.2005.00474.x
+65. https://arxiv.org/pdf/2008.06400 | find Theorem 1
+66. https://arxiv.org/pdf/2008.06400 | find −1
+67. https://www.mdpi.com/2079-3197/11/3/44 | find existence
+68. https://repositum.tuwien.at/bitstream/20.500.12708/199484/1/Holynski%20Tomasz%20-%202024%20-%20Statistical%20inference%20based%20on%20empirical%20integral...pdf | find do not exist
+69. https://www.dss.uniroma1.it/RePec/mtn/articoli/2003-2-2.pdf | find maximum likelihood
+70. https://link.springer.com/article/10.1186/2195-5832-1-11 | find maximum likelihood
+71. https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/mle.htm | find DISTRIBUTION
+72. https://university.open.ac.uk/stem/mathematics-and-statistics/sites/www.open.ac.uk.stem.mathematics-and-statistics/files/files/Onthemaximisation.pdf | find triangular
+73. https://stat.cmu.edu/technometrics/80-89/VOL-22-03/v2203409.pdf | find existence
+74. https://arxiv.org/pdf/1602.03692 | find unknown
+75. https://arxiv.org/pdf/2611.01030 | find uniqueness
+76. https://www.idescat.cat/sort/sort321/32.1.3.martinez-etal.pdf | find Proposition
+77. https://arxiv.org/pdf/1203.2376 | find monotone
+78. https://www.stat.umn.edu/geyer/gdor/phase3.pdf | find Theorem 3
+79. https://d-nb.info/1372488901/34 | find maximum likelihood
+80. https://www.mdpi.com/2073-8994/18/8/1380 | find generative
+81. https://www.mdpi.com/2073-8994/16/5/610 | find ChatGPT
+82. https://www.mdpi.com/2073-8994/17/7/1153 | find generative AI
+83. https://proceedings.mlr.press/v235/hodgson24a.html | find known
+84. https://www.ism.ac.jp/editsec/aism/pdf/055_2_0309.pdf | find Theorem
+85. https://www.jstage.jst.go.jp/article/tqs/7/3/7_137/_pdf | find Theorem
+86. https://statistics.stanford.edu/technical-reports/existence-and-uniqueness-maximum-likelihood-estimator-two-parameter-negative | find variance
+87. https://soche.cl/chjs/volumes/12/ChJS-12-02-04.pdf
+88. https://www.sciencedirect.com/science/article/abs/pii/S0167947302003675
+89. https://cronfa.swansea.ac.uk/Record/cronfa42621/Download/0042621-02082018162508.pdf
+90. https://warwick.ac.uk/fac/sci/statistics/staff/academic-research/steel/steel_homepage/publ/fernandez_and_steel_1998.pdf
+91. https://informs-sim.org/wsc94papers/1994_0025.pdf
+92. https://www.sciencedirect.com/science/article/abs/pii/S0167947303001713
+93. https://arxiv.org/pdf/2402.14220
+94. https://alexkowa.github.io/EnvStats/reference/ehyper.html
+95. https://www.mdpi.com/2227-7390/14/11/1960
+96. https://academic.oup.com/gji/article/136/2/357/694092
+97. https://www.tandfonline.com/doi/abs/10.1080/01621459.1987.10478520
+98. https://www.cambridge.org/core/services/aop-cambridge-core/content/view/EB000303D7A5230E79869B13CDEC04CE/S051503610001165Xa.pdf/mixed-compound-poisson-distributions.pdf
+99. https://arxiv.org/pdf/2008.06400 | 108
+100. https://arxiv.org/pdf/2008.06400 | 69
+101. https://repositum.tuwien.at/bitstream/20.500.12708/199484/1/Holynski%20Tomasz%20-%202024%20-%20Statistical%20inference%20based%20on%20empirical%20integral...pdf | 5605
+102. https://arxiv.org/pdf/1203.2376 | 70
+103. https://www.idescat.cat/sort/sort321/32.1.3.martinez-etal.pdf | 200
+104. https://www.jstage.jst.go.jp/article/tqs/7/3/7_137/_pdf | 18
+105. https://www.ism.ac.jp/editsec/aism/pdf/055_2_0309.pdf | 30
+106. https://university.open.ac.uk/stem/mathematics-and-statistics/sites/www.open.ac.uk.stem.mathematics-and-statistics/files/files/Onthemaximisation.pdf | 53
+107. https://home.iitk.ac.in/~kundu/paper154.pdf | 65
+108. https://www.mdpi.com/2073-8994/16/5/610 | 203
+109. https://arxiv.org/pdf/2611.01030 | 95
+110. https://arxiv.org/pdf/1602.03692 | 70
+111. https://link.springer.com/article/10.1186/2195-5832-1-11 | 395
+112. https://statistics.stanford.edu/technical-reports/existence-and-uniqueness-maximum-likelihood-estimator-two-parameter-negative | 140
+113. https://www.mdpi.com/2073-8994/18/8/1380 | 1060
+114. https://stat.cmu.edu/technometrics/80-89/VOL-22-03/v2203409.pdf | 61
+115. https://www.mdpi.com/2079-3197/11/3/44 | 180
+116. https://doi.org/10.1016/j.spl.2008.10.021
+117. https://doi.org/10.1080/03610920600853563
+118. https://doi.org/10.1080/03461238.1987.10413823
+119. https://repositum.tuwien.at/bitstream/20.500.12708/199484/1/Holynski%20Tomasz%20-%202024%20-%20Statistical%20inference%20based%20on%20empirical%20integral...pdf | 5635
+120. https://ideas.repec.org/a/eee/csdana/v45y2004i4p675-687.html | Shao alternate bibliographic route, inaccessible
