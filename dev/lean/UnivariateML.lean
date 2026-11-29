@@ -666,3 +666,4 @@ public import UnivariateML.Generic.CT1ProfileContinuity
 public import UnivariateML.Generic.CT1ProfileSeam
 public import UnivariateML.Generic.CT1RationalLog
 public import UnivariateML.Generic.CT1WeightedProfile
+public import UnivariateML.Family.BP1BinomialPeaks
