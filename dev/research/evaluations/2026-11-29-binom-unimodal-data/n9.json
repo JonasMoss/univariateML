@@ -1,0 +1,22 @@
+{
+  "integer_unresolved": [],
+  "integer_reversals": [],
+  "continuous_unresolved": [],
+  "continuous_reversals": [],
+  "strata": [
+    {
+      "n": 9,
+      "multisets": 293930,
+      "underdispersed": 42000,
+      "maximum_tail": 5824,
+      "maximum_cutoff_bound": 1836753165,
+      "direct": 3433635,
+      "iv_fallback": 1915,
+      "continuous_subdivided": 4,
+      "continuous_points": 70,
+      "seconds": 27.486
+    }
+  ],
+  "seconds": 27.486,
+  "elapsed_seconds": 27.498
+}
