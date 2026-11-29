@@ -32,7 +32,7 @@ r:
   control:
     size: "Optional fixed number of trials; NULL estimates size."
     tol: Relative padding for the held-probability size search tail bound. The signed integer bracket is searched to adjacent integers.
-    iterlim: "Work limit per solve: 1 * min(iterlim, 100000) solver iterations."
+    iterlim: "Allows min(iterlim, 100000) solver steps and 128 times that many work units for the joint profile certificate."
     prob: "Optional fixed probability in `[0, 1]`; NULL estimates it."
 log_density: "loggamma(size + 1) - loggamma(x + 1) - loggamma(size - x + 1) + x*log(prob) + (size - x)*log(1 - prob)"
 limits:
@@ -49,6 +49,8 @@ references:
   - "Olkin, I., Petkau, A. J., and Zidek, J. V. (1981). A comparison of n estimators for the binomial distribution. Journal of the American Statistical Association, 76(375), 637-642. doi:10.1080/01621459.1981.10477697."
   - "Carroll, R. J. and Lombard, F. (1985). A Note on N Estimators for the Binomial Distribution. Journal of the American Statistical Association, 80(390), 423-426."
   - "DasGupta, A. and Rubin, H. (2005). Estimation of binomial parameters when both n,p are unknown. Journal of Statistical Planning and Inference, 130(1-2), 391-404."
+  - "DeRiggi, D. F. (1983). Unimodality of Likelihood Functions for the Binomial Distribution. Journal of the American Statistical Association, 78(381), 181–183. doi:10.1080/01621459.1983.10477949."
+  - "Wang, Y. (1995). Characterizations Based on Conditional Structure and Their Statistical Application. Dissertation, Bowling Green State University, §5.3."
 fit_args:
   size: ~
 examples: |
@@ -173,9 +175,8 @@ relations:
 fit:
   method: integer-search
   certified: partial
-  note: 'binom/README.md, Details; binom/mle.hpp; binom/test.cpp: Fixed-size probability is analytic. The both-free
-    profile is unimodal (DeRiggi result cited in Details). Held-probability comparisons certify a pair or a strict
-    winner when resolved. An unresolved comparison leaves a successful search candidate uncertified.'
+  note: 'binom/README.md, Details; binom/mle.hpp. The joint fit uses a Poisson tail bound and finite interval comparisons to certify the integer maximum.
+    Held-probability comparisons certify a pair or a strict winner when resolved. An unresolved comparison leaves a successful search candidate uncertified.'
 areas:
 - counts and ecology
 existence:
@@ -194,9 +195,10 @@ existence:
     to that count. With both coefficients held, the observations must
     have positive probability under the supplied model.
   reason: >-
-    The positive-mean existence criterion and profile unimodality are given
-    by DeRiggi (1983), cited in Details. Unimodality does not exclude a tie
-    between adjacent integers. For a held interior probability, the adjacent
+    The positive-mean existence criterion follows from the Poisson comparison.
+    Wang (1995, §5.3) identified a gap in DeRiggi’s (1983) unimodality argument.
+    A strict Poisson witness bounds the tail, leaving finitely many sizes to compare.
+    For a held interior probability, the adjacent
     log-likelihood difference is
     $m\log(1-p)-\sum_i\log(1-x_i/(n+1))$.
     It is strictly decreasing when some count is positive and tends to
@@ -405,12 +407,12 @@ When both coefficients are free, the fit profiles the probability at
 $\bar x/n$ and searches the integer trial counts. For positive-mean data,
 a finite maximum exists exactly when the sample mean exceeds the variance
 computed with divisor equal to sample size. Otherwise the supremum is the
-Poisson limit. The comparison is the exact integer test $nS+S^2\le nQ$ with $S=\sum x_i$, $Q=\sum x_i^2$, in 128-bit integers (binary64 misdecides exact ties such as $(68,56,51,51,44,43,49,59,53)$, where mean and variance are both $158/3$); samples of $2^{32}$ or more observations, or a compiler without 128-bit integers, use the binary64 ratio. The free-size profile is unimodal by DeRiggi, D. F. (1983),
-“Unimodality of Likelihood Functions for the Binomial Distribution”,
-Journal of the American Statistical Association, 78(381), 181–183,
-[doi:10.1080/01621459.1983.10477949](https://doi.org/10.1080/01621459.1983.10477949).
-Bracketing and bisection locate the first nonpositive adjacent profile
-increment. This selects the smaller size if two adjacent sizes tie.
+Poisson limit. The comparison is the exact integer test $nS+S^2\le nQ$ with $S=\sum x_i$, $Q=\sum x_i^2$, in 128-bit integers (binary64 misdecides exact ties such as $(68,56,51,51,44,43,49,59,53)$, where mean and variance are both $158/3$); samples of $2^{32}$ or more observations, or a compiler without 128-bit integers, use the binary64 ratio. Wang (1995, §5.3, Example 5.3.1) identified a gap in the
+unimodality argument of [DeRiggi (1983)](https://doi.org/10.1080/01621459.1983.10477949).
+The profile need not be unimodal: with one zero and 177 copies of 100 it has
+strict local maxima at sizes 100 and 103, and 103 is the global maximum. A Poisson
+tail bound and finite interval comparisons certify the joint estimate without a
+unimodality theorem.
 For all-zero data the maximum is attained exactly on $n=0$ or $p=0$, intersected with the holds.
 Constant positive counts give $n=\bar x,p=1$.
 

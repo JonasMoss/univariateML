@@ -884,3 +884,74 @@ TEST_CASE("adjacent-count binomial window reports all mean-matched integer sizes
     CHECK_FALSE(set.contains({{3.,.5}}));
   }
 }
+
+TEST_CASE("binom: finite profile scan certifies ordinary joint fits") {
+  const auto golden = mltest::load_distribution_golden("binom");
+  for (const auto& x : {as_ints(golden.data), std::vector<int>{2,6,6},
+                       std::vector<int>{1,2,3,4,5}, std::vector<int>{1,3,3,4},
+                       std::vector<int>{1,4,4,4}}) {
+    const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
+    REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
+    CHECK(cppunivariate::outcome(fit).certified);
+    CHECK(fit.singleton_proved);
+  }
+}
+
+TEST_CASE("binom: the finite scan keeps looking after it finds a better size") {
+  const std::vector<int> values{2,6}, counts{1,2};
+  // Start above the Poisson height at size 30, away from the actual maximum.
+  const auto scan = cppunivariate::binom_detail::scan_profile(
+      as_ispan(values), as_ispan(counts), 3, 14, 30, cppunivariate::certificate_budget(100));
+  REQUIRE(scan.complete);
+  CHECK(scan.size == 13);
+  CHECK(scan.ties.size == 0);
+}
+
+TEST_CASE("binom: a starved certificate retains the bisection estimate") {
+  std::vector<int> x(21, 20);
+  x[0] = 0;
+  const auto starved = cppunivariate::binom_mle(as_ispan(x), NAN, 1e-10, 11);
+  const auto full = cppunivariate::binom_mle(as_ispan(x), NAN);
+  REQUIRE(starved.status == cppunivariate::BinomStatus::Ok);
+  REQUIRE(full.status == cppunivariate::BinomStatus::Ok);
+  CHECK(starved.size == 136);
+  CHECK(starved.size == full.size);
+  CHECK(starved.prob == full.prob);
+  CHECK(starved.logLik == full.logLik);
+  CHECK_FALSE(cppunivariate::outcome(starved).certified);
+  CHECK_FALSE(starved.singleton_proved);
+  CHECK(cppunivariate::outcome(full).certified);
+  CHECK(full.singleton_proved);
+}
+
+TEST_CASE("binom: large joint sizes retain a flagged search candidate") {
+  std::vector<int> x(5001, 5000);
+  x[0] = 0;
+  const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
+  REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
+  CHECK(fit.size > 1e6);
+  CHECK_FALSE(cppunivariate::outcome(fit).certified);
+  CHECK_FALSE(fit.singleton_proved);
+}
+
+TEST_CASE("binom: a second profile peak beyond the first nonpositive increment") {
+  // One zero and 177 copies of 100 (TASK-589): the size profile has strict local
+  // maxima at 100 and 103 and the unique global size is 103 (exact rational
+  // comparison: l(103) - l(100) = 0.6197673...). The first increment at size 100
+  // is negative, so a search that stops there returns the wrong size.
+  std::vector<int> x(178, 100);
+  x[0] = 0;
+  const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
+  REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
+  CHECK(fit.size == 103);
+  CHECK(cppunivariate::outcome(fit).certified);
+  CHECK(fit.singleton_proved);
+  // With one more copy of 100 the endpoint 100 beats the interior peak at 102.
+  std::vector<int> y(179, 100);
+  y[0] = 0;
+  const auto endpoint = cppunivariate::binom_mle(as_ispan(y), NAN);
+  REQUIRE(endpoint.status == cppunivariate::BinomStatus::Ok);
+  CHECK(endpoint.size == 100);
+  CHECK(cppunivariate::outcome(endpoint).certified);
+  CHECK(endpoint.singleton_proved);
+}

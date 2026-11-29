@@ -199,6 +199,202 @@ inline BinomResult held_size_tie(double lower, double p, int iterations) {
   return result;
 }
 
+// Poisson-normalized profile: entropy gain minus the falling-factorial
+// loss. Both terms decrease with size. Error allowances are documented in
+// dev/research/evaluations/2026-11-29-binom-scan-report.md.
+inline constexpr ExtendedReal scan_eps =
+    std::max(std::numeric_limits<ExtendedReal>::epsilon(), ExtendedReal(0x1p-78));
+
+struct ScanHeight {
+  ExtendedReal value = 0;
+  ExtendedReal error = 0;
+
+  ExtendedReal lower() const { return value - error; }
+  ExtendedReal upper() const { return value + error; }
+};
+
+inline ExtendedReal log_series(ExtendedReal r) {
+  const ExtendedReal square = r * r;
+  ExtendedReal sum = 0;
+  for (int j = 23; j >= 0; --j) sum = 1 / ExtendedReal(2*j + 1) + square * sum;
+  return 2 * r * sum;
+}
+
+// Compute -log(q), with t=1-q supplied separately to preserve small t.
+inline ExtendedReal falling_log(ExtendedReal t, ExtendedReal q) {
+  if (t <= 0.5) return log_series(t / (2 - t));
+  int exponent;
+  const ExtendedReal fraction = std::frexp(q, &exponent);
+  constexpr ExtendedReal log_two = CPPUNIV_EXTENDED_LITERAL(
+      0.693147180559945309417232121458176568, 0.693147180559945309417232121458176568L);
+  return log_series((1 - fraction) / (1 + fraction)) - exponent * log_two;
+}
+
+inline ScanHeight entropy_remainder(ExtendedReal t, ExtendedReal q) {
+  if (t <= 0.0625) {
+    // h(t)=sum_{j>=2} t^j/[j(j-1)]. The relative omitted tail is below 2^-69.
+    ExtendedReal sum = 0;
+    for (int j = 18; j >= 2; --j) sum = 1 / ExtendedReal(j*(j - 1)) + t * sum;
+    const ExtendedReal value = t * t * sum;
+    return {value, value * (128 * scan_eps + std::ldexp(ExtendedReal(1), -69))};
+  }
+  const ExtendedReal loss = q * falling_log(t, q);
+  return {t - loss, 128 * scan_eps * (t + loss)};
+}
+
+// Stirling correction to log(z!), for z >= 16. The first omitted term
+// bounds the truncation error in absolute value.
+inline ScanHeight stirling_correction(ExtendedReal z) {
+  const ExtendedReal r = 1 / z, s = r * r;
+  const ExtendedReal value = r * (1 / ExtendedReal(12) + s * (-1 / ExtendedReal(360) +
+      s * (1 / ExtendedReal(1260) + s * (-1 / ExtendedReal(1680) + s / 1188))));
+  const ExtendedReal remainder = (691 / ExtendedReal(360360)) * r * s*s*s*s*s;
+  return {value, 128 * scan_eps * r + 2 * remainder};
+}
+
+inline ScanHeight falling_loss(ExtendedReal size, int count) {
+  int start = 1;
+  ScanHeight loss;
+  if (count > 16) {
+    const int k = static_cast<int>(std::min(ExtendedReal(count), size - 16));
+    const ExtendedReal t = k / size, q = (size - k) / size;
+    const auto h = entropy_remainder(t, q);
+    const auto at_size = stirling_correction(size), at_end = stirling_correction(size - k);
+    const ExtendedReal main = size * h.value;
+    const ExtendedReal half_log = falling_log(t, q) / 2;
+    loss.value = main - half_log - at_size.value + at_end.value;
+    loss.error = size * h.error + at_size.error + at_end.error +
+        128 * scan_eps * (std::abs(main) + half_log + at_size.value + at_end.value);
+    start = k;
+  }
+  ExtendedReal extra = 0;
+  for (int j = start; j < count; ++j)
+    extra += falling_log(j / size, (size - j) / size);
+  loss.error += 128 * scan_eps * (std::abs(loss.value) + extra);
+  loss.value = std::max(ExtendedReal(0), loss.value + extra);
+  return loss;
+}
+
+inline bool equal_profile(ispan values, ispan counts, std::uint64_t n, std::uint64_t sum,
+                          std::uint64_t a, std::uint64_t b, std::int64_t& budget) {
+  if (a > UINT64_MAX / n || b > UINT64_MAX / n) return false;
+  const auto total_a = n*a, total_b = n*b;
+  AdjacentProduct left, right;
+  const auto multiply = [&](AdjacentProduct& product, std::uint64_t base, std::uint64_t power) {
+    if (base == 1) return true;
+    for (std::uint64_t j = 0; j < power; ++j) {
+      if (budget == 0) return false;
+      --budget;
+      if (!product.multiply(base)) return false;
+    }
+    return true;
+  };
+  // The factors S^S and each x_i! cancel. Reduce the two failure
+  // probabilities separately, then compare the resulting cross-products.
+  const auto ga = std::gcd(total_a, sum), gb = std::gcd(total_b, sum);
+  const auto size_gcd = std::gcd(a, b);
+  if (!multiply(left, b / size_gcd, sum) || !multiply(right, a / size_gcd, sum) ||
+      !multiply(left, (total_a - sum) / ga, total_a - sum) ||
+      !multiply(right, total_a / ga, total_a - sum) ||
+      !multiply(left, total_b / gb, total_b - sum) ||
+      !multiply(right, (total_b - sum) / gb, total_b - sum)) return false;
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    for (int j = 0; j < values[i]; ++j) {
+      const auto g = std::gcd(a - j, b - j);
+      if (budget == 0) return false;
+      --budget;
+      if (!multiply(left, (a - j) / g, counts[i]) ||
+          !multiply(right, (b - j) / g, counts[i])) return false;
+    }
+  }
+  return left.digits == right.digits;
+}
+
+struct ProfileScan {
+  std::uint64_t size;
+  MaximizerSet ties{};
+  bool complete = false;
+  std::int64_t evaluations = 0;
+};
+
+inline ProfileScan scan_profile(ispan values, ispan counts, std::uint64_t n,
+                                std::uint64_t sum, std::uint64_t candidate,
+                                std::int64_t budget) {
+  ProfileScan scan{candidate};
+  const auto entropy = [&](ExtendedReal size) {
+    const ExtendedReal total = ExtendedReal(n) * size;
+    const ExtendedReal p = ExtendedReal(sum) / total;
+    const ExtendedReal q = std::fma(ExtendedReal(n), size, -ExtendedReal(sum)) / total;
+    auto h = entropy_remainder(p, q);
+    h.value *= total;
+    h.error = h.error * total + 16 * scan_eps * std::abs(h.value);
+    return h;
+  };
+  const auto loss = [&](ExtendedReal size) {
+    ScanHeight result;
+    for (std::size_t i = 0; i < values.size(); ++i) {
+      const auto term = falling_loss(size, values[i]);
+      result.value += counts[i] * term.value;
+      result.error += counts[i] * term.error;
+    }
+    const ExtendedReal accumulation = 8 * scan_eps * (values.size() + 2);
+    result.error = (1 + accumulation) * result.error + accumulation * std::abs(result.value);
+    return result;
+  };
+  const auto bound = [&](std::uint64_t a, std::uint64_t b) {
+    --budget;
+    ++scan.evaluations;
+    const auto gain = entropy(a), penalty = loss(b);
+    return ScanHeight{gain.value - penalty.value, 2 * (gain.error + penalty.error) +
+        16 * scan_eps * (std::abs(gain.value) + std::abs(penalty.value))};
+  };
+  if (budget == 0) return scan;
+  auto best = bound(candidate, candidate);
+  if (!(best.lower() > 0)) return scan;
+  // The factor two safely rounds the cutoff upward for n*mean^2/best.lower().
+  const auto cutoff = std::ceil(2 * ExtendedReal(sum) * sum / n / best.lower());
+  if (!(cutoff <= maxset_count)) return scan;
+  const auto high = std::max(candidate, static_cast<std::uint64_t>(cutoff));
+  const auto low = static_cast<std::uint64_t>(values[values.size() - 1]);
+
+  struct Range { std::uint64_t a, b; };
+  std::array<Range, 64> pending{};
+  std::size_t used = 0;
+  if (candidate > low) pending[used++] = {low, candidate - 1};
+  if (candidate < high) pending[used++] = {candidate + 1, high};
+  ExtendedReal unresolved = -std::numeric_limits<ExtendedReal>::infinity();
+  scan.ties.dimension = 2;
+  const auto add_tie = [&](std::uint64_t k) {
+    const double size = static_cast<double>(k);
+    Point point{{{size, static_cast<double>(sum) / static_cast<double>(n) / size}}, {}};
+    return scan.ties.add_points({&point, 1}) == MaxsetStatus::Ok;
+  };
+  bool tied = false;
+  while (used != 0 && budget != 0) {
+    const auto range = pending[--used];
+    const auto height = bound(range.a, range.b);
+    if (height.upper() < best.lower()) continue;
+    if (range.a != range.b) {
+      const auto mid = range.a + (range.b - range.a) / 2;
+      pending[used++] = {mid + 1, range.b};
+      pending[used++] = {range.a, mid};
+    } else if (height.lower() > best.upper()) {
+      scan.size = range.a;
+      best = height;
+      tied = false;
+      scan.ties = {};
+      scan.ties.dimension = 2;
+    } else if (equal_profile(values, counts, n, sum, scan.size, range.a, budget)) {
+      if ((!tied && !add_tie(scan.size)) || !add_tie(range.a)) return scan;
+      tied = true;
+    } else {
+      unresolved = std::max(unresolved, height.upper());
+    }
+  }
+  scan.complete = used == 0 && unresolved < best.lower();
+  return scan;
+}
+
 // The Poisson limit holds iff mean <= population variance, that is
 // delta = n S + S^2 - n Q <= 0 with S = sum x, Q = sum x^2 (integers; equality
 // selects the limit). The binary64 ratio x_bar / var_pop misdecides exact ties
@@ -448,29 +644,9 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
     return {kNaN, kNaN, kNaN, 0, BinomStatus::Underdispersed};
   }
 
-  // DeRiggi (1983) proves the integer profile likelihood in size, after
-  // profiling out prob at its own conditional MLE p = mean(x)/size, is
-  // unimodal: its forward difference ("increment" below) changes sign at
-  // most once, from positive to non-positive, whenever a finite MLE
-  // exists (the x_bar/var_pop > 1 case established above; the <= 1 case
-  // is the Poisson-limit escape already returned). So bracketing that
-  // single sign change and bisecting it is a certificate, not a
-  // heuristic: the maximizer is the smallest integer size for which the
-  // increment is <= 0, and there is exactly one such crossing to find,
-  // however far out it lies.
-  //
-  // There is therefore no sample for which this search should be capped
-  // at a fixed magnitude; the only legitimate stopping conditions are (a)
-  // finding the crossing, or (b) exhausting the iteration budget `maxit`
-  // (which the caller can raise without bound; doubling needs only
-  // O(log2(size)) iterations, so any size reachable in double/CPPUNIV_EXTENDED_REAL
-  // arithmetic is reachable in a modest iteration count). The bracket is
-  // kept in `CPPUNIV_EXTENDED_REAL` rather than an integer type: doubling a signed
-  // 64-bit integer without a cap can overflow (undefined behaviour) long
-  // before any real sample needs a size that large, whereas `CPPUNIV_EXTENDED_REAL`
-  // (64-bit mantissa on the x86-64 extended format this project targets)
-  // represents every integer up to 2^64 exactly and degrades gracefully,
-  // not silently, beyond that.
+  // Doubling and bisection propose a size from the adjacent profile
+  // increment. The global claim comes from scan_profile, since the single
+  // crossing used by the search remains unproved (Wang 1995, §5.3).
   //
   // The naive log1p rearrangement of the "entropy" part of the increment
   // (literally -m*log1p(1/z)+(z+1-m)*log1p(-m/(z+1))-(z-m)*log1p(-m/z))
@@ -522,11 +698,29 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
     if (mid>=hi) mid=hi-1;        // guarantees progress every iteration
     if(increment(mid)>0) lo=mid+1; else hi=mid;
   }
-  const double best_size=static_cast<double>(hi);
+  double best_size=static_cast<double>(hi);
+  bool singleton_proved = false, certified = false;
+  MaximizerSet ties;
+  if (hi <= maxset_count && sum_x <= maxset_count && n <= std::numeric_limits<int>::max() &&
+      std::numeric_limits<ExtendedReal>::is_iec559) {
+    const auto scan = binom_detail::scan_profile(
+        {uniq.data(), uniq.size()}, {counts.data(), counts.size()},
+        n, static_cast<std::uint64_t>(sum_x), static_cast<std::uint64_t>(hi),
+        certificate_budget(maxit));
+    if (!scan.complete && scan.size != hi)
+      return {kNaN,kNaN,kNaN,iterations,BinomStatus::IterationFailure};
+    if (scan.complete) {
+      best_size = static_cast<double>(scan.size);
+      ties = scan.ties;
+      certified = true;
+      singleton_proved = ties.size == 0;
+    }
+  }
   BinomResult result{best_size,x_bar/best_size,log_likelihood(best_size),iterations,BinomStatus::Ok};
-  const auto margin=32*std::numeric_limits<CPPUNIV_EXTENDED_REAL>::epsilon()*n;
-  result.singleton_proved=hi<=maxset_count && increment(hi)<-margin &&
-      (hi==max_x || increment(hi-1)>margin);
+  result.certified = certified;
+  result.singleton_proved=singleton_proved;
+  result.unique = ties.size == 0;
+  result.maximizers = ties;
   return result;
 
   }();
