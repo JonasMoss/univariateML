@@ -432,7 +432,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
-| bbinom | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| bbinom | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | bbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | betapr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -442,7 +442,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bhatt | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bhatt | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bhatt | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| bnbinom | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) · partial Lean |
+| bnbinom | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
