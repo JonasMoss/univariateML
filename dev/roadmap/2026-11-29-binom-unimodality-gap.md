@@ -1,5 +1,25 @@
 # Binomial both-free profile: the cited unimodality proof has a gap
 
+## Update 2026-11-29: unimodality is false
+
+binom-unimodal (TASK-589, [report](../research/evaluations/2026-11-29-binom-unimodal-report.md)) found
+counterexamples, for both the integer and the continuous size profile. With one zero and 177 copies of 100 the sample
+is underdispersed, the profile increments from size 100 have signs $-,+,+,-$ followed by a strictly decreasing tail,
+and the unique global size is 103 ($\ell(103)-\ell(100)\approx0.6198$). With 178 copies, the endpoint 100 wins
+over an interior local maximum at 102. A family with one zero and $n-1$ copies of $m$, $m/n\to0.53$, gives
+endpoint peaks that lose for all large $n$. Exhaustive certified sweeps ($n\le8$, values $\le20$; $n=9$, values
+$\le12$; 290,645 underdispersed samples) found no reversal: the smallest known counterexample has 103 observations.
+Checked independently at 60 digits (coordinator, 2026-11-29).
+
+Consequences:
+
+- **Fitter bug.** The current `binom_mle` returns size 100 for the 178-observation sample with status `Ok`,
+  `certified` and `singleton_proved` set (checked by compiling the header, 2026-11-29). binom-scan (TASK-588)
+  replaces the bisection certificate with a global tail cutoff and branch-and-bound.
+- **Atlas.** The `binom / all free / uniqueness` claim (neighbor rule, singleton or adjacent pair) was false. It now
+  reads as the argmax over the finite range below the Poisson-witness cutoff, with the counterexample named.
+- The literature and the analysis below are kept as found.
+
 Found 2026-11-28 by the Lean job lean-misc2 (TASK-562,
 [report](../research/evaluations/2026-11-28-lean-misc2-report.md#binomial-all-free)).
 
