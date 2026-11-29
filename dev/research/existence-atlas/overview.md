@@ -453,8 +453,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | cmb | nu | lean (iff) | lean (exact) | lean (one-sided) |
 | dgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| emg | lambda | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| emg | lambda+mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| emg | lambda | lean (iff) | lean (exact) | lean (one-sided) |
+| emg | lambda+mu | lean (iff) | lean (exact) | lean (one-sided) |
 | emg | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -463,7 +463,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | fatigue | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fatigue | alpha+beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fatigue | alpha+mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| fatigue | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| fatigue | beta | lean (iff) | lean (exact) | lean (one-sided) |
 | foldnorm | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | fpareto | min | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | min+shape1 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -539,8 +539,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | skellam | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | slash | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | slash | sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| sn | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sn | omega | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| sn | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| sn | omega | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
