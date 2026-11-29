@@ -615,3 +615,9 @@ public import UnivariateML.Family.MC3FellerPareto
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds
+public import UnivariateML.Family.AE15EMG
+public import UnivariateML.Family.AE15EMGConstant
+public import UnivariateML.Family.AE15Fatigue
+public import UnivariateML.Family.AE15FatigueAlpha
+public import UnivariateML.Family.AE15Frechet
+public import UnivariateML.Family.AE15SN
