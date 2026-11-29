@@ -1,0 +1,231 @@
+{
+  "coverage": {
+    "proportions": 5971,
+    "endpoint_shifts": 2924,
+    "increments": 8662,
+    "max_first_shift": 18241,
+    "max_tail_offset": 135
+  },
+  "recoveries": [
+    [
+      94,
+      1,
+      54,
+      54,
+      1
+    ]
+  ],
+  "smallest_two_valued": [
+    {
+      "histogram": {
+        "54": 93,
+        "0": 1
+      },
+      "n": 94,
+      "mean": "2511/47",
+      "variance": "67797/2209",
+      "dispersion_gap": "50220/2209",
+      "increments": {
+        "54": [
+          "-0.0349925957603",
+          "-0.0349925957602"
+        ],
+        "55": [
+          "0.0220907477917",
+          "0.0220907477918"
+        ],
+        "56": [
+          "-0.2278574808771",
+          "-0.2278574808770"
+        ]
+      },
+      "peaks": [
+        54,
+        56
+      ],
+      "second_peak_minus_first": [
+        "-0.0129018479685",
+        "-0.0129018479684"
+      ],
+      "peak_comparison": -1
+    },
+    {
+      "histogram": {
+        "55": 93,
+        "1": 1
+      },
+      "n": 94,
+      "mean": "2558/47",
+      "variance": "67797/2209",
+      "dispersion_gap": "52429/2209",
+      "increments": {
+        "55": [
+          "-0.0504381648416",
+          "-0.0504381648415"
+        ],
+        "56": [
+          "0.0071903453922",
+          "0.0071903453923"
+        ],
+        "57": [
+          "-0.2422410798257",
+          "-0.2422410798256"
+        ]
+      },
+      "peaks": [
+        55,
+        57
+      ],
+      "second_peak_minus_first": [
+        "-0.0432478194493",
+        "-0.0432478194492"
+      ],
+      "peak_comparison": -1
+    }
+  ],
+  "two_interior": {
+    "histogram": {
+      "2000": 150,
+      "1999": 3766,
+      "0": 1
+    },
+    "n": 3917,
+    "mean": "7828234/3917",
+    "variance": "15649504666/15342889",
+    "dispersion_gap": "15013687912/15342889",
+    "increments": {
+      "2000": [
+        "0.1043351100757",
+        "0.1043351100758"
+      ],
+      "2001": [
+        "-0.0122534257656",
+        "-0.0122534257655"
+      ],
+      "2002": [
+        "0.0488856966557",
+        "0.0488856966558"
+      ],
+      "2003": [
+        "-0.1279989606253",
+        "-0.1279989606252"
+      ]
+    },
+    "peaks": [
+      2001,
+      2003
+    ],
+    "second_peak_minus_first": [
+      "0.0366322708901",
+      "0.0366322708902"
+    ],
+    "peak_comparison": 1
+  },
+  "small_samples": {
+    "2": {
+      "relative_histograms": 0,
+      "offsets": 0,
+      "max_tail_offset": 0
+    },
+    "3": {
+      "relative_histograms": 0,
+      "offsets": 0,
+      "max_tail_offset": 0
+    },
+    "4": {
+      "relative_histograms": 1,
+      "offsets": 4,
+      "max_tail_offset": 4
+    },
+    "5": {
+      "relative_histograms": 3,
+      "offsets": 11,
+      "max_tail_offset": 8
+    },
+    "6": {
+      "relative_histograms": 6,
+      "offsets": 31,
+      "max_tail_offset": 14
+    },
+    "7": {
+      "relative_histograms": 13,
+      "offsets": 73,
+      "max_tail_offset": 22
+    },
+    "8": {
+      "relative_histograms": 21,
+      "offsets": 133,
+      "max_tail_offset": 32
+    },
+    "9": {
+      "relative_histograms": 36,
+      "offsets": 259,
+      "max_tail_offset": 44
+    },
+    "10": {
+      "relative_histograms": 59,
+      "offsets": 452,
+      "max_tail_offset": 57
+    },
+    "11": {
+      "relative_histograms": 99,
+      "offsets": 819,
+      "max_tail_offset": 72
+    },
+    "12": {
+      "relative_histograms": 164,
+      "offsets": 1416,
+      "max_tail_offset": 89
+    },
+    "13": {
+      "relative_histograms": 210,
+      "offsets": 2095,
+      "max_tail_offset": 108
+    },
+    "14": {
+      "relative_histograms": 312,
+      "offsets": 3176,
+      "max_tail_offset": 129
+    },
+    "15": {
+      "relative_histograms": 486,
+      "offsets": 5331,
+      "max_tail_offset": 151
+    },
+    "16": {
+      "relative_histograms": 639,
+      "offsets": 7423,
+      "max_tail_offset": 175
+    },
+    "17": {
+      "relative_histograms": 917,
+      "offsets": 11185,
+      "max_tail_offset": 201
+    },
+    "18": {
+      "relative_histograms": 1186,
+      "offsets": 15320,
+      "max_tail_offset": 229
+    },
+    "19": {
+      "relative_histograms": 1791,
+      "offsets": 23905,
+      "max_tail_offset": 258
+    },
+    "20": {
+      "relative_histograms": 2579,
+      "offsets": 35043,
+      "max_tail_offset": 290
+    }
+  },
+  "scaled_asymptotic_endpoint_boundary": {
+    "271/500": [
+      "-0.2210273043356",
+      "-0.2210273043355"
+    ],
+    "543/1000": [
+      "0.8239444900931",
+      "0.8239444900932"
+    ]
+  }
+}
