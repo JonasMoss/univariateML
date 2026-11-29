@@ -26,6 +26,23 @@ interior. No earlier bimodal sample was found (Wang 1995 refuted the proof step 
 5. A certified algorithm: Poisson-witness tail cutoff plus interval branch-and-bound, with the sample-checkable
    one-sign-change tests as a fast path. [Fitter](../research/evaluations/2026-11-29-binom-scan-report.md)
 
+## Peak separation (coordinator scan, 29 November)
+
+In the search job's two-valued integer map ($n\le240$, 17,578 bimodal histograms) the interior peak sits 2, 3 or 4
+sizes above the endpoint peak. For larger samples it moves out in proportion to the range $h=b-a$. One 0 and $k$
+copies of $h$, with $d=h/(k+1)$ held near a fixed value, gives these interior offsets $N-h$ (60-digit mpmath,
+[script and output](../research/evaluations/2026-11-29-binom-peak-gap-data/)):
+
+| $h$ | $d\approx0.51$ | $0.52$ | $0.53$ | $0.54$ |
+|---:|---:|---:|---:|---:|
+| 1,000 | none | 6 | 15 | 25 |
+| 3,000 | none | 28 | 52 | 79 |
+| 10,000 | 37 | 103 | 180 | 269 |
+| 30,000 | 126 | 317 | 547 | 811 |
+
+Offset over $h$ settles near a constant $c(d)$ that increases with $d$. Not proved; deriving $c(d)$ from the
+fixed-$d$ asymptotics is open.
+
 ## Open before writing
 
 - The exact minimum length for integer bimodality (between 46 and 94).
