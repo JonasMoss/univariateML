@@ -27,7 +27,8 @@ The three written-only criteria:
   These claims rest on their written proofs. A possible route that avoids o-minimality (not checked): if the
   escape analysis shows a compact superlevel set inside the open parameter domain, the stationary set there is
   the zero set of a real-analytic map, and Łojasiewicz's local finiteness of semianalytic sets gives finitely
-  many components on it. Mathlib has neither theory, so either route is a large Lean project.
+  many components on it. Mathlib has neither theory, so either route is a large Lean project. Routes and the
+  cheaper family-specific profiling route: [fpareto finiteness routes](2026-11-29-fpareto-finiteness-routes.md).
 - sstd all free: the 20-observation certificate; lean-cert1 (TASK-575) is running on it.
 
 Open finding: the binomial both-free uniqueness proof cites DeRiggi (1983) for unimodality of the size profile, and
