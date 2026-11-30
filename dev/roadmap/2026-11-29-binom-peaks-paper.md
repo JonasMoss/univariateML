@@ -55,6 +55,19 @@ certificate: subtract the leading $1/N$ terms from $G$ and $L$ before bounding (
 Taylor model in $u=1/N$; and the reduction that the integer maximum lies among $m$ and the floors and ceilings of
 the at most two continuous local maxima.
 
+## Certificate follow-ups (deferred, Jonas 2026-11-30: "good enough for now")
+
+The Taylor certificate (TASK-597 to TASK-599, merged 9af37824) certifies up to about $3\times10^{14}$ (native) and
+$3\times10^{11}$ (double-only) and declines on near-exact ties below binary64 resolution. When it and the scan both
+decline, the flagged fallback is the doubling-bisection candidate, which is far off at those sizes (13 of 15 declines
+on the review panels). Deferred ideas:
+(a) return the zero of the certificate's far series as the flagged estimate;
+(b) retry a declined certificate in software extended precision (Boost.Multiprecision), reporting sizes above $2^{53}$
+as not representable;
+(c) the theory report's one-zero gates as a fast path (speed only);
+(d) whether the $\log m$ factor in model builds is necessary, a full operation-order floating-point proof, and
+separated exact ties. Sources: the fastcert report and its review in the evaluations folder.
+
 ## Open before writing
 
 - The exact minimum length for integer bimodality (between 46 and 94).

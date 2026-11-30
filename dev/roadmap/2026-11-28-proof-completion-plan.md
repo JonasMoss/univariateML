@@ -29,10 +29,7 @@ The two written-only criteria:
   many components on it. Mathlib has neither theory, so either route is a large Lean project. Routes and the
   cheaper family-specific profiling route: [fpareto finiteness routes](2026-11-29-fpareto-finiteness-routes.md).
 
-Open finding: the binomial both-free uniqueness proof cites DeRiggi (1983) for unimodality of the size profile, and
-lean-misc2 found that Wang's (1995) example refutes DeRiggi's coefficient step. The claim stays written; the fitter
-and atlas decisions are on TASK-577 (Needs decision) and in
-[the gap note](2026-11-29-binom-unimodality-gap.md).
+Binomial both-free uniqueness (resolved 2026-11-29/30): DeRiggi's unimodality is false; the claim now rests on the reviewed peak theorem (at most two strict peaks) in [the gap note](2026-11-29-binom-unimodality-gap.md), the counterexamples are in Lean (`BP1BinomialPeaks`), and lean-binom-twopeaks (TASK-600) is formalizing the peak theorem.
 
 Reviewer rewordings that would narrow a claim are not joined; they stay in the review data folders
 (atlas-coverage29 tlambda all free, atlas-coverage32 ged mean and huber mu+sigma, atlas-coverage33 sstd
