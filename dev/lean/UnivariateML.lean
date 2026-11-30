@@ -683,3 +683,11 @@ public import UnivariateML.Family.CX2HalfT
 public import UnivariateML.Family.CX2StudentPath
 public import UnivariateML.Generic.CX2Crossing
 public import UnivariateML.Generic.CX2SigmoidLaplace
+public import UnivariateML.Generic.NIGBessel
+public import UnivariateML.Family.NIGExponent
+public import UnivariateML.Family.NIGProfile
+public import UnivariateML.Family.NIGNormal
+public import UnivariateML.Family.NIGNormalFace
+public import UnivariateML.Family.NIGCollapse
+public import UnivariateML.Family.NIGContactPeak
+public import UnivariateML.Family.NIGFaces
