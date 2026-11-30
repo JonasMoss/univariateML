@@ -24,7 +24,10 @@ Active work lives on the board (`~/boards/univariateML`), not here.
   written proof, and the job report records the missing Lean step. Almost-everywhere uniqueness is one separate item
   at the end. The modifier atlas (truncation, zero modifiers) is parked. Why: the step-3 broad pass proved 4 of 53
   positive-shape claims; the missing piece is almost always a family-specific escape-exhaustion proof (upper
-  envelopes near every face of a three- or four-parameter chart). Plan and status:
+  envelopes near every face of a three- or four-parameter chart). *Status 2026-11-30: no longer the bottleneck. After the
+  rounds up to atlas-coverage45 the failure (exhaustiveness) claim has full Lean in 520 of 521 regimes and the criterion
+  in 518; the exception in both is the new nig all-free regime (TASK-601). See the
+  [proof completion plan](2026-11-28-proof-completion-plan.md).* Plan and status:
   [proof completion plan](2026-11-28-proof-completion-plan.md).
 
 ## 2026-11-25

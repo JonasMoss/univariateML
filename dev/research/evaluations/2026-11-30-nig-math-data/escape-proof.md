@@ -62,7 +62,7 @@ For $a$ bounded away from zero, (1) bounds (3) by a constant times $h^{(n-3m)/2}
 
 ## The one-third contact value
 
-At $n=3m$ on an extreme $z$, positive limits with $\alpha\to\infty$ require $t$ bounded, $a$ bounded away from zero and the favored orientation. For $a\to a_*>0$ finite and $u=s(z-\mu)/\delta$ tending to a finite value, the limit of $h f(z)$ is
+At $n=3m$ on an extreme $z$, along concentrating sequences ($\delta\to0$, $h=\alpha\delta^2\to0$, $\mu\to z$), positive limits with $\alpha\to\infty$ require $t$ bounded, $a$ bounded away from zero and the favored orientation. (Scope corrected 2026-11-30 after [lean-nig](../2026-11-30-lean-nig-report.md#scope-of-the-written-proof): without the concentrating regime the statement is false, e.g. the centered normal path $\beta=0$, $t=\alpha\to\infty$ keeps a positive likelihood limit, also on samples with a one-third extreme atom. The conclusions of this section are unaffected.) For $a\to a_*>0$ finite and $u=s(z-\mu)/\delta$ tending to a finite value, the limit of $h f(z)$ is
 $$
  M(a_*,u)=\frac{a_*^2}{\pi\sqrt{1+u^2}}K_1(a_*\sqrt{1+u^2})e^{a_*u}.
 $$
