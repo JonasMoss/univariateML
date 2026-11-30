@@ -2944,6 +2944,25 @@
       "historical_validation": ""
     },
     {
+      "family": "nig",
+      "regime": "finite interior",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite coefficients with alpha > abs(beta) and delta > 0.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Fitted covariance has not been implemented or validated.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "st",
       "regime": "unreviewed",
       "target": "Other hypotheses: not reviewed",
@@ -13923,6 +13942,46 @@
       "historical_validation": ""
     },
     {
+      "family": "nig",
+      "regime": "finite interior",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite coefficients with alpha > abs(beta) and delta > 0.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/nig/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Fitted covariance has not been implemented or validated. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "norm",
       "regime": "interior",
       "kind": "covariance",
@@ -18369,6 +18428,15 @@
         "condition": "composition or design free",
         "reason": "all coefficients are integer valued; there is no continuous free inference coordinate",
         "classification": "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
+      }
+    ],
+    "nig": [
+      {
+        "regime": "finite interior",
+        "available": false,
+        "condition": "Finite coefficients with alpha > abs(beta) and delta > 0.",
+        "reason": "Fitted covariance has not been implemented or validated.",
+        "classification": "dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness"
       }
     ],
     "norm": [

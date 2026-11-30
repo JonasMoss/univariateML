@@ -414,6 +414,8 @@ def make(folder, parameter_points=None):
         raise ValueError('gap: no independently validated antiderivative/support route')
     route = module_at(folder/'truth.py')
     if hasattr(route, 'gap'): raise ValueError('gap: '+route.gap)
+    if parameter_points is None and hasattr(route, 'make_curated'):
+        return route.make_curated(folder)
     pts = points(meta, g, route) if parameter_points is None else parameter_points
     result = dict(schema=3, id=folder.name, digits=DIGITS,
                   parameter_names=[p['name'] for p in meta['params']],

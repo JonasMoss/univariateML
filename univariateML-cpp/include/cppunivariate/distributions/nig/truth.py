@@ -1,6 +1,6 @@
 """NIG oracle from positive inverse-Gaussian mixing integrals.
 
-Run this file with PYTHONPATH=dev/validation to regenerate the curated table.
+Run `just dpqr-truth nig` to regenerate the curated table.
 The asymptotic cutoffs are used inside the integration charts to retain
 accuracy below the ordinary probability range.
 """
@@ -246,6 +246,11 @@ def add_central_rows(result):
 
 
 def make_curated(folder):
+    with mp.workdps(60):
+        return curated_table(folder)
+
+
+def curated_table(folder):
     result = dict(schema=3,id='nig',digits=60,
                   parameter_names=['alpha','beta','delta','mu'],
                   parameters=[],normalization=[],values=[],quantiles=[],
@@ -275,7 +280,24 @@ def make_curated(folder):
                 result['quantiles'].append([index,int(lower),int(logp),encode(p),encode(q),
                                            encode(left),encode(right),ambiguous,encode(floor)])
         print(region,flush=True)
-    return add_central_rows(result)
+    add_central_rows(result)
+    golden = json.loads((folder/'golden.json').read_text())
+    names = result['parameter_names']
+    theta = [golden['estimates'][name] for name in names]
+    index = len(result['parameters'])
+    result['parameters'].append(theta)
+    result['normalization'].append(dict(point=index,mass='1.0'))
+    result['sampler_points'][1] = [index]
+    ref = build(dict(zip(names,map(mp.mpf,theta))),None)
+    for x in observations('interior',theta,[-3.,-1.,0.,1.,3.]):
+        v = mp.mpf(x)
+        result['values'].append([index,*map(encode,(v,ref.log_density(v),*ref.tails(v)))])
+    for lower in (True,False):
+        p = .25
+        q = ref.quantile(mp.log(mp.mpf(p)),lower)
+        acceptance = quantile_acceptance(ref,ref.log_density,q,p,lower,False)
+        result['quantiles'].append([index,int(lower),0,*map(encode,(p,q,*acceptance))])
+    return result
 
 
 if __name__=='__main__':

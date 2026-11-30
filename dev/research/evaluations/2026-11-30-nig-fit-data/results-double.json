@@ -1,0 +1,675 @@
+{
+  "seed": 6012,
+  "double_only": true,
+  "normal_cross_tab": {},
+  "cases": {
+    "holds:0": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.500670529315548,
+        "beta": 0.8136196537287644,
+        "delta": 1.1712476658136808,
+        "mu": -0.1581134987843451
+      },
+      "loglik": -547.238437655258,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 23,
+      "seconds": 0.080397082,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -547.2404279920997,
+      "limit_coef": []
+    },
+    "holds:1": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5778678337701141,
+        "delta": 1.0087468458274906,
+        "mu": -0.05955424068126414
+      },
+      "loglik": -547.6402416686276,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 13,
+      "seconds": 0.022869561,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:2": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0876117556464213,
+        "beta": 0.5,
+        "delta": 1.066058276189816,
+        "mu": -0.025295948116517586
+      },
+      "loglik": -547.7097587757651,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 0.039557641,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:3": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0274293865540234,
+        "mu": -0.02569837019832688
+      },
+      "loglik": -547.7449409482352,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 11,
+      "seconds": 0.025348986,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:4": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.071548502926113,
+        "beta": 0.6473255555735251,
+        "delta": 1.0,
+        "mu": -0.08406521104035258
+      },
+      "loglik": -547.5956609188955,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 17,
+      "seconds": 0.026471904,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:5": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5876218114353317,
+        "delta": 1.0,
+        "mu": -0.06248559746352633
+      },
+      "loglik": -547.6462601403219,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 9,
+      "seconds": 0.016777391,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:6": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9664891252064443,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": -0.023741093579939143
+      },
+      "loglik": -547.7964766592584,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 26,
+      "seconds": 0.030700984,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:7": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": -0.02122081199162995
+      },
+      "loglik": -547.8247478131365,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 7,
+      "seconds": 0.016363104,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:8": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0560069153354825,
+        "beta": 0.4659546919940242,
+        "delta": 1.0524599514754847,
+        "mu": 0.0
+      },
+      "loglik": -547.8927098137441,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 12,
+      "seconds": 0.008980077,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:9": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.46284131520969,
+        "delta": 1.0294844386032347,
+        "mu": 0.0
+      },
+      "loglik": -547.905613616156,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.004898568,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:10": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.101604203649924,
+        "beta": 0.5,
+        "delta": 1.0539885327914569,
+        "mu": 0.0
+      },
+      "loglik": -548.006615561852,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 12,
+      "seconds": 0.009975768,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -562.32705755493,
+      "limit_coef": []
+    },
+    "holds:11": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0098440887777158,
+        "mu": 0.0
+      },
+      "loglik": -548.0537851028716,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 5,
+      "seconds": 0.00484534,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:12": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9561560431416,
+        "beta": 0.46529740825799343,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -547.9477773432316,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.006083372,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:13": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.4757262692711596,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -547.9849941582245,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 8.6906e-05,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:14": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9988247452782772,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -548.0655818655105,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.006063652,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:15": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -548.0656199058228,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 7.9499e-05,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "finite_witness": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 0.11751683210181782,
+        "beta": 0.0,
+        "delta": 0.6695129809641555,
+        "mu": 0.0
+      },
+      "loglik": -17.054710065032015,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 0.031250873,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -17.073369923882307,
+      "limit_coef": []
+    },
+    "symmetric_near_normal": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.351697610811286,
+      "iterations": 37,
+      "seconds": 0.000807328,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        1.224744871391589
+      ]
+    },
+    "ig": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -8.844859488169117,
+      "iterations": 79,
+      "seconds": 0.001591633,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -1.6798160498160344,
+        1.808387478387463,
+        5.284034030067549
+      ]
+    },
+    "constant": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 9.6e-08,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_above": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 1.42e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_equal": {
+      "status": "NumericalFailure",
+      "kind": "failure",
+      "reason": "no-convergence",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 0.004146261,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_below": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -13.678624204846598,
+      "iterations": 200,
+      "seconds": 0.002836976,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -0.6565611774586064,
+        2.799418320315749,
+        3.195239024385768
+      ]
+    },
+    "half_above": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 1.24e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "half_equal": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -7.9233883374768235,
+      "iterations": 200,
+      "seconds": 0.013662993,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        2.8462277787214747,
+        3.1795611120548077,
+        34.29358890304409
+      ]
+    },
+    "half_below": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.180932036218273,
+      "iterations": 40,
+      "seconds": 0.000957085,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        1.1952286093343936
+      ]
+    },
+    "three_distinct": {
+      "status": "NumericalFailure",
+      "kind": "failure",
+      "reason": "no-convergence",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 0.000370436,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "ig_reflected": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -18.548920016008353,
+      "iterations": 79,
+      "seconds": 0.001613149,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        17.71926419926414,
+        7.233549913549853,
+        21.1361361202702
+      ]
+    },
+    "small_scale": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.8467849447199048e+149,
+        "beta": 0.0,
+        "delta": 2.0453195513824042e-151,
+        "mu": 0.0
+      },
+      "loglik": 3102.1076024547215,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 0.031486118,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": 3102.0889425958717,
+      "limit_coef": []
+    },
+    "large_scale": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.590064437113003e-152,
+        "beta": 0.0,
+        "delta": 2.191577503752601e+150,
+        "mu": 0.0
+      },
+      "loglik": -3136.2170225847854,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 0.031317401,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -3136.235682443636,
+      "limit_coef": []
+    },
+    "normal_held_mu": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -8.448342855058472,
+      "iterations": 0,
+      "seconds": 1.252e-06,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        2.0
+      ]
+    },
+    "normal_held_beta_mu": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.307067658704387,
+      "iterations": 0,
+      "seconds": 6.51e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        1.4415184401122527,
+        1.3863710134074272
+      ]
+    }
+  }
+}

@@ -1,12 +1,13 @@
 #include "test_support.hpp"
-#include "cppunivariate/distributions/nig/dpqr.hpp"
+#include "cppunivariate/distributions/nig/mle.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
+#include <numeric>
 
 namespace nig = cppunivariate::distributions;
 
 TEST_CASE("nig: d/p/q/r against the mpmath truth table") {
   mltest::check_dpqr_truth("nig",
-    [](double x,const std::vector<double>& p,bool l){return nig::dnig(x,p[0],p[1],p[2],p[3],l);},
+    [](double x,const std::vector<double>& p,bool l){return cppunivariate::distributions::dnig(x,p[0],p[1],p[2],p[3],l);},
     [](double x,const std::vector<double>& p,bool t,bool l){return nig::pnig(x,p[0],p[1],p[2],p[3],t,l);},
     [](double x,const std::vector<double>& p,bool t,bool l){return nig::qnig(x,p[0],p[1],p[2],p[3],t,l);},
     [](nig::StdRng<>& rng,const std::vector<double>& p){return nig::rnig(rng,p[0],p[1],p[2],p[3]);},
@@ -189,4 +190,103 @@ TEST_CASE("nig: near-zero oracle inverses satisfy the strict supplied-scale chec
     ++checked;
   }
   CHECK(checked==24);
+}
+
+
+TEST_CASE("nig: strict contact mass tests use the eligible held location") {
+  const auto status=[](std::vector<double> x,double a=NAN,double b=NAN,double m=NAN) {
+    return cppunivariate::nig_mle(mltest::as_span(x),1e-10,200,a,b,NAN,m).status;
+  };
+  const auto unbounded=cppunivariate::NigStatus::Unbounded;
+  CHECK(status({0,0,0})==unbounded);
+  CHECK(status({0,1})==unbounded);
+  CHECK(status({0,0,1,2,3})==unbounded);
+  CHECK(status({0,0,1,2,3,4})!=unbounded);
+  CHECK(status({0,0,1,2,3,4,5})!=unbounded);
+  CHECK(status({-1,0,0,0,1})==unbounded);
+  CHECK(status({-2,-1,0,0,0,1})!=unbounded);
+  CHECK(status({-2,-1,0,0,0,1,2})!=unbounded);
+  CHECK(status({0,0,1,2,3},NAN,NAN,1)!=unbounded);
+  CHECK(status({0,0,0,1,2},2,NAN,0)==unbounded);
+  CHECK(status({0,0,1,2,3},2,0,0)!=unbounded);
+}
+
+TEST_CASE("nig: held-location normal and two oriented inverse Gaussian limits") {
+  const std::vector<double> balanced{-2,-2,2,2};
+  const auto normal=cppunivariate::nig_mle(mltest::as_span(balanced),1e-10,200,NAN,NAN,NAN,0);
+  REQUIRE(normal.status==cppunivariate::NigStatus::NormalLimit);
+  CHECK(cppunivariate::outcome(normal).certified);
+  CHECK(normal.stop_detail.limit_coef==std::vector<double>{0,2});
+  const std::vector<double> symmetric{-2,-1,-.5,0,.5,1,2};
+  const auto near_normal=cppunivariate::nig_mle(mltest::as_span(symmetric));
+  CHECK(near_normal.status==cppunivariate::NigStatus::NormalLimit);
+  CHECK_FALSE(cppunivariate::outcome(near_normal).certified);
+  const std::vector<double> skew{-1.,-.9,-.2,.1,.3,.7,1.9};
+  for (int sign:{1,-1}) {
+    std::vector<double> x;
+    for (double value:skew) x.push_back(11+4*sign*value);
+    const auto side=cppunivariate::nig_mle(mltest::as_span(x));
+    REQUIRE(side.status==cppunivariate::NigStatus::InvGaussLimit);
+    CHECK_FALSE(cppunivariate::outcome(side).certified);
+    const auto& detail=side.stop_detail;
+    CHECK(detail.limit_model==(sign>0?cppunivariate::StopModel::TranslatedInvGauss:
+                                   cppunivariate::StopModel::ReflectedInvGauss));
+    REQUIRE(detail.limit_coef.size()==3);
+    const double threshold=detail.limit_coef[0], mean=detail.limit_coef[1], shape=detail.limit_coef[2];
+    double ll=0;
+    for (double value:x) {
+      const double y=sign*(value-threshold);
+      REQUIRE(y>0);
+      ll+=nig::dinvgauss(y,mean,shape,true);
+    }
+    CHECK(detail.limit_loglik==doctest::Approx(ll).epsilon(1e-10));
+  }
+}
+
+TEST_CASE("nig: rational finite witness and extreme observation scales") {
+  const std::vector<double> x{-4,-1,-.5,-.2,0,.2,.5,1,4};
+  const auto base=cppunivariate::nig_mle(mltest::as_span(x));
+  REQUIRE(base.status==cppunivariate::NigStatus::Ok);
+  CHECK(base.attainment_proved);
+  CHECK(base.competing_boundary_loglik_upper<base.logLik);
+  CHECK_FALSE(cppunivariate::outcome(base).certified);
+  CHECK_FALSE(cppunivariate::outcome(base).uniqueness_known);
+  for (int exponent:{-500,500}) {
+    std::vector<double> scaled;
+    for (double value:x) scaled.push_back(std::scalbn(value,exponent));
+    const auto fit=cppunivariate::nig_mle(mltest::as_span(scaled));
+    REQUIRE(fit.status==cppunivariate::NigStatus::Ok);
+    CHECK(std::scalbn(fit.alpha,exponent)==doctest::Approx(base.alpha).epsilon(1e-10));
+    CHECK(std::scalbn(fit.delta,-exponent)==doctest::Approx(base.delta).epsilon(1e-10));
+    CHECK(std::abs(fit.logLik-base.logLik+static_cast<double>(x.size())*exponent*std::log(2.))<1e-10);
+  }
+}
+
+TEST_CASE("nig: frozen sample matches independent reference") {
+  const auto g=mltest::load_distribution_golden("nig");
+  const auto r=cppunivariate::nig_mle(mltest::as_span(g.data));
+  REQUIRE(r.status==cppunivariate::NigStatus::Ok);
+  for (const auto& entry:std::vector<std::pair<std::string,double>>{
+      {"alpha",r.alpha},{"beta",r.beta},{"delta",r.delta},{"mu",r.mu}}) {
+    const double expected=g.estimates.at(entry.first);
+    CHECK(std::abs(entry.second-expected)<=1e-10*std::max(1.,std::abs(expected)));
+  }
+  CHECK(r.logLik==doctest::Approx(g.logLik).epsilon(1e-10));
+}
+
+TEST_CASE("nig: inward score differentiates at a held inverse Gaussian threshold") {
+  const std::vector<double> x{-1.,-.9,-.2,.1,.3,.7,1.9};
+  const double average=std::accumulate(x.begin(),x.end(),0.)/x.size();
+  const cppunivariate::nig_fit_detail::SideProfile side{
+      mltest::as_span(x),x.front(),average-x.front(),x.back()-x.front(),0.,1,1};
+  const auto face=cppunivariate::nig_fit_detail::search_side(side,-1.8,0.,0.,200);
+  REQUIRE(face.regular);
+  CHECK(face.inward<0);
+  const double noise=1e-5;
+  const double beta=1/noise, t=face.shape/(2*face.mean*face.mean);
+  const double alpha=std::sqrt(1+2*t*noise)/noise, delta=std::sqrt(face.shape*noise);
+  const double ll=cppunivariate::nig_fit_detail::evaluated_loglik(
+      mltest::as_span(x),{alpha,beta,delta,face.threshold});
+  const double difference=face.mean*(ll/x.size()-face.value)/noise;
+  CHECK(difference==doctest::Approx(face.inward).epsilon(1e-3));
 }

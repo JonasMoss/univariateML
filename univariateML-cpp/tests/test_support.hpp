@@ -118,6 +118,7 @@ constexpr double kGolden_lst = 2e-13;
 constexpr double kGolden_naka = 2e-15;
 constexpr double kGolden_nbinom = 1e-10;
 constexpr double kGolden_nhyper = 2e-16;
+constexpr double kGolden_nig = 1e-10;
 constexpr double kGolden_norm = 2e-14;
 constexpr double kGolden_nsbeta = 2e-15;
 constexpr double kGolden_paralogis = 2e-15;

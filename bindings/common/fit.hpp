@@ -297,6 +297,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::NbinomWindowBoundary:return "unavailable:negative-binomial-window-boundary";
     case cppunivariate::StopModel::TruncatedExp:return "unavailable:truncated-exponential";
     case cppunivariate::StopModel::ReflectedHnorm:return "unavailable:reflected-half-normal";
+    case cppunivariate::StopModel::TranslatedInvGauss:return "unavailable:translated-inverse-gaussian";
+    case cppunivariate::StopModel::ReflectedInvGauss:return "unavailable:reflected-inverse-gaussian";
     case cppunivariate::StopModel::ReflectedHt:return "unavailable:reflected-half-t";
     case cppunivariate::StopModel::Trgamma:return "trgamma";
     case cppunivariate::StopModel::InvTrgamma:return "invtrgamma";
@@ -360,6 +362,8 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="unavailable:reflected-exponential")return {"mu","rate"};
   if(model=="unavailable:truncated-exponential")return {"a","b","rate"};
   if(model=="unavailable:reflected-half-normal")return {"mu","sigma"};
+  if(model=="unavailable:translated-inverse-gaussian" ||
+     model=="unavailable:reflected-inverse-gaussian")return {"threshold","mean_distance","shape"};
   if(model=="unavailable:reflected-half-t")return {"mu","nu","sigma"};
   if(model=="unavailable:unit-gamma")return {"shape","scale","upper"};
   if(model=="unavailable:half-ged")return {"mu","scale","nu"};

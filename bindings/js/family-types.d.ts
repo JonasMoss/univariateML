@@ -60,7 +60,7 @@ export interface GeneratedAPI {
   naka: Family<{shape: number; scale: number}, [shape: number, scale: number], {tol?: number; iterlim?: number}>;
   nbinom: Family<{size: number; prob: number}, [size: number, prob: number], {tol?: number; iterlim?: number}>;
   nhyper: Family<{m: number; N: number; r: number}, [m: number, N: number, r: number], {iterlim?: number}>;
-  nig: Evaluation<[alpha: number, beta: number, delta: number, mu: number]>;
+  nig: Family<{alpha: number; beta: number; delta: number; mu: number}, [alpha: number, beta: number, delta: number, mu: number], {tol?: number; iterlim?: number}>;
   norm: Family<{mean: number; sd: number}, [mean: number, sd: number], Record<string, never>>;
   nsbeta: Family<{shape1: number; shape2: number; min: number; max: number}, [shape1: number, shape2: number, min: number, max: number], {tol?: number; iterlim?: number}>;
   paralogis: Family<{shape: number; scale: number}, [shape: number, scale: number], {tol?: number; iterlim?: number}>;
