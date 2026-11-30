@@ -34,11 +34,11 @@ generic,generic,UnivariateML.BP2.Stieltjes.encard_zeros_le_of_integral_eq_zero,d
     (hs : SignSeparated f a b s) (hm : (∫ y in Icc a b, f y) = 0) :
     (zeros f a b).encard ≤ ((s.length - 1 : ℕ) : ℕ∞)",Compactly supported Lebesgue-integrable real densities. Distinct zeros.,,,
 binom,all free,UnivariateML.BP2.transform_zeros_le_three,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,73,Underdispersion gives at most three distinct real zeros of the forward-difference extension.,"theorem transform_zeros_le_three (x : Fin n → ℕ) (hn : 0 < n)
-    (hv : variance x < mean x) : (transformZeros x).encard ≤ 3",All-free binomial size profile on natural counts.,,,
+    (hv : variance x < mean x) : (transformZeros x).encard ≤ 3",All-free binomial size profile on natural counts.,,,"{""uniqueness"":""partial""}"
 binom,all free,UnivariateML.BP2.transform_zeros_near_mean,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,80,With the maximum at most the mean plus one there are at most two distinct real zeros. At equality there is at most one.,"theorem transform_zeros_near_mean (x : Fin n → ℕ) (hn : 0 < n)
     (hv : variance x < mean x) :
     ((maxCount x : ℝ) ≤ mean x + 1 → (transformZeros x).encard ≤ 2) ∧
-      ((maxCount x : ℝ) = mean x + 1 → (transformZeros x).encard ≤ 1)",All-free binomial size profile on natural counts.,,,
+      ((maxCount x : ℝ) = mean x + 1 → (transformZeros x).encard ≤ 1)",All-free binomial size profile on natural counts.,,,"{""uniqueness"":""partial""}"
 binom,all free,UnivariateML.BP2.increment_at_feasible,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,105,"When the mean lies below the sample maximum, the transform represents every feasible grid increment, including the endpoint increment.","theorem increment_at_feasible (hn : 0 < n) (hv : mean x < maxCount x) {N : ℕ}
     (hN : maxCount x ≤ N) : increment x N = (n : ℝ) * transform x N",All-free binomial size profile on natural counts.,,,
 binom,all free,UnivariateML.BP2.increment_at_most_three_sign_changes,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,150,There is no subsequence of five feasible increments with alternating strict signs.,"theorem increment_at_most_three_sign_changes (x : Fin n → ℕ) (hn : 0 < n)
@@ -50,11 +50,11 @@ binom,all free,UnivariateML.BP2.mem_strictPeaks_iff,dev/lean/UnivariateML/Family
         profile x M < profile x N",All-free binomial size profile on natural counts.,,,
 binom,all free,UnivariateML.BP2.strict_peaks_le_two,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,221,A nonempty sample with positive variance below its mean has at most two strict local maxima on the feasible size grid.,"theorem strict_peaks_le_two (x : Fin n → ℕ) (hn : 0 < n)
     (hv : 0 < variance x) (hu : variance x < mean x) :
-    (strictPeaks x).encard ≤ 2",All-free binomial size profile on natural counts.,,,
+    (strictPeaks x).encard ≤ 2",All-free binomial size profile on natural counts.,,,"{""uniqueness"":""partial""}"
 binom,all free,UnivariateML.BP2.interior_strict_peaks_le_one,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,242,"When the maximum is at most the mean plus one, at most one strict peak can be interior.","theorem interior_strict_peaks_le_one (x : Fin n → ℕ) (hn : 0 < n)
     (hv : 0 < variance x) (hu : variance x < mean x)
     (hm : (maxCount x : ℝ) ≤ mean x + 1) :
-    ({N ∈ strictPeaks x | maxCount x < N} : Set ℕ).encard ≤ 1",All-free binomial size profile on natural counts.,,,
+    ({N ∈ strictPeaks x | maxCount x < N} : Set ℕ).encard ≤ 1",All-free binomial size profile on natural counts.,,,"{""uniqueness"":""partial""}"
 binom,all free,UnivariateML.BP2.maximizing_runs_le_two,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,321,The global maximizing integers form at most two contiguous runs.,"theorem maximizing_runs_le_two (x : Fin n → ℕ) (hn : 0 < n)
     (hv : 0 < variance x) (hu : variance x < mean x) :
-    (maximizingRunStarts x).encard ≤ 2",All-free binomial size profile on natural counts.,,,
+    (maximizingRunStarts x).encard ≤ 2",All-free binomial size profile on natural counts.,,,"{""uniqueness"":""partial""}"

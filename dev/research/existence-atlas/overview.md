@@ -45,7 +45,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 <!-- BEGIN GENERATED ATLAS -->
 
-87 families, 520 regimes.
+88 families, 521 regimes.
 
 ### All three questions proved (376)
 
@@ -438,10 +438,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | betapr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | betapr | shape1 | lean (iff) | lean (exact) | lean (one-sided) |
 | betapr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
-| bhatt | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| bhatt | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| bhatt | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| bhatt | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| bhatt | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| bhatt | mu | lean (iff) | lean (exact) | lean (one-sided) |
+| bhatt | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
+| bhatt | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | bnbinom | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -470,7 +470,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | fpareto | min+shape3 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | scale+shape2+shape3 | lean (iff) | lean (exact) | lean (one-sided) |
 | frechet | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| frechet | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| frechet | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gb2 | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | gb2 | shape1 | lean (iff) | lean (exact) | lean (one-sided) |
 | gb2 | shape3 | lean (iff) | lean (exact) | lean (one-sided) |
@@ -486,10 +486,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | gengamma | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gengamma | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gev | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| gev | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| gev | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| gev | mu | lean (iff) | lean (exact) | lean (one-sided) |
+| gev | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | gpd | mu | lean (iff) | lean (exact) | lean (one-sided) |
-| ht | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| ht | mu | lean (iff) | lean (exact) | lean (one-sided) |
 | ht | mu+sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | ht | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | huber | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -508,10 +508,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invtrgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | lomax | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| lst | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| lst | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | df | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | df+sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| lst | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| lst | mu | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
@@ -535,7 +535,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sged | sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sgomp | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| sgomp | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | skellam | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | slash | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | slash | sigma | lean (iff) | lean (exact) | lean (one-sided) |
@@ -576,6 +576,12 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
+
+### Criterion open (1)
+
+| Family | Held coefficients | Criterion | Failure modes | Cardinality |
+| --- | --- | --- | --- | --- |
+| nig | all free | unproved (open) | unproved (open) | unproved (open) |
 
 <!-- END GENERATED ATLAS -->
 
