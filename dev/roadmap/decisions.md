@@ -6,6 +6,16 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives on the board (`~/boards/univariateML`), not here.
 
+## 2026-11-30
+
+- **NIG scheduled; coefficients `alpha, beta, delta, mu` (Jonas)**. Normal inverse Gaussian, id `nig`,
+  classic Barndorff-Nielsen coefficients as in the literature and the GeneralizedHyperbolic and fBasics R
+  packages: $\alpha>|\beta|$, $\delta>0$ scale, $\mu$ location. Rejected: dimensionless shapes
+  $(\alpha\delta,\beta\delta)$ and $(\zeta,\rho)$ (cleaner for the role schema, unfamiliar to users); the shape
+  triangle stays internal. Order: d/p/q with several independent p/q implementations, the ML mathematics in
+  parallel, then the fitter, then Lean; asymptotics later. Overrides the pause on new families for this one
+  family. Plan: [GH-family entry](2026-11-30-gh-family.md); board TASK-601.
+
 ## 2026-11-28
 
 - **Lean effort per family is bounded; written proofs stand where it stalls (Jonas)**. Every base existence-atlas
