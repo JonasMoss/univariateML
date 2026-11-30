@@ -2214,3 +2214,21 @@ test('folded-normal search reports its certification and cardinality separately'
   assert.throws(() => api.foldnorm.vcov(x, fit),
     error => error.reason === 'uniqueness-undetermined');
 });
+
+test('nig joint domain and log-tail inverse', () => {
+  const params = [2, .5, 1, 0];
+  const x = [.25, 1, 500];
+  const lp = m.pnig(x, params, false, true);
+  assert.ok(lp[2] < -745);
+  const q = m.qnig(lp, params, false, true);
+  x.forEach((value, i) => assert.ok(Math.abs(q[i]/value - 1) < 1e-10));
+  assert.ok(Number.isNaN(m.pnig([0], [1, 1, 1, 0], true, false)[0]));
+});
+
+test('nig accepts a backward-accurate inverse near zero', () => {
+  const params = [2, .5, 1, 0];
+  const lp = -0.460132761607853;
+  const [x] = m.qnig([lp], params, false, true);
+  assert.ok(Number.isFinite(x));
+  assert.ok(Math.abs(m.pnig([x], params, false, true)[0] - lp) <= 1e-12 * Math.abs(lp));
+});
