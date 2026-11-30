@@ -1,0 +1,218 @@
+[
+  {
+    "region": "interior",
+    "x": -500.0,
+    "lower": true,
+    "relative_log_error": 1.9309793835215772e-66
+  },
+  {
+    "region": "interior",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 7.115584476932335e-66
+  },
+  {
+    "region": "interior",
+    "x": 500.0,
+    "lower": false,
+    "relative_log_error": 1.6026974759746077e-66
+  },
+  {
+    "region": "interior reflected",
+    "x": -229.0,
+    "lower": true,
+    "relative_log_error": 1.7254555069472144e-66
+  },
+  {
+    "region": "interior reflected",
+    "x": 1.0,
+    "lower": false,
+    "relative_log_error": 7.115584476932335e-66
+  },
+  {
+    "region": "interior reflected",
+    "x": 231.0,
+    "lower": false,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "near saddle",
+    "x": 0.749999999,
+    "lower": false,
+    "relative_log_error": 6.576343121553598e-61
+  },
+  {
+    "region": "near saddle",
+    "x": 0.75,
+    "lower": false,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "near saddle",
+    "x": 0.750000001,
+    "lower": false,
+    "relative_log_error": 1.0476784495476958e-65
+  },
+  {
+    "region": "normal",
+    "x": 0.5768539465981046,
+    "lower": true,
+    "relative_log_error": 2.4164260426504236e-65
+  },
+  {
+    "region": "normal",
+    "x": 0.5773502691896257,
+    "lower": false,
+    "relative_log_error": 4.348372190471225e-61
+  },
+  {
+    "region": "normal",
+    "x": 0.5778465917811468,
+    "lower": false,
+    "relative_log_error": 3.626188441022888e-65
+  },
+  {
+    "region": "Cauchy",
+    "x": -10000000000.0,
+    "lower": true,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "Cauchy",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 4.6126833885515444e-39
+  },
+  {
+    "region": "Cauchy",
+    "x": 10000000000.0,
+    "lower": false,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "shifted IG",
+    "x": 9082197.11712732,
+    "lower": true,
+    "relative_log_error": 1.1709787241464262e-65
+  },
+  {
+    "region": "shifted IG",
+    "x": 110643811.52932207,
+    "lower": false,
+    "relative_log_error": 7.874020477717361e-66
+  },
+  {
+    "region": "shifted IG",
+    "x": 1478171097424.3357,
+    "lower": false,
+    "relative_log_error": 3.522357726575705e-66
+  },
+  {
+    "region": "skew-Cauchy",
+    "x": -500.0,
+    "lower": true,
+    "relative_log_error": 1.2022847871320878e-66
+  },
+  {
+    "region": "skew-Cauchy",
+    "x": 10000.0,
+    "lower": false,
+    "relative_log_error": 4.741517649001438e-41
+  },
+  {
+    "region": "skew-Cauchy",
+    "x": 1e+18,
+    "lower": false,
+    "relative_log_error": 6.635059420801921e-66
+  },
+  {
+    "region": "skew-Cauchy reflected",
+    "x": -1e+18,
+    "lower": true,
+    "relative_log_error": 6.635059420801921e-66
+  },
+  {
+    "region": "skew-Cauchy reflected",
+    "x": -1.0,
+    "lower": false,
+    "relative_log_error": 1.0501871304138876e-65
+  },
+  {
+    "region": "skew-Cauchy reflected",
+    "x": 500.0,
+    "lower": false,
+    "relative_log_error": 1.2022847871320878e-66
+  },
+  {
+    "region": "tiny scale",
+    "x": -2.3e-278,
+    "lower": true,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "tiny scale",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 7.115584476932335e-66
+  },
+  {
+    "region": "tiny scale",
+    "x": 2.3e-278,
+    "lower": false,
+    "relative_log_error": 1.725455506947214e-66
+  },
+  {
+    "region": "huge scale",
+    "x": -2.3e+282,
+    "lower": true,
+    "relative_log_error": 2.0858083015451304e-66
+  },
+  {
+    "region": "huge scale",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 7.115584476932335e-66
+  },
+  {
+    "region": "huge scale",
+    "x": 2.3e+282,
+    "lower": false,
+    "relative_log_error": 1.7254555069472144e-66
+  },
+  {
+    "region": "overflowed shape",
+    "x": -40.0,
+    "lower": true,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "overflowed shape",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "overflowed shape",
+    "x": 40.0,
+    "lower": false,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "underflowed shape",
+    "x": -1e-200,
+    "lower": true,
+    "relative_log_error": 1.31311112555799e-66
+  },
+  {
+    "region": "underflowed shape",
+    "x": 0.0,
+    "lower": true,
+    "relative_log_error": 0.0
+  },
+  {
+    "region": "underflowed shape",
+    "x": 1e-200,
+    "lower": false,
+    "relative_log_error": 1.31311112555799e-66
+  }
+]

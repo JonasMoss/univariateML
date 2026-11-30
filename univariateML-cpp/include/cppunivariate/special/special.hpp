@@ -21,6 +21,7 @@
 #include <boost/math/special_functions/digamma.hpp>
 #include <boost/math/special_functions/polygamma.hpp>
 #include <boost/math/special_functions/expint.hpp>
+#include <boost/math/special_functions/bessel.hpp>
 #include <boost/math/special_functions/trigamma.hpp>
 #include <boost/math/distributions/beta.hpp>
 #include <boost/math/distributions/binomial.hpp>
@@ -49,6 +50,12 @@ typedef boost::math::policies::policy<
     boost::math::policies::indeterminate_result_error<boost::math::policies::ignore_error>,
     boost::math::policies::discrete_quantile<
         boost::math::policies::integer_round_up>> NoThrowPolicy;
+
+template <typename Real>
+inline Real bessel_k01_unscaled(int order, Real z) {
+  // Real order selects Boost's dedicated K0/K1 kernels.
+  return boost::math::cyl_bessel_k(Real(order),z,NoThrowPolicy{});
+}
 
 inline double ibeta(double a,double b,double x) { return boost::math::ibeta(a,b,x,NoThrowPolicy{}); }
 inline double ibetac(double a,double b,double x) { return boost::math::ibetac(a,b,x,NoThrowPolicy{}); }

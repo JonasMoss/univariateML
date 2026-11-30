@@ -1,0 +1,1692 @@
+{
+  "bessel": {
+    "K0 scaled": {
+      "count": 2745,
+      "max_ulp": 2.1892232419075706,
+      "z": 9.999999999999972e-06
+    },
+    "K1 log": {
+      "count": 81,
+      "max_ulp": 0
+    },
+    "K1 scaled": {
+      "count": 2664,
+      "max_ulp": 2.6022435907957115,
+      "z": 0.9332543007969905
+    }
+  },
+  "table": [
+    {
+      "region": "interior",
+      "route": "shipped",
+      "values": 22,
+      "failures": 0,
+      "small_values": 11,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 6.851404384280732e-16,
+      "max_scaled_complement_log": 1.7984293731260517e-13,
+      "median_us": 75.46187499999999
+    },
+    {
+      "region": "interior",
+      "route": "density",
+      "values": 22,
+      "failures": 0,
+      "small_values": 11,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 6.851404384280732e-16,
+      "max_scaled_complement_log": 1.7984293731260517e-13,
+      "median_us": 83.9410625
+    },
+    {
+      "region": "interior",
+      "route": "IG mixture",
+      "values": 22,
+      "failures": 0,
+      "small_values": 11,
+      "max_relative_probability": 1.4210854715202105e-14,
+      "max_scaled_log": 3.0965661556173277e-16,
+      "max_scaled_complement_log": 2.849788068802847e-14,
+      "median_us": 217.12787500000002
+    },
+    {
+      "region": "interior",
+      "route": "Temme",
+      "values": 22,
+      "failures": 0,
+      "small_values": 11,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 8.874187403607864e-16,
+      "max_scaled_complement_log": 1.7984293731260517e-13,
+      "median_us": 32.246812500000004
+    },
+    {
+      "region": "interior",
+      "route": "Temme asymptotic",
+      "values": 22,
+      "failures": 16,
+      "small_values": 3,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 6.851404384280732e-16,
+      "max_scaled_complement_log": 1.7984293731260517e-13,
+      "median_us": 0.9441875
+    },
+    {
+      "region": "interior reflected",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 4.841771613206355e-16,
+      "max_scaled_complement_log": 2.1781561093623648e-13,
+      "median_us": 66.1138125
+    },
+    {
+      "region": "interior reflected",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 4.841771613206355e-16,
+      "max_scaled_complement_log": 2.1781561093623648e-13,
+      "median_us": 75.5940625
+    },
+    {
+      "region": "interior reflected",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.136868377216225e-13,
+      "max_scaled_log": 3.661043631808937e-16,
+      "max_scaled_complement_log": 1.0392509541402131e-13,
+      "median_us": 195.0985
+    },
+    {
+      "region": "interior reflected",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 8.874187403607864e-16,
+      "max_scaled_complement_log": 3.3152817252794813e-13,
+      "median_us": 32.249812500000004
+    },
+    {
+      "region": "interior reflected",
+      "route": "Temme asymptotic",
+      "values": 14,
+      "failures": 10,
+      "small_values": 2,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 7.80393535453849e-16,
+      "max_scaled_complement_log": 3.3152817252794813e-13,
+      "median_us": 0.9315
+    },
+    {
+      "region": "near saddle",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "small_values": 3,
+      "max_relative_probability": 2.220446049250313e-16,
+      "max_scaled_log": 2.4498940336342603e-16,
+      "max_scaled_complement_log": 2.1453072306840465e-16,
+      "median_us": 141.18312500000002
+    },
+    {
+      "region": "near saddle",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "small_values": 3,
+      "max_relative_probability": 2.220446049250313e-16,
+      "max_scaled_log": 2.4498940336342603e-16,
+      "max_scaled_complement_log": 2.1453072306840465e-16,
+      "median_us": 140.203125
+    },
+    {
+      "region": "near saddle",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "small_values": 3,
+      "max_relative_probability": 2.220446049250313e-16,
+      "max_scaled_log": 2.4498940336342603e-16,
+      "max_scaled_complement_log": 4.290614461368093e-16,
+      "median_us": 154.25375
+    },
+    {
+      "region": "near saddle",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "small_values": 3,
+      "max_relative_probability": 3.330669073875469e-16,
+      "max_scaled_log": 3.674841054318158e-16,
+      "max_scaled_complement_log": 4.290614461368093e-16,
+      "median_us": 43.4151875
+    },
+    {
+      "region": "near saddle",
+      "route": "Temme asymptotic",
+      "values": 6,
+      "failures": 6,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.9895196601284784e-13,
+      "max_scaled_log": 2.638409180446942e-15,
+      "max_scaled_complement_log": 1.9360452090970074e-13,
+      "median_us": 74.369125
+    },
+    {
+      "region": "normal",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.9895196601284784e-13,
+      "max_scaled_log": 2.638409180446942e-15,
+      "max_scaled_complement_log": 1.9360452090970074e-13,
+      "median_us": 91.71437499999999
+    },
+    {
+      "region": "normal",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 5.583267181763063e-11,
+      "max_scaled_log": 3.152129897984682e-11,
+      "max_scaled_complement_log": 5.58696182827802e-11,
+      "median_us": 389.4184375
+    },
+    {
+      "region": "normal",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.9895196601284784e-13,
+      "max_scaled_log": 2.638409180446942e-15,
+      "max_scaled_complement_log": 1.9360452090970074e-13,
+      "median_us": 32.246187500000005
+    },
+    {
+      "region": "normal",
+      "route": "Temme asymptotic",
+      "values": 14,
+      "failures": 10,
+      "small_values": 2,
+      "max_relative_probability": null,
+      "max_scaled_log": 2.542759644832292e-15,
+      "max_scaled_complement_log": 0.0,
+      "median_us": 1.022375
+    },
+    {
+      "region": "Cauchy",
+      "route": "shipped",
+      "values": 18,
+      "failures": 0,
+      "small_values": 9,
+      "max_relative_probability": 8.526512829121566e-14,
+      "max_scaled_log": 5.822596836126746e-16,
+      "max_scaled_complement_log": 9.597611610446096e-14,
+      "median_us": 121.6075625
+    },
+    {
+      "region": "Cauchy",
+      "route": "density",
+      "values": 18,
+      "failures": 0,
+      "small_values": 9,
+      "max_relative_probability": 8.526512829121566e-14,
+      "max_scaled_log": 5.822596836126746e-16,
+      "max_scaled_complement_log": 9.597611610446096e-14,
+      "median_us": 121.3086875
+    },
+    {
+      "region": "Cauchy",
+      "route": "IG mixture",
+      "values": 18,
+      "failures": 0,
+      "small_values": 9,
+      "max_relative_probability": 4.26325641456051e-14,
+      "max_scaled_log": 4.324625632789689e-15,
+      "max_scaled_complement_log": 1.1840055305026353e-14,
+      "median_us": 202.05181249999998
+    },
+    {
+      "region": "Cauchy",
+      "route": "Temme",
+      "values": 18,
+      "failures": 0,
+      "small_values": 9,
+      "max_relative_probability": 8.526512829121566e-14,
+      "max_scaled_log": 5.822596836126746e-16,
+      "max_scaled_complement_log": 9.597611610446096e-14,
+      "median_us": 33.430125000000004
+    },
+    {
+      "region": "Cauchy",
+      "route": "Temme asymptotic",
+      "values": 18,
+      "failures": 18,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "values": 12,
+      "failures": 0,
+      "small_values": 6,
+      "max_relative_probability": 8.881784197001213e-15,
+      "max_scaled_log": 4.771635058658123e-15,
+      "max_scaled_complement_log": 9.66536304108531e-15,
+      "median_us": 80.7403125
+    },
+    {
+      "region": "shifted IG",
+      "route": "density",
+      "values": 12,
+      "failures": 0,
+      "small_values": 6,
+      "max_relative_probability": 8.881784197001213e-15,
+      "max_scaled_log": 4.771635058658123e-15,
+      "max_scaled_complement_log": 9.66536304108531e-15,
+      "median_us": 81.134375
+    },
+    {
+      "region": "shifted IG",
+      "route": "IG mixture",
+      "values": 12,
+      "failures": 0,
+      "small_values": 6,
+      "max_relative_probability": 2.220446049250313e-16,
+      "max_scaled_log": 4.942014321269328e-16,
+      "max_scaled_complement_log": 4.939242246313311e-16,
+      "median_us": 403.51937499999997
+    },
+    {
+      "region": "shifted IG",
+      "route": "Temme",
+      "values": 12,
+      "failures": 0,
+      "small_values": 6,
+      "max_relative_probability": 4.884981308350677e-15,
+      "max_scaled_log": 3.90474966693815e-15,
+      "max_scaled_complement_log": 5.927090695575972e-15,
+      "median_us": 32.675312500000004
+    },
+    {
+      "region": "shifted IG",
+      "route": "Temme asymptotic",
+      "values": 12,
+      "failures": 10,
+      "small_values": 1,
+      "max_relative_probability": null,
+      "max_scaled_log": 2.6357409713436415e-15,
+      "max_scaled_complement_log": 0.0,
+      "median_us": 2.6374375
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "values": 16,
+      "failures": 0,
+      "small_values": 8,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 2.161069096530065e-15,
+      "max_scaled_complement_log": 2.9399300162402394e-13,
+      "median_us": 77.4609375
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "density",
+      "values": 16,
+      "failures": 0,
+      "small_values": 8,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 2.161069096530065e-15,
+      "max_scaled_complement_log": 2.9399300162402394e-13,
+      "median_us": 88.29775
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "IG mixture",
+      "values": 16,
+      "failures": 0,
+      "small_values": 8,
+      "max_relative_probability": 2.842170943039997e-13,
+      "max_scaled_log": 2.0687253775551663e-15,
+      "max_scaled_complement_log": 3.025870378844121e-13,
+      "median_us": 331.7869375
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "Temme",
+      "values": 16,
+      "failures": 0,
+      "small_values": 8,
+      "max_relative_probability": 1.0516032489243953e-12,
+      "max_scaled_log": 1.1144211079029903e-13,
+      "max_scaled_complement_log": 1.0510518043704698e-12,
+      "median_us": 31.967937499999998
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "Temme asymptotic",
+      "values": 16,
+      "failures": 14,
+      "small_values": 1,
+      "max_relative_probability": null,
+      "max_scaled_log": 1.0121133225205914e-15,
+      "max_scaled_complement_log": 0.0,
+      "median_us": 0.9245
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 2.161069096530065e-15,
+      "max_scaled_complement_log": 2.9399300162402394e-13,
+      "median_us": 73.671
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 2.161069096530065e-15,
+      "max_scaled_complement_log": 2.9399300162402394e-13,
+      "median_us": 82.1765
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.842170943039997e-13,
+      "max_scaled_log": 2.0687253775551663e-15,
+      "max_scaled_complement_log": 3.025870378844121e-13,
+      "median_us": 233.6915625
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.0516032489243953e-12,
+      "max_scaled_log": 1.1144211079029903e-13,
+      "max_scaled_complement_log": 1.0510518043704698e-12,
+      "median_us": 31.426187499999997
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "Temme asymptotic",
+      "values": 14,
+      "failures": 12,
+      "small_values": 1,
+      "max_relative_probability": null,
+      "max_scaled_log": 1.0121133225205914e-15,
+      "max_scaled_complement_log": 0.0,
+      "median_us": 0.930375
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 4.841771613206355e-16,
+      "max_scaled_complement_log": 2.4397483872025163e-13,
+      "median_us": 63.8130625
+    },
+    {
+      "region": "tiny scale",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.273736754432579e-13,
+      "max_scaled_log": 4.841771613206355e-16,
+      "max_scaled_complement_log": 2.4397483872025163e-13,
+      "median_us": 72.20893749999999
+    },
+    {
+      "region": "tiny scale",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.136868377216225e-13,
+      "max_scaled_log": 3.0965661556173277e-16,
+      "max_scaled_complement_log": 1.3008432319803352e-13,
+      "median_us": 148.7516875
+    },
+    {
+      "region": "tiny scale",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 7.80393535453849e-16,
+      "max_scaled_complement_log": 3.576874003119663e-13,
+      "median_us": 30.8245
+    },
+    {
+      "region": "tiny scale",
+      "route": "Temme asymptotic",
+      "values": 14,
+      "failures": 10,
+      "small_values": 2,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 7.80393535453849e-16,
+      "max_scaled_complement_log": 3.576874003119663e-13,
+      "median_us": 0.8961874999999999
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 8.069619355343927e-16,
+      "max_scaled_complement_log": 3.6814745067815713e-13,
+      "median_us": 63.1130625
+    },
+    {
+      "region": "huge scale",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 2.8421709430408046e-13,
+      "max_scaled_log": 8.069619355343927e-16,
+      "max_scaled_complement_log": 3.6814745067815713e-13,
+      "median_us": 71.77087499999999
+    },
+    {
+      "region": "huge scale",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 1.136868377216225e-13,
+      "max_scaled_log": 3.2278477421375705e-16,
+      "max_scaled_complement_log": 8.203676196209381e-14,
+      "median_us": 148.962
+    },
+    {
+      "region": "huge scale",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "small_values": 7,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 8.069619355343927e-16,
+      "max_scaled_complement_log": 3.6814745067815713e-13,
+      "median_us": 30.8205625
+    },
+    {
+      "region": "huge scale",
+      "route": "Temme asymptotic",
+      "values": 14,
+      "failures": 10,
+      "small_values": 2,
+      "max_relative_probability": 4.547473508865675e-13,
+      "max_scaled_log": 8.069619355343927e-16,
+      "max_scaled_complement_log": 3.6814745067815713e-13,
+      "median_us": 0.894625
+    },
+    {
+      "region": "overflowed shape",
+      "route": "shipped",
+      "values": 10,
+      "failures": 0,
+      "small_values": 5,
+      "max_relative_probability": 5.826450433234519e-13,
+      "max_scaled_log": 8.817632931379307e-14,
+      "max_scaled_complement_log": 5.823891715975987e-13,
+      "median_us": 1.452
+    },
+    {
+      "region": "overflowed shape",
+      "route": "density",
+      "values": 10,
+      "failures": 0,
+      "small_values": 5,
+      "max_relative_probability": 5.826450433234519e-13,
+      "max_scaled_log": 8.817632931379307e-14,
+      "max_scaled_complement_log": 5.823891715975987e-13,
+      "median_us": 83.930125
+    },
+    {
+      "region": "overflowed shape",
+      "route": "IG mixture",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "overflowed shape",
+      "route": "Temme",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "overflowed shape",
+      "route": "Temme asymptotic",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "underflowed shape",
+      "route": "shipped",
+      "values": 10,
+      "failures": 0,
+      "small_values": 5,
+      "max_relative_probability": 2.8421709430403604e-14,
+      "max_scaled_log": 1.9488635394974115e-16,
+      "max_scaled_complement_log": 2.3919538294047077e-15,
+      "median_us": 183.46275
+    },
+    {
+      "region": "underflowed shape",
+      "route": "density",
+      "values": 10,
+      "failures": 0,
+      "small_values": 5,
+      "max_relative_probability": 2.8421709430403604e-14,
+      "max_scaled_log": 1.9488635394974115e-16,
+      "max_scaled_complement_log": 2.3919538294047077e-15,
+      "median_us": 183.86393750000002
+    },
+    {
+      "region": "underflowed shape",
+      "route": "IG mixture",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "underflowed shape",
+      "route": "Temme",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    },
+    {
+      "region": "underflowed shape",
+      "route": "Temme asymptotic",
+      "values": 10,
+      "failures": 10,
+      "small_values": 0,
+      "max_relative_probability": null,
+      "max_scaled_log": null,
+      "max_scaled_complement_log": null,
+      "median_us": null
+    }
+  ],
+  "inverse_table": [
+    {
+      "region": "interior",
+      "route": "shipped",
+      "values": 14,
+      "failures": 0,
+      "max_relative_x": 1.8004112661867413e-12,
+      "median_us": 3434.0605
+    },
+    {
+      "region": "interior",
+      "route": "density",
+      "values": 14,
+      "failures": 0,
+      "max_relative_x": 1.3937085424292085e-12,
+      "median_us": 3677.167
+    },
+    {
+      "region": "interior",
+      "route": "IG mixture",
+      "values": 14,
+      "failures": 0,
+      "max_relative_x": 1.3937085424292085e-12,
+      "median_us": 9324.268
+    },
+    {
+      "region": "interior",
+      "route": "Temme",
+      "values": 14,
+      "failures": 0,
+      "max_relative_x": 1.3937085424292085e-12,
+      "median_us": 1315.577
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.4635277697873605e-12,
+      "median_us": 1752.4904999999999
+    },
+    {
+      "region": "normal",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.340285564036413e-12,
+      "median_us": 3075.1565
+    },
+    {
+      "region": "normal",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.340285564036413e-12,
+      "median_us": 13772.205
+    },
+    {
+      "region": "normal",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.340285564036413e-12,
+      "median_us": 907.154
+    },
+    {
+      "region": "Cauchy",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.8371301589533726e-12,
+      "median_us": 5544.6455000000005
+    },
+    {
+      "region": "Cauchy",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1255333085594302e-12,
+      "median_us": 6355.2785
+    },
+    {
+      "region": "Cauchy",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1255333085594302e-12,
+      "median_us": 15317.831
+    },
+    {
+      "region": "Cauchy",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1255333085594302e-12,
+      "median_us": 1385.9285
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.951695839461098e-12,
+      "median_us": 3118.3655
+    },
+    {
+      "region": "shifted IG",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.260784339421541e-12,
+      "median_us": 4533.7115
+    },
+    {
+      "region": "shifted IG",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.260784339421541e-12,
+      "median_us": 27448.134
+    },
+    {
+      "region": "shifted IG",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.260784339421541e-12,
+      "median_us": 1508.6309999999999
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.6555780397913612e-12,
+      "median_us": 7908.1775
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1485788750179836e-12,
+      "median_us": 9709.4245
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1485788750179836e-12,
+      "median_us": 12600.966499999999
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.1485788750179836e-12,
+      "median_us": 1339.719
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.7118128491041585e-12,
+      "median_us": 3492.5715
+    },
+    {
+      "region": "tiny scale",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0459077197612425e-12,
+      "median_us": 3578.76
+    },
+    {
+      "region": "tiny scale",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0459077197612425e-12,
+      "median_us": 8290.2675
+    },
+    {
+      "region": "tiny scale",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0459077197612425e-12,
+      "median_us": 1299.2135
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.7121534959395353e-12,
+      "median_us": 3435.8305
+    },
+    {
+      "region": "huge scale",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0462224951465563e-12,
+      "median_us": 3590.7185
+    },
+    {
+      "region": "huge scale",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0462224951465563e-12,
+      "median_us": 8281.744
+    },
+    {
+      "region": "huge scale",
+      "route": "Temme",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.0462224951465563e-12,
+      "median_us": 1299.198
+    },
+    {
+      "region": "overflowed shape",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.2369833681879604e-12,
+      "median_us": 2903.884
+    },
+    {
+      "region": "overflowed shape",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 9.010143964549515e-13,
+      "median_us": 80486.50700000001
+    },
+    {
+      "region": "overflowed shape",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 6,
+      "max_relative_x": null,
+      "median_us": null
+    },
+    {
+      "region": "overflowed shape",
+      "route": "Temme",
+      "values": 6,
+      "failures": 6,
+      "max_relative_x": null,
+      "median_us": null
+    },
+    {
+      "region": "underflowed shape",
+      "route": "shipped",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.7952415953408542e-12,
+      "median_us": 1364.7235
+    },
+    {
+      "region": "underflowed shape",
+      "route": "density",
+      "values": 6,
+      "failures": 0,
+      "max_relative_x": 1.8191140479892134e-12,
+      "median_us": 3184.8500000000004
+    },
+    {
+      "region": "underflowed shape",
+      "route": "IG mixture",
+      "values": 6,
+      "failures": 6,
+      "max_relative_x": null,
+      "median_us": null
+    },
+    {
+      "region": "underflowed shape",
+      "route": "Temme",
+      "values": 6,
+      "failures": 6,
+      "max_relative_x": null,
+      "median_us": null
+    }
+  ],
+  "density_table": [
+    {
+      "region": "interior",
+      "scaled_log_error": 6.870468665181812e-16,
+      "x": -130.0
+    },
+    {
+      "region": "interior reflected",
+      "scaled_log_error": 3.9081304176511594e-16,
+      "x": 231.0
+    },
+    {
+      "region": "near saddle",
+      "scaled_log_error": 1.1102230246251565e-16,
+      "x": 0.750000001
+    },
+    {
+      "region": "normal",
+      "scaled_log_error": 3.113521021952091e-15,
+      "x": 0.5774991659670821
+    },
+    {
+      "region": "Cauchy",
+      "scaled_log_error": 6.904157199566599e-16,
+      "x": -10000000000.0
+    },
+    {
+      "region": "shifted IG",
+      "scaled_log_error": 2.4623513054007197e-15,
+      "x": 1478171097424.3357
+    },
+    {
+      "region": "skew-Cauchy",
+      "scaled_log_error": 1.7956288495138836e-15,
+      "x": 1e+18
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "scaled_log_error": 1.7956288495138836e-15,
+      "x": -1e+18
+    },
+    {
+      "region": "tiny scale",
+      "scaled_log_error": 3.500361473876521e-15,
+      "x": -2.3e-278
+    },
+    {
+      "region": "huge scale",
+      "scaled_log_error": 5.704190381276908e-16,
+      "x": 2.3e+282
+    },
+    {
+      "region": "overflowed shape",
+      "scaled_log_error": 9.162158484915546e-14,
+      "x": 3.0
+    },
+    {
+      "region": "underflowed shape",
+      "scaled_log_error": 1.6540400289803397e-16,
+      "x": 3e-300
+    }
+  ],
+  "pairwise_table": [
+    {
+      "region": "interior",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 11,
+      "max_relative_log": 1.4991007905811166e-16
+    },
+    {
+      "region": "interior",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 11,
+      "max_relative_log": 7.220577647820505e-16
+    },
+    {
+      "region": "interior",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 11,
+      "max_relative_log": 6.655640552705898e-16
+    },
+    {
+      "region": "interior",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 3,
+      "max_relative_log": 1.806162899628162e-16
+    },
+    {
+      "region": "interior",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 11,
+      "max_relative_log": 7.220577647820505e-16
+    },
+    {
+      "region": "interior",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 11,
+      "max_relative_log": 6.655640552705898e-16
+    },
+    {
+      "region": "interior",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 3,
+      "max_relative_log": 1.806162899628162e-16
+    },
+    {
+      "region": "interior",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 11,
+      "max_relative_log": 8.874187403607864e-16
+    },
+    {
+      "region": "interior",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 3,
+      "max_relative_log": 6.851404384280732e-16
+    },
+    {
+      "region": "interior",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 3,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "interior reflected",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 7,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "interior reflected",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 6.655640552705898e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 6.655640552705898e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 8.874187403607864e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "interior reflected",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "near saddle",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 3,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "near saddle",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 3,
+      "max_relative_log": 2.4498940310564147e-16
+    },
+    {
+      "region": "near saddle",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 3,
+      "max_relative_log": 2.4498940362121054e-16
+    },
+    {
+      "region": "near saddle",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 3,
+      "max_relative_log": 2.4498940310564147e-16
+    },
+    {
+      "region": "near saddle",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 3,
+      "max_relative_log": 2.4498940362121054e-16
+    },
+    {
+      "region": "near saddle",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 3,
+      "max_relative_log": 2.4498940362121054e-16
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 7,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 3.152001761320774e-11
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.2034165977140846e-16
+    },
+    {
+      "region": "normal",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "normal",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 3.152001761320774e-11
+    },
+    {
+      "region": "normal",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.2034165977140846e-16
+    },
+    {
+      "region": "normal",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "normal",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.1520337954867507e-11
+    },
+    {
+      "region": "normal",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 1.598383591697724e-13
+    },
+    {
+      "region": "normal",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "Cauchy",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 9,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "Cauchy",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 9,
+      "max_relative_log": 4.164454313056738e-15
+    },
+    {
+      "region": "Cauchy",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 9,
+      "max_relative_log": 1.7292040207464742e-16
+    },
+    {
+      "region": "Cauchy",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 9,
+      "max_relative_log": 4.164454313056738e-15
+    },
+    {
+      "region": "Cauchy",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 9,
+      "max_relative_log": 1.7292040207464742e-16
+    },
+    {
+      "region": "Cauchy",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 9,
+      "max_relative_log": 4.164454313056738e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 6,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 6,
+      "max_relative_log": 4.498970198163373e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 6,
+      "max_relative_log": 2.1298634546935366e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 6,
+      "max_relative_log": 4.498970198163373e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 6,
+      "max_relative_log": 2.1298634546935366e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 6,
+      "max_relative_log": 4.082238288162611e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "shifted IG",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "shifted IG",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 2.1415395392167086e-15
+    },
+    {
+      "region": "shifted IG",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 8,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 8,
+      "max_relative_log": 4.1374507551103325e-15
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 8,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 8,
+      "max_relative_log": 4.1374507551103325e-15
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 8,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 8,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 8.996562866849702e-16
+    },
+    {
+      "region": "skew-Cauchy",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 7,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 4.1374507551103325e-15
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 4.1374507551103325e-15
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 1.1125386398153163e-13
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 8.996562866849702e-16
+    },
+    {
+      "region": "skew-Cauchy reflected",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 1,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 7,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 6.45569548427514e-16
+    },
+    {
+      "region": "tiny scale",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 7,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 1.1297467097481497e-15
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "huge scale",
+      "route": "shipped",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "huge scale",
+      "route": "density",
+      "other": "IG mixture",
+      "common_rows": 7,
+      "max_relative_log": 1.1297467097481497e-15
+    },
+    {
+      "region": "huge scale",
+      "route": "density",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "huge scale",
+      "route": "density",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 3.901967677269245e-16
+    },
+    {
+      "region": "huge scale",
+      "route": "IG mixture",
+      "other": "Temme",
+      "common_rows": 7,
+      "max_relative_log": 1.1297467097481497e-15
+    },
+    {
+      "region": "huge scale",
+      "route": "IG mixture",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 1.1297467097481497e-15
+    },
+    {
+      "region": "huge scale",
+      "route": "Temme",
+      "other": "Temme asymptotic",
+      "common_rows": 2,
+      "max_relative_log": 0.0
+    },
+    {
+      "region": "overflowed shape",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 5,
+      "max_relative_log": 8.40899457251416e-14
+    },
+    {
+      "region": "underflowed shape",
+      "route": "shipped",
+      "other": "density",
+      "common_rows": 5,
+      "max_relative_log": 0.0
+    }
+  ]
+}
