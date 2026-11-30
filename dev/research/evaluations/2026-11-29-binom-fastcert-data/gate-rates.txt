@@ -1,0 +1,6 @@
+bench  n=   26 one-zero gate=   18  m<=mean+1=    7  of which (no gate, Delta(m)>0)=    5  certificate by gate=   23
+bin    n= 1359 one-zero gate= 1340  m<=mean+1=  255  of which (no gate, Delta(m)>0)=    0  certificate by gate= 1340
+hard   n=   47 one-zero gate=    0  m<=mean+1=   47  of which (no gate, Delta(m)>0)=   28  certificate by gate=   28
+three  n=  180 one-zero gate=  131  m<=mean+1=    7  of which (no gate, Delta(m)>0)=    3  certificate by gate=  134
+top    n=  240 one-zero gate=  176  m<=mean+1=  203  of which (no gate, Delta(m)>0)=   53  certificate by gate=  229
+two    n=  400 one-zero gate=   20  m<=mean+1=  400  of which (no gate, Delta(m)>0)=   35  certificate by gate=   55

@@ -1,0 +1,468 @@
+{
+ "cert": {
+  "groups": {
+   "tiny": {
+    "histograms": 4950,
+    "reference_closed": 4950,
+    "reference_ties": 0,
+    "native_complete": 2001,
+    "native_verified": 2001,
+    "double_complete": 2001,
+    "double_verified": 2001,
+    "native_decline": 2949,
+    "double_decline": 2949
+   },
+   "bench": {
+    "histograms": 26,
+    "reference_closed": 26,
+    "reference_ties": 0,
+    "native_complete": 26,
+    "native_verified": 26,
+    "double_complete": 26,
+    "double_verified": 26
+   },
+   "stress": {
+    "histograms": 2226,
+    "reference_closed": 2226,
+    "reference_ties": 0,
+    "native_complete": 2226,
+    "native_verified": 2226,
+    "double_complete": 2226,
+    "double_verified": 2226
+   },
+   "limit": {
+    "histograms": 8,
+    "reference_closed": 8,
+    "reference_ties": 0,
+    "native_complete": 6,
+    "native_verified": 6,
+    "double_decline": 4,
+    "native_decline": 2,
+    "double_complete": 4,
+    "double_verified": 4
+   },
+   "map": {
+    "histograms": 17578,
+    "reference_closed": 17578,
+    "reference_ties": 0,
+    "native_complete": 17578,
+    "native_verified": 17578,
+    "double_complete": 17578,
+    "double_verified": 17578
+   },
+   "tie": {
+    "histograms": 63,
+    "reference_closed": 63,
+    "reference_ties": 0,
+    "native_complete": 56,
+    "native_verified": 56,
+    "double_complete": 56,
+    "double_verified": 56,
+    "native_decline": 7,
+    "double_decline": 7
+   },
+   "inner": {
+    "histograms": 9,
+    "reference_closed": 9,
+    "reference_ties": 0,
+    "native_complete": 8,
+    "native_verified": 8,
+    "double_complete": 2,
+    "double_verified": 2,
+    "double_decline": 7,
+    "native_decline": 1
+   },
+   "witness": {
+    "histograms": 5,
+    "reference_closed": 5,
+    "reference_ties": 0,
+    "native_complete": 5,
+    "native_verified": 5,
+    "double_complete": 5,
+    "double_verified": 5
+   },
+   "rep": {
+    "histograms": 13,
+    "reference_closed": 13,
+    "reference_ties": 0,
+    "native_complete": 12,
+    "native_verified": 12,
+    "double_complete": 10,
+    "double_verified": 10,
+    "double_decline": 3,
+    "native_decline": 1
+   },
+   "equalmean": {
+    "histograms": 7,
+    "reference_closed": 7,
+    "reference_ties": 0,
+    "native_complete": 3,
+    "native_verified": 3,
+    "double_complete": 2,
+    "double_verified": 2,
+    "double_decline": 5,
+    "native_decline": 4
+   },
+   "flatlow": {
+    "histograms": 3,
+    "reference_closed": 3,
+    "reference_ties": 0,
+    "native_complete": 3,
+    "native_verified": 3,
+    "double_decline": 3
+   },
+   "grid": {
+    "histograms": 1,
+    "reference_closed": 1,
+    "reference_ties": 0,
+    "native_complete": 1,
+    "native_verified": 1,
+    "double_complete": 1,
+    "double_verified": 1
+   },
+   "top": {
+    "histograms": 5,
+    "reference_closed": 5,
+    "reference_ties": 0,
+    "native_complete": 5,
+    "native_verified": 5,
+    "double_complete": 5,
+    "double_verified": 5
+   },
+   "boundary": {
+    "histograms": 15,
+    "reference_closed": 15,
+    "reference_ties": 0,
+    "native_complete": 15,
+    "native_verified": 15,
+    "double_complete": 15,
+    "double_verified": 15
+   },
+   "distinct": {
+    "histograms": 10,
+    "reference_closed": 10,
+    "reference_ties": 0,
+    "native_complete": 10,
+    "native_verified": 10,
+    "double_complete": 10,
+    "double_verified": 10
+   },
+   "random": {
+    "histograms": 430,
+    "reference_closed": 430,
+    "reference_ties": 0,
+    "native_decline": 126,
+    "double_decline": 126,
+    "native_complete": 304,
+    "native_verified": 304,
+    "double_complete": 304,
+    "double_verified": 304
+   }
+  },
+  "mismatches": [],
+  "checks": {
+   "one-root": 4143,
+   "Poisson": 3076,
+   "finite increments": 18130
+  },
+  "unresolved_count": 0
+ },
+ "fit": {
+  "groups": {
+   "tiny": {
+    "histograms": 4950,
+    "reference_closed": 4950,
+    "reference_ties": 0,
+    "native_complete": 2001,
+    "native_verified": 2001,
+    "double_complete": 2001,
+    "double_verified": 2001,
+    "native_decline": 2949,
+    "double_decline": 2949
+   },
+   "bench": {
+    "histograms": 26,
+    "reference_closed": 26,
+    "reference_ties": 0,
+    "native_complete": 26,
+    "native_verified": 26,
+    "double_complete": 26,
+    "double_verified": 26
+   },
+   "stress": {
+    "histograms": 2226,
+    "reference_closed": 2226,
+    "reference_ties": 0,
+    "native_complete": 2226,
+    "native_verified": 2226,
+    "double_complete": 2226,
+    "double_verified": 2226
+   },
+   "limit": {
+    "histograms": 8,
+    "reference_closed": 8,
+    "reference_ties": 0,
+    "native_complete": 6,
+    "native_verified": 6,
+    "double_decline": 4,
+    "native_decline": 2,
+    "double_complete": 4,
+    "double_verified": 4
+   },
+   "map": {
+    "histograms": 17578,
+    "reference_closed": 17578,
+    "reference_ties": 0,
+    "native_complete": 17578,
+    "native_verified": 17578,
+    "double_complete": 17578,
+    "double_verified": 17578
+   },
+   "tie": {
+    "histograms": 63,
+    "reference_closed": 63,
+    "reference_ties": 0,
+    "native_complete": 14,
+    "native_verified": 14,
+    "double_complete": 14,
+    "double_verified": 14,
+    "native_decline": 49,
+    "double_decline": 49
+   },
+   "inner": {
+    "histograms": 9,
+    "reference_closed": 9,
+    "reference_ties": 0,
+    "native_complete": 4,
+    "native_verified": 4,
+    "double_complete": 2,
+    "double_verified": 2,
+    "double_decline": 7,
+    "native_decline": 5
+   },
+   "witness": {
+    "histograms": 5,
+    "reference_closed": 5,
+    "reference_ties": 0,
+    "native_complete": 5,
+    "native_verified": 5,
+    "double_complete": 5,
+    "double_verified": 5
+   },
+   "rep": {
+    "histograms": 13,
+    "reference_closed": 13,
+    "reference_ties": 0,
+    "native_complete": 12,
+    "native_verified": 12,
+    "double_complete": 10,
+    "double_verified": 10,
+    "double_decline": 3,
+    "native_decline": 1
+   },
+   "equalmean": {
+    "histograms": 7,
+    "reference_closed": 7,
+    "reference_ties": 0,
+    "native_complete": 3,
+    "native_verified": 3,
+    "double_complete": 2,
+    "double_verified": 2,
+    "double_decline": 5,
+    "native_decline": 4
+   },
+   "flatlow": {
+    "histograms": 3,
+    "reference_closed": 3,
+    "reference_ties": 0,
+    "native_decline": 3,
+    "double_decline": 3
+   },
+   "grid": {
+    "histograms": 1,
+    "reference_closed": 1,
+    "reference_ties": 0,
+    "native_complete": 1,
+    "native_verified": 1,
+    "double_complete": 1,
+    "double_verified": 1
+   },
+   "top": {
+    "histograms": 5,
+    "reference_closed": 5,
+    "reference_ties": 0,
+    "native_decline": 4,
+    "double_decline": 4,
+    "native_complete": 1,
+    "native_verified": 1,
+    "double_complete": 1,
+    "double_verified": 1
+   },
+   "boundary": {
+    "histograms": 15,
+    "reference_closed": 15,
+    "reference_ties": 0,
+    "native_complete": 15,
+    "native_verified": 15,
+    "double_complete": 15,
+    "double_verified": 15
+   },
+   "distinct": {
+    "histograms": 10,
+    "reference_closed": 10,
+    "reference_ties": 0,
+    "native_complete": 10,
+    "native_verified": 10,
+    "double_complete": 10,
+    "double_verified": 10
+   },
+   "random": {
+    "histograms": 430,
+    "reference_closed": 430,
+    "reference_ties": 0,
+    "native_decline": 126,
+    "double_decline": 126,
+    "native_complete": 304,
+    "native_verified": 304,
+    "double_complete": 304,
+    "double_verified": 304
+   }
+  },
+  "mismatches": [],
+  "checks": {
+   "one-root": 4143,
+   "Poisson": 3076,
+   "finite increments": 18130
+  },
+  "unresolved_count": 0,
+  "skipped_over_max_n": {
+   "limit": 1,
+   "tie": 49,
+   "inner": 5,
+   "rep": 1,
+   "flatlow": 3,
+   "top": 4
+  },
+  "native_outcomes": {
+   "status=0 certified=1 singleton=1": 22206,
+   "status=2 certified=1 singleton=0": 3076,
+   "status=0 certified=0 singleton=0": 4
+  },
+  "native_fit_vs_certificate_differences": [],
+  "native_uncertified_ok": [
+   {
+    "name": "equalmean_5000",
+    "size": 54539708924366,
+    "reference": [
+     625000033333334
+    ]
+   },
+   {
+    "name": "equalmean_10000",
+    "size": 32232565748315,
+    "reference": [
+     10000000133333334
+    ]
+   },
+   {
+    "name": "equalmean_20000",
+    "size": 737521695619423,
+    "reference": [
+     160000000533333334
+    ]
+   },
+   {
+    "name": "equalmean_46339",
+    "size": 113854604723651,
+    "reference": [
+     4610909837398202803
+    ]
+   }
+  ],
+  "double_outcomes": {
+   "status=0 certified=1 singleton=1": 22199,
+   "status=2 certified=1 singleton=0": 3076,
+   "status=0 certified=0 singleton=0": 11
+  },
+  "double_fit_vs_certificate_differences": [],
+  "double_uncertified_ok": [
+   {
+    "name": "limit_rep1e7",
+    "size": 81079985338,
+    "reference": [
+     33333335000000
+    ]
+   },
+   {
+    "name": "limit_rep3e7",
+    "size": 214241507538,
+    "reference": [
+     300000005000000
+    ]
+   },
+   {
+    "name": "inner_3917_1000_149635",
+    "size": 2003,
+    "reference": [
+     2003
+    ]
+   },
+   {
+    "name": "inner_3917_10000_1496350",
+    "size": 2003,
+    "reference": [
+     2003
+    ]
+   },
+   {
+    "name": "rep_10000000",
+    "size": 81079985338,
+    "reference": [
+     33333335000000
+    ]
+   },
+   {
+    "name": "rep_30000000",
+    "size": 214241507538,
+    "reference": [
+     300000005000000
+    ]
+   },
+   {
+    "name": "equalmean_1000",
+    "size": 103032607066,
+    "reference": [
+     1000001333334
+    ]
+   },
+   {
+    "name": "equalmean_5000",
+    "size": 540947008553,
+    "reference": [
+     625000033333334
+    ]
+   },
+   {
+    "name": "equalmean_10000",
+    "size": 714059630233,
+    "reference": [
+     10000000133333334
+    ]
+   },
+   {
+    "name": "equalmean_20000",
+    "size": 1293798302732,
+    "reference": [
+     160000000533333334
+    ]
+   },
+   {
+    "name": "equalmean_46339",
+    "size": 2190018620468,
+    "reference": [
+     4610909837398202803
+    ]
+   }
+  ]
+ }
+}

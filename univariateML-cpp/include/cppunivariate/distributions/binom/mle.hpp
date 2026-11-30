@@ -317,10 +317,9 @@ struct ProfileScan {
   std::int64_t evaluations = 0;
 };
 
-inline ProfileScan scan_profile(ispan values, ispan counts, std::uint64_t n,
-                                std::uint64_t sum, std::uint64_t candidate,
-                                std::int64_t budget) {
-  ProfileScan scan{candidate};
+// Enclosure of G(a) - L(b), an upper bound for D on [a, b]; a = b gives D(a).
+inline ScanHeight profile_bound(ispan values, ispan counts, std::uint64_t n,
+                                std::uint64_t sum, std::uint64_t a, std::uint64_t b) {
   const auto entropy = [&](ExtendedReal size) {
     const ExtendedReal total = ExtendedReal(n) * size;
     const ExtendedReal p = ExtendedReal(sum) / total;
@@ -341,12 +340,19 @@ inline ProfileScan scan_profile(ispan values, ispan counts, std::uint64_t n,
     result.error = (1 + accumulation) * result.error + accumulation * std::abs(result.value);
     return result;
   };
+  const auto gain = entropy(a), penalty = loss(b);
+  return ScanHeight{gain.value - penalty.value, 2 * (gain.error + penalty.error) +
+      16 * scan_eps * (std::abs(gain.value) + std::abs(penalty.value))};
+}
+
+inline ProfileScan scan_profile(ispan values, ispan counts, std::uint64_t n,
+                                std::uint64_t sum, std::uint64_t candidate,
+                                std::int64_t budget) {
+  ProfileScan scan{candidate};
   const auto bound = [&](std::uint64_t a, std::uint64_t b) {
     --budget;
     ++scan.evaluations;
-    const auto gain = entropy(a), penalty = loss(b);
-    return ScanHeight{gain.value - penalty.value, 2 * (gain.error + penalty.error) +
-        16 * scan_eps * (std::abs(gain.value) + std::abs(penalty.value))};
+    return profile_bound(values, counts, n, sum, a, b);
   };
   if (budget == 0) return scan;
   auto best = bound(candidate, candidate);
@@ -393,6 +399,513 @@ inline ProfileScan scan_profile(ispan values, ispan counts, std::uint64_t n,
   }
   scan.complete = used == 0 && unresolved < best.lower();
   return scan;
+}
+
+// Taylor-model certificate for the joint fit. With w = N + 1, the per-
+// observation increment f(w) = [l(w) - l(w-1)]/n is a difference of two
+// expectations of -log(1 - y/w) over equal-mass measures with equal means
+// supported below s = max(m, mean+1). Between m+1 and 3(m+1) it is expanded
+// in w on a geometric grid; beyond, it is a convergent power series in 1/w
+// with moments of the sample. Each expansion carries rigorous truncation and
+// rounding bounds. Derivation, error analysis and cost:
+// dev/research/evaluations/2026-11-29-binom-fastcert-report.md.
+inline constexpr ExtendedReal fast_slack = 0x1p-1000;  // covers underflow, per term
+inline constexpr int near_order = 64, far_order = 48, point_run = 16;
+
+// -log(q) for q > 0 with t = 1 - q supplied separately. The inputs carry
+// relative error at most input_rel; the result's absolute error is returned.
+inline ScanHeight minus_log(ExtendedReal t, ExtendedReal q, ExtendedReal input_rel) {
+  if (t >= -1 && t <= 0.5) {
+    const ExtendedReal v = log_series(t / (2 - t));
+    return {v, 128 * scan_eps * std::abs(v) + 4 * input_rel * std::abs(t)};
+  }
+  int exponent;
+  const ExtendedReal fraction = std::frexp(q, &exponent);
+  constexpr ExtendedReal log_two = CPPUNIV_EXTENDED_LITERAL(
+      0.693147180559945309417232121458176568, 0.693147180559945309417232121458176568L);
+  const ExtendedReal part = log_series((1 - fraction) / (1 + fraction));
+  return {part - exponent * log_two,
+          128 * scan_eps * (part + std::abs(exponent) * log_two) + 2 * input_rel};
+}
+
+// -log(1-D) - D >= 0 with q = 1 - D; both inputs within 8 eps relative.
+inline ScanHeight jensen_term(ExtendedReal D, ExtendedReal q) {
+  if (std::abs(D) <= 0.25) {
+    // With y = D/(2-D): 2y^2/(1+y) + 2 sum_{i>=1} y^{2i+1}/(2i+1), |y| <= 1/7.
+    const ExtendedReal y = D / (2 - D), y2 = y * y;
+    ExtendedReal sum = 0;
+    for (int i = 12; i >= 1; --i) sum = 1 / ExtendedReal(2 * i + 1) + y2 * sum;
+    const ExtendedReal lead = 2 * y2 / (1 + y), rest = 2 * y * y2 * sum;
+    return {lead + rest, 96 * scan_eps * (lead + std::abs(rest)) + fast_slack};
+  }
+  const auto log = minus_log(D, q, 8 * scan_eps);
+  const ExtendedReal value = log.value - D;
+  return {value, log.error + 16 * scan_eps * (std::abs(D) + std::abs(value))};
+}
+
+// 1 - A log(1 + 1/A) = int_0^1 r/(A+r) dr for A > 0 within 4 eps relative.
+inline ScanHeight log_gap(ExtendedReal A) {
+  if (A >= 1) {
+    // With z = 1/(2A+1): z - (1-z) sum_{i>=1} z^{2i}/(2i+1), z <= 1/3.
+    const ExtendedReal z = 1 / (2 * A + 1), z2 = z * z;
+    ExtendedReal sum = 0;
+    for (int i = 24; i >= 1; --i) sum = 1 / ExtendedReal(2 * i + 1) + z2 * sum;
+    const ExtendedReal correction = (1 - z) * z2 * sum;
+    return {z - correction, 64 * scan_eps * (z + correction) + fast_slack};
+  }
+  const ExtendedReal next = A + 1;
+  const auto log = minus_log(1 / next, A / next, 10 * scan_eps);
+  return {1 - A * log.value, A * log.error + 16 * scan_eps};
+}
+
+struct IncrementData {
+  ispan values, counts;
+  ExtendedReal n, sum;
+};
+
+// f(w) = E l2((X-mean)/(w-mean)) - [gap(w-mean-1) - gap(w-1)] for w > s with
+// 2w an integer: a Jensen gap of the sample minus that of the Poisson limit.
+inline ScanHeight point_increment(const IncrementData& d, ExtendedReal w) {
+  const ExtendedReal den = std::fma(d.n, w, -d.sum);
+  ScanHeight jensen;
+  for (std::size_t i = 0; i < d.values.size(); ++i) {
+    const ExtendedReal x = d.values[i];
+    const auto term = jensen_term(std::fma(d.n, x, -d.sum) / den, d.n * (w - x) / den);
+    jensen.value += d.counts[i] * term.value;
+    jensen.error += d.counts[i] * term.error;
+  }
+  // Both histogram sums have nonnegative terms, each with one product
+  // rounding, and one division by n: accumulation bounds their relative
+  // rounding (as in profile_bound) and is applied to the error sum too.
+  const ExtendedReal accumulation = 8 * scan_eps * (d.values.size() + 2);
+  jensen.value /= d.n;
+  jensen.error = (1 + accumulation) * (jensen.error / d.n) + accumulation * std::abs(jensen.value);
+  const auto high = log_gap(std::fma(d.n, w - 1, -d.sum) / d.n), low = log_gap(w - 1);
+  return {jensen.value - (high.value - low.value), jensen.error + high.error + low.error +
+      4 * scan_eps * (jensen.value + high.value + low.value)};
+}
+
+// Polynomial sum_j c_j v^j with coefficient error radii e_j and remainder
+// bounds r0 (value) and r1 (derivative in v) on the variable range [lo, hi].
+struct ModelEnclosure {
+  ScanHeight value, slope;
+};
+
+template <std::size_t Size>
+inline ModelEnclosure enclose_model(const std::array<ExtendedReal, Size>& c,
+                                    const std::array<ExtendedReal, Size>& e, int degree,
+                                    ExtendedReal lo, ExtendedReal hi, ExtendedReal r0,
+                                    ExtendedReal r1) {
+  const ExtendedReal mid = (lo + hi) / 2;
+  const ExtendedReal rho = std::max(hi - mid, mid - lo) * (1 + 4 * scan_eps);
+  const ExtendedReal am = std::abs(mid), top = am + rho;
+  ExtendedReal p = 0, pa = 0, pe = 0, dp = 0, da = 0, de = 0, m2 = 0;
+  for (int j = degree; j >= 0; --j) {
+    p = p * mid + c[j];
+    pa = pa * am + std::abs(c[j]);
+    pe = pe * am + e[j];
+    if (j >= 1) {
+      dp = dp * mid + j * c[j];
+      da = da * am + j * std::abs(c[j]);
+      de = de * am + j * e[j];
+    }
+    if (j >= 2) m2 = m2 * top + ExtendedReal(j) * (j - 1) * (std::abs(c[j]) + e[j]);
+  }
+  // Every Horner sum above is either the computed polynomial or a positive
+  // sum with nonnegative arguments. The positive sums pe, de and m2 are
+  // themselves rounded by at most 2(degree+1) relative steps, so they are
+  // raised by the same degree-dependent factor that bounds the rounding of
+  // p and dp; grow then covers the few operations that combine the terms.
+  const ExtendedReal horner = 4 * (degree + 2) * scan_eps, grow = 1 + 8 * scan_eps;
+  m2 *= 1 + horner;
+  pe *= 1 + horner;
+  de *= 1 + horner;
+  const ExtendedReal slope_error = horner * da + de;
+  ModelEnclosure out;
+  out.value = {p, grow * (horner * pa + pe + r0 + rho * (std::abs(dp) + slope_error) +
+                          rho * rho * m2 / 2) + fast_slack};
+  out.slope = {dp, grow * (slope_error + rho * m2 + r1) + fast_slack};
+  return out;
+}
+
+struct NearModel {
+  int degree = -1;
+  std::array<ExtendedReal, near_order + 1> c{}, e{};
+  ExtendedReal r0 = 0, r1 = 0, centre = 0, radius = 0;
+};
+
+// Taylor model of f(centre + radius t), |t| <= 1, on the integer range [a, b].
+// Each data pass (the centre value, then one per coefficient order) is
+// debited from ledger before it runs; an empty ledger leaves degree < 0.
+inline NearModel near_model(const IncrementData& d, ExtendedReal a, ExtendedReal b,
+                            bool mean_top, ExtendedReal top, std::int64_t& ledger) {
+  NearModel model;
+  const auto debit = [&]() {
+    if (ledger <= 0) return false;
+    --ledger;
+    return true;
+  };
+  if (!debit()) return model;
+  const ExtendedReal w0 = (a + b) / 2, r = (b - a) / 2;
+  model.centre = w0;
+  model.radius = r;
+  const auto start = point_increment(d, w0);
+  model.c[0] = start.value;
+  model.e[0] = start.error;
+  const ExtendedReal den = std::fma(d.n, w0, -d.sum), num = std::fma(d.n, w0 - 1, -d.sum);
+  // theta bounds r/(w0 - y) over the support of both measures.
+  const ExtendedReal theta = (mean_top ? r * d.n / num : r / (w0 - top)) * (1 + 8 * scan_eps);
+  if (!(theta <= 0.34)) return model;
+  const ExtendedReal tail = (1 + 4 * scan_eps) / (1 - theta);
+  const std::size_t k = d.values.size();
+  std::vector<ExtendedReal> ratio(k), power(k, 1);
+  for (std::size_t i = 0; i < k; ++i) ratio[i] = r / (w0 - d.values[i]);
+  // Uniform laws on [0,1] and [mean, mean+1]: int (r/(w0-y))^j dy for j >= 2
+  // equals T_j/(j-1), T_j = sum_{i=1}^{j-1} alpha^i beta^{j-i}.
+  const ExtendedReal low_a = r / (w0 - 1), low_b = r / w0;
+  const ExtendedReal high_a = r * d.n / num, high_b = r * d.n / den;
+  ExtendedReal low_t = 0, high_t = 0, low_pow = 1, high_pow = 1, origin = 1;
+  for (int j = 1; j <= near_order + 1; ++j) {
+    if (!debit()) return model;
+    ExtendedReal atoms = 0;
+    for (std::size_t i = 0; i < k; ++i) {
+      power[i] *= ratio[i];
+      atoms += d.counts[i] * power[i];
+    }
+    atoms /= d.n;
+    origin *= low_b;
+    ExtendedReal low_u, high_u;
+    if (j == 1) {
+      low_u = r * minus_log(1 / w0, (w0 - 1) / w0, 2 * scan_eps).value;
+      high_u = r * minus_log(d.n / den, num / den, 4 * scan_eps).value;
+    } else {
+      low_t = low_b * low_t + low_pow * low_b;
+      high_t = high_b * high_t + high_pow * high_b;
+      low_u = low_t / (j - 1);
+      high_u = high_t / (j - 1);
+    }
+    low_pow *= low_a;
+    high_pow *= high_a;
+    const ExtendedReal lower = atoms + low_u, upper = origin + high_u;
+    const ExtendedReal rel = (5 * j + k + 154) * scan_eps;
+    const ExtendedReal r0 = (lower + upper) * (1 + rel) * tail / j;
+    if ((j >= 3 && r0 <= model.e[0]) || j == near_order + 1) {
+      model.degree = j - 1;
+      model.r0 = r0 + fast_slack;
+      model.r1 = j * r0 + fast_slack;
+      return model;
+    }
+    model.c[j] = (j % 2 ? 1 : -1) * (upper - lower) / j;
+    model.e[j] = rel * (lower + upper) / j + (k + 8) * fast_slack;
+  }
+  return model;
+}
+
+// Unmetered form for audits and probes.
+inline NearModel near_model(const IncrementData& d, ExtendedReal a, ExtendedReal b,
+                            bool mean_top, ExtendedReal top) {
+  std::int64_t ledger = near_order + 2;
+  return near_model(d, a, b, mean_top, top, ledger);
+}
+
+struct FarModel {
+  int degree = -1;
+  std::array<ExtendedReal, far_order - 1> c{}, e{};
+  ExtendedReal t0 = 0, t1 = 0, scale = 0;
+};
+
+// Phi(x) = f(w) w^2/scale^2 = sum_{j>=2} mu_j/(j scale^j) x^(j-2), x = scale/w
+// <= 1/3, with mu_j the moments of the measure difference expressed through
+// the central moments of the sample.
+inline FarModel far_model(const IncrementData& d, std::uint64_t n, std::uint64_t sum,
+                          std::uint64_t m) {
+  FarModel model;
+  const ExtendedReal s = ExtendedReal(m) + 1, ns = d.n * s;
+  model.scale = s;
+  const std::size_t k = d.values.size();
+  constexpr int top = far_order + 1;
+  std::array<ExtendedReal, top + 1> kappa{}, kabs{};
+  ExtendedReal raw = 0;
+  for (std::size_t i = 0; i < k; ++i) {
+    const ExtendedReal dev = std::fma(d.n, ExtendedReal(d.values[i]), -d.sum) / ns;
+    ExtendedReal pw = 1;
+    for (int j = 0; j <= top; ++j) {
+      kappa[j] += d.counts[i] * pw;
+      kabs[j] += d.counts[i] * std::abs(pw);
+      pw *= dev;
+    }
+    ExtendedReal ratio = ExtendedReal(d.values[i]) / s, rp = 1;
+    for (int j = 0; j < top; ++j) rp *= ratio;
+    raw += d.counts[i] * rp;
+  }
+  for (int j = 0; j <= top; ++j) {
+    kappa[j] /= d.n;
+    kabs[j] /= d.n;
+  }
+  const ExtendedReal mbar = d.sum / ns;
+  std::array<ExtendedReal, top + 1> mpow{}, inv{};
+  mpow[0] = inv[0] = 1;
+  ExtendedReal spow = 1;
+  for (int j = 1; j <= top; ++j) {
+    mpow[j] = mpow[j - 1] * mbar;
+    spow /= s;
+    inv[j] = spow / (j + 1);
+  }
+  std::array<ExtendedReal, top + 1> binom{};
+  binom[0] = 1;
+  for (int j = 1; j <= far_order; ++j) {
+    for (int i = j; i >= 1; --i) binom[i] += binom[i - 1];
+    if (j < 2) continue;
+    ExtendedReal value = kappa[j], size = kabs[j];
+    for (int i = 1; i < j; ++i) {
+      value += binom[i] * mpow[j - i] * (kappa[i] - inv[i]);
+      size += binom[i] * mpow[j - i] * (kabs[i] + inv[i]);
+    }
+    model.c[j - 2] = value / j;
+    model.e[j - 2] = ((10 * j + k + 16) * scan_eps * size + (j + k) * fast_slack) / j;
+  }
+#if defined(__SIZEOF_INT128__)
+  {
+    // mu_2 = -g exactly, n^2 g = nS + S^2 - nQ.
+    __extension__ typedef __int128 i128;
+    i128 squares = 0;
+    for (std::size_t i = 0; i < k; ++i)
+      squares += i128(d.counts[i]) * d.values[i] * d.values[i];
+    const i128 gap = i128(n) * sum + i128(sum) * sum - i128(n) * squares;
+    const ExtendedReal value = -static_cast<ExtendedReal>(gap) / (ns * ns) / 2;
+    model.c[0] = value;
+    model.e[0] = 8 * scan_eps * std::abs(value);
+  }
+#endif
+  if (!(model.c[0] < 0) || !(model.c[0] + model.e[0] < 0)) return model;
+  // E_{nu1+nu2} (Y/s)^(far_order+1) <= raw + 1/s^top/(top+1) + ((mean+1)/s)^top.
+  ExtendedReal upper = 1;
+  const ExtendedReal shifted = (d.sum + d.n) / ns;
+  for (int j = 0; j < top; ++j) upper *= shifted;
+  const ExtendedReal mass = (raw / d.n + inv[top] + upper) * (1 + 512 * scan_eps);
+  model.t0 = mass / (top * (ExtendedReal(2) / 3)) * (1 + 8 * scan_eps);
+  model.t1 = mass / (ExtendedReal(2) / 3) * (1 + 8 * scan_eps);
+  model.degree = far_order - 2;
+  return model;
+}
+
+inline ModelEnclosure far_enclosure(const FarModel& model, ExtendedReal lo, ExtendedReal hi) {
+  ExtendedReal r0 = model.t0, r1 = model.t1;
+  for (int j = 0; j < far_order - 2; ++j) {
+    r1 *= hi;
+    r0 *= hi;
+  }
+  r0 *= hi;
+  return enclose_model(model.c, model.e, model.degree, lo, hi, r0, r1);
+}
+
+struct TaylorScan {
+  std::uint64_t size = 0;
+  bool complete = false;
+  std::int64_t models = 0, coefficients = 0, pieces = 0, points = 0, heights = 0;
+  std::int64_t used = 0;
+};
+
+inline TaylorScan taylor_certificate(ispan values, ispan counts, std::uint64_t n,
+                                     std::uint64_t sum, std::uint64_t hint,
+                                     std::int64_t budget) {
+  TaylorScan out;
+  const IncrementData d{values, counts, ExtendedReal(n), ExtendedReal(sum)};
+  const std::uint64_t m = static_cast<std::uint64_t>(values[values.size() - 1]);
+  constexpr std::uint64_t infinite = UINT64_MAX;
+  if (m == 0 || m > (UINT64_MAX - 8) / 4 || n > UINT64_MAX / (4 * m + 8)) return out;
+  // s = mean + 1 exceeds m exactly when S + n > n m.
+  const bool mean_top = sum + n > n * m;
+  const ExtendedReal top = mean_top ? (d.sum + d.n) / d.n * (1 + 4 * scan_eps) : ExtendedReal(m);
+  const std::uint64_t far_start = 3 * (m + 1) + 1;
+  // Work is debited before it runs, so the ledger never exceeds budget.
+  const auto spend = [&](std::int64_t units) {
+    if (units > budget - out.used) return false;
+    out.used += units;
+    return true;
+  };
+  if (!spend(far_order)) return out;
+  const auto far = far_model(d, n, sum, m);
+  if (far.degree < 0) return out;
+  ++out.models;
+  out.coefficients += far_order - 1;
+
+  // Signs of f at integer w; 0 when the enclosure contains zero.
+  const auto sign_of = [](const ScanHeight& v) {
+    return v.value > v.error ? 1 : (v.value < -v.error ? -1 : 0);
+  };
+  const auto point_sign = [&](std::uint64_t w) {
+    ++out.points;
+    if (!spend(1)) return 0;
+    if (w >= far_start) {
+      const ExtendedReal x = far.scale / ExtendedReal(w);
+      return sign_of(far_enclosure(far, x * (1 - 4 * scan_eps), x * (1 + 4 * scan_eps)).value);
+    }
+    return sign_of(point_increment(d, ExtendedReal(w)));
+  };
+  struct Run { std::uint64_t first, last; int sign; };
+  std::vector<Run> runs;
+  bool failed = false;
+  const auto add = [&](std::uint64_t first, std::uint64_t last, int sign) {
+    if (sign == 0) failed = true;
+    runs.push_back({first, last, sign});
+  };
+  const auto add_point = [&](std::uint64_t w) { add(w, w, point_sign(w)); };
+  // Exactly one sign change of f among the integers of [w1, w2].
+  const auto crossing = [&](std::uint64_t w1, std::uint64_t w2, int s1, int s2) {
+    std::uint64_t lo = w1, hi = w2;
+    const auto probe = [&](std::uint64_t w) {
+      if (w <= lo || w >= hi || failed) return;
+      const int s = point_sign(w);
+      if (s == 0) failed = true;
+      (s == s1 ? lo : hi) = w;
+    };
+    // The search's crossing is usually this one: probe its two sizes first.
+    if (s1 > 0) {
+      probe(hint);
+      probe(hint + 1);
+    }
+    while (hi - lo > 1 && !failed) probe(lo + (hi - lo) / 2);
+    add(w1, lo, s1);
+    add(hi, w2, s2);
+  };
+  struct Piece { std::uint64_t a, b; };
+  std::vector<Piece> stack;
+  // Classify the integers of [a, b] with an enclosure valid on that range.
+  const auto classify = [&](std::uint64_t a, std::uint64_t b, bool far_piece,
+                            const NearModel& near) {
+    stack.assign(1, Piece{a, b});
+    while (!stack.empty() && !failed) {
+      const Piece piece = stack.back();
+      stack.pop_back();
+      if (piece.b != infinite && piece.b - piece.a <= 1) {
+        add_point(piece.a);
+        add_point(piece.b);
+        continue;
+      }
+      ++out.pieces;
+      if (!spend(1)) {
+        failed = true;
+        break;
+      }
+      ModelEnclosure box;
+      if (far_piece) {
+        const ExtendedReal lo = piece.b == infinite ? 0 :
+            far.scale / ExtendedReal(piece.b) * (1 - 4 * scan_eps);
+        box = far_enclosure(far, lo, far.scale / ExtendedReal(piece.a) * (1 + 4 * scan_eps));
+      } else {
+        const auto t = [&](std::uint64_t w, int side) {
+          const ExtendedReal v = (ExtendedReal(w) - near.centre) / near.radius;
+          return std::min(ExtendedReal(1), std::max(ExtendedReal(-1),
+                                                    v + side * (4 * scan_eps * std::abs(v))));
+        };
+        box = enclose_model(near.c, near.e, near.degree, t(piece.a, -1), t(piece.b, 1),
+                            near.r0, near.r1);
+      }
+      const int value_sign = sign_of(box.value);
+      if (value_sign != 0) {
+        add(piece.a, piece.b, value_sign);
+        continue;
+      }
+      if (sign_of(box.slope) != 0) {
+        // At most one zero of f on the piece.
+        const int s1 = point_sign(piece.a);
+        const int s2 = piece.b == infinite ? -1 : point_sign(piece.b);
+        if (s1 == 0 || s2 == 0) {
+          failed = true;
+        } else if (s1 == s2) {
+          add(piece.a, piece.b, s1);
+        } else if (piece.b != infinite) {
+          crossing(piece.a, piece.b, s1, s2);
+        }
+        if (failed || piece.b != infinite || s1 == s2) continue;
+      }
+      if (piece.b == infinite) {
+        if (piece.a > static_cast<std::uint64_t>(maxset_count) / 2) {
+          failed = true;
+          break;
+        }
+        stack.push_back({2 * piece.a, infinite});
+        stack.push_back({piece.a, 2 * piece.a});
+        continue;
+      }
+      std::uint64_t mid = piece.a + (piece.b - piece.a) / 2;
+      if (far_piece) {
+        // Midpoint in x = scale/w.
+        const ExtendedReal h = 2 * ExtendedReal(piece.a) * ExtendedReal(piece.b) /
+            (ExtendedReal(piece.a) + ExtendedReal(piece.b));
+        mid = std::min(piece.b - 1, std::max(piece.a + 1, static_cast<std::uint64_t>(h)));
+      }
+      stack.push_back({mid, piece.b});
+      stack.push_back({piece.a, mid});
+    }
+  };
+
+  // Near grid in integers. With an integer bound S >= s (S = m, or S = m + 1
+  // when m < s < m + 1), b - S <= 2 (a - S) keeps r/(w0 - s) <= 1/3. The
+  // distances a - S double from 1 (after one unit step from m + 1 = S), so
+  // only intervals [S + 2^i, S + 2^(i+1)] with 2^i > point_run build models.
+  const std::uint64_t ceiling = mean_top ? m + 1 : m;
+  for (std::uint64_t a = m + 1; a < far_start && !failed;) {
+    const std::uint64_t b = std::min(far_start, std::max(a + 1, 2 * a - ceiling));
+    if (b - a <= point_run) {
+      for (std::uint64_t w = a; w <= b && !failed; ++w) add_point(w);
+    } else {
+      std::int64_t ledger = budget - out.used;
+      const auto model = near_model(d, ExtendedReal(a), ExtendedReal(b), mean_top, top, ledger);
+      out.used = budget - ledger;
+      if (model.degree < 0) {
+        failed = true;
+        break;
+      }
+      ++out.models;
+      out.coefficients += model.degree + 1;
+      classify(a, b, false, model);
+    }
+    a = b;
+  }
+  if (!failed) classify(far_start, infinite, true, NearModel{});
+  if (failed) return out;
+
+  // Integer signs of Delta(N) = n f(N+1) from N = m upward; local maxima.
+  std::vector<std::uint64_t> candidates;
+  std::uint64_t next = m + 1;
+  int previous = 0;
+  for (const auto& run : runs) {
+    if (run.first > next || (run.first < next && run.sign != previous)) return out;
+    if (run.last < next) continue;
+    if (previous == 0 && run.sign < 0) candidates.push_back(m);
+    if (previous > 0 && run.sign < 0) candidates.push_back(next - 1);
+    previous = run.sign;
+    if (run.last == infinite) {
+      next = infinite;
+      break;
+    }
+    next = run.last + 1;
+  }
+  if (next != infinite || previous >= 0 || candidates.empty() || candidates.size() > 8)
+    return out;
+  out.size = candidates[0];
+  if (candidates.size() > 1) {
+    // Each height is one data pass, debited before it runs.
+    std::vector<ScanHeight> heights;
+    for (std::size_t i = 0; i < candidates.size(); ++i) {
+      ++out.heights;
+      if (!spend(1)) return out;
+      heights.push_back(profile_bound(values, counts, n, sum, candidates[i], candidates[i]));
+    }
+    ScanHeight best = heights[0];
+    for (std::size_t i = 1; i < candidates.size(); ++i) {
+      if (heights[i].lower() > best.lower()) {
+        best = heights[i];
+        out.size = candidates[i];
+      }
+    }
+    for (std::size_t i = 0; i < candidates.size(); ++i)
+      if (candidates[i] != out.size && !(heights[i].upper() < best.lower())) return out;
+  }
+  out.complete = true;
+  return out;
 }
 
 // The Poisson limit holds iff mean <= population variance, that is
@@ -645,8 +1158,8 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
   }
 
   // Doubling and bisection propose a size from the adjacent profile
-  // increment. The global claim comes from scan_profile, since the single
-  // crossing used by the search remains unproved (Wang 1995, §5.3).
+  // increment. The global claim comes from taylor_certificate or
+  // scan_profile, since the profile need not be unimodal (Wang 1995, §5.3).
   //
   // The naive log1p rearrangement of the "entropy" part of the increment
   // (literally -m*log1p(1/z)+(z+1-m)*log1p(-m/(z+1))-(z-m)*log1p(-m/z))
@@ -703,17 +1216,31 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
   MaximizerSet ties;
   if (hi <= maxset_count && sum_x <= maxset_count && n <= std::numeric_limits<int>::max() &&
       std::numeric_limits<ExtendedReal>::is_iec559) {
-    const auto scan = binom_detail::scan_profile(
+    // The Taylor-model certificate proves a strict global maximizer with
+    // logarithmically many model builds in max(x). The branch-and-bound
+    // scan, with its own unchanged budget, remains for exact ties and for
+    // declined expansions (2026-11-29-binom-fastcert-report.md).
+    const auto fast = binom_detail::taylor_certificate(
         {uniq.data(), uniq.size()}, {counts.data(), counts.size()},
         n, static_cast<std::uint64_t>(sum_x), static_cast<std::uint64_t>(hi),
         certificate_budget(maxit));
-    if (!scan.complete && scan.size != hi)
-      return {kNaN,kNaN,kNaN,iterations,BinomStatus::IterationFailure};
-    if (scan.complete) {
-      best_size = static_cast<double>(scan.size);
-      ties = scan.ties;
+    if (fast.complete) {
+      best_size = static_cast<double>(fast.size);
       certified = true;
-      singleton_proved = ties.size == 0;
+      singleton_proved = true;
+    } else {
+      const auto scan = binom_detail::scan_profile(
+          {uniq.data(), uniq.size()}, {counts.data(), counts.size()},
+          n, static_cast<std::uint64_t>(sum_x), static_cast<std::uint64_t>(hi),
+          certificate_budget(maxit));
+      if (!scan.complete && scan.size != hi)
+        return {kNaN,kNaN,kNaN,iterations,BinomStatus::IterationFailure};
+      if (scan.complete) {
+        best_size = static_cast<double>(scan.size);
+        ties = scan.ties;
+        certified = true;
+        singleton_proved = ties.size == 0;
+      }
     }
   }
   BinomResult result{best_size,x_bar/best_size,log_likelihood(best_size),iterations,BinomStatus::Ok};
