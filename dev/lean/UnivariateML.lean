@@ -671,3 +671,15 @@ public import UnivariateML.Family.BP2BinomialPeaks
 public import UnivariateML.Family.BP2Representation
 public import UnivariateML.Family.BP2Signs
 public import UnivariateML.Family.BP2Stieltjes
+public import UnivariateML.Family.CX1Frechet
+public import UnivariateML.Family.CX1GEVFree
+public import UnivariateML.Family.CX1GEVHeld
+public import UnivariateML.Family.CX1ShiftedGompertz
+public import UnivariateML.Generic.CX1Analytic
+public import UnivariateML.Generic.CX1Crossing
+public import UnivariateML.Generic.CX1Intervals
+public import UnivariateML.Family.CX2BhattThreshold
+public import UnivariateML.Family.CX2HalfT
+public import UnivariateML.Family.CX2StudentPath
+public import UnivariateML.Generic.CX2Crossing
+public import UnivariateML.Generic.CX2SigmoidLaplace
