@@ -1,0 +1,60 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+binom,all free,UnivariateML.BP2.le_maxCount,dev/lean/UnivariateML/Family/BP2Representation.lean,50,Every observation is bounded above by the sample maximum.,theorem le_maxCount (x : Fin n → ℕ) (i : Fin n) : x i ≤ maxCount x,All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.feasible_eq,dev/lean/UnivariateML/Family/BP2Representation.lean,53,The feasible sizes are exactly the integers at or above the sample maximum.,theorem feasible_eq (x : Fin n → ℕ) : feasible x = Ici (maxCount x),All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.mean_nonneg,dev/lean/UnivariateML/Family/BP2Representation.lean,57,The empirical mean of natural-number observations is nonnegative.,theorem mean_nonneg (x : Fin n → ℕ) : 0 ≤ mean x,All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.mean_lt_maxCount,dev/lean/UnivariateML/Family/BP2Representation.lean,77,Positive empirical variance puts the mean strictly below the maximum.,"theorem mean_lt_maxCount (x : Fin n → ℕ) (hn : 0 < n) (hv : 0 < variance x) :
+    mean x < maxCount x",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.kernel_formula,dev/lean/UnivariateML/Family/BP2Representation.lean,99,At nonnegative arguments the kernel is the empirical survival function plus the uniform survival correction in the written theorem.,"theorem kernel_formula (x : Fin n → ℕ) {y : ℝ} (hy : 0 ≤ y) :
+    kernel x y = survival x y + max 0 (1 - y) - min 1 (max 0 (mean x + 1 - y))",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.kernel_eq_zero_off,dev/lean/UnivariateML/Family/BP2Representation.lean,115,The kernel vanishes outside the interval from zero to the larger of the maximum and the mean plus one.,"theorem kernel_eq_zero_off (x : Fin n → ℕ) {y : ℝ} (hy : y ∉ Icc 0 (upper x)) :
+    kernel x y = 0",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.integrable_kernel,dev/lean/UnivariateML/Family/BP2Representation.lean,189,The kernel is Lebesgue integrable.,theorem integrable_kernel (x : Fin n → ℕ) : Integrable (kernel x),All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.integral_kernel,dev/lean/UnivariateML/Family/BP2Representation.lean,192,The kernel has zero total mass.,"theorem integral_kernel (x : Fin n → ℕ) : (∫ y, kernel x y) = 0",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.first_moment_kernel,dev/lean/UnivariateML/Family/BP2Representation.lean,204,"The first moment is half the variance minus the mean, with the subtraction performed before dividing by two.","theorem first_moment_kernel (x : Fin n → ℕ) (hn : 0 < n) :
+    (∫ y, y * kernel x y) = (variance x - mean x) / 2",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.continuousOn_transform,dev/lean/UnivariateML/Family/BP2Representation.lean,280,The real forward-difference extension is continuous on its open domain.,"theorem continuousOn_transform (x : Fin n → ℕ) :
+    ContinuousOn (transform x) (Ioi (upper x - 1))",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.increment_eq_transform,dev/lean/UnivariateML/Family/BP2Representation.lean,352,"At a feasible integer size strictly above the mean, the total forward difference is the sample size times the transform.","theorem increment_eq_transform (x : Fin n → ℕ) {N : ℕ} (hn : 0 < n)
+    (hμ : mean x < N) (hx : N ∈ feasible x) :
+    increment x N = (n : ℝ) * transform x N",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.kernel_four_separators,dev/lean/UnivariateML/Family/BP2Signs.lean,279,For every nonempty sample the kernel has at most four essential sign changes.,"theorem kernel_four_separators (x : Fin n → ℕ) (hn : 0 < n) :
+    ∃ s : List ℝ, s.length ≤ 4 ∧ Stieltjes.SignSeparated (kernel x) 0 (upper x) s",Essential sign changes of the empirical binomial kernel.,,,
+binom,all free,UnivariateML.BP2.kernel_three_separators,dev/lean/UnivariateML/Family/BP2Signs.lean,290,"If the maximum is strictly below the mean plus one, the kernel has at most three essential sign changes.","theorem kernel_three_separators (x : Fin n → ℕ) (hn : 0 < n)
+    (hm : (maxCount x : ℝ) < mean x + 1) :
+    ∃ s : List ℝ, s.length ≤ 3 ∧ Stieltjes.SignSeparated (kernel x) 0 (upper x) s",Essential sign changes of the empirical binomial kernel.,,,
+binom,all free,UnivariateML.BP2.kernel_two_separators,dev/lean/UnivariateML/Family/BP2Signs.lean,320,"If the maximum equals the mean plus one, the kernel has at most two essential sign changes.","theorem kernel_two_separators (x : Fin n → ℕ) (hn : 0 < n)
+    (hm : (maxCount x : ℝ) = mean x + 1) :
+    ∃ s : List ℝ, s.length ≤ 2 ∧ Stieltjes.SignSeparated (kernel x) 0 (upper x) s",Essential sign changes of the empirical binomial kernel.,,,
+generic,generic,UnivariateML.BP2.Stieltjes.encard_zeros_le,dev/lean/UnivariateML/Family/BP2Stieltjes.lean,125,The number of distinct Stieltjes zeros above the support is at most the number of sign separators.,"theorem encard_zeros_le {a b : ℝ} {f : ℝ → ℝ} {s : List ℝ}
+    (hf : IntegrableOn f (Icc a b)) (h0 : ¬ f =ᵐ[volume.restrict (Icc a b)] 0)
+    (hs : SignSeparated f a b s) :
+    (zeros f a b).encard ≤ (s.length : ℕ∞)",Compactly supported Lebesgue-integrable real densities. Distinct zeros.,,,
+generic,generic,UnivariateML.BP2.Stieltjes.encard_zeros_le_of_integral_eq_zero,dev/lean/UnivariateML/Family/BP2Stieltjes.lean,169,For a nonzero density of zero mass the upper bound saves one distinct zero.,"theorem encard_zeros_le_of_integral_eq_zero {a b : ℝ} {f : ℝ → ℝ} {s : List ℝ}
+    (hf : IntegrableOn f (Icc a b)) (h0 : ¬ f =ᵐ[volume.restrict (Icc a b)] 0)
+    (hs : SignSeparated f a b s) (hm : (∫ y in Icc a b, f y) = 0) :
+    (zeros f a b).encard ≤ ((s.length - 1 : ℕ) : ℕ∞)",Compactly supported Lebesgue-integrable real densities. Distinct zeros.,,,
+binom,all free,UnivariateML.BP2.transform_zeros_le_three,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,73,Underdispersion gives at most three distinct real zeros of the forward-difference extension.,"theorem transform_zeros_le_three (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : variance x < mean x) : (transformZeros x).encard ≤ 3",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.transform_zeros_near_mean,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,80,With the maximum at most the mean plus one there are at most two distinct real zeros. At equality there is at most one.,"theorem transform_zeros_near_mean (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : variance x < mean x) :
+    ((maxCount x : ℝ) ≤ mean x + 1 → (transformZeros x).encard ≤ 2) ∧
+      ((maxCount x : ℝ) = mean x + 1 → (transformZeros x).encard ≤ 1)",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.increment_at_feasible,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,105,"When the mean lies below the sample maximum, the transform represents every feasible grid increment, including the endpoint increment.","theorem increment_at_feasible (hn : 0 < n) (hv : mean x < maxCount x) {N : ℕ}
+    (hN : maxCount x ≤ N) : increment x N = (n : ℝ) * transform x N",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.increment_at_most_three_sign_changes,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,150,There is no subsequence of five feasible increments with alternating strict signs.,"theorem increment_at_most_three_sign_changes (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : 0 < variance x) (hu : variance x < mean x) :
+    ¬ HasSignChanges (increment x) (maxCount x) 4",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.mem_strictPeaks_iff,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,165,"Membership means beating every feasible immediate neighbor, including the one-neighbor comparison at the endpoint.","theorem mem_strictPeaks_iff (x : Fin n → ℕ) (N : ℕ) :
+    N ∈ strictPeaks x ↔
+      N ∈ feasible x ∧ ∀ M ∈ feasible x, (M + 1 = N ∨ N + 1 = M) →
+        profile x M < profile x N",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.strict_peaks_le_two,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,221,A nonempty sample with positive variance below its mean has at most two strict local maxima on the feasible size grid.,"theorem strict_peaks_le_two (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : 0 < variance x) (hu : variance x < mean x) :
+    (strictPeaks x).encard ≤ 2",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.interior_strict_peaks_le_one,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,242,"When the maximum is at most the mean plus one, at most one strict peak can be interior.","theorem interior_strict_peaks_le_one (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : 0 < variance x) (hu : variance x < mean x)
+    (hm : (maxCount x : ℝ) ≤ mean x + 1) :
+    ({N ∈ strictPeaks x | maxCount x < N} : Set ℕ).encard ≤ 1",All-free binomial size profile on natural counts.,,,
+binom,all free,UnivariateML.BP2.maximizing_runs_le_two,dev/lean/UnivariateML/Family/BP2BinomialPeaks.lean,321,The global maximizing integers form at most two contiguous runs.,"theorem maximizing_runs_le_two (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : 0 < variance x) (hu : variance x < mean x) :
+    (maximizingRunStarts x).encard ≤ 2",All-free binomial size profile on natural counts.,,,
