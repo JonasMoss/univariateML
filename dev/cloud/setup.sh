@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
-# Setup script for the Claude Code cloud environment (paste into the
-# environment settings at claude.ai/code). The environment snapshots the
-# result, so this runs once, not per session.
+# Setup script for cloud agents. Paste it (or `bash dev/cloud/setup.sh`) into
+#   - Claude Code: environment settings at claude.ai/code
+#   - Codex Cloud: chatgpt.com/codex -> Settings -> Environments -> setup script
+# Both snapshot the result, so this runs once per environment, not per task.
+# Runs from the repository root with internet access.
 set -euo pipefail
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+SUDO=""; [ "$(id -u)" = 0 ] || SUDO="sudo"
 
 # C++ core: compiler, CMake, Boost headers, ccache, just. Python for truth tables.
 (
-  sudo apt-get update -qq
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+  $SUDO apt-get update -qq
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     build-essential cmake ccache libboost-dev just python3-mpmath >/dev/null \
-  || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+  || $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     build-essential cmake ccache libboost-dev python3-mpmath >/dev/null
   command -v just >/dev/null || curl -fsSL https://just.systems/install.sh \
-    | sudo bash -s -- --to /usr/local/bin
+    | $SUDO bash -s -- --to /usr/local/bin
 ) &
 apt_pid=$!
 
@@ -23,8 +27,8 @@ export PATH="$HOME/.elan/bin:$PATH"
 elan toolchain install leanprover/lean4:v4.36.0
 echo 'export PATH="$HOME/.elan/bin:$PATH"' >> ~/.bashrc
 
-# Prefetch Mathlib's compiled cache into ~/.cache/mathlib when the repo is
-# already checked out; the SessionStart hook unpacks it otherwise.
+# Fetch and unpack Mathlib's prebuilt cache now: Codex tasks have no internet
+# by default and do not run Claude hooks. Claude's SessionStart hook repeats it.
 if [ -f dev/lean/lakefile.toml ]; then
   (cd dev/lean && lake exe cache get) || true
 fi
