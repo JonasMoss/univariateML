@@ -691,3 +691,4 @@ public import UnivariateML.Family.NIGNormalFace
 public import UnivariateML.Family.NIGCollapse
 public import UnivariateML.Family.NIGContactPeak
 public import UnivariateML.Family.NIGFaces
+public import UnivariateML.Family.HX1Hyper
