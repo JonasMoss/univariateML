@@ -667,3 +667,7 @@ public import UnivariateML.Generic.CT1ProfileSeam
 public import UnivariateML.Generic.CT1RationalLog
 public import UnivariateML.Generic.CT1WeightedProfile
 public import UnivariateML.Family.BP1BinomialPeaks
+public import UnivariateML.Family.BP2BinomialPeaks
+public import UnivariateML.Family.BP2Representation
+public import UnivariateML.Family.BP2Signs
+public import UnivariateML.Family.BP2Stieltjes
