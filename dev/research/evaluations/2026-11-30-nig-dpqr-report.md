@@ -255,6 +255,21 @@ nig_family=univariateML-cpp/include/cppunivariate/distributions/nig
 /tmp/umvl-cpu/run python3 "$nig_data/compare.py"
 ```
 
+## External implementations (added by Claude at merge)
+
+Independent oracle comparison, not a test: scipy 1.18.0 `norminvgauss` and
+fBasics 4052.98 `dnig`/`pnig` against this truth table, on the 72 rows whose
+truth log values exceed \(-600\). On the ordinary sets both match the log
+density to about \(10^{-16}\), which independently confirms the density formula
+and the coefficient mapping. Their CDFs use default-tolerance quadrature: about
+\(10^{-8}\) relative on ordinary rows, below this contract. fBasics forms the
+upper tail as \(1-p\) (43% error at \(x=30\), total loss at \(x=130\) for
+the first set). Both return NaN, infinity or order-one errors at the corner,
+extreme-scale and near-face sets; scipy's quantile solver raises on one set.
+Within 1e-8 on both log density and log smaller tail: scipy 37 of 72, fBasics 17
+of 72. Neither is usable as a reference at contract precision.
+[Scripts and outputs](2026-11-30-nig-dpqr-data/external/)
+
 ## Final validation
 
 | Check | Machine | Result |
