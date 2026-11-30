@@ -191,3 +191,6 @@ the queue.
   *(parked; outside scope)*: top-$k$ trimmed likelihood is Smith's estimator for threshold families but keeps
   the mixture spike escape; the rounded-data likelihood always has a maximum, but which one depends on the cell
   size relative to $1/(nf)$, so float storage precision is the wrong grid. FP4 to FP64 cell table.
+- [2026-11-30 — NIG and the generalized hyperbolic family](2026-11-30-gh-family.md)
+  *(not scheduled)*: NIG shape triangle with a different boundary type on each face (normal cusp,
+  inverse Gaussian edges, collapsed Cauchy edge, skew-Cauchy corners); hyperbolic, VG, GIG, GH relatives; Bessel seam cost.
