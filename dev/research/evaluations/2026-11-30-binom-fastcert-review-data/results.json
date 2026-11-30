@@ -1,0 +1,848 @@
+{
+  "groups": {
+    "tiny": {
+      "histograms": 4950,
+      "reference_closed": 4950,
+      "reference_ties": 0,
+      "native_complete": 2001,
+      "native_verified": 2001,
+      "double_complete": 2001,
+      "double_verified": 2001,
+      "native_decline": 2949,
+      "double_decline": 2949
+    },
+    "bench": {
+      "histograms": 26,
+      "reference_closed": 26,
+      "reference_ties": 0,
+      "native_complete": 26,
+      "native_verified": 26,
+      "double_complete": 26,
+      "double_verified": 26
+    },
+    "stress": {
+      "histograms": 2226,
+      "reference_closed": 2226,
+      "reference_ties": 0,
+      "native_complete": 2226,
+      "native_verified": 2226,
+      "double_complete": 2226,
+      "double_verified": 2226
+    },
+    "limit": {
+      "histograms": 8,
+      "reference_closed": 8,
+      "reference_ties": 0,
+      "native_complete": 6,
+      "native_verified": 6,
+      "double_decline": 4,
+      "native_decline": 2,
+      "double_complete": 4,
+      "double_verified": 4
+    },
+    "map": {
+      "histograms": 17578,
+      "reference_closed": 17578,
+      "reference_ties": 0,
+      "native_complete": 17578,
+      "native_verified": 17578,
+      "double_complete": 17578,
+      "double_verified": 17578
+    },
+    "tie": {
+      "histograms": 63,
+      "reference_closed": 63,
+      "reference_ties": 0,
+      "native_complete": 56,
+      "native_verified": 56,
+      "double_complete": 56,
+      "double_verified": 56,
+      "native_decline": 7,
+      "double_decline": 7
+    },
+    "inner": {
+      "histograms": 9,
+      "reference_closed": 9,
+      "reference_ties": 0,
+      "native_complete": 8,
+      "native_verified": 8,
+      "double_complete": 2,
+      "double_verified": 2,
+      "double_decline": 7,
+      "native_decline": 1
+    },
+    "witness": {
+      "histograms": 5,
+      "reference_closed": 5,
+      "reference_ties": 0,
+      "native_complete": 5,
+      "native_verified": 5,
+      "double_complete": 5,
+      "double_verified": 5
+    },
+    "rep": {
+      "histograms": 13,
+      "reference_closed": 13,
+      "reference_ties": 0,
+      "native_complete": 12,
+      "native_verified": 12,
+      "double_complete": 10,
+      "double_verified": 10,
+      "double_decline": 3,
+      "native_decline": 1
+    },
+    "equalmean": {
+      "histograms": 7,
+      "reference_closed": 7,
+      "reference_ties": 0,
+      "native_complete": 3,
+      "native_verified": 3,
+      "double_complete": 2,
+      "double_verified": 2,
+      "double_decline": 5,
+      "native_decline": 4
+    },
+    "flatlow": {
+      "histograms": 3,
+      "reference_closed": 3,
+      "reference_ties": 0,
+      "native_complete": 3,
+      "native_verified": 3,
+      "double_decline": 3
+    },
+    "grid": {
+      "histograms": 1,
+      "reference_closed": 1,
+      "reference_ties": 0,
+      "native_complete": 1,
+      "native_verified": 1,
+      "double_complete": 1,
+      "double_verified": 1
+    },
+    "top": {
+      "histograms": 5,
+      "reference_closed": 5,
+      "reference_ties": 0,
+      "native_complete": 5,
+      "native_verified": 5,
+      "double_complete": 5,
+      "double_verified": 5
+    },
+    "boundary": {
+      "histograms": 15,
+      "reference_closed": 15,
+      "reference_ties": 0,
+      "native_complete": 15,
+      "native_verified": 15,
+      "double_complete": 15,
+      "double_verified": 15
+    },
+    "distinct": {
+      "histograms": 10,
+      "reference_closed": 10,
+      "reference_ties": 0,
+      "native_complete": 10,
+      "native_verified": 10,
+      "double_complete": 10,
+      "double_verified": 10
+    },
+    "random": {
+      "histograms": 430,
+      "reference_closed": 430,
+      "reference_ties": 0,
+      "native_decline": 126,
+      "double_decline": 126,
+      "native_complete": 304,
+      "native_verified": 304,
+      "double_complete": 304,
+      "double_verified": 304
+    }
+  },
+  "checks": {
+    "one-root": 4143,
+    "Poisson": 3076,
+    "finite increments": 18130
+  },
+  "mismatches": [],
+  "unresolved": [],
+  "special": {
+    "tie_5_closest": [
+      [
+        13
+      ],
+      "one-root",
+      {
+        "native": [
+          0,
+          0,
+          1,
+          0,
+          9,
+          0,
+          57
+        ],
+        "double": [
+          0,
+          0,
+          1,
+          0,
+          9,
+          0,
+          57
+        ]
+      }
+    ],
+    "inner_3917_closest": [
+      [
+        2003
+      ],
+      "finite increments",
+      {
+        "native": [
+          0,
+          2003,
+          8,
+          8,
+          36,
+          2,
+          366
+        ],
+        "double": [
+          0,
+          2001,
+          8,
+          8,
+          36,
+          2,
+          318
+        ]
+      }
+    ],
+    "witness_0": [
+      [
+        54
+      ],
+      "finite increments",
+      {
+        "native": [
+          1,
+          54,
+          3,
+          3,
+          38,
+          2,
+          158
+        ],
+        "double": [
+          1,
+          54,
+          3,
+          3,
+          38,
+          2,
+          146
+        ]
+      }
+    ],
+    "witness_1": [
+      [
+        103
+      ],
+      "finite increments",
+      {
+        "native": [
+          1,
+          103,
+          4,
+          4,
+          38,
+          2,
+          193
+        ],
+        "double": [
+          1,
+          103,
+          4,
+          4,
+          38,
+          2,
+          175
+        ]
+      }
+    ],
+    "witness_2": [
+      [
+        100
+      ],
+      "finite increments",
+      {
+        "native": [
+          1,
+          100,
+          4,
+          4,
+          38,
+          2,
+          193
+        ],
+        "double": [
+          1,
+          100,
+          4,
+          4,
+          38,
+          2,
+          175
+        ]
+      }
+    ],
+    "witness_3": [
+      [
+        2003
+      ],
+      "finite increments",
+      {
+        "native": [
+          1,
+          2003,
+          8,
+          8,
+          36,
+          2,
+          366
+        ],
+        "double": [
+          1,
+          2003,
+          8,
+          8,
+          36,
+          2,
+          318
+        ]
+      }
+    ],
+    "witness_4": [
+      [
+        16
+      ],
+      "finite increments",
+      {
+        "native": [
+          1,
+          16,
+          1,
+          1,
+          42,
+          0,
+          91
+        ],
+        "double": [
+          1,
+          16,
+          1,
+          1,
+          42,
+          0,
+          91
+        ]
+      }
+    ],
+    "rep_30000000": [
+      [
+        300000005000000
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          300000005000000,
+          22,
+          76,
+          109,
+          0,
+          1133
+        ],
+        "double": [
+          0,
+          0,
+          22,
+          75,
+          101,
+          0,
+          985
+        ]
+      }
+    ],
+    "rep_94906265": [
+      [
+        3002399727901119
+      ],
+      "one-root",
+      {
+        "native": [
+          0,
+          0,
+          24,
+          79,
+          116,
+          0,
+          1233
+        ],
+        "double": [
+          0,
+          0,
+          24,
+          79,
+          104,
+          0,
+          1068
+        ]
+      }
+    ],
+    "equalmean_46339": [
+      [
+        4610909837398202803
+      ],
+      "one-root",
+      {
+        "native": [
+          0,
+          0,
+          28,
+          106,
+          56,
+          0,
+          1264
+        ],
+        "double": [
+          0,
+          0,
+          28,
+          106,
+          56,
+          0,
+          1085
+        ]
+      }
+    ],
+    "flatlow_30001": [
+      [
+        900020000
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          900020000,
+          1,
+          55,
+          68,
+          0,
+          171
+        ],
+        "double": [
+          0,
+          0,
+          1,
+          54,
+          68,
+          0,
+          170
+        ]
+      }
+    ],
+    "flatlow_50001": [
+      [
+        2500033333
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          2500033333,
+          1,
+          57,
+          71,
+          0,
+          176
+        ],
+        "double": [
+          0,
+          0,
+          1,
+          56,
+          70,
+          0,
+          174
+        ]
+      }
+    ],
+    "flatlow_65535": [
+      [
+        4294748845
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          4294748845,
+          1,
+          59,
+          73,
+          0,
+          180
+        ],
+        "double": [
+          0,
+          0,
+          1,
+          58,
+          68,
+          0,
+          174
+        ]
+      }
+    ],
+    "grid_rounding": [
+      [
+        1073741801
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          1073741801,
+          27,
+          31,
+          38,
+          0,
+          1311
+        ],
+        "double": [
+          1,
+          1073741801,
+          28,
+          32,
+          23,
+          0,
+          1147
+        ]
+      }
+    ],
+    "top_2147483647": [
+      [
+        2147483647
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          2147483647,
+          28,
+          32,
+          40,
+          0,
+          1366
+        ],
+        "double": [
+          1,
+          2147483647,
+          28,
+          32,
+          40,
+          0,
+          1184
+        ]
+      }
+    ],
+    "distinct_2048_100000000": [
+      [
+        101418628
+      ],
+      "one-root",
+      {
+        "native": [
+          1,
+          101418628,
+          24,
+          54,
+          58,
+          0,
+          974
+        ],
+        "double": [
+          1,
+          101418628,
+          24,
+          54,
+          58,
+          0,
+          826
+        ]
+      }
+    ]
+  },
+  "smallest_map_heights": [
+    [
+      "3.612621508666591068897739611777142824672482269617881499999297517045935343617835663815294311048309179E-7",
+      "map_9795",
+      "-0.0000747812652293984351261832099637868564707203829810901470499854586028508616128891982409765922387",
+      [
+        [
+          124,
+          1
+        ],
+        [
+          240,
+          206
+        ]
+      ],
+      240,
+      242
+    ],
+    [
+      "3.708954302488082720795206236484170205265252540543350370689024945294917433438209146315639612821428571E-7",
+      "map_7576",
+      "-0.0000726955043287664213275860422350897360231989497946496672655048889277803816953888992677865364113",
+      [
+        [
+          100,
+          1
+        ],
+        [
+          210,
+          195
+        ]
+      ],
+      210,
+      212
+    ],
+    [
+      "6.627382094548401867318281991536953427435412031014941049611408003167575909993752540983000174868686869E-7",
+      "map_7904",
+      "-0.0001312221654720583569729019834324316778632211582140958327823058784627180030178763003114634034624",
+      [
+        [
+          76,
+          1
+        ],
+        [
+          187,
+          197
+        ]
+      ],
+      187,
+      189
+    ],
+    [
+      "7.576708735404643392144648113194566545046262756519460988165316523571166631881494467111476021158119658E-7",
+      "map_15750",
+      "0.0001772949844084686553761847658487528571540825485025553871230684066515652991860269705304085388951",
+      [
+        [
+          40,
+          2
+        ],
+        [
+          107,
+          232
+        ]
+      ],
+      107,
+      109
+    ],
+    [
+      "7.576708735404643392144648113194566545046262756519460988165316523571166631881494467111476021273504274E-7",
+      "map_69",
+      "0.0000886474922042343276880923829243764285770412742512776935615342033257826495930134852652042694489",
+      [
+        [
+          40,
+          1
+        ],
+        [
+          107,
+          116
+        ]
+      ],
+      107,
+      109
+    ]
+  ],
+  "independent_bounds": {
+    "native": {
+      "checked": {
+        "point": 145,
+        "near value": 10254,
+        "near derivative": 10254,
+        "far value": 1980,
+        "far derivative": 1980,
+        "height": 135
+      },
+      "worst": {
+        "point": [
+          "0.0245335682422399437369966160414567634759318246032517652116541025833388005018857824845537712382209338678668",
+          "top_1048576",
+          "1048577.0"
+        ],
+        "near value": [
+          "0.999999998551324157862477638958094293382780719770388355656512891251766814772144869939656178740459558580057",
+          "witness_1",
+          "('299.0', '-0.001')"
+        ],
+        "near derivative": [
+          "0.999976235310196403788880953424818291099598376867869248690540411646772433039559841356665857256067229999972",
+          "witness_0",
+          "('74.0', '-0.001')"
+        ],
+        "far value": [
+          "0.999999999999999489271296934735340991591406453866379699630484993896505130243701584463878251278116294159544",
+          "rep_94906265",
+          "('94906266.0', '1.053671217e-8')"
+        ],
+        "far derivative": [
+          "0.999999981675679285771755466796399210438897101013990957378819783704133824481318876480443338217728701623897",
+          "rep_94906265",
+          "('94906266.0', '1.053671217e-8')"
+        ],
+        "height": [
+          "0.0528289936399990412367002908684727876371893583392520946226341206152118492298901612811262881915520221971197",
+          "top_17",
+          "19.0"
+        ]
+      },
+      "misses": []
+    },
+    "double": {
+      "checked": {
+        "point": 145,
+        "near value": 10254,
+        "near derivative": 10254,
+        "far value": 1980,
+        "far derivative": 1980,
+        "height": 135
+      },
+      "worst": {
+        "point": [
+          "0.0158401682822971191726403586843911726901041026891515750456385523192081611166332516666405321786517001482739",
+          "top_1048576",
+          "1048584.0"
+        ],
+        "near value": [
+          "0.999999992970850222829190910073497917103951695253386095652303767676717088960381339310220905108591783561903",
+          "witness_0",
+          "('74.0', '-0.001')"
+        ],
+        "near derivative": [
+          "0.999975973580130456359493689457490938887228470383542923945102954165013041175539194605878578978471316007837",
+          "witness_0",
+          "('74.0', '-0.001')"
+        ],
+        "far value": [
+          "0.999999999999333085607663507725578224656857226881004746060501463598912048421522453719060580094099744852579",
+          "rep_94906265",
+          "('94906266.0', '3.161013692e-8')"
+        ],
+        "far derivative": [
+          "0.999999597979451969137760990070040964163154193618144756793785663170701847430564943052361456099316269959473",
+          "top_2147483647",
+          "('2147483648.0', '2.384185791e-7')"
+        ],
+        "height": [
+          "0.00235707771254055345525244696085301477170621599599519681352488941423583415141415634107930703807984892286612",
+          "flatlow_50001",
+          "9007199254740991.0"
+        ]
+      },
+      "misses": []
+    }
+  },
+  "original_audit": {
+    "native": [
+      "far coefficient        worst error/bound 0.04981 at ('w177', 0)",
+      "far point enclosure    worst error/bound 0.003861 at ('w177', '74719')",
+      "near c0                worst error/bound 0.02345 at ('large', 1008203, 1016395)",
+      "near coefficient       worst error/bound 0.0274 at ('r5000', 9097, 13193, 40)",
+      "near slope model       worst error/bound 0.9968 at ('q1000000_p0.5', 501436, 501468, -1.0)",
+      "near value model       worst error/bound 0.3904 at ('q1000000_p0.5', 501532, 501660, -1.0)",
+      "point value            worst error/bound 0.01112 at ('large', '1002059')"
+    ],
+    "double": [
+      "far coefficient        worst error/bound 0.05467 at ('w177', 0)",
+      "far point enclosure    worst error/bound 0.009094 at ('q20000_p0.2', '37450')",
+      "near c0                worst error/bound 0.009529 at ('large', 1008203, 1016395)",
+      "near coefficient       worst error/bound 0.0301 at ('large', 1262155, 1524299, 38)",
+      "near slope model       worst error/bound 0.9971 at ('q1000000_p0.5', 501436, 501468, -1.0)",
+      "near value model       worst error/bound 0.4609 at ('q1000000_p0.5', 501468, 501532, -1.0)",
+      "point value            worst error/bound 0.01144 at ('large', '1016395.5')"
+    ]
+  },
+  "synthetic_enclosure": {
+    "native": "exact value 1.0000000000000000026, upper endpoint 1.00000000000000000087, deficit in eps 16",
+    "double": "exact value 1.0000000000000053, upper endpoint 1.0000000000000018, deficit in eps 16"
+  },
+  "patched_doctest": {
+    "native": [
+      "[doctest] test cases:    53 |    50 passed | 3 failed | 0 skipped",
+      "[doctest] assertions: 10025 | 10020 passed | 5 failed |"
+    ],
+    "double": [
+      "[doctest] test cases:    53 |    50 passed | 3 failed | 0 skipped",
+      "[doctest] assertions: 10025 | 10020 passed | 5 failed |"
+    ]
+  },
+  "exact_adjacent_ties": {
+    "counts": {
+      "size_and_denominator": 77,
+      "size_and_mean": 1340,
+      "passes_size_successor": 1
+    },
+    "successor_candidates": [
+      [
+        10,
+        64101818,
+        9765625,
+        33554432,
+        43320057
+      ]
+    ],
+    "survivors": []
+  },
+  "cost_checks": [
+    "binary64 near grid: [(1, 1), (2, 1), (3, 1), (4, 2), (6, 4), (10, 8), (18, 17), (35, 34), (69, 68), (137, 136), (273, 272), (545, 544), (1089, 1088), (2177, 2176), (4353, 4352), (8705, 8704), (17409, 17408), (34817, 34816), (69633, 69632), (139265, 139264), (278529, 278528), (557057, 557056), (1114113, 1114112), (2228225, 2228224), (4456449, 4456448), (8912897, 8912896), (17825793, 17825792), (35651585, 35651584), (71303169, 71303168), (142606337, 142606336), (285212673, 285212672), (570425345, 570425344), (1140850689, 1006632917)] total models 28",
+    "forced oracle points ((2, 1), (6, 2)) winner 13 count and last 35 41",
+    "forced oracle points ((0, 1), (20, 20)) winner 136 count and last 563 583",
+    "forced oracle points ((0, 1), (100, 177)) winner 103 count and last 158 258",
+    "forced oracle points ((0, 1), (100, 178)) winner 100 count and last 154 254"
+  ],
+  "identity_checks": [
+    "Jensen, exact moment, near derivative and both remainder identities passed on 5 histograms",
+    "d0 = 0.5422114197377451105644",
+    "offset 0.51 1.0 0.00440239416766 [37, 434, 4397]",
+    "offset 0.51 2.5 0.00377731545767 [31, 372, 3772]",
+    "offset 0.51 +inf 0.00345782789966 [28, 340, 3452]",
+    "offset 0.54 1.0 0.0270984080181 [269, 2708, 27096]",
+    "offset 0.54 2.5 0.021087749159 [209, 2107, 21086]",
+    "offset 0.54 +inf 0.0184736510208 [183, 1845, 18472]",
+    "offset 0.6 1.0 0.103341186135 [1032, 10333, 103340]",
+    "offset 0.6 2.5 0.0689753059163 [688, 6896, 68974]",
+    "offset 0.6 +inf 0.0571108657418 [570, 5710, 57110]",
+    "offset 0.9 1.0 2.51667994345 [25163, 251664, 2516676]",
+    "offset 0.9 2.5 0.458388401408 [4582, 45837, 458387]",
+    "offset 0.9 +inf 0.306577972039 [3065, 30657, 306577]",
+    "offset 0.54221142 1.0 0.0291954286979 [290, 2917, 29193]",
+    "offset 0.54221142 2.5 0.0225827502255 [224, 2256, 22581]",
+    "offset 0.54221142 +inf 0.0197342555668 [195, 1972, 19732]"
+  ],
+  "near_tie_roots": [
+    "height_root 0 0 54 54 56 0.0106401613579190633691176075 22061153/2073385192 7.3742144e-17",
+    "height_root 1 9 67 67 69 0.00989945338260688560280238921 7854653/793443102 -1.5964364e-17",
+    "height_root 2 0 100 100 103 0.00559782287743577892310002613 7028277/1255537582 -3.159144e-17",
+    "height_root 3 3 63 63 65 0.00953616488303253899899476006 14590373/1530004271 -5.4247977e-18",
+    "height_root 4 1 55 55 57 0.0106445451280567848171747598 22783732/2140413867 -1.1347701e-15",
+    "height_root 5 2 6 12 13 0.323054504559308008105956524 486624571/1506323435 2.8127182e-22",
+    "height_root 6 2 6 13 14 0.333381056786901024552129016 679809695/2039137141 -3.4140156e-20",
+    "interior_height_root 3917 0.0382014233112697033031886658 32133662/214747 6.6172654e-17 (1, -1, 1, -1)"
+  ]
+}
