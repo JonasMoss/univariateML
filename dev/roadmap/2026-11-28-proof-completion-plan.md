@@ -6,17 +6,21 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 
 ## Where the base atlas stands
 
-Every base claim has a reviewed written proof or full Lean coverage; no claim is unproved. The rayleigh all-free
+Every base claim has a reviewed written proof or full Lean coverage, except the nig all-free regime added with the NIG
+dossier on 2026-11-30, whose criterion, failure and uniqueness claims are open. The rayleigh all-free
 failure claim was reworded on 2026-11-28 to the likelihood statement alone (the fitter guard is a C++ matter) and rests
-on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage44 (2026-11-29):
+on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage45 (2026-11-30):
 
 | Question | Full Lean | Written only | Unproved | Written only, almost-everywhere |
 | --- | ---: | ---: | ---: | ---: |
-| Criterion | 518 | 2 | 0 | 0 |
-| Failure | 520 | 0 | 0 | 0 |
-| Uniqueness | 443 | 77 | 0 | 67 |
+| Criterion | 518 | 2 | 1 | 0 |
+| Failure | 520 | 0 | 1 | 0 |
+| Uniqueness | 454 | 66 | 1 | 56 |
 
-At the previous update (reviews up to atlas-coverage26) the counts were 497 / 490 (+1 unproved) / 413.
+atlas-coverage45 promoted eleven uniqueness claims to full Lean: gev held mu and held sigma, frechet held sigma,
+sgomp all free, bhatt all free, held mu, held mu+sigma and held sigma, lst all free and held mu, and ht held mu. Binomial
+and gev all-free uniqueness keep written status with partial Lean evidence. Before that (reviews up to atlas-coverage44)
+uniqueness was 443 / 77 / 0. At the update before that (reviews up to atlas-coverage26) the counts were 497 / 490 (+1 unproved) / 413.
 
 The two written-only criteria:
 
@@ -29,7 +33,8 @@ The two written-only criteria:
   many components on it. Mathlib has neither theory, so either route is a large Lean project. Routes and the
   cheaper family-specific profiling route: [fpareto finiteness routes](2026-11-29-fpareto-finiteness-routes.md).
 
-Binomial both-free uniqueness (resolved 2026-11-29/30): DeRiggi's unimodality is false; the claim now rests on the reviewed peak theorem (at most two strict peaks) in [the gap note](2026-11-29-binom-unimodality-gap.md), the counterexamples are in Lean (`BP1BinomialPeaks`), and lean-binom-twopeaks (TASK-600) is formalizing the peak theorem.
+Binomial both-free uniqueness (resolved 2026-11-29/30): DeRiggi's unimodality is false; the claim now rests on the reviewed peak theorem (at most two strict peaks) in [the gap note](2026-11-29-binom-unimodality-gap.md), the counterexamples are in Lean (`BP1BinomialPeaks`), and lean-binom-twopeaks (TASK-600) put the distinct-zero and peak/run bounds in Lean (`BP2BinomialPeaks`). Still open in Lean:
+zero multiplicities, the continuous score, the four-size corollary, the 2001/2003 witness and the length-20 reduction.
 
 Reviewer rewordings that would narrow a claim are not joined; they stay in the review data folders
 (atlas-coverage29 tlambda all free, atlas-coverage32 ged mean and huber mu+sigma, atlas-coverage33 sstd
