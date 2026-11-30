@@ -1,0 +1,2 @@
+native wiring probes passed, including all-zero nonuniqueness
+double wiring probes passed, including all-zero nonuniqueness

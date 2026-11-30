@@ -1,0 +1,7 @@
+far coefficient        worst error/bound 0.05467 at ('w177', 0)
+far point enclosure    worst error/bound 0.009094 at ('q20000_p0.2', '37450')
+near c0                worst error/bound 0.009529 at ('large', 1008203, 1016395)
+near coefficient       worst error/bound 0.0301 at ('large', 1262155, 1524299, 38)
+near slope model       worst error/bound 0.9971 at ('q1000000_p0.5', 501436, 501468, -1.0)
+near value model       worst error/bound 0.4609 at ('q1000000_p0.5', 501468, 501532, -1.0)
+point value            worst error/bound 0.01144 at ('large', '1016395.5')

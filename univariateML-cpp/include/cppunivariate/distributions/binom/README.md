@@ -32,7 +32,7 @@ r:
   control:
     size: "Optional fixed number of trials; NULL estimates size."
     tol: Relative padding for the held-probability size search tail bound. The signed integer bracket is searched to adjacent integers.
-    iterlim: "Allows min(iterlim, 100000) solver steps and 128 times that many work units for the joint profile certificate."
+    iterlim: "Allows min(iterlim, 100000) solver steps and 128 times that many work units for each of the two joint profile certificates."
     prob: "Optional fixed probability in `[0, 1]`; NULL estimates it."
 log_density: "loggamma(size + 1) - loggamma(x + 1) - loggamma(size - x + 1) + x*log(prob) + (size - x)*log(1 - prob)"
 limits:
@@ -175,7 +175,7 @@ relations:
 fit:
   method: integer-search
   certified: partial
-  note: 'binom/README.md, Details; binom/mle.hpp. The joint fit uses a Poisson tail bound and finite interval comparisons to certify the integer maximum.
+  note: 'binom/README.md, Details; binom/mle.hpp. The joint fit certifies the integer maximum with Taylor models of the profile increment, or else with a Poisson tail bound and finite interval comparisons.
     Held-probability comparisons certify a pair or a strict winner when resolved. An unresolved comparison leaves a successful search candidate uncertified.'
 areas:
 - counts and ecology
@@ -410,9 +410,28 @@ computed with divisor equal to sample size. Otherwise the supremum is the
 Poisson limit. The comparison is the exact integer test $nS+S^2\le nQ$ with $S=\sum x_i$, $Q=\sum x_i^2$, in 128-bit integers (binary64 misdecides exact ties such as $(68,56,51,51,44,43,49,59,53)$, where mean and variance are both $158/3$); samples of $2^{32}$ or more observations, or a compiler without 128-bit integers, use the binary64 ratio. Wang (1995, §5.3, Example 5.3.1) identified a gap in the
 unimodality argument of [DeRiggi (1983)](https://doi.org/10.1080/01621459.1983.10477949).
 The profile need not be unimodal: with one zero and 177 copies of 100 it has
-strict local maxima at sizes 100 and 103, and 103 is the global maximum. A Poisson
-tail bound and finite interval comparisons certify the joint estimate without a
-unimodality theorem.
+strict local maxima at sizes 100 and 103, and 103 is the global maximum. The
+joint estimate is certified without a unimodality theorem. A certificate built
+on Taylor models of the per-observation profile increment runs first. It
+proves a strict global maximizer with a number of model builds logarithmic in
+$\max_i x_i$. Classifying the increment signs adds work that depends on how
+close the increment comes to a double zero and grows logarithmically with the
+fitted size. It declines on tied or
+unresolved candidate heights, on increments too small for its floating-point
+margins, and on an exhausted budget. For one zero and $h$ copies of $h$
+(fitted size about $h^2/3$) it certified $h=3\times10^7$ and declined at
+$h=10^8$ with long-double intermediates. The double-only build certified
+$h=10^6$ and declined at $h=10^7$.
+A Poisson tail bound with finite interval comparisons then runs on its own
+budget. That scan can prove exact ties, but its work grows with the fitted
+size.
+If neither certificate closes, the search candidate is returned flagged
+uncertified. When the scan has found a strictly higher size but cannot
+finish, the refuted candidate is not returned and the fit reports
+non-convergence.
+[Taylor certificate](../../../../../dev/research/evaluations/2026-11-29-binom-fastcert-report.md) ·
+[Finite scan](../../../../../dev/research/evaluations/2026-11-29-binom-scan-report.md)
+
 For all-zero data the maximum is attained exactly on $n=0$ or $p=0$, intersected with the holds.
 Constant positive counts give $n=\bar x,p=1$.
 

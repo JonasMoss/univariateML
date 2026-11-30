@@ -908,30 +908,47 @@ TEST_CASE("binom: the finite scan keeps looking after it finds a better size") {
 }
 
 TEST_CASE("binom: a starved certificate retains the bisection estimate") {
-  std::vector<int> x(21, 20);
+  // One zero and 178 copies of 100 needs no search iterations, and at
+  // iterlim=1 both certificates run out of work (TASK-599).
+  std::vector<int> x(179, 100);
   x[0] = 0;
-  const auto starved = cppunivariate::binom_mle(as_ispan(x), NAN, 1e-10, 11);
+  const auto starved = cppunivariate::binom_mle(as_ispan(x), NAN, 1e-10, 1);
   const auto full = cppunivariate::binom_mle(as_ispan(x), NAN);
   REQUIRE(starved.status == cppunivariate::BinomStatus::Ok);
   REQUIRE(full.status == cppunivariate::BinomStatus::Ok);
-  CHECK(starved.size == 136);
+  CHECK(starved.size == 100);
   CHECK(starved.size == full.size);
   CHECK(starved.prob == full.prob);
   CHECK(starved.logLik == full.logLik);
   CHECK_FALSE(cppunivariate::outcome(starved).certified);
+  CHECK_FALSE(cppunivariate::outcome(starved).uniqueness_known);
   CHECK_FALSE(starved.singleton_proved);
   CHECK(cppunivariate::outcome(full).certified);
   CHECK(full.singleton_proved);
+  // The former starved fixture, one zero and twenty 20s, now certifies at iterlim=11.
+  std::vector<int> y(21, 20);
+  y[0] = 0;
+  const auto small = cppunivariate::binom_mle(as_ispan(y), NAN, 1e-10, 11);
+  REQUIRE(small.status == cppunivariate::BinomStatus::Ok);
+  CHECK(small.size == 136);
+  CHECK(cppunivariate::outcome(small).certified);
+  CHECK(small.singleton_proved);
 }
 
 TEST_CASE("binom: large joint sizes retain a flagged search candidate") {
+  // The Taylor certificate proves 8334166 in both builds; the double-only
+  // search alone proposed 8333985 (2026-11-29-binom-fastcert-report.md).
   std::vector<int> x(5001, 5000);
   x[0] = 0;
   const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
   REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
-  CHECK(fit.size > 1e6);
-  CHECK_FALSE(cppunivariate::outcome(fit).certified);
-  CHECK_FALSE(fit.singleton_proved);
+  CHECK(fit.size == 8334166);
+  CHECK(fit.prob == (25000000.0 / 5001) / 8334166);
+  const auto claim = cppunivariate::outcome(fit);
+  CHECK(claim.certified);
+  CHECK(claim.uniqueness_known);
+  CHECK(claim.unique);
+  CHECK(fit.singleton_proved);
 }
 
 TEST_CASE("binom: a second profile peak beyond the first nonpositive increment") {
@@ -981,13 +998,17 @@ TEST_CASE("binom: full truncation and held zero inflation inherit the joint cert
       CHECK(claim.unique == certified);
     }
   };
-  std::vector<int> starved(21, 20);
+  std::vector<int> starved(179, 100);
   starved[0] = 0;
-  check(starved, 11, 136, false);
+  check(starved, 1, 100, false);
 
   std::vector<int> two_peaks(178, 100);
   two_peaks[0] = 0;
   check(two_peaks, 100, 103, true);
+
+  std::vector<int> small(21, 20);
+  small[0] = 0;
+  check(small, 11, 136, true);
 }
 
 TEST_CASE("zib: the no-zero reduction preserves the binomial singleton with an inflation shift") {
@@ -1121,4 +1142,98 @@ TEST_CASE("binom: the Taylor certificate agrees with the finite scan on ordinary
     REQUIRE(scan.complete);
     CHECK(static_cast<double>(scan.size) == fit.size);
   }
+}
+
+TEST_CASE("binom: model enclosures inflate the rounded coefficient-error sums") {
+  // TASK-598 review reproducer: unit top coefficient, all other radii 3 eps/8
+  // and zero centres at v = 1. Each radius rounds away when added to 1 in
+  // Horner order, so the exact upper value 1 + 64 * (3 eps/8) must come from
+  // the degree-dependent inflation of the error sum.
+  using Real = cppunivariate::ExtendedReal;
+  constexpr int degree = 64;
+  constexpr Real eps = std::numeric_limits<Real>::epsilon();
+  std::array<Real, degree + 1> c{}, e{};
+  e.fill(eps * Real(0.375));
+  e[degree] = 1;
+  const auto box = cppunivariate::binom_detail::enclose_model(c, e, degree, 1, 1, 0, 0);
+  CHECK(Real(1) + degree * e[0] <= box.value.upper());
+  CHECK(-(Real(1) + degree * e[0]) >= box.value.lower());
+}
+
+TEST_CASE("binom: the integer near grid keeps the model count within its bound") {
+  // At most max(1, ceil(log2(2m+4)) - 4) model builds, including the far
+  // model. The first histogram (m = 2^30 - 23, m < mean + 1 < m + 1) took 28
+  // models on the former rounded grid in the double-only build.
+  const auto bound = [](std::uint64_t m) {
+    int bits = 0;
+    while ((std::uint64_t{1} << bits) < 2 * m + 4) ++bits;
+    return std::max<std::int64_t>(1, bits - 4);
+  };
+  const int m = (1 << 30) - 23;
+  const auto grid = taylor_run({m - 1, m}, {15, (1 << 23) - 15}, static_cast<std::uint64_t>(m));
+  REQUIRE(grid.complete);
+  CHECK(grid.size == static_cast<std::uint64_t>(m));
+  CHECK(grid.models <= bound(static_cast<std::uint64_t>(m)));
+  const struct { std::vector<int> values, counts; } cases[] = {
+      {{8, 10, 12}, {1, 2, 1}}, {{0, 100}, {1, 177}}, {{0, 1999, 2000}, {1, 3766, 150}},
+      {{0, 5000}, {1, 5000}}, {{0, 1000000}, {1, 1000000}},
+      {{1000000, 1000001, 1000003, 1000008, 1000011}, {1, 1, 1, 1, 1}}};
+  for (const auto& c : cases) {
+    const auto scan = taylor_run(c.values, c.counts, static_cast<std::uint64_t>(c.values.back()));
+    CHECK(scan.complete);
+    CHECK(scan.models <= bound(static_cast<std::uint64_t>(c.values.back())));
+  }
+}
+
+TEST_CASE("binom: the Taylor certificate debits its ledger before each step") {
+  // Every budget either completes with the global size or declines, and the
+  // recorded work never exceeds the ledger.
+  for (std::int64_t budget = 0; budget <= 260; ++budget) {
+    const auto scan = taylor_run({0, 100}, {1, 177}, 100, budget);
+    CHECK(scan.used <= budget);
+    if (scan.complete) CHECK(scan.size == 103);
+  }
+}
+
+TEST_CASE("binom: the Taylor certificate agrees with the independent finite scan") {
+  const auto golden = mltest::load_distribution_golden("binom");
+  for (const auto& x : {as_ints(golden.data), std::vector<int>{2,6,6},
+                       std::vector<int>{1,2,3,4,5}, std::vector<int>{1,3,3,4},
+                       std::vector<int>{1,4,4,4}}) {
+    std::map<int, int> histogram;
+    std::uint64_t sum = 0;
+    for (int v : x) {
+      ++histogram[v];
+      sum += static_cast<std::uint64_t>(v);
+    }
+    std::vector<int> values, counts;
+    for (const auto& kv : histogram) {
+      values.push_back(kv.first);
+      counts.push_back(kv.second);
+    }
+    const auto taylor = taylor_run(values, counts, static_cast<std::uint64_t>(values.back()));
+    const auto scan = cppunivariate::binom_detail::scan_profile(
+        as_ispan(values), as_ispan(counts), x.size(), sum, taylor.size,
+        cppunivariate::certificate_budget(100));
+    REQUIRE(taylor.complete);
+    REQUIRE(scan.complete);
+    CHECK(scan.size == taylor.size);
+    CHECK(scan.ties.size == 0);
+  }
+}
+
+TEST_CASE("binom: the joint fit certifies one zero and a million copies of a million") {
+  // The bisection candidate is wrong in both builds (fastcert report,
+  // benchmark table); the Taylor certificate proves 333333500000 in both,
+  // confirmed at 80 digits (2026-11-29-binom-fastcert-data/verify_large.py).
+  std::vector<int> x(1000001, 1000000);
+  x[0] = 0;
+  const auto fit = cppunivariate::binom_mle(as_ispan(x), NAN);
+  REQUIRE(fit.status == cppunivariate::BinomStatus::Ok);
+  CHECK(fit.size == 333333500000.0);
+  CHECK(fit.prob == (1e12 / 1000001) / 333333500000.0);
+  const auto claim = cppunivariate::outcome(fit);
+  CHECK(claim.certified);
+  CHECK(claim.uniqueness_known);
+  CHECK(claim.unique);
 }

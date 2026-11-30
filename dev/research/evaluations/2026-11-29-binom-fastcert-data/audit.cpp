@@ -20,11 +20,10 @@ int main() {
     const ExtendedReal top = mean_top ? (d.sum + d.n) / d.n * (1 + 4 * bd::scan_eps) : ExtendedReal(m);
     const std::uint64_t far_start = 3 * (m + 1) + 1;
     std::printf("S %s\n", name.c_str());
+    // The integer near grid of taylor_certificate (TASK-599).
+    const std::uint64_t ceiling = mean_top ? m + 1 : m;
     for (std::uint64_t a = m + 1; a < far_start;) {
-      std::uint64_t b = 2 * a - m;
-      if (mean_top) { const ExtendedReal reach = std::floor(2 * ExtendedReal(a) - top - 0x1p-20);
-        b = reach >= ExtendedReal(a + 1) ? static_cast<std::uint64_t>(reach) : a + 1; }
-      b = std::min(b, far_start);
+      const std::uint64_t b = std::min(far_start, std::max(a + 1, 2 * a - ceiling));
       for (ExtendedReal w : {ExtendedReal(a), ExtendedReal(a) + ExtendedReal(0.5)}) {
         const auto p = bd::point_increment(d, w);
         std::printf("P"); pr("w", w); pr("v", p.value); pr("e", p.error); std::printf("\n");
