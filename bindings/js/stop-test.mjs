@@ -774,3 +774,28 @@ test('Double Pareto exposes the full held-rate kink interval', () => {
   assert.equal(piece.axes[0].upper, 2);
   assert.deepEqual(piece.axes[0].closed, [true, true]);
 });
+
+test('oriented NIG limit payload retains observation-scale parameters', () => {
+  const x = [-1, -.9, -.2, .1, .3, .7, 1.9];
+  for (const sign of [1, -1]) {
+    const y = x.map(z => 11 + 4*sign*z);
+    assert.throws(() => api.nig.fit(y), e => {
+      assert.equal(e.kind, 'limit');
+      const orientation = sign === 1 ? 'translated' : 'reflected';
+      assert.equal(e.model, `unavailable:${orientation}-inverse-gaussian`);
+      assert.equal(e.certified, false);
+      assert.deepEqual(Object.keys(e.estimates), ['threshold', 'mean_distance', 'shape']);
+      assert.equal(e.candidates[0].model, e.model);
+      const {threshold, mean_distance: mean, shape} = e.estimates;
+      let likelihood = 0;
+      for (const value of y) {
+        const z = sign*(value-threshold);
+        assert.ok(z > 0);
+        likelihood += (Math.log(shape)-Math.log(2*Math.PI)-3*Math.log(z))/2
+          - shape*(z-mean)**2/(2*z*mean**2);
+      }
+      assert.ok(Math.abs(e.limit_loglik-likelihood) < 1e-10);
+      return true;
+    });
+  }
+});

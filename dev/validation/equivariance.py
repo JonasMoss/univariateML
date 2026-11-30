@@ -59,7 +59,10 @@ def interval(domain, values):
         if v in ('inf', 'Inf'): return math.inf
         if v in ('-inf', '-Inf'): return -math.inf
         try: return float(v)
-        except ValueError: return float(values[v])
+        except ValueError:
+            if v.startswith('-'):
+                return -float(values[v[1:]])
+            return float(values[v])
     return val(lo), val(hi), text[0] == '(', text[-1] == ')'
 
 def inside(meta, values):

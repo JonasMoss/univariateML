@@ -11,7 +11,7 @@ import sympy as sp
 import yaml
 from quality.density import density_expression
 from scipy.optimize import minimize
-from scipy.special import expit, polygamma
+from scipy.special import expit, kv, polygamma
 ROOT = Path(__file__).resolve().parents[4]
 DISTS = ROOT / 'univariateML-cpp/include/cppunivariate/distributions'
 
@@ -111,7 +111,7 @@ def check(id, golden=None):
 
     def total(e):
         """Scalar branches avoid invalid powers in inactive Piecewise arms."""
-        f = sp.lambdify([*syms, x], e, [{'polygamma': polygamma}, 'math'], cse=False)
+        f = sp.lambdify([*syms, x], e, [{'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
         return float(sum((f(*theta, float(v)) for v in data)))
     try:
         if any((meta['log_density'].find('Abs') >= 0 and np.any(np.isclose(data, theta[i], rtol=0, atol=1e-13)) for i in regular if params[i]['role'] == 'location')):

@@ -1,0 +1,4218 @@
+{
+  "seed": 6012,
+  "double_only": false,
+  "normal_cross_tab": {
+    "interior/Ok": 75,
+    "shifted_ig/InvGaussLimit": 85
+  },
+  "cases": {
+    "holds:0": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.500670529315527,
+        "beta": 0.8136196537287553,
+        "delta": 1.1712476658136735,
+        "mu": -0.15811349878434133
+      },
+      "loglik": -547.238437655258,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 23,
+      "seconds": 0.380458628,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -547.2404279921,
+      "limit_coef": []
+    },
+    "holds:1": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5778678337701152,
+        "delta": 1.0087468458274902,
+        "mu": -0.05955424068126458
+      },
+      "loglik": -547.6402416686276,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 13,
+      "seconds": 0.153197603,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:2": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.087611755646424,
+        "beta": 0.5,
+        "delta": 1.0660582761898174,
+        "mu": -0.02529594811651803
+      },
+      "loglik": -547.7097587757651,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 0.271275087,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:3": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0274293865540234,
+        "mu": -0.02569837019832688
+      },
+      "loglik": -547.7449409482352,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 11,
+      "seconds": 0.169898317,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:4": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0715485029261123,
+        "beta": 0.6473255555735248,
+        "delta": 1.0,
+        "mu": -0.08406521104035258
+      },
+      "loglik": -547.5956609188955,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 17,
+      "seconds": 0.175362572,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:5": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5876218114353315,
+        "delta": 1.0,
+        "mu": -0.06248559746352633
+      },
+      "loglik": -547.6462601403219,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 9,
+      "seconds": 0.104941061,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:6": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9664891252064443,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": -0.023741093579939143
+      },
+      "loglik": -547.7964766592584,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 26,
+      "seconds": 0.345171375,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:7": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": -0.02122081199162995
+      },
+      "loglik": -547.8247478131365,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 7,
+      "seconds": 0.108615517,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:8": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0560069153354785,
+        "beta": 0.4659546919940239,
+        "delta": 1.0524599514754833,
+        "mu": 0.0
+      },
+      "loglik": -547.8927098137441,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 12,
+      "seconds": 0.059521771,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -561.9498634673789,
+      "limit_coef": []
+    },
+    "holds:9": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.4628413152096901,
+        "delta": 1.0294844386032347,
+        "mu": 0.0
+      },
+      "loglik": -547.905613616156,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.031810267,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:10": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.1016042036499223,
+        "beta": 0.5,
+        "delta": 1.053988532791456,
+        "mu": 0.0
+      },
+      "loglik": -548.006615561852,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 12,
+      "seconds": 0.067828957,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -562.32705755493,
+      "limit_coef": []
+    },
+    "holds:11": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0098440887777158,
+        "mu": 0.0
+      },
+      "loglik": -548.0537851028716,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 5,
+      "seconds": 0.031987054,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:12": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9561560431416,
+        "beta": 0.4652974082579935,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -547.9477773432316,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.038933911,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:13": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.47572626927115963,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -547.9849941582245,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 0.000127931,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:14": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 1.9988247452782772,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -548.0655818655105,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 6,
+      "seconds": 0.039902796,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "holds:15": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.0,
+        "beta": 0.5,
+        "delta": 1.0,
+        "mu": 0.0
+      },
+      "loglik": -548.0656199058228,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 0.000111374,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "finite_witness": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 0.117516832101818,
+        "beta": 0.0,
+        "delta": 0.6695129809641555,
+        "mu": 0.0
+      },
+      "loglik": -17.054710065032015,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 42,
+      "seconds": 0.005800124,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -17.073369923882307,
+      "limit_coef": []
+    },
+    "symmetric_near_normal": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.351697610811286,
+      "iterations": 37,
+      "seconds": 0.004957068,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        1.224744871391589
+      ]
+    },
+    "ig": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -8.844859488169117,
+      "iterations": 79,
+      "seconds": 0.010071708,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -1.6798160498160344,
+        1.808387478387463,
+        5.2840340300675495
+      ]
+    },
+    "constant": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 9.5e-08,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_above": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 1.3e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_equal": {
+      "status": "NumericalFailure",
+      "kind": "failure",
+      "reason": "no-convergence",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 0.024726054,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "third_below": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -13.678624204846598,
+      "iterations": 200,
+      "seconds": 0.018307188,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -0.6565611774586064,
+        2.799418320315749,
+        3.195239024385768
+      ]
+    },
+    "half_above": {
+      "status": "Unbounded",
+      "kind": "nonexistence",
+      "reason": "unbounded",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 0,
+      "seconds": 2.72e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "half_equal": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -7.9233883374768235,
+      "iterations": 200,
+      "seconds": 0.037251506,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        2.8462277787214747,
+        3.1795611120548077,
+        34.29358890304408
+      ]
+    },
+    "half_below": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.180932036218273,
+      "iterations": 40,
+      "seconds": 0.005770411,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        1.1952286093343936
+      ]
+    },
+    "three_distinct": {
+      "status": "NumericalFailure",
+      "kind": "failure",
+      "reason": "no-convergence",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 0.002026748,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": []
+    },
+    "ig_reflected": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -18.548920016008353,
+      "iterations": 79,
+      "seconds": 0.009994453,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        17.71926419926414,
+        7.233549913549852,
+        21.136136120270198
+      ]
+    },
+    "small_scale": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.8467849447179886e+149,
+        "beta": 0.0,
+        "delta": 2.045319551382417e-151,
+        "mu": 0.0
+      },
+      "loglik": 3102.107602454721,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 42,
+      "seconds": 0.005921499,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": 3102.0889425958717,
+      "limit_coef": []
+    },
+    "large_scale": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.590064437111215e-152,
+        "beta": 0.0,
+        "delta": 2.191577503752615e+150,
+        "mu": 0.0
+      },
+      "loglik": -3136.217022584786,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 42,
+      "seconds": 0.005828675,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -3136.235682443636,
+      "limit_coef": []
+    },
+    "normal_held_mu": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -8.448342855058472,
+      "iterations": 0,
+      "seconds": 1.871e-06,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        0.0,
+        2.0
+      ]
+    },
+    "normal_held_beta_mu": {
+      "status": "NormalLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": true,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "normal",
+      "limit_loglik": -11.307067658704387,
+      "iterations": 0,
+      "seconds": 8.47e-07,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        1.4415184401122527,
+        1.3863710134074272
+      ]
+    },
+    "normal:0": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 11.989802248354374,
+        "beta": 2.2840198020672755,
+        "delta": 12.145313952744026,
+        "mu": -2.314245595107292
+      },
+      "loglik": -1452.9087048677861,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 2.446706412,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1451.0745064325818,
+      "limit_coef": []
+    },
+    "normal:1": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1441.5530992048896,
+      "iterations": 200,
+      "seconds": 3.42502761,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -53.75691896018956,
+        53.77964963207936,
+        148585.14783606943
+      ]
+    },
+    "normal:2": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 7.864412559974446,
+        "beta": -0.12430386132320467,
+        "delta": 7.341607859638099,
+        "mu": 0.10618416763895455
+      },
+      "loglik": -1384.6743393741244,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 48,
+      "seconds": 2.958941873,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1382.7231635824123,
+      "limit_coef": []
+    },
+    "normal:3": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1416.518420754179,
+      "iterations": 192,
+      "seconds": 2.994398469,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -25.82286512579553,
+        25.829977690802878,
+        17278.302313653152
+      ]
+    },
+    "normal:4": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1423.39081518858,
+      "iterations": 200,
+      "seconds": 3.295021831,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -38.96031623058758,
+        38.98691889438133,
+        58675.50598069874
+      ]
+    },
+    "normal:5": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1389.9917947181282,
+      "iterations": 200,
+      "seconds": 1.434421462,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -815.3953323539888,
+        815.4086890117677,
+        574470719.6279603
+      ]
+    },
+    "normal:6": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.905994291645591,
+        "beta": -0.22565250532884895,
+        "delta": 2.9683461835161165,
+        "mu": 0.2215962576194883
+      },
+      "loglik": -1431.7858513945032,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 25,
+      "seconds": 2.87951768,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1431.7141256639575,
+      "limit_coef": []
+    },
+    "normal:7": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1421.3072287880336,
+      "iterations": 200,
+      "seconds": 8.445797423,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        144.32880593925944,
+        144.35973173956853,
+        2993983.2524393797
+      ]
+    },
+    "normal:8": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.5200719236286564,
+        "beta": -0.08036671171670556,
+        "delta": 3.5753580842642374,
+        "mu": 0.08443958989582923
+      },
+      "loglik": -1426.1295094119002,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 31,
+      "seconds": 2.16195422,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1425.2342851493993,
+      "limit_coef": []
+    },
+    "normal:9": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1412.933057409618,
+      "iterations": 200,
+      "seconds": 3.323292714,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -52.94340338401878,
+        52.94057815793572,
+        150090.28794680198
+      ]
+    },
+    "normal:10": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1417.3234707420638,
+      "iterations": 164,
+      "seconds": 2.239475907,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -22.73835573737243,
+        22.785709434334862,
+        11834.161292753113
+      ]
+    },
+    "normal:11": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 9.39632178544882,
+        "beta": 0.6250239088354597,
+        "delta": 9.014964355678352,
+        "mu": -0.6089503082432604
+      },
+      "loglik": -1401.4846551409041,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 11.753966559,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1399.5186614936501,
+      "limit_coef": []
+    },
+    "normal:12": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1422.4999808933044,
+      "iterations": 200,
+      "seconds": 5.809753376,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        109.17054274938792,
+        109.23164527816334,
+        1293888.9330065465
+      ]
+    },
+    "normal:13": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.8346745611300195,
+        "beta": 0.39888520956404344,
+        "delta": 3.6082814472535434,
+        "mu": -0.39364986904160393
+      },
+      "loglik": -1395.358338885392,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 41,
+      "seconds": 2.208275285,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1394.3429305749419,
+      "limit_coef": []
+    },
+    "normal:14": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1467.9543007231036,
+      "iterations": 200,
+      "seconds": 3.2667964,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -81.97511446404604,
+        82.0078233072812,
+        499901.501002093
+      ]
+    },
+    "normal:15": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 13.084786764833176,
+        "beta": -2.4033955012721417,
+        "delta": 12.07831469904203,
+        "mu": 2.2352871523026168
+      },
+      "loglik": -1404.4913167851817,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 2.965271672,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1402.6293333094864,
+      "limit_coef": []
+    },
+    "normal:16": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.9745716625402014,
+        "beta": 0.5772707409140128,
+        "delta": 3.9600655111475684,
+        "mu": -0.5850391850682488
+      },
+      "loglik": -1431.5647764325986,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 3.068446256,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1431.0893102030477,
+      "limit_coef": []
+    },
+    "normal:17": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1409.5722182061193,
+      "iterations": 138,
+      "seconds": 9.627656951,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        17.483299885811526,
+        17.512182127588357,
+        5445.842281853359
+      ]
+    },
+    "normal:18": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1409.530514120148,
+      "iterations": 200,
+      "seconds": 2.847427845,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        78.38498926901718,
+        78.37078166161966,
+        490377.0466503595
+      ]
+    },
+    "normal:19": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.491611125463246,
+        "beta": 0.2420597743910709,
+        "delta": 6.947583444619531,
+        "mu": -0.2714961547941188
+      },
+      "loglik": -1453.8152218436069,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 49,
+      "seconds": 2.546929314,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1451.9019034507426,
+      "limit_coef": []
+    },
+    "normal:20": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.6070963031905108,
+        "beta": 0.01851640099605923,
+        "delta": 3.683216482596354,
+        "mu": -0.0063244410693341635
+      },
+      "loglik": -1428.5201816655376,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 31,
+      "seconds": 2.845022566,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1427.6109843495344,
+      "limit_coef": []
+    },
+    "normal:21": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 7.861325278368671,
+        "beta": 0.6362730472453644,
+        "delta": 7.703813886326984,
+        "mu": -0.6067251811500713
+      },
+      "loglik": -1413.6208894545423,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 5.728782986,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1411.693172600922,
+      "limit_coef": []
+    },
+    "normal:22": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 7.273930129393407,
+        "beta": 0.6694748914301674,
+        "delta": 6.740765244081619,
+        "mu": -0.6388045478145421
+      },
+      "loglik": -1387.0590330048713,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 2.609891925,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1385.2268564772269,
+      "limit_coef": []
+    },
+    "normal:23": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1365.1691432084406,
+      "iterations": 166,
+      "seconds": 2.950462235,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -20.18458180161625,
+        20.164470426943517,
+        9099.59550067888
+      ]
+    },
+    "normal:24": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1417.774325267364,
+      "iterations": 200,
+      "seconds": 3.444925629,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        38.643641280162235,
+        38.6341023831846,
+        57741.48958973474
+      ]
+    },
+    "normal:25": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1415.6683486839133,
+      "iterations": 200,
+      "seconds": 2.343447759,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        136.04011543988636,
+        136.05080617600078,
+        2534596.5421667416
+      ]
+    },
+    "normal:26": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1354.9854018878934,
+      "iterations": 200,
+      "seconds": 2.528961983,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        276.81941167957655,
+        276.7623344302813,
+        24091423.146458298
+      ]
+    },
+    "normal:27": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1437.1083968896678,
+      "iterations": 200,
+      "seconds": 1.376106404,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        197.69456733087796,
+        197.71046429502493,
+        7452286.490765779
+      ]
+    },
+    "normal:28": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1479.633706340662,
+      "iterations": 200,
+      "seconds": 3.786198786,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -28.00817729029919,
+        28.03908275441172,
+        19482.082439644226
+      ]
+    },
+    "normal:29": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.300732098602312,
+        "beta": 0.09177229317999686,
+        "delta": 3.0763622043586216,
+        "mu": -0.07758388931719917
+      },
+      "loglik": -1382.8671973988057,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 3.143783111,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1381.9909208964548,
+      "limit_coef": []
+    },
+    "normal:30": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.729911577582254,
+        "beta": -0.7766308655410619,
+        "delta": 5.366881557633913,
+        "mu": 0.7426670529501864
+      },
+      "loglik": -1399.5159076007253,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 36,
+      "seconds": 3.506393556,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1398.01913538995,
+      "limit_coef": []
+    },
+    "normal:31": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1393.046378005864,
+      "iterations": 200,
+      "seconds": 3.393277792,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -53.165465910806226,
+        53.137711544320496,
+        157935.23873539563
+      ]
+    },
+    "normal:32": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1411.2821629789653,
+      "iterations": 200,
+      "seconds": 5.63747539,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -44.50103757244164,
+        44.49871329877243,
+        89406.36908295179
+      ]
+    },
+    "normal:33": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1456.4278464512533,
+      "iterations": 179,
+      "seconds": 3.596779096,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -22.74310775130923,
+        22.74930804149237,
+        10888.855268370926
+      ]
+    },
+    "normal:34": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1441.928388239275,
+      "iterations": 200,
+      "seconds": 5.769812355,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -50.16356545113585,
+        50.21572341429767,
+        120859.23091067035
+      ]
+    },
+    "normal:35": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1443.5979750901818,
+      "iterations": 200,
+      "seconds": 4.323563173,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -38.93898204580153,
+        38.9529412207792,
+        56201.83616880211
+      ]
+    },
+    "normal:36": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1425.9953392613209,
+      "iterations": 200,
+      "seconds": 3.260803975,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -44.9417124099627,
+        44.95517856271658,
+        89512.2834381898
+      ]
+    },
+    "normal:37": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1392.083491315281,
+      "iterations": 200,
+      "seconds": 5.844938989,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        42.0006317762689,
+        41.9624851484341,
+        77903.82761083009
+      ]
+    },
+    "normal:38": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1387.5009385706062,
+      "iterations": 200,
+      "seconds": 6.115498632,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -67.99984278421707,
+        67.9522829829753,
+        334030.400710608
+      ]
+    },
+    "normal:39": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1404.8757271418988,
+      "iterations": 200,
+      "seconds": 3.025099403,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -38.65707510269557,
+        38.7029300648109,
+        59569.39988745228
+      ]
+    },
+    "normal:40": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.5091162378944425,
+        "beta": 0.1213201686236845,
+        "delta": 4.185088133416508,
+        "mu": -0.18279797648290685
+      },
+      "loglik": -1381.7096284709473,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 4.006281674,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1380.3298006477207,
+      "limit_coef": []
+    },
+    "normal:41": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.486601430336741,
+        "beta": 0.12873579134314048,
+        "delta": 5.216639471235322,
+        "mu": -0.12821720525408375
+      },
+      "loglik": -1393.9029343033083,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 49,
+      "seconds": 3.52423289,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1392.119090019142,
+      "limit_coef": []
+    },
+    "normal:42": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.2333096745451915,
+        "beta": -0.9547669808714365,
+        "delta": 5.944013248006056,
+        "mu": 0.9697332146356756
+      },
+      "loglik": -1412.4030874179011,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 3.385764802,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1410.9011754037035,
+      "limit_coef": []
+    },
+    "normal:43": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1427.7973065368642,
+      "iterations": 142,
+      "seconds": 2.377712771,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -16.390295369106234,
+        16.37799042527426,
+        4291.468571874313
+      ]
+    },
+    "normal:44": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1417.0703807183268,
+      "iterations": 200,
+      "seconds": 3.358396786,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        135.75049426051152,
+        135.7935309667846,
+        2513186.4077137364
+      ]
+    },
+    "normal:45": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.773025450584989,
+        "beta": -0.37388192291545097,
+        "delta": 4.784325463761284,
+        "mu": 0.34297938974316056
+      },
+      "loglik": -1424.2340315626893,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 3.515794522,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1422.6780296212262,
+      "limit_coef": []
+    },
+    "normal:46": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1414.3498995798184,
+      "iterations": 200,
+      "seconds": 4.339647447,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -41.134343312676215,
+        41.15407120034408,
+        70281.7728490152
+      ]
+    },
+    "normal:47": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 8.34317423130915,
+        "beta": 1.1695164483701186,
+        "delta": 8.124595950485462,
+        "mu": -1.1311827923473938
+      },
+      "loglik": -1420.2964350154527,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 4.17200252,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1418.5537302186,
+      "limit_coef": []
+    },
+    "normal:48": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.160958134815419,
+        "beta": -0.23218855258318416,
+        "delta": 4.9033202091634704,
+        "mu": 0.2274196646469253
+      },
+      "loglik": -1394.537036042685,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 4.406916895,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1392.7415436059953,
+      "limit_coef": []
+    },
+    "normal:49": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1401.6261295984207,
+      "iterations": 200,
+      "seconds": 3.554078953,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -40.878069300918675,
+        40.923827254173865,
+        70890.8422476809
+      ]
+    },
+    "normal:50": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.755526059423867,
+        "beta": 0.7718392878404541,
+        "delta": 5.022416825967812,
+        "mu": -0.7894545964566748
+      },
+      "loglik": -1465.2012343832027,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 115,
+      "seconds": 5.323275489,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1464.1588469879516,
+      "limit_coef": []
+    },
+    "normal:51": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1433.7845271737285,
+      "iterations": 200,
+      "seconds": 4.504171515,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -53.36743527695999,
+        53.444446151569906,
+        148107.70377527532
+      ]
+    },
+    "normal:52": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.193563256401093,
+        "beta": -0.5426397756747999,
+        "delta": 4.851659920780017,
+        "mu": 0.533744300930096
+      },
+      "loglik": -1392.5550392118673,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 34,
+      "seconds": 5.183522251,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1391.1353228675646,
+      "limit_coef": []
+    },
+    "normal:53": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1408.43927849589,
+      "iterations": 200,
+      "seconds": 4.929925979,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -33.517010142747885,
+        33.49910570372993,
+        38339.835526505965
+      ]
+    },
+    "normal:54": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1427.5696696319521,
+      "iterations": 200,
+      "seconds": 3.120577122,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        244.62699122083353,
+        244.6908343241612,
+        14399424.18510247
+      ]
+    },
+    "normal:55": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 14.907723698909033,
+        "beta": 2.187890284803856,
+        "delta": 15.694632805438017,
+        "mu": -2.306204542234618
+      },
+      "loglik": -1460.9165664296436,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 5.961802565,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1458.9523612281519,
+      "limit_coef": []
+    },
+    "normal:56": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1455.6328449820007,
+      "iterations": 200,
+      "seconds": 4.23746266,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        105.25333837976163,
+        105.28798493737436,
+        1084428.4975691945
+      ]
+    },
+    "normal:57": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1412.7902215641107,
+      "iterations": 200,
+      "seconds": 4.885382643,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        78.23649934664684,
+        78.30890344792718,
+        486036.4428288101
+      ]
+    },
+    "normal:58": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1413.320867198267,
+      "iterations": 200,
+      "seconds": 4.098392935,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        28.62744831066569,
+        28.613165521799502,
+        23647.727914332936
+      ]
+    },
+    "normal:59": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.527653172004719,
+        "beta": -0.7338489501391666,
+        "delta": 6.646613377088034,
+        "mu": 0.7394254555469435
+      },
+      "loglik": -1437.2047540624137,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 40,
+      "seconds": 4.335235866,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1435.5282871936113,
+      "limit_coef": []
+    },
+    "normal:60": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.7439471318034485,
+        "beta": 0.6677816927507961,
+        "delta": 4.8770049927852686,
+        "mu": -0.6817467200576632
+      },
+      "loglik": -1446.8784140358648,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 3.712140776,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1445.5629403731707,
+      "limit_coef": []
+    },
+    "normal:61": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.582207907103216,
+        "beta": -0.22506097493717753,
+        "delta": 6.372884792771493,
+        "mu": 0.22231591895353064
+      },
+      "loglik": -1403.5376224504028,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 42,
+      "seconds": 4.741651143,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1401.630947588051,
+      "limit_coef": []
+    },
+    "normal:62": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.836198024172481,
+        "beta": 0.6099595981389567,
+        "delta": 3.5382366156060705,
+        "mu": -0.5344811413128583
+      },
+      "loglik": -1395.6559883592633,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 4.978973043,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1395.5263391814,
+      "limit_coef": []
+    },
+    "normal:63": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 7.604954152607598,
+        "beta": 2.2522767369664316,
+        "delta": 6.690052774906095,
+        "mu": -2.0445507241108682
+      },
+      "loglik": -1422.331988485233,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 34,
+      "seconds": 4.834190889,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1421.4954880800428,
+      "limit_coef": []
+    },
+    "normal:64": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1404.5847642528067,
+      "iterations": 200,
+      "seconds": 3.781618977,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -43.95221364145238,
+        43.86431590168365,
+        86790.55214382349
+      ]
+    },
+    "normal:65": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.831742339660497,
+        "beta": -0.7879554572688685,
+        "delta": 6.73378083039484,
+        "mu": 0.736563285370829
+      },
+      "loglik": -1421.4695511889092,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 33,
+      "seconds": 4.134462115,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1419.713077875779,
+      "limit_coef": []
+    },
+    "normal:66": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.1004035515525574,
+        "beta": 0.28967805322306694,
+        "delta": 2.9862018561636963,
+        "mu": -0.27206971962066095
+      },
+      "loglik": -1404.499876717381,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 47,
+      "seconds": 2.408706791,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1404.4999365018166,
+      "limit_coef": []
+    },
+    "normal:67": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.967862158661797,
+        "beta": -0.01742688369820527,
+        "delta": 3.9038710243857953,
+        "mu": 0.0072278629175315245
+      },
+      "loglik": -1410.1665957431385,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 3.527643854,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1408.729118339402,
+      "limit_coef": []
+    },
+    "normal:68": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1399.3146443337248,
+      "iterations": 200,
+      "seconds": 5.935846416,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -71.59829910853591,
+        71.61395498349586,
+        381870.3277019967
+      ]
+    },
+    "normal:69": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1443.700373789853,
+      "iterations": 200,
+      "seconds": 3.734344788,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        98.40347825214579,
+        98.44925224229583,
+        907943.3911482013
+      ]
+    },
+    "normal:70": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.765086958089898,
+        "beta": 0.7839380793276045,
+        "delta": 4.351797124967617,
+        "mu": -0.7726126417541961
+      },
+      "loglik": -1392.8721127706656,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 121,
+      "seconds": 4.811012337,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1392.0972752861105,
+      "limit_coef": []
+    },
+    "normal:71": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1435.0585460265008,
+      "iterations": 200,
+      "seconds": 5.084321814,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        34.28866412332355,
+        34.32119819829348,
+        39094.351216132825
+      ]
+    },
+    "normal:72": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1471.7565121007779,
+      "iterations": 162,
+      "seconds": 3.521168171,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -24.058129672793203,
+        24.052068615653937,
+        12483.212899487733
+      ]
+    },
+    "normal:73": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 8.060363864846313,
+        "beta": 0.7448879922182363,
+        "delta": 8.214994895222082,
+        "mu": -0.7724311396874834
+      },
+      "loglik": -1434.7377131333967,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 3.337730712,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1432.8160482124467,
+      "limit_coef": []
+    },
+    "normal:74": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.931486856829266,
+        "beta": -1.7110531574783565,
+        "delta": 4.730601213425923,
+        "mu": 1.4068782490495062
+      },
+      "loglik": -1368.6079331228261,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 43,
+      "seconds": 3.116950243,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1368.6080202117728,
+      "limit_coef": []
+    },
+    "normal:75": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.4762323101356607,
+        "beta": 0.29676704652568203,
+        "delta": 3.444658059999608,
+        "mu": -0.23829262905972426
+      },
+      "loglik": -1418.4335295276715,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 40,
+      "seconds": 3.637699111,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1417.4082407125136,
+      "limit_coef": []
+    },
+    "normal:76": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1365.6477935828548,
+      "iterations": 33,
+      "seconds": 0.994154039,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        158.14122084859923,
+        158.13164447277427,
+        4398663.014450555
+      ]
+    },
+    "normal:77": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1431.4787904996665,
+      "iterations": 200,
+      "seconds": 4.646251479,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        65.00619170142352,
+        64.98173100570749,
+        267499.6809332021
+      ]
+    },
+    "normal:78": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1407.6439666274869,
+      "iterations": 200,
+      "seconds": 4.269325504,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -60.52264949358466,
+        60.54286995338294,
+        226895.32445616365
+      ]
+    },
+    "normal:79": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.311156023311118,
+        "beta": 0.41601296366630147,
+        "delta": 3.89199852194871,
+        "mu": -0.41989884669716204
+      },
+      "loglik": -1373.878682297032,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 4.989920396,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1372.6155229220276,
+      "limit_coef": []
+    },
+    "normal:80": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.254245238954863,
+        "beta": 0.21163580259602088,
+        "delta": 4.302261800008688,
+        "mu": -0.18713226101807345
+      },
+      "loglik": -1425.8386733430852,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 40,
+      "seconds": 5.200048976,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1424.2244798812665,
+      "limit_coef": []
+    },
+    "normal:81": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.173864670123522,
+        "beta": 0.856493537530332,
+        "delta": 5.151345694801791,
+        "mu": -0.852453829368375
+      },
+      "loglik": -1436.6393600671056,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 4.955295128,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1435.3777402699693,
+      "limit_coef": []
+    },
+    "normal:82": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1430.3340124811564,
+      "iterations": 200,
+      "seconds": 5.133405849,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -85.23305333041466,
+        85.27326798709252,
+        605967.1310448275
+      ]
+    },
+    "normal:83": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.979690524692223,
+        "beta": 0.4995883945898682,
+        "delta": 5.752671129643324,
+        "mu": -0.4864304794050871
+      },
+      "loglik": -1404.549400085727,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 4.937505133,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1402.87080598837,
+      "limit_coef": []
+    },
+    "normal:84": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1431.1978941444058,
+      "iterations": 200,
+      "seconds": 3.739379545,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        54.560585683686924,
+        54.58180260432649,
+        158588.28723018552
+      ]
+    },
+    "normal:85": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1410.023083934336,
+      "iterations": 200,
+      "seconds": 5.107909749,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -32.589145246154914,
+        32.5561801109055,
+        35078.40765244351
+      ]
+    },
+    "normal:86": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1416.5720712304555,
+      "iterations": 200,
+      "seconds": 5.914040765,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -66.951093393881,
+        67.00993379225366,
+        302223.77499228634
+      ]
+    },
+    "normal:87": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.9070681200428377,
+        "beta": 0.4323462315412514,
+        "delta": 3.797374709503229,
+        "mu": -0.424335886161459
+      },
+      "loglik": -1412.684099256321,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 3.906065479,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1411.852574721641,
+      "limit_coef": []
+    },
+    "normal:88": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.2605756697075945,
+        "beta": -0.2610872738531852,
+        "delta": 3.3568512566777367,
+        "mu": 0.22891189365342868
+      },
+      "loglik": -1436.7057204448129,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 34,
+      "seconds": 3.259282475,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1436.2177975063823,
+      "limit_coef": []
+    },
+    "normal:89": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1411.4541672845937,
+      "iterations": 200,
+      "seconds": 2.721141238,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -40.057087298876176,
+        40.09940742230552,
+        65390.603548183266
+      ]
+    },
+    "normal:90": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.7810511494715184,
+        "beta": -0.0030341668755192682,
+        "delta": 2.8122601145926005,
+        "mu": -0.026086144789690735
+      },
+      "loglik": -1422.2833693920613,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 3.398334823,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1422.2859276283718,
+      "limit_coef": []
+    },
+    "normal:91": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.4271023856546385,
+        "beta": -0.3529726553094243,
+        "delta": 4.357537389477947,
+        "mu": 0.3511712087725587
+      },
+      "loglik": -1415.1452418240406,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 5.272152135,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1413.6049065118025,
+      "limit_coef": []
+    },
+    "normal:92": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.6509501984006287,
+        "beta": 0.4511059955620855,
+        "delta": 3.5851568169815935,
+        "mu": -0.4764692027530586
+      },
+      "loglik": -1419.7135507351206,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 3.751190269,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1419.7137036401996,
+      "limit_coef": []
+    },
+    "normal:93": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1406.0735932957002,
+      "iterations": 200,
+      "seconds": 5.308576553,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        114.12461661260403,
+        114.12795342497013,
+        1525111.8166275052
+      ]
+    },
+    "normal:94": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 12.0761038422594,
+        "beta": -2.2678777496905296,
+        "delta": 11.177010462348433,
+        "mu": 2.1784032711554953
+      },
+      "loglik": -1406.9763836313934,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 39,
+      "seconds": 3.853765072,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1405.1471417630403,
+      "limit_coef": []
+    },
+    "normal:95": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1426.2847299157552,
+      "iterations": 180,
+      "seconds": 4.431774155,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -18.25920952220997,
+        18.219049376720285,
+        5931.965782692067
+      ]
+    },
+    "normal:96": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.9797847748852155,
+        "beta": -0.3203216946686573,
+        "delta": 3.9373263864498265,
+        "mu": 0.3243477567830517
+      },
+      "loglik": -1417.533253458598,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 29,
+      "seconds": 3.132458509,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1416.374881920652,
+      "limit_coef": []
+    },
+    "normal:97": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.3252199922346457,
+        "beta": 0.011564220164143968,
+        "delta": 2.4845517938486696,
+        "mu": 0.03372342458528799
+      },
+      "loglik": -1448.3569724189879,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 30,
+      "seconds": 2.134834127,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1448.3573778310483,
+      "limit_coef": []
+    },
+    "normal:98": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.312928192059,
+        "beta": -0.22298296671804102,
+        "delta": 6.5163221640659845,
+        "mu": 0.25788510143994037
+      },
+      "loglik": -1435.6050967810077,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 47,
+      "seconds": 3.423157919,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1433.7247621727083,
+      "limit_coef": []
+    },
+    "normal:99": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1386.2388336658855,
+      "iterations": 200,
+      "seconds": 4.835625698,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -45.405079254552305,
+        45.39104386622652,
+        99773.86872505692
+      ]
+    },
+    "normal:100": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.070553534832694,
+        "beta": -1.0307108050248721,
+        "delta": 5.894473189890266,
+        "mu": 0.9749875460546846
+      },
+      "loglik": -1425.4451425569387,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 3.963384089,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1424.2540667027429,
+      "limit_coef": []
+    },
+    "normal:101": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 11.474887914499682,
+        "beta": 1.8154123224097702,
+        "delta": 11.266125135519376,
+        "mu": -1.7782488094354945
+      },
+      "loglik": -1428.6138836988746,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 200,
+      "seconds": 4.274121955,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1426.7234332901767,
+      "limit_coef": []
+    },
+    "normal:102": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1389.7364012767152,
+      "iterations": 137,
+      "seconds": 3.286932968,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        19.368736950192975,
+        19.37276311917455,
+        7678.884068251776
+      ]
+    },
+    "normal:103": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.452846802329323,
+        "beta": -0.2788248236923071,
+        "delta": 3.1398248264774424,
+        "mu": 0.2571282499554828
+      },
+      "loglik": -1374.6964306773464,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 30,
+      "seconds": 4.311605451,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1374.0867820294498,
+      "limit_coef": []
+    },
+    "normal:104": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1427.6761573124122,
+      "iterations": 200,
+      "seconds": 6.738235361,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -26.5080665918502,
+        26.51167316037419,
+        18271.637641145422
+      ]
+    },
+    "normal:105": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.4407240522824534,
+        "beta": -0.32110962916958274,
+        "delta": 3.567489926821482,
+        "mu": 0.3569633832112866
+      },
+      "loglik": -1442.1280687614399,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 72,
+      "seconds": 5.08883048,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1441.4538339641063,
+      "limit_coef": []
+    },
+    "normal:106": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1392.083323403437,
+      "iterations": 200,
+      "seconds": 3.770267068,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -73.4505743409834,
+        73.46933067729817,
+        418340.5781900427
+      ]
+    },
+    "normal:107": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1448.221115070603,
+      "iterations": 200,
+      "seconds": 4.584638259,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        46.74928096796144,
+        46.72311838780733,
+        96126.77610241636
+      ]
+    },
+    "normal:108": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1446.7885212202625,
+      "iterations": 200,
+      "seconds": 4.503221372,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -30.96098019792054,
+        30.921216991980064,
+        27916.33394985706
+      ]
+    },
+    "normal:109": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.283757266695407,
+        "beta": -1.0640402424888835,
+        "delta": 4.846980463838708,
+        "mu": 0.9731646297543368
+      },
+      "loglik": -1405.4667467274326,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 52,
+      "seconds": 5.275836078,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1405.085483490835,
+      "limit_coef": []
+    },
+    "normal:110": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.775552832725813,
+        "beta": -0.24381064945946715,
+        "delta": 3.50759438065131,
+        "mu": 0.1842728556580564
+      },
+      "loglik": -1384.1907810942266,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 5.172152884,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1382.9788389414177,
+      "limit_coef": []
+    },
+    "normal:111": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1419.9248465020232,
+      "iterations": 200,
+      "seconds": 3.438175169,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        329.19287375669944,
+        329.26904593961814,
+        35627881.118922815
+      ]
+    },
+    "normal:112": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1440.3738398876426,
+      "iterations": 200,
+      "seconds": 4.322035456,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        35.843377167917716,
+        35.85046828193236,
+        44089.639158724334
+      ]
+    },
+    "normal:113": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1407.2167106584561,
+      "iterations": 200,
+      "seconds": 4.148138742,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -46.86464951947027,
+        46.848082345835905,
+        105188.15354761266
+      ]
+    },
+    "normal:114": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1431.598234907176,
+      "iterations": 200,
+      "seconds": 3.392499544,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        110.86480897725352,
+        110.82925970963244,
+        1327128.0240235047
+      ]
+    },
+    "normal:115": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.364985804281388,
+        "beta": -0.5057691153445169,
+        "delta": 6.608961035705693,
+        "mu": 0.5389841724376825
+      },
+      "loglik": -1442.2903850947916,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 41,
+      "seconds": 4.893243873,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1440.429127346699,
+      "limit_coef": []
+    },
+    "normal:116": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.718568449732749,
+        "beta": 0.11171765752315574,
+        "delta": 6.482386969851152,
+        "mu": -0.11418398847929412
+      },
+      "loglik": -1401.1559223119345,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 44,
+      "seconds": 4.933081612,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1399.2359571532452,
+      "limit_coef": []
+    },
+    "normal:117": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 10.779863131859797,
+        "beta": 1.6165087882758662,
+        "delta": 10.698618838494157,
+        "mu": -1.6249276394022352
+      },
+      "loglik": -1432.0547020908275,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 4.697920538,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1430.1951677697446,
+      "limit_coef": []
+    },
+    "normal:118": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1430.4153437672219,
+      "iterations": 200,
+      "seconds": 3.613123612,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -267.6432348487287,
+        267.6791870852432,
+        18744155.573631387
+      ]
+    },
+    "normal:119": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1403.6250601311513,
+      "iterations": 200,
+      "seconds": 6.19845685,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        38.59162846500573,
+        38.58113193213903,
+        59156.33839601286
+      ]
+    },
+    "normal:120": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.958356022731248,
+        "beta": -0.6205833331097156,
+        "delta": 7.167204102723264,
+        "mu": 0.6202441622196533
+      },
+      "loglik": -1439.5278139331313,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 35,
+      "seconds": 4.87527457,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1437.692546770306,
+      "limit_coef": []
+    },
+    "normal:121": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.7550377109004827,
+        "beta": -0.2897942109819994,
+        "delta": 3.633945442297226,
+        "mu": 0.2409738311607459
+      },
+      "loglik": -1405.9068272447432,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 5.251906543,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1405.2290995423982,
+      "limit_coef": []
+    },
+    "normal:122": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1417.6351968738081,
+      "iterations": 200,
+      "seconds": 3.587822202,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        38.711139715249445,
+        38.74176579223844,
+        58242.1135987082
+      ]
+    },
+    "normal:123": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.726601899572253,
+        "beta": -0.9133465292816437,
+        "delta": 6.5330644552796,
+        "mu": 0.879447806419793
+      },
+      "loglik": -1417.9037957201099,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 34,
+      "seconds": 4.774303397,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1416.3330323860444,
+      "limit_coef": []
+    },
+    "normal:124": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1382.7684370991979,
+      "iterations": 200,
+      "seconds": 3.711389252,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        51.67221816078091,
+        51.67996061770058,
+        148305.24205954184
+      ]
+    },
+    "normal:125": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 18.237169041926336,
+        "beta": -8.141442325694447,
+        "delta": 13.390378696578075,
+        "mu": 6.676214070997549
+      },
+      "loglik": -1430.488016590483,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 60,
+      "seconds": 5.164791761,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1429.114728353254,
+      "limit_coef": []
+    },
+    "normal:126": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.283156063779872,
+        "beta": 0.10291601903662305,
+        "delta": 3.5082128727921864,
+        "mu": -0.11070993022006936
+      },
+      "loglik": -1451.6537810946986,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 30,
+      "seconds": 5.322556765,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1450.480779957213,
+      "limit_coef": []
+    },
+    "normal:127": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.138148533475893,
+        "beta": 0.06845196463535108,
+        "delta": 6.19183489845207,
+        "mu": -0.08435591948582255
+      },
+      "loglik": -1423.2630304387174,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 40,
+      "seconds": 4.939565507,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1421.384043453116,
+      "limit_coef": []
+    },
+    "normal:128": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1415.0610572386688,
+      "iterations": 173,
+      "seconds": 3.660997788,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        24.391822124716185,
+        24.357840015638793,
+        14527.570703098309
+      ]
+    },
+    "normal:129": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1438.0273841286637,
+      "iterations": 200,
+      "seconds": 4.429096249,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        79.00535830995274,
+        79.03084134471499,
+        475008.16451497935
+      ]
+    },
+    "normal:130": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1425.4868095252048,
+      "iterations": 139,
+      "seconds": 2.404647554,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -19.396149789613528,
+        19.40159079828316,
+        7179.038629650043
+      ]
+    },
+    "normal:131": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1433.9307324293598,
+      "iterations": 155,
+      "seconds": 3.534329221,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        17.103546787542445,
+        17.090092798195396,
+        4818.421985473049
+      ]
+    },
+    "normal:132": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 2.3136845403626074,
+        "beta": -0.2711932374191331,
+        "delta": 2.277475160334654,
+        "mu": 0.2428948425720332
+      },
+      "loglik": -1415.6587744772692,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 23,
+      "seconds": 1.566276392,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1415.6589137587212,
+      "limit_coef": []
+    },
+    "normal:133": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1413.6010710445619,
+      "iterations": 200,
+      "seconds": 4.496543436,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        31.418198741928915,
+        31.40127414512478,
+        31248.0977865309
+      ]
+    },
+    "normal:134": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1422.094358656914,
+      "iterations": 39,
+      "seconds": 1.229903715,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        491.331457172113,
+        491.354821140735,
+        117880463.41962862
+      ]
+    },
+    "normal:135": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 8.368846858823927,
+        "beta": 1.2382268952485285,
+        "delta": 7.82675252529988,
+        "mu": -1.1180308975242648
+      },
+      "loglik": -1401.7679602991927,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 43,
+      "seconds": 3.346565886,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1400.0359943612666,
+      "limit_coef": []
+    },
+    "normal:136": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 5.936662678814967,
+        "beta": 0.8852575485352765,
+        "delta": 6.32427257538491,
+        "mu": -0.9378249750213472
+      },
+      "loglik": -1466.879986177214,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 34,
+      "seconds": 3.213698826,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1465.3659865554175,
+      "limit_coef": []
+    },
+    "normal:137": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1422.4980104378662,
+      "iterations": 200,
+      "seconds": 4.902946677,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -71.20842983199144,
+        71.20130721608461,
+        358296.6413636878
+      ]
+    },
+    "normal:138": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1403.0936015475172,
+      "iterations": 200,
+      "seconds": 4.69540643,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -37.91556656877867,
+        37.92085420697887,
+        56228.68008567666
+      ]
+    },
+    "normal:139": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1442.233952279781,
+      "iterations": 200,
+      "seconds": 3.382300214,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        195.56284020512123,
+        195.5345047371703,
+        7135398.318084001
+      ]
+    },
+    "normal:140": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1435.8949524722304,
+      "iterations": 200,
+      "seconds": 4.56029739,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        29.935097420397362,
+        29.99538208645488,
+        26042.64898563713
+      ]
+    },
+    "normal:141": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1431.0392233975692,
+      "iterations": 200,
+      "seconds": 4.926888793,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        37.08875271340135,
+        37.04680390837456,
+        49574.12725815363
+      ]
+    },
+    "normal:142": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.264740959039019,
+        "beta": -2.974459534059746,
+        "delta": 4.496536152441123,
+        "mu": 2.4286979819233205
+      },
+      "loglik": -1438.1380696271776,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 36,
+      "seconds": 2.128179436,
+      "attainment_proved": true,
+      "competing_boundary_loglik_upper": -1438.138078043466,
+      "limit_coef": []
+    },
+    "normal:143": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1411.3994255810362,
+      "iterations": 200,
+      "seconds": 4.617636523,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        29.823963504013168,
+        29.87644632787181,
+        27028.100549609462
+      ]
+    },
+    "normal:144": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 31.92853714158391,
+        "beta": 21.784946469278303,
+        "delta": 12.147140238999288,
+        "mu": -11.287197200749624
+      },
+      "loglik": -1404.3795737602134,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 196,
+      "seconds": 4.987204151,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1403.5682821932505,
+      "limit_coef": []
+    },
+    "normal:145": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.57949701939975,
+        "beta": -0.41505060646107533,
+        "delta": 4.132077482570309,
+        "mu": 0.3081906154985825
+      },
+      "loglik": -1372.974998482904,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 3.454233786,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1371.581579465039,
+      "limit_coef": []
+    },
+    "normal:146": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1362.8477857787063,
+      "iterations": 153,
+      "seconds": 4.511864437,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -10.024864683996096,
+        10.044060878427223,
+        1118.4688813436176
+      ]
+    },
+    "normal:147": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 10.404883445066853,
+        "beta": 3.719131290691148,
+        "delta": 8.675255599534857,
+        "mu": -3.292328758510684
+      },
+      "loglik": -1429.4270893785715,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 62,
+      "seconds": 4.707286156,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1428.5462762742775,
+      "limit_coef": []
+    },
+    "normal:148": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1429.4144020305562,
+      "iterations": 200,
+      "seconds": 4.561697951,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        54.70659030620466,
+        54.68647508898677,
+        160072.98824327128
+      ]
+    },
+    "normal:149": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 4.291625118739095,
+        "beta": -0.0723334765817414,
+        "delta": 4.183996242564528,
+        "mu": 0.049941048304635416
+      },
+      "loglik": -1405.9451789368857,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 37,
+      "seconds": 4.908641883,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1404.2918788684706,
+      "limit_coef": []
+    },
+    "normal:150": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1406.9341555993142,
+      "iterations": 200,
+      "seconds": 2.320766941,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        136.61886511218017,
+        136.65934500676656,
+        2614031.51176918
+      ]
+    },
+    "normal:151": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 9.802132628457837,
+        "beta": 1.8392265158764844,
+        "delta": 9.472489128850679,
+        "mu": -1.8200278019969427
+      },
+      "loglik": -1428.4118932667477,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 3.935690489,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1426.666765274613,
+      "limit_coef": []
+    },
+    "normal:152": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1443.1811114184422,
+      "iterations": 200,
+      "seconds": 4.155157826,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -45.23851506594725,
+        45.255749745023365,
+        88232.87219159071
+      ]
+    },
+    "normal:153": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1438.8309520053203,
+      "iterations": 200,
+      "seconds": 4.366640254,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -34.61931343239601,
+        34.62024145862288,
+        39824.09261903108
+      ]
+    },
+    "normal:154": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "translated-inverse-gaussian",
+      "limit_loglik": -1404.6576508504827,
+      "iterations": 200,
+      "seconds": 4.12225002,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        -67.75810894508348,
+        67.78585089606325,
+        320393.40034184686
+      ]
+    },
+    "normal:155": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1379.1208758450423,
+      "iterations": 200,
+      "seconds": 3.257057401,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        45.30179038388055,
+        45.26945591436738,
+        100393.89980079408
+      ]
+    },
+    "normal:156": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 3.983397917036814,
+        "beta": -0.3809602643787067,
+        "delta": 3.829944640687898,
+        "mu": 0.38800934034968604
+      },
+      "loglik": -1405.1215937421184,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 32,
+      "seconds": 3.317164138,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1403.8723697743678,
+      "limit_coef": []
+    },
+    "normal:157": {
+      "status": "InvGaussLimit",
+      "kind": "limit",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": null,
+        "beta": null,
+        "delta": null,
+        "mu": null
+      },
+      "loglik": null,
+      "limit_model": "reflected-inverse-gaussian",
+      "limit_loglik": -1421.7137492563634,
+      "iterations": 200,
+      "seconds": 4.138006831,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": null,
+      "limit_coef": [
+        98.99726065878806,
+        98.98774959573672,
+        964421.6938229982
+      ]
+    },
+    "normal:158": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 6.590118213999726,
+        "beta": -1.8542118290612146,
+        "delta": 6.159719297587777,
+        "mu": 1.831892853898463
+      },
+      "loglik": -1445.471895074136,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 38,
+      "seconds": 3.264469314,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1444.8513019345114,
+      "limit_coef": []
+    },
+    "normal:159": {
+      "status": "Ok",
+      "kind": "estimate",
+      "reason": "none",
+      "certified": false,
+      "estimates": {
+        "alpha": 10.982297960105974,
+        "beta": -4.9546360818996575,
+        "delta": 8.045363550111619,
+        "mu": 4.078683789977079
+      },
+      "loglik": -1432.1080246846357,
+      "limit_model": "none",
+      "limit_loglik": null,
+      "iterations": 45,
+      "seconds": 3.451339725,
+      "attainment_proved": false,
+      "competing_boundary_loglik_upper": -1431.9554512528878,
+      "limit_coef": []
+    }
+  }
+}

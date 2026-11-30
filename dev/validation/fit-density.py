@@ -211,6 +211,11 @@ SHIFTED_LAWS.update({
 
 def payload_data(model, values, data):
     """Base law and observations in its coordinates, with a pointwise endpoint adjustment."""
+    if model in ('unavailable:translated-inverse-gaussian', 'unavailable:reflected-inverse-gaussian'):
+        sign = -1 if model == 'unavailable:reflected-inverse-gaussian' else 1
+        threshold = values.get('threshold', math.nan)
+        values['mean'] = values.get('mean_distance', math.nan)
+        return 'invgauss', [sign*(v-threshold) for v in data], None, 0.
     law, coord = SHIFTED_LAWS.get(model, (model, None))
     if model == 'unavailable:double-pareto':
         law = 'dblpareto'
