@@ -51,6 +51,15 @@ true point $\theta_0$.
   - boundary or face (truth is a limit model): cone-constrained limits
     (Chernoff, Self–Liang), possibly at slower rates;
   - nonregular support (endpoints, thresholds): rate $n$ or $n^{1/\alpha}$, Smith (1985).
+  - Atoms (note 2026-12-01). A boundary member that is a point mass sorts by domination. In a discrete
+    family (binomial or Poisson at $p=0$, geometric at $p=1$) the closed model stays dominated by counting
+    measure, the likelihood is continuous on the closure and the MLE always exists there; but nearby members
+    charge points the boundary member does not, so DQM fails at the face (even in $\sqrt p$ coordinates, where
+    the Hellinger distance is linear) and the local experiment at $p=h/n$ is Poisson, not Gaussian. That is
+    the nonregular-support type (support change, like the uniform endpoint), not a Self-Liang face. In a
+    continuous family an atom limit (NIG, t, mixture collapse) leaves the dominated model, the likelihood is
+    unbounded near it, and it is an existence failure rather than a local type: a true law with a density
+    never sits there.
 
 Regular case, routes compared:
 
