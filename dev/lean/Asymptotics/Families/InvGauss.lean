@@ -1,7 +1,6 @@
 module
 
-public import Asymptotics.Convex.Gaussian
-public import Asymptotics.Reparam.Delta
+public import Asymptotics.Reparam.Concave
 public import UnivariateML.Family.ClosedForm
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -407,12 +406,12 @@ private theorem sampleLogLikelihood_eq {ν : Measure ℝ} (sample : IIDSample P 
     (n : ℕ) (ω : Ω) (p : V) : sampleLogLikelihood sample logDensity n ω p =
       UnivariateML.InverseGaussian.logLik (fun i : Fin n ↦ sample.obs i ω) (p 0) (p 1) := by
   rw [UnivariateML.InverseGaussian.logLik_formula]
-  simp only [sampleLogLikelihood, logDensity, UnivariateML.InverseGaussian.logLik_formula,
+  rw [sampleLogLikelihood_eq_fin]
+  simp only [finLogLikelihood, logDensity, UnivariateML.InverseGaussian.logLik_formula,
     Nat.cast_one, Fin.sum_univ_one, UnivariateML.InverseGaussian.residual]
-  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_range,
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
-  rw [Fin.sum_univ_eq_sum_range (fun i ↦ Real.log (sample.obs i ω)) n,
-    Fin.sum_univ_eq_sum_range (fun i ↦ (sample.obs i ω - p 0) ^ 2 / (p 0 ^ 2 * sample.obs i ω)) n]
   ring
 
 /-- For positive observations the reciprocal-shape gap is positive exactly
@@ -815,7 +814,14 @@ theorem regular_natural [IsProbabilityMeasure P] {p : V} (hp : p ∈ positiveQua
       (naturalInformation p) := by
   let ν := naturalMeasure p
   let _ := isProbabilityMeasure_naturalMeasure hp
-  refine ⟨naturalLogDensity_concave, naturalInformation_posDef hp, ?_, ?_, ?_, ?_, ?_⟩
+  refine
+    { posDef := naturalInformation_posDef hp
+      concave := naturalLogDensity_concave
+      measurable_score := ?_
+      square_integrable := ?_
+      centered := ?_
+      variance := ?_
+      pointwise := ?_ }
   · apply (WithLp.measurable_toLp 2 (Fin 2 → ℝ)).comp
     apply Measurable.of_eval
     intro i
@@ -1081,15 +1087,29 @@ theorem mle_limit [IsProbabilityMeasure P] {p : V} (hp : p ∈ positiveQuadrant)
       ¬ (toNatural (m.estimate n ω) ∈ positiveQuadrant ∧ IsMaxOn _ positiveQuadrant
         (toNatural (m.estimate n ω)))
     rw [and_iff_right hmem, hiff]
-  have he := ((regular_natural hq sample).mle_limit mN hmaxN).2.2
-  have htransfer := Reparam.efficient_map (hasFDerivAt_toMeanShape hp)
-    measurable_toMeanShape (meanShapeJacobian_isUnit hp) he
+  let H : Reparam.ReparametrizedLikelihood sample (parameter q hq) naturalLogDensity
+      (naturalScore q) (naturalInformation q) logDensity positiveQuadrant toMeanShape
+      (meanShapeJacobian p) :=
+    { regular := regular_natural hq sample
+      mapsTo := toMeanShape_mapsTo
+      surjOn := fun z hz ↦ ⟨toNatural z, toNatural_mapsTo hz, toMeanShape_toNatural hz⟩
+      differentiable := hasFDerivAt_toMeanShape hp
+      measurable := measurable_toMeanShape
+      jacobian_isUnit := meanShapeJacobian_isUnit hp
+      likelihood_eq := fun n ↦ hpos.mono fun ω hω z hz ↦
+        Finset.sum_congr rfl fun i _ ↦
+          (congrArg (naturalLogDensity (sample.obs i ω)) (toNatural_toMeanShape hz).symm).trans
+            (logDensity_eq_natural (toMeanShape_mapsTo hz) (hω i)).symm }
+  obtain ⟨_, hcons, he⟩ := H.mle_limit mN hmaxN
   have heq : (fun n ↦ toMeanShape ∘ mN.estimate n) = m.estimate := by
     funext n ω
     exact toMeanShape_toNatural (hm n ω)
-  rw [heq, show toMeanShape q = p from toMeanShape_toNatural hp, targetInformation_eq hp]
-    at htransfer
-  exact ⟨Reparam.consistent_of_rootN_limit htransfer.2, htransfer⟩
+  change Consistent P (fun n ↦ toMeanShape ∘ mN.estimate n) (toMeanShape q) at hcons
+  change Efficient P (fun n ↦ toMeanShape ∘ mN.estimate n) (toMeanShape q)
+    (Reparam.targetInformation (meanShapeJacobian p) (naturalInformation q)) at he
+  rw [heq, toMeanShape_toNatural hp] at hcons he
+  rw [targetInformation_eq hp] at he
+  exact ⟨hcons, he⟩
 
 /-- One measurable sequence realizes the closed-form mean–shape fit almost
 surely for each sample size at least two and has the inverse-Fisher limit. -/

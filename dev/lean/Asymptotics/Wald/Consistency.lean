@@ -1,7 +1,6 @@
 module
 
-public import Asymptotics.Basic.Model
-public import Mathlib.Probability.StrongLaw
+public import Asymptotics.Basic.Empirical
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.Topology.Instances.EReal.Lemmas
 
@@ -15,47 +14,6 @@ open Filter Topology MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
 namespace Asymptotics
-
-/-- Sample mean of an observable, with the empty mean set to zero. -/
-@[expose] noncomputable def empiricalMean {Ω X F : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace X] [AddCommMonoid F] [SMul ℝ F] {P : Measure Ω} {ν : Measure X}
-    (sample : IIDSample P ν) (f : X → F) (n : ℕ) (ω : Ω) : F :=
-  (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, f (sample.obs i ω)
-
-theorem IIDSample.empiricalMean_tendsto_ae {Ω X F : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace X] [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    [MeasurableSpace F] [BorelSpace F] [SecondCountableTopology F]
-    {P : Measure Ω} {ν : Measure X} (sample : IIDSample P ν)
-    {f : X → F} (hm : Measurable f) (hi : Integrable f ν) :
-    ∀ᵐ ω ∂P, Tendsto (fun n ↦ empiricalMean sample f n ω) atTop (𝓝 (∫ x, f x ∂ν)) := by
-  have h := strong_law_ae (fun i ω ↦ f (sample.obs i ω))
-    ((sample.law 0).integrable_comp hi)
-    (fun _ _ hij ↦ (sample.independent.comp (fun _ ↦ f) (fun _ ↦ hm)).indepFun hij)
-    (fun i ↦ (sample.identDistrib i 0).comp hm)
-  have he : (∫ x, f (sample.obs 0 x) ∂P) = ∫ x, f x ∂ν :=
-    (sample.law 0).integral_comp hi.aestronglyMeasurable
-  rw [he] at h
-  exact h
-
-/-- Almost-sure eventual membership implies vanishing failure probability for
-measurable events. -/
-theorem tendsto_measure_compl_of_ae_eventually {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsFiniteMeasure P] {G : ℕ → Set Ω}
-    (hm : ∀ n, MeasurableSet (G n)) (h : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ G n) :
-    Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) := by
-  let f (n : ℕ) : Ω → ℝ := (G n)ᶜ.indicator (fun _ ↦ 1)
-  have hf : TendstoInMeasure P f atTop (fun _ ↦ 0) := by
-    apply tendstoInMeasure_of_tendsto_ae (fun n ↦
-      ((measurable_const (a := (1 : ℝ))).indicator (hm n).compl).aestronglyMeasurable)
-    filter_upwards [h] with ω hω
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hω] with n hn
-    simp [hn]
-  have hh := (tendstoInMeasure_iff_dist.mp hf) 1 one_pos
-  convert hh using 2 with n
-  congr 1
-  ext ω
-  by_cases hw : ω ∈ G n <;> simp [f, hw]
 
 /-- The extended-real supremum over a set of parameters is measurable.
 Mathlib's lower-semicontinuous supremum lemma uses a countable dense
@@ -189,6 +147,25 @@ theorem WaldCondition.consistent {Ω X Θ K : Type*} [MeasurableSpace Ω]
     mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun _ _ ↦ hbound _ _ hiU _) (by positivity)
   have hsl' : slack n ω < δ := (le_abs_self _).trans_lt (by simpa [Real.dist_eq] using hsl)
   linarith [hg i hit]
+
+/-- Exact maximization implies the domination required by Wald's condition. -/
+theorem WaldCondition.consistent_of_isMaxOn {Ω X Θ K : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace X] [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    [MeasurableSpace Θ] [BorelSpace Θ] [TopologicalSpace K] [CompactSpace K]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X}
+    {embed : Θ → K} (he : IsEmbedding embed) {truth : Θ} {logDensity : X → Θ → ℝ}
+    (H : WaldCondition ν embed truth logDensity) (sample : IIDSample P ν)
+    (m : EstimatorSequence Ω Θ) {domain : Set Θ} (htruth : truth ∈ domain)
+    (hmax : Tendsto (fun n ↦ P {ω | ¬ IsMaxOn (sampleLogLikelihood sample logDensity n ω)
+      domain (m.estimate n ω)}) atTop (𝓝 0)) : Consistent P m.estimate truth := by
+  apply H.consistent he sample m (slack := fun _ _ ↦ 0) (tendstoInMeasure_of_tendsto_ae
+    (fun _ ↦ aestronglyMeasurable_const) (ae_of_all _ fun _ ↦ tendsto_const_nhds))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+  intro ω hw hf
+  exact hw (by
+    simp only [empiricalMean, add_zero, smul_eq_mul]
+    exact mul_le_mul_of_nonneg_left (hf htruth) (by positivity))
 
 end Asymptotics
 

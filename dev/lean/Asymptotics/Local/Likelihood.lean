@@ -46,9 +46,9 @@ private theorem score_zero {p : InteriorPoint E} {ℓ : X → E → ℝ} {g : X 
     {H : X → E → E →L[ℝ] E} (h : LocalLikelihood (ν := ν) p ℓ g H)
     (sample : IIDSample P ν) {n : ℕ} {ω : Ω} {θ : E}
     (hθ : θ ∈ Metric.closedBall p.truth h.radius)
-    (hmax : IsMaxOn (fun θ ↦ ∑ i ∈ Finset.range n, ℓ (sample.obs i ω) θ) p.domain θ) :
+    (hmax : IsMaxOn (sampleLogLikelihood sample ℓ n ω) p.domain θ) :
     ∑ i ∈ Finset.range n, g (sample.obs i ω) θ = 0 := by
-  have hd : HasFDerivAt (fun θ ↦ ∑ i ∈ Finset.range n, ℓ (sample.obs i ω) θ)
+  have hd : HasFDerivAt (sampleLogLikelihood sample ℓ n ω)
       (innerSL ℝ (∑ i ∈ Finset.range n, g (sample.obs i ω) θ)) θ := by
     rw [map_sum]
     exact HasFDerivAt.fun_sum fun i _ ↦ h.deriv_log _ _ hθ
@@ -67,22 +67,20 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     (hmean : (∫ x, H x p.truth ∂ν) = -(J : E →L[ℝ] E))
     (hcons : Consistent P m.estimate p.truth)
     (hmax : Tendsto (fun n ↦ P {ω | ¬ IsMaxOn
-      (fun θ ↦ ∑ i ∈ Finset.range n, ℓ (sample.obs i ω) θ) p.domain (m.estimate n ω)})
+      (sampleLogLikelihood sample ℓ n ω) p.domain (m.estimate n ω)})
       atTop (𝓝 0))
     (hCLT : TendstoInDistribution
-      (fun (n : ℕ) ω ↦ J.symm ((Real.sqrt (n : ℝ))⁻¹ • ∑ i ∈ Finset.range n,
-        g (sample.obs i ω) p.truth)) atTop Z (fun _ ↦ P) Q) :
+      (fun n ω ↦ J.symm (normalizedScore sample (fun x ↦ g x p.truth) n ω))
+      atTop Z (fun _ ↦ P) Q) :
     TendstoInMeasure P (fun n ω ↦ rootNError m.estimate p.truth n ω -
-      J.symm ((Real.sqrt (n : ℝ))⁻¹ • ∑ i ∈ Finset.range n,
-        g (sample.obs i ω) p.truth)) atTop (fun _ ↦ 0) ∧
+      J.symm (normalizedScore sample (fun x ↦ g x p.truth) n ω)) atTop (fun _ ↦ 0) ∧
     TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
   let K := Metric.closedBall p.truth h.radius
   let : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
   let : Nonempty K := ⟨⟨p.truth, Metric.mem_closedBall_self h.radius_pos.le⟩⟩
   let j : E →L[ℝ] E := J
   let L : E →L[ℝ] E := J.symm
-  let b (n : ℕ) (ω : Ω) := J.symm ((Real.sqrt (n : ℝ))⁻¹ •
-    ∑ i ∈ Finset.range n, g (sample.obs i ω) p.truth)
+  let b (n : ℕ) (ω : Ω) := J.symm (normalizedScore sample (fun x ↦ g x p.truth) n ω)
   let a := rootNError m.estimate p.truth
   let f (x : X) (θ : K) := H x θ
   let M (θ : K) := ∫ x, f x θ ∂ν
@@ -140,7 +138,7 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
   have hres (c : ℝ) (hc : 0 < c) : ∃ r > (0 : ℝ), r ≤ h.radius ∧
       ∀ (n : ℕ), 0 < n → ∀ ω, dist (m.estimate n ω) p.truth < r →
       (∀ θ : K, ‖B n ω θ - M θ‖ < c / 2) →
-      IsMaxOn (fun θ ↦ ∑ i ∈ Finset.range n, ℓ (sample.obs i ω) θ) p.domain
+      IsMaxOn (sampleLogLikelihood sample ℓ n ω) p.domain
         (m.estimate n ω) → ‖a n ω - b n ω‖ ≤ ‖L‖ * c * ‖a n ω‖ := by
     let t : K := ⟨p.truth, Metric.mem_closedBall_self h.radius_pos.le⟩
     have ht : M t = -j := hmean
@@ -187,7 +185,7 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
       rw [map_sub, map_smul, smul_sub, smul_smul, hscale]
       change _ = Real.sqrt (n : ℝ) • J.symm (J (y - p.truth)) - _
       rw [J.symm_apply_apply]
-      simp [a, b, L, rootNError, y, map_smul]
+      simp [a, b, L, rootNError, normalizedScore, y, map_smul]
     rw [heq, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
     calc
       _ ≤ Real.sqrt (n : ℝ) * (‖L‖ * (c * ‖y - p.truth‖)) :=
@@ -202,59 +200,39 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     apply tendsto_order.2
     refine ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le, ?_⟩
     intro η hη
-    -- A closed tail of the limit law gives a fixed probability bound on the
-    -- normalized score, by Portmanteau.
-    let F (k : ℕ) : Set E := {z | (k : ℝ) ≤ ‖z‖}
-    have hF (k : ℕ) : IsClosed (F k) := isClosed_le continuous_const continuous_norm
-    have hinter : (⋂ k, F k) = ∅ := by
-      ext z
-      simp only [mem_iInter, mem_empty_iff_false, iff_false]
-      obtain ⟨k, hk⟩ := exists_nat_gt ‖z‖
-      exact fun hz ↦ (not_le_of_gt hk) (hz k)
-    have htail : Tendsto (fun k ↦ (Q.map Z) (F k)) atTop (𝓝 0) := by
-      have ht := tendsto_measure_iInter_atTop (μ := Q.map Z)
-        (fun k ↦ (hF k).measurableSet.nullMeasurableSet)
-        (show Antitone F from fun i k hik z hz ↦
-          show (i : ℝ) ≤ ‖z‖ from (Nat.cast_le.mpr hik).trans hz)
-        ⟨0, measure_ne_top _ _⟩
-      simpa [hinter, Function.comp_def] using ht
     have hη' : 0 < η / 4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-    obtain ⟨R, hR⟩ := (htail.eventually (Iio_mem_nhds hη')).exists
-    have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hCLT.tendsto (hF R)
-    have ht := eventually_lt_of_limsup_lt (hlim.trans_lt hR)
-      (show atTop.IsBoundedUnder (· ≤ ·) (fun n ↦ P.map (b n) (F R)) from
-        ⟨⊤, Eventually.of_forall fun _ ↦ le_top⟩)
-    let c := min 1 ε / (4 * (‖L‖ + 1) * ((R : ℝ) + 1))
+    obtain ⟨R, hR, ht⟩ := exists_eventually_norm_tail hCLT hη'
+    let F : Set E := {z | R ≤ ‖z‖}
+    let c := min 1 ε / (4 * (‖L‖ + 1) * (R + 1))
     have hc : 0 < c := by dsimp [c]; positivity
     have hcoef : ‖L‖ * c ≤ 1 / 4 := by
-      have hden : 0 < 4 * (‖L‖ + 1) * ((R : ℝ) + 1) := by positivity
+      have hden : 0 < 4 * (‖L‖ + 1) * (R + 1) := by positivity
       dsimp [c]
       rw [← mul_div_assoc, div_le_iff₀ hden]
       have h₁ := mul_le_mul_of_nonneg_left (min_le_left (1 : ℝ) ε) (norm_nonneg L)
-      have h₂ : 0 ≤ ‖L‖ * (R : ℝ) := by positivity
+      have h₂ : 0 ≤ ‖L‖ * R := mul_nonneg (norm_nonneg _) hR
       nlinarith
-    have hsmall : ‖L‖ * c * (2 * (R : ℝ)) < ε := by
-      have hden : 0 < 4 * (‖L‖ + 1) * ((R : ℝ) + 1) := by positivity
+    have hsmall : ‖L‖ * c * (2 * R) < ε := by
+      have hden : 0 < 4 * (‖L‖ + 1) * (R + 1) := by positivity
       dsimp [c]
       rw [← mul_div_assoc, div_mul_eq_mul_div, div_lt_iff₀ hden]
+      have hR' : 0 ≤ 2 * R := mul_nonneg (by norm_num) hR
       have h₁ := mul_le_mul_of_nonneg_left (min_le_right (1 : ℝ) ε)
-        (show 0 ≤ ‖L‖ * (2 * (R : ℝ)) by positivity)
-      have h₂ : 0 ≤ ε * ‖L‖ * (R : ℝ) := by positivity
+        (mul_nonneg (norm_nonneg L) hR')
+      have h₂ : 0 ≤ ε * ‖L‖ * R := mul_nonneg (by positivity) hR
       have h₃ : 0 ≤ ε * ‖L‖ := by positivity
-      have h₄ : 0 ≤ ε * (R : ℝ) := by positivity
+      have h₄ : 0 ≤ ε * R := by positivity
       nlinarith
     obtain ⟨r, hr, _, hres'⟩ := hres c hc
     have hnear := ((tendstoInMeasure_iff_dist.mp hcons) r hr).eventually (Iio_mem_nhds hη')
     have hu := (hbadUniform (c / 2) (by positivity)).eventually (Iio_mem_nhds hη')
     have hm := hmax.eventually (Iio_mem_nhds hη')
     filter_upwards [ht, hnear, hu, hm, eventually_gt_atTop 0] with n hb hn hu hm hnpos
-    change P.map (b n) (F R) < η / 4 at hb
-    rw [Measure.map_apply_of_aemeasurable (hCLT.forall_aemeasurable n) (hF R).measurableSet] at hb
     let G := {ω | r ≤ dist (m.estimate n ω) p.truth} ∪
       {ω | ¬ ∀ θ : K, ‖B n ω θ - M θ‖ < c / 2}
-    let A := {ω | ¬ IsMaxOn (fun θ ↦ ∑ i ∈ Finset.range n, ℓ (sample.obs i ω) θ)
+    let A := {ω | ¬ IsMaxOn (sampleLogLikelihood sample ℓ n ω)
       p.domain (m.estimate n ω)}
-    have hsub : {ω | ε ≤ ‖(a n ω - b n ω) - 0‖} ⊆ (b n ⁻¹' F R ∪ G) ∪ A := by
+    have hsub : {ω | ε ≤ ‖(a n ω - b n ω) - 0‖} ⊆ (b n ⁻¹' F ∪ G) ∪ A := by
       intro ω hω
       by_contra hb'
       simp only [mem_union, mem_preimage, F, G, A, mem_ofPred_eq, not_or, not_le, not_not] at hb'
@@ -263,12 +241,12 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
       have ht := norm_add_le (a n ω - b n ω) (b n ω)
       rw [sub_add_cancel] at ht
       have habs := mul_le_mul_of_nonneg_right hcoef (norm_nonneg (a n ω))
-      have haz : ‖a n ω‖ ≤ 2 * (R : ℝ) := by linarith
+      have haz : ‖a n ω‖ ≤ 2 * R := by linarith
       exact (not_le_of_gt ((he.trans (mul_le_mul_of_nonneg_left haz (by positivity))).trans_lt
         hsmall)) (by simpa using hω)
     calc
-      _ ≤ P ((b n ⁻¹' F R ∪ G) ∪ A) := measure_mono hsub
-      _ ≤ P (b n ⁻¹' F R) + (P {ω | r ≤ dist (m.estimate n ω) p.truth} +
+      _ ≤ P ((b n ⁻¹' F ∪ G) ∪ A) := measure_mono hsub
+      _ ≤ P (b n ⁻¹' F) + (P {ω | r ≤ dist (m.estimate n ω) p.truth} +
           P {ω | ¬ ∀ θ : K, ‖B n ω θ - M θ‖ < c / 2}) + P A :=
         (measure_union_le _ _).trans (add_le_add_left
           ((measure_union_le _ _).trans (add_le_add_right (measure_union_le _ _) _)) _)
@@ -282,10 +260,47 @@ theorem LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
   refine ⟨hlinear, ?_⟩
   have ha (n : ℕ) : Measurable (a n) :=
     ((m.measurable_estimate n).sub_const _).const_smul _
-  have hlim := hCLT.add_of_tendstoInMeasure_const hlinear
-    (fun n ↦ (ha n).aemeasurable.sub (hCLT.forall_aemeasurable n))
-  exact hlim.congr (fun n ↦ ae_of_all P fun ω ↦ by change b n ω + (a n ω - b n ω) = _; abel)
-    (ae_of_all Q fun ω ↦ add_zero (Z ω))
+  exact limit_of_sub_tendstoInMeasure hCLT (fun n ↦ (ha n).aemeasurable) hlinear
+
+/-- A consistency argument (typically Wald's) supplies the global part of
+the route. The remaining fields describe the local derivatives and score limit.
+The score agrees with the gradient at the truth. -/
+structure WaldLocalLikelihood {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] (sample : IIDSample P ν)
+    (parameter : InteriorPoint E) (logDensity : X → E → ℝ) (score : X → E)
+    (information : E ≃L[ℝ] E) (limit : Ω' → E) where
+  consistent : ∀ m : EstimatorSequence Ω E,
+    MaximizesInProbability sample logDensity parameter.domain m →
+    Consistent P m.estimate parameter.truth
+  gradient : X → E → E
+  hessian : X → E → E →L[ℝ] E
+  score_eq : (fun x ↦ gradient x parameter.truth) = score
+  localLikelihood : LocalLikelihood (ν := ν) parameter logDensity gradient hessian
+  mean_hessian : (∫ x, hessian x parameter.truth ∂ν) = -(information : E →L[ℝ] E)
+  score_limit : TendstoInDistribution
+    (fun n ω ↦ information.symm (normalizedScore sample score n ω))
+    atTop limit (fun _ ↦ P) Q
+
+/-- Apply consistency and the local score expansion to any measurable
+maximizing sequence. -/
+theorem WaldLocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {limit : Ω' → E}
+    {sample : IIDSample P ν} {parameter : InteriorPoint E} {logDensity : X → E → ℝ}
+    {score : X → E} {information : E ≃L[ℝ] E}
+    (H : WaldLocalLikelihood (Q := Q) sample parameter logDensity score information limit)
+    (m : EstimatorSequence Ω E)
+    (hmax : MaximizesInProbability sample logDensity parameter.domain m) :
+    TendstoInMeasure P (fun n ω ↦ rootNError m.estimate parameter.truth n ω -
+      information.symm (normalizedScore sample score n ω))
+      atTop (fun _ ↦ 0) ∧
+    Consistent P m.estimate parameter.truth ∧
+    TendstoInDistribution (rootNError m.estimate parameter.truth) atTop limit (fun _ ↦ P) Q := by
+  have hcons := H.consistent m hmax
+  obtain ⟨he, hl⟩ := H.localLikelihood.mle_limit sample m information H.mean_hessian hcons
+    hmax.tendsto_failure_isMaxOn
+    (by rw [H.score_eq]; exact H.score_limit)
+  rw [H.score_eq] at he
+  exact ⟨he, hcons, hl⟩
 
 end Asymptotics
 

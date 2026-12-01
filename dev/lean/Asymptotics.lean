@@ -2,6 +2,9 @@ module
 
 public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
+public import Asymptotics.Basic.Argmax
+public import Asymptotics.Basic.Empirical
+public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Convex.Uniform
 public import Asymptotics.Convex.Argmin
 public import Asymptotics.Convex.Expansion
