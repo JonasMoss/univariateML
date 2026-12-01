@@ -77,17 +77,24 @@ limit models, Lean).
    the configuration ancillary), ABC intervals, prepivoting / double bootstrap. Each is a
    symbolic computation per family; the C++ core could ship them.
 9a. **Choice of scale for Wald and bootstrap-$t$.** Wald and bootstrap-$t$ depend on the
-    parametrization; LR, $r^*$, percentile and BCa do not. One parameter: choosing $g$ so that
-    the $n^{-1/2}$ Edgeworth term of $(g(\hat\theta)-g(\theta))/\widehat{\mathrm{se}}$ vanishes is an
-    ODE in $g$, so a second-order Wald scale always exists. Variance stabilizing:
-    $g'\propto I^{1/2}$. Amari's $\alpha$-parametrizations order the candidates
-    (natural $\alpha=1$, variance stabilizing $\alpha=0$, normal likelihood $\alpha=1/3$, Sprott 1973,
-    Hougaard 1982, Kass and Slate 1994; Wilson-Hilferty's cube root is the gamma case). BCa is
-    Efron's answer: it behaves as if the normalizing transform were known. Several parameters: a
-    single transform that removes all skewness need not exist (the $\alpha$-connection is not
-    flat), so prefer invariant intervals. Box-Cox is a different question (estimating a data
-    transformation): it is one more family to fit, and its normal version is not a proper density
-    except at $\lambda=0$.
+    parametrization; LR, $r^*$, percentile and BCa do not. The $n^{-1/2}$ Edgeworth term of a
+    studentized scalar pivot $(g(\hat\psi)-g(\psi))/\widehat{\mathrm{se}}$ has two coefficients, a bias
+    term and a skewness term, and $g$ gives one function ($g''/g'$). So a transform can remove the
+    skewness term (an ODE), and the bias term needs an explicit shift (Efron's $z_0$). One-sided
+    second-order accuracy needs both; equal-tailed two-sided intervals are $O(n^{-1})$ anyway. Candidates:
+    variance stabilizing $g'\propto I^{1/2}$; Amari's $\alpha$-parametrizations (natural $\alpha=1$,
+    variance stabilizing $\alpha=0$, normal likelihood $\alpha=1/3$; Sprott 1973, Hougaard 1982,
+    Kass and Slate 1994; Wilson-Hilferty's cube root is the gamma case). BCa is Efron's answer: it
+    behaves as if the normalizing transform were known.
+    - *Scalar interest parameter $\psi$ with nuisance $\lambda$ (intervals, not regions):* the
+      required $g''/g'$ generally depends on $\lambda$, so a fixed transform of $\psi$ does not exist.
+      A plug-in transform $g(\cdot;\hat\lambda)$ should stay second order (the plug-in error enters
+      at $O(n^{-1})$); to be checked.
+    - *Joint regions (ellipsoids):* one reparametrization that symmetrizes every direction at once
+      need not exist (the $\alpha=1/3$ connection is not flat). Use Bartlett-corrected LR regions
+      (coverage error $O(n^{-2})$).
+    Box-Cox is a different question (estimating a data transformation): it is one more family to
+    fit, and its normal version is not a proper density except at $\lambda=0$.
 10. **Non-uniformity near faces.** All second-order expansions degrade as $\theta_0$
     approaches a face or a singular point (Leeb and Pötscher; Andrews and Cheng 2012 on
     identification strength). Measure coverage along paths into each face.
