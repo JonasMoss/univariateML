@@ -1,0 +1,90 @@
+# Inference beyond first-order asymptotics: brainstorm
+
+**Status:** brainstorm (Jonas, 2026-12-01), not scheduled. Builds on the
+[pointwise asymptotics goal](2026-11-30-pointwise-asymptotics.md). Showcase material:
+what a library that knows its closure geometry can say that no other ML library can.
+
+Ranked by how much each idea reuses what we already have (atlas, escape theorems,
+limit models, Lean).
+
+## Direct reuse of the atlas
+
+1. **Bounded likelihood-ratio regions.** The LR region
+   $\{\theta: 2(\hat\ell-\ell(\theta))\le q\}$ is unbounded exactly when some escape has
+   limiting log likelihood $\ge \hat\ell-q/2$. The atlas already computes those
+   suprema (the reduced face sup in the NIG criterion). Finite-sample and exact: report
+   "this interval contains the limit model (normal, Cauchy, ...)" instead of an
+   interval that silently runs to the end of a grid.
+2. **Population atlas and misspecification.** Replace the sample by a distribution $F$:
+   when does the KL projection $\theta^*(F)$ exist and is it unique, and when is it a
+   limit model (t with free df fitted to normal $F$ gives $\nu=\infty$; NIG to normal $F$
+   lands on the normal apex)? Sandwich validity: $A(\theta^*)$ nonsingular and
+   $B=E[ss^\top]$ finite, i.e. moment conditions on $F$ per family (gamma: $E X^2$,
+   $E\log^2X$). Misspecified truth at a face gives boundary asymptotics under
+   misspecification.
+3. **Large deviations of escape.** For interior $\theta_0$,
+   $P(\text{no MLE})\approx\exp(-n\inf\{\mathrm{KL}(Q\Vert P_{\theta_0}): Q\in N\})$ with $N$
+   the nonexistence set from the atlas (Sanov). Negative binomial: underdispersion,
+   a Cramér rate in closed form.
+4. **Escape breakdown point.** The smallest fraction of replaced points that forces
+   nonexistence or an escape. The collapse theorems give it directly (NIG: a common
+   extreme value at mass $1/3$). Compare with the ordinary breakdown (estimate
+   $\to\infty$ inside the model).
+5. **Family intersections and Vuong.** Gamma $\cap$ Weibull = exponential, etc. At an
+   intersection the Vuong statistic is degenerate (zero variance), so the usual test is
+   wrong there. The intersection graph of ~100 families is computable from the
+   parametrizations and the limit models.
+
+## Bootstrap
+
+6. **Bootstrap validity card per local type.** Regular: consistent (parametric
+   bootstrap needs the MLE to be regular, i.e. locally uniform, at $\theta_0$). Boundary:
+   inconsistent (Andrews 2000), fixes by $m$-out-of-$n$ or subsampling. Nonregular support:
+   the bootstrap of the maximum fails (Bickel and Freedman 1981). Singular (skew-normal):
+   open; check.
+7. **Bootstrap nonexistence.** Resamples have ties, and ties trigger the collapse
+   conditions (NIG mass thresholds, constant resamples with probability $n^{1-n}$). The
+   exact probability that a resample has no MLE is computable from the atlas; it
+   matters for small $n$. Parametric bootstrap from a fit near a face reproduces escapes
+   with probability near $1/2$.
+
+## Second-order accuracy
+
+8. **Interval accuracy per family.** Under the smooth-function-of-means model and
+   Cramér's condition (Hall 1988, 1992): percentile and basic intervals are first-order
+   (one-sided coverage error $O(n^{-1/2})$); BCa and the studentized bootstrap are
+   second-order ($O(n^{-1})$); symmetric two-sided bootstrap-$t$ reaches $O(n^{-2})$. The
+   MLE of a general family needs the M-estimator Edgeworth theory (Bhattacharya and Ghosh
+   1978). Lattice families (Poisson, negative binomial, binomial) violate Cramér's
+   condition: the statements change, a per-family flag.
+9. **Analytic corrections.** Closed-form BCa acceleration from the score skewness,
+   Cox and Snell $O(n^{-1})$ bias, Bartlett-corrected LR (coverage error $O(n^{-2})$),
+   Barndorff-Nielsen $r^*$ (relative error $O(n^{-3/2})$), $p^*$ (exact for
+   location-scale and other transformation models: exact conditional inference given
+   the configuration ancillary), ABC intervals, prepivoting / double bootstrap. Each is a
+   symbolic computation per family; the C++ core could ship them.
+10. **Non-uniformity near faces.** All second-order expansions degrade as $\theta_0$
+    approaches a face or a singular point (Leeb and Pötscher; Andrews and Cheng 2012 on
+    identification strength). Measure coverage along paths into each face.
+
+## Other
+
+11. **Jeffreys / Firth penalty as an existence fix.** Does the Jeffreys-penalized
+    likelihood close every escape (known for t df)? An atlas column.
+12. **Efron curvature** per family: zero for exponential families, $5/2$ for Cauchy
+    location; a scalar summary of how far from exponential each family is.
+13. **Goodness of fit with estimated parameters.** Pivotal null for location-scale
+    families; parametric bootstrap otherwise (Babu and Rao 2004).
+
+Bayesian (Bernstein-von Mises) stays out of scope.
+
+## Trigger to revisit
+
+After the regular-case Lean families land and the first boundary type (NIG faces) has
+its written asymptotics. Item 1 can go earlier: it needs only the atlas.
+
+## Verification
+
+Per item: simulation of coverage or escape frequencies against the prediction, a
+written derivation, Lean where cheap (items 1, 4 and the regular half of 6 are
+candidates).
