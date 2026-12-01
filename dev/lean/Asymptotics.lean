@@ -69,6 +69,15 @@ public import Asymptotics.Threshold.Exponential
 public import Asymptotics.Threshold.ParetoPower
 public import Asymptotics.Threshold.Uniform
 public import Asymptotics.Families.GenGamma
+public import Asymptotics.Uniform.CLT
+public import Asymptotics.Uniform.Mapping
+public import Asymptotics.Uniform.Coverage
+public import Asymptotics.Uniform.ExpMoments
+public import Asymptotics.Uniform.ExpFamily
+public import Asymptotics.Uniform.ExpWald
+public import Asymptotics.Uniform.Poisson
+public import Asymptotics.Uniform.PoissonWald
+public import Asymptotics.Uniform.PoissonLR
 
 public section
 
