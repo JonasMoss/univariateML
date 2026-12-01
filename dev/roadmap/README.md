@@ -199,4 +199,4 @@ the queue.
 - [2026-12-01 — Inference beyond first-order asymptotics](2026-12-01-inference-beyond-asymptotics.md)
   *(brainstorm)*: bounded LR regions from escape suprema, population atlas for misspecification, escape
   large deviations and breakdown, bootstrap validity per local type, second-order intervals (BCa, bootstrap-$t$,
-  Bartlett, $r^*$), Jeffreys penalty as existence fix.
+  Bartlett, $r^*$), uniform inference via drifting sequences per face, Jeffreys penalty as existence fix.
