@@ -36,6 +36,31 @@ public import Asymptotics.ExpFamily.InvGauss
 public import Asymptotics.ExpFamily.Normal
 public import Asymptotics.ExpFamily.Poisson
 public import Asymptotics.ExpFamily.Lognormal
+public import Asymptotics.LocScale.Gumbel
+public import Asymptotics.LocScale.Moments
+public import Asymptotics.LocScale.Normal
+public import Asymptotics.LogLocScale.InvWeibull
+public import Asymptotics.LogLocScale.LogLogistic
+public import Asymptotics.LogLocScale.Lognormal
+public import Asymptotics.LogLocScale.Model
+public import Asymptotics.LogLocScale.Weibull
+public import Asymptotics.ExpFamily.Families.Binom
+public import Asymptotics.ExpFamily.Families.Cmb
+public import Asymptotics.ExpFamily.Families.Cmp
+public import Asymptotics.ExpFamily.Families.Exp
+public import Asymptotics.ExpFamily.Families.Geom
+public import Asymptotics.ExpFamily.Families.Hnorm
+public import Asymptotics.ExpFamily.Families.Invexp
+public import Asymptotics.ExpFamily.Families.Invgamma
+public import Asymptotics.ExpFamily.Families.Lgamma
+public import Asymptotics.ExpFamily.Families.Lgser
+public import Asymptotics.ExpFamily.Families.Logitnorm
+public import Asymptotics.ExpFamily.Families.Naka
+public import Asymptotics.ExpFamily.Families.Nbinom
+public import Asymptotics.ExpFamily.Families.Pareto
+public import Asymptotics.ExpFamily.Families.Power
+public import Asymptotics.ExpFamily.Families.Rayleigh
+public import Asymptotics.ExpFamily.Families.Zeta
 
 public section
 
