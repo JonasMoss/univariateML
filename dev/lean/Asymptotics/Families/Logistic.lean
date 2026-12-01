@@ -1,10 +1,12 @@
 module
 
-public import Asymptotics.LocScale.Taylor
+public import Asymptotics.LocScale.Moments
 public import UnivariateML.Family.LocScaleInstances
 import Asymptotics.Basic.Argmax
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Prod
 
@@ -14,7 +16,8 @@ set_option linter.style.header false
 
 public section
 
-open Set Filter Topology MeasureTheory Real
+open Set Filter Topology MeasureTheory Real ProbabilityTheory RealInnerProductSpace
+open scoped Matrix ENNReal
 
 namespace Asymptotics.Logistic
 
@@ -532,6 +535,362 @@ theorem rootN_remainder_tendsto {p : V} (hp : p ∈ LocScale.domain) (v : V) (x 
       atTop (𝓝 (LocScale.sourceCurvature loss (LocScale.toSource p) v x / 2)) :=
   LocScale.rootN_remainder_tendsto contDiff_loss (LocScale.toSource_mapsTo hp) v x
 
+private theorem density_pos (z : ℝ) : 0 < density z := exp_pos _
+
+private theorem density_le_one (z : ℝ) : density z ≤ 1 := by
+  unfold density
+  exact exp_le_one_iff.mpr (by linarith [abs_le_loss z, abs_nonneg z])
+
+/-- The logistic loss has globally bounded second derivative. -/
+theorem abs_second_deriv_le (z : ℝ) : |deriv (deriv loss) z| ≤ 2 := by
+  have h : 0 ≤ 2 * density z := mul_nonneg (by norm_num) (density_pos z).le
+  rw [(hasDerivAt_loss_deriv z).deriv, abs_of_nonneg h]
+  linarith [density_le_one z]
+
+private theorem integrable_density_affine_sq_mul {F : ℝ → ℝ} (hF : Continuous F)
+    {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ z, |F z| ≤ C) (a b : ℝ) :
+    Integrable (fun z ↦ density z * ((a * z + b) ^ 2 * F z)) := by
+  have h := ((integrable_abs_pow_mul_density 2).const_mul (2 * a ^ 2 * C)).add
+    (integrable_density.const_mul (2 * b ^ 2 * C))
+  have hcont : Continuous (fun z ↦ density z * ((a * z + b) ^ 2 * F z)) := by
+    have hd : Continuous density := continuous_exp.comp continuous_loss.neg
+    fun_prop
+  refine h.mono' hcont.aestronglyMeasurable (ae_of_all _ fun z ↦ ?_)
+  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (density_pos z).le,
+    abs_of_nonneg (sq_nonneg (a * z + b))]
+  calc
+    _ ≤ density z * ((a * z + b) ^ 2 * C) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hbound z) (sq_nonneg _)) (density_pos z).le
+    _ ≤ density z * ((2 * a ^ 2 * |z| ^ 2 + 2 * b ^ 2) * C) := by
+      apply mul_le_mul_of_nonneg_left _ (density_pos z).le
+      apply mul_le_mul_of_nonneg_right _ hC
+      rw [sq_abs]
+      nlinarith [sq_nonneg (a * z - b)]
+    _ = _ := by simp only [Pi.add_apply]; ring
+
+private theorem integral_tail_kernel (r : ℝ) (hr : 0 < r) :
+    (∫ z : ℝ in Ioi 0, z * exp (-(r * z))) = 1 / r ^ 2 := by
+  have h := integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (by norm_num) hr
+  have hΓ : Gamma 2 = 1 := by simp
+  have hpow : r⁻¹ ^ (2 : ℝ) = r⁻¹ ^ (2 : ℕ) := Real.rpow_natCast _ 2
+  simpa only [show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one, hΓ,
+    mul_one, one_div, hpow, ← inv_pow] using h
+
+private theorem integrable_tail_kernel (r : ℝ) (hr : 0 < r) :
+    IntegrableOn (fun z : ℝ ↦ z * exp (-(r * z))) (Ioi 0) := by
+  simpa only [Real.rpow_one, neg_mul] using
+    (integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1)
+      (by norm_num) one_pos hr)
+
+set_option maxHeartbeats 600000 in
+-- The summability proof combines the geometric series with the even-odd zeta split.
+private theorem integral_logistic_tail :
+    (∫ z : ℝ in Ioi 0, z * (exp (-z) / (1 + exp (-z)))) = π ^ 2 / 12 := by
+  let a (n : ℕ) : ℝ := 1 / (n : ℝ) ^ 2
+  let K (n : ℕ) (z : ℝ) := z * exp (-((n : ℝ) * z))
+  let U (n : ℕ) (z : ℝ) := K (2 * n + 1) z - K (2 * n + 2) z
+  have hs : Summable a := hasSum_zeta_two.summable
+  have hshift : Summable (fun n ↦ a (n + 1)) := (summable_nat_add_iff 1).mpr hs
+  have hinj₀ : Function.Injective (fun n : ℕ ↦ 2 * n) := by intro i j hij; dsimp at hij; omega
+  have hinj₁ : Function.Injective (fun n : ℕ ↦ 2 * n + 1) := by intro i j hij; dsimp at hij; omega
+  have ho : Summable (fun n ↦ a (2 * n + 1)) := hshift.comp_injective hinj₀
+  have he : Summable (fun n ↦ a (2 * n + 2)) := hshift.comp_injective hinj₁
+  have hKi (n : ℕ) (hn : 0 < n) : IntegrableOn (K n) (Ioi 0) :=
+    integrable_tail_kernel _ (by exact_mod_cast hn)
+  have hK (n : ℕ) (hn : 0 < n) : (∫ z in Ioi 0, K n z) = a n :=
+    integral_tail_kernel _ (by exact_mod_cast hn)
+  have hUi (n : ℕ) : IntegrableOn (U n) (Ioi 0) :=
+    (hKi _ (by omega)).sub (hKi _ (by omega))
+  have hU (n : ℕ) : (∫ z in Ioi 0, U n z) = a (2 * n + 1) - a (2 * n + 2) := by
+    change (∫ z in Ioi 0, K (2 * n + 1) z - K (2 * n + 2) z) = _
+    rw [integral_sub (hKi (2 * n + 1) (by omega)) (hKi (2 * n + 2) (by omega)),
+      hK (2 * n + 1) (by omega), hK (2 * n + 2) (by omega)]
+  have hUn (n : ℕ) (z : ℝ) (hz : z ∈ Ioi (0 : ℝ)) : 0 ≤ U n z := by
+    apply sub_nonneg.mpr
+    apply mul_le_mul_of_nonneg_left (exp_le_exp.mpr _) (le_of_lt hz)
+    push_cast
+    nlinarith [le_of_lt hz]
+  have hUnI (n : ℕ) : (∫ z in Ioi 0, ‖U n z‖) = ∫ z in Ioi 0, U n z :=
+    setIntegral_congr_fun measurableSet_Ioi (fun z hz ↦ norm_of_nonneg (hUn n z hz))
+  have hsum := hasSum_integral_of_summable_integral_norm hUi
+    (show Summable (fun n ↦ ∫ z in Ioi 0, ‖U n z‖) by
+      simp_rw [hUnI, hU]
+      exact ho.sub he)
+  have hpoint (z : ℝ) (hz : z ∈ Ioi (0 : ℝ)) :
+      (∑' n, U n z) = z * (exp (-z) / (1 + exp (-z))) := by
+    let q := exp (-z)
+    have hq : 0 < q := exp_pos _
+    have hq' : q < 1 := exp_lt_one_iff.mpr (neg_neg_of_pos hz)
+    have hpow (n : ℕ) : K n z = z * q ^ n := by
+      unfold K q
+      rw [← Real.exp_nat_mul]
+      congr 2
+      ring
+    have hterm (n : ℕ) : U n z = (z * (q - q ^ 2)) * (q ^ 2) ^ n := by
+      dsimp [U]
+      rw [hpow, hpow, pow_add, pow_add, pow_mul]
+      ring
+    simp_rw [hterm, tsum_mul_left, tsum_geometric_of_norm_lt_one
+      (show ‖q ^ 2‖ < 1 by
+        rw [norm_of_nonneg (sq_nonneg _)]
+        nlinarith [mul_pos hq (sub_pos.mpr hq')])]
+    change _ = z * (q / (1 + q))
+    field_simp [ne_of_gt (show 0 < 1 - q ^ 2 by nlinarith [mul_pos hq (sub_pos.mpr hq')]),
+      show 1 + q ≠ 0 by positivity]
+    ring
+  rw [← setIntegral_congr_fun measurableSet_Ioi hpoint, ← hsum.tsum_eq]
+  simp_rw [hU, ho.tsum_sub he]
+  have htotal : (∑' n, a (n + 1)) = π ^ 2 / 6 := by
+    have h := hasSum_zeta_two.tsum_eq
+    change (∑' n, a n) = _ at h
+    rw [hs.tsum_eq_zero_add, show a 0 = 0 by simp [a], zero_add] at h
+    exact h
+  have hsplit : (∑' n, a (2 * n + 1)) + (∑' n, a (2 * n + 2)) =
+      ∑' n, a (n + 1) := by
+    exact tsum_even_add_odd (f := fun n ↦ a (n + 1)) ho he
+  have hdouble (n : ℕ) : a (2 * n + 2) = (1 / 4 : ℝ) * a (n + 1) := by
+    unfold a
+    push_cast
+    have h : (n : ℝ) + 1 ≠ 0 := by positivity
+    field_simp
+    ring
+  have hev : (∑' n, a (2 * n + 2)) = π ^ 2 / 24 := by
+    simp_rw [hdouble, tsum_mul_left, htotal]
+    ring
+  linarith
+
+/-- The second moment of the standard logistic observation. -/
+theorem integral_standard_second_moment : (∫ z, density z * z ^ 2) = π ^ 2 / 3 := by
+  let T (z : ℝ) := exp (-z) / (1 + exp (-z))
+  have hT (z : ℝ) : T z = 1 - cdf z := by
+    unfold T cdf
+    field_simp
+    ring
+  have hTd (z : ℝ) : HasDerivAt T (-density z) z := by
+    rw [show T = fun t ↦ 1 - cdf t from funext hT]
+    exact (cdf_derivative z).const_sub 1
+  have hTb (z : ℝ) : 0 ≤ T z ∧ T z ≤ exp (-z) := by
+    constructor
+    · unfold T
+      positivity
+    · apply div_le_self (exp_pos _).le
+      linarith [exp_pos (-z)]
+  have hi : IntegrableOn (fun z : ℝ ↦ z * T z) (Ioi 0) := by
+    have hc : Continuous T := by
+      unfold T
+      exact (continuous_exp.comp continuous_neg).div
+        (continuous_const.add (continuous_exp.comp continuous_neg)) (fun _ ↦ by positivity)
+    refine (integrable_tail_kernel 1 one_pos).mono' (continuous_id.mul hc).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with z hz
+    rw [norm_of_nonneg (mul_nonneg (le_of_lt hz) (hTb z).1), one_mul]
+    exact mul_le_mul_of_nonneg_left (hTb z).2 (le_of_lt hz)
+  have hid : IntegrableOn (fun z : ℝ ↦ density z * z ^ 2) (Ioi 0) := by
+    have h : Integrable (fun z : ℝ ↦ density z * z ^ 2) := by
+      simpa only [sq_abs, mul_comm] using integrable_abs_pow_mul_density 2
+    exact h.integrableOn
+  have hder (z : ℝ) (_ : z ∈ Ici 0) :
+      HasDerivAt (fun z ↦ z ^ 2 * T z) (2 * (z * T z) - density z * z ^ 2) z := by
+    convert ((hasDerivAt_id z).pow 2).mul (hTd z) using 1
+    · rfl
+    · norm_num [Pi.pow_apply]
+      ring
+  have htend : Tendsto (fun z : ℝ ↦ z ^ 2 * T z) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (tendsto_pow_mul_exp_neg_atTop_nhds_zero 2)
+      (Eventually.of_forall fun z ↦ mul_nonneg (sq_nonneg _) (hTb z).1)
+      (Eventually.of_forall fun z ↦ mul_le_mul_of_nonneg_left (hTb z).2 (sq_nonneg _))
+  have h := integral_Ioi_of_hasDerivAt_of_tendsto' hder ((hi.const_mul 2).sub hid) htend
+  rw [integral_sub (hi.const_mul 2) hid, integral_const_mul, integral_logistic_tail] at h
+  simp only [zero_pow (by norm_num : (2 : ℕ) ≠ 0), zero_mul, sub_zero] at h
+  have hab (z : ℝ) : density z * z ^ 2 = density |z| * |z| ^ 2 := by
+    rw [sq_abs]
+    rcases le_or_gt 0 z with hz | hz
+    · rw [abs_of_nonneg hz]
+    · rw [abs_of_neg hz, density_neg]
+  rw [show (fun z ↦ density z * z ^ 2) = _ from funext hab,
+    integral_comp_abs (f := fun z ↦ density z * z ^ 2)]
+  linarith
+
+/-- Integration by parts in standardized coordinates gives the directional
+expected-curvature identity. -/
+theorem integral_affine_curvature (a b : ℝ) :
+    (∫ z, density z * (a ^ 2 + deriv (deriv loss) z * (a * z + b) ^ 2)) =
+    ∫ z, density z * (a - (a * z + b) * deriv loss z) ^ 2 := by
+  let A (z : ℝ) := a * z + b
+  let D := deriv loss
+  have hD : Continuous D := contDiff_loss.continuous_deriv (by norm_num)
+  have hdd : Continuous (deriv D) := by
+    have he : deriv D = fun z ↦ 2 * density z := funext fun z ↦
+      (hasDerivAt_loss_deriv z).deriv
+    rw [he]
+    exact continuous_const.mul (continuous_exp.comp continuous_loss.neg)
+  have hA (z : ℝ) : HasDerivAt A a z := by
+    simpa [A] using ((hasDerivAt_id z).const_mul a).add_const b
+  have hF : Integrable (fun z ↦ density z * (A z ^ 2 * D z)) :=
+    integrable_density_affine_sq_mul hD zero_le_one deriv_loss_abs_le a b
+  let K (z : ℝ) := density z * (a ^ 2 + deriv D z * A z ^ 2)
+  let S (z : ℝ) := density z * (a - A z * D z) ^ 2
+  have hK : Integrable K := by
+    have h := (integrable_density.const_mul (a ^ 2)).add
+      (integrable_density_affine_sq_mul hdd (by norm_num) abs_second_deriv_le a b)
+    convert h using 1
+    funext z
+    dsimp [K, A]
+    ring
+  have hS : Integrable S := by
+    have h := (integrable_density.const_mul (2 * a ^ 2)).add
+      (integrable_density_affine_sq_mul (F := fun _ ↦ 2) (C := 2) continuous_const (by norm_num)
+        (fun _ ↦ by norm_num) a b)
+    have hcont : Continuous S := by
+      have hd : Continuous density := continuous_exp.comp continuous_loss.neg
+      dsimp [S, A]
+      fun_prop
+    refine h.mono' hcont.aestronglyMeasurable (ae_of_all _ fun z ↦ ?_)
+    change ‖density z * (a - A z * D z) ^ 2‖ ≤
+      2 * a ^ 2 * density z + density z * (A z ^ 2 * 2)
+    rw [norm_of_nonneg (mul_nonneg (density_pos z).le (sq_nonneg _))]
+    have hDz : (D z) ^ 2 ≤ 1 := by
+      calc
+        (D z) ^ 2 = |D z| ^ 2 := (sq_abs _).symm
+        _ ≤ 1 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (deriv_loss_abs_le z) 2
+        _ = 1 := by norm_num
+    have hs : (A z * D z) ^ 2 ≤ A z ^ 2 := by
+      rw [mul_pow]
+      simpa using mul_le_mul_of_nonneg_left hDz (sq_nonneg (A z))
+    calc
+      _ ≤ density z * (2 * a ^ 2 + 2 * (A z * D z) ^ 2) := by
+        apply mul_le_mul_of_nonneg_left _ (density_pos z).le
+        nlinarith [sq_nonneg (a + A z * D z)]
+      _ ≤ density z * (2 * a ^ 2 + 2 * A z ^ 2) := by
+        apply mul_le_mul_of_nonneg_left _ (density_pos z).le
+        linarith
+      _ = _ := by ring
+  have hd (z : ℝ) : HasDerivAt (fun z ↦ density z * (A z ^ 2 * D z)) (K z - S z) z := by
+    have he := (density_derivative z).mul (((hA z).pow 2).mul (hasDerivAt_loss_deriv z))
+    convert he using 1
+    dsimp [K, S, D]
+    rw [(hasDerivAt_loss_deriv z).deriv]
+    ring
+  have hz := integral_eq_zero_of_hasDerivAt_of_integrable hd (hK.sub hS) hF
+  rw [integral_sub hK hS, sub_eq_zero] at hz
+  exact hz
+
+/-- Scale Fisher information in standardized logistic coordinates. -/
+theorem integral_scale_score_sq :
+    (∫ z, density z * (z * deriv loss z - 1) ^ 2) = (π ^ 2 + 3) / 9 := by
+  let D := deriv loss
+  have hd : Continuous density := continuous_exp.comp continuous_loss.neg
+  have hD : Continuous D := contDiff_loss.continuous_deriv (by norm_num)
+  have hχ (z : ℝ) : D z ^ 2 = 1 - 4 * density z := by
+    change deriv loss z ^ 2 = _
+    rw [derivative_eq_cdf, density_formula]
+    unfold cdf
+    field_simp
+    ring
+  have h1 : Integrable (fun z ↦ z * density z) := by
+    refine (integrable_abs_pow_mul_density 1).mono' (continuous_id.mul hd).aestronglyMeasurable
+      (ae_of_all _ fun z ↦ ?_)
+    rw [norm_mul, Real.norm_eq_abs z, norm_of_nonneg (density_pos z).le, pow_one]
+  have h2 : Integrable (fun z ↦ density z * z ^ 2) := by
+    simpa only [sq_abs, mul_comm] using integrable_abs_pow_mul_density 2
+  have h3 : Integrable (fun z ↦ density z * (density z * z ^ 2)) := by
+    have h := integrable_density_affine_sq_mul hd zero_le_one
+      (fun z ↦ by rw [abs_of_pos (density_pos z)]; exact density_le_one z) 1 0
+    simpa only [one_mul, add_zero, mul_comm (density _) (_ ^ 2)] using h
+  let F (z : ℝ) := -(density z * (z ^ 2 * D z)) - 2 * (z * density z)
+  have hF : Integrable F := by
+    have h : Integrable (fun z ↦
+        -(density z * ((1 * z + 0) ^ 2 * D z)) - 2 * (z * density z)) :=
+      (integrable_density_affine_sq_mul hD zero_le_one deriv_loss_abs_le 1 0).neg.sub
+        (h1.const_mul 2)
+    simpa only [F, one_mul, add_zero] using h
+  let K (z : ℝ) := density z * z ^ 2 - 6 * (density z * (density z * z ^ 2)) -
+    2 * density z
+  have hK : Integrable K := (h2.sub (h3.const_mul 6)).sub (integrable_density.const_mul 2)
+  have hder (z : ℝ) : HasDerivAt F (K z) z := by
+    have h := ((density_derivative z).mul (((hasDerivAt_id z).pow 2).mul
+      (hasDerivAt_loss_deriv z))).neg.sub
+      (((hasDerivAt_id z).mul (density_derivative z)).const_mul 2)
+    convert h using 1
+    · rfl
+    dsimp [K]
+    change _ = -( (-D z * density z) * (z ^ 2 * D z) +
+      density z * (2 * z ^ (2 - 1) * 1 * D z + z ^ 2 * (2 * density z))) -
+      2 * (1 * density z + z * (-D z * density z))
+    norm_num
+    linear_combination -(density z * z ^ 2) * hχ z
+  have hzero := integral_eq_zero_of_hasDerivAt_of_integrable hder hK hF
+  have he₁ : (∫ z, K z) =
+      (∫ z, density z * z ^ 2 - 6 * (density z * (density z * z ^ 2))) -
+        ∫ z, 2 * density z :=
+    integral_sub (h2.sub (h3.const_mul 6)) (integrable_density.const_mul 2)
+  have he₂ : (∫ z, density z * z ^ 2 - 6 * (density z * (density z * z ^ 2))) =
+      (∫ z, density z * z ^ 2) - ∫ z, 6 * (density z * (density z * z ^ 2)) :=
+    integral_sub h2 (h3.const_mul 6)
+  rw [he₁, he₂, integral_const_mul, integral_const_mul,
+    integral_standard_second_moment, integral_density] at hzero
+  have h := integral_affine_curvature 1 0
+  simp only [one_mul, one_pow, add_zero, fun z ↦ (hasDerivAt_loss_deriv z).deriv,
+    show ∀ a : ℝ, (1 - a) ^ 2 = (a - 1) ^ 2 by intro a; ring] at h
+  rw [show (fun z ↦ density z * (1 + 2 * density z * z ^ 2)) =
+    (fun z ↦ density z + 2 * (density z * (density z * z ^ 2))) by
+      funext z
+      ring,
+    integral_add integrable_density (h3.const_mul 2), integral_const_mul, integral_density] at h
+  linarith
+
+private theorem integrable_score_weight :
+    Integrable (fun z ↦ LocScale.baseDensity loss z *
+      ((1 + z ^ 2) * (1 + deriv loss z ^ 2 + |deriv (deriv loss) z|))) := by
+  have hd : Continuous density := continuous_exp.comp continuous_loss.neg
+  have hD := contDiff_loss.continuous_deriv (by norm_num)
+  have h₂ : Integrable (fun z ↦ density z * z ^ 2) := by
+    simpa only [sq_abs, mul_comm] using integrable_abs_pow_mul_density 2
+  have hi := (integrable_density.add h₂).const_mul 4
+  have he (z : ℝ) : deriv (deriv loss) z = 2 * density z := (hasDerivAt_loss_deriv z).deriv
+  simp_rw [he]
+  change Integrable (fun z ↦ density z * ((1 + z ^ 2) * (1 + deriv loss z ^ 2 + |2 * density z|)))
+  refine hi.mono' (by fun_prop) (ae_of_all _ fun z ↦ ?_)
+  have hz : 0 ≤ density z := (density_pos z).le
+  rw [norm_of_nonneg (by positivity)]
+  change _ ≤ 4 * (density z + density z * z ^ 2)
+  calc
+    _ ≤ density z * ((1 + z ^ 2) * 4) := by
+      apply mul_le_mul_of_nonneg_left _ hz
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      have hs : deriv loss z ^ 2 ≤ 1 := by
+        simpa only [sq_abs, one_pow] using
+          pow_le_pow_left₀ (abs_nonneg _) (deriv_loss_abs_le z) 2
+      rw [abs_of_nonneg (by positivity)]
+      linarith [density_le_one z]
+    _ = _ := by ring
+
+private theorem moments_and_curvature {p : V} (hp : p ∈ LocScale.domain) :
+    ScoreMoments (LocScale.law loss p) (LocScale.sourceScore loss (LocScale.toSource p))
+      (LocScale.sourceInformation loss p) ∧
+      ∀ v, (∫ x, LocScale.sourceCurvature loss (LocScale.toSource p) v x ∂LocScale.law loss p) =
+        ⟪Matrix.toEuclideanCLM (𝕜 := ℝ) (LocScale.sourceInformation loss p) v, v⟫ :=
+  LocScale.scoreMoments_and_curvature contDiff_loss hp integrable_score_weight
+    (fun z ↦ by
+      rw [(hasDerivAt_loss_deriv z).deriv]
+      exact mul_nonneg (by norm_num) (density_pos z).le)
+    (by
+      rw [(hasDerivAt_loss_deriv 0).deriv]
+      exact mul_pos (by norm_num) (density_pos 0))
+
+/-- Source-coordinate logistic score moments at every interior truth. -/
+theorem scoreMoments {p : V} (hp : p ∈ LocScale.domain) :
+    ScoreMoments (LocScale.law loss p) (LocScale.sourceScore loss (LocScale.toSource p))
+      (LocScale.sourceInformation loss p) :=
+  (moments_and_curvature hp).1
+
+/-- The expected source curvature is the Fisher quadratic form. -/
+theorem integral_sourceCurvature_eq_information {p : V} (hp : p ∈ LocScale.domain) (v : V) :
+    (∫ x, LocScale.sourceCurvature loss (LocScale.toSource p) v x ∂LocScale.law loss p) =
+      ⟪Matrix.toEuclideanCLM (𝕜 := ℝ) (LocScale.sourceInformation loss p) v, v⟫ :=
+  (moments_and_curvature hp).2 v
+
 /-- Logistic limit conditional on verification of the score and remainder moments. -/
 theorem mle_limit_of_moments {p : V} (hp : p ∈ LocScale.domain)
     (sample : IIDSample P (LocScale.law loss p))
@@ -541,6 +900,27 @@ theorem mle_limit_of_moments {p : V} (hp : p ∈ LocScale.domain)
     (hm : MaximizesInProbability sample (LocScale.logDensity loss) LocScale.domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (LocScale.information loss p) :=
   LocScale.mle_limit hp strictConvex_loss.convexOn sample hs hr m hm
+
+/-- Logistic one-observation remainder moments at every interior truth. -/
+theorem remainderMoments {p : V} (hp : p ∈ LocScale.domain) :
+    LocScale.RemainderMoments loss p := by
+  let := isProbabilityMeasure_law hp
+  have h₄ : Integrable (fun z ↦ LocScale.baseDensity loss z * z ^ 4) := by
+    have he (z : ℝ) : |z| ^ 4 = z ^ 4 := by
+      rw [show |z| ^ 4 = (|z| ^ 2) ^ 2 by ring, sq_abs]
+      ring
+    change Integrable (fun z ↦ density z * z ^ 4)
+    simpa only [he, mul_comm] using integrable_abs_pow_mul_density 4
+  exact LocScale.remainderMoments_of_bounded_second_deriv contDiff_loss hp abs_second_deriv_le
+    (LocScale.affine_sq_memLp_of_fourth_moment hp continuous_loss h₄)
+    (integral_sourceCurvature_eq_information hp)
+
+/-- Every asymptotically maximizing logistic estimator is consistent and efficient. -/
+theorem mle_limit {p : V} (hp : p ∈ LocScale.domain)
+    (sample : IIDSample P (LocScale.law loss p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample (LocScale.logDensity loss) LocScale.domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (LocScale.information loss p) :=
+  mle_limit_of_moments hp sample (scoreMoments hp) (remainderMoments hp) m hm
 
 end Asymptotics.Logistic
 

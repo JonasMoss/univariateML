@@ -296,6 +296,45 @@ structure RemainderMoments (g : ℝ → ℝ) (p : V) : Prop where
     Var[likelihoodRemainder (sourceLogDensity g) (sourceScore g (toSource p)) (toSource p)
       ((Real.sqrt (n : ℝ))⁻¹ • h); law g p]) atTop (𝓝 0)
 
+/-- Dominated convergence identifies the scaled mean, and the squared
+envelope gives a variance bound of order `1 / n`. -/
+theorem remainder_limits_of_envelope {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    {R : ℕ → ℝ → ℝ} {B K : ℝ → ℝ}
+    (hB : MemLp B 2 ν) (hR : ∀ n, Measurable (R n))
+    (hbound : ∀ᶠ n : ℕ in atTop, ∀ᵐ x ∂ν, ‖(n : ℝ) * R n x‖ ≤ B x)
+    (hpoint : ∀ᵐ x ∂ν, Tendsto (fun n : ℕ ↦ (n : ℝ) * R n x) atTop (𝓝 (K x)))
+    (hint : ∀ n, MemLp (R n) 2 ν) :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) * ∫ x, R n x ∂ν) atTop (𝓝 (∫ x, K x ∂ν)) ∧
+      Tendsto (fun n : ℕ ↦ (n : ℝ) * Var[R n; ν]) atTop (𝓝 0) := by
+  constructor
+  · simp_rw [← integral_const_mul]
+    exact tendsto_integral_filter_of_dominated_convergence B
+      (Eventually.of_forall fun n ↦ (measurable_const.mul (hR n)).aestronglyMeasurable)
+      hbound (hB.integrable (by norm_num)) hpoint
+  · let c := ∫ x, B x ^ 2 ∂ν
+    have hc := hB.integrable_sq
+    have hzero : Tendsto (fun n : ℕ ↦ c / (n : ℝ)) atTop (𝓝 0) := by
+      simpa only [div_eq_mul_inv, mul_zero, Function.comp_apply] using
+        (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).const_mul c
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hzero
+    · exact Eventually.of_forall fun n ↦ mul_nonneg (Nat.cast_nonneg n) (variance_nonneg _ _)
+    filter_upwards [hbound, eventually_gt_atTop (0 : ℕ)] with n hn hnpos
+    have hpos : 0 < (n : ℝ) := by exact_mod_cast hnpos
+    calc
+      _ ≤ (n : ℝ) * ∫ x, R n x ^ 2 ∂ν := mul_le_mul_of_nonneg_left
+        (variance_le_expectation_sq (hint n).aestronglyMeasurable) hpos.le
+      _ = ∫ x, (n : ℝ) * R n x ^ 2 ∂ν := (integral_const_mul _ _).symm
+      _ ≤ ∫ x, B x ^ 2 / (n : ℝ) ∂ν := by
+        apply integral_mono_ae ((hint n).integrable_sq.const_mul _) (hc.div_const _)
+        filter_upwards [hn] with x hx
+        rw [le_div_iff₀ hpos]
+        have h := pow_le_pow_left₀ (norm_nonneg _) hx 2
+        rw [Real.norm_eq_abs, sq_abs, mul_pow] at h
+        calc
+          _ = (n : ℝ) ^ 2 * R n x ^ 2 := by ring
+          _ ≤ _ := h
+      _ = c / (n : ℝ) := integral_div _ _
+
 /-- An (L^2) envelope for the scaled remainders suffices for the variance
 bound, and dominated convergence supplies the mean limit. -/
 theorem RemainderMoments.of_envelope {g : ℝ → ℝ} {p : V}
@@ -319,38 +358,9 @@ theorem RemainderMoments.of_envelope {g : ℝ → ℝ} {p : V}
   refine ⟨hR, hint, ?_, ?_⟩
   · intro v
     rw [← hmean v]
-    simp_rw [← integral_const_mul]
-    exact tendsto_integral_filter_of_dominated_convergence (B v)
-      (Eventually.of_forall fun n ↦ (measurable_const.mul (hR v n)).aestronglyMeasurable)
-      (hbound v) ((hB v).integrable (by norm_num)) (hpoint v)
+    exact (remainder_limits_of_envelope (hB v) (hR v) (hbound v) (hpoint v) (hint v)).1
   · intro v
-    let R (n : ℕ) := likelihoodRemainder (sourceLogDensity g) (sourceScore g (toSource p))
-      (toSource p) ((Real.sqrt (n : ℝ))⁻¹ • v)
-    let c := ∫ x, B v x ^ 2 ∂law g p
-    have hc := (memLp_two_iff_integrable_sq (hB v).aestronglyMeasurable).1 (hB v)
-    change Tendsto (fun n : ℕ ↦ (n : ℝ) * Var[R n; law g p]) atTop (𝓝 0)
-    have hzero : Tendsto (fun n : ℕ ↦ c / (n : ℝ)) atTop (𝓝 0) := by
-      simpa only [div_eq_mul_inv, mul_zero, Function.comp_apply] using
-        (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).const_mul c
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hzero
-    · exact Eventually.of_forall fun n ↦ mul_nonneg (Nat.cast_nonneg n) (variance_nonneg _ _)
-    filter_upwards [hbound v, eventually_gt_atTop (0 : ℕ)] with n hn hnpos
-    have hpos : 0 < (n : ℝ) := by exact_mod_cast hnpos
-    have hi : Integrable (fun x ↦ (R n x) ^ 2) (law g p) :=
-      (memLp_two_iff_integrable_sq (hint v n).aestronglyMeasurable).1 (hint v n)
-    calc
-      _ ≤ (n : ℝ) * ∫ x, (R n x) ^ 2 ∂law g p := by
-        exact mul_le_mul_of_nonneg_left
-          (variance_le_expectation_sq (hint v n).aestronglyMeasurable) hpos.le
-      _ = ∫ x, (n : ℝ) * (R n x) ^ 2 ∂law g p := (integral_const_mul _ _).symm
-      _ ≤ ∫ x, (B v x) ^ 2 / (n : ℝ) ∂law g p := by
-        apply integral_mono_ae (hi.const_mul _) (hc.div_const _)
-        filter_upwards [hn] with x hx
-        change ‖(n : ℝ) * R n x‖ ≤ B v x at hx
-        rw [le_div_iff₀ hpos]
-        simpa [Real.norm_eq_abs, sq_abs, mul_pow, pow_two, mul_assoc, mul_left_comm, mul_comm]
-          using pow_le_pow_left₀ (norm_nonneg _) hx 2
-      _ = c / (n : ℝ) := integral_div _ _
+    exact (remainder_limits_of_envelope (hB v) (hR v) (hbound v) (hpoint v) (hint v)).2
 
 theorem regular {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
     (hg : ConvexOn ℝ univ g) (sample : IIDSample P (law g p))
@@ -422,10 +432,11 @@ private theorem measurable_targetTotal : Measurable targetTotal := by
   · exact (coord 1).measurable
   · exact measurable_const
 
-theorem mle_limit {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
-    (hg : ConvexOn ℝ univ g) (sample : IIDSample P (law g p))
-    (hs : ScoreMoments (law g p) (sourceScore g (toSource p)) (sourceInformation g p))
-    (hr : RemainderMoments g p) (m : EstimatorSequence Ω V)
+theorem mle_limit_of_regular {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law g p))
+    (hregular : RegularConcaveLikelihood sample (sourcePoint (toSource p) (toSource_mapsTo hp))
+      (sourceLogDensity g) (sourceScore g (toSource p)) (sourceInformation g p))
+    (m : EstimatorSequence Ω V)
     (hmax : MaximizesInProbability sample (logDensity g) domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information g p) := by
   let q := toSource p
@@ -459,7 +470,7 @@ theorem mle_limit {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
   let H : Reparam.ReparametrizedLikelihood sample (sourcePoint q hq)
       (sourceLogDensity g) (sourceScore g q) (sourceInformation g p)
       (logDensity g) domain targetTotal (jacobian q) :=
-    ⟨regular hp hg sample hs hr, hmap, hsurj,
+    ⟨hregular, hmap, hsurj,
       (hasFDerivAt_toLocationScale hq).congr_of_eventuallyEq
         (Filter.Eventually.mono ((sourcePoint q hq).isOpen_domain.mem_nhds hq)
           (fun _ hz ↦ targetTotal_eq hz)),
@@ -472,6 +483,14 @@ theorem mle_limit {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
     (information g p) at he
   rw [heq, targetTotal_eq hq, toLocationScale_toSource hp] at hc he
   exact ⟨hc, he⟩
+
+theorem mle_limit {g : ℝ → ℝ} {p : V} (hp : p ∈ domain)
+    (hg : ConvexOn ℝ univ g) (sample : IIDSample P (law g p))
+    (hs : ScoreMoments (law g p) (sourceScore g (toSource p)) (sourceInformation g p))
+    (hr : RemainderMoments g p) (m : EstimatorSequence Ω V)
+    (hmax : MaximizesInProbability sample (logDensity g) domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information g p) :=
+  mle_limit_of_regular hp sample (regular hp hg sample hs hr) m hmax
 
 end Asymptotics.LocScale
 
