@@ -78,6 +78,13 @@ public import Asymptotics.Uniform.ExpWald
 public import Asymptotics.Uniform.Poisson
 public import Asymptotics.Uniform.PoissonWald
 public import Asymptotics.Uniform.PoissonLR
+public import Asymptotics.Face.Quadratic
+public import Asymptotics.Face.Comparison
+public import Asymptotics.Face.Likelihood
+public import Asymptotics.Face.Local
+public import Asymptotics.Face.Exponential
+public import Asymptotics.Face.Halfspace
+public import Asymptotics.Face.NBinom
 
 public section
 
