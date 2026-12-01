@@ -1,0 +1,7514 @@
+{
+  "root_multisets": 33264,
+  "native": {
+    "arithmetic": {
+      "log_points": 4031,
+      "log_ratios": 3548,
+      "max_fraction_of_half_width": 0.04696110487535332,
+      "limb_products": 354,
+      "sign_tables": 208
+    },
+    "bounds": {
+      "heights_and_comparisons": 841,
+      "complemented": 206,
+      "equal_face_and_urn_comparisons": 1,
+      "strict_face_tails": 184,
+      "largest_log_tail_excess": 0.0
+    },
+    "corners": [
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "mu": "1",
+        "delta": "0",
+        "code_threshold": 0,
+        "exact_positive_delta_threshold": null,
+        "checked_urns": 45,
+        "largest_rate_log_excess": -1.6713061707316126,
+        "largest_design_excess": -0.12504465116585417,
+        "largest_expansion_excess": -1.1387965578348188e-06
+      },
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "mu": "2",
+        "delta": "0",
+        "code_threshold": 0,
+        "exact_positive_delta_threshold": null,
+        "checked_urns": 45,
+        "largest_rate_log_excess": -1.73330020037649,
+        "largest_design_excess": -0.5657350793579418,
+        "largest_expansion_excess": -2.112620848608948e-05
+      },
+      {
+        "x": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "mu": "1",
+        "delta": "1",
+        "code_threshold": 25,
+        "exact_positive_delta_threshold": 25,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.6776018683042508,
+        "largest_design_excess": -0.30159118153044656,
+        "largest_expansion_excess": -4.612756385510669e-06
+      },
+      {
+        "x": [
+          [
+            0,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mu": "5/2",
+        "delta": "15/4",
+        "code_threshold": 41,
+        "exact_positive_delta_threshold": 41,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.7755409342204083,
+        "largest_design_excess": -2.525049868997202,
+        "largest_expansion_excess": -0.00018459595108469233
+      },
+      {
+        "x": [
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "mu": "8/5",
+        "delta": "56/25",
+        "code_threshold": 33,
+        "exact_positive_delta_threshold": 33,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.7169761060427702,
+        "largest_design_excess": -1.0814812611473537,
+        "largest_expansion_excess": -3.854079747159093e-05
+      },
+      {
+        "x": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mu": "5/4",
+        "delta": "23/16",
+        "code_threshold": 33,
+        "exact_positive_delta_threshold": 33,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.693551853768817,
+        "largest_design_excess": -0.6680267767121844,
+        "largest_expansion_excess": -1.7254851954156102e-05
+      }
+    ],
+    "sets": {
+      "capacity": [
+        [
+          6,
+          0,
+          1
+        ],
+        [
+          7,
+          0,
+          1
+        ],
+        [
+          12,
+          0,
+          1
+        ],
+        [
+          13,
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "near_cap_membership": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "refuted_fallback_trace": [
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            16,
+            1
+          ]
+        ],
+        "chosen_size": 31,
+        "corner": 129,
+        "first_unfinished": 124,
+        "best_at_chosen_size_vs_poisson": -1,
+        "certificate_work": 10000000,
+        "observed": {
+          "status": 0,
+          "kind": 0,
+          "certified": 0,
+          "known": 0,
+          "unique": 0,
+          "m": 31.0,
+          "N": 174.0,
+          "k": 47.0,
+          "loglik": -17.965407963173895,
+          "work": 15522,
+          "tie": 0.0,
+          "model": 7,
+          "face_loglik": -13.4007954392033,
+          "lower": -13.4007954392033,
+          "upper": null,
+          "budget": 0,
+          "candidates": 2,
+          "piece_count": 0,
+          "points": [],
+          "relations": [],
+          "boxes": [],
+          "point": [
+            31,
+            174,
+            47
+          ]
+        },
+        "lower_log_gap": 4.564612523970603
+      },
+      {
+        "x": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "chosen_size": 10,
+        "corner": 41,
+        "first_unfinished": 38,
+        "best_at_chosen_size_vs_poisson": -1,
+        "certificate_work": 10000000,
+        "observed": {
+          "status": 0,
+          "kind": 0,
+          "certified": 0,
+          "known": 0,
+          "unique": 0,
+          "m": 10.0,
+          "N": 139.0,
+          "k": 10.0,
+          "loglik": -8.146705070712162,
+          "work": 15261,
+          "tie": 0.0,
+          "model": 7,
+          "face_loglik": -8.068655544225955,
+          "lower": -8.068655544225955,
+          "upper": null,
+          "budget": 0,
+          "candidates": 2,
+          "piece_count": 0,
+          "points": [],
+          "relations": [],
+          "boxes": [],
+          "point": [
+            10,
+            139,
+            10
+          ]
+        },
+        "lower_log_gap": 0.07804952648620957
+      }
+    ],
+    "fits": {
+      "groups": {
+        "held N grid": {
+          "cases": 2938,
+          "exact_region": 2938,
+          "certified_estimate": 2047,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 891,
+          "max_finite_winners": 4
+        },
+        "held N+k": {
+          "cases": 360,
+          "exact_region": 360,
+          "certified_estimate": 239,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 121,
+          "max_finite_winners": 2
+        },
+        "held N+m": {
+          "cases": 360,
+          "exact_region": 360,
+          "certified_estimate": 239,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 121,
+          "max_finite_winners": 2
+        },
+        "flat at zero": {
+          "cases": 14,
+          "exact_region": 14,
+          "certified_estimate": 14,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held both designs": {
+          "cases": 216,
+          "exact_region": 216,
+          "certified_estimate": 158,
+          "certified_limit": 36,
+          "uncertified_estimate": 0,
+          "other": 22,
+          "max_finite_winners": 2
+        },
+        "all-free proven region": {
+          "cases": 21,
+          "exact_region": 15,
+          "certified_estimate": 6,
+          "certified_limit": 8,
+          "uncertified_estimate": 7,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "held k proven region": {
+          "cases": 58,
+          "exact_region": 58,
+          "certified_estimate": 19,
+          "certified_limit": 39,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "held m proven region": {
+          "cases": 58,
+          "exact_region": 58,
+          "certified_estimate": 19,
+          "certified_limit": 39,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "exact binomial histograms": {
+          "cases": 9,
+          "exact_region": 9,
+          "certified_estimate": 0,
+          "certified_limit": 9,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "asymmetric positive saturation": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 2,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "zero first-order held k": {
+          "cases": 3,
+          "exact_region": 3,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 3,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "zero first-order held m": {
+          "cases": 3,
+          "exact_region": 3,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 3,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "all-free binary": {
+          "cases": 28,
+          "exact_region": 28,
+          "certified_estimate": 28,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held Bernoulli": {
+          "cases": 56,
+          "exact_region": 56,
+          "certified_estimate": 56,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held near-face k": {
+          "cases": 6,
+          "exact_region": 6,
+          "certified_estimate": 6,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "held near-face m": {
+          "cases": 6,
+          "exact_region": 6,
+          "certified_estimate": 6,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "equidispersed all-free": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 2,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "equidispersed held k": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 2,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "near-cap held N single feasible urn": {
+          "cases": 512,
+          "exact_region": 512,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 512,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "near-cap held N narrow grid": {
+          "cases": 630,
+          "exact_region": 630,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 630,
+          "other": 0,
+          "max_finite_winners": 2,
+          "findings": 2
+        },
+        "near-cap held large N+k": {
+          "cases": 420,
+          "exact_region": 420,
+          "certified_estimate": 378,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 42,
+          "max_finite_winners": 1
+        },
+        "near-cap held large N+m": {
+          "cases": 420,
+          "exact_region": 420,
+          "certified_estimate": 378,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 42,
+          "max_finite_winners": 1
+        },
+        "near-cap held N+k": {
+          "cases": 240,
+          "exact_region": 240,
+          "certified_estimate": 234,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 6,
+          "max_finite_winners": 2
+        },
+        "near-cap held N+m": {
+          "cases": 240,
+          "exact_region": 240,
+          "certified_estimate": 234,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 6,
+          "max_finite_winners": 2
+        },
+        "near-cap held k+m": {
+          "cases": 12,
+          "exact_region": 12,
+          "certified_estimate": 12,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "old adjacent margin": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 2,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "boundary-adjacent held k+m": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 2,
+          "max_finite_winners": 0
+        },
+        "nonrepresentable lower bound": {
+          "cases": 4,
+          "exact_region": 4,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 4,
+          "max_finite_winners": 0,
+          "findings": 3
+        },
+        "sentinel-only second winner": {
+          "cases": 1,
+          "exact_region": 1,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 1,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "near-cap or large saturation": {
+          "cases": 4,
+          "exact_region": 4,
+          "certified_estimate": 4,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 2
+        }
+      },
+      "findings": [
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740982,
+              2
+            ],
+            [
+              9007199254740983,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740986,
+                9007199254740990,
+                9007199254740986
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740985.0,
+            "N": 9007199254740990.0,
+            "k": 9007199254740987.0,
+            "loglik": -34.04194979889779,
+            "work": 46,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740985,
+              9007199254740990,
+              9007199254740987
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740980,
+              2
+            ],
+            [
+              9007199254740981,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740988,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740984,
+                9007199254740988,
+                9007199254740984
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740983.0,
+            "N": 9007199254740988.0,
+            "k": 9007199254740985.0,
+            "loglik": -33.91694979889779,
+            "work": 46,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740983,
+              9007199254740988,
+              9007199254740985
+            ]
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 9007199254740991,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": 9007199254740991.0,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 9007199254740991,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740991.0,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              9007199254740991,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        }
+      ],
+      "selected": [
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "profiles": 2197,
+            "excluded_size": 41,
+            "max_population_end": 268
+          },
+          "observed": {
+            "status": 11,
+            "kind": 1,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 559807,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -15.61811425023381,
+            "lower": -15.618114250234632,
+            "upper": -15.618114250232994,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 72,
+            "N": 948,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 2.0,
+            "N": 130.0,
+            "k": 65.0,
+            "loglik": -6.2617311407138185,
+            "work": 15267,
+            "tie": 2.0,
+            "model": 8,
+            "face_loglik": -6.238324625039508,
+            "lower": -6.238324625039508,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              130,
+              65
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 73,
+            "N": 853,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 5.0,
+            "N": 133.0,
+            "k": 48.0,
+            "loglik": -7.837003561717597,
+            "work": 15571,
+            "tie": 4.0,
+            "model": 8,
+            "face_loglik": -7.812133721684043,
+            "lower": -7.812133721684043,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              5,
+              133,
+              48
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 6,
+            "N": 44881,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 12.0,
+            "N": 110.0,
+            "k": 11.0,
+            "loglik": -6.6397670586841855,
+            "work": 15334,
+            "tie": null,
+            "model": 7,
+            "face_loglik": -6.697830128464327,
+            "lower": -6.6397670586841855,
+            "upper": null,
+            "budget": 1,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              12,
+              110,
+              11
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 63,
+            "N": 2061,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 14.0,
+            "N": 150.0,
+            "k": 19.0,
+            "loglik": -7.135961512712079,
+            "work": 15421,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -6.953890495359932,
+            "lower": -6.953890495359932,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              14,
+              150,
+              19
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 71,
+            "N": 744,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 19.0,
+            "N": 150.0,
+            "k": 21.0,
+            "loglik": -13.433376590728379,
+            "work": 15670,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -13.018947273204162,
+            "lower": -13.018947273204162,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              19,
+              150,
+              21
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 62,
+            "N": 1651,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 19.0,
+            "N": 150.0,
+            "k": 21.0,
+            "loglik": -10.33038563724159,
+            "work": 15548,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -10.112512705687166,
+            "lower": -10.112512705687166,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              19,
+              150,
+              21
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "profiles": 31614,
+            "excluded_size": 41,
+            "max_population_end": 2511
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 10.0,
+            "N": 139.0,
+            "k": 10.0,
+            "loglik": -8.146705070712162,
+            "work": 15261,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -8.068655544225955,
+            "lower": -8.068655544225955,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              10,
+              139,
+              10
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  1
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -20.08807683994808,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860055,
+            "lower": -20.087717202860055,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  1
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -20.08807683994808,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860055,
+            "lower": -20.087717202860055,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -20.08807683994808,
+            "work": 2183,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860052,
+            "lower": -20.087717202860052,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -20.08807683994808,
+            "work": 2183,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860052,
+            "lower": -20.087717202860052,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -10.04403841997404,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -10.043858601430028,
+            "lower": -10.043858601430028,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -10.04403841997404,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -10.043858601430028,
+            "lower": -10.043858601430028,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "held near-face k",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                257,
+                514,
+                2
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 257.0,
+            "N": 514.0,
+            "k": 2.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              257,
+              514,
+              2
+            ]
+          }
+        },
+        {
+          "group": "held near-face m",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 2,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                514,
+                257
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 514.0,
+            "k": 257.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              514,
+              257
+            ]
+          }
+        },
+        {
+          "group": "equidispersed all-free",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "proof": "Poisson-binomial"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 11.0,
+            "N": 142.0,
+            "k": 13.0,
+            "loglik": -2.704106610298738,
+            "work": 15275,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -2.6931471805599454,
+            "lower": -2.6931471805599454,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              11,
+              142,
+              13
+            ]
+          }
+        },
+        {
+          "group": "equidispersed all-free",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "proof": "Poisson-binomial"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 17.0,
+            "N": 145.0,
+            "k": 17.0,
+            "loglik": -5.45914770850268,
+            "work": 15473,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -5.424635855096438,
+            "lower": -5.424635855096438,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              17,
+              145,
+              17
+            ]
+          }
+        },
+        {
+          "group": "boundary-adjacent held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 1,
+          "N": null,
+          "m": 4503599627370496,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 10,
+            "kind": 4,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370496.0,
+            "N": null,
+            "k": 1.0,
+            "loglik": null,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "boundary-adjacent held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 1,
+          "N": null,
+          "m": 4503599627370497,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 10,
+            "kind": 4,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370497.0,
+            "N": null,
+            "k": 1.0,
+            "loglik": null,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 4503599627370496,
+          "N": null,
+          "m": 4503599627370497,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 10,
+            "kind": 4,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370497.0,
+            "N": null,
+            "k": 4503599627370496.0,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 9007199254740991,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": 9007199254740991.0,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 9007199254740991,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740991.0,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              9007199254740991,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "sentinel-only second winner",
+          "x": [
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": 4503599627370496,
+          "reference": {
+            "kind": "sentinel_tie",
+            "winners": [
+              [
+                4503599627370496,
+                9007199254740991,
+                2
+              ],
+              [
+                4503599627370496,
+                9007199254740992,
+                2
+              ]
+            ]
+          },
+          "observed": {
+            "status": 1,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 4503599627370496.0,
+            "N": 9007199254740991.0,
+            "k": 2.0,
+            "loglik": -0.6931471805599454,
+            "work": 106,
+            "tie": 9007199254740992.0,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370496,
+              9007199254740991,
+              2
+            ]
+          }
+        }
+      ],
+      "max_log_errors": {
+        "held N grid": {
+          "absolute": 6.428301864460207e-15,
+          "group": "held N grid",
+          "x": [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 14,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                5,
+                14,
+                5
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 5.0,
+            "N": 14.0,
+            "k": 5.0,
+            "loglik": -8.419968032063203,
+            "work": 204,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              5,
+              14,
+              5
+            ]
+          }
+        },
+        "held N+k": {
+          "absolute": 1.441415037704881e-14,
+          "group": "held N+k",
+          "x": [
+            [
+              5,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              20,
+              1
+            ],
+            [
+              21,
+              1
+            ]
+          ],
+          "k": 22,
+          "N": 55,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                32,
+                55,
+                22
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 32.0,
+            "N": 55.0,
+            "k": 22.0,
+            "loglik": -39.110129347777345,
+            "work": 5,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              32,
+              55,
+              22
+            ]
+          }
+        },
+        "held N+m": {
+          "absolute": 1.2992872706886373e-14,
+          "group": "held N+m",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              8,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 46,
+          "m": 9,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9,
+                46,
+                21
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9.0,
+            "N": 46.0,
+            "k": 21.0,
+            "loglik": -22.864853889524994,
+            "work": 6,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9,
+              46,
+              21
+            ]
+          }
+        },
+        "held both designs": {
+          "absolute": 1.850001513363572e-15,
+          "group": "held both designs",
+          "x": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                3,
+                6,
+                3
+              ]
+            ],
+            "population_end": 23
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 3.0,
+            "N": 6.0,
+            "k": 3.0,
+            "loglik": -2.395523088653313,
+            "work": 5,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              6,
+              3
+            ]
+          }
+        },
+        "held k proven region": {
+          "absolute": 1.602104554918891e-15,
+          "group": "held k proven region",
+          "x": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": 4,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                6,
+                4
+              ]
+            ],
+            "profiles": 9,
+            "excluded_size": null,
+            "max_population_end": 14
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 6.0,
+            "k": 4.0,
+            "loglik": -3.718407442015431,
+            "work": 93,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              6,
+              4
+            ]
+          }
+        },
+        "held m proven region": {
+          "absolute": 1.875013851381426e-15,
+          "group": "held m proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 4,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4,
+                9,
+                3
+              ]
+            ],
+            "profiles": 18,
+            "excluded_size": null,
+            "max_population_end": 24
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 4.0,
+            "N": 9.0,
+            "k": 3.0,
+            "loglik": -5.959027302122122,
+            "work": 889,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4,
+              9,
+              3
+            ]
+          }
+        },
+        "all-free proven region": {
+          "absolute": 1.1802322114544036e-15,
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                6,
+                3
+              ],
+              [
+                3,
+                6,
+                2
+              ]
+            ],
+            "profiles": 2692,
+            "excluded_size": 33,
+            "max_population_end": 267
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 2.0,
+            "N": 6.0,
+            "k": 3.0,
+            "loglik": -4.751352696166172,
+            "work": 577503,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                2,
+                6,
+                3
+              ],
+              [
+                3,
+                6,
+                2
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              6,
+              3
+            ]
+          }
+        },
+        "asymmetric positive saturation": {
+          "absolute": 3.185198533269719e-16,
+          "group": "asymmetric positive saturation",
+          "x": [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4,
+                6,
+                5
+              ],
+              [
+                5,
+                6,
+                4
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 4.0,
+            "N": 6.0,
+            "k": 5.0,
+            "loglik": -1.9095425048844388,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                4,
+                6,
+                5
+              ],
+              [
+                5,
+                6,
+                4
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4,
+              6,
+              5
+            ]
+          }
+        },
+        "held near-face k": {
+          "absolute": 1.2475094340400952e-11,
+          "group": "held near-face k",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                257,
+                514,
+                2
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 257.0,
+            "N": 514.0,
+            "k": 2.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              257,
+              514,
+              2
+            ]
+          }
+        },
+        "held near-face m": {
+          "absolute": 1.2475094340400952e-11,
+          "group": "held near-face m",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 2,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                514,
+                257
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 514.0,
+            "k": 257.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              514,
+              257
+            ]
+          }
+        },
+        "near-cap held N single feasible urn": {
+          "absolute": 0.0493005696771014,
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740989,
+              1
+            ],
+            [
+              9007199254740990,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740990,
+                9007199254740991,
+                9007199254740990
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740990.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740990.0,
+            "loglik": -36.6875,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740990,
+              9007199254740991,
+              9007199254740990
+            ]
+          }
+        },
+        "near-cap held N narrow grid": {
+          "absolute": 0.13955341806259797,
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740978,
+              1
+            ],
+            [
+              9007199254740981,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740988,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740983,
+                9007199254740988,
+                9007199254740983
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740983.0,
+            "N": 9007199254740988.0,
+            "k": 9007199254740983.0,
+            "loglik": -207.48739068956772,
+            "work": 27,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740983,
+              9007199254740988,
+              9007199254740983
+            ]
+          }
+        },
+        "near-cap held large N+k": {
+          "absolute": 6.56646516551322e-14,
+          "group": "near-cap held large N+k",
+          "x": [
+            [
+              9007199254740978,
+              1
+            ],
+            [
+              9007199254740984,
+              2
+            ]
+          ],
+          "k": 9007199254740985,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740984,
+                9007199254740991,
+                9007199254740985
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740984.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740985.0,
+            "loglik": -423.7912841139943,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740984,
+              9007199254740991,
+              9007199254740985
+            ]
+          }
+        },
+        "near-cap held large N+m": {
+          "absolute": 6.56646516551322e-14,
+          "group": "near-cap held large N+m",
+          "x": [
+            [
+              9007199254740978,
+              1
+            ],
+            [
+              9007199254740984,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": 9007199254740985,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740985,
+                9007199254740991,
+                9007199254740984
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740985.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740984.0,
+            "loglik": -423.7912841139943,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740985,
+              9007199254740991,
+              9007199254740984
+            ]
+          }
+        },
+        "near-cap held N+k": {
+          "absolute": 3.4332910228889266e-15,
+          "group": "near-cap held N+k",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "k": 7,
+          "N": 9007199254740986,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4503599627370493,
+                9007199254740986,
+                7
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370493.0,
+            "N": 9007199254740986.0,
+            "k": 7.0,
+            "loglik": -9.704060527839236,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370493,
+              9007199254740986,
+              7
+            ]
+          }
+        },
+        "near-cap held N+m": {
+          "absolute": 1.1177407426415158e-14,
+          "group": "near-cap held N+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": 6,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                6,
+                9007199254740990,
+                2251799813685247
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 6.0,
+            "N": 9007199254740990.0,
+            "k": 2251799813685247.0,
+            "loglik": -5.371892867544759,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              6,
+              9007199254740990,
+              2251799813685247
+            ]
+          }
+        },
+        "near-cap held k+m": {
+          "absolute": 3.3770500101523956e-15,
+          "group": "near-cap held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 4503599627370495,
+          "N": null,
+          "m": 1,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                1,
+                9007199254740990,
+                4503599627370495
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 1.0,
+            "N": 9007199254740990.0,
+            "k": 4503599627370495.0,
+            "loglik": -1.3862943611198872,
+            "work": 106,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              1,
+              9007199254740990,
+              4503599627370495
+            ]
+          }
+        },
+        "old adjacent margin": {
+          "absolute": 2.7802445361638676e-15,
+          "group": "old adjacent margin",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": 1999999999999,
+          "m": 3,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                3,
+                1999999999999,
+                999999999999
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 3.0,
+            "N": 1999999999999.0,
+            "k": 999999999999.0,
+            "loglik": -5.021929300715017,
+            "work": 41,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              1999999999999,
+              999999999999
+            ]
+          }
+        },
+        "near-cap or large saturation": {
+          "absolute": 4.638093627692599e-17,
+          "group": "near-cap or large saturation",
+          "x": [
+            [
+              100000,
+              1
+            ],
+            [
+              100001,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                100001,
+                200002,
+                200001
+              ],
+              [
+                200001,
+                200002,
+                100001
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 100001.0,
+            "N": 200002.0,
+            "k": 200001.0,
+            "loglik": -1.3862943611198906,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                100001,
+                200002,
+                200001
+              ],
+              [
+                200001,
+                200002,
+                100001
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              100001,
+              200002,
+              200001
+            ]
+          }
+        }
+      }
+    }
+  },
+  "double": {
+    "arithmetic": {
+      "log_points": 4031,
+      "log_ratios": 3548,
+      "max_fraction_of_half_width": 0.04696110487535332,
+      "limb_products": 354,
+      "sign_tables": 208
+    },
+    "bounds": {
+      "heights_and_comparisons": 841,
+      "complemented": 206,
+      "equal_face_and_urn_comparisons": 1,
+      "strict_face_tails": 184,
+      "largest_log_tail_excess": 0.0
+    },
+    "corners": [
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "mu": "1",
+        "delta": "0",
+        "code_threshold": 0,
+        "exact_positive_delta_threshold": null,
+        "checked_urns": 45,
+        "largest_rate_log_excess": -1.6713061707316126,
+        "largest_design_excess": -0.12504465116585417,
+        "largest_expansion_excess": -1.1387965578348188e-06
+      },
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "mu": "2",
+        "delta": "0",
+        "code_threshold": 0,
+        "exact_positive_delta_threshold": null,
+        "checked_urns": 45,
+        "largest_rate_log_excess": -1.73330020037649,
+        "largest_design_excess": -0.5657350793579418,
+        "largest_expansion_excess": -2.112620848608948e-05
+      },
+      {
+        "x": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "mu": "1",
+        "delta": "1",
+        "code_threshold": 25,
+        "exact_positive_delta_threshold": 25,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.6776018683042508,
+        "largest_design_excess": -0.30159118153044656,
+        "largest_expansion_excess": -4.612756385510669e-06
+      },
+      {
+        "x": [
+          [
+            0,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "mu": "5/2",
+        "delta": "15/4",
+        "code_threshold": 41,
+        "exact_positive_delta_threshold": 41,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.7755409342204083,
+        "largest_design_excess": -2.525049868997202,
+        "largest_expansion_excess": -0.00018459595108469233
+      },
+      {
+        "x": [
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "mu": "8/5",
+        "delta": "56/25",
+        "code_threshold": 33,
+        "exact_positive_delta_threshold": 33,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.7169761060427702,
+        "largest_design_excess": -1.0814812611473537,
+        "largest_expansion_excess": -3.854079747159093e-05
+      },
+      {
+        "x": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "mu": "5/4",
+        "delta": "23/16",
+        "code_threshold": 33,
+        "exact_positive_delta_threshold": 33,
+        "checked_urns": 60,
+        "largest_rate_log_excess": -1.693551853768817,
+        "largest_design_excess": -0.6680267767121844,
+        "largest_expansion_excess": -1.7254851954156102e-05
+      }
+    ],
+    "sets": {
+      "capacity": [
+        [
+          6,
+          0,
+          1
+        ],
+        [
+          7,
+          0,
+          1
+        ],
+        [
+          12,
+          0,
+          1
+        ],
+        [
+          13,
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "near_cap_membership": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "refuted_fallback_trace": [
+      {
+        "x": [
+          [
+            0,
+            1
+          ],
+          [
+            16,
+            1
+          ]
+        ],
+        "chosen_size": 31,
+        "corner": 129,
+        "first_unfinished": 124,
+        "best_at_chosen_size_vs_poisson": -1,
+        "certificate_work": 10000000,
+        "observed": {
+          "status": 0,
+          "kind": 0,
+          "certified": 0,
+          "known": 0,
+          "unique": 0,
+          "m": 31.0,
+          "N": 174.0,
+          "k": 47.0,
+          "loglik": -17.965407963173895,
+          "work": 15531,
+          "tie": 0.0,
+          "model": 7,
+          "face_loglik": -13.4007954392033,
+          "lower": -13.4007954392033,
+          "upper": null,
+          "budget": 0,
+          "candidates": 2,
+          "piece_count": 0,
+          "points": [],
+          "relations": [],
+          "boxes": [],
+          "point": [
+            31,
+            174,
+            47
+          ]
+        },
+        "lower_log_gap": 4.564612523970603
+      },
+      {
+        "x": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "chosen_size": 10,
+        "corner": 41,
+        "first_unfinished": 38,
+        "best_at_chosen_size_vs_poisson": -1,
+        "certificate_work": 10000000,
+        "observed": {
+          "status": 0,
+          "kind": 0,
+          "certified": 0,
+          "known": 0,
+          "unique": 0,
+          "m": 10.0,
+          "N": 139.0,
+          "k": 10.0,
+          "loglik": -8.146705070712162,
+          "work": 15261,
+          "tie": 0.0,
+          "model": 7,
+          "face_loglik": -8.068655544225955,
+          "lower": -8.068655544225955,
+          "upper": null,
+          "budget": 0,
+          "candidates": 2,
+          "piece_count": 0,
+          "points": [],
+          "relations": [],
+          "boxes": [],
+          "point": [
+            10,
+            139,
+            10
+          ]
+        },
+        "lower_log_gap": 0.07804952648620957
+      }
+    ],
+    "fits": {
+      "groups": {
+        "held N grid": {
+          "cases": 2938,
+          "exact_region": 2938,
+          "certified_estimate": 2047,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 891,
+          "max_finite_winners": 4
+        },
+        "held N+k": {
+          "cases": 360,
+          "exact_region": 360,
+          "certified_estimate": 239,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 121,
+          "max_finite_winners": 2
+        },
+        "held N+m": {
+          "cases": 360,
+          "exact_region": 360,
+          "certified_estimate": 239,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 121,
+          "max_finite_winners": 2
+        },
+        "flat at zero": {
+          "cases": 14,
+          "exact_region": 14,
+          "certified_estimate": 14,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held both designs": {
+          "cases": 216,
+          "exact_region": 216,
+          "certified_estimate": 158,
+          "certified_limit": 36,
+          "uncertified_estimate": 0,
+          "other": 22,
+          "max_finite_winners": 2
+        },
+        "all-free proven region": {
+          "cases": 21,
+          "exact_region": 15,
+          "certified_estimate": 6,
+          "certified_limit": 8,
+          "uncertified_estimate": 7,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "held k proven region": {
+          "cases": 58,
+          "exact_region": 58,
+          "certified_estimate": 19,
+          "certified_limit": 39,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "held m proven region": {
+          "cases": 58,
+          "exact_region": 58,
+          "certified_estimate": 19,
+          "certified_limit": 39,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "exact binomial histograms": {
+          "cases": 9,
+          "exact_region": 9,
+          "certified_estimate": 0,
+          "certified_limit": 9,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "asymmetric positive saturation": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 2,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "zero first-order held k": {
+          "cases": 3,
+          "exact_region": 3,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 3,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "zero first-order held m": {
+          "cases": 3,
+          "exact_region": 3,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 3,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "all-free binary": {
+          "cases": 28,
+          "exact_region": 28,
+          "certified_estimate": 28,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held Bernoulli": {
+          "cases": 56,
+          "exact_region": 56,
+          "certified_estimate": 56,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "held near-face k": {
+          "cases": 6,
+          "exact_region": 6,
+          "certified_estimate": 6,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "held near-face m": {
+          "cases": 6,
+          "exact_region": 6,
+          "certified_estimate": 6,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "equidispersed all-free": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 2,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "equidispersed held k": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 2,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 0
+        },
+        "near-cap held N single feasible urn": {
+          "cases": 512,
+          "exact_region": 512,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 512,
+          "other": 0,
+          "max_finite_winners": 1,
+          "findings": 218
+        },
+        "near-cap held N narrow grid": {
+          "cases": 630,
+          "exact_region": 630,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 630,
+          "other": 0,
+          "max_finite_winners": 2,
+          "findings": 373
+        },
+        "near-cap held large N+k": {
+          "cases": 420,
+          "exact_region": 420,
+          "certified_estimate": 378,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 42,
+          "max_finite_winners": 1
+        },
+        "near-cap held large N+m": {
+          "cases": 420,
+          "exact_region": 420,
+          "certified_estimate": 378,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 42,
+          "max_finite_winners": 1
+        },
+        "near-cap held N+k": {
+          "cases": 240,
+          "exact_region": 240,
+          "certified_estimate": 234,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 6,
+          "max_finite_winners": 2
+        },
+        "near-cap held N+m": {
+          "cases": 240,
+          "exact_region": 240,
+          "certified_estimate": 234,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 6,
+          "max_finite_winners": 2
+        },
+        "near-cap held k+m": {
+          "cases": 12,
+          "exact_region": 12,
+          "certified_estimate": 12,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "old adjacent margin": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 2,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 1
+        },
+        "boundary-adjacent held k+m": {
+          "cases": 2,
+          "exact_region": 2,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 2,
+          "max_finite_winners": 0
+        },
+        "nonrepresentable lower bound": {
+          "cases": 4,
+          "exact_region": 4,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 1,
+          "other": 3,
+          "max_finite_winners": 0,
+          "findings": 4
+        },
+        "sentinel-only second winner": {
+          "cases": 1,
+          "exact_region": 1,
+          "certified_estimate": 0,
+          "certified_limit": 0,
+          "uncertified_estimate": 1,
+          "other": 0,
+          "max_finite_winners": 2
+        },
+        "near-cap or large saturation": {
+          "cases": 4,
+          "exact_region": 4,
+          "certified_estimate": 4,
+          "certified_limit": 0,
+          "uncertified_estimate": 0,
+          "other": 0,
+          "max_finite_winners": 2
+        }
+      },
+      "findings": [
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740988,
+              1
+            ],
+            [
+              9007199254740989,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740990,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740990.0,
+            "k": 9007199254740989.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740990,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740986,
+              1
+            ],
+            [
+              9007199254740987,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740988,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740987,
+                9007199254740988,
+                9007199254740987
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740987.0,
+            "N": 9007199254740988.0,
+            "k": 9007199254740987.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740987,
+              9007199254740988,
+              9007199254740987
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740983,
+              1
+            ],
+            [
+              9007199254740984,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740985,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740984,
+                9007199254740985,
+                9007199254740984
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740984.0,
+            "N": 9007199254740985.0,
+            "k": 9007199254740984.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740984,
+              9007199254740985,
+              9007199254740984
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740981,
+              1
+            ],
+            [
+              9007199254740982,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740983,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740982,
+                9007199254740983,
+                9007199254740982
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740982.0,
+            "N": 9007199254740983.0,
+            "k": 9007199254740982.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740982,
+              9007199254740983,
+              9007199254740982
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740979,
+              1
+            ],
+            [
+              9007199254740980,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740981,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740980,
+                9007199254740981,
+                9007199254740980
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740980.0,
+            "N": 9007199254740981.0,
+            "k": 9007199254740980.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740980,
+              9007199254740981,
+              9007199254740980
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740976,
+              1
+            ],
+            [
+              9007199254740977,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740978,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740977,
+                9007199254740978,
+                9007199254740977
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740977.0,
+            "N": 9007199254740978.0,
+            "k": 9007199254740977.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740977,
+              9007199254740978,
+              9007199254740977
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740974,
+              1
+            ],
+            [
+              9007199254740975,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740976,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740975,
+                9007199254740976,
+                9007199254740975
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740975.0,
+            "N": 9007199254740976.0,
+            "k": 9007199254740975.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740975,
+              9007199254740976,
+              9007199254740975
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740971,
+              1
+            ],
+            [
+              9007199254740972,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740973,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740972,
+                9007199254740973,
+                9007199254740972
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740972.0,
+            "N": 9007199254740973.0,
+            "k": 9007199254740972.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740972,
+              9007199254740973,
+              9007199254740972
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740988,
+              1
+            ],
+            [
+              9007199254740989,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740990
+              ],
+              [
+                9007199254740990,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": -61.92055845832016,
+            "work": 4,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740988,
+              2
+            ],
+            [
+              9007199254740989,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740990
+              ],
+              [
+                9007199254740990,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": -60.534264097200264,
+            "work": 4,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740988,
+              1
+            ],
+            [
+              9007199254740989,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740990
+              ],
+              [
+                9007199254740990,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": -125.22741127776021,
+            "work": 4,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740987,
+              1
+            ],
+            [
+              9007199254740988,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": 1.3862943611198943,
+            "work": 11,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740987,
+              2
+            ],
+            [
+              9007199254740988,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": 1.3862943611198943,
+            "work": 11,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "positive reported log likelihood"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740987,
+              1
+            ],
+            [
+              9007199254740988,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": 2.7725887222397887,
+            "work": 11,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740986,
+              1
+            ],
+            [
+              9007199254740987,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740988,
+                9007199254740991,
+                9007199254740989
+              ],
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740988
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740987.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": -59.43565180853216,
+            "work": 13,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740987,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "exploratory grid selects a nonmaximizer"
+          ],
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740986,
+              2
+            ],
+            [
+              9007199254740987,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740988,
+                9007199254740991,
+                9007199254740989
+              ],
+              [
+                9007199254740989,
+                9007199254740991,
+                9007199254740988
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740987.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740989.0,
+            "loglik": -57.356210266852315,
+            "work": 13,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740987,
+              9007199254740991,
+              9007199254740989
+            ]
+          }
+        },
+        {
+          "problems": [
+            "estimate outside feasible or representable domain"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 4503599627370496,
+          "N": null,
+          "m": 4503599627370497,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 4503599627370497.0,
+            "N": 9007199254740991.0,
+            "k": 4503599627370496.0,
+            "loglik": null,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370497,
+              9007199254740991,
+              4503599627370496
+            ]
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 9007199254740991,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": 9007199254740991.0,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 9007199254740991,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740991.0,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "problems": [
+            "representability reported as another stop"
+          ],
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              9007199254740991,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        }
+      ],
+      "selected": [
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "profiles": 2197,
+            "excluded_size": 41,
+            "max_population_end": 268
+          },
+          "observed": {
+            "status": 11,
+            "kind": 1,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 559807,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -15.61811425023381,
+            "lower": -15.618114250234632,
+            "upper": -15.618114250232994,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 72,
+            "N": 948,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 2.0,
+            "N": 130.0,
+            "k": 65.0,
+            "loglik": -6.2617311407138185,
+            "work": 15286,
+            "tie": 2.0,
+            "model": 8,
+            "face_loglik": -6.238324625039508,
+            "lower": -6.238324625039508,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              130,
+              65
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 73,
+            "N": 853,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 5.0,
+            "N": 133.0,
+            "k": 48.0,
+            "loglik": -7.837003561717596,
+            "work": 15571,
+            "tie": 4.0,
+            "model": 8,
+            "face_loglik": -7.812133721684043,
+            "lower": -7.812133721684043,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              5,
+              133,
+              48
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 6,
+            "N": 44881,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 12.0,
+            "N": 110.0,
+            "k": 11.0,
+            "loglik": -6.6397670586841855,
+            "work": 15334,
+            "tie": null,
+            "model": 7,
+            "face_loglik": -6.697830128464327,
+            "lower": -6.6397670586841855,
+            "upper": null,
+            "budget": 1,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              12,
+              110,
+              11
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 63,
+            "N": 2061,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 14.0,
+            "N": 150.0,
+            "k": 19.0,
+            "loglik": -7.135961512712079,
+            "work": 15421,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -6.953890495359932,
+            "lower": -6.953890495359932,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              14,
+              150,
+              19
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 71,
+            "N": 744,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 19.0,
+            "N": 150.0,
+            "k": 21.0,
+            "loglik": -13.433376590728379,
+            "work": 15670,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -13.018947273204162,
+            "lower": -13.018947273204162,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              19,
+              150,
+              21
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "open",
+            "size": 62,
+            "N": 1651,
+            "profiles": 45000
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 19.0,
+            "N": 150.0,
+            "k": 21.0,
+            "loglik": -10.33038563724159,
+            "work": 15548,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -10.112512705687166,
+            "lower": -10.112512705687166,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              19,
+              150,
+              21
+            ]
+          }
+        },
+        {
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "profiles": 31614,
+            "excluded_size": 41,
+            "max_population_end": 2511
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 10.0,
+            "N": 139.0,
+            "k": 10.0,
+            "loglik": -8.146705070712162,
+            "work": 15261,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -8.068655544225955,
+            "lower": -8.068655544225955,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              10,
+              139,
+              10
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  1
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -20.08807683994808,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860055,
+            "lower": -20.087717202860055,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              9
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  1
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -20.08807683994808,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860055,
+            "lower": -20.087717202860055,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -20.08807683994808,
+            "work": 2183,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860052,
+            "lower": -20.087717202860052,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              9
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -20.08807683994808,
+            "work": 2183,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -20.087717202860052,
+            "lower": -20.087717202860052,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held k",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 130.0,
+            "N": 260.0,
+            "k": 3.0,
+            "loglik": -10.04403841997404,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -10.043858601430028,
+            "lower": -10.043858601430028,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              130,
+              260,
+              3
+            ]
+          }
+        },
+        {
+          "group": "zero first-order held m",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "binom",
+            "size": 3,
+            "affine_tail": [
+              {
+                "parity": 0,
+                "offsets": [
+                  0
+                ]
+              },
+              {
+                "parity": 1,
+                "offsets": [
+                  0
+                ]
+              }
+            ],
+            "max_population_end": 16
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 3.0,
+            "N": 260.0,
+            "k": 130.0,
+            "loglik": -10.04403841997404,
+            "work": 2063,
+            "tie": null,
+            "model": 8,
+            "face_loglik": -10.043858601430028,
+            "lower": -10.043858601430028,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              260,
+              130
+            ]
+          }
+        },
+        {
+          "group": "held near-face k",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                257,
+                514,
+                2
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 257.0,
+            "N": 514.0,
+            "k": 2.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              257,
+              514,
+              2
+            ]
+          }
+        },
+        {
+          "group": "held near-face m",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 2,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                514,
+                257
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 514.0,
+            "k": 257.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              514,
+              257
+            ]
+          }
+        },
+        {
+          "group": "equidispersed all-free",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "proof": "Poisson-binomial"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 11.0,
+            "N": 142.0,
+            "k": 13.0,
+            "loglik": -2.704106610298738,
+            "work": 15297,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -2.6931471805599454,
+            "lower": -2.6931471805599454,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              11,
+              142,
+              13
+            ]
+          }
+        },
+        {
+          "group": "equidispersed all-free",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "pois",
+            "proof": "Poisson-binomial"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 17.0,
+            "N": 145.0,
+            "k": 17.0,
+            "loglik": -5.45914770850268,
+            "work": 15473,
+            "tie": 0.0,
+            "model": 7,
+            "face_loglik": -5.424635855096438,
+            "lower": -5.424635855096438,
+            "upper": null,
+            "budget": 0,
+            "candidates": 2,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              17,
+              145,
+              17
+            ]
+          }
+        },
+        {
+          "group": "boundary-adjacent held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 1,
+          "N": null,
+          "m": 4503599627370496,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 10,
+            "kind": 4,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370496.0,
+            "N": null,
+            "k": 1.0,
+            "loglik": null,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "boundary-adjacent held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 1,
+          "N": null,
+          "m": 4503599627370497,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 10,
+            "kind": 4,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370497.0,
+            "N": null,
+            "k": 1.0,
+            "loglik": null,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 4503599627370496,
+          "N": null,
+          "m": 4503599627370497,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 4503599627370497.0,
+            "N": 9007199254740991.0,
+            "k": 4503599627370496.0,
+            "loglik": null,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370497,
+              9007199254740991,
+              4503599627370496
+            ]
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 9007199254740991,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": 9007199254740991.0,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 9007199254740991,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740991.0,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "nonrepresentable lower bound",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              9007199254740991,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "out_of_range"
+          },
+          "observed": {
+            "status": 9,
+            "kind": 3,
+            "certified": 0,
+            "known": 1,
+            "unique": 1,
+            "m": null,
+            "N": null,
+            "k": null,
+            "loglik": null,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 1,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": []
+          }
+        },
+        {
+          "group": "sentinel-only second winner",
+          "x": [
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": 4503599627370496,
+          "reference": {
+            "kind": "sentinel_tie",
+            "winners": [
+              [
+                4503599627370496,
+                9007199254740991,
+                2
+              ],
+              [
+                4503599627370496,
+                9007199254740992,
+                2
+              ]
+            ]
+          },
+          "observed": {
+            "status": 1,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 4503599627370496.0,
+            "N": 9007199254740991.0,
+            "k": 2.0,
+            "loglik": -0.6931471805599454,
+            "work": 106,
+            "tie": 9007199254740992.0,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370496,
+              9007199254740991,
+              2
+            ]
+          }
+        }
+      ],
+      "max_log_errors": {
+        "held N grid": {
+          "absolute": 6.428301864460207e-15,
+          "group": "held N grid",
+          "x": [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 14,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                5,
+                14,
+                5
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 5.0,
+            "N": 14.0,
+            "k": 5.0,
+            "loglik": -8.419968032063203,
+            "work": 204,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              5,
+              14,
+              5
+            ]
+          }
+        },
+        "held N+k": {
+          "absolute": 1.441415037704881e-14,
+          "group": "held N+k",
+          "x": [
+            [
+              5,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              20,
+              1
+            ],
+            [
+              21,
+              1
+            ]
+          ],
+          "k": 22,
+          "N": 55,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                32,
+                55,
+                22
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 32.0,
+            "N": 55.0,
+            "k": 22.0,
+            "loglik": -39.110129347777345,
+            "work": 5,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              32,
+              55,
+              22
+            ]
+          }
+        },
+        "held N+m": {
+          "absolute": 1.2992872706886373e-14,
+          "group": "held N+m",
+          "x": [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              8,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 46,
+          "m": 9,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9,
+                46,
+                21
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9.0,
+            "N": 46.0,
+            "k": 21.0,
+            "loglik": -22.864853889524994,
+            "work": 6,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9,
+              46,
+              21
+            ]
+          }
+        },
+        "held both designs": {
+          "absolute": 1.850001513363572e-15,
+          "group": "held both designs",
+          "x": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": 3,
+          "N": null,
+          "m": 3,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                3,
+                6,
+                3
+              ]
+            ],
+            "population_end": 23
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 3.0,
+            "N": 6.0,
+            "k": 3.0,
+            "loglik": -2.395523088653313,
+            "work": 5,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              6,
+              3
+            ]
+          }
+        },
+        "held k proven region": {
+          "absolute": 1.602104554918891e-15,
+          "group": "held k proven region",
+          "x": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "k": 4,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                6,
+                4
+              ]
+            ],
+            "profiles": 9,
+            "excluded_size": null,
+            "max_population_end": 14
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 6.0,
+            "k": 4.0,
+            "loglik": -3.718407442015431,
+            "work": 93,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              6,
+              4
+            ]
+          }
+        },
+        "held m proven region": {
+          "absolute": 1.875013851381426e-15,
+          "group": "held m proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 4,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4,
+                9,
+                3
+              ]
+            ],
+            "profiles": 18,
+            "excluded_size": null,
+            "max_population_end": 24
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 4.0,
+            "N": 9.0,
+            "k": 3.0,
+            "loglik": -5.959027302122122,
+            "work": 889,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4,
+              9,
+              3
+            ]
+          }
+        },
+        "all-free proven region": {
+          "absolute": 1.1802322114544036e-15,
+          "group": "all-free proven region",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                6,
+                3
+              ],
+              [
+                3,
+                6,
+                2
+              ]
+            ],
+            "profiles": 2692,
+            "excluded_size": 33,
+            "max_population_end": 267
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 2.0,
+            "N": 6.0,
+            "k": 3.0,
+            "loglik": -4.751352696166172,
+            "work": 577503,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                2,
+                6,
+                3
+              ],
+              [
+                3,
+                6,
+                2
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              6,
+              3
+            ]
+          }
+        },
+        "asymmetric positive saturation": {
+          "absolute": 3.185198533269719e-16,
+          "group": "asymmetric positive saturation",
+          "x": [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4,
+                6,
+                5
+              ],
+              [
+                5,
+                6,
+                4
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 4.0,
+            "N": 6.0,
+            "k": 5.0,
+            "loglik": -1.9095425048844388,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                4,
+                6,
+                5
+              ],
+              [
+                5,
+                6,
+                4
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4,
+              6,
+              5
+            ]
+          }
+        },
+        "held near-face k": {
+          "absolute": 1.2475094340400952e-11,
+          "group": "held near-face k",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": 2,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                257,
+                514,
+                2
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 257.0,
+            "N": 514.0,
+            "k": 2.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              257,
+              514,
+              2
+            ]
+          }
+        },
+        "held near-face m": {
+          "absolute": 1.2475094340400952e-11,
+          "group": "held near-face m",
+          "x": [
+            [
+              0,
+              10259
+            ],
+            [
+              1,
+              20598
+            ],
+            [
+              2,
+              10259
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": 2,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                2,
+                514,
+                257
+              ]
+            ],
+            "even_populations_compared": [
+              514,
+              516
+            ],
+            "log_gap_to_face": 0.07782836475144948,
+            "log_gap_to_even_runner": 5.661993247606633e-08
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 2.0,
+            "N": 514.0,
+            "k": 257.0,
+            "loglik": -42721.35549826693,
+            "work": 82328,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              2,
+              514,
+              257
+            ]
+          }
+        },
+        "near-cap held N single feasible urn": {
+          "absolute": 100.7368005696771,
+          "group": "near-cap held N single feasible urn",
+          "x": [
+            [
+              9007199254740988,
+              1
+            ],
+            [
+              9007199254740989,
+              1
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740989,
+                9007199254740990,
+                9007199254740989
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740989.0,
+            "N": 9007199254740990.0,
+            "k": 9007199254740989.0,
+            "loglik": 64.0,
+            "work": 2,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740989,
+              9007199254740990,
+              9007199254740989
+            ]
+          }
+        },
+        "near-cap held large N+k": {
+          "absolute": 6.56646516551322e-14,
+          "group": "near-cap held large N+k",
+          "x": [
+            [
+              9007199254740978,
+              1
+            ],
+            [
+              9007199254740984,
+              2
+            ]
+          ],
+          "k": 9007199254740985,
+          "N": 9007199254740991,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740984,
+                9007199254740991,
+                9007199254740985
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740984.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740985.0,
+            "loglik": -423.7912841139943,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740984,
+              9007199254740991,
+              9007199254740985
+            ]
+          }
+        },
+        "near-cap held large N+m": {
+          "absolute": 6.56646516551322e-14,
+          "group": "near-cap held large N+m",
+          "x": [
+            [
+              9007199254740978,
+              1
+            ],
+            [
+              9007199254740984,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740991,
+          "m": 9007199254740985,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740985,
+                9007199254740991,
+                9007199254740984
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 9007199254740985.0,
+            "N": 9007199254740991.0,
+            "k": 9007199254740984.0,
+            "loglik": -423.7912841139943,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740985,
+              9007199254740991,
+              9007199254740984
+            ]
+          }
+        },
+        "near-cap held N narrow grid": {
+          "absolute": 265.4736011393542,
+          "group": "near-cap held N narrow grid",
+          "x": [
+            [
+              9007199254740984,
+              1
+            ],
+            [
+              9007199254740985,
+              2
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                9007199254740987,
+                9007199254740990,
+                9007199254740987
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 0,
+            "known": 0,
+            "unique": 0,
+            "m": 9007199254740987.0,
+            "N": 9007199254740990.0,
+            "k": 9007199254740987.0,
+            "loglik": 196.39444915467243,
+            "work": 27,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              9007199254740987,
+              9007199254740990,
+              9007199254740987
+            ]
+          }
+        },
+        "near-cap held N+k": {
+          "absolute": 3.4332910228889266e-15,
+          "group": "near-cap held N+k",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              7,
+              1
+            ]
+          ],
+          "k": 7,
+          "N": 9007199254740986,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                4503599627370493,
+                9007199254740986,
+                7
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 4503599627370493.0,
+            "N": 9007199254740986.0,
+            "k": 7.0,
+            "loglik": -9.704060527839236,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              4503599627370493,
+              9007199254740986,
+              7
+            ]
+          }
+        },
+        "near-cap held N+m": {
+          "absolute": 1.1177407426415158e-14,
+          "group": "near-cap held N+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": 9007199254740990,
+          "m": 6,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                6,
+                9007199254740990,
+                2251799813685247
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 6.0,
+            "N": 9007199254740990.0,
+            "k": 2251799813685247.0,
+            "loglik": -5.371892867544759,
+            "work": 53,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              6,
+              9007199254740990,
+              2251799813685247
+            ]
+          }
+        },
+        "near-cap held k+m": {
+          "absolute": 3.3770500101523956e-15,
+          "group": "near-cap held k+m",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "k": 4503599627370495,
+          "N": null,
+          "m": 1,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                1,
+                9007199254740990,
+                4503599627370495
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 1.0,
+            "N": 9007199254740990.0,
+            "k": 4503599627370495.0,
+            "loglik": -1.3862943611198872,
+            "work": 106,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              1,
+              9007199254740990,
+              4503599627370495
+            ]
+          }
+        },
+        "old adjacent margin": {
+          "absolute": 2.7802445361638676e-15,
+          "group": "old adjacent margin",
+          "x": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "k": null,
+          "N": 1999999999999,
+          "m": 3,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                3,
+                1999999999999,
+                999999999999
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 1,
+            "m": 3.0,
+            "N": 1999999999999.0,
+            "k": 999999999999.0,
+            "loglik": -5.021929300715017,
+            "work": 41,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 0,
+            "points": [],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              3,
+              1999999999999,
+              999999999999
+            ]
+          }
+        },
+        "near-cap or large saturation": {
+          "absolute": 4.638093627692599e-17,
+          "group": "near-cap or large saturation",
+          "x": [
+            [
+              100000,
+              1
+            ],
+            [
+              100001,
+              1
+            ]
+          ],
+          "k": null,
+          "N": null,
+          "m": null,
+          "reference": {
+            "kind": "finite",
+            "winners": [
+              [
+                100001,
+                200002,
+                200001
+              ],
+              [
+                200001,
+                200002,
+                100001
+              ]
+            ]
+          },
+          "observed": {
+            "status": 0,
+            "kind": 0,
+            "certified": 1,
+            "known": 1,
+            "unique": 0,
+            "m": 100001.0,
+            "N": 200002.0,
+            "k": 200001.0,
+            "loglik": -1.3862943611198906,
+            "work": 0,
+            "tie": null,
+            "model": 0,
+            "face_loglik": null,
+            "lower": null,
+            "upper": null,
+            "budget": 0,
+            "candidates": 0,
+            "piece_count": 1,
+            "points": [
+              [
+                100001,
+                200002,
+                200001
+              ],
+              [
+                200001,
+                200002,
+                100001
+              ]
+            ],
+            "relations": [],
+            "boxes": [],
+            "point": [
+              100001,
+              200002,
+              200001
+            ]
+          }
+        }
+      }
+    }
+  }
+}

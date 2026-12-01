@@ -1,0 +1,198 @@
+[
+  {
+    "x": [
+      1
+    ],
+    "held": {
+      "m": 4503599627370497,
+      "k": 4503599627370496
+    },
+    "result": {
+      "certified": false,
+      "unique": null,
+      "warnings": [],
+      "restricted": {},
+      "estimates": {
+        "m": 4503599627370497,
+        "N": 9007199254740991,
+        "k": 4503599627370496
+      },
+      "fixed": [
+        "m",
+        "k"
+      ],
+      "logLik": "-Infinity",
+      "iterations": 2,
+      "status": "Ok"
+    }
+  },
+  {
+    "x": [
+      0,
+      1
+    ],
+    "held": {
+      "k": 9007199254740991
+    },
+    "result": {
+      "error": "Finite-grid numerical failure: 1e7 candidate evaluation budget or representability/nonfinite likelihood limit exceeded.",
+      "warnings": [],
+      "attainable_tol": "NaN",
+      "kind": "budget",
+      "model": "",
+      "estimates": {},
+      "candidates": [],
+      "segment_loglik_upper": "NaN",
+      "limit_loglik": "NaN",
+      "loglik_lower": "NaN",
+      "loglik_upper": "Infinity",
+      "reason": "none"
+    }
+  },
+  {
+    "x": [
+      9007199254740988,
+      9007199254740989
+    ],
+    "held": {
+      "N": 9007199254740991
+    },
+    "result": {
+      "certified": false,
+      "unique": null,
+      "warnings": [],
+      "restricted": {},
+      "estimates": {
+        "m": 9007199254740989,
+        "N": 9007199254740991,
+        "k": 9007199254740989
+      },
+      "fixed": [
+        "N"
+      ],
+      "logLik": -61.92055845832016,
+      "iterations": 4,
+      "status": "Ok"
+    }
+  },
+  {
+    "x": [
+      0,
+      2
+    ],
+    "held": {},
+    "result": {
+      "certified": false,
+      "unique": null,
+      "candidates": [
+        {
+          "model": "hyper",
+          "m": 11,
+          "N": 142,
+          "k": 13,
+          "loglik_lower": -2.704106610298738,
+          "loglik_upper": -2.704106610298738
+        },
+        {
+          "model": "hyper",
+          "m": 1,
+          "loglik_lower": -2.6931471805599454,
+          "loglik_upper": -2.6931471805599454
+        },
+        {
+          "model": "hyper",
+          "m": 11,
+          "N": 142,
+          "k": 13,
+          "loglik_lower": -2.704106610298738,
+          "loglik_upper": -2.704106610298738
+        },
+        {
+          "model": "hyper",
+          "m": 13,
+          "N": 142,
+          "k": 11,
+          "loglik_lower": -2.704106610298738,
+          "loglik_upper": -2.704106610298738
+        }
+      ],
+      "outcome_message": "The hypergeometric design comparison leaves multiple count orbits unresolved.",
+      "model": "",
+      "loglik_lower": "NaN",
+      "loglik_upper": "NaN",
+      "segment_loglik_upper": "NaN",
+      "limit_loglik": "NaN",
+      "warnings": [],
+      "restricted": {},
+      "estimates": {
+        "m": 11,
+        "N": 142,
+        "k": 13
+      },
+      "fixed": [],
+      "logLik": -2.704106610298738,
+      "iterations": 15297,
+      "status": "Ok"
+    }
+  },
+  {
+    "x": [
+      0,
+      16
+    ],
+    "held": {},
+    "result": {
+      "certified": false,
+      "unique": null,
+      "candidates": [
+        {
+          "model": "hyper",
+          "m": 31,
+          "N": 174,
+          "k": 47,
+          "loglik_lower": -17.965407963173895,
+          "loglik_upper": -17.965407963173895
+        },
+        {
+          "model": "hyper",
+          "m": 8,
+          "loglik_lower": -13.400795439203304,
+          "loglik_upper": -13.400795439203304
+        },
+        {
+          "model": "hyper",
+          "m": 31,
+          "N": 174,
+          "k": 47,
+          "loglik_lower": -17.965407963173895,
+          "loglik_upper": -17.965407963173895
+        },
+        {
+          "model": "hyper",
+          "m": 47,
+          "N": 174,
+          "k": 31,
+          "loglik_lower": -17.965407963173895,
+          "loglik_upper": -17.965407963173895
+        }
+      ],
+      "outcome_message": "The hypergeometric design comparison leaves multiple count orbits unresolved.",
+      "model": "",
+      "loglik_lower": "NaN",
+      "loglik_upper": "NaN",
+      "segment_loglik_upper": "NaN",
+      "limit_loglik": "NaN",
+      "warnings": [],
+      "restricted": {},
+      "estimates": {
+        "m": 31,
+        "N": 174,
+        "k": 47
+      },
+      "fixed": [],
+      "logLik": -17.965407963173895,
+      "iterations": 15531,
+      "status": "Ok"
+    }
+  }
+]
