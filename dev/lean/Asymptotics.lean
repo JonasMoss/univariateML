@@ -63,6 +63,11 @@ public import Asymptotics.ExpFamily.Families.Rayleigh
 public import Asymptotics.ExpFamily.Families.Zeta
 public import Asymptotics.NonSmooth.Likelihood
 public import Asymptotics.NonSmooth.Laplace
+public import Asymptotics.Threshold.Joint
+public import Asymptotics.Threshold.Extreme
+public import Asymptotics.Threshold.Exponential
+public import Asymptotics.Threshold.ParetoPower
+public import Asymptotics.Threshold.Uniform
 
 public section
 
