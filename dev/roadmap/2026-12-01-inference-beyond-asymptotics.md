@@ -11,7 +11,10 @@ limit models, Lean).
 
 1. **Bounded likelihood-ratio regions.** The LR region
    $\{\theta: 2(\hat\ell-\ell(\theta))\le q\}$ is unbounded exactly when some escape has
-   limiting log likelihood $\ge \hat\ell-q/2$. The atlas already computes those
+   limiting log likelihood $\ge \hat\ell-q/2$, with a caveat at equality: a face strictly above the cutoff is
+   reached, one strictly below is not, and at equal height the approach decides (an extra test; counterexamples and
+   the full criterion in the [LR-regions report](../research/evaluations/2026-12-01-lr-regions-report.md), TASK-627).
+   Faces with infinite likelihood supremum make the LR drop unavailable rather than every region unbounded. The atlas already computes those
    suprema (the reduced face sup in the NIG criterion). Finite-sample and exact: report
    "this interval contains the limit model (normal, Cauchy, ...)" instead of an
    interval that silently runs to the end of a grid.
