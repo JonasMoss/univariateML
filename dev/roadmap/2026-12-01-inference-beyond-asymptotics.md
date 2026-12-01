@@ -123,6 +123,11 @@ geometry is exactly what decides uniformity.
     since at least Ghosh (1979) and Blyth and Still (1983), Vollset (1993), Agresti and Coull (1998); Brown, Cai and
     DasGupta (2001) is the systematic account (poor coverage even for large $n$ and central $p$, "lucky" and
     "unlucky" $n$). Wilson (1927) and LR are much better, Clopper-Pearson (1934) is uniformly conservative. The same
+    Two separate effects: the oscillation is intrinsic to the lattice (only $n+1$ possible intervals; every
+    nonrandomized interval has it, amplitude $O(n^{-1/2})$ one-sided, so no transform or correction gives second-order
+    accuracy; only randomized intervals remove it), while the smooth part of the coverage error depends on the
+    method and the scale (Wald is not invariant; score/Wilson and LR are). Wald on the logit or arcsine scale changes the
+    smooth part only, and logit Wald breaks at $x\in\{0,n\}$. The same
     question for Poisson, negative binomial, zeta, CMP: which intervals are uniformly valid on the whole parameter
     space, and the worst coverage as a function of $n$.
 15. **Bootstrap and subsampling uniformity** (Romano and Shaikh 2012): subsampling is uniformly valid under conditions
