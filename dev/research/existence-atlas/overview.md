@@ -514,7 +514,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | mu | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| nig | all free | written (iff) · partial Lean | written (exact) · partial Lean | unproved (open) |
+| nig | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |

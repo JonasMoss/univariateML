@@ -138,6 +138,8 @@ Expanding the log density with $\alpha=\sqrt{1+2t\varepsilon}/\varepsilon$, $\be
 
 ## Holds and uniqueness
 
+*Uniqueness settled 2026-11-30 (TASK-601.7): every mask whose last column below is a dash or "can be nonunique", all free included, admits nonuniqueness on some nonconstant sample, and an attained fit is unique almost surely when the sample has more than twice as many distinct levels as free coefficients. See the [NIG uniqueness report](2026-11-30-nig-uniq-report.md).*
+
 The following table covers all hold masks on nonconstant samples. In the table $N$ means the reachable normal family, $I$ the two oriented IG families, and $C$ the eligible critical collapse values from the mass table. Test strict mass excess before comparing. Excluded improving faces cannot cause nonattainment. In a row with listed competitors, the exact comparison rule applies and strict improvement over their best value suffices. If the list is empty, attainment is automatic. An empty $C$ contributes nothing. Existence is proved by the escape theorem and the hold reachability construction. A dash in the last column means general uniqueness is open for that mask.
 
 | Held coefficients | Possible winning traces | Uniqueness of a finite MLE |
