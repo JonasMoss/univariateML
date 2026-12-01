@@ -16,3 +16,6 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "UnivariateML"
+
+[[lean_lib]]
+name = "Asymptotics"
