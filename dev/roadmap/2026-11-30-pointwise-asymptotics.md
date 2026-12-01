@@ -33,3 +33,63 @@ holds five boundary types.
 
 Per boundary type: a simulation of escape frequencies and LR distributions
 against the predicted limit, then a written derivation, then Lean where cheap.
+
+## Architecture sketch (2026-12-01, chat with Jonas)
+
+Two new atlas questions per regime: **consistency**, and the **local type** at each
+true point $\theta_0$.
+
+- *Consistency* comes from the geometry already in the atlas: Wald's argument on
+  the compactification (escapes, limit models). Families with atom collapse (NIG,
+  t, threshold models) have infinite single-observation envelopes near the collapse
+  boundary, so Wald fails as stated; use joint-likelihood arguments built on the
+  mass bounds and escape theorems instead.
+- *Local types*:
+  - regular (interior, DQM, nonsingular information): $\sqrt n$, normal, efficient;
+  - singular information (skew-normal at symmetry, rate $n^{1/6}$; probably the
+    NIG normal apex): reparametrize, Rotnitzky–Cox–Bottai–Robins (2000);
+  - boundary or face (truth is a limit model): cone-constrained limits
+    (Chernoff, Self–Liang), possibly at slower rates;
+  - nonregular support (endpoints, thresholds): rate $n$ or $n^{1/\alpha}$, Smith (1985).
+
+Regular case, routes compared:
+
+- van der Vaart Thm 5.39 (DQM + local Lipschitz $\dot m\in L^2$ + consistency +
+  nonsingular $I$) has the weakest hypotheses. Its proof needs bracketing ->
+  Donsker -> stochastic equicontinuity -> argmax.
+- Hjort–Pollard (1993, convexity) gains nothing locally over 5.39 (it needs
+  second-derivative envelopes). It gains for globally concave families
+  (consistency for free, minimal conditions), convex constraints (cone limits), and
+  non-smooth convex cases with odd rates (Knight 1998). It needs only a pointwise
+  LLN/CLT plus convex analysis, which makes it cheap in Lean.
+- Boundary and singular points: epi-convergence (Geyer 1994; Knight), of which
+  Hjort–Pollard is the convex special case.
+
+Note that DQM + consistency alone does not give $\sqrt n$ efficiency: the LAN
+remainder must be uniform over the random local parameter (stochastic
+equicontinuity) and the MLE must be $\sqrt n$-tight. Given both, the argmax
+theorem forces efficiency.
+
+## Lean infrastructure available (checked 2026-12-01)
+
+- Pinned Mathlib (fc4f59e5, 2026-11-16): i.i.d. CLT
+  (`Probability/CentralLimitTheorem.lean`), Cramér–Wold, Lévy convergence,
+  convergence in distribution, strong law.
+- [junwei-lu/Lean-Asymptotic-Statistical-Theory](https://github.com/junwei-lu/Lean-Asymptotic-Statistical-Theory)
+  (Lean v4.29.1; licence text unrecognized by GitHub): a port of much of van der
+  Vaart (1998). Spot-checked sorry-free: `isPDonsker_of_finite_bracketing_entropy_integral`,
+  `Donsker.lean`, `ParameterEstimation.lean`. Also DQM, the LAN expansion, Le Cam's
+  first and third lemmas, multivariate CLT, Slutsky, Lem 19.24 and the
+  convolution/LAM theorems. It works with measurable classes and measurable
+  selection rather than outer measure; our classes $\{\log p_\theta:\theta\in K\}$,
+  continuous in $\theta$, are pointwise-measurable, so we never need outer
+  expectations. Paper: arXiv 2609.04481.
+- [statopia/statlean4](https://github.com/statopia/statlean4) (no licence):
+  bracketing entropy, Donsker, stochastic argmax and Skorokhod argmax, LAN, Le Cam's
+  third lemma. Completeness not checked.
+- facebookresearch/atlas-lean PR #712 (merged 2026-10-30): asymptotic normality of a
+  consistent likelihood-equation root in one dimension (the Cramér route).
+
+Plan when scheduled: port or re-prove the slice bracketing -> Donsker ->
+equicontinuity -> argmax -> Thm 5.39 (vendoring needs the authors' licence; ask
+Jonas before contacting them), plus Hjort–Pollard for the concave families.
