@@ -1,6 +1,6 @@
 # Pointwise asymptotics as a repository goal
 
-**Status:** long-term goal (Jonas, 2026-11-30). Not scheduled; method undecided.
+**Status:** long-term goal (Jonas, 2026-11-30). Lean pilot scheduled 2026-12-01 (TASK-609: library skeleton, Hjort–Pollard, gamma); regular interior cases first.
 
 ## Idea
 
@@ -93,3 +93,10 @@ theorem forces efficiency.
 Plan when scheduled: port or re-prove the slice bracketing -> Donsker ->
 equicontinuity -> argmax -> Thm 5.39 (vendoring needs the authors' licence; ask
 Jonas before contacting them), plus Hjort–Pollard for the concave families.
+
+## Rebuild behaviour (measured 2026-12-01)
+
+In the `module` system a dependent module is replayed, not rebuilt, when only proof bodies or private declarations of
+its imports change; it is rebuilt when a public statement or an `@[expose]`d definition changes. A no-op
+`lake build` of the whole UnivariateML library (707 modules) takes 4 s. The asymptotics library is a second
+`lean_lib` (`Asymptotics`) in the same package, built on its own with `lake build Asymptotics`.
