@@ -1,0 +1,4 @@
+floor 1 nominated df 805.84218776 gain lower bound 0.0022329258537
+isolation succeeded 0 stage 2 trial df 736.20913192
+floor 2 nominated df 678.13221264 gain lower bound 0.0022332356279
+isolation succeeded 0 stage 2 trial df 736.20913193
