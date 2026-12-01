@@ -1,6 +1,6 @@
 # Pointwise asymptotics as a repository goal
 
-**Status:** long-term goal (Jonas, 2026-11-30). Lean pilot scheduled 2026-12-01 (TASK-609: library skeleton, Hjort–Pollard, gamma); regular interior cases first.
+**Status:** long-term goal (Jonas, 2026-11-30). Lean library `dev/lean/Asymptotics/` started 2026-12-01: regular interior limits for 30 families (generic exponential-family, log-concave location-scale, log-location-scale and non-smooth convex theorems; Cauchy via block Wald), endpoint (rate $n$) limits for Pareto, power and uniform, uniform Wald coverage on compacts (Lindeberg). Partial: generalized gamma (TASK-624). Boundary and singular types not started.
 
 ## Idea
 
