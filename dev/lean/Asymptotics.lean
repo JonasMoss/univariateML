@@ -9,6 +9,14 @@ public import Asymptotics.Convex.Likelihood
 public import Asymptotics.Convex.Quadratic
 public import Asymptotics.Convex.Gaussian
 public import Asymptotics.Families.Gamma
+public import Asymptotics.Local.Gaussian
+public import Asymptotics.Local.Likelihood
+public import Asymptotics.Local.Uniform
+public import Asymptotics.Reparam.Concave
+public import Asymptotics.Reparam.Delta
+public import Asymptotics.Wald.Consistency
+public import Asymptotics.Families.CauchyLocation
+public import Asymptotics.Families.InvGauss
 
 public section
 
