@@ -700,3 +700,11 @@ public import UnivariateML.Family.NIG2Contact
 public import UnivariateML.Family.NIG2Boundary
 public import UnivariateML.Family.NIG2Escape
 public import UnivariateML.Family.NIG2Criterion
+public import UnivariateML.Generic.NIG3BesselAnalytic
+public import UnivariateML.Family.NIG3Criterion
+public import UnivariateML.Family.NIG3Failure
+public import UnivariateML.Family.NIG3Reflection
+public import UnivariateML.Family.NIG3Counterexample
+public import UnivariateML.Family.NIG3Identification
+public import UnivariateML.Family.NIG3UniqueAE
+public import UnivariateML.Family.NIG3Uniqueness

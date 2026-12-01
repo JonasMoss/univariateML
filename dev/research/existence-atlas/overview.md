@@ -428,7 +428,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (145)
+### Criterion proved, uniqueness open (147)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -515,6 +515,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | nig | all free | written (iff) · partial Lean | written (exact) · partial Lean | written (one-sided) |
+| nig | beta+mu | written (iff) | written (exact) | written (one-sided) |
+| nig | mu | written (iff) | written (exact) | written (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |
@@ -577,13 +579,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
-
-### Criterion open (2)
-
-| Family | Held coefficients | Criterion | Failure modes | Cardinality |
-| --- | --- | --- | --- | --- |
-| nig | beta+mu | unproved (open) | unproved (open) | unproved (open) |
-| nig | mu | unproved (open) | unproved (open) | unproved (open) |
 
 <!-- END GENERATED ATLAS -->
 
