@@ -61,6 +61,8 @@ public import Asymptotics.ExpFamily.Families.Pareto
 public import Asymptotics.ExpFamily.Families.Power
 public import Asymptotics.ExpFamily.Families.Rayleigh
 public import Asymptotics.ExpFamily.Families.Zeta
+public import Asymptotics.NonSmooth.Likelihood
+public import Asymptotics.NonSmooth.Laplace
 
 public section
 
