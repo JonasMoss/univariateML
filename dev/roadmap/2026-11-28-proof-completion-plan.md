@@ -6,23 +6,24 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 
 ## Where the base atlas stands
 
-Every base claim has a reviewed written proof or full Lean coverage, except the nig all-free regime added with the NIG
-dossier on 2026-11-30, whose criterion, failure and uniqueness claims are open. The rayleigh all-free
+Every base claim has a reviewed written proof or full Lean coverage; no claim is unproved. The NIG dossier (2026-11-30)
+added nig all free (fully in Lean) and nig held mu and beta+mu (written). The rayleigh all-free
 failure claim was reworded on 2026-11-28 to the likelihood statement alone (the fitter guard is a C++ matter) and rests
-on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage45 (2026-11-30):
+on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage46 (2026-12-01):
 
 | Question | Full Lean | Written only | Unproved | Written only, almost-everywhere |
 | --- | ---: | ---: | ---: | ---: |
-| Criterion | 518 | 2 | 1 | 0 |
-| Failure | 520 | 0 | 1 | 0 |
-| Uniqueness | 454 | 66 | 1 | 56 |
+| Criterion | 519 | 4 | 0 | 0 |
+| Failure | 521 | 2 | 0 | 0 |
+| Uniqueness | 456 | 67 | 0 | 58 |
 
-atlas-coverage45 promoted eleven uniqueness claims to full Lean: gev held mu and held sigma, frechet held sigma,
+atlas-coverage46 promoted hyper all-free uniqueness (`HX1Hyper.all_free_comparison`: explicit cutoffs and the
+assembled procedure); its proposed criterion rewording was not joined, so the graded wording stays. atlas-coverage45 promoted eleven uniqueness claims to full Lean: gev held mu and held sigma, frechet held sigma,
 sgomp all free, bhatt all free, held mu, held mu+sigma and held sigma, lst all free and held mu, and ht held mu. Binomial
 and gev all-free uniqueness keep written status with partial Lean evidence. Before that (reviews up to atlas-coverage44)
 uniqueness was 443 / 77 / 0. At the update before that (reviews up to atlas-coverage26) the counts were 497 / 490 (+1 unproved) / 413.
 
-The two written-only criteria:
+The written-only criteria are nig held mu and beta+mu (new, Lean not yet attempted) and:
 
 - bbinom all free: strictness of the exact equidispersion boundary.
 - fpareto min: finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
