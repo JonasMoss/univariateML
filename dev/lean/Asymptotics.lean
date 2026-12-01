@@ -27,6 +27,15 @@ public import Asymptotics.Families.Logistic
 public import Asymptotics.Wald.Blocks
 public import Asymptotics.Wald.BlocksEnvelope
 public import Asymptotics.Families.CauchyLocScale
+public import Asymptotics.ExpFamily.Basic
+public import Asymptotics.ExpFamily.Coordinates
+public import Asymptotics.ExpFamily.DataTransform
+public import Asymptotics.ExpFamily.Gamma
+public import Asymptotics.ExpFamily.Beta
+public import Asymptotics.ExpFamily.InvGauss
+public import Asymptotics.ExpFamily.Normal
+public import Asymptotics.ExpFamily.Poisson
+public import Asymptotics.ExpFamily.Lognormal
 
 public section
 
