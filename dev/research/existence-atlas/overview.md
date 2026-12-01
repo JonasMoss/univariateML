@@ -45,7 +45,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 <!-- BEGIN GENERATED ATLAS -->
 
-88 families, 521 regimes.
+88 families, 523 regimes.
 
 ### All three questions proved (376)
 
@@ -577,6 +577,13 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
+
+### Criterion open (2)
+
+| Family | Held coefficients | Criterion | Failure modes | Cardinality |
+| --- | --- | --- | --- | --- |
+| nig | beta+mu | unproved (open) | unproved (open) | unproved (open) |
+| nig | mu | unproved (open) | unproved (open) | unproved (open) |
 
 <!-- END GENERATED ATLAS -->
 
