@@ -554,6 +554,19 @@ theorem hasDerivAt_logDensity {p : E} (ha : 0 < p 0) (hr : 0 < p 1) (x : ℝ) (h
     linarith
   · simp
 
+/-- The variance of each score projection is the Fisher information form. -/
+theorem score_variance {p : E} (ha : 0 < p 0) (hr : 0 < p 1) (h : E) :
+    Var[fun x ↦ ⟪score p x, h⟫; gammaMeasure (p 0) (p 1)] =
+      ⟪Matrix.toEuclideanCLM (𝕜 := ℝ) (information p) h, h⟫ := by
+  let : IsProbabilityMeasure (gammaMeasure (p 0) (p 1)) :=
+    isProbabilityMeasure_gammaMeasure ha hr
+  have hp : coords p ∈ UnivariateML.Gamma.domain := ⟨ha, hr⟩
+  simp_rw [inner_score hp]
+  have hi : MemLp (directionStatistic (coords h)) 2 (gammaMeasure (p 0) (p 1)) :=
+    (directional_partition_moments hp (coords h)).1
+  rw [variance_sub_const hi.aestronglyMeasurable, information_form]
+  exact directional_variance_eq hp _
+
 /-- Every positive shape–rate truth satisfies the regular concave likelihood
 hypotheses with the gamma score and Fisher information. -/
 theorem regular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -566,11 +579,14 @@ theorem regular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilit
   have hp : coords p ∈ UnivariateML.Gamma.domain := ⟨ha, hr⟩
   let : IsProbabilityMeasure (gammaMeasure (coords p).1 (coords p).2) :=
     isProbabilityMeasure_gammaMeasure hp.1 hp.2
-  refine ⟨?_, information_posDef hp, measurable_score p, ?_, ?_, ?_, ?_⟩
-  · intro x
-    let c : E →ₗ[ℝ] ℝ × ℝ :=
-      (EuclideanSpace.proj 0).toLinearMap.prod (EuclideanSpace.proj 1).toLinearMap
-    exact (logDensity_concave x).comp_linearMap c
+  refine
+    { posDef := information_posDef hp
+      measurable_score := measurable_score p
+      concave := ?_
+      square_integrable := ?_
+      centered := ?_
+      variance := score_variance ha hr
+      pointwise := ?_ }
   · intro h
     simp_rw [inner_score hp]
     exact ((directional_partition_moments hp (coords h)).1).sub (memLp_const _)
@@ -580,12 +596,10 @@ theorem regular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilit
       ((directional_partition_moments hp (coords h)).1).integrable (by norm_num)
     rw [integral_sub hi (integrable_const _)]
     simp
-  · intro h
-    simp_rw [inner_score hp]
-    have hi : MemLp (directionStatistic (coords h)) 2 (gammaMeasure (p 0) (p 1)) :=
-      (directional_partition_moments hp (coords h)).1
-    rw [variance_sub_const hi.aestronglyMeasurable, information_form]
-    exact directional_variance_eq hp _
+  · intro x
+    let c : E →ₗ[ℝ] ℝ × ℝ :=
+      (EuclideanSpace.proj 0).toLinearMap.prod (EuclideanSpace.proj 1).toLinearMap
+    exact (logDensity_concave x).comp_linearMap c
   · intro h
     let r (n : ℕ) :=
       logPartition (coords p + (Real.sqrt (n : ℝ))⁻¹ • coords h) - logPartition (coords p) -
@@ -675,9 +689,8 @@ private theorem sampleLogLikelihood_eq {Ω : Type*} [MeasurableSpace Ω] {P : Me
     (ω : Ω) (p : E) :
     sampleLogLikelihood sample logDensity n ω p =
       (n : ℝ) * UnivariateML.Gamma.logLik (fun i : Fin n ↦ sample.obs i ω) (p 0) (p 1) := by
-  unfold sampleLogLikelihood
-  rw [← Fin.sum_univ_eq_sum_range]
-  simp [logDensity, UnivariateML.Gamma.logDensity, UnivariateML.Gamma.logLik,
+  rw [sampleLogLikelihood_eq_fin]
+  simp [finLogLikelihood, logDensity, UnivariateML.Gamma.logDensity, UnivariateML.Gamma.logLik,
     UnivariateML.Gamma.avg, UnivariateML.Gamma.avgLog,
     Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
   field_simp [show (n : ℝ) ≠ 0 by exact_mod_cast hn.ne']

@@ -25,80 +25,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-private theorem boundedInProbability_of_limit {Ω' : Type*} [MeasurableSpace Ω']
-    {Q : Measure Ω'} [IsProbabilityMeasure Q] {X : ℕ → Ω → E} {Z : Ω' → E}
-    (h : TendstoInDistribution X atTop Z (fun _ ↦ P) Q) : BoundedInProbability P X := by
-  intro η hη
-  let F (n : ℕ) : Set E := {x | (n : ℝ) ≤ ‖x‖}
-  have hclosed (n : ℕ) : IsClosed (F n) := isClosed_le continuous_const continuous_norm
-  have hinter : (⋂ n, F n) = ∅ := by
-    ext x
-    simp only [mem_iInter, mem_empty_iff_false, iff_false]
-    obtain ⟨n, hn⟩ := exists_nat_gt ‖x‖
-    exact fun hx ↦ (not_le_of_gt hn) (hx n)
-  let μ := Q.map Z
-  have htail : Tendsto (fun n ↦ μ (F n)) atTop (𝓝 0) := by
-    have ht := tendsto_measure_iInter_atTop (μ := μ)
-      (fun n ↦ (hclosed n).measurableSet.nullMeasurableSet)
-      (show Antitone F from fun n m hnm x hx ↦
-        show (n : ℝ) ≤ ‖x‖ from (Nat.cast_le.mpr hnm).trans hx)
-      ⟨0, measure_ne_top _ _⟩
-    simpa [hinter, Function.comp_def] using ht
-  obtain ⟨r, hr⟩ := (htail.eventually (Iio_mem_nhds hη)).exists
-  have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto h.tendsto (hclosed r)
-  refine ⟨r, Nat.cast_nonneg _, ?_⟩
-  have ht := eventually_lt_of_limsup_lt (hlim.trans_lt hr)
-    (show atTop.IsBoundedUnder (· ≤ ·) (fun n ↦ (P.map (X n)) (F r)) from
-      ⟨⊤, Eventually.of_forall fun _ ↦ le_top⟩)
-  filter_upwards [ht] with n hn
-  change (P.map (X n)) (F r) < η at hn
-  rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) (hclosed r).measurableSet] at hn
-  have hsub : {ω | (r : ℝ) < ‖X n ω‖} ⊆ X n ⁻¹' F r := by
-    intro ω (hw : (r : ℝ) < ‖X n ω‖)
-    exact hw.le
-  exact (measure_mono hsub).trans_lt hn
-
-omit [IsProbabilityMeasure P] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem consistent_of_local_approximation {t : E} {m b : ℕ → Ω → E}
-    (hb : BoundedInProbability P b)
-    (herror : TendstoInMeasure P (fun n ω ↦ rootNError m t n ω - b n ω) atTop (fun _ ↦ 0)) :
-    Consistent P m t := by
-  rw [Consistent, tendstoInMeasure_iff_norm]
-  intro δ hδ
-  apply tendsto_order.2
-  refine ⟨fun a ha ↦ Eventually.of_forall fun _ ↦ ha.trans_le bot_le, ?_⟩
-  intro η hη
-  have hhalf : 0 < η / 2 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-  obtain ⟨R, hR, htail⟩ := hb (η / 2) hhalf
-  have hroot : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  have hlarge := hroot.eventually (eventually_gt_atTop ((R + 1) / δ))
-  have hsmall := ((tendstoInMeasure_iff_norm.mp herror) 1 (by norm_num)).eventually
-    (Iio_mem_nhds hhalf)
-  filter_upwards [htail, hlarge, hsmall] with n ht hn he
-  let B := {ω | R < ‖b n ω‖}
-  let C := {ω | 1 ≤ ‖(rootNError m t n ω - b n ω) - 0‖}
-  have hsub : {ω | δ ≤ ‖m n ω - t‖} ⊆ B ∪ C := by
-    intro ω (hw : δ ≤ ‖m n ω - t‖)
-    by_contra hw'
-    have hb' : ‖b n ω‖ ≤ R := le_of_not_gt fun h ↦ hw' (Or.inl h)
-    have he' : ‖rootNError m t n ω - b n ω‖ < 1 := by
-      simpa only [sub_zero] using (lt_of_not_ge fun h ↦ hw' (Or.inr h) :
-        ‖(rootNError m t n ω - b n ω) - 0‖ < 1)
-    have hn' := (div_lt_iff₀ hδ).mp hn
-    have hnorm : ‖rootNError m t n ω‖ ≤ ‖rootNError m t n ω - b n ω‖ + ‖b n ω‖ := by
-      convert norm_add_le (rootNError m t n ω - b n ω) (b n ω) using 1
-      rw [sub_add_cancel]
-    have hscale : Real.sqrt (n : ℝ) * δ ≤ ‖rootNError m t n ω‖ := by
-      rw [rootNError, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      exact mul_le_mul_of_nonneg_left hw (Real.sqrt_nonneg _)
-    linarith
-  calc
-    _ ≤ P (B ∪ C) := measure_mono hsub
-    _ ≤ P B + P C := measure_union_le _ _
-    _ < η := by simpa [B, C, ENNReal.add_halves] using ENNReal.add_lt_add ht he
-
 /-- Local data for a regular concave MLE. The inverse Hessian acts on the
 score; the deterministic quadratic has a uniform growth bound around the
 resulting comparison center. The limit law is for the transformed score.
@@ -121,18 +47,8 @@ structure ConcaveLikelihoodLocal {X : Type*} [MeasurableSpace X] {ν : Measure X
     (fun n ω ↦
       (∑ i ∈ Finset.range n, (logDensity (sample.obs i ω) parameter.truth -
         logDensity (sample.obs i ω) (parameter.truth + (Real.sqrt (n : ℝ))⁻¹ • h))) +
-      ⟪(Real.sqrt (n : ℝ))⁻¹ • ∑ i ∈ Finset.range n, score (sample.obs i ω), h⟫)
+      ⟪normalizedScore sample score n ω, h⟫)
     atTop (fun _ ↦ quadratic h)
-
-/-- The summed log likelihood of the first `n` observations. -/
-@[expose] def sampleLogLikelihood {X : Type*} [MeasurableSpace X] {ν : Measure X}
-    (sample : IIDSample P ν) (logDensity : X → E → ℝ) (n : ℕ) (ω : Ω) (θ : E) : ℝ :=
-  ∑ i ∈ Finset.range n, logDensity (sample.obs i ω) θ
-
-/-- The normalized sum in the asymptotic linear representation. -/
-@[expose] noncomputable def normalizedScore {X : Type*} [MeasurableSpace X] {ν : Measure X}
-    (sample : IIDSample P ν) (score : X → E) (n : ℕ) (ω : Ω) : E :=
-  (Real.sqrt (n : ℝ))⁻¹ • ∑ i ∈ Finset.range n, score (sample.obs i ω)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem localDomain_eventually {t : InteriorPoint E} {K : Set E} (hK : IsCompact K) :
@@ -222,14 +138,11 @@ theorem concave_mle_limit {X Ω' : Type*} [MeasurableSpace X] [MeasurableSpace �
   have herror := convex_argmin_in_probability
     (D := D) (fun _ hK ↦ localDomain_eventually (t := parameter) hK) hA H.convex_quadratic
     L hpoint hb H.curvature_pos hgrowth hmin
-  refine ⟨herror, consistent_of_local_approximation hb herror, ?_⟩
   have hmeas (n : ℕ) : AEMeasurable (rootNError m.estimate t n) P := by
     unfold rootNError
     exact ((m.measurable_estimate n).sub_const t).aemeasurable.const_smul _
-  have hsl := hCLT.add_of_tendstoInMeasure_const herror
-    (fun n ↦ (hmeas n).sub (hCLT.forall_aemeasurable n))
-  exact hsl.congr (fun n ↦ ae_of_all P fun ω ↦ by simp [t])
-    (ae_of_all Q fun ω ↦ add_zero (Z ω))
+  have hdist := limit_of_sub_tendstoInMeasure hCLT hmeas herror
+  exact ⟨herror, consistent_of_rootN_limit hdist, hdist⟩
 
 end Asymptotics
 

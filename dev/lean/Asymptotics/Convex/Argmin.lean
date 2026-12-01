@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Convex.Uniform
+public import Asymptotics.Basic.Limit
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 set_option linter.style.header false
@@ -20,12 +21,6 @@ open scoped ENNReal
 namespace Asymptotics
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- A sequence is eventually bounded in probability. -/
-@[expose] def BoundedInProbability {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) (X : ℕ → Ω → E) : Prop :=
-  ∀ η : ℝ≥0∞, 0 < η → ∃ R : ℝ, 0 ≤ R ∧
-    ∀ᶠ n in atTop, P {ω | R < ‖X n ω‖} < η
 
 /-- A comparison at the center and on one sphere excludes distant minimizers,
 by restricting the convex criterion to a line segment. -/

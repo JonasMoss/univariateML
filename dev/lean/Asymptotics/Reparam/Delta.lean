@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Basic.Model
+public import Asymptotics.Basic.Limit
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mathlib.Probability.Distributions.Gaussian.Fernique
@@ -15,6 +15,8 @@ open Set Filter Topology MeasureTheory
 open scoped ENNReal RealInnerProductSpace
 
 namespace Asymptotics.Reparam
+
+export Asymptotics (consistent_of_rootN_limit)
 
 theorem isMaxOn_iff {E F : Type*} {s : Set E} {t : Set F} {φ : E → F}
     (hmap : MapsTo φ s t) (hφ : SurjOn φ s t) {L : F → ℝ} {x : E} :
@@ -48,55 +50,6 @@ variable {Ω Ω' E F : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
   [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F] [BorelSpace F]
   {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ω'} [IsProbabilityMeasure Q]
 
-omit [NormedSpace ℝ E] in
-private theorem eventually_tail {X : ℕ → Ω → E} {Z : Ω' → E}
-    (h : TendstoInDistribution X atTop Z (fun _ ↦ P) Q) {η : ℝ≥0∞} (hη : 0 < η) :
-    ∃ r : ℝ, 0 ≤ r ∧ ∀ᶠ n in atTop, P {ω | r < ‖X n ω‖} < η := by
-  let C (n : ℕ) : Set E := {x | (n : ℝ) ≤ ‖x‖}
-  have hc (n : ℕ) : IsClosed (C n) := isClosed_le continuous_const continuous_norm
-  have hi : (⋂ n, C n) = ∅ := by
-    ext x
-    simp only [mem_iInter, mem_empty_iff_false, iff_false]
-    obtain ⟨n, hn⟩ := exists_nat_gt ‖x‖
-    exact fun hx ↦ (not_le_of_gt hn) (hx n)
-  have ht : Tendsto (fun n ↦ (Q.map Z) (C n)) atTop (𝓝 0) := by
-    have ht := tendsto_measure_iInter_atTop (μ := Q.map Z)
-      (fun n ↦ (hc n).measurableSet.nullMeasurableSet)
-      (show Antitone C from fun n m hnm x hx ↦
-        show (n : ℝ) ≤ ‖x‖ from (Nat.cast_le.mpr hnm).trans hx)
-      ⟨0, measure_ne_top _ _⟩
-    simpa [hi, Function.comp_def] using ht
-  obtain ⟨r, hr⟩ := (ht.eventually (Iio_mem_nhds hη)).exists
-  have hlim := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto h.tendsto (hc r)
-  refine ⟨r, Nat.cast_nonneg _, ?_⟩
-  have he := eventually_lt_of_limsup_lt (hlim.trans_lt hr)
-    (show atTop.IsBoundedUnder (· ≤ ·) (fun n ↦ (P.map (X n)) (C r)) from
-      ⟨⊤, Eventually.of_forall fun _ ↦ le_top⟩)
-  filter_upwards [he] with n hn
-  change (P.map (X n)) (C r) < η at hn
-  rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) (hc r).measurableSet] at hn
-  exact (measure_mono (show {ω | (r : ℝ) < ‖X n ω‖} ⊆ X n ⁻¹' C r from
-    fun _ hw ↦ (show (r : ℝ) < ‖X n _‖ from hw).le)).trans_lt hn
-
-theorem consistent_of_rootN_limit {m : EstimatorSequence Ω E} {x : E} {Z : Ω' → E}
-    (h : TendstoInDistribution (rootNError m.estimate x) atTop Z (fun _ ↦ P) Q) :
-    Consistent P m.estimate x := by
-  rw [Consistent, tendstoInMeasure_iff_norm]
-  intro ε hε
-  refine tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun _ ↦ ha.trans_le bot_le, ?_⟩
-  intro η hη
-  obtain ⟨r, _, hr⟩ := eventually_tail h hη
-  have hs : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ)) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [hr, hs.eventually (eventually_gt_atTop (r / ε))] with n hn hs
-  refine (measure_mono ?_).trans_lt hn
-  intro ω hw
-  change ε ≤ ‖m.estimate n ω - x‖ at hw
-  change r < ‖rootNError m.estimate x n ω‖
-  rw [rootNError, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-  exact ((div_lt_iff₀ hε).mp hs).trans_le
-    (mul_le_mul_of_nonneg_left hw (Real.sqrt_nonneg _))
-
 omit [MeasurableSpace F] [BorelSpace F] in
 theorem delta_remainder {m : EstimatorSequence Ω E} {x : E} {Z : Ω' → E}
     {φ : E → F} {D : E →L[ℝ] F} (hφ : HasFDerivAt φ D x)
@@ -110,7 +63,7 @@ theorem delta_remainder {m : EstimatorSequence Ω E} {x : E} {Z : Ω' → E}
   refine tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun _ ↦ ha.trans_le bot_le, ?_⟩
   intro η hη
   have hhalf : 0 < η / 2 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-  obtain ⟨r, hr, ht⟩ := eventually_tail h hhalf
+  obtain ⟨r, hr, ht⟩ := boundedInProbability_of_limit h (η / 2) hhalf
   have hc' : 0 < ε / (r + 1) := by positivity
   have he := (Asymptotics.isLittleO_iff.mp hφ.isLittleO) hc'
   obtain ⟨δ, hδ, hδ'⟩ := Metric.mem_nhds_iff.mp he

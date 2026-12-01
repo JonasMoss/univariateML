@@ -1,12 +1,12 @@
 module
 
 public import Asymptotics.Local.Likelihood
+public import Asymptotics.Basic.Argmax
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.Topology.Instances.EReal.Lemmas
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Topology.Maps.Proper.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 set_option linter.style.header false
@@ -361,17 +361,9 @@ sequences whose maximizer changes among ties. -/
 theorem consistent (hσ : σ ≠ 0) {μ : ℝ} (sample : IIDSample P (cauchyMeasure μ σ))
     (m : EstimatorSequence Ω ℝ)
     (hmax : Tendsto (fun n ↦ P {ω | ¬ IsMaxOn
-      (fun θ ↦ ∑ i ∈ Finset.range n, logDensity σ (sample.obs i ω) θ) univ
-        (m.estimate n ω)}) atTop (𝓝 0)) : Consistent P m.estimate μ := by
-  apply (waldCondition hσ μ).consistent EReal.isEmbedding_coe sample m
-    (slack := fun _ _ ↦ 0) (tendstoInMeasure_of_tendsto_ae
-      (fun _ ↦ aestronglyMeasurable_const) (ae_of_all _ fun _ ↦ tendsto_const_nhds))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-  intro ω hw hf
-  exact hw (by
-    simp only [empiricalMean, add_zero, smul_eq_mul]
-    exact mul_le_mul_of_nonneg_left (hf (mem_univ μ)) (by positivity))
+      (sampleLogLikelihood sample (logDensity σ) n ω) univ
+        (m.estimate n ω)}) atTop (𝓝 0)) : Consistent P m.estimate μ :=
+  (waldCondition hσ μ).consistent_of_isMaxOn EReal.isEmbedding_coe sample m (mem_univ μ) hmax
 
 private theorem integral_standardized (hσ : σ ≠ 0) (μ : ℝ) (F : ℝ → ℝ) :
     (∫ x, F ((x - μ) / (σ : ℝ)) ∂cauchyMeasure μ σ) =
@@ -517,63 +509,11 @@ theorem curvature_mean (hσ : σ ≠ 0) (μ : ℝ) :
   field_simp [Real.pi_ne_zero, (scale_pos hσ).ne']
   ring
 
-private theorem measurable_maximizer_on_unit_interval {D : Type*} [TopologicalSpace D]
-    [MeasurableSpace D] [OpensMeasurableSpace D] {F : D → ℝ → ℝ}
-    (hF : Continuous (fun z : D × ℝ ↦ F z.1 z.2)) :
-    ∃ a : D → ℝ, Measurable a ∧ ∀ d, a d ∈ Icc (-1 : ℝ) 1 ∧
-      IsMaxOn (F d) (Icc (-1 : ℝ) 1) (a d) := by
-  classical
-  let I := Icc (-1 : ℝ) 1
-  have hI : IsCompact I := isCompact_Icc
-  have hnon : I.Nonempty := ⟨0, by norm_num [I]⟩
-  have hslice (d : D) : Continuous (F d) := hF.comp (continuous_const.prodMk continuous_id)
-  let G (d : D) := {t ∈ I | IsMaxOn (F d) I t}
-  have hg (d : D) : IsClosed (G d) := by
-    have he : G d = I ∩ ⋂ t : I, {u | F d t ≤ F d u} := by
-      ext t
-      change (t ∈ I ∧ IsMaxOn (F d) I t) ↔ _
-      simp only [mem_inter_iff, mem_iInter, mem_ofPred_eq, isMaxOn_iff]
-      exact and_congr_right fun _ ↦ ⟨fun h u ↦ h u u.prop, fun h u hu ↦ h ⟨u, hu⟩⟩
-    rw [he]
-    exact isClosed_Icc.inter (isClosed_iInter fun _ ↦ isClosed_le continuous_const (hslice d))
-  have hgn (d : D) : (G d).Nonempty := by
-    obtain ⟨t, ht, hm⟩ := hI.exists_isMaxOn hnon (hslice d).continuousOn
-    exact ⟨t, ht, hm⟩
-  have hm (d : D) : ∃ t ∈ G d, IsMinOn id (G d) t :=
-    (hI.of_isClosed_subset (hg d) (fun _ ht ↦ ht.1)).exists_isMinOn
-      (hgn d) continuous_id.continuousOn
-  choose a ha hmin using hm
-  refine ⟨a, measurable_of_Iic fun c ↦ ?_, ha⟩
-  let : CompactSpace I := isCompact_iff_compactSpace.mp hI
-  let S : Set (D × I) := {z | IsMaxOn (F z.1) I z.2 ∧ (z.2 : ℝ) ≤ c}
-  have hS : IsClosed S := by
-    have he : S = (⋂ t : I, {z : D × I | F z.1 t ≤ F z.1 z.2}) ∩
-        {z : D × I | (z.2 : ℝ) ≤ c} := by
-      ext z
-      change (IsMaxOn (F z.1) I z.2 ∧ (z.2 : ℝ) ≤ c) ↔ _
-      simp only [mem_inter_iff, mem_iInter, mem_ofPred_eq, isMaxOn_iff]
-      exact and_congr_left fun _ ↦ ⟨fun h u ↦ h u u.prop, fun h u hu ↦ h ⟨u, hu⟩⟩
-    rw [he]
-    exact (isClosed_iInter fun t ↦ isClosed_le
-      (hF.comp (continuous_fst.prodMk continuous_const))
-      (hF.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)))).inter
-      (isClosed_le (continuous_subtype_val.comp continuous_snd) continuous_const)
-  have he : a ⁻¹' Iic c = Prod.fst '' S := by
-    ext d
-    constructor
-    · intro hd
-      exact ⟨(d, ⟨a d, (ha d).1⟩), ⟨(ha d).2, hd⟩, rfl⟩
-    · rintro ⟨⟨e, t⟩, ht, rfl⟩
-      have hle : a e ≤ (t : ℝ) := hmin e (show (t : ℝ) ∈ G e from ⟨t.prop, ht.1⟩)
-      exact hle.trans ht.2
-  rw [he]
-  exact (isClosedMap_fst_of_compactSpace S hS).measurableSet
-
 /-- A Borel measurable global maximizer exists for each finite data vector,
 including tied and constant data. -/
 theorem exists_measurable_argmax {n : ℕ} (hσ : σ ≠ 0) :
     ∃ a : (Fin n → ℝ) → ℝ, Measurable a ∧ ∀ x,
-      IsMaxOn (fun θ ↦ ∑ i, logDensity σ (x i) θ) univ (a x) := by
+      IsMaxOn (finLogLikelihood (logDensity σ) x) univ (a x) := by
   let R (x : Fin n → ℝ) := 1 + ∑ i, |x i|
   have hR : Continuous R := by unfold R; fun_prop
   have hr (x : Fin n → ℝ) : 0 < R x := by unfold R; positivity
@@ -581,7 +521,8 @@ theorem exists_measurable_argmax {n : ℕ} (hσ : σ ≠ 0) :
   have hf : Continuous (fun z : (Fin n → ℝ) × ℝ ↦ F z.1 z.2) := by
     unfold F logDensity
     fun_prop (disch := exact fun _ ↦ (q_pos _).ne')
-  obtain ⟨a, ham, ha⟩ := measurable_maximizer_on_unit_interval hf
+  obtain ⟨a, ham, ha⟩ := exists_measurable_argmax_on_compact isCompact_Icc
+    (show (Icc (-1 : ℝ) 1).Nonempty from ⟨0, by norm_num⟩) hf
   refine ⟨fun x ↦ R x * a x, hR.measurable.mul ham, ?_⟩
   intro x
   rw [isMaxOn_iff]
@@ -639,20 +580,9 @@ observations. -/
 theorem exists_measurable_mle (hσ : σ ≠ 0) {μ : ℝ}
     (sample : IIDSample P (cauchyMeasure μ σ)) :
     ∃ m : EstimatorSequence Ω ℝ, ∀ n, ∀ᵐ ω ∂P, IsMaxOn
-      (fun θ ↦ ∑ i ∈ Finset.range n, logDensity σ (sample.obs i ω) θ) univ
-        (m.estimate n ω) := by
-  classical
-  choose a ham ha using fun n : ℕ ↦ exists_measurable_argmax (n := n) hσ
-  let obs (i : ℕ) := (sample.law i).aemeasurable.mk (sample.obs i)
-  have hm (i : ℕ) : Measurable (obs i) := (sample.law i).aemeasurable.measurable_mk
-  refine ⟨⟨fun n ω ↦ a n (fun i ↦ obs i ω), fun n ↦ (ham n).comp
-    (Measurable.of_eval fun i : Fin n ↦ hm i)⟩, ?_⟩
-  intro n
-  have he : ∀ᵐ ω ∂P, ∀ i, sample.obs i ω = obs i ω :=
-    ae_all_iff.mpr fun i ↦ (sample.law i).aemeasurable.ae_eq_mk
-  filter_upwards [he] with ω hω
-  simp only [← Fin.sum_univ_eq_sum_range, hω]
-  exact ha n (fun i ↦ obs i ω)
+      (sampleLogLikelihood sample (logDensity σ) n ω) univ
+        (m.estimate n ω) :=
+  sample.exists_measurable_mle_of_fin fun n ↦ exists_measurable_argmax (n := n) hσ
 
 private def location (μ : ℝ) : InteriorPoint ℝ := ⟨univ, isOpen_univ, μ, mem_univ μ⟩
 
@@ -721,12 +651,11 @@ with variance (2σ²). -/
 theorem mle_limit (hσ : σ ≠ 0) {μ : ℝ}
     (sample : IIDSample P (cauchyMeasure μ σ)) (m : EstimatorSequence Ω ℝ)
     (hmax : Tendsto (fun n ↦ P {ω | ¬ IsMaxOn
-      (fun θ ↦ ∑ i ∈ Finset.range n, logDensity σ (sample.obs i ω) θ) univ
+      (sampleLogLikelihood sample (logDensity σ) n ω) univ
         (m.estimate n ω)}) atTop (𝓝 0)) :
     Consistent P m.estimate μ ∧
     TendstoInMeasure P (fun n ω ↦ rootNError m.estimate μ n ω -
-      (2 * (σ : ℝ) ^ 2) * ((Real.sqrt (n : ℝ))⁻¹ *
-        ∑ i ∈ Finset.range n, score σ (sample.obs i ω) μ)) atTop (fun _ ↦ 0) ∧
+      (2 * (σ : ℝ) ^ 2) * (normalizedScore sample (fun x ↦ score σ x μ) n ω)) atTop (fun _ ↦ 0) ∧
     TendstoInDistribution (rootNError m.estimate μ) atTop id (fun _ ↦ P)
       (gaussianReal 0 (2 * σ ^ 2)) := by
   let ν := cauchyMeasure μ σ
@@ -769,8 +698,8 @@ theorem mle_limit (hσ : σ ≠ 0) {μ : ℝ}
   rw [hmean] at hCLT
   let J := informationEquiv hσ
   have hCLT' : TendstoInDistribution
-      (fun (n : ℕ) ω ↦ J.symm ((Real.sqrt (n : ℝ))⁻¹ • ∑ i ∈ Finset.range n,
-        score σ (sample.obs i ω) μ)) atTop id (fun _ ↦ P) (gaussianReal 0 (2 * σ ^ 2)) :=
+      (fun n ω ↦ J.symm (normalizedScore sample (fun x ↦ score σ x μ) n ω))
+      atTop id (fun _ ↦ P) (gaussianReal 0 (2 * σ ^ 2)) :=
     hCLT.congr (fun n ↦ ae_of_all P fun ω ↦ by
       change (Real.sqrt (n : ℝ))⁻¹ * ((∑ i ∈ Finset.range n,
         c * score σ (sample.obs i ω) μ) - (n : ℝ) * 0) =
@@ -785,8 +714,17 @@ theorem mle_limit (hσ : σ ≠ 0) {μ : ℝ}
       -(J : ℝ →L[ℝ] ℝ) := by
     change (∫ x, scalarOperator (curvature σ x μ) ∂ν) = -scalarOperator (information σ)
     rw [scalarOperator.integral_comp_comm hcurv, curvature_mean hσ μ, map_neg]
-  have hcons := consistent hσ sample m hmax
-  obtain ⟨he, hl⟩ := (localLikelihood hσ μ).mle_limit sample m J hH hcons hmax hCLT'
+  let H : WaldLocalLikelihood (Q := gaussianReal 0 (2 * σ ^ 2))
+      sample (location μ) (logDensity σ) (fun x ↦ score σ x μ) J id :=
+    { consistent := fun m hm ↦ consistent hσ sample m hm.tendsto_failure_isMaxOn
+      gradient := score σ
+      hessian := curvatureOperator σ
+      score_eq := rfl
+      localLikelihood := localLikelihood hσ μ
+      mean_hessian := hH
+      score_limit := hCLT' }
+  obtain ⟨he, hcons, hl⟩ := H.mle_limit m (by
+    simpa [MaximizesInProbability, location] using hmax)
   exact ⟨hcons, he, hl⟩
 
 end Asymptotics.CauchyLocation
