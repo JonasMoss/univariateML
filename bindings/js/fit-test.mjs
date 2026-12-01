@@ -180,12 +180,18 @@ test('unit beta-prime fallback keeps the scalar search beyond the generic shape 
 });
 
 test('count fallback exposes per-fit certification',()=>{
- const r=m.fithyper(new Float64Array([0,0,0,5,5,5]),{k:5},{});
+ const limit=m.fithyper(new Float64Array([0,0,0,5,5,5]),{k:5},{});
+ assert.equal(limit.kind,'limit');
+ assert.equal(limit.model,'binom');
+ assert.equal(limit.certified,true);
+ assert.match(limit.error,/Use mlbinom/);
+ assert.ok(Number.isFinite(limit.limit_loglik));
+ assert.equal(limit.estimates.size,5);
+ const r=m.fithyper(new Float64Array([0,100001]),{},{});
  assert.equal(r.status,'Ok');
  assert.equal(r.error,undefined);
  assert.equal(r.certified,false);
  assert.ok(Number.isFinite(r.logLik));
- assert.equal(r.estimates.k,5);
  const f=m.fitModifier('binom',new Float64Array([1,2,2,3]),[],{size:5},'truncated',false,NaN,NaN,false,1e-10,200);
  assert.equal(f.status,'Ok');assert.equal(f.certified,true);
 });

@@ -24,10 +24,8 @@
 //   for every u > k (m + k) / mean(x), so doubling from the
 //   lower end reaches a certificate after finitely many steps.
 //
-// D is a compensated long-double sum of log1p of exact integer ratios. A
-// |D| within 64 long-double ulps of the summed term magnitudes is a tie
-// between adjacent maximisers, up to rounding; the smaller is returned with
-// status Tie.
+// The certified path encloses each ratio and uses exact products at an
+// overlap. The exploratory fallback uses compensated log1p sums.
 // Integers are exact in double precision only up to 2^53, so every count is
 // at most 2^53 - 1.
 
@@ -38,14 +36,17 @@
 #include "../../core/precision.hpp"
 
 #include "../../core/span.hpp"
+#include "certificate.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
 #include <limits>
+#include <optional>
 #include <vector>
 
 namespace cppunivariate {
@@ -61,7 +62,8 @@ enum class HyperStatus {
   InvalidInput,  // not whole numbers in [0, 2^53 - 1], k > N or m > N
   Infeasible,    // no admissible value gives all observations probability
   NumericalFailure, // finite grid exceeds budget or nonfinite likelihood
-  TooLarge       // the maximising N would exceed 2^53 - 1
+  TooLarge,      // the maximising N would exceed 2^53 - 1
+  Limit          // certified escape to the named Poisson or binomial face
 };
 
 struct HyperResult {
@@ -407,7 +409,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
       for(double size=c.max;size<c.max+16 && size<=hyper_detail::kMaxCount;++size) {
         const double lo=size+c.max-c.min;
         for(double nn=lo;nn<lo+128 && nn<=hyper_detail::kMaxCount;++nn) {
-          const auto seed=hyper_mle(x,size,nn,kNaN);
+          const auto seed=hyper_mle_search(x,size,nn,kNaN);
           r.iterations+=seed.iterations;
           if(std::isfinite(seed.logLik) && seed.logLik>value) {
             value=seed.logLik;r.stop_detail.candidates={{{seed.m,seed.N,seed.k},value,value}};
@@ -430,7 +432,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
     int work = 0;
     auto evaluate = [&](double size, double nn) {
       if (work >= hyper_detail::kGridBudget){r.stop_detail=discrete_budget(r.stop_detail);return false;}
-      const HyperResult f = hyper_mle(x, size, nn, kNaN);
+      const HyperResult f = hyper_mle_search(x, size, nn, kNaN);
       work += std::max(1, f.iterations);
       r.iterations = work;
       if(work >= hyper_detail::kGridBudget)r.stop_detail=discrete_budget(r.stop_detail);
@@ -567,7 +569,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
       double value=-kInf;
       const double lo=size+c.max-c.min;
       for(double nn=lo;nn<lo+256 && nn<=hyper_detail::kMaxCount;++nn) {
-        const auto seed=hyper_mle(x,size,nn,kNaN);r.iterations+=seed.iterations;
+        const auto seed=hyper_mle_search(x,size,nn,kNaN);r.iterations+=seed.iterations;
         if(std::isfinite(seed.logLik) && seed.logLik>value) {
           value=seed.logLik;r.stop_detail.candidates={{{held_k?seed.m:size,seed.N,held_k?size:seed.m},value,value}};
         }
@@ -588,7 +590,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
     int work = 0;
     bool face_tie = false;
     auto evaluate = [&](double nn) {
-      const HyperResult f = hyper_mle(x, size, nn, kNaN);
+      const HyperResult f = hyper_mle_search(x, size, nn, kNaN);
       work += std::max(1, f.iterations);
       if ((f.status != HyperStatus::Ok && f.status != HyperStatus::Tie &&
            f.status != HyperStatus::Unidentified) || !std::isfinite(f.logLik)) return false;
@@ -644,6 +646,11 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
     const CPPUNIV_EXTENDED_REAL width = static_cast<CPPUNIV_EXTENDED_REAL>(N) - 2 * c.max + c.min + 1;
     if (width <= 0) return r;
     r.status = HyperStatus::NumericalFailure;
+    if (c.min == c.max) {
+      r.m = c.max; r.k = c.max == 0 ? 0 : N; r.logLik = 0;
+      r.status = HyperStatus::Ok;
+      return r;
+    }
     const bool partial=width*(width+1)>hyper_detail::kGridBudget;
     CPPUNIV_EXTENDED_REAL best = -kInf;
     // The existing grid visits both orientations. Retain the two highest
@@ -711,7 +718,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
   // The hypergeometric mass is symmetric in m and k. Reuse the exact
   // bounded composition search when both population parameters are held.
   if (std::isnan(k) && !std::isnan(N) && !std::isnan(m)) {
-    HyperResult swapped = hyper_mle(x, m, N, kNaN);
+    HyperResult swapped = hyper_mle_search(x, m, N, kNaN);
     r = swapped;
     r.maximizers = {}; // Rebuild the set after restoring the public count order.
     r.m = m;
@@ -797,11 +804,300 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
   return r;
 }
 
+namespace hyper_detail {
+
+inline HyperResult new_fit(hyper_cert::Urn u, int work, double ll) {
+  return {static_cast<double>(u.N), static_cast<double>(u.m), static_cast<double>(u.k),
+          ll, NAN, work, HyperStatus::Ok};
+}
+
+inline double fit_loglik(const Counts& c, hyper_cert::Urn u) {
+  Sum loglik;
+  for (std::size_t j = 0; j < c.value.size(); ++j)
+    loglik.add(c.count[j] * hyper_log_pmf(c.value[j], u.N, u.m, u.k));
+  return static_cast<double>(loglik.value());
+}
+
+inline std::optional<HyperResult> finite_fit(const Counts& c, hyper_cert::Scan& scan,
+                                            bool reflect, bool transpose) {
+  if (scan.capacity || scan.winners.empty()) return {};
+  auto& winners = scan.winners;
+  const auto size = winners.size();
+  for (std::size_t j = 0; j < size; ++j) {
+    auto u = winners[j];
+    std::swap(u.m, u.k);
+    if (transpose) winners[j] = u;
+    if (reflect && u.m != u.k) winners.push_back(u);
+  }
+  if (winners.size() > 12) return {};
+  std::sort(winners.begin(), winners.end());
+  const double ll = fit_loglik(c, winners.front());
+  if (!std::isfinite(ll)) return {};
+  auto result = new_fit(winners.front(), scan.work, ll);
+  result.unique = winners.size() == 1;
+  if (result.unique) return result;
+  auto& set = result.maximizers;
+  set.dimension = 3;
+  std::array<Point, 4> points;
+  for (std::size_t offset = 0; offset < winners.size(); offset += points.size()) {
+    const auto length = std::min(points.size(), winners.size() - offset);
+    for (std::size_t j = 0; j < length; ++j) {
+      const auto& u = winners[offset + j];
+      points[j] = {{{static_cast<double>(u.m), static_cast<double>(u.N),
+                     static_cast<double>(u.k)}}, {}};
+    }
+    if (set.add_points({points.data(), length}) != MaxsetStatus::Ok) return {};
+  }
+  return result;
+}
+
+inline std::optional<HyperResult> saturation(const hyper_cert::Sample& sample,
+                                             double k, double N, double m) {
+  const auto& x = sample.value;
+  if (x.size() != 2 || x[1] - x[0] != 1 || !sample.n || sample.n > hyper_cert::max_count)
+    return {};
+  const auto z = sample.frequency[0], o = sample.frequency[1];
+  const double ll = z * std::log(static_cast<double>(z) / sample.n) +
+                    o * std::log(static_cast<double>(o) / sample.n);
+  const bool free_N = std::isnan(N), free_m = std::isnan(m), free_k = std::isnan(k);
+  if (x[0] == 0) {
+    const auto g = std::gcd(o, z);
+    const auto numerator = o / g, denominator = sample.n / g;
+    if (free_N && free_m && free_k) {
+      auto result = new_fit({denominator, 1, numerator}, 0, ll);
+      result.unique = false;
+      result.tie = 1; // the tied binomial size
+      auto& set = result.maximizers;
+      set.dimension = 3;
+      const auto positive = interval(1, maxset_count, true, true, true);
+      for (const std::uint8_t driver : {0, 2}) {
+        Relation ray;
+        ray.form = RelationForm::CountRatio;
+        ray.driver = driver;
+        ray.dependent = 1;
+        ray.axes = {positive, positive, positive};
+        ray.axes[2 - driver] = fixed(1, true);
+        ray.level.numerator = numerator;
+        ray.level.denominator = denominator;
+        if (set.add_relation(ray) != MaxsetStatus::Ok) return {};
+      }
+      return result;
+    }
+    if (!free_N && free_m && free_k) {
+      const auto population = static_cast<std::uint64_t>(N);
+      if (population % denominator) return {};
+      const auto other = (population / denominator) * numerator;
+      auto result = new_fit({population, 1, other}, 0, ll);
+      if (other == 1) return result;
+      const std::array<Point, 2> points{{{{{1, N, static_cast<double>(other)}}, {}},
+                                         {{{static_cast<double>(other), N, 1}}, {}}}};
+      result.unique = false;
+      result.maximizers.dimension = 3;
+      if (result.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok)
+        return {};
+      return result;
+    }
+    if (free_N && (free_m != free_k)) {
+      const auto held = static_cast<std::uint64_t>(free_m ? k : m);
+      if (held == 1 || held % numerator ||
+          held / numerator > hyper_cert::max_count / denominator) return {};
+      const auto population = (held / numerator) * denominator;
+      return new_fit({population, free_m ? 1 : held, free_m ? held : 1}, 0, ll);
+    }
+    return {};
+  }
+  // With positive lower endpoint the support forces N-1 as the larger
+  // design. The observed lower-cell share must be exactly x[1] / N.
+  const auto g = std::gcd(z, sample.n), denominator = z / g;
+  if (x[1] % denominator || x[1] / denominator > hyper_cert::max_count / (sample.n / g))
+    return {};
+  const auto population = (x[1] / denominator) * (sample.n / g);
+  if (population <= x[1]) return {};
+  auto result = new_fit({population, x[1], population - 1}, 0, ll);
+  std::array<Point, 2> points;
+  const double small = result.m, large = result.k;
+  std::size_t length = 0;
+  for (const double first : {small, large}) {
+    const double second = first == small ? large : small;
+    if ((!free_N && N != result.N) || (!free_m && m != first) || (!free_k && k != second))
+      continue;
+    if (length && first == second) break;
+    points[length++] = {{{first, result.N, second}}, {}};
+  }
+  if (!length) return {};
+  result.m = points[0].estimate.values[0];
+  result.k = points[0].estimate.values[2];
+  result.unique = length == 1;
+  if (!result.unique) {
+    result.maximizers.dimension = 3;
+    if (result.maximizers.add_points({points.data(), length}) != MaxsetStatus::Ok) return {};
+  }
+  return result;
+}
+
+inline std::optional<HyperResult> exact_fit(const Counts& c, double k, double N, double m) {
+  const bool free_N = std::isnan(N), free_m = std::isnan(m), free_k = std::isnan(k);
+  const int free = int(free_N) + int(free_m) + int(free_k);
+  if (free == 0 || c.h > kMaxCount || (!free_m && m < c.max) || (!free_k && k < c.max) ||
+      (!free_N && (c.max > N || (!free_m && m > N) || (!free_k && k > N)))) return {};
+  const hyper_cert::Sample x(c.value, c.count, c.h);
+  if (free >= 2)
+    if (auto fit = saturation(x, k, N, m)) return fit;
+  hyper_cert::Scan scan(x);
+  const auto lo = x.value.front(), hi = x.value.back();
+  if (free == 1) {
+    if ((!free_m && m == 0) || (!free_k && k == 0) || hi == 0) return {};
+    const bool transpose = free_k;
+    hyper_cert::Urn u{free_N ? 0 : static_cast<std::uint64_t>(N),
+                     free_m || transpose ? 0 : static_cast<std::uint64_t>(m),
+                     static_cast<std::uint64_t>(transpose ? m : k)};
+    bool tied;
+    if (free_N) {
+      const auto lower = u.m + u.k - lo;
+      if (lower > hyper_cert::max_count) return {};
+      auto upper = lower;
+      for (std::uint64_t step = 1; ; step *= 2) {
+        u.N = std::min(lower + step, hyper_cert::max_count + 1);
+        const int sign = scan.adjacent(u, true);
+        if (sign == hyper_cert::undecided) return {};
+        if (sign <= 0) {
+          upper = u.N;
+          if (upper > hyper_cert::max_count) {
+            if (sign == 0) return {};
+            --upper;
+          }
+          break;
+        }
+        if (u.N > hyper_cert::max_count) return {};
+      }
+      if (!scan.peak(u, true, lower, upper, tied)) return {};
+    } else {
+      const auto upper = u.N - u.k + lo;
+      if (hi > upper || !scan.peak(u, false, hi, upper, tied)) return {};
+    }
+    const auto upper_tie = free_N ? u.N + 1 : u.m + 1;
+    if (transpose) std::swap(u.m, u.k);
+    const double ll = fit_loglik(c, u);
+    if (!std::isfinite(ll)) return {};
+    auto fit = new_fit(u, scan.adjacent_evaluations, ll);
+    if (tied) {
+      fit.status = HyperStatus::Tie;
+      fit.unique = false;
+      fit.tie = static_cast<double>(upper_tie);
+      auto next = u;
+      if (free_N) ++next.N;
+      if (free_m) ++next.m;
+      if (free_k) ++next.k;
+      std::array<Point, 2> points{{{{{fit.m, fit.N, fit.k}}, {}},
+          {{{static_cast<double>(next.m), static_cast<double>(next.N), static_cast<double>(next.k)}}, {}}}};
+      fit.maximizers.dimension = 3;
+      if (fit.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok) return {};
+    }
+    return fit;
+  }
+  if (lo == hi) return {}; // the existing support calculation handles all atoms
+  if (!free_N) {
+    const auto nn = static_cast<std::uint64_t>(N);
+    for (auto s = hi; 2 * s <= nn + lo; ++s)
+      if (!scan.profile(nn, s, true)) return {};
+    return finite_fit(c, scan, true, false);
+  }
+  if (!x.exact_total) return {};
+  const auto escape = [&](const hyper_cert::Height& face) -> HyperResult {
+    auto fit = new_fit({}, scan.work, NAN);
+    const bool binomial = face.kind == hyper_cert::Kind::Binomial;
+    const double mean = static_cast<double>(x.total) / x.n, size = face.urn.k;
+    const auto trials = x.n * face.urn.k;
+    const double p = binomial ? static_cast<double>(x.total) / trials : 0;
+    const double q = binomial ? static_cast<double>(trials - x.total) / trials : 0;
+    double ll = 0;
+    for (std::size_t j = 0; j < c.value.size(); ++j)
+      ll += c.count[j] * (binomial ? lbinom_raw(c.value[j], size, p, q)
+          : c.value[j] * std::log(mean) - mean - std::lgamma(c.value[j] + 1));
+    fit.status = HyperStatus::Limit;
+    fit.N = fit.k = fit.m = NAN;
+    fit.tie = size;
+    fit.stop_detail = discrete_face(binomial ? StopModel::Binom : StopModel::Pois,
+        binomial ? std::vector<double>{size, p} : std::vector<double>{mean}, ll);
+    if (scan.charge(hi)) {
+      hyper_cert::Bounds factorial, shift;
+      std::uint64_t end = 1;
+      for (std::size_t j = 0; j < x.value.size(); ++j) {
+        while (end < x.value[j])
+          factorial = hyper_cert::add(factorial, scan.log_integer(++end));
+        shift = hyper_cert::add(shift, hyper_cert::scale(factorial, c.count[j]));
+      }
+      const auto loglik = hyper_cert::sub(face.log, shift);
+      fit.stop_detail.loglik_lower = loglik.lo;
+      fit.stop_detail.loglik_upper = loglik.hi;
+    }
+    if (scan.have_best) {
+      const auto& u = scan.best.urn;
+      const double witness = fit_loglik(c, u);
+      const double mark = static_cast<double>(free_k && !free_m ? u.k : u.m);
+      const double draw = static_cast<double>(free_k && !free_m ? u.m : u.k);
+      fit.stop_detail.candidates.push_back({{mark, static_cast<double>(u.N), draw}, witness, witness});
+    }
+    return fit;
+  };
+  if (free_N && (free == 3 || (free_m ? k : m) == hi) &&
+      hyper_cert::binomial_histogram(scan)) {
+    hyper_cert::Height face{hyper_cert::Kind::Binomial, {0, 0, hi}, {}};
+    if (scan.height(face)) return escape(face);
+    return {};
+  }
+  if (free == 2) {
+    const auto size = static_cast<std::uint64_t>(free_m ? k : m);
+    if (size == 1) return {}; // the existing held Bernoulli relation
+    hyper_cert::Height face{hyper_cert::Kind::Binomial, {0, 0, size}, {}};
+    if (!scan.height(face) || !hyper_cert::slice(scan, face, face, false)) return {};
+    if (!scan.have_best) return escape(face);
+    const auto sign = scan.compare(scan.best, face);
+    if (sign == hyper_cert::undecided) return {};
+    if (sign < 0) return escape(face);
+    return finite_fit(c, scan, false, free_k);
+  }
+  const auto poisson = scan.poisson();
+  const auto corner = hyper_cert::poisson_corner(x);
+  hyper_cert::Height face = corner ? poisson : hyper_cert::Height{};
+  for (auto s = hi; s <= hyper_cert::max_count; ++s) {
+    if (s != hi && (s == corner || hyper_cert::past_designs(x, poisson, face, s) ||
+        (scan.have_best && hyper_cert::past_designs(x, poisson, scan.best, s)))) {
+      if (!scan.have_best) return escape(face);
+      const int sign = scan.compare(scan.best, face);
+      if (sign == hyper_cert::undecided) return {};
+      if (sign < 0) return escape(face);
+      return finite_fit(c, scan, true, false);
+    }
+    hyper_cert::Height current{hyper_cert::Kind::Binomial, {0, 0, s}, {}};
+    if (!scan.height(current)) return {};
+    const auto relation = corner ? -1 : s == hi ? 1 : scan.compare(current, face);
+    if (relation == hyper_cert::undecided) return {};
+    if (relation > 0) face = current;
+    const auto& target = relation == 0 ? current : face;
+    if (!hyper_cert::slice(scan, current, target, true)) return {};
+  }
+  return {};
+}
+
+} // namespace hyper_detail
+
 inline HyperResult hyper_mle(span x, double k, double N, double m) {
-  auto out=hyper_mle_search(x, k, N, m);
+  const int free_counts = int(std::isnan(k)) + int(std::isnan(N)) + int(std::isnan(m));
+  const bool valid = free_counts > 0 && !x.empty() &&
+      std::all_of(x.begin(), x.end(), hyper_detail::is_count) &&
+      (std::isnan(k) || hyper_detail::is_count(k)) &&
+      (std::isnan(N) || hyper_detail::is_count(N)) &&
+      (std::isnan(m) || hyper_detail::is_count(m));
+  const auto proof = valid ? hyper_detail::exact_fit(hyper_detail::tabulate(x), k, N, m)
+                           : std::optional<HyperResult>{};
+  auto out = proof ? *proof : hyper_mle_search(x, k, N, m);
+  if (!proof && (out.status == HyperStatus::Ok || out.status == HyperStatus::Tie) &&
+      free_counts > 0 && out.iterations > 0 && out.logLik != 0)
+    out.certified = false;
   out.singleton_proved=false;
-  if(out.status==HyperStatus::FaceUnresolved || out.status==HyperStatus::FaceTie ||
-     out.status==HyperStatus::NumericalFailure) {
+  if(!proof && (out.status==HyperStatus::FaceUnresolved || out.status==HyperStatus::FaceTie ||
+     out.status==HyperStatus::NumericalFailure)) {
     for(const auto& candidate:out.stop_detail.candidates) {
       if(candidate.model!=StopModel::None || candidate.coef.size()!=3 || !std::isfinite(candidate.loglik_lower))continue;
       if(out.certified || candidate.loglik_lower>out.logLik) {
@@ -813,14 +1109,14 @@ inline HyperResult hyper_mle(span x, double k, double N, double m) {
     }
     if(!out.certified)out.status=HyperStatus::Ok;
   }
-  if (out.status == HyperStatus::Tie) {
+  if (!proof && out.status == HyperStatus::Tie) {
     // Scalar unimodality makes exact adjacent equality a two-point maximum.
     out.uniqueness_known = out.tie <= hyper_detail::kMaxCount &&
         hyper_detail::exact_adjacent_tie(x, out.tie, out, std::isnan(N), std::isnan(k));
-    if (out.uniqueness_known) out.unique = false;
+    if (out.uniqueness_known) { out.unique = false; out.certified = true; }
   }
-  hyper_detail::mark_exact_ties(x, k, N, m, out);
-  if (out.uniqueness_known && (!out.unique || out.status == HyperStatus::Tie ||
+  if (!proof) hyper_detail::mark_exact_ties(x, k, N, m, out);
+  if (!proof && out.uniqueness_known && (!out.unique || out.status == HyperStatus::Tie ||
                               out.status == HyperStatus::Unidentified) &&
       (out.status == HyperStatus::Ok || out.status == HyperStatus::Tie ||
        out.status == HyperStatus::Unidentified)) {
@@ -890,15 +1186,16 @@ inline HyperResult hyper_mle(span x, double k, double N, double m) {
       if (set.slice(holds) != MaxsetStatus::Ok) {
         set = {};
         out.uniqueness_known = false;
-      } else if (set.singleton()) {
-        set = {};
-        out.unique = true;
-        out.singleton_proved = true;
-        out.status = HyperStatus::Ok;
       }
     }
   }
-  const int free_counts=int(std::isnan(k))+int(std::isnan(N))+int(std::isnan(m));
+  if ((proof && out.unique && out.status == HyperStatus::Ok) ||
+      (out.maximizers.size && out.maximizers.singleton())) {
+    out.maximizers = {};
+    out.unique = true;
+    out.singleton_proved = true;
+    out.status = HyperStatus::Ok;
+  }
   if (out.status==HyperStatus::Ok && out.certified && out.unique) {
     // A deterministic sample identifies a singleton when its forced
     // support point and the holds pin both free counts.
@@ -939,6 +1236,7 @@ inline FitOutcome outcome(const HyperResult& r) {
     case HyperStatus::AllZero: return FitOutcome::limit();
     case HyperStatus::BothFree: return FitOutcome::failure(OutcomeReason::Unsupported);
     case HyperStatus::FaceUnresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
+    case HyperStatus::Limit: return FitOutcome::limit();
     case HyperStatus::FaceTie: return comparison_outcome_of(r);
     case HyperStatus::InvalidInput: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case HyperStatus::Infeasible: return FitOutcome::failure(OutcomeReason::InvalidInput);

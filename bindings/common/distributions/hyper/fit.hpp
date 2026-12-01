@@ -52,6 +52,10 @@ inline FitResult fit_hyper(cppunivariate::span x, Held m_arg = {}, Held N_arg = 
 
   const std::string estimated = !k.supplied ? "k" : (!N.supplied ? "N" : "m");
   switch (res.status) {
+    case cppunivariate::HyperStatus::Limit:
+      if (res.stop_detail.limit_model == cppunivariate::StopModel::Pois)
+        return done(stopped_fail("The Poisson limit strictly exceeds every finite urn. Use mlpois."));
+      return done(stopped_fail("The binomial limit strictly exceeds every finite urn. Use mlbinom(x, size = %s).", whole(res.tie)));
     case cppunivariate::HyperStatus::FaceUnresolved:
       if (!N.supplied && !m.supplied && !k.supplied)
         return done(res.tie == 0 ? stopped_fail("No finite maximum was found in the exploratory search; a larger finite maximum is not excluded. The Poisson face may dominate; use mlpois for the limit model.") :
