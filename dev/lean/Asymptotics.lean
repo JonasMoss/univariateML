@@ -68,6 +68,7 @@ public import Asymptotics.Threshold.Extreme
 public import Asymptotics.Threshold.Exponential
 public import Asymptotics.Threshold.ParetoPower
 public import Asymptotics.Threshold.Uniform
+public import Asymptotics.Families.GenGamma
 
 public section
 
