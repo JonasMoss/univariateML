@@ -104,36 +104,36 @@ limit models, Lean).
 Pointwise limits say nothing about $\sup_\theta\lvert P_\theta(\theta\in C_n)-(1-\alpha)\rvert$. The closure
 geometry is exactly what decides uniformity.
 
-14. **Drifting-parameter limits per face.** Andrews, Cheng and Guggenberger (2020, "generic results for establishing
+11. **Drifting-parameter limits per face.** Andrews, Cheng and Guggenberger (2020, "generic results for establishing
     asymptotic size"): asymptotic size is the worst limit over sequences $\theta_n$, and near a face these are
     indexed by a local parameter $h$ (distance to the face times $\sqrt n$, in $[0,\infty]^k$). Each atlas face
     gives one family of limit experiments; asymptotic size is $\sup_h$ of the limiting coverage. Size-corrected or
     hybrid critical values (Andrews and Cheng 2012, identification strength) repair Wald and LR near faces and near
     singular points (skew-normal $\alpha\to0$, where the rate changes).
-15. **Interior compacts.** On compact $K$ inside the interior, Wald and LR are uniform when the pointwise theorems
+12. **Interior compacts.** On compact $K$ inside the interior, Wald and LR are uniform when the pointwise theorems
     hold along every convergent sequence $\theta_n\to\theta\in K$ (equivalently, locally uniform LAN plus a uniform
     CLT). Lean target: restate the regular theorems along sequences; needs a triangular-array (Lindeberg) CLT or
     Berry-Esseen, neither in pinned Mathlib (checked 2026-12-01).
-16. **Free uniformity from equivariance.** For location-scale families Wald and LR coverage does not depend on
+13. **Free uniformity from equivariance.** For location-scale families Wald and LR coverage does not depend on
     $(\mu,\sigma)$ at all (pivots), so uniformity reduces to the shape parameters only; for log-location-scale
     families likewise. A per-family statement of which coordinates coverage can depend on.
-17. **Lattice families.** Brown, Cai and DasGupta (2001): binomial Wald coverage oscillates and is not uniformly
+14. **Lattice families.** Brown, Cai and DasGupta (2001): binomial Wald coverage oscillates and is not uniformly
     valid near $p\in\{0,1\}$; Wilson and LR are much better, Clopper-Pearson is uniformly conservative. The same
     question for Poisson, negative binomial, zeta, CMP: which intervals are uniformly valid on the whole parameter
     space, and the worst coverage as a function of $n$.
-18. **Bootstrap and subsampling uniformity** (Romano and Shaikh 2012): subsampling is uniformly valid under conditions
+15. **Bootstrap and subsampling uniformity** (Romano and Shaikh 2012): subsampling is uniformly valid under conditions
     that pointwise validity misses; check them per local type.
-19. **Impossibility results.** Post-selection (Leeb and Pötscher): selecting between a family and its limit model
+16. **Impossibility results.** Post-selection (Leeb and Pötscher): selecting between a family and its limit model
     (t versus normal, NIG versus its faces) and then reporting the selected model's interval cannot be uniformly
     valid. Relevant because the package's model selection and escape reporting are exactly such a selection.
 
 ## Other
 
-20. **Jeffreys / Firth penalty as an existence fix.** Does the Jeffreys-penalized
+17. **Jeffreys / Firth penalty as an existence fix.** Does the Jeffreys-penalized
     likelihood close every escape (known for t df)? An atlas column.
-21. **Efron curvature** per family: zero for exponential families, $5/2$ for Cauchy
+18. **Efron curvature** per family: zero for exponential families, $5/2$ for Cauchy
     location; a scalar summary of how far from exponential each family is.
-22. **Goodness of fit with estimated parameters.** Pivotal null for location-scale
+19. **Goodness of fit with estimated parameters.** Pivotal null for location-scale
     families; parametric bootstrap otherwise (Babu and Rao 2004).
 
 Bayesian (Bernstein-von Mises) stays out of scope.
@@ -146,5 +146,5 @@ its written asymptotics. Item 1 can go earlier: it needs only the atlas.
 ## Verification
 
 Per item: simulation of coverage or escape frequencies against the prediction, a
-written derivation, Lean where cheap (items 1, 4 and the regular half of 6 are
+written derivation, Lean where cheap (items 1, 4, 12 and the regular half of 6 are
 candidates).
