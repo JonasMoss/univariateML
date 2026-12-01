@@ -113,7 +113,9 @@ geometry is exactly what decides uniformity.
 12. **Interior compacts.** On compact $K$ inside the interior, Wald and LR are uniform when the pointwise theorems
     hold along every convergent sequence $\theta_n\to\theta\in K$ (equivalently, locally uniform LAN plus a uniform
     CLT). Lean target: restate the regular theorems along sequences; needs a triangular-array (Lindeberg) CLT or
-    Berry-Esseen, neither in pinned Mathlib (checked 2026-12-01).
+    Berry-Esseen, neither in pinned Mathlib (checked 2026-12-01). Lindeberg is a small module on top of Mathlib's
+    characteristic-function CLT (row-i.i.d. suffices here: local moment bounds give the Lindeberg condition).
+    Le Cam's third lemma covers only $\theta_n=\theta+h/\sqrt n$, not arbitrary $\theta_n\to\theta$.
 13. **Free uniformity from equivariance.** For location-scale families Wald and LR coverage does not depend on
     $(\mu,\sigma)$ at all (pivots), so uniformity reduces to the shape parameters only; for log-location-scale
     families likewise. A per-family statement of which coordinates coverage can depend on.
