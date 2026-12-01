@@ -20,6 +20,13 @@ public import Asymptotics.Reparam.Delta
 public import Asymptotics.Wald.Consistency
 public import Asymptotics.Families.CauchyLocation
 public import Asymptotics.Families.InvGauss
+public import Asymptotics.Families.Beta
+public import Asymptotics.LocScale.Model
+public import Asymptotics.LocScale.Taylor
+public import Asymptotics.Families.Logistic
+public import Asymptotics.Wald.Blocks
+public import Asymptotics.Wald.BlocksEnvelope
+public import Asymptotics.Families.CauchyLocScale
 
 public section
 
