@@ -119,8 +119,10 @@ geometry is exactly what decides uniformity.
 13. **Free uniformity from equivariance.** For location-scale families Wald and LR coverage does not depend on
     $(\mu,\sigma)$ at all (pivots), so uniformity reduces to the shape parameters only; for log-location-scale
     families likewise. A per-family statement of which coordinates coverage can depend on.
-14. **Lattice families.** Brown, Cai and DasGupta (2001): binomial Wald coverage oscillates and is not uniformly
-    valid near $p\in\{0,1\}$; Wilson and LR are much better, Clopper-Pearson is uniformly conservative. The same
+14. **Lattice families.** Binomial Wald coverage is poor near $p\in\{0,1\}$ and oscillates in $p$ and $n$: known
+    since at least Ghosh (1979) and Blyth and Still (1983), Vollset (1993), Agresti and Coull (1998); Brown, Cai and
+    DasGupta (2001) is the systematic account (poor coverage even for large $n$ and central $p$, "lucky" and
+    "unlucky" $n$). Wilson (1927) and LR are much better, Clopper-Pearson (1934) is uniformly conservative. The same
     question for Poisson, negative binomial, zeta, CMP: which intervals are uniformly valid on the whole parameter
     space, and the worst coverage as a function of $n$.
 15. **Bootstrap and subsampling uniformity** (Romano and Shaikh 2012): subsampling is uniformly valid under conditions
