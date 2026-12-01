@@ -35,6 +35,19 @@ limit models, Lean).
    wrong there. The intersection graph of ~100 families is computable from the
    parametrizations and the limit models.
 
+## Variance estimation
+
+5a. **Consistency of the variance estimate.** Plug-in $I(\hat\theta)^{-1}$: in probability
+    from consistency and continuity of $I$ (continuous mapping), almost surely when the MLE is
+    strongly consistent (Wald gives a.s.). Observed information $-n^{-1}\ddot\ell_n(\hat\theta)$:
+    needs a uniform LLN for $\ddot\ell$ near $\theta_0$ (a local envelope). Sandwich under
+    misspecification: the same plus moments of $F$. Fails at singular and boundary points
+    ($I(\theta_0)$ singular, the estimate blows up) and is undefined for nonregular support.
+    Distinguish the asymptotic variance from $\lim n\,\mathrm{Var}(\hat\theta_n)$: the MLE may
+    have no finite moments, or fail to exist with positive probability. Observed versus
+    expected (Efron and Hinkley 1978). Lean: the plug-in statement is cheap and a natural
+    next theorem for the Asymptotics library.
+
 ## Bootstrap
 
 6. **Bootstrap validity card per local type.** Regular: consistent (parametric
