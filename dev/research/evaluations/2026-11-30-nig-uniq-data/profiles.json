@@ -1,0 +1,26 @@
+{
+  "None": {
+    "cases": 144,
+    "highest_count": 1,
+    "multiple_maxima_examples": []
+  },
+  "0.0": {
+    "cases": 144,
+    "highest_count": 1,
+    "multiple_maxima_examples": []
+  },
+  "0.3": {
+    "cases": 144,
+    "highest_count": 1,
+    "multiple_maxima_examples": []
+  },
+  "2.0": {
+    "cases": 144,
+    "highest_count": 1,
+    "multiple_maxima_examples": []
+  },
+  "beta_zero_location_free": {
+    "converged_starts": 48,
+    "largest_gain_over_center_grid": 0.002810737231026428
+  }
+}
