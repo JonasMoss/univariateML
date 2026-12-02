@@ -85,6 +85,7 @@ public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
 public import Asymptotics.Face.NBinom
+public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Uniform.LRExpFamily
 public import Asymptotics.Inference.Variance
 public import Asymptotics.Inference.Wilks
