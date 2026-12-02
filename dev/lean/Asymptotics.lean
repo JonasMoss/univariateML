@@ -88,6 +88,12 @@ public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
 public import Asymptotics.Special.Binet
+public import Asymptotics.Vendor.KolmogorovChentsov
+public import Asymptotics.Chaining.FourthMoment
+public import Asymptotics.Chaining.Equicontinuity
+public import Asymptotics.Chaining.Local
+public import Asymptotics.Chaining.NormalLocation
+public import Asymptotics.Chaining.Homeomorphism
 public import Asymptotics.Face.StudentT
 public import Asymptotics.Face.StudentTSecond
 public import Asymptotics.Face.StudentTClosure
