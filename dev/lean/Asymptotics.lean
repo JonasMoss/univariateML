@@ -96,6 +96,7 @@ public import Asymptotics.Chaining.NormalLocation
 public import Asymptotics.Chaining.Homeomorphism
 public import Asymptotics.Threshold.JumpReduction
 public import Asymptotics.Threshold.JumpJoint
+public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
