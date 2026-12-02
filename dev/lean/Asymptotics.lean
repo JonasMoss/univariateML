@@ -103,6 +103,12 @@ public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
 public import Asymptotics.Endpoint.RareWindowMixed
 public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Monotone.Crossings
+public import Asymptotics.Monotone.PowerBeta
+public import Asymptotics.Monotone.JumpScale
+public import Asymptotics.Equivariance.Affine
+public import Asymptotics.Equivariance.LocationScale
+public import Asymptotics.Equivariance.PowerBeta
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
