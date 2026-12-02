@@ -106,6 +106,8 @@ public import Asymptotics.Singular.SkewNormalRegularity
 public import Asymptotics.Singular.SkewNormalExpectation
 public import Asymptotics.Singular.SkewNormalConsistency
 public import Asymptotics.Singular.SkewNormalLimit
+public import Asymptotics.Chaining.ShellWilks
+public import Asymptotics.Singular.SkewNormalLR
 public import Asymptotics.Face.StudentT
 public import Asymptotics.Face.StudentTSecond
 public import Asymptotics.Face.StudentTClosure
