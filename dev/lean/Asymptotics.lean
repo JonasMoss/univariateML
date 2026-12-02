@@ -102,6 +102,12 @@ public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
 public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Endpoint.Triang
+public import Asymptotics.Endpoint.TriangBounds
+public import Asymptotics.Endpoint.TriangCDF
+public import Asymptotics.Endpoint.TriangCharacteristic
+public import Asymptotics.Endpoint.TriangFit
+public import Asymptotics.Endpoint.TriangLimit
 public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
