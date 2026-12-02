@@ -130,6 +130,7 @@ public import Asymptotics.Singular.SkewNormalLR
 public import Asymptotics.Face.StudentT
 public import Asymptotics.Face.StudentTSecond
 public import Asymptotics.Face.StudentTClosure
+public import Asymptotics.Face.StudentTUnconditional
 public import Asymptotics.Uniform.LRExpFamily
 public import Asymptotics.Inference.Variance
 public import Asymptotics.Inference.Wilks
