@@ -85,6 +85,7 @@ public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
 public import Asymptotics.Face.NBinom
+public import Asymptotics.Uniform.LRExpFamily
 
 public section
 
