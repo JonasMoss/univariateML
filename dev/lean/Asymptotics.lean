@@ -114,6 +114,9 @@ public import Asymptotics.Confine.Blocks
 public import Asymptotics.Confine.SkewNormal
 public import Asymptotics.Confine.GPD
 public import Asymptotics.Edge.General
+public import Asymptotics.Lattice.Atom
+public import Asymptotics.Lattice.RareCount
+public import Asymptotics.Lattice.ExactInterval
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
