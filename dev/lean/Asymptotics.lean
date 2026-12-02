@@ -86,6 +86,11 @@ public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
+public import Asymptotics.Vendor.BinetReal
+public import Asymptotics.Special.Binet
+public import Asymptotics.Face.StudentT
+public import Asymptotics.Face.StudentTSecond
+public import Asymptotics.Face.StudentTClosure
 public import Asymptotics.Uniform.LRExpFamily
 public import Asymptotics.Inference.Variance
 public import Asymptotics.Inference.Wilks
