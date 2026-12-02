@@ -192,3 +192,23 @@ geometry/infrastructure respectively, not wall-clock estimates.
   applicable. Discrete atoms stay dominated by counting measure.
 - Exact finite-n optimizer decisions and uncertified numerical fallback
   need their own transfer theorem, particularly for near-face comparisons.
+
+## TASK-639 update (2026-12-02)
+
+The affine held-slice theorem and its reported-coordinate and observation-map
+instances are in `dev/lean/Asymptotics/ExpFamily/Held/Basic.lean`: 22 additional
+interior held rows are now Lean results, with the same measurable-maximizing
+sequence convention. The fixed-size negative-binomial result is unchanged.
+Negative binomial with size free is not a fixed-statistic natural exponential
+family; probability held admits a concave size route, and both free requires
+a global/local route.
+
+The discretized normal rows use the concave inverse-scale/scaled-location
+chart. The discretized gamma held rows use concavity in log-rate for *all*
+positive held shapes, or in shape when rate is fixed (both concavity results
+were already proved in the existence library). The joint discretized gamma
+row uses block Wald + local; separate concavity does not imply joint concavity.
+The new conditional results for the grouped laws still require score moments,
+information rank and the stochastic pointwise expansion; the map does not
+credit them as completed instances. See the
+[TASK-639 report](../evaluations/2026-12-02-asymp-held-report.md).
