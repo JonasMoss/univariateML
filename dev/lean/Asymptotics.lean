@@ -100,6 +100,9 @@ public import Asymptotics.Threshold.JumpScale
 public import Asymptotics.Threshold.JumpScaleLimits
 public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
+public import Asymptotics.Endpoint.GPDJoint
+public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
