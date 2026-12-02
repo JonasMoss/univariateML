@@ -1,0 +1,194 @@
+# Pointwise MLE asymptotics coverage
+
+TASK-635 · source snapshot `83227801` · 2026-12-02
+
+[Coverage CSV](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
+[Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
+[Lean routes](../../lean/Asymptotics/README.md)
+
+## Reading the map
+
+There are **1025 rows, covering all 88 dossier families and all 523 base atlas
+regimes**, of which 953 rows have at least one free coefficient. The 72
+all-held cases index evaluation-only regimes; they are not missing MLE theorems.
+PGW is dpqr-only in this snapshot. Generic zero-modification and truncation
+operators belong to the separate modifier atlas, not to these 88 base families.
+Their asymptotics require another product of parent masks and modifier masks.
+The older 99-family DQM inventory includes historical named modifier wrappers;
+it is used for local geometry, not as the current base-family denominator.
+
+The regime key is the atlas **held** mask; `free` is copied verbatim. A named
+point represents a stratum, not a single numerical parameter value. Integer
+design values are not differentiable coordinates. For moving endpoints the
+rates refer to endpoint functionals, not to all public coefficients. An edge
+exponent is the exponent of small-edge *probability*, rather than the exponent
+of the density itself. Specific strata override the generic interior entry.
+Different held paths to the same law are combined where the names coincide;
+special submodels and intersections can require separate charts. A held-mask
+boundary row is conditional on compatibility with the held values; a path
+listed in the atlas is not by itself a proof of an exhaustive probability-law
+compactification.
+
+Evidence paths are repository-relative. A source line in a dossier documents
+geometry, not an asymptotic proof. `lean` means an instantiated ideal-MLE
+limit (standard iid sampling and measurable maximizing-sequence assumptions
+remain). It also includes elementary marginals of the explicit sample-extreme
+theorems. `lean-conditional` means further model-specific localization or
+expansion assumptions remain. `written` means an applicable written MLE
+derivation. `none` includes predictions, local experiments without an MLE
+argmax proof, and existence results without asymptotics. Simulation is lower
+evidence than a written or Lean result; it is not counted a second time.
+No row claims a numerical fitter inherits the mathematical MLE limit merely
+because the objective has that limit. Square-root rates multiply the error;
+at an atom the leakage scale describes local alternatives, not a nondegenerate
+distribution of the estimate under the deterministic truth.
+
+## Counts
+
+Counts are row counts, not counts of distinct theorems. Excluding all-held:
+
+| Status | Rows |
+|---|---:|
+| none | 901 |
+| lean | 40 |
+| written | 9 |
+| lean-conditional | 3 |
+| simulated only | 0 |
+| literature only | 0 |
+
+| Local type | Rows |
+|---|---:|
+| regular | 394 |
+| support-change | 343 |
+| unknown | 116 |
+| singular | 46 |
+| face-finite-information | 29 |
+| nonsmooth-DQM | 25 |
+
+Including evaluation-only rows, the status counts are {'none': 973, 'written': 9, 'lean': 40, 'lean-conditional': 3} and
+local types are {'unknown': 188, 'singular': 46, 'face-finite-information': 29, 'support-change': 343, 'regular': 394, 'nonsmooth-DQM': 25}. Rank qualifications are grouped as singular.
+The support-change group includes non-DQM moving cusps for which the support
+itself does not change. Unknown means the chart, rank, or likelihood argmax
+has not been determined, not that a regular limit is impossible.
+
+## Cheapest uncovered interiors
+
+The following are S-rated nominations, not already-proved instances. In
+particular a theorem for joint estimation does not imply the corresponding
+fixed-coordinate MLE theorem; restrict the natural family or prove a new
+one-dimensional loss. For design families keep the design fixed.
+
+- **beta**: shape1, shape2
+- **cmb**: nu+size, prob+size
+- **cmp**: lambda, nu
+- **dgamma**: all free, rate, shape
+- **dnorm**: all free, mean, sd
+- **dweibull**: all free, shape1, shape2
+- **gamma**: scale, shape
+- **invgamma**: alpha, beta
+- **invgauss**: mean, shape
+- **lgamma**: ratelog, shapelog
+- **lnorm**: meanlog, sdlog
+- **logitnorm**: mu, sigma
+- **naka**: scale, shape
+- **nbinom**: all free, prob
+- **norm**: mean, sd
+
+## Families without an all-free interior Lean limit
+
+- **discrete cell separation + uniform tail exclusion**: bbinom, binom, cmb, dunif, hyper, nhyper.
+- **block Wald + local**: betapr, bhatt, bnbinom, burr, emg, expweibull, fatigue, foldnorm, frechet, gb2, gengamma, gev, gompertz, invburr, invtrgamma, kumar, lomax, nig, pgw, pig, sgomp, skellam, sn, st, tlambda, trgamma, yulesimon.
+- **nonsmooth convex**: dblpareto.
+- **exp-family**: dgamma, dnorm, dweibull, nbinom.
+- **lattice selection + local**: dlaplace.
+- **log-concave loc-scale / log-loc-scale if shape held and loss convex; otherwise block Wald + local**: ged, huber, invparalogis, lst, paralogis, sged, slash, snorm, sstd, std.
+- **threshold + restrict model**: gpd.
+- **threshold**: hcauchy, hnorm, ht, pareto2, triang.
+- **threshold transfer**: invpareto.
+- **threshold + block Wald**: fpareto, genbeta, nsbeta, pareto3, pareto4.
+
+For integer designs the first missing step is a uniform separation of the
+true cell from unbounded design cells, not differentiating the size. For
+ordinary smooth nonconcave families the bottleneck is global consistency
+across the atlas closure, followed by local moment and Hessian bounds.
+For unrestricted support models, a density-bearing truth does not ensure a
+finite likelihood maximum: in particular free GPD thresholds and free beta
+endpoints must distinguish the restricted fitter from the full model.
+For generalized gamma, the existing conditional leaf is not a completed
+consistency proof. BNB has an additional global label orbit even away from
+the rank-loss diagonal. PGW has no fitting implementation to transfer to.
+
+## Boundary priorities
+
+1. **Negative binomial → Poisson:** already a Lean mathematical result,
+   including exact escape probability 1/2. Extend held variants and contrast
+   actual fit outcomes. This is the calibration case.
+2. **Student t → normal:** conditional Lean and direct simulation; the
+   ordinary-scale and SD limits differ. The [face study](../evaluations/2026-12-01-face-sim-report.md)
+   identifies actual false escapes and numerical stops. Close TASK-634 before
+   treating the escape flag as an asymptotic statistic.
+3. **Lomax → exponential, Burr → Weibull, BB → binomial/NB/Poisson,
+   binomial → Poisson:** written Gaussian seams; inverse-size integer meshes
+   and the BB Poisson corner need their own transfer argument. Extend to
+   reciprocal Burr carefully, including the Pareto edge with an n-rate PPP.
+4. **NIG:** normal cusp and oriented shifted IG faces are central fitter
+   escape outcomes; Cauchy, skew-Cauchy and Lévy are proper closure laws even
+   where a strict inward improvement prevents winning at finite n. Normal
+   shape rates and side escape probabilities remain predictions. Exclude
+   mass-contact coefficients, which are sample-dependent likelihood traces
+   rather than dominated truth laws.
+5. **Skew-normal symmetry:** written centred root-n and direct fractional
+   rates; held location/scale change rank. Distinguish two-piece skew normal,
+   whose symmetric interior is regular. Half-normal faces require a separate
+   support experiment.
+6. **Generalized gamma → power/Pareto; GB2/Feller-Pareto → lognormal,
+   transformed gamma, Weibull and double-Pareto:** numerous escape reports,
+   multiple possible charts and fixed-hold compatibility issues.
+7. **Folded normal and Bhattacharjee at symmetry/zero width:** vanished
+   first derivative; scale nuisance can absorb second-order variation.
+   Determine the first identifiable transverse coordinate before applying Face.
+8. **Lattice atoms and saturated adjacent-cell laws:** exact constant-data
+   law, rare-event alternatives, unidentified nuisance; not chi-bar-square.
+9. **Finite thresholds and moving cusps:** use endpoint mass exponents and
+   local experiments; a sample extreme limit does not suffice for a
+   general argmax theorem. GEV/GPD and Tukey lambda require special care at
+   critical exponents, aliases and imposed parameter restrictions.
+10. **Remaining half, uniform, exponential and heavy-tail faces:** work
+    from the actual limiting density and compatibility with holds; no generic
+    cone claim until finite transverse information has been checked.
+
+## Recommended next ten jobs
+
+| Order | Job | Acceptance target | Effort |
+|---:|---|---|---|
+| 1 | Held exponential-family submodels | Restrict natural statistics/curved coordinates; verify minimality and reported coordinate derivatives | S |
+| 2 | Discrete normal and discrete gamma | Two-statistic partition domain, covariance rank, and closure angle; no need for new generic CLT | S/M |
+| 3 | Remaining convex fixed-shape location/scale cases | Separate location, scale and jointly convex inverse-scale loss, including held t only where valid | M |
+| 4 | Student normal seam (TASK-634) | Discharge localization, gap, uniform and relative expansions; exact escape bridge | M/L |
+| 5 | Lomax exponential and reciprocal transfers | Formalize efficient score, remainder, global localization and event bridge | M |
+| 6 | Binomial/BB discrete-size seams | Integer mesh approximation, half-line and half-plane projected limits | L |
+| 7 | Skew-normal singular transfer (TASK-636/637) | C1 equicontinuity, homeomorphism and centred likelihood consistency, then cube-root limit | L |
+| 8 | Generalized gamma (TASK-624) | Close block Wald and Hessian/local conditions, measurable attainment | L |
+| 9 | NIG normal and IG pilots | Density chart uniform expansions, block localization across competing faces, exact escape event | L |
+| 10 | Lattice support change and endpoint toolkit | Rare-count experiment, identifiable quotient, extreme-to-argmax conditions; apply to atoms and moving boundaries | L |
+
+These jobs prioritize reuse and experimentally observed escape outcomes;
+S/M/L means roughly a single leaf, a substantial family proof, or new
+geometry/infrastructure respectively, not wall-clock estimates.
+
+## Open obligations common to the inventory
+
+- Existence-atlas proofs concern maximizing paths on fixed finite samples.
+  A complete probability-law closure audit must also identify paths that
+  never win a finite-sample comparison. For held variants the intersection
+  of each path chart with the held slice may be empty or have another rate.
+  The named unknowns in the CSV flag these checks instead of crediting a
+  face theorem from a visually similar model.
+- Establish consistency and eventual attainment (or an exact closure
+  maximizer) separately from DQM, finite information and local expansion.
+- Continuous collapse, unboundedness, defective densities and critical
+  atom-contact likelihood envelopes are not ordinary density-bearing
+  truth points; excluded atlas traces are recorded in the notes where
+  applicable. Discrete atoms stay dominated by counting measure.
+- Exact finite-n optimizer decisions and uncertified numerical fallback
+  need their own transfer theorem, particularly for near-face comparisons.
