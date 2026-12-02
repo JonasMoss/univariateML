@@ -117,6 +117,9 @@ public import Asymptotics.Edge.General
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
+public import Asymptotics.Families.DiscreteNormalRegular
+public import Asymptotics.Families.DiscreteGammaRegular
+public import Asymptotics.Families.NbinomHeldProb
 public import Asymptotics.Chaining.Shell
 public import Asymptotics.Singular.SkewNormal
 public import Asymptotics.Singular.SkewNormalMoments
