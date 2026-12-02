@@ -109,3 +109,26 @@ In the `module` system a dependent module is replayed, not rebuilt, when only pr
 its imports change; it is rebuilt when a public statement or an `@[expose]`d definition changes. A no-op
 `lake build` of the whole UnivariateML library (707 modules) takes 4 s. The asymptotics library is a second
 `lean_lib` (`Asymptotics`) in the same package, built on its own with `lake build Asymptotics`.
+
+## Singular points: machinery plan (2026-12-02)
+
+Pilot: skew-normal $(\xi,\omega,\alpha)$ at $\alpha=0$ (information rank 2 of 3; Rotnitzky, Cox, Bottai and Robins 2000,
+Bernoulli 6:243-284). Route: Azzalini's centred parametrization $(\mu,\sigma,\gamma_1)$ has nonsingular information
+at $\gamma_1=0$; $\gamma_1\propto\alpha^3$ near 0. The 2026-11-30 sn-singular report found the centred model $C^1$, Lipschitz
+with an $L^2$ envelope and DQM, but not $C^2$ in the shape at 0, so the library's local route (Hessian envelope) does
+not apply. Needed:
+
+1. **Stochastic equicontinuity without $C^2$.** For the empirical process indexed by a compact $K\subset\mathbb R^d$,
+   a moment bound $E\lvert G_n f_\theta-G_n f_{\theta'}\rvert^p\le M\lVert\theta-\theta'\rVert^q$ with $q>d$ gives
+   $E\sup$ Hölder-ratio bounds by Kolmogorov-Chentsov chaining. Available: RemyDegenne/brownian-motion (Apache-2.0)
+   `Continuity/KolmogorovChentsovInequality.lean` (`finite_kolmogorov_chentsov`, `countable_kolmogorov_chentsov`:
+   $\int\sup_{s,t}d(X_s,X_t)^p/d(s,t)^{\beta p}\le M\cdot\mathrm{const}$ under `HasCoveringExponent`, which is in
+   pinned Mathlib). The increment moments for i.i.d. sums at $p=4$ are elementary
+   ($E(\sum Y_i)^4=nEY^4+3n(n-1)(EY^2)^2$), enough for $d\le3$; Rosenthal/Marcinkiewicz-Zygmund are not in Mathlib.
+   This gives a "5.39-lite" local route: $C^1$ score, $L^4$-Lipschitz derivative envelope, consistency, nonsingular
+   information.
+2. **Transfer under a homeomorphism** (not a diffeomorphism): maximizers correspond; limits map by the continuous
+   mapping theorem ($n^{1/6}\hat\alpha$ from $\sqrt n\hat\gamma_1$).
+3. **Consistency** of the centred-coordinate MLE (block Wald on the skew-normal compactification; the half-normal
+   escape in the atlas).
+4. Later: the general rank-$(p-1)$ theorem of Rotnitzky et al., of which the pilot is an instance.
