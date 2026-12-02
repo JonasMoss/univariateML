@@ -94,6 +94,7 @@ public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Chaining.Local
 public import Asymptotics.Chaining.NormalLocation
 public import Asymptotics.Chaining.Homeomorphism
+public import Asymptotics.Threshold.JumpReduction
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
