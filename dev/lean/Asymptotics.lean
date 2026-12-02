@@ -94,6 +94,14 @@ public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Chaining.Local
 public import Asymptotics.Chaining.NormalLocation
 public import Asymptotics.Chaining.Homeomorphism
+public import Asymptotics.Chaining.Shell
+public import Asymptotics.Singular.SkewNormal
+public import Asymptotics.Singular.SkewNormalMoments
+public import Asymptotics.Singular.SkewNormalTaylor
+public import Asymptotics.Singular.SkewNormalRegularity
+public import Asymptotics.Singular.SkewNormalExpectation
+public import Asymptotics.Singular.SkewNormalConsistency
+public import Asymptotics.Singular.SkewNormalLimit
 public import Asymptotics.Face.StudentT
 public import Asymptotics.Face.StudentTSecond
 public import Asymptotics.Face.StudentTClosure
