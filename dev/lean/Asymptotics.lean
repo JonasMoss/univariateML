@@ -97,6 +97,14 @@ public import Asymptotics.Chaining.Homeomorphism
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
+public import Asymptotics.Chaining.Shell
+public import Asymptotics.Singular.SkewNormal
+public import Asymptotics.Singular.SkewNormalMoments
+public import Asymptotics.Singular.SkewNormalTaylor
+public import Asymptotics.Singular.SkewNormalRegularity
+public import Asymptotics.Singular.SkewNormalExpectation
+public import Asymptotics.Singular.SkewNormalConsistency
+public import Asymptotics.Singular.SkewNormalLimit
 public import Asymptotics.Face.StudentT
 public import Asymptotics.Face.StudentTSecond
 public import Asymptotics.Face.StudentTClosure
