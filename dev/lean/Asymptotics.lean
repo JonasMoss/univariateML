@@ -109,6 +109,10 @@ public import Asymptotics.Monotone.JumpScale
 public import Asymptotics.Equivariance.Affine
 public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta
+public import Asymptotics.Confine.Basic
+public import Asymptotics.Confine.Blocks
+public import Asymptotics.Confine.SkewNormal
+public import Asymptotics.Confine.GPD
 public import Asymptotics.ExpFamily.Held.Basic
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
