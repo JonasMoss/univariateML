@@ -114,9 +114,10 @@ its imports change; it is rebuilt when a public statement or an `@[expose]`d def
 
 Pilot: skew-normal $(\xi,\omega,\alpha)$ at $\alpha=0$ (information rank 2 of 3; Rotnitzky, Cox, Bottai and Robins 2000,
 Bernoulli 6:243-284). Route: Azzalini's centred parametrization $(\mu,\sigma,\gamma_1)$ has nonsingular information
-at $\gamma_1=0$; $\gamma_1\propto\alpha^3$ near 0. The 2026-11-30 sn-singular report found the centred model $C^1$, Lipschitz
+at $\gamma_1=0$; $\gamma_1\propto\alpha^3$ near 0. The 2026-11-30 sn-singular report found the centred log density $C^1$, Lipschitz
 with an $L^2$ envelope and DQM, but not $C^2$ in the shape at 0, so the library's local route (Hessian envelope) does
-not apply. Needed:
+not apply. Correction (2026-12-02 sn-ground report): the *score* is only Hölder-$1/3$ in $\gamma_1$ and not
+$L^4$-Lipschitz at symmetry; there is no second shape derivative at any observation on the symmetry plane. Needed:
 
 1. **Stochastic equicontinuity without $C^2$.** For the empirical process indexed by a compact $K\subset\mathbb R^d$,
    a moment bound $E\lvert G_n f_\theta-G_n f_{\theta'}\rvert^p\le M\lVert\theta-\theta'\rVert^q$ with $q>d$ gives
@@ -125,8 +126,11 @@ not apply. Needed:
    $\int\sup_{s,t}d(X_s,X_t)^p/d(s,t)^{\beta p}\le M\cdot\mathrm{const}$ under `HasCoveringExponent`, which is in
    pinned Mathlib). The increment moments for i.i.d. sums at $p=4$ are elementary
    ($E(\sum Y_i)^4=nEY^4+3n(n-1)(EY^2)^2$), enough for $d\le3$; Rosenthal/Marcinkiewicz-Zygmund are not in Mathlib.
-   This gives a "5.39-lite" local route: $C^1$ score, $L^4$-Lipschitz derivative envelope, consistency, nonsingular
-   information.
+   This gives a "5.39-lite" local route: $C^1$ log density, consistency, nonsingular information, the expected
+   criterion's quadratic expansion, and the *remainder* class $R_h=\ell_{\theta_0+h}-\ell_{\theta_0}-h^\top S_0$ with
+   $\lvert R_h-R_{h'}\rvert\le B_r\lVert h-h'\rVert$, $B_r=\sup_{\lVert h\rVert\le r}\lVert S_{\theta_0+h}-S_0\rVert$,
+   $\lVert B_r\rVert_4\to0$. Not a Lipschitz score, which fails for the skew-normal
+   ([sn-ground](../research/evaluations/2026-12-02-sn-ground-report.md)).
 2. **Transfer under a homeomorphism** (not a diffeomorphism): maximizers correspond; limits map by the continuous
    mapping theorem ($n^{1/6}\hat\alpha$ from $\sqrt n\hat\gamma_1$).
 3. **Consistency** of the centred-coordinate MLE (block Wald on the skew-normal compactification; the half-normal
