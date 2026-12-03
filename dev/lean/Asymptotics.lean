@@ -129,6 +129,12 @@ public import Asymptotics.Endpoint.GEVTransfer
 public import Asymptotics.Endpoint.GEVLimit
 public import Asymptotics.Endpoint.GEVGlobalLimit
 public import Asymptotics.Endpoint.GEVReported
+public import Asymptotics.Endpoint.GEVCritical
+public import Asymptotics.Endpoint.GEVCriticalCurvature
+public import Asymptotics.Endpoint.GEVCriticalMixed
+public import Asymptotics.Endpoint.GEVCriticalCompare
+public import Asymptotics.Endpoint.GEVCriticalGlobal
+public import Asymptotics.Endpoint.GPDCritical
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
