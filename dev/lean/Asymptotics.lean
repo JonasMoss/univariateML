@@ -135,6 +135,15 @@ public import Asymptotics.Endpoint.GEVCriticalMixed
 public import Asymptotics.Endpoint.GEVCriticalCompare
 public import Asymptotics.Endpoint.GEVCriticalGlobal
 public import Asymptotics.Endpoint.GPDCritical
+public import Asymptotics.Inference.Pivot
+public import Asymptotics.Inference.EndpointWald
+public import Asymptotics.Inference.PoissonTail
+public import Asymptotics.Inference.PoissonWindowContinuity
+public import Asymptotics.Inference.PoissonShapeContinuity
+public import Asymptotics.Inference.PoissonSupport
+public import Asymptotics.Inference.PoissonPivot
+public import Asymptotics.Inference.MixedPivotRate
+public import Asymptotics.Inference.MixedPivotCoverage
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
