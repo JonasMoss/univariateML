@@ -405,3 +405,265 @@ Only the four new Lean files and this new report are untracked;
 no existing tracked file has changed. The direct source checks
 also passed after restoring the root module.
 
+
+# Continuation after checkpoint
+
+The initial four modules above are now on master. This continuation adds
+eight modules, with a full interior beta-prime theorem and held regular
+theorems for the three completed families. GB2, Kumaraswamy and the 18
+face rows are **not closed**; partial supporting lemmas are distinguished
+from unconditional family theorems below. Genbeta and nsbeta were not
+revisited.
+
+## Beta prime — closed interior
+
+Theorem (in `Asymptotics.BetaPrime`, `Families/BetaPrimeLocal.lean`):
+
+```lean
+theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω Parameter)
+    (hmax : MaximizesInProbability sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+The all-free domain is the positive orthant in reported coordinates
+(shape1, shape2, scale). The observations are log X; the additive
+Jacobian term is independent of the fit. The proof uses the existence
+library's GB2 log density and its BPJoint harmonic chart. Normalization
+is proved in the shared `GB2LogLaw.lean`.
+
+The global result in `BetaPrimeChart.lean` is
+
+```lean
+theorem confine [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) :
+    ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧ p ∈ K ∧
+      ∃ δ > 0, Excludes P (meanGap sample logDensity p) (domain \ K) δ
+```
+
+Write r=p/(p+q), k=pq/(p+q), m=log(b)+log(p/q).
+The completed chart has r in [0,1], k>0, m real. The upper log-density
+bound on the entire completed domain is
+log k - k (|y-m| + exp(-|y-m|) - 1).
+The LLN gives a deterministic positive fraction of observations on
+either side of [-2,2] and a bounded mean absolute observation. The
+bound excludes k→0, k→∞ and |m|→∞ by uniform positive mean-loss
+margins. This handles all simultaneous shape/scale escapes apart from
+the two finite chart faces. The r=0 and r=1 completed densities are
+gamma and inverse gamma on the original observation axis; their
+normalization uses the transformed-gamma law and reflection.
+Their observation log-density derivatives have an unbounded tail,
+unlike the bounded beta-prime derivative, so no completed face equals
+an interior truth. The compact completed box admits uniform strict
+separation by a square-root density ratio majorant:
+
+  L_truth(y) + 2 (exp((L_candidate(y)-L_truth(y))/2) - 1).
+
+This is essential: the gamma log density itself need not be integrable
+at a beta-prime truth. The candidate log densities are uniformly
+bounded above on the completed box, and the inverse square root of
+the beta-prime truth density is integrable under the truth (normalizes
+to half-shapes). `BetaPrimeCommon.compact_excludes_of_rootRatio` gives
+the compact LLN for the majorant, with a strictly negative expected
+gap by normalization, Cauchy–Schwarz and distinguishability. Removing
+both completed faces therefore yields a compact subset of the original
+reported domain. Compact Wald proves consistency, including the
+separately proved mean-near theorem:
+
+```lean
+theorem consistent_near [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω Parameter)
+    {slack : ℕ → Ω → ℝ} (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hfit : Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ domain ∧
+      meanGap sample logDensity p n ω (m.estimate n ω) ≤ slack n ω)}) atTop (𝓝 0)) :
+    Consistent P m.estimate p
+```
+
+For local inference, write u=sigmoid(y-log b). The score in reported
+coordinates is
+
+- ψ(p+q)-ψ(p)+log u;
+- ψ(p+q)-ψ(q)+log(1-u);
+- ((p+q)u-p)/b.
+
+Information is the covariance matrix of that score, equal to the
+negative expected Hessian; the theorem uses its inverse without an
+additional coordinate transformation. Independence modulo constants
+is shown by differentiating a constant score combination in u,
+multiplying by u(1-u), and comparing the resulting polynomial at
+three interior points. No determinant argument is used. The local
+Hessian is continuous and the score and Hessian have a polynomial
+growth bound in 2+|y| on a positive compact neighbourhood. Exponential
+tilts in the log observation translate the beta shapes (p+t,q-t),
+so all polynomial moments exist. For differentiation of normalization
+and of the weighted score, a reference beta-prime law with both
+shapes half the minimum shape of the neighbourhood and scale 1
+dominates its density ratios uniformly.
+
+`LocalDensity.lean` packages this general local route: a normalized
+positive Lebesgue density, first and second parameter derivatives,
+independent score and the local envelope/reference ratio hypotheses
+imply the score covariance identity, positive definite information,
+integrability, and the local likelihood theorem. All its hypotheses
+are discharged for beta prime. `ScoreMoments.inverse_information_clt`
+and the local likelihood expansion deliver efficiency for exact
+maximizers in probability. As at the checkpoint, mean-near optimality
+alone gives consistency, not Gaussian efficiency; a separate
+total-log-likelihood o_P(1) near-maximizer expansion is not proved.
+
+## Held interior — closed
+
+The injective coordinate embedding theorem in
+`Families/TrGammaHeld.lean` is:
+
+```lean
+theorem mle_limit {k : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (e : Fin k ↪ Fin 3)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ logDensity x (Asymptotics.Held.chart (includeCoordinates e) p (freeTruth e p) z))
+      (point (includeCoordinates e) (interior p hp) (freeTruth e p)).domain m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e)
+```
+
+The same statement holds in `Asymptotics.BetaPrime.Held`
+(`BetaPrimeLocal.lean`), replacing `interior p hp` by
+`LocalDensity.interior regularDensity p hp`.
+Both use `Held.coordinate_mle_limit_confined`: the all-domain
+exclusion remains valid when restricted to the held slice, and
+compact Wald separates points away from its truth. The held information
+is the principal submatrix in the reported free coordinates (not a
+submatrix of the inverse full information).
+
+The inverse transformed gamma theorem in `InvTrGammaHeld.lean`:
+
+```lean
+theorem mle_limit [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (e : Fin k ↪ Fin 3) (m : EstimatorSequence Ω F)
+    (hm : MaximizesInProbability sample
+      (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z))
+      (point (includeCoordinates e) (interior p hp) (freeTruth e p)).domain m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e)
+```
+
+Here F is EuclideanSpace ℝ (Fin k). Reflection of log observations
+and reciprocal scale transfer the entire held slice to the transformed
+gamma slice. The free-coordinate Jacobian is diagonal, with entry
+-1/b² for the scale coordinate if free and 1 otherwise. The inverse
+map and the equality of principal information submatrices under
+congruence are proved, so the delta method returns the requested
+reported-coordinate information. Escape control is transferred, not
+reproved.
+
+New closed coverage rows (all point=interior, local_type=regular):
+
+| Family | Regimes | Count |
+|---|---|---:|
+| betapr | all free | 1 |
+| betapr | scale; scale+shape1; scale+shape2; shape1; shape1+shape2; shape2 | 6 |
+| trgamma | scale; scale+shape1; scale+shape2; shape1; shape1+shape2; shape2 | 6 |
+| invtrgamma | scale; scale+shape1; scale+shape2; shape1; shape1+shape2; shape2 | 6 |
+
+Total **19 newly closed regular rows**, plus the two earlier all-free
+checkpoint rows. No update to the coverage CSV was made.
+
+## GB2 — open
+
+`GB2LogLaw.lean` proves the general log-axis normalization
+for a,p,q>0 and log scale v, positivity/full support, integrability
+of the inverse square root of the density, and exponential tilting
+(a tilt t replaces p,q by p+t/a,q-t/a). These lemmas apply across the
+whole positive family and are used in the closed beta-prime proof.
+
+The obstruction to the global theorem is the absence of a uniform
+competitive sequence exhaustion/coercive chart in the power parameter.
+The existence-library GBTGB2 module explicitly leaves exhaustion of
+the full family open; its finite-sample superlevel tail-rate bounds and
+held lower/upper gamma traces are insufficient. When the power stays
+between positive finite constants, the completed harmonic chart and
+gamma endpoint construction provide the natural route. When a→0 the
+concentration can diverge and a²k stay finite (lognormal seam), and
+when a→∞ the products ap and aq need separate treatment, including
+Pareto and power cutoff and double Pareto. Directly applying the
+beta-prime deviance estimate cannot exclude these sequences:
+the bound rescales to log(ak)-k (a|y-m| + exp(-a|y-m|) - 1),
+which is not a uniform coercive bound in (a,k). The missing lemma
+must give a compactification or uniform likelihood separation covering
+all of these paths and simultaneous degenerations, not merely the
+two held gamma traces. A family-specific four-dimensional score
+independence and local derivative witness also remain to be completed.
+The probability-law lemmas do not constitute a GB2 MLE result.
+No GB2 regular row (all free or held) is counted.
+
+## Kumaraswamy — open
+
+`KumarProfile.lean` proves `outside_profile`, a deterministic
+uniform exclusion result using the existing strict concavity of the
+profile: if the profile values at L<a₀<U lie at least δ below the
+truth objective, every a outside [L,U], for **every** b>0, has at
+least the same likelihood deficit. It uses adjacent secant slopes
+and the existing held-shape maximum identity; no finite-sample
+tail approximation is required. This is not yet an unconditional
+statistical result. To discharge the two comparisons, normalize the
+law on z=log(-log X), with log density
+log a + log b - a exp z + (b-1) log(1-exp(-a exp z)) + z.
+For a fixed trial a, the profile b is the reciprocal of the sample
+mean of -log(1-exp(-a exp z)); its positive finite expectation and
+the strict KL gap to truth must be proved. Then monotonicity of this
+mean at L,U bounds the profile denominator above and away from zero,
+and log b - b times that denominator excludes both b endpoints.
+The remaining local witness needs normalized law, score and Hessian
+envelopes and independence (large exp z separates a's linear tail
+term from b's decaying logarithmic term). Those obligations were
+not discharged; there is no all-free/held statistical theorem.
+This is incomplete formalization, not evidence of a mathematical
+failure or unbounded likelihood.
+
+## Gamma seam faces — open
+
+Rows 35, 36, 42, 43, 46, 47, 253, 254, 262, 265, 324, 325,
+334, 337, 677, 704, 715, 521 remain open. The beta-prime completed
+chart now provides normalized gamma endpoints and a compact-boundary
+separation tool at *interior* truth, but at a face those endpoints
+must be included, not excluded. In the seam t=1/q≥0 with rescaled
+Y=(X/b0)^a, the missing proof is uniform differentiation through
+t=0 of the gamma ratio normalizer and of the tail factor
+(1+tY)^(-1/t-p). The transverse score predicted by the classification
+is Y²/2-pY+p(p-1)/2, independent of the nuisance gamma scores by
+the quadratic term. A pointwise formula does not establish the
+uniform local likelihood expansion or the root-n localization at
+face truth needed by StudentTUnconditional's route. The held
+face charts require separate coordinate restrictions and reciprocity;
+the GB2 power extremes additionally require the global exhaustion
+described above. No face inference theorem is asserted.
+
+## Continuation verification
+
+Final direct sequential checks from dev/lean, with LEAN_NUM_THREADS=1
+and the prescribed timeout/CPU wrapper:
+
+| Module | Lines | Wall seconds | Peak RSS KiB | Exit |
+|---|---:|---:|---:|---:|
+| TrGammaHeld | 39 | 3.96 | 1657148 | 0 |
+| InvTrGammaHeld | 221 | 4.72 | 1728796 | 0 |
+| BetaPrimeCommon | 174 | 3.45 | 1694896 | 0 |
+| GB2LogLaw | 190 | 3.08 | 1719480 | 0 |
+| BetaPrimeChart | 917 | 6.01 | 1814140 | 0 |
+| LocalDensity | 337 | 11.20 | 1765852 | 0 |
+| BetaPrimeLocal | 549 | 13.85 | 1869648 | 0 |
+| KumarProfile | 52 | 3.48 | 1498720 | 0 |
+
+Final aggregate build with temporary public imports of InvTrGammaHeld,
+BetaPrimeLocal and KumarProfile (which together import all eight new
+modules): **Build completed successfully (8898 jobs)**, exit 0,
+14.41 s wall, peak RSS 1515948 KiB. The original Asymptotics.lean
+was restored and git diff --exit-code on it passed. All eight new
+files were verified individually again after restoration. No
+sorry/admit/axiom/native_decide token occurs in any new Lean source.
+No existing Lean source, existence-library file, configuration, or
+coverage row was modified; only this tracked report and eight new
+modules remain. No commits or board edits were made.
