@@ -49,27 +49,30 @@ Counts are row counts, not counts of distinct theorems. Excluding all-held:
 
 | Status | Rows |
 |---|---:|
-| none | 901 |
-| lean | 40 |
-| written | 9 |
-| lean-conditional | 3 |
+| none | 852 |
+| lean | 91 |
+| written | 8 |
+| lean-conditional | 2 |
 | simulated only | 0 |
 | literature only | 0 |
 
 | Local type | Rows |
 |---|---:|
-| regular | 394 |
-| support-change | 343 |
-| unknown | 116 |
-| singular | 46 |
-| face-finite-information | 29 |
+| regular | 396 |
+| support-change | 375 |
+| face-finite-information | 67 |
+| singular | 53 |
+| lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
+| unknown | 7 |
+| incompatible | 2 |
 
-Including evaluation-only rows, the status counts are {'none': 973, 'written': 9, 'lean': 40, 'lean-conditional': 3} and
-local types are {'unknown': 188, 'singular': 46, 'face-finite-information': 29, 'support-change': 343, 'regular': 394, 'nonsmooth-DQM': 25}. Rank qualifications are grouped as singular.
-The support-change group includes non-DQM moving cusps for which the support
-itself does not change. Unknown means the chart, rank, or likelihood argmax
-has not been determined, not that a regular limit is impossible.
+Including evaluation-only rows, the status counts are {'none': 924, 'written': 8, 'lean': 91, 'lean-conditional': 2} and
+local types are {'lattice-cell': 28, 'singular': 53, 'face-finite-information': 67, 'support-change': 375, 'regular': 396, 'unknown': 79, 'nonsmooth-DQM': 25, 'incompatible': 2}. Rank qualifications are grouped as singular.
+The support-change group includes non-DQM moving cusps and non-Gaussian tail experiments.
+**lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
+**incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
+Unknown means the chart, rank, or likelihood argmax has not been determined, not that a regular limit is impossible.
 
 ## Cheapest uncovered interiors
 
