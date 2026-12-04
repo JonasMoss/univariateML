@@ -251,6 +251,15 @@ public import Asymptotics.Families.StudentReported
 public import Asymptotics.Families.StudentHeavy
 public import Asymptotics.Families.StudentHeavyConsistency
 public import Asymptotics.Families.StudentHeavyReported
+public import Asymptotics.Families.SkewNormalInterior
+public import Asymptotics.Families.SkewNormalInteriorConfine
+public import Asymptotics.Families.SkewNormalInteriorLimit
+public import Asymptotics.Families.SkewNormalInteriorLocal
+public import Asymptotics.Families.SkewNormalInteriorMoments
+public import Asymptotics.Families.StudentHeld
+public import Asymptotics.Families.StudentHeldSmallDf
+public import Asymptotics.Families.StudentSmallDf
+public import Asymptotics.Families.StudentSmallDfConfine
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
