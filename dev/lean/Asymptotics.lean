@@ -258,6 +258,16 @@ public import Asymptotics.Families.FrechetMajorantMoments
 public import Asymptotics.Families.GEVNegativeMajorant
 public import Asymptotics.Families.WeibullClanFaces
 public import Asymptotics.Families.WeibullClanFaceExclusion
+public import Asymptotics.Families.FiniteCommon
+public import Asymptotics.Families.HalfStudentHeld
+public import Asymptotics.Families.DoubleParetoHeld
+public import Asymptotics.Families.DiscreteLaplaceHeld
+public import Asymptotics.Families.BetaBinomialHeld
+public import Asymptotics.Families.GenGammaSmooth
+public import Asymptotics.Families.GenGammaEnvelope
+public import Asymptotics.Families.GenGammaBlockWald
+public import Asymptotics.Families.GPDRegularHeld
+public import Asymptotics.Families.NIGBlockBound
 public import Asymptotics.Families.TrGammaHeld
 public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport

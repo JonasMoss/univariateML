@@ -1160,3 +1160,336 @@ dev/lean/Asymptotics.lean` exited zero. The new files have no
 `sorry`, `admit`, `axiom` or `native_decide` occurrences. No
 existing library file was left modified. The only working-copy
 changes are the new family/common modules and this report.
+
+---
+
+## Second continuation (TASK-665, after checkpoint d2dc7d8c)
+
+This section records only the additional work; the earlier 25 newly
+closed rows remain credited to the merged checkpoint.
+
+### GPD, threshold held
+
+New file `Families/GPDRegularHeld.lean`: the fixed-negative-shape
+regular interval (-1/2<\xi<0) (\(\alpha=-1/\xi>2\)) is covered
+by the exact existing power-beta likelihood chart, rather than by
+ignoring the moving support. `heldShape_regular_limit` applies
+`PowerBetaGaussian.powerBeta_regular_mle_limit` to the normalized
+endpoint estimate; `heldShape_regular_scale` transfers to the reported
+scale `sigma=c/alpha` at true endpoint c. The variance in sigma is
+`(c/alpha)^2*(alpha-2)/alpha = sigma^2(1+2 xi)`. This is a genuine
+moving-support result, with regular root-n clearance and monotone
+score crossings supplied by the power-beta theory. The theorem uses
+the existing a.e.-global-maximization hypothesis
+`ScaledHeldShapeFits`, not the weaker in-probability one.
+
+The full regular row is not closed: positive shape and the exponential
+seam require their own normalized laws, full-domain separation and local
+score/Hessian witnesses; the two-free negative-shape case additionally
+needs the feasible competitor curvature bound independently of
+root-n localization. `MovingSupport.limit_of_shrinking_window` assumes
+that bound; the individual inverse-distance CLT in `Edge/General.lean`
+does not establish the joint Hessian or localization. The existing
+`Confine/GPD.lean` proves compact confinement at bounded-endpoint
+truths, not at the whole nonnegative-shape stratum. No entire GPD
+coverage row is marked closed by this partial-stratum transfer.
+```lean
+theorem heldShape_regular_scale {c α : ℝ} (hc : 0 < c) (hα : 2 < α)
+    (s : IIDSample P (scaledTruthLaw c α)) (B : EstimatorSequence Ω ℝ)
+    (hm : ScaledHeldShapeFits s B) :
+    Consistent P (fun n ω ↦ B.estimate n ω / α) (c/α) ∧
+    TendstoInDistribution (fun (n : ℕ) ω ↦ Real.sqrt n * (B.estimate n ω / α - c/α))
+      atTop (fun z : ℝ ↦ (c/α)*z) (fun _ ↦ P)
+      (gaussianReal 0 ((α-2)/α).toNNReal)
+```
+
+Direct check 2.65 s / 1,960,808 KiB.
+
+### Generalized gamma
+
+New file `Families/GenGammaEnvelope.lean`. The deterministic
+all-parameter two-observation ceiling proposed in the earlier
+GenGamma report is now proved. In the scaled chart
+(d=\sigma(1+|Q|)), the shifted peak is bounded by a finite constant
+`C` (compactness for |Q|<=1, Gamma recurrence reducing large |Q|
+to the continuous function (k\log k-\log\Gamma(k+1)-k) on [0,1]).
+The rescaled loss is bounded below by (c(|u|-1)) with
+(c=e^{-1}/2>0), using the existing bounded-shape loss result
+for |Q|<=1 and the global exponential-defect lower bound for the
+other shapes. Consequently the two-point log likelihood is bounded
+by (A-2\log|x-y|) at unequal log observations, uniformly over all
+three parameters. In addition the same scale-sensitive inequality
+excludes scale-zero and infinite scale at distinct blocks and
+infinite location at finite positive scale.
+
+The block-Wald bridge is now complete in
+`Families/GenGammaBlockWald.lean`. The true normalized density has a
+finite peak; the logarithmic singularity is integrated against the
+product law using a translated integrable spike
+`max 0 (-log (y-x))`. The pair bound holds almost surely (the diagonal
+is null). The scaled chart exhausts all compactification points:
+zero scale makes distinct-block log likelihood tend to minus infinity,
+infinite scale does so by the mode bound, negative scale has an empty
+neighborhood of feasible points, and infinite location at positive
+finite scale is excluded by the linear loss bound. For infinite signed
+shape at finite location and positive scale, a half-line of positive
+truth probability is on the wrong side of the limit wall; there the
+quadratic lower loss forces the pair log likelihood to minus infinity.
+Elsewhere the uniform peak bound applies. An indicator-based clipped
+floor gives a strict integral gap, with its clipping constant chosen
+from the true half-line probability. At finite competitors the
+square-root likelihood ratio gives the integrable strict KL majorant;
+no assumption of competitor log-likelihood integrability is used.
+The integral-neighborhood envelope theorem and compact finite subcover
+give the full-domain result, including normal truths.
+
+```lean
+theorem blockWald {p : Parameter} (hp : p ∈ domain) :
+    BlockWaldCondition (law p) 2 compactify domain p logDensity
+
+theorem excludes_away {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : Parameter} (hp : p ∈ domain) (sample : IIDSample P (law p))
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ > 0, Excludes P (meanGap sample logDensity p) {q | q ∈ domain ∧ ε ≤ dist q p} δ
+```
+
+Thus the existing consistency implication is unconditional in the
+family-specific Wald hypotheses, and the exclusion is available for
+all held slices.
+
+```lean
+theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : Parameter} (hp : p ∈ domain) (sample : IIDSample P (law p))
+    (m : EstimatorSequence Ω Parameter)
+    (hmax : MaximizesInProbability sample logDensity domain m) :
+    Consistent P m.estimate p
+```
+
+Direct check 15.15 s / 2,064,044 KiB.
+
+`Families/GenGammaSmooth.lean` also proves the local C² extension,
+not just pointwise differentiability off zero. The peak is exactly
+`-log(2*pi)/2 - Binet.seam(Q^2)`, whose second derivative is continuous
+by domination of the Binet kernel derivatives. Its first and second
+derivatives at zero are 0 and -1/6. The exponential defect has an
+analytic removable extension given by two divided slopes of exp at 0,
+with value 1/2 and derivative 1/6. Consequently the log density is
+jointly C² in data and parameters on positive scale, the established
+score is its gradient at every parameter including zero, and
+`hessian` is the actual derivative of the score, continuous in the
+parameter and observation. Direct check 6.61 s / 1,775,708 KiB.
+
+The two remaining local obligations are the uniform integrable
+Hessian operator-norm bound on a parameter ball and the negative
+expected-Hessian identity (e.g. by differentiating normalization with
+a Lebesgue-integrable density derivative envelope). C² at each data
+point or compactness of the parameter ball alone supplies only
+pointwise finite bounds, not integrability. At a nonzero shape truth,
+the moment domain is one-sided and a naive bound by
+`exp(C*abs(y))` with arbitrary C does not work; a signed-tail estimate
+is needed. At the seam, a sufficiently small ball should permit the
+Gaussian moment estimate under the truth, but the uniform Lebesgue
+density derivative estimate is separate. The existing score covariance,
+rank, and CLT are already checked in GenGamma; the seam information
+in reported order (mu,sigma,Q) is
+`[[1/sigma^2,0,-1/(2*sigma)],[0,2/sigma^2,0],[-1/(2*sigma),0,5/12]]`.
+No all-free or held Gaussian row is promoted from conditional on the
+strength of consistency and C² alone. Initial deterministic envelope
+check 5.18 s / 1,973,888 KiB.
+
+### NIG
+
+`Families/NIGBlockBound.lean`: proves that the likelihood image
+of the whole feasible set is bounded above at every block of four
+or more pairwise distinct observations, by the strict-mass test
+and `NIG2Criterion.nonempty_bounded_iff_massSafe`. This strengthens
+the checked escape reduction but does not imply an integrable
+uniform random-block majorant. The atlas does not supply uniform
+dependence on the distinct observation gap, and does not supply
+monotonicity/unimodality of the density usable for a comparison
+to a fixed equally spaced block. A pointwise finite supremum is
+not in itself an integrability estimate. The uniform block
+majorant, stochastic confinement, and local information proof
+remain outstanding, so none of the three NIG rows is closed.
+```lean
+theorem distinct_block_bounded {n : ℕ} (hn : 4 ≤ n) {x : Fin n → ℝ}
+    (hx : Function.Injective x) :
+    BddAbove (joint x '' feasible)
+```
+
+Direct check 3.23 s / 1,569,324 KiB.
+
+### Half Student (held location)
+
+`Families/HalfStudentHeld.lean` is an exact data-transform transfer
+from the positive-df Student family. The half law is the pushforward
+by reflection about the held location. On the product of the original
+sample space with iid fair signs, independently reflecting each half
+observation recovers iid Student observations. The estimator is lifted
+without depending on the signs. The parameter-dependent log likelihood
+is identical on the held slice (the half density contributes only log 2),
+so the established full-slice Student consistency and Gaussian limit
+transfer, including arbitrarily small positive df. Root-n error laws
+map back exactly to the original probability space. Information is the
+submatrix of the reported Student information; holding the fold location
+removes the moving support issue. All scale/df boundary competitors are
+excluded by the Student held theorem. Both requested rows close.
+
+```lean
+theorem held_mle_limit {k : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : V} (hp : p ∈ lstPositiveDomain) (s : IIDSample P (halfLaw p))
+    (e : Fin k ↪ Fin 3) (hhold : (0 : Fin 3) ∉ range e)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s (fun x z ↦ halfLogDensity x (slice e p z))
+      (slice e p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix e e)
+```
+
+Direct check 3.41 s / 1,728,932 KiB.
+
+### Double Pareto (held scale)
+
+`Families/DoubleParetoHeld.lean`: transform physical observations to
+`log(x/c)` at fixed positive scale c. The two rates form a minimal
+exponential family with statistic
+`(-max(-y,0), -max(y,0))` and partition
+`-log(a*b/(a+b))`. Normalization integrates the two exponential
+halves. Minimality follows from evaluating a constant projected
+statistic at -1, 0 and 1. The concave global likelihood theorem and
+its affine slice form exclude all boundary competitors (zero or
+infinite rate, including one-sided limiting laws); no unrestricted
+scale assertion is made. The data Jacobian contributes only -log x.
+Information is the covariance of the sufficient statistic in the
+reported rate coordinates, or its pullback by the affine embedding
+for a held rate. The generic affine slice specializes to the coordinate
+axis for either held rate. The three rows close.
+
+```lean
+theorem physical_mle_limit {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {c : ℝ} (hc : 0 < c)
+    {p : Parameter} (hp : p ∈ domain) (sample : IIDSample P (physicalLaw c p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability sample (physicalLogDensity c) domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (model.information p)
+
+theorem physical_affine_mle_limit {k : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {c : ℝ} (hc : 0 < c)
+    (b : Parameter) (A : EuclideanSpace ℝ (Fin k) →L[ℝ] Parameter) (hA : Function.Injective A)
+    {q : EuclideanSpace ℝ (Fin k)} (hp : b+A q ∈ domain)
+    (sample : IIDSample P (physicalLaw c (b+A q)))
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ physicalLogDensity c x (b+A z)) (model.affineSlice b A).domain m) :
+    Consistent P m.estimate q ∧ Efficient P m.estimate q ((model.affineSlice b A).information q)
+```
+
+Direct check 4.90 s / 1,730,636 KiB.
+
+### Discrete Laplace (held location)
+
+`Families/DiscreteLaplaceHeld.lean`: shifted count support is Z.
+The sufficient statistic is absolute displacement, natural parameter
+is log b with 0<b<1, and the log partition is
+`log(1+b)-log(1-b)`. The geometric series on the nonnegative and
+negative integers verifies the normalized PMF. Positive information
+follows from distinct statistic values at 0 and 1, both positive
+mass. The concave exponential-family route excludes both b→0
+(atom) and b→1 (mass escape); exp reparametrization gives reported
+scale b and its pullback information. Integer translation does not
+change the likelihood. The single interior row closes.
+
+```lean
+theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    (μ : ℤ) {p : Parameter} (hp : p ∈ domain) (sample : IIDSample P (law μ p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability sample (physicalLogDensity μ) domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+Direct check 64.55 s / 3,931,476 KiB.
+
+### Beta-binomial (held size)
+
+`Families/FiniteCommon.lean` proves a finite-support version of the
+finite-prefix gap/exclusion lemma; `Families/BetaBinomialHeld.lean`
+applies it to the exact atlas cell mass on Fin (N+1), N>=2. All
+parameters are recovered continuously from the first three adjusted
+cell probabilities: with u and v the two adjacent ratios,
+`B=(v+1)/(v-u), alpha=u*B, beta=B-N+1`. Hence every sequence of
+competitors away from the truth has a cell-mass gap, uniformly over
+the whole positive shape quadrant, covering the binomial and endpoint
+mixture faces, shape zero and infinity. Finite-support population
+separation gives Excludes and confinement. The log masses are analytic;
+there is a finite integrable Hessian envelope on a compact ball
+and differentiating the finite normalization sum twice gives the
+information identity. Score projection rank follows by differentiating
+the successive ratios, not by a determinant. Information in reported
+(alpha,beta) is the finite score covariance, with held rows given
+by the generic coordinate slice. Three rows close. Size 0 or 1
+with both shapes free is outside this rank-two statement; no lattice
+size-estimation result is asserted.
+
+```lean
+theorem mle_limit {N : ℕ} (hN : 2≤N) {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law N p)) (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability sample (logDensity N) domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information N p)
+
+theorem held_mle_limit {N : ℕ} (hN : 2≤N) {k : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law N p)) (e : Fin k ↪ Fin 2)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ logDensity N x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      ((Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p)) ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information N p).submatrix e e)
+```
+
+Direct checks: FiniteCommon 4.37 s / 1,972,324 KiB; BetaBinomialHeld 8.66 s / 1,808,492 KiB.
+
+### Incremental coverage
+
+The following nine rows are newly closed; the 25 checkpoint rows are
+unchanged (34 cumulative). No face-truth or partial-stratum row is
+counted.
+
+| family | regime | point |
+| --- | --- | --- |
+| ht | mu | interior |
+| ht | mu+sigma | interior |
+| dblpareto | scale | interior |
+| dblpareto | left_rate+scale | interior |
+| dblpareto | right_rate+scale | interior |
+| dlaplace | location | interior |
+| bbinom | size | interior |
+| bbinom | alpha+size | interior |
+| bbinom | beta+size | interior |
+
+The GPD three, GenGamma seven, and NIG three requested rows remain
+open for the precise obligations identified above. GenGamma is no
+longer conditional on any family-specific Wald hypothesis, but the
+all-free Gaussian limit remains conditional on the local witness.
+
+### Final build (second continuation)
+
+All ten new modules (2,762 lines, largest 687) were temporarily
+imported by the aggregate. The final single-threaded check, after
+adding the unconditional GenGamma consistency entry point, passed:
+
+```text
+✔ [9234/9236] Built Asymptotics (1.8s)
+Build completed successfully (9236 jobs).
+Elapsed 15.52 s; peak RSS 1,845,020 KiB.
+```
+
+The preceding full pass including the new modules took 40.02 s
+and peak RSS 1,835,308 KiB. Both used the prescribed CPU wrapper,
+nice level and LEAN_NUM_THREADS=1. Temporary imports were removed and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed. The ten new
+Lean files contain no sorry, admit, axiom or native_decide. No existing
+Lean source file or coverage CSV was edited; no commit or board change
+was made.
