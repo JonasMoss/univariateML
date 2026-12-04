@@ -299,6 +299,14 @@ public import Asymptotics.Families.GEVUniversalConfine
 public import Asymptotics.Families.GEVPositiveLimit
 public import Asymptotics.Families.MovingSupportSlack
 public import Asymptotics.Families.WeibullClanFiniteEscape
+public import Asymptotics.Families.GenGammaDefectBounds
+public import Asymptotics.Families.GenGammaJets
+public import Asymptotics.Families.GenGammaLocalBounds
+public import Asymptotics.Families.GenGammaLimit
+public import Asymptotics.Families.GPDHeldShapeRegular
+public import Asymptotics.Families.GPDConfinement
+public import Asymptotics.Families.GPDPositiveJoint
+public import Asymptotics.Families.NIGQuasiUnimodal
 public import Asymptotics.Families.TrGammaHeld
 public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport
