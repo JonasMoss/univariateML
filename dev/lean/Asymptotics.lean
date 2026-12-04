@@ -307,6 +307,17 @@ public import Asymptotics.Families.GPDHeldShapeRegular
 public import Asymptotics.Families.GPDConfinement
 public import Asymptotics.Families.GPDPositiveJoint
 public import Asymptotics.Families.NIGQuasiUnimodal
+public import Asymptotics.Families.C1Near
+public import Asymptotics.Families.C1Held
+public import Asymptotics.Families.HuberExpectation
+public import Asymptotics.Families.HuberLimit
+public import Asymptotics.Families.HuberHeld
+public import Asymptotics.Families.TwoPieceNormalBase
+public import Asymptotics.Families.TwoPieceNormalConfine
+public import Asymptotics.Families.TwoPieceNormalExpectation
+public import Asymptotics.Families.TwoPieceNormalLocal
+public import Asymptotics.Families.TwoPieceNormalLimit
+public import Asymptotics.Families.TwoPieceNormalHeld
 public import Asymptotics.Families.TrGammaHeld
 public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport
