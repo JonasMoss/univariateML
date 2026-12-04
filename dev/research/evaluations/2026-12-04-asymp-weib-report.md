@@ -919,3 +919,286 @@ efficiency for total log-likelihood slack o_P(1) rather than exact
 maximization; previously listed nonregular and GEV gaps. These are not
 encoded as assumptions in claimed family limit theorems. No proof
 placeholders in the new modules.
+
+## Third continuation (post 13-row checkpoint)
+
+Twenty new modules. The discrete gamma all-free regular row is now
+closed in the physical reported shape/rate coordinates. The four
+remaining continuous families have verified new moving-support and
+escape-envelope results, but their all-free estimator CLTs remain
+open. No existing Lean source was changed.
+
+### Fréchet: actual smooth-majorant Hessian and integrable envelope
+
+The previous checkpoint's upper extension uses
+\(h=\min((x-\mu_0)/2,\sigma_0/4)\) and
+\(g_h(y)=y+h(1-y/h)^{5/2}\), with the Lean real-power continuation
+on negative bases. It dominates the feasible log likelihood and
+agrees observation-wise around truth. This continuation closes the
+previously missing **uniform integrable directional Hessian envelope**.
+
+* `FrechetMajorantDerivatives`: the actual first and second scalar
+  gap derivatives are
+  \(g'_h(y)=1-(5/2)(1-y/h)^{3/2}\) and
+  \(g''_h(y)=(15/4)h^{-1}(1-y/h)^{1/2}\).
+  At \(y\ge -R\) their absolute values are bounded by
+  \(1+(5/2)(1+R/h)^2\) and \((15/4)h^{-1}(1+R/h)\).
+  The smooth gap itself is bounded above by
+  \(y+h(1+R/h)^3\).
+* `FrechetMajorantMoments`: all mixed powers of the standardized
+  log gap and inverse cutoff are integrable under the truth law;
+  this follows from Gumbel weighted moments. The first and second
+  gap derivatives have uniform integrable envelopes on a fixed
+  threshold neighborhood.
+* `FrechetMajorantHessian`: verified first and second directional
+  derivatives of the actual upper log criterion for arbitrary
+  shape, threshold, and scale directions. With \(L=\log(g/\sigma)\),
+  \(W=-\lambda L\), and a direction \(v\), the directional second
+  derivative is
+  \[
+  - (v_\lambda/\lambda)^2+(v_\sigma/\sigma)^2
+  -2v_\lambda L'-(1+\lambda)L''
+  - e^W(W''+(W')^2).
+  \]
+  Here \(L'=g'/g-v_\sigma/\sigma\),
+  \(L''=g''/g-(g'/g)^2+(v_\sigma/\sigma)^2\), with primes denoting
+  the directional line derivatives, and
+  \(W''=-2v_\lambda L'-\lambda L''\).
+* `FrechetMajorantBounds`: the common weight
+  \(T(x)=1+|\lambda_0\log((x-\mu_0)/\sigma_0)|+h^{-1}\)
+  has every nonnegative integer power integrable. The gap and
+  reciprocal gap ratios to truth are explicitly bounded, giving
+  \(|L|,|L'|\le C T^3\), \(|L''|\le C T^6\), and
+  \(e^W\le C T^N\) for a natural N exceeding the shape upper bound.
+  Thus the **actual** directional Hessian is bounded by
+  \(C T^{N+6}\) on a fixed shape/scale box and bounded threshold
+  neighborhood, uniformly over directions with all three
+  coordinates at most one in absolute value.
+
+
+```lean
+theorem majorantHessian_envelope {truth : Param} (ht : truth∈fitDomain)
+    {m M R : ℝ} (hm : 0<m) (hM : m≤M) (hR : 0≤R) :
+    ∃ E : ℝ→ℝ, Integrable E (law truth) ∧
+      ∀ᵐ x ∂law truth, ∀ p v : Param, |p.2.1-truth.2.1|≤R →
+        m≤p.1 → p.1≤M → m≤p.2.2 → p.2.2≤M →
+        |v.1|≤1 → |v.2.1|≤1 → |v.2.2|≤1 →
+        |majorantHessianD truth x p v|≤E x
+```
+
+The remaining obstruction to the all-free estimator CLT is the
+expected Hessian identity, plus its use in the fixed-ball curvature
+LLN and shrinking-window comparison. It is no longer an obstruction
+to obtaining a fixed-ball integrable majorant Hessian.
+
+A concrete route to the identity is integration by parts in the
+truth-standardized Gumbel variable z. For direction (a,b,c) in
+(lambda,mu,sigma), let
+v(z)=a z/lambda − b lambda exp(−z/lambda)/sigma − c lambda/sigma.
+The score projection is v'(z)+(exp(−z)−1)v(z). With W the
+parameter-direction derivative of v at fixed z, the desired
+integrand H+score² times the Gumbel density is the z derivative of
+density·(W+v·score). This follows from the chain rule, but that
+identity and its integrable primitive have **not** been formally
+verified in this turn. They need to be linked to
+`majorantHessianD` at truth. Neither the positive definite score
+covariance nor the proved envelope alone asserts equality with
+the mean negative Hessian. Consequently no free-threshold held
+or all-free row is counted.
+
+### Exponentiated Weibull and PGW: endpoint face exclusions
+
+`WeibullClanFaces` proves exact deterministic mean-distance
+envelopes on the log-observation scale. PGW's lower-threshold
+face at s with free positive shape product k has
+thresholdProduct ≤ −n log(mean(y−s)), uniformly in k and in every
+s below the minimum observation; this also bounds the nonpositive
+contact correction. ExpWeibull's upper-endpoint optimized power
+face equals −n(log(mean(m−y))+1).
+
+`WeibullClanFaceExclusion` proves that for any interior PGW or
+ExpWeibull truth respectively, the optimized lower-threshold or
+upper-power **limit trace** is below every fixed per-observation
+log-likelihood level with probability tending to one. The argument
+needs only two indicator LLNs: a fixed central bin has a positive
+empirical fraction and the appropriate extreme tail bin is occupied.
+The log-data map has positive mass on every nonempty real interval,
+proved from the new probability densities. The upper trace uses
+a fixed reflection of the log data.
+
+
+```lean
+theorem pgw_truth_threshold_exclusion {p : PGW.Param} (hp : p ∈ PGW.domain)
+    (s : IIDSample P (PGW.law p)) (L : ℝ) :
+    ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+    ∀ n w, w ∈ G n → ∀ m k : ℝ, 0<k →
+      (∀ i : Fin n, m ≤ Real.log (s.obs i w)) →
+      UnivariateML.PGWEnvelope.thresholdProduct (fun i : Fin n ↦ Real.log (s.obs i w)) m k < n*L
+```
+
+```lean
+theorem expweibull_truth_power_exclusion {p : ExpWeibull.Param} (hp : p ∈ ExpWeibull.domain)
+    (s : IIDSample P (ExpWeibull.law p)) (L : ℝ) :
+    ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+    ∀ n w, w ∈ G n → ∀ m : ℝ, (∀ i : Fin n, Real.log (s.obs i w) ≤ m) →
+      UnivariateML.EVExpWeibull.powerValue (fun i : Fin n ↦ Real.log (s.obs i w)) m < n*L
+```
+
+Still missing: transferring these exact-face trace inequalities to a
+uniform finite-parameter escape-neighborhood exclusion. In particular,
+`EVExpWeibull.large_shape_upper` and
+`PGWEnvelope.competitive_subsequence` give finite-block limit
+control, but need a measurable integrable upper envelope for
+optimized block likelihoods and an expected positive block gap.
+The bounded-shape inverse-Weibull (ExpWeibull) and
+power-transformed Gompertz (PGW) faces also need their expected
+optimized block gap under the interior truth. No uniform
+full-domain `Excludes` gap yet follows. The local score rank,
+Hessian identity and local MLE limits are still open.
+
+### GEV: regular negative-shape majorant
+
+`GEVNegativeMajorant` proves the exact reflected-data Weibull chart
+for negative shape: exponent alpha=−1/xi, scale −sigma/xi, endpoint
+−mu+sigma/xi. On the regular negative-shape stratum alpha>2 the
+Weibull log density is increasing for gaps in (0,scale/2], and the
+same smooth-gap construction gives a deterministic upper extension
+for feasible competitors. The positive-shape stratum is the
+Fréchet chart already covered by the previous checkpoint's
+transformation and clearance calculations.
+
+The bounded-left extension used for the Fréchet proof cannot simply
+reuse the inverse-cutoff-power integrability result in the negative
+GEV stratum: a polynomial edge of index alpha has only inverse
+moments of order strictly below alpha, so the crude high powers of
+the inverse cutoff in the Fréchet bound do not suffice. A saturating
+smooth gap extension below zero or a shrinking-window/tail-truncated
+curvature argument is required for all alpha>2. Positive-shape
+localization inherits the open expected Hessian identity from
+Fréchet; crossing the Gumbel seam and full-domain GEV compact
+separation must also be handled. No GEV coverage row is closed.
+
+### Discrete gamma (dgamma): all-free regular theorem complete
+
+Parameters are physical (shape, rate) in the dossier order. Count
+cells are the normalized latent gamma masses of (k,k+1]; endpoints
+have probability zero. No joint concavity hypothesis or finite
+support restriction is imposed.
+
+
+```lean
+theorem mle_limit {p : V} (hp : p∈vectorDomain)
+    (s : IIDSample P (law (p 0) (p 1))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s VLog vectorDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information (p 0) (p 1))
+```
+
+* `DiscreteGammaCompact`: reuse the existence library's small-shape
+  bound, separated-cell variance bound and CDF box envelopes
+  (including private proved lemmas via import all, as in the
+  existing held modules). Any common positive lower probability
+  bound on cells 0 and 2 forces a compact positive shape/rate box.
+  It excludes small shape, large shape (collapse to one or two
+  adjacent cells), then rate zero or infinity. The bound is uniform
+  over all joint competitors and independent of sample size.
+* `DiscreteGammaConfinement`: finite entropy follows from finite
+  first count moment, using exp(−k) reference weights. For W small
+  enough, the log likelihood of any candidate with mass below W at
+  cell 0 or 2 is bounded by log W times its cell indicator, zero
+  elsewhere. The corresponding expectation is strictly below the
+  truth. The two uniform `Excludes` envelopes give compact
+  confinement, not just finite-sample attainment.
+* `DiscreteGammaIdentification`: equality of probabilities in cells
+  1,3,5 forces three separate positive density intersections.
+  Their log ratio is constant + B log x + C x. Twice using Rolle's
+  theorem gives B=C=0. This identifies both coefficients.
+* `DiscreteGammaSeparation`: cross-log-mass integrability via a
+  linear count lower bound, normalized likelihood ratio,
+  strict KL separation and compact Wald. The full-domain
+  `joint_full_domain_excludes` and vanishing mean-gap consistency
+  have no unproved family hypotheses.
+* `DiscreteGammaScore`: physical shape/rate score (rate is
+  log-rate derivative divided by rate). Existing scalar held
+  score formulas identify the conditional means of the two latent
+  sufficient statistics. A zero projection would make the
+  weighted integral of a log-linear latent function zero in every
+  cell. Three separated cells force both coefficients zero by
+  the same Rolle argument. Centeredness, square integrability,
+  covariance and positive definiteness give `jointScoreMoments`.
+* `DiscreteGammaDirectional` and `DiscreteGammaDirectionScore`:
+  restrict the gamma exponential tilt to a fixed physical cell.
+  Its log cumulant generating function gives both the directional
+  derivative and the second derivative along any joint parameter
+  direction, including mixed shape/rate terms. The second derivative
+  is conditional variance minus full latent gamma variance.
+  Conditional variance decomposition proves the integrated identity
+  exactly in every direction, and the direction-wise first
+  derivative is the projection of the physical score.
+* `DiscreteGammaMomentContinuity`:
+  locally dominate the varying latent gamma density on a positive
+  parameter box by two endpoint-shape reference laws at the smaller
+  rate. Dominated convergence gives joint continuity of the raw
+  conditional first and second moments, via polarization in three
+  fixed directions.
+* `DiscreteGammaCurvatureBound`, `DiscreteGammaLocalDirectional`,
+  `DiscreteGammaVector`: on any positive unit count cell the
+  sufficient statistic oscillates by at most |h_shape|+|h_rate|.
+  Its conditional variance is bounded by four times that squared,
+  uniformly in the count and fitted law. At count zero use compact
+  continuity of the second moment. Thus the actual directional
+  Hessian has a count-independent integrable envelope on a compact
+  parameter ball and unit-direction ball. Compact uniform LLN
+  gives the uniform relative curvature estimate.
+* `DiscreteGammaExpansion` and `DiscreteGammaLimit`: second-order
+  Taylor along parameter segments (the analytic cell cgf gives
+  line differentiability at every interior point). Relative
+  quadratic error bounded by epsilon·||rootN error||² uniformly
+  on smaller fixed balls, and comparison with the inverse-information
+  score oracle establishes the Gaussian limit using
+  `MovingSupport.limit_of_local_comparison`. This is a directional
+  second-order route, rather than packaging the same derivatives
+  in the `LocalLikelihood` matrix interface. It uses no third
+  derivatives or joint concavity.
+
+The information is the covariance matrix of the actual count score
+in (shape,rate), not the latent continuous gamma information.
+The two held regular rows were already proved in
+`DiscreteGammaRegular` and were not counted again.
+
+### Coverage and validation
+
+Newly closed CSV row (CSV not edited):
+
+| Family | Regime | Point | Evidence |
+|---|---|---|---|
+| dgamma | all free | interior | DiscreteGamma.mle_limit |
+
+All previously closed rows remain closed. No nonregular or
+boundary-truth rows claimed. The efficiency statement is for
+maximizers with probability tending to one; vanishing mean gap
+consistency is also proved. General near-maximizer efficiency with
+o_P(1) total likelihood slack remains open.
+
+All new files checked using the specified Lean invocation (1200-second
+timeout, nice -n 10, LEAN_NUM_THREADS=1). The final umbrella build
+temporarily imported every new module and passed: **9118 jobs,
+19.64 seconds wall time, 1,644,404 KiB peak RSS, exit 0**.
+Temporary imports were removed by the trap; git diff --exit-code
+on the umbrella file passed. Individual iterative timing/peak RSS
+was not recorded for every command. The longest difficult
+declarations were refactored rather than increasing their
+heartbeat limit without bound. No proof placeholders, commits,
+board edits, existence-library edits, cache updates, or
+non-Lean builds.
+
+Outstanding: Fréchet directional mean Hessian identity and ensuing
+local comparison (including free-threshold slices); finite-shape
+block-neighborhood exclusion plus the other limit faces for ExpWeibull
+and PGW and their local proofs; GEV polynomial/light-edge and seam
+localization/information identities and full-domain compact separation.
+These are open proof obligations, not axioms or assumptions in the
+claimed all-free discrete gamma theorem.
+
+After a comment-only cleanup, the final rerun again passed (**9118
+jobs, 17.27 seconds, 1,651,596 KiB peak RSS, exit 0**). Umbrella
+source restoration and the placeholder scan both passed.
