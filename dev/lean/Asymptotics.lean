@@ -172,6 +172,17 @@ public import Asymptotics.Families.Lomax
 public import Asymptotics.Families.LomaxConfine
 public import Asymptotics.Families.LomaxRegular
 public import Asymptotics.Families.InvPareto
+public import Asymptotics.Families.BurrModel
+public import Asymptotics.Families.BurrMargins
+public import Asymptotics.Families.BurrConfine
+public import Asymptotics.Families.BurrInformation
+public import Asymptotics.Families.BurrLocal
+public import Asymptotics.Families.BurrRegular
+public import Asymptotics.Families.BurrFace
+public import Asymptotics.Families.BurrAffine
+public import Asymptotics.Families.BurrTransfer
+public import Asymptotics.Families.Paralogis
+public import Asymptotics.Families.LomaxHeld
 public import Asymptotics.Families.TrGammaSmallPower
 public import Asymptotics.Families.TrGamma
 public import Asymptotics.Families.TrGammaLocal
