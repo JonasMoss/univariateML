@@ -167,6 +167,11 @@ public import Asymptotics.Families.InvWeibullHeld
 public import Asymptotics.Families.LogLogisticHeld
 public import Asymptotics.Families.LogisticHeld
 public import Asymptotics.Families.WeibullHeld
+public import Asymptotics.Families.BurrCommon
+public import Asymptotics.Families.Lomax
+public import Asymptotics.Families.LomaxConfine
+public import Asymptotics.Families.LomaxRegular
+public import Asymptotics.Families.InvPareto
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
