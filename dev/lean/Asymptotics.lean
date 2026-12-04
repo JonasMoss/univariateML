@@ -268,6 +268,8 @@ public import Asymptotics.Families.GenGammaEnvelope
 public import Asymptotics.Families.GenGammaBlockWald
 public import Asymptotics.Families.GPDRegularHeld
 public import Asymptotics.Families.NIGBlockBound
+public import Asymptotics.Families.GB2HeldOneShape
+public import Asymptotics.Families.CMBBinary
 public import Asymptotics.Families.TrGammaHeld
 public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport
