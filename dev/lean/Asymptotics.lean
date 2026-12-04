@@ -108,6 +108,15 @@ public import Asymptotics.Endpoint.TriangCDF
 public import Asymptotics.Endpoint.TriangCharacteristic
 public import Asymptotics.Endpoint.TriangFit
 public import Asymptotics.Endpoint.TriangLimit
+public import Asymptotics.Endpoint.TriangFace
+public import Asymptotics.Endpoint.TriangFaceRates
+public import Asymptotics.Endpoint.TriangFaceArgmax
+public import Asymptotics.Endpoint.TriangFaceMixed
+public import Asymptotics.Endpoint.TriangFaceGrid
+public import Asymptotics.Endpoint.TriangFaceMesh
+public import Asymptotics.Endpoint.TriangFacePoisson
+public import Asymptotics.Endpoint.TriangFaceTransfer
+public import Asymptotics.Endpoint.TriangFaceGlobal
 public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Endpoint.GEVModel
 public import Asymptotics.Endpoint.GEVEdge
