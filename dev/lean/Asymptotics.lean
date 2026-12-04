@@ -183,6 +183,13 @@ public import Asymptotics.Families.BurrAffine
 public import Asymptotics.Families.BurrTransfer
 public import Asymptotics.Families.Paralogis
 public import Asymptotics.Families.LomaxHeld
+public import Asymptotics.Families.ThresholdHeldCommon
+public import Asymptotics.Families.BetaHeldTransferCommon
+public import Asymptotics.Families.ParetoIIHeld
+public import Asymptotics.Families.ParetoIIIHeld
+public import Asymptotics.Families.ParetoIVHeld
+public import Asymptotics.Families.NSBetaHeld
+public import Asymptotics.Families.GenBetaHeld
 public import Asymptotics.Families.TrGammaSmallPower
 public import Asymptotics.Families.TrGamma
 public import Asymptotics.Families.TrGammaLocal
