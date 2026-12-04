@@ -1202,3 +1202,302 @@ claimed all-free discrete gamma theorem.
 After a comment-only cleanup, the final rerun again passed (**9118
 jobs, 17.27 seconds, 1,651,596 KiB peak RSS, exit 0**). Umbrella
 source restoration and the placeholder scan both passed.
+
+## Continuation — full Fréchet theorem and positive-shape GEV transfer (2026-12-04)
+
+This continuation starts after the coordinator's discrete-gamma checkpoint.
+Only new Lean modules were added. **Four additional regular coverage rows
+are closed**, and the Fréchet result includes the near-maximizer version.
+The positive-shape portion of the GEV regular row is also proved, against
+the full GEV fit domain; the entire GEV row remains open.
+
+### Fréchet: all free and every held-coordinate slice
+
+The physical vector order is (lambda, mu, sigma), the fit domain is
+lambda ≥ 1, sigma > 0, and the interior truth has lambda > 1,
+sigma > 0. The estimator need not stay within the true support or within
+a prescribed neighborhood. Its fit criterion is the extended-real
+log density, with minus infinity outside the fitted support.
+
+The following statements are proved in `Asymptotics.Families.FrechetLimit`
+(namespace `Asymptotics.Frechet`; V = EuclideanSpace ℝ (Fin 3),
+F = EuclideanSpace ℝ (Fin d)):
+
+```lean
+theorem mle_limit_near {p : V} (hp : p∈vectorInterior)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s VLogE vectorDomain m slack) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information (p 0) (p 2))
+
+theorem held_mle_limit_near {p : V} (hp : p∈vectorInterior)
+    (s : IIDSample P (law (physicalV p))) (e : Fin d ↪ Fin 3)
+    (m : EstimatorSequence Ω F)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s
+      (fun x z ↦ VLogE x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' vectorDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧ Efficient P m.estimate
+      (Held.freeTruth e p) ((information (p 0) (p 2)).submatrix e e)
+
+theorem mle_limit {p : V} (hp : p∈vectorInterior)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (hm : ExtendedMaximizes s VLogE vectorDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information (p 0) (p 2))
+```
+
+The exact held theorem is `held_mle_limit`. The stronger
+`slice_mle_limit_near` allows every affine isometric slice through the
+truth, with information given by `Held.information A I`.
+The vanishing slack in these statements is **total**, not mean,
+log-likelihood slack. The event defining `ExtendedNearMaximizes`
+requires membership in the entire fit domain and comparison against
+every parameter in that domain with this additive real slack.
+`Efficient` includes positive-definiteness and convergence to the
+centered multivariate Gaussian with inverse information covariance.
+
+**Global route.** Reuse the earlier effective GEV chart confinement:
+small effective scale (two separated observation regions and the
+tail density bound), large effective scale (constant density envelope),
+large effective location (bounded observation region of positive mass),
+and the compact extended chart including shape-zero Gumbel. Compact
+Wald separation uses a square-root likelihood-ratio envelope, the
+strict affinity gap and an integrable density envelope. In
+`FrechetMajorantComparison`, `vector_full_domain_excludes` transports
+the earlier complete exclusion to Euclidean physical coordinates.
+`slice_consistent_near` restricts this same exclusion to a held
+chart, not to an artificial compact domain. It first converts
+extended total-likelihood comparison with the true parameter to
+a mean-gap bound and then applies `consistent_of_positive_excludes`.
+
+**Local route and information.** The gap majorant from the previous
+checkpoint clips the fitted gap below an observation-dependent cutoff
+using a twice differentiable quadratic extension. It agrees with the
+log density at the truth and at every competitor whose threshold
+displacement is at most half the true observation gap. It upper bounds
+the actual extended log density at every point of a small fixed ball,
+including infeasible competitors. This direction of inequality is
+essential.
+
+* `FrechetInformationAlgebra` computes directional derivatives of
+  the actual majorant at the truth. In standardized Gumbel coordinate
+  z, for direction h=(a,b,c), shape k and scale s, the velocity is
+  v=a z/k - b k exp(-z/k)/s - c k/s. Put
+  S=v' + (exp(-z)-1)v, and let W be the parameter directional
+  derivative of v at fixed z. The actual second directional derivative
+  at the truth is H=W' + (exp(-z)-1)W + S'v.
+* `FrechetInformationIdentity` proves the needed weighted
+  integrability of all these terms, using the algebra of continuous
+  functions with all integer absolute moments under the standard
+  Gumbel law. Writing d for its density, the derivative of
+  d(W+vS) is exactly d(H+S²). Both primitive and derivative are
+  integrable, so integration by parts gives zero integral of this
+  derivative. The actual mean majorant Hessian is therefore the
+  negative score variance, not an assumed information identity.
+* `FrechetMajorantVector` transports the majorant and its
+  continuous directional Hessian to the physical Euclidean ball,
+  supplies the a.e. integrable envelope uniformly over the unit
+  direction ball and the parameter ball, and proves the uniform
+  empirical curvature law `vector_curvature_lln`. This uses
+  compact uniform LLN and the preceding mean identity.
+* `FrechetMajorantExpansion` proves the second-order
+  relative Taylor bound along every segment in that ball, with
+  error at most epsilon times the squared root-n displacement.
+  No third derivatives are used.
+* `FrechetLimit` uses the score CLT and the positive-definite
+  information, already proved by linear independence of the score
+  coordinates in `FrechetScore`. Let the oracle be the
+  inverse-information normalized score at the truth. It is root-n
+  tight by its CLT. At the light edge, the clearance
+  delta_n = sigma (2 log(n+1))^(-1/lambda) has failure probability
+  at most n/(n+1)^2. The deterministic window (n+1)^(-1/4)
+  is o(delta_n) and grows on the root-n scale. Thus the oracle
+  agrees with the actual likelihood on a high-probability event.
+  Consistency puts the fitted competitor inside the fixed majorant
+  ball, but does **not** presume it is root-n tight.
+  The majorant total likelihood at the fitted competitor is no
+  smaller than its actual likelihood, which is no smaller than the
+  oracle's actual likelihood minus the total slack. The latter equals
+  the oracle's majorant likelihood. Consequently the fixed-ball
+  relative expansions suffice for the moving-support quadratic
+  comparison, obtaining root-n localization and Gaussian convergence
+  in one step. No circular shrinking-window premise.
+* `MovingSupportSlack` proves the generic vanishing additive-slack
+  version of relative quadratic comparison. It adds one constant to
+  the deterministic quadratic error bound; the probability proof
+  controls the slack by epsilon on a high-probability event.
+
+The reported information is the covariance of the three actual
+physical scores, with standardized components
+$$
+((1-z+z e^{-z})/k,\quad
+ e^{-z/k}(1+k-k e^{-z})/s,\quad k(1-e^{-z})/s).
+$$
+There is no determinant-based information argument. For held
+coordinates the information is the indicated principal submatrix.
+All interior Fréchet held masks are covered, including the three
+previously unproved masks with threshold free. No result at the
+lambda=1 boundary or at the Gumbel limit is claimed by this theorem.
+
+### ExpWeibull and PGW: finite escape neighborhoods, remaining obstruction
+
+`WeibullClanFiniteEscape` closes the deterministic lift from the
+previous exact trace bounds to finite parameters, uniformly over
+nuisance coordinates for the following regions.
+
+* ExpWeibull: `expweibull_shape_neighborhoods` takes a nonconstant
+  positive block with both optimized inverse-Weibull and power
+  trace values strictly below M. It proves eventual strict upper
+  bound M on the finite log likelihood as shape tends to zero
+  from above or to infinity, **for every** positive scale and
+  exponent. This uses the actual optimized profile limit and
+  the attained fixed-shape nuisance supremum in `EVExpWeibull`.
+* PGW: `pgw_large_shape_neighborhood` takes a nonconstant block
+  of log observations, with extrema y_i<y_j. If
+  -n log(mean(y-y_i))<M, it constructs B>0 so that every
+  finite parameter with shape b>B, arbitrary positive c and
+  arbitrary log scale mu, has log-product <M. This uses the
+  existence-library strict threshold tail, not merely convergence
+  along one boundary path. The small-shape region already has the
+  exact log-product upper bound n log b in `PGWEnvelope`.
+  The remaining finite chart has possible inverse-exponent-zero
+  (power-transformed Gompertz) face.
+
+**Open proof obligation, not a theorem hypothesis:** the block
+thresholds in these statements are functions of the block. The
+prior probability bounds for exact power/threshold traces do not
+give an integrable upper envelope for the optimized finite-parameter
+block likelihood or a strict *expected* block gap. In particular the
+inverse-Weibull face for ExpWeibull and the compact
+(b,r,h=0) Gompertz face for PGW need population separation from their
+respective interior truths; it is not enough to prove their densities
+are normalized or to classify finite-sample escaping subsequences.
+One must control optimization over the face nuisance parameters
+and the positive part of the supremum on exceptional blocks, or
+replace the block argument by a deterministic compactification with
+an integrable population envelope. Passing from pointwise eventual
+bounds to a deterministic nuisance-uniform neighborhood with the
+required expected gap is the remaining obstacle. The compact
+separation, actual score/Hessian identity, envelope and CLT for the
+finite interior models also have not been completed.
+No all-free or held regular row is claimed for either family.
+The above finite-neighborhood lemmas have explicit block hypotheses,
+not disguised assumptions of a full-family asymptotic theorem.
+
+### GEV: full-domain confinement and positive-shape Gaussian limit
+
+The existing endpoint fit domain is sigma>0, -1≤xi≤1.
+`GEVUniversalConfine` generalizes the scale/location arguments
+to any atomless truth with quantiles attaining all interior
+probabilities and an integrable truth log likelihood:
+
+* large scale: density ≤ 2/sigma;
+* small scale: on a region of mass >1/2 separated from the
+  candidate location by epsilon, density ≤ 3 sigma/epsilon²,
+  and elsewhere density ≤ 2/sigma. Three disjoint quantile bands
+  of mass 0.3 each guarantee at least two bands separated from
+  any candidate location;
+* large absolute location with bounded scale: choose a central
+  quantile interval of mass 1/2, on which the uniform tail
+  envelope is ≤ 3 sigma/(-d-mu)², and use the constant density
+  bound elsewhere.
+
+These produce the full compact chart
+[-B,B] × [L,U] × [-1,1]. Unlike the earlier Fréchet-only
+confinement, no sign restriction is imposed on fitted xi.
+
+For positive-shape truth, `reflected_quantile_exists` and
+`reflected_full_gev_excludes` establish all premises with the
+reflected Fréchet law and the existing strict compact affinity
+separation over the entire GEV domain. The vector transfer,
+the explicit differentiable report map and the actual estimator
+comparison are in `GEVPositiveLimit` (namespace
+`Asymptotics.Frechet`):
+
+```lean
+theorem gev_positive_mle_limit {p : V} (hp : p∈vectorInterior)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (hm : ExtendedMaximizes s gevVectorLog gevVectorDomain m) :
+    Consistent P m.estimate (gevReport p) ∧ Efficient P m.estimate (gevReport p)
+      (Reparam.targetInformation (gevJacobian p) (information (p 0) (p 2)))
+```
+
+Here the sample is on the original (unreflected) observation scale;
+`gevVectorLog x q` is the existing GEV log density evaluated at -x
+because the endpoint module uses reflected data. The truth is any
+GEV with 0<xi<1, via (mu_G,sigma_G,xi)=(mu+sigma,sigma/lambda,1/lambda).
+The fitted domain is the entire GEV domain; consistency first
+proves the fitted shape positive with probability tending to one.
+Then the inverse report map sends the fit to a Fréchet maximizer
+with probability tending to one, and the proved moving-support
+limit applies. The verified Jacobian in reported coordinates is
+$$
+A=\begin{pmatrix}0&1&1\\-s/k^2&0&1/k\\-1/k^2&0&0\end{pmatrix}.
+$$
+`Reparam.efficient_map` gives the information
+(A^{-1})^T I_F A^{-1}, in (mu_G,sigma_G,xi), and inverse-information
+Gaussian covariance. The estimator equality on the high-probability
+positive-shape event transfers the limit without a global inverse
+chart assumption. This positive-subrange theorem currently uses
+exact maximization in probability.
+
+For negative-shape truths, `GEVRegularConfine` uses the existing
+`confinement_above_one` and `compact_separation_above_one` to
+give `negative_full_domain_excludes` and
+`negative_consistent_of_competitive` for all alpha>1, including
+the regular alpha>2 range. In particular `negative_consistency`
+proves global-fit consistency for alpha>2. This closes the global
+step on that subrange.
+
+**Remaining GEV obstruction:** for -1/2<xi<0 the earlier polynomial
+clearance and one-sided Weibull log-majorant are available. Unlike
+Fréchet, inverse gap powers of order ≥alpha are not integrable;
+the Hessian envelope must be controlled at the precise inverse-square
+order (with allowable logarithms), not by using all absolute moments
+as in the Fréchet information proof. The actual negative-shape
+three-coordinate score identity, uniform curvature and information
+identity for the majorant are not yet proved. The xi=0 seam needs
+a joint smooth extension of the parameter-dependent log power,
+including both signs, and a support-safe empirical approximation;
+the existing pointwise seam limit does not give this second-order
+estimate. The full regular-stratum row and the held regular
+GEV rows therefore remain open. No claim is made about
+nonregular or boundary truths from these new modules.
+
+### Continuation coverage ledger
+
+| Family | Regime (held coefficients) | Point | Status / evidence |
+|---|---|---|---|
+| frechet | all free | interior | **closed**, `Frechet.mle_limit_near` |
+| frechet | lambda | interior | **closed**, `Frechet.held_mle_limit_near`, free (mu,sigma) |
+| frechet | lambda+sigma | interior | **closed**, same theorem, free mu |
+| frechet | sigma | interior | **closed**, same theorem, free (lambda,mu) |
+| frechet | lambda+mu; mu; mu+sigma | interior | already closed at earlier checkpoint; now also covered by general slice theorem |
+| expweibull | all free and six nonempty held regimes | interior | open |
+| pgw | all free and six nonempty held regimes | interior | open |
+| gev | all free | interior (regular stratum) | partial: 0<xi<1 proved; negative regular and seam open |
+| gev | mu; sigma; xi | interior (regular stratum) | open |
+
+CSV not edited (coordinator owns the coverage update).
+Prior closed Gompertz, sgomp, bhatt, dweibull and dgamma rows
+are unchanged. Exactly four **new** CSV rows are claimed; the
+positive GEV subrange is not counted as a complete coverage row.
+
+### Validation
+
+Eleven new modules were individually checked with the requested
+Lean invocation; intermediate dependency and umbrella builds
+also passed. The final `lake build Asymptotics`, with only
+the eleven new modules temporarily imported, succeeded:
+**9384 jobs, 12.99 s wall time, 1,577,028 KiB peak RSS, exit 0**.
+These are incremental build measurements, not a clean rebuild.
+Individual iterative peak RSS was not collected on every check.
+All commands used the CPU wrapper, nice -n 10, LEAN_NUM_THREADS=1,
+and 1200-second timeout; one Lean command at a time.
+The final umbrella imports were restored byte-for-byte and
+`git diff --exit-code -- dev/lean/Asymptotics.lean` passed.
+There are no proof placeholders in the eleven new modules.
+No commit, board edit, existence-library edit, cache update,
+or non-Lean build was performed.
