@@ -176,6 +176,14 @@ public import Asymptotics.Families.TrGammaSmallPower
 public import Asymptotics.Families.TrGamma
 public import Asymptotics.Families.TrGammaLocal
 public import Asymptotics.Families.InvTrGamma
+public import Asymptotics.Families.LocalDensity
+public import Asymptotics.Families.BetaPrimeCommon
+public import Asymptotics.Families.BetaPrimeChart
+public import Asymptotics.Families.BetaPrimeLocal
+public import Asymptotics.Families.GB2LogLaw
+public import Asymptotics.Families.KumarProfile
+public import Asymptotics.Families.TrGammaHeld
+public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport
 public import Asymptotics.Families.ConcaveConfine
 public import Asymptotics.Families.Gompertz
