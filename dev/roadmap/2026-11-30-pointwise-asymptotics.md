@@ -136,3 +136,36 @@ $L^4$-Lipschitz at symmetry; there is no second shape derivative at any observat
 3. **Consistency** of the centred-coordinate MLE (block Wald on the skew-normal compactification; the half-normal
    escape in the atlas).
 4. Later: the general rank-$(p-1)$ theorem of Rotnitzky et al., of which the pilot is an instance.
+
+## State and plan (2026-12-04, chat with Jonas)
+
+**State.** Coverage map after TASK-659 (classification of the unknown rows): 953 estimable rows, of which
+regular 396, support-change 375, face-finite-information 67, singular 53, lattice-cell 28, nonsmooth-DQM 25,
+unknown 7, incompatible 2. Lean: 91+ rows (all endpoint regimes with $\alpha\ge1$; GEV/GPD all free on
+$-1<\xi\le-1/2$; triangular interior and both faces; plug-in pivot coverage in `Inference/`). Most of the exotic
+theory is done; the bottleneck is volume, mainly regular rows.
+
+**Local route for regular rows.** `WaldLocalLikelihood` needs consistency, $C^2$ in a ball with continuous and
+integrably dominated Hessian (no third derivatives), the information identity, a score CLT and invertible
+information. Positive definiteness: $v^\top Iv=\operatorname{Var}(v^\top\dot\ell)$, so linear independence of the
+score coordinates modulo constants suffices (often by different growth in $x$), no polygamma determinants.
+Where the Hessian envelope fails (heavy tails with shape terms) fall back to `Chaining/Local` (remainder-class
+chaining, the "5.39-lite" route above). DQM itself was never built and is not needed.
+
+**Consistency is the per-family cost.** `Confine` gives uniform exclusion then compact Wald; each family needs an
+envelope per escape (shape to 0/infinity, scale to 0/infinity, paths to limit models). The existence proofs in
+`dev/lean/UnivariateML/Family/` (AllFree*, AE*, BW1*, ...) already formalize the densities and the escape limits;
+reuse them.
+
+**Plan, regular first.**
+1. Slice restriction: confinement, compact separation and the local route restrict to any closed held slice
+   (principal submatrix of a positive definite information), so held regular rows follow from the all-free proof.
+   Exceptions: families that are non-identifiable or unbounded with all free (e.g. nsbeta) need their own proof.
+2. Regular all-free rows by clan, several families per job, sharing envelopes; use data-transform transfers
+   (invburr from burr, invparalogis from paralogis, invtrgamma from trgamma, invpareto from lomax, frechet as
+   inverse Weibull). Clans: Burr/Pareto; beta-prime/transformed gamma (with its 18 face rows, same envelopes);
+   Weibull-type; skewed and heavy-tailed; discrete and assorted.
+3. Held support-change rows can run in parallel (endpoint machinery is done); holding a parameter changes which
+   combination moves the endpoint, so these are not plain restrictions.
+4. Ranked cheap targets from the classification report: integer medians/extrema (5 rows), Gompertz exponential
+   faces (2), finite-population cells, inverse-Burr held-scale power face.
