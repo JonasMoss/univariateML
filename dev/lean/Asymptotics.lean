@@ -144,6 +144,10 @@ public import Asymptotics.Endpoint.GEVCriticalMixed
 public import Asymptotics.Endpoint.GEVCriticalCompare
 public import Asymptotics.Endpoint.GEVCriticalGlobal
 public import Asymptotics.Endpoint.GPDCritical
+public import Asymptotics.Endpoint.GEVHeld
+public import Asymptotics.Endpoint.GPDHeld
+public import Asymptotics.Endpoint.GPDHeldThreshold
+public import Asymptotics.Endpoint.GPDHeldJump
 public import Asymptotics.Inference.Pivot
 public import Asymptotics.Inference.EndpointWald
 public import Asymptotics.Inference.PoissonTail
