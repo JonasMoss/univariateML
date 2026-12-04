@@ -1,6 +1,14 @@
 # TASK-661 — Burr/Pareto regular asymptotics
 
-## Outcome
+## Outcome (continuation complete)
+
+The continuation closes the Burr, inverse Burr, paralogistic and inverse
+paralogistic all-free interior rows and all twenty proper nonempty held
+regular rows of the six families, under exact maximization in probability.
+The previous checkpoint narrative below is retained as historical evidence;
+see the continuation section for the new proofs and validation.
+
+### Checkpoint outcome
 
 Completed the first two targets in the requested order: **Lomax and
 inverse Pareto, all free, every regular interior truth**. The final limit
@@ -11,7 +19,7 @@ mean-likelihood slack. The later Gaussian limit for general approximate
 maximizers is not claimed (a vanishing *mean* likelihood slack alone
 would be insufficient at the root-n scale).
 
-The Burr target is not closed. The shared kernel estimates are proved;
+At the checkpoint, the Burr target was not closed. The shared kernel estimates are proved;
 the all-shapes confinement and local moment work required for Burr and
 its linked/reciprocal relatives remain. In accordance with the requested
 order, no partial standalone limit theorem is introduced for those
@@ -342,10 +350,10 @@ theorem is claimed for these rows.
 |---|---|---|---|
 | lomax | all free | interior | closed, exact-fit regular limit |
 | invpareto | all free | interior | closed, exact-fit regular limit |
-| burr | all free | interior | open |
-| invburr | all free | interior | open; awaits Burr |
-| paralogis | all free | interior | open |
-| invparalogis | all free | interior | open; awaits paralogistic |
+| burr | all free | interior | closed, exact-fit regular limit |
+| invburr | all free | interior | closed, exact-fit regular limit |
+| paralogis | all free | interior | closed, exact-fit regular limit |
+| invparalogis | all free | interior | closed, exact-fit regular limit |
 | pareto3 | all free | edge exponent >2 | obstructed for unrestricted global fits |
 | pareto4 | all free | edge exponent >2 | obstructed for unrestricted global fits |
 | fpareto | all free | edge exponent >2 | obstructed for unrestricted global fits |
@@ -390,3 +398,321 @@ no proof errors. Peak observed RSS across the checks/builds was
 2,180,980 KB. No declaration in the new modules took 60 seconds.
 The root file was restored and the required git diff check passed.
 
+
+## Continuation: Burr clan and held fits
+
+### Burr (all positive shape1, shape2, scale)
+
+Write $k,c,s$ for the reported coefficients, $y=\log x$,
+$m=\log s$, $z=c(y-m)$. The normalized log-data criterion is
+$\log k+\log c+z-(k+1)\log(1+e^z)$. The physical
+criterion subtracts $\log x$, independent of the parameters, and
+`Burr.physicalLogDensity_eq` identifies it with the existing
+`UnivariateML.BurrHeld.logDensity`. In `BurrModel`, the map
+$y\mapsto e^{c(y-m)}$ sends the law to the unit-rate Lomax law;
+normalization and moments are proved, not assumed.
+
+* **Small shape region** $(0<k\le2)$: the criterion is bounded by
+  $\log(kc)-\min(c,kc)|y-m|$. Two disjoint fixed windows,
+  each of positive true probability, give an empirical lower bound on
+  the distance penalty simultaneously for every location. This bounds
+  $kc$ away from zero and infinity, $c$ away from zero, and $m$
+  in a compact interval, on a high-probability event. An additional
+  window strictly below the allowed locations rules out
+  $c\to\infty$, hence $k\to0$, including the Pareto escape.
+  `Burr.confines_low_shape` supplies a positive uniform margin.
+* **Large shape region** $(k\ge2)$: put $m'=m-\log k/c$.
+  The shifted kernel is bounded by
+  $\log c+2\log2-c|y-m'|$, so the same window argument confines
+  $c,m'$. This includes joint scale/power/shape escapes, not only
+  paths with nuisance parameters fixed.
+* **Weibull face**: on the remaining compact $(c,m')$ set,
+  use the continuous chart $1/k\to0$. The limit log density is
+  $\log c+c(y-m')-e^{c(y-m')}$.
+  The normalized Weibull law differs from the finite Burr truth
+  (different criterion derivatives at the tails). Truncate candidate
+  log likelihood below by the true criterion minus 2; strict expected
+  gap follows from normalization and the strict exponential inequality.
+  This avoids assuming a finite negative expectation for the
+  untruncated Weibull criterion. A tube argument and finite compact
+  neighborhoods give uniform exclusion of the face
+  (`Burr.excludes_weibull_face`).
+* `Burr.confines` combines the regions into one compact set strictly
+  inside the positive domain and one positive mean-gap margin;
+  `Burr.compact_separation` handles every compact subset excluding the
+  truth by finite Wald neighborhoods and tail identifiability.
+  `Burr.reported_confines` and `Burr.physical_confines` export the
+  same Excludes conclusion in reported coordinates, respectively
+  for log data and physical positive observations.
+
+**Local route.** `BurrLocal` differentiates the criterion twice in
+the physical coefficient vector. For a box $R^{-1}\le p_i\le R$,
+$R\ge1$, the score norm is bounded by
+$18R^3(1+|y|)$, the Hessian norm by
+$18(3R(1+|y|))^5$, and the density by
+$R^2e\exp(-R^{-2}|y|)$. These envelopes supply all required
+integrability and continuity on a ball; no third derivative or chaining
+is needed. In `BurrInformation`, differentiating normalization
+twice under the integral gives centered score and the information
+identity. Positive definiteness is established by linear independence
+modulo constants: the left-tail linear growth identifies the power
+coefficient, the right-tail growth identifies the shape coefficient,
+and the scale score has distinct limits. No determinant calculation is
+used for this step. `ScoreMoments.inverse_information_clt` and
+`WaldLocalLikelihood` give the limit.
+
+For the reported vector $(k,c,s)$, set $d=y-\log s$,
+$F=(1+e^{-cd})^{-1}$, $D=1-(k+1)F$. The score is
+$(1/k-\log(1+e^{cd}),1/c+dD,-cD/s)$.
+`Burr.information` is the negative expected explicit Hessian matrix
+in `BurrLocal`, proved equal to score covariance in
+`BurrInformation`. This is the physical-scale information, not
+the log-scale information.
+
+### Inverse Burr
+
+Reciprocal data and inverse scale: at inverse Burr coefficient
+$(k,c,s)$ the source Burr coefficient is $(k,c,1/s)$.
+`InvBurr.logDensity_eq` identifies the target criterion with the
+existing `ShapeFacesInverseBurr.logDensity`. The inverse-Weibull,
+power-endpoint and joint degeneracy escapes are the images of the
+Burr exclusions. `InvBurr.confines` transfers the entire compact
+margin by the involution. The local route is data transform plus
+`Reparam.efficient_map`, not a second envelope calculation.
+Writing $q=(k,c,1/s)$, and $D_g=\operatorname{diag}(1,1,-1/q_2^2)$,
+the reported target information is
+$D_g^{-T}I_B(q)D_g^{-1}$ (zero-based coordinate index 2).
+The same diagonal transformation commutes with taking principal
+submatrices, as proved in `BurrTransfer.targetInformation_submatrix`.
+
+### Paralogistic
+
+The linear map `Paralogis.tie` takes $(a,s)$ to $(a,a,s)$.
+The criterion equals the existing Burr criterion at the tied shapes.
+All escape competitors belong to the Burr domain. The compact image
+under the continuous left inverse `untie` confines the entire tied
+domain (`Paralogis.log_confines`, `Paralogis.confines`).
+No separate face theorem is required. `BurrAffine` restricts
+confinement, compact separation and the continuous Hessian envelope
+to an injective affine chart with a continuous left inverse.
+It handles non-isometric maps by reducing the ball radius, so the
+shape is not rescaled by square root of two. The information is
+$A^T I_B(Ap)A$, where
+$A=\begin{pmatrix}1&0\\1&0\\0&1\end{pmatrix}$.
+The held-coordinate map composes with (A), giving the principal
+submatrix of this information.
+
+### Inverse paralogistic
+
+The reciprocal and inverse-scale transfer is applied to the
+tied model, with $(a,s)\mapsto(a,1/s)$.
+`InvParalogis.logDensity_eq` identifies the existing inverse Burr
+criterion with tied shapes. `InvParalogis.confines` transfers the full
+domain margin. The information is the inverse-Jacobian congruence of
+paralogistic information at $(a,1/s)$, as above with
+$D_g=\operatorname{diag}(1,-1/q_1^2)$.
+No additional escape or local assumptions are introduced.
+
+### Held Lomax and inverse Pareto
+
+`LomaxHeld` applies `Held.mle_limit_confined` to either single
+free coordinate, the other held at truth. It uses the checkpoint
+whole-domain confinement and compact Wald margins. It reconstructs
+the reported continuous Hessian and local witness and proves
+equality of the Hessian to the checkpoint Hessian by derivative
+uniqueness. The information is the corresponding one-entry principal
+submatrix of the checkpoint information in reported rate/shape
+coordinates. The inverse Pareto held limit uses the same score
+information and the reciprocal data transform. Its explicit
+`InvPareto.Held.inverseLaw` is the pushforward of
+`Lomax.reportedLaw` by `MeasurableEquiv.inv ℝ`. The existing
+checkpoint reciprocal equivalence is opaque across modules, so no
+Lean equality to the checkpoint's opaque `InvPareto.law` is exported;
+the held theorem uses the explicit reciprocal law and the existing
+`InvPareto.logDensity`. The reciprocal involution and likelihood
+Jacobian cancellation are proved.
+
+### Checked limit statements
+
+**`Asymptotics.Burr.mle_limit`**
+
+```lean
+theorem mle_limit (hp : p ∈ reportedDomain) (s : IIDSample P (physicalLaw p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability s physicalLogDensity reportedDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+**`Asymptotics.Burr.mle_limit_held`**
+
+```lean
+theorem mle_limit_held {k : ℕ} (e : Fin k ↪ Fin 3) (hp : p ∈ reportedDomain)
+    (s : IIDSample P (physicalLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ physicalLogDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.point (Held.includeCoordinates e) (reportedInterior p hp) (Held.freeTruth e p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+**`Asymptotics.InvBurr.mle_limit`**
+
+```lean
+theorem mle_limit (hp : p ∈ domain) (s : IIDSample P (law p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability s logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+**`Asymptotics.InvBurr.mle_limit_held`**
+
+```lean
+theorem mle_limit_held {k : ℕ} (e : Fin k ↪ Fin 3) (hp : p ∈ domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.point (Held.includeCoordinates e) (Burr.reportedInterior p hp) (Held.freeTruth e p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+**`Asymptotics.Paralogis.mle_limit`**
+
+```lean
+theorem mle_limit (hp : p ∈ domain) (s : IIDSample P (law p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability s logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+**`Asymptotics.Paralogis.mle_limit_held`**
+
+```lean
+theorem mle_limit_held {k : ℕ} (e : Fin k ↪ Fin 2) (hp : p ∈ domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.point (Held.includeCoordinates e) (interior p hp) (Held.freeTruth e p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+**`Asymptotics.InvParalogis.mle_limit`**
+
+```lean
+theorem mle_limit (hp : p ∈ domain) (s : IIDSample P (law p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability s logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+**`Asymptotics.InvParalogis.mle_limit_held`**
+
+```lean
+theorem mle_limit_held {k : ℕ} (e : Fin k ↪ Fin 2) (hp : p ∈ domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.point (Held.includeCoordinates e) (Paralogis.interior p hp) (Held.freeTruth e p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+**`Asymptotics.Lomax.Held.mle_limit`**
+
+```lean
+theorem mle_limit (i : Fin 2) {p : Parameter} (hp : p ∈ reportedDomain)
+    (s : IIDSample P (reportedLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ reportedLogDensity x (Asymptotics.Held.chart (coordinate i) p (scalar (p i)) z))
+      (point (coordinate i) (sliceInterior p hp) (scalar (p i))).domain m) :
+    Consistent P m.estimate (scalar (p i)) ∧
+      Efficient P m.estimate (scalar (p i))
+        ((information p).submatrix (fun _ : Fin 1 ↦ i) (fun _ : Fin 1 ↦ i))
+```
+
+**`Asymptotics.InvPareto.Held.mle_limit`**
+
+```lean
+theorem mle_limit (i : Fin 2) {p : Parameter} (hp : p ∈ domain)
+    (s : IIDSample P (inverseLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ logDensity x (chart (coordinate i) p (scalar (p i)) z))
+      (point (coordinate i) (Lomax.Held.sliceInterior p hp) (scalar (p i))).domain m) :
+    Consistent P m.estimate (scalar (p i)) ∧
+      Efficient P m.estimate (scalar (p i))
+        ((information p).submatrix (fun _ : Fin 1 ↦ i) (fun _ : Fin 1 ↦ i))
+```
+
+
+### Coverage rows closed in continuation
+
+All entries below have point `interior` and local type `regular`;
+the regime names are the held coefficients as in the coverage CSV.
+
+| Family | Regimes closed | Count |
+|---|---|---:|
+| lomax | kappa; lambda | 2 |
+| invpareto | scale; shape | 2 |
+| burr | all free; scale; shape1; shape2; scale+shape1; scale+shape2; shape1+shape2 | 7 |
+| invburr | all free; scale; shape1; shape2; scale+shape1; scale+shape2; shape1+shape2 | 7 |
+| paralogis | all free; scale; shape | 3 |
+| invparalogis | all free; scale; shape | 3 |
+
+Total: **24 new regular rows, 26 including the two checkpoint all-free
+rows**. No boundary-truth limit rows or all-fixed evaluation rows are
+claimed. Pareto III, IV and Feller–Pareto remain structurally
+obstructed as recorded above. Coverage CSV unchanged.
+
+### Scope and remaining limitations
+
+The statements quantify over every measurable estimator sequence
+satisfying `MaximizesInProbability` on the full relevant domain.
+They are not conditional on unproved family-specific regularity,
+identifiability, moment, or confinement facts. As at the checkpoint,
+the Gaussian theorem is for exact maximization with probability
+tending to one; the stronger arbitrary near-MLE formulation is not
+proved. In particular vanishing *mean* likelihood slack is inadequate
+for efficiency: a deterministic parameter perturbation larger than
+ $n^{-1/2}$ can have vanishing mean slack. A suitable root-n
+approximate-optimization theorem would require a stronger error
+premise and a separate local argmax argument. The Excludes margins
+do apply to vanishing mean slack for consistency via the generic
+confinement machinery. No admitted declaration or placeholder
+hypothesis is retained.
+
+### Continuation validation
+
+Successful direct Lean checks (wall seconds and maximum RSS in KB):
+
+| New module | Wall s | Maximum RSS KB |
+|---|---:|---:|
+| LomaxHeld | 7.92 | 1,766,396 |
+| BurrModel | 2.63 | 1,700,124 |
+| BurrConfine | 10.14 | 1,743,116 |
+| BurrFace | 3.67 | 1,743,152 |
+| BurrLocal | 11.23 | 1,970,012 |
+| BurrInformation | 6.69 | 1,824,692 |
+| BurrRegular | 2.91 | 1,690,760 |
+| BurrAffine | 5.65 | 1,720,544 |
+| BurrTransfer | 3.60 | 1,737,812 |
+| Paralogis | 5.76 | 1,729,372 |
+| BurrMargins | 3.94 | 1,699,580 |
+
+All checks used the requested single-thread CPU wrapper, nice level,
+and 1200-second timeout. The largest new file has 610 lines.
+
+The final aggregate build temporarily imported `BurrMargins` (which
+reaches all ten Burr-clan modules) and `LomaxHeld` in
+`dev/lean/Asymptotics.lean` before its public section.
+
+```text
+Build completed successfully (8862 jobs).
+8.20 s 1516060 KB
+```
+
+The root was restored; `git diff --exit-code dev/lean/Asymptotics.lean`
+passed. A source scan of all eleven new modules found no forbidden
+proof placeholders. No declaration took 60 seconds. The build
+reported linter warnings but no proof errors; no Mathlib rebuild,
+commit, git write, board edit or non-Lean build was performed.

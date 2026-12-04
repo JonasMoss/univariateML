@@ -640,3 +640,535 @@ No other coverage row is claimed.
 **Last integrated build (with near-maximizer theorems):** Build completed
 successfully (8818 jobs), exit 0, 17.07 s elapsed, peak RSS 1,612,160 KiB.
 Temporary imports removed and root diff checked clean.
+
+# Continuation after std/lst checkpoint — held Student rows
+
+Base checkpoint: `815f5785`. All merged Lean modules were left unchanged.
+Four new modules supply the held-coordinate theorems, including the
+previously uncovered small-df part of ordinary-scale Student fitting.
+
+## Coverage closed
+
+All eleven held regular interior CSV rows for the two Student families
+are closed under the exact-in-probability maximization convention employed
+by TASK-660. In the following table the theorem prefix is
+`Asymptotics.StudentHeldRows.`. Free vector coordinate order is the
+increasing physical-coordinate index, not the CSV's alphabetical spelling.
+
+| Family | regime (held) | point | free | Theorem |
+|---|---|---|---|---|
+| std | mean | interior | nu+sd | std_hold_mean |
+| std | sd | interior | mean+nu | std_hold_sd |
+| std | nu | interior | mean+sd | std_hold_nu |
+| std | mean+sd | interior | nu | std_hold_mean_sd |
+| std | mean+nu | interior | sd | std_hold_mean_nu |
+| std | nu+sd | interior | mean | std_hold_nu_sd |
+| lst | df | interior | mu+sigma | lst_hold_df |
+| lst | df+mu | interior | sigma | lst_hold_df_mu |
+| lst | df+sigma | interior | mu | lst_hold_df_sigma |
+| lst | mu | interior | df+sigma | lst_hold_mu |
+| lst | sigma | interior | df+mu | lst_hold_sigma |
+
+For std, the truth and fitting domain are exactly SD>0, df>2. For lst
+the held-location exemption in the dossier is material: if location
+is held and df is free the actual fitted df range is (0,infinity), not
+[1,infinity). If df is held, it may be any positive value, including
+at or below one. Only the row with sigma held and both mu and df free
+uses the restricted df>=1 fitter; its truth is interior df>1.
+The Cauchy face of that restricted fit is not a regular interior row.
+The theorems below do not silently transfer the full-fit lower bound
+to slices where it does not apply.
+
+## Shared local route and information
+
+`StudentHeld.lean` constructs a physical-coordinate LocalLikelihood
+witness by differentiating the nonlinear chart, not by treating a
+physical coordinate hold as an affine restriction in inverse-df
+coordinates. For a C² chart c, let A=dc, g and H be the previously
+verified chart score and Hessian. The derivative of the physical
+score A* g is A* H A plus the operator obtained by applying the
+derivative of A* to g. Both chart derivatives are continuous and
+bounded on a sufficiently small physical ball. Thus the old
+first-moment domination persists; the second chart derivative term
+has zero expectation by score centering. The exact expected Hessian
+equals the negative pulled-back information, and
+`Held.scoreMoments_restrict` proves the moment identities anew for the
+reported score. The physical information is
+`Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))`
+or the analogous lst expression. `Held.mle_limit_of_consistent`
+then restricts the local derivatives, and
+`Held.includeCoordinates_information` identifies the principal
+information submatrix. No principal submatrix of the inverse all-free
+information is used.
+
+`StudentSmallDf.lean` generalizes the interior Student local data to
+all positive inverse df. This is required because the former first
+absolute moment is unavailable for df<=1. The normalized Student law
+integrates to one at every nonnegative inverse df using the existing
+Student kernel integral (including the normal seam). On any compact
+positive-shape set K, uniform density domination has the form
+C(1+x²)^(-a), a>1/2. The proof uses bounded parameters and the smallest
+tail exponent on K, not a finite first moment. For every b>0, on K
+the Hessian norm and squared score norm are bounded by
+B(1+x²)^b: apply log D <= D^(b/2)/(b/2) to the already proved rational
+Hessian/score formulas, whose only growing term is logarithmic. Choose
+b small enough that a-b>1/2. The product of the density and derivative
+envelopes is then Lebesgue integrable. This proves score centering and
+the Hessian/information identity by differentiation of normalized
+density; the existing score independence proof is valid for any positive
+inverse df, and gives positive definite Fisher information. The
+new `ScoreMoments` theorem therefore covers every strictly positive df.
+`StudentHeldSmallDf.lean` transports these bounds by the same C²
+chart construction, with the fractional weight replacing the first-moment
+weight, and supplies the physical held likelihood identities.
+
+## Full held-domain confinement
+
+`StudentSmallDfConfine.lean` proves positive-margin exclusion outside
+every neighborhood on a bounded closed inverse-df chart [0,T], for any
+T>=1 and any positive-df truth. The uniform curve bound is
+
+    B - eta - ((1+1/T)/2) log(1+((x-mu) exp(-eta))²/2).
+
+For inverse df<=1 reuse the original universal Student envelope; for
+1<=inverse df<=T use the displayed kernel and compact normalizer bound.
+For scale inflation the -eta term suffices. For collapse, choose the
+empirical away mass b so that b(1+1/T)>1: because the continuous truth
+density is bounded this is possible with a sufficiently small excluded
+interval. Bulk and away mass can both be chosen arbitrarily close to
+one; the former uses dominated convergence on bounded bulk weights,
+not a finite moment. Location divergence is then excluded by the
+bulk tail penalty. The deterministic Student confinement lemma applies
+with effective coefficient c=b(1+1/T)/2>1/2. Thus all location-scale
+escapes are excluded on the entire bounded shape chart even at df<=1.
+
+The compact population separation uses the normalized square-root
+density ratio. The previous bound involving integral sqrt(true density)
+is not applicable at df<=1. Instead uniform compact density domination
+provides an integrable competitor envelope g, and the square-root ratio
+is bounded by 1+g/f_truth, whose truth integral is finite irrespective
+of df. The generalized rational observation-score identity proves
+identifiability, including the normal seam. Strict Hellinger separation
+and the uniform LLN give a positive log likelihood gap on every compact
+off-truth region. This is not an integrability assumption on a normal
+competitor's log density.
+
+For the unrestricted held-location shape escape, the existence library's
+`UnivariateML.StudentFaces.density_residual_bound` and
+`normalizer_small_df` give a uniform upper envelope over every scale
+at fixed location, for df<=1:
+
+    log f_q(x) <= logNormalizer(df) + max(0,-log |x-mu|)    (x != mu).
+
+The spike has finite Lebesgue integral over the unit interval about
+mu and zero outside; the truth density is bounded and has no atoms.
+Consequently it is truth-integrable. As df->0, the normalizer tends to
+minus infinity. The envelope mean becomes strictly below the truth
+mean, giving exclusion over all scales at once. Combine this with bounded
+inverse df confinement to cover the entire held-location fit domain.
+For held df, all competitors have the same finite inverse df, so the
+bounded-chart theorem suffices directly. For held sigma with location
+and df free, the existing all-free df>=1 confinement applies unchanged.
+
+Both exact likelihood and physical coordinate domain are preserved by
+the chart. For all slices the complement of any physical neighborhood
+inherits a uniform positive-margin exclusion, because the inverse
+chart is continuous at the truth. The held theorem pulls this event
+back using the coordinate isometry and restricts the local maximization
+event after consistency. Thus the full fitting domain is used, even
+when the local expansion only holds on an open interior subset.
+
+## Statements (copied)
+
+```lean
+theorem lst_held_mle_limit {p : V} (hp : p ∈ lstPositiveDomain)
+    (sample : IIDSample P (lstLaw p)) (e : Fin k ↪ Fin 3)
+    (hheld : (0 : Fin 3) ∉ range e ∨ (2 : Fin 3) ∉ range e)
+    (m : EstimatorSequence Ω F)
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice e p z))
+      (slice e p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix e e)
+```
+
+```lean
+theorem std_hold_mean {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (twoFree 0) p z))
+      (slice (twoFree 0) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 0) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 0) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (twoFree 0) (twoFree 0))
+```
+
+```lean
+theorem std_hold_sd {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (twoFree 1) p z))
+      (slice (twoFree 1) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 1) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 1) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (twoFree 1) (twoFree 1))
+```
+
+```lean
+theorem std_hold_nu {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (twoFree 2) p z))
+      (slice (twoFree 2) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 2) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 2) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (twoFree 2) (twoFree 2))
+```
+
+```lean
+theorem std_hold_mean_sd {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (oneFree 2) p z))
+      (slice (oneFree 2) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (oneFree 2) p) ∧
+      Efficient P m.estimate (Held.freeTruth (oneFree 2) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (oneFree 2) (oneFree 2))
+```
+
+```lean
+theorem std_hold_mean_nu {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (oneFree 1) p z))
+      (slice (oneFree 1) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (oneFree 1) p) ∧
+      Efficient P m.estimate (Held.freeTruth (oneFree 1) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (oneFree 1) (oneFree 1))
+```
+
+```lean
+theorem std_hold_nu_sd {p : V} (hp : p ∈ stdDomain)
+    (sample : IIDSample P (stdLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ stdLogDensity x (slice (oneFree 0) p z))
+      (slice (oneFree 0) p ⁻¹' stdDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (oneFree 0) p) ∧
+      Efficient P m.estimate (Held.freeTruth (oneFree 0) p)
+        ((Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))).submatrix (oneFree 0) (oneFree 0))
+```
+
+```lean
+theorem lst_hold_mu {p : V} (hp : p ∈ lstPositiveDomain)
+    (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice (twoFree 0) p z))
+      (slice (twoFree 0) p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 0) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 0) p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix (twoFree 0) (twoFree 0))
+```
+
+```lean
+theorem lst_hold_df {p : V} (hp : p ∈ lstPositiveDomain)
+    (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice (twoFree 2) p z))
+      (slice (twoFree 2) p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 2) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 2) p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix (twoFree 2) (twoFree 2))
+```
+
+```lean
+theorem lst_hold_df_mu {p : V} (hp : p ∈ lstPositiveDomain)
+    (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice (oneFree 1) p z))
+      (slice (oneFree 1) p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (oneFree 1) p) ∧
+      Efficient P m.estimate (Held.freeTruth (oneFree 1) p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix (oneFree 1) (oneFree 1))
+```
+
+```lean
+theorem lst_hold_df_sigma {p : V} (hp : p ∈ lstPositiveDomain)
+    (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 1)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice (oneFree 0) p z))
+      (slice (oneFree 0) p ⁻¹' lstPositiveDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (oneFree 0) p) ∧
+      Efficient P m.estimate (Held.freeTruth (oneFree 0) p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix (oneFree 0) (oneFree 0))
+```
+
+```lean
+theorem lst_hold_sigma {p : V} (hp : p ∈ StudentHeld.lstInterior)
+    (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hmax : MaximizesInProbability sample (fun x z ↦ lstLogDensity x (slice (twoFree 1) p z))
+      (slice (twoFree 1) p ⁻¹' lstDomain) m) :
+    Consistent P m.estimate (Held.freeTruth (twoFree 1) p) ∧
+      Efficient P m.estimate (Held.freeTruth (twoFree 1) p)
+        ((Reparam.targetInformation (lstJacobian (lstChart p)) (information (lstChart p))).submatrix (twoFree 1) (twoFree 1))
+```
+
+
+The same general std slice theorem is `Asymptotics.StudentHeld.std_held_mle_limit`.
+The members of the above table instantiate it with the displayed
+coordinate embeddings. The extra unrestricted lst held-location or
+held-df theorem has no df>1 truth assumption. No near-maximizer claim
+is added for the held rows here: TASK-660 uses exact maximization with
+probability tending to one. The previous all-free near-MLE results
+remain intact.
+
+## Validation of the held continuation
+
+| New module | Lines | Last individual Lean wall time | Peak RSS (KiB) |
+|---|---:|---:|---:|
+| StudentHeld | 413 | 11.62 s | 1,814,472 |
+| StudentSmallDf | 567 | 13.56 s | 1,884,292 |
+| StudentSmallDfConfine | 820 | 12.61 s | 2,152,316 |
+| StudentHeldSmallDf | 488 | 13.86 s | 1,779,940 |
+
+Each individual invocation used the mandated wrapper, timeout and
+LEAN_NUM_THREADS=1. The aggregate build temporarily imported
+StudentHeldSmallDf, which imports the other three transitively.
+**Build completed successfully (8948 jobs)**, exit 0, elapsed 12.15 s,
+peak RSS 1,595,816 KiB. Root restored and diff checked clean.
+No forbidden placeholders in any of these four modules. No commit or
+board edit. Coverage CSV left unchanged.
+
+# Skew-normal interior and regular held slices (same continuation)
+
+Five new modules implement the complete nonzero-slant result for the
+Azzalini skew-normal, in the direct physical coordinates (xi,omega,alpha).
+The law and log likelihood are exactly the existing
+`Singular.SkewNormal.density` and `directLogDensity`. The fitting domain
+is the full positive-scale domain, including zero slant. No assumption
+of nonzero fitted slant is imposed. The truth is nonzero slant for the
+all-free regular result. The generic near-MLE theorem from the previous
+checkpoint is reused, as are the existing normal-truth normalization
+and Mills-ratio machinery.
+
+## Main statements
+
+```lean
+theorem near_mle_limit {p : V} (hp : p ∈ directDomain) (ha : p 2 ≠ 0)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : StudentNear.NearMaximizes sample directLogDensity directDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+```lean
+theorem mle_limit {p : V} (hp : p ∈ directDomain) (ha : p 2 ≠ 0)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample directLogDensity directDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+```lean
+theorem held_mle_limit {p : V} (hp : p ∈ directDomain) (ha : p 2 ≠ 0)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : MaximizesInProbability sample (fun x z ↦ directLogDensity x (StudentHeld.slice e p z))
+      (StudentHeld.slice e p ⁻¹' directDomain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+```lean
+theorem held_mle_limit_zero {p : V} (hp : p ∈ directDomain) (ha : p 2 = 0)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
+    (hheld : (0:Fin 3) ∉ range e ∨ (2:Fin 3) ∉ range e)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : MaximizesInProbability sample (fun x z ↦ directLogDensity x (StudentHeld.slice e p z))
+      (StudentHeld.slice e p ⁻¹' directDomain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+
+## Confinement and compact Wald
+
+`SkewNormalInterior.lean` establishes the density law, normalization,
+null-set equality to Lebesgue measure, and a uniform Gaussian tail
+envelope on compact positive-scale sets. Thus all polynomial moments
+are integrable at every finite skew-normal truth. Identifiability is
+no longer restricted to comparison with a normal truth. Differentiate
+the two equal log densities with respect to the observation. In the
+positive and negative tails the normalized observation-score slopes
+(up to their signs) are respectively
+
+    (1+min(0,alpha)^2)/omega^2
+    (1+max(0,alpha)^2)/omega^2.
+
+The Mills limit proves the unfavorable-tail rate, while the favorable
+Mills ratio tends to zero. The minimum of the two rates identifies
+omega, the two squared positive/negative slant parts identify alpha.
+Subtract the leading linear observation-score term along the favorable
+tail to identify xi. This establishes identifiability even when the
+competitor is the normal point.
+
+`SkewNormalInteriorConfine.lean` generalizes the existing normal-specific
+confinement instead of instantiating its normal-truth constants.
+The all-free Gaussian upper envelope is
+
+    logConstant - log omega - ((x-xi)/omega)^2/2.
+
+The empirical mean and variance and the truth log likelihood obey the
+LLN. The population variance is strictly positive by full-support
+continuity (not a presumed moment formula). On the corresponding
+high-probability event, competition implies a deterministic inequality
+with positive empirical variance lower bound v. This excludes omega
+inflation by the log term, omega collapse by the quadratic term and
+xi divergence by the squared distance from the empirical mean;
+`nuisance_bounds` gives explicit lower/upper scale and center bounds.
+
+Once these nuisance coordinates are confined, positive fractions
+of observations to the left and right of the nuisance interval are
+available with probability tending to one. If slant tends to positive
+infinity use the left fraction; if negative infinity use the right.
+The extra log CDF term on the wrong-side fraction is at most
+log Phi(-|alpha|/A), where A bounds scale. It tends to minus infinity
+and excludes the corresponding half-normal escape; both directions
+are handled without restricting the estimate's shape beforehand.
+`confines_at_truth` supplies an actual compact positive-scale rectangle
+and mean-gap margin one. Compact separation uses strict KL inequality,
+proved from normalization, the nonnegative exponential/log ratio
+contrast, and the new full identifiability. The quadratic log-CDF
+envelope in the existing singular regularity module is truth-integrable.
+`excludes_outside_ball` supplies uniform positive-margin exclusion
+over the full fitting domain outside every physical neighborhood,
+ready for arbitrary held slices and near maximizers.
+
+## Local route and information
+
+With z=(x-xi)/omega and m=phi(alpha z)/Phi(alpha z), the verified score is
+
+    ((z-alpha*m)/omega,
+     (-1+z^2-alpha*z*m)/omega,
+     z*m).
+
+The existing Mills derivative m'(u)=-u*m(u)-m(u)^2 and linear Mills
+envelope are reused. `SkewNormalInteriorLocal.lean` differentiates the
+score explicitly to a symmetric Hessian and proves measurable,
+continuous Hessian and gradient. On a small compact ball the
+primitive residual and Mills quantities are bounded by A(1+x²)^2.
+The resulting (deliberately loose) common Hessian-norm and squared
+score-norm bound is C(1+x^32), integrable under every such truth.
+A compact Gaussian density bound times the same polynomial is
+Lebesgue integrable. No third derivatives are used.
+`SkewNormalInteriorMoments.lean` uses differentiation of the density
+integral and score density integral to prove the score is centered
+and E H = -I. Information is defined coordinatewise as the actual
+score covariance in the reported coordinates. For alpha nonzero,
+the favorable tail separates the quadratic and linear scores:
+divide a constant linear projection by z² and then z (Mills tends to
+zero) to force the scale and location coefficients to zero. The
+remaining shape direction is nonconstant (evaluate at standardized
+residual zero and one). Positive definiteness follows from this
+linear independence; no determinant rank test. The score CLT and
+the local Gaussian route then give inverse-information covariance.
+The near-MLE statement uses an o_P(1) loss in summed log likelihood
+and the vanishing normalized fitted score theorem from StudentNear.
+
+For regular held slices at alpha=0, both location and slant free
+would be singular. If at least one of those coordinates is held,
+the restricted projection reduces to a linear and quadratic
+polynomial in z, and evaluations at zero and +/-1 prove strict
+score rank on the slice. This does not assume all-free positive
+definite information at the normal point. The same local and
+confinement witnesses restrict to these regular held submodels.
+
+## Coverage rows closed
+
+All entries below are in `Asymptotics.SkewNormalInterior`.
+The all-free row `(sn, all free, interior (regular stratum))` is
+closed by `mle_limit` and `near_mle_limit`.
+
+| Held regime | Point | Theorem |
+|---|---|---|
+| alpha | interior (regular stratum) | hold_alpha |
+| xi | interior (regular stratum) | hold_xi |
+| omega | interior (regular stratum) | hold_omega |
+| alpha+omega | interior (regular stratum) | hold_alpha_omega |
+| alpha+xi | interior (regular stratum) | hold_alpha_xi |
+| omega+xi | interior (regular stratum) | hold_omega_xi |
+| xi | alpha=0 | hold_xi_zero |
+| omega+xi | alpha=0 | hold_omega_xi_zero |
+
+The last normal-point row formerly had written evidence; it now has a
+Lean proof. All held statements use the exact-in-probability convention
+of Held/CoordinateGeneral. The normal all-free singular result and
+the singular held-scale-at-normal row are not newly claimed.
+
+## Individual validation
+
+| Module | Lines | Wall time | Peak RSS (KiB) |
+|---|---:|---:|---:|
+| SkewNormalInterior | 369 | 3.16 s | 1,770,332 |
+| SkewNormalInteriorConfine | 460 | 7.57 s | 1,807,740 |
+| SkewNormalInteriorLocal | 455 | 17.12 s | 2,031,484 |
+| SkewNormalInteriorMoments | 460 | 7.61 s | 1,845,196 |
+| SkewNormalInteriorLimit | 335 | 7.99 s | 1,793,992 |
+
+Temporary aggregate import of SkewNormalInteriorLimit also imports
+all four new Student held/small-df modules. Build completed
+successfully (8958 jobs), exit 0, 10.06 s, peak RSS 1,607,624 KiB.
+All existing Lean source files unchanged; root import restored.
+
+## Final remaining-target audit after the SN and held Student proofs
+
+The new theorem-bearing modules close 20 additional coverage rows
+(11 Student held, 1 SN all-free, 8 SN held). This supersedes the
+earlier audit's open SN entry. The checkpoint's two all-free
+Student rows remain closed. No other row is claimed here.
+
+| Target | Remaining precise proof obligation / route obstruction |
+|---|---|
+| sstd | Two-piece t with unequal side scales: the second derivative in the moving location differs across the join. Ordinary pointwise C² on a ball fails. The existing fourth-moment C1 chaining route requires dimension strictly less than four, whereas this fit has four coordinates. A stronger chaining moment or shell route is needed, in addition to full confinement (df-two, two-piece normal, skew/width and one-sided collapse faces). |
+| st | The Azzalini multiplier is a Student CDF at `alpha*z*sqrt((df+1)/(df+z²))`, which is bounded in residual on compact slant/df sets. Thus the local CDF envelope need not be a growing observation-tail envelope; the missing steps are joint CDF shape derivatives, strictly positive compact minimum and bounds for the slant/df derivatives, score rank, and simultaneous face exclusion (shape and slant escapes, half-t, half-normal and skew-normal limits). The existing observation-derivative CDF lemmas do not supply these. This is unfinished formalization, not a mathematical failure of the smooth route. |
+| snorm | A two-piece Gaussian with distinct scales has a jump in its second location derivative at the fitted mode. A C1 remainder argument on three coordinates is appropriate; still need construction of the normalized remainder class, its L4 Lipschitz domination, integrated quadratic expansion and score rank, and full exclusion of shrinking one-sided scales/half-normal faces. In total-width coordinates a Gaussian upper bound is available because both side scales are at most the total width; a wrong-side positive empirical mass excludes either vanishing side when location and total width are bounded. These observations are not a proved confinement statement. |
+| slash | The removable singularity and lack of a first moment are not inherent obstructions to local C². A checked scratch calculation proves analytic positive normalized base density and global bounded derivatives as detailed below. The missing end-to-end proof is population separation, full-domain empirical confinement including scale collapse with center tracking an observation, coordinate Hessian/score integrability and differentiation of density under its integral, score rank and the final exact/near and held wrappers. No slash theorem or coverage row is retained. |
+| huber | The moving two-sided loss joins have continuous first derivatives and jumping second derivatives. Need the three-dimensional C1 normalized-remainder class, Lipschitz envelope and population expansion, score rank, exclusion of scale/center escape and shape-to-infinity normal and shape-to-zero Laplace faces (the latter at finite sigma/epsilon). Existing pointwise Hessian results cannot be applied unchanged. |
+| tlambda | The open whole-real-line-support shape stratum is -1 < lambda < 0; lambda=0 is a logistic support-transition seam. Lambda=-1 is a fitted boundary. Need implicit quantile-inverse differentiation, local score/Hessian envelopes and rank for negative lambda, and a support-aware whole-domain confinement proof which includes positive-shape competing fits. Merely fitting negative lambda would not prove the requested all-free result. |
+| held slices of the unfinished families | No new coverage claim; the parent model's appropriate local and global witnesses are not yet constructed. |
+
+### Slash checked analytic handoff (not a closure)
+
+Using the existing `UnivariateML.SkewLSSlash.density` at unit scale,
+the scratch module established the mixture representation
+`f(z) = ∫ u in Ioc 0 1, c*u*exp(-(u*z)^2/2)`,
+where `c = 1/sqrt(2*pi)`. Fubini and Gaussian normalization give
+`∫ f = 1`. The removable singularity is represented through the
+analytic divided slope of `1-exp(-t)` at zero, with `t=z²/2`.
+Consequently the base density and its logarithm g are analytic
+everywhere. For nonzero z, writing E=exp(-z²/2), the verified
+derivatives are
+
+- g'(z) = z*E/(1-E) - 2/z;
+- g''(z) = E/(1-E) - z²*E/(1-E)² + 2/z².
+
+The checked tail limits are z*g'(z) -> -2 and z²*g''(z) -> 2 at
+large absolute residual, and continuity on a compact interval
+then supplies one global constant bounding |g'|, |z*g'|, |g''|,
+|z*g''| and |z²*g''| simultaneously. These are exactly the
+quantities for ordinary physical location-scale score and
+Hessian domination on a ball with positive minimum scale.
+In the second physical score the expression is
+`(-1-z*g'(z))/sigma`; the location score is `-g'(z)/sigma`.
+This resolves the earlier concern that an envelope proportional
+to |x| would not be integrable.
+
+The scratch check passed (7.04 s, 2,015,556 KiB peak RSS). To obey
+the no half-proved family instruction, it is not a production
+module or aggregate import. The scratch source is at
+`/tmp/asymp-heavy-scratch/SlashRegular.lean`; no coverage credit
+is taken for this calculation. A subsequent proof should use a
+two-sided bound comparable to 1/(1+z²), finite log-moment
+confinement (not finite-first-moment confinement), and parity of
+the location and scale scores plus a nonzero location-score
+evaluation for independence.
+
+## Final validation (all retained continuation modules)
+
+The aggregate build with a temporary header import of
+`Asymptotics.Families.SkewNormalInteriorLimit` (transitively
+all nine new production modules) succeeded: **8958 jobs,
+exit 0, wall 6.04 s, peak RSS 1,516,196 KiB**. The import
+was removed, and `git diff --exit-code dev/lean/Asymptotics.lean`
+passed. An intermediate appended import outside the Lean header
+was rejected; relocating it to the header gave the successful
+build above. No new production file contains sorry, admit, axiom
+or native_decide. No commit, board edit, or existence-library
+source edit was made.

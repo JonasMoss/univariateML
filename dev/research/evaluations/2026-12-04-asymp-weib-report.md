@@ -628,3 +628,294 @@ the one authorized master fast-forward was performed.
   theorem plus mean-slack consistency established.
 
 No proof placeholders in the new modules.
+
+## Post-checkpoint continuation (TASK-663)
+
+This continuation adds 19 sorry-free modules. Three families now have
+all-free and every regular interior held-mask limit: shifted Gompertz,
+Bhattacharjee, and discrete Weibull. All efficiency statements quantify
+over measurable sequences maximizing with probability tending to one;
+vanishing mean optimization slack is covered for consistency.
+The distinction from an o_P(1) **total** optimization gap is retained:
+no near-maximizer efficiency claim is made.
+
+### Shifted Gompertz (sgomp): complete
+
+Reported coefficients (b, eta), with b>0 and eta>0 at the truth.
+The fit domain includes eta=0, the exponential face.
+
+
+```lean
+theorem mle_limit {p : V} (hp : p ∈ interior)
+    (s : IIDSample P (law (physical p))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s L fitDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+```lean
+theorem held_mle_limit {p : V} (hp : p ∈ interior)
+    (s : IIDSample P (law (physical p))) (i : Fin 2) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s
+      (fun x z ↦ L x (Held.chart (Held.coordinate i) p (Held.scalar (p i)) z))
+      (Held.chart (Held.coordinate i) p (Held.scalar (p i)) ⁻¹' fitDomain) m) :
+    Consistent P m.estimate (Held.scalar (p i)) ∧
+      Efficient P m.estimate (Held.scalar (p i))
+        ((information p).submatrix (fun _ : Fin 1 ↦ i) (fun _ : Fin 1 ↦ i))
+```
+
+* `ShiftedGompertzConfine`: normalized density, population likelihood
+  integrability, identifiability by tail slope and intercept including the
+  exponential face, and strict KL separation. The uniform bound
+  ℓ(x) ≤ log b + 1 − |log(1+eta) − bx| gives a rate bound via empirical
+  absolute deviation about the population mean. It controls b→0 and
+  b→∞, even with jointly varying eta. Once b is bounded, the further
+  bound ℓbar ≤ log b + 1 − log(1+eta) + b Xbar excludes eta→∞.
+  The remaining compact includes eta=0 and is separated by compact
+  Wald. Thus `full_domain_excludes` is uniform over the full fit domain;
+  the exponential face is not removed by assuming the estimator interior.
+* `ShiftedGompertzLocal`: physical-coordinate score and Hessian with
+  t=exp(−bx), A=1+eta(1−t); fixed-ball C² and polynomial Hessian envelope.
+* `ShiftedGompertzMoments`: normalized differentiation against a
+  heavier exponential reference law (rate b/2), centered score and mean
+  negative Hessian identity. Score independence: score_b/x tends to −1;
+  score_eta varies between −1 at the left edge and 1/(1+eta) at infinity.
+  Information is the second moment matrix of the physical score;
+  inverse-information CLT used by LocalLikelihood.efficient.
+* `ShiftedGompertzLimit`: full-domain consistency followed by interior
+  localization and Held for either free coordinate. The restricted
+  information is the corresponding principal submatrix.
+
+### Bhattacharjee (bhatt): complete
+
+Physical coefficients (a, mu, sigma), a>0, sigma>0 at truth. Fit law
+includes the a=0 normal member.
+
+```lean
+theorem mle_limit {p : V} (hp : p ∈ interior)
+    (s : IIDSample P (law (physical p))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s L vectorDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+```lean
+theorem held_mle_limit {k : ℕ} {p : V} (hp : p ∈ interior)
+    (s : IIDSample P (law (physical p))) (e : Fin k ↪ Fin 3)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability s
+      (fun x z ↦ L x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' vectorDomain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+* `BhattEnvelopes`: Gaussian convolution average, equality with
+  existence-library likelihood, normalization, polynomial moments and
+  log-integrability. Density bounds by reciprocal width and inverse
+  Gaussian scale; upper tail bound via (|x−mu|−a)_+/sigma.
+* `BhattConfine`: deterministic empirical spread and absolute-mean
+  inequalities bound width and scale above, prevent joint collapse,
+  bound location, and then exclude sigma→0 by a fixed positive-mass tail
+  bin outside every candidate interval. The uniform limit and joint
+  scale/width escape are thus excluded; the a=0 normal face is retained.
+* `BhattSeparation`: continuity at a=0 via convolution integral,
+  identifiability via quadratic log-density rate (sigma) and the two
+  linear tail rates (mu±a); strict KL and compact Wald.
+  `full_domain_excludes` and `consistent_of_gap` cover the whole domain.
+* `BhattLocal`, `BhattGrowth`: endpoint Gaussian-density/interval-mass
+  ratio bounded by e²(1/d+1+|endpoint|) when standardized interval width
+  ≥d>0. Differentiate endpoint mass and normalize; the local score and
+  Hessian have polynomial envelope of order (1+|x|)^4 on a compact ball.
+* `BhattMoments`: heavier Gaussian convolution reference (scale 4M)
+  gives bounded density ratios and dominated first and second
+  derivatives, information identity and score moments.
+  `BhattRank`: Mills tail ratios and reflection yield rank without
+  determinants: the quadratic term kills the scale coefficient, opposite
+  tails kill the width/location combinations. Information is the
+  second moment of the score in (a,mu,sigma); all free-coordinate
+  restrictions are principal submatrices.
+* `BhattLimit`: exact MLE efficiency and arbitrary coordinate-injection
+  held slice, including one or two fixed coefficients. The singular
+  normal seam truth is not covered.
+
+### Expweibull and PGW: normalization closed, global theorem open
+
+New `WeibullClanLaw` proves the CDF derivative equals the exponentiated
+existing log density on positive support, boundary CDF limits, density
+integral one, and probability laws for both families. No hypotheses
+standing for unproved normalization remain.
+
+Expweibull's existing finite-sample optimized profile estimates
+(`EVExpWeibull.large_shape_upper`, `small_shape_upper`,
+`profile_face_limits`) cover inverse-Weibull and power faces, but their
+thresholds depend on sample extrema and n. They do not imply a
+high-probability positive `Excludes` gap on the full-domain iid
+likelihood: one must control joint scale and exponent optimization
+uniformly as the shape escapes. A fixed-block expected optimized
+face gap with an integrable upper envelope (and a block size at which
+it is strictly below the truth) would bridge this. No such gap has
+been proved here. The local Hessian identity, envelope, score rank and
+held rows therefore also remain open.
+
+PGW has the corresponding joint escapes to power-transformed
+Gompertz and lower-threshold conditional Weibull. The existing
+finite-data compact escape classification and the new probability
+law are not a uniform block-Wald bound on joint rate, shape and
+exponent sequences. No proof of that bound, expected Hessian
+identity, score rank or MLE limit is claimed. In particular a Weibull
+data transform with a fitted exponent is not a fixed data-transform
+transfer. Both families are still open on the all-free and held rows.
+
+### Discrete Weibull (dweibull): complete
+
+Count mass q^(k^beta)−q^((k+1)^beta), with q in (0,1), beta>0;
+chart alpha=log(−log q), beta. No location cusp. No finite-prefix
+confinement dependency: use strict population separation and
+concavity in the joint chart instead.
+
+```lean
+theorem mle_limit {r : V} (hr : r ∈ reportedDomain)
+    (s : IIDSample P (reportedLaw r)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s reportedLog reportedDomain m) :
+    Consistent P m.estimate r ∧ Efficient P m.estimate r (reportedInformation r)
+```
+
+```lean
+theorem held_probability_limit {p : V} (hp : p ∈ vectorDomain)
+    (s : IIDSample P (law (physical p))) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (fun x z ↦ L x !₂[p 0,z 0])
+      {z | 0 < z 0} m) :
+    Consistent P m.estimate (Held.scalar (p 1)) ∧
+    Efficient P m.estimate (Held.scalar (p 1))
+      ((information p).submatrix (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))
+```
+
+```lean
+theorem held_shape_limit {p : V} (hp : p ∈ vectorDomain)
+    (s : IIDSample P (law (physical p))) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s
+      (fun x z ↦ L x !₂[Real.log (-Real.log (z 0)),p 1]) {z | 0 < z 0 ∧ z 0 < 1} m) :
+    Consistent P m.estimate (Held.scalar (Real.exp (-Real.exp (p 0)))) ∧
+    Efficient P m.estimate (Held.scalar (Real.exp (-Real.exp (p 0))))
+      (Reparam.targetInformation (scalarJacobian (Held.scalar (p 0)))
+        ((information p).submatrix (fun _ : Fin 1 ↦ 0) (fun _ : Fin 1 ↦ 0)))
+```
+
+* `DiscreteWeibullConfine`: survival telescoping normalizes the count law,
+  summable polynomial moments via exponential series bounds, and
+  integrable log mass envelope
+  |log p_k| ≤ exp(alpha) k^beta + (k+1)/(exp(alpha) beta) for k≥1.
+  Two initial cells identify alpha and beta. Strict KL plus the compact
+  sphere upper envelope (log mass ≤0) and joint concavity give
+  `full_domain_excludes` and `consistent_of_gap`. This single global
+  argument excludes all escaping paths, including q→0 or 1,
+  beta→0 or infinity, collapse and adjacent-two-point limits; no
+  ad hoc restriction to finite support is used.
+* `DiscreteWeibullLocal`: write a_k=exp(alpha+beta log k) for k>0
+  and a_0=0, d=a_(k+1)−a_k, r=exp(−d), Q=1−r. Score
+  −da_k + (r/Q) dd and Hessian
+  −ha_k + (r/Q) hd − (r/Q²) dd⊗dd. On a compact chart box d has a
+  lower bound proportional to 1/(k+1), yielding a polynomial
+  Hessian envelope and fixed-ball C².
+* `DiscreteWeibullMoments`: a slower count-law reference bounds
+  density ratios, with all polynomial moments for dominated normalized
+  differentiation, yielding the information identity and score CLT.
+  Rank follows from the score at count zero (nonzero first
+  coordinate, second zero) and count one (nonzero second coordinate);
+  centeredness removes constants.
+* `DiscreteWeibullLimit`: chart theorem and reported-coordinate
+  map (alpha,beta)↦(exp(−exp alpha),beta), with invertible Jacobian
+  diag(−exp(alpha)exp(−exp alpha),1). `reportedLog_eq` identifies
+  the reported criterion with the existence mass.
+  Reported information is J^{-T} I J^{-1}.
+  `DiscreteWeibullHeld` applies Held in chart coordinates and the
+  same scalar delta transfer when q is free; if q is held, beta
+  already is in reported units.
+
+### Fréchet moving support: smooth majorant closed; all-free limit open
+
+New `FrechetMajorant` constructs a C² upper extension using an
+observation-dependent cutoff h=min((x−mu0)/2,sigma0/4). Define
+g_h(y)=y+h(1−y/h)^(5/2), interpreting the latter as Lean's real
+power (zero for a negative base at exponent 5/2). The general
+real-power C² theorem applies. We prove g_h≥y, g_h≥h/8 for every
+real y, g_h=y for y≥h, and g_h≤h for 0≤y≤h. In the library fit
+domain lambda≥1 the density increases for gaps in (0,sigma/2].
+Consequently the extension dominates the actual log density for
+every feasible competitor with sigma≥sigma0/2, and is identical
+to the true criterion on an observation-wise neighborhood of truth.
+This eliminates the need to bound the absolute Hessian of the
+unmodified log density up to an arbitrary feasible moving endpoint.
+
+
+```lean
+theorem upperLog_contDiffAt {truth : Param} (ht : truth ∈ fitDomain) {x : ℝ}
+    (hx : truth.2.1 < x) {p : Param} (hk : 0 < p.1) (hs : 0 < p.2.2) :
+    ContDiffAt ℝ 2 (upperLog truth x) p
+```
+
+```lean
+theorem feasible_log_le_upperLog {truth p : Param} (ht : truth ∈ fitDomain)
+    (hp : p ∈ fitDomain) {x : ℝ} (hx : truth.2.1 < x)
+    (hfeas : p.2.1 < x) (hs : truth.2.2/2 ≤ p.2.2) :
+    UnivariateML.Frechet.logDensity p.1 p.2.2 (x-p.2.1) ≤ upperLog truth x p
+```
+
+The smooth extension handles the deterministic one-sided comparison,
+but the uniform integrable envelope for its second derivatives on
+a common parameter ball and the expected Hessian identity have not
+been established. Pointwise C² alone cannot supply the high-probability
+negative curvature needed by `MovingSupport.bounded_of_curvature`.
+The existing consistency, score CLT, clearance probability and
+shrinking-window comparison remain available. The next proof must
+bound the derivatives of g_h by powers of the inverse true gap,
+combine the left-edge exponential moments and right-tail log moments,
+prove the expected Hessian identity (e.g. by normalized differentiation
+with the original density smoothly zero-extended), and use the
+uniform curvature LLN and window comparison. No all-free or
+free-threshold held row is closed in this continuation.
+
+### New coverage rows
+
+All points are `interior` and local type `regular`. Regimes are the
+CSV held mask (not free mask); the CSV itself was not edited.
+
+| Family | Regime | Point | Evidence |
+|---|---|---|---|
+| sgomp | all free | interior | ShiftedGompertz.mle_limit |
+| sgomp | b | interior | ShiftedGompertz.held_mle_limit (i=1) |
+| sgomp | eta | interior | ShiftedGompertz.held_mle_limit (i=0) |
+| bhatt | all free | interior | Bhatt.mle_limit |
+| bhatt | a | interior | Bhatt.held_mle_limit |
+| bhatt | mu | interior | Bhatt.held_mle_limit |
+| bhatt | sigma | interior | Bhatt.held_mle_limit |
+| bhatt | a+mu | interior | Bhatt.held_mle_limit |
+| bhatt | a+sigma | interior | Bhatt.held_mle_limit |
+| bhatt | mu+sigma | interior | Bhatt.held_mle_limit |
+| dweibull | all free | interior | DiscreteWeibull.mle_limit |
+| dweibull | shape1 | interior | DiscreteWeibull.held_probability_limit |
+| dweibull | shape2 | interior | DiscreteWeibull.held_shape_limit |
+
+Thirteen new regular rows; the six checkpoint rows listed earlier
+remain closed. No new nonregular or boundary-truth rows.
+Discrete gamma and GEV were not reopened in this continuation order.
+
+### Validation and outstanding obligations
+
+All new modules directly checked or built successfully using the
+specified Lean wrapper, LEAN_NUM_THREADS=1, nice -n 10 and 1200-second
+timeout; no concurrent Lean sessions were used. Intermediate umbrella
+builds passed throughout (sgomp, bhatt and discrete Weibull dependency
+chains). Individual iterative timing/peak RSS was not recorded for
+every invocation. The final umbrella check imported every new module
+temporarily: **8944 jobs, exit 0, 12.71 seconds wall time,
+1,563,148 KiB peak RSS** (GNU time). Its trap restored
+`Asymptotics.lean` byte-for-byte and git diff --exit-code passed.
+No commits, board edits, existing family-source edits or non-Lean builds.
+
+Outstanding: expweibull and PGW uniform joint-escape exclusion and
+local likelihood obligations; Fréchet smooth-majorant Hessian envelope,
+mean Hessian identity and estimator rate/window transfer; near-maximizer
+efficiency for total log-likelihood slack o_P(1) rather than exact
+maximization; previously listed nonregular and GEV gaps. These are not
+encoded as assumptions in claimed family limit theorems. No proof
+placeholders in the new modules.
