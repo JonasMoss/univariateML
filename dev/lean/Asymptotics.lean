@@ -194,6 +194,14 @@ public import Asymptotics.Families.PGW
 public import Asymptotics.Families.Bhatt
 public import Asymptotics.Families.DiscreteWeibull
 public import Asymptotics.Families.GEVRegular
+public import Asymptotics.Families.Ged
+public import Asymptotics.Families.StudentCommon
+public import Asymptotics.Families.StudentNear
+public import Asymptotics.Families.StudentRegular
+public import Asymptotics.Families.StudentReported
+public import Asymptotics.Families.StudentHeavy
+public import Asymptotics.Families.StudentHeavyConsistency
+public import Asymptotics.Families.StudentHeavyReported
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
