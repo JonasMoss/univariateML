@@ -172,6 +172,10 @@ public import Asymptotics.Families.Lomax
 public import Asymptotics.Families.LomaxConfine
 public import Asymptotics.Families.LomaxRegular
 public import Asymptotics.Families.InvPareto
+public import Asymptotics.Families.TrGammaSmallPower
+public import Asymptotics.Families.TrGamma
+public import Asymptotics.Families.TrGammaLocal
+public import Asymptotics.Families.InvTrGamma
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
 public import Asymptotics.Monotone.JumpScale
