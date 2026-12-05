@@ -1501,3 +1501,184 @@ The final umbrella imports were restored byte-for-byte and
 There are no proof placeholders in the eleven new modules.
 No commit, board edit, existence-library edit, cache update,
 or non-Lean build was performed.
+
+
+## Continuation after interrupted run (2026-12-05)
+
+Recovered the uncommitted modules after the workstation shutdown. The
+negative regular GEV and the Gumbel seam are now proved, and the
+positive-shape theorem has been upgraded to vanishing total likelihood
+slack. All three pieces cover the full fit domain, not merely competitors
+having the same sign of shape as the truth.
+
+### GEV: negative regular shape
+
+```lean
+theorem gev_negative_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
+    (e : ℝ) (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (fun d q ↦ gevVectorLog (d-e) q)
+      gevVectorDomain m slack) :
+    Consistent P m.estimate (gevReport p+locationShift e) ∧ Efficient P m.estimate
+      (gevReport p+locationShift e)
+      (Reparam.targetInformation (gevJacobian p) (Frechet.information (p 0) (p 2)))
+```
+
+Here k = 1/xi < -2 and a > 0, with observations e-d where d has
+the Weibull distance law of shape -k and scale a. The full-domain
+exclusion is obtained from the existing GEV confinement and compact
+separation (including competing signs and the seam). Consistency in the
+reported coordinates first localizes the sign and regular shape range.
+A measurable inverse chart then transfers the near-fit comparison to
+the signed coordinates.
+
+The local upper extension uses a bounded-gap C² polynomial floor,
+constant 1/2 below zero, 1/2+t³-t⁴/2 on [0,1], and identity above
+one (with rescaling). This avoids unbounded inverse-gap powers.
+The directional Hessian has uniform envelope
+K(1+x)^N(1+x+c⁻¹)^2; the inverse-square term is integrable exactly
+in the regular range. Clearance a(n+1)^(-beta), with
+1/(-k)<beta<1/2, follows from the Weibull edge probability and a
+union bound. Root-n curvature localization and the oracle comparison
+then take place in the support-safe window. The expected Hessian
+identity is proved by transport to the standard Gumbel law; the
+tilted moments require 2/k > -1. Score centering and information
+positivity follow from the actual score, separating its inverse-gap,
+log-gap and scale terms by growth, not determinants. The information
+in reported coordinates is the congruence of the signed information
+by the inverse Jacobian of (-tau-a,-a/k,1/k), namely
+
+[
+J=egin{pmatrix}0&-1&-1\\a/k^2&0&-1/k\\-1/k^2&0&0end{pmatrix},
+qquad I_{report}=J^{-T}I_{signed}J^{-1}.
+]
+
+Endpoint translation changes neither this Jacobian nor the covariance.
+The exact-maximizer corollary is gev_negative_mle_limit_at.
+
+### GEV: Gumbel seam
+
+```lean
+theorem reported_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
+    (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (reportedLog μ σ) seamFitDomain m slack) :
+    Consistent P m.estimate (report μ σ p₀) ∧
+      Efficient P m.estimate (report μ σ p₀)
+        (Reparam.targetInformation (reportMatrix (Function.Embedding.refl (Fin 3)) σ) seamInformation)
+```
+
+The normalized Gumbel observations are transformed to mu+sigma*x.
+The analytic divided difference of log(1+w) through w=0 gives the
+finite support log density. A bounded-gap extension of the logarithm,
+combined with its divided difference, is a smooth upper majorant
+on both sides of xi=0; it agrees on |xi*z|<=1/2. The directional
+Hessian envelope is K(1+|x|)^4(1+exp(-2Cx)), integrable under the
+unit Gumbel law. The 16th absolute moment controls the sample window
+(n+1)^(1/8); the shrinking oracle radius (n+1)^(-1/4) ensures
+agreement there. Full-domain exclusion follows from compact
+sqrt-likelihood-ratio envelopes and strict affinity, using the
+universal GEV confinement. This uses no assumption that fitted xi
+has a particular sign. The expected Hessian identity is obtained
+by integrating a derivative against the Gumbel density. At
+(0,1,0) the actual reported scores are
+1-exp(-x), x(1-exp(-x))-1, x²(1-exp(-x))/2-x.
+Their independence follows from polynomial growth at +infinity.
+The information at general truth is the inverse-Jacobian congruence
+with diagonal Jacobian (sigma,sigma,1). Exact-maximizer corollary:
+reported_mle_limit.
+
+The seam also has a proved arbitrary coordinate-slice theorem:
+
+```lean
+theorem reported_held_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
+    (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪ Fin 3)
+    (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s
+      (fun x z ↦ reportedLog μ σ x (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
+        (Held.freeTruth e (report μ σ p₀)) z))
+      (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
+        (Held.freeTruth e (report μ σ p₀)) ⁻¹' seamFitDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth e (report μ σ p₀)) ∧
+      Efficient P m.estimate (Held.freeTruth e (report μ σ p₀))
+        (Reparam.targetInformation (reportMatrix e σ) (seamInformation.submatrix e e))
+```
+
+The restricted information is the principal submatrix in normalized
+coordinates followed by the corresponding diagonal scaling congruence.
+All three single-coordinate held regimes are covered at xi=0, but
+not yet at all nonzero regular shapes.
+
+### GEV: positive shape near fits
+
+```lean
+theorem gev_positive_mle_limit_near {p : V} (hp : p∈vectorInterior)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s gevVectorLog gevVectorDomain m slack) :
+    Consistent P m.estimate (gevReport p) ∧ Efficient P m.estimate (gevReport p)
+      (Reparam.targetInformation (gevJacobian p) (information (p 0) (p 2)))
+```
+
+This is the existing positive GEV full-domain Fréchet transfer with
+near-maximality rather than exact maximality; it carries nonnegative
+total slack tending to zero in probability through the inverse chart
+and uses the Fréchet moving-support near-max theorem. Information,
+escapes and envelopes are as at the previous checkpoint. Together
+the three sign cases close the all-free regular interior (-1/2,1).
+
+### Remaining held GEV and Weibull-clan targets
+
+The nonzero shape GEV held rows are still incomplete. The signed-chart
+local affine slice theorem exists, but reported holds are not
+coordinate holds in that chart: holding mu imposes tau+a=constant,
+holding sigma imposes a=constant*k, and holding xi fixes k. A
+separate proof transporting the full-domain exclusions and near-fit
+comparison to these affine slices and then mapping their free
+coordinates into reported information is needed. The seam result
+does not prove the nonzero-shape held rows.
+
+For expweibull and pgw the finite block envelopes at the preceding
+checkpoint were inspected again. The deterministic strict trace
+bounds (pgw_large_shape_neighborhood and expweibull_shape_neighborhoods)
+provide block-dependent cutoffs; they are not by themselves an
+expected block envelope with a **deterministic** cutoff. In particular
+the random block supremum needs an integrable upper bound (including
+nearly coincident observations), and the inverse-Weibull optimized
+trace needs strict expected separation; one cannot replace these
+by pointwise limits or interchange a supremum with expectation.
+This is the outstanding uniform escape step for Confine/Blocks,
+before compact Wald. The local Hessian, score information and
+held-limit theorems are also not completed for these two families.
+No claim that the block-envelope separation fails mathematically;
+it remains an unproved step. No new Weibull-clan module is claimed.
+
+### Continuation coverage ledger
+
+| Family | Regime | Point | Status |
+|---|---|---|---|
+| gev | all free | interior (regular stratum) | **closed**, the three sign theorems above |
+| gev | mu | interior (regular stratum) | partial, seam only |
+| gev | sigma | interior (regular stratum) | partial, seam only |
+| gev | xi | interior (regular stratum) | partial, seam only |
+| expweibull | all free and held | interior | open |
+| pgw | all free and held | interior | open |
+
+Exactly one additional complete coverage row is claimed. Earlier
+checkpoint rows unchanged. CSV left to coordinator.
+
+### Validation
+
+28 new modules, all individually checked using lake env lean with the
+requested CPU wrapper, timeout, nice and LEAN_NUM_THREADS=1, with
+sequential Lean commands. Final incremental umbrella build with only
+these modules temporarily imported succeeded: **9524 jobs, 12.90 s
+wall, 1,552,136 KiB peak RSS, exit 0**. Individual and interrupted-run
+peak RSS not consistently recorded. Temporary imports restored and
+git diff --exit-code -- dev/lean/Asymptotics.lean passed. No occurrences
+of proof placeholders in new modules. No commits, board edits,
+existence-library edits, cache updates or non-Lean builds.

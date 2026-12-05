@@ -1652,3 +1652,552 @@ Last successful individual checks (GNU time wall clock and peak RSS; all exit 0)
 | Aggregate build | 0:13.06 | 1866204 | 0 |
 
 Aggregate build: **Build completed successfully (9146 jobs)**, with temporary imports of SlashLimit, SkewStudentLimit, and HuberLocal (including their new dependencies). Imports restored, and `git diff --exit-code dev/lean/Asymptotics.lean` passed. Only Lean checks were run, with the prescribed runner, nice value and LEAN_NUM_THREADS=1. No commits, board edits, or changes to the existence library.
+
+## Continuation after the st/slash checkpoint: Huber closed
+
+The new `HuberExpectation.lean` resolves the previous measurable Hessian
+obstruction. The joint score is continuous on the full positive
+parameter domain; clamping the two positive coordinates below at half
+their truth values gives a globally continuous extension that agrees
+with the actual score on a neighborhood of truth. The explicit
+composition type annotation avoids the earlier elaboration timeout.
+The two joins are null under both Lebesgue measure and the truth law.
+
+The differentiation lemma
+`hasFDerivAt_integral_of_dominated_loc_of_lip'` permits derivatives
+at truth only almost everywhere. The relative Lipschitz envelope for
+the density-weighted score is
+`C*(B+B^2)*(1+|x|)^4*exp(-a*|x|)`; it follows from the compact
+density and score envelopes and a segment mean-value argument for
+the density. Differentiating its identically zero integral gives the
+information identity.
+
+```lean
+theorem mean_hessian {p : V} (hp : p∈domain) :
+    (∫ x,hessian x p ∂law p) = -op (information p)
+theorem expectedScore_deriv {p : V} (hp : p∈domain) :
+    HasFDerivAt (expectedScore p) (-op (information p)) p
+theorem population_quadratic {p : V} (hp : p∈domain) (ε : ℝ) (hε : 0<ε) :
+    ∃ δ>0, ∀ q, dist q p<δ →
+      |expectedLog p q-expectedLog p p+
+        ⟪op (information p) (q-p),q-p⟫_ℝ/2|≤ε*‖q-p‖^2
+```
+
+The population log gradient is the expected score, obtained by
+differentiating under its polynomial envelope. Adding half the
+information quadratic to the criterion gives a derivative whose norm
+is little-o of the distance to truth. The existing normalized remainder
+bound applied to that deterministic criterion yields the displayed
+quadratic expansion (no need to assume continuous sample Hessians).
+The centered score then converts it exactly to the
+`C1LocalLikelihood.mean_expansion` field.
+
+`C1Near.lean` extends the relative comparison and C1 local theorem
+to total-likelihood near maximizers. The extra slack is chosen as
+`k*t^2/8`, where `k` is a positive quadratic lower-bound constant and
+`t` the prescribed root-n comparison tolerance. All errors are still
+dominated by the quadratic gap; the four failure-probability terms
+are controlled exactly as for exact maximizers. No stronger
+root-n consistency assumption is used.
+
+`C1Held.lean` proves isometric affine restriction of the entire C1
+witness, including its remainder class and population expansion,
+and a near-maximizer consistency transfer from all-free exclusion.
+The projected score covariance is the free-coordinate principal
+submatrix before inversion.
+
+The unconditional all-free statements in `HuberLimit.lean` are:
+
+```lean
+theorem near_mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+`HuberHeld.lean` contains the general held exact and near limit in
+the reported coordinates, with covariance equal to the inverse of
+the free-coordinate principal information matrix:
+
+```lean
+theorem held_near_mle_limit {p : V} (hp : p∈domain)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
+    (hk : 0<k) (hk4 : k<4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+      (slice e p ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+Newly closed Huber rows, all point `interior`:
+
+| Regime | Named exact theorem |
+|---|---|
+| all free | mle_limit |
+| epsilon | hold_epsilon |
+| epsilon+mu | hold_epsilon_mu |
+| epsilon+sigma | hold_epsilon_sigma |
+| mu | hold_mu |
+| mu+sigma | hold_mu_sigma |
+| sigma | hold_sigma |
+
+The general near theorem covers every listed held slice, as well.
+No Huber regular interior row remains open.
+
+## Continuation: snorm closed (moving join)
+
+The previous pointwise-C2 obstruction is genuine but does not obstruct
+the C1 route. The new modules `TwoPieceNormalBase`,
+`TwoPieceNormalConfine`, `TwoPieceNormalLocal`,
+`TwoPieceNormalExpectation`, `TwoPieceNormalLimit`, and
+`TwoPieceNormalHeld` prove full-domain exact and near MLE limits.
+
+The natural coordinates are mode $m$, left width $a>0$ and
+right width $b>0$. In these coordinates, writing
+$L=(m-x)_+$, $R=(x-m)_+$, the log density is
+`log(halfMean/(a+b)) - L^2/(2*a^2) - R^2/(2*b^2)`.
+`naturalLog_eq` gives exactly the two-piece kernel of
+`UnivariateML.TwoPieceNormal.logLik`. Its normalization
+follows from the two half-Gaussian integrals. The actual fit
+domain is the reported mean, positive SD, positive skew
+$(\mu,\sigma,\xi)$. With $w=1/(1+\xi^2)$,
+$T=\sigma/\sqrt{\operatorname{varianceFraction}(w)}$,
+the chart is $(\mu-\operatorname{halfMean}(1-2w)T,wT,(1-w)T)$.
+The reverse chart gives the mean, SD and square root of
+the right-to-left width ratio. Both maps are C3 on their
+positive domains and inverse there. In particular this is
+not the different Azzalini skew-normal parameterization.
+
+**Confinement.** `log_upper` bounds the log density by
+`log halfMean - log(a+b) - ((x-m)/(a+b))^2/2`.
+The common Student nuisance theorem then uniformly excludes
+total width collapse/inflation and unbounded mode. On the
+remaining bounded mode/log-total-width rectangle, both
+individual width collapses are excluded by fixed empirical
+left and right tail masses bounded below with probability
+tending to one: e.g. on $x<-M-1$ the left penalty is at
+least $1/(2a^2)$ for every allowed mode $|m|\le M$.
+The two asymmetric half-normal limit laws are thus excluded
+even with varying mode and width. This leaves a compact
+natural-coordinate box with positive widths, whose continuous
+reported image is compact. The compact density envelope
+is $C\exp(-c|x|)$, so all polynomial truth moments are
+integrable. The Hellinger root-ratio contrast gives strict
+population separation, using the unique mode and the
+quadratic contrast on either side to identify both widths.
+The checked exclusion is
+
+```lean
+theorem excludes_outside_ball {p : V} (hp : p∈domain)
+    (sample : IIDSample P (law p)) {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (meanGap sample logDensity p)
+      (domain \ Metric.ball p r) δ
+```
+
+**Local route.** The natural score is
+`(-L/a^2+R/b^2, -1/(a+b)+L^2/a^3, -1/(a+b)+R^2/b^3)`.
+The normalized squared positive part is differentiable
+everywhere: the derivative agrees at the moving join.
+The reported score `gradient` is the adjoint of the
+chart derivative applied to this natural score.
+`naturalGradient_independent` uses the mode and two
+negative-side observations to eliminate the left-width
+and mode coefficients, then one positive-side observation
+to eliminate the right-width coefficient. The invertible
+chart derivative transfers independence to the reported
+coordinates, also at symmetry. The information is the
+actual reported score covariance, equal to its second
+moment. There are no determinants in this argument.
+
+On compact natural-coordinate sets the score and its
+Lipschitz constant are bounded by $B(1+|x|)^2$. Smooth
+chart and chart-derivative bounds on compact convex balls
+transfer these bounds to reported coordinates.
+`C1RemainderCommon.remainder_class` therefore supplies the
+L4 remainder class from the eighth truth moment. Away
+from the single null join the score is differentiable;
+the measurable Hessian is obtained by the same clamped
+extension technique as Huber. The relative dominated
+derivative theorem gives the normalization information
+identity and the Hessian of the expected log at truth,
+and the deterministic remainder theorem gives the
+population quadratic expansion. This resolves the local
+C1 route without assuming any observation-wise C2 ball.
+
+The unconditional statements (namespace
+`Asymptotics.TwoPieceNormalRegular`) are:
+
+```lean
+theorem near_mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+All coordinate holds use the same full-domain exclusion and
+the restriction of the C1 witness to the actual reported
+affine slice. The general theorem is
+
+```lean
+theorem held_near_mle_limit {p : V} (hp : p∈domain)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
+    (hk : 0<k) (hk4 : k<4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+      (slice e p ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+Newly closed snorm rows, all point `interior`:
+
+| Regime | Named exact theorem |
+|---|---|
+| all free | mle_limit |
+| mean | hold_mean |
+| mean+sd | hold_mean_sd |
+| mean+xi | hold_mean_xi |
+| sd | hold_sd |
+| sd+xi | hold_sd_xi |
+| xi | hold_xi |
+
+The general near theorem covers all the listed slices too.
+
+## Continuation: unresolved sstd and Tukey lambda
+
+* **sstd:** the current C1 and shell routes have a structural
+  dimension constraint. Both `Chaining.C1LocalLikelihood.mle_limit`
+  and `Chaining.ShellLocalLikelihood.mle_limit` take `d < 4`.
+  Their empirical-process Kolmogorov step depends on the strict
+  covering-exponent inequality, not merely on a convenient
+  assumption in the final statement. The four reported free
+  coordinates of sstd give $d=4$, so the L4 theorem cannot be
+  instantiated even if the moving-join population Hessian is
+  integrated as for Huber and snorm. The current shell-fields
+  constructor also produces an L4 class, not a higher-moment
+  process. A higher-moment chaining theorem (e.g. L6) or a
+  dimension-free shrinking-ball LLN for the relative second-order
+  error is required. The latter is plausible here: off the moving
+  join the pointwise score derivative at truth exists, and a
+  dominated modulus of the relative derivative error could
+  be averaged directly, avoiding chaining. Neither replacement
+  is in the present library. The remaining family-specific
+  work is the joint tail/shape/skew envelope, normalization
+  information identity, and natural-to-reported moment chart
+  for `nu>2`. No sstd row is closed in this continuation.
+  This is a limitation of the prescribed formal routes, not
+  a failure of statistical regularity.
+* **tlambda:** the open negative all-free stratum is
+  $-1<\lambda<0$, with the full fitted competitor shape
+  interval $[-1,1]$. Correction to the earlier report:
+  `AE10TukeyLambda.exists_analytic_joint_inverse` and
+  `AE10TukeyLambda.interior_logDensity_analytic` already
+  establish joint interior inversion and log-density analyticity,
+  including the logistic seam. They remove the pointwise local
+  smoothness obstacle; the unresolved analytic obligation is
+  a uniform integrable differentiated inverse-quantile envelope.
+  The separate full-domain obstacle is that positive-shape
+  competitors have bounded moving supports; the real-valued
+  interior log-density default away from its inverse image is
+  not the actual extended log likelihood there. The existing
+  `Confine.Excludes.extended_of_dom` can transfer exclusion
+  from a finite upper contrast. A further source audit found that
+  `TL3HeldMu.fitted_radial_square` and `fitted_weight_bounds`
+  already prove, on the entire fitted interval, the common
+  standardized bound `|Q l p|^2 * weight l p ≤ 256` and
+  `0 ≤ weight l p ≤ 1/2`, including shape zero and the
+  uniform endpoint. Thus the nuisance envelope can be derived
+  without reproving the existing escape estimates: combine the
+  two bounds into `weight ≤ 513/(1+|Q|^2)` and use the
+  StudentNuisance argument on an upper log contrast.
+  The compact support-aware population separation still needs
+  a Hellinger root-ratio upper contrast including zero density
+  on the compact block, paying particular attention to the
+  uniform endpoint and the moving support edges. The fitted sequence must be
+  competitive for the actual likelihood, not the inverse's
+  off-support default. The full limit was not completed in
+  this continuation; no coverage row is claimed.
+
+## Continuation ledger
+
+This pass closes **14** additional regular interior rows: seven
+Huber and seven snorm, including all twelve held regimes.
+Previous checkpoints are unchanged. The four-dimensional sstd
+and support-changing Tukey lambda problems remain open as above.
+
+Last successful checks (GNU time, peak resident KiB):
+
+| Module | Wall | Peak RSS | Exit |
+|---|---:|---:|---:|
+| HuberExpectation | 0:15.28 | 2068768 | 0 |
+| C1Near | 0:04.59 | 1746308 | 0 |
+| C1Held | 0:05.74 | 1735736 | 0 |
+| HuberLimit | 0:03.91 | 1738828 | 0 |
+| HuberHeld | 0:02.44 | 1701772 | 0 |
+| TwoPieceNormalBase | 0:04.65 | 2051076 | 0 |
+| TwoPieceNormalConfine | 0:09.57 | 1841368 | 0 |
+| TwoPieceNormalLocal | 0:08.92 | 1838672 | 0 |
+| TwoPieceNormalExpectation | 0:07.62 | 1844884 | 0 |
+| TwoPieceNormalLimit | 0:03.10 | 1737876 | 0 |
+| TwoPieceNormalHeld | 0:02.69 | 1707196 | 0 |
+| Aggregate build | 0:08.11 | 1540612 | 0 |
+
+Final aggregate: **Build completed successfully (9470 jobs).** Temporary imports of HuberHeld and TwoPieceNormalHeld (transitively all 11 new modules) removed; root diff check passed. All new modules are placeholder-free and below 1500 lines. No coverage.csv, board, git history or existence-source edits.
+
+## Continuation (2026-12-05): dimension-free relative-score LLN and sstd
+
+This supersedes the earlier unresolved sstd entry.
+
+### Generic replacement for the four-dimensional obstruction
+
+`Asymptotics/Families/RelativeScoreLLN.lean` provides
+`RelativeScoreLLN.LocalData`, a dimension-independent local likelihood
+witness. The log density is differentiable on a closed ball with continuous
+score there, and the score is measurable in the observation and differentiable
+at the truth almost everywhere with measurable integrable derivative H.
+The only extra envelope needed is an integrable e such that
+`‖g x q - g x p.truth‖ ≤ e x * ‖q - p.truth‖` on that ball a.e.
+In particular the pointwise Hessian need not exist at the moving join or
+be continuous across it. No fourth or higher moment of the envelope
+and no dimension inequality appear.
+
+The proof applies the compact-Wald neighborhood-envelope construction to
+the relative score linearization error on a punctured ball. Its pointwise
+limit is zero a.e.; its integrable upper bound is e plus the norm of H.
+For any ε a measurable integrable dominating modulus on a smaller ball
+has integral less than ε. An ordinary SLLN for that modulus and the
+finite-dimensional Hessian average gives a uniform relative score
+approximation with probability tending to one. The fundamental mean-value
+bound for a C1 function then gives the sample quadratic expansion with
+error bounded by ε times the square of the root-N displacement.
+The C1Near comparison with the random information-scaled score supplies
+the root-N rate and the asymptotic linearization for oP(1) total
+likelihood slack. The CLT is `ScoreMoments.inverse_information_clt`.
+
+The checked theorem (namespace `Asymptotics.RelativeScoreLLN`, with
+`V = EuclideanSpace ℝ (Fin d)`) is:
+
+```lean
+theorem LocalData.efficient_near_mle_limit
+    (h : LocalData ν p ℓ g H) (J : V ≃L[ℝ] V)
+    (hmean : (∫ x,H x ∂ν)=-(J : V →L[ℝ] V))
+    (hsym : ∀ u v, ⟪J u,v⟫_ℝ=⟪J v,u⟫_ℝ)
+    (hpos : ∀ v : V, v≠0 → 0<⟪J v,v⟫_ℝ)
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
+    (I : Matrix (Fin d) (Fin d) ℝ) (moments : ScoreMoments ν (fun x ↦ g x p.truth) I)
+    (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I)
+    (hcons : Consistent P m.estimate p.truth)
+    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m) :
+    TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample (fun x ↦ g x p.truth) n w))
+      atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧
+    Efficient P m.estimate p.truth I
+```
+
+For TASK-669: this is directly reusable for SGED whenever the relative
+score envelope is integrable. If the moving cusp prevents an integrable
+pointwise relative bound, the theorem does not independently solve that
+case; the shell route or a stronger averaged argument remains necessary.
+`RelativeScoreHeld.lean` restricts the witness along isometric affine
+charts, including Hessian compression and its integral identity.
+
+### sstd: consistency, local moments and information
+
+The all-free reported domain is (mean, sd, xi, nu), with sd and xi
+positive and nu > 2 (including xi = 1). The natural chart uses the
+mode m, the two ordinary Student scales a,b and inverse df t. In
+`TwoPieceStudentBase`, w = 1/(1+xi²); the total scale is
+sd / (sqrt(nu) * sqrt(varianceFraction nu w)), using the existing
+`SS3HeldMomentsShape` variance and `TwoPieceStudent.halfMoment`.
+The natural mode subtracts the corresponding signed first moment from
+the reported mean. Both charts are smooth inverse maps on the interior.
+The two-piece log law is the existing symmetric Student log law on
+each half plus the normalization log(2*s/(a+b)). Its integral is one,
+including the closed shape chart t ∈ [0,1/2].
+
+`excludes_outside_ball` in `TwoPieceStudentConfine.lean` proves, with no restriction
+to a held slice or local fit:
+
+```lean
+theorem excludes_outside_ball {p : V} (hp : p∈domain) (sample : IIDSample P (law p))
+    {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (meanGap sample logDensity p) (domain \ Metric.ball p r) δ
+```
+
+(The declarations in these family modules share namespace
+`Asymptotics.TwoPieceStudentRegular`.)
+The nuisance envelope bounds the likelihood by the existing Student
+scale/location penalty with total width a+b and the uniform added
+log 2. This excludes mode escape and total scale inflation/collapse,
+including simultaneous shape and skew drift. After these exclusions,
+fixed positive-probability left and right truth tails rule out collapse
+of either side scale with the uniform log bound -log(1/2)+2 log s on
+the corresponding distant half. This covers skew going to zero or
+infinity and the half-t / half-normal edges. The remaining natural
+compact rectangle contains t=0 (two-piece normal) and t=1/2
+(two-piece t2); both are normalized competitors. The density is bounded
+there by C/(1+x²); the Hellinger root-ratio block Wald excludes every
+closed block missing truth. Identifiability follows from the unique
+mode and right log derivatives at two residuals, identifying inverse
+df and the right scale; a left derivative identifies the left scale.
+Continuity of the inverse reported chart at truth transfers the
+exclusion, regardless of divergent reported moments on a face.
+
+`TwoPieceStudentLocal` proves differentiability of the log at every
+observation, including the join: both one-sided gradients there coincide
+with the shape derivative of the log normalizer minus the differential
+of log(a+b). The score is jointly continuous, differentiable away from
+the mode, and has a Lipschitz envelope on each sufficiently small
+reported ball. For every b>0 it and its Lipschitz constant are bounded
+by B(1+x²)^b. The symmetric Student envelope is transported to each
+half, the straight segment is split at the join to bound changes
+across it in natural coordinates, and smooth chart derivatives
+transfer to reported coordinates.
+
+`TwoPieceStudentMoments` chooses a common ball with density upper
+bound C(1+x²)^(-a), a>1/2+2b. This integrates the score and squared
+score, and justifies differentiating normalization for a centered score.
+Rank uses linear independence modulo constants rather than a determinant:
+each analytic half-score projection that is constant on its own half
+is constant on the whole line by analytic uniqueness. The existing
+symmetric Student rank lemma (odd rational, even rational, log)
+then kills mode, shape and that half's scale direction. Applying
+both halves kills every direction, and the chart derivative is
+injective. The score covariance I is therefore PD in the reported
+coordinates.
+
+`TwoPieceStudentExpectation` obtains measurability of the a.e. Hessian
+via a continuous safe-domain extension and measurable Fréchet derivative.
+The mode singleton has zero truth mass. Differentiating the centered
+density-weighted score under the integral is justified by
+C(B+B²)(1+x²)^(2b-a). The mean Hessian is minus the integral of the
+score outer product, i.e. minus I. Its integrable envelope and the
+relative score bound supply the dimension-free local witness.
+
+### Full sstd theorem
+
+`TwoPieceStudentLimit.lean` (namespace
+`Asymptotics.TwoPieceStudentRegular`) proves:
+
+```lean
+theorem near_mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem mle_limit {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample logDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+Here V is EuclideanSpace ℝ (Fin 4), the domain and the actual
+density are as above. Near maximization means a loss of oP(1)
+in total log likelihood, with domain membership with probability
+tending to one; consistency alone also holds for a mean-likelihood
+loss oP(1) relative to truth by `consistent_near`. Efficient
+includes the positive definiteness of I and convergence in
+distribution of rootNError to multivariateGaussian 0 I⁻¹.
+
+`TwoPieceStudentHeld.lean` proves the two generic held theorems:
+
+```lean
+theorem held_near_mle_limit {p : V} (hp : p∈domain)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+      (slice e p ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+
+theorem held_mle_limit {p : V} (hp : p∈domain)
+    (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : MaximizesInProbability sample (fun x z ↦ logDensity x (slice e p z))
+      (slice e p ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+The slice fixes the complement of e at the truth and inserts the
+free reported coordinates, not natural-chart coordinates. Its
+information is the principal submatrix of the all-free I, **before**
+inversion. Confinement restricts by the isometric chart; the
+relative Hessian, moments and CLT restrict by the adjoint. No
+separate dimension bound or held-specific regularity assumption is
+required. All fourteen nontrivial proper subsets are given named
+exact theorems, including the one not represented in the coverage
+table (nu+sd+xi held). Every named exact theorem also admits its
+near-maximizer counterpart through the generic theorem.
+
+### Continuation coverage ledger
+
+These **14** coverage rows (family sstd, point interior, local_type
+regular) are newly closed; the extra nu+sd+xi theorem is not a
+coverage row. No face or support-change row is claimed.
+
+| Regime | Named exact theorem |
+|---|---|
+| all free | mle_limit |
+| mean | hold_mean |
+| mean+nu | hold_mean_nu |
+| mean+nu+sd | hold_mean_nu_sd |
+| mean+nu+xi | hold_mean_nu_xi |
+| mean+sd | hold_mean_sd |
+| mean+sd+xi | hold_mean_sd_xi |
+| mean+xi | hold_mean_xi |
+| nu | hold_nu |
+| nu+sd | hold_nu_sd |
+| nu+xi | hold_nu_xi |
+| sd | hold_sd |
+| sd+xi | hold_sd_xi |
+| xi | hold_xi |
+
+The optional negative Tukey-lambda continuation is not closed here.
+The remaining obligations are those recorded above: (i) uniform
+integrable differentiated inverse-quantile envelope on balls wholly
+inside -1 < lambda < 0 and rank of the resulting score, (ii) actual
+support-aware likelihood definition and Hellinger compact exclusion
+for the full fitted shape interval [-1,1], including the discontinuous
+uniform endpoint. The dimension-free theorem does not discharge
+these obligations by itself. No Tukey-lambda coverage row is claimed.
+
+### Verification after reboot
+
+All nine modules were rechecked individually in order with the requested
+Lean command, one process at a time, LEAN_NUM_THREADS=1. GNU time
+reports (peak resident KiB):
+
+| Module | Wall | Peak RSS | Exit |
+|---|---:|---:|---:|
+| RelativeScoreLLN | 0:15.86 | 1764876 | 0 |
+| RelativeScoreHeld | 0:11.89 | 1735272 | 0 |
+| TwoPieceStudentBase | 0:06.09 | 1808676 | 0 |
+| TwoPieceStudentConfine | 0:25.14 | 1815608 | 0 |
+| TwoPieceStudentLocal | 0:24.38 | 1847632 | 0 |
+| TwoPieceStudentMoments | 0:04.88 | 1734516 | 0 |
+| TwoPieceStudentExpectation | 0:07.04 | 1782560 | 0 |
+| TwoPieceStudentLimit | 0:06.92 | 1699768 | 0 |
+| TwoPieceStudentHeld | 0:06.79 | 1704052 | 0 |
+| Aggregate build | 0:14.31 | 1540688 | 0 |
+
+Final aggregate: **Build completed successfully (9540 jobs).** All nine
+new modules were temporarily imported explicitly from Asymptotics.lean;
+the imports were then removed and `git diff --exit-code dev/lean/Asymptotics.lean`
+passed. The nine modules total 2997 lines, with maximum module size
+609 lines. All are placeholder-free (no sorry, admit, axiom, or
+native_decide), and all family-specific analytic and probabilistic
+obligations of the sstd theorem are proved, not assumed. No existing
+Lean source, coverage.csv, board or git history was changed.
