@@ -347,6 +347,10 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GPDHeldScaleEdge
+public import Asymptotics.Families.GPDHeldShapeJointSupport
+public import Asymptotics.Families.TriangHeldModeEndpoints
+public import Asymptotics.Families.TukeyHeldLocationJump
 public import Asymptotics.Families.BetaBinomialFaceRatios
 public import Asymptotics.Families.BetaBinomialGrowingRecovery
 public import Asymptotics.Families.BinomialPoissonRecovery
