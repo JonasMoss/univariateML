@@ -56,11 +56,11 @@ Row counts as of 2026-12-05, not counts of distinct theorems.
 
 | Status | Rows |
 |---|---:|
-| lean | 741 |
+| lean | 746 |
 | lean-local | 151 |
 | lean-rate | 9 |
 | written | 2 |
-| none | 146 |
+| none | 141 |
 
 | Local type | Rows |
 |---|---:|
