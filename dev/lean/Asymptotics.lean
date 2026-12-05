@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.NIGBesselLocal
+public import Asymptotics.Families.NIGFaceSeparation
+public import Asymptotics.Families.NIGNear
+public import Asymptotics.Families.NIGRegular
+public import Asymptotics.Families.NIGScore
 public import Asymptotics.Families.TukeyLambdaBase
 public import Asymptotics.Families.TukeyLambdaCompact
 public import Asymptotics.Families.TukeyLambdaConfine
