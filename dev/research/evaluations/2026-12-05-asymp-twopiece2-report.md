@@ -7,7 +7,7 @@ SSTD, 5 ST, 2 SN and 2 SNORM. All-coefficients-held and TASK-680 held
 cusp slices were excluded. No coverage, board, existence library or
 fitter changes were made.
 
-The main closure is the uniform GED face with **both mean and SD held**.
+The first closure is the uniform GED face with **both mean and SD held**.
 The correct scale is logarithmically faster than the naive soft-edge
 inverse-shape scale:
 
@@ -18,8 +18,8 @@ inverse-shape scale:
 The finite-sample maximizer statement assumes only a measurable estimator
 sequence maximizing the exact fitted likelihood with probability tending
 to one. No stochastic localization or unique finite-sample maximizer
-is assumed. The other 46 target rows remain open as estimator-limit
-problems. Additional checked progress concerns ST at SN confinement,
+is assumed. The continuation also closes the uniform GED face with **SD held and location free**, with a joint endpoint-driven limit stated below. The other 45 target rows remain open as estimator-limit problems.
+Additional checked progress concerns ST at SN confinement,
 marked process transforms, window tightness and conditional endpoint
 profile uniqueness. These are not full unconstrained estimator theorems.
 
@@ -102,9 +102,124 @@ No finite Fisher information matrix is asserted in the support-changing
 inverse-shape coordinate. The reported shape coordinate is handled
 as its scaled reciprocal. The held coefficients have zero estimation
 error. This closes precisely ged / mean+sd / unif [atlas limit 2],
-not the three other GED rows. The theorem's maximization event is for
+not the other GED rows by itself. The theorem's maximization event is for
 exact real likelihood over all finite feasible shapes, not a fixed
 numerical tolerance comparison or a fit forced onto the uniform face.
+
+### Held SD, location free: complete joint limit (continuation)
+
+
+Keep \(\rho=\sqrt3\sigma\) fixed, and let \(L_n=X_{(1)}\),
+\(H_n=X_{(n)}\), \(c_n=(L_n+H_n)/2\),
+\(r_n=(H_n-L_n)/(2\rho)\), and \(u_n=-\log r_n\).
+The constrained quadratic normalizer gain is unchanged from the
+held-mean/SD proof, but the best location is now asymptotically
+the sample midpoint, not the true mean. Let \(U,V\) be independent
+exponentials of rate \(1/(2\rho)\). Then
+\[
+  \left(n(\widehat\mu-\mu),\frac{n\log n}{\widehat\nu}\right)
+  \Rightarrow
+  \left(\frac{U-V}{2},\frac{U+V}{2\rho}\right).
+\]
+The second marginal is Gamma(shape 2, rate 1), rather than the
+unit exponential from the held-mean case. The first marginal is
+a centred Laplace law with scale \(\rho\), and the two coordinates
+are not independent. The theorem specifies the joint law as the
+linear pushforward of the independent exponential product, so
+neither marginal identification is needed as an auxiliary
+hypothesis. SD is held; no ordinary joint information matrix
+applies at the hard support boundary.
+
+The additional escape and rate proofs are:
+
+* For any finite shape and any location, strict population
+  contrast follows by positive density leakage outside truth.
+  The finite-shape comparison uses a compact location interval
+  \([\mu-\rho,\mu+\rho]\) because clipping any trial location into
+  that interval only decreases every radial loss on the true
+  support. Continuous likelihoods and a constant upper log
+  envelope give compact Wald exclusion.
+* The exact one-sided radial moments are
+  \(E S_n^\pm(v)=n/[2(v+1)]\) and
+  \(\operatorname{Var} S_n^\pm(v)\le n/[2(v+1)]\).
+  For any fitted centre, one of these true-centre one-sided sums
+  is dominated by the fitted-centre sum (choose the side opposite
+  the displacement). Dyadic Chebyshev peeling bounds the union of
+  both low-sum events by \(64/B\), excluding competitive fits
+  with finite large shape at most \(n/B\). Compact positive
+  inverse-shape windows are excluded by the two endpoint witnesses
+  and the old uniform endpoint limit, uniformly in the trial centre.
+  Together these prove \(n/\widehat\nu\to0\) in probability without
+  a location localization assumption.
+* On fixed endpoint-gap windows the sample midpoint differs from
+  truth by at most \(C\rho/n\). If the true-centre shape-\(n\) power
+  sum is at most \(M\), the midpoint sum is bounded by
+  \(e^{2C}(M+1)\): dominate each shifted radius by
+  \(\max(r_i,1/2)(1+2C/n)\), use \(n2^{-n}\le1\).
+  Also the half-range radius is at most the true-centre maximum,
+  giving the lower log-depth window from the exact old exponential
+  depth law. The joint endpoint limit and
+  \(1-r\le-\log r\le(1-r)/r\) supply the upper window.
+* At every trial centre an extremal observation has radius at least
+  \(r_n+|m-c_n|/\rho\). The deterministic sharp comparison uses
+  the candidate centred at \(c_n\), and shows
+  \(\widehat\nu u_n/\log n\to1\) in probability exactly as before.
+  Additionally, at a fixed globally maximizing shape \(v\ge n\),
+  minimization of the radial power sum against the midpoint and
+  Bernoulli's inequality give
+  \[
+    |\widehat\mu-c_n|\le \rho M'e^{n u_n}/v
+  \]
+  where \(M'\) bounds the midpoint sum at shape \(n\).
+  Since \(n/v=o_P(1)\), the location error relative to midpoint
+  is \(o_P(n^{-1})\).
+* On bounded endpoint windows, the logarithmic depth differs from
+  \(1-r_n\) by \(O(n^{-2})\). The deterministic joint approximation
+  and probability union bound prove
+  \[
+    (n(\widehat\mu-c_n),\,n\log n/\widehat\nu-n(1-r_n))
+    \to_P(0,0).
+  \]
+  The exact endpoint identities transfer the joint extreme-value
+  law by the continuous mapping and Slutsky theorems.
+
+The full checked declarations are in the nine
+`Twopiece2MovingUniform*.lean` modules. The estimator theorem
+has no additional localization, shape rate, endpoint approximation,
+or uniqueness premise. Its only fitting hypothesis is a measurable
+sequence attaining the joint global maximum on the reported
+mean-free, SD-held, shape-at-least-one domain with probability
+tending to one.
+
+Copied theorem and coordinate definition:
+
+```lean
+def fitEvent (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (n : ℕ) (w : Ω) : Prop :=
+  1≤(m.estimate n w).2 ∧ ∀ c : ℝ, ∀ z≥(1:ℝ),
+    UnivariateML.Ged.logLik z (fun i : Fin n ↦ s.obs i w) (c,σ)≤
+      UnivariateML.Ged.logLik (m.estimate n w).2 (fun i : Fin n ↦ s.obs i w) ((m.estimate n w).1,σ)
+
+noncomputable def scaledFit (m : EstimatorSequence Ω (ℝ×ℝ)) (μ : ℝ) (n : ℕ) (w : Ω) :=
+  ((n:ℝ)*((m.estimate n w).1-μ),(n:ℝ)*log n/(m.estimate n w).2)
+
+theorem mle_limit (hσ : 0<σ)
+    (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hfit : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    let ρ := sqrt 3*σ
+    let _ := isProbabilityMeasure_expMeasure (one_div_pos.mpr (show 0<2*ρ by positivity))
+    TendstoInDistribution (scaledFit m μ) atTop
+      (fun z : ℝ×ℝ ↦ ((z.1-z.2)/2,(z.1+z.2)/(2*ρ))) (fun _ ↦ P)
+      ((expMeasure (1/(2*ρ))).prod (expMeasure (1/(2*ρ))))
+```
+
+
+The axiom audit for this theorem is `[propext, Classical.choice,
+Quot.sound]`. This closes precisely ged / sd / unif [atlas limit 2].
+It does not transfer to mean-held with SD free, or to the fully
+free GED/SGED uniform rows: the normalization gain cancellation
+depends on holding SD.
 
 ### Other GED and SGED uniform faces
 
@@ -538,7 +653,7 @@ requested.
 
 The umbrella was restored by a shell exit trap. The explicit
 git diff --exit-code dev/lean/Asymptotics.lean returned zero.
-Only the 14 new Lean files and this report remain untracked.
+At the first-pass validation, only the 14 new Lean files and this report remained untracked; these were subsequently integrated by the coordinator before the continuation.
 All new modules are smaller than 1500 lines (total 3165 lines).
 The final sources contain no sorry, admit, axiom or native_decide
 declarations. No commit or board edits were made.
@@ -551,6 +666,45 @@ HeldUniformDepth 2.8 s; HeldUniformRate 1.7 s; HeldUniformSharp
 12 s; HeldUniformLimit 2.1 s; UniformJoint 2.5 s; UniformProfile
 1.7 s; PoissonWindows 2.2 s.
 
+### Continuation validation (fixed-SD, free-location GED)
+
+All nine additional modules were checked in dependency order, using
+`/tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1` and
+the prescribed Lean executable. The independent geometry and bound
+checks, the deterministic joint-window comparison, and the final
+estimator theorem all exited zero. The dependency builds completed
+successfully (8,209 and 8,205 jobs respectively). The final individual
+check of Twopiece2MovingUniformLimit exited zero and printed its
+axiom audit without sorryAx.
+
+**Final integrated build: Build completed successfully (11,254 jobs).**
+Exit status 0, wall time 147.83 s, maximum resident set size
+2,056,404 KiB (GNU time for the lake command). The command used
+run4, nice 10, LEAN_NUM_THREADS=1 and a 1,200-second timeout.
+All 23 TASK-682 modules (14 first-pass and nine continuation)
+were temporarily imported in the Asymptotics umbrella. The final
+build reported 2.3 s for MovingUniformRate, 2.5 s for
+MovingUniformLimit and 1.9 s for the umbrella; additional modules
+whose dependency builds were already up-to-date were replayed.
+The theorem audit again printed only propext, Classical.choice
+and Quot.sound for both complete GED limits. No axioms or
+placeholder declarations were added. Continuation sources are
+1,445 lines in total, the largest module 302 lines.
+The umbrella was restored byte-for-byte by the exit trap;
+`git diff --exit-code dev/lean/Asymptotics.lean` returned zero.
+There were no git-writing commands or board changes in this
+continuation.
+
+The remaining 45 rows are not closed by the two held-SD results.
+In particular, the free-width uniform chart does not have the
+quadratic gain used above, the half-family constraints do not
+reduce to the midpoint geometry, and the ST normal-seam
+compact C1 bound still lacks an integrable observation-tail
+bound. The precise per-family missing arguments are recorded
+above; they are mathematical proof obligations rather than
+failed build tests. A green build must not be interpreted as
+completing those estimator-limit rows.
+
 ## Final coverage ledger
 
 The status column distinguishes complete results from intermediate proofs. Open means the estimator-limit obligation is not established, not incompatible.
@@ -560,7 +714,7 @@ The status column distinguishes complete results from intermediate proofs. Open 
 | ged | all free | unif [atlas limit 2] | open | displaced_width_laplace; endpoint profile only |
 | ged | mean | unif [atlas limit 2] | open | displaced_width_laplace; endpoint profile only |
 | ged | mean+sd | unif [atlas limit 2] | lean | Twopiece2HeldUniformLimit.mle_limit |
-| ged | sd | unif [atlas limit 2] | open | displaced_width_laplace; endpoint profile only |
+| ged | sd | unif [atlas limit 2] | lean | Twopiece2MovingUniformLimit.mle_limit |
 | sged | all free | unif [atlas limit 25] | open | displaced_width_laplace; endpoint profile only |
 | sged | all free | right translated half-GED [atlas limit 26] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
 | sged | all free | left translated half-GED [atlas limit 27] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
@@ -605,4 +759,4 @@ The status column distinguishes complete results from intermediate proofs. Open 
 | st | all free | hnorm [atlas limit 4] | open | half_normal_selection; bulk/edge joint argmax outstanding |
 | st | all free | reflected half-normal [atlas limit 5] | open | half_normal_selection; bulk/edge joint argmax outstanding |
 
-**Total: 1 lean, 46 open, 0 rate-only, 0 incompatible.** No previously closed or parallel-task coverage credited.
+**Total: 2 lean, 45 open, 0 rate-only, 0 incompatible.** No previously closed or parallel-task coverage credited.
