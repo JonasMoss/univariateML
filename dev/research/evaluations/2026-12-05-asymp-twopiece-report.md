@@ -1,0 +1,604 @@
+# TASK-678 — two-piece boundary asymptotics
+
+## Scope and classification
+
+The checked-out coverage table is the authority for row enumeration. It has 40
+target rows (24 GED/SGED, 15 SSTD, one ST), rather than the approximate counts
+in the card. No cusp rows or SSTD/ST half-family rows were included. In the
+table below *closed* means either a cone limit for closure maximizers is proved, or the classification
+as incompatible is proved; the two kinds of closure are distinguished.
+
+| Family | Regime | Point | Classification | Result |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | mean | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | mean+sd | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | sd | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| sged | all free | unif [atlas limit 25] | Moving support | Open (soft edge) |
+| sged | all free | right translated half-GED [atlas limit 26] | Moving support | Open (leakage / moving join) |
+| sged | all free | left translated half-GED [atlas limit 27] | Moving support | Open (leakage / moving join) |
+| sged | mean | unif [atlas limit 1] | Moving support | Open (soft edge) |
+| sged | mean | right translated half-family [atlas limit 2] | Moving support | Open (leakage / moving join) |
+| sged | mean | left translated half-family [atlas limit 3] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu | right translated half-family [atlas limit 14] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu | left translated half-family [atlas limit 15] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | Moving support | Open (leakage / moving join) |
+| sged | mean+sd | right translated half-family [atlas limit 12] | Moving support | Open (leakage / moving join) |
+| sged | mean+sd | left translated half-family [atlas limit 13] | Moving support | Open (leakage / moving join) |
+| sged | mean+xi | unif [atlas limit 17] | Moving support | Open (soft edge) |
+| sged | nu | right translated half-family [atlas limit 7] | Moving support | Open (leakage / moving join) |
+| sged | nu | left translated half-family [atlas limit 8] | Moving support | Open (leakage / moving join) |
+| sged | nu+sd | right translated half-family [atlas limit 19] | Moving support | Open (leakage / moving join) |
+| sged | nu+sd | left translated half-family [atlas limit 20] | Moving support | Open (leakage / moving join) |
+| sged | sd | right translated half-family [atlas limit 5] | Moving support | Open (leakage / moving join) |
+| sged | sd | left translated half-family [atlas limit 6] | Moving support | Open (leakage / moving join) |
+| sged | xi | unif [atlas limit 10] | Moving support | Open (soft edge) |
+| sstd | all free | two-piece t2 in ordinary scale | Finite information | Closed (cone law) |
+| sstd | mean | snorm [atlas limit 9] | Finite information | Open (cone law) |
+| sstd | mean | two-piece t with 2 degrees of freedom [atlas limit 10] | Finite information | Closed (cone law) |
+| sstd | mean+sd | snorm [atlas limit 28] | Finite information | Open (cone law) |
+| sstd | mean+sd | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | mean+sd+xi | snorm [atlas limit 50] | Finite information | Open (cone law) |
+| sstd | mean+sd+xi | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | mean+xi | snorm [atlas limit 37] | Finite information | Open (cone law) |
+| sstd | mean+xi | two-piece t with 2 degrees of freedom [atlas limit 38] | Finite information | Closed (cone law) |
+| sstd | sd | snorm [atlas limit 15] | Finite information | Open (cone law) |
+| sstd | sd | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | sd+xi | snorm [atlas limit 43] | Finite information | Open (cone law) |
+| sstd | sd+xi | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | xi | snorm [atlas limit 24] | Finite information | Open (cone law) |
+| sstd | xi | two-piece t with 2 degrees of freedom [atlas limit 25] | Finite information | Closed (cone law) |
+| st | all free | sn [atlas limit 1] | Finite information if skew ≠ 0; singular at symmetry | Open (two strata) |
+
+**Row tally:** 8 closed (four cone-limit rows and four incompatible
+rows), 32 open. All four reachable ordinary-scale t2 regimes are
+closed; the normal, uniform, half-GED and skew-normal-face MLE
+argmax limits are not closed.
+
+### Classification corrections
+
+The ordinary-scale two-piece t2 limit has support all of ℝ and is a regular
+one-sided parameter face, not a support change. Four SD-held rows cannot
+reach a nondegenerate t2 law, even if skew is free. The proof is uniform in
+the skew fraction. At skew-normal symmetry the location and skew scores are
+dependent, so the ordinary four-dimensional cone projection does not
+apply. Away from symmetry the finite-information classification is a
+mathematical prediction until the four-vector covariance and local
+remainder are proved.
+
+Uniform endpoints have rate n **for a fit within the uniform family**. This
+does not establish that the GED/SGED estimator selects that face, or that
+its endpoint errors have the same limit. In SGED the limiting density
+depends on the two endpoints, not the join; a free skew is not identified
+on the uniform face. A finite-shape estimate of skew may depend on the edge
+process and cannot be treated as an ordinary Gaussian nuisance.
+
+For a half-GED, the collapsed-side width fraction is the leakage
+probability. The appropriate local coordinate is that fraction, not the
+raw skew. At the right half face the left fraction is 1/(1+xi²), and at
+the left face the complementary fraction is xi²/(1+xi²). A fixed-join
+alternative of leakage h/n gives a Poisson count. This is not the mixed
+MLE argmax experiment: a moving join couples this count to the location of
+the observations in the edge window. Held mean and/or SD couple endpoint
+and surviving bulk parameters as well.
+
+## Evidence and remaining work
+
+### Two-piece Student: natural chart
+
+The common chart is
+`q = (m,a,b,t)`, where m is the join, a,b are ordinary left and right
+Student widths, and t is inverse df. Both widths are positive; the fitted
+closure has 0 ≤ t ≤ 1/2. For z=(x-m)/a on the left and z=(x-m)/b on the
+right,
+
+    ℓ(x;q) = -log(a+b) + log 2 + log k_t(z).
+
+Here k_t is the unit ordinary-scale Student kernel including its normalizing
+constant, continued at t=0 by the Gaussian. The original finite standardized
+model is exactly the interior of the chart by `chart_report`,
+`report_chart` and `chart_mem` in TwoPieceStudentBase. In particular,
+these results concern the fitted domain ν>2, not an unrestricted Student
+family.
+
+#### Confinement, both endpoints
+
+`TwoPieceStudentFaceConfine.lean` extends the existing reported-interior
+confinement to a truth in the **closed** natural chart. Both endpoints are
+genuine probability laws. Its key result (copied declaration):
+
+```lean
+theorem consistent {p : V} (hp : p∈chartDomain)
+    {D : Set V} (hD : D⊆chartDomain) (ht : p∈D)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample chartLog D m) :
+    Consistent P m.estimate p
+```
+
+There is also `consistent_near`, for comparison with the truth up to an
+empirical-mean slack tending to zero in measure. No confinement assumption
+is left. The escapes and envelopes are:
+
+- Total-width collapse, total-width explosion, location escape: the
+  StudentNuisance bulk/away-weight argument with the location and log total
+  width projection, using the common logarithmic tail penalty
+  log(1 + (x-m)^2/(2(a+b)^2)).
+- Either side collapsing: positive left and right tail mass at all closed
+  chart truths. On a fixed positive-mass tail, the likelihood penalty is
+  at least linear in negative log side width. The empirical truth log
+  likelihood is integrable; the entropy envelope uses the bound
+  C(1+x²)^(-1) and the integrable 3/4 power of that bound.
+- Both shape ends: included in a compact box once the preceding escapes
+  are excluded. The root-density ratio and its square have integral
+  strictly below one and exactly one, respectively, away from the truth.
+  The common compact density envelope C(1+x²)^(-1) bounds the squared
+  ratio after division by the truth density, so the ratio has an
+  integrable local Wald envelope. Closed chart identifiability is reused
+  from TwoPieceStudentConfine.
+
+This gives consistency for *any* held slice of the chart containing the
+truth, without requiring that slice to be convex. It does not itself
+supply the limit distribution.
+
+#### Normal face (seven rows)
+
+`TwoPieceStudentFaceChart.lean` constructs the shape extension
+
+```lean
+def shapeExtension (z t : ℝ) : ℝ :=
+  Binet.tRatioExt t - (1+t)*z^2*Binet.logQuot (t*z^2)/2
+
+theorem chartLog_shape_derivative (m a b x : ℝ) (ha : 0<a) (hb : 0<b) :
+    let z := (x-m)/(if x<m then a else b)
+    HasDerivWithinAt (fun t : ℝ ↦ chartLog x (WithLp.toLp 2 ![m,a,b,t]))
+      ((z^4-2*z^2-1)/4) (Icc 0 (1/2)) 0
+```
+
+The actual closed chart log density equals the extension along the
+inverse-df coordinate, by `chartLog_shapeExtension`. In addition
+the identity with the existing two-piece normal kernel is proved:
+
+```lean
+theorem chartLog_normal_face (m a b x : ℝ) (ha : 0<a) (hb : 0<b) :
+    chartLog x (WithLp.toLp 2 ![m,a,b,0]) =
+      TwoPieceNormalRegular.naturalLog x (WithLp.toLp 2 ![m,a,b])
+```
+ The quartic
+score is independent of constants and polynomials of degree at most two
+on either half (four explicit residual evaluations). The module also
+gives `normalFaceScore_independent`, algebraic independence modulo
+constants of all four proposed ordinary-chart scores.
+
+In natural coordinates the scores are
+(z/a or z/b, 1_left z²/a - 1/(a+b), 1_right z²/b - 1/(a+b),
+(z⁴-2z²-1)/4). The shape score and rank step are Lean-checked. The full one-sided
+four-vector derivative, away from the join, is also proved in
+`TwoPieceStudentNormalScore.lean` by composing the Student seam's
+within-domain derivative with the side coordinate maps and the
+width normalization:
+
+```lean
+theorem normalFaceScore_derivative {q : V} (hq : q∈chartDomain) (ht : q 3=0)
+    (x : ℝ) (hx : x≠q 0) :
+    HasFDerivWithinAt (chartLog x)
+      (innerSL ℝ (normalFaceScore (q 0) (q 1) (q 2) x)) chartDomain q
+```
+
+The following moment formula is written mathematics, not an
+additional Lean claim. Writing S=a+b and k=√(2/π),
+the candidate information matrix has entries
+
+| | m | a | b | t |
+|---|---:|---:|---:|---:|
+| m | (1/a+1/b)/S | -2k/(Sa) | 2k/(Sb) | 0 |
+| a | -2k/(Sa) | 3/(Sa)-1/S² | -1/S² | 2/S |
+| b | 2k/(Sb) | -1/S² | 3/(Sb)-1/S² | 2/S |
+| t | 0 | 2/S | 2/S | 7/2 |
+
+This is the half-normal moment calculation, with side probabilities
+a/S and b/S. The normal cone is h_t≥0. To report mean, SD and raw
+skew, use the moment chart defined by
+μ=m+H(t)(b-a), variance=(a²-ab+b²)/(1-2t)-H(t)²(b-a)²,
+ξ=√(b/a), where H(t)=sqrt(1/t) halfMoment(1/t).
+At t=0, H(0)=k and H'(0)=3k/4 from the Binet ratio expansion.
+`TwoPieceStudentNormalMoments.lean` proves this identity and
+derivative, the matching variance formula, and differentiability
+of the four-coordinate reporting map at the normal face:
+
+```lean
+theorem halfOrdExt_identity {t : ℝ} (ht : 0<t) (ht1 : t<1) :
+    halfOrdExt t=halfOrd t⁻¹
+
+theorem halfOrdExt_derivative :
+    HasDerivAt halfOrdExt (3*halfMean/4) 0
+
+theorem normalVarianceExt_identity {t u : ℝ} (ht : 0<t) (ht2 : t<1/2)
+    (hu : u∈Icc (0:ℝ) 1) :
+    (factor t⁻¹ u)^2=normalVarianceExt t u
+
+theorem reportedInverseDF_differentiableAt {q : V}
+    (hq : q∈chartDomain) (ht : q 3=0) :
+    DifferentiableAt ℝ reportedInverseDF q
+```
+
+The reporting map agrees with the existing finite-SSTD report
+(with df replaced by inverse df) on the interior, and the existing
+SNORM report at zero. The reported-coordinate information would
+be the pullback of the matrix above by the inverse of this smooth
+map, followed by the appropriate principal submatrix. The
+remaining work is the score moment and expected Hessian identity,
+joint relative-score envelope through t=0 (including moving the
+join), inverse-chart/held restriction and constrained limit theorem.
+These are unproved, not assumed fields in a claimed result. The already proved global confinement removes that
+previous obstacle; the ordinary Student seam does not by itself
+justify moving the two-piece join in the local expansion.
+
+#### Ordinary-scale t2; fixed SD incompatibilities
+
+`TwoPieceStudentT2Compatibility.lean` proves:
+
+```lean
+theorem fixed_sd_excludes_t2 {σ : ℝ} (p : ℕ → V)
+    (hp : ∀ n, p n∈domain) (hs : ∀ n, p n 1=σ)
+    (hv : Tendsto (fun n ↦ p n 3) atTop (𝓝 2)) :
+    Tendsto (fun n ↦ total (p n)) atTop (𝓝 0)
+```
+
+Here the p variables in this theorem are the *reported*
+(mean,SD,skew,df) variables. The proof uses continuity of halfMoment
+at 2 and the uniform inequality
+
+    varianceFraction(v,u) ≥ 1/(4(v-2)) - halfMoment(v)^2
+
+for v>2 and u∈[0,1]. Thus both ordinary widths tend to zero at held
+SD, even if skew moves to an extreme. This proves incompatibility
+of the four SD-held rows in the table; a nondegenerate ordinary-scale
+t2 truth is not reachable.
+
+For free SD the t2 truth is at t=1/2. The ordinary scale is
+sqrt(a*b), the raw skew sqrt(b/a), and the mean is m+H(t)(b-a)
+with H(1/2) finite. Public SD diverges; there is no finite root-n
+public SD estimate to report. The upper cone in inverse df is
+h_t≤0, or h_ν≥0 in df coordinates.
+
+#### t2 local proof in ordinary coordinates
+
+The ambient domain in `TwoPieceStudentT2Local.lean` is a,b>0 and
+0<t<1, which includes t=1/2. The density, score and all moment
+identities are derived from the actual two-piece Student kernel, not
+from a Gaussian approximation. Normalization holds throughout this
+ambient domain. The log density is C1 across the join. The score is continuous and
+locally Lipschitz, and its derivative at the truth exists except when
+the observation equals the join; these are the exact requirements of
+RelativeScoreLLN. The Hessian
+need not be continuous across a moving join. Local envelopes on a
+compact neighborhood are a Student tail C(1+x²)^(-a), a>1/2, and a
+score and score-Lipschitz envelope B(1+x²)^b with b>0 chosen so
+a-2b>1/2. The centered score, covariance identity, positive
+definiteness (analytic continuation of half scores and independence
+of the Student scores), and expected a.e. Hessian identity
+are proved. RelativeScoreLLN supplies both the uniform LAN and
+relative quadratic controls, which are assembled by Face.local_mle_limit.
+
+The information matrix J is defined as the covariance of the four
+ordinary-chart score coordinates: the full formula uses the
+StudentCommon score at (m,log a,t) or (m,log b,t), plus the
+normalizing width correction. On side i, for an increment v, the
+score projection is
+
+    s_m v_m + (s_logscale+1) v_i/q_i + s_t v_t
+       - (v_a+v_b)/(a+b).
+
+Thus the score variance in every direction equals vᵀJv and J is
+positive definite even at t=1/2. No diagonal approximation is made.
+The information in ordinary reported mean, scale, skew and df is
+the pullback by the inverse reported-coordinate Jacobian; explicitly, in coordinates
+(μ,s,ξ,ν) with s=√(ab), a=s/ξ, b=sξ and t=1/ν, the
+inverse differential maps an increment (dμ,ds,dξ,dν) to
+da=ds/ξ-s dξ/ξ², db=ξ ds+s dξ, dt=-dν/ν², and
+dm=dμ-H(t)(db-da)-H'(t)(b-a)dt. If A denotes this
+Jacobian, the information is AᵀJA; for a held slice take the
+corresponding free-coordinate restriction. The reported limit itself
+is the delta image of the J-metric cone projection, not an independent
+componentwise truncation.
+
+The cone theorem in TwoPieceStudentT2Limit is:
+
+```lean
+theorem mle_limit_restricted {p : V} (hp : p∈chartDomain) (hshape : p 3=1/2)
+    {D : Set V} (hD : D⊆chartDomain) (hd : Convex ℝ D) (ht : p∈D)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity D m) :
+    let I := matrixInformation (information_posDef (ambient_truth hp hshape))
+    let b := argmax (C:=tangent D p) isClosed_closure (zero_mem_tangent _ _ ht) I
+    Consistent P m.estimate p ∧
+      TendstoInDistribution (rootNError m.estimate p) atTop
+        (b ∘ (op (information p) : V → V)) (fun _ ↦ P)
+        (multivariateGaussian 0 (information p)⁻¹)
+```
+
+The estimator in this theorem is a maximizer of the closed chart, including the named
+limit law when the open fit escapes. It does not assert existence of an
+interior finite MLE at a boundary truth. The full and skew-held restrictions are convex in (m,a,b,t).
+Holding ξ imposes b=ξ²a; the cone is h_t≤0 and h_b=ξ²h_a.
+Holding mean cannot be represented by holding the join (except
+at symmetry). Instead the appropriate coordinates are
+(μ,a,b,t) with the smooth shear m=μ-H(t)(b-a). The mean-held
+and mean+skew-held sets are then convex. The corresponding
+information is the score covariance in this sheared chart; the
+model admits the same local relative-score and global confinement
+route with the sheared coordinates. The two held-mean declarations in
+TwoPieceStudentT2Mean are `hold_mean` and `hold_mean_skew`; the generic
+theorem they specialize has this statement:
+
+```lean
+theorem mle_limit_restricted {p : V} (hp : p∈domain) (hshape : p 3=1/2)
+    {D : Set V} (hD : D⊆chartDomain) (hd : Convex ℝ D) (ht : p∈D)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity D m) :
+    let I := matrixInformation (information_posDef hp)
+    let b := argmax (C:=tangent D p) isClosed_closure (zero_mem_tangent _ _ ht) I
+    Consistent P m.estimate p ∧
+      TendstoInDistribution (rootNError m.estimate p) atTop
+        (b ∘ (op (information p) : V → V)) (fun _ ↦ P)
+        (multivariateGaussian 0 (information p)⁻¹)
+```
+
+The score/Lipschitz bound is transported through the smooth shear
+and its derivative. The inverse shear is continuous at the t2 truth,
+so the natural-chart consistency proof transports to mean coordinates;
+global continuity at the opposite shape end is not needed for this
+argument. The cone sets are h_t≤0 with h_μ=0 when mean is held, and
+in addition h_b=ξ²h_a when skew is held. The delta transfer uses
+the ordinary reporting map (μ,√(ab),√(b/a),1/t); SD is not finite.
+
+### Azzalini skew Student at the skew-normal face
+
+The existing `SkewStudentClosure.chartDensity_normal` identifies the
+closed chart at inverse df zero with the direct skew-normal density.
+The compact fitted-family envelope already proved there is the Student
+envelope times two, but its compact exclusion theorem assumes a finite
+df truth. The skew-normal truth requires new compact separation against
+the finite-df and ±infinite skew / half-law alternatives, and the
+nuisance and shape-escape comparison needs to be re-established for
+that truth. The finite-df CDF smoothness in SkewStudentCDF does not
+include t=0; a normal-face local route requires a differentiated
+inverse-df CDF expansion (including a uniform tail envelope for its
+log). This differs from applying the ordinary Student normalizer seam:
+the skewing CDF itself depends on df.
+
+The new `SkewStudentNormalFace.lean` checks the rank obstruction:
+
+```lean
+theorem symmetry_location_skew_dependency (p : V) (hp : p 2=0) (x : ℝ) :
+    scoreCoord x p 2 = (p 1*millsRatio 0)*scoreCoord x p 0
+```
+
+The coordinates p here belong to SkewNormalInterior: direct location,
+scale, skew. Thus a zero-skew truth cannot have nonsingular four-vector
+direct-coordinate information when inverse df is added. At nonzero
+skew, the target information is the covariance of the direct
+location/scale/skew scores and the derivative in reciprocal df; that
+fourth score has not been constructed in Lean. At symmetry the
+existing skew-normal singular limit needs a joint expansion with the
+new df coordinate and possible coupled cross terms before a rate or
+limit can be stated. No ST coverage row closed.
+
+### GED uniform: four regimes
+
+The existence library gives the following inputs:
+`TwoPiece2GED.heldMeanSd_uniformTrace` distinguishes strict
+containment, endpoint contact (penalty exp(-γ) per contact), and
+observations outside the symmetric uniform support; the separate
+all-free and mean-held criterion/failure theorems compare finite
+profiles with the limiting face. The GED fitted free-shape domain is
+ν≥1. The confining bounds in Ged.lean use the positive common
+normalizer bound and r^ν ≥ r-1, controlling width explosion, location
+escape and collapse by sample separation. The regular confinement
+proof excludes ν→∞ under an interior truth, so that proof cannot
+establish a uniform truth limit.
+
+The new `GedUniformSoftEdge.lean` establishes the microscopic
+soft-kernel limit rather than replacing the likelihood by a Uniform
+likelihood:
+
+```lean
+theorem soft_edge_power (u tau : ℝ) (htau : 0<tau) :
+    Tendsto (fun n : ℕ ↦ (1+u/(n:ℝ))^((n:ℝ)/tau)) atTop (𝓝 (exp (u/tau)))
+
+theorem soft_edge_factor (u tau : ℝ) (htau : 0<tau) :
+    Tendsto (fun n : ℕ ↦ exp (-((1+u/(n:ℝ))^((n:ℝ)/tau)))) atTop
+      (𝓝 (exp (-exp (u/tau))))
+```
+
+This identifies the local edge kernel when τ=n/ν and u is the signed
+standardized displacement multiplied by n. The soft factor is neither
+an indicator nor determined just by the most extreme observation.
+
+For example, with free endpoints and positive τ, let the true interval
+be (L,R), W=R-L, with join strictly inside and distances a,b from that
+join. Use outward displacements h_L/n, h_R/n. Formally the
+log-likelihood relative to the unpenalized uniform truth has candidate
+limit
+
+    -(h_L+h_R)/W + γ τ
+    - Σ_left exp(-(u_i+h_L)/(a τ))
+    - Σ_right exp(-(v_i+h_R)/(b τ)),
+
+where u_i,v_i are the inward edge point process coordinates with rate
+1/W. This is written groundwork: for GED a=b=W/2. A theorem would
+need uniform control of the tails of both sums, tightness of τ and
+endpoint displacements on the actual maximizing set, treatment of
+τ=0, and uniqueness or an appropriate set-valued argmax statement.
+The standard Uniform joint limit in Threshold.Uniform proves only
+the n-scaled sample-extremum law in a pure Uniform fit.
+
+A useful profile of the candidate experiment is obtained by setting
+s_L=aτ, s_R=bτ. For s>0 and inward points u_i let
+A(s)=Σ exp(-u_i/s). The optimal outward displacement on that side is
+h=s log(W A(s)/s), so the profiled side objective, including its
+share γs/W of the normalizer gain, is
+
+    (s/W) [γ - 1 - log(W A(s)/s)].
+
+This is derived by differentiating the displayed candidate objective
+in h, whose second derivative is strictly negative for s>0.
+The hard-edge value at s=0 is the inward extreme divided by W.
+For SGED with both widths free the two positive s's can vary
+independently, whereas GED imposes s_L=s_R. This identifies the
+specific random optimization problem a future proof must control,
+rather than just a pair of exponential endpoint errors.
+
+Holding SD changes this experiment: for GED the ordinary kernel width
+is √3 σ exp(logGammaWidth(t)) with logGammaWidth'(0)=γ, so the
+first-order height advantage cancels at fixed SD. With both moments
+held, the leading objective for positive τ is only the negative soft
+loss; it does not determine the smaller shape scale on which a
+quadratic normalizer gain competes with the nearest edge observation.
+For example, equating the orders n t² and exp(-d_n/t), with
+t=1/ν and d_n the nearest standardized inward gap of order 1/n,
+suggests t of order 1/(n log n), not 1/n, when both moments are held.
+This is a rate candidate only; a proof would require uniform control
+in the random gap and of the derivative of the profile. The same cancellation at held SD complicates the free-location
+case. No root-n information applies to these endpoint parameters.
+The four GED rows remain open at the MLE argmax stage, not at
+pointwise kernel convergence.
+
+### SGED uniform: four regimes
+
+`SgedUniformFace.lean` proves the pointwise limit through the actual
+SgedKernel density:
+
+```lean
+theorem uniform_inside {m a b x : ℝ} (ha : 0<a) (hb : 0<b)
+    (hx : x∈Ioo (m-a) (m+b)) :
+    Tendsto (fun v : ℝ ↦ density (v,m,a,b) x) atTop (𝓝 (a+b)⁻¹)
+
+theorem uniform_outside {m a b x : ℝ} (ha : 0<a) (hb : 0<b)
+    (hx : x<m-a ∨ m+b<x) :
+    Tendsto (fun v : ℝ ↦ density (v,m,a,b) x) atTop (𝓝 0)
+```
+
+The normalizing Gamma(1+1/ν) tends to one. The same uniform interval
+occurs for every join in the interval and its corresponding positive
+side widths; hence a finite-information skew limit on that face is
+not justified. The existing SG3Uniform/J2SGEDUniform existence proofs
+provide moment-constrained uniform traces and finite-witness
+comparisons. In particular the strict-inside held-moments witness
+shows why identifying the closest hard uniform fit with the GED/SGED
+MLE is not valid.
+
+As with GED, the existing SgedKernelConfine excludes large ν at
+interior truths, not at a uniform truth. One must confine to a
+closure containing all joins of the same interval; an ordinary Wald
+proof of consistency to a single skew truth is impossible on that
+closure. The soft-edge criterion above depends separately on a and b,
+and requires a limiting random argmax in the additional join
+coordinate, including its endpoints (one side collapsing). With
+skew held the join fraction is fixed, but the soft-edge argmax and
+tightness problems still remain. The two held-mean regimes restrict
+the endpoints and, at first order, their coupling to shape and skew.
+These are four open rows with a verified pointwise density limit.
+
+### SGED translated half-GED faces: sixteen regimes/directions
+
+In `SgedHalfFaceMass.lean`, the actual SgedKernel law is used with
+SgedSubunit.domain (all positive shapes, including held subunit ones).
+The exact masses, and two Poisson total-variation theorems, are:
+
+```lean
+theorem left_side_mass {q : Parameter} (hq : q∈domain) :
+    (law q).real (Iio q.2.1)=q.2.2.1/width q
+
+theorem right_side_mass {q : Parameter} (hq : q∈domain) :
+    (law q).real (Ici q.2.1)=q.2.2.2/width q
+
+theorem left_side_poisson {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {q : Parameter} (hq : q∈domain)
+    (s : IIDSample P (law q)) (n : ℕ) (hn : 0<n) (h : ℝ≥0)
+    (hl : q.2.2.1/width q=(h:ℝ)/n) :
+    Lattice.TVBound (P.map (fun ω ↦ ∑ i∈Finset.range n,
+      Lattice.escapeMark (Ici q.2.1) (s.obs i ω))) (poissonMeasure h) ((h:ℝ)^2/n)
+
+theorem right_side_poisson {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {q : Parameter} (hq : q∈domain)
+    (s : IIDSample P (law q)) (n : ℕ) (hn : 0<n) (h : ℝ≥0)
+    (hl : q.2.2.2/width q=(h:ℝ)/n) :
+    Lattice.TVBound (P.map (fun ω ↦ ∑ i∈Finset.range n,
+      Lattice.escapeMark (Iio q.2.1) (s.obs i ω))) (poissonMeasure h) ((h:ℝ)^2/n)
+```
+
+The normalized half-power integral and the exact finite-sample
+leakage/Poisson bound are reused. These are significant local
+experiment facts, but the Poisson count is under *alternatives* at a
+fixed join, not the distribution of the estimate at the half truth.
+The existing SGED interior confinement excludes a shrinking side
+using positive tail mass on that side; that argument fails at a half
+truth. Here the vanishing side must remain in the closure along with
+moving join, surviving shape/width and the uniform end. The
+shrinking-side likelihood has nontrivial losses from observations in
+the opposite direction when the join moves into the support. Joint
+edge and bulk score asymptotics require more than a fixed-set
+leakage count or the jump theorem for a pure translated half law.
+Held mean and SD further constrain the join and width/shape and can
+eliminate independent nuisance directions. The edge coordinate has
+no ordinary root-n Fisher information. None of the sixteen half rows is
+closed by the leakage theorem alone.
+
+## Validation and integration
+
+All iteration checks used the stipulated CPU reservation, nice level,
+`LEAN_NUM_THREADS=1` and `lake env lean` with a 1200 s timeout. The
+following timings are elapsed time of the Lean command itself (excluding
+CPU reservation waiting); peak resident memory is in KiB.
+
+| Check | Time (s) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| TwoPieceStudentFaceChart (final) | 6.17 | 1,862,668 | 0 |
+| TwoPieceStudentNormalMoments (reported chart) | 5.63 | 1,874,132 | 0 |
+| TwoPieceStudentNormalScore (full within derivative) | 5.48 | 1,885,936 | 0 |
+| TwoPieceStudentT2Compatibility (final) | 4.92 | 1,836,056 | 0 |
+| TwoPieceStudentFaceConfine | 31.95 | 1,946,652 | 0 |
+| TwoPieceStudentT2Local | 17.30 | 2,066,756 | 0 |
+| Combined closed chart, t2 local, t2 limits and mean chart | 56.99 | 2,212,988 | 0 |
+| TwoPieceStudentT2Limit (standalone after explicit Sqrt import) | 6.59 | 1,887,280 | 0 |
+| TwoPieceStudentT2Mean (standalone) | 17.40 | 2,026,516 | 0 |
+| SkewStudentNormalFace | 5.31 | 1,809,420 | 0 |
+| GedUniformSoftEdge | 3.80 | 1,799,628 | 0 |
+| SgedUniformFace | 2.50 | 1,826,944 | 0 |
+| SgedHalfFaceMass (both directions; positive shape domain) | 4.90 | 1,840,140 | 0 |
+
+The combined check was a temporary scratch module comprising the exact
+four new Student modules with their existing-library imports moved to
+the top. It was removed after the check; the final source modules are
+separate and all below 1500 lines. This permitted checking the statements
+and proofs together before new-module oleans were available. No
+`sorry`, `admit`, `axiom` or `native_decide` is in the new source files.
+
+The first aggregate build attempt was interrupted to permit direct
+iteration (the baseline cache had over a hundred newly imported
+modules missing). The final aggregate run temporarily imports every
+new module before the root public section, and its result and the
+restoration check are recorded below.
+
+**Final aggregate:** successful, 10,226 jobs, exit 0. Elapsed 13.20 s,
+peak RSS 1,595,784 KiB (incremental, after earlier builds).
+The two prior integration failures identified missing explicit imports
+of Mathlib's Sqrt calculus declarations in the t2 limit and mean-chart
+modules. Both were corrected; both standalone checks and the final
+aggregate subsequently passed. All twelve new family modules were
+temporarily imported. The original root file was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` returned 0.
+No tracked files, coverage table, board, or existence-library files
+were changed; no commit or push was made.
+
+The eight rows marked closed in the table are the full t2 subset of
+the requested coverage (four compatible ordinary-scale cone laws
+and four fixed-SD incompatibilities). The other 32 are not claimed as
+closed: normal-face confinement, the full score and reporting seam,
+uniform microscopic kernel laws, half-side leakage and the skew-normal
+symmetry rank obstruction are proved milestones only. The precise
+remaining local/argmax obligations are recorded above; in particular
+the hard-support extreme-value and fixed-join Poisson laws do not
+establish the full soft-boundary MLE limits.

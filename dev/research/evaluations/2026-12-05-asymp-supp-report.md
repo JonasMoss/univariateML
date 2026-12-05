@@ -445,8 +445,8 @@ theorem for the row.
 | 7 | burr | scale | pareto [atlas limit 5] | closed |
 | 8 | cmb | all free | adjacent two-point law [atlas limit 3] | closed |
 | 9 | cmb | all free | endpoint two-point law [atlas limit 4] | closed |
-| 10 | cmb | prob | adjacent two-point law [atlas limit 3] | open |
-| 11 | cmb | prob | endpoint two-point law [atlas limit 4] | open |
+| 10 | cmb | prob | adjacent two-point law [atlas limit 3] | closed (merged lattice follow-up) |
+| 11 | cmb | prob | endpoint two-point law [atlas limit 4] | closed (merged lattice follow-up) |
 | 12 | cmb | size | adjacent two-point law [atlas limit 3] | closed |
 | 13 | cmb | size | endpoint two-point law [atlas limit 4] | closed |
 | 14 | cmp | all free | adjacent two-point law [atlas limit 1] | closed |
@@ -454,7 +454,7 @@ theorem for the row.
 | 16 | dblpareto | all free | power [atlas limit 2] | open |
 | 17 | dblpareto | left_rate | power [atlas limit 2] | open |
 | 18 | dblpareto | right_rate | pareto [atlas limit 1] | open |
-| 19 | dgamma | all free | adjacent two-point law (binomial size 1, translated) [atlas limit 2] | partial |
+| 19 | dgamma | all free | adjacent two-point law (binomial size 1, translated) [atlas limit 2] | closed (merged lattice follow-up) |
 | 20 | dnorm | all free | adjacent two-point law (translated Bernoulli) [atlas limit 2] | closed |
 | 21 | dunif | all free | singleton interval | closed |
 | 22 | dunif | max | singleton interval | closed |
@@ -480,14 +480,14 @@ theorem for the row.
 | 42 | gpd | all free | interior (regular stratum) | nonexistence |
 | 43 | gpd | all free | xi=-1/2 | nonexistence |
 | 44 | gpd | all free | xi<-1/2 | nonexistence |
-| 45 | gpd | mu+sigma | xi=-1/2 | open |
-| 46 | gpd | mu+sigma | xi<-1/2 | open |
+| 45 | gpd | mu+sigma | xi=-1/2 | closed |
+| 46 | gpd | mu+sigma | xi<-1/2 | closed |
 | 47 | gpd | sigma | interior (regular stratum) | open |
 | 48 | gpd | sigma | xi=-1/2 | open |
 | 49 | gpd | sigma | xi<-1/2 | open |
-| 50 | gpd | xi | interior (regular stratum) | open |
-| 51 | gpd | xi | xi=-1/2 | partial |
-| 52 | gpd | xi | xi<-1/2 | partial |
+| 50 | gpd | xi | interior (regular stratum) | partial |
+| 51 | gpd | xi | xi=-1/2 | closed |
+| 52 | gpd | xi | xi<-1/2 | closed |
 | 53 | ht | all free | interior | open |
 | 54 | ht | all free | hnorm [atlas limit 1] | open |
 | 55 | ht | sigma | interior | open |
@@ -506,8 +506,8 @@ theorem for the row.
 | 68 | pgw | all free | power-transformed Gompertz [atlas limit 1] | open |
 | 69 | pgw | all free | lower-threshold conditional Weibull [atlas limit 2] | open |
 | 70 | pig | shape | pois [atlas limit 2] | closed |
-| 71 | skellam | all free | mu1=0 (boundary member) | open |
-| 72 | skellam | all free | mu2=0 (boundary member) | open |
+| 71 | skellam | all free | mu1=0 (boundary member) | closed (merged lattice follow-up) |
+| 72 | skellam | all free | mu2=0 (boundary member) | closed (merged lattice follow-up) |
 | 73 | sn | all free | hnorm [atlas limit 1] | open |
 | 74 | sn | all free | reflected translated half-normal [atlas limit 2] | open |
 | 75 | snorm | all free | hnorm [atlas limit 2] | partial |
@@ -542,7 +542,7 @@ theorem for the row.
 | 104 | tlambda | lambda | lambda>=1 (away from uniform aliases) | partial |
 | 105 | tlambda | lambda+mu | lambda=1/2 | partial |
 | 106 | tlambda | lambda+mu | 1/2<lambda<1 | partial |
-| 107 | tlambda | lambda+mu | lambda>=1 (away from uniform aliases) | partial |
+| 107 | tlambda | lambda+mu | lambda>=1 (away from uniform aliases) | closed |
 | 108 | tlambda | lambda+sigma | lambda=1/2 | partial |
 | 109 | tlambda | lambda+sigma | 1/2<lambda<1 | partial |
 | 110 | tlambda | lambda+sigma | lambda>=1 (away from uniform aliases) | partial |
@@ -564,9 +564,9 @@ theorem for the row.
 | 126 | triang | b | c=a | open |
 | 127 | triang | b | c=b | open |
 | 128 | triang | b+c | interior | closed |
-| 129 | triang | c | interior | open |
+| 129 | triang | c | interior | closed |
 
-Counts: 19 closed with an estimator theorem, 3 corrected to nonexistence, 3 incompatible, 44 partial, 60 open.
+Counts are updated in the continuation record below; earlier family sections describe the checkpoint and are superseded where the continuation closes an obligation.
 
 
 ## Copied theorem signatures
@@ -1007,3 +1007,220 @@ The build emitted style/linter warnings, not errors.
 The outstanding proofs listed above remain outstanding; in
 particular this report is not a recommendation to mark all 129
 rows Lean-verified or to close TASK-675 as fully complete.
+
+
+## Continuation since checkpoint
+
+The continuation adds a joint finite-sample independence argument, a
+held-scale fractional/critical GPD fit, and a bounded-quantile scale
+fit. These are actual likelihood results, not assumptions of an
+asymptotic score expansion. Earlier sections describe the initial
+checkpoint; the following statements supersede its corresponding
+open obligations.
+
+### GPD: held shape and free threshold
+
+The minimum of an iid exponential sample is independent of the
+translation-invariant residual sample statistic, proved by product
+measure decomposition over the index attaining the minimum.
+Transforming the power-Beta observations by the negative logarithm
+of their remaining distance gives this exponential sample. The
+deterministic width comparison bounds the difference between the
+oracle width and the residual fit by a constant times the sample
+minimum, which is negligible at all three sublinear rates. Product
+weak convergence and a vanishing error give the independent joint
+law. The threshold and width are normalized by the true width; in
+physical coordinates threshold is multiplied by that width and scale
+by that width divided by alpha. Negative shape is covered, including
+finite-information negative shape, but zero and positive shape are
+still missing in the regular held-shape row. No new escape hypothesis
+is needed: the exact global held-shape comparison applies throughout
+the feasible slice.
+
+### GPD: held threshold and scale
+
+The whole shape slice is used, including zero and positive shape
+competitors. The consistency route is the existing whole-domain
+confinement. In width coordinates the shape is minus the fixed scale
+divided by the endpoint; the score equation is compared with the
+fixed-exponent oracle by bounding its extra log-distance and inverse
+distance terms. For the critical exponent, truncation at n^(-1/4)
+retains a positive fraction of the logarithmic curvature; this yields
+the needed preliminary localization, after which exact secants give
+the oracle error. The fractional curvature is controlled from the
+sample edge. The normalized model has true endpoint 1 and scale
+1/alpha; changing physical origin and scale preserves the shape
+coordinate. The limiting shape variance at alpha=2 is 1/4, and the
+fractional limit is the canonical Poisson root divided by alpha.
+This is not the all-free threshold model, for which the escape in the
+checkpoint still rules out an MLE.
+
+### Tukey lambda: held lambda and location
+
+For lambda>1 the quantile density weight times the centered quantile
+is strictly increasing on the upper half of the unit interval.
+The decisive algebraic identity is D²-AB=u^(lambda-2)(1-u)^(lambda-2).
+It implies strict scale likelihood decrease above the smallest feasible
+scale. The exact maximum therefore occurs at lambda times the largest
+absolute deviation from the held center. The actual quantile law
+yields a two-edge linear tail, so the error in the reported scale
+has n-rate exponential law with rate 2/(lambda sigma). This uses
+the closed contact density in the quantile graph, not a convention
+that sets the positive contact density to zero. The uniform aliases
+are excluded in the row; no scale escape can improve this exact
+maximizer. The fractional and critical varying-support score
+lemmas for other held-coordinate combinations remain separate.
+
+### Independently merged lattice coverage
+
+The merged TASK-672 continuation report
+`2026-12-05-asymp-latt2-report.md` records additional closures:
+CMB held prob adjacent/endpoint (`CMBHeldPairs3`,
+`heldCenter_sizeFree_fit/experiment`,
+`heldEndpoint_sizeFree_fit/experiment`), discrete gamma adjacent
+(`DiscreteGammaCells3.adjacent_leakage_chart`,
+`Lattice.discreteGamma_adjacent_experiment`), and both Skellam faces
+(`SkellamCells3`, `SkellamFaceMLE3`, `SkellamJoint3`).
+They are not duplicated as new files in this continuation.
+The CMB held-center result requires compatible odd size and c>0;
+the endpoint requires N>=2. The merged pair experiments also
+strengthen the earlier marginal pair results to joint Gaussian/Poisson
+counts. See that report for exact statements and resource checks.
+
+### Continuation theorem statements
+
+`GPDHeldScaleEdge.lean`
+
+```lean
+theorem heldScale_consistency (hα : 1<α) (s : IIDSample P (powerBetaLaw α))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (hm : HeldScaleFitsNormalized s m) :
+    Consistent P (endpointEstimate m) 1 ∧ Consistent P (shapeEstimate m) α
+
+theorem heldScale_fractional_reportedShape_limit (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (powerBetaLaw α)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : HeldScaleFitsNormalized s m) :
+    let := poissonLaw_probability α
+    TendstoInDistribution (fun n ω ↦ endpointScale α n*((m.estimate n ω).2+1/α))
+      atTop (fun z ↦ poissonRoot α z/α) (fun _ ↦ P) (poissonLaw α)
+
+theorem heldScale_critical_reportedShape_limit (s : IIDSample P (powerBetaLaw 2))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (hm : HeldScaleFitsNormalized s m) :
+    TendstoInDistribution (fun n ω ↦ criticalRate n*((m.estimate n ω).2+1/2))
+      atTop (fun z : ℝ ↦ z/2) (fun _ ↦ P) (gaussianReal 0 1)
+
+```
+
+`GPDHeldShapeJointSupport.lean`
+
+```lean
+theorem held_shape_fractional_joint_limit (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (powerBetaLaw α)) (M A : EstimatorSequence Ω ℝ)
+    (hfit : FreeThresholdHeldShapeFits s M A) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    let := poissonLaw_probability α
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,
+      endpointScale α n*(A.estimate n ω-1))) atTop id (fun _ ↦ P)
+      ((expMeasure α).prod ((poissonLaw α).map (poissonRoot α)))
+
+theorem held_shape_critical_joint_limit
+    (s : IIDSample P (powerBetaLaw 2)) (M A : EstimatorSequence Ω ℝ)
+    (hfit : FreeThresholdHeldShapeFits s M A) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : (0:ℝ)<2)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,
+      criticalRate n*(A.estimate n ω-1))) atTop id (fun _ ↦ P)
+      ((expMeasure 2).prod (gaussianReal 0 1))
+
+theorem held_shape_regular_negative_joint_limit (hα : 2<α)
+    (s : IIDSample P (powerBetaLaw α)) (M A : EstimatorSequence Ω ℝ)
+    (hfit : FreeThresholdHeldShapeFits s M A) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,
+      regularRate n*(A.estimate n ω-1))) atTop id (fun _ ↦ P)
+      ((expMeasure α).prod (gaussianReal 0 ((α-2)/α).toNNReal))
+
+```
+
+`TukeyHeldLocationJump.lean`
+
+```lean
+theorem held_location_fit_ae {m s l : ℝ} (hs : 0<s) (hl : 1<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) :
+    ∀ᵐ ω ∂P, ∀ n : ℕ, ∀ hn : 0<n,
+      let t := heldLocationScaleFit hs (show 0<l by linarith) sample n ω
+      0<t ∧ ∃ p : Fin n→ℝ, (m,p)∈heldScaleGraph (fun i ↦ sample.obs i ω) l t ∧
+        ∀ v>0, ∀ q : Fin n→ℝ,
+          (m,q)∈heldScaleGraph (fun i ↦ sample.obs i ω) l v →
+          graphLikelihood l v (m,q)≤graphLikelihood l t (m,p) ∧
+            (graphLikelihood l v (m,q)=graphLikelihood l t (m,p) ↔ v=t ∧ q=p)
+
+theorem held_location_jump_limit {m s l : ℝ} (hs : 0<s) (hl : 1<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) :
+    let := isProbabilityMeasure_expMeasure (div_pos (by norm_num : (0:ℝ)<2)
+      (mul_pos (show 0<l by linarith) hs))
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*(s-heldLocationScaleFit hs
+      (show 0<l by linarith) sample n ω)) atTop id (fun _ ↦ P) (expMeasure (2/(l*s)))
+
+```
+
+### Triangle: held interior mode
+
+The compact-containment proof only needs truth-competitive likelihood,
+not optimization over the larger unconstrained domain. It therefore
+provides consistency for the actual held-mode slice. Both free endpoint
+score equations follow from finite-sample local maximality; mode error
+is identically zero. The existing endpoint truncation and inverse-score
+curvature argument gives critical localization and a vanishing
+two-dimensional score oracle discrepancy. Projecting the existing
+three-dimensional score CLT gives independent Gaussian errors in
+the reported endpoints, at the critical rate sqrt(n log n), with
+variances (b-a)(c-a) and (b-a)(b-c), respectively. The mode is fixed,
+so there is no estimated mode coordinate or joint finite Fisher matrix.
+Width divergence or collapse is ruled out by truth competition and
+sample spread. Collision truths and the single-endpoint holds with
+mode estimated require different local equations and remain open.
+
+`TriangHeldModeEndpoints.lean`
+
+```lean
+theorem heldMode_endpoints_limit (ha : p.1 < p.2.2) (hb : p.2.2 < p.2.1)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω Param)
+    (hm : HeldModeGlobalFits s m) :
+    Consistent P m.estimate p ∧
+    TendstoInDistribution (heldModeError m p) atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (2/leftSlope p).toNNReal).prod
+        (gaussianReal 0 (2/rightSlope p).toNNReal))
+```
+
+### Updated disposition and resource use
+
+The original 129-row snapshot now has **30 closed** (including five
+independently merged lattice results), **3 nonexistence**, **3
+incompatible**, **41 partial**, **52 open**. Thus 93 rows lack a full
+estimator theorem; the row-by-row table and the family obstacle
+sections identify the missing mathematics. In particular the half-family
+truth consistency and moving-support profiles still require proofs,
+not a new hypothesis that simply asserts the needed localization.
+
+Individual checks of the four new modules were serial through
+`/tmp/umvl-cpu/run4`, with `LEAN_NUM_THREADS=1`, `nice -n 10`,
+and GNU time. Last successful wall times (including slot wait):
+
+| Module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| GPDHeldShapeJointSupport | 12.14 | 2169804 |
+| GPDHeldScaleEdge | 16.75 | 2371624 |
+| TukeyHeldLocationJump | 5.73 | 2177832 |
+| TriangHeldModeEndpoints | 535.61 | 2352456 |
+
+Final continuation integrated run: **passed** (10192 jobs, exit
+status 0). The exact command was
+`timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics`,
+with wall time 95.56 s and peak RSS 2,004,892 KiB. Only linter
+warnings were emitted. The temporary new umbrella imports were
+removed and the tracked umbrella diff was empty. All four new
+modules were checked for the prohibited proof escapes; none occur.
+
+The code and verification checkpoint is green; the mathematical
+coverage is not complete. In particular, this does not establish
+93 remaining full estimator experiments, and they must not be
+marked verified on the strength of this build alone.
