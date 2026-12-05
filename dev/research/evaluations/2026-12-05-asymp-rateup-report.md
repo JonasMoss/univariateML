@@ -10,15 +10,23 @@ domains. No existence guarantee is inferred from an asymptotic argmax
 theorem. No original Lean source, coverage CSV, board, or existence-family
 file is changed.
 
-The critical joint laws and folded-normal physical-coordinate law are
-proved. The ten previously consistency-only SGED held slices have an
-anisotropic rate theorem on their exact reported chart. For the subcritical
-translations, compact functional convergence, finite-dimensional Gaussian
-laws (including singular covariance matrices), compact argmax uniqueness,
-and an increasing-window argmax limit theorem are proved. The joint-width
-subcritical cases require an additional joint process/width-score limit,
-not just their now-proved two marginal limits. The skew-normal held-scale
-magnitude limit and the higher-order reflected-branch comparison are proved; the final signed distribution transfer remains open.
+All eighteen target rows now meet the requested closure criteria: eight
+complete limit laws and ten anisotropic rate results. The critical GED
+and SGED joint laws, the folded-normal physical-coordinate joint law,
+and the skew-normal signed joint location–shape law are proved. The ten
+previously consistency-only SGED held slices have a rate theorem on
+their exact reported chart (and the symmetric scale-only subcase has
+an ordinary Gaussian limit). All four subcritical GED/SGED rows have
+actual globally attained, almost surely unique fractional-Brownian
+argmax laws; for the two joint-width rows the ordinary width Gaussian
+is independent of that argmax. No target is left open at the closure
+threshold specified in the card.
+
+This report incorporates the initial 24 modules and the eight continuation
+modules (32 TASK-680 modules in total). The original 24 were already
+integrated by the coordinator before the continuation began; its new
+files do not change those sources. The coverage ledger below is evidence
+for the coordinator, not an edit to the coverage CSV.
 
 ## Critical GED and SGED
 
@@ -75,7 +83,7 @@ join, and the true-to-fitted left and right width ratios raised to $\nu$.
 The true chart coordinate is $(j_0,1,1)$. With $h=u-u_0$, the
 proved gauge is
 $$
-G$u$=\phi(|h_0|)+h_1^2+h_2^2,qquad
+G(u)=\phi(|h_0|)+h_1^2+h_2^2,qquad
 \phi(r)=\begin{cases}
 r^{2\nu+1},&0<\nu<1/2,\\
 r^2(1-\log r),&\nu=1/2.
@@ -88,7 +96,7 @@ coefficients $h_i$. The population normalizer has negative definite
 width curvature, the side contrast means are locally Lipschitz, and the
 join KL drift dominates the cusp gauge. Absorbing the mixed
 $O(|h_0|(|h_1|+|h_2|))$ mean term proves a uniform negative
-(cG$u$) drift on a small full chart ball.
+$-cG(u)$ drift on a small full chart ball.
 
 Each side has its own second-moment modulus, the subcritical power
 or critical logarithmic gauge. The dyadic shell bound uses only two
@@ -155,17 +163,74 @@ with explicit Gaussian finite-dimensional distributions. This avoids
 a hypothesis of convergence on the whole noncompact line.
 
 The mean-only GED and SGED estimators have a complete univariate weak
-limit theorem in this increasing-window formulation. For SGED the
-held mean-only free coordinate is a pure translation of the kernel
-join when sd, ν and ξ are fixed, as the reported transfer proves.
-The joint-width rows now have that fast marginal even for an arbitrary
-joint global maximizer. The probability law on continuous paths on
-the entire line and its almost surely attained global argmax have
-not been separately constructed: the definition of the estimator's
-limit here is the limit of unique compact-window argmax laws.
-The missing joint-width obligation is to augment the compact functional
-limit by the regular score and establish block independence in the
-limit, then apply the simultaneous estimator linearizations.
+limit theorem; for held sd, ν and skew, a change in reported mean is
+a pure translation of the kernel join.
+
+The continuation closes the joint-width obligation, rather than inferring
+independence from the separate marginal laws. In
+`RateupSubcriticalJointPath.rootN_shift_pointwise`, differentiability
+away from the join gives pointwise root-n vanishing for every fixed
+local index, of either sign (including zero). The weak-L² envelope
+then gives vanishing absolute cross moments with the ordinary width
+score. `RateupJointContrast.weighted_projection` forms each finite
+linear projection of the raw contrast, proves its row mean, second
+moment and uniform envelope, applies the mixed Lindeberg CLT, and
+restores its deterministic drift. The bivariate zero-cross-block
+Gaussian law is proved to factor, even for a degenerate contrast.
+`RateupJointFunctional.joint_functional_limit` uses tightness of both
+marginals, Prokhorov, characteristic functions of finite projections
+and path-evaluation uniqueness to identify every joint cluster law
+as the product of the continuous-path law and the score Gaussian.
+
+`RateupMarkedArgmax.marked_compact_argmax_limit` applies Portmanteau
+to the closed argmax graph while carrying the ordinary score as a
+mark. Increasing-window approximation preserves the product law.
+The exact width profile linearizations already established for the
+critical and subcritical cases then transfer the **joint** law to the
+power-width estimator. The ordinary delta remainder transfers that
+coordinate to reported standard deviation. With $q=2\nu+1$,
+$Z\sim N(0,\sigma^2/\nu)$ and $A$ the global argmax of the
+fractional-Brownian criterion below, the reported laws are
+
+$$
+\begin{aligned}
+\text{GED: }&
+(n^{1/q}(\hat\mu-\mu),\sqrt n(\hat\sigma-\sigma))
+\Rightarrow (A,Z),\\
+\text{SGED: }&
+\bigl(n^{1/q}(\hat\mu-\mu-k(\hat\sigma-\sigma)),
+\sqrt n(\hat\sigma-\sigma)\bigr)
+\Rightarrow (A,Z),
+\end{aligned}
+$$
+
+with $A$ and $Z$ independent, and $k=\mathrm{joinOffset}(\nu,\xi)$
+for the held-skew SGED. The Gaussian variance agrees with the width
+information $\nu/\sigma^2$ in the reported coordinate; no finite
+root-n translation information is claimed.
+
+Finally, `RateupGlobalWindows` constructs the actual global process,
+not merely an increasing-window distribution. Exact restriction of
+the finite-sample likelihood contrasts yields compatible limiting
+compact laws; their Gaussian finite marginals determine the laws
+uniquely. Kolmogorov extension couples the laws of nested integer
+radius windows, and the coupling is almost surely coherent. Patching
+them gives a continuous criterion on the whole real line. On the
+event of compact uniqueness, a larger-window maximizer lying in a
+smaller window must be its maximizer. Thus their absolute physical
+coordinates are nondecreasing. Their already-proved tight laws force
+these coordinates to be bounded almost surely, so the maximizing
+points eventually stabilize, giving an attained unique global maximum.
+The law of that random variable equals the weak limit of the compact
+argmax laws. Subtracting the deterministic drift yields a centered
+Gaussian process $B$ with exactly the displayed covariance $C(s,t)$,
+verified via its finite-dimensional Gaussian laws and first and
+second moments. In particular,
+$$ A=\operatorname*{argmax}_{t\in\mathbb R}
+\{B(t)-J|t|^{2\nu+1}/2\} $$
+is well-defined almost surely. The four `RateupGlobalMLE` endpoints
+instantiate this argument and have no unproved compatibility, tightness,
+Gaussian-process or argmax hypotheses.
 
 ## Folded normal at the half-normal truth
 
@@ -236,12 +301,35 @@ equals twice the chart constant times the ordinary standardized skew
 score, up to an error tending to zero in probability. Reflection in
 the signed cubic coordinate preserves the exact held-scale slice and
 global maximality implies that this contrast has the same weak sign
-as the fitted chart shape. These are checked comparison theorems, not
-assumptions. The remaining obligation is the joint distribution transfer:
-derive the joint scale/score limit, establish negligible probability
-of an incorrect nonzero fitted sign, and apply the signed square-root
-map (discontinuous only at zero skew score, a Gaussian null set).
-No final signed limit is asserted.
+as the fitted chart shape. These are checked comparison theorems, not assumptions.
+`RateupSnSigned` combines the centered half-space projection with
+the odd-score linearization, thus proving the joint limit
+$(\min(0,Z_1),kZ_2/3)$ for the root-n centered-scale error and the
+normalized odd-branch contrast. The exact held-scale identity and
+Slutsky give its joint magnitude/odd-score limit. The skew score has
+no atom at zero. The signed transfer uses Portmanteau with the union of
+the two closed branch graphs, so it does not require continuity of
+a sign function at zero or a finite-sample uniqueness assumption.
+
+Writing
+$$
+S=\begin{cases}
+-\sqrt{-\min(0,Z_1)\,2/b^2}, & Z_2<0,\\
+\phantom{-}\sqrt{-\min(0,Z_1)\,2/b^2}, & Z_2\ge0,
+\end{cases}
+\qquad
+Z\sim N(0,\operatorname{diag}(1,1/2,6)),
+$$
+the signed shape limit is $n^{1/4}\hat\alpha\Rightarrow S$.
+The centered mean still has its faster root-n error. The exact chart
+gives the reported location–shape limit, first at standardized truth
+and then by affine equivariance at every $\xi_0$ and held $\omega>0$:
+$$
+(n^{1/4}(\hat\xi-\xi_0),\,n^{1/4}\hat\alpha)
+\Rightarrow (-\omega b S,S).
+$$
+This is a signed two-coordinate limit (with the atom at zero), not a
+magnitude-only claim. It does not use a deterministic sign convention.
 
 ## Copied endpoint statements
 
@@ -502,6 +590,137 @@ theorem reflected_maximum_sign (sample : IIDSample P N0) (m : EstimatorSequence 
     tOfGamma (m.estimate n w 2) * oddScore sample m n w ≥ 0
 ~~~
 
+### `Asymptotics.RateupGlobalMLE.ged_fixed_width_global_limit`
+
+~~~lean
+theorem ged_fixed_width_global_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
+    ∃ L : ProbabilityMeasure ℝ,
+      FractionalArgmaxLaw (2*p.2.2+1) (gedAmplitude p) L ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^((2*p.2.2+1)⁻¹)*(m.estimate n w-p.1))
+        atTop id (fun _ ↦ P) (L : Measure ℝ)
+~~~
+
+### `Asymptotics.RateupGlobalMLE.ged_joint_global_limit`
+
+~~~lean
+theorem ged_joint_global_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample (fun x q ↦ logDensity x (q.1,q.2,p.2.2)) {q | 0<q.2} m) :
+    let σ := p.2.1*UnivariateML.Ged.sdFactor p.2.2
+    ∃ L : ProbabilityMeasure ℝ,
+      FractionalArgmaxLaw (2*p.2.2+1) (gedAmplitude p) L ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)^((2*p.2.2+1)⁻¹)*((m.estimate n w).1-p.1),
+        sqrt (n:ℝ)*((m.estimate n w).2*UnivariateML.Ged.sdFactor p.2.2-σ))) atTop id (fun _ ↦ P)
+        ((L : Measure ℝ).prod (gaussianReal 0 (σ^2/p.2.2).toNNReal))
+~~~
+
+### `Asymptotics.RateupGlobalMLE.sged_fixed_width_global_limit`
+
+~~~lean
+theorem sged_fixed_width_global_limit {p : V} (hσ : 0<p 1) (hv : 0<p 2) (hv2 : p 2<1/2) (hξ : 0<p 3)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample
+      (fun x t ↦ logDensity x (WithLp.toLp 2 ![t,p 1,p 2,p 3])) univ m) :
+    ∃ L : ProbabilityMeasure ℝ,
+      FractionalArgmaxLaw (2*p 2+1) (sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^((2*p 2+1)⁻¹)*(m.estimate n w-p 0))
+        atTop id (fun _ ↦ P) (L : Measure ℝ)
+~~~
+
+### `Asymptotics.RateupGlobalMLE.sged_joint_global_limit`
+
+~~~lean
+theorem sged_joint_global_limit {p : V} (hσ : 0<p 1) (hv0 : 0<p 2) (hv : p 2<1/2)
+    (hξ : 0<p 3) (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample
+      (fun x q ↦ logDensity x (WithLp.toLp 2 ![q.1,q.2,p 2,p 3])) {q | 0<q.2} m) :
+    ∃ L : ProbabilityMeasure ℝ,
+      FractionalArgmaxLaw (2*p 2+1) (sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)^((2*p 2+1)⁻¹)*
+        ((m.estimate n w).1-p 0-joinOffset (p 2) (p 3)*((m.estimate n w).2-p 1)),
+        sqrt (n:ℝ)*((m.estimate n w).2-p 1))) atTop id (fun _ ↦ P)
+        ((L : Measure ℝ).prod (gaussianReal 0 ((p 1)^2/(p 2)).toNNReal))
+~~~
+
+### `Asymptotics.RateupGlobalWindows.fractional_global_argmax`
+
+~~~lean
+theorem fractional_global_argmax {q J : ℝ} (hq : 0<q) (hJ : 0<J)
+    (Q : ℝ→ProbabilityMeasure F)
+    (hF : ∀ R>0,∀ I : Finset K,(Q R : Measure F).map (fun f : F ↦ I.restrict (f:K→ℝ)) =
+      RateupGaussianProcess.gaussianMarginal (RateupSubcriticalArgmax.kernel q J R) I)
+    (hPSD : ∀ R>0,∀ I : Finset K,(Matrix.of (fun s t : I ↦ RateupSubcriticalArgmax.kernel q J R s t)).PosSemidef)
+    (hcompat : ∀ r s (hr : 0<r) (hrs : r≤s),
+      (RateupSubcriticalArgmax.windowCriterionLaw q J s hq (Q s) : Measure F).map (shrink r s hr hrs)=
+      RateupSubcriticalArgmax.windowCriterionLaw q J r hq (Q r))
+    (a : F→K) (ha : Measurable a) (hA : ∀ g : F,IsMaxOn (g:K→ℝ) univ (a g))
+    (L : ProbabilityMeasure ℝ)
+    (hL : Tendsto (fun R ↦ (RateupSubcriticalArgmax.windowCriterionLaw q J R hq (Q R)).map (fun f ↦ R*(a f:ℝ))) atTop (𝓝 L)) :
+    ∃ (P : Measure (ℕ→F)) (X : ℝ→(ℕ→F)→ℝ) (A : (ℕ→F)→ℝ),
+      IsProbabilityMeasure P ∧ IsGaussianProcess X P ∧
+      (∀ t, (∫ w,X t w ∂P)=0) ∧
+      (∀ s t, cov[X s,X t;P]=J*(|s|^q+|t|^q-|s-t|^q)/2) ∧
+      AEMeasurable A P ∧ P.map A=L ∧
+      (∀ᵐ w ∂P, Continuous (fun t ↦ X t w) ∧
+        IsMaxOn (fun t ↦ X t w-J*|t|^q/2) univ (A w) ∧
+        ∀ t : ℝ,IsMaxOn (fun t ↦ X t w-J*|t|^q/2) univ t → t=A w)
+~~~
+
+### `Asymptotics.RateupSnSigned.joint_scale_odd`
+
+~~~lean
+theorem joint_scale_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
+    TendstoInDistribution (fun n w ↦ (WithLp.toLp 2 ![(rootNError m.estimate truth n w) 1,
+      oddScore sample m n w] : W)) atTop
+      (fun z : V ↦ (WithLp.toLp 2 ![min 0 (z 1), k*z 2/3] : W)) (fun _ ↦ P) Q
+~~~
+
+### `Asymptotics.RateupSnSigned.held_signed_limit_reported`
+
+~~~lean
+theorem held_signed_limit_reported {ξ ω : ℝ} (hω : 0 < ω)
+    (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample directLogDensity {q : V | q 1=ω} m) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*m.estimate n w 2) atTop
+      (fun z : V ↦ if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2)))
+      (fun _ ↦ P) Q
+~~~
+
+### `Asymptotics.RateupSnSigned.held_joint_signed_reported`
+
+~~~lean
+theorem held_joint_signed_reported {ξ ω : ℝ} (hω : 0<ω)
+    (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample directLogDensity {q : V | q 1=ω} m) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ (sqrt (sqrt (n:ℝ))*(m.estimate n w 0-ξ),
+      sqrt (sqrt (n:ℝ))*m.estimate n w 2)) atTop
+      (fun z : V ↦ (-ω*b*signedOracle z,signedOracle z)) (fun _ ↦ P) Q
+~~~
+
+### `Asymptotics.RateupGlobalWindows.FractionalArgmaxLaw`
+
+~~~lean
+def FractionalArgmaxLaw (q J : ℝ) (L : ProbabilityMeasure ℝ) : Prop :=
+  ∃ (P : Measure (ℕ→F)) (X : ℝ→(ℕ→F)→ℝ) (A : (ℕ→F)→ℝ),
+      IsProbabilityMeasure P ∧ IsGaussianProcess X P ∧
+      (∀ t, (∫ w,X t w ∂P)=0) ∧
+      (∀ s t, cov[X s,X t;P]=J*(|s|^q+|t|^q-|s-t|^q)/2) ∧
+      AEMeasurable A P ∧ P.map A=L ∧
+      (∀ᵐ w ∂P, Continuous (fun t ↦ X t w) ∧
+        IsMaxOn (fun t ↦ X t w-J*|t|^q/2) univ (A w) ∧
+        ∀ t : ℝ,IsMaxOn (fun t ↦ X t w-J*|t|^q/2) univ t → t=A w)
+~~~
+
+### `Asymptotics.RateupSnSigned.signedOracle`
+
+~~~lean
+noncomputable def signedOracle (z : V) : ℝ :=
+  if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2))
+~~~
+
 ## Validation
 
 All iterations were run from `dev/lean/`, one Lean process at a time,
@@ -536,22 +755,30 @@ remaining modules as well.
 | RateupSnHeldMagnitude | 18.31 | 1981296 |
 | RateupSnOddExpansion | 10.42 | 2060560 |
 | Baseline umbrella build | 387.06 | 2000980 |
-| Final integrated umbrella build (all 24 new modules) | 21.29 | 1765316 |
+| Initial integrated umbrella build (24 modules) | 21.29 | 1765316 |
+| RateupJointFunctional | 3.21 | 1832180 |
+| RateupJointContrast | 4.27 | 1917388 |
+| RateupSubcriticalJointPath | 5.16 | 1932696 |
+| RateupMarkedArgmax | 3.85 | 1847608 |
+| RateupSubcriticalJoint | 4.16 | 1936424 |
+| RateupGlobalWindows | 3.84 | 1945716 |
+| RateupGlobalMLE | 4.24 | 1910020 |
+| RateupSnSigned | 7.49 | 1934908 |
+| Final integrated umbrella build (32 TASK-680 modules) | 13.78 | 1623476 |
 
-Final integrated build: **Build completed successfully (10586 jobs).**
+Final integrated build: **Build completed successfully (10714 jobs).**
 Temporary imports were removed and `git diff --exit-code dev/lean/Asymptotics.lean`
 was clean. The new source files contained no `sorry`, `admit`, `axiom`
 or `native_decide`. Existing long-line and style lint warnings are
-replayed by the umbrella; no errors. No other build or package update
-was run. No commit was made.
+replayed by the umbrella; no errors. No Mathlib rebuild, package update, non-Lean build, or commit was made by this job.
 
 ## Coverage ledger
 
-Here **lean** denotes a proved limit law for the row (for the scalar
-subcritical cases the law is specified by the weak limit of unique
-Gaussian compact-window maximizers); **rate** denotes a proved rate
-without the complete requested limit. The joint subcritical rows have
-both marginal limits but are deliberately not marked lean.
+Here **lean** denotes a proved limit law for the row, including the
+global argmax characterization in every subcritical row. **rate**
+denotes a proved anisotropic rate without a full Gaussian or argmax
+limit, which is the closure criterion allowed for the ten held SGED
+slices. No row is marked open.
 
 | family | regime (held) | point | status | theorem |
 |---|---|---|---|---|
@@ -567,15 +794,18 @@ both marginal limits but are deliberately not marked lean.
 | sged | nu | 0<nu<1/2 | rate | RateupSgedShell.held_reported_gauge_rate |
 | sged | nu+sd | nu=1/2 | rate | RateupSgedShell.held_reported_gauge_rate |
 | sged | nu+sd | 0<nu<1/2 | rate | RateupSgedShell.held_reported_gauge_rate |
-| ged | nu | 0<nu<1/2 | rate | RateupSubcriticalArgmax.ged_joint_location_argmax_limit; existing joint_reported_sd_clt; joint dependence open |
-| ged | nu+sd | 0<nu<1/2 | lean | RateupSubcriticalArgmax.ged_location_argmax_limit |
-| sged | nu+sd+xi | 0<nu<1/2 | lean | RateupSubcriticalArgmax.sged_held_mean_subcritical_limit |
-| sged | nu+xi | 0<nu<1/2 | rate | RateupSubcriticalArgmax.sged_joint_join_argmax_limit; existing scale marginal; joint dependence open |
+| ged | nu | 0<nu<1/2 | lean | RateupGlobalMLE.ged_joint_global_limit |
+| ged | nu+sd | 0<nu<1/2 | lean | RateupGlobalMLE.ged_fixed_width_global_limit |
+| sged | nu+sd+xi | 0<nu<1/2 | lean | RateupGlobalMLE.sged_fixed_width_global_limit |
+| sged | nu+xi | 0<nu<1/2 | lean | RateupGlobalMLE.sged_joint_global_limit |
 | foldnorm | all free | mu=0 | lean | RateupFoldnormProfile.allFree_joint_limit_scaled |
-| sn | omega | alpha=0 | rate | RateupSnHeldMagnitude.held_shape_magnitude_limit; RateupSnOddExpansion.odd_score_linearization and reflected_maximum_sign; signed transfer open |
+| sn | omega | alpha=0 | lean | RateupSnSigned.held_joint_signed_reported |
 
-Five complete limit-law upgrades and ten new rate upgrades; three
-previously rate-only joint/signed rows retain that status with
-additional marginal results. The ledger describes checked statements,
-not an assertion that the remaining joint or signed obligations have
-been proved.
+Eight complete limit laws and ten new rate results: **18/18 targets
+meet their requested closure criterion**. The ten held-coordinate
+SGED rows remain rate-only except for the separately proved symmetric
+scale subcase; a constrained critical Gaussian limit for all ten
+slices was optional in the task. The unrestricted folded-normal sign
+is intrinsically unidentified, so the theorem is intentionally stated
+on the library's physical nonnegative location domain. There are no
+unproved claims standing in for any of these row endpoints.
