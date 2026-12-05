@@ -1950,3 +1950,241 @@ TASK-675 support-change experiments have been completed. Six
 additional actual-estimator experiments are closed; the remaining
 obligations and their exact known components are distinguished
 in the amended ledger.
+
+## Fifth continuation (2026-12-05)
+
+The fourth checkpoint is the starting baseline. This round adds actual
+restricted-estimator limits for the four held-coordinate GEV rows and
+the two fixed-endpoint triangular collision rows. For the triangular
+collision with its colliding endpoint held, the free opposite endpoint
+has now been localized and linearized; the profile-selection transfer
+is not closed. TASK-681's rows 27–35, 56, 58–59, 68–69 and 117–118,
+and TASK-678's two-piece half-family rows, are expressly excluded.
+
+### GEV: held location or held scale (36–39)
+
+New modules: `GEVHeldChordLAN`, `GEVHeldChordTransfer`. In the
+endpoint/shape chart write beta = -1/xi, endpoint e = mu - sigma/xi,
+true endpoint zero, and true beta = alpha in (1,2]. The other regular
+source coordinate is width a. The held-location tangent is (0,1);
+the held-scale tangent is (a/alpha,1). The information for beta
+along this tangent is J = vVectᵀ I vVect, where I is the existing
+source Gumbel-chart information and vVect=(v,1). It is strictly
+positive. In reported xi, the root-n error is the beta error divided
+by alpha²; for the free sigma with mu held its tangent coefficient
+is -a/alpha², and for the free mu with sigma held it is -a/alpha.
+The fast endpoint and slower tangent are independent in the limit.
+
+Escape exclusion uses the existing GEVHeldChord restricted
+consistency/whole-domain confinement (a competitive exact restricted
+fit). No replacement of that envelope by a local compactness
+assumption. The lower support clearance and positive inverse
+curvature come from the actual edge law and the critical inverse-square
+LLN or fractional endpoint Poisson machinery. The cross-term
+envelope is an integrable source logarithm/inverse-distance
+majorant; the finite-variance tangent score uses the Gumbel source
+regularity. The new convex secant lemma derives a uniform gradient
+linearization from the source LAN, avoiding a hypothetical smooth
+Hessian bound at the moving endpoint. The oracle is feasible:
+the endpoint component is the actual known-nuisance oracle and
+the beta component is the projected regular score. A directional
+gradient bound with the curved held-coordinate constraint, followed
+by two-scale strong curvature, transfers actual global maximizers
+to that oracle. This is not an oracle-conditioned limit.
+
+The fractional edge normalization is n^(1/alpha)/a; the critical
+normalization is sqrt(n log n) with endpoint variance a². Both
+limits use the source-derived information, not a free nuisance
+variance. Rows 36–39 are closed (on the admissible alpha>1
+stratum, as for the earlier GEV endpoint results).
+
+Statements:
+
+```lean
+theorem heldChord_fractional_joint_limit {a α : ℝ} (ha : 0<a) (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param) (hold : Bool)
+    (hm : HeldChordFits (heldChordDomain a α hold) s m) :
+    let := poissonLaw_probability α
+    TendstoInDistribution (heldChordError α (Edge.scale (coefficient a α) α) m)
+      atTop id (fun _ ↦ P)
+      (((poissonLaw α).map (poissonRoot α)).prod
+        (gaussianReal 0 (1/heldChordInformation a α (heldChordV a α hold)).toNNReal))
+```
+
+```lean
+theorem heldChord_critical_joint_limit {a : ℝ} (ha : 0<a)
+    (s : IIDSample P (distanceLaw a 2)) (m : EstimatorSequence Ω Param) (hold : Bool)
+    (hm : HeldChordFits (heldChordDomain a 2 hold) s m) :
+    TendstoInDistribution (heldChordError 2 criticalRate m) atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (a^2).toNNReal).prod
+        (gaussianReal 0 (1/heldChordInformation a 2 (heldChordV a 2 hold)).toNNReal))
+```
+
+### Triangle: held endpoints and collision (122–123)
+
+New module: `TriangFixedFacePoisson`. The existing J6Triangular
+finite-sample maximizer theorem makes every positive-likelihood
+mode fit with both endpoints fixed an observed knot. The whole-domain
+competitive confinement envelope from HeldFaceConfinement applies
+on this true-containing slice (reciprocal-density empirical
+envelope, width bounded below and above). The earlier count grid
+gives n-tightness. At the right collision, normalize upper
+distances by 2n/(b-a). The fixed-upper-endpoint limiting profile
+at a Poisson point z is z/2 + sum_{y<z} log(y/z). It tends to
+minus infinity along the points by domination by the existing
+coercive optimized face profile. Distinct heights almost surely
+follow from the strictly convex one-variable dependence on the
+last point and the continuous Poisson conditional distribution.
+Finite-window matched samples and strict winner gaps yield
+convergence for every exact fit, not just a chosen optimizer.
+The physical n-scaled mode displacement is -(b-a)/2 times the
+winning unit-intensity Poisson point. The left collision is the
+reflected experiment. There is no atom at the collision itself:
+both finite-sample fixed-endpoint fits must have the mode at an
+observation, and neither endpoint can be observed.
+
+Statements:
+
+```lean
+theorem fixedFace_right_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : HeldEndpointsFaceFits s m) :
+    letI := poissonLaw_probability 1
+    TendstoInDistribution (fun n ω ↦ fixedFaceFitOutput b n (m.estimate n ω))
+      atTop (fixedFacePoissonOutput (b-a)) (fun _ ↦ P) (poissonLaw 1)
+```
+
+```lean
+theorem fixedFace_left_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,a))) (m : EstimatorSequence Ω Param)
+    (hm : HeldEndpointsLeftCollisionFits s m) :
+    let := poissonLaw_probability 1
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*((m.estimate n ω).2.2-a))
+      atTop (fun η ↦ -fixedFacePoissonOutput (b-a) η) (fun _ ↦ P) (poissonLaw 1)
+```
+
+```lean
+theorem fixedFace_right_no_atom {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param)
+    (hm : HeldEndpointsFaceFits s m) :
+    ∀ᶠ n in atTop,P {ω | (m.estimate n ω).2.2=b}=0
+```
+
+```lean
+theorem fixedFace_left_no_atom {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,a))) (m : EstimatorSequence Ω Param)
+    (hm : HeldEndpointsLeftCollisionFits s m) :
+    ∀ᶠ n in atTop,P {ω | (m.estimate n ω).2.2=a}=0
+```
+
+### Triangle: colliding endpoint held, opposite endpoint free (120,127)
+
+New module: `TriangHeldCollisionRates`. At the right collision
+with b held, exact fits are competitive with truth, hence the same
+whole-domain confinement and consistency apply. The fitted-width
+count-bracket proof works uniformly when the lower endpoint moves:
+the count upper bound is n(b-C)/(b-A)+1 and the growing-tail grid
+lower bound is 1.95 n(b-C)/(b-a); consistency bounds the width
+ratio. Thus the mode is n-tight without fixing the nuisance
+endpoint. The free lower endpoint score equation holds on either
+the interior slice or the collision face, since varying A does
+not violate the held b constraint. Fixed cutoff inverse curvature
+absorbs the smooth remainder and the critical support clearance
+allows the inverse-score linearization. The free endpoint has
+variance (b-a)² at rate sqrt(n log n) in physical coordinates.
+The corresponding left-collision result is the reflected
+mathematical experiment; no separate Lean reflection transfer
+is asserted in this module. The missing piece is a joint count/
+critical-score transfer of the argmax with the randomly moving
+opposite endpoint, plus the reflected joint theorem. Neither
+row is claimed closed.
+
+Statements:
+
+```lean
+theorem heldCollision_mode_tight {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param)
+    (hm : HeldCollisionFits s m) :
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*((m.estimate n ω).2.2-b))
+```
+
+```lean
+theorem heldCollision_left_linearization {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : HeldCollisionFits s m) :
+    TendstoInMeasure P (fun n ω ↦ rate n*((m.estimate n ω).1-a) +
+      (b-a)^2 * Edge.score (law (0,b-a,b-a)) 2 (rate n) n
+        (fun i ↦ s.obs i ω-a) 0) atTop (fun _ ↦ 0)
+```
+
+```lean
+theorem heldCollision_left_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : HeldCollisionFits s m) :
+    TendstoInDistribution (fun n ω ↦ rate n*((m.estimate n ω).1-a)) atTop id (fun _ ↦ P)
+      (gaussianReal 0 ((b-a)^2).toNNReal)
+```
+
+### Fifth-continuation ledger
+
+Delta from the fourth-continuation ledger (all indices refer to its
+original 129-row universe).
+
+| Rows | Family / regime / point | Disposition |
+|---|---|---|
+| 36–39 | gev / mu or sigma / critical and fractional | **Closed**; actual constrained oracle transfer and independent mixed joint laws |
+| 47 | gpd / sigma / regular stratum | Partial, inherited exact minimum profile; regular centered score transfer and joint minimum/score CLT still missing |
+| 110 | tlambda / lambda+sigma / lambda>=1, excluding aliases | Partial, inherited feasible interval/contact selection; comparison of contact heights and lambda>2 selection still missing |
+| 120 | triang / a / c=a | Open, reflected held-collision theory needs a Lean reflection and joint limit |
+| 122–123 | triang / a+b / c=a, c=b | **Closed**, fixed endpoint Poisson mode law and no collision atom |
+| 127 | triang / b / c=b | Partial, now actual mode n-tightness and critical Gaussian marginal for opposite endpoint; joint Poisson selection missing |
+
+The remaining Tukey rows 99–100, 102–103, 105–106, 108–109,
+111–112, 114–115 retain the earlier partial edge/feasibility
+components; the local comparison and localization obligations are
+not discharged. For row 110 the contact log-score has edge
+behavior of order distance^(lambda-2) when 1<lambda<2. Therefore
+one cannot apply a single finite-variance-score comparison on the
+whole interval: the score variance changes at lambda=3/2. No
+contact-choice law is asserted here. GPD47 needs a new regular
+score argument rather than dropping the regular log term, as was
+valid for the fractional/critical residual experiment.
+
+The following inherited open groups remain: bhatt 3–6 uniform
+profile with endpoint and shape escape competition; dblpareto
+15–18 one-sided power/Pareto mass leakage and threshold profile;
+emg 26 translated exponential jump layer; ht 53–55 nuisance
+threshold and half-normal boundary; nig 60–67 Cauchy/skew-Cauchy
+and oriented Levy boundary profile. No new family-specific
+envelope or estimator theorem for those rows was obtained in this
+round. These are unresolved obligations, not nonexistence or
+impossibility results. CMB 8–13 and dunif 21–23 were already
+closed. All other dispositions carry forward from the third
+and fourth ledgers, with no accounting credit for other jobs.
+
+Full original-universe accounting: **46 closed, 3 nonexistence,
+3 incompatible, 35 partial, 42 open**. The 16 TASK-681 rows remain
+in their inherited accounting categories only, with no work or
+claims about that job's progress. Likewise for TASK-678.
+
+### Verification
+
+Final direct checks, serial resource wrapper, 1200-second timeout,
+nice -n 10 and LEAN_NUM_THREADS=1:
+
+| Module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| GEVHeldChordLAN | 26.27 | 2376168 |
+| GEVHeldChordTransfer | 25.50 | 2267524 |
+| TriangFixedFacePoisson | 3.75 | 2228684 |
+| TriangHeldCollisionRates | 9.93 | 2282252 |
+
+Each direct check exited 0. Final integrated check follows.
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed:** 10556 jobs, status 0, 45.51 s wall and 1,906,372 KiB
+peak RSS. All four new modules were temporarily imported; the
+umbrella was restored and its git diff is empty. All new modules
+are under 1500 lines. No proof escapes, Mathlib rebuild, cache
+update, board edit, coverage edit or commit. This checkpoint
+does not certify the remaining unresolved rows as impossible.
