@@ -1107,3 +1107,154 @@ Temporary imports were again removed.
 
 
 **Total: 2 lean, 6 rate, 39 open, 0 incompatible (47 targeted rows).** The six new rate rows are not complete estimator limits.
+
+## Continuation (2026-12-05, after c11071de)
+
+This continuation closes the GED uniform row with mean held and SD free, including the hard uniform escape. The five other rate rows remain rate results.
+
+### GED, mean held: complete estimator limit
+
+At true uniform support [μ−ρ, μ+ρ], the sample marks −n log(|X−μ|/ρ) are exactly independent exponentials of rate 1/n. The finite width profile is exact, including at inverse shape zero. The ordered marks have decreasing-rate exponential race gaps n/(n−i) times independent unit exponentials. Under this coupling the finite profile converges uniformly on compact shape windows, including the hard seam, via a summable geometric tail majorant. The limiting profile is F(τ)=u₀+(γ−1)τ+τ log τ−τ log(1+Σᵢ≥1 exp(−(uᵢ−u₀)/τ)), F(0)=u₀, with unit-rate Poisson arrival times uᵢ. Compact uniqueness uses a countable exceptional set for the second mark and an absolutely continuous shear of the first two gaps; coercivity uses the SLLN shot-noise lower bound. Previous n-rate tightness controls large inverse shape; exact width profiling eliminates escaping widths. The hard uniform is an admissible competitor, not a positive-shape approximation. The reported SD is b times the existing GED sdFactor at positive shape and b/√3 at zero. Its log-scale correction is −γτ; the resulting reported log-SD mark is −τ*−F(τ*). This is a nonregular face, not Fisher-information asymptotics.
+
+The existing compact argmax and marked-window transfer theorems give the estimator limit; the attained value is included by a bounded continuous encoding in the compact product. The only fit assumption is that failure of exact extended competitive maximization has probability tending to zero. No unproved path convergence, uniqueness or localization hypothesis remains.
+
+**Twopiece4GedHeldMLE.mle_physical_limit**
+
+```lean
+theorem mle_physical_limit (hρ : 0<ρ) (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hf : Tendsto (fun n ↦ P {w | ¬closedEvent s m n w}) atTop (𝓝 0)) :
+    TendstoInDistribution (physicalTuple ρ m) atTop
+      (fun z ↦ (globalShape z,(ρ/sqrt 3)*(-globalShape z-globalProfile z (globalShape z)))) (fun _ ↦ P) law
+```
+
+**Twopiece4GedHeldMLE.mle_reported_limit**
+
+```lean
+theorem mle_reported_limit (hρ : 0<ρ) (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hf : Tendsto (fun n ↦ P {w | ¬closedEvent s m n w}) atTop (𝓝 0)) :
+    TendstoInDistribution (reportedTuple ρ m) atTop
+      (fun z ↦ (globalShape z,-globalShape z-globalProfile z (globalShape z))) (fun _ ↦ P) law
+```
+
+**Twopiece4GedGlobalPoisson.global_unique_ae**
+
+```lean
+theorem global_unique_ae : ∀ᵐ z ∂law,∃ t≥0,IsMaxOn (globalProfile z) (Ici 0) t ∧
+    ∀ u≥0,IsMaxOn (globalProfile z) (Ici 0) u→u=t
+```
+
+**Twopiece4GedPathLaw.sample_path_limit**
+
+```lean
+theorem sample_path_limit (hρ : 0<ρ) (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ)))
+    {R : ℝ} (hR : 0<R) :
+    TendstoInDistribution (samplePath R s) atTop (poissonPath R hR) (fun _ ↦ P) law
+```
+
+The exact fit event uses the predicate below, evaluated at the sample and estimator.
+
+```lean
+def closedFit {n : ℕ} (x : Fin n→ℝ) (μ b t : ℝ) : Prop :=
+  0<b ∧ t∈Icc (0:ℝ) 1 ∧
+  (t=0 → ∀ i,|x i-μ|≤b) ∧
+  (∀ a>0,∀ v≥1,kernelLogLik v x μ a≤value x μ b t) ∧
+  (∀ a>0,(∀ i,|x i-μ|≤a)→ -(n:ℝ)*log (2*a)≤value x μ b t)
+```
+
+### GED all free and SGED uniform
+
+In total-width units, effective shape coordinates are p=wτ and q=(1−w)τ for ratio w. The limiting free-join profile separates into two edge profiles, with q=kp for fixed ratio. Independent-edge scalar global existence and uniqueness are proved; in the free ratio problem the effective optimizers separate. Raw skew is unidentified at p=q=0. Competitive positive-shape fits satisfy τ≥1, leaving an isolated hard component. Exact sample side labels are independent Bernoulli marks and conditional log-radii have the same exponential law on either side. The finite marked race representation preserves the iid sign law for symmetric measurable tests.
+
+**Twopiece4TwoEdgeProfile.fixedRatioGlobal_unique**
+
+```lean
+theorem fixedRatioGlobal_unique (k : ℝ) (hk : 0<k) :
+    ∀ᵐ z ∂law.prod law,∃ p≥0,IsMaxOn (fixedRatioGlobal k z) (Ici 0) p ∧
+      ∀ q≥0,IsMaxOn (fixedRatioGlobal k z) (Ici 0) q→q=p
+```
+
+**Twopiece4MarkedRace.marked_arrivals_lintegral**
+
+```lean
+theorem marked_arrivals_lintegral (n : ℕ) {r w : ℝ} (hr : 0<r) (hw : w∈Icc (0:ℝ) 1)
+    (F : ((Fin n→Bool)×(Fin n→ℝ))→ℝ≥0∞) (hF : Measurable F)
+    (hsym : ∀ (e : Equiv.Perm (Fin n)) z,F (z.1 ∘ e,z.2 ∘ e)=F z) :
+    (∫⁻ x,∫⁻ s,F (s,arrivals n r x) ∂signProduct n w ∂product n 1)=
+      ∫⁻ x,∫⁻ s,F (s,x) ∂signProduct n w ∂product n r
+```
+
+**Twopiece4MovingPower.localLog_uniform**
+
+```lean
+theorem localLog_uniform {u : ℕ→ℝ} {v : ℝ} (hu : Tendsto u atTop (𝓝 v))
+    {D a R : ℝ} (hD : 0≤D) (ha : 0<a) :
+    TendstoUniformlyOn (localLog u) (fun q ↦ (q.1-v)/q.2) atTop
+      (Icc (-D) D ×ˢ Icc a R)
+```
+
+Remaining for GED all free and SGED fixed xi: uniform summable tail bound for displaced marks including central observations crossing the join, and identification of two thinned radial races with independent unit-rate physical edge processes. The per-mark uniform positive-shape convergence is proved, but not convergence of the complete sample likelihood path. Joint hard extrema must also be transferred. SGED all free adds escape control near width ratios 0 and 1 and hard-face nonidentification. Mean-held SGED adds the limiting reported mean constraint coupling edge displacement and shape; unconstrained uniqueness does not solve it. The existing window argmax tools can only transfer the estimator once these claims are proved. No new closure is claimed for these five rows.
+
+### ST and half-family faces
+
+No new ST or half-family theorem in this continuation. Direct-chart C¹ and standard polynomial-Lipschitz bounds from Twopiece3 remain checked; the integrable envelope transfer and finite-information limit remain open. Prior crossing expansions and selection tails do not yet give the joint bulk/constraint argmax. No held cusp slices were touched.
+
+### Validation
+
+Fourteen new modules: Twopiece4UniformGap, UniformSoftmin, GedMarkProfile, ExponentialRace, GedRaceConvergence, GedProfilePath, GedPathLaw, GedGlobalPoisson, GedHeldArgmax, GedHeldMLE, TwoEdgeProfile, SgedMarkedUniform, MarkedRace, MovingPower (all Twopiece4-prefixed). All main axiom audits report only propext, Classical.choice, Quot.sound. The aggregate single-thread /tmp/umvl-cpu/run build completed successfully (11440 jobs), 15.36 s wall, peak RSS 1,677,096 KiB, exit 0, with iterative dependencies replayed. Temporary imports removed; git diff --exit-code dev/lean/Asymptotics.lean returned zero. No commits, board, coverage, vendor or existence-library edits.
+
+### Updated coverage ledger (this supersedes the prior ledger)
+
+| Family | Regime | Point | Status | Theorem or outstanding route |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | rate | Twopiece3FreeUniformTight.finite_fit_rate; moving-join/constraint path convergence and estimator argmax outstanding |
+| ged | mean | unif [atlas limit 2] | lean | Twopiece4GedHeldMLE.mle_physical_limit |
+| ged | mean+sd | unif [atlas limit 2] | lean | Twopiece2HeldUniformLimit.mle_limit |
+| ged | sd | unif [atlas limit 2] | lean | Twopiece2MovingUniformLimit.mle_limit |
+| sged | all free | unif [atlas limit 25] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; moving-join/constraint path convergence and estimator argmax outstanding |
+| sged | all free | right translated half-GED [atlas limit 26] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | all free | left translated half-GED [atlas limit 27] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | unif [atlas limit 1] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; moving-join/constraint path convergence and estimator argmax outstanding |
+| sged | mean | right translated half-family [atlas limit 2] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | left translated half-family [atlas limit 3] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+xi | unif [atlas limit 17] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; moving-join/constraint path convergence and estimator argmax outstanding |
+| sged | nu | right translated half-family [atlas limit 7] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu | left translated half-family [atlas limit 8] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | right translated half-family [atlas limit 5] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | left translated half-family [atlas limit 6] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | xi | unif [atlas limit 10] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; moving-join/constraint path convergence and estimator argmax outstanding |
+| sn | all free | hnorm [atlas limit 1] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| sn | all free | reflected translated half-normal [atlas limit 2] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| snorm | all free | hnorm [atlas limit 2] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | hnorm [atlas limit 56] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | translated half-t [atlas limit 58] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | hnorm [atlas limit 1] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | ht [atlas limit 11] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu | ht [atlas limit 33] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | hnorm [atlas limit 5] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | ht [atlas limit 29] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu | ht [atlas limit 20] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu+sd | ht [atlas limit 39] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | hnorm [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | ht [atlas limit 16] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| st | all free | sn [atlas limit 1] | open | Twopiece3NormalDirect.ell_C1; Twopiece3NormalStandardLip.extension_lipschitz; direct-chart envelope transfer and limit outstanding |
+| st | all free | ht [atlas limit 2] | open | ST selection tail and joint argmax outstanding |
+| st | all free | reflected half-t [atlas limit 3] | open | ST selection tail and joint argmax outstanding |
+| st | all free | hnorm [atlas limit 4] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| st | all free | reflected half-normal [atlas limit 5] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+
+
+**Total: 3 lean, 5 rate, 39 open, 0 incompatible (47 targeted rows).** The five remaining rate rows are not complete estimator limits.
