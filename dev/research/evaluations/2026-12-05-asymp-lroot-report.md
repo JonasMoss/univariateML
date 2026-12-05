@@ -1902,3 +1902,411 @@ Exit status 0. The temporary umbrella imports have been removed;
 `git diff --exit-code dev/lean/Asymptotics.lean` succeeds.
 No board/coverage edits or commits. The proof-placeholder audit
 of the ten new files is clean.
+
+
+## Continuation (2026-12-05): mixed-rate joint local maxima
+
+This round establishes joint local fits for the three Pareto families, in
+both the critical and fractional regimes. The result is for an actual
+measurably selected local likelihood maximum (with probability tending to
+one), not merely the joint score limit, nor a global MLE theorem. The
+selection is truth-centred, as in the Cramér local-root result; it is not
+a proposed operational fitting algorithm. No claim is made for convergence
+of every possible local root.
+
+### Generic layer
+
+* `SupportMixed`: finite-dimensional critical mixed-score CLT
+  (`critical_mixed_rows`), compensated fractional crossing limit jointly
+  with an arbitrary square-integrable regular score
+  (`fractional_mixed_crossing`). The proof factors characteristic functions,
+  using truncation of the endpoint layer and the existing Poisson crossing
+  machinery; it does not assume independence of scores on the same observation.
+* `SupportMixedFit`: compact product gap, error transfer and joint limit
+  transfer; uses the vendored continuous mapping theorem.
+* `SupportCompactSelector.exists_measurable_argmax`: exact measurable
+  selection on a compact metric parameter set with jointly continuous
+  objective, via countable dense centres, measurable compact supremum
+  comparisons and a Cauchy construction.
+* `SupportRegularQuadratic.uniform_quadratic`: uniform root-n likelihood
+  contrast expansion from the existing local Hessian LLN.
+* `SupportQuadraticSelection.selected_max_limit_prob` and
+  `SupportFractionalSelection.selected_max_limit`: transfer from separated
+  oracle to selected compact maximum, allowing failure events and, in the
+  fractional case, a random radius and curvature bounded below in probability.
+
+### Feller Pareto, Pareto III and Pareto IV
+
+In the existing physical-excess chart the nuisance vector is the positive
+GB2 vector p, and the edge exponent is p[0] p[1]. Held coordinates are
+represented by arbitrary injections e into Fin 4. Pareto III and IV are the
+existing fixed-coordinate slices. The endpoint is μ; the excess sample is
+IID under distanceLaw p. The information in the original free nuisance
+coordinates is the principal submatrix
+`freeInformation p e = (GB2.information p).submatrix e e`, not a
+conditional information with an endpoint Schur complement. In the critical
+case the endpoint variance is the reciprocal of `critCoefficient p`
+(the small-edge density coefficient divided by two). In the fractional
+case the physical endpoint law is the image of the compensated Poisson law
+by minus the crossing root, with the existing coefficient-normalized
+`rate p n`. Both joint laws are product measures.
+
+The existing escape and likelihood-spike theorems are unchanged. The fit
+does not use global confinement: on a shrinking region with positive
+sample gaps it maximizes the actual log likelihood. The cross-score envelope
+is inverse gap times logarithmic growth, integrable for exponent >1;
+`ParetoClanMixed.cross_integrable` and
+`ParetoClanMixedUniform.uniform_mixedContrast` prove that cross-contrast
+terms disappear. In the critical case
+`ParetoClanCriticalQuadratic.uniform_critical_quadratic` gives the
+endpoint quadratic uniformly on bounded scaled windows;
+`ParetoClanCriticalJoint.uniform_joint_quadratic` adds the regular block.
+In the fractional case the held endpoint fit is the exact crossing root.
+`ParetoClanFractionalClearance.fit_clearance` bounds its scaled distance
+from sample contact away from zero in probability via a derivative bound
+and tightness of the endpoint score. The random compact window is centred
+at the crossing root and the regular inverse-information score, with radius
+at most half the scaled clearance.
+`ParetoClanFractionalJoint.uniform_separated` compares the actual contrast
+to the held endpoint contrast plus regular quadratic; the endpoint curvature
+on this window yields the required probabilistic gap. The selected
+compact maximum is interior with high probability and feasible, so it is a
+genuine local maximum of the positive likelihood in the affine free chart.
+
+Checked main statements (Lean, verbatim):
+
+`ParetoClanCriticalFit.joint_fit_limit`:
+
+```lean
+theorem joint_fit_limit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=2)
+    (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    TendstoInDistribution (fit p e s) atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (critCoefficient p)⁻¹.toNNReal).prod
+        (multivariateGaussian 0 (freeInformation p e)⁻¹)) ∧
+      Tendsto (fun n ↦ P {w | ¬ IsLocalMax (jointContrast p e s n w) (fit p e s n w)})
+        atTop (𝓝 0)
+```
+
+`ParetoClanCriticalFit.feasible_fit_probability`:
+
+```lean
+theorem feasible_fit_probability {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=2)
+    (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    Tendsto (fun n ↦ P {w | ¬(scaledNuisance p e n (fit p e s n w).2∈GB2.domain ∧
+        ∀ i : Fin n,0<s.obs i w+(fit p e s n w).1/Endpoint.criticalRate n)})
+      atTop (𝓝 0)
+```
+
+`ParetoClanCriticalFit.reported_fit_limit`:
+
+```lean
+theorem reported_fit_limit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=2)
+    (μ : ℝ) (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    TendstoInDistribution (fun n w ↦
+      (Endpoint.criticalRate n*((reportedFit μ p e s n w).1-μ),
+        sqrt (n:ℝ)•((reportedFit μ p e s n w).2-Held.freeTruth e p)))
+      atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (critCoefficient p)⁻¹.toNNReal).prod
+        (multivariateGaussian 0 (freeInformation p e)⁻¹))
+```
+
+`ParetoClanFractionalJoint.joint_fit_limit`:
+
+```lean
+theorem joint_fit_limit {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    let := Endpoint.poissonLaw_probability (exponent p)
+    let L := (Endpoint.poissonLaw (exponent p)).map (Endpoint.poissonRoot (exponent p))
+    TendstoInDistribution (fit hp ha e s) atTop id (fun _ ↦ P)
+      (L.prod (multivariateGaussian 0 (freeInformation p e)⁻¹)) ∧
+      Tendsto (fun n ↦ P {w | ¬IsLocalMax (jointContrast p e s n w) (fit hp ha e s n w)})
+        atTop (𝓝 0)
+```
+
+`ParetoClanFractionalJoint.feasible_fit_probability`:
+
+```lean
+theorem feasible_fit_probability {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    Tendsto (fun n ↦ P {w | ¬(scaledNuisance p e n (fit hp ha e s n w).2∈GB2.domain ∧
+        ∀ i : Fin n,0<s.obs i w+(fit hp ha e s n w).1/rate p n)})
+      atTop (𝓝 0)
+```
+
+`ParetoClanFractionalJoint.reported_fit_limit`:
+
+```lean
+theorem reported_fit_limit {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (μ : ℝ) (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    let := Endpoint.poissonLaw_probability (exponent p)
+    let L := (Endpoint.poissonLaw (exponent p)).map (fun x ↦ -Endpoint.poissonRoot (exponent p) x)
+    TendstoInDistribution (fun n w ↦
+      (rate p n*((reportedFit hp ha μ e s n w).1-μ),
+        sqrt (n:ℝ)•((reportedFit hp ha μ e s n w).2-Held.freeTruth e p)))
+      atTop id (fun _ ↦ P) (L.prod (multivariateGaussian 0 (freeInformation p e)⁻¹))
+```
+
+
+### Remaining obligations
+
+* **GenBeta:** moving upper endpoint with nuisance free is not yet
+  instantiated. With power held a reciprocal-power transformation gives a
+  Pareto-type excess, but the scale is linked to the transformed endpoint;
+  the unconstrained Pareto joint theorem does not directly prove the
+  constrained local fit. The induced scale shift must be included in the
+  uniform contrast and the compact selection. With power free the upper
+  gap derivative and its mixed power/shape remainder must additionally
+  be controlled. At shape2=1 the power/shape1 alias must be excluded.
+* **NSBeta:** one-free-endpoint fits require the corresponding beta
+  uniform expansion and selector (or reciprocal transformation with linked
+  scale). Both-free-endpoint fits require separate edge rates and a joint
+  two-edge limit; the exponent of the opposite free edge matters, and a
+  subunit opposite edge makes an unconditional local maximum prediction
+  false. A one-edge theorem alone cannot close such a row.
+* **Conditional nuisance, subunit exponent:** existing sample-extreme
+  laws and spike corrections stand, but no conditional nuisance CLT is
+  proved this round. At contact the original strict-support likelihood
+  cannot simply be evaluated as an ordinary likelihood. The extremal
+  observation must be removed and the conditional model specified. The
+  nuisance root-n contrast must account for the log-gap shift in the
+  remaining observations, including the near-contact observations and
+  small spacing events. The inverse-gap envelope used above only applies
+  for exponent >1 and cannot be invoked in this regime.
+* **Unit exponent:** held-exponent monotonicity and extreme-estimator
+  conclusions remain, but conditional nuisance is outstanding. A free
+  fitted exponent can cross above one even when the true exponent equals
+  one; the previous monotonicity result for fitted exponent ≤1 is not
+  a proof of nonexistence of a local root in that case. A boundary-layer
+  coupled score analysis is required.
+
+### Split ledger (this continuation)
+
+All 192 split entries are included for continuity. Previous closed entries
+are retained; only the 50 new completed joint rows are promoted here.
+Open subunit entries retain the earlier mathematical correction, but are
+not counted as fully closed while conditional nuisance inference is missing.
+
+| Family | Regime | Point | Status | Theorem |
+|---|---|---|---|---|
+| fpareto | all free | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | all free | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | all free | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | all free | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape1 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape1+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape1+shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| fpareto | scale+shape1+shape2+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| fpareto | scale+shape1+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape1+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape1+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape2+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape2+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | scale+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | scale+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape1 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape1+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape1+shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape1+shape2+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape1+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape1+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2+shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape2+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape2+shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape3 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| fpareto | shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| fpareto | shape3 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| genbeta | all free | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | all free | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | all free | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | all free | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape1 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1+shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape1+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape1+shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) GenBetaEdge.reported_critical |
+| genbeta | shape1+shape2+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | edge exponent =1 | corrected | lean (TASK-676 corrected) GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) GenBetaEdge.reported_fractional |
+| genbeta | shape1+shape3 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape1+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape1+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape1+shape3 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape2+shape3 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape2+shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape2+shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape2+shape3 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape3 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| genbeta | shape3 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| genbeta | shape3 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| genbeta | shape3 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | all free | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | all free | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | all free | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | all free | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | max | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | max | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max+shape1 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max+shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | max+shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | max+shape1 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.lower_fit_critical |
+| nsbeta | max+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.lower_fit_fractional |
+| nsbeta | max+shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | max+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | max+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | max+shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | min | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | min | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min+shape1 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min+shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | min+shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | min+shape1 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.upper_fit_critical |
+| nsbeta | min+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.upper_fit_fractional |
+| nsbeta | min+shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | min+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | min+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | min+shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape1 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | shape1 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape1+shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape1+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | shape1+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | shape1+shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape2 | edge exponent =2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| nsbeta | shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| nsbeta | shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| nsbeta | shape2 | 1<edge exponent <2 | open | GenBetaEdge or NSBetaEdge extreme limit; actual joint mixed-rate fit open |
+| pareto3 | all free | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | all free | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto3 | all free | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto3 | all free | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto3 | scale | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto3 | scale | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale+shape | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| pareto3 | scale+shape | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| pareto3 | shape | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | shape | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto3 | shape | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto3 | shape | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | all free | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | all free | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | all free | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | all free | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | scale | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | scale | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | scale+shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | scale+shape1 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| pareto4 | scale+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| pareto4 | scale+shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | scale+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | scale+shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | shape1 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | shape1 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1+shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1+shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | shape1+shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | shape1+shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape2 | edge exponent =2 | lean-local | ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape2 | 0<edge exponent <1 | open | Prior spike/contact correction and extreme limit; conditional nuisance CLT open |
+| pareto4 | shape2 | edge exponent =1 | open | Prior unit contact/monotonicity and extreme limit; conditional nuisance and, if edge exponent free, coupled root analysis open |
+| pareto4 | shape2 | 1<edge exponent <2 | lean-local | ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+
+Totals: 62 lean-local (50 new), 12 previously
+corrected-and-closed, 118 open. Of the newly closed entries, Feller
+Pareto contributes 30, Pareto III 6, Pareto IV 14. The 118 outstanding
+entries comprise 34 mixed-rate beta-family entries and 84 subunit/unit
+nuisance entries. No support-change row is promoted to a global MLE theorem.
+
+### Validation
+
+All thirteen new modules were checked individually, and the final
+integration build included all thirteen (without re-adding merged imports).
+Only Lean checks were used, one command at a time, with
+`LEAN_NUM_THREADS=1`, `nice -n 10`, and `/tmp/umvl-cpu/run`.
+Intermediate integration and final checkpoints:
+ 
+| Build | Jobs | Wall seconds | Peak RSS KiB |
+|---|---:|---:|---:|
+| 1 | 10702 | 12.31 | 1868504 |
+| 2 | 10706 | 11.86 | 1862112 |
+| 3 | 10712 | 15.70 | 1850172 |
+| 4 | 10712 | 12.54 | 1864744 |
+| 5 | 10716 | 14.10 | 1845544 |
+| 6 | 10718 | 9.43 | 1617172 |
+| 7 | 10718 | 21.82 | 1847792 |
+| 8 | 10724 | 17.90 | 1885016 |
+| **Final** | **10726** | **31.46** | **2008588** |
+
+Final output: `Build completed successfully (10726 jobs).` Exit status 0.
+Temporary imports removed; `git diff --exit-code dev/lean/Asymptotics.lean`
+succeeds. No coverage or board edits and no commits.
