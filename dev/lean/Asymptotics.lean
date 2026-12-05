@@ -347,6 +347,15 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.BBinomGrowingFace
+public import Asymptotics.Families.BBinomGrowingLimit
+public import Asymptotics.Families.BBinomGrowingLocal
+public import Asymptotics.Families.BBinomGrowingSeam
+public import Asymptotics.Families.CMBGrowingExpansion
+public import Asymptotics.Families.CMBGrowingLimit
+public import Asymptotics.Families.ClippedLog
+public import Asymptotics.Families.ExpWeibullInverseSeam
+public import Asymptotics.Families.GrowingSizeProductLocal
 public import Asymptotics.Families.AdjacentPairLeakage
 public import Asymptotics.Families.BetaBinomialPairSupportChart
 public import Asymptotics.Families.CMBPairSupportChart
