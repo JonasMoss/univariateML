@@ -347,6 +347,13 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GPDHeldPositive
+public import Asymptotics.Families.GPDHeldScale
+public import Asymptotics.Families.GPDJointRegular
+public import Asymptotics.Families.GPDLogMajorant
+public import Asymptotics.Families.GPDSeamMajorant
+public import Asymptotics.Families.NIGContinuousTrace
+public import Asymptotics.Families.NIGTraceCompactification
 public import Asymptotics.Families.RelativeScoreHeld
 public import Asymptotics.Families.RelativeScoreLLN
 public import Asymptotics.Families.TwoPieceStudentBase
