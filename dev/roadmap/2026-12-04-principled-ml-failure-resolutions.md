@@ -55,6 +55,15 @@ Preference, provisionally: 4 as the principled resolution (exact likelihood
 of what was recorded), 1 as the outcome for "global unbounded, local
 regular", 2 and 3 as named fallbacks with proved rates.
 
+## Decision 2026-12-05: candidate 1 scheduled
+
+Jonas approved the local-root route (TASK-676). The general theorem is
+"maximizer over a fixed compact neighbourhood of the truth, on which the
+likelihood is bounded, is consistent and efficient and is an interior local
+maximum with probability tending to one", plus the pilot-selected root and the
+Le Cam one-step estimator. Coverage rows proved this way get status
+`lean-local`, never `lean`: they are theorems about local roots, not the MLE.
+
 ## Trigger to revisit
 
 The pointwise asymptotics programme reaches the families whose all-free
