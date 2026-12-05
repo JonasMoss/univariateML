@@ -347,6 +347,13 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.HuberEndpointConsistency
+public import Asymptotics.Families.HyperBinomialMarginRecovery
+public import Asymptotics.Families.HyperFaceRecoveryChart
+public import Asymptotics.Families.HyperRationalMesh
+public import Asymptotics.Families.NIGNormalChartInverse
+public import Asymptotics.Families.PoissonCornerCellConsistency
+public import Asymptotics.Families.TukeyUniformShapeScore
 public import Asymptotics.Families.GedUniformExperiment
 public import Asymptotics.Families.GedUniformHeldMoments
 public import Asymptotics.Families.SgedHalfFaceExperiment
