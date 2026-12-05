@@ -1,0 +1,762 @@
+# TASK-682 — two-piece boundary asymptotics, continued
+
+## Scope and result
+
+The coverage snapshot contains **47** target rows: 4 GED, 20 SGED, 14
+SSTD, 5 ST, 2 SN and 2 SNORM. All-coefficients-held and TASK-680 held
+cusp slices were excluded. No coverage, board, existence library or
+fitter changes were made.
+
+The first closure is the uniform GED face with **both mean and SD held**.
+The correct scale is logarithmically faster than the naive soft-edge
+inverse-shape scale:
+
+\[
+ \frac{n\log n}{\widehat\nu_n}\ \Rightarrow\ \operatorname{Exp}(1).
+\]
+
+The finite-sample maximizer statement assumes only a measurable estimator
+sequence maximizing the exact fitted likelihood with probability tending
+to one. No stochastic localization or unique finite-sample maximizer
+is assumed. The continuation also closes the uniform GED face with **SD held and location free**, with a joint endpoint-driven limit stated below. The other 45 target rows remain open as estimator-limit problems.
+Additional checked progress concerns ST at SN confinement,
+marked process transforms, window tightness and conditional endpoint
+profile uniqueness. These are not full unconstrained estimator theorems.
+
+## GED
+
+### Held mean and SD: complete limit
+
+Put \(\rho=\sqrt3\sigma\), \(r_i=|X_i-\mu|/\rho\), \(v=\nu\),
+\(t=1/v\), \(D_n=-\log(\max_i r_i)\), and
+\(S_n(v)=\sum_i r_i^v\). The exact held contrast, using the existing
+TwoPiece2GED existence chart identity in GedUniformHeldMoments, is
+
+\[
+ L_n(v)-L_n(\infty)=n g(1/v)-c(v) S_n(v),
+ \quad
+ g(t)=\tfrac12[\log\Gamma(1+3t)-3\log\Gamma(1+t)],
+ \quad
+ c(v)=\exp[-v\,\mathrm{widthLog}(1/v)].
+\]
+
+The normalizer has \(g(0)=g'(0)=0\),
+\(g(t)/t^2\to K=\tfrac32\psi_1(1)>0\).
+The factor \(c(v)\) converges to \(e^{-\gamma}\). In contrast to
+the fixed-width uniform experiment, the first-order gain cancels.
+The earlier finite-shape witness beats the uniform trace almost surely.
+
+The proof of actual estimator localization and limit proceeds as follows.
+
+* **Finite shapes:** a compact shape interval in \([1,\infty)\) has a
+  strictly negative population log-likelihood contrast at uniform truth:
+  the normalized GED density gives positive mass outside the true
+  interval. Apply \(\log r\le r-1\) to its density ratio there. The
+  compact natural-width minimum and Gamma-normalizer lower bound supply
+  a constant upper log envelope. Integrability of continuous
+  likelihoods on the bounded true support and compact Wald give
+  finite_shape_exclusion, and its competitive-fit version excludes
+  every finite shape interval with probability tending to one. The
+  reported fitter restricts free shape to \(\nu\ge1\), excluding the
+  small-shape escape.
+* **Too large inverse-shape windows:** exact radial power moments are
+  \(E S_n(v)=n/(v+1)\), \(\operatorname{Var}S_n(v)\le n/(v+1)\).
+  Chebyshev on the grid \(v_k=n/(B2^k)\), followed by monotonicity of
+  \(S_n(v)\), gives
+  \(P(\exists v\in[1,n/B]: S_n(v)<n/(6v))\le16/B\).
+  Since \(g(t)=o(t)\) and \(c(v)\) stays away from zero, this excludes
+  every competitive shape between a sufficiently large constant and
+  \(n/B\), with failure probability at most \(16/B\).
+* **Positive compact inverse-shape window:** for any \(0<a\le b\),
+  uniformly over \(v\in[n/b,n/a]\), normalization gain is
+  \(o(1)\), whereas a near-edge observation has a power loss bounded
+  away from zero. The old uniform endpoint limit supplies a tight
+  edge-distance bound; competitive-window probability tends to zero.
+  Combining the three exclusions gives \(n/\widehat v=o_P(1)\).
+* **Exact minimum log-depth:** for every positive sample size,
+  \(P(nD_n>x)=e^{-x}\) for \(x\ge0\). This is verified using the
+  original uniform law and the iid all-observations event, not
+  an asserted independent endpoint approximation.
+* **Sharp global profile:** the identity
+  \(S_n(v)\le e^{-(v-w)D_n} S_n(w)\) for \(v\ge w>0\)
+  controls the further-shape likelihood using the reference
+  \(S_n(n)=O_P(1)\). On fixed high-probability windows
+  \(0<r_0\le nD_n\le R\), \(S_n(n)\le M\), and \(v\ge n\),
+  the actual maximizer satisfies
+  \((1-\epsilon)\log n<vD_n<(1+\epsilon)\log n\).
+  For the lower exclusion the maximum radius alone contributes at
+  least \(n^{-(1-\epsilon)}\), whereas gain is at most order \(1/n\).
+  For the upper exclusion the candidate
+  \(v_0=(1+\epsilon/2)\log n/D_n\) has negligible loss relative to
+  its quadratic gain, because \((\log n)^2/n^{\epsilon/2}\to0\).
+  Its gain uniformly exceeds the gain at all shapes
+  \(vD_n\ge(1+\epsilon)\log n\); choose two constants about
+  \(K\) so the comparison is strict.
+* **Transfer:** the tight windows hold with probability arbitrarily
+  close to one uniformly for positive sample sizes. The probability
+  of failing actual maximization tends to zero by hypothesis.
+  Consequently \(n\log n/\widehat v-nD_n\to0\) in probability.
+  Slutsky gives the stated exponential limit.
+
+No finite Fisher information matrix is asserted in the support-changing
+inverse-shape coordinate. The reported shape coordinate is handled
+as its scaled reciprocal. The held coefficients have zero estimation
+error. This closes precisely ged / mean+sd / unif [atlas limit 2],
+not the other GED rows by itself. The theorem's maximization event is for
+exact real likelihood over all finite feasible shapes, not a fixed
+numerical tolerance comparison or a fit forced onto the uniform face.
+
+### Held SD, location free: complete joint limit (continuation)
+
+
+Keep \(\rho=\sqrt3\sigma\) fixed, and let \(L_n=X_{(1)}\),
+\(H_n=X_{(n)}\), \(c_n=(L_n+H_n)/2\),
+\(r_n=(H_n-L_n)/(2\rho)\), and \(u_n=-\log r_n\).
+The constrained quadratic normalizer gain is unchanged from the
+held-mean/SD proof, but the best location is now asymptotically
+the sample midpoint, not the true mean. Let \(U,V\) be independent
+exponentials of rate \(1/(2\rho)\). Then
+\[
+  \left(n(\widehat\mu-\mu),\frac{n\log n}{\widehat\nu}\right)
+  \Rightarrow
+  \left(\frac{U-V}{2},\frac{U+V}{2\rho}\right).
+\]
+The second marginal is Gamma(shape 2, rate 1), rather than the
+unit exponential from the held-mean case. The first marginal is
+a centred Laplace law with scale \(\rho\), and the two coordinates
+are not independent. The theorem specifies the joint law as the
+linear pushforward of the independent exponential product, so
+neither marginal identification is needed as an auxiliary
+hypothesis. SD is held; no ordinary joint information matrix
+applies at the hard support boundary.
+
+The additional escape and rate proofs are:
+
+* For any finite shape and any location, strict population
+  contrast follows by positive density leakage outside truth.
+  The finite-shape comparison uses a compact location interval
+  \([\mu-\rho,\mu+\rho]\) because clipping any trial location into
+  that interval only decreases every radial loss on the true
+  support. Continuous likelihoods and a constant upper log
+  envelope give compact Wald exclusion.
+* The exact one-sided radial moments are
+  \(E S_n^\pm(v)=n/[2(v+1)]\) and
+  \(\operatorname{Var} S_n^\pm(v)\le n/[2(v+1)]\).
+  For any fitted centre, one of these true-centre one-sided sums
+  is dominated by the fitted-centre sum (choose the side opposite
+  the displacement). Dyadic Chebyshev peeling bounds the union of
+  both low-sum events by \(64/B\), excluding competitive fits
+  with finite large shape at most \(n/B\). Compact positive
+  inverse-shape windows are excluded by the two endpoint witnesses
+  and the old uniform endpoint limit, uniformly in the trial centre.
+  Together these prove \(n/\widehat\nu\to0\) in probability without
+  a location localization assumption.
+* On fixed endpoint-gap windows the sample midpoint differs from
+  truth by at most \(C\rho/n\). If the true-centre shape-\(n\) power
+  sum is at most \(M\), the midpoint sum is bounded by
+  \(e^{2C}(M+1)\): dominate each shifted radius by
+  \(\max(r_i,1/2)(1+2C/n)\), use \(n2^{-n}\le1\).
+  Also the half-range radius is at most the true-centre maximum,
+  giving the lower log-depth window from the exact old exponential
+  depth law. The joint endpoint limit and
+  \(1-r\le-\log r\le(1-r)/r\) supply the upper window.
+* At every trial centre an extremal observation has radius at least
+  \(r_n+|m-c_n|/\rho\). The deterministic sharp comparison uses
+  the candidate centred at \(c_n\), and shows
+  \(\widehat\nu u_n/\log n\to1\) in probability exactly as before.
+  Additionally, at a fixed globally maximizing shape \(v\ge n\),
+  minimization of the radial power sum against the midpoint and
+  Bernoulli's inequality give
+  \[
+    |\widehat\mu-c_n|\le \rho M'e^{n u_n}/v
+  \]
+  where \(M'\) bounds the midpoint sum at shape \(n\).
+  Since \(n/v=o_P(1)\), the location error relative to midpoint
+  is \(o_P(n^{-1})\).
+* On bounded endpoint windows, the logarithmic depth differs from
+  \(1-r_n\) by \(O(n^{-2})\). The deterministic joint approximation
+  and probability union bound prove
+  \[
+    (n(\widehat\mu-c_n),\,n\log n/\widehat\nu-n(1-r_n))
+    \to_P(0,0).
+  \]
+  The exact endpoint identities transfer the joint extreme-value
+  law by the continuous mapping and Slutsky theorems.
+
+The full checked declarations are in the nine
+`Twopiece2MovingUniform*.lean` modules. The estimator theorem
+has no additional localization, shape rate, endpoint approximation,
+or uniqueness premise. Its only fitting hypothesis is a measurable
+sequence attaining the joint global maximum on the reported
+mean-free, SD-held, shape-at-least-one domain with probability
+tending to one.
+
+Copied theorem and coordinate definition:
+
+```lean
+def fitEvent (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (n : ℕ) (w : Ω) : Prop :=
+  1≤(m.estimate n w).2 ∧ ∀ c : ℝ, ∀ z≥(1:ℝ),
+    UnivariateML.Ged.logLik z (fun i : Fin n ↦ s.obs i w) (c,σ)≤
+      UnivariateML.Ged.logLik (m.estimate n w).2 (fun i : Fin n ↦ s.obs i w) ((m.estimate n w).1,σ)
+
+noncomputable def scaledFit (m : EstimatorSequence Ω (ℝ×ℝ)) (μ : ℝ) (n : ℕ) (w : Ω) :=
+  ((n:ℝ)*((m.estimate n w).1-μ),(n:ℝ)*log n/(m.estimate n w).2)
+
+theorem mle_limit (hσ : 0<σ)
+    (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hfit : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    let ρ := sqrt 3*σ
+    let _ := isProbabilityMeasure_expMeasure (one_div_pos.mpr (show 0<2*ρ by positivity))
+    TendstoInDistribution (scaledFit m μ) atTop
+      (fun z : ℝ×ℝ ↦ ((z.1-z.2)/2,(z.1+z.2)/(2*ρ))) (fun _ ↦ P)
+      ((expMeasure (1/(2*ρ))).prod (expMeasure (1/(2*ρ))))
+```
+
+
+The axiom audit for this theorem is `[propext, Classical.choice,
+Quot.sound]`. This closes precisely ged / sd / unif [atlas limit 2].
+It does not transfer to mean-held with SD free, or to the fully
+free GED/SGED uniform rows: the normalization gain cancellation
+depends on holding SD.
+
+### Other GED and SGED uniform faces
+
+The escape is \(1/\nu\to0\) with positive limiting widths. For a fixed
+join and a finite grid of shapes \(\tau_j=n/\nu_j>0\), and left/right
+local relative width displacements \(d_j,e_j\), the joint transform
+of soft losses is additive over the two edge marks. The proof uses
+\[
+ (1+d_j/n)^{-n/\tau_j}\to e^{-d_j/\tau_j},
+ \qquad (1-u/n)^{n/\tau_j}\to e^{-u/\tau_j}.
+\]
+The uniform envelope for the rescaled Laplace loss is a finite sum
+of \(l_j e^{-u/\tau_j}\) with bounded, possibly n-dependent
+coefficients. The iid product gives the joint finite-grid transform
+with additive left and right exponents.
+
+At each fixed positive \(\tau\) and fixed join, the limiting endpoint
+contrast has unique endpoint displacements:
+\[
+ -c d-Ae^{-d/(w\tau)},\qquad
+ d^*=w\tau\log(A/(cw\tau)),\quad c=1/(a+b),\quad A>0.
+\]
+The deterministic gap is the strict exponential convexity gap. This
+profiles the two endpoint coordinates at a fixed shape, not the
+remaining shape or unidentified SGED join.
+
+**Unclosed:** local weak convergence including \(\tau=0\) and moving
+join, global likelihood exclusion of competing escapes, uniform
+localization of fitted endpoints/shape, and uniqueness of the
+profiled Poisson argmax over shape and (SGED) join remain to be proved.
+A compact path theorem for continuous functions cannot be applied
+across the hard-edge zero-width seam without checking topology.
+Held mean, SD and skew induce different restrictions; the
+both-moments-held GED cancellation cannot be transferred to a
+slice where width is fitted.
+
+## SGED half-GED faces
+
+With narrow width \(a/n\), join \(d/n\), surviving width \(b\) and
+shape \(v\), the crossing cost is \(((d-nx)_+/a)^v\). For a finite
+grid of positive widths and moving joins, the joint Laplace transform
+is proved at the actual half-GED truth. The half-density peak
+\(c=1/[b\Gamma(1+1/v)]\) bounds the rescaled integrand on the
+crossing band. The exponent is
+\(c\int_0^D[1-\exp(-\sum_j l_j((d_j-u)_+/a_j)^v)]du\).
+Reflection changes the inward coordinate, so the same experiment
+describes the opposite oriented face.
+
+The earlier held-chart derivatives identify restrictions in
+mean/SD/shape coordinates. The vanishing width fraction is
+\(w=1/(1+\xi^2)\) at the right face and \(1-w\) at the left face.
+Width fraction order \(n^{-1}\), if established for an estimator,
+would correspond to reciprocal skew of order \(n^{-1/2}\) on the
+right (and skew of that order on the left). This is not yet an
+estimator rate. The held mean/SD/shape drift can cancel at Laplace
+shape; it cannot be assumed nonzero in all strata. The singular
+edge has no ordinary finite joint information matrix; surviving
+nuisance coordinates can have regular information after the
+constrained chart and their joint mixed-rate experiment are proved.
+
+**Unclosed:** the positive-width crossing process is now closer
+to a compact local limit (shared Poisson machinery below), but the
+joint surviving-side nuisance process, constrained population drift,
+width-zero seam, global localization, and uniqueness of the full
+Poisson maximizer remain. Each of the sixteen held/all-free oriented
+half-family rows requires that transfer. No work was done on
+separate held cusp slices at or below shape 1/2.
+
+## SNORM and SSTD half-family faces
+
+The exact mass fraction in the two-piece charts is known from
+TwoPieceSupportMass. This work constructs a normalized half Student
+law (including inverse df zero, the half normal) and proves
+continuity, its peak envelope, and the joint crossing transform
+of the actual two-piece penalty
+\[
+ \ell_t(z)=\begin{cases}z^2/2&t=0\\
+ (1+t)\log(1+t z^2)/(2t)&t>0,
+ \end{cases}\qquad t=1/\nu.
+\]
+No Gaussian-kernel substitution is made for a finite Student shape.
+The compact spatial band gives a peak-dominated integrable envelope.
+Held SD and mean must be implemented by restriction in the ordinary
+one-sided width chart. SSTD at the half-normal corner additionally
+varies inverse df; finite Student half truths can compete with
+df-two and other closure escapes. Global exclusion at these truths
+is not established here. At the normal seam the one-sided shape
+information is a finite-information candidate in the bulk; the
+moving endpoint and leakage coordinates are not jointly root-n Gaussian.
+
+**Unclosed:** for SNORM and every SSTD half row, joint bulk and
+crossing local likelihood process with free surviving width/df,
+held moment constraint tangent, data-dependent join localization
+and global escape control, and argmax uniqueness. The finite-grid
+transform does not imply these. No previously closed SSTD normal
+or df-two row is counted again.
+
+## SN and ST half-law faces
+
+For Azzalini selection kernels a reciprocal slant layer is not a
+literal left mass fraction. At normal truth, with physical transition
+width \(a/n\) and join displacement \(d/n\), the actual factor
+is \(\Phi((nx-d)/a)\). Its defect is integrable over the whole
+positive half-line: for argument above one,
+\(\Phi(-y)\le\phi(y)/y\le\phi(y)\), using the existing Gaussian
+Mills bound \(\phi(-y)-y\Phi(-y)>0\); on the remaining bounded
+interval the defect is at most one. The normalized half-normal law
+satisfies the peak envelope, and the selection factor transform
+is proved with that law. This is not a compact-band two-piece
+penalty. Reflected selection uses the reflected inward coordinate.
+
+**Unclosed:** the SN and ST half-normal selection transform is
+not yet coupled with the bulk normal score and moving join, the full
+parameter process including reciprocal slant zero, or global escape
+localization. At finite ST df, the selection argument includes
+\(\sqrt{(\nu+1)/(\nu+z^2)}\) and the Student CDF of df \(\nu+1\).
+The new Student *two-piece* crossing theorem is not an ST
+selection theorem. A separate two-region selection-tail envelope
+(including x of order one rather than just the scaled band), local
+drift, and joint bulk/edge mixed-rate experiment remain for both
+ST half-t rows. The ST half-normal corner additionally varies
+inverse df. No finite joint information matrix is claimed.
+
+## ST at SN (finite information away from symmetry)
+
+The existing direct-coordinate shape score at \(t=1/\nu=0\) is
+\[
+ (z^4-2z^2-1)/4 + (\phi(\alpha z)/\Phi(\alpha z))
+      \alpha z[1-(2+\alpha^2)z^2]/4 ,
+ \quad z=(x-m)/s .
+\]
+The previous SkewStudentNormalInformation.scoreMoments proves
+covariance information in (location, ordinary scale, slant,
+inverse df), positive definite for nonzero slant. At symmetry it
+loses rank. The new standardized extension is jointly C1 on an
+open neighborhood of every finite observation at inverse df zero.
+Compactness gives uniform gradient convergence on every compact
+slant/data rectangle. It is identified with the actual chart log
+density on \(0\le t\le1\), not just at the seam.
+
+Confinement is now proved under *skew-normal truth* on every closed
+finite inverse-df range \([0,T]\), \(T\ge1\), including the zero
+face. The reported fit with free df has \(\nu\ge1\), hence \(T=1\).
+Location/scale escapes are excluded by the existing Student closed
+chart normalizer and tail penalty, and a small-interval mass bound
+from the Gaussian density envelope. Slant escape to either half
+law is excluded by fixed wrong-tail blocks of positive probability,
+with a uniform CDF upper bound tending to zero in the wrong tail
+for all df (including infinity). On the resulting compact chart,
+every density distinct from truth has a strict square-root likelihood
+ratio gap: Student tails distinguish finite df, and direct SN
+identifiability distinguishes points on the normal seam. The
+existing Student compact density envelope dominates the ratio square.
+This proves uniform exclusion of the complement of every seam chart
+ball and actual consistency for competitive sequences with vanishing
+mean-likelihood slack.
+
+**Unclosed:** compact gradient convergence does not provide a
+uniform integrable off-seam score envelope on the negative CDF tail.
+Without it, relative remainder, expected second-order criterion and
+root-n tightness/one-sided quadratic comparison are not proved.
+At symmetry, location and slant remain collinear and a singular
+joint chart with inverse df is required. Thus this row is open despite
+completed confinement and the earlier nonzero-slant information.
+
+## Shared Poisson window machinery
+
+The unit-index Smith edge is proved for a positive continuous
+half-line density by its CDF derivative at zero. On fixed disjoint
+rescaled boxes the sample count probabilities tend to the actual
+independent increments of the vendored PaperLib canonical unit-rate
+Poisson process. The count on a fixed window is uniformly bounded
+in probability: its expectation is precisely n times the one-point
+mass and the latter converges after scaling. Compact sets of mark
+paths have compact finite Minkowski sums (adjoin zero to allow at
+most a bounded number of marks). Thus continuous compactly supported
+mark contributions form tight path laws on each compact parameter
+window. This is not a Gaussian increment bound.
+
+To apply the generic compact/window argmax theorem still requires
+identification of the full weak limit of the criterion, control of
+omitted bulk and tails, and a unique argmax (or justified set-valued
+selection limit). Gaussian uniqueness theorems by themselves do
+not apply to this compound-Poisson likelihood.
+
+
+## Checked theorem statements
+
+Statements copied from the new modules (proof bodies omitted). Namespace is Asymptotics.<module>. Lemmas quantifying window or mark assumptions are intermediate results only.
+
+### Complete GED estimator limit
+
+`Twopiece2HeldUniformLimit.lean`
+
+```lean
+theorem mle_limit (hσ : 0<σ)
+    (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω ℝ)
+    (hfit : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    let _ := isProbabilityMeasure_expMeasure (show (0:ℝ)<1 by norm_num)
+    TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)*log n/(m.estimate n w))
+      atTop id (fun _ ↦ P) (expMeasure 1)
+
+theorem inverse_shape_error (hσ : 0<σ)
+    (s : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    (m : EstimatorSequence Ω ℝ)
+    (hfit : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    TendstoInMeasure P (fun (n : ℕ) w ↦ (n:ℝ)*log n/(m.estimate n w)-(n:ℝ)*depth s n w)
+      atTop (fun _ ↦ 0)
+
+```
+
+### GED fixed finite shape exclusion
+
+`Twopiece2HeldUniformConfine.lean`
+
+```lean
+theorem competitive_finite_shape_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ σ : ℝ} (hσ : 0<σ) (M : ℝ)
+    (sample : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))) :
+    Tendsto (fun n : ℕ ↦ P {w | ∃ v∈Icc (1:ℝ) M,
+      0≤UnivariateML.Ged.logLik v (fun i : Fin n ↦ sample.obs i w) (μ,σ)+
+        (n:ℝ)*log (2*(sqrt 3*σ))}) atTop (𝓝 0)
+
+```
+
+### GED uniform relative peeling
+
+`Twopiece2HeldUniformPeel.lean`
+
+```lean
+theorem uniform_relative_lower {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ ρ : ℝ} (hρ : 0<ρ)
+    (sample : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) {n : ℕ} (hn : 0<n)
+    {B : ℝ} (hB : 0<B) :
+    P {w | ∃ v : ℝ, 1≤v ∧ v≤(n:ℝ)/B ∧
+      powerSum sample n v w < (n:ℝ)/(6*v)}≤ENNReal.ofReal (16/B)
+
+theorem large_window_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ σ : ℝ} (hσ : 0<σ)
+    (sample : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))) :
+    ∃ V≥1, ∀ B>0, ∀ n : ℕ, 0<n →
+      P {w | ∃ v : ℝ, V≤v ∧ v≤(n:ℝ)/B ∧
+        0≤UnivariateML.Ged.logLik v (fun i : Fin n ↦ sample.obs i w) (μ,σ)+
+          (n:ℝ)*log (2*(sqrt 3*σ))}≤ENNReal.ofReal (16/B)
+
+```
+
+### GED uniform window comparison
+
+`Twopiece2HeldUniformWindow.lean`
+
+```lean
+theorem competitive_window_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {a b μ σ : ℝ} (ha : 0<a) (hab : a≤b) (hσ : 0<σ)
+    (sample : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))) :
+    Tendsto (fun n : ℕ ↦ P {w | ∃ v : ℝ, (n:ℝ)/b≤v ∧ v≤(n:ℝ)/a ∧
+      0≤UnivariateML.Ged.logLik v (fun i : Fin n ↦ sample.obs i w) (μ,σ)+
+        (n:ℝ)*log (2*(sqrt 3*σ))}) atTop (𝓝 0)
+
+```
+
+### GED uniform sharp profile
+
+`Twopiece2HeldUniformSharp.lean`
+
+```lean
+theorem sharp_profile {r0 R M ε σ : ℝ} (hr0 : 0<r0) (hR : r0≤R)
+    (hM : 0<M) (hε : 0<ε) (hε1 : ε<1) (hσ : 0<σ) (μ : ℝ) :
+    ∀ᶠ n : ℕ in atTop, ∀ (x : Fin n → ℝ) (u v : ℝ),
+      r0≤(n:ℝ)*u → (n:ℝ)*u≤R →
+      (∀ i, |x i-μ|/(sqrt 3*σ)≤exp (-u)) →
+      (∃ i, |x i-μ|/(sqrt 3*σ)=exp (-u)) →
+      (∑ i,(|x i-μ|/(sqrt 3*σ))^(n:ℝ))≤M →
+      (n:ℝ)≤v →
+      (∀ z≥1, UnivariateML.Ged.logLik z x (μ,σ)≤UnivariateML.Ged.logLik v x (μ,σ)) →
+      (1-ε)*log n < v*u ∧ v*u < (1+ε)*log n
+
+```
+
+### GED/SGED uniform grid
+
+`Twopiece2UniformJoint.lean`
+
+```lean
+theorem displaced_width_laplace {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {m a b : ℝ} {τ l r d e : Fin k → ℝ}
+    (ha : 0<a) (hb : 0<b) (hτ : ∀ j, 0<τ j) (hl : ∀ j, 0≤l j) (hr : ∀ j, 0≤r j)
+    (sample : IIDSample P (uniformLaw (m-a) (m+b))) :
+    Tendsto (fun n : ℕ ↦ ∫ w, exp (-∑ i : Fin n,
+      markedLoss m a b n τ
+        (fun j ↦ l j*(1+d j/(n:ℝ))^(-(n:ℝ)/τ j))
+        (fun j ↦ r j*(1+e j/(n:ℝ))^(-(n:ℝ)/τ j)) (sample.obs i w)) ∂P)
+      atTop (𝓝 (exp (-(a/(a+b)*edgeExponent τ (fun j ↦ l j*exp (-d j/τ j))+
+        b/(a+b)*edgeExponent τ (fun j ↦ r j*exp (-e j/τ j))))))
+
+```
+
+### GED/SGED endpoint profile
+
+`Twopiece2UniformProfile.lean`
+
+```lean
+theorem unique_endpoint_profile {c a b τ A B : ℝ} (hc : 0<c)
+    (ha : 0<a) (hb : 0<b) (hτ : 0<τ) (hA : 0<A) (hB : 0<B) :
+    ∃ q : ℝ×ℝ, IsMaxOn (fun p : ℝ×ℝ ↦
+      side c a τ A p.1+side c b τ B p.2) univ q ∧
+      ∀ p : ℝ×ℝ, IsMaxOn (fun r : ℝ×ℝ ↦
+        side c a τ A r.1+side c b τ B r.2) univ p → p=q
+
+```
+
+### SGED, SSTD/SNORM crossing and SN/ST normal selection
+
+`Twopiece2HalfJoint.lean`
+
+```lean
+theorem ged_crossing_joint {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {v b D : ℝ} (hv : 0<v) (hb : 0<b) (hD : 0<D)
+    (sample : IIDSample P (SgedHalfFaceExperiment.halfLaw v b))
+    {k : ℕ} {a d l : Fin k → ℝ} (ha : ∀ j, 0<a j) (hd : ∀ j, d j≤D) (hl : ∀ j, 0≤l j) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (-∑ i : Fin n,cost v a d l ((n:ℝ)*sample.obs i w)) ∂P)
+      atTop (𝓝 (exp (-(SgedHalfFaceExperiment.peak v b*(∫ u in Ioo (0:ℝ) D,
+        1-exp (-cost v a d l u))))))
+
+theorem student_crossing_joint {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {t b D : ℝ} (ht : t∈Icc (0:ℝ) 1) (hb : 0<b)
+    (sample : IIDSample P (halfStudentLaw t b))
+    {k : ℕ} {a d l : Fin k → ℝ} (hd : ∀ j, d j≤D) (hl : ∀ j, 0≤l j) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (-∑ i : Fin n,studentCost t a d l ((n:ℝ)*sample.obs i w)) ∂P)
+      atTop (𝓝 (exp (-(halfStudentDensity t b 0*(∫ u in Ioo (0:ℝ) D,
+        1-exp (-studentCost t a d l u))))))
+
+theorem half_normal_selection {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {b a : ℝ} (hb : 0<b) (ha : 0<a) (d : ℝ)
+    (sample : IIDSample P (halfStudentLaw 0 b)) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (∑ i : Fin n,log (Φ (((n:ℝ)*sample.obs i w-d)/a))) ∂P)
+      atTop (𝓝 (exp (-(halfStudentDensity 0 b 0*(∫ u in Ioi (0:ℝ),1-Φ ((u-d)/a))))))
+
+```
+
+### ST at SN local seam
+
+`Twopiece2NormalSeam.lean`
+
+```lean
+theorem compact_gradient {K : Set (ℝ × ℝ)} (hK : IsCompact K) (ε : ℝ) (hε : 0<ε) :
+    ∀ᶠ t : ℝ in 𝓝 0, ∀ y∈K, (t,y)∈domain ∧
+      ‖fderiv ℝ extension (t,y)-fderiv ℝ extension (0,y)‖<ε
+
+theorem log_chart_eq (m η a x t : ℝ) (ht : t∈Icc (0:ℝ) 1)
+    (hq : (t,(a,(x-m)*exp (-η)))∈domain) :
+    SkewStudentCDF.chartLog x (shapeChart m η a t) =
+      -η+extension (t,(a,(x-m)*exp (-η)))
+
+```
+
+### ST at SN confinement
+
+`Twopiece2NormalConfine.lean`
+
+```lean
+theorem competitive_consistent (T : ℝ) (hT : 1≤T) {p : N} (hp : p∈directDomain)
+    (sample : IIDSample P (SkewNormalInterior.law p)) (m : EstimatorSequence Ω Chart)
+    (slack : ℕ→Ω→ℝ) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hfit : Tendsto (fun n ↦ P {w | ¬ (m.estimate n w∈chartDomain T ∧
+      meanGap sample chartLog (truth p) n w (m.estimate n w)≤slack n w)}) atTop (𝓝 0)) :
+    Consistent P m.estimate (truth p)
+
+theorem excludes_outside_ball (T : ℝ) (hT : 1≤T) {p : N} (hp : p∈directDomain)
+    (sample : IIDSample P (SkewNormalInterior.law p)) {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (meanGap sample chartLog (truth p))
+      (chartDomain T \ Metric.ball (truth p) r) δ
+
+```
+
+### Shared Poisson windows
+
+`Twopiece2PoissonWindows.lean`
+
+```lean
+theorem grid_counts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    {c : ℝ} (h : Edge.EdgeLaw ν c 1) (sample : IIDSample P ν)
+    {r : ℕ} (t : Fin (r+1) → ℝ≥0) (ht : Monotone t) (k : Fin r → ℕ) :
+    Tendsto (fun n ↦ P.real {w | ∀ j : Fin r, ((Finset.range n).filter
+      (fun i ↦ sample.obs i w∈Ioc ((t j.castSucc:ℝ)/(c*n)) ((t j.succ:ℝ)/(c*n)))).card=k j})
+      atTop (𝓝 (stdExpSpace.real {w | ∀ j : Fin r,
+        stdPoissonProcess (t j.succ) w-stdPoissonProcess (t j.castSucc) w=k j}))
+
+theorem edge_mark_path_tight {ν : Measure ℝ} [IsProbabilityMeasure ν] {c : ℝ}
+    (h : Edge.EdgeLaw ν c 1) (sample : IIDSample P ν) {D : ℝ} (hD : 0≤D)
+    (mark : ℝ → C(T,ℝ)) (hm : Measurable mark) (hc : ContinuousOn mark (Icc 0 D))
+    (hz : ∀ u>D, mark u=0) :
+    IsTightMeasureSet (range (fun n : ℕ ↦ P.map (fun w ↦
+      ∑ i∈Finset.range n,mark (Edge.scale c 1 n*sample.obs i w))))
+
+```
+
+## Validation
+
+Iterating Lean checks were run serially through the required CPU wrapper, nice -n 10, LEAN_NUM_THREADS=1 and 1200-second timeout. For the newly created dependency chain, temporary concatenated source checks under /tmp avoided an early umbrella build. The final integrated build checks actual separate modules.
+
+| Check | Wall s | Peak RSS KiB | Exit |
+|---|---:|---:|---:|
+| Twopiece2NormalSeam | 3.39 | 1862296 | 0 |
+| Twopiece2NormalConfine | 12.96 | 2233192 | 0 |
+| Twopiece2UniformJoint | 3.11 | 1879348 | 0 |
+| Twopiece2UniformProfile | 2.35 | 1834836 | 0 |
+| Twopiece2HalfJoint | 3.43 | 1941048 | 0 |
+| Twopiece2PoissonWindows | 3.3 | 1925148 | 0 |
+| Twopiece2HeldUniformConfine (population/exclusion) | 2.55 | 2109796 | 0 |
+| Twopiece2HeldUniformWindow | 7.06 | 2121284 | 0 |
+| Twopiece2HeldUniformPeel | 4.02 | 2152052 | 0 |
+| Twopiece2HeldUniformQuadratic | 2.57 | 1846352 | 0 |
+| HeldUniformRate dependency chain (temporary) | 5.52 | 2203360 | 0 |
+| HeldUniformDepth dependency chain (temporary) | 3.85 | 2183752 | 0 |
+| HeldUniformLimit complete dependency chain (temporary) | 16.09 | 2342920 | 0 |
+
+The vendored hasLaw_sub_stdPoissonProcess and indepFun_stdPoissonProcess_increments, the new grid_counts, and the complete held GED mle_limit report only propext, Classical.choice and Quot.sound on successful direct checks.
+
+Final integrated build: **Build completed successfully (11,180 jobs)**,
+exit 0, wall 380.45 s, peak RSS 1,970,392 KiB (GNU time on lake
+and its children). The initial cache did not contain the newly merged
+upstream Rateup/SupportEdge modules, so the integration also built
+missing library modules. All 14 new modules were built individually
+as part of the aggregate, including the held-GED dependency chain.
+The aggregate reported the same axiom audits for grid_counts and
+mle_limit. No Mathlib rebuild, cache update, or package build was
+requested.
+
+The umbrella was restored by a shell exit trap. The explicit
+git diff --exit-code dev/lean/Asymptotics.lean returned zero.
+At the first-pass validation, only the 14 new Lean files and this report remained untracked; these were subsequently integrated by the coordinator before the continuation.
+All new modules are smaller than 1500 lines (total 3165 lines).
+The final sources contain no sorry, admit, axiom or native_decide
+declarations. No commit or board edits were made.
+
+Integrated per-module build timings (from Lake; these do not
+individually report memory): HalfJoint 3.3 s; HeldUniformConfine
+2.0 s; HeldUniformPeel 3.8 s; HeldUniformQuadratic 2.5 s;
+HeldUniformWindow 6.4 s; NormalConfine 18 s; NormalSeam 2.8 s;
+HeldUniformDepth 2.8 s; HeldUniformRate 1.7 s; HeldUniformSharp
+12 s; HeldUniformLimit 2.1 s; UniformJoint 2.5 s; UniformProfile
+1.7 s; PoissonWindows 2.2 s.
+
+### Continuation validation (fixed-SD, free-location GED)
+
+All nine additional modules were checked in dependency order, using
+`/tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1` and
+the prescribed Lean executable. The independent geometry and bound
+checks, the deterministic joint-window comparison, and the final
+estimator theorem all exited zero. The dependency builds completed
+successfully (8,209 and 8,205 jobs respectively). The final individual
+check of Twopiece2MovingUniformLimit exited zero and printed its
+axiom audit without sorryAx.
+
+**Final integrated build: Build completed successfully (11,254 jobs).**
+Exit status 0, wall time 147.83 s, maximum resident set size
+2,056,404 KiB (GNU time for the lake command). The command used
+run4, nice 10, LEAN_NUM_THREADS=1 and a 1,200-second timeout.
+All 23 TASK-682 modules (14 first-pass and nine continuation)
+were temporarily imported in the Asymptotics umbrella. The final
+build reported 2.3 s for MovingUniformRate, 2.5 s for
+MovingUniformLimit and 1.9 s for the umbrella; additional modules
+whose dependency builds were already up-to-date were replayed.
+The theorem audit again printed only propext, Classical.choice
+and Quot.sound for both complete GED limits. No axioms or
+placeholder declarations were added. Continuation sources are
+1,445 lines in total, the largest module 302 lines.
+The umbrella was restored byte-for-byte by the exit trap;
+`git diff --exit-code dev/lean/Asymptotics.lean` returned zero.
+There were no git-writing commands or board changes in this
+continuation.
+
+The remaining 45 rows are not closed by the two held-SD results.
+In particular, the free-width uniform chart does not have the
+quadratic gain used above, the half-family constraints do not
+reduce to the midpoint geometry, and the ST normal-seam
+compact C1 bound still lacks an integrable observation-tail
+bound. The precise per-family missing arguments are recorded
+above; they are mathematical proof obligations rather than
+failed build tests. A green build must not be interpreted as
+completing those estimator-limit rows.
+
+## Final coverage ledger
+
+The status column distinguishes complete results from intermediate proofs. Open means the estimator-limit obligation is not established, not incompatible.
+
+| Family | Regime | Point | Status | Theorem or outstanding route |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | open | displaced_width_laplace; endpoint profile only |
+| ged | mean | unif [atlas limit 2] | open | displaced_width_laplace; endpoint profile only |
+| ged | mean+sd | unif [atlas limit 2] | lean | Twopiece2HeldUniformLimit.mle_limit |
+| ged | sd | unif [atlas limit 2] | lean | Twopiece2MovingUniformLimit.mle_limit |
+| sged | all free | unif [atlas limit 25] | open | displaced_width_laplace; endpoint profile only |
+| sged | all free | right translated half-GED [atlas limit 26] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | all free | left translated half-GED [atlas limit 27] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | unif [atlas limit 1] | open | displaced_width_laplace; endpoint profile only |
+| sged | mean | right translated half-family [atlas limit 2] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | left translated half-family [atlas limit 3] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+xi | unif [atlas limit 17] | open | displaced_width_laplace; endpoint profile only |
+| sged | nu | right translated half-family [atlas limit 7] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu | left translated half-family [atlas limit 8] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | right translated half-family [atlas limit 5] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | left translated half-family [atlas limit 6] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | xi | unif [atlas limit 10] | open | displaced_width_laplace; endpoint profile only |
+| sn | all free | hnorm [atlas limit 1] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| sn | all free | reflected translated half-normal [atlas limit 2] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| snorm | all free | hnorm [atlas limit 2] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | hnorm [atlas limit 56] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | translated half-t [atlas limit 58] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | hnorm [atlas limit 1] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | ht [atlas limit 11] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu | ht [atlas limit 33] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | hnorm [atlas limit 5] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | ht [atlas limit 29] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu | ht [atlas limit 20] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu+sd | ht [atlas limit 39] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | hnorm [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | ht [atlas limit 16] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| st | all free | sn [atlas limit 1] | open | competitive_consistent; compact_gradient; joint remainder and symmetry |
+| st | all free | ht [atlas limit 2] | open | ST selection tail and joint argmax outstanding |
+| st | all free | reflected half-t [atlas limit 3] | open | ST selection tail and joint argmax outstanding |
+| st | all free | hnorm [atlas limit 4] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| st | all free | reflected half-normal [atlas limit 5] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+
+**Total: 2 lean, 45 open, 0 rate-only, 0 incompatible.** No previously closed or parallel-task coverage credited.
