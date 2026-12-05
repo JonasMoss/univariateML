@@ -347,6 +347,8 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.TwoPieceStudentNormalInformation
+public import Asymptotics.Families.TwoPieceStudentNormalLocal
 public import Asymptotics.Families.CuspChaining
 public import Asymptotics.Families.CuspCriticalEquivalent
 public import Asymptotics.Families.CuspCriticalFamilies
