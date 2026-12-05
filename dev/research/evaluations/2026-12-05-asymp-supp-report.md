@@ -2188,3 +2188,275 @@ umbrella was restored and its git diff is empty. All new modules
 are under 1500 lines. No proof escapes, Mathlib rebuild, cache
 update, board edit, coverage edit or commit. This checkpoint
 does not certify the remaining unresolved rows as impossible.
+
+
+## Sixth continuation (2026-12-05)
+
+### Triangle: held collision selection (rows 120 and 127)
+
+The remaining two held-endpoint collision experiments now have actual
+joint estimator limits. Reuse the whole-domain reciprocal-density
+confinement and the critical endpoint linearization from the earlier
+triangle modules. The mode is tight at rate n by the held-collision
+profile, and the opposite fitted endpoint converges at rate
+sqrt(n log n). The finite Poisson profile comparison is made with
+the fitted width, not with the true width substituted into the
+likelihood: on bounded point-count and mode windows the local
+profile is uniformly continuous in that width. A strict unique
+limiting winner and count matching on a refining mesh transfer the
+actual selection. Mixed count/critical-score convergence gives
+independence. Reflection of the actual restricted fit proves the
+left collision as well.
+
+The physical endpoint variance is (b-a)^2 at the critical rate.
+The physical mode output is the negative fixed-face Poisson winner
+when b is held and its reflection when a is held. No regular
+information matrix is claimed for the mode; its limit is not
+Gaussian. The inherited nuisance escape envelope excludes vanishing
+and diverging widths; the local comparison handles the collision
+itself rather than assuming a smooth likelihood there.
+
+Statements (TriangHeldCollisionSelection):
+
+```lean
+theorem heldCollision_joint_limit [IsProbabilityMeasure P] {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : HeldCollisionFits s m) :
+    letI := poissonLaw_probability 1
+    let F := (poissonLaw 1).map (fixedFacePoissonOutput (b-a))
+    letI := (Measure.isProbabilityMeasure_map_iff (fixedFacePoissonOutput_measurable (b-a)).aemeasurable).mpr
+      (poissonLaw_probability 1)
+    TendstoInDistribution (fun n ω ↦ (rate n*((m.estimate n ω).1-a),
+      fixedFaceFitOutput b n (m.estimate n ω))) atTop id (fun _ ↦ P)
+      ((gaussianReal 0 ((b-a)^2).toNNReal).prod F)
+```
+
+```lean
+theorem heldLeftCollision_joint_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,a))) (m : EstimatorSequence Ω Param) (hm : HeldLeftCollisionFits s m) :
+    let := poissonLaw_probability 1
+    let F := (poissonLaw 1).map (fun η ↦ -fixedFacePoissonOutput (b-a) η)
+    let := (Measure.isProbabilityMeasure_map_iff
+      ((fixedFacePoissonOutput_measurable (b-a)).neg.aemeasurable)).mpr (poissonLaw_probability 1)
+    TendstoInDistribution (fun n ω ↦ (rate n*((m.estimate n ω).2.1-b),
+      (n:ℝ)*((m.estimate n ω).2.2-a))) atTop id (fun _ ↦ P)
+        ((gaussianReal 0 ((b-a)^2).toNNReal).prod F)
+```
+
+### GPD: held scale, regular stratum (row 47)
+
+The actual finite-sample threshold is the sample minimum by the
+existence-library profile. The centered shape optimization is
+therefore on excesses above a random minimum, including the excess
+zero. The existence-library single-crossing bracket excludes
+competing shape maxima without an additional assumed consistency
+or local oracle hypothesis. Three arguments are needed:
+
+* Positive shape: the mixed data/shape derivative is
+  (y-sigma)/(sigma+xi*y)^2, uniformly bounded on a positive
+  shape neighborhood. The score shift is O(n minimum), negligible
+  at the root-n scale. Uniform observed curvature convergence
+  uses an integrable logarithmic envelope; the signed bracket
+  with the resulting random score forces the actual maximizer.
+* At zero: the exponential seam polynomial likelihood expansion
+  is controlled by an empirical fifth-moment envelope, the
+  fourth moment gives support clearance, and shifts of the
+  minimum have negligible effect on the score and curvature.
+* Negative regular shape: in the unit-width power-beta experiment
+  alpha=-1/xi>2, the absolute endpoint is compared on the
+  chart (b,alpha*b). The upper log majorant equals the likelihood
+  on the regular clearance event. The centered contrast subtracts
+  the singular edge-distance terms explicitly, with shift
+  O(n*minimum*|b-1|) controlled by the inverse-distance moment.
+  The finite profile bracket again localizes the actual root.
+  The difference between absolute endpoint width and relative
+  fitted width is negligible at root-n rate.
+
+All three use the mixed jump/influence limit. The reported
+shape information is J=2/((1+xi)(1+2xi)), including J=2 at zero.
+The threshold rate is n, with Exp(1/sigma) limit independent of
+the Gaussian shape limit of variance J^{-1}. At negative shape
+the normalized variance is (alpha-1)(alpha-2)/(2 alpha^2).
+As for the earlier held-scale critical/fractional rows, the
+seam and negative statements are in normalized experiments:
+translation restores the true threshold, multiplication by sigma
+at zero or by -sigma/xi on the negative branch restores the physical
+threshold units; shape is unchanged. The negative theorem expresses
+the shape scaling in the limit map. No separate arbitrary-scale
+equivariance wrapper is asserted in these modules.
+
+```lean
+theorem heldScalePositive_centered_joint {β ξ : ℝ} (hβ : 0<β) (hξ : 0<ξ)
+    (s : IIDSample P (pareto2Law 0 β (1/ξ))) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (ξ*β) M X) :
+    let := isProbabilityMeasure_expMeasure (div_pos (one_div_pos.mpr hξ) hβ)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,rootNError X.estimate ξ n ω))
+      atTop id (fun _ ↦ P)
+      ((expMeasure ((1/ξ)/β)).prod (gaussianReal 0 ((centeredRegularInfo ξ)⁻¹).toNNReal))
+```
+
+```lean
+theorem seamUnit_centered_joint (s : IIDSample P (expMeasure 1)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s 1 M X) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : (0:ℝ)<1)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,rootNError X.estimate 0 n ω))
+      atTop id (fun _ ↦ P) ((expMeasure 1).prod (gaussianReal 0 ((1/2:ℝ).toNNReal)))
+```
+
+```lean
+theorem heldScaleNegative_centered_joint {α : ℝ} (hα : 2<α)
+    (s : IIDSample P (powerBetaLaw α)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/α) M X) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,Real.sqrt n*(X.estimate n ω+1/α)))
+      atTop (fun z : ℝ×ℝ ↦ (z.1,z.2/α)) (fun _ ↦ P) ((expMeasure α).prod (gaussianReal 0 ((heldScaleWidthInfo α)⁻¹).toNNReal))
+```
+
+### Tukey lambda: bounded truth and varying fitted shape
+
+TukeyBoundedCap proves genuine whole-fit-domain confinement for
+0<lambda_truth<1 and the existence-library cap -1<=lambda_fit<=1.
+This addresses a missing global component of the critical and
+fractional rows; it does not establish their local estimator laws.
+The all-free fit in the jump branch beyond this cap is not covered.
+
+The proof uses the nuisance radial bound uniform over the fitted
+shape cap, then a compact nuisance box. It excludes scale collapse,
+scale divergence and location escape in one uniform envelope.
+Identification on the compact box is via quantile equality and
+midpoint derivative invariants. Strict separation follows by the
+Hellinger ratio bound (integral of sqrt(f_truth*f_candidate)<1
+away from truth); its neighborhood suprema are controlled by an
+integrable majorant on the bounded true support. At lambda_fit=1
+the density is discontinuous at the endpoints: an enlarged-support
+envelope is used instead of asserting joint density continuity there.
+The truth entropy is controlled by continuity of f log f at zero.
+Thus a truth-competitive fitted sequence is consistent even when
+it is fitted over the full varying-shape cap. The competition
+hypothesis is a finite-sample fitting condition, not an assumed
+localization or asymptotic claim.
+
+```lean
+theorem boundedTruth_nuisance_excludes {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1)
+    (sample : IIDSample P (law p)) :
+    ∃ M H : ℝ,0≤M ∧ 0≤H ∧
+      Excludes P (extendedMeanGap sample (boundedTruthLog p) logE)
+        (fitDomain \ {q | |q 0|≤M ∧ |Real.log (q 1)|≤H}) (1/2)
+```
+
+```lean
+theorem boundedTruth_excludes_outside_ball {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1) (sample : IIDSample P (law p))
+    {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (extendedMeanGap sample (boundedTruthLog p) logE)
+      (fitDomain \ Metric.ball p r) δ
+```
+
+```lean
+theorem boundedTruth_consistency {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : BoundedTruthCompetitive sample m) : Consistent P m.estimate p
+```
+
+### Tukey lambda: held-scale location contact selection (row 110)
+
+TukeyHeldScaleSmoothContact proves closed-support slope continuity
+for lambda>2 and a finite Lipschitz bound for lambda>=3, by bounding
+the derivative in quantile coordinates on the compact unit interval.
+The deterministic sign theorem below shows that an actual global
+fit must equal the right (left) contact when the true bulk location
+score exceeds the positive (negative) maximum shift correction over
+the exact feasible interval. It requires no likelihood convexity.
+The Lipschitz constant hypothesis is supplied by the preceding
+proved bound. This is a selection component, not a joint limiting
+selection theorem: a nondegenerate centered score CLT jointly with
+both jump extrema, and transfer of its sign, are still required.
+The range 2<lambda<3 needs a weaker modulus or integrated bound;
+1<lambda<2 has a singular contact score with the variance transition
+at 3/2 and cannot be covered by this Lipschitz argument. The exact
+uniform aliases remain as in the earlier ledger.
+
+```lean
+theorem jumpClampedSlope_lipschitz {l : ℝ} (hl : 3≤l) :
+    ∃ C≥0,∀ x∈Icc (-1/l) (1/l),∀ y∈Icc (-1/l) (1/l),
+      |jumpClampedSlope (by linarith : 0<l) x-jumpClampedSlope (by linarith : 0<l) y|≤C*|x-y|
+```
+
+```lean
+theorem heldScale_smooth_contact_of_sign {l C : ℝ} (hl : 3≤l) (hC : 0≤C)
+    (hLip : ∀ x∈Icc (-1/l) (1/l),∀ y∈Icc (-1/l) (1/l),
+      |jumpClampedSlope (by linarith : 0<l) x-jumpClampedSlope (by linarith : 0<l) y|≤C*|x-y|)
+    (sample : IIDSample P (boundedQuantileLaw 0 1 l)) {n : ℕ} (hn : 0<n) (ω : Ω)
+    (hx : ∀ i : Fin n,sample.obs i ω∈Icc (-1/l) (1/l))
+    (v : ℝ) (p : Fin n→ℝ)
+    (hp : (v,p)∈heldScaleGraph (fun i ↦ sample.obs i ω) l 1)
+    (hm : ∀ (t : ℝ) (q : Fin n→ℝ), (t,q)∈heldScaleGraph (fun i ↦ sample.obs i ω) l 1 →
+      graphLikelihood l 1 (t,q)≤graphLikelihood l 1 (v,p)) :
+    let A := sampleMax sample n ω-1/l
+    let B := sampleMin sample n ω+1/l
+    let S := ∑ i : Fin n,jumpLocationScore (by linarith : 0<l) (sample.obs i ω)
+    (C*(n:ℝ)*max |A| |B|<S → v=B) ∧
+      (S< -(C*(n:ℝ)*max |A| |B|) → v=A)
+```
+
+### Sixth-continuation ledger
+
+Indices refer to the original 129-row ledger. All unchanged rows
+retain their prior classification; no credit is taken for parallel
+jobs.
+
+| Rows | Family / regime / point | Disposition |
+|---|---|---|
+| 47 | gpd / sigma / regular | **Closed** in normalized experiments, actual random-minimum centered estimator joint laws in positive, zero and negative regular strata |
+| 120 | triang / a / c=a | **Closed**, reflected actual held-collision joint law |
+| 127 | triang / b / c=b | **Closed**, actual joint Poisson selection and critical endpoint Gaussian |
+| 110 | tlambda / lambda+sigma / jump branch | Partial, explicit smooth large-shape contact sign criterion; stochastic comparison and other shape ranges still open |
+| 99–100, 102–103, 105–106, 108–109, 111–112, 114–115 | tlambda / critical and fractional points | Partial, now varying-shape bounded-truth confinement and consistency; joint endpoint score process, local contrast and actual rate localization still missing |
+
+All other triangle rows retain their closed classifications.
+CMB 8–13 and dunif 21–23 were already closed. The inherited open
+groups bhatt 3–6 (uniform: simultaneous endpoint/shape escape
+competition), dblpareto 15–18 (one-sided Pareto leakage and
+threshold optimization), emg 26 (translated exponential jump
+layer), ht 53–55 (nuisance threshold and half-normal boundary),
+and nig 60–67 (Cauchy/skew-Cauchy and oriented Levy boundary)
+remain unresolved. No new family-specific escape envelopes or
+actual estimator limits were obtained for those groups in this
+continuation. These are outstanding mathematical obligations,
+not proofs of impossibility. TASK-681 rows 27–35, 56, 58–59,
+68–69 and 117–118 and TASK-678 two-piece half-family rows were
+left untouched.
+
+Original-universe accounting: **49 closed, 3 nonexistence,
+3 incompatible, 33 partial, 41 open** (129 total).
+The remaining local-limit and boundary-profile obligations are not
+certified by this checkpoint.
+
+### Verification
+
+Serial direct checks with 1200-second timeout, /tmp/umvl-cpu/run,
+nice -n 10, LEAN_NUM_THREADS=1:
+
+| Module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| TriangHeldCollisionSelection | 7.14 | 2284276 |
+| GPDHeldScaleRegularShift | 10.42 | 2297128 |
+| GPDHeldScaleSeamShift | 10.79 | 2298176 |
+| GPDHeldScaleNegativeShift | 10.13 | 2365244 |
+| TukeyBoundedCap | 8.89 | 2307848 |
+| TukeyHeldScaleSmoothContact | 7.67 | 2161560 |
+
+All six direct checks exited 0.
+
+Final integrated check:
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed:** 10594 jobs, status 0, 18.67 s wall, 1,915,348 KiB
+peak RSS. The first five-continuation-import restoration attempt
+appended imports after the module section and failed at the umbrella
+parser; the successful run inserted all six new imports before the
+public section. The original umbrella was restored, and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed. Each new
+module is under 1500 lines, with no proof escapes. No Mathlib rebuild,
+cache update, board edit, coverage edit or commit was performed.
