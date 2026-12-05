@@ -347,6 +347,16 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.NIGBoundaryBessel
+public import Asymptotics.Families.NIGBoundaryBesselSecond
+public import Asymptotics.Families.NIGBoundaryCauchy
+public import Asymptotics.Families.NIGBoundaryConfinement
+public import Asymptotics.Families.NIGBoundaryHeldChart
+public import Asymptotics.Families.NIGBoundaryIGSeam
+public import Asymptotics.Families.NIGBoundaryNormalInformation
+public import Asymptotics.Families.NIGBoundaryNormalSeam
+public import Asymptotics.Families.NIGBoundaryProfiles
+public import Asymptotics.Families.NIGBoundaryRateTransfer
 public import Asymptotics.Families.Twopiece4ExponentialRace
 public import Asymptotics.Families.Twopiece4GedGlobalPoisson
 public import Asymptotics.Families.Twopiece4GedHeldArgmax
