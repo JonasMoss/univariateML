@@ -7,7 +7,7 @@ formalization report, not a claim of completion of the coverage map.
 
 The literal CSV filter (`local_type = face-finite-information`,
 `status = none`, excluding sstd/gb2/fpareto/pareto4) returns **28** rows,
-not 29. The following table enumerates all of them. Nine previously open rows are closed, with consistency, cone limit
+not 29. The following table enumerates all of them. Sixteen previously open rows are closed, with consistency, cone limit
 and profiled likelihood-ratio chi-bar-square law.
 Two PIG rows ask for a theorem that is false at the stated truth; the
 actual atom result is formalized. One LST row is misclassified (the
@@ -20,29 +20,29 @@ rows need a lattice-cone rather than the present convex-domain theorem.
 | gompertz | a | exp [atlas limit 2] | **Closed** in physical growth coordinate |
 | sgomp | all free | eta=0 (boundary member) | **Closed** in physical (b, eta) chart |
 | sgomp | b | eta=0 (boundary member) | **Closed** in physical shape coordinate |
-| pig | all free | pois [atlas limit 1] | Open |
-| pig | mean | pois [atlas limit 1] | Open |
+| pig | all free | pois [atlas limit 1] | **Closed** in two-cell (d,u) mass chart |
+| pig | mean | pois [atlas limit 1] | **Closed** in held-mean deficit chart |
 | pig | all free | shape=0 (boundary member) | Obstructed: atom, mean unidentified; exact counterexample proved |
 | pig | mean | shape=0 (boundary member) | Obstructed: deterministic MLE/LR; exact theorem proved |
-| cmp | all free | nu=0 (boundary member) | Open; geometric score covariance and rank verified |
-| cmp | lambda | nu=0 (boundary member) | Open; geometric score covariance and rank verified |
-| cmb | nu | cmp [atlas limit 1] | Open; actual size lattice, nonconvexity proved |
-| bnbinom | all free | nbinom [atlas limit 1] | Open; quotient label symmetry |
+| cmp | all free | nu=0 (boundary member) | **Closed** in (log lambda, nu) chart |
+| cmp | lambda | nu=0 (boundary member) | **Closed** in held-rate dispersion chart |
+| cmb | nu | cmp [atlas limit 1] | Obstructed as smooth half-space chart; connected-collar impossibility proved |
+| bnbinom | all free | nbinom [atlas limit 1] | Partial: ordered-chart consistency proved; local limit open |
 | bnbinom | beta | nbinom [atlas limit 1] | Open |
-| bnbinom | size | nbinom [atlas limit 1] | Open |
+| bnbinom | size | nbinom [atlas limit 1] | Partial: held-size consistency proved; local limit open |
 | burr | shape2 | weibull [atlas limit 2] | **Closed** in powered Lomax seam chart |
-| invburr | all free | invweibull [atlas limit 3] | Open |
+| invburr | all free | invweibull [atlas limit 3] | Partial: exact seam chart and conditional local limit proved |
 | invburr | shape2 | invweibull [atlas limit 2] | **Closed** by reciprocal powered-data transfer |
 | trgamma | all free | lnorm [atlas limit 3] | **Closed** in positive Prentice chart |
 | invtrgamma | all free | lnorm [atlas limit 3] | **Closed** in reflected-log Prentice chart |
-| frechet | all free | gumbel [atlas limit 3] | Open |
+| frechet | all free | gumbel [atlas limit 3] | **Closed** in standardized GEV chart |
 | expweibull | all free | invweibull [atlas limit 4] | Open |
 | st | all free | sn [atlas limit 1] | Open away from symmetry; singular at symmetry |
-| lst | all free | df=1 fitter restriction (Cauchy) | Open |
+| lst | all free | df=1 fitter restriction (Cauchy) | **Closed** in location/log ordinary scale/inverse df chart |
 | lst | mu | df=1 fitter restriction (Cauchy) | Misclassified: held mu exempts lower bound |
-| lst | sigma | df=1 fitter restriction (Cauchy) | Open |
+| lst | sigma | df=1 fitter restriction (Cauchy) | **Closed** in location/inverse df chart |
 | std | mean | t2 in ordinary scale (nu down to 2) | **Closed** in log ordinary scale / inverse df chart |
-| bbinom | alpha | negative-binomial growing-size face | Open; actual size lattice, nonconvexity proved |
+| bbinom | alpha | negative-binomial growing-size face | Obstructed as smooth half-space chart; connected-collar impossibility proved |
 | nig | all free | translated or reflected inverse Gaussian [atlas limit 3] | Open |
 
 ## New formal results
@@ -351,14 +351,32 @@ Use t=1/shape with mean μ. For the Poisson truth the formal seam score
 is `μ/2 ((X-μ)²-X)`, from the mixing variance μ³/shape;
 the mean score is `(X-μ)/μ`. These are orthogonal and the information
 in (μ,t) is diag(1/μ, μ⁴/2); holding μ drops its first entry.
-The competing escapes are the mean-zero atom and infinite-mean
-Poisson–Levy limit. The analytic compact profile excludes the latter
-for free mean and the finite-prefix mass arguments of `PIGRegular`
-give an approach to global separation. But its inverse-mass recovery
-and derivative bounds assume finite positive shape; a recovery
-including t=0 and a uniform near-zero envelope for Bessel
-polynomial derivatives remain to prove. The interior proof does not
-by itself yield a limit at the Poisson face.
+The continuation uses an alternative smooth chart:
+`d=-log p(0)`, `u=p(1)/p(0)`, with the physical fitted domain
+`d>0, d/2<u≤d`; the Poisson face is `u=d`.
+The Bessel argument is `t=2(d-u)/d²`. The interior map is
+`shape=u/t, mean=u/(1-d*t)`; the inverse from the physical
+parameters is exactly verified. The first two mass cells
+recover the chart via a continuous inverse, including at the
+Poisson truth. Consequently all distant competitors (including
+mean-zero, infinite-mean, and finite-parameter escapes) have
+uniform finite-prefix population separation. The exact Bessel
+polynomial coefficients give bounds for its first and second
+derivative ratios, at most c and c², where c=k(k-1)/2.
+The logarithm is continued to negative argument by its C²
+Taylor polynomial c t-c t²/2; this is only a differentiable
+extension, not a negative-shape density. Its Hessian has a
+fourth-degree polynomial envelope under Poisson truth.
+The (d,u)-score is the linear pullback of the existing two-coordinate
+Poisson score, with the transformation sending h to
+(2 h_d-h_u, 2(h_d-h_u)/μ²). Thus the information quadratic is
+`(2 h_d-h_u)²/μ + 2(h_d-h_u)²/μ²`; the expected Hessian is
+proved to be its negative. The held-mean chart uses r=μ-d,
+with u=μ(μ-r)/(μ+r), argument 2r/(μ²-r²), fit domain 0≤r<μ.
+The score variance and negative expected Hessian are 2/μ²,
+consistent with the inverse-shape formula above under the
+smooth chart derivative. Both projected limits and profiled
+LR laws are formally proved.
 
 At shape zero, the zero-cell mass is
 exp(shape/μ - sqrt(2 shape+(shape/μ)²)). Thus the nonzero leakage is
@@ -377,10 +395,21 @@ coordinate. A collar with η≤η0/2<0 and ν≥0 gives the summable
 envelopes exp(η0 k/2) times any fixed power of k and log(k!).
 The open ambient-domain exponential-family theorem does not apply
 because a negative ν has an infinite partition at every finite η.
-One-sided normalized partition derivative and uniform expansion
-are needed. Finite-prefix mass separation (ratios at 0,1,2 recover
-both coordinates) can avoid analyzing each atom escape separately.
-The new module verifies normalization, geometric mass, tilted polynomial moment integrability, centered score covariance and positive rank. The uniform one-sided partition expansion and full-domain consistency/LR proofs remain open.
+The new `CMPGeometricExpansion` module instead gives a one-sided cubic
+Taylor bound, using the geometric tilted moments. For a feasible
+increment v, the statistic projection is bounded in magnitude by
+`2 k² ‖v‖` and above by `k ‖v‖`. Thus the exponential Taylor
+remainder is dominated by `8 k⁶ exp(r k) ‖v‖³`. Integration yields
+the partition ratio expansion, then the log expansion with covariance
+Hessian. The domain is convex, including the geometric face,
+and the log partition convex by Jensen and normalization. Constrained
+convex comparison provides global localization (all distant
+competitors, including atom/escape paths), without a separate escape
+analysis. The uniform local expansion is deterministic after subtracting
+the random linear score. The held-rate theorem uses an isometric
+coordinate inclusion, restricted score covariance, and one-dimensional
+half-line comparison. Both LR theorems compare the optimized fit
+against the optimized geometric submodel.
 
 ### CMB (ν held)
 
@@ -473,14 +502,21 @@ scale a and centered location b. With y=(x-b)/a the transverse
 log-density score is y²/2-y-e^(-y)y²/2 at t=0. The information
 is its covariance with Gumbel location and scale scores. Polynomial
 powers of y and exp(-y) have the needed moments under Gumbel.
-For finite t>0 the density vanishes at x≤b-a/t; taking an
-ordinary ambient Taylor expansion of the *log* density at every
-sample value is not legitimate. A probability bound for all
-observations lying in the near-truth common support at root-n scale,
-then uniform envelope or remainder chaining, is required.
-The regular confinement geometry for scale and location is useful,
-but needs extension with Gumbel as the true law, as do the shape
-collapse exclusion and compact separation. No face theorem proved.
+For finite t>0 the density vanishes at x≤b-a/t, so an ordinary
+ambient Taylor expansion of the *log* density is not legitimate.
+The continuation uses the newer `GEVSeam` confinement and majorant
+modules. The completed GEV face has full-domain positive margins
+from universal confinement and compact Hellinger separation. The
+relative quadratic expansion holds for the smooth upper majorant,
+using its integrable Hessian envelope on the compact local box.
+The constrained oracle is the information-metric projection onto
+the nonnegative reciprocal-shape half-space. The sample-wide
+clearance event places all observations in the common support
+throughout the shrinking comparison window. Constrained
+moving-support comparison proves root-n localization; the same
+events give the optimized value error in probability for both
+fits, followed by the chi-bar-square profile law. The exact
+reported Fréchet chart is supplied by `Frechet.fromGEV`.
 
 ### Exponentiated Weibull
 
@@ -520,20 +556,22 @@ information identity or cone limit is established here.
 ### Location-scale Student and standardized Student (four rows)
 
 For LST with free location, the fitter uses df≥1, so Cauchy at
-df=1 is a genuine lower face. Use ordinary scale (or log scale)
-and df (or inverse df). The regular Student score has rational
-location/scale terms and a logarithmic df term, with square
-integrability under Cauchy. `StudentHeavy` currently assumes
-strict df>1 (inverse df<1); extending its local ball past df=1
-and its full-domain confinement to Cauchy truth is required.
-That existing confinement includes normal, small scale and
-location escape comparisons, and is not a proof at the face
-until its truth hypotheses are widened. Holding sigma restricts
-the nuisance. Holding mu, however, explicitly exempts the df≥1
-fitting restriction according to the dossier (Details and
-existence statement). df=1 at fixed location is an interior
-truth in the actual fit domain. This row should be reclassified,
-not given a constrained df=1 theorem.
+df=1 is a genuine lower face. The continuation of this work uses
+`StudentSmallDfConfine` (subsequent development in master) and
+`StudentSmallDf` to establish both all-free and held-scale results.
+The former uses a compact-density envelope for Hellinger separation
+instead of the nonintegrable inverse square root of the Cauchy density.
+Its full-domain positive margin covers normal, small scale, and location
+escape comparisons. The latter has log-polynomial local derivative
+bounds at every positive inverse df, including 1, with positive
+information and the Hessian identity. Restrict to inverse df in [0,1];
+the upper face has tangent h_df≤0 in that chart. Holding physical
+ordinary scale simply holds the log scale; the covariance submatrix
+is the information. Holding mu, however, explicitly exempts the
+df≥1 fitting restriction according to the dossier (Details and
+existence statement). df=1 at fixed location is an interior truth
+in the actual fit domain. This row should be reclassified, not given
+a constrained df=1 theorem.
 
 For STD with mean held and df down to 2, set
 ordinary scale τ=sd sqrt(1-2/df); the face has finite τ and
@@ -634,6 +672,157 @@ theorem profile_lr {p : V} (hp : p 2=1/2)
       atTop id (fun _ ↦ P) chiBarLaw
 ```
 
+### CMP geometric seam, all free and held rate — checked statements
+
+Module `CMPGeometricExpansion.lean`.
+
+```lean
+theorem mle_limit_face {p : V} (hp : p 0<0) (hz : p 1=0)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity domain m) :
+    let I := matrixInformation (scoreMoments hp hz).posDef
+    let b := argmax (C:=tangent domain p) isClosed_closure (zero_mem_tangent _ _ (truth_mem hp hz)) I
+    Consistent P m.estimate p ∧
+    TendstoInDistribution (rootNError m.estimate p) atTop
+      (b ∘ (op (information p) : V → V)) (fun _ ↦ P)
+      (multivariateGaussian 0 (information p)⁻¹)
+
+theorem mle_limit_face {p : V} (hp : p 0<0) (hz : p 1=0)
+    (s : IIDSample P (CMPGeometric.law p)) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m) :
+    let I := matrixInformation (scoreMoments hp hz).posDef
+    let b := argmax (C:=tangent fitDomain 0) isClosed_closure (zero_mem_tangent _ _ fit_truth) I
+    Consistent P m.estimate 0 ∧
+    TendstoInDistribution (rootNError m.estimate 0) atTop
+      (b ∘ (op (M p) : U → U)) (fun _ ↦ P) (multivariateGaussian 0 (M p)⁻¹)
+
+theorem profile_lr {p : V} (hp : p 0<0) (hz : p 1=0)
+    (s : IIDSample P (law p)) (m f : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity domain m)
+    (hf : MaximizesInProbability s logDensity nullDomain f) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood s logDensity n ω (m.estimate n ω) -
+        sampleLogLikelihood s logDensity n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw
+
+theorem profile_lr {p : V} (hp : p 0<0) (hz : p 1=0)
+    (s : IIDSample P (CMPGeometric.law p)) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m)
+    (hf : MaximizesInProbability s (L p) nullDomain f) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood s (L p) n ω (m.estimate n ω) -
+        sampleLogLikelihood s (L p) n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+### Location-scale Student at Cauchy, held scale and all free — checked statements
+
+Module `LstCauchyFace.lean`.
+
+```lean
+theorem mle_limit_face {p : V} (hp : p 2=1)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m) :
+    let S := scoreMoments hp
+    let I := matrixInformation S.posDef
+    let b := argmax (C:=tangent fitDomain (t p)) isClosed_closure (zero_mem_tangent _ _ (fit_truth hp)) I
+    Consistent P m.estimate (t p) ∧
+      TendstoInDistribution (rootNError m.estimate (t p)) atTop
+        (b ∘ (op (M p) : U → U)) (fun _ ↦ P)
+        (multivariateGaussian 0 (M p)⁻¹)
+
+theorem mle_limit_face {p : V} (hp : p 2=1)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m) :
+    let S := scoreMoments hp
+    let I := matrixInformation S.posDef
+    let b := argmax (C:=tangent fitDomain (t p)) isClosed_closure (zero_mem_tangent _ _ (fit_truth hp)) I
+    Consistent P m.estimate (t p) ∧
+      TendstoInDistribution (rootNError m.estimate (t p)) atTop
+        (b ∘ (op (M p) : U → U)) (fun _ ↦ P)
+        (multivariateGaussian 0 (M p)⁻¹)
+
+theorem profile_lr {p : V} (hp : p 2=1)
+    (s : IIDSample P (law p)) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m)
+    (hf : MaximizesInProbability s (L p) nullDomain f) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood s (L p) n ω (m.estimate n ω) -
+        sampleLogLikelihood s (L p) n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw
+
+theorem profile_lr {p : V} (hp : p 2=1)
+    (s : IIDSample P (law p)) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L p) fitDomain m)
+    (hf : MaximizesInProbability s (L p) nullDomain f) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood s (L p) n ω (m.estimate n ω) -
+        sampleLogLikelihood s (L p) n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+### Fréchet Gumbel seam — checked statements
+
+Module `FrechetGumbelFace.lean`.
+
+```lean
+theorem mle_limit_face (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
+    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain half) m) :
+    Consistent P m.estimate p ∧
+    TendstoInDistribution (rootNError m.estimate p) atTop
+      (argmax half_closed half_zero I ∘ (op seamInformation : V→V)) (fun _ ↦ P)
+      (multivariateGaussian 0 seamInformation⁻¹)
+
+theorem profile_lr (s : IIDSample P Frechet.standardLaw) (m f : EstimatorSequence Ω V)
+    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain half) m)
+    (hf : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain plane) f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s realLog n w (m.estimate n w) -
+        sampleLogLikelihood s realLog n w (f.estimate n w))) atTop id (fun _ ↦ P) chiBarLaw
+```
+
+### PIG Poisson seam — checked statements
+
+Namespaces `PIGPoissonFace` and `PIGHeldPoissonFace`.
+
+```lean
+theorem mle_limit_face {μ : ℝ} (hμ : 0<μ)
+    (s : IIDSample P (truthLaw μ hμ)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s extLog domain m) :
+    let I := matrixInformation (scoreMoments hμ).posDef
+    let b := argmax (C:=tangent domain (truth μ)) isClosed_closure (zero_mem_tangent _ _ (truth_mem hμ)) I
+    Consistent P m.estimate (truth μ) ∧
+    TendstoInDistribution (rootNError m.estimate (truth μ)) atTop
+      (b ∘ (op (information μ) : V→V)) (fun _ ↦ P) (multivariateGaussian 0 (information μ)⁻¹)
+
+theorem mle_limit_face {μ : ℝ} (hμ : 0<μ)
+    (s : IIDSample P (PIGPoissonFace.truthLaw μ hμ)) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L μ) (fitDomain μ) m) :
+    let I := matrixInformation (scoreMoments hμ).posDef
+    let b := argmax (C:=tangent (fitDomain μ) 0) isClosed_closure (zero_mem_tangent _ _ (fit_truth hμ)) I
+    Consistent P m.estimate 0 ∧
+    TendstoInDistribution (rootNError m.estimate 0) atTop
+      (b ∘ (op (M μ) : U→U)) (fun _ ↦ P) (multivariateGaussian 0 (M μ)⁻¹)
+
+theorem profile_lr {μ : ℝ} (hμ : 0<μ)
+    (s : IIDSample P (truthLaw μ hμ)) (m f : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s extLog domain m)
+    (hf : MaximizesInProbability s extLog nullDomain f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s extLog n w (m.estimate n w)-
+        sampleLogLikelihood s extLog n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) chiBarLaw
+
+theorem profile_lr {μ : ℝ} (hμ : 0<μ)
+    (s : IIDSample P (PIGPoissonFace.truthLaw μ hμ)) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L μ) (fitDomain μ) m)
+    (hf : MaximizesInProbability s (L μ) nullDomain f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s (L μ) n w (m.estimate n w)-
+        sampleLogLikelihood s (L μ) n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
 ## Check log
 
 All individual Lean invocations used the prescribed CPU wrapper,
@@ -670,10 +859,144 @@ Asymptotics.lean` succeeded. The prior full integration builds also
 succeeded (9604 jobs, 5:34.69, 1,927,880 KiB; 9614 jobs, 16.56 s,
 1,589,960 KiB).
 
-Nine rows are closed. The two PIG atom rows have checked negative
-results, and the held-location LST row needs reclassification. The
-other sixteen rows are **unfinished**, not claimed impossible: in
+Nine rows were closed at the first checkpoint. The two PIG atom rows have checked negative
+results, and the held-location LST row needs reclassification. At that checkpoint the
+other sixteen rows were **unfinished**, not claimed impossible: in
 particular the discrete-growing-size results establish a limitation
 of the available convex-domain route rather than failure of the
 statistical conclusion. No conditional theorem with an unproved
 family-specific confinement or information identity is counted as closed.
+
+Continuation checks through `/tmp/umvl-cpu/run4`:
+
+| Module | Elapsed | Peak RSS |
+|---|---:|---:|
+| CMPGeometricExpansion | 25.19 s | 2,252,024 KiB |
+| LstCauchyFace | 6.67 s | 1,890,260 KiB |
+| FrechetGumbelFace | 12.19 s | 1,972,004 KiB |
+| PIGPoissonFace (combined all-free and held-mean before completion transfer) | 12.43 s | 2,366,544 KiB |
+
+## Continuation: additional partial results and precise remaining obligations
+
+### Growing integer size
+
+`GrowingSizeTopology.lean` proves the stronger topological obstruction,
+not merely nonconvexity in inverse-size coordinates:
+
+```lean
+theorem no_connected_chart {E : Type*} [TopologicalSpace E]
+    {D : Set E} (hc : IsPreconnected D) {f : E→ℝ} (hf : ContinuousOn f D)
+    (hD : MapsTo f D inverseSize) {x y : E} (hx : x∈D) (hy : y∈D)
+    (hx0 : f x=0) (hypos : 0<f y) : False
+```
+
+Every neighborhood spanning zero and a positive inverse integer size
+would have connected image spanning an interval with missing points.
+This rules out an actual smooth half-space collar for CMB held nu and
+beta-binomial held alpha. It does **not** rule out a lattice asymptotic
+cone: establishing recovery sequences at root-n scale and adapting
+the quadratic comparison theorem is an alternative unfinished route.
+
+### Beta-negative-binomial
+
+`BNBinomNegativeBinomialFace.lean` uses the exact gamma mass on
+positive inverse alpha and the NB mass at zero. In coordinates
+(r,q=beta/alpha,t=1/alpha), the successive probability ratio multiplied
+by k+1 is (r+k)(q+tk)/(1+q+t(r+k)).
+The first four cells determine three consecutive ratios; writing those
+ratios as (X+W k+T k²)/(1+Tk) allows continuous recovery at the NB face,
+with ordering r t≤q in the all-free fit and direct inversion at fixed
+r. Finite-prefix separation of normalized masses excludes every
+escape in these charts, without requiring a tail envelope for the
+candidate log density. The actual normalized masses and recurrence
+are checked against the existence library.
+
+```lean
+theorem consistent_ordered {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity orderedDomain m) :
+    Consistent P m.estimate (truth r q)
+
+theorem consistent_held {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity (heldDomain r) m) :
+    Consistent P m.estimate (truth r q)
+```
+
+The proposed transverse score is
+[r(r−1)+k(k−1)/q−(r+k)(r+k−1)/(1+q)]/2.
+The gamma-ratio normalizer is available from GammaRatioSeam, but
+the count-dependent product expansion, Hessian envelope, expected
+Hessian identity, positive information, score CLT and profile LR
+are not yet formalized. The held-beta row also needs the exact
+exchange of the size and beta labels. These three rows remain open.
+
+### Inverse Burr, all free
+
+`BurrSeamConfine.lean` generalizes the existing two-window envelopes
+to arbitrary probability truth with positive interval masses and
+integrable truth log density. It excludes low-shape escapes outside
+a compact positive Burr chart and large-shape escapes outside bounded
+power and shifted log-scale windows. `InvBurrWeibullFace.lean` proves
+that the fixed-first-shape GammaFace slice is exactly the Burr
+interior, with inverse chart (k,c,m) ↔ (1,c,exp(m−log k/c),1/k).
+It proves both directions and convexity of the completed domain.
+
+```lean
+theorem logDensity_interior {p : V} (hp : p∈domain) (ht : 0<p 3) (y : ℝ) :
+    GammaFace.logDensity y p = Burr.logDensity y (toBurr p)
+```
+
+The conditional local theorem `local_limit_of_consistency` specializes
+the fully proved GammaFace quadratic experiment and cone limit to
+this slice. Its information is the restriction of GammaFace.information
+to coordinates (power, stable scale, inverse k); the gamma shape is
+fixed at one. Its likelihood-ratio conclusion is against the point
+truth, not the profiled null. To close this row still requires transferring
+the compact exclusions to the closed seam chart under Weibull truth,
+strict compact separation there, the exact reflected-log data transfer
+to inverse Burr, and the profiled null/halfspace LR comparison.
+
+### Other still-open rows
+
+- Exponentiated Weibull: the inverse-Weibull escape requires control of
+  the chart at diverging exponentiation parameter, including derivatives
+  of the remainder and uniform confinement against every competing
+  escape. No finite-information proof or LR is claimed.
+- Skew Student: the skew-normal face away from zero skew needs
+  derivatives of the Student CDF and its skewing factor in inverse-df,
+  an integrable local envelope, rank of the information and global
+  confinement. The symmetry singularity is separate and does not
+  establish obstruction at the nonzero-skew target.
+- NIG: the translated/reflected inverse-Gaussian limit changes support.
+  A finite-information chart and uniform control of near-support
+  observations, support-dependent comparison, full-domain exclusion,
+  and LR remain open.
+
+The held-location LST case is not a boundary of the actual fit:
+the merged regular theorem `StudentHeldSmallDf.lst_hold_mu` uses
+positive df, including df=1 in its interior.
+
+### Continuation integration
+
+The first continuation temporary-import build of eight new modules
+(including the split PIG held-mean module and complete atom-transfer
+lemmas) was green: 9784 jobs, 58.14 s elapsed, 1,960,524 KiB peak RSS,
+exit 0. The Frechet reported-chart identity and the PIG completed
+physical chart transfers passed individual checks before this build.
+The split keeps each source module below 1500 lines.
+
+Additional individual checks: GrowingSizeTopology 4.06 s /
+1,878,172 KiB; BNBinomNegativeBinomialFace 3.53 s / 1,908,152 KiB.
+BurrSeamConfine and InvBurrWeibullFace also passed individual checks
+(their final individual commands were not wrapped in GNU time).
+
+**Accounting: 16 closed, 2 false atom targets, 2 smooth-chart
+topological obstructions, 1 misclassified interior, 7 unfinished.**
+A green build establishes the checked declarations, not closure of
+the seven remaining statistical claims.
+
+The subsequent final integration including InvBurrWeibullFace completed
+**9786 jobs, 7.80 s, peak RSS 1,571,380 KiB, exit status 0** via
+`/tmp/umvl-cpu/run4` with `LEAN_NUM_THREADS=1`. The temporary imports
+were restored and `git diff --exit-code -- Asymptotics.lean` passed.
