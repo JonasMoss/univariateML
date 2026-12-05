@@ -347,6 +347,13 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.Disc2BNBinomAffine
+public import Asymptotics.Families.Disc2BNBinomLimit
+public import Asymptotics.Families.Disc2BNBinomPoissonFit
+public import Asymptotics.Families.Disc2BNBinomPoissonZero
+public import Asymptotics.Families.Disc2HyperPoissonZero
+public import Asymptotics.Families.Disc2NegHyperFit
+public import Asymptotics.Families.Disc2NegHyperFree
 public import Asymptotics.Families.NIGContinuationHeldInformation
 public import Asymptotics.Families.NIGContinuationIGConfinement
 public import Asymptotics.Families.NIGContinuationIGHessianMean
