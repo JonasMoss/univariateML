@@ -2017,3 +2017,212 @@ remain in the new files. The temporary umbrella imports were restored
 and 'git diff --exit-code -- dev/lean/Asymptotics.lean' passed.
 No commits, board edits, existing existence-library edits, cache
 updates, or non-Lean builds were performed.
+
+## Continuation: PGW and exponentiated Weibull — full regular theorems
+
+### PGW — complete
+
+The full-domain consistency exclusion proved in the previous checkpoint is
+now combined with a verified local density argument, directly in physical
+reported coordinates (shape b, scale a, exponent c). The log-data
+transformation cancels the data-only Jacobian exactly in total likelihood
+comparisons. The new theorem statements are:
+
+```lean
+theorem mle_limit_near {p : V} (hp : p∈vectorDomain)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (hm : NearLocal.NearMaximizes s physicalLog vectorDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem held_mle_limit_near {p : V} (hp : p∈vectorDomain)
+    (s : IIDSample P (law (physicalV p))) (e : Fin d ↪ Fin 3)
+    (m : EstimatorSequence Ω F)
+    (hm : NearLocal.NearMaximizes s
+      (fun x q ↦ physicalLog x (chart (includeCoordinates e) p (freeTruth e p) q))
+      (chart (includeCoordinates e) p (freeTruth e p) ⁻¹' vectorDomain) m) :
+    Consistent P m.estimate (freeTruth e p) ∧ Efficient P m.estimate (freeTruth e p)
+      ((information p).submatrix e e)
+```
+
+Both are in PGWGaussian.lean. Near-maximization uses vanishing total
+log-likelihood loss, so exact measurable maximizers are included.
+The held theorem uses full slice domains, not just compact or local subsets.
+
+The escapes are those handled in the prior PGW confinement checkpoint:
+large shape lower-threshold trace, joint small exponent/large scale
+power-transformed Gompertz face, degenerating scale/location and
+concentration, and compact interior separation. No new assumptions are
+imposed on that global result.
+
+For log data y, put z=b(y-log a), S=log(1+exp z), l=exp z/(1+exp z),
+E=exp(c S). The score in reported coordinates is
+
+  e_b/b + e_c/c + A grad z + B e_c,
+
+where A=1-l+c*l*(1-E), B=S*(1-E). The Hessian uses
+AA=-l*(1-l)+c*l*(1-l)*(1-E)-c^2*l^2*E,
+AB=l*(1-E)-c*l*S*E, BB=-S^2*E and the Hessian of z.
+Information is the expected score outer product under the true law
+(equivalently negative expected Hessian); held information is its selected
+principal submatrix. PGWScoreRank proves score independence modulo constants
+by different left and right growth, not determinants.
+
+PGWLocalTail proves uniform left exponential and right
+super-exponential bounds on positive parameter boxes, hence arbitrary
+polynomial moments times exp(C max(y,0)). PGWLocalEnvelope bounds both score
+and Hessian by a constant times the seventh power of a common tail weight.
+PGWReference supplies a heavier-tailed normalized PGW reference and uniform
+density ratio. PGWRegularDensity discharges the actual LocalDensity
+regularity, derivative, integrability, normalization and information
+obligations. The generic WeibullClanHeldNear module combines full-domain
+Excludes with Held.local_restrict and NearLocal.efficient_near, using the
+inverse-information score CLT. All of these are verified, not conditional
+family regularity hypotheses.
+
+### Exponentiated Weibull — complete
+
+ExpWeibullInverseLaw proves the reflected Gumbel (inverse-Weibull log-data)
+law is normalized, concave in the data, continuous, and distinct from every
+interior EW truth. ExpWeibullInverseGap proves the following uniform
+wrong-family gap over the full, noncompact inverse family:
+
+```lean
+theorem inverse_full_excludes {p : Param} (hp : p∈chartDomain)
+    (s : IIDSample P (logChartLaw p)) :
+    ∃ δ>0, Excludes P (inverseGap s) inverseDomain δ
+```
+
+Here inverseGap is the EW true empirical mean log density minus the
+inverse-family empirical mean log density. Positive empirical frequencies
+in both fixed tails give a common lower bound c(1+|mu|) for mean absolute
+distance. The inverse log density is bounded above by
+log k - k |y-mu|/2. Consequently every competitor at or above a fixed
+entropy level lies in one deterministic compact positive-rate rectangle
+with probability tending to one. Compact strict KL separation then
+excludes that rectangle as well. Thus the optimization over both inverse
+parameters, rather than just pointwise KL, is genuinely controlled.
+
+WeibullClanTraceMargin generalizes the pair-envelope expectation lemma
+to arbitrary positive separation margins (rather than the prior fixed
+margin 2). ExpWeibullInverseTrace proves measurability of the optimized
+log-data inverse trace, its tail probability at the separated true entropy
+level tending to zero, and its exact agreement with the optimized physical
+inverse profile after the log-data Jacobian. The existence library's
+profile_face_limits supplies small-shape convergence on each distinct
+finite block. ExpWeibullSmallShape converts these block-dependent cutoffs
+to a deterministic positive cutoff by a strict expected block envelope:
+the universal concave log-density pair bound dominates the clipped
+optimized trace, whose strict expected gap is obtained using the new
+arbitrary margin lemma.
+
+```lean
+theorem expweibull_small_shape_excludes {p : ExpWeibull.Param} (hp : p∈chartDomain)
+    (s : IIDSample P (ExpWeibull.logChartLaw p)) :
+    ∃ B>0, ∃ δ>0, Excludes P (meanGap s ExpWeibull.logChartDensity p)
+      (chartDomain ∩ {q | q.1<B}) δ
+```
+
+ExpWeibullConsistency combines this with the previous large-shape
+power endpoint trace exclusion, bounded-shape nuisance strip confinement,
+and compact Wald separation. All finite competitors and all joint escapes
+are covered by the resulting full-domain theorem:
+
+```lean
+theorem full_domain_excludes {p : Param} (hp : p∈chartDomain)
+    (s : IIDSample P (logChartLaw p)) {ε : ℝ} (hε : 0<ε) :
+    ∃ δ>0, Excludes P (meanGap s logChartDensity p)
+      (chartDomain∩{q | ε≤dist q p}) δ
+```
+
+The local argument uses actual physical coordinates (b,a,c), with
+z=b(y-log a), F(z)=log(1-exp(-exp z)), R(z)=exp z/(exp(exp z)-1).
+The log density is log b+log c+z-exp z+(c-1)F(z).
+ExpWeibullLocalDerivatives verifies the Frechet derivatives of the
+log density and score. The score is
+
+  e_b/b + e_c/c + A grad z + B e_c,
+
+with A=1-exp z+(c-1)R(z), B=F(z). The Hessian uses
+AA=-exp z+(c-1)R(z)(1-exp z-R(z)), AB=R(z), BB=0,
+plus the gradient and Hessian of z and the two log-coordinate
+diagonal terms. ExpWeibullScoreRank divides an asserted constant
+linear combination by z exp z and then exp z at the right tail,
+using A/exp z -> -1 and B -> 0; the remaining coefficient is
+excluded since F is nonconstant. Thus information is positive
+definite by score independence, without a determinant.
+
+ExpWeibullLocalTail proves a left exponential upper density bound
+with rate a_box^2 and right super-exponential upper bound with rate
+a_box on positive physical-coordinate boxes. It uses the inequalities
+z-exp z <= F(z) <= min(z,0) and -exp z <= residueZ(z) <= 0.
+The same polynomial-exponential envelope form as for PGW is integrable
+to every needed power. ExpWeibullLocalEnvelope proves 0<=R<=1 and the
+score/Hessian norm bound 40 W^7, with W=C(1+|y|)exp(C max(y,0)).
+ExpWeibullReference supplies a normalized heavier-tailed EW reference
+(k,1,k), k=a_box/2, with a uniform density ratio. ExpWeibullRegularDensity
+establishes the full LocalDensity.RegularDensity hypotheses, including
+the information identity and score moments. The generic held near-maximizer
+theorem and score CLT then apply, with the log-data likelihood comparison
+transferred to the original positive observations.
+
+The following are proved in ExpWeibullGaussian.lean (the names are in
+namespace Asymptotics.ExpWeibull):
+
+```lean
+theorem mle_limit_near {p : V} (hp : p∈vectorDomain)
+    (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
+    (hm : NearLocal.NearMaximizes s physicalLog vectorDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem held_mle_limit_near {p : V} (hp : p∈vectorDomain)
+    (s : IIDSample P (law (physicalV p))) (e : Fin d ↪ Fin 3)
+    (m : EstimatorSequence Ω F)
+    (hm : NearLocal.NearMaximizes s
+      (fun x q ↦ physicalLog x (chart (includeCoordinates e) p (freeTruth e p) q))
+      (chart (includeCoordinates e) p (freeTruth e p) ⁻¹' vectorDomain) m) :
+    Consistent P m.estimate (freeTruth e p) ∧ Efficient P m.estimate (freeTruth e p)
+      ((information p).submatrix e e)
+```
+
+The information is the expected outer product of the physical-coordinate
+score, also equal to the negative expected Hessian as proved. The
+free-coordinate information is its principal submatrix; Efficient uses
+the inverse of the supplied information in the limiting Gaussian.
+No regular-row obligations remain open for either family.
+
+### Continuation coverage ledger
+
+| Family | Regime | Point | Status |
+|---|---|---|---|
+| pgw | all free | interior | **closed** |
+| pgw | exponent | interior | **closed** |
+| pgw | exponent+scale | interior | **closed** |
+| pgw | exponent+shape | interior | **closed** |
+| pgw | scale | interior | **closed** |
+| pgw | scale+shape | interior | **closed** |
+| pgw | shape | interior | **closed** |
+| expweibull | all free | interior | **closed** |
+| expweibull | exponent | interior | **closed** |
+| expweibull | exponent+scale | interior | **closed** |
+| expweibull | exponent+shape | interior | **closed** |
+| expweibull | scale | interior | **closed** |
+| expweibull | scale+shape | interior | **closed** |
+| expweibull | shape | interior | **closed** |
+
+Fourteen additional complete regular coverage rows. No change to the coverage
+CSV or to previously closed rows.
+
+### Validation
+
+All 21 new modules (2,960 source lines) individually checked with the
+required Lean invocation. Final incremental aggregate build,
+with only the new modules temporarily imported into Asymptotics.lean:
+**9768 jobs, exit 0, 15.74 s wall, 1,568,284 KiB peak RSS**.
+Intermediate dependency builds also succeeded. The iterative per-module
+peak RSS and timings were not consistently recorded; some wall time
+was spent waiting for the shared CPU slot. Final diagnostics were
+linter/style warnings. The placeholder scan of all 21 new modules
+found no sorry, admit, axiom or native_decide. Temporary imports restored;
+git diff --exit-code -- dev/lean/Asymptotics.lean passed.
+No commits, board edits, existence-library edits, cache updates,
+or non-Lean builds were performed.
