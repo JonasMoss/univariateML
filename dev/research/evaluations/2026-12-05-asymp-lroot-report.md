@@ -1362,3 +1362,543 @@ here asserts an all-free global MLE for an unbounded likelihood.
 The optional support-change regimes and additional family-specific
 pilot-selection or one-step specializations are not promoted by
 this regular-row continuation.
+
+## Continuation (2026-12-05): nonregular moving support
+
+Scope: the **96** status-none CSV entries at `edge exponent =2` and
+`0<edge exponent <2` in the five families below, not the separate exact
+submodels or other face points. There are 48 held/free patterns, each with
+two original CSV entries. Fatigue has no such entries. The prior 63
+regular rows are unchanged. The subcritical entry is split into three
+truth strata in this ledger; a partial split is not a closure of the
+original entire CSV entry.
+
+### Common edge statements and correction
+
+Write the inward distance from the true edge as D, and use
+`F_D(d) ~ c d^alpha` at zero (c positive). The new common module
+`SupportEdgeCommon` proves the density-to-CDF implication for density
+asymptotic to C d^(alpha-1), with c=C/alpha, and the minimum extreme
+law. The survival limit of n^(1/alpha) min(D_i) is exp(-c t^alpha)
+for t >= 0. In physical upper-endpoint coordinates the error is the
+negative of this inward distance; for a lower endpoint it is positive.
+These statements require no second moments or regular nuisance score
+assumptions.
+
+The finite-sample contact mechanism is different on the three
+subcritical strata.
+
+* alpha < 1: the positive-density likelihood diverges as the endpoint
+  approaches the extreme observation from the feasible side. For each
+  fixed positive nuisance value with fitted exponent <= 1, the endpoint
+  likelihood is strictly increasing toward contact. This excludes any
+  positive-likelihood interior local maximum in a sufficiently small
+  neighbourhood of a subunit truth (continuity of the fitted exponent).
+  The generic checked `SupportEdgeCommon.not_joint_local_max`
+  transfers strictly improving endpoint slices to exclusion of a joint local maximum.
+  The extreme statistic instead has the Weibull extreme law above.
+* alpha = 1: **the fixed-nuisance likelihood does not diverge**; the
+  contact supremum is finite. The strict monotonicity still excludes an
+  interior local maximum at fitted exponent one. If the exponent is
+  held, this excludes a local root regardless of the remaining free
+  coefficients. If the exponent is free, this argument does **not**
+  exclude a sequence of local maxima with fitted exponent > 1
+  converging to a unit-edge truth. The all-free likelihood can still
+  diverge at nearby subunit nuisance values. No general assertion of
+  nonexistence of a local root at a unit truth is made for these slices.
+* 1 < alpha < 2: a held-nuisance endpoint local maximum exists and the
+  canonical scaled outward estimate converges to the Poisson score
+  root, the argmax of the existing Endpoint Poisson likelihood. The
+  analogous critical endpoint law is Gaussian.
+
+The conditional nuisance prescription needs care: in the strict-support
+density representatives of these Lean modules, fixing the endpoint
+exactly to any sample observation gives an identically zero product
+over all nuisance values (the checked contact-zero lemmas). The dossier
+endpoint convention instead gives infinite contact density below one,
+and a finite positive one at one. Neither the raw strict-support
+product nor an infinite contact product gives an informative conditional
+maximization problem below one. One must specify a conditional density
+given the extremal observation (or explicitly remove the extremal
+observation and specify the objective). Its nuisance consistency and
+asymptotic law are not proved here. The corrected rows below certify
+the failure of the predicted positive-likelihood interior root and
+the replacement **endpoint** estimator; they do not assert a conditional
+nuisance estimator theorem.
+
+### Feller–Pareto, Pareto III, Pareto IV
+
+New modules: `ParetoClanEdge`, `ParetoClanEdgeScore`,
+`ParetoClanEdgeFit`, `ParetoClanFractionalScore`,
+`ParetoClanFractionalResidual`, `ParetoClanFractionalFit`.
+Use the already merged physical law, with (s,gamma,p,q) =
+(scale,shape2,shape3,shape1) for Feller–Pareto; restrict p=1 for
+Pareto IV, and p=q=1, gamma=shape for Pareto III. Thus alpha=p gamma
+and
+
+    f(mu+d) = C d^(alpha-1) / (1+s^(-gamma) d^gamma)^(p+q),
+    C = gamma / (B(p,q) s^alpha), c=C/alpha.
+
+The checked `positive_gap_formula`, `edge_law`, `edge_density`,
+`likelihood_spike`, `likelihood_strictMono`, `unit_likelihood_bound`,
+and `physical_minimum_limit` give the actual physical density, contact
+escape and endpoint extreme distribution. The denominator tends to one,
+which supplies the edge envelope/ratio even for arbitrarily small
+positive gamma. These complement the existence-library
+`AE6ParetoContact`, `Endpoint2FellerPareto*`,
+`Endpoint3FellerPareto*`, `Endpoint2ParetoIII/IV` and
+`Endpoint3ParetoIII/IV`; no existing law or escape file was edited.
+
+For the critical root, decompose the actual outward score into
+(alpha-1)/d minus the positive residual R(d). The checked first
+Bartlett identity centers this score. At alpha=2, R is square
+integrable, and the shifted residual is negligible with derivative
+envelope K d^(beta-2), beta=min(gamma,1). The actual normalized
+score has Gaussian mean -cv and variance c at outward displacement
+v/sqrt(n log n). A negative score at the right bracket, positive
+score at the left and strict negative curvature provide a feasible
+local maximum and score root. A countable first-good bracket selector
+makes the statistic measurable.
+
+For the fractional root, the inverse-distance term has the Poisson
+crossing law. R need not be square-integrable (notably some
+Feller–Pareto truths with small gamma). The new truncation/residual
+modules split at M/r_n; the near term has negligible first moment,
+the centered far term has negligible second moment using the
+truncated power bound, and the shifted residual uses the same
+derivative envelope away from near-contact events. There is
+**no extra restriction alpha+min(gamma,1)>2** in the final root
+theorem. The finite-sample score is strictly decreasing on suitable
+brackets to the right of contact with probability tending to one;
+the selected root maximizes the actual log likelihood locally,
+not a substituted inverse-gap objective.
+
+Checked final endpoint statements (V is the existing GB2 chart,
+ordered gamma,p,q,s; `fit` is the outward shift, so the physical
+reported min is mu0-fit):
+
+**ParetoClanEdgeFit.fit_localMax_prob**
+
+```lean
+theorem fit_localMax_prob {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=2)
+    (sample : IIDSample P (distanceLaw p)) :
+    Tendsto (fun n : ℕ ↦ P {w | ¬ ((∀ i : Fin n,0<sample.obs i w+fit hp ha sample n w) ∧
+      IsLocalMax (localLogLikelihood p (fun i : Fin n ↦ sample.obs i w)) (fit hp ha sample n w) ∧
+      (∑ i : Fin n,outwardScore p (sample.obs i w+fit hp ha sample n w))=0)}) atTop (𝓝 0)
+```
+
+**ParetoClanEdgeFit.critical_fit_limit**
+
+```lean
+theorem critical_fit_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=2)
+    (sample : IIDSample P (distanceLaw p)) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*fit hp ha sample n w)
+      atTop id (fun _ ↦ P)
+      (gaussianReal 0 ((ParetoClanEdge.coefficient (p 3) (p 0) (p 1) (p 2)/2)⁻¹).toNNReal)
+```
+
+**ParetoClanFractionalFit.fit_localMax_prob**
+
+```lean
+theorem fit_localMax_prob {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (sample : IIDSample P (distanceLaw p)) :
+    Tendsto (fun n : ℕ ↦ P.real {w | ¬ ((∀ i : Fin n,0<sample.obs i w+fit hp ha sample n w) ∧
+      IsLocalMax (localLogLikelihood p (fun i : Fin n ↦ sample.obs i w)) (fit hp ha sample n w) ∧
+      (∑ i : Fin n,outwardScore p (sample.obs i w+fit hp ha sample n w))=0)}) atTop (𝓝 0)
+```
+
+**ParetoClanFractionalFit.fractional_fit_limit**
+
+```lean
+theorem fractional_fit_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (sample : IIDSample P (distanceLaw p)) :
+    let := Endpoint.poissonLaw_probability (exponent p)
+    TendstoInDistribution (fun n w ↦ rate p n*fit hp ha sample n w)
+      atTop (Endpoint.poissonRoot (exponent p)) (fun _ ↦ P) (Endpoint.poissonLaw (exponent p))
+```
+
+### Nonstandard beta
+
+The edge law is exactly the affine beta law on (L,U), with width
+W=U-L. At the lower edge alpha=a=shape1, c=1/(a B(a,b) W^a);
+at the upper edge use b=shape2 and swap a,b. The opposite exponent
+can be any positive number, including below one when that edge is
+held. The checked normalized density ratio supplies the envelope
+without needing a bounded density at the fixed opposite endpoint.
+The reflected density identity gives the upper-contact results from
+the lower ones. The contact spikes and monotonicity are checked in
+`NSBetaEdge.leftLikelihood_spike` and
+`leftLikelihood_strictMono`; `unit_likelihood_bound` establishes
+the finite unit-contact bound. `lower_minimum_limit` and
+`upper_minimum_limit` are physical sample-extreme laws.
+
+When only one endpoint is free, with both shapes fixed, set d to
+the distance from the opposite fixed edge. The normalized width
+criterion is exactly a positive multiple of the existing
+power-beta width criterion with pseudo-shape 1+(alpha-1)/b,
+where b is the fixed opposite-edge shape (swapped at the upper
+edge). The criterion has a unique feasible strict maximum for
+alpha>1, not just an asymptotic score approximation.
+`widthFit_physical_max`, `lowerFit_max`, `upperFit_max`,
+and both `Fit_data_only` lemmas identify the actual estimator.
+Use the true-width-normalized data for the limit, then multiply
+the increment by W, with a minus sign for the lower edge.
+The critical variance in physical coordinates is W²/c_unit,
+where c_unit=1/(2 B(2,b)); the fractional rate is
+(c_unit n)^(1/alpha) with c_unit=1/(alpha B(alpha,b)),
+and the limit is the existing Poisson root multiplied by ±W.
+
+**NSBetaEdge.lower_fit_fractional**
+
+```lean
+theorem lower_fit_fractional {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {z : W} (hz : z 0<z 1 ∧ 0<z 2 ∧ 0<z 3)
+    (ha : 1<z 2) (ha2 : z 2<2) (sample : IIDSample P (NSBetaJoint.physicalLaw z)) :
+    let := Endpoint.poissonLaw_probability (z 2)
+    TendstoInDistribution (fun n w ↦ Edge.scale (coefficient (z 2) (z 3)/z 2) (z 2) n*
+      (lowerFit hz sample n w-z 0)) atTop
+      (fun w ↦ -(z 1-z 0)*Endpoint.poissonRoot (z 2) w) (fun _ ↦ P) (Endpoint.poissonLaw (z 2))
+```
+
+**NSBetaEdge.upper_fit_fractional**
+
+```lean
+theorem upper_fit_fractional {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {z : W} (hz : z 0<z 1 ∧ 0<z 2 ∧ 0<z 3)
+    (ha : 1<z 3) (ha2 : z 3<2) (sample : IIDSample P (NSBetaJoint.physicalLaw z)) :
+    let := Endpoint.poissonLaw_probability (z 3)
+    TendstoInDistribution (fun n w ↦ Edge.scale (coefficient (z 3) (z 2)/z 3) (z 3) n*
+      (upperFit hz sample n w-z 1)) atTop
+      (fun w ↦ (z 1-z 0)*Endpoint.poissonRoot (z 3) w) (fun _ ↦ P) (Endpoint.poissonLaw (z 3))
+```
+
+**NSBetaEdge.lower_fit_critical**
+
+```lean
+theorem lower_fit_critical {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {z : W} (hz : z 0<z 1 ∧ 0<z 2 ∧ 0<z 3)
+    (ha : z 2=2) (sample : IIDSample P (NSBetaJoint.physicalLaw z)) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(lowerFit hz sample n w-z 0))
+      atTop (fun x ↦ -(z 1-z 0)*x) (fun _ ↦ P)
+      (gaussianReal 0 ((coefficient 2 (z 3)/2)⁻¹).toNNReal)
+```
+
+**NSBetaEdge.upper_fit_critical**
+
+```lean
+theorem upper_fit_critical {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {z : W} (hz : z 0<z 1 ∧ 0<z 2 ∧ 0<z 3)
+    (ha : z 3=2) (sample : IIDSample P (NSBetaJoint.physicalLaw z)) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(upperFit hz sample n w-z 1))
+      atTop (fun x ↦ (z 1-z 0)*x) (fun _ ↦ P)
+      (gaussianReal 0 ((coefficient 2 (z 2)/2)⁻¹).toNNReal)
+```
+
+### Generalized beta
+
+Use inward log distance d=log(S/X), with gamma=shape3,
+p=shape1 and q=shape2=alpha. The exact log-distance density is
+
+    gamma/B(p,q) exp(-gamma p d) (1-exp(-gamma d))^(q-1).
+
+Its edge density coefficient is gamma^q/B(p,q).
+The contact spike, monotonicity and finite unit bound apply also
+to the physical likelihood, because the log-data Jacobian is
+independent of the fitted parameters. `reported_extreme_limit`
+transfers the inward log-distance extreme to the physical scale
+ratio. At q=1 the shape1/shape3 alias is present if both are free;
+the kernel depends only on their product. This is not a
+regular identifiable nuisance problem.
+
+With power and both beta shapes held, the exact transformed
+distance 1-(X/S)^gamma is Beta(q,p). The existing width estimator
+therefore applies exactly, as established by
+`logDensity_power_width`, `thresholdFit_max` and
+`scaleRatio_eq_thresholdFit`. Transform the ratio back by
+raising it to 1/gamma. The physical scale increment is S times
+the displayed ratio increment, so the critical physical variance
+is S²/(gamma² c_unit), c_unit=1/(2 B(2,p)). The fractional
+canonical limit for that physical increment is S/gamma times
+the Poisson root using c_unit=1/(q B(q,p)). This reuses the
+beta width theorem, with no new numerical approximation.
+
+**GenBetaEdge.reported_fractional**
+
+```lean
+theorem reported_fractional {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈positiveDomain) (ha : 1<p 2) (hb : p 2<2)
+    (sample : IIDSample P (physicalLaw 0 p)) :
+    let := Endpoint.poissonLaw_probability (p 2)
+    TendstoInDistribution (fun n w ↦ Edge.scale (NSBetaEdge.coefficient (p 2) (p 1)/p 2) (p 2) n *
+      (scaleRatio hp sample n w-1)) atTop
+      (fun w ↦ (p 0)⁻¹*Endpoint.poissonRoot (p 2) w) (fun _ ↦ P) (Endpoint.poissonLaw (p 2))
+```
+
+**GenBetaEdge.reported_critical**
+
+```lean
+theorem reported_critical {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈positiveDomain) (ha : p 2=2)
+    (sample : IIDSample P (physicalLaw 0 p)) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(scaleRatio hp sample n w-1))
+      atTop (fun z ↦ (p 0)⁻¹*z) (fun _ ↦ P)
+      (gaussianReal 0 ((NSBetaEdge.coefficient 2 (p 1)/2)⁻¹).toNNReal)
+```
+
+### Remaining joint-estimator obligations
+
+The held nuisance local-root theorem must not be used as a joint
+estimator theorem. There are 42 patterns with other coordinates free.
+For those patterns the edge law, finite-sample escape and extreme
+statistic are checked, but neither the critical mixed-rate fit nor
+the fractional mixed-rate fit is closed. Specifically, the regular
+score blocks from the earlier modules need a joint limit with the
+nonregular endpoint score/crossing process, and uniform control on
+the moving feasible region in a mixed-rate neighbourhood. The
+critical triangular array must retain the Gaussian endpoint variance
+and zero limiting cross covariance with the regular block. The
+fractional fit requires the joint Poisson/normal limit and stability
+of the score-root crossing under nuisance perturbations. The
+one-dimensional bracket curvature/selection theorem does not
+supply either of these facts. For two moving beta endpoints the
+two distinct edge processes/rates and their interaction must also
+be handled; a designation of one critical edge does not force the
+other moving edge to have exponent >1. These are unproved claims,
+not hypotheses silently promoted to a family theorem. No joint
+information matrix or independence assertion is certified here.
+
+### Support-change ledger
+
+Each line is a split of an original CSV row; `corrected` denotes
+the checked monotonic-contact correction plus the endpoint extreme
+law, not a nuisance fit theorem. An `open` line may still have
+a checked endpoint extreme law. In the NSBeta two-moving-edge
+patterns, the point is understood for whichever edge is designated;
+a subunit moving edge alone excludes a positive-density interior
+local maximum. For a unit edge with free exponent, the theorem
+only rules out a root at fitted exponent <=1.
+
+| Family | Regime | Point | Status | Theorem / remaining obligation |
+|---|---|---|---|---|
+| fpareto | all free | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | all free | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | all free | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | all free | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape1 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale+shape1 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1+shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape1+shape2 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale+shape1+shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1+shape2+shape3 | alpha=2 | lean-local | ParetoClanEdgeFit.critical_fit_limit |
+| fpareto | scale+shape1+shape2+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | 1<alpha<2 | lean-local | ParetoClanFractionalFit.fractional_fit_limit |
+| fpareto | scale+shape1+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape1+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape1+shape3 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale+shape1+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape2 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale+shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape2+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape2+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape2+shape3 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape2+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | scale+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | scale+shape3 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | scale+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape1 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | shape1 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape1+shape2 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | shape1+shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape2+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape2+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape1+shape2+shape3 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape1+shape2+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape1+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape1+shape3 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | shape1+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape2 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape2+shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape2+shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape2+shape3 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape2+shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape3 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| fpareto | shape3 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| fpareto | shape3 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| fpareto | shape3 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| genbeta | all free | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | all free | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | all free | alpha=1 | open | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; free-exponent root analysis open; conditional nuisance open |
+| genbeta | all free | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape1 | alpha=1 | open | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; free-exponent root analysis open; conditional nuisance open |
+| genbeta | shape1 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1+shape2 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1+shape2 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape1+shape2 | alpha=1 | corrected | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape1+shape2 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1+shape2+shape3 | alpha=2 | lean-local | GenBetaEdge.reported_critical |
+| genbeta | shape1+shape2+shape3 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | alpha=1 | corrected | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | 1<alpha<2 | lean-local | GenBetaEdge.reported_fractional |
+| genbeta | shape1+shape3 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape1+shape3 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape1+shape3 | alpha=1 | open | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; free-exponent root analysis open; conditional nuisance open |
+| genbeta | shape1+shape3 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape2 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape2 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape2 | alpha=1 | corrected | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape2 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape2+shape3 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape2+shape3 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape2+shape3 | alpha=1 | corrected | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape2+shape3 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape3 | alpha=2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| genbeta | shape3 | 0<alpha<1 | corrected | GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit; conditional nuisance open |
+| genbeta | shape3 | alpha=1 | open | GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit; free-exponent root analysis open; conditional nuisance open |
+| genbeta | shape3 | 1<alpha<2 | open | GenBetaEdge.reported_extreme_limit; joint mixed-rate local fit open |
+| nsbeta | all free | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | all free | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | all free | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | all free | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | max | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | max | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max+shape1 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max+shape1 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | max+shape1 | alpha=1 | corrected | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | max+shape1 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max+shape1+shape2 | alpha=2 | lean-local | NSBetaEdge.lower_fit_critical |
+| nsbeta | max+shape1+shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | alpha=1 | corrected | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | 1<alpha<2 | lean-local | NSBetaEdge.lower_fit_fractional |
+| nsbeta | max+shape2 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | max+shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | max+shape2 | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | max+shape2 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | min | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | min | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min+shape1 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min+shape1 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | min+shape1 | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | min+shape1 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min+shape1+shape2 | alpha=2 | lean-local | NSBetaEdge.upper_fit_critical |
+| nsbeta | min+shape1+shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | alpha=1 | corrected | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | 1<alpha<2 | lean-local | NSBetaEdge.upper_fit_fractional |
+| nsbeta | min+shape2 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | min+shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | min+shape2 | alpha=1 | corrected | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | min+shape2 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape1 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape1 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | shape1 | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | shape1 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape1+shape2 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape1+shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | shape1+shape2 | alpha=1 | corrected | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | shape1+shape2 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape2 | alpha=2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| nsbeta | shape2 | 0<alpha<1 | corrected | NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit; conditional nuisance open |
+| nsbeta | shape2 | alpha=1 | open | NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| nsbeta | shape2 | 1<alpha<2 | open | NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | all free | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | all free | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto3 | all free | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto3 | all free | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | scale | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | scale | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto3 | scale | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto3 | scale | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | scale+shape | alpha=2 | lean-local | ParetoClanEdgeFit.critical_fit_limit |
+| pareto3 | scale+shape | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | 1<alpha<2 | lean-local | ParetoClanFractionalFit.fractional_fit_limit |
+| pareto3 | shape | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto3 | shape | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto3 | shape | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto3 | shape | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | all free | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | all free | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | all free | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto4 | all free | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | scale | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto4 | scale | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale+shape1 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale+shape1 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | scale+shape1 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto4 | scale+shape1 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale+shape1+shape2 | alpha=2 | lean-local | ParetoClanEdgeFit.critical_fit_limit |
+| pareto4 | scale+shape1+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | 1<alpha<2 | lean-local | ParetoClanFractionalFit.fractional_fit_limit |
+| pareto4 | scale+shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | scale+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | scale+shape2 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | scale+shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape1 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape1 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | shape1 | alpha=1 | open | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; free-exponent root analysis open; conditional nuisance open |
+| pareto4 | shape1 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape1+shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape1+shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | shape1+shape2 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | shape1+shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape2 | alpha=2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+| pareto4 | shape2 | 0<alpha<1 | corrected | ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | shape2 | alpha=1 | corrected | ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit; conditional nuisance open |
+| pareto4 | shape2 | 1<alpha<2 | open | ParetoClanEdge.physical_minimum_limit; joint mixed-rate local fit open |
+
+Split ledger totals: 67 corrected, 12 lean-local, 113 open. 192 split entries (96 original CSV rows). Six critical held-endpoint rows close outright; six subcritical held-endpoint rows have a checked root law above one and an endpoint correction at or below one. No joint mixed-rate row is counted as lean-local.
+
+### Validation for this continuation
+
+All ten new modules were included in the final integration build;
+the earlier merged modules were not re-added. The final run used
+`/usr/bin/time -v timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics`.
+Only Lean checks were run. Intermediate integration checkpoints
+and final run (GNU time, wall including reservation wait):
+
+| Checkpoint | Jobs | Wall seconds | Peak RSS KiB |
+|---|---:|---:|---:|
+| Initial support edges | 10578 | 17.03 | 1,881,444 |
+| Beta width and transfer | 10580 | 19.27 | 1,880,476 |
+| Physical estimator transfer | 10580 | 30.81 | 1,942,236 |
+| Critical Pareto fit | 10584 | 17.61 | 1,856,640 |
+| Fractional fit and truncation | 10588 | 23.42 | 1,864,280 |
+| Unrestricted fractional residual and contact zeros | 10590 | 43.27 | 1,941,552 |
+| **Final integration, including joint slice exclusion** | **10590** | **46.53** | **1,938,628** |
+
+Final output: `Build completed successfully (10590 jobs).`
+Exit status 0. The temporary umbrella imports have been removed;
+`git diff --exit-code dev/lean/Asymptotics.lean` succeeds.
+No board/coverage edits or commits. The proof-placeholder audit
+of the ten new files is clean.
