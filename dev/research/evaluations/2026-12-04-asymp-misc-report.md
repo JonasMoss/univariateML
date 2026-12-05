@@ -1493,3 +1493,317 @@ nice level and LEAN_NUM_THREADS=1. Temporary imports were removed and
 Lean files contain no sorry, admit, axiom or native_decide. No existing
 Lean source file or coverage CSV was edited; no commit or board change
 was made.
+
+## Third continuation (TASK-665 / TASK-624)
+
+Eight additional regular rows are closed: all seven GenGamma rows and
+GPD with threshold and shape held. GPD joint estimation now has unconditional
+full-domain consistency and the Gaussian limit on the strictly positive-shape
+stratum. NIG now has a uniform integrable random-block envelope, not just
+pointwise boundedness. The remaining joint moving-support and NIG Wald/local
+obligations are distinguished below from completed results.
+
+### GenGamma — complete
+
+New modules: `GenGammaDefectBounds`, `GenGammaJets`,
+`GenGammaLocalBounds`, `GenGammaLimit`.
+
+The checkpoint's two-distinct-observation block Wald compactification,
+boundary exclusions and joint smooth seam extension are used without
+additional family-specific assumptions. The local bound is obtained by
+writing the exponential defect as the integral
+`B(w) = ∫₀¹ (1-t) exp(t*w) dt`. Its first and second derivatives
+are the same integral with factors t and t², hence both nonnegative
+and at most B. All three are bounded by exp(max(0,w)).
+The score and Hessian norms have the common bound
+`300*(jetRadius A y)^6*D` when the chart constants are bounded by A
+and D is at least one and at least B. A box about a nonzero truth
+retains the sign of its shape; the seam permits both signs. Tilted
+moments at the truth are used on the sign-appropriate side (both
+sides at the normal seam), giving an integrable truth-law Hessian
+envelope of polynomial times signed exponential type. In particular
+no third derivative is needed.
+
+For the information identity, write the loss as z²B(Qz).
+The defect is bounded by a constant times one plus the loss, and
+the loss has a uniform linear lower bound in |y| in the local box.
+After multiplying the squared score or Hessian by the density,
+the resulting bound is C(1+|y|)^12 exp(-b|y|) with b>0, integrable
+against Lebesgue measure. Differentiation under the integral of the
+already centered weighted score gives the negative expected Hessian
+equal to the score covariance, including Q=0. The existing
+score-independence/information positivity and score CLT are reused.
+The main theorem uses `mle_limit_of_blockWald_local`; the held
+theorem uses `Held.coordinate_mle_limit_confined` with the very same
+full-domain exclusions. Transforming the observations by log removes
+a parameter-independent Jacobian from each log likelihood. Thus the
+actual positive-observation model, not just its log-data chart, is covered.
+
+The reported order is (mu,sigma,Q), with sigma>0, Q unrestricted.
+Information is the existing `information p` (score second moment);
+at Q=0 its matrix is
+`[[1/sigma²,0,-1/(2*sigma)],[0,2/sigma²,0],[-1/(2*sigma),0,5/12]]`.
+Held information is the free-coordinate principal submatrix. The exact
+statements on the physical law are:
+
+```lean
+theorem physical_mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (physicalLaw p)) (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability sample physicalLogDensity domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem physical_held_mle_limit {k : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (physicalLaw p)) (e : Fin k ↪ Fin 3)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ physicalLogDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      ((Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p)) ⁻¹' domain) m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+The theorem covers measurable exact global maximizers on events whose
+probability tends to one, as specified by the existing
+`MaximizesInProbability`. It does not assert a Gaussian limit for
+arbitrary near-maximizers with an unspecified objective gap.
+
+### GPD — full fit-domain consistency; positive joint stratum and held shape
+
+New modules: `GPDHeldShapeRegular`, `GPDConfinement`,
+`GPDPositiveJoint`. The data coordinates are threshold excesses, and
+the reported joint parameter order is (sigma,xi).
+
+The fitted law is normalized on the entire positive-scale, xi>=-1
+fit domain, including the uniform face at xi=-1 and exponential seam.
+The positive-threshold density and its right derivative identify both
+coordinates, even for competitors with different endpoints. The
+square-root density ratio has a strict mean gap for any finite
+competitor unequal to truth. Its uniform upper envelope is
+sqrt(1/(x*f_truth(x))) on the positive-density excess support.
+Integrability under truth reduces to the volume integral of
+sqrt(f_truth(x)/x): it is O(x^-1/2) at zero and
+O(x^(-1-1/(2*K))) at infinity with K=max(1,xi_truth) by the
+bounded-shape density estimate. The atlas escape bounds suppress
+all scale-to-zero, scale-to-infinity and shape-to-infinity paths on
+increasing deterministic data bands; dominated convergence gives
+the global confinement margin. Compact local upper envelopes and
+the strict gap finish the Excludes statement. Product likelihood
+dominance over truth implies the required summed square-root ratio
+dominance. These results already apply to every held slice containing
+truth, without forcing a log-likelihood convention at zero density.
+
+```lean
+theorem fitted_excludes_away {p : ℝ × ℝ} (hp : p ∈ fitDomain)
+    (s : IIDSample P (fittedLaw p)) (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ > 0, Excludes P (meanGap s (sqrtCriterion p) p) {q | q ∈ fitDomain ∧ ε ≤ dist q p} δ
+
+theorem fitted_consistent_slice {p : ℝ × ℝ} (hp : p ∈ fitDomain)
+    (s : IIDSample P (fittedLaw p)) {S : Set (ℝ × ℝ)}
+    (hS : S ⊆ fitDomain) (hpS : p ∈ S)
+    (m : EstimatorSequence Ω (ℝ × ℝ)) (hm : ProductFitsInProbability s S m) :
+    Consistent P m.estimate p
+```
+
+At strictly positive truth shape, consistency permits restricting the
+fitted parameters to the interior Lomax chart on events with
+probability tending to one. The exact law and likelihood transfer uses
+Lomax shape 1/xi and rate xi/sigma. Its regular joint theorem and the
+efficient-map delta theorem give
+
+```lean
+theorem positive_joint_mle_limit {p : ℝ × ℝ} (hp : p ∈ positiveDomain)
+    (s : IIDSample P (fittedLaw p)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : ProductFitsInProbability s fitDomain m) :
+    Consistent P m.estimate p ∧
+      Efficient P (fun n ω ↦ Lomax.report (m.estimate n ω)) (Lomax.report p) (positiveInformation p)
+```
+
+Information in (sigma,xi) is
+`[[1/(sigma²*(1+2*xi)),1/(sigma*(1+xi)*(1+2*xi))],
+[1/(sigma*(1+xi)*(1+2*xi)),2/((1+xi)*(1+2*xi))]]`
+by the inverse-Jacobian transformation of Lomax information.
+This closes the positive sub-stratum, not the entire joint interior row.
+
+When shape is held, use the held-Lomax shape theorem for xi>0,
+the exponential sample-mean CLT at xi=0, and the checkpoint's
+power-beta moving-endpoint theorem for -1/2<xi<0 (endpoint
+a=-sigma/xi, power -1/xi>2). These three laws are exactly the
+physical excess densities, including the reflected power-beta chart.
+The scale information is 1/(sigma²(1+2*xi)). The uniform statement is
+
+```lean
+theorem heldShape_scale_limit {σ ξ : ℝ} (hs : 0 < σ) (hreg : -1/2 < ξ)
+    (s : IIDSample P (heldShapeLaw σ ξ)) (m : EstimatorSequence Ω ℝ)
+    (hm : ScaleFits s ξ m) :
+    Consistent P m.estimate σ ∧
+    TendstoInDistribution (rootNError m.estimate σ) atTop id (fun _ ↦ P)
+      (gaussianReal 0 (σ^2*(1+2*ξ)).toNNReal)
+```
+
+Here `ScaleFits` is the endpoint library's exact-AE maximizing
+condition for each positive sample size. The stronger maximizes-in-probability
+version of this held-endpoint theorem remains to be established.
+
+**Remaining joint and held-scale local gap.** The fixed-ball Hessian
+envelope is not a valid hypothesis at negative truth shape: such a ball
+contains parameters whose endpoints move inside the truth support;
+the inverse-square distance terms cannot be uniformly dominated on that
+ball. Even at the zero seam a full-domain ball contains negative-shape
+parameters with finite endpoints, whereas truth has unbounded support.
+One cannot apply the fixed-support local theorem to those balls.
+The shrinking-window theorem in `Local/MovingSupport` still needs
+a localization result *before* its root-n expansion. In the negative
+shape chart (a,alpha), normalize the endpoint truth to one and put
+alpha=-1/xi>2, U(a)=mean_i (a-x_i)^(-1) over feasible fits.
+The stationarity identity is U(a)=alpha_fit/((alpha_fit-1)*a).
+The exact difference
+U(a)-U(1)=-(a-1) mean_i [(a-x_i)(1-x_i)]^(-1)
+reduces localization to controlling feasible competitors by truncated
+inverse moments. The score covariance at normalized endpoint is
+Iaa=alpha/(alpha-2), Ia,alpha=-1/(alpha-1), and
+Ialpha,alpha=1/alpha². A joint curvature bound and the resulting
+root-n localization/edge clearance (then replacement of the
+mixed inverse moment by the true second inverse moment) are not yet
+proved. At zero shape analogous feasible localization across the
+seam is required; a fixed positive-shape family transfer alone cannot
+prove it. Held sigma is a curved slice in the Lomax chart even for
+positive shape, and its negative/zero-shape local theorem is also
+outstanding. We do not count the joint or held-sigma row on partial
+stratum evidence.
+
+### NIG — uniform integrable block envelope established
+
+New module: `NIGQuasiUnimodal`. Use the existing fitted NIG density
+with alpha>|beta|, delta>0 and unrestricted mu. With
+q=sqrt(delta²+y²) and E the existing exponent, define
+S(y)=(1+(pi/2)*alpha*q)*q^(-4)*exp(-2E).
+Bessel prefactor bounds imply
+(delta²/pi²)*S/4 <= density² <= 2*(delta²/pi²)*S.
+The surrogate derivative has sign
+D(y)=2*beta*q²-2*alpha*y*q-3*y-y/(1+(pi/2)*alpha*q).
+For beta>=0 this is nonnegative on y<=0, and D+3y is
+nonincreasing on y>=0 (using q+y²/q>=2y and beta<alpha).
+Thus D crosses zero once, giving a surrogate mode; reflection handles
+negative beta. Moving any point toward that mode on its own side
+reduces the true density by at most a factor three. This is a
+comparison theorem, not an assertion of exact NIG unimodality.
+
+For any four observations separated by g>0, center at the surrogate
+mode, scale by g, assign each observation to one of the finitely
+many fixed grid vectors: outside [-1/2,1/2] use the same-side
+signed radius (index+1)/10, inside use zero. At most one point is
+inside; the reference vector is injective and each assigned point is
+between the original and the mode. Compare each density with factor 3
+and transfer scale with factor 1/g. The checkpoint's distinct-block
+boundedness gives a finite upper bound over the finitely many
+injective grid vectors. Hence
+
+```lean
+theorem uniform_block_bound :
+    ∃ C : ℝ, 0 < C ∧ ∀ (x : Fin 4 → ℝ) (g : ℝ), 0 < g →
+      (∀ i j, i ≠ j → g ≤ |x i-x j|) →
+      ∀ p ∈ feasible, joint x p ≤ C/g^4
+```
+
+Take g=exp(-sum of pair spikes), where spike(t)=max(0,-log(t))
+(Real.log is log(abs(t)) on nonzero reals). The pair singularities
+are integrable under any bounded probability density by translation
+of the integrable Lebesgue spike, product Fubini, and the bounded
+density height. Independence of each distinct pair on the finite
+product measure gives integrability of the sum. The density has no
+atoms, so four observations are injective almost surely.
+
+The actual NIG truth law is newly normalized in
+`observationLaw_probability` using the existing inverse-Gaussian
+variance mixture, exact equality to the normal PDF conditional on
+variance, and Tonelli. Its measurable density is positive and has
+the existing finite height bound at each fixed feasible truth.
+Consequently the envelope is unconditional over the whole fitted
+domain and the actual NIG law:
+
+```lean
+theorem nig_integrable_block_envelope {truth : Param} (ht : truth ∈ feasible) :
+    ∃ G : (Fin 4 → ℝ) → ℝ, Measurable G ∧
+      Integrable G (Measure.pi fun _ : Fin 4 ↦ observationLaw truth) ∧
+      ∀ᵐ x ∂(Measure.pi fun _ : Fin 4 ↦ observationLaw truth), ∀ p ∈ feasible,
+        finLogLikelihood (fun y p ↦ log (observationDensity p y)) x p ≤ G x
+```
+
+**Remaining NIG gap.** The global integrable ceiling is now proved,
+removing the previous obstacle to block dominated-convergence arguments.
+It is not itself a strictly separating envelope per escape.
+The existing distinct-block trace theorem extracts a subsequence on
+a fixed competitive block, with either a normal, bounded-shape
+(including Cauchy/boundary-skew) or oriented inverse-Gaussian density
+limit. Both contact regimes are impossible on four distinct points.
+The trace's choice of subsequence uses the block; it does not supply
+a common compactification and uniform neighborhood envelopes for all
+random blocks. One possible compactification is a countable product
+of extended parameter coordinates and rational-point density values:
+continuity of each nonzero law face would identify any competing
+subsequence limit by its rational values. The missing proof is
+upper-semicontinuity/separation of the block likelihood on this
+compactification, including zero-density traces, plus normalization
+and strict expected-log gaps against each law face and interior
+identifiability. This is a remaining formal obligation, not a
+counterexample to consistency. Truth-log integrability, local
+Bessel derivative bounds, information identity and score rank in
+(alpha,beta,delta,mu) also remain to be assembled. No Gaussian or
+held-slice theorem for NIG is asserted.
+
+### Incremental coverage ledger
+
+| family | regime | point | status this continuation |
+| --- | --- | --- | --- |
+| gengamma | all free | interior | closed |
+| gengamma | Q | interior | closed |
+| gengamma | Q+mu | interior | closed |
+| gengamma | Q+sigma | interior | closed |
+| gengamma | mu | interior | closed |
+| gengamma | mu+sigma | interior | closed |
+| gengamma | sigma | interior | closed |
+| gpd | mu+xi | interior | closed (exact-AE endpoint route) |
+| gpd | mu | interior | consistency + strictly positive-shape Gaussian limit |
+| gpd | mu+sigma | interior | consistency only |
+| nig | all free | interior | uniform integrable block envelope |
+| nig | beta+mu | interior | envelope inherited, Gaussian limit open |
+| nig | mu | interior | envelope inherited, Gaussian limit open |
+
+Eight new closed rows, 42 cumulative with 34 checkpoint rows.
+The fatigue unbounded-likelihood finding and bnbinom label-symmetry
+finding from preceding checkpoints are unchanged. No coverage CSV edit.
+
+### Checks (third continuation)
+
+Direct Lean checks (wall seconds / peak RSS KiB; last successful
+standalone checks, with dependencies built where necessary):
+
+| module | seconds | peak RSS KiB |
+| --- | ---: | ---: |
+| GenGammaDefectBounds | 3.32 | 1,730,340 |
+| GenGammaJets | 4.89 | 1,796,288 |
+| GenGammaLocalBounds | 47.84 | 2,044,968 |
+| GenGammaLimit | 6.32 | 2,022,476 |
+| GPDHeldShapeRegular | 9.02 | 2,039,836 |
+| GPDConfinement | 3.69 | 2,055,952 |
+| GPDPositiveJoint | 4.23 | 1,773,268 |
+| NIGQuasiUnimodal | 7.94 | 2,072,504 |
+
+All eight new modules (3,162 lines, largest 681) were temporarily
+imported by the aggregate. The prescribed single-threaded final build
+passed:
+
+```text
+✔ [9410/9412] Built Asymptotics (1.2s)
+Build completed successfully (9412 jobs).
+elapsed 14.60 s; peak RSS 1857104 KiB
+```
+
+The temporary imports were removed and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+There are no sorry, admit, axiom or native_decide occurrences in
+the eight modules; no existing Lean file was changed. No commit,
+board edit, or coverage CSV update was made.
+
