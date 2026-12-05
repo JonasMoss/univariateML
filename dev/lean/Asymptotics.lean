@@ -347,6 +347,15 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.Twopiece2MovingUniformBounds
+public import Asymptotics.Families.Twopiece2MovingUniformConfine
+public import Asymptotics.Families.Twopiece2MovingUniformDeterministic
+public import Asymptotics.Families.Twopiece2MovingUniformGeometry
+public import Asymptotics.Families.Twopiece2MovingUniformLimit
+public import Asymptotics.Families.Twopiece2MovingUniformPeel
+public import Asymptotics.Families.Twopiece2MovingUniformRate
+public import Asymptotics.Families.Twopiece2MovingUniformSharp
+public import Asymptotics.Families.Twopiece2MovingUniformWindow
 public import Asymptotics.Families.BhattHeldUniform
 public import Asymptotics.Families.TukeyCriticalLocation
 public import Asymptotics.Families.TukeyCriticalPair
