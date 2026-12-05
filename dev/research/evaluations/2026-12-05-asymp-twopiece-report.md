@@ -681,3 +681,290 @@ The root import file was restored and `git diff --exit-code
 Asymptotics.lean` returned zero. No existence-library files, board
 or coverage table were edited and no commit was made during this
 continuation.
+
+
+## Continuation — 2026-12-05, completion of the SSTD normal-face rows
+
+**Outcome: all seven requested normal-face rows are closed.** This
+supersedes the normal-face open status and 8/40 tally in the preceding
+sections. The earlier eight t2 closures are unchanged. The full original
+TASK-678 ledger is now 15/40 closed (eleven limit laws and four
+incompatibility proofs); 25 rows remain outside this round's normal-face
+scope (GED uniform, SGED uniform/half-family and ST skew-normal).
+
+### Checked theorems
+
+Four new modules, in their dependency order:
+
+- `TwoPieceStudentNormalEnvelope.lean` — polynomial radial bounds,
+  moving-join control, score continuity and Hessian measurability and
+  integrability, vanishing relative-remainder envelope, relative-score LLN.
+- `TwoPieceStudentNormalHessian.lean` — exact half-normal moments and
+  direct expected Hessian identity.
+- `TwoPieceStudentNormalLimit.lean` — four-dimensional relative-score
+  LLN, one-sided sample likelihood expansion, local quadratic experiment
+  and natural-chart cone theorem.
+- `TwoPieceStudentNormalReported.lean` — inverse moment chart through
+  reciprocal df zero, information congruence, transfer of localization
+  and uniform contrast expansions, and all seven held-coordinate cone
+  limits.
+
+The principal checked declaration in
+`Asymptotics.TwoPieceStudentNormalReported` is:
+
+```lean
+theorem mle_limit_held {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈domain) (ht : p 3=0)
+    (H : Finset (Fin 4)) (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s logDensity (held p H) m) :
+    let I := reportedInformation hp ht
+    let b := argmax (C:=tangent (held p H) p) isClosed_closure
+      (zero_mem_tangent _ _ (held_mem hp H)) I
+    Consistent P m.estimate p ∧
+      TendstoInDistribution (rootNError m.estimate p) atTop
+        (b ∘ (A p).adjoint ∘ (op (information (decode p)) : V → V)) (fun _ ↦ P)
+        (multivariateGaussian 0 (information (decode p))⁻¹)
+```
+
+Its exact feasible tangent cone is proved:
+
+```lean
+theorem tangent_held {p : V} (hp : p∈domain) (ht : p 3=0) (H : Finset (Fin 4)) :
+    tangent (held p H) p={h | 0≤h 3 ∧ ∀ j∈H,h j=0}
+```
+
+The reported chart uses p = (mean, SD, skew, t), with SD and
+skew positive and 0 ≤ t = 1/ν < 1/2. Its decoding into the
+mode/side-width chart q = (m,a,b,t) is exact for finite df
+(`decode_interior`, `logDensity_interior`), and the measure at
+t = 0 is exactly the previously formalized two-piece normal law
+(`law_normal`). The domain `held p H` intersects the reported
+domain with the affine equalities q[j] = p[j] for j ∈ H.
+It is convex. The theorem is about the closure maximizer (or a sequence
+maximizing in probability in that closure), not a guaranteed finite-df
+MLE on every sample.
+
+### Escapes and confinement
+
+The previous `TwoPieceStudentFaceConfine` proof is reused without new
+hypotheses: it excludes collapse of either side width by positive
+truth mass on that side, escapes to infinite total scale or diverging
+mode by the corresponding likelihood penalties, and separates the
+remaining compact parameter set using the population contrast.
+At a normal truth the other reciprocal-df boundary t = 1/2
+is separated as well. The reported SD chart excludes t = 1/2
+itself, but confinement is proved in the larger natural chart
+including that endpoint; hence sequences with diverging reported SD
+or escaping to t = 1/2 are not silently omitted. All seven held
+domains map into the same confined natural chart.
+
+### Local proof
+
+1. **Feasible radial score envelope including the moving join.**
+   For each side the standardized chart maps the truth to the
+   zero reciprocal-df ordinary Student seam. The existing ordinary
+   Student polynomial radial score envelope is transported through
+   this smooth side map, including the side width and total width
+   normalization. At an observation whose side changes between the
+   truth p and feasible q, necessarily |x-p₀| ≤ ‖q-p‖.
+   At the truth the two polynomial side scores agree at the join;
+   each is Lipschitz in observation on a fixed compact interval
+   surrounding it. Their difference on the shrinking band is
+   therefore bounded by a constant times ‖q-p‖.
+   Combining this with the side-specific radial bounds proves the
+   following full-vector bound, with a normal-integrable finite sum
+   of polynomial weights:
+
+   ```lean
+   theorem integrable_gradient_bound {p : V} (hp : p∈chartDomain) (ht : p 3=0) :
+       ∃ r>0, ∃ e : ℝ → ℝ, Measurable e ∧ Integrable e (TwoPieceStudentFace.law p) ∧
+         ∀ x q, q∈chartDomain → ‖q-p‖≤r →
+           ‖gradient x q-gradient x p‖≤e x*‖q-p‖
+   ```
+
+   Taking directional derivatives along feasible rays, reversing a
+   direction if necessary, gives an integrable operator-norm bound
+   on every Hessian row off the null join.
+
+2. **Expected Hessian identity.** Direct calculation avoids
+   differentiating a probability density outside the admissible
+   reciprocal-df domain. For one side of width a, total width
+   w = a+b, signed standardized residual z, and coordinate order
+   location/own width/opposite width/reciprocal df, the score is
+   (z/a, z²/a−1/w, −1/w, (z⁴−2z²−1)/4).
+   The symmetric Hessian has the following upper triangular entries:
+
+   | Entry | Value |
+   |---|---|
+   | 00 | −1/a² |
+   | 01 | −2z/a² |
+   | 02 | 0 |
+   | 03 | (z−z³)/a |
+   | 11 | −3z²/a²+1/w² |
+   | 12 | 1/w² |
+   | 13 | (z²−z⁴)/a |
+   | 22 | 1/w² |
+   | 23 | 0 |
+   | 33 | z⁴/2−z⁶/3 |
+
+   Each entry of H+ssᵀ has degree at most eight. The checked
+   half-normal integrals use the even moments 1/2, 1/2, 3/2,
+   15/2, 105/2 at orders 0, 2, 4, 6, 8 and the odd moment
+   ratios M₃=2M₁, M₅=8M₁, M₇=48M₁, proved using Gamma integrals.
+   Reflect the left side and swap the own/opposite-width indices
+   on the right. The weighted sum of the two resulting matrices
+   is zero, giving the Bartlett identity:
+
+   ```lean
+   theorem mean_hessian_row {p : V} (hp : p∈chartDomain) (ht : p 3=0) (j : Fin 4) :
+       (∫ x,hessianRow p x j ∂law p)=-(pr j).comp (op (information p))
+   ```
+
+3. **Relative-score LLN and quadratic expansion.** The existing
+   `RelativeScoreLLN.LocalData` API presupposes an open ball around
+   the truth and ordinary derivatives there. Rather than assume an
+   artificial probability model at negative reciprocal df, the
+   proof uses its dimension-free neighborhood-envelope construction
+   (`exists_integrable_neighborhood_envelope`) on the punctured
+   feasible ball. The score is continuous on the feasible domain;
+   its derivative at the truth exists off the null join. The
+   relative remainder is dominated by the radial envelope plus
+   the Hessian operator norm, and its integrable neighborhood
+   envelope has expectation arbitrarily small. The ordinary
+   empirical-mean LLN for these envelopes and Hessian rows yields
+   a uniform relative-score LLN on a sufficiently small feasible
+   ball. A countable dense set in that ball supplies the
+   null-measurable event used for convergence in probability.
+   The same convex mean-value bound as
+   `C1RemainderCommon.remainder_bound` applies with within-domain
+   derivatives along the feasible segment. It proves both
+   `Face.UniformExpansion` and `Face.RelativeExpansion` without
+   a differentiable density at negative t.
+   No sixth-moment shell estimate is needed, nor a near-stationary
+   differentiability assumption across the join. The natural
+   chart uses `Face.local_mle_limit` with the existing
+   `ScoreMoments` and unconditional consistency.
+
+4. **Held chart and information.** The inverse report uses
+   u=(1+ξ²)⁻¹, W=σ/√V(t,u), a=uW, b=(1−u)W,
+   m=μ−H(t)(1−2u)W, where H is `halfOrdExt` and V is
+   `normalVarianceExt` from the already checked normal moment
+   seam. The two chart identities are proved on the feasible
+   domains; differentiating their composition at the face uses
+   uniqueness of the within derivative on the convex half-domain
+   with nonempty interior. The decoder derivative A is injective,
+   with left inverse B (the derivative of the report).
+   Thus the reported-coordinate information is exactly
+   J=Aᵀ I_natural A, where I_natural is the covariance of the
+   natural score under the two-piece normal. Its positive
+   curvature is proved, not assumed. The constrained limit is the
+   J-metric projection of the unrestricted Gaussian onto the cone
+   stated above; equivalently the minimizer of
+   ½ hᵀJh − hᵀAᵀZ with Z ∼ N(0,I_natural).
+
+   The transfer first obtains root-n boundedness of the
+   natural-chart fitted parameter by the relative expansion and
+   consistency, even when the decoded held domain is nonconvex.
+   Local Lipschitzness of the inverse report at the truth transfers
+   that bound back. Differentiability of the decoder then transfers
+   the uniform quadratic expansion on bounded root-n local
+   parameters. This avoids the unjustified assumption that a
+   first-order decoder alone transfers a relative quadratic
+   remainder uniformly down to arbitrarily small displacements.
+   `Face.mle_limit` now applies on the convex reported held set.
+   This is the held-chart counterpart of `RelativeScoreHeld`;
+   it uses the smooth chart chain rule but needs only the proven
+   seam derivative and localization, not an open parameter
+   neighborhood with a two-sided density.
+
+### Seven newly closed coverage rows
+
+Coordinate numbers are 0=mean, 1=SD, 2=skew, 3=reciprocal df.
+Putting the indicated set H into `mle_limit_held` proves
+the predicted root-n limit on the one-sided cone.
+
+| Family | Regime | Point | Held coordinates H |
+|---|---|---|---|
+| sstd | mean | snorm [atlas limit 9] | {0} |
+| sstd | mean+sd | snorm [atlas limit 28] | {0,1} |
+| sstd | mean+sd+xi | snorm [atlas limit 50] | {0,1,2} |
+| sstd | mean+xi | snorm [atlas limit 37] | {0,2} |
+| sstd | sd | snorm [atlas limit 15] | {1} |
+| sstd | sd+xi | snorm [atlas limit 43] | {1,2} |
+| sstd | xi | snorm [atlas limit 24] | {2} |
+
+### Updated complete TASK-678 row ledger
+
+| Family | Regime | Point | Classification | Result |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | mean | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | mean+sd | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| ged | sd | unif [atlas limit 2] | Moving support | Open (soft edge) |
+| sged | all free | unif [atlas limit 25] | Moving support | Open (soft edge) |
+| sged | all free | right translated half-GED [atlas limit 26] | Moving support | Open (leakage / moving join) |
+| sged | all free | left translated half-GED [atlas limit 27] | Moving support | Open (leakage / moving join) |
+| sged | mean | unif [atlas limit 1] | Moving support | Open (soft edge) |
+| sged | mean | right translated half-family [atlas limit 2] | Moving support | Open (leakage / moving join) |
+| sged | mean | left translated half-family [atlas limit 3] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu | right translated half-family [atlas limit 14] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu | left translated half-family [atlas limit 15] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | Moving support | Open (leakage / moving join) |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | Moving support | Open (leakage / moving join) |
+| sged | mean+sd | right translated half-family [atlas limit 12] | Moving support | Open (leakage / moving join) |
+| sged | mean+sd | left translated half-family [atlas limit 13] | Moving support | Open (leakage / moving join) |
+| sged | mean+xi | unif [atlas limit 17] | Moving support | Open (soft edge) |
+| sged | nu | right translated half-family [atlas limit 7] | Moving support | Open (leakage / moving join) |
+| sged | nu | left translated half-family [atlas limit 8] | Moving support | Open (leakage / moving join) |
+| sged | nu+sd | right translated half-family [atlas limit 19] | Moving support | Open (leakage / moving join) |
+| sged | nu+sd | left translated half-family [atlas limit 20] | Moving support | Open (leakage / moving join) |
+| sged | sd | right translated half-family [atlas limit 5] | Moving support | Open (leakage / moving join) |
+| sged | sd | left translated half-family [atlas limit 6] | Moving support | Open (leakage / moving join) |
+| sged | xi | unif [atlas limit 10] | Moving support | Open (soft edge) |
+| sstd | all free | two-piece t2 in ordinary scale | Finite information | Closed (cone law) |
+| sstd | mean | snorm [atlas limit 9] | Finite information | Closed (cone law) |
+| sstd | mean | two-piece t with 2 degrees of freedom [atlas limit 10] | Finite information | Closed (cone law) |
+| sstd | mean+sd | snorm [atlas limit 28] | Finite information | Closed (cone law) |
+| sstd | mean+sd | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | mean+sd+xi | snorm [atlas limit 50] | Finite information | Closed (cone law) |
+| sstd | mean+sd+xi | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | mean+xi | snorm [atlas limit 37] | Finite information | Closed (cone law) |
+| sstd | mean+xi | two-piece t with 2 degrees of freedom [atlas limit 38] | Finite information | Closed (cone law) |
+| sstd | sd | snorm [atlas limit 15] | Finite information | Closed (cone law) |
+| sstd | sd | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | sd+xi | snorm [atlas limit 43] | Finite information | Closed (cone law) |
+| sstd | sd+xi | two-piece t2 in ordinary scale | Incompatible | Closed (incompatibility) |
+| sstd | xi | snorm [atlas limit 24] | Finite information | Closed (cone law) |
+| sstd | xi | two-piece t with 2 degrees of freedom [atlas limit 25] | Finite information | Closed (cone law) |
+| st | all free | sn [atlas limit 1] | Finite information if skew ≠ 0; singular at symmetry | Open (two strata) |
+
+**Current tally:** 15 closed (eleven cone laws, four incompatible
+t2 rows), 25 open. No normal-face obligations remain. The other
+families' outstanding mathematical obstructions are precisely those
+documented in their earlier sections; they were not expanded in
+this round, as the requested normal-face goal succeeded.
+
+### Validation, 2026-12-05 continuation
+
+All final direct module checks used
+`timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1
+/usr/bin/time -v /home/jonas/.elan/bin/lake env lean <file>`
+from `dev/lean/`, one Lean command at a time.
+
+| Check | Wall time (s) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| TwoPieceStudentNormalEnvelope | 4.67 | 1,958,608 | 0 |
+| TwoPieceStudentNormalHessian | 26.00 | 2,051,376 | 0 |
+| TwoPieceStudentNormalLimit | 8.78 | 1,928,696 | 0 |
+| TwoPieceStudentNormalReported | 10.62 | 1,959,848 | 0 |
+| Final aggregate lake build Asymptotics | 19.70 | 1,647,644 | 0 |
+
+Final aggregate: **Build completed successfully (10,378 jobs).**
+Only the four new modules were temporarily imported in the root;
+the two existing normal-face imports were not added again.
+The original `dev/lean/Asymptotics.lean` was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` returned zero.
+All four files are below 1500 lines (679, 307, 377, 623).
+No `sorry`, `admit`, `axiom`, or `native_decide` appears in
+them. There were no commits, board edits, coverage edits,
+existence-library edits or other changes to existing Lean files.
