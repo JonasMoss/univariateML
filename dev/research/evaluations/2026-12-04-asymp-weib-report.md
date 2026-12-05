@@ -1682,3 +1682,338 @@ peak RSS not consistently recorded. Temporary imports restored and
 git diff --exit-code -- dev/lean/Asymptotics.lean passed. No occurrences
 of proof placeholders in new modules. No commits, board edits,
 existence-library edits, cache updates or non-Lean builds.
+
+
+## Continuation: GEV held rows and the Weibull-clan expected envelopes (2026-12-05)
+
+This continuation adds 23 modules. Three complete coverage rows are closed
+(GEV with mu, sigma or xi held, regular interior). PGW now has all-free
+full-domain consistency in the physical coordinates, including exclusion
+of its Gompertz face. ExpWeibull has deterministic expected block envelopes
+for its large-shape escape, compact nuisance confinement on every positive
+bounded shape strip, and compact Wald separation there. The small-shape
+inverse-Weibull escape and the two families' local Gaussian theorems are
+not yet closed. No full Gaussian coverage row is claimed for either clan
+member.
+
+### GEV held rows
+
+The formerly missing step is solved by an exact affine-plane identity,
+not by conditioning an all-free Gaussian distribution on a held estimate.
+For either signed chart, with signed shape k, threshold tau, scale a,
+the reported map is
+
+[
+  R(k,	au,a)=(pm(	au+a), pm a/k, 1/k),
+]
+
+using the plus sign for positive shape and minus for negative shape.
+For each reported coordinate i and interior signed truth p, the new
+'gevReport_level_iff' states that the equality
+R(q)_i=R(p)_i is exactly the linear equation
+(J(p)(q-p))_i=0, where J is the full report Jacobian. This holds throughout
+the sign component, not merely infinitesimally. For a two-free-coordinate
+embedding e, the affine plane is thus the inverse Jacobian applied to
+the zero-filling inclusion of the free coordinates.
+
+'GEVSliceGeometry' chooses an orthonormal basis A of that two-dimensional
+plane using finite-dimensional inner-product-space machinery. Its
+'sliceJacobian' B is the projected report derivative. The factorization
+J A = includeCoordinates(e) B proves B invertible and proves exactly
+
+[
+  B^{-T}(A^T I A)B^{-1}
+    = (J^{-T} I J^{-1})_{e,e}.
+]
+
+No additional determinant-based information positivity argument is used.
+The local limit is the earlier signed affine moving-support comparison
+with compressed score information, then the delta transfer into the
+reported free coordinates. The restriction of the full-domain
+'Excludes' events first proves consistency against the truth on any
+restricted domain containing the truth ('GEVPositiveSliceConsistency',
+'GEVNegativeSliceConsistency'). Thus held fits may initially cross the
+Gumbel seam or leave the regular negative range; the probability of
+doing so tends to zero. The signed competitors and the actual reported
+slice coincide on the regular sign component, so the near-max comparison
+transfers. The integrable Hessian majorants and support-clearance events
+are exactly those from the all-free proofs at the preceding checkpoint.
+
+Positive-shape theorem (namespace Asymptotics.Frechet):
+
+```lean
+theorem gev_held_mle_limit_near {p : V} (hp : p∈vectorInterior) 
+    (s : IIDSample P (law (physicalV p))) (e : Fin 2 ↪ Fin 3)
+    (m : EstimatorSequence Ω F)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s
+      (fun x z ↦ gevVectorLog x (Held.chart (Held.includeCoordinates e)
+        (gevReport p) (Held.freeTruth e (gevReport p)) z))
+      (Held.chart (Held.includeCoordinates e) (gevReport p)
+        (Held.freeTruth e (gevReport p)) ⁻¹' gevVectorDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth e (gevReport p)) ∧
+    Efficient P m.estimate (Held.freeTruth e (gevReport p))
+      ((Reparam.targetInformation (gevJacobian p) (information (p 0) (p 2))).submatrix e e)
+```
+
+Negative-shape theorem at any true upper endpoint (namespace
+Asymptotics.GEVRegular.Negative):
+
+```lean
+theorem gev_held_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
+    (a : ℝ) (s : IIDSample P (law (physicalV p))) (e : Fin 2 ↪ Fin 3)
+    (m : EstimatorSequence Ω F)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s
+      (fun x z ↦ gevVectorLog (x-a) (Held.chart (Held.includeCoordinates e)
+        (gevReport p+locationShift a) (Held.freeTruth e (gevReport p+locationShift a)) z))
+      (Held.chart (Held.includeCoordinates e) (gevReport p+locationShift a)
+        (Held.freeTruth e (gevReport p+locationShift a)) ⁻¹' gevVectorDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth e (gevReport p+locationShift a)) ∧
+    Efficient P m.estimate (Held.freeTruth e (gevReport p+locationShift a))
+      ((Reparam.targetInformation (gevJacobian p) (Frechet.information (p 0) (p 2))).submatrix e e)
+```
+
+The translation adds only the free part of the endpoint shift and
+preserves both the likelihood comparison and root-n error. The existing
+'GEVRegular.Seam.reported_held_mle_limit_near' covers every Gumbel truth
+with arbitrary mu and positive sigma and the same free-coordinate
+embeddings. For each omitted coordinate (mu, sigma, xi) the three sign
+theorems give consistency and inverse principal-information Gaussian
+covariance. The all-free row was already closed at the preceding
+checkpoint. No claims about nonregular endpoint strata or xi=1.
+
+### Shared Weibull-clan log-data law and expected block envelope
+
+Both families have a normalized density for Y=log X in
+(shape b, log-scale mu, exponent c) coordinates. The new modules
+'ExpWeibullLogConcave', 'PGWLogConcave' prove log concavity on the whole
+real data line, continuity in data and an upper bound bc on the
+density. The exponential substitution proves normalization, and
+'WeibullClanLogTransfer' proves the actual pushforward measure identity
+'(law p).map Real.log = logChartLaw (p.1, Real.log p.2.1, p.2.2)' for
+both families. The log Jacobian is a data-only additive term.
+
+For EW let z=b(y-mu), t=exp z. The log-density core can be split into
+residue(z)=z-t-log(1-exp(-t)) and c log(1-exp(-t)). The derivatives
+of these two concave functions are respectively
+1-t/(1-exp(-t)) and t/(exp(t)-1); their monotonicity follows from
+the exponential tangent inequality. For PGW, write S=log(1+exp z),
+P=exp z/(1+exp z), and loss(u)=u+1-exp u. The core is
+z-S+loss(c S); its derivative 1-P+c P(1-exp(c S)) is decreasing.
+
+'WeibullClanConcaveBlock' establishes a universal pair bound for
+a continuous concave normalized log density L:
+
+[
+ L(x)+L(y)le -2log |y-x| quad(x
+e y).
+]
+
+The proof integrates two reflected chords of the log density on
+[x,y], using the exponential tangent inequality. Summing all ordered
+distinct pairs gives the uniform block envelope
+
+[
+ sum_{i=1}^n L(y_i) le
+ rac{1}{n-1}sum_{i
+e j}max(0,-log|y_j-y_i|).
+]
+
+The log-observation densities are bounded, hence the log-spacing
+singularity is integrable by the existing pair-spike lemma. The
+normalized envelope has an expectation independent of block size.
+'WeibullClanBlockExpectation.pairAverage_small_event' proves uniform
+integrability across **all** block lengths by truncating the pair
+kernel at a deterministic height and integrating the residual.
+'expected_trace_floor' then converts a trace that is inferior with
+high probability into a strictly inferior expected, integrable clipped
+floor. 'WeibullClanExpectedTail.expected_large_shape_envelope' uses
+the neighborhood-supremum dominated-convergence theorem
+('Wald/BlocksEnvelope') to obtain a **deterministic** finite-parameter
+cutoff, rather than the sample-dependent cutoffs at the previous
+checkpoint. Distinctness of a finite iid block holds almost surely.
+
+'WeibullClanThresholdExpectation' proves high probability divergence
+of the negative normalized upper/lower threshold traces using the
+two-indicator LLN and min/max of the block. The pointwise limit
+theorems are the pre-existing PGW threshold estimate and the EW
+optimized shape-profile limit. Neither step requires a uniform
+sample-dependent cutoff. Explicit expected block witnesses:
+
+```lean
+theorem expweibull_large_shape_expected {p : ExpWeibull.Param} (hp : p∈chartDomain)
+    (s : IIDSample P (ExpWeibull.logChartLaw p)) (T : ℝ) :
+    ∃ n≥2, ∃ B>0, ∃ g : (Fin n → ℝ) → ℝ, Measurable g ∧
+      Integrable g (Measure.pi fun _ : Fin n ↦ ExpWeibull.logChartLaw p) ∧
+      (∀ᵐ y ∂(Measure.pi fun _ : Fin n ↦ ExpWeibull.logChartLaw p),
+        ∀ q∈chartDomain, B<q.1 → (∑ i,ExpWeibull.logChartDensity (y i) q)/n≤g y) ∧
+      (∫ y,g y ∂(Measure.pi fun _ : Fin n ↦ ExpWeibull.logChartLaw p))<T
+```
+```lean
+theorem pgw_large_shape_expected {p : PGW.Param} (hp : p∈chartDomain)
+    (s : IIDSample P (PGW.logChartLaw p)) (T : ℝ) :
+    ∃ n≥2, ∃ B>0, ∃ g : (Fin n → ℝ) → ℝ, Measurable g ∧
+      Integrable g (Measure.pi fun _ : Fin n ↦ PGW.logChartLaw p) ∧
+      (∀ᵐ y ∂(Measure.pi fun _ : Fin n ↦ PGW.logChartLaw p),
+        ∀ q∈chartDomain, B<q.1 → (∑ i,PGW.logChartDensity (y i) q)/n≤g y) ∧
+      (∫ y,g y ∂(Measure.pi fun _ : Fin n ↦ PGW.logChartLaw p))<T
+```
+
+For both families, 'concave_log_entropy_integrable' proves entropy
+integrability without a separate parametric tail estimate:
+exp(L(x)/2) is integrably bounded by a constant times exp(L(x/2))
+by concavity at the midpoint, and boundedness above of L controls
+|L|exp(L). Thus the expected block envelopes yield the actual
+positive-margin 'expweibull_large_shape_excludes' and
+'pgw_large_shape_excludes' via Plain Confine/Blocks.
+
+### PGW: full-domain consistency achieved
+
+The small-shape and small shape-exponent product bounds are direct:
+per-observation log likelihood <= log b and <= log(bc), as in the
+existence-library block envelope. For bounded shape, the
+'PGWClosedChartConfine.point_chart_bound' controls the chart
+(b,r,h)=(b,c exp(-b mu),1/c) from a single competitive log-density
+value. It yields a deterministic compact nuisance box allowing h=0,
+using the neighborhood envelope and excluding small b separately.
+Combining with large shape yields:
+
+```lean
+theorem closed_chart_confines
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : Param} (hp : p∈WeibullClan.chartDomain) (s : IIDSample P (logChartLaw p)) :
+    ∃ K : Set Param, IsCompact K ∧ K⊆UnivariateML.PGWEnvelope.chartDomain ∧
+      ∃ δ>0, Excludes P (meanGap s logChartDensity p)
+        (WeibullClan.chartDomain \ closedChart ⁻¹' K) δ
+```
+
+'PGWClosedChartLaw' proves normalization even at the Gompertz face h=0,
+continuous log-density sections and identifiability on the closed
+chart. Write t=r exp(b y), L=log(br)+b y+F_h(t) with
+F_h(t)=-log(1+h t)+loss(t logSlope(h t)).
+The left tail identifies b by its slope and r by its intercept;
+F_h(0)=0 and F'_h(0)=-h determine h, including h=0. Hence the
+Gompertz face differs strictly from every interior truth.
+
+'WeibullClanCompactKL.strict_kl_floor' supplies a real integrable
+upper function for any normalized continuous competing density
+with a different log density. It uses
+r(y)=exp(L_q-L_truth) and subtracts min(1,r-1-log r) from the
+integrable upper function L_truth+r-1. This avoids an invalid
+cross-log integrability assumption (some heavier tail truths give
+nonintegrable negative cross-log parts). A positive open interval
+where the densities differ has strictly positive truth mass.
+The compact finite-subcover proof applies this at every competing
+closed-chart point with common log b upper bound. 'PGWConsistency'
+transfers compact Wald and confinement back to log-scale parameters;
+'PGWReportedConsistency' transfers the likelihood and measure back
+to the original positive-support data and physical scale. The
+resulting full-domain exclusion and consistency statements are:
+
+```lean
+theorem physical_full_domain_excludes {p : Param} (hp : p∈domain)
+    (s : IIDSample P (law p)) {ε : ℝ} (hε : 0<ε) :
+    ∃ δ>0, Excludes P (meanGap s logDensity p) (domain∩{q | ε≤dist q p}) δ
+```
+```lean
+theorem physical_consistent_near {p : Param} (hp : p∈domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω Param)
+    (slack : ℕ → Ω → ℝ)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Tendsto (fun n ↦ P {w | ¬(m.estimate n w∈domain ∧
+      meanGap s logDensity p n w (m.estimate n w)≤slack n w)}) atTop (𝓝 0)) :
+    Consistent P m.estimate p
+```
+
+The near-competitive mean-gap theorem applies also to held slices:
+the fit need only be competitive against the truth, not globally
+maximal on the all-free domain. Hence consistency is no longer an
+open PGW issue. The remaining issue is **local**: establish a
+uniform integrable directional Hessian on an interior parameter
+ball, the expected Hessian/information identity and square-integrable
+centered actual score, and its rank. In closed coordinates the left
+tail separates the b-score (linear in y), r-score (constant limit),
+and h-score (vanishing at rate t); a proof of score rank must also
+show the latter is not identically zero. For the Hessian/identity
+the right tail requires controlling derivatives of
+exp(c log(1+exp z)) uniformly over the ball, and the left tail requires
+the correct truth-exponential weight. These local moment and
+differentiation obligations have not been discharged. No Gaussian
+theorem or information matrix in physical coordinates is claimed.
+
+### Exponentiated Weibull: only small shape remains in global step
+
+The large-shape block exclusion is as above. In addition,
+'ExpWeibullStripConfine.strip_superlevel_bounded' reuses the
+existence-library compact exponent-profile strip (b bounded away
+from zero and infinity, u=transformed sample minimum); the
+unprofiled exponent c is bounded above and away from zero by the
+exact conditional exponent profile and the log tangent inequality.
+An expected two-observation block envelope then excludes nuisance
+escapes uniformly outside a deterministic compact subset of that
+strip:
+
+```lean
+theorem bounded_shape_confines {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Param} (hp : p∈WeibullClan.chartDomain)
+    (s : IIDSample P (logChartLaw p)) {a B : ℝ} (ha : 0<a) :
+    ∃ K : Set Param, IsCompact K ∧ K⊆WeibullClan.chartDomain ∧
+      ∃ δ>0, Excludes P (meanGap s logChartDensity p)
+        ({q∈WeibullClan.chartDomain | a≤q.1 ∧ q.1≤B} \ K) δ
+```
+
+'ExpWeibullCompact.chart_identifiable' proves actual identifiability
+from the right tail: L(y)/exp(b y) -> -exp(-b mu) identifies b
+and mu; the vanishing logcdf term then isolates log c.
+'compact_separation' establishes strict compact Wald exclusion in
+the full interior chart by the shared integrable KL floor and
+the compact upper bound on bc. Thus the remaining all-free
+confinement obligation is specifically b -> 0 with **optimized
+inverse-Weibull** limiting likelihood. Unlike the two threshold
+traces, this limit is a normalized law with a nontrivial optimal
+expected log likelihood; the divergence-to-minus-infinity
+argument does not apply. Need a uniform positive gap between the
+true EW entropy and the wrong-family optimized inverse-Weibull
+likelihood (e.g. in log data, concave reflected Gumbel
+location-scale). Compact KL is available but not the necessary
+wrong-family full-domain confinement plus passage from probability
+separation of its optimized block likelihood to expected block
+separation at a fixed positive margin. Pointwise strict KL for
+each finite inverse-Weibull parameter alone cannot justify this.
+This is an unproved step, not a claim of mathematical impossibility.
+The local Hessian, information identity, score moments/rank and
+free-coordinate Gaussian limits for EW are also still open.
+
+### Continuation coverage ledger
+
+| Family | Regime | Point | Status |
+|---|---|---|---|
+| gev | mu | interior (regular stratum) | **closed**, positive, negative and seam held theorems |
+| gev | sigma | interior (regular stratum) | **closed**, same |
+| gev | xi | interior (regular stratum) | **closed**, same |
+| gev | all free | interior (regular stratum) | previously closed |
+| pgw | all free | interior | consistency closed; local Gaussian open |
+| pgw | exponent; exponent+scale; exponent+shape; scale; scale+shape; shape | interior | consistency via full-domain exclusion; local Gaussian open |
+| expweibull | all free | interior | large-shape and strip escapes, compact separation proved; small-shape and local open |
+| expweibull | exponent; exponent+scale; exponent+shape; scale; scale+shape; shape | interior | open |
+
+Exactly three additional complete coverage rows are claimed.
+The coverage CSV is left to the coordinator. Earlier closed rows
+are unchanged.
+
+### Validation
+
+All 23 new modules (3,444 total source lines before the report)
+individually checked with the requested Lean invocation; intermediate
+dependency builds succeeded. Final incremental 'lake build
+Asymptotics' with only the new modules temporarily imported:
+**9684 jobs, 14.98 s wall, 1,545,608 KiB peak RSS, exit 0**.
+Warnings were style/linter diagnostics. Individual iterative peak RSS
+and timings were not consistently recorded. No proof placeholders
+remain in the new files. The temporary umbrella imports were restored
+and 'git diff --exit-code -- dev/lean/Asymptotics.lean' passed.
+No commits, board edits, existing existence-library edits, cache
+updates, or non-Lean builds were performed.
