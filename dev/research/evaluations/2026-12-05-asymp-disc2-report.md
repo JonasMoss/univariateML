@@ -768,3 +768,326 @@ Point strings below are the literal coverage CSV points. Grade is for the
 
 **Totals: 6 lean; 2 rate; 0 incompatible; 8 open; 16 target rows.**
 The worktree is build-green, but TASK-683 as a whole is not complete.
+
+## Continuation (TASK-683, after fbab348d)
+
+This continuation retains the six rows closed above and uses the merged
+TASK-680 optimizer machinery. No coverage or board changes are made.
+
+### Held-scale trgamma and invtrgamma: canonical width limit
+
+**Both rows are now lean for the marginal width law.** Write $A=k b$
+for the bulk shape/rate, $w=1/b$, and $a>0$ for the limiting exponential
+rate on the log-distance axis (inverse transform for invtrgamma).
+The canonical process on $u\geq0$ is
+$$
+  H_a(u)=a\gamma u-\sum_{j\geq0}\exp(-T_j/u), \qquad H_a(0)=0,
+$$
+where $T_j$ are the ordered arrivals of a rate-(a) Poisson process.
+The extension to negative (u) is the strictly negative linear drift.
+The width estimate $n/b$ converges to the unique global maximizer of
+this process; $\sqrt n(kb-a)$ has the previously proved marginal
+$N(0,a^2)$ law. This does not assert asymptotic independence of the
+two coordinates.
+
+- `Disc2WidthArgmax`: `uniform_replace`, `approximate_max`,
+  `actual_window_error`, and `width_limit_of_paths`. The last invokes
+  `RateupApproxArgmax.window_approx_argmax_limit`; the two process-law
+  hypotheses are discharged below. The normalizer replacement is
+  uniform on each bounded width window, and the stochastic proof
+  uses actual global likelihood maximization and consistency of (A).
+- `Disc2WidthPoisson`: strong law for the canonical exponential
+  interarrivals, uniform-norm summability and measurability, and
+  `canonical_unique`. On a compact width interval, split off the first
+  exponential arrival from its independent tail. The tail has a bounded
+  positive shot-noise factor by linear growth. The conditional uniqueness
+  lemma from `Disc2WidthUnique` applies under the first exponential
+  law using absolute continuity and Fubini.
+- `Disc2WidthGrid`: `discrete_limit` proves weak convergence from
+  pointwise normalized cell probabilities on countable discrete spaces;
+  `grid_distribution` uses the existing
+  `Twopiece2PoissonWindows.grid_counts` to obtain the full joint law of
+  the finite grid counts.
+- `Disc2WidthRounding`: right-endpoint rounding on (k^2) bins of
+  width (1/k), exactly matched to the finite-grid process counts.
+  The mark-location error is uniformly bounded by ((v-z)/z) for
+  (0<z\leq v), and by the integrable tail envelope
+  (\exp(-z/R)) on a width window ([0,R]). The rounded sample path
+  error is uniformly bounded in (n) in L1 by the intensity (a)
+  times the integral of the error kernel, which tends to zero.
+  The rounded canonical paths converge a.s. by dominated summation.
+  This proves `path_limit` in the full uniform topology, not merely
+  a collection of Laplace transforms. `windowLaw_unique` and
+  `windowLaw_limit` discharge the optimizer hypotheses. The
+  `RateupGlobalWindows.global_argmax` theorem then supplies the
+  global argmax from compatible window laws and actual width tightness;
+  `nestedLaw_actual` identifies the projective law with the
+  canonical exponential arrival space, and `actual_argmax_law`
+  identifies the unique nonnegative maximizer on that space.
+
+The final physical and canonical statements (module
+`Asymptotics.Families.Disc2WidthRounding`) are:
+
+```lean
+theorem physical_global_limit {a s₀ : ℝ} (ha : 0<a) (hs : 0<s₀)
+    (inverse : Bool) (s : IIDSample P (expMeasure a))
+    (m : EstimatorSequence Ω TrGamma.Parameter)
+    (hm : MaximizesInProbability s (TrGammaHeldLayerTight.physicalLog inverse s₀)
+      (TrGammaHeldLayerTight.physicalDomain s₀) m) :
+    ∃ L : ProbabilityMeasure ℝ,WidthArgmaxLaw a ha L ∧
+      TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*(m.estimate n ω 1)⁻¹) atTop id
+        (fun _ ↦ P) (L : Measure ℝ) ∧
+      TendstoInDistribution (rootNError (fun n ω ↦ m.estimate n ω 0*m.estimate n ω 1) a)
+        atTop id (fun _ ↦ P) (gaussianReal 0 (a^2).toNNReal)
+
+theorem actual_argmax_law {a : ℝ} (ha : 0<a) {L : ProbabilityMeasure ℝ}
+    (h : WidthArgmaxLaw a ha L) :
+    ∃ A : (ℕ→ℝ)→ℝ,AEMeasurable A stdExpSpace ∧ stdExpSpace.map A=L ∧
+      ∀ᵐ ω ∂stdExpSpace, Continuous (shotCriterion a ω) ∧
+        IsMaxOn (shotCriterion a ω) (Ici 0) (A ω) ∧ 0≤A ω ∧
+        ∀ x : ℝ,0≤x → IsMaxOn (shotCriterion a ω) (Ici 0) x → x=A ω
+```
+
+The escapes and bulk localization are those proved in
+`TrGammaHeldLayerRate` and `TrGammaHeldLayerTight`: the sharp fixed
+endpoint face is the only surviving one, and the strict finite-width
+gain makes the finite fit relevant. The support-change criterion uses
+the canonical endpoint point process, rather than an interior Gaussian
+information matrix in the width coordinate. The bulk information is
+$1/a^2$. No new proof hypotheses have been inserted for either width
+limit. A joint Gaussian/Poisson independence theorem was not required
+for this marginal width row and is not claimed.
+
+### Stopped-urn nhyper: normalized Taylor, information, curvature, mesh
+
+The finite-population model stops at the r-th marked ball, reporting the
+number y of unmarked balls before the stop. Set p=m/(m+n) and t=1/(m+n).
+The surviving face is NB(r,p), with the same shift as in the first pass.
+Wrong stopping counts, finite-support collapse and escape toward a
+degenerate cell law must be excluded before using the local chart.
+The first-pass cell consistency and finite-count exclusion results
+remain in force. The normalizing binomial coefficient is independent
+of p,t and cancels exactly in the log contrast.
+
+New unconditional analytic and probabilistic lemmas:
+- `Disc2NegHyperExpansion.actual` identifies the normalized finite
+  likelihood exactly. `jointTaylor` gives a two-sided cubic error
+  bounded by a constant times (r+y+1)^4 times the cube of the direction
+  norm. More importantly `jointUpper` proves a global one-sided
+  expansion throughout the positive-support collar: the paired
+  denominator/numerator remainders eventually have the favorable sign.
+  The resulting envelope grows only linearly in the stopping length.
+  `sample_rate_bound` converts sample curvature, score, sample mean,
+  consistency and optimality into a deterministic root-n bound.
+- `Disc2NegHyperMoments.factorial_moment` proves all NB factorial
+  moments by a size-shift recursion, supplying finite polynomial
+  envelopes; `orth_score_moments` verifies the normalized score
+  covariance and zero mean (hence the existing Gaussian CLT route).
+  In orthogonal coordinates (u+(1-p)v,v) the information is diagonal,
+  r/(p²(1-p)), r(r+1)/(2p²). In physical chart (u,v) the cross
+  information is r/p². The following exact identity is kernel checked:
+
+```lean
+theorem hessian_identity (r : ℕ) (hr : 0<r) {p : ℝ} (hp : p∈Ioo 0 1) (u v : ℝ) :
+    (∫ y : ℕ,RateupHyperFaceScore.cellQuad (r+y) p r (u,v) ∂NbinomRegular.law (par r p)) =
+      r/(p^2*(1-p))*(u+(1-p)*v)^2+r*(r+1)/(2*p^2)*v^2
+```
+
+- `Disc2NegHyperRate.curvature_event` establishes uniform stochastic
+  coercivity, using only three scalar SLLNs and the quadratic identity:
+
+```lean
+theorem curvature_event {r : ℕ} (hr : 0<r) {p : ℝ} (hp : p∈Ioo 0 1)
+    (s : IIDSample P (NbinomRegular.law (par r p))) :
+    ∃ ell : ℝ,0<ell ∧ ∃ G : ℕ→Set Ω,Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+      ∀ n ω, 0<n → ω∈G n → ∀ h : ℝ×ℝ,
+        (n:ℝ)*ell*‖h‖^2≤∑ i : Fin n,cellQuad (r+s.obs i ω) p r h
+```
+
+- `Disc2NegHyperMesh.irrational_mesh` and `rational_mesh` reuse
+  TASK-680's exact halfplane and rational fan recovery, with the
+  additional marked and unmarked support-margin inequalities for every
+  fixed failure cutoff L. The orthogonal information does not change
+  the lattice itself: the mesh must be transported with the chart.
+
+Both rows remain open. The actual root-n localization still needs to
+assemble the deterministic bound with score tightness, the stopping
+length SLLN and cell-based chart consistency; for all-free one must
+also prove recovery of r uniformly over wrong stopping counts.
+The two-sided sample LAN needs a growing cutoff for the observed max
+and uniform root-n-window error via the fourth moment. The fixed-L
+mesh theorem alone is not the moving-support mesh required by the
+actual likelihood. A growing-cutoff transfer, uniqueness and the
+actual stochastic argmax assembly remain. The score covariance and
+curvature identity are not contingent on those claims.
+
+### bnbinom: label-swap quotient
+
+The existing ordered chart has size=m−sqrt(t), beta=m+sqrt(t),
+alpha=a, where t is the squared difference from the discriminant.
+The interior chart t>0 identifies unordered labels; the face t=0 is
+a halfspace boundary of the quotient. The proposed n^(1/4) scaling
+of the label difference is conditional on root-n localization in t.
+The all-free escape exclusion and held-alpha slice must still be
+established jointly. The new signed extension uses the exact
+Euler-product normalizer at zero and finite cell-ratio sums for all k.
+
+```lean
+theorem actual {m a t : ℝ} (hm : 0<m) (ha : 0<a) (ht : 0≤t)
+    (htm : t<m^2) (htc : t∈collar (a+m)) (k : ℕ) :
+    logCell m a t k=BNBinomOrdered.logDensity k (m-sqrt t,a,m+sqrt t)
+
+theorem second_deriv {A t : ℝ} (hA : 0<A) (ht : t∈collar A) :
+    HasDerivAt (fun w ↦ ∑' j : ℕ,1/((A+(j:ℝ))^2-w))
+      (∑' j : ℕ,1/((A+(j:ℝ))^2-t)^2) t
+```
+
+Both statements are from `Disc2BNBinomQuotient`. The second derivative
+has a summable fourth-power envelope on the collar. This removes the
+need to differentiate a square root at zero. Joint smoothness in
+(m,a,t), a normalized square-integrable score and information identity
+(including positive definiteness), log-likelihood escape control and
+root-n cone argmax remain unproved, so both discriminant rows stay open.
+No numerical information matrix is asserted.
+
+### bnbinom and hyper: jointly growing Poisson corners
+
+The first-pass effective cell-ratio calculations identify the
+Poisson mean coordinate and one second-order dispersion coordinate.
+The Poisson scores after projection give the mean and orthogonal
+quadratic score; the existing `Disc2PoissonScores.information_projection`
+identifies the information in those coordinates. New recovery
+theorems show that positive dispersion directions really occur,
+rather than merely satisfying a formal tangent inequality.
+
+```lean
+theorem bnbinom_recovery {m c : ℝ} (hm : 0<m) (hc : 0<c) (z : ℝ) :
+    ∀ᶠ s : ℝ in atTop, ∃ r a b : ℝ, 0<r ∧ 0<a ∧ 0<b ∧
+      s*(r*b/(a+r+b)-m)=z ∧ s*(r⁻¹+b⁻¹)=c
+
+theorem hyper_recovery {m c : ℝ} (hm : 0<m) (hc : 0<c) (z : ℝ) :
+    ∃ K N : ℝ→ℕ,
+      (∀ᶠ s : ℝ in atTop, 0<K s ∧ K s+K s≤N s) ∧
+      Tendsto (fun s : ℝ ↦ s*(2/(K s:ℝ))) atTop (𝓝 c) ∧
+      Tendsto (fun s : ℝ ↦ s*((K s:ℝ)^2/((N s:ℝ)-2*K s+1)-m)) atTop (𝓝 z)
+```
+
+These are `Disc2PoissonMesh` results. For bnbinom the path has equal
+size and beta; for hyper the integer draw and marked margins are
+equal and population rounding perturbs the mean by o(1/s).
+The boundary axis is the named Poisson closure. Neither path assumes
+that a physical MLE follows equal margins. Competing finite or
+one-margin escapes must be controlled via actual normalized cell
+consistency, not just ratio slopes. Uniform normalized likelihood LAN
+and root-n localization over *all* margin ratios still remain; the
+recovery paths and score information cannot discharge those tasks.
+Neither row is closed.
+
+### bbinom Poisson growing-size corner
+
+The effective chart includes both signed quadratic dispersion and the
+nonnegative residual cubic coordinate, with cancellation of the two
+inverse-size scales. The new exact finite partition identity removes
+the previous missing zero-cell formula:
+
+```lean
+theorem normalized {N : ℕ} {a b : ℝ} (ha : 0<a) (hb : 0<b) :
+    let m := (N:ℝ)*a/(a+b)
+    let q := effectiveChart m a⁻¹ (N:ℝ)⁻¹
+    let W := weight q.1 q.2.1 q.2.2
+    (∀ k≤N, UnivariateML.Discrete4BBinom.mass N k a b =
+      UnivariateML.Discrete4BBinom.mass N 0 a b * W k) ∧
+      UnivariateML.Discrete4BBinom.mass N 0 a b =
+        (∑ k∈Finset.range (N+1), W k)⁻¹
+```
+
+`Disc2BBinomPartition.logWeight_expansion` sums the exact
+adjacent-cell quadratic expansion with cubic remainder; its bounds
+apply when both elementary increments are at most 1/2 in absolute
+value. This is not yet a normalized LAN theorem: the finite partition
+must be expanded uniformly with a summable tail bound even when the
+effective quadratic coordinate cancels. Competing binomial and
+negative-binomial escapes and the sample likelihood localization
+must be controlled, and the actual cone argmax and LR require the
+normalized information identity. These are the remaining obstacles
+to the written row; the prior score/mesh information is unchanged.
+
+### Burr Pareto corner
+
+The sharp Pareto support face has a bulk tail exponent and endpoint,
+and a transition width. Earlier fixed 5/6 contact bounds did not give
+a collar inequality of arbitrary accuracy. The new geometric grid
+argument gives an arbitrary positive constant b below the limiting
+mean, with exceptional probability of order 1/M in a width collar:
+
+```lean
+theorem contact_uniform {a M b c q δ : ℝ} (ha : 0<a) (hM : 0<M)
+    (hq : 1<q) (hb : 0<b) (hbc : b*q≤c) (hc : c<1-δ)
+    (s : IIDSample P (expMeasure a)) {n : ℕ} (hn : 0<n) :
+    P {ω | ∃ w : ℝ,M/(n:ℝ)≤w ∧ a*w≤δ ∧
+      PowerLayerWidthBounds.layerSum s n w ω<b*(n:ℝ)*a*w} ≤
+      ENNReal.ofReal ((1/(1-δ-c)^2)/(a*M)*(1-q⁻¹)⁻¹)
+```
+
+`Disc2BurrCollar.count_uniform` gives the companion count bound
+with limiting mean 2 on the width scale; both use the already
+normalized exponential log-distance representation, pointwise
+variance bounds and monotonicity. The joint location-width criterion
+cannot be replaced by the fixed-endpoint trgamma criterion: the
+endpoint moves with the sample extreme and changes the shot-noise
+marks. Exclusion of other Burr escapes, actual stochastic collar entry,
+joint optimizer tightness and the two-dimensional Poisson argmax
+and bulk/PPP dependence remain unproved. This row stays open.
+
+### Updated ledger
+
+| family | regime | point (coverage CSV literal) | status | theorem / remaining claim |
+|---|---|---|---|---|
+| bbinom | alpha | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | alpha+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| hyper | all free | binomial large population face | lean | first-pass Disc2 hyper recovery and argmax |
+| hyper | m | binomial large population face | lean | first-pass Disc2 hyper marked margin correction |
+| trgamma | scale | fixed-endpoint power face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=false) |
+| invtrgamma | scale | fixed-endpoint Pareto face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=true) |
+| bnbinom | all free | size=beta | open | Disc2BNBinomQuotient.actual, second_deriv; joint LAN and information |
+| bnbinom | alpha | size=beta | open | same signed quotient, held slice |
+| bnbinom | all free | pois [atlas limit 2] | open | Disc2PoissonMesh.bnbinom_recovery; normalized LAN/localization |
+| hyper | all free | Poisson jointly growing designs | open | Disc2PoissonMesh.hyper_recovery; normalized LAN/localization |
+| nhyper | all free | shifted negative-binomial large population face | open | Disc2NegHyperRate.curvature_event; stopping count recovery, rate/LAN/argmax |
+| nhyper | r | shifted negative-binomial large population face | open | Disc2NegHyperMoments.hessian_identity, Disc2NegHyperExpansion.sample_rate_bound, Disc2NegHyperMesh; rate/LAN/argmax |
+| bbinom | all free | Poisson growing-size corner | open | Disc2BBinomPartition.normalized, logWeight_expansion; uniform partition expansion/localization |
+| burr | all free | pareto [atlas limit 4] | open | Disc2BurrCollar.contact_uniform, count_uniform; global mixed-rate/joint argmax |
+
+**Totals after continuation: 8 lean, 0 rate, 0 incompatible, 8 open.**
+Two additional rows close; the other eight have additional verified
+lemmas but must not be marked closed. This is not completion of TASK-683.
+
+### Lean checks
+
+Final successful standalone checks (wall seconds / peak RSS KiB):
+
+| module | wall s | peak KiB |
+|---|---:|---:|
+| Disc2WidthArgmax | 4.31 | 2142568 |
+| Disc2WidthPoisson | 3.47 | 2222284 |
+| Disc2WidthGrid | 3.14 | 2130680 |
+| Disc2WidthRounding | 4.73 | 2285924 |
+| Disc2NegHyperMesh | 3.35 | 2137212 |
+| Disc2NegHyperExpansion | 11.51 | 2327784 |
+| Disc2NegHyperMoments | 7.53 | 2278560 |
+| Disc2NegHyperRate | 4.10 | 2194508 |
+| Disc2BNBinomQuotient | 3.51 | 2120812 |
+| Disc2PoissonMesh | 3.92 | 2138076 |
+| Disc2BBinomPartition | 3.09 | 2126760 |
+| Disc2BurrCollar | 4.91 | 2165084 |
+
+Final aggregate build, with all twelve new modules temporarily imported
+before the umbrella's public section: **success, 11460 jobs**, exit
+status 0, wall 12.64 s, peak RSS 1818776 KiB. The temporary imports
+were removed and `git diff --exit-code dev/lean/Asymptotics.lean`
+passed. Printed axioms for the new principal results are the standard
+propext, Classical.choice and Quot.sound, with no sorryAx. No commits,
+board changes, coverage edits, vendor edits, or existence-library
+edits were made.
