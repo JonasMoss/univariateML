@@ -1091,3 +1091,325 @@ passed. Printed axioms for the new principal results are the standard
 propext, Classical.choice and Quot.sound, with no sorryAx. No commits,
 board changes, coverage edits, vendor edits, or existence-library
 edits were made.
+
+
+## Continuation 2 (TASK-683, after 57f5f309)
+
+### Negative hypergeometric large-population face
+
+The held stopping-count fit uses the actual finite urn offset model plus the
+positive negative-binomial face. Cell separation excludes the degenerate
+labels and confines the chart to the generating marked fraction and inverse
+population zero. The sample rate argument uses the one-sided cubic bound,
+curvature event and score tightness; a fourth-moment envelope controls the
+sample maximum on the root-n window. The uniform Taylor expansion then
+applies to all supported observations and all bounded mesh competitors.
+Information in the sheared coordinates (u+(1-p)v,v), for
+p=m/(m+n), t=1/(m+n), is diagonal with entries
+r/(p²(1-p)) and r(r+1)/(2p²). Rational p gives the integer-ray fan
+(the shear changes the ray index by an integer); irrational p gives the
+half-plane projection. The mesh comparison uses actual finite/face
+competitors, not a hypothesis of approximate optimality in the limiting cone.
+
+For free r, the observed lower support endpoint and two adjacent cells
+uniformly exclude incorrect stopping counts, including positive shifted
+negative-binomial face competitors with smaller r. Trimming on the event
+of exact recovery transfers the held-r result to reported total counts.
+The results are for the specified finite urn and shifted NB model, not a
+separate characterization of every possible weak limit.
+
+Principal checked statements:
+
+```lean
+theorem irrational_mle_limit {r : ℕ} (hr : 0<r) {p : ℝ} (hp : p∈Ioo 0 1)
+    (hirr : Irrational p) (s : IIDSample P (NbinomRegular.law (par r p)))
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ) (z : EstimatorSequence Ω (ℝ×ℝ))
+    (hz : ∀ n w,Represents r (z.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w))
+      (model r) (fit n w)}) atTop (𝓝 0)) :
+    TendstoInDistribution (rootNError z.estimate (p,0)) atTop
+      (fun g : ℝ×ℝ ↦ unshear p (g.1,max 0 g.2)) (fun _ ↦ P) (gaussian r p)
+```
+
+```lean
+theorem rational_mle_limit {r : ℕ} (hr : 0<r) {p : ℝ} (hp : p∈Ioo 0 1)
+    (a q : ℕ) (ha : 0<a) (haq : a<q) (hc : Nat.Coprime a q) (hpq : p=(a:ℝ)/q)
+    (s : IIDSample P (NbinomRegular.law (par r p)))
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ) (z : EstimatorSequence Ω (ℝ×ℝ))
+    (hz : ∀ n w,Represents r (z.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w))
+      (model r) (fit n w)}) atTop (𝓝 0)) :
+    ∃ b : (ℝ×ℝ)→(ℝ×ℝ),Measurable b ∧
+      (∀ g,b g∈HyperRationalMesh.raySet q ∧
+        ∀ h∈HyperRationalMesh.raySet q,chartLoss r p g (b g)≤chartLoss r p g h) ∧
+      TendstoInDistribution (rootNError z.estimate (p,0)) atTop b (fun _ ↦ P) (gaussian r p)
+```
+
+```lean
+theorem count_recovery {R : ℕ} (hR : 0<R) {p : ℝ} (hp : p∈Ioo 0 1)
+    (s : IIDSample P (NbinomRegular.law (par R p)))
+    (r : ℕ→Ω→ℕ) (z : ℕ→Ω→ℝ×ℝ) (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (hr : ∀ n w,0<r n w) (hz : ∀ n w,Represents (r n w) (z n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn
+      (Lattice.massLikelihood (fun i : Fin n ↦ R+s.obs i w)) allModel (shifted (r n w) (fit n w))}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P {w | r n w≠R}) atTop (𝓝 0)
+```
+
+```lean
+theorem allfree_irrational_limit {R : ℕ} (hR : 0<R) {p : ℝ} (hp : p∈Ioo 0 1)
+    (hirr : Irrational p) (s : IIDSample P (NbinomRegular.law (par R p)))
+    (r : EstimatorSequence Ω ℕ) (z : EstimatorSequence Ω (ℝ×ℝ)) (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (hr : ∀ n w,0<r.estimate n w)
+    (hz : ∀ n w,Represents (r.estimate n w) (z.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn
+      (Lattice.massLikelihood (fun i : Fin n ↦ R+s.obs i w)) allModel
+        (shifted (r.estimate n w) (fit n w))}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P {w | r.estimate n w≠R}) atTop (𝓝 0) ∧
+    TendstoInDistribution (rootNError z.estimate (p,0)) atTop
+      (fun g : ℝ×ℝ ↦ unshear p (g.1,max 0 g.2)) (fun _ ↦ P) (gaussian R p)
+```
+
+```lean
+theorem allfree_rational_limit {R : ℕ} (hR : 0<R) {p : ℝ} (hp : p∈Ioo 0 1)
+    (a q : ℕ) (ha : 0<a) (haq : a<q) (hc : Nat.Coprime a q) (hpq : p=(a:ℝ)/q)
+    (s : IIDSample P (NbinomRegular.law (par R p)))
+    (r : EstimatorSequence Ω ℕ) (z : EstimatorSequence Ω (ℝ×ℝ)) (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (hr : ∀ n w,0<r.estimate n w)
+    (hz : ∀ n w,Represents (r.estimate n w) (z.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn
+      (Lattice.massLikelihood (fun i : Fin n ↦ R+s.obs i w)) allModel
+        (shifted (r.estimate n w) (fit n w))}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P {w | r.estimate n w≠R}) atTop (𝓝 0) ∧
+    ∃ b : (ℝ×ℝ)→(ℝ×ℝ),Measurable b ∧
+      (∀ g,b g∈HyperRationalMesh.raySet q ∧
+        ∀ h∈HyperRationalMesh.raySet q,chartLoss R p g (b g)≤chartLoss R p g h) ∧
+      TendstoInDistribution (rootNError z.estimate (p,0)) atTop b (fun _ ↦ P) (gaussian R p)
+```
+
+### Beta-negative-binomial discriminant (alpha held and all free)
+
+Use the symmetric affine chart (size+beta, alpha+size+beta, size*beta).
+Adjacent ratios give a signed smooth normalized likelihood through the
+discriminant. The reference with heavier tail on a local window dominates
+log-step derivatives by harmonic envelopes and their products; differentiation
+of the normalization gives centered scores and the negative covariance
+identity for expected Hessian. Three adjacent ratios have independent
+directional derivatives, giving positive definite information. Ordered
+cell consistency from the first four masses excludes escapes. The tangent
+cone imposes h2≤m h0, with h1=h0 additionally when alpha is held. Bounded
+cone competitors are feasible near the true discriminant; the reverse
+curvature correction is O(R²/√n). Actual MLE root-n localization, the uniform
+joint likelihood expansion and mesh argmax transfer give the cone projection.
+The reported coordinates are mean of the two labels, alpha, squared
+half-contrast, with derivative (h0/2,h1-h0,m h0-h2); the nonnegative square
+root gives the fourth-root absolute half-contrast. Label signs are not
+identified. Information is the covariance of the centered raw log-step
+score in the affine chart, transported by this derivative.
+
+
+```lean
+theorem scoreMoments {m a : ℝ} (hm : 0<m) (ha : 0<a)
+    {ref : BNBinomOrdered.Parameter} (href : ref∈BNBinomOrdered.domain)
+    {κ : ℝ} (hκ : 0<κ) (hκ1 : κ≤1) (hq : fromOrdered (m,a,m)∈window ref κ) :
+    ScoreMoments (BNBinomOrdered.law (m,a,m)) (fun k ↦ score ref k (fromOrdered (m,a,m)))
+      (information ref (m,a,m))
+```
+
+```lean
+theorem mean_hessian {p : BNBinomOrdered.Parameter} (hp : p∈BNBinomOrdered.domain)
+    {ref : BNBinomOrdered.Parameter} (href : ref∈BNBinomOrdered.domain)
+    {κ : ℝ} (hκ : 0<κ) (hκ1 : κ≤1) (hq : fromOrdered p∈window ref κ) :
+    (∫ k,hessian ref k (fromOrdered p) ∂BNBinomOrdered.law p)= -op (information ref p)
+```
+
+```lean
+theorem quotient_limit {m a : ℝ} (hm : 0<m) (ha : 0<a) (held : Bool)
+    (s : IIDSample P (BNBinomOrdered.law (m,a,m))) (z : EstimatorSequence Ω BNBinomOrdered.Parameter)
+    (hz : ∀ n w,z.estimate n w∈orderedDomain held a)
+    (hfit : MaximizesInProbability s BNBinomOrdered.logDensity (orderedDomain held a) z) :
+    ∃ b : E→E,Continuous b ∧
+      (∀ g,b g∈cone held m ∧ IsMinOn (criterion (op (Jmat m a)) (op (Jmat m a) g)) (cone held m) (b g)) ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (n:ℝ) •
+        (((z.estimate n w).1+(z.estimate n w).2.2)/2-m,(z.estimate n w).2.1-a,
+          (((z.estimate n w).2.2-(z.estimate n w).1)/2)^2))
+        atTop (reportD m ∘ b) (fun _ ↦ P) (multivariateGaussian 0 (Jmat m a)⁻¹) ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦
+        (sqrt (n:ℝ)*(((z.estimate n w).1+(z.estimate n w).2.2)/2-m),
+          sqrt (n:ℝ)*((z.estimate n w).2.1-a),
+          sqrt (sqrt (n:ℝ))*|((z.estimate n w).2.2-(z.estimate n w).1)/2|))
+        atTop (fun g ↦ ((reportD m (b g)).1,(reportD m (b g)).2.1,sqrt (reportD m (b g)).2.2))
+        (fun _ ↦ P) (multivariateGaussian 0 (Jmat m a)⁻¹)
+```
+
+### Beta-negative-binomial positive Poisson corner
+
+Use theta=rb/alpha and ordered inverse shapes u=1/r≥v=1/b≥0.
+The named extended family includes NB on v=0 and Poisson at u=v=0.
+Poisson cell consistency confines these labels. The Binet mixed difference
+retains the product of inverse shape increments even for highly asymmetric
+approaches: the normalized zero-cell second-order polynomial and the exact
+adjacent ratios give a uniform cubic remainder with a polynomial count
+envelope. Comparing to NB in (theta,c=u+v), the additional quadratic
+product coefficient has exactly zero Poisson expectation. This permits
+root-n tightness and uniform LAN using the NB information, diagonal
+(1/μ,μ²/2), by actual global MLE comparison. Every bounded effective
+half-plane competitor is represented by the NB closure. The root-n law
+is the half-plane Gaussian projection; the first-ratio coordinate
+M=theta/(1+theta c) uses its derivative. The individual inverse labels
+are root-n tight but not separately identified by the first-order LAN.
+
+
+```lean
+theorem zero_expansion {B : ℝ} (hB : 0<B) :
+    ∃ D : ℝ,0≤D ∧ ∀ r a b : ℝ,0<r → 0<a → 0<b →
+      let M := r*b/(a+r+b)
+      let c := r⁻¹+b⁻¹
+      M≤B → c≤1 → M*c≤1/2 →
+      |BNBinomOrdered.logDensity 0 (r,a,b)-zeroPoly M c (r⁻¹*b⁻¹)|≤D*c^3
+```
+
+```lean
+theorem cell_expansion {B : ℝ} (hB : 0<B) :
+    ∃ D : ℝ,0≤D ∧ ∀ r a b : ℝ,0<r → 0<a → r≤b →
+      let M := r*b/(a+r+b)
+      let c := r⁻¹+b⁻¹
+      M≤B → c≤1 → M*c≤1/2 → ∀ k : ℕ,
+      |BNBinomOrdered.logDensity k (r,a,b)-cellPoly M c (r⁻¹*b⁻¹) k|≤
+        (D+((k:ℝ)^4*(2+B^3)/3+(k:ℝ)^3*B^2/2))*c^3
+```
+
+```lean
+theorem mle_limit {μ : ℝ} (hμ : 0<μ) (s : IIDSample P (poissonMeasure μ.toNNReal))
+    (z : EstimatorSequence Ω Parameter) (hz : ∀ n w,z.estimate n w∈domain)
+    (hfit : MaximizesInProbability s logDensity domain z) :
+    TendstoInDistribution (rootNError (fun n w ↦ effective (z.estimate n w)) (Face.NBinom.truth μ))
+      atTop (Face.NBinom.coneProjection μ) (fun _ ↦ P)
+      (multivariateGaussian 0 (Face.NBinom.scoreCovariance μ))
+```
+
+```lean
+theorem first_ratio_limit {μ : ℝ} (hμ : 0<μ) (s : IIDSample P (poissonMeasure μ.toNNReal))
+    (z : EstimatorSequence Ω Parameter) (hz : ∀ n w,z.estimate n w∈domain)
+    (hfit : MaximizesInProbability s logDensity domain z) :
+    TendstoInDistribution (fun (n : ℕ) w ↦
+      (sqrt (n:ℝ)*(M (z.estimate n w)-μ),sqrt (n:ℝ)*((z.estimate n w).2.1+(z.estimate n w).2.2)))
+      atTop (firstRatioD μ ∘ Face.NBinom.coneProjection μ) (fun _ ↦ P)
+      (multivariateGaussian 0 (Face.NBinom.scoreCovariance μ))
+```
+
+### Hypergeometric joint Poisson corner
+
+At a positive Poisson mean, write A=N-K-d+1, M=Kd/A,
+c=1/K+1/d, w=1/(Kd). Mixed differences of the positive-argument
+Binet expression give the normalized zero-cell polynomial
+−M+M²c/2−M³c²/3+(M³/6−M²/2)w with remainder O(c³), uniformly
+even when either margin grows much faster. The adjacent step is
+log M−log(j+1)+log(1−j/K)+log(1−j/d)−log(1+jMw).
+The same cancellation as for the beta-negative-binomial works with
+signed c. The physical mean is M/(1+M(c−w)); in mean and combined
+inverse margin coordinates the candidate information is diagonal
+(1/μ,μ²/2), with a sign reversal in the dispersion score relative to
+the NB corner. This information and an actual MLE limit have not
+yet been assembled for hyper. In particular, the actual finite
+support and binomial closure must be covered by the same comparison
+inequality; recovery from positive first cells cannot be imposed as
+a global hypothesis, since infeasible cells and endpoint degeneracies
+are possible before localization. The previously proved
+Disc2PoissonMesh.hyper_recovery supplies feasible local trials.
+
+
+```lean
+theorem zero_expansion {B : ℝ} (hB : 0<B) :
+    ∃ D : ℝ,0≤D ∧ ∀ K N d : ℕ,0<K → 0<d → K+d≤N →
+      let M := (K:ℝ)*d/((N:ℝ)-K-d+1)
+      let c := (K:ℝ)⁻¹+(d:ℝ)⁻¹
+      M≤B → c≤1 → 
+      |log (mass K N d 0)-Disc2BNBinomPoissonZero.zeroPoly M (-c) ((K:ℝ)⁻¹*(d:ℝ)⁻¹)|≤D*c^3
+```
+
+```lean
+theorem cell_expansion {B : ℝ} (hB : 0<B) :
+    ∃ D : ℝ,0≤D ∧ ∀ K N d : ℕ,0<K → 0<d → K+d≤N →
+      let M := (K:ℝ)*d/((N:ℝ)-K-d+1)
+      let c := (K:ℝ)⁻¹+(d:ℝ)⁻¹
+      M≤B → c≤1 → ∀ k : ℕ,k≤K → k≤d → (k:ℝ)*c≤1/2 →
+      |log (mass K N d k)-Disc2BNBinomPoissonZero.cellPoly M (-c) ((K:ℝ)⁻¹*(d:ℝ)⁻¹) k|≤
+        (D+((k:ℝ)^4*(12+B^3)/3+(k:ℝ)^3*B^2/2))*c^3
+```
+
+```lean
+theorem cell_upper {B : ℝ} (hB : 0<B) :
+    ∃ D : ℝ,0≤D ∧ ∀ K N d : ℕ,0<K → 0<d → K+d≤N →
+      let M := (K:ℝ)*d/((N:ℝ)-K-d+1)
+      let c := (K:ℝ)⁻¹+(d:ℝ)⁻¹
+      M≤B → c≤1 → ∀ k : ℕ,k≤K → k≤d →
+      log (mass K N d k)-Disc2BNBinomPoissonZero.cellPoly M (-c) ((K:ℝ)⁻¹*(d:ℝ)⁻¹) k≤
+        (D+((k:ℝ)^3*B^2/2))*c^3
+```
+
+### Beta-binomial growing-size Poisson and Burr Pareto
+
+No new MLE theorem for either written row in this continuation.
+For beta-binomial, the cancellation of the two reciprocal labels
+means that expanding the log partition with an error cubic in the
+individual inverses does not give a uniform relative error in the
+effective coordinates when the dispersion vanishes. The previous
+Disc2BBinomPartition.normalized and logWeight_expansion establish
+the exact partition and bounded-count expansion. A tail-dominated,
+normalized expansion in the effective cone is still missing, hence
+the information-based optimizer localization and argmax are not
+established. For Burr, Disc2BurrCollar.contact_uniform and count_uniform
+control a fixed collar with arbitrary accuracy. They do not give
+tightness of the *joint* MLE in the mixed rate coordinates, or the
+convergence of the likelihood process and its optimizer on that
+localized domain to the marked Poisson point-process law. No extra
+assumption of either missing localization or limiting process
+convergence has been substituted for a proof.
+
+### Updated ledger
+
+| family | regime | point | status | theorem |
+|---|---|---|---|---|
+| bbinom | alpha | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | alpha+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| hyper | all free | binomial large population face | lean | first-pass Disc2 hyper recovery and argmax |
+| hyper | m | binomial large population face | lean | first-pass Disc2 hyper marked margin correction |
+| trgamma | scale | fixed-endpoint power face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=false) |
+| invtrgamma | scale | fixed-endpoint Pareto face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=true) |
+| bnbinom | all free | size=beta | lean | Disc2BNBinomLimit.quotient_limit (held=false) |
+| bnbinom | alpha | size=beta | lean | Disc2BNBinomLimit.quotient_limit (held=true) |
+| bnbinom | all free | pois [atlas limit 2] | lean | Disc2BNBinomPoissonFit.mle_limit, first_ratio_limit |
+| hyper | all free | Poisson jointly growing designs | open | Disc2HyperPoissonZero.cell_expansion, cell_upper; actual MLE confinement, localization and argmax remain |
+| nhyper | all free | shifted negative-binomial large population face | lean | Disc2NegHyperFree.allfree_irrational_limit, allfree_rational_limit |
+| nhyper | r | shifted negative-binomial large population face | lean | Disc2NegHyperFit.irrational_mle_limit, rational_mle_limit |
+| bbinom | all free | Poisson growing-size corner | open | Disc2BBinomPartition.normalized, logWeight_expansion; uniform effective normalized LAN and localization |
+| burr | all free | pareto [atlas limit 4] | open | Disc2BurrCollar.contact_uniform, count_uniform; mixed-rate/joint argmax |
+
+Five additional rows close in this continuation, giving thirteen lean
+rows and three open rows in the TASK-683 ledger. The latter must not be
+marked lean or rate.
+
+### Lean checks
+
+Final successful standalone checks, seconds / peak RSS KiB:
+
+| module | wall s | peak KiB |
+|---|---:|---:|
+| Disc2NegHyperFit | 11.82 | 2362048 |
+| Disc2NegHyperFree | 3.48 | 2227996 |
+| Disc2BNBinomAffine | 10.56 | 2283772 |
+| Disc2BNBinomLimit | 5.37 | 2269088 |
+| Disc2BNBinomPoissonZero | 31.43 | 2350772 |
+| Disc2BNBinomPoissonFit | 10.13 | 2340512 |
+| Disc2HyperPoissonZero | 23.86 | 2391172 |
+
+Final aggregate build, with all seven modules temporarily imported before
+the public section: **success, 11624 jobs**, exit status 0, wall 46.85 s,
+peak RSS 2017440 KiB. The umbrella was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+All printed principal theorem axioms are contained in
+`[propext, Classical.choice, Quot.sound]`; no `sorryAx` was reported.
+The seven modules contain no sorry, admit, axiom or native_decide.
+No commits, board, coverage, vendor or existence-library changes were made.
