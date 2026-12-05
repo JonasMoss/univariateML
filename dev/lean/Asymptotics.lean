@@ -347,6 +347,10 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GEVHeldChordLAN
+public import Asymptotics.Families.GEVHeldChordTransfer
+public import Asymptotics.Families.TriangFixedFacePoisson
+public import Asymptotics.Families.TriangHeldCollisionRates
 public import Asymptotics.Families.FatigueMovingConsistency
 public import Asymptotics.Families.FatigueMovingLaw
 public import Asymptotics.Families.FatigueMovingLimit
