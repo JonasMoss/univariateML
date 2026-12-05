@@ -347,6 +347,16 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GenBetaEdge
+public import Asymptotics.Families.NSBetaEdge
+public import Asymptotics.Families.ParetoClanEdge
+public import Asymptotics.Families.ParetoClanEdgeFit
+public import Asymptotics.Families.ParetoClanEdgeScore
+public import Asymptotics.Families.ParetoClanFractionalFit
+public import Asymptotics.Families.ParetoClanFractionalResidual
+public import Asymptotics.Families.ParetoClanFractionalScore
+public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Families.SupportEdgeTruncation
 public import Asymptotics.Families.ExpWeibullLayer
 public import Asymptotics.Families.GB2LayerCommon
 public import Asymptotics.Families.GammaPowerLayer
