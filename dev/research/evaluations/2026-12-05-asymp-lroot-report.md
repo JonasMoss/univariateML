@@ -3588,3 +3588,367 @@ New modules (all individually checked and temporarily included in the integrated
 - `SupportDeletedDomination`
 
 Final check via `/tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 ... lake build Asymptotics`: **Build completed successfully (11534 jobs), exit status 0.** Temporary umbrella imports removed and `git diff --exit-code dev/lean/Asymptotics.lean dev/research/asymptotics-coverage/coverage.csv` succeeded. No forbidden proof placeholders in the 19 new modules; no commits or board edits.
+
+
+## Continuation (round 8) — 2026-12-05: unit edge and asymmetric conditional shape fits
+
+### Pareto clan, unit edge
+
+The shared GB2 chart remains (power, lower beta shape, upper beta shape, scale).
+The edge exponent is the product of the first two coordinates. The physical edge
+coefficient and extreme limit are unchanged from round 7.
+
+ParetoClanConditionalUnitContrast.uniform_difference and
+ParetoClanConditionalUnitFit.uniform_quadratic extend the deleted-extreme
+root-n contrast argument from strictly subunit to **at most unit**. The proof
+does not assume an integrable first inverse moment at the unit edge.
+The fractional inverse moment in SupportConditionalLog is q=3 alpha/4,
+strictly between alpha/2 and alpha. Relative clearance controls the nearest
+nondeleted observations and the deleted minimum's own log divided by sqrt(n)
+vanishes in probability. The same uniform log-gap Lipschitz bound on the
+nuisance score works at alpha=1.
+
+ParetoClanConditionalUnitConfine.density_antitone, shift_dominated and
+residual_good extend shifted-sample domination and global confinement
+to alpha<=1. The unit density is still decreasing in the gap because the
+denominator increases strictly even though the numerator is constant.
+No additional probability assumption on the residual sample is needed.
+The conclusion of ParetoClanConditionalUnitMLE.physical_fit is:
+
+```lean
+theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
+    (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
+    ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
+      TendstoInDistribution m atTop id (fun _ ↦ P)
+        (multivariateGaussian 0 (freeInformation p e)⁻¹) ∧
+      Tendsto (fun n ↦ P {w | ¬(m n w∈domain p e n ∧
+        ∃ j : Fin n,s.obs j w=Threshold.sampleMin s n w ∧
+          (∀ i : Fin n,i≠j → Threshold.sampleMin s n w<s.obs i w) ∧
+          IsMaxOn (fun v : F ↦ ∑ i ∈ Finset.univ.erase j,
+            log (ParetoClanMoving.density (Threshold.sampleMin s n w) (scaledNuisance p e n v 3)
+              (scaledNuisance p e n v 0) (scaledNuisance p e n v 1)
+              (scaledNuisance p e n v 2) (s.obs i w))) (domain p e n) (m n w))})
+        atTop (𝓝 0)
+```
+
+This is a global maximum of the **deleted conditional slice**, not of the
+original likelihood. Information is the principal submatrix of ordinary
+GB2 information in reported nuisance ordering (round 7 embeddings).
+The endpoint estimator is the sample minimum with the previously proved
+extreme limit.
+
+ParetoClanUnitRoot.exponent_gt_one proves a deterministic necessary condition:
+a positive-likelihood interior local maximizer along the threshold line
+has edge exponent strictly greater than one. Consequently, when the exponent
+is held at one there is no interior local maximizer of the original likelihood.
+The deleted global conditional MLE and extreme estimator close those masks.
+
+**Free exponent caveat.** This necessary condition does not prove that
+local maximizers approaching a unit truth from the superunit side do not
+exist. The original likelihood is unbounded when an allowed subunit candidate
+approaches contact, but this is a global escape statement, not a proof about
+interior local maxima on the other side. A nuisance fluctuation of order
+n^-1/2 can make the fitted exponent superunit. The endpoint score then
+includes the fitted exponent minus one divided by the minimum clearance,
+and the deleted contrast does not approximate that term. Probability and
+clearance-rate classification of such roots requires control of the original
+joint score and Hessian on the shrinking superunit side, not just the deleted
+score. No such conclusion is claimed here. Free-exponent unit rows remain open
+even though their alternative global deleted nuisance fit is proved.
+
+### GenBeta and NSBeta at unit edge
+
+BetaUnitRoot.genBeta_exponent_gt_one and BetaUnitRoot.nsBeta_exponent_gt_one
+give the analogous necessary condition for positive interior threshold-line
+maxima. The NSBeta upper edge follows by reflection. The held-power GenBeta
+global deleted fit GenBetaConditionalJointTransfer.physical_fit and the
+one-endpoint NSBeta global deleted fit NSBetaConditionalJointFit.physical_fit
+already include unit truth. They have beta principal-information inverse
+in shape coordinates. The free-edge-exponent root question is not settled
+by those conditional results.
+
+BetaUnitRoot.genBeta_unit_alias proves an exact obstruction at unit upper
+shape: for every different positive power a, the parameter
+(a, p0*p1/a, 1) is distinct and induces the same physical gap law as p.
+The distribution is exponential with rate p0*p1. When both power and lower
+shape are free the full vector cannot be identified at unit; the quotient
+rate is the meaningful parameter. The existing unit quotient theory
+does not yield joint root theory with upper shape free. When lower shape
+is held the alias is broken, but the existing full-rank conditional
+confinement theorem excludes unit and is not used to claim closure.
+
+### NSBeta asymmetric opposite edge
+
+For alpha>=1 the edge density envelope increases in gap power, so the
+previous lower-cutoff bound for pair spacings cannot be used.
+SupportEdgeSpacingAboveOne.interval_mass_bound instead uses upper cutoff L
+and obtains envelope 2*c*alpha*L^(alpha-1). Its relative_clearance theorem
+proves the corresponding high-probability spacing bound.
+SupportConditionalLogBelowTwo.deleted_change_negligible combines that
+with fractional inverse moment q=(alpha/2+1)/2 for 1<alpha<2 (delegating
+alpha<=1 to the previous theorem). The root-n scaled deleted log change
+vanishes for every 0<alpha<2.
+
+Both normalized beta sufficient statistics are treated in
+NSBetaConditionalTwoBelowTwoStatistics.left_error and right_error,
+including the width normalization; the uniform quadratic step is in
+NSBetaConditionalTwoBelowTwoContrast.uniform_quadratic. The following
+global shape fit holds:
+
+```lean
+theorem physical_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<2) (hb1 : p 1<2)
+    (e : Fin k ↪ Fin 2) (s : IIDSample P (betaMeasure (p 0) (p 1))) :
+    ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
+      TendstoInDistribution m atTop id (fun _ ↦ P)
+        (multivariateGaussian 0 (freeInfo p e)⁻¹) ∧
+      Tendsto (fun n ↦ P {w | ¬(m n w∈domain p e n ∧
+        ∃ j k : Fin n,j≠k ∧ s.obs j w=Threshold.sampleMin s n w ∧
+          s.obs k w=Threshold.sampleMax s n w ∧
+          (∀ i : Fin n,i≠j → Threshold.sampleMin s n w<s.obs i w) ∧
+          (∀ i : Fin n,i≠k → s.obs i w<Threshold.sampleMax s n w) ∧
+          IsMaxOn (fun v : F ↦ ∑ i ∈ (Finset.univ.erase j).erase k,
+            NSBeta.logDensity (Threshold.sampleMin s n w) (Threshold.sampleMax s n w)
+              (s.obs i w) (nuisance p e n v)) (domain p e n) (m n w))}) atTop (𝓝 0)
+```
+
+The fit is measurable and root-n Gaussian with inverse principal beta
+shape information. Both sample extremes are plugged in and deleted.
+For a subunit endpoint with opposite subunit or held-unit exponent, this
+provides the deleted shape estimator. For a fractional opposite exponent
+it proves a **double-extreme plug-in shape estimator**, not that the
+opposite endpoint maximizes the conditional likelihood: the opposite
+local fit needs its fractional argmax theorem with the subunit endpoint
+plugged in. For critical and regular opposite exponents the sample-extreme
+plug-in does not have a negligible root-n displacement. These strata need
+the correct critical/regular opposite-endpoint estimator and joint
+expansion. Accordingly the four asymmetric CSV rows remain open as whole rows.
+
+### GenBeta all-free subunit confinement
+
+The previous local deleted fit and three-point separation from candidates
+with upper shape at least one remain valid. No new all-free global
+confinement result is established. A uniform empirical contrast gap over
+simultaneous escapes of power, lower shape, and upper shape is still needed.
+The held-lower and held-upper compactness results do not supply this gap
+uniformly over the formerly held parameter.
+
+### Split ledger
+
+The ledger carries forward the previous full split ledger, one entry per
+CSV key. Partial strata are identified in the theorem column.
+
+| Family | Regime | Point | Status | Theorem / obligation |
+|---|---|---|---|---|
+| fpareto | all free | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | all free | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | all free | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | all free | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape1 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale+shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape1+shape2 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| fpareto | scale+shape1+shape2+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| fpareto | scale+shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| fpareto | scale+shape1+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape1+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape1+shape3 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale+shape1+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape2 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape2+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape2+shape3 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| fpareto | scale+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | scale+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | scale+shape3 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | scale+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape1 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape1+shape2 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape2+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape1+shape2+shape3 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| fpareto | shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape1+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape1+shape3 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | shape1+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape2 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape2+shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape2+shape3 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| fpareto | shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| fpareto | shape3 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| fpareto | shape3 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| fpareto | shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| genbeta | all free | edge exponent =2 | lean-local | GenBetaFreeCriticalFit.exists_joint_fit |
+| genbeta | all free | 0<edge exponent <1 | open | GenBetaConditionalFreeFit.physical_fit (local deleted fit); GenBetaConditionalAllFreeShape.three_point_gap; uniform global confinement over all three nuisance coefficients open |
+| genbeta | all free | edge exponent =1 | open | BetaUnitRoot.genBeta_exponent_gt_one; genBeta_unit_alias, product-only identification at unit; full free-exponent root and nuisance quotient analysis open |
+| genbeta | all free | 1<edge exponent <2 | lean-local | GenBetaFreeFractionalFit.exists_joint_fit |
+| genbeta | shape1 | edge exponent =2 | lean-local | GenBetaFreeCriticalFit.exists_joint_fit |
+| genbeta | shape1 | 0<edge exponent <1 | corrected | GenBetaConditionalHeldLowerMLE.physical_fit; previous endpoint extreme theorem |
+| genbeta | shape1 | edge exponent =1 | open | BetaUnitRoot.genBeta_exponent_gt_one; held lower, free power; full-rank conditional fit at unit and joint root open |
+| genbeta | shape1 | 1<edge exponent <2 | lean-local | GenBetaFreeFractionalFit.exists_joint_fit |
+| genbeta | shape1+shape2 | edge exponent =2 | lean-local | GenBetaFreeCriticalFit.exists_joint_fit |
+| genbeta | shape1+shape2 | 0<edge exponent <1 | corrected | GenBetaConditionalPowerMLE.physical_fit; previous endpoint extreme theorem |
+| genbeta | shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) GenBetaUnitConditional.conditional_held_limit; conditional_fit_ae |
+| genbeta | shape1+shape2 | 1<edge exponent <2 | lean-local | GenBetaFreeFractionalFit.exists_joint_fit |
+| genbeta | shape1+shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) GenBetaEdge.reported_critical |
+| genbeta | shape1+shape2+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) GenBetaEdge.likelihood_spike; GenBetaEdge.likelihood_strictMono; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | edge exponent =1 | corrected | lean (TASK-676 corrected) GenBetaEdge.likelihood_strictMono; unit bound; GenBetaEdge.reported_extreme_limit |
+| genbeta | shape1+shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) GenBetaEdge.reported_fractional |
+| genbeta | shape1+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.critical_fit |
+| genbeta | shape1+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676) GenBetaConditionalJointTransfer.physical_fit; previous endpoint extreme theorem |
+| genbeta | shape1+shape3 | edge exponent =1 | open | BetaUnitRoot.genBeta_exponent_gt_one; GenBetaConditionalJointTransfer.physical_fit (held power); joint free-upper-shape root analysis open |
+| genbeta | shape1+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.fractional_fit |
+| genbeta | shape2 | edge exponent =2 | lean-local | GenBetaFreeCriticalFit.exists_joint_fit |
+| genbeta | shape2 | 0<edge exponent <1 | corrected | GenBetaConditionalHeldUpperMLE.physical_fit; previous endpoint extreme theorem |
+| genbeta | shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) GenBetaUnitConditional.conditional_limit (identified product only) |
+| genbeta | shape2 | 1<edge exponent <2 | lean-local | GenBetaFreeFractionalFit.exists_joint_fit |
+| genbeta | shape2+shape3 | edge exponent =2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.critical_fit |
+| genbeta | shape2+shape3 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) GenBetaConditionalTransfer.conditional_fit |
+| genbeta | shape2+shape3 | edge exponent =1 | corrected | lean (TASK-676 corrected) GenBetaUnitConditional.conditional_held_limit; conditional_fit_ae |
+| genbeta | shape2+shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.fractional_fit |
+| genbeta | shape3 | edge exponent =2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.critical_fit |
+| genbeta | shape3 | 0<edge exponent <1 | corrected | lean (TASK-676) GenBetaConditionalJointTransfer.physical_fit; previous endpoint extreme theorem |
+| genbeta | shape3 | edge exponent =1 | open | BetaUnitRoot.genBeta_exponent_gt_one; GenBetaConditionalJointTransfer.physical_fit (held power); joint free-upper-shape root analysis open |
+| genbeta | shape3 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) GenBetaHeldPowerMixed.fractional_fit |
+| nsbeta | all free | edge exponent =2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | all free | 0<edge exponent <1 | open | NSBetaConditionalTwoBelowTwoFit.physical_fit: both subunit or opposite unit, fractional (<2) double-extreme plug-in shape MLE; fractional opposite original local fit and opposite critical/regular joint fits open |
+| nsbeta | all free | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalTwoBelowTwoFit.physical_fit when both exponents <2; free-exponent root analysis and opposite edge >=2 open |
+| nsbeta | all free | 1<edge exponent <2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | max | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | max | 0<edge exponent <1 | corrected | lean (TASK-676) NSBetaConditionalJointFit.physical_fit (reflection for maximum); previous endpoint extreme theorem |
+| nsbeta | max | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalJointFit.physical_fit; global deleted shape MLE, joint free-shape root analysis open |
+| nsbeta | max | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | max+shape1 | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | max+shape1 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaConditionalFit.physical_conditional_fit (reflection as needed) |
+| nsbeta | max+shape1 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaConditionalFit.physical_conditional_fit (reflection as needed) |
+| nsbeta | max+shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | max+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.lower_fit_critical |
+| nsbeta | max+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | max+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.lower_fit_fractional |
+| nsbeta | max+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | max+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676) NSBetaConditionalJointFit.physical_fit (reflection for maximum); previous endpoint extreme theorem |
+| nsbeta | max+shape2 | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalJointFit.physical_fit; global deleted shape MLE, joint free-shape root analysis open |
+| nsbeta | max+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | min | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | min | 0<edge exponent <1 | corrected | lean (TASK-676) NSBetaConditionalJointFit.physical_fit (reflection for maximum); previous endpoint extreme theorem |
+| nsbeta | min | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalJointFit.physical_fit; global deleted shape MLE, joint free-shape root analysis open |
+| nsbeta | min | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | min+shape1 | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | min+shape1 | 0<edge exponent <1 | corrected | lean (TASK-676) NSBetaConditionalJointFit.physical_fit (reflection for maximum); previous endpoint extreme theorem |
+| nsbeta | min+shape1 | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalJointFit.physical_fit; global deleted shape MLE, joint free-shape root analysis open |
+| nsbeta | min+shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | min+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.upper_fit_critical |
+| nsbeta | min+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_spike (reflection for upper); NSBetaEdge.leftLikelihood_strictMono (reflection for upper); NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaEdge.leftLikelihood_strictMono (reflection for upper); unit bound; NSBetaEdge.lower_minimum_limit / upper_minimum_limit |
+| nsbeta | min+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) NSBetaEdge.upper_fit_fractional |
+| nsbeta | min+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676) NSBetaCriticalFit.exists_joint_fit |
+| nsbeta | min+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) NSBetaConditionalFit.physical_conditional_fit (reflection as needed) |
+| nsbeta | min+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) NSBetaConditionalFit.physical_conditional_fit (reflection as needed) |
+| nsbeta | min+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676) NSBetaFractionalFit.exists_joint_fit |
+| nsbeta | shape1 | edge exponent =2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | shape1 | 0<edge exponent <1 | open | NSBetaConditionalTwoBelowTwoFit.physical_fit: both subunit or opposite unit, fractional (<2) double-extreme plug-in shape MLE; fractional opposite original local fit and opposite critical/regular joint fits open |
+| nsbeta | shape1 | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalTwoBelowTwoFit.physical_fit when both exponents <2; free-exponent root analysis and opposite edge >=2 open |
+| nsbeta | shape1 | 1<edge exponent <2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | shape1+shape2 | edge exponent =2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | shape1+shape2 | 0<edge exponent <1 | open | NSBetaConditionalTwoBelowTwoFit.physical_fit: both subunit or opposite unit, fractional (<2) double-extreme plug-in shape MLE; fractional opposite original local fit and opposite critical/regular joint fits open |
+| nsbeta | shape1+shape2 | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalTwoBelowTwoFit.physical_fit when both exponents <2; free-exponent root analysis and opposite edge >=2 open |
+| nsbeta | shape1+shape2 | 1<edge exponent <2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | shape2 | edge exponent =2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| nsbeta | shape2 | 0<edge exponent <1 | open | NSBetaConditionalTwoBelowTwoFit.physical_fit: both subunit or opposite unit, fractional (<2) double-extreme plug-in shape MLE; fractional opposite original local fit and opposite critical/regular joint fits open |
+| nsbeta | shape2 | edge exponent =1 | open | BetaUnitRoot.nsBeta_exponent_gt_one (reflect for upper); NSBetaConditionalTwoBelowTwoFit.physical_fit when both exponents <2; free-exponent root analysis and opposite edge >=2 open |
+| nsbeta | shape2 | 1<edge exponent <2 | open | Exponent of small-edge probability, not necessarily a named coefficient: shape1 at min, shape2 at max; only free endpoint(s).; TASK-676: NSBetaEdge.lower_minimum_limit / upper_minimum_limit; joint mixed-rate local fit open; not in round 7 scope |
+| pareto3 | all free | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | all free | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto3 | all free | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto3 | all free | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto3 | scale | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto3 | scale | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | scale+shape | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| pareto3 | scale+shape | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto3 | scale+shape | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| pareto3 | shape | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto3 | shape | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto3 | shape | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| pareto3 | shape | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | all free | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | all free | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | all free | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto4 | all free | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | scale | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto4 | scale | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | scale+shape1 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto4 | scale+shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 edge) ParetoClanEdgeFit.critical_fit_limit |
+| pareto4 | scale+shape1+shape2 | 0<edge exponent <1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_spike; ParetoClanEdge.likelihood_strictMono; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | edge exponent =1 | corrected | lean (TASK-676 corrected) ParetoClanEdge.likelihood_strictMono; unit bound; ParetoClanEdge.physical_minimum_limit |
+| pareto4 | scale+shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 edge) ParetoClanFractionalFit.fractional_fit_limit |
+| pareto4 | scale+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | scale+shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | scale+shape2 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| pareto4 | scale+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | shape1 | edge exponent =1 | open | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; global deleted nuisance fit proved; joint superunit-side root probability and rate open |
+| pareto4 | shape1 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1+shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape1+shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | shape1+shape2 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| pareto4 | shape1+shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape2 | edge exponent =2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanCriticalFit.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+| pareto4 | shape2 | 0<edge exponent <1 | corrected | ParetoClanConditionalMLE.physical_fit; previous endpoint extreme theorem |
+| pareto4 | shape2 | edge exponent =1 | corrected | ParetoClanConditionalUnitMLE.physical_fit; ParetoClanEdge.physical_minimum_limit; ParetoClanUnitRoot.exponent_gt_one; exponent held, no interior local maximum |
+| pareto4 | shape2 | 1<edge exponent <2 | lean-local | lean-local (TASK-676 mixed-rate) ParetoClanFractionalJoint.joint_fit_limit / feasible_fit_probability / reported_fit_limit |
+
+Round 8 closes 7 held-exponent Pareto-clan unit CSV rows as corrected. Full split ledger: {'lean-local': 88, 'corrected': 61, 'open': 43} (192 rows). No new lean-local claim.
+
+
+### Validation
+
+New modules: ParetoClanConditionalUnitContrast, ParetoClanConditionalUnitFit,
+ParetoClanConditionalUnitConfine, ParetoClanConditionalUnitMLE,
+ParetoClanUnitRoot, BetaUnitRoot, SupportEdgeSpacingAboveOne,
+SupportConditionalLogBelowTwo, NSBetaConditionalStatisticsBelowTwo,
+NSBetaConditionalTwoBelowTwoStatistics, NSBetaConditionalTwoBelowTwoContrast,
+and NSBetaConditionalTwoBelowTwoFit.
+
+Sequential targeted Lean builds used /tmp/umvl-cpu/run nice -n 10 env
+LEAN_NUM_THREADS=1. Final integration, with temporary umbrella imports, used
+timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1
+/home/jonas/.elan/bin/lake build Asymptotics.
+**Build completed successfully (11672 jobs), exit status 0.** Wall time
+0:08.94; peak RSS 1691740 KiB. The umbrella was restored; coverage CSV and
+umbrella have no diff. No commits or board edits.
+
