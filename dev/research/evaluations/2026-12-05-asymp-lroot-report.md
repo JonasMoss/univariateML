@@ -1,0 +1,811 @@
+# TASK-676 — local roots in unbounded-likelihood families
+
+2026-12-05 · `codex/asymp-lroot` · working-copy report (no commit)
+
+## Interpretation
+
+A local-root theorem is not an existence theorem for a global MLE.
+There are two necessary qualifications to the requested generic statement.
+
+* Total log-likelihood slack must tend to zero, not just slack in the
+  average log likelihood. Even with total slack tending to zero, an
+  approximate maximizer need not be a score root or local maximum.
+  For the quadratic criterion `-n θ²`, the point `1/n` loses `1/n`
+  yet has derivative `-2`. The limit theorem can include approximate
+  fits; the stationarity theorem must use exact fits.
+* A compact neighbourhood in the *interior of parameter space* is not
+  a common-support neighbourhood. If an endpoint moves, every fixed
+  open neighbourhood of truth includes parameters whose support excludes
+  an interval of positive true probability. The actual log-density is
+  minus infinity on that interval, and its expectation is minus infinity.
+  Replacing it by Lean's real-valued `Real.log 0 = 0` would change the
+  statistical criterion. Thus the real continuous, integrably dominated
+  log-density hypothesis cannot be instantiated for these rows as written.
+  The appropriate alternative is extended-real compact separation using
+  an upper truncation, then feasible-ball clearance and a moving-support
+  quadratic expansion (not a fixed-ball smooth log-density argument).
+  No regular moving-support row is awarded merely for its edge exponent.
+
+## Result and scope
+
+The generic compact, root-selection and one-step transfer machinery is
+implemented. Eleven of the 63 requested regular coverage rows have full
+local Gaussian theorems in this working copy, not global MLE theorems.
+Fifty-two rows move a support endpoint and cannot meet the specified
+finite-real-log fixed-neighbourhood assumptions. All eleven fixed-support
+rows have a local theorem; the remaining 52 require different moving-support
+machinery. The moving-support issue is a proved obstruction to the
+proposed route, not a proof that those limits do not exist. In particular
+the extended-real route for moving endpoints remains unfinished.
+
+| Family | Regular rows requested | Closed as lean-local | Moving-support obstruction to specified route |
+|---|---:|---:|---:|
+| fpareto | 21 | 5 | 16 |
+| nsbeta | 12 | 0 | 12 |
+| genbeta | 11 | 3 | 8 |
+| pareto4 | 8 | 0 | 8 |
+| fatigue | 7 | 3 | 4 |
+| pareto3 | 4 | 0 | 4 |
+| **Total** | **63** | **11** | **52** |
+
+The geometric obstruction in `LocalRootSupport` proves that no
+finite-real log likelihood exists on the entire fixed neighbourhood,
+even allowing the representational identity to hold almost everywhere
+under the truth. Its support assumptions follow here from positive
+interior densities on (min,∞), (min,max), (0,scale), or (mu,∞)
+respectively, and zero density outside those intervals (the dossiers
+specify these supports). Increasing a free lower endpoint or decreasing
+a free upper endpoint removes a positive-probability interval of truth.
+The result applies irrespective of the edge exponent, including the
+candidate regular exponent > 2. It is not an argument against a
+different likelihood route using extended-real values.
+
+## Generic results
+
+The compact route uses `Confine.compact_excludes_of_continuous` (the
+finite-cover compact Wald argument) or an existing positive compact gap
+in `Excludes`, followed by `FiniteNear.efficient_near` on the interior
+of K. It makes no call to confinement outside K.
+
+A root nearest to a tight pilot is consistent whenever a consistent
+reference root is available and the distance comparison holds with
+probability tending to one. The local small-score route then supplies
+the limit. Root selection and its measurability are separate obligations.
+
+The oracle one-step lemma uses the relative-score uniform LLN. The
+plug-in transfer takes a consistent inverse-information operator.
+For a smooth local Hessian, `LocalRootObservedStep` derives the
+relative-score data, reuses `LocalLikelihood.observed_information_consistent`,
+and proves consistency of the inverse observed information by continuous
+matrix inversion. Thus its `observed_one_step_limit` is feasible:
+it no longer assumes that the empirical inverse information is
+consistent. The expected-information version follows from the generic
+transfer when the chosen expected information is continuous at truth.
+The held-scale fatigue RMS is proved to be a root-n pilot; the other
+family-specific pilots remain unproved.
+
+## Family analysis
+
+### Feller–Pareto (`fpareto`)
+
+With threshold fixed, `GBTFellerPareto.logLik_positive_excess` and
+`GBTGB2.logLik_log_chart` give the log-excess chart exactly.
+For fixed threshold, scale and power, `GB2.HeldPowerScale.poweredSample`
+then gives beta-prime data. The two free coordinates are (shape1, shape3);
+the information is its principal submatrix with reversed beta coordinates,
+`GB2.HeldPowerScale.information`. Use a small closed ball in the positive
+quadrant; the existing compact beta-prime square-root ratio exclusion
+proves separation without global attainment. The held-beta-shapes route
+uses `LocScale` in inverse-scale coordinates:
+q = (power, power*log scale), report(q) = (power, exp(q₁/q₀)).
+Its Jacobian is
+[[1, 0], [-exp(q₁/q₀) q₁/q₀², exp(q₁/q₀)/q₀]].
+Information is the inverse-Jacobian congruence of source information.
+The source convex argmin proof is restricted to a convex compact
+neighbourhood; its local expansion uses the bounded second derivative
+of the log-GB2 base loss, finite fourth moments and the existing
+score-curvature identities. The actual log-excess observation law
+equals the normalized GB2 law (`law_eq`).
+The physical compact set is the image of a small source closed ball;
+the source domain is open and the report map is a diffeomorphism.
+The full GB2 log-excess likelihood now has the smooth local data in
+`GB2LocalDerivatives.lean`. The physical-coordinate chart is
+(shape2, shape3, shape1, scale). Explicit score/Hessian derivatives,
+continuity, a polynomial-in-(2+|y|) envelope with all log-observation
+moments, and a bounded likelihood ratio to a reference with smaller
+positive tail rates discharge the local regularity via `LocalDensity`.
+Rank follows by differentiating a constant score combination and
+evaluating at standardized log-excess arguments 0, log 2, -log 2,
+2 log 2. The resulting four linear equations force all four
+coefficients to vanish. Identifiability uses the two tail limits of
+the observation derivative to recover both tail rates, then the
+sigmoid to recover power and scale. Compact separation uses the
+strict square-root-ratio expectation gap and a uniform log-density
+upper bound on the compact set. `GB2.CompactSlice.compact_slice_limit`
+therefore closes all five target fixed-threshold regimes, including
+the joint four-parameter row and both single-beta-shape-held rows.
+For a selected injection e into these physical coordinates, the
+information is the principal submatrix of the full score covariance.
+The identity `fellerPareto_log_excess_identity` gives the dossier
+criterion exactly up to the common Jacobian. No confinement against
+the unrestricted GB2 exterior has been asserted.
+The all-free threshold spike is `Endpoint2FellerPareto.threshold_spike`;
+`structural_unbounded` also treats allowed collapse. The lower edge is
+shape2*shape3, hence on moving-threshold regular rows the clearance
+probability for an O(n^-1/2) window should vanish. It does not establish
+the needed uniform local quadratic comparison or expanded Hessian moments.
+The compact beta-prime route avoids escape envelopes outside K.
+
+### Nonstandard beta (`nsbeta`)
+
+Both endpoints held: existing `NSBetaHeld` is the affine beta transfer,
+not the target here. Every requested regular row moves at least one
+endpoint. The endpoint exponents are shape1 and shape2 (for the respective
+moving endpoints). `NonstandardBeta.joint_unbounded` and
+`Endpoint2NonstandardBeta.free_endpoints_unbounded` prove the unrestricted
+failure; endpoint spikes are in `Base9NonstandardBeta`.
+A box of positive width and shapes bounded away from two could be used
+for density continuity and upper truncations, but the log is not finite
+throughout it. The extended-real expected gap, envelope on the box, and
+joint derivative/edge remainder and information rank in each held slice
+remain to be supplied. No pilot is proved.
+
+### Generalized beta (`genbeta`)
+
+The free upper endpoint spike is `Endpoint2GeneralizedBeta.endpoint_spike`
+and `free_second_shape_unbounded`. At fixed scale and power the exact
+beta transfer is in `GenBetaHeld`. The three target fixed-scale rows also
+vary power, so the fixed beta-data transfer alone is insufficient.
+The new `GenBetaPowerLocal` uses the parameter-independent inverse
+data map x = scale*exp(-exp z). Its log-density in z is
+log c - log B(p,q) - cp exp z + (q-1) log(1-exp(-c exp z)) + z,
+with c=shape3, p=shape1, q=shape2. `density_normalized` is the beta
+change of variables with u=exp(-c exp z); `dossier_identity` checks the
+original criterion and the common Jacobian.
+The left tail rate is q and the right double-exponential rate cp.
+Kumar's log-base bounds, bounded first and second base derivatives,
+and finite tilted moments give the score/Hessian envelope; reference
+density ratios are bounded by choosing smaller positive tail rates.
+The score rank proof shows that a constant score combination v has
+v₂=0, p*v₀+c*v₁=0 and (q-1)*v₀=0. Hence the full-rank chart excludes
+q=1 (the known generalized-beta alias); the slice holding q=1 is
+also not regular if p and c are both free. In the held-p slice a
+separate two-dimensional proof includes q=1 because v₁=0 implies
+v₀=0. Tail bounds identify q and cp; when q≠1 the log-base shape
+identifies c and p, while in the held-p chart q and cp suffice.
+Compact Wald uses the strict square-root likelihood-ratio gap and
+the integrable upper envelope max(leftUpper,rightUpper)+|z|.
+The information is the score covariance in reported physical
+coordinates (c,p,q), restricted by the coordinate injection, or
+the corresponding two-dimensional score covariance when p is
+held. The moving-scale rows still need the extended-support argument
+with upper exponent shape2>2. No moment pilot for the free-power
+multi-parameter model is claimed.
+
+### Pareto IV (`pareto4`)
+
+`Endpoint2ParetoIV.threshold_spike` and
+`Endpoint3ParetoIV.structural_spike_and_collapse` supply the all-free
+failure paths. Fixed threshold is the Burr transfer (`ParetoIVHeld`),
+but none of the target rows fixes it. With shape2>2 the lower-edge
+clearance can be expected; the moving-threshold score introduces a
+reciprocal excess and its derivative a squared reciprocal. Need the
+actual extended likelihood compact gap and local envelope/score moments
+including threshold, not just a Burr principal submatrix.
+
+### Fatigue (`fatigue`)
+
+`Shape2Fatigue.all_free_unbounded` is the all-free escape;
+`FatigueObstruction.no_finite_slack` shows no globally competitive
+finite-slack fit. Every non-fixed-threshold row has the moving-support
+obstruction. At fixed threshold, `Fatigue.heldScale_unbounded` and
+`constant_unbounded` concern constant samples, not regular truth.
+The held-scale (beta) and held-threshold (mu) row is closed.
+For the positive excess t, residual z = (t-b)/sqrt(tb) is strictly
+increasing with inverse b((z+sqrt(z²+4))/2)². The derivative is
+(t+b)/(2t sqrt(tb)), and its log is the parameter-independent
+Jacobian remainder. `law_eq_density` proves the pushforward of the
+centered Gaussian precision model is exactly the normalized dossier
+density on positive excesses.
+The source natural precision is q=1/(2 alpha²); the reported coordinate
+is alpha=sqrt(1/(2q)). Source information is the covariance of the
+negative squared residual, and the report information is its
+inverse-derivative congruence (equal mathematically to 2/alpha²; the
+Lean statement uses the congruence). The source regular exponential
+family has the required local quadratic expansion and score moments.
+A small closed precision interval suffices for K. No exterior escape
+comparison is made.
+The moment pilot is qhat=n/(2 sum z_i²), equivalently alphahat=RMS(z);
+`precisionPilot_max` and `moment_pilot_limit` prove its exact attainment
+with high probability and its Gaussian limit. The latter uses measurable
+observations. The pilot-selected and one-step constructions have not
+been instantiated separately.
+The other fixed-threshold rows are also closed by
+`FatigueFixedThresholdLocal`. It uses y=log(x-mu), with the two
+reported coefficients (alpha,beta). The normalized log-excess density
+comes from the proved positive-excess Gaussian residual pushforward.
+All powers of 1+exp(y)+exp(-y) are integrable: both excess and inverse
+excess are bounded by constant multiples of (1+|z|)^2 under the
+normal residual. Score and Hessian envelopes are polynomial in this
+profile; a reference with smaller positive rates
+A=1/(2 alpha² beta), D=beta/(2 alpha²) bounds the likelihood ratios.
+Rank follows by clearing denominators in a constant score combination
+and evaluating a cubic polynomial at four positive excesses.
+Identifiability follows from the observation derivative, clearing
+denominators and evaluating a quartic at five positive excesses
+to recover A and D. Compact separation uses the strict expected
+gap and the integrable upper envelope exp(y)+|y|/2+B+M for compact
+bounds B on beta and M on the intercept. `CompactSlice.compact_slice_limit`
+covers the joint regular row and both held shape/scale rows, with
+information as the appropriate principal submatrix of score covariance.
+The fatigue lower endpoint density vanishes faster than powers, so
+inverse excess moments are promising for a moving threshold, but the
+feasible comparison and joint threshold information are not proved here.
+
+### Pareto III (`pareto3`)
+
+`Endpoint2ParetoIII.threshold_spike` and `free_threshold_unbounded`
+give the threshold path; the held threshold log-logistic transfer is
+`ParetoIIIHeld`. Every requested row has free threshold, and exponent
+shape>2 identifies only the candidate regular regime. The same required
+extended-real compact separation, clearance, threshold Hessian and
+information rank as in Pareto IV are not discharged.
+
+## Coverage ledger
+
+### fpareto
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | min+scale+shape1+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| min | scale+shape1+shape2+shape3 | interior | lean-local (full GB2 compact coordinate slice) |
+| min+scale+shape2 | shape1+shape3 | interior | lean-local (compact beta shapes) |
+| min+shape1 | scale+shape2+shape3 | interior | lean-local (full GB2 compact coordinate slice) |
+| min+shape1+shape3 | scale+shape2 | interior | lean-local (compact convex log-GB2 chart) |
+| min+shape3 | scale+shape1+shape2 | interior | lean-local (full GB2 compact coordinate slice) |
+| scale | min+shape1+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1 | min+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1+shape2 | min+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1+shape2+shape3 | min | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1+shape3 | min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape2 | min+shape1+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape2+shape3 | min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape3 | min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1 | min+scale+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2 | min+scale+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2+shape3 | min+scale | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape3 | min+scale+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2 | min+scale+shape1+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2+shape3 | min+scale+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape3 | min+scale+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+
+### nsbeta
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | max+min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| max | min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| max+shape1 | min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| max+shape1+shape2 | min | edge exponent >2 | blocked for real-log route; extended route open |
+| max+shape2 | min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| min | max+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| min+shape1 | max+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| min+shape1+shape2 | max | edge exponent >2 | blocked for real-log route; extended route open |
+| min+shape2 | max+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1 | max+min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2 | max+min | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2 | max+min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+
+### genbeta
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | scale+shape1+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale | shape1+shape2+shape3 | interior (regular stratum) | lean-local (fixed-scale power-beta chart) |
+| scale+shape1 | shape2+shape3 | interior (regular stratum) | lean-local (held-lower chart, including shape2=1) |
+| scale+shape2 | shape1+shape3 | interior (regular stratum) | lean-local (fixed-scale power-beta chart) |
+| shape1 | scale+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2 | scale+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2+shape3 | scale | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape3 | scale+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2 | scale+shape1+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2+shape3 | scale+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape3 | scale+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+
+### pareto4
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | min+scale+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale | min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1 | min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape1+shape2 | min | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape2 | min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1 | min+scale+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1+shape2 | min+scale | edge exponent >2 | blocked for real-log route; extended route open |
+| shape2 | min+scale+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+
+### fatigue
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | alpha+beta+mu | interior | blocked for real-log route; extended route open |
+| alpha | beta+mu | interior | blocked for real-log route; extended route open |
+| alpha+beta | mu | interior | blocked for real-log route; extended route open |
+| alpha+mu | beta | interior | lean-local (joint fatigue log-excess chart) |
+| beta | alpha+mu | interior | blocked for real-log route; extended route open |
+| beta+mu | alpha | interior | lean-local (normal residual; RMS pilot) |
+| mu | alpha+beta | interior | lean-local (joint fatigue log-excess chart) |
+
+### pareto3
+
+| Held regime | Free | Truth point | Status |
+|---|---|---|---|
+| all free | min+scale+shape | edge exponent >2 | blocked for real-log route; extended route open |
+| scale | min+shape | edge exponent >2 | blocked for real-log route; extended route open |
+| scale+shape | min | edge exponent >2 | blocked for real-log route; extended route open |
+| shape | min+scale | edge exponent >2 | blocked for real-log route; extended route open |
+
+Support-change targets are not graded closed; none follows from the
+regular theorem. Remaining optional support-change rows marked none:
+fpareto 35, nsbeta 24, genbeta 17, pareto4 19, fatigue 0, pareto3 8.
+Endpoint/edge processes would additionally require the family-specific
+edge law, uniform local comparisons and joint nuisance-score limit.
+
+## Copied theorem statements
+
+The surrounding namespace, local notation, and section variables are as in the named module. Statements omit proof bodies only.
+
+### `LocalRootCommon.compact_near_limit`
+
+```lean
+theorem compact_near_limit (s : IIDSample P ν) {L : X → V → ℝ}
+    {K : Set V} {p : InteriorPoint V} (hK : IsCompact K)
+    (ht : p.truth ∈ interior K)
+    (hm : ∀ q ∈ K, Measurable (fun x ↦ L x q))
+    (hi : ∀ q ∈ K, Integrable (fun x ↦ L x q) ν)
+    (hc : ∀ x, ContinuousOn (L x) K)
+    (hu : ∃ e : X → ℝ, Integrable e ν ∧ ∀ᵐ x ∂ν, ∀ q ∈ K, L x q ≤ e x)
+    (hg : ∀ q ∈ K, q ≠ p.truth →
+      (∫ x, L x q ∂ν) < ∫ x, L x p.truth ∂ν)
+    {g : X → V → V} {H : X → V → V →L[ℝ] V}
+    (h : LocalLikelihood (ν := ν) p L g H)
+    {J : Matrix (Fin d) (Fin d) ℝ}
+    (mom : ScoreMoments ν (fun x ↦ g x p.truth) J)
+    (hmean : (∫ x, H x p.truth ∂ν) = -Matrix.toEuclideanCLM (𝕜 := ℝ) J)
+    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m) :
+    Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth J ∧
+    Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0)
+```
+
+### `LocalRootCommon.compact_root_event`
+
+```lean
+theorem compact_root_event (s : IIDSample P ν) {L : X → V → ℝ}
+    {K : Set V} {p : InteriorPoint V} (ht : p.truth ∈ interior K)
+    {g : X → V → V} {H : X → V → V →L[ℝ] V}
+    (h : LocalLikelihood (ν := ν) p L g H)
+    (m : EstimatorSequence Ω V) (hc : Consistent P m.estimate p.truth)
+    (hf : MaximizesInProbability s L K m) :
+    Tendsto (fun n ↦ P {w | ¬ (IsLocalMax (sampleLogLikelihood s L n w) (m.estimate n w) ∧
+      ∑ i ∈ Finset.range n, g (s.obs i w) (m.estimate n w) = 0)}) atTop (𝓝 0)
+```
+
+### `LocalRootCommon.pilot_root_limit`
+
+```lean
+theorem pilot_root_limit {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → V}
+    (s : IIDSample P ν) {p : InteriorPoint V} {L : X → V → ℝ}
+    {g : X → V → V} {H : X → V → V →L[ℝ] V}
+    (h : LocalLikelihood (ν := ν) p L g H) (J : V ≃L[ℝ] V)
+    (hmean : (∫ x, H x p.truth ∂ν) = -(J : V →L[ℝ] V))
+    (pilot reference selected : EstimatorSequence Ω V)
+    (hp : BoundedInProbability P (rootNError pilot.estimate p.truth))
+    (hr : Consistent P reference.estimate p.truth)
+    (hn : Tendsto (fun n ↦ P {w | ¬ (dist (selected.estimate n w) (pilot.estimate n w) ≤
+      dist (reference.estimate n w) (pilot.estimate n w))}) atTop (𝓝 0))
+    (hz : Tendsto (fun n ↦ P {w | ∑ i ∈ Finset.range n,
+      g (s.obs i w) (selected.estimate n w) ≠ 0}) atTop (𝓝 0))
+    (hCLT : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore s (fun x ↦ g x p.truth) n w))
+      atTop Z (fun _ ↦ P) Q) :
+    Consistent P selected.estimate p.truth ∧
+    TendstoInDistribution (rootNError selected.estimate p.truth) atTop Z (fun _ ↦ P) Q
+```
+
+### `LocalRootCommon.one_step_limit`
+
+```lean
+theorem one_step_limit {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → V}
+    [IsProbabilityMeasure ν]
+    (s : IIDSample P ν) {p : InteriorPoint V} {L : X → V → ℝ}
+    {g : X → V → V} {H : X → V →L[ℝ] V}
+    (h : RelativeScoreLLN.LocalData ν p L g H) (J : V ≃L[ℝ] V)
+    (hmean : (∫ x,H x ∂ν) = -(J : V →L[ℝ] V))
+    (A : ℕ → Ω → V →L[ℝ] V) (pilot oracle step : EstimatorSequence Ω V)
+    (hp : BoundedInProbability P (rootNError pilot.estimate p.truth))
+    (horacle : ∀ n w, oracle.estimate n w = pilot.estimate n w +
+      J.symm (empiricalMean s (fun x ↦ g x (pilot.estimate n w)) n w))
+    (hstep : ∀ n w, step.estimate n w = pilot.estimate n w +
+      A n w (empiricalMean s (fun x ↦ g x (pilot.estimate n w)) n w))
+    (hA : TendstoInMeasure P (fun n w ↦ A n w-(J.symm : V →L[ℝ] V))
+      atTop (fun _ ↦ 0))
+    (hCLT : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore s (fun x ↦ g x p.truth) n w))
+      atTop Z (fun _ ↦ P) Q) :
+    TendstoInDistribution (rootNError step.estimate p.truth) atTop Z (fun _ ↦ P) Q
+```
+
+### `LocalRootObservedStep.observed_inverse_consistent`
+
+```lean
+theorem observed_inverse_consistent {p : InteriorPoint V} {L : X → V → ℝ}
+    {g : X → V → V} {H : X → V → V →L[ℝ] V}
+    (h : LocalLikelihood (ν := ν) p L g H) (s : IIDSample P ν)
+    (m : EstimatorSequence Ω V) (hc : Consistent P m.estimate p.truth)
+    {J : Matrix (Fin d) (Fin d) ℝ} (hJ : J.PosDef)
+    (hmean : (∫ x,H x p.truth ∂ν) = -op J) :
+    TendstoInMeasure P
+      (fun n w ↦ op (((op).symm (observedInformation s H m.estimate n w))⁻¹))
+      atTop (fun _ ↦ op J⁻¹)
+```
+
+### `LocalRootObservedStep.observed_one_step_limit`
+
+```lean
+theorem observed_one_step_limit [IsProbabilityMeasure ν]
+    (s : IIDSample P ν) {p : InteriorPoint V} {L : X → V → ℝ}
+    {g : X → V → V} {H : X → V → V →L[ℝ] V}
+    (h : LocalLikelihood (ν := ν) p L g H)
+    (hm : ∀ q∈Metric.closedBall p.truth h.radius, Measurable (fun x ↦ g x q))
+    {J : Matrix (Fin d) (Fin d) ℝ}
+    (mom : ScoreMoments ν (fun x ↦ g x p.truth) J)
+    (hmean : (∫ x,H x p.truth ∂ν) = -op J)
+    (pilot oracle step : EstimatorSequence Ω V)
+    (hp : BoundedInProbability P (rootNError pilot.estimate p.truth))
+    (horacle : ∀ n w, oracle.estimate n w = pilot.estimate n w +
+      op J⁻¹ (empiricalMean s (fun x ↦ g x (pilot.estimate n w)) n w))
+    (hstep : ∀ n w, step.estimate n w = pilot.estimate n w +
+      op (((op).symm (observedInformation s H pilot.estimate n w))⁻¹)
+        (empiricalMean s (fun x ↦ g x (pilot.estimate n w)) n w)) :
+    Efficient P step.estimate p.truth J
+```
+
+### `LocalRootSupport.no_common_lower_log`
+
+```lean
+theorem no_common_lower_log {ν : Measure ℝ} {K : Set V} {p : V}
+    (hp : p ∈ interior K) (i : Fin d) {f : ℝ → V → ℝ}
+    (hpos : ∀ t > p i, ν (Ioo (p i) t) ≠ 0)
+    (hz : ∀ q ∈ K, ∀ x < q i, f x q = 0) :
+    ¬ ∃ L : ℝ → V → ℝ, ∀ q ∈ K, ∀ᵐ x ∂ν, Real.exp (L x q) = f x q
+```
+
+### `LocalRootSupport.no_common_upper_log`
+
+```lean
+theorem no_common_upper_log {ν : Measure ℝ} {K : Set V} {p : V}
+    (hp : p ∈ interior K) (i : Fin d) {f : ℝ → V → ℝ}
+    (hpos : ∀ t < p i, ν (Ioo t (p i)) ≠ 0)
+    (hz : ∀ q ∈ K, ∀ x > q i, f x q = 0) :
+    ¬ ∃ L : ℝ → V → ℝ, ∀ q ∈ K, ∀ᵐ x ∂ν, Real.exp (L x q) = f x q
+```
+
+### `LocalRootConcave.efficient_compact_limit`
+
+```lean
+theorem efficient_compact_limit
+    {sample : IIDSample P ν} {parameter : InteriorPoint V}
+    {logDensity : X → V → ℝ} {score : X → V} {J : Matrix (Fin d) (Fin d) ℝ}
+    (H : RegularConcaveLikelihood sample parameter logDensity score J)
+    {K : Set V} (hK : Convex ℝ K) (hKD : K ⊆ parameter.domain)
+    (ht : parameter.truth ∈ interior K) (m : EstimatorSequence Ω V)
+    (hmax : MaximizesInProbability sample logDensity K m) :
+    TendstoInMeasure P
+      (fun n ω ↦ rootNError m.estimate parameter.truth n ω -
+        operator J⁻¹ (normalizedScore sample score n ω)) atTop (fun _ ↦ 0) ∧
+      Consistent P m.estimate parameter.truth ∧ Efficient P m.estimate parameter.truth J
+```
+
+### `FellerParetoLocal.compact_beta_shapes_limit`
+
+```lean
+theorem compact_beta_shapes_limit {v a : ℝ} (ha : 0 < a) {w : V} (hw : w ∈ domain)
+    (s : IIDSample P (law v a w)) {K : Set V}
+    (hK : IsCompact K) (hKD : K ⊆ domain) (ht : w ∈ interior K)
+    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s (logDensity v a) K m) :
+    Consistent P m.estimate w ∧ Efficient P m.estimate w (information w) ∧
+      Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ interior K}) atTop (𝓝 0)
+```
+
+### `FellerParetoLocal.exists_compact_neighborhood`
+
+```lean
+theorem exists_compact_neighborhood {w : V} (hw : w ∈ domain) :
+    ∃ K : Set V, IsCompact K ∧ K ⊆ domain ∧ w ∈ interior K
+```
+
+### `FellerParetoFixedShapesLocal.compact_limit`
+
+```lean
+theorem compact_limit {p r : ℝ} (hp : 0 < p) (hr : 0 < r)
+    {t : V} (ht : t ∈ LocScale.domain)
+    (s : IIDSample P (LocScale.law (GB2.HeldBetaShapes.loss p r) t))
+    {K : Set V} (hK : Convex ℝ K) (hKD : K ⊆ LocScale.sourceDomain)
+    (hKtruth : LocScale.toSource t ∈ interior K)
+    (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s (LocScale.sourceLogDensity (GB2.HeldBetaShapes.loss p r)) K m) :
+    Consistent P (fun n ↦ report ∘ m.estimate n) (report (LocScale.toSource t)) ∧
+      Efficient P (fun n ↦ report ∘ m.estimate n) (report (LocScale.toSource t))
+        (Reparam.targetInformation (jacobian (LocScale.toSource t))
+          (LocScale.sourceInformation (GB2.HeldBetaShapes.loss p r) t))
+```
+
+### `GB2LocalDerivatives.regularDensity`
+
+```lean
+theorem regularDensity : LocalDensity.RegularDensity domain logDensity score hessian
+```
+
+### `GB2LocalDerivatives.scoreMoments`
+
+```lean
+theorem scoreMoments {p : Parameter} (hp : p ∈ domain) :
+    ScoreMoments (law p) (fun y ↦ score y p) (information p)
+```
+
+### `GB2LocalDerivatives.mean_hessian`
+
+```lean
+theorem mean_hessian {p : Parameter} (hp : p ∈ domain) :
+    (∫ y, hessian y p ∂law p) = -op (information p)
+```
+
+### `GB2LocalDerivatives.fellerPareto_log_excess_identity`
+
+```lean
+theorem fellerPareto_log_excess_identity {n : ℕ} {x : Fin n → ℝ} {μ : ℝ}
+    (hx : ∀ i, μ < x i) {p : Parameter} (hp : p ∈ domain) :
+    UnivariateML.ShapeFacesFellerPareto.logLikelihood x μ (p 0) (p 3) (p 1,p 2) +
+      ∑ i,log (x i-μ) = ∑ i, logDensity (log (x i-μ)) p
+```
+
+### `GB2LocalDerivatives.CompactSlice.compact_slice_limit`
+
+```lean
+theorem compact_slice_limit {p : Parameter} (hp : p ∈ domain)
+    (s : IIDSample P (law p)) (e : Fin k ↪ Fin 4) {K : Set F}
+    (hK : IsCompact K)
+    (hKD : K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+      (freeTruth e p)).domain)
+    (ht : freeTruth e p ∈ interior K)
+    (m : EstimatorSequence Ω F)
+    (hf : FiniteNear.NearMaximizes s
+      (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((GB2.information p).submatrix e e) ∧
+      Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0)
+```
+
+### `GB2LocalDerivatives.CompactSlice.exists_compact_slice`
+
+```lean
+theorem exists_compact_slice {p : Parameter} (hp : p ∈ domain) (e : Fin k ↪ Fin 4) :
+    ∃ K : Set F, IsCompact K ∧
+      K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+        (freeTruth e p)).domain ∧ freeTruth e p ∈ interior K
+```
+
+### `FatigueHeldAlphaLocal.law_eq_density`
+
+```lean
+theorem law_eq_density {b : ℝ} (hb : 0 < b) {q : V} (hq : 0 < q 0) :
+    law b q = (volume.restrict (Ioi 0)).withDensity
+      (fun t ↦ ENNReal.ofReal (exp (UnivariateML.Fatigue.logDensity ((report q) 0) b t)))
+```
+
+### `FatigueHeldAlphaLocal.excess_compact_limit`
+
+```lean
+theorem excess_compact_limit {q : V} (hq : 0 < q 0) {b : ℝ} (hb : 0 < b)
+    (s : IIDSample P (law b q)) {K : Set V}
+    (hK : Convex ℝ K) (hKD : K ⊆ model.domain) (ht : q ∈ interior K)
+    (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s
+      (fun t u ↦ UnivariateML.Fatigue.logDensity ((report u) 0) b t) K m) :
+    Consistent P (fun n ↦ report ∘ m.estimate n) (report q) ∧
+      Efficient P (fun n ↦ report ∘ m.estimate n) (report q)
+        (Reparam.targetInformation (jacobian q) (model.information q))
+```
+
+### `FatigueHeldAlphaLocal.moment_pilot_limit`
+
+```lean
+theorem moment_pilot_limit {q : V} (hq : 0 < q 0)
+    (s : IIDSample P (model.law q)) (hm : ∀ i, Measurable (s.obs i)) :
+    Efficient P (fun n ↦ report ∘ (precisionPilot s hm).estimate n) (report q)
+      (Reparam.targetInformation (jacobian q) (model.information q))
+```
+
+### `FatigueFixedThresholdLocal.regularDensity`
+
+```lean
+theorem regularDensity : LocalDensity.RegularDensity domain L S H
+```
+
+### `FatigueFixedThresholdLocal.scoreMoments`
+
+```lean
+theorem scoreMoments {p : V} (hp : p∈domain) :
+    ScoreMoments (νlaw p) (fun y ↦ S y p) (information p)
+```
+
+### `FatigueFixedThresholdLocal.mean_hessian`
+
+```lean
+theorem mean_hessian {p : V} (hp : p∈domain) :
+    (∫ y,H y p ∂νlaw p) = -op (information p)
+```
+
+### `FatigueFixedThresholdLocal.CompactSlice.compact_slice_limit`
+
+```lean
+theorem compact_slice_limit {p : V} (hp : p ∈ domain)
+    (s : IIDSample P (νlaw p)) (e : Fin k ↪ Fin 2) {K : Set F}
+    (hK : IsCompact K)
+    (hKD : K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+      (freeTruth e p)).domain)
+    (ht : freeTruth e p ∈ interior K)
+    (m : EstimatorSequence Ω F)
+    (hf : FiniteNear.NearMaximizes s
+      (fun y z ↦ L y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((FatigueFixedThresholdLocal.information p).submatrix e e) ∧
+      Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0)
+```
+
+### `FatigueFixedThresholdLocal.CompactSlice.exists_compact_slice`
+
+```lean
+theorem exists_compact_slice {p : V} (hp : p ∈ domain) (e : Fin k ↪ Fin 2) :
+    ∃ K : Set F, IsCompact K ∧
+      K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+        (freeTruth e p)).domain ∧ freeTruth e p ∈ interior K
+```
+
+### `FatigueFixedThresholdLocal.log_excess_identity`
+
+```lean
+theorem log_excess_identity {p : V} (hp : p∈domain) {x μ : ℝ} (hx : μ<x) :
+    L (log (x-μ)) p =
+      UnivariateML.Fatigue.logDensity (p 0) (p 1) (x-μ)+log (x-μ)
+```
+
+### `GenBetaPowerLocal.regularDensity`
+
+```lean
+theorem regularDensity : LocalDensity.RegularDensity domain logDensity score hessian
+```
+
+### `GenBetaPowerLocal.scoreMoments`
+
+```lean
+theorem scoreMoments {p : V} (hp : p∈domain) :
+    ScoreMoments (law p) (fun y ↦ score y p) (information p)
+```
+
+### `GenBetaPowerLocal.mean_hessian`
+
+```lean
+theorem mean_hessian {p : V} (hp : p∈domain) :
+    (∫ y,hessian y p ∂law p) = -op (information p)
+```
+
+### `GenBetaPowerLocal.CompactSlice.compact_slice_limit`
+
+```lean
+theorem compact_slice_limit {p : V} (hp : p ∈ domain)
+    (s : IIDSample P (law p)) (e : Fin k ↪ Fin 3) {K : Set F}
+    (hK : IsCompact K)
+    (hKD : K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+      (freeTruth e p)).domain)
+    (ht : freeTruth e p ∈ interior K)
+    (m : EstimatorSequence Ω F)
+    (hf : FiniteNear.NearMaximizes s
+      (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((GenBetaPowerLocal.information p).submatrix e e) ∧
+      Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0)
+```
+
+### `GenBetaPowerLocal.CompactSlice.exists_compact_slice`
+
+```lean
+theorem exists_compact_slice {p : V} (hp : p ∈ domain) (e : Fin k ↪ Fin 3) :
+    ∃ K : Set F, IsCompact K ∧
+      K ⊆ (point (includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+        (freeTruth e p)).domain ∧ freeTruth e p ∈ interior K
+```
+
+### `GenBetaPowerLocal.dossier_identity`
+
+```lean
+theorem dossier_identity (b z : ℝ) (hb : 0<b) (p : V) :
+    UnivariateML.Endpoint2GeneralizedBeta.logLik
+      (fun _ : Fin 1 ↦ b*exp (-exp z)) b (p 1) (p 2) (p 0) +
+      (log b+z-exp z) = logDensity z p
+```
+
+### `GenBetaPowerLocal.HeldLower.regularDensity`
+
+```lean
+theorem regularDensity {b : ℝ} (hb : 0<b) :
+    LocalDensity.RegularDensity domain (L b) (S b) (H b)
+```
+
+### `GenBetaPowerLocal.HeldLower.compact_limit`
+
+```lean
+theorem compact_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {b : ℝ} (hb : 0<b) {p : U} (hp : p∈domain) (s : IIDSample P (law b p))
+    {K : Set U} (hK : IsCompact K) (hKD : K⊆domain) (ht : p∈interior K)
+    (m : EstimatorSequence Ω U) (hf : FiniteNear.NearMaximizes s (L b) K m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information b p) ∧
+      Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0)
+```
+
+### `GenBetaPowerLocal.HeldLower.exists_compact_neighborhood`
+
+```lean
+theorem exists_compact_neighborhood {p : U} (hp : p∈domain) :
+    ∃ K : Set U, IsCompact K ∧ K⊆domain ∧ p∈interior K
+```
+
+## Validation
+
+All times and RSS below are from /usr/bin/time -v, using the prescribed
+CPU reservation and LEAN_NUM_THREADS=1. Wall time includes waiting for
+the shared CPU slot. Earlier iteration failures were fixed before
+integration. No Mathlib rebuild was requested.
+
+| Check | Wall time | Peak RSS (KiB) | Result |
+|---|---:|---:|---|
+| Generic compact/pilot/oracle initial check | 4.46 s | 1,862,916 | pass |
+| Feller compact fixed-shape transfer standalone | 4.44 s | 1,864,528 | pass |
+| Fatigue held-alpha (incl. density identity and pilot) | 4.99 s | 1,908,240 | pass |
+| GB2 full regularity and compact slices | 15.78 s | 2,143,964 | pass |
+| Fatigue full regularity and compact slices | 23.94 s | 2,272,804 | pass |
+| Generalized beta full/slice and held-lower chart | 45.97 s | 2,064,208 | pass |
+| Observed one-step wrapper | 20.31 s | 1,850,380 | pass |
+| Integration with nine new modules | 2 min 43.31 s | 1,959,516 | pass, 10082 jobs |
+| **Final integration (ten new modules)** | **14.34 s** | **1,587,976** | **pass, 10084 jobs** |
+
+The final integration was run with temporary imports at the umbrella
+header and returned exit status 0: `Build completed successfully
+(10084 jobs).` All temporary imports were removed; `git diff --exit-code
+dev/lean/Asymptotics.lean` exited 0. New Lean sources contain no
+`sorry`, `admit`, `axiom`, or `native_decide`. No git writes,
+commits or board edits were made.
+
+## Remaining obligations
+
+The 52 moving-endpoint regular rows cannot instantiate the fixed-ball
+real-log assumptions; their correct extended-real local-root theorem
+requires a separate proof. The route is specifically (1) compact
+extended-real separation in a regular stratum excluding the spike,
+(2) root-n localization using a one-sided likelihood comparison even
+near observed extremes, (3) shrinking-ball clearance and uniform local
+score/Hessian expansion, and (4) projected information identity and
+rank including the endpoint coordinate. The edge exponent alone does
+not supply these arguments. The optional support-change rows with
+critical/Poisson rates likewise remain unproved. Pilot-selected roots
+are proved for measurable selections that meet the reference-root
+comparison; a multivariate measurable nearest-root selector and
+family-specific moment pilots beyond fatigue are not supplied.
+
+The 11 fixed-support rows can be assigned **lean-local**, with
+the regular-stratum exclusion of the generalized-beta alias understood.
+Nothing in this work claims existence of a global MLE in an unbounded
+all-free likelihood.
