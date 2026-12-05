@@ -760,3 +760,350 @@ The status column distinguishes complete results from intermediate proofs. Open 
 | st | all free | reflected half-normal [atlas limit 5] | open | half_normal_selection; bulk/edge joint argmax outstanding |
 
 **Total: 2 lean, 45 open, 0 rate-only, 0 incompatible.** No previously closed or parallel-task coverage credited.
+
+
+## Continuation — 2026-12-05, free-width uniform and normal seam
+
+Starting on master-containing branch c4c931ee, the earlier held-SD GED
+limits were already imported and credited. This continuation adds 24
+modules (3,736 lines) in new, distinct namespaces `Asymptotics.Twopiece3*`.
+It establishes six additional **rate** rows, not six distributional
+limits. No additional row is claimed lean. The distinction matters because
+a maximum over finite coefficients need not exist, and a width-shape
+limiting experiment on its closure cannot be replaced by a rate alone.
+
+### GED: free SD, with mean free or held
+
+Use natural half-width b, centre m, shape v, true centre μ and true
+half-width ρ. The profile over positive width gives, with
+S = Σ |(xᵢ−m)/ρ|ᵛ and τ=n/v,
+
+    L_profile + n log(2ρ) = −n log Γ(1+1/v) + τ log(τ/S) − τ.
+
+`Twopiece3FreeUniformProfile.profile_eq` checks this at actual
+finite-shape likelihood; its competitive bound forces S < .75τ.
+This is not the fixed-SD profile, and the fixed-SD logarithmic
+scaling should not be used here. Comparison with the attainable
+hard sample-range closure gives a finite-shape cutoff (for the
+held centre the comparison uses the maximum absolute radius).
+Compact finite-v exclusion uses the strict population gap for
+every centre/scale, simultaneous side counts forcing a compact
+profiled scale, and Wald. Large v is treated by geometric peeling,
+separately for the left and right edge, using relative thresholds
+.42 and grid ratio 20/19. Central powers ≤ .9ᵛ are negligible;
+convexity forces the two location displacement factors to sum to
+at least 1.9. Hence the sum of both side contributions exceeds
+.75n/v uniformly in location, except on a probability O(1/B)
+event for n/v≥B. These are actual sample inequalities, not
+pointwise expansions.
+
+At a competitive width maximum the power penalty is exactly n/v;
+the sample endpoint limit and Gamma tangent then bound both location
+and log-width at n-rate. This excludes large reciprocal-shape,
+location, width and finite-shape escapes for such fits. The checked
+rate is joint in (n(m−μ), n log(b/ρ), n/v).
+In physical SD coordinates, b times the GED second-moment factor is
+the SD; its Gamma tangent introduces a finite linear correction
+on the n-scale, rather than a separate root-n component. A formal
+reported-SD transfer and full joint limit are still outstanding.
+There is no finite Gaussian information matrix for this experiment.
+
+For the remaining local argmax, profiling the location balances
+the left and right Poisson sums in the all-free case. Conditional
+on all marks other than the lowest one, the resulting τ-profile
+has the form C(τ) − cτ log(exp(−t/τ)+Σ exp(−uᵢ/τ)), where c=1
+for fixed centre and c=1/2 for free centre after profiling. At
+zero it is C(0)+ct. Its first-mark derivative is strictly decreasing
+in τ, including the zero face, whenever t is below all other
+marks. `first_mark_countable_ties` proves that at most countably
+many t can give two distinct maximizing shapes. Remaining:
+construct the Poisson conditional mark law, prove joint process
+convergence including τ=0 and the moving support seam, establish
+the closure/maximizer selection transfer, and apply window argmax.
+These are necessary even after the newly proved tightness.
+
+### SGED: all four uniform slices
+
+Write total width W, join c, left fraction w=1/(1+ξ²).
+The uniform support coordinates are c−wW and c+(1−w)W. The uniform
+truth does not identify w. In particular, do not impose an
+unjustified bound keeping w away from 0 or 1. The new shape
+confinement holds simultaneously over **all** positive ratios.
+The common uniform count bound for both tails, every u∈[0,1],
+is N±(u)≥δ²nu−B, with failure ≤1/((1−δ)^3 B).
+Layer cake gives, uniformly in c,w,
+Σ distance(w,(xᵢ−c)/(b−a))ᵛ≥δ²n/(v+1)−2B.
+On the other hand, comparison of any competitive width with its
+profile gives an upper bound R(v)n/(v+1), with
+
+    R(v) = (1+1/v) exp(−1−v log Γ(1+1/v)) ≤ r < 1.
+
+Strict population leakage and compactness plus the Gamma tangent
+prove the uniform gap. Choose δ²>r. This excludes n/v large
+without optimizing W (thus it applies under held reported mean).
+Endpoint geometry and a Gamma tangent then bound both support
+endpoints at n-rate without a width-stationarity hypothesis.
+Together the results cover all four slices at the rate level,
+conditional on competitive likelihood against the true uniform.
+
+The reported half-moment extension has derivative −γ/2, the second
+moment −2γ/3, and the uniform variance extension is 1/12 with
+derivative −γ/6, independent of w. The log SD correction has
+derivative −γ. The support midpoint minus reported mean is
+(1/2−h(v))(1−2w)W, with inverse-shape derivative
+γ(1−2w)W/2. These derivatives are checked in
+`Twopiece3SgedUniformChart`. Consequently held mean is a moving
+constraint, not a fixed support midpoint unless w=1/2.
+Free join/ratio also admits the exact GED rescaling of the
+sample and the hard range witness. No information for unidentified
+skew is asserted. Remaining: a process indexed by both endpoint
+displacements and τ and (if free) w, including the w=0/1 corners;
+the held-mean constraint limit; stochastic equicontinuity at
+zero shape, conditional argmax uniqueness when w is free, and
+the closure fit transfer. Fixed-ratio rows also still need the
+limit. No held cusp slice at or below shape 1/2 was touched.
+
+### ST at skew-normal
+
+The preceding consistency and nonzero-slant information remain
+valid; this continuation resolves the previously stated off-seam
+observation-tail bound. The Student Mills ratio is uniformly
+bounded by exp(3)(1+|z|) for inverse df∈[0,1]. The shape derivative
+of the kernel is bounded by a common polynomial times the kernel.
+For t≤1/16 the relative tail ratio has a polynomial factor in
+the starting observation and inverse eighth power in displacement.
+The integrated shape derivative is justified by an integrable
+envelope; its negative-tail integral divided by the CDF is bounded
+by C(1+z²)^12. This bound is for the actual Student CDF rather than
+only its Gaussian seam, and is combined with the moving selection
+argument and the observation derivative. It yields the explicit
+joint Lipschitz theorem below. Arbitrarily high uniform polynomial
+density decay also holds on shrinking inverse-shape neighborhoods
+t≤1/(2N). These are the two ingredients needed to control the
+population remainder and normalized density-ratio envelope.
+
+`Twopiece3NormalDirect` constructs a globally measurable criterion
+equal to the true log likelihood throughout the feasible direct
+chart (m,σ,α,t), and C1 in an open local extension at each seam
+observation. The new measurable extension therefore does not
+silently replace negative inverse-shape observations by actual
+densities. The checked existing information is that of
+SkewStudentNormalInformation, in direct coordinates and positive
+definite only for α≠0.
+
+Remaining away from symmetry: identify the full direct derivative
+with the four-coordinate score, turn the standardized Lipschitz
+bound into a single physical-coordinate B∈L⁶ and the high-tail
+bound into the integrable population likelihood-ratio envelope,
+transfer the already checked consistency and normalization, and
+instantiate `Chaining.nonsmooth_face_mle_limit`. This is a specific
+remaining Lean proof obligation, not a missing external theorem.
+At symmetry the information is singular and that regular-face route
+does not apply. No root-n estimator theorem is claimed yet.
+
+### Half-family faces
+
+The earlier checked half-GED, two-piece half-Student and selection
+half-normal crossing transforms remain available; none was
+superseded in this continuation. The earlier half-family sections
+above give the escape and peak envelopes and the chart restrictions.
+For SGED all sixteen oriented half-family rows the surviving-side
+nuisance experiment, constraint tangents, seam control, joint
+localization and uniqueness are still unproved. This is especially
+important when held constraints cancel first-order drift at the
+Laplace shape. For SSTD and SNORM, the Student crossing transform
+still requires coupling to the surviving width/shape likelihood
+and its constraint drift (including normal corners and the df-two
+escape). For SN/ST half-normal, the Gaussian selection transform
+still requires global slant/join confinement and a simultaneous
+mixed-rate argument. For ST half-t the Student CDF selection
+transition is not the two-piece crossing penalty; even the
+finite-df moving argument requires a separate two-region tail
+estimate with the density of the surviving side at observations
+of order one. The new near-normal Student CDF derivative envelope
+does not establish that finite-df half-t result. Reflected cases
+need the reflected chart transfer. Thus all these rows remain open.
+No finite joint Gaussian information is asserted for a moving
+support edge.
+
+### Principal new checked statements
+
+The following statements are copied from the new source files
+(with proof bodies omitted). Names qualify through the module's
+unique namespace.
+
+**Twopiece3FreeUniformTight.competitive_coordinates_tight**
+
+```lean
+theorem competitive_coordinates_tight (hρ : 0<ρ)
+    (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) :
+    ∀ η : ℝ≥0∞, 0<η → ∃ K>0, ∀ᶠ n : ℕ in atTop,
+      P {w | ∃ m b v : ℝ, 0<b ∧ 1≤v ∧
+        0≤kernelLogLik v (fun i : Fin n ↦ s.obs i w) m b+(n:ℝ)*log (2*ρ) ∧
+        (∀ a>0,kernelLogLik v (fun i : Fin n ↦ s.obs i w) m a≤
+          kernelLogLik v (fun i : Fin n ↦ s.obs i w) m b) ∧
+        K<‖coordinates n μ ρ m b v‖}<η
+```
+
+**Twopiece3FreeUniformTight.finite_fit_rate**
+
+```lean
+theorem finite_fit_rate (hρ : 0<ρ)
+    (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ×ℝ))
+    (hfit : Tendsto (fun n ↦ P {w | ¬ (0<(m.estimate n w).2.1 ∧ 1≤(m.estimate n w).2.2 ∧
+      0≤kernelLogLik (m.estimate n w).2.2 (fun i : Fin n ↦ s.obs i w) (m.estimate n w).1 (m.estimate n w).2.1+
+        (n:ℝ)*log (2*ρ) ∧
+      ∀ a>0,kernelLogLik (m.estimate n w).2.2 (fun i : Fin n ↦ s.obs i w) (m.estimate n w).1 a≤
+        kernelLogLik (m.estimate n w).2.2 (fun i : Fin n ↦ s.obs i w) (m.estimate n w).1 (m.estimate n w).2.1)}) atTop (𝓝 0)) :
+    BoundedInProbability P (fun n w ↦ coordinates n μ ρ (m.estimate n w).1 (m.estimate n w).2.1
+      (m.estimate n w).2.2)
+```
+
+**Twopiece3SgedUniformTight.competitive_coordinates_tight**
+
+```lean
+theorem competitive_coordinates_tight {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (uniformLaw a b)) :
+    ∀ η : ℝ≥0∞, 0<η → ∃ K>0, ∀ᶠ n : ℕ in atTop,
+      P {ω | ∃ c W v w : ℝ, 0<W ∧ 1≤v ∧ w∈Ioo (0:ℝ) 1 ∧
+        0≤freeShapeLogLik (fun i : Fin n ↦ s.obs i ω) w v c W+(n:ℝ)*log (b-a) ∧
+        K<‖coordinates n a b c W v w‖}<η
+```
+
+**Twopiece3PoissonProfileUnique.first_mark_countable_ties**
+
+```lean
+theorem first_mark_countable_ties (u : ℕ→ℝ) {d c : ℝ}
+    (hc : 0<c) (hu : ∀ i,d≤u i) (C : ℝ→ℝ) (K : Set ℝ)
+    (hK : K⊆Ici 0)
+    (hs : ∀ τ∈K, τ≠0 → Summable (fun i ↦ exp (-u i/τ))) :
+    {t | t<d ∧ ∃ s∈K, ∃ τ∈K, s<τ ∧
+      IsMaxOn (profile u c C t) K s ∧ IsMaxOn (profile u c C t) K τ}.Countable
+```
+
+**Twopiece3SgedUniformLayer.all_ratio_power_lower**
+
+```lean
+theorem all_ratio_power_lower {n : ℕ} (x : Fin n → ℝ) {a b B c w v k : ℝ}
+    (hab : a<b) (hw : w∈Ioo (0:ℝ) 1) (hv : 1≤v) (hk : 0≤k)
+    (hcount : ∀ r : Bool,∀ u∈Icc (0:ℝ) 1,
+      k*(n:ℝ)*u-B≤finiteCount x (edge r a b u)) :
+    (k*(n:ℝ))/(v+1)-2*B≤∑ i,(distance w (x i-c)/(b-a))^v
+```
+
+**Twopiece3UniformPopulation.uniform_relative_gap**
+
+```lean
+theorem uniform_relative_gap :
+    ∃ r∈Ioo (0:ℝ) 1,∀ v≥1,relativeThreshold v≤r
+```
+
+**Twopiece3StudentCDFTail.logCDF_shape_score_bound**
+
+```lean
+theorem logCDF_shape_score_bound :
+    ∃ C≥0,∀ s∈Ioo (0:ℝ) (1/16),∀ z : ℝ,
+      |deriv (fun t ↦ log (ordinaryCDFExt t z)) s|≤C*(1+z^2)^12
+```
+
+**Twopiece3StudentHighTail.kernel_high_tail**
+
+```lean
+theorem kernel_high_tail {N : ℕ} (hN : 0<N) {s : ℝ}
+    (hs : s∈Icc (0:ℝ) (1/(2*(N:ℝ)))) (x : ℝ) :
+    kernelExt s x≤kernelExt s 0*(2*(N:ℝ))^N/(1+x^2)^N
+```
+
+**Twopiece3NormalStandardLip.extension_lipschitz**
+
+```lean
+theorem extension_lipschitz {A : ℝ} (hA : 1≤A) :
+    ∃ C≥0,∀ Z≥1,∀ t∈Icc (0:ℝ) (1/32),∀ s∈Icc (0:ℝ) (1/32),
+      ∀ a b x y : ℝ, |a|≤A → |b|≤A → |x|≤Z → |y|≤Z →
+      |extension (t,(a,x))-extension (s,(b,y))|≤
+        C*(1+Z^2)^12*(|t-s|+|a-b|+|x-y|)
+```
+
+**Twopiece3NormalDirect.ell_C1**
+
+```lean
+theorem ell_C1 {p : N} (hp : p∈directDomain) (x : ℝ) :
+    ContDiffAt ℝ 1 (ell x) (truth p)
+```
+
+### Continuation validation
+
+Every new module was checked through the Lean CPU wrapper with
+`nice -n 10` and `LEAN_NUM_THREADS=1`; audited main declarations
+report only propext, Classical.choice, Quot.sound. No sorry,
+admit, axiom or native_decide declarations in the new files.
+The first temporary umbrella attempt misplaced imports after the
+public section and failed; corrected placement before the public
+section, retaining the existing Twopiece2 imports unchanged.
+The corrected aggregate run completed successfully (11,304 jobs),
+11.91 seconds wall time (umbrella 1.8 seconds), peak RSS
+1,674,512 KiB as reported by GNU time. Dependencies already built
+during iteration were replayed. The umbrella was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` returned zero.
+No git-writing, board, coverage or protected source modifications.
+
+A final independent wrapper invocation through /tmp/umvl-cpu/run4
+(with the same single-thread setting) also completed successfully
+(11,304 jobs), 6.78 seconds wall, peak RSS 915,888 KiB, exit 0.
+Temporary imports were again removed.
+
+### Updated coverage ledger (this supersedes the prior ledger)
+
+| Family | Regime | Point | Status | Theorem or outstanding route |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | rate | Twopiece3FreeUniformTight.finite_fit_rate; local argmax outstanding |
+| ged | mean | unif [atlas limit 2] | rate | Twopiece3FreeUniformTight.finite_fit_rate; local argmax outstanding |
+| ged | mean+sd | unif [atlas limit 2] | lean | Twopiece2HeldUniformLimit.mle_limit |
+| ged | sd | unif [atlas limit 2] | lean | Twopiece2MovingUniformLimit.mle_limit |
+| sged | all free | unif [atlas limit 25] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; local argmax outstanding |
+| sged | all free | right translated half-GED [atlas limit 26] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | all free | left translated half-GED [atlas limit 27] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | unif [atlas limit 1] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; local argmax outstanding |
+| sged | mean | right translated half-family [atlas limit 2] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean | left translated half-family [atlas limit 3] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | mean+xi | unif [atlas limit 17] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; local argmax outstanding |
+| sged | nu | right translated half-family [atlas limit 7] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu | left translated half-family [atlas limit 8] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | right translated half-family [atlas limit 5] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | sd | left translated half-family [atlas limit 6] | open | ged_crossing_joint; bulk/constraint argmax outstanding |
+| sged | xi | unif [atlas limit 10] | rate | Twopiece3SgedUniformTight.competitive_coordinates_tight; local argmax outstanding |
+| sn | all free | hnorm [atlas limit 1] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| sn | all free | reflected translated half-normal [atlas limit 2] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| snorm | all free | hnorm [atlas limit 2] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | hnorm [atlas limit 56] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | translated half-t [atlas limit 58] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | hnorm [atlas limit 1] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean | ht [atlas limit 11] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu | ht [atlas limit 33] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | hnorm [atlas limit 5] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | mean+sd | ht [atlas limit 29] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu | ht [atlas limit 20] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | nu+sd | ht [atlas limit 39] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | hnorm [atlas limit 3] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| sstd | sd | ht [atlas limit 16] | open | student_crossing_joint; bulk/constraint argmax outstanding |
+| st | all free | sn [atlas limit 1] | open | Twopiece3NormalDirect.ell_C1; Twopiece3NormalStandardLip.extension_lipschitz; direct-chart envelope transfer and limit outstanding |
+| st | all free | ht [atlas limit 2] | open | ST selection tail and joint argmax outstanding |
+| st | all free | reflected half-t [atlas limit 3] | open | ST selection tail and joint argmax outstanding |
+| st | all free | hnorm [atlas limit 4] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+| st | all free | reflected half-normal [atlas limit 5] | open | half_normal_selection; bulk/edge joint argmax outstanding |
+
+
+**Total: 2 lean, 6 rate, 39 open, 0 incompatible (47 targeted rows).** The six new rate rows are not complete estimator limits.
