@@ -347,6 +347,14 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.BNBinomSingularRank
+public import Asymptotics.Families.CMBHeldProbabilityBinary
+public import Asymptotics.Families.FoldnormSymmetryExpansion
+public import Asymptotics.Families.GenBetaGammaFaceChart
+public import Asymptotics.Families.HuberLaplaceWindow
+public import Asymptotics.Families.NIGNormalConeChart
+public import Asymptotics.Families.SkewNormalHeldScaleRate
+public import Asymptotics.Families.TukeyHeldUniformLimits
 public import Asymptotics.Families.BBinomGrowingFace
 public import Asymptotics.Families.BBinomGrowingLimit
 public import Asymptotics.Families.BBinomGrowingLocal
