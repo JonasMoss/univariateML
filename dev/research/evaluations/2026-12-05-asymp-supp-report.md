@@ -1224,3 +1224,334 @@ The code and verification checkpoint is green; the mathematical
 coverage is not complete. In particular, this does not establish
 93 remaining full estimator experiments, and they must not be
 marked verified on the strength of this build alone.
+
+
+## Third continuation — held-coordinate joint limits (2026-12-05)
+
+Starting checkpoint: 30 closed, 3 nonexistence, 3 incompatible,
+41 partial, 52 open. This continuation takes four partial rows through
+the actual global-maximum transfer. It also establishes a stronger
+localization result for the remaining held-scale Tukey jump row.
+The three new pieces of mathematics are (i) the positive/zero GPD
+joint law, (ii) the scalar restricted GEV oracle and localization,
+and (iii) the exact/eventually exact two-contact Tukey fit.
+All are in new modules; no pre-existing Lean module remains modified.
+
+### GPD: unrestricted threshold, fixed nonnegative shape (row 50)
+
+`GPDHeldNonnegativeJoint` covers the missing positive and zero
+parts of the regular held-shape stratum. `HeldPhysicalFits` is a
+vanishing failure-probability hypothesis on **actual** global
+maximization of `UnivariateML.GPD.logLik` over its scale domain
+with unrestricted physical threshold and shape held. This is the
+usual exact-MLE hypothesis, not a localization hypothesis.
+For every nonuniform fit the existence library's strict threshold
+comparison forces the minimum, without imposing a bound on the
+threshold or scale. For positive shape the scale escapes are
+controlled by the existing held-shape Pareto-II theorem in
+width \(\beta=\sigma/\xi\). It establishes consistency and
+a joint limit from the actual likelihood; the positive-shape
+collapse exponent is eventually positive for an atomless sample
+with a unique minimum and fixed finite shape, by the held nonuniform
+shape existence criterion. The width-to-scale substitution is
+exact, with the actual normalized GPD law identified by
+`positiveLaw_eq_pareto2`. For zero shape the scale is exactly
+the sample average minus the minimum; there is no escaping
+positive-scale competitor. Exponential memorylessness establishes
+independence of the minimum and the residual statistic. The
+shifted law and physical threshold transfer are exact.
+
+Thus the physical errors, at scales \(n,\sqrt n\), have
+independent limits Exp(rate \(1/\sigma\)) and
+N(0, \(\sigma^2(1+2\xi)\)) for positive shape, with
+the same expression at zero. The scalar information in scale is
+\(1/[\sigma^2(1+2\xi)]\). For \(-1/2<\xi<0\)
+the prior theorem `held_shape_regular_negative_joint_limit`
+has the same physical variance: its normalized width variance
+is \((\alpha-2)/\alpha\), and scale is width divided by
+\(\alpha=-1/\xi\). This completes row 50 across the
+entire regular shape stratum, rather than the CSV's generic
+all-free unboundedness warning (which does not apply with a
+fixed shape and sufficiently large sample size).
+
+```lean
+theorem heldPositive_physical_limit {μ β ξ : ℝ} (hβ : 0<β) (hξ : 0<ξ)
+    (s : IIDSample P (pareto2Law μ β (1/ξ))) (M A : EstimatorSequence Ω ℝ)
+    (hf : HeldPhysicalFits s ξ M A) :
+    let := isProbabilityMeasure_expMeasure (div_pos (one_div_pos.mpr hξ) hβ)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*(M.estimate n ω-μ),
+        rootNError A.estimate (ξ*β) n ω)) atTop id (fun _ ↦ P)
+      ((expMeasure ((1/ξ)/β)).prod (gaussianReal 0 ((ξ*β)^2*(1+2*ξ)).toNNReal))
+
+theorem heldZero_shifted_limit {μ σ : ℝ} (hs : 0<σ)
+    (s : IIDSample P (shiftedExponentialLaw μ σ)) (M A : EstimatorSequence Ω ℝ)
+    (hf : HeldPhysicalFits s 0 M A) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr hs)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*(M.estimate n ω-μ),
+        rootNError A.estimate σ n ω)) atTop id (fun _ ↦ P)
+      ((expMeasure (1/σ)).prod (gaussianReal 0 (σ^2).toNNReal))
+```
+
+### GEV: physical shape held (rows 40 and 41)
+
+`GEVHeldShapeOracle` uses the physical GEV fit domain intersected
+with the true shape. The existing whole-domain `held_consistency`
+handles every escape of this slice: the compact separating
+envelope is inherited from the full fit domain, not just the
+negative-shape chart. The upper endpoint is normalized to zero
+and distances have Weibull scale \(a=\alpha\sigma\), with
+\(\xi=-1/\alpha\). For fixed endpoint and shape the exact
+log-scale oracle is
+\[
+  \widehat\ell=\alpha^{-1}\log\left(n^{-1}
+                   \sum_i d_i^\alpha\right).
+\]
+The transformed power has exponential law with mean
+\(a^\alpha\); this proves root-n tightness and the exact
+oracle first-order representation. The directional likelihood
+remainder in `heldShape_residual_bound` has zero shape component;
+the scalar nuisance score vanishes at this oracle, unlike the
+two-dimensional unconstrained score at an all-free oracle.
+The fractional and critical remainder/localization theorems use
+the existing exact secants, moving support feasibility and
+endpoint curvature to prove that the actual constrained fit has
+the same normalized endpoint and log-scale errors as these
+oracles. In particular no rate or oracle-equivalence assumption
+is hidden in `HeldShapeFits`.
+
+The fractional joint endpoint law is the canonical Poisson root
+with scale \((n/a^\alpha)^{1/\alpha}\); at the critical point
+the endpoint has variance \(a^2\) at \(\sqrt{n\log n}\).
+The independent log-scale Gaussian has variance
+\(1/\alpha^2\); the log-scale information is
+\(\alpha^2\). In reported physical coordinates
+\(e=\mu-\sigma/\xi\), \(\sigma=a/\alpha\), so
+the ordinary root-n scale variance is \(\sigma^2/\alpha^2\)
+and the location's ordinary-scale fluctuation is minus alpha
+times that scale fluctuation; the faster endpoint coordinate
+supplies the complementary direction. Row 41 refers to the
+admissible negative fractional regime
+\(-1<\xi<-1/2\); the exact lower-domain boundary
+\(\xi=-1\) is a different jump experiment and not the
+fractional Smith Poisson root. Shapes outside the fitted domain
+are not covered. The other GEV holds remain partial, because
+their nuisance directional stationarity is different.
+
+```lean
+theorem heldShape_fractional_joint_limit {a α : ℝ} (ha : 0<a) (h1 : 1<α) (h2 : α<2)
+    (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
+    (hm : HeldShapeFits s m) :
+    let := poissonLaw_probability α
+    TendstoInDistribution (heldShapeError a (Edge.scale (coefficient a α) α) m)
+      atTop id (fun _ ↦ P)
+      (((poissonLaw α).map (poissonRoot α)).prod (gaussianReal 0 (1/α^2).toNNReal))
+
+theorem heldShape_critical_joint_limit {a : ℝ} (ha : 0<a)
+    (s : IIDSample P (distanceLaw a 2)) (m : EstimatorSequence Ω Param)
+    (hm : HeldShapeFits s m) :
+    TendstoInDistribution (heldShapeError a criticalRate m) atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (a^2).toNNReal).prod (gaussianReal 0 (1/2^2:ℝ).toNNReal))
+```
+
+### Tukey lambda: shape held, non-alias bounded jump (row 104)
+
+`TukeyHeldJumpEndpoints` proves the exact global maximizer with
+both support endpoints at the sample extremes for
+\(1<\lambda<2\). In this U-shaped range the pointwise density
+strictly decreases when one extends one end of a feasible
+interval with the other end anchored. This compares every
+candidate directly, including infinite-width and shifting
+escapes. The proof uses the existence-library quantile graph,
+including its contact weights, rather than an implementation
+which defines the endpoint density to be zero.
+
+The same pointwise monotonicity is **not** used for
+\(\lambda>2\). `TukeyHeldJumpConfinement` first constructs
+the continuous clamped CDF and proves the exact law has
+Lebesgue density on the open support. For fixed shape the
+continuous density weight on the compact unit quantile interval
+has positive lower and finite upper bounds \(L,U\). On any
+nonconstant sample, scale collapse is excluded by the sample
+span; comparing the likelihood with truth bounds the scale
+above by \((U/L)\sigma\). Feasibility and this scale bound
+confine location. On the resulting compact rectangle the
+clamped log density is bounded and continuous and admits a
+uniform strong law. A strictly larger compatible support
+has positive probability outside the true interval, and
+\(\log t\le t-1\) gives strict expected-log separation
+from the truth. In conjunction with convergence of the
+two sample extremes this proves global almost sure consistency
+for the held-shape graph fit.
+
+For \(\lambda>2\) the anchored-width log derivative times
+width is a continuous function of quantile level, including
+at both contacts. Its exact expectation under truth is
+\(-2/\lambda\), by integrating a derivative of
+\((Q(u)+1/\lambda)w(u)\). Uniform continuity on a compact
+neighborhood of true parameters plus the strong law shows
+that the empirical anchored score is strictly negative uniformly
+there. Both the fit and its candidate with right endpoint
+moved to the observed maximum lie in that neighborhood eventually;
+the entire intervening segment is feasible and in the neighborhood.
+Integrating the negative derivative excludes any slack on the
+right. Reflection of the actual quantile law and graph fit gives
+the left-contact result. Thus both contacts are exact eventually
+almost surely for every global graph maximizer. This proof does
+not assume that the score selects a contact.
+
+For all non-alias held shapes above one the actual jump slope
+on both sides is \(1/\sigma\), and the elementary bounded-law
+joint extreme calculation gives independent exponentials
+\(E_L,E_R\) with that rate. Reported physical errors
+\((n(\hat\mu-\mu), n(\sigma-\hat\sigma))\)
+converge to
+\(((E_L-E_R)/2,\lambda(E_L+E_R)/2)\).
+There is no regular Gaussian direction or ordinary Fisher
+information matrix in this two-parameter jump experiment.
+The separate aliases \(\lambda=1,2\) are not included.
+The proof establishes this for the closed quantile graph,
+including contact densities as in the existing held-shape
+implementation.
+
+```lean
+theorem heldJump_consistent_ae {m s l : ℝ} (hs : 0<s) (hl : 1<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) (fit : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : HeldJumpFits sample fit) :
+    ∀ᵐ ω ∂P,Tendsto (fun n ↦ fit.estimate n ω) atTop (𝓝 (m,s))
+
+theorem heldJump_exact_eventually {m s l : ℝ} (hs : 0<s) (hl : 2<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) (fit : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : HeldJumpFits sample fit) :
+    ∀ᵐ ω ∂P, ∀ᶠ n in atTop,fit.estimate n ω=ushapedFit sample n ω
+
+theorem heldJump_actual_limit {m s l : ℝ} (hs : 0<s) (hl : 1<l) (hne : l≠2)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) (fit : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : HeldJumpFits sample fit) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr hs)
+    TendstoInDistribution (fun (n : ℕ) ω ↦
+      ((n:ℝ)*((fit.estimate n ω).1-m),(n:ℝ)*(s-(fit.estimate n ω).2)))
+      atTop id (fun _ ↦ P)
+      (((expMeasure (1/s)).prod (expMeasure (1/s))).map
+        (fun z : ℝ×ℝ ↦ ((z.1-z.2)/2,l*(z.1+z.2)/2)))
+```
+
+### Tukey lambda: shape and scale held (row 110, still partial)
+
+`TukeyHeldScaleJumpBounds` proves the entire feasible location
+interval exactly, for every nonempty sample. Its two scaled
+endpoints converge jointly to \((-E_R,E_L)\). This supplies
+n-scale localization of every feasible fit, not just the
+sample-extreme oracle. No escape exists in this bounded
+interval. It does not identify the maximizing location within
+the random interval: for a fixed width, the two endpoint
+motions have opposite signs rather than the simultaneous
+inward motions used in row 104. The bulk location score can
+determine which feasible endpoint wins, and in the U-shaped
+case its singular edge behavior must be handled rather than
+assuming a finite-information CLT. A uniform local profile
+and joint score/extreme comparison remain necessary. The row
+is therefore still partial.
+
+```lean
+theorem held_scale_location_feasible_iff {m s l : ℝ} (hs : 0<s) (hl : 0<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) {n : ℕ} (hn : 0<n)
+    (ω : Ω) (v : ℝ) :
+    (∃ p : Fin n→ℝ, (v,p)∈heldScaleGraph (fun i ↦ sample.obs i ω) l s) ↔
+      v∈Icc (sampleMax sample n ω-s/l) (sampleMin sample n ω+s/l)
+
+theorem held_scale_location_interval_limit {m s l : ℝ} (hs : 0<s) (hl : 1<l)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr hs)
+    TendstoInDistribution (fun (n : ℕ) ω ↦
+      ((n:ℝ)*(sampleMax sample n ω-s/l-m),
+       (n:ℝ)*(sampleMin sample n ω+s/l-m))) atTop id (fun _ ↦ P)
+      (((expMeasure (1/s)).prod (expMeasure (1/s))).map (fun z : ℝ×ℝ ↦ (-z.2,z.1)))
+```
+
+### Continuation ledger
+
+The following table is a delta ledger for the original 129-row
+snapshot, preserving the exact row identifiers and held masks.
+Only 40, 41, 50 and 104 are promoted in this continuation.
+The SSTD half-family rows are left to TASK-678, per the
+coordinator's instruction; its future results are not counted here.
+The three full-support SSTD t2 rows are distinguished from the
+half-family rows. Other open and partial obligations are
+not reported as impossibility theorems.
+
+| Row(s) | Family / held masks and points in original ledger | Disposition and remaining obligation |
+|---|---|---|
+| 40 | gev / xi / xi=-1/2 | **Closed**, actual restricted critical joint limit |
+| 41 | gev / xi / xi<-1/2 | **Closed** on the admissible fractional stratum, actual restricted joint limit |
+| 50 | gpd / xi / interior (regular stratum) | **Closed**, positive and zero complement the prior negative case |
+| 104 | tlambda / lambda / lambda>=1 away from uniform aliases | **Closed**, actual joint physical n-rate limit |
+| 110 | tlambda / lambda+sigma / lambda>=1 away from uniform aliases | Partial; exact feasible interval and its joint asymptotics proved, argmax selection remains |
+| 36–39 | gev / mu, sigma / critical and fractional | Partial; constrained nuisance oracle and tangent residual/localization for the location and scale holds remain |
+| 75–76 | snorm / all free / two half-normal faces | Partial; mass chart exists, joint moving-join optimizer, bulk fit and narrow-width process remain |
+| 77–81, 83–87, 89–92 | sstd / all free and held mean, nu, sd / half laws | Partial, delegated half-family work (TASK-678) |
+| 94–97 | st / all free / half-t and half-normal faces | Partial; finite skew CDF smoothed selection layer, shape seam, bulk/edge restricted likelihood localization remain |
+| 99–100, 102–103, 105–106, 108–109, 111–112, 114–115 | tlambda / all free and various holds / critical and fractional | Partial; bounded-truth confinement for varying shape or vanishing density, joint endpoint score process and localization remain; jump proof does not apply when edge density vanishes |
+| 3–6 | bhatt / all free, a, a+mu, mu / uniform | Open; face-truth confinement and constrained two-edge Gaussian-convolution layer process |
+| 15–18 | dblpareto / all free, left_rate, right_rate / power and Pareto | Open; log-scale one-sided exponential layer, localization and bulk/threshold joint argmax |
+| 26 | emg / all free / translated exponential | Open; normal-convolution jump layer and bulk transfer |
+| 27–28 | expweibull / all free, scale / power | Open; power/shape-product boundary layer and contact clearance comparison |
+| 29–31 | gb2 / all free / Pareto, power, double Pareto | Open; joint beta-shape and power layer; double Pareto retains support and needs separate shape-face analysis |
+| 32–35 | gengamma / all free, mu / power and Pareto | Open; log-observation escape contact clearance, nuisance profile, boundary-layer global comparison |
+| 47–49 | gpd / sigma / regular, critical, fractional | Open; fixed-scale nonuniform span case has exact minimum profile in existence library; need random centering transfer and shape-only estimator limit through all three regimes |
+| 53–55 | ht / all free, sigma / interior and half normal | Open; global scale/shape confinement with fitted threshold and joint extreme/score replacement |
+| 56 | invburr / all free / power | Open; moving endpoint and profile competition; strict held-scale trace comparison is insufficient |
+| 58–59 | invtrgamma / all free, scale / Pareto | Open; finite competitors beat fixed-endpoint trace, need rate of layer fit and joint nuisance profile |
+| 60–67 | nig / all free, beta+mu, mu / Cauchy, skew-Cauchy, Lévy | Open; face-specific Bessel normalization and tail/tempering or vanishing-side likelihood process; held restrictions and competing edges |
+| 68–69 | pgw / all free / transformed Gompertz, conditional Weibull | Open; full-support shape-face information or threshold-layer process and competing-escape exclusion |
+| 73–74 | sn / all free / half normal and reflected half normal | Open; Gaussian selection smoothing and moving-location profile |
+| 82,88,93 | sstd / mean, mean+xi, xi / two-piece t2 | Open; full-support inverse-df chart law at t2, information/expected gap and moment holds; not a half-family jump |
+| 117–118 | trgamma / all free, scale / power | Open; fixed trace beaten by finite parameters, need boundary nuisance/endpoint profile |
+| 119–123,125–127 | triang / a, b, a+b / interior, c=a, c=b | Open; moving seam, joint restricted endpoints/mode and one-sided collision localization |
+
+All other ledger rows retain the prior disposition, not a new claim
+of verification. Updated accounting: **34 closed, 3 nonexistence,
+3 incompatible, 37 partial, 52 open**, total 129. The 14 partial
+SSTD half-family rows delegated to TASK-678 are included in the
+37; no result from that job is anticipated. The actual remaining
+mathematical coverage is 89 rows without a complete estimator
+theorem, of which 14 are assigned to the parallel half-family
+job. The obstacles listed above are exact missing mathematical
+steps; they should not be construed as impossibility results or
+as proof that further work on those rows cannot make progress.
+
+### Checks and integration
+
+Five new modules, all within the requested module size bound.
+Serial checks through `/tmp/umvl-cpu/run4`, invoking
+`nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake env lean`
+with a 1200-second timeout, as requested. GNU time observations:
+
+| Checked source | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| GPDHeldNonnegativeJoint.lean | 7.30 | 2153520 |
+| GEVHeldShapeOracle.lean | 14.82 | 2068316 |
+| TukeyHeldJumpEndpoints + TukeyHeldJumpConfinement (before split) | 11.91 | 2427288 |
+| TukeyHeldScaleJumpBounds.lean | 3.32 | 2107788 |
+| Integrated build, first four modules after split | 40.33 | 1961040 |
+| Final integrated build, all five | 10.60 | 1743216 |
+
+Final command (temporary public umbrella imports of the five new
+modules only):
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed**, 10274 jobs, exit status 0, linter warnings only.
+The first integrated run built the two split Tukey modules as
+separate modules and completed 10272 jobs. The last integrated run
+also builds the fixed-scale feasible interval module. Temporary
+imports were removed again and `git diff --exit-code
+dev/lean/Asymptotics.lean` passed. No Mathlib rebuild, cache update,
+board edit, or commit was performed. No prohibited proof escapes
+occur in the five new modules.
+
+The verification checkpoint is green; **TASK-675 remains
+mathematically incomplete**. The ledger distinguishes completed
+global maximum experiments from partial localization results
+and remaining proof obligations.
