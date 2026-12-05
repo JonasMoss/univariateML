@@ -2460,3 +2460,317 @@ public section. The original umbrella was restored, and
 `git diff --exit-code dev/lean/Asymptotics.lean` passed. Each new
 module is under 1500 lines, with no proof escapes. No Mathlib rebuild,
 cache update, board edit, coverage edit or commit was performed.
+
+
+## Seventh continuation (2026-12-05)
+
+Five new modules. Three critical Tukey rows are closed, and the
+held-width Bhatt uniform rows are resolved by nonattainment rather
+than a hypothetical finite MLE. The smooth large-shape Tukey
+contact selection now has an actual distribution limit. No changes
+to the existence library, vendored libraries, coverage or board.
+
+### Tukey lambda: jump shape with location free (row 110)
+
+For normalized scale 1 and location 0, shape lambda>=3, the actual
+closed-support held-shape/scale global fit selects a contact with
+probability tending to one. The prior contact Lipschitz criterion
+bounds the total score correction by C*n times the feasible interval
+radius, which is tight at rate n. The centered bulk score has a
+nonzero finite variance and a root-n Gaussian limit for lambda>2.
+Joint limits with each extreme separately give independence of its
+sign from the relevant contact. Reflection gives the opposite side.
+The resulting marginal limit is the symmetric mixture of a unit
+exponential and its negative (Laplace); in physical location units
+its scale is sigma. This is not a claim of a triple joint law.
+The range 2<lambda<3 still requires an integrated modulus bound;
+1<lambda<2 needs a contact-height comparison (score variance
+transition at 3/2); below that transition a compensated Poisson
+comparison is needed. Row 110 as a whole therefore remains partial.
+
+### Tukey lambda: subuniform edges and critical experiments
+
+In normalized support [0,2] with centre 1, sigma=lambda, and
+0<lambda<1, inversion of the quantile proves density asymptotics
+f(d) ~ alpha*d^(alpha-1), alpha=1/lambda, at each endpoint.
+The nearest-edge distance has coefficient 2 rather than 1.
+The EdgeLaw and EdgeDensity instances use SupportEdgeCommon,
+including the actual reflected law. The physical observation score
+has leading term (alpha-1)/d. This identifies the canonical
+fractional folded singular-score Poisson crossing, but not an
+actual fractional estimator limit.
+
+The inherited bounded-truth cap confinement excludes collapse,
+divergence and location escape, followed by strict separation away
+from truth. At lambda=1/2 the density has an exact rational-radical
+form, so the radius and location likelihood equations are actual
+stationary equations on the strict sample-cover interval. The score
+splits into inverse-distance and bounded smooth terms; the smooth
+terms have calibrated means and compact-box Lipschitz bounds.
+Critical Gaussian edge-score and clearance machinery from the
+existing Smith route applies. Monotone score crossings transfer
+directly, without a conditional argmax assumption.
+
+For both endpoints free at held lambda=1/2, the two equations
+use outward endpoint displacements (u,v). Exact inverse chord
+identities, consistency and divergent curvature localize the actual
+root at sqrt(n log n); a deterministic bound plus clearance and
+sample curvature proves the linearization. The two inverse-distance
+scores converge jointly to independent unit Gaussians, using
+cross integrability and characteristic factorization.
+In normalized radius units the held-location radius variance
+is 1/2, corresponding to reported sigma variance 1/8; held-scale
+location variance is 1/2. The joint endpoint covariance is identity;
+reported (mu,sigma) covariance is diagonal (1/2,1/8).
+For physical true half-width h=2*sigma these variances multiply
+by h^2 (mu variance 2*sigma^2 and scale variance sigma^2/2).
+No separate arbitrary-scale equivariance wrapper is claimed.
+The varying-shape critical and fractional rows do not yet have
+the required nuisance tangent and estimator transfer.
+
+### Bhatt: uniform truth, held width
+
+Reuse the existence-library strict-cover uniform limit. At positive
+fixed half-width a, each positive smoothing scale gives density
+strictly below 1/(2*a), hence finite likelihood strictly below
+(1/(2*a))^n. Almost surely every nonempty finite sample is strictly
+covered by the true centre. Sending the smoothing scale to zero
+attains this value in the limit and proves the exact supremum and
+nonattainment, for both held and free centre. This is a whole-domain
+envelope, with no residual escape potentially beating it. The
+centres strictly covering the observations form the open interval
+(sampleMax-a, sampleMin+a), whose closure has endpoint errors at
+rate n converging to (-E_right,E_left) with independent exponential
+rates 1/(2*a). The interval limit is not an assertion of a
+point-valued MLE, nor of fixed-centre equality at a contact.
+Free-width cases still need a competing width and smoothing-layer
+analysis.
+
+### Principal theorem statements (copied from sources)
+
+#### TukeyHeldScaleScore
+
+```lean
+theorem jumpLocationScore_moments {l : ℝ} (hl : 2<l) :
+    let hL : 0<l
+```
+
+```lean
+theorem jumpLocationScore_left_joint {l : ℝ} (hl : 2<l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) :
+    let g := jumpLocationScore (by linarith : 0<l)
+    let := isProbabilityMeasure_expMeasure (show (0:ℝ)<1 by norm_num)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*(sampleMin s n ω+1/l),normalizedScore s g n ω))
+      atTop id (fun _ ↦ P) ((expMeasure 1).prod (gaussianReal 0 Var[g;boundedQuantileLaw 0 1 l].toNNReal))
+```
+
+```lean
+theorem jumpLocationScore_right_joint {l : ℝ} (hl : 2<l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) :
+    let g := jumpLocationScore (by linarith : 0<l)
+    let := isProbabilityMeasure_expMeasure (show (0:ℝ)<1 by norm_num)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*(1/l-sampleMax s n ω),-normalizedScore s g n ω))
+      atTop id (fun _ ↦ P) ((expMeasure 1).prod (gaussianReal 0 Var[g;boundedQuantileLaw 0 1 l].toNNReal))
+```
+
+```lean
+theorem heldScale_smooth_contact_probability {l : ℝ} (hl : 3≤l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleLocationFits s m) :
+    let g := jumpLocationScore (by linarith : 0<l)
+    Tendsto (fun n ↦ P {ω | m.estimate n ω ≠
+      if 0<normalizedScore s g n ω then sampleMin s n ω+1/l
+      else sampleMax s n ω-1/l}) atTop (𝓝 0)
+```
+
+```lean
+theorem heldScale_smooth_contact_limit {l : ℝ} (hl : 3≤l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleLocationFits s m) :
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P)
+      symmetricContactLaw
+```
+
+#### TukeySubuniformEdge
+
+```lean
+theorem subuniform_edge_law {l : ℝ} (hl : 0<l) (h1 : l<1) :
+    Edge.EdgeLaw (law (subuniformParam l)) 1 (1/l) ∧
+      Edge.EdgeDensity (law (subuniformParam l)) 1 (1/l) (fun d ↦ density d (subuniformParam l))
+```
+
+```lean
+theorem foldedEdge_law {l : ℝ} (hl : 0<l) (h1 : l<1) :
+    Edge.EdgeLaw ((law (subuniformParam l)).map nearestEdge) 2 (1/l) ∧
+      Edge.EdgeDensity ((law (subuniformParam l)).map nearestEdge) 2 (1/l) (foldedEdgeDensity l)
+```
+
+```lean
+theorem criticalRadius_fit_limit (s : IIDSample P (law (subuniformParam (1/2))))
+    (m : EstimatorSequence Ω ℝ) (hm : CriticalRadiusFits s m) :
+    TendstoInDistribution (fun n ω ↦ criticalRate n*(m.estimate n ω-1))
+      atTop id (fun _ ↦ P) (gaussianReal 0 (1/2))
+```
+
+#### TukeyCriticalLocation
+
+```lean
+theorem criticalLocation_fit_limit (s : IIDSample P (law (subuniformParam (1/2))))
+    (m : EstimatorSequence Ω ℝ) (hm : CriticalLocationFits s m) :
+    TendstoInDistribution (fun n ω ↦ criticalRate n*m.estimate n ω)
+      atTop id (fun _ ↦ P) (gaussianReal 0 (1/2))
+```
+
+```lean
+theorem subuniform_critical_two_edge_score
+    (s : IIDSample P (law (subuniformParam (1/2)))) :
+    TendstoInDistribution (fun n ω ↦
+      (Edge.score (law (subuniformParam (1/2))) 2 (criticalRate n) n (fun i ↦ s.obs i ω) 0,
+       Edge.score (law (subuniformParam (1/2))) 2 (criticalRate n) n (fun i ↦ 2-s.obs i ω) 0))
+      atTop id (fun _ ↦ P) ((gaussianReal 0 1).prod (gaussianReal 0 1))
+```
+
+```lean
+theorem subuniformObsScore_edge_ratio {l : ℝ} (hl : 0<l) (h1 : l<1) :
+    Tendsto (fun u : ℝ ↦ physical (subuniformParam l) u * subuniformObsScore l u)
+      (𝓝[>] 0) (𝓝 (1/l-1))
+```
+
+```lean
+theorem subuniform_fractional_folded_crossing {l : ℝ} (hl : 1/2<l) (h1 : l<1)
+    (s : IIDSample P (law (subuniformParam l))) (v t : ℝ) :
+    Tendsto (fun n ↦ P.real {ω |
+      ¬Edge.feasible (Edge.scale 2 (1/l) n) n (fun i ↦ nearestEdge (s.obs i ω)) v ∨
+      t<Edge.score ((law (subuniformParam l)).map nearestEdge) (1/l) (Edge.scale 2 (1/l) n)
+        n (fun i ↦ nearestEdge (s.obs i ω)) v})
+      atTop (𝓝 ((poissonLaw (1/l)).real (poissonThresholdCrossing (1/l) v t)))
+```
+
+#### TukeyCriticalPair
+
+```lean
+theorem criticalPair_linearization (s : IIDSample P (law (subuniformParam (1/2))))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (hm : CriticalPairFits s m) :
+    TendstoInMeasure P (fun n ω ↦ criticalRate n • m.estimate n ω-pairTruthScore s n ω)
+      atTop (fun _ ↦ (0,0))
+```
+
+```lean
+theorem criticalPair_fit_limit (s : IIDSample P (law (subuniformParam (1/2))))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (hm : CriticalPairFits s m) :
+    TendstoInDistribution (fun n ω ↦ criticalRate n • m.estimate n ω)
+      atTop id (fun _ ↦ P) ((gaussianReal 0 1).prod (gaussianReal 0 1))
+```
+
+```lean
+theorem criticalPair_reported_limit (s : IIDSample P (law (subuniformParam (1/2))))
+    (m : EstimatorSequence Ω (ℝ×ℝ)) (hm : CriticalPairFits s m) :
+    TendstoInDistribution (fun n ω ↦
+      (criticalRate n*(pairCenter (m.estimate n ω)-1),
+       criticalRate n*(pairRadius (m.estimate n ω)/2-1/2)))
+      atTop (fun z : ℝ×ℝ ↦ ((z.2-z.1)/2,(z.1+z.2)/4)) (fun _ ↦ P)
+      ((gaussianReal 0 1).prod (gaussianReal 0 1))
+```
+
+#### BhattHeldUniform
+
+```lean
+theorem held_width_centre_uniform_nonattainment {m a : ℝ} (ha : 0<a)
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) :
+    ∀ᵐ ω ∂P,∀ n>0,
+      let x : Fin n→ℝ := fun i ↦ s.obs i ω
+      IsLUB (likelihood x a m '' Ioi 0) ((1/(2*a))^n) ∧
+      (∀ σ>0,likelihood x a m σ<(1/(2*a))^n) ∧
+      ¬ ∃ σ∈Ioi (0:ℝ),IsMaxOn (likelihood x a m) (Ioi 0) σ
+```
+
+```lean
+theorem held_width_uniform_nonattainment {m a : ℝ} (ha : 0<a)
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) :
+    ∀ᵐ ω ∂P,∀ n>0,
+      let x : Fin n→ℝ := fun i ↦ s.obs i ω
+      let L := fun p : ℝ×ℝ ↦ likelihood x a p.1 p.2
+      let S : Set (ℝ×ℝ) := univ ×ˢ Ioi 0
+      IsLUB (L '' S) ((1/(2*a))^n) ∧
+        (∀ p∈S,L p<(1/(2*a))^n) ∧ ¬ ∃ p∈S,IsMaxOn L S p
+```
+
+```lean
+theorem strict_cover_centres_iff {m a : ℝ}
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) {n : ℕ} (hn : 0<n)
+    (ω : Ω) (c : ℝ) :
+    (∀ i : Fin n,|s.obs i ω-c|<a) ↔
+      c∈Ioo (sampleMax s n ω-a) (sampleMin s n ω+a)
+```
+
+```lean
+theorem held_width_uniform_centre_interval_limit {m a : ℝ} (ha : 0<a)
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr (show 0<2*a by positivity))
+    TendstoInDistribution (fun (n : ℕ) ω ↦
+      ((n:ℝ)*(sampleMax s n ω-a-m),(n:ℝ)*(sampleMin s n ω+a-m)))
+      atTop (fun z : ℝ×ℝ ↦ (-z.2,z.1)) (fun _ ↦ P)
+      ((expMeasure (1/(2*a))).prod (expMeasure (1/(2*a))))
+```
+
+### Seventh-continuation ledger
+
+Indices refer to the original 129-row ledger. All unchanged rows
+retain their prior classification. No credit is taken for parallel jobs.
+
+| Rows | Family / regime / point | Disposition |
+|---|---|---|
+| 102 | tlambda / lambda held / critical | **Closed**, actual joint outward endpoint and reported-coordinate Gaussian limit |
+| 105 | tlambda / lambda+mu held / critical | **Closed**, actual critical radius fit |
+| 108 | tlambda / lambda+sigma held / critical | **Closed**, actual critical location fit |
+| 110 | tlambda / lambda+sigma held / jump | Partial: actual stochastic contact selection and Laplace limit for lambda>=3; remaining shape strata not covered |
+| 99,111,114 | tlambda / varying shape / critical | Partial: confinement, joint edge score and held-shape transfer available; nuisance score, tangent localization and mixed-rate equations missing |
+| 100,103,106,109,112,115 | tlambda / fractional | Partial: actual edge law, density and leading score, folded raw Poisson crossing; quantitative shifted residual and joint marked Poisson process, shape nuisance where free, rate localization and actual argmax transfer still missing |
+| 4,5 | bhatt / held width / uniform | **Nonexistence**, exact likelihood supremum, no finite maximizer; free-centre interval law |
+| 3,6 | bhatt / free width / uniform | Open: width/noise competition, uniform PPP layer and localization |
+| 15–18 | dblpareto / one-sided Pareto faces | Open: finite-knot versus escape supremum competition and joint Poisson threshold/surviving exponent Gaussian transfer |
+| 26 | emg / translated exponential | Open: global profile separation, Gaussian smearing layer and joint rate |
+| 53–55 | ht / half-t, half-normal boundary | Open: sample-min threshold by monotonicity, remaining shape profile and half-normal projection; shape nu=1 is a constrained tangent, not ordinary unconstrained Gaussian; nu<1 is outside fitting domain |
+| 60–67 | nig / Cauchy, skew-Cauchy, Levy | Open: boundary is not an attainable finite parameter, but strict improvement does not prove nonexistence; local limiting chart and profile competition required |
+| 8–13,21–23 | cmb, dunif | Previously closed; unchanged |
+
+The inherited TASK-681 rows 27–35,56,58–59,68–69,117–118 and
+TASK-678 two-piece half-family rows were not touched. All other
+rows retain their earlier dispositions. The missing fractional
+residual bound is specifically stronger than the leading asymptotic
+proved here: a uniform shifted score error estimate at the
+n^(-1/alpha) scale and control of the centered sum are needed;
+a pointwise ratio does not suffice. These are unresolved
+mathematical obligations, not established impossibilities or
+tool failures. No generic argmax theorem can by itself supply the
+missing family-specific stochastic convergence/localization.
+
+Original-universe accounting: **52 closed, 5 nonexistence,
+3 incompatible, 30 partial, 39 open** (129 total).
+
+### Verification
+
+Serial direct checks, all status 0:
+
+| Module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| TukeyHeldScaleScore | 4.30 | 2204848 |
+| TukeySubuniformEdge | 11.12 | 2446696 |
+| TukeyCriticalLocation | 5.94 | 2406796 |
+| TukeyCriticalPair | 10.61 | 2401388 |
+| BhattHeldUniform | 2.74 | 2095692 |
+
+Final integrated command:
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed:** 10724 jobs, status 0, 9.70 s wall, 1740264 KiB peak RSS
+(incremental final build including all five new imports).
+The preceding integrated build with the four Tukey modules also
+passed, 10718 jobs, 21.38 s wall, 2031828 KiB peak RSS.
+The umbrella was restored; git diff --exit-code on it passed.
+All five modules are below 1500 lines and contain no proof escapes.
+No Mathlib rebuild, cache update, board edit, coverage edit or
+commit was performed.
