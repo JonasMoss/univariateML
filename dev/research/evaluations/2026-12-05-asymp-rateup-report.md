@@ -809,3 +809,451 @@ slices was optional in the task. The unrestricted folded-normal sign
 is intrinsically unidentified, so the theorem is intentionally stated
 on the library's physical nonnegative location domain. There are no
 unproved claims standing in for any of these row endpoints.
+
+## Continuation (2026-12-05): held SGED and the hypergeometric binomial face
+
+This continuation closes the ten previously rate-only SGED slices and
+the fixed-draw hypergeometric binomial-face weak limit. The earlier eight
+limit-law results remain unchanged. No existing Lean source module or
+coverage file is changed.
+
+### SGED: five held-coordinate geometries, two cusp strata
+
+Write the reported parameters as mean, standard deviation, shape and
+skew, and the kernel coordinates as shape, join, left width and right
+width. With fixed shape, write (H) for the first positive-side moment
+and (M_2) for the second. The exact mean is (j+H(r-l)) and the
+variance is (M_2lr+(M_2-H^2)(r-l)^2).
+`RateupSgedHeldGeometry` proves these identities and the inverse charts.
+In particular the fast coordinate is the **exact** join computed from
+the reported estimate, not a first-order approximation to it. This is
+important at small shape where a quadratic remainder in root-n
+coordinates need not be negligible at the join scale.
+
+The global confinement and envelopes are the ones described above:
+`SgedSubunitConfine`, `SgedFixedShapeConsistency` and
+`RateupSgedShell.held_reported_gauge_rate`. Simultaneous width collapse
+is excluded on disjoint positive-mass intervals, total-width escape by
+the normalizer, translations with bounded widths by a fixed positive
+mass interval, and one-sided width collapse on an interval on the
+collapsed side. The bounded-width compact envelope is the kernel loss
+and its normalizer. These proofs apply to the actual held domains; no
+new confinement or localization assumption is imposed.
+
+The local route is an exact mixed contrast decomposition in
+`RateupSgedMixedContrast`: uniformly on bounded fast/slow windows it
+is the fast join criterion plus the width-score linear term and
+negative quadratic width information, with an error tending to zero.
+The centered side-contrast interactions vanish; the population
+normalizer is expanded at the true widths. The existing shell rate
+allows removal of the windows. `RateupApproxArgmax` extends the
+compact and marked window argmax transfer to approximate maximizers
+by clipping the criterion at the fitted value, which changes it by at
+most its optimality gap. `RateupSgedJoinLimits` uses the critical
+uniform quadratic LAN limit or the subcritical compact fractional
+process limit of `RateupGlobalMLE` and `RateupGlobalWindows`.
+`RateupSgedMark` proves joint convergence with a regular score mark,
+using `RateupMarkedArgmax` and orthogonality in the limiting
+covariance; `RateupSgedVector` obtains the full vector mark by
+Cramér–Wold. Approximate nuisance maximization gives the information
+inverse times the score, jointly with the join argmax. All chart
+positivity, local reconstruction, inverse differential and nuisance
+information rank conditions are discharged in the family endpoints.
+
+In natural fixed-rate width coordinates ((l_0/l)^\nu,(r_0/r)^\nu),
+put (a=l_0/(l_0+r_0), b=r_0/(l_0+r_0)). The width information is
+the negative normalizer Hessian, with diagonal entries
+(a(1/\nu+1)/\nu-(a/\nu)^2) and
+(b(1/\nu+1)/\nu-(b/\nu)^2), and off-diagonal
+(-ab/\nu^2). At fixed join the nuisance information in the reported
+chart is its pullback (L^T I L), where (L) is the width differential
+in the exact chart. This is `information u 1` for one nuisance,
+`info u` for two; strict positivity is proved. The join critical
+information is `joinCriticalI (chart p) 1`. At the critical point the
+rate is sqrt(n log n) and the join variance is its inverse. Below
+critical the rate is (n^{1/(2\nu+1)}), and the limit is the almost
+surely unique global maximizer of the centered fractional Gaussian
+process with covariance
+(A(|s|^q+|t|^q-|s-t|^q)/2), minus (A|t|^q/2), with
+(q=2\nu+1), (A=`sgedAmplitude (chart p)`).
+The regular nuisance has independent centered Gaussian limit with
+inverse pulled-back information in either stratum.
+
+| Held coordinates | Fast coordinate | Ordinary coordinate(s) |
+|---|---|---|
+| mean+nu | exact join | sd |
+| mean+nu+sd | skew (delta map of join through the inverse mean/sd curve) | none |
+| mean+nu+xi, xi≠1 | sd (−join contrast divided by joinOffset) | none |
+| mean+nu+xi, xi=1 | none | sd, regular root-n; variance sd²/nu |
+| nu | exact join | (sd, xi) |
+| nu+sd | exact join | xi |
+
+The mixed coordinate limits together specify the reported estimators
+using the exact charts and their inverses. On mean-held slices the
+fast direction is in the widths, not a free location. The exceptional
+symmetric mean/skew-held scale is regular in both strata, by the
+previous `RateupSgedSymmetricScale.held_mean_symmetric_scale_limit`.
+The mean/sd-held skew differential is nonzero by the inverse relation
+(`sdSkew_deriv_ne_zero`). No additional SGED row obligation remains.
+
+### Hypergeometric: fixed draw count, interior binomial face
+
+For known draw count (m\ge2), the extended chart is (p=K/N,
+\theta=1/N), with the `Represents` relation admitting precisely
+physical integer urns and the binomial closure at theta=0. The true
+binomial fraction is interior. The binary special case (m=1) is
+nonidentifiable in theta and uses the earlier
+`HyperBinaryFaceLimit.binary_mle_limit` for the identifiable mass.
+The positive endpoint cells force every competitive model eventually
+into full support in probability. The finite-support competitive
+likelihood bound gives root-n cell errors; the adjacent-odds inverse
+of `HyperFaceRecoveryChart` then gives joint root-n chart tightness.
+Thus neither finite populations bounded away from the face nor
+degenerate marked fractions can escape at the truth. This is the
+global finite-support likelihood envelope, not a new unproved
+consistency assumption; the draw count is fixed so no wrong-margin
+or growing-count exclusion is needed.
+
+`RateupHyperFaceScore` proves the actual falling-factorial log mass
+and its uniform cubic expansion. The binomial factorial moments give
+the scores
+(S_p=(x-mp)/(p(1-p))) and
+(S_\theta=\binom m2-x(x-1)/(2p)-(m-x)(m-x-1)/(2(1-p))).
+Both means vanish; the cross moment is zero and the variances are
+(I_{pp}=m/(p(1-p))), (I_{\theta\theta}=m(m-1)/2).
+The expected negative Hessian has the same entries. These formulas
+are checked in Lean, not hypotheses. `RateupHyperLAN.uniform_LAN`
+uses a uniform finite-support remainder and three strong laws;
+`score_CLT` gives independent Gaussian center coordinates with inverse
+information variances. The local contrast is asymptotically the
+negative weighted squared distance from this center (up to an additive
+constant).
+
+`RateupHyperMesh` proves exact outer containment and eventual inner
+recovery at every target and every positive tolerance, for all
+sufficiently large real scaling factors. Irrational p uses density of
+the integer additive subgroup and bounded integer corrections to
+recover any positive-height point, plus the exact binomial axis.
+For reduced rational p=r/q, the integer identity
+(qu=(qK-rN)v) restricts finite populations to a countable fan;
+Bézout congruences and rounding recover each positive ray and the
+axis. Both limiting sets are closed. The rational fan is not convex.
+
+`RateupHyperProjection` proves weighted projection existence,
+coercivity, and ray and half-plane formulas.
+`RateupHyperFan` proves uniqueness of the fan projection almost
+surely by removing the countable Gaussian-null tie lines and constructs
+a measurable selector. `RateupMeshTransfer.mesh_limit` is a reusable
+changing-grid argmin theorem: tight fitted points, compact-window
+near-optimality, outer containment, inner recovery, and a.s. unique
+limiting minimizers imply weak convergence. The actual likelihood
+fits discharge these assumptions in `RateupHyperMLE`.
+
+For irrational p, the joint limit is ((Z_1,\max(0,Z_2)));
+`chernoff_atom` proves the limiting inverse-population coordinate has
+exactly one-half mass at zero, corresponding to infinity in the
+reciprocal extended chart. For rational p the limit is the measurable,
+a.s. unique information-weighted Gaussian projection on the fan
+including the axis. Both laws are unconditional on the choice of
+measurable maximizing label sequence. The theorem assumes only that
+the estimator represents a fit and global maximizing failure
+probability tends to zero. **A distinction:** the weak limit and its
+one-half atom do not in themselves establish that the probability
+of selecting theta exactly zero at finite n tends to one-half.
+That stronger exact face-selection assertion is not proved here;
+a uniform derivative comparison with the binomial face would be
+needed. No exact finite-sample selection probability is asserted.
+
+### Endpoint statements (verbatim from the new modules)
+
+#### `Asymptotics.RateupSgedHeldFast.held_mean_skew_critical_scale_limit`
+
+~~~lean
+theorem held_mean_skew_critical_scale_limit {p : V} (hp : p∈reportedDomain) (hv : p 2=1/2)
+    (hξ : p 3≠1) (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x s ↦ SgedRegular.logDensity x (heldSkewReport p s)) (Ioi 0) m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p 1)) atTop
+      (fun z : ℝ ↦ -(z/SgedSubunit.joinCriticalI (chart p) 1)/joinOffset (p 2) (p 3)) (fun _ ↦ P)
+      (gaussianReal 0 (SgedSubunit.joinCriticalI (chart p) 1).toNNReal)
+~~~
+
+#### `Asymptotics.RateupSgedHeldFast.held_mean_skew_subcritical_scale_limit`
+
+~~~lean
+theorem held_mean_skew_subcritical_scale_limit {p : V} (hp : p∈reportedDomain) (hv : p 2<1/2)
+    (hξ : p 3≠1) (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x s ↦ SgedRegular.logDensity x (heldSkewReport p s)) (Ioi 0) m) :
+    ∃ L : ProbabilityMeasure ℝ,FractionalArgmaxLaw (2*p 2+1) (RateupSubcriticalArgmax.sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n:ℕ) w ↦ (n:ℝ)^((2*p 2+1)⁻¹)*(m.estimate n w-p 1)) atTop
+        (fun z : ℝ ↦ -z/joinOffset (p 2) (p 3)) (fun _ ↦ P) (L:Measure ℝ)
+~~~
+
+#### `Asymptotics.RateupSgedHeldFast.held_mean_sd_critical_skew_limit`
+
+~~~lean
+theorem held_mean_sd_critical_skew_limit {p : V} (hp : p∈reportedDomain) (hv : p 2=1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x ξ ↦ SgedRegular.logDensity x (heldSdReport p ξ)) (Ioi 0) m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p 3)) atTop
+      (fun z : ℝ ↦ deriv (sdSkew p) (chart p).2.1*(z/SgedSubunit.joinCriticalI (chart p) 1)) (fun _ ↦ P)
+      (gaussianReal 0 (SgedSubunit.joinCriticalI (chart p) 1).toNNReal)
+~~~
+
+#### `Asymptotics.RateupSgedHeldFast.held_mean_sd_subcritical_skew_limit`
+
+~~~lean
+theorem held_mean_sd_subcritical_skew_limit {p : V} (hp : p∈reportedDomain) (hv : p 2<1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x ξ ↦ SgedRegular.logDensity x (heldSdReport p ξ)) (Ioi 0) m) :
+    ∃ L : ProbabilityMeasure ℝ,FractionalArgmaxLaw (2*p 2+1) (RateupSubcriticalArgmax.sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n:ℕ) w ↦ (n:ℝ)^((2*p 2+1)⁻¹)*(m.estimate n w-p 3)) atTop
+        (fun z : ℝ ↦ deriv (sdSkew p) (chart p).2.1*z) (fun _ ↦ P) (L:Measure ℝ)
+~~~
+
+#### `Asymptotics.RateupSgedReportedMixed.held_mean_critical_limit`
+
+~~~lean
+theorem held_mean_critical_limit {p : V} (hp : p∈reportedDomain) (hv : p 2=1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p (p 0) z.1 z.2))
+      {z | 0<z.1 ∧ 0<z.2} m) :
+    let u := meanMixedChart hp
+    TendstoInDistribution (fun n w ↦ (Endpoint.criticalRate n*
+        ((chart (input p (p 0) (m.estimate n w).1 (m.estimate n w).2)).2.1-(chart p).2.1),
+      sqrt (n:ℝ)*((m.estimate n w).1-p 1))) atTop
+      (fun z : EuclideanSpace ℝ (Fin 2) ↦ (z 0/SgedSubunit.joinCriticalI (chart p) 1,z 1/information u 1))
+      (fun _ ↦ P) (multivariateGaussian 0 (Matrix.diagonal ![SgedSubunit.joinCriticalI (chart p) 1,information u 1]))
+~~~
+
+#### `Asymptotics.RateupSgedReportedMixed.held_mean_subcritical_limit`
+
+~~~lean
+theorem held_mean_subcritical_limit {p : V} (hp : p∈reportedDomain) (hv : p 2<1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p (p 0) z.1 z.2))
+      {z | 0<z.1 ∧ 0<z.2} m) :
+    let u := meanMixedChart hp
+    ∃ L : ProbabilityMeasure ℝ,FractionalArgmaxLaw (2*p 2+1) (RateupSubcriticalArgmax.sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n:ℕ) w ↦ ((n:ℝ)^((2*p 2+1)⁻¹)*
+        ((chart (input p (p 0) (m.estimate n w).1 (m.estimate n w).2)).2.1-(chart p).2.1),
+        sqrt (n:ℝ)*((m.estimate n w).1-p 1))) atTop
+        (fun z : ℝ×ℝ ↦ (z.1,z.2/information u 1)) (fun _ ↦ P)
+        ((L:Measure ℝ).prod (gaussianReal 0 (information u 1).toNNReal))
+~~~
+
+#### `Asymptotics.RateupSgedReportedMixed.held_sd_critical_limit`
+
+~~~lean
+theorem held_sd_critical_limit {p : V} (hp : p∈reportedDomain) (hv : p 2=1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p z.1 (p 1) z.2))
+      {z | 0<z.2} m) :
+    let u := freeMixedChart hp (sdWidthCoords p)
+    TendstoInDistribution (fun n w ↦ (Endpoint.criticalRate n*
+        ((chart (input p (m.estimate n w).1 (p 1) (m.estimate n w).2)).2.1-(chart p).2.1),
+      sqrt (n:ℝ)*((m.estimate n w).2-p 3))) atTop
+      (fun z : EuclideanSpace ℝ (Fin 2) ↦ (z 0/SgedSubunit.joinCriticalI (chart p) 1,z 1/information u 1))
+      (fun _ ↦ P) (multivariateGaussian 0 (Matrix.diagonal ![SgedSubunit.joinCriticalI (chart p) 1,information u 1]))
+~~~
+
+#### `Asymptotics.RateupSgedReportedMixed.held_sd_subcritical_limit`
+
+~~~lean
+theorem held_sd_subcritical_limit {p : V} (hp : p∈reportedDomain) (hv : p 2<1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p z.1 (p 1) z.2))
+      {z | 0<z.2} m) :
+    let u := freeMixedChart hp (sdWidthCoords p)
+    ∃ L : ProbabilityMeasure ℝ,FractionalArgmaxLaw (2*p 2+1) (RateupSubcriticalArgmax.sgedAmplitude (chart p)) L ∧
+      TendstoInDistribution (fun (n:ℕ) w ↦ ((n:ℝ)^((2*p 2+1)⁻¹)*
+        ((chart (input p (m.estimate n w).1 (p 1) (m.estimate n w).2)).2.1-(chart p).2.1),
+        sqrt (n:ℝ)*((m.estimate n w).2-p 3))) atTop
+        (fun z : ℝ×ℝ ↦ (z.1,z.2/information u 1)) (fun _ ↦ P)
+        ((L:Measure ℝ).prod (gaussianReal 0 (information u 1).toNNReal))
+~~~
+
+#### `Asymptotics.RateupSgedVector.held_shape_critical_limit`
+
+~~~lean
+theorem held_shape_critical_limit {p : R} (hp : p∈reportedDomain) (hv : p 2=1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×W))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p z.1 (z.2 0) (z.2 1)))
+      {z | 0<z.2 0 ∧ 0<z.2 1} m) :
+    let u := freeMixedChart hp (bothWidthCoords p)
+    TendstoInDistribution (fun n w ↦ (Endpoint.criticalRate n*
+        ((SgedRegular.chart (input p (m.estimate n w).1 ((m.estimate n w).2 0) ((m.estimate n w).2 1))).2.1-
+          (SgedRegular.chart p).2.1),
+      sqrt (n:ℝ) • ((m.estimate n w).2-bothWidths p))) atTop id (fun _ ↦ P)
+      (((gaussianReal 0 (joinCriticalI (SgedRegular.chart p) 1).toNNReal).map
+        (fun x : ℝ ↦ x/joinCriticalI (SgedRegular.chart p) 1)).prod
+        (multivariateGaussian 0 (info u)⁻¹))
+~~~
+
+#### `Asymptotics.RateupSgedVector.held_shape_subcritical_limit`
+
+~~~lean
+theorem held_shape_subcritical_limit {p : R} (hp : p∈reportedDomain) (hv : p 2<1/2)
+    (sample : IIDSample P (SgedRegular.law p)) (m : EstimatorSequence Ω (ℝ×W))
+    (hm : MaximizesInProbability sample (fun x z ↦ SgedRegular.logDensity x (input p z.1 (z.2 0) (z.2 1)))
+      {z | 0<z.2 0 ∧ 0<z.2 1} m) :
+    let u := freeMixedChart hp (bothWidthCoords p)
+    ∃ L : ProbabilityMeasure ℝ,FractionalArgmaxLaw (2*p 2+1)
+      (RateupSubcriticalArgmax.sgedAmplitude (SgedRegular.chart p)) L ∧
+      TendstoInDistribution (fun (n:ℕ) w ↦ ((n:ℝ)^((2*p 2+1)⁻¹)*
+        ((SgedRegular.chart (input p (m.estimate n w).1 ((m.estimate n w).2 0) ((m.estimate n w).2 1))).2.1-
+          (SgedRegular.chart p).2.1),
+        sqrt (n:ℝ) • ((m.estimate n w).2-bothWidths p))) atTop id (fun _ ↦ P)
+        ((L:Measure ℝ).prod (multivariateGaussian 0 (info u)⁻¹))
+~~~
+
+#### `Asymptotics.RateupHyperMLE.irrational_mle_limit`
+
+~~~lean
+theorem irrational_mle_limit {m : ℕ} (hm : 2≤m) {p : I}
+    (hp : 0<(p:ℝ)) (hp1 : (p:ℝ)<1) (hirr : Irrational (p:ℝ))
+    (sample : IIDSample P (binomial m p)) (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (a : EstimatorSequence Ω (ℝ×ℝ)) (ha : ∀ n w,Represents m (a.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ sample.obs i w))
+      (model m) (fit n w)}) atTop (𝓝 0)) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ scaled p (sqrt (n:ℝ)) (a.estimate n w)) atTop
+      (fun z : ℝ×ℝ ↦ (z.1,max 0 z.2)) (fun _ ↦ P)
+      ((gaussianReal 0 (1/infoP m p).toNNReal).prod (gaussianReal 0 (1/infoT m).toNNReal))
+~~~
+
+#### `Asymptotics.RateupHyperMLE.rational_mle_limit`
+
+~~~lean
+theorem rational_mle_limit {m : ℕ} (hm : 2≤m) {p : I}
+    (hp : 0<(p:ℝ)) (hp1 : (p:ℝ)<1) (r q : ℕ) (hr : 0<r) (hrq : r<q)
+    (hc : Nat.Coprime r q) (hpq : (p:ℝ)=(r:ℝ)/q)
+    (sample : IIDSample P (binomial m p)) (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (a : EstimatorSequence Ω (ℝ×ℝ)) (ha : ∀ n w,Represents m (a.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ sample.obs i w))
+      (model m) (fit n w)}) atTop (𝓝 0)) :
+    ∃ b : (ℝ×ℝ)→(ℝ×ℝ),Measurable b ∧
+      (∀ z,b z∈HyperRationalMesh.raySet q ∧
+        ∀ h∈HyperRationalMesh.raySet q,loss (infoP m p) (infoT m) z (b z)≤loss (infoP m p) (infoT m) z h) ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ scaled p (sqrt (n:ℝ)) (a.estimate n w)) atTop b (fun _ ↦ P)
+        ((gaussianReal 0 (1/infoP m p).toNNReal).prod (gaussianReal 0 (1/infoT m).toNNReal))
+~~~
+
+#### `Asymptotics.RateupHyperMLE.chernoff_atom`
+
+~~~lean
+theorem chernoff_atom {V : ℝ≥0} (hV : V≠0) :
+    (gaussianReal 0 V).map (fun z : ℝ ↦ max 0 z) {0}=1/2
+~~~
+
+#### `Asymptotics.RateupHyperMesh.irrational_mesh`
+
+~~~lean
+theorem irrational_mesh (m : ℕ) {p : ℝ} (hp : 0<p) (hp1 : p<1) (hirr : Irrational p) :
+    IsClosed halfPlane ∧
+    (∀ s>0,feasible m p s⊆halfPlane) ∧
+    (∀ z∈halfPlane,∀ ε>0,∀ᶠ s : ℝ in atTop,∃ y∈feasible m p s,dist y z<ε)
+~~~
+
+#### `Asymptotics.RateupHyperMesh.rational_mesh`
+
+~~~lean
+theorem rational_mesh (m a q : ℕ) (ha : 0<a) (haq : a<q) (hc : Nat.Coprime a q) :
+    IsClosed (HyperRationalMesh.raySet q) ∧
+    (∀ s>0,feasible m ((a:ℝ)/q) s⊆HyperRationalMesh.raySet q) ∧
+    (∀ z∈HyperRationalMesh.raySet q,∀ ε>0,∀ᶠ s : ℝ in atTop,
+      ∃ y∈feasible m ((a:ℝ)/q) s,dist y z<ε)
+~~~
+
+#### `Asymptotics.RateupHyperFaceScore.information_entries`
+
+~~~lean
+theorem information_entries (m : ℕ) (p : I) (hp : 0<(p:ℝ)) (hp1 : (p:ℝ)<1) :
+    (∫ x,scoreP m p x ∂binomial m p)=0 ∧
+    (∫ x,scoreT m p x ∂binomial m p)=0 ∧
+    (∫ x,(scoreP m p x)^2 ∂binomial m p)=(m:ℝ)/((p:ℝ)*(1-p)) ∧
+    (∫ x,scoreP m p x*scoreT m p x ∂binomial m p)=0 ∧
+    (∫ x,(scoreT m p x)^2 ∂binomial m p)=(m:ℝ)*((m:ℝ)-1)/2
+~~~
+
+#### `Asymptotics.RateupMeshTransfer.mesh_limit`
+
+~~~lean
+theorem mesh_limit {C : Set E} (hC : IsClosed C)
+    (D : ℕ→Set E) (hD : ∀ᶠ n in atTop,D n⊆C)
+    (hrecover : ∀ y∈C,∀ ε>0,∀ᶠ n in atTop,∃ v∈D n,dist v y<ε)
+    {F : E→E→ℝ} (hF : Continuous fun w : E×E ↦ F w.1 w.2)
+    (Z X : ℕ→Ω→E) (hZ : TendstoInDistribution Z atTop id (fun _ ↦ P) Q)
+    (hX : ∀ n,AEMeasurable (X n) P) (htight : BoundedInProbability P X)
+    (hfit : ∀ S>0,∀ ε>0,Tendsto (fun n ↦ P {w | ¬(X n w∈D n ∧
+      ∀ v∈D n,‖v‖≤S → F (Z n w) (X n w)≤F (Z n w) v+ε)}) atTop (𝓝 0))
+    (b : E→E) (hb : Measurable b)
+    (hu : ∀ᵐ z ∂Q,∀ x∈C,(∀ y∈C,F z x≤F z y) → x=b z) :
+    TendstoInDistribution X atTop b (fun _ ↦ P) Q
+~~~
+
+### Continuation checks
+
+All individual checks used one Lean process, through the mandated
+CPU wrapper, nice -n 10, LEAN_NUM_THREADS=1, and a 1200 s timeout.
+Representative successful checks (GNU time, peak RSS in KiB):
+
+| Module | seconds | peak RSS KiB |
+|---|---:|---:|
+| RateupHyperMesh | 4.41 | 2153688 |
+| RateupHyperFaceScore | 9.78 | 2264664 |
+| RateupHyperLAN | 6.89 | 2185788 |
+| RateupHyperProjection | 10.49 | 2173616 |
+| RateupHyperFan | 3.28 | 2153372 |
+| RateupMeshTransfer | 4.04 | 1828384 |
+| RateupHyperMLE | 3.44 | 2205704 |
+| RateupSgedHeldGeometry | 2.85 | 2173792 |
+| RateupSgedMixedContrast | 7.01 | 1966476 |
+| RateupApproxArgmax | 3.58 | 1845004 |
+| RateupSgedJoinLimits | 8.56 | 1984676 |
+| RateupSgedFastChart | 4.97 | 1962276 |
+| RateupSgedHeldFast | 4.33 | 2253980 |
+| RateupSgedMark | 6.93 | 1943436 |
+| RateupSgedMixedChart | 8.04 | 2057328 |
+| RateupSgedReportedMixed | 6.35 | 2241184 |
+| RateupSgedVector | 7.55 | 2288912 |
+| Final integrated umbrella (17 additional modules) | 14.90 | 1902904 |
+
+Final command (from dev/lean):
+`/tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics`
+with the 17 new imports temporarily inserted.
+**Build completed successfully (10780 jobs), exit 0.**
+The umbrella was restored and its git diff is empty. No existing
+Lean modules, coverage rows or board entries were modified. No commits.
+
+### Updated ledger
+
+The old eight lean results remain lean. The ten former rate results
+are replaced below; the fixed-draw hypergeometric row is now a proved
+joint weak law, with the exact face-selection qualification above.
+
+| family | regime (held) | point | status | theorem |
+|---|---|---|---|---|
+| ged | nu | nu=1/2 | lean | RateupReportedJoint.ged_critical_joint_reported |
+| sged | nu+xi | nu=1/2 | lean | RateupReportedJoint.sged_critical_joint_reported |
+| sged | mean+nu | nu=1/2 | lean | RateupSgedReportedMixed.held_mean_critical_limit |
+| sged | mean+nu | 0<nu<1/2 | lean | RateupSgedReportedMixed.held_mean_subcritical_limit |
+| sged | mean+nu+sd | nu=1/2 | lean | RateupSgedHeldFast.held_mean_sd_critical_skew_limit |
+| sged | mean+nu+sd | 0<nu<1/2 | lean | RateupSgedHeldFast.held_mean_sd_subcritical_skew_limit |
+| sged | mean+nu+xi | nu=1/2 | lean | RateupSgedHeldFast.held_mean_skew_critical_scale_limit; RateupSgedSymmetricScale.held_mean_symmetric_scale_limit |
+| sged | mean+nu+xi | 0<nu<1/2 | lean | RateupSgedHeldFast.held_mean_skew_subcritical_scale_limit; RateupSgedSymmetricScale.held_mean_symmetric_scale_limit |
+| sged | nu | nu=1/2 | lean | RateupSgedVector.held_shape_critical_limit |
+| sged | nu | 0<nu<1/2 | lean | RateupSgedVector.held_shape_subcritical_limit |
+| sged | nu+sd | nu=1/2 | lean | RateupSgedReportedMixed.held_sd_critical_limit |
+| sged | nu+sd | 0<nu<1/2 | lean | RateupSgedReportedMixed.held_sd_subcritical_limit |
+| ged | nu | 0<nu<1/2 | lean | RateupGlobalMLE.ged_joint_global_limit |
+| ged | nu+sd | 0<nu<1/2 | lean | RateupGlobalMLE.ged_fixed_width_global_limit |
+| sged | nu+sd+xi | 0<nu<1/2 | lean | RateupGlobalMLE.sged_fixed_width_global_limit |
+| sged | nu+xi | 0<nu<1/2 | lean | RateupGlobalMLE.sged_joint_global_limit |
+| foldnorm | all free | mu=0 | lean | RateupFoldnormProfile.allFree_joint_limit_scaled |
+| sn | omega | alpha=0 | lean | RateupSnSigned.held_joint_signed_reported |
+| hyper | k | binomial large population face | lean | RateupHyperMLE.irrational_mle_limit; rational_mle_limit; chernoff_atom (m>=2); HyperBinaryFaceLimit.binary_mle_limit (m=1, identifiable mass only) |
+
+Total: 19 row-level limit laws, including ten newly upgraded SGED
+rows and one new hypergeometric row. No remaining rate-only
+held-SGED row. Exact hypergeometric face-selection probability,
+as distinguished from the atom of the limiting chart distribution,
+is an additional open assertion.
