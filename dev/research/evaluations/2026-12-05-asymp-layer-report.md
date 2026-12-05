@@ -4,7 +4,7 @@
 
 ## Scope and interpretation
 
-**Current accounting: three closure-limit rows proved in Lean, two held physical rates with Gaussian bulk limit, four conditional all-free rates (three by exact mathematical chart transfer), seven rows still open.** No full smooth-width argmax theorem is claimed for the rate-only rows.
+**Current accounting: three closure-limit rows proved in Lean, two held physical rates with Gaussian bulk limit, four conditional all-free rates with Gaussian bulk limit and formal chart transfers, seven rows still open.** No full smooth-width argmax theorem is claimed for the rate-only rows.
 
 The target is the sixteen rows from TASK-675's continuation ledger:
 27–35, 56, 58–59, 68–69, 117–118. All are evaluated against the
@@ -427,11 +427,7 @@ PGWLayer.gompertz_score_rank additionally proves linear independence of the thre
 Candidate inference is root-n in this chart with an
 information-metric Gaussian projection on $h\ge0$.
 The reported exponent and physical scale diverge and must be
-mapped back from this chart. The interior-bound
-`PGWClosedChartConfine.closed_chart_confines` is not yet a theorem
-at this closed truth. Score integrability, Hessian envelope and
-information identity at the seam, face-truth confinement, and
-the local one-sided cone limit are still needed. The row is
+mapped back from this chart. The original interior-bound theorem was insufficient; the continuation below proves closed-face global confinement, square-integrable standardized scores and positive directional covariance information. The local feasible Hessian envelope, information identity and one-sided cone limit remain. The row is
 not a support-change experiment; it remains open for the
 corrected full-support face route.
 
@@ -812,7 +808,7 @@ GenGammaFreePowerConfine.free_competitors_near proves actual global localization
 
 GenGammaFreePowerRate then proves actual joint tight rates conditional on a finite global maximizing sequence. Write M=max y, R=Σ exp((y-M)/w), k=Aw, C(k)=-log Γ(1+k). Every finite global maximum beats the sharp trace at its sample contact. Its location-profile gain is nC(k)+nk log(nk/R)-nk. For small k, C(k)≤3k/4; nonnegative gain implies R≤4nk/5. Since M≤0, R dominates the unshifted exponential count. Its uniform geometric-grid lower bound and confinement A/a→1 imply tight nw. The location score gives v=M+w log(R/(nk)); since R≥1, on nk≤K, v lies in [M-w log K,M]. Thus nv is tight by the sharp exponential minimum limit. The profile gap relative to A₀=n/Σ(M-y) satisfies n(A/A₀−1−log(A/A₀))≤K log K. The quadratic gap bound and the sharp exponential shape CLT yield tight √n(A−a). This does not establish a Gaussian limit for the smooth rate or its independence from width.
 
-The common theorem joint_rates_on permits any subdomain containing every positive-Q parameter and contained in the full GG domain. The positive-Q chart is exactly TrGamma.chart: for positive k,b,s, Q=1/√k, σ=1/(b√k), μ=log s+log k/b. Conversely k=Q⁻², b=Q/σ, s=exp(μ−(σ/Q)log k). Density equality is TrGamma.logDensity_eq_chart. Physical rate coordinates are n/b, n(log s−log s₀), √n(kb−a). InvTrGamma.logDensity_eq_flip gives the inverse transfer, replacing s by 1/s. Reflection of signed log observations and negation of Q and μ gives the GG Pareto wall; translations shift the log endpoint. These are exact algebraic corollaries, not separate Lean estimator transfer declarations. The nominal μ differs from the physical endpoint by w log k, so its rate is not simply the physical n-rate. Effective bulk information is a⁻².
+The common theorem joint_rates_on permits any subdomain containing every positive-Q parameter and contained in the full GG domain. The positive-Q chart is exactly TrGamma.chart: for positive k,b,s, Q=1/√k, σ=1/(b√k), μ=log s+log k/b. Conversely k=Q⁻², b=Q/σ, s=exp(μ−(σ/Q)log k). Density equality is TrGamma.logDensity_eq_chart. Physical rate coordinates are n/b, n(log s−log s₀), √n(kb−a). InvTrGamma.logDensity_eq_flip gives the inverse transfer, replacing s by 1/s. Reflection of signed log observations and negation of Q and μ gives the GG Pareto wall; translations shift the log endpoint. These were initially algebraic corollaries; the continuation below now supplies separate verified estimator transfer declarations. The nominal μ differs from the physical endpoint by w log k, so its rate is not simply the physical n-rate. Effective bulk information is a⁻².
 
 The theorem assumes a measurable sequence of finite global maxima with probability tending to one; existence of that sequence is not proved for the moving-contact model, whose sharp closure may win. Uniform stochastic convergence of the profiled objective including width zero, argmax selection and ties, and the joint limiting law remain unsolved. The rate classification below refers to this conditional finite-maximizer result, and not a theorem about a closure selector.
 
@@ -888,6 +884,237 @@ theorem joint_rates_on {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
     BoundedInProbability P (rootNError (fun n ω ↦ bulkRate (m.estimate n ω)) a)
 ```
 
+## Continuation — second working pass
+
+The second pass began from the coordinator's merged checkpoint (the previous twelve modules were already tracked and the umbrella imported them). Five new modules were added without changing any of those sources. The coverage status categories remain conservative: three exact closure results, six rate rows, seven open. In particular the four all-free gamma rate rows are now mapped estimator theorems in Lean, rather than three informal chart transfers; they have a Gaussian marginal bulk limit as well as coordinate tightness. These are still conditional on existence of a finite maximizing sequence with probability tending to one.
+
+### Free gamma bulk limit and physical transfers (32, 33, 58, 117)
+
+At fixed physical width w and log endpoint v the gamma kernel has log rate score
+$1/A+y-v-w\psi(1+Aw)$. Unlike differentiation at fixed gamma shape, there is no layer-score term here: the exponential penalty is independent of A. The new rate_score theorem gives the exact equation
+$$
+A^{-1}=v-\bar y+w\psi(1+Aw).
+$$
+The boundedness of the digamma term for 0≤Aw≤1 is proved from convexity of log Gamma, bounding its derivative between its finite derivatives at 1 and 2. Together with actual confinement and the previous joint rates this gives $n(\widehat A-A_{\rm fixed})=O_P(1)$, where $A_{\rm fixed}=1/\bar d$ is the exponential sharp estimator at the truth endpoint. Slutsky then proves the fitted bulk root-n Gaussian law with variance $a^2$.
+
+The signedNormalize image theorem and signedNormalize_logDensity give the exact arbitrary-endpoint, signed Prentice parameter transformation and signed_rates_and_bulk transfers the optimizing-sequence result. The TrGamma.chart image is proved to be exactly the positive-Q subdomain, and physicalNormalize_image and physicalNormalize_logDensity verify both physical gamma families including reciprocal scale. physical_coordinates explicitly identifies width $1/b$, bulk $kb$, and signed log-scale error. The actual family-level estimator theorem physical_rates_and_bulk applies to both inverse flags; hence the four rows now have formal rather than merely algebraic transfer statements. Root-n convergence of the bulk is a **marginal** assertion. It does not establish the joint law of the fitted width and endpoint.
+
+The contact gap is also now proved: gamma_width_lower shows that every finite maximizer in the small-shape collar satisfies $nk\ge5/4$. This follows from the random-center exponential sum being at least one and the optimized profile gain being nonnegative. A finite optimizer cannot simply drift continuously to width zero at fixed sample size. The sharp closure value must be represented as a separate candidate in a rigorous limiting argmax theorem.
+
+For held physical endpoint (59,118), the previous finite attainment, width tightness, Gaussian marginal bulk theorems remain. No new claim about the distribution of the maximizing width is made.
+
+### Joint rare-window/Gaussian experiment
+
+PowerLayerMixedTransform.exponential_mixed upgrades the previous marginal Laplace functional to a **joint** Laplace–Fourier transform for any nonnegative integrable layer test and the actual centered exponential sufficient statistic. Its limit factors into the layer Laplace functional and the Gaussian characteristic function. The proof rescales the one-observation covariance by n, uses dominated convergence with the centered score continuous at the contact, and bounds the difference of nth powers on the complex unit disk by n times the one-observation difference. The actual exponential mean CLT discharges the CLT hypothesis in the generic theorem. This applies to positive linear combinations of fixed contact kernels as well. It does not construct a random argmax on a compactified multi-parameter layer space, nor prove its uniqueness.
+
+### Exponentiated Weibull and inverse Burr (27,56)
+
+PowerLayerContactClearance proves the stronger uniform exponentiated-Weibull contact inequality $-\mathrm{error}(u)<u/2$ from the hyperbolic-sine inequality. Consequently the positive loss exceeds both $e^z/2$ and $\max(z,0)$ for every positive exponent. The generic contact_loss lemma gives a strict finite-sample comparison even for endpoint candidates beneath the sample contact: all sufficiently thin positive-width fits with $nAw\le1$ lose to their own-rate sharp trace at the sample maximum. ew_thin_loses and invburr_thin_loses instantiate this using the actual existence-library log likelihood, including the physical Jacobian.
+
+For exponentiated Weibull there is also a quantitative upper-width result in the correct collar. For a candidate beating the sample-contact sharp trace at its own bulk rate, ew_count_bound proves $R\le(3/4)nc$ where $R=\sum_i\exp(b(\log x_i-M))$, $M$ is the sample-contact log location and $c=A/b$. Combined with the geometric-grid exponential soft-count theorem, ew_collar_width_tail gives an explicit upper bound $8400/(aL)$ for **any** such candidate with $n/b\ge L$, $a/b\le1/20$, and $A\le1.1a$. This rules out large scaled widths within the collar without conditioning on a random fit. It does not prove entry into the collar; bounded/intermediate exponentiated-Weibull shapes and the inverse-Weibull escape at the power truth still need actual global separation. In the inverse-Burr slice the analogous upper-width bound needs the two-sided softplus count rather than the exponential loss inequality; global power-truth confinement also remains. These two rows stay open.
+
+### GB2 double Pareto and one-sided GB2 (29–31)
+
+GB2DoubleParetoLayerDegenerate.n_width_L1 proves that for every atomless law at the kink (in particular the actual double-Pareto law), at fixed positive opposing rates and kink, the absolute summed log-likelihood increment at width $L/(n+1)$ tends to zero in L1. This strengthens the earlier zero pointwise width score into a degenerate finite-dimensional n-scale experiment. The proof splits the exact two-sided correction, uses the zero normalizer derivative and dominated convergence for the bounded smoothing residual, and controls the expectation by a vanishing deterministic upper bound. It confirms that this is not a Poisson moving-support experiment. The candidate cubic-information width rate instead needs the second- and third-order normalization cancellation and a triangular-array Gaussian process, then a localized argmax. The two one-sided GB2 cases have the joint fixed-test transform and exact chart/normalizer, but the unknown opposite beta shape can move into zero and infinity collars. Bounds uniform in that shape and the competing escaping models are not supplied by either proof. These three rows stay open rather than being counted as incompatible models.
+
+### PGW transformed Gompertz and conditional Weibull (68–69)
+
+The earlier statement that global face-truth confinement was missing for the full-support Gompertz face is superseded. PGWGompertzFaceConfine.full_domain_excludes proves a positive-margin global exclusion for **every** closed chart truth, including h=0. In the closed $(b,r,h)$ domain, the old large-shape block trace transfers by continuity from positive h; the density log-concavity extends by the same limiting argument. The truth entropy is integrable. Large b is excluded by the block envelope (the positive full-support law has mass arbitrarily far to the left). Bounded b with unbounded nuisance or b near zero is excluded by the extended point-chart bound and an integrable neighborhood envelope with a strict population margin. The remaining compact is separated by identifiability and KL floors. mle_consistent is the resulting global estimator theorem in the closed chart. No interior-truth consistency hypothesis is left in these declarations.
+
+The same module proves a square-integrable envelope for the actual standard-face score cores $B(z)$, $zB(z)$ and the transverse shape score, then strictly positive directional covariance information using the already checked linear independence modulo constants and equivalence to Lebesgue measure. In the standardized chart the log density is $z+e^z+1-\exp(e^z)$; the envelope $4(1+|z|)^2\exp(6e^z)$ is integrable by bounding its product with the truth density by one-sided exponential tails. The actual information matrix in $(b,r,h)$ is the invertible linear-coordinate transform of these standard-score covariance cores (additive constants do not affect covariance). The local uniform feasible Hessian envelope, differentiated normalization identity, and one-sided quadratic cone limit have yet to be formalized, so this is a consistency and information result, not a projected Gaussian estimator theorem.
+
+For the conditional-Weibull face the new pgw_thin_loses theorem uses the actual nonexponential hazard: if $M=\min\log x_i$ and $b\ge k\sum_i(\exp(k(\log x_i-M))-1)$, every finite candidate at every scale loses strictly to its own-rate sharp conditional-Weibull trace at M. The proof bounds the moving bulk hazard increment by its finite-sample tangent score and dominates it with the logistic penalty at the attained contact. This supplies inward-contact clearance without equating the distance law to an exponential law. Global face-truth confinement, widths beyond the deleted collar, and the smooth argmax limit remain.
+
+### Precise outstanding mathematics
+
+The shared limit transform and collar comparisons do not discharge global argmax conditions. To close the remaining rows or upgrade rate statuses, the missing claims are:
+
+- Row 27: uniform global entry into the EW power collar; joint endpoint/width process and its maximizing set.
+- Rows 29–30: upper/lower opposing-shape collars with additional moving-contact displacements, including their competing gamma and two-small-shape profiles; global selection in this compactified space.
+- Row 31: cubic-order Hellinger/likelihood scaling and the nondegenerate Gaussian-process argmax at width n^-1/3; nuisance transfer.
+- Rows 32–33, 58,117: prove the positive-width versus sharp-closure selection law using the exact profile, uniform convergence on the positive-width range and control of the sharp branch; establish the relevant a.s. uniqueness or give the full set-valued law when ties genuinely persist. The finite-maximizer hypotheses cannot be mistaken for an attainment or closure selection theorem.
+- Rows 59,118: convergence of the positive maximizing width to the maximizing set of the held-endpoint shot-noise objective, and joint convergence with the nuisance estimate. Tightness and marginal CLT are already proved.
+- Row 56: global inverse-Burr confinement at power truth and upper-width count bound; smooth argmax.
+- Row 68: local feasible Hessian/information identity and projected Gaussian theorem in the closed chart, with the divergence of native reported shape and scale obtained by the coordinate map.
+- Row 69: the PGW conditional-Weibull global confinement and upper-width bound, uniform process convergence and optimizer law in the actual nonexponential distance model.
+
+These are mathematical proof obligations, not synthetic assumptions inserted into the Lean files or build blockers.
+
+### Additional checked theorem statements
+
+**GenGammaFreePowerBulk**
+
+```lean
+theorem rate_score {n : ℕ} (hn : 0<n) (y : Fin n → ℝ) {p : GenGamma.Parameter}
+    (hp : p∈GenGamma.domain) (hQ : 0<p 2)
+    {D : Set GenGamma.Parameter} (hpos : ∀ p∈GenGamma.domain,0<p 2 → p∈D)
+    (hfit : IsMaxOn (fun p ↦ ∑ i,GenGamma.logDensity (y i) p) D p) :
+    let k := 1/(p 2)^2
+    let A := 1/(p 1*p 2)
+    let w := k/A
+    let v := p 0-w*log k
+    A⁻¹ = v-(∑ i,y i)/(n:ℝ)+w*deriv (log ∘ Gamma) (1+k)
+```
+
+```lean
+theorem bulk_difference_rate {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    {D : Set GenGamma.Parameter} (hD : D⊆GenGamma.domain)
+    (hpos : ∀ p∈GenGamma.domain,0<p 2 → p∈D)
+    (m : EstimatorSequence Ω GenGamma.Parameter)
+    (hm : MaximizesInProbability s GenGammaFreePowerRate.criterion D m) :
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*
+      (GenGammaFreePowerRate.bulkRate (m.estimate n ω)-(empiricalMean s id n ω)⁻¹))
+```
+
+```lean
+theorem bulk_limit {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    {D : Set GenGamma.Parameter} (hD : D⊆GenGamma.domain)
+    (hpos : ∀ p∈GenGamma.domain,0<p 2 → p∈D)
+    (m : EstimatorSequence Ω GenGamma.Parameter)
+    (hm : MaximizesInProbability s GenGammaFreePowerRate.criterion D m) :
+    TendstoInDistribution (rootNError (fun n ω ↦ GenGammaFreePowerRate.bulkRate (m.estimate n ω)) a)
+      atTop id (fun _ ↦ P) (gaussianReal 0 (a^2).toNNReal)
+```
+
+```lean
+theorem signed_rates_and_bulk {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (μ ε : ℝ) (hε : ε=1 ∨ ε= -1) (m : EstimatorSequence Ω GenGamma.Parameter)
+    (hm : MaximizesInProbability s (fun d p ↦ GenGamma.logDensity (μ-ε*d) p) GenGamma.domain m) :
+    let q := mappedEstimator (signedNormalize μ ε) (signedNormalize_measurable μ ε) m
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*(q.estimate n ω 1/q.estimate n ω 2)) ∧
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*GenGammaFreePowerRate.physicalEndpoint (q.estimate n ω)) ∧
+    TendstoInDistribution (rootNError (fun n ω ↦ GenGammaFreePowerRate.bulkRate (q.estimate n ω)) a)
+      atTop id (fun _ ↦ P) (gaussianReal 0 (a^2).toNNReal)
+```
+
+```lean
+theorem physical_coordinates (inverse : Bool) (s₀ : ℝ) {p : TrGamma.Parameter}
+    (hp : p∈TrGamma.domain) :
+    let q := physicalNormalize inverse s₀ p
+    q 1/q 2=(p 1)⁻¹ ∧
+    GenGammaFreePowerRate.bulkRate q=p 0*p 1 ∧
+    GenGammaFreePowerRate.physicalEndpoint q=(if inverse then -(log (p 2)-log s₀) else log (p 2)-log s₀)
+```
+
+```lean
+theorem physical_rates_and_bulk {a s₀ : ℝ} (ha : 0<a) (inverse : Bool)
+    (s : IIDSample P (expMeasure a)) (m : EstimatorSequence Ω TrGamma.Parameter)
+    (hm : MaximizesInProbability s (physicalLog inverse s₀) TrGamma.domain m) :
+    let q := mappedEstimator (physicalNormalize inverse s₀) (physicalNormalize_measurable inverse s₀) m
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*(q.estimate n ω 1/q.estimate n ω 2)) ∧
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*GenGammaFreePowerRate.physicalEndpoint (q.estimate n ω)) ∧
+    TendstoInDistribution (rootNError (fun n ω ↦ GenGammaFreePowerRate.bulkRate (q.estimate n ω)) a)
+      atTop id (fun _ ↦ P) (gaussianReal 0 (a^2).toNNReal)
+```
+
+**PGWGompertzFaceConfine**
+
+```lean
+theorem full_domain_excludes {p : PGW.Param} (hp : p∈D) (s : IIDSample P (law p))
+    {ε : ℝ} (hε : 0<ε) :
+    ∃ δ>0, Excludes P (meanGap s PGW.closedLog p) (D∩{q | ε≤dist q p}) δ
+```
+
+```lean
+theorem mle_consistent {p : PGW.Param} (hp : p∈D) (s : IIDSample P (law p))
+    (m : EstimatorSequence Ω PGW.Param) (hm : MaximizesInProbability s PGW.closedLog D m) :
+    Consistent P m.estimate p
+```
+
+```lean
+theorem standard_scores_memLp :
+    MemLp PGWLayer.bulkScore 2 (law (1,1,0)) ∧
+    MemLp (fun y ↦ y*PGWLayer.bulkScore y) 2 (law (1,1,0)) ∧
+    MemLp PGWLayer.shapeScore 2 (law (1,1,0))
+```
+
+```lean
+theorem standard_information_pos (u v w : ℝ) (hne : u≠0 ∨ v≠0 ∨ w≠0) :
+    0 < Var[(fun z ↦ u*z*PGWLayer.bulkScore z+v*PGWLayer.bulkScore z+
+       w*PGWLayer.shapeScore z);law (1,1,0)]
+```
+
+**GB2DoubleParetoLayerDegenerate**
+
+```lean
+theorem n_width_L1 (s : IIDSample P ν) {v A B L : ℝ} (hv : ν {v}=0)
+    (hA : 0<A) (hB : 0<B) (hL : 0<L) :
+    let w (n : ℕ) := L/((n:ℝ)+1)
+    Tendsto (fun n ↦ ∫ ω, |∑ i ∈ Finset.range n,
+      (GB2LogLaw.logDensity v (w n)⁻¹ (A*w n) (B*w n) (s.obs i ω)-
+        GB2DoubleParetoEnvelope.limitLog A B v (s.obs i ω))| ∂P) atTop (𝓝 0)
+```
+
+**PowerLayerMixedTransform**
+
+```lean
+theorem exponential_mixed {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (g : ℝ→ℝ) (hg : Measurable g) (hg0 : ∀ x,0≤g x)
+    (hgi : Integrable ((Ici (0:ℝ)).indicator g)) (u : ℝ) :
+    Tendsto (fun n ↦ ∫ ω,
+      (↑(exp (-(∑ i : Fin n,g ((n:ℝ)*s.obs i ω)))):ℂ) *
+      Complex.exp ((↑⟪normalizedScore s (fun d ↦ d-a⁻¹) n ω,u⟫_ℝ:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 ((↑(exp (-a*(∫ z,(Ici (0:ℝ)).indicator (fun z ↦ 1-exp (-g z)) z))):ℂ) *
+        charFun (gaussianReal 0 ((a^2)⁻¹:ℝ).toNNReal) u))
+```
+
+**PowerLayerContactClearance**
+
+```lean
+theorem ew_thin_loses {n : ℕ} (hn : 0<n) (x : Fin n → ℝ)
+    (hx : ∀ i,0<x i) {M b s c : ℝ}
+    (hM : ∃ j,log (x j)=M) (hb : 0<b) (hs : 0<s) (hc : 0<c)
+    (hThin : (n:ℝ)*c≤1) :
+    UnivariateML.ShapeFacesExpWeibull.logLik x b s c <
+      ∑ i,(log (b*c)-log (x i)+(b*c)*(log (x i)-M))
+```
+
+```lean
+theorem invburr_thin_loses {n : ℕ} (hn : 0<n) (x : Fin n → ℝ)
+    (hx : ∀ i,0<x i) {M k b s : ℝ} (hM : ∃ j,log (x j)=M)
+    (hk : 0<k) (hb : 0<b) (hs : 0<s) (hThin : (n:ℝ)*k≤1) :
+    UnivariateML.ShapeFacesInverseBurr.logLik x k b s <
+      ∑ i,(log (k*b)-log (x i)+(k*b)*(log (x i)-M))
+```
+
+```lean
+theorem gamma_width_lower {n : ℕ} (hn : 0<n) (y : Fin n → ℝ) {p : GenGamma.Parameter}
+    (hp : p∈GenGamma.domain) (hQ : 0<p 2)
+    {D : Set GenGamma.Parameter} (hpos : ∀ p∈GenGamma.domain,0<p 2 → p∈D)
+    (hfit : IsMaxOn (fun p ↦ ∑ i,GenGamma.logDensity (y i) p) D p)
+    (M : ℝ) (hM : ∀ i,y i≤M) (hcontact : ∃ j,y j=M)
+    (hNorm : GammaPowerLayer.normalizer (1/(p 2)^2)≤(3/4)*(1/(p 2)^2)) :
+    (5/4:ℝ)≤(n:ℝ)*(1/(p 2)^2)
+```
+
+```lean
+theorem pgw_thin_loses {n : ℕ} (hn : 0<n) (x : Fin n → ℝ)
+    (hx : ∀ i,0<x i) {M b s k : ℝ} (hM : ∀ i,M≤log (x i))
+    (hcontact : ∃ j,log (x j)=M) (hb : 0<b) (hs : 0<s) (hk : 0<k)
+    (hThin : k*(∑ i,(exp (k*(log (x i)-M))-1))≤b) :
+    (∑ i,PGW.logDensity (x i) (b,s,k/b)) <
+      ∑ i,(log k-log (x i)+hazardLoss (k*(log (x i)-M)))
+```
+
+```lean
+theorem ew_count_bound {n : ℕ} (hn : 0<n) (x : Fin n → ℝ)
+    (hx : ∀ i,0<x i) {M b s c : ℝ} (hb : 0<b) (hs : 0<s) (hc : 0<c)
+    (hwin : (∑ i,(log (b*c)-log (x i)+(b*c)*(log (x i)-M)))≤
+      UnivariateML.ShapeFacesExpWeibull.logLik x b s c) :
+    (∑ i,exp (b*(log (x i)-M)))≤(3/4)*(n:ℝ)*c
+```
+
+```lean
+theorem ew_collar_width_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {a L : ℝ} (ha : 0<a) (hL : 0<L)
+    (s : IIDSample P (expMeasure a)) {n : ℕ} (hn : 0<n) :
+    P {ω | ∃ b c σ M : ℝ, 0<b ∧ 0<c ∧ 0<σ ∧ M≤0 ∧
+      L/(n:ℝ)≤b⁻¹ ∧ a*b⁻¹≤1/20 ∧ b*c≤11*a/10 ∧
+      (∑ i : Fin n, (log (b*c)+s.obs i ω+(b*c)*(-s.obs i ω-M)))≤
+      UnivariateML.ShapeFacesExpWeibull.logLik (fun i : Fin n ↦ exp (-s.obs i ω)) b σ c} ≤
+      ENNReal.ofReal (8400/(a*L))
+```
+
 ## Verification
 
 All checks were serial Lean checks, using the requested CPU wrapper,
@@ -908,6 +1135,11 @@ builds, Mathlib rebuild, cache update, commit or board edit were performed.
 | TrGammaHeldLayerTight | 9.06 | 1942532 |
 | GenGammaFreePowerConfine | 22.13 | 1977120 |
 | GenGammaFreePowerRate | 19.88 | 2270280 |
+| GenGammaFreePowerBulk (continuation) | 4.61 | 1966752 |
+| PGWGompertzFaceConfine (continuation) | 4.27 | 1898684 |
+| GB2DoubleParetoLayerDegenerate (continuation) | 2.80 | 1885512 |
+| PowerLayerMixedTransform (continuation) | 3.68 | 2150072 |
+| PowerLayerContactClearance (continuation) | 3.20 | 1956392 |
 
 An initial integrated attempt spent 576.61 s bringing the existing
 worktree's missing project object files up to date, and then failed
@@ -917,7 +1149,7 @@ subsequent integrated checks passed. This was not a Mathlib rebuild.
 The intermediate six-module build passed in 25.50 s (1756420 KiB);
 the nine-module build passed in 16.91 s (1608444 KiB).
 
-Final command, with temporary imports in the header of the umbrella:
+First-pass final command, with temporary imports in the header of the umbrella:
 
 ```sh
 timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
@@ -926,34 +1158,41 @@ timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.el
 **Passed: 10552 jobs, exit status 0, linter warnings only.**
 Wall 35.44 s, peak RSS 1891228 KiB.
 The umbrella was restored, and `git diff --exit-code dev/lean/Asymptotics.lean`
-passed. All twelve new modules are below 1500 lines. No prohibited proof
-escapes occur in the final sources.
+passed. All twelve first-pass modules were below 1500 lines. No prohibited proof escapes occurred in those sources.
+
+Continuation final command (blocking, one command, requested run4 wrapper):
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed: 10616 jobs, exit status 0, linter warnings only.** Wall 21.19 s, peak RSS 1780212 KiB. The five continuation modules were temporarily imported at the header and the umbrella restored. Each of the five last direct checks was also run separately, blocking, through run4, with exit status 0 (times above). All new modules are under 1500 lines; none use prohibited proof escapes.
 
 ## Coverage ledger
 
 The status is for the original requested coverage row, not just for the
 existence of a supporting lemma. The three Lean rows refer to the exact
 closure/face estimate; the corresponding strictly finite family has no
-maximizing parameters on the stated events. Two rate rows address actual global estimators in the held physical chart; four give conditional finite-maximizer rates in the all-free chart (three by exact mathematical transfer). The width argmax distribution remains open. Open is not a claim of
+maximizing parameters on the stated events. Two rate rows address actual global estimators in the held physical chart; four give conditional finite-maximizer rates and Gaussian marginal bulk laws with actual Lean chart transfers. The width argmax distribution remains open. Open is not a claim of
 mathematical impossibility.
 
 | Family | Regime | Point | Status | Theorem / missing step |
 |---|---|---|---|---|
-| expweibull | all free | power (27) | open | ExpWeibullLayer.strict_bulk, contact envelope; moving-endpoint and width localization/argmax |
+| expweibull | all free | power (27) | open | PowerLayerContactClearance.ew_thin_loses; ew_collar_width_tail; global collar entry and argmax open |
 | expweibull | scale | power (28) | lean | ExpWeibullLayer.held_power_exact; held_power_limit |
 | gb2 | all free | Pareto (29) | open | GB2LayerCommon.gb2_pareto_chart; transverse shape collars and joint layer argmax |
 | gb2 | all free | power (30) | open | GB2LayerCommon.gb2_power_chart; same collars and joint layer argmax |
-| gb2 | all free | dblpareto (31) | open | GB2LayerCommon.doublePareto_width_score_zero; cubic-information-scale process, not a support edge |
-| gengamma | all free | power (32) | rate | GenGammaFreePowerRate.joint_rates_on; closure law open |
-| gengamma | all free | pareto (33) | rate | joint_rates_on by reflected chart; closure law open |
+| gb2 | all free | dblpareto (31) | open | GB2DoubleParetoLayerDegenerate.n_width_L1; cubic-information-scale process open, not a support edge |
+| gengamma | all free | power (32) | rate | GenGammaFreePowerBulk.signed_rates_and_bulk (sign +1); closure law open |
+| gengamma | all free | pareto (33) | rate | GenGammaFreePowerBulk.signed_rates_and_bulk (sign −1); closure law open |
 | gengamma | mu | power (34) | lean | GenGammaHeldLayerLimit.held_signed_exact; held_exponent_limit (sign +1) |
 | gengamma | mu | pareto (35) | lean | GenGammaHeldLayerLimit.held_signed_exact; held_exponent_limit (sign −1) |
-| invburr | all free | power (56) | open | GB2LayerCommon.invburr_split; free-scale Pareto-clan layer optimizer |
-| invtrgamma | all free | pareto (58) | rate | joint_rates_on by transformed/reflected chart; closure law open |
+| invburr | all free | power (56) | open | PowerLayerContactClearance.invburr_thin_loses; global upper width and argmax open |
+| invtrgamma | all free | pareto (58) | rate | GenGammaFreePowerBulk.physical_rates_and_bulk (inverse=true); closure law open |
 | invtrgamma | scale | fixed-endpoint Pareto (59) | rate | TrGammaHeldLayerTight.physical_rate_and_bulk_limit (inverse=true); width law open |
-| pgw | all free | power-transformed Gompertz (68) | open | PGWLayer.gompertz_shape_deriv, gompertz_score_rank; corrected regular face route |
-| pgw | all free | lower-threshold conditional Weibull (69) | open | PGWLayer.threshold_split, PowerLayerExperiment.conditional_laplace_functional; global contact argmax |
-| trgamma | all free | power (117) | rate | joint_rates_on by TrGamma.chart; closure law open |
+| pgw | all free | power-transformed Gompertz (68) | open | PGWGompertzFaceConfine.mle_consistent; standard_information_pos; regular local cone limit open |
+| pgw | all free | lower-threshold conditional Weibull (69) | open | PowerLayerContactClearance.pgw_thin_loses; nonexponential layer law; global localization/argmax open |
+| trgamma | all free | power (117) | rate | GenGammaFreePowerBulk.physical_rates_and_bulk (inverse=false); closure law open |
 | trgamma | scale | fixed-endpoint power (118) | rate | TrGammaHeldLayerTight.physical_rate_and_bulk_limit (inverse=false); width law open |
 
 **Totals: 3 lean, 6 rate, 0 incompatible, 7 open, total 16.**

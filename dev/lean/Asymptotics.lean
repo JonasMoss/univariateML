@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GB2DoubleParetoLayerDegenerate
+public import Asymptotics.Families.GenGammaFreePowerBulk
+public import Asymptotics.Families.PGWGompertzFaceConfine
+public import Asymptotics.Families.PowerLayerContactClearance
+public import Asymptotics.Families.PowerLayerMixedTransform
 public import Asymptotics.Families.GPDHeldScaleNegativeShift
 public import Asymptotics.Families.GPDHeldScaleRegularShift
 public import Asymptotics.Families.GPDHeldScaleSeamShift
