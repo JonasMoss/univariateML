@@ -121,6 +121,31 @@ had conflated.
 | Density and CDF defects in extraDistr and actuar, e.g. `dzinb(10000, size = 2, mu = 0.5, pi = 0.1, log = TRUE)` returns `-Inf` instead of about $-6923.75$ | [upstream](upstream/) |
 | Ten textbook ML pathologies reproduced against current fitters, with profile figures | [failure gallery](failure-gallery.tex) |
 
+## 8. A natural pathological family: Tukey lambda
+
+Most showcased failures are single phenomena in otherwise tame families.
+Tukey lambda, defined only through its quantile function, has nearly all of
+them in one natural three-parameter family:
+
+* scale collapse at tied observations, with an exact exponent
+  $(n-k)/a-k$ at held shape $-a$, and a spike escape as the shape grows;
+* unattained suprema, proved at held location and at held shape $-1$;
+* multiple maxima: an interval of maximizers at $\lambda=1$, two contacts at
+  $\lambda=3/2$, and two interior maxima at $\lambda=-1$;
+* non-identifiability, since $\lambda=1$ and $\lambda=2$ are the same uniform law;
+* parameter-dependent support;
+* regular, critical ($\sqrt{n\log n}$) and nonregular ($n^\lambda$, $n$)
+  inference, depending on the true shape.
+
+Certification is correspondingly partial. Held nonnegative shapes are certified
+by concavity or exact support reductions. Scalar fits are certified by box
+searches, some of them slow. Free shape with a free nuisance remains a
+numerically supported profile search.
+
+Status: proved (existence, collapse, non-uniqueness); certified or numerical
+(fitter behaviour), per entry. Literature: not checked. Source:
+[status matrix](evaluations/2026-11-09-tlambda-status-matrix.md).
+
 ## References
 
 - Anscombe, F. J. (1950). Sampling theory of the negative binomial and logarithmic series distributions. *Biometrika* 37, 358–382. [Source](https://doi.org/10.1093/biomet/37.3-4.358).
