@@ -2201,3 +2201,312 @@ passed. The nine modules total 2997 lines, with maximum module size
 native_decide), and all family-specific analytic and probabilistic
 obligations of the sstd theorem are proved, not assumed. No existing
 Lean source, coverage.csv, board or git history was changed.
+
+## Continuation (2026-12-05): Tukey lambda, negative whole-line stratum
+
+The fitted model used here has reported coordinates (mu, sigma, lambda),
+with sigma > 0 and -1 ≤ lambda ≤ 1. The truth stratum is
+sigma > 0, -1 < lambda < 0. In particular competitors are **not**
+restricted to this truth stratum.
+
+### Density and global confinement
+
+`TukeyLambdaBase.lean` uses the existence library's extended quantile Q
+and reciprocal derivative weight. The physical quantile is mu+sigma*Q(u).
+The physical density is the weight at the interior inverse divided by
+sigma; off the positive-shape support it is zero. At lambda=1 it uses the
+closed uniform support with density 1/(2*sigma), matching the graph
+endpoint convention. Consequently the extended log likelihood `logE`
+assigns bottom, not log zero's real-valued default, to every zero-density
+observation. The usual substitution through the strictly increasing
+physical quantile gives normalization and integrability; for negative
+truths the quantile image is the whole real line. The law is equivalent
+to Lebesgue measure. Truth log integrability follows by substitution to
+the uniform probability interval and domination by a constant plus
+2(|log u|+|log(1-u)|).
+
+The global exclusion is the actual extended contrast:
+
+```lean
+theorem excludes_outside_ball {p : V} (hp : p∈domain) (sample : IIDSample P (law p))
+    {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (extendedMeanGap sample (fun x ↦ logDensity x p) logE)
+      (fitDomain \ Metric.ball p r) δ
+```
+
+There are three blocks:
+* Across every fitted shape, the existing TL3HeldMu fitted weight and
+  radial-square estimates imply weight ≤ 513/(1+Q²). The finite
+  log majorant log(513)-log(sigma)-log(1+((x-mu)/sigma)²),
+  made tight at truth, satisfies the StudentNuisance upper-envelope
+  conditions. The bounded truth density and bulk/away SLLNs exclude
+  all location escapes, scale inflation and collapse. The real contrast
+  is transferred to the extended one by Excludes.extended_of_dom.
+* For every fixed positive epsilon, all lambda≥epsilon competitors
+  in the remaining compact location/scale box have support bounded
+  above by M+exp(H)/epsilon. The true density is positive on the
+  entire line. A positive-probability upper tail and the SLLN
+  ensure a sample observation outside all these supports, hence
+  every such competitor has extended likelihood bottom. This
+  includes the uniform face.
+* The remaining compact block lambda∈[-1,1/2] includes the logistic
+  seam and positive shapes arbitrarily close to zero. Its density is
+  jointly continuous (zero at support edges for positive lambda<1):
+  at an interior probability use the existing analytic inverse;
+  at an exterior or boundary point compare the observation to a
+  fixed nearby interior quantile, forcing the inverse probability
+  close to 0 or 1 and use weight ≤ sqrt(min(u,1-u)).
+  `TukeyLambdaCompact` proves normalization for this whole block
+  by change of variable, including the two shape faces of the block.
+  Equal densities imply equal physical quantiles by integrating at
+  the quantile and strict monotonicity of the truth CDF. Their
+  common median identifies mu; at u=1/2, the quotient of the third
+  and first physical quantile derivatives is
+  4(lambda-1)(lambda-2), strictly identifying lambda on the
+  compact interval; the first derivative then identifies sigma.
+  The common radial bound on the box is C/(1+x²); therefore the
+  square-root likelihood ratio has an integrable upper envelope
+  1+C/((1+x²)*density_truth). Its expected value is strictly less
+  than one off truth by normalization and identifiability.
+  Compact block Wald applies to this continuous ratio. The
+  finite Hellinger majorant log f_truth+2(sqrt(f/f_truth)-1)
+  dominates actual extended log density, so its separation
+  transfers to the full extended likelihood. Union of the three
+  blocks proves the displayed whole-domain theorem.
+
+### Local differentiation and bounds
+
+`TukeyLambdaDifferential` proves implicit differentiation of
+F(x;p) in all three reported coordinates. Write u=F(x;p),
+J=u^(lambda-1)+(1-u)^(lambda-1),
+J_u=(lambda-1)(u^(lambda-2)-(1-u)^(lambda-2)),
+J_lambda=u^(lambda-1)log u+(1-u)^(lambda-1)log(1-u), and
+Q_lambda=(u^lambda log u-(1-u)^lambda log(1-u)-Q)/lambda.
+Then
+dF[v]=(-v_mu/sigma-(x-mu)v_sigma/sigma²-Q_lambda v_lambda)/J.
+The verified reported score coordinates are
+J_u/(sigma J²),
+-1/sigma+J_u(x-mu)/(sigma²J²),
+and -J_lambda/J+J_u Q_lambda/J².
+
+`TukeyLambdaJets` bounds the score and its directional
+derivatives using normalized factors instead of singular raw
+inverse-probability derivatives. For the two tail probabilities
+a_i in {u,1-u}, all T_ij=a_i^lambda/(a_j J) and R_j=1/(a_j J)
+lie in [0,1] at negative lambda. If a_i≤a_j use
+a_i^lambda=a_i*a_i^(lambda-1); otherwise monotonicity of the
+negative power supplies the bound. This controls Q/(a_j J),
+Q_lambda/(a_j J), the relative derivative dF/a_j, and dJ/J.
+The scalar value-and-directional-derivative calculus then
+bounds every score coordinate and derivative in any unit
+direction by 4096*(50 K² L)^8, where
+L=1+|log u|+|log(1-u)|, K≥1 bounds reciprocal scale and
+reciprocal absolute shape. In particular no raw negative power
+of F occurs in the final bound.
+
+`TukeyLambdaLocal` obtains continuous joint gradient and
+Hessian from the analytic joint log density via the Riesz map
+and partial Fréchet derivatives. On a small reported ball
+K also bounds |mu|. For either tail probability a, a^lambda
+≤2+|Q|, hence |log a|≤K log(2+|Q|).
+The log-versus-power estimate with exponent 1/64 bounds L
+uniformly by a constant times (1+x²)^(1/64). After raising
+to the eighth power the score and Hessian norms are both
+bounded by B(1+x²)^(1/8). Their squares are integrable under
+the common C/(1+x²) density envelope. This allows differentiation
+of normalization and of the density-weighted score without
+third derivatives. The analytic smoothness applies throughout
+the negative truth stratum, not uniformly across lambda=0.
+
+`TukeyLambdaMoments` differentiates normalization to center the
+score. `TukeyLambdaRank` differentiates the actual CDF under the
+integral using the same envelope. A constant score projection
+must be zero by centering; the derivative of every CDF value is
+then zero. Implicit differentiation and evaluating at physical
+quantiles yields v_mu+v_sigma Q(u)+sigma v_lambda Q_lambda(u)=0.
+At u=1/2 this kills v_mu. For u<1/2,
+Q(u)<0 and Q_lambda(u)/Q(u)≤log u-1/lambda, which diverges
+toward minus infinity as u decreases to zero. Consequently
+v_lambda must vanish, and then v_sigma vanishes. This is a
+rank proof by tail growth, not by a determinant.
+
+`TukeyLambdaInformation` proves the score covariance I is positive
+definite by the preceding rank argument and positivity of the truth
+density. Differentiating the density-weighted score (which integrates
+to zero at each nearby parameter) gives the information identity
+E H = -I. The common derivative envelope is proportional to
+(1+x²)^(-3/4) in Lebesgue integration. The score moments supply the
+library's inverse-information CLT. The dimension-free RelativeScoreLLN
+local theorem applies, using the mean-value inequality and the
+integrable Hessian bound to provide its relative-score hypothesis.
+Here the stronger ordinary C² hypotheses also hold.
+
+### Held-location fitting-domain exception
+
+The actual dossier exempts a held mu from the lower fitted shape
+bound. Thus the all-free fitted interval [-1,1] suffices for the other
+five target regimes on this truth stratum, but **not** for the
+mu-held row: that row requires lambda∈(-∞,1]. The proof includes a
+separate whole-domain extension, `TukeyLambdaHeldMuConfine`.
+
+For q with the true mu held and lambda≤-1, the existing
+TL3HeldMu inverse-shape density bound implies
+f_q(x)≤1/(2(-lambda)|x-mu|) for x≠mu, independently of scale.
+The truth has no atom at mu and log|x-mu| is integrable (bounded
+truth density near zero residual, radial tail envelope outside).
+This excludes lambda→-∞ uniformly over scale. The existing
+uniform peak bound 1/(2*sigma) excludes scale→∞. On a bounded
+shape interval [-A,-1] the existing radial-likelihood bound
+2e/|x-mu|+2e^(-A-1)*sigma/|x-mu|² excludes scale→0:
+choose a positive-probability fixed tail |x-mu|≥1,
+make e small, then sigma≤e/e^(-A-1). The log upper envelope is
+-log|x-mu|+D*indicator_tail, with D<0 chosen to give positive
+population separation; on the complement use the inverse-shape
+bound. The remaining box in shape and scale is compact and
+disjoint from truth. Its density envelope is C/(1+x²)^(1/2),
+obtained by combining the peak and residual bounds. Although
+this envelope alone is not integrable on the line, the square
+root of its product with the truth density is bounded by a
+constant times (1+x²)^(-3/4), which is integrable; this is exactly
+the root-ratio envelope under the truth law. The generalized
+compact Hellinger Wald from the preceding block therefore applies.
+Union with the bounded fitted chart gives
+
+```lean
+theorem held_mu_excludes_outside_ball {p : V} (hp : p∈domain) (s : IIDSample P (law p))
+    {r : ℝ} (hr : 0<r) :
+    ∃ δ>0, Excludes P (extendedMeanGap s (fun x ↦ logDensity x p) logE)
+      ({q∈wideDomain | q 0=p 0} \ Metric.ball p r) δ
+```
+
+where wideDomain is sigma>0, lambda≤1. The mu-held consistency
+proof is on this full unbounded domain; after consistency, the
+near-maximizer lies in the bounded fitted chart with probability
+tending to one and the local limit transfers. No lower shape
+restriction is silently imposed on the held-location estimator.
+
+### Full likelihood limit statements and held rows
+
+Namespace `Asymptotics.TukeyLambdaRegular`. The theorem is for any
+IIDSample and measurable EstimatorSequence, using the common
+`Frechet.ExtendedNearMaximizes` convention: nonnegative total
+log-likelihood slack tending to zero in probability, and the
+global comparison and domain membership holding with probability
+tending to one. The exact-maximizer statement uses zero slack.
+The real finite log-likelihood comparison is valid only after
+consistency has put the estimator in the negative whole-line
+neighborhood with probability tending to one. Information I is
+the score covariance in (mu,sigma,lambda), equivalently the
+negative expected Hessian. The free-coordinate covariance in
+the Gaussian limit is the inverse of the principal information
+submatrix, not a submatrix of the all-free inverse.
+
+```lean
+theorem near_mle_limit {p : V} (hp : p∈domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s logE fitDomain m slack) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem mle_limit {p : V} (hp : p∈domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : ExtendedMaximizes s logE fitDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+Generic held theorem (bounded fitted chart; the held-location
+exception has its own stronger statement below):
+
+```lean
+theorem held_near_mle_limit {p : V} (hp : p∈domain)
+    (s : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ logE x (slice e p z))
+      (slice e p ⁻¹' fitDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+For the held-location slice eMu (free sigma,lambda):
+
+```lean
+theorem hold_mu_near {p : V} (hp : p∈domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω F)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ logE x (slice eMu p z))
+      (slice eMu p ⁻¹' wideDomain) m slack) :
+    Consistent P m.estimate (Held.freeTruth eMu p) ∧
+      Efficient P m.estimate (Held.freeTruth eMu p) ((information p).submatrix eMu eMu)
+
+theorem hold_mu {p : V} (hp : p∈domain)
+    (s : IIDSample P (law p)) (m : EstimatorSequence Ω F)
+    (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice eMu p z))
+      (slice eMu p ⁻¹' wideDomain) m) :
+    Consistent P m.estimate (Held.freeTruth eMu p) ∧
+      Efficient P m.estimate (Held.freeTruth eMu p) ((information p).submatrix eMu eMu)
+```
+
+### Continuation coverage ledger
+
+All six requested regular rows are proved **on the specified open
+negative stratum -1 < lambda < 0**. The ledger records the stratum
+explicitly because the existing CSV point label is broader.
+
+| Family | Regime | Point (proved portion) | Named exact theorem |
+|---|---|---|---|
+| tlambda | all free | interior: -1 < lambda < 0 | mle_limit |
+| tlambda | lambda | interior: -1 < lambda < 0 | hold_lambda |
+| tlambda | lambda+mu | interior: -1 < lambda < 0 | hold_lambda_mu |
+| tlambda | lambda+sigma | interior: -1 < lambda < 0 | hold_lambda_sigma |
+| tlambda | mu | interior: -1 < lambda < 0 | hold_mu |
+| tlambda | sigma | interior: -1 < lambda < 0 | hold_sigma |
+
+The logistic seam lambda=0 is in the broader regular classification
+but is **not** claimed as a truth point here. The existing joint
+analytic inverse covers the seam and the compact exclusion includes
+it as a competitor. The present derivative envelope, however, uses a
+reciprocal absolute shape bound, and an open ball across zero would
+also have positive-shape competitors whose support is not the whole
+line. Proving the seam as a truth requires a separate support-aware
+local expansion (or a logistic nuisance-only transfer in fixed
+lambda rows). The positive-shape regular portion 0<lambda<1/2,
+the negative extension lambda≤-1 where held coefficients permit
+it, the active shape boundary, and moving-endpoint critical/Poisson
+strata are outside this job. No claim is made on those portions.
+
+### Final verification
+
+The following checks are from the final sequential individual Lean run
+with LEAN_NUM_THREADS=1; peak resident memory in KiB.
+
+| Module | Wall | Peak RSS | Exit |
+|---|---:|---:|---:|
+| TukeyLambdaBase | 0:03.26 | 2001072 | 0 |
+| TukeyLambdaCompact | 0:03.44 | 2023672 | 0 |
+| TukeyLambdaConfine | 0:02.54 | 1732304 | 0 |
+| TukeyLambdaWald | 0:08.10 | 1792952 | 0 |
+| TukeyLambdaDifferential | 0:03.17 | 1990452 | 0 |
+| TukeyLambdaJets | 0:05.13 | 1817272 | 0 |
+| TukeyLambdaLocal | 0:04.42 | 1776788 | 0 |
+| TukeyLambdaMoments | 0:03.59 | 1751748 | 0 |
+| TukeyLambdaRank | 0:03.38 | 1994320 | 0 |
+| TukeyLambdaInformation | 0:04.32 | 1792960 | 0 |
+| TukeyLambdaLimit | 0:05.01 | 1748476 | 0 |
+| TukeyLambdaHeld | 0:03.51 | 1721500 | 0 |
+| TukeyLambdaHeldMuConfine | 0:06.64 | 2042868 | 0 |
+| TukeyLambdaHeldMu | 0:02.88 | 1740328 | 0 |
+| Aggregate build | 0:08.57 | 1550696 | 0 |
+
+Final aggregate: **Build completed successfully (9736 jobs).**
+All fourteen new modules were explicitly temporarily imported into
+Asymptotics.lean; the imports were then removed, and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+The modules total 3612 lines, largest module 572 lines.
+No sorry, admit, axiom or native_decide occurs in the new files,
+and no family-specific proof obligations are left as hypotheses
+of the negative-stratum likelihood limit. No existing Lean source,
+coverage.csv, board or git history was changed.
