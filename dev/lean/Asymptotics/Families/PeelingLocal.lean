@@ -1,0 +1,400 @@
+module
+
+public import Asymptotics.Families.TailShell
+public import Asymptotics.Families.NearLocalAnyDim
+public import Asymptotics.Chaining.NormalLocation
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+
+set_option linter.style.header false
+
+public section
+
+open Metric Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
+open scoped ENNReal NNReal
+
+namespace Asymptotics.Chaining
+
+variable {d : ℕ}
+
+structure PeelingLocalLikelihood {X : Type*} [MeasurableSpace X] (ν : Measure X)
+    (p : InteriorPoint (EuclideanSpace ℝ (Fin d))) (ℓ : X → (EuclideanSpace ℝ (Fin d)) → ℝ) (score : X → (EuclideanSpace ℝ (Fin d)))
+    (J : (EuclideanSpace ℝ (Fin d)) ≃L[ℝ] (EuclideanSpace ℝ (Fin d))) where
+  radius : ℝ
+  radius_pos : 0 < radius
+  ball_subset : Metric.closedBall p.truth radius ⊆ p.domain
+  measurable_score : Measurable score
+  score_lp : MemLp score 2 ν
+  centered : ∀ v : (EuclideanSpace ℝ (Fin d)), (∫ x, ⟪score x, v⟫ ∂ν) = 0
+  mean_expansion : ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ h : (EuclideanSpace ℝ (Fin d)),
+    ‖h‖ ≤ radius → ‖h‖ < δ →
+    |(∫ x, shellResidual ℓ score p.truth h x ∂ν) + ⟪J h,h⟫ / 2| ≤ ε * ‖h‖^2
+  symmetric : ∀ x y, ⟪J x, y⟫ = ⟪J y, x⟫
+  positive : ∀ x, x ≠ 0 → 0 < ⟪J x,x⟫
+
+variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
+    {p : InteriorPoint (EuclideanSpace ℝ (Fin d))} {ℓ : X → (EuclideanSpace ℝ (Fin d)) → ℝ} {score : X → (EuclideanSpace ℝ (Fin d))} {J : (EuclideanSpace ℝ (Fin d)) ≃L[ℝ] (EuclideanSpace ℝ (Fin d))}
+
+/-- Eventual relative empirical remainder control, sufficient for the
+local quadratic comparison. -/
+def PeelingBound (sample : IIDSample P ν) (H : PeelingLocalLikelihood ν p ℓ score J) : Prop :=
+  ∀ ε>0, ∀ η : ℝ≥0∞, 0<η → ∃ δ>0, δ≤H.radius ∧
+    ∀ᶠ n : ℕ in atTop, P {w | ¬ ∀ h : EuclideanSpace ℝ (Fin d), ‖h‖≤δ →
+      Real.sqrt (n:ℝ)*|empiricalProcess sample (shellResidual ℓ score p.truth) n h w|≤
+        ε*(1+‖Real.sqrt (n:ℝ) • h‖^2)}<η
+
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
+/-- Exact relative expansion of the negative likelihood difference in
+root-n coordinates, with the empirical and population remainder terms
+separated. -/
+theorem PeelingLocalLikelihood.relative_expansion (_H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) {n : ℕ} (hn : 0 < n) (w : Ω)
+    (θ : EuclideanSpace ℝ (Fin d)) {ε : ℝ} (_hε : 0 ≤ ε)
+    (hstoch : Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n (θ-p.truth) w| ≤ ε * (1 + ‖Real.sqrt (n : ℝ) • (θ-p.truth)‖^2))
+    (hmean : |(∫ x, shellResidual ℓ score p.truth (θ-p.truth) x ∂ν) +
+      ⟪J ((θ : (EuclideanSpace ℝ (Fin d))) - p.truth), (θ : (EuclideanSpace ℝ (Fin d))) - p.truth⟫ / 2| ≤ ε * ‖(θ : (EuclideanSpace ℝ (Fin d))) - p.truth‖^2) :
+    let a := Real.sqrt (n : ℝ) • ((θ : (EuclideanSpace ℝ (Fin d)))-p.truth)
+    let u := normalizedScore sample score n w
+    |(sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ) -
+      (⟪J a,a⟫/2 - ⟪u,a⟫)| ≤ (2*ε)*(1+‖a‖^2) := by
+  dsimp only
+  let h : (EuclideanSpace ℝ (Fin d)) := (θ : (EuclideanSpace ℝ (Fin d)))-p.truth
+  let s := Real.sqrt (n : ℝ)
+  let a := s • h
+  let u := normalizedScore sample score n w
+  let M := ∫ x, shellResidual ℓ score p.truth h x ∂ν
+  let G := empiricalProcess sample (shellResidual ℓ score p.truth) n h w
+  have hs : 0 < s := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+  have hs2 : s^2 = n := Real.sq_sqrt (by positivity)
+  have hsum : sampleLogLikelihood sample ℓ n w θ - sampleLogLikelihood sample ℓ n w p.truth =
+      ⟪u,a⟫ + s*G + (n : ℝ)*M := by
+    have he : sampleLogLikelihood sample ℓ n w θ - sampleLogLikelihood sample ℓ n w p.truth =
+      ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) θ - ℓ (sample.obs i w) p.truth) := by
+        simp [sampleLogLikelihood, Finset.sum_sub_distrib]
+    rw [he]
+    have hex (x : X) : ℓ x θ - ℓ x p.truth = ⟪score x,h⟫ + shellResidual ℓ score p.truth h x := by
+      simp [shellResidual, h, sub_add_cancel, add_comm p.truth]
+    simp only [hex, Finset.sum_add_distrib, ← sum_inner]
+    dsimp [u, a, G, empiricalProcess, normalizedScore, h, M]
+    change _ = ⟪s⁻¹ • (∑ i ∈ Finset.range n, score (sample.obs i w)), s • ((θ : (EuclideanSpace ℝ (Fin d)))-p.truth)⟫ + _ + _
+    rw [real_inner_smul_left, real_inner_smul_right]
+    simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp
+    ring
+  have hnorm : ‖a‖ = s*‖h‖ := by simp [a, norm_smul, Real.norm_of_nonneg hs.le]
+  have hquad : ⟪J a,a⟫ = (n : ℝ)*⟪J h,h⟫ := by
+    dsimp [a]
+    rw [map_smul, real_inner_smul_left, real_inner_smul_right, ← mul_assoc, ← pow_two, hs2]
+  change |(sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ) -
+    (⟪J a,a⟫/2 - ⟪u,a⟫)| ≤ _
+  have he : (sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ) -
+      (⟪J a,a⟫/2 - ⟪u,a⟫) = -(s*G + (n : ℝ)*(M+⟪J h,h⟫/2)) := by
+    rw [hquad]
+    linarith [hsum]
+  rw [he, abs_neg]
+  calc
+    _ ≤ |s*G| + |(n : ℝ)*(M+⟪J h,h⟫/2)| := abs_add_le _ _
+    _ ≤ ε*(1+‖a‖^2) + (n : ℝ)*(ε*‖h‖^2) := by
+      simp only [abs_mul]
+      rw [abs_of_nonneg hs.le, abs_of_nonneg (show (0 : ℝ) ≤ n from Nat.cast_nonneg n)]
+      exact add_le_add hstoch
+        (mul_le_mul_of_nonneg_left hmean (Nat.cast_nonneg _))
+    _ ≤ (2*ε)*(1+‖a‖^2) := by rw [hnorm, mul_pow, hs2]; nlinarith
+
+theorem PeelingLocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → (EuclideanSpace ℝ (Fin d))}
+    (H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
+    (hcons : Consistent P m.estimate p.truth)
+    (hmax : MaximizesInProbability sample ℓ p.domain m)
+    (hCLT : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore sample score n w)) atTop Z (fun _ ↦ P) Q) :
+    TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
+      J.symm (normalizedScore sample score n w)) atTop (fun _ ↦ 0) ∧
+    Consistent P m.estimate p.truth ∧
+    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
+  let K := Metric.closedBall p.truth H.radius
+  let a := rootNError m.estimate p.truth
+  let b (n : ℕ) (w : Ω) := J.symm (normalizedScore sample score n w)
+  let A (n : ℕ) (w : Ω) (θ : (EuclideanSpace ℝ (Fin d))) :=
+    sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ
+  let q (n : ℕ) (w : Ω) (v : (EuclideanSpace ℝ (Fin d))) :=
+    ⟪J v,v⟫/2 - ⟪normalizedScore sample score n w,v⟫
+  obtain ⟨k, hk, hpos⟩ := exists_quadratic_lower_bound (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) H.positive
+  have hlin : TendstoInMeasure P (fun n w ↦ a n w - b n w) atTop (fun _ ↦ 0) := by
+    rw [tendstoInMeasure_iff_norm]
+    intro t ht
+    refine tendsto_order.2 ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le, ?_⟩
+    intro η hη
+    have hη' : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
+    obtain ⟨R, hR, htail⟩ := exists_eventually_norm_tail hCLT hη'
+    obtain ⟨ε, hε, hcmp⟩ := shell_quadratic_comparison (d := d) hk hR ht
+    have he2 : 0 < ε/2 := by positivity
+    obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion (ε/2) he2
+    obtain ⟨δ₂, hδ₂, hδ₂H, hstoch⟩ := hTail (ε/2) he2 (η/4) hη' 
+    let r := min H.radius (min δ₁ δ₂)
+    have hr : 0 < r := lt_min H.radius_pos (lt_min hδ₁ hδ₂)
+    have hrH : r ≤ H.radius := min_le_left _ _
+    have hr₁ : r ≤ δ₁ := (min_le_right _ _).trans (min_le_left _ _)
+    have hr₂ : r ≤ δ₂ := (min_le_right _ _).trans (min_le_right _ _)
+    have hnear := ((tendstoInMeasure_iff_dist.mp hcons) r hr).eventually (Iio_mem_nhds hη')
+    have hm := hmax.tendsto_failure_isMaxOn.eventually (Iio_mem_nhds hη')
+    have hsqrt : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ)) atTop atTop :=
+      Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+    filter_upwards [htail, hnear, hm, hsqrt.eventually (eventually_gt_atTop (R/r)),
+      eventually_gt_atTop (0 : ℕ),hstoch] with n hnR hnnear hnmax hnsqrt hn hstoch_n
+    let B := {w | R ≤ ‖b n w‖}
+    let C := {w | r ≤ dist (m.estimate n w) p.truth}
+    let D := {w | ¬ IsMaxOn (sampleLogLikelihood sample ℓ n w) p.domain (m.estimate n w)}
+    let F := {w | ¬ ∀ h : EuclideanSpace ℝ (Fin d), ‖h‖ ≤ δ₂ →
+      Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
+        (ε/2)*(1+‖Real.sqrt (n : ℝ) • h‖^2)}
+    have hsub : {w | t ≤ ‖(a n w - b n w) - 0‖} ⊆ ((B ∪ C) ∪ D) ∪ F := by
+      intro w hw
+      by_contra hbad
+      have hb : ‖b n w‖ < R := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inl h)))
+      have ha : dist (m.estimate n w) p.truth < r := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inr h)))
+      have hmaxw : IsMaxOn (sampleLogLikelihood sample ℓ n w) p.domain (m.estimate n w) :=
+        not_not.mp fun h ↦ hbad (Or.inl (Or.inr h))
+      have hstochw : ∀ h : EuclideanSpace ℝ (Fin d), ‖h‖ ≤ δ₂ →
+          Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
+          (ε/2)*(1+‖Real.sqrt (n : ℝ) • h‖^2) := not_not.mp fun h ↦ hbad (Or.inr h)
+      let θb := p.truth + (Real.sqrt (n : ℝ))⁻¹ • b n w
+      have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+      have hθb : dist θb p.truth < r := by
+        rw [dist_eq_norm, show θb - p.truth = (Real.sqrt (n : ℝ))⁻¹ • b n w by dsimp [θb]; abel,
+          norm_smul, Real.norm_of_nonneg (by positivity), ← div_eq_inv_mul]
+        apply (div_lt_iff₀ hs).mpr
+        exact hb.trans (by simpa [mul_comm] using (div_lt_iff₀ hr).mp hnsqrt)
+      let θa' : K := ⟨m.estimate n w, Metric.mem_closedBall.mpr (ha.le.trans hrH)⟩
+      let θb' : K := ⟨θb, Metric.mem_closedBall.mpr (hθb.le.trans hrH)⟩
+      have hbscale : Real.sqrt (n : ℝ) • (θb-p.truth) = b n w := by
+        dsimp [θb]
+        rw [add_sub_cancel_left, smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
+      have han : ‖m.estimate n w - p.truth‖ < r := by simpa [dist_eq_norm] using ha
+      have hbn : ‖θb - p.truth‖ < r := by simpa [dist_eq_norm] using hθb
+      have haexp := H.relative_expansion sample hn w (m.estimate n w) he2.le
+        (hstochw _ (han.le.trans hr₂)) (hmean _ (han.le.trans hrH) (han.trans_le hr₁))
+      have hbexp := H.relative_expansion sample hn w θb he2.le
+        (hstochw _ (hbn.le.trans hr₂)) (hmean _ (hbn.le.trans hrH) (hbn.trans_le hr₁))
+      rw [show 2*(ε/2) = ε by ring] at haexp hbexp
+      change |A n w (m.estimate n w) - q n w (a n w)| ≤ ε*(1+‖a n w‖^2) at haexp
+      dsimp only at hbexp
+      rw [hbscale] at hbexp
+      change |A n w θb - q n w (b n w)| ≤ ε*(1+‖b n w‖^2) at hbexp
+      have hgap : (k/2)*‖a n w-b n w‖^2 ≤ q n w (a n w)-q n w (b n w) :=
+        quadratic_growth (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) H.symmetric hpos (J.apply_symm_apply _) _
+      have hAa : A n w (m.estimate n w) ≤ A n w θb := by
+        have hh := hmaxw (H.ball_subset θb'.property)
+        change sampleLogLikelihood sample ℓ n w θb ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) at hh
+        dsimp [A]
+        linarith
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp hbexp hAa)
+    calc
+      _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
+      _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _
+      _ ≤ P (B ∪ C) + P D + P F := by
+        gcongr
+        exact measure_union_le _ _
+      _ ≤ P B + P C + P D + P F := by
+        gcongr
+        exact measure_union_le _ _
+      _ < η := by
+        have h := ENNReal.add_lt_add (ENNReal.add_lt_add (ENNReal.add_lt_add hnR hnnear) hnmax) hstoch_n
+        have he : η/4 + η/4 + η/4 + η/4 = η := by
+          simp only [div_eq_mul_inv, ← add_mul]
+          rw [show η+η+η+η = η*4 by ring, mul_assoc,
+            ENNReal.mul_inv_cancel (by norm_num) (by simp), mul_one]
+        exact h.trans_le he.le
+  refine ⟨hlin, hcons, ?_⟩
+  exact limit_of_sub_tendstoInMeasure hCLT
+    (fun n ↦ (((m.measurable_estimate n).sub_const _).const_smul (Real.sqrt (n : ℝ))).aemeasurable) hlin
+
+/-- Gaussian efficiency in the library's common vocabulary. The score
+moments supply the inverse-information CLT, and the global consistency
+argument may be any route (e.g. block Wald). -/
+theorem PeelingLocalLikelihood.efficient_mle_limit
+    (H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
+    (I : Matrix (Fin d) (Fin d) ℝ) (moments : ScoreMoments ν score I)
+    (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I)
+    (hcons : Consistent P m.estimate p.truth)
+    (hmax : MaximizesInProbability sample ℓ p.domain m) :
+    TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample score n w))
+      atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧
+    Efficient P m.estimate p.truth I := by
+  have hInv (x : EuclideanSpace ℝ (Fin d)) :
+      J.symm x = Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x := by
+    apply J.injective
+    rw [J.apply_symm_apply]
+    change x = (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d)))
+      (Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x)
+    rw [hI, ← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp moments.posDef.isUnit), map_one]
+    rfl
+  have hc : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore sample score n w)) atTop id (fun _ ↦ P)
+      (multivariateGaussian 0 I⁻¹) := by
+    simpa only [hInv] using moments.inverse_information_clt sample
+  obtain ⟨he, hco, hl⟩ := H.mle_limit sample hTail m hcons hmax hc
+  exact ⟨by simpa only [hInv] using he, hco, moments.posDef, hl⟩
+
+
+theorem PeelingLocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → (EuclideanSpace ℝ (Fin d))}
+    (H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
+    (hcons : Consistent P m.estimate p.truth)
+    (hmax : Asymptotics.NearLocal.NearMaximizes sample ℓ p.domain m)
+    (hCLT : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore sample score n w)) atTop Z (fun _ ↦ P) Q) :
+    TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
+      J.symm (normalizedScore sample score n w)) atTop (fun _ ↦ 0) ∧
+    Consistent P m.estimate p.truth ∧
+    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
+  let K := Metric.closedBall p.truth H.radius
+  let a := rootNError m.estimate p.truth
+  let b (n : ℕ) (w : Ω) := J.symm (normalizedScore sample score n w)
+  let A (n : ℕ) (w : Ω) (θ : (EuclideanSpace ℝ (Fin d))) :=
+    sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ
+  let q (n : ℕ) (w : Ω) (v : (EuclideanSpace ℝ (Fin d))) :=
+    ⟪J v,v⟫/2 - ⟪normalizedScore sample score n w,v⟫
+  obtain ⟨k, hk, hpos⟩ := exists_quadratic_lower_bound (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) H.positive
+  have hlin : TendstoInMeasure P (fun n w ↦ a n w - b n w) atTop (fun _ ↦ 0) := by
+    rw [tendstoInMeasure_iff_norm]
+    intro t ht
+    refine tendsto_order.2 ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le, ?_⟩
+    intro η hη
+    have hη' : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
+    obtain ⟨R, hR, htail⟩ := exists_eventually_norm_tail hCLT hη'
+    obtain ⟨ε, hε, hcmp⟩ := shell_quadratic_comparison (d := d) hk hR ht
+    have he2 : 0 < ε/4 := by positivity
+    obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion (ε/4) he2
+    obtain ⟨δ₂, hδ₂, hδ₂H, hstoch⟩ := hTail (ε/4) he2 (η/4) hη' 
+    let r := min H.radius (min δ₁ δ₂)
+    have hr : 0 < r := lt_min H.radius_pos (lt_min hδ₁ hδ₂)
+    have hrH : r ≤ H.radius := min_le_left _ _
+    have hr₁ : r ≤ δ₁ := (min_le_right _ _).trans (min_le_left _ _)
+    have hr₂ : r ≤ δ₂ := (min_le_right _ _).trans (min_le_right _ _)
+    have hnear := ((tendstoInMeasure_iff_dist.mp hcons) r hr).eventually (Iio_mem_nhds hη')
+    have hm := (hmax (ε/2) (by positivity)).eventually (Iio_mem_nhds hη')
+    have hsqrt : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ)) atTop atTop :=
+      Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+    filter_upwards [htail, hnear, hm, hsqrt.eventually (eventually_gt_atTop (R/r)),
+      eventually_gt_atTop (0 : ℕ),hstoch] with n hnR hnnear hnmax hnsqrt hn hstoch_n
+    let B := {w | R ≤ ‖b n w‖}
+    let C := {w | r ≤ dist (m.estimate n w) p.truth}
+    let D := {w | ¬ (m.estimate n w ∈ p.domain ∧ ∀ q ∈ p.domain,
+      sampleLogLikelihood sample ℓ n w q ≤
+        sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2)}
+    let F := {w | ¬ ∀ h : EuclideanSpace ℝ (Fin d), ‖h‖ ≤ δ₂ →
+      Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
+        (ε/4)*(1+‖Real.sqrt (n : ℝ) • h‖^2)}
+    have hsub : {w | t ≤ ‖(a n w - b n w) - 0‖} ⊆ ((B ∪ C) ∪ D) ∪ F := by
+      intro w hw
+      by_contra hbad
+      have hb : ‖b n w‖ < R := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inl h)))
+      have ha : dist (m.estimate n w) p.truth < r := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inr h)))
+      have hmaxw : m.estimate n w ∈ p.domain ∧ ∀ q ∈ p.domain,
+        sampleLogLikelihood sample ℓ n w q ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2 :=
+        not_not.mp fun h ↦ hbad (Or.inl (Or.inr h))
+      have hstochw : ∀ h : EuclideanSpace ℝ (Fin d), ‖h‖ ≤ δ₂ →
+          Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
+          (ε/4)*(1+‖Real.sqrt (n : ℝ) • h‖^2) := not_not.mp fun h ↦ hbad (Or.inr h)
+      let θb := p.truth + (Real.sqrt (n : ℝ))⁻¹ • b n w
+      have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+      have hθb : dist θb p.truth < r := by
+        rw [dist_eq_norm, show θb - p.truth = (Real.sqrt (n : ℝ))⁻¹ • b n w by dsimp [θb]; abel,
+          norm_smul, Real.norm_of_nonneg (by positivity), ← div_eq_inv_mul]
+        apply (div_lt_iff₀ hs).mpr
+        exact hb.trans (by simpa [mul_comm] using (div_lt_iff₀ hr).mp hnsqrt)
+      let θa' : K := ⟨m.estimate n w, Metric.mem_closedBall.mpr (ha.le.trans hrH)⟩
+      let θb' : K := ⟨θb, Metric.mem_closedBall.mpr (hθb.le.trans hrH)⟩
+      have hbscale : Real.sqrt (n : ℝ) • (θb-p.truth) = b n w := by
+        dsimp [θb]
+        rw [add_sub_cancel_left, smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
+      have han : ‖m.estimate n w - p.truth‖ < r := by simpa [dist_eq_norm] using ha
+      have hbn : ‖θb - p.truth‖ < r := by simpa [dist_eq_norm] using hθb
+      have haexp := H.relative_expansion sample hn w (m.estimate n w) he2.le
+        (hstochw _ (han.le.trans hr₂)) (hmean _ (han.le.trans hrH) (han.trans_le hr₁))
+      have hbexp := H.relative_expansion sample hn w θb he2.le
+        (hstochw _ (hbn.le.trans hr₂)) (hmean _ (hbn.le.trans hrH) (hbn.trans_le hr₁))
+      rw [show 2*(ε/4) = ε/2 by ring] at haexp hbexp
+      change |A n w (m.estimate n w) - q n w (a n w)| ≤ (ε/2)*(1+‖a n w‖^2) at haexp
+      dsimp only at hbexp
+      rw [hbscale] at hbexp
+      change |A n w θb - q n w (b n w)| ≤ (ε/2)*(1+‖b n w‖^2) at hbexp
+      have hgap : (k/2)*‖a n w-b n w‖^2 ≤ q n w (a n w)-q n w (b n w) :=
+        quadratic_growth (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) H.symmetric hpos (J.apply_symm_apply _) _
+      have hAa : A n w (m.estimate n w)-ε/2 ≤ A n w θb := by
+        have hh := hmaxw.2 θb (H.ball_subset θb'.property)
+        change sampleLogLikelihood sample ℓ n w θb ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2 at hh
+        dsimp [A]
+        linarith
+      have haexp' : |(A n w (m.estimate n w)-ε/2)-q n w (a n w)| ≤ ε*(1+‖a n w‖^2) := by
+        rw [show A n w (m.estimate n w)-ε/2-q n w (a n w) =
+          (A n w (m.estimate n w)-q n w (a n w)) + (-ε/2) by ring]
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_div,abs_neg,abs_of_pos hε,abs_of_pos (by norm_num : (0:ℝ)<2)]
+        nlinarith [mul_nonneg hε.le (sq_nonneg ‖a n w‖)]
+      have hbexp' := hbexp.trans (by nlinarith [mul_nonneg hε.le (sq_nonneg ‖b n w‖)] :
+        (ε/2)*(1+‖b n w‖^2) ≤ ε*(1+‖b n w‖^2))
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp' hbexp' hAa)
+    calc
+      _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
+      _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _
+      _ ≤ P (B ∪ C) + P D + P F := by
+        gcongr
+        exact measure_union_le _ _
+      _ ≤ P B + P C + P D + P F := by
+        gcongr
+        exact measure_union_le _ _
+      _ < η := by
+        have h := ENNReal.add_lt_add (ENNReal.add_lt_add (ENNReal.add_lt_add hnR hnnear) hnmax) hstoch_n
+        have he : η/4 + η/4 + η/4 + η/4 = η := by
+          simp only [div_eq_mul_inv, ← add_mul]
+          rw [show η+η+η+η = η*4 by ring, mul_assoc,
+            ENNReal.mul_inv_cancel (by norm_num) (by simp), mul_one]
+        exact h.trans_le he.le
+  refine ⟨hlin, hcons, ?_⟩
+  exact limit_of_sub_tendstoInMeasure hCLT
+    (fun n ↦ (((m.measurable_estimate n).sub_const _).const_smul (Real.sqrt (n : ℝ))).aemeasurable) hlin
+
+/-- Gaussian efficiency in the library's common vocabulary. The score
+moments supply the inverse-information CLT, and the global consistency
+argument may be any route (e.g. block Wald). -/
+theorem PeelingLocalLikelihood.efficient_near_mle_limit
+    (H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
+    (I : Matrix (Fin d) (Fin d) ℝ) (moments : ScoreMoments ν score I)
+    (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I)
+    (hcons : Consistent P m.estimate p.truth)
+    (hmax : Asymptotics.NearLocal.NearMaximizes sample ℓ p.domain m) :
+    TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
+      Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample score n w))
+      atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧
+    Efficient P m.estimate p.truth I := by
+  have hInv (x : EuclideanSpace ℝ (Fin d)) :
+      J.symm x = Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x := by
+    apply J.injective
+    rw [J.apply_symm_apply]
+    change x = (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d)))
+      (Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x)
+    rw [hI, ← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp moments.posDef.isUnit), map_one]
+    rfl
+  have hc : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore sample score n w)) atTop id (fun _ ↦ P)
+      (multivariateGaussian 0 I⁻¹) := by
+    simpa only [hInv] using moments.inverse_information_clt sample
+  obtain ⟨he, hco, hl⟩ := H.near_mle_limit sample hTail m hcons hmax hc
+  exact ⟨by simpa only [hInv] using he, hco, moments.posDef, hl⟩
+
+
+
+end Asymptotics.Chaining
+end
