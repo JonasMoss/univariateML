@@ -347,6 +347,14 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GEVHeldChord
+public import Asymptotics.Families.GPDHeldScaleCenteredJoint
+public import Asymptotics.Families.GPDHeldScaleProfile
+public import Asymptotics.Families.GPDHeldScaleResidual
+public import Asymptotics.Families.TriangHeldFaceConfinement
+public import Asymptotics.Families.TriangHeldFaceLeftRates
+public import Asymptotics.Families.TriangHeldInterior
+public import Asymptotics.Families.TukeyHeldScaleSelection
 public import Asymptotics.Families.HuberEndpointConsistency
 public import Asymptotics.Families.HyperBinomialMarginRecovery
 public import Asymptotics.Families.HyperFaceRecoveryChart
