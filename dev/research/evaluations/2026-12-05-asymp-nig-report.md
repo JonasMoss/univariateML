@@ -706,3 +706,273 @@ No board or Git write commands, no commits, no coverage-map edits.
 | nig | mu | skew-Cauchy sides | open | skew_scaled_contrast; nuisance transfer |
 | nig | all free | oriented Levy rate-zero corner | open | levy_scaled_contrast, levy_profile_unique; stable law and global transfer |
 | nig | mu | oriented Levy rate-zero corner | open | levy_scaled_contrast, levy_profile_unique; stable law and global transfer |
+
+## Continuation
+
+The continuation establishes the actual joint pointwise quadratic expansions and
+information at both finite-information faces. It does not yet establish a
+global maximizer limit. No coverage status is promoted on the strength of a
+pointwise expansion alone.
+
+### Oriented inverse Gaussian (positive rate)
+
+Work is in the translated/reflected positive-side coordinate, with shape
+(h>0), rate (t>0), location shift and inward noise. The joint score is
+a Laurent polynomial in the positive observation. The leading inverse cube
+in the noise score, inverse square in the shift score, inverse first power
+in the shape score and positive first power in the rate score establish
+linear independence modulo constants. The actual probability law is
+normalized and has all integer positive and reciprocal moments, a bounded
+density and integrable log density. Exact mgfs are proved by tilting the
+density; reciprocal moments follow from differentiation and a polynomial
+recurrence. All four scores are centered. Their covariance is positive
+definite; the expected second derivative equals minus the score variance
+in every affine ray direction.
+
+The following modules are new:
+
+- NIGContinuationIGInformation: Laurent independence and genuine four-score independence.
+- NIGContinuationIGLaw: normalization, moment domination and log integrability.
+- NIGContinuationIGMgf: exact mgfs, mean, second and reciprocal moments and score centering.
+- NIGContinuationIGConfinement and IGScoreMoments: actual projection L²,
+  strictly positive variance, information and ScoreMoments.
+- NIGContinuationIGJointScore, IGQuadratic and IGHessianMean: actual joint
+  first and second-order expansions and expected Hessian identity.
+- NIGContinuationIGWindow: sample Bessel remainder bounded by the inward
+  noise cubed times the sum of reciprocal cubes of shifted observations.
+- NIGContinuationIGIdentify: identifiability within the oriented IG trace
+  class, including the zero-rate endpoint, by support and three positive log-density evaluations.
+- NIGContinuationSupportConfine: support-sensitive Hellinger strict
+  log-floor, block separation and compact exclusion for continuous
+  nonnegative truth densities, thus removing the positivity-on-all-R
+  restriction of the previous general confinement result.
+
+The substantive unresolved steps are the following.
+
+1. Actual global confinement: compact exclusion applies to any compact trace
+   set known not to contain the true rational density. It is not yet proved
+   that the closure of the complement of a small IG chart neighborhood has
+   this property. Within the IG class identifiability is now proved; the
+   competitive escape classification must additionally be connected to the
+   closure of the bad-chart trace image and discrete/infinite traces excluded.
+2. Uniform joint LAN and relative expansion: the joint Taylor jet is proved
+   at every fixed positive observation; the expected Hessian is determined.
+   Neither implies the uniform empirical remainder on expanding
+   root-n shells. The moving threshold is significant: the existing
+   real-valued log criterion has `Real.log 0 = 0`, so simply adjoining the
+   translated face to the interior objective does not give the true
+   extended log-likelihood outside support. The theorem
+   `shifted_face_zero_log` exhibits this exact problem. A safe shrinking
+   window has been attacked with reciprocal moment and sample maximum
+   control and a uniform Bessel remainder bound, but a joint smooth proxy
+   Taylor remainder and exclusion of the threshold-crossing maximizers
+   are still needed. The generic cone limit and RateupGlobalMLE cannot
+   be invoked just with the pointwise jets.
+
+### Gaussian apex (all free and two held slices)
+
+The actual standard Gaussian probability law is installed in the compact
+trace exclusion machinery. The detailed normal escape chart can be
+recovered from its limiting center and radius/curvature. The joint
+quadratic expansion uses the full smooth proxy in center, relative
+variance, and shape coordinates, with the cubic Bessel remainder
+transferred onto inward affine rays. The mean quadratic equals
+minus one half the actual information quadratic. This is not a
+conditional assertion about an unspecified Hessian.
+
+The relevant new modules are NIGContinuationNormalConfine, NormalTrace,
+NormalJointScore, NormalQuadratic, NormalWindow and HeldInformation.
+NIGContinuationJet supplies the second-order Taylor calculus shared by
+IG and Gaussian jets. NIGContinuationSampleWindow gives an a.s. shrinking
+sample maximum bound under a fourth moment.
+
+For the doubly held chart, writing k = beta sqrt(v0), q = relative
+variance direction and z = inward shape direction, the limiting center
+direction is k q - k^3 z and the shape direction A is k z. The
+information quadratic is
+`(k*q-k^3*z)^2 + q^2/2 + (3*k^2/2+3/8)*z^2`.
+For location only held the remaining m and v directions are free, with
+information `m^2+v^2/2+(3*k^2/2+3/8)*z^2`.
+These are pullbacks of the genuine four-coordinate information, not
+assertions of asymptotic normality in the original singular parameters.
+
+The precisely unresolved steps are:
+
+- All free: ordinary fixed-radius chart neighborhoods have a denominator
+  pole for arbitrarily large observations, as proved by
+  `ordinary_ball_pole`. Thus a regular fixed-ball derivative envelope
+  cannot be used as is. The attempted alternative proves a denominator
+  lower bound on |A x| <= 1/2 and an eventual root-n sample maximum
+  bound. It supplies compact shrinking-window control but not the
+  relative expansion on all localization shells. The all-free chart
+  is also curved at finite sample size; cone membership of the limiting
+  chart does not by itself give the required uniform feasible-set transfer.
+- Held tilt and location: the held identity bounds A by a constant
+  times B, and the held denominator bounds remove the fixed-ball pole
+  obstruction. Still missing is a uniform polynomial derivative
+  remainder along the actual curved held chart, the consistency bridge
+  from trace exclusion to chart consistency, and the cone maximizer
+  theorem applied to that chart.
+- Held location: the same A/B bound and safe denominator estimates
+  apply, and the distinct pulled-back information is established.
+  The small-root chart and tangent map do not yet supply a uniform
+  empirical relative expansion or the chart consistency bridge. These
+  are distinct from the already proved raywise second-order expansion.
+
+The assumptions `Consistent`, `UniformExpansion` and
+`RelativeExpansion` employed by the existing local-MLE theorem remain
+unproved here. In particular this continuation does not close these rows
+by importing a theorem with those assumptions left as family-specific
+hypotheses.
+
+### Other edges
+
+The previous exact Cauchy contrast, skew-Cauchy profile and Levy
+profile results remain valid. The nonzero-held-tilt Cauchy edge is
+incompatible; the literal coverage row includes zero tilt, so it is
+still open. No new Poisson or stable experiment limit has been proved
+in this continuation. The new support-aware confinement lemma is
+also relevant to the Levy corner, but does not establish its rate or
+joint nuisance transfer.
+
+### Checked theorem statements
+
+**NIGContinuationHeldInformation**
+
+```lean
+theorem held_mu_information (k m v z : ℝ) :
+    (∫ x,(projection m v (k*z) z x)^2 ∂gaussianReal 0 1)=
+      m^2+v^2/2+(3*k^2/2+3/8)*z^2
+```
+
+**NIGContinuationHeldInformation**
+
+```lean
+theorem held_both_information (k q z : ℝ) :
+    (∫ x,(projection (k*q-k^3*z) q (k*z) z x)^2 ∂gaussianReal 0 1)=
+      (k*q-k^3*z)^2+q^2/2+(3*k^2/2+3/8)*z^2
+```
+
+**NIGContinuationIGConfinement**
+
+```lean
+theorem ig_exclusion {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {h t : ℝ} (hh : 0<h) (ht : 0<t)
+    (sample : IIDSample P (law h t)) {A : Set TraceSpace} (hA : IsCompact A)
+    (hsep : ∀ z∈A, ∃ r : ℚ, z.2 r ≠ (igDensity h t r : EReal)) :
+    ∃ δ>0, Excludes P (meanGap sample (boundaryLog (igDensity h t)) none)
+      {q : Option Param | ∃ p∈feasible, q=some p ∧ traceEmbed p∈A} δ
+```
+
+**NIGContinuationIGHessianMean**
+
+```lean
+theorem mean_second_plus_score_sq {h t : ℝ} (hh : 0<h) (ht : 0<t) (a b c d : ℝ) :
+    (∫ x, (projection h t a b c d x)^2+second h t a b c d x ∂law h t)=0
+```
+
+**NIGContinuationIGIdentify**
+
+```lean
+theorem identify {h t m s h' t' m' s' : ℝ} (hh : 0<h) (hh' : 0<h')
+    (hs : s=1 ∨ s= -1) (hs' : s'=1 ∨ s'= -1)
+    (he : ∀ x,igDensity h t (s*(x-m))=igDensity h' t' (s'*(x-m'))) :
+    h=h' ∧ t=t' ∧ m=m' ∧ s=s'
+```
+
+**NIGContinuationIGQuadratic**
+
+```lean
+theorem actual_joint_expansion {h t x : ℝ} (hh : 0<h) (ht : 0<t) (hx : 0<x)
+    (a b c d : ℝ) (hd : 0<d) :
+    (fun s ↦ log (density (1/(d*s)) (1/(d*s)-(t+b*s))
+        (sqrt ((h+a*s)*(d*s))) (x-c*s))-
+      log (UnivariateML.NIGFaces.igDensity h t x)-
+      (a*shapeScore h t x+b*rateScore h t x+c*locationScore h t x+d*noiseScore h t x)*s-
+      second h t a b c d x/2*s^2) =o[𝓝[>] (0:ℝ)] (fun s ↦ s^2)
+```
+
+**NIGContinuationNormalQuadratic**
+
+```lean
+theorem actual_joint_expansion (m v a b x : ℝ) (hb : 0<b) :
+    (fun s ↦
+      log (UnivariateML.NIGCollapse.density (alpha (a*s) (b*s)) (beta (a*s) (b*s))
+        (delta (a*s) (b*s)) (y (a*s) (b*s) ((x-m*s)/sqrt (1+v*s))))-
+      log (1+v*s)/2-(-log (2*π)/2-x^2/2)-
+      projection m v a b x*s-quadratic m v a b x*s^2)
+      =o[𝓝[>] (0:ℝ)] (fun s ↦ s^2)
+```
+
+**NIGContinuationNormalQuadratic**
+
+```lean
+theorem quadratic_mean (m v a b : ℝ) :
+    (∫ x,quadratic m v a b x ∂gaussianReal 0 1)=
+      -(m^2+v^2/2+3*a^2/2+3*b^2/8)/2
+```
+
+**NIGContinuationNormalWindow**
+
+```lean
+theorem ordinary_ball_pole {x ε M : ℝ} (hx : x≠0)
+    (hε : |x⁻¹|<ε) (hM : 0<M) :
+    ∃ a b : ℝ, |a|<ε ∧ 0<b ∧ b<ε ∧
+      M<(sqrt (D a b x)+1+a*x)⁻¹
+```
+
+**NIGContinuationSampleWindow**
+
+```lean
+theorem maximum_rootN_small {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} {ν : Measure X} (sample : IIDSample P ν)
+    {f : X→ℝ} (hm : Measurable f) (hi : Integrable (fun x ↦ (f x)^4) ν)
+    {ε : ℝ} (hε : 0<ε) :
+    ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ i<n, |f (sample.obs i ω)|≤ε*sqrt (n:ℝ)
+```
+
+**NIGContinuationSupportConfine**
+
+```lean
+theorem support_compact_exclusion {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℝ → ℝ}
+    (hd : Continuous d) (hdp : ∀ x,0≤d x)
+    (hdm : (∫⁻ x,ENNReal.ofReal (d x))=1)
+    {K : ℝ} (hK : ∀ x,d x≤K)
+    (hli : Integrable (fun x ↦ log (d x))
+      (volume.withDensity fun x ↦ ENNReal.ofReal (d x)))
+    (sample : IIDSample P (volume.withDensity fun x ↦ ENNReal.ofReal (d x)))
+    {A : Set TraceSpace} (hA : IsCompact A)
+    (hsep : ∀ z∈A, ∃ r : ℚ, z.2 r ≠ (d r : EReal)) :
+    ∃ δ>0, Excludes P (meanGap sample (boundaryLog d) none)
+      {q : Option Param | ∃ p∈feasible, q=some p ∧ traceEmbed p∈A} δ
+```
+
+### Verification
+
+All nineteen new modules passed Lean through the CPU wrapper with
+LEAN_NUM_THREADS=1. The printed axioms of the principal statements are
+propext, Classical.choice and Quot.sound only. The integrated builds
+during iteration passed; the final build temporarily importing all
+nineteen modules passed (11604 jobs, 15.01 seconds wall time, 1889604 KiB
+peak RSS, exit 0). Imports were reverted and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+
+### Updated ledger
+
+| family | regime | point | status | theorem / outstanding |
+|---|---|---|---|---|
+| nig | all free | translated or reflected inverse Gaussian [atlas limit 3] | open | actual_joint_expansion, scoreMoments, mean_second_plus_score_sq, ig_exclusion, identify; uniform relative LAN and global chart consistency |
+| nig | all free | norm [atlas limit 2] | open | actual_joint_expansion, quadratic_mean, chart_recovery; localization across shells and chart consistency |
+| nig | beta+mu | normal with held tilt and location [atlas limit 5] | open | held_both_information, held_center_scaled, held_denominator_lower; uniform held-chart expansion and consistency |
+| nig | mu | norm [atlas limit 4] | open | held_mu_information, held_A_bound, held_denominator_lower; uniform held-chart expansion and consistency |
+| nig | all free | Cauchy top edge | open | preceding log_ratio and cauchy_boundary_exclusion; Poisson limit and localization |
+| nig | beta+mu | Cauchy top edge | open | cauchy_held_tilt: nonzero tilt incompatible; zero tilt open |
+| nig | mu | Cauchy top edge | open | preceding log_ratio; Poisson limit and localization |
+| nig | all free | skew-Cauchy sides | open | preceding skew_scaled_contrast; stable law and joint transfer |
+| nig | beta+mu | skew-Cauchy sides | open | fixed-tilt contrast and stable joint limit |
+| nig | mu | skew-Cauchy sides | open | preceding skew_scaled_contrast; nuisance transfer |
+| nig | all free | oriented Levy rate-zero corner | open | preceding levy_scaled_contrast, levy_profile_unique; stable law and global transfer |
+| nig | mu | oriented Levy rate-zero corner | open | preceding levy_scaled_contrast, levy_profile_unique; stable law and global transfer |
+
+No commits, board changes, or coverage edits.
