@@ -347,6 +347,12 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GPDHeldScaleNegativeShift
+public import Asymptotics.Families.GPDHeldScaleRegularShift
+public import Asymptotics.Families.GPDHeldScaleSeamShift
+public import Asymptotics.Families.TriangHeldCollisionSelection
+public import Asymptotics.Families.TukeyBoundedCap
+public import Asymptotics.Families.TukeyHeldScaleSmoothContact
 public import Asymptotics.Families.RateupAnisotropicPeeling
 public import Asymptotics.Families.RateupArgmax
 public import Asymptotics.Families.RateupArgmaxUnique
