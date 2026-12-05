@@ -2774,3 +2774,455 @@ The umbrella was restored; git diff --exit-code on it passed.
 All five modules are below 1500 lines and contain no proof escapes.
 No Mathlib rebuild, cache update, board edit, coverage edit or
 commit was performed.
+
+## Eighth continuation (2026-12-05)
+
+### Tukey lambda: fractional radius, location, shape and contact selection
+
+Thirteen new modules in this continuation (including the three other
+families below). The fixed-endpoint convention is support (0,2), centre
+1 and reported scale sigma=lambda. Put alpha=1/lambda. The seventh
+continuation's exact bounded-truth confinement, density and edge laws
+remain the global starting point. No replacement escape hypothesis
+has been introduced.
+
+For 1/2<lambda<1 the physical observation log-score is
+S(x)=(alpha-1)/x+R(x). The two quantitative residual limits proved in
+`TukeyFractionalResidual` are
+x^(2-alpha)R(x) -> (alpha-1)(lambda-2), and
+x^(3-alpha)R'(x) -> (alpha-1)(lambda-2)(alpha-2).
+The proof uses the quantile expansions and implicit inversion; it also
+proves global strict antitonicity of the physical score. These are
+stronger than leading pole equivalence. `TukeyFractionalCenter` proves
+negligibility of centered weaker poles by truncating the first moment
+near the edge and the second moment away from it; square integrability
+of the untruncated remainder is not required.
+`TukeyFractionalShift` controls the moving feasible radius remainder
+using the derivative bound, near-contact probability and truncated
+power sums.
+
+For held lambda and centre (row 106), fold the two edges to the nearest
+endpoint. The folded law has coefficient 2 and exponent alpha. The
+radius score is strictly decreasing in the radius after the positive
+score rescaling. Its actual root has the exact feasible crossing
+property, so global optimization reduces to this scalar crossing without
+a compact/window argmax hypothesis. The weak residual error and the
+proved one-edge Poisson crossing theorem transfer directly. The radius
+rate is (2n)^lambda in normalized coordinates; for reported sigma the
+radius error is multiplied by lambda (and by the original halfwidth
+under affine unnormalization). This is a genuine global-fit limit,
+not a limit of a proposed local surrogate. The limiting law is the
+fractional Poisson root, not a Gaussian information inverse.
+
+For held scale and shape (row 109), the actual location fit is a root
+of a strictly antitone score on the exact feasible interval. Its
+n^lambda error is tight by the reflected minimum Weibull bounds.
+`TukeyFractionalMarked` proves the joint finite-cell Poisson
+probabilities of the marked left and right edge populations, with
+coefficient 1 per side. The joint compensated *score* convergence,
+as opposed to finite-cell counts, requires truncation at infinity and
+near contact together with the actual shifted location residual.
+This is not yet a root law for row 109 or joint endpoints row 103.
+
+For a varying shape, `TukeyFixedEndpointShape` proves the actual
+implicit fixed-endpoint derivative, with quantile level u, D =
+u^(lambda-1)+(1-u)^(lambda-1), B=dD/du, V =
+u^lambda log u-(1-u)^lambda log(1-u). The score is
+-1/lambda-(partial_lambda D)/D+B V/(lambda D^2).
+The log envelope is square-integrable under the exact uniform quantile
+law; a flux calculation proves zero mean and finite strictly positive
+information I_shape. There is a genuine root-n score CLT.
+`TukeyCriticalShapeJoint` proves the joint three-coordinate critical
+score CLT: the two sqrt(n log n) edge sums and the root-n shape sum
+are independent in the Gaussian limit. Cross moments are integrable.
+This does not assert estimator rates for varying shape: a uniform
+mixed-rate likelihood expansion and localization are still missing.
+In particular sigma held imposes sigma=lambda * halfwidth, so a
+root-n independent shape nuisance cannot simply be appended to the
+faster endpoint limit; the tangent constraint must be enforced.
+With mu held the two endpoint shifts must coincide.
+
+For row 110 the previously proved Laplace selection for lambda>=3
+now holds for **every lambda>2**. `TukeyJumpVariation` avoids a
+bounded derivative assumption at the edge: the physical location
+score increments are dominated by a bounded monotone variation
+function, whose expected increments are O(delta) by the density cap.
+At a window R/n the score difference divided by sqrt(n) therefore
+vanishes in measure uniformly. The actual finite fit selects the
+contact by the score sign, which is asymptotically independent of
+endpoint extremes. The reported location has n-rate Laplace limit
+with physical scale sigma. The remaining branch 1<lambda<2 has
+actual endpoint-contact selection by convexity but not the contact
+height comparison; the score variance transition at lambda=3/2
+prevents using the same CLT without further work. Uniform aliases
+remain excluded.
+
+The Rateup compact/window argmax theorems and global MLE routes were
+examined. The scalar radius crossing theorem is a more direct route
+and needs no assumed functional convergence. In the remaining
+multi-coordinate cases the generic argmax machinery does not supply
+the missing family-specific compensated marked score convergence,
+uniform varying-shape expansion, or rate localization. The proved
+rare-box multinomial/Poisson theorem was reused; the vendored
+high-intensity Poisson process CLT is not itself the required
+low-intensity marked edge crossing theorem.
+
+### Bhattacharjee uniform face
+
+`BhattFreeUniformFace` uses the existence-library uniform escape
+as smoothing tends to zero through strictly covering intervals.
+Every positive smoothing width has strict density cap 1/(2a).
+The supremum of the moving-width uniform face competes with every
+finite trial, hence every attained finite global fit has width
+strictly smaller than the minimum empirical covering radius. This
+also holds with centre held. The face benchmark has n-rate centre
+and radius errors ((E_L-E_R)/2,-(E_L+E_R)/2), with independent
+exponentials of rate 1/(2a); with centre fixed the face radius error
+is -min(E_L,E_R). Those are face statistics, not the finite-fit law.
+The missing step is the Gaussian-smoothing boundary layer and the
+finite/face competition and localization, including a lower width
+bound. Rows 3 and 6 advance to partial; held-width nonexistence
+rows 4 and 5 remain settled.
+
+### Double Pareto
+
+`DoubleParetoBoundaryContrast` reuses the exact existence profile
+in log data, translated to truth threshold zero. For local threshold
+v/n and leaking left rate nA, held surviving right rate b, the left
+mean deviation is T_n/n^2 where T_n=sum_i(v-n y_i)_+; the right
+deviation is mean-v/n+T_n/n^2. The actual normalized log likelihood
+contrast (multiplied by n) tends to b v-A T-b/A for T_n -> T.
+For T>0 the best A is sqrt(b/T), giving b v-2 sqrt(bT).
+For both rates free the exact profile contrast tends to
+v/M-2 sqrt(T/M), where M is limiting mean log excess, and the
+leaking rate/n tends to 1/sqrt(TM), surviving rate to 1/M.
+The exact T=0 face is an unattained escape in the rate coordinate.
+Reflection exchanges the two tails exactly, both likelihood and
+profile, covering the power member as well. These deterministic
+sequential transfers do not establish stochastic process convergence,
+global threshold localization or selection against the face; the
+surviving-exponent root-n joint law is missing. Rows 15–18 advance
+to partial. On original positive observations the local log-threshold
+coordinate must be exponentiated (derivative equal to true threshold).
+
+### Half-t
+
+`HalfTMovingEndpoint` transfers the existence-library strict
+endpoint improvement to any actual attained global fit with an
+arbitrary positive nuisance domain D, including both all-free and
+held-scale domains. The threshold is exactly the sample minimum,
+not an assumed oracle. Its n-rate exponential limit holds both
+under finite half-t truth (density at endpoint
+2 Gamma((nu+1)/2)/(Gamma(nu/2) sqrt(nu*pi) sigma)) and half-normal
+truth (density at endpoint sqrt(2/pi)/sigma). No nuisance estimator
+consistency or existence is asserted. Rows 53–55 advance to partial:
+the shape/scale profile separation, shape constrained tangent at
+nu=1 (nu<1 outside the all-free fitting domain), and half-normal
+boundary projection and joint nuisance limit remain. A threshold
+marginal cannot close a joint estimator row.
+
+### Other targets
+
+Dunif and CMB groups already closed in earlier continuations.
+Translated exponential EMG (26) still lacks uniform shrinking
+Gaussian convolution contrast and global profile separation,
+including threshold and smoothing scale selection. NIG rows 60–67
+still lack a localized boundary chart and actual finite/face profile
+competition; strict improvement along an escape is not a proof
+of global nonattainment. Neither group is claimed closed.
+
+### Principal checked declarations (verbatim statements)
+
+**TukeyFractionalResidual**
+
+```lean
+theorem fractionalLeftResidual_limit {l : ℝ} (hl : 0<l) (h1 : l<1) :
+    Tendsto (fun x : ℝ ↦ x^(2-1/l)*fractionalLeftResidual l x)
+      (𝓝[>] 0) (𝓝 ((1/l-1)*(l-2)))
+```
+
+```lean
+theorem fractionalLeftResidualD_limit {l : ℝ} (hl : 0<l) (h1 : l<1) :
+    Tendsto (fun x : ℝ ↦ x^(3-1/l)*fractionalLeftResidualD l hl x)
+      (𝓝[>] 0) (𝓝 ((1/l-1)*(l-2)*(1/l-2)))
+```
+
+**TukeyFractionalCenter**
+
+```lean
+theorem centered_weaker_pole (he : EdgeLaw ν c α) {p : ℝ→ℝ} (hd : EdgeDensity ν c α p)
+    (ha : 1<α) (ha2 : α<2) {κ C : ℝ} (hk : 0<κ) (hk1 : κ≤1) (hC : 0≤C)
+    (hsupp : ∀ᵐ d ∂ν,d∈Ioc (0:ℝ) 1)
+    {f : ℝ→ℝ} (hf : Measurable f)
+    (hb : ∀ᵐ d ∂ν,|f d|≤C*d^(κ-1)) (s : IIDSample P ν) :
+    TendstoInMeasure P (fun n ω ↦ (∑ i∈Finset.range n,(f (s.obs i ω)-∫ d,f d ∂ν))/scale c α n)
+      atTop (fun _ ↦ 0)
+```
+
+**TukeyFractionalShift**
+
+```lean
+theorem weaker_pole_radius_shift (he : EdgeLaw ν c α) {p : ℝ→ℝ} (hp : EdgeDensity ν c α p)
+    (ha : 1<α) (ha2 : α<2) {κ C : ℝ} (hk : 0<κ) (hk1 : κ≤1) (hC : 0≤C)
+    (hsupp : ∀ᵐ d ∂ν,d∈Ioc (0:ℝ) 1)
+    {f : ℝ→ℝ} (hf : ∀ d∈Ioc (0:ℝ) 1,DifferentiableAt ℝ f d)
+    (hb : ∀ d∈Ioc (0:ℝ) 1, |deriv f d|≤C*d^(κ-2)) (s : IIDSample P ν)
+    (v ε : ℝ) (hε : 0<ε) :
+    Tendsto (fun n ↦ P.real {ω | Edge.feasible (scale c α n) n (fun i ↦ s.obs i ω) v ∧
+      ε≤ |(∑ i∈Finset.range n,(f ((s.obs i ω+v/scale c α n)/(1+v/scale c α n))-f (s.obs i ω)))/scale c α n|})
+      atTop (𝓝 0)
+```
+
+**TukeyFractionalRadiusTransfer**
+
+```lean
+theorem fractionalRadius_fit_limit {l : ℝ} (hl : 1/2<l) (h1 : l<1)
+    (s : IIDSample P (law (subuniformParam l)))
+    (m : EstimatorSequence Ω ℝ) (hm : FractionalRadiusFits s m) :
+    let := poissonLaw_probability (1/l)
+    TendstoInDistribution (fun n ω ↦ fractionalRadiusRate l n*(m.estimate n ω-1))
+      atTop (poissonRoot (1/l)) (fun _ ↦ P) (poissonLaw (1/l))
+```
+
+**TukeyFractionalMarked**
+
+```lean
+theorem subuniform_marked_box_counts {l : ℝ} (hl : 0<l) (h1 : l<1)
+    (s : IIDSample P (law (subuniformParam l))) {J : Type*} [Fintype J]
+    (a b : J→ℝ) (ha : ∀ j,0≤a j) (hab : ∀ j,a j≤b j)
+    (hdis : Pairwise (fun j k ↦ Disjoint (Ioc (a j) (b j)) (Ioc (a k) (b k))))
+    (k : Bool×J→ℕ) :
+    Tendsto (fun n ↦ P.real {ω | ∀ j : Bool×J,
+      ((Finset.range n).filter (fun i ↦ s.obs i ω∈tukeyMarkedBox l a b n j)).card=k j})
+      atTop (𝓝 (∏ j : Bool×J,(poissonMeasure (b j.2^(1/l)-a j.2^(1/l)).toNNReal).real {k j}))
+```
+
+**TukeyFractionalLocation**
+
+```lean
+theorem fractionalLocation_root_crossing {l : ℝ} (hl : 0<l) (h1 : l<1) (s : IIDSample P (law (subuniformParam l)))
+    (m : EstimatorSequence Ω ℝ) (hm : FractionalLocationFits s m) {n : ℕ} (hn : 0<n) (t : ℝ) :
+    ∀ᵐ ω ∂P, t<m.estimate n ω ↔
+      (∃ i : Fin n,2+t≤s.obs i ω) ∨
+      ((∀ i : Fin n,s.obs i ω∈Ioo t (2+t)) ∧ 0<∑ i : Fin n,fractionalLocScore l hl (s.obs i ω-t))
+```
+
+```lean
+theorem fractionalLocation_tight {l : ℝ} (hl : 0<l) (h1 : l<1)
+    (s : IIDSample P (law (subuniformParam l))) (m : EstimatorSequence Ω ℝ)
+    (hm : FractionalLocationFits s m) :
+    BoundedInProbability P (fun n ω ↦ Edge.scale 1 (1/l) n*m.estimate n ω)
+```
+
+**TukeyFixedEndpointShape**
+
+```lean
+theorem subuniformFixedEndpoint_score {l u : ℝ} (hl : 0<l) (h1 : l<1) (hu : u∈Ioo 0 1) :
+    HasDerivAt (fun t ↦ log (density (physical (subuniformParam l) u) (subuniformParam t)))
+      (fixedEndpointShapeScore l u) l
+```
+
+```lean
+theorem physicalFixedEndpointShapeScore_clt {l : ℝ} (hl : 0<l) (h1 : l<1)
+    (s : IIDSample P (law (subuniformParam l))) :
+    let g := physicalFixedEndpointShapeScore l hl
+    TendstoInDistribution (normalizedScore s g) atTop id (fun _ ↦ P)
+      (gaussianReal 0 Var[g;law (subuniformParam l)].toNNReal)
+```
+
+**TukeyCriticalShapeJoint**
+
+```lean
+theorem subuniform_critical_shape_joint
+    (s : IIDSample P ν) :
+    TendstoInDistribution (fun n ω ↦
+      (Edge.score ν 2 (criticalRate n) n (fun i ↦ s.obs i ω) 0,
+       Edge.score ν 2 (criticalRate n) n (fun i ↦ 2-s.obs i ω) 0,
+       normalizedScore s g n ω))
+      atTop id (fun _ ↦ P) ((gaussianReal 0 1).prod
+        ((gaussianReal 0 1).prod (gaussianReal 0 Var[g;ν].toNNReal)))
+```
+
+**TukeyJumpVariation**
+
+```lean
+theorem heldScale_bv_contact_limit {l : ℝ} (hl : 2<l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleLocationFits s m) :
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P)
+      symmetricContactLaw
+```
+
+**BhattFreeUniformFace**
+
+```lean
+theorem uniform_free_face_limit {m a : ℝ} (ha : 0<a)
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr (show 0<2*a by positivity))
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*(uniformFaceCentre s n ω-m),
+      (n:ℝ)*(uniformFaceWidth s n ω-a))) atTop (fun z : ℝ×ℝ ↦ ((z.1-z.2)/2,-(z.1+z.2)/2))
+      (fun _ ↦ P) ((expMeasure (1/(2*a))).prod (expMeasure (1/(2*a))))
+```
+
+```lean
+theorem uniform_held_centre_face_limit {m a : ℝ} (ha : 0<a)
+    (s : IIDSample P (uniformLaw (m-a) (m+a))) :
+    let := isProbabilityMeasure_expMeasure (one_div_pos.mpr (show 0<2*a by positivity))
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*(uniformHeldCentreFaceWidth s n ω-a))
+      atTop (fun z : ℝ×ℝ ↦ -min z.1 z.2) (fun _ ↦ P)
+      ((expMeasure (1/(2*a))).prod (expMeasure (1/(2*a))))
+```
+
+```lean
+theorem uniform_free_finite_width_bound {m a : ℝ} (s : IIDSample P (uniformLaw (m-a) (m+a)))
+    {n : ℕ} (hn : 2≤n) :
+    ∀ᵐ ω ∂P,∀ (q : Param), q∈fitDomain →
+      IsMaxOn (fun p : Param ↦ likelihood (fun i : Fin n ↦ s.obs i ω) p.1 p.2.1 p.2.2)
+        fitDomain q → q.1<uniformFaceWidth s n ω
+```
+
+```lean
+theorem uniform_held_centre_finite_width_bound {m a : ℝ} (s : IIDSample P (uniformLaw (m-a) (m+a)))
+    {n : ℕ} (hn : 2≤n) :
+    ∀ᵐ ω ∂P,∀ (q : ℝ×ℝ), 0≤q.1 → 0<q.2 →
+      IsMaxOn (fun p : ℝ×ℝ ↦ likelihood (fun i : Fin n ↦ s.obs i ω) p.1 m p.2)
+        (Ici 0×ˢIoi 0) q → q.1<uniformHeldCentreFaceWidth s n ω
+```
+
+**DoubleParetoBoundaryContrast**
+
+```lean
+theorem heldRight_local_contrast_exact {n : ℕ} (hn : 0<n) (x : Fin n→ℝ)
+    {A b : ℝ} (hA : 0<A) (hb : 0<b) (v : ℝ) :
+    (n:ℝ)*(logLik x (v/n) ((n:ℝ)*A) b-(log b-b*mean x)) =
+      b*v-A*edgeSum x v-b*edgeSum x v/n-(n:ℝ)*log (1+b/((n:ℝ)*A))
+```
+
+```lean
+theorem heldRight_local_contrast_limit {X : (n:ℕ)→Fin n→ℝ} {v A b T : ℝ}
+    (hA : 0<A) (hb : 0<b)
+    (hT : Tendsto (fun n ↦ edgeSum (X n) v) atTop (𝓝 T)) :
+    Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(logLik (X n) (v/n) ((n:ℝ)*A) b-(log b-b*mean (X n))))
+      atTop (𝓝 (b*v-A*T-b/A))
+```
+
+```lean
+theorem allFree_local_profile_limit {X : (n:ℕ)→Fin n→ℝ} {v T M : ℝ}
+    (hM : 0<M) (hT : Tendsto (fun n ↦ edgeSum (X n) v) atTop (𝓝 T))
+    (hMean : Tendsto (fun n ↦ mean (X n)) atTop (𝓝 M)) :
+    Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(profile (X n) (v/n)-height 0 (mean (X n))))
+      atTop (𝓝 (v/M-2*sqrt T/sqrt M))
+```
+
+```lean
+theorem allFree_local_rates_limit {X : (n:ℕ)→Fin n→ℝ} {v T M : ℝ}
+    (hM : 0<M) (hT0 : 0<T) (hT : Tendsto (fun n ↦ edgeSum (X n) v) atTop (𝓝 T))
+    (hMean : Tendsto (fun n ↦ mean (X n)) atTop (𝓝 M)) :
+    Tendsto (fun (n : ℕ) ↦ leftRate (left (X n) (v/n)) (right (X n) (v/n))/n) atTop
+      (𝓝 ((sqrt T*sqrt M)⁻¹)) ∧
+    Tendsto (fun (n : ℕ) ↦ rightRate (left (X n) (v/n)) (right (X n) (v/n))) atTop (𝓝 M⁻¹)
+```
+
+```lean
+theorem reflected_logLik {n : ℕ} (x : Fin n→ℝ) (c a b : ℝ) :
+    logLik (fun i ↦ -x i) (-c) b a = logLik x c a b
+```
+
+```lean
+theorem reflected_profile {n : ℕ} (x : Fin n→ℝ) (c : ℝ) :
+    profile (fun i ↦ -x i) (-c)=profile x c
+```
+
+**HalfTMovingEndpoint**
+
+```lean
+theorem finite_fit_endpoint {n : ℕ} (hn : 0<n) (x : Fin n → ℝ)
+    {D : Set (ℝ×ℝ)} (hD : ∀ q ∈ D, 0<q.1 ∧ 0<q.2)
+    {p : ℝ×ℝ×ℝ} (hp : p.2∈D) (hf : ∀ i,p.1≤x i)
+    (hm : IsMaxOn (fun q : ℝ×ℝ×ℝ ↦ UnivariateML.SkewLSHalfT.logLik x q.1 q.2.1 q.2.2)
+      {q | q.2∈D ∧ ∀ i,q.1≤x i} p) :
+    p.1=UnivariateML.Endpoint.sampleMin hn x
+```
+
+```lean
+theorem ht_fit_endpoint_limit {μ σ ν : ℝ} (hσ : 0<σ) (hν : 0<ν)
+    (s : IIDSample P (jumpLaw μ (htDensity μ σ ν)))
+    (m : EstimatorSequence Ω (ℝ×ℝ×ℝ)) {D : Set (ℝ×ℝ)}
+    (hD : ∀ q∈D,0<q.1 ∧ 0<q.2) (hm : GlobalFits s m D) :
+    let f := 2 * Real.Gamma ((ν+1)/2) / (Real.Gamma (ν/2) * Real.sqrt (ν*Real.pi) * σ)
+    let := isProbabilityMeasure_expMeasure (show 0<f by dsimp [f]; positivity)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*((m.estimate n ω).1-μ))
+      atTop id (fun _ ↦ P) (expMeasure f)
+```
+
+```lean
+theorem hnorm_fit_endpoint_limit {μ σ : ℝ} (hσ : 0<σ)
+    (s : IIDSample P (jumpLaw μ (hnormDensity μ σ)))
+    (m : EstimatorSequence Ω (ℝ×ℝ×ℝ)) {D : Set (ℝ×ℝ)}
+    (hD : ∀ q∈D,0<q.1 ∧ 0<q.2) (hm : GlobalFits s m D) :
+    let := isProbabilityMeasure_expMeasure (show 0<Real.sqrt (2 / Real.pi) / σ by positivity)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*((m.estimate n ω).1-μ))
+      atTop id (fun _ ↦ P) (expMeasure (Real.sqrt (2 / Real.pi) / σ))
+```
+
+### Eighth-continuation ledger
+
+Indices refer to the original 129-row ledger; classifications not
+listed here remain unchanged. No credit for parallel jobs.
+
+| Rows | Family / regime / point | Disposition |
+|---|---|---|
+| 106 | tlambda / lambda+mu held / fractional | **Closed**: actual global folded radius Poisson root limit |
+| 109 | tlambda / lambda+sigma held / fractional | Partial: exact actual location root and tightness, joint marked score crossing missing |
+| 103 | tlambda / lambda held / fractional | Partial: actual quantitative physical residual and marked finite-cell limit; joint compensated crossing and endpoint estimator selection missing |
+| 100,112,115 | tlambda / varying shape / fractional | Partial: actual shape score and edge residual, missing constrained mixed-rate process and estimator transfer |
+| 99,111,114 | tlambda / varying shape / critical | Partial: joint actual three-coordinate truth score CLT, missing uniform mixed-rate expansion and tangent-constrained localization and selection |
+| 110 | tlambda / lambda+sigma held / jump | Partial: actual Laplace contact limit extended to all lambda>2; 1<lambda<2 not finished |
+| 3,6 | bhatt / free width / uniform | Open -> partial: face benchmark law and strict actual finite-fit upper width bound, finite smoothing/face competition open |
+| 4,5 | bhatt / held width / uniform | Corrected nonexistence, unchanged |
+| 15–18 | dblpareto / Pareto and power faces | Open -> partial: actual local contrast, profile, leaking/surviving conditional rate transfer, exact reflection; stochastic process and global selection still open |
+| 53–55 | ht / all free and sigma held / half-t, half-normal | Open -> partial: actual finite global fit threshold identification and marginal endpoint limit, nuisance joint limit and existence open |
+| 26 | emg / translated exponential | Open |
+| 60–67 | nig / Cauchy, skew-Cauchy, Levy | Open |
+| 8–13,21–23 | cmb, dunif | Previously closed |
+
+TASK-681 rows 27–35,56,58–59,68–69,117–118 and TASK-678
+two-piece half-family targets were left untouched. Original-universe
+accounting: **53 closed, 5 nonexistence, 3 incompatible, 38 partial,
+30 open** (129 total). This is a checkpoint, not completion of the
+remaining mathematical obligations. No tool or environment failure
+establishes impossibility of these open proofs.
+
+### Verification
+
+Serial direct Lean checks, all status zero:
+
+| Module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| TukeyFractionalResidual | 5.83 | 2390604 |
+| TukeyFractionalCenter | 4.55 | 2224544 |
+| TukeyFractionalShift | 5.54 | 2227908 |
+| TukeyFractionalRadius | 5.41 | 2249192 |
+| TukeyFractionalRadiusTransfer | 8.39 | 2336208 |
+| TukeyFractionalMarked | 3.10 | 2197904 |
+| TukeyFractionalLocation | 3.57 | 2234220 |
+| TukeyFixedEndpointShape | 5.57 | 2304000 |
+| TukeyCriticalShapeJoint | 7.06 | 2269352 |
+| TukeyJumpVariation | 5.67 | 2302036 |
+| BhattFreeUniformFace | 5.13 | 2114584 |
+| DoubleParetoBoundaryContrast | 5.85 | 2084004 |
+| HalfTMovingEndpoint | 2.62 | 2076320 |
+
+Final integrated check (only the thirteen new imports temporarily appended):
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed**: 11262 jobs, status 0, 233.02 s wall,
+1997740 KiB peak RSS. The umbrella was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+All thirteen modules are under 1500 lines and contain no proof escapes.
+No Mathlib rebuild, cache update, coverage edit, board edit or commit
+was performed. The remaining obligations named in the ledger are
+unproved, not assumed as auxiliary hypotheses of the closed row.
