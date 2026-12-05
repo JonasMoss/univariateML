@@ -2001,3 +2001,279 @@ The temporary imports were removed and the root file compared
 byte-for-byte with its original copy; `git diff --exit-code
 dev/lean/Asymptotics.lean` passed. No prohibited proof placeholders
 in the new modules; no commit, board edit or coverage CSV edit.
+
+## Fifth continuation (2026-12-05): NIG completed
+
+All three remaining NIG regular rows are now closed, with no conditional
+family-specific proof obligations. This completes the requested regular
+NIG scope. The parameter order is precisely the dossier's
+(alpha, beta, delta, mu); the full feasible domain is
+delta > 0 and |beta| < alpha. The model law is the normalized
+density already proved in the previous checkpoint, not an asymptotic
+surrogate or a modified fit domain.
+
+### Full theorem and held rows
+
+The following statements are from `Asymptotics/Families/NIGRegular.lean`,
+namespace `Asymptotics.NIGDistinctEscape`.
+
+```lean
+theorem mle_limit {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hmax : MaximizesInProbability sample logDensity regularDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem beta_mu_held_mle_limit {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 2)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates alphaDelta) p
+        (Held.freeTruth alphaDelta p) z))
+      (Held.point (Held.includeCoordinates alphaDelta) (LocalDensity.interior regularDensity p hp)
+        (Held.freeTruth alphaDelta p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth alphaDelta p) ∧
+      Efficient P m.estimate (Held.freeTruth alphaDelta p)
+        ((information p).submatrix alphaDelta alphaDelta)
+
+theorem mu_held_mle_limit {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin 3)))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates alphaBetaDelta) p
+        (Held.freeTruth alphaBetaDelta p) z))
+      (Held.point (Held.includeCoordinates alphaBetaDelta) (LocalDensity.interior regularDensity p hp)
+        (Held.freeTruth alphaBetaDelta p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth alphaBetaDelta p) ∧
+      Efficient P m.estimate (Held.freeTruth alphaBetaDelta p)
+        ((information p).submatrix alphaBetaDelta alphaBetaDelta)
+```
+
+Here `V = EuclideanSpace ℝ (Fin 4)`.
+`alphaDelta` embeds indices (0,2), and `alphaBetaDelta` embeds
+indices (0,1,2). The generic `held_mle_limit` holds for any
+injective coordinate selection. `Efficient` asserts positive definite
+information and the root-n limit with inverse-information covariance.
+
+The exact-maximizer results are also strengthened to actual
+near-maximizer theorems in `NIGNear.lean`:
+
+```lean
+theorem near_mle_limit {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : NearLocal.NearMaximizes sample logDensity regularDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+
+theorem held_near_mle_limit {k : ℕ} {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (e : Fin k ↪ Fin 4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hm : NearLocal.NearMaximizes sample
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.point (Held.includeCoordinates e) (LocalDensity.interior regularDensity p hp)
+        (Held.freeTruth e p)).domain m) :
+    Consistent P m.estimate (Held.freeTruth e p) ∧
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
+```
+
+The named specializations are `beta_mu_held_near_mle_limit` and
+`mu_held_near_mle_limit`. The near-maximizer assumption is
+feasibility and total log-likelihood loss o_P(1) in the fixed
+positive tolerance-event sense. It is not merely consistency
+of the objective per observation.
+
+### Uniform strict separation, confinement, and compact Wald
+
+`NIGFaceSeparation.lean` finishes the fourth continuation's
+compactification. The following reductions are unconditional.
+
+* A competitive escaping sequence on a distinct four-observation block
+  has a continuous trace which is different from the interior truth:
+  `separated_law_trace`. The normal face has a strictly negative
+  quadratic log-tail rate, whereas the NIG truth has finite linear
+  log-tail rate. A positive-shape closed-cone face has |beta|=alpha,
+  contradicting the interior truth's two strictly positive linear
+  tail rates. This reuses the tail identity of
+  `UnivariateML.Family.NIG3Identification`. The zero-shape closed
+  cone is Cauchy, with zero linear log-tail rate; it too is distinct.
+  The translated/reflected inverse-Gaussian face vanishes at its
+  endpoint, while every interior truth is strictly positive there.
+  The half/third-mass traces are impossible for four distinct
+  observations by the existing multiplicity argument.
+* Every compactified point other than the embedded truth has a
+  continuous different subprobability upper trace
+  (`competitor_upper_trace`). The inaccessible/vanishing case is
+  represented by the zero function. At finite feasible coordinates,
+  continuity gives the actual density and the existing two-tail/center
+  identification theorem excludes equality with the truth. At
+  escaping coordinates, the rational trace uniqueness from the
+  preceding checkpoint supplies pointwise neighborhood upper control
+  simultaneously in the same compactification.
+* Strict expected separation holds even if the trace density f has
+  zeros or missing mass. For true density d, put r = sqrt(f/d).
+  The integral of d(r−1)^2 is strictly positive by continuity,
+  nonnegativity and f ≠ d; mass(f) ≤ 1 and mass(d)=1 give
+  E_d r < 1. Thus the integrable function
+  g = log d + 2r − 2 satisfies f ≤ exp(g) everywhere and
+  E_d g < E_d log d. This is a Hellinger/Gibbs upper-bound argument,
+  avoiding taking a finite real logarithm of zero
+  (`subprobability_log_floor`).
+* Sum g over the four positions. The product-trace upper bound gives
+  the required pointwise upper limit for the block log likelihood
+  (using an exponential tolerance); its expectation is four times
+  the strict scalar gap. The previous checkpoint's
+  `nig_integrable_block_envelope` dominates the neighborhood log
+  suprema. The generic `exists_integrable_neighborhood_envelope`
+  supplies a measurable integrable strict-gap envelope using the
+  floor and shrinking neighborhoods. Distinctness of the random
+  four-block is proved almost surely.
+* The full `nig_blockWald` and `nig_consistent` theorems follow.
+  The complement of a truth neighborhood in the compact product
+  of extended-real parameter and rational-density coordinates has
+  a finite subcover. Applying `excludes_of_block_envelope_block_truth`
+  and `excludes_finite` gives uniform strict mean-likelihood
+  separation away from every truth ball. The same construction is
+  transferred to the reported Euclidean coordinates in
+  `NIGRegular.lean`.
+
+The reported-coordinate confinement theorem is:
+
+```lean
+theorem excludes_away {p : V} (hp : p∈regularDomain)
+    (sample : IIDSample P (law p)) (ε : ℝ) (hε : 0<ε) :
+    ∃ δ>0, Excludes P (meanGap sample logDensity p) {q | q∈regularDomain ∧ ε≤dist q p} δ
+```
+
+In particular this is full-domain exclusion, not a restriction
+to an arbitrary compact parameter box. The held theorem uses
+the generic isometric affine slice result with K equal to the
+whole domain and this uniform exclusion for its separation
+condition. Near-fit consistency uses the same margin and only
+requires the normalized gap to be at most 1/n with probability
+tending to one.
+
+### Local proof and information
+
+`NIGBesselLocal.lean` differentiates the existing Laplace
+representation S(z)=z exp(z) K1(z):
+
+```text
+S(z) = integral_{u>0} exp(-u) sqrt(u(u+2z)) du
+S'(z) = integral_{u>0} exp(-u) u/sqrt(u(u+2z)) du
+S''(z) = -integral_{u>0} exp(-u) u²/(sqrt(u(u+2z)))³ du
+```
+
+The second differentiation is justified on a neighborhood
+bounded away from zero by a multiple of exp(-u).
+For z>0, S≥1, 0<S'/S≤1/(2z), and |S''|≤1/(2z).
+Consequently for R=S'/S,
+
+```text
+R' = S''/S - R²,   |R'| ≤ 1/(2z) + (1/(2z))².
+```
+
+`NIGScore.lean` proves the exact log derivative in reported
+coordinates. Let y=x−mu, Q=sqrt(delta²+y²),
+G=sqrt(alpha²−beta²), and K=alpha*(R(alpha Q)−1)−2/Q.
+The score is
+
+```text
+s_alpha = Q*(R(alpha Q)−1) + delta*alpha/G
+s_beta  = y − delta*beta/G
+s_delta = 1/delta + (delta/Q)*K + G
+s_mu    = −(y/Q)*K − beta.
+```
+
+The joint log density is C² on the feasible chart, by reuse of the
+existence library's analytic log-kernel lemma. The Hessian is the
+actual derivative of the reported score (joint derivative
+restricted to the parameter directions). A first-order jet bound
+on each score coordinate proves that on every compact subset of
+the feasible chart, both score and Hessian norms are bounded by
+C(1+|x|)^N for finite C and natural N. This combines compact
+coefficient bounds with Q≥delta, |y|≤Q≤delta+|y|, the norm bound
+on its derivative, and the Bessel ratio and derivative bounds
+above. No third derivative or numerical Bessel approximation is
+used. The previous checkpoint's exponential truth bound implies
+integrability of all the required powers.
+
+For differentiation of the normalizer, `NIGRegular.lean` supplies
+a common dominating reference density for each small parameter
+ball. A compact feasible set has uniformly positive
+c=min(alpha−|beta|) and a uniform density upper bound
+C exp(−c|x|). The reference is NIG(c/2,0,1,0); its density is
+bounded below by exp(−c|x|/2)/(pi(1+x²)). Their ratio is uniformly
+bounded since (1+x²) exp(−c|x|/2) is bounded. The
+`LocalDensity.RegularDensity` structure is therefore fully
+instantiated: dominated differentiation of the normalization
+gives the centered score and negative expected Hessian equal
+to the score covariance.
+
+Rank is proved without a determinant. Suppose a linear
+combination of the four scores is constant. The odd difference
+about mu, at mu±t, gives v_beta = (K/Q)v_mu. As t→infinity,
+Q→infinity and K→−alpha, hence v_beta=0. The strict bound K<0
+then gives v_mu=0. Divide the remaining even identity by Q and
+take the right-tail limit: R(alpha Q)→0, so v_alpha=0.
+The delta score tends to 1/delta+G but differs from this at
+the center because K<0 and delta/Q>0. Hence v_delta=0.
+This proves score independence modulo constants
+(`reportedScore_independent`).
+
+The information matrix is the actual reported-coordinate
+covariance I_ij=Cov_p(s_i(X),s_j(X)). It is positive definite
+by the preceding argument; `scoreMoments` and `mean_hessian`
+are unconditional. The local likelihood theorem applies the
+inverse-information score CLT and uniform Hessian LLN to
+consistent maximizers. The near-fit route uses the same
+Hessian LLN and `NearLocal.efficient_near`, with normalized
+fitted score o_P(1) from total likelihood loss o_P(1).
+Information for held rows is the corresponding principal
+submatrix, not a submatrix of the inverse. No closed form
+for the Bessel covariance integrals or numerical covariance
+implementation is asserted.
+
+### Coverage ledger (fifth continuation)
+
+| family | regime | point | status |
+| --- | --- | --- | --- |
+| nig | all free | interior | closed (exact and near) |
+| nig | beta+mu | interior | closed (exact and near) |
+| nig | mu | interior | closed (exact and near) |
+
+Three new closed rows, **47 cumulative** on TASK-665.
+The preceding fatigue and bnbinom obstruction findings remain
+unchanged. No change to the coverage CSV, existence library,
+or existing Lean modules.
+
+### Checks (fifth continuation)
+
+Standalone checks, wall seconds / peak RSS KiB (last successful):
+
+| module | seconds | peak RSS KiB |
+| --- | ---: | ---: |
+| NIGFaceSeparation | 5.00 | 1,994,924 |
+| NIGBesselLocal | 4.45 | 1,953,948 |
+| NIGScore | 5.94 | 1,838,316 |
+| NIGRegular | 4.59 | 2,023,244 |
+| NIGNear | 3.36 | 1,702,852 |
+
+Final aggregate check with all five new modules temporarily imported:
+
+```text
+✔ [9710/9712] Built Asymptotics (1.6s)
+Build completed successfully (9712 jobs).
+elapsed 10.82 s; peak RSS 1549976 KiB
+```
+
+All temporary imports removed. The aggregate source was compared
+byte-for-byte with its original and `git diff --exit-code
+dev/lean/Asymptotics.lean` passed. All checks used the prescribed
+CPU wrapper, nice value and LEAN_NUM_THREADS=1, with one Lean
+process at a time. No prohibited proof placeholders in the new
+modules. No commit or board edit.
+
+A transitive proof-axiom audit (temporary `#print axioms` file,
+9.25 s / 3,993,600 KiB) checked all six exact/near limit
+specializations and `excludes_away`. Every declaration depends
+only on `propext`, `Classical.choice` and `Quot.sound`; none
+depends on `sorryAx`. The aggregate emitted pre-existing
+placeholder warnings in unrelated RelativeScoreLLN and
+TwoPieceStudent modules; those are not dependencies of the
+new NIG theorem proofs and were not edited.
