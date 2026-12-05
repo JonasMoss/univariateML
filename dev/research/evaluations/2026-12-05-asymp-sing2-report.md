@@ -690,6 +690,174 @@ warnings but no errors. The temporary imports were removed; the mandated
 A forbidden-placeholder scan of the new files returned no matches.
 No Mathlib rebuild, C++/R/JS build, commit, push or board edit.
 
+## Continuation: additional checked results
+
+Seven further modules extend the first pass. They remove several specific consistency and feasibility gaps but do not establish the remaining full MLE limits. The ledger counts therefore do not increase. The statements below are copied from the new files (proof bodies omitted).
+
+### Hypergeometric binomial face: recovered parameters and mesh
+
+`Asymptotics.HyperFaceRecoveryChart`. The first three cells yield two normalized adjacent odds. The inverse map is rational and differentiable at (inverse population, marked fraction) = (0,p). This transports the existing root-n cell tightness to both physical chart coordinates for a fixed smaller margin d≥2; d=1 remains the previously proved binary law result. No Fisher projection limit is asserted.
+
+```lean
+theorem recovered_chart_rate {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {d : ℕ} (hd : 2≤d) (p : I) (hp : (p:ℝ)∈Ioo 0 1)
+    (s : IIDSample P (binomial d p)) (D : Set (ProbabilityMeasure ℕ))
+    (ht : (⟨binomial d p,inferInstance⟩:ProbabilityMeasure ℕ)∈D)
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ)
+    (hm : Tendsto (fun n ↦ P {w | ¬ IsMaxOn
+      (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w)) D (fit n w)}) atTop (𝓝 0)) :
+    let z := fun n w ↦ cellOdds d ((fit n w:Measure ℕ).real {0},
+      (fit n w:Measure ℕ).real {1},(fit n w:Measure ℕ).real {2})
+    BoundedInProbability P (rootNError (fun n w ↦ invPopulation d (z n w).1 (z n w).2) 0) ∧
+    BoundedInProbability P (rootNError (fun n w ↦ markedFraction d (z n w).1 (z n w).2) (p:ℝ))
+
+theorem physical_recovery {K N d : ℕ} (hd : 2≤d) (hK : 2≤K)
+    (hN : K+d≤N) :
+    let z := cellOdds d (UnivariateML.Hypergeometric.mass K N d 0,
+      UnivariateML.Hypergeometric.mass K N d 1,UnivariateML.Hypergeometric.mass K N d 2)
+    invPopulation d z.1 z.2=(N:ℝ)⁻¹ ∧ markedFraction d z.1 z.2=(K:ℝ)/N
+
+```
+
+### Hypergeometric binomial face: exclusion of wrong margins
+
+`Asymptotics.HyperBinomialMarginRecovery`. The next cell above the true support has a uniformly positive lower bound if both margins exceed d and cells 0,1,d are near the truth. Smaller margins or shifted support miss a positive true cell. Normalization turns leakage into a finite-support gap; the uniform finite-cell likelihood theorem excludes every wrong finite margin simultaneously, almost surely eventually. Other closure components still need separate exclusion.
+
+```lean
+theorem larger_margin_leakage {K N D d : ℕ} (hK : d<K) (hD : d<D)
+    (hN : K+D≤N) :
+    let M := UnivariateML.Hypergeometric.mass K N D
+    M d*(M 1/M 0)/((d:ℝ)+1)^4 ≤ M (d+1)
+
+theorem wrong_margin_gap (d : ℕ) (hd : 0<d) (p : I) (hp : (p:ℝ)∈Ioo 0 1) :
+    ∃ ε>0, ∀ N (K D : Fin (N+1)), min K.val D.val≠d →
+      ∃ j≤d, ε≤|((HypergeometricCells.law N K D:ProbabilityMeasure ℕ):Measure ℕ).real {j}-
+        (binomial d p).real {j}|
+
+theorem wrong_margin_excluded {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (d : ℕ) (hd : 0<d) (p : I) (hp : (p:ℝ)∈Ioo 0 1)
+    (s : IIDSample P (binomial d p)) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ N (K D : Fin (N+1)), min K.val D.val≠d →
+      Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w) (HypergeometricCells.law N K D) <
+      Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w)
+        (⟨binomial d p,inferInstance⟩ : ProbabilityMeasure ℕ)
+
+```
+
+### Hypergeometric binomial face: rational lattice correction
+
+`Asymptotics.HyperRationalMesh`. At rational p=m/q and finite N,K, the scaled chart (u,v)=(sqrt(n)(K/N−p),sqrt(n)/N) satisfies q u=j v for an integer j. At v>0 these rays are discrete, not a filled halfplane. At v=0 the closed ray set includes the horizontal axis. Thus an unrestricted continuous halfplane Chernoff projection is not justified at rational p. A lattice-specific feasible-set convergence and argmax theorem, with separate irrational and held cases, remains necessary.
+
+```lean
+theorem raySet_closed (q : ℕ) : IsClosed (raySet q)
+
+theorem raySet_not_convex {q : ℕ} (hq : 0<q) : ¬ Convex ℝ (raySet q)
+
+```
+
+### Poisson corners of beta-negative-binomial and hypergeometric
+
+`Asymptotics.PoissonCornerCellConsistency`. This uses normalized masses and finite truncations of Poisson truth in the existing uniform separation theorem. Consequently every fixed cell of a competitive sequence is consistent. Ratios of positive cells recover the first normalized odds; nonnegative reciprocal labels cannot cancel, giving convergence of their sum to zero. The beta-negative-binomial specialization uses the actual normalized mass. Hyper uses a correctly charted normalized array (the chart hypotheses must be discharged for an unrestricted fit including zero cells and closure components). These are consistency results, not rate results. The infinite-support local remainder, information and joint limit remain open.
+
+```lean
+theorem bnbinom_finite_consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (r : ℝ≥0) (hr : 0<r)
+    (s : IIDSample P (poissonMeasure r)) (fit : ℕ→Ω→BNBinomOrdered.Parameter)
+    (hdom : ∀ n w, fit n w∈BNBinomOrdered.domain)
+    (hfit : Tendsto (fun n ↦ P {w | (∏ i∈Finset.range n,BNBinomOrdered.mass (fit n w) (s.obs i w)) <
+      ∏ i∈Finset.range n,(poissonMeasure r).real {s.obs i w}}) atTop (𝓝 0)) :
+    Consistent P (fun n w ↦ (fit n w).1*(fit n w).2.2/
+      ((fit n w).2.1+(fit n w).1+(fit n w).2.2)) (r:ℝ) ∧
+    Consistent P (fun n w ↦ (fit n w).1⁻¹+(fit n w).2.2⁻¹) 0
+
+theorem hyper_chart_consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (r : ℝ≥0) (hr : 0<r)
+    (s : IIDSample P (poissonMeasure r)) (fit : ℕ→Ω→ℕ→ℝ)
+    (hnorm : ∀ n w, (∀ k,0≤fit n w k) ∧ HasSum (fit n w) 1)
+    (hfit : Tendsto (fun n ↦ P {w | (∏ i∈Finset.range n,fit n w (s.obs i w)) <
+      ∏ i∈Finset.range n,(poissonMeasure r).real {s.obs i w}}) atTop (𝓝 0))
+    (m u v : ℕ→Ω→ℝ)
+    (hchart : ∀ n w, 0<m n w ∧ u n w∈Icc 0 1 ∧ v n w∈Icc 0 1 ∧
+      fit n w 1/fit n w 0=m n w ∧
+      2*fit n w 2/fit n w 1=HyperLargePopulationChart.poissonStep (m n w) (u n w) (v n w) 1) :
+    Consistent P m (r:ℝ) ∧ Consistent P (fun n w ↦ u n w+v n w) 0
+
+```
+
+### Huber normal and Laplace endpoints
+
+`Asymptotics.HuberEndpointConsistency`. The compact shape closure uses chart coordinate 0 for the standardized Laplace and 1 for the normal endpoint. The normalized chart law is continuous and identifiable at each endpoint, including unknown location and scale. Uniform interval/absolute-moment bounds exclude collapsing or diverging scales and locations; on compact subsets a square-root likelihood-ratio separation gives positive uniform expected contrast. This proves global consistency for maximizers in probability in the closure, with no assumed localization. The two moving tail/window experiments and their coupling to the nuisance scores still lack uniform sample expansions and a limit law.
+
+```lean
+theorem endpoint_consistent {p : V} (hp : p∈chartDomain) (hface : p 2=0∨p 2=1)
+    (sample : IIDSample P (chartLaw p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample chartLog chartDomain m) :
+    Consistent P m.estimate p
+
+```
+
+### Tukey lambda uniform representations
+
+`Asymptotics.TukeyUniformShapeScore`. For fixed physical endpoints m±h, the lambda=1 representation has score −1−(log u+log(1−u))/2. The integral of this score vanishes and its square is integrable with positive integral. This removes the interior-shape score calculation but not support endpoint consistency, the mixed-scale likelihood process, or competition with the lambda=2 representation. No global result for either regime.
+
+```lean
+theorem reported_fixed_endpoint_score {u h m : ℝ} (hu : u∈Ioo (0:ℝ) 1) (hh : 0<h) :
+    HasDerivAt (fun l : ℝ ↦ interiorLogDensity l m (h*l) (m+h*(2*u-1)))
+      (shapeScore u) 1
+
+theorem score_centered : (∫ u in (0:ℝ)..1, shapeScore u)=0
+
+theorem score_square_integrable : IntervalIntegrable (fun u ↦ (shapeScore u)^2) volume 0 1
+
+theorem score_information_pos : 0<(∫ u in (0:ℝ)..1,(shapeScore u)^2)
+
+```
+
+### NIG normal triangle: exact inverse chart
+
+`Asymptotics.NIGNormalChartInverse`. The moment chart is onto for arbitrary center, positive variance and A arbitrary, B positive. Held location and held tilt equations are sufficient as well as necessary, and the all-free scaled (A,A²+B) cone axis can be approached at fixed center and variance. This resolves local attainability, not the uniform Bessel density expansion, global localization, or joint Gaussian projection. No change in status for the three normal rows or the inverse-Gaussian face.
+
+```lean
+theorem moment_chart_onto (c v a b : ℝ) (hv : 0<v) (hb : 0<b) :
+    ∃ α β δ γ μ : ℝ, 0<α ∧ 0<δ ∧ 0<γ ∧ α^2=β^2+γ^2 ∧
+      variance α δ γ=v ∧ center β δ γ μ=c ∧
+      A α β δ γ=a ∧ B α δ γ=b
+
+theorem held_location_chart_onto (c v a b μ : ℝ) (hv : 0<v) (hb : 0<b)
+    (h : (c-μ)*(a^2+b)=sqrt v*a) :
+    ∃ α β δ γ : ℝ, 0<α ∧ 0<δ ∧ 0<γ ∧ α^2=β^2+γ^2 ∧
+      variance α δ γ=v ∧ NIGNormalConeChart.center β δ γ μ=c ∧
+      A α β δ γ=a ∧ B α δ γ=b
+
+theorem doubly_held_chart_onto (c v a b β μ : ℝ) (hv : 0<v) (hb : 0<b)
+    (hA : a=β*sqrt v*b) (hM : (c-μ)*(a^2+b)=sqrt v*a) :
+    ∃ α δ γ : ℝ, 0<α ∧ 0<δ ∧ 0<γ ∧ α^2=β^2+γ^2 ∧
+      variance α δ γ=v ∧ NIGNormalConeChart.center β δ γ μ=c ∧
+      A α β δ γ=a ∧ B α δ γ=b
+
+theorem scaled_axis_accessible (c v a s : ℝ) (hv : 0<v) (hs : 0<s) :
+    ∃ α β δ γ μ : ℝ, 0<α ∧ 0<δ ∧ 0<γ ∧ α^2=β^2+γ^2 ∧
+      variance α δ γ=v ∧ center β δ γ μ=c ∧
+      s*A α β δ γ=a ∧ s*((A α β δ γ)^2+B α δ γ)=(a^2+1)/s
+
+```
+
+### Continuation validation
+
+All seven modules passed individually, sequentially, through `/tmp/umvl-cpu/run4` with `LEAN_NUM_THREADS=1`. GNU time final successful runs:
+
+| Module | Wall seconds | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| HyperFaceRecoveryChart | 04.74 | 2159552 | 0 |
+| HyperRationalMesh | 02.83 | 2091836 | 0 |
+| PoissonCornerCellConsistency | 05.54 | 1897920 | 0 |
+| HuberEndpointConsistency | 08.87 | 1947892 | 0 |
+| TukeyUniformShapeScore | 02.97 | 2145840 | 0 |
+| NIGNormalChartInverse | 02.76 | 1844984 | 0 |
+| HyperBinomialMarginRecovery | 05.92 | 2130556 | 0 |
+
+Final aggregate: temporary imports for all seven modules, `lake build Asymptotics` through `run4`: **10,482 jobs, exit 0**, 35.06 s wall, 52.69 s user, 6.41 s system, 1,814,840 KiB peak RSS. Temporary root imports restored; `git diff --exit-code dev/lean/Asymptotics.lean` returned zero. No Mathlib rebuild or board/git writes.
+
 ## Coverage ledger
 
 Status counts: 1 lean, 2 incompatible, 3 rate, 25 open. The three rate rows have a proved law-coordinate marginal rate; no claim about the complete reported-coordinate argmax. The unit-shape restricted theorem and the compatibility/local algebra results do not qualify as closed rows.
@@ -701,7 +869,7 @@ Status counts: 1 lean, 2 incompatible, 3 rate, 25 open. The three rate rows have
 | bhatt | mu+sigma | a=0 normal member | open | BhattNormalConsistency.held_consistent (consistency only) |
 | bhatt | sigma | a=0 normal member | open | BhattNormalConsistency.held_consistent (consistency only) |
 | bnbinom | all free | size=beta | open | existing BNBinomOrdered.consistent; quotient expansion missing |
-| bnbinom | all free | pois [atlas limit 2] | open | BNBinomPoissonCorner.step_rank (only local algebra) |
+| bnbinom | all free | pois [atlas limit 2] | open | PoissonCornerCellConsistency.bnbinom_finite_consistent (consistency only) |
 | bnbinom | alpha | size=beta | open | existing BNBinomOrdered.consistent; quotient expansion missing |
 | emg | all free | norm [atlas limit 1] | open | — |
 | expweibull | all free | invweibull [atlas limit 4] | open | existing ExpWeibullInverseFace.scoreMoments; consistency and expansion missing |
@@ -711,19 +879,19 @@ Status counts: 1 lean, 2 incompatible, 3 rate, 25 open. The three rate rows have
 | genbeta | scale | lgamma [atlas limit 2] | open | GenBetaUnitShapeLimit.quotient_limit (q=1 held submodel only) |
 | genbeta | scale+shape2 | lgamma [atlas limit 2] | open | GenBetaUnitShapeLimit.quotient_limit (q=1 held submodel only) |
 | gev | mu | held-minimum half tie [atlas limit 1] | incompatible | Sing2Incompatible.gev_no_held_contact |
-| huber | all free | norm [atlas limit 2] | open | HuberNormalTailWindow.tail_bounds (not MLE rate) |
-| huber | all free | laplace [atlas limit 3] | open | existing HuberLaplaceWindow.weighted_window_bounds (not MLE rate) |
-| hyper | all free | binomial large population face | rate | FiniteSupportCompetitiveRate.binomial_cell_tight; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
-| hyper | all free | Poisson jointly growing designs | open | HyperLargePopulationChart.poissonStep_direction (only local algebra) |
-| hyper | k | binomial large population face | rate | FiniteSupportCompetitiveRate.binomial_cell_tight; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
-| hyper | m | binomial large population face | rate | FiniteSupportCompetitiveRate.binomial_cell_tight; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
+| huber | all free | norm [atlas limit 2] | open | HuberEndpointConsistency.endpoint_consistent; HuberNormalTailWindow.tail_bounds (no MLE rate) |
+| huber | all free | laplace [atlas limit 3] | open | HuberEndpointConsistency.endpoint_consistent; existing HuberLaplaceWindow.weighted_window_bounds (no MLE rate) |
+| hyper | all free | binomial large population face | rate | HyperFaceRecoveryChart.recovered_chart_rate; HyperBinomialMarginRecovery.wrong_margin_excluded; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
+| hyper | all free | Poisson jointly growing designs | open | PoissonCornerCellConsistency.hyper_chart_consistent (chart consistency only) |
+| hyper | k | binomial large population face | rate | HyperFaceRecoveryChart.recovered_chart_rate; HyperBinomialMarginRecovery.wrong_margin_excluded; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
+| hyper | m | binomial large population face | rate | HyperFaceRecoveryChart.recovered_chart_rate; HyperBinomialMarginRecovery.wrong_margin_excluded; HyperBinaryFaceLimit.binary_mle_limit (binary subcase) |
 | lst | mu | df=1 fitter restriction (Cauchy) | lean | LstCauchyHeldMu.mle_limit (corrected regular limit) |
 | nhyper | all free | shifted negative-binomial large population face | open | HyperLargePopulationChart.stoppedOdds_rank (only local algebra) |
 | nhyper | r | shifted negative-binomial large population face | open | HyperLargePopulationChart.stoppedOdds_rank (only local algebra) |
-| nig | all free | norm [atlas limit 2] | open | — |
+| nig | all free | norm [atlas limit 2] | open | NIGNormalChartInverse.moment_chart_onto (local geometry) |
 | nig | all free | translated or reflected inverse Gaussian [atlas limit 3] | open | — |
-| nig | beta+mu | normal with held tilt and location [atlas limit 5] | open | NIGHeldNormalCompatibility.held_normal_center (necessary compatibility) |
+| nig | beta+mu | normal with held tilt and location [atlas limit 5] | open | NIGNormalChartInverse.doubly_held_chart_onto (compatibility and feasibility) |
 | nig | beta+mu | oriented Levy rate-zero corner | incompatible | Sing2Incompatible.held_tilt_no_levy |
-| nig | mu | norm [atlas limit 4] | open | NIGHeldNormalCompatibility.held_mu_shape_ratio (necessary geometry) |
-| tlambda | all free | lambda=1 or 2 (uniform representations) | open | — |
-| tlambda | mu | lambda=1 or 2 (uniform representations) | open | — |
+| nig | mu | norm [atlas limit 4] | open | NIGNormalChartInverse.held_location_chart_onto (compatibility and feasibility) |
+| tlambda | all free | lambda=1 or 2 (uniform representations) | open | TukeyUniformShapeScore.reported_fixed_endpoint_score (local score only at 1) |
+| tlambda | mu | lambda=1 or 2 (uniform representations) | open | TukeyUniformShapeScore.reported_fixed_endpoint_score (local score only at 1) |
