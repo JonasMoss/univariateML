@@ -496,3 +496,339 @@ The temporary umbrella imports were removed after the build.
 Both the requested umbrella diff check and the full tracked-file
 diff check passed. Only the 21 new modules and this report remain
 untracked. No commit or board edit was made.
+
+## Continuation after the checkpoint (merged master c71151a7)
+
+The first-pass validation above describes the checkpoint 387ce780.
+The subsequent master merge added positive-shape SGED confinement
+and several regular/subunit modules that overlap the checkpoint's
+positive-shape observations. The continuation reuses the shared
+SgedSubunitConsistency and SgedSubunitConfine rather than defining
+the same theorems twice. The checkpoint's strict **full-parameter**
+identifiability/expected log-likelihood separation is now reused
+from SgedFixedShapeConsistency (joint_integral_logDensity_lt),
+distinct from the master's fixed-translation separation.
+
+The continuation's additional confinement route is the full
+fixed-shape kernel domain: total width collapse, total width
+divergence, unbounded join, and both individual side-width
+collapses. It uses the pre-existing fixed_confines theorem (two
+separated positive-mass sets at small total width, constant peak
+at large width, fixed-interval negative-loss envelope at large
+join, and tail indicators for individual collapsing sides).
+The full positive-shape strict KL separation and continuity
+on this compact set yield consistency of all estimators
+competitive with the truth, even when restricted to an arbitrary
+held subset of the actual reported chart. The positive chart
+inverse and continuity are proved directly; no shape-at-least-one
+hypothesis is used.
+
+The subcritical magnification proof uses the exact scaling of both
+contrasts under the same integration variable, and dominated
+convergence against the continuous true density at the join.
+The limiting covariance has the fractional Brownian form from
+polarization of the exact translation-invariant Lebesgue
+squared-norm scaling; no Gaussian-process limit is implied by
+this deterministic statement alone.
+
+For the critical coefficient, the bulk secant lower bound
+is sharpened to the derivative coefficient by taking the bulk
+window to start at Kh (K arbitrarily large), while keeping the
+near-join and distant contributions of order h². The positive
+side log integral has coefficient f(m)/4. Reflection proves
+the negative side result and the cross product, supported only
+on the crossing window, contributes O(h²). This sharpens the
+checkpoint's logarithmic comparison to an exact equivalent,
+including translated centers at distance order h.
+
+## Continuation results: local experiments and limits
+
+The critical exact equivalent is
+\(E(\Delta_s-\Delta_t)^2/(h^2\log(1/h))\to
+ (a^2+b^2)f(m)(s-t)^2/4\).
+Here \(a,b\) are the left and right inverse widths to the power ν.
+Since \(nh_n^2\log(1/h_n)\to1/2\) at
+\(h_n=1/\sqrt{n\log n}\), the LAN information is
+\(J=(a^2+b^2)f(m)/8\). In GED they are equal to σ-kernel-width
+to the power −ν. In SGED they are the actual side widths to the
+power −ν. The Gaussian MLE variance is \(1/J\) in the fast
+coordinate. This is finite *rescaled* information, not the
+classical infinite location Fisher information.
+
+The likelihood normalization identity and a uniform small-contrast
+bound give the limiting drift −Jt²/2. Triangular-array Lindeberg
+for the bounded vanishing contrasts gives the scalar Gaussian
+limit. Polarization gives a rank-one centered covariance limit;
+the residual from t times the unit-index contrast tends to zero
+in L², and the local second-moment modulus plus chaining and finite
+nets upgrades this to a uniform remainder on compact intervals.
+The deterministic drift is uniform there too. A quadratic
+argmax comparison uses the already-proved tightness of the actual
+maximizer, comparison at the random quadratic maximizer, and the
+strict quadratic gap. This establishes the location MLE limit
+without requiring a score equation or excluding data knots.
+
+For the subcritical local experiment, the positive constant is the
+Lebesgue squared norm of the unit displacement of the two-piece
+power kernel times the true density at the join. Polarization
+gives covariance proportional to
+\((|s|^{2ν+1}+|t|^{2ν+1}-|s-t|^{2ν+1})/2\).
+The drift is minus half the diagonal. Every finite linear
+projection with strictly positive limiting variance is proved
+Gaussian with the corresponding projected mean and variance.
+These are local log-likelihood results, not a Gaussian MLE claim
+at subcritical shape.
+
+The following statements are copied from the checked Lean modules.
+The namespaces identify the actual family and parameterization.
+
+### CuspCriticalReportedLimit
+
+~~~lean
+theorem location_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.1))
+      atTop (fun z : ℝ ↦ z/locationCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (locationCriticalI p 1).toNNReal)
+~~~
+
+~~~lean
+theorem joint_location_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : MaximizesInProbability sample (fun x q ↦ logDensity x (q.1,q.2,p.2.2)) {q | 0<q.2} m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*((m.estimate n w).1-p.1))
+      atTop (fun z : ℝ ↦ z/locationCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (locationCriticalI p 1).toNNReal)
+~~~
+
+~~~lean
+theorem join_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) univ m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.2.1))
+      atTop (fun z : ℝ ↦ z/joinCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (joinCriticalI p 1).toNNReal)
+~~~
+
+~~~lean
+theorem joint_join_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : MaximizesInProbability sample (scaledCriterion p) {q | 0<q.2} m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*((m.estimate n w).1-p.2.1))
+      atTop (fun z : ℝ ↦ z/joinCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (joinCriticalI p 1).toNNReal)
+~~~
+
+~~~lean
+theorem held_mean_critical_mle_limit {p : V}
+    (hσ : 0<p 1) (hv2 : p 2=1/2) (hξ : 0<p 3)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample
+      (fun x t ↦ logDensity x (WithLp.toLp 2 ![t,p 1,p 2,p 3])) univ m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p 0))
+      atTop (fun z : ℝ ↦ z/SgedSubunit.joinCriticalI (chart p) 1)
+      (fun _ ↦ P) (gaussianReal 0 (SgedSubunit.joinCriticalI (chart p) 1).toNNReal)
+~~~
+
+~~~lean
+theorem fixed_skew_critical_join_limit {p : V} (hσ : 0<p 1) (hv : p 2=1/2)
+    (hξ : 0<p 3) (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : MaximizesInProbability sample
+      (fun x q ↦ logDensity x (WithLp.toLp 2 ![q.1,q.2,p 2,p 3])) {q | 0<q.2} m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*
+      ((m.estimate n w).1-p 0-joinOffset (p 2) (p 3)*((m.estimate n w).2-p 1)))
+      atTop (fun z : ℝ ↦ z/SgedSubunit.joinCriticalI (chart p) 1)
+      (fun _ ↦ P) (gaussianReal 0 (SgedSubunit.joinCriticalI (chart p) 1).toNNReal)
+~~~
+
+
+### CuspSubcriticalFDD
+
+~~~lean
+theorem location_subcritical_finite_projection {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
+    (τ a : ι→ℝ) {I : ℝ} (hI : 0<I)
+    (hIC : I=∑ s,∑ t,a s*a t*locationSubcriticalCov p (τ s) (τ t))
+    (sample : IIDSample P (law p)) :
+    TendstoInDistribution (fun n w ↦ ∑ t,a t*(∑ i ∈ Finset.range n,
+      (logDensity (sample.obs i w) (p.1+subcriticalStep p.2.2 n*τ t,p.2.1,p.2.2)-logDensity (sample.obs i w) p)))
+      atTop (fun z : ℝ ↦ z-(∑ t,a t*locationSubcriticalCov p (τ t) (τ t))/2)
+      (fun _ ↦ P) (gaussianReal 0 I.toNNReal)
+~~~
+
+~~~lean
+theorem join_subcritical_finite_projection {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
+    (τ a : ι→ℝ) {I : ℝ} (hI : 0<I)
+    (hIC : I=∑ s,∑ t,a s*a t*joinSubcriticalCov p (τ s) (τ t))
+    (sample : IIDSample P (law p)) :
+    TendstoInDistribution (fun n w ↦ ∑ t,a t*(∑ i ∈ Finset.range n,
+      (logDensity (sample.obs i w) (p.1,p.2.1+subcriticalStep p.1 n*τ t,p.2.2.1,p.2.2.2)-logDensity (sample.obs i w) p)))
+      atTop (fun z : ℝ ↦ z-(∑ t,a t*joinSubcriticalCov p (τ t) (τ t))/2)
+      (fun _ ↦ P) (gaussianReal 0 I.toNNReal)
+~~~
+
+
+### SgedCuspHeldConsistency
+
+~~~lean
+theorem fixed_shape_held_consistent {p : V} (hp : p ∈ positiveFixedDomain (p 2))
+    {D : Set V} (hD : D ⊆ positiveFixedDomain (p 2)) (hpD : p∈D)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity D m) : Consistent P m.estimate p
+~~~
+
+
+### SgedCuspWidthInformation
+
+~~~lean
+theorem widthScore_moments {p : Parameter} (hp : p∈domain) (left : Bool) :
+    MemLp (widthScore p left) 2 (law p) ∧
+    (∫ x,widthScore p left x ∂law p)=0 ∧
+    (∫ x,widthScore p left x^2 ∂law p)=
+      (p.1+1)/(sideWidth left p*width p)-(width p)⁻¹^2
+~~~
+
+~~~lean
+theorem widthScore_cross {p : Parameter} (hp : p∈domain) :
+    (∫ x,widthScore p true x*widthScore p false x ∂law p)= -(width p)⁻¹^2
+~~~
+
+
+### CuspFamilyOrthogonality
+
+~~~lean
+theorem location_critical_orthogonal {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
+    (S : ℝ→ℝ) (hS : MemLp S 2 (law p)) :
+    Tendsto (fun n : ℕ ↦ ∫ x,|sqrt (n:ℝ)*(logDensity x (p.1+criticalStep n,p.2.1,p.2.2)-logDensity x p)*S x| ∂law p)
+      atTop (𝓝 0)
+~~~
+
+~~~lean
+theorem location_subcritical_orthogonal {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
+    (S : ℝ→ℝ) (hS : MemLp S 2 (law p)) :
+    Tendsto (fun n : ℕ ↦ ∫ x,|sqrt (n:ℝ)*(logDensity x (p.1+subcriticalStep p.2.2 n,p.2.1,p.2.2)-logDensity x p)*S x| ∂law p)
+      atTop (𝓝 0)
+~~~
+
+~~~lean
+theorem join_critical_orthogonal {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (S : ℝ→ℝ) (hS : MemLp S 2 (law p)) :
+    Tendsto (fun n : ℕ ↦ ∫ x,|sqrt (n:ℝ)*(logDensity x (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity x p)*S x| ∂law p)
+      atTop (𝓝 0)
+~~~
+
+~~~lean
+theorem join_subcritical_orthogonal {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
+    (S : ℝ→ℝ) (hS : MemLp S 2 (law p)) :
+    Tendsto (fun n : ℕ ↦ ∫ x,|sqrt (n:ℝ)*(logDensity x (p.1,p.2.1+subcriticalStep p.1 n,p.2.2.1,p.2.2.2)-logDensity x p)*S x| ∂law p)
+      atTop (𝓝 0)
+~~~
+
+
+The width information just stated is in the kernel side-width
+coordinates, with diagonal entries (ν+1)/(B b_i)−1/B² and
+off-diagonal −1/B². It is positive definite: the determinant is
+ν(ν+1)/(B² b_L b_R), since B=b_L+b_R. A common width multiplier
+recovers the finite scalar information already used in the profile
+proofs. The absolute-cross-moment results apply to any fixed L²
+score, in particular the actual width scores, at either cusp scale.
+They establish the requisite cross-moment vanishing, stronger than
+signed covariance convergence, but do not themselves establish a
+joint estimator limit.
+
+## Updated coverage ledger (supersedes the checkpoint table)
+
+- **L**: actual fast MLE Gaussian law, with no free nuisance.
+- **L+N**: fast MLE Gaussian marginal and nuisance Gaussian marginal;
+  joint independence remains unproved.
+- **L*+N**: corrected fast join Gaussian marginal and reported
+  root-n joint limit, but no joint mixed-rate independence theorem.
+- **R+F**: consistency, fast rate and subcritical finite-projection
+  experiment, not the global MLE argmax law.
+- **R+F+N**: same plus nuisance Gaussian marginal.
+- **R*+F+N**: same in corrected SGED fast contrast coordinate.
+- **C**: full held-slice consistency, but no complete rate result.
+- **X**: incompatible fitted truth, not an asymptotic closure.
+
+| Family | Regime | Critical ν=1/2 | Subcritical 0<ν<1/2 |
+|---|---|---|---|
+| ged | all free | X | X |
+| ged | nu | L+N | R+F+N |
+| ged | nu+sd | L | R+F |
+| ged | sd | X | X |
+| sged | all free | X | X |
+| sged | mean | X | X |
+| sged | mean+nu | C | C |
+| sged | mean+nu+sd | C | C |
+| sged | mean+nu+xi | C | C |
+| sged | mean+sd | X | X |
+| sged | mean+xi | X | X |
+| sged | nu | C | C |
+| sged | nu+sd | C | C |
+| sged | nu+sd+xi | L | R+F |
+| sged | nu+xi | L*+N | R*+F+N |
+| sged | sd | X | X |
+| sged | sd+xi | X | X |
+| sged | xi | X | X |
+
+Of 36 rows, 18 are incompatible, two are complete scalar critical
+limit-law closures, two further critical rows have both marginal
+limits (one in a corrected coordinate), four subcritical rows have
+rate-level closures (one in a corrected coordinate), and ten valid
+held-shape rows have consistency only. None of the remaining
+non-scalar rows should be marked as a complete mixed-rate limit.
+
+## Outstanding obligations after continuation
+
+1. The critical common-width nuisance independence needs a joint
+   triangular-array CLT for the unit-index centered contrast and
+   ordinary width score and a joint transfer using both estimator
+   linearizations. The absolute cross-moment vanishing and marginal
+   CLTs are now established, but not this joint theorem.
+2. The subcritical finite projections cover positive variances.
+   Degenerate projections, construction of the full Gaussian process,
+   compact functional weak convergence, a limiting global maximizer
+   and its almost-sure uniqueness are not yet assembled into an
+   argmax theorem. No claim of the subcritical MLE distribution or
+   independence is made.
+3. For SGED with free width ratio or held reported mean the full
+   consistency obstacle is removed. A multidimensional anisotropic
+   modulus and mixed-rate peeling theorem are needed to establish
+   the joint rate. The existing scalar shell proof only compares
+   translations with widths fixed; for free skew the maximizing
+   location need not maximize that fixed-width criterion. On held
+   mean slices the cusp-moving direction can instead be a width
+   direction, and at symmetric skew the mean-held, skew-held
+   scale-only slice is regular. The curved restriction must be
+   treated in its actual reported coordinates. We do not impose
+   unproved mixed-rate localization as a family theorem assumption.
+
+Thus the original target is not fully closed: the remaining items
+are unproved mathematical steps rather than failing Lean checks.
+
+## Continuation validation
+
+The 18 added continuation modules and checkpoint modules were
+integrated transitively, using the master's additional positive-shape
+SGED modules. The only changed previously tracked Lean file is our
+checkpoint compatibility import, SgedPositiveShapeConsistency, now
+re-exporting SgedFixedShapeConsistency to remove duplicate declarations
+introduced by the intervening master merge. The existence library
+was untouched.
+
+Selected measured direct checks:
+
+| Module | Wall seconds | Peak RSS (KiB) |
+|---|---:|---:|
+| CuspCriticalLinearization | 14.59 | 1865856 |
+| CuspCriticalMle | 5.73 | 1912960 |
+
+Final incremental umbrella command, from dev/lean:
+
+    /usr/bin/time -f '%e s %M KB' timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+
+Temporary imports: CuspInfiniteInformation, CuspHellingerUpper,
+SgedCuspHeldConsistency, CuspCriticalReportedLimit, CuspSubcriticalFDD,
+SgedCuspWidthInformation, CuspFamilyOrthogonality.
+
+**Build completed successfully (10280 jobs)**, exit 0,
+10.63 seconds wall time, 1,596,172 KiB maximum RSS. No Mathlib
+rebuild, package update, non-Lean build, commit or board edit.
+The temporary umbrella imports were removed and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
