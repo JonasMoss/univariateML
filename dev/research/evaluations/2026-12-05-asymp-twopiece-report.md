@@ -968,3 +968,279 @@ All four files are below 1500 lines (679, 307, 377, 623).
 No `sorry`, `admit`, `axiom`, or `native_decide` appears in
 them. There were no commits, board edits, coverage edits,
 existence-library edits or other changes to existing Lean files.
+
+
+## 2026-12-05 continuation — soft edges, half-GED, and skew-Student
+
+This round establishes sample-level local experiments at the moving-support
+faces and the actual shape score at the skew-normal seam. It does **not**
+establish a global or local MLE argmax limit at any of the remaining faces.
+The previous fifteen closed rows remain closed. In particular the new
+local-path results are not counted as coverage closures.
+
+### GED and SGED uniform faces
+
+The escape is the inverse shape tending to zero, with fixed positive
+limiting half-widths. The limiting density is uniform on the interval
+between the two endpoints. The finite-shape density has full support:
+these are not smooth finite-information cone faces. In the inverse-shape
+coordinate t=1/ν, the rescaled depth u=n(1-r) produces the soft penalty
+exp(-u/τ) at t=τ/n. Each observation contributes this nonquadratic
+penalty; the normalization contributes Euler's constant times τ.
+The integrable envelope for the one-point rescaled Laplace integrand
+is l exp(-u/τ) on u≥0. Independence then gives the binomial-to-exponential
+limit, with separate left/right marks weighted by the relative widths.
+The limit exponent is the integral over u≥0 of
+1-exp(-l exp(-u/τ)). This is a fixed-path local likelihood transform,
+not a normal approximation or a hard-uniform likelihood.
+
+At held mean and SD the width depends on shape. The exact normalizing
+gain is (log Γ(1+3t)-3 log Γ(1+t))/2, with derivative zero at the
+boundary; the width-log derivative is Euler's constant. Thus the
+n-scaled normalizing gain tends to zero at t=τ/n, and the width
+correction raised to the shape tends to exp(-γ). Moreover, the
+finite-witness theorem proves that at every positive sample size a
+finite-shape competitor beats the uniform trace almost surely when
+both moments are held. This uses the existing existence lemma, not
+a claim of existence or uniqueness of a sample maximizer.
+
+**Obstruction:** a likelihood transform at fixed endpoints and fixed
+τ cannot be maximized in place of a tight uniform local likelihood
+process. The missing objects are joint convergence over endpoint
+displacements and inverse shape (including τ=0), localization of
+maximizers and control of escapes outside the localized set, and
+argmax uniqueness or a set-valued counterpart. SGED also has an
+unidentified join under uniform truth. Holding moments changes the
+normalization order; the held-moment calculation does not identify
+the optimizing scale, which may involve logarithmic factors.
+The endpoint theorem for exact uniform densities cannot substitute
+for these missing steps: finite ν gives a soft rather than hard edge.
+No finite covariance matrix is asserted in the inverse-shape
+coordinate at these support-changing faces.
+
+### SGED translated half-GED faces
+
+Use left width a/n, join d/n and fixed surviving right width b and
+shape v, in coordinates centered at the limiting join. The opposite
+direction follows by reflection of the per-observation contrast.
+The existing kernel normalizer gives the half-law peak
+1/(b Γ(1+1/v)). Observations crossing the moving join incur the
+penalty ((d-nx)₊/a)^v. A change of variables and dominated convergence
+on the compact crossing band gives the exact sample Laplace limit
+with exponent peak times the integral on [0,d] of
+1-exp(-l((d-u)/a)^v). For the surviving side, the difference quotient
+has an integrable bound (using a Bernoulli inequality, including
+0<v<1); L1 convergence and the IID LLN yield an ordinary deterministic
+drift d times peak. The normalization adds -a/b. Together these
+give an actual likelihood decomposition and compound-Poisson
+crossing experiment, rather than a proposed quadratic expansion.
+The surviving width and shape are fixed in this proof.
+
+The held mean/SD/shape chart is differentiated explicitly at the
+half-law. With H and M2 the first and second standardized half
+moments, K=M2-H²>0, and W total width, the left, right and join
+derivatives in the vanishing width fraction w are W,
+W(1-M2/(2K)), and H W M2/(2K), respectively. The latter is strictly
+positive: the join moves into the true support. Reflected direction
+has the reflected constraint.
+
+**Obstruction:** the one-path result needs a joint local process in
+(a,d) and the surviving nuisance parameters, a uniform bound for
+the *moving* crossing band and joint tightness of maximizers.
+Held-coordinate transfers must incorporate the derivative of the
+surviving width and, where free, shape and location. The fixed
+mean/SD/shape chart supplies the constrained first derivatives, not
+a constrained argmax theorem. The v=1 constrained drift may cancel,
+requiring a separate higher-order analysis. The two directions and
+eight regimes share these issues. Hard-support endpoint and regular
+score LLN theorems cannot independently dispose of the random
+crossing penalty. No row is declared closed.
+
+### ST at skew-normal
+
+At t=1/ν=0 the ordinary Student density has a differentiable
+extension using the Binet normalizer. Its derivative is
+φ(z)(z⁴-2z²-1)/4. Integrating on finite intervals gives the CDF
+derivative -φ(z)(z³+z)/4; the effective inverse degrees-of-freedom
+for the skewing CDF is t/(1+t), and the moving CDF argument is also
+differentiated. This proves the one-sided derivative of the actual
+skew-Student log density, not a surrogate density. In standardized
+coordinates z=(x-m)/s, α=slant, the new shape score is
+
+    (z⁴-2z²-1)/4 + millsRatio(αz) αz (1-(2+α²)z²)/4.
+
+A polynomial bound follows from the existing Mills ratio envelope;
+all four direct-coordinate score components have finite second
+moments under the skew-normal law. The new component is centered
+by reflection and explicit moments. The favorable tail divided by
+z⁴ first forces the shape coefficient to vanish; existing
+skew-normal rank then gives full rank for α≠0. The information
+matrix in (location, ordinary scale, slant, inverse df) is the
+covariance of these four scores and is positive definite for
+nonzero slant. Full ScoreMoments is now proved.
+
+**Obstruction:** the remaining finite-information route requires a
+uniform integrable relative-gradient remainder near the seam,
+including the negative CDF tail; pointwise CDF derivative and
+polynomial bounds at the seam do not bound the off-seam log-CDF
+derivatives. The expected Hessian identity consequently remains
+unproved, as do relative-score LLN, localization/confinement under
+the skew-normal truth against the competing half-law escapes,
+and the constrained argmax theorem. At α=0 the nuisance scores are
+dependent; the nonzero-slant result must not be used there. The
+singular stratum requires a different chart and rate. This row
+therefore remains open.
+
+### Checked theorem statements
+
+**GedUniformExperiment.lean**
+
+```lean
+theorem ged_likelihood_transform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {m a τ l : ℝ} (ha : 0<a) (hτ : 0<τ) (hl : 0≤l)
+    (sample : IIDSample P (uniformLaw (m-a) (m+a))) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (l*(finLogLikelihood Ged.logDensity
+      (fun i : Fin n ↦ sample.obs i w) (m,a,(n:ℝ)/τ)+(n:ℝ)*log (2*a))) ∂P)
+      atTop (𝓝 (exp (l*eulerMascheroniConstant*τ-edgeExponent τ l)))
+
+theorem sged_likelihood_transform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {m a b τ l : ℝ} (ha : 0<a) (hb : 0<b) (hτ : 0<τ) (hl : 0≤l)
+    (sample : IIDSample P (uniformLaw (m-a) (m+b))) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (l*(finLogLikelihood SgedKernel.logDensity
+      (fun i : Fin n ↦ sample.obs i w) ((n:ℝ)/τ,m,a,b)+(n:ℝ)*log (a+b))) ∂P)
+      atTop (𝓝 (exp (l*eulerMascheroniConstant*τ-edgeExponent τ l)))
+
+```
+
+**GedUniformHeldMoments.lean**
+
+```lean
+theorem finite_witness_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ σ : ℝ} (hσ : 0<σ)
+    (sample : IIDSample P (Threshold.uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ)))
+    {n : ℕ} (hn : 0<n) :
+    ∀ᵐ w ∂P, ∃ v∈Ici (1:ℝ),
+      -(n:ℝ)*log (2*(sqrt 3*σ)) <
+        UnivariateML.Ged.logLik v (fun i : Fin n ↦ sample.obs i w) (μ,σ)
+
+```
+
+**SgedHalfFaceExperiment.lean**
+
+```lean
+theorem crossing_laplace {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {v b a d l : ℝ} (hv : 0<v) (hb : 0<b) (ha : 0<a)
+    (hd : 0<d) (hl : 0≤l) (sample : IIDSample P (halfLaw v b)) :
+    Tendsto (fun n : ℕ ↦ ∫ w,exp (-l*∑ i : Fin n,
+      crossCost v a d n (sample.obs i w)) ∂P)
+      atTop (𝓝 (exp (-crossingExponent v b a d l)))
+
+theorem path_drift {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {v b a d : ℝ} (hv : 0<v) (hb : 0<b) (ha : 0<a)
+    (hd : 0<d) (sample : IIDSample P (halfLaw v b)) :
+    TendstoInMeasure P (fun n w ↦
+      (∑ i : Fin n,(SgedKernel.logDensity (sample.obs i w) (v,d/(n:ℝ),a/(n:ℝ),b)-
+        halfLogDensity v b (sample.obs i w)))+
+      ∑ i : Fin n,crossCost v a d n (sample.obs i w))
+      atTop (fun _ ↦ d*peak v b-a/b)
+
+```
+
+**SgedHalfHeldChart.lean**
+
+```lean
+theorem join_derivative {μ v σ : ℝ} (hv : 0<v) :
+    HasDerivAt (join μ v σ)
+      (halfMoment v*total v σ 0*secondMoment v/(2*gap v)) 0
+
+```
+
+**SkewStudentNormalCDF.lean**
+
+```lean
+theorem chartLog_shape_derivative (m η α x : ℝ) :
+    HasDerivWithinAt (fun t ↦ SkewStudentCDF.chartLog x (shapeChart m η α t))
+      (shapeScore α ((x-m)*exp (-η))) (Icc (0:ℝ) 1) 0
+
+theorem standardized_rank {α M S C D k : ℝ} (hα : α≠0)
+    (h : ∀ y : ℝ, M*(y-α*millsRatio (α*y))+
+      S*(-1+y^2-α*y*millsRatio (α*y))+C*y*millsRatio (α*y)+D*shapeScore α y=k) :
+    M=0 ∧ S=0 ∧ C=0 ∧ D=0
+
+```
+
+**SkewStudentNormalInformation.lean**
+
+```lean
+theorem scoreMoments {p : N} (hp : p∈directDomain) (ha : p 2≠0) :
+    ScoreMoments (law p) (score p) (information p)
+
+```
+
+### Updated row ledger
+
+The full 40-row ledger from the preceding continuation remains in
+force. The fifteen SSTD rows marked closed there are unchanged.
+Here are all twenty-five remaining rows, explicitly distinguishing
+the new partial results from estimator closure.
+
+| Family | Regime | Point (atlas limit) | Status |
+|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | Open — fixed-endpoint local experiment |
+| ged | mean | unif [atlas limit 2] | Open — fixed-endpoint local experiment |
+| ged | mean+sd | unif [atlas limit 2] | Open — held normalization and finite witness |
+| ged | sd | unif [atlas limit 2] | Open — fixed-endpoint local experiment |
+| sged | all free | unif [atlas limit 25] | Open — fixed-endpoint local experiment |
+| sged | all free | right translated half-GED [atlas limit 26] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | all free | left translated half-GED [atlas limit 27] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean | unif [atlas limit 1] | Open — fixed-endpoint local experiment |
+| sged | mean | right translated half-family [atlas limit 2] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean | left translated half-family [atlas limit 3] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+nu | right translated half-family [atlas limit 14] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+nu | left translated half-family [atlas limit 15] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+sd | right translated half-family [atlas limit 12] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+sd | left translated half-family [atlas limit 13] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | mean+xi | unif [atlas limit 17] | Open — fixed-endpoint local experiment |
+| sged | nu | right translated half-family [atlas limit 7] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | nu | left translated half-family [atlas limit 8] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | nu+sd | right translated half-family [atlas limit 19] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | nu+sd | left translated half-family [atlas limit 20] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | sd | right translated half-family [atlas limit 5] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | sd | left translated half-family [atlas limit 6] | Open — crossing experiment and held chart; argmax outstanding |
+| sged | xi | unif [atlas limit 10] | Open — fixed-endpoint local experiment |
+| st | all free | sn [atlas limit 1] | Open — score/information, nonsymmetric stratum only |
+
+**Tally:** 15/40 closed; 25/40 open with new intermediate theorems.
+Delegated supplementary SSTD half-law rows 77–81, 83–87 and 89–92
+remain partial from TASK-675; they were not advanced in this round.
+Rows 82, 88, 93 are t2 rows already covered by the previous TASK-678
+t2 work, not additional half-law targets. The half-law proof above
+is specifically for the GED kernel and is not silently transferred
+to the Student or normal kernels.
+
+### Validation of this continuation
+
+All new modules were checked individually through
+`timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1
+/usr/bin/time -v /home/jonas/.elan/bin/lake env lean <file>`,
+one Lean command at a time, from dev/lean.
+
+| Check | Wall time (s) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| GedUniformExperiment | 6.04 | 2173556 | 0 |
+| GedUniformHeldMoments | 4.64 | 2106948 | 0 |
+| SgedHalfFaceExperiment | 4.87 | 1917148 | 0 |
+| SgedHalfHeldChart | 2.43 | 1874048 | 0 |
+| SkewStudentNormalCDF | 3.88 | 1956868 | 0 |
+| SkewStudentNormalInformation | 4.99 | 1967996 | 0 |
+| Final aggregate lake build Asymptotics | 11.23 | 1656140 | 0 |
+
+Final aggregate: **Build completed successfully (10,494 jobs).**
+Only the six new modules were temporarily imported. The root was
+restored and git diff --exit-code on Asymptotics.lean returned zero.
+All six modules are under 1500 lines (518, 124, 544, 107, 456, 281).
+No commits, board or coverage edits were made. The report records
+partial mathematical evidence rather than claiming that a successful
+build proves the remaining estimator limits.

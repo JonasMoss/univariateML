@@ -347,6 +347,12 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.GedUniformExperiment
+public import Asymptotics.Families.GedUniformHeldMoments
+public import Asymptotics.Families.SgedHalfFaceExperiment
+public import Asymptotics.Families.SgedHalfHeldChart
+public import Asymptotics.Families.SkewStudentNormalCDF
+public import Asymptotics.Families.SkewStudentNormalInformation
 public import Asymptotics.Families.BNBinomPoissonCorner
 public import Asymptotics.Families.BhattNormalConsistency
 public import Asymptotics.Families.FiniteSupportCompetitiveRate
