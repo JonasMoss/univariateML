@@ -347,6 +347,10 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.TwoPieceStudentNormalEnvelope
+public import Asymptotics.Families.TwoPieceStudentNormalHessian
+public import Asymptotics.Families.TwoPieceStudentNormalLimit
+public import Asymptotics.Families.TwoPieceStudentNormalReported
 public import Asymptotics.Families.GEVHeldShapeOracle
 public import Asymptotics.Families.GPDHeldNonnegativeJoint
 public import Asymptotics.Families.TukeyHeldJumpConfinement
