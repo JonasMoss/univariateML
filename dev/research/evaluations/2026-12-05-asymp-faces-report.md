@@ -1289,3 +1289,218 @@ Final `lake build Asymptotics` through
 The root imports were removed and `git diff --exit-code -- Asymptotics.lean`
 passed. No commits or board edits were made.
 
+
+## Continuation: support-changing growing-size rows
+
+### CMB held dispersion — closed on the ideal unbounded size lattice
+
+The earlier three-cell recovery, consistency and covariance positivity
+are now supplemented by `CMBGrowingExpansion.lean` and
+`CMBGrowingLimit.lean`. Write η=log(lambda), t=1/N,
+(T(k)=(k,-\nu k(k-1)/2)), and (B(k)=\sum_{j<k}j^2).
+The information is the covariance of T under the CMP truth.
+The partition expansion is
+(\log Z(\theta+v)-\log Z(\theta)
+=\langle ET,v\rangle+\frac12 v^TIv-
+\frac12\nu v_t^2 EB+O(\|v\|^3))
+uniformly for nonnegative transverse displacement in a fixed collar.
+
+The unnormalized finite-size log correction
+`fallLog` is bounded above by its quadratic expansion
+(-\nu t\sum j-\nu t^2\sum j^2/2) on its true support, with
+absolute error at most (2\nu k^4t^3) for (tk\le1/2).
+The cutoff weight and its quadratic approximation differ by at most
+the CMP weight times ((2\nu+8)(k+1)^4 t^3), including all counts
+outside the support. Expanding the latter weight and integrating gives
+a cubic partition remainder dominated by a constant times
+((k+1)^9\exp(k)); CMP at positive held dispersion has these tilted
+moments, by comparison to the partition with η increased by ten.
+The normalization calculation is on the actual finite law, not a
+continuously fitted size.
+
+The sample fourth-moment LLN implies all observed counts satisfy
+(tk\le1/2) simultaneously on any bounded root-n local lattice ball
+with probability tending to one (`small_counts`). The empirical
+mean of B removes the B term in the partition expansion. For a
+consistent product maximizer outside bounded local balls, the global
+one-sided log correction bound yields the relative *lower* quadratic
+contrast bound, which suffices for root-n tightness. A zero-product
+candidate is assigned a positive contrast in the comparison, never
+treated as a finite log likelihood. Positive-product maximizers
+minimize this comparison contrast, and the optimized contrast agrees
+with actual log likelihood on events whose probabilities tend to one.
+
+The lattice recovery and comparison from GrowingSizeCone give the
+limit for the full cone, and the null t=0 is the exact line. The same
+score draw drives both optimized criteria. Their difference gives the
+profile LR with law (\frac12\chi^2_0+\frac12\chi^2_1).
+
+Checked statements (section variables are (\nu>0,\eta,P,s), with s
+IID from the CMP truth):
+
+```lean
+theorem mle_limit (m : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s (mass ν hν) latticeDomain m) :
+    let I := matrixInformation (information_posDef ν hν η)
+    let b := argmax halfspace_closed halfspace_zero I
+    Consistent P m.estimate (truth η) ∧
+    TendstoInDistribution (rootNError m.estimate (truth η)) atTop
+      (b ∘ (J ν hν η : V→V)) (fun _ ↦ P) (multivariateGaussian 0 (information ν hν η)⁻¹)
+
+theorem profile_lr (m f : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s (mass ν hν) latticeDomain m)
+    (hf : ProductMaximizes s (mass ν hν) nullDomain f) :
+    TendstoInDistribution (fun n w ↦ 2*(sampleLogLikelihood s (L ν hν) n w (m.estimate n w)-
+      sampleLogLikelihood s (L ν hν) n w (f.estimate n w))) atTop id (fun _ ↦ P) chiBarLaw
+```
+
+The earlier squared-coordinate transfer now applies unconditionally
+to these product maximizers: (n^{1/4}\sqrt{\hat t}) converges to
+the square root of the nonnegative projected coordinate. The fixed
+implementation cap remains a distinct obstruction as previously
+proved, and is not the estimand of this row.
+
+The last timed individual CMBGrowingLimit check passed in 14.35 s,
+peak RSS 2,268,472 KiB. The intermediate build including the CMB
+expansion and limit and the beta-binomial recovery module passed in
+22.73 s, peak RSS 1,895,792 KiB.
+
+### Beta-binomial held alpha — closed on the ideal size lattice
+
+The actual chart is (q=\beta/N>0,t=1/N\ge0) with (t=0) the
+NB law of fixed size alpha=a and success probability q/(1+q).
+`BBinomGrowingFace.lean` proves the exact finite mass recurrence,
+normalization, and three-cell recovery. With
+(u=a w_0/w_1), (v=2w_2/(w_1(a+1))), every candidate satisfies
+(u=1+q-t) and (v(1+q-2t)=1-t), including N=1. Near the NB
+truth v<1, the inverse is continuous, with
+(t=(1-vu)/(1-v)), (q=u-1+t). The same finite-prefix
+product-exclusion lemma as CMB excludes all competing escapes.
+No positivity of the candidate mass off its support is assumed.
+
+`BBinomGrowingSeam.lean` proves an exact Binet reflection identity,
+not merely matching first or second derivatives:
+`ratioExt a (-1/z) = log Gamma(z+1) - log Gamma(z-a+1) - a log z`
+for z>a>0, from evenness of the Binet kernel and the Gamma
+recurrence. Thus whenever t<q the actual positive-support
+log mass agrees with the BNB extended log mass at
+((a,1/(q+(a-1)t),-t/(q+(a-1)t))). This includes the NB seam.
+
+`ClippedLog.lean` proves a globally C² upper extension of log below
+a positive threshold d by the quadratic Taylor polynomial at d.
+Its second derivative is bounded by d^(-2). In
+`BBinomGrowingLocal.lean`, take d=min(1/2,q0/2) and apply it to the
+two affine recurrence arguments (1-tj), (1+q-t(j+1)).
+The denominator is unchanged on the physical support near truth;
+the numerator is unchanged if (tk\le1/2), and otherwise
+majorizes the true log. Both arguments are unchanged in a neighborhood
+of the truth for each fixed count. The zero-cell smooth Binet term
+is retained exactly. The resulting ambient Hessian envelope is
+(C(k+1)^3), integrable under the NB truth. The expected Hessian
+identity is transferred exactly from the BNB seam, including the
+second derivative of the chart: that extra term integrates to zero
+by the existing mean-zero score theorem. The information is the
+compression (D F^T I_{BNB} D F), where the chart map F is above
+and its derivative at truth is injective. In (q,t) coordinates
+its nonzero derivative rows are
+((-1/q^2,-(a-1)/q^2)) and ((0,-1/q)).
+
+The root-n bounded local sample support follows from the fourth
+moment LLN as in CMB. The upper extension gives the one-sided
+relative contrast bound even outside bounded local balls;
+`GrowingSizeProductLocal.lean` supplies the product likelihood
+comparison, consistency-to-tightness and shared-score LR machinery.
+The actual local domains have uniform recovery in the halfspace
+and the profiled null has recovery in its bounding line.
+
+Checked statements (section variables are a>0, q>0, P and s IID NB):
+
+```lean
+theorem mle_limit (m : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s (mass a) domain m) :
+    let I := matrixInformation (scoreMoments ha hq).posDef
+    let b := argmax halfspace_closed halfspace_zero I
+    Consistent P m.estimate (truth q) ∧
+    TendstoInDistribution (rootNError m.estimate (truth q)) atTop
+      (b ∘ (J (a:=a) (q:=q) : V→V)) (fun _ ↦ P) (multivariateGaussian 0 (information a q)⁻¹)
+
+theorem profile_lr (m f : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s (mass a) domain m) (hf : ProductMaximizes s (mass a) nullDomain f) :
+    TendstoInDistribution (fun n w ↦ 2*(log (productLikelihood s (mass a) n w (m.estimate n w))-
+      log (productLikelihood s (mass a) n w (f.estimate n w)))) atTop id (fun _ ↦ P) chiBarLaw
+```
+
+The null and alternative are product maximizers over the actual
+integer-size closure, not a relaxed real-size domain. The earlier
+squared-coordinate theorem applies directly. All component modules
+passed their individual checks; the intermediate root build through
+the smooth local witness and generic product comparison passed
+10024 jobs.
+
+### Exponentiated Weibull, inverse-Weibull seam — checked information
+
+New module `ExpWeibullInverseSeam.lean`. In log-data y, for physical
+shape b, log scale l and exponent c>1, use
+t=1/log c, k=b/t, m=l+log(1/t)/b. The face is t=0, k>0.
+Writing z=k(y-m), w=z dslope(exp,0,tz), rho=expNegInvGlue(t),
+u=rho exp(-w), the exact extended log density is
+log k+tz-w-(1-rho)exp(-w)logQuot(-u).
+This avoids subtraction of divergent terms and is pointwise C² on
+an ambient neighborhood including negative t. It agrees with the
+physical density for t>0 and the inverse-Weibull log-data density
+at zero. Normalization and the inverse chart for every c>1 are
+checked. The truth is a Gumbel location-scale law on log data.
+
+The score in (k,m,t) is
+(1/k+(exp(-z)-1)(y-m), k(1-exp(-z)),
+ z+(exp(-z)-1)z²/2).
+The information is its covariance. Every polynomial times exp(-rz)
+for r≥0 is square integrable under truth. Rank follows from the
+quadratic and linear terms in the right tail and the nonconstant
+exponential term. Centering is checked by integration of the
+derivative of the Gumbel density times the transport polynomial
+A(z)=v₂z²/2+v₀z/k-kv₁; both that product and its derivative are
+integrable.
+
+```lean
+theorem extLog_deriv_truth {k : ℝ} (hk : 0<k) (m y : ℝ) :
+    HasFDerivAt (extLog y) (innerSL ℝ (faceScore k m y)) (truth k m)
+
+theorem scoreMoments {k : ℝ} (hk : 0<k) (m : ℝ) :
+    ScoreMoments (law (truth k m)) (faceScore k m) (information k m)
+```
+
+This establishes finite positive information but not the estimator
+theorem. Remaining obligations: mean Hessian identity, uniform
+one-sided Taylor envelope, and population confinement including
+small b with divergent exponent, large b, bounded shape with
+escaping scale/exponent, and all physical c≤1 (not covered by this
+chart). The support is full; no topological or infinite-information
+obstruction has been established. Individual check 4.68 s,
+1,938,204 KiB maximum RSS, exit 0.
+
+### Latest continuation ledger
+
+| Family | Regime | Point | Disposition |
+|---|---|---|---|
+| cmb | nu | cmp | Closed on ideal unbounded integer-size domain |
+| bbinom | alpha | negative binomial | Closed on ideal unbounded integer-size domain |
+| expweibull | all free | invweibull | Partial: exact normalized smooth seam and positive centered score information; local quadratic expansion and confinement open |
+| st | all free | sn | Open as before; zero skew singular, nonzero skew unresolved |
+| nig | all free | translated/reflected inverse Gaussian | Open as before; moving support and leakage unresolved |
+
+Totals: **22 closed, 2 false atom targets, 1 misclassified interior,
+3 unfinished** out of the historical 28 rows. The remaining three
+are not proved impossible; they remain mathematical proof
+obligations. No coverage CSV edits.
+
+### Latest continuation integration
+
+Nine new modules temporarily imported: CMBGrowingExpansion,
+CMBGrowingLimit, BBinomGrowingFace, BBinomGrowingSeam, ClippedLog,
+BBinomGrowingLocal, GrowingSizeProductLocal, BBinomGrowingLimit,
+ExpWeibullInverseSeam. Final run through run4, nice 10,
+LEAN_NUM_THREADS=1: **Build completed successfully (10028 jobs)**,
+17.08 s wall time, 1,856,168 KiB maximum RSS, exit 0.
+Root imports restored; git diff --exit-code on Asymptotics.lean
+passed. No commits or board changes.
