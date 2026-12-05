@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.BNBinomSeamDensity
+public import Asymptotics.Families.BNBinomSeamLocal
+public import Asymptotics.Families.CMBGrowingFace
+public import Asymptotics.Families.GrowingSizeCone
+public import Asymptotics.Families.InvBurrSeamConsistency
 public import Asymptotics.Families.BNBinomNegativeBinomialFace
 public import Asymptotics.Families.BetaBinomialCells2
 public import Asymptotics.Families.BinomialCells2
