@@ -29,21 +29,22 @@ There are two necessary qualifications to the requested generic statement.
 ## Result and scope
 
 The generic compact, root-selection and one-step transfer machinery is
-implemented. The extended-real continuation closes the moving-threshold
-Pareto clan, giving 39 of 63 requested regular rows local Gaussian
-theorems, not global MLE theorems. The remaining 24 moving-support
-rows do not meet the original finite-real-log fixed-neighbourhood
-assumptions, and their family-specific extended-real proofs remain open.
+implemented. The extended-real continuation closes all 52 moving-support
+regular rows, in addition to the eleven fixed-support rows. **All 63
+requested regular rows now have local Gaussian theorems**, not global
+MLE theorems. The support-change rows outside the regular regime
+remain separate optional targets, as do the family-specific pilot
+constructions not checked in the earlier rounds.
 
 | Family | Regular rows requested | Closed as lean-local | Remaining |
 |---|---:|---:|---:|
 | fpareto | 21 | 21 | 0 |
-| nsbeta | 12 | 0 | 12 |
-| genbeta | 11 | 3 | 8 |
+| nsbeta | 12 | 12 | 0 |
+| genbeta | 11 | 11 | 0 |
 | pareto4 | 8 | 8 | 0 |
-| fatigue | 7 | 3 | 4 |
+| fatigue | 7 | 7 | 0 |
 | pareto3 | 4 | 4 | 0 |
-| **Total** | **63** | **39** | **24** |
+| **Total** | **63** | **63** | **0** |
 
 The geometric obstruction in `LocalRootSupport` proves that no
 finite-real log likelihood exists on the entire fixed neighbourhood,
@@ -280,34 +281,35 @@ information rank as in Pareto IV are not discharged.
 
 | Held regime | Free | Truth point | Status |
 |---|---|---|---|
-| all free | max+min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| max | min+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| max+shape1 | min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| max+shape1+shape2 | min | edge exponent >2 | blocked for real-log route; extended route open |
-| max+shape2 | min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
-| min | max+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| min+shape1 | max+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| min+shape1+shape2 | max | edge exponent >2 | blocked for real-log route; extended route open |
-| min+shape2 | max+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape1 | max+min+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape1+shape2 | max+min | edge exponent >2 | blocked for real-log route; extended route open |
-| shape2 | max+min+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
+| all free | max+min+shape1+shape2 | edge exponent >2 | lean-local (joint two-edge compact slice; reported affine transfer) |
+| max | min+shape1+shape2 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| max+shape1 | min+shape2 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| max+shape1+shape2 | min | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| max+shape2 | min+shape1 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| min | max+shape1+shape2 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| min+shape1 | max+shape2 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| min+shape1+shape2 | max | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| min+shape2 | max+shape1 | edge exponent >2 | lean-local (one-edge affine/reflected generalized-beta transfer) |
+| shape1 | max+min+shape2 | edge exponent >2 | lean-local (joint two-edge compact slice; reported affine transfer) |
+| shape1+shape2 | max+min | edge exponent >2 | lean-local (joint two-edge compact slice; reported affine transfer) |
+| shape2 | max+min+shape1 | edge exponent >2 | lean-local (joint two-edge compact slice; reported affine transfer) |
+
 
 ### genbeta
 
 | Held regime | Free | Truth point | Status |
 |---|---|---|---|
-| all free | scale+shape1+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
+| all free | scale+shape1+shape2+shape3 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
 | scale | shape1+shape2+shape3 | interior (regular stratum) | lean-local (fixed-scale power-beta chart) |
 | scale+shape1 | shape2+shape3 | interior (regular stratum) | lean-local (held-lower chart, including shape2=1) |
 | scale+shape2 | shape1+shape3 | interior (regular stratum) | lean-local (fixed-scale power-beta chart) |
-| shape1 | scale+shape2+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape1+shape2 | scale+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape1+shape2+shape3 | scale | edge exponent >2 | blocked for real-log route; extended route open |
-| shape1+shape3 | scale+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape2 | scale+shape1+shape3 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape2+shape3 | scale+shape1 | edge exponent >2 | blocked for real-log route; extended route open |
-| shape3 | scale+shape1+shape2 | edge exponent >2 | blocked for real-log route; extended route open |
+| shape1 | scale+shape2+shape3 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape1+shape2 | scale+shape3 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape1+shape2+shape3 | scale | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape1+shape3 | scale+shape2 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape2 | scale+shape1+shape3 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape2+shape3 | scale+shape1 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
+| shape3 | scale+shape1+shape2 | edge exponent >2 | lean-local (moving log-scale compact slice; reported-scale delta) |
 
 ### pareto4
 
@@ -326,11 +328,11 @@ information rank as in Pareto IV are not discharged.
 
 | Held regime | Free | Truth point | Status |
 |---|---|---|---|
-| all free | alpha+beta+mu | interior | blocked for real-log route; extended route open |
-| alpha | beta+mu | interior | blocked for real-log route; extended route open |
-| alpha+beta | mu | interior | blocked for real-log route; extended route open |
+| all free | alpha+beta+mu | interior | lean-local (joint extended-real compact fatigue slice) |
+| alpha | beta+mu | interior | lean-local (joint extended-real compact fatigue slice) |
+| alpha+beta | mu | interior | lean-local (joint extended-real compact fatigue slice) |
 | alpha+mu | beta | interior | lean-local (joint fatigue log-excess chart) |
-| beta | alpha+mu | interior | blocked for real-log route; extended route open |
+| beta | alpha+mu | interior | lean-local (joint extended-real compact fatigue slice) |
 | beta+mu | alpha | interior | lean-local (normal residual; RMS pilot) |
 | mu | alpha+beta | interior | lean-local (joint fatigue log-excess chart) |
 
@@ -1040,7 +1042,7 @@ evaluation identities; construction of those auxiliary sequences
 is not yet checked. The generic fixed-support transfer is available,
 but no Pareto-clan moment pilot is claimed.
 
-## Outstanding targets after continuation
+## Outstanding targets after Pareto continuation (historical checkpoint)
 
 The ledger above now records 39 lean-local rows. The unresolved 24
 regular rows are the 12 nsbeta moving-endpoint rows, 8 genbeta
@@ -1082,3 +1084,281 @@ queue time; memory is peak RSS in KiB from GNU time.
 
 The integrated build with all fourteen continuation modules temporarily
 imported succeeded: `Build completed successfully (10284 jobs).`
+
+
+## Continuation 2026-12-05: fatigue moving threshold
+
+Four new modules complete every regular fatigue row, with all-free
+coordinate order (mu, alpha, beta). The excess law is the existing
+fatigue law on log-excess y, pushed forward by mu+exp(y); the
+density is checked against the existence library's physical
+log-density. `FatigueMovingLaw` proves all inverse-gap moments
+using the already checked normal-residual profile moments. In
+particular the fourth inverse moment gives
+P(X<=mu+a) <= a^4 E[(X-mu)^(-4)], enabling n^(-1/3)
+clearance wider than root-n. There is no artificial polynomial
+edge restriction on alpha or beta.
+
+The score is (S_mu, S_alpha, S_beta), with
+S_mu=(1-A(y))*exp(-y), A=the observation derivative of the
+fixed-threshold log-excess density. The physical threshold
+Hessian is (1-A+A')*exp(-2y), containing the inverse-cube
+gap term. The mixed entries are minus the observation
+derivative of each shape score times exp(-y).
+The threshold score has an inverse-square pole with nonzero
+coefficient -beta/(2 alpha^2); clearing denominators in a purported
+linear score relation and evaluating the polynomial at five
+distinct positive gaps proves this pole cannot cancel the shape
+scores. Hence joint information is positive definite. Integration
+by parts with the exponentially weighted log-excess density
+proves both threshold and mixed Bartlett identities, using
+superexponential tails to evaluate all boundary terms.
+
+`FatigueMovingLocal` constructs the smooth-gap majorant,
+joint Hessian and a compact-uniform polynomial envelope in
+1+exp(y)+exp(-y), using its finite moments of every order.
+`FatigueMovingConsistency` proves the extended physical density is
+continuous at the moving edge, normalized, identifiable, and has
+an integrable compact envelope (bounded central part and x^-2
+tail). It proves compact extended-real near consistency and
+actual strictly feasible local maxima for exact compact fits.
+`FatigueMovingLimit` constructs the compact slice and applies
+the extended comparison using uniform near-edge monotonicity,
+shrinking-ball clearance and projected relative score LLN.
+
+The checked statement is:
+
+```lean
+theorem compact_slice_limit {p : V} (hp : p∈domain)
+    (t : ℝ) (e : Fin k ↪ Fin 3) (s : IIDSample P (law p))
+    {K : Set F} (hK : IsCompact K)
+    (hKD : K⊆Metric.closedBall (Held.freeTruth e (report t p)) (regularRadius hp t))
+    (ht : Held.freeTruth e (report t p)∈interior K)
+    (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
+    (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
+    Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
+      Efficient P m.estimate (Held.freeTruth e (report t p)) ((jointInformation p).submatrix e e) ∧
+      Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0)
+```
+
+
+Here the information is the actual covariance of the physical
+score vector, restricted to free coordinates; all four held
+regimes with mu free follow without further assumptions.
+No global MLE, measurable nearest-root construction, or new
+full-coordinate moment pilot is claimed.
+
+The four-module integrated `lake build Asymptotics` passed
+(10406 jobs), 21.81 s and peak RSS 1,626,324 KiB; intermediate
+builds (10400, 10402, 10404 jobs) passed in 29.70, 12.71, 9.90 s.
+The final limit standalone check took 9.12 s, 1,913,288 KiB.
+All checks used /tmp/umvl-cpu/run with LEAN_NUM_THREADS=1 and
+nice -n 10. At this checkpoint 43 regular rows are lean-local;
+the 8 genbeta and 12 nsbeta rows remain to be closed.
+
+
+## Continuation 2026-12-05: genbeta and one-edge nsbeta
+
+For generalized beta, transform fixed observations by Y=-log X,
+write the threshold t=-log(scale), and let z=log(Y-t) at truth.
+The existing GenBetaPowerLocal law in z has coordinates (power,
+lower shape, upper shape). The candidate log-density on Y is zero
+density outside Y>t and, within, the log-excess criterion minus z.
+The checked physical likelihood identity `dossier_fitLog` adds
+the observation-only constant Y to recover the original existence
+library likelihood. `dossier_near_iff` proves this preserves the
+extended compact near maximizer comparison.
+
+The lower-edge exponent on Y is exactly the upper beta shape q>2.
+The law, compact density envelope (bounded central and inverse-square
+tail), support identifiability and clearance are proved. The power
+alias q=1 is excluded automatically by q>2. The threshold score
+is (1-A(z))*exp(-z), with A=1-power*lower*exp(z)+
+(q-1)*power*r(power,z); the threshold curvature is
+-(q-1)*power^2*h(power,z)*exp(-2z). The mixed entries are the
+negative observation derivatives of the three nuisance scores times
+exp(-z). All Bartlett identities, rank and integrability are checked.
+The uniform joint Hessian bound is C*(1+exp(z)+exp(-2z)); the
+absolute smooth-gap derivative bounds control the potentially
+dangerous exp(clipped-log-gap) factors, preserving the sharp q>2
+condition. The four modules GenBetaMovingLaw/Local/Consistency/Limit
+instantiate the extended compact route and its definite joint
+information. The reported scale uses exp(-t) and the checked
+Jacobian congruence from Reparam.Delta.
+
+The checked reported theorem is:
+
+```lean
+theorem reported_dossier_limit {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
+    (t : ℝ) (e : Fin k ↪ Fin 4) (s : IIDSample P (law p))
+    {K : Set F} (hK : IsCompact K)
+    (hKD : K⊆Metric.closedBall (Held.freeTruth e (report t p)) (regularRadius hp hreg t))
+    (ht : Held.freeTruth e (report t p)∈interior K)
+    (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
+    (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog t y (freeChart t p e q)) K m slack) :
+    Efficient P (fun n ↦ reportedMap e ∘ m.estimate n)
+      (reportedMap e (Held.freeTruth e (report t p)))
+      (Reparam.targetInformation (reportedJacobian e (Held.freeTruth e (report t p)))
+        ((jointInformation p).submatrix e e))
+```
+
+
+For nsbeta with one endpoint fixed, the shifted unit-power generalized
+beta (power=1 held) gives the required slice, including an arbitrary
+positive shape at the opposite fixed edge. With the upper endpoint
+held, reflection interchanges beta shapes. `NSBetaOneEdgeLocal`
+checks beta pushforward normalization, affine/reflected datum law,
+dossier likelihood equality, and the physical endpoint Jacobian
+(-width for a moving upper endpoint, +width for a moving lower
+endpoint). Thus the singular fixed opposite-edge density need not
+be bounded in physical x; the transformed Y density envelope from
+GenBetaMovingConsistency is integrable. No restriction on the fixed
+opposite shape beyond positivity is imposed. The eight one-edge
+rows inherit the compact theorem and information congruence; the
+four two-edge rows still require a joint argument.
+
+The integrated genbeta build passed (10414 jobs, 10.77 s,
+1,626,984 KiB). The NSBetaOneEdgeLocal standalone check passed.
+No existing Lean files were permanently changed.
+
+
+## Continuation 2026-12-05: both endpoints free in nsbeta
+
+The last four rows (all free; held shape1; held shape2; held both
+shapes) are handled in a fixed affine truth chart with standardized
+endpoints 0,1. Use the logit observation y of the standardized beta
+variate u=sigmoid(y); the exact law is GB2 log law with power and
+scale one and beta shapes a,b. Both a,b>2 are required, exactly the
+regular two-moving-edge condition.
+
+The actual standardized score in order (min,max,shape1,shape2) is
+
+    S_min = b - (a-1)*exp(-y)
+    S_max = (b-1)*exp(y) - a
+    S_a   = psi(a+b)-psi(a)+log(sigmoid(y))
+    S_b   = psi(a+b)-psi(b)+log(1-sigmoid(y)).
+
+The first two scores have distinct inverse-gap poles at opposite
+ends. Multiplying a purported constant linear combination by
+exp(y) at negative infinity and exp(-y) at positive infinity
+eliminates both endpoint coefficients; the existing beta-shape
+score rank eliminates the rest. The score has finite second moments
+since the logit law has both exponential moments of order two.
+
+`NSBetaJointScore` proves normalization of the score and both
+mixed Bartlett identities by integration by parts. With f the
+logit truth density, the transport functions are
+(1+exp(-y))*f and (1+exp(y))*f; their derivatives are respectively
+-S_min*f and -S_max*f. Multiplying by each score and integrating
+gives the mixed identities; all boundary terms vanish under a,b>2.
+The remaining shape block reuses GB2's beta-shape identities.
+
+`NSBetaJointLocal` clips both observed gaps at half the respective
+truth gaps. The normalized width is unmodified; the positive
+shape-minus-one coefficients guarantee that replacing either log
+gap by its smooth majorant only increases the objective.
+The Hessian's endpoint block is explicitly differentiated. The
+whole matrix is dominated on any compact strict-domain
+neighbourhood by a constant times
+1+(1+exp(-y))^2+(1+exp(y))^2. This is an integrable envelope under
+the sharp shape restrictions. The relative score local data and
+the full negative expected Hessian identity are checked.
+
+`NSBetaJointLaw` uses a continuous clamped-power physical density
+equal to the normalized beta affine density. Its support endpoints
+identify min/max, and the logit law identifies the shapes.
+Compact density separation uses an integrable bounded interval
+envelope (both moving-edge densities vanish continuously).
+The actual log likelihood is extended by bottom outside the
+positive density region. Exact compact maximum feasibility and
+local maximality are formally proved.
+
+`NSBetaJointLimit` proves both polynomial marginal edge bounds,
+chooses the smaller of two clearance radii wider than root-n,
+and applies the common extended-real compact comparison.
+The reported coordinates are recovered by multiplying the endpoint
+increments by the physical width and keeping the shapes unchanged.
+The physical information is the inverse-Jacobian congruence of
+the standardized score covariance, restricted to the free entries.
+
+The checked final statement in reported coordinates is:
+
+```lean
+theorem reported_dossier_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
+    (l w : ℝ) (hw : 0<w) (e : Fin k ↪ Fin 4) (s : IIDSample P (law a b))
+    {K : Set F} (hK : IsCompact K)
+    (hKD : K⊆Metric.closedBall (Held.freeTruth e (truth a b)) (regularRadius ha hb))
+    (ht : Held.freeTruth e (truth a b)∈interior K)
+    (m : EstimatorSequence Ω F) (slack : ℕ→Ω→ℝ)
+    (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog l w y (freeChart a b e q)) K m slack) :
+    Consistent P m.estimate (Held.freeTruth e (truth a b)) ∧
+    Efficient P (fun n ↦ reportedMap l w e ∘ m.estimate n)
+      (reportedMap l w e (Held.freeTruth e (truth a b)))
+      (Reparam.targetInformation (reportedJacobian w e) ((information a b).submatrix e e))
+```
+
+For completeness the final one-edge transfer statement is:
+
+```lean
+theorem compact_slice_limit {p : V} (hp : p∈GenBetaPowerLocal.positiveDomain)
+    (hreg : 2<p 2) (hpow : p 0=1)
+    (h t : ℝ) (reflect : Bool) (e : Fin k ↪ Fin 4) (hheld : (1:Fin 4)∉range e)
+    (s : IIDSample P (GenBetaPowerLocal.law p)) {K : Set F} (hK : IsCompact K)
+    (hKD : K⊆Metric.closedBall (Held.freeTruth e (report t p)) (regularRadius hp hreg t))
+    (ht : Held.freeTruth e (report t p)∈interior K)
+    (m : EstimatorSequence Ω F) (slack : ℕ→Ω→ℝ)
+    (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog h t y reflect (freeChart t p e q)) K m slack) :
+    Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
+    Efficient P (fun n ↦ reportedMap h reflect e ∘ m.estimate n)
+      (reportedMap h reflect e (Held.freeTruth e (report t p)))
+      (Reparam.targetInformation (reportedJacobian reflect e (Held.freeTruth e (report t p)))
+        ((jointInformation p).submatrix e e))
+```
+
+
+The eight one-edge rows need only the moving-edge shape >2; the
+two-edge theorem requires both shapes >2. The affine/reflected
+and log-scale information congruences are checked, rather than
+interpreting a chart information matrix as a physical one.
+
+### Final validation of the 24-row continuation
+
+All thirteen new modules have checked without prohibited proof
+placeholders. The integration build included all thirteen new modules
+and all already merged Pareto and generic local-root modules.
+Intermediate integration builds and final peak RSS (GNU time,
+KiB; wall times include reservation wait):
+
+| Integrated checkpoint | Jobs | Wall seconds | Peak RSS KiB |
+|---|---:|---:|---:|
+| Fatigue all four modules | 10406 | 21.81 | 1,626,324 |
+| Genbeta law and score | 10408 | 18.17 | 1,769,120 |
+| Genbeta local data | 10410 | 17.01 | 1,735,484 |
+| Genbeta consistency | 10412 | 9.73 | 1,626,280 |
+| Genbeta reported limit | 10414 | 10.77 | 1,626,984 |
+| NSBeta one-edge transfer | 10416 | 10.87 | 1,604,532 |
+| NSBeta joint score | 10418 | 12.78 | 1,653,596 |
+| NSBeta joint local data | 10420 | 26.96 | 1,780,304 |
+| NSBeta joint law / compact separation | 10422 | 9.24 | 1,659,108 |
+| **Final integration** | **10424** | **10.42** | **1,627,844** |
+
+The final two-edge limit standalone check took 3.56 s, peak RSS
+1,950,452 KiB. All final build and iteration commands used
+`/tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1`,
+one Lean command at a time. The final build returned status 0:
+`Build completed successfully (10424 jobs).` Temporary umbrella
+imports were removed again, and the umbrella diff is empty.
+No commit, board edit, or coverage CSV edit was made.
+
+The current report ledger records **63/63 lean-local regular rows**.
+These are compact local-root/near-maximizer results. Exact compact
+maxima are local maxima on the feasible open region; the score
+equations follow from the differentiable log kernels. No theorem
+here asserts an all-free global MLE for an unbounded likelihood.
+The optional support-change regimes and additional family-specific
+pilot-selection or one-step specializations are not promoted by
+this regular-row continuation.
