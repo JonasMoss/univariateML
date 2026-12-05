@@ -1807,3 +1807,197 @@ There are no sorry, admit, axiom or native_decide occurrences in
 the eight modules; no existing Lean file was changed. No commit,
 board edit, or coverage CSV update was made.
 
+
+## Fourth continuation (2026-12-05; recovered after workstation shutdown)
+
+### GPD: all three threshold-held regular rows
+
+The remaining joint and shape-only regular strata are now proved. The
+fit domain includes both signs of shape, the exponential seam, and the
+admissible boundary at shape −1. The maximizer condition is
+`ProductFitsInProbability`: measurable exact global product maximizers
+with probability tending to one. No claim here about arbitrary approximate
+maximizers is made.
+
+`GPDJointRegular.lean`:
+
+```lean
+theorem joint_regular_mle_limit {σ ξ : ℝ} (hs : 0<σ) (hξ : -1/2<ξ)
+    (s : IIDSample P (fittedLaw (σ,ξ))) (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : ProductFitsInProbability s fitDomain m) :
+    Consistent P m.estimate (σ,ξ) ∧
+      Efficient P (fun n w ↦ Lomax.report (m.estimate n w)) (Lomax.report (σ,ξ))
+        (reportedInformation σ ξ)
+```
+
+`GPDHeldPositive.lean` (the name also contains the seam and negative
+dispatch, despite the positive case being the new local proof):
+
+```lean
+theorem held_scale_regular_mle_limit {σ ξ : ℝ} (hs : 0<σ) (hξ : -1/2<ξ)
+    (s : IIDSample P (fittedLaw (σ,ξ))) (m : EstimatorSequence Ω ℝ)
+    (hm : ProductFitsInProbability s (shapeOnlyDomain σ) (shapeOnlyPairEstimator σ m)) :
+    Consistent P m.estimate ξ ∧ Efficient P (fun n w ↦ Held.scalar (m.estimate n w))
+      (Held.scalar ξ) (heldPositiveInfo ξ)
+```
+
+The reported information, ordered (scale, shape), is
+
+```text
+[ 1/(σ²(1+2ξ))             1/(σ(1+ξ)(1+2ξ)) ]
+[ 1/(σ(1+ξ)(1+2ξ))         2/((1+ξ)(1+2ξ))   ]
+```
+
+The shape-only information is its second diagonal entry. Consistency
+is inherited from the previous GPD full-domain confinement theorem
+(and its slice restriction): no additional escape or compactness
+hypotheses are imposed. The positive joint route is the previous
+Lomax transfer.
+
+* Negative shape (`GPDLogMajorant.lean`): normalize the true upper
+  endpoint to 1 and use endpoint/shape chart (a, α), α = −1/ξ > 2.
+  For observation x<1 set h=(1−x)/2. Replace log(a−x) by the exact
+  logarithm above h and its quadratic Taylor continuation below h.
+  The continuation is a smooth upper bound on the feasible log,
+  with continuous second derivative bounded by h⁻². The resulting
+  likelihood majorant is log α−α log a+(α−1) upperLogGap(h,a−x).
+  On a∈[1/2,3/2], 1≤α≤B, the directional Hessian envelope is
+  (8+4B)+(24+4B)(1−x)⁻². Integrability is exactly the power-beta
+  inverse-moment condition α>2. The score covariance and negative
+  mean Hessian in this chart are
+  [[α/(α−2), −1/(α−1)], [−1/(α−1), α⁻²]].
+  Rank follows from the nonconstant independent inverse-distance
+  and log-distance score terms. The local ULLN and quadratic
+  expansion are applied to the majorant; the oracle lies in the
+  region of exact agreement with probability tending to one,
+  using the regular feasibility/clearance theorem. The actual
+  product maximizer can be compared to the oracle without
+  assuming its root-n rate. Reparametrization gives the matrix
+  above in physical reported coordinates.
+* Exponential seam (`GPDSeamMajorant.lean`): use the polynomial
+  P(z)=1−z/2+z²/3−z³/4. The remainder log(1+z)−zP(z) has
+  derivative z⁴/(1+z), so after dividing by z the remainder is
+  nonnegative for all feasible z, including negative z. The
+  smooth upper likelihood is −log σ−(1+ξ)(x/σ)P(ξ x/σ).
+  Near zero the loss of agreement is bounded by a constant times
+  |ξ|⁴(x/σ)⁵. The Hessian envelope is a compact-coefficient
+  polynomial in x of degree at most four; exponential moments
+  give integrability. The scores are x/σ²−1/σ and
+  (x/σ)²/2−x/σ; polynomial independence proves full rank.
+  The covariance and negative expected Hessian agree, with
+  entries σ⁻², σ⁻¹, 2. Oracle clearance and the empirical fifth
+  moment make the total comparison remainder vanish in probability.
+* Held scale (`GPDHeldScale.lean`, `GPDHeldPositive.lean`):
+  the generic affine majorant slice theorem matches the free
+  score and Hessian by restriction. At the seam use the shape
+  coordinate line; at the negative truth use the normalized
+  endpoint/shape line (a,α')=(α'/α,α'), and transform back by
+  the reciprocal scalar map. At positive truth the direct
+  one-dimensional local likelihood uses the log and bounded
+  ratio moments of Lomax; the Hessian envelope is a constant
+  plus a constant multiple of log(1+ξ positiveObs(x)/σ).
+  The expected Hessian is −2/((1+ξ)(1+2ξ)); score moments are
+  obtained by projecting the Lomax score along the tangent
+  (−1/ξ², 1/σ). The full shape-domain consistency argument
+  allows crossing the seam in every case. The previously
+  closed held-shape row remains unchanged.
+
+### NIG: compactification progress; full Gaussian theorem still open
+
+`NIGContinuousTrace.lean` eliminates the atomic half/third-mass
+traces on four distinct observations, proves continuity of the
+three remaining trace densities (normal, bounded closed cone,
+and shifted/reflected inverse Gaussian, including its zero
+endpoint), and establishes Fatou subprobability for pointwise
+limits. In particular:
+
+```lean
+theorem common_trace_block_upper {u : ℕ→Param} (hu : ∀ᶠ n in atTop,u n∈feasible)
+    (hescape : escaping u) {f : ℝ→ℝ} (hf : Continuous f) (hn : ∀ y,0≤f y)
+    (hRat : ∀ r : ℚ,Tendsto (fun n ↦ observationDensity (u n) r) atTop (𝓝 (f r)))
+    (x : Fin 4→ℝ) (hx : Function.Injective x) (ε : ℝ) (he : 0<ε) :
+    ∀ᶠ n in atTop, joint x (u n)≤(∏ i,f (x i))+ε
+```
+
+The essential new uniformity is that a subsequence extracted for a
+different block cannot have a different continuous density trace:
+it must agree on the rationals. Also proved: a fixed interior
+truth has a two-sided exponential density bound, every absolute
+integer moment, and integrable log density.
+
+`NIGTraceCompactification.lean` promotes this sequential result
+to open neighborhoods in a common countable-product compactification
+(four extended-real parameter coordinates and extended-real density
+values on the rational observations):
+
+```lean
+theorem boundary_dichotomy {z : TraceSpace}
+    (hz : ¬ ∃ p ∈ feasible, parameterTrace p=z.1) :
+    (∀ (x : Fin 4→ℝ), Function.Injective x → ∀ ε>0,
+      ∃ U : Set TraceSpace, IsOpen U ∧ z∈U ∧
+        ∀ p∈feasible, traceEmbed p∈U → joint x p≤ε) ∨
+    (∃ f : ℝ→ℝ, Continuous f ∧ (∀ y,0≤f y) ∧
+      (∫⁻ y,ENNReal.ofReal (f y))≤1 ∧
+      ∀ (x : Fin 4→ℝ), Function.Injective x → ∀ ε>0,
+        ∃ U : Set TraceSpace, IsOpen U ∧ z∈U ∧
+          ∀ p∈feasible, traceEmbed p∈U → joint x p≤(∏ i,f (x i))+ε)
+```
+
+Thus blockwise positive escape sequences have been unified, and the
+upper neighborhood inequality is no longer conditioned on a
+block-specific convergent subsequence. This is not yet uniform
+*strict expected separation*. Remaining proof obligations:
+retain the identity of the three continuous faces in the
+compactification argument; distinguish each from every interior
+NIG truth (normal versus exponential tail, closed cone versus
+interior exponential tail, IG versus two-sided positive support);
+construct measurable truncated neighborhood log suprema dominated
+by the earlier integrable block envelope and obtain strict expected
+gaps, then the finite-cover compact Wald conclusion. Even after
+that, the local Bessel-ratio derivative/Hessian envelope, expected
+Hessian identity and full-rank score proof in reported coordinates
+remain open. No unconditional NIG consistency or Gaussian limit
+is claimed. The held rows cannot be closed using the generic slice
+theorem until these obligations are met. These are unfinished
+formal analytic steps, not a counterexample to regular NIG inference.
+
+### Coverage ledger (fourth continuation)
+
+| family | regime | point | status |
+| --- | --- | --- | --- |
+| gpd | mu | interior (regular stratum) | closed |
+| gpd | mu+sigma | interior (regular stratum) | closed |
+| gpd | mu+xi | interior (regular stratum) | previously closed |
+| nig | all free | interior | open; common trace compactification and block envelope |
+| nig | beta+mu | interior | open; full-domain local and Wald steps missing |
+| nig | mu | interior | open; same |
+
+Two newly closed rows, 44 cumulative. Earlier fatigue and bnbinom
+obstructions remain unchanged. No coverage CSV edits.
+
+### Checks (fourth continuation)
+
+Standalone checks, wall seconds / peak RSS KiB:
+
+| module | seconds | peak RSS KiB |
+| --- | ---: | ---: |
+| GPDLogMajorant | 33.37 | 2,218,728 |
+| GPDSeamMajorant | 32.03 | 1,993,308 |
+| GPDJointRegular | 4.59 | 1,697,860 |
+| GPDHeldScale | 42.41 | 2,079,528 |
+| GPDHeldPositive | 5.33 | 2,096,156 |
+| NIGContinuousTrace | 5.17 | 1,964,672 |
+| NIGTraceCompactification | 2.20 | 1,674,624 |
+
+Final aggregate check, with all seven new modules temporarily imported:
+
+```text
+✔ [9500/9502] Built Asymptotics (1.3s)
+Build completed successfully (9502 jobs).
+elapsed 12.73 s; peak RSS 1860860 KiB
+```
+
+The temporary imports were removed and the root file compared
+byte-for-byte with its original copy; `git diff --exit-code
+dev/lean/Asymptotics.lean` passed. No prohibited proof placeholders
+in the new modules; no commit, board edit or coverage CSV edit.
