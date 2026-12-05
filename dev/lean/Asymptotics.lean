@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.BNBinomSingularChart
+public import Asymptotics.Families.GenBetaSingularRidge
+public import Asymptotics.Families.SingularAliases
+public import Asymptotics.Families.SingularDiscreteDesign
+public import Asymptotics.Families.TukeyUniformSingular
 public import Asymptotics.Families.BetaBinomialCells3
 public import Asymptotics.Families.CMBCells3
 public import Asymptotics.Families.CMBHeldPairs3
