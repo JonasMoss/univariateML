@@ -347,6 +347,16 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.BNBinomPoissonCorner
+public import Asymptotics.Families.BhattNormalConsistency
+public import Asymptotics.Families.FiniteSupportCompetitiveRate
+public import Asymptotics.Families.GenBetaUnitShapeLimit
+public import Asymptotics.Families.HuberNormalTailWindow
+public import Asymptotics.Families.HyperBinaryFaceLimit
+public import Asymptotics.Families.HyperLargePopulationChart
+public import Asymptotics.Families.LstCauchyHeldMu
+public import Asymptotics.Families.NIGHeldNormalCompatibility
+public import Asymptotics.Families.Sing2Incompatible
 public import Asymptotics.Families.TwoPieceStudentNormalEnvelope
 public import Asymptotics.Families.TwoPieceStudentNormalHessian
 public import Asymptotics.Families.TwoPieceStudentNormalLimit
