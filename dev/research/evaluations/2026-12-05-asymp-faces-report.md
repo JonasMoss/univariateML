@@ -1000,3 +1000,292 @@ The subsequent final integration including InvBurrWeibullFace completed
 **9786 jobs, 7.80 s, peak RSS 1,571,380 KiB, exit status 0** via
 `/tmp/umvl-cpu/run4` with `LEAN_NUM_THREADS=1`. The temporary imports
 were restored and `git diff --exit-code -- Asymptotics.lean` passed.
+
+## Continuation after the second merged checkpoint
+
+### All-free inverse Burr: closed
+
+`InvBurrSeamConsistency.lean` completes the row at inverse Weibull.
+The free chart is (power, stable reciprocal scale, inverse first shape),
+translated by its true value `p` (gamma shape fixed at one). Its information
+`M p` is the principal submatrix of `GammaFace.information p` on indices
+1,2,3. The tangent set is the halfspace with nonnegative last coordinate.
+The two-window Burr bounds now apply under Weibull truth; their compact
+images in the stable chart include the t=0 edge, and continuity extends
+the uniform exclusion there with half the positive margin. Every candidate
+is integrable under this truth, is normalized, and is distinct from the true
+Weibull except at the truth: the finite Burr tail distinction is
+`Burr.weibull_distinct`. The integrable local upper envelope is
+`log (power+1)-1`. This gives full-chart compact Wald separation and
+consistency. The already established C² gamma-seam expansion restricts
+isometrically, including its relative bound, and yields the compressed
+positive information Gaussian cone law and profiled chi-bar-square LR.
+The exact reflected-log transfer subtracts the common Jacobian log x;
+the physical inverse Burr chart covers every strictly positive triple.
+
+```lean
+theorem inverse_mle_limit {p : TrGamma.Parameter} (hp : p∈TrGamma.domain) (h : p 0=1)
+    (s : IIDSample P (inverseLaw p)) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (inverseL p) (fitDomain p) m) :
+    let I := chartInfo hp
+    let b := argmax (C:=tangent (fitDomain p) 0) isClosed_closure
+      (zero_mem_tangent _ _ (fit_truth hp h)) I
+    Consistent P m.estimate 0 ∧
+    TendstoInDistribution (rootNError m.estimate 0) atTop
+      (b ∘ (op (M p) : U → U)) (fun _ ↦ P) (multivariateGaussian 0 (M p)⁻¹)
+
+theorem inverse_profile_lr {p : TrGamma.Parameter} (hp : p∈TrGamma.domain) (h : p 0=1)
+    (s : IIDSample P (inverseLaw p)) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (inverseL p) (fitDomain p) m)
+    (hf : MaximizesInProbability s (inverseL p) (nullDomain p) f) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood s (inverseL p) n ω (m.estimate n ω) -
+        sampleLogLikelihood s (inverseL p) n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+The checked module also proves `inverseLog_interior`, `inverseLog_face`,
+`physical_covers` and the exact maximization and LR transfers. Its timed
+individual check passed in 4.80 s, peak RSS 1,955,456 KiB.
+
+### Beta-negative-binomial: all three rows closed
+
+`BNBinomSeamDensity.lean` proves the log-density extension as the sum
+of the normalized zero-cell term
+`-r log(1+q) + ratioExt r t - ratioExt r (t/(1+q))`
+and finite log-recurrence terms. It agrees exactly with the library
+gamma mass and the NB face. Each count section is C² at every feasible
+parameter, including t=0. The count recurrence gives the score increments
+and shows that no nonzero linear combination of the three scores is
+constant (evaluate the quadratic polynomial at counts 0,1,2). The
+information is the covariance of this centered score in (r,q,t).
+The held-size and held-beta information is its submatrix on indices
+1,2, in the centered free chart (q displacement, t).
+
+For any bounded upper nuisance coordinates and arbitrarily large
+integer m, `polynomial_tail` proves a uniform mass majorant
+C/(k+1)^m in a sufficiently small nonnegative t collar. It follows from
+the recurrence and Bernoulli inequality. The local score and Hessian
+bounds are C(k+1)^2 and C(k+1)^3, respectively. Taking m=10 permits
+differentiation of normalization twice at positive t under counting
+measure and passage to zero by dominated convergence, proving score
+centering and the full expected-Hessian identity at zero. The
+compact-feasible Hessian law of large numbers and convex segment
+Taylor theorem in `BNBinomSeamLocal.lean` give both absolute uniform
+and relative expansions. For the ordered chart the label-order
+restriction is inactive in a neighborhood of the seam; consistency
+from the previous checkpoint permits restriction to a convex ball
+intersected with the halfspace. For held size the affine slice is
+itself convex and the expansion restricts isometrically. For held
+beta the exact mass swap gives the same experiment. Coverage of
+every physical positive triple (up to the exact label symmetry) and
+of every positive held pair is checked.
+
+```lean
+theorem mle_limit_ordered {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s extLog orderedDomain m) :
+    let I := matrixInformation (information_posDef hr hq)
+    let C : Set V := coordinateDomain 2
+    let b := argmax (C:=C) (isClosed_le continuous_const (pr 2).continuous)
+      (by change (0:ℝ)≤0; exact le_rfl) I
+    Consistent P m.estimate (truth r q) ∧
+    TendstoInDistribution (rootNError m.estimate (truth r q)) atTop
+      (b ∘ (op (information (truth r q)) : V→V)) (fun _ ↦ P)
+      (multivariateGaussian 0 (information (truth r q))⁻¹)
+
+theorem profile_lr_ordered {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m f : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s extLog orderedDomain m)
+    (hf : MaximizesInProbability s extLog orderedNull f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s extLog n w (m.estimate n w)-
+        sampleLogLikelihood s extLog n w (f.estimate n w))) atTop id (fun _ ↦ P) chiBarLaw
+
+theorem mle_limit_face {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L r q) (fitDomain r q) m) :
+    let I := chartInfo hr hq
+    let b := argmax (C:=tangent (fitDomain r q) 0) isClosed_closure
+      (zero_mem_tangent _ _ (fit_truth hr hq)) I
+    Consistent P m.estimate 0 ∧
+    TendstoInDistribution (rootNError m.estimate 0) atTop
+      (b ∘ (op (M r q) : U→U)) (fun _ ↦ P) (multivariateGaussian 0 (M r q)⁻¹)
+
+theorem profile_lr {r q : ℝ} (hr : 0<r) (hq : 0<q)
+    (s : IIDSample P (law (truth r q))) (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (L r q) (fitDomain r q) m)
+    (hf : MaximizesInProbability s (L r q) (nullDomain r q) f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s (L r q) n w (m.estimate n w) -
+        sampleLogLikelihood s (L r q) n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+The last two statements are in `BNBinomHeldNegativeBinomialFace`;
+`held_beta_mle_limit` and `held_beta_profile_lr` have the identical
+statements in the swapped chart justified by `held_beta_actual` and
+`held_physical_covers`. The all-free fit is identifiable only in the
+ordered label quotient, not the raw duplicate labels.
+
+Individual check timings: density module 19.17 s / 2,074,796 KiB
+(before splitting off the local module); final local module 10.02 s /
+2,000,236 KiB. Both green.
+
+### Revisit of the two growing-integer-size rows
+
+The connected-collar obstruction remains correct as a statement about
+the topology of the exact feasible parameter set. It is **not** a
+statistical obstruction to an asymptotic cone. The new
+`GrowingSizeCone.lean` proves the following exact rounding bound:
+
+```lean
+theorem rounded_inverse {s b : ℝ} (hs : 0<s) (hb : 0≤b) :
+    ∃ t∈inverseSize, 0≤s*t ∧ s*t≤b ∧ b-s*t≤b^2/s
+```
+
+Here `inverseSize = {0} ∪ {1/N : N positive integer}`. Round
+(s/b) upward when (b>0); the error on a bounded ball is at most
+(R^2/s), with no interpolation of the fitted size. At (s=\sqrt n)
+this yields uniform feasible recovery for the local halfspace.
+The nonconvex quadratic comparison theorem gives both the
+optimizer law and an optimized-value approximation:
+
+```lean
+theorem lattice_local_limit {p : V} (hp : p 1=0)
+    {J : V→L[ℝ]V} (H : Information J)
+    {U m : ℕ→Ω→V} {Z : Ω'→V} {A : ℕ→Ω→V→ℝ}
+    (hCLT : TendstoInDistribution U atTop Z (fun _ ↦ P) Q)
+    (hexp : UniformExpansion P (localDomain latticeDomain p) A J U)
+    (hmin : Tendsto (fun n ↦ P {w | ¬(m n w∈localDomain latticeDomain p n ∧
+      IsMinOn (A n w) (localDomain latticeDomain p n) (m n w))}) atTop (𝓝 0))
+    (hloc : BoundedInProbability P m) (hmeas : ∀ n, AEMeasurable (m n) P) :
+    let b := argmax halfspace_closed halfspace_zero H
+    TendstoInDistribution m atTop (b ∘ Z) (fun _ ↦ P) Q ∧
+    TendstoInMeasure P (fun n w ↦ A n w (m n w)-criterion J (U n w) (b (U n w)))
+      atTop (fun _ ↦ 0)
+```
+
+The square-root inverse-size coordinate does not remove the
+disconnected topology and does not have a regular root-n transverse
+limit. It does have the following transformed limit, conditional on
+the inverse-size limit:
+
+```lean
+theorem squared_coordinate_limit {p : V} (hp : p 1=0)
+    {m : ℕ→Ω→V} {Z : Ω'→V}
+    (h : TendstoInDistribution (rootNError m p) atTop Z (fun _ ↦ P) Q) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ Real.sqrt (Real.sqrt (n:ℝ))*Real.sqrt (m n w 1))
+      atTop (fun w ↦ Real.sqrt (Z w 1)) (fun _ ↦ P) Q
+```
+
+Thus its transverse rate is n^(1/4) and its limit is the square root
+of the nonnegative projected coordinate, not a Gaussian quadratic
+criterion in the new coordinate. The geometric result and comparison
+are unconditional as abstract theorems, but the sample-specific
+expansion and tightness hypotheses must still be verified for each
+family.
+
+#### CMB, held nu
+
+`CMBGrowingFace.lean` proves actual consistency on the entire
+unbounded size lattice including the CMP face, at every positive
+held dispersion. Use η=log(lambda), t=1/N. The exact normalized
+finite weights are the CMP weights times the falling factorial
+correction ∏(j=0,...,k-1)(1-tj)^nu on k≤N and zero thereafter.
+`mass_cutWeight` proves the exact identity with the existence-library
+finite CMB and CMP face masses; `mass_tendsto` proves coordinatewise
+convergence by dominated summation, with envelope CMP.weight (η+1) nu k
+on a neighborhood. All polynomial moments of the CMP truth are finite.
+
+Three cell masses recover η=log(w1/w0) and
+t=1-2(w0 w2/w1²)^(1/nu), even for N=1. Continuous recovery at the
+truth yields a uniform separated-cell gap over every escape.
+Since finite-size candidates have missing support, use true **product**
+likelihood, not the real-valued Lean log of zero. The generic
+`separated_product_excluded` in GrowingSizeCone smooths candidates
+toward the positive truth solely for the exclusion bound; it does not
+modify the actual maximization. The resulting finite-prefix uniform
+separation excludes all escaping candidates.
+
+```lean
+theorem consistent (ν : ℝ) (hν : 0<ν) (η : ℝ) {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] (s : IIDSample P (fitLaw ν hν (truth η)))
+    (m : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s (mass ν hν) latticeDomain m) :
+    Consistent P m.estimate (truth η)
+
+theorem mass_cutWeight (ν : ℝ) (hν : 0<ν) {p : V} (hp : p∈latticeDomain) (k : ℕ) :
+    mass ν hν k p=cutWeight ν p k/Z ν p
+
+theorem mass_tendsto (ν : ℝ) (hν : 0<ν) (η : ℝ) (k : ℕ) :
+    Tendsto (mass ν hν k) (𝓝[latticeDomain] (truth η))
+      (𝓝 (mass ν hν k (truth η)))
+
+theorem information_posDef (ν : ℝ) (hν : 0<ν) (η : ℝ) :
+    (information ν hν η).PosDef
+```
+
+The candidate information is the covariance of (k,-nu*k*(k-1)/2);
+finite second moments and strict positive definiteness are proved
+using cells 0,1,2. Identifying the normalized score and proving the
+uniform partition and log-weight expansions, the one-sided relative
+lower bound for product contrasts, and the profiled LR still remain.
+The ideal unbounded-size row is **not closed**.
+
+The literal finite cap is different: `cmb_cap_excluded` shows
+that a positive-probability true cell above any fixed cap is observed
+eventually with probability tending to one. All candidates below that
+cap then have zero product likelihood. That is a genuine obstruction
+for the capped model, not the ideal row in the coverage matrix.
+
+Individual CMB module check: 10.39 s / 2,203,488 KiB, exit 0.
+
+#### Beta-binomial, held alpha
+
+The same lattice geometry and comparison apply; the smooth-collar
+obstruction does not exclude a root-n inverse-size limit.
+For fixed alpha=a and chart q=beta/N,t=1/N, the adjacent-mass ratio
+multiplied by k+1 is
+(a+k)(1-tk)/(1+q-t(k+1)) on the positive support. At the NB truth
+the first two ratios give u=a/R0, v=R1/(a+1), with
+t=(1-vu)/(1-v), q=u-1+t, since v=1/(1+q)<1 at the truth.
+This is a proposed local mass-recovery route, not a checked
+family-specific theorem. The exact recurrence, uniform recovery,
+normalizer Taylor estimates, support-sensitive comparison and LR
+remain to be formalized. This row is **not closed**.
+
+### Continuation ledger
+
+The earlier table is retained as the historical checkpoint. Changes
+in disposition in this continuation:
+
+| Family | Regime | Point | Continuation disposition |
+|---|---|---|---|
+| invburr | all free | invweibull [atlas limit 3] | **Closed**, full consistency and profiled LR |
+| bnbinom | all free | nbinom [atlas limit 1] | **Closed**, ordered chart |
+| bnbinom | size | nbinom [atlas limit 1] | **Closed**, held-size chart |
+| bnbinom | beta | nbinom [atlas limit 1] | **Closed**, exact label exchange |
+| cmb | nu | cmp [atlas limit 1] | Partial: exact mass, consistency, covariance rank, lattice comparison; local expansions/LR open |
+| bbinom | alpha | negative-binomial growing-size face | Partial: lattice comparison and squared-coordinate transfer; family-specific proofs open |
+| expweibull | all free | invweibull [atlas limit 4] | Open: full confinement and seam derivative estimates |
+| st | all free | sn [atlas limit 1] | Open: nonzero-skew information/local expansion and confinement |
+| nig | all free | translated or reflected inverse Gaussian [atlas limit 3] | Open: support-changing chart, confinement and local expansion |
+
+The remaining rows have mathematical proof obligations, not established
+impossibility results; in particular the two lattice rows should not
+be marked impossible solely because the feasible topology is
+disconnected. Totals over the historical 28-row ledger: **20 closed,
+2 false atom targets, 1 misclassified interior, 5 unfinished**.
+
+### Continuation verification
+
+New modules: InvBurrSeamConsistency, BNBinomSeamDensity,
+BNBinomSeamLocal, GrowingSizeCone, CMBGrowingFace. All five were
+temporarily imported before the root module's public section.
+Final `lake build Asymptotics` through
+`/tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1`:
+**10010 jobs, exit 0, 10.07 s elapsed, 1,841,196 KiB peak RSS**.
+The root imports were removed and `git diff --exit-code -- Asymptotics.lean`
+passed. No commits or board edits were made.
+
