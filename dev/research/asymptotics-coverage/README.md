@@ -8,9 +8,12 @@ TASK-635 · source snapshot `83227801` · 2026-12-02
 
 ## Reading the map
 
-There are **1025 rows, covering all 88 dossier families and all 523 base atlas
-regimes**, of which 953 rows have at least one free coefficient. The 72
-all-held cases index evaluation-only regimes; they are not missing MLE theorems.
+There are **1049 rows, covering all 88 dossier families and every base atlas
+regime with at least one free coefficient**. Regimes with every coefficient
+held are evaluation only and are not listed (72 such rows were removed on
+2026-12-05). The moving-threshold edge rows are split at edge exponent 1
+(below 1, equal to 1, between 1 and 2), so the row count is no longer one row
+per atlas point.
 PGW is dpqr-only in this snapshot. Generic zero-modification and truncation
 operators belong to the separate modifier atlas, not to these 88 base families.
 Their asymptotics require another product of parent masks and modifier masks.
@@ -33,8 +36,12 @@ Evidence paths are repository-relative. A source line in a dossier documents
 geometry, not an asymptotic proof. `lean` means an instantiated ideal-MLE
 limit (standard iid sampling and measurable maximizing-sequence assumptions
 remain). It also includes elementary marginals of the explicit sample-extreme
-theorems. `lean-conditional` means further model-specific localization or
-expansion assumptions remain. `written` means an applicable written MLE
+theorems. `lean-local` means a Lean theorem for a consistent local root (Cramér
+type), without global argmax identification. `lean-rate` means a Lean rate or
+localization theorem (or a limit for some coordinates only) with the full joint
+estimator limit outstanding. Corrected, incompatible and nonexistence verdicts
+proved in Lean are recorded as `lean` with a "Corrected (TASK-...)" note.
+`written` means an applicable written MLE
 derivation. `none` includes predictions, local experiments without an MLE
 argmax proof, and existence results without asymptotics. Simulation is lower
 evidence than a written or Lean result; it is not counted a second time.
@@ -45,21 +52,20 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-Counts are row counts, not counts of distinct theorems. Excluding all-held:
+Row counts as of 2026-12-05, not counts of distinct theorems.
 
 | Status | Rows |
 |---|---:|
-| none | 852 |
-| lean | 91 |
-| written | 8 |
-| lean-conditional | 2 |
-| simulated only | 0 |
-| literature only | 0 |
+| lean | 689 |
+| lean-local | 143 |
+| lean-rate | 10 |
+| written | 2 |
+| none | 205 |
 
 | Local type | Rows |
 |---|---:|
+| support-change | 471 |
 | regular | 396 |
-| support-change | 375 |
 | face-finite-information | 67 |
 | singular | 53 |
 | lattice-cell | 28 |
@@ -67,8 +73,7 @@ Counts are row counts, not counts of distinct theorems. Excluding all-held:
 | unknown | 7 |
 | incompatible | 2 |
 
-Including evaluation-only rows, the status counts are {'none': 924, 'written': 8, 'lean': 91, 'lean-conditional': 2} and
-local types are {'lattice-cell': 28, 'singular': 53, 'face-finite-information': 67, 'support-change': 375, 'regular': 396, 'unknown': 79, 'nonsmooth-DQM': 25, 'incompatible': 2}. Rank qualifications are grouped as singular.
+Rank qualifications are grouped as singular.
 The support-change group includes non-DQM moving cusps and non-Gaussian tail experiments.
 **lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
 **incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
