@@ -1555,3 +1555,398 @@ The verification checkpoint is green; **TASK-675 remains
 mathematically incomplete**. The ledger distinguishes completed
 global maximum experiments from partial localization results
 and remaining proof obligations.
+
+## Fourth continuation (2026-12-05)
+
+The third checkpoint is in master. This continuation works exclusively on
+new family modules; no coverage or board edits. The main advances are
+held-coordinate triangle limits, mixed-rate constrained GEV localization,
+the fixed-scale GPD minimum profile and shape oracle comparison, and the
+fixed-width Tukey endpoint selection problem.
+
+### GEV: held location and held scale (36–39)
+
+`GEVHeldChord.lean` uses the existing negative-GEV positive-density
+confinement and whole-domain competitive compact containment, restricting
+the domain rather than assuming an estimator is already localized.
+The extreme endpoint score and the nuisance curvature are the existing
+fractional and critical mixed-rate ingredients. The constrained chord
+estimate uses ambient convex interpolation even though that interpolation
+need not remain in the held-coordinate surface. Both candidate maps are
+feasible, and logarithmic secant remainders control their departures from
+the tangent. The scalar nuisance information is
+(J_v=(v,1)^T I(v,1)>0), with (v=0) for the location hold and
+(v=a/α) for the scale hold in the endpoint chart. Its projected
+score has variance (1/J_v); the joint limit of the projected **score**
+and endpoint oracle is not yet the joint limit of the actual restricted
+maximizer.
+
+```lean
+theorem heldLocation_consistency {a α : ℝ} (ha : 0<a) (hα : 1<α)
+    (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
+    (hm : HeldChordFits (heldLocationDomain a) s m) :
+    TendstoInMeasure P (fun n ω ↦ logChart (m.estimate n ω)) atTop
+      (fun _ ↦ (0,Real.log a,α))
+```
+
+```lean
+theorem heldScale_consistencyGEV {a α : ℝ} (ha : 0<a) (hα : 1<α)
+    (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
+    (hm : HeldChordFits (heldScaleDomain a α) s m) :
+    TendstoInMeasure P (fun n ω ↦ logChart (m.estimate n ω)) atTop
+      (fun _ ↦ (0,Real.log a,α))
+```
+
+```lean
+theorem heldChordInfluence_law {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
+    (multivariateGaussian 0 (information a α)⁻¹).map (heldChordInfluence a α v) =
+      gaussianReal 0 (1/heldChordInformation a α v).toNNReal
+```
+
+Remaining: a uniform directional residual bound at the actual fitted
+curved chord and a stochastic nuisance stationarity/linearization
+argument, with the corresponding endpoint comparison. No GEV row
+is promoted.
+
+### Triangle: held endpoints (119–127)
+
+`TriangHeldInterior.lean` restricts the existing whole-domain
+triangle confinement to true-containing held slices. The finite-sample
+equations retain only the free endpoint score and the exact seam-count
+bracket; held displacements vanish in the mixed critical secant
+localization and linearization. Projecting the all-free independent
+score law then gives independent Gaussian endpoint and mode limits
+with the actual reported variances:
+
+```lean
+theorem heldLeft_freeMode_limit {a b c : ℝ} (ha : a<c) (hb : c<b)
+    (s : IIDSample P (law (a,b,c))) (m : EstimatorSequence Ω Param)
+    (hm : HeldInteriorFits s m true false) :
+    TendstoInDistribution (fun n ω ↦
+      (rate n*((m.estimate n ω).2.1-b),
+       Real.sqrt (n:ℝ)*((m.estimate n ω).2.2-c)))
+      atTop id (fun _ ↦ P)
+      ((gaussianReal 0 ((b-a)*(b-c)).toNNReal).prod
+        (gaussianReal 0 ((c-a)*(b-c)).toNNReal))
+```
+
+```lean
+theorem heldRight_freeMode_limit {a b c : ℝ} (ha : a<c) (hb : c<b)
+    (s : IIDSample P (law (a,b,c))) (m : EstimatorSequence Ω Param)
+    (hm : HeldInteriorFits s m false true) :
+    TendstoInDistribution (fun n ω ↦
+      (rate n*((m.estimate n ω).1-a),
+       Real.sqrt (n:ℝ)*((m.estimate n ω).2.2-c)))
+      atTop id (fun _ ↦ P)
+      ((gaussianReal 0 ((b-a)*(c-a)).toNNReal).prod
+        (gaussianReal 0 ((c-a)*(b-c)).toNNReal))
+```
+
+Rows 119 and 125 are closed. On the collision faces, the restricted
+compact-containment argument in `TriangHeldFaceConfinement.lean`
+excludes width tending to infinity by the likelihood height cap and
+width tending to zero by separated data. Compact Hellinger separation
+gives consistency. `TriangHeldFaceLeftRates.lean` then treats the
+noncolliding endpoint hold: the opposite endpoint and mode are
+both n-tight; the Poisson-window matching is performed within the
+held slice, without the irrelevant critical score of the held endpoint.
+The reflected construction handles the other noncolliding endpoint hold.
+
+```lean
+theorem faceLeftHeld_joint_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : FaceLeftHeldFits s m) :
+    letI := facePoissonArgmaxLaw_probability (b-a)
+    TendstoInDistribution (fun (n : ℕ) ω ↦
+      ((n:ℝ)*((m.estimate n ω).2.1-b),(n:ℝ)*((m.estimate n ω).2.2-b)))
+      atTop id (fun _ ↦ P) (facePoissonArgmaxLaw (b-a))
+```
+
+```lean
+theorem faceLeftHeld_atom_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) (hm : FaceLeftHeldFits s m) :
+    Tendsto (fun n ↦ P.real {ω | (m.estimate n ω).2.2=(m.estimate n ω).2.1})
+      atTop (𝓝 facePoissonAtomProbability)
+```
+
+```lean
+theorem faceRightHeld_joint_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,a))) (m : EstimatorSequence Ω Param) (hm : FaceRightHeldFits s m) :
+    letI := facePoissonReflectLaw_probability (b-a)
+    TendstoInDistribution (fun (n : ℕ) ω ↦
+      ((n:ℝ)*((m.estimate n ω).1-a),(n:ℝ)*((m.estimate n ω).2.2-a)))
+      atTop id (fun _ ↦ P) (facePoissonReflectLaw (b-a))
+```
+
+```lean
+theorem faceRightHeld_atom_limit {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,a))) (m : EstimatorSequence Ω Param) (hm : FaceRightHeldFits s m) :
+    Tendsto (fun n ↦ P.real {ω | (m.estimate n ω).2.2=(m.estimate n ω).1})
+      atTop (𝓝 facePoissonAtomProbability)
+```
+
+Rows 121 and 126 are closed, including the collision atom. For the
+both-held case at c=b the exact mode-count bracket and rare-count
+control give n-tightness of the mode:
+
+```lean
+theorem heldEndpoints_face_mode_tight {a b : ℝ} (hab : a<b)
+    (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param)
+    (hm : HeldEndpointsFaceFits s m) :
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*((m.estimate n ω).2.2-b))
+```
+
+The discrete argmax identification and its reflected analogue remain,
+as do the colliding-only endpoint holds at c=a and c=b.
+
+### Tukey lambda: shape and scale held (110)
+
+There is no remaining unbounded parameter escape in the fixed-width
+location interval: positive likelihood requires the exact feasible
+interval established in the previous checkpoint. For 1<λ<2,
+`TukeyHeldScaleSelection.lean` proves strict convexity of the log
+density inside the support, extending the comparison to closed
+support endpoints, and proves that an actual optimizer is at one of
+the two contact locations.
+
+```lean
+theorem heldScale_ushaped_endpoint_selection {m s l : ℝ} (hs : 0<s) (hl : 1<l) (h2 : l<2)
+    (sample : IIDSample P (boundedQuantileLaw m s l)) {n : ℕ} (hn : 0<n)
+    (ω : Ω) (v : ℝ) (p : Fin n→ℝ)
+    (hp : (v,p)∈heldScaleGraph (fun i ↦ sample.obs i ω) l s)
+    (hm : ∀ t (q : Fin n→ℝ), (t,q)∈heldScaleGraph (fun i ↦ sample.obs i ω) l s →
+      graphLikelihood l s (t,q)≤graphLikelihood l s (v,p)) :
+    v=sampleMax sample n ω-s/l ∨ v=sampleMin sample n ω+s/l
+```
+
+The random likelihood comparison of the two endpoint values is still
+required; in particular, the limit law of the interval itself is not
+a selection theorem. The λ>2 concave case requires a separate
+comparison (the finite sample may have an interior maximum).
+
+### GPD: scale held (47–49)
+
+The normalized truth is (X\sim\mathrm{Beta}(1,α)) with upper
+endpoint one, scale (1/α), shape (-1/α), (α>1).
+`GPDHeldScaleProfile.lean` imports the existence-library exact
+minimum profile: the sample span eventually exceeds the held scale,
+excluding the uniform member and forcing every actual maximizer to
+place the lower threshold at the sample minimum. The centered shape
+optimization is globally ordered by the strictly ordered divided
+differences of the existence-library kernel. This avoids assuming
+local consistency of the shape fit. Comparison of the derivative
+at two test widths brackets the actual maximum; the shifted
+log and inverse-ratio identities control the random-centering
+perturbation at those widths. The lower threshold has the actual
+n-rate exponential law (rate (α) in these coordinates), in every
+negative nonuniform shape regime.
+
+
+```lean
+theorem heldScale_min_profile {n : ℕ} (hn : 0<n) {σ : ℝ} (hs : 0<σ)
+    (s : IIDSample P Q) (ω : Ω)
+    (hspan : σ<sampleMax s n ω-sampleMin s n ω)
+    {m ξ : ℝ}
+    (hf : ξ∈UnivariateML.LocScaleGPD.shapeDomain (fun i : Fin n ↦ s.obs i ω-m) σ)
+    (hm : ∀ t η, η∈UnivariateML.LocScaleGPD.shapeDomain (fun i : Fin n ↦ s.obs i ω-t) σ →
+      UnivariateML.GPD.logLik (fun i : Fin n ↦ s.obs i ω-t) σ η ≤
+      UnivariateML.GPD.logLik (fun i : Fin n ↦ s.obs i ω-m) σ ξ) :
+    m=sampleMin s n ω ∧ -1<ξ ∧
+      ξ∈UnivariateML.LocScaleGPD.shapeDomain (fun i : Fin n ↦ s.obs i ω-sampleMin s n ω) σ ∧
+      ∀ η, η∈UnivariateML.LocScaleGPD.shapeDomain (fun i : Fin n ↦ s.obs i ω-sampleMin s n ω) σ →
+        UnivariateML.GPD.logLik (fun i : Fin n ↦ s.obs i ω-sampleMin s n ω) σ η ≤
+        UnivariateML.GPD.logLik (fun i : Fin n ↦ s.obs i ω-sampleMin s n ω) σ ξ
+```
+
+```lean
+theorem heldScale_negative_threshold_limit {α : ℝ} (hα : 1<α)
+    (s : IIDSample P (powerBetaLaw α)) (M X : EstimatorSequence Ω ℝ)
+    (hf : HeldScaleThresholdFits s (1/α) M X) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*M.estimate n ω)
+      atTop id (fun _ ↦ P) (expMeasure α)
+```
+
+The fractional specialization controls the oracle score separation
+using one extreme observation and the tight Weibull distance.
+The critical specialization instead uses the existing coarse-cut
+logarithmic curvature LLN. The two test-point signs survive centering,
+since the reciprocal-gap LLN controls the centering error and
+the regular log-score contribution is negligible relative to the
+nonregular rate. Inverting the centered width gives the following
+actual reported-shape marginals, with no supplied fit-localization
+hypothesis.
+
+```lean
+theorem heldScale_fractional_centered_error {α : ℝ} (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (powerBetaLaw α)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/α) M X) :
+    TendstoInMeasure P (fun n ω ↦ endpointScale α n*(-(1/α)/X.estimate n ω-
+      (endpointOracle s).estimate n ω)) atTop (fun _ ↦ 0)
+```
+
+```lean
+theorem heldScale_critical_centered_error
+    (s : IIDSample P (powerBetaLaw 2)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/2) M X) :
+    TendstoInMeasure P (fun n ω ↦ criticalRate n*(-(1/2)/X.estimate n ω-
+      (endpointOracle s).estimate n ω)) atTop (fun _ ↦ 0)
+```
+
+```lean
+theorem heldScale_fractional_centered_shape_limit {α : ℝ} (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (powerBetaLaw α)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/α) M X) :
+    let := poissonLaw_probability α
+    TendstoInDistribution (fun n ω ↦ endpointScale α n*(X.estimate n ω+1/α))
+      atTop (fun z ↦ poissonRoot α z/α) (fun _ ↦ P) (poissonLaw α)
+```
+
+```lean
+theorem heldScale_critical_centered_shape_limit
+    (s : IIDSample P (powerBetaLaw 2)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/2) M X) :
+    TendstoInDistribution (fun n ω ↦ criticalRate n*(X.estimate n ω+1/2))
+      atTop (fun z : ℝ ↦ z/2) (fun _ ↦ P) (gaussianReal 0 1)
+```
+
+`GPDHeldScaleResidual.lean` constructs the independent oracle
+from the exponential residual sample using memorylessness. The
+finite-sample comparison with the uncentered oracle uses the exact
+fixed-shape score shift bound in either direction, since the
+normalized residual perturbation may be positive or negative.
+The difference is bounded by
+(α/(n+1)+2(α+b)m), where (b) is the uncentered oracle width and
+(m) the minimum. Hence it is negligible on either sublinear
+nonregular rate. This establishes independence in the limit,
+not finite-sample independence of the actual fitted threshold and shape.
+`GPDHeldScaleCenteredJoint.lean` transfers the independent
+oracle experiment to both actual reported coefficients:
+
+```lean
+theorem heldScale_residualFit_compare {n : ℕ} (hn : 0<n) {α b m : ℝ} (hα : 1<α)
+    (x : Fin n→ℝ) (hx : ∀ i,0<x i ∧ x i<1) (hm : 0≤m) (hmh : m≤1/2)
+    (hmin : ∀ i,m≤x i) (hex : ∃ i,m=x i)
+    (hb : ∀ i,x i<b) (hs : endpointScore α x b=0) :
+    |residualFit α hn (fun i ↦ -Real.log (1-x i))-b| ≤
+      α*((n:ℝ)+1)⁻¹+2*(α+b)*m
+```
+
+```lean
+theorem heldScale_oracle_joint {α : ℝ} (hα : 1<α) (s : IIDSample P (powerBetaLaw α))
+    (r : ℕ→ℝ) (hr : Tendsto r atTop atTop)
+    (hr0 : Tendsto (fun n : ℕ ↦ r n/(n:ℝ)) atTop (𝓝 0))
+    {Q : Measure ℝ} [IsProbabilityMeasure Q]
+    (hl : TendstoInDistribution (fun n ω ↦ r n*((endpointOracle s).estimate n ω-1))
+      atTop id (fun _ ↦ P) Q) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*sampleMin s n ω,
+      r n*((endpointOracle s).estimate n ω-1))) atTop id (fun _ ↦ P)
+      ((expMeasure α).prod Q)
+```
+
+```lean
+theorem heldScale_fractional_centered_joint {α : ℝ} (hα : 1<α) (h2 : α<2)
+    (s : IIDSample P (powerBetaLaw α)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/α) M X) :
+    let := isProbabilityMeasure_expMeasure (show 0<α by linarith)
+    let := poissonLaw_probability α
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,endpointScale α n*(X.estimate n ω+1/α)))
+      atTop (fun z : ℝ×ℝ ↦ (z.1,z.2/α)) (fun _ ↦ P)
+      ((expMeasure α).prod ((poissonLaw α).map (poissonRoot α)))
+```
+
+```lean
+theorem heldScale_critical_centered_joint
+    (s : IIDSample P (powerBetaLaw 2)) (M X : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleThresholdFits s (1/2) M X) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : (0:ℝ)<2)
+    TendstoInDistribution (fun (n : ℕ) ω ↦ ((n:ℝ)*M.estimate n ω,criticalRate n*(X.estimate n ω+1/2)))
+      atTop (fun z : ℝ×ℝ ↦ (z.1,z.2/2)) (fun _ ↦ P)
+      ((expMeasure 2).prod (gaussianReal 0 1))
+```
+
+
+The normalized lower threshold has independent Exp(α) law while
+the critical reported-shape variance is (1/4); the fractional
+reported-shape law is the Poisson root divided by α. In physical
+coordinates multiply the normalized threshold displacement by the
+true width (-σ/ξ); the shape coordinate is unchanged.
+Rows 48 and 49 are closed in the normalized experiment.
+Row 47 still requires a genuinely different regular argument:
+the regular log-score term no longer vanishes at rate √n, so
+the endpoint-oracle reduction used above does not apply. In
+the nonnegative strata the full-support held-scale shape score,
+confinement, and its joint limit with the minimum remain.
+
+### Fourth-continuation ledger (delta from third continuation)
+
+| Rows | Family, held coordinates, truth | Disposition and remaining obligation |
+|---|---|---|
+| 36–39 | gev / mu or sigma / critical and fractional | Partial; actual constrained consistency, deterministic localization, projected influence law and candidate secants proved; stochastic directional residual at constrained fit remains |
+| 47 | gpd / sigma / interior | Partial; exact minimum profile and negative-truth lower endpoint limit proved; joint regular shape score CLT, shape linearization and nonnegative-truth extension remain |
+| 48–49 | gpd / sigma / critical and fractional | **Closed**, actual minimum and reported shape joint product limits via random centering and independent residual oracle |
+| 110 | tlambda / lambda+sigma / lambda>=1 away from uniform aliases | Partial; strict convexity implies actual endpoint-contact selection for 1<lambda<2; contact-value comparison and lambda>2 optimizer limit remain |
+| 119 | triang / a / interior | **Closed**, held-left actual critical Gaussian endpoint and regular Gaussian mode |
+| 120 | triang / a / c=a | Open, joint mode and opposite free critical endpoint with collision location held |
+| 121 | triang / a / c=b | **Closed**, held-left actual Poisson joint limit and collision atom |
+| 122 | triang / a+b / c=a | Open, reflect the right-face n-localization and identify the discrete optimizer |
+| 123 | triang / a+b / c=b | Partial, actual n-tightness of mode; limiting discrete argmax remains |
+| 125 | triang / b / interior | **Closed**, held-right actual critical Gaussian endpoint and regular Gaussian mode |
+| 126 | triang / b / c=a | **Closed**, reflected Poisson joint limit and collision atom |
+| 127 | triang / b / c=b | Open, joint mode and opposite free critical endpoint with collision location held |
+
+Other rows retain the third-continuation dispositions. In particular
+the two-piece half-family work (sstd, st, sn, snorm) is reserved for
+TASK-678; no advancement by that job is presumed. The bhatt, emg
+and nig support-change rows remain open (the normal-member work is
+not included here). Accounting of the 129 original rows after this
+delta: **40 closed, 3 nonexistence, 3 incompatible, 39 partial,
+44 open**. The remaining rows are unresolved mathematical
+obligations, not impossibility theorems.
+
+### Verification
+
+Serial resource-wrapper checks, each with the 1200-second timeout
+and `nice -n 10 env LEAN_NUM_THREADS=1`.
+
+| Checked module | Wall seconds | Peak RSS KiB |
+|---|---:|---:|
+| GEVHeldChord | 8.69 | 1938560 |
+| TukeyHeldScaleSelection | 5.87 | 2156088 |
+| TriangHeldFaceConfinement | 4.66 | 2186488 |
+| TriangHeldInterior | 47.48 | 2403640 |
+| TriangHeldFaceLeftRates | 9.56 | 2311496 |
+| First integrated build (first five modules, earlier GPD draft) | 70.89 | 2042268 |
+| GPDHeldScaleProfile (final direct check) | 26.47 | 2471756 |
+| GPDHeldScaleResidual (final direct check) | 7.55 | 2160724 |
+| GPDHeldScaleCenteredJoint (final direct check) | 4.01 | 2160036 |
+
+The earlier integrated build completed 10450 jobs successfully.
+The final integrated check is recorded below.
+
+
+Final integrated check (eight new modules temporarily imported; the
+previous three-continuation imports were already present):
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+**Passed**, 10456 jobs, exit status 0; 10.88 s wall time and
+1,791,528 KiB peak RSS. Warnings only. The preceding integrated
+attempt found a definitional simplification of the identity map
+in the new GPD joint law; the corrected joint module passed its
+direct check before this final green integrated run. Temporary
+umbrella imports were removed and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed.
+The eight new source modules are all below 1500 lines.
+No proof escapes occur in them. The word “admit” in a prose
+comment about matched embeddings is not a proof command.
+No Mathlib rebuild, cache update, board edit, coverage edit,
+or commit was performed.
+
+This is a verified incremental checkpoint, not a claim that all
+TASK-675 support-change experiments have been completed. Six
+additional actual-estimator experiments are closed; the remaining
+obligations and their exact known components are distinguished
+in the amended ledger.
