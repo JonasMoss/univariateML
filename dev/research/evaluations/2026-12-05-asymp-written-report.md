@@ -2,7 +2,18 @@
 
 2026-12-05 · worktree `codex/asymp-written` · no commit
 
-## Scope and result
+## Continuation result (supersedes the initial status below)
+
+The continuation finished two additional original face rows, the
+all-free GB2 interior, and all nine contingent finite-information
+free-power faces. Two original rows remain genuinely unfinished:
+the Burr Pareto corner and the beta-binomial Poisson corner. The
+final status, new checked statements, mathematical details and green
+validation are recorded in the **Continuation** section at the end.
+The initial result below is kept as historical evidence from the
+first pass (already merged by the coordinator).
+
+## Initial scope and result
 
 This is a partial completion of the card, not a regrading of all the
 written rows. All retained declarations are kernel-checked Lean proofs;
@@ -673,3 +684,689 @@ working tree contains only the eight new Lean modules and this report.
 No commit or board edit was made. The four completed face rows can be
 considered for coverage regrading by the coordinator; the remaining
 four written face rows and GB2 interior cannot.
+
+# Continuation — full discrete faces and free-power GB2
+
+## Final coverage disposition
+
+These are the statuses **after** the continuation, not the initial
+status table above. The four initially closed rows stay closed.
+
+| Family | Regime | Point | Final disposition |
+|---|---|---|---|
+| lomax | all free | exp [atlas limit 1] | closed (initial pass) |
+| burr | all free | weibull [atlas limit 3] | closed (initial pass) |
+| burr | all free | pareto [atlas limit 4] | **open**: mixed-rate objective, sharp null limit, compact-width tail envelope and Poisson window count proved; alternative argmax localization and PPP experiment not proved |
+| binom | all free | pois [atlas limit 1] | **closed** |
+| bbinom | size | binom [atlas limit 1] | closed (initial pass; size at least two) |
+| bbinom | all free | negative-binomial growing-size face | **closed** |
+| bbinom | all free | Poisson growing-size corner | **open**: finite competitive consistency, rational effective chart, Charlier information and positive-product lattice recovery proved; normalized local expansion and optimizer limit not proved |
+| std | all free | norm [atlas limit 5] | closed (initial pass) |
+| gb2 | all free | interior | **closed** |
+| gb2 | all free | trgamma [atlas limit 4] | **closed** |
+| gb2 | all free | invtrgamma [atlas limit 5] | **closed** |
+| gb2 | shape3 | weibull [atlas limit 1] | **closed** |
+| gb2 | shape1 | invweibull [atlas limit 2] | **closed** |
+| fpareto | min | shifted trgamma [atlas limit 4] | **closed** |
+| fpareto | min | shifted invtrgamma [atlas limit 5] | **closed** |
+| fpareto | min+shape3 | weibull [atlas limit 1] | **closed** |
+| fpareto | min+shape1 | invweibull [atlas limit 2] | **closed** |
+| pareto4 | min | shifted weibull [atlas limit 3] | **closed** |
+
+Thus six of the original eight written/conditional rows, the GB2
+interior, and all nine contingent finite-information face rows are
+closed. No claim about the GB2 lognormal singular face or the
+support-changing power/Pareto/double-Pareto truths is made: their
+exclusion at a different truth does not establish inference *at*
+those truths. No moving-endpoint Feller-Pareto/Pareto IV global
+optimizer claim is made. The coverage CSV is deliberately unchanged.
+
+## 1. Binomial all free at Poisson truth
+
+New module: `BinomialPoissonLimit.lean`.
+
+The discrete fit domain is exactly the finite binomial probability
+domain (positive integer size and probability in [0,1]), plus the
+Poisson axis, including mean zero. Global confinement is the existing
+`BinomialPoissonRecovery` finite-prefix separation and product
+likelihood consistency; this controls size escapes, vanishing mean,
+diverging mean, endpoint probabilities, and the finite-size
+competitors simultaneously. No positive-rate restriction is imposed
+on the original maximizer. The consistency transfer places it in the
+positive finite-odds chart with high probability. In that chart the
+size-inverse CMB model at exponent one is exactly binomial, at zero
+inverse size it is Poisson, and the CMB mass agrees with the original
+mass for every cell. The local uniform and relative expansions,
+lattice cone recovery and product-argmax bound of the CMB route then
+apply. The fitted null is likewise consistent on the Poisson axis.
+`full_model_lr` is the LR of the original probability models, not
+just of the chart objective; the probability that the two evaluated
+LRs differ tends to zero. This also takes care of zero products in
+the finite samples.
+
+Information in coordinates (eta,t) = (log(N odds),1/N) at mean
+mu=exp(eta):
+$$
+I=\begin{pmatrix}\mu&-\mu^2\\-\mu^2&\mu^3+\mu^2/2\end{pmatrix}.
+$$
+The profiled inverse-size information is mu²/2. The tangent is
+t≥0; the LR is half the atom at zero and half chi-square-one.
+The full-domain consistency coordinates are (mean, inverse size);
+the root-n theorem is in the explicitly identified odds chart.
+
+## 2. Beta-binomial all free at the growing-size negative-binomial face
+
+New modules: `BBinomFreeGrowingLocal.lean`,
+`BBinomFreeGrowingProduct.lean`, `BBinomFreeGrowingLimit.lean`.
+
+All three coordinates are free: (alpha,q,t)=(alpha,beta/N,1/N).
+The domain consists of alpha,q>0, t a reciprocal of a positive
+integer, or t=0, where the law is NB with size alpha and rate q
+(mean alpha/q). `finite_covers` identifies all original positive
+shape and positive integer size models, and the zero-sided seam
+has full NB nuisance variation. N=0, if included as a degenerate
+size, is a point mass at zero; its product likelihood is zero on
+any sample containing a positive count, which has probability
+tending to one at the stated NB truth. The formal maximizer theorem
+uses positive integer sizes.
+
+The escape proof uses the first four successive count ratios and
+an explicit rational/square-root inverse. It gives a uniform
+finite-prefix separation at the true NB parameter, including both
+shape escapes, small or large size, loss of mass and mean drift.
+It avoids a compactness assumption on the estimator. The finite
+cell contrast is clipped and then controlled by the positive
+population root-ratio gap. Competitive product fits over the
+entire completed domain are consistent.
+
+The local route pulls the existing beta-negative-binomial face
+through the smooth reflected chart
+(alpha,1/(q+(alpha-1)t),-t/(q+(alpha-1)t)).
+The differential is injective at positive alpha,q; the score
+covariance `information a q` is the corresponding matrix pullback,
+with positive definiteness proved. The score and mean Hessian
+identities are unconditional. The clipped smooth ambient
+log-ratio factors have a polynomial observation envelope under
+NB; on actual supported cells they agree with the exact
+likelihood and on infeasible support they give the required
+one-sided contrast bound. The lattice root-n cone is t≥0, with
+uniform rounding error for inverse integer sizes. The
+`BBinomFreeGrowingProduct` comparison works with the actual
+product likelihood, including vanishing mass, and uses the
+relative expansion to establish stochastic boundedness before
+argmax comparison. The LR profiles over all NB nuisance
+coordinates and is the half-zero, half-chi-square-one law.
+
+In reported chart coordinates the information is not assumed
+diagonal: it is
+`Held.information (pullMap a q)
+(BNBinomNegativeBinomialFace.information
+(BNBinomNegativeBinomialFace.truth a q⁻¹))`.
+This is the covariance of the explicitly pulled-back score, not
+an unevaluated Hessian hypothesis. The limiting physical beta and
+size diverge, and it is the scaled beta q and inverse size which
+have root-n limits.
+
+## 3. Beta-binomial Poisson corner — remaining obstruction
+
+New modules: `BetaBinomialPoissonEffective.lean`,
+`BetaBinomialPoissonCone.lean`.
+
+Writing m=N alpha/(alpha+beta), u=1/alpha and k=1/N, the exact
+scaled ratio (j+1) p(j+1)/p(j) is
+$$
+R_j=m(1-kj)(1+uj)/(1+m(u-k)-muk(j+1)).
+$$
+The old finite-prefix competitive consistency theorem remains
+valid at m>0. The new rational effective chart uses
+d=u-k-(m+1)uk and s=uk, so its exact ratio is
+$$
+R_j=m[1+(d+(m+1)s)j-sj^2]/
+       [1+m(d+(m+1)s)-ms(j+1)].
+$$
+There is no square-root singularity in this *ratio*. Three
+ratios recover (m,d,s) continuously at the Poisson point;
+`inverse_exact` recovers positive original u,k from every s>0.
+`lattice_recovery_positive` proves that a positive s direction
+is achievable on the actual integer-size lattice: on a scale
+S→∞ the dispersion d/S² is matched exactly and S² uk→s.
+Taking S=n^(1/4) gives the effective root-n scale. This improves
+on an analysis that treats N as real. The deterministic bound
+`cancelling_size_bound` gives u,k ≤ |u-k|+sqrt(uk), and hence
+the physical n^(-1/4) bound *if* root-n localization of the
+effective coordinates is established.
+
+The Charlier polynomials C1,C2,C3 have zero Poisson means,
+pairwise zero covariance and second moments mu,2mu²,6mu³,
+proved using raw moments through sixth order. The first-order
+adjacent log-ratio directions are respectively the mean
+direction and the differences of C2/2 and -C3/3. Thus the
+candidate score in (m,d,s) is (C1/m,C2/2,-C3/3), with candidate
+information diag(1/m,m²/2,2m³/3). The moments and the exact
+difference identities are checked; identification of these
+polynomials as the scores of a *normalized, uniformly smooth*
+likelihood on the feasible corner is not yet checked.
+
+The remaining obstruction is specifically the zero-cell
+normalizer and uniform tail error, not the algebra of the
+cancelling directions. The finite ratios have denominators
+1+m(d+(m+1)s)-ms(j+1), and numerator factors eventually
+vanish at integer N. The normalized quadratic expansion cannot
+be derived by differentiating an unrestricted infinite rational
+product: the clipped factors define a different normalized law
+and need a sufficiently small tail-normalization error. The
+existing NB face ambient expansion has a positive lower shape
+in a compact neighborhood and does not apply when alpha→∞.
+The required missing estimate is a uniform local upper and
+relative likelihood expansion in (m,d,s), through order
+||(m-m0,d,s)||² (fourth order in the cancelling u,k path), with
+an integrable envelope for growing supported counts and a
+negligible high-count leakage bound. The restriction to
+s=0 and the competing Poisson/binomial/NB axes also needs proper
+treatment in an actual completed fit domain; pointwise interior
+lattice recovery is not uniform compact cone recovery.
+Without that estimate the product argmax boundedness theorem
+does not yield root-n effective localization and the chi-bar LR
+cannot be claimed. No lemma hiding that estimate as an
+unproved hypothesis was retained.
+
+## 4. Burr Pareto corner — remaining obstruction
+
+New module: `BurrParetoTail.lean`.
+
+The initial pass provided the exact joint log-tail/endpoint/width
+criterion and independent sharp-null endpoint/shape limit.
+The continuation establishes three extra results for the
+alternative. First, `edge_penalty_first` bounds the endpoint
+criterion by a first observed point minus a linear penalty for
+every positive excursion t−z_j when a v≤1/2, with arbitrary
+coefficient c≥1 multiplying the softplus sum. Second, on a
+compact range t≤B and 0<v≤V and for a point z≥R≥B, the
+discarded softplus term is ≤exp((B−z)/V). At a rate-a
+exponential log-Pareto truth, `tail_envelope_integral` proves
+that n times the one-observation expected tail envelope beyond
+R/n is bounded by a V exp((B−R)/V), uniformly in n. Additivity
+of expectation and Markov's inequality can use this bound
+without a second-moment estimate. Third, the rare-edge
+probability satisfies n P(Y≤R/n)→aR, and
+`edge_count_limit` proves convergence of the actual sample
+window count's probability for every discrete event to its
+Poisson(aR) value, via the uniform TV upper bound.
+
+These are compact-width and one-window statements. They do
+not prove convergence of the entire marked point configuration,
+jointly with the global tail score. The unresolved obstruction
+is the uniform stochastic localization of competitive
+positive-width fits across unbounded scaled widths v=nw,
+endpoint drift and simultaneous variation of the shape.
+The compact-width tail majorant grows with V and supplies no
+such localization by itself. Even after localization, one needs
+joint convergence of the edge configurations/shape statistic
+and uniform convergence of the softplus functional, including
+the v=0 upper-semicontinuous boundary at the smallest point,
+plus existence/tightness or uniqueness control for the random
+argmax. The Poisson count theorem alone does not identify the
+shot-noise supremum or the non-Gaussian LR. Accordingly
+the alternative n-rate endpoint/width limits, projected
+root-n shape, and LR remain open. No conditional PPP limit
+is presented as a result.
+
+## 5. GB2 interior — whole-domain free-power confinement
+
+New modules: `GB2UniformMode.lean`, `GB2SmallPower.lean`,
+`GB2GammaCompletion.lean`, `GB2Regular.lean` (with the
+initial `GB2DoubleParetoEnvelope.lean`).
+
+The proof is on logged observations with positive raw
+coefficients (a,p,q,b) in that order. The log-data density
+has modal curvature lambda=a²pq/(p+q) at log-mode
+log b+log(p/q)/a. These paths exhaust the complements of
+a deterministic four-coordinate compact collar:
+
+* Small tail rates ap or aq are uniformly bounded above by
+  the log-rate, hence below the true population log likelihood
+  as either tends to zero. This includes shape→0 at bounded
+  power and avoids uniform integrability of candidate logs.
+* Competitive fits have a bounded modal density and log-mode:
+  separated positive-probability windows bound average absolute
+  displacement; log-concavity and normalization imply
+  exponential loss away from a sufficiently high mode. As
+  a→infinity, slopes at mode±1 bound loss on windows on each
+  side. A diverging one-sided rate therefore cannot compete,
+  including the mixed and cutoff branches. The bounded-rate
+  double-Pareto branch is excluded by the previous uniform
+  softplus/gamma correction envelope, compact log-kink KL gap,
+  and a common linear location penalty when rates are bounded
+  below. `excludes_large_power` covers *all* large powers,
+  not just fixed double-Pareto paths.
+* As a→0, Binet's positive decreasing remainder gives the
+  normal peak upper bound in lambda. Modal loss on clipped
+  observations is at least
+  lambda exp(-2aR)(clip_R(y)-clip_R(mode))²/2.
+  Optimizing the resulting empirical envelope in lambda and
+  the clipped mode gives a fitted-normal upper contrast in
+  terms of the clipped variance. Clipped variance tends to
+  population variance; the normal log-density has a strict
+  population KL gap from the GB2 truth (derivative
+  distinguishability). This uniformly excludes small a,
+  including both-beta-shapes divergence along the lognormal
+  family; there is no restriction on their relative rates.
+  On the remaining power collar, the same peak/variance
+  bound gives a uniform upper bound on min(p,q).
+* If just one shape diverges while a stays in a positive
+  compact collar, use the completed chart
+  (power, lower shape, log-mode, inverse upper shape).
+  The gamma-ratio and kernel extensions are continuous through
+  zero inverse shape, normalize to one, and share the upper
+  bound log(a*p). Compact normalized root-ratio contrast
+  supplies uniform strict gap over the entire gamma collar;
+  the reflected chart supplies the inverse-gamma collar.
+  Two-shape divergence was already excluded by the smaller
+  shape bound.
+
+Combining the exclusions leaves both shapes, power, and
+mode in a deterministic compact box, mapped continuously to a
+compact subset of the positive physical domain. Compact strict
+separation then gives consistency of every maximizing sequence.
+The existing `GB2LocalDerivatives` likelihood, score/Hessian
+identities and information covariance in raw (a,p,q,b)
+coordinates yield the Wald interior route directly. In
+particular no new local smoothness or information positivity
+assumption is used. The theorem is about all finite positive
+coefficients, not a fitter restricted to a compact box.
+
+## 6. GB2, held-threshold Feller-Pareto, and Pareto IV faces
+
+New modules: `GB2GammaTruthGeometry.lean`,
+`GB2GammaTruthComparison.lean`, `GB2GammaTruthConfine.lean`,
+`GB2GammaFaces.lean`, `GB2UnitShapeFaces.lean`.
+
+The all-free gamma truth is in the generalized-gamma chart
+(p,a,b0,t) with t=0 and finite positive physical GB2
+(a,p,1/t,exp(log b0−log t/a)) at t>0. The lower and upper
+shapes are exchanged, and the scale reciprocated, for the
+inverse-gamma truth. `GB2GammaFaces.covers` shows that every
+positive finite four-parameter GB2 fit is represented in
+either orientation. Arbitrary held threshold h is included
+via the data equivalence y↔h+exp(±y); its log-Jacobian term
+is independent of the candidate. This is the Feller-Pareto
+family with its lower/upper shapes and power read in the
+dossier convention, with threshold fixed, not a moving
+support fit.
+
+The confinement proof at gamma truth cannot simply use the
+interior theorem because a gamma escape is now the truth.
+It therefore repeats the small-power Gaussian comparison,
+tail-rate and mixed/cutoff geometry under the transformed
+gamma law. For bounded rates at large power, the entire
+double-Pareto collar is uniformly excluded using compact
+normalized root-ratio comparison, the additive gamma
+correction envelope, and the log-location penalty. Gamma
+truth has integrable inverse root density and log observation
+moments; the reflected gamma collar (including its seam)
+and finite density models are strictly separated by their
+log derivatives. All other candidates are confined to a
+compact chart allowing inverse upper shape zero. The
+continuous mode-to-seam map preserves the exact log density.
+Passing along positive-t sequences extends the exclusion to
+seam candidates outside the compact set, with a reduced gap.
+Inside the completed compact set, the normalized root-ratio
+comparison separates every candidate away from the true
+gamma parameter; gamma identifiability at t=0 is required
+and used. This proves consistency on the full completed fit
+and on every subdomain containing the truth, in particular
+the profiled null t=0.
+
+The local route uses `GammaFace.local_limit_of_consistency`,
+`joint_expansions` and `score_clt` with the newly discharged
+global consistency hypotheses. The fit tangent is exactly
+the halfspace h3≥0 and the null tangent h3=0. The information
+`GammaFace.information p` is the positive definite covariance
+of the gamma nuisance scores and the transverse
+quadratic-in-powered-observation score in (shape,power,scale,
+inverse diverging shape). The generic halfspace argmax LR
+law gives the mixture with equal weights. Exact likelihood
+and sample transfer preserve the LR in both orientations
+and for all held thresholds.
+
+For the unit-shape faces the fitting chart is the same gamma
+seam with the surviving beta shape fixed at one. The exact
+Burr/reciprocal Burr likelihood and surjectivity are checked
+in `GB2UnitShapeFaces`, with the same arbitrary held
+threshold. It inherits the existing three-coordinate
+Burr/InvBurr confinement, local expansion, positive
+information and profiled LR. It covers Weibull and
+inverse-Weibull in GB2 and Feller-Pareto, plus Pareto IV
+with a held threshold (shifted Burr); the latter also has
+the direct `paretoIV_eq` density identity. The information
+is the principal free-coordinate matrix `InvBurrWeibullFace.M p`
+in the power/limiting-scale/inverse-shape chart. The
+finite-information conclusions are not extrapolated to the
+lognormal singular corner.
+
+## Copied new theorem statements
+
+The declarations below are copied from the retained source.
+Implicit section context (sample, truth positivity and
+probability-measure instances) is as in their modules.
+
+### `BinomialPoissonLimit.lean`
+
+```lean
+theorem full_mle_limit (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : ProductMaximizes (fullSample η s) BinomialPoissonRecovery.mass
+      BinomialPoissonRecovery.domain m) :
+    let info := matrixInformation (information_posDef 1 one_pos η)
+    let b := argmax halfspace_closed halfspace_zero info
+    Consistent P m.estimate (exp η,0) ∧
+    TendstoInDistribution (rootNError (transformed m).estimate (truth η)) atTop
+      (b ∘ (J 1 one_pos η : V→V)) (fun _ ↦ P)
+      (multivariateGaussian 0 (information 1 one_pos η)⁻¹)
+```
+
+```lean
+theorem information_eq (η : ℝ) :
+    information 1 one_pos η =
+      !![exp η,-(exp η)^2; -(exp η)^2,(exp η)^3+(exp η)^2/2]
+```
+
+```lean
+theorem full_model_lr (m f : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : ProductMaximizes (fullSample η s) BinomialPoissonRecovery.mass
+        BinomialPoissonRecovery.domain m)
+    (hf : ProductMaximizes (fullSample η s) BinomialPoissonRecovery.mass fullNull f) :
+    TendstoInDistribution (fun n w ↦ 2*(sampleLogLikelihood (fullSample η s)
+      (fun k z ↦ log (BinomialPoissonRecovery.mass k z)) n w (m.estimate n w)-
+      sampleLogLikelihood (fullSample η s)
+      (fun k z ↦ log (BinomialPoissonRecovery.mass k z)) n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+### `BBinomFreeGrowingLocal.lean`
+
+```lean
+theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {a q : ℝ} (ha : 0<a) (hq : 0<q)
+    (s : IIDSample P (BBinomGrowingFace.law a q))
+    (m : EstimatorSequence Ω V) (hm : ProductMaximizes s mass domain m) :
+    Consistent P m.estimate (truth a q)
+```
+
+```lean
+theorem scoreMoments {a q : ℝ} (ha : 0<a) (hq : 0<q) :
+    ScoreMoments (BBinomGrowingFace.law a q) (score a q) (information a q)
+```
+
+### `BBinomFreeGrowingLimit.lean`
+
+```lean
+theorem finite_covers (N : ℕ) (hN : 0<N) {a b : ℝ} (ha : 0<a) (hb : 0<b) :
+    ∃ p∈domain, p 0=a ∧ p 1=b/(N:ℝ) ∧ p 2=(N:ℝ)⁻¹ ∧
+      ∀ k, mass k p=UnivariateML.Discrete4BBinom.mass N k a b
+```
+
+```lean
+theorem mle_limit (m : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s mass domain m) :
+    let I := matrixInformation (scoreMoments ha hq).posDef
+    let b := argmax halfspace_closed halfspace_zero I
+    Consistent P m.estimate (truth a q) ∧
+    TendstoInDistribution (rootNError m.estimate (truth a q)) atTop
+      (b ∘ (J (a:=a) (q:=q) : V→V)) (fun _ ↦ P) (multivariateGaussian 0 (information a q)⁻¹)
+```
+
+```lean
+theorem profile_lr (m f : EstimatorSequence Ω V)
+    (hm : ProductMaximizes s mass domain m) (hf : ProductMaximizes s mass nullDomain f) :
+    TendstoInDistribution (fun n w ↦ 2*(log (productLikelihood s mass n w (m.estimate n w))-
+      log (productLikelihood s mass n w (f.estimate n w)))) atTop id (fun _ ↦ P) chiBarLaw
+```
+
+### `BetaBinomialPoissonEffective.lean`
+
+```lean
+theorem effectiveRecover_eq {m u k : ℝ} (hm : 0<m)
+    (hD : denominator m u k 0≠0)
+    (h1 : denominator m u k 1≠0) (h2 : denominator m u k 2≠0)
+    (he : (ratioTriple m u k).2.2-(ratioTriple m u k).2.1-1≠0) :
+    effectiveRecover (ratioTriple m u k)=effectiveChart m u k
+```
+
+```lean
+theorem C3_C3_moment (r : ℝ≥0) :
+    (∫ x : ℕ,C3 r x*C3 r x ∂poissonMeasure r)=6*(r:ℝ)^3
+```
+
+```lean
+theorem cancelling_size_bound {u k : ℝ} (hu : 0≤u) (hk : 0≤k) :
+    k≤|u-k|+sqrt (u*k) ∧ u≤|u-k|+sqrt (u*k)
+```
+
+### `BetaBinomialPoissonCone.lean`
+
+```lean
+theorem chartRatio_increment {m d s j : ℝ}
+    (h : 1+m*(d+(m+1)*s)-m*s*(j+1)≠0) :
+    chartRatio m d s j-m =
+      m*(d*quadraticScoreDifference m j+s*cubicScoreDifference m j)/
+        (1+m*(d+(m+1)*s)-m*s*(j+1))
+```
+
+```lean
+theorem inverse_exact {m d s : ℝ} (hs : 0≤s) :
+    effectiveChart m (inverseU m d s) (inverseK m d s)=(m,d,s)
+```
+
+```lean
+theorem lattice_recovery_positive {m d s : ℝ} (hm : 0<m) (hs : 0<s)
+    (S : ℕ→ℝ) (hS : ∀ n,0<S n) (hlim : Tendsto S atTop atTop) :
+    ∃ k u : ℕ→ℝ, (∀ n,k n∈inverseSize) ∧
+      (∀ᶠ n in atTop, 0<k n ∧ 0<u n ∧ m*k n<1 ∧
+        (effectiveChart m (u n) (k n)).2.1=d/(S n)^2) ∧
+      Tendsto (fun n ↦ (S n)^2*(u n*k n)) atTop (𝓝 s)
+```
+
+### `BurrParetoTail.lean`
+
+```lean
+theorem edge_penalty_first {ι : Type*} [Fintype ι] (z : ι→ℝ) (j : ι)
+    {a t v c : ℝ} (ha : 0<a) (hv : 0<v) (hc : 1≤c)
+    (hav : a*v≤1/2) (ht : z j≤t) :
+    a*t-c*(∑ i,sp ((t-z i)/v))≤a*z j-a*(t-z j)
+```
+
+```lean
+theorem tail_envelope_integral {a B V R : ℝ} (ha : 0<a) (hV : 0<V) (hR : 0≤R)
+    {n : ℕ} (hn : 0<n) :
+    (n:ℝ)*(∫ y in Ioi (R/(n:ℝ)), exp ((B-(n:ℝ)*y)/V) ∂expMeasure a)
+      ≤ a*V*exp ((B-R)/V)
+```
+
+```lean
+theorem edge_count_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {a R : ℝ} (ha : 0<a) (hR : 0<R)
+    (s : IIDSample P (expMeasure a)) (T : Set ℕ) :
+    Tendsto (fun n : ℕ ↦ (P.map (fun w ↦ ∑ i ∈ Finset.range n,
+      Lattice.escapeMark (Ioi (R/(n:ℝ))) (s.obs i w))).real T)
+      atTop (𝓝 ((poissonMeasure (a*R).toNNReal).real T))
+```
+
+### `GB2UniformMode.lean`
+
+```lean
+theorem excludes_large_power {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p∈domain)
+    (s : IIDSample P (law p)) :
+    ∃ A>0,∃ δ>0,Excludes P (meanGap s logDensity p)
+      {q∈domain | A≤q 0} δ
+```
+
+### `GB2SmallPower.lean`
+
+```lean
+theorem excludes_small_power {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : Parameter} (hp : p∈domain)
+    (s : IIDSample P (law p)) :
+    ∃ ε>0,∃ δ>0,Excludes P (meanGap s logDensity p) {q∈domain | q 0≤ε} δ
+```
+
+### `GB2Regular.lean`
+
+```lean
+theorem confines {p : Parameter} (hp : p∈GB2.domain) (s : IIDSample P (law p)) :
+    ∃ K : Set Parameter,IsCompact K ∧ K⊆GB2.domain ∧ p∈K ∧
+      ∃ δ>0,Excludes P (meanGap s GB2.logDensity p) (GB2.domain\K) δ
+```
+
+```lean
+theorem mle_limit {p : Parameter} (hp : p∈GB2.domain) (s : IIDSample P (law p))
+    (m : EstimatorSequence Ω Parameter)
+    (hm : MaximizesInProbability s GB2.logDensity GB2.domain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
+```
+
+### `GB2GammaTruthConfine.lean`
+
+```lean
+theorem confinement_completed {p : TrGamma.Parameter} (hp : p∈TrGamma.domain)
+    (s : IIDSample P (TrGamma.law p)) :
+    ∃ K : Set GammaFace.Parameter, IsCompact K ∧ K⊆GammaFace.domain ∧ GammaFace.truth p∈K ∧
+      ∃ δ>0,Excludes P (meanGap s GammaFace.logDensity (GammaFace.truth p)) (GammaFace.domain\K) δ
+```
+
+```lean
+theorem consistent_restricted {p : TrGamma.Parameter} (hp : p∈TrGamma.domain)
+    (s : IIDSample P (TrGamma.law p)) {D : Set GammaFace.Parameter}
+    (hD : D⊆GammaFace.domain) (ht : GammaFace.truth p∈D)
+    (m : EstimatorSequence Ω GammaFace.Parameter)
+    (hm : MaximizesInProbability s GammaFace.logDensity D m) :
+    Consistent P m.estimate (GammaFace.truth p)
+```
+
+```lean
+theorem fit_tangent {p : TrGamma.Parameter} (hp : p∈TrGamma.domain) :
+    tangent GammaFace.domain (GammaFace.truth p) =
+      {z | 0≤⟪EuclideanSpace.basisFun (Fin 4) ℝ 3,z⟫_ℝ}
+```
+
+### `GB2GammaFaces.lean`
+
+```lean
+theorem covers (reflected : Bool) {r : GB2.Parameter} (hr : r∈GB2.domain) :
+    ∃ q∈GammaFace.domain, 0<q 3 ∧ reported reflected q=r
+```
+
+```lean
+theorem mle_limit {p : TrGamma.Parameter} (hp : p∈TrGamma.domain)
+    (reflected : Bool) (threshold : ℝ) (s : IIDSample P (law reflected threshold p))
+    (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s (logDensity reflected threshold) GammaFace.domain m) :
+    Consistent P m.estimate (GammaFace.truth p) ∧
+      let b := Face.argmax (C := Face.tangent GammaFace.domain (GammaFace.truth p)) isClosed_closure
+        (Face.zero_mem_tangent _ _ (GammaFace.truth_mem hp)) (GammaFace.positiveInformation hp)
+      TendstoInDistribution (rootNError m.estimate (GammaFace.truth p)) atTop
+        (b ∘ (Matrix.toEuclideanCLM (𝕜:=ℝ) (GammaFace.information p) : V → V))
+        (fun _ ↦ P) (multivariateGaussian 0 (GammaFace.information p)⁻¹)
+```
+
+```lean
+theorem profile_lr {p : TrGamma.Parameter} (hp : p∈TrGamma.domain)
+    (reflected : Bool) (threshold : ℝ) (s : IIDSample P (law reflected threshold p))
+    (m f : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s (logDensity reflected threshold) GammaFace.domain m)
+    (hf : MaximizesInProbability s (logDensity reflected threshold) GB2GammaTruth.nullDomain f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s (logDensity reflected threshold) n w (m.estimate n w)-
+        sampleLogLikelihood s (logDensity reflected threshold) n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) FaceHessianCommon.chiBarLaw
+```
+
+### `GB2UnitShapeFaces.lean`
+
+```lean
+theorem covers (reflected : Bool) {p : TrGamma.Parameter} (hp : p 0=1)
+    {k a b : ℝ} (hk : 0<k) (ha : 0<a) (hb : 0<b) :
+    ∃ z∈fitDomain p, 0<chart p z 3 ∧
+      reported reflected (chart p z)=
+        if reflected then !₂[a,k,1,b] else !₂[a,1,k,b]
+```
+
+```lean
+theorem mle_limit {p : TrGamma.Parameter} (hp : p∈TrGamma.domain) (h : p 0=1)
+    (reflected : Bool) (threshold : ℝ) (s : IIDSample P (law reflected threshold p))
+    (m : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (logDensity reflected threshold p) (fitDomain p) m) :
+    let I := chartInfo hp
+    let b := argmax (C:=tangent (fitDomain p) 0) isClosed_closure
+      (zero_mem_tangent _ _ (fit_truth hp h)) I
+    Consistent P m.estimate 0 ∧
+    TendstoInDistribution (rootNError m.estimate 0) atTop
+      (b ∘ (Matrix.toEuclideanCLM (𝕜:=ℝ) (M p) : U→U)) (fun _ ↦ P)
+      (multivariateGaussian 0 (M p)⁻¹)
+```
+
+```lean
+theorem profile_lr {p : TrGamma.Parameter} (hp : p∈TrGamma.domain) (h : p 0=1)
+    (reflected : Bool) (threshold : ℝ) (s : IIDSample P (law reflected threshold p))
+    (m f : EstimatorSequence Ω U)
+    (hm : MaximizesInProbability s (logDensity reflected threshold p) (fitDomain p) m)
+    (hf : MaximizesInProbability s (logDensity reflected threshold p) (nullDomain p) f) :
+    TendstoInDistribution
+      (fun n w ↦ 2*(sampleLogLikelihood s (logDensity reflected threshold p) n w (m.estimate n w)-
+        sampleLogLikelihood s (logDensity reflected threshold p) n w (f.estimate n w)))
+      atTop id (fun _ ↦ P) chiBarLaw
+```
+
+## Continuation validation
+
+Every added module passed the standalone check, using the requested
+single blocking reservation per Lean invocation:
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake env lean <file>
+```
+
+Wall-clock times include CPU reservation waiting, where applicable;
+peak resident memory is the GNU time maximum for the command.
+
+| Module | Wall time (min:sec) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| `BinomialPoissonLimit.lean` | 0:21.75 | 2191240 | 0 |
+| `BBinomFreeGrowingLocal.lean` | 0:29.34 | 2363120 | 0 |
+| `BBinomFreeGrowingProduct.lean` | 0:05.43 | 1889028 | 0 |
+| `BBinomFreeGrowingLimit.lean` | 0:13.86 | 2246080 | 0 |
+| `BetaBinomialPoissonEffective.lean` | 0:08.35 | 1952240 | 0 |
+| `BetaBinomialPoissonCone.lean` | 0:03.40 | 2150028 | 0 |
+| `BurrParetoTail.lean` | 0:09.20 | 1848152 | 0 |
+| `GB2UniformMode.lean` | 0:11.98 | 1905772 | 0 |
+| `GB2SmallPower.lean` | 0:03.97 | 1950668 | 0 |
+| `GB2GammaCompletion.lean` | 0:02.84 | 1886684 | 0 |
+| `GB2Regular.lean` | 0:19.82 | 1899396 | 0 |
+| `GB2UnitShapeFaces.lean` | 0:30.19 | 1842376 | 0 |
+| `GB2GammaTruthGeometry.lean` | 0:04.81 | 1908832 | 0 |
+| `GB2GammaTruthComparison.lean` | 0:02.77 | 1904724 | 0 |
+| `GB2GammaTruthConfine.lean` | 0:17.17 | 1940612 | 0 |
+| `GB2GammaFaces.lean` | 0:02.99 | 1872444 | 0 |
+
+The final aggregate build was run once all sixteen new continuation
+modules were temporarily imported before the root public section:
+
+```sh
+timeout 1200 /tmp/umvl-cpu/run4 nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+```
+
+```text
+Build completed successfully (10288 jobs).
+Elapsed wall time: 0:18.34
+Maximum resident set size: 1782284 KiB
+Exit status: 0
+```
+
+The temporary root imports were removed immediately after the build;
+`git diff --exit-code dev/lean/Asymptotics.lean` passed. The final
+continuation consists of sixteen new family modules and this report
+update. No other tracked source was edited, no commit or board edit
+was made, and no non-Lean build was run. The new code contains no
+proof placeholders, new axioms, or native_decide. The two unresolved
+corner rows are **not** eligible for coverage regrading; their
+specific missing mathematical estimates are recorded above.
