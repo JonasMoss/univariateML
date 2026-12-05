@@ -602,3 +602,82 @@ symmetry rank obstruction are proved milestones only. The precise
 remaining local/argmax obligations are recorded above; in particular
 the hard-support extreme-value and fixed-join Poisson laws do not
 establish the full soft-boundary MLE limits.
+
+## Continuation — normal-face information and differential theory
+
+The eight previously closed t2 rows were incorporated into the base
+commit before this continuation. Two further modules are checked:
+
+- `TwoPieceStudentNormalInformation.lean`
+- `TwoPieceStudentNormalLocal.lean`
+
+In the chart (p=(m,a,b,t)), with side widths (a,b>0) and
+(t=1/\nu=0), the law is exactly the existing reported two-piece
+normal law. The information matrix is the expectation of the outer
+product of the full four-coordinate score. The following statement
+now proves the complete moment and positive-definiteness obligation,
+without assuming it:
+
+```lean
+theorem scoreMoments {p : V} (hp : p∈chartDomain) (ht : p 3=0) :
+    ScoreMoments (law p) (score p) (information p)
+```
+
+The nuisance score centering is transferred from the reported
+two-piece normal score via the invertible chart derivative. The
+shape centering uses the exact even moments of the standardized
+side residual (the half-Gaussian integrals sum to the full Gaussian
+moment). Polynomial envelopes yield square integrability of every
+score coordinate and all residual powers. Positive definiteness
+uses the polynomial independence of the four score coordinates on
+the two open half-lines. In particular the fourth coordinate
+((z^4-2z^2-1)/4) is not redundant. The matrix in reported
+coordinates is obtained by the congruence of the reporting chart
+Jacobian; it is not a diagonal matrix in general.
+
+The local module proves the actual moving-join log-density
+gradient (including the join, where the two side gradients agree).
+It also proves exact transfer to the standardized Student gradient
+on each side, and the following derivative statement at the normal
+truth away from the join:
+
+```lean
+theorem hessianRow_deriv {p : V} (hp : p∈chartDomain) (ht : p 3=0)
+    (x : ℝ) (hx : x≠p 0) (j : Fin 4) :
+    HasFDerivAt (fun q ↦ gradient x q j) (hessianRow p x j) p
+```
+
+The row is explicitly constructed from the normalized Student
+Hessian, affine parameter derivative, inverse side width and the
+derivative of the normalization term (-1/(a+b)). This avoids
+asserting differentiability of the Hessian across the moving join.
+The join is null under the normal truth. The preceding globally
+proved confinement and reported chart seam remain applicable.
+
+These results remove the full information and pointwise Hessian
+obligations, but do not by themselves give a local cone theorem.
+Still required: uniform integrable relative gradient remainder
+on a feasible neighborhood (including observations crossing the
+join), expected Hessian identity, the corresponding relative-score
+LLN and held-chart transfer. Consequently none of the seven normal
+rows is newly counted as closed. The ST, GED and SGED obstructions
+in the preceding sections remain unresolved. The row tally for
+TASK-678 remains 8 closed and 32 open, not 40 closed.
+
+### Continuation verification
+
+All continuation direct checks and the aggregate build ran through
+`/tmp/umvl-cpu/run4`, one command at a time, with nice 10 and
+`LEAN_NUM_THREADS=1`.
+
+| Check | Time (s) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| TwoPieceStudentNormalInformation | 7.09 | 1,908,620 | 0 |
+| TwoPieceStudentNormalLocal (final explicit Hessian rows) | 5.26 | 1,912,796 | 0 |
+| lake build Asymptotics (both new modules temporarily imported) | 13.07 | 1,625,176 | 0 |
+
+The final aggregate completed successfully (10,292 jobs).
+The root import file was restored and `git diff --exit-code
+Asymptotics.lean` returned zero. No existence-library files, board
+or coverage table were edited and no commit was made during this
+continuation.
