@@ -446,3 +446,161 @@ counted as closing the combined CSV rows.
 | tlambda | mu | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
 | tlambda | sigma | lambda=1/2 | open | TukeyCriticalShapeJoint.subuniform_critical_shape_joint; uniform mixed-rate expansion and constrained fit selection remaining |
 | tlambda | sigma | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
+
+## Continuation
+
+The historical ST ledger above counted the nonsymmetric result separately.
+The corrected coverage interpretation is that the row contains both strata.
+No new whole coverage row is closed in this continuation.
+
+### ST at symmetry
+
+New module `Supp3STSymmetric`. The SN cubic-centred chart is augmented
+by reciprocal degrees of freedom t. At normal truth (m,s) the actual
+log likelihood in this chart is differentiable at (truthAt m s,0),
+even though its inverse cubic chart is not differentiable there.
+Specifically:
+
+```lean
+theorem centered_derivative (x : ℝ) {m s : ℝ} (hs : 0<s) :
+    HasFDerivAt (fun r : N×ℝ ↦ centeredEll x r.1 r.2)
+      ((innerSL ℝ (Singular.SkewNormal.symmetryScore x m s)).comp
+          (ContinuousLinearMap.fst ℝ N ℝ) +
+        reciprocalScore x m s • ContinuousLinearMap.snd ℝ N ℝ)
+      (truthAt m s,0)
+
+theorem scoreMoments : ScoreMoments (gaussianReal 0 1) efficientScore information
+```
+
+The reciprocal score is (z⁴−2z²−1)/4. Subtracting the ordinary normal
+scale score yields H4(z)/4. The efficient information at standardized
+truth is diagonal (1,2,1/6,3/2) for location, scale, normalized cubic skew,
+and reciprocal df. The latter is a one-sided coordinate. The candidate
+rates are root-n in the corrected chart, with n^(1/6) for direct skew
+and location displacement and n^(1/3) for ordinary scale displacement.
+These are chart predictions, not proved estimator rates. The existing
+ST global escape confinement continues to apply. The new pointwise
+reciprocal remainder is uniform in the relative approach of the four
+coordinates, but does not constitute a uniform empirical estimate.
+
+**Remaining obstruction:** a stochastic shell bound on the mixed
+reciprocal-df/cubic-skew remainder. Direct C1 in ordinary skew does not
+imply a locally Lipschitz derivative in cubic skew away from the seam.
+The centered derivative at truth and finite information alone therefore
+do not establish the constrained argmax limit. A combined row theorem
+would require that bound and the resulting estimator transfer.
+
+### Bhatt normal member
+
+New module `Supp3BhattFourthC1`. Let t=a/noise, u=t⁴. Use total standard
+deviation sqrt(noise²+a²/3) as the scale coordinate. The previous
+`Supp3BhattVarianceChart` pointwise calculation is now upgraded to a
+joint C1 extension of the variance-matched log correction in (x,u).
+For positive u the extension is the actual matched contrast and for
+nonpositive u it is u times the quartic score −H4(x)/180. Both partial
+derivatives are bounded on the seam and throughout u∈[0,1] by an
+explicit fifth-degree observation envelope.
+
+```lean
+theorem correction_C1 : ContDiff ℝ 1 correction
+
+theorem derivative_box {Z : ℝ} (hZ : 1≤Z) {x u : ℝ}
+    (hx : |x|≤Z) (hu : u∈Icc (0:ℝ) 1) :
+    |obsDerivative (x,u)|≤3*(1+Z)^5 ∧
+    |shapeDerivative (x,u)|≤20000*(1+Z)^5
+
+theorem correction_box_lip {Z : ℝ} (hZ : 1≤Z) {r q : ℝ×ℝ}
+    (hr : r∈Icc (-Z) Z ×ˢ Icc (0:ℝ) 1)
+    (hq : q∈Icc (-Z) Z ×ˢ Icc (0:ℝ) 1) :
+    ‖correction r-correction q‖≤20003*(1+Z)^5*‖r-q‖
+```
+
+The C1 proof includes the derivatives on both sides of u=0, not just
+a one-sided expansion. Normalization and density bounds for the
+actual physical family, and global consistency, remain available in
+the earlier Bhatt modules. In this chart the expected information
+at standardized truth is diagonal (1/1350,1,2) for quartic shape,
+location, total scale. The proposed physical rates are n^(1/8) width,
+n^(1/4) noise displacement, root-n location. No new estimator limit
+has been established.
+
+**Remaining normal-member obstruction:** the normalized mean expansion
+and global-fit transfer for the composed quartic-location-total-scale
+criterion (and its location-held slice). The new correction C1 and
+box envelope remove the preceding seam differentiability difficulty.
+The two uniform-member rows still require localization and selection
+of the stochastic layer contrast.
+
+### Half-t, double-Pareto, Tukey lambda
+
+No additional verified theorem for these families in this continuation.
+The earlier established components are retained. The precise unresolved
+steps are:
+
+* HT interior (all free and sigma): joint nuisance confinement on the
+  df≥1 branch under the sample-minimum endpoint shift, with the below-one
+  incompatible stratum separately proved. At the half-normal face the
+  remaining step is transfer of the efficient normal score and endpoint
+  law to the jointly fitted nuisance parameters, including the admissible
+  reciprocal-df closure.
+* Double-Pareto, both mirror faces and the one-rate-held slices: uniform
+  localization of the actual global winning knot profile, to establish
+  selection between finite and face competitors. The finite sample
+  knot maximization identity is not a stochastic winner theorem.
+* Tukey lambda rate rows: for 1/2<lambda<1 the unresolved step is convergence
+  and uniqueness of the signed compensated shifted-score crossing; for
+  1<lambda<2 the unresolved step is comparison of the two endpoint-contact
+  heights, including the non-square-integrable jump-score regime. The
+  rate results remain rate results. At critical lambda=1/2 the mixed-rate
+  likelihood expansion needs a uniform empirical remainder; for the
+  other fractional rows the joint shifted marked-score law is missing.
+  For the uniform representations the principal shape-one global
+  selection remains unresolved; the alias incompatibility is unchanged.
+
+These are open proof obligations, not impossibility theorems. The
+continuation has not discharged the requested complete estimator limits.
+
+### Updated coverage ledger
+
+23 distinct keys; 21 open and two rate. No new full row closure.
+
+| family | regime | point | status | theorem / outstanding obligation |
+|---|---|---|---|---|
+| st | all free | sn [atlas limit 1] | open | Supp3STDirectLip.mle_limit_nonsymmetric; Supp3STSymmetric.centered_derivative, scoreMoments; symmetric stochastic shell bound unresolved |
+| bhatt | all free | a=0 normal member | open | Supp3BhattFourthC1.correction_C1, correction_box_lip; normalized joint-chart mean expansion and actual fit law remaining |
+| bhatt | all free | unif [atlas limit 1] | open | BhattUniformLayer.local_likelihood_drift; two-sided stochastic contrast and localization, finite/face argmax remaining |
+| bhatt | mu | a=0 normal member | open | Supp3BhattFourthC1.correction_C1, correction_box_lip; normalized joint-chart mean expansion and actual fit law remaining |
+| bhatt | mu | unif [atlas limit 1] | open | BhattUniformLayer.local_likelihood_drift; two-sided stochastic contrast and localization, finite/face argmax remaining |
+| ht | all free | interior | open | HalfTEndpointPerturbation.endpoint_shift_bound; below-one incompatible, nuisance confinement and joint regular transfer at df>=1 remaining |
+| ht | all free | hnorm [atlas limit 1] | open | Supp3HalfTEfficient.normal_efficient_score_joint; full nuisance/endpoint fit transfer and closure selection remaining |
+| ht | sigma | interior | open | HalfTEndpointPerturbation.endpoint_shift_bound; below-one incompatible, nuisance confinement and joint regular transfer at df>=1 remaining |
+| dblpareto | all free | pareto [atlas limit 1] | open | Supp3DoubleParetoProfile.knot_interval_max; joint rate localization, path law and finite/face winner remaining |
+| dblpareto | all free | power [atlas limit 2] | open | Supp3DoubleParetoProfile.knot_interval_max; joint rate localization, path law and finite/face winner remaining |
+| dblpareto | left_rate | power [atlas limit 2] | open | Supp3DoubleParetoProfile.knot_interval_max; joint rate localization, path law and finite/face winner remaining |
+| dblpareto | right_rate | pareto [atlas limit 1] | open | Supp3DoubleParetoProfile.knot_interval_max; joint rate localization, path law and finite/face winner remaining |
+| tlambda | all free | lambda=1 or 2 (uniform representations) | open | TukeyPrincipalAlias.alias_two_incompatible; principal shape-one mixed-rate global fit remaining |
+| tlambda | all free | lambda=1/2 | open | TukeyCriticalShapeJoint.subuniform_critical_shape_joint; uniform mixed-rate expansion and constrained fit selection remaining |
+| tlambda | all free | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
+| tlambda | lambda | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
+| tlambda | lambda+sigma | 1/2<lambda<1 | rate | TukeyFractionalLocation.fractionalLocation_tight; signed compensated crossing/root limit remaining |
+| tlambda | lambda+sigma | lambda>=1 (away from uniform aliases) | rate | held_scale_location_interval_limit; heldScale_bv_contact_limit for lambda>2; Supp3TukeyJumpScore.jump_score_infinite_second_moment; U-shaped 1<lambda<2 height comparison remaining |
+| tlambda | mu | lambda=1 or 2 (uniform representations) | open | TukeyPrincipalAlias.alias_two_incompatible; principal shape-one mixed-rate global fit remaining |
+| tlambda | mu | lambda=1/2 | open | TukeyCriticalShapeJoint.subuniform_critical_shape_joint; uniform mixed-rate expansion and constrained fit selection remaining |
+| tlambda | mu | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
+| tlambda | sigma | lambda=1/2 | open | TukeyCriticalShapeJoint.subuniform_critical_shape_joint; uniform mixed-rate expansion and constrained fit selection remaining |
+| tlambda | sigma | 1/2<lambda<1 | open | TukeyFractionalMarkSplit.folded_mark_split; joint compensated shifted scores and tangent fit selection remaining |
+
+### Continuation validation
+
+| Check | Wall time (s) | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| Supp3STSymmetric direct | 5.83 | 1910700 | 0 |
+| Supp3BhattFourthC1 direct | 12.14 | 1971988 | 0 |
+| Integrated umbrella build | 20.22 | 1702088 | 0 |
+
+Final build completed successfully (11972 jobs). All checks used
+the prescribed CPU wrapper, nice level and LEAN_NUM_THREADS=1.
+The final printed axiom dependencies are propext, Classical.choice,
+Quot.sound only. Temporary imports were restored; the requested
+git diff --exit-code on Asymptotics.lean returned zero. No board,
+coverage, vendor or existence files were edited; no commits.
