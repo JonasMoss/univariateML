@@ -6,8 +6,21 @@ univariateML is a proof of concept for **solid maximum likelihood**: across
 about a hundred univariate families, every fit returns a verified MLE, a
 plainly flagged unverified one, or says correctly and specifically why there is
 none. The library is the evidence.
-The research behind it covers escapes to limit models, nonexistence, multiple
-maxima, when standard inference holds, and eventually numerical certificates.
+The research asks three questions of one object, the closure of each model
+(its faces, limit models and collapse points), in this order:
+
+1. **This sample:** does a maximizer exist, where, is it unique, and if not,
+   where does the likelihood go? Fitters, certificates and the
+   [existence atlas](dev/research/existence-atlas/). This is the library.
+2. **Truth fixed, $n\to\infty$:** what does the MLE do, including with the
+   truth on a face? The [coverage map](dev/research/asymptotics-coverage/README.md)
+   and the Lean library `dev/lean/Asymptotics/`. It serves question 1 by saying
+   what an outcome means (an escape at a face is not evidence for the limit
+   model); it is not a table to complete for its own sake.
+3. **What can honestly be reported:** intervals and tests that stay valid near
+   the faces. Barely started (TASK-269,
+   [inference ideas](dev/roadmap/2026-12-01-inference-beyond-asymptotics.md)).
+
 See [the ML-difficulties paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 
 ## Principles
