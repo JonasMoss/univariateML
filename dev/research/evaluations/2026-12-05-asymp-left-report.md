@@ -1025,3 +1025,593 @@ priority rows are fully closed. No incompatible or nonexistence
 verdict has been substituted for an unproved limit. The remaining
 rows do not have a completed Lean limit theorem, and the entire
 card remains mathematically incomplete.
+
+## Continuation 2 (2026-12-06): nonlinear power-layer closure
+
+### Exponentiated Weibull, power truth — closed
+
+For upper-endpoint power truth of effective exponent $a>0$, use reflected
+log observations $-d$, where $d\sim\mathrm{Exp}(a)$. Write the finite EW
+chart $(b,v,c)$, effective rate $A=bc$, contact $M=\max_i(-d_i)$,
+and scaled width/offset $\ell=na/b$, $z=b(M-v)$. The actual finite gain
+at a fixed rate $A$ over its sharp contact trace is
+
+$$
+ r\ell z-K(e^z)-\sum_i K(e^{z-g_{ni}/\ell})
+ +\frac{r\ell}{n}\left[E(e^z)+\sum_i E(e^{z-g_{ni}/\ell})\right],
+ \qquad r=A/a,
+$$
+
+where $E(u)=\log((1-e^{-u})/u)$ and
+$K(u)=u+E(u)=\log((e^u-1)/u)$ for $u>0$. The sums exclude the
+first contact, which is written separately. The limit criterion is
+
+$$
+ G(\ell,z)=\ell z-K(e^z)-\sum_{i\ge0}K(e^{z-g_i/\ell}),
+ \qquad \ell>0,
+ \quad g_i=\sum_{j=1}^{i+1}X_j,
+$$
+
+where the $X_j$ are iid unit-rate exponential interarrivals.
+The sharp point $(0,0)$ has gain exactly zero and is a separate
+branch of the compact selection space. The earliest mark $X_0$
+is kept separately. The EW kernel is not a gamma or softplus kernel.
+
+The previous global collar and width tightness exclude the inverse
+Weibull, small shape, other scale paths and unbounded scaled widths.
+The new finite compact selector, compared to the exact sharp trace,
+is globally maximizing with probability tending to one; it has a
+measurable sharp sentinel when the supremum is not attained in the
+finite domain. The rate difference from the sharp fit is $O_P(n^{-1})$.
+
+The shared nonlinear heat-sum bounds
+`LeftLayerRace.transformed_uniform` and
+`LeftLayerJoint.transformed_splice_vanishes` use any continuous
+kernel with a linear absolute bound on nonnegative inputs.
+The exact exponential race law, gamma independent-prefix/bulk
+splice, and compact uniform convergence prove a marked path law
+with independent standard Gaussian bulk. The fitted-rate substitution
+is uniform on the whole window, not an unchecked pointwise plug-in.
+
+**Uniqueness.** Vary one arrival while preserving the sum of its two
+adjacent exponential spacings. The conditioned upper envelope
+(including the sharp trace) is monotone and differentiable almost
+everywhere. Active branches therefore have equal arrival slopes
+$e^{z-g/\ell}K'(e^{z-g/\ell})/\ell$. At every positive branch
+this slope is strictly positive, ruling out a tie with the sharp
+branch. Since $K'(0+)=1/2>0$, equality at successive unbounded
+arrivals identifies both width and displacement. The measurable
+slope event, exponential pair law, Lebesgue shear, Fubini and
+countable intersection give the almost-sure statement
+(`LeftEWLayerCondition.ae_active_unique`).
+No uniqueness hypothesis remains.
+
+For global localization, a linear arrival envelope gives
+$1+\sum_i e^{-g_i/\ell}\ge3\ell/4$ eventually; $K(u)>u/2$
+makes every sufficiently large width lose strictly. Every positive
+nonnegative competitor has $\ell>1$, $0<z\le4\ell$.
+Compact windows eventually agree with the unique global argmax.
+The estimator transfer follows the gamma route using exact
+finite window maximization, measurable fallback selection, two
+encoded marks, `RateupArgmax.compact_argmax_limit` and
+`RateupMarkedArgmax.window_transfer`.
+
+Actual theorem in `LeftEWLayerReported`:
+
+```lean
+theorem closed_fit_limit (ha : 0<a) (s : IIDSample P (expMeasure a)) :
+    ∃ m : EstimatorSequence Ω ExpWeibull.Param,
+      Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0) ∧
+      TendstoInDistribution (reported a m) atTop (target a)
+        (fun _ ↦ P) LeftLayerJoint.jointLaw
+```
+
+Here `reported` is $(((na/b,nc),na v),\sqrt n(A-a))$ with zero
+width/shape at the sharp sentinel. The limiting tuple is
+$(((\ell_*,\ell_*),-X_0-\ell_*z_*),-aZ)$, where $Z$ is standard
+normal independent of the entire Poisson experiment. The bulk
+information is $1/a^2$. `reported_limit` also holds for any
+asymptotically global closed fit. This closes the EW power row.
+
+### Inverse Burr, power truth — closed
+
+By the exact reciprocal/log transformation, the reflected data
+$d$ have exponential rate $a$ and the finite Burr chart $(k,b,v)$
+has effective rate $A=kb$. The physical inverse-Burr log endpoint
+is the negative of $v$. Its finite gain over the same-rate sharp
+trace at the first log-distance $M$ is
+
+$$
+ nA(v-M)-(1+k)\sum_j\log(1+\exp(b(v-d_j))).
+$$
+
+The width/offset chart is $\ell=na/b$, $z=b(v-M)$.
+The limiting criterion is the same form as EW with the different
+kernel $K(u)=\log(1+u)$ and no leading beta normalization.
+The sharp point is zero. The small finite coefficient correction is
+$-(r\ell/n)$ times the same softplus sum.
+
+Actual global collar: `LeftInvBurrCollar.preliminary_collars`
+obtains two deterministic rectangles from separated positive-probability
+windows. In the low-shape chart it controls $kb$ and $v$, in the
+high-shape chart $b$ and $v-\log k/b$.
+`LeftInvBurrStable.unbounded_power_collar` extends the second
+chart through $1/k=0$ using the Binet log quotient (the Weibull escape),
+then strictly excludes that compactified chart and the bounded-$b$
+part of the low-shape chart by a missing-mass square-root contrast.
+`LeftInvBurrRate.free_competitors_near` excludes incorrect
+bulk rate/location, giving uniform global collar entry. The exact
+contact comparison enforces $nk>1$ and $z>0$.
+`LeftInvBurrWidth.uniform_width` applies the two-statistic Burr
+width exclusion (geometric-grid count and heat bounds);
+`LeftInvBurrOffset.uniform_coords` adds a near-edge count to bound
+the contact displacement. All are uniform over global competitors.
+`LeftInvBurrSelect.exists_closed_fit` constructs the global finite-or-sharp
+selector and `LeftInvBurrBulk.rate_diff_tight` proves the $O_P(n^{-1})$
+bulk difference from the sharp exponential fit.
+
+The common `LeftLayerKernel.LayerKernel` now supplies loss,
+finite correction and slope for the EW and Burr instances:
+continuity, linear bounds, nonnegative loss, positive slope at
+zero and at positive inputs, and the exact derivative are all proved.
+The same marked path limit, arrival-perturbation uniqueness,
+compact argmax and global transfer apply. The Burr Poisson
+localization is not imported from EW: the near-one heat bound and
+large-width count bound together beat the contact gain, first for
+bounded offset and then for large offset. At bounded widths, a fixed
+finite prefix of arrivals bounds the offset.
+See `LeftInvBurrPoisson.localized_ae`, `LeftLayerGlobal.global_unique_ae`,
+`LeftLayerFit.global_joint_of`, and `LeftInvBurrJoint.fitJoint_limit`.
+
+Actual statement in `LeftInvBurrReported`:
+
+```lean
+theorem closed_fit_limit (ha : 0<a) (s : IIDSample P (expMeasure a)) :
+    ∃ m : EstimatorSequence Ω Chart,
+      Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0) ∧
+      TendstoInDistribution (reported a m) atTop (target a)
+        (fun _ ↦ P) LeftLayerJoint.jointLaw
+```
+
+The reported tuple is $(((na/b,nk),-na v),\sqrt n(A-a))$, with
+zero width/shape at the sharp sentinel. Its limit is
+$(((\ell_*,\ell_*),-X_0-\ell_*z_*),-aZ)$ for the *Burr* kernel
+argmax. The original endpoint is recovered by exponentiation plus
+the reciprocal transformation; the bulk information is $a^{-2}$.
+This is a global closed fit theorem, not a held GB2 shape slice.
+The corresponding `reported_limit` covers any such asymptotically
+global fit. This closes the inverse-Burr power row.
+
+### GB2 one-sided power and Pareto — competing closure branch
+
+The free opposite beta shape invalidates simply applying the
+one-fixed-kernel theorem to these two rows. A new checked
+`LeftGB2PowerCompetingFace.finite_competing_trace` proves a finite
+competitor in a distinct collar: for $n\ge4$, effective left rate
+$A>0$, a unique upper contact $M$, and all other observations at
+most $M-D/n$ with $D>8/A$, the two-small-shape path
+$b=1/w$, $p=Aw$, $q=(nA/2)w$, $v=M-D/n$ beats the one-sided
+sharp likelihood at the same $A$, eventually as $w\downarrow0$.
+The strict inequality follows from the exact two-sided trace:
+its gain is
+$-n\log(1+2/n)+(nA-(A+nA/2))D/n>0$.
+
+Thus the zero-width boundary cannot consist only of the single
+one-sided sharp trace, even on the relevant $1/n$ endpoint scale.
+Reflection exchanges the two beta shapes and gives the analogous
+Pareto branch. The needed additional compactification must retain
+right-tail rate on the $n$ scale, the shape-to-zero double-Pareto
+branch and the shifted gamma-like branch at the opposite shape
+infinity. This is a checked obstruction to reuse of the fixed-kernel
+argmax theorem, not an all-free limit or a nonexistence theorem.
+Both rows remain open.
+
+The obstruction also occurs on a nonvanishing probability event under
+power truth, not just on a hand-picked data vector. The sorted
+exponential-race law and positivity of all race increments give
+`LeftGB2CompetingProbability.sample_isolated` with lower bound
+$e^{-9}$ at a gap of $9/(na)$. More strongly, the consistency of the
+sharp exponential rate is enough to replace the true rate by the
+sharp fitted rate: `LeftGB2CompetingProbability.sharp_fitted_competition`
+proves, for all sufficiently large sample sizes, probability at least
+$e^{-17}/2$ that a finite GB2 along the two-small-shape direction
+strictly beats the one-sided sharp fit at its optimized rate.
+It uses the event with top gap $17/(na)$ and fitted rate exceeding
+$a/2$.
+
+```lean
+theorem sharp_fitted_competition (ha : 0<a) (s : IIDSample P (expMeasure a)) :
+    ∀ᶠ n : ℕ in atTop,
+      ENNReal.ofReal (exp (-17)/2)≤P {w | ∃ j : Fin n,
+        (∀ i : Fin n, -s.obs i w≤ -s.obs j w) ∧
+        ∃ b p q : ℝ, 0<b ∧ 0<p ∧ 0<q ∧
+          LeftGB2PowerCompetingFace.sharp (fun i : Fin n ↦ -s.obs i w)
+            (Threshold.exponentialShape s n w) (-s.obs j w) <
+            ∑ i : Fin n,GB2LogLaw.logDensity
+              (-s.obs j w-(17/a)/(n:ℝ)) b p q (-s.obs i w)}
+```
+
+This does not compare the competing trace with every smooth
+one-sided fit. It proves a non-negligible competitor to the sharp
+branch and explains why the fixed-kernel two-branch transfer alone
+is insufficient to control all GB2 paths.
+
+### PGW lower-threshold conditional Weibull — closed
+
+Use log distances $d\ge0$ at true endpoint zero, with density
+$a\exp(ad+1-e^{ad})$. The exact hazard transform
+$H_a(d)=(e^{ad}-1)/a$ maps this law to $\mathrm{Exp}(a)$
+(`LeftPGWThresholdHazard.hazard_law`); the log distances are
+not exponential themselves.
+
+Global entry is now proved. `LeftPGWThresholdTruth` gives a
+missing-mass square-root likelihood comparison, with the half-root
+envelope integrable under the true conditional Weibull density.
+`LeftPGWThresholdCollar.bounded_shape_loses` excludes all bounded
+powers including their closed Gompertz chart: a positive-probability
+window supplies a likelihood level at a point in a bounded interval,
+the old closed-chart point bound gives the compact box, and
+strict missing-mass separation excludes the box.
+`LeftPGWThresholdLarge.location_upper` uses two separated windows
+and the exact PGW softplus ratio to prevent large powers with an
+inward distant endpoint; the quadratic hazard penalty then
+bounds the effective exponent and negative location.
+`LeftPGWThresholdSeparation.free_competitors_near` uses the
+retained-side bulk upper envelope and an explicit hazard-tail
+integral for the shifted sharp law. This proves $b\to\infty$,
+$bc\to a$ and $v\to0$ uniformly over truth-competitive finite fits.
+
+The actual finite gain is bounded by
+$D_n(v-M)-\sum_j\log(1+e^{b(v-d_j)})$ for $v>M$, where
+$D_n=A\sum_j(e^{A(d_j-M)}-1)$ and $A=bc$.
+The hazard drift bound follows from dominated convergence and
+the LLN, with mean $a$ per observation at truth.
+`LeftPGWThresholdLocal.contact_width_lower` proves $b<D_n$
+for competitive finite fits. The exact hazard transformation
+dominates the near-edge distances by exponential ones, hence
+the same geometric-grid count and heat estimates give
+`LeftPGWThresholdWidth.uniform_width` and
+`LeftPGWThresholdOffset.uniform_coords`. The compact finite
+and sharp selectors with proof of global supremacy are in
+`LeftPGWThresholdSelect.exists_closed_fit`.
+
+The effective exponent has the actual score
+$s_a(d)=a^{-1}+d(1-e^{ad})$. Centering, square integrability and
+the information identity are proved:
+$$ I_a=E[s_a(d)^2]=a^{-2}+E[d^2 e^{ad}]>0. $$
+See `LeftPGWThresholdScore.info_identity`. The finite score
+at the fitted $A$ is exactly the sharp score evaluated at
+$\log(1+e^{b(d-v)})/b$, a substitute differing from $d$ by at
+most $|v|+1/b$. Uniform first and second derivative envelopes
+give the fitted-rate score linearization and actual Gaussian
+bulk limit, rather than merely a sharp-submodel limit.
+
+Actual theorem in `LeftPGWThresholdLinear`:
+
+```lean
+theorem exists_closed_bulk_limit (ha : 0<a) (s : IIDSample P (conditionalLaw a)) :
+    ∃ m : EstimatorSequence Ω PGW.Param,Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0) ∧
+      TendstoInDistribution (rootNError (fun n w ↦ rate (m.estimate n w)) a) atTop id
+        (fun _ ↦ P) (gaussianReal 0 ((info a)⁻¹).toNNReal) ∧
+      BoundedInProbability P (fun n w ↦ (n:ℝ)*(|(m.estimate n w).2.1|+(m.estimate n w).1⁻¹))
+```
+
+Remaining: the true PGW likelihood differs from the softplus
+kernel by a nonlinear hazard-loss increment. Its uniform
+positive-width-window expansion requires controlling the
+weighted shot noise and empirical hazard derivatives. The
+exponential race must be pulled back through the nonlinear hazard
+map, and the actual Gaussian bulk score (not the exponential
+mean score) jointly coupled to the Poisson process.
+The generic Burr-kernel uniqueness/compact selectors apply
+to the candidate limiting criterion once these process comparisons
+are established. Those were the remaining obligations at the rate-only checkpoint; they are discharged in the following subsection.
+
+#### PGW process comparison follow-through
+
+The remaining process proof is now considerably narrower. The exact hazard
+score is
+`LeftPGWThresholdHazardScore.hScore_eq`, with the Lipschitz estimate
+`hScore_lipschitz` growing only linearly in the hazard coordinates.
+The shorter prefix of length floor(fourth-root(n)) still captures the
+Poisson edge; its effect on the nonlinear normalized score vanishes
+almost surely by the strong law and a finite bound on all ordered
+arrival shifts (`LeftLayerRaceScoreBound.score_splice_ae`). The
+permutation-symmetric order-statistic transfer then gives the joint
+limit of the hazard-mark window process, first mark and **actual**
+normalized PGW score (`LeftPGWThresholdRaceJoint.sample_joint_limit`).
+The Gaussian is independent of the limiting exponential race.
+
+`LeftPGWThresholdHeat.heatSum_expectation` proves a uniform expectation
+bound for raw heat sums: for every fixed R>0, the expectation of
+sum exp(-na*d_i/R) is at most R. Hence `heatSum_tight`.
+The hazard versus raw contact heat and softplus differences are
+bounded by an explicit constant times this heat sum divided by n
+(`LeftPGWThresholdHeatCompare.softplus_compare`). More importantly,
+`LeftPGWThresholdWindowError.gain_error` compares the actual PGW gain
+uniformly over each positive-width window with the Burr-kernel
+hazard-mark criterion, with only the following remainder terms:
+the error in the empirical drift divided by na, the tight raw heat sum
+divided by n, and the empirical exp(2ad) sum divided by n².
+`LeftPGWThresholdDriftError.drift_error` bounds the drift error by
+the LLN error at the true hazard rate and explicit first-moment
+envelopes times the effective-rate and endpoint errors. These are
+deterministic inequalities for the actual likelihood, not asserted
+uniform convergence hypotheses.
+
+The remaining transfer is now complete: `LeftPGWThresholdMomentEvent.moment_event`
+supplies the empirical moment bounds, and
+`LeftPGWThresholdProcess.path_compare` proves the difference of the
+actual fitted-rate path and the hazard-mark Burr path tends to zero in
+measure in the continuous-map norm. The actual joint window process
+and marked compact argmax are in `LeftPGWThresholdJoint.window_joint`.
+The deterministic inverse chart and comparison at the fitted rate are
+`LeftPGWThresholdArgmax.actual_value` and `fit_max`. The width/contact
+bounds and positive clearance put every finite fit in a common window
+with probability tending to one in the iterated radius limit;
+`LeftPGWThresholdJoint.fitJoint_limit` applies the existing
+`LeftLayerFit.global_joint_of` and Burr Poisson localization and
+uniqueness. There is no assumed optimizer or unproved uniform
+expansion in this transfer. The first hazard mark differs from the
+raw first mark by O_P(1/n) in rescaled coordinates, by
+`LeftPGWThresholdReported.hazard_mark_error`; the bulk-score
+linearization transfers the actual fitted rate.
+
+**Closed theorem** (supersedes the rate-only result above):
+
+```lean
+theorem LeftPGWThresholdReported.closed_fit_limit
+    (ha : 0<a) (s : IIDSample P (conditionalLaw a)) :
+    ∃ m : EstimatorSequence Ω PGW.Param,
+      Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0) ∧
+      TendstoInDistribution (reported a m) atTop (target a)
+        (fun _ ↦ P) LeftLayerJoint.jointLaw
+```
+
+The reported coordinates are
+`(((na/b, nc), na*v), sqrt(n)*(A-a))` (shape and width zero on the
+sharp branch, A=bc on the finite branch and the surviving rate on
+the sharp branch). The limiting vector is
+`(((ell*,ell*), X0+ell*z*), Z/sqrt(I_a))`, with
+`(ell*,z*)` the unique global maximizer of the Burr-kernel Poisson
+layer, including the separate sharp point (0,0), and X0 the first
+unit-exponential arrival. The standard normal Z is independent of
+the entire race. This establishes the all-free conditional
+Weibull row.
+
+### GB2 double Pareto — checked cubic variance, not full experiment
+
+The fixed-nuisance likelihood is the exact sharp double-Pareto log
+density plus the gamma normalizer correction and minus the bump
+$(A+B)w\log(1+\exp(-|y-v|/w))$; here $A=bp$, $B=bq$,
+$w=1/b$. The old `GB2DoubleParetoLayerDegenerate.n_width_L1` shows
+that the $1/n$ endpoint-layer experiment is degenerate in this
+two-sided slice. The new `LeftGB2DoubleParetoMoment.moment_scaling`
+uses an exact change of variables at standardized kink zero and the
+normalized double-Pareto density. For $J(t)=\log(1+e^{-|t|})$ and
+$D=AB/(A+B)$, the kth raw moment of $wJ(y/w)$ is
+$w^{k+1}D\int J(t)^k e^{-w(A(-t)_++Bt_+)}dt$.
+The domination is $J(t)^k\le e^{-|t|}$ for $k\ge1$; the limiting
+integral is finite and strictly positive. In particular the mean
+has order $w^2$ and the centered squared size order $w^3$.
+
+Checked statement:
+
+```lean
+theorem scaled_cubic_variance {A B : ℝ} (hA : 0<A) (hB : 0<B) :
+    Tendsto (fun w : ℝ ↦
+      ((∫ y,exp (limitLog A B 0 y)*(w*residual 0 w y)^2)-
+        (∫ y,exp (limitLog A B 0 y)*(w*residual 0 w y))^2)/w^3)
+      (𝓝[>] 0) (𝓝 ((A*B/(A+B))*(∫ t,kernel t^2)))
+```
+
+This identifies the cubic variance scale of the actual random term
+(the factor $(A+B)^2$ is fixed). The normalizer must cancel the
+order-$w^2$ mean to third order; at the candidate $n^{-1/3}$
+width the cancellation cannot be replaced by the old first-order
+gamma-remainder lemma. No likelihood-process convergence, joint
+moving-kink/nuisance localization, or maximizer limit has been proved.
+The all-free double-Pareto row remains open; it is not an endpoint
+Poisson law with $n$-width.
+
+### GB2 lognormal — leading chart inverse and candidate information
+
+The previous leading moment geometry has positive inverse beta
+shapes $u,v$, skew coordinate $s=(v-u)/\sqrt{u+v}$ and leading
+excess $k=(u+v+3s^2)/2$. The new checked
+`LeftGB2LeadingRates.inverse_rates` gives the inversion rates, including
+the different symmetric and asymmetric orders:
+
+```lean
+theorem inverse_rates (u v N : ℕ→ℝ) (hN : ∀ n,0<N n)
+    (hNt : Tendsto N atTop atTop)
+    (hu : ∀ n,0<u n) (hv : ∀ n,0<v n) {s k : ℝ}
+    (hs : Tendsto (fun n ↦ N n*skew (u n) (v n)) atTop (𝓝 s))
+    (hk : Tendsto (fun n ↦ N n*excess (u n) (v n)) atTop (𝓝 k)) :
+    Tendsto (fun n ↦ N n*(u n+v n)) atTop (𝓝 (2*k)) ∧
+    Tendsto (fun n ↦ N n*sqrt (N n)*(v n-u n)) atTop (𝓝 (s*sqrt (2*k)))
+```
+
+Thus with $N=\sqrt n$ in the interior of the candidate halfspace,
+the sum is of order $n^{-1/2}$ and the signed difference of order
+$n^{-3/4}$. On the zero-excess boundary those particular scaled
+quantities vanish; this does not identify the faster individual
+rates. The candidate normal score covariance in mean, relative
+variance, skew and excess coordinates is diagonal
+$1,1/2,1/6,1/24$, checked by Hermite polynomial projection in
+`LeftGB2LeadingRates.projection_second`.
+This is still only the **leading** chart. The two exact gamma ratios
+at diverging beta shapes, their asymmetrical cancellation, and the
+global confinement from the actual GB2 likelihood at normal truth
+are not yet bridged by Binet or a dominated uniform cone quadratic
+expansion. The row remains open; no exact cumulant-chart or
+individual-coefficient MLE limit is claimed.
+
+### EMG normal — candidate information
+
+Using the centered mean, relative variance and standardized
+exponential mean cubed coordinates, the candidate projection is
+$mH_1+vH_2/2+tH_3/3$. The previous NIG normal polynomial identity
+gives actual Gaussian moments for this polynomial:
+
+```lean
+theorem LeftEMGNormalInformation.projection_second (m v t : ℝ) :
+    (∫ x,(projection m v t x)^2 ∂gaussianReal 0 1)=m^2+v^2/2+2*t^2/3
+```
+
+Centering and square integrability are checked separately. This
+confirms the candidate information and orthogonality, not the
+identification of the actual EMG log-density with that cubic tangent.
+The obstacle is the uniform third-order expansion through
+$\lambda=\infty$ in the variance-matched chart: the ordinary EMG
+local Hessian envelope is for a compact interior parameter box and
+does not dominate that expansion. In addition the normal trace is a
+zero KL gap, so the regular block Wald result cannot supply global
+seam entry. No $n^{1/6}$ MLE rate or cone limit proved. Row open.
+
+### EMG translated exponential — exact conditional profile
+
+The earlier `LeftEMGEdge.edge_split` and `contact_limit` give the
+Gaussian-CDF edge, not a softplus loss. The new
+`LeftEMGEdgeProfile.exact_profile` identifies an exact scalar profile
+in shifted standardized location $t=(\mu-m)/w+A w$ at fixed width
+$w>0$ and rate $A>0$. The varying part is
+$nAw t+\sum_i\log\Phi((y_i-m)/w-t)$. The derivative is
+$nAw-\sum_i R((y_i-m)/w-t)$, where $R=\phi/\Phi$ is strictly antitone.
+The clearance sum is continuous, strictly increasing from zero to
+infinity. Consequently `emg_location_max` proves existence and
+uniqueness of the **actual** location maximum for each positive
+width and rate; this is not an assumed profiling operation:
+
+```lean
+theorem emg_location_max {n : ℕ} (hn : 0<n) (y : Fin n→ℝ)
+    {a w : ℝ} (ha : 0<a) (hw : 0<w) (m : ℝ) :
+    ∃ t,IsMaxOn (fun t ↦ ∑ i,logDensity (y i)
+      (LeftEMGEdge.edgeParam m a (w*(t-a*w)) w 1)) univ t ∧
+      ∀ u,IsMaxOn (fun t ↦ ∑ i,logDensity (y i)
+        (LeftEMGEdge.edgeParam m a (w*(t-a*w)) w 1)) univ u → u=t
+```
+
+The EW/Burr shared uniqueness route needs a strictly positive
+derivative of its heat kernel at zero. The EMG CDF loss in heat
+coordinates is $-\log\Phi(-\log u)$ and has a superflat positive-tail
+decay, so that argument cannot be imported unchanged. The translated
+exponential collar must still exclude distant normal and collapse
+paths, prove width/contact tightness and prove a separate edge-process
+uniqueness and closure transfer. Conditional profiling above removes
+one deterministic optimization obstacle, but the row is open.
+
+### Huber endpoints — exact local constants, not MLE limits
+
+Normal: the positive-tail quadratic bump squared integral has exact
+leading constant (before Gaussian density normalization and the
+$1/4$ squared log-bump factor):
+`LeftHuberTailConstant.scaled_tail_limit` proves
+$\epsilon^5 e^{\epsilon^2/2}\int_0^\infty
+ t^4e^{-(\epsilon+t)^2/2}dt\to24$.
+The corresponding unweighted tail count is not finite on this
+candidate information scale. The new
+`LeftHuberTailCount.growing_count` checks:
+
+```lean
+theorem growing_count (c : ℕ→ℝ) (hc : Tendsto c atTop atTop)
+    {r : ℝ} (hr : 0<r)
+    (hscale : Tendsto (fun n : ℕ ↦
+      (n:ℝ)*exp (-(c n)^2/2)/(c n)^5) atTop (𝓝 r)) :
+    Tendsto (fun n : ℕ ↦ (n:ℝ)*tailMass (c n)) atTop atTop
+```
+
+Here tailMass is the unnormalized one-sided Gaussian tail integral.
+The scale has diverging expected count, by a factor of order
+$c^4$, not a finite-intensity Poisson extremes experiment. This
+narrows the required triangular process to growing occupancy. It
+does not prove that the global MLE lies on that scale, nor its
+limiting law. Need the normalized quadratic log-likelihood drift,
+moving-tail functional limit (including its correlation over cutoffs),
+nuisance orthogonalization and global optimizer localization.
+
+Laplace: with effective scale $\sigma/\epsilon$ and width
+$a=\epsilon^2$, the half-window weighted squared log bump has exact
+limit $1/40$ after division by $a^3$, and the squared unnormalized
+square-root decrement has limit $1/160$ on the positive half.
+Both are checked, with uniform finite-$a$ bounds, in
+`LeftHuberLaplaceConstant.weighted_scaled_limit` and
+`decrement_scaled_limit`; the earlier
+`LeftHuberNormalization.rare_centering` bounds the effect of
+centering. Neither constant is an all-free Hellinger or MLE result.
+The actual normalization, overlapping shrinking-window Gaussian
+process, location nonsmoothness on that window, and nuisance/shape
+argmax remain to be transferred from the already-proved endpoint
+consistency. Both Huber rows remain open.
+
+### Checks and resource use
+
+73 new Lean modules were checked in this continuation; no existing
+Lean source was retained as modified. The principal theorem checks
+below were timed sequentially using the allowed CPU reservation,
+nice level and LEAN_NUM_THREADS=1. These are fresh `lake env lean`
+checks with existing dependency artifacts; the times do not include
+the earlier exploratory iterations or dependency builds.
+
+| Module | Elapsed | Peak RSS (KiB) | Exit |
+|---|---:|---:|---:|
+| LeftEWLayerReported | 0:02.91 | 2019444 | 0 |
+| LeftInvBurrReported | 0:03.17 | 2016224 | 0 |
+| LeftPGWThresholdReported | 0:03.00 | 2025068 | 0 |
+| LeftGB2PowerCompetingFace | 0:03.29 | 2009100 | 0 |
+| LeftGB2CompetingProbability | 0:02.79 | 2024020 | 0 |
+| LeftGB2DoubleParetoMoment | 0:02.96 | 1871280 | 0 |
+| LeftGB2LeadingRates | 0:02.53 | 1822208 | 0 |
+| LeftEMGNormalInformation | 0:02.96 | 1806012 | 0 |
+| LeftEMGEdgeProfile | 0:02.96 | 1835968 | 0 |
+| LeftHuberTailCount | 0:02.58 | 1826688 | 0 |
+| LeftHuberLaplaceConstant | 0:02.63 | 1831816 | 0 |
+
+
+Final aggregate check, with all 73 new modules temporarily imported
+from `Asymptotics.lean`:
+
+```
+/tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+Build completed successfully (11980 jobs).
+elapsed=0:09.89 maxRSS=1698516 KiB exit=0
+```
+
+The aggregate run is incremental (all previously checked dependency
+artifacts remained available). The temporary umbrella imports were
+then removed and `git diff --exit-code -- dev/lean/Asymptotics.lean`
+returned zero. Across the principal checks, the largest reported
+peak RSS was 2,025,068 KiB. The new declarations' printed axiom
+dependencies contain only propext, Classical.choice and Quot.sound;
+no sorryAx, native_decide, unproved axiom, or admit in the final
+modules. The full successful aggregate build log contains no errors
+or sorryAx. The remaining warnings are linter/style warnings.
+
+### Continuation 2 ledger (all 15 original coverage points)
+
+Status `lean` here is reserved for a checked actual global closure-fit
+limit, not a conditional theorem assuming the missing localization or
+a fixed-nuisance slice. The four pre-existing closed rows are retained.
+
+| family | regime | point | status | theorem |
+|---|---|---|---|---|
+| gb2 | all free | lnorm [atlas limit 6] | open | LeftGB2LeadingRates.inverse_rates; projection_second (leading chart, exact GB2 cusp expansion and localization open) |
+| gb2 | all free | pareto [atlas limit 7] | open | LeftGB2CompetingProbability.sharp_fitted_competition (reflected chart; competing branch not localized) |
+| gb2 | all free | power [atlas limit 8] | open | LeftGB2CompetingProbability.sharp_fitted_competition (opposite tail shape/branch selection open) |
+| gb2 | all free | dblpareto [atlas limit 9] | open | LeftGB2DoubleParetoMoment.scaled_cubic_variance (fixed nuisance; cubic drift and global process open) |
+| gengamma | all free | power [atlas limit 1] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=1) |
+| gengamma | all free | pareto [atlas limit 2] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=−1) |
+| expweibull | all free | invweibull [atlas limit 4] | lean | LeftEWSelect.closed_fit_limit; LeftEWCone.cone_limit |
+| expweibull | all free | power [atlas limit 5] | lean | LeftEWLayerReported.closed_fit_limit |
+| pgw | all free | power-transformed Gompertz [atlas limit 1] | lean | LeftPGWSelect.closed_fit_limit; LeftPGWCone.normalized_cone_limit |
+| pgw | all free | lower-threshold conditional Weibull [atlas limit 2] | lean | LeftPGWThresholdReported.closed_fit_limit |
+| invburr | all free | power [atlas limit 4] | lean | LeftInvBurrReported.closed_fit_limit |
+| emg | all free | norm [atlas limit 1] | open | LeftEMGNormalInformation.projection_second (candidate cubic information; seam theorem open) |
+| emg | all free | translated exponential [atlas limit 2] | open | LeftEMGEdgeProfile.emg_location_max (fixed width/rate; all-free edge and collar open) |
+| huber | all free | norm [atlas limit 2] | open | LeftHuberTailConstant.scaled_tail_limit; LeftHuberTailCount.growing_count (fixed-nuisance moving-tail scale) |
+| huber | all free | laplace [atlas limit 3] | open | LeftHuberLaplaceConstant.decrement_scaled_limit (half-window constant; full process open) |
+
+Three new rows closed in Continuation 2, seven of the original fifteen
+now closed across the three passes. Eight open rows are not counted as
+closed merely because a local shape calculation or a conditional
+optimizer has been formalized. No coverage, board or commits changed.
