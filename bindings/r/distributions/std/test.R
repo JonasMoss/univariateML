@@ -508,3 +508,20 @@ test_that("std held normal and legacy lower faces retain classes and certificati
   expect_identical(e$loglik_upper,Inf)
   expect_match(conditionMessage(e),"Use `mllst`",fixed=TRUE)
 })
+
+test_that("Student t improves on the normal in face-sim seam regressions", {
+  cases <- c("686161" = 25L, "696112" = 100L, "706921" = 400L,
+             "708418" = 400L, "716007" = 1600L)
+  for (seed in names(cases)) {
+    set.seed(as.integer(seed), "Mersenne-Twister", "Inversion", "Rejection")
+    x <- rnorm(cases[[seed]])
+    fit <- mlstd(x)
+    scale <- fit[[2]] * sqrt(1 - 2 / fit[[3]])
+    normal_scale <- sqrt(mean((x - mean(x))^2))
+    gain <- sum(dt((x - fit[[1]]) / scale, df = fit[[3]], log = TRUE) -
+                log(scale) - dnorm(x, mean(x), normal_scale, log = TRUE))
+    expect_true(all(is.finite(fit)), info = seed)
+    expect_true(gain > 0, info = seed)
+    expect_true(isTRUE(attr(fit, "certified")), info = seed)
+  }
+})

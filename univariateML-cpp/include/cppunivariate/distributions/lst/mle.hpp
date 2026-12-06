@@ -545,7 +545,7 @@ inline LstResult lst_mle_impl(span x,double tol,int maxit,double mu,double sigma
   return best;
 }
 
-inline LstResult lst_mle_certified(span x,double tol,int maxit,std::int64_t budget=-1) {
+inline LstResult lst_mle_certified(span x,double tol,int maxit,std::int64_t budget=-1,bool allow_fallback=false) {
   maxit = static_cast<int>(solver_budget(maxit));
   if(!(tol>0)||!std::isfinite(tol))return {NAN,NAN,NAN,NAN,0,LstStatus::InvalidStart};
   if(budget<0)budget=certificate_budget(maxit);
@@ -573,12 +573,19 @@ inline LstResult lst_mle_certified(span x,double tol,int maxit,std::int64_t budg
     r.accuracy_failure=true;
     record_accuracy(r,tol,{r.mu,r.sigma,r.df},{std::max(std::abs(r.mu),r.sigma),r.sigma,r.df});
   }
+  if(allow_fallback && (r.status==LstStatus::NumericalFailure ||
+     r.status==LstStatus::CertificateTie ||
+     (r.status==LstStatus::CertificateBudget && maxit>=200)) &&
+     t_local_accuracy::joint_fallback(r,x,tol,maxit,false,r.df)) {
+    r.status=LstStatus::Ok;
+    if(r.df==kLstDfLower)r.restricted|=16u;
+  }
   return r;
 }
 inline LstResult lst_mle(span x,double tol=1e-10,int maxit=200) {
   auto result = [&]() -> LstResult {
   maxit = static_cast<int>(solver_budget(maxit));
-  auto r=lst_mle_certified(x,tol,maxit);
+  auto r=lst_mle_certified(x,tol,maxit,-1,true);
   if(r.status==LstStatus::Ok && r.df==kLstDfLower) r.restricted|=16u;
   return r;
 

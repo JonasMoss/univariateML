@@ -220,6 +220,14 @@ entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
 
+With both nuisance coefficients free, the normal-seam search and root
+inclusion use ordinary t scale and $\tau=1/\nu$. A resolved positive
+normal-face profile score excludes the normal recommendation. Positive
+ordinary-scale boxes with $\tau<1/2$ map to standard deviation by the
+factor $(1-2\tau)^{-1/2}$. Refinement uses ordinary log scale and inverse df,
+with the Newton correction evaluated in mean/SD units.
+[Normal-seam derivation and seeded replay](../../../../../dev/research/evaluations/2026-12-01-lst-seam-report.md).
+
 Arithmetic is binary64, with operation margins of 64 epsilon times endpoint
 magnitude plus the minimum subnormal; cancellation branches use the operand
 magnitudes. Sums have a separate depth-dependent margin.
@@ -238,10 +246,9 @@ bounds are multiplied back.
 
 All proposal, line-search and neighborhood loops are bounded. The default
 cache permits `128 * min(iterlim, 100000)` profiles; shapes beyond 1e14 are a numerical-domain
-refusal, never a fitted cap. Unresolved comparisons, singular solves,
-nonfinite/domain errors and insufficient coefficient widths stop with
-`CertificateTie`, `CertificateBudget` or `NumericalFailure`. No certificate
-failure can use the local optimizer-score exception. Location width is
+refusal, never a fitted cap. When the all-free global comparison or basin
+inclusion remains open, a feasible improving nomination can be returned as
+uncertified after a successful coefficient-accuracy check. Location width is
 measured in empirical normal-scale units; scale and shape widths are relative.
 The all-free enclosure isolates a basin at relative width $10^{-6}$.
 An analytic observed-information Newton correction then checks the requested

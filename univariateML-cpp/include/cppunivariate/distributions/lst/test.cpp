@@ -1,4 +1,5 @@
 #include <limits>
+#include "cppunivariate/distributions/std/mle.hpp"
 #include "test_support.hpp"
 #include "cppunivariate/distributions/lst/mle.hpp"
 #include "cppunivariate/distributions/lst/dpqr.hpp"
@@ -970,4 +971,71 @@ TEST_CASE("lst: free-location criticality uses the largest atom") {
   const auto fit=cppunivariate::lst_mle_fixed_df(mltest::as_span(x),.5,1e-7,200);
   CHECK(fit.status==cppunivariate::LstStatus::Unbounded);
   CHECK(cppunivariate::outcome(fit).reason==cppunivariate::OutcomeReason::Unbounded);
+}
+
+
+TEST_CASE("lst and std: normal-seam nominations and root inclusion on face-sim samples") {
+#include "seam_samples.hpp"
+  for (const auto& sample : samples) {
+    CAPTURE(sample.first);
+    const auto x=mltest::as_span(sample.second);
+    const auto normal=cppunivariate::norm_mle(x);
+    const auto lst=cppunivariate::lst_mle(x);
+    const auto student=cppunivariate::student_t_mle(x);
+    REQUIRE(lst.status==cppunivariate::LstStatus::Ok);
+    REQUIRE(student.status==cppunivariate::StudentTStatus::Ok);
+    CHECK(lst.certified);
+    CHECK(student.certified);
+    CHECK(std::isfinite(lst.df));
+    CHECK(std::isfinite(student.nu));
+    double gain_lst=0,gain_std=0;
+    for (double v:x) {
+      const double gaussian=cppunivariate::distributions::dnorm(v,normal.mean,normal.sd,true);
+      gain_lst+=cppunivariate::distributions::dlst(v,lst.mu,lst.sigma,lst.df,true)-gaussian;
+      gain_std+=cppunivariate::distributions::dstd(v,student.mu,student.sigma,student.nu,true)-gaussian;
+    }
+    CHECK(gain_lst>0);
+    CHECK(gain_std>0);
+  }
+}
+
+TEST_CASE("lst and std: a budget-limited seam certificate can retain a checked fit") {
+#include "seam_samples.hpp"
+  const auto x=mltest::as_span(samples.back().second);
+  for(double floor:{1.,2.}){
+    const auto result=cppunivariate::t_certificate(x,floor,33);
+    REQUIRE(result.status==cppunivariate::TCertificateStatus::Budget);
+    REQUIRE(result.stop_detail.candidates.size()==1);
+    CHECK(result.stop_detail.candidates.front().model==cppunivariate::StopModel::Lst);
+  }
+  const auto lst=cppunivariate::lst_mle_certified(x,1e-10,200,33,true);
+  const auto student=cppunivariate::student_t_mle_certified(x,1e-10,200,33,true);
+  REQUIRE(lst.status==cppunivariate::LstStatus::Ok);
+  REQUIRE(student.status==cppunivariate::StudentTStatus::Ok);
+  CHECK_FALSE(lst.certified);
+  CHECK_FALSE(student.certified);
+  const auto normal=cppunivariate::norm_mle(x);
+  CHECK(lst.logLik>normal.logLik);
+  CHECK(student.logLik>normal.logLik);
+}
+
+TEST_CASE("lst and std: a higher retained collapse bound vetoes the finite fallback") {
+#include "seam_samples.hpp"
+  const auto x=mltest::as_span(samples.back().second);
+  for(bool standardized:{false,true}){
+    const auto result=cppunivariate::t_certificate(x,standardized?2:1,33);
+    REQUIRE(result.status==cppunivariate::TCertificateStatus::Budget);
+    REQUIRE(result.stop_detail.candidates.size()==1);
+    const auto& finite=result.stop_detail.candidates.front();
+    REQUIRE(finite.model==cppunivariate::StopModel::Lst);
+    cppunivariate::LstResult fit{NAN,NAN,NAN,NAN,0,cppunivariate::LstStatus::CertificateBudget};
+    fit.stop_detail=result.stop_detail;
+    fit.stop_detail.candidates.push_back({{0.,standardized?2.:1.},
+      finite.loglik_upper+1,finite.loglik_upper+2,cppunivariate::StopModel::TCollapsePath});
+    CHECK_FALSE(cppunivariate::t_local_accuracy::joint_fallback(
+      fit,x,1e-10,200,standardized,fit.df));
+    CHECK(fit.status==cppunivariate::LstStatus::CertificateBudget);
+    CHECK(std::isnan(fit.df));
+    CHECK(fit.stop_detail.candidates.size()==2);
+  }
 }

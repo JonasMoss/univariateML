@@ -346,3 +346,19 @@ test_that("subunit Student joint search returns an accurate uncertified fit", {
   expect_equal(unname(f[["sigma"]]),.74878786032077519987,tolerance=1e-10)
   expect_identical(unname(f[["df"]]),.4)
 })
+
+test_that("Student t improves on the normal in face-sim seam regressions", {
+  cases <- c("686161" = 25L, "696112" = 100L, "706921" = 400L, "716007" = 1600L)
+  for (seed in names(cases)) {
+    set.seed(as.integer(seed), "Mersenne-Twister", "Inversion", "Rejection")
+    x <- rnorm(cases[[seed]])
+    fit <- mllst(x)
+    scale <- fit[[2]]
+    normal_scale <- sqrt(mean((x - mean(x))^2))
+    gain <- sum(dt((x - fit[[1]]) / scale, df = fit[[3]], log = TRUE) -
+                log(scale) - dnorm(x, mean(x), normal_scale, log = TRUE))
+    expect_true(all(is.finite(fit)), info = seed)
+    expect_true(gain > 0, info = seed)
+    expect_true(isTRUE(attr(fit, "certified")), info = seed)
+  }
+})
