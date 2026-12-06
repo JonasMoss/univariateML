@@ -347,6 +347,15 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.HalfHeldCrossingRate
+public import Asymptotics.Families.HalfHeldGlobalConfine
+public import Asymptotics.Families.HalfHeldLaplaceArgmax
+public import Asymptotics.Families.HalfNormalMLE
+public import Asymptotics.Families.HalfNormalPoissonUnique
+public import Asymptotics.Families.HalfNormalProfileLimit
+public import Asymptotics.Families.HalfNormalProfileRate
+public import Asymptotics.Families.HalfPoissonFiniteLaw
+public import Asymptotics.Families.HalfWindowPayload
 public import Asymptotics.Families.BetaUnitUnbounded
 public import Asymptotics.Families.GenBetaConditionalFullResidual
 public import Asymptotics.Families.GenBetaConditionalFullResidualMLE
