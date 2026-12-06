@@ -1615,3 +1615,348 @@ Three new rows closed in Continuation 2, seven of the original fifteen
 now closed across the three passes. Eight open rows are not counted as
 closed merely because a local shape calculation or a conditional
 optimizer has been formalized. No coverage, board or commits changed.
+
+## Continuation 3 (2026-12-06)
+
+This pass treats the competing GB2 face as a real competitor, rather
+than assuming that the sharp fit is the global limit. It also develops
+the actual normalized likelihood experiments at the other remaining
+seams. Below, a local experiment is not counted as an all-free closure
+fit theorem unless the global localization and estimator transfer are
+proved.
+
+### GB2: power and Pareto
+
+In the oriented log chart let the true outer exponential rate be A,
+the layer width be ell = n A/b, the second beta shape q, and z the
+contact displacement in units of 1/b. The reflected chart handles
+Pareto. There is a continuum of competing experiments sharing the
+same exponential-spacing race, not just a comparison of independent
+sharp and smooth statistics. The exact finite gain at fixed A is
+
+    ell z + n C(ell/n,q) - (ell/n+q) sum log(1+exp(z-gap_i/ell)).
+
+The common compact coordinates are (ell,D,T) with D=ell/q and
+T=ell(z+log(1+q)). At positive limiting L,D the gain is
+
+    L (z + psi(q) - psi(1)) - q sum log(1+exp(z-gap_i/L)),
+    q=L/D, z=T/L-log(1+q).
+
+At D=0, L>0, it is the generalized-gamma experiment
+L(T/L+EulerGamma)-exp(T/L) sum exp(-gap_i/L).
+At L=0,D>0, the double-Pareto experiment is
+T-D-S(T)/D, with S(T) the total positive hinge excess including the
+contact observation. At L=D=0 admissible T<=0 has gain T. The
+exponential spacing race is common to all of these formulas.
+The joint law of three actual finite likelihood probes was checked
+in LeftGB2ProbeLaw.sample_probe_limit. The kink profile is uniquely
+optimized in its opposite rate when S(T)>0; a first gap exceeding
+4 gives strictly positive kink gain at an appropriate displacement.
+Thus the competing branch cannot simply be discarded.
+
+The full bounded-chart moving-sequence assertion is
+(LeftGB2CompactExperiment.finite_coordinates):
+
+```lean
+theorem finite_coordinates {x : ℕ→ℝ} (hx : ∀ j,0<x j)
+    (hg : (headTail x).1∈goodTail)
+    {ell q T : ℕ→ℝ} {L D t : ℝ} (hL : 0≤L) (hD : 0≤D)
+    (h : 0<L∨0<D)
+    (he : Tendsto ell atTop (𝓝 L))
+    (hd : Tendsto (fun n ↦ ell n/q n) atTop (𝓝 D))
+    (ht : Tendsto T atTop (𝓝 t))
+    (he0 : ∀ᶠ n in atTop,0<ell n)
+    (hq0 : ∀ᶠ n in atTop,0<q n) :
+    Tendsto (fun n ↦ adjRace n x (ell n) (T n) (q n))
+      atTop (𝓝 (localGain x L D t))
+```
+
+The sharp corner has an upper bound for every moving sequence,
+including divergent q, and diverges to minus infinity for positive
+limiting T (LeftGB2SharpCorner); recovery for every admissible finite
+point is LeftGB2SharpRecovery.recover. The moving middle, gamma and
+kink lemmas use summable exponential-gap envelopes or the finite
+positive-hinge window, as appropriate. Normalizer limits cover
+joint sample-size and q-boundary movement. Consequently:
+
+```lean
+theorem convergent_selection {x : ℕ→ℝ} (hx : ∀ i,0<x i)
+    (hg : (headTail x).1∈goodTail)
+    (ell q T err : ℕ→ℝ) {L D t : ℝ}
+    (he0 : ∀ᶠ n in atTop,0<ell n)
+    (hq0 : ∀ᶠ n in atTop,0<q n)
+    (he : Tendsto ell atTop (𝓝 L))
+    (hd : Tendsto (fun n ↦ ell n/q n) atTop (𝓝 D))
+    (ht : Tendsto T atTop (𝓝 t))
+    (herr : Tendsto err atTop (𝓝 0))
+    (hmax : ∀ᶠ n in atTop,∀ l>0,∀ q'>0,∀ t',
+      adjRace n x l t' q'≤adjRace n x (ell n) (T n) (q n)+err n) :
+    admissible L D t ∧
+      Tendsto (fun n ↦ adjRace n x (ell n) (T n) (q n))
+        atTop (𝓝 (localGain x L D t)) ∧
+      ∀ l d t',admissible l d t' →
+        localGain x l d t'≤localGain x L D t
+```
+
+This is LeftGB2CompactSelection.convergent_selection. It makes
+no uniqueness assumption and covers the entire finite local
+closure, but its convergence and fixed-bulk hypotheses are
+essential. The precise obstruction for the all-free power/Pareto
+rows is a uniform global collar bound forcing (ell,D,T) tight
+for *all* near-global competitors as the bulk rate varies.
+Without it the bounded-chart theorem cannot be used as the law
+of the actual global closure fit. Even after compactness, a
+unique maximizing selection or explicit tie mechanism is needed.
+The prior positive-probability obstruction to a sharp-only law
+therefore remains in force.
+
+### GB2: double Pareto
+
+The exact normalized bump at fixed kink and limiting outer rates
+A,B is -(A+B) w log(1+exp(-|y|/w)) plus the normalization
+correction. The limiting information is
+(A+B)^2 AB/(A+B) times the integral on the real line of
+log(1+exp(-|z|)) squared. LeftSmallBumpDrift.cubic_drift
+proves the normalized cubic drift using the small bounded bump
+and its second moment; LeftGB2DoubleParetoDrift.actual_drift
+instantiates it for the actual normalizer, not a surrogate.
+The exponential envelope controls the integral after scaling.
+The fixed-nuisance local theorem is:
+
+```lean
+theorem likelihood_ratio_limit {A B : ℝ} (hA : 0<A) (hB : 0<B)
+    (w : ℕ→ℝ) (hw : ∀ n,0<w n)
+    (hw0 : Tendsto w atTop (𝓝 0))
+    {r : ℝ} (hr : 0<r)
+    (hwr : Tendsto (fun n : ℕ ↦ (n:ℝ)*(w n)^3) atTop (𝓝 r))
+    (sample : IIDSample P (law A B)) :
+    TendstoInDistribution
+      (fun n ω ↦ ∑ i∈Finset.range n,contrast A B (w n) (sample.obs i ω))
+      atTop (fun z : ℝ ↦ z-r*information A B/2) (fun _ ↦ P)
+      (gaussianReal 0 (r*information A B).toNNReal)
+```
+
+(LeftGB2DoubleParetoExperiment.) The cubic rate is an actual
+likelihood-ratio experiment. The precise missing all-free step is
+uniform confinement of width together with both rates and the moving
+kink, followed by the joint width process rather than a single
+likelihood ratio. A univariate CLT at a predetermined width does
+not give the maximizing width.
+
+### GB2: lognormal
+
+LeftGB2ModeJets proves exact derivatives at the mode. In log
+coordinates with ratio r=p/(p+q), precision b^2 pq/(p+q), the
+normalized third and fourth log-density jets are
+s=b(2r-1), k=b^2(6r(1-r)-1). Their exact image is k>-s^2;
+b^2=2k+3s^2. The tangent half-space k>=0 is both necessary
+and sufficient (including k=0, where a second-order correction
+to the chart is needed):
+
+```lean
+theorem tangent_recovery (s k : ℝ) (hk : 0≤k) :
+    ∃ a r : ℕ→ℝ, (∀ n,0<a n ∧ r n∈Ioo (0:ℝ) 1) ∧
+      Tendsto (fun n : ℕ ↦ ((n:ℝ)+1)*skewJet (a n) (r n)) atTop (𝓝 s) ∧
+      Tendsto (fun n : ℕ ↦ ((n:ℝ)+1)*kurtJet (a n) (r n)) atTop (𝓝 k) ∧
+      Tendsto a atTop (𝓝 0)
+```
+
+The existing leading information calculation is consistent with
+this exact chart image. It does not control the normalization
+constant or likelihood on observations far from the mode.
+The precise obstruction is the uniform normalized log-density
+quadratic expansion in this curved chart, including the
+symmetric cusp k=0; derivative jets alone do not prove it.
+The prior escape list remains applicable.
+
+### EMG: normal
+
+The actual cubic score has now been derived from the exact EMG
+normalizer/Mills ratio, rather than merely from moments.
+Matched means and variances use mu=-t, sigma=sqrt(1-t^2),
+lambda=1/t, at standardized normal truth. The exact mgf and
+log-mgf cubic term are in LeftEMGNormalMgf; LeftEMGNormalCubic
+checks the pointwise cubic score. Refined Mills integration gives
+a remainder through inverse eighth powers
+(LeftEMGMillsRefined, LeftEMGMillsHighOrder); the polynomial
+algebra is checked in LeftEMGHighPolynomial. The all-real-x
+bound below uses the inner expansion for |tx|<=1/4 and a rough
+global log-density bound off that region. Thus an integrable
+polynomial envelope, rather than a pointwise nonuniform
+formal expansion, is available.
+
+```lean
+theorem uniform_expansion : ∃ C>0,∀ t : ℝ,0<t → t≤1/16 → ∀ x : ℝ,
+    |logDensity x (matched t)-truthLog x-series t x|
+      ≤C*t^7*(1+|x|)^13
+```
+
+(LeftEMGGlobalExpansion.) Here series is t^3 p3 + t^4 p4
++ t^5 p5 + t^6 p6, with p3=x^3/3-x,
+p4=x^4/4-3x^2/2+3/4, p5=x^5/5-2x^3+3x and
+p6=x^6/6-3x^4+19x^2/2-10/3. The standardized information
+in mean, relative variance and t^3 coordinates is
+diag(1,1/2,2/3), by LeftEMGNormalInformation.projection_second.
+The exponential-mean parameter therefore has the expected
+cubic scale, not a regular root-n scale.
+
+Global separation is also checked for actual interior EMG
+competitors via paired observations and the compactified
+three-coordinate escape classification. The normal seam is
+the unique unseparated point; wrong normal, finite EMG,
+translated exponential and zero-density escapes are treated
+by the envelope lemmas in LeftEMGNormalConfine.
+The quantified conclusion is:
+
+```lean
+theorem collar_entry (sample : IIDSample P lawN)
+    (m : EstimatorSequence Ω Parameter)
+    (hfit : Tendsto (fun n ↦ P {w | ¬(m.estimate n w∈domain ∧
+      (∑ i∈Finset.range n,truthLog (sample.obs i w))≤
+        ∑ i∈Finset.range n,logDensity (sample.obs i w) (m.estimate n w))})
+      atTop (𝓝 0))
+    {U : Set (Fin 3→EReal)} (hU : IsOpen U) (h0 : normalPoint∈U) :
+    Tendsto (fun n ↦ P {w | compactify (m.estimate n w)∉U})
+      atTop (𝓝 0)
+```
+
+The remaining mathematical step is the joint nuisance/shape
+empirical expansion and the rate bound for all competitive
+fits in this collar: after putting y=(x-m)/s, the terms
+t^3 p3(y), t^4 p4(y), t^5 p5(y) and t^6 p6(y) must be
+controlled simultaneously over moving m,s,t. In particular
+the centered t^4 and t^5 empirical coefficients cannot be
+bounded merely by the absolute envelope without destroying
+the cubic rate. The existing checked matched expansion is
+not yet a global all-free cone estimator theorem.
+
+### EMG: translated exponential
+
+LeftEMGEdgeRace gives the actual finite sample log-likelihood
+split, with fixed outer rate and normalized contact t and
+width ell. The loss -log Phi is bounded by an exponential
+envelope on every lower-bounded argument interval. The
+infinite exponential-spacing race is therefore summable.
+
+```lean
+theorem race_limit {x : ℕ→ℝ} (hx : ∀ j,0<x j)
+    (hg : (headTail x).1∈goodTail) {ell : ℝ} (hell : 0<ell) (t : ℝ) :
+    Tendsto (fun n ↦ raceCriterion n x ell t)
+      atTop (𝓝 (criterion x ell t))
+```
+
+The criterion is t-loss(-t/ell)-sum loss((gap-t)/ell).
+With the previous unique location profile this identifies
+the fixed-width/contact process, not the maximizing width.
+The precise obstruction is global collar entry and uniform
+width tightness with a free rate under exponential truth
+(including contact recovery at ell=0). The fixed-nuisance
+race alone does not rule out remote competitors.
+
+### Huber: normal
+
+The tail decrement bump is (|z|-c)_+^2/2. Actual Gaussian
+weighted integrals, including the exponential tilt needed
+for normalization, satisfy
+c^(2k+1) exp(c^2/2) E[bump^k exp(d bump)]
+-> 2(2k)!/(sqrt(2 pi) 2^k), for d<=1 and k>0
+(LeftHuberNormalMoments.normal_moment_limit). The envelope
+after y=c(|z|-c) is an exponential times a fixed power.
+LeftRareBumpCLT.centered_limit supplies the triangular-array
+Lyapunov CLT without a uniform pointwise bound.
+LeftHuberNormalExperiment proves the exact normalizer,
+drift, and actual fixed-nuisance likelihood ratio:
+
+```lean
+theorem likelihood_ratio_limit (c : ℕ→ℝ) (hc0 : ∀ n,0<c n)
+    (hc : Tendsto c atTop atTop)
+    {r : ℝ} (hr : 0<r)
+    (hscale : Tendsto (fun n : ℕ ↦
+      (n:ℝ)*exp (-(c n)^2/2)/(c n)^5) atTop (𝓝 r))
+    (sample : IIDSample P (gaussianReal 0 1)) :
+    TendstoInDistribution (fun n ω ↦ ∑ j∈Finset.range n,
+      (bump (c n) (sample.obs j ω)-log (normalizer (c n)/sqrt (2*π))))
+      atTop (fun z : ℝ ↦ z-info r/2) (fun _ ↦ P)
+      (gaussianReal 0 (info r).toNNReal)
+```
+
+Here info r=12 r/sqrt(2 pi). The normalized contrast is
+Gaussian, not a bounded-intensity Poisson count; the expected
+number of relevant tail observations diverges on this scale.
+The precise missing step is a uniform stochastic cutoff
+localization across the continuum of rare-tail windows,
+jointly with nuisance fitting. A fixed cutoff LR cannot
+identify a global maximizing cutoff.
+
+### Huber: Laplace
+
+At effective width a=epsilon^2, the true Laplace density is
+1/2 at the contact. The nonnegative quadratic bump has support
+|x|<=a. LeftHuberLaplaceMoments.moment_limit proves the
+moments E bump^k/a^(k+1) -> 1/(2^k(2k+1)), so the exact
+normalized logLR at n a^3->r has mean -r/40 and variance
+r/20 (LeftHuberLaplaceExperiment.likelihood_ratio_limit).
+The original-parameter identity is checked by original_contrast.
+The covariance of overlapping windows is not the covariance of
+independent probes. LeftHuberLaplaceFDD.finite_projection proves:
+
+```lean
+theorem finite_projection (w : ℕ→ℝ) (hw : ∀ n,0<w n)
+    (hw0 : Tendsto w atTop (𝓝 0))
+    (hscale : Tendsto (fun n : ℕ ↦ (n:ℝ)*(w n)^3) atTop (𝓝 1))
+    (s a : ι→ℝ) (hs : ∀ i,0<s i) {I : ℝ} (hI : 0<I)
+    (hIC : I=∑ i,∑ j,a i*a j*cov (s i) (s j))
+    (sample : IIDSample P law) :
+    TendstoInDistribution (fun n ω ↦ ∑ j,a j*(
+      ∑ i∈Finset.range n,contrast (w n*s j) (sample.obs i ω)))
+      atTop (fun z : ℝ ↦ z-(∑ j,a j*cov (s j) (s j))/2)
+      (fun _ ↦ P) (gaussianReal 0 I.toNNReal)
+```
+
+The finite-dimensional projections use covariance
+1/2 integral of the product of the two scaled bumps, diagonal
+s^3/20. The compact width process still needs tightness and
+a global localization/rate result with the nonsmooth moving
+location nuisance. Endpoint consistency is already available
+but does not supply this quantitative localization.
+
+### Checks and resource use
+
+34 new modules. Final aggregate validation with the new modules
+temporarily imported from the umbrella:
+
+```
+timeout 1200 /tmp/umvl-cpu/run nice -n 10 env LEAN_NUM_THREADS=1 /home/jonas/.elan/bin/lake build Asymptotics
+Build completed successfully (12308 jobs).
+elapsed=0:39.22 maxRSS=1799780 KiB exit=0
+```
+
+This is an incremental aggregate build, not a fresh Mathlib build.
+The umbrella was restored and git diff --exit-code returned zero.
+The new principal theorems have explicit printed axiom checks;
+the aggregate log contains no errors or sorryAx.
+
+### Continuation 3 ledger (all 15 original coverage points)
+
+| family | regime | point | status | theorem |
+|---|---|---|---|---|
+| gb2 | all free | lnorm [atlas limit 6] | open | LeftGB2ModeJets.tangent_recovery (exact chart; uniform normalized cusp expansion open) |
+| gb2 | all free | pareto [atlas limit 7] | open | LeftGB2CompactSelection.convergent_selection (reflected fixed-bulk full finite closure; global tightness open) |
+| gb2 | all free | power [atlas limit 8] | open | LeftGB2CompactSelection.convergent_selection (fixed-bulk full finite closure; global tightness open) |
+| gb2 | all free | dblpareto [atlas limit 9] | open | LeftGB2DoubleParetoExperiment.likelihood_ratio_limit (actual fixed-nuisance cubic likelihood experiment) |
+| gengamma | all free | power [atlas limit 1] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=1) |
+| gengamma | all free | pareto [atlas limit 2] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=−1) |
+| expweibull | all free | invweibull [atlas limit 4] | lean | LeftEWSelect.closed_fit_limit; LeftEWCone.cone_limit |
+| expweibull | all free | power [atlas limit 5] | lean | LeftEWLayerReported.closed_fit_limit |
+| pgw | all free | power-transformed Gompertz [atlas limit 1] | lean | LeftPGWSelect.closed_fit_limit; LeftPGWCone.normalized_cone_limit |
+| pgw | all free | lower-threshold conditional Weibull [atlas limit 2] | lean | LeftPGWThresholdReported.closed_fit_limit |
+| invburr | all free | power [atlas limit 4] | lean | LeftInvBurrReported.closed_fit_limit |
+| emg | all free | norm [atlas limit 1] | open | LeftEMGGlobalExpansion.uniform_expansion; LeftEMGNormalConfine.collar_entry (joint empirical expansion and rate open) |
+| emg | all free | translated exponential [atlas limit 2] | open | LeftEMGEdgeRace.race_limit (global collar and width tightness open) |
+| huber | all free | norm [atlas limit 2] | open | LeftHuberNormalExperiment.likelihood_ratio_limit (actual normalized rare-tail LR; global process open) |
+| huber | all free | laplace [atlas limit 3] | open | LeftHuberLaplaceFDD.finite_projection (correlated normalized window probes; tightness and nuisance localization open) |
+
+Seven of the original fifteen rows remain fully closed. This pass
+does not count a bounded-chart variational theorem, a fixed-nuisance
+experiment, or a uniform matched-nuisance expansion as an all-free
+closure theorem. No commits, board edits or coverage edits.
