@@ -347,6 +347,15 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.Rate2EdgePowerApprox
+public import Asymptotics.Families.Rate2EndpointCriterion
+public import Asymptotics.Families.Rate2FullEdgePath
+public import Asymptotics.Families.Rate2JointGrid
+public import Asymptotics.Families.Rate2JointHardWindow
+public import Asymptotics.Families.Rate2MeanConstraint
+public import Asymptotics.Families.Rate2SoftminStability
+public import Asymptotics.Families.Rate2TukeyScoreEnvelope
+public import Asymptotics.Families.Rate2WindowTransfer
 public import Asymptotics.Families.Rate2EdgeBalance
 public import Asymptotics.Families.Rate2IndependentEdges
 public import Asymptotics.Families.Rate2MovingTail

@@ -418,3 +418,165 @@ files remain. The largest observed direct-check RSS was 2223500 KiB.
 **Accounting:** 0 whole-row closures, 7 rate rows retained. One new
 symmetric subcase full limit. The listed obstructions are specific
 unfinished mathematical claims, not asserted impossibilities.
+
+## Continuation
+
+The continuation starts from the merged first pass (7d04a88a).
+The stochastic joint-path obstruction has been substantially reduced:
+the complete two-edge exponential-mark paths and the actual hard extrema
+now have a joint distributional limit, on every compact strictly positive
+temperature interval. No marginal-to-joint inference or assumed
+independence of the empirical edges is used.
+
+### GED all free and SGED fixed xi
+
+The new count-grid construction in Rate2JointGrid obtains convergence on
+every event of the integer-valued vector of disjoint left and right cell
+counts. It identifies those counts in the canonical exponential-race
+construction, and approximates marked sums by grid quadrature with norm
+error bounded by mesh times a Lipschitz constant times the count.
+Rate2JointHardWindow extends this construction to the clipped first
+arrival in each window using a deterministic mesh bound, and
+Rate2WindowTransfer provides the converging-together step.
+Rate2FullEdgePath removes both the mark truncation and the clipping of
+the extrema, using the existing endpoint envelopes and the exponential
+tail probability estimate. Its main statement is:
+
+```lean
+theorem full_edge_limit {a R : ℝ} (ha : 0<a) (hR : 0<R)
+    (s : IIDSample P (uniformLaw 0 1)) :
+    TendstoInDistribution (fun n ω ↦
+      ((laplaceSample (R:=R) ha s n ω false,depthMin s n ω false),
+       (laplaceSample (R:=R) ha s n ω true,depthMin s n ω true)))
+      atTop (fun z : RacePair ↦
+        ((laplaceRace (R:=R) ha z.1,arrivalMark z.1 0),
+         (laplaceRace (R:=R) ha z.2,arrivalMark z.2 0)))
+      (fun _ ↦ P) racePairLaw
+```
+
+The canonical limit uses the two independent exponential arrival
+sequences, not independent copies of the paths and their minima.
+The exact physical likelihood chart in Rate2EndpointCriterion is:
+
+```lean
+theorem likelihood_exact {n : ℕ} (hn : 0<n) (x : Fin n→ℝ) {dL dR w t : ℝ}
+    (hw : w∈Ioo (0:ℝ) 1) (ht : 0<t)
+    (hW : 0<totalWidth n dL dR) :
+    UnivariateML.TwoPiece2SGED.freeShapeLogLik x w ((n:ℝ)/t)
+      (join n dL dR w) (totalWidth n dL dR)=
+    -(n:ℝ)*log (totalWidth n dL dR)+gammaTerm n t-
+      ∑ i, (edgePower n (w*totalWidth n dL dR) dL t ((n:ℝ)*x i)+
+        edgePower n ((1-w)*totalWidth n dL dR) dR t ((n:ℝ)*(1-x i)))
+```
+
+Here the outward displacements are in n-scaled normalized physical
+coordinates, t=n/shape, w is the left width fraction, and W is total
+width. The exact competitive temperature gap excludes 0<t<1; the hard
+endpoints theorem supplies the minimal enclosing range. The tail escape
+is controlled by the first-pass physical tail envelope, now applied
+uniformly over both endpoint displacements, as well as by the tightness
+theorems already in the library. Rate2EdgePowerApprox proves the actual
+power penalty approximation (also applicable to the reflected sample):
+
+```lean
+theorem sample_power_uniform (s : IIDSample P (uniformLaw 0 1))
+    {w D a R ε : ℝ} (hw : 0<w) (hD : 0≤D) (ha : 0<a) (haR : a≤R) (hε : 0<ε) :
+    Tendsto (fun n ↦ P.real {ω | ∃ d∈Icc (-D) D,∃ e∈Icc (-D) D,∃ t∈Icc a R,
+      ε<abs ((∑ i∈Finset.range n,edgePower n (w*totalWidth n d e) d t ((n:ℝ)*s.obs i ω))-
+        (∑ i∈Finset.range n,exp (-((n:ℝ)*s.obs i ω+d)/(w*t))))}) atTop (𝓝 0)
+```
+
+On bounded marks this uses uniform deterministic power convergence
+times the count, whose expectation is the mark-window length. Outside
+the window the bound is a constant times the empirical exponential
+tail. The result holds for the actual sample, not just deterministic
+point arrays.
+
+**Remaining GED and fixed-xi obstruction:** comparison of the actual
+closed global sample optimizer with the limiting hard/positive
+temperature argmax, jointly in the reported endpoint and temperature
+coordinates. In particular the above joint law is for the Laplace
+path; the continuous evaluation and uniform-error transfer to the
+complete optimized likelihood path, followed by the hard/soft
+comparison, is not yet a theorem. The held-mean result remains the
+worked model for this step. No whole row is claimed closed.
+
+### SGED mean+xi, mean, all free
+
+Rate2MeanConstraint proves exact mean-held recovery, without dividing
+by the skew fraction, and its first-order tangent. In normalized
+coordinates:
+
+```lean
+theorem mean_recovery {n : ℕ} (hn : 0<n) (D τ w : ℝ) :
+    let L := left n D τ w
+    let R := right n D τ w
+    let W := 1+(L+R)/n
+    let c := -L/n+w*W
+    c+halfExt (τ/n)*(1-2*w)*W=1/2
+
+theorem difference_limit {D τ w : ℕ→ℝ} {d a b : ℝ}
+    (hD : Tendsto D atTop (𝓝 d)) (hτ : Tendsto τ atTop (𝓝 a))
+    (hw : Tendsto w atTop (𝓝 b)) :
+    Tendsto (fun n ↦ difference n (D n) (τ n) (w n)) atTop
+      (𝓝 (eulerMascheroniConstant*a*(1-2*b)))
+```
+
+Thus the actual mean is recovered on the tangent chart even as w
+approaches 0 or 1. This is a constraint identity, not a proof of
+constrained argmax uniqueness. Rate2SoftminStability gives finite
+softmin stability under sup-norm mark perturbations including t=0,
+and the deterministic bounds min−t log N ≤ softmin ≤ min. The
+fixed-ratio positive-temperature path theorem does not cover a
+vanishing side temperature. Existing reciprocal-shape localization
+and endpoint tightness continue to provide the escape bounds.
+For mean+xi the arbitrary fixed-ratio constrained maximizing
+temperature uniqueness and comparison remain open; for mean and
+all free the missing step is the uniform epi/argmax transfer at
+one-hard-edge contacts, with the mean constraint in the former.
+No new distributional theorem in reported mean/skew/SD coordinates
+has been proved. The xi=1 symmetric subcase remains closed.
+
+### Tukey held lambda+sigma
+
+For the fractional branch the prior signed residual decomposition and
+near-contact bounds remain available; the signed shifted compensated
+crossing distribution, including the joint edge processes and random
+feasible interval, remains unproved. The location localization is
+unchanged. For the upper branch Rate2TukeyScoreEnvelope strengthens
+the score pole to the exact two-sided square envelope:
+
+```lean
+theorem square_envelope {l : ℝ} (hl : 1<l) (h2 : l<2) :
+    ∃ δ>0,∀ u∈Ioo (0:ℝ) δ,
+      ((l-1)/2)^2*u^(2*(l-2)) ≤ (jumpLogSlope l u)^2 ∧
+      (jumpLogSlope l u)^2 ≤ (2*(l-1))^2*u^(2*(l-2))
+```
+
+This makes the variance threshold 3/2 explicit at the left contact;
+the integration classification and signed endpoint-height comparison
+are not formalized. The earlier bounded-variation result for l>2
+and U-shaped endpoint-selection disjunction are unchanged.
+
+### Continuation verification
+
+All nine added modules passed Lean checking. The key theorem axiom
+audits report only propext, Classical.choice and Quot.sound.
+The final serial integrated build with the nine new modules temporarily
+imported completed successfully (12032 jobs, exit 0, 14.32 seconds,
+1743288 KiB peak RSS). The umbrella was restored and its git diff check
+passed. No commits, board or coverage edits were made.
+
+### Continuation ledger
+
+| family | regime | point | status | theorem / precise remaining obstruction |
+|---|---|---|---|---|
+| ged | all free | unif [atlas limit 2] | rate | Rate2FullEdgePath.full_edge_limit; Rate2EdgePowerApprox.sample_power_uniform; actual closed optimizer hard/positive argmax comparison |
+| sged | xi | unif [atlas limit 10] | rate | Rate2FullEdgePath.full_edge_limit; Rate2EdgePowerApprox.sample_power_uniform; fixed-ratio actual closed optimizer argmax comparison |
+| sged | mean+xi | unif [atlas limit 17] | rate | Rate2MeanConstraint.mean_recovery, difference_limit; general fixed-ratio constrained maximizing-temperature uniqueness and comparison |
+| sged | mean | unif [atlas limit 1] | rate | Rate2MeanConstraint.difference_limit; mean-constrained epi/argmax transfer at vanishing side temperature |
+| sged | all free | unif [atlas limit 25] | rate | Rate2SoftminStability.softmin_lipschitz; epi/argmax transfer at one-hard-edge contacts |
+| tlambda | lambda+sigma | 1/2<lambda<1 | rate | TukeyFractionalLocation.fractionalLocation_tight; signed shifted compensated crossing and root distribution |
+| tlambda | lambda+sigma | lambda>=1 (away from uniform aliases) | rate | Rate2TukeyScoreEnvelope.square_envelope; signed contact-height comparison for 1<lambda<2 |
+
+Accounting: zero new whole-row closures; seven rate rows retained.
