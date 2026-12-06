@@ -1416,3 +1416,213 @@ returned zero. No commits, board edits or coverage edits.
 | st | all free | reflected half-normal [atlas limit 5] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open |
 
 **Total: 6 lean, 5 rate, 27 open; 0 incompatible, 0 nonexistence.**
+
+
+## Continuation 4
+
+Three complete SSTD half-normal rows are closed in this continuation: the
+mean, SD, and simultaneous mean+SD holds. The results are for actual global
+maximizers (on the closed feasible domain), not for a postulated locally
+competitive sequence. The only estimator assumption is that failure of
+global maximization has probability tending to zero. All results allow
+arbitrary positive surviving scale and arbitrary endpoint, in either
+orientation.
+
+### SSTD — held normal corners
+
+The global confinement and competitive joint rates of
+`HalfStudentNormalConfine`, `HalfStudentNormalHeldRate`, and
+`HalfStudentNormalHeldGeometry` are reused, including exclusion of the
+finite-df and df-two closure escapes. In inward coordinates write
+`q=(d,a,r,t)`, where d is displacement of the join, a is the vanishing
+half width, r is the surviving width and t is inverse df. Write
+u=b²/r²−1, H₀=√(2/π), C₀=1−H₀². The truth has d=a=t=0, r=b.
+
+The signed edge expansion is now established uniformly on bounded
+n-windows: `HalfStudentSignedEdge.signed_edge_error` controls both outward
+and inward displacements, including crossing terms, and
+`HalfStudentSignedWindow.edge_window` transfers it to the actual sample
+criterion. The cubic remainder and crossing square/fourth-power bounds
+give the required uniformly vanishing error. The bulk LAN experiment
+has score covariance (information) [[1/2,−1],[−1,7/2]] in the
+(u,t) coordinates.
+
+For a single held moment, `HalfStudentOneHeldChart.trial_feasible`
+constructs actual feasible competitors, and `tangent_window` shows
+U=κT+o_P(1), where (U,T)=(√n u,√n t), κ=3/2 for held mean and
+κ=(2−(3/2)H₀²)/C₀ for held SD. For Gaussian score (X,Y), the
+unique constrained optimizer is T*=max(0,κX+Y)/(2k), U*=κT*,
+k=κ²/4−κ+7/4≥3/4. This bulk optimizer is independent of the
+Poisson edge. The edge profile is A=(b Σ(D−p_i)_+²)^(1/3)
+and D maximizes peak·D−3A/(2b), with p_i the Poisson arrival marks.
+The actual signed edge/bulk regret comparison
+(`HalfStudentOneHeldRegret.joint_regret` and
+`HalfStudentOneHeldWindow.good_regret`) transfers through approximate
+argmax on finite windows and the cofinal window limit. The result
+reports ((nd,na),(√n u,√n t)). Here is the theorem (h=true is mean,
+h=false is SD):
+
+
+```lean
+theorem translated_global_physical_limit (h right : Bool) (e : ℝ) {b : ℝ} (hb : 0<b)
+    (s : IIDSample P (translatedLaw right e 2 (sqrt 2*b))) (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit h right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    let hB : 0<sqrt 2*b := by positivity
+    ∃ L : ProbabilityMeasure W,
+      TendstoInDistribution (fitVector b (inwardEstimator right e m)) atTop id (fun _ ↦ P) (L : Measure W) ∧
+      Tendsto (fun A : ℝ ↦ windowLaw h b (goodRadius (sqrt 2*b) hB A)
+        (goodRadius_spec hB A).2) atTop (𝓝 L)
+```
+
+
+For both moments held, the root-n bulk term vanishes uniformly on
+bounded n-windows (`HalfStudentHeldBulkSmall.bulk_vanish_window`).
+The exact nonlinear two-moment chart is not replaced by just a
+tangent cone: `HalfStudentHeldFeasible.exact_pair_trial` constructs
+feasible pairs (d,a) with 0≤a≤H₀d, by the intermediate value theorem.
+The positive unconstrained edge maximizer is strictly inside this
+cap (`HalfStudentHeldTrials.positive_profile_inside_cap`); thus no
+extra constrained edge uniqueness assumption is required. The
+positive profile competitor and actual held regret
+(`HalfStudentBothHeldRegret.held_regret`), together with local rate
+events (`HalfStudentBothHeldWindow`), give
+`HalfStudentBothHeldMLE.global_edge_limit` via the approximate
+argmax and cofinal-window transfer. Both bulk coordinates are now
+n-rate and determined by the edge: T=4C₀D/(bH₀)−2A/b,
+U=2D/(bH₀)−2A/b+(3/2)T. The result is the continuous image of
+the Poisson edge law, with no additional independent Gaussian
+coordinate. The reported vector is ((nd,na),(nu,nt)).
+
+
+```lean
+theorem translated_global_physical_limit (right : Bool) (e : ℝ) {b : ℝ} (hb : 0<b)
+    (s : IIDSample P (translatedLaw right e 2 (sqrt 2*b))) (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    ∃ L : ProbabilityMeasure (ℝ×ℝ),
+      TendstoInDistribution (fitVector b (inwardEstimator right e m)) atTop (reportMap b) (fun _ ↦ P) (L : Measure (ℝ×ℝ)) ∧
+      let hB : 0<sqrt 2*b := by positivity
+      Tendsto (fun A : ℝ ↦ HalfStudentBothHeldMLE.windowLaw b (HalfNormalProfileLimit.goodRadius (sqrt 2*b) hB A)
+        (HalfNormalProfileLimit.goodRadius_spec hB A).2) atTop (𝓝 L)
+```
+
+
+### SN — half-normal selection
+
+The previous global joint rates and bulk/selection coupling still apply.
+The deterministic hard endpoint discontinuity is now addressed:
+`HalfSelectionGraph.graph_upper`, `graph_recovery` and `graph_argmax`
+treat the actual multiplicative selection likelihood, not its log
+at a zero factor. The hard width-zero graph uses inclusive support;
+recovery moves the join inward arbitrarily slightly. This is a genuine
+finite-mark graph argmax theorem. `HalfSelectionTail.truncate_error`
+and `tail_expectation` bound the omitted factor defect uniformly by
+the sum of normal survival envelopes, with expectation at most peak
+times an integrable tail. `HalfSelectionFarMark.ae_envelope_score`
+proves a.e. equality of the active optimizer derivatives when varying a
+far mark; `score_identifies` identifies the positive-width pair from
+equal scores along unbounded marks (and separates it from the hard
+width). The outstanding obstruction is the infinite marked graph
+argmax transfer: a measurable full Poisson configuration with joint
+bulk convergence, conditional almost-everywhere envelope derivative
+argument on that configuration, and resulting unique maximizer/gap
+control. Finite-window graph convergence and uniform tail error alone
+do not imply the needed unique infinite-window optimizer. Both rows
+remain rate, rather than treating finite-window uniqueness as closure.
+
+### SGED — additional holds
+
+`HalfSgedAffine.scaled_fit` and `inward_fit` give exact affine and
+reflection transfer for all eight masks, including zero-width support.
+For all fixed positive shapes, `HalfSgedFixedExtent.total_loss_bound`
+bounds the log likelihood in terms of total width and join; the
+two positive-side sample bands give `finite_extent`, excluding
+width zero/infinity and unbounded join. The actual global
+competitive sample result is:
+
+```lean
+theorem competitive_confines {v b : ℝ} (hv : 0<v) (hb : 0<b) (hm hs : Bool)
+    (s : IIDSample P (halfLaw v b)) :
+    ∃ l>0,∃ U>0,∃ M>0,
+      Tendsto (fun n : ℕ ↦ P {ω | ∃ q : Parameter,
+        globalFit hm true hs (truth v b) s n ω q ∧
+        ¬(l≤width q ∧ width q≤U ∧ |q.2.1|≤M)}) atTop (𝓝 0)
+```
+
+This covers the fixed-shape masks mean+nu, nu+sd, nu (and the
+already closed all-held case) at the level of extent confinement.
+Remaining precise first obstruction is compact Wald separation at
+the zero-width seams, before the required local constrained argument.
+For free-shape masks the outstanding obstruction is uniform
+varying-shape/width global exclusion; the fixed-shape bound is not
+uniform in shape. No new SGED row is claimed closed.
+
+### ST and finite Student half truths
+
+`HalfStudentSelectionTail.loss_lower`, `density_tail`, `cdf_tail`
+and `selection_defect` supply a uniform Student selection tail
+envelope, even at inverse df zero. For a bounded edge chart the
+defect at a positive far mark is bounded by a constant times
+A²/(nx−D)² + A²t/(n²r²). Thus varying df does not by itself
+invalidate tail truncation. The first unresolved obstacle for ST
+is actual global confinement of the moving selection seam when
+df, location and scale all vary. At finite Student half truths
+(SSTD), the competing normal and df-two closures still require
+uniform global exclusion with the indicated holds. No limit is
+claimed for these rows.
+
+### Checks
+
+All 19 new modules passed individual Lean checks. Selected final individual
+check timings (wall seconds and peak RSS KiB): one-held MLE 8.84 / 2,065,624;
+both-held report 4.27 / 2,034,040; fixed-shape extent 3.93 / 2,028,072.
+Printed theorem axiom dependencies are only propext, Classical.choice
+and Quot.sound. The final temporary-import build of Asymptotics succeeded:
+12114 jobs, wall 2:00.06, peak RSS 1,840,884 KiB, exit 0. The build
+used LEAN_NUM_THREADS=1 through the CPU wrapper under nice; aggregate
+imports were restored and git diff --exit-code on Asymptotics.lean
+returned zero. No commits, board or coverage edits.
+
+### Continuation 4 coverage ledger
+
+| Family | Regime | Point | Status | Theorem or remaining obligation |
+|---|---|---|---|---|
+| sged | all free | right translated half-GED [atlas limit 26] | open | Uniform global confinement against varying-shape/width escapes, unproved; HalfSgedAffine exact transfer |
+| sged | all free | left translated half-GED [atlas limit 27] | open | Uniform global confinement against varying-shape/width escapes, unproved; HalfSgedAffine exact transfer |
+| sged | mean | right translated half-family [atlas limit 2] | open | Joint global localization in the free shape and width, fixed-mean chart, unproved; HalfSgedAffine exact transfer |
+| sged | mean | left translated half-family [atlas limit 3] | open | Joint global localization in the free shape and width, fixed-mean chart, unproved; HalfSgedAffine exact transfer |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | lean | HalfHeldScaleTransfer.translated_subunit_limit / translated_laplace_limit / translated_superunit_exact (all shapes and widths) |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | lean | HalfHeldScaleTransfer.translated_subunit_limit / translated_laplace_limit / translated_superunit_exact (all shapes and widths) |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | Joint global localization with free shape, on the fixed-moment chart, unproved; HalfSgedAffine exact transfer |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | Joint global localization with free shape, on the fixed-moment chart, unproved; HalfSgedAffine exact transfer |
+| sged | nu | right translated half-family [atlas limit 7] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | nu | left translated half-family [atlas limit 8] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | HalfSgedFixedExtent.competitive_confines; compact Wald separation at zero-width seams unproved |
+| sged | sd | right translated half-family [atlas limit 5] | open | Joint global localization in free shape and join, fixed-SD chart, unproved; HalfSgedAffine exact transfer |
+| sged | sd | left translated half-family [atlas limit 6] | open | Joint global localization in free shape and join, fixed-SD chart, unproved; HalfSgedAffine exact transfer |
+| sn | all free | hnorm [atlas limit 1] | rate | HalfNormalSelectionReported.translated_joint_rate; HalfNormalSelectionWidth.squared_width_limit; HalfSelectionGraph.graph_argmax, HalfSelectionTail.tail_expectation, HalfSelectionFarMark.ae_envelope_score / score_identifies; infinite marked graph argmax assembly open |
+| sn | all free | reflected translated half-normal [atlas limit 2] | rate | HalfNormalSelectionReported.translated_joint_rate; HalfNormalSelectionWidth.squared_width_limit; HalfSelectionGraph.graph_argmax, HalfSelectionTail.tail_expectation, HalfSelectionFarMark.ae_envelope_score / score_identifies; infinite marked graph argmax assembly open |
+| snorm | all free | hnorm [atlas limit 2] | lean | HalfNormalMLE.translated_global_physical_limit; translated_profile_graph (all positive widths, both orientations) |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | lean | HalfNormalMLE.translated_global_physical_limit; translated_profile_graph (all positive widths, both orientations) |
+| sstd | all free | hnorm [atlas limit 56] | lean | HalfStudentNormalMLE.translated_global_physical_limit |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | lean | HalfStudentNormalMLE.translated_global_physical_limit |
+| sstd | all free | translated half-t [atlas limit 58] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean | hnorm [atlas limit 1] | lean | HalfStudentOneHeldMLE.translated_global_physical_limit (h=true, both orientations) |
+| sstd | mean | ht [atlas limit 11] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+nu | ht [atlas limit 33] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+sd | hnorm [atlas limit 5] | lean | HalfStudentBothHeldReport.translated_global_physical_limit (both orientations) |
+| sstd | mean+sd | ht [atlas limit 29] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | nu | ht [atlas limit 20] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | nu+sd | ht [atlas limit 39] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | sd | hnorm [atlas limit 3] | lean | HalfStudentOneHeldMLE.translated_global_physical_limit (h=false, both orientations) |
+| sstd | sd | ht [atlas limit 16] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| st | all free | ht [atlas limit 2] | open | Uniform global confinement of moving selection seam with df/location/scale, unproved; HalfStudentSelectionTail.selection_defect |
+| st | all free | reflected half-t [atlas limit 3] | open | Uniform global confinement of moving selection seam with df/location/scale, unproved; HalfStudentSelectionTail.selection_defect |
+| st | all free | hnorm [atlas limit 4] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open; HalfStudentSelectionTail.selection_defect |
+| st | all free | reflected half-normal [atlas limit 5] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open; HalfStudentSelectionTail.selection_defect |
+
+**Total: 9 lean, 2 rate, 27 open; 0 incompatible, 0 nonexistence.**
