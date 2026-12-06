@@ -146,7 +146,7 @@ The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locs
 
 $\sigma$ is a scale, not a standard deviation. With location free, estimating shape restricts $\nu$ to be at least 1 and includes the attained Cauchy member at $\nu=1$. Unrestricted positive degrees of freedom allow unbounded likelihood through scale collapse. Strictly more than half the observations at one value makes the all-free likelihood unbounded. At exact half mass the finite Cauchy collapse supremum enters the global comparison; it is not an automatic all-free failure. Balanced two-point data select the normal supremum by an exact monotonicity theorem.
 
-The all-free fitter uses the certificate described below. A grid nominates roots; acceptance requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail. No fitted shape cap, local residual exception or numerical tie is accepted as a maximum.
+The all-free fitter uses the certificate described below. Certification requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail.
 
 With $\nu\ge1$ held fixed, monotone EM nominates location and scale when the norm of the scale-standardized location and log-scale scores is below the requested score tolerance. For held shape at least one, this nominates a point for the root inclusion below. Failure to reach the score tolerance is an error; a small residual alone is not the certificate.
 The normal escape does not apply to this subset.
@@ -205,6 +205,15 @@ entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
 
+At the normal limit the inward profile score is
+$\tfrac14\sum_i(z_i^4-3)$, with $z_i$ standardized by the fitted normal.
+A resolved positive score excludes the normal recommendation. When the
+shape grid supplies no improving point, the profile's quadratic expansion
+nominates a shape in $\tau=1/\nu$ for a likelihood check. Near the limit,
+root inclusion and coefficient refinement use $(\mu,\log\sigma,\tau)$.
+The Hessian and nuisance tube can enclose the whole collar through $\tau=0$.
+[Normal-seam derivation and seeded replay](../../../../../dev/research/evaluations/2026-12-01-lst-seam-report.md).
+
 Arithmetic is binary64, with operation margins of 64 epsilon times endpoint
 magnitude plus the minimum subnormal; cancellation branches use the operand
 magnitudes. Sums have a separate depth-dependent margin.
@@ -223,10 +232,9 @@ bounds are multiplied back.
 
 All proposal, line-search and neighborhood loops are bounded. The default
 cache permits `128 * min(iterlim, 100000)` profiles; shapes beyond 1e14 are a numerical-domain
-refusal, never a fitted cap. Unresolved comparisons, singular solves,
-nonfinite/domain errors and insufficient coefficient widths stop with
-`CertificateTie`, `CertificateBudget` or `NumericalFailure`. No certificate
-failure can use the local optimizer-score exception. Location width is
+refusal, never a fitted cap. When the all-free global comparison or basin
+inclusion remains open, a feasible improving nomination can be returned as
+uncertified after a successful coefficient-accuracy check. Location width is
 measured in empirical normal-scale units; scale and shape widths are relative.
 The all-free enclosure isolates a basin at relative width $10^{-6}$.
 An analytic observed-information Newton correction then checks the requested

@@ -419,7 +419,7 @@ inline StudentTResult student_t_mle_impl(span x, double tol, int maxit, bool sta
   return {mu, sigma, nu, logLik, r.iterations, StudentTStatus::Ok};
 }
 
-inline StudentTResult student_t_mle_certified(span x, double tol, int maxit,std::int64_t budget=-1) {
+inline StudentTResult student_t_mle_certified(span x, double tol, int maxit,std::int64_t budget=-1,bool allow_fallback=false) {
   maxit = static_cast<int>(solver_budget(maxit));
   if(!(tol>0)||!std::isfinite(tol))return {NAN,NAN,NAN,NAN,0,StudentTStatus::InvalidStart};
   if(budget<0)budget=certificate_budget(maxit);
@@ -442,7 +442,7 @@ inline StudentTResult student_t_mle_certified(span x, double tol, int maxit,std:
   if(status==StudentTStatus::Ok){
     t_cert_detail::I v(c.coefficient_lower[2],c.coefficient_upper[2]),scale(c.coefficient_lower[1],c.coefficient_upper[1]);
     const double unit=c.scale;
-    t_cert_detail::I box=t_cert_detail::scale_units(t_cert_detail::I(scale.lo/unit,scale.hi/unit)*t_cert_detail::root(v/(v-2)),unit);
+    t_cert_detail::I box=t_cert_detail::scale_units(t_cert_detail::I(scale.lo/unit,scale.hi/unit)/t_cert_detail::root(1-t_cert_detail::I(2)/v),unit);
     if(!box.valid()||box.lo<=0||v.lo<=2||box.hi-box.lo>1e-6*box.mid())status=StudentTStatus::NumericalFailure;
     else sd=box.mid();
   }
@@ -458,17 +458,23 @@ inline StudentTResult student_t_mle_certified(span x, double tol, int maxit,std:
   // The global enclosure identifies the maximizer's basin. Refine its
   // representative with a positive-definite observed-information correction.
   if (r.status==StudentTStatus::Ok &&
-      !t_local_accuracy::refine(r,x,NAN,NAN,NAN,tol,maxit,true,r.nu)) {
+      !t_local_accuracy::refine(r,x,NAN,NAN,NAN,tol,maxit,true,r.nu,c.scale)) {
     r.status=StudentTStatus::NumericalFailure;
     r.accuracy_failure=true;
     record_accuracy(r,tol,{r.mu,r.sigma,r.nu},{std::max(std::abs(r.mu),r.sigma),r.sigma,r.nu});
+  }
+  if(allow_fallback && (r.status==StudentTStatus::NumericalFailure ||
+     r.status==StudentTStatus::CertificateTie ||
+     (r.status==StudentTStatus::CertificateBudget && maxit>=200)) &&
+     t_local_accuracy::joint_fallback(r,x,tol,maxit,true,r.nu)) {
+    r.status=StudentTStatus::Ok;
   }
   return r;
 }
 
 
 inline StudentTResult student_t_mle(span x,double tol=1e-10,int maxit=200){
-  maxit = static_cast<int>(solver_budget(maxit));return student_t_mle_certified(x,tol,maxit);}
+  maxit = static_cast<int>(solver_budget(maxit));return student_t_mle_certified(x,tol,maxit,-1,true);}
 
 inline StudentTResult student_t_mle_held(span x,double tol,int maxit,double mean,double sd,double nu) {
   maxit = static_cast<int>(solver_budget(maxit));

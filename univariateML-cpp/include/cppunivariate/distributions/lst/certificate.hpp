@@ -298,6 +298,83 @@ inline System ordinary(const Data& d,const std::array<I,3>& p,double v0){
   s.h[2]={{s.h[0][2],s.h[1][2],I(v0*v0)*(n*derivative(v,4)+vv.get())}};
   return s;
 }
+// Integral moments J_(p-1)^(p)(u), decreasing in u. At small u
+// the alternating binomial expansion avoids division by powers of u.
+inline I seam_moment(I u,int p){
+  if(!u.valid()||u.hi<0)return bad();
+  const auto at=[&](double x){
+    x=std::max(0.,x);
+    if(x<=.125){
+      double term=1./p,sum=term,mag=term;
+      for(int k=1;k<=20;++k){
+        term*=-x*(p+k-1.)/k*(p+k-1.)/(p+k);
+        sum+=term;mag+=std::abs(term);
+      }
+      const double error=eps*mag+std::abs(term)*x*2;
+      return I(sum-error,sum+error);
+    }
+    I r=shape_remainder(I(x)),q=sq(I(x));
+    if(p==2)return r/q;
+    return (r-q/(2*sq(I(1)+x)))/(q*x);
+  };
+  return {at(u.hi).lo,at(u.lo).hi};
+}
+
+// Derivatives of negative log likelihood in (m, log(s), tau).
+// The normalizer correction satisfies 0 <= C''(tau) <= tau/4.
+inline System seam(const Data& d,const std::array<I,3>& p){
+  const I h=p[2],scale=exp(p[1]),a=1+h;
+  Sum gm,gt,gh,mm,mt,tt,mh,th,hh;
+  for(I x:d.x){
+    const I z=(x-p[0])/scale,q=sq(z),u=h*q,den=1+u,den2=sq(den);
+    gm.add(-a*z/(scale*den));
+    gt.add(1-a*q/den);
+    gh.add((q/den-sq(q)*seam_moment(u,2))*.5);
+    mm.add(a*(1-u)/(sq(scale)*den2));
+    mt.add(2*a*z/(scale*den2));
+    tt.add(2*a*q/den2);
+    mh.add(-z*(1-q)/(scale*den2));
+    th.add(-q*(1-q)/den2);
+    hh.add(q*sq(q)*seam_moment(u,3)-sq(q/den)*.5);
+  }
+  const auto dc=[](double h){return h==0?I(.25):gamma(1/h,3)/sq(I(h));};
+  const I nc(dc(h.hi).lo,dc(h.lo).hi);
+  System s;
+  s.g={{gm.get(),gt.get(),gh.get()+I(d.y.size())*nc}};
+  s.h={{{{mm.get(),mt.get(),mh.get()}},{{mt.get(),tt.get(),th.get()}},
+        {{mh.get(),th.get(),hh.get()-I(d.y.size())*I(0,h.hi/4)}}}};
+  return s;
+}
+
+inline I face_score(const Data& d){
+  Sum fourth;
+  const I scale=root(d.var);
+  for(I x:d.x)fourth.add(sq(sq((x-d.mean)/scale)));
+  return (fourth.get()-3.*d.y.size())/4;
+}
+
+inline Profile seam_nomination(Engine& e,I slope,Profile best){
+  if(!slope.valid()||slope.lo<=0||best.delta.lo>0)return best;
+  const double m=e.d.mean.mid(),t=log(e.d.var).mid()/2;
+  const auto at=seam(e.d,{{m,t,0}});
+  std::array<std::array<double,3>,3> inverse_h{};
+  double curvature=1.5*e.d.y.size();
+  if(inverse(at,2,inverse_h)){
+    double k=at.h[2][2].mid();
+    for(int i=0;i<2;++i)for(int j=0;j<2;++j)
+      k-=at.h[2][i].mid()*inverse_h[i][j]*at.h[j][2].mid();
+    if(k>0)curvature=k;
+  }
+  double tau=std::min(.001,slope.mid()/curvature);
+  for(int j=0;j<e.maxit&&tau>=1e-14;++j,tau*=.5){
+    const auto candidate=e.at(1/tau);
+    if(e.failure)break;
+    if(candidate.delta.lo>best.delta.lo)best=candidate;
+    if(best.delta.lo>0)break;
+  }
+  return best;
+}
+
 inline bool tube(const Data& d,const std::array<I,3>& box,double v0,
                  double m,double t,double radius,System& h){
   h=ordinary(d,box,v0);const double lam=nuisance_lower(h);
@@ -307,7 +384,7 @@ inline bool tube(const Data& d,const std::array<I,3>& box,double v0,
 }
 struct Isolation {
   std::array<double,3> p{};std::array<I,3> box{};
-  double v0=0,left=0,right=0;int stage=0;
+  double v0=0,left=0,right=0;int stage=0;bool reciprocal=false;
 };
 inline bool root_box(const Data& d,Isolation& r,int dim){
   std::array<I,3> point{{r.p[0],r.p[1],r.p[2]}};auto s=enclosure(d,point,r.v0);
@@ -326,6 +403,77 @@ inline bool root_box(const Data& d,Isolation& r,int dim){
     if(ok){r.box=box;return true;}
   }return false;
 }
+inline bool isolate_seam(Engine& e,const Profile& proposal,Isolation& r){
+  r.reciprocal=true;
+  r.p={{proposal.m,proposal.t,1/proposal.v}};
+  const auto system=[&](const std::array<double,3>& p){return seam(e.d,{{p[0],p[1],p[2]}});};
+  for(int j=0;j<e.maxit;++j){
+    const auto point=system(r.p);
+    std::array<std::array<double,3>,3> C{};
+    if(!inverse(point,3,C))return false;
+    std::array<double,3> step{};
+    for(int i=0;i<3;++i)for(int k=0;k<3;++k)step[i]+=C[i][k]*point.g[k].mid();
+    if(std::max({std::abs(step[0]),std::abs(step[1]),std::abs(step[2])})<1e-14)break;
+    const double old=e.value(1/r.p[2],r.p[0],r.p[1]).mid();
+    bool accepted=false;
+    double fraction=1;
+    for(int k=0;k<e.maxit;++k,fraction*=.5){
+      auto next=r.p;
+      for(int i=0;i<3;++i)next[i]-=fraction*step[i];
+      if(!(next[2]>=1e-14&&next[2]<1/e.floor))continue;
+      const I value=e.value(1/next[2],next[0],next[1]);
+      if(value.valid()&&value.mid()>=old-1e-12){r.p=next;accepted=true;break;}
+    }
+    if(!accepted)return false;
+  }
+
+  const auto point=system(r.p);
+  std::array<std::array<double,3>,3> C{};
+  if(!inverse(point,3,C))return false;
+  const double tau=r.p[2],m=r.p[0],t=r.p[1];
+  for(double rel:{1e-9,1e-8,1e-7,3e-7}){
+    const double w=rel*tau;
+    const std::array<I,3> box{{{m-w,m+w},{t-w,t+w},{tau-w,tau+w}}};
+    const auto H=seam(e.d,box);
+    bool included=true;
+    for(int i=0;i<3;++i){
+      I displacement;
+      double defect=0;
+      for(int j=0;j<3;++j){
+        displacement=displacement+I(C[i][j])*point.g[j];
+        I entry(i==j?1:0);
+        for(int k=0;k<3;++k)entry=entry-I(C[i][k])*H.h[k][j];
+        defect+=entry.mag();
+      }
+      if(!(displacement.mag()+defect*w<w))included=false;
+    }
+    if(included){r.box=box;r.stage=2;break;}
+  }
+  if(r.stage!=2)return false;
+
+  // If possible cover all the way to the normal. Otherwise cover a
+  // finite basin and let the global profile comparison close the tail.
+  for(bool include_normal:{true,false})for(double rel:{1.,.5,.25,.1,.03,.01,.003,.001}){
+    const I shape(include_normal?0:tau*(1-rel),tau*(1+rel));
+    if(shape.hi>=1/e.floor)continue;
+    const double width=include_normal?tau:tau*rel;
+    for(double radius:{width,2*width,4*width}){
+      const auto H=seam(e.d,{{{m-radius,m+radius},{t-radius,t+radius},shape}});
+      if(!positive(H,point))continue;
+      const double lam=nuisance_lower(H);
+      if(!(lam>0))continue;
+      const I offset=shape-tau;
+      const I gm=point.g[0]+H.h[0][2]*offset,gt=point.g[1]+H.h[1][2]*offset;
+      if(!(std::hypot(gm.mag(),gt.mag())<lam*radius))continue;
+      r.left=std::nextafter(1/shape.hi,INFINITY);
+      r.right=shape.lo==0?INFINITY:std::nextafter(1/shape.lo,-INFINITY);
+      r.stage=4;
+      return true;
+    }
+  }
+  return false;
+}
+
 inline bool isolate(Engine& e,const Profile& proposal,Isolation& r){
   r.stage=1;r.v0=proposal.v;r.p={{proposal.m,proposal.t+.5*std::log(proposal.v),1}};
   // Newton nominations do not certify roots. Finite bounded trials only.
@@ -459,28 +607,41 @@ inline TCertificateResult t_certificate(span x,double floor,std::int64_t budget=
   if(balanced){normal_stop();return out;}
   if(critical){out.status=TCertificateStatus::Collapse;out.mu=support[1];out.scale=0;out.nu=2;auto ll=t_cert_detail::I(-n)*(t_cert_detail::log(t_cert_detail::I(support[2]-support[1]))+std::log(2.));out.logLik=ll.mid();out.stop_detail.limit_coef={out.mu,2};out.stop_detail.limit_loglik=out.logLik;out.stop_detail.loglik_lower=ll.lo;out.stop_detail.loglik_upper=ll.hi;return out;}
   t_cert_detail::Profile best;best.delta={-INFINITY,-INFINITY};
+  const auto face_derivative=t_cert_detail::face_score(data);
+  const bool inward=face_derivative.valid()&&face_derivative.lo>0;
   auto finish_failure=[&](){
+    // Subdivision may have uncovered a better feasible point.
+    for(const auto& entry:e.cache)if(entry.second.delta.lo>best.delta.lo)best=entry.second;
     out.stop_detail.candidates.clear();
-    out.stop_detail.candidates.push_back({{data.center+data.unit*data.mean.mid(),data.unit*std::sqrt(data.var.mid())},data.normal.lo,data.normal.hi,StopModel::Norm});
+    if(!inward)out.stop_detail.candidates.push_back({{data.center+data.unit*data.mean.mid(),data.unit*std::sqrt(data.var.mid())},data.normal.lo,data.normal.hi,StopModel::Norm});
     if(best.delta.valid()&&best.collapse)out.stop_detail.candidates.push_back({{data.atom,floor},best.delta.lo+data.normal.lo,best.delta.hi+data.normal.hi,StopModel::TCollapsePath});
     if(best.delta.valid()&&!best.collapse)out.stop_detail.candidates.push_back({{data.center+data.unit*best.m,data.unit*std::exp(best.t),best.v},best.delta.lo+data.normal.lo,best.delta.hi+data.normal.hi,StopModel::Lst});
-    out.profiles=e.cache.size();out.status=e.failure==1?TCertificateStatus::Budget:e.failure==3?TCertificateStatus::Tie:TCertificateStatus::NumericalFailure;out.stop_detail.loglik_lower=std::max(data.normal.lo,best.delta.lo+data.normal.lo);out.stop_detail.loglik_upper=INFINITY;out.stop_detail.budget_exhausted=out.status==TCertificateStatus::Budget;return out;};
+    out.profiles=e.cache.size();out.status=e.failure==1?TCertificateStatus::Budget:e.failure==3&&!inward?TCertificateStatus::Tie:TCertificateStatus::NumericalFailure;out.stop_detail.loglik_lower=std::max(data.normal.lo,best.delta.lo+data.normal.lo);out.stop_detail.loglik_upper=INFINITY;out.stop_detail.budget_exhausted=out.status==TCertificateStatus::Budget;return out;};
   for(int j=0;j<=32;++j){double v=floor*std::exp(std::log(1000/floor)*j/32);if(j==0)v=floor;auto p=e.at(v);if(e.failure)return finish_failure();if(p.delta.lo>best.delta.lo)best=p;}
+  best=t_cert_detail::seam_nomination(e,face_derivative,best);
+  if(e.failure)return finish_failure();
   t_cert_detail::Isolation iso;bool finite=false,boundary=false;
   if(best.delta.lo>0){
     if(best.v==floor)boundary=t_cert_detail::endpoint(e,best,iso);
-    if(!boundary&&!e.failure)finite=t_cert_detail::isolate(e,best,iso);
+    if(!boundary&&!e.failure&&best.v>=64)finite=t_cert_detail::isolate_seam(e,best,iso);
+    if(!finite&&!boundary&&!e.failure){iso={};finite=t_cert_detail::isolate(e,best,iso);}
     if(e.failure)return finish_failure();
     if(!(finite||boundary)){e.failure=2;return finish_failure();}
-    if(finite){best.v=iso.v0*iso.p[2];best.m=iso.p[0];best.t=iso.p[1]-.5*std::log(best.v);best.delta=e.value(best.v,best.m,best.t);}
+    if(finite){
+      const double v=iso.reciprocal?1/iso.p[2]:iso.v0*iso.p[2];
+      const double t=iso.reciprocal?iso.p[1]:iso.p[1]-.5*std::log(v);
+      const auto delta=e.value(v,iso.p[0],t);
+      if(delta.valid()&&delta.lo>=best.delta.lo)best={v,iso.p[0],t,delta};
+    }
   }
   const double witness=std::max(0.,best.delta.lo);t_cert_detail::Tail tail;
-  if(!t_cert_detail::tail(e,witness,tail))return finish_failure();
+  if(finite&&iso.right==INFINITY)tail={iso.left,0};
+  else if(!t_cert_detail::tail(e,witness,tail))return finish_failure();
   if(tail.N>1e14){e.failure=2;return finish_failure();}
-  e.at(tail.N);if(finite||boundary){e.at(iso.left);e.at(iso.right);}if(e.failure)return finish_failure();
+  e.at(tail.N);if(finite||boundary){e.at(iso.left);if(iso.right<=tail.N)e.at(iso.right);}if(e.failure)return finish_failure();
   // Retain witnesses at every guarded exit. Profile bounds are not global
   // upper bounds until every interval and the tail have been closed.
-  out.stop_detail.candidates.push_back({{data.center+data.unit*data.mean.mid(),data.unit*std::sqrt(data.var.mid())},data.normal.lo,data.normal.hi,StopModel::Norm});
+  if(!inward)out.stop_detail.candidates.push_back({{data.center+data.unit*data.mean.mid(),data.unit*std::sqrt(data.var.mid())},data.normal.lo,data.normal.hi,StopModel::Norm});
   struct Segment{double upper,lo,hi;bool operator<(const Segment& b)const{return upper<b.upper;}};
   std::priority_queue<Segment> queue;
   auto push=[&](double lo,double hi){
@@ -511,17 +672,23 @@ inline TCertificateResult t_certificate(span x,double floor,std::int64_t budget=
   if(e.failure)return finish_failure();
   if(tail.upper>witness){e.failure=3;return finish_failure();}
   out.profiles=e.cache.size();
-  if(!(finite||boundary)){normal_stop();return out;}
+  if(!(finite||boundary)){if(inward){e.failure=3;return finish_failure();}normal_stop();return out;}
   if(best.collapse){out.status=TCertificateStatus::Collapse;out.mu=data.atom;out.scale=0;out.nu=floor;out.logLik=(best.delta+data.normal).mid();out.stop_detail.limit_coef={out.mu,floor};out.stop_detail.limit_loglik=out.logLik;out.stop_detail.loglik_lower=(best.delta+data.normal).lo;out.stop_detail.loglik_upper=(best.delta+data.normal).hi;return out;}
   // Transform the entire root box, and require coefficient widths before
   // returning any finite result. std's sd width is checked by its caller.
-  t_cert_detail::I v=iso.box[2]*iso.v0,m=t_cert_detail::location_units(iso.box[0],data.unit,data.center),s=t_cert_detail::scale_units(t_cert_detail::exp(iso.box[1])/t_cert_detail::root(v),data.unit);
+  const auto v=iso.reciprocal?t_cert_detail::I(1)/iso.box[2]:iso.box[2]*iso.v0;
+  const auto m=t_cert_detail::location_units(iso.box[0],data.unit,data.center);
+  const auto scale=t_cert_detail::exp(iso.box[1]);
+  const auto s=t_cert_detail::scale_units(iso.reciprocal?scale:scale/t_cert_detail::root(v),data.unit);
   if(!s.valid()||s.lo<=0){e.failure=2;return finish_failure();}
   std::array<t_cert_detail::I,3> coef{{m,s,v}};
   for(int j=0;j<3;++j){const double width_unit=j==0?data.unit:std::abs(coef[j].mid());if(!coef[j].valid()||coef[j].hi-coef[j].lo>coefficient_tol*width_unit){e.failure=2;return finish_failure();}out.coefficient_lower[j]=coef[j].lo;out.coefficient_upper[j]=coef[j].hi;}
-  out.mu=m.mid();out.scale=s.mid();out.nu=v.mid();out.logLik=(best.delta+data.normal).mid();
+  out.mu=m.mid();out.scale=s.mid();out.nu=boundary?floor:v.mid();
+  const auto represented=e.value(out.nu,(out.mu-data.center)/data.unit,std::log(out.scale/data.unit))+data.normal;
+  if(!represented.valid()){e.failure=2;return finish_failure();}
+  out.logLik=represented.mid();
   out.status=finite?TCertificateStatus::Finite:floor==1?TCertificateStatus::Cauchy:TCertificateStatus::TTwo;
-  out.stop_detail.candidates.push_back({{out.mu,out.scale,out.nu},best.delta.lo+data.normal.lo,best.delta.hi+data.normal.hi,StopModel::Lst});
+  out.stop_detail.candidates.push_back({{out.mu,out.scale,out.nu},represented.lo,represented.hi,StopModel::Lst});
   out.stop_detail.loglik_lower=best.delta.lo+data.normal.lo;out.stop_detail.loglik_upper=INFINITY;
   if(boundary){out.nu=floor;out.stop_detail.limit_coef={out.mu,out.scale,floor};out.stop_detail.limit_loglik=out.logLik;out.stop_detail.loglik_lower=(best.delta+data.normal).lo;out.stop_detail.loglik_upper=(best.delta+data.normal).hi;}
   return out;
