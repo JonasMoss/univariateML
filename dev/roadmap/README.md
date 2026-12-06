@@ -196,3 +196,7 @@ the queue.
   inverse Gaussian edges, collapsed Cauchy edge, skew-Cauchy corners); hyperbolic, VG, GIG, GH relatives; Bessel seam cost.
 - [2026-11-30 — Pointwise asymptotics as a repository goal](2026-11-30-pointwise-asymptotics.md)
   *(long-term)*: model geometry of each closure plus how ML behaves at each face; NIG as pilot.
+- [2026-12-01 — Inference beyond first-order asymptotics](2026-12-01-inference-beyond-asymptotics.md)
+  *(brainstorm)*: bounded LR regions from escape suprema, population atlas for misspecification, escape
+  large deviations and breakdown, bootstrap validity per local type, second-order intervals (BCa, bootstrap-$t$,
+  Bartlett, $r^*$), uniform inference via drifting sequences per face, Jeffreys penalty as existence fix.

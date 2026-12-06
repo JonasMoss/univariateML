@@ -33,21 +33,31 @@ limits:
 - kind: nonexistence
   name: unbounded likelihood
   when: Free scale can concentrate at an eligible data atom, or a normal peak can concentrate on a constant sample.
-  detect: 'For nonconstant data with free scale, test $3m>n$ at an extreme atom when both shape coefficients are free, and $2m>n$ otherwise. If location is held, count only the atom there. Constant data use the corresponding concentration conditions.'
+  detect: >-
+    On nonconstant data with free scale $\delta$, check every atom of
+    multiplicity $m$, or only the atom at the held location $\mu$.
+    Test $3m>n$ at an extreme when both $\alpha$ and $\beta$ are free,
+    and $2m>n$ at interior atoms or at any eligible atom when either
+    $\alpha$ or $\beta$ is held. With scale held, skip these checks.
+    On nonempty constant data, location is matched if it is free or held at
+    the common observation. The likelihood is unbounded if scale is free
+    and location is matched, or if $\alpha$ is free and either $\beta$ is free
+    or location is matched. Every nonempty all-free constant sample is unbounded
   status: Unbounded
   message: likelihood is unbounded
   firmness: proved
   detect_firmness: proved
-  detect_proof: ["dev/research/evaluations/2026-11-30-nig-math-data/escape-proof.md#concentrating-traces"]
+  proof: ["dev/research/evaluations/2026-11-30-nig-math-report.md#attainment-and-exact-mass-checks", "dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness"]
+  detect_proof: ["dev/research/evaluations/2026-11-30-nig-math-data/escape-proof.md#concentrating-traces", "dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness", "dev/research/evaluations/2026-11-30-lean-nig-report.md#4-strict-mass-and-constant-data-collapse"]
 - name: normal
   model: norm
-  when: 'The center and positive variance remain finite as $\delta\gamma\to\infty$.'
-  detect: 'With held location and free alpha and delta, equal positive distances from that location give a proved normal escape. A numerical comparison may select the normal in other cases.'
+  when: 'The center tends to a finite value and the variance tends to a positive finite value as $\delta\gamma\to\infty$'
+  detect: 'In the all-free fit, the normal face can be selected by a numerical likelihood margin'
   status: NormalLimit
   message: normal limit
   firmness: proved
-  detect_firmness: proved
-  detect_proof: ["dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness"]
+  detect_firmness: numerical
+  proof: ["dev/research/evaluations/2026-11-30-nig-math-report.md#shape-limits-and-boundary-rates"]
 - name: translated or reflected inverse Gaussian
   when: '$\delta\to0$, $\alpha\delta^2\to h>0$ and $\alpha-|\beta|\to t>0$ at finite location.'
   detect: 'A profiled threshold and negative inward noise score can select this face by numerical margin.'
@@ -56,25 +66,63 @@ limits:
   firmness: proved
   detect_firmness: numerical
   proof: ["dev/research/evaluations/2026-11-30-nig-math-data/escape-proof.md#nondegenerate-traces"]
+- name: normal with held location
+  model: norm
+  fixed: [mu]
+  when: 'With $\mu$ held, $\alpha$ and $\delta$ free and a finite tilt, $\delta\gamma\to\infty$ at finite positive limiting variance'
+  detect: 'With $\alpha$, $\beta$ and $\delta$ free, nonconstant data all at the same positive distance from the held location give normal escape'
+  status: NormalLimit
+  message: normal limit
+  firmness: proved
+  detect_firmness: proved
+  proof: ["dev/research/evaluations/2026-11-30-lean-nig-report.md#2-held-location-normal-comparison-and-path"]
+  detect_proof: ["dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness"]
+- name: normal with held tilt and location
+  fixed: [beta, mu]
+  when: 'With $\beta$ and $\mu$ held, $\alpha$ and $\delta$ free and $\delta\gamma\to\infty$, the normal has variance $v>0$ and mean $\mu+\beta v$'
+  detect: 'With $\alpha$ and $\delta$ free, all observations at the same positive distance from the held location give normal escape, including a constant sample at a different location'
+  status: NormalLimit
+  message: normal limit
+  firmness: proved
+  detect_firmness: proved
+  proof: ["dev/research/evaluations/2026-11-30-lean-nig-report.md#2-held-location-normal-comparison-and-path"]
+  detect_proof: ["dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness"]
 holds: []
-relations: {}
+relations:
+  closure_point:
+  - name: Cauchy
+    path: '$\alpha\to0$ at finite location and finite positive scale'
+    reachability: never
+    reason: For every nonempty finite sample with shape free and tilt free or held at zero, increasing shape from zero at zero tilt strictly improves the joint likelihood.
+  - name: skew-Cauchy
+    path: '$\alpha\to\alpha_*>0$ and $|\beta|\to\alpha_*$ at finite location and finite positive scale'
+    reachability: never
+    reason: For every nonempty finite sample when tilt or shape is free, reducing absolute tilt or increasing shape at held tilt strictly improves the joint likelihood.
+  - name: translated or reflected Lévy
+    path: '$\delta\to0$, $\alpha\delta^2\to h>0$ and $\alpha-|\beta|\to0$ at finite location'
+    reachability: never
+    reason: With shape, tilt and scale free, a small positive rate at the same threshold and side scale strictly improves any positive joint Lévy likelihood. A zero joint likelihood is beaten by any finite feasible NIG.
 fit:
   method: profile-search
   certified: partial
-  note: 'Exact atom counts and the held-location normal envelope give proved stops. Finite optima and numerical side selections have open global comparisons.'
+  note: 'Exact atom counts and the held-location normal envelope give proved stops. Global optimality of finite candidates and numerical normal or side selections remains open in general.'
 existence:
   uniqueness: unknown
   statement: >-
-    An all-free fit can be unbounded on a constant sample or at a repeated
-    observation. At an extreme the critical mass is one third. At an interior
-    point it is one half. At equality a finite concentrating trace competes
-    with the other faces and the finite likelihood. Holding location restricts
-    the eligible atoms to that location. Holding scale excludes atom collapse
-    for nonconstant samples.
+    In bounded all-free cases, attainment is equivalent to a finite likelihood at
+    least as large as the best boundary value. At an eligible extreme atom
+    with $3m=n$ and free $\alpha$, $\beta$ and $\delta$, the one-sided
+    collapse has a finite sharp envelope. With free $\delta$, the bounded-shape
+    collapse has a finite sharp envelope at $2m=n$ in the interior, or at
+    any eligible atom when either $\alpha$ or $\beta$ is held. Held location
+    restricts contacts to that location. These envelopes enter the comparison
+    with the regular faces and the finite likelihood. Even distinct samples
+    can have multiple all-free maximizers.
   reason: >-
-    The extreme atom can use a one-sided inverse Gaussian path. An interior
-    atom uses the bounded-shape scale-collapse path. The two paths have
-    different powers of the collapsing scale.
+    The one-sided and bounded-shape collapses have different powers of the
+    collapsing scale. On each count stratum with more than twice as many
+    distinct levels as free coefficients, an attained MLE is unique almost
+    everywhere in the levels, for fixed held values.
   equivariance:
     group: affine
     map: {alpha: 'alpha/B', beta: 'beta/B', delta: 'B*delta', mu: 'A+B*mu'}
@@ -101,17 +149,14 @@ The normal inverse Gaussian is a normal variance-mean mixture that allows differ
 
 ## Details
 
-The tilt maximizer is explicit because its score is strictly decreasing.
-With scale held, location fits can have separated maxima, including a
-reflection pair on symmetric data. The search compares locally refined
-candidates from multiple starts. A finite fit has unknown cardinality and
-its accuracy is local to the selected maximum. The check uses observation
-scale for location and inverse observation scale for the signed tilt.
-The two inverse Gaussian faces use distance into the support measured
-from their reported threshold. The sign of this distance is determined
-by the model name. The global comparison with the finite parameter
-region remains open. The atom criteria and oriented profiles follow from
-the same likelihood analysis. [Derivation](../../../../../dev/research/evaluations/2026-11-30-nig-math-report.md)
+The losing regular faces and the critical collapse envelopes are derived in the
+[escape proof](../../../../../dev/research/evaluations/2026-11-30-nig-math-data/escape-proof.md)
+and the [attainment analysis](../../../../../dev/research/evaluations/2026-11-30-nig-math-report.md#attainment-and-exact-mass-checks).
+The [Lean proofs of strict improvement](../../../../../dev/research/evaluations/2026-11-30-lean-nig-report.md#6-regular-faces-inward-improvements-and-attainment)
+and the [collapse formalization](../../../../../dev/research/evaluations/2026-11-30-lean-nig2-report.md#2-concentrating-traces-and-contact-envelopes)
+cover the corresponding regular faces and contact bounds.
+The [uniqueness analysis](../../../../../dev/research/evaluations/2026-11-30-nig-uniq-report.md)
+gives the reflected maximizers and the almost-everywhere result.
 
 ## Quantiles near zero
 

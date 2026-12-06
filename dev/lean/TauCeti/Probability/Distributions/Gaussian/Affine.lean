@@ -1,0 +1,233 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import TauCeti.Probability.Distributions.Gaussian.Multivariate
+
+import Mathlib.Probability.Distributions.Gaussian.CharFun
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+
+/-!
+# Affine images of Gaussian measures
+
+An affine map on the real line transforms a Gaussian's mean and variance by `m ↦ a + b * m`
+and `v ↦ b ^ 2 * v`, including zero slopes and zero variances.
+
+This file also proves that a multivariate Gaussian measure is carried by a rectangular affine map to
+the multivariate Gaussian with the transformed mean and covariance.  Rectangular matrices are
+allowed, so the result applies both to embeddings and to possibly singular projections.
+
+## Main results
+
+* `TauCeti.Probability.gaussianReal_zero_one_map_const_mul`,
+  `TauCeti.Probability.gaussianReal_map_const_add_const_mul`: linear and affine pushforward formulas
+  for a real Gaussian measure.
+* `TauCeti.Probability.gaussianReal_map_linear_combination`: orthogonal combinations of two
+  independent standard Gaussians remain standard Gaussian.
+* `TauCeti.Probability.map_affine_multivariateGaussian`: the affine pushforward formula for a
+  multivariate
+  Gaussian measure.
+* `TauCeti.Probability.map_add_smul_multivariateGaussian`: scaling by a real number followed by
+  a translation.
+* `TauCeti.Probability.map_comp_multivariateGaussian`: reindexing the coordinates along a map of
+  index types.
+* `TauCeti.Probability.multivariateGaussian_one_eq_map_pi`: the identity-covariance law as a
+  product of its Gaussian coordinate laws.
+* `TauCeti.Probability.isGaussian_map_smul`: scaling a Gaussian measure by a real scalar preserves
+  Gaussianity.
+* `LinearIsometryEquiv.measurePreserving_map_smul_stdGaussian`: linear isometry equivalences
+  preserve scalar multiples of `ProbabilityTheory.stdGaussian`.
+
+## References
+
+* M. L. Eaton, *Multivariate Statistics: A Vector Space Approach*.
+-/
+
+public section
+
+noncomputable section
+
+open MeasureTheory ProbabilityTheory
+open scoped MatrixOrder RealInnerProductSpace NNReal
+
+namespace TauCeti.Probability
+
+/-- Scaling the standard real Gaussian `N(0, 1)` by `c` yields `N(0, v)` whenever `c ^ 2 = v`. -/
+theorem gaussianReal_zero_one_map_const_mul (c : ℝ) {v : ℝ≥0} (hv : c ^ 2 = v) :
+    (gaussianReal 0 1).map (c * ·) = gaussianReal 0 v := by
+  rw [gaussianReal_map_const_mul, mul_zero, mul_one]
+  exact congrArg (gaussianReal 0) (NNReal.eq hv)
+
+/-- An orthogonal combination of two independent standard Gaussians is standard Gaussian. -/
+theorem gaussianReal_map_linear_combination (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) :
+    ((gaussianReal 0 1).prod (gaussianReal 0 1)).map
+      (fun p : ℝ × ℝ ↦ a * p.1 + b * p.2) = gaussianReal 0 1 := by
+  have hmap : ((gaussianReal 0 1).prod (gaussianReal 0 1)).map
+      (fun p : ℝ × ℝ ↦ a * p.1 + b * p.2) =
+      ((gaussianReal 0 1).map (fun x ↦ a * x)) ∗
+        ((gaussianReal 0 1).map (fun y ↦ b * y)) := by
+    rw [Measure.conv, Measure.map_prod_map _ _ (by fun_prop) (by fun_prop),
+      Measure.map_map (by fun_prop) (by fun_prop)]
+    rfl
+  rw [hmap, gaussianReal_map_const_mul, gaussianReal_map_const_mul]
+  simp only [mul_zero, mul_one, gaussianReal_conv_gaussianReal, zero_add]
+  congr 1
+  apply NNReal.coe_injective
+  simpa using hab
+
+/-- The affine image of a real Gaussian has mean `a + b * m` and variance `b ^ 2 * v`.
+This includes zero slopes and zero variances. -/
+@[simp]
+theorem gaussianReal_map_const_add_const_mul (m : ℝ) (v : ℝ≥0) (a b : ℝ) :
+    (gaussianReal m v).map (fun x ↦ a + b * x) =
+      gaussianReal (a + b * m) (NNReal.mk (b ^ 2) (sq_nonneg b) * v) := by
+  calc
+    _ = ((gaussianReal m v).map (fun x ↦ b * x)).map (fun x ↦ a + x) :=
+      (Measure.map_map (by fun_prop) (by fun_prop)).symm
+    _ = _ := by
+      rw [gaussianReal_map_const_mul, gaussianReal_map_const_add, add_comm (b * m) a]
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+/-- The covariance form of an affine image of a multivariate Gaussian is the one belonging to the
+congruated matrix `L * S * Lᵀ`. The map `L` may be rectangular; no rank hypothesis is needed. -/
+private theorem covarianceBilin_map_affine_multivariateGaussian (m : EuclideanSpace ℝ ι)
+    {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (L : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) :
+    covarianceBilin
+        (((multivariateGaussian m S).map L.toEuclideanLin.toContinuousLinearMap).map
+          fun y => y + c) =
+      covarianceBilin
+        (multivariateGaussian (L.toEuclideanLin m + c) (L * S * L.transpose)) := by
+  simp_rw [add_comm _ c]
+  rw [covarianceBilin_map_const_add]
+  have hLS : (L * S * L.transpose).PosSemidef := by
+    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+      hS.mul_mul_conjTranspose_same L
+  ext x y
+  rw [covarianceBilin_apply_eq_cov IsGaussian.memLp_two_id,
+    covariance_map (by fun_prop) (by fun_prop) (by fun_prop),
+    covarianceBilin_multivariateGaussian hLS]
+  exact covariance_inner_matrix_multivariateGaussian m hS L L x y
+
+/-- The image of a multivariate Gaussian under a rectangular affine map is the multivariate
+Gaussian with the corresponding transformed mean and covariance. -/
+@[simp]
+theorem map_affine_multivariateGaussian (m : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
+    (hS : S.PosSemidef) (L : Matrix κ ι ℝ) (c : EuclideanSpace ℝ κ) :
+    (multivariateGaussian m S).map (fun x => L.toEuclideanLin x + c) =
+      multivariateGaussian (L.toEuclideanLin m + c) (L * S * L.transpose) := by
+  let T : EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ κ :=
+    L.toEuclideanLin.toContinuousLinearMap
+  -- Separate the linear image from the translation so that Mathlib's covariance rules apply.
+  have h_map :
+      (multivariateGaussian m S).map (fun x => L.toEuclideanLin x + c) =
+        ((multivariateGaussian m S).map T).map (fun y => y + c) := by
+    rw [Measure.map_map]
+    · refine congrArg (fun f => (multivariateGaussian m S).map f) ?_
+      funext x
+      simp only [T, Function.comp_apply, LinearMap.coe_toContinuousLinearMap']
+    · fun_prop
+    · fun_prop
+  rw [h_map]
+  -- Gaussian measures are determined by their mean and covariance bilinear form.
+  apply IsGaussian.ext
+  · rw [integral_map]
+    · simp only [id_eq]
+      rw [integral_id_multivariateGaussian]
+      calc
+        ∫ x, x + c ∂(multivariateGaussian m S).map T =
+            (∫ x, x ∂(multivariateGaussian m S).map T) +
+              ∫ _x, c ∂(multivariateGaussian m S).map T :=
+          integral_add IsGaussian.integrable_id (integrable_const c)
+        _ = T m + c := by
+          rw [T.integral_id_map IsGaussian.integrable_id, integral_id_multivariateGaussian,
+            integral_const]
+          simp
+        _ = L.toEuclideanLin m + c := by
+          simp only [T, LinearMap.coe_toContinuousLinearMap']
+    · fun_prop
+    · fun_prop
+  · exact covarianceBilin_map_affine_multivariateGaussian m hS L c
+
+/-- Scaling a multivariate Gaussian vector by `c` and then translating it by `m` gives the
+multivariate Gaussian with mean `m + c • m₀` and covariance `c ^ 2 • S`. -/
+theorem map_add_smul_multivariateGaussian (m₀ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
+    (hS : S.PosSemidef) (m : EuclideanSpace ℝ ι) (c : ℝ) :
+    (multivariateGaussian m₀ S).map (fun z => m + c • z) =
+      multivariateGaussian (m + c • m₀) (c ^ 2 • S) := by
+  have h := map_affine_multivariateGaussian m₀ hS (c • (1 : Matrix ι ι ℝ)) m
+  have hL (z : EuclideanSpace ℝ ι) : (c • (1 : Matrix ι ι ℝ)).toEuclideanLin z = c • z := by
+    simp
+  have hcov : c • (1 : Matrix ι ι ℝ) * S * (c • (1 : Matrix ι ι ℝ)).transpose = c ^ 2 • S := by
+    simp [sq, smul_smul]
+  simpa only [hL, hcov, add_comm] using h
+
+/-- Reading the coordinates of a multivariate Gaussian vector along a map of index types gives the
+multivariate Gaussian with the reindexed mean and covariance. The map need not be injective, so
+coordinates may be repeated or omitted. -/
+theorem map_comp_multivariateGaussian (m : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
+    (hS : S.PosSemidef) (f : κ → ι) :
+    (multivariateGaussian m S).map (fun x => WithLp.toLp 2 fun k => x (f k)) =
+      multivariateGaussian (WithLp.toLp 2 fun k => m (f k)) (S.submatrix f f) := by
+  let L : Matrix κ ι ℝ := (1 : Matrix ι ι ℝ).submatrix f id
+  have hL (x : EuclideanSpace ℝ ι) : L.toEuclideanLin x = WithLp.toLp 2 fun k => x (f k) := by
+    ext k
+    simp [L, Matrix.mulVec, dotProduct, Matrix.one_apply]
+  have hcov : L * S * L.transpose = S.submatrix f f := by
+    ext
+    simp [L, Matrix.mul_apply, Matrix.one_apply]
+  simpa [hL, hcov] using map_affine_multivariateGaussian m hS L 0
+
+/-- An identity-covariance Gaussian is the product of its unit-variance Gaussian coordinate
+laws, transported to Euclidean space. -/
+theorem multivariateGaussian_one_eq_map_pi (m : EuclideanSpace ℝ ι) :
+    multivariateGaussian m (1 : Matrix ι ι ℝ) =
+      (Measure.pi fun i ↦ gaussianReal (m i) 1).map (WithLp.toLp 2) := by
+  have hshift : (Measure.pi fun _ : ι ↦ gaussianReal 0 1).map
+      (fun x i ↦ m i + x i) = Measure.pi fun i ↦ gaussianReal (m i) 1 := by
+    rw [Measure.pi_map_pi (fun _ ↦ by fun_prop)]
+    simp only [gaussianReal_map_const_add, zero_add]
+  have hmean : multivariateGaussian m (1 : Matrix ι ι ℝ) =
+      (stdGaussian (EuclideanSpace ℝ ι)).map (fun x ↦ m + x) := by
+    simpa [add_comm] using
+      (map_affine_multivariateGaussian (0 : EuclideanSpace ℝ ι) Matrix.PosSemidef.one 1 m).symm
+  rw [hmean, ← map_pi_eq_stdGaussian, ← hshift,
+    Measure.map_map (by fun_prop) (by fun_prop),
+    Measure.map_map (by fun_prop) (by fun_prop)]
+  apply congrArg (fun f ↦ (Measure.pi fun _ : ι ↦ gaussianReal 0 1).map f)
+  funext x
+  simpa only [Function.comp_apply, WithLp.toLp_ofLp, Pi.add_def] using
+    (WithLp.toLp_add 2 m.ofLp x).symm
+
+end TauCeti.Probability
+
+namespace TauCeti.Probability
+
+/-- Scaling a Gaussian measure by a real scalar `c` yields a Gaussian measure. -/
+theorem isGaussian_map_smul {E : Type*} [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E]
+    [ContinuousConstSMul ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} [IsGaussian μ] (c : ℝ) :
+    IsGaussian (μ.map (c • ·)) := by
+  have hsmul : (c • · : E → E) = ⇑(c • ContinuousLinearMap.id ℝ E) :=
+    funext fun x ↦ by rw [smul_apply, ContinuousLinearMap.id_apply]
+  rw [hsmul]
+  exact isGaussian_map_of_measurable (L := c • ContinuousLinearMap.id ℝ E)
+    (c • ContinuousLinearMap.id ℝ E).continuous.measurable
+
+end TauCeti.Probability
+
+/-- A linear isometry equivalence between finite-dimensional real inner product spaces preserves
+any scalar multiple of `ProbabilityTheory.stdGaussian`. -/
+theorem LinearIsometryEquiv.measurePreserving_map_smul_stdGaussian
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] (L : E ≃ₗᵢ[ℝ] F) (c : ℝ) :
+    MeasurePreserving L ((stdGaussian E).map (c • ·)) ((stdGaussian F).map (c • ·)) := by
+  refine ⟨L.continuous.measurable, ?_⟩
+  rw [Measure.map_map L.continuous.measurable (by fun_prop)]
+  simp_rw [Function.comp_def, map_smul]
+  rw [← Function.comp_def (c • ·) L, ← Measure.map_map (by fun_prop) L.continuous.measurable,
+    stdGaussian_map L]

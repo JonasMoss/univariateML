@@ -1,0 +1,256 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Compactness.SigmaCompact
+public import Mathlib.Topology.Connected.Basic
+public import Mathlib.Topology.DiscreteSubset
+public import Mathlib.Topology.Separation.Hausdorff
+import TauCeti.Topology.Separation.InvFunOn
+
+/-!
+# Compactness utilities
+
+General lemmas about compact and σ-compact subsets of topological spaces, limits along
+ultrafilters of families eventually in a compact set, and families whose values tend to the
+cocompact filter, whose images therefore lie in no fixed compact set.
+
+A continuous injection on a compact set `K` restricts to a closed embedding of `K`
+(`IsCompact.isClosedEmbedding_domRestrict`), so neighbourhoods of a point of `K`
+(`IsCompact.exists_mem_nhds_inter_preimage_subset`) and convergence to a point of `K` of a family
+eventually in `K` (`IsCompact.tendsto_nhds_of_tendsto_comp`) can be read through it.
+-/
+
+public section
+
+namespace TauCeti
+
+open Filter Set Topology
+
+variable {X : Type*} [TopologicalSpace X]
+
+/-- Compactness of `U ∩ S` for a compact set `U` may be checked on open pieces of `U` around
+each of its points. -/
+theorem _root_.IsCompact.inter_of_forall_exists {U S : Set X} (hU : IsCompact U)
+    (h : ∀ x ∈ U, ∃ U' ⊆ U, IsOpen U' ∧ x ∈ U' ∧ IsCompact (U' ∩ S)) : IsCompact (U ∩ S) := by
+  choose! W hWU hWo hxW hWc using h
+  obtain ⟨t, htU, htf, ht⟩ :=
+    hU.elim_finite_subcover_image hWo fun x hx ↦ mem_biUnion hx (hxW x hx)
+  have heq : U ∩ S = ⋃ x ∈ t, W x ∩ S := by
+    rw [← iUnion₂_inter]
+    exact subset_antisymm (inter_subset_inter_left S ht)
+      (inter_subset_inter_left S (iUnion₂_subset fun x hx ↦ hWU x (htU hx)))
+  rw [heq]
+  exact htf.isCompact_biUnion fun x hx ↦ hWc x (htU hx)
+
+/-- **Connected components of a compact set are compact.** The connected component of a compact
+set `K` at a point is closed in `K`, hence compact; it is empty at a point outside `K`. -/
+protected theorem _root_.IsCompact.connectedComponentIn {K : Set X} (hK : IsCompact K)
+    (x : X) : IsCompact (connectedComponentIn K x) := by
+  by_cases hx : x ∈ K
+  · have : CompactSpace K := isCompact_iff_compactSpace.1 hK
+    rw [connectedComponentIn_eq_image hx]
+    exact isClosed_connectedComponent.isCompact.image continuous_subtype_val
+  · rw [connectedComponentIn_eq_empty hx]
+    exact isCompact_empty
+
+/-- **A continuous injection on a compact set maps components onto components.** If `f` is
+continuous and injective on a compact set `K` with values in a Hausdorff space, and `A ⊆ K`, then
+`f` maps the connected component of `A` at a point `x ∈ K` onto the connected component of
+`f '' A` at `f x`. Both sides are empty when `x ∉ A`. -/
+theorem _root_.IsCompact.image_connectedComponentIn {Y : Type*} [TopologicalSpace Y] [T2Space Y]
+    {K A : Set X} {f : X → Y} (hK : IsCompact K) (hf : ContinuousOn f K) (hinj : InjOn f K)
+    (hA : A ⊆ K) {x : X} (hx : x ∈ K) :
+    f '' connectedComponentIn A x = connectedComponentIn (f '' A) (f x) := by
+  have : Nonempty X := ⟨x⟩
+  by_cases hxA : x ∈ A
+  · refine ((hf.mono hA).image_connectedComponentIn_subset hxA).antisymm fun v hv => ?_
+    -- The inverse is continuous on `f '' K`, so it maps the component at `f x` back into the
+    -- component at `x`.
+    have hgf : LeftInvOn (Function.invFunOn f K) f K := hinj.leftInvOn_invFunOn
+    have hg := ((hf.continuousOn_invFunOn_image_of_isCompact hK subset_rfl hinj (by simp)).mono
+      (image_mono hA)).image_connectedComponentIn_subset (mem_image_of_mem f hxA)
+    rw [hgf.image_image' hA, hgf hx] at hg
+    obtain ⟨w, hwA, rfl⟩ := connectedComponentIn_subset _ _ hv
+    refine ⟨w, ?_, rfl⟩
+    simpa only [hgf (hA hwA)] using hg (mem_image_of_mem _ hv)
+  · have hfx : f x ∉ f '' A := fun ⟨w, hwA, hw⟩ => hxA (hinj (hA hwA) hx hw ▸ hwA)
+    rw [connectedComponentIn_eq_empty hxA, connectedComponentIn_eq_empty hfx, image_empty]
+
+/-- **A continuous injection on a compact set embeds it.** If `f` is continuous and injective on
+a compact set `K` with values in a Hausdorff space, then its restriction to `K` is a closed
+embedding. -/
+theorem _root_.IsCompact.isClosedEmbedding_domRestrict {Y : Type*} [TopologicalSpace Y] [T2Space Y]
+    {K : Set X} {f : X → Y} (hK : IsCompact K) (hf : ContinuousOn f K) (hinj : InjOn f K) :
+    IsClosedEmbedding (K.domRestrict f) :=
+  have := isCompact_iff_compactSpace.1 hK
+  hf.domRestrict.isClosedEmbedding hinj.injective
+
+/-- **Neighbourhoods in a compact set are read through a continuous injection.** Let `f` be
+continuous and injective on a compact set `K` with values in a Hausdorff space. For `x ∈ K` and a
+neighbourhood `s` of `x`, there is a neighbourhood `t` of `f x` such that every point of `K` that
+`f` maps into `t` lies in `s`. -/
+theorem _root_.IsCompact.exists_mem_nhds_inter_preimage_subset {Y : Type*} [TopologicalSpace Y]
+    [T2Space Y] {K : Set X} {f : X → Y} (hK : IsCompact K) (hf : ContinuousOn f K)
+    (hinj : InjOn f K) {x : X} (hx : x ∈ K) {s : Set X} (hs : s ∈ 𝓝 x) :
+    ∃ t ∈ 𝓝 (f x), K ∩ f ⁻¹' t ⊆ s := by
+  -- Inside `K`, the neighbourhoods of `x` are read through `f`.
+  have hs' := continuous_subtype_val.continuousAt (x := (⟨x, hx⟩ : K)).preimage_mem_nhds hs
+  rw [(hK.isClosedEmbedding_domRestrict hf hinj).isInducing.nhds_eq_comap, mem_comap] at hs'
+  obtain ⟨t, ht, hts⟩ := hs'
+  refine ⟨t, ht, fun p ⟨hpK, hpt⟩ ↦ hts (a := ⟨p, hpK⟩) ?_⟩
+  rwa [mem_preimage, domRestrict_apply]
+
+/-- **Convergence in a compact set is read through a continuous injection.** Let `f` be continuous
+and injective on a compact set `K` with values in a Hausdorff space, and let `g` eventually take
+values in `K`. If `f ∘ g` tends to `f x` for some `x ∈ K`, then `g` tends to `x`. -/
+theorem _root_.IsCompact.tendsto_nhds_of_tendsto_comp {Y ι : Type*} [TopologicalSpace Y]
+    [T2Space Y] {K : Set X} {f : X → Y} (hK : IsCompact K) (hf : ContinuousOn f K)
+    (hinj : InjOn f K) {l : Filter ι} {g : ι → X} (hg : ∀ᶠ i in l, g i ∈ K) {x : X} (hx : x ∈ K)
+    (h : Tendsto (f ∘ g) l (𝓝 (f x))) : Tendsto g l (𝓝 x) := by
+  intro s hs
+  obtain ⟨t, ht, hts⟩ := hK.exists_mem_nhds_inter_preimage_subset hf hinj hx hs
+  have hgt : ∀ᶠ i in l, f (g i) ∈ t := by
+    simpa only [Function.comp_apply] using h.eventually_mem ht
+  exact (hg.and hgt).mono fun i hi ↦ hts ⟨hi.1, hi.2⟩
+
+/-- A family that eventually lies in a compact set `s` along an ultrafilter converges along it to
+a point of `s`. -/
+theorem _root_.IsCompact.exists_tendsto_of_eventually_mem {ι : Type*} {s : Set X}
+    (hs : IsCompact s) {U : Ultrafilter ι} {u : ι → X} (hu : ∀ᶠ i in U, u i ∈ s) :
+    ∃ x ∈ s, Tendsto u U (𝓝 x) := by
+  obtain ⟨x, hx, h⟩ := hs.ultrafilter_le_nhds' (U.map u) (Ultrafilter.mem_map.2 hu)
+  exact ⟨x, hx, by rwa [Ultrafilter.coe_map] at h⟩
+
+/-- If the values `u i z` at one point `z ∈ S` tend to the cocompact filter, then no compact set
+contains the images `u i '' S` for every `i`. -/
+theorem not_exists_isCompact_forall_mapsTo_of_tendsto_cocompact {ι α : Type*} {l : Filter ι}
+    [l.NeBot] {u : ι → α → X} {S : Set α} {z : α} (hz : z ∈ S)
+    (hu : Tendsto (fun i ↦ u i z) l (cocompact X)) :
+    ¬ ∃ K : Set X, IsCompact K ∧ ∀ i, MapsTo (u i) S K := by
+  rintro ⟨K, hK, huK⟩
+  obtain ⟨i, hi⟩ := (hu.eventually hK.compl_mem_cocompact).exists
+  exact hi (huK i hz)
+
+/-- A preconnected noncompact space has no compact connected component: its only component is the
+whole space. -/
+theorem not_isCompact_connectedComponent [PreconnectedSpace X] [NoncompactSpace X]
+    (x : X) : ¬IsCompact (connectedComponent x) := by
+  rw [PreconnectedSpace.connectedComponent_eq_univ]
+  exact noncompact_univ X
+
+/-- The component in `Sᶜ` of a point of `S` is empty, so its closure is compact. -/
+theorem isCompact_closure_connectedComponentIn_compl_of_mem {S : Set X} {x : X} (hx : x ∈ S) :
+    IsCompact (closure (connectedComponentIn Sᶜ x)) := by
+  simp [connectedComponentIn_eq_empty (notMem_compl_iff.2 hx)]
+
+/-- A point whose component in `Sᶜ` has noncompact closure lies outside `S`. -/
+theorem notMem_of_not_isCompact_closure_connectedComponentIn_compl {S : Set X} {x : X}
+    (hx : ¬IsCompact (closure (connectedComponentIn Sᶜ x))) : x ∉ S :=
+  fun hxS ↦ hx (isCompact_closure_connectedComponentIn_compl_of_mem hxS)
+
+/-- The union of two σ-compact sets is σ-compact. -/
+theorem _root_.IsSigmaCompact.union {s t : Set X} (hs : IsSigmaCompact s)
+    (ht : IsSigmaCompact t) : IsSigmaCompact (s ∪ t) := by
+  rw [union_eq_iUnion]
+  exact isSigmaCompact_iUnion _ (Bool.forall_bool.2 ⟨ht, hs⟩)
+
+/-- **Slices of a map proper on `s ×ˢ I` are proper**: if `(s ×ˢ I) ∩ H ⁻¹' K` is compact for
+every compact `K ⊆ U`, then so is `s ∩ H (·, t) ⁻¹' K` for every `t ∈ I`. -/
+theorem isCompact_inter_preimage_comp_prodMk_left {Y Z : Type*} [TopologicalSpace Y]
+    [TopologicalSpace Z] [T1Space Z] {s : Set X} {I : Set Z} {H : X × Z → Y}
+    {U : Set Y} (hHp : ∀ K : Set Y, IsCompact K → K ⊆ U → IsCompact ((s ×ˢ I) ∩ H ⁻¹' K))
+    {t : Z} (ht : t ∈ I) (K : Set Y) (hK : IsCompact K) (hKU : K ⊆ U) :
+    IsCompact (s ∩ (fun x ↦ H (x, t)) ⁻¹' K) := by
+  have h : s ∩ (fun x ↦ H (x, t)) ⁻¹' K =
+      Prod.fst '' ((s ×ˢ I) ∩ H ⁻¹' K ∩ Prod.snd ⁻¹' {t}) := by
+    ext x
+    constructor
+    · rintro ⟨hx, hxK⟩
+      exact ⟨(x, t), ⟨⟨⟨hx, ht⟩, hxK⟩, rfl⟩, rfl⟩
+    · rintro ⟨⟨y, t'⟩, ⟨⟨⟨hy, -⟩, hyK⟩, rfl : t' = t⟩, rfl⟩
+      exact ⟨hy, hyK⟩
+  rw [h]
+  exact ((hHp K hK hKU).inter_right (isClosed_singleton.preimage continuous_snd)).image
+    continuous_fst
+
+/-- **Coincidences of two maps form a compact set.** For maps `f`, `g` into a Hausdorff space,
+continuous on compact sets `s` and `t`, the pairs `(x, y) ∈ s ×ˢ t` with `f x = g y` form a
+compact set. -/
+theorem _root_.IsCompact.prod_inter_setOf_eq {Y Z : Type*} [TopologicalSpace Y]
+    [TopologicalSpace Z] [T2Space Z] {s : Set X} {t : Set Y} (hs : IsCompact s)
+    (ht : IsCompact t) {f : X → Z} {g : Y → Z} (hf : ContinuousOn f s) (hg : ContinuousOn g t) :
+    IsCompact (s ×ˢ t ∩ {z | f z.1 = g z.2}) := by
+  have : CompactSpace (s ×ˢ t) := isCompact_iff_compactSpace.1 (hs.prod ht)
+  have hf' : Continuous fun z : s ×ˢ t ↦ f z.1.1 :=
+    (hf.comp continuousOn_fst fun _ hz ↦ (mem_prod.1 hz).1).domRestrict
+  have hg' : Continuous fun z : s ×ˢ t ↦ g z.1.2 :=
+    (hg.comp continuousOn_snd fun _ hz ↦ (mem_prod.1 hz).2).domRestrict
+  convert (isClosed_eq hf' hg').isCompact.image continuous_subtype_val using 1
+  ext z
+  exact ⟨fun hz ↦ ⟨⟨z, hz.1⟩, hz.2, rfl⟩, by rintro ⟨z, hz, rfl⟩; exact ⟨z.2, hz⟩⟩
+
+/-- The points of a compact set `C` that a map continuous on `C` sends into a closed set `K` form
+a compact set. -/
+theorem _root_.IsCompact.inter_preimage {Y : Type*} [TopologicalSpace Y] {C : Set X}
+    {K : Set Y} {Φ : X → Y} (hC : IsCompact C) (hΦ : ContinuousOn Φ C) (hK : IsClosed K) :
+    IsCompact (C ∩ Φ ⁻¹' K) := by
+  have : CompactSpace C := isCompact_iff_compactSpace.1 hC
+  rw [← Subtype.image_preimage_coe]
+  exact (hK.preimage hΦ.domRestrict).isCompact.image continuous_subtype_val
+
+/-- A compact set contains no infinite subset all of whose subsets are closed: such a subset would
+be closed, hence compact, and discrete. -/
+theorem _root_.IsCompact.finite_of_forall_isClosed {K S : Set X}
+    (hK : IsCompact K) (hSK : S ⊆ K) (hS : ∀ T ⊆ S, IsClosed T) : S.Finite := by
+  have hd : IsDiscrete S :=
+    isDiscrete_iff_forall_mem_exists_isClosed.2 fun T hT ↦
+      ⟨T, hS T hT, Set.inter_eq_left.2 hT⟩
+  exact (hK.of_isClosed_subset (hS S subset_rfl) hSK).finite hd
+
+/-- In a compact Hausdorff space `X`, the punctured space `{x : X // x ≠ x₀}` is compact if and
+only if `x₀` is an isolated point (`{x₀}` is open). -/
+theorem compactSpace_complSingleton_iff_isOpen_singleton [CompactSpace X] [T2Space X] {x₀ : X} :
+    CompactSpace {x : X // x ≠ x₀} ↔ IsOpen ({x₀} : Set X) := by
+  refine ⟨fun _ ↦ ?_, fun hx ↦ isCompact_iff_compactSpace.mp hx.isClosed_compl.isCompact⟩
+  rw [← isClosed_compl_iff]
+  have hrange : range (Subtype.val : {x : X // x ≠ x₀} → X) = {x₀}ᶜ := by ext; simp
+  rw [← hrange]
+  exact (isCompact_range continuous_subtype_val).isClosed
+
+/-- In a compact space `X`, the inclusion of `{x : X // x ≠ x₀}` into `X` tends to `x₀` along the
+cocompact filter. -/
+theorem tendsto_subtypeVal_cocompact_nhds [CompactSpace X] (x₀ : X) :
+    Tendsto (Subtype.val : {x : X // x ≠ x₀} → X) (cocompact {x : X // x ≠ x₀}) (𝓝 x₀) := by
+  rw [hasBasis_cocompact.tendsto_left_iff]
+  intro N hN
+  obtain ⟨U, hU₁, hU₂, hU₃⟩ := mem_nhds_iff.mp hN
+  refine ⟨Subtype.val ⁻¹' Uᶜ, ?_, by simpa using (mapsTo_preimage Subtype.val U).mono_right hU₁⟩
+  have hsub : Uᶜ ⊆ range (Subtype.val : {x : X // x ≠ x₀} → X) := fun x hx ↦
+    ⟨⟨x, fun h ↦ hx (h ▸ hU₃)⟩, rfl⟩
+  rw [Topology.IsEmbedding.subtypeVal.isCompact_iff, image_preimage_eq_iff.mpr hsub]
+  exact hU₂.isClosed_compl.isCompact
+
+section TubeLemma
+
+variable {α E P : Type*} [TopologicalSpace α] [CompactSpace α] [TopologicalSpace E]
+  [TopologicalSpace P] {ι : α → P} {W : Set (E × P)}
+
+/-- If `W` is open and `ι` is continuous on a compact space, the set of parameters `x` with
+`{x} × ι(α) ⊆ W` is open. -/
+theorem isOpen_forall_prodMk_mem (hι : Continuous ι) (hW : IsOpen W) :
+    IsOpen {x : E | ∀ y, (x, ι y) ∈ W} :=
+  isOpen_iff_eventually.2 fun _ hx₀ ↦
+    ((isCompact_range hι).eventually_forall_of_forall_eventually (P := fun x p ↦ (x, p) ∈ W)
+      (Set.forall_mem_range.2 fun y ↦ hW.mem_nhds (hx₀ y))).mono
+        fun _ h y ↦ h _ (Set.mem_range_self y)
+
+end TubeLemma
+
+end TauCeti
+
+end

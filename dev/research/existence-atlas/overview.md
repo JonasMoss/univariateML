@@ -45,7 +45,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 <!-- BEGIN GENERATED ATLAS -->
 
-88 families, 521 regimes.
+88 families, 523 regimes.
 
 ### All three questions proved (376)
 
@@ -428,7 +428,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (144)
+### Criterion proved, uniqueness open (147)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -496,7 +496,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | huber | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | mu+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | huber | sigma | lean (iff) | lean (exact) | lean (one-sided) |
-| hyper | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| hyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | N | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | k | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | m | lean (iff) | lean (exact) | lean (one-sided) |
@@ -514,6 +514,9 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | mu | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| nig | all free | lean (iff) | lean (exact) | lean (one-sided) |
+| nig | beta+mu | written (iff) | written (exact) | written (one-sided) |
+| nig | mu | written (iff) | written (exact) | written (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |
@@ -576,12 +579,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
-
-### Criterion open (1)
-
-| Family | Held coefficients | Criterion | Failure modes | Cardinality |
-| --- | --- | --- | --- | --- |
-| nig | all free | unproved (open) | unproved (open) | unproved (open) |
 
 <!-- END GENERATED ATLAS -->
 

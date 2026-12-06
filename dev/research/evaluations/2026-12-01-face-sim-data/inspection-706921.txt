@@ -1,0 +1,2 @@
+floor 1 nominated df 1000 gain lower bound -8.0611025969e-06
+floor 2 nominated df 1000 gain lower bound -8.061102597e-06

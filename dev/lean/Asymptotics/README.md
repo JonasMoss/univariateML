@@ -1,0 +1,41 @@
+# Asymptotics
+
+`Basic/` defines the sample, the interior truth, measurable estimators,
+likelihood and score sums, and limit laws. Use `sampleLogLikelihood` and
+`normalizedScore` for an `IIDSample`. Use `finLogLikelihood` and
+`finNormalizedScore` for a fixed `Fin n` data vector. The corresponding
+`_eq_fin` lemmas connect the two forms. `Basic.Argmax` selects a measurable
+real-valued maximizer of a jointly continuous criterion on a nonempty compact set.
+Use `IIDSample.exists_measurable_mle_of_fin` to lift finite-data selectors
+to a measurable estimator sequence.
+
+| Route | Hypotheses | Entry theorem |
+| --- | --- | --- |
+| Concave | `RegularConcaveLikelihood` provides concavity, score moments, and the pointwise local quadratic expansion. | `RegularConcaveLikelihood.mle_limit` |
+| Wald and local | `WaldLocalLikelihood` provides consistency (usually from `WaldCondition.consistent`), local derivatives, the expected Hessian identity, and the inverse-information score limit. | `WaldLocalLikelihood.mle_limit` |
+| Change of coordinates | `Reparam.ReparametrizedLikelihood` provides a regular concave source and a measurable, differentiable parameter map with an invertible Jacobian and matching likelihoods. | `Reparam.ReparametrizedLikelihood.mle_limit` |
+
+Each entry theorem takes a sample through its hypothesis structure, an
+interior parameter with a domain and truth, and an `EstimatorSequence` that
+`MaximizesInProbability`. In the local route the score is the gradient at
+the truth. The generic local theorem accepts a specified score limit law,
+so the scalar route can use `gaussianReal` directly. Euclidean routes can
+use `ScoreMoments.inverse_information_clt` for the vector score.
+
+## Adding a family
+
+- Define the observation law, parameter domain and truth, log density,
+  score at the truth, and Fisher information in the reported coordinates.
+- Prove a named identity relating the Fisher information to the score
+  covariance (equivalently, the variances of all score projections).
+  Supply the selected route's fields, including the information identity
+  after any coordinate change.
+- State the limit for every measurable sequence maximizing with probability
+  tending to one. Include consistency and the centered root-sample-size
+  Gaussian limit with inverse true Fisher information. Keep measurable
+  existence as a separate claim when the family has such a construction.
+- Import the narrowest module that provides the route. Keep public statements
+  stable when rebuilding the library. Proofs may change freely.
+- For parallel work, add only new files in your assigned family folder.
+  The coordinator edits `Asymptotics.lean` and integrates changes to shared
+  modules.

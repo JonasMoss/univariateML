@@ -16,3 +16,20 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "UnivariateML"
+
+[[lean_lib]]
+name = "Asymptotics"
+
+# Vendored third-party Lean (Apache-2.0), unchanged source files under their original module
+# names; provenance and pinned commits in Vendor/README.md. Only the import closure of the
+# modules we use is copied. Do not edit these files; re-vendor from upstream instead.
+[[lean_lib]]
+name = "TauCeti"
+globs = ["TauCeti.+"]
+# TauCeti relies on Lean's default auto-bound implicits; the package default here turns them off.
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
+
+[[lean_lib]]
+name = "PaperLib"
+globs = ["PaperLib.+"]
+leanOptions = { autoImplicit = false }
