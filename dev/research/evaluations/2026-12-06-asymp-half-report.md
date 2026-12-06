@@ -1,0 +1,645 @@
+# TASK-687 — two-piece half-family boundary asymptotics
+
+2026-12-06 · codex/asymp-half · working copy (no commit)
+
+## Outcome
+
+**No complete coverage row is claimed.** Eight new checked modules establish
+same-sample edge/bulk transform factorization, full compact-window
+marked crossing-path convergence, its joint product limit with the actual
+width/scale scores for half-GED and half-normal, an extension to integrable
+Gaussian selection defects, held-chart geometry, the half-Laplace
+uncrossed finite-sample comparison, conditional width uniqueness, and
+the exact SNORM profiled mode linearization. Global estimator localization,
+the full likelihood process and its unique global maximizer are not proved.
+This is partial progress, not an estimator-limit proof.
+
+The actual CSV contains 38 targeted open keys: 16 SGED, 2 SNORM, 14 SSTD,
+2 SN and 4 ST. The total agrees with the assignment, but the groups
+SNORM/SSTD and SN/ST contain 16 and 6 rows respectively, rather than 14 and 8.
+The ledger follows the CSV exactly and excludes ST at SN and other faces.
+
+## Shared coupling
+
+HalfFaceMixed.lean uses the existing rare-window theory in
+Threshold/JumpJoint, Endpoint/RareWindowMixed, Edge/General, the
+Twopiece2HalfJoint crossing and selection transforms, and the half-density
+edge law from Twopiece2PoissonWindows.
+
+For the normalized score characteristic factor B_n(x) =
+exp(i <S(x),u>/sqrt(n)), the centered characteristic discrepancy integrated
+on x <= D/n, multiplied by n, tends to zero. The proof combines the
+index-one edge law (scaled mass tends to cD), dominated convergence of
+the restricted score second moment, and restricted Cauchy–Schwarz. No
+independence assumption about edge and bulk statistics is introduced.
+
+For any complex mark A of modulus at most one, the exact covariance
+identity is E(AB)-EA EB = E[(A-1)(B-EB)]. The finite-n bound multiplies
+the integral of |A-1||B-EB| by n, using the unit-disk power inequality.
+On a compact rare window it tends to zero. Iid factorization lifts
+this to the actual sample; the Laplace/characteristic test does not
+require the edge-sum distribution to be atom-free. The mixed_window
+theorem additionally handles threshold tests of signed rare-window
+sums. These initial results concern finite-grid projections. The continuation
+below upgrades them to compact functional weak convergence for the
+crossing path (not yet the entire local likelihood).
+
+Copied statements (namespace Asymptotics.HalfFaceMixed; probability
+measure and finite-dimensional inner product space instances are
+section variables):
+
+```lean
+theorem rare_score {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    {S : ℝ → E} (hs : Measurable S) (hS : MemLp S 2 ν) (u : E) :
+    Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (D/n),
+      ‖scoreChar u S n x - ∫ y, scoreChar u S n y ∂ν‖ ∂ν)
+      atTop (𝓝 0)
+```
+
+```lean
+theorem product_covariance (A B : ℝ→ℂ) (hA : Measurable A) (hB : Measurable B)
+    (ha1 : ∀ x,‖A x‖≤1) (hb1 : ∀ x,‖B x‖≤1) (n : ℕ) :
+    ‖(∫ x,A x*B x ∂ν)^n-(∫ x,A x ∂ν)^n*(∫ x,B x ∂ν)^n‖ ≤
+      (n:ℝ)*(∫ x,‖A x-1‖*‖B x-∫ y,B y ∂ν‖ ∂ν)
+```
+
+```lean
+theorem mixed_product {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    {S : ℝ → E} (hs : Measurable S) (hS : MemLp S 2 ν)
+    (u : E) (A : ℕ → ℝ → ℂ) (hA : ∀ n,Measurable (A n))
+    (hbound : ∀ n x, ‖A n x‖≤1)
+    (hz : ∀ (n : ℕ) (x : ℝ), D/(n:ℝ)<x → A n x=1) :
+    Tendsto (fun n : ℕ ↦
+      ‖(∫ x,A n x * scoreChar u S n x ∂ν)^n -
+        (∫ x,A n x ∂ν)^n * (∫ x,scoreChar u S n x ∂ν)^n‖)
+      atTop (𝓝 0)
+```
+
+```lean
+theorem mixed_laplace {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    (s : IIDSample P ν) {S : ℝ→E} (hs : Measurable S) (hS : MemLp S 2 ν)
+    (u : E) (F : ℝ→ℝ) (hF : Measurable F) (hn : ∀ x,0≤F x)
+    (hz : ∀ x, D≤x → F x=0) :
+    Tendsto (fun n : ℕ ↦
+      ‖(∫ w, (↑(exp (-∑ i : Fin n,F ((n:ℝ)*s.obs i w))):ℂ) *
+        Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P) -
+        (↑(∫ w,exp (-∑ i : Fin n,F ((n:ℝ)*s.obs i w)) ∂P):ℂ) *
+        (∫ w,Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)‖)
+     atTop (𝓝 0)
+```
+
+```lean
+theorem mixed_window {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    (s : IIDSample P ν) {S : ℝ → E} (hs : Measurable S) (hS : MemLp S 2 ν)
+    (u : E) (w : ℕ → ℝ → ℝ) (hw : ∀ n,Measurable (w n))
+    (hz : ∀ (n : ℕ) (x : ℝ), D/(n:ℝ)<x → w n x=0) (t : ℝ) :
+    Tendsto (fun n : ℕ ↦
+      ‖(∫ ω in {ω | t < ∑ i ∈ Finset.range n,w n (s.obs i ω)},
+          ∏ i ∈ Finset.range n,scoreChar u S n (s.obs i ω) ∂P) -
+        (P.real {ω | t < ∑ i ∈ Finset.range n,w n (s.obs i ω)} : ℂ) *
+          (∫ x,scoreChar u S n x ∂ν)^n‖) atTop (𝓝 0)
+```
+
+The family transforms below still take the score marginal limit hscore
+as an explicit hypothesis; the continuation discharges this hypothesis for fixed-shape GED width and
+half-normal ordinary scale. Free shape and other hold chart obligations
+remain.
+
+## SGED — mean, nu and sd held first
+
+HalfFaceHeldGeometry reuses SgedHalfHeldChart and SgedKernelLaw. In the
+held chart let h = E Z, V = E Z^2 and g = V-h^2 under the standardized
+surviving half. The physical inward join displacement has first-order
+ratio k = h V/(2g) to the narrow width. The exact log likelihood split
+uses a clipped surviving residual, not a signed real power.
+
+```lean
+theorem join_width_derivative {μ v σ : ℝ} (hv : 0<v) :
+    HasDerivAt (fun w ↦ join μ v σ w-join μ v σ 0-slope v*leftWidth v σ w) 0 0
+```
+
+```lean
+theorem logDensity_split {v b a d r x : ℝ} (_hb : 0<b) :
+    SgedKernel.logDensity x (v,d,a,r) -
+      (-log b-log (Gamma (1+1/v))-(x/b)^v) =
+    survivorContrast v b a d r x-(max (d-x) 0/a)^v
+```
+
+```lean
+theorem slope_laplace : slope 1=1
+```
+
+```lean
+theorem laplace_nonunique {k : ℕ} (c : ℝ) (u : Fin k→ℝ)
+    {m : ℝ} (hm : 0<m) (hu : ∀ i,m≤u i) :
+    ∃ a b : ℝ, a∈Ioi (0:ℝ) ∧ b∈Ioi (0:ℝ) ∧ a<b ∧
+      IsMaxOn (heldProfile 1 c u) (Ioi 0) a ∧
+      IsMaxOn (heldProfile 1 c u) (Ioi 0) b
+```
+
+The proposed leading contrast for a finite window of marks u_i is
+c(k-1)a - sum_i ((ka-u_i)_+/a)^v. At v=1, k=1, so every positive width
+below the first positive mark maximizes this leading profile. This
+is a concrete obstruction to applying a unique-argmax theorem at
+first order on the half-Laplace stratum. A higher-order survivor
+comparison is needed, and the theorem does not say the actual
+finite-sample likelihood has a tie. Both orientations have this issue.
+The continuation below proves a strict finite-sample comparison on
+the uncrossed range; it does not yet control all crossed competitors.
+For v>1 the actual constrained process convergence, tightness and
+uniqueness are still missing. The fully held mask eliminates other
+bulk nuisance error but not the width-fraction localization problem.
+
+## SGED — other masks and all free
+
+The half-GED peak is 1/[b Gamma(1+1/v)] and bounds the crossing-band
+integrand. The actual half-GED law supplies the index-one edge condition.
+For free or held shape and width the following mixed transform is
+proved at the fixed truth, conditional on the bulk score limit:
+
+```lean
+theorem ged_mixed {v b D : ℝ} (hv : 0<v) (hb : 0<b) (hD : 0<D)
+    (s : IIDSample P (halfLaw v b)) {S : ℝ→E} (hs : Measurable S) (hS : MemLp S 2 (halfLaw v b))
+    (u : E) {k : ℕ} {a d l : Fin k→ℝ} (ha : ∀ j,0<a j)
+    (hd : ∀ j,d j≤D) (hl : ∀ j,0≤l j) {z : ℂ}
+    (hscore : Tendsto (fun n ↦ ∫ w,Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 z)) :
+    Tendsto (fun n : ℕ ↦ ∫ w, (↑(exp (-∑ i : Fin n,cost v a d l ((n:ℝ)*s.obs i w))):ℂ) *
+        Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 ((↑(exp (-(peak v b*(∫ x in Ioo (0:ℝ) D,1-exp (-cost v a d l x))))):ℂ)*z))
+```
+
+HalfFaceProfile proves strict convexity of the finite-window crossing
+penalty in reciprocal leakage t=1/a when the surplus q=d-a is fixed,
+v>1, and a mark lies strictly below q. This proves *width* uniqueness
+at a fixed such surplus; it does not prove existence or uniqueness of
+the maximizer over surplus, nor includes the hard-width-zero seam.
+
+```lean
+theorem width_unique {k : ℕ} {v q : ℝ} (hv : 1<v) (u : Fin k→ℝ)
+    (i : Fin k) (hi : u i<q) {s t : ℝ}
+    (hs : IsMinOn (penalty v q u) (Ioi 0) s) (hs' : s∈Ioi (0:ℝ))
+    (ht : IsMinOn (penalty v q u) (Ioi 0) t) (ht' : t∈Ioi (0:ℝ)) :
+    s=t
+```
+
+A possible continuation uses the existing countable-ties lemma
+in Twopiece3PoissonProfileUnique after conditioning on a random spatial
+rescaling of finite Poisson marks; the hard component and tails must
+still be included. This was not established.
+
+Escapes: narrow width to zero in either orientation, shape-infinite
+uniform face, free-scale collapse, escaping join/width/shape as
+allowed by the mask. The audited peak bound is a truth envelope
+for the crossing calculation, not a competitive likelihood
+envelope. Global exclusion of the non-truth escapes is unfinished.
+A held mean or SD couples the join and widths; the remaining masks
+require their respective constrained bulk expansion and localization.
+The skew coordinate transfer would be n^(-1/2) in reciprocal skew
+on the right and skew on the left if the vanishing fraction is
+O_P(1/n); that estimator rate is not proved. No finite joint Fisher
+information applies to the singular coordinates, and the surviving
+width/shape covariance in reported coordinates has not been supplied.
+
+## SNORM
+
+HalfFaceNormalProfile reuses UnivariateML.TwoPieceNormal.modeProfile
+and its allFree_graph and allFree_halfFace characterization. For
+centered nonnegative data, define L_n(d)=sum(d/n-X_i)_+^2,
+R_n(d)=sum(X_i-d/n)_+^2, Q_n=sum X_i^2, A_n(d)=sum(d-nX_i)_+^2.
+The exact scaled cube-root profile is
+n[(L_n/n)^(1/3)+(R_n/n)^(1/3)-(Q_n/n)^(1/3)].
+Its left term is exactly A_n^(1/3), even when that side is zero.
+Using the difference of cubes and L_n <= (d_+)^2/n yields the
+following deterministic linearization for any moving convergent d_n:
+
+```lean
+theorem moving_linearization (x : (n:ℕ)→Fin n→ℝ) (hx : ∀ n i,0≤x n i)
+    {m₁ m₂ : ℝ} (h₂ : 0<m₂)
+    (hm₁ : Tendsto (fun n : ℕ ↦ (∑ i,x n i)/(n:ℝ)) atTop (𝓝 m₁))
+    (hm₂ : Tendsto (fun n : ℕ ↦ (∑ i,(x n i)^2)/(n:ℝ)) atTop (𝓝 m₂))
+    (d : ℕ→ℝ) {d₀ : ℝ} (hd : Tendsto d atTop (𝓝 d₀)) :
+    Tendsto (fun n : ℕ ↦ localProfile (x n) (d n)-root (markSum (x n) (d n)))
+      atTop (𝓝 (-2*d₀*m₁/(3*(root m₂)^2)))
+```
+
+This reduces the exact local mode criterion to a cube-root Poisson
+crossing penalty minus a linear trend. At half-normal truth physical
+scale b the proposed values are E X=b sqrt(2/pi), E X^2=b^2 and peak
+sqrt(2/pi)/b. The surviving ordinary-scale information is 2/b^2, now verified by
+HalfFaceGedBulk.normalScore_information and normalScore_clt. The empirical
+first-moment substitution in the profiled criterion is not yet transferred.
+The actual profile allows the zero-width endpoint, so an argument
+restricted to positive narrow widths would lose possible limiting
+mass. The competing opposite half trace and scale collapse require
+global exclusion in probability. The local route now has the compact squared-crossing path jointly with the
+actual ordinary scale score. It still needs uniform transfer of the profiled
+mode criterion, dyadic mode-rate localization, uniqueness, and transfer of profiled
+scale and skew to reported mean/SD/skew. Both rows remain open.
+
+## SSTD
+
+The finite-grid mixed transform is proved at the actual half-Student
+law, including the inverse-df-zero half-normal. The Student penalty
+log(1+t z^2)(1+t)/(2t) is not replaced by a quadratic except at t=0.
+The previous halfStudentDensity_peak is the truth envelope.
+
+```lean
+theorem student_mixed {t b D : ℝ} (ht : t∈Icc (0:ℝ) 1) (hb : 0<b) (hD : 0<D)
+    (s : IIDSample P (halfStudentLaw t b)) {S : ℝ→E} (hs : Measurable S) (hS : MemLp S 2 (halfStudentLaw t b))
+    (u : E) {k : ℕ} {a d l : Fin k→ℝ} (hd : ∀ j,d j≤D) (hl : ∀ j,0≤l j) {z : ℂ}
+    (hscore : Tendsto (fun n ↦ ∫ w,Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 z)) :
+    Tendsto (fun n : ℕ ↦ ∫ w, (↑(exp (-∑ i : Fin n,studentCost t a d l ((n:ℝ)*s.obs i w))):ℂ) *
+        Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 ((↑(exp (-(halfStudentDensity t b 0*(∫ x in Ioo (0:ℝ) D,1-exp (-studentCost t a d l x))))):ℂ)*z))
+```
+
+Competing escapes include the opposite half law, normal and df-two
+faces, and joint skew/shape/width paths, including scale collapse.
+The normal seam adds a one-sided inverse-df bulk coordinate. The
+reported mean/SD restrictions use the ordinary-width moment chart.
+The actual bulk information, constraint tangent, local likelihood
+remainder, uniform global exclusion and argmax remain unfinished
+for every mask and corner. The peak envelope does not supply
+competitive likelihood control over these escapes.
+
+## SN and ST
+
+The normal selection defect is integrable over the whole positive
+half-line by the previous Mills bound (gaussian_selection_defect).
+The new integrable_defect_product proof uses this actual spatial
+envelope. After substitution x=u/n the scaled covariance bound is
+dominated by 2c(1-A(u)) with 0<=A<=1, and the centered characteristic
+factor tends to zero pointwise when the score is continuous at
+zero. Dominated convergence proves factorization without replacing
+the selection kernel by a narrow compact-band two-piece penalty.
+
+```lean
+theorem integrable_defect_product {p : ℝ→ℝ} {c : ℝ}
+    (hp : Measurable p) (hn : ∀ x,0≤p x) (hc : 0≤c)
+    (hbound : ∀ x>0,p x≤c)
+    (hν : ν=(volume.restrict (Ioi (0:ℝ))).withDensity (fun x ↦ ENNReal.ofReal (p x)))
+    {S : ℝ→E} (hs : Measurable S) (hcont : ContinuousAt S 0)
+    (u : E) (A : ℝ→ℝ) (hA : Measurable A) (hA0 : ∀ x,0≤A x)
+    (hA1 : ∀ x,A x≤1) (hI : IntegrableOn (fun x ↦ 1-A x) (Ioi 0)) :
+    Tendsto (fun n : ℕ ↦
+      ‖(∫ x,(A ((n:ℝ)*x):ℂ)*scoreChar u S n x ∂ν)^n -
+        (∫ x,(A ((n:ℝ)*x):ℂ) ∂ν)^n * (∫ x,scoreChar u S n x ∂ν)^n‖)
+      atTop (𝓝 0)
+```
+
+```lean
+theorem normal_selection_mixed {b a : ℝ} (hb : 0<b) (ha : 0<a) (d : ℝ)
+    (s : IIDSample P (halfStudentLaw 0 b))
+    {S : ℝ→E} (hs : Measurable S) (hcont : ContinuousAt S 0) (u : E) {z : ℂ}
+    (hscore : Tendsto (fun n ↦ ∫ w,Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 z)) :
+    Tendsto (fun n : ℕ ↦ ∫ w,
+        (↑(∏ i : Fin n, Φ (((n:ℝ)*s.obs i w-d)/a)):ℂ) *
+        Complex.exp ((↑⟪normalizedScore s S n w,u⟫:ℂ)*Complex.I) ∂P)
+      atTop (𝓝 ((↑(exp (-(halfStudentDensity 0 b 0*(∫ x in Ioi (0:ℝ),1-Φ ((x-d)/a))))):ℂ)*z))
+```
+
+This is the actual Gaussian selection factor in the SN half-normal
+experiment, for positive transition width. The ST half-normal
+corner still needs transfer of the actual moving-df selection factor;
+the finite-df ST selection argument depends on x through
+sqrt((nu+1)/(nu+z^2)) and uses a Student CDF. The two-piece Student
+transform is **not** an ST selection theorem. No finite-df ST
+selection-tail envelope or transform was proved in this turn.
+
+SN escapes include opposite slant infinity and scale/location
+escapes. ST also has finite Student, normal and half-law corners
+and scale-collapse paths with df-dependent multiplicity. The
+integrable selection envelope is not an escape envelope.
+Global competitive exclusion, reciprocal-slant-zero topology,
+bulk information and local expansion, and global argmax are still
+needed. Ordinary joint information is not meaningful for the
+singular support/slant coordinates; the surviving-coordinate
+information has not been proved in the reported chart. The normal ordinary
+scale score variance and CLT are now available, but not the ST df score or
+its joint transfer.
+
+## Continuation: joint compact path laws
+
+The main remaining coupling gap from TASK-682 is now narrowed substantially.
+HalfFaceJointLaw.joint_limit proves product convergence from the two
+marginal limits when the signed scalar crossing marks vanish outside
+the rare band, with no atom-free hypothesis. It packs the scalar mark
+and finite-dimensional score into the L2 product inner space, uses
+the exact iid characteristic product, and applies Lévy convergence.
+For a continuous path on a compact parameter set, finite scalar
+projections are sums of the same sample marks. The following makes
+the product law functional for a scalar ordinary bulk score:
+
+```lean
+theorem joint_limit {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    (s : IIDSample P ν) (F : ℕ→ℝ→ℝ) (hF : ∀ n,Measurable (F n))
+    (hz : ∀ (n : ℕ) (x : ℝ), D/(n:ℝ)<x → F n x=0)
+    {S : ℝ→E} (hs : Measurable S) (hS : MemLp S 2 ν)
+    {Q : Measure ℝ} [IsProbabilityMeasure Q] {N : Measure E} [IsProbabilityMeasure N]
+    (hX : TendstoInDistribution (markedSum s F) atTop id (fun _ ↦ P) Q)
+    (hY : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) N) :
+    TendstoInDistribution (fun n w ↦ (markedSum s F n w,normalizedScore s S n w)) atTop
+      id (fun _ ↦ P) (Q.prod N)
+```
+
+```lean
+theorem functional_coupling {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
+    (s : IIDSample P ν) (f : ℕ→ℝ→C(T,ℝ)) (hf : ∀ n t,Measurable (fun x ↦ f n x t))
+    (hz : ∀ (n : ℕ) (x : ℝ), D/(n:ℝ)<x → f n x=0)
+    {S : ℝ→ℝ} (hs : Measurable S) (hS : MemLp S 2 ν)
+    (Q : ProbabilityMeasure C(T,ℝ)) (N : ProbabilityMeasure ℝ)
+    (hG : TendstoInDistribution (samplePath s f) atTop id (fun _ ↦ P) (Q : Measure C(T,ℝ)))
+    (hY : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) (N : Measure ℝ)) :
+    TendstoInDistribution (fun n w ↦ (samplePath s f n w,normalizedScore s S n w)) atTop
+      id (fun _ ↦ P) ((Q : Measure C(T,ℝ)).prod (N : Measure ℝ))
+```
+
+HalfFacePathLaw proves the *marginal* compact path convergence instead
+of assuming it: the signed one-point characteristic exponent is derived
+by dominated convergence of the rescaled density on (0,D], followed
+by the complex binomial-to-exponential limit. The existing
+Twopiece2PoissonWindows.edge_mark_path_tight supplies tightness (compact
+Minkowski sums with a tight number of marks). The characteristic functions
+of each finite evaluation projection identify every Prokhorov cluster
+point. Lévy uniqueness in a Euclidean space of finite evaluations and
+RateupFunctionalLimit.measure_ext_evaluations identify the entire
+continuous-path law. Its characteristic functional is the marked Poisson
+exponent; the construction does not assume a path limit or a Gaussian
+increment bound. The law is identified by its characteristic functional
+rather than on a separate explicitly constructed canonical Poisson
+sample space.
+
+```lean
+theorem signed_transform {p : ℝ→ℝ} {c D : ℝ}
+    (hp : Measurable p) (hn : ∀ x,0≤p x) (hc : 0≤c)
+    (hb : ∀ x>0,p x≤c) (hcont : ContinuousAt p 0) (hpc : p 0=c)
+    (hν : ν=(volume.restrict (Ioi (0:ℝ))).withDensity (fun x ↦ ENNReal.ofReal (p x)))
+    (s : IIDSample P ν) (F : ℝ→ℝ) (hF : Measurable F) (hz : ∀ x, D<x → F x=0) :
+    Tendsto (fun n : ℕ ↦ ∫ w,Complex.exp ((↑(∑ i : Fin n,F ((n:ℝ)*s.obs i w)):ℂ)*Complex.I) ∂P)
+      atTop (𝓝 (Complex.exp ((c:ℂ)*(∫ x in Ioc (0:ℝ) D,
+        Complex.exp ((F x:ℂ)*Complex.I)-1))))
+```
+
+```lean
+theorem marked_path_limit {p : ℝ→ℝ} {c D : ℝ}
+    (hp : Continuous p) (hn : ∀ x,0≤p x) (hc : 0<c) (hpc : p 0=c)
+    (hb : ∀ x>0,p x≤c) (hD : 0<D)
+    (hν : ν=(volume.restrict (Ioi (0:ℝ))).withDensity (fun x ↦ ENNReal.ofReal (p x)))
+    (s : IIDSample P ν) (mark : ℝ→C(T,ℝ)) (hm : Measurable mark)
+    (hcont : ContinuousOn mark (Icc 0 D)) (hz : ∀ x,D<x → mark x=0) :
+    ∃ Q : ProbabilityMeasure C(T,ℝ),
+      TendstoInDistribution (markPath s mark) atTop id (fun _ ↦ P) (Q : Measure C(T,ℝ)) ∧
+      ∀ I a, charFun ((Q : Measure C(T,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((c:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (mark x):ℂ)*Complex.I)-1))
+```
+
+```lean
+theorem marked_path_score_limit {p : ℝ→ℝ} {c D : ℝ}
+    (hp : Continuous p) (hn : ∀ x,0≤p x) (hc : 0<c) (hpc : p 0=c)
+    (hb : ∀ x>0,p x≤c) (hD : 0<D)
+    (hν : ν=(volume.restrict (Ioi (0:ℝ))).withDensity (fun x ↦ ENNReal.ofReal (p x)))
+    (s : IIDSample P ν) (mark : ℝ→C(T,ℝ)) (hm : Measurable mark)
+    (hcont : ContinuousOn mark (Icc 0 D)) (hz : ∀ x,D<x → mark x=0)
+    {S : ℝ→ℝ} (hs : Measurable S) (hS : MemLp S 2 ν)
+    (N : ProbabilityMeasure ℝ)
+    (hCLT : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) (N : Measure ℝ)) :
+    ∃ Q : ProbabilityMeasure C(T,ℝ),
+      TendstoInDistribution (fun n w ↦ (markPath s mark n w,normalizedScore s S n w))
+        atTop id (fun _ ↦ P) ((Q : Measure C(T,ℝ)).prod (N : Measure ℝ)) ∧
+      ∀ I a, charFun ((Q : Measure C(T,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((c:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (mark x):ℂ)*Complex.I)-1))
+```
+
+```lean
+theorem ged_path_limit {v b D lo hi : ℝ} (hv : 0<v) (hb : 0<b) (hD : 0<D) (hlo : 0<lo)
+    (s : IIDSample P (halfLaw v b)) :
+    ∃ Q : ProbabilityMeasure C(Window D lo hi,ℝ),
+      TendstoInDistribution (markPath s (gedMark hlo v hv)) atTop id (fun _ ↦ P) (Q : Measure C(Window D lo hi,ℝ)) ∧
+      ∀ I a, charFun ((Q : Measure C(Window D lo hi,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((peak v b:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (gedMark hlo v hv x):ℂ)*Complex.I)-1))
+```
+
+```lean
+theorem student_path_limit {t b D lo hi : ℝ} (ht : t∈Icc (0:ℝ) 1) (hb : 0<b)
+    (hD : 0<D) (hlo : 0<lo) (s : IIDSample P (halfStudentLaw t b)) :
+    ∃ Q : ProbabilityMeasure C(Window D lo hi,ℝ),
+      TendstoInDistribution (markPath s (studentMark hlo t ht.1)) atTop id (fun _ ↦ P)
+        (Q : Measure C(Window D lo hi,ℝ)) ∧
+      ∀ I a, charFun ((Q : Measure C(Window D lo hi,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((halfStudentDensity t b 0:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (studentMark hlo t ht.1 x):ℂ)*Complex.I)-1))
+```
+
+```lean
+theorem normal_profile_path_limit {b D : ℝ} (hb : 0<b) (hD : 0<D)
+    (s : IIDSample P (halfStudentLaw 0 b)) :
+    ∃ Q : ProbabilityMeasure C(Icc (-D) D,ℝ),
+      TendstoInDistribution (markPath s (squareMark D)) atTop id (fun _ ↦ P)
+        (Q : Measure C(Icc (-D) D,ℝ)) ∧
+      ∀ I a, charFun ((Q : Measure C(Icc (-D) D,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((halfStudentDensity 0 b 0:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (squareMark D x):ℂ)*Complex.I)-1))
+```
+
+The GED and Student paths are for compact windows bounded away from
+zero narrow width and with shape fixed at truth. Student includes t=0.
+The SNORM square-mark path is on the compact mode interval alone, so
+its profiled crossing statistic includes the zero-width seam. For
+SGED and SSTD the unprofiled zero-width seam, varying shape and
+held moment constraints are still not supplied.
+
+## Continuation: actual GED and normal scale scores
+
+HalfFaceGedBulk obtains the half-GED power moments directly from the
+existing right standardized gamma integral. Under truth the ordinary
+width score is S(x)=(v (x/b)^v-1)/b; it is square integrable, centered
+and has variance v/b^2. The scalar iid CLT gives its Gaussian law.
+For the half-normal, the exact law equality to half-GED at v=2 and
+GED width sqrt(2)*b transfers this score and its CLT. The ordinary
+normal-width score is ((x/b)^2-1)/b, of variance 2/b^2.
+
+```lean
+theorem score_information {v b : ℝ} (hv : 0<v) (hb : 0<b) :
+    (∫ x,score v b x^2 ∂halfLaw v b)=v/b^2
+```
+
+```lean
+theorem score_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {v b : ℝ} (hv : 0<v) (hb : 0<b) (s : IIDSample P (halfLaw v b)) :
+    TendstoInDistribution (normalizedScore s (score v b)) atTop id (fun _ ↦ P)
+      (gaussianReal 0 (v/b^2).toNNReal)
+```
+
+```lean
+theorem normal_law_eq {b : ℝ} (hb : 0<b) :
+    halfStudentLaw 0 b=halfLaw 2 (sqrt 2*b)
+```
+
+```lean
+theorem normalScore_information {b : ℝ} (hb : 0<b) :
+    (∫ x,normalScore b x^2 ∂halfStudentLaw 0 b)=2/b^2
+```
+
+```lean
+theorem normalScore_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {b : ℝ} (hb : 0<b) (s : IIDSample P (halfStudentLaw 0 b)) :
+    TendstoInDistribution (normalizedScore s (normalScore b)) atTop id (fun _ ↦ P)
+      (gaussianReal 0 (2/b^2).toNNReal)
+```
+
+The two resulting compact joint path/score limits discharge the actual
+bulk marginal hypothesis, for the fixed-shape ordinary width and the
+half-normal ordinary scale respectively:
+
+```lean
+theorem ged_width_joint {v b D lo hi : ℝ} (hv : 0<v) (hb : 0<b) (hD : 0<D) (hlo : 0<lo)
+    (s : IIDSample P (halfLaw v b)) :
+    ∃ Q : ProbabilityMeasure C(Window D lo hi,ℝ),
+      TendstoInDistribution (fun n w ↦
+        (markPath s (gedMark hlo v hv) n w,normalizedScore s (score v b) n w))
+        atTop id (fun _ ↦ P) ((Q : Measure C(Window D lo hi,ℝ)).prod (gaussianReal 0 (v/b^2).toNNReal)) ∧
+      ∀ I a, charFun ((Q : Measure C(Window D lo hi,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((peak v b:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (gedMark hlo v hv x):ℂ)*Complex.I)-1))
+```
+
+```lean
+theorem normal_profile_joint {b D : ℝ} (hb : 0<b) (hD : 0<D)
+    (s : IIDSample P (halfStudentLaw 0 b)) :
+    ∃ Q : ProbabilityMeasure C(Icc (-D) D,ℝ),
+      TendstoInDistribution (fun n w ↦
+        (markPath s (squareMark D) n w,normalizedScore s (normalScore b) n w))
+        atTop id (fun _ ↦ P) ((Q : Measure C(Icc (-D) D,ℝ)).prod (gaussianReal 0 (2/b^2).toNNReal)) ∧
+      ∀ I a, charFun ((Q : Measure C(Icc (-D) D,ℝ)).map (projection I a)) 1 =
+        Complex.exp ((halfStudentDensity 0 b 0:ℂ)*(∫ x in Ioc (0:ℝ) D,
+          Complex.exp ((projection I a (squareMark D x):ℂ)*Complex.I)-1))
+```
+
+These are actual local *crossing statistics* and actual surviving width
+scores, not yet the entire log-likelihood. In particular the surviving
+penalty's local likelihood expansion and coordinate restrictions and
+global localization must still be proved. The latter is the main
+remaining obstacle to a whole-row result.
+
+## Continuation: exact all-held Laplace comparison
+
+HalfFaceLaplaceHeld standardizes the right half-Laplace truth to join 0,
+mean 1 and SD 1, with z=left/right width. Write h=sqrt(1+z^2).
+The exact held chart has widths z/h and 1/h and join 1-(1-z)/h.
+For an uncrossed sample with mean M, the per-observation log contrast is
+
+    U(M,z) = log h - log(1+z) + z + (1-h)(M-1).
+
+Its derivative is z/(1+z)+z/(1+z^2)-z(M-1)/h.
+For M<=3/2 this is positive on 0<z<1: the first term is at least z/2,
+the subtracted term is at most z/2, and the middle term is positive.
+Thus the exact higher-order gain favors the furthest feasible uncrossed
+join, even though the first-order Poisson profile is flat there.
+
+```lean
+theorem chart_z {z : ℝ} (hz : 0≤z) :
+    let w := z/(1+z)
+    leftWidth 1 1 w = left z ∧ rightWidth 1 1 w=right z ∧
+      SgedHalfHeldChart.join 1 1 1 w=joinZ z
+```
+
+```lean
+theorem uncrossed_strictMono {M : ℝ} (hM : M≤3/2) :
+    StrictMonoOn (uncrossed M) (Icc (0:ℝ) 1)
+```
+
+```lean
+theorem uncrossed_sample_increase {n : ℕ} (hn : 0<n) (x : Fin n→ℝ)
+    (hM : (∑ i,x i)/(n:ℝ)≤3/2) {s t : ℝ} (hs : 0<s)
+    (hst : s<t) (ht : t≤1)
+    (hxs : ∀ i,joinZ s≤x i) (hxt : ∀ i,joinZ t≤x i) :
+    (∑ i : Fin n,SgedKernel.logDensity (x i) (1,joinZ s,left s,right s)) <
+      ∑ i : Fin n,SgedKernel.logDensity (x i) (1,joinZ t,left t,right t)
+```
+
+This is stronger than diagnosing the first-order tie. It is not a
+proof of the global estimator limit on the Laplace stratum: the
+competitive crossed region, global width localization, and the
+probabilistic comparison to the minimum observation remain open.
+For the whole held row, non-Laplace shapes likewise need global
+localization and argmax uniqueness.
+
+## Validation
+
+Eight new modules checked individually with the requested timeout,
+CPU wrapper, nice and LEAN_NUM_THREADS=1:
+
+| Module | wall seconds | peak RSS KiB |
+|---|---:|---:|
+| HalfFaceMixed | 3.82 | 2,239,536 |
+| HalfFaceHeldGeometry | 2.25 | 1,864,656 |
+| HalfFaceProfile | 2.76 | 1,805,496 |
+| HalfFaceNormalProfile | 3.11 | 1,838,640 |
+| HalfFaceLaplaceHeld | 2.67 | 1,900,664 |
+| HalfFaceJointLaw | 3.26 | 2,188,912 |
+| HalfFaceGedBulk | 3.94 | 1,915,524 |
+| HalfFacePathLaw | 4.20 | 2,004,700 |
+
+All main printed axiom audits give only propext, Classical.choice,
+Quot.sound. No added axioms, admitted proofs or vendor changes.
+The hscore assumption in the family transformations and the
+deterministic moment convergence assumptions in the SNORM theorem
+are explicit, not hidden in a structure. The final aggregate build included all eight modules (including the
+last GED/normal joint instantiations), succeeded with 11,728 jobs, exit
+0, wall time 12.90 s and peak RSS 1,688,328 KiB. The initial dependency
+build succeeded in 14 min 50.21 s, peak RSS 1,983,568 KiB. An intermediate
+build caught a transport rewrite in the path coupling; corrected and
+rechecked. Temporary imports were restored; git diff --exit-code
+dev/lean/Asymptotics.lean returned zero. No commits, board, coverage,
+existing source, or vendor edits.
+
+## Updated coverage ledger
+
+| Family | Regime | Point | Status | Theorem or remaining obligation |
+|---|---|---|---|---|
+| sged | all free | right translated half-GED [atlas limit 26] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | all free | left translated half-GED [atlas limit 27] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean | right translated half-family [atlas limit 2] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean | left translated half-family [atlas limit 3] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | open | HalfFaceLaplaceHeld.uncrossed_sample_increase; first-order Laplace stratum tie partly resolved; crossed/global localization and estimator limit open |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | open | HalfFaceLaplaceHeld.uncrossed_sample_increase; first-order Laplace stratum tie partly resolved; crossed/global localization and estimator limit open |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | nu | right translated half-family [atlas limit 7] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | nu | left translated half-family [atlas limit 8] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | sd | right translated half-family [atlas limit 5] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sged | sd | left translated half-family [atlas limit 6] | open | HalfFacePathLaw.ged_width_joint (fixed shape); held constraint/full local expansion, escape localization, unique argmax open |
+| sn | all free | hnorm [atlas limit 1] | open | HalfFaceMixed.normal_selection_mixed; actual score, hard seam and global argmax open |
+| sn | all free | reflected translated half-normal [atlas limit 2] | open | HalfFaceMixed.normal_selection_mixed; actual score, hard seam and global argmax open |
+| snorm | all free | hnorm [atlas limit 2] | open | HalfFacePathLaw.normal_profile_joint with HalfFaceNormalProfile.moving_linearization; global mode/width rate and Poisson argmax open |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | open | HalfFacePathLaw.normal_profile_joint with HalfFaceNormalProfile.moving_linearization; global mode/width rate and Poisson argmax open |
+| sstd | all free | hnorm [atlas limit 56] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | all free | translated half-t [atlas limit 58] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean | hnorm [atlas limit 1] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean | ht [atlas limit 11] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean+nu | ht [atlas limit 33] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean+sd | hnorm [atlas limit 5] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | mean+sd | ht [atlas limit 29] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | nu | ht [atlas limit 20] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | nu+sd | ht [atlas limit 39] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | sd | hnorm [atlas limit 3] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| sstd | sd | ht [atlas limit 16] | open | HalfFacePathLaw.student_path_limit; actual finite-df bulk score and constraint, escape localization, argmax open |
+| st | all free | ht [atlas limit 2] | open | Finite-df ST selection-tail bound and mixed global argmax open; no two-piece transfer |
+| st | all free | reflected half-t [atlas limit 3] | open | Finite-df ST selection-tail bound and mixed global argmax open; no two-piece transfer |
+| st | all free | hnorm [atlas limit 4] | open | HalfFaceMixed.normal_selection_mixed at normal seam; moving-df selection transfer and global argmax open |
+| st | all free | reflected half-normal [atlas limit 5] | open | HalfFaceMixed.normal_selection_mixed at normal seam; moving-df selection transfer and global argmax open |
+
+**Total: 38 open; 0 lean, 0 rate, 0 incompatible, 0 nonexistence.**
