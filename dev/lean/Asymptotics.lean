@@ -347,6 +347,9 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.NIGSecondIGTrace
+public import Asymptotics.Families.NIGSecondIGWindow
+public import Asymptotics.Families.NIGSecondLevyLaplace
 public import Asymptotics.Families.HalfNormalSelectionConfine
 public import Asymptotics.Families.HalfNormalSelectionCoupling
 public import Asymptotics.Families.HalfStudentNormalBulk
