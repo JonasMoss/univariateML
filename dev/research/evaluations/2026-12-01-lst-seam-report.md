@@ -80,3 +80,20 @@ Both R test files and the C++ Student tests cover seeds 686161, 696112, 706921 a
 
 The full site build and its link checker require the worktree's `site/node_modules`. That directory was absent, and `npm run build` reported `astro: not found`.
 
+
+## Review fixes and final checks (2026-12-06)
+
+The review fixes are in this branch: the absolute-scale change to `Sum::get`
+is reverted, and `joint_fallback` takes only the best retained candidate. The
+final checks were interrupted by a reboot and rerun by the coordinator on
+2026-12-06 after merging master (`e001bb45`) into the branch. Master had not
+touched lst, std or their bindings since the branch point.
+
+| Check | Result |
+|---|---|
+| `just test-changed master` | C++ 8/8; R `[ FAIL 0 \| WARN 0 \| SKIP 19 \| PASS 1984 ]`; JavaScript passed |
+| `just quality lst std` | both pass |
+| Face-sim replay (`replay.R`) | 454/454 finite and certified; every fit beats the normal (gain > 0) |
+
+The before/after counts in the replay table above therefore hold after the
+revert.
