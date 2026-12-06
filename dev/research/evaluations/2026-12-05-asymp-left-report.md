@@ -539,3 +539,489 @@ conditional finite-maximizer result and is not a full closure law.
 | emg | all free | translated exponential [atlas limit 2] | open | LeftEMGEdge.contact_limit; global localization and smooth edge argmax open |
 | huber | all free | norm [atlas limit 2] | open | LeftHuberNormalization.normal_sqrt_bump, rare_centering; normalized tail scale and argmax open |
 | huber | all free | laplace [atlas limit 3] | open | LeftHuberNormalization.laplace_sqrt_bump, rare_centering; joint window process and argmax open |
+
+# Continuation (2026-12-06)
+
+The continuation starts from the merged first pass. It adds complete
+statistical limit experiments for both generalized-gamma layer rows and
+finite-information cone limits for both the PGW Gompertz face and
+the exponentiated-Weibull inverse-Weibull face. All four have
+measurable closed-global-fit selection and finite-family supremum
+comparisons with probability tending to one.
+
+## Generalized gamma: power and Pareto
+
+Both orientations are treated together. Let the observations on the log
+scale be `μ − ε*d`, where `d` is iid exponential of rate `a > 0`,
+and `ε = 1` for power, `ε = -1` for Pareto. The principal result is
+`Asymptotics.LeftGammaJointFit.signed_closed_fit_limit`:
+
+```lean
+theorem signed_closed_fit_limit (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (μ ε : ℝ) (hε : ε=1∨ε= -1) :
+    ∃ m : EstimatorSequence Ω (ℝ×ℝ),
+      Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0) ∧
+      (∃ G : ℕ→Set Ω,Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+        ∀ n w (hn : 0<n), w∈G n →
+        IsLUB ((fun p : GenGamma.Parameter ↦ ∑ i : Fin n, GenGamma.logDensity (μ-ε*s.obs i w) p) ''
+          GenGamma.domain) (profiled hn a (fun i : Fin n ↦ s.obs i w) (m.estimate n w))) ∧
+      TendstoInDistribution (fun n w ↦ (((m.estimate n w).2,endpointEstimate s m n w),
+        rootNError (fun n w ↦ (m.estimate n w).1) a n w))
+        atTop (fun z : Z×ℝ ↦ (globalTuple z.1,-a*z.2)) (fun _ ↦ P) jointLaw ∧
+      TendstoInDistribution (fun n w ↦ hardBranch (m.estimate n w).2)
+        atTop (fun z ↦ hardBranch (globalShape z)) (fun _ ↦ P) law
+```
+
+This is an existence and global supremum statement, not a hypothesis
+that some fitted sequence is already tight. The estimator maximizes
+the exact closed profiled criterion: rate A and scaled width ell =
+n*a*physical width. A positive width gives a finite generalized-gamma
+fit; width zero is the sharp boundary trace. Given the profile
+endpoint v in the oriented coordinate, the Prentice parameters are
+k = (A/a)*ell/n, Q = ε/sqrt(k), σ = sqrt(k)/A and nominal location
+μ + ε*(v + ell/(n*a)*log k), for ell > 0. Reported endpoint is
+scaled by n*a, as is width. The root-n rate error converges to
+−a times a standard normal, independently of the boundary pair.
+Consequently the bulk information in rate coordinates is 1/a².
+The boundary pair is the unique Poisson-layer argmax and associated
+profile endpoint, not a Gaussian information experiment.
+
+* LeftGammaRace: exact finite profile and domination; tight width and
+  bulk consistency; exponential race representation and compact/window
+  argmax of the continuous Poisson profile. Its profile (up to the
+  common constant) at ell>0 is first + (γ−1)ell + ell log ell
+  − ell log(1+sum exp(−gap/ell)), extended at zero.
+* LeftGammaClosure: explicit endpoint and bulk rate score, the physical
+  width-to-endpoint transfer, inverse rate difference O_P(1/n),
+  global comparison against **all** finite Q (not just the preferred
+  sign), sharp branch and least upper bound using a genuine limiting
+  finite path. In particular the previous confinement theorem rules
+  out the opposite Q sign and all other escapes on competitive
+  likelihood events.
+* LeftGammaSelect: the compact search rectangle
+  [a/2,2a] × [0,4n] covers competitive positive widths; the sharp
+  branch is maximized by the reciprocal empirical mean adjusted to
+  sample contact. The compact-selector theorem gives a measurable
+  global closed fit with probability tending to one.
+* LeftGammaJointRace: independent Gaussian bulk and Poisson path,
+  rather than just separate marginal convergence. A split exponential
+  sequence and splicing of its first floor(sqrt(n)) terms proves the
+  joint law; the error in the bulk is controlled by the SLLN and the
+  exact exponential-race sum identity.
+* LeftGammaJointFit: the existing unique compact/global and marked
+  window argmax machinery transfers that joint path law to the
+  fitted boundary pair and rate, including the sharp indicator.
+
+Thus both coverage predictions are realized in the closure chart,
+with the exact joint limit and sharp-branch probability law. No
+claim that every finite sample has an attained interior MLE is made.
+
+## PGW: power-transformed Gompertz
+
+At the standard face (b,r,h)=(1,1,0), with h=1/c, let
+p=(b,log r,h), z=log r+b*y, T=exp z and H=T*logQuot(h*T).
+The log-density is L=log b+z+(1−h)H+1−exp H.
+The tangent cone is h≥0; normalize arbitrary b0,r0 by the affine
+log-data transformation b0*y+log r0 and use the corresponding chart
+(b/b0, log r−(b/b0)log r0,h).
+
+```lean
+theorem normalized_cone_limit {b r : ℝ} (hb : 0<b) (hr : 0<r)
+    (s : IIDSample P (PGWGompertzFaceConfine.law (b,r,0)))
+    (m : EstimatorSequence Ω V) (hm : MaximizesInProbability s L domain m) :
+    let I := matrixInformation information_posDef
+    let a := argmax (C:=tangent domain truth) isClosed_closure (zero_mem_tangent domain truth truth_mem) I
+    TendstoInDistribution (rootNError (fun n w ↦ normalize b r (m.estimate n w)) truth) atTop
+      (a ∘ (op information : V→V)) (fun _ ↦ P) (multivariateGaussian 0 information⁻¹)
+```
+
+LeftPGWHessian derives the feasible Hessian, including at h=0,
+and proves global derivative bounds for the logarithmic quotient:
+−1/2≤Q'≤0 and 0≤Q''≤2/3. On the local feasible ball the Hessian
+has the integrable envelope
+10(1+|y|)² exp(5 exp(1+2 max(y,0))). LeftPGWInformation and
+LeftPGWMeanHessian prove that the mean feasible Hessian is minus the
+positive definite score covariance. The proof is a twice-differentiated
+CDF transport followed by integration by parts with vanishing tail
+terms; it does not assume normalization in an ambient open chart
+with negative h. The information is the covariance of the score in
+the displayed normalized coordinates, explicitly defined by
+`LeftPGWInformation.information`.
+
+LeftFeasibleTaylor extends the existing feasible Hessian/LLN route
+to compact convex neighborhoods relative to a domain, giving both
+uniform local expansion and relative expansion needed for localization.
+LeftPGWCone combines it with the existing face consistency,
+score CLT and generic `Face.local_mle_limit`. All escape exclusion
+comes from PGWGompertzFaceConfine.full_domain_excludes (unbounded
+shape envelope, bounded-shape escape envelope, compact KL gap).
+The prediction of the one-sided finite-information cone experiment is
+proved. LeftPGWSelect.exists_normalized_fit and global_supremum provide
+actual measurable selection and the full finite likelihood supremum,
+by compact selection on a fixed feasible ball and exclusion outside it.
+The h>0 approximating path makes the extension a genuine closure,
+not an enlarged family with a different supremum.
+
+## Exponentiated Weibull: inverse Weibull
+
+LeftEWRetention proves actual full nuisance retention, not just
+shape consistency. Effective inverse rate k=b log c and location
+m=logScale+log(log c)/b are confined on competitive events; c≤1
+is excluded. The profile block loss is n(x−1−log x) where x=cH/n;
+a two-point integrable block envelope handles the small-shape
+collar. Combining this with the earlier nonseam exclusion yields
+closed-collar entry and the compact KL gap. Main theorem:
+
+```lean
+theorem closed_full_excludes {k m : ℝ} (hk : 0<k)
+    (s : IIDSample P (ExpWeibullInverseFace.law (truth k m))) {ε : ℝ} (hε : 0<ε) :
+    ∃ δ>0, Excludes P (meanGap s extLog (truth k m))
+      {q∈D | ε≤dist q (truth k m)} δ
+```
+
+LeftEWRetention.mle_consistent transfers this to the effective
+closed estimator. The one-sided shape coordinate is t=1/log c.
+LeftEWFlatCorrection gives the following pointwise uniform cubic
+error, avoiding a false uniform bound on logQuot near argument −1:
+
+```lean
+theorem correction_bound {p : V} (ht : 0<p 2) (y : ℝ) :
+    |extLog y p-coreLog y p|≤
+      6*(p 2)^3*(exp (-phase y p)+exp (-2*phase y p)*(1+p 2*exp (-(p 2*phase y p))))
+```
+
+Here z=phase=k(y−m), w=z*expQ(t*z),
+coreLog=log k+t*z−w−exp(−w). The correction is identically zero
+at t=0. LeftEWExpQuotient proves expQ equals the integral of exp(xs)
+over s∈[0,1], and the derivatives are its first and second moments,
+bounded by exp(max(x,0)); this eliminates singular divisions in the
+core derivatives. The continuation also completes this local route. LeftEWCoreHessian
+derives the analytic core's gradient and Hessian. At z=k(y−m), with
+A=v0*z/k−k*v1, T=A+v2*z²/2 and
+U=−2v0*v1+2*z*v2*A+z³*v2²/3, differentiation of the second
+transport G=U+(exp(−z)−1)T² gives the truth density times the
+Hessian quadratic plus the square of the truth score. LeftEWCoreMean
+proves that this derivative integrates to zero via weighted polynomial
+integrability. This avoids treating the positive-t core as normalized
+(the transformed coordinate has lower endpoint −1/t). LeftEWMeanHessian
+then proves the full mean Hessian is minus the positive definite
+information matrix, the covariance of the actual face score in
+(k,m,t) coordinates.
+
+LeftEWCoreEnvelope provides explicit integrable bounds on the entire
+small feasible ball of radius min(k/2,1/k,1/16). In standardized
+observation z=k(y−m), write
+D=(4+2k+2/k)(1+|z|), E=exp((1+|z|)/8),
+W=exp(2)(1+exp(−2z)). The Hessian envelope is 25 W E² D⁴;
+the cubic correction coefficient is bounded by 6(W+W²(1+E)).
+Both are integrable because the Gumbel density times a common
+envelope (1+|z|)^4 exp(|z|/4)(1+exp(−4z)) is integrable.
+LeftEWCone.ext_local_event absorbs the correction into the
+relative empirical quadratic expansion using the LLN, rather
+than assuming pointwise Taylor expansion is uniform. LeftEWCone
+then proves both local expansions, the tangent halfspace t≥0,
+and the cone limit by existing Face.local_mle_limit.
+
+```lean
+theorem cone_limit {k : ℝ} (hk : 0<k) (m : ℝ)
+    (s : IIDSample P (law (truth k m))) (est : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability s extLog domain est) :
+    let I := matrixInformation (information_posDef hk m)
+    let a := argmax (C:=tangent domain (truth k m)) isClosed_closure (zero_mem_tangent domain (truth k m) (truth_mem hk m)) I
+    TendstoInDistribution (rootNError est.estimate (truth k m)) atTop
+      (a ∘ (op (information k m) : V→V)) (fun _ ↦ P) (multivariateGaussian 0 (information k m)⁻¹)
+```
+
+LeftEWSelect.exists_closed_fit proves measurable closed-global
+selection; global_supremum handles **all** finite exponentiated
+Weibull parameters including exponent ≤1 (excluded by finite_collar)
+and approximation of the face by positive t. Native chart inversion
+at t>0 is b=k*t, original log scale m−log(1/t)/(k*t),
+exponent exp(1/t). The prediction is proved: information-metric
+projection of a centered normal onto the halfspace, with root-n
+effective rate, location and reciprocal log exponent.
+
+## Exponentiated Weibull: power layer
+
+The earlier missing global collar entry is now proved. The new reusable
+`LeftPowerCollar.compact_margin` strengthens LeftPowerCompact's
+compact Hellinger-ratio exclusion to a **positive empirical mean log
+likelihood margin** at the reflected exponential truth. The fact that
+full-support competitors leak strictly positive density outside the
+true support is central; no cross-log integrability assumption is used.
+`LeftPowerCollar.block_escape` combines a deterministic two-point
+superlevel bound with the integrable log-concave pair-spike envelope,
+and converts it into a uniform positive-margin probabilistic exclusion.
+
+LeftEWPowerCollar uses this for the entire inverse-Weibull family
+(including unbounded inverse rate and log location), and then
+uses the actual EW small-shape trace and the block transfer to
+exclude b↓0 at the power truth. For any finite B,
+`bounded_shape_excludes` rules out all b≤B, including the nuisance
+escapes in a fixed shape strip. The inverse-Weibull trace is separated
+with a fixed positive margin, not merely pointwise.
+
+LeftEWPowerRate.endpoint_block uses the existing existence-library
+max-time bound on a distinct block to exclude b→∞ with log scale
+below the block contact by a fixed amount. The stochastic block
+envelope applies it to a positive-probability subset of two-point
+blocks; the remaining blocks have the common spike envelope. The
+strict EW bulk inequality, empirical exponential mean consistency,
+and compact bulk-rate gap give:
+
+```lean
+theorem free_competitors_near {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (ε R₀ : ℝ) (hε : 0<ε) (hR₀ : 0<R₀) :
+    ∃ G : ℕ→Set Ω,Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+      ∀ n ω,0<n → ω∈G n → ∀ q∈chartDomain,
+      (∑ i : Fin n,(log a-a*s.obs i ω))≤∑ i : Fin n,logChartDensity (-s.obs i ω) q →
+      R₀<q.1 ∧ |q.2.1|<ε ∧ |q.1*q.2.2-a|<ε
+```
+
+Here q=(b,v,c), v=log scale and A=b*c. Thus the large-shape
+power collar is a conclusion, not a restriction before fitting.
+LeftEWPowerTight.sharp_dominated verifies that every sharp trace
+at or beyond the sample contact is attainable as a limiting
+finite-path value; finite global maximizers dominate it.
+Writing M=max y_i and z=b(M−v), contact_offset proves z>0,
+exp(z)/2≤n*c*z and 1<n*c. The existing soft-count width tail is
+then applicable, uniformly over all competitors beating the sharp
+traces, without postulating entry into the collar. In particular
+n/b is bounded in probability uniformly on that class, and
+when n/b≤L and A≤Amax, n|M−v|≤4 Amax L².
+
+LeftEWPowerBulk verifies the finite exponent score exactly. With
+A=b*c and y_i=−d_i,
+
+    A⁻¹ = mean(v−y_i) − sum error(exp(b(y_i−v)))/(n*b).
+
+Since the contact correction sum is bounded in absolute value by
+2*n*c*z, the inverse-rate difference from the sharp gap mean is
+O_P(1/n), uniformly. The sample minimum is tight on the n-scale
+by the already proved Threshold.exponential_min_limit.
+The main uniformly quantified result does not hypothesize that a
+finite max exists on any particular sample:
+
+```lean
+theorem uniform_rates {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a)) :
+    ∀ η:ℝ≥0∞,0<η → ∃ L>0,∃ C>0,∀ᶠ n in atTop,
+      P {ω | ∃ q : ExpWeibull.Param,q∈chartDomain ∧ IsMaxOn (F (fun i : Fin n ↦ -s.obs i ω)) chartDomain q ∧
+        (L<(n:ℝ)*q.1⁻¹ ∨ C<(n:ℝ)* |q.2.1+Threshold.sampleMin s n ω| ∨
+          C < |(n:ℝ)*((q.1*q.2.2)⁻¹-Threshold.exponentialGapMean s n ω)|)}<η
+```
+
+In addition, conditional on a sequence of finite global maximizers
+with probability tending to one:
+
+```lean
+theorem bulk_limit {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (m : EstimatorSequence Ω ExpWeibull.Param)
+    (hm : MaximizesInProbability s (fun d q ↦ logChartDensity (-d) q) chartDomain m) :
+    TendstoInDistribution (rootNError (fun n ω ↦ bulkRate (m.estimate n ω)) a)
+      atTop id (fun _ ↦ P) (gaussianReal 0 (a^2).toNNReal)
+```
+
+The information for the surviving rate is 1/a². This proves a
+rate result of the same status as the earlier generalized-gamma
+conditional finite-maximizer rate results; it is **not** a joint
+closure law. A full closure selection/optimizer theorem must handle
+the positive-probability sharp branch. On the positive-width region
+the limit involves the shot-noise loss
+`u + error(u)`, with u=exp((endpoint−gap)/width), rather than
+the purely exponential loss admitting the gamma closed profiler.
+The endpoint first-order equation is implicit. I investigated
+the direct reuse of the gamma first-gap uniqueness method:
+the value slope in a single gap no longer algebraically determines
+the width, because the soft loss is not a single exponential.
+One possible route is differentiability in each individual Poisson
+arrival conditioned on its neighboring arrivals; equality of every
+arrival slope, together with the asymptotic exponential decay of
+the loss derivative along the unbounded arrivals, would identify
+both width and endpoint. That conditional differentiability,
+uniform process transfer, and global closure selection have not
+been checked. Thus the row is upgraded only to `rate`.
+
+## Remaining layer/singular rows
+
+No theorem closing the following rows is claimed. The new general
+compact margin and two-block escape theorem can be used at the
+reflected exponential truth, but a deterministic finite-block
+superlevel bound must still be proved in the relevant free-shape
+coordinates; normalization of the individual densities alone is
+not enough.
+
+* **Inverse Burr power:** the exact softplus layer and contact
+  lower-width exclusion from the earlier report remain valid.
+  The EW upper-width comparison uses a loss lower bound proportional
+  to exp(z) for every z. This is false for softplus at positive z
+  tending to infinity, so substituting it for the EW loss would
+  invalidate the proof. For a shifted contact, the concavity bound
+  log(1+e^z t) ≥ t log(1+e^z), 0≤t≤1, gives only the
+  soft count bound with coefficient z/log(1+e^z), tending to
+  one. It does not give the strict uniform coefficient needed
+  by the existing 5/6 lower-count grid. A two-sided count/integral
+  argument or another fixed strict margin is needed, in addition
+  to global collar entry and the implicit two-variable argmax.
+* **GB2 Pareto/power:** the opposite beta shape is free; fixed-shape
+  Poisson test convergence does not handle either the zero or
+  infinity collar. Need uniform bounds on the moving contact
+  displacement, competition with the gamma and double-small-shape
+  traces, and selection over that entire compactification.
+* **PGW lower-threshold conditional Weibull:** the thin-loss
+  deterministic comparison uses the actual nonexponential
+  conditional Weibull hazard; the reflected exponential soft-count
+  theorem is not directly applicable. Need global collar entry,
+  upper-width tightness and the marked process at the true lower
+  threshold. The full-support PGW Gompertz argument proved here
+  does not imply this support-changing result.
+* **GB2 double Pareto:** fixed opposing rates and kink have
+  degenerate n-width likelihood increments in L1. Need the
+  cubic-information scaling after second/third-order normalizer
+  cancellations, triangular-array Gaussian width process, joint
+  nuisance localization and argmax. The earlier theorem is not
+  a nonexistence verdict or an incompatibility of the family.
+* **GB2 lognormal:** the first-pass tangent recovery identifies the
+  leading moment geometry; it is not the closed cone nor a uniform
+  likelihood expansion along multi-path shape divergence. Need the
+  full skewness/excess-kurtosis chart inversion and global
+  localization, then the appropriate projected limit or a
+  correction of the cone prediction.
+* **EMG normal:** the first identifiable skewness is cubic, but
+  neither the uniform expansion in the cubic direction nor global
+  all-free seam confinement and argmax have been proved.
+  The translated-exponential edge still needs global localization
+  and the actual smooth-contact optimizer process. The two regimes
+  cannot be conflated by simply assuming a finite Fisher matrix.
+* **Huber normal and Laplace:** prior normalized contact estimates
+  give local scales but not the normalized triangular-array
+  process. Need control of the unbounded normal-tail log bump,
+  the joint rare-tail likelihood experiment, and shrinking-window
+  process with nonsmooth nuisance for Laplace. The candidate rates
+  remain predictions. These last two were not newly formalized
+  during this continuation.
+
+The unresolved rows are mathematical obligations, not failures of
+the build, and not proof-level assumptions presented as completed
+theorems. This continuation does not close the entire card.
+
+## Principal finite-information selection statements
+
+**`Asymptotics.LeftEWSelect.closed_fit_limit`**
+
+```lean
+theorem closed_fit_limit {k : ℝ} (hk : 0<k) (m : ℝ)
+    (s : IIDSample P (law (truth k m))) :
+    ∃ est : EstimatorSequence Ω V, MaximizesInProbability s extLog domain est ∧
+      (∃ G : ℕ→Set Ω,Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+        ∀ n ω,ω∈G n →
+        IsLUB ((sampleLogLikelihood s ExpWeibull.logChartDensity n ω) '' WeibullClan.chartDomain)
+          (sampleLogLikelihood s extLog n ω (est.estimate n ω))) ∧
+      (let I := Face.matrixInformation (information_posDef hk m)
+       let b := Face.argmax (C:=Face.tangent domain (truth k m)) isClosed_closure
+          (Face.zero_mem_tangent domain (truth k m) (truth_mem hk m)) I
+       TendstoInDistribution (rootNError est.estimate (truth k m)) atTop
+          (b ∘ (Matrix.toEuclideanCLM (𝕜:=ℝ) (information k m) : V→V))
+          (fun _ ↦ P) (multivariateGaussian 0 (information k m)⁻¹))
+```
+
+**`Asymptotics.LeftPGWSelect.closed_fit_limit`**
+
+```lean
+theorem closed_fit_limit {b r : ℝ} (hb : 0<b) (hr : 0<r)
+    (s : IIDSample P (PGWGompertzFaceConfine.law (b,r,0))) :
+    ∃ m : EstimatorSequence Ω V, MaximizesInProbability s L domain m ∧
+      (∃ G : ℕ→Set Ω,Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+        ∀ n ω,ω∈G n →
+        IsLUB ((sampleLogLikelihood s PGW.logChartDensity n ω) '' WeibullClan.chartDomain)
+          (sampleLogLikelihood s L n ω (m.estimate n ω))) ∧
+      (let I := matrixInformation information_posDef
+       let a := argmax (C:=tangent domain truth) isClosed_closure (zero_mem_tangent domain truth truth_mem) I
+       TendstoInDistribution (rootNError (fun n w ↦ normalize b r (m.estimate n w)) truth) atTop
+          (a ∘ (Matrix.toEuclideanCLM (𝕜:=ℝ) information : V→V))
+          (fun _ ↦ P) (multivariateGaussian 0 information⁻¹))
+```
+
+## Continuation verification
+
+All 25 new modules (8,010 source lines) were checked using the
+specified single-process Lean command. The following are successful
+individual checks, wall seconds and peak resident KiB, with the final
+rerun for extended modules or a subsequent verification rerun.
+Warnings about style, deprecated names and unused simp arguments
+are not proof errors.
+
+| Module | wall s | RSS KiB |
+|---|---:|---:|
+| LeftGammaRace | 7.61 | 2060092 |
+| LeftGammaClosure | 4.78 | 2033248 |
+| LeftGammaSelect | 5.50 | 1994668 |
+| LeftGammaJointRace | 4.71 | 2003844 |
+| LeftGammaJointFit | 4.89 | 2011556 |
+| LeftEWRetention | 12.07 | 1914558 |
+| LeftEWFlatCorrection | 3.33 | 1851684 |
+| LeftEWExpQuotient | 2.41 | 1841288 |
+| LeftEWCoreHessian | 5.61 | 1927244 |
+| LeftEWCoreMean | 3.11 | 1916560 |
+| LeftEWCoreEnvelope | 9.27 | 2040856 |
+| LeftEWMeanHessian | 4.03 | 1920012 |
+| LeftEWCone | 6.98 | 1928152 |
+| LeftEWSelect | 3.78 | 1873292 |
+| LeftPGWHessian | 18.34 | 1987420 |
+| LeftPGWInformation | 30.03 | 2062844 |
+| LeftPGWMeanHessian | 4.76 | 1932296 |
+| LeftFeasibleTaylor | 5.94 | 1868384 |
+| LeftPGWCone | 9.30 | 1930060 |
+| LeftPGWSelect | 3.67 | 1879880 |
+| LeftPowerCollar | 3.67 | 1879928 |
+| LeftEWPowerCollar | 3.33 | 1944432 |
+| LeftEWPowerRate | 11.26 | 1987656 |
+| LeftEWPowerTight | 3.17 | 2012588 |
+| LeftEWPowerBulk | 3.22 | 2042388 |
+
+The final aggregate validation temporarily imported all 25 new
+modules in the import block of Asymptotics.lean and ran the requested
+Lake build via /tmp/umvl-cpu/run, nice -n 10, LEAN_NUM_THREADS=1.
+
+**Build completed successfully (11628 jobs), exit 0, wall 19.63 s,
+peak RSS 1,690,420 KiB.** All temporary imports were removed
+byte-for-byte. `git diff --exit-code -- dev/lean/Asymptotics.lean`
+passed. Source scan found no prohibited placeholders in the new
+Lean files. The principal `#print axioms` results, including
+signed_closed_fit_limit, both closed_fit_limit theorems,
+uniform_rates and bulk_limit, report only
+`propext`, `Classical.choice`, and `Quot.sound`.
+No commit, board or coverage edit, cache update, vendored or
+existence-library edit, or C++/R/JS build was performed.
+
+## Continuation coverage ledger
+
+Literal point names from coverage.csv; status is the evidence
+produced by the cumulative work, not an edit to the CSV.
+`lean` is a full limit with a global measurable closure fit and
+finite-family supremum comparison. `rate` is uniform finite
+maximizer rate control and conditional surviving-coordinate limit,
+not a closure selection law.
+
+| family | regime | point | status | theorem |
+|---|---|---|---|---|
+| gengamma | all free | power [atlas limit 1] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=1) |
+| gengamma | all free | pareto [atlas limit 2] | lean | LeftGammaJointFit.signed_closed_fit_limit (ε=−1) |
+| expweibull | all free | invweibull [atlas limit 4] | lean | LeftEWSelect.closed_fit_limit; LeftEWCone.cone_limit |
+| pgw | all free | power-transformed Gompertz [atlas limit 1] | lean | LeftPGWSelect.closed_fit_limit; LeftPGWCone.normalized_cone_limit |
+| expweibull | all free | power [atlas limit 5] | rate | LeftEWPowerRate.free_competitors_near; LeftEWPowerTight.uniform_width; LeftEWPowerBulk.uniform_rates, bulk_limit; full closure argmax open |
+| invburr | all free | power [atlas limit 4] | open | LeftPowerCompact.invburr_compact; global collar and two-sided width count/argmax open |
+| gb2 | all free | pareto [atlas limit 7] | open | LeftPowerCompact.compact_log_exclusion (reflected chart); opposing shape collars and layer argmax open |
+| gb2 | all free | power [atlas limit 8] | open | LeftPowerCompact.gb2_compact; opposing shape collars and layer argmax open |
+| pgw | all free | lower-threshold conditional Weibull [atlas limit 2] | open | PowerLayerContactClearance.pgw_thin_loses; global localization and nonexponential process/argmax open |
+| gb2 | all free | dblpareto [atlas limit 9] | open | GB2DoubleParetoLayerDegenerate.n_width_L1; cubic-information process open |
+| gb2 | all free | lnorm [atlas limit 6] | open | LeftGB2MomentGeometry.tangent_recovery; full cone recovery/localization open |
+| emg | all free | norm [atlas limit 1] | open | cubic expansion, seam confinement and argmax open |
+| emg | all free | translated exponential [atlas limit 2] | open | LeftEMGEdge.contact_limit; global localization and smooth edge argmax open |
+| huber | all free | norm [atlas limit 2] | open | LeftHuberNormalization.normal_sqrt_bump, rare_centering; normalized rare-tail process open |
+| huber | all free | laplace [atlas limit 3] | open | LeftHuberNormalization.laplace_sqrt_bump, rare_centering; joint shrinking-window process open |
+
+**Totals: 4 lean, 1 rate, 10 open; 15 rows.** All four named
+priority rows are fully closed. No incompatible or nonexistence
+verdict has been substituted for an unproved limit. The remaining
+rows do not have a completed Lean limit theorem, and the entire
+card remains mathematically incomplete.
