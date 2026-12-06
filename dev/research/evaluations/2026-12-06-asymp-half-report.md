@@ -1163,3 +1163,256 @@ Quot.sound. No admitted proofs or new axioms. The final temporary-import `lake b
 | st | all free | reflected half-normal [atlas limit 5] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open |
 
 **Total: 2 lean, 7 rate, 29 open; 0 incompatible, 0 nonexistence.**
+
+
+## Continuation 3
+
+This pass starts from eed2a0f1. Four additional whole rows have estimator
+limits: SSTD all-free half-normal (both orientations), and SGED
+mean+nu+sd held (both orientations, every positive shape and width).
+SN obtains global joint rates and an actual Gaussian scale marginal, but
+not the joint edge argmax law. No coverage or existing library files
+are changed.
+
+### SSTD: all-free normal corner
+
+The actual likelihood is compared on the closed physical chart, with
+finite Student shapes and the df-two closure excluded by the preceding
+global consistency/rate results. The normal truth has ordinary surviving
+width b>0. Write d for inward join, a for disappearing width, r for
+surviving width and t for inverse df. The reported local vector is
+((nd,na),(sqrt(n)(b²/r²−1),sqrt(n)t)); reflection acts by changing the
+sign in the inward join coordinate. The ordinary width coordinate follows
+by the derivative −b/2 in the inverse-square width chart.
+
+The bulk scores have covariance/information matrix
+[[1/2,−1],[−1,7/2]]. For Gaussian scores (X,Y) with this matrix, the
+constrained quadratic optimizer has T=(2/3)max(0,Y+2X),
+U=2(X+T). The edge uses independent Poisson square marks
+S(D)=sum (D−point)_+² with intensity equal to the half-normal peak;
+profile the edge over A≥0 by A=(b S(D))^(1/3). This gives the
+criterion peak·D−3 A/(2b). Its compact-window optimizer is a.s. unique
+at the selected cofinal radii; both the bulk law and edge are combined
+before argmax. The proof uses the actual uniform bulk LAN and edge error,
+including the zero-width boundary, and an actual feasible trial for the
+joint regret. No rate, consistency, or local argmax premise is added to
+the global fit hypothesis. The deterministic cofinal window laws converge
+to the joint limit.
+
+New modules: HalfVectorFunctional, HalfVectorCoupling,
+HalfStudentNormalVector, HalfStudentNormalApprox,
+HalfStudentNormalComparison, HalfStudentNormalEdgeWindow,
+HalfStudentNormalMLE. The escape control is inherited from
+HalfStudentNormalReported and the previous normal-corner global
+confinement, not re-assumed as a hypothesis. The crossing error is
+controlled by the bounded crossing ratios on good windows and the
+survivor remainder by integrable Taylor envelopes.
+
+Actual theorem (both orientations):
+```lean
+theorem translated_global_physical_limit (right : Bool) (e : ℝ) {b : ℝ} (hb : 0<b)
+    (s : IIDSample P (HalfHeldCrossingRate.translatedLaw right e 2 (sqrt 2*b)))
+    (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬HalfStudentNormalReported.translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    let hB : 0<sqrt 2*b := by positivity
+    ∃ L : ProbabilityMeasure W,
+      TendstoInDistribution (fitVector b (HalfStudentNormalReported.inwardEstimator right e m))
+        atTop id (fun _ ↦ P) (L : Measure W) ∧
+      Tendsto (fun A : ℝ ↦ windowLaw b (goodRadius (sqrt 2*b) hB A)
+        (goodRadius_spec hB A).2) atTop (𝓝 L)
+```
+
+### SSTD: held moments
+
+HalfStudentNormalHeldGeometry proves exact positive width solutions on
+the mean-held and variance-held charts. In inverse-square width
+coordinates their normal-axis slopes are 3/2 and
+(2−(3/2)H²)/(1−H²), where H is the half-normal standardized mean.
+Both moments held implies an exact identity whose derivative in inverse
+df is −b²/2. In particular inverse df is O_P(1/n), not merely
+O_P(1/sqrt(n)), with both moments held. This result needs only
+truth-competitive fitting.
+```lean
+theorem bothHeld_shape_rate {b : ℝ} (hb : 0<b) (s : IIDSample P (Q b)) (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬bothHeldFit s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    BoundedInProbability P (fun n ω ↦ (n:ℝ)*(m.estimate n ω) 3)
+```
+
+The mean-only and SD-only rows remain rate: the missing step is the
+signed edge regret comparison with feasible trials on the respective
+exact held chart (the all-free width variation is not permissible).
+The both-held row remains rate: the n-scale constrained edge argmax,
+with its additional inverse-df feasibility constraint, has not been
+identified. The finite-half-t rows still lack their global localization
+against the normal and other Student escapes.
+
+### SN and ST normal selection
+
+HalfNormalSelectionMargin gives an explicit bounded lower log-loss mark
+(1−Phi)+(1−Phi)^2/4 and a uniform compact population margin with
+strictly positive linear excess. HalfEdgeCountLower gives the
+uniform cumulative count allowance (tail O(1/B)); HalfSelectionLayer
+integrates that bound against the decreasing mark.
+HalfNormalSelectionRate turns the previous actual SN global consistency
+into global n-tight join and transition width, using the same-width hard
+half comparison rather than a local argmax assumption.
+HalfNormalSelectionWidth profiles the width exactly at a fixed physical
+transition, r² = empirical squared residual, and proves its n-scale
+correction from the empirical second moment is tight. Thus the ordinary
+square-width marginal has asymptotic variance 2b⁴.
+HalfNormalSelectionReported transfers the joint rates to both orientations.
+
+```lean
+theorem translated_joint_rate (right : Bool) (e : ℝ) {b : ℝ} (hb : 0<b)
+    (s : IIDSample P (translatedLaw right e 2 (sqrt 2*b))) (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    BoundedInProbability P (fun (n:ℕ) ω ↦
+      let q := inwardParam right e (m.estimate n ω)
+      (((n:ℝ)*q 0,(n:ℝ)*transition q),sqrt n*((q 1)^2-b^2)))
+```
+
+```lean
+theorem squared_width_limit {b : ℝ} (hb : 0<b) (s : IIDSample P (Q b)) (m : EstimatorSequence Ω V)
+    (hf : Tendsto (fun n ↦ P {ω | ¬globalFit s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    TendstoInDistribution (fun (n:ℕ) ω ↦ sqrt n*((m.estimate n ω 1)^2-b^2)) atTop
+      (fun z : ℝ ↦ (sqrt 2*b)^3/2*z) (fun _ ↦ P)
+      (gaussianReal 0 (2/(sqrt 2*b)^2).toNNReal)
+```
+
+The remaining SN obstruction is the hard endpoint a=0: moving contacts
+with observed points make the selection criterion discontinuous in the
+uniform path topology, and the hard endpoint may be optimal with
+positive probability. The continuous-path argmax machinery cannot be
+applied without a graph/hypograph convergence argument. Hence neither SN
+row is called lean. ST normal selection still lacks varying-df global
+localization (the previous selection-score transform is at the normal
+seam only); finite Student selection escapes cannot be excluded by the
+SN width profile.
+
+### SGED: mean+nu+sd held, all shapes
+
+The physical chart has one free leakage fraction w in [0,1]. The
+previous global confinement and n-rate apply to the actual global closed
+likelihood, including the opposite face w=1. HalfHeldSurvivorUniform
+proves the two-sided uniform survivor drift via integrable envelopes;
+HalfHeldPositiveApprox proves the actual compact log-criterion uniform
+error, including crossing losses. Let j=jPrime(v,b), p=peak(v,b) and
+c=jp−1. The Poisson experiment of intensity p has criterion at z≥0
+c z minus the sum of clipped crossing losses
+((j z−x)_+/(b z))^v over points x>0 (zero at z=0).
+On finite windows the loss is regularized near zero without changing it
+for positive points. HalfHeldPositiveUnique proves almost-every-radius
+uniqueness via dilation of the marks, countability of exceptional
+linear tilts, and Fubini. HalfCompoundLimit and HalfHeldPositivePath
+establish the actual compound-Poisson functional convergence.
+HalfHeldPositiveMLE assembles the global compact-window argmax via
+actual regret and global rate.
+
+Crucially HalfHeldDriftSign resolves *every* noncritical shape:
+c>0 for 0<v<1 and c<0 for v>1. The proof rewrites the sign in terms of
+1/(2 alpha)+Beta(2 alpha,alpha)−Beta(alpha,alpha), with alpha=1/v,
+and compares the beta-integral weight (1−x)^(alpha−1) against 1.
+Thus there is no unknown zero-drift stratum. At v>1 the actual estimator
+selects exactly w=0 with probability tending to one. At v=1 the
+previous standardized exponential argmax law is transferred to every
+b>0 by the exact ratio identity and scaled half-law. HalfHeldScaleTransfer
+also transfers the full estimator results to both physical orientations.
+The moment-fixed physical chart determines all remaining coordinates
+from w; the local join derivative is jPrime, with the widths given by
+the chart. There is no free bulk score in this held mask.
+
+```lean
+theorem drift_sign {v b : ℝ} (hv : 0<v) (hb : 0<b) :
+    (v<1→0<drift v b) ∧ (1<v→drift v b<0)
+```
+
+```lean
+theorem translated_subunit_limit (right : Bool) (e : ℝ) {v b : ℝ}
+    (hv : 0<v) (hb : 0<b) (hv1 : v<1)
+    (s : IIDSample P (translatedLaw right e v b)) (m : EstimatorSequence Ω ℝ)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    ∃ L : ProbabilityMeasure ℝ,
+      TendstoInDistribution (fun (n:ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P) (L : Measure ℝ) ∧
+      Tendsto (fun A : ℝ ↦ HalfHeldPositiveMLE.windowLaw hv hb
+        (HalfHeldPositiveMLE.goodRadius_spec hv hb ((HalfHeldDriftSign.drift_sign hv hb).1 hv1) A).2)
+        atTop (𝓝 L)
+```
+
+```lean
+theorem translated_laplace_limit (right : Bool) (e : ℝ) {b : ℝ}
+    (hb : 0<b) (s : IIDSample P (translatedLaw right e 1 b)) (m : EstimatorSequence Ω ℝ)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    let _ := isProbabilityMeasure_expMeasure (r:=1) one_pos
+    TendstoInDistribution (fun (n:ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P) (expMeasure 1)
+```
+
+```lean
+theorem translated_superunit_exact (right : Bool) (e : ℝ) {v b : ℝ}
+    (hv : 0<v) (hb : 0<b) (hv1 : 1<v)
+    (s : IIDSample P (translatedLaw right e v b)) (m : EstimatorSequence Ω ℝ)
+    (hf : Tendsto (fun n ↦ P {ω | ¬translatedFit right e s n ω (m.estimate n ω)}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P {ω | m.estimate n ω≠0}) atTop (𝓝 0)
+```
+
+Other SGED masks remain open: the preceding one-dimensional chart
+argument is not a global localization theorem when the shape, width,
+or mean becomes free. The specific missing localization for each mask
+is retained in the ledger below.
+
+### Checks
+
+All 22 new modules were individually elaborated with one Lean thread.
+The SSTD MLE module final individual check took 17.06 s and peak RSS
+2,142,556 KiB; the other modules were not separately timed.
+Printed theorem axiom audits have only propext, Classical.choice and
+Quot.sound. No admitted declarations or new axioms.
+
+The final temporary-import `lake build Asymptotics` succeeded (exit 0):
+Build completed successfully (12038 jobs).. Wall time 1:40.65, peak RSS 1,774,268 KiB. The temporary
+aggregate imports were restored and `git diff --exit-code dev/lean/Asymptotics.lean`
+returned zero. No commits, board edits or coverage edits.
+
+### Continuation 3 coverage ledger
+
+| Family | Regime | Point | Status | Theorem or remaining obligation |
+|---|---|---|---|---|
+| sged | all free | right translated half-GED [atlas limit 26] | open | Uniform global confinement against varying-shape/width escapes, unproved |
+| sged | all free | left translated half-GED [atlas limit 27] | open | Uniform global confinement against varying-shape/width escapes, unproved |
+| sged | mean | right translated half-family [atlas limit 2] | open | Joint global localization in the free shape and width, fixed-mean chart, unproved |
+| sged | mean | left translated half-family [atlas limit 3] | open | Joint global localization in the free shape and width, fixed-mean chart, unproved |
+| sged | mean+nu | right translated half-family [atlas limit 14] | open | Joint global localization with free width, on the fixed-mean/shape chart, unproved |
+| sged | mean+nu | left translated half-family [atlas limit 15] | open | Joint global localization with free width, on the fixed-mean/shape chart, unproved |
+| sged | mean+nu+sd | right translated half-family [atlas limit 22] | lean | HalfHeldScaleTransfer.translated_subunit_limit / translated_laplace_limit / translated_superunit_exact (all shapes and widths) |
+| sged | mean+nu+sd | left translated half-family [atlas limit 23] | lean | HalfHeldScaleTransfer.translated_subunit_limit / translated_laplace_limit / translated_superunit_exact (all shapes and widths) |
+| sged | mean+sd | right translated half-family [atlas limit 12] | open | Joint global localization with free shape, on the fixed-moment chart, unproved |
+| sged | mean+sd | left translated half-family [atlas limit 13] | open | Joint global localization with free shape, on the fixed-moment chart, unproved |
+| sged | nu | right translated half-family [atlas limit 7] | open | Joint global localization in free join and width, fixed-shape chart, unproved |
+| sged | nu | left translated half-family [atlas limit 8] | open | Joint global localization in free join and width, fixed-shape chart, unproved |
+| sged | nu+sd | right translated half-family [atlas limit 19] | open | Joint global localization with free join/mean on the fixed-shape/SD chart, unproved |
+| sged | nu+sd | left translated half-family [atlas limit 20] | open | Joint global localization with free join/mean on the fixed-shape/SD chart, unproved |
+| sged | sd | right translated half-family [atlas limit 5] | open | Joint global localization in free shape and join, fixed-SD chart, unproved |
+| sged | sd | left translated half-family [atlas limit 6] | open | Joint global localization in free shape and join, fixed-SD chart, unproved |
+| sn | all free | hnorm [atlas limit 1] | rate | HalfNormalSelectionReported.translated_joint_rate; HalfNormalSelectionWidth.squared_width_limit; hard endpoint graph argmax open |
+| sn | all free | reflected translated half-normal [atlas limit 2] | rate | HalfNormalSelectionReported.translated_joint_rate; HalfNormalSelectionWidth.squared_width_limit; hard endpoint graph argmax open |
+| snorm | all free | hnorm [atlas limit 2] | lean | HalfNormalMLE.translated_global_physical_limit; translated_profile_graph (all positive widths, both orientations) |
+| snorm | all free | reflected translated half-normal [atlas limit 3] | lean | HalfNormalMLE.translated_global_physical_limit; translated_profile_graph (all positive widths, both orientations) |
+| sstd | all free | hnorm [atlas limit 56] | lean | HalfStudentNormalMLE.translated_global_physical_limit |
+| sstd | all free | reflected translated half-normal [atlas limit 57] | lean | HalfStudentNormalMLE.translated_global_physical_limit |
+| sstd | all free | translated half-t [atlas limit 58] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | all free | reflected translated half-t [atlas limit 59] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean | hnorm [atlas limit 1] | rate | HalfStudentNormalHeldRate.translated_competitive_joint_rate; HalfStudentNormalHeldGeometry exact held chart; feasible signed edge regret comparison open |
+| sstd | mean | ht [atlas limit 11] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+nu | ht [atlas limit 33] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+nu+sd | ht [atlas limit 46] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | mean+sd | hnorm [atlas limit 5] | rate | HalfStudentNormalHeldRate.translated_competitive_joint_rate; HalfStudentNormalHeldGeometry.bothHeld_shape_rate (n inverse df); constrained edge argmax open |
+| sstd | mean+sd | ht [atlas limit 29] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | nu | ht [atlas limit 20] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | nu+sd | ht [atlas limit 39] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| sstd | sd | hnorm [atlas limit 3] | rate | HalfStudentNormalHeldRate.translated_competitive_joint_rate; HalfStudentNormalHeldGeometry exact held chart; feasible signed edge regret comparison open |
+| sstd | sd | ht [atlas limit 16] | open | Global confinement of the moving-join Student profile with the indicated holds (including the normal-shape escape), unproved |
+| st | all free | ht [atlas limit 2] | open | Uniform global confinement of moving selection seam with df/location/scale, unproved |
+| st | all free | reflected half-t [atlas limit 3] | open | Uniform global confinement of moving selection seam with df/location/scale, unproved |
+| st | all free | hnorm [atlas limit 4] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open |
+| st | all free | reflected half-normal [atlas limit 5] | open | HalfNormalSelectionCoupling.selection_score_mixed (normal seam); joint moving-df global localization and argmax open |
+
+**Total: 6 lean, 5 rate, 27 open; 0 incompatible, 0 nonexistence.**
