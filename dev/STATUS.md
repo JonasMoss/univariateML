@@ -37,9 +37,10 @@ Validation runs up to 2026-11-27, formerly listed here:
 - **Parked C++ work** (Later; trigger: C++ resumes): hyper certified all-free
   fitter (TASK-606, uncommitted in `univariateML.wt/hyper-cert` after review
   round 2); lst/std normal-seam fixes (TASK-629, TASK-630, uncommitted in
-  `univariateML.wt/lst-seam`). Unmerged branches for Jonas to decide:
-  `codex/sstd-cert` (2026-11-06), `park/std-free` (2026-11-09, unreviewed WIP);
-  `codex/hyper-cert-review` is the same commit as `codex/hyper-cert`.
+  `univariateML.wt/lst-seam`). Deleted 2026-12-06 as superseded:
+  `codex/sstd-cert` (tip `a24a7673`, redone by TASK-116.16, `7c52f905`),
+  `park/std-free` (tip `eea82d1d`, WIP backup finished as TASK-116.45,
+  `13af0f8d`) and `codex/hyper-cert-review` (same commit as `codex/hyper-cert`).
 - **Lean asymptotics.** [Coverage map](research/asymptotics-coverage/README.md):
   1049 rows, 772 `lean`, 151 `lean-local`, 9 `lean-rate`, 117 open; Lean
   sources in `dev/lean/Asymptotics/`, sorry-free on master. Open rows are the
