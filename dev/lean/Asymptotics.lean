@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.Supp3BhattVarianceChart
+public import Asymptotics.Families.Supp3DoubleParetoProfile
+public import Asymptotics.Families.Supp3HalfTEfficient
+public import Asymptotics.Families.Supp3STDirectLip
+public import Asymptotics.Families.Supp3TukeyJumpScore
 public import Asymptotics.Families.Disc2BurrArgmaxUnique
 public import Asymptotics.Families.Disc2BurrBulk
 public import Asymptotics.Families.Disc2BurrClosureFit
