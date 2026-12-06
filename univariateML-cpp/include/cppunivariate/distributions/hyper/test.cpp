@@ -867,3 +867,123 @@ TEST_CASE("hyper: a strict held-design winner inside the former face margin") {
   CHECK(fit.m == 257);
   CHECK(fit.logLik > approximate.stop_detail.limit_loglik);
 }
+
+TEST_CASE("hyper: exhausting the certificate keeps strict Poisson refutations") {
+  const auto check = [](const std::vector<double>& x, const std::vector<double>& urn, double rate) {
+    const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, kNaN, kNaN);
+    const auto outcome = cppunivariate::outcome(fit);
+    CHECK(fit.status == cppunivariate::HyperStatus::Refuted);
+    CHECK(outcome.kind == cppunivariate::OutcomeKind::Budget);
+    CHECK_FALSE(outcome.certified);
+    CHECK(fit.stop_detail.budget_exhausted);
+    CHECK(fit.stop_detail.limit_model == cppunivariate::StopModel::Pois);
+    CHECK(fit.stop_detail.limit_coef == std::vector<double>{rate});
+    CHECK(fit.stop_detail.loglik_upper == INFINITY);
+    REQUIRE(fit.stop_detail.candidates.size() == 2);
+    const auto& rejected = fit.stop_detail.candidates.back();
+    CHECK(rejected.coef == urn);
+    CHECK(rejected.loglik_upper < fit.stop_detail.limit_loglik);
+  };
+  check({0, 16}, {31, 174, 47}, 8);
+  check({0, 0, 0, 0, 1, 2, 2}, {10, 139, 10}, 5. / 7);
+}
+
+TEST_CASE("hyper: incompatible representable population ranges fail before search") {
+  const double cap = cppunivariate::hyper_detail::kMaxCount;
+  const auto check = [](const std::vector<double>& x, double k, double m) {
+    for (const auto& fit : {cppunivariate::hyper_mle(as_span(x), k, kNaN, m),
+                            cppunivariate::hyper_mle_search(as_span(x), k, kNaN, m)}) {
+      CHECK(fit.status == cppunivariate::HyperStatus::TooLarge);
+      CHECK(fit.iterations == 0);
+      CHECK_FALSE(fit.stop_detail.budget_exhausted);
+      CHECK(fit.stop_detail.candidates.empty());
+    }
+  };
+  const double half = 4503599627370496.;
+  check({1}, half, half + 1);
+  check({0, 1}, cap, kNaN);
+  check({0, 1}, kNaN, cap);
+  check({0, cap}, kNaN, kNaN);
+}
+
+TEST_CASE("hyper: short complementary draws give ordinary heights near the count cap") {
+  const double cap = cppunivariate::hyper_detail::kMaxCount;
+  const auto check = [](const std::vector<double>& x, double N, double m, double k, double ll) {
+    const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, N, kNaN);
+    CHECK(cppunivariate::outcome(fit).certified);
+    const auto exploratory = cppunivariate::hyper_mle_search(as_span(x), kNaN, N, kNaN);
+    for (const auto& result : {fit, exploratory}) {
+      CHECK(result.status == cppunivariate::HyperStatus::Ok);
+      CHECK(result.N == N);
+      CHECK(result.m == m);
+      CHECK(result.k == k);
+      CHECK(result.logLik == doctest::Approx(ll).epsilon(1e-14));
+      CHECK(result.logLik < 0);
+    }
+    return fit;
+  };
+  const auto tie = check({cap - 3, cap - 2}, cap, cap - 2, cap - 1,
+      std::log(2 / cap) + std::log1p(-2 / cap));
+  CHECK(tie.maximizers.contains({{{cap - 1, cap, cap - 2}}}));
+  const double N = cap - 1;
+  check({N - 2, N - 1}, N, N - 1, N - 1, -std::log(N) + std::log1p(-1 / N));
+  double log_p4 = 0;
+  for (int i = 0; i < 4; ++i) log_p4 += std::log1p(-4 / (N - i));
+  check({N - 8, N - 8, N - 7}, N, N - 4, N - 4,
+      3 * log_p4 + std::log(16 / (N - 7)));
+}
+
+TEST_CASE("hyper: unresolved held-design comparisons still return a flagged fit") {
+  const std::vector<double> x{0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3};
+  for (const bool hold_k : {true, false}) {
+    const auto fit = cppunivariate::hyper_mle(as_span(x), hold_k ? 3 : kNaN, kNaN,
+                                              hold_k ? kNaN : 3);
+    CHECK(fit.status == cppunivariate::HyperStatus::Ok);
+    CHECK_FALSE(cppunivariate::outcome(fit).certified);
+    CHECK((hold_k ? fit.k : fit.m) == 3);
+    CHECK(std::isfinite(fit.logLik));
+    CHECK(fit.stop_detail.limit_model == cppunivariate::StopModel::Binom);
+  }
+}
+
+TEST_CASE("hyper: equidispersion preflights its last Poisson slice") {
+  const std::vector<double> x{0, 2};
+  const auto c = cppunivariate::hyper_detail::tabulate(as_span(x));
+  const cppunivariate::hyper_cert::Sample sample(c.value, c.count, c.h);
+  const auto corner = cppunivariate::hyper_cert::growing_corner(sample);
+  REQUIRE(corner.equidispersed);
+  CHECK(corner.size == 289);
+  cppunivariate::hyper_cert::Scan scan(sample);
+  CHECK_FALSE(cppunivariate::hyper_cert::equidispersion_preflight(scan, corner.size, scan.poisson()));
+  CHECK(scan.work == 2);
+  const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, kNaN, kNaN);
+  CHECK(fit.status == cppunivariate::HyperStatus::Ok);
+  CHECK_FALSE(cppunivariate::outcome(fit).certified);
+  CHECK_FALSE(fit.stop_detail.budget_exhausted);
+  CHECK(fit.stop_detail.limit_model == cppunivariate::StopModel::Pois);
+}
+
+TEST_CASE("hyper: a held-design point mass has structurally certified likelihood one") {
+  const std::vector<double> x{0, 0};
+  for (const auto& fit : {cppunivariate::hyper_mle(as_span(x), 3, 10, kNaN),
+                          cppunivariate::hyper_mle(as_span(x), kNaN, 10, 3)}) {
+    CHECK(fit.status == cppunivariate::HyperStatus::Ok);
+    CHECK(cppunivariate::outcome(fit).certified);
+    CHECK(cppunivariate::outcome(fit).unique);
+    CHECK(fit.logLik == 0);
+  }
+}
+
+TEST_CASE("hyper: large-count exploration replaces a refuted seed") {
+  const std::vector<double> x{0, 100001};
+  const auto exploratory = cppunivariate::hyper_mle_search(as_span(x), kNaN, kNaN, kNaN);
+  REQUIRE(exploratory.stop_detail.candidates.size() == 1);
+  const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, kNaN, kNaN);
+  CHECK(fit.status == cppunivariate::HyperStatus::Ok);
+  CHECK_FALSE(cppunivariate::outcome(fit).certified);
+  CHECK(fit.stop_detail.budget_exhausted);
+  REQUIRE(fit.stop_detail.candidates.size() == 1);
+  const auto& retained = fit.stop_detail.candidates.front();
+  CHECK(retained.coef != exploratory.stop_detail.candidates.front().coef);
+  CHECK(retained.loglik_lower == fit.logLik);
+}

@@ -89,13 +89,49 @@ struct Urn {
   bool operator<(const Urn& b) const { return std::tie(m, N, k) < std::tie(b.m, b.N, b.k); }
 };
 
-// A height is the sample log likelihood plus the common sum log(x!).
+inline bool compatible(Urn u, std::uint64_t lo, std::uint64_t hi) {
+  return hi <= std::min(u.m, u.k) && std::max(u.m, u.k) <= u.N &&
+      u.m + u.k <= u.N + lo;
+}
+
+// Symmetry and sampling the omitted draws give the shortest falling factors.
+inline bool short_draw(Urn& u) {
+  if (u.k > u.m) std::swap(u.k, u.m);
+  if (u.k <= u.N - u.m) return false;
+  std::swap(u.k, u.m);
+  u.k = u.N - u.k;
+  return true;
+}
+
+template <typename Factor>
+inline void mass_factors(Urn u, std::uint64_t observed, bool ordinary,
+                         const Factor& factor) {
+  const auto failures = u.N - u.m;
+  const auto choices = ordinary ? std::min(observed, u.k - observed) : observed;
+  for (std::uint64_t i = 0; i < choices; ++i)
+    factor(u.k - i, ordinary ? i + 1 : 1);
+  for (std::uint64_t i = 0; i < observed; ++i)
+    factor(u.m - i, u.N - i);
+  for (std::uint64_t i = observed; i < u.k; ++i)
+    factor(failures - (i - observed), u.N - i);
+}
+
+// A height is an ordinary log likelihood on a held-population grid, or
+// includes the common sum log(x!) when compared to a face.
 // At an overlap the same height can be compared as a product of integers.
 enum class Kind { Urn, Binomial, Poisson };
 struct Height {
   Kind kind = Kind::Urn;
   Urn urn;
   Bounds log;
+};
+
+struct SliceEvidence {
+  std::uint64_t profiled_through = 0;
+  std::uint64_t below_face_through = 0;
+  std::uint64_t tail_start = 0;
+  bool earlier_below_face = false;
+  Height prefix_face, tail_target;
 };
 
 struct Product {
@@ -139,12 +175,16 @@ struct Scan {
   Height best;
   bool have_best = false;
   bool capacity = false;
+  bool exhausted = false;
+  const bool ordinary;
 
-  explicit Scan(const Sample& sample) : x(sample) {}
+  explicit Scan(const Sample& sample, bool ordinary_likelihood = false)
+      : x(sample), ordinary(ordinary_likelihood) {}
 
   bool charge(std::uint64_t cost = 1) {
     if (cost > static_cast<std::uint64_t>(work_limit - work)) {
       work = work_limit;
+      exhausted = true;
       return false;
     }
     work += static_cast<int>(cost);
@@ -159,29 +199,18 @@ struct Scan {
     return entry;
   }
 
-  // Pair the overlapping prefixes of the falling products. On a large
-  // held design, complementing the draws makes the short side affordable.
+  // Only comparisons to a face need the observation factorial shift.
   template <typename Factor>
   bool urn_factors(Urn u, const Factor& factor) {
-    if (u.k > u.m) std::swap(u.k, u.m);
-    const bool complement = u.k > u.N - u.k;
-    const auto draws = complement ? u.N - u.k : u.k;
-    const auto failures = u.N - u.m;
-    if (!charge(draws * 4 + (complement ? x.value.back() : 0))) return false;
+    const bool complement = short_draw(u);
+    const bool shift = complement && !ordinary;
     for (std::size_t j = 0; j < x.value.size(); ++j) {
-      if (j && !charge(draws * 4 + (complement ? x.value.back() : 0))) return false;
       const auto v = x.value[j];
-      const auto observed = complement ? u.m - v : v;
       const auto w = x.frequency[j];
-      // C(draws, observed) * x! * (m)_observed * (N-m)_(draws-observed) / (N)_draws.
-      for (std::uint64_t i = 0; i < observed; ++i) {
-        factor(draws - i, complement ? i + 1 : 1, w);
-        factor(u.m - i, u.N - i, w);
-      }
-      for (std::uint64_t i = observed; i < draws; ++i) {
-        factor(failures - (i - observed), u.N - i, w);
-      }
-      if (complement)
+      if (!charge(u.k * 4 + (shift ? v : 0))) return false;
+      mass_factors(u, complement ? u.m - v : v, ordinary || complement,
+                   [&](std::uint64_t a, std::uint64_t b) { factor(a, b, w); });
+      if (shift)
         for (std::uint64_t i = 2; i <= v; ++i) factor(i, 1, w);
     }
     return true;
@@ -248,7 +277,10 @@ struct Scan {
     for (const auto& item : powers) {
       auto& result = item.second > 0 ? left : right;
       for (std::int64_t j = 0; j < std::abs(item.second) / common_power; ++j)
-        if (!result.multiply(item.first, work)) return undecided;
+        if (!result.multiply(item.first, work)) {
+          exhausted = true;
+          return undecided;
+        }
     }
     return left.compare(right);
   }
@@ -413,23 +445,42 @@ inline bool past_slice(const Height& face, const Height& target, const Tail& tai
   return up(face.log.hi + up(std::max(0., correction) / n)) < target.log.lo;
 }
 
-inline bool slice(Scan& scan, const Height& face, const Height& other, bool canonical) {
+inline bool slice(Scan& scan, const Height& face, const Height& other, bool canonical,
+                  SliceEvidence& evidence) {
   const auto& x = scan.x;
   const auto s = face.urn.k;
   const Tail tail = population_tail(x, s);
   int comparison = undecided;
   if (scan.have_best) comparison = scan.compare(scan.best, other);
+  if (comparison == -1) {
+    evidence.earlier_below_face = true;
+    evidence.prefix_face = other;
+  }
   std::uint64_t N = s + (canonical ? s : x.value.back()) - x.value.front();
   while (N <= max_count) {
     const Height& target = comparison == 1 ? scan.best : other;
-    if (scan.have_best && past_slice(face, target, tail, N)) return true;
+    if (scan.have_best && past_slice(face, target, tail, N)) {
+      evidence.tail_start = N;
+      evidence.tail_target = target;
+      return true;
+    }
     if (!scan.profile(N, s, canonical)) return false;
+    evidence.profiled_through = N;
     // Once a finite urn is above the face, improvements are monotone.
     if (comparison != 1) comparison = scan.compare(scan.best, other);
+    if (comparison == -1) {
+      evidence.below_face_through = N;
+      evidence.prefix_face = other;
+    }
     if (comparison == undecided && scan.work == work_limit) return false;
     ++N;
   }
   return false;
+}
+
+inline bool slice(Scan& scan, const Height& face, const Height& other, bool canonical) {
+  SliceEvidence evidence;
+  return slice(scan, face, other, canonical, evidence);
 }
 
 // The all-free large-design bound applies at every population when both
@@ -467,9 +518,15 @@ inline bool binomial_histogram(Scan& scan) {
   return true;
 }
 
+struct Corner {
+  std::uint64_t size = 0;
+  bool equidispersed = false;
+};
+
 // At and above Poisson dispersion, the signed growing-corner expansion
 // supplies an alternative to finding a strict finite witness first.
-inline std::uint64_t poisson_corner(const Sample& x) {
+inline Corner growing_corner(const Sample& x) {
+  if (!x.exact_total || !x.total || !x.n) return {};
   const auto M = x.value.back();
   const double max = static_cast<double>(M), n = static_cast<double>(x.n);
   const auto mu = ratio(exact(static_cast<double>(x.total)), exact(n));
@@ -490,6 +547,7 @@ inline std::uint64_t poisson_corner(const Sample& x) {
   // For s >= 8M the normalized Poisson envelope excludes rates r >= 4mu.
   const double U = std::max(1., up(4 * mu.hi));
   double threshold = std::max(8 * max, up(4 * U));
+  bool equidispersed = false;
   if (delta.lo > 0) {
     // Bounding the quadratic and cubic by (3/8+mu)r^2 w^2 when rw <= 1/2
     // gives a sharper strict-dispersion cutoff than a constant U^4 bound.
@@ -498,18 +556,34 @@ inline std::uint64_t poisson_corner(const Sample& x) {
   } else if (valid_f2 && integer_f2 <= UINT64_MAX / x.n &&
              x.total <= UINT64_MAX / x.total &&
              integer_f2 * x.n == x.total * x.total) {
-    // HX1Hyper.cornerThreshold, with the tighter rate bound above.
-    const double u2 = up(U * U);
-    const double q = up(up(1 + U) * u2);
-    const double R = up(q * U), B = up(q + R);
-    const double epsilon = down(mu_squared.lo / up(192 * u2));
-    threshold = std::max({threshold, up(up(8 * B) / down(epsilon * epsilon)),
-                         up(up(96 * R) / mu_squared.lo)});
-  } else return 0;
+    // The normalized quadratic coefficient is stationary at r = mu.
+    // See the round 2 report for the resulting uniform cubic allowance.
+    equidispersed = true;
+    threshold = std::max(threshold, up(48 * up(U * up(0.5 + mu.hi))));
+  } else return {};
   // At least one face is computed for every retained design, at cost >= M.
   if (!(threshold < std::min(static_cast<double>(max_count),
-                             max + static_cast<double>(work_limit) / max))) return 0;
-  return static_cast<std::uint64_t>(threshold) + 1;
+                             max + static_cast<double>(work_limit) / max)))
+    return {0, equidispersed};
+  return {static_cast<std::uint64_t>(threshold) + 1, equidispersed};
+}
+
+inline std::uint64_t poisson_corner(const Sample& x) {
+  return growing_corner(x).size;
+}
+
+// If a single retained slice needs more work than the entire ledger can
+// spend against Poisson, use the exploratory fit without starting the scan.
+inline bool equidispersion_preflight(Scan& scan, std::uint64_t corner, const Height& poisson) {
+  if (!corner) return false;
+  const auto s = corner - 1;
+  Height face{Kind::Binomial, {0, 0, s}, {}};
+  if (!scan.height(face)) return false;
+  // In a compatible canonical urn m <= N-s+min(x), so even
+  // complementing the larger design uses at least s-min(x) draws.
+  const auto cost = 4 * (s - scan.x.value.front()) * scan.x.value.size();
+  const auto population = 2 * s + 1 + (work_limit - scan.work) / cost;
+  return past_slice(face, poisson, population_tail(scan.x, s), population);
 }
 
 } // namespace hyper_cert

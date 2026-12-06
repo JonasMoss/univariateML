@@ -347,3 +347,158 @@ its header dependant nhyper.
   returns the fallback if the full finite set cannot be exported.
 - The rendered site check requires the Astro dependencies absent from
   this worktree's `site/node_modules`.
+
+## Round 2 (2026-12-01)
+
+### Fallback and count-limit fixes
+
+A population slice now retains its certified comparisons when a later slice
+exhausts the ledger. A strict face comparison can cover the profiled prefix,
+the unscanned population tail, or the growing-design corner. A finite witness
+proved strictly better can replace an exploratory choice. When the retained
+comparison refutes the exploratory urn and there is no replacement, the
+budget condition carries the reachable face, the rejected urn and an
+infinite global upper bound.
+
+| All-free sample | Rejected urn \((m,N,k)\) | Fitted Poisson rate | Lower bound on Poisson's log-likelihood lead | First unfinished slice |
+|---|---:|---:|---:|---:|
+| \((0,16)\) | \((31,174,47)\) | \(8\) | \(4.56461252\) | \(124\) |
+| \((0,0,0,0,1,2,2)\) | \((10,139,10)\) | \(5/7\) | \(0.07804952\) | \(38\) |
+
+Both replays consumed the \(10^7\)-unit certificate ledger. The exact
+reference proves Poisson wins the seven-observation sample. The fitter
+reports the strict disqualification and leaves the global comparison open
+for both rows. On the existing large-observation regression \((0,100001)\),
+the initial seed \((100064,200144,100016)\) belongs to a refuted slice.
+The bounded exploratory profile resumes at the first unvisited design.
+It returns the compatible urn \((100110,200311,100092)\), flagged
+uncertified. [Independent reference and probe](2026-12-01-hyper-cert-review-data/)
+
+Let \(C=2^{53}-1\), \(l=\min x\) and \(M=\max x\). The smallest feasible
+population is \(m+k-l\) for two held designs, \(s+M-l\) for one held design
+\(s\), and \(2M-l\) when all counts are free. The certificate and fallback
+calculate these bounds as integers. For \(x=(1)\) and held design counts
+\(2^{52}\) and \(2^{52}+1\), the lower bound is \(2^{53}\). For \((0,1)\)
+with either design held at \(C\), it is \(C+1\). For all-free \((0,C)\), it
+is \(2C\). All four return `TooLarge` with zero search work. Successful fits
+require compatible support and a finite likelihood. A known atom retains
+certification by its singleton support.
+
+The held-\(N\) grid compares ordinary likelihoods. Design symmetry and
+counting successes in the omitted draws reduce the products to the shortest
+draw count. If the draw is complemented, the observation becomes \(m-x\)
+in the transformed urn. A short product can then evaluate the binomial
+coefficient and falling factors directly. Ordinary draws retain the
+saddle-point likelihood evaluation. The grid certificate and its exact
+cross-products skip the common observation-factorial shift, which would
+otherwise charge work proportional to the original observations even when
+the omitted draw is short.
+
+| Held population and sample | First maximizing urn \((m,N,k)\) | Log likelihood |
+|---|---:|---:|
+| \(N=C\), \((N-3,N-2)\) | \((N-2,N,N-1)\) | \(\log(2(N-2)/N^2)\) |
+| \(N=C-1\), \((N-2,N-1)\) | \((N-1,N,N-1)\) | \(\log((N-1)/N^2)\) |
+| \(N=C-1\), \((N-8,N-8,N-7)\) | \((N-4,N,N-4)\) | \(3\sum_{i=0}^3\log(1-4/(N-i))+\log(16/(N-7))\) |
+
+The first row also attains at its reflected urn. In the third row,
+complementing gives observations \(4,4,3\) on four draws, with
+\(P_3/P_4=16/(N-7)\). Both the certificate and the exploratory grid
+select the listed urns and agree with the ordinary heights.
+
+The binding exports a Poisson witness as `pois` with `lambda` and a
+binomial witness as `binom` with `size` and `prob`. R and JavaScript
+regressions check the all-free \((0,2)\) Poisson witness. The held-design
+fixture with frequencies \((1,9,3,3)\) checks `Ok`, finite likelihood,
+the false certification flag and the held count in both orientations.
+Its slope enclosure contains zero, so the fitter uses the exploratory
+face comparison to decide whether to start the population scan. The
+held-\(N\) and strict-refutation checks also run in WebAssembly.
+All existing assertions passed as written.
+
+### Sharper equidispersion cutoff
+
+Let \(\mu\) be the empirical mean, \(r=mk/N\), \(u=1/k\), \(v=1/m\),
+\(w=u+v\), and \(t=uv/w^2\in[0,1/4]\). Write \(s=\min(m,k)\),
+\(U=\max(1,4\mu)\), and \(a=1/2+\mu\). For \(s\ge 8M\), the rate
+envelope excludes \(r\ge4\mu\) against fitted Poisson. If also \(s>4U\),
+the remaining rates satisfy \(rw<1/2\), so the signed expansion bounds
+the per-observation log likelihood difference from Poisson at rate \(r\)
+by
+\[
+-\frac w2(r-\mu)^2+w^2q(r)+ar^3w^3.
+\]
+Here and below \(V=\mu>0\), so \(E[X(X-1)]=\mu^2\). Dividing the
+quadratic correction by \(w^2\) gives the cubic polynomial
+\[
+q(r)=q(0)-t(\mu^2/2+\mu)r+\frac{t+\mu}{2}r^2
+       -\left(\frac13-\frac t6\right)r^3 .
+\]
+In particular \(q'(\mu)=0\), and
+\[
+q(r)-q(\mu)
+=(r-\mu)^2\left[\frac{t+\mu}{2}
+             -\left(\frac13-\frac t6\right)(r+2\mu)\right]
+\le \frac{(r-\mu)^2}{8}.
+\]
+The last bound follows from \(r\ge0\), \(t\le1/4\), and the bracket
+bound \(1/8-\mu/12\). The existing equidispersion lemma gives
+\(q(\mu)\le-\mu^2/12\).
+[Signed expansion](../../lean/UnivariateML/Family/MC2HyperExpansion.lean) ·
+[Quadratic bound](../../lean/UnivariateML/Family/D6HyperPoisson.lean)
+
+Since \(r^3\le 2U[(r-\mu)^2+\mu^2]\) and \(w\le 2/s\), taking
+\(s>48Ua\) gives \(2Uaw<1/12\). The remainder then cancels less than
+\(\mu^2 w^2/12\) at the fitted rate. In general the log difference is
+strictly below
+\[
+ \left(-\frac w2+\frac{5w^2}{24}\right)(r-\mu)^2\le0 .
+\]
+Poisson at its fitted rate is at least as high as Poisson at \(r\). Thus
+the integer cutoff strictly above \(\max(8M,4U,48Ua)\) excludes the
+whole growing-design urn corner. The finite binomial comparison from
+round 1 still applies. The implementation uses the checked integer
+dispersion identity and rounds the cutoff upward. It gives \(S=289\) for
+\((0,2)\) and \(S=961\) for \((0,3,3)\).
+[Rate envelope and finite binomial comparison](2026-12-01-hyper-cert-review-report.md#jointly-growing-designs)
+
+The fitter preflights the population work at the last retained design
+\(s=S-1\). Compatibility gives \(m\le N-s+l\), so even complementing the
+larger design uses at least \(s-l\) draws. Each evaluated profile height
+charges at least \(4(s-l)\) units per distinct observation. The preflight
+allows that last slice the remaining ledger and omits the profiles through
+\(N=2s\) from the cost estimate. If the population bound still cannot
+close the slice against Poisson, the fitter takes the flagged exploratory
+route immediately. Both equidispersed fixtures take this route. The
+\((0,2)\) preflight charges two factor work units and starts no population
+scan.
+
+### Verification
+
+All runs used the workstation.
+
+| Check | Result |
+|---|---|
+| `UMVL_TEST_NO_LONG_DOUBLE=1 /tmp/umvl-cpu/run4 just test-changed master` | Selected 87 families. Native C++ 137/137, double-only C++ 183/183, R development 38,659 passes, 157 skips, zero failures and warnings. WebAssembly build passed and JavaScript passed 612/612. |
+| Reviewer's C++ probe with UBSan, native and `-DBOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS` | Each replay evaluated 6,629 fits and matched all 5,356 certified outcomes to the exact references, including 5,223 estimates and 133 limits. The 512 single-urn and 630 narrow-grid held-\(N\) fixtures near the count cap now certify in both modes. Zero replay findings. |
+| Reviewer's `wasm-probe.mjs` | All five cases passed the assertions on support stops, the near-cap maximizer, the named Poisson fallback witness and the retained budget refutation. |
+| `just site-check` | Generated the 87-family catalogue data and built WebAssembly. The Astro build stopped with `astro: not found` and exit 127. The worktree lacks `site/node_modules`. |
+
+The C++ runs used the unchanged reviewer probe and command stream. A
+scratch copy of the verifier checked nonzero equidispersion cutoffs against
+the rational formula above and read rejected urns from the raw count fields
+of the budget records. It checked the named Poisson model, the rejected
+candidate count and the strict rational gap. The exact reference
+calculations were unchanged. The original golden coefficients and log
+likelihood passed their existing tolerance in both precision modes.
+[Reviewer replay sources](2026-12-01-hyper-cert-review-data/)
+
+### Open
+
+- The two reported Poisson budget stops need sharper retained-slice
+  population bounds to close within the current ledger. For \((0,16)\),
+  the independent replay also leaves the global winner open.
+- The smaller equidispersion cutoff settles the growing-design corner.
+  A practical general certificate for the remaining finite-design slices
+  still needs a tighter population remainder or a separate exact
+  comparison. This also applies to the two equidispersed fixtures that
+  use the fast fallback.

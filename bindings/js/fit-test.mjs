@@ -196,6 +196,71 @@ test('count fallback exposes per-fit certification',()=>{
  assert.equal(f.status,'Ok');assert.equal(f.certified,true);
 });
 
+test('hyper held-design fallback retains its coefficient and certification flag',()=>{
+ const x=new Float64Array([0,...Array(9).fill(1),2,2,2,3,3,3]);
+ for(const coefficient of ['m','k']) {
+  const r=m.fithyper(x,{[coefficient]:3},{});
+  assert.equal(r.status,'Ok');
+  assert.equal(r.error,undefined);
+  assert.equal(r.certified,false);
+  assert.equal(r.estimates[coefficient],3);
+  assert.deepEqual(r.fixed,[coefficient]);
+  assert.ok(Number.isFinite(r.logLik));
+ }
+});
+
+test('hyper fallback exports the Poisson witness under its own model',()=>{
+ const r=m.fithyper(new Float64Array([0,2]),{},{});
+ assert.equal(r.status,'Ok');
+ assert.equal(r.certified,false);
+ const face=r.candidates.find(candidate=>candidate.model==='pois');
+ assert.ok(face);
+ assert.equal(face.lambda,1);
+ assert.equal(face.m,undefined);
+ assert.ok(face.loglik_lower>r.logLik);
+});
+
+test('hyper ledger exhaustion retains the rejected urn and the reachable face',()=>{
+ for(const [x,urn,lambda] of [
+  [[0,16],{m:31,N:174,k:47},8],
+  [[0,0,0,0,1,2,2],{m:10,N:139,k:10},5/7]
+ ]) {
+  const r=m.fithyper(new Float64Array(x),{},{});
+  assert.equal(r.kind,'budget');
+  assert.equal(r.model,'pois');
+  assert.deepEqual(r.estimates,{lambda});
+  assert.match(r.error,/urn loses to the reachable Poisson face/);
+  const rejected=r.candidates.find(candidate=>candidate.model==='hyper');
+  assert.ok(rejected);
+  for(const [name,value] of Object.entries(urn)) assert.equal(rejected[name],value);
+  assert.ok(rejected.loglik_upper<r.limit_loglik);
+  assert.equal(r.loglik_upper,Infinity);
+ }
+});
+
+test('hyper support and held-population likelihoods at the binary64 count cap',()=>{
+ const cap=Number.MAX_SAFE_INTEGER;
+ for(const [x,held] of [
+  [[1],{m:2**52+1,k:2**52}], [[0,1],{k:cap}], [[0,1],{m:cap}], [[0,cap],{}]
+ ]) {
+  const r=m.fithyper(new Float64Array(x),held,{});
+  assert.equal(r.kind,'numerical');
+  assert.match(r.error,/exceeds 2\^53 - 1/);
+ }
+ const n=cap-1;
+ for(const [x,N,marks,draws,expected] of [
+  [[cap-3,cap-2],cap,cap-2,cap-1,Math.log(2/cap)+Math.log1p(-2/cap)],
+  [[n-2,n-1],n,n-1,n-1,-Math.log(n)+Math.log1p(-1/n)],
+  [[n-8,n-8,n-7],n,n-4,n-4,Math.log(16/n)]
+ ]) {
+  const r=m.fithyper(new Float64Array(x),{N},{});
+  assert.equal(r.status,'Ok');
+  assert.equal(r.certified,true);
+  assert.deepEqual(r.estimates,{m:marks,N,k:draws});
+  assert.ok(Math.abs(r.logLik-expected)<1e-12);
+ }
+});
+
 test('delegate follow-up keeps successful uncertified parent fits',()=>{
  const cases=[
   ['gb2',[Math.exp(-1.1),Math.exp(-1)],{shape3:1,scale:1}],

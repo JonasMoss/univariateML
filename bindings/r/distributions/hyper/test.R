@@ -255,3 +255,25 @@ test_that("the held-population comparison sees other orbits even on the diagonal
     expect_equal(as.numeric(logLik(f)), log(floor(N / 2) * ceiling(N / 2) / N^2))
   }
 })
+
+test_that("hyper keeps the Poisson refutation in a budget condition", {
+  e <- tryCatch(mlhyper(c(0, 16), N = NULL, k = NULL), error = identity)
+  expect_s3_class(e, "univariateML_budget")
+  expect_match(conditionMessage(e), "urn loses to the reachable Poisson face")
+  expect_identical(e$model, "pois")
+  expect_equal(e$estimates, c(lambda = 8))
+  rejected <- e$candidates[e$candidates$model == "hyper", ]
+  expect_equal(unlist(rejected[1L, c("m", "N", "k")], use.names = FALSE), c(31, 174, 47))
+  expect_lt(rejected$loglik_upper, e$limit_loglik)
+  expect_equal(e$loglik_upper, Inf)
+})
+
+test_that("hyper exports fallback face coefficients under the face model", {
+  f <- mlhyper(c(0, 2), N = NULL, k = NULL)
+  expect_false(attr(f, "certified"))
+  witnesses <- attr(f, "candidates")
+  face <- witnesses[witnesses$model == "pois", ]
+  expect_equal(face$lambda, 1)
+  expect_true(all(is.na(face[c("m", "N", "k")])))
+  expect_gt(face$loglik_lower, as.numeric(logLik(f)))
+})

@@ -23,7 +23,7 @@ params:
   simulate: 10
   integer: yes
   kind: design
-  advice: Supply N to hold the population size, or set N = NULL to estimate it. A population search returns its finite prefix winner uncertified if it cannot certify the remaining tail.
+  advice: Supply N to hold the population size, or set N = NULL to estimate it. A population search may return an uncertified finite urn when the tail comparison remains open.
 - name: k
   symbol: 'n'
   role: draws
@@ -115,7 +115,7 @@ fit:
   certified: partial
   note: 'hyper/README.md, Details; hyper/mle.hpp (public fitter and held overloads); hyper/test.cpp: Supported one-coordinate
     integer fits use exact signs or enclosures; joint fits compare a finite
-    profile grid with the relevant faces. Unresolved searches retain an uncertified finite result.'
+    profile grid with the relevant faces. A strict refutation survives an unfinished search.'
 areas:
 - sampling and quality control
 ---
@@ -165,12 +165,16 @@ orientations. For mixed binary data with empirical success fraction `a/d`
 in lowest terms the all-free set consists of `(1, jd, ja)` and
 `(ja, jd, 1)`. With one draw held, the returned population on the
 count-ratio relation is the sample size.
-All counts must be
-below $2^{53}$, the exact whole-number range in double precision. With all observations zero, holding either design count at $2^{53}-1$ forces the same population and the other design count zero, giving a unique atom.
+All counts must be below $2^{53}$, the exact whole-number range in double
+precision. The support check uses integer counts and stops if the smallest
+compatible population exceeds that range. With all observations zero,
+holding either design count at $2^{53}-1$ forces the same population and
+the other design count zero, giving a unique atom.
 To hold the failure count instead of the success count, fit `k - x`
 with `m` set to the known failure count. For the growing-population
 binomial limit use `mlbinom(x, size = k)`; fully free designs may also
-approach `mlpois`. A proved winning face gives the corresponding model recommendation. An unfinished certificate retains the finite search result when available.
+approach `mlpois`. A proved winning face gives the corresponding model
+recommendation.
 
 ## Decision history
 
@@ -179,7 +183,8 @@ approach `mlpois`. A proved winning face gives the corresponding model recommend
 With `N` held, the feasible ordered grid has `m >= max(x)` and
 `max(x) <= k <= N-m+min(x)`. Symmetry lets the fitter use one orientation
 and restore its swap. A nonflat composition slice has at most two
-adjacent winners.
+adjacent winners. Grid heights use ordinary likelihoods. A near-full
+design can be evaluated using the shorter product for the omitted draws.
 
 ### Growing-population bound (2026-11-01)
 
@@ -217,21 +222,32 @@ rational comparisons, including ties across different design orbits.
 The closed-form fitted Poisson log likelihood is enclosed directly.
 
 A fixed-size population slice uses the first-order coefficient above
-and an explicit quadratic upper remainder. The all-free comparison also
+and an explicit quadratic upper remainder. When the held-design slope
+enclosure contains zero, the exploratory search looks for a finite point
+above the face before the certificate starts the population scan.
+The all-free comparison also
 uses the signed growing-corner expansion at or above Poisson dispersion.
+At exact equidispersion the normalized quadratic term is stationary at
+the fitted Poisson rate. The fitter preflights the population work for the
+last retained slice before starting an equidispersed Poisson comparison.
 Constant, saturated two-cell and exactly binomial histograms have
 direct certificates.
 
 The certificate has a separate limit of `10^7` factor, profile and
 integer-multiplication work units, with no fixed 100,000 observation or
-design cutoff. The original exploratory search supplies an uncertified
-result if the proof or its complete set exceeds the available work or
-representation.
+design cutoff. The exploratory search supplies an uncertified result when
+the comparison or its complete set exceeds the available work or
+representation. A strictly better urn proved during the scan can replace
+the exploratory choice. The large-count search can instead seed an
+unvisited design when the certificate has excluded its first choice.
 [Proofs and replay](../../../../../dev/research/evaluations/2026-11-30-hyper-cert-report.md)
 
 ## Stop details
 
-Certified escapes carry the named face and its fitted coefficients. An unresolved search can retain the fitted face and its best finite witness without a finite global upper bound.
+Certified escapes carry the named face and its fitted coefficients. If the
+certificate proves that the exploratory urn loses to a reachable face
+before resolving the global comparison, the stop carries both the face
+and the rejected urn. The global likelihood upper bound remains infinite.
 
 ### Extreme d/p/q arithmetic
 

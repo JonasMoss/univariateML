@@ -52,6 +52,16 @@ inline FitResult fit_hyper(cppunivariate::span x, Held m_arg = {}, Held N_arg = 
 
   const std::string estimated = !k.supplied ? "k" : (!N.supplied ? "N" : "m");
   switch (res.status) {
+    case cppunivariate::HyperStatus::Refuted: {
+      const bool poisson = res.stop_detail.limit_model == cppunivariate::StopModel::Pois;
+      auto out = stopped_fail(res.stop_detail.budget_exhausted
+          ? "The certificate proved that the exploratory urn loses to the reachable %s face. The work budget ran out before the global comparison was resolved."
+          : "The certificate proved that the exploratory urn loses to the reachable %s face. The global comparison remains unresolved.",
+          poisson ? "Poisson" : "binomial");
+      for (auto& candidate : out.candidates)
+        if (candidate.model.empty()) candidate.model = "hyper";
+      return done(std::move(out));
+    }
     case cppunivariate::HyperStatus::Limit:
       if (res.stop_detail.limit_model == cppunivariate::StopModel::Pois)
         return done(stopped_fail("The Poisson limit strictly exceeds every finite urn. Use mlpois."));
@@ -111,9 +121,11 @@ inline FitResult fit_hyper(cppunivariate::span x, Held m_arg = {}, Held N_arg = 
   }
   if (!res.uniqueness_known) {
     out.candidates.push_back({out.estimates, out.logLik, out.logLik, "hyper"});
-    for (const auto& candidate : res.stop_detail.candidates)
-      out.candidates.push_back({named_coefficients(candidate.coef, {"m","N","k"}),
-          candidate.loglik_lower, candidate.loglik_upper, "hyper"});
+    for (const auto& candidate : res.stop_detail.candidates) {
+      const auto model = stop_model(candidate.model);
+      out.candidates.push_back({named_coefficients(candidate.coef, stop_names(model, {"m","N","k"})),
+          candidate.loglik_lower, candidate.loglik_upper, model.empty() ? "hyper" : model});
+    }
     if (!res.stop_detail.candidates.empty())
       out.error = "The hypergeometric design comparison leaves multiple count orbits unresolved.";
     if (res.status == cppunivariate::HyperStatus::Tie) {
