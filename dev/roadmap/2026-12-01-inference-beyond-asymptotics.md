@@ -138,6 +138,17 @@ geometry is exactly what decides uniformity.
 16. **Impossibility results.** Post-selection (Leeb and Pötscher): selecting between a family and its limit model
     (t versus normal, NIG versus its faces) and then reporting the selected model's interval cannot be uniformly
     valid. Relevant because the package's model selection and escape reporting are exactly such a selection.
+17. **Closed models (Jonas, 2026-12-04).** Should a family's model class include its limit models (Lomax plus the
+    exponential, Student t plus the normal)? Dropping them is like $X\sim N(\theta,0)$ with $\theta\in(1,2)$:
+    why drop 1 and 2? Pointwise, the closure is already in use: the face rows of the coverage map (truth at a limit
+    model, e.g. the t face with $P(\hat\tau=0)\to1/2$) only make sense in the closed model, since the open-model
+    MLE escapes with positive probability; at interior truths the closure changes nothing pointwise. It matters for
+    uniform inference: near a face the local parameter $h=\sqrt n\cdot$distance indexes the limit experiments (item
+    11), and a uniformly valid confidence set must be allowed to contain the limit model. In the boundary chart
+    ($\tau=1/\kappa$, $\tau=1/\nu$) the closed model is a manifold with boundary and an LR set like $[0,\tau_u)$
+    is natural; in the public chart it is $[\kappa_l,\infty]$. The domain need not change for estimation (the
+    escape outcome already returns the named limit model), but inference outputs should be able to include it.
+    Decide when uniform inference is scheduled.
 
 ## Other
 

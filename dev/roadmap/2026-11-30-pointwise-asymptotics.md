@@ -109,3 +109,63 @@ In the `module` system a dependent module is replayed, not rebuilt, when only pr
 its imports change; it is rebuilt when a public statement or an `@[expose]`d definition changes. A no-op
 `lake build` of the whole UnivariateML library (707 modules) takes 4 s. The asymptotics library is a second
 `lean_lib` (`Asymptotics`) in the same package, built on its own with `lake build Asymptotics`.
+
+## Singular points: machinery plan (2026-12-02)
+
+Pilot: skew-normal $(\xi,\omega,\alpha)$ at $\alpha=0$ (information rank 2 of 3; Rotnitzky, Cox, Bottai and Robins 2000,
+Bernoulli 6:243-284). Route: Azzalini's centred parametrization $(\mu,\sigma,\gamma_1)$ has nonsingular information
+at $\gamma_1=0$; $\gamma_1\propto\alpha^3$ near 0. The 2026-11-30 sn-singular report found the centred log density $C^1$, Lipschitz
+with an $L^2$ envelope and DQM, but not $C^2$ in the shape at 0, so the library's local route (Hessian envelope) does
+not apply. Correction (2026-12-02 sn-ground report): the *score* is only Hölder-$1/3$ in $\gamma_1$ and not
+$L^4$-Lipschitz at symmetry; there is no second shape derivative at any observation on the symmetry plane. Needed:
+
+1. **Stochastic equicontinuity without $C^2$.** For the empirical process indexed by a compact $K\subset\mathbb R^d$,
+   a moment bound $E\lvert G_n f_\theta-G_n f_{\theta'}\rvert^p\le M\lVert\theta-\theta'\rVert^q$ with $q>d$ gives
+   $E\sup$ Hölder-ratio bounds by Kolmogorov-Chentsov chaining. Available: RemyDegenne/brownian-motion (Apache-2.0)
+   `Continuity/KolmogorovChentsovInequality.lean` (`finite_kolmogorov_chentsov`, `countable_kolmogorov_chentsov`:
+   $\int\sup_{s,t}d(X_s,X_t)^p/d(s,t)^{\beta p}\le M\cdot\mathrm{const}$ under `HasCoveringExponent`, which is in
+   pinned Mathlib). The increment moments for i.i.d. sums at $p=4$ are elementary
+   ($E(\sum Y_i)^4=nEY^4+3n(n-1)(EY^2)^2$), enough for $d\le3$; Rosenthal/Marcinkiewicz-Zygmund are not in Mathlib.
+   This gives a "5.39-lite" local route: $C^1$ log density, consistency, nonsingular information, the expected
+   criterion's quadratic expansion, and the *remainder* class $R_h=\ell_{\theta_0+h}-\ell_{\theta_0}-h^\top S_0$ with
+   $\lvert R_h-R_{h'}\rvert\le B_r\lVert h-h'\rVert$, $B_r=\sup_{\lVert h\rVert\le r}\lVert S_{\theta_0+h}-S_0\rVert$,
+   $\lVert B_r\rVert_4\to0$. Not a Lipschitz score, which fails for the skew-normal
+   ([sn-ground](../research/evaluations/2026-12-02-sn-ground-report.md)).
+2. **Transfer under a homeomorphism** (not a diffeomorphism): maximizers correspond; limits map by the continuous
+   mapping theorem ($n^{1/6}\hat\alpha$ from $\sqrt n\hat\gamma_1$).
+3. **Consistency** of the centred-coordinate MLE (block Wald on the skew-normal compactification; the half-normal
+   escape in the atlas).
+4. Later: the general rank-$(p-1)$ theorem of Rotnitzky et al., of which the pilot is an instance.
+
+## State and plan (2026-12-04, chat with Jonas)
+
+**State.** Coverage map after TASK-659 (classification of the unknown rows): 953 estimable rows, of which
+regular 396, support-change 375, face-finite-information 67, singular 53, lattice-cell 28, nonsmooth-DQM 25,
+unknown 7, incompatible 2. Lean: 91+ rows (all endpoint regimes with $\alpha\ge1$; GEV/GPD all free on
+$-1<\xi\le-1/2$; triangular interior and both faces; plug-in pivot coverage in `Inference/`). Most of the exotic
+theory is done; the bottleneck is volume, mainly regular rows.
+
+**Local route for regular rows.** `WaldLocalLikelihood` needs consistency, $C^2$ in a ball with continuous and
+integrably dominated Hessian (no third derivatives), the information identity, a score CLT and invertible
+information. Positive definiteness: $v^\top Iv=\operatorname{Var}(v^\top\dot\ell)$, so linear independence of the
+score coordinates modulo constants suffices (often by different growth in $x$), no polygamma determinants.
+Where the Hessian envelope fails (heavy tails with shape terms) fall back to `Chaining/Local` (remainder-class
+chaining, the "5.39-lite" route above). DQM itself was never built and is not needed.
+
+**Consistency is the per-family cost.** `Confine` gives uniform exclusion then compact Wald; each family needs an
+envelope per escape (shape to 0/infinity, scale to 0/infinity, paths to limit models). The existence proofs in
+`dev/lean/UnivariateML/Family/` (AllFree*, AE*, BW1*, ...) already formalize the densities and the escape limits;
+reuse them.
+
+**Plan, regular first.**
+1. Slice restriction: confinement, compact separation and the local route restrict to any closed held slice
+   (principal submatrix of a positive definite information), so held regular rows follow from the all-free proof.
+   Exceptions: families that are non-identifiable or unbounded with all free (e.g. nsbeta) need their own proof.
+2. Regular all-free rows by clan, several families per job, sharing envelopes; use data-transform transfers
+   (invburr from burr, invparalogis from paralogis, invtrgamma from trgamma, invpareto from lomax, frechet as
+   inverse Weibull). Clans: Burr/Pareto; beta-prime/transformed gamma (with its 18 face rows, same envelopes);
+   Weibull-type; skewed and heavy-tailed; discrete and assorted.
+3. Held support-change rows can run in parallel (endpoint machinery is done); holding a parameter changes which
+   combination moves the endpoint, so these are not plain restrictions.
+4. Ranked cheap targets from the classification report: integer medians/extrema (5 rows), Gompertz exponential
+   faces (2), finite-population cells, inverse-Burr held-scale power face.
