@@ -1413,3 +1413,225 @@ All printed principal theorem axioms are contained in
 `[propext, Classical.choice, Quot.sound]`; no `sorryAx` was reported.
 The seven modules contain no sorry, admit, axiom or native_decide.
 No commits, board, coverage, vendor or existence-library changes were made.
+
+
+## Continuation 3 (TASK-683, after b6555c0c)
+
+### Hypergeometric jointly growing designs
+
+The predicted combined-inverse margin is correct. Use
+(M=Kd/(N-K-d+1)), (u=1/K), (v=1/d) and the effective chart
+((M-μ²(u+v),-(u+v))) about ((μ,0)). Its first coordinate differs
+from the actual mean (Kd/N=M/(1+M(u+v-uv))) by second-order terms
+in the local collar. The leading experiment does not identify the
+two inverse margins separately. The information is diagonal,
+(1/μ, μ²/2); for the Gaussian score (G), the limit is
+((μG_0,\min(0,2G_1/μ²))).
+
+New modules Disc2HyperPoissonModel, Poly, Bounds, Rate and Limit (with
+the common prefix Disc2HyperPoisson). The model includes finite
+hypergeometric laws and the binomial and Poisson completion. Three-cell
+consistency excludes degenerate endpoint laws and recovers the first
+ratio and combined inverse; the true Poisson law is a candidate for
+global comparison. The finite normalized expansion and upper bound
+from the preceding pass transfer to the binomial face via
+UnivariateML.Discrete4Hyper.held_draw_reaches_binomial_face, and the
+Poisson face is exact. Disc2HyperPoissonPoly separates the centered
+second-order terms; the remaining error has a uniform cubic polynomial
+envelope. The sample collar uses integrable Poisson powers, and
+the upper bound is support-wide, not restricted to bounded counts.
+Disc2HyperPoissonRate.rootN_tight establishes optimizer localization
+using comparison to truth and strict negative information curvature.
+The bounded-count two-sided expansion supplies LAN. The recovered
+mesh uses rounded binomial sizes in the closure to approximate every
+negative dispersion direction, and the Poisson family for zero.
+RateupMeshTransfer and the unique quadratic projection give the
+actual global-MLE theorem:
+
+```lean
+theorem mle_limit {μ : ℝ} (hμ : 0<μ) (s : IIDSample P (poissonMeasure μ.toNNReal))
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ) (z : EstimatorSequence Ω Label)
+    (hz : ∀ n w,Represents (z.estimate n w) (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w))
+      model (fit n w)}) atTop (𝓝 0)) :
+    TendstoInDistribution (rootNError (fun n w ↦ effective μ (z.estimate n w)) (truth μ))
+      atTop (projection μ) (fun _ ↦ P) (multivariateGaussian 0 (Face.NBinom.scoreCovariance μ))
+```
+
+### Beta-binomial growing-size Poisson corner
+
+Use physical labels ((m,u,t)) with (m) the first ratio, (u) the
+shape-side inverse and (t=1/N). The effective chart is
+((m,d,s)=(m,u-t-(m+1)ut,ut)), with cone (s≥0). In particular,
+the two nearly cancelling inverse labels cannot be treated as
+separate root-n coordinates. The score components are the Poisson–
+Charlier polynomials (C_1/μ,C_2/2,-C_3/3); the orthogonal
+information is diag ( (1/μ,μ²/2,2μ³/3) ).
+The limit is the inverse-information Gaussian with its third
+coordinate clipped at zero. The reported squared inverse size
+(t²) and dispersion (u-t-(m+1)t²) have the same limit, by a
+checked Slutsky transfer; the bound on (t) also explains the
+fourth-root individual inverse-label scale.
+
+Disc2BBinomWeightTaylor solves the earlier normalization obstruction:
+expand the clipped factors in effective coordinates before multiplying,
+use exact quadratic product coefficients and a cubic absolute
+remainder, and dominate the resulting tail geometrically (after a
+fixed finite index). Disc2BBinomNormalizer sums that envelope and
+expands the log partition uniformly. Disc2BBinomCellLAN proves the
+support-wide upper and count-collar two-sided log cell expansions.
+Disc2BBinomInfo evaluates the centered polynomial moments and proves
+the information/score CLT. Disc2BBinomPoissonModel represents the
+finite law, negative-binomial, binomial and Poisson escapes by the
+exact adjacent-cell recurrence and normalization rather than assuming
+a candidate law is close. Degenerate endpoints have a vanishing
+good-event complement; on the good event the first four cell masses
+recover the effective coordinates. Disc2BBinomRate proves the physical
+collar bounds, centered sample remainders and root-n localization.
+Disc2BBinomPoissonLimit recovers the integer-size mesh by rounding at
+the fourth-root scale for positive (s), with dense recovery of the
+boundary, and transfers the unique cone projection by the generic
+mesh argmax theorem. The result applies to measurable global MLE
+selections in the completed model with failure probability tending to
+zero.
+
+```lean
+theorem mle_limit {μ : ℝ} (hμ : 0<μ) (s : IIDSample P (poissonMeasure μ.toNNReal))
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ) (z : EstimatorSequence Ω Label)
+    (hz : ∀ n w,Represents (z.estimate n w) (fit n w) ∨ ¬good (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w))
+      model (fit n w)}) atTop (𝓝 0)) :
+    TendstoInDistribution (rootNError (fun n w ↦ effective (z.estimate n w)) (truth μ))
+      atTop projection (fun _ ↦ P) (multivariateGaussian 0 (Jmat μ)⁻¹)
+```
+
+```lean
+theorem reported_limit {μ : ℝ} (hμ : 0<μ) (s : IIDSample P (poissonMeasure μ.toNNReal))
+    (fit : ℕ→Ω→ProbabilityMeasure ℕ) (z : EstimatorSequence Ω Label)
+    (hz : ∀ n w,Represents (z.estimate n w) (fit n w) ∨ ¬good (fit n w))
+    (hfit : Tendsto (fun n ↦ P {w | ¬IsMaxOn (Lattice.massLikelihood (fun i : Fin n ↦ s.obs i w))
+      model (fit n w)}) atTop (𝓝 0)) :
+    TendstoInDistribution (rootNError (fun n w ↦ reported (z.estimate n w)) (truth μ))
+      atTop projection (fun _ ↦ P) (multivariateGaussian 0 (Jmat μ)⁻¹)
+```
+
+The Gaussian quadratic experiment predicts the stated half–chi-square
+mixture for testing the Poisson submodel (one unconstrained dispersion
+coordinate and one nonnegative coordinate). The numerical likelihood-
+ratio statistic's convergence is not separately formalized here;
+the checked result is the MLE limit and information, not an additional
+LR theorem.
+
+### Burr Pareto corner
+
+The remaining row is not closed. Disc2BurrMixedRate makes the
+previous collar exclusion uniform over varying tail shape and endpoint.
+In the log-data chart ((A,b,w)=(kc,\log(s/s_0),1/c)) the exact
+edge increment over the same-shape sharp Pareto is
+(nAb-(1+Aw)\sum_i\operatorname{sp}((b-d_i)/w)).
+A competitive positive-width fit has nonnegative edge increment.
+The new width collar theorem combines the arbitrary-accuracy softplus
+contact and near-edge count bounds, uniformly over shape (0<A≤B)
+and all endpoints, with explicit (O(1/M)) failure. The rescaled
+endpoint is nonnegative and the bounded-width endpoint collar has
+an explicit (O(1/R)) failure bound. The ordinary shape profile
+satisfies the exact derivative identity, and its denominator correction
+is between zero and the rescaled endpoint. These establish the
+conditional mixed-rate mechanism, rather than assuming a joint
+root-n expansion at the support change.
+
+```lean
+theorem width_collar {a M B ρ b c q δ b₂ c₂ : ℝ}
+    (ha : 0<a) (hM : 0<M) (hB : 0<B)
+    (hρ : 0<ρ) (hρ1 : ρ≤1) (hρgap : 6<ρ*(6+sp (-6)))
+    (hq : 1<q) (hb : 0<b) (hbc : b*q≤c) (hc : c<1-δ)
+    (hb₂ : 0<b₂) (hbc₂ : b₂*q≤c₂) (hc₂ : c₂<2/(1+2*δ))
+    (hBmark : ρ*B≤b*a) (hBcount : (3/2)*B≤b₂*a)
+    (s : IIDSample P (expMeasure a)) {n : ℕ} (hn : 0<n) :
+    P {ω | ∃ A x w : ℝ, 0<A ∧ A≤B ∧ 0<w ∧ M/(n:ℝ)≤w ∧ a*w≤δ ∧
+      0≤edge (fun i : Fin n ↦ s.obs i ω) A x w} ≤
+    ENNReal.ofReal ((1/(1-δ-c)^2)/(a*M)*(1-q⁻¹)⁻¹) +
+    ENNReal.ofReal ((2/(2/(1+2*δ)-c₂)^2)/(a*M)*(1-q⁻¹)⁻¹)
+```
+
+```lean
+theorem endpoint_collar {a M B R : ℝ} (ha : 0<a) (hB : 0<B)
+    (hM : 0<M) (hR : 0<R) (hRM : 3*B*M≤a*R/4)
+    (s : IIDSample P (expMeasure a)) {n : ℕ} (hn : 0<n)
+    (hnR : a*R≤(n:ℝ)) :
+    P {ω | ∃ A b w : ℝ,0<A ∧ A≤B ∧ 0<w ∧ (n:ℝ)*w≤M ∧
+      0≤edge (fun i : Fin n ↦ s.obs i ω) A b w ∧ 2*R<(n:ℝ)*b} ≤
+      ENNReal.ofReal (16/(a*R))
+```
+
+```lean
+theorem profile_rate {n : ℕ} (hn : 0<n) (d : Fin n→ℝ)
+    {A b w : ℝ} (hA : 0<A) (hw : 0<w)
+    (hmax : IsMaxOn (fun x : ℝ ↦ (n:ℝ)*log x-x*(∑ i,d i)+edge d x b w)
+      (Ioi 0) A)
+    (hedge : 0≤edge d A b w) :
+    A*(∑ i,d i)=n+A*((n:ℝ)*b-w*∑ i,sp ((b-d i)/w)) ∧
+    0≤A*(∑ i,d i)-(n:ℝ) ∧
+    A*(∑ i,d i)-(n:ℝ)≤A*((n:ℝ)*b)
+```
+
+The bulk information in log-tail shape (A) is (1/A²), equivalently
+one in log (A). The Poisson contact law at scale (n) has intensity
+(A\,dz) on nonnegative marks. Disc2BurrParetoWidth.softplus_laplace
+gives the fixed-width Laplace functional from the earlier pass.
+
+**Unfinished obligations:** ordinary global collar entry for the
+all-free completed Burr optimizer (including the competing Weibull
+escape, narrow support and unbounded location/shape), the sharp-width
+boundary and joint bulk/edge process convergence on the localized
+domain, and existence/uniqueness or a justified set-valued selection
+of the limiting two-coordinate PPP optimizer. In particular,
+pointwise Laplace convergence does not imply the uniform/canonical
+path convergence needed by RateupWindowArgmax. The positive-width
+edge criterion is not jointly concave in endpoint and width, so
+RateupArgmaxUnique cannot be applied merely from the strict concavity
+of the fixed-width endpoint profile. No theorem assuming those
+unproved global obligations is counted as a row closure.
+
+### Updated ledger
+
+| family | regime | point | status | theorem |
+|---|---|---|---|---|
+| bbinom | alpha | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | alpha+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| bbinom | beta+size | size=1 (design stratum) | lean | first-pass Disc2 Bernoulli held theorem |
+| hyper | all free | binomial large population face | lean | first-pass Disc2 hyper recovery and argmax |
+| hyper | m | binomial large population face | lean | first-pass Disc2 hyper marked margin correction |
+| trgamma | scale | fixed-endpoint power face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=false) |
+| invtrgamma | scale | fixed-endpoint Pareto face [atlas limit 1] | lean | Disc2WidthRounding.physical_global_limit, actual_argmax_law (inverse=true) |
+| bnbinom | all free | size=beta | lean | Disc2BNBinomLimit.quotient_limit (held=false) |
+| bnbinom | alpha | size=beta | lean | Disc2BNBinomLimit.quotient_limit (held=true) |
+| bnbinom | all free | pois [atlas limit 2] | lean | Disc2BNBinomPoissonFit.mle_limit, first_ratio_limit |
+| hyper | all free | Poisson jointly growing designs | lean | Disc2HyperPoissonLimit.mle_limit |
+| nhyper | all free | shifted negative-binomial large population face | lean | Disc2NegHyperFree.allfree_irrational_limit, allfree_rational_limit |
+| nhyper | r | shifted negative-binomial large population face | lean | Disc2NegHyperFit.irrational_mle_limit, rational_mle_limit |
+| bbinom | all free | Poisson growing-size corner | lean | Disc2BBinomPoissonLimit.mle_limit, reported_limit (MLE law; LR pending) |
+| burr | all free | pareto [atlas limit 4] | open | Disc2BurrMixedRate.width_collar, endpoint_collar, profile_rate; global collar and PPP argmax outstanding |
+
+Two additional MLE rows close in this continuation: fifteen lean and
+one open. No coverage edit is made here.
+
+### Lean checks
+
+Successful standalone checks of the final principal modules:
+
+| module | wall s | peak RSS KiB |
+|---|---:|---:|
+| Disc2HyperPoissonLimit | 5.73 | 2259524 |
+| Disc2BBinomPoissonLimit (including reported_limit) | 5.91 | 2345516 |
+| Disc2BurrMixedRate | 3.78 | 2160116 |
+
+All thirteen new modules were checked during development and imported
+for the final aggregate build. Final `lake build Asymptotics`:
+**success (11760 jobs)**, exit 0, wall 16.76 s, peak RSS 1957068 KiB.
+The umbrella was restored and
+`git diff --exit-code dev/lean/Asymptotics.lean` passed. The final
+axiom prints have only propext, Classical.choice and Quot.sound;
+no sorryAx. No forbidden declarations in any new module. No commits,
+board, coverage, vendor or existence-library edits were made.
