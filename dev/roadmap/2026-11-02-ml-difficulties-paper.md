@@ -5,16 +5,22 @@ style of Statistical Science, not a theorem paper.
 
 ## Outline (refreshed 2026-12-06)
 
-One object runs through the paper: the closure of the model (faces, limit
-models, collapse points). Three questions are asked of it in turn: what the
-likelihood does on *this* sample, what the MLE does as $n\to\infty$ with the
-truth anywhere in the closure, and what can honestly be reported. The library
-is the evidence; each claim names its grade (Lean, written proof, certified
-computation, simulation).
+Scope (Jonas, 2026-12-06): an **existence paper**, about what the likelihood
+does on a given sample, with a practical and computational side: what fitting
+software usually does, and how a failure to converge can and cannot be read.
+Asymptotics stay out of the main line; a short section on what an escape means
+statistically is fine. Further papers (a regularity census, "everything is
+LAN"; the binomial peaks note; inference near faces) may follow later.
 
-1. **Introduction.** Solid ML: every fit ends in one of a fixed set of
-   outcomes. The thesis: compactify the model and classify where the supremum
-   goes, family by family; certify the answer or name the limit.
+One object runs through the paper: the closure of the model (faces, limit
+models, collapse points). The library is the evidence; each claim names its
+grade (Lean, written proof, certified computation, simulation).
+
+1. **Introduction.** A practitioner fits a gamma, a Student t or a beta-binomial
+   and gets an error, a warning, a huge coefficient or a clean answer. Which of
+   these is right? Solid ML: every fit ends in one of a fixed set of outcomes,
+   with a proof or a flag. The thesis: compactify the model and classify where
+   the supremum goes, family by family.
 2. **The closure and the outcome set.** Exponential-family baseline
    (Barndorff-Nielsen; Geyer; Csiszár and Matúš). The atlas definition: the
    upper semicontinuous envelope on a compactification. Outcomes: attained
@@ -28,41 +34,53 @@ computation, simulation).
    limit); corners decided at second order (the BB Poisson corner, GB2's
    lognormal corner); collapse at atoms and ties (Cauchy $2k<n$, NIG at mass
    $1/3$); integer parameters (hypergeometric, beta-binomial size);
-   multimodality and exact ties. Material: the sections below,
-   `dev/research/ml-behaviour.tex`, `dev/research/failure-gallery.tex`.
-4. **From analysis to a fitter.** Certificates (exact and outward-rounded
-   comparisons, root inclusion in seam coordinates, integer searches with tail
-   bounds), the outcome type, the strict test layer and independent replay.
-   Case studies: the Student fitter recommending "use the normal" because its
-   df grid stopped at 1000 (88 wrong recommendations and 362 numerical stops
-   in a 454-call replay, all fixed by working in $\tau=1/\nu$; TASK-629/630);
-   the certified hypergeometric search (TASK-606). The wrong answers of the
-   legacy fitters as motivation.
-5. **What an outcome means: asymptotics on the closure.** Interior regular
-   limits; the escape probability $1/2$ at the NB Poisson face (so "use
-   mlpois" is not evidence for Poisson); the Student face; endpoint regimes
-   by edge exponent (Smith); the NIG cusp; the stratified argmax theorem as
-   the common statement ([note](../research/stratified-argmax/2026-12-06-stratified-argmax.md)).
-   Coverage map totals and what stays open
-   ([coverage map](../research/asymptotics-coverage/README.md)). A handful of
-   results that tell the story, not the 1049-row table.
-6. **Consequences for inference** (short, forward-looking). Wald fails near
-   faces; uniform coverage is decided by drifting-parameter limits per face;
-   likelihood-ratio regions should be allowed to contain the limit model;
-   percentile intervals at fitted endpoints have zero coverage (TASK-269)
-   ([inference note](2026-12-01-inference-beyond-asymptotics.md)).
+   multimodality and exact ties (one-observation paralogistic). Material: the
+   sections below, `dev/research/ml-behaviour.tex`,
+   `dev/research/failure-gallery.tex`, `dev/research/showcase.md`.
+4. **What software usually does, and how to read its failures.** The
+   practical core.
+   - Standard practice: a generic optimizer (`optim`, `nlminb`, L-BFGS-B) from
+     moment or heuristic starts, in R `MASS::fitdistr` and `fitdistrplus`, in
+     Python `scipy.stats.<dist>.fit`. Convergence codes certify a stopping
+     rule, not a maximum, and not existence.
+   - Reading a failure: non-convergence or a runaway coefficient is often an
+     *escape* (the MLE does not exist; the sample is better fitted by a limit
+     model), sometimes collapse (unbounded likelihood), sometimes genuinely
+     numerical. A converged answer can be a local maximum, a point on a ridge,
+     or an iterate parked near a face. The atlas turns each into a checkable
+     sample statistic (the seam slope; the collapse condition).
+   - Evidence: the legacy univariateML audit (533 silent failures in 51 of 99
+     families, [fit audit](../research/evaluations/2026-11-07-fit-audit.md));
+     a new head-to-head study of `fitdistrplus`, `MASS::fitdistr` and SciPy
+     on samples drawn near faces and at collapse configurations, classifying
+     each output as correct, silent wrong, flagged, or error, against the
+     certified answer (to be run).
+5. **Certified fitting.** Certificates (exact and outward-rounded comparisons,
+   root inclusion in seam coordinates, integer searches with tail bounds),
+   the outcome type, the strict test layer and independent replay. Case
+   studies: the Student fitter recommending "use the normal" because its df
+   grid stopped at 1000 (88 wrong recommendations and 362 numerical stops in a
+   454-call replay, fixed by working in $\tau=1/\nu$; TASK-629/630); the
+   certified hypergeometric search (TASK-606). Cost: timings against the
+   generic route.
+6. **What an escape means statistically** (short). With the truth on a face
+   the MLE escapes with positive probability, $1/2$ at the NB Poisson face, so
+   an escape is not evidence for the limit model; with interior truth the
+   escape probability vanishes, at a rate set by the seam slope. Consistency
+   on the closure. Pointers to the asymptotics material
+   ([coverage map](../research/asymptotics-coverage/README.md),
+   [stratified argmax note](../research/stratified-argmax/2026-12-06-stratified-argmax.md),
+   [inference note](2026-12-01-inference-beyond-asymptotics.md)).
 7. **Open problems.** No general existence theorem outside exponential
-   families; joint uniqueness unknown for most families; the hard asymptotic
-   rows (unit-edge free exponent, NIG faces, GB2 soft wall); certificate
-   budgets.
+   families; joint uniqueness unknown for most families; certificate budgets
+   (the hypergeometric Poisson stops).
 8. **Appendix: the catalogue.** One row per family: outcome types, limit
-   models, certificate status, asymptotic type. Generated from the atlas and
-   the coverage map.
+   models, detector statistics, certificate status. Generated from the atlas.
 
-Questions for Jonas: one paper or two (the asymptotics could become a
-separate theory paper, though the stratified note judges its abstract theorem
-known results in new form); how much Lean appears in the text (proposal:
-grades in the catalogue, a short appendix on the formalization); venue.
+Questions for Jonas: how much Lean appears in the text (proposal: grades in
+the catalogue, a short appendix on the formalization); which packages and
+which families the comparison study covers; venue.
+
 
 ## Thesis
 
