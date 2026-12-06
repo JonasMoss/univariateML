@@ -347,6 +347,16 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.Rate2EdgeBalance
+public import Asymptotics.Families.Rate2IndependentEdges
+public import Asymptotics.Families.Rate2MovingTail
+public import Asymptotics.Families.Rate2PhysicalTail
+public import Asymptotics.Families.Rate2SgedSymmetric
+public import Asymptotics.Families.Rate2TukeyContactPole
+public import Asymptotics.Families.Rate2TukeySignedResidual
+public import Asymptotics.Families.Rate2UniformCounts
+public import Asymptotics.Families.Rate2UniformHard
+public import Asymptotics.Families.Rate2UniformTailProbability
 public import Asymptotics.Families.Supp3BhattFourthC1
 public import Asymptotics.Families.Supp3STSymmetric
 public import Asymptotics.Families.NIGSecondIGTrace
