@@ -1,0 +1,1469 @@
+[
+  {
+    "id": "held-00",
+    "histogram": {
+      "3": 3,
+      "4": 2,
+      "2": 2
+    },
+    "held": {
+      "N": 7
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      4,
+      7,
+      5
+    ],
+    "loglik": -8.076193598907631,
+    "model": "-",
+    "work": 52,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        4,
+        7,
+        5
+      ],
+      [
+        5,
+        7,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "held-01",
+    "histogram": {
+      "4": 3,
+      "5": 4
+    },
+    "held": {
+      "N": 9
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      9,
+      8
+    ],
+    "loglik": -5.007080859571672,
+    "model": "-",
+    "work": 84,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        5,
+        9,
+        8
+      ],
+      [
+        8,
+        9,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "held-02",
+    "histogram": {
+      "6": 3,
+      "7": 3,
+      "8": 1
+    },
+    "held": {
+      "N": 16
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      8,
+      16,
+      14
+    ],
+    "loglik": -7.706974908694491,
+    "model": "-",
+    "work": 418,
+    "mean_probe_ms": 0.267,
+    "winners": [
+      [
+        8,
+        16,
+        14
+      ],
+      [
+        14,
+        16,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "held-03",
+    "histogram": {
+      "6": 2,
+      "7": 2,
+      "8": 3
+    },
+    "held": {
+      "N": 13
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      9,
+      13,
+      10
+    ],
+    "loglik": -8.823730339207517,
+    "model": "-",
+    "work": 167,
+    "mean_probe_ms": 0.233,
+    "winners": [
+      [
+        9,
+        13,
+        10
+      ],
+      [
+        10,
+        13,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "held-04",
+    "histogram": {
+      "1": 2,
+      "0": 2,
+      "2": 3
+    },
+    "held": {
+      "N": 10
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      10,
+      4
+    ],
+    "loglik": -8.581731712553804,
+    "model": "-",
+    "work": 199,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        3,
+        10,
+        4
+      ],
+      [
+        4,
+        10,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-05",
+    "histogram": {
+      "6": 1,
+      "8": 3,
+      "7": 3
+    },
+    "held": {
+      "N": 14
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      10,
+      14,
+      10
+    ],
+    "loglik": -7.697551735788141,
+    "model": "-",
+    "work": 270,
+    "mean_probe_ms": 0.1,
+    "winners": [
+      [
+        10,
+        14,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "held-06",
+    "histogram": {
+      "3": 4,
+      "2": 3
+    },
+    "held": {
+      "N": 10
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      10,
+      9
+    ],
+    "loglik": -5.038618188732736,
+    "model": "-",
+    "work": 156,
+    "mean_probe_ms": 0.2,
+    "winners": [
+      [
+        3,
+        10,
+        9
+      ],
+      [
+        9,
+        10,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-07",
+    "histogram": {
+      "3": 3,
+      "2": 4
+    },
+    "held": {
+      "N": 13
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      13,
+      11
+    ],
+    "loglik": -5.472184790867561,
+    "model": "-",
+    "work": 239,
+    "mean_probe_ms": 0.1,
+    "winners": [
+      [
+        3,
+        13,
+        11
+      ],
+      [
+        11,
+        13,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-08",
+    "histogram": {
+      "5": 2,
+      "8": 1,
+      "7": 3,
+      "6": 1
+    },
+    "held": {
+      "N": 15
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      9,
+      15,
+      11
+    ],
+    "loglik": -10.569563601793922,
+    "model": "-",
+    "work": 407,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        9,
+        15,
+        11
+      ],
+      [
+        11,
+        15,
+        9
+      ]
+    ]
+  },
+  {
+    "id": "held-09",
+    "histogram": {
+      "3": 2,
+      "2": 1,
+      "1": 4
+    },
+    "held": {
+      "N": 8
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      8,
+      5
+    ],
+    "loglik": -9.338893463086954,
+    "model": "-",
+    "work": 101,
+    "mean_probe_ms": 0.2,
+    "winners": [
+      [
+        3,
+        8,
+        5
+      ],
+      [
+        5,
+        8,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-10",
+    "histogram": {
+      "8": 2,
+      "9": 4,
+      "10": 1
+    },
+    "held": {
+      "N": 14
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      11,
+      14,
+      11
+    ],
+    "loglik": -7.147896668587224,
+    "model": "-",
+    "work": 152,
+    "mean_probe_ms": 0.1,
+    "winners": [
+      [
+        11,
+        14,
+        11
+      ]
+    ]
+  },
+  {
+    "id": "held-11",
+    "histogram": {
+      "3": 2,
+      "1": 2,
+      "0": 2,
+      "2": 1
+    },
+    "held": {
+      "N": 16
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      16,
+      5
+    ],
+    "loglik": -11.5578655826728,
+    "model": "-",
+    "work": 598,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        5,
+        16,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "held-12",
+    "histogram": {
+      "3": 2,
+      "2": 4,
+      "1": 1
+    },
+    "held": {
+      "N": 7
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      7,
+      5
+    ],
+    "loglik": -6.68989923778774,
+    "model": "-",
+    "work": 89,
+    "mean_probe_ms": 0.167,
+    "winners": [
+      [
+        3,
+        7,
+        5
+      ],
+      [
+        5,
+        7,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-13",
+    "histogram": {
+      "1": 3,
+      "3": 3,
+      "2": 1
+    },
+    "held": {
+      "N": 9
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      9,
+      6
+    ],
+    "loglik": -9.550743007782408,
+    "model": "-",
+    "work": 210,
+    "mean_probe_ms": 0.2,
+    "winners": [
+      [
+        3,
+        9,
+        6
+      ],
+      [
+        6,
+        9,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-14",
+    "histogram": {
+      "2": 4,
+      "1": 2,
+      "3": 1
+    },
+    "held": {
+      "N": 11
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      11,
+      7
+    ],
+    "loglik": -6.98766382387466,
+    "model": "-",
+    "work": 244,
+    "mean_probe_ms": 0.1,
+    "winners": [
+      [
+        3,
+        11,
+        7
+      ],
+      [
+        7,
+        11,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-15",
+    "histogram": {
+      "2": 3,
+      "3": 3,
+      "1": 1
+    },
+    "held": {
+      "N": 13
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      13,
+      10
+    ],
+    "loglik": -7.112445730415384,
+    "model": "-",
+    "work": 344,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        3,
+        13,
+        10
+      ],
+      [
+        10,
+        13,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-16",
+    "histogram": {
+      "6": 1,
+      "5": 2,
+      "3": 2,
+      "4": 2
+    },
+    "held": {
+      "N": 12
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      7,
+      12,
+      7
+    ],
+    "loglik": -10.426928362962684,
+    "model": "-",
+    "work": 222,
+    "mean_probe_ms": 0.0,
+    "winners": [
+      [
+        7,
+        12,
+        7
+      ]
+    ]
+  },
+  {
+    "id": "held-17",
+    "histogram": {
+      "1": 2,
+      "2": 3,
+      "4": 1,
+      "3": 1
+    },
+    "held": {
+      "N": 16
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      16,
+      7
+    ],
+    "loglik": -9.792582161488236,
+    "model": "-",
+    "work": 549,
+    "mean_probe_ms": 0.067,
+    "winners": [
+      [
+        5,
+        16,
+        7
+      ],
+      [
+        7,
+        16,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "held-18",
+    "histogram": {
+      "4": 4,
+      "5": 2,
+      "3": 1
+    },
+    "held": {
+      "N": 13
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      13,
+      11
+    ],
+    "loglik": -6.774449857026944,
+    "model": "-",
+    "work": 328,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        5,
+        13,
+        11
+      ],
+      [
+        11,
+        13,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "held-19",
+    "histogram": {
+      "8": 2,
+      "7": 5
+    },
+    "held": {
+      "N": 15
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      8,
+      15,
+      14
+    ],
+    "loglik": -4.6673234012056675,
+    "model": "-",
+    "work": 264,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        8,
+        15,
+        14
+      ],
+      [
+        14,
+        15,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "held-20",
+    "histogram": {
+      "2": 2,
+      "3": 1,
+      "1": 3,
+      "0": 1
+    },
+    "held": {
+      "N": 16
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      4,
+      16,
+      6
+    ],
+    "loglik": -9.133538545455018,
+    "model": "-",
+    "work": 598,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        4,
+        16,
+        6
+      ],
+      [
+        6,
+        16,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "held-21",
+    "histogram": {
+      "2": 4,
+      "3": 2,
+      "1": 1
+    },
+    "held": {
+      "N": 11
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      3,
+      11,
+      8
+    ],
+    "loglik": -6.789593910112565,
+    "model": "-",
+    "work": 244,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        3,
+        11,
+        8
+      ],
+      [
+        8,
+        11,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "held-22",
+    "histogram": {
+      "4": 2,
+      "3": 3,
+      "2": 2
+    },
+    "held": {
+      "N": 14
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      4,
+      14,
+      11
+    ],
+    "loglik": -7.937533910778263,
+    "model": "-",
+    "work": 395,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        4,
+        14,
+        11
+      ],
+      [
+        11,
+        14,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "held-23",
+    "histogram": {
+      "4": 3,
+      "3": 3,
+      "5": 1
+    },
+    "held": {
+      "N": 9
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      9,
+      7
+    ],
+    "loglik": -7.397921000320604,
+    "model": "-",
+    "work": 122,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        5,
+        9,
+        7
+      ],
+      [
+        7,
+        9,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "population-0",
+    "histogram": {
+      "0": 1,
+      "1": 1
+    },
+    "held": {
+      "m": 2,
+      "k": 2
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      8,
+      2
+    ],
+    "loglik": -1.4714521694601967,
+    "model": "-",
+    "work": 8,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        2,
+        8,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "population-1",
+    "histogram": {
+      "5": 1
+    },
+    "held": {
+      "m": 10,
+      "k": 10
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      10,
+      19,
+      10
+    ],
+    "loglik": -1.067933139579608,
+    "model": "-",
+    "work": 8,
+    "mean_probe_ms": 0.033,
+    "winners": [
+      [
+        10,
+        19,
+        10
+      ],
+      [
+        10,
+        20,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "population-2",
+    "histogram": {
+      "0": 1,
+      "1": 1,
+      "2": 1
+    },
+    "held": {
+      "m": 5,
+      "k": 3
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      5,
+      15,
+      3
+    ],
+    "loglik": -3.5521299258782935,
+    "model": "-",
+    "work": 9,
+    "mean_probe_ms": 0.0,
+    "winners": [
+      [
+        5,
+        15,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "free-3-1",
+    "histogram": {
+      "1": 3,
+      "2": 1
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -2.315007612992603,
+    "model": "-",
+    "work": 6301,
+    "mean_probe_ms": 0.2,
+    "excluded_designs_from": 15,
+    "exact_profiles": 741,
+    "oracle_seconds": 0.021,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-3-2",
+    "histogram": {
+      "1": 3,
+      "2": 2
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -3.413619901660713,
+    "model": "-",
+    "work": 15251,
+    "mean_probe_ms": 0.667,
+    "excluded_designs_from": 18,
+    "exact_profiles": 1504,
+    "oracle_seconds": 0.033,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-4-1",
+    "histogram": {
+      "1": 4,
+      "2": 1
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -2.7204727211007675,
+    "model": "-",
+    "work": 4640,
+    "mean_probe_ms": 0.2,
+    "excluded_designs_from": 14,
+    "exact_profiles": 573,
+    "oracle_seconds": 0.01,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-4-3",
+    "histogram": {
+      "1": 4,
+      "2": 3
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      4,
+      3
+    ],
+    "loglik": -4.852030263919617,
+    "model": "-",
+    "work": 15348,
+    "mean_probe_ms": 0.567,
+    "excluded_designs_from": 18,
+    "exact_profiles": 1511,
+    "oracle_seconds": 0.065,
+    "winners": [
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-5-2",
+    "histogram": {
+      "1": 5,
+      "2": 2
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -4.224550117877042,
+    "model": "-",
+    "work": 6546,
+    "mean_probe_ms": 0.367,
+    "excluded_designs_from": 15,
+    "exact_profiles": 759,
+    "oracle_seconds": 0.017,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-5-3",
+    "histogram": {
+      "1": 5,
+      "2": 3
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -5.323162406545152,
+    "model": "-",
+    "work": 12035,
+    "mean_probe_ms": 1.333,
+    "excluded_designs_from": 17,
+    "exact_profiles": 1223,
+    "oracle_seconds": 0.056,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-5-4",
+    "histogram": {
+      "1": 5,
+      "2": 4
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      4,
+      3
+    ],
+    "loglik": -6.238324625039508,
+    "model": "-",
+    "work": 15251,
+    "mean_probe_ms": 0.567,
+    "excluded_designs_from": 18,
+    "exact_profiles": 1495,
+    "oracle_seconds": 0.049,
+    "winners": [
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-7-2",
+    "histogram": {
+      "1": 7,
+      "2": 2
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -5.0354803340933705,
+    "model": "-",
+    "work": 4640,
+    "mean_probe_ms": 0.2,
+    "excluded_designs_from": 14,
+    "exact_profiles": 580,
+    "oracle_seconds": 0.015,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-7-3",
+    "histogram": {
+      "1": 7,
+      "2": 3
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -6.1340926227614805,
+    "model": "-",
+    "work": 8684,
+    "mean_probe_ms": 0.433,
+    "excluded_designs_from": 16,
+    "exact_profiles": 946,
+    "oracle_seconds": 0.054,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-7-4",
+    "histogram": {
+      "1": 7,
+      "2": 4
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      3,
+      2
+    ],
+    "loglik": -7.2327049114295905,
+    "model": "-",
+    "work": 12035,
+    "mean_probe_ms": 0.467,
+    "excluded_designs_from": 17,
+    "exact_profiles": 1210,
+    "oracle_seconds": 0.043,
+    "winners": [
+      [
+        2,
+        3,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-7-5",
+    "histogram": {
+      "1": 7,
+      "2": 5
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      4,
+      3
+    ],
+    "loglik": -8.317766166719343,
+    "model": "-",
+    "work": 15566,
+    "mean_probe_ms": 0.6,
+    "excluded_designs_from": 18,
+    "exact_profiles": 1525,
+    "oracle_seconds": 0.085,
+    "winners": [
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "free-7-6",
+    "histogram": {
+      "1": 7,
+      "2": 6
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      2,
+      4,
+      3
+    ],
+    "loglik": -9.010913347279288,
+    "model": "-",
+    "work": 15088,
+    "mean_probe_ms": 0.6,
+    "excluded_designs_from": 18,
+    "exact_profiles": 1478,
+    "oracle_seconds": 0.09,
+    "winners": [
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        4,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "binary-2",
+    "histogram": {
+      "0": 1,
+      "1": 1
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      1,
+      2,
+      1
+    ],
+    "loglik": -1.3862943611198906,
+    "model": "-",
+    "work": 0,
+    "mean_probe_ms": 0.067
+  },
+  {
+    "id": "binary-4",
+    "histogram": {
+      "0": 1,
+      "1": 3
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      1,
+      4,
+      3
+    ],
+    "loglik": -2.249340578475233,
+    "model": "-",
+    "work": 0,
+    "mean_probe_ms": 0.067
+  },
+  {
+    "id": "binary-100001",
+    "histogram": {
+      "0": 1,
+      "1": 100000
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      1,
+      100001,
+      100000
+    ],
+    "loglik": -12.512930464948106,
+    "model": "-",
+    "work": 0,
+    "mean_probe_ms": 2.1
+  },
+  {
+    "id": "large-2",
+    "histogram": {
+      "100000": 1,
+      "100001": 1
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      100001,
+      200002,
+      200001
+    ],
+    "loglik": -1.3862943611198906,
+    "model": "-",
+    "work": 0,
+    "mean_probe_ms": 0.033
+  },
+  {
+    "id": "held-large-2",
+    "histogram": {
+      "0": 1,
+      "1": 1
+    },
+    "held": {
+      "k": 100001
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      1,
+      200002,
+      100001
+    ],
+    "loglik": -1.3862943611198906,
+    "model": "-",
+    "work": 0,
+    "mean_probe_ms": 0.033
+  },
+  {
+    "id": "binom-4",
+    "histogram": {
+      "0": 1,
+      "1": 2,
+      "2": 1
+    },
+    "held": {},
+    "outcome": "limit",
+    "certified": true,
+    "point": null,
+    "loglik": -4.158883083359672,
+    "model": "binom",
+    "work": null,
+    "mean_probe_ms": 0.067
+  },
+  {
+    "id": "pois-6",
+    "histogram": {
+      "0": 3,
+      "5": 3
+    },
+    "held": {},
+    "outcome": "limit",
+    "certified": true,
+    "point": null,
+    "loglik": -15.61811425023381,
+    "model": "pois",
+    "work": null,
+    "mean_probe_ms": 20.267
+  },
+  {
+    "id": "held-binom-6",
+    "histogram": {
+      "0": 3,
+      "5": 3
+    },
+    "held": {
+      "k": 5
+    },
+    "outcome": "limit",
+    "certified": true,
+    "point": null,
+    "loglik": -20.79441541679836,
+    "model": "binom",
+    "work": null,
+    "mean_probe_ms": 0.033
+  },
+  {
+    "id": "fallback-2",
+    "histogram": {
+      "0": 1,
+      "100001": 1
+    },
+    "held": {},
+    "outcome": "estimate",
+    "certified": false,
+    "point": [
+      100064,
+      200144,
+      100016
+    ],
+    "loglik": -276244.95616816025,
+    "model": "-",
+    "work": 15386,
+    "mean_probe_ms": 1323.033
+  },
+  {
+    "id": "near-tie-4",
+    "histogram": {
+      "0": 1,
+      "2": 3
+    },
+    "held": {
+      "k": 3,
+      "N": 1999999999999
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      999999999999,
+      1999999999999,
+      3
+    ],
+    "loglik": -5.021929300715014,
+    "model": "-",
+    "work": 41,
+    "mean_probe_ms": 0.033
+  },
+  {
+    "id": "near-face-41116",
+    "histogram": {
+      "0": 10259,
+      "1": 20598,
+      "2": 10259
+    },
+    "held": {
+      "k": 2
+    },
+    "outcome": "estimate",
+    "certified": true,
+    "point": [
+      257,
+      514,
+      2
+    ],
+    "loglik": -42721.35549826693,
+    "model": "-",
+    "work": 82328,
+    "mean_probe_ms": 8.8,
+    "explored_gain": 2.9495281345378792e-05,
+    "former_margin": 4.272243332663167e-05
+  }
+]

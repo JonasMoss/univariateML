@@ -23,7 +23,7 @@ params:
   simulate: 10
   integer: yes
   kind: design
-  advice: Supply N to hold the population size, or set N = NULL to estimate it. A population search returns its finite prefix winner uncertified if it cannot certify the remaining tail.
+  advice: Supply N to hold the population size, or set N = NULL to estimate it. A population search may return an uncertified finite urn when the tail comparison remains open.
 - name: k
   symbol: 'n'
   role: draws
@@ -50,6 +50,22 @@ limits:
     proof: ["UnivariateML.Hypergeometric.population_zero_escape"]
     detect_proof: ["UnivariateML.Hypergeometric.population_zero_escape"]
     fixed: [k, m]
+  - model: binom
+    firmness: proved
+    when: 'One design count stays fixed while $N$ grows and the other design count divided by $N$ tends to the fitted success probability'
+    detect: The rational slice comparison proves a binomial face strictly exceeds every admissible finite urn and reaches the supremum
+    status: Limit
+    detect_firmness: proved
+    proof: ["UnivariateML.HX1Hyper.all_free_comparison"]
+    detect_proof: ["dev/research/evaluations/2026-11-30-hyper-cert-report.md#fixed-design-population-tail"]
+  - model: pois
+    firmness: proved
+    when: 'Both design counts and $N$ diverge with $Kn/N$ tending to the fitted Poisson rate'
+    detect: With all counts free, the growing corner and every retained design slice fall below the fitted Poisson height
+    status: Limit
+    detect_firmness: proved
+    proof: ["UnivariateML.HX1Hyper.all_free_comparison"]
+    detect_proof: ["dev/research/evaluations/2026-11-30-hyper-cert-report.md#poisson-corner"]
 references:
   - "Johnson, N. L., Kemp, A. W., and Kotz, S. (2005). Univariate Discrete Distributions (3rd ed.). Wiley. doi:10.1002/0471715816."
   - "Wang, W. (2015). Exact optimal confidence intervals for hypergeometric parameters. Journal of the American Statistical Association, 110(512), 1491-1499. doi:10.1080/01621459.2014.966191."
@@ -65,10 +81,11 @@ summary: The hypergeometric distribution counts marked items in sampling without
 existence:
   uniqueness: unknown
   statement: >-
-    With all three counts free, constant samples attain likelihood one.
-    No complete sample criterion for existence or uniqueness is asserted
-    for nonconstant samples. With $N$ held, every feasible sample has a
-    finite maximum, although distinct count vectors may tie. With $K$
+    With all three counts free, constants attain likelihood one and
+    mixed binary samples attain on two count-ratio relations.
+    A finite comparison procedure determines the maximizing set for every
+    other sample on the unrestricted integer model. With $N$ held, every
+    feasible sample has a finite maximum, and distinct count vectors may tie. With $K$
     and $n$ held positive and only $N$ free, a finite maximum exists
     exactly when some observation is positive. With either held count
     zero, compatible all-zero data leave $N$ unidentified. With only
@@ -80,9 +97,9 @@ existence:
     $K,n$ held, the adjacent-population likelihood ratio is eventually
     below one if the empirical mean is positive. For all-zero data the
     likelihood instead increases strictly to one. Joint population
-    searches use the explicit binomial and Poisson tail bounds below.
-    Those bounds establish attainment above the faces, conditional on
-    the comparisons, but do not establish uniqueness or classify face ties.
+    searches use binomial and Poisson tail bounds to reduce the comparison
+    to finitely many design slices. The fitter certifies the comparison
+    when it closes within the work limit.
 classification: classical
 classification_reason: A standard model for success counts in finite-population sampling without replacement.
 aliases: []
@@ -97,8 +114,8 @@ fit:
   method: integer-search
   certified: partial
   note: 'hyper/README.md, Details; hyper/mle.hpp (public fitter and held overloads); hyper/test.cpp: Supported one-coordinate
-    integer fits are unimodal; joint designs use exhaustive searches with tail bounds, otherwise returning the best evaluated finite profile uncertified. Likelihood comparisons
-    retain floating-point tie tolerances.'
+    integer fits use exact signs or enclosures; joint fits compare a finite
+    profile grid with the relevant faces. A strict refutation survives an unfinished search.'
 areas:
 - sampling and quality control
 ---
@@ -125,11 +142,10 @@ count by finite enumeration. Holding only the draw count, or only the
 composition, requires a population search with a binomial limiting model.
 When all counts are free, Poisson limits must also be compared. The
 [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-binomial.md)
-and the bounds below explain these distinctions. A finite candidate that
-strictly exceeds all relevant limiting suprema permits an exhaustive
-search with a finite cutoff. Failure to find such a candidate does not
-prove that no finite maximum exists. Constant samples attain likelihood
-one when all counts are free, but need not identify a unique count vector.
+and the bounds below explain these distinctions. The exact grid-and-residue procedure classifies the unrestricted integer
+model, including finite ties and escapes. The bounded fitter implements
+the comparisons described below.
+[Lean all-free comparison](../../../../../dev/lean/UnivariateML/Family/HX1Hyper.lean)
 
 ## R notes
 
@@ -141,37 +157,34 @@ coefficients, including designs; a one-coordinate fit has one degree of
 freedom and a fully specified fit has zero. The reference receives
 `n = N - m`, which is not a separate coefficient.
 
-One-coordinate fits return the smaller count for adjacent ties. A tie is
-certified when the product of the adjacent likelihood ratios is exactly one
-after bounded integer cancellation. An overlap without this identity leaves
-cardinality unresolved.
-For a flat count range, the fit returns its lower endpoint and records the range.
-Joint grids resolve numerical ties as described below, but the outcome is
-flagged not unique where an exact tie is proved: the likelihood is symmetric
-in $(m,k)$, so a returned $m\ne k$ ties with $(k,m)$; a constant sample
-ties $(c,c,c)$ with $(N,N,c)$; with one draw only the success ratio $m/N$ enters.
-All counts must be
-below $2^{53}$, the exact whole-number range in double precision. With all observations zero, holding either design count at $2^{53}-1$ forces the same population and the other design count zero, giving a unique atom.
+One-coordinate fits return the smaller count for an exact adjacent tie
+and the lower endpoint of a flat count range. Certified finite joint
+comparisons select the first maximizer lexicographically in `(m, N, k)`.
+The typed set contains all certified co-winners, including both label
+orientations. For mixed binary data with empirical success fraction `a/d`
+in lowest terms the all-free set consists of `(1, jd, ja)` and
+`(ja, jd, 1)`. With one draw held, the returned population on the
+count-ratio relation is the sample size.
+All counts must be below $2^{53}$, the exact whole-number range in double
+precision. The support check uses integer counts and stops if the smallest
+compatible population exceeds that range. With all observations zero,
+holding either design count at $2^{53}-1$ forces the same population and
+the other design count zero, giving a unique atom.
 To hold the failure count instead of the success count, fit `k - x`
 with `m` set to the known failure count. For the growing-population
 binomial limit use `mlbinom(x, size = k)`; fully free designs may also
-approach `mlpois`. Unresolved face comparisons stop without an estimate.
+approach `mlpois`. A proved winning face gives the corresponding model
+recommendation.
 
 ## Decision history
 
 ### Integer grids and population certificates (2026-11-01)
 
-Finite-grid fits use long-double sums of log-gamma differences. Hyper with
-only `N` held searches `m >= max(x)` and `max(x) <= k <= N-m+min(x)`.
-The grid bounds are exactly the common-support constraints; finiteness
-proves attainment.
-Two passes find the maximum then the lexicographically smallest coefficient
-vector within 64 double-precision ulps relative to the likelihood magnitude.
-These are numerical comparisons, not exact ordering certificates. A total
-budget of 10^7 candidate likelihood evaluations includes both passes;
-exceeding it, the exact-integer range, or encountering a nonfinite likelihood
-stops with numerical failure, without returning a partial maximum.
-
+With `N` held, the feasible ordered grid has `m >= max(x)` and
+`max(x) <= k <= N-m+min(x)`. Symmetry lets the fitter use one orientation
+and restore its swap. A nonflat composition slice has at most two
+adjacent winners. Grid heights use ordinary likelihoods. A near-full
+design can be evaluated using the shorter product for the omitted draws.
 
 ### Growing-population bound (2026-11-01)
 
@@ -189,43 +202,11 @@ an eventual cutoff: enumerate every feasible smaller population and stop
 when this upper bound is strictly below that candidate. For `k=0` the
 model is the zero point mass; the symmetric statement holds for `m=0`.
 
-The fitter profiles composition at each integer population, initially over
-256 feasible populations. If it finds a value above the face by more than
-`1e-9*(1+abs(face))`, it computes a cutoff from the bound and exhaustively
-checks all populations below it, subject to the 10^7 evaluation budget.
-It requires the tail upper bound to be below the candidate by that margin.
-These floating-point margins are a practical comparison policy, not a
-proved rounding enclosure; the profile searches also use numerical signs.
-If exploration finds no strict improvement, or a face matches within the margin, the best finite profile is returned with `certified = FALSE`; neither comparison proves a global maximum or escape.
-The fully free case additionally permits growing binomial sizes and the
-Poisson face; this correction is not uniform in the free size. A separate
-exact-arithmetic envelope covering that region is derived in the
-[fully free evaluation](../../../../../dev/research/evaluations/2026-11-01-hyper-free-report.md).
-
-For a nonconstant sample, let `X=max(x)`, `T=sum(x)`, and `Q` be its
-maximised Poisson log likelihood. If `m,k >= S > X` and `N >= N0 > X`,
-the joint profile is at most
-`Q + T*(-2*log(1-X/S) - log(1-X/N0))`. For a fixed smaller
-size `s=min(m,k)`, the earlier bound applies with binomial face `B_s`:
-`B_s - h*c_N(s)`. Furthermore, for `s > X`,
-`B_s <= Q - T*log(1-X/s)`. These inequalities hold in exact arithmetic;
-they supply a finite tail cutoff whenever a finite candidate is strictly
-above every binomial face and the Poisson face.
-
-For a nonconstant sample the fully free search profiles the larger size at
-128 populations for each of 16 consecutive smaller sizes starting at `X`.
-If the best candidate exceeds the faces, it chooses `S` and `N0` from the
-Poisson envelope, compares all binomial faces below `S`, and enumerates
-each remaining population below its fixed-size bound. It also enumerates
-the part with smaller size at least `S` and population below `N0`.
-Each fixed-size profile uses the one-coordinate composition search. The
-bound `-c_N(s) <= s*(s-1)/(2*(N-s+1))` gives a conservative population
-cutoff. Constant samples attain likelihood one. The same 10^7 work budget
-counts profile search and binomial-face evaluations, including exploration; a preflight or
-runtime certificate budget returns the best finite profile uncertified. A count representation or nonfinite failure without a finite candidate stops. A guard limits `X` and `S` to 100,000. If an explored face is
-at least as good as the candidate, the search returns its finite winner uncertified; this does not establish the global supremum. The `1e-9*(1+abs(face))` comparison margin
-is a numerical policy, not an outward-rounded error bound. Profile signs,
-face likelihoods and cutoff arithmetic also use floating-point operations.
+With both design counts free and at least `S > max(x)`, the uniform
+Poisson envelope is `Q - 3*sum(x)*log(1-max(x)/S)`, where `Q` is the
+fitted Poisson log likelihood. The same bound covers binomial faces of
+size at least `S`.
+[Envelope derivation](../../../../../dev/research/evaluations/2026-11-01-hyper-free-report.md#uniform-poisson-envelope)
 
 For an interior face probability `p=mean(x)/k`, the first-order coefficient
 in `t=1/N` at the face is one half of the sum over observations of
@@ -233,9 +214,40 @@ in `t=1/N` at the face is one half of the sum over observations of
 Its sign diagnoses the local direction at the face; it is not a global
 search certificate. The symmetric formula applies with `m` held.
 
+### Exact likelihood comparisons (2026-11-30)
+
+The fitter profiles composition with the unimodal adjacent ratio.
+It brackets log likelihoods and uses exact cross-products for overlapping
+rational comparisons, including ties across different design orbits.
+The closed-form fitted Poisson log likelihood is enclosed directly.
+
+A fixed-size population slice uses the first-order coefficient above
+and an explicit quadratic upper remainder. When the held-design slope
+enclosure contains zero, the exploratory search looks for a finite point
+above the face before the certificate starts the population scan.
+The all-free comparison also
+uses the signed growing-corner expansion at or above Poisson dispersion.
+At exact equidispersion the normalized quadratic term is stationary at
+the fitted Poisson rate. The fitter preflights the population work for the
+last retained slice before starting an equidispersed Poisson comparison.
+Constant, saturated two-cell and exactly binomial histograms have
+direct certificates.
+
+The certificate has a separate limit of `10^7` factor, profile and
+integer-multiplication work units, with no fixed 100,000 observation or
+design cutoff. The exploratory search supplies an uncertified result when
+the comparison or its complete set exceeds the available work or
+representation. A strictly better urn proved during the scan can replace
+the exploratory choice. The large-count search can instead seed an
+unvisited design when the certificate has excluded its first choice.
+[Proofs and replay](../../../../../dev/research/evaluations/2026-11-30-hyper-cert-report.md)
+
 ## Stop details
 
-Unresolved face comparisons retain the fitted Poisson or binomial face and the best finite witness, with no finite global upper bound claimed.
+Certified escapes carry the named face and its fitted coefficients. If the
+certificate proves that the exploratory urn loses to a reachable face
+before resolving the global comparison, the stop carries both the face
+and the rejected urn. The global likelihood upper bound remains infinite.
 
 ### Extreme d/p/q arithmetic
 

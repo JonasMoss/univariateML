@@ -113,21 +113,25 @@ test_that("free draws match the reference finite grid", {
 
 test_that("fully free hyper fits and reports boundary outcomes", {
   expect_no_warning(f <- mlhyper(c(2,2,2,3,3,3), N=NULL, k=NULL, m=NULL))
-  expect_identical(attr(f, "unique"), NA)
-  expect_null(attr(f, "maximizer_set"))
-  witnesses <- attr(f, "candidates")
+  expect_identical(attr(f, "unique"), FALSE)
+  expect_false(is.null(attr(f, "maximizer_set")))
+  witnesses <- attr(f, "maximizers")
   expect_equal(nrow(witnesses), 2L)
   expect_equal(witnesses$m, rev(witnesses$k))
   expect_equal(witnesses$N, rep(f[["N"]], 2))
-  expect_match(attr(f, "outcome_message"), "symmetric")
-  expect_output(print(f), "Uniqueness is undetermined")
-  expect_output(summary(f), "Uniqueness is undetermined")
+  expect_match(attr(f, "outcome_message"), "Maximum is not unique")
+  expect_output(print(f), "Maximum is not unique")
+  expect_output(summary(f), "Maximum is not unique")
   expect_equal(as.numeric(logLik(f)), 6*log(.5), tolerance=1e-9)
   expect_length(attr(f, "fixed"), 0)
-  expect_identical(attr(mlhyper(c(0,1),N=NULL,k=NULL,m=NULL), "certified"), FALSE)
-  expect_identical(attr(mlhyper(c(0,0,0,5,5,5),N=NULL,k=NULL,m=NULL), "certified"), FALSE)
+  b <- mlhyper(c(0,1),N=NULL,k=NULL,m=NULL)
+  expect_true(attr(b, "certified"))
+  expect_false(attr(b, "unique"))
+  expect_equal(vapply(attr(b, "maximizer_set")$pieces, function(p) p$form, ""),
+               rep("count_ratio", 2))
+  expect_error(mlhyper(c(0,0,0,5,5,5),N=NULL,k=NULL,m=NULL), "Use mlpois")
   expect_identical(attr(mlhyper(c(0,100001),N=NULL,k=NULL,m=NULL), "certified"), FALSE)
-  expect_identical(attr(mlhyper(c(8,8,9,9),N=NULL,k=NULL,m=NULL), "certified"), FALSE)
+  expect_true(attr(mlhyper(c(8,8,9,9),N=NULL,k=NULL,m=NULL), "certified"))
 })
 
 test_that("fully free seeded fits agree with independent population grids", {
@@ -161,9 +165,8 @@ test_that("fully free seeded fits agree with independent population grids", {
     expect_equal(as.numeric(logLik(f)),best,tolerance=1e-10)
     expect_identical(attr(f,"fixed"),"N")
     if (z$m != z$k || (length(unique(x)) == 1L && x[1] < N)) {
-      deterministic <- best == 0
-      expect_identical(attr(f, "unique"), if (deterministic) FALSE else NA)
-      witnesses <- attr(f, if (deterministic) "maximizers" else "candidates")
+      expect_identical(attr(f, "unique"), FALSE)
+      witnesses <- attr(f, "maximizers")
       expect_gte(nrow(witnesses), 2L)
       expect_equal(witnesses$N, rep(N, nrow(witnesses)))
       for (j in seq_len(nrow(witnesses))) {
@@ -173,7 +176,7 @@ test_that("fully free seeded fits agree with independent population grids", {
     }
   }
   expect_error(mlhyper(c(0,15),N=14,k=NULL),"positive probability")
-  expect_identical(attr(mlhyper(c(0,1),N=10000,k=NULL), "certified"), FALSE)
+  expect_true(attr(mlhyper(c(0,1),N=10000,k=NULL), "certified"))
  })
 
 test_that("joint population fits agree with a finite reference grid", {
@@ -192,7 +195,7 @@ test_that("joint population fits agree with a finite reference grid", {
   expect_gte(nrow(rows), 2L)
   expect_equal(rows$m / rows$N, rep(.5, nrow(rows)))
   expect_identical(attr(one_draw, "maximizer_set")$pieces[[1]]$form, "count_ratio")
-  expect_identical(attr(mlhyper(c(0,1),k=100001,N=NULL,m=NULL), "certified"), FALSE)
+  expect_true(attr(mlhyper(c(0,1),k=100001,N=NULL,m=NULL), "certified"))
 })
 
 test_that("seeded joint hyper fits match population grids", {
@@ -206,7 +209,7 @@ test_that("seeded joint hyper fits match population grids", {
     expect_equal(as.numeric(logLik(f)),best,tolerance=1e-8)
     expect_equal(as.numeric(logLik(g)),best,tolerance=1e-8)
   }
-  expect_identical(attr(mlhyper(c(0,0,0,5,5,5),k=5,N=NULL,m=NULL), "certified"), FALSE)
+  expect_error(mlhyper(c(0,0,0,5,5,5),k=5,N=NULL,m=NULL), "Use mlbinom")
 })
 
 test_that("constant hyper samples describe the point-mass maximizing set", {
@@ -244,11 +247,33 @@ test_that("the held-population comparison sees other orbits even on the diagonal
   x <- c(0L, 1L)
   for (N in c(3, 5)) {
     f <- mlhyper(x, m = NULL, N = N, k = NULL)
-    expect_identical(attr(f, "unique"), NA)
-    expect_null(attr(f, "maximizer_set"))
-    rows <- attr(f, "candidates")
+    expect_identical(attr(f, "unique"), FALSE)
+    expect_false(is.null(attr(f, "maximizer_set")))
+    rows <- attr(f, "maximizers")
     orbit <- paste(pmin(rows$m, rows$k), pmax(rows$m, rows$k))
-    expect_gte(length(unique(orbit)), 2L)
+    expect_setequal(orbit, paste(1, c(floor(N / 2), ceiling(N / 2))))
     expect_equal(as.numeric(logLik(f)), log(floor(N / 2) * ceiling(N / 2) / N^2))
   }
+})
+
+test_that("hyper keeps the Poisson refutation in a budget condition", {
+  e <- tryCatch(mlhyper(c(0, 16), N = NULL, k = NULL), error = identity)
+  expect_s3_class(e, "univariateML_budget")
+  expect_match(conditionMessage(e), "urn loses to the reachable Poisson face")
+  expect_identical(e$model, "pois")
+  expect_equal(e$estimates, c(lambda = 8))
+  rejected <- e$candidates[e$candidates$model == "hyper", ]
+  expect_equal(unlist(rejected[1L, c("m", "N", "k")], use.names = FALSE), c(31, 174, 47))
+  expect_lt(rejected$loglik_upper, e$limit_loglik)
+  expect_equal(e$loglik_upper, Inf)
+})
+
+test_that("hyper exports fallback face coefficients under the face model", {
+  f <- mlhyper(c(0, 2), N = NULL, k = NULL)
+  expect_false(attr(f, "certified"))
+  witnesses <- attr(f, "candidates")
+  face <- witnesses[witnesses$model == "pois", ]
+  expect_equal(face$lambda, 1)
+  expect_true(all(is.na(face[c("m", "N", "k")])))
+  expect_gt(face$loglik_lower, as.numeric(logLik(f)))
 })
