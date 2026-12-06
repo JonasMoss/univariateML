@@ -347,6 +347,11 @@ public import Asymptotics.Families.SgedScoreRank
 public import Asymptotics.Families.SixthChaining
 public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Families.HalfSelectionInfiniteGraph
+public import Asymptotics.Families.HalfSgedClosedDensity
+public import Asymptotics.Families.HalfSkewStudentConfine
+public import Asymptotics.Families.HalfStudentFiniteHeldDrift
+public import Asymptotics.Families.HalfStudentFiniteTruth
 public import Asymptotics.Families.LeftEMGEdgeRace
 public import Asymptotics.Families.LeftEMGGlobalExpansion
 public import Asymptotics.Families.LeftEMGHighExpansion
