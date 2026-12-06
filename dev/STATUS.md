@@ -1,6 +1,6 @@
 # Status and open items
 
-Updated 2026-12-06, master `16d35570`. Decisions and their evidence:
+Updated 2026-12-06, master `beba6f45`. Decisions and their evidence:
 `dev/roadmap/decisions.md`. Deferred design ideas live in `dev/roadmap/`; work in
 flight and planned work are on the board (`~/.local/bin/board`). This file is
 the short list of what is open. The sections after "Status" were last revised
@@ -27,20 +27,21 @@ Validation runs up to 2026-11-27, formerly listed here:
   136/136, `just cpp-test-no-long-double` 181/181, `just js-test` 601/601,
   `just strict` clean, `just relations` and `just site-check` green. Later C++
   merges (NIG d/p/q/r and fitter, the binomial Taylor certificate, truncation
-  routes, tnorm held-mean face) were checked per job with `just test-changed`
-  only; the next validation batch should cover them.
+  routes, tnorm held-mean face, and the two 2026-12-06 merges) were checked per job
+  with `just test-changed` only; the next validation batch should cover them.
 - **Known wrong answers:** the strict layer's known list has been empty since
   2026-11-24. Every `unique = FALSE` fit carries a typed maximizer set; fits
   whose maximizer count is not proved report `unique = NA` with candidates.
   `confint` percentile intervals for fitted endpoints (uniform, Pareto, power)
   have zero coverage by construction (TASK-269, To Do).
-- **Parked C++ work** (Later; trigger: C++ resumes): hyper certified all-free
-  fitter (TASK-606, uncommitted in `univariateML.wt/hyper-cert` after review
-  round 2); lst/std normal-seam fixes (TASK-629, TASK-630, uncommitted in
-  `univariateML.wt/lst-seam`). Deleted 2026-12-06 as superseded:
+- **Merged 2026-12-06 from the C++ hold:** certified hypergeometric fits
+  (TASK-606, `beba6f45`) and the Student fitters at the normal seam
+  (TASK-629, TASK-630, `b79f4a8a`), each validated with `just test-changed`
+  after merging master. Superseded branches deleted the same day:
   `codex/sstd-cert` (tip `a24a7673`, redone by TASK-116.16, `7c52f905`),
-  `park/std-free` (tip `eea82d1d`, WIP backup finished as TASK-116.45,
-  `13af0f8d`) and `codex/hyper-cert-review` (same commit as `codex/hyper-cert`).
+  `park/std-free` (tip `eea82d1d`, finished as TASK-116.45, `13af0f8d`).
+  The simbox mirrors `umvl-wt/hyper-cert` and `umvl-wt/lst-seam`, if they
+  exist, still need removing (simbox unreachable).
 - **Lean asymptotics.** [Coverage map](research/asymptotics-coverage/README.md):
   1049 rows, 772 `lean`, 151 `lean-local`, 9 `lean-rate`, 117 open; Lean
   sources in `dev/lean/Asymptotics/`, sorry-free on master. Open rows are the
