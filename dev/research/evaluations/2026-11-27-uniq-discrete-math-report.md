@@ -70,7 +70,7 @@ The graph of the argmax is the formula \(a,b>0\) and \(L(a,b)\ge L(a',b')\) for 
 
 ### bnbinom held all free
 
-**Subsequent result.** Two different strict local modes can both beat the best face. The [finiteness test and examples](2026-12-13-bnbinom-swap.md#all-free-and-a-finiteness-test) leave global multiplicity open.
+**Subsequent result.** Two different strict local modes can both beat the best face. The [examples](2026-12-13-bnbinom-swap.md#two-strict-local-modes-above-the-best-face) and [finiteness of the entire stationary set](2026-12-13-bnbinom-finite.md) leave global multiplicity open.
 
 **Proved orbit rule.** With \(r=\mathrm{size}\), \(b=\beta\), and \(a=\alpha\), use \(r\le b\) or \((s,q)=(r+b,rb)\) with \(0<q\le s^2/4\). Each canonical winner with \(s^2>4q\) contributes two labels and each seam winner contributes one. Compare canonical candidates before transport. The frozen 500-count golden has one winning orbit conditional on the archived numerical-margin global cover, with a rational contraction certificate on its survivor box. Multiple canonical stationary roots are proved on that histogram, so counting all roots as winners would be wrong. Where an exterior bound at the active face closes, the compact canonical optimization decides attainment and the set by comparison of finite-parameter stationary heights with the face. General exact arithmetic for that comparison and universal uniqueness up to swap remain open. [Canonical roots, contraction and face collar](2026-11-25-bnbinom-math-report.md)
 

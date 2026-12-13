@@ -3,7 +3,7 @@
 These are the two remaining beta-negative-binomial masks for [#80](https://github.com/JonasMoss/univariateML/issues/80). The [fixed size or beta results](2026-12-13-bnbinom-uniqueness.md) use different profiles.
 
 * **Held alpha.** For every positive real hold there are finitely many stationary pairs. Exactly one lies on the seam when a positive count occurs. The integer histogram below has exactly one, three and two labeled global maxima in succession as the hold increases across a short interval. At the crossing there are exactly **two different maximizing laws**.
-* **All free.** The same fixed-sum reduction works. Two integer histograms each have **two different strict local modes above every face**, with opposite rankings. A separate necessary condition for an infinite set of winners reduces the obstruction to simultaneous score and trigamma equalities. Global uniqueness up to swap and unconditional finiteness remain open.
+* **All free.** The same fixed-sum reduction works. Two integer histograms each have **two different strict local modes above every face**, with opposite rankings. A separate necessary condition for an infinite set of winners reduces the obstruction to simultaneous score and trigamma equalities. The [subsequent finiteness proof](2026-12-13-bnbinom-finite.md) rules out that obstruction and shows that even the entire stationary set is finite. Global uniqueness up to swap remains open.
 
 The specific histograms use interval certificates. The structural results are analytic. No claim below gives an exact machine-representable hold at the crossing or a general terminating comparison of isolated heights.
 
