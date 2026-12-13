@@ -44,10 +44,12 @@ Validation runs up to 2026-11-27, formerly listed here:
   `park/std-free` (tip `eea82d1d`, finished as TASK-116.45, `13af0f8d`).
   The simbox mirrors `umvl-wt/hyper-cert` and `umvl-wt/lst-seam`, if they
   exist, still need removing (simbox unreachable).
-- **Lean asymptotics.** [Coverage map](research/asymptotics-coverage/README.md):
-  1049 rows, 772 `lean`, 151 `lean-local`, 9 `lean-rate`, 117 open; Lean
-  sources in `dev/lean/Asymptotics/`, sorry-free on master. Open rows are the
-  hard boundary cases (unit-edge free exponent, NSBeta mixed edges, half faces,
+- **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
+  has 1049 rows, with 772 `lean`, 151 `lean-local`, 9 `lean-rate`,
+  18 `written-local` and 99 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  gives a local maximum with limiting probability one half. Its formalization
+  remains open. Lean sources are in `dev/lean/Asymptotics/`. Open cases
+  include boundary problems (beta unit edges, NSBeta mixed edges, half faces,
   NIG, Tukey/Bhattacharjee/double Pareto/half-t, GB2/EMG/Huber). The
   [stratified argmax note](research/stratified-argmax/2026-12-06-stratified-argmax.md)
   reduces their global localization to a population Hellinger estimate;

@@ -42,7 +42,9 @@ localization theorem (or a limit for some coordinates only) with the full joint
 estimator limit outstanding. Corrected, incompatible and nonexistence verdicts
 proved in Lean are recorded as `lean` with a "Corrected (TASK-...)" note.
 `written` means an applicable written MLE
-derivation. `none` includes predictions, local experiments without an MLE
+derivation. `written-local` records a written local estimator theorem,
+including a conditional law when the local maximum exists only on a
+random branch. Its proof has not been formalized. `none` includes predictions, local experiments without an MLE
 argmax proof, and existence results without asymptotics. Simulation is lower
 evidence than a written or Lean result; it is not counted a second time.
 No row claims a numerical fitter inherits the mathematical MLE limit merely
@@ -52,7 +54,7 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-Row counts as of 2026-12-05, not counts of distinct theorems.
+The table counts truth strata as of 2026-12-13. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
@@ -60,7 +62,8 @@ Row counts as of 2026-12-05, not counts of distinct theorems.
 | lean-local | 151 |
 | lean-rate | 9 |
 | written | 0 |
-| none | 117 |
+| written-local | 18 |
+| none | 99 |
 
 | Local type | Rows |
 |---|---:|
@@ -78,6 +81,16 @@ The support-change group includes non-DQM moving cusps and non-Gaussian tail exp
 **lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
 **incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
 Unknown means the chart, rank, or likelihood argmax has not been determined, not that a regular limit is impossible.
+
+## Unit exponent with a free Pareto threshold
+
+The [local maximum and saddle theorem](../evaluations/2026-12-13-pareto-unit.md)
+covers twelve Feller–Pareto, four Pareto IV and two Pareto III masks.
+When the edge exponent can vary through one, the global likelihood is
+unbounded. A local maximum near truth exists with limiting probability
+one half. The theorem gives the joint conditional law, including the
+distance from the fitted endpoint to the minimum. Eleven unit-exponent
+rows in the two beta families remain open.
 
 ## Cheapest uncovered interiors
 
