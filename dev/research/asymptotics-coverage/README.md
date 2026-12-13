@@ -60,8 +60,8 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 |---|---:|
 | lean | 772 |
 | lean-local | 151 |
-| lean-rate | 9 |
-| written | 3 |
+| lean-rate | 2 |
+| written | 10 |
 | written-local | 34 |
 | none | 80 |
 
@@ -117,6 +117,23 @@ gives conditional estimator laws and peak probabilities under fixed-support
 shape shifts of order $1/\sqrt n$. The Lean modules verify parts of the
 deterministic argument. The sample limit theorems retain their written
 status.
+
+## Checking a density and comparing boundary fits
+
+The [density theorem](../evaluations/2026-12-13-edge-density.md)
+derives localization and the branch equations directly from the
+log density. It recovers the unit-edge Pareto and beta results in
+the cases described there. A [rising cusp](../evaluations/2026-12-13-rising-cusp.md)
+shows why the slope matters. At a single free unit edge the limiting
+probability of a nearby maximum can rise from one half to one.
+
+The [boundary comparison](../evaluations/2026-12-13-soft-faces.md)
+collects seven written global limits for exact maximizers in the closure.
+The proofs cover [GED and constrained SGED at uniform truth](../evaluations/2026-12-13-ged-uniform.md),
+[all-free SGED at uniform truth](../evaluations/2026-12-13-sged-uniform.md)
+and [skew-normal at either translated half-normal](../evaluations/2026-12-13-sn-half.md).
+These rows retain their earlier Lean localization evidence. The two
+remaining `lean-rate` rows are both Tukey lambda with only location free.
 
 ## Cheapest uncovered interiors
 
