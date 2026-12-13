@@ -16,27 +16,36 @@ precisely why there is no estimate. Study the model closure in this order.
 
 See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 
-## Working rules
+## Workflow
 
+- Work on `main` by default. For parallel jobs and experiments, start
+  temporary local branches or worktrees from `main`. Verify the changes
+  and merge back locally, using a fast-forward when possible.
+- **Push only on explicit request.** Unless Jonas specifies another target,
+  push `main` directly to `origin`. Check the remote first and verify the
+  resulting commit on GitHub. Never force-push `main`.
+- Reserve pull requests for external contributions or requested reviews.
+  Publishing a separate branch, opening or merging a PR, and releasing
+  to CRAN each require an explicit request.
+- After merging, remove temporary worktrees only when `git status --short`
+  is clean. Delete merged job branches with `git branch -d` and remove their
+  simbox mirrors (`simbox:umvl-wt/<name>`) if present. Keep unmerged work
+  until Jonas decides.
 - Use [GitHub Issues](https://github.com/JonasMoss/univariateML/issues) for scheduled
   work. Check open issues and related pull requests for overlap before editing.
   Record scope, dependencies, acceptance criteria and evidence on the issue.
-  Historical `TASK-…` references identify the former local board.
-- Start substantial tasks from `main` on a focused branch such as `lean/65-schanuel`.
   Reference the issue in commits. Close it once the accepted work is on GitHub.
   Keep unscheduled ideas in dated notes in [dev/roadmap](dev/roadmap/).
-- **Never push or publish without an explicit request.** This includes creating or
-  merging pull requests and publishing to CRAN. Local commits, branches and merges are fine.
+  Historical `TASK-…` references identify the former local board.
+
+## Working rules
+
 - Separate layout changes from numerical changes. Update the dossier and retain a
   [reproducible check](dev/validation/README.md#recording-evidence-and-decisions)
   for substantive algorithm changes. Record lasting mathematical results in
   `dev/research/`. For Lean work read [dev/lean/AGENTS.md](dev/lean/AGENTS.md).
 - Use at most four cores in total. Pin BLAS/OpenMP to one thread per parallel
   worker and use `nice -n 10` for long runs.
-- After merging, remove the job worktree only when `git status --short` shows
-  nothing outside ignored build products. Delete the merged branch with
-  `git branch -d` and its simbox mirror (`simbox:umvl-wt/<name>`) if present.
-  Keep unmerged branches until Jonas decides.
 
 ## Principles
 
