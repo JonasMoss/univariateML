@@ -130,7 +130,7 @@ For the all-free sample take 87000 zeros, $k$ ones, 4000 eights and one count of
 
 The [interval check](2026-12-13-bnbinom-swap-data/modes.py) refines each proposed center to $z$ and takes a cube of radius $\rho=2^{-70}$. With $M$ the inverse Hessian at $z$, the infinity norm of $M\nabla\ell(z)$ is below $\rho/2$ and the maximum absolute row sum of $I-M\nabla^2\ell$ is below $1/2$ throughout the cube. Thus the map $v\mapsto v-M\nabla\ell(v)$ is a contraction into the cube. The leading principal minors of the Hessian have signs $-,+,-$ throughout, proving strict maximality at the unique root. On the seam, symmetry of the cube and uniqueness force exact equality. The variance exceeds the mean and the [NB size score](../../../univariateML-cpp/include/cppunivariate/distributions/nbinom/README.md#existence-and-uniqueness-proof) brackets its unique root in $(0.06,0.08)$. The checker bisects it and compares heights with the common $-E\log(X!)$ omitted.
 
-Both histograms therefore have an attained finite global fit. The lower listed peak is a strict local maximum of a different law even though it beats every escape. The order reverses between samples. Neither a global cover of the higher peak nor an exact tie for all-free integer data follows from these comparisons.
+Both histograms therefore have an attained finite global fit. The lower listed peak is a strict local maximum of a different law even though it beats every escape. The order reverses between samples. The [subsequent global cover](2026-12-13-bnbinom-search.md#two-complete-integer-examples) proves that the higher listed peak wins alone up to swap on each histogram. An exact tie for all-free integer data remains open.
 
 ## Reproduction
 
