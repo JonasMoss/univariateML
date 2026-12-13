@@ -61,9 +61,9 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 22 |
+| written | 65 |
 | written-local | 34 |
-| none | 70 |
+| none | 27 |
 
 | Local type | Rows |
 |---|---:|
@@ -143,8 +143,7 @@ gives a unique Poisson score root for $1/2<\lambda<1$. The
 gives a standard Laplace limit in $n/\sigma$ units for every fixed
 $\lambda>1$ except the uniform representation at two. The likelihood
 gap changes scale at $3/2$. These two written results complete the
-last rows previously classified as `lean-rate`. Other Tukey regimes
-with shape or scale free remain open.
+last rows previously classified as `lean-rate`.
 
 The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 establishes exact boundary selection and joint limits for EMG at a
@@ -160,6 +159,42 @@ rate or fitting it gives the same limiting knot. The
 [numerical checks](../evaluations/2026-12-13-boundary-checks.md)
 include the slow approach to the critical Tukey limit and simulations
 of the limiting comparisons at positive-density edges.
+
+## Tukey lambda, half laws and GB2
+
+The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
+cover all 30 mapped rows and the additional shape-only fit outside
+the count. Of these rows 19 retain their Lean classifications, including
+three incompatible cases, and 11 have written global limits. The
+[regular proof](../evaluations/2026-12-13-tukey-regular.md) extends
+the existing negative-shape evidence through the logistic shape and
+up to the critical point from below, including the constrained case
+at $-1$. These extensions are written only. The
+[joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
+previously open critical and fractional cases. At uniform truth the
+[fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
+establishes the two remaining exact selection laws. Holding the original
+scale of a shape-two uniform while estimating shape excludes the true
+law from the fitted branch, as detailed in the guide.
+
+The [two-piece half-law theorem](../evaluations/2026-12-13-twopiece-half.md)
+and [global consistency proof](../evaluations/2026-12-13-half-consistency.md)
+cover fourteen SGED and eight SSTD rows. At half-Laplace truth with
+both moments held, a positive narrow width wins with probability
+tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)
+covers four more rows at translated and reflected half-t and
+half-normal truths. Its skew-normal truth row remains open.
+
+For all-free GB2 and Feller–Pareto with only the minimum held, the
+[log gamma representation](../evaluations/2026-12-13-gb2-consistency.md)
+gives a common compact shape space. The [lognormal proof](../evaluations/2026-12-13-gb2-normal.md)
+and [one-sided and double Pareto proofs](../evaluations/2026-12-13-gb2-edges.md)
+cover eight rows. At double Pareto truth the reciprocal power has a
+cube-root rate and a Gaussian process determines its limit.
+
+The 27 remaining open rows are NIG (12), generalized beta (4),
+half-t (3), Pareto IV (3), Huber (2), skew-t (1), transformed gamma
+(1) and inverse transformed gamma (1).
 
 ## Cheapest uncovered interiors
 
