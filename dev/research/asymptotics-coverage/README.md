@@ -61,9 +61,9 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 9 |
-| written | 0 |
-| written-local | 18 |
-| none | 99 |
+| written | 3 |
+| written-local | 34 |
+| none | 80 |
 
 | Local type | Rows |
 |---|---:|
@@ -89,8 +89,22 @@ covers twelve Feller–Pareto, four Pareto IV and two Pareto III masks.
 When the edge exponent can vary through one, the global likelihood is
 unbounded. A local maximum near truth exists with limiting probability
 one half. The theorem gives the joint conditional law, including the
-distance from the fitted endpoint to the minimum. Eleven unit-exponent
-rows in the two beta families remain open.
+distance from the fitted endpoint to the minimum.
+
+## One and two moving beta endpoints
+
+The [beta endpoint theorem](../evaluations/2026-12-13-beta-edges.md)
+covers the remaining 11 unit rows and 8 mixed critical or fractional
+rows. Three fixed-shape rows give global fits and sixteen have local
+results. All nineteen have written proofs awaiting formalization.
+At uniform truth, fitting both shapes and both endpoints gives a nearby
+maximum with limiting probability 0.36156. Depending on the two shape
+scores, one or three saddles accompany it.
+
+For two moving endpoints apply the subunit rule first, then the unit
+rule. With both exponents above one apply the theorem coordinate by
+coordinate. An endpoint with exponent 2 and one with exponent strictly
+between 1 and 2 can occur in the same sample model.
 
 ## Cheapest uncovered interiors
 

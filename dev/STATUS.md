@@ -46,11 +46,11 @@ Validation runs up to 2026-11-27, formerly listed here:
   exist, still need removing (simbox unreachable).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
   has 1049 rows, with 772 `lean`, 151 `lean-local`, 9 `lean-rate`,
-  18 `written-local` and 99 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
-  gives a local maximum with limiting probability one half. Its formalization
-  remains open. Lean sources are in `dev/lean/Asymptotics/`. Open cases
-  include boundary problems (beta unit edges, NSBeta mixed edges, half faces,
-  NIG, Tukey/Bhattacharjee/double Pareto/half-t, GB2/EMG/Huber). The
+  3 `written`, 34 `written-local` and 80 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
+  classify nearby maxima and saddles. Their formalization remains open.
+  Lean sources are in `dev/lean/Asymptotics/`. Open cases include half faces,
+  NIG, Tukey lambda, Bhattacharjee, double Pareto, half-t, GB2, EMG and Huber. The
   [stratified argmax note](research/stratified-argmax/2026-12-06-stratified-argmax.md)
   reduces their global localization to a population Hellinger estimate;
   suggested first test on resuming: GB2 tightness.
