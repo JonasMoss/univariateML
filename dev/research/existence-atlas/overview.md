@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (380)
+### All three questions proved (378)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -74,9 +74,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bnbinom | alpha+beta | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | alpha+beta+size | lean (iff) | lean (exact) | lean (exact) |
 | bnbinom | alpha+size | lean (iff) | lean (exact) | lean (exact) |
-| bnbinom | beta | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | bnbinom | beta+size | lean (iff) | lean (exact) | lean (exact) |
-| bnbinom | size | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | burr | scale | lean (iff) | lean (exact) | lean (exact) |
 | burr | scale+shape1 | lean (iff) | lean (exact) | lean (exact) |
 | burr | scale+shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
@@ -432,7 +430,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (143)
+### Criterion proved, uniqueness open (145)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -447,6 +445,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | bhatt | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | bnbinom | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | bnbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| bnbinom | beta | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| bnbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | burr | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | burr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |

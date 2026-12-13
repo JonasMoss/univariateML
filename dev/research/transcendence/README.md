@@ -29,9 +29,10 @@ rational held powers. The other three give **existence and uniqueness**.
 These strengthened statements await Lean proofs. The tasks below for the
 GPD, folded normal and shifted Gompertz faces cover only part of each result.
 
-The [decision audit](exp-atlas.md) checks all 143 one-sided regimes.
+The [decision audit](exp-atlas.md) checks all 145 one-sided regimes.
 It finds 43 reductions to the real exponential field, four to real closed
-fields and four independent integer procedures. For some of these families
+fields and six separate integer procedures. The all-free beta-binomial
+procedure uses SC for the fitted NB comparison. The other five are unconditional. For some of these families
 [scalar root isolation](../evaluations/2026-12-13-pointwise-decisions.md)
 gives a direct way to compute the winning fit. In particular Lomax
 attainment on positive algebraic data is decidable without SC.
@@ -61,7 +62,8 @@ The [beta-binomial comparison proof](../evaluations/2026-12-13-bbinom-heights.md
 gives [all_free_criterion](../../lean/UnivariateML/Family/BBinomStrict.lean#L104)
 unconditionally. The strict Poisson comparison needs no SC. For the fitted NB
 the weak comparison is unconditional and the [strict upgrade](../../lean/UnivariateML/Family/BBinomStrict.lean#L91)
-requires SC.
+requires SC. The [new size-tail argument](../evaluations/2026-12-13-bbinom-tails.md)
+gives the missing finite cutoff at exact equidispersion in writing.
 
 ## Shared Lean results
 

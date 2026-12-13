@@ -162,6 +162,15 @@ The limit and sample conditions are supported by the [existence analysis](../../
 
 With both shapes held it can also be estimated: each observed probability decreases in $n$ once $n + 1 \ge x(\alpha + \beta - 1)/\alpha$, so a finite search over $n$ finds the maximum. For a positive constant count $x$, the adjacent ratio crosses one at $x(\alpha+\beta-1)=\alpha(n+1)$. Equality is checked with an error-free expansion for the supplied shape values. The search shares the enumeration-cell budget across candidate likelihoods. With $n$ also held, the likelihood is simply evaluated. Estimating $n$ with $\alpha$ held uses a negative-binomial face and a uniform tail bound; with both shapes free only the all-zero sample is supported. There the maximum requires size zero and every pair of positive shapes attains it. Holding $\beta$ is not equivalent to holding $\alpha$ after reflecting the counts, because the reflection $x \mapsto n - x$ depends on the unknown $n$.
 
+The [unbounded-size analysis](../../../../../dev/research/evaluations/2026-12-13-bbinom-tails.md)
+gives a mathematical enumeration for algebraic held alpha. On $(0,0,0,2)$
+there are infinitely many held alpha values approaching one from below
+at which exactly two adjacent sizes maximize. With both shapes free, the
+finite reduction includes the Poisson case even when the fourth-order
+term vanishes. The remaining exact comparison with a fitted negative
+binomial is conditional on real Schanuel. These results do not extend
+the implemented search or its budget.
+
 ## Signed binomial-face certificate
 
 Write $h$ for the number of observations, $N$ for the known size,

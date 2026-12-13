@@ -20,7 +20,7 @@ A cheap strict witness condition is $V<\bar x+\bar x^2/a$, with $V$ the empirica
 \[
 \frac{c(\bar x+\bar x^2/a-V)}{2N(1+c)}+O(N^{-2}).
 \]
-For the opposite strict sign, the optimized size profile is eventually strictly below the face as well. The expansion is uniform for $b/N$ on compact subsets of $(0,\infty)$. Its leading negative-binomial log likelihood has a unique maximizer at $c$ and its next coefficient is continuous, so any $L_N\ge F$ at arbitrarily large $N$ would have $b/N\to c$ and a strictly negative $1/N$ correction. The zero coefficient and exact finite/face equality remain open for a terminating unconditional check.
+For the opposite strict sign, the optimized size profile is eventually strictly below the face as well. The expansion is uniform for $b/N$ on compact subsets of $(0,\infty)$. Its leading negative-binomial log likelihood has a unique maximizer at $c$ and its next coefficient is continuous, so any $L_N\ge F$ at arbitrarily large $N$ would have $b/N\to c$ and a strictly negative $1/N$ correction. The [subsequent tail proof](2026-12-13-bbinom-tails.md#held-alpha) handles vanishing coefficients and decides finite versus face equality for every positive algebraic hold.
 
 ### bbinom held alpha+size
 
@@ -125,7 +125,7 @@ Each second factor is weakly decreasing and the first is strictly decreasing. Th
 
 ### hyper held all free
 
-**Proved on constants.** A hypergeometric support has extreme points $\max(0,m+k-N)$ and $\min(m,k)$. For constant $c>0$, equality of these two endpoints at $c$ holds iff $m=N,k=c$ or $k=N,m=c$, with $N\ge c$. For $c=0$ the entire saturated set has $m=0$ or $k=0$. This includes all degenerate bounds. For nonconstant samples the dossier's strict witness above every binomial face and the Poisson face gives a finite search box containing all finite winners. In that scope the exact set is computed by rational comparisons on that box, using the [proved adjacent composition test](2026-11-26-lean-hyper-report.md#adjacent-ratios-and-equality) at each fixed $(N,k)$. The open branch is the nonconstant sample when the maximum only reaches a face height, or no strict witness or strict exclusion is known. The two-held or one-held tail results cannot be applied uniformly as both $m$ and $k$ grow.
+**Proved on constants.** A hypergeometric support has extreme points $\max(0,m+k-N)$ and $\min(m,k)$. For constant $c>0$, equality of these two endpoints at $c$ holds iff $m=N,k=c$ or $k=N,m=c$, with $N\ge c$. For $c=0$ the entire saturated set has $m=0$ or $k=0$. This includes all degenerate bounds. For nonconstant samples the dossier's strict witness above every binomial face and the Poisson face gives a finite search box containing all finite winners. In that scope the exact set is computed by rational comparisons on that box, using the [proved adjacent composition test](2026-11-26-lean-hyper-report.md#adjacent-ratios-and-equality) at each fixed $(N,k)$. The subsequent [joint growing-corner proof](2026-11-30-atlas-coverage46-report.md) handles nonconstant samples even without a strict witness.
 
 ### hyper held k
 
@@ -278,7 +278,7 @@ The two heights $\max_{[0,A]}\widetilde L_h$ and $\sup_{p\ge A}\widetilde L_h$ a
 | --- | --- | --- | --- |
 | bbinom | alpha | criterion | proved |
 | bbinom | alpha | failure | proved |
-| bbinom | alpha | uniqueness | partial |
+| bbinom | alpha | uniqueness | refuted |
 | bbinom | alpha+size | uniqueness | proved |
 | bbinom | beta | criterion | proved |
 | bbinom | beta | failure | proved |
@@ -337,9 +337,9 @@ A strict comparison with a reachable face can refute a candidate and justify a n
 
 ## Open
 
-- **Beta-binomial, held alpha.** The first-order tail coefficient vanishes at NB equidispersion. A uniform subsequent coefficient or an exact profile-tail comparison is needed to bound the equality search there. A nonconstant exact tie between competing sizes on this mask, or a theorem excluding such a tie, remains open.
+- **Beta-binomial, held alpha.** [Adjacent global ties](2026-12-13-bbinom-tails.md#infinitely-many-exact-adjacent-ties) occur for infinitely many algebraic holds. The general pattern and rationality of the crossing values remain open.
 - **Beta-negative-binomial, held beta or size.** The [finite comparison and crossing proof](2026-12-13-bnbinom-uniqueness.md) leaves effective equality of noninteger critical heights open. The real crossing need not be representable in binary64. On the alpha-held route the number of canonical winning orbits remains open.
-- **Hypergeometric, all free.** The bounded search with a strict witness gives a complete set in that scope. Without such a witness an eventual comparison must be uniform as the smaller design count also grows. The fixed-design residue argument is for fixed exponent and denominator and does not provide that bound.
+- **Hypergeometric, all free.** The [effective comparison](2026-11-30-atlas-coverage46-report.md) closes the growing-population search. Classifying the number of winning design orbits without running the search remains open.
 - **Continuous profiles.** For exponentiated Weibull and PGW at held scale, there is a compact finite list, but no general comparison proving one critical height wins or an exact sample refuting it. For generalized gamma with held location, sign symmetry settles the singleton case and the general root list is finite. The existence of a tie for asymmetric log residuals remains open. Held-scale generalized gamma needs a general count at higher-order zero-shape seams. The exact crossing proofs for Bhattacharjee and inverse transformed gamma do not count every root tied at the crossing. Skew-normal and generalized gamma reflection show at least two winners and leave additional orbits open.
 - **Exact arithmetic for continuous ties.** Root and height comparisons in the finite sets are mathematical characterizations. In general a collection of increasingly narrow likelihood intervals cannot establish exact equality. The Lomax-derived, triangular, Bhattacharjee and transformed-gamma crossings are specified over the reals. Except for the explicitly dyadic examples, no binary64 representability claim is made.
 

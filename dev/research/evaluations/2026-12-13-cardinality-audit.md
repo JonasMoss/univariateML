@@ -1,0 +1,22 @@
+# Enumerating maxima and grading uniqueness
+
+**Decision.** Keep the four reviewed hypergeometric regimes one-sided. Restore the same direction for beta negative binomial with beta or size held. Keep the two new unknown-size beta-binomial comparisons one-sided. The earlier beta-negative-binomial change counted a finite list and a tie witness as a general structural classification. That overstated what was proved.
+
+The [discrete review](2026-11-27-atlas-urev2-report.md#proof-errors-and-scope-corrections) explicitly assigns one-sided credit to comparisons across slices, quantifier elimination and retaining top stationary roots alone. The [all-free urn review](2026-11-30-atlas-coverage46-report.md) also distinguishes a terminating enumeration from predicting the number of winning orbits. Full Lean coverage of a claim and the mathematical scope of that claim are separate fields. Some older rows such as all-free PGW use a different convention. This audit is limited to the cases below.
+
+## Urn checks
+
+* **Population held.** Each feasible marked-count slice gives an interval of draw counts. At positive marked count the adjacent likelihood ratio decreases strictly across the slice, so the first crossing and its possible tied neighbor suffice. A zero marked count can give the whole slice. The [rational slice comparison](2026-11-27-uniq-discrete-math-report.md#hyper-held-n) retains all labels. At population 3 on $(0,1)$ the three labels already represent two distinct swap orbits.
+* **One design count held.** In the [fixed-draw proof](2026-11-27-uniq-atlas-math-report.md#hyper-held-k), the two outside adjacent ratios bracket the optimizing offset for each residue of the population. Clearing denominators gives eventual polynomial signs. Strict improvement supplies a finite bound. Otherwise prefix equalities and identically equal feasible rays exhaust the winners. Exchanging the two design counts preserves the mass. This covers both orientations, including deterministic cases.
+* **All free.** In the [growing-corner proof](2026-11-27-uniq-discrete-math-report.md#hyper-held-all-free) use the [finite binomial scan](2026-12-13-binom-cardinality-report.md#exact-cardinality) on underdispersed samples. Stopping at the first decline can miss a higher peak. For variance at least the mean, both the signed large-design exclusion and the fixed-design limits are needed. At equality the bound $F_3\ge\mu^3-\mu^2$ makes the joint quadratic at most $-\mu^2(u+v)^2/12$ in the two reciprocal designs. The [joined Lean procedure](2026-11-30-lean-hyper-eff-report.md) already handles the finite grid, affine rays, face equality and design swaps.
+* **Related negative hypergeometric check.** The [finite union over stopping counts](2026-11-27-uniq-atlas-math-report.md#nhyper-held-all-free) needs the slice-dependent combinatorial factors restored, with mixed zeros rejected and constants dispatched separately. It too remains a procedure.
+
+The [hypergeometric replay](2026-11-27-uniq-discrete-math-data/hyper_tail.py) passed the rational population-five example and 81 growing-design comparisons. The [negative hypergeometric replay](2026-11-25-nhyper-math-data/check.py) passed 3,762 white and 2,523 black profile grids and the residue checks. These corroborate the arguments and do not replace the proofs. This audit did not rerun Lean.
+
+## Beta mixtures
+
+The [beta-negative-binomial proof](2026-12-13-bnbinom-uniqueness.md) gives a finite stationary list and at least two winning laws at a crossing. It does not in general decide how many other critical heights equal the best one. Both holds return to the [decision audit](../transcendence/exp-atlas.md) as unresolved for general algebraic inputs.
+
+The [beta-binomial proof](2026-12-13-bbinom-tails.md) now gives an unconditional procedure with alpha held algebraic. With all parameters free the remaining fitted NB comparison is effective under real Schanuel. The new held-alpha example counts every winner near its accumulation point. A general cross-size multiplicity classification remains open.
+
+The resulting [base atlas](../existence-atlas/overview.md) has 378 regimes marked complete and 145 with a one-sided uniqueness claim. Of those 145 the separate decision audit supplies 47 field reductions and six integer procedures on its stated inputs, including conditional decisions. This second count concerns the ability to enumerate or count the maximizing set for a given input. It does not change the atlas direction.
