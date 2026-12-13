@@ -46,7 +46,7 @@ Validation runs up to 2026-11-27, formerly listed here:
   exist, still need removing (simbox unreachable).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
   has 1049 rows, with 772 `lean`, 151 `lean-local`, 0 `lean-rate`,
-  77 `written`, 34 `written-local` and 15 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  81 `written`, 34 `written-local` and 11 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
   gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
@@ -60,10 +60,12 @@ Validation runs up to 2026-11-27, formerly listed here:
   include global consistency and exact boundary decisions. The
   [NIG guide](research/evaluations/2026-12-13-nig-guide.md) covers
   all twelve previously open NIG rows and the additional inverse
-  Gaussian case with location held.
+  Gaussian case with location held. The [generalized beta guide](research/evaluations/2026-12-13-genbeta-guide.md)
+  covers the four remaining generalized beta rows, including the
+  random exponent of the fitted power at second shape one.
   The new written arguments await formalization. Lean sources are in
-  `dev/lean/Asymptotics/`. Open rows include generalized beta,
-  half-t, Pareto IV, Huber, skew-t and transformed gamma families.
+  `dev/lean/Asymptotics/`. Open rows include half-t, Pareto IV,
+  Huber, skew-t and transformed gamma families.
 - **Inference ideas** (not scheduled):
   [inference beyond asymptotics](roadmap/2026-12-01-inference-beyond-asymptotics.md),
   including uniform coverage via drifting-parameter limits per face.

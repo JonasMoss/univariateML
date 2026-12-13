@@ -61,9 +61,9 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 77 |
+| written | 81 |
 | written-local | 34 |
-| none | 15 |
+| none | 11 |
 
 | Local type | Rows |
 |---|---:|
@@ -206,8 +206,25 @@ At [Cauchy](../evaluations/2026-12-13-nig-cauchy.md) and
 [skew-Cauchy](../evaluations/2026-12-13-nig-sides.md) truths the
 finite fit wins with probability tending to one.
 
-The 15 remaining open rows are generalized beta (4),
-half-t (3), Pareto IV (3), Huber (2), skew-t (1), transformed gamma
+## Generalized beta with fixed upper endpoint
+
+The [generalized beta guide](../evaluations/2026-12-13-genbeta-guide.md)
+covers four boundary and singular rows. With all shapes free at
+second shape one, the [joint estimator law](../evaluations/2026-12-13-genbeta-ridge.md)
+gives a uniform limit for log fitted power divided by log sample size
+and a Gumbel limit for the centered log gain. The
+[gamma face](../evaluations/2026-12-13-genbeta-gamma.md) away from one
+wins with probability tending to one half. At a
+[power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
+Poisson spacings decide between a smaller endpoint and a finite fit.
+The [global proof](../evaluations/2026-12-13-genbeta-global.md)
+also extends three regular local results to global maxima in writing,
+retaining the local Lean classifications. The
+[unshifted power law with second shape held away from one](../evaluations/2026-12-13-genbeta-held.md)
+is an additional case outside the count.
+
+The 11 remaining open rows are half-t (3), Pareto IV (3), Huber (2),
+skew-t (1), transformed gamma
 (1) and inverse transformed gamma (1).
 
 ## Cheapest uncovered interiors
