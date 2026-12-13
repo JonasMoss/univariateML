@@ -47,13 +47,14 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (376)
+### All three questions proved (377)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
 | bbinom | alpha+size | lean (iff) | lean (exact) | lean (exact) |
 | bbinom | beta | lean (iff) | lean (exact) | lean (exact) |
 | bbinom | beta+size | lean (iff) | lean (exact) | lean (exact) |
+| bbinom | size | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | beta | all free | lean (iff) | lean (exact) | lean (exact) |
 | beta | shape1 | lean (iff) | lean (exact) | lean (exact) |
 | beta | shape2 | lean (iff) | lean (exact) | lean (exact) |
@@ -428,13 +429,12 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (147)
+### Criterion proved, uniqueness open (146)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
 | bbinom | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| bbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | betapr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | betapr | shape1 | lean (iff) | lean (exact) | lean (one-sided) |
 | betapr | shape2 | lean (iff) | lean (exact) | lean (one-sided) |

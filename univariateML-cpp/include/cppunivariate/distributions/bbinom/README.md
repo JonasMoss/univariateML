@@ -127,7 +127,8 @@ existence:
     when at least one count is interior. Holding one shape leaves only the
     point-mass case. With $n = 1$ the shapes are not identified, because the
     model is a Bernoulli distribution. At $n=0$ both shapes are also
-    unidentified. At known sizes two through eight with an interior count and positive dispersion sign, the attained two-shape fit is unique. With beta held and size free,
+    unidentified. At every known size of at least two, an attained two-shape fit
+    is unique. With beta held and size free,
     constant positive data have only a point-mass supremum; all-zero data
     attain likelihood one at size zero with alpha unidentified. For other
     samples a finite maximum exists, though the numerical search may stop
@@ -137,9 +138,10 @@ existence:
     against the negative-binomial face or the size budget.
   reason: >-
     At size two the interior histogram is saturated when the fitted dispersion
-    is positive. At size three, and at sizes four through eight, every finite
-    stationary concentration has negative profile curvature, so the profile
-    has at most one stationary maximum.
+    is positive. At every fixed size $n \ge 2$, the log likelihood has negative
+    definite Hessian at every stationary point. Profiling the mean at fixed
+    concentration gives a strictly downward score crossing at each root,
+    hence at most one root.
     Write $p = \alpha/(\alpha+\beta)$ and $s = 1/(\alpha+\beta)$. A sample with
     a count strictly between 0 and $n$ loses all likelihood as $s \to \infty$
     or as $p$ tends to 0 or 1, so the binomial face $s = 0$ is its only
@@ -399,8 +401,9 @@ coefficient conversion reserves $8\epsilon$; $\epsilon_L$ is the arithmetic
 precision of the intermediates. Global comparisons include the existing
 $128\epsilon$ upper padding and an additional feasible-anchor margin.
 These are practical floating-point margins, not outward-rounded intervals.
-A general symbolic uniqueness theorem remains unknown; at sizes zero and
-one the previously described continua are explicit counterexamples.
+For known $n \ge 2$ the [stationary curvature proof](../../../../../dev/research/evaluations/2026-12-13-bbinom-uniqueness.md)
+establishes uniqueness whenever the fit exists. Root accuracy and comparisons
+across different trial counts require separate checks.
 
 An uncertified finite proposal is refined conditional on its selected integer
 size. The natural-shape score and information are rational rising-factorial

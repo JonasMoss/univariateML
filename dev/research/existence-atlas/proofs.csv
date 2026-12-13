@@ -19,7 +19,7 @@ bbinom,size,limit:1,signed uniform near-face exclusion and strict tangent/chord 
 bbinom,size,limit:3,"all observations are 0, or all equal $n$",one-sided,,,,
 bbinom,size,path:1,$\alpha + \beta \to \infty$ with $\alpha/(\alpha + \beta)$ fixed,one-sided,,,,
 bbinom,size,path:3,$\alpha/(\alpha + \beta) \to 0$ or $1$,one-sided,written,dev/research/evaluations/2026-11-25-bbinom-math-report.md#global-necessity-proof,,
-bbinom,size,uniqueness,"At known size the maximizing set is computable by real quantifier elimination. The identifiable attained branch has finitely many algebraic candidates, is unique through size eight, and is unique in the endpoint-rich class of the curvature proof. Size zero and compatible mixed data at size one have the explicit shape ridges of the report.",one-sided,written,dev/research/evaluations/2026-11-27-uniq-discrete-math-report.md#bbinom-held-size,"Above size eight outside the endpoint-rich class, prove singleton status or give a global tie.",TASK-413
+bbinom,size,uniqueness,"At every known size at least two, an attained fit has exactly one stationary shape pair, the unique global maximizer, with negative definite log likelihood Hessian. Its coordinates are algebraic. Size zero gives the full positive quadrant and mixed data at size one give the empirical-proportion ray.",exact,written,dev/research/evaluations/2026-12-13-bbinom-uniqueness.md,,TASK-413
 beta,,criterion,Exists exactly for nonconstant interior data.,iff,,,,
 beta,,failure,Constant interior data concentrate with both shapes growing.,exact,,,,
 beta,,limit:1,All observations equal the same value $c$ and both shapes are free,one-sided,,,,

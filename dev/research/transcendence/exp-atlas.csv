@@ -1,7 +1,6 @@
 family,held,free,route,reason,dossier
 bbinom,all free,alpha+beta+size,unresolved,Unbounded integer size with no general effective cutoff,univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 bbinom,alpha,beta+size,unresolved,Unbounded integer size with no general effective cutoff,univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
-bbinom,size,alpha+beta,rcf,Known integer size gives finite rising factorials for the two shapes,univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 betapr,all free,scale+shape1+shape2,unresolved,Variable beta normalizer,univariateML-cpp/include/cppunivariate/distributions/betapr/README.md
 betapr,shape1,scale+shape2,unresolved,Variable beta normalizer,univariateML-cpp/include/cppunivariate/distributions/betapr/README.md
 betapr,shape2,scale+shape1,unresolved,Variable beta normalizer,univariateML-cpp/include/cppunivariate/distributions/betapr/README.md

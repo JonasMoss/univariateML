@@ -1,15 +1,15 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 147 rows in 45 families with
+The [mask table](exp-atlas.csv) covers the 146 rows in 45 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
-For **48 masks**, a first-order decision procedure can determine whether a
+For **47 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
-Five of these reductions need only real closed fields. Four further masks
+Four of these reductions need only real closed fields. Four further masks
 have separate integer procedures in the existing reports.
 
 | Route | Masks | Scope |
 |---|---:|---|
-| `rcf` | 5 | Unconditional real closed field decision |
+| `rcf` | 4 | Unconditional real closed field decision |
 | `exp` | 43 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 4 | Unconditional separate urn arguments, including infinite lattice ties |
 | `unresolved` | 95 | No general reduction for both questions supplied here |
@@ -81,9 +81,10 @@ separate from interior formulas.
 
 ### Finite designs and algebraic reductions
 
-- For `bbinom` with size $m$ held, each compatible count $x$ contributes
-  $\binom m x(\alpha)_x(\beta)_{m-x}/(\alpha+\beta)_m$ with rising factorials.
-  This includes the empty products at size zero. For `hyper` with $N$ held,
+The [fixed-size beta-binomial theorem](../evaluations/2026-12-13-bbinom-uniqueness.md)
+settles that mask directly, so it has left this audit.
+
+- For `hyper` with $N$ held,
   enumerate $0\le k,m\le N$ and use the exact support and rational masses.
 - For [CMB](../../../univariateML-cpp/include/cppunivariate/distributions/cmb/README.md)
   the atlas uses the implemented integer range $0\le m\le10^7$.
@@ -250,8 +251,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 147
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 146
 assert len({r["family"] for r in table}) == 45
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=5, exp=43, discrete=4, unresolved=95)
+assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=4, unresolved=95)
 ```
