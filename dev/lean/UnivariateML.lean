@@ -750,6 +750,7 @@ public import UnivariateML.Family.NIGHeldRate
 public import UnivariateML.Family.NIGHeldThird
 public import UnivariateML.Family.NIGHeldConstants
 public import UnivariateML.Family.NIGHeldCriterion
+public import UnivariateML.Family.NIGHeldFailure
 public import UnivariateML.Family.NIG3Failure
 public import UnivariateML.Family.NIG3Reflection
 public import UnivariateML.Family.NIG3Counterexample

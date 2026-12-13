@@ -128,6 +128,26 @@ theorem free_threshold_unbounded {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i)
     exact hgt.not_ge (hM ⟨(s,q,s), ⟨hs.le,hq,hs⟩,rfl⟩)
   exact ⟨hb, by rintro ⟨u,_,hm⟩; exact hb hm.bddAbove⟩
 
+/-- A threshold contact gives unbounded log likelihood even with the
+threshold fixed. The same positive shape works along the entire ray. -/
+theorem held_threshold_contact {x : Fin n → ℝ} {μ : ℝ} (hx : ∀ i, μ ≤ x i)
+    (hz : ∃ i, x i = μ) :
+    (∃ q > 0, Tendsto (Transfer.ParetoII.logLik x μ q) (𝓝[>] 0) atTop) ∧
+    ¬ BddAbove ((fun p : ℝ × ℝ ↦ Transfer.ParetoII.logLik x μ p.1 p.2) '' Lomax.domain) := by
+  let d := Transfer.ParetoII.excess x μ
+  obtain ⟨i, hi⟩ := hz
+  obtain ⟨q, hq, hE⟩ := small_shape (d := d) ⟨i, sub_eq_zero.mpr hi⟩
+  have hpath : Tendsto (Transfer.ParetoII.logLik x μ q) (𝓝[>] 0) atTop := by
+    change Tendsto (fun s ↦ Transfer.ParetoII.logLik x μ q s) (𝓝[>] 0) atTop
+    simpa [Transfer.ParetoII.logLik, Transfer.ParetoII.logDensity, d, Transfer.ParetoII.excess]
+      using paretoII_scale_ray (d := d) (fun i ↦ sub_nonneg.mpr (hx i))
+        (a := 0) (by norm_num) hE
+  refine ⟨⟨q, hq, hpath⟩, ?_⟩
+  rintro ⟨M, hM⟩
+  have hpos : ∀ᶠ s : ℝ in 𝓝[>] 0, 0 < s := self_mem_nhdsWithin
+  obtain ⟨s, hgt, hs⟩ := ((hpath.eventually_gt_atTop M).and hpos).exists
+  exact hgt.not_ge (hM ⟨(q, s), ⟨hq, hs⟩, rfl⟩)
+
 /-- Exact held-threshold existence criterion, including compatible
 observations equal to the threshold. -/
 theorem held_threshold_criterion (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
@@ -143,21 +163,38 @@ theorem held_threshold_criterion (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
     rintro ⟨p, _, hmax⟩
     push Not at h
     obtain ⟨i, hi⟩ := h
-    let d := Transfer.ParetoII.excess x μ
-    have hz : ∃ i, d i = 0 := ⟨i, sub_eq_zero.mpr (le_antisymm hi (hx i))⟩
-    obtain ⟨q, hq, hE⟩ := small_shape hz
-    have hL : ∀ s, Transfer.ParetoII.logLik d (-0 * s) q s =
-        Transfer.ParetoII.logLik x μ q s := by
-      intro s
-      simp [Transfer.ParetoII.logLik, Transfer.ParetoII.logDensity, d, Transfer.ParetoII.excess]
-    have hlarge := (paretoII_scale_ray (d := d) (fun i ↦ sub_nonneg.mpr (hx i))
-      (a := 0) (by norm_num) hE).eventually_gt_atTop (Transfer.ParetoII.logLik x μ p.1 p.2)
-    have hpos : ∀ᶠ s : ℝ in 𝓝[>] 0, 0 < s := self_mem_nhdsWithin
-    obtain ⟨s, hgt, hs⟩ := (hlarge.and hpos).exists
-    change Transfer.ParetoII.logLik x μ p.1 p.2 <
-      Transfer.ParetoII.logLik d (-0 * s) q s at hgt
-    rw [hL] at hgt
-    exact hgt.not_ge (hmax (show (q, s) ∈ Lomax.domain from ⟨hq, hs⟩))
+    exact (held_threshold_contact hx ⟨i, le_antisymm hi (hx i)⟩).2 hmax.bddAbove
+
+/-- Exact failure modes on the compatible closed support. Unboundedness
+is equivalent to contact. In the bounded case, failure of attainment is
+equivalent to strict domination by the translated exponential supremum. -/
+theorem held_threshold_failure (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
+    (hx : ∀ i, μ ≤ x i) :
+    let L := fun p : ℝ × ℝ ↦ Transfer.ParetoII.logLik x μ p.1 p.2
+    let D := Lomax.domain
+    let E := Transfer.ParetoII.bestShiftedExp x μ
+    (¬ BddAbove (L '' D) ↔ ∃ i, x i = μ) ∧
+    (BddAbove (L '' D) → ((¬ ∃ p ∈ D, IsMaxOn L D p) ↔
+      sSup (L '' D) = E ∧ ∀ p ∈ D, L p < E)) := by
+  intro L D E
+  have alt (hp : ∀ i, μ < x i) (h : ¬ ∃ p ∈ D, IsMaxOn L D p) :
+      sSup (L '' D) = E ∧ ∀ p ∈ D, L p < E :=
+    Transfer.ParetoII.exponential_sup_of_no_witness hn hp
+      (fun hw ↦ h ((held_threshold_criterion hn hx).mpr ⟨hp, hw⟩))
+  constructor
+  · refine ⟨fun hu ↦ ?_, fun hz ↦ (held_threshold_contact hx hz).2⟩
+    by_contra! h
+    have hp : ∀ i, μ < x i := fun i ↦ (hx i).lt_of_ne (h i).symm
+    have hlt := (alt hp (by rintro ⟨_, _, hm⟩; exact hu hm.bddAbove)).2
+    exact hu ⟨E, by rintro _ ⟨p, hd, rfl⟩; exact (hlt p hd).le⟩
+  · intro hb
+    have hp : ∀ i, μ < x i := fun i ↦ (hx i).lt_of_ne
+      (fun hi ↦ (held_threshold_contact hx ⟨i, hi.symm⟩).2 hb)
+    refine ⟨alt hp, ?_⟩
+    rintro ⟨he, hlt⟩ ⟨p, hd, hm⟩
+    have hs : sSup (L '' D) ≤ L p :=
+      csSup_le ⟨_, p, hd, rfl⟩ (by rintro _ ⟨q, hq, rfl⟩; exact hm hq)
+    exact (hlt p hd).not_ge (he ▸ hs)
 
 /-- With fixed positive scale and shape the closed sample minimum is
 the unique maximizing threshold. -/

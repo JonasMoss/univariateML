@@ -515,11 +515,11 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | nig | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| nig | beta+mu | lean (iff) | written (exact) | written (one-sided) |
-| nig | mu | lean (iff) | written (exact) | written (one-sided) |
+| nig | beta+mu | lean (iff) | lean (exact) | written (one-sided) |
+| nig | mu | lean (iff) | lean (exact) | written (one-sided) |
 | paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
-| pareto2 | min | lean (iff) | lean (one-sided) | lean (one-sided) |
+| pareto2 | min | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | min | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | min+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |

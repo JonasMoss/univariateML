@@ -1,0 +1,25 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_contact,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,133,"At a threshold contact, shrinking scale at a fixed positive shape drives the log likelihood to infinity.","theorem held_threshold_contact {n : ℕ} {x : Fin n → ℝ} {μ : ℝ} (hx : ∀ i, μ ≤ x i)
+    (hz : ∃ i, x i = μ) :
+    (∃ q > 0, Tendsto (Transfer.ParetoII.logLik x μ q) (𝓝[>] 0) atTop) ∧
+    ¬ BddAbove ((fun p : ℝ × ℝ ↦ Transfer.ParetoII.logLik x μ p.1 p.2) '' Lomax.domain)",,,,"{""failure"":""partial""}"
+pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_failure,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,171,Unbounded exactly at contact. Otherwise failure is precisely strict domination by the translated exponential supremum.,"theorem held_threshold_failure {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
+    (hx : ∀ i, μ ≤ x i) :
+    let L := fun p : ℝ × ℝ ↦ Transfer.ParetoII.logLik x μ p.1 p.2
+    let D := Lomax.domain
+    let E := Transfer.ParetoII.bestShiftedExp x μ
+    (¬ BddAbove (L '' D) ↔ ∃ i, x i = μ) ∧
+    (BddAbove (L '' D) → ((¬ ∃ p ∈ D, IsMaxOn L D p) ↔
+      sSup (L '' D) = E ∧ ∀ p ∈ D, L p < E))",,,Compatible closed support.,"{""failure"":""full""}"
+nig,beta+mu,UnivariateML.NIGHeldFailure.beta_mu_failure,dev/lean/UnivariateML/Family/NIGHeldFailure.lean,399,Strict majority at the held location is the unbounded branch. The bounded alternatives are constrained normal and eligible half-mass collapse. Equal positive distances force normal escape.,"theorem beta_mu_failure {n : ℕ} (x : Fin n → ℝ) (z : ℝ) (b : ℝ) (hn : 0 < n) :
+    ((¬ BddAbove (joint x '' domain z (some b))) ↔ n < 2 * multiplicity x z) ∧
+    (BddAbove (joint x '' domain z (some b)) → Exhausts x z (some b)) ∧
+    (∀ d > 0, (∀ i, |x i - z| = d) →
+      ∃ u L, StrictEscape x z (some b) u L ∧ Normal x z (some b) u L)",,,Includes constant data away from the location.,"{""failure"":""full""}"
+nig,mu,UnivariateML.NIGHeldFailure.mu_failure,dev/lean/UnivariateML/Family/NIGHeldFailure.lean,409,"Constant data or excessive eligible contact mass give exactly the unbounded cases. Bounded escapes have normal, oriented IG or critical contact winners. Equal positive distances on nonconstant data force normal escape.","theorem mu_failure {n : ℕ} (x : Fin n → ℝ) (z : ℝ) (hn : 0 < n) :
+    ((¬ BddAbove (joint x '' domain z none)) ↔
+      (∃ c, ∀ i, x i = c) ∨ n < 2 * multiplicity x z ∨
+        (extreme x z ∧ n < 3 * multiplicity x z)) ∧
+    (BddAbove (joint x '' domain z none) → Exhausts x z none) ∧
+    ((∃ i j, x i < x j) → ∀ d > 0, (∀ i, |x i - z| = d) →
+      ∃ u L, StrictEscape x z none u L ∧ Normal x z none u L)",,,Exhausts classifies subsequences of all escaping maximizing sequences.,"{""failure"":""full""}"
