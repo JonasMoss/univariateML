@@ -9,11 +9,13 @@ This point is the unique global maximum and its log likelihood Hessian is negati
 
 At $m=0$ all positive pairs maximize. At $m=1$ mixed data give the ray $t(u,1-u)$ for $t>0$ and constant data give no finite fit. For ordinary integer histograms the unique fit at $m\ge2$ is algebraic, since the stationary equations are rational with rational coefficients and isolate a singleton in the positive quadrant (real closed field elimination). This settles neither comparisons across different trial counts nor the numerical accuracy of computed roots.
 
-**Consequence for computation.** In the attained case, any bracket with opposite profile score signs encloses the unique solution. Bisection can use the [finite bracket in TASK-274](2026-11-25-bbinom2-math-report.md) in reciprocal concentration. A numerical certificate must still justify the signs after solving for the inner mean and bound the errors in both reported shapes. The [independent finite checks](2026-12-13-latent-curvature.md#finite-cross-check) are optional cross-checks.
+**Consequence for computation.** When $m\ge2$ and a maximum is attained, any bracket with opposite profile score signs encloses the unique solution. Bisection can use the [finite bracket in TASK-274](2026-11-25-bbinom2-math-report.md) in reciprocal concentration. A numerical certificate must still justify the signs after solving for the inner mean and bound the errors in both reported shapes. The [independent finite checks](2026-12-13-latent-curvature.md#finite-cross-check) are optional cross-checks.
+
+See the [independent proof review](2026-12-13-uniqueness-review.md#fixed-size-beta-binomial) for checks of the general argument and the separate finite computations.
 
 ## The argument in any number of categories
 
-Consider the Dirichlet–multinomial with $d\ge2$ categories, positive shapes $a_i$, $t=\sum_i a_i$, and a random empirical row $X$ of nonnegative counts with $\sum_i X_i=m$ almost surely. The beta-binomial uses $d=2$ and row $(X_1,m-X_1)$. Up to constants the mean log likelihood is
+Consider the Dirichlet–multinomial with $d\ge2$ categories, common row size $m\ge2$, positive shapes $a_i$, $t=\sum_i a_i$, and a random empirical row $X$ of nonnegative counts with $\sum_i X_i=m$ almost surely. The beta-binomial uses $d=2$ and row $(X_1,m-X_1)$. Up to constants the mean log likelihood is
 $$
  \ell(a)=\sum_i E\log(a_i)_{X_i}-\log(t)_m,
  \qquad (a)_k=\prod_{j=0}^{k-1}(a+j).
@@ -54,7 +56,7 @@ Every zero of $M'$ is a joint stationary point, hence has $M''<0$. There can be 
 
 ### Existence including the borderline case
 
-Assume $m\ge2$ and every category observed. If every row is pure (only one occupied category), decreasing $t$ at fixed $p_i=a_i/t$ improves every row, since its probability is $p_i\prod_{j=1}^{m-1}(t p_i+j)/(t+j)$. Otherwise $M'$ is positive near zero, because
+Assume $m\ge2$ and every category observed. If every row is pure (only one occupied category), decreasing $t$ at fixed $p_i=a_i/t$ improves every row, since its probability is $p_i\prod_{j=1}^{m-1}(t p_i+j)/(t+j)$. Each factor after $p_i$ has derivative $j(p_i-1)/(t+j)^2<0$. Otherwise $M'$ is positive near zero, because
 $$
  t M'(t)=\sum_i a_i E H_{a_i}(X_i)-t H_t(m)
  =E\,\#\{i:X_i>0\}-1+O(t).

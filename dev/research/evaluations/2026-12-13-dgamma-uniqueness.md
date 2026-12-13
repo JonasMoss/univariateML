@@ -4,6 +4,8 @@
 
 Constant samples and samples on two adjacent integers have no finite fit by the [existing boundary analysis](../../../univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md#details). This completes the maximizing-set classification for the unmodified model. No assumption about transcendence or floating-point accuracy is needed.
 
+The [independent review](2026-12-13-uniqueness-review.md#discretized-gamma) covers the analytical reductions and the interval certificate.
+
 ## Proof strategy
 
 We prove the [pointwise inequality for gamma intervals](2026-12-13-dgamma-curvature.md#from-points-to-all-intervals) for **every** shape, pivot and evaluation point. This suffices even when the zero fraction is arbitrarily close to one. The [large-shape proof](2026-12-13-dgamma-large-shape.md) covers $a\ge21/4$. Here we treat $0<a\le21/4$. We separate a change in a conditional mean from a change in a logarithmic derivative. They have opposite signs. Bounding each separately removes the evaluation point from the inequalities requiring a computer check.
@@ -56,11 +58,11 @@ $$
  k=\sum_{j\ge0}\frac{h_j}{a+j},\qquad kM=\sum_{j\ge0}\frac{h_j}{(a+j)^2},
  \qquad \dot h_j=j h_j-(j+1)h_{j+1}.
 $$
-The boundary terms in summation by parts vanish since $\sum h_j=1$. For the differentiated sums here, absolute convergence follows from the same identity and the $O(1/j)$ or smaller coefficients. The weights $h_j$ shift to the right in monotone likelihood ratio order as $y$ increases. Indeed substituting $b=y(1-q)/q$ gives a common weight in $q$ multiplied by $q^j$ and $y\exp[-y(1-q)/q]$. The ratio of the latter factors at two increasing $y$ values increases in $q$, and its mean under the smaller-$y$ weight tilted by $q^j$ increases in $j$. The order persists under any fixed positive reweighting of $j$.
+The boundary terms in summation by parts vanish since $\sum h_j=1$. For the differentiated sums here, absolute convergence follows from the same identity and the $O(1/j)$ or smaller coefficients. The weights $h_j$ shift to the right in monotone likelihood ratio order as $y$ increases. Indeed substituting $b=y(1-q)/q$ gives a common weight in $q$ multiplied by $q^j$ and $y\exp[-y(1-q)/q]$. The ratio of the latter factors at two increasing $y$ values increases in $q$, and its mean under the smaller-$y$ weight tilted by $q^j$ increases in $j$. The order persists under any fixed positive reweighting of $j$ for which the sums converge. The same substitution gives $h_j(y)\le(B/A)h_j(A)$ on $0<A\le y\le B$. Together with the formula for $\dot h_j$, this supplies a summable uniform majorant for termwise differentiation with coefficients $O(1/j)$.
 
 For $k$, the negative logarithmic derivative $\theta$ is the average of $0$ at $j=0$ and $j/(a+j-1)$ at $j\ge1$ under weights $h_j/(a+j)$. For $k\theta=-\dot k$ the coefficients of $h_j$ are $j/[(a+j-1)(a+j)]$ for $j\ge1$. Hence its negative logarithmic derivative is the average of $-1$ at $j=1$ and $(j-a)/(a+j-2)$ for $j\ge2$ under these latter weights. Both averages increase with $y$. For $a\ge1$ the averaged sequences are nondecreasing. For $a<1$ all entries after the first exceed one, whereas the two averages are strictly below one, since they equal $\theta$ and $2E\alpha^2/\theta-1$ respectively. Subtract the old average and use the increasing likelihood ratio across the single change from negative to positive.
 
-Consequently $\theta$ and $E\alpha^2/\theta$ are nondecreasing in $y$. As $E\alpha^2/\theta\ge\theta$, differentiation gives
+Consequently $\theta$ and $E\alpha^2/\theta$ are nondecreasing in $y$. As $E\alpha^2/\theta\ge\theta$, we have $\partial_{\log y} E\alpha^2\ge (E\alpha^2/\theta)\dot\theta\ge\theta\dot\theta$. Thus
 $$
  0\le\dot\theta\le\theta(1-\theta),\qquad
  \ddot\theta=(1+2\theta)\dot\theta-2\partial_{\log y} E\alpha^2
@@ -194,7 +196,14 @@ $$
  W\le [1+a(X+5)]e^{-X},\qquad
  m\ge[2+(21/4)(X+6)]^{-1}.
 $$
-For the first, split the exponential average at $t=1/c$ and $1$. Below $1/c$, $1-e^{-t}\ge t/2$ gives $G\le1+\log(3/(ct))$, contributing at most $(2+\log 3)a/c$. Above $1/c$, use $G(z)\le1/z$ and $(1-e^{-t})^{-1}\le1+1/t$, giving at most $(1+aX+a)/c$. For the second, integrate $\partial_X(1/m)\le a$ from $X=-6$, where $m\ge U>1/2$. These give $U\le W<m^2/100$ by substitution at 24 and exponential decay relative to the polynomial. Thus $L\ge m-U\ge0.99m$. For (6), $a N^2\le m^3(1-\theta)$ by (4), and for (7), $2UR+m(1-m)\le m-0.98m^2<(m-U)(1-m/3)$. For (8) use
+For the first, split the exponential average at $t=1/c$. Below $1/c$, $1-e^{-t}\ge t/2$ gives $G\le1+\log(3/(ct))$, contributing at most $(2+\log 3)a/c$. Above $1/c$, use $G(z)\le1/z$ and split $(1-e^{-t})^{-1}=1+1/(e^t-1)$. The contribution to $W$ is at most
+$$
+ \frac ac\left(\int_{1/c}^\infty e^{-at}\,dt+
+                 \int_{1/c}^\infty\frac{dt}{e^t-1}\right)
+ \le\frac{1-a\log(1-e^{-1/c})}{c}
+ \le\frac{1+a(X+\log 2)}{c},
+$$
+since $1-e^{-1/c}\ge1/(2c)$. For the second, integrate $\partial_X(1/m)\le a$ from $X=-6$, where $m\ge U>1/2$. These give $U\le W<m^2/100$ by substitution at 24 and exponential decay relative to the polynomial. Thus $L\ge m-U\ge0.99m$. For (6), $a N^2\le m^3(1-\theta)$ by (4), and for (7), $2UR+m(1-m)\le m-0.98m^2<(m-U)(1-m/3)$. For (8) use
 $$
  P+\min(B_*,h C_*)\le
  \frac{2U+m\min(1-m,hm)}{m-U}
