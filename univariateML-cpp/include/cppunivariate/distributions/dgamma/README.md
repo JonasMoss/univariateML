@@ -63,8 +63,10 @@ existence:
     two adjacent integers have unattained suprema. With either coefficient
     held, a finite MLE exists if and only if at least one observation is
     positive. With either coefficient held, the maximum is unique. With both coefficients
-    free, the curvature certificate establishes uniqueness for samples on
-    which its comparisons close.
+    free, an attained maximum is unique if all counts are positive, or if
+    the sample mean is at least two and at most one quarter of the counts
+    are zero. The curvature certificate can also establish uniqueness for
+    other samples when its comparisons close.
     Holding both coefficients evaluates the likelihood without fitting.
   reason: >-
     At small shape, every positive cell probability vanishes uniformly in
@@ -189,6 +191,17 @@ coordinates around their midpoint. This keeps the two differentiated
 tails of a narrow cell from cancelling. Near a large shape, the midpoint
 log density uses the centered gamma deviance and the Stirling correction.
 The tail formulas cover small counts and rapidly varying cells.
+
+## Uniqueness for free fits
+
+For a sample of range at least two with no zeros, or with mean at least two
+and zero fraction at most one quarter, there is exactly one stationary point.
+The [shape profile proof](../../../../../dev/research/evaluations/2026-12-13-dgamma-large-shape.md)
+shows that every stationary point at shape $k\ge21/4$ has strictly negative
+profile curvature, for any sample of range at least two. For smaller shapes
+it uses the score equations and within-cell variance bounds under the
+stated sample conditions. These mathematical guarantees are separate from
+the numerical certificate returned by the fitter.
 
 ## Curvature certificate for free fits
 

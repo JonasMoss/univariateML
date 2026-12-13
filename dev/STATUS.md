@@ -177,7 +177,7 @@ The vector-parameter tier (`dcat`, `dmixpois`, `dmixnorm`) was dropped on
 
 Refreshed 2026-11-25 from the [claims ledger refresh](research/evaluations/2026-11-25-ledger-refresh-report.md) (TASK-281), which also lists the fitter changes the reports call for.
 
-- **Discretised gamma (TASK-278).** Prove the [pointwise differential inequality](research/evaluations/2026-12-13-dgamma-curvature.md) sufficient for a unique free fit, or find a different curvature argument if it fails.
+- **Discretised gamma (TASK-278).** All positive-count samples now have settled cardinality. A profile valley would require a [stationary vertex with zero and at most two positive counts](research/evaluations/2026-12-13-dgamma-large-shape.md#scope-for-other-samples) below shape $21/4$.
 - **Free-size beta-binomial.** Bound the integer tail and order maxima and faces across sizes. [Fixed-size existence and uniqueness](research/evaluations/2026-12-13-bbinom-uniqueness.md) are settled for all trial counts. [Open](research/evaluations/2026-11-25-bbinom-math-report.md#open)
 - **Skellam (TASK-246).** Global ties for rational histograms need an exact equality example or a separation theorem for interior/interior and interior/Poisson competitors. Degenerate stationary roots and zero first and second face derivatives need higher-order tests. [Integer ties](research/evaluations/2026-11-25-skellam2-math-report.md#open) · [Degenerate certificates](research/evaluations/2026-11-25-skellam-math-report.md#open)
 - **Slash.** The stationary-value criterion covers zero reciprocal sum, with examples of all three outcomes. A sample-only inequality or practical exact equality certificate for a general half tie remains open. [Open](research/evaluations/2026-11-25-slash-math-report.md#open)

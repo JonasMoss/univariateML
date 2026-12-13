@@ -1,6 +1,6 @@
 # Discretized gamma via a pointwise differential inequality
 
-**Proved reduction.** The following sufficient condition for strict negative stationary curvature uses three positive reals (shape, a pivot and an evaluation point). It has no cell indices, no solved three-point weights and no distinguished bin width. The inequality itself is open. A failed point would refute a sufficient condition, leaving the original uniqueness question open.
+**Proved reduction.** The following sufficient condition for strict negative stationary curvature uses three positive reals (shape, a pivot and an evaluation point). It has no cell indices, no solved three-point weights and no distinguished bin width. The [kernel argument](2026-12-13-dgamma-large-shape.md) proves it for $a\ge21/4$ and settles uniqueness on all positive-count samples. The inequality for smaller shapes remains open. A failed point would refute a sufficient condition, leaving the original uniqueness question open.
 
 The [general curvature argument and counterexamples](2026-12-13-latent-curvature.md) explain why the correction needs structure specific to this family.
 
@@ -36,7 +36,7 @@ The bound forces second-order vanishing at the interior zero of $A$, hence both 
 
 ## From points to all intervals
 
-**Open inequality.** Is
+**Pointwise inequality.** Is
 $$
 \mathcal D(a,c,y)=g(y)-\left(s(y)-\frac{B(y)}{A(y)}\right)^2\ge0
 $$
