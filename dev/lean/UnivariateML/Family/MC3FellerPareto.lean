@@ -33,7 +33,7 @@ private theorem gamma_analytic {a : ℝ} (ha : 0 < a) : AnalyticAt ℝ Real.Gamm
     (show (a : ℂ) ∈ {z | 0 < z.re} by simpa using ha))
   simpa only [Complex.Gamma_ofReal, Complex.ofReal_re] using hc.re_ofReal
 
-private theorem objective_analytic {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {z : Param}
+theorem objective_analytic {n : ℕ} (hn : 0 < n) (y : Fin n → ℝ) {z : Param}
     (hz : z ∈ Domain) : AnalyticAt ℝ (objective y) z := by
   let a := fun z : Param ↦ z.2.1
   let p := fun z : Param ↦ z.2.2.1

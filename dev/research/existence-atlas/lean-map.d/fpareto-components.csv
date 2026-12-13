@@ -1,0 +1,14 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+fpareto,min,UnivariateML.FellerParetoComponents.countable_heights,dev/lean/UnivariateML/Family/FellerParetoComponents.lean,44,All stationary heights form an at most countable set.,"theorem countable_heights {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ) (hx : ∀ i, threshold < x i) :
+    (physicalObjective x threshold '' stationary x threshold).Countable",,,Includes stationary points below the best escaping height.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoComponents.component_height,dev/lean/UnivariateML/Family/FellerParetoComponents.lean,49,Every connected stationary component has a single likelihood height.,"theorem component_height {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ) (hx : ∀ i, threshold < x i) {z : Param} (hz : z ∈ stationary x threshold) :
+    physicalObjective x threshold '' connectedComponentIn (stationary x threshold) z =
+      {physicalObjective x threshold z}",,,No rank assumption or height cutoff.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoComponents.min_component_criterion,dev/lean/UnivariateML/Family/FellerParetoComponents.lean,59,Unbounded constant case and exact comparison of stationary component heights with the greatest escaping height on nonconstant samples.,"theorem min_component_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ) (hx : ∀ i, threshold < x i) :
+    let F := physicalObjective x threshold
+    let S := stationary x threshold
+    ((∀ i, x i = x ⟨0, hn⟩) → ∀ c, ∃ z ∈ Domain, c < F z) ∧
+    ((∃ i j, x i ≠ x j) → ∃ B, GB4Criterion.GreatestFaceHeight
+      (logExcess x threshold) (B + jacobian x threshold) ∧
+      ((∃ z ∈ Domain, IsMaxOn F Domain z) ↔
+        ∃ z ∈ S, ∃ v ≥ B, F '' connectedComponentIn S z = {v}))",,,Global finiteness of the connected components remains open in Lean.,"{""criterion"":""partial""}"

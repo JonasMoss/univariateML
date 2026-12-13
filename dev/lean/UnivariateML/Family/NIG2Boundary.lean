@@ -266,7 +266,7 @@ private theorem trace_le_face {n : ℕ} (x : Fin n → ℝ) {u : ℕ → Param} 
   cases hv with
   | normal κ c hk _ h => exact ⟨_,.normal κ c hk,h.le⟩
   | boundedShape a b d z ha hb hd _ _ _ _ _ h => exact ⟨_,.boundedShape a b d z ha hb hd,h.le⟩
-  | inverseGaussian s h t z hs hh ht _ he => exact ⟨_,.inverseGaussian s h t z hs hh ht,he.le⟩
+  | inverseGaussian s h t z hs hh ht _ _ _ _ he => exact ⟨_,.inverseGaussian s h t z hs hh ht,he.le⟩
   | halfMass z a b v hm ha hb _ _ _ _ _ _ h => exact ⟨_,.halfMass z a b hm ha hb,h⟩
   | thirdMass z s T hs hside hm _ _ _ _ _ _ _ h =>
     have he : extreme x z := by

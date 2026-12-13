@@ -1,0 +1,10 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+nig,beta+mu,UnivariateML.NIGHeldCriterion.beta_mu_criterion,dev/lean/UnivariateML/Family/NIGHeldCriterion.lean,290,"Nonconstant sample, at most half the mass at the held location and a feasible likelihood meeting the constrained normal and eligible half-mass supremum.","theorem beta_mu_criterion {n : ℕ} (x : Fin n → ℝ) (z : ℝ) (b : ℝ) (hn : 0 < n) :
+    (∃ p ∈ domain z (some b), IsMaxOn (joint x) (domain z (some b)) p) ↔
+      (∃ i j, x i < x j) ∧ 2 * multiplicity x z ≤ n ∧
+        ∃ p ∈ domain z (some b), sSup {v | Face x z (some b) v} ≤ joint x p",,,The normal center at precision κ is z + b / κ. The half-mass envelope also fixes the tilt.,"{""criterion"":""full""}"
+nig,mu,UnivariateML.NIGHeldCriterion.mu_criterion,dev/lean/UnivariateML/Family/NIGHeldCriterion.lean,298,"Nonconstant sample, no strict critical mass excess and a feasible likelihood meeting the normal, oriented threshold IG and eligible contact supremum.","theorem mu_criterion {n : ℕ} (x : Fin n → ℝ) (z : ℝ) (hn : 0 < n) :
+    (∃ p ∈ domain z none, IsMaxOn (joint x) (domain z none) p) ↔
+      (∃ i j, x i < x j) ∧
+      (2 * multiplicity x z ≤ n ∧ (extreme x z → 3 * multiplicity x z ≤ n)) ∧
+        ∃ p ∈ domain z none, sSup {v | Face x z none v} ≤ joint x p",,,The held one-third envelope takes the supremum over all positive limiting shape-scale products.,"{""criterion"":""full""}"

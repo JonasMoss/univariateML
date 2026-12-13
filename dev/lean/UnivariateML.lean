@@ -613,6 +613,14 @@ public import UnivariateML.Family.MC2Triangular
 public import UnivariateML.Family.MC2TukeyLambda
 public import UnivariateML.Generic.MC2TrigammaIntegral
 public import UnivariateML.Family.MC3FellerPareto
+public import UnivariateML.Generic.AnalyticJet
+public import UnivariateML.Generic.AnalyticZeroChart
+public import UnivariateML.Generic.AnalyticCriticalValues
+public import UnivariateML.Generic.ComponentCover
+public import UnivariateML.Generic.HalfPlaneDecay
+public import UnivariateML.Generic.FlatExpansion
+public import UnivariateML.Generic.HankelRootCount
+public import UnivariateML.Family.FellerParetoComponents
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds
@@ -709,6 +717,11 @@ public import UnivariateML.Family.NIG2Escape
 public import UnivariateML.Family.NIG2Criterion
 public import UnivariateML.Generic.NIG3BesselAnalytic
 public import UnivariateML.Family.NIG3Criterion
+public import UnivariateML.Family.NIGHeldNormal
+public import UnivariateML.Family.NIGHeldRate
+public import UnivariateML.Family.NIGHeldThird
+public import UnivariateML.Family.NIGHeldConstants
+public import UnivariateML.Family.NIGHeldCriterion
 public import UnivariateML.Family.NIG3Failure
 public import UnivariateML.Family.NIG3Reflection
 public import UnivariateML.Family.NIG3Counterexample

@@ -33,14 +33,14 @@ inductive RetainedFace {n : ℕ} (x : Fin n → ℝ) : ℝ → Prop
       RetainedFace x (thirdValue x z)
 
 /-- Every positive-scale closed-cone boundary value is strictly improved in the open cone. -/
-theorem bounded_shape_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
+theorem bounded_shape_excluded_held {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
     {a b d z : ℝ} (ha : 0 ≤ a) (hb : |b| = a) (hd : 0 < d) :
-    ∃ p ∈ feasible, likelihood x a b d z < joint x p := by
+    ∃ p ∈ feasible, (p.2.2.2 = z ∧ p.2.1 = b) ∧ likelihood x a b d z < joint x p := by
   rcases ha.eq_or_lt with rfl | ha
   · have hb' : b = 0 := abs_eq_zero.mp hb
     subst b
     obtain ⟨e,he,hi⟩ := (NIGFaces.cauchy_likelihood_improves hn x z hd).exists
-    refine ⟨(e,0,d,z), ⟨hd, by simpa using he⟩, ?_⟩
+    refine ⟨(e,0,d,z), ⟨hd, by simpa using he⟩, ⟨rfl,rfl⟩, ?_⟩
     unfold joint
     convert hi using 1
     unfold likelihood
@@ -52,20 +52,27 @@ theorem bounded_shape_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
       rcases abs_cases b with ⟨h,_⟩ | ⟨h,_⟩
       · exact ⟨1, Or.inl rfl, by linarith⟩
       · exact ⟨-1, Or.inr rfl, by linarith⟩
-    obtain ⟨e, ⟨he,hi⟩, _⟩ :=
+    obtain ⟨e, _, ⟨he,hi⟩⟩ :=
       (NIGFaces.skew_cauchy_likelihood_improves hn x z ha hd hs).exists
-    exact ⟨(a,s*(a-e^2),d,z), ⟨hd,he⟩, hi⟩
+    exact ⟨(a+e^2,s*a,d,z), ⟨hd,he⟩, ⟨rfl,rfl⟩, hi⟩
+
+/-- Every positive-scale closed-cone boundary value is strictly improved in the open cone. -/
+theorem bounded_shape_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
+    {a b d z : ℝ} (ha : 0 ≤ a) (hb : |b| = a) (hd : 0 < d) :
+    ∃ p ∈ feasible, likelihood x a b d z < joint x p := by
+  obtain ⟨p,hp,_,hi⟩ := bounded_shape_excluded_held x hn ha hb hd
+  exact ⟨p,hp,hi⟩
 
 /-- The Lévy value is strictly improved in the open cone in either orientation. -/
-theorem levy_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
+theorem levy_excluded_held {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
     {s h z : ℝ} (hs : s = 1 ∨ s = -1) (hh : 0 < h) :
-    ∃ p ∈ feasible, (∏ i, NIGFaces.igDensity h 0 (s*(x i-z))) < joint x p := by
+    ∃ p ∈ feasible, p.2.2.2 = z ∧ (∏ i, NIGFaces.igDensity h 0 (s*(x i-z))) < joint x p := by
   rcases hs with rfl | rfl
   · obtain ⟨a,b,d,hd,hb,hi⟩ := NIGFaces.levy_likelihood_improves hn x z hh
-    exact ⟨(a,b,d,z), ⟨hd,hb⟩, by simpa [joint] using hi⟩
+    exact ⟨(a,b,d,z), ⟨hd,hb⟩, rfl, by simpa [joint] using hi⟩
   · obtain ⟨a,b,d,hd,hb,hi⟩ :=
       NIGFaces.levy_likelihood_improves hn (fun i ↦ -x i) (-z) hh
-    refine ⟨(a,-b,d,z), ⟨hd, by simpa using hb⟩, ?_⟩
+    refine ⟨(a,-b,d,z), ⟨hd, by simpa using hb⟩, rfl, ?_⟩
     convert hi using 1
     · simp only [neg_one_mul, neg_sub]
       congr 1
@@ -78,6 +85,13 @@ theorem levy_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
       rw [← density_reflect a b d (-x i - -z)]
       congr 1
       ring
+
+/-- The Lévy value is strictly improved in the open cone in either orientation. -/
+theorem levy_excluded {n : ℕ} (x : Fin n → ℝ) (hn : 0 < n)
+    {s h z : ℝ} (hs : s = 1 ∨ s = -1) (hh : 0 < h) :
+    ∃ p ∈ feasible, (∏ i, NIGFaces.igDensity h 0 (s*(x i-z))) < joint x p := by
+  obtain ⟨p,hp,_,hi⟩ := levy_excluded_held x hn hs hh
+  exact ⟨p,hp,hi⟩
 
 private theorem retained_reachable {n : ℕ} {x : Fin n → ℝ} {v : ℝ}
     (h : RetainedFace x v) : v ∈ boundaryValues (joint x) feasible := by
@@ -97,7 +111,7 @@ private theorem trace_comparison {n : ℕ} {x : Fin n → ℝ} (hn : 0 < n)
   | boundedShape a b d z ha hb hd _ _ _ _ _ hl =>
     rw [hl]
     exact Or.inr (bounded_shape_excluded x hn ha hb hd)
-  | inverseGaussian s h t z hs hh ht _ hl =>
+  | inverseGaussian s h t z hs hh ht _ _ _ _ hl =>
     rw [hl]
     rcases ht.eq_or_lt with rfl | ht
     · exact Or.inr (levy_excluded x hn hs hh)

@@ -92,6 +92,9 @@ inductive Trace {n : ℕ} (x : Fin n → ℝ) (u : ℕ → Param) (L : ℝ) : Pr
         density (u k).1 (u k).2.1 (u k).2.2.1 (y-(u k).2.2.2)) atTop (𝓝 (density a b d (y-z))))
       (hL : L = likelihood x a b d z)
   | inverseGaussian (s h t z : ℝ) (hs : s = 1 ∨ s = -1) (hh : 0 < h) (ht : 0 ≤ t)
+      (hα : Tendsto (fun k ↦ (u k).1) atTop atTop)
+      (hμ : Tendsto (fun k ↦ (u k).2.2.2) atTop (𝓝 z))
+      (htilt : Tendsto (fun k ↦ (u k).1-|(u k).2.1|) atTop (𝓝 t))
       (hd : ∀ y : ℝ, Tendsto (fun k ↦ density (u k).1 (u k).2.1 (u k).2.2.1 (y-(u k).2.2.2))
         atTop (𝓝 (NIGFaces.igDensity h t (s*(y-z)))))
       (hL : L = ∏ i, NIGFaces.igDensity h t (s*(x i-z)))
@@ -482,7 +485,7 @@ private theorem ig_classified {n : ℕ} (x : Fin n → ℝ) {u : ℕ → Param}
     have heq : (u k).1-t k = s*(u k).2.1 := by dsimp [t]; rw [hk]; ring
     rw [heq, orient_density hs]
   exact classified_self he hL (tendsto_finsetProd (univ : Finset (Fin n)) fun i _ ↦ hd (x i))
-    (.inverseGaussian s h T z hs hh₀ hT hd rfl)
+    (.inverseGaussian s h T z hs hh₀ hT hα hμ ht hd rfl)
 
 private theorem large_excess_classified {n : ℕ} (x : Fin n → ℝ) {u : ℕ → Param}
     {z ε : ℝ} (he : 0 < ε)
