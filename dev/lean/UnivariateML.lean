@@ -622,6 +622,10 @@ public import UnivariateML.Generic.FlatExpansion
 public import UnivariateML.Generic.HankelRootCount
 public import UnivariateML.Generic.ContourRootCount
 public import UnivariateML.Family.FellerParetoComponents
+public import UnivariateML.Family.FellerParetoScores
+public import UnivariateML.Family.FellerParetoExpansion
+public import UnivariateML.Family.FellerParetoMoments
+public import UnivariateML.Family.FellerParetoNormal
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds

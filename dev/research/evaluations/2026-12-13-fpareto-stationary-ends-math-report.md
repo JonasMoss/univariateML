@@ -388,18 +388,22 @@ The following parts of the finiteness argument have separate Lean proofs.
   `finite_of_local_pieces` reduce the global component count to a power
   bound and finite local covers over the closed $(a,m)$ rectangle.
 
+The [second Lean pass](2026-12-13-fpareto-normal-end-lean-report.md) verifies
+the score reduction, the whole zero-power exclusion up to the central point,
+and the identification of the contour moments with the root power sums.
+
 ### What remains in Lean
 
-1. Extract the four scores, eliminate scale and total shape, and prove the
-   large-power exclusion and normal corner exclusions with uniform errors.
+1. Prove the large-power exclusion and construct the analytic coordinate
+   charts, including the analytic recovery of the eliminated parameters.
    The [joint Tukey inverse](../../lean/UnivariateML/Family/AE10TukeyLambda.lean#L52)
    gives a precedent for the multivariate analytic implicit equation.
 2. Prove the sector digamma remainder, the substitution estimate and stability
    under the operations used for the contour moments and their determinants.
    Apply the scalar sector theorem to these determinant bounds.
-3. Identify contour moments with the root power sums, construct and lift the
-   local real graphs, and apply the compact gluing result. The interior needs
-   the same root and graph construction with ordinary analyticity.
+3. Turn the stable complex root counts into local real graphs, lift them
+   to the stationary set and apply the compact gluing result. This includes
+   multiple roots and the interior charts with ordinary analyticity.
 
 Global finiteness remains a written result. The component comparison and
 countability by themselves leave open the possibility of infinitely many
