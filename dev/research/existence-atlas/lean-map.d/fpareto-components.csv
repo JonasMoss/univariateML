@@ -37,4 +37,18 @@ fpareto,min,UnivariateML.FellerParetoSector.stationary_iff_F,dev/lean/Univariate
     let y := logExcess x threshold
     let m := p / (p + q)
     (c, a, p, q) ∈ stationary x threshold ↔
-      F (fun i ↦ T (y i) c a m) m (g y c a m) = 0",,,The equivalence concerns real parameters. Analytic recovery of the eliminated parameters remains open.,"{""criterion"":""partial""}"
+      F (fun i ↦ T (y i) c a m) m (g y c a m) = 0",,,The equivalence concerns real parameters. FellerParetoChart supplies real analytic recovery on the open strip.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoChart.coordinates_image,dev/lean/UnivariateML/Family/FellerParetoChartLift.lean,289,The stationary set projects onto exactly the zeros of the reduced scalar equation on the open strip.,"theorem coordinates_image (hn : 0 < n) (hx : ∀ i, threshold < x i)
+    (hneq : ∃ i j, x i ≠ x j) :
+    coordinates '' stationary x threshold = zeros (logExcess x threshold)",,,The inverse lift recovers all three eliminated quantities from power and shape fraction on nonconstant samples.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoChart.eventually_g_factor,dev/lean/UnivariateML/Family/FellerParetoChartNormal.lean,160,The covariance factor g equals power squared times a real analytic function near zero power.,"theorem eventually_g_factor (hn : 0 < n) (m : ℝ) :
+    ∀ᶠ u in 𝓝 ((0, m) : Point), g y u = u.1 ^ 2 * G y u",,,At zero power the remaining factor is the variance of the log excesses.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoChart.finite_of_zeros,dev/lean/UnivariateML/Family/FellerParetoChartLift.lean,359,Finite local connected covers of the planar zeros suffice for global finiteness of the stationary components.,"theorem finite_of_zeros (hn : 0 < n) (hx : ∀ i, threshold < x i)
+    (hneq : ∃ i j, x i ≠ x j)
+    (hl : let y := logExcess x threshold
+          let Y := fun i ↦ y i - avg y
+          ∀ z : Point, z.2 ∈ Icc (0 : ℝ) 1 →
+            (z ∈ zeros y ∨ (0 < z.1 ∧ (z.2 = 0 ∨ z.2 = 1)) ∨
+              (z.1 = 0 ∧ z.2 = 1 / 2 ∧ moment Y 3 = 0 ∧ moment Y 4 = 3 * moment Y 2 ^ 2)) →
+            ∃ W ∈ 𝓝 z, ComponentCover.pieces (zeros y) id W) :
+    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,"The cover inputs remain open at interior zeros, the two fraction edges and the central zero-power point under the moment conditions.","{""criterion"":""partial""}"

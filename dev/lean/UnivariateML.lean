@@ -623,6 +623,12 @@ public import UnivariateML.Generic.EvenExpansion
 public import UnivariateML.Generic.DigammaExpansion
 public import UnivariateML.Generic.HankelRootCount
 public import UnivariateML.Generic.ContourRootCount
+public import UnivariateML.Generic.SectorSeries
+public import UnivariateML.Generic.SectorInverse
+public import UnivariateML.Generic.DigammaSubstitution
+public import UnivariateML.Generic.DigammaSubstitutionSector
+public import UnivariateML.Generic.SectorContour
+public import UnivariateML.Generic.SectorLeading
 public import UnivariateML.Family.FellerParetoComponents
 public import UnivariateML.Family.FellerParetoScores
 public import UnivariateML.Family.FellerParetoExpansion
@@ -632,6 +638,9 @@ public import UnivariateML.Family.FellerParetoEntropy
 public import UnivariateML.Family.FellerParetoFraction
 public import UnivariateML.Family.FellerParetoHighPower
 public import UnivariateML.Family.FellerParetoSector
+public import UnivariateML.Family.FellerParetoChart
+public import UnivariateML.Family.FellerParetoChartLift
+public import UnivariateML.Family.FellerParetoChartNormal
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds

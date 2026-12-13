@@ -397,18 +397,19 @@ bound the powers of all stationary points and identify the scalar equation
 on the real slice. The isolated Stirling build supplies the all-orders
 estimate for the reciprocal digamma gap on closed sectors.
 
+The [chart and counting proofs](2026-12-13-fpareto-charts-lean-report.md)
+give real analytic recovery, the zero-power normalization, uniform digamma
+substitution, contour estimates and stable distinct complex counts for
+sector germs. The theorem `finite_of_zeros` reduces the last step to
+finite local covers of the planar zeros.
+
 ### What remains in Lean
 
-1. Construct the analytic coordinate charts, including analytic recovery
-   of the eliminated parameters.
-   The [joint Tukey inverse](../../lean/UnivariateML/Family/AE10TukeyLambda.lean#L52)
-   gives a precedent for the multivariate analytic implicit equation.
-2. Prove the analytic substitution estimate and stability
-   under the operations used for the contour moments and their determinants.
-   Apply the scalar sector theorem to these determinant bounds.
-3. Turn the stable complex root counts into local real graphs, lift them
-   to the stationary set and apply the compact gluing result. This includes
-   multiple roots and the interior charts with ordinary analyticity.
+1. Extend the real charts holomorphically and construct the sector germs
+   for the two fraction edges and the possible central zero-power limit.
+2. Turn the stable complex root counts into local real covers, including
+   multiple roots and the ordinary analytic interior charts. Apply
+   `finite_of_zeros` to these covers.
 
 Global finiteness remains a written result. The component comparison and
 countability by themselves leave open the possibility of infinitely many

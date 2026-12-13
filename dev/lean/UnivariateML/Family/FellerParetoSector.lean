@@ -13,8 +13,8 @@ set_option linter.style.header false
 
 This identifies the real zero set for the reduced equation with the physical
 stationary set once the mean and power scores hold. It takes the transformed
-sample and covariance as inputs. Analytic dependence of those inputs on the
-two remaining coordinates still needs a chart construction.
+sample and covariance as inputs. FellerParetoChartLift supplies the real
+analytic chart in the two remaining coordinates.
 -/
 
 @[expose] public section
