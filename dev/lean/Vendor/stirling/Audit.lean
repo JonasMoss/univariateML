@@ -6,3 +6,4 @@ import UnivariateML.Generic.DigammaSector
 #print axioms UnivariateML.DigammaSector.evenBound
 #print axioms UnivariateML.DigammaExpansion.all_orders
 #print axioms UnivariateML.DigammaSector.expansion
+#print axioms UnivariateML.DigammaSector.germ

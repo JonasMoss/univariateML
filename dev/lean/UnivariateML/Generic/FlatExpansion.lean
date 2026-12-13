@@ -142,13 +142,12 @@ def sector (a ε : ℝ) : Set ℂ :=
 
 /-- The power substitution maps the entire closed half-plane inside
 the sector and covers a positive interval approaching zero. -/
-theorem of_sector {f : ℂ → ℂ} {a ε C A : ℝ} {r : ℕ} {coeff : ℕ → ℂ}
-    (hr : 0 < r) (ha : 0 < a) (ha' : a ≤ 2) (hb : 1 < a * r)
-    (hε : 0 < ε) (hC : 0 ≤ C) (hA : 0 < A)
-    (hf : ∀ t ∈ sector a ε, DifferentiableAt ℂ f t)
-    (he : ∀ t ∈ sector a ε, ∀ k : ℕ,
-      ‖f t - ∑ j ∈ Finset.range k, coeff j * t ^ j‖ ^ r ≤
-        C * A ^ k * k.factorial * (‖t‖ ^ r) ^ k) : Expansion f := by
+theorem sector_chart {a ε : ℝ} (r : ℕ) (ha : 0 < a) (ha' : a ≤ 2) (hε : 0 < ε) :
+    ∃ (R : ℝ) (w : ℂ → ℂ), 0 < R ∧
+      (∀ z : ℂ, 0 ≤ z.re → w z ∈ sector a ε) ∧
+      (∀ z : ℂ, 0 ≤ z.re → DifferentiableAt ℂ w z) ∧
+      (∀ z : ℂ, 0 ≤ z.re → ‖w z‖ ^ r * ‖(R : ℂ) + z‖ ^ (a * r) = 1) ∧
+      ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), ∃ z : ℂ, 0 ≤ z.re ∧ w z = t := by
   obtain ⟨R,hR,hsmall⟩ := ((eventually_gt_atTop (0 : ℝ)).and
     ((tendsto_rpow_neg_atTop ha).eventually (gt_mem_nhds hε))).exists
   let w (z : ℂ) := ((R : ℂ) + z) ^ ((-a : ℝ) : ℂ)
@@ -176,14 +175,10 @@ theorem of_sector {f : ℂ → ℂ} {a ε C A : ℝ} {r : ℕ} {coeff : ℕ → 
       rw [Complex.cpow_def_of_ne_zero (norm_pos_iff.mp hp),← Complex.log_im,
         Complex.log_exp (neg_lt_of_abs_lt hπ) (lt_of_abs_lt hπ).le]
       exact him
-  have hd (z : ℂ) (hz : 0 ≤ z.re) : DifferentiableAt ℂ (f ∘ w) z := by
-    apply (hf _ (hsector z hz)).comp z
+  refine ⟨R,w,hR,hsector,?_,?_,?_⟩
+  · intro z hz
     exact (differentiableAt_const _ |>.add differentiableAt_id).cpow_const
       (Or.inl (hshift z hz))
-  refine ⟨w,coeff,r,C,A,a*r,R,hr,hC,hA,hb,hR,⟨?_,?_⟩,?_,?_,fun z hz ↦ he _ (hsector z hz)⟩
-  · exact fun z hz ↦ (hd z (le_of_lt hz)).differentiableWithinAt
-  · rw [Complex.closure_setOfPred_lt_re]
-    exact fun z hz ↦ (hd z hz).continuousAt.continuousWithinAt
   · intro z hz
     have hp := hR.trans_le (hnorm z hz)
     unfold w
@@ -201,5 +196,27 @@ theorem of_sector {f : ℂ → ℂ} {a ε C A : ℝ} {r : ℕ} {coeff : ℕ → 
     unfold w
     rw [add_sub_cancel,← Complex.ofReal_cpow (rpow_pos_of_pos ht' _).le,
       rpow_inv_rpow ht'.le (neg_lt_zero.mpr ha).ne]
+
+/-- The chart and its positive interval are independent of any transverse parameter. -/
+theorem chart_diffContOnCl {f w : ℂ → ℂ}
+    (hw : ∀ z : ℂ, 0 ≤ z.re → DifferentiableAt ℂ w z)
+    (hf : ∀ z : ℂ, 0 ≤ z.re → DifferentiableAt ℂ f (w z)) :
+    DiffContOnCl ℂ (f ∘ w) {z : ℂ | 0 < z.re} := by
+  have hd (z : ℂ) (hz : 0 ≤ z.re) := (hf z hz).comp z (hw z hz)
+  refine ⟨fun z hz ↦ (hd z (le_of_lt hz)).differentiableWithinAt, ?_⟩
+  rw [Complex.closure_setOfPred_lt_re]
+  exact fun z hz ↦ (hd z hz).continuousAt.continuousWithinAt
+
+/-- Convert a sector estimate into the scalar half-plane expansion. -/
+theorem of_sector {f : ℂ → ℂ} {a ε C A : ℝ} {r : ℕ} {coeff : ℕ → ℂ}
+    (hr : 0 < r) (ha : 0 < a) (ha' : a ≤ 2) (hb : 1 < a * r)
+    (hε : 0 < ε) (hC : 0 ≤ C) (hA : 0 < A)
+    (hf : ∀ t ∈ sector a ε, DifferentiableAt ℂ f t)
+    (he : ∀ t ∈ sector a ε, ∀ k : ℕ,
+      ‖f t - ∑ j ∈ Finset.range k, coeff j * t ^ j‖ ^ r ≤
+        C * A ^ k * k.factorial * (‖t‖ ^ r) ^ k) : Expansion f := by
+  obtain ⟨R,w,hR,hs,hd,hw,hcov⟩ := sector_chart r ha ha' hε
+  exact ⟨w,coeff,r,C,A,a*r,R,hr,hC,hA,hb,hR,
+    chart_diffContOnCl hd (fun z hz ↦ hf _ (hs z hz)), hw, hcov, fun z hz ↦ he _ (hs z hz)⟩
 
 end UnivariateML.FlatExpansion

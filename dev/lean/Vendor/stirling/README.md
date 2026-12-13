@@ -2,9 +2,11 @@
 
 [DigammaSector.lean](DigammaSector.lean) proves the two analytic inputs of
 [DigammaExpansion](../../UnivariateML/Generic/DigammaExpansion.lean).
-The final theorem `UnivariateML.DigammaSector.expansion` has no extra
-hypotheses. It concerns a scalar reciprocal digamma gap. It does not give
-an expansion of a Feller–Pareto contour determinant.
+It supplies the scalar expansion and the uniform expansion of
+`U(x^r W(x,y))` for `r = 1` or `r = 2`, with `W` holomorphic and
+positive at the center. The theorem `UnivariateML.DigammaSector.germ`
+requires no external Stirling or holomorphy hypothesis on `U`.
+The Feller–Pareto chart extensions are a separate obligation.
 
 The default project keeps the unchanged TauCeti 4.36 sources. This separate
 build exists because the sharp sector estimate came later. The recipe uses
@@ -19,7 +21,7 @@ in a new output directory. Sector bounds use the older argument API.
 Two Bernoulli values are proved by kernel reduction. The digamma, Gauss
 series, iterated derivative and Stirling series modules receive selected
 lemmas and imports from the newer source. The generated directory also
-contains the four project modules used by the scalar expansion, a copy
+contains the seven project modules used by the expansions, a copy
 of the Lean configuration, the upstream licence and an axiom audit.
 
 ## Reproduce in the cloud

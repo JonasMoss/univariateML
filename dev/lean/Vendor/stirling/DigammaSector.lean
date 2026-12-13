@@ -6,7 +6,7 @@ The derivative calculation is adapted from TauCeti's Stirling/Polygamma.lean.
 module
 
 public import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Sector
-public import UnivariateML.Generic.DigammaExpansion
+public import UnivariateML.Generic.DigammaSubstitutionSector
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.NumberTheory.ZetaValues
 import TauCeti.Analysis.Calculus.Deriv.ZPow
@@ -112,5 +112,13 @@ by the project's flatness theorem, without extra analytic hypotheses. -/
 theorem expansion : FlatExpansion.Expansion DigammaExpansion.U :=
   DigammaExpansion.expansion evenBound differentiableAt_U
     (a := 3 / 2) (by norm_num) (by norm_num)
+
+/-- The sector germ after linear or quadratic scaling by a positive
+analytic unit, using the isolated Stirling bound and holomorphy. -/
+theorem germ {r : ℕ} {a : ℝ} {y₀ : ℂ} {f : ℂ × ℂ → ℂ}
+    (hr : r = 1 ∨ r = 2) (ha : 0 < a) (ha' : a * r < 2)
+    (hf : AnalyticAt ℂ f (0, y₀)) (h₀ : 0 < (f (0, y₀)).re) (h₁ : (f (0, y₀)).im = 0) :
+    SectorSeries.Germ r a y₀ (fun z ↦ DigammaExpansion.U (z.1 ^ r * f z)) :=
+  SectorSeries.Germ.digamma evenBound differentiableAt_U hr ha ha' hf h₀ h₁
 
 end UnivariateML.DigammaSector

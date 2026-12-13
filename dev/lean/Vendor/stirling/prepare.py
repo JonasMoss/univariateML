@@ -83,7 +83,8 @@ def main() -> None:
         target.write_text(adapt(name, data, args.newer), encoding="utf-8")
     module = out / "UnivariateML/Generic/DigammaSector.lean"
     module.parent.mkdir(parents=True)
-    for name in ("HalfPlaneDecay", "FlatExpansion", "EvenExpansion", "DigammaExpansion"):
+    for name in ("HalfPlaneDecay", "FlatExpansion", "EvenExpansion", "DigammaExpansion",
+                 "SectorSeries", "DigammaSubstitution", "DigammaSubstitutionSector"):
         source = project / "UnivariateML/Generic" / f"{name}.lean"
         shutil.copyfile(source, module.parent / source.name)
     shutil.copyfile(HERE / "DigammaSector.lean", module)
