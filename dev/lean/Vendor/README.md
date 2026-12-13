@@ -41,8 +41,11 @@ before relying on it.
 **Updating.** Re-copy whole files from a new upstream pin with the same toolchain and Mathlib;
 never edit them here. To add modules, extend the root list and copy the new closure.
 
-## Separate Stirling experiment
+## Separate Stirling build
 
 The [Stirling backport](stirling/README.md) builds outside this checkout.
 It uses the existing Lean and Mathlib pins and generates its own TauCeti
 sources. Its modules are excluded from the vendored counts above.
+The [held-threshold Feller–Pareto criterion](stirling/FellerParetoComplete.lean)
+is checked against this build and the main project together. See the
+[reproduction commands](stirling/README.md#reproduce-in-the-cloud).

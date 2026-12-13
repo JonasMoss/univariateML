@@ -13,9 +13,9 @@ set_option linter.style.header false
 
 This proves constancy on every component, including at and below the
 greatest escaping height, and gives the component comparison criterion.
-The stationary heights form an at most countable set. Finiteness of the
-set of components is still open in Lean. The final reduction requires a
-power bound and local covers in the two-coordinate chart.
+The argument here gives countability of stationary heights. The stronger
+finite component theorem in FellerParetoFinite uses a power bound and
+local covers in the two-coordinate chart.
 -/
 
 @[expose] public section

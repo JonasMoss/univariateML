@@ -641,6 +641,14 @@ public import UnivariateML.Family.FellerParetoSector
 public import UnivariateML.Family.FellerParetoChart
 public import UnivariateML.Family.FellerParetoChartLift
 public import UnivariateML.Family.FellerParetoChartNormal
+public import UnivariateML.Generic.PlanarCover
+public import UnivariateML.Generic.ComplexifyPair
+public import UnivariateML.Generic.RootPersistence
+public import UnivariateML.Family.FellerParetoChartGerm
+public import UnivariateML.Generic.InteriorCover
+public import UnivariateML.Family.FellerParetoChartCover
+public import UnivariateML.Generic.RealSections
+public import UnivariateML.Family.FellerParetoFinite
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds

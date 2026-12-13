@@ -74,7 +74,7 @@ theorem analytic_R (hn : 0 < n) (hm : z.2 ∈ Icc (0 : ℝ) 1) : AnalyticAt ℝ 
   apply (analyticAt_log (right_pos y hn hm i)).comp (f := fun u ↦ 1 - u.2 * T y u i)
   exact analyticAt_const.sub (analyticAt_snd.mul (analytic_T y hn hm i))
 
-private lemma analytic_U {s : ℝ} (hs : 0 < s) : AnalyticAt ℝ U s := by
+lemma analytic_U {s : ℝ} (hs : 0 < s) : AnalyticAt ℝ U s := by
   have hx := one_div_pos.mpr hs
   have hd : AnalyticAt ℝ Gamma.digamma (1 / s) :=
     ((analyticAt_log (Gamma_pos_of_pos hx)).comp (MC3FellerPareto.gamma_analytic hx)).deriv
