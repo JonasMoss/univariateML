@@ -392,13 +392,18 @@ The [second Lean pass](2026-12-13-fpareto-normal-end-lean-report.md) verifies
 the score reduction, the whole zero-power exclusion up to the central point,
 and the identification of the contour moments with the root power sums.
 
+The [power and sector proofs](2026-12-13-fpareto-power-sector-lean-report.md)
+bound the powers of all stationary points and identify the scalar equation
+on the real slice. The isolated Stirling build supplies the all-orders
+estimate for the reciprocal digamma gap on closed sectors.
+
 ### What remains in Lean
 
-1. Prove the large-power exclusion and construct the analytic coordinate
-   charts, including the analytic recovery of the eliminated parameters.
+1. Construct the analytic coordinate charts, including analytic recovery
+   of the eliminated parameters.
    The [joint Tukey inverse](../../lean/UnivariateML/Family/AE10TukeyLambda.lean#L52)
    gives a precedent for the multivariate analytic implicit equation.
-2. Prove the sector digamma remainder, the substitution estimate and stability
+2. Prove the analytic substitution estimate and stability
    under the operations used for the contour moments and their determinants.
    Apply the scalar sector theorem to these determinant bounds.
 3. Turn the stable complex root counts into local real graphs, lift them

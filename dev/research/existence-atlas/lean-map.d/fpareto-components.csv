@@ -12,3 +12,29 @@ fpareto,min,UnivariateML.FellerParetoComponents.min_component_criterion,dev/lean
       (logExcess x threshold) (B + jacobian x threshold) ∧
       ((∃ z ∈ Domain, IsMaxOn F Domain z) ↔
         ∃ z ∈ S, ∃ v ≥ B, F '' connectedComponentIn S z = {v}))",,,Global finiteness of the connected components remains open in Lean.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoNormal.closure_zero,dev/lean/UnivariateML/Family/FellerParetoNormal.lean,286,At zero power only the central shape fraction with both matching moments can occur in the closure.,"theorem closure_zero {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold u : ℝ}
+    (hx : ∀ i, threshold < x i)
+    (h : (0, u) ∈ closure (coordinates '' stationary x threshold)) :
+    let y := logExcess x threshold
+    let Y := fun i ↦ y i - avg y
+    moment Y 3 = 0 ∧ moment Y 4 = 3 * moment Y 2 ^ 2 ∧ u = 1 / 2",,,This is a necessary condition for escape to zero power.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoHighPower.power_bound,dev/lean/UnivariateML/Family/FellerParetoHighPower.lean,279,All stationary powers at a fixed sample are bounded above.,"theorem power_bound {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold : ℝ}
+    (hx : ∀ i, threshold < x i) :
+    ∃ A : ℝ, 0 < A ∧ ∀ z ∈ stationary x threshold, z.2.1 ≤ A",,,Includes points below the maximum escaping height. The upper bound is existential.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoHighPower.finite_of_charts,dev/lean/UnivariateML/Family/FellerParetoHighPower.lean,296,Local finite connected covers suffice for global finiteness.,"theorem finite_of_charts {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold : ℝ}
+    (hx : ∀ i, threshold < x i)
+    (hl : let y := logExcess x threshold
+          let Y := fun i ↦ y i - avg y
+          ∀ z : ℝ × ℝ, z.2 ∈ Icc (0 : ℝ) 1 →
+            (0 < z.1 ∨ (z.1 = 0 ∧ z.2 = 1 / 2 ∧
+              moment Y 3 = 0 ∧ moment Y 4 = 3 * moment Y 2 ^ 2)) →
+            ∃ U ∈ 𝓝 z, ComponentCover.pieces (stationary x threshold) coordinates U) :
+    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,Local covers remain assumptions at positive power and at the exceptional central point.,"{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoSector.stationary_iff_F,dev/lean/UnivariateML/Family/FellerParetoSector.lean,80,After the mean and power equations the scalar squared residual vanishes exactly at stationary points.,"theorem stationary_iff_F {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold c a p q : ℝ}
+    (hx : ∀ i, threshold < x i) (ha : 0 < a) (hp : 0 < p) (hq : 0 < q)
+    (hmean : avg (fun i ↦ t (logExcess x threshold i) c a) = p / (p + q))
+    (hpower : a * (p + q) * cov (logExcess x threshold) c a = 1) :
+    let y := logExcess x threshold
+    let m := p / (p + q)
+    (c, a, p, q) ∈ stationary x threshold ↔
+      F (fun i ↦ T (y i) c a m) m (g y c a m) = 0",,,The equivalence concerns real parameters. Analytic recovery of the eliminated parameters remains open.,"{""criterion"":""partial""}"

@@ -2,6 +2,10 @@
 
 2026-12-13 · Follow-up to the [stationary component argument](2026-12-13-fpareto-stationary-ends-math-report.md).
 
+The [next pass](2026-12-13-fpareto-power-sector-lean-report.md) proves
+the upper power bound and completes the isolated scalar Stirling backport
+that was still under investigation here.
+
 ## Zero power
 
 For observations strictly above the threshold, write $y_i=\log(x_i-\mu)$,
@@ -60,7 +64,7 @@ file checks after replacing `arg_ofReal_mul hρ_pos _` by
 The separate `NumberTheory/Bernoulli/Values.lean` test also lacked
 `bernoulli_four` and `bernoulli_six`. In isolation both missing equalities
 $B_4=-1/30$ and $B_6=1/42$ check with `by decide +kernel` on 4.36.
-The full Stirling import has not been verified. No files from this newer
+The first pass stopped before verifying the full Stirling import. No files from this newer
 version were added. A sector estimate to all orders is still required
 for the determinant argument. The fourth-order real estimate above
 suffices for the moment calculation.
