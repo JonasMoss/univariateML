@@ -626,6 +626,9 @@ public import UnivariateML.Family.FellerParetoScores
 public import UnivariateML.Family.FellerParetoExpansion
 public import UnivariateML.Family.FellerParetoMoments
 public import UnivariateML.Family.FellerParetoNormal
+public import UnivariateML.Family.FellerParetoEntropy
+public import UnivariateML.Family.FellerParetoFraction
+public import UnivariateML.Family.FellerParetoHighPower
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
 public import UnivariateML.Generic.MC3GammaBounds
