@@ -1,0 +1,26 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+bbinom,all free,UnivariateML.AlgebraicBBinomHeights.all_free_criterion,dev/lean/UnivariateML/Family/BBinomStrict.lean,104,"Unconditional attainment criterion using attained fixed-size profiles, the underdispersed prefix, strict Poisson comparison at equidispersion and weak fitted NB comparison above it.","theorem all_free_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
+    let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
+    let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2
+    let Attains := ∃ q ∈ D, IsMaxOn L D q
+    let Profile := fun q : ℕ × ℝ × ℝ ↦
+      IsMaxOn (fun p : ℝ × ℝ ↦ logLik q.1 x p.1 p.2) domain q.2
+    (∀ c : ℕ, (∀ i, x i = c) → (Attains ↔ c = 0) ∧
+      ∀ q ∈ D, IsMaxOn L D q ↔ q.1 = 0) ∧
+    ((∀ i, x i ≤ 1) → (∃ i, x i = 0) → (∃ i, x i = 1) →
+      Attains ∧ ∀ q ∈ D, IsMaxOn L D q ↔
+        q.1 = 1 ∧ q.2.1/(q.2.1+q.2.2) = proportion 1 x) ∧
+    (∀ M : ℕ, 2 ≤ M → (∀ i, x i = 0 ∨ x i = M) →
+      (∃ i, x i = 0) → (∃ i, x i = M) → ¬ Attains) ∧
+    (∀ M : ℕ, (∃ i, x i = M) → (∃ i, 0 < x i ∧ x i < M) →
+      variance x < mean x →
+      (Attains ↔ ∃ q ∈ D, Profile q ∧ (q.1 : ℝ) < mean x ^ 2 / (mean x - variance x) ∧
+        sSup (BinomialSize.profile x '' BinomialSize.feasible x) ≤ L q)) ∧
+    (∀ M : ℕ, (∃ i, x i = M) → (∃ i, 0 < x i ∧ x i < M) →
+      variance x = mean x →
+      (Attains ↔ ∃ q ∈ D, Profile q ∧ BinomialSize.poissonLogLik x < L q)) ∧
+    (∀ M : ℕ, (∃ i, x i = M) → (∃ i, 0 < x i ∧ x i < M) →
+      mean x < variance x →
+      ∃ w ∈ NegBinomial.domain,
+        IsMaxOn (fun p : ℝ × ℝ ↦ NegBinomial.logLik x p.1 p.2) NegBinomial.domain w ∧
+        (Attains ↔ ∃ q ∈ D, Profile q ∧ NegBinomial.logLik x w.1 w.2 ≤ L q))",,,No effective tail cutoff or cardinality conclusion. The separate strict NB upgrade assumes real Schanuel.,"{""criterion"":""full""}"

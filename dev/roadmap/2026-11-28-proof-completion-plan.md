@@ -1,6 +1,6 @@
 # Proof completion plan (2026-11-28)
 
-Goal: every base existence-atlas claim (520 regimes × criterion, failure,
+Goal: every base existence-atlas claim (523 regimes × criterion, failure,
 uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 (truncation, zero modifiers) are parked after the jobs already running.
 
@@ -9,11 +9,11 @@ uniqueness) backed by a reviewed, full Lean proof. Modifier claims
 Every base claim has a reviewed written proof or full Lean coverage; no claim is unproved. The NIG dossier (2026-11-30)
 added nig all free (fully in Lean) and nig held mu and beta+mu (written). The rayleigh all-free
 failure claim was reworded on 2026-11-28 to the likelihood statement alone (the fitter guard is a C++ matter) and rests
-on its written proof. Full Lean coverage, from `atlas.csv` after the reviews up to atlas-coverage46 (2026-12-01):
+on its written proof. Full Lean coverage, from `atlas.csv` after atlas-coverage46 and the [beta-binomial proof](../research/evaluations/2026-12-13-bbinom-heights.md) of 2026-12-13.
 
 | Question | Full Lean | Written only | Unproved | Written only, almost-everywhere |
 | --- | ---: | ---: | ---: | ---: |
-| Criterion | 519 | 4 | 0 | 0 |
+| Criterion | 520 | 3 | 0 | 0 |
 | Failure | 521 | 2 | 0 | 0 |
 | Uniqueness | 456 | 67 | 0 | 58 |
 
@@ -23,9 +23,9 @@ sgomp all free, bhatt all free, held mu, held mu+sigma and held sigma, lst all f
 and gev all-free uniqueness keep written status with partial Lean evidence. Before that (reviews up to atlas-coverage44)
 uniqueness was 443 / 77 / 0. At the update before that (reviews up to atlas-coverage26) the counts were 497 / 490 (+1 unproved) / 413.
 
-The written-only criteria are nig held mu and beta+mu (new, Lean not yet attempted) and:
+Three criteria still rely on written proofs.
 
-- bbinom all free: strictness of the exact equidispersion boundary.
+- NIG with mu held or beta and mu held.
 - fpareto min: finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
   stalled on it, last lean-burrwit (TASK-573). The same step blocks fpareto min+shape1 and min+shape3 uniqueness.
   These claims rest on their written proofs. A possible route that avoids o-minimality (not checked): if the

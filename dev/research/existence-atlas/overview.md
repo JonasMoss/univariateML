@@ -432,7 +432,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
-| bbinom | all free | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| bbinom | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bbinom | alpha | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | bbinom | size | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | betapr | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |

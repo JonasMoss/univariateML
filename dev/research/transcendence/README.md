@@ -41,7 +41,7 @@ attainment on positive algebraic data is decidable without SC.
 | Claim and scope | Written evidence | Assumptions | Lean evidence or task |
 |---|---|---|---|
 | Positive-total count data, fitted Poisson ordinary likelihood is transcendental | [NB and Poisson faces](../evaluations/2026-11-25-bbinomfree-math-report.md#L134) | Unconditional | [D8ExpInteger.fitted_poisson_height_transcendental](../../lean/UnivariateML/Generic/D8ExpInteger.lean#L150) |
-| Beta-binomial, each feasible finite size has algebraic optimized ordinary likelihood | [Compactification](../evaluations/2026-11-25-bbinomfree-math-report.md#L126) | Unconditional | Pending [#75](https://github.com/JonasMoss/univariateML/issues/75) |
+| Beta-binomial, each feasible finite size has algebraic optimized ordinary likelihood | [Compactification](../evaluations/2026-11-25-bbinomfree-math-report.md#L126) | Unconditional | [AlgebraicBBinomHeights.held_size_height_isAlgebraic](../../lean/UnivariateML/Family/AlgebraicBBinomHeights.lean#L58) ([#75](https://github.com/JonasMoss/univariateML/issues/75)) |
 | Positive mean, positive finite stationary NB shape has transcendental ordinary likelihood | [NB height](../evaluations/2026-11-25-bbinomfree-math-report.md#L134) | SC | [NegBinomial.transcendental_exp_profile and transcendental_exp_sSup](../../lean/UnivariateML/Family/TranscendenceNegBinomial.lean#L102) ([#67](https://github.com/JonasMoss/univariateML/issues/67)) |
 | GPD, rational observations strictly above a held rational threshold, exponential profile cannot tie the attained uniform | [Zero profile coordinate](../evaluations/2026-11-25-ties-math-report.md#L90) | Unconditional | Pending [#68](https://github.com/JonasMoss/univariateML/issues/68) |
 | Same GPD mask, no other interior stationary point ties the uniform | [Stationary profile](../evaluations/2026-11-25-ties-math-report.md#L88) | SC | Pending [#68](https://github.com/JonasMoss/univariateML/issues/68) |
@@ -57,10 +57,18 @@ attainment on positive algebraic data is decidable without SC.
 | Tukey lambda, general algebraic U-branch data, effective decisions for multiple roots, equal critical heights and junction equality | [First-order reduction](../evaluations/2026-11-25-tlambda2-math-report.md#L96) | Macintyre–Wilkie under SC | Deferred. Classical decidability alone does not give an algorithm. |
 
 No row changes a fitter rule. Excluding equality gives no quantitative likelihood gap.
-The finite-size and NB rows together address finite/NB equality. The Poisson theorem
-alone leaves the [finite-height step](../../lean/UnivariateML/Family/D8BBinomAlpha.lean#L981) open.
+The [beta-binomial comparison proof](../evaluations/2026-12-13-bbinom-heights.md)
+gives [all_free_criterion](../../lean/UnivariateML/Family/BBinomStrict.lean#L104)
+unconditionally. The strict Poisson comparison needs no SC. For the fitted NB
+the weak comparison is unconditional and the [strict upgrade](../../lean/UnivariateML/Family/BBinomStrict.lean#L91)
+requires SC.
 
 ## Shared Lean results
+
+- [algebraic_of_derivations_zero](../../lean/UnivariateML/Generic/AlgebraicDerivations.lean)
+  detects algebraic reals unconditionally using field derivations. Its
+  [beta-binomial application](../../lean/UnivariateML/Family/BBinomCritical.lean)
+  uses the directional derivative of the log likelihood at a maximum.
 
 - [RealSchanuel](../../lean/UnivariateML/Generic/Schanuel.lean)
   ([#65](https://github.com/JonasMoss/univariateML/issues/65)) is a proposition.
@@ -82,8 +90,6 @@ alone leaves the [finite-height step](../../lean/UnivariateML/Family/D8BBinomAlp
 
 - Use the [remaining rank obstructions](../evaluations/2026-12-13-lomax-transfers.md#where-the-rank-argument-stops)
   from [#64](https://github.com/JonasMoss/univariateML/issues/64) to guide further work.
-- Use the [Lean setup guide](../../lean/README.md) to check the first application,
-  the [finite stationary NB height](https://github.com/JonasMoss/univariateML/issues/67).
 - Link each completed declaration and state any extra hypotheses. Then
   [reconcile the reports](https://github.com/JonasMoss/univariateML/issues/76)
   before closing the milestone.
