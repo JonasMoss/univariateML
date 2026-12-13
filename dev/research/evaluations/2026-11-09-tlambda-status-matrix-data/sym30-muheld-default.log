@@ -1,0 +1,8 @@
+lambda,mu held     lambda= -2.0  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=0.154742 lambda=-2 ll=-65.93361463  16.6388s
+lambda,mu held     lambda= -0.5  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=0.503425 lambda=-0.5 ll=-56.7148671  10.4254s
+lambda,mu held     lambda= 0.00  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=0.825924 lambda=0 ll=-53.79007402  0.0002s
+lambda,mu held     lambda= 0.50  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=1.70671 lambda=0.5 ll=-53.707406  0.0019s
+lambda,mu held     lambda= 1.00  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=3.22254 lambda=1 ll=-55.89952239  0.0000s
+lambda,mu held     lambda= 1.50  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=4.83381 lambda=1.5 ll=-56.61328989  0.0004s
+lambda,mu held     lambda= 2.00  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=6.44508 lambda=2 ll=-55.89952239  0.0000s
+lambda,mu held     lambda= 3.00  Ok                 budget=0 tie=0 certified=1  mu=0.123 sigma=9.66762 lambda=3 ll=-53.33515377  0.0005s
