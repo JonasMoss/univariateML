@@ -628,6 +628,7 @@ public import UnivariateML.Family.D8BNBinomEscape
 public import UnivariateML.Family.D8BNBinomHeld
 public import UnivariateML.Family.D8BNBinomMixture
 public import UnivariateML.Family.D8DGamma
+public import UnivariateML.Generic.AlgebraicSamples
 public import UnivariateML.Generic.D8ExpInteger
 public import UnivariateML.Generic.D8PoissonSupport
 public import UnivariateML.Generic.D8SecondOrder
