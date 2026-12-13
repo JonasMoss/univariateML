@@ -4,6 +4,8 @@
 
 Consequently for a positive count, compare the **finite** list of canonical stationary heights with the best face height $F$. Keep all finite points attaining the greatest of these heights, including any at equality with $F$. Count one label per diagonal winner and two per other winner by [identification and the face analysis](2026-11-25-bnbinom-math-report.md). An empty list of winners means escape. All zeros have no stationary point or finite fit, as increasing alpha strictly increases the mass at zero. This advances [#80](https://github.com/JonasMoss/univariateML/issues/80). The [subsequent scalar search](2026-12-13-bnbinom-search.md) gives effective bounds, complete counts on two histograms and a global tie for real weights. General repeated-root isolation, exact height comparisons and global ties between different laws on integer samples remain open.
 
+See the [proof review and separate local certificates](2026-12-13-bnbinom-review.md).
+
 ## Reduction to a mixed derivative
 
 Write $a=\alpha$, $r=\mathrm{size}$, $b=\beta$, $u=a+r$, $v=a+b$, $C=a+r+b$. Let $X$ have the empirical distribution with mean $m>0$ and variance $V$. Write $\psi$ for digamma, $P=\psi'$ for trigamma and
@@ -15,7 +17,7 @@ $$
  R(r)=\psi(v)-\psi(a),\quad R(b)=\psi(u)-\psi(a),\quad
  E\psi(C+X)=\psi(u)+\psi(v)-\psi(a). \tag{1}
 $$
-At **every** such point we prove
+At **every** such point we prove the following inequality. In the ordering $r\le b$, the last two equations of (1) alone suffice.
 $$
  P(a)\,E P(C+X)>P(u)P(v). \tag{2}
 $$

@@ -40,7 +40,7 @@ $$
  r_*'=-L_{bb}/L_{rb},\qquad
  \frac{dU}{db}=-\frac{\det\nabla^2 L}{L_{rb}} .
 $$
-In particular a downward crossing with strictly negative derivative is a saddle. A nondegenerate maximum crosses upward. The full Hessian is nonsingular exactly when $dU/db\ne0$, by the strictly negative alpha curvature and the Schur complement.
+In particular a downward crossing with strictly negative derivative is a saddle. A nondegenerate maximum crosses upward. At a seam endpoint the crossing is on the analytic extension. Only the sign on the feasible side is needed for the canonical count. The full Hessian is nonsingular exactly when $dU/db\ne0$, by the strictly negative alpha curvature and the Schur complement.
 
 ## Effective search bounds
 
@@ -117,7 +117,7 @@ using $\sum jw_j>6.1$ and $j<1000$. Therefore $F_b(1/20)>0$ and the only possibl
 | $[1,20]$ | $r_*<b$ and $U'<0$ |
 | $[20,2048]$ | $r_*<b$ and $U'>0$ |
 
-These signs suffice to count the roots. Every zero of $F_b(b)$ is a seam root and has positive derivative in $b$, since the derivative is $F_b'(r_*)(1-r_*')$ with the first factor denoting the partial in $r$. Thus the known seam point is the only one. The graph exists continuously from it to 2048. There can be at most one root per derivative-sign band, with no root at the shared endpoints. The local certificates already supply an upward crossing in the first and last bands. Between them continuity forces a downward crossing. Its negative derivative certifies a saddle. Hence there are exactly three canonical roots in each example. The strict height comparisons now give the table of global winners.
+These signs suffice to count the roots. Every zero of $F_b(b)$ is a seam root and has positive derivative in $b$, since the derivative is $F_b'(r_*)(1-r_*')$ with the first factor denoting the partial in $r$. Thus the known seam point is the only one. The graph exists continuously from it to 2048. There can be at most one root per derivative-sign band, with no root at the shared endpoints. The local certificates already supply an upward crossing in the first and last bands. Between them continuity forces a downward crossing. Its negative derivative certifies a saddle. Hence there are exactly three canonical roots in each example. The strict height comparisons now give the table of global winners. A [separate check using the original mass formula](2026-12-13-bnbinom-review.md#direct-check-of-the-stationary-triples) encloses all six canonical triples across the two samples, including both saddles.
 
 ### How the cover is checked
 
@@ -149,7 +149,7 @@ First, the fixed seam witness $(r,b,a)=(0.35428664,0.35428664,1.07183950)$ excee
 
 Second, the checker follows a continuous seam branch of strict local maxima through the two certified endpoint seam roots. Set $t=(k-8000)/1000$ and use the quadratic center in `center`, with coordinate radius $1/50000$ in $(d,a)$ for $r=b=d$. On each of 256 equal intervals it bounds the Jacobian $J_0$ of the two seam scores $s=(S_r,S_a)$ in these coordinates. The restricted Hessian is $\operatorname{diag}(2,1)J_0$. Its leading entry is negative and determinant positive. The antisymmetric curvature $P(a+d)-J(d)$ is strictly negative as well. For the midpoint inverse $N$ and center $z(t)$, the contraction check bounds $Ns(z(t),k)$ from its midpoint value and derivative $N(J_0 z'(t)+1000\,\partial_k s)$. The derivative in weight is the single-count-one score minus the mean score, divided by total weight. The bound plus the radius times the row sum of $|I-NJ_0|$ is strictly below the radius in each row. This proves a unique root in each moving box. Adjacent intervals agree at their shared endpoint, and the earlier endpoint root enclosures lie inside these boxes.
 
-The set of weights where this seam branch wins is closed by continuity. It contains a neighborhood of 9000 and excludes a neighborhood of 8000. Indeed whenever the branch is the sole winner, compactness and the locally unique stationary point given by its nonsingular Hessian keep it the sole winner nearby. At the smallest winning weight it must therefore share the maximum. The other point gives a different law since the seam has only one label.
+The set of weights where this seam branch wins is closed by continuity. It contains a neighborhood of 9000 and excludes a neighborhood of 8000. Indeed whenever the branch is the sole winner, compactness and the locally unique stationary point given by its nonsingular Hessian keep it the sole winner nearby. At the smallest winning weight it must therefore share the maximum. The other point gives a different law since the seam has only one label. Its location and the exact count at the tie are undetermined.
 
 There is also an integer-sample consequence. Approach that smallest weight from below by rationals, then clear denominators. The strict seam local maximum loses but its **mean** log likelihood deficit tends to zero by continuity of the compact maximum. The fitted law stays separated from the winning set in parameter space by local uniqueness near the crossing. This gives arbitrarily close competitions with ordinary integer frequencies, without inferring an exact tie from a small gap.
 
