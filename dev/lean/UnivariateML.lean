@@ -50,6 +50,8 @@ public import UnivariateML.Family.Transfers3
 public import UnivariateML.Family.DiscreteWeibull
 public import UnivariateML.Family.TDist
 public import UnivariateML.Family.BinomialSize
+public import UnivariateML.Family.BinomialRational
+public import UnivariateML.Family.BinomialCardinality
 public import UnivariateML.Family.ShapeFacesInverseBurr
 public import UnivariateML.Family.ShapeFacesParetoIV
 public import UnivariateML.Family.ShapeFacesExpWeibull
@@ -714,6 +716,11 @@ public import UnivariateML.Family.BP2BinomialPeaks
 public import UnivariateML.Family.BP2Representation
 public import UnivariateML.Family.BP2Signs
 public import UnivariateML.Family.BP2Stieltjes
+public import UnivariateML.Family.BP3Stieltjes
+public import UnivariateML.Family.BP3BinomialMultiplicity
+public import UnivariateML.Family.BP3BinomialWinners
+public import UnivariateML.Family.BP4BinomialLogs
+public import UnivariateML.Family.BP4BinomialPeaks
 public import UnivariateML.Family.CX1Frechet
 public import UnivariateML.Family.CX1GEVFree
 public import UnivariateML.Family.CX1GEVHeld

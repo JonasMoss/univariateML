@@ -138,7 +138,7 @@ private theorem variance_mul {m : ℕ} (x : Fin m → ℕ) (hm : 0 < m) :
   simp
   ring
 
-private theorem factorialMoment {m : ℕ} (x : Fin m → ℕ) (hm : 0 < m) :
+theorem factorialMoment {m : ℕ} (x : Fin m → ℕ) (hm : 0 < m) :
     (∑ i, ∑ j ∈ range (x i), (j : ℝ)) =
       (m : ℝ) * (variance x + (mean x) ^ 2 - mean x) / 2 := by
   simp only [sum_range_cast, mul_sub_one, ← sum_div, sum_sub_distrib, ← pow_two]
@@ -461,7 +461,7 @@ private theorem sample_square_bound {m : ℕ} (x : Fin m → ℕ) (hm : 0 < m)
     have : 0 < ((k : ℝ) + 1) * k / 6 := by positivity
     linarith
 
-private theorem entropy_series {z : ℝ} (hz : |z| < 1) :
+theorem entropy_series {z : ℝ} (hz : |z| < 1) :
     HasSum (fun n : ℕ ↦ z ^ (n + 2) / (((n : ℝ) + 1) * ((n : ℝ) + 2)))
       (entropyRemainder z) := by
   have h := hasSum_pow_div_log_of_abs_lt_one hz
