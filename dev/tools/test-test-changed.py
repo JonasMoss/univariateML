@@ -53,12 +53,13 @@ class Selection(unittest.TestCase):
         self.assertFalse(shared)
 
     def test_shared_and_docs(self):
+        fitted = sorted(p.parent.name for p in (changed.ROOT / changed.DOSSIERS).glob('*/mle.hpp'))
+        self.assertIn('lomax', fitted)
         for path in ['univariateML-cpp/include/cppunivariate/core/span.hpp',
                      'bindings/r/scripts/test_local.R', 'bindings/js/test.mjs',
                      'univariateML-cpp/tests/test_support.hpp', 'Justfile']:
             selected, _, shared = changed.select([path])
-            # 85 fitted families (dossiers with mle.hpp): 99 at 5cb18df9, +gengamma +expweibull, -16 retired in d68aac40.
-            self.assertEqual(len(selected), 85)
+            self.assertEqual(selected, fitted)
             self.assertEqual(shared, [path])
         for path in ['dev/research/example.md', 'bindings/r/man/example.Rd',
                      'univariateML-cpp/README.md', 'bindings/r/man/figures/logo.svg']:

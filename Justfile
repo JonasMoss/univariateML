@@ -19,7 +19,7 @@ export CCACHE_MAXSIZE := "16G"
 default: test
 
 # Explain and test changed families plus transitive header dependants.
-test-changed base="master" *args:
+test-changed base="main" *args:
     python3 dev/tools/test-changed.py {{base}} {{args}}
 
 # Wipe and rebuild univariateML-r/ from workspace sources.
