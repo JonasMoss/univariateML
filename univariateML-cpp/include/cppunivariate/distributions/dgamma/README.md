@@ -56,17 +56,13 @@ limits:
     proof: ["univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md#details"]
     detect_proof: ["univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md#details"]
 existence:
-  uniqueness: unknown
+  uniqueness: proved
   statement: >-
     With both coefficients free, a finite MLE exists if and only if the
     integer sample range is at least two. Constant samples and samples on
     two adjacent integers have unattained suprema. With either coefficient
     held, a finite MLE exists if and only if at least one observation is
-    positive. With either coefficient held, the maximum is unique. With both coefficients
-    free, an attained maximum is unique if all counts are positive, or if
-    the sample mean is at least two and at most one quarter of the counts
-    are zero. The curvature certificate can also establish uniqueness for
-    other samples when its comparisons close.
+    positive. In each case the finite maximum is unique whenever it exists.
     Holding both coefficients evaluates the likelihood without fitting.
   reason: >-
     At small shape, every positive cell probability vanishes uniformly in
@@ -77,8 +73,10 @@ existence:
     attainment. Concentration in one cell or across two adjacent cells
     approaches the saturated multinomial bound, which every finite fit
     strictly misses. With shape held, strict concavity in log rate gives
-    uniqueness. Identification of both coefficients does not establish
-    uniqueness of a sample likelihood maximum.
+    uniqueness. With both coefficients free, every stationary point has
+    strictly negative profile curvature. The profile score is positive at
+    small shape and negative at large shape for samples of range at least
+    two, giving exactly one root.
 holds: []
 examples: |
   set.seed(1)
@@ -194,14 +192,14 @@ The tail formulas cover small counts and rapidly varying cells.
 
 ## Uniqueness for free fits
 
-For a sample of range at least two with no zeros, or with mean at least two
-and zero fraction at most one quarter, there is exactly one stationary point.
-The [shape profile proof](../../../../../dev/research/evaluations/2026-12-13-dgamma-large-shape.md)
-shows that every stationary point at shape $k\ge21/4$ has strictly negative
-profile curvature, for any sample of range at least two. For smaller shapes
-it uses the score equations and within-cell variance bounds under the
-stated sample conditions. These mathematical guarantees are separate from
-the numerical certificate returned by the fitter.
+Every sample of range at least two has exactly one stationary point,
+including samples with zeros. The rate-profiled log likelihood increases
+strictly before the optimum and decreases strictly after it. The
+[computer-assisted proof](../../../../../dev/research/evaluations/2026-12-13-dgamma-uniqueness.md)
+establishes a negative definite Hessian at the stationary point. These
+mathematical guarantees are separate from the numerical checks below.
+An inconclusive numerical certificate still leaves the uniqueness flag
+unknown in the current implementation.
 
 ## Curvature certificate for free fits
 

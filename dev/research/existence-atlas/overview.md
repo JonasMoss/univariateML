@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (377)
+### All three questions proved (378)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -102,6 +102,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | dblpareto | right_rate | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | right_rate+scale | lean (iff) | lean (exact) | lean (exact) |
 | dblpareto | scale | lean (iff) | lean (exact) | lean (exact) |
+| dgamma | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | dgamma | rate | lean (iff) | lean (exact) | lean (exact) |
 | dgamma | rate+shape | lean (iff) | lean (exact) | lean (exact) |
 | dgamma | shape | lean (iff) | lean (exact) | lean (exact) |
@@ -429,7 +430,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (146)
+### Criterion proved, uniqueness open (145)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -451,7 +452,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | cauchy | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | cmb | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | cmb | nu | lean (iff) | lean (exact) | lean (one-sided) |
-| dgamma | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | emg | lambda | lean (iff) | lean (exact) | lean (one-sided) |
 | emg | lambda+mu | lean (iff) | lean (exact) | lean (one-sided) |

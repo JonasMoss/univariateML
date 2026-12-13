@@ -1,6 +1,6 @@
 # Discretized gamma via a pointwise differential inequality
 
-**Proved reduction.** The following sufficient condition for strict negative stationary curvature uses three positive reals (shape, a pivot and an evaluation point). It has no cell indices, no solved three-point weights and no distinguished bin width. The [kernel argument](2026-12-13-dgamma-large-shape.md) proves it for $a\ge21/4$ and settles uniqueness on all positive-count samples. The inequality for smaller shapes remains open. A failed point would refute a sufficient condition, leaving the original uniqueness question open.
+**Proved reduction.** The following sufficient condition for strict negative stationary curvature uses three positive reals (shape, a pivot and an evaluation point). It has no cell indices, no solved three-point weights and no distinguished bin width. The [kernel argument](2026-12-13-dgamma-large-shape.md) proves it for $a\ge21/4$ and settles uniqueness on all positive-count samples. The [interval arithmetic proof](2026-12-13-dgamma-uniqueness.md) completes the inequality for all smaller shapes and proves uniqueness with arbitrary zero fractions. A failed point would refute a sufficient condition, leaving the original uniqueness question open.
 
 The [general curvature argument and counterexamples](2026-12-13-latent-curvature.md) explain why the correction needs structure specific to this family.
 
@@ -60,7 +60,7 @@ The proof by interpolation applies beyond gamma whenever the two cumulative func
 
 ## Consequence for the count model
 
-The relative rate speed $v=r'(a)/r(a)$ of the shape profile is positive by the rate comparison of TASK-243. Its second derivative at stationarity equals the weighted sum of the straight-line curvatures at this speed, since the rate score vanishes. The correction terms cancel by both stationarity equations. There is an occupied positive count for a sample of range at least two, whose interval has two positive finite endpoints. Strictness therefore applies to at least one term. If the conjecture holds for all positive $a,c,y$, every stationary crossing of the shape profile is strictly downward. The two score tails from TASK-243 then imply a single stationary point and unique joint maximum throughout that sample regime.
+The relative rate speed $v=r'(a)/r(a)$ of the shape profile is positive by the rate comparison of TASK-243. Its second derivative at stationarity equals the weighted sum of the straight-line curvatures at this speed, since the rate score vanishes. The correction terms cancel by both stationarity equations. There is an occupied positive count for a sample of range at least two, whose interval has two positive finite endpoints. Strictness therefore applies to at least one term. With the inequality proved for all positive $a,c,y$, every stationary crossing of the shape profile is strictly downward. The two score tails from TASK-243 then imply a single stationary point and unique joint maximum throughout that sample regime.
 
 The range cases, rate comparison and profile tails are in [TASK-243](2026-11-25-dgamma-math-report.md). Compare the earlier [three-cell reduction](2026-11-25-dgamma2-math-report.md), which is closer to a necessary condition.
 

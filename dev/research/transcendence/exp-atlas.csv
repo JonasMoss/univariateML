@@ -17,7 +17,6 @@ burr,shape2,scale+shape1,exp,Positive power kernel in x/scale,univariateML-cpp/i
 cauchy,scale,location,rcf,Cancel pi and compare rational kernels,univariateML-cpp/include/cppunivariate/distributions/cauchy/README.md
 cmb,all free,nu+prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
 cmb,nu,prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
-dgamma,all free,rate+shape,unresolved,Variable incomplete Gamma cell integrals,univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md
 emg,all free,lambda+mu+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 emg,lambda,mu+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 emg,lambda+mu,sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md

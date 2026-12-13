@@ -1,5 +1,7 @@
 # Discretized gamma uniqueness for positive counts
 
+**Update.** The [full proof](2026-12-13-dgamma-uniqueness.md) now settles the remaining small shapes with zeros. It uses the kernel representation and the large-shape result below.
+
 **Written theorem.** Fit both shape and rate to a nonempty histogram of nonnegative integer counts, with probabilities given by the gamma masses of the unit cells. For range at least two the following hold.
 
 * Every stationary point with shape $a\ge21/4$ has strictly negative profile curvature. There is at most one such point, even with arbitrarily many zeros.
@@ -237,7 +239,7 @@ $$
  -[\psi'(a)-2(v+u)+a(v+u)^2]
  +h[\mu+2(K-v)u+(a-r-1-t_0)u^2].
 $$
-To verify the last term, differentiate the zero-cell CDF twice as for (2), now with $v+u$. Its log derivative is $t_0 u$, and its second log derivative is $t_0$ times the bracket since $\dot w(r)=-K$ and $\mu=-v^2-Tw(r)$. The leading coefficient $Q_2$ is strictly negative by the inner rate result. For $Q=Q_0+Q_1u+Q_2u^2$, excluding strictly positive curvature therefore reduces to $4Q_0 Q_2\ge Q_1^2$ on these feasible pairs or singletons. This last inequality remains open.
+To verify the last term, differentiate the zero-cell CDF twice as for (2), now with $v+u$. Its log derivative is $t_0 u$, and its second log derivative is $t_0$ times the bracket since $\dot w(r)=-K$ and $\mu=-v^2-Tw(r)$. The leading coefficient $Q_2$ is strictly negative by the inner rate result. For $Q=Q_0+Q_1u+Q_2u^2$, excluding strictly positive curvature therefore reduces to $4Q_0 Q_2\ge Q_1^2$ on these feasible pairs or singletons. The [full proof](2026-12-13-dgamma-uniqueness.md#conclusion) now implies strict inequality for these vertices.
 
 ## Checks
 

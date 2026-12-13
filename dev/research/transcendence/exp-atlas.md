@@ -1,6 +1,6 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 146 rows in 45 families with
+The [mask table](exp-atlas.csv) covers the 145 rows in 44 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
 For **47 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
@@ -12,7 +12,7 @@ have separate integer procedures in the existing reports.
 | `rcf` | 4 | Unconditional real closed field decision |
 | `exp` | 43 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 4 | Unconditional separate urn arguments, including infinite lattice ties |
-| `unresolved` | 95 | No general reduction for both questions supplied here |
+| `unresolved` | 94 | No general reduction for both questions supplied here |
 
 A mask denotes **all admissible values** of the stated holds, with observations
 and real holds given exactly as real algebraic numbers. Integers are encoded
@@ -182,15 +182,19 @@ Any winning infinite integer ray gives countably many winners. Otherwise
 count the distinct winning points from the finite tests. The interval test
 above applies only to the field reductions.
 
-## What blocks the remaining 95 masks
+## What blocks the remaining 94 masks
 
 | Obstacle | Masks | Families |
 |---|---:|---|
 | Unbounded design without a general reduction here | 2 | bbinom |
 | Beta or Gamma factors, including standardization constants | 63 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
 | Normal integrals or variable error functions | 16 | bhatt, emg, huber, sn |
-| Incomplete beta or Gamma | 10 | st, dgamma |
+| Incomplete beta | 9 | st |
 | Modified Bessel functions | 4 | nig, skellam |
+
+The [discretized gamma theorem](../evaluations/2026-12-13-dgamma-uniqueness.md)
+settles the free gamma cell model by the sample range and stationary curvature,
+so that mask has left this audit.
 
 The CSV identifies the obstacle per mask. Some useful distinctions follow.
 
@@ -251,8 +255,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 146
-assert len({r["family"] for r in table}) == 45
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 145
+assert len({r["family"] for r in table}) == 44
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=4, unresolved=95)
+assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=4, unresolved=94)
 ```
