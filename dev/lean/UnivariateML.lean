@@ -620,6 +620,7 @@ public import UnivariateML.Generic.ComponentCover
 public import UnivariateML.Generic.HalfPlaneDecay
 public import UnivariateML.Generic.FlatExpansion
 public import UnivariateML.Generic.HankelRootCount
+public import UnivariateML.Generic.ContourRootCount
 public import UnivariateML.Family.FellerParetoComponents
 public import UnivariateML.Family.MC3GED
 public import UnivariateML.Family.MC3GPD
