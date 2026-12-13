@@ -631,6 +631,7 @@ public import UnivariateML.Family.D8DGamma
 public import UnivariateML.Generic.D8ExpInteger
 public import UnivariateML.Generic.D8PoissonSupport
 public import UnivariateML.Generic.D8SecondOrder
+public import UnivariateML.Generic.Schanuel
 public import UnivariateML.Family.BW1Bulk
 public import UnivariateML.Family.BW1Burr
 public import UnivariateML.Family.BW1Faces
