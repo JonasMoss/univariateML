@@ -1,0 +1,49 @@
+# Transcendence and exact likelihood ties
+
+The [GitHub milestone](https://github.com/JonasMoss/univariateML/milestone/1) tracks work.
+This table records the evidence for each mathematical statement. A written proof is an
+argument in a linked report. A Lean result requires a declaration for that precise claim.
+“Pending” includes cases where only the analytic profile or a real crossing has been formalized.
+
+**SC** means real Schanuel. For a finite family of real numbers linearly independent over
+$\mathbb Q$, the field they generate together with their exponentials has transcendence
+degree at least the size of the family over $\mathbb Q$. The
+[December 2026 preprint](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)
+claims the complex statement. Until a checked specialization is available, pass the real
+statement explicitly to each dependent theorem.
+
+## Evidence by comparison
+
+| Claim and scope | Written evidence | Assumptions | Lean evidence or task |
+|---|---|---|---|
+| Positive-total count data, fitted Poisson ordinary likelihood is transcendental | [NB and Poisson faces](../evaluations/2026-11-25-bbinomfree-math-report.md#L134) | Unconditional | [D8ExpInteger.fitted_poisson_height_transcendental](../../lean/UnivariateML/Generic/D8ExpInteger.lean#L150) |
+| Beta-binomial, each feasible finite size has algebraic optimized ordinary likelihood | [Compactification](../evaluations/2026-11-25-bbinomfree-math-report.md#L126) | Unconditional | Pending [#75](https://github.com/JonasMoss/univariateML/issues/75) |
+| Positive mean, positive finite stationary NB shape has transcendental ordinary likelihood | [NB height](../evaluations/2026-11-25-bbinomfree-math-report.md#L134) | SC | Pending [#67](https://github.com/JonasMoss/univariateML/issues/67) |
+| GPD, rational observations strictly above a held rational threshold, exponential profile cannot tie the attained uniform | [Zero profile coordinate](../evaluations/2026-11-25-ties-math-report.md#L90) | Unconditional | Pending [#68](https://github.com/JonasMoss/univariateML/issues/68) |
+| Same GPD mask, no other interior stationary point ties the uniform | [Stationary profile](../evaluations/2026-11-25-ties-math-report.md#L88) | SC | Pending [#68](https://github.com/JonasMoss/univariateML/issues/68) |
+| Folded normal, both free, no positive-location stationary tie with the optimized half-normal on nonconstant nonnegative rational data | [Profile equality](../evaluations/2026-11-25-foldnorm-math-report.md#L51) | SC | Pending [#69](https://github.com/JonasMoss/univariateML/issues/69) |
+| Beta prime, held integer $p\ge2$, no finite stationary tie with gamma on positive algebraic data | [Integer shape](../evaluations/2026-11-25-betapr-math-report.md#L302) | SC | Pending [#70](https://github.com/JonasMoss/univariateML/issues/70) |
+| Lomax, no stationary tie with the optimized exponential on positive algebraic data | [Face comparison](../evaluations/2026-11-25-ties-math-report.md#L49) | Unconditional | Pending |
+| Lomax, distinct stationary rates on positive algebraic data have unequal heights | [Written proof](../evaluations/2026-12-13-lomax-transcendence.md) ([#61](https://github.com/JonasMoss/univariateML/issues/61)) | SC | Pending [#71](https://github.com/JonasMoss/univariateML/issues/71) |
+| Same Lomax scope, the ratio of the two log averages is irrational even without a tie assumption | [Stationarity alone](../evaluations/2026-12-13-lomax-transcendence.md#an-independent-strengthening) | Unconditional | Pending [#71](https://github.com/JonasMoss/univariateML/issues/71) |
+| Same Lomax scope, any two such rates are algebraically independent and their ordinary likelihood ratio is transcendental | [Corollary](../evaluations/2026-12-13-lomax-transcendence.md#an-independent-strengthening) | SC | Pending [#71](https://github.com/JonasMoss/univariateML/issues/71) |
+| Double Pareto, distinct knots including the face cannot tie with one positive algebraic rate held on positive rational data | [One held](../evaluations/2026-11-25-dblpareto-math-report.md#L103), [alternative proof review #62](https://github.com/JonasMoss/univariateML/issues/62) | SC | Pending [#72](https://github.com/JonasMoss/univariateML/issues/72) |
+| Shifted Gompertz, no positive-shape stationary tie with the optimized exponential on nonnegative rational data of positive total | [Exponential comparison](../evaluations/2026-11-25-sgomp-math-report.md#L106), [simplification #63](https://github.com/JonasMoss/univariateML/issues/63) | SC | Pending [#73](https://github.com/JonasMoss/univariateML/issues/73) |
+| Tukey lambda, free-scale U branch, no stationary tie at junction $J$ for algebraic normalized distances with contacts, one distinct interior distance and **no centers** | [Rank argument](../evaluations/2026-11-25-tlambda2-math-report.md#L106) | SC | Pending [#74](https://github.com/JonasMoss/univariateML/issues/74) |
+| Tukey lambda, general algebraic U-branch data, effective decisions for multiple roots, equal critical heights and junction equality | [First-order reduction](../evaluations/2026-11-25-tlambda2-math-report.md#L96) | Macintyre–Wilkie under SC | Deferred. Classical decidability alone does not give an algorithm. |
+
+No row changes a fitter rule. Excluding equality gives no quantitative likelihood gap.
+The finite-size and NB rows together address finite/NB equality. The Poisson theorem
+alone leaves the [finite-height step](../../lean/UnivariateML/Family/D8BBinomAlpha.lean#L981) open.
+
+## Next steps
+
+- Use the [Lomax proof](../evaluations/2026-12-13-lomax-transcendence.md) in the
+  [open-problem audit](https://github.com/JonasMoss/univariateML/issues/64).
+- Follow the [Lean setup guide](../../lean/README.md) for the
+  [SC interface](https://github.com/JonasMoss/univariateML/issues/65) and
+  [algebraic sample lemmas](https://github.com/JonasMoss/univariateML/issues/66).
+  The NB profile is the first application.
+- Link each completed declaration and state any extra hypotheses. Then
+  [reconcile the reports](https://github.com/JonasMoss/univariateML/issues/76)
+  before closing the milestone.

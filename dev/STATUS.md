@@ -1,10 +1,13 @@
 # Status and open items
 
-Updated 2026-12-06, master `beba6f45`. Decisions and their evidence:
-`dev/roadmap/decisions.md`. Deferred design ideas live in `dev/roadmap/`; work in
-flight and planned work are on the board (`~/.local/bin/board`). This file is
-the short list of what is open. The sections after "Status" were last revised
-between 2026-10-30 and 2026-11-25 and may be behind the board.
+Track scheduled work in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues).
+See [the exact-tie milestone](https://github.com/JonasMoss/univariateML/milestone/1)
+and [theorem coverage](research/transcendence/README.md) for the current research.
+Earlier `TASK-…` numbers refer to the former local board.
+
+The validation snapshot below dates from 2026-12-06 at `beba6f45`. Sections
+after Status date from 2026-10-30 through 2026-11-25. See the
+[decision log](roadmap/decisions.md) and [deferred ideas](roadmap/).
 Validation methods and coverage limits: [validation guide](validation/README.md).
 Validation runs up to 2026-11-27, formerly listed here:
 [status history](research/evaluations/2026-12-06-status-history.md).
@@ -12,8 +15,7 @@ Validation runs up to 2026-11-27, formerly listed here:
 ## Status
 
 - **Holds (Jonas).** C++ and fitter work is on hold since 2026-12-02. The Lean
-  asymptotics programme is paused since 2026-12-06 and will resume later. Codex
-  budget is nearly spent; no jobs are running.
+  asymptotics programme is paused since 2026-12-06 and will resume later.
 - **Families.** 88 dossier families, one folder each; pgw has d/p/q/r only
   (dossier `stage: dpqr`). Zero modification and truncation are `zero` and
   `truncate` settings of the base families
