@@ -103,7 +103,7 @@ As these values are adjacent, comparing any binary64 $M\ge8$ on this exact nine-
 
 ## Rational samples and exponential ties
 
-**Proved conditionally on Schanuel's conjecture.** On rational data, a positive-shape stationary point cannot tie the optimized exponential. Write $x_i=d k_i$ as above and $t=e^{-bd}$. At a positive-shape stationary point, $v_i=t^{k_i}$, $\eta$ is algebraic over $\mathbb Q(t)$ by the cleared shape score, and
+**December 13 update.** The [field derivation argument](2026-12-13-sgomp-transcendence.md) proves the stronger conditional transcendence of the likelihood ratio without endpoint limits. **Original argument conditional on Schanuel.** On rational data, a positive-shape stationary point cannot tie the optimized exponential. Write $x_i=d k_i$ as above and $t=e^{-bd}$. At a positive-shape stationary point, $v_i=t^{k_i}$, $\eta$ is algebraic over $\mathbb Q(t)$ by the cleared shape score, and
 $$
 b=\frac{n}{S-\eta J},\qquad
 J=\sum_i x_i v_i \bigl(1+(1+\eta a_i)^{-1}\bigr).
