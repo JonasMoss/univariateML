@@ -56,9 +56,10 @@ Validation runs up to 2026-11-27, formerly listed here:
 - **CI and machines.** GitHub Actions run only on manual dispatch since
   2026-11-06 (quota spent), so there is no macOS or Windows result for later
   merges. Second compiler and platform not run.
-- Nothing is published to CRAN, and `origin/master` is the old published
-  tree. The backup branch `origin/cpp-core` mirrors master; pushed by Claude
-  after each validated batch (allowed by Jonas, 2026-11-20).
+- Nothing from this tree is published to CRAN; the last CRAN release is tag
+  `v1.5.0`. Since 2026-12-13 the only working branch is `main`, which is also
+  GitHub's default branch (the old `master` and the `cpp-core` backup branch
+  were folded into it).
 
 ## Decisions for Jonas
 

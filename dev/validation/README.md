@@ -505,9 +505,9 @@ insufficient.
 
 ## Changed-family checks
 
-`/tmp/umvl-cpu/run4 just test-changed [base]` defaults to `master` and includes
+`/tmp/umvl-cpu/run4 just test-changed [base]` defaults to `main` and includes
 committed changes since the merge base, working-tree changes and untracked files.
-`just test-changed master --dry-run` explains selection without building. Family
+`just test-changed main --dry-run` explains selection without building. Family
 folders in the core and common/R bindings select their family; reverse literal
 header includes add dependent families transitively. Dossier edits count because
 their front matter generates bindings and fixtures. Shared implementation,

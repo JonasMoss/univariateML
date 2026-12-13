@@ -20,7 +20,7 @@ class Selection(unittest.TestCase):
         with patch.object(changed, 'git', side_effect=[
                 'base-sha\n', 'committed\0cancelled\0', 'staged\0cancelled\0',
                 'unstaged\0', 'untracked\0']):
-            base, paths = changed.changed_paths('master')
+            base, paths = changed.changed_paths('main')
         self.assertEqual(base, 'base-sha')
         self.assertEqual(paths, ['cancelled', 'committed', 'staged', 'unstaged', 'untracked'])
 

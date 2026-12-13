@@ -91,7 +91,7 @@ def select(paths):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('base', nargs='?', default='master')
+    parser.add_argument('base', nargs='?', default='main')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--no-long-double', action='store_true', default=os.getenv('UMVL_TEST_NO_LONG_DOUBLE') == '1')
     args = parser.parse_args()
