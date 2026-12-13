@@ -1,6 +1,6 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 145 rows in 44 families with
+The [mask table](exp-atlas.csv) covers the 143 rows in 44 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
 For **47 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
@@ -12,7 +12,7 @@ have separate integer procedures in the existing reports.
 | `rcf` | 4 | Unconditional real closed field decision |
 | `exp` | 43 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 4 | Unconditional separate urn arguments, including infinite lattice ties |
-| `unresolved` | 94 | No general reduction for both questions supplied here |
+| `unresolved` | 92 | No general reduction for both questions supplied here |
 
 A mask denotes **all admissible values** of the stated holds, with observations
 and real holds given exactly as real algebraic numbers. Integers are encoded
@@ -182,12 +182,12 @@ Any winning infinite integer ray gives countably many winners. Otherwise
 count the distinct winning points from the finite tests. The interval test
 above applies only to the field reductions.
 
-## What blocks the remaining 94 masks
+## What blocks the remaining 92 masks
 
 | Obstacle | Masks | Families |
 |---|---:|---|
 | Unbounded design without a general reduction here | 2 | bbinom |
-| Beta or Gamma factors, including standardization constants | 63 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
+| Beta or Gamma factors, including standardization constants | 61 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
 | Normal integrals or variable error functions | 16 | bhatt, emg, huber, sn |
 | Incomplete beta | 9 | st |
 | Modified Bessel functions | 4 | nig, skellam |
@@ -208,7 +208,10 @@ The CSV identifies the obstacle per mask. Some useful distinctions follow.
   $\Gamma(\alpha+r)\Gamma(\alpha+\beta)/
   [\Gamma(\alpha)\Gamma(\alpha+r+\beta)]$.
   Holding $r$ or $\beta$ at a positive integer permits finite products
-  by recurrence. The general masks still contain noninteger cases.
+  by recurrence. These two masks have left the audit because the
+  [finite stationary list](../evaluations/2026-12-13-bnbinom-uniqueness.md)
+  now covers every hold. Effective exact comparison for noninteger holds
+  remains open. The all-free and alpha-held masks retain the Gamma ratio.
   Similarly, a positive integer held beta shape can eliminate a variable
   beta normalizer such as $B(p,k)=(k-1)!/(p)_k$.
 - In `fpareto` with free threshold the lower exponent is shape2 times
@@ -255,8 +258,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 145
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 143
 assert len({r["family"] for r in table}) == 44
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=4, unresolved=94)
+assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=4, unresolved=92)
 ```

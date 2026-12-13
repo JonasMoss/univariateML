@@ -380,6 +380,12 @@ when this additional slab cannot close; general winning NB faces remain unresolv
 
 ## Alpha-free pair certificates
 
+When either size or beta is held and a positive count occurs, the
+[stationary list is finite](../../../../../dev/research/evaluations/2026-12-13-bnbinom-uniqueness.md)
+even at exact negative-binomial equidispersion. Two distinct fitted laws
+can share the maximum for the same hold. A finite maximum can also tie the
+optimized limit. These results do not provide a general numerical equality test.
+
 Fix $r>0$, write $a=\alpha$, $b=\beta$, $s=a+b$ and $p=a/s$.
 The beta-mixture representation gives, with $\delta=\min(r,1)$,
 

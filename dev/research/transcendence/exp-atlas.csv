@@ -10,8 +10,6 @@ bhatt,mu+sigma,a,unresolved,Variable erf difference and separate Gaussian member
 bhatt,sigma,a+mu,unresolved,Variable erf difference and separate Gaussian member,univariateML-cpp/include/cppunivariate/distributions/bhatt/README.md
 bnbinom,all free,alpha+beta+size,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 bnbinom,alpha,beta+size,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
-bnbinom,beta,alpha+size,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
-bnbinom,size,alpha+beta,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 burr,all free,scale+shape1+shape2,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
 burr,shape2,scale+shape1,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
 cauchy,scale,location,rcf,Cancel pi and compare rational kernels,univariateML-cpp/include/cppunivariate/distributions/cauchy/README.md

@@ -90,6 +90,8 @@ All three positive factors increase strictly. The derivative series is locally u
 
 ### bnbinom held beta
 
+**Subsequent result.** The [finite stationary list and crossings](2026-12-13-bnbinom-uniqueness.md) cover arbitrary positive holds, including the vanishing quadratic case below. The maximizing set can contain two distinct laws. The arithmetic comparison problem for noninteger holds remains.
+
 **Proved exact full set for positive integer holds.** Let \(b=B_0\in\mathbb N_{>0}\). With \(r,a>0\),
 \[
 p_0=\frac{(a)_{B_0}}{(a+r)_{B_0}},\qquad
@@ -105,7 +107,7 @@ Indeed \(p_0=\Gamma((1-c)T+a_0)\Gamma(T)/[\Gamma((1-c)T)\Gamma(T+a_0)]\), and \(
 
 ### bnbinom held size
 
-**Proved by the exact swap.** Holding size equal to \(B_0\) maps the preceding held-beta problem at the same value onto this one. The maximizing pairs transport with \(\alpha\) unchanged and free \(r\) renamed \(\beta\). The integer-hold quantifier elimination, complete equality test, all-zero outcome, compactness branches and quadratic coefficient all transfer. There is no automatic second label within a fixed-hold problem. Universal uniqueness and exact comparison for noninteger holds remain open. [Swap and profile comparison](2026-11-27-uniq-atlas-math-report.md#bnbinom-held-size)
+**Proved by the exact swap.** Holding size equal to \(B_0\) maps the preceding held-beta problem at the same value onto this one. The maximizing pairs transport with \(\alpha\) unchanged and free \(r\) renamed \(\beta\). The integer-hold quantifier elimination, complete equality test, all-zero outcome, compactness branches and quadratic coefficient all transfer. There is no automatic second label within a fixed-hold problem. The [two distinct maximizing laws](2026-12-13-bnbinom-uniqueness.md#a-certified-integer-histogram) disprove universal uniqueness here too. Effective exact comparison for noninteger holds remains open. [Swap and profile comparison](2026-11-27-uniq-atlas-math-report.md#bnbinom-held-size)
 
 ### cmb held all free
 
