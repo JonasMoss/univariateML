@@ -29,6 +29,13 @@ rational held powers. The other three give **existence and uniqueness**.
 These strengthened statements await Lean proofs. The tasks below for the
 GPD, folded normal and shifted Gompertz faces cover only part of each result.
 
+The [decision audit](exp-atlas.md) checks all 147 one-sided regimes.
+It finds 43 reductions to the real exponential field, five to real closed
+fields and four independent integer procedures. For some of these families
+[scalar root isolation](../evaluations/2026-12-13-pointwise-decisions.md)
+gives a direct way to compute the winning fit. In particular Lomax
+attainment on positive algebraic data is decidable without SC.
+
 ## Evidence by comparison
 
 | Claim and scope | Written evidence | Assumptions | Lean evidence or task |
