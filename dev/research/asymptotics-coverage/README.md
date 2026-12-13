@@ -61,9 +61,9 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 65 |
+| written | 77 |
 | written-local | 34 |
-| none | 27 |
+| none | 15 |
 
 | Local type | Rows |
 |---|---:|
@@ -192,7 +192,21 @@ and [one-sided and double Pareto proofs](../evaluations/2026-12-13-gb2-edges.md)
 cover eight rows. At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
-The 27 remaining open rows are NIG (12), generalized beta (4),
+## Normal inverse Gaussian
+
+The [NIG guide and numerical checks](../evaluations/2026-12-13-nig-guide.md)
+cover twelve boundary rows and an additional inverse Gaussian case
+with location held. A [global consistency proof](../evaluations/2026-12-13-nig-global.md)
+applies to all five boundary laws. At [normal truth](../evaluations/2026-12-13-nig-normal.md)
+the all-free fit escapes to a translated or reflected inverse Gaussian
+with limiting probability one half. Holding location switches the
+escape to a normal. At [IG and Lévy truths](../evaluations/2026-12-13-nig-ig.md)
+the limit gives equal probabilities to finite NIG and positive-rate IG.
+At [Cauchy](../evaluations/2026-12-13-nig-cauchy.md) and
+[skew-Cauchy](../evaluations/2026-12-13-nig-sides.md) truths the
+finite fit wins with probability tending to one.
+
+The 15 remaining open rows are generalized beta (4),
 half-t (3), Pareto IV (3), Huber (2), skew-t (1), transformed gamma
 (1) and inverse transformed gamma (1).
 
@@ -222,7 +236,7 @@ one-dimensional loss. For design families keep the design fixed.
 ## Families without an all-free interior Lean limit
 
 - **discrete cell separation + uniform tail exclusion**: bbinom, binom, cmb, dunif, hyper, nhyper.
-- **block Wald + local**: betapr, bhatt, bnbinom, burr, emg, expweibull, fatigue, foldnorm, frechet, gb2, gengamma, gev, gompertz, invburr, invtrgamma, kumar, lomax, nig, pgw, pig, sgomp, skellam, sn, st, tlambda, trgamma, yulesimon.
+- **block Wald + local**: betapr, bhatt, bnbinom, burr, emg, expweibull, fatigue, foldnorm, frechet, gb2, gengamma, gev, gompertz, invburr, invtrgamma, kumar, lomax, pgw, pig, sgomp, skellam, sn, st, tlambda, trgamma, yulesimon.
 - **nonsmooth convex**: dblpareto.
 - **exp-family**: dgamma, dnorm, dweibull, nbinom.
 - **lattice selection + local**: dlaplace.
@@ -256,12 +270,10 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
    binomial → Poisson:** written Gaussian seams; inverse-size integer meshes
    and the BB Poisson corner need their own transfer argument. Extend to
    reciprocal Burr carefully, including the Pareto edge with an n-rate PPP.
-4. **NIG:** normal cusp and oriented shifted IG faces are central fitter
-   escape outcomes; Cauchy, skew-Cauchy and Lévy are proper closure laws even
-   where a strict inward improvement prevents winning at finite n. Normal
-   shape rates and side escape probabilities remain predictions. Exclude
-   mass-contact coefficients, which are sample-dependent likelihood traces
-   rather than dominated truth laws.
+4. **NIG.** Formalize the global and local arguments above and compare
+   the numerical escape flags with exact branch decisions. Mass-contact
+   coefficients are sample-dependent likelihood traces outside the
+   fixed-truth analysis.
 5. **Skew-normal symmetry:** written centred root-n and direct fractional
    rates; held location/scale change rank. Distinguish two-piece skew normal,
    whose symmetric interior is regular. The all-free skew-normal
@@ -295,7 +307,7 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
 | 6 | Binomial/BB discrete-size seams | Integer mesh approximation, half-line and half-plane projected limits | L |
 | 7 | Skew-normal singular transfer (TASK-636/637) | C1 equicontinuity, homeomorphism and centred likelihood consistency, then cube-root limit | L |
 | 8 | Generalized gamma (TASK-624) | Close block Wald and Hessian/local conditions, measurable attainment | L |
-| 9 | NIG normal and IG pilots | Density chart uniform expansions, block localization across competing faces, exact escape event | L |
+| 9 | NIG normal and IG formalization | Verify the uniform upper expansions, global localization and exact escape event in Lean | L |
 | 10 | Lattice support change and endpoint toolkit | Rare-count experiment, identifiable quotient, extreme-to-argmax conditions; apply to atoms and moving boundaries | L |
 
 These jobs prioritize reuse and experimentally observed escape outcomes;
