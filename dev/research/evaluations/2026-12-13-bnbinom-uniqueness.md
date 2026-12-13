@@ -99,6 +99,8 @@ assert finite > 2 * face
 
 Maximize $\exp L$ on $T\le A$ in the compactification. This maximum is continuous in $b$ by compactness. It crosses $\exp F(b)$ by the endpoint inequalities. At equality it is attained at a finite point with $T<A$, and nothing beyond $A$ beats the face. This proves the first tie.
 
+The [general crossing theorem](2026-12-13-face-crossings.md#beta-negative-binomial) extends the argument below to a range of added counts. Even $\lceil M^{3/4}\rceil$ suffices for all large $M$, with the sample mean still tending to 45.
+
 **Adding one extreme observation.** Now take $M$ copies of the block and append the count $M$. Divide the log likelihood by $4M$ and again omit the data factors. This gives
 $$
  L_M=L+\frac1{4M}\log\left[p_0\frac{(r)_M}{(T+b)_M}\right]\le L .

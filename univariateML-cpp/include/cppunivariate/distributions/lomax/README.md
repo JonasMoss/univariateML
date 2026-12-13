@@ -93,7 +93,7 @@ existence:
     With both coefficients free, a finite MLE exists exactly when
     $\psi(u) \le 0$ for some $0 < u < \bar u$, with $\psi$ and $\bar u$
     defined below. Otherwise the supremum is the exponential limit.
-    Joint uniqueness is not established. Holding either coefficient gives
+    Two distinct joint fits can tie on three real observations. Holding either coefficient gives
     a unique finite MLE for every nonempty positive sample, including constant data.
   reason: >-
     Put $y_i=x_i/\bar x$, $q=\lambda\bar x$ and
@@ -115,7 +115,7 @@ The Lomax (Pareto type II) distribution models positive incomes, losses and wait
 
 ## Details
 
-An attained joint fit is unique on samples with at most two support values. An exact three-value real sample gives two distinct finite global maximizers. [Proof](../../../../../dev/research/evaluations/2026-11-25-lomax-uniq-math-report.md#exact-tie-construction).
+An attained joint fit is unique on samples with at most two support values. Three observations suffice for two distinct finite global maximizers. The integer samples $(5,500,1910)$ and $(7,500,1910)$ each have two local peaks, with opposite winners. At one real first observation between 5 and 7 the peaks tie. [Proof and rational checks](../../../../../dev/research/evaluations/2026-12-13-lomax-three.md).
 
 The rate $\lambda$ sets the inverse scale, and the shape $\kappa$ controls the tail. Smaller $\kappa$ gives a heavier tail.
 
