@@ -1,5 +1,7 @@
 # Beta-negative-binomial canonical roots, label orbits, and face equality
 
+The [subsequent analysis](2026-12-13-bnbinom-swap.md) extends the fixed-sum proof to every positive alpha and certifies multiple canonical local maxima on other histograms.
+
 TASK-291 · base `ba3aca13` · all three shapes free.
 
 - **Proved.** The size/beta swap is the entire ambiguity of the law. Each canonical maximizing point gives one labeled maximum on the diagonal or two off the diagonal. The frozen 500-count sample has two distinct canonical **score roots**, one of them a saddle. The archived global cover plus a new rational contraction proves that this sample has one canonical **maximizer** and exactly two labeled maxima, conditional on the archived cover's global comparisons.

@@ -70,11 +70,15 @@ The graph of the argmax is the formula \(a,b>0\) and \(L(a,b)\ge L(a',b')\) for 
 
 ### bnbinom held all free
 
+**Subsequent result.** Two different strict local modes can both beat the best face. The [finiteness test and examples](2026-12-13-bnbinom-swap.md#all-free-and-a-finiteness-test) leave global multiplicity open.
+
 **Proved orbit rule.** With \(r=\mathrm{size}\), \(b=\beta\), and \(a=\alpha\), use \(r\le b\) or \((s,q)=(r+b,rb)\) with \(0<q\le s^2/4\). Each canonical winner with \(s^2>4q\) contributes two labels and each seam winner contributes one. Compare canonical candidates before transport. The frozen 500-count golden has one winning orbit conditional on the archived numerical-margin global cover, with a rational contraction certificate on its survivor box. Multiple canonical stationary roots are proved on that histogram, so counting all roots as winners would be wrong. Where an exterior bound at the active face closes, the compact canonical optimization decides attainment and the set by comparison of finite-parameter stationary heights with the face. General exact arithmetic for that comparison and universal uniqueness up to swap remain open. [Canonical roots, contraction and face collar](2026-11-25-bnbinom-math-report.md)
 
 **Proved exact sufficient escape test.** All zeros give an empty set. For \(\mu>0\), look for a supporting line to the log objective in mass space at the Poisson face. Define \(D(t)=e^{\mu-t}P(t)\), where \(P(t)=\sum_x w_x(t/\mu)^x\) and \(w_x\) are histogram proportions. If \(D(t)\le1\) for all \(t\ge0\), the attained set is empty. Every BNB is a nondegenerate Poisson mixture. Integrate \(D\) and apply \(\log z\le z-1\) to its sample mass ratios. The inequality is strict since \(D\) is nonconstant and the mixing law has positive density. To decide the sufficient condition exactly, test the endpoint zero and every nonnegative real root of \(P'-P\). At a candidate \(t\ne\mu\) with \(P(t)>0\), equality would contradict Hermite–Lindemann, since \(t,\mu,P(t)\) are algebraic. Interval refinement of the exponential therefore terminates for these candidates. At \(t=\mu\) equality is exact. This strengthens the sign-change test by checking all critical values. For any histogram on two adjacent counts \(P(t)=t^j(A+Bt)\) with \(A,B>0\), so \(\log D\) is strictly concave on \(t>0\), and \(t=\mu\) certifies the condition. The same holds on positive constants. [Mixture representation and earlier sufficient tests](../../../univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md#all-free-face-bounds)
 
 ### bnbinom held alpha
+
+**Subsequent result.** The [finite stationary list and exact crossing](2026-12-13-bnbinom-swap.md#held-alpha-and-the-finite-list) give an integer histogram with exactly two winning laws and three labels for a real hold.
 
 **Proved unique diagonal fit for binary data with a positive count.** Fix \(a>0\) and let \(\lambda=p_1/p_0=rb/(a+r+b)\). Euler's gamma product gives, with \(s=r+b\),
 \[
