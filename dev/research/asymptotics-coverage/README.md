@@ -61,9 +61,9 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 81 |
+| written | 87 |
 | written-local | 34 |
-| none | 11 |
+| none | 5 |
 
 | Local type | Rows |
 |---|---:|
@@ -223,9 +223,23 @@ retaining the local Lean classifications. The
 [unshifted power law with second shape held away from one](../evaluations/2026-12-13-genbeta-held.md)
 is an additional case outside the count.
 
-The 11 remaining open rows are half-t (3), Pareto IV (3), Huber (2),
-skew-t (1), transformed gamma
-(1) and inverse transformed gamma (1).
+## Half-t and Pareto IV
+
+The [guide and numerical checks](../evaluations/2026-12-13-ht-pareto4-guide.md)
+cover three rows in each family. The [half-t proof](../evaluations/2026-12-13-ht-fit.md)
+gives a joint exponential endpoint and Gaussian shape and scale
+limit with projection at either active bound. The
+[subunit proof](../evaluations/2026-12-13-ht-subunit.md)
+also establishes a finite-sample shape decision with scale held.
+The [shifted Pareto proof](../evaluations/2026-12-13-pareto4-fit.md)
+gives an exact expression for the limiting probability of sharp
+selection when scale is free. The two held-scale rows coincide.
+In that experiment the sharp Pareto wins almost surely at every
+sample size. The corresponding Burr held-scale row now states
+the same fixed-endpoint result, retaining its Lean evidence.
+
+The five remaining open rows are Huber (2), skew-t (1),
+transformed gamma (1) and inverse transformed gamma (1).
 
 ## Cheapest uncovered interiors
 
