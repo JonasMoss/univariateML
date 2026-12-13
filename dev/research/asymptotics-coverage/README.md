@@ -60,10 +60,10 @@ The table counts truth strata as of 2026-12-13. A theorem can cover several stra
 |---|---:|
 | lean | 772 |
 | lean-local | 151 |
-| lean-rate | 2 |
-| written | 10 |
+| lean-rate | 0 |
+| written | 22 |
 | written-local | 34 |
-| none | 80 |
+| none | 70 |
 
 | Local type | Rows |
 |---|---:|
@@ -132,8 +132,34 @@ collects seven written global limits for exact maximizers in the closure.
 The proofs cover [GED and constrained SGED at uniform truth](../evaluations/2026-12-13-ged-uniform.md),
 [all-free SGED at uniform truth](../evaluations/2026-12-13-sged-uniform.md)
 and [skew-normal at either translated half-normal](../evaluations/2026-12-13-sn-half.md).
-These rows retain their earlier Lean localization evidence. The two
-remaining `lean-rate` rows are both Tukey lambda with only location free.
+These rows retain their earlier Lean localization evidence.
+
+## From rate bounds to global estimator laws
+
+For **Tukey lambda with only location free**, the
+[fractional result](../evaluations/2026-12-13-tukey-fractional.md)
+gives a unique Poisson score root for $1/2<\lambda<1$. The
+[contact result](../evaluations/2026-12-13-tukey-contact.md)
+gives a standard Laplace limit in $n/\sigma$ units for every fixed
+$\lambda>1$ except the uniform representation at two. The likelihood
+gap changes scale at $3/2$. These two written results complete the
+last rows previously classified as `lean-rate`. Other Tukey regimes
+with shape or scale free remain open.
+
+The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
+establishes exact boundary selection and joint limits for EMG at a
+translated exponential and Bhattacharjee at a uniform law. The
+[normal convolution theorem](../evaluations/2026-12-13-normal-convolutions.md)
+handles their normal truths with a cubic and a quartic shape coordinate,
+respectively. These six results allow all parameters free and, for
+Bhattacharjee, also the centre held.
+
+The [double Pareto knot law](../evaluations/2026-12-13-dblpareto-faces.md)
+covers four cases at Pareto and power truth. Holding the surviving
+rate or fitting it gives the same limiting knot. The
+[numerical checks](../evaluations/2026-12-13-boundary-checks.md)
+include the slow approach to the critical Tukey limit and simulations
+of the limiting comparisons at positive-density edges.
 
 ## Cheapest uncovered interiors
 
@@ -203,14 +229,15 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
    rather than dominated truth laws.
 5. **Skew-normal symmetry:** written centred root-n and direct fractional
    rates; held location/scale change rank. Distinguish two-piece skew normal,
-   whose symmetric interior is regular. Half-normal faces require a separate
-   support experiment.
+   whose symmetric interior is regular. The all-free skew-normal
+   half-normal faces now have a written support experiment and global limit.
 6. **Generalized gamma → power/Pareto; GB2/Feller-Pareto → lognormal,
    transformed gamma, Weibull and double-Pareto:** numerous escape reports,
    multiple possible charts and fixed-hold compatibility issues.
 7. **Folded normal and Bhattacharjee at symmetry/zero width:** vanished
    first derivative; scale nuisance can absorb second-order variation.
-   Determine the first identifiable transverse coordinate before applying Face.
+   With free scale the Bhattacharjee transverse coordinate is the fourth
+   power of standardized width. The written transfer awaits formalization.
 8. **Lattice atoms and saturated adjacent-cell laws:** exact constant-data
    law, rare-event alternatives, unidentified nuisance; not chi-bar-square.
 9. **Finite thresholds and moving cusps:** use endpoint mass exponents and

@@ -45,15 +45,18 @@ Validation runs up to 2026-11-27, formerly listed here:
   The simbox mirrors `umvl-wt/hyper-cert` and `umvl-wt/lst-seam`, if they
   exist, still need removing (simbox unreachable).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
-  has 1049 rows, with 772 `lean`, 151 `lean-local`, 2 `lean-rate`,
-  10 `written`, 34 `written-local` and 80 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  has 1049 rows, with 772 `lean`, 151 `lean-local`, 0 `lean-rate`,
+  22 `written`, 34 `written-local` and 70 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
   gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
   cover uniform and half-normal truths in GED, SGED and skew-normal fits.
+  The [new global results](research/asymptotics-coverage/README.md#from-rate-bounds-to-global-estimator-laws)
+  cover Tukey lambda with location alone free, both convolution boundaries
+  for EMG and Bhattacharjee, and double Pareto at either one-sided truth.
   These written results await formalization.
   Lean sources are in `dev/lean/Asymptotics/`. Open cases include half faces,
-  NIG, Tukey lambda, Bhattacharjee, double Pareto, half-t, GB2, EMG and Huber. The
+  NIG, Tukey lambda with shape or scale free, half-t, GB2 and Huber. The
   [stratified argmax note](research/stratified-argmax/2026-12-06-stratified-argmax.md)
   reduces their global localization to a population Hellinger estimate;
   suggested first test on resuming: GB2 tightness.
