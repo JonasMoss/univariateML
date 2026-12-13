@@ -45,8 +45,9 @@ errors and gaps by the original width to return to data units.
 * If $k_j=1$ and $p_j$ is held, maximize at exact contact $h_j=-m_j$
   by (1), omitting its identically zero log term. All results on other
   coordinates are relative to that face. There is no interior stationary
-  point in the held-unit direction. With both shapes held at one the
-  fitted interval is exactly the sample range.
+  point in the held-unit direction. When both endpoints move
+  and both shapes are held at one, the fitted interval is exactly the
+  sample range. A fixed endpoint stays at its supplied value.
 * Call the remaining moving edges with $k_j=1$ **free unit edges**.
   Write $U$ for their index set. At these edges consider only positive
   clearance $t_j=m_j+h_j$, with $u_j=\log t_j$ and $\delta_j=p_j-1$.
@@ -87,7 +88,8 @@ $$
 Keep the solution exactly when all displayed components are positive.
 The empty test passes. Set $x_R=w_S=0$.
 
-**Theorem.** Use $Z_n$ in (2) to label the sample branches. With
+**Theorem.** Assume every moving edge has true shape at least one.
+Use $Z_n$ in (2) to label the sample branches. With
 probability tending to one there is exactly one nearby stationary point
 per retained subset and no others. The Hessian has $|S|$ positive
 directions and all other directions negative, on the face if applicable.
@@ -501,13 +503,17 @@ the count. For the contraction use the derivative at the limiting
 candidate, shrinking the ball so its variation is small. Each
 $F'_j$ is strictly positive there. This includes the two leading
 losses $cn^{3/2}t$ and $K_0 n^{1/2}t^g$ in the Pareto calculation.
-On exponential windows a varying power need only be bounded away
-from zero, since contributions below the $o_p(1/n)$ Hessian error
-can be absorbed there.
+For Pareto the varying power stays bounded away from zero with high
+probability. In the exponential range the explicit mixed derivatives
+and Schur complement in [equation (10) of the Pareto proof](2026-12-13-pareto-unit.md#3-a-single-smooth-nuisance-profile)
+control the Hessian as well. For a general varying power, verify the
+gradient and Hessian bounds separately. A lower bound on the power
+alone does not control its derivatives.
 
-There is also a likelihood comparison. Whenever the peak and a branch
-$S$ coexist, twice the log likelihood difference between the peak and the saddle converges jointly
-on the branch event to
+For a nonempty $S$, suppose joint retention of the peak and $S$
+has positive limiting probability. Conditional on their joint retention,
+twice the log likelihood difference between the peak and the saddle
+converges jointly with the other variables to
 $$
  Z_S^T A_{SS}^{-1} Z_S .
 $$

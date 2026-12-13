@@ -106,6 +106,18 @@ rule. With both exponents above one apply the theorem coordinate by
 coordinate. An endpoint with exponent 2 and one with exponent strictly
 between 1 and 2 can occur in the same sample model.
 
+## Counting nearby branches and varying the true shape
+
+The [general counting theorem](../evaluations/2026-12-13-edge-counts.md)
+uses the limiting equations from the two preceding sections. With at
+least one free unit edge the generic count is even. For the centered
+Gaussian limit the expected count is one, including saddles. The
+[drifting-shape theorem](../evaluations/2026-12-13-edge-drift.md)
+gives conditional estimator laws and peak probabilities under fixed-support
+shape shifts of order $1/\sqrt n$. The Lean modules verify parts of the
+deterministic argument. The sample limit theorems retain their written
+status.
+
 ## Cheapest uncovered interiors
 
 The following are S-rated nominations, not already-proved instances. In

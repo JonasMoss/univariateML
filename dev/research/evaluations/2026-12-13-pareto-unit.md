@@ -82,8 +82,10 @@ The ball is fixed before drawing data. This also classifies any sequence
 of consistent local maxima on events of nonvanishing probability. It says
 nothing about distant stationary points. A free exponent permits an
 arbitrarily small downward perturbation from one and then a divergent
-likelihood at contact. Neither the sample minimum nor a deleted-observation
-fit supplies an unrestricted global MLE.
+likelihood at contact. We count only finite positive likelihood maxima.
+If the density is defined at contact, subunit contact can give $+\infty$.
+A finite contact at $\delta=0$ is exceeded in every neighborhood by
+interior subunit spikes. There is no finite unrestricted global MLE.
 
 ## Proof
 
