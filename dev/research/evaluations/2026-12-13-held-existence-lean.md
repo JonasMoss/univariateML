@@ -1,8 +1,8 @@
 # Held NIG and Feller–Pareto existence criteria
 
-The [base atlas](../existence-atlas/overview.md) now has 522 of 523
-existence criteria in Lean. The remaining written row is Feller–Pareto with
-only the threshold held. These results use no transcendence conjecture.
+All 523 existence criteria in the [base atlas](../existence-atlas/overview.md)
+now have Lean proofs. The last case was Feller–Pareto with only the
+threshold held. These results use no transcendence conjecture.
 They do not change fitting code or certify an algorithm for comparing
 arbitrary samples.
 
@@ -42,10 +42,9 @@ approaching the optimizing normal at the current tilt.
 proves countability of the stationary heights, constancy on every connected
 stationary component and the exact comparison with the greatest escaping
 height. The [stationary-end proof](2026-12-13-fpareto-stationary-ends-math-report.md)
-gives a written route to global finiteness without gamma o-minimality.
-Its last section distinguishes the checked lemmas from the remaining
-score, asymptotic and local zero-set arguments. The atlas keeps the full
-claim as written.
+proves global finiteness without gamma o-minimality. The
+[completed formalization](2026-12-13-fpareto-complete-lean-report.md)
+uses the separate Stirling build to discharge the analytic hypotheses.
 
 ## Verification
 

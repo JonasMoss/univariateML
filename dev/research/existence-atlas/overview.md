@@ -465,7 +465,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | fatigue | alpha+mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fatigue | beta | lean (iff) | lean (exact) | lean (one-sided) |
 | foldnorm | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| fpareto | min | written (iff) · partial Lean | lean (exact) | written (one-sided) · partial Lean |
+| fpareto | min | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | min+shape1 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | min+shape3 | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | fpareto | scale+shape2+shape3 | lean (iff) | lean (exact) | lean (one-sided) |

@@ -238,8 +238,8 @@ existence:
   statement: >-
     With all coefficients free, every nonempty sample has unbounded likelihood.
     Holding $\mu$ gives the generalized beta of the second kind (GB2) on
-    excesses. Its joint likelihood can escape to several proper limit models;
-    a complete joint existence criterion and joint uniqueness are not established.
+    excesses. For nonconstant excesses a joint MLE exists exactly when some
+    component height matches or exceeds the greatest escaping height. Joint uniqueness remains open.
     Holding both beta shapes $\alpha$ and $\tau$ gives a unique finite
     power/scale fit for nonconstant excesses, while constant data remain unbounded
     if both power and scale are free. With power and scale held, the free
@@ -264,7 +264,7 @@ existence:
     \{1+(y_i/\sigma)^\gamma\}$ gives a beta likelihood. Its log normalizer
     has a positive definite Hessian, and nonconstant interior observations
     place the mean sufficient statistic inside its convex support.
-    These conditional results do not settle the outer joint search.
+    How to isolate all stationary components and compare their heights exactly remains open.
   equivariance:
     group: power-scale
     map: {shape2: "shape2/B", scale: "A*scale**B"}
@@ -291,7 +291,21 @@ The endpoint fit at lower power one has a unique maximum.
 
 Fitting requires finite observations strictly above a held threshold. Subtracting the threshold gives [GB2](../gb2/README.md). In the usual GB2 coordinates $(a,b,p,q)$, the mapping is $(\gamma,\sigma,\tau,\alpha)$. Identification and conditional existence results transfer through this shift.
 
-Outside the certificates below, the fit profiles power and log scale for each pair of beta shapes. The inner problem is strictly concave; the outer search explores and refines several numerical basins. It compares transformed gamma, inverse transformed gamma, lognormal, Pareto, power and double-Pareto faces as allowed by the held coefficients. Neither global optimality nor exhaustion of all possible faces is proved. A small score and an interior location are required for a returned interior candidate; unresolved searches stop.
+With only the threshold held, constant excesses give unbounded likelihood.
+For nonconstant excesses the stationary set has finitely many connected
+components. Log likelihood is constant on each. A finite MLE exists if
+and only if some component height equals or exceeds the greatest joint
+escaping height. The [Lean proof](../../../../../dev/research/evaluations/2026-12-13-fpareto-complete-lean-report.md)
+allows singular stationary points and exact ties.
+
+Outside the certificates below, the fit profiles power and log scale for
+each pair of beta shapes. The inner problem is strictly concave. The outer
+search explores and refines several numerical basins. It compares transformed
+gamma, inverse transformed gamma, lognormal, Pareto, power and double-Pareto
+faces as allowed by the held coefficients. The search has no certificate
+that it finds every stationary component or makes every face comparison
+correctly. A returned interior candidate requires a small score and an
+interior location. Unresolved searches stop.
 
 Holding both beta shapes gives a unique power/scale maximum on nonconstant excesses. Constant excesses allow power to grow and scale to concentrate at the common value. Holding power too gives a unique scale maximum even for constant data. With power and scale held, both beta shapes have a finite unique maximum for nonconstant excesses. If only one beta shape remains free, its strictly decreasing score also permits constant excesses.
 

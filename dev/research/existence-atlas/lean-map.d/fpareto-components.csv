@@ -11,7 +11,7 @@ fpareto,min,UnivariateML.FellerParetoComponents.min_component_criterion,dev/lean
     ((∃ i j, x i ≠ x j) → ∃ B, GB4Criterion.GreatestFaceHeight
       (logExcess x threshold) (B + jacobian x threshold) ∧
       ((∃ z ∈ Domain, IsMaxOn F Domain z) ↔
-        ∃ z ∈ S, ∃ v ≥ B, F '' connectedComponentIn S z = {v}))",,,Global finiteness of the connected components remains open in Lean.,"{""criterion"":""partial""}"
+        ∃ z ∈ S, ∃ v ≥ B, F '' connectedComponentIn S z = {v}))",,,The separate Stirling build proves global finiteness in finite_component_criterion.,"{""criterion"":""partial""}"
 fpareto,min,UnivariateML.FellerParetoNormal.closure_zero,dev/lean/UnivariateML/Family/FellerParetoNormal.lean,286,At zero power only the central shape fraction with both matching moments can occur in the closure.,"theorem closure_zero {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold u : ℝ}
     (hx : ∀ i, threshold < x i)
     (h : (0, u) ∈ closure (coordinates '' stationary x threshold)) :
@@ -29,7 +29,7 @@ fpareto,min,UnivariateML.FellerParetoHighPower.finite_of_charts,dev/lean/Univari
             (0 < z.1 ∨ (z.1 = 0 ∧ z.2 = 1 / 2 ∧
               moment Y 3 = 0 ∧ moment Y 4 = 3 * moment Y 2 ^ 2)) →
             ∃ U ∈ 𝓝 z, ComponentCover.pieces (stationary x threshold) coordinates U) :
-    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,Local covers remain assumptions at positive power and at the exceptional central point.,"{""criterion"":""partial""}"
+    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,FellerParetoFinite supplies the local covers from the two Stirling inputs.,"{""criterion"":""partial""}"
 fpareto,min,UnivariateML.FellerParetoSector.stationary_iff_F,dev/lean/UnivariateML/Family/FellerParetoSector.lean,80,After the mean and power equations the scalar squared residual vanishes exactly at stationary points.,"theorem stationary_iff_F {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {threshold c a p q : ℝ}
     (hx : ∀ i, threshold < x i) (ha : 0 < a) (hp : 0 < p) (hq : 0 < q)
     (hmean : avg (fun i ↦ t (logExcess x threshold i) c a) = p / (p + q))
@@ -51,4 +51,15 @@ fpareto,min,UnivariateML.FellerParetoChart.finite_of_zeros,dev/lean/UnivariateML
             (z ∈ zeros y ∨ (0 < z.1 ∧ (z.2 = 0 ∨ z.2 = 1)) ∨
               (z.1 = 0 ∧ z.2 = 1 / 2 ∧ moment Y 3 = 0 ∧ moment Y 4 = 3 * moment Y 2 ^ 2)) →
             ∃ W ∈ 𝓝 z, ComponentCover.pieces (zeros y) id W) :
-    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,"The cover inputs remain open at interior zeros, the two fraction edges and the central zero-power point under the moment conditions.","{""criterion"":""partial""}"
+    (connectedComponentIn (stationary x threshold) '' stationary x threshold).Finite",,,"FellerParetoFinite supplies these covers at interior zeros, the two fraction edges and the central zero-power point.","{""criterion"":""partial""}"
+fpareto,min,UnivariateML.FellerParetoComponents.finite_component_criterion,dev/lean/Vendor/stirling/FellerParetoComplete.lean,31,Constant excesses give unbounded likelihood. For nonconstant excesses the stationary set has finitely many connected components of constant height. Attainment is equivalent to some component reaching or exceeding the greatest escaping height.,"theorem finite_component_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) (threshold : ℝ)
+    (hx : ∀ i, threshold < x i) :
+    let F := physicalObjective x threshold
+    let S := stationary x threshold
+    ((∀ i, x i = x ⟨0, hn⟩) → ∀ c, ∃ z ∈ Domain, c < F z) ∧
+    ((∃ i j, x i ≠ x j) →
+      (connectedComponentIn S '' S).Finite ∧
+      (∀ z ∈ S, F '' connectedComponentIn S z = {F z}) ∧
+      ∃ B, GB4Criterion.GreatestFaceHeight (logExcess x threshold) (B + jacobian x threshold) ∧
+        ((∃ z ∈ Domain, IsMaxOn F Domain z) ↔
+          ∃ z ∈ S, ∃ v ≥ B, F '' connectedComponentIn S z = {v}))",,,Checked with the isolated Stirling build by Vendor/stirling/check_family.py. No extra analytic hypotheses.,"{""criterion"":""full""}"

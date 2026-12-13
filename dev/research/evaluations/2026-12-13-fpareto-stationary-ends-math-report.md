@@ -20,7 +20,7 @@ This is a mathematical proof. The [existing Lean criterion](../../lean/Univariat
 already proves the stationary-witness equivalence, including equality.
 The [compactness theorem](../../lean/UnivariateML/Family/MC3FellerPareto.lean#L78)
 concerns closed height cutoffs strictly above the escaping height.
-The final section lists the additional formalization work.
+The final section links the completed formalization.
 
 ## A two-coordinate stationary set
 
@@ -403,14 +403,14 @@ substitution, contour estimates and stable distinct complex counts for
 sector germs. The theorem `finite_of_zeros` reduces the last step to
 finite local covers of the planar zeros.
 
-### What remains in Lean
+### Completion in Lean
 
-1. Extend the real charts holomorphically and construct the sector germs
-   for the two fraction edges and the possible central zero-power limit.
-2. Turn the stable complex root counts into local real covers, including
-   multiple roots and the ordinary analytic interior charts. Apply
-   `finite_of_zeros` to these covers.
-
-Global finiteness remains a written result. The component comparison and
-countability by themselves leave open the possibility of infinitely many
-components at the same height.
+The [final proof](2026-12-13-fpareto-complete-lean-report.md) extends the
+charts holomorphically and handles all three singular charts and the
+ordinary interior points. A continuous local section through each root,
+together with compactness in the transverse coordinate, makes the
+projection of each component open and relatively closed in the interval.
+One finite slice then meets all components. This suffices for
+`finite_of_zeros` without globally labeling the real roots.
+The [unconditional criterion](../../lean/Vendor/stirling/FellerParetoComplete.lean)
+uses the separate Stirling build.

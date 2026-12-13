@@ -63,7 +63,10 @@ the boundary is eventually free of roots and the number of distinct
 complex roots inside is eventually constant as $x\downarrow0$. The
 interval may depend on the radius. No simplicity hypothesis is needed.
 
-## Remaining obligations
+## Remaining obligations at this stage
+
+The [subsequent proof](2026-12-13-fpareto-complete-lean-report.md)
+discharges the following obligations.
 
 The chart results are real analytic. Construct holomorphic extensions
 agreeing on the real slice and apply the germ operations to the actual
@@ -74,8 +77,6 @@ also needs the slice through the chart center.
 Pass from stable complex counts and conjugation symmetry to local real
 covers. The component theorem only needs finitely many preconnected
 pieces. In particular, continuity of the ordered real roots suffices.
-Until these steps are checked together, the held-threshold criterion
-retains written status with partial Lean evidence.
 
 ## Checks
 
