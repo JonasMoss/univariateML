@@ -95,6 +95,11 @@ The final replay exited green on the workstation via one CPU slot. Run from the 
 
 ## Open
 
+**Update, 2026-12-13.** The [interior comparisons](2026-12-13-interior-comparisons.md)
+give a unique MLE under real Schanuel for every nonconstant nonnegative
+algebraic sample with both coefficients free. Questions about general real
+samples and unconditional binary64 exclusions remain separate.
+
 - Unconditional existence or exclusion of an exact half-normal/interior tie on binary64 data remains open. For a rational sample, the missing step is an unconditional obstruction to the two dependent exponential relations above, or an explicit dyadic sample with proved equality and global domination. The neighboring inputs locate the transition numerically but do not prove irrationality of this particular \(c_*\).
 - The sharp root bound is open, including whether a bound independent of the number of positive levels holds. The exponential-polynomial argument establishes a bound for each support size and the rational sign example requires any uniform bound to allow at least two maxima.
 - The moment tests are sufficient. A general cheap criterion that also closes every remaining face comparison would need a sharper uniform bound or a complete signed comparison over the compact positive profile range.

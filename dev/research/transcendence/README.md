@@ -12,6 +12,23 @@ degree at least the size of the family over $\mathbb Q$. The
 claims the complex statement. Until a checked specialization is available, pass the real
 statement explicitly to each dependent theorem.
 
+## Pointwise uniqueness and exact decisions
+
+Nine base regimes with one-sided uniqueness results over real data now
+have written uniqueness theorems under SC on specified arithmetic inputs.
+The [six Lomax regimes](../evaluations/2026-12-13-lomax-transfers.md) give
+uniqueness **if attained** on positive algebraic data or excesses with
+rational held powers. The other three give **existence and uniqueness**.
+
+- [GPD](../evaluations/2026-12-13-gpd-uniqueness.md) with threshold held,
+  shape at least $-1$ and strictly positive excesses with algebraic ratios.
+- [Folded normal and shifted Gompertz](../evaluations/2026-12-13-interior-comparisons.md)
+  with both coefficients free on nonconstant nonnegative algebraic data,
+  also after common rescaling. On rational data SC through rank three suffices.
+
+These strengthened statements await Lean proofs. The tasks below for the
+GPD, folded normal and shifted Gompertz faces cover only part of each result.
+
 ## Evidence by comparison
 
 | Claim and scope | Written evidence | Assumptions | Lean evidence or task |
@@ -56,8 +73,8 @@ alone leaves the [finite-height step](../../lean/UnivariateML/Family/D8BBinomAlp
 
 ## Next steps
 
-- Use the [Lomax proof](../evaluations/2026-12-13-lomax-transcendence.md) in the
-  [open-problem audit](https://github.com/JonasMoss/univariateML/issues/64).
+- Use the [remaining rank obstructions](../evaluations/2026-12-13-lomax-transfers.md#where-the-rank-argument-stops)
+  from [#64](https://github.com/JonasMoss/univariateML/issues/64) to guide further work.
 - Use the [Lean setup guide](../../lean/README.md) to check the first application,
   the [finite stationary NB height](https://github.com/JonasMoss/univariateML/issues/67).
 - Link each completed declaration and state any extra hypotheses. Then

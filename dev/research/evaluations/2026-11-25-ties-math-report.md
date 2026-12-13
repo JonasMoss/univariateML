@@ -150,6 +150,15 @@ A minimal acceptance grid includes a separated singleton, an interval-touch case
 
 ## Open
 
+**Update, 2026-12-13.** The [transfer audit](2026-12-13-lomax-transfers.md)
+identifies six conditional uniqueness results and the precise obstruction
+for free-power Burr, paralogistic, Fréchet and Skellam. The
+[GPD proof](2026-12-13-gpd-uniqueness.md) now compares both signs of shape,
+and the [folded normal and shifted Gompertz proof](2026-12-13-interior-comparisons.md)
+compares two interior fits. These are pointwise results under real Schanuel
+on the indicated arithmetic domains. The real crossing constructions and
+the unconditional questions below remain relevant.
+
 - For rational samples, the **unconditional** Lomax finite/finite question, finite/finite ties in Fréchet, all-free Burr and paralogistic, and the all-free Burr finite/Pareto and finite/Weibull equalities, remain undecided. The IVT constructions force a crossing over the reals. Their endpoint inequalities do not give the arithmetic of the crossing. A rational witness with equality and a complete global cover, or an exclusion controlling the jointly fitted exponents, would settle the corresponding case.
 - The folded-normal and GPD Schanuel exclusions leave unconditional rational equality open on the stated masks, aside from the GPD exponential subcase. The missing step is an unconditional obstruction to each displayed pair of exponential relations, or an exact rational construction. The GPD real three-point construction still leaves the cardinality of the positive part of its maximizing set open. The replay only follows its indicated branch.
 - For Skellam, neither rational coexistence weights nor a proof of exclusion at transcendental stationary arguments are available. For nonconstant lower-only truncated binomial, an equality of two distinct finite sizes is algebraically testable per pair, but the bounded histograms and finite/Poisson theorem do not decide existence on all histograms.

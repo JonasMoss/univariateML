@@ -5,8 +5,8 @@
 **Theorem (conditional on real Schanuel).** For nonnegative rational observations
 of positive total, at every joint stationary point with $b,\eta>0$, the ordinary
 likelihood divided by the optimized exponential likelihood is transcendental.
-In particular the two heights cannot tie. This leaves comparisons between two
-positive-shape stationary points open.
+In particular the two heights cannot tie. A [subsequent argument](2026-12-13-interior-comparisons.md) also separates
+two positive-shape stationary points and gives uniqueness for nonconstant samples.
 
 The key implication is unconditional. **If the ratio is algebraic, the two
 exponents below are linearly independent over $\mathbb Q$.** After a single

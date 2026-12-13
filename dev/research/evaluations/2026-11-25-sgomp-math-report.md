@@ -153,6 +153,11 @@ d=dev/research/evaluations/2026-11-25-sgomp-math-data
 
 ## Open
 
+**Update, 2026-12-13.** The [interior comparisons](2026-12-13-interior-comparisons.md)
+give a unique MLE under real Schanuel for every nonconstant nonnegative
+algebraic sample with both coefficients free. Questions about general real
+samples and unconditional binary64 exclusions remain separate.
+
 - General interior multiplicity remains undecided away from the proved slices. A sharper profile theorem or an exhaustive root certificate handling degenerate stationary points is needed. Likewise, at real exponential tangency with $K=0$, the analytic derivative rule does not bound the required order over all samples.
 - Unconditional rational or binary64 exclusion of an exponential/interior tie outside the displayed path remains open. The arithmetic proof needs a replacement for Schanuel or an exact rational equality construction. It gives no exclusion of an interior/interior tie. Neither branch comparison has a general terminating exact equality predicate here.
 - The default-tolerance replay covers six inputs in each archived mode. General public-coordinate acceptance, including restoration near the representability boundary and sensitivity of shape to a rounded rate, needs a bound through each winning root's bracket or a checked joint coordinate neighborhood. The exact tight-tolerance counterexample is independent of that numerical replay.
