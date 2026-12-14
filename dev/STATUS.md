@@ -95,7 +95,9 @@ Validation runs up to 2026-11-27, formerly listed here:
   gives honest coverage with size bounds in probability.
   The [functional extension](research/geometry/functionals.md) handles
   truth-dependent scales, including the squared normal mean and the
-  log endpoint in power beta. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
+  log endpoint in power beta. The [modulus criteria](research/geometry/modulus.md)
+  distinguish attainable confidence diameter rates, nondegenerate
+  target limits and learnable normalizations. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
   include [noncompact inference](https://github.com/JonasMoss/univariateML/issues/81).
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration

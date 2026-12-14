@@ -3,7 +3,7 @@
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Uniform decisions](decisions.md) ·
-[Functionals](functionals.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
+[Functionals](functionals.md) · [Rates](modulus.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
@@ -176,6 +176,33 @@ the target within a specified size.
   In the full Gaussian limit, projecting an optimal joint disk
   gives a 95 percent interval about 24.9 percent longer than
   targeting the log endpoint directly.
+
+## Can the model and target supply the rate?
+
+Measure the largest change of the target within one sampling
+neighborhood,
+$$
+ w_P(r)=\sup_{H(P,Q)\le r}\rho_Y(\tau(P),\tau(Q)),\qquad r=1/\sqrt n .
+$$
+If the neighborhood is given, this controls local minimax estimation
+error by a [two-law argument](modulus.md#if-the-neighborhood-is-given).
+For a procedure that must work at every truth, separate three tests.
+
+* [Honest confidence diameters](modulus.md#an-exact-criterion-for-honest-diameter-rates)
+  have this order at every fixed confidence level if and only if
+  doubling small radii multiplies the oscillation by a bounded factor
+  uniformly in the center. This is a separate assumption on the target.
+* [Nondegenerate local limits](modulus.md#when-the-rate-gives-a-nondegenerate-limit)
+  also require reliable decay under a fixed reduction in radius.
+  For positive moduli, averaging over nearby radii produces a
+  continuous normalization from the laws and target alone.
+* [Learning the scale](modulus.md#can-the-data-learn-the-scale)
+  asks for vanishing relative error. It can fail even when the
+  correct order is attainable, as for the squared normal mean.
+
+A [nuisance example](modulus.md#changing-nuisance-freedom-changes-the-rate)
+recovers the change from $n^{-1/4}$ to $n^{-1/8}$ at zero width by
+allowing the Gaussian scale to vary inside the Hellinger ball.
 
 The compactness assumption remains in force. [Issue 81](https://github.com/JonasMoss/univariateML/issues/81)
 records the noncompact extension for later work.

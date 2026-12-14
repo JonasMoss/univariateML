@@ -486,6 +486,7 @@ and both 95 percent constants in floating point.
 
 The proofs use the [earlier statistical and metric results](sources.md)
 and have not been independently reviewed or formalized in Lean.
-The theorem takes a normalization as input. Finding sharp scales
-from the model alone and computing an optimal rule in a general
-non-Gaussian limit are separate problems.
+The theorem takes a normalization as input. The [modulus criteria](modulus.md)
+explain when the model and target supply one and when its scale
+can be learned. Computing an optimal rule in a general non-Gaussian
+limit remains a separate problem.

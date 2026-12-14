@@ -75,19 +75,26 @@ and yields a sharp log-endpoint diameter for power beta at and
 above shape two. See the [open threads](#open-threads) for deferred
 work, including the noncompact case.
 
+The [local modulus criteria](../research/geometry/modulus.md)
+separate honest diameter rates, nondegenerate target limits and
+learning the scale to vanishing relative error. They cover nuisance
+compensation and power beta, with counterexamples for smooth flat
+targets, plateaus and gaps in the set of laws.
+
 ## Next investigation
 
-**Can the geometry supply the normalization for a given functional?**
+**What is the optimal size of honest sets when the local scale
+cannot be learned?**
 
-The current theorem takes a scale as input. Test the reciprocal of
-the local oscillation of the target on the Hellinger ball of radius
-$1/\sqrt n$. Determine when it gives bounded and equicontinuous
-target distances, a nondegenerate limit and enough growth for the
-sample size comparison. Include local plateaus, varying exponents
-and a compensating nuisance parameter. Distinguish scales that can
-be estimated uniformly from scales that remain uncertain inside the
-local experiment. The squared normal mean already shows why the
-distinction matters for the size of honest sets.
+The squared normal mean has a rate we can attain in probability
+but no fixed multiple bounds the normalized diameter with
+probability tending to one at zero. Study the full tail tradeoff
+between coverage and size, or normalized expected diameter, when
+the relative scale varies on the limiting experiment. Start with
+the squared mean and the compensated width examples. Determine
+when a single procedure can attain the worst limiting tradeoff.
+Keep the distinction between size on successful reports and size
+on all outcomes explicit.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
@@ -139,8 +146,8 @@ to dated notes retain the details without scheduling a package change.
 | What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
-| Rates for functionals | [Next investigation](#next-investigation). Derive scales from moduli, connect nuisance compensation to target limits, and determine the power-beta minimax curve below shape two. |
-| Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Resolve plateaus at the target level, expected size, practical pilot constants and certified finite decision bounds. |
+| Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
+| Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [size under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
 | Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |
 | Specific model tests | [Deferred applications](#deferred-applications). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
 | Proof review and formalization | [Sources](../research/geometry/sources.md) and [formalization priorities](#formalization-priorities). Check the literature, audit arguments independently and verify upstream dependencies before building. |
@@ -153,14 +160,10 @@ to dated notes retain the details without scheduling a package change.
    arrays. For general limits keep the joint changes on finite
    hypothesis sets. Find quantitative versions of the approximation
    when a localization argument needs more than compact convergence.
-2. **Resolution and uniform inference.** For an estimand $\tau$ on laws
-   define $\omega_P(r)=\sup_{H(P,Q)\le r}d(\tau(P),\tau(Q))$.
-   Compare the [existing testing bound](../research/evaluations/2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound)
-   with the general literature on local entropy and moduli. Seek matching
-   lower and upper bounds on honest confidence diameters at radii
-   $c/\sqrt n$ and $C/\sqrt n$ along all truth sequences. State what
-   localization is needed and when changing the constant in the radius
-   preserves the order of the modulus.
+2. **Resolution and uniform inference.** Compare the
+   [honest diameter theorem](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates)
+   with the literature on local entropy and moduli. Seek sharp
+   constants where the present bounds give only the order.
 3. **Likelihood and decisions.** Identify the additional assumptions for
    transfer of maximizers and risks. Separate localization, convergence
    of the likelihood process, selection among ties and control of loss

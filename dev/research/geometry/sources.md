@@ -9,8 +9,9 @@ The notes give written arguments for [joint compactness](tangents.md),
 [the convex hull criterion and realization theorem](gaussian.md),
 [stability across scales and moving centers](stability.md),
 [the collection of limits near a law](accessible.md),
-[simultaneous minimax decisions](decisions.md) and
-[decisions for functionals](functionals.md).
+[simultaneous minimax decisions](decisions.md),
+[decisions for functionals](functionals.md) and
+[normalizations from the local modulus](modulus.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -52,6 +53,17 @@ The projection comparison uses the planar isodiametric inequality.
 The [functional replay](check_functionals.py) tests formulas and
 normalizations. A comparison with the literature on adaptive
 confidence sets and local moduli remains open.
+
+The [modulus criteria](modulus.md) use the same testing bound,
+product affinity and functional compactness argument. The
+[modulus replay](check_modulus.py) checks the examples. For a
+literature comparison start with Donoho and Liu, *Geometrizing
+Rates of Convergence, II*, and Cai and Low, *An Adaptation Theory
+for Nonparametric Confidence Intervals*. These are reading leads.
+No theorem-level comparison was made in this pass. Check in
+particular which moduli are centered at an individual law, which
+compare two classes, and which quantifiers on honesty and diameter
+are used.
 
 The proofs have not undergone independent review or Lean verification.
 The [numerical replay](check_tangents.py) checks constants for examples
