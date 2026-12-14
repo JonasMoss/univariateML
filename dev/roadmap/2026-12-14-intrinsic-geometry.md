@@ -107,14 +107,18 @@ It gives the Gaussian likelihood and convolution arguments on a
 full Euclidean tangent. The example permits efficient local inference
 even when every fixed influence function fails.
 
-Next ask what survives **along the Gaussian directions of a mixed
-experiment**. Can we get a convolution bound for a target that
-changes linearly along those directions while retaining the other
-observations as nuisance information? State which translations
-exist on the actual set of labels. Lineality of its convex hull
-alone need not supply translated labels. Separately determine when
-local efficient statistics can be used without knowing the base law.
-Keep family studies and numerical optimization deferred.
+Start with [Strasser’s generalized convolution results](../research/geometry/sources.md#generalized-convolution-and-the-role-of-invariance).
+Full shifts, dominated structure models and a Gaussian coordinate
+varying freely at fixed nuisance already have classical answers.
+For a random interval the invariant is the length. For a translated
+Poisson endpoint it is the configuration relative to its first point.
+
+The next question is which actual tangent labels and target maps
+permit these translations, and what joint restrictions on the
+residual laws come from requiring one rule across nuisance values.
+Lineality of the convex hull alone need not supply translated labels.
+Check the Janssen–Ostrovski theorem statements before pursuing
+extensions. Keep family studies and numerical optimization deferred.
 
 ### Deferred question on fixed and moving scores
 

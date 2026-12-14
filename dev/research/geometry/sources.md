@@ -108,6 +108,117 @@ and Poisson components. The purpose of the common representation
 here is to expose the **linear contraction and positivity constraint**
 in the intrinsic Hilbert space of the limiting distances.
 
+## Generalized convolution and the role of invariance
+
+**Reading guide, 14 December 2026.** The question of convolution
+beyond Gaussian shifts has an established literature. The main
+reference here is Helmut Strasser (1985),
+[*Mathematical Theory of Statistics*](https://doi.org/10.1515/9783110850826).
+The references below use printed pages. I checked the theorem
+statements in the private searchable text of the book, including
+the surrounding definitions. The formulas below use additive real
+coordinates to avoid ambiguities in the extracted typesetting.
+No book text is stored here.
+
+* **Full shifts.** Definition 38.12 and Theorem 38.15, pp. 190–191,
+  give Boll's convolution theorem. For an ordinary dominated
+  location family on the full real line, an estimator whose error
+  law is constant under translation has error law $P*Q$, where $P$
+  is the input noise law. Gaussianity is unnecessary. The group
+  result assumes amenability. Strasser credits C. H. Boll (1955),
+  *Comparison of Experiments in the Infinite Case*, Stanford thesis.
+  Theorem 55.12, p. 283, relates this to comparison of shift
+  experiments, including an approximate version credited to
+  Torgersen (1972).
+* **Gaussian linear targets.** Theorem 38.26, p. 199, treats
+  estimation of a linear function on a Gaussian shift subspace.
+  Remark 83.14, p. 444, explains the link to Hájek's asymptotic
+  convolution theorem via equivariance of limiting rules.
+* **Structure models.** Assumption 39.2, p. 201, requires a measurable
+  equivariant coordinate $T$ for the group action. For a dominated
+  structure model Theorem 39.19, p. 207, conditions on the maximal
+  invariant $S$ to give a mixture of full shifts. Definitions
+  39.22–23, Remark 39.24 and Theorem 39.25, pp. 210–211, give the
+  convolution formula below for an amenable group. Corollary 39.26,
+  p. 212, gives a convolution kernel with the same output laws.
+  Corollary 39.27 and Lemma 39.28, pp. 212–213, relate optimal
+  equivariant decisions to minimax decisions under the stated loss
+  hypotheses. See also the Hunt–Stein discussion in §48.
+* **Further reading.** Arnold Janssen and Vladimir Ostrovski,
+  [*The Convolution Theorem of Hájek and Le Cam – Revisited*](https://arxiv.org/abs/1309.4984).
+  The [archived abstract](https://github.com/HeinrichHartmann/arxiv_meta/blob/1d3cff6680c912137a7f243d363079dd33fb5cb4/2013/2013-09-20.json)
+  explicitly covers non-Gaussian limits, sparse parameter spaces
+  and endpoints of densities with jumps. Only the abstract was
+  verified here. Check the precise assumptions before applying
+  its results to an endpoint process.
+
+### What the structure theorem gives
+
+For a dominated real translation model write the observation in
+coordinates $(T,S)$ where shifting by $h$ adds $h$ to $T$ and
+leaves $S$ unchanged. Let $\mu$ be the law of $S$ and let $P_s$
+be the conditional law of $T-h$ given $S=s$. If the distribution
+of an estimate minus $h$ is the same $L$ for every $h\in\mathbb R$,
+then Theorem 39.25 gives a probability kernel $Q_s$ such that
+$$
+ L=\int(P_s*Q_s)\,\mu(ds).
+$$
+One can reproduce the error law by adding noise to $T$ drawn
+conditionally on $S$ independently of $T$. This is an equality
+of output laws. It need not describe the joint distribution of
+the original estimator and observation. To use this for an
+asymptotic problem first represent the limiting rule by a kernel
+in the experiment and verify the required equivariance. A general
+metric tangent alone supplies neither the group nor the target action.
+
+**Random interval.** In the [interval experiment](decisions.md#a-solvable-nonregular-model)
+observe $[h-B,h+A]$ for independent unit exponentials. Take its
+midpoint for $T$ and length for $S$. The experiment is dominated
+by planar Lebesgue measure on ordered endpoints. The joint density
+of $S$ and $T-h$ is $e^{-s}$ on $s>0$, $|T-h|<s/2$, by a unit
+Jacobian. Thus $\mu(ds)=se^{-s}ds$ and $P_s$ is uniform on
+$[-s/2,s/2]$. Every equivariant error law is a mixture of these
+uniforms convolved with length-dependent noise. Under squared
+loss the midpoint attains $E[S^2]/12=1/2$ by conditional centering.
+
+There is **no single attainable error law** that is a convolution
+factor of every equivariant error law here. The two endpoint
+estimates have errors $-B$ and $A$. A common factor would need a
+lower and an upper support bound, by considering each independent
+sum with any fixed support point of its residual factor. But a
+mixture as above cannot have bounded support since the uniform
+width exceeds any proposed bound with positive probability.
+This argument permits randomization and concerns attainable
+factors. A point mass is always a formal convolution factor.
+
+**Translated Poisson process.** For the [fractional endpoint](../evaluations/2026-12-14-twobeta-poisson.md#coordinates-and-limit-experiment)
+write the intensity as $C(y-h)_+^{a-1}dy$ with $1<a<2$, reversing
+the outward sign. On the full line the minimum is almost surely
+finite and equivariant. Recenter the configuration at that minimum
+to obtain the invariant. Restrict to locally finite configurations
+with a finite attained minimum, a common invariant sample space.
+Domination follows by mixing the laws at rational shifts since
+the family is continuous in total variation. Indeed the squared
+$L^2$ distance of intensity roots is a finite constant times
+$|h-k|^a$ by scaling (the squared difference decays as $y^{a-3}$
+at infinity), so the Poisson affinity tends to one. The structure
+theorem applies to this one-parameter limit. It leaves the law
+of the minimum conditional on the recentered configuration to
+be determined. A Poisson count indexed by a nonnegative mean
+is a different experiment and has no such given translation action.
+
+**Mixed experiments.** If $X\sim N(h,\Sigma)$ for all
+$h\in\mathbb R^k$ with nonsingular $\Sigma$, and independently
+$Y\sim R_\eta$, fix $\eta$ and integrate the rule over $R_\eta$.
+For target $Ah+b(\eta)$ and error law constant in $h$, Gaussian
+convolution gives $N(0,A\Sigma A^\top)*Q_\eta$ on that slice
+(after centering by $b(\eta)$, with full row rank $A$).
+The same original rule must work on all slices. Separate
+factorizations do not show that arbitrary residual laws can be
+realized simultaneously. A Gaussian factor in a representation
+also need not be freely translatable on the actual label set.
+These are the issues to check before proposing a further theorem.
+
 ## Statistical experiments and changing index sets
 
 * The [statistical source review](../evaluations/2026-12-14-tangent-sources.md)
