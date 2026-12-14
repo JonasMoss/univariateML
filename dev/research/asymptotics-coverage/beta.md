@@ -6,6 +6,11 @@ The final sections also treat unit and subunit cases and free-shape spikes.
 The argument concerns the ideal likelihood, including regimes without
 a numerical implementation. A held parameter always has its true value.
 
+[Lean status](pointwise-tools.md#3-negative-curvature-at-a-moving-endpoint).
+The directional derivatives and upper bound are formalized, as is the
+general selection argument. Applying it to these held fits still requires
+the population test, feasibility and global localization.
+
 ## One theorem for 24 rows
 
 Let $X=bV^{1/a}$ with $V\sim\mathrm{Beta}(p,q)$, $p,a,b>0$ and **held**

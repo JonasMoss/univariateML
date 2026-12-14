@@ -62,6 +62,13 @@ on the whole line. Applying the subsequence criterion proves the claim
 for the original sequence. With $m$ unbounded, oscillating densities
 can defeat the conclusion.
 
+[MonotoneClosure](../../lean/Asymptotics/Geometry/MonotoneClosure.lean)
+proves this analytic step in Lean. It counts cuts, so $m$ intervals
+require at most $m-1$ cuts. It squeezes density values between adjacent
+interval averages at Lebesgue points and proves absolute continuity
+away from limiting cuts separately. The catalogue checks below and
+the lattice case are separate from the formalized theorem.
+
 ### Verifying the condition
 
 We use the classical o-minimality theorem for the real exponential

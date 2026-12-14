@@ -11,8 +11,10 @@ transfer global near fits to compact sets and compact exact fits to
 the global domain. [Birnbaum–Saunders](../research/asymptotics-coverage/fatigue.md#lean-result-and-proof-route)
 uses a common exterior bound for all six proper holds. The remaining
 57 local-to-global laws in the inventory concern Pareto and beta.
-The [one-sided curvature lemma](#common-proofs-after-the-first-transfer)
-is the next common proof to tackle.
+The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
+now include the one-sided curvature and exact selection theorems.
+Next, carry one physical Pareto chart through the entire argument,
+including its exterior comparison, before extending to other holds.
 
 ## What the counts say
 
@@ -118,9 +120,9 @@ order relative to the vendor list at the original audit.
 |---:|---|---|
 | 4 | [UscMaximumSelection](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/MeasureTheory/Constructions/UscMaximumSelection.lean) · `exists_measurable_mem_erealArgmaxCorrespondence_of_upperSemicontinuousOn` | Select a Borel maximizer in a Polish space for a jointly upper semicontinuous extended-real criterion on the graph of an upper hemicontinuous feasible set with nonempty compact fibers. Use fixed compact boxes first. For a countable exhaustion select the first box attaining the global value, with a fallback on failure. |
 | 2 | [WeakConvergence.Varadarajan](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/WeakConvergence/Varadarajan.lean) · `ae_tendsto_empiricalMeasure_of_finiteDimensional_of_aemeasurable` | Almost sure weak empirical convergence for real data under pairwise independence and a common law. For [NIG](../research/law-closure/extra-nig.md#global-attainment-and-consistency) or [GB2](../research/law-closure/extra-gb2.md#compactness-and-confinement) add the varying parameter by a point mass and prove the upper integral inequality. |
-| 16 | [ExponentialSpacings](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/Distributions/OrderStatistic/ExponentialSpacings.lean) · `map_orderStatistic_pi_expMeasure_eq_map_expSpacingVector` | Exact joint finite-sample Rényi representation. Use one exponential sequence across sample sizes for [GB2](../research/law-closure/extra-gb2-scale.md#pareto-and-power) and quantile-transformed endpoint problems. Still need growing-rank tail bounds and joint independence in the limit from the nuisance score. |
+| 16 | [ExponentialSpacings](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/Distributions/OrderStatistic/ExponentialSpacings.lean) · `map_orderStatistic_pi_expMeasure_eq_map_expSpacingVector` | Exact joint finite-sample Rényi representation. Use one exponential sequence across sample sizes for [GB2](../research/law-closure/extra-gb2-scale.md#pareto-and-power) and quantile-transformed endpoint problems. The [all-ranks theorem](../lean/Asymptotics/Endpoint/ArrivalSums.lean) covers summable power tails. Compensation and asymptotic independence from the nuisance score remain open. |
 | 4 | [GammaConvergence](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/Semicontinuity/GammaConvergence.lean) · `TendstoGamma.isMinOn_of_tendsto` | Negate the criterion, assign $+\infty$ off the feasible set, and establish the liminf inequality and recovery at every point. Every converging subsequence of minimizers then limits to a minimizer. `tendsto_iInf` additionally assumes equicoercivity. |
-| 1 | [Scheffe](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Scheffe.lean) · `tendsto_integral_norm_sub_of_tendsto_integral` | Almost everywhere density convergence and convergence of mass imply $L^1$ convergence. The [closure theorem](../research/law-closure/topology.md) still needs the subsequence argument for densities with a bounded number of monotonicity intervals. |
+| 1 | [Scheffe](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Scheffe.lean) · `tendsto_integral_norm_sub_of_tendsto_integral` | Almost everywhere density convergence and convergence of mass imply $L^1$ convergence. The [subsequence argument](../lean/Asymptotics/Geometry/MonotoneClosure.lean) for densities with boundedly many monotonicity intervals now uses this result. |
 
 ### Source check and build boundary
 
@@ -183,46 +185,18 @@ The full `Asymptotics` library was outside this targeted build.
 
 ## Common proofs after the first transfer
 
-1. **Curvature at a support edge.** Formalize the
-   [one-sided Hessian lemma](../research/asymptotics-coverage/pareto.md#a-local-selection-lemma-allowing-infinite-curvature).
-   Take local suprema over feasible parameters and nearby unit directions,
-   truncate from below, and cover the sphere by finitely many patches.
-   This gives strict concavity on a fixed feasible neighborhood even
-   when the expected second derivative is minus infinity. Use
-   [GEV line curvature](../lean/Asymptotics/Endpoint/GEVConcavity.lean)
-   as a model. Start with one threshold and one nuisance coordinate,
-   then the [24 Pareto](../research/asymptotics-coverage/pareto.md) and
-   [24 single-edge beta](../research/asymptotics-coverage/beta.md)
-   rows. Each family still owes an exterior comparison, feasible-set
-   geometry and its derivative bounds. Reuse the
-   [endpoint laws](../lean/Asymptotics/Edge/General.lean).
-2. **Exact selection at smooth faces.** The existing
-   [local quadratic limit](../lean/Asymptotics/Face/Local.lean) and
-   [half-space law](../lean/Asymptotics/Face/Halfspace.lean)
-   give a projection. Generalize `efficient_bridge` from
-   [Student](../lean/Asymptotics/Face/StudentTUnconditional.lean)
-   to show that the sign of the profiled inward score predicts
-   exact boundary selection with error probability tending to zero.
-   This needs localization of **both** fits, local concavity, a
-   gradient expansion and no asymptotic score tie. Test on
-   [transformed gamma](../research/law-closure/extra-gb2.md#transformed-gamma-truth-with-power-held)
-   and [NIG at normal truth](../research/law-closure/extra-nig-normal.md).
-   The fixed-scale NIG chart has a signed direction. A theorem forcing
-   a half-space there would give the wrong selection probability.
-3. **Moving feasible sets and Poisson arrivals.** Start from the
-   [existing compact and window argmax results](../lean/Asymptotics/Families/RateupApproxArgmax.lean),
-   [rare-window independence estimates](../lean/Asymptotics/Endpoint/RareWindowMixed.lean)
-   and the [local comparison lemma](../research/law-closure/held.md#restricting-global-fits-and-exact-face-decisions).
-   Use Γ-convergence where full recovery is available. If only winning
-   sequences and a smaller set of comparison trials are controlled,
-   prove the weaker subsequence lemma directly. Pair either route
-   with tightness and uniqueness. Exact sharp selection still needs
-   to exclude positive widths collapsing to zero. Even a uniform
-   limit of criteria can miss this event.
-4. **Closure geometry.** Keep the weak-to-Hellinger result separate
-   from optimizer theorems. Scheffé closes the analytic last step.
-   The monotone-piece bound, classification of weak limits and
-   accessibility under each hold supply the hard family work.
+See the [statements, assumptions and build command](../research/asymptotics-coverage/pointwise-tools.md).
+The eight new modules built together. All 147 theorem declarations,
+including private helpers, passed the transitive axiom check allowing
+only `propext`, `Classical.choice` and `Quot.sound`. This was a targeted
+build. No inventory row changed in this step.
+
+| Step | Checked in Lean | What would complete an application |
+|---|---|---|
+| 3. Moving support | One-sided Hessian law including infinite negative means, local strict concavity, agreement and transfer. Explicit bounds for the [Pareto](../research/asymptotics-coverage/pareto.md) and [beta](../research/asymptotics-coverage/beta.md) kernels. | Connect line derivatives and held parameter spaces, verify the population test, prove attainment and exclude distant competitors. |
+| 4. Smooth faces | Exact sign decision from the full or restricted derivative. Half probability for a centered nondegenerate Gaussian. | Establish localization, the gradient expansion and score law for [transformed gamma](../research/law-closure/extra-gb2.md#transformed-gamma-truth-with-power-held) and [NIG at normal truth](../research/law-closure/extra-nig-normal.md). Keep the signed NIG scale-held direction separate. |
+| 5. Changing feasible sets | Near-argmax comparison with aliases, face comparison and coupling transfer. Ordered exponential arrivals jointly with sums under a power bound. | Supply tightness, comparison trials, uniqueness of the report and exclusion of collapsing positive widths. For singular scores address compensation and [joint bulk convergence](../lean/Asymptotics/Endpoint/RareWindowMixed.lean). |
+| 6. Closure | Weak convergence to a density gives total variation and Hellinger convergence under a uniform cut bound. Singular mass is confined to finitely many points. | Verify family cut counts, classify limits and check accessibility under each hold. The [lattice argument](../research/law-closure/topology.md) is separate. |
 
 ## Other source checks
 

@@ -9,6 +9,11 @@ same eight fitting regimes. The key step is one-sided control of the
 observed Hessian. It works even when its mean in the threshold
 direction is minus infinity.
 
+[Lean status](pointwise-tools.md#3-negative-curvature-at-a-moving-endpoint).
+The directional derivatives and upper bound are formalized, as is the
+general selection argument. Applying it to these held fits still requires
+the population test, feasibility and global localization.
+
 ## Scope and result
 
 For $y=x-\mu>0$ write

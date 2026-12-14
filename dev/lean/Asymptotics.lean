@@ -4,8 +4,10 @@ public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
 public import Asymptotics.Basic.ExtendedArgmax
+public import Asymptotics.Basic.MovingArgmax
 public import Asymptotics.Basic.Empirical
 public import Asymptotics.Basic.Gaussian
+public import Asymptotics.Geometry.MonotoneClosure
 public import Asymptotics.Convex.Uniform
 public import Asymptotics.Convex.Argmin
 public import Asymptotics.Convex.Expansion
@@ -85,6 +87,7 @@ public import Asymptotics.Face.Likelihood
 public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
+public import Asymptotics.Face.ExactSelection
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
@@ -105,6 +108,8 @@ public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
 public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Endpoint.OrderedArrivals
+public import Asymptotics.Endpoint.ArrivalSums
 public import Asymptotics.Endpoint.Triang
 public import Asymptotics.Endpoint.TriangBounds
 public import Asymptotics.Endpoint.TriangCDF
@@ -1495,6 +1500,9 @@ public import Asymptotics.Confine.Blocks
 public import Asymptotics.Confine.SkewNormal
 public import Asymptotics.Confine.GPD
 public import Asymptotics.Edge.General
+public import Asymptotics.Edge.OneSidedCurvature
+public import Asymptotics.Edge.CurvatureSelection
+public import Asymptotics.Edge.EndpointCurvature
 public import Asymptotics.Lattice.Atom
 public import Asymptotics.Lattice.RareCount
 public import Asymptotics.Lattice.ExactInterval

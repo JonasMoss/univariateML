@@ -1,0 +1,184 @@
+# From local likelihoods to pointwise laws
+
+[Pointwise inventory](README.md) · [Formalization plan](../../roadmap/2026-12-14-pointwise-lean.md) · [Lean routes](../../lean/Asymptotics/README.md)
+
+**14 December 2026.** A limit for a local maximum describes a global fit
+once they agree with probability tending to one. For changing feasible
+sets, comparison of values can give the limit directly. In both routes
+the event of selecting a face can require a separate proof. The closure
+theorem below concerns the possible true laws, independently of how a
+likelihood is optimized.
+
+These results supply common arguments for steps 3–6. The 57 rows with a
+global law and only local Lean evidence still require family proofs.
+The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
+use the earlier selection and restriction results.
+
+## 3. Negative curvature at a moving endpoint
+
+Let $D(x)$ be the open set of feasible parameters for observation $x$,
+$p$ the true parameter, and $H(x,q,v)$ the directional log Hessian.
+[OneSidedCurvature](../../lean/Asymptotics/Edge/OneSidedCurvature.lean)
+proves `uniform_negative_event`. Assume iid observations, a.s. feasibility
+at truth, measurability in the observation, continuity in feasible $(q,v)$
+near truth and a compact direction set. Suppose $H$ has one integrable
+upper bound there. For every direction require
+$$
+ H(X,p,v)\in L^1 \ \Longrightarrow\ E H(X,p,v)<0.
+$$
+A nonintegrable direction has infinite negative part. There exist
+**fixed** $r,c>0$ such that almost surely, eventually,
+$$
+ \sum_{i=1}^n H(X_i,q,v)\le -nc
+$$
+simultaneously for all directions in the set and all feasible $q$ in
+the ball of radius $r$ about $p$. The proof floors the integrand,
+takes measurable local suprema, covers the directions by finitely
+many neighborhoods and applies the strong law.
+
+For a positive distance $Y$ with $P(Y\le t)\sim c_0t^\alpha$, $c_0>0$
+and $\alpha\le2$, the inverse-square moment diverges, including at
+equality. Otherwise dominated convergence applied to
+$t^{-2}1_{\{Y\le t\}}$ would force $P(Y\le t)/t^2\to0$.
+Thus `negative_test_of_power_edge` reduces the mean test to directions
+with endpoint component $u=0$ given a bound $B-C(u/Y)^2$, $B\in L^1$,
+$C>0$.
+
+[EndpointCurvature](../../lean/Asymptotics/Edge/EndpointCurvature.lean)
+identifies the log criteria, differentiates along affine lines and proves
+the following bounds on positive compact nuisance boxes, for direction
+components bounded by one. Both nuisance components may vary.
+
+| Family and distance $y$ | Uniform upper bound | Lean theorem |
+|---|---|---|
+| [Pareto](pareto.md), $y=x-\mu$, fixed $\gamma,p$ and $\gamma p>1$ | $C-(\gamma p-1)(u/y)^2/4$ | `pareto_upper` |
+| [Beta](beta.md), $y=\log b-\log x$, fixed $q>1$ | $C+2y-(q-1)(u/y)^2/8$ | `beta_upper` |
+
+Here $u$ varies the distance, so in the Pareto chart it is minus the
+threshold direction. The beta likelihood includes a data-only term.
+
+[CurvatureSelection](../../lean/Asymptotics/Edge/CurvatureSelection.lean)
+uses the unit sphere, line derivatives and convex sample feasibility
+to deduce strict concavity. Suppose a chosen feasible local maximum
+and a feasible competitor scoring at least as well both lie in every
+sufficiently small fixed neighborhood with probability tending to one.
+Then `NegativeOn.selection` gives equality with probability tending to
+one. `transfer` carries the law of any measurable sample-dependent
+report, including mixed rates and exact decision indicators.
+
+**Remaining work.** Instantiate the derivatives, feasibility, envelope
+integrability and population sign for the held charts. Above exponent
+two the full directional test remains. Prove attainment and exclusion
+of distant competitors on each physical domain. The [24 Pareto](pareto.md)
+and [24 single-edge beta](beta.md) rows share this route. Unit contact
+and two moving endpoints have separate arguments.
+
+## 4. Which fits land exactly on a smooth face?
+
+[ExactSelection](../../lean/Asymptotics/Face/ExactSelection.lean)
+uses a linear depth $B(x)\ge0$ and an inward direction $w$.
+Suppose $s_n\Rightarrow S$ with $P(S=0)=0$. Under local half-space
+feasibility at a full local maximum $x_n$, the expansion
+$$
+ D L_n(x_n)w=s_n-jB(x_n)+o_P(1),\qquad j>0,
+$$
+suffices for `full_bridge`. The derivative is nonpositive on the face
+and zero in the interior. A wrong decision therefore requires a
+remainder large relative to $|s_n|$. Alternatively `profile_bridge`
+uses the derivative at a restricted optimum and concavity on a common
+localized set containing both fits. Both yield
+$$
+ P\big(\{B(x_n)=0\}\mathbin{\triangle}\{s_n\le0\}\big)\to0.
+$$
+The face probability tends to $P(S\le0)$, equal to $1/2$ for a centered
+nondegenerate Gaussian. A projected weak limit alone leaves this
+probability undetermined.
+
+The [transformed gamma](../law-closure/extra-gb2.md) and
+[NIG at normal truth](../law-closure/extra-nig-normal.md) checks
+verify the algebra for $z_R-z_U$ at fixed shape and $az_3+z_4$ at
+fixed tilt given the derivative errors and optimality inequalities.
+Each application still needs localization, a gradient expansion and
+the score limit. The signed scale-held NIG coordinate falls outside
+the one-sided argument.
+
+## 5. Changing feasible sets and ordered arrivals
+
+[MovingArgmax](../../lean/Asymptotics/Basic/MovingArgmax.lean) allows
+total optimization error tending to zero. For every level below the
+limiting optimum, feasible trials must eventually beat that level.
+Only convergent subsequences of the chosen fits require the upper
+bound and limiting feasibility. With compact localization,
+`tendsto_report` gives joint convergence of value and continuous
+report whenever the report agrees across optimizing aliases.
+Uniqueness gives the parameter itself. `inDistribution_of_subseq_couplings`
+takes further almost surely convergent couplings as input.
+
+For $x<e_n$ consider $x-c_n/(e_n-x)$ with $e_n\to b$ and
+$c_n\to0$ through positive values. The exact fit is $e_n-\sqrt{c_n}$.
+Even for near fits the pair of parameter and value tends to $(b,b)$.
+For exact membership of a closed face, `eventually_face` separately
+requires a comparison ruling out winning sequences collapsing onto
+the face from outside.
+
+[OrderedArrivals](../../lean/Asymptotics/Endpoint/OrderedArrivals.lean)
+uses the vendored Rényi representation. Let $E_j$ be independent
+exponentials of rate $r>0$ and $T_k=\sum_{j=0}^k E_j$. For each $n$
+the scaled exponential order statistics have the joint law of
+$$
+ A_{nk}=\sum_{j=0}^k \frac{nE_j}{n-j},\qquad 0\le k<n.
+$$
+On this coupling $A_{nk}\to T_k$ for each fixed $k$ and $A_{nk}\ge T_k$.
+The padded sequence converges in law in the product topology.
+`scaled_limit` allows changing coordinates.
+
+[ArrivalSums](../../lean/Asymptotics/Endpoint/ArrivalSums.lean)
+proves `joint_sum_limit`. For measurable $g_n$ with
+$g_n(t_n)\to g(t)$ whenever $t_n\to t>0$ and
+$|g_n(t)|\le C/t^p$ for every $t>0$, $p>1$, the **full sum**
+$\sum_{k<n}g_n(A_{nk})$ converges jointly with the ordered sequence
+to $\sum_{k\ge0} g(T_k)$ and $(T_k)$. A strong law for truncated
+waiting times gives eventual linear growth of $T_k$. This yields a
+pathwise summable majorant even when the first term has infinite mean.
+
+For the canonical power transform, `logRemainder_limit` treats
+$$
+ g(t)=\log(1+h/t^{1/\alpha})-h/t^{1/\alpha},
+ \qquad h\ge0,\quad 0<\alpha<2.
+$$
+The absolute bound $h^2/t^{2/\alpha}$ works for each fixed outward
+shift. Inward shifts, compensation of the linear term, uniformity
+over shifts, physical quantile transforms and joint limits with
+the bulk score require further proofs.
+
+## 6. Weak limits of densities with finitely many monotonicity intervals
+
+[MonotoneClosure](../../lean/Asymptotics/Geometry/MonotoneClosure.lean)
+assumes weak convergence on the real line. Each density admits at most
+$m$ cuts away from which it is monotone on each interval. Cut locations
+and orientations may vary. `absolutelyContinuous_off_finite` confines
+the singular part of any limit to at most $m$ points, so an atomless
+limit is absolutely continuous. With a limiting density, `tendsto_L1`,
+`tendsto_TV` and `tendsto_hellinger_sq` give convergence in $L^1$,
+uniformly over measurable events, and in the integral of the squared
+difference of square roots.
+
+Extract convergent cuts on subsequences. Away from the limiting cuts,
+adjacent interval averages trap the density at Lebesgue points.
+Scheffé completes the $L^1$ argument. For a general weak limit, local
+bounds away from the cuts and Portmanteau give absolute continuity
+there. The [catalogue argument](../law-closure/topology.md) still
+supplies family cut bounds and the separate lattice case. Accessibility
+under a particular hold is a further question.
+
+## Reproduce the Lean build
+
+From the repository root in the configured cloud environment, run
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Edge.OneSidedCurvature Asymptotics.Edge.CurvatureSelection \
+  Asymptotics.Edge.EndpointCurvature Asymptotics.Face.ExactSelection \
+  Asymptotics.Basic.MovingArgmax Asymptotics.Endpoint.OrderedArrivals \
+  Asymptotics.Endpoint.ArrivalSums Asymptotics.Geometry.MonotoneClosure
+```

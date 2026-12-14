@@ -26,6 +26,21 @@ vanishing total loss and `ExteriorGap.global_of_compact` transfers
 exact compact fits. See [Birnbaum–Saunders](Families/FatigueGlobal.lean)
 for the physical sample, submatrix information and all six proper holds.
 
+For the [common pointwise arguments](../../research/asymptotics-coverage/pointwise-tools.md)
+choose the theorem according to the remaining proof obligation.
+
+* [OneSidedCurvature](Edge/OneSidedCurvature.lean) and
+  [CurvatureSelection](Edge/CurvatureSelection.lean) identify a localized
+  local maximum with any localized fit scoring at least as well.
+  [EndpointCurvature](Edge/EndpointCurvature.lean) gives Pareto and beta bounds.
+* [ExactSelection](Face/ExactSelection.lean) relates exact face membership
+  to the sign of an inward score.
+* [MovingArgmax](Basic/MovingArgmax.lean) uses comparison trials and upper
+  bounds along maximizing sequences. [OrderedArrivals](Endpoint/OrderedArrivals.lean)
+  and [ArrivalSums](Endpoint/ArrivalSums.lean) give coupled endpoint limits.
+* [MonotoneClosure](Geometry/MonotoneClosure.lean) controls weak limits
+  of densities with uniformly bounded numbers of monotonicity cuts.
+
 | Route | Hypotheses | Entry theorem |
 | --- | --- | --- |
 | Concave | `RegularConcaveLikelihood` provides concavity, score moments, and the pointwise local quadratic expansion. | `RegularConcaveLikelihood.mle_limit` |
