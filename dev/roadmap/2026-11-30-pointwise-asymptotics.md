@@ -14,9 +14,14 @@ nonempty free-coordinate subsets across 88 base dossiers. This includes
 from the original pointwise rows, including a
 [face that always loses at positive count totals](../research/law-closure/levy.md).
 
-**Where to resume.** Check the [estimator review list](../research/law-closure/review.csv)
-against existing proof hypotheses, starting with the skew half-laws
-and fixed-width uniform cases. Reconcile the extra masks, active bounds and aliases.
+The [22 estimator comparisons](../research/law-closure/README.md#the-22-estimator-comparisons)
+from the initial closure review now have written arguments or an
+explicit application of an earlier theorem. See the
+[case list](../research/law-closure/review.csv) for the evidence.
+
+**Where to resume.** Reconcile the 45 mathematical masks outside the
+atlas, including the holds covered by the new proofs. Check active
+bounds, aliases and exceptional values within the masks.
 Keep generic modifiers separate. Formalizing the written proofs and
 proving transfer to the implemented fitters are further projects.
 The [geometry programme](../research/geometry/README.md) concerns

@@ -53,7 +53,9 @@ Validation runs up to 2026-11-27, formerly listed here:
   [law closure audit](research/law-closure/README.md) covers 496 mathematical
   masks including 45 outside the atlas. Its [review list](research/law-closure/review.csv)
   tracks additional pointwise cases separately, including the
-  [infinite-mean theorem](research/law-closure/levy.md).
+  [infinite-mean theorem](research/law-closure/levy.md). The
+  [22 estimator comparisons](research/law-closure/README.md#the-22-estimator-comparisons)
+  flagged in the first pass now have written resolutions.
   The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)

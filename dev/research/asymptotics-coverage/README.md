@@ -366,9 +366,10 @@ collapse of the scale and upper shape when both are free.
 The [probability-law audit](../law-closure/README.md) found further
 compatible truths, including the [Lévy and Poisson–Lévy laws](../law-closure/levy.md).
 It provides written weak and Hellinger closure rules for 496 mathematical
-slices. The next task is to reconcile those laws with estimator proofs,
-including exceptional intersections. Formal verification and numerical
-transfer are separate tasks.
+slices. The [22 estimator comparisons](../law-closure/README.md#the-22-estimator-comparisons)
+flagged in the initial pass have written resolutions. The extra
+mathematical masks and exceptional intersections still need reconciliation.
+Formal verification and numerical transfer are separate tasks.
 
 <details>
 <summary>Historical inventory and priorities from the original survey</summary>

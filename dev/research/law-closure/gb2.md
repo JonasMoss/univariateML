@@ -270,5 +270,6 @@ In all sixteen free-threshold cases the
 [unboundedness proof](../asymptotics-coverage/pareto.md#when-the-unrestricted-likelihood-is-unbounded)
 applies to every nonempty sample. Indeed either $p$ or $t$ is free,
 allowing $p/t<1$, or both scale and $q$ are free, allowing their
-joint collapse. The four fixed-threshold cases require separate
-estimator review.
+joint collapse. The [fixed-threshold fit theorem](gb2-fits.md)
+gives the estimator laws and exact selection in the other four
+cases by reflection on the log scale.

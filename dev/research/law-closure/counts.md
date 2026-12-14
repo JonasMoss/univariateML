@@ -331,7 +331,10 @@ centered root-$n$ Gaussian log-odds limit with variance
 $(1-\lambda)^2/\lambda$. This covers both the dispersion-only hold
 and the both-held case in the unbounded-size model.
 
-The other additional **cmb** laws requiring a separate selection
-argument are the all-free positive-dispersion CMP and geometric
-truths, and geometric truths at held $0<p<1/2$ with dispersion free.
-These do not arise with the literal size cap.
+With dispersion free, see [free odds](cmb-free.md) for both
+positive-dispersion CMP and geometric truths. At geometric truth
+the fitted size again equals the maximum with probability tending
+to one. With [held odds](cmb-held.md) this conclusion requires the
+true geometric ratio to equal those odds. Otherwise finite winning
+sizes grow exponentially in the square root of the sample size.
+These results concern the unbounded ideal design only.

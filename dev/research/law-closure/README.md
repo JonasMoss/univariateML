@@ -101,7 +101,33 @@ Other pointwise extensions include the [two held PGW cases](beta.md#three-pointw
 [unknown-size beta-binomial and truncated geometric fits](counts.md#what-changes-for-pointwise-maximum-likelihood),
 and [held kinks and triangular modes](elementary.md).
 
-## What remains
+## The 22 estimator comparisons
+
+All 22 entries flagged for review in the initial Level III pass now
+have written arguments or an explicit match to an earlier theorem.
+They concern ideal global likelihoods, with limits included as specified
+in each proof. The original pointwise totals are unchanged.
+
+| Entries | Truth and fit | Selection rule |
+|---:|---|---|
+| 4 | [GB2 and Feller–Pareto with a beta shape held](gb2-fits.md) | Half-space Gaussian at transformed gamma. Poisson spacings at Pareto or power. Reflection handles both orientations. |
+| 4 | [Uniform in SGED with SD held](sged-fits.md) | Power has order $n\log n$. With mean and skew free, the larger gap from the extreme to the next observation determines which half wins. With either also held, the ordinary fit wins asymptotically. |
+| 3 | [Two-piece normal at half-normal truth](snorm-fits.md) | With one moment held the fit depends on Poisson spacings. With both held the exact half law wins eventually almost surely. |
+| 4 | [Moving endpoint in SN and ST](slant-fits.md) | One CDF penalty on Poisson arrivals decides slant. The radial parameters have an independent Gaussian or projected Gaussian limit. Three ST entries are within the earlier theorem. |
+| 4 | [ST at skew-normal truth](st-normal.md) | Exact skew-normal selection tends to one half except at symmetry with scale alone held. There two nonnegative coordinates give probability $1/4+\arctan(\sqrt3/2)/(2\pi)$. |
+| 2 | [Growing CMB with free odds](cmb-free.md) | At positive dispersion the infinite design wins half the time asymptotically. At geometric truth the sample maximum wins with probability tending to one. |
+| 1 | [Growing CMB with held odds](cmb-held.md) | At a matching geometric ratio the maximum wins. Otherwise the infinite face wins asymptotically half the time, with $\log D$ of order $\sqrt n$ on finite selection. |
+
+**Why exact selection needs an argument.** Convergence of a fitted
+width to zero can describe a finite sequence approaching a boundary
+or selection of the boundary itself. In the SGED comparison the
+leading likelihood gains at the two half laws agree. The next spacing
+breaks this tie. In growing CMB at geometric truth, discarding the
+normalizer beyond the largest count would erase the term deciding the
+winning size. These distinctions can matter even when the likelihood
+difference tends to zero.
+
+## Scope of the review and remaining work
 
 [review.csv](review.csv) records **selected additions or qualifications**
 for the 451 existing masks. The cases group orientations, exceptional
@@ -112,33 +138,30 @@ assertion of completeness.
 
 | Status | Entries | Interpretation |
 |---|---:|---|
-| `written` | 37 | Pointwise argument in these notes |
-| `covered` | 6 | Chapter points to an existing result |
+| `written` | 56 | Pointwise argument in these notes |
+| `covered` | 9 | Chapter points to an existing result |
 | `unbounded` | 40 | A samplewise divergence argument applies |
 | `weak-only` | 18 | Mixed or two-point limits of densities, outside Hellinger closure |
-| `review` | 22 | Check theorem scope or supply a global estimator proof |
 
-**Next pass.** Start with the 22 `review` entries. The remaining skew
-half-laws require checking whether the join can move, including the
-constraints imposed by a held moment. The SGED uniform cases share
-a fixed-width constraint. For fixed-threshold GB2 the held numerator and
-denominator cases are related by reciprocal transformation. Growing
-CMB needs a separate comparison against finite designs. Check existing
-theorem hypotheses before assigning new verdicts. Then reconcile the
-45 extra slices, finite active bounds, aliases and exceptional held
-values against the estimator evidence. A complete classification of
-equivalences between different families is a separate question.
+**Next pass.** Reconcile the 45 extra mathematical slices, finite
+active bounds, aliases and exceptional held values against the estimator
+evidence. Some proofs here already reach beyond the atlas. For example,
+[skew-normal truth in ST](st-normal.md) covers three extra holds and
+[half-Student truth](slant-fits.md) allows scale and df both held.
+A complete classification of equivalences between different families
+is a separate question.
 There is no claim here of pointwise MLE completeness over all new
 truths, uniformity, transfer to numerical fitters or new Lean proofs.
 
 ## Reproduce the checks
 
-From the repository root, with PyYAML, NumPy and SciPy available, run
+From the repository root, with PyYAML, NumPy, SciPy and mpmath available, run
 
 ```sh
 python3 dev/research/law-closure/index.py --check
 python3 dev/research/asymptotics-coverage/global_map.py --check
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 dev/research/law-closure/check_limits.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 dev/research/law-closure/check_selections.py
 ```
 
 [index.py](index.py) enumerates the parameter subsets directly from
@@ -147,5 +170,8 @@ both CSVs. Omit `--check` to regenerate. The review rules are hand
 coded from the chapters. [check_limits.py](check_limits.py) checks
 the count-mixture identity by independent quadrature, selected quantiles,
 moments and Laplace transforms, and the held-endpoint EMG width and gain
-on deterministic quantile samples. These are examples and consistency
+on deterministic quantile samples. [check_selections.py](check_selections.py)
+checks the skew-t expansion and selection probability, the two GB2
+likelihood comparisons, the SGED half fits with unequal second gaps,
+and the CMB design score and cutoff gain. These are examples and consistency
 checks. The mathematical arguments are in the chapters.

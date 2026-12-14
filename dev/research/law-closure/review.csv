@@ -1,10 +1,10 @@
 family,held,case,status,chapter
 bbinom,all free,finite binomial at size at least two,written,counts.md
 beta,all free,two endpoint atoms,weak-only,beta.md
-cmb,all free,positive-dispersion CMP at unbounded design,review,counts.md
-cmb,all free,compatible geometric at unbounded design,review,counts.md
+cmb,all free,positive-dispersion CMP at unbounded design,written,cmb-free.md
+cmb,all free,compatible geometric at unbounded design,written,cmb-free.md
 cmb,nu,compatible geometric at unbounded design,written,counts.md
-cmb,prob,compatible geometric at unbounded design,review,counts.md
+cmb,prob,compatible geometric at unbounded design,written,cmb-held.md
 cmb,nu+prob,compatible geometric at unbounded design,written,counts.md
 dblpareto,scale,Pareto,written,elementary.md
 dblpareto,scale,power,written,elementary.md
@@ -29,8 +29,8 @@ fpareto,shape2,finite-threshold limits,unbounded,gb2.md
 fpareto,shape2,threshold tending to minus infinity,unbounded,gb2.md
 fpareto,shape3,finite-threshold limits,unbounded,gb2.md
 fpareto,shape3,threshold tending to minus infinity,unbounded,gb2.md
-fpareto,min+shape1,inverse transformed gamma and power,review,gb2.md
-fpareto,min+shape3,transformed gamma and Pareto,review,gb2.md
+fpareto,min+shape1,inverse transformed gamma and power,written,gb2-fits.md
+fpareto,min+shape3,transformed gamma and Pareto,written,gb2-fits.md
 fpareto,scale+shape1,finite-threshold limits,unbounded,gb2.md
 fpareto,scale+shape1,threshold tending to minus infinity,unbounded,gb2.md
 fpareto,scale+shape2,threshold tending to minus infinity,unbounded,gb2.md
@@ -38,8 +38,8 @@ fpareto,scale+shape3,finite-threshold limits,unbounded,gb2.md
 fpareto,shape1+shape2,finite-threshold limits,unbounded,gb2.md
 fpareto,shape1+shape3,threshold tending to minus infinity,unbounded,gb2.md
 fpareto,shape2+shape3,finite-threshold limits,unbounded,gb2.md
-gb2,shape1,inverse transformed gamma and power,review,gb2.md
-gb2,shape3,transformed gamma and Pareto,review,gb2.md
+gb2,shape1,inverse transformed gamma and power,written,gb2-fits.md
+gb2,shape3,transformed gamma and Pareto,written,gb2-fits.md
 genbeta,all free,generalized gamma,unbounded,beta.md
 genbeta,all free,lognormal and gamma log-distance,unbounded,beta.md
 genbeta,all free,endpoint atom plus power,weak-only,beta.md
@@ -95,26 +95,26 @@ pgw,scale,conditional Weibull,written,beta.md
 pgw,shape,power-transformed Gompertz,written,beta.md
 pig,all free,Poisson-Levy,written,levy.md
 pig,shape,Poisson-Levy,written,levy.md
-sged,sd,fixed-width uniform,review,shapes.md
-sged,mean+sd,fixed-width uniform,review,shapes.md
-sged,sd+xi,fixed-width uniform,review,shapes.md
-sged,mean+sd+xi,fixed-width uniform,review,shapes.md
-sn,omega,half-normal,review,shapes.md
+sged,sd,fixed-width uniform,written,sged-fits.md
+sged,mean+sd,fixed-width uniform,written,sged-fits.md
+sged,sd+xi,fixed-width uniform,written,sged-fits.md
+sged,mean+sd+xi,fixed-width uniform,written,sged-fits.md
+sn,omega,half-normal,written,slant-fits.md
 sn,xi,half-normal,written,held.md
 sn,omega+xi,half-normal,written,held.md
-snorm,mean,half-normal via SGED at power two,review,shapes.md
-snorm,sd,half-normal via SGED at power two,review,shapes.md
-snorm,mean+sd,half-normal via SGED at power two,review,shapes.md
+snorm,mean,half-normal via SGED at power two,written,snorm-fits.md
+snorm,sd,half-normal via SGED at power two,written,snorm-fits.md
+snorm,mean+sd,half-normal via SGED at power two,written,snorm-fits.md
 sstd,all free,two-piece normal,covered,shapes.md
-st,alpha,skew normal,review,shapes.md
-st,nu,half-Student,review,shapes.md
-st,omega,skew normal,review,shapes.md
-st,omega,half-Student,review,shapes.md
-st,omega,half-normal,review,shapes.md
-st,xi,skew normal,review,shapes.md
+st,alpha,skew normal,written,st-normal.md
+st,nu,half-Student,covered,slant-fits.md
+st,omega,skew normal,written,st-normal.md
+st,omega,half-Student,covered,slant-fits.md
+st,omega,half-normal,covered,slant-fits.md
+st,xi,skew normal,written,st-normal.md
 st,xi,half-Student,written,held.md
 st,xi,half-normal,written,held.md
-st,alpha+xi,skew normal,review,shapes.md
+st,alpha+xi,skew normal,written,st-normal.md
 st,nu+xi,half-Student,written,held.md
 std,mean,normal,written,held.md
 std,sd,normal,written,held.md

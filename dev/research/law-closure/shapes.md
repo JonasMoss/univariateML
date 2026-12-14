@@ -13,6 +13,10 @@ A missing entry can have a proof elsewhere. No maximization or numerical
 transfer follows from weak convergence alone. For additional
 estimator proofs see [Student at normal truth](held.md#student-at-normal-truth)
 and [Huber with held nuisance coefficients](held.md#restricting-a-separated-likelihood-process).
+For the remaining holds see the [SGED uniform theorem](sged-fits.md),
+[two-piece normal at half-normal truth](snorm-fits.md),
+[slant selection with a moving endpoint](slant-fits.md) and
+[skew-Student at skew-normal truth](st-normal.md).
 
 For the fitted branches use the dossier bounds on estimated shapes.
 The unrestricted mathematical families additionally allow all positive

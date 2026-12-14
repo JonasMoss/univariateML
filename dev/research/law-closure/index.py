@@ -46,9 +46,9 @@ def review(family, held, free):
             yield ("translated exponential", "written", "held.md")
     if f in ("gb2", "fpareto") and "min" not in u:
         if u == {"scale", "shape2", "shape3"}:
-            yield ("inverse transformed gamma and power", "review", "gb2.md")
+            yield ("inverse transformed gamma and power", "written", "gb2-fits.md")
         if u == {"scale", "shape1", "shape2"}:
-            yield ("transformed gamma and Pareto", "review", "gb2.md")
+            yield ("transformed gamma and Pareto", "written", "gb2-fits.md")
     if f in ("fpareto", "pareto3", "pareto4") and "min" in u:
         b, p, q = "scale" in u, "shape3" in u, "shape1" in u
         t = "shape2" in u or "shape" in u
@@ -99,23 +99,29 @@ def review(family, held, free):
         yield ("finite binomial at size at least two", "written", "counts.md")
     if f == "cmb" and "size" in u:
         if h == "all free":
-            yield ("positive-dispersion CMP at unbounded design", "review", "counts.md")
-        action = "review" if "nu" in u else "written"
-        yield ("compatible geometric at unbounded design", action, "counts.md")
+            yield ("positive-dispersion CMP at unbounded design", "written", "cmb-free.md")
+        source = "counts.md"
+        if "nu" in u:
+            source = "cmb-free.md" if "prob" in u else "cmb-held.md"
+        yield ("compatible geometric at unbounded design", "written", source)
     if f == "sged" and "sd" not in u and "nu" in u:
-        yield ("fixed-width uniform", "review", "shapes.md")
+        yield ("fixed-width uniform", "written", "sged-fits.md")
     if f == "sstd" and h == "all free":
         yield ("two-piece normal", "covered", "shapes.md")
     if h == "all free":
         return
     if f == "snorm" and "xi" in u:
-        yield ("half-normal via SGED at power two", "review", "shapes.md")
-    radial = ("review", "shapes.md") if "xi" in u else ("written", "held.md")
+        yield ("half-normal via SGED at power two", "written", "snorm-fits.md")
+    # With fixed location the half comparison is pointwise in every observation.
+    # With free location ST falls within the earlier moving-endpoint result.
+    radial = ("written", "held.md")
+    if "xi" in u:
+        radial = ("covered" if f == "st" else "written", "slant-fits.md")
     if f == "sn" and "alpha" in u:
         yield ("half-normal", *radial)
     if f == "st":
         if "nu" in u:
-            yield ("skew normal", "review", "shapes.md")
+            yield ("skew normal", "written", "st-normal.md")
         if "alpha" in u:
             yield ("half-Student", *radial)
         if {"alpha", "nu"} <= u:
@@ -171,7 +177,8 @@ def build():
                         assert (HERE / source).is_file()
                         additions.append((f, h, law, status, source))
     assert len(slices) == 496 and sum(s[-1] for s in slices) == len(points) == 1049
-    assert len(set(additions)) == len(additions)
+    assert len({row[:3] for row in additions}) == len(additions) == 123
+    assert {row[3] for row in additions} == {"written", "covered", "weak-only", "unbounded"}
     return slices, additions
 
 
