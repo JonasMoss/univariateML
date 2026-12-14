@@ -54,29 +54,32 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-13. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-14. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
 | lean | 772 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 87 |
+| written | 92 |
 | written-local | 34 |
-| none | 5 |
+| none | 0 |
 
 | Local type | Rows |
 |---|---:|
 | support-change | 471 |
 | regular | 396 |
 | face-finite-information | 67 |
-| singular | 53 |
+| singular | 54 |
 | lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
-| unknown | 7 |
+| unknown | 6 |
 | incompatible | 2 |
 
-Rank qualifications are grouped as singular.
+Rank qualifications are grouped as singular. This includes both Huber
+limits, where the shape perturbation has no fixed nonzero score. The
+skew-t row at skew-normal truth is classified at nonzero slant. Its
+symmetric point requires a separate singular chart.
 The support-change group includes non-DQM moving cusps and non-Gaussian tail experiments.
 **lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
 **incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
@@ -183,7 +186,8 @@ cover fourteen SGED and eight SSTD rows. At half-Laplace truth with
 both moments held, a positive narrow width wins with probability
 tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)
 covers four more rows at translated and reflected half-t and
-half-normal truths. Its skew-normal truth row remains open.
+half-normal truths. The [skew-normal limit](../evaluations/2026-12-14-st-global.md)
+also covers the [symmetric point](../evaluations/2026-12-14-st-normal.md).
 
 For all-free GB2 and Feller–Pareto with only the minimum held, the
 [log gamma representation](../evaluations/2026-12-13-gb2-consistency.md)
@@ -238,8 +242,44 @@ In that experiment the sharp Pareto wins almost surely at every
 sample size. The corresponding Burr held-scale row now states
 the same fixed-endpoint result, retaining its Lean evidence.
 
-The five remaining open rows are Huber (2), skew-t (1),
-transformed gamma (1) and inverse transformed gamma (1).
+## Huber, skew-t and the two transformed gamma families
+
+The [guide and checks](../evaluations/2026-12-14-asymptotics-guide.md)
+cover the last five rows previously labelled `none`. At both Huber
+limits a finite fit wins with probability tending to one. At any
+finite-slant skew-normal truth the skew-t fit selects the skew-normal
+with limiting probability one half. The transformed gamma power face
+and inverse transformed gamma Pareto face share a Poisson likelihood
+comparison with estimated sharp selection probability 0.9630.
+
+## What remains after every row has evidence
+
+There are 864 rows labelled `lean` or `written`, including corrected
+verdicts and nonexistence results. The other 185 carry local labels.
+The table below is an index for checking global selection. Some rows
+already link to additional written global arguments.
+
+| Family | lean-local | written-local |
+|---|---:|---:|
+| fpareto | 53 | 12 |
+| nsbeta | 28 | 13 |
+| genbeta | 27 | 3 |
+| pareto4 | 24 | 4 |
+| pareto3 | 12 | 2 |
+| fatigue | 7 | 0 |
+
+Start by distinguishing local branches that can lose to an unbounded
+likelihood from consistent local roots that can be identified with
+the global fit. Check held slices explicitly. Separately, the written
+results await formalization, and numerical decisions require a comparison
+of the fitter's tolerance with the likelihood gain at the relevant scale.
+
+<details>
+<summary>Historical inventory and priorities from the original survey</summary>
+
+The lists below preserve the initial planning context. For current
+evidence use the CSV and counts above.
+
 
 ## Cheapest uncovered interiors
 
@@ -345,14 +385,16 @@ These jobs prioritize reuse and experimentally observed escape outcomes;
 S/M/L means roughly a single leaf, a substantial family proof, or new
 geometry/infrastructure respectively, not wall-clock estimates.
 
+</details>
+
 ## Open obligations common to the inventory
 
 - Existence-atlas proofs concern maximizing paths on fixed finite samples.
   A complete probability-law closure audit must also identify paths that
   never win a finite-sample comparison. For held variants the intersection
   of each path chart with the held slice may be empty or have another rate.
-  The named unknowns in the CSV flag these checks instead of crediting a
-  face theorem from a visually similar model.
+  Check the evidence for each compatible path before applying a
+  theorem to a similar model.
 - Establish consistency and eventual attainment (or an exact closure
   maximizer) separately from DQM, finite information and local expansion.
 - Continuous collapse, unboundedness, defective densities and critical

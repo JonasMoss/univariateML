@@ -46,7 +46,7 @@ Validation runs up to 2026-11-27, formerly listed here:
   exist, still need removing (simbox unreachable).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
   has 1049 rows, with 772 `lean`, 151 `lean-local`, 0 `lean-rate`,
-  87 `written`, 34 `written-local` and 5 open. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  92 `written`, 34 `written-local` and 0 `none`. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
   gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
@@ -66,9 +66,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   The [half-t and Pareto IV guide](research/evaluations/2026-12-13-ht-pareto4-guide.md)
   covers six further rows, including the exact half-t shape decision
   with scale held and the limiting probability of Pareto selection.
-  The new written arguments await formalization. Lean sources are in
-  `dev/lean/Asymptotics/`. Open rows are in Huber, skew-t and
-  the transformed gamma families.
+  The [Huber, skew-t and transformed gamma guide](research/evaluations/2026-12-14-asymptotics-guide.md)
+  gives written proofs for the final five previously open rows. The [185 rows with local labels](research/asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
+  require separate assessment of global selection. Lean sources are in
+  `dev/lean/Asymptotics/`.
 - **Inference ideas** (not scheduled):
   [inference beyond asymptotics](roadmap/2026-12-01-inference-beyond-asymptotics.md),
   including uniform coverage via drifting-parameter limits per face.
