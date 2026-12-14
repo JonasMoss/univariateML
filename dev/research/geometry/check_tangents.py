@@ -1,4 +1,5 @@
-"""Deterministic checks for the two examples in gaussian.md (Python 3)."""
+"""Deterministic checks for examples in gaussian.md and stability.md (Python 3)."""
+from fractions import Fraction
 from math import cos, exp, expm1, log, pi, sin, sqrt
 
 
@@ -43,6 +44,45 @@ def rotating(phase):
     return error, singular, exponent(0.25)
 
 
+def bump_integral(t):
+    """Integral of the disjoint trapezoids in stability.md, for rational t."""
+    if t <= 0:
+        return Fraction(0)
+    s = Fraction(1, 2)
+    area = Fraction(0)
+    while True:
+        r = s * s / 8
+        if t >= s + r:
+            # All remaining bumps fit, with areas in a geometric series.
+            return area + 2 * r
+        if t > s - r:
+            x = t - s
+            if x < -r / 2:
+                area += (x + r) ** 2 / r
+            elif x <= r / 2:
+                area += 3 * r / 4 + x
+            else:
+                area += 3 * r / 2 - (r - x) ** 2 / r
+        s /= 2
+
+
+def moving_centers(j):
+    n = 2 ** (3 * j)
+    delta = Fraction(1, n)
+    s = Fraction(1, 2 ** j)
+    masses = []
+    for center in (Fraction(0), s):
+        interval = n * (bump_integral(center + delta) - bump_integral(center))
+        gaussian = n * delta - interval
+        assert 0 <= interval <= 1
+        assert abs(exp(-interval) * exp(-gaussian) - exp(-1)) < 1e-15
+        masses.append(-expm1(-interval))
+    assert abs(masses[0] - (-expm1(-5 / (32 * n)))) < 1e-15
+    assert abs(masses[1] - (-expm1(-1))) < 1e-15  # j >= 4
+    return n, *masses
+
+
+
 if __name__ == "__main__":
     print("n   coin fourth-root remainders at all tails and fair coin")
     for n in (64, 4096, 262144, 16777216):
@@ -59,3 +99,6 @@ if __name__ == "__main__":
         values = rotating(phase)
         assert values[0] < 0.002
         print("%.5g   %.6g   %.6g   %.6g" % (phase, *values))
+    print("n   singular mass at fixed and moving centers for h=1")
+    for j in (4, 6, 8, 10):
+        print("%d   %.8g   %.8g" % moving_centers(j))

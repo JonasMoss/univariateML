@@ -64,7 +64,7 @@ about a pair of nearby points.
 Read the [directional result](gaussian.md#the-directions-that-must-be-gaussian)
 for the reason. Square roots of Poisson intensities must stay
 nonnegative. They cannot vary linearly along an entire two-sided
-line. Three written proofs give the precise scope.
+line. The written proofs give the precise scope.
 
 1. [Magnifying a space of laws](tangents.md) characterizes when every
    sequence of centers and scales admits a subsequential limit. Even
@@ -82,10 +82,31 @@ line. Three written proofs give the precise scope.
    General realization uses subsequences. For cones the two alternatives,
    when available, can already occur along full sequences.
 
+## What does stability mean?
+
+Suppose we know the limiting experiment at a law $P$. Do we get
+the same answer if the truth moves toward $P$ as we collect more
+data? The [stability study](stability.md) separates three questions.
+
+* At fixed $P$, checking convergence at powers of two and powers
+  of three suffices to settle convergence at **all** sample sizes.
+* Within bounded $\sqrt n H$ distance of $P$, moving the truth
+  amounts to moving the origin in the limiting experiment. The
+  answer stays the same exactly when its symmetries can carry the
+  origin to any other point.
+* For truths approaching at any speed the answer can change even
+  when the metric stays identical. Yet if every fixed law in a
+  complete model has a limit, [Baire's theorem](stability.md#where-is-stability-automatic)
+  gives stability at every speed outside a meagre set of laws.
+
+Exceptional laws can matter for uniform coverage. In the
+[interval and Gaussian example](stability.md#one-metric-and-many-experiments),
+a purely Gaussian limit at one law coexists with a random interval
+limit along a sequence approaching that very law.
+
 See [sources and proof status](sources.md) for the scope of the
 literature and Lean checks. The earlier array arguments and individual
 models below provide tools and tests for this programme.
-
 
 ## What to study
 

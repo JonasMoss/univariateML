@@ -5,13 +5,21 @@
 ## What is established here?
 
 The notes give written arguments for [joint compactness](tangents.md),
-[a common Gaussian and Poisson representation](structure.md) and
-[the convex hull criterion and realization theorem](gaussian.md).
+[a common Gaussian and Poisson representation](structure.md),
+[the convex hull criterion and realization theorem](gaussian.md)
+and [stability across scales and moving centers](stability.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
 models and subsequences. The [cone construction](gaussian.md#a-full-sequence-for-cones)
 has stronger conclusions under an additional hypothesis.
+
+The stability proofs use the Baire category theorem for complete
+metric spaces, the density of irrational rotations, Arzelà–Ascoli
+on bounded intervals and the comparison results linked in the note.
+The interval and Gaussian example develops the
+[earlier equal-affinity comparison](../../roadmap/2026-12-14-intrinsic-geometry.md#next-investigation).
+No separate priority search was made for these arguments.
 
 The proofs have not undergone independent review or Lean verification.
 The [numerical replay](check_tangents.py) checks constants for examples

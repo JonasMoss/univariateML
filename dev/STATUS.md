@@ -80,8 +80,9 @@ Validation runs up to 2026-11-27, formerly listed here:
   [metric and statistical tangents](research/geometry/tangents.md),
   [one representation over the whole tangent](research/geometry/structure.md)
   and [which directions must be Gaussian](research/geometry/gaussian.md).
-  The next question is stability across scales and moving centers in
-  a given model.
+  The [stability study](research/geometry/stability.md) gives a
+  two-sequence convergence test and generic stability under moving
+  centers when every fixed law in the complete model has a limit.
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration
   for joint endpoints with both fitted shapes restricted above one.

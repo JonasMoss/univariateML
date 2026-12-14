@@ -42,20 +42,26 @@ identifies the directions in which every such realization must be
 Gaussian. A [full sequence criterion](../research/geometry/tangents.md#which-experiments-occur-along-the-full-sequence)
 characterizes which experiments occur at a fixed center in some model.
 
+The [stability study](../research/geometry/stability.md) gives a
+sufficient summable bound and an exact test using powers of two and
+three. For centers within bounded magnified distance, invariance
+under recentering is equivalent to transitivity of the experiment's
+symmetries. For centers moving at any speed, stability follows outside
+a meagre set if the model is complete and every fixed limit exists.
+
 ## Next investigation
 
-**When do magnifications of a given model settle on one statistical
-experiment, and how does the answer change as the center moves?**
+**Which experiments can appear near an exceptional law?**
 
-Seek conditions on the laws at neighboring scales that imply convergence
-over the full sequence. A first target is a summable bound on changes
-across scales, allowing relabeling by approximate isometries. Account
-for intermediate scales between the ones compared. Test the hypotheses
-against the [rotating arc](../research/geometry/gaussian.md#one-metric-tangent-and-a-continuum-of-statistical-tangents),
-which has a unique metric tangent and a continuum of statistical ones.
-Then compare centers separated by bounded and by diverging magnified
-distances. The former already admits a [recentering argument](../research/geometry/tangents.md#fixed-and-moving-centers).
-The latter is where a different local shape can enter.
+A meagre set may contain every boundary law of interest. At a given
+law $P$ collect the joint limits along all $P_n\to P$. Compare them
+with the closure of the experiments obtained by changing the origin
+in the fixed tangent at $P$. The [moving bump example](../research/geometry/stability.md#three-ways-a-stronger-conclusion-can-fail)
+shows that this closure can miss a whole kind of observation. Seek
+conditions for equality using comparisons on expanding balls. In
+particular quantify how far the center can drift given an error
+bound as a function of sample size and radius. This would distinguish
+a predictable change of origin from genuinely new local experiments.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
