@@ -262,14 +262,16 @@ noncomputable def sliceLaw (chart : E→W) (p : E) : Measure ℝ :=
 noncomputable def sliceLog (chart : E→W) (x : ℝ) (q : E) : EReal :=
   LocalRootExtended.densityLog (density (chart q 0) (tail (chart q)) x)
 
-theorem compact_consistent_slice (chart : E → W) (hc : Continuous chart)
+omit [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Uniform separation on an arbitrary compact comparison set, including
+sets larger than the chart on which the Gaussian theorem applies. -/
+theorem compact_exclusion (chart : E → W) (hc : Continuous chart)
     (hinj : Function.Injective chart) {K : Set E} (hK : IsCompact K)
-    (hKD : ∀ q∈K, chart q∈jointDomain) {p : E} (hp : p∈K)
-    (s : IIDSample P (sliceLaw chart p)) (m : EstimatorSequence Ω E)
-    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
-    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (sliceLog chart) K m slack) :
-    Consistent P m.estimate p := by
+    (hKD : ∀ q ∈ K, chart q ∈ jointDomain) {p : E} (hp : p ∈ K)
+    (s : IIDSample P (sliceLaw chart p)) (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ > 0, Excludes P (extendedMeanGap s
+      (fun x ↦ Real.log (density (chart p 0) (tail (chart p)) x)) (sliceLog chart))
+      (K ∩ {q | ε ≤ dist q p}) δ := by
   have hpd := hKD p hp
   have hm' (q : E) (hq : q∈K) : Measurable (fun x ↦ density (chart q 0) (tail (chart q)) x) :=
     density_measurable (hKD q hq) _
@@ -277,22 +279,15 @@ theorem compact_consistent_slice (chart : E → W) (hc : Continuous chart)
   have hGKD : chart '' K⊆jointDomain := by rintro _ ⟨q,hq,rfl⟩; exact hKD q hq
   obtain ⟨G,hGm,hGn,hGi,hG⟩ := density_envelope (hK.image hc)
     (Nonempty.image chart ⟨p,hp⟩) hGKD
-  have hpos : ∀ᵐ x ∂(sliceLaw chart p), 0<density (chart p 0) (tail (chart p)) x := by
-    apply (ae_withDensity_iff (hm' p hp).ennreal_ofReal).mpr
-    exact ae_of_all _ fun _ h ↦ ENNReal.ofReal_ne_zero_iff.mp h
-  have ht : ∀ᵐ x ∂(sliceLaw chart p), sliceLog chart x p =
-      (Real.log (density (chart p 0) (tail (chart p)) x):EReal) := by
-    filter_upwards [hpos] with x hx
-    simp [sliceLog,LocalRootExtended.densityLog,hx]
-  apply LocalRootExtended.consistent_of_exclusion s hp ht ?_ m slack hs0 hs hm
-  intro ε hε
   have hA : IsCompact (K∩{q | ε≤dist q p}) :=
     hK.inter_right (isClosed_le continuous_const (continuous_id.dist continuous_const))
   have hnot : p∉K∩{q | ε≤dist q p} := by simp [hε]
   let S := tail '' (chart '' K)
   have hS : IsCompact S := (hK.image hc).image tail_continuous
   have hSD : S⊆domain := by rintro _ ⟨q,⟨r,hr,rfl⟩,rfl⟩; exact hKD r hr
-  letI : IsProbabilityMeasure (volume.withDensity (fun x ↦ ENNReal.ofReal (density (chart p 0) (tail (chart p)) x))) := physicalLaw_probability hpd _
+  let : IsProbabilityMeasure (volume.withDensity
+      (fun x ↦ ENNReal.ofReal (density (chart p 0) (tail (chart p)) x))) :=
+    physicalLaw_probability hpd _
   exact LocalRootExtended.compact_excludes_of_density
     (f:=fun x q ↦ density (chart q 0) (tail (chart q)) x) s hA inter_subset_left hp hnot hm'
     (fun q hq x ↦ density_nonneg _ _ _)
@@ -302,6 +297,26 @@ theorem compact_consistent_slice (chart : E → W) (hc : Continuous chart)
     (truth_log_integrable hpd _) hGm hGn hGi
     (fun x q hq ↦ hG x (chart q) ⟨q,hq,rfl⟩)
     (fun q hq hne hEq ↦ hne (hinj (param_identifiable hpd (hKD q hq) hEq).symm))
+
+theorem compact_consistent_slice (chart : E → W) (hc : Continuous chart)
+    (hinj : Function.Injective chart) {K : Set E} (hK : IsCompact K)
+    (hKD : ∀ q ∈ K, chart q ∈ jointDomain) {p : E} (hp : p ∈ K)
+    (s : IIDSample P (sliceLaw chart p)) (m : EstimatorSequence Ω E)
+    (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0 ≤ slack n w)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hm : Frechet.ExtendedNearMaximizes s (sliceLog chart) K m slack) :
+    Consistent P m.estimate p := by
+  have hpd := hKD p hp
+  have hpos : ∀ᵐ x ∂(sliceLaw chart p), 0<density (chart p 0) (tail (chart p)) x := by
+    apply (ae_withDensity_iff (density_measurable hpd _).ennreal_ofReal).mpr
+    exact ae_of_all _ fun _ h ↦ ENNReal.ofReal_ne_zero_iff.mp h
+  have ht : ∀ᵐ x ∂(sliceLaw chart p), sliceLog chart x p =
+      (Real.log (density (chart p 0) (tail (chart p)) x):EReal) := by
+    filter_upwards [hpos] with x hx
+    simp [sliceLog,LocalRootExtended.densityLog,hx]
+  apply LocalRootExtended.consistent_of_exclusion s hp ht ?_ m slack hs0 hs hm
+  intro ε hε
+  exact compact_exclusion chart hc hinj hK hKD hp s ε hε
 
 /-- A consistent compact near maximizer is in the neighbourhood interior
 with probability tending to one. This does not yet assert root-n

@@ -2,16 +2,24 @@
 
 14 December 2026 · source audit at `a185b5c8b`
 
-[Programme](2026-11-30-pointwise-asymptotics.md) · [Global map](../research/asymptotics-coverage/README.md) · [Law closure](../research/law-closure/README.md) · [Current Lean routes](../lean/Asymptotics/README.md) · [Candidate file hashes](2026-12-14-pointwise-lean.sha256)
+[Programme](2026-11-30-pointwise-asymptotics.md) · [Global map](../research/asymptotics-coverage/README.md) · [Law closure](../research/law-closure/README.md) · [Current Lean routes](../lean/Asymptotics/README.md) · [Upstream file hashes](2026-12-14-pointwise-lean.sha256)
 
-**Recommendation.** First prove one theorem that turns a likelihood gap
-and a compact fit theorem into a global fit theorem on every compatible
-held slice. Use Birnbaum–Saunders as the first test. Then handle
-one-sided curvature in Pareto and beta. In parallel with that mathematics,
-the first useful import is a four-file measurable selection theorem.
-Keep the present Lean and Mathlib pins.
+**First transfer.** The [extended selector](../lean/Asymptotics/Basic/ExtendedArgmax.lean)
+works whenever the supremum is attained on a nonempty sigma-compact
+domain. The [restriction theorems](../lean/Asymptotics/Confine/Restriction.lean)
+transfer global near fits to compact sets and compact exact fits to
+the global domain. [Birnbaum–Saunders](../research/asymptotics-coverage/fatigue.md#lean-result-and-proof-route)
+uses a common exterior bound for all six proper holds. The remaining
+57 local-to-global laws in the inventory concern Pareto and beta.
+The [one-sided curvature lemma](#common-proofs-after-the-first-transfer)
+is the next common proof to tackle.
 
 ## What the counts say
+
+The table and audit priorities below describe the original source
+audit at `a185b5c8b`. The six held fatigue rows have since moved
+from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
+Their global source now points directly to the updated evidence.
 
 For the 842 estimator-law rows in [global.csv](../research/asymptotics-coverage/global.csv),
 cross the mapped evidence with the source for the final verdict.
@@ -87,7 +95,7 @@ For a jointly upper semicontinuous objective their supremum values
 are measurable by the maximum theorem below. Separate measurability
 alone would leave a gap.
 
-**First acceptance test.** For [fatigue life](../research/asymptotics-coverage/fatigue.md)
+**First acceptance test (implemented).** For [fatigue life](../research/asymptotics-coverage/fatigue.md)
 prove the exterior comparison over the union of the three held planes.
 Restrict it to each of the six nontrivial holds and reuse
 [`compact_consistent_slice` and `exact_localMax_event`](../lean/Asymptotics/Families/FatigueMovingConsistency.lean).
@@ -104,7 +112,7 @@ and [TauCeti](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e5050
 Both are Apache-2.0. The [upstream manifest](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/lake-manifest.json)
 uses the same TauCeti and Mathlib revisions as this project, with
 Lean 4.36.0. The counts below are additional source files in import
-order after subtracting [the current modules](../lean/Vendor/modules.txt).
+order relative to the vendor list at the original audit.
 
 | Additional files | Source and result | Use and remaining condition |
 |---:|---|---|
@@ -120,9 +128,8 @@ I traced the import closure of these five roots at the two pins and
 checked the names of their direct Mathlib imports against the pinned
 source tree. The 27 additional files total 9,620 lines. The
 [SHA-256 list](2026-12-14-pointwise-lean.sha256) is ordered by the table
-above, dependencies first within each group. It is an inventory for
-staging, with no change to Lake, the vendor tree or the existing proof
-counts. I found no `sorry`, `admit`, `axiom`, `megatheorem` or
+above, dependencies first within each group. All 27 files have since been
+added unchanged at these pins, with no Lake configuration changes. I found no `sorry`, `admit`, `axiom`, `megatheorem` or
 `native_decide` tokens in these files. That text scan cannot certify
 transitive axioms, statement adequacy or successful compilation.
 
@@ -147,12 +154,32 @@ done < "$stage/checks"
 (cd "$stage" && sha256sum -c checks)
 ```
 
-On actual adoption preserve headers, licenses and applicable notices,
-extend the vendor manifest, then [build](../lean/README.md#cloud-setup)
-the selected roots and the consuming modules together. Check
-`#print axioms` on imported results and the final theorem, and read
-its hypotheses before changing the evidence map. This survey did
-not compile the candidates.
+The [vendor audit and reproduction commands](../lean/Vendor/README.md)
+cover all five roots. The check allows only `propext`, `Classical.choice`
+and `Quot.sound`. Of the new results, only the selection machinery is
+needed in the first application.
+
+### Checked targets for the first transfer
+
+In addition to the five roots in the [vendor audit](../lean/Vendor/README.md),
+we checked these nine targets together in the cloud setup.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.ExtendedArgmax Asymptotics.Confine.Restriction \
+  Asymptotics.Families.FatigueExterior Asymptotics.Families.FatigueExteriorPath \
+  Asymptotics.Families.FatigueExteriorSample Asymptotics.Families.FatigueComparison \
+  Asymptotics.Families.FatigueMovingConsistency Asymptotics.Families.FatigueMovingLimit \
+  Asymptotics.Families.FatigueGlobal
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The seven new project modules and the refactored
+`FatigueMovingConsistency` passed an axiom check on all 92 theorems,
+including private helpers. Only the three standard axioms above were
+allowed. This includes the dependencies of `FatigueMoving.global_limit`,
+`global_near_limit`, `exists_global_fit` and `exists_global_rule`.
+The full `Asymptotics` library was outside this targeted build.
 
 ## Common proofs after the first transfer
 

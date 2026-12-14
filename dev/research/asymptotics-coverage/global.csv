@@ -220,12 +220,12 @@ expweibull,scale,exponent+shape,power [atlas limit 2],law,coverage.csv,lean,,
 expweibull,scale+shape,exponent,interior,law,coverage.csv,lean,,
 expweibull,shape,exponent+scale,interior,law,coverage.csv,lean,,
 fatigue,all free,alpha+beta+mu,interior,unbounded,fatigue.md,lean-local,UnivariateML.Shape2Fatigue.all_free_threshold_path,Threshold collapse.
-fatigue,alpha,beta+mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
-fatigue,alpha+beta,mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
-fatigue,alpha+mu,beta,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
-fatigue,beta,alpha+mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
-fatigue,beta+mu,alpha,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
-fatigue,mu,alpha+beta,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,alpha,beta+mu,interior,law,coverage.csv,lean,,Gaussian on the free block.
+fatigue,alpha+beta,mu,interior,law,coverage.csv,lean,,Gaussian on the free block.
+fatigue,alpha+mu,beta,interior,law,coverage.csv,lean,,Gaussian on the free block.
+fatigue,beta,alpha+mu,interior,law,coverage.csv,lean,,Gaussian on the free block.
+fatigue,beta+mu,alpha,interior,law,coverage.csv,lean,,Gaussian on the free block.
+fatigue,mu,alpha+beta,interior,law,coverage.csv,lean,,Gaussian on the free block.
 foldnorm,all free,mu+sigma,interior,law,coverage.csv,lean,,
 foldnorm,all free,mu+sigma,mu=0 half-normal member,law,coverage.csv,lean,,
 foldnorm,mu,sigma,interior,law,coverage.csv,lean,,

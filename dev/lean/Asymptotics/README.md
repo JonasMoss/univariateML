@@ -9,6 +9,23 @@ real-valued maximizer of a jointly continuous criterion on a nonempty compact se
 Use `IIDSample.exists_measurable_mle_of_fin` to lift finite-data selectors
 to a measurable estimator sequence.
 
+For moving supports use [Basic.ExtendedArgmax](Basic/ExtendedArgmax.lean)
+and [Confine.Restriction](Confine/Restriction.lean). The criterion may
+equal $-\infty$. On a nonempty $\sigma$-compact parameter set,
+`exists_measurable_argmax_when_attained` selects a maximizer whenever
+one exists under joint upper semicontinuity on compact pieces.
+`exists_density_rule` specializes this to finite samples from continuous
+densities, including zeros. Attainment still requires a separate proof.
+
+A single `ExteriorGap` event compares all exterior trials to inside
+trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
+or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.
+`ExteriorGap.restrict_near` localizes fits whose total loss is below
+the linear margin with high probability. `ExteriorGap.restrict` handles
+vanishing total loss and `ExteriorGap.global_of_compact` transfers
+exact compact fits. See [Birnbaum–Saunders](Families/FatigueGlobal.lean)
+for the physical sample, submatrix information and all six proper holds.
+
 | Route | Hypotheses | Entry theorem |
 | --- | --- | --- |
 | Concave | `RegularConcaveLikelihood` provides concavity, score moments, and the pointwise local quadratic expansion. | `RegularConcaveLikelihood.mle_limit` |

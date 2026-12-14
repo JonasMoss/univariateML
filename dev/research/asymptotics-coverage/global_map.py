@@ -47,7 +47,7 @@ def classify(x):
     if f == "fatigue":
         if h == "all free":
             return "unbounded", "fatigue.md", "Threshold collapse."
-        return "law", "fatigue.md", "Gaussian on the free block."
+        return "law", "", "Gaussian on the free block."
     if f in PARETO | BETA and ("edge exponent" in p or
                                 (f == "genbeta" and p == "shape2=1" and "scale" in free)):
         return edge(f, free, p)
@@ -131,7 +131,7 @@ def generate():
                         map_status=x["status"], atlas_failure_reference=ref, scope=note))
     for family, laws, spikes in [
         ("fpareto", 14, 51), ("genbeta", 15, 15), ("nsbeta", 13, 28),
-        ("pareto4", 9, 19), ("pareto3", 6, 8), ("fatigue", 6, 1),
+        ("pareto4", 9, 19), ("pareto3", 6, 8), ("fatigue", 0, 1),
     ]:
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):
             raise ValueError(f"Review local to global counts for {family}")

@@ -40,7 +40,7 @@ proof or extension. For `coverage.csv` follow the matching evidence
 cell. The `map_status` column in the global file describes the mapped
 evidence, which can be local or concern a different estimator.
 The current verdict takes precedence over historical predictions.
-The 185 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
+The 179 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
 The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
@@ -103,8 +103,8 @@ The table counts truth strata as of 2026-12-14. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 770 |
-| lean-local | 151 |
+| lean | 776 |
+| lean-local | 145 |
 | lean-rate | 0 |
 | written | 94 |
 | written-local | 34 |
@@ -306,7 +306,7 @@ comparison with estimated sharp selection probability 0.9630.
 
 ## What remains after every row has evidence
 
-Of the **185 rows with local evidence**, 63 have global laws and 122
+Of the **179 rows with local evidence**, 57 have global laws and 122
 have unbounded likelihood. The local labels are preserved so a written
 global argument never upgrades a formalized local theorem to a formalized
 global one.
@@ -318,18 +318,19 @@ global one.
 | Generalized beta | 27 | 3 | 15 | 15 |
 | Pareto IV | 24 | 4 | 9 | 19 |
 | Pareto III | 12 | 2 | 6 | 8 |
-| Fatigue life | 7 | 0 | 6 | 1 |
+| Fatigue life | 1 | 0 | 0 | 1 |
 
-### How the 63 transfers work
+### How the transfers work
 
 * A [global restriction theorem](gb2.md) passes a uniform likelihood gap
   to every closed slice through truth. This covers the five fixed-minimum
   Feller–Pareto interiors. It also repairs the GB2 inventory. Two references
   had the holds and free coordinates reversed. Two other three-coordinate
   rows need this written argument, moving their evidence from Lean to written.
-* The [Birnbaum–Saunders proof](fatigue.md) confines every fit with at
-  least one coefficient held, covering six regimes. The unrestricted
-  threshold collapse survives at every truth.
+* The [Birnbaum–Saunders transfer](fatigue.md#lean-result-and-proof-route)
+  is formalized for all six proper holds. The only remaining local
+  label in this family is the unrestricted fit, whose likelihood
+  diverges at every truth.
 * The [Pareto proof](pareto.md) handles 24 moving-threshold laws.
   The [one-sided Hessian lemma](pareto.md#a-local-selection-lemma-allowing-infinite-curvature)
   gives strict local concavity even when endpoint information is infinite.

@@ -3,6 +3,7 @@ module
 public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
+public import Asymptotics.Basic.ExtendedArgmax
 public import Asymptotics.Basic.Empirical
 public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Convex.Uniform
@@ -987,6 +988,11 @@ public import Asymptotics.Families.TriangHeldCollisionRates
 public import Asymptotics.Families.FatigueMovingConsistency
 public import Asymptotics.Families.FatigueMovingLaw
 public import Asymptotics.Families.FatigueMovingLimit
+public import Asymptotics.Families.FatigueExterior
+public import Asymptotics.Families.FatigueExteriorPath
+public import Asymptotics.Families.FatigueExteriorSample
+public import Asymptotics.Families.FatigueComparison
+public import Asymptotics.Families.FatigueGlobal
 public import Asymptotics.Families.FatigueMovingLocal
 public import Asymptotics.Families.GenBetaMovingConsistency
 public import Asymptotics.Families.GenBetaMovingLaw
@@ -1484,6 +1490,7 @@ public import Asymptotics.Equivariance.Affine
 public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta
 public import Asymptotics.Confine.Basic
+public import Asymptotics.Confine.Restriction
 public import Asymptotics.Confine.Blocks
 public import Asymptotics.Confine.SkewNormal
 public import Asymptotics.Confine.GPD

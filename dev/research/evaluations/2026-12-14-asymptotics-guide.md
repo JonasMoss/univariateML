@@ -137,7 +137,7 @@ include the rate correction and checks against both original densities.
 ## Scope of completion
 
 All 1,049 rows across 88 base families now have evidence in the
-pointwise inventory. Of these, 151 have a Lean local label and 34
+pointwise inventory. Of these, 145 have a Lean local label and 34
 a written local label. The [breakdown by family](../asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
 identifies where to review global selection next. The inventory also
 counts incompatibility and nonexistence verdicts. It excludes generic

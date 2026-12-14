@@ -33,6 +33,51 @@ With **all three free**, every nonempty sample has unbounded likelihood.
 The local Gaussian result in this case describes a fit near truth.
 Some moving-threshold fits in the theorem are unavailable in the package.
 
+## Lean result and proof route
+
+[FatigueGlobal](../../lean/Asymptotics/Families/FatigueGlobal.lean) uses the
+order $(\mu,\alpha,\beta)$. The embedding `e` lists the **free**
+coordinates. The condition `∃ i, i ∉ range e` includes the three one-free
+and three two-free fits, in either order for a pair. The remaining
+coordinates equal their true values. The all-free obstruction is in
+[FatigueObstruction](../../lean/Asymptotics/Families/FatigueObstruction.lean).
+
+* `planes_gap` gives a deterministic positive per-observation margin
+  outside any sufficiently small fixed ball, simultaneously on all
+  three planes, on events of probability tending to one.
+* `exists_global_rule` gives a measurable rule on finite **physical**
+  samples. It selects a global maximizer whenever one exists.
+  `freeChart_eq` ensures that only the held entries of the reference
+  vector matter. `exists_global_fit` establishes attainment with
+  probability tending to one under iid sampling.
+* `global_near_limit` and `global_limit` apply to every measurable
+  near or exact fit on the full slice. They prove consistency,
+  positive definiteness of the free information block and the
+  displayed Gaussian limit. The proof starts from physical observations.
+  It uses log excesses only to invoke the earlier compact theorem.
+  No preliminary consistency, score equation or uniqueness is assumed.
+
+The formal proof uses convergence in probability. Eventual almost sure
+attainment in the written theorem is stronger. The formal comparison
+also takes a different route. With shape or scale held, the
+[envelope](../../lean/Asymptotics/Families/FatigueExterior.lean)
+bounds $\alpha^2\beta$ above and away from zero and confines the threshold.
+The [sample conditions](../../lean/Asymptotics/Families/FatigueExteriorSample.lean)
+use the empirical true log likelihood and three tail counts.
+With threshold held, put $u=1/(\alpha\sqrt\beta)$ and $v=\beta u$.
+Up to terms depending only on the excess $x>0$, the log density is
+
+$$
+\log(xu+v)-\frac{(xu-v)^2}{2x}.
+$$
+
+This is concave on the positive quadrant. The
+[path](../../lean/Asymptotics/Families/FatigueExteriorPath.lean) from
+truth to a distant competitive fit in these coordinates crosses a
+prescribed sphere in physical coordinates while remaining competitive.
+Consequently [one compact comparison](../../lean/Asymptotics/Families/FatigueComparison.lean)
+excludes all three kinds of escape.
+
 ## Proof of the gap
 
 For $t=x-\mu>0$, let $r=t/\beta$ and $d=r+r^{-1}-2$. The log density is
