@@ -36,6 +36,14 @@ controls all maximizers simultaneously. For the beta scale use
 [NSBetaEndpointGlobal](Families/NSBetaEndpointGlobal.lean) treats either
 end of a translated or reflected beta sample.
 
+With threshold and scale both free and all Pareto shapes held, see
+[ParetoScaleGlobal](Families/ParetoScaleGlobal.lean) for attainment,
+consistency and regular efficiency, [ParetoScaleUnique](Families/ParetoScaleUnique.lean)
+for uniqueness with high probability and [ParetoScaleLimits](Families/ParetoScaleLimits.lean)
+for the independent endpoint and scale limits at exponents up to two.
+The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
+tracks the normalizations and the reusable steps.
+
 For the [common pointwise arguments](../../research/asymptotics-coverage/pointwise-tools.md)
 choose the theorem according to the remaining proof obligation.
 

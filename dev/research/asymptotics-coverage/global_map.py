@@ -41,8 +41,11 @@ def edge(f, free, point):
     endpoint_only = ((f in PARETO and free == {"min"}) or
                      (f == "genbeta" and free == {"scale"}) or
                      (f == "nsbeta" and free in ({"min"}, {"max"})))
-    if endpoint_only and point in {"edge exponent >2", "edge exponent =2", "1<edge exponent <2"}:
-        return "law", "", "Global fit with only one endpoint free and all shapes held."
+    if point in {"edge exponent >2", "edge exponent =2", "1<edge exponent <2"}:
+        if endpoint_only:
+            return "law", "", "Global fit with only one endpoint free and all shapes held."
+        if f in PARETO and free == {"min", "scale"}:
+            return "law", "", "Global joint threshold and scale fit with all shapes held."
     return "law", source, "Finite global fit eventually. Use the joint law in the proof."
 
 
@@ -135,8 +138,8 @@ def generate():
                         global_verdict=verdict, global_source=proof or "coverage.csv",
                         map_status=x["status"], atlas_failure_reference=ref, scope=note))
     for family, laws, spikes in [
-        ("fpareto", 11, 51), ("genbeta", 12, 15), ("nsbeta", 7, 28),
-        ("pareto4", 6, 19), ("pareto3", 3, 8), ("fatigue", 0, 1),
+        ("fpareto", 8, 51), ("genbeta", 12, 15), ("nsbeta", 7, 28),
+        ("pareto4", 3, 19), ("pareto3", 0, 8), ("fatigue", 0, 1),
     ]:
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):
             raise ValueError(f"Review local to global counts for {family}")

@@ -12,20 +12,24 @@ the global domain. [Birnbaum–Saunders](../research/asymptotics-coverage/fatigu
 uses a common exterior bound for all six proper holds.
 
 **Moving endpoints.** The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
-now have [18 global applications](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
-For each of six endpoint-only fits Lean covers the regular, critical and
-fractional strata. The remaining 39 local-to-global rows comprise 15
-Pareto and 15 beta fits with nuisance parameters at one moving endpoint,
-the two-endpoint regular beta case and eight fixed-endpoint interiors.
-Next tackle threshold and scale jointly in Pareto. One small-scale
-exclusion and one large-scale exclusion would serve the same nine
-rows across all three families. The other six Pareto rows free the
-upper shape with scale held.
+now cover [18 endpoint-only rows](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint)
+and [nine joint Pareto rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale).
+Each fitting regime has regular, critical and fractional limits.
+The 30 remaining local-to-global rows comprise six Pareto and 15 beta
+fits with nuisance parameters at one moving endpoint, one two-endpoint
+regular beta fit and eight fixed-endpoint interiors.
+
+Next tackle the upper shape with scale held in Feller–Pareto and Pareto IV.
+The [exterior bounds](../research/asymptotics-coverage/pareto.md#uniform-exclusion-of-distant-fits)
+must now control the beta normalizer and the upper shape approaching
+zero or infinity. The regular slice transfer and the local joint
+limit theorems already allow a choice of nuisance coordinate.
 
 ## What the counts say
 
 The table and audit priorities below describe the original source
-audit at `a185b5c8b`. The six held fatigue rows and 18 endpoint-only rows have since moved
+audit at `a185b5c8b`. The six held fatigue rows, 18 endpoint-only rows and
+nine joint Pareto rows have since moved
 from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
 Their global sources now point directly to the updated evidence.
 

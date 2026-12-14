@@ -9,8 +9,10 @@ the event of selecting a face can require a separate proof. The closure
 theorem below concerns the possible true laws, independently of how a
 likelihood is optimized.
 
-These results supply common arguments for steps 3–6. The [endpoint-only applications](#one-free-endpoint) settle 18 of the 57
-rows that still had only local Lean evidence for a global law.
+These results supply common arguments for steps 3–6. The
+[endpoint-only applications](#one-free-endpoint) and
+[joint Pareto fits](#pareto-threshold-and-scale) settle 27 of the 57
+rows that had only local Lean evidence for a global law.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
 
@@ -129,7 +131,72 @@ nonregular laws apply at any true scale. [Nonstandard beta](../../lean/Asymptoti
 uses the two orientations around the held endpoint. For the nonregular
 laws a strict comparison of density products also excludes contacts.
 
-**Remaining work.** Fifteen Pareto and fifteen beta rows in the
+### Pareto threshold and scale
+
+Fit the physical threshold $\mu$ and scale $s>0$ jointly with all shapes
+fixed in [Feller–Pareto, Pareto III or Pareto IV](pareto.md#scope-and-result).
+Write $a=\gamma p$, $b=\gamma q$ and
+$c=\gamma/(aB(p,q)s^a)$. These are pointwise laws at an iid truth.
+For $a>1$ a [measurable rule](../../lean/Asymptotics/Families/ParetoScaleRule.lean)
+can select a maximum whenever one exists, using only the data and held
+shapes. [Global uniqueness](../../lean/Asymptotics/Families/ParetoScaleUnique.lean)
+includes attainment with probability tending to one. Arbitrary behavior
+on exceptional samples of vanishing probability is allowed.
+
+For $a>2$, the [regular theorem](../../lean/Asymptotics/Families/ParetoScaleGlobal.lean)
+gives the joint $\sqrt n$ Gaussian limit with covariance equal to the
+inverse of the full two-coordinate information block. A total log likelihood
+loss $o_P(1)$ is allowed. The [chart restriction](../../lean/Asymptotics/Families/ParetoScaleRegular.lean)
+works for other consistent near fits as well.
+
+For $1<a\le2$, the [two mixed-rate theorems](../../lean/Asymptotics/Families/ParetoScaleLimits.lean)
+give product laws for the global maximum. In both cases
+$$
+\sqrt n(\hat s-s)\Rightarrow N\left(0,\frac{(p+q+1)s^2}{\gamma^2pq}\right).
+$$
+This variable is independent in the limit of the normalized endpoint
+error, which has the same law as when scale is known.
+
+* At $a=2$, $\sqrt{n\log n}(\hat\mu-\mu)\Rightarrow N(0,1/c)$.
+* At $1<a<2$, $(nc)^{1/a}(\hat\mu-\mu)\Rightarrow -Z_a$ for the
+  [Poisson score root](pareto.md#scope-and-result). The sign reflects
+  the outward displacement used by the local fit.
+
+The [scale information calculation](../../lean/Asymptotics/Families/ParetoScaleInformation.lean)
+uses a short identity. For one observation let $S$ and $H$ be the first
+and second physical scale derivatives of log density. Then
+$$
+S^2-(p+q)H =
+\frac{p+q+\gamma(q-p)}{s} S+\frac{\gamma^2pq}{s^2}.
+$$
+Taking expectations with $ES=0$ and $E S^2=-E H$ gives the stated
+variance after inversion. The calculation uses the fixed-threshold
+model even when threshold information is infinite.
+
+**Why the global argument works.** With $d=x-u>0$ at trial threshold
+$u$ and scale $v$, the [density bounds](../../lean/Asymptotics/Families/ParetoScaleBounds.lean)
+give $f\le K\min(1/v,1/d,v^b/d^{b+1})$. The first two terms exclude
+large scales and distant lower thresholds. By the [sample count lemma](../../lean/Asymptotics/Families/ParetoScaleFrequency.lean)
+we can arrange that the minimum is at most $\mu+\delta$ and at most
+a fraction $b/(2(b+1))$ of observations are below or at $\mu+2\delta$.
+Every other observation has $d>\delta$ for every feasible threshold.
+For $v\le1$ the mean log likelihood is then at most a constant plus
+$(b/2)\log v$. This excludes scale collapse on the same event.
+[Exterior comparison](../../lean/Asymptotics/Families/ParetoScaleExterior.lean)
+and [compact identification](../../lean/Asymptotics/Families/ParetoScaleCompact.lean)
+therefore localize all maxima.
+
+The [directional test](../../lean/Asymptotics/Families/ParetoScaleCurvature.lean)
+uses the negative pole in directions moving the endpoint when $a\le2$.
+For a pure scale direction the expected curvature is finite and negative.
+For $a>2$ the [joint Hessian identity](../../lean/Asymptotics/Families/ParetoScaleCurvatureRegular.lean)
+covers every direction. Strict concavity on the feasible part of one
+fixed neighborhood follows eventually almost surely. Global localization
+in Lean holds with probability tending to one. Together they imply
+[agreement](../../lean/Asymptotics/Families/ParetoScaleTransfer.lean) with
+the [local mixed-rate fit](../../lean/Asymptotics/Families/ParetoScaleLocal.lean).
+
+**Remaining work.** Six Pareto and fifteen beta rows in the
 single-edge arguments have at least one free nuisance coordinate.
 They still need population sign and localization arguments in their
 joint charts. Eight fixed-endpoint interiors and one regular two-endpoint
@@ -259,5 +326,22 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.ParetoThresholdGlobal Asymptotics.Families.ParetoThresholdRegular \
   Asymptotics.Families.ParetoThresholdTransfer Asymptotics.Families.ParetoThresholdUnique \
   Asymptotics.Families.ParetoThresholdLimits
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The joint Pareto build checked these 15 targets and their dependencies.
+The transitive axiom audit covered 127 theorems, including private helpers,
+and found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.ParetoScaleBasic Asymptotics.Families.ParetoScaleBounds \
+  Asymptotics.Families.ParetoScaleFrequency Asymptotics.Families.ParetoScaleExterior \
+  Asymptotics.Families.ParetoScaleCompact Asymptotics.Families.ParetoScaleRule \
+  Asymptotics.Families.ParetoScaleRegular Asymptotics.Families.ParetoScaleGlobal \
+  Asymptotics.Families.ParetoScaleInformation Asymptotics.Families.ParetoScaleCurvature \
+  Asymptotics.Families.ParetoScaleCurvatureRegular Asymptotics.Families.ParetoScaleTransfer \
+  Asymptotics.Families.ParetoScaleUnique Asymptotics.Families.ParetoScaleLocal \
+  Asymptotics.Families.ParetoScaleLimits
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```

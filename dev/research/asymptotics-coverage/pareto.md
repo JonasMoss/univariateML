@@ -12,9 +12,13 @@ direction is minus infinity.
 [Lean status](pointwise-tools.md#one-free-endpoint).
 With only the threshold free and $a>1$, Lean proves finite-sample
 attainment, measurable selection, uniqueness with probability tending
-to one and all three global laws. This covers nine rows. The stronger
-almost sure eventual uniqueness claim below remains a written result.
-The 15 joint rows still require the nuisance-parameter arguments.
+to one and all three global laws. This covers nine rows. With
+[threshold and scale free](pointwise-tools.md#pareto-threshold-and-scale),
+Lean also proves all three joint global laws, including independence
+in the two mixed-rate regimes. Attainment and uniqueness then hold
+with probability tending to one. The stronger almost sure eventual
+assertion below remains a written result. The six rows with free upper
+shape and fixed scale still need the global transfer in Lean.
 
 ## Scope and result
 

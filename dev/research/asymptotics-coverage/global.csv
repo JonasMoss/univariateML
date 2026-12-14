@@ -299,11 +299,11 @@ fpareto,shape1+shape2,min+scale+shape3,edge exponent =2,unbounded,pareto.md,lean
 fpareto,shape1+shape2,min+scale+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,shape1+shape2,min+scale+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,shape1+shape2,min+scale+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
-fpareto,shape1+shape2+shape3,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-fpareto,shape1+shape2+shape3,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 fpareto,shape1+shape2+shape3,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3FellerPareto.fixed_shapes_failure,Subunit contact.
 fpareto,shape1+shape2+shape3,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
-fpareto,shape1+shape2+shape3,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,shape1+shape2+shape3,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 fpareto,shape1+shape3,min+scale+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,shape1+shape3,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,shape1+shape3,min+scale+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
@@ -722,11 +722,11 @@ pareto3,scale+shape,min,edge exponent =2,law,coverage.csv,lean,,Global fit with 
 pareto3,scale+shape,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit,Subunit contact.
 pareto3,scale+shape,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
 pareto3,scale+shape,min,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
-pareto3,shape,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-pareto3,shape,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,shape,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
+pareto3,shape,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto3,shape,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIII.held_shape_failure,Subunit contact.
 pareto3,shape,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
-pareto3,shape,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,shape,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,all free,min+scale+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
 pareto4,all free,min+scale+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
 pareto4,all free,min+scale+shape1+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
@@ -769,11 +769,11 @@ pareto4,shape1,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,
 pareto4,shape1,min+scale+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 pareto4,shape1,min+scale+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 pareto4,shape1,min+scale+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
-pareto4,shape1+shape2,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-pareto4,shape1+shape2,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape1+shape2,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
+pareto4,shape1+shape2,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,shape1+shape2,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIV.held_shapes_failure,Subunit contact.
 pareto4,shape1+shape2,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
-pareto4,shape1+shape2,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape1+shape2,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,shape2,min+scale+shape1,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
 pareto4,shape2,min+scale+shape1,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
 pareto4,shape2,min+scale+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
