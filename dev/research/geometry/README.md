@@ -104,6 +104,25 @@ Exceptional laws can matter for uniform coverage. In the
 a purely Gaussian limit at one law coexists with a random interval
 limit along a sequence approaching that very law.
 
+## Which limits can we see near one law?
+
+Keep every limiting experiment along truths approaching $P$ at any
+speed. Under the [compactness hypothesis](accessible.md#the-collection-and-its-topology),
+this collection is [compact and connected](accessible.md#why-the-collection-is-connected).
+If two inequivalent limits occur, a continuum must occur. The proof
+changes sample sizes to connect nearby laws, so the model itself can
+be disconnected.
+
+A [rate bound](accessible.md#how-far-can-we-trust-the-fixed-limit)
+describes how far we can move and still use the fixed limit with a
+different origin. Beyond that range even knowing the fixed limits
+at **every** nearby law can be insufficient. In the
+[interval and Gaussian example](accessible.md#all-limits-in-the-interval-and-gaussian-example)
+the first additional experiments appear at Hellinger distance of
+order $n^{-1/4}$ from the original law. Using any one fixed-law
+limit misses the optimal error by over four percentage points in
+at least one of [two simple tests](accessible.md#a-difference-in-optimal-testing-error).
+
 See [sources and proof status](sources.md) for the scope of the
 literature and Lean checks. The earlier array arguments and individual
 models below provide tools and tests for this programme.

@@ -1,6 +1,6 @@
-"""Deterministic checks for examples in gaussian.md and stability.md (Python 3)."""
+"""Deterministic checks for the geometry examples (Python 3)."""
 from fractions import Fraction
-from math import cos, exp, expm1, log, pi, sin, sqrt
+from math import cos, exp, expm1, factorial, isqrt, log, pi, sin, sqrt
 
 
 def coin(n, fair):
@@ -82,6 +82,50 @@ def moving_centers(j):
     return n, *masses
 
 
+def risk_bounds(h, a):
+    """Enclose exp(-a) * erfc(sqrt(h-a)) / 2 with rational arithmetic."""
+    assert 0 <= a <= h <= 1
+    x = h - a
+
+    # Consecutive odd and even Taylor sums bracket each alternating series.
+    def series(y, k, integrated):
+        return sum(
+            (-y) ** i / (factorial(i) * (2 * i + 1 if integrated else 1))
+            for i in range(k + 1)
+        )
+
+    # Classical bounds 333/106 < pi < 355/113, with outward rounding.
+    scale = 10**10
+    lo = Fraction(isqrt(int(x * 113 * scale**2 / 355)), scale)
+    hi = Fraction(isqrt(int(x * 106 * scale**2 / 333)) + 1, scale)
+    lower = series(a, 9, False) * (1 - 2 * hi * series(x, 10, True)) / 2
+    upper = series(a, 10, False) * (1 - 2 * lo * series(x, 9, True)) / 2
+    assert 0 <= lower <= upper
+    return lower, upper
+
+
+def critical_centers():
+    # At n = 4^(j+1), the jth trapezoid has local half-width 1/2.
+    alternatives = (Fraction(1, 4), Fraction(1))
+    expected = (Fraction(1, 4), Fraction(3, 8))
+    for j in (3, 6, 9, 12):
+        s = Fraction(1, 2**j)
+        n = 4**(j + 1)
+
+        def split(h):
+            return n * (bump_integral(s + h / n) - bump_integral(s))
+
+        assert tuple(map(split, alternatives)) == expected
+        assert tuple(split(-h) for h in alternatives) == tuple(-a for a in expected)
+    for h, a in zip(alternatives, expected):
+        linear = Fraction(9, 10) * h
+        lo, hi = risk_bounds(h, a)
+        ref_lo, ref_hi = risk_bounds(h, linear)
+        gap = lo - ref_hi if a > linear else ref_lo - hi
+        bound = Fraction(60 if a > linear else 42, 1000)
+        assert gap > bound
+        print("h=%g  absolute error gap at p=0.9 exceeds %.3f" % (h, bound))
+
 
 if __name__ == "__main__":
     print("n   coin fourth-root remainders at all tails and fair coin")
@@ -102,3 +146,4 @@ if __name__ == "__main__":
     print("n   singular mass at fixed and moving centers for h=1")
     for j in (4, 6, 8, 10):
         print("%d   %.8g   %.8g" % moving_centers(j))
+    critical_centers()

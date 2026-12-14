@@ -49,19 +49,26 @@ under recentering is equivalent to transitivity of the experiment's
 symmetries. For centers moving at any speed, stability follows outside
 a meagre set if the model is complete and every fixed limit exists.
 
+The [collection of limits near a law](../research/geometry/accessible.md)
+is compact and connected under local subsequential compactness. The
+[block argument](../research/geometry/accessible.md#how-far-can-we-trust-the-fixed-limit)
+converts approximation rates on one bounded radius to guarantees
+on how far the center can drift. The interval and Gaussian model
+has a sharp transition where even all neighboring fixed limits miss
+experiments and give incorrect [optimal testing errors](../research/geometry/accessible.md#a-difference-in-optimal-testing-error).
+
 ## Next investigation
 
-**Which experiments can appear near an exceptional law?**
+**Which aspects of the collection matter for uniform decisions?**
 
-A meagre set may contain every boundary law of interest. At a given
-law $P$ collect the joint limits along all $P_n\to P$. Compare them
-with the closure of the experiments obtained by changing the origin
-in the fixed tangent at $P$. The [moving bump example](../research/geometry/stability.md#three-ways-a-stronger-conclusion-can-fail)
-shows that this closure can miss a whole kind of observation. Seek
-conditions for equality using comparisons on expanding balls. In
-particular quantify how far the center can drift given an error
-bound as a function of sample size and radius. This would distinguish
-a predictable change of origin from genuinely new local experiments.
+Study the range of attainable local risks as the truth approaches
+one law. Start with bounded losses and finite configurations of
+hypotheses specified intrinsically by their distances. Check when
+the extreme limiting values agree with the worst and best risks over
+the collection. Allow slack for configurations at the boundary of
+a ball. Distinguish a bound for a procedure allowed to know the
+center from the cost of requiring a single procedure for all centers.
+Keep family-specific procedures on hold.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.

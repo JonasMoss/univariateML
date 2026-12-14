@@ -371,7 +371,10 @@ putative violating subsequence. This proves the criterion.
 
 The last example is the reason to specify the speed of approach.
 Even the metric of the entire model and all its moving metric
-tangents cannot reveal these changes in the observation.
+tangents cannot reveal these changes in the observation. The [complete list of limits](accessible.md#all-limits-in-the-interval-and-gaussian-example)
+includes the transition between the two extremes and its effect on
+optimal testing error.
+
 ### Checking the moving centers
 
 Run `python3 dev/research/geometry/check_tangents.py` from the

@@ -83,6 +83,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   The [stability study](research/geometry/stability.md) gives a
   two-sequence convergence test and generic stability under moving
   centers when every fixed law in the complete model has a limit.
+  The [limits near a law](research/geometry/accessible.md) form a
+  compact connected collection under local subsequential compactness.
+  A quantitative bound and a sharp example distinguish recentering
+  from new experiments along moving truths.
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration
   for joint endpoints with both fitted shapes restricted above one.
