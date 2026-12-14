@@ -250,6 +250,12 @@ records validation and the multivariate certification gaps.
 
 ## Alpha-held pair certificate
 
+For positive-mean data, [the stationary list](../../../../../dev/research/evaluations/2026-12-13-bnbinom-swap.md)
+is finite with exactly one point on the diagonal. For 13 zeros, 70 ones
+and 17 counts of 1000, a real alpha between 1.421 and 1.423 gives
+exactly three global maximizers. One lies on the diagonal. The other two
+exchange size and beta and represent a second law.
+
 Write $b=\beta$, fix $a=\alpha>0$, and assume a positive count. The mixed
 ordinary score derivative is
 $\ell_{rb}/n=-n^{-1}\sum_i\psi_1(a+r+b+x_i)<0$.
@@ -540,6 +546,13 @@ stationary cover; they do not resolve a winning NB face. The
 state the bounds and remaining obligations.
 
 ## Finite all-free certificate
+
+For every integer sample the [stationary set is finite](../../../../../dev/research/evaluations/2026-12-13-bnbinom-finite.md).
+The [scalar search](../../../../../dev/research/evaluations/2026-12-13-bnbinom-search.md)
+counts all stationary points and global winners on two examples with
+competing peaks. A tie between distinct laws occurs for intermediate
+real weights. Its existence for integer samples remains open. The
+implementation below uses a separate numerical cover.
 
 A finite witness strictly above certified upper bounds for both fitted faces
 makes the effective canonical superlevel box compact. The NB face is

@@ -14,6 +14,14 @@ Validation runs up to 2026-11-27, formerly listed here:
 
 ## Status
 
+- **Existence and uniqueness.** [Lean covers attainment and failure modes](research/evaluations/2026-12-13-held-failures-report.md)
+  for all 523 base regimes. The [atlas](research/existence-atlas/overview.md)
+  grades 378 as complete on all three questions and 145 as one-sided on
+  uniqueness. For 53 of those 145, [separate procedures](research/transcendence/exp-atlas.md)
+  can count maximizers on the stated arithmetic inputs, 44 conditional
+  on real Schanuel. See [the counting conventions](research/evaluations/2026-12-13-cardinality-audit.md)
+  and [#80](https://github.com/JonasMoss/univariateML/issues/80).
+
 - **Holds (Jonas).** C++ and fitter work is on hold since 2026-12-02. The Lean
   asymptotics programme is paused since 2026-12-06 and will resume later.
 - **Families.** 88 dossier families, one folder each; pgw has d/p/q/r only
@@ -181,7 +189,18 @@ The vector-parameter tier (`dcat`, `dmixpois`, `dmixnorm`) was dropped on
 
 Refreshed 2026-11-25 from the [claims ledger refresh](research/evaluations/2026-11-25-ledger-refresh-report.md) (TASK-281), which also lists the fitter changes the reports call for.
 
-- **Free-size beta-binomial.** Bound the integer tail and order maxima and faces across sizes. [Fixed-size existence and uniqueness](research/evaluations/2026-12-13-bbinom-uniqueness.md) are settled for all trial counts. [Open](research/evaluations/2026-11-25-bbinom-math-report.md#open)
+- **Free-size beta-binomial.** The [fixed-size theorem](research/evaluations/2026-12-13-bbinom-uniqueness.md)
+  and [size bounds](research/evaluations/2026-12-13-bbinom-tails.md) reduce
+  the search to finite comparisons. With both shapes free, unconditional
+  comparison with the fitted negative-binomial face and the existence of
+  nonconstant cross-size ties remain open. With beta held, the
+  [first switch on (7,8,13)](research/evaluations/2026-12-14-bbinom-beta.md)
+  has exactly two winners. Later switches remain to be enumerated.
+- **Beta negative binomial.** At the [held-alpha crossing](research/evaluations/2026-12-13-bnbinom-swap.md#exactly-three-labeled-maxima-at-a-crossing)
+  three labels give two winning laws. The [held-beta or held-size example](research/evaluations/2026-12-13-bnbinom-uniqueness.md)
+  still needs a complete count. The [all-free search](research/evaluations/2026-12-13-bnbinom-search.md)
+  proves a tie between different laws for real weights. The integer-sample
+  question, general multiple-root isolation and exact height comparisons remain open.
 - **Skellam (TASK-246).** Global ties for rational histograms need an exact equality example or a separation theorem for interior/interior and interior/Poisson competitors. Degenerate stationary roots and zero first and second face derivatives need higher-order tests. [Integer ties](research/evaluations/2026-11-25-skellam2-math-report.md#open) · [Degenerate certificates](research/evaluations/2026-11-25-skellam-math-report.md#open)
 - **Slash.** The stationary-value criterion covers zero reciprocal sum, with examples of all three outcomes. A sample-only inequality or practical exact equality certificate for a general half tie remains open. [Open](research/evaluations/2026-11-25-slash-math-report.md#open)
 - **Generalized beta (TASK-280 for faces).** The held-endpoint candidate face list is complete. Supply a signed held-`q` gamma neighborhood and higher-order bounds on the all-free cancellation seam. Resolve general finite/face equality and finite root cardinality. [Open](research/evaluations/2026-11-25-genbeta-limits-math-report.md#open) Separated finite power maxima are proved; simultaneous quadratic and quartic seam zeros need further expansion. [Outer power profiles](research/evaluations/2026-11-25-gbshape-math-report.md#open)
@@ -197,7 +216,7 @@ Refreshed 2026-11-25 from the [claims ledger refresh](research/evaluations/2026-
 - **Azzalini skew-t.** Validate the fixed-df collar and equality-layer comparisons. At free df, settle signed normal-tail dominance uniformly through cancellation and certify constrained half-t faces. [Open](research/evaluations/2026-11-25-sn-math-report.md#open)
 - **Paralogistic and inverse paralogistic.** Exact real joint and held-scale ties refute universal uniqueness. An exact joint tie in binary64’s finite positive range, broader cheap singleton tests, and exact tie checks on represented inputs remain open. [Open](research/evaluations/2026-11-25-paralogis-math-report.md#open)
 - **Burr, inverse Burr, shifted Burr, folded normal and Fréchet.** Free-shape comparisons still need universal root ordering or exhaustive strict exclusion against relevant faces. Fixed physical folded-normal location also needs its own profile proof. [Open](research/evaluations/2026-11-25-transfer-math-report.md#open)
-- **Singleton provenance and typed sets (TASK-255, TASK-256).** Bound displaced Lomax roots, transport comparisons to original input, count all GPD roots tied with the uniform in the exact example, and establish canonical root count and label orbit for beta-negative-binomial. Trace mixed held/fallback rows to their actual producers. [Open](research/evaluations/2026-11-25-uniq-cover-math-report.md#open)
+- **Singleton provenance and typed sets (TASK-255, TASK-256).** Bound displaced Lomax roots, transport comparisons to original input, and count all GPD roots tied with the uniform in the exact example. Trace mixed held/fallback rows to their actual producers. [Open](research/evaluations/2026-11-25-uniq-cover-math-report.md#open)
 - **Negative hypergeometric (TASK-98).** The inverse-sampling design with unknown population size remains unsupported.
 - **Truncated binomial (TASK-279).** Exhaust the integer-size profile with free probability and prove the comparison with truncated Poisson, including equality.
 - **Nonregular inference (TASK-269 for dispatch).** Prove localization and negligible optimization error for fitted endpoints, cusps, cones and singular charts. Resolve SGED named-mean holds, Tukey boundary faces, singular-ridge nuisance, transition calibration, refit failure atoms and post-limit selection. [Open](research/evaluations/2026-11-25-infer-math-report.md#open)
