@@ -12,14 +12,11 @@ moving supports and for drifting truths. A pairwise Hellinger expansion
 gives the total size of a change. One also needs to know how much of
 it comes from observations for which the relative change is large.
 
-This review distinguishes a source read at theorem level from a
-bibliographic lead. Direct requests to the scholarly indexes, arXiv
-and university sites tested here were blocked. I used accessible
-public GitHub archives and checked the following passages. In
-particular, I could check the contents of the key monograph but
-could not inspect its theorem statements. The accompanying argument
-is self-contained on the statistical reductions. No novelty or
-exhaustiveness claim follows from this search.
+**Evidence.** The first pass used public archives. A second pass
+checked the relevant pages directly in the two 1985 books. References
+below are to printed pages. The [energy calculation](2026-12-14-hellinger-energy.md)
+relates their normalizations to our results. Neither completeness of
+the literature search nor novelty is claimed.
 
 ## Independent arrays and the Gaussian part
 
@@ -77,7 +74,7 @@ distinguishes convergence on each finite subexperiment from convergence
 in deficiency distance on the whole parameter set. Their
 [identification argument](https://github.com/orzuk/Saranga/blob/135009cdc6adbeacdc423f9eafa375bd4725eaa1/corpus/silver/tex_pool/1203.0186v1.tex#L2340-L2359)
 invokes Strasser (1985), Corollary 53.8, for equality of Hellinger
-transforms. This is a secondary citation to the book. A transform
+transforms. The original result is verified below. A transform
 with all simplex weights records much more than its pairwise midpoint
 values. The [Atlas Lean roadmap](https://github.com/facebookresearch/atlas-lean/blob/2921d1ae59af668cab4b330ef1a033ca0f8ff16f/graph/roadmap/Probability/statistical-estimation/asymptotic-efficiency-and-adaptive-estimation/weak-convergence-of-experiments/hellinger-transform-characterizes-experiment-type.md) also highlights
 weights on proper faces. It is a statement and proof sketch. We give
@@ -93,27 +90,49 @@ parameters needs a uniform bound on nearby trial laws as well.
 Neither step requires a functional central limit theorem for the
 log likelihood.
 
+**Strasser (1985), [Mathematical Theory of Statistics](https://doi.org/10.1515/9783110850826).**
+The following passages were checked directly.
+
+* Corollary 53.8, p. 272, identifies equivalence of experiments by
+  equality of the standard measures or of the Hellinger transforms
+  on every finite parameter subset.
+* Definition 60.1, Theorems 60.2–60.3 and Corollary 60.4, pp. 302–303,
+  give weak convergence via the finite restrictions and pointwise
+  convergence of the full transforms. The [compact extension](2026-12-14-tangent.md#weighted-affinities-and-compact-parameter-sets)
+  adds a uniform modulus and uses contraction in total variation.
+* Theorem 18.11, p. 89, identifies **directed** contiguity of a
+  convergent binary sequence with absolute continuity in the same
+  direction in its limit. Definitions 61.1–61.2 and Theorem 61.3,
+  p. 305, concern mutual contiguity for every fixed pair and mutual
+  equivalence of limit laws. These assertions leave sequences of
+  moving pairs to be checked separately.
+
 ## Infinite divisibility and Poisson components
 
 A. Janssen, H. Milbrodt and H. Strasser (1985),
 [Infinitely Divisible Statistical Experiments](https://doi.org/10.1007/978-1-4615-7261-9),
-Lecture Notes in Statistics 27. The [TIB catalogue record](https://github.com/sciknoworg/llms4subjects/blob/f1133960a3adb88aca6e6ea3508bebc22c5909dd/supplementary-datasets/tibkat-supplementary-dataset/all-subjects/wo-dcterms/Book/en/3A165542775X.jsonld#L8-L36)
-identifies exactly where to check the general theory.
+Lecture Notes in Statistics 27 (JMS). The shortest route to the
+array theorem goes through sections **3–6**. The following statements
+were checked against the printed pages.
 
-| Sections | What to compare in a full-text check |
+| JMS | What to use |
 |---|---|
-| 1–6 | Gaussian and Poisson experiments, convergence of triangular arrays and identification of the limit. Check the infinitesimal condition and the topology on the measures representing large changes. |
-| 9–10 | Lévy–Khintchine representation for standard measures and arbitrary regular infinitely divisible experiments. Check the meaning of regularity and uniqueness when some densities vanish. |
-| 11–12 | Generalized Poisson processes and standard Poisson experiments. Compare the intensities on each face with the finite-mixture coordinates below. |
-| 17–19 | Convergence to experiments with independent increments, likelihood processes and densities with jumps. Distinguish a process indexed by observation time from a likelihood field indexed by parameters. |
+| 3.1, 3.3, 3.5–3.7, pp. 25–28 | The sum of intensities on a finite restriction maps to the simplex of relative densities. The exponent integrates the weighted geometric mean minus the arithmetic mean. Discard the uniform mark. The Lévy measure has finite integrated squared distance to that mark. |
+| 3.9, p. 30, and 12.3, p. 111 | Finite Lévy measures on each finite restriction characterize compound Poisson experiments within the Poisson class. The broader class has a representation by generalized Poisson processes. |
+| 4.1–4.3, p. 32, and 5.4, p. 39 | Boundedness keeps each fixed pair of product laws away from perfect separation asymptotically. Infinitesimality requires the maximal coordinate Hellinger distance to vanish for each pair. |
+| 4.4–4.9, pp. 33–36 | For bounded sequences of Poisson experiments check weak convergence of the matrix of centered quadratic weights times the Lévy measures on each simplex. Its atom at equality gives Gaussian covariance and its remainder gives vague convergence of the Lévy measures away from equality. The transform uniquely identifies the Poisson measure and Gaussian contrast quadratic form. |
+| 5.9–5.11, pp. 44–45 | Infinitesimal arrays are weakly asymptotically equivalent to accompanying Poisson experiments on the disjoint union of observation spaces. Under boundedness every weak accumulation point splits into independent Gaussian and Poisson factors. |
+| 6.1–6.5, pp. 47–49 | Gaussianity of all weak accumulation points is equivalent to vanishing likelihood-ratio tail sums at each fixed threshold for **every ordered pair**. Convergence then needs convergence of the pairwise Hellinger sums. Remark 6.5 gives the same factor four in the anchored Gram kernel as our theorem. |
+| 6.7–6.9, pp. 50–51, discussion p. 52 | For all limits to be Poisson, the row sum of squared likelihood-ratio deviations restricted to a neighborhood of one must vanish as the neighborhood shrinks after the row limsup. The criteria throughout section 6 assume boundedness and infinitesimality. Pairwise tests of the class do not determine the joint Poisson law. |
+| 9.9, p. 68, 9.15, pp. 75–76, 9.17–9.18, pp. 80–81 | Regularity here means a nonzero common submeasure on every finite restriction. The generator theorem uses continuous semigroups of regular experiments. Corollary 9.17 is the direct transform formula. For infinitely divisible experiments regularity agrees with pairwise imperfection. |
+| 10.12 and 10.14, pp. 94 and 98 | The arbitrary-index formulation uses a regular continuous semigroup and a projective representation. The finite-set calculation here needs no construction of that representation. |
 
-The distinction matters. Infinite divisibility of a statistical
-experiment does not require every pair of its laws to be equivalent.
-Taking logarithms under one reference and discarding everything off
-its support would erase some of the Poisson observations. The
-[finite-set representation](2026-12-14-tangent.md#the-mixed-limit)
-keeps that mass. We do not attribute its exact normalization or
-hypotheses to an unread theorem.
+**Scope.** These overlap directly with our written result. In
+particular JMS 4.4–4.9 plus 5.9 supply the joint convergence argument
+needed to interpret [binary Hellinger energy](2026-12-14-hellinger-energy.md#binary-recovery-and-projection-from-a-larger-experiment).
+The [two quantifier checks](2026-12-14-hellinger-energy.md#two-cautions-about-quantifiers-in-the-printed-statements)
+give counterexamples to using 6.11, p. 54, and 17.6, pp. 142–143,
+without qualification. These checks do not affect the preceding route.
 
 ## Online Lean source check
 
@@ -148,13 +167,13 @@ identity. These are source leads only.
 
 ## What remains
 
-The main uncertainty about prior work is the exact overlap with
-Janssen–Milbrodt–Strasser, especially sections 5, 6 and 10. The
-mathematical question left after the general argument is how to
-verify a common compact approximation **uniformly over unknown base
-laws**, and how to localize to it from the data without losing the
-desired risk or coverage. A family of local kernels allowed to depend
-on the true base law is insufficient for that task. The
-[metric testing proof](2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound)
+The next structural question is when restrictions to smaller
+parameter sets recover the joint Lévy measures under additional
+assumptions. Keep the Gaussian distances explicit. For later inference
+work a separate question is how to verify local approximations
+**uniformly over unknown base laws** and localize from the data without
+losing the desired risk or coverage. A family of kernels allowed to
+depend on the true base law is insufficient for that task.
+The [metric testing proof](2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound)
 and the [argmax theorem](../stratified-argmax/2026-12-06-stratified-argmax.md)
 address separate pieces of the problem.

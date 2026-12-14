@@ -44,15 +44,22 @@ kernels tend to zero in mean under one Gaussian law, boundedness
 and absolute continuity force the same under the other.
 
 **Current evidence.** The [source review](../research/evaluations/2026-12-14-tangent-sources.md)
-checks Strasser's independent-array expansion, identifies the relevant
-sections of Janssen, Milbrodt and Strasser and records the limits of
-access. A full-text comparison with sections 5, 6 and 10 of their
-monograph remains open. The [written derivation](../research/evaluations/2026-12-14-tangent.md)
-provides a Gaussian criterion, the mixed representation on each finite
-set and the compact extension under explicit assumptions. These are
-results within classical theory, without a claim of novelty.
+now checks the two 1985 books at theorem level. Sections 4–6 of
+Janssen, Milbrodt and Strasser give the direct link between independent
+arrays and joint Gaussian and Poisson limits. The
+[Hellinger energy calculation](../research/evaluations/2026-12-14-hellinger-energy.md)
+translates their convergence criterion into finite measures on compact
+simplices. It includes the atom at equality, activity, support changes,
+directed contiguity and two cautions about the printed quantifiers.
 
-**Next question.** How can local experiments give one procedure when
+**Next question.** Which structural assumptions allow joint experiments
+to be recovered from smaller restrictions? Start with ordered increments.
+Check when the Poisson marks have one change along the order and what
+additional distances determine the Gaussian covariance. Require a
+counterexample when an identification hypothesis is dropped. Keep
+model-specific confidence procedures on hold.
+
+**Later application.** How can local experiments give one procedure when
 the center is unknown? The [transfer bound](../research/evaluations/2026-12-14-tangent.md#scope-of-the-inference-claim)
 separates localization error and approximation error. Determine when
 a data-driven choice of neighborhood permits both errors to vanish

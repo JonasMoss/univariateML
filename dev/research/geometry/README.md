@@ -71,6 +71,16 @@ shows that even all binary experiments together can miss information.
 See the [literature review](../evaluations/2026-12-14-tangent-sources.md)
 for the classical background and the limits of the source checks.
 
+The [Hellinger energy criterion](../evaluations/2026-12-14-hellinger-energy.md)
+records where the squared root differences arise. Energy accumulating
+at equality gives the Gaussian part. Away from equality it recovers
+the informative Poisson intensities. In a binary comparison the two
+endpoints record the two possible directions of support loss. The
+[theorem guide](../evaluations/2026-12-14-tangent-sources.md#infinite-divisibility-and-poisson-components)
+relates these statements to Janssen, Milbrodt and Strasser (1985).
+Their classification of all weak accumulation points still allows
+different limits on different subsequences.
+
 ## First results
 
 These are written arguments. The pilots use mathematical estimators.
