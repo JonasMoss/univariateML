@@ -68,21 +68,26 @@ with no plateau. A [separate result on finite configurations](../research/geomet
 identifies the full range of limiting optimal risks for prescribed
 distance matrices with vanishing slack.
 
+The [functional extension](../research/geometry/functionals.md) keeps
+target distances and relative normalizations over the same limiting
+experiment. It covers a changing scale for a squared normal mean
+and yields a sharp log-endpoint diameter for power beta at and
+above shape two. See the [open threads](#open-threads) for deferred
+work, including the noncompact case.
+
 ## Next investigation
 
-**How much information must we retain to obtain sharp inference
-for a particular functional of the law?**
+**Can the geometry supply the normalization for a given functional?**
 
-The Hellinger theorem measures size in the same metric that defines
-the neighborhoods. Now let size mean diameter of the reported values
-of a functional $\tau$. A first target is a theorem when the rescaled
-distances between functional values converge along the same matches
-as the experiments. Specify a modulus giving compactness of those
-extra distances and check how a small change of sample size affects
-the diameter cap. Determine when the full inverse image construction
-loses sharpness. Use the existing endpoint calculations to test
-variable rates and nuisance compensation. Keep new family-specific
-procedures on hold.
+The current theorem takes a scale as input. Test the reciprocal of
+the local oscillation of the target on the Hellinger ball of radius
+$1/\sqrt n$. Determine when it gives bounded and equicontinuous
+target distances, a nondegenerate limit and enough growth for the
+sample size comparison. Include local plateaus, varying exponents
+and a compensating nuisance parameter. Distinguish scales that can
+be estimated uniformly from scales that remain uncertain inside the
+local experiment. The squared normal mean already shows why the
+distinction matters for the size of honest sets.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
@@ -134,11 +139,11 @@ to dated notes retain the details without scheduling a package change.
 | What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
+| Rates for functionals | [Next investigation](#next-investigation). Derive scales from moduli, connect nuisance compensation to target limits, and determine the power-beta minimax curve below shape two. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Resolve plateaus at the target level, expected size, practical pilot constants and certified finite decision bounds. |
 | Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |
 | Specific model tests | [Deferred applications](#deferred-applications). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
 | Proof review and formalization | [Sources](../research/geometry/sources.md) and [formalization priorities](#formalization-priorities). Check the literature, audit arguments independently and verify upstream dependencies before building. |
-
 
 ## General theorem targets
 

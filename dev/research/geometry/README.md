@@ -3,6 +3,7 @@
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Uniform decisions](decisions.md) ·
+[Functionals](functionals.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
@@ -153,9 +154,31 @@ The same conclusion holds for a class of bounded estimation losses.
   give a separate answer when the list is known to the statistician.
 
 These are existence results for randomized rules. Computing optimal
-patch rules and obtaining sharp diameters in parameter units remain
-separate questions. Taking the full inverse image of a set of laws
-preserves coverage, but its parameter diameter can be large.
+patch rules remains a separate question.
+
+## What if we only want a functional?
+
+Take a target $\tau(P)$ such as an endpoint. Two laws might have
+the same endpoint and different shapes. We keep both observations
+in the experiment and record that their target distance is zero.
+For a scale that depends on the law, we also retain how that scale
+varies over the neighborhood. The [functional theorem](functionals.md)
+makes these additions to $\mathcal A(P)$ and gives simultaneous
+minimax results for estimation and for the probability of covering
+the target within a specified size.
+
+* [Squaring a normal mean](functionals.md#squaring-a-normal-mean)
+  leaves the experiment unchanged while the local rate changes.
+  Tightness of the normalized diameter can hold even when no fixed
+  finite cutoff works with probability tending to one.
+* [A power-beta endpoint](functionals.md#power-beta-with-a-moving-endpoint-and-unknown-shape)
+  has a scale we can learn even through the critical shape two.
+  In the full Gaussian limit, projecting an optimal joint disk
+  gives a 95 percent interval about 24.9 percent longer than
+  targeting the log endpoint directly.
+
+The compactness assumption remains in force. [Issue 81](https://github.com/JonasMoss/univariateML/issues/81)
+records the noncompact extension for later work.
 
 See [sources and proof status](sources.md) for the scope of the
 literature and Lean checks. The earlier array arguments and individual

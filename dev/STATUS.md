@@ -93,6 +93,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   bounded radial losses and covering it at fixed Hellinger diameter.
   The [adaptive construction](research/geometry/decisions.md#choosing-the-diameter-without-knowing-the-center)
   gives honest coverage with size bounds in probability.
+  The [functional extension](research/geometry/functionals.md) handles
+  truth-dependent scales, including the squared normal mean and the
+  log endpoint in power beta. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
+  include [noncompact inference](https://github.com/JonasMoss/univariateML/issues/81).
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration
   for joint endpoints with both fitted shapes restricted above one.

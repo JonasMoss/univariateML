@@ -8,8 +8,9 @@ The notes give written arguments for [joint compactness](tangents.md),
 [a common Gaussian and Poisson representation](structure.md),
 [the convex hull criterion and realization theorem](gaussian.md),
 [stability across scales and moving centers](stability.md),
-[the collection of limits near a law](accessible.md) and
-[simultaneous minimax decisions](decisions.md).
+[the collection of limits near a law](accessible.md),
+[simultaneous minimax decisions](decisions.md) and
+[decisions for functionals](functionals.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -40,6 +41,17 @@ The [decision replay](check_decisions.py) verifies finite grid examples
 and evaluates bounds. Comparisons with prior work on local asymptotic
 minimax theory, globalization of experiments and amplification of
 samples remain to be made. No priority claim is intended.
+
+The [functional extension](functionals.md) uses the law theorem's
+localization argument, with separate conditions on the target and
+the variation of its scale. The endpoint application uses the
+[metric proof](../evaluations/2026-12-14-geometry-edge.md#power-beta),
+[uniform diameter bounds](../evaluations/2026-12-14-geometry-power-calibration.md#uniform-diameter-proof)
+and [Gaussian transition theorem](../evaluations/2026-12-14-geometry-transition.md#local-experiment-and-metric).
+The projection comparison uses the planar isodiametric inequality.
+The [functional replay](check_functionals.py) tests formulas and
+normalizations. A comparison with the literature on adaptive
+confidence sets and local moduli remains open.
 
 The proofs have not undergone independent review or Lean verification.
 The [numerical replay](check_tangents.py) checks constants for examples
