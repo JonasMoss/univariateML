@@ -70,9 +70,14 @@ Validation runs up to 2026-11-27, formerly listed here:
   gives written proofs for the final five previously open rows. The [185 rows with local labels](research/asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
   require separate assessment of global selection. Lean sources are in
   `dev/lean/Asymptotics/`.
-- **Inference ideas** (not scheduled):
-  [inference beyond asymptotics](roadmap/2026-12-01-inference-beyond-asymptotics.md),
-  including uniform coverage via drifting-parameter limits per face.
+- **Intrinsic geometry and uniform inference.** The
+  [research programme](research/geometry/README.md) studies Hellinger geometry
+  as a goal in its own right. Its first written results cover moving endpoints,
+  drifting power-beta shapes, skew-t near normality and both Huber limits.
+  The [next questions](roadmap/2026-12-14-intrinsic-geometry.md) include two
+  moving endpoints and uniform coverage. See also the
+  [broader inference ideas](roadmap/2026-12-01-inference-beyond-asymptotics.md).
+  The Lean dependency review was source-only. No fitter or API change.
 - **CI and machines.** GitHub Actions run only on manual dispatch since
   2026-11-06 (quota spent), so there is no macOS or Windows result for later
   merges. Second compiler and platform not run.

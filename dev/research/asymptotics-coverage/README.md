@@ -6,6 +6,10 @@ TASK-635 · source snapshot `83227801` · 2026-12-02
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
 [Lean routes](../../lean/Asymptotics/README.md)
 
+For pairs of drifting truths, local experiments and uniform confidence
+sets see the [intrinsic geometry programme](../geometry/README.md).
+The counts below concern pointwise results.
+
 ## Reading the map
 
 There are **1049 rows, covering all 88 dossier families and every base atlas
