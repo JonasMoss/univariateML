@@ -113,7 +113,7 @@ rule. With both exponents above one apply the theorem coordinate by
 coordinate. An endpoint with exponent 2 and one with exponent strictly
 between 1 and 2 can occur in the same sample model.
 
-The [two-endpoint geometry study](../geometry/README.md#two-moving-beta-endpoints)
+The [two-endpoint geometry study](../geometry/guide.md#two-moving-beta-endpoints)
 adds a global theorem when both shapes are constrained to a fixed
 compact box strictly above one and the truth stays away from the box
 boundary. It allows both truths to drift through two. This restriction

@@ -70,62 +70,16 @@ Validation runs up to 2026-11-27, formerly listed here:
   gives written proofs for the final five previously open rows. The [185 rows with local labels](research/asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
   require separate assessment of global selection. Lean sources are in
   `dev/lean/Asymptotics/`.
-- **Intrinsic geometry and uniform inference.** The
-  [research programme](research/geometry/README.md) studies Hellinger geometry
-  as a goal in its own right. The [unified inference proof](research/geometry/transfer.md)
-  separates localization from identification and gives a 95 percent
-  confidence-set criterion. The [proof audit](research/geometry/transfer-audit.md)
-  records its limits and verification status.
-  The [worked confidence intervals](research/geometry/endpoint-examples.md)
-  cover Tukey location with both nuisance parameters free on a
-  specified shape range, and both beta endpoints through shape one.
-  The first written results cover moving endpoints,
-  drifting power-beta shapes, skew-t near normality and both Huber limits.
-  The [general convergence argument](research/evaluations/2026-12-14-tangent.md)
-  gives a Gaussian criterion and a joint Gaussian and Poisson
-  representation on finite hypothesis sets. Written proofs now cover
-  [metric and statistical tangents](research/geometry/tangents.md),
-  [one representation over the whole tangent](research/geometry/structure.md)
-  and [which directions must be Gaussian](research/geometry/gaussian.md).
-  The [score study](research/geometry/scores.md) relates Euclidean
-  tangents to local asymptotic normality, fixed scores and efficiency.
-  The [stability study](research/geometry/stability.md) gives a
-  two-sequence convergence test and generic stability under moving
-  centers when every fixed law in the complete model has a limit.
-  The [limits near a law](research/geometry/accessible.md) form a
-  compact connected collection under local subsequential compactness.
-  A quantitative bound and a sharp example distinguish recentering
-  from new experiments along moving truths.
-  For compact uniformly locally doubling models the
-  [decision theorem](research/geometry/decisions.md) gives simultaneous
-  local minimax bounds and attainment for estimating the law under
-  bounded radial losses and covering it at fixed Hellinger diameter.
-  The [adaptive construction](research/geometry/decisions.md#choosing-the-diameter-without-knowing-the-center)
-  gives honest coverage with size bounds in probability.
-  The [functional extension](research/geometry/functionals.md) handles
-  truth-dependent scales, including the squared normal mean and the
-  log endpoint in power beta. The [modulus criteria](research/geometry/modulus.md)
-  distinguish attainable confidence diameter rates, nondegenerate
-  target limits and learnable normalizations. The [expected diameter theorem](research/geometry/expected-diameter.md) gives sharp local
-  worst-case values even for unlearnable scales under stated growth
-  and covering assumptions. The [translation study](research/geometry/symmetry.md)
-  separates convolution from simultaneous optimality. The
-  [precision theorem](research/geometry/precision.md) characterizes
-  when one estimator attains the best error probabilities across
-  centers and tolerances. The [nesting theorem](research/geometry/nested.md)
-  gives the cost of nested confidence sets. The [location study](research/geometry/nested-location.md)
-  resolves the translated Poisson example and gives an iid
-  obstruction at identical Hellinger distances. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
-  include [noncompact inference](https://github.com/JonasMoss/univariateML/issues/81).
-  The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
-  gives finite-sample coverage bounds and uniform asymptotic calibration
-  for joint endpoints with both fitted shapes restricted above one.
-  The [comparisons](research/geometry/README.md#three-comparisons) include
-  an exact power-beta pivot, scale compensation and the risk of Tukey
-  likelihood maximization. See the [next questions](roadmap/2026-12-14-intrinsic-geometry.md)
-  and the
-  [broader inference ideas](roadmap/2026-12-01-inference-beyond-asymptotics.md).
-  The Lean dependency review was source-only. No fitter or API change.
+- **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
+  The [research overview](research/geometry/README.md) links the written
+  results and reproducible checks. The [95 percent theorem](research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)
+  characterizes attainable confidence diameter rates for real targets
+  under the stated compactness, covering and oscillation assumptions.
+  The [proof audit](research/geometry/transfer-audit.md) predates the
+  [Tukey and beta procedures](research/geometry/endpoint-examples.md).
+  These are research implementations. Package fitting and `confint`
+  are unchanged. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
+  keeps the beta width question and other deferred work.
 - **CI and machines.** GitHub Actions run only on manual dispatch since
   2026-11-06 (quota spent), so there is no macOS or Windows result for later
   merges. Second compiler and platform not run.

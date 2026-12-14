@@ -75,7 +75,7 @@ The stability proofs use the Baire category theorem for complete
 metric spaces, the density of irrational rotations, Arzelà–Ascoli
 on bounded intervals and the comparison results linked in the note.
 The interval and Gaussian example develops the
-[earlier equal-affinity comparison](../../roadmap/2026-12-14-intrinsic-geometry.md#next-investigation).
+[earlier equal-affinity comparison](guide.md#what-distances-can-miss).
 The note on [all approaching truths](accessible.md) uses the same
 comparison and block arguments, plus elementary compactness and a
 direct binary testing calculation. No separate priority search was

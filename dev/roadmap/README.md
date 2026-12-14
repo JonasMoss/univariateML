@@ -23,8 +23,9 @@ the queue.
 ## Index
 
 - [2026-12-14 — Intrinsic geometry and uniform inference](2026-12-14-intrinsic-geometry.md)
-  records the research goals and next investigations. The
-  [geometry programme](../research/geometry/README.md) collects current results.
+  is paused. See the [research overview](../research/geometry/README.md)
+  for results and checks, and the [restart question](2026-12-14-intrinsic-geometry.md#trigger-to-revisit)
+  for the cost of joint beta endpoint coverage with unknown shapes.
 
 - [2026-11-11 — Skewed q-Gaussian](2026-11-11-skewed-q-gaussian.md)
   *(banked; quick survey, not scheduled)*: no canonical skew. The two-piece
