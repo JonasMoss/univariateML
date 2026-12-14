@@ -122,6 +122,24 @@ decision problems before attempting practical calibration. Identify
 when actions can be compressed and how the pilot constants affect
 small samples.
 
+## Open threads
+
+Keep this table as the index of open geometry questions. Update the
+row when a thread moves into scheduled work or gains a proof. Links
+to dated notes retain the details without scheduling a package change.
+
+| Thread | Where to resume |
+|---|---|
+| Noncompact models and truths escaping to infinity | [Issue 81](https://github.com/JonasMoss/univariateML/issues/81). Separate uniform local doubling, existence of a measurable pilot, control of patch selection and limits outside every compact subset. Check full location and scale families. |
+| What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
+| Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
+| Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
+| Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Resolve plateaus at the target level, expected size, practical pilot constants and certified finite decision bounds. |
+| Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |
+| Specific model tests | [Deferred applications](#deferred-applications). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
+| Proof review and formalization | [Sources](../research/geometry/sources.md) and [formalization priorities](#formalization-priorities). Check the literature, audit arguments independently and verify upstream dependencies before building. |
+
+
 ## General theorem targets
 
 1. **Tangent experiments.** Under uniform convergence of finite
