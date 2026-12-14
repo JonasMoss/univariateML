@@ -165,7 +165,10 @@ With both shapes held it can also be estimated: each observed probability decrea
 The [unbounded-size analysis](../../../../../dev/research/evaluations/2026-12-13-bbinom-tails.md)
 gives a mathematical enumeration for algebraic held alpha. On $(0,0,0,2)$
 there are infinitely many held alpha values approaching one from below
-at which exactly two adjacent sizes maximize. With both shapes free, the
+at which exactly two adjacent sizes maximize. With [beta held](../../../../../dev/research/evaluations/2026-12-14-bbinom-beta.md)
+and a nonconstant sample, ties occur only at algebraic holds and finitely
+often on any bounded interval. On $(7,8,13)$ exactly sizes 13 and 14 win
+at the first switch. With both shapes free, the
 finite reduction includes the Poisson case even when the fourth-order
 term vanishes. The remaining exact comparison with a fitted negative
 binomial is conditional on real Schanuel. These results do not extend
