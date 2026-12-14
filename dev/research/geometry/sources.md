@@ -12,8 +12,10 @@ The notes give written arguments for [joint compactness](tangents.md),
 [the collection of limits near a law](accessible.md),
 [simultaneous minimax decisions](decisions.md),
 [decisions for functionals](functionals.md),
-[normalizations from the local modulus](modulus.md) and
-[optimal expected diameter](expected-diameter.md).
+[normalizations from the local modulus](modulus.md),
+[optimal expected diameter](expected-diameter.md),
+[efficiency under translations](symmetry.md) and
+[one estimate at every precision](precision.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -202,9 +204,11 @@ the family is continuous in total variation. Indeed the squared
 $L^2$ distance of intensity roots is a finite constant times
 $|h-k|^a$ by scaling (the squared difference decays as $y^{a-3}$
 at infinity), so the Poisson affinity tends to one. The structure
-theorem applies to this one-parameter limit. It leaves the law
-of the minimum conditional on the recentered configuration to
-be determined. A Poisson count indexed by a nonnegative mean
+theorem applies to this one-parameter limit. The
+[conditional support argument](symmetry.md#translated-fractional-poisson-process)
+establishes dependence on the recentered configuration and rules
+out a least attainable factor without computing the whole law.
+A Poisson count indexed by a nonnegative mean
 is a different experiment and has no such given translation action.
 
 **Mixed experiments.** If $X\sim N(h,\Sigma)$ for all
@@ -217,7 +221,28 @@ The same original rule must work on all slices. Separate
 factorizations do not show that arbitrary residual laws can be
 realized simultaneously. A Gaussian factor in a representation
 also need not be freely translatable on the actual label set.
-These are the issues to check before proposing a further theorem.
+The [common kernel theorem](symmetry.md#one-rule-across-nuisance-values)
+gives the joint restriction and identifies a sufficient condition
+on the actual label set for the independent Gaussian reduction.
+
+### What the new arguments use
+
+The [translation study](symmetry.md) gives direct proofs using
+averaging on cubes, normalized likelihoods, uniqueness of Haar
+measure on the line and disintegration on standard Borel spaces.
+It separates the least attainable factor question from simultaneous
+minimaxity over absolute-error thresholds. The [uniform extension](precision.md)
+uses the functional decision theorem's compactness and sample
+extension arguments with continuous bounds for finite lists of
+losses. The finite test uses convex separation. The
+[replay](check_symmetry.py) checks examples only.
+
+These are written arguments pending independent and formal review.
+Priority is unchecked. Compare the classical literature on Pitman
+estimation, Hunt–Stein averaging, equivalence via posterior laws
+and simultaneous risk bounds before making any attribution of
+novelty. The Janssen–Ostrovski comparison above remains limited
+to the abstract.
 
 ## Statistical experiments and changing index sets
 

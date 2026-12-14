@@ -113,12 +113,24 @@ varying freely at fixed nuisance already have classical answers.
 For a random interval the invariant is the length. For a translated
 Poisson endpoint it is the configuration relative to its first point.
 
-The next question is which actual tangent labels and target maps
-permit these translations, and what joint restrictions on the
-residual laws come from requiring one rule across nuisance values.
-Lineality of the convex hull alone need not supply translated labels.
-Check the Janssen–Ostrovski theorem statements before pursuing
-extensions. Keep family studies and numerical optimization deferred.
+The [translation study](../research/geometry/symmetry.md) now
+identifies the conditional laws governing efficiency, including a
+common rule across nuisance labels. A least attainable convolution
+factor and one estimate optimal at every precision are independent
+properties. The [uniform criterion](../research/geometry/precision.md)
+tests simultaneous attainment across centers and tolerances with
+finite lists, even without a group. Check the Janssen–Ostrovski
+theorem statements and review the proofs before claiming novelty.
+
+**Next question.** When can one choose nested confidence sets
+attaining the optimal coverage curve across widths? Start with
+one scalar location orbit. A common center is sufficient, yet
+the one-sided exponential shows it is unnecessary. Look for
+a conditional criterion for choosing nested intervals of largest
+mass, then ask which finite obstructions persist with partial
+symmetries and with unknown centers. Keep separate the choice
+of one estimate, nested reports and a different rule at each
+precision. Defer further family studies.
 
 ### Deferred question on fixed and moving scores
 
@@ -213,7 +225,8 @@ to dated notes retain the details without scheduling a package change.
 | What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
-| DQM and efficiency | [Deferred question on fixed and moving scores](#deferred-question-on-fixed-and-moving-scores). Compare partition recovery with the information loss literature. The [next investigation](#next-investigation) concerns mixed experiments. |
+| DQM and efficiency | [Deferred question on fixed and moving scores](#deferred-question-on-fixed-and-moving-scores). Compare partition recovery with the information loss literature. |
+| Efficiency and nested confidence sets | [Translation criteria](../research/geometry/symmetry.md) and [uniform shortfall](../research/geometry/precision.md). Compare the point estimator with nested reports and review classical results as listed in the [source guide](../research/geometry/sources.md#what-the-new-arguments-use). |
 | Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |

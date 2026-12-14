@@ -101,7 +101,11 @@ Validation runs up to 2026-11-27, formerly listed here:
   distinguish attainable confidence diameter rates, nondegenerate
   target limits and learnable normalizations. The [expected diameter theorem](research/geometry/expected-diameter.md) gives sharp local
   worst-case values even for unlearnable scales under stated growth
-  and covering assumptions. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
+  and covering assumptions. The [translation study](research/geometry/symmetry.md)
+  separates convolution from simultaneous optimality. The
+  [precision theorem](research/geometry/precision.md) characterizes
+  when one estimator attains the best error probabilities across
+  centers and tolerances. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
   include [noncompact inference](https://github.com/JonasMoss/univariateML/issues/81).
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration

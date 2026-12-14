@@ -2,7 +2,8 @@
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
-[Scores and DQM](scores.md) · [Uniform decisions](decisions.md) ·
+[Scores and DQM](scores.md) · [Symmetry](symmetry.md) ·
+[One estimator for all precisions](precision.md) · [Uniform decisions](decisions.md) ·
 [Functionals](functionals.md) · [Rates](modulus.md) · [Expected diameter](expected-diameter.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
@@ -102,6 +103,38 @@ normalized root increments in the score space. In a
 [Gaussian example](scores.md#a-gaussian-shift-whose-information-moves)
 the efficient variance is one at every setting, but a fixed
 influence function can cost any factor or fail to exist.
+
+## Can one estimate be optimal at every precision?
+
+For each tolerance $r$, minimize the probability of an error
+larger than $r$ in local units. Can the **same estimate** attain
+every one of these bounds? For a random interval with independent
+exponential gaps the midpoint works. Observing just the upper
+endpoint gives [the same best curve](precision.md#identical-optimal-curves-with-different-answers)
+but the best correction depends on $r$.
+
+The [uniform theorem](precision.md) gives the smallest worst
+shortfall over centers and fixed positive radii for Euclidean
+targets under the functional theorem's assumptions. Each limit
+must admit a single rule meeting the bounds at that law. A
+conflict can be witnessed by finitely many truths and radii.
+The estimator need not know the center.
+
+For a full scalar translation experiment, write the observation
+as $(h+X,S)$ where $S$ stays fixed under translation. The
+[conditional distribution of the noise given the invariant](symmetry.md)
+answers two distinct questions.
+
+* **One estimate for all precisions** requires each conditional
+  density to be symmetric and unimodal about its own center.
+* **One attainable convolution factor for all equivariant errors**
+  requires the conditional distributions to be translates of
+  a single law.
+
+Neither implies the other. The [translated Poisson endpoint](symmetry.md#translated-fractional-poisson-process)
+has neither property for exponent $1<a<2$. In a mixed limit,
+[one correction rule](symmetry.md#one-rule-across-nuisance-values)
+must work across nuisance values.
 
 ## What does stability mean?
 

@@ -156,6 +156,9 @@ there is a single randomized sequence with equality simultaneously
 at every $P$. The global minimax limit superior is consequently
 $\max_P B_{\tau,a}(P)$ as in the [law theorem](decisions.md#the-decision-theorem).
 No pointwise uniqueness of the limit is required.
+For point estimation the [all-precisions theorem](precision.md)
+determines when one sequence can attain these bounds for every
+absolute-error threshold simultaneously.
 
 ### Proof of the lower bound
 
