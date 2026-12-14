@@ -57,18 +57,32 @@ on how far the center can drift. The interval and Gaussian model
 has a sharp transition where even all neighboring fixed limits miss
 experiments and give incorrect [optimal testing errors](../research/geometry/accessible.md#a-difference-in-optimal-testing-error).
 
+The [decision theorem](../research/geometry/decisions.md) links this
+collection to the worst risk over all approaching truths. For compact
+uniformly locally doubling models one rule attains the sharp local
+limit superior simultaneously at every law, for the specified bounded
+radial losses and for coverage at fixed Hellinger diameter. The
+[adaptive diameter result](../research/geometry/decisions.md#choosing-the-diameter-without-knowing-the-center)
+gives finite-sample honesty and sharp size in probability at levels
+with no plateau. A [separate result on finite configurations](../research/geometry/decisions.md#the-range-of-risks-for-prescribed-configurations)
+identifies the full range of limiting optimal risks for prescribed
+distance matrices with vanishing slack.
+
 ## Next investigation
 
-**Which aspects of the collection matter for uniform decisions?**
+**How much information must we retain to obtain sharp inference
+for a particular functional of the law?**
 
-Study the range of attainable local risks as the truth approaches
-one law. Start with bounded losses and finite configurations of
-hypotheses specified intrinsically by their distances. Check when
-the extreme limiting values agree with the worst and best risks over
-the collection. Allow slack for configurations at the boundary of
-a ball. Distinguish a bound for a procedure allowed to know the
-center from the cost of requiring a single procedure for all centers.
-Keep family-specific procedures on hold.
+The Hellinger theorem measures size in the same metric that defines
+the neighborhoods. Now let size mean diameter of the reported values
+of a functional $\tau$. A first target is a theorem when the rescaled
+distances between functional values converge along the same matches
+as the experiments. Specify a modulus giving compactness of those
+extra distances and check how a small change of sample size affects
+the diameter cap. Determine when the full inverse image construction
+loses sharpness. Use the existing endpoint calculations to test
+variable rates and nuisance compensation. Keep new family-specific
+procedures on hold.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
@@ -101,14 +115,12 @@ additional distances determine the Gaussian covariance. Require a
 counterexample when an identification hypothesis is dropped. Keep
 model-specific confidence procedures on hold.
 
-**Later application.** How can local experiments give one procedure when
-the center is unknown? The [transfer bound](../research/evaluations/2026-12-14-tangent.md#scope-of-the-inference-claim)
-separates localization error and approximation error. Determine when
-a data-driven choice of neighborhood permits both errors to vanish
-while retaining the target diameter or risk. In particular investigate
-growing local parameter sets and the cost of holding out a pilot.
-Compare with the direct testing approach below. Keep the examples
-as checks on the assumptions.
+**Computational question.** The [finite net construction](../research/geometry/decisions.md#the-price-of-a-hard-diameter-cap)
+reduces coverage at a fixed cap to finitely many hypotheses and
+actions on each patch. Investigate certified bounds on the resulting
+decision problems before attempting practical calibration. Identify
+when actions can be compressed and how the pilot constants affect
+small samples.
 
 ## General theorem targets
 

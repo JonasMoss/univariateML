@@ -87,6 +87,12 @@ Validation runs up to 2026-11-27, formerly listed here:
   compact connected collection under local subsequential compactness.
   A quantitative bound and a sharp example distinguish recentering
   from new experiments along moving truths.
+  For compact uniformly locally doubling models the
+  [decision theorem](research/geometry/decisions.md) gives simultaneous
+  local minimax bounds and attainment for estimating the law under
+  bounded radial losses and covering it at fixed Hellinger diameter.
+  The [adaptive construction](research/geometry/decisions.md#choosing-the-diameter-without-knowing-the-center)
+  gives honest coverage with size bounds in probability.
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration
   for joint endpoints with both fitted shapes restricted above one.

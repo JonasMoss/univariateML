@@ -7,8 +7,9 @@
 The notes give written arguments for [joint compactness](tangents.md),
 [a common Gaussian and Poisson representation](structure.md),
 [the convex hull criterion and realization theorem](gaussian.md),
-[stability across scales and moving centers](stability.md) and
-[the collection of limits near a law](accessible.md).
+[stability across scales and moving centers](stability.md),
+[the collection of limits near a law](accessible.md) and
+[simultaneous minimax decisions](decisions.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -25,10 +26,24 @@ comparison and block arguments, plus elementary compactness and a
 direct binary testing calculation. No separate priority search was
 made for these arguments.
 
+The [decision theorem](decisions.md) additionally assumes a compact
+uniformly locally doubling model. Its compactness argument for
+randomized rules uses the compact hyperspace theorem, Prokhorov's
+theorem, disintegration and the Portmanteau inequality. It uses the
+[testing bound](../evaluations/2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound)
+for a finite-range pilot. The [earlier transfer argument](../evaluations/2026-12-14-tangent.md#scope-of-the-inference-claim)
+gives the conditioning step. The proof supplies the extra comparison
+between sample sizes and the argument for growing patches. The
+[random interval example](decisions.md#a-solvable-nonregular-model)
+uses the posterior calculation in the [Tukey study](../evaluations/2026-12-14-geometry-tukey.md#4-optimal-risk-and-fixed-length-inference).
+The [decision replay](check_decisions.py) verifies finite grid examples
+and evaluates bounds. Comparisons with prior work on local asymptotic
+minimax theory, globalization of experiments and amplification of
+samples remain to be made. No priority claim is intended.
+
 The proofs have not undergone independent review or Lean verification.
 The [numerical replay](check_tangents.py) checks constants for examples
-only. No priority claim is intended. In particular the classical
-theory of infinitely divisible experiments already treats Gaussian
+only. The classical theory of infinitely divisible experiments already treats Gaussian
 and Poisson components. The purpose of the common representation
 here is to expose the **linear contraction and positivity constraint**
 in the intrinsic Hilbert space of the limiting distances.

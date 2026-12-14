@@ -2,6 +2,7 @@
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
+[Uniform decisions](decisions.md) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
@@ -122,6 +123,39 @@ the first additional experiments appear at Hellinger distance of
 order $n^{-1/4}$ from the original law. Using any one fixed-law
 limit misses the optimal error by over four percentage points in
 at least one of [two simple tests](accessible.md#a-difference-in-optimal-testing-error).
+
+## What does this buy us for uniform inference?
+
+Give the statistician a diameter budget $c/\sqrt n$ in Hellinger
+distance. They must report a set of laws and pay one if the true
+law is missing. How small can the worst probability of error be
+as the truth approaches $P$ at any speed?
+
+For compact, uniformly locally doubling models, the
+[decision theorem](decisions.md#the-decision-theorem) gives an
+exact answer. Solve that decision problem with diameter budget
+$c$ in each limiting experiment in $\mathcal A(P)$. Take the
+supremum of those minimax errors. This is the optimal local
+worst-case limit superior, and **one procedure attains it
+simultaneously at every $P$**. It does not take $P$ as input.
+The same conclusion holds for a class of bounded estimation losses.
+
+* [How localization works](decisions.md#why-growing-neighborhoods-are-allowed)
+  explains why a vanishing pilot fraction suffices even when its
+  uncertainty spans many local neighborhoods.
+* [Choosing the diameter](decisions.md#choosing-the-diameter-without-knowing-the-center)
+  gives finite-sample uniform coverage and bounds on adaptive size
+  in probability. Sharpness depends on how the error curve crosses
+  the target level.
+* [The random interval](decisions.md#a-solvable-nonregular-model)
+  gives a closed form for the optimal error, $e^{-c^2}$.
+* [Finite lists of hypotheses](decisions.md#the-range-of-risks-for-prescribed-configurations)
+  give a separate answer when the list is known to the statistician.
+
+These are existence results for randomized rules. Computing optimal
+patch rules and obtaining sharp diameters in parameter units remain
+separate questions. Taking the full inverse image of a set of laws
+preserves coverage, but its parameter diameter can be large.
 
 See [sources and proof status](sources.md) for the scope of the
 literature and Lean checks. The earlier array arguments and individual
