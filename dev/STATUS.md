@@ -76,6 +76,9 @@ Validation runs up to 2026-11-27, formerly listed here:
   separates localization from identification and gives a 95 percent
   confidence-set criterion. The [proof audit](research/geometry/transfer-audit.md)
   records its limits and verification status.
+  The [worked confidence intervals](research/geometry/endpoint-examples.md)
+  cover Tukey location with both nuisance parameters free on a
+  specified shape range, and both beta endpoints through shape one.
   The first written results cover moving endpoints,
   drifting power-beta shapes, skew-t near normality and both Huber limits.
   The [general convergence argument](research/evaluations/2026-12-14-tangent.md)

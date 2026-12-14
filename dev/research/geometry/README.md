@@ -1,7 +1,7 @@
 # Intrinsic Hellinger geometry and uniform inference
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
-[Unified theorem](transfer.md) · [Proof audit](transfer-audit.md) ·
+[Worked confidence intervals](endpoint-examples.md) · [Unified theorem](transfer.md) · [Proof audit](transfer-audit.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Scores and DQM](scores.md) · [Symmetry](symmetry.md) ·
 [One estimator for all precisions](precision.md) · [Nested confidence sets](nested.md) · [Uniform decisions](decisions.md) ·
@@ -23,6 +23,24 @@ construct confidence sets with stated coverage and meaningful size even
 for sequences approaching faces or their intersections. Compare the
 actual likelihood rule with what the data allow under a specified loss.
 Keep the two goals separately assessable.
+
+## Two confidence procedures to try
+
+The [worked example and code](endpoint-examples.md#try-the-two-procedures)
+use only four order statistics. Both give finite-sample lower
+bounds on coverage without a likelihood fit.
+
+* [Tukey location](endpoint-examples.md#tukey-location-with-unknown-scale-and-shape)
+  with arbitrary scale and unknown shape in $[1,L]$. The optimal
+  asymptotic 95 percent cap is unchanged by estimating scale.
+  The optimal expected length increases by a factor of about 1.758
+  compared with knowing both nuisance parameters.
+* [Beta endpoints through shape one](beta-through-one.md)
+  with both shapes unknown. The joint rectangle adapts to two
+  different rates on compact shape boxes below two. It achieves
+  the sharp pair of asymptotic caps for the displayed allocation
+  when both limiting shapes are at most one. The simulation table
+  records substantial excess length at moderate sample sizes.
 
 ## Reading route for uniform inference
 

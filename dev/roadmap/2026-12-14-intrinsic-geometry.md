@@ -2,8 +2,8 @@
 
 **Status.** Long-term goal agreed with Jonas on 14 December 2026. The
 [first written results and evidence conventions](../research/geometry/README.md)
-are available. Pause new family studies and confidence procedures.
-Use the existing examples to test general statements.
+are available. Prioritize concrete examples of uniform inference.
+Use the theory to derive procedures and quantify their limitations.
 This note does not schedule a package release, a Lean build or an API change.
 
 ## Two goals
@@ -98,7 +98,20 @@ this order.
 
 ## Next investigation
 
-**Consolidate and validate the uniform inference theorem.** The
+**Concrete cases come first.** The [worked endpoint examples](../research/geometry/endpoint-examples.md)
+cover Tukey location with scale and shape free on the bounded
+shape range above or at one, and joint beta endpoints with both
+shapes crossing one. Each has a finite-sample argument and a
+runnable procedure. The beta shape protection still costs a lot
+of width at subunit shapes. The next practical comparison is
+whether that price can be reduced at moderate sample sizes
+while retaining guaranteed coverage. Keep the existing
+[one-endpoint pivot](../research/evaluations/2026-12-14-geometry-power-calibration.md)
+and the likelihood-based methods above one as benchmarks.
+
+### Consolidated uniform inference theorem
+
+The
 [common proof](../research/geometry/transfer.md) now separates
 localization from identification. The [adversarial review](../research/geometry/transfer-audit.md)
 records the five checks and qualifications, including an exact-cutoff
@@ -108,8 +121,8 @@ ties the modulus criterion to sharp local expected diameter.
 The previous 95 percent necessity question is resolved in these
 notes by a [stronger iid testing bound](../research/geometry/overlap.md).
 
-Prioritize external theorem-level comparison and proof review.
-Start with the countable simultaneous risk theorem, checking the
+Reserve theorem-level literature comparison for later.
+When resuming, start with the countable simultaneous risk theorem, checking the
 literature on local asymptotic minimax theory and globalization,
 then compare the 95 percent result with testing and modulus bounds.
 Keep the question of computing the local optimizers separate.
@@ -156,8 +169,7 @@ reports be calibrated to nominal levels without knowing the
 local scale? Distinguish marginal coverage at each fixed level
 from guarantees for a level chosen after seeing the data. Retain
 the leading constant in the linear split as a quantitative side
-question. Review the proofs and literature before adding further
-family studies.
+question. Keep track of the proof and literature reviews separately.
 
 ### Deferred question on fixed and moving scores
 
@@ -258,7 +270,7 @@ to dated notes retain the details without scheduling a package change.
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
 | Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |
-| Specific model tests | [Deferred applications](#deferred-applications). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
+| Specific model tests | [Applications and remaining questions](#applications-and-remaining-questions). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
 | Proof review and formalization | [Sources](../research/geometry/sources.md) and [formalization priorities](#formalization-priorities). Check the literature, audit arguments independently and verify upstream dependencies before building. |
 
 ## General theorem targets
@@ -279,7 +291,7 @@ to dated notes retain the details without scheduling a package change.
    tails. Use the [Tukey location result](../research/evaluations/2026-12-14-geometry-tukey.md)
    to test what the limit experiment alone says about an exact MLE.
 
-## Deferred applications
+## Applications and remaining questions
 
 The [two-endpoint beta study](../research/geometry/README.md#two-moving-beta-endpoints)
 settles the first comparison in writing. The metric, packing bounds
@@ -291,21 +303,18 @@ shows substantial small-sample undercoverage of a bootstrap rectangle.
 The [finite-sample alternative](../research/evaluations/2026-12-14-twobeta-envelope.md)
 pays for protection with a potentially large calibration grid.
 
-**Deferred beta question.** Obtain a practical joint endpoint region with finite-sample
-protection and adaptive size **through shape one**, including both shapes
-moving. Use the [one-ended pivot](../research/evaluations/2026-12-14-geometry-power-calibration.md)
-and the metric construction as benchmarks. Avoid relying on the
-unrestricted MLE. For a candidate interval write $Y_i$ in its unit
-coordinates. Conditioning on $\sum\log Y_i$ and $\sum\log(1-Y_i)$
-removes both shape parameters by sufficiency. The open questions are
-how much endpoint information survives, how to sample on this
-conditional space, and whether the accepted sets have controlled
-diameter on every sequence. First test a rectangle around $(1,1)$,
-then allow one shape to drift through two. Compare with a grid test
-using a statistic defined even for subunit shapes. Record simulation
-cost, worst excess coverage and normalized diameters.
+**Beta through one.** The [four-rank construction](../research/geometry/beta-through-one.md)
+gives a joint finite-sample bound on compact positive shape boxes,
+and adaptive asymptotic widths below two. It handles independent
+drift of both shapes. At shape pair $(0.5,0.5)$ and $n=100$ the
+longer mean side relative to the known-shape reference was about
+6.27 in the exploratory check. Improve that cost. A separate
+question is uniform efficiency through two. Conditioning on both
+shape sufficient statistics at candidate endpoints remains a
+possible alternative. Quantify its retained endpoint information
+and the cost of sampling the conditional law.
 
-### Other examples to revisit if a general theorem requires them
+### Other examples to revisit
 
 The [three comparisons](../research/geometry/README.md#three-comparisons)
 give a conditional calibration, a sharp comparison of two models with
@@ -317,7 +326,7 @@ Their assumptions suggest further questions.
 | Nuisance compensation | Folded normal and Bhattacharjee with shared magnitude data | Extend the matched-path test to composite separated classes, allowing both scale and width to vary under each hypothesis. |
 | Multiple approaches to the same law | NIG near normality and Tukey's uniform aliases | Compare pairs from different branches after optimizing nuisance. Determine which directions can actually be distinguished. |
 | Information concentrating or escaping | Huber, then a shrinking smoothing layer | Derive a general condition giving a Gaussian signal after rescaling observations. Test where rare counts instead produce a Poisson limit. |
-| Decision theory | Tukey location with scale free | Determine how estimating support length changes the minimax rule and the loss of choosing a likelihood maximizer. |
+| Decision theory | Tukey location with scale free | The [length comparison](../research/geometry/endpoint-examples.md#what-estimating-the-scale-costs) is written. Compare the fully fitted selection rule uniformly along moving shapes. |
 
 ## Formalization priorities
 

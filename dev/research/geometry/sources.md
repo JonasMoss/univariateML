@@ -2,6 +2,22 @@
 
 [Programme](README.md) · 14 December 2026
 
+## Worked endpoint procedures
+
+The [Tukey interval](endpoint-examples.md) uses uniform spacings,
+the oscillation estimate of the [known-nuisance calculation](../evaluations/2026-12-14-geometry-tukey.md)
+and diffuse priors. The [two-endpoint beta construction](beta-through-one.md)
+uses conditional uniform order statistics, monotone likelihood
+ratios and an independent-window Poisson comparison with drifting
+shapes held fixed for the lower bound. Its finite guarantee uses
+whole-cell quantile bounds. The [research code](endpoint_examples.py)
+uses floating point and the [seeded replay](check_endpoint_examples.py)
+checks the arithmetic, coverage implications and simulated costs.
+Those tests do not certify outward rounding or global correctness
+of numerical special functions. These applications postdate the
+transfer audit. Independent mathematical review, literature
+comparison and formal verification remain open.
+
 ## Consolidated uniform inference proof
 
 The [synthesis](transfer.md) gives a common proof of localization
