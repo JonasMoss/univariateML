@@ -458,7 +458,7 @@ maximum at \(\sqrt{.0076}/(\sqrt{.818}+\sqrt{.0076})\).
 At \(u=.055,.15\) it is already too low to reach the face after
 adding \(\epsilon\). Hence \(.055<u<.15\). The peak bound gives
 \(P+Q>1.4\). For \(P+Q\ge60\) the upper bound
-\(\log(.1275(P+Q))-[.818(.055)+.0076(.945)](P+Q)+\epsilon\) decreases
+\(\log(.1275(P+Q))-[.818(.055)+.0076(.945)]\,(P+Q)+\epsilon\) decreases
 and is below the face, so \(P+Q<60\). At a scale root, the mean logistic
 coordinate is \(u\). All coordinates other than the repeated positive
 knot contribute a total between .999 and 1.001, since each is separated
