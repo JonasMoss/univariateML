@@ -83,6 +83,13 @@ targets, plateaus and gaps in the set of laws.
 
 ## Research priorities
 
+The immediate mathematical question is which parts of classical
+asymptotic theory survive beyond a fixed regular chart. Uniform
+inference remains the guiding application. A general characterization
+or an obstruction can settle a question even without an algorithm
+for computing an optimal rule. Keep the application threads in
+this order.
+
 1. Optimal uniform inference for functionals with unknown resolution.
 2. Impossibility results, including the deferred Gleser–Hwang question.
 3. Extensions beyond compactness and uniform local doubling.
@@ -91,8 +98,28 @@ targets, plateaus and gaps in the set of laws.
 
 ## Next investigation
 
-**Step 1. How small can an honest report be when its local scale
-cannot be learned?**
+**What does efficiency require beyond a regular chart?**
+
+The [score and DQM study](../research/geometry/scores.md) separates
+the Euclidean shape at one sampling scale, the location of the
+signal in the observation space and fixed scores across scales.
+It gives the Gaussian likelihood and convolution arguments on a
+full Euclidean tangent. The example permits efficient local inference
+even when every fixed influence function fails.
+
+Next ask what survives **along the Gaussian directions of a mixed
+experiment**. Can we get a convolution bound for a target that
+changes linearly along those directions while retaining the other
+observations as nuisance information? State which translations
+exist on the actual set of labels. Lineality of its convex hull
+alone need not supply translated labels. Separately determine when
+local efficient statistics can be used without knowing the base law.
+Keep family studies and numerical optimization deferred.
+
+### Uniform inference results to retain
+
+**How small can an honest report be when its local scale cannot
+be learned?**
 
 For expected diameter charged on every outcome the
 [general theorem](../research/geometry/expected-diameter.md#the-theorem)
@@ -110,7 +137,7 @@ and bounds at possible jumps otherwise. At the 95 percent optimal
 expected-size constant the squared mean has a positive lower bound
 on exceedance at zero while away from zero the optimum is zero.
 
-Keep step 1 focused on **solving the limiting decision problems**.
+**Deferred decision problems.**
 Can we use the [finite optimization problems](../research/geometry/expected-diameter.md#a-formula-for-finite-lower-bounds)
 to get matching bounds when the worst case is near a singular law?
 The exact tail optimum at zero and the expected diameter optimum
@@ -169,6 +196,7 @@ to dated notes retain the details without scheduling a package change.
 | What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
+| DQM and efficiency | [Scores and convolution](../research/geometry/scores.md). Compare partition recovery with the information loss literature. Study mixed experiments and unknown base laws in the [next investigation](#next-investigation). |
 | Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |

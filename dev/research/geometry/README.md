@@ -2,7 +2,7 @@
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
-[Uniform decisions](decisions.md) ·
+[Scores and DQM](scores.md) · [Uniform decisions](decisions.md) ·
 [Functionals](functionals.md) · [Rates](modulus.md) · [Expected diameter](expected-diameter.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
@@ -83,6 +83,25 @@ line. The written proofs give the precise scope.
    convex hull test and constructs models realizing the alternatives.
    General realization uses subsequences. For cones the two alternatives,
    when available, can already occur along full sequences.
+
+## What replaces differentiability in quadratic mean?
+
+A full Euclidean metric tangent at a fixed law supplies
+[a quadratic mean expansion with scores that can move](scores.md#reading-the-result-without-a-chart)
+along its realizing sequence. It gives local asymptotic normality
+and the [Gaussian convolution bound](scores.md#efficiency-and-a-fixed-influence-function).
+Ordinary DQM in a given chart additionally requires that the
+scores settle down in $L^2$ across scales. A
+[mixed Hellinger distance test](scores.md#an-exact-distance-test-for-dqm)
+detects exactly this at an interior point.
+
+Without a chart we can still ask what a fixed summary of each
+observation retains. The [partition criterion](scores.md#a-test-without-coordinates)
+connects recovery of a local experiment to compactness of the
+normalized root increments in the score space. In a
+[Gaussian example](scores.md#a-gaussian-shift-whose-information-moves)
+the efficient variance is one at every setting, but a fixed
+influence function can cost any factor or fail to exist.
 
 ## What does stability mean?
 

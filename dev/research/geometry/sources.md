@@ -7,6 +7,7 @@
 The notes give written arguments for [joint compactness](tangents.md),
 [a common Gaussian and Poisson representation](structure.md),
 [the convex hull criterion and realization theorem](gaussian.md),
+[scores, quadratic mean expansions and efficiency](scores.md),
 [stability across scales and moving centers](stability.md),
 [the collection of limits near a law](accessible.md),
 [simultaneous minimax decisions](decisions.md),
@@ -18,6 +19,21 @@ pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
 models and subsequences. The [cone construction](gaussian.md#a-full-sequence-for-cones)
 has stronger conclusions under an additional hypothesis.
+
+The [score note](scores.md) uses the earlier mixture representation,
+orthogonal projections, the triangular array CLT and the classical
+likelihood tilt and Gaussian convolution arguments. The
+[replay](check_scores.py) checks the moving Gaussian example and
+the support calculation. For comparison see van der Vaart,
+*Asymptotic Statistics*, chapters 7 and 8, Pollard,
+*Hellinger differentiability*, and Le Cam and Yang,
+*On the preservation of local asymptotic normality under information
+loss*. These are reading leads. The distinction to check is between
+one given differentiable chart, approximating an entire local model
+by partitions, and retrieving a sequence of scores from its metric
+tangent. No priority search or independent review has been done for
+these statements. See the [existing Lean audit](../evaluations/2026-12-14-geometry-entropy-lean.md#external-candidates-to-revisit)
+for score and convolution imports before any formalization.
 
 The stability proofs use the Baire category theorem for complete
 metric spaces, the density of irrational rotations, Arzelà–Ascoli

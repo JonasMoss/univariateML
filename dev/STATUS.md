@@ -80,6 +80,8 @@ Validation runs up to 2026-11-27, formerly listed here:
   [metric and statistical tangents](research/geometry/tangents.md),
   [one representation over the whole tangent](research/geometry/structure.md)
   and [which directions must be Gaussian](research/geometry/gaussian.md).
+  The [score study](research/geometry/scores.md) relates Euclidean
+  tangents to local asymptotic normality, fixed scores and efficiency.
   The [stability study](research/geometry/stability.md) gives a
   two-sequence convergence test and generic stability under moving
   centers when every fixed law in the complete model has a limit.
