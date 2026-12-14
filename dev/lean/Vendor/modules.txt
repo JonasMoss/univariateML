@@ -1,3 +1,6 @@
+PaperLib.MeasureTheory.Constructions.BergeMaximum
+PaperLib.MeasureTheory.Constructions.MeasurableSelection
+PaperLib.MeasureTheory.Constructions.UscMaximumSelection
 PaperLib.Probability.Cdf.Basic
 PaperLib.Probability.Cdf.LatticeOscillation
 PaperLib.Probability.Cdf.QuantileConvergence
@@ -10,6 +13,7 @@ PaperLib.Probability.CentralLimitTheorem.MultivariateDelta
 PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 PaperLib.Probability.Concentration.EmpiricalDensityBernstein
 PaperLib.Probability.Concentration.GaussianLinearForm
+PaperLib.Probability.Distributions.OrderStatistic.ExponentialSpacings
 PaperLib.Probability.EmpiricalProcess.Basic
 PaperLib.Probability.EmpiricalProcess.Chaining
 PaperLib.Probability.EmpiricalProcess.DudleyContinuity
@@ -52,6 +56,8 @@ PaperLib.Probability.StochasticProcess.Modification
 PaperLib.Probability.StochasticProcess.ProjectiveLimit.Basic
 PaperLib.Probability.StochasticProcess.ProjectiveLimit.Extension
 PaperLib.Probability.StochasticProcess.ProjectiveLimit.Gaussian
+PaperLib.Probability.WeakConvergence.MultivariateCdf
+PaperLib.Probability.WeakConvergence.Varadarajan
 PaperLib.Statistics.HighDimensional.SubgaussianProcess
 PaperLib.Statistics.Nonparametric.EmpiricalCdf
 TauCeti.Algebra.Order.BigOperators.BoundedDifferences
@@ -114,7 +120,9 @@ TauCeti.Analysis.SpecialFunctions.Pow.NNReal
 TauCeti.Analysis.SpecialFunctions.Pow.Real
 TauCeti.Analysis.SpecialFunctions.Sqrt
 TauCeti.Analysis.SpecificLimits.DyadicSum
+TauCeti.Data.ENNReal.Inv
 TauCeti.Data.ENNReal.Weights
+TauCeti.Data.Fin.Tuple.OrderStatistic
 TauCeti.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 TauCeti.MeasureTheory.Constructions.Pi
 TauCeti.MeasureTheory.Constructions.Projective
@@ -124,10 +132,14 @@ TauCeti.MeasureTheory.Function.Holder
 TauCeti.MeasureTheory.Function.L1Space.Integrable
 TauCeti.MeasureTheory.Function.L2Space
 TauCeti.MeasureTheory.Function.LocallyIntegrable
+TauCeti.MeasureTheory.Function.Lp.Basic
 TauCeti.MeasureTheory.Function.Lp.Iterated
 TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+TauCeti.MeasureTheory.Function.Lp.LinearIsometry
+TauCeti.MeasureTheory.Function.Lp.Norm
 TauCeti.MeasureTheory.Function.Lp.Order
 TauCeti.MeasureTheory.Function.Lp.TendstoExponentTop
+TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 TauCeti.MeasureTheory.Function.LpSeminorm.EDist
 TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
 TauCeti.MeasureTheory.Function.Lusin
@@ -143,14 +155,21 @@ TauCeti.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 TauCeti.MeasureTheory.Integral.OddSymmetric
 TauCeti.MeasureTheory.Integral.Pi
 TauCeti.MeasureTheory.Integral.PiSystem
+TauCeti.MeasureTheory.Integral.Scheffe
 TauCeti.MeasureTheory.Integral.Torus.ContinuousMap
 TauCeti.MeasureTheory.MeasurableSpace.Eval
 TauCeti.MeasureTheory.MeasurableSpace.Pi
+TauCeti.MeasureTheory.MeasurableSpace.Selection
+TauCeti.MeasureTheory.MeasurableSpace.StrictMono
 TauCeti.MeasureTheory.Measure.AEMeasurable
 TauCeti.MeasureTheory.Measure.Atom
 TauCeti.MeasureTheory.Measure.Dirac
+TauCeti.MeasureTheory.Measure.Haar.NormedSpace
+TauCeti.MeasureTheory.Measure.Haar.Unique
 TauCeti.MeasureTheory.Measure.LowerSemicontinuousLintegral
 TauCeti.MeasureTheory.Measure.Mod0MeasureIso
+TauCeti.MeasureTheory.Measure.OpenPos
+TauCeti.MeasureTheory.Measure.PiWithDensity
 TauCeti.MeasureTheory.Measure.Portmanteau
 TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Borel
 TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Cdf
@@ -168,6 +187,7 @@ TauCeti.MeasureTheory.Measure.Tail
 TauCeti.MeasureTheory.Measure.Tight.ContinuousMap
 TauCeti.MeasureTheory.Measure.Typeclasses.Finite
 TauCeti.MeasureTheory.Measure.Weighted
+TauCeti.MeasureTheory.Measure.WithDensity
 TauCeti.MeasureTheory.Measure.ZeroOne
 TauCeti.MeasureTheory.OptimalTransport.Compactness
 TauCeti.MeasureTheory.OptimalTransport.Cost.Basic
@@ -182,7 +202,9 @@ TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Space
 TauCeti.MeasureTheory.OptimalTransport.Wasserstein.WeakConvergence
 TauCeti.MeasureTheory.OptimalTransport.Wasserstein.WeakDensity
 TauCeti.MeasureTheory.OuterMeasure.SymmDiff
+TauCeti.Order.Filter.AtTopBot
 TauCeti.Order.Interval.Finite
+TauCeti.Order.SuccPred.IntermediateValue
 TauCeti.Order.SymmDiff
 TauCeti.Order.WithBot
 TauCeti.Probability.Cdf
@@ -204,6 +226,7 @@ TauCeti.Probability.Distributions.Gaussian.Moments
 TauCeti.Probability.Distributions.Gaussian.Multivariate
 TauCeti.Probability.Distributions.Gaussian.Quantile
 TauCeti.Probability.Distributions.Gaussian.Transforms
+TauCeti.Probability.Distributions.OrderStatistic.Joint
 TauCeti.Probability.Distributions.Pareto.Basic
 TauCeti.Probability.Distributions.Pareto.PDF
 TauCeti.Probability.Distributions.Poisson.Basic
@@ -211,6 +234,7 @@ TauCeti.Probability.Distributions.Poisson.SizeBias
 TauCeti.Probability.Distributions.Poisson.Tail
 TauCeti.Probability.Distributions.Rademacher.Basic
 TauCeti.Probability.Distributions.Relations
+TauCeti.Probability.Distributions.Uniform.Basic
 TauCeti.Probability.GeneratingFunction
 TauCeti.Probability.HasLaw
 TauCeti.Probability.IdentDistrib
@@ -252,6 +276,7 @@ TauCeti.Probability.Renewal.Restart.Exponential
 TauCeti.Probability.Renewal.StrongLaw
 TauCeti.Probability.Renewal.UnusedTail
 TauCeti.Probability.StrongLaw
+TauCeti.RingTheory.Norm.RCLike
 TauCeti.Topology.Algebra.Group.LimUnder
 TauCeti.Topology.Algebra.Support
 TauCeti.Topology.Compactness.Compact
@@ -268,5 +293,7 @@ TauCeti.Topology.MetricSpace.Lebesgue
 TauCeti.Topology.Order.Interval
 TauCeti.Topology.Order.ProjIcc
 TauCeti.Topology.Semicontinuity.Approximation
+TauCeti.Topology.Semicontinuity.Basic
+TauCeti.Topology.Semicontinuity.GammaConvergence
 TauCeti.Topology.Separation.InvFunOn
 TauCeti.Topology.UniformSpace.Ascoli

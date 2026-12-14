@@ -12,14 +12,14 @@ commit (fc4f59e577fe) as this project, so no porting was needed.
 Licences: `LICENSE-formal-papers`, `LICENSE-TauCeti` (Apache-2.0). Upstream copyright headers
 are kept in every file.
 
-**What is copied.** The six PaperLib roots are
+**What is copied.** The original six PaperLib roots are
 `Probability.FunctionalLimit.{ContinuousMapping, SkorokhodRepresentation, MartingaleFCLT.FDD,
 PoissonLimit, Donsker}` and `Probability.EmpiricalProcess.DudleyUniformCLT`. The additional
 TauCeti root `TauCeti.Analysis.Contour.Argument.PowerSum` supplies the weighted argument
 principle for [the contour root count](../UnivariateML/Generic/ContourRootCount.lean).
 Its import closure contains 35 TauCeti modules, three shared with the PaperLib closure.
-The combined list in [modules.txt](modules.txt) contains 56 PaperLib and 216 TauCeti modules
-(about 96k lines). No file in the closure declares an `axiom` or a `megatheorem`.
+The five pointwise roots below add six PaperLib and 21 TauCeti files.
+The combined list in [modules.txt](modules.txt) contains 62 PaperLib and 237 TauCeti modules. No file in the closure declares an `axiom` or a `megatheorem`.
 
 **Build options.** TauCeti relies on Lean's default auto-bound implicits, so its lean_lib sets `autoImplicit = true, relaxedAutoImplicit = true` (this package turns them off by default). PaperLib uses `autoImplicit = false`, as upstream.
 
@@ -33,6 +33,27 @@ with its module list restricted to the 35-module PowerSum closure. It found no d
 declarations and all 419 declarations passed the axiom check. Separate `#print axioms`
 checks of the eight PowerSum theorems, `AnalyticOnNhd.mem_zeroMultiset_iff` and all
 12 contour root count theorems reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Pointwise audit (2026-12-14).** The [source list](../../roadmap/2026-12-14-pointwise-lean.sha256)
+records the additional import closure at the same pins. The five roots cover extended
+argmax selection, empirical weak convergence, exponential spacings, Γ-convergence and
+Scheffé's lemma. The [audit](PointwiseAudit.lean) checks every theorem in these
+27 modules including private helpers. All 761 passed with only `propext`,
+`Classical.choice` and `Quot.sound` allowed. The
+[roadmap](../../roadmap/2026-12-14-pointwise-lean.md#what-to-reuse-on-the-same-pins)
+lists the intended applications. From the repository root in the default cloud setup run
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  PaperLib.MeasureTheory.Constructions.UscMaximumSelection \
+  PaperLib.Probability.WeakConvergence.Varadarajan \
+  PaperLib.Probability.Distributions.OrderStatistic.ExponentialSpacings \
+  TauCeti.Topology.Semicontinuity.GammaConvergence \
+  TauCeti.MeasureTheory.Integral.Scheffe
+cd dev/lean
+sha256sum -c ../roadmap/2026-12-14-pointwise-lean.sha256
+LEAN_NUM_THREADS=1 nice -n 10 lake --packages=/workspace/lean-cloud/packages.json env lean Vendor/PointwiseAudit.lean
+```
 
 **Trust.** Both libraries are AI-generated and kernel-checked; statements can still misstate the
 intended mathematics. Check `#print axioms` and read the statement of every vendored theorem
