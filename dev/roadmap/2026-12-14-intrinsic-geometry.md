@@ -23,12 +23,41 @@ and [ideas beyond pointwise limits](2026-12-01-inference-beyond-asymptotics.md)
 provide application questions. A new family is most valuable when it
 separates competing explanations or tests a general theorem.
 
+## Programme
+
+Use the [five questions about a space of laws](../research/geometry/README.md#five-questions-about-a-space-of-laws)
+to organize work. Study the Hellinger completion and its small balls,
+their metric tangents, and the statistical experiments over those
+tangents. Then compare likelihood decisions and optimal decisions
+under a specified loss. Uniform inference requires a single rule
+for all possible centers. Keep track of which conclusions use only
+the distances, which use sampling laws, and which use a decision
+problem.
+
+The [joint compactness theorem](../research/geometry/tangents.md#compactness-theorem)
+covers arbitrary moving centers. The [representation theorem](../research/geometry/structure.md)
+puts the Gaussian and Poisson observations on the entire tangent.
+The [convex hull criterion](../research/geometry/gaussian.md)
+identifies the directions in which every such realization must be
+Gaussian. A [full sequence criterion](../research/geometry/tangents.md#which-experiments-occur-along-the-full-sequence)
+characterizes which experiments occur at a fixed center in some model.
+
 ## Next investigation
 
-**When does the local Hellinger geometry determine the limit experiment,
-and what extra information is needed when it does not?**
+**When do magnifications of a given model settle on one statistical
+experiment, and how does the answer change as the center moves?**
 
-Start with a useful obstruction. Observing $[h-B,h+A]$ with independent
+Seek conditions on the laws at neighboring scales that imply convergence
+over the full sequence. A first target is a summable bound on changes
+across scales, allowing relabeling by approximate isometries. Account
+for intermediate scales between the ones compared. Test the hypotheses
+against the [rotating arc](../research/geometry/gaussian.md#one-metric-tangent-and-a-continuum-of-statistical-tangents),
+which has a unique metric tangent and a continuum of statistical ones.
+Then compare centers separated by bounded and by diverging magnified
+distances. The former already admits a [recentering argument](../research/geometry/tangents.md#fixed-and-moving-centers).
+The latter is where a different local shape can enter.
+
+**What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
 Indeed the density on intervals containing the parameter is the exponential
 of minus their length. Integrating over intervals containing both locations
@@ -52,7 +81,7 @@ translates their convergence criterion into finite measures on compact
 simplices. It includes the atom at equality, activity, support changes,
 directed contiguity and two cautions about the printed quantifiers.
 
-**Next question.** Which structural assumptions allow joint experiments
+**Related identification question.** Which structural assumptions allow joint experiments
 to be recovered from smaller restrictions? Start with ordered increments.
 Check when the Poisson marks have one change along the order and what
 additional distances determine the Gaussian covariance. Require a
@@ -132,8 +161,9 @@ Their assumptions suggest further questions.
 
 ## Formalization priorities
 
-Consult the [online Lean source audit](../research/evaluations/2026-12-14-geometry-lean.md)
-and the [entropy audit](../research/evaluations/2026-12-14-geometry-entropy-lean.md)
+Consult the [online Lean source audit](../research/evaluations/2026-12-14-geometry-lean.md),
+the [entropy audit](../research/evaluations/2026-12-14-geometry-entropy-lean.md)
+and the [pointed geometry audit](../research/geometry/sources.md#lean-source-audit)
 before implementing general machinery. Recheck upstream declarations,
 licenses, assumptions and the exact pins when work resumes.
 

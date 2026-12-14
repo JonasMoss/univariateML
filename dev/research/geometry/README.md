@@ -1,7 +1,8 @@
 # Intrinsic Hellinger geometry and uniform inference
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
-[General theorem](../evaluations/2026-12-14-tangent.md) ·
+[Space of laws](#five-questions-about-a-space-of-laws) ·
+[Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
 [Pointwise MLE inventory](../asymptotics-coverage/README.md)
@@ -18,6 +19,73 @@ construct confidence sets with stated coverage and meaningful size even
 for sequences approaching faces or their intersections. Compare the
 actual likelihood rule with what the data allow under a specified loss.
 Keep the two goals separately assessable.
+
+## Five questions about a space of laws
+
+Start with an arbitrary collection $\mathcal P$ of probability laws.
+There are no parameters to choose. At sample size $n$, stand at one
+law $P$ and multiply all Hellinger distances by $\sqrt n$. Keep the
+whole neighborhood in view. At each point $Q$ in it, the statistician
+can observe a sample of size $n$ from $Q$. Now let $n$ grow.
+The center can stay fixed or move with $n$.
+
+| Layer | Question |
+|---|---|
+| Geometry | Which laws are close? What does completion add? How many distinguishable neighbors fit in a small ball? |
+| Metric tangents | What shapes appear under magnification? Do different centers or scales give different shapes? |
+| Statistical tangents | What can one observe in the limit at each point of that shape? Which aspects are forced by the distances? |
+| Decisions | For a given target and loss, what risk is attainable? What rule does likelihood maximization actually induce, including ties and escapes? |
+| Uniform inference | Can one procedure, without knowing the center, cover the target at the stated level with controlled size across all truth sequences? |
+
+The first two questions use only distances. The third remembers the
+sampling laws as well. The last two require choices about what to
+estimate and how to judge the answer.
+
+## What the shape tells us
+
+Consider a coin whose probability of heads can be anywhere from zero
+to one half. Its two ends are mirror images in Hellinger distance.
+Both magnify to the same half-line. Yet near all tails the informative
+observation is a **Poisson count**, and near the fair coin it is a
+**Gaussian measurement**. The [coin calculation](gaussian.md#a-coin-with-two-geometrically-identical-ends)
+takes just the two probabilities. A [second example](gaussian.md#one-metric-tangent-and-a-continuum-of-statistical-tangents)
+has one fixed law, one limiting half-line and a continuum of
+inequivalent statistical limits along different subsequences.
+
+There is an exact distinction. A full line forces Gaussianity.
+A half-plane forces an independent Gaussian observation parallel to
+the edge and permits a count in the inward direction. In general
+embed the limiting shape in its smallest closed affine Hilbert space
+using distances alone. **The shape forces a Gaussian shift in every
+iid realization exactly when its closed convex hull fills that space.**
+The statement concerns the whole magnified shape, even for questions
+about a pair of nearby points.
+
+Read the [directional result](gaussian.md#the-directions-that-must-be-gaussian)
+for the reason. Square roots of Poisson intensities must stay
+nonnegative. They cannot vary linearly along an entire two-sided
+line. Three written proofs give the precise scope.
+
+1. [Magnifying a space of laws](tangents.md) characterizes when every
+   sequence of centers and scales admits a subsequential limit. Even
+   without that uniform condition, any proper metric limit supports a
+   statistical limit after further extraction. A
+   [full sequence criterion](tangents.md#which-experiments-occur-along-the-full-sequence)
+   says which experiments can arise at a fixed law at all scales.
+   Taking $k$ independent copies must be equivalent to magnifying
+   the shape by $\sqrt k$.
+2. [One representation on the whole tangent](structure.md) gives
+   the possible experiments as independent Gaussian and Poisson
+   observations subject to a norm identity and positivity.
+3. [Which shapes force Gaussian limits?](gaussian.md) proves the
+   convex hull test and constructs models realizing the alternatives.
+   General realization uses subsequences. For cones the two alternatives,
+   when available, can already occur along full sequences.
+
+See [sources and proof status](sources.md) for the scope of the
+literature and Lean checks. The earlier array arguments and individual
+models below provide tools and tests for this programme.
+
 
 ## What to study
 

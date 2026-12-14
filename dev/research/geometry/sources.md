@@ -1,0 +1,102 @@
+# Sources and proof status for spaces of laws
+
+[Programme](README.md) · 14 December 2026
+
+## What is established here?
+
+The notes give written arguments for [joint compactness](tangents.md),
+[a common Gaussian and Poisson representation](structure.md) and
+[the convex hull criterion and realization theorem](gaussian.md).
+The scope is iid sampling of standard Borel observations, proper
+pointed limits and comparison by kernels on bounded neighborhoods.
+The general realization argument allows arbitrary compact countable
+models and subsequences. The [cone construction](gaussian.md#a-full-sequence-for-cones)
+has stronger conclusions under an additional hypothesis.
+
+The proofs have not undergone independent review or Lean verification.
+The [numerical replay](check_tangents.py) checks constants for examples
+only. No priority claim is intended. In particular the classical
+theory of infinitely divisible experiments already treats Gaussian
+and Poisson components. The purpose of the common representation
+here is to expose the **linear contraction and positivity constraint**
+in the intrinsic Hilbert space of the limiting distances.
+
+## Statistical experiments and changing index sets
+
+* The [statistical source review](../evaluations/2026-12-14-tangent-sources.md)
+  gives the checks against Janssen, Milbrodt and Strasser, especially
+  Sections 4–6, and Strasser, including Corollary 53.8 and Sections
+  60–61. The [array argument](../evaluations/2026-12-14-tangent.md)
+  includes identification on all faces of the weight simplex and
+  the [energy note](../evaluations/2026-12-14-hellinger-energy.md)
+  relates the coordinates to the classical convergence criteria.
+* For a related way to compare different index sets, Mémoli, Vose
+  and Williamson, *Geometry and Stability of Supervised Learning
+  Problems*, use a correspondence of predictors and a coupling of
+  data distributions. Their [risk distortion definition](https://github.com/AlexenderSokolov/cross-theory-formal-database/blob/3b9207c03d9dc146f393f68bcb683bbc4583979a/editable-corpus/sources/155482/source0.tex#L894-L904)
+  controls integrated absolute differences of losses. Here a relation
+  of laws controls metric distortion and supplies the labels for
+  two Markov kernels controlling total variation. This comparison
+  was checked in the linked TeX source. A search of publicly
+  indexed source code is incomplete as a literature search.
+
+## Metric geometry
+
+The finite net, diagonal and packing arguments are given directly.
+For background consult Burago, Burago and Ivanov, *A Course in Metric
+Geometry*, chapter 7. Leads for a closer comparison are
+
+* Chen and Rossi, [Locally rich compact sets](https://arxiv.org/abs/1406.7643),
+  for the range of possible magnifications,
+* Le Donne, [Metric spaces with unique tangents](https://arxiv.org/abs/1012.2210),
+  for uniqueness questions,
+* Ishiki, [On the Assouad dimension and convergence of metric spaces](https://arxiv.org/abs/1911.07455),
+  for changes of scale and covering bounds.
+
+These are reading leads. Only bibliographic metadata was checked
+for the three preprints. Direct arXiv PDF access returned HTTP 403.
+No theorem in the argument depends on a particular formulation in
+those papers. The comparison still to make is between fixed and
+moving centers, exact balls and balls with slack, and the hypotheses
+needed for results at one specified center.
+
+## Lean source audit
+
+The following declarations were inspected online at pinned revisions.
+
+* Mathlib has [an estimate from approximate subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/GromovHausdorff.lean#L534-L540),
+  [total boundedness from diameter and covering bounds](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/GromovHausdorff.lean#L730-L738)
+  and [completeness of the Gromov–Hausdorff space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/GromovHausdorff.lean#L936-L940).
+  These concern compact unpointed spaces. Our rows can be noncompact
+  and we use increasing balls with a distinguished center.
+* A [pointed approximation](https://github.com/google-deepmind/formal-papers-2022/blob/a21e82040a1aeee5094971a08c6eac4fb58fe3d4/arxiv/2204.06649/Papers/arxiv_2204_06649/Defs.lean#L185-L199)
+  and [its convergence definition](https://github.com/google-deepmind/formal-papers-2022/blob/a21e82040a1aeee5094971a08c6eac4fb58fe3d4/arxiv/2204.06649/Papers/arxiv_2204_06649/Defs.lean#L242-L249)
+  are in Google DeepMind's formalization of Osorio Acevedo and
+  Sánchez Sanabria. The map preserves the origin and controls
+  distortion on the open $1/\epsilon$ ball with density on a
+  smaller ball. To compare with our relations, select a match
+  on a large ball and allow extra error for the choice of match.
+  Conversely fill in missing partners using density on a smaller
+  ball. The source imports PaperLib and carries a
+  [paper attribution and license notice](https://github.com/google-deepmind/formal-papers-2022/blob/a21e82040a1aeee5094971a08c6eac4fb58fe3d4/arxiv/2204.06649/Papers/arxiv_2204_06649/Defs.lean#L1-L14).
+* PaperLib has [all-scale doubling](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Topology/MetricSpace/Doubling.lean#L74-L85),
+  [iteration](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Topology/MetricSpace/Doubling.lean#L165-L199),
+  [packing](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Topology/MetricSpace/Doubling.lean#L252-L260) and
+  [properness](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Topology/MetricSpace/Doubling.lean#L425-L430).
+  The compactness theorem needs uniform control only below a
+  fixed radius, so check the range of radii before applying a lemma.
+
+The inspected [paper project](https://github.com/google-deepmind/formal-papers-2022/blob/a21e82040a1aeee5094971a08c6eac4fb58fe3d4/arxiv/2204.06649/lake-manifest.json)
+and [PaperLib project](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/lake-manifest.json)
+use the same Lean 4.36.0 and Mathlib `fc4f59e577fe` pins checked
+for this project. Both repositories have Apache 2.0 licenses at
+the root. Recheck file-specific notices, dependencies and axioms
+before reuse. No code was copied, imported or compiled.
+
+A useful first formal target is the lineality argument for a
+positive affine family of square roots with $L^2$ increments.
+It isolates a geometric implication without requiring a library of
+pointed spaces or a construction of Poisson random measures first.
+For the statistical infrastructure see the earlier
+[Lean audit](../evaluations/2026-12-14-geometry-lean.md) and
+[covering number audit](../evaluations/2026-12-14-geometry-entropy-lean.md).
