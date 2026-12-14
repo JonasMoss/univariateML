@@ -158,7 +158,9 @@ $\max_P B_{\tau,a}(P)$ as in the [law theorem](decisions.md#the-decision-theorem
 No pointwise uniqueness of the limit is required.
 For point estimation the [all-precisions theorem](precision.md)
 determines when one sequence can attain these bounds for every
-absolute-error threshold simultaneously.
+absolute-error threshold simultaneously. For coverage the
+[nesting theorem](nested.md) gives the cost of requiring reports
+to grow by inclusion across all diameter budgets.
 
 ### Proof of the lower bound
 

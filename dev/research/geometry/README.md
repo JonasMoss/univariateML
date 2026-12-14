@@ -3,7 +3,7 @@
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Scores and DQM](scores.md) · [Symmetry](symmetry.md) ·
-[One estimator for all precisions](precision.md) · [Uniform decisions](decisions.md) ·
+[One estimator for all precisions](precision.md) · [Nested confidence sets](nested.md) · [Uniform decisions](decisions.md) ·
 [Functionals](functionals.md) · [Rates](modulus.md) · [Expected diameter](expected-diameter.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
@@ -135,6 +135,33 @@ Neither implies the other. The [translated Poisson endpoint](symmetry.md#transla
 has neither property for exponent $1<a<2$. In a mixed limit,
 [one correction rule](symmetry.md#one-rule-across-nuisance-values)
 must work across nuisance values.
+
+## Can optimal confidence sets be nested?
+
+A wider interval can keep every previously covered value while
+moving its midpoint. Does that freedom suffice to make the
+entire optimal coverage curve attainable?
+
+The [general nesting theorem](nested.md) gives the smallest
+possible shortfall across centers and diameter budgets, including
+truth-dependent scales. It has a [finite obstruction test](nested.md#a-finite-obstruction-test).
+At a known common scale this gives a curve of coverage under
+hard diameter constraints.
+
+In a full scalar location experiment with continuous conditional
+noise densities, [unimodality is necessary and sufficient](nested-location.md#the-endpoint-swap-and-unimodality).
+A recursion covers densities with jumps. The [translated Poisson
+endpoint](nested-location.md#the-translated-poisson-endpoint)
+has optimal nested intervals even though it admits no single
+optimal midpoint.
+
+In the [interval and Gaussian model](nested-location.md#the-same-hellinger-geometry-with-opposite-answers)
+the Hellinger distances are identical for all splits. The pure
+interval admits optimal nesting. Any positive share of Gaussian
+change-point information makes every prescribed pair of distinct
+widths conflict. The [optimal shortfall](nested-location.md#sharp-order-for-a-small-gaussian-share)
+has order $\sqrt q$ as the Gaussian share $q$ tends to zero.
+This is an iid example with a full-sequence limit.
 
 ## What does stability mean?
 

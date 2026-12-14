@@ -14,8 +14,9 @@ The notes give written arguments for [joint compactness](tangents.md),
 [decisions for functionals](functionals.md),
 [normalizations from the local modulus](modulus.md),
 [optimal expected diameter](expected-diameter.md),
-[efficiency under translations](symmetry.md) and
-[one estimate at every precision](precision.md).
+[efficiency under translations](symmetry.md),
+[one estimate at every precision](precision.md) and
+[nested confidence sets](nested.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -243,6 +244,34 @@ estimation, Hunt–Stein averaging, equivalence via posterior laws
 and simultaneous risk bounds before making any attribution of
 novelty. The Janssen–Ostrovski comparison above remains limited
 to the abstract.
+
+## Nested confidence sets
+
+The [uniform theorem](nested.md) combines the compactness and
+sample extension arguments of the functional and precision notes
+with constraints on the cumulative report. The [location study](nested-location.md)
+uses the normalized likelihood representation in the translation
+note and the [exact iid reduction](stability.md#exact-reduction-of-the-observations).
+It gives direct proofs of the interval recursion, the continuous
+density converse, the Poisson limit argument and the two-width
+obstruction. Standard inputs include convergence of bounded
+conditional-expectation martingales, Gaussian shift likelihoods,
+Brownian scaling, independent increments and Brownian growth
+sublinear in time. The finite-window argument also gives a direct
+way to pass log-concavity to the conditional limit.
+
+The [deterministic replay](check_nested.py) enumerates a finite
+problem with different scales and duplicate target values. It
+checks the recursion and the conditional three-bump shortfall
+on grids and evaluates the Poisson likelihood in two ways on
+nine grids. These checks do not validate the limiting arguments
+or give a numerical bound on the probability of the Brownian
+event. The written proofs await independent review and formal
+verification. Priority remains unchecked. Literature comparisons
+to make include invariant confidence procedures, shortest intervals
+and concentration functions, highest density regions, weak closure
+of log-concave laws and the classical change-point likelihood
+experiment.
 
 ## Statistical experiments and changing index sets
 

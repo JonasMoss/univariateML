@@ -122,15 +122,25 @@ tests simultaneous attainment across centers and tolerances with
 finite lists, even without a group. Check the Janssen–Ostrovski
 theorem statements and review the proofs before claiming novelty.
 
-**Next question.** When can one choose nested confidence sets
-attaining the optimal coverage curve across widths? Start with
-one scalar location orbit. A common center is sufficient, yet
-the one-sided exponential shows it is unnecessary. Look for
-a conditional criterion for choosing nested intervals of largest
-mass, then ask which finite obstructions persist with partial
-symmetries and with unknown centers. Keep separate the choice
-of one estimate, nested reports and a different rule at each
-precision. Defer further family studies.
+The [nested confidence theorem](../research/geometry/nested.md)
+gives an exact worst shortfall with unknown centers. The
+[location criterion](../research/geometry/nested-location.md)
+reduces to unimodality for continuous conditional densities.
+The translated Poisson endpoint admits nesting. In the linear
+interval and Gaussian model, adding any positive Gaussian share
+while keeping the Hellinger geometry fixed creates a conflict at
+every specified pair of distinct widths. This works on the full
+iid sequence. The [matching bounds](../research/geometry/nested-location.md#sharp-order-for-a-small-gaussian-share)
+give order $\sqrt q$ as the Gaussian share $q$ tends to zero.
+The lower bound already holds for each fixed pair of widths.
+
+**Next question.** When can the optimal nested width-indexed
+reports be calibrated to nominal levels without knowing the
+local scale? Distinguish marginal coverage at each fixed level
+from guarantees for a level chosen after seeing the data. Retain
+the leading constant in the linear split as a quantitative side
+question. Review the proofs and literature before adding further
+family studies.
 
 ### Deferred question on fixed and moving scores
 
@@ -226,7 +236,7 @@ to dated notes retain the details without scheduling a package change.
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
 | DQM and efficiency | [Deferred question on fixed and moving scores](#deferred-question-on-fixed-and-moving-scores). Compare partition recovery with the information loss literature. |
-| Efficiency and nested confidence sets | [Translation criteria](../research/geometry/symmetry.md) and [uniform shortfall](../research/geometry/precision.md). Compare the point estimator with nested reports and review classical results as listed in the [source guide](../research/geometry/sources.md#what-the-new-arguments-use). |
+| Efficiency and nested confidence sets | [Precision theorem](../research/geometry/precision.md), [nesting theorem](../research/geometry/nested.md), [location experiments](../research/geometry/nested-location.md). Find sharp constants, investigate calibration when the scale is unknown and review [classical comparisons](../research/geometry/sources.md#nested-confidence-sets). |
 | Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |

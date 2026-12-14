@@ -105,7 +105,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   separates convolution from simultaneous optimality. The
   [precision theorem](research/geometry/precision.md) characterizes
   when one estimator attains the best error probabilities across
-  centers and tolerances. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
+  centers and tolerances. The [nesting theorem](research/geometry/nested.md)
+  gives the cost of nested confidence sets. The [location study](research/geometry/nested-location.md)
+  resolves the translated Poisson example and gives an iid
+  obstruction at identical Hellinger distances. The [open threads](roadmap/2026-12-14-intrinsic-geometry.md#open-threads)
   include [noncompact inference](https://github.com/JonasMoss/univariateML/issues/81).
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration

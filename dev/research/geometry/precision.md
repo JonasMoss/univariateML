@@ -223,4 +223,6 @@ This is a comparison of point estimators. A family of confidence
 intervals can move its center as its width changes. In the second
 example the optimal intervals ending at the sample minimum are
 even nested. A positive gap for a common point estimate does not
-preclude such inference.
+preclude such inference. The [nesting theorem](nested.md)
+and [translation criterion](nested-location.md) address this
+separate question.

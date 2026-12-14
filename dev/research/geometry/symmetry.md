@@ -376,6 +376,10 @@ curve](precision.md#identical-optimal-curves-with-different-answers).
 
 ### Translated fractional Poisson process
 
+For this experiment the [conditional density is log-concave](nested-location.md#the-translated-poisson-endpoint).
+The optimal interval can move its center with the width and
+remain nested. Here we ask about a fixed center and convolution.
+
 Consider the [endpoint experiment](../evaluations/2026-12-14-twobeta-poisson.md#coordinates-and-limit-experiment)
 with intensity $C(y-h)_+^{a-1}dy$, $C>0$, $1<a<2$, $h\in\mathbb R$.
 Take $T$ the first point, $S$ the configuration of all subsequent
