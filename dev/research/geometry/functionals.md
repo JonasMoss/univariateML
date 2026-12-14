@@ -358,6 +358,11 @@ Thus the distinction between joint success and size on all outcomes
 cannot simply be dropped. At zero the natural scale is $n$ even
 though no fixed finite multiple of $1/n$ gives the latter guarantee.
 
+The [expected diameter calculation](expected-diameter.md#squaring-the-usual-interval)
+solves a different size criterion, charging on all outcomes. It
+uses the exact reciprocal modulus, whose constants differ from
+the illustrative normalization above.
+
 ## Power beta with a moving endpoint and unknown shape
 
 Consider the [power-beta model](../evaluations/2026-12-14-geometry-edge.md#power-beta)

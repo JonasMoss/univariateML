@@ -81,20 +81,43 @@ learning the scale to vanishing relative error. They cover nuisance
 compensation and power beta, with counterexamples for smooth flat
 targets, plateaus and gaps in the set of laws.
 
+## Research priorities
+
+1. Optimal uniform inference for functionals with unknown resolution.
+2. Impossibility results, including the deferred Gleser–Hwang question.
+3. Extensions beyond compactness and uniform local doubling.
+4. Likelihood decisions compared with intrinsic optima.
+5. Applications to individual families once they test a general claim.
+
 ## Next investigation
 
-**What is the optimal size of honest sets when the local scale
+**Step 1. How small can an honest report be when its local scale
 cannot be learned?**
 
-The squared normal mean has a rate we can attain in probability
-but no fixed multiple bounds the normalized diameter with
-probability tending to one at zero. Study the full tail tradeoff
-between coverage and size, or normalized expected diameter, when
-the relative scale varies on the limiting experiment. Start with
-the squared mean and the compensated width examples. Determine
-when a single procedure can attain the worst limiting tradeoff.
-Keep the distinction between size on successful reports and size
-on all outcomes explicit.
+For expected diameter charged on every outcome the
+[general theorem](../research/geometry/expected-diameter.md#the-theorem)
+now reduces the sharp local worst-case value to limiting experiments.
+One procedure attains all these bounds under the stated hypotheses.
+For real targets the raw positive, uniformly doubling modulus works
+directly. [Squaring the Gaussian interval](../research/geometry/expected-diameter.md#squaring-the-usual-interval)
+solves the 95 percent problem in the units $w_P(1/\sqrt n)$.
+A different radius can change the optimizer while preserving the rate.
+
+The [tail result](../research/geometry/expected-diameter.md#how-often-must-a-report-exceed-a-given-size)
+separates coverage from the chance of exceeding a given diameter.
+It gives exact transfer under strict growth of the normalization
+and bounds at possible jumps otherwise. At the 95 percent optimal
+expected-size constant the squared mean has a positive lower bound
+on exceedance at zero while away from zero the optimum is zero.
+
+Keep step 1 focused on **solving the limiting decision problems**.
+Can we use the [finite optimization problems](../research/geometry/expected-diameter.md#a-formula-for-finite-lower-bounds)
+to get matching bounds when the worst case is near a singular law?
+The exact tail optimum at zero and the expected diameter optimum
+in units of a one-standard-error shift are open for the squared
+mean. Investigate how changing the radius or requiring a single
+rule to control both criteria affects optimality. Keep family
+work deferred.
 
 **What distances can miss.** Observing $[h-B,h+A]$ with independent
 unit exponentials gives affinity $e^{-|h-k|}$ between locations $h,k$.
@@ -148,7 +171,7 @@ to dated notes retain the details without scheduling a package change.
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
 | Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
-| Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [size under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
+| Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
 | Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |
 | Specific model tests | [Deferred applications](#deferred-applications). Two beta endpoints through shape one, nuisance compensation, NIG, Tukey aliases, Huber and choice of likelihood contact. |
 | Proof review and formalization | [Sources](../research/geometry/sources.md) and [formalization priorities](#formalization-priorities). Check the literature, audit arguments independently and verify upstream dependencies before building. |

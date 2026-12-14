@@ -147,6 +147,10 @@ has all fixed moments of $U$ bounded uniformly by its exponential
 tail. For confidence diameter, (3) gives the corresponding lower
 order in every positive moment when $\alpha<1/2$.
 
+For the sharp minimax constant in expected diameter see the
+[localization theorem](expected-diameter.md#the-theorem).
+For real targets with positive oscillation it uses (1) directly.
+
 ## When the rate gives a nondegenerate limit
 
 Now suppose $w_P(r)>0$ at every center and every positive radius.

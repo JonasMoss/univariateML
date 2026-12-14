@@ -3,7 +3,7 @@
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Uniform decisions](decisions.md) ·
-[Functionals](functionals.md) · [Rates](modulus.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
+[Functionals](functionals.md) · [Rates](modulus.md) · [Expected diameter](expected-diameter.md) · [Open threads](../../roadmap/2026-12-14-intrinsic-geometry.md#open-threads) ·
 [Array theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
@@ -176,6 +176,27 @@ the target within a specified size.
   In the full Gaussian limit, projecting an optimal joint disk
   gives a 95 percent interval about 24.9 percent longer than
   targeting the log endpoint directly.
+
+## How small can honest sets be on average?
+
+Charge for diameter on every report, including a miss. The
+[expected diameter theorem](expected-diameter.md#the-theorem)
+shows when one sequence with finite-sample coverage attains the
+sharp local worst-case asymptotic values near every law. Compute
+each value as the supremum over [finite limiting experiments](expected-diameter.md#the-limit-decision-problem)
+with their target distances and relative scales. The procedure
+does not have to learn the scale. A [localization bound](expected-diameter.md#a-bound-for-combining-local-rules)
+controls rare wide reports while reusing all observations.
+
+For the [squared normal mean](expected-diameter.md#squaring-the-usual-interval)
+the image of the usual 95 percent interval is minimax for expected
+diameter divided by the modulus at $1/\sqrt n$. Changing that
+radius to allow a shift of one standard error changes the optimality
+conclusion even though the rates agree.
+The [tail comparison](expected-diameter.md#a-difference-visible-at-95-percent)
+shows that the optimal average-size constant can be exceeded with
+vanishing probability away from zero, while at zero every honest
+procedure must sometimes exceed it.
 
 ## Can the model and target supply the rate?
 

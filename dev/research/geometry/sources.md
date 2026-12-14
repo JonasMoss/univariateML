@@ -10,8 +10,9 @@ The notes give written arguments for [joint compactness](tangents.md),
 [stability across scales and moving centers](stability.md),
 [the collection of limits near a law](accessible.md),
 [simultaneous minimax decisions](decisions.md),
-[decisions for functionals](functionals.md) and
-[normalizations from the local modulus](modulus.md).
+[decisions for functionals](functionals.md),
+[normalizations from the local modulus](modulus.md) and
+[optimal expected diameter](expected-diameter.md).
 The scope is iid sampling of standard Borel observations, proper
 pointed limits and comparison by kernels on bounded neighborhoods.
 The general realization argument allows arbitrary compact countable
@@ -64,6 +65,20 @@ No theorem-level comparison was made in this pass. Check in
 particular which moduli are centered at an individual law, which
 compare two classes, and which quantifiers on honesty and diameter
 are used.
+
+The [expected diameter proof](expected-diameter.md) uses the testing
+estimate's moment bounds and a mixture of overlapping local rules
+on the full data. The finite experiments use the joint compactness
+theorem. Their dual formula uses convex duality with strict
+feasibility. The squared normal mean calculation uses a diffuse
+prior and Gaussian sufficiency. The [replay](check_expected_diameter.py)
+integrates the interval length directly and checks primal and dual
+values on two binary experiments. The tail comparison uses sample
+amplification and the Gaussian likelihood ratio test. The replay
+checks the overlap and the resulting exceedance bound. No priority search was made.
+Compare with work on minimum expected length under uniform coverage,
+variable length intervals and minimax confidence procedures before
+claiming novelty. Pay attention to the truth-dependent denominator.
 
 The proofs have not undergone independent review or Lean verification.
 The [numerical replay](check_tangents.py) checks constants for examples
