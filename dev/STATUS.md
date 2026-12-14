@@ -72,7 +72,11 @@ Validation runs up to 2026-11-27, formerly listed here:
   `dev/lean/Asymptotics/`.
 - **Intrinsic geometry and uniform inference.** The
   [research programme](research/geometry/README.md) studies Hellinger geometry
-  as a goal in its own right. Its first written results cover moving endpoints,
+  as a goal in its own right. The [unified inference proof](research/geometry/transfer.md)
+  separates localization from identification and gives a 95 percent
+  confidence-set criterion. The [proof audit](research/geometry/transfer-audit.md)
+  records its limits and verification status.
+  The first written results cover moving endpoints,
   drifting power-beta shapes, skew-t near normality and both Huber limits.
   The [general convergence argument](research/evaluations/2026-12-14-tangent.md)
   gives a Gaussian criterion and a joint Gaussian and Poisson

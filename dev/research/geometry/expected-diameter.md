@@ -768,7 +768,7 @@ Run `python3 dev/research/geometry/check_expected_diameter.py`.
 It checks normal interval lengths, finite decision problems and
 the equal-geometry comparison by separate calculations.
 These are tests of formulas. The proofs
-are written arguments pending independent review, literature
+are written arguments pending external review, literature
 comparison and Lean verification. General attainment is existential
 and does not make the required local optimizations computationally
 efficient.

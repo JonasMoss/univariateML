@@ -1,6 +1,7 @@
 # Intrinsic Hellinger geometry and uniform inference
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
+[Unified theorem](transfer.md) · [Proof audit](transfer-audit.md) ·
 [Space of laws](#five-questions-about-a-space-of-laws) ·
 [Scores and DQM](scores.md) · [Symmetry](symmetry.md) ·
 [One estimator for all precisions](precision.md) · [Nested confidence sets](nested.md) · [Uniform decisions](decisions.md) ·
@@ -22,6 +23,28 @@ construct confidence sets with stated coverage and meaningful size even
 for sequences approaching faces or their intersections. Compare the
 actual likelihood rule with what the data allow under a specified loss.
 Keep the two goals separately assessable.
+
+## Reading route for uniform inference
+
+Start with the [95 percent confidence-set result](transfer.md#what-this-means-for-a-95-percent-confidence-set).
+For continuous real targets with positive local oscillation in
+our compact doubling iid setting, the same growth test decides
+whether the local rate is achievable and whether one procedure
+can attain sharp local expected diameter with uniform coverage.
+
+1. [Localization](transfer.md#one-theorem-for-simultaneous-risk-bounds)
+   asks when procedures on fixed sampling neighborhoods can be
+   combined without knowing the true center.
+2. [Identification](transfer.md#identifying-the-bounds-from-experiments)
+   replaces those neighborhoods by limiting statistical experiments
+   when actions and losses transfer in both directions.
+3. The [application table](transfer.md#which-problems-does-this-cover)
+   lists what each decision problem adds. The [proof audit](transfer-audit.md)
+   records two counterexamples to broader claims and outstanding
+   verification work.
+
+The earlier proofs below remain useful for details and alternative
+constructions. The geometry questions also stand on their own.
 
 ## Five questions about a space of laws
 
@@ -299,7 +322,9 @@ For a procedure that must work at every truth, separate three tests.
 * [Honest confidence diameters](modulus.md#an-exact-criterion-for-honest-diameter-rates)
   have this order at every fixed confidence level if and only if
   doubling small radii multiplies the oscillation by a bounded factor
-  uniformly in the center. This is a separate assumption on the target.
+  uniformly in the center. The [iid testing bound](overlap.md)
+  shows that 95 percent coverage alone suffices for necessity.
+  This is a separate assumption on the target.
 * [Nondegenerate local limits](modulus.md#when-the-rate-gives-a-nondegenerate-limit)
   also require reliable decay under a fixed reduction in radius.
   For positive moduli, averaging over nearby radii produces a

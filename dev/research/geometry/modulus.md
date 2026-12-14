@@ -71,13 +71,11 @@ $$
 $$
 Here $\Pr_P$ includes the sample and any randomization. The sets
 may depend on $\alpha$. In the necessity direction it suffices to
-have (2) at just one level with
-$$
- 2\alpha<1-\sqrt{1-e^{-2}},
-$$
-for example 99 percent coverage. This sufficient threshold for
-the converse comes from the affinity bound. We do not claim it is
-sharp or that this argument proves necessity at 95 percent alone.
+have (2) and uniform asymptotic honesty at **95 percent alone**.
+Hence existence at 95 percent, existence at every fixed level
+with a possibly different rule, and (1) are equivalent. The
+[iid overlap lemma](overlap.md) supplies the needed margin.
+No sharp boundary on the confidence level is asserted.
 
 Under (1) we get more. A single plug-in estimator has error of
 this order in probability uniformly, and the sets can have honest
@@ -121,9 +119,12 @@ estimation error probabilities at half the separation to be at
 least $(1-\operatorname{TV}(P^n,Q^n))/2$ when the separation is
 positive, by testing with the closer target.
 
-**Necessity.** At the stated high confidence choose $t>1$ close
-enough to one that (4) stays bounded below by some $p>0$.
-Together (2) and (4) imply $w_P(tr_n)\le M w_P(r_n)$ for a common
+**Necessity.** At $\alpha=0.05$ take $t>1$ from the
+[iid overlap lemma](overlap.md). Use the first expression in (4),
+which is at least $0.102-2\alpha-o(1)$, hence bounded below by
+some $p>0$. The elementary square-root bound in (4) alone would
+only suffice when $2\alpha<1-\sqrt{1-e^{-2}}$.
+Together (2) and this two-truth bound imply $w_P(tr_n)\le M w_P(r_n)$ for a common
 $M$, all centers and all sufficiently large $n$. Otherwise take a
 maximizing pair and contradict (2) with tail bound below $p$.
 For any $1<s<t$ and small $r$, choose $n$ with
@@ -478,5 +479,5 @@ point checks. Uniform conclusions use the written proofs.
 The results identify orders. Optimal constants depend on the
 chosen units and decision problem. The [functional theorem](functionals.md)
 supplies a minimax characterization once the units are chosen.
-The literature comparison and proof review remain open in the
+The literature comparison and external proof review remain open in the
 [source guide](sources.md).

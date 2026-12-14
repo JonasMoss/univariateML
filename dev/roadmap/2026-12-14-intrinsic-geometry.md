@@ -98,7 +98,24 @@ this order.
 
 ## Next investigation
 
-**What does efficiency require beyond a regular chart?**
+**Consolidate and validate the uniform inference theorem.** The
+[common proof](../research/geometry/transfer.md) now separates
+localization from identification. The [adversarial review](../research/geometry/transfer-audit.md)
+records the five checks and qualifications, including an exact-cutoff
+counterexample with a known, monotone, diverging scale. The
+[95 percent corollary](../research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)
+ties the modulus criterion to sharp local expected diameter.
+The previous 95 percent necessity question is resolved in these
+notes by a [stronger iid testing bound](../research/geometry/overlap.md).
+
+Prioritize external theorem-level comparison and proof review.
+Start with the countable simultaneous risk theorem, checking the
+literature on local asymptotic minimax theory and globalization,
+then compare the 95 percent result with testing and modulus bounds.
+Keep the question of computing the local optimizers separate.
+The existing model-specific examples are stress tests.
+
+### Efficiency beyond a regular chart
 
 The [score and DQM study](../research/geometry/scores.md) separates
 the Euclidean shape at one sampling scale, the location of the
@@ -134,7 +151,7 @@ iid sequence. The [matching bounds](../research/geometry/nested-location.md#shar
 give order $\sqrt q$ as the Gaussian share $q$ tends to zero.
 The lower bound already holds for each fixed pair of widths.
 
-**Next question.** When can the optimal nested width-indexed
+**Deferred calibration question.** When can the optimal nested width-indexed
 reports be calibrated to nominal levels without knowing the
 local scale? Distinguish marginal coverage at each fixed level
 from guarantees for a level chosen after seeing the data. Retain
@@ -237,7 +254,7 @@ to dated notes retain the details without scheduling a package change.
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
 | DQM and efficiency | [Deferred question on fixed and moving scores](#deferred-question-on-fixed-and-moving-scores). Compare partition recovery with the information loss literature. |
 | Efficiency and nested confidence sets | [Precision theorem](../research/geometry/precision.md), [nesting theorem](../research/geometry/nested.md), [location experiments](../research/geometry/nested-location.md). Find sharp constants, investigate calibration when the scale is unknown and review [classical comparisons](../research/geometry/sources.md#nested-confidence-sets). |
-| Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
+| Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). The [95 percent converse](../research/geometry/overlap.md) now has a written proof. Check the sharp confidence threshold, compare with classical moduli and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
 | Likelihood and optimal decisions | [Theorem targets](#general-theorem-targets). Transfer selected maximizers, handle ties and tails, and compare risk with the intrinsic benchmark. |

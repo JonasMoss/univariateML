@@ -177,10 +177,13 @@ Indeed compactness supplies a fixed finite cover for large radii,
 so doubling extends to all radii after increasing the constant.
 Iteration gives a polynomial local packing bound. Integrate the
 [finite net testing bound](../evaluations/2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound),
-whose tail is summable. Its pairwise tests only need references
-for the finitely many pairs. Define their bounded contrasts to
-be zero on common null regions, as in the proof with a common
-reference for each triple of laws.
+whose tail is summable. For the pairwise contrasts choose
+densities relative to a positive probability mixture over a
+countable Hellinger-dense list in the compact model. Total
+variation continuity gives domination of every truth. Choose
+finite nonnegative versions and put the contrast equal to zero
+where both densities vanish. This gives the same bounded statistic
+for all testing comparisons, including off the pair's supports.
 
 We use (3) both to locate the truth and to compare experiments
 of slightly different sizes. Given $m$ observations, append $b$

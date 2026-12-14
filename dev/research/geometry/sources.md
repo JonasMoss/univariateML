@@ -2,6 +2,23 @@
 
 [Programme](README.md) · 14 December 2026
 
+## Consolidated uniform inference proof
+
+The [synthesis](transfer.md) gives a common proof of localization
+by combining the finite-net testing pilot with the overlapping
+weights from the expected-diameter argument. It separates this
+from risk transfer by kernels. The [proof audit](transfer-audit.md)
+records independent agent reviews, their scope, corrections and
+counterexamples. External review, comparison with published
+results and formal verification remain open.
+
+The [95 percent converse](overlap.md) uses the Hellinger tilt,
+an elementary characteristic-function calculation, convexity and
+two polynomial inequalities with a [rational certificate](check_overlap.py).
+The numerical constants certify a sufficient margin. Compare
+the result to sharp iid testing bounds at fixed product affinity
+and to the modulus literature before claiming novelty.
+
 ## What is established here?
 
 The notes give written arguments for [joint compactness](tangents.md),
@@ -104,7 +121,8 @@ Compare with work on minimum expected length under uniform coverage,
 variable length intervals and minimax confidence procedures before
 claiming novelty. Pay attention to the truth-dependent denominator.
 
-The proofs have not undergone independent review or Lean verification.
+The [internal review](transfer-audit.md) covers the transfer arguments.
+External proof review and Lean verification remain open.
 The [numerical replay](check_tangents.py) checks constants for examples
 only. The classical theory of infinitely divisible experiments already treats Gaussian
 and Poisson components. The purpose of the common representation
@@ -266,7 +284,7 @@ checks the recursion and the conditional three-bump shortfall
 on grids and evaluates the Poisson likelihood in two ways on
 nine grids. These checks do not validate the limiting arguments
 or give a numerical bound on the probability of the Brownian
-event. The written proofs await independent review and formal
+event. The written proofs await external review and formal
 verification. Priority remains unchecked. Literature comparisons
 to make include invariant confidence procedures, shortest intervals
 and concentration functions, highest density regions, weak closure

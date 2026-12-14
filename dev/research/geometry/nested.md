@@ -195,6 +195,18 @@ send $k$ to infinity. This gives $L_P(C,c)\le B(P,c)+D_*$
 as desired. This step avoids assuming that success for a given
 truth is monotone in the budget when the scale varies.
 
+**Real widths in a limit.** The rational constraint in (2)
+also controls a single family at all real budgets. At irrational
+$c$ use the closure of the union of earlier rational reports.
+For rational $c_j\uparrow c$, infinitely many successes at $x$
+imply success at $c$. Indeed a cofinal successful subsequence
+contains the true target and its diameters in truth units are
+at most $c$. Every pair in the union is contained in one such
+report. Closure preserves the bound. The probability of this
+limsup event is at least the limit superior of the individual
+success probabilities. Continuity of $B(P,\cdot)$ proves the
+claim without monotonicity of the success indicators.
+
 ## A finite obstruction test
 
 For one limit take pairs $(x_i,c_i)$ and weights $w_i\ge0$

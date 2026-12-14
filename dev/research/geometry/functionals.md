@@ -306,8 +306,9 @@ report with the selected patch before taking its target image.
 This preserves success for truths in the patch. On a good pilot
 outcome the normalizers throughout the patch differ from the
 truth's by a factor $1+o(1)$. Thus (3) bounds the returned size
-in truth units by the chosen cap times $1+o(1)$ **even on a miss**
-for every nonempty report. The empty set has zero diameter.
+in truth units by the chosen cap times $1+o(1)$ even if the report
+misses the target, as long as the pilot patch contains the truth.
+The empty set has zero diameter.
 The shrinking-patch bound gives the assertion by testing a strictly
 smaller cap with a strict coverage margin. Without (4) the joint
 success theorem still holds, but this last size argument need not.
