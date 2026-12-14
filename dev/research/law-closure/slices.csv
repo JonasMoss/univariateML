@@ -1,0 +1,497 @@
+family,held,free,support,chapter,atlas,pointwise_rows
+bbinom,all free,alpha+beta+size,integer,counts.md,fit,7
+bbinom,alpha,beta+size,integer,counts.md,fit,5
+bbinom,beta,alpha+size,integer,counts.md,fit,4
+bbinom,size,alpha+beta,integer,counts.md,fit,7
+bbinom,alpha+beta,size,integer,counts.md,extra,0
+bbinom,alpha+size,beta,integer,counts.md,fit,4
+bbinom,beta+size,alpha,integer,counts.md,fit,4
+beta,all free,shape1+shape2,real,beta.md,fit,1
+beta,shape1,shape2,real,beta.md,fit,1
+beta,shape2,shape1,real,beta.md,fit,1
+betapr,all free,scale+shape1+shape2,real,gb2.md,fit,3
+betapr,scale,shape1+shape2,real,gb2.md,fit,1
+betapr,shape1,scale+shape2,real,gb2.md,fit,3
+betapr,shape2,scale+shape1,real,gb2.md,fit,3
+betapr,scale+shape1,shape2,real,gb2.md,fit,1
+betapr,scale+shape2,shape1,real,gb2.md,fit,1
+betapr,shape1+shape2,scale,real,gb2.md,fit,1
+bhatt,all free,a+mu+sigma,real,mixtures.md,fit,3
+bhatt,a,mu+sigma,real,mixtures.md,fit,2
+bhatt,mu,a+sigma,real,mixtures.md,fit,3
+bhatt,sigma,a+mu,real,mixtures.md,fit,2
+bhatt,a+mu,sigma,real,mixtures.md,fit,2
+bhatt,a+sigma,mu,real,mixtures.md,fit,1
+bhatt,mu+sigma,a,real,mixtures.md,fit,2
+binom,all free,prob+size,integer,counts.md,fit,5
+binom,prob,size,integer,counts.md,fit,2
+binom,size,prob,integer,counts.md,fit,4
+bnbinom,all free,alpha+beta+size,integer,counts.md,fit,4
+bnbinom,alpha,beta+size,integer,counts.md,fit,3
+bnbinom,beta,alpha+size,integer,counts.md,fit,3
+bnbinom,size,alpha+beta,integer,counts.md,fit,3
+bnbinom,alpha+beta,size,integer,counts.md,fit,2
+bnbinom,alpha+size,beta,integer,counts.md,fit,2
+bnbinom,beta+size,alpha,integer,counts.md,fit,2
+burr,all free,scale+shape1+shape2,real,gb2.md,fit,3
+burr,scale,shape1+shape2,real,gb2.md,fit,2
+burr,shape1,scale+shape2,real,gb2.md,fit,1
+burr,shape2,scale+shape1,real,gb2.md,fit,2
+burr,scale+shape1,shape2,real,gb2.md,fit,1
+burr,scale+shape2,shape1,real,gb2.md,fit,1
+burr,shape1+shape2,scale,real,gb2.md,fit,1
+cauchy,all free,location+scale,real,elementary.md,fit,1
+cauchy,location,scale,real,elementary.md,fit,1
+cauchy,scale,location,real,elementary.md,fit,1
+cmb,all free,nu+prob+size,integer,counts.md,fit,7
+cmb,nu,prob+size,integer,counts.md,fit,6
+cmb,prob,nu+size,integer,counts.md,fit,6
+cmb,size,nu+prob,integer,counts.md,fit,8
+cmb,nu+prob,size,integer,counts.md,fit,3
+cmb,nu+size,prob,integer,counts.md,fit,5
+cmb,prob+size,nu,integer,counts.md,fit,6
+cmp,all free,lambda+nu,integer,counts.md,fit,5
+cmp,lambda,nu,integer,counts.md,fit,3
+cmp,nu,lambda,integer,counts.md,fit,2
+dblpareto,all free,left_rate+right_rate+scale,real,elementary.md,fit,3
+dblpareto,left_rate,right_rate+scale,real,elementary.md,fit,2
+dblpareto,right_rate,left_rate+scale,real,elementary.md,fit,2
+dblpareto,scale,left_rate+right_rate,real,elementary.md,fit,1
+dblpareto,left_rate+right_rate,scale,real,elementary.md,fit,1
+dblpareto,left_rate+scale,right_rate,real,elementary.md,fit,1
+dblpareto,right_rate+scale,left_rate,real,elementary.md,fit,1
+dgamma,all free,rate+shape,integer,gamma.md,fit,3
+dgamma,rate,shape,integer,gamma.md,fit,2
+dgamma,shape,rate,integer,gamma.md,fit,2
+dlaplace,all free,location+scale,integer,gamma.md,fit,2
+dlaplace,location,scale,integer,gamma.md,fit,2
+dlaplace,scale,location,integer,gamma.md,fit,1
+dnorm,all free,mean+sd,integer,gamma.md,fit,3
+dnorm,mean,sd,integer,gamma.md,fit,2
+dnorm,sd,mean,integer,gamma.md,fit,1
+dunif,all free,max+min,integer,gamma.md,fit,2
+dunif,max,min,integer,gamma.md,fit,2
+dunif,min,max,integer,gamma.md,fit,2
+dweibull,all free,shape1+shape2,integer,gamma.md,fit,4
+dweibull,shape1,shape2,integer,gamma.md,fit,2
+dweibull,shape2,shape1,integer,gamma.md,fit,2
+emg,all free,lambda+mu+sigma,real,mixtures.md,fit,3
+emg,lambda,mu+sigma,real,mixtures.md,fit,1
+emg,mu,lambda+sigma,real,mixtures.md,fit,1
+emg,sigma,lambda+mu,real,mixtures.md,fit,1
+emg,lambda+mu,sigma,real,mixtures.md,fit,1
+emg,lambda+sigma,mu,real,mixtures.md,fit,1
+emg,mu+sigma,lambda,real,mixtures.md,fit,1
+exp,all free,rate,real,elementary.md,fit,1
+expweibull,all free,exponent+scale+shape,real,beta.md,fit,3
+expweibull,exponent,scale+shape,real,beta.md,fit,1
+expweibull,scale,exponent+shape,real,beta.md,fit,2
+expweibull,shape,exponent+scale,real,beta.md,fit,1
+expweibull,exponent+scale,shape,real,beta.md,fit,1
+expweibull,exponent+shape,scale,real,beta.md,fit,1
+expweibull,scale+shape,exponent,real,beta.md,fit,1
+fatigue,all free,alpha+beta+mu,real,mixtures.md,fit,1
+fatigue,alpha,beta+mu,real,mixtures.md,fit,1
+fatigue,beta,alpha+mu,real,mixtures.md,fit,1
+fatigue,mu,alpha+beta,real,mixtures.md,fit,1
+fatigue,alpha+beta,mu,real,mixtures.md,fit,1
+fatigue,alpha+mu,beta,real,mixtures.md,fit,1
+fatigue,beta+mu,alpha,real,mixtures.md,fit,1
+foldnorm,all free,mu+sigma,real,mixtures.md,fit,2
+foldnorm,mu,sigma,real,mixtures.md,fit,1
+foldnorm,sigma,mu,real,mixtures.md,fit,2
+fpareto,all free,min+scale+shape1+shape2+shape3,real,gb2.md,fit,5
+fpareto,min,scale+shape1+shape2+shape3,real,gb2.md,fit,7
+fpareto,scale,min+shape1+shape2+shape3,real,gb2.md,fit,5
+fpareto,shape1,min+scale+shape2+shape3,real,gb2.md,fit,5
+fpareto,shape2,min+scale+shape1+shape3,real,gb2.md,fit,5
+fpareto,shape3,min+scale+shape1+shape2,real,gb2.md,fit,5
+fpareto,min+scale,shape1+shape2+shape3,real,gb2.md,extra,0
+fpareto,min+shape1,scale+shape2+shape3,real,gb2.md,fit,2
+fpareto,min+shape2,scale+shape1+shape3,real,gb2.md,extra,0
+fpareto,min+shape3,scale+shape1+shape2,real,gb2.md,fit,2
+fpareto,scale+shape1,min+shape2+shape3,real,gb2.md,fit,5
+fpareto,scale+shape2,min+shape1+shape3,real,gb2.md,fit,5
+fpareto,scale+shape3,min+shape1+shape2,real,gb2.md,fit,5
+fpareto,shape1+shape2,min+scale+shape3,real,gb2.md,fit,5
+fpareto,shape1+shape3,min+scale+shape2,real,gb2.md,fit,5
+fpareto,shape2+shape3,min+scale+shape1,real,gb2.md,fit,5
+fpareto,min+scale+shape1,shape2+shape3,real,gb2.md,extra,0
+fpareto,min+scale+shape2,shape1+shape3,real,gb2.md,fit,1
+fpareto,min+scale+shape3,shape1+shape2,real,gb2.md,extra,0
+fpareto,min+shape1+shape2,scale+shape3,real,gb2.md,extra,0
+fpareto,min+shape1+shape3,scale+shape2,real,gb2.md,fit,1
+fpareto,min+shape2+shape3,scale+shape1,real,gb2.md,extra,0
+fpareto,scale+shape1+shape2,min+shape3,real,gb2.md,fit,5
+fpareto,scale+shape1+shape3,min+shape2,real,gb2.md,fit,5
+fpareto,scale+shape2+shape3,min+shape1,real,gb2.md,fit,5
+fpareto,shape1+shape2+shape3,min+scale,real,gb2.md,fit,5
+fpareto,min+scale+shape1+shape2,shape3,real,gb2.md,extra,0
+fpareto,min+scale+shape1+shape3,shape2,real,gb2.md,extra,0
+fpareto,min+scale+shape2+shape3,shape1,real,gb2.md,extra,0
+fpareto,min+shape1+shape2+shape3,scale,real,gb2.md,extra,0
+fpareto,scale+shape1+shape2+shape3,min,real,gb2.md,fit,5
+frechet,all free,lambda+mu+sigma,real,elementary.md,fit,2
+frechet,lambda,mu+sigma,real,elementary.md,fit,1
+frechet,mu,lambda+sigma,real,elementary.md,fit,1
+frechet,sigma,lambda+mu,real,elementary.md,fit,1
+frechet,lambda+mu,sigma,real,elementary.md,fit,1
+frechet,lambda+sigma,mu,real,elementary.md,fit,1
+frechet,mu+sigma,lambda,real,elementary.md,fit,1
+gamma,all free,scale+shape,real,gamma.md,fit,1
+gamma,scale,shape,real,gamma.md,fit,1
+gamma,shape,scale,real,gamma.md,fit,1
+gb2,all free,scale+shape1+shape2+shape3,real,gb2.md,fit,7
+gb2,scale,shape1+shape2+shape3,real,gb2.md,extra,0
+gb2,shape1,scale+shape2+shape3,real,gb2.md,fit,2
+gb2,shape2,scale+shape1+shape3,real,gb2.md,extra,0
+gb2,shape3,scale+shape1+shape2,real,gb2.md,fit,2
+gb2,scale+shape1,shape2+shape3,real,gb2.md,extra,0
+gb2,scale+shape2,shape1+shape3,real,gb2.md,fit,1
+gb2,scale+shape3,shape1+shape2,real,gb2.md,extra,0
+gb2,shape1+shape2,scale+shape3,real,gb2.md,extra,0
+gb2,shape1+shape3,scale+shape2,real,gb2.md,fit,1
+gb2,shape2+shape3,scale+shape1,real,gb2.md,extra,0
+gb2,scale+shape1+shape2,shape3,real,gb2.md,fit,1
+gb2,scale+shape1+shape3,shape2,real,gb2.md,extra,0
+gb2,scale+shape2+shape3,shape1,real,gb2.md,fit,1
+gb2,shape1+shape2+shape3,scale,real,gb2.md,extra,0
+ged,all free,mean+nu+sd,real,shapes.md,fit,5
+ged,mean,nu+sd,real,shapes.md,fit,2
+ged,nu,mean+sd,real,shapes.md,fit,4
+ged,sd,mean+nu,real,shapes.md,fit,5
+ged,mean+nu,sd,real,shapes.md,fit,1
+ged,mean+sd,nu,real,shapes.md,fit,2
+ged,nu+sd,mean,real,shapes.md,fit,4
+genbeta,all free,scale+shape1+shape2+shape3,real,beta.md,fit,6
+genbeta,scale,shape1+shape2+shape3,real,beta.md,fit,4
+genbeta,shape1,scale+shape2+shape3,real,beta.md,fit,5
+genbeta,shape2,scale+shape1+shape3,real,beta.md,fit,6
+genbeta,shape3,scale+shape1+shape2,real,beta.md,fit,5
+genbeta,scale+shape1,shape2+shape3,real,beta.md,fit,1
+genbeta,scale+shape2,shape1+shape3,real,beta.md,fit,3
+genbeta,scale+shape3,shape1+shape2,real,beta.md,fit,1
+genbeta,shape1+shape2,scale+shape3,real,beta.md,fit,5
+genbeta,shape1+shape3,scale+shape2,real,beta.md,fit,5
+genbeta,shape2+shape3,scale+shape1,real,beta.md,fit,5
+genbeta,scale+shape1+shape2,shape3,real,beta.md,extra,0
+genbeta,scale+shape1+shape3,shape2,real,beta.md,fit,1
+genbeta,scale+shape2+shape3,shape1,real,beta.md,fit,1
+genbeta,shape1+shape2+shape3,scale,real,beta.md,fit,5
+gengamma,all free,Q+mu+sigma,real,gamma.md,fit,3
+gengamma,Q,mu+sigma,real,gamma.md,fit,1
+gengamma,mu,Q+sigma,real,gamma.md,fit,3
+gengamma,sigma,Q+mu,real,gamma.md,fit,1
+gengamma,Q+mu,sigma,real,gamma.md,fit,1
+gengamma,Q+sigma,mu,real,gamma.md,fit,1
+gengamma,mu+sigma,Q,real,gamma.md,fit,1
+geom,all free,prob,integer,counts.md,fit,2
+gev,all free,mu+sigma+xi,real,elementary.md,fit,3
+gev,mu,sigma+xi,real,elementary.md,fit,4
+gev,sigma,mu+xi,real,elementary.md,fit,3
+gev,xi,mu+sigma,real,elementary.md,fit,3
+gev,mu+sigma,xi,real,elementary.md,extra,0
+gev,mu+xi,sigma,real,elementary.md,extra,0
+gev,sigma+xi,mu,real,elementary.md,extra,0
+gompertz,all free,a+b,real,mixtures.md,fit,2
+gompertz,a,b,real,mixtures.md,fit,2
+gompertz,b,a,real,mixtures.md,fit,1
+gpd,all free,mu+sigma+xi,real,elementary.md,fit,3
+gpd,mu,sigma+xi,real,elementary.md,fit,3
+gpd,sigma,mu+xi,real,elementary.md,fit,3
+gpd,xi,mu+sigma,real,elementary.md,fit,3
+gpd,mu+sigma,xi,real,elementary.md,fit,3
+gpd,mu+xi,sigma,real,elementary.md,fit,3
+gpd,sigma+xi,mu,real,elementary.md,extra,0
+gumbel,all free,mu+sigma,real,elementary.md,fit,1
+gumbel,mu,sigma,real,elementary.md,fit,1
+gumbel,sigma,mu,real,elementary.md,fit,1
+hcauchy,all free,mu+sigma,real,elementary.md,fit,1
+hcauchy,mu,sigma,real,elementary.md,fit,1
+hcauchy,sigma,mu,real,elementary.md,fit,1
+hnorm,all free,mu+sigma,real,elementary.md,fit,1
+hnorm,mu,sigma,real,elementary.md,fit,1
+hnorm,sigma,mu,real,elementary.md,fit,1
+ht,all free,mu+nu+sigma,real,shapes.md,fit,2
+ht,mu,nu+sigma,real,shapes.md,fit,1
+ht,nu,mu+sigma,real,shapes.md,fit,1
+ht,sigma,mu+nu,real,shapes.md,fit,1
+ht,mu+nu,sigma,real,shapes.md,fit,1
+ht,mu+sigma,nu,real,shapes.md,fit,1
+ht,nu+sigma,mu,real,shapes.md,fit,1
+huber,all free,epsilon+mu+sigma,real,shapes.md,fit,3
+huber,epsilon,mu+sigma,real,shapes.md,fit,1
+huber,mu,epsilon+sigma,real,shapes.md,fit,1
+huber,sigma,epsilon+mu,real,shapes.md,fit,1
+huber,epsilon+mu,sigma,real,shapes.md,fit,1
+huber,epsilon+sigma,mu,real,shapes.md,fit,1
+huber,mu+sigma,epsilon,real,shapes.md,fit,1
+hyper,all free,N+k+m,integer,counts.md,fit,3
+hyper,N,k+m,integer,counts.md,fit,1
+hyper,k,N+m,integer,counts.md,fit,2
+hyper,m,N+k,integer,counts.md,fit,2
+hyper,N+k,m,integer,counts.md,fit,1
+hyper,N+m,k,integer,counts.md,fit,1
+hyper,k+m,N,integer,counts.md,fit,2
+invburr,all free,scale+shape1+shape2,real,gb2.md,fit,3
+invburr,scale,shape1+shape2,real,gb2.md,fit,2
+invburr,shape1,scale+shape2,real,gb2.md,fit,1
+invburr,shape2,scale+shape1,real,gb2.md,fit,2
+invburr,scale+shape1,shape2,real,gb2.md,fit,1
+invburr,scale+shape2,shape1,real,gb2.md,fit,1
+invburr,shape1+shape2,scale,real,gb2.md,fit,1
+invexp,all free,scale,real,elementary.md,fit,1
+invgamma,all free,alpha+beta,real,gamma.md,fit,1
+invgamma,alpha,beta,real,gamma.md,fit,1
+invgamma,beta,alpha,real,gamma.md,fit,1
+invgauss,all free,mean+shape,real,mixtures.md,fit,1
+invgauss,mean,shape,real,mixtures.md,fit,1
+invgauss,shape,mean,real,mixtures.md,fit,1
+invparalogis,all free,scale+shape,real,gb2.md,fit,1
+invparalogis,scale,shape,real,gb2.md,fit,1
+invparalogis,shape,scale,real,gb2.md,fit,1
+invpareto,all free,scale+shape,real,elementary.md,fit,2
+invpareto,scale,shape,real,elementary.md,fit,1
+invpareto,shape,scale,real,elementary.md,fit,1
+invtrgamma,all free,scale+shape1+shape2,real,gamma.md,fit,3
+invtrgamma,scale,shape1+shape2,real,gamma.md,fit,2
+invtrgamma,shape1,scale+shape2,real,gamma.md,fit,1
+invtrgamma,shape2,scale+shape1,real,gamma.md,fit,1
+invtrgamma,scale+shape1,shape2,real,gamma.md,fit,1
+invtrgamma,scale+shape2,shape1,real,gamma.md,fit,1
+invtrgamma,shape1+shape2,scale,real,gamma.md,fit,1
+invweibull,all free,scale+shape,real,elementary.md,fit,1
+invweibull,scale,shape,real,elementary.md,fit,1
+invweibull,shape,scale,real,elementary.md,fit,1
+kumar,all free,a+b,real,beta.md,fit,1
+kumar,a,b,real,beta.md,fit,1
+kumar,b,a,real,beta.md,fit,1
+laplace,all free,mu+sigma,real,elementary.md,fit,1
+laplace,mu,sigma,real,elementary.md,fit,1
+laplace,sigma,mu,real,elementary.md,fit,1
+lgamma,all free,ratelog+shapelog,real,gamma.md,fit,1
+lgamma,ratelog,shapelog,real,gamma.md,fit,1
+lgamma,shapelog,ratelog,real,gamma.md,fit,1
+lgser,all free,theta,integer,elementary.md,fit,2
+llogis,all free,scale+shape,real,elementary.md,fit,1
+llogis,scale,shape,real,elementary.md,fit,1
+llogis,shape,scale,real,elementary.md,fit,1
+lnorm,all free,meanlog+sdlog,real,elementary.md,fit,1
+lnorm,meanlog,sdlog,real,elementary.md,fit,1
+lnorm,sdlog,meanlog,real,elementary.md,fit,1
+logis,all free,location+scale,real,elementary.md,fit,1
+logis,location,scale,real,elementary.md,fit,1
+logis,scale,location,real,elementary.md,fit,1
+logitnorm,all free,mu+sigma,real,elementary.md,fit,1
+logitnorm,mu,sigma,real,elementary.md,fit,1
+logitnorm,sigma,mu,real,elementary.md,fit,1
+lomax,all free,kappa+lambda,real,elementary.md,fit,2
+lomax,kappa,lambda,real,elementary.md,fit,1
+lomax,lambda,kappa,real,elementary.md,fit,1
+lst,all free,df+mu+sigma,real,shapes.md,fit,3
+lst,df,mu+sigma,real,shapes.md,fit,1
+lst,mu,df+sigma,real,shapes.md,fit,2
+lst,sigma,df+mu,real,shapes.md,fit,2
+lst,df+mu,sigma,real,shapes.md,fit,1
+lst,df+sigma,mu,real,shapes.md,fit,1
+lst,mu+sigma,df,real,shapes.md,extra,0
+naka,all free,scale+shape,real,gamma.md,fit,1
+naka,scale,shape,real,gamma.md,fit,1
+naka,shape,scale,real,gamma.md,fit,1
+nbinom,all free,prob+size,integer,counts.md,fit,4
+nbinom,prob,size,integer,counts.md,fit,2
+nbinom,size,prob,integer,counts.md,fit,2
+nhyper,all free,N+m+r,integer,counts.md,fit,2
+nhyper,N,m+r,integer,counts.md,fit,1
+nhyper,m,N+r,integer,counts.md,fit,1
+nhyper,r,N+m,integer,counts.md,fit,2
+nhyper,N+m,r,integer,counts.md,fit,1
+nhyper,N+r,m,integer,counts.md,fit,1
+nhyper,m+r,N,integer,counts.md,fit,1
+nig,all free,alpha+beta+delta+mu,real,mixtures.md,fit,6
+nig,alpha,beta+delta+mu,real,mixtures.md,extra,0
+nig,beta,alpha+delta+mu,real,mixtures.md,extra,0
+nig,delta,alpha+beta+mu,real,mixtures.md,extra,0
+nig,mu,alpha+beta+delta,real,mixtures.md,fit,5
+nig,alpha+beta,delta+mu,real,mixtures.md,extra,0
+nig,alpha+delta,beta+mu,real,mixtures.md,extra,0
+nig,alpha+mu,beta+delta,real,mixtures.md,extra,0
+nig,beta+delta,alpha+mu,real,mixtures.md,extra,0
+nig,beta+mu,alpha+delta,real,mixtures.md,fit,5
+nig,delta+mu,alpha+beta,real,mixtures.md,extra,0
+nig,alpha+beta+delta,mu,real,mixtures.md,extra,0
+nig,alpha+beta+mu,delta,real,mixtures.md,extra,0
+nig,alpha+delta+mu,beta,real,mixtures.md,extra,0
+nig,beta+delta+mu,alpha,real,mixtures.md,extra,0
+norm,all free,mean+sd,real,elementary.md,fit,1
+norm,mean,sd,real,elementary.md,fit,1
+norm,sd,mean,real,elementary.md,fit,1
+nsbeta,all free,max+min+shape1+shape2,real,beta.md,fit,5
+nsbeta,max,min+shape1+shape2,real,beta.md,fit,5
+nsbeta,min,max+shape1+shape2,real,beta.md,fit,5
+nsbeta,shape1,max+min+shape2,real,beta.md,fit,5
+nsbeta,shape2,max+min+shape1,real,beta.md,fit,5
+nsbeta,max+min,shape1+shape2,real,beta.md,fit,1
+nsbeta,max+shape1,min+shape2,real,beta.md,fit,5
+nsbeta,max+shape2,min+shape1,real,beta.md,fit,5
+nsbeta,min+shape1,max+shape2,real,beta.md,fit,5
+nsbeta,min+shape2,max+shape1,real,beta.md,fit,5
+nsbeta,shape1+shape2,max+min,real,beta.md,fit,5
+nsbeta,max+min+shape1,shape2,real,beta.md,fit,1
+nsbeta,max+min+shape2,shape1,real,beta.md,fit,1
+nsbeta,max+shape1+shape2,min,real,beta.md,fit,5
+nsbeta,min+shape1+shape2,max,real,beta.md,fit,5
+paralogis,all free,scale+shape,real,gb2.md,fit,1
+paralogis,scale,shape,real,gb2.md,fit,1
+paralogis,shape,scale,real,gb2.md,fit,1
+pareto,all free,a+b,real,elementary.md,fit,1
+pareto,a,b,real,elementary.md,fit,1
+pareto,b,a,real,elementary.md,fit,1
+pareto2,all free,min+scale+shape,real,elementary.md,fit,1
+pareto2,min,scale+shape,real,elementary.md,fit,2
+pareto2,scale,min+shape,real,elementary.md,fit,1
+pareto2,shape,min+scale,real,elementary.md,fit,1
+pareto2,min+scale,shape,real,elementary.md,fit,1
+pareto2,min+shape,scale,real,elementary.md,fit,1
+pareto2,scale+shape,min,real,elementary.md,fit,1
+pareto3,all free,min+scale+shape,real,gb2.md,fit,5
+pareto3,min,scale+shape,real,gb2.md,fit,1
+pareto3,scale,min+shape,real,gb2.md,fit,5
+pareto3,shape,min+scale,real,gb2.md,fit,5
+pareto3,min+scale,shape,real,gb2.md,fit,1
+pareto3,min+shape,scale,real,gb2.md,fit,1
+pareto3,scale+shape,min,real,gb2.md,fit,5
+pareto4,all free,min+scale+shape1+shape2,real,gb2.md,fit,5
+pareto4,min,scale+shape1+shape2,real,gb2.md,fit,3
+pareto4,scale,min+shape1+shape2,real,gb2.md,fit,5
+pareto4,shape1,min+scale+shape2,real,gb2.md,fit,5
+pareto4,shape2,min+scale+shape1,real,gb2.md,fit,5
+pareto4,min+scale,shape1+shape2,real,gb2.md,fit,3
+pareto4,min+shape1,scale+shape2,real,gb2.md,fit,1
+pareto4,min+shape2,scale+shape1,real,gb2.md,fit,2
+pareto4,scale+shape1,min+shape2,real,gb2.md,fit,5
+pareto4,scale+shape2,min+shape1,real,gb2.md,fit,5
+pareto4,shape1+shape2,min+scale,real,gb2.md,fit,5
+pareto4,min+scale+shape1,shape2,real,gb2.md,fit,1
+pareto4,min+scale+shape2,shape1,real,gb2.md,fit,1
+pareto4,min+shape1+shape2,scale,real,gb2.md,fit,1
+pareto4,scale+shape1+shape2,min,real,gb2.md,fit,5
+pgw,all free,exponent+scale+shape,real,beta.md,dpqr,3
+pgw,exponent,scale+shape,real,beta.md,dpqr,1
+pgw,scale,exponent+shape,real,beta.md,dpqr,1
+pgw,shape,exponent+scale,real,beta.md,dpqr,1
+pgw,exponent+scale,shape,real,beta.md,dpqr,1
+pgw,exponent+shape,scale,real,beta.md,dpqr,1
+pgw,scale+shape,exponent,real,beta.md,dpqr,1
+pig,all free,mean+shape,integer,mixtures.md,fit,3
+pig,mean,shape,integer,mixtures.md,fit,3
+pig,shape,mean,integer,mixtures.md,fit,2
+pois,all free,lambda,integer,elementary.md,fit,2
+power,all free,alpha+beta,real,elementary.md,fit,1
+power,alpha,beta,real,elementary.md,fit,1
+power,beta,alpha,real,elementary.md,fit,1
+rayleigh,all free,sigma,real,elementary.md,fit,1
+sged,all free,mean+nu+sd+xi,real,shapes.md,fit,7
+sged,mean,nu+sd+xi,real,shapes.md,fit,7
+sged,nu,mean+sd+xi,real,shapes.md,fit,6
+sged,sd,mean+nu+xi,real,shapes.md,fit,6
+sged,xi,mean+nu+sd,real,shapes.md,fit,5
+sged,mean+nu,sd+xi,real,shapes.md,fit,6
+sged,mean+sd,nu+xi,real,shapes.md,fit,6
+sged,mean+xi,nu+sd,real,shapes.md,fit,5
+sged,nu+sd,mean+xi,real,shapes.md,fit,6
+sged,nu+xi,mean+sd,real,shapes.md,fit,4
+sged,sd+xi,mean+nu,real,shapes.md,fit,4
+sged,mean+nu+sd,xi,real,shapes.md,fit,6
+sged,mean+nu+xi,sd,real,shapes.md,fit,4
+sged,mean+sd+xi,nu,real,shapes.md,fit,1
+sged,nu+sd+xi,mean,real,shapes.md,fit,4
+sgomp,all free,b+eta,real,mixtures.md,fit,2
+sgomp,b,eta,real,mixtures.md,fit,2
+sgomp,eta,b,real,mixtures.md,fit,1
+skellam,all free,mu1+mu2,integer,elementary.md,fit,3
+skellam,mu1,mu2,integer,elementary.md,fit,2
+skellam,mu2,mu1,integer,elementary.md,fit,2
+slash,all free,mu+sigma,real,elementary.md,fit,1
+slash,mu,sigma,real,elementary.md,fit,1
+slash,sigma,mu,real,elementary.md,fit,1
+sn,all free,alpha+omega+xi,real,shapes.md,fit,4
+sn,alpha,omega+xi,real,shapes.md,fit,1
+sn,omega,alpha+xi,real,shapes.md,fit,2
+sn,xi,alpha+omega,real,shapes.md,fit,2
+sn,alpha+omega,xi,real,shapes.md,fit,1
+sn,alpha+xi,omega,real,shapes.md,fit,1
+sn,omega+xi,alpha,real,shapes.md,fit,2
+snorm,all free,mean+sd+xi,real,shapes.md,fit,3
+snorm,mean,sd+xi,real,shapes.md,fit,1
+snorm,sd,mean+xi,real,shapes.md,fit,1
+snorm,xi,mean+sd,real,shapes.md,fit,1
+snorm,mean+sd,xi,real,shapes.md,fit,1
+snorm,mean+xi,sd,real,shapes.md,fit,1
+snorm,sd+xi,mean,real,shapes.md,fit,1
+sstd,all free,mean+nu+sd+xi,real,shapes.md,fit,6
+sstd,mean,nu+sd+xi,real,shapes.md,fit,5
+sstd,nu,mean+sd+xi,real,shapes.md,fit,2
+sstd,sd,mean+nu+xi,real,shapes.md,fit,5
+sstd,xi,mean+nu+sd,real,shapes.md,fit,3
+sstd,mean+nu,sd+xi,real,shapes.md,fit,2
+sstd,mean+sd,nu+xi,real,shapes.md,fit,5
+sstd,mean+xi,nu+sd,real,shapes.md,fit,3
+sstd,nu+sd,mean+xi,real,shapes.md,fit,2
+sstd,nu+xi,mean+sd,real,shapes.md,fit,1
+sstd,sd+xi,mean+nu,real,shapes.md,fit,3
+sstd,mean+nu+sd,xi,real,shapes.md,fit,2
+sstd,mean+nu+xi,sd,real,shapes.md,fit,1
+sstd,mean+sd+xi,nu,real,shapes.md,fit,3
+sstd,nu+sd+xi,mean,real,shapes.md,extra,0
+st,all free,alpha+nu+omega+xi,real,shapes.md,fit,6
+st,alpha,nu+omega+xi,real,shapes.md,fit,1
+st,nu,alpha+omega+xi,real,shapes.md,fit,1
+st,omega,alpha+nu+xi,real,shapes.md,fit,1
+st,xi,alpha+nu+omega,real,shapes.md,fit,1
+st,alpha+nu,omega+xi,real,shapes.md,fit,1
+st,alpha+omega,nu+xi,real,shapes.md,extra,0
+st,alpha+xi,nu+omega,real,shapes.md,fit,1
+st,nu+omega,alpha+xi,real,shapes.md,extra,0
+st,nu+xi,alpha+omega,real,shapes.md,fit,1
+st,omega+xi,alpha+nu,real,shapes.md,extra,0
+st,alpha+nu+omega,xi,real,shapes.md,extra,0
+st,alpha+nu+xi,omega,real,shapes.md,fit,1
+st,alpha+omega+xi,nu,real,shapes.md,extra,0
+st,nu+omega+xi,alpha,real,shapes.md,extra,0
+std,all free,mean+nu+sd,real,shapes.md,fit,3
+std,mean,nu+sd,real,shapes.md,fit,2
+std,nu,mean+sd,real,shapes.md,fit,1
+std,sd,mean+nu,real,shapes.md,fit,1
+std,mean+nu,sd,real,shapes.md,fit,1
+std,mean+sd,nu,real,shapes.md,fit,1
+std,nu+sd,mean,real,shapes.md,fit,1
+tlambda,all free,lambda+mu+sigma,real,shapes.md,fit,5
+tlambda,lambda,mu+sigma,real,shapes.md,fit,5
+tlambda,mu,lambda+sigma,real,shapes.md,fit,5
+tlambda,sigma,lambda+mu,real,shapes.md,fit,5
+tlambda,lambda+mu,sigma,real,shapes.md,fit,5
+tlambda,lambda+sigma,mu,real,shapes.md,fit,5
+tlambda,mu+sigma,lambda,real,shapes.md,extra,0
+trgamma,all free,scale+shape1+shape2,real,gamma.md,fit,3
+trgamma,scale,shape1+shape2,real,gamma.md,fit,2
+trgamma,shape1,scale+shape2,real,gamma.md,fit,1
+trgamma,shape2,scale+shape1,real,gamma.md,fit,1
+trgamma,scale+shape1,shape2,real,gamma.md,fit,1
+trgamma,scale+shape2,shape1,real,gamma.md,fit,1
+trgamma,shape1+shape2,scale,real,gamma.md,fit,1
+triang,all free,a+b+c,real,elementary.md,fit,3
+triang,a,b+c,real,elementary.md,fit,3
+triang,b,a+c,real,elementary.md,fit,3
+triang,c,a+b,real,elementary.md,fit,1
+triang,a+b,c,real,elementary.md,fit,3
+triang,a+c,b,real,elementary.md,fit,1
+triang,b+c,a,real,elementary.md,fit,1
+unif,all free,max+min,real,elementary.md,fit,1
+unif,max,min,real,elementary.md,fit,1
+unif,min,max,real,elementary.md,fit,1
+weibull,all free,scale+shape,real,elementary.md,fit,1
+weibull,scale,shape,real,elementary.md,fit,1
+weibull,shape,scale,real,elementary.md,fit,1
+yulesimon,all free,rho,integer,elementary.md,fit,2
+zeta,all free,s,integer,elementary.md,fit,2

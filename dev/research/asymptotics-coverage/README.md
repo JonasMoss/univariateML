@@ -8,7 +8,9 @@ Global selection review · 2026-12-14 · original inventory TASK-635
 
 For pairs of drifting truths, local experiments and uniform confidence
 sets see the [intrinsic geometry programme](../geometry/README.md).
-The counts below concern pointwise results.
+The counts below concern the original pointwise inventory. For the
+fuller list of possible truths see the [law closure chapters](../law-closure/README.md)
+and [additional pointwise cases](../law-closure/review.csv).
 
 ## What happens to the global fit?
 
@@ -361,10 +363,12 @@ collapse of the scale and upper shape when both are free.
   covers finite skew-t truth at one degree of freedom, including zero
   slant. The shape is projected only if fitted.
 
-The next completeness question is whether the inventory exhausts all
-compatible probability laws and exceptional intersections.
-Formal verification of written extensions and numerical transfer are
-separate tasks.
+The [probability-law audit](../law-closure/README.md) found further
+compatible truths, including the [Lévy and Poisson–Lévy laws](../law-closure/levy.md).
+It provides written weak and Hellinger closure rules for 496 mathematical
+slices. The next task is to reconcile those laws with estimator proofs,
+including exceptional intersections. Formal verification and numerical
+transfer are separate tasks.
 
 <details>
 <summary>Historical inventory and priorities from the original survey</summary>
@@ -482,11 +486,10 @@ geometry/infrastructure respectively, not wall-clock estimates.
 ## Open obligations common to the inventory
 
 - Existence-atlas proofs concern maximizing paths on fixed finite samples.
-  A complete probability-law closure audit must also identify paths that
+  The [closure index](../law-closure/slices.csv) also covers paths that
   never win a finite-sample comparison. For held variants the intersection
-  of each path chart with the held slice may be empty or have another rate.
-  Check the evidence for each compatible path before applying a
-  theorem to a similar model.
+  with the held slice may be empty or have another rate. Check the
+  evidence for each compatible law before transferring a theorem.
 - Establish consistency and eventual attainment (or an exact closure
   maximizer) separately from DQM, finite information and local expansion.
 - Continuous collapse, unboundedness, defective densities and critical

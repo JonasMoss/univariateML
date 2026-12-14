@@ -7,11 +7,19 @@ The 185 local rows include 63 global laws and 122 unbounded cases. These
 counts combine written proofs and existing Lean results. The earlier planning
 notes below are historical.
 
-**Where to resume.** Audit whether the catalogue exhausts the probability-law
-closure under each hold, including active bounds, intersections and paths that
-never win at finite sample size. Keep generic modifiers separate. Formalizing
-the written proofs and proving transfer to the implemented fitters are further
-projects. The [geometry programme](../research/geometry/README.md) concerns
+**Probability laws, Level III.** The [closure chapters](../research/law-closure/README.md)
+give written rules for the weak and Hellinger limits in all 496
+nonempty free-coordinate subsets across 88 base dossiers. This includes
+45 masks outside the 451 in the atlas. The audit found truths missing
+from the original pointwise rows, including a
+[face that always loses at positive count totals](../research/law-closure/levy.md).
+
+**Where to resume.** Check the [estimator review list](../research/law-closure/review.csv)
+against existing proof hypotheses, starting with the skew half-laws
+and fixed-width uniform cases. Reconcile the extra masks, active bounds and aliases.
+Keep generic modifiers separate. Formalizing the written proofs and
+proving transfer to the implemented fitters are further projects.
+The [geometry programme](../research/geometry/README.md) concerns
 drifting truths and uniform inference.
 
 ## Idea

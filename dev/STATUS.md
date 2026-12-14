@@ -49,7 +49,12 @@ Validation runs up to 2026-11-27, formerly listed here:
   34 `written-local`. The [global verdicts](research/asymptotics-coverage/global.csv)
   classify 842 estimator laws (including closures and quotients), 178
   unbounded cases, 27 incompatible entries and two held-width supremum
-  cases. These counts concern the mapped base regimes only. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  cases. These counts concern the mapped base regimes only. The
+  [law closure audit](research/law-closure/README.md) covers 496 mathematical
+  masks including 45 outside the atlas. Its [review list](research/law-closure/review.csv)
+  tracks additional pointwise cases separately, including the
+  [infinite-mean theorem](research/law-closure/levy.md).
+  The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
   gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
