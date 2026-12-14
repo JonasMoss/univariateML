@@ -4,7 +4,7 @@
 [first written results and evidence conventions](../research/geometry/README.md)
 are available. Pause new family studies and confidence procedures.
 Use the existing examples to test general statements.
-It does not schedule a package release, a Lean build or an API change.
+This note does not schedule a package release, a Lean build or an API change.
 
 ## Two goals
 
@@ -37,30 +37,38 @@ $m_h=\sqrt8(\mathbf1_{[0,h]}-\mathbf1_{[h,0]})$ on the real line
 (reversed intervals empty) gives exactly the same affinity since
 $\|m_h-m_k\|_2^2=8|h-k|$. Distinct locations in the interval experiment
 put positive mass on events impossible under the other location. Gaussian
-shifts here are mutually absolutely continuous. A kernel preserves absolute
-continuity, so the two experiments cannot be equivalent.
+shifts here are mutually absolutely continuous. Even approximate
+simulation in that direction is impossible with vanishing error.
+If the conditional probabilities of such an event under successive
+kernels tend to zero in mean under one Gaussian law, boundedness
+and absolute continuity force the same under the other.
 
-**First deliverable.** Extend the [literature review](../research/evaluations/2026-12-14-geometry-literature.md)
-to classical convergence criteria for triangular arrays of experiments
-and the representation of infinitely divisible experiments. Record the
-precise hypotheses and conclusions of the closest theorems. Check what
-allows passage from finite parameter sets to Le Cam distance on compacts,
-including moving base laws and support changes. Identify the remaining
-gap, if any, before starting a proof or a Lean implementation.
+**Current evidence.** The [source review](../research/evaluations/2026-12-14-tangent-sources.md)
+checks Strasser's independent-array expansion, identifies the relevant
+sections of Janssen, Milbrodt and Strasser and records the limits of
+access. A full-text comparison with sections 5, 6 and 10 of their
+monograph remains open. The [written derivation](../research/evaluations/2026-12-14-tangent.md)
+provides a Gaussian criterion, the mixed representation on each finite
+set and the compact extension under explicit assumptions. These are
+results within classical theory, without a claim of novelty.
+
+**Next question.** How can local experiments give one procedure when
+the center is unknown? The [transfer bound](../research/evaluations/2026-12-14-tangent.md#scope-of-the-inference-claim)
+separates localization error and approximation error. Determine when
+a data-driven choice of neighborhood permits both errors to vanish
+while retaining the target diameter or risk. In particular investigate
+growing local parameter sets and the cost of holding out a pilot.
+Compare with the direct testing approach below. Keep the examples
+as checks on the assumptions.
 
 ## General theorem targets
 
-These are questions. The scope of each implication needs proof.
-
-1. **Tangent experiments.** For iid rows with
-   $nH^2(P_{n,h},P_{n,k})\to D(h,k)$, seek a checkable condition under
-   which the limit is a Gaussian shift with squared drift distances
-   $8D(h,k)$. Investigate a Lindeberg condition on relative square-root
-   density increments. When it fails, track the joint distribution of
-   large increments on finite parameter sets and mass lost or gained
-   at the support boundary. Determine which data specify the remaining
-   Poisson or singular components. Test the criterion on the two
-   experiments above, Huber and the mixed beta limit.
+1. **Tangent experiments.** Under uniform convergence of finite
+   Hellinger energies on a compact set, the [fourth-root check](../research/evaluations/2026-12-14-tangent.md#recognizing-a-gaussian-limit)
+   detects exactly the Gaussian case for infinitesimal independent
+   arrays. For general limits keep the joint changes on finite
+   hypothesis sets. Find quantitative versions of the approximation
+   when a localization argument needs more than compact convergence.
 2. **Resolution and uniform inference.** For an estimand $\tau$ on laws
    define $\omega_P(r)=\sup_{H(P,Q)\le r}d(\tau(P),\tau(Q))$.
    Compare the [existing testing bound](../research/evaluations/2026-12-14-geometry-testing.md#a-uniform-finite-sample-bound)

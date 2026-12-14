@@ -74,6 +74,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   [research programme](research/geometry/README.md) studies Hellinger geometry
   as a goal in its own right. Its first written results cover moving endpoints,
   drifting power-beta shapes, skew-t near normality and both Huber limits.
+  The [general convergence argument](research/evaluations/2026-12-14-tangent.md)
+  gives a Gaussian criterion and a joint Gaussian and Poisson
+  representation on finite hypothesis sets. The next question is how
+  to localize when the center is unknown.
   The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
   gives finite-sample coverage bounds and uniform asymptotic calibration
   for joint endpoints with both fitted shapes restricted above one.

@@ -1,6 +1,7 @@
 # Intrinsic Hellinger geometry and uniform inference
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
+[General theorem](../evaluations/2026-12-14-tangent.md) ·
 [Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
 [Pointwise MLE inventory](../asymptotics-coverage/README.md)
@@ -45,6 +46,30 @@ tending to zero. The intermediate scale identifies candidates for limit
 experiments. Affinities alone do not imply mutual contiguity or specify
 the experiment. In particular, retain mass on the part of one support
 missing from the other.
+
+## What determines the limit experiment?
+
+The [general argument](../evaluations/2026-12-14-tangent.md) treats
+independent infinitesimal arrays on compact parameter sets. In the
+iid case assume $nH^2(P_{n,h},P_{n,k})$ converges uniformly to a finite
+continuous $D(h,k)$. The experiment converges in Le Cam distance to a
+Gaussian shift **if and only if** for every fixed pair
+$$
+ n\int(p_{n,h}^{1/4}-p_{n,k}^{1/4})^4\longrightarrow0.
+$$
+Then the squared distances between Gaussian means are $8D(h,k)$.
+A relative density change of appreciable size can violate this
+condition even if confined to a very small part of the sample space.
+
+The [mixed limit theorem](../evaluations/2026-12-14-tangent.md#the-mixed-limit)
+gives a necessary and sufficient convergence test that retains the
+joint relative changes across each finite set of hypotheses. Their
+limiting measure specifies the Poisson part. The remaining squared
+distances specify the Gaussian part. A
+[three-hypothesis example](../evaluations/2026-12-14-tangent.md#why-even-all-binary-experiments-can-miss-the-answer)
+shows that even all binary experiments together can miss information.
+See the [literature review](../evaluations/2026-12-14-tangent-sources.md)
+for the classical background and the limits of the source checks.
 
 ## First results
 

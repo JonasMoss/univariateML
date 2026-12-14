@@ -7,6 +7,9 @@ uses twice this squared distance. Its sections 2.1 and 3.2 discuss a bracketing
 route to MLE localization. Ordinary covering bounds for a testing
 procedure do **not** by themselves verify those hypotheses.
 
+For independent arrays, Gaussian and Poisson limits and convergence
+in Le Cam distance see the [tangent experiment review](2026-12-14-tangent-sources.md).
+
 ## Which parts of the endpoint problem have precedents?
 
 * **R. L. Smith (1985)**, [Maximum likelihood estimation in a class of
