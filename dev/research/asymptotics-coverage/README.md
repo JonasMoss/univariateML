@@ -6,6 +6,10 @@ TASK-635 · source snapshot `83227801` · 2026-12-02
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
 [Lean routes](../../lean/Asymptotics/README.md)
 
+For pairs of drifting truths, local experiments and uniform confidence
+sets see the [intrinsic geometry programme](../geometry/README.md).
+The counts below concern pointwise results.
+
 ## Reading the map
 
 There are **1049 rows, covering all 88 dossier families and every base atlas
@@ -42,7 +46,9 @@ localization theorem (or a limit for some coordinates only) with the full joint
 estimator limit outstanding. Corrected, incompatible and nonexistence verdicts
 proved in Lean are recorded as `lean` with a "Corrected (TASK-...)" note.
 `written` means an applicable written MLE
-derivation. `none` includes predictions, local experiments without an MLE
+derivation. `written-local` records a written local estimator theorem,
+including a conditional law when the local maximum exists only on a
+random branch. Its proof has not been formalized. `none` includes predictions, local experiments without an MLE
 argmax proof, and existence results without asymptotics. Simulation is lower
 evidence than a written or Lean result; it is not counted a second time.
 No row claims a numerical fitter inherits the mathematical MLE limit merely
@@ -52,32 +58,238 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-Row counts as of 2026-12-05, not counts of distinct theorems.
+The table counts truth strata as of 2026-12-14. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
 | lean | 772 |
 | lean-local | 151 |
-| lean-rate | 9 |
-| written | 0 |
-| none | 117 |
+| lean-rate | 0 |
+| written | 92 |
+| written-local | 34 |
+| none | 0 |
 
 | Local type | Rows |
 |---|---:|
 | support-change | 471 |
 | regular | 396 |
 | face-finite-information | 67 |
-| singular | 53 |
+| singular | 54 |
 | lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
-| unknown | 7 |
+| unknown | 6 |
 | incompatible | 2 |
 
-Rank qualifications are grouped as singular.
+Rank qualifications are grouped as singular. This includes both Huber
+limits, where the shape perturbation has no fixed nonzero score. The
+skew-t row at skew-normal truth is classified at nonzero slant. Its
+symmetric point requires a separate singular chart.
 The support-change group includes non-DQM moving cusps and non-Gaussian tail experiments.
 **lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
 **incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
 Unknown means the chart, rank, or likelihood argmax has not been determined, not that a regular limit is impossible.
+
+## Unit exponent with a free Pareto threshold
+
+The [local maximum and saddle theorem](../evaluations/2026-12-13-pareto-unit.md)
+covers twelve Feller–Pareto, four Pareto IV and two Pareto III masks.
+When the edge exponent can vary through one, the global likelihood is
+unbounded. A local maximum near truth exists with limiting probability
+one half. The theorem gives the joint conditional law, including the
+distance from the fitted endpoint to the minimum.
+
+## One and two moving beta endpoints
+
+The [beta endpoint theorem](../evaluations/2026-12-13-beta-edges.md)
+covers the remaining 11 unit rows and 8 mixed critical or fractional
+rows. Three fixed-shape rows give global fits and sixteen have local
+results. All nineteen have written proofs awaiting formalization.
+At uniform truth, fitting both shapes and both endpoints gives a nearby
+maximum with limiting probability 0.36156. Depending on the two shape
+scores, one or three saddles accompany it.
+
+For two moving endpoints apply the subunit rule first, then the unit
+rule. With both exponents above one apply the theorem coordinate by
+coordinate. An endpoint with exponent 2 and one with exponent strictly
+between 1 and 2 can occur in the same sample model.
+
+The [two-endpoint geometry study](../geometry/guide.md#two-moving-beta-endpoints)
+adds a global theorem when both shapes are constrained to a fixed
+compact box strictly above one and the truth stays away from the box
+boundary. It allows both truths to drift through two. This restriction
+changes the fitting problem, so the inventory labels here are unchanged.
+
+## Counting nearby branches and varying the true shape
+
+The [general counting theorem](../evaluations/2026-12-13-edge-counts.md)
+uses the limiting equations from the two preceding sections. With at
+least one free unit edge the generic count is even. For the centered
+Gaussian limit the expected count is one, including saddles. The
+[drifting-shape theorem](../evaluations/2026-12-13-edge-drift.md)
+gives conditional estimator laws and peak probabilities under fixed-support
+shape shifts of order $1/\sqrt n$. The Lean modules verify parts of the
+deterministic argument. The sample limit theorems retain their written
+status.
+
+## Checking a density and comparing boundary fits
+
+The [density theorem](../evaluations/2026-12-13-edge-density.md)
+derives localization and the branch equations directly from the
+log density. It recovers the unit-edge Pareto and beta results in
+the cases described there. A [rising cusp](../evaluations/2026-12-13-rising-cusp.md)
+shows why the slope matters. At a single free unit edge the limiting
+probability of a nearby maximum can rise from one half to one.
+
+The [boundary comparison](../evaluations/2026-12-13-soft-faces.md)
+collects seven written global limits for exact maximizers in the closure.
+The proofs cover [GED and constrained SGED at uniform truth](../evaluations/2026-12-13-ged-uniform.md),
+[all-free SGED at uniform truth](../evaluations/2026-12-13-sged-uniform.md)
+and [skew-normal at either translated half-normal](../evaluations/2026-12-13-sn-half.md).
+These rows retain their earlier Lean localization evidence.
+
+## From rate bounds to global estimator laws
+
+For **Tukey lambda with only location free**, the
+[fractional result](../evaluations/2026-12-13-tukey-fractional.md)
+gives a unique Poisson score root for $1/2<\lambda<1$. The
+[contact result](../evaluations/2026-12-13-tukey-contact.md)
+gives a standard Laplace limit in $n/\sigma$ units for every fixed
+$\lambda>1$ except the uniform representation at two. The likelihood
+gap changes scale at $3/2$. These two written results complete the
+last rows previously classified as `lean-rate`.
+
+The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
+establishes exact boundary selection and joint limits for EMG at a
+translated exponential and Bhattacharjee at a uniform law. The
+[normal convolution theorem](../evaluations/2026-12-13-normal-convolutions.md)
+handles their normal truths with a cubic and a quartic shape coordinate,
+respectively. These six results allow all parameters free and, for
+Bhattacharjee, also the centre held.
+
+The [double Pareto knot law](../evaluations/2026-12-13-dblpareto-faces.md)
+covers four cases at Pareto and power truth. Holding the surviving
+rate or fitting it gives the same limiting knot. The
+[numerical checks](../evaluations/2026-12-13-boundary-checks.md)
+include the slow approach to the critical Tukey limit and simulations
+of the limiting comparisons at positive-density edges.
+
+## Tukey lambda, half laws and GB2
+
+The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
+cover all 30 mapped rows and the additional shape-only fit outside
+the count. Of these rows 19 retain their Lean classifications, including
+three incompatible cases, and 11 have written global limits. The
+[regular proof](../evaluations/2026-12-13-tukey-regular.md) extends
+the existing negative-shape evidence through the logistic shape and
+up to the critical point from below, including the constrained case
+at $-1$. These extensions are written only. The
+[joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
+previously open critical and fractional cases. At uniform truth the
+[fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
+establishes the two remaining exact selection laws. Holding the original
+scale of a shape-two uniform while estimating shape excludes the true
+law from the fitted branch, as detailed in the guide.
+
+The [two-piece half-law theorem](../evaluations/2026-12-13-twopiece-half.md)
+and [global consistency proof](../evaluations/2026-12-13-half-consistency.md)
+cover fourteen SGED and eight SSTD rows. At half-Laplace truth with
+both moments held, a positive narrow width wins with probability
+tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)
+covers four more rows at translated and reflected half-t and
+half-normal truths. The [skew-normal limit](../evaluations/2026-12-14-st-global.md)
+also covers the [symmetric point](../evaluations/2026-12-14-st-normal.md).
+
+For all-free GB2 and Feller–Pareto with only the minimum held, the
+[log gamma representation](../evaluations/2026-12-13-gb2-consistency.md)
+gives a common compact shape space. The [lognormal proof](../evaluations/2026-12-13-gb2-normal.md)
+and [one-sided and double Pareto proofs](../evaluations/2026-12-13-gb2-edges.md)
+cover eight rows. At double Pareto truth the reciprocal power has a
+cube-root rate and a Gaussian process determines its limit.
+
+## Normal inverse Gaussian
+
+The [NIG guide and numerical checks](../evaluations/2026-12-13-nig-guide.md)
+cover twelve boundary rows and an additional inverse Gaussian case
+with location held. A [global consistency proof](../evaluations/2026-12-13-nig-global.md)
+applies to all five boundary laws. At [normal truth](../evaluations/2026-12-13-nig-normal.md)
+the all-free fit escapes to a translated or reflected inverse Gaussian
+with limiting probability one half. Holding location switches the
+escape to a normal. At [IG and Lévy truths](../evaluations/2026-12-13-nig-ig.md)
+the limit gives equal probabilities to finite NIG and positive-rate IG.
+At [Cauchy](../evaluations/2026-12-13-nig-cauchy.md) and
+[skew-Cauchy](../evaluations/2026-12-13-nig-sides.md) truths the
+finite fit wins with probability tending to one.
+
+## Generalized beta with fixed upper endpoint
+
+The [generalized beta guide](../evaluations/2026-12-13-genbeta-guide.md)
+covers four boundary and singular rows. With all shapes free at
+second shape one, the [joint estimator law](../evaluations/2026-12-13-genbeta-ridge.md)
+gives a uniform limit for log fitted power divided by log sample size
+and a Gumbel limit for the centered log gain. The
+[gamma face](../evaluations/2026-12-13-genbeta-gamma.md) away from one
+wins with probability tending to one half. At a
+[power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
+Poisson spacings decide between a smaller endpoint and a finite fit.
+The [global proof](../evaluations/2026-12-13-genbeta-global.md)
+also extends three regular local results to global maxima in writing,
+retaining the local Lean classifications. The
+[unshifted power law with second shape held away from one](../evaluations/2026-12-13-genbeta-held.md)
+is an additional case outside the count.
+
+## Half-t and Pareto IV
+
+The [guide and numerical checks](../evaluations/2026-12-13-ht-pareto4-guide.md)
+cover three rows in each family. The [half-t proof](../evaluations/2026-12-13-ht-fit.md)
+gives a joint exponential endpoint and Gaussian shape and scale
+limit with projection at either active bound. The
+[subunit proof](../evaluations/2026-12-13-ht-subunit.md)
+also establishes a finite-sample shape decision with scale held.
+The [shifted Pareto proof](../evaluations/2026-12-13-pareto4-fit.md)
+gives an exact expression for the limiting probability of sharp
+selection when scale is free. The two held-scale rows coincide.
+In that experiment the sharp Pareto wins almost surely at every
+sample size. The corresponding Burr held-scale row now states
+the same fixed-endpoint result, retaining its Lean evidence.
+
+## Huber, skew-t and the two transformed gamma families
+
+The [guide and checks](../evaluations/2026-12-14-asymptotics-guide.md)
+cover the last five rows previously labelled `none`. At both Huber
+limits a finite fit wins with probability tending to one. At any
+finite-slant skew-normal truth the skew-t fit selects the skew-normal
+with limiting probability one half. The transformed gamma power face
+and inverse transformed gamma Pareto face share a Poisson likelihood
+comparison with estimated sharp selection probability 0.9630.
+
+## What remains after every row has evidence
+
+There are 864 rows labelled `lean` or `written`, including corrected
+verdicts and nonexistence results. The other 185 carry local labels.
+The table below is an index for checking global selection. Some rows
+already link to additional written global arguments.
+
+| Family | lean-local | written-local |
+|---|---:|---:|
+| fpareto | 53 | 12 |
+| nsbeta | 28 | 13 |
+| genbeta | 27 | 3 |
+| pareto4 | 24 | 4 |
+| pareto3 | 12 | 2 |
+| fatigue | 7 | 0 |
+
+Start by distinguishing local branches that can lose to an unbounded
+likelihood from consistent local roots that can be identified with
+the global fit. Check held slices explicitly. Separately, the written
+results await formalization, and numerical decisions require a comparison
+of the fitter's tolerance with the likelihood gain at the relevant scale.
+
+<details>
+<summary>Historical inventory and priorities from the original survey</summary>
+
+The lists below preserve the initial planning context. For current
+evidence use the CSV and counts above.
+
 
 ## Cheapest uncovered interiors
 
@@ -105,7 +317,7 @@ one-dimensional loss. For design families keep the design fixed.
 ## Families without an all-free interior Lean limit
 
 - **discrete cell separation + uniform tail exclusion**: bbinom, binom, cmb, dunif, hyper, nhyper.
-- **block Wald + local**: betapr, bhatt, bnbinom, burr, emg, expweibull, fatigue, foldnorm, frechet, gb2, gengamma, gev, gompertz, invburr, invtrgamma, kumar, lomax, nig, pgw, pig, sgomp, skellam, sn, st, tlambda, trgamma, yulesimon.
+- **block Wald + local**: betapr, bhatt, bnbinom, burr, emg, expweibull, fatigue, foldnorm, frechet, gb2, gengamma, gev, gompertz, invburr, invtrgamma, kumar, lomax, pgw, pig, sgomp, skellam, sn, st, tlambda, trgamma, yulesimon.
 - **nonsmooth convex**: dblpareto.
 - **exp-family**: dgamma, dnorm, dweibull, nbinom.
 - **lattice selection + local**: dlaplace.
@@ -139,22 +351,21 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
    binomial → Poisson:** written Gaussian seams; inverse-size integer meshes
    and the BB Poisson corner need their own transfer argument. Extend to
    reciprocal Burr carefully, including the Pareto edge with an n-rate PPP.
-4. **NIG:** normal cusp and oriented shifted IG faces are central fitter
-   escape outcomes; Cauchy, skew-Cauchy and Lévy are proper closure laws even
-   where a strict inward improvement prevents winning at finite n. Normal
-   shape rates and side escape probabilities remain predictions. Exclude
-   mass-contact coefficients, which are sample-dependent likelihood traces
-   rather than dominated truth laws.
+4. **NIG.** Formalize the global and local arguments above and compare
+   the numerical escape flags with exact branch decisions. Mass-contact
+   coefficients are sample-dependent likelihood traces outside the
+   fixed-truth analysis.
 5. **Skew-normal symmetry:** written centred root-n and direct fractional
    rates; held location/scale change rank. Distinguish two-piece skew normal,
-   whose symmetric interior is regular. Half-normal faces require a separate
-   support experiment.
+   whose symmetric interior is regular. The all-free skew-normal
+   half-normal faces now have a written support experiment and global limit.
 6. **Generalized gamma → power/Pareto; GB2/Feller-Pareto → lognormal,
    transformed gamma, Weibull and double-Pareto:** numerous escape reports,
    multiple possible charts and fixed-hold compatibility issues.
 7. **Folded normal and Bhattacharjee at symmetry/zero width:** vanished
    first derivative; scale nuisance can absorb second-order variation.
-   Determine the first identifiable transverse coordinate before applying Face.
+   With free scale the Bhattacharjee transverse coordinate is the fourth
+   power of standardized width. The written transfer awaits formalization.
 8. **Lattice atoms and saturated adjacent-cell laws:** exact constant-data
    law, rare-event alternatives, unidentified nuisance; not chi-bar-square.
 9. **Finite thresholds and moving cusps:** use endpoint mass exponents and
@@ -177,12 +388,14 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
 | 6 | Binomial/BB discrete-size seams | Integer mesh approximation, half-line and half-plane projected limits | L |
 | 7 | Skew-normal singular transfer (TASK-636/637) | C1 equicontinuity, homeomorphism and centred likelihood consistency, then cube-root limit | L |
 | 8 | Generalized gamma (TASK-624) | Close block Wald and Hessian/local conditions, measurable attainment | L |
-| 9 | NIG normal and IG pilots | Density chart uniform expansions, block localization across competing faces, exact escape event | L |
+| 9 | NIG normal and IG formalization | Verify the uniform upper expansions, global localization and exact escape event in Lean | L |
 | 10 | Lattice support change and endpoint toolkit | Rare-count experiment, identifiable quotient, extreme-to-argmax conditions; apply to atoms and moving boundaries | L |
 
 These jobs prioritize reuse and experimentally observed escape outcomes;
 S/M/L means roughly a single leaf, a substantial family proof, or new
 geometry/infrastructure respectively, not wall-clock estimates.
+
+</details>
 
 ## Open obligations common to the inventory
 
@@ -190,8 +403,8 @@ geometry/infrastructure respectively, not wall-clock estimates.
   A complete probability-law closure audit must also identify paths that
   never win a finite-sample comparison. For held variants the intersection
   of each path chart with the held slice may be empty or have another rate.
-  The named unknowns in the CSV flag these checks instead of crediting a
-  face theorem from a visually similar model.
+  Check the evidence for each compatible path before applying a
+  theorem to a similar model.
 - Establish consistency and eventual attainment (or an exact closure
   maximizer) separately from DQM, finite information and local expansion.
 - Continuous collapse, unboundedness, defective densities and critical

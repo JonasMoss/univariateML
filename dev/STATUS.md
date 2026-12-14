@@ -52,17 +52,42 @@ Validation runs up to 2026-11-27, formerly listed here:
   `park/std-free` (tip `eea82d1d`, finished as TASK-116.45, `13af0f8d`).
   The simbox mirrors `umvl-wt/hyper-cert` and `umvl-wt/lst-seam`, if they
   exist, still need removing (simbox unreachable).
-- **Lean asymptotics.** [Coverage map](research/asymptotics-coverage/README.md):
-  1049 rows, 772 `lean`, 151 `lean-local`, 9 `lean-rate`, 117 open; Lean
-  sources in `dev/lean/Asymptotics/`, sorry-free on master. Open rows are the
-  hard boundary cases (unit-edge free exponent, NSBeta mixed edges, half faces,
-  NIG, Tukey/Bhattacharjee/double Pareto/half-t, GB2/EMG/Huber). The
-  [stratified argmax note](research/stratified-argmax/2026-12-06-stratified-argmax.md)
-  reduces their global localization to a population Hellinger estimate;
-  suggested first test on resuming: GB2 tightness.
-- **Inference ideas** (not scheduled):
-  [inference beyond asymptotics](roadmap/2026-12-01-inference-beyond-asymptotics.md),
-  including uniform coverage via drifting-parameter limits per face.
+- **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
+  has 1049 rows, with 772 `lean`, 151 `lean-local`, 0 `lean-rate`,
+  92 `written`, 34 `written-local` and 0 `none`. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
+  classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
+  gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
+  cover uniform and half-normal truths in GED, SGED and skew-normal fits.
+  The [new global results](research/asymptotics-coverage/README.md#from-rate-bounds-to-global-estimator-laws)
+  cover Tukey lambda with location alone free, both convolution boundaries
+  for EMG and Bhattacharjee, and double Pareto at either one-sided truth.
+  The [Tukey guide](research/evaluations/2026-12-13-tukey-guide.md)
+  covers all 30 mapped cases plus shape-only fits. The
+  [half-law and GB2 results](research/asymptotics-coverage/README.md#tukey-lambda-half-laws-and-gb2)
+  include global consistency and exact boundary decisions. The
+  [NIG guide](research/evaluations/2026-12-13-nig-guide.md) covers
+  all twelve previously open NIG rows and the additional inverse
+  Gaussian case with location held. The [generalized beta guide](research/evaluations/2026-12-13-genbeta-guide.md)
+  covers the four remaining generalized beta rows, including the
+  random exponent of the fitted power at second shape one.
+  The [half-t and Pareto IV guide](research/evaluations/2026-12-13-ht-pareto4-guide.md)
+  covers six further rows, including the exact half-t shape decision
+  with scale held and the limiting probability of Pareto selection.
+  The [Huber, skew-t and transformed gamma guide](research/evaluations/2026-12-14-asymptotics-guide.md)
+  gives written proofs for the final five previously open rows. The [185 rows with local labels](research/asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
+  require separate assessment of global selection. Lean sources are in
+  `dev/lean/Asymptotics/`.
+- **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
+  The [research overview](research/geometry/README.md) links the written
+  results and reproducible checks. The [95 percent theorem](research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)
+  characterizes attainable confidence diameter rates for real targets
+  under the stated compactness, covering and oscillation assumptions.
+  The [proof audit](research/geometry/transfer-audit.md) predates the
+  [Tukey and beta procedures](research/geometry/endpoint-examples.md).
+  These are research implementations. Package fitting and `confint`
+  are unchanged. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
+  keeps the beta width question and other deferred work.
 - **CI and machines.** GitHub Actions run only on manual dispatch since
   2026-11-06 (quota spent), so there is no macOS or Windows result for later
   merges. Second compiler and platform not run.

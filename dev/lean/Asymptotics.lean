@@ -98,6 +98,8 @@ public import Asymptotics.Threshold.JumpReduction
 public import Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Threshold.JumpScale
 public import Asymptotics.Threshold.JumpScaleLimits
+public import Asymptotics.Endpoint.BranchParity
+public import Asymptotics.Endpoint.Complementarity
 public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
