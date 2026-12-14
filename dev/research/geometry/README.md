@@ -1,6 +1,7 @@
 # Intrinsic Hellinger geometry and uniform inference
 
 Research programme opened 14 December 2026 · [Next questions](../../roadmap/2026-12-14-intrinsic-geometry.md) ·
+[Two moving endpoints](#two-moving-beta-endpoints) ·
 [Sources](../evaluations/2026-12-14-geometry-literature.md) ·
 [Pointwise MLE inventory](../asymptotics-coverage/README.md)
 
@@ -63,6 +64,82 @@ skew-t root density has a full-rank derivative in the corrected coordinates.
 At the two Huber faces a change of scale restores Euclidean **orders**
 but the informative observations move into the tails or the shrinking
 center. Check the directions of the chords as well as their lengths.
+
+## Two moving beta endpoints
+
+**One and two play different roles.** At an endpoint with beta shape
+$p$ the density behaves like distance to the power $p-1$. Below one,
+bringing the endpoint up to an observation can make the likelihood
+unbounded. At two, the information for translating that endpoint
+changes from infinite to finite on crossing upwards. Only the second
+transition changes the form of the local distance calculation.
+
+The [two-point theorem and packing bounds](../evaluations/2026-12-14-twobeta-metric.md)
+allow both shapes to vary on any compact positive rectangle. If
+$h_j$ are endpoint changes in units of the first interval's width,
+then locally
+$$
+ H^2 \asymp \|\Delta p\|^2+\sum_{j=1}^2 \Psi_{p_j}(|h_j|),
+ \qquad \Psi_a(t)=t^a+t^2\int_t^1 x^{a-3}\,dx,\quad \Psi_a(0)=0.
+$$
+Each endpoint has its own resolution. For fixed $a$ solve
+$n\Psi_a(t)\asymp1$ to get $n^{-1/a}$ below two,
+$(n\log n)^{-1/2}$ at two and $n^{-1/2}$ above. For drifting
+shapes retain the integral. With both shapes free the local Assouad
+dimension is $2+\sum_j 2/\min(p_j,2)$. Dimension alone loses the
+logarithm at two.
+
+For likelihood inference fit shapes in $[L,U]^2$ with $1<L<2<U$.
+Keep true shapes on a compact rectangle strictly inside this box.
+Locations and positive widths are arbitrary. For every convergent
+sequence of true shapes the experiment separates as follows.
+
+* Each endpoint with limiting shape below two contributes an
+  independent [Poisson process](../evaluations/2026-12-14-twobeta-poisson.md).
+  Changing support can create mass absent under the reference law.
+* The remaining endpoints and both shapes form a
+  [Gaussian experiment](../evaluations/2026-12-14-twobeta-gaussian.md)
+  independent of those processes. Regular endpoints can be correlated
+  with each other and with the shapes. Either shape can approach two
+  from either direction at an arbitrary speed.
+
+The [global fit and bootstrap proof](../evaluations/2026-12-14-twobeta-fit.md)
+connects these experiments to the constrained global maximizer, including
+a proof of localization. No preliminary regime selection is needed.
+The [unrestricted likelihood problem](../evaluations/2026-12-13-beta-edges.md)
+still has its own local branches.
+
+| Confidence construction | Domain and guarantee |
+|---|---|
+| [Metric tests](../evaluations/2026-12-14-twobeta-metric.md#honest-sets-over-all-locations-and-widths) | All four parameters on any compact positive shape rectangle, even below one. Finite-sample lower coverage bound and matching diameter orders. Constants need calibration. |
+| [Fitted-law bootstrap](../evaluations/2026-12-14-twobeta-fit.md#fit-and-statement) | Any coordinate subset under the above fitting restriction. Uniformly asymptotically exact. In the [numerical check](../evaluations/2026-12-14-twobeta-fit.md#numerical-check-of-joint-endpoint-coverage) the rectangle covered only 96 of 128 times in one nominal 95% cell, versus 121 for profile likelihood. |
+| [Shape grid and moment screen](../evaluations/2026-12-14-twobeta-envelope.md) | Both endpoints jointly under the same restriction. At least nominal coverage at every sample size including simulation randomness, uniformly asymptotically exact with the same diameter orders. Potentially expensive. |
+
+## Three comparisons
+
+* **Can conditioning remove nuisance?** For $X/b\sim\mathrm{Beta}(1,a)$
+  at the true endpoint the proportions of the $-\log(1-X_i/b)$ are
+  uniform on a simplex for every $a$. The
+  [conditional interval](../evaluations/2026-12-14-geometry-power-calibration.md)
+  is exact before capping and can be unbounded. Its bounded version
+  has at least nominal coverage and exponentially small excess on a
+  fixed compact shape interval above one spanning two, with adaptive
+  width. The second endpoint is held in this example.
+* **What is hidden by an unknown scale?** Near zero displacement
+  in folded normal and zero half-width in Bhattacharjee the
+  [resolution](../evaluations/2026-12-14-geometry-compensation.md)
+  changes from $n^{-1/4}$ with known Gaussian scale to $n^{-1/8}$
+  with free scale. Comparing the two mechanisms on common magnitudes
+  about known centers, matched second and fourth moments leave a
+  sixth-moment signal at widths of order $n^{-1/12}$.
+* **What does maximizing cost?** For
+  [Tukey location](../evaluations/2026-12-14-geometry-tukey.md) with
+  scale and shape known, $1\le\lambda\le L<\infty$, the limiting
+  observation is an interval with independent exponential distances
+  to the truth. The midpoint has minimax normalized squared risk
+  $1/2$. At every nonuniform shape the global MLE has limiting risk
+  $2$, even on sequences approaching either uniform alias. At exactly
+  one and two the whole feasible interval maximizes, so selection matters.
 
 ## Evidence to record for a new result
 

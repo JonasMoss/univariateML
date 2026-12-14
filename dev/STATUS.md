@@ -74,8 +74,13 @@ Validation runs up to 2026-11-27, formerly listed here:
   [research programme](research/geometry/README.md) studies Hellinger geometry
   as a goal in its own right. Its first written results cover moving endpoints,
   drifting power-beta shapes, skew-t near normality and both Huber limits.
-  The [next questions](roadmap/2026-12-14-intrinsic-geometry.md) include two
-  moving endpoints and uniform coverage. See also the
+  The [two-endpoint beta study](research/geometry/README.md#two-moving-beta-endpoints)
+  gives finite-sample coverage bounds and uniform asymptotic calibration
+  for joint endpoints with both fitted shapes restricted above one.
+  The [comparisons](research/geometry/README.md#three-comparisons) include
+  an exact power-beta pivot, scale compensation and the risk of Tukey
+  likelihood maximization. See the [next questions](roadmap/2026-12-14-intrinsic-geometry.md)
+  and the
   [broader inference ideas](roadmap/2026-12-01-inference-beyond-asymptotics.md).
   The Lean dependency review was source-only. No fitter or API change.
 - **CI and machines.** GitHub Actions run only on manual dispatch since

@@ -22,39 +22,45 @@ and [ideas beyond pointwise limits](2026-12-01-inference-beyond-asymptotics.md)
 provide application questions. A new family is most valuable when it
 separates competing explanations or tests a general theorem.
 
-## Trigger to revisit
+## Two moving endpoints and the next test
 
-Start the next investigation with **two moving endpoints and drifting
-shapes in the nonstandard beta family**. The single-edge proof and
-the [existing two-edge likelihood analysis](../research/evaluations/2026-12-13-beta-edges.md)
-now give both ingredients for a comparison. Work in units of the true
-interval width. First allow both exponents to range over a compact
-positive box, including one and two, for the metric alone.
+The [two-endpoint beta study](../research/geometry/README.md#two-moving-beta-endpoints)
+settles the first comparison in writing. The metric, packing bounds
+and confidence construction cover compact positive shape rectangles.
+A separate theorem covers the constrained global fit, Gaussian and
+Poisson experiments and uniform calibration inside a shape box above
+one. The [numerical comparison](../research/evaluations/2026-12-14-twobeta-fit.md#numerical-check-of-joint-endpoint-coverage)
+shows substantial small-sample undercoverage of a bootstrap rectangle.
+The [finite-sample alternative](../research/evaluations/2026-12-14-twobeta-envelope.md)
+pays for protection with a potentially large calibration grid.
 
-* Prove or disprove a uniform comparison with the sum of the two
-  endpoint moduli and the regular shape term. Account for normalization
-  on the changing interval. Check for cancellation on the interior and
-  near each end, then derive packing bounds on the identifiable quotient.
-* For the likelihood study use a fixed compact fitted shape box strictly
-  above one, with truths separated from its outer constraints. Let one
-  exponent approach two while the other stays fractional, then allow
-  both to approach two at unrelated speeds. Decide when the limiting
-  edge experiments separate from each other and from the bulk scores.
-  Keep the unrestricted likelihood failure for subunit shapes visible.
-* For inference, first obtain a conservative joint confidence set using
-  the metric result. Compare its diameter with a two-point lower bound.
-  Seek an asymptotically exact procedure on an explicit domain. State
-  whether local root selection or global maximization is required.
+**Next test.** Obtain a practical joint endpoint region with finite-sample
+protection and adaptive size **through shape one**, including both shapes
+moving. Use the [one-ended pivot](../research/evaluations/2026-12-14-geometry-power-calibration.md)
+and the metric construction as benchmarks. Avoid relying on the
+unrestricted MLE. For a candidate interval write $Y_i$ in its unit
+coordinates. Conditioning on $\sum\log Y_i$ and $\sum\log(1-Y_i)$
+removes both shape parameters by sufficiency. The open questions are
+how much endpoint information survives, how to sample on this
+conditional space, and whether the accepted sets have controlled
+diameter on every sequence. First test a rectangle around $(1,1)$,
+then allow one shape to drift through two. Compare with a grid test
+using a statistic defined even for subunit shapes. Record simulation
+cost, worst excess coverage and normalized diameters.
 
 ## Further tests of the principles
 
+The [three comparisons](../research/geometry/README.md#three-comparisons)
+give a conditional calibration, a sharp comparison of two models with
+variance compensation, and the risk of selecting a Tukey contact.
+Their assumptions suggest further questions.
+
 | Direction | Concrete test | What would settle it |
 |---|---|---|
-| Sharp calibration over a full fractional-to-regular range | Power beta with free shape fitted above one | Prove uniform coverage on a fixed compact truth interval straddling two, or exhibit a sequence invalidating the proposed calibration. The current Gaussian band shrinks on the fractional side. |
-| Nuisance compensation | Folded normal and Bhattacharjee, then skew-t | Find coordinates with two-point bounds, or give two paths defeating a candidate chart. Determine whether normalized chords converge strongly. |
+| Nuisance compensation | Folded normal and Bhattacharjee with shared magnitude data | Extend the matched-path test to composite separated classes, allowing both scale and width to vary under each hypothesis. |
 | Multiple approaches to the same law | NIG near normality and Tukey's uniform aliases | Compare pairs from different branches after optimizing nuisance. Determine which directions can actually be distinguished. |
 | Information concentrating or escaping | Huber, then a shrinking smoothing layer | Derive a general condition giving a Gaussian signal after rescaling observations. Test where rare counts instead produce a Poisson limit. |
-| Decision theory | Tukey location with scale and shape held | Establish the limit experiment and local minimax risk. Check the midrange versus the contact MLE, with tail control before passing to uncapped risk. |
+| Decision theory | Tukey location with scale free | Determine how estimating support length changes the minimax rule and the loss of choosing a likelihood maximizer. |
 
 ## Formalization priorities
 
