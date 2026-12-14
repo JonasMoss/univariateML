@@ -566,6 +566,42 @@ it uses the sample size. The conclusion concerns a fixed additive
 influence function. It does not exclude other fixed statistics,
 in particular a lossless encoding of the whole observation.
 
+## All three signals in one irregular model
+
+Take the existing [two-endpoint experiment](../evaluations/2026-12-14-twobeta-poisson.md#coordinates-and-limit-experiment)
+at a beta law on $[0,1]$ with shapes $(3/2,2)$, allowing both
+endpoints and both shapes to vary. The earlier results give three
+types of information in the same sample.
+
+| Direction | Local displacement | Observation in the limit |
+|---|---|---|
+| Both shapes | $n^{-1/2}$ | Gaussian with fixed centered log scores |
+| Right endpoint | $(n\log n)^{-1/2}$ | Gaussian, invisible to every fixed positive-cell partition |
+| Left endpoint | $n^{-2/3}$ | Translated Poisson point process |
+
+The [shape scores](../evaluations/2026-12-14-twobeta-gaussian.md#scores-and-normalization)
+are square integrable. For either endpoint alone the one-observation
+total variation change under displacement $d$ is $O(|d|)$. Indeed
+the zero-extended density $f$ is absolutely continuous with integrable
+derivative since both shapes exceed one. The displaced density is
+a translate and rescaling $w^{-1}f((x-a)/w)$, where $|a|+|w-1|$
+is $O(|d|)$. Along the straight segment of affine changes, the
+translation and scale derivatives have $L^1$ norms bounded by
+$\|f'\|_1/w$ and $(\|f\|_1+\|x f'\|_1)/w$ respectively.
+Consequently each cell probability changes by $O(|d|)$. On a
+fixed finite partition $\pi$ with positive base cell probabilities,
+$$
+ nH^2(P_\pi,Q_\pi)=O_\pi(nd^2)\longrightarrow0
+$$
+at both endpoint scales. Yet for nonzero fixed local displacements
+the [full metric](../evaluations/2026-12-14-twobeta-metric.md)
+has $nH^2(P,Q)\asymp1$. Thus (3) and density of cell functions
+give zero fixed-score projection for both endpoint directions.
+One still has a Gaussian limit at the right endpoint and a Poisson
+limit at the left. The partition test alone cannot tell these apart.
+This comparison is at a fixed base law. Uniform statements through
+drifting shapes require the separate transition arguments.
+
 ## Scope and checks
 
 The partition property belongs to the collection of laws. Ordinary

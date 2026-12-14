@@ -116,6 +116,19 @@ alone need not supply translated labels. Separately determine when
 local efficient statistics can be used without knowing the base law.
 Keep family studies and numerical optimization deferred.
 
+### Deferred question on fixed and moving scores
+
+Return to the [moving Gaussian example](../research/geometry/scores.md#a-gaussian-shift-whose-information-moves)
+and the [partition criterion](../research/geometry/scores.md#a-test-without-coordinates).
+When can a statistic follow changing score directions without knowing
+the base law? Compare pointwise efficiency, uniform efficiency over
+moving truths and information loss under fixed summaries. Check how
+the split depends on the chosen realization and subsequence. The
+[two-endpoint comparison](../research/geometry/scores.md#all-three-signals-in-one-irregular-model)
+shows why this distinction matters in a mixed experiment. Keep the
+study of fixed influence functions separate from the question of
+convolution along genuinely available Gaussian translations.
+
 ### Uniform inference results to retain
 
 **How small can an honest report be when its local scale cannot
@@ -196,7 +209,7 @@ to dated notes retain the details without scheduling a package change.
 | What metric compactness means | [Completion and compactness](../research/geometry/tangents.md). Hellinger compactness is compactness of the square roots in $L^2$ or of the laws in total variation. Uniform local doubling requires a common covering number and radius threshold. The sharp local dimensions can differ. |
 | Recovering joint experiments from smaller restrictions | [Identification question](#next-investigation) and [energy criteria](../research/evaluations/2026-12-14-hellinger-energy.md). Try ordered increments and test counterexamples with indistinguishable binary restrictions. |
 | Unique limits, exceptional centers and rates | [Stability](../research/geometry/stability.md) and [accessible experiments](../research/geometry/accessible.md). Seek checkable conditions for recentering to exhaust the limits and compare the fixed and moving center literature. |
-| DQM and efficiency | [Scores and convolution](../research/geometry/scores.md). Compare partition recovery with the information loss literature. Study mixed experiments and unknown base laws in the [next investigation](#next-investigation). |
+| DQM and efficiency | [Deferred question on fixed and moving scores](#deferred-question-on-fixed-and-moving-scores). Compare partition recovery with the information loss literature. The [next investigation](#next-investigation) concerns mixed experiments. |
 | Rates for functionals | [Modulus criteria](../research/geometry/modulus.md). Check the necessity of upper doubling at individual confidence levels such as 95 percent, compare with classical moduli, and determine the power-beta minimax curve below shape two. |
 | Gleser–Hwang and prescribed resolution (deferred) | At a fixed coverage level, when does escape of target distances in units of a proposed resolution, among statistically overlapping alternatives, characterize failure of uniformly tight honest diameters? Compare the [two-point bound](../research/geometry/modulus.md#an-exact-criterion-for-honest-diameter-rates) with the [many-alternative example](../research/geometry/modulus.md#where-the-criteria-can-fail). Check contiguity, the assumptions needed for a converse, and links to Gleser–Hwang, Dufour and honest adaptation. |
 | Adaptive diameter and computation | [Decision theorem](../research/geometry/decisions.md). Study [diameter tails under unknown scales](#next-investigation), plateaus at the target level, practical pilot constants and certified finite decision bounds. |
