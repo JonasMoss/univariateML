@@ -198,6 +198,14 @@ shows that the optimal average-size constant can be exceeded with
 vanishing probability away from zero, while at zero every honest
 procedure must sometimes exceed it.
 
+**Can a singularity make the optimal constant worse?** The
+[Gaussian and Poisson comparison](expected-diameter.md#can-the-singularity-itself-raise-the-optimum)
+keeps every Hellinger distance and every target value identical.
+At 95 percent the count model at zero alone requires a normalized
+expected diameter of at least $1.52951$, strictly above the Gaussian
+optimum of $1.38590$ over all approaches to zero. The probability
+of seeing no events supplies the extra constraint.
+
 ## Can the model and target supply the rate?
 
 Measure the largest change of the target within one sampling

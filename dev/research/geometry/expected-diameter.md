@@ -621,11 +621,153 @@ target image on a vanishing fraction of samples can be cheap for
 an exceedance probability and expensive for expected diameter.
 The exact tail optimum at zero remains open.
 
+## Can the singularity itself raise the optimum?
+
+Yes. In the squared-mean example the lower bound on expected size
+comes from means many standard errors from zero. Here are two
+experiments with **identical Hellinger geometry and identical target
+at every point**. In one the regular lower bound is sharp all the
+way to the singularity. In the other, the singularity alone forces
+a strictly higher price.
+
+For $0\le t\le1$ take $n$ iid observations from either
+$$
+ P_t=N(2\sqrt t,1),\qquad Q_t=\operatorname{Pois}(t),
+ \qquad \tau(t)=t^3.
+$$
+For the count model this target is the third factorial moment.
+The Gaussian affinity formula and the exponential series for the
+Poisson affinity give exactly
+$$
+ \rho(P_s,P_t)=\rho(Q_s,Q_t)=\exp[-(\sqrt s-\sqrt t)^2/2].
+$$
+Consequently every target modulus agrees, including at radii
+where the ball hits either endpoint. Both models meet the theorem's
+assumptions. In $u=2\sqrt t\in[0,2]$ the distance is comparable
+to Euclidean distance, and the target is $u^6/64$. At radius $r$
+the allowed shift before clipping is $v=\sqrt{-8\log(1-r^2)}$.
+For small $r$ the oscillation is comparable to $v(u+v)^5$
+uniformly, by expanding the outward increment when it fits and
+using the inward increment when $u>2-v$. This gives positivity
+and uniform upper doubling. At $t=0$ the rate is $n^{-3}$.
+At fixed positive $t$ it is $n^{-1/2}$.
+
+Use $z=\Phi^{-1}(0.975)$ and $b_n$ as defined above (8). Write $h=\sqrt n\,u$.
+Multiplying the target by $64n^3$ gives $h^6$. Near zero the modulus
+at $1/\sqrt n$ in those units is $(h+b_n)^6-h^6$. On every
+sequence where the outward move does not fit, $h\to\infty$ and
+the inward difference $h^6-(h-b_n)^6$ is asymptotic to the
+outward difference uniformly. The values below concern $B(0)$,
+the best worst-case limit superior over all approaches to zero.
+
+### Gaussian observations
+
+The exact asymptotic value is $2z/\sqrt8=1.3859038\ldots$.
+In scaled units observe $Z=\sqrt n\bar X=h+G$ with $G$ standard
+normal. Apply the monotone function $x\mapsto(x_+)^6$ to the
+usual Gaussian interval, then intersect with the target range.
+This covers with probability at least 0.95. Its scaled length
+before intersection has expectation
+$$
+ 6\int_{-z}^z E(h+G+y)_+^5\,dy
+ \le 6\int_{-z}^z E\big[(h+(G+y)_+)^5\big]\,dy .
+$$
+Expand it as a polynomial in $h$. The $h^5$ term is $6(2z)h^5$.
+For $2\le j\le6$ the coefficient of $h^{6-j}$ is
+$$
+ {6\choose j} E[(G+z)_+^j-(G-z)_+^j]
+ \le {6\choose j} (E(G+z)^6)^{j/6}
+ \le {6\choose j} b_n^j.
+$$
+Indeed $z<2$ and $E(G+2)^6=499<512=(\sqrt8)^6$.
+Since $2z/b_n>1$ eventually, comparison with the binomial expansion
+bounds expected length by $(2z/b_n)((h+b_n)^6-h^6)$.
+This works throughout the transition. The preceding clipping
+comparison also gives the same upper limit at the far endpoint.
+
+For the matching lower bound use the [diffuse prior argument](#squaring-the-usual-interval)
+on $h\in[M,M+\sqrt M]$ with $M=n^{1/4}$. All these truths
+approach zero. The derivative of $h^6$ there is at least $6M^5$,
+so an expected scaled diameter of at least $6M^5(2z-o(1))$ is
+required. The largest scaled modulus there is asymptotic to
+$6M^5\sqrt8$. This gives the claimed value.
+
+### A shared observation forces long reports
+
+There is a general test behind this argument. At a reference law
+$F_0$, define the smallest inclusion probability for each possible
+scalar answer $v$ by
+$$
+ b(v)=\inf_{0\le\psi\le1}\{E_{F_0}\psi:
+       E_F\psi\ge1-\alpha\text{ for every }F\text{ with target }v\}.
+$$
+Here $F$ denotes the law of the whole observation. Any honest
+procedure supplies such a test by taking the conditional probability
+of reporting $v$ given the data. By Tonelli, integrating any
+measurable nonnegative lower bound on $b(v)$ in $v$ lower bounds
+expected Lebesgue measure of the report at $F_0$, hence its expected
+diameter. In general the best tests for different $v$ need not
+jointly produce intervals.
+
+Suppose $F_0$ always outputs $y_0$. Write $p(v)$ for the supremum
+of the probabilities of that same outcome under laws with target
+$v$. Honesty then implies
+$$
+ \Pr\{v\in C(y_0)\}\ge (1-\alpha/p(v))_+ ,
+$$
+taking zero for $p(v)=0$. This equals $b(v)$ since one can always
+include $v$ on other observations. When the target range is a
+compact interval and $p(v)$ decreases continuously from one at
+the left endpoint, use a common uniform draw and include each $v$
+at $y_0$ if the draw is at most $b(v)$. This gives an initial
+interval or the empty report and attains the integrated bound.
+Report the whole range elsewhere. This last construction
+optimizes only at the specified truth.
+
+For the Poisson observations put $x=nt$. The complete sample is
+all zeros with probability $e^{-x}$, and with certainty at zero.
+Multiplying the target by $n^3$ gives $x^3$. Thus for $L=\log20$,
+every uniformly asymptotically honest procedure satisfies
+$$
+ \begin{aligned}
+ \liminf_n n^3 E_0\operatorname{diam} C_n
+ &\ge \int_0^L 3x^2(1-0.05e^x)\,dx\\
+ &=L^3-3(L^2-2L+2-0.1).
+ \end{aligned}
+$$
+An $o(1)$ coverage shortfall contributes $o(1)$ on this fixed
+integration interval. For exact coverage the pointwise bound is
+attained for $n\ge L$ by reporting
+$[0,((\log(U/0.05))_+/n)^3]$ on all zeros, with $U$ uniform on
+$(0,1)$ and the positive part taken after the logarithm, and
+$[0,1]$ elsewhere.
+
+At zero $n^3w_0(1/\sqrt n)=[-2n\log(1-1/n)]^3\to8$.
+Consequently
+$$
+ B_{\rm Poisson}(0)\ \ge\ 1.5295116\ldots
+ \quad >\quad 1.3859038\ldots\ =\ B_{\rm Gaussian}(0).
+$$
+Even the expected diameter **at zero** in the count model exceeds
+the optimal local worst-case benchmark in the Gaussian model after
+normalization. The exact local minimax value for the count model
+remains open. With deterministic reports the all-zero sample alone
+would instead force a limiting lower bound of $L^3/8$.
+
+The rate, the entire modulus and even all pairwise affinities of the
+sample laws agree. They do not determine this sharp confidence cost.
+At the boundary the two experiments in the variable $x=nt$ reduce
+exactly to observing $N(2\sqrt x,1)$ or $\operatorname{Pois}(x)$.
+The latter puts all mass at one observation when $x=0$. This is
+why the transfer theorem keeps the observation laws as well as the
+metric and the target.
+
 ## Checks and scope
 
 Run `python3 dev/research/geometry/check_expected_diameter.py`.
-It evaluates the normal example and a finite decision problem
-by separate calculations. These are tests of formulas. The proofs
+It checks normal interval lengths, finite decision problems and
+the equal-geometry comparison by separate calculations.
+These are tests of formulas. The proofs
 are written arguments pending independent review, literature
 comparison and Lean verification. General attainment is existential
 and does not make the required local optimizations computationally

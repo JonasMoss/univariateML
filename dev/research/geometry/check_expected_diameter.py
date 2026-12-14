@@ -1,7 +1,7 @@
 """Deterministic checks for expected-diameter.md, standard library only."""
 
 from fractions import Fraction as F
-from math import exp, fsum, log1p, pi, sqrt
+from math import exp, fsum, log, log1p, pi, sqrt
 from statistics import NormalDist
 
 N = NormalDist()
@@ -64,6 +64,31 @@ def check_tail():
     print(f"95% oversize lower bound at zero: {lower:.8f}")
 
 
+def check_same_geometry():
+    z, b = N.inv_cdf(0.975), sqrt(8)
+    for s, t in ((0, 1), (0.01, 0.3), (0.5, 0.6)):
+        a, d = N, NormalDist(2*(sqrt(t)-sqrt(s)))
+        gaussian = integrate(lambda x: sqrt(a.pdf(x)*d.pdf(x)), -12, 14)
+        term = poisson = exp(-(s+t)/2)
+        for j in range(1, 40):
+            term *= sqrt(s*t)/j
+            poisson += term
+        assert abs(gaussian-poisson) < 1e-12
+    for h in (0, 0.1, 1, 5, 30, 100):
+        def length(g):
+            return (max(0, h+g+z)**6 - max(0, h+g-z)**6)*N.pdf(g)
+        cuts = [-12] + [x for x in (-z-h, z-h) if x > -12] + [12]
+        mean = fsum(integrate(length, a, d) for a, d in zip(cuts, cuts[1:]))
+        assert mean / ((h+b)**6-h**6) < 2*z/b
+    cutoff = log(20)
+    integral = integrate(lambda x: 3*x*x*(1-exp(x)/20), 0, cutoff)
+    randomized = integrate(lambda u: log(20*u)**3, 0.05, 1, 8192)
+    closed = cutoff**3 - 3*(cutoff**2 - 2*cutoff + 1.9)
+    assert max(abs(integral-closed), abs(randomized-closed)) < 1e-9
+    assert closed/8 > 1.5295 > 2*z/b
+    print(f"Gaussian optimum {2*z/b:.8f}, Poisson lower bound {closed/8:.8f}")
+
+
 def check_dual(t, weight):
     # Laws have a common symbol with probabilities t_i, and otherwise
     # give a private symbol revealing the truth. Target distance is 1.
@@ -92,5 +117,6 @@ def check_dual(t, weight):
 if __name__ == "__main__":
     check_normal()
     check_tail()
+    check_same_geometry()
     check_dual((F(1, 4), F(1, 2)), (F(1), F(3, 2)))
     check_dual((F(1), F(1)), (F(1), F(1, 3)))

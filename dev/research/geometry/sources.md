@@ -75,7 +75,12 @@ prior and Gaussian sufficiency. The [replay](check_expected_diameter.py)
 integrates the interval length directly and checks primal and dual
 values on two binary experiments. The tail comparison uses sample
 amplification and the Gaussian likelihood ratio test. The replay
-checks the overlap and the resulting exceedance bound. No priority search was made.
+checks the overlap and the resulting exceedance bound. The
+[equal-geometry comparison](expected-diameter.md#can-the-singularity-itself-raise-the-optimum)
+uses Gaussian moments and integrated coverage at one shared
+observation. The replay compares the affinities and integrates
+both the forced inclusion probabilities and the attaining randomized
+report at zero. No priority search was made.
 Compare with work on minimum expected length under uniform coverage,
 variable length intervals and minimax confidence procedures before
 claiming novelty. Pay attention to the truth-dependent denominator.
