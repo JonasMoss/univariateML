@@ -235,7 +235,8 @@ $b\downarrow0$.
 
 The count here concerns additional **nonconstant** laws or representations
 in inventoried masks. It counts a mask once even if it admits many new
-laws. Point masses are separate, as are the 18 missing fitting masks.
+laws. Point masses are separate. The [18 masks outside the atlas](extra-gb2.md)
+have their own global proofs, including [held scale](extra-gb2-scale.md).
 For unrestricted masks no global finite MLE may exist even at ordinary
 truth. Law reachability alone makes no assertion about that decision.
 

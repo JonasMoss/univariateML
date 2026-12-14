@@ -1,6 +1,7 @@
 # Fixed kernels, quantile limits and elementary count laws
 
-[Law inventory](README.md) · [Convergence rules](topology.md)
+[Law inventory](README.md) · [Convergence rules](topology.md) ·
+[Single-coordinate GEV and GPD fits](extra-extremes.md)
 
 These are the remaining 32 base families. Include every ordinary member
 on the specified slice. In the rules below **an operation on a coefficient

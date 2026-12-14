@@ -249,6 +249,66 @@ argument of the first section apply, with positive definiteness by
 the distinct polynomial degrees. This proves the joint law and
 selection probability one half.
 
+## Restricting global fits and exact face decisions
+
+Here is a common argument for holds that change the feasible set at
+the scale of the limit experiment. Let $L_n$ be total log likelihood.
+Fix a set of ordinary candidates $A$ satisfying the holds. Use a closed
+extension $D$ in which every candidate's likelihood is approachable
+under those **same holds**, on the sample event under consideration.
+If $D$ contains the true law $P$ and has a maximizer, then
+$$
+ \sup_A L_n=\max_D L_n\ge L_n(P).
+$$
+Consequently any bound confining **all** ambient candidates with
+$L_n\ge L_n(P)$ also confines every restricted winner. This implication
+uses no smoothness. It works with a smaller benchmark if the restricted
+supremum dominates it. A bound only on the ambient winner does not give
+the implication.
+
+**Local comparison lemma.** Center the criterion by a common random
+constant, write it as $F_n$ on the resulting feasible set $D_n$ in
+local coordinates, and let $w_n$ be any maximizing choice. The following
+is a pathwise statement, applicable on a coupling.
+
+1. The sequence of winners is relatively compact in a metric space.
+   Along every convergent subsequence $w_{n_j}\to w$, the point $w$
+   belongs to the proposed limit set $D_*$ and
+   $\limsup_j F_{n_j}(w_{n_j})\le F(w)$.
+2. For each trial $v$ in a collection with $\sup_v F(v)=\max_{D_*}F$,
+   there exist feasible trials $v_n$ with $\liminf_n F_n(v_n)\ge F(v)$.
+3. The finite maximum of $F$ on $D_*$ has a unique winner $w_*$.
+
+Then $(w_n,F_n(w_n))\to(w_*,F(w_*))$. Indeed comparison with every
+trial gives the lower bound on the value. At any cluster point the
+upper bound forces equality and hence the same winner. Relative
+compactness finishes the proof. If every subsequence admits a further
+subsequence coupled with these properties almost surely and with the
+same limit law, the result holds in distribution, jointly with any
+other statistics converging on these couplings.
+
+Suppose a continuous nonnegative width $u$ denotes the ordinary branch
+when positive and the exact face when zero. The joint convergence
+includes the exact face indicator if, on $u(w_*)=0$, no subsequence
+of positive-width winners can approach zero. Indeed an interior limit
+already excludes zero widths eventually. At a face limit, the stated
+exclusion forces eventual equality. A sufficient check is that any
+such collapsing sequence would lose strictly to a feasible face trial
+on some further subsequence. The loss can tend to zero. For example
+$F_n(u)=-(u-1/n)^2$ on $[0,1]$ converges uniformly to $-u^2$ yet
+every finite winner has positive width.
+
+In the [held-scale GB2 proof](extra-gb2-scale.md#proof-of-the-comparison)
+the large-width bound applies against truth. After profiling the rate,
+bounded winning subsequences and attainable trials yield different
+sets $D_*$ according as the endpoint equals or exceeds the held log
+scale. The first Poisson arrival excludes collapsing positive widths
+for a free opposite shape. In the [smooth NIG case](extra-nig-normal.md#a-restriction-theorem-at-the-normal)
+the sign of the inward derivative at the best face trial supplies
+the exclusion by concavity whenever the limiting sign is negative.
+With physical scale held the signed coordinate instead has an interior
+Gaussian limit with no atom at zero.
+
 ## Restricting a separated likelihood process
 
 A useful rule for holds is the following. Suppose in local coordinates

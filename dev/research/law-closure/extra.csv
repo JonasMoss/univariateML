@@ -1,0 +1,119 @@
+family,held,free,truth,result,proof
+bbinom,alpha+beta,size,size >= 0,eventual exact size,extra-single.md
+fpareto,min+scale,shape1+shape2+shape3,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+scale,shape1+shape2+shape3,Pareto at scale,"Poisson comparison, both outcomes",extra-gb2-scale.md
+fpareto,min+scale,shape1+shape2+shape3,Pareto endpoint above scale,"Poisson comparison, exponential shape growth on smooth selection",extra-gb2-scale.md
+fpareto,min+scale,shape1+shape2+shape3,power at scale,"Poisson comparison, both outcomes",extra-gb2-scale.md
+fpareto,min+scale,shape1+shape2+shape3,power endpoint below scale,"Poisson comparison, exponential shape growth on smooth selection",extra-gb2-scale.md
+fpareto,min+scale,shape1+shape2+shape3,double Pareto,"cube-root smoothing, Gaussian rates",extra-gb2-scale.md
+fpareto,min+scale,shape1+shape2+shape3,lognormal,"root-n projection, face probability tends to 1/2",extra-gb2-scale.md
+fpareto,min+shape2,scale+shape1+shape3,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+shape2,scale+shape1+shape3,transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+fpareto,min+shape2,scale+shape1+shape3,inverse transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+fpareto,min+scale+shape1,shape2+shape3,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+scale+shape1,shape2+shape3,"power, shape1 <= 1","exact sharp fit, root-n rate score",extra-gb2-scale.md
+fpareto,min+scale+shape1,shape2+shape3,"power, shape1 > 1","smooth win, Poisson width",extra-gb2-scale.md
+fpareto,min+scale+shape3,shape1+shape2,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+scale+shape3,shape1+shape2,"Pareto, shape3 <= 1","exact sharp fit, root-n rate score",extra-gb2-scale.md
+fpareto,min+scale+shape3,shape1+shape2,"Pareto, shape3 > 1","smooth win, Poisson width",extra-gb2-scale.md
+fpareto,min+shape1+shape2,scale+shape3,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+shape1+shape2,scale+shape3,inverse transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+fpareto,min+shape2+shape3,scale+shape1,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+shape2+shape3,scale+shape1,transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+fpareto,min+scale+shape1+shape2,shape3,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+scale+shape1+shape3,shape2,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+scale+shape2+shape3,shape1,ordinary,root-n Gaussian,extra-gb2.md
+fpareto,min+shape1+shape2+shape3,scale,ordinary,root-n Gaussian,extra-gb2.md
+gb2,scale,shape1+shape2+shape3,ordinary,root-n Gaussian,extra-gb2.md
+gb2,scale,shape1+shape2+shape3,Pareto at scale,"Poisson comparison, both outcomes",extra-gb2-scale.md
+gb2,scale,shape1+shape2+shape3,Pareto endpoint above scale,"Poisson comparison, exponential shape growth on smooth selection",extra-gb2-scale.md
+gb2,scale,shape1+shape2+shape3,power at scale,"Poisson comparison, both outcomes",extra-gb2-scale.md
+gb2,scale,shape1+shape2+shape3,power endpoint below scale,"Poisson comparison, exponential shape growth on smooth selection",extra-gb2-scale.md
+gb2,scale,shape1+shape2+shape3,double Pareto,"cube-root smoothing, Gaussian rates",extra-gb2-scale.md
+gb2,scale,shape1+shape2+shape3,lognormal,"root-n projection, face probability tends to 1/2",extra-gb2-scale.md
+gb2,shape2,scale+shape1+shape3,ordinary,root-n Gaussian,extra-gb2.md
+gb2,shape2,scale+shape1+shape3,transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+gb2,shape2,scale+shape1+shape3,inverse transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+gb2,scale+shape1,shape2+shape3,ordinary,root-n Gaussian,extra-gb2.md
+gb2,scale+shape1,shape2+shape3,"power, shape1 <= 1","exact sharp fit, root-n rate score",extra-gb2-scale.md
+gb2,scale+shape1,shape2+shape3,"power, shape1 > 1","smooth win, Poisson width",extra-gb2-scale.md
+gb2,scale+shape3,shape1+shape2,ordinary,root-n Gaussian,extra-gb2.md
+gb2,scale+shape3,shape1+shape2,"Pareto, shape3 <= 1","exact sharp fit, root-n rate score",extra-gb2-scale.md
+gb2,scale+shape3,shape1+shape2,"Pareto, shape3 > 1","smooth win, Poisson width",extra-gb2-scale.md
+gb2,shape1+shape2,scale+shape3,ordinary,root-n Gaussian,extra-gb2.md
+gb2,shape1+shape2,scale+shape3,inverse transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+gb2,shape2+shape3,scale+shape1,ordinary,root-n Gaussian,extra-gb2.md
+gb2,shape2+shape3,scale+shape1,transformed gamma,"root-n projection, face probability tends to 1/2",extra-gb2.md
+gb2,scale+shape1+shape3,shape2,ordinary,root-n Gaussian,extra-gb2.md
+gb2,shape1+shape2+shape3,scale,ordinary,root-n Gaussian,extra-gb2.md
+genbeta,scale+shape1+shape2,shape3,ordinary,root-n Gaussian,extra-single.md
+gev,mu+sigma,xi,xi = -1,eventual exact lower bound,extra-extremes.md
+gev,mu+sigma,xi,-1/2 < xi < 1,root-n Gaussian,extra-extremes.md
+gev,mu+sigma,xi,xi = 1,"root-n projection, face probability tends to 1/2",extra-extremes.md
+gev,mu+sigma,xi,-1 < xi < -1/2,n^(-xi) compensated Poisson,extra-extremes.md
+gev,mu+sigma,xi,xi = -1/2,sqrt(n log n) Gaussian,extra-extremes.md
+gev,mu+xi,sigma,xi < -1,eventually unbounded,extra-extremes.md
+gev,mu+xi,sigma,xi = -1,"eventual contact, n-rate exponential",extra-extremes.md
+gev,mu+xi,sigma,xi > -1/2,root-n Gaussian,extra-extremes.md
+gev,mu+xi,sigma,-1 < xi < -1/2,n^(-xi) compensated Poisson,extra-extremes.md
+gev,mu+xi,sigma,xi = -1/2,sqrt(n log n) Gaussian,extra-extremes.md
+gev,sigma+xi,mu,xi < -1,eventually unbounded,extra-extremes.md
+gev,sigma+xi,mu,xi = -1,"eventual contact, n-rate exponential",extra-extremes.md
+gev,sigma+xi,mu,xi > -1/2,root-n Gaussian,extra-extremes.md
+gev,sigma+xi,mu,-1 < xi < -1/2,n^(-xi) compensated Poisson,extra-extremes.md
+gev,sigma+xi,mu,xi = -1/2,sqrt(n log n) Gaussian,extra-extremes.md
+gpd,sigma+xi,mu,xi < -1,unbounded,extra-extremes.md
+gpd,sigma+xi,mu,xi = -1,"maximizing interval, n-rate exponential gaps",extra-extremes.md
+gpd,sigma+xi,mu,xi > -1,"sample minimum, n-rate exponential",extra-extremes.md
+lst,mu+sigma,df,ordinary,root-n Gaussian,extra-student.md
+lst,mu+sigma,df,normal,"root-n projection, face probability tends to 1/2",extra-student.md
+nig,alpha,beta+delta+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha,beta+delta+mu,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta,alpha+delta+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,beta,alpha+delta+mu,"side, held beta nonzero","ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta,alpha+delta+mu,"Cauchy, held beta zero","ordinary win asymptotically, Poisson tails at scale n",extra-nig.md
+nig,beta,alpha+delta+mu,normal,"root-n projection, face probability tends to 1/2",extra-nig-normal.md
+nig,delta,alpha+beta+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,delta,alpha+beta+mu,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,delta,alpha+beta+mu,Cauchy,"ordinary win asymptotically, Poisson tails at scale n",extra-nig.md
+nig,delta,alpha+beta+mu,normal,"signed Gaussian, alpha of order n^(3/2)",extra-nig-normal.md
+nig,alpha+beta,delta+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+delta,beta+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+delta,beta+mu,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,alpha+mu,beta+delta,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+mu,beta+delta,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta+delta,alpha+mu,ordinary,root-n Gaussian,extra-nig.md
+nig,beta+delta,alpha+mu,"side, held beta nonzero","ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta+delta,alpha+mu,"Cauchy, held beta zero","ordinary win asymptotically, Poisson tails at scale n",extra-nig.md
+nig,delta+mu,alpha+beta,ordinary,root-n Gaussian,extra-nig.md
+nig,delta+mu,alpha+beta,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,delta+mu,alpha+beta,Cauchy,"ordinary win asymptotically, Poisson tails at scale n",extra-nig.md
+nig,alpha+beta+delta,mu,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+beta+mu,delta,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+delta+mu,beta,ordinary,root-n Gaussian,extra-nig.md
+nig,alpha+delta+mu,beta,side,"ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta+delta+mu,alpha,ordinary,root-n Gaussian,extra-nig.md
+nig,beta+delta+mu,alpha,"side, held beta nonzero","ordinary win asymptotically, n^2 gap scaling",extra-nig.md
+nig,beta+delta+mu,alpha,"Cauchy, held beta zero","ordinary win asymptotically, Poisson tails at scale n",extra-nig.md
+sstd,nu+sd+xi,mean,ordinary,root-n Gaussian,extra-student.md
+st,alpha+omega,nu+xi,"finite slant, df > 1",root-n Gaussian,extra-student.md
+st,alpha+omega,nu+xi,"finite slant, df = 1","root-n projection, face probability tends to 1/2",extra-student.md
+st,alpha+omega,nu+xi,skew-normal,"root-n projection, face probability tends to 1/2",extra-student.md
+st,nu+omega,alpha+xi,"finite slant, df > 0",root-n Gaussian,extra-student.md
+st,nu+omega,alpha+xi,half-Student,"Poisson comparison, both outcomes",extra-student.md
+st,omega+xi,alpha+nu,"finite slant, df > 1",root-n Gaussian,extra-student.md
+st,omega+xi,alpha+nu,"finite slant, df = 1","root-n projection, face probability tends to 1/2",extra-student.md
+st,omega+xi,alpha+nu,skew-normal,"root-n projection, face probability tends to 1/2",extra-student.md
+st,omega+xi,alpha+nu,"half-Student, df > 1","exact slant, Gaussian df",extra-student.md
+st,omega+xi,alpha+nu,"half-Student, df = 1","exact slant, projected df",extra-student.md
+st,omega+xi,alpha+nu,half-normal,"exact slant, projected reciprocal df",extra-student.md
+st,alpha+nu+omega,xi,"finite slant, df > 0",root-n Gaussian,extra-student.md
+st,alpha+omega+xi,nu,"finite slant, df > 1",root-n Gaussian,extra-student.md
+st,alpha+omega+xi,nu,"finite slant, df = 1","root-n projection, face probability tends to 1/2",extra-student.md
+st,alpha+omega+xi,nu,skew-normal,"root-n projection, face probability tends to 1/2",extra-student.md
+st,nu+omega+xi,alpha,"finite slant, df > 0",root-n Gaussian,extra-student.md
+st,nu+omega+xi,alpha,half-Student,exact slant,extra-student.md
+tlambda,mu+sigma,lambda,lambda < 1/2,root-n Gaussian,extra-single.md
+tlambda,mu+sigma,lambda,lambda = 1/2,sqrt(n log n) Gaussian,extra-single.md
+tlambda,mu+sigma,lambda,1/2 < lambda < 1,n^lambda compensated Poisson,extra-single.md
+tlambda,mu+sigma,lambda,lambda = 1,exact uniform,extra-single.md

@@ -2,7 +2,7 @@
 
 Level III · 14 December 2026 · written mathematics
 
-[Slice index](slices.csv) · [Pointwise review](review.csv) ·
+[Slice index](slices.csv) · [Pointwise review](review.csv) · [Extra fits](extra.csv) ·
 [General theorem](topology.md) · [Original pointwise results](../asymptotics-coverage/README.md) ·
 [Roadmap](../../roadmap/2026-11-30-pointwise-asymptotics.md)
 
@@ -42,7 +42,8 @@ or formal proofs. The older tables stay fixed for comparison.
    and a subsequence argument. It also applies to the finite union
    of the continuous families. It gives no rate of approximation.
 4. For estimator behavior check the [global map](../asymptotics-coverage/global.csv)
-   and the [review list](review.csv). A weak limit with an atom in
+   and the [review list](review.csv) for atlas masks. For all other
+   masks use the [extra fits](extra.csv). A weak limit with an atom in
    a continuous family needs its own likelihood convention. A path
    giving a density in the closure may have unbounded likelihood,
    an unattained supremum or a finite winner at data from that density.
@@ -127,6 +128,48 @@ normalizer beyond the largest count would erase the term deciding the
 winning size. These distinctions can matter even when the likelihood
 difference tends to zero.
 
+## The 45 extra slices
+
+All 45 masks outside the atlas now have written global pointwise
+results for ordinary and accessible density truths, including all
+count laws on the beta-binomial slice. [extra.csv](extra.csv) gives
+118 cases. A case is a group of compatible truths with one rule.
+For example, the two orientations of a half-Student count once,
+while free and fixed df have different rules. Use the cited proof
+for exact domains, sign conventions, joint limits and rate constants.
+For shifted laws, endpoints in the index are measured after subtracting
+the held threshold.
+
+| Masks | Cases | Proofs and common argument |
+|---:|---:|---|
+| 18 | 46 | [GB2 and Feller–Pareto](extra-gb2.md) reduce to one log-gamma ratio. A compactness lemma handles every fixed-threshold hold. [Held scale](extra-gb2-scale.md) changes the accessible endpoint and the smoothing comparison. |
+| 12 | 28 | [NIG](extra-nig.md) uses two compact shape charts. At [normal truth](extra-nig-normal.md) the derivative of the restricted chart determines whether a signed direction survives. |
+| 8 | 20 | [ST, LST and SSTD](extra-student.md) share a score argument. At finite slant and df it covers every ST mask, including the fitted df floor. |
+| 4 | 18 | [GEV and GPD](extra-extremes.md) include a common endpoint proof for three GEV curves, plus an entire maximizing interval for uniform GPD. |
+| 3 | 6 | [Beta-binomial, generalized beta and Tukey lambda](extra-single.md) give exact size recovery, a concave power fit and a common displacement of both Tukey endpoints. |
+
+**What transfers under a hold?** The [restriction lemma](held.md#restricting-global-fits-and-exact-face-decisions)
+separates localization from the exact selection decision. A uniform likelihood gap away
+from truth still excludes the same candidates on a smaller set,
+provided the restricted family can attain or approach the comparison
+value. First check this at any support contact. Then restrict the
+local likelihood **before maximizing**. The achievable local directions
+can change both the estimator rate and the probability of an exact
+boundary fit.
+
+* At normal truth, holding NIG tilt gives a one-sided direction
+  and limiting normal selection probability $1/2$. Holding physical
+  scale instead leaves a signed direction. The ordinary fit wins
+  with probability tending to one and both tail coefficients have
+  magnitude of order $n^{3/2}$.
+* At Pareto truth with GB2 scale fixed at the endpoint and shape3
+  held, the sharp law wins for shape3 at most one and loses for
+  shape3 above one on every sample strictly above the endpoint.
+  Freeing shape3 makes both outcomes possible asymptotically.
+* At GEV shape $-1$, estimating just shape eventually selects the
+  exact bound almost surely. Estimating just location or scale
+  eventually places the upper endpoint at the sample maximum.
+
 ## Scope of the review and remaining work
 
 [review.csv](review.csv) records **selected additions or qualifications**
@@ -143,15 +186,13 @@ assertion of completeness.
 | `unbounded` | 40 | A samplewise divergence argument applies |
 | `weak-only` | 18 | Mixed or two-point limits of densities, outside Hellinger closure |
 
-**Next pass.** Reconcile the 45 extra mathematical slices, finite
-active bounds, aliases and exceptional held values against the estimator
-evidence. Some proofs here already reach beyond the atlas. For example,
-[skew-normal truth in ST](st-normal.md) covers three extra holds and
-[half-Student truth](slant-fits.md) allows scale and df both held.
-A complete classification of equivalences between different families
-is a separate question.
-There is no claim here of pointwise MLE completeness over all new
-truths, uniformity, transfer to numerical fitters or new Lean proofs.
+**Next pass.** Within the original 451 masks, check the estimator
+evidence against finite active bounds, aliases and exceptional held
+values. The 118 cases overlap earlier proofs where those already
+covered additional holds. Do not add these counts to the historical
+pointwise totals. The inventories do not certify completeness at every
+intersection, equivalence across families, uniformity, transfer to
+numerical fitters or new Lean proofs.
 
 ## Reproduce the checks
 
@@ -159,19 +200,26 @@ From the repository root, with PyYAML, NumPy, SciPy and mpmath available, run
 
 ```sh
 python3 dev/research/law-closure/index.py --check
+python3 dev/research/law-closure/extras.py --check
 python3 dev/research/asymptotics-coverage/global_map.py --check
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 dev/research/law-closure/check_limits.py
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 dev/research/law-closure/check_selections.py
+python3 dev/research/law-closure/check_extra.py
 ```
 
 [index.py](index.py) enumerates the parameter subsets directly from
 dossier front matter, checks the atlas and pointwise keys, and reproduces
-both CSVs. Omit `--check` to regenerate. The review rules are hand
+the slice and review CSVs. [extras.py](extras.py) matches every extra
+mask to the cases in [extra.csv](extra.csv) and checks the proof files.
+Omit `--check` to regenerate in that order. The case rules are hand
 coded from the chapters. [check_limits.py](check_limits.py) checks
 the count-mixture identity by independent quadrature, selected quantiles,
 moments and Laplace transforms, and the held-endpoint EMG width and gain
 on deterministic quantile samples. [check_selections.py](check_selections.py)
 checks the skew-t expansion and selection probability, the two GB2
 likelihood comparisons, the SGED half fits with unequal second gaps,
-and the CMB design score and cutoff gain. These are examples and consistency
+and the CMB design score and cutoff gain. [check_extra.py](check_extra.py)
+checks the restricted normal scores against NIG Bessel densities, two
+GB2 endpoint comparisons and the GEV inward score at the lower shape
+bound. These are examples and consistency
 checks. The mathematical arguments are in the chapters.

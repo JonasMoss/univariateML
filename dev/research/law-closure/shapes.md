@@ -17,6 +17,8 @@ For the remaining holds see the [SGED uniform theorem](sged-fits.md),
 [two-piece normal at half-normal truth](snorm-fits.md),
 [slant selection with a moving endpoint](slant-fits.md) and
 [skew-Student at skew-normal truth](st-normal.md).
+For the masks outside the atlas see the [eight Student fits](extra-student.md)
+and [shape-only Tukey lambda](extra-single.md#tukey-lambda-shape).
 
 For the fitted branches use the dossier bounds on estimated shapes.
 The unrestricted mathematical families additionally allow all positive

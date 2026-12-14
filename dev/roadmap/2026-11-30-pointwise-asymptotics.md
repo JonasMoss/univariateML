@@ -19,9 +19,13 @@ from the initial closure review now have written arguments or an
 explicit application of an earlier theorem. See the
 [case list](../research/law-closure/review.csv) for the evidence.
 
-**Where to resume.** Reconcile the 45 mathematical masks outside the
-atlas, including the holds covered by the new proofs. Check active
-bounds, aliases and exceptional values within the masks.
+All [45 additional masks](../research/law-closure/README.md#the-45-extra-slices)
+now have global written pointwise results for the ordinary and
+density-bearing closure truths, including all compatible counts.
+The [118 cases](../research/law-closure/extra.csv) are indexed separately.
+
+**Where to resume.** Check active bounds, aliases and exceptional
+held values within the original 451 masks against the closure rules.
 Keep generic modifiers separate. Formalizing the written proofs and
 proving transfer to the implemented fitters are further projects.
 The [geometry programme](../research/geometry/README.md) concerns

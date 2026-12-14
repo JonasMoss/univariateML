@@ -3,7 +3,8 @@
 This is a written classification of probability laws on the original
 observation space. Each rule applies to **every subset of held coefficients**
 at admissible values, even for the twelve additional NIG fitting masks
-outside the [base atlas](../existence-atlas/atlas.csv). A fully held model
+outside the [base atlas](../existence-atlas/atlas.csv). See the
+[global NIG results for these holds](extra-nig.md). A fully held model
 is a singleton. Include the ordinary members in every list. Holds apply
 throughout a sequence, so a coordinate that has to diverge cannot be held.
 

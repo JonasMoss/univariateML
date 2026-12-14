@@ -367,8 +367,10 @@ The [probability-law audit](../law-closure/README.md) found further
 compatible truths, including the [Lévy and Poisson–Lévy laws](../law-closure/levy.md).
 It provides written weak and Hellinger closure rules for 496 mathematical
 slices. The [22 estimator comparisons](../law-closure/README.md#the-22-estimator-comparisons)
-flagged in the initial pass have written resolutions. The extra
-mathematical masks and exceptional intersections still need reconciliation.
+flagged in the initial pass have written resolutions. The
+[45 extra mathematical masks](../law-closure/README.md#the-45-extra-slices)
+now have their own [index of 118 pointwise cases](../law-closure/extra.csv).
+Exceptional values and aliases in the original masks still need review.
 Formal verification and numerical transfer are separate tasks.
 
 <details>

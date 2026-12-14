@@ -55,7 +55,10 @@ Validation runs up to 2026-11-27, formerly listed here:
   tracks additional pointwise cases separately, including the
   [infinite-mean theorem](research/law-closure/levy.md). The
   [22 estimator comparisons](research/law-closure/README.md#the-22-estimator-comparisons)
-  flagged in the first pass now have written resolutions.
+  flagged in the first pass now have written resolutions. The
+  [45 extra masks](research/law-closure/README.md#the-45-extra-slices)
+  have written global pointwise results in [118 cases](research/law-closure/extra.csv).
+  These are mathematical restrictions outside the original fitter inventory.
   The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
