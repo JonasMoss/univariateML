@@ -9,19 +9,25 @@ works whenever the supremum is attained on a nonempty sigma-compact
 domain. The [restriction theorems](../lean/Asymptotics/Confine/Restriction.lean)
 transfer global near fits to compact sets and compact exact fits to
 the global domain. [Birnbaum–Saunders](../research/asymptotics-coverage/fatigue.md#lean-result-and-proof-route)
-uses a common exterior bound for all six proper holds. The remaining
-57 local-to-global laws in the inventory concern Pareto and beta.
-The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
-now include the one-sided curvature and exact selection theorems.
-Next, carry one physical Pareto chart through the entire argument,
-including its exterior comparison, before extending to other holds.
+uses a common exterior bound for all six proper holds.
+
+**Moving endpoints.** The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
+now have [18 global applications](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
+For each of six endpoint-only fits Lean covers the regular, critical and
+fractional strata. The remaining 39 local-to-global rows comprise 15
+Pareto and 15 beta fits with nuisance parameters at one moving endpoint,
+the two-endpoint regular beta case and eight fixed-endpoint interiors.
+Next tackle threshold and scale jointly in Pareto. One small-scale
+exclusion and one large-scale exclusion would serve the same nine
+rows across all three families. The other six Pareto rows free the
+upper shape with scale held.
 
 ## What the counts say
 
 The table and audit priorities below describe the original source
-audit at `a185b5c8b`. The six held fatigue rows have since moved
+audit at `a185b5c8b`. The six held fatigue rows and 18 endpoint-only rows have since moved
 from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
-Their global source now points directly to the updated evidence.
+Their global sources now point directly to the updated evidence.
 
 For the 842 estimator-law rows in [global.csv](../research/asymptotics-coverage/global.csv),
 cross the mapped evidence with the source for the final verdict.
@@ -193,7 +199,7 @@ build. No inventory row changed in this step.
 
 | Step | Checked in Lean | What would complete an application |
 |---|---|---|
-| 3. Moving support | One-sided Hessian law including infinite negative means, local strict concavity, agreement and transfer. Explicit bounds for the [Pareto](../research/asymptotics-coverage/pareto.md) and [beta](../research/asymptotics-coverage/beta.md) kernels. | Connect line derivatives and held parameter spaces, verify the population test, prove attainment and exclude distant competitors. |
+| 3. Moving support | One-sided Hessian law including infinite negative means, local strict concavity, agreement and transfer. Explicit bounds for the [Pareto](../research/asymptotics-coverage/pareto.md) and [beta](../research/asymptotics-coverage/beta.md) kernels. | For a free nuisance block, connect the line derivatives to the held chart, verify the population test, prove attainment and exclude distant competitors. |
 | 4. Smooth faces | Exact sign decision from the full or restricted derivative. Half probability for a centered nondegenerate Gaussian. | Establish localization, the gradient expansion and score law for [transformed gamma](../research/law-closure/extra-gb2.md#transformed-gamma-truth-with-power-held) and [NIG at normal truth](../research/law-closure/extra-nig-normal.md). Keep the signed NIG scale-held direction separate. |
 | 5. Changing feasible sets | Near-argmax comparison with aliases, face comparison and coupling transfer. Ordered exponential arrivals jointly with sums under a power bound. | Supply tightness, comparison trials, uniqueness of the report and exclusion of collapsing positive widths. For singular scores address compensation and [joint bulk convergence](../lean/Asymptotics/Endpoint/RareWindowMixed.lean). |
 | 6. Closure | Weak convergence to a density gives total variation and Hellinger convergence under a uniform cut bound. Singular mass is confined to finitely many points. | Verify family cut counts, classify limits and check accessibility under each hold. The [lattice argument](../research/law-closure/topology.md) is separate. |

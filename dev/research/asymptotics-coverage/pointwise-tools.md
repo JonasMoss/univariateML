@@ -9,8 +9,8 @@ the event of selecting a face can require a separate proof. The closure
 theorem below concerns the possible true laws, independently of how a
 likelihood is optimized.
 
-These results supply common arguments for steps 3–6. The 57 rows with a
-global law and only local Lean evidence still require family proofs.
+These results supply common arguments for steps 3–6. The [endpoint-only applications](#one-free-endpoint) settle 18 of the 57
+rows that still had only local Lean evidence for a global law.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
 
@@ -66,12 +66,74 @@ Then `NegativeOn.selection` gives equality with probability tending to
 one. `transfer` carries the law of any measurable sample-dependent
 report, including mixed rates and exact decision indicators.
 
-**Remaining work.** Instantiate the derivatives, feasibility, envelope
-integrability and population sign for the held charts. Above exponent
-two the full directional test remains. Prove attainment and exclusion
-of distant competitors on each physical domain. The [24 Pareto](pareto.md)
-and [24 single-edge beta](beta.md) rows share this route. Unit contact
-and two moving endpoints have separate arguments.
+### One free endpoint
+
+Six fitting regimes now have global Lean proofs at all three rates.
+The free coordinate is the minimum of Feller–Pareto, Pareto III or
+Pareto IV, the generalized beta scale, or either endpoint of nonstandard
+beta. All other coordinates are held at their true values. Each theorem
+applies at a fixed truth to an iid physical sample and a measurable
+global fit, allowing failure with probability tending to zero.
+
+| Edge exponent $\alpha$ | Rate | Limit for the reported coordinate |
+|---|---|---|
+| $\alpha>2$ | $\sqrt n$ | Gaussian with inverse information in the free coordinate |
+| $\alpha=2$ | $\sqrt{n\log n}$ | Gaussian with variance determined by the edge coefficient |
+| $1<\alpha<2$ | $(nc)^{1/\alpha}$ | Poisson score root with sign and scale determined by the coordinate |
+
+For the last two rows put $Z_\alpha$ equal to the canonical Poisson
+root for $\alpha<2$ and $Z_2\sim N(0,1/c)$. Here $c$ is the coefficient
+in $P(D\le y)\sim c y^\alpha$ for the **distance used in the proof**.
+The table gives the limit of the stated error times its rate.
+
+| Fit and distance $D$ | $c$ | Error | Limit |
+|---|---|---|---|
+| [Pareto](pareto.md), $X-\mu$, $\alpha=\gamma p$ | $\gamma/(\alpha B(p,q)s^\alpha)$ | $\hat\mu-\mu$ | $-Z_\alpha$ |
+| [Generalized beta](beta.md), $1-(X/b)^a$, $\alpha=q$ | $1/(q B(p,q))$ | $\hat b/b-1$ | $Z_q/a$ |
+| Nonstandard beta with width $w=U-L$, distance to moving endpoint divided by $w$ | $1/(\alpha B(\alpha,\beta))$ with opposite shape $\beta$ | $\hat L-L$ or $\hat U-U$ | $-wZ_\alpha$ or $wZ_\alpha$ |
+
+For generalized beta the [written calculation](beta.md#one-theorem-for-24-rows)
+uses log distance. Since $1-e^{-ay}\sim ay$, its CDF coefficient is
+$a^q$ times the one here. This accounts for the factor $1/a$.
+
+**Pareto.** [Vanishing densities](../../lean/Asymptotics/Families/ParetoThresholdRule.lean)
+give measurable finite-sample maximizers even on tied data. The
+[exterior comparison](../../lean/Asymptotics/Families/ParetoThresholdExterior.lean)
+uses one strong law at truth. A very low threshold sends every excess
+into the right tail. A very high feasible threshold forces every
+observation into the tail at truth. [Compact exclusion](../../lean/Asymptotics/Families/ParetoThresholdCompact.lean)
+uses identification by the support edge and an integrable density
+envelope. Together these give [global consistency](../../lean/Asymptotics/Families/ParetoThresholdGlobal.lean)
+and localize all maximizers on a common event.
+
+[Local curvature](../../lean/Asymptotics/Families/ParetoThresholdCurvature.lean)
+uses the negative pole for $\alpha\le2$ and the negative information
+identity for $\alpha>2$. Thus [`global_unique`](../../lean/Asymptotics/Families/ParetoThresholdUnique.lean)
+proves uniqueness with probability tending to one. The written almost
+sure eventual assertion is stronger. In the regular case
+[`regular_near_limit`](../../lean/Asymptotics/Families/ParetoThresholdRegular.lean)
+also permits total log likelihood loss $o_P(1)$. In the other two
+cases [`physical_agreement`](../../lean/Asymptotics/Families/ParetoThresholdTransfer.lean)
+identifies the physical estimate with the reflected local solution.
+[`critical_limit` and `fractional_limit`](../../lean/Asymptotics/Families/ParetoThresholdLimits.lean)
+instantiate the two sample laws.
+
+**Beta.** [`ConcaveGlobal.global`](../../lean/Asymptotics/Edge/ConcaveGlobal.lean)
+promotes an interior compact optimum to a global one under strict
+concavity throughout the feasible region. The
+[regular generalized beta theorem](../../lean/Asymptotics/Families/GenBetaEndpointGlobal.lean)
+uses negative log scale. The [scale rule](../../lean/Asymptotics/Families/GenBetaEndpointEdgeGlobal.lean)
+is a strict optimum for every nonempty positive sample when $q>1$.
+Translation of the negative log data gives scale equivariance, so the
+nonregular laws apply at any true scale. [Nonstandard beta](../../lean/Asymptotics/Families/NSBetaEndpointGlobal.lean)
+uses the two orientations around the held endpoint. For the nonregular
+laws a strict comparison of density products also excludes contacts.
+
+**Remaining work.** Fifteen Pareto and fifteen beta rows in the
+single-edge arguments have at least one free nuisance coordinate.
+They still need population sign and localization arguments in their
+joint charts. Eight fixed-endpoint interiors and one regular two-endpoint
+beta fit account for the other nine local-to-global rows.
 
 ## 4. Which fits land exactly on a smooth face?
 
@@ -181,4 +243,21 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Edge.EndpointCurvature Asymptotics.Face.ExactSelection \
   Asymptotics.Basic.MovingArgmax Asymptotics.Endpoint.OrderedArrivals \
   Asymptotics.Endpoint.ArrivalSums Asymptotics.Geometry.MonotoneClosure
+```
+
+The endpoint applications were checked together with the following targets.
+The transitive axiom audit covered all 144 theorem declarations in these
+13 modules, including private helpers. Only `propext`, `Classical.choice`
+and `Quot.sound` occurred. The full library was outside the build.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Edge.ConcaveGlobal Asymptotics.Families.GenBetaEndpointGlobal \
+  Asymptotics.Families.GenBetaEndpointEdgeGlobal Asymptotics.Families.NSBetaEndpointGlobal \
+  Asymptotics.Families.ParetoThresholdCompact Asymptotics.Families.ParetoThresholdExterior \
+  Asymptotics.Families.ParetoThresholdRule Asymptotics.Families.ParetoThresholdCurvature \
+  Asymptotics.Families.ParetoThresholdGlobal Asymptotics.Families.ParetoThresholdRegular \
+  Asymptotics.Families.ParetoThresholdTransfer Asymptotics.Families.ParetoThresholdUnique \
+  Asymptotics.Families.ParetoThresholdLimits
+python3 dev/research/asymptotics-coverage/global_map.py --check
 ```

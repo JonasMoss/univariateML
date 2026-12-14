@@ -966,6 +966,9 @@ public import Asymptotics.Families.RateupSubcriticalArgmax
 public import Asymptotics.Families.RateupWindowArgmax
 public import Asymptotics.Families.GenBetaEdge
 public import Asymptotics.Families.NSBetaEdge
+public import Asymptotics.Families.GenBetaEndpointGlobal
+public import Asymptotics.Families.GenBetaEndpointEdgeGlobal
+public import Asymptotics.Families.NSBetaEndpointGlobal
 public import Asymptotics.Families.ParetoClanEdge
 public import Asymptotics.Families.ParetoClanEdgeFit
 public import Asymptotics.Families.ParetoClanEdgeScore
@@ -1076,6 +1079,15 @@ public import Asymptotics.Families.ParetoClanJointScore
 public import Asymptotics.Families.ParetoClanMovingConsistency
 public import Asymptotics.Families.ParetoClanMovingLaw
 public import Asymptotics.Families.ParetoClanThresholdLimit
+public import Asymptotics.Families.ParetoThresholdCompact
+public import Asymptotics.Families.ParetoThresholdExterior
+public import Asymptotics.Families.ParetoThresholdRule
+public import Asymptotics.Families.ParetoThresholdCurvature
+public import Asymptotics.Families.ParetoThresholdGlobal
+public import Asymptotics.Families.ParetoThresholdRegular
+public import Asymptotics.Families.ParetoThresholdTransfer
+public import Asymptotics.Families.ParetoThresholdUnique
+public import Asymptotics.Families.ParetoThresholdLimits
 public import Asymptotics.Families.ParetoClanThresholdMajorant
 public import Asymptotics.Families.ParetoClanThresholdScore
 public import Asymptotics.Families.TwoPieceStudentNormalInformation
@@ -1502,6 +1514,7 @@ public import Asymptotics.Confine.GPD
 public import Asymptotics.Edge.General
 public import Asymptotics.Edge.OneSidedCurvature
 public import Asymptotics.Edge.CurvatureSelection
+public import Asymptotics.Edge.ConcaveGlobal
 public import Asymptotics.Edge.EndpointCurvature
 public import Asymptotics.Lattice.Atom
 public import Asymptotics.Lattice.RareCount

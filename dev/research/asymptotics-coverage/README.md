@@ -41,7 +41,7 @@ proof or extension. For `coverage.csv` follow the matching evidence
 cell. The `map_status` column in the global file describes the mapped
 evidence, which can be local or concern a different estimator.
 The current verdict takes precedence over historical predictions.
-The 179 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
+The 161 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
 The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
@@ -104,8 +104,8 @@ The table counts truth strata as of 2026-12-14. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 776 |
-| lean-local | 145 |
+| lean | 794 |
+| lean-local | 127 |
 | lean-rate | 0 |
 | written | 94 |
 | written-local | 34 |
@@ -307,19 +307,24 @@ comparison with estimated sharp selection probability 0.9630.
 
 ## What remains after every row has evidence
 
-Of the **179 rows with local evidence**, 57 have global laws and 122
+Of the **161 rows with local evidence**, 39 have global laws and 122
 have unbounded likelihood. The local labels are preserved so a written
 global argument never upgrades a formalized local theorem to a formalized
 global one.
 
 | Family | Local Lean | Local written | Global law | Unbounded |
 |---|---:|---:|---:|---:|
-| Feller–Pareto | 53 | 12 | 14 | 51 |
-| Nonstandard beta | 28 | 13 | 13 | 28 |
-| Generalized beta | 27 | 3 | 15 | 15 |
-| Pareto IV | 24 | 4 | 9 | 19 |
-| Pareto III | 12 | 2 | 6 | 8 |
+| Feller–Pareto | 50 | 12 | 11 | 51 |
+| Nonstandard beta | 22 | 13 | 7 | 28 |
+| Generalized beta | 24 | 3 | 12 | 15 |
+| Pareto IV | 21 | 4 | 6 | 19 |
+| Pareto III | 9 | 2 | 3 | 8 |
 | Fatigue life | 1 | 0 | 0 | 1 |
+
+The [18 endpoint-only rows](pointwise-tools.md#one-free-endpoint)
+now have global Lean evidence. Of the 39 remaining transfers, 30 allow a
+nuisance block at a moving endpoint, one moves both endpoints, and eight
+hold the endpoint fixed.
 
 ### How the transfers work
 

@@ -26,6 +26,16 @@ vanishing total loss and `ExteriorGap.global_of_compact` transfers
 exact compact fits. See [Birnbaum–Saunders](Families/FatigueGlobal.lean)
 for the physical sample, submatrix information and all six proper holds.
 
+With only the endpoint free, start with the [global results and normalizations](../../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
+[ParetoThresholdRegular](Families/ParetoThresholdRegular.lean) and
+[ParetoThresholdLimits](Families/ParetoThresholdLimits.lean) give the
+three rate regimes. [ParetoThresholdUnique](Families/ParetoThresholdUnique.lean)
+controls all maximizers simultaneously. For the beta scale use
+[GenBetaEndpointGlobal](Families/GenBetaEndpointGlobal.lean) and
+[GenBetaEndpointEdgeGlobal](Families/GenBetaEndpointEdgeGlobal.lean).
+[NSBetaEndpointGlobal](Families/NSBetaEndpointGlobal.lean) treats either
+end of a translated or reflected beta sample.
+
 For the [common pointwise arguments](../../research/asymptotics-coverage/pointwise-tools.md)
 choose the theorem according to the remaining proof obligation.
 

@@ -3,16 +3,18 @@
 [Pointwise map](README.md) · [Local theorems](../evaluations/2026-12-05-asymp-lroot-report.md#feller-pareto-pareto-iii-and-pareto-iv) · [Free unit exponent](../evaluations/2026-12-13-pareto-unit.md)
 
 **Written theorem.** One argument identifies all global maximizers in
-the 24 locally labelled rows with fixed lower exponent above one and
+the 24 originally local rows with fixed lower exponent above one and
 at most one other coefficient free. It also gives the unit law in the
 same eight fitting regimes. The key step is one-sided control of the
 observed Hessian. It works even when its mean in the threshold
 direction is minus infinity.
 
-[Lean status](pointwise-tools.md#3-negative-curvature-at-a-moving-endpoint).
-The directional derivatives and upper bound are formalized, as is the
-general selection argument. Applying it to these held fits still requires
-the population test, feasibility and global localization.
+[Lean status](pointwise-tools.md#one-free-endpoint).
+With only the threshold free and $a>1$, Lean proves finite-sample
+attainment, measurable selection, uniqueness with probability tending
+to one and all three global laws. This covers nine rows. The stronger
+almost sure eventual uniqueness claim below remains a written result.
+The 15 joint rows still require the nuisance-parameter arguments.
 
 ## Scope and result
 

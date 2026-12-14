@@ -1,15 +1,18 @@
 # Global fits with a held shape at a moving beta endpoint
 
 Written proof for the [pointwise inventory](README.md). This covers
-12 generalized beta and 13 nonstandard beta rows with local Lean evidence.
+12 generalized beta and 13 nonstandard beta rows originally supported by local Lean evidence.
 The final sections also treat unit and subunit cases and free-shape spikes.
 The argument concerns the ideal likelihood, including regimes without
 a numerical implementation. A held parameter always has its true value.
 
-[Lean status](pointwise-tools.md#3-negative-curvature-at-a-moving-endpoint).
-The directional derivatives and upper bound are formalized, as is the
-general selection argument. Applying it to these held fits still requires
-the population test, feasibility and global localization.
+[Lean status](pointwise-tools.md#one-free-endpoint).
+With the shapes and opposite endpoint held, Lean proves the global
+laws for all nine single-endpoint rows above exponent one. For
+generalized beta the nonregular report is the relative scale error.
+For nonstandard beta the reported errors have opposite signs at
+opposite endpoints. The 15 one-edge rows with nuisance coordinates
+and the regular two-endpoint row still need the global transfer.
 
 ## One theorem for 24 rows
 
