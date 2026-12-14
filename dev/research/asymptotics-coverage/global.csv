@@ -1,0 +1,1050 @@
+family,held,free,point,global_verdict,global_source,map_status,atlas_failure_reference,scope
+bbinom,all free,alpha+beta+size,interior,law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,negative-binomial growing-size face,law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,Poisson growing-size corner,law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+bbinom,all free,alpha+beta+size,two-point endpoint mixture at finite size>=2,law,coverage.csv,lean,,
+bbinom,alpha,beta+size,interior,law,coverage.csv,lean,,
+bbinom,alpha,beta+size,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,alpha,beta+size,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,alpha,beta+size,negative-binomial growing-size face,law,coverage.csv,lean,,
+bbinom,alpha,beta+size,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+bbinom,alpha+size,beta,interior,law,coverage.csv,lean,,
+bbinom,alpha+size,beta,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,alpha+size,beta,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,alpha+size,beta,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+bbinom,beta,alpha+size,interior,law,coverage.csv,lean,,
+bbinom,beta,alpha+size,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,beta,alpha+size,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,beta,alpha+size,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+bbinom,beta+size,alpha,interior,law,coverage.csv,lean,,
+bbinom,beta+size,alpha,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,beta+size,alpha,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,beta+size,alpha,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+bbinom,size,alpha+beta,interior,law,coverage.csv,lean,,
+bbinom,size,alpha+beta,binom [atlas limit 1],law,coverage.csv,lean,,
+bbinom,size,alpha+beta,two-point law on 0 and n [atlas limit 2],law,coverage.csv,lean,,
+bbinom,size,alpha+beta,endpoint atoms at 0 or size [atlas limit 3],law,coverage.csv,lean,,
+bbinom,size,alpha+beta,size=0 (design stratum),law,coverage.csv,lean,,
+bbinom,size,alpha+beta,size=1 (design stratum),law,coverage.csv,lean,,
+bbinom,size,alpha+beta,endpoint atoms (compatible shape limits),law,coverage.csv,lean,,
+beta,all free,shape1+shape2,interior,law,coverage.csv,lean,,
+beta,shape1,shape2,interior,law,coverage.csv,lean,,
+beta,shape2,shape1,interior,law,coverage.csv,lean,,
+betapr,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+betapr,all free,scale+shape1+shape2,gamma [atlas limit 6],law,coverage.csv,lean,,
+betapr,all free,scale+shape1+shape2,invgamma [atlas limit 7],law,coverage.csv,lean,,
+betapr,scale,shape1+shape2,interior,law,coverage.csv,lean,,
+betapr,scale+shape1,shape2,interior,law,coverage.csv,lean,,
+betapr,scale+shape2,shape1,interior,law,coverage.csv,lean,,
+betapr,shape1,scale+shape2,interior,law,coverage.csv,lean,,
+betapr,shape1,scale+shape2,exp [atlas limit 1],law,coverage.csv,lean,,
+betapr,shape1,scale+shape2,gamma [atlas limit 4],law,coverage.csv,lean,,
+betapr,shape1+shape2,scale,interior,law,coverage.csv,lean,,
+betapr,shape2,scale+shape1,interior,law,coverage.csv,lean,,
+betapr,shape2,scale+shape1,invexp [atlas limit 2],law,coverage.csv,lean,,
+betapr,shape2,scale+shape1,invgamma [atlas limit 5],law,coverage.csv,lean,,
+bhatt,all free,a+mu+sigma,interior,law,coverage.csv,lean,,
+bhatt,all free,a+mu+sigma,a=0 normal member,law,coverage.csv,written,,
+bhatt,all free,a+mu+sigma,unif [atlas limit 1],law,coverage.csv,written,,
+bhatt,a,mu+sigma,interior,law,coverage.csv,lean,,
+bhatt,a,mu+sigma,unif [atlas limit 1],supremum,coverage.csv,lean,,Fixed width. The covering interval applies when centre is free.
+bhatt,a+mu,sigma,interior,law,coverage.csv,lean,,
+bhatt,a+mu,sigma,unif [atlas limit 1],supremum,coverage.csv,lean,,Fixed width. The covering interval applies when centre is free.
+bhatt,a+sigma,mu,interior,law,coverage.csv,lean,,
+bhatt,mu,a+sigma,interior,law,coverage.csv,lean,,
+bhatt,mu,a+sigma,a=0 normal member,law,coverage.csv,written,,
+bhatt,mu,a+sigma,unif [atlas limit 1],law,coverage.csv,written,,
+bhatt,mu+sigma,a,interior,law,coverage.csv,lean,,
+bhatt,mu+sigma,a,a=0 normal member,law,coverage.csv,lean,,
+bhatt,sigma,a+mu,interior,law,coverage.csv,lean,,
+bhatt,sigma,a+mu,a=0 normal member,law,coverage.csv,lean,,
+binom,all free,prob+size,interior,law,coverage.csv,lean,,
+binom,all free,prob+size,pois [atlas limit 1],law,coverage.csv,lean,,
+binom,all free,prob+size,prob=0 (atom),law,coverage.csv,lean,,
+binom,all free,prob+size,prob=1 (atom),law,coverage.csv,lean,,
+binom,all free,prob+size,size=0 (design stratum),law,coverage.csv,lean,,
+binom,prob,size,interior,law,coverage.csv,lean,,
+binom,prob,size,size=0 (design stratum),law,coverage.csv,lean,,
+binom,size,prob,interior,law,coverage.csv,lean,,
+binom,size,prob,prob=0 (atom),law,coverage.csv,lean,,
+binom,size,prob,prob=1 (atom),law,coverage.csv,lean,,
+binom,size,prob,size=0 (design stratum),law,coverage.csv,lean,,
+bnbinom,all free,alpha+beta+size,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,all free,alpha+beta+size,size=beta,law,coverage.csv,lean,,
+bnbinom,all free,alpha+beta+size,nbinom [atlas limit 1],law,coverage.csv,lean,,
+bnbinom,all free,alpha+beta+size,pois [atlas limit 2],law,coverage.csv,lean,,
+bnbinom,alpha,beta+size,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,alpha,beta+size,size=beta,law,coverage.csv,lean,,
+bnbinom,alpha,beta+size,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+bnbinom,alpha+beta,size,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,alpha+beta,size,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+bnbinom,alpha+size,beta,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,alpha+size,beta,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+bnbinom,beta,alpha+size,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,beta,alpha+size,nbinom [atlas limit 1],law,coverage.csv,lean,,
+bnbinom,beta,alpha+size,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+bnbinom,beta+size,alpha,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,beta+size,alpha,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+bnbinom,size,alpha+beta,interior (regular stratum),law,coverage.csv,lean,,
+bnbinom,size,alpha+beta,nbinom [atlas limit 1],law,coverage.csv,lean,,
+bnbinom,size,alpha+beta,pois [atlas limit 3],law,coverage.csv,lean,,The Poisson rate is zero. Exact atom.
+burr,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+burr,all free,scale+shape1+shape2,weibull [atlas limit 3],law,coverage.csv,lean,,
+burr,all free,scale+shape1+shape2,pareto [atlas limit 4],law,coverage.csv,lean,,
+burr,scale,shape1+shape2,interior,law,coverage.csv,lean,,
+burr,scale,shape1+shape2,pareto [atlas limit 5],law,coverage.csv,lean,,
+burr,scale+shape1,shape2,interior,law,coverage.csv,lean,,
+burr,scale+shape2,shape1,interior,law,coverage.csv,lean,,
+burr,shape1,scale+shape2,interior,law,coverage.csv,lean,,
+burr,shape1+shape2,scale,interior,law,coverage.csv,lean,,
+burr,shape2,scale+shape1,interior,law,coverage.csv,lean,,
+burr,shape2,scale+shape1,weibull [atlas limit 2],law,coverage.csv,lean,,
+cauchy,all free,location+scale,interior,law,coverage.csv,lean,,
+cauchy,location,scale,interior,law,coverage.csv,lean,,
+cauchy,scale,location,interior,law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,interior,law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,adjacent two-point law [atlas limit 3],law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,endpoint two-point law [atlas limit 4],law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,prob=0 (atom),law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,prob=1 (atom),law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,all free,nu+prob+size,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,nu,prob+size,interior,law,coverage.csv,lean,,
+cmb,nu,prob+size,cmp [atlas limit 1],law,coverage.csv,lean,,
+cmb,nu,prob+size,prob=0 (atom),law,coverage.csv,lean,,
+cmb,nu,prob+size,prob=1 (atom),law,coverage.csv,lean,,
+cmb,nu,prob+size,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,nu,prob+size,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,nu+prob,size,interior,law,coverage.csv,lean,,
+cmb,nu+prob,size,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,nu+prob,size,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,nu+size,prob,interior,law,coverage.csv,lean,,
+cmb,nu+size,prob,prob=0 (atom),law,coverage.csv,lean,,
+cmb,nu+size,prob,prob=1 (atom),law,coverage.csv,lean,,
+cmb,nu+size,prob,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,nu+size,prob,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,prob,nu+size,interior,law,coverage.csv,lean,,
+cmb,prob,nu+size,point mass [atlas limit 2],law,coverage.csv,lean,,
+cmb,prob,nu+size,adjacent two-point law [atlas limit 3],law,coverage.csv,lean,,
+cmb,prob,nu+size,endpoint two-point law [atlas limit 4],law,coverage.csv,lean,,
+cmb,prob,nu+size,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,prob,nu+size,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,prob+size,nu,interior,law,coverage.csv,lean,,
+cmb,prob+size,nu,point mass [atlas limit 2],law,coverage.csv,lean,,
+cmb,prob+size,nu,adjacent two-point law [atlas limit 3],law,coverage.csv,lean,,
+cmb,prob+size,nu,endpoint two-point law [atlas limit 4],law,coverage.csv,lean,,
+cmb,prob+size,nu,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,prob+size,nu,size=1 (design stratum),law,coverage.csv,lean,,
+cmb,size,nu+prob,interior,law,coverage.csv,lean,,
+cmb,size,nu+prob,point mass [atlas limit 2],law,coverage.csv,lean,,
+cmb,size,nu+prob,adjacent two-point law [atlas limit 3],law,coverage.csv,lean,,
+cmb,size,nu+prob,endpoint two-point law [atlas limit 4],law,coverage.csv,lean,,
+cmb,size,nu+prob,prob=0 (atom),law,coverage.csv,lean,,
+cmb,size,nu+prob,prob=1 (atom),law,coverage.csv,lean,,
+cmb,size,nu+prob,size=0 (design stratum),law,coverage.csv,lean,,
+cmb,size,nu+prob,size=1 (design stratum),law,coverage.csv,lean,,
+cmp,all free,lambda+nu,interior,law,coverage.csv,lean,,
+cmp,all free,lambda+nu,adjacent two-point law [atlas limit 1],law,coverage.csv,lean,,
+cmp,all free,lambda+nu,point mass [atlas limit 2],law,coverage.csv,lean,,
+cmp,all free,lambda+nu,lambda=0 (atom),law,coverage.csv,lean,,
+cmp,all free,lambda+nu,nu=0 (boundary member),law,coverage.csv,lean,,
+cmp,lambda,nu,interior,law,coverage.csv,lean,,
+cmp,lambda,nu,adjacent two-point law [atlas limit 1],law,coverage.csv,lean,,
+cmp,lambda,nu,nu=0 (boundary member),law,coverage.csv,lean,,Geometric truth requires 0 < lambda < 1.
+cmp,nu,lambda,interior,law,coverage.csv,lean,,
+cmp,nu,lambda,lambda=0 (atom),law,coverage.csv,lean,,
+dblpareto,all free,left_rate+right_rate+scale,interior,law,coverage.csv,lean,,
+dblpareto,all free,left_rate+right_rate+scale,pareto [atlas limit 1],law,coverage.csv,written,,
+dblpareto,all free,left_rate+right_rate+scale,power [atlas limit 2],law,coverage.csv,written,,
+dblpareto,left_rate,right_rate+scale,interior,law,coverage.csv,lean,,
+dblpareto,left_rate,right_rate+scale,power [atlas limit 2],law,coverage.csv,written,,
+dblpareto,left_rate+right_rate,scale,interior,law,coverage.csv,lean,,
+dblpareto,left_rate+scale,right_rate,interior,law,coverage.csv,lean,,
+dblpareto,right_rate,left_rate+scale,interior,law,coverage.csv,lean,,
+dblpareto,right_rate,left_rate+scale,pareto [atlas limit 1],law,coverage.csv,written,,
+dblpareto,right_rate+scale,left_rate,interior,law,coverage.csv,lean,,
+dblpareto,scale,left_rate+right_rate,interior,law,coverage.csv,lean,,
+dgamma,all free,rate+shape,interior,law,coverage.csv,lean,,
+dgamma,all free,rate+shape,point mass [atlas limit 1],law,coverage.csv,lean,,
+dgamma,all free,rate+shape,"adjacent two-point law (binomial size 1, translated) [atlas limit 2]",law,coverage.csv,lean,,
+dgamma,rate,shape,interior,law,coverage.csv,lean,,
+dgamma,rate,shape,point mass at zero [atlas limit 3],law,coverage.csv,lean,,
+dgamma,shape,rate,interior,law,coverage.csv,lean,,
+dgamma,shape,rate,point mass at zero [atlas limit 3],law,coverage.csv,lean,,
+dlaplace,all free,location+scale,interior,law,coverage.csv,lean,,
+dlaplace,all free,location+scale,point mass at location [atlas limit 1],law,coverage.csv,lean,,
+dlaplace,location,scale,interior,law,coverage.csv,lean,,
+dlaplace,location,scale,point mass at location [atlas limit 1],law,coverage.csv,lean,,
+dlaplace,scale,location,interior,law,coverage.csv,lean,,
+dnorm,all free,mean+sd,interior,law,coverage.csv,lean,,
+dnorm,all free,mean+sd,point mass [atlas limit 1],law,coverage.csv,lean,,
+dnorm,all free,mean+sd,adjacent two-point law (translated Bernoulli) [atlas limit 2],law,coverage.csv,lean,,
+dnorm,mean,sd,interior,law,coverage.csv,lean,,
+dnorm,mean,sd,zero-scale limit [atlas limit 3],law,coverage.csv,lean,,
+dnorm,sd,mean,interior,law,coverage.csv,lean,,
+dunif,all free,max+min,interior,law,coverage.csv,lean,,
+dunif,all free,max+min,singleton interval,law,coverage.csv,lean,,
+dunif,max,min,interior,law,coverage.csv,lean,,
+dunif,max,min,singleton interval,law,coverage.csv,lean,,
+dunif,min,max,interior,law,coverage.csv,lean,,
+dunif,min,max,singleton interval,law,coverage.csv,lean,,
+dweibull,all free,shape1+shape2,interior,law,coverage.csv,lean,,
+dweibull,all free,shape1+shape2,degenerate [atlas limit 1],law,coverage.csv,lean,,
+dweibull,all free,shape1+shape2,adjacent two-point law [atlas limit 3],law,coverage.csv,lean,,
+dweibull,all free,shape1+shape2,adjacent two-point [atlas limit 4],law,coverage.csv,lean,,
+dweibull,shape1,shape2,interior,law,coverage.csv,lean,,
+dweibull,shape1,shape2,Bernoulli(shape1) [atlas limit 5],law,coverage.csv,lean,,
+dweibull,shape2,shape1,interior,law,coverage.csv,lean,,
+dweibull,shape2,shape1,degenerate [atlas limit 2],law,coverage.csv,lean,,
+emg,all free,lambda+mu+sigma,interior,law,coverage.csv,lean,,
+emg,all free,lambda+mu+sigma,norm [atlas limit 1],law,coverage.csv,written,,
+emg,all free,lambda+mu+sigma,translated exponential [atlas limit 2],law,coverage.csv,written,,
+emg,lambda,mu+sigma,interior,law,coverage.csv,lean,,
+emg,lambda+mu,sigma,interior,law,coverage.csv,lean,,
+emg,lambda+sigma,mu,interior,law,coverage.csv,lean,,
+emg,mu,lambda+sigma,interior,law,coverage.csv,lean,,
+emg,mu+sigma,lambda,interior,law,coverage.csv,lean,,
+emg,sigma,lambda+mu,interior,law,coverage.csv,lean,,
+exp,all free,rate,interior,law,coverage.csv,lean,,
+expweibull,all free,exponent+scale+shape,interior,law,coverage.csv,lean,,
+expweibull,all free,exponent+scale+shape,invweibull [atlas limit 4],law,coverage.csv,lean,,
+expweibull,all free,exponent+scale+shape,power [atlas limit 5],law,coverage.csv,lean,,
+expweibull,exponent,scale+shape,interior,law,coverage.csv,lean,,
+expweibull,exponent+scale,shape,interior,law,coverage.csv,lean,,
+expweibull,exponent+shape,scale,interior,law,coverage.csv,lean,,
+expweibull,scale,exponent+shape,interior,law,coverage.csv,lean,,
+expweibull,scale,exponent+shape,power [atlas limit 2],law,coverage.csv,lean,,
+expweibull,scale+shape,exponent,interior,law,coverage.csv,lean,,
+expweibull,shape,exponent+scale,interior,law,coverage.csv,lean,,
+fatigue,all free,alpha+beta+mu,interior,unbounded,fatigue.md,lean-local,UnivariateML.Shape2Fatigue.all_free_threshold_path,Threshold collapse.
+fatigue,alpha,beta+mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,alpha+beta,mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,alpha+mu,beta,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,beta,alpha+mu,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,beta+mu,alpha,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+fatigue,mu,alpha+beta,interior,law,fatigue.md,lean-local,,Gaussian on the free block.
+foldnorm,all free,mu+sigma,interior,law,coverage.csv,lean,,
+foldnorm,all free,mu+sigma,mu=0 half-normal member,law,coverage.csv,lean,,
+foldnorm,mu,sigma,interior,law,coverage.csv,lean,,
+foldnorm,sigma,mu,interior,law,coverage.csv,lean,,
+foldnorm,sigma,mu,mu=0 half-normal member,law,coverage.csv,lean,,
+fpareto,all free,min+scale+shape1+shape2+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.free_lower_shape_or_power; UnivariateML.Endpoint2FellerPareto.threshold_spike,A free lower exponent permits a spike.
+fpareto,all free,min+scale+shape1+shape2+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.free_lower_shape_or_power; UnivariateML.Endpoint2FellerPareto.threshold_spike,A free lower exponent permits a spike.
+fpareto,all free,min+scale+shape1+shape2+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.free_lower_shape_or_power; UnivariateML.Endpoint2FellerPareto.threshold_spike,A free lower exponent permits a spike.
+fpareto,all free,min+scale+shape1+shape2+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.free_lower_shape_or_power; UnivariateML.Endpoint2FellerPareto.threshold_spike,A free lower exponent permits a spike.
+fpareto,all free,min+scale+shape1+shape2+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.free_lower_shape_or_power; UnivariateML.Endpoint2FellerPareto.threshold_spike,A free lower exponent permits a spike.
+fpareto,min,scale+shape1+shape2+shape3,interior,law,gb2.md,lean-local,,Gaussian on the free block after global restriction.
+fpareto,min,scale+shape1+shape2+shape3,shifted trgamma; subtract min before fitting [atlas limit 4],law,coverage.csv,lean,,
+fpareto,min,scale+shape1+shape2+shape3,shifted invtrgamma; subtract min before fitting [atlas limit 5],law,coverage.csv,lean,,
+fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],law,coverage.csv,written,,
+fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],law,coverage.csv,written,,
+fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],law,coverage.csv,written,,
+fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
+fpareto,min+scale+shape2,shape1+shape3,interior,law,gb2.md,lean-local,,Gaussian on the free block after global restriction.
+fpareto,min+shape1,scale+shape2+shape3,interior,law,gb2.md,lean-local,,Gaussian on the free block after global restriction.
+fpareto,min+shape1,scale+shape2+shape3,invweibull [atlas limit 2],law,coverage.csv,lean,,
+fpareto,min+shape1+shape3,scale+shape2,interior,law,gb2.md,lean-local,,Gaussian on the free block after global restriction.
+fpareto,min+shape3,scale+shape1+shape2,interior,law,gb2.md,lean-local,,Gaussian on the free block after global restriction.
+fpareto,min+shape3,scale+shape1+shape2,weibull [atlas limit 1],law,coverage.csv,lean,,
+fpareto,scale,min+shape1+shape2+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale,min+shape1+shape2+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale,min+shape1+shape2+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale,min+shape1+shape2+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale,min+shape1+shape2+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1,min+shape2+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1,min+shape2+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1,min+shape2+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1,min+shape2+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1,min+shape2+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2,min+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2,min+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2,min+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2,min+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2,min+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape2+shape3,min,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape1+shape2+shape3,min,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape1+shape2+shape3,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.threshold_spike; UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit,Subunit contact.
+fpareto,scale+shape1+shape2+shape3,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,scale+shape1+shape2+shape3,min,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape1+shape3,min+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape3,min+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape3,min+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape3,min+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape1+shape3,min+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2,min+shape1+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2,min+shape1+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2,min+shape1+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2,min+shape1+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2,min+shape1+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape2+shape3,min+shape1,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape2+shape3,min+shape1,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape2+shape3,min+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3FellerPareto.held_scale_lower_shape_power_failure,Subunit contact.
+fpareto,scale+shape2+shape3,min+shape1,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,scale+shape2+shape3,min+shape1,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,scale+shape3,min+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape3,min+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape3,min+shape1+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape3,min+shape1+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,scale+shape3,min+shape1+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1,min+scale+shape2+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1,min+scale+shape2+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1,min+scale+shape2+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1,min+scale+shape2+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1,min+scale+shape2+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2,min+scale+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2,min+scale+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2,min+scale+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2,min+scale+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2,min+scale+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,shape1+shape2+shape3,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3FellerPareto.fixed_shapes_failure,Subunit contact.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,shape1+shape2+shape3,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+fpareto,shape1+shape3,min+scale+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape3,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape3,min+scale+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape3,min+scale+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape1+shape3,min+scale+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2,min+scale+shape1+shape3,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2,min+scale+shape1+shape3,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2,min+scale+shape1+shape3,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2,min+scale+shape1+shape3,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2,min+scale+shape1+shape3,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape2+shape3,min+scale+shape1,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+fpareto,shape2+shape3,min+scale+shape1,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+fpareto,shape2+shape3,min+scale+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+fpareto,shape2+shape3,min+scale+shape1,edge exponent =1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+fpareto,shape2+shape3,min+scale+shape1,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+fpareto,shape3,min+scale+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape3,min+scale+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape3,min+scale+shape1+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape3,min+scale+shape1+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+fpareto,shape3,min+scale+shape1+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+frechet,all free,lambda+mu+sigma,interior,law,frechet.md,lean,,See the extension for held shapes and the active lower bound.
+frechet,all free,lambda+mu+sigma,gumbel [atlas limit 3],law,coverage.csv,lean,,
+frechet,lambda,mu+sigma,interior,law,frechet.md,lean,,See the extension for held shapes and the active lower bound.
+frechet,lambda+mu,sigma,interior,law,coverage.csv,lean,,
+frechet,lambda+sigma,mu,interior,law,frechet.md,lean,,See the extension for held shapes and the active lower bound.
+frechet,mu,lambda+sigma,interior,law,coverage.csv,lean,,
+frechet,mu+sigma,lambda,interior,law,coverage.csv,lean,,
+frechet,sigma,lambda+mu,interior,law,frechet.md,lean,,See the extension for held shapes and the active lower bound.
+gamma,all free,scale+shape,interior,law,coverage.csv,lean,,
+gamma,scale,shape,interior,law,coverage.csv,lean,,
+gamma,shape,scale,interior,law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,interior,law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,trgamma [atlas limit 4],law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,invtrgamma [atlas limit 5],law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],law,coverage.csv,written,,
+gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],law,coverage.csv,written,,
+gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],law,coverage.csv,written,,
+gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
+gb2,scale+shape1+shape2,shape3,interior,law,coverage.csv,lean,,
+gb2,scale+shape2,shape1+shape3,interior,law,coverage.csv,lean,,
+gb2,scale+shape2+shape3,shape1,interior,law,coverage.csv,lean,,
+gb2,shape1,scale+shape2+shape3,interior,law,gb2.md,written,,Gaussian on the free block after global restriction.
+gb2,shape1,scale+shape2+shape3,invweibull [atlas limit 2],law,coverage.csv,lean,,
+gb2,shape1+shape3,scale+shape2,interior,law,coverage.csv,lean,,
+gb2,shape3,scale+shape1+shape2,interior,law,gb2.md,written,,Gaussian on the free block after global restriction.
+gb2,shape3,scale+shape1+shape2,weibull [atlas limit 1],law,coverage.csv,lean,,
+ged,all free,mean+nu+sd,interior (regular stratum),law,coverage.csv,lean,,
+ged,all free,mean+nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+ged,all free,mean+nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+ged,all free,mean+nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+ged,all free,mean+nu+sd,unif [atlas limit 2],law,coverage.csv,written,,
+ged,mean,nu+sd,interior (regular stratum),law,coverage.csv,lean,,
+ged,mean,nu+sd,unif [atlas limit 2],law,coverage.csv,lean,,
+ged,mean+nu,sd,interior (regular stratum),law,coverage.csv,lean,,
+ged,mean+sd,nu,interior (regular stratum),law,coverage.csv,lean,,
+ged,mean+sd,nu,unif [atlas limit 2],law,coverage.csv,lean,,
+ged,nu,mean+sd,interior (regular stratum),law,coverage.csv,lean,,
+ged,nu,mean+sd,1/2<nu<=1,law,coverage.csv,lean,,
+ged,nu,mean+sd,nu=1/2,law,coverage.csv,lean,,
+ged,nu,mean+sd,0<nu<1/2,law,coverage.csv,lean,,
+ged,nu+sd,mean,interior (regular stratum),law,coverage.csv,lean,,
+ged,nu+sd,mean,1/2<nu<=1,law,coverage.csv,lean,,
+ged,nu+sd,mean,nu=1/2,law,coverage.csv,lean,,
+ged,nu+sd,mean,0<nu<1/2,law,coverage.csv,lean,,
+ged,sd,mean+nu,interior (regular stratum),law,coverage.csv,lean,,
+ged,sd,mean+nu,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+ged,sd,mean+nu,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+ged,sd,mean+nu,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+ged,sd,mean+nu,unif [atlas limit 2],law,coverage.csv,lean,,
+genbeta,all free,scale+shape1+shape2+shape3,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,all free,scale+shape1+shape2+shape3,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,all free,scale+shape1+shape2+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,all free,scale+shape1+shape2+shape3,edge exponent =1,unbounded,beta.md,lean,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,all free,scale+shape1+shape2+shape3,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,all free,scale+shape1+shape2+shape3,shape2=1,unbounded,beta.md,lean,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
+genbeta,scale,shape1+shape2+shape3,interior (regular stratum),law,../evaluations/2026-12-13-genbeta-global.md,lean-local,,Regular fixed endpoint.
+genbeta,scale,shape1+shape2+shape3,shape2=1,law,coverage.csv,written,,
+genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],law,coverage.csv,written,,
+genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],law,coverage.csv,written,,
+genbeta,scale+shape1,shape2+shape3,interior (regular stratum),law,../evaluations/2026-12-13-genbeta-global.md,lean-local,,Regular fixed endpoint.
+genbeta,scale+shape1+shape3,shape2,interior (regular stratum),law,coverage.csv,lean,,
+genbeta,scale+shape2,shape1+shape3,interior (regular stratum),law,../evaluations/2026-12-13-genbeta-global.md,lean-local,,Regular fixed endpoint.
+genbeta,scale+shape2,shape1+shape3,shape2=1,law,coverage.csv,lean,,
+genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],law,coverage.csv,written,,
+genbeta,scale+shape2+shape3,shape1,interior (regular stratum),law,coverage.csv,lean,,
+genbeta,scale+shape3,shape1+shape2,interior (regular stratum),law,coverage.csv,lean,,
+genbeta,shape1,scale+shape2+shape3,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
+genbeta,shape1,scale+shape2+shape3,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
+genbeta,shape1,scale+shape2+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
+genbeta,shape1,scale+shape2+shape3,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
+genbeta,shape1,scale+shape2+shape3,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
+genbeta,shape1+shape2,scale+shape3,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2,scale+shape3,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2,scale+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GBEndpointTrace.fixed_beta_shapes_failure,Subunit contact.
+genbeta,shape1+shape2,scale+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape1+shape2,scale+shape3,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2+shape3,scale,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2+shape3,scale,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2+shape3,scale,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9GenBeta.fixed_shapes_failure,Subunit contact.
+genbeta,shape1+shape2+shape3,scale,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape1+shape2+shape3,scale,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape3,scale+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
+genbeta,shape1+shape3,scale+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
+genbeta,shape1+shape3,scale+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
+genbeta,shape1+shape3,scale+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
+genbeta,shape1+shape3,scale+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
+genbeta,shape2,scale+shape1+shape3,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2,scale+shape1+shape3,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2,scale+shape1+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3HeldScaleShape2.held_shape2_failure,Subunit contact.
+genbeta,shape2,scale+shape1+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2,scale+shape1+shape3,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2,scale+shape1+shape3,shape2=1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2+shape3,scale+shape1,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2+shape3,scale+shape1,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2+shape3,scale+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3GeneralizedBetaHeldPower.criterion,Subunit contact.
+genbeta,shape2+shape3,scale+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2+shape3,scale+shape1,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape3,scale+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
+genbeta,shape3,scale+shape1+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
+genbeta,shape3,scale+shape1+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
+genbeta,shape3,scale+shape1+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
+genbeta,shape3,scale+shape1+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
+gengamma,all free,Q+mu+sigma,interior,law,coverage.csv,lean,,
+gengamma,all free,Q+mu+sigma,power [atlas limit 1],law,coverage.csv,lean,,
+gengamma,all free,Q+mu+sigma,pareto [atlas limit 2],law,coverage.csv,lean,,
+gengamma,Q,mu+sigma,interior,law,coverage.csv,lean,,
+gengamma,Q+mu,sigma,interior,law,coverage.csv,lean,,
+gengamma,Q+sigma,mu,interior,law,coverage.csv,lean,,
+gengamma,mu,Q+sigma,interior,law,coverage.csv,lean,,
+gengamma,mu,Q+sigma,power [atlas limit 1],law,coverage.csv,lean,,
+gengamma,mu,Q+sigma,pareto [atlas limit 2],law,coverage.csv,lean,,
+gengamma,mu+sigma,Q,interior,law,coverage.csv,lean,,
+gengamma,sigma,Q+mu,interior,law,coverage.csv,lean,,
+geom,all free,prob,interior,law,coverage.csv,lean,,
+geom,all free,prob,prob=1 (atom),law,coverage.csv,lean,,
+gev,all free,mu+sigma+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
+gev,all free,mu+sigma+xi,xi=-1/2,law,coverage.csv,lean,,
+gev,all free,mu+sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,mu,sigma+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
+gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,
+gev,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,mu,sigma+xi,held-minimum half tie [atlas limit 1],incompatible,coverage.csv,lean,,No compatible fixed truth on this slice.
+gev,sigma,mu+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
+gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,
+gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,xi,mu+sigma,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
+gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,
+gev,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gompertz,all free,a+b,interior,law,coverage.csv,lean,,
+gompertz,all free,a+b,exp [atlas limit 3],law,coverage.csv,lean,,
+gompertz,a,b,interior,law,coverage.csv,lean,,
+gompertz,a,b,exp [atlas limit 2],law,coverage.csv,lean,,
+gompertz,b,a,interior,law,coverage.csv,lean,,
+gpd,all free,mu+sigma+xi,interior (regular stratum),unbounded,coverage.csv,lean,UnivariateML.GPD.freeThreshold_unbounded,Free threshold collapse.
+gpd,all free,mu+sigma+xi,xi=-1/2,unbounded,coverage.csv,lean,UnivariateML.GPD.freeThreshold_unbounded,Free threshold collapse.
+gpd,all free,mu+sigma+xi,xi<-1/2,unbounded,coverage.csv,lean,UnivariateML.GPD.freeThreshold_unbounded,Free threshold collapse.
+gpd,mu,sigma+xi,interior (regular stratum),law,coverage.csv,lean,,
+gpd,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,
+gpd,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,mu+sigma,xi,interior (regular stratum),law,coverage.csv,lean,,
+gpd,mu+sigma,xi,xi=-1/2,law,coverage.csv,lean,,
+gpd,mu+sigma,xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,mu+xi,sigma,interior (regular stratum),law,coverage.csv,lean,,
+gpd,mu+xi,sigma,xi=-1/2,law,coverage.csv,lean,,
+gpd,mu+xi,sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gpd,sigma,mu+xi,interior (regular stratum),law,coverage.csv,lean,,
+gpd,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,
+gpd,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,xi,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,
+gpd,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,
+gpd,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gumbel,all free,mu+sigma,interior,law,coverage.csv,lean,,
+gumbel,mu,sigma,interior,law,coverage.csv,lean,,
+gumbel,sigma,mu,interior,law,coverage.csv,lean,,
+hcauchy,all free,mu+sigma,interior,law,coverage.csv,lean,,
+hcauchy,mu,sigma,interior,law,coverage.csv,lean,,
+hcauchy,sigma,mu,interior,law,coverage.csv,lean,,
+hnorm,all free,mu+sigma,interior,law,coverage.csv,lean,,
+hnorm,mu,sigma,interior,law,coverage.csv,lean,,
+hnorm,sigma,mu,interior,law,coverage.csv,lean,,
+ht,all free,mu+nu+sigma,interior,law,coverage.csv,written,,
+ht,all free,mu+nu+sigma,hnorm [atlas limit 1],law,coverage.csv,written,,
+ht,mu,nu+sigma,interior,law,coverage.csv,lean,,
+ht,mu+nu,sigma,interior,law,coverage.csv,lean,,
+ht,mu+sigma,nu,interior,law,coverage.csv,lean,,
+ht,nu,mu+sigma,interior,law,coverage.csv,lean,,
+ht,nu+sigma,mu,interior,law,coverage.csv,lean,,
+ht,sigma,mu+nu,interior,law,coverage.csv,written,,
+huber,all free,epsilon+mu+sigma,interior,law,coverage.csv,lean,,
+huber,all free,epsilon+mu+sigma,norm [atlas limit 2],law,coverage.csv,written,,
+huber,all free,epsilon+mu+sigma,laplace [atlas limit 3],law,coverage.csv,written,,
+huber,epsilon,mu+sigma,interior,law,coverage.csv,lean,,
+huber,epsilon+mu,sigma,interior,law,coverage.csv,lean,,
+huber,epsilon+sigma,mu,interior,law,coverage.csv,lean,,
+huber,mu,epsilon+sigma,interior,law,coverage.csv,lean,,
+huber,mu+sigma,epsilon,interior,law,coverage.csv,lean,,
+huber,sigma,epsilon+mu,interior,law,coverage.csv,lean,,
+hyper,all free,N+k+m,interior,law,coverage.csv,lean,,
+hyper,all free,N+k+m,binomial large population face,law,coverage.csv,lean,,
+hyper,all free,N+k+m,Poisson jointly growing designs,law,coverage.csv,lean,,
+hyper,N,k+m,interior,law,coverage.csv,lean,,
+hyper,N+k,m,interior,law,coverage.csv,lean,,
+hyper,N+m,k,interior,law,coverage.csv,lean,,
+hyper,k,N+m,interior,law,coverage.csv,lean,,
+hyper,k,N+m,binomial large population face,law,coverage.csv,lean,,
+hyper,k+m,N,interior,law,coverage.csv,lean,,
+hyper,k+m,N,degenerate [atlas limit 1],law,coverage.csv,lean,,
+hyper,m,N+k,interior,law,coverage.csv,lean,,
+hyper,m,N+k,binomial large population face,law,coverage.csv,lean,,
+invburr,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+invburr,all free,scale+shape1+shape2,invweibull [atlas limit 3],law,coverage.csv,lean,,
+invburr,all free,scale+shape1+shape2,power [atlas limit 4],law,coverage.csv,lean,,
+invburr,scale,shape1+shape2,interior,law,coverage.csv,lean,,
+invburr,scale,shape1+shape2,power [atlas limit 5],law,coverage.csv,lean,,
+invburr,scale+shape1,shape2,interior,law,coverage.csv,lean,,
+invburr,scale+shape2,shape1,interior,law,coverage.csv,lean,,
+invburr,shape1,scale+shape2,interior,law,coverage.csv,lean,,
+invburr,shape1+shape2,scale,interior,law,coverage.csv,lean,,
+invburr,shape2,scale+shape1,interior,law,coverage.csv,lean,,
+invburr,shape2,scale+shape1,invweibull [atlas limit 2],law,coverage.csv,lean,,
+invexp,all free,scale,interior,law,coverage.csv,lean,,
+invgamma,all free,alpha+beta,interior,law,coverage.csv,lean,,
+invgamma,alpha,beta,interior,law,coverage.csv,lean,,
+invgamma,beta,alpha,interior,law,coverage.csv,lean,,
+invgauss,all free,mean+shape,interior,law,coverage.csv,lean,,
+invgauss,mean,shape,interior,law,coverage.csv,lean,,
+invgauss,shape,mean,interior,law,coverage.csv,lean,,
+invparalogis,all free,scale+shape,interior,law,coverage.csv,lean,,
+invparalogis,scale,shape,interior,law,coverage.csv,lean,,
+invparalogis,shape,scale,interior,law,coverage.csv,lean,,
+invpareto,all free,scale+shape,interior,law,coverage.csv,lean,,
+invpareto,all free,scale+shape,invexp [atlas limit 1],law,coverage.csv,lean,,
+invpareto,scale,shape,interior,law,coverage.csv,lean,,
+invpareto,shape,scale,interior,law,coverage.csv,lean,,
+invtrgamma,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+invtrgamma,all free,scale+shape1+shape2,lnorm [atlas limit 3],law,coverage.csv,lean,,
+invtrgamma,all free,scale+shape1+shape2,pareto [atlas limit 4],law,coverage.csv,written,,
+invtrgamma,scale,shape1+shape2,interior,law,coverage.csv,lean,,
+invtrgamma,scale,shape1+shape2,fixed-endpoint Pareto face [atlas limit 1],law,coverage.csv,lean,,
+invtrgamma,scale+shape1,shape2,interior,law,coverage.csv,lean,,
+invtrgamma,scale+shape2,shape1,interior,law,coverage.csv,lean,,
+invtrgamma,shape1,scale+shape2,interior,law,coverage.csv,lean,,
+invtrgamma,shape1+shape2,scale,interior,law,coverage.csv,lean,,
+invtrgamma,shape2,scale+shape1,interior,law,coverage.csv,lean,,
+invweibull,all free,scale+shape,interior,law,coverage.csv,lean,,
+invweibull,scale,shape,interior,law,coverage.csv,lean,,
+invweibull,shape,scale,interior,law,coverage.csv,lean,,
+kumar,all free,a+b,interior,law,coverage.csv,lean,,
+kumar,a,b,interior,law,coverage.csv,lean,,
+kumar,b,a,interior,law,coverage.csv,lean,,
+laplace,all free,mu+sigma,interior,law,coverage.csv,lean,,
+laplace,mu,sigma,interior,law,coverage.csv,lean,,
+laplace,sigma,mu,interior,law,coverage.csv,lean,,
+lgamma,all free,ratelog+shapelog,interior,law,coverage.csv,lean,,
+lgamma,ratelog,shapelog,interior,law,coverage.csv,lean,,
+lgamma,shapelog,ratelog,interior,law,coverage.csv,lean,,
+lgser,all free,theta,interior,law,coverage.csv,lean,,
+lgser,all free,theta,theta down to 0 (atom at one),law,coverage.csv,lean,,
+llogis,all free,scale+shape,interior,law,coverage.csv,lean,,
+llogis,scale,shape,interior,law,coverage.csv,lean,,
+llogis,shape,scale,interior,law,coverage.csv,lean,,
+lnorm,all free,meanlog+sdlog,interior,law,coverage.csv,lean,,
+lnorm,meanlog,sdlog,interior,law,coverage.csv,lean,,
+lnorm,sdlog,meanlog,interior,law,coverage.csv,lean,,
+logis,all free,location+scale,interior,law,coverage.csv,lean,,
+logis,location,scale,interior,law,coverage.csv,lean,,
+logis,scale,location,interior,law,coverage.csv,lean,,
+logitnorm,all free,mu+sigma,interior,law,coverage.csv,lean,,
+logitnorm,mu,sigma,interior,law,coverage.csv,lean,,
+logitnorm,sigma,mu,interior,law,coverage.csv,lean,,
+lomax,all free,kappa+lambda,interior,law,coverage.csv,lean,,
+lomax,all free,kappa+lambda,exp [atlas limit 1],law,coverage.csv,lean,,
+lomax,kappa,lambda,interior,law,coverage.csv,lean,,
+lomax,lambda,kappa,interior,law,coverage.csv,lean,,
+lst,all free,df+mu+sigma,interior,law,coverage.csv,lean,,
+lst,all free,df+mu+sigma,norm [atlas limit 4],law,coverage.csv,lean,,
+lst,all free,df+mu+sigma,df=1 fitter restriction (Cauchy),law,coverage.csv,lean,,
+lst,df,mu+sigma,interior,law,coverage.csv,lean,,
+lst,df+mu,sigma,interior,law,coverage.csv,lean,,
+lst,df+sigma,mu,interior,law,coverage.csv,lean,,
+lst,mu,df+sigma,interior,law,coverage.csv,lean,,
+lst,mu,df+sigma,df=1 fitter restriction (Cauchy),law,coverage.csv,lean,,
+lst,sigma,df+mu,interior,law,coverage.csv,lean,,
+lst,sigma,df+mu,df=1 fitter restriction (Cauchy),law,coverage.csv,lean,,
+naka,all free,scale+shape,interior,law,coverage.csv,lean,,
+naka,scale,shape,interior,law,coverage.csv,lean,,
+naka,shape,scale,interior,law,coverage.csv,lean,,
+nbinom,all free,prob+size,interior,law,coverage.csv,lean,,
+nbinom,all free,prob+size,pois [atlas limit 1],law,coverage.csv,lean,,
+nbinom,all free,prob+size,prob=1 (atom),law,coverage.csv,lean,,
+nbinom,all free,prob+size,size=0 (atom),law,coverage.csv,lean,,
+nbinom,prob,size,interior,law,coverage.csv,lean,,
+nbinom,prob,size,size=0 (atom),law,coverage.csv,lean,,
+nbinom,size,prob,interior,law,coverage.csv,lean,,
+nbinom,size,prob,prob=1 (atom),law,coverage.csv,lean,,
+nhyper,all free,N+m+r,interior,law,coverage.csv,lean,,
+nhyper,all free,N+m+r,shifted negative-binomial large population face,law,coverage.csv,lean,,
+nhyper,N,m+r,interior,law,coverage.csv,lean,,
+nhyper,N+m,r,interior,law,coverage.csv,lean,,
+nhyper,N+r,m,interior,law,coverage.csv,lean,,
+nhyper,m,N+r,interior,law,coverage.csv,lean,,
+nhyper,m+r,N,interior,law,coverage.csv,lean,,
+nhyper,r,N+m,interior,law,coverage.csv,lean,,
+nhyper,r,N+m,shifted negative-binomial large population face,law,coverage.csv,lean,,
+nig,all free,alpha+beta+delta+mu,interior,law,coverage.csv,lean,,
+nig,all free,alpha+beta+delta+mu,norm [atlas limit 2],law,coverage.csv,written,,
+nig,all free,alpha+beta+delta+mu,translated or reflected inverse Gaussian [atlas limit 3],law,coverage.csv,written,,
+nig,all free,alpha+beta+delta+mu,Cauchy top edge,law,coverage.csv,written,,
+nig,all free,alpha+beta+delta+mu,skew-Cauchy sides,law,coverage.csv,written,,
+nig,all free,alpha+beta+delta+mu,oriented Levy rate-zero corner,law,coverage.csv,written,,
+nig,beta+mu,alpha+delta,interior,law,coverage.csv,lean,,
+nig,beta+mu,alpha+delta,normal with held tilt and location [atlas limit 5],law,coverage.csv,written,,
+nig,beta+mu,alpha+delta,Cauchy top edge,law,coverage.csv,written,,
+nig,beta+mu,alpha+delta,skew-Cauchy sides,law,coverage.csv,written,,
+nig,beta+mu,alpha+delta,oriented Levy rate-zero corner,incompatible,coverage.csv,lean,,No compatible fixed truth on this slice.
+nig,mu,alpha+beta+delta,interior,law,coverage.csv,lean,,
+nig,mu,alpha+beta+delta,norm [atlas limit 4],law,coverage.csv,written,,
+nig,mu,alpha+beta+delta,Cauchy top edge,law,coverage.csv,written,,
+nig,mu,alpha+beta+delta,skew-Cauchy sides,law,coverage.csv,written,,
+nig,mu,alpha+beta+delta,oriented Levy rate-zero corner,law,coverage.csv,written,,
+norm,all free,mean+sd,interior,law,coverage.csv,lean,,
+norm,mean,sd,interior,law,coverage.csv,lean,,
+norm,sd,mean,interior,law,coverage.csv,lean,,
+nsbeta,all free,max+min+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint2NonstandardBeta.free_endpoints_unbounded,A moving endpoint has its own shape free.
+nsbeta,all free,max+min+shape1+shape2,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Endpoint2NonstandardBeta.free_endpoints_unbounded,A moving endpoint has its own shape free.
+nsbeta,all free,max+min+shape1+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint2NonstandardBeta.free_endpoints_unbounded,A moving endpoint has its own shape free.
+nsbeta,all free,max+min+shape1+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint2NonstandardBeta.free_endpoints_unbounded,A moving endpoint has its own shape free.
+nsbeta,all free,max+min+shape1+shape2,1<edge exponent <2,unbounded,beta.md,written-local,UnivariateML.Endpoint2NonstandardBeta.free_endpoints_unbounded,A moving endpoint has its own shape free.
+nsbeta,max,min+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max,min+shape1+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max,min+shape1+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max,min+shape1+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max,min+shape1+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max+min,shape1+shape2,interior,law,coverage.csv,lean,,
+nsbeta,max+min+shape1,shape2,interior,law,coverage.csv,lean,,
+nsbeta,max+min+shape2,shape1,interior,law,coverage.csv,lean,,
+nsbeta,max+shape1,min+shape2,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1,min+shape2,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1,min+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
+nsbeta,max+shape1,min+shape2,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,max+shape1,min+shape2,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1+shape2,min,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1+shape2,min,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1+shape2,min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
+nsbeta,max+shape1+shape2,min,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,max+shape1+shape2,min,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape2,min+shape1,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max+shape2,min+shape1,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max+shape2,min+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max+shape2,min+shape1,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,max+shape2,min+shape1,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min,max+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min,max+shape1+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min,max+shape1+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min,max+shape1+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min,max+shape1+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1,max+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1,max+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1,max+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1,max+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1,max+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
+nsbeta,min+shape1+shape2,max,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape1+shape2,max,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape1+shape2,max,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
+nsbeta,min+shape1+shape2,max,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,min+shape1+shape2,max,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape2,max+shape1,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape2,max+shape1,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape2,max+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
+nsbeta,min+shape2,max+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,min+shape2,max+shape1,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape1,max+min+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape1,max+min+shape2,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape1,max+min+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape1,max+min+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape1,max+min+shape2,1<edge exponent <2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape1+shape2,max+min,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape1+shape2,max+min,edge exponent =2,law,beta.md,written,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape1+shape2,max+min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_shapes_failure,Subunit contact.
+nsbeta,shape1+shape2,max+min,edge exponent =1,law,beta.md,written,,Exact contact. Use the full sample and identify aliases.
+nsbeta,shape1+shape2,max+min,1<edge exponent <2,law,beta.md,written,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape2,max+min+shape1,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape2,max+min+shape1,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape2,max+min+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape2,max+min+shape1,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
+nsbeta,shape2,max+min+shape1,1<edge exponent <2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
+paralogis,all free,scale+shape,interior,law,coverage.csv,lean,,
+paralogis,scale,shape,interior,law,coverage.csv,lean,,
+paralogis,shape,scale,interior,law,coverage.csv,lean,,
+pareto,all free,a+b,interior,law,coverage.csv,lean,,
+pareto,a,b,interior,law,coverage.csv,lean,,
+pareto,b,a,interior,law,coverage.csv,lean,,
+pareto2,all free,min+scale+shape,interior,unbounded,coverage.csv,lean,UnivariateML.Endpoint2ParetoII.free_threshold_diverges; UnivariateML.Endpoint2ParetoII.free_threshold_unbounded,Free threshold collapse.
+pareto2,min,scale+shape,interior,law,coverage.csv,lean,,
+pareto2,min,scale+shape,shifted exp; subtract min before fitting [atlas limit 1],law,coverage.csv,lean,,
+pareto2,min+scale,shape,interior,law,coverage.csv,lean,,
+pareto2,min+shape,scale,interior,law,coverage.csv,lean,,
+pareto2,scale,min+shape,interior,law,coverage.csv,lean,,
+pareto2,scale+shape,min,interior,law,coverage.csv,lean,,
+pareto2,shape,min+scale,interior,law,coverage.csv,lean,,
+pareto3,all free,min+scale+shape,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIII.free_threshold_unbounded; UnivariateML.Endpoint2ParetoIII.threshold_spike,A free lower exponent permits a spike.
+pareto3,all free,min+scale+shape,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIII.free_threshold_unbounded; UnivariateML.Endpoint2ParetoIII.threshold_spike,A free lower exponent permits a spike.
+pareto3,all free,min+scale+shape,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2ParetoIII.free_threshold_unbounded; UnivariateML.Endpoint2ParetoIII.threshold_spike,A free lower exponent permits a spike.
+pareto3,all free,min+scale+shape,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2ParetoIII.free_threshold_unbounded; UnivariateML.Endpoint2ParetoIII.threshold_spike,A free lower exponent permits a spike.
+pareto3,all free,min+scale+shape,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIII.free_threshold_unbounded; UnivariateML.Endpoint2ParetoIII.threshold_spike,A free lower exponent permits a spike.
+pareto3,min,scale+shape,interior,law,coverage.csv,lean,,
+pareto3,min+scale,shape,interior,law,coverage.csv,lean,,
+pareto3,min+shape,scale,interior,law,coverage.csv,lean,,
+pareto3,scale,min+shape,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Base7ParetoIII.held_scale_threshold_collapse,A free lower exponent permits a spike.
+pareto3,scale,min+shape,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Base7ParetoIII.held_scale_threshold_collapse,A free lower exponent permits a spike.
+pareto3,scale,min+shape,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Base7ParetoIII.held_scale_threshold_collapse,A free lower exponent permits a spike.
+pareto3,scale,min+shape,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Base7ParetoIII.held_scale_threshold_collapse,A free lower exponent permits a spike.
+pareto3,scale,min+shape,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Base7ParetoIII.held_scale_threshold_collapse,A free lower exponent permits a spike.
+pareto3,scale+shape,min,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,scale+shape,min,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,scale+shape,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit,Subunit contact.
+pareto3,scale+shape,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto3,scale+shape,min,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,shape,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,shape,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto3,shape,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIII.held_shape_failure,Subunit contact.
+pareto3,shape,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto3,shape,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,all free,min+scale+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
+pareto4,all free,min+scale+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
+pareto4,all free,min+scale+shape1+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
+pareto4,all free,min+scale+shape1+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
+pareto4,all free,min+scale+shape1+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
+pareto4,min,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+pareto4,min,scale+shape1+shape2,shifted weibull; subtract min before fitting [atlas limit 3],law,coverage.csv,lean,,
+pareto4,min,scale+shape1+shape2,shifted pareto; subtract min before fitting [atlas limit 4],law,coverage.csv,written,,
+pareto4,min+scale,shape1+shape2,interior,law,coverage.csv,lean,,
+pareto4,min+scale,shape1+shape2,shifted pareto; subtract min before fitting [atlas limit 4],law,coverage.csv,written,,
+pareto4,min+scale,shape1+shape2,shifted Pareto with its endpoint held at min + scale [atlas limit 5],law,coverage.csv,written,,
+pareto4,min+scale+shape1,shape2,interior,law,coverage.csv,lean,,
+pareto4,min+scale+shape2,shape1,interior,law,coverage.csv,lean,,
+pareto4,min+shape1,scale+shape2,interior,law,coverage.csv,lean,,
+pareto4,min+shape1+shape2,scale,interior,law,coverage.csv,lean,,
+pareto4,min+shape2,scale+shape1,interior,law,coverage.csv,lean,,
+pareto4,min+shape2,scale+shape1,shifted weibull; subtract min before fitting [atlas limit 3],law,coverage.csv,lean,,
+pareto4,scale,min+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale,min+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale,min+shape1+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale,min+shape1+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale,min+shape1+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1,min+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1,min+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1,min+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1,min+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1,min+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,scale+shape1+shape2,min,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,scale+shape1+shape2,min,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,scale+shape1+shape2,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit; UnivariateML.Endpoint2ParetoIV.threshold_spike,Subunit contact.
+pareto4,scale+shape1+shape2,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,scale+shape1+shape2,min,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,scale+shape2,min+shape1,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,scale+shape2,min+shape1,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,scale+shape2,min+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIV.held_scale_power_failure,Subunit contact.
+pareto4,scale+shape2,min+shape1,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,scale+shape2,min+shape1,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape1,min+scale+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,shape1,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,shape1,min+scale+shape2,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,shape1,min+scale+shape2,edge exponent =1,unbounded,pareto.md,written-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,shape1,min+scale+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
+pareto4,shape1+shape2,min+scale,edge exponent >2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape1+shape2,min+scale,edge exponent =2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape1+shape2,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIV.held_shapes_failure,Subunit contact.
+pareto4,shape1+shape2,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,shape1+shape2,min+scale,1<edge exponent <2,law,pareto.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+pareto4,shape2,min+scale+shape1,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+pareto4,shape2,min+scale+shape1,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+pareto4,shape2,min+scale+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+pareto4,shape2,min+scale+shape1,edge exponent =1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+pareto4,shape2,min+scale+shape1,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
+pgw,all free,exponent+scale+shape,interior,law,coverage.csv,lean,,
+pgw,all free,exponent+scale+shape,power-transformed Gompertz [atlas limit 1],law,coverage.csv,lean,,
+pgw,all free,exponent+scale+shape,lower-threshold conditional Weibull [atlas limit 2],law,coverage.csv,lean,,
+pgw,exponent,scale+shape,interior,law,coverage.csv,lean,,
+pgw,exponent+scale,shape,interior,law,coverage.csv,lean,,
+pgw,exponent+shape,scale,interior,law,coverage.csv,lean,,
+pgw,scale,exponent+shape,interior,law,coverage.csv,lean,,
+pgw,scale+shape,exponent,interior,law,coverage.csv,lean,,
+pgw,shape,exponent+scale,interior,law,coverage.csv,lean,,
+pig,all free,mean+shape,interior,law,coverage.csv,lean,,
+pig,all free,mean+shape,pois [atlas limit 1],law,coverage.csv,lean,,
+pig,all free,mean+shape,shape=0 (boundary member),law,coverage.csv,lean,,
+pig,mean,shape,interior,law,coverage.csv,lean,,
+pig,mean,shape,pois [atlas limit 1],law,coverage.csv,lean,,
+pig,mean,shape,shape=0 (boundary member),law,coverage.csv,lean,,
+pig,shape,mean,interior,law,coverage.csv,lean,,
+pig,shape,mean,pois [atlas limit 2],law,coverage.csv,lean,,
+pois,all free,lambda,interior,law,coverage.csv,lean,,
+pois,all free,lambda,lambda=0 (atom),law,coverage.csv,lean,,
+power,all free,alpha+beta,interior,law,coverage.csv,lean,,
+power,alpha,beta,interior,law,coverage.csv,lean,,
+power,beta,alpha,interior,law,coverage.csv,lean,,
+rayleigh,all free,sigma,interior,law,coverage.csv,lean,,
+sged,all free,mean+nu+sd+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,all free,mean+nu+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,all free,mean+nu+sd+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,all free,mean+nu+sd+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,all free,mean+nu+sd+xi,unif [atlas limit 25],law,coverage.csv,written,,
+sged,all free,mean+nu+sd+xi,right translated half-GED [atlas limit 26],law,coverage.csv,written,,
+sged,all free,mean+nu+sd+xi,left translated half-GED [atlas limit 27],law,coverage.csv,written,,
+sged,mean,nu+sd+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean,nu+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,mean,nu+sd+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean,nu+sd+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean,nu+sd+xi,unif [atlas limit 1],law,coverage.csv,written,,
+sged,mean,nu+sd+xi,right translated half-family [atlas limit 2],law,coverage.csv,written,,
+sged,mean,nu+sd+xi,left translated half-family [atlas limit 3],law,coverage.csv,written,,
+sged,mean+nu,sd+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+nu,sd+xi,1/2<nu<=1,law,coverage.csv,lean,,
+sged,mean+nu,sd+xi,nu=1/2,law,coverage.csv,lean,,
+sged,mean+nu,sd+xi,0<nu<1/2,law,coverage.csv,lean,,
+sged,mean+nu,sd+xi,right translated half-family [atlas limit 14],law,coverage.csv,written,,
+sged,mean+nu,sd+xi,left translated half-family [atlas limit 15],law,coverage.csv,written,,
+sged,mean+nu+sd,xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+nu+sd,xi,1/2<nu<=1,law,coverage.csv,lean,,
+sged,mean+nu+sd,xi,nu=1/2,law,coverage.csv,lean,,
+sged,mean+nu+sd,xi,0<nu<1/2,law,coverage.csv,lean,,
+sged,mean+nu+sd,xi,right translated half-family [atlas limit 22],law,coverage.csv,lean,,
+sged,mean+nu+sd,xi,left translated half-family [atlas limit 23],law,coverage.csv,lean,,
+sged,mean+nu+xi,sd,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+nu+xi,sd,1/2<nu<=1,law,coverage.csv,lean,,
+sged,mean+nu+xi,sd,nu=1/2,law,coverage.csv,lean,,
+sged,mean+nu+xi,sd,0<nu<1/2,law,coverage.csv,lean,,
+sged,mean+sd,nu+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+sd,nu+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,mean+sd,nu+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean+sd,nu+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean+sd,nu+xi,right translated half-family [atlas limit 12],law,coverage.csv,written,,
+sged,mean+sd,nu+xi,left translated half-family [atlas limit 13],law,coverage.csv,written,,
+sged,mean+sd+xi,nu,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+xi,nu+sd,interior (regular stratum),law,coverage.csv,lean,,
+sged,mean+xi,nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,mean+xi,nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean+xi,nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,mean+xi,nu+sd,unif [atlas limit 17],law,coverage.csv,written,,
+sged,nu,mean+sd+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,nu,mean+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,
+sged,nu,mean+sd+xi,nu=1/2,law,coverage.csv,lean,,
+sged,nu,mean+sd+xi,0<nu<1/2,law,coverage.csv,lean,,
+sged,nu,mean+sd+xi,right translated half-family [atlas limit 7],law,coverage.csv,written,,
+sged,nu,mean+sd+xi,left translated half-family [atlas limit 8],law,coverage.csv,written,,
+sged,nu+sd,mean+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,nu+sd,mean+xi,1/2<nu<=1,law,coverage.csv,lean,,
+sged,nu+sd,mean+xi,nu=1/2,law,coverage.csv,lean,,
+sged,nu+sd,mean+xi,0<nu<1/2,law,coverage.csv,lean,,
+sged,nu+sd,mean+xi,right translated half-family [atlas limit 19],law,coverage.csv,written,,
+sged,nu+sd,mean+xi,left translated half-family [atlas limit 20],law,coverage.csv,written,,
+sged,nu+sd+xi,mean,interior (regular stratum),law,coverage.csv,lean,,
+sged,nu+sd+xi,mean,1/2<nu<=1,law,coverage.csv,lean,,
+sged,nu+sd+xi,mean,nu=1/2,law,coverage.csv,lean,,
+sged,nu+sd+xi,mean,0<nu<1/2,law,coverage.csv,lean,,
+sged,nu+xi,mean+sd,interior (regular stratum),law,coverage.csv,lean,,
+sged,nu+xi,mean+sd,1/2<nu<=1,law,coverage.csv,lean,,
+sged,nu+xi,mean+sd,nu=1/2,law,coverage.csv,lean,,
+sged,nu+xi,mean+sd,0<nu<1/2,law,coverage.csv,lean,,
+sged,sd,mean+nu+xi,interior (regular stratum),law,coverage.csv,lean,,
+sged,sd,mean+nu+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,sd,mean+nu+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,sd,mean+nu+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,sd,mean+nu+xi,right translated half-family [atlas limit 5],law,coverage.csv,written,,
+sged,sd,mean+nu+xi,left translated half-family [atlas limit 6],law,coverage.csv,written,,
+sged,sd+xi,mean+nu,interior (regular stratum),law,coverage.csv,lean,,
+sged,sd+xi,mean+nu,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,sd+xi,mean+nu,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,sd+xi,mean+nu,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,xi,mean+nu+sd,interior (regular stratum),law,coverage.csv,lean,,
+sged,xi,mean+nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
+sged,xi,mean+nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,xi,mean+nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
+sged,xi,mean+nu+sd,unif [atlas limit 10],law,coverage.csv,written,,
+sgomp,all free,b+eta,interior,law,coverage.csv,lean,,
+sgomp,all free,b+eta,eta=0 (boundary member),law,coverage.csv,lean,,
+sgomp,b,eta,interior,law,coverage.csv,lean,,
+sgomp,b,eta,eta=0 (boundary member),law,coverage.csv,lean,,
+sgomp,eta,b,interior,law,coverage.csv,lean,,
+skellam,all free,mu1+mu2,interior,law,coverage.csv,lean,,
+skellam,all free,mu1+mu2,mu1=0 (boundary member),law,coverage.csv,lean,,
+skellam,all free,mu1+mu2,mu2=0 (boundary member),law,coverage.csv,lean,,
+skellam,mu1,mu2,interior,law,coverage.csv,lean,,
+skellam,mu1,mu2,mu2=0 (boundary member),law,coverage.csv,lean,,
+skellam,mu2,mu1,interior,law,coverage.csv,lean,,
+skellam,mu2,mu1,mu1=0 (boundary member),law,coverage.csv,lean,,
+slash,all free,mu+sigma,interior,law,coverage.csv,lean,,
+slash,mu,sigma,interior,law,coverage.csv,lean,,
+slash,sigma,mu,interior,law,coverage.csv,lean,,
+sn,all free,alpha+omega+xi,interior (regular stratum),law,coverage.csv,lean,,
+sn,all free,alpha+omega+xi,alpha=0,law,coverage.csv,lean,,
+sn,all free,alpha+omega+xi,hnorm [atlas limit 1],law,coverage.csv,written,,
+sn,all free,alpha+omega+xi,reflected translated half-normal [atlas limit 2],law,coverage.csv,written,,
+sn,alpha,omega+xi,interior (regular stratum),law,coverage.csv,lean,,
+sn,alpha+omega,xi,interior (regular stratum),law,coverage.csv,lean,,
+sn,alpha+xi,omega,interior (regular stratum),law,coverage.csv,lean,,
+sn,omega,alpha+xi,interior (regular stratum),law,coverage.csv,lean,,
+sn,omega,alpha+xi,alpha=0,law,coverage.csv,lean,,
+sn,omega+xi,alpha,interior (regular stratum),law,coverage.csv,lean,,
+sn,omega+xi,alpha,alpha=0,law,coverage.csv,lean,,
+sn,xi,alpha+omega,interior (regular stratum),law,coverage.csv,lean,,
+sn,xi,alpha+omega,alpha=0,law,coverage.csv,lean,,
+snorm,all free,mean+sd+xi,interior,law,coverage.csv,lean,,
+snorm,all free,mean+sd+xi,hnorm [atlas limit 2],law,coverage.csv,lean,,
+snorm,all free,mean+sd+xi,reflected translated half-normal [atlas limit 3],law,coverage.csv,lean,,
+snorm,mean,sd+xi,interior,law,coverage.csv,lean,,
+snorm,mean+sd,xi,interior,law,coverage.csv,lean,,
+snorm,mean+xi,sd,interior,law,coverage.csv,lean,,
+snorm,sd,mean+xi,interior,law,coverage.csv,lean,,
+snorm,sd+xi,mean,interior,law,coverage.csv,lean,,
+snorm,xi,mean+sd,interior,law,coverage.csv,lean,,
+sstd,all free,mean+nu+sd+xi,interior,law,coverage.csv,lean,,
+sstd,all free,mean+nu+sd+xi,hnorm [atlas limit 56],law,coverage.csv,lean,,
+sstd,all free,mean+nu+sd+xi,reflected translated half-normal [atlas limit 57],law,coverage.csv,lean,,
+sstd,all free,mean+nu+sd+xi,translated half-t [atlas limit 58],law,coverage.csv,written,,
+sstd,all free,mean+nu+sd+xi,reflected translated half-t [atlas limit 59],law,coverage.csv,written,,
+sstd,all free,mean+nu+sd+xi,two-piece t2 in ordinary scale,law,coverage.csv,lean,,
+sstd,mean,nu+sd+xi,interior,law,coverage.csv,lean,,
+sstd,mean,nu+sd+xi,hnorm [atlas limit 1],law,coverage.csv,lean,,
+sstd,mean,nu+sd+xi,snorm [atlas limit 9],law,coverage.csv,lean,,
+sstd,mean,nu+sd+xi,two-piece t with 2 degrees of freedom [atlas limit 10],law,coverage.csv,lean,,
+sstd,mean,nu+sd+xi,ht [atlas limit 11],law,coverage.csv,written,,
+sstd,mean+nu,sd+xi,interior,law,coverage.csv,lean,,
+sstd,mean+nu,sd+xi,ht [atlas limit 33],law,coverage.csv,written,,
+sstd,mean+nu+sd,xi,interior,law,coverage.csv,lean,,
+sstd,mean+nu+sd,xi,ht [atlas limit 46],law,coverage.csv,lean,,
+sstd,mean+nu+xi,sd,interior,law,coverage.csv,lean,,
+sstd,mean+sd,nu+xi,interior,law,coverage.csv,lean,,
+sstd,mean+sd,nu+xi,hnorm [atlas limit 5],law,coverage.csv,lean,,
+sstd,mean+sd,nu+xi,snorm [atlas limit 28],law,coverage.csv,lean,,
+sstd,mean+sd,nu+xi,ht [atlas limit 29],law,coverage.csv,written,,
+sstd,mean+sd,nu+xi,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
+sstd,mean+sd+xi,nu,interior,law,coverage.csv,lean,,
+sstd,mean+sd+xi,nu,snorm [atlas limit 50],law,coverage.csv,lean,,
+sstd,mean+sd+xi,nu,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
+sstd,mean+xi,nu+sd,interior,law,coverage.csv,lean,,
+sstd,mean+xi,nu+sd,snorm [atlas limit 37],law,coverage.csv,lean,,
+sstd,mean+xi,nu+sd,two-piece t with 2 degrees of freedom [atlas limit 38],law,coverage.csv,lean,,
+sstd,nu,mean+sd+xi,interior,law,coverage.csv,lean,,
+sstd,nu,mean+sd+xi,ht [atlas limit 20],law,coverage.csv,written,,
+sstd,nu+sd,mean+xi,interior,law,coverage.csv,lean,,
+sstd,nu+sd,mean+xi,ht [atlas limit 39],law,coverage.csv,written,,
+sstd,nu+xi,mean+sd,interior,law,coverage.csv,lean,,
+sstd,sd,mean+nu+xi,interior,law,coverage.csv,lean,,
+sstd,sd,mean+nu+xi,hnorm [atlas limit 3],law,coverage.csv,lean,,
+sstd,sd,mean+nu+xi,snorm [atlas limit 15],law,coverage.csv,lean,,
+sstd,sd,mean+nu+xi,ht [atlas limit 16],law,coverage.csv,written,,
+sstd,sd,mean+nu+xi,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
+sstd,sd+xi,mean+nu,interior,law,coverage.csv,lean,,
+sstd,sd+xi,mean+nu,snorm [atlas limit 43],law,coverage.csv,lean,,
+sstd,sd+xi,mean+nu,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
+sstd,xi,mean+nu+sd,interior,law,coverage.csv,lean,,
+sstd,xi,mean+nu+sd,snorm [atlas limit 24],law,coverage.csv,lean,,
+sstd,xi,mean+nu+sd,two-piece t with 2 degrees of freedom [atlas limit 25],law,coverage.csv,lean,,
+st,all free,alpha+nu+omega+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,ht [atlas limit 2],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,reflected half-normal [atlas limit 5],law,coverage.csv,written,,
+st,alpha,nu+omega+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,alpha+nu,omega+xi,interior,law,coverage.csv,lean,,
+st,alpha+nu+xi,omega,interior,law,coverage.csv,lean,,
+st,alpha+xi,nu+omega,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,nu,alpha+omega+xi,interior,law,coverage.csv,lean,,
+st,nu+xi,alpha+omega,interior,law,coverage.csv,lean,,
+st,omega,alpha+nu+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,xi,alpha+nu+omega,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+std,all free,mean+nu+sd,interior,law,coverage.csv,lean,,
+std,all free,mean+nu+sd,norm [atlas limit 5],law,coverage.csv,lean,,
+std,all free,mean+nu+sd,lst [atlas limit 6],law,coverage.csv,lean,,
+std,mean,nu+sd,interior,law,coverage.csv,lean,,
+std,mean,nu+sd,t2 in ordinary scale (nu down to 2),law,coverage.csv,lean,,
+std,mean+nu,sd,interior,law,coverage.csv,lean,,
+std,mean+sd,nu,interior,law,coverage.csv,lean,,
+std,nu,mean+sd,interior,law,coverage.csv,lean,,
+std,nu+sd,mean,interior,law,coverage.csv,lean,,
+std,sd,mean+nu,interior,law,coverage.csv,lean,,
+tlambda,all free,lambda+mu+sigma,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,written,,
+tlambda,all free,lambda+mu+sigma,lambda=1/2,law,coverage.csv,written,,
+tlambda,all free,lambda+mu+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,all free,lambda+mu+sigma,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
+tlambda,lambda,mu+sigma,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,lambda,mu+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
+tlambda,lambda,mu+sigma,lambda=1/2,law,coverage.csv,lean,,
+tlambda,lambda,mu+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,lambda,mu+sigma,lambda>=1 (away from uniform aliases),law,coverage.csv,lean,,
+tlambda,lambda+mu,sigma,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,lambda+mu,sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
+tlambda,lambda+mu,sigma,lambda=1/2,law,coverage.csv,lean,,
+tlambda,lambda+mu,sigma,1/2<lambda<1,law,coverage.csv,lean,,
+tlambda,lambda+mu,sigma,lambda>=1 (away from uniform aliases),law,coverage.csv,lean,,
+tlambda,lambda+sigma,mu,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,lambda+sigma,mu,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
+tlambda,lambda+sigma,mu,lambda=1/2,law,coverage.csv,lean,,
+tlambda,lambda+sigma,mu,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,lambda=1/2,law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
+tlambda,sigma,lambda+mu,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
+tlambda,sigma,lambda+mu,lambda=1 or 2 (uniform representations),law,../evaluations/2026-12-13-tukey-guide.md,lean,,Only the compatible uniform radius.
+tlambda,sigma,lambda+mu,lambda=1/2,law,coverage.csv,written,,
+tlambda,sigma,lambda+mu,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,sigma,lambda+mu,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
+trgamma,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
+trgamma,all free,scale+shape1+shape2,lnorm [atlas limit 3],law,coverage.csv,lean,,
+trgamma,all free,scale+shape1+shape2,power [atlas limit 4],law,coverage.csv,written,,
+trgamma,scale,shape1+shape2,interior,law,coverage.csv,lean,,
+trgamma,scale,shape1+shape2,fixed-endpoint power face [atlas limit 1],law,coverage.csv,lean,,
+trgamma,scale+shape1,shape2,interior,law,coverage.csv,lean,,
+trgamma,scale+shape2,shape1,interior,law,coverage.csv,lean,,
+trgamma,shape1,scale+shape2,interior,law,coverage.csv,lean,,
+trgamma,shape1+shape2,scale,interior,law,coverage.csv,lean,,
+trgamma,shape2,scale+shape1,interior,law,coverage.csv,lean,,
+triang,all free,a+b+c,interior,law,coverage.csv,lean,,
+triang,all free,a+b+c,c=a,law,coverage.csv,lean,,
+triang,all free,a+b+c,c=b,law,coverage.csv,lean,,
+triang,a,b+c,interior,law,coverage.csv,lean,,
+triang,a,b+c,c=a,law,coverage.csv,lean,,
+triang,a,b+c,c=b,law,coverage.csv,lean,,
+triang,a+b,c,interior,law,coverage.csv,lean,,
+triang,a+b,c,c=a,law,coverage.csv,lean,,
+triang,a+b,c,c=b,law,coverage.csv,lean,,
+triang,a+c,b,interior,law,coverage.csv,lean,,
+triang,b,a+c,interior,law,coverage.csv,lean,,
+triang,b,a+c,c=a,law,coverage.csv,lean,,
+triang,b,a+c,c=b,law,coverage.csv,lean,,
+triang,b+c,a,interior,law,coverage.csv,lean,,
+triang,c,a+b,interior,law,coverage.csv,lean,,
+unif,all free,max+min,interior,law,coverage.csv,lean,,
+unif,max,min,interior,law,coverage.csv,lean,,
+unif,min,max,interior,law,coverage.csv,lean,,
+weibull,all free,scale+shape,interior,law,coverage.csv,lean,,
+weibull,scale,shape,interior,law,coverage.csv,lean,,
+weibull,shape,scale,interior,law,coverage.csv,lean,,
+yulesimon,all free,rho,interior,law,coverage.csv,lean,,
+yulesimon,all free,rho,point mass at one [atlas limit 1],law,coverage.csv,lean,,
+zeta,all free,s,interior,law,coverage.csv,lean,,
+zeta,all free,s,point mass at one [atlas limit 1],law,coverage.csv,lean,,

@@ -1,14 +1,52 @@
 # Pointwise MLE asymptotics coverage
 
-TASK-635 · source snapshot `83227801` · 2026-12-02
+Global selection review · 2026-12-14 · original inventory TASK-635
 
-[Coverage CSV](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
+[Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
 [Lean routes](../../lean/Asymptotics/README.md)
 
 For pairs of drifting truths, local experiments and uniform confidence
 sets see the [intrinsic geometry programme](../geometry/README.md).
 The counts below concern pointwise results.
+
+## What happens to the global fit?
+
+Start with [global.csv](global.csv). It classifies all **1,049 inventoried
+rows across 451 fitting regimes** for the ideal likelihood on the specified
+domain. These are bookkeeping counts. Several paths can describe the same
+law, and a single row can require different formulas at a bound.
+
+| Global verdict | Rows | Meaning |
+|---|---:|---|
+| `law` | 842 | An estimator law in the stated model or closure, including exact, set-valued and identifiable-quotient results |
+| `unbounded` | 178 | No finite global MLE. A local, restricted or conditional fit can still have a law |
+| `incompatible` | 27 | No such fixed truth under the holds or fitted restrictions, or a sample trace rather than a law |
+| `supremum` | 2 | Held-width Bhattacharjee at uniform truth. The positive smoothing scale never attains the finite supremum |
+
+The last category singles out the two explicit nonattainment verdicts with
+fixed width. Other laws for fits **in the closure** also allow escape from
+the ordinary parameter space. A law for a quotient need not specify limits
+for its unidentified coefficients. At a discrete atom the fitted law can
+be deterministic for every sample size.
+
+Join the files on family, held mask (`regime` in the evidence map) and
+point. Read `scope` for exceptions and `global_source` for the argument.
+A Markdown path is relative to this directory and supplies a written
+proof or extension. For `coverage.csv` follow the matching evidence
+cell. The `map_status` column in the global file describes the mapped
+evidence, which can be local or concern a different estimator.
+The current verdict takes precedence over historical predictions.
+The 185 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
+
+The review retained earlier nonlocal results under their stated hypotheses,
+including any assumptions on measurable maximizing sequences. It did not
+reprove all inherited results. The [generator](global_map.py) checks the
+key set, exact holds and free coordinates against the existence atlas,
+the local counts and the presence of evidence. Run
+`python3 dev/research/asymptotics-coverage/global_map.py --check` from
+the repository root, or omit `--check` to regenerate the table.
+These checks concern the inventory. Mathematical validation requires reading the proofs.
 
 ## Reading the map
 
@@ -36,12 +74,12 @@ boundary row is conditional on compatibility with the held values; a path
 listed in the atlas is not by itself a proof of an exhaustive probability-law
 compactification.
 
-Evidence paths are repository-relative. A source line in a dossier documents
+In `coverage.csv`, evidence paths are repository-relative. A source line in a dossier documents
 geometry, not an asymptotic proof. `lean` means an instantiated ideal-MLE
 limit (standard iid sampling and measurable maximizing-sequence assumptions
 remain). It also includes elementary marginals of the explicit sample-extreme
 theorems. `lean-local` means a Lean theorem for a consistent local root (Cramér
-type), without global argmax identification. `lean-rate` means a Lean rate or
+type), without a global identification in that Lean theorem. `lean-rate` means a Lean rate or
 localization theorem (or a limit for some coordinates only) with the full joint
 estimator limit outstanding. Corrected, incompatible and nonexistence verdicts
 proved in Lean are recorded as `lean` with a "Corrected (TASK-...)" note.
@@ -62,22 +100,22 @@ The table counts truth strata as of 2026-12-14. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 772 |
+| lean | 770 |
 | lean-local | 151 |
 | lean-rate | 0 |
-| written | 92 |
+| written | 94 |
 | written-local | 34 |
 | none | 0 |
 
 | Local type | Rows |
 |---|---:|
 | support-change | 471 |
-| regular | 396 |
-| face-finite-information | 67 |
+| regular | 397 |
+| face-finite-information | 66 |
 | singular | 54 |
 | lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
-| unknown | 6 |
+| lattice-face | 6 |
 | incompatible | 2 |
 
 Rank qualifications are grouped as singular. This includes both Huber
@@ -87,7 +125,8 @@ symmetric point requires a separate singular chart.
 The support-change group includes non-DQM moving cusps and non-Gaussian tail experiments.
 **lattice-cell** denotes isolated integer cells, potentially with continuous nuisance and aliases; exact recovery requires separation.
 **incompatible** denotes a held slice with no such truth or a sample-dependent non-law trace.
-Unknown means the chart, rank, or likelihood argmax has not been determined, not that a regular limit is impossible.
+**lattice-face** denotes growing integer designs in the hypergeometric
+and negative hypergeometric families. See the [mesh results](../evaluations/2026-12-05-asymp-disc2-report.md).
 
 ## Unit exponent with a free Pareto threshold
 
@@ -264,25 +303,68 @@ comparison with estimated sharp selection probability 0.9630.
 
 ## What remains after every row has evidence
 
-There are 864 rows labelled `lean` or `written`, including corrected
-verdicts and nonexistence results. The other 185 carry local labels.
-The table below is an index for checking global selection. Some rows
-already link to additional written global arguments.
+Of the **185 rows with local evidence**, 63 have global laws and 122
+have unbounded likelihood. The local labels are preserved so a written
+global argument never upgrades a formalized local theorem to a formalized
+global one.
 
-| Family | lean-local | written-local |
-|---|---:|---:|
-| fpareto | 53 | 12 |
-| nsbeta | 28 | 13 |
-| genbeta | 27 | 3 |
-| pareto4 | 24 | 4 |
-| pareto3 | 12 | 2 |
-| fatigue | 7 | 0 |
+| Family | Local Lean | Local written | Global law | Unbounded |
+|---|---:|---:|---:|---:|
+| Feller–Pareto | 53 | 12 | 14 | 51 |
+| Nonstandard beta | 28 | 13 | 13 | 28 |
+| Generalized beta | 27 | 3 | 15 | 15 |
+| Pareto IV | 24 | 4 | 9 | 19 |
+| Pareto III | 12 | 2 | 6 | 8 |
+| Fatigue life | 7 | 0 | 6 | 1 |
 
-Start by distinguishing local branches that can lose to an unbounded
-likelihood from consistent local roots that can be identified with
-the global fit. Check held slices explicitly. Separately, the written
-results await formalization, and numerical decisions require a comparison
-of the fitter's tolerance with the likelihood gain at the relevant scale.
+### How the 63 transfers work
+
+* A [global restriction theorem](gb2.md) passes a uniform likelihood gap
+  to every closed slice through truth. This covers the five fixed-minimum
+  Feller–Pareto interiors. It also repairs the GB2 inventory. Two references
+  had the holds and free coordinates reversed. Two other three-coordinate
+  rows need this written argument, moving their evidence from Lean to written.
+* The [Birnbaum–Saunders proof](fatigue.md) confines every fit with at
+  least one coefficient held, covering six regimes. The unrestricted
+  threshold collapse survives at every truth.
+* The [Pareto proof](pareto.md) handles 24 moving-threshold laws.
+  The [one-sided Hessian lemma](pareto.md#a-local-selection-lemma-allowing-infinite-curvature)
+  gives strict local concavity even when endpoint information is infinite.
+  The global fit then agrees with the constructed local maximum with
+  probability tending to one.
+* A [log-distance transformation](beta.md) covers 24 one-edge fits
+  with any opposite shape and a held moving-edge exponent above one.
+  Inverse-affine concavity adds the two-endpoint fit. The three remaining
+  [regular generalized beta interiors](../evaluations/2026-12-13-genbeta-global.md#regular-interiors)
+  already had a written global proof.
+
+In addition, the two endpoint proofs revisit cases with a deleted extreme
+or a conditional likelihood. At a held unit edge, using the full sample
+can change the numerator from $n-1$ to $n$. In Pareto IV and Feller–Pareto,
+even fixing the edge exponent at one fails to prevent simultaneous
+collapse of the scale and upper shape when both are free.
+
+### Shape bounds within broad rows
+
+* For GEV and GPD, use the earlier Poisson law only on $-1<\xi<-1/2$.
+  The [jump theorem](jump.md) treats $\xi=-1$ and lists each mask,
+  including the uniform plateau. When shape is a free regular coordinate
+  at this edge, the endpoint follows the maximum at first order, but
+  exact contact has limiting probability one half. The interior clearance
+  is of order $n^{-3/2}$. See the [numerical check](jump.md#numerical-check-of-the-interior-comparison).
+* At $\xi=1$ the [GEV proof](gev.md) gives Gaussian projection and
+  exact upper-bound selection with limiting probability one half for
+  free shape. [Fréchet](frechet.md) shares the proof, with the direction
+  reversed and the lower bound active only when shape and threshold
+  are both fitted. Both notes also treat fixed shapes beyond the free range.
+* The [active-bound restriction](gb2.md#a-single-active-bound-and-skew-student)
+  covers finite skew-t truth at one degree of freedom, including zero
+  slant. The shape is projected only if fitted.
+
+The next completeness question is whether the inventory exhausts all
+compatible probability laws and exceptional intersections.
+Formal verification of written extensions and numerical transfer are
+separate tasks.
 
 <details>
 <summary>Historical inventory and priorities from the original survey</summary>

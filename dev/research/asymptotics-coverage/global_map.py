@@ -1,0 +1,158 @@
+"""Build the pointwise global verdicts. Run with --check to compare the saved CSV."""
+import argparse
+import csv
+import hashlib
+import io
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PARETO = {"pareto3", "pareto4", "fpareto"}
+BETA = {"genbeta", "nsbeta"}
+# New keys require review, especially inherited law and incompatibility decisions.
+REVIEWED_KEYS = "cc6883a3317dcea0a8be406da2acb8c1dec8f7d170d30095bad0c82b1249c218"
+
+
+def read_csv(path):
+    with path.open(newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def edge(f, free, point):
+    """Classify the domain of the optimization independently of the local law."""
+    if f in PARETO:
+        shape = {"pareto3": {"shape"}, "pareto4": {"shape2"},
+                 "fpareto": {"shape2", "shape3"}}[f]
+        if shape & free:
+            return "unbounded", "pareto.md", "A free lower exponent permits a spike."
+        if {"scale", "shape1"} <= free:
+            return "unbounded", "pareto.md", "Simultaneous scale and upper-shape collapse."
+        source = "pareto.md"
+    else:
+        source = "beta.md"
+        pairs = [("scale", "shape2")] if f == "genbeta" else [
+            ("min", "shape1"), ("max", "shape2")]
+        if any({end, shape} <= free for end, shape in pairs):
+            return "unbounded", source, "A moving endpoint has its own shape free."
+    if point == "0<edge exponent <1":
+        return "unbounded", source, "Subunit contact."
+    if point in {"edge exponent =1", "shape2=1"}:
+        return "law", source, "Exact contact. Use the full sample and identify aliases."
+    return "law", source, "Finite global fit eventually. Use the joint law in the proof."
+
+
+def classify(x):
+    f, h, p = x["family"], x["regime"], x["point"]
+    free = set(x["free"].split("+"))
+    if f == "fatigue":
+        if h == "all free":
+            return "unbounded", "fatigue.md", "Threshold collapse."
+        return "law", "fatigue.md", "Gaussian on the free block."
+    if f in PARETO | BETA and ("edge exponent" in p or
+                                (f == "genbeta" and p == "shape2=1" and "scale" in free)):
+        return edge(f, free, p)
+    if p == "interior" and (f == "fpareto" or
+                            (f == "gb2" and h in {"shape1", "shape3"})):
+        return "law", "gb2.md", "Gaussian on the free block after global restriction."
+    if f == "genbeta" and x["status"] == "lean-local" and "scale" not in free:
+        return "law", "../evaluations/2026-12-13-genbeta-global.md", "Regular fixed endpoint."
+    if x["status"] not in {"written", "lean"}:
+        raise ValueError(f"No global decision for {f} / {h} / {p}")
+
+    if f in {"gpd", "pareto2"} and h == "all free":
+        return "unbounded", "", "Free threshold collapse."
+    if f == "bhatt" and "a" not in free and p.startswith("unif "):
+        return "supremum", "", "Fixed width. The covering interval applies when centre is free."
+    if x["local_type"] == "incompatible":
+        return "incompatible", "", "No compatible fixed truth on this slice."
+    if f == "sstd" and "sd" not in free and p == "two-piece t2 in ordinary scale":
+        return "incompatible", "", "Finite held SD excludes this limit."
+    if f in {"ged", "sged"} and "nu" in free:
+        if p in {"nu=1/2", "0<nu<1/2"}:
+            return "incompatible", "", "Free nu is at least one."
+        if p == "1/2<nu<=1":
+            return "law", "", "Only nu=1 is compatible. Use the constrained law."
+    if f == "tlambda":
+        if "lambda" in free and p.startswith("lambda>=1"):
+            return "incompatible", "", "Free shape excludes this nonuniform truth."
+        if p.startswith("interior"):
+            return "law", "../evaluations/2026-12-13-tukey-regular.md", "Compatible shapes below 1/2."
+        if h == "sigma" and p.startswith("lambda=1 or 2"):
+            return "law", "../evaluations/2026-12-13-tukey-guide.md", "Only the compatible uniform radius."
+    if f in {"gev", "gpd"} and p == "xi<-1/2":
+        below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
+        return "law", "jump.md", "Map for -1<xi<-1/2. At -1 see jump.md. " + below
+    if f == "gev" and p.startswith("interior"):
+        return "law", "gev.md", "Map in the interior. See gev.md at +1 and for larger held shapes."
+    if f == "frechet" and "mu" in free and p == "interior":
+        return "law", "frechet.md", "See the extension for held shapes and the active lower bound."
+    if f == "st" and "nu" in free and p == "interior":
+        return "law", "gb2.md", "Map for nu>1. At nu=1 use the single active bound theorem."
+    if f == "bnbinom" and p == "pois [atlas limit 3]":
+        return "law", "", "The Poisson rate is zero. Exact atom."
+    if f == "cmp" and h == "lambda" and p.startswith("nu=0"):
+        return "law", "", "Geometric truth requires 0 < lambda < 1."
+    # Existing nonlocal evidence is retained at its stated scope, including
+    # closed-model, quotient, set and exact degenerate conclusions.
+    return "law", "", ""
+
+
+def generate():
+    rows = read_csv(HERE / "coverage.csv")
+    atlas = read_csv(HERE.parent / "existence-atlas" / "atlas.csv")
+    keys = [(x["family"], x["regime"], x["free"], x["point"]) for x in rows]
+    if len(keys) != len(set(keys)) or hashlib.sha256(
+            repr(sorted(keys)).encode()).hexdigest() != REVIEWED_KEYS:
+        raise ValueError("Inventory keys changed. Review verdicts before updating the snapshot.")
+    regimes = {(x["family"], x["held"], x["free"]): x for x in atlas if x["free"]}
+    if {k[:3] for k in keys} != set(regimes):
+        raise ValueError("Base atlas and coverage inventory disagree on fitting masks.")
+    out = []
+    local_counts = Counter()
+    for x, key in zip(rows, keys):
+        f, h, free, point = key
+        verdict, proof, note = classify(x)
+        if not x["evidence"] or (proof and not (HERE / proof).is_file()):
+            raise ValueError(f"Missing evidence for {key}")
+        local = x["status"].endswith("-local")
+        if local:
+            local_counts[f, verdict] += 1
+        item = regimes[key[:3]]
+        # For the local rows with no global MLE require the exact atlas
+        # failure reference as an independent check on the model slice.
+        ref = ""
+        if verdict == "unbounded":
+            ref = item["failure_evidence"]
+            if local and (not ref or item["failure_status"] != "lean" or
+                          item["criterion_status"] != "lean"):
+                raise ValueError(f"Check the nonexistence evidence for {key}")
+        out.append(dict(family=f, held=h, free=free, point=point,
+                        global_verdict=verdict, global_source=proof or "coverage.csv",
+                        map_status=x["status"], atlas_failure_reference=ref, scope=note))
+    for family, laws, spikes in [
+        ("fpareto", 14, 51), ("genbeta", 15, 15), ("nsbeta", 13, 28),
+        ("pareto4", 9, 19), ("pareto3", 6, 8), ("fatigue", 6, 1),
+    ]:
+        if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):
+            raise ValueError(f"Review local to global counts for {family}")
+    print(len(regimes), "regimes,", len(rows), "rows")
+    print(Counter(x["global_verdict"] for x in out))
+    print("Local:", local_counts)
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=out[0], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(out)
+    return buf.getvalue()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    target = HERE / "global.csv"
+    content = generate()
+    if args.check:
+        if target.read_text(encoding="utf-8") != content:
+            raise SystemExit("Stale global.csv. Run global_map.py to regenerate it.")
+    else:
+        target.write_text(content, encoding="utf-8")

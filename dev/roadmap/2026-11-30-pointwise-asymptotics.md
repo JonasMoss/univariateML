@@ -1,6 +1,18 @@
 # Pointwise asymptotics as a repository goal
 
-**Status:** long-term goal (Jonas, 2026-11-30). Lean library `dev/lean/Asymptotics/` started 2026-12-01: regular interior limits for 30 families (generic exponential-family, log-concave location-scale, log-location-scale and non-smooth convex theorems; Cauchy via block Wald), endpoint (rate $n$) limits for Pareto, power and uniform, uniform Wald coverage on compacts (Lindeberg). Partial: generalized gamma (TASK-624). Boundary and singular types not started.
+**Current status, 2026-12-14.** See the [pointwise map](../research/asymptotics-coverage/README.md)
+and [global verdicts](../research/asymptotics-coverage/global.csv). All 1,049 inventoried
+rows have a classification for the ideal likelihood on their stated domains.
+The 185 local rows include 63 global laws and 122 unbounded cases. These
+counts combine written proofs and existing Lean results. The earlier planning
+notes below are historical.
+
+**Where to resume.** Audit whether the catalogue exhausts the probability-law
+closure under each hold, including active bounds, intersections and paths that
+never win at finite sample size. Keep generic modifiers separate. Formalizing
+the written proofs and proving transfer to the implemented fitters are further
+projects. The [geometry programme](../research/geometry/README.md) concerns
+drifting truths and uniform inference.
 
 ## Idea
 
