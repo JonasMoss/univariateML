@@ -1,0 +1,242 @@
+# What to formalize next for pointwise likelihoods
+
+14 December 2026 · source audit at `a185b5c8b`
+
+[Programme](2026-11-30-pointwise-asymptotics.md) · [Global map](../research/asymptotics-coverage/README.md) · [Law closure](../research/law-closure/README.md) · [Current Lean routes](../lean/Asymptotics/README.md) · [Candidate file hashes](2026-12-14-pointwise-lean.sha256)
+
+**Recommendation.** First prove one theorem that turns a likelihood gap
+and a compact fit theorem into a global fit theorem on every compatible
+held slice. Use Birnbaum–Saunders as the first test. Then handle
+one-sided curvature in Pareto and beta. In parallel with that mathematics,
+the first useful import is a four-file measurable selection theorem.
+Keep the present Lean and Mathlib pins.
+
+## What the counts say
+
+For the 842 estimator-law rows in [global.csv](../research/asymptotics-coverage/global.csv),
+cross the mapped evidence with the source for the final verdict.
+
+| Mapped evidence | Verdict refers back to coverage.csv | Other global source |
+|---|---:|---:|
+| `lean` | 639 | 46 |
+| `lean-local` | 0 | 63 |
+| `written` | 89 | 5 |
+
+**203 rows to inspect first** comprise the 94 written cases, the 63
+local Lean transfers and 46 Lean-labelled cases with a separate global
+argument. A separate source can supply a bound, special case or
+qualification. This count measures audit work. It cannot tell us how
+many theorems are missing. Even within the 639, 16 have a scope note.
+Existing limit theorems can assume measurable maximizing sequences.
+Audit their existence separately.
+
+The other verdicts are 178 unbounded, 27 incompatible and two supremum
+cases. For the unbounded group, 108 cite the Pareto note, 65 the beta
+note, one the fatigue note and four the original map. Check the
+finite-sample proofs first. A diverging feasible likelihood path on every
+sample in a probability-one set already settles the global question.
+
+The [123 review entries](../research/law-closure/review.csv) and
+[118 extra cases](../research/law-closure/extra.csv) are separate
+inventories. They group multiple truths and reuse earlier results.
+Neither is a count of missing Lean statements. The audit of active
+bounds and aliases in the original 451 masks remains open.
+
+## The first theorem
+
+Let $L_n$ be total log likelihood, allowed to take $-\infty$ at
+infeasible samples. Suppose that with probability tending to one
+there are a benchmark $b_n$, a **fixed** compact $K\subseteq D$ and fixed
+$\delta>0$ such that
+$$
+ \sup_{\theta\in D\setminus K} L_n(\theta)
+ \le b_n-n\delta .
+$$
+Assume finite $b_n$ and an upper semicontinuous criterion bounded
+above on $K$. For a prescribed slice $S$ closed relative to $D$,
+require $\sup_S L_n\ge b_n$. On that event
+a maximizer on $K\cap S$ is global, and every global maximizer lies
+there. Indeed a sequence approaching the slice supremum must eventually
+beat the exterior bound. Upper semicontinuity on the compact
+intersection gives attainment. To claim equality to the ordinary
+supremum, also approximate the winning value under the same holds
+whenever the winner lies on the boundary.
+
+* With $o_P(n)$ total loss the same gap gives localization. Apply
+  separation away from the **set** of true representations to obtain
+  consistency in law coordinates, allowing aliases.
+* With $o_P(1)$ total loss one may use a compact near-maximizer theorem
+  accepting that slack. For a compact theorem about exact fits,
+  transfer exact fits by equality on events of probability tending
+  to one. Patch the exceptional samples with a measurable compact
+  choice if the theorem requires one everywhere.
+* To identify an already constructed local root with all global fits,
+  additionally prove uniqueness on the localized feasible set. A
+  consistent local root alone gives no such comparison.
+
+This is the [restriction argument](../research/asymptotics-coverage/gb2.md#a-global-restriction-theorem)
+with an explicit benchmark. Reuse [Confine.Basic](../lean/Asymptotics/Confine/Basic.lean)
+for `Excludes.mono`, `Excludes.extended_of_dom`, `Excludes.confines`
+and the extended mean gap. [LocalRootExtended](../lean/Asymptotics/Families/LocalRootExtended.lean)
+already bounds the log likelihood by a real square-root density ratio
+contrast. Its compact lemma assumes continuity of that ratio. For
+upper semicontinuous ratios, combine `compact_excludes_of_usc` with
+measurability of the local suprema. On a compact metric parameter set,
+exhaust a relatively open subset by countably many compact subsets.
+For a jointly upper semicontinuous objective their supremum values
+are measurable by the maximum theorem below. Separate measurability
+alone would leave a gap.
+
+**First acceptance test.** For [fatigue life](../research/asymptotics-coverage/fatigue.md)
+prove the exterior comparison over the union of the three held planes.
+Restrict it to each of the six nontrivial holds and reuse
+[`compact_consistent_slice` and `exact_localMax_event`](../lean/Asymptotics/Families/FatigueMovingConsistency.lean).
+The final theorem must start with the physical global fit and discharge
+the gap. Its assumptions must exclude the unrestricted likelihood,
+which can diverge. This is a test of the whole transfer, even if a
+different proof of the six individual limits is shorter.
+
+## What to reuse on the same pins
+
+The [existing vendor policy](../lean/Vendor/README.md) pins
+[PaperLib](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86)
+and [TauCeti](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0).
+Both are Apache-2.0. The [upstream manifest](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/lake-manifest.json)
+uses the same TauCeti and Mathlib revisions as this project, with
+Lean 4.36.0. The counts below are additional source files in import
+order after subtracting [the current modules](../lean/Vendor/modules.txt).
+
+| Additional files | Source and result | Use and remaining condition |
+|---:|---|---|
+| 4 | [UscMaximumSelection](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/MeasureTheory/Constructions/UscMaximumSelection.lean) · `exists_measurable_mem_erealArgmaxCorrespondence_of_upperSemicontinuousOn` | Select a Borel maximizer in a Polish space for a jointly upper semicontinuous extended-real criterion on the graph of an upper hemicontinuous feasible set with nonempty compact fibers. Use fixed compact boxes first. For a countable exhaustion select the first box attaining the global value, with a fallback on failure. |
+| 2 | [WeakConvergence.Varadarajan](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/WeakConvergence/Varadarajan.lean) · `ae_tendsto_empiricalMeasure_of_finiteDimensional_of_aemeasurable` | Almost sure weak empirical convergence for real data under pairwise independence and a common law. For [NIG](../research/law-closure/extra-nig.md#global-attainment-and-consistency) or [GB2](../research/law-closure/extra-gb2.md#compactness-and-confinement) add the varying parameter by a point mass and prove the upper integral inequality. |
+| 16 | [ExponentialSpacings](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/Distributions/OrderStatistic/ExponentialSpacings.lean) · `map_orderStatistic_pi_expMeasure_eq_map_expSpacingVector` | Exact joint finite-sample Rényi representation. Use one exponential sequence across sample sizes for [GB2](../research/law-closure/extra-gb2-scale.md#pareto-and-power) and quantile-transformed endpoint problems. Still need growing-rank tail bounds and joint independence in the limit from the nuisance score. |
+| 4 | [GammaConvergence](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/Semicontinuity/GammaConvergence.lean) · `TendstoGamma.isMinOn_of_tendsto` | Negate the criterion, assign $+\infty$ off the feasible set, and establish the liminf inequality and recovery at every point. Every converging subsequence of minimizers then limits to a minimizer. `tendsto_iInf` additionally assumes equicoercivity. |
+| 1 | [Scheffe](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Scheffe.lean) · `tendsto_integral_norm_sub_of_tendsto_integral` | Almost everywhere density convergence and convergence of mass imply $L^1$ convergence. The [closure theorem](../research/law-closure/topology.md) still needs the subsequence argument for densities with a bounded number of monotonicity intervals. |
+
+### Source check and build boundary
+
+I traced the import closure of these five roots at the two pins and
+checked the names of their direct Mathlib imports against the pinned
+source tree. The 27 additional files total 9,620 lines. The
+[SHA-256 list](2026-12-14-pointwise-lean.sha256) is ordered by the table
+above, dependencies first within each group. It is an inventory for
+staging, with no change to Lake, the vendor tree or the existing proof
+counts. I found no `sorry`, `admit`, `axiom`, `megatheorem` or
+`native_decide` tokens in these files. That text scan cannot certify
+transitive axioms, statement adequacy or successful compilation.
+
+To stage the first group in a fresh temporary directory, run from
+the repository root with `PAPER` and `TAU` pointing to clean upstream
+checkouts at the pins above. Change 4 to 27 to check the entire list.
+
+```sh
+set -eu
+stage=$(mktemp -d)
+head -n 4 dev/roadmap/2026-12-14-pointwise-lean.sha256 > "$stage/checks"
+while read -r digest path
+do
+    case "$path" in
+        PaperLib/*) src=$PAPER ;;
+        TauCeti/*) src=$TAU ;;
+        *) exit 1 ;;
+    esac
+    mkdir -p "$stage/$(dirname "$path")"
+    cp "$src/$path" "$stage/$path"
+done < "$stage/checks"
+(cd "$stage" && sha256sum -c checks)
+```
+
+On actual adoption preserve headers, licenses and applicable notices,
+extend the vendor manifest, then [build](../lean/README.md#cloud-setup)
+the selected roots and the consuming modules together. Check
+`#print axioms` on imported results and the final theorem, and read
+its hypotheses before changing the evidence map. This survey did
+not compile the candidates.
+
+## Common proofs after the first transfer
+
+1. **Curvature at a support edge.** Formalize the
+   [one-sided Hessian lemma](../research/asymptotics-coverage/pareto.md#a-local-selection-lemma-allowing-infinite-curvature).
+   Take local suprema over feasible parameters and nearby unit directions,
+   truncate from below, and cover the sphere by finitely many patches.
+   This gives strict concavity on a fixed feasible neighborhood even
+   when the expected second derivative is minus infinity. Use
+   [GEV line curvature](../lean/Asymptotics/Endpoint/GEVConcavity.lean)
+   as a model. Start with one threshold and one nuisance coordinate,
+   then the [24 Pareto](../research/asymptotics-coverage/pareto.md) and
+   [24 single-edge beta](../research/asymptotics-coverage/beta.md)
+   rows. Each family still owes an exterior comparison, feasible-set
+   geometry and its derivative bounds. Reuse the
+   [endpoint laws](../lean/Asymptotics/Edge/General.lean).
+2. **Exact selection at smooth faces.** The existing
+   [local quadratic limit](../lean/Asymptotics/Face/Local.lean) and
+   [half-space law](../lean/Asymptotics/Face/Halfspace.lean)
+   give a projection. Generalize `efficient_bridge` from
+   [Student](../lean/Asymptotics/Face/StudentTUnconditional.lean)
+   to show that the sign of the profiled inward score predicts
+   exact boundary selection with error probability tending to zero.
+   This needs localization of **both** fits, local concavity, a
+   gradient expansion and no asymptotic score tie. Test on
+   [transformed gamma](../research/law-closure/extra-gb2.md#transformed-gamma-truth-with-power-held)
+   and [NIG at normal truth](../research/law-closure/extra-nig-normal.md).
+   The fixed-scale NIG chart has a signed direction. A theorem forcing
+   a half-space there would give the wrong selection probability.
+3. **Moving feasible sets and Poisson arrivals.** Start from the
+   [existing compact and window argmax results](../lean/Asymptotics/Families/RateupApproxArgmax.lean),
+   [rare-window independence estimates](../lean/Asymptotics/Endpoint/RareWindowMixed.lean)
+   and the [local comparison lemma](../research/law-closure/held.md#restricting-global-fits-and-exact-face-decisions).
+   Use Γ-convergence where full recovery is available. If only winning
+   sequences and a smaller set of comparison trials are controlled,
+   prove the weaker subsequence lemma directly. Pair either route
+   with tightness and uniqueness. Exact sharp selection still needs
+   to exclude positive widths collapsing to zero. Even a uniform
+   limit of criteria can miss this event.
+4. **Closure geometry.** Keep the weak-to-Hellinger result separate
+   from optimizer theorems. Scheffé closes the analytic last step.
+   The monotone-piece bound, classification of weak limits and
+   accessibility under each hold supply the hard family work.
+
+## Other source checks
+
+* [LambdaClass, WaldEReal](https://github.com/lambdaclass/lean-extremevaluetheory/blob/97188239f14f8c367e4bb7b7af61d78b87c14825/ExtremeValueTheory/Statistics/WaldEReal.lean)
+  on Lean 4.35.0, Apache-2.0 file header. `ae_tendsto_of_wald_ereal`
+  gives almost sure compact consistency of approximate maximizers
+  under an integrable upper bound, measurable local suprema and
+  identification. It assumes compact parameters and a unique truth.
+  Its 42-file project closure includes GPD material. Prefer porting
+  the truncation lemma with attribution if the local surrogate fails.
+* [Junwei Lu project, LSC Portmanteau](https://github.com/junwei-lu/Lean-Asymptotic-Statistical-Theory/blob/8e7f22c88cc3280e898005b6445d94c581dd8b4d/AsymptoticStatistics/ForMathlib/PortmanteauLscBridge.lean)
+  on Lean 4.29.1, Apache-2.0. The nonnegative extended-real lemma
+  applies to $C-L$ for a jointly upper semicontinuous $L\le C$
+  on a confined chart, including $L=-\infty$. This avoids a compact
+  observation-space assumption. For an integrable data-dependent
+  upper bound, check lower semicontinuity of the difference or use
+  a truncation and a separate tail law. The [same-pin PaperLib
+  inequality](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/MeasureTheory/Integral/WeakSemicontinuity.lean)
+  assumes a compact space and a real integrand bounded below.
+* [Kaji, GaussianArgmax](https://github.com/kajitetsuya/lean-empirical-process/blob/8224ecc778542de65a87e1c6b266a4117b445dbf/EmpiricalProcess/Probability/GaussianArgmax.lean)
+  on Lean 4.35.0, Apache-2.0. The single Mathlib-only file proves
+  `ae_eq_of_isMax_add` under path continuity, covariance continuity
+  and positive increment variances. Useful for the double Pareto
+  Gaussian process when [injective tilt](../lean/Asymptotics/Families/RateupArgmaxUnique.lean)
+  is inconvenient. It proves uniqueness conditional on attainment.
+  [Weak.Argmax](https://github.com/kajitetsuya/lean-empirical-process/blob/8224ecc778542de65a87e1c6b266a4117b445dbf/EmpiricalProcess/Weak/Argmax.lean)
+  handles near maximizers in outer probability on a fixed index
+  space. Its conclusion alone cannot certify the exact branch.
+* [PaperLib, KallenbergSimple](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/RandomMeasure/KallenbergSimple/PoissonLimit.lean)
+  has a real vague-convergence theorem from box means and void
+  probabilities for a diffuse locally finite intensity. Its closure
+  adds 84 files relative to the current vendor list. Defer until
+  ordered arrivals are insufficient. Singular compensated scores
+  still need tail estimates and joint convergence with the bulk.
+* [PaperLib, MaximumLikelihood.Consistency](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Statistics/Asymptotic/MaximumLikelihood/Consistency.lean)
+  constructs consistent **local** maxima under Cramér regularity.
+  [The epi-convergence strong law](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Probability/EmpiricalProcess/EpiConvergence/StrongLaw.lean)
+  starts with a real-valued integrand integrable at each parameter.
+  Neither directly supplies the global comparison for a moving support.
+* [PaperLib, Bessel K near zero](https://github.com/google-deepmind/formal-papers/blob/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/Analysis/SpecialFunctions/ModifiedBessel/NearOrigin.lean)
+  has the logarithmic small-argument correction to $1-zK_1(z)$.
+  Check normalization against [our Bessel definition](../lean/UnivariateML/Generic/NIGBessel.lean)
+  before using it for Cauchy truth. For large arguments start with
+  [our existing cubic remainder](../lean/Asymptotics/Families/NIGBoundaryBesselSecond.lean).

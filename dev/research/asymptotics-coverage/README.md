@@ -4,7 +4,8 @@ Global selection review · 2026-12-14 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
-[Lean routes](../../lean/Asymptotics/README.md)
+[Lean routes](../../lean/Asymptotics/README.md) ·
+[Formalization priorities and upstream code](../../roadmap/2026-12-14-pointwise-lean.md)
 
 For pairs of drifting truths, local experiments and uniform confidence
 sets see the [intrinsic geometry programme](../geometry/README.md).

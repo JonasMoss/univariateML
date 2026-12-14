@@ -26,8 +26,9 @@ The [118 cases](../research/law-closure/extra.csv) are indexed separately.
 
 **Where to resume.** Check active bounds, aliases and exceptional
 held values within the original 451 masks against the closure rules.
-Keep generic modifiers separate. Formalizing the written proofs and
-proving transfer to the implemented fitters are further projects.
+Keep generic modifiers separate. The [Lean inventory and reuse plan](2026-12-14-pointwise-lean.md)
+identifies the first global transfer theorem and pinned upstream sources.
+Proving transfer to the implemented fitters is a separate project.
 The [geometry programme](../research/geometry/README.md) concerns
 drifting truths and uniform inference.
 
