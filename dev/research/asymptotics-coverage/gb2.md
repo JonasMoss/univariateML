@@ -117,24 +117,28 @@ Here are the precise inputs under namespace `Asymptotics.GB2`.
   the compact-fit Gaussian limit for any injection of free coordinates.
   For the transfer in part 2 use the inverse image of the enlarged $K$
   under the coordinate inclusion. This is compact and contains free truth
-  in its interior. The global transfer for general slices is a written
-  argument here.
+  in its interior. [FiniteSlice.restrict](../../lean/Asymptotics/Confine/Slice.lean)
+  formalizes this step for isometric charts. [GlobalSlice](../../lean/Asymptotics/Families/GB2GlobalSlice.lean)
+  proves the physical limits for arbitrary coordinate injections, with
+  [uniqueness](../../lean/Asymptotics/Families/GB2GlobalSliceUnique.lean)
+  with probability tending to one.
 
 ## Matching the inventory
 
 The table uses the exact held masks in [coverage.csv](coverage.csv).
 The last column lists existing **GB2** global estimator theorems in the
 namespace above. A dash in the Feller–Pareto column means no corresponding
-interior row is inventoried. The five threshold translations and the two
-three-coordinate GB2 transfers are credited here as written global results.
+interior row is inventoried. All five threshold translations use
+`GlobalSlice.fellerPareto_limit`. The corresponding result at threshold
+zero is `GlobalSlice.gb2_limit`.
 
 | GB2 held | Feller–Pareto held | Free in CSV order | GB2 global evidence |
 |---|---|---|---|
 | all free | `min` | $b,q,a,p$ | `mle_limit` in [GB2Regular](../../lean/Asymptotics/Families/GB2Regular.lean) |
 | `scale+shape2` | `min+scale+shape2` | $q,p$ | [HeldPowerScale.mle_limit](../../lean/Asymptotics/Families/GB2HeldPowerScale.lean) |
 | `shape1+shape3` | `min+shape1+shape3` | $b,a$ | [HeldBetaShapes.mle_limit](../../lean/Asymptotics/Families/GB2HeldBetaShapes.lean) in order $a,b$ |
-| `shape1` | `min+shape1` | $b,a,p$ | Written restriction (2) |
-| `shape3` | `min+shape3` | $b,q,a$ | Written restriction (2) |
+| `shape1` | `min+shape1` | $b,a,p$ | `GlobalSlice.gb2_limit` |
+| `shape3` | `min+shape3` | $b,q,a$ | `GlobalSlice.gb2_limit` |
 | `scale+shape1+shape2` | — | $p$ | [HeldPowerScale.held_shape1_mle_limit](../../lean/Asymptotics/Families/GB2HeldOneShape.lean) |
 | `scale+shape2+shape3` | — | $q$ | [HeldPowerScale.held_shape3_mle_limit](../../lean/Asymptotics/Families/GB2HeldOneShape.lean) |
 

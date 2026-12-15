@@ -26,6 +26,15 @@ vanishing total loss and `ExteriorGap.global_of_compact` transfers
 exact compact fits. See [Birnbaum–Saunders](Families/FatigueGlobal.lean)
 for the physical sample, submatrix information and all six proper holds.
 
+For regular fits, [FiniteSlice](Confine/Slice.lean) transfers a full-domain
+gap to a restricted fit. [StrictConcavity](Local/StrictConcavity.lean)
+and its [restriction](Held/StrictConcavity.lean) give simultaneous uniqueness
+with probability tending to one. See [GB2 and Feller–Pareto](Families/GB2GlobalSlice.lean),
+[fixed-scale generalized beta](Families/GenBetaFixedGlobal.lean) and
+[the held lower shape](Families/GenBetaFixedHeld.lean). For two free endpoints
+see [NSBetaBoth](Families/NSBetaBothPhysical.lean) and the
+[proof guide](../../research/asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits).
+
 With only the endpoint free, start with the [global results and normalizations](../../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
 [ParetoThresholdRegular](Families/ParetoThresholdRegular.lean) and
 [ParetoThresholdLimits](Families/ParetoThresholdLimits.lean) give the

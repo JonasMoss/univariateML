@@ -3,7 +3,8 @@
 **Current status, 2026-12-15.** See the [pointwise map](../research/asymptotics-coverage/README.md)
 and [global verdicts](../research/asymptotics-coverage/global.csv). All 1,049 inventoried
 rows have a classification for the ideal likelihood on their stated domains.
-The 131 local rows include nine global laws and 122 unbounded cases. These
+All 63 local Lean rows with global laws now have global proofs in Lean.
+The remaining 122 locally labelled rows have unbounded likelihood. These
 counts combine written proofs and existing Lean results. The earlier planning
 notes below are historical.
 

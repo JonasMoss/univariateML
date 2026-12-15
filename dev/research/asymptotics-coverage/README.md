@@ -41,7 +41,7 @@ proof or extension. For `coverage.csv` follow the matching evidence
 cell. The `map_status` column in the global file describes the mapped
 evidence, which can be local or concern a different estimator.
 The current verdict takes precedence over historical predictions.
-The 131 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
+The 122 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
 The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
@@ -104,10 +104,10 @@ The table counts truth strata as of 2026-12-15. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 824 |
-| lean-local | 97 |
+| lean | 835 |
+| lean-local | 88 |
 | lean-rate | 0 |
-| written | 94 |
+| written | 92 |
 | written-local | 34 |
 | none | 0 |
 
@@ -275,8 +275,8 @@ wins with probability tending to one half. At a
 [power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
 Poisson spacings decide between a smaller endpoint and a finite fit.
 The [global proof](../evaluations/2026-12-13-genbeta-global.md)
-also extends three regular local results to global maxima in writing,
-retaining the local Lean classifications. The
+covers three regular interiors. The [Lean transfers](pointwise-tools.md#regular-coordinate-fits)
+give the global laws, including second shape one with the first shape held. The
 [unshifted power law with second shape held away from one](../evaluations/2026-12-13-genbeta-held.md)
 is an additional case outside the count.
 
@@ -307,16 +307,17 @@ comparison with estimated sharp selection probability 0.9630.
 
 ## What remains after every row has evidence
 
-Of the **131 rows with local evidence**, nine have global laws and 122
-have unbounded likelihood. The local labels are preserved so a written
-global argument never upgrades a formalized local theorem to a formalized
-global one.
+All **63 rows** originally labelled local Lean with a global law now
+have a global Lean proof. In all **122 remaining local rows**, the
+unrestricted likelihood on the stated slice is unbounded. Their local
+limits describe other estimators. The separate written rows and the
+scope of individual Lean results still matter for global coverage.
 
 | Family | Local Lean | Local written | Global law | Unbounded |
 |---|---:|---:|---:|---:|
-| Feller–Pareto | 44 | 12 | 5 | 51 |
-| Nonstandard beta | 16 | 13 | 1 | 28 |
-| Generalized beta | 15 | 3 | 3 | 15 |
+| Feller–Pareto | 39 | 12 | 0 | 51 |
+| Nonstandard beta | 15 | 13 | 0 | 28 |
+| Generalized beta | 12 | 3 | 0 | 15 |
 | Pareto IV | 15 | 4 | 0 | 19 |
 | Pareto III | 6 | 2 | 0 | 8 |
 | Fatigue life | 1 | 0 | 0 | 1 |
@@ -325,16 +326,17 @@ The [18 endpoint-only rows](pointwise-tools.md#one-free-endpoint),
 [nine Pareto scale rows](pointwise-tools.md#pareto-threshold-and-scale),
 [six Pareto upper-shape rows](pointwise-tools.md#pareto-threshold-and-upper-shape)
 and [15 joint beta rows](pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
-now have global Lean evidence. Of the nine remaining transfers, one
-moves both beta endpoints and eight hold the endpoint fixed.
+now have global Lean evidence. The [regular coordinate fits](pointwise-tools.md#regular-coordinate-fits)
+complete the transfers with five Feller–Pareto, three generalized beta
+and one two-endpoint beta row.
 
 ### How the transfers work
 
 * A [global restriction theorem](gb2.md) passes a uniform likelihood gap
-  to every closed slice through truth. This covers the five fixed-minimum
-  Feller–Pareto interiors. It also repairs the GB2 inventory. Two references
-  had the holds and free coordinates reversed. Two other three-coordinate
-  rows need this written argument, moving their evidence from Lean to written.
+  to every coordinate slice through truth. Besides the fixed-minimum
+  Feller–Pareto interiors, this gives Lean proofs for two three-coordinate
+  GB2 rows previously supported by the written argument.
+
 * The [Birnbaum–Saunders transfer](fatigue.md#lean-result-and-proof-route)
   is formalized for all six proper holds. The only remaining local
   label in this family is the unrestricted fit, whose likelihood
@@ -346,9 +348,9 @@ moves both beta endpoints and eight hold the endpoint fixed.
   probability tending to one.
 * A [log-distance transformation](beta.md) covers 24 one-edge fits
   with any opposite shape and a held moving-edge exponent above one.
-  Inverse-affine concavity adds the two-endpoint fit. The three remaining
-  [regular generalized beta interiors](../evaluations/2026-12-13-genbeta-global.md#regular-interiors)
-  already had a written global proof.
+  Inverse affine coordinates give strict concavity for the two-endpoint fit.
+  With fixed scale, [generalized beta](../evaluations/2026-12-13-genbeta-global.md#regular-interiors)
+  admits a separate comparison even when competitors cross the unit shape.
 
 In addition, the two endpoint proofs revisit cases with a deleted extreme
 or a conditional likelihood. At a held unit edge, using the full sample

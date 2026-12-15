@@ -52,6 +52,8 @@ def edge(f, free, point):
             return "law", "", "Global joint scale and nuisance fit with upper shape held."
         if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
             return "law", "", "Global joint fit of one endpoint and the opposite shape."
+        if f == "nsbeta" and free == {"min", "max"} and point == "edge exponent >2":
+            return "law", "", "Global fit of both endpoints with both shapes held above two."
     return "law", source, "Finite global fit eventually. Use the joint law in the proof."
 
 
@@ -65,14 +67,17 @@ def classify(x):
     if f in PARETO | BETA and ("edge exponent" in p or
                                 (f == "genbeta" and p == "shape2=1" and "scale" in free)):
         return edge(f, free, p)
-    if p == "interior" and (f == "fpareto" or
-                            (f == "gb2" and h in {"shape1", "shape3"})):
-        return "law", "gb2.md", "Gaussian on the free block after global restriction."
-    if f == "genbeta" and x["status"] == "lean-local" and "scale" not in free:
-        return "law", "../evaluations/2026-12-13-genbeta-global.md", "Regular fixed endpoint."
     if x["status"] not in {"written", "lean"}:
         raise ValueError(f"No global decision for {f} / {h} / {p}")
 
+    if p == "interior" and (f == "fpareto" or
+                            (f == "gb2" and h in {"shape1", "shape3"})):
+        return "law", "", "Gaussian on the free block after global restriction."
+    if f == "genbeta" and p == "interior (regular stratum)" and h in {
+            "scale", "scale+shape1", "scale+shape2"}:
+        if h == "scale+shape1":
+            return "law", "", "Fixed endpoint and lower shape. Includes shape2=1."
+        return "law", "", "Fixed endpoint. True shape2 differs from one."
     if f in {"gpd", "pareto2"} and h == "all free":
         return "unbounded", "", "Free threshold collapse."
     if f == "bhatt" and "a" not in free and p.startswith("unif "):
@@ -144,7 +149,7 @@ def generate():
                         global_verdict=verdict, global_source=proof or "coverage.csv",
                         map_status=x["status"], atlas_failure_reference=ref, scope=note))
     for family, laws, spikes in [
-        ("fpareto", 5, 51), ("genbeta", 3, 15), ("nsbeta", 1, 28),
+        ("fpareto", 0, 51), ("genbeta", 0, 15), ("nsbeta", 0, 28),
         ("pareto4", 0, 19), ("pareto3", 0, 8), ("fatigue", 0, 1),
     ]:
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):

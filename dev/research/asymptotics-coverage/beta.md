@@ -14,7 +14,10 @@ values give parameter recovery, and log concavity gives a uniform empirical
 comparison. Lean proves attainment and uniqueness with probability tending
 to one, and consistency with total log likelihood loss tending to zero in
 probability. The almost sure eventual assertion and the larger slack below
-remain written. The regular two-endpoint row still needs its global Lean transfer.
+remain written. For [two free endpoints](pointwise-tools.md#regular-coordinate-fits)
+Lean now proves global attainment and uniqueness with probability tending
+to one and the joint Gaussian limit in physical coordinates when both
+shapes exceed two. The finite-sample existence argument below remains written.
 
 ## One theorem for 24 rows
 
@@ -237,7 +240,7 @@ tending to one. This also proves the joint limits for every selection.
 
 ## Two free endpoints with both shapes held
 
-The remaining local row has both shapes above two. The same global
+The regular two-endpoint row has both shapes above two. The same global
 argument by concavity below works for both shapes above one.
 For $X=L+(U-L)V$ with $V\sim\mathrm{Beta}(p,q)$ put
 $z_i=dX_i+e$, $d=1/(U-L)>0$, $e=-Ld$. The log likelihood up to a

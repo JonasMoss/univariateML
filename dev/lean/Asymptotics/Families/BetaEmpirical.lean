@@ -54,9 +54,10 @@ private theorem small_tail {f : ℝ → ℝ} (hfm : Measurable f) (hfi : Integra
   exact ⟨n, by positivity, W n, hi.mono' (hm n) (hb n), hn,
     fun x ↦ ⟨le_max_left _ _, le_max_right _ _⟩⟩
 
-private theorem level_bounded {u : ℝ} {g : ℝ → ℝ} (hc : ConcaveOn ℝ (Ioi u) g)
+private theorem level_bounded {u : ℝ} {g : ℝ → ℝ}
+    (hc : ∀ a, Convex ℝ {x | x ∈ Ioi u ∧ a < g x})
     (hi : IntegrableOn (fun x ↦ exp (g x)) (Ioi u) volume)
-    (hn : (∫ x in Ioi u, exp (g x)) = 1) (a : ℝ) :
+    (hn : (∫ x in Ioi u, exp (g x)) ≤ 1) (a : ℝ) :
     BddAbove {x | x ∈ Ioi u ∧ a < g x} := by
   let S := {x | x ∈ Ioi u ∧ a < g x}
   by_cases hS : S.Nonempty
@@ -64,17 +65,16 @@ private theorem level_bounded {u : ℝ} {g : ℝ → ℝ} (hc : ConcaveOn ℝ (I
     refine ⟨x + 1 / exp a, ?_⟩
     intro y hy
     rcases le_total x y with h | h
-    · have hsub : Icc x y ⊆ S := (hc.convex_gt a).ordConnected.out hx hy
+    · have hsub : Icc x y ⊆ S := (hc a).ordConnected.out hx hy
       have huu : Icc x y ⊆ Ioi u := fun z hz ↦ (hsub hz).1
       have hle := setIntegral_mono_on (μ := volume)
         (integrableOn_const (by simp : volume (Icc x y) ≠ ⊤)) (hi.mono_set huu)
         measurableSet_Icc (fun z hz ↦ exp_le_exp.mpr (hsub hz).2.le)
       have hmass := setIntegral_mono_set hi (ae_of_all _ fun z ↦ (exp_pos (g z)).le)
         (Filter.Eventually.of_forall huu)
-      rw [hn] at hmass
       rw [setIntegral_const, measureReal_def, volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.mpr h),
         smul_eq_mul] at hle
-      linarith [(le_div_iff₀ (exp_pos a)).mpr (hle.trans hmass)]
+      linarith [(le_div_iff₀ (exp_pos a)).mpr (hle.trans (hmass.trans hn))]
     · exact h.trans (le_add_of_nonneg_right (by positivity))
   · change BddAbove S
     rw [Set.not_nonempty_iff_eq_empty.mp hS]
@@ -83,13 +83,15 @@ private theorem level_bounded {u : ℝ} {g : ℝ → ℝ} (hc : ConcaveOn ℝ (I
 private noncomputable def clip (u M : ℝ) (g : ℝ → ℝ) :=
   (Ioi u).indicator (fun x ↦ max 0 (g x + M))
 
+/-- A bounded quasiconcave subdensity is enough for the clipped comparison.
+This permits upper truncation before applying the empirical interval bound. -/
 private theorem comparison [NullSingletonClass ν] {f : ℝ → ℝ}
     (hfm : Measurable f) (hfi : Integrable f ν) {B η : ℝ} (hη : 0 < η) :
     ∃ M : ℝ, ∃ k > 0, ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ],
       kolmogorovSmirnovDist μ ν < k → ∀ (u : ℝ) (g : ℝ → ℝ),
-      Measurable g → ConcaveOn ℝ (Ioi u) g →
+      Measurable g → (∀ a, Convex ℝ {x | x ∈ Ioi u ∧ a < g x}) →
       IntegrableOn (fun x ↦ exp (g x)) (Ioi u) volume →
-      (∫ x in Ioi u, exp (g x)) = 1 → (∀ x > u, exp (g x) ≤ B) →
+      (∫ x in Ioi u, exp (g x)) ≤ 1 → (∀ x > u, exp (g x) ≤ B) →
       IntegrableOn (fun x ↦ exp ((g x - f x) / 2)) (Ioi u) ν →
       (∫ x in Ioi u, exp ((g x - f x) / 2) ∂ν) ≤ 1 - η →
       (∫ x, clip u M g x ∂μ) ≤ (∫ x, f x ∂ν) + M - η := by
@@ -120,7 +122,7 @@ private theorem comparison [NullSingletonClass ν] {f : ℝ → ℝ}
         exact sub_lt_iff_lt_add.symm
       · simp only [mem_ofPred_eq, clip, indicator_of_notMem hx, not_lt.mpr ht.le, hx, false_and]
     rw [he]
-    exact ⟨hc.convex_gt _, ⟨u, fun _ hx ↦ le_of_lt hx.1⟩, level_bounded hc hi hn _⟩
+    exact ⟨hc _, ⟨u, fun _ hx ↦ le_of_lt hx.1⟩, level_bounded hc hi hn _⟩
   have hcmp := SupportIntervalUniform.bounded_upper μ ν hm hC h0 hb hconv
   have hiC : Integrable (clip u M g) ν :=
     (integrable_const C).mono' hm.aestronglyMeasurable (ae_of_all _ fun x ↦ by
@@ -245,7 +247,8 @@ theorem excludes_event (s : IIDSample P ν) {f : ℝ → ℝ}
   have hmean : (∑ i : Fin (n+1), g (s.obs i ω)) / (↑(n+1 : ℕ) : ℝ) ≤ c := by
     by_cases h : c ≤ (∑ i : Fin (n+1), g (s.obs i ω)) / (↑(n+1 : ℕ) : ℝ)
     · have hP := hpeak u (fun i : Fin (n+1) ↦ s.obs i ω) (Nat.succ_pos n) g hy hc hi hn hdev h
-      have hcmp := hcompare (empiricalMeasure (fun i ↦ s.obs i ω) n) h4 u g hg hc hi hn hP hri hr
+      have hcmp := hcompare (empiricalMeasure (fun i ↦ s.obs i ω) n) h4 u g hg
+        hc.convex_gt hi hn.le hP hri hr
       have hm : Measurable (clip u M g) :=
         (measurable_const.max (hg.add_const M)).indicator measurableSet_Ioi
       rw [integral_empirical_eq s ω n hm, mean_eq] at hcmp

@@ -204,5 +204,8 @@ the remaining scores are $-py$ and $f(ay)$ up to constants, still independent.
 Thus the uniform local Hessian LLN, global consistency and the score CLT
 give eventual finite attainment and the joint root-$n$ Gaussian limit
 with inverse free-coordinate information. Apply the smooth inverse
-$p=\lambda/a$ when reporting that coefficient. This global extension is
-written only. The earlier local results retain their Lean evidence.
+$p=\lambda/a$ when reporting that coefficient. The [Lean proof added on 15 December](../asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits)
+gives attainment and uniqueness with probability tending to one and the
+same Gaussian limit for all three regular masks. It uses four slopes
+for the full-rank case and a separate confinement argument with $p$ held.
+The stronger almost sure eventual statement here remains written.

@@ -17,23 +17,26 @@ now cover [18 endpoint-only rows](../research/asymptotics-coverage/pointwise-too
 [six joint Pareto upper-shape rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape)
 and [15 joint beta rows](../research/asymptotics-coverage/pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters).
 Each fitting regime has regular, critical and fractional limits.
-The nine remaining local-to-global rows comprise the regular
-[two-endpoint beta fit](../research/asymptotics-coverage/beta.md)
-and eight fixed-endpoint interiors.
+The [regular coordinate fits](../research/asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits)
+complete all 63 transfers. The common restriction and uniqueness theorems
+also give two previously written GB2 rows. All 122 remaining local labels
+refer to unbounded likelihoods. Further formalization can focus on the
+written laws and the scope of earlier estimator theorems.
 
-For the two-endpoint fit, use concavity in inverse affine coordinates.
-For the interiors, check whether the [slice restriction](../research/asymptotics-coverage/gb2.md)
-passes the known full-family gap to the five Feller–Pareto fits. The
-[three generalized beta interiors](../research/evaluations/2026-12-13-genbeta-global.md#regular-interiors)
-require a separate comparison when the moving-edge shape can vary.
+**Current audit, 15 December.** Among the 842 law rows, 704 now point
+directly to Lean-labelled evidence. Another 46 have Lean evidence and a
+separate global source. The remaining 92 have written evidence. Review
+the 46 for the exact estimator, domain and additional hypotheses before
+counting missing proofs. The 704 also need their stated qualifications,
+including any assumptions on measurable maximizers.
 
 ## What the counts say
 
 The table and audit priorities below describe the original source
 audit at `a185b5c8b`. The six held fatigue rows, 18 endpoint-only rows,
-15 joint Pareto rows and 15 joint beta rows have since moved
+15 joint Pareto rows, 15 joint beta rows and nine regular fits have moved
 from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
-Their global sources now point directly to the updated evidence.
+Two additional GB2 rows moved from `written` to `lean`.
 
 For the 842 estimator-law rows in [global.csv](../research/asymptotics-coverage/global.csv),
 cross the mapped evidence with the source for the final verdict.

@@ -6,6 +6,22 @@ public import Asymptotics.Families.BurrSeamConfine
 public import Asymptotics.Families.ParetoClanConditionalConfine
 
 set_option linter.style.header false
+
+/-!
+# Confinement with the first generalized beta shape held
+
+The power and second shape stay in a compact subset of their positive
+domain for competitive fits. The sample bounds require positivity only,
+including when the second shape equals one at truth.
+
+## Deviations
+
+The first shape stays fixed at its true value. Confinement holds with
+probability tending to one. The full-model identification and Hessian
+lemmas here still require a nonunit second shape, and the deleted-sample
+comparison assumes a subunit second shape.
+-/
+
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory Real RealInnerProductSpace Matrix
 open scoped ENNReal InnerProductSpace
@@ -161,15 +177,17 @@ theorem penalty_window {n : ℕ} (hn : 0<n) (z : Fin n→ℝ) {b η a : ℝ}
   nlinarith
 
 /-- Uniform confinement for the first-shape-held conditional model.
-This includes the candidate upper-shape-one seam. -/
-theorem confines_held_lower {p : V} (hp : p∈domain) (s : IIDSample P (law p)) :
+Both truth and candidate may have second shape one. -/
+theorem confines_held_lower_positive {p : V} (hp : p ∈ positiveDomain)
+    (s : IIDSample P (law p)) :
     ∃ K : Set V,IsCompact K ∧ K⊆positiveDomain ∧ p∈K ∧
       Excludes P (meanGap s logDensity p) {q | q∈positiveDomain ∧ q 1=p 1 ∧ q∉K} 1 := by
-  let := law_isProbabilityMeasure hp.1
+  let := law_isProbabilityMeasure hp
   let m := ∫ z,exp z ∂law p
   let g := ∫ z,z ∂law p
   let l := ∫ z,logDensity z p ∂law p
-  have hi : Integrable exp (law p) := by simpa using integrable_exp hp.1 (t:=1) (by linarith [hp.1.2.2])
+  have hi : Integrable exp (law p) := by
+    simpa using integrable_exp hp (t := 1) (by linarith [hp.2.2])
   have hm : 0<m := by
     apply (integral_pos_iff_support_of_nonneg (fun x ↦ (exp_pos x).le) hi).mpr
     rw [show Function.support exp=univ by ext x; simp [Function.mem_support,exp_ne_zero]]
@@ -182,7 +200,7 @@ theorem confines_held_lower {p : V} (hp : p∈domain) (s : IIDSample P (law p)) 
   let η := (∫ z,W z ∂law p)/2
   have hη : 0<η := half_pos hw
   let L := l-g-4
-  obtain ⟨A,B,U,V,hA,hU,hbox⟩ := uniform_box hp.1.2.1 (m₀:=m/2) (m₁:=2*m) (G:=|g|+1)
+  obtain ⟨A,B,U,V,hA,hU,hbox⟩ := uniform_box hp.2.1 (m₀:=m/2) (m₁:=2*m) (G:=|g|+1)
     (b:=b) (η:=η) (by positivity) (by linarith) (by positivity) hb (by dsimp [b]; linarith) hη L
   let K₀ := {q : GenBetaPowerLocal.V | q 0∈Icc A B ∧ q 1=p 1 ∧ q 2∈Icc U V}
   have hK0 : IsCompact K₀ := by
@@ -206,9 +224,9 @@ theorem confines_held_lower {p : V} (hp : p∈domain) (s : IIDSample P (law p)) 
   let K := K₀∪{p}
   have hKD : K⊆positiveDomain := by
     rintro q (⟨h0,h1,h2⟩|h)
-    · exact ⟨hA.trans_le h0.1,h1.symm ▸ hp.1.2.1,hU.trans_le h2.1⟩
+    · exact ⟨hA.trans_le h0.1,h1.symm ▸ hp.2.1,hU.trans_le h2.1⟩
     · have h' : q=p := h
-      exact h' ▸ hp.1
+      exact h' ▸ hp
   refine ⟨K,hK0.union isCompact_singleton,hKD,Or.inr rfl,?_⟩
   let D := {q | q∈positiveDomain ∧ q 1=p 1 ∧ q∉K}
   let E (n : ℕ) := {w | ∀ q∈D,(3/2:ℝ)≤meanGap s logDensity p n w q}
@@ -232,8 +250,9 @@ theorem confines_held_lower {p : V} (hp : p∈domain) (s : IIDSample P (law p)) 
     rw [he]
     exact hme.nullMeasurableSet_preimage hC
   · filter_upwards [s.empiricalMean_tendsto_ae measurable_exp hi,
-      s.empiricalMean_tendsto_ae measurable_id (integrable_obs hp.1),
-      s.empiricalMean_tendsto_ae (continuous_logDensity p).measurable (integrable_logDensity hp hp),
+      s.empiricalMean_tendsto_ae measurable_id (integrable_obs hp),
+      s.empiricalMean_tendsto_ae (continuous_logDensity p).measurable
+        (integrable_logDensity_positive hp hp),
       s.empiricalMean_tendsto_ae (BurrSeamConfine.window_measurable _ _)
         ((integrable_const _).indicator measurableSet_Ioo)] with w hm' hg' hl' hw'
     filter_upwards [hm'.eventually_const_lt (show m/2<m by linarith),
@@ -279,6 +298,11 @@ theorem confines_held_lower {p : V} (hp : p∈domain) (s : IIDSample P (law p)) 
     unfold meanGap
     linarith [hqmean,hqbound,hlog',hl]
 
+/-- Restriction to truths with nonunit second shape. -/
+theorem confines_held_lower {p : V} (hp : p ∈ domain) (s : IIDSample P (law p)) :
+    ∃ K : Set V, IsCompact K ∧ K ⊆ positiveDomain ∧ p ∈ K ∧
+      Excludes P (meanGap s logDensity p) {q | q ∈ positiveDomain ∧ q 1 = p 1 ∧ q ∉ K} 1 :=
+  confines_held_lower_positive hp.1 s
 
 noncomputable def meanLL {n : ℕ} (d : Fin n→ℝ) (q : V) :=
   (n:ℝ)⁻¹*∑ i,logDensity (d i) q

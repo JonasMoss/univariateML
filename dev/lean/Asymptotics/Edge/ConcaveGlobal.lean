@@ -16,7 +16,7 @@ measurable compact fit.
 
 ## Deviations
 
-Strict concavity is imposed on the entire feasible region. The compact
+The strict concavity application imposes it on the entire feasible region. The compact
 fit may lie on the boundary of the compact comparison set on exceptional
 samples. All statistical statements concern exact fits with probability
 tending to one, without a near-maximum error.
@@ -80,21 +80,24 @@ theorem beats {n : ℕ} (hn : 0 < n) (x : ℕ → X)
 variable [MeasurableSpace E] [MeasurableSpace X] {Ω : Type*} [MeasurableSpace Ω]
   {P : Measure Ω} {ν : Measure X}
 
-/-- Joint upper semicontinuity on the compact set gives a measurable
-selector. If compact maximizers are interior with high probability,
-this yields a global fit and restricts any global fit to the compact set. -/
-theorem global [PolishSpace E] [BorelSpace E] [TopologicalSpace X]
+omit [NormedSpace ℝ E] in
+/-- A deterministic comparison makes each interior compact maximizer
+strictly best on the full domain. It may come from a nonlinear change
+of coordinates in which the feasible likelihood is strictly concave. -/
+theorem global_of_beats [PolishSpace E] [BorelSpace E] [TopologicalSpace X]
     [SecondCountableTopology X] [OpensMeasurableSpace X]
-    (s : IIDSample P ν) (hc : ∀ y, StrictConcaveOn ℝ (D y) (f y))
-    (hin : ∀ y q, q ∈ D y → L y q = (f y q : EReal))
-    (hout : ∀ y q, q ∉ D y → L y q = ⊥)
-    (hp : p ∈ K) (hfeas : ∀ y, p ∈ D y) (hK : IsCompact K)
+    (s : IIDSample P ν) {S : Set E} (hp : p ∈ K) (hK : IsCompact K) (hKS : K ⊆ S)
+    (hwin : ∀ (n : ℕ), 0 < n → ∀ (x : ℕ → X) (u : E), u ∈ interior K →
+      IsMaxOn (fun q ↦ ∑ i ∈ Finset.range n, L (x i) q) K u →
+      ∀ v ∈ S, u ≠ v → (∑ i ∈ Finset.range n, L (x i) v) < ∑ i ∈ Finset.range n, L (x i) u)
     (hu : ∀ n, UpperSemicontinuousOn
       (fun z : (Fin n → X) × E ↦ ∑ i, L (z.1 i) z.2) (univ ×ˢ K))
     (hint : ∀ m, ExactMaximum P (extendedTotal s L) K m →
       Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ interior K}) atTop (𝓝 0)) :
-    (∃ m, ExactMaximum P (extendedTotal s L) univ m) ∧
-    ∀ m, ExactMaximum P (extendedTotal s L) univ m →
+    Tendsto (fun n ↦ P {ω | ¬ ∃! z, z ∈ S ∧ IsMaxOn (extendedTotal s L n ω) S z})
+      atTop (𝓝 0) ∧
+    (∃ m, ExactMaximum P (extendedTotal s L) S m) ∧
+    ∀ m, ExactMaximum P (extendedTotal s L) S m →
       ExactMaximum P (extendedTotal s L) K m := by
   obtain ⟨m,hm⟩ := s.exists_extended_compact_fit (L := L) (K := K)
     (fun n ↦ exists_measurable_extended_argmax (F := fun d : Fin n → X ↦
@@ -111,19 +114,27 @@ theorem global [PolishSpace E] [BorelSpace E] [TopologicalSpace X]
     refine Eventually.of_forall fun n ↦ measure_mono_ae ?_
     filter_upwards [hm n] with ω hω
     exact fun h hi ↦ h ⟨hi,hω.2⟩
-  have hb (n : ℕ) (hn : 0 < n) (ω : Ω) (hω : ω ∈ G n) (v : E) (hv : m.estimate n ω ≠ v) :
-      extendedTotal s L n ω v < extendedTotal s L n ω (m.estimate n ω) :=
-    beats hn (fun i ↦ s.obs i ω) hc hin hout hp hfeas hω.1 hω.2 hv
-  constructor
-  · refine ⟨m, ?_⟩
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hg
-      (Eventually.of_forall fun _ ↦ bot_le)
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    refine measure_mono fun ω h hω ↦ h ⟨trivial, ?_⟩
-    intro v _
+  have hmax (n : ℕ) (hn : 0 < n) (ω : Ω) (hω : ω ∈ G n) :
+      m.estimate n ω ∈ S ∧ IsMaxOn (extendedTotal s L n ω) S (m.estimate n ω) := by
+    refine ⟨hKS (interior_subset hω.1), ?_⟩
+    intro v hv
     by_cases he : m.estimate n ω = v
     · exact (congrArg (extendedTotal s L n ω) he.symm).le
-    exact (hb n hn ω hω v he).le
+    exact (hwin n hn (fun i ↦ s.obs i ω) _ hω.1 hω.2 v hv he).le
+  have heq (n : ℕ) (hn : 0 < n) (ω : Ω) (hω : ω ∈ G n)
+      (v : E) (hv : v ∈ S ∧ IsMaxOn (extendedTotal s L n ω) S v) : v = m.estimate n ω := by
+    by_contra hne
+    exact (hwin n hn (fun i ↦ s.obs i ω) _ hω.1 hω.2 v hv.1 (Ne.symm hne)).not_ge
+      (hv.2 (hmax n hn ω hω).1)
+  refine ⟨?_, ⟨m, ?_⟩, ?_⟩
+  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hg
+      (Eventually.of_forall fun _ ↦ bot_le)
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    exact measure_mono fun ω h hω ↦ h ⟨_, hmax n hn ω hω, heq n hn ω hω⟩
+  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hg
+      (Eventually.of_forall fun _ ↦ bot_le)
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    exact measure_mono fun ω h hω ↦ h (hmax n hn ω hω)
   intro a ha
   unfold ExactMaximum at ha ⊢
   have hh := hg.add ha
@@ -136,13 +147,29 @@ theorem global [PolishSpace E] [BorelSpace E] [TopologicalSpace X]
   by_cases hw : ω ∈ G n
   · right
     intro hm''
-    have he : m.estimate n ω = a.estimate n ω := by
-      by_contra hne
-      exact (hb n hn ω hw _ hne).not_ge (hm''.2 (mem_univ _))
     apply h
-    rw [← he]
+    rw [heq n hn ω hw _ hm'']
     exact ⟨interior_subset hw.1, hw.2⟩
   · exact Or.inl hw
+
+/-- Joint upper semicontinuity on the compact set gives a measurable
+selector. If compact maximizers are interior with high probability,
+this yields a global fit and restricts any global fit to the compact set. -/
+theorem global [PolishSpace E] [BorelSpace E] [TopologicalSpace X]
+    [SecondCountableTopology X] [OpensMeasurableSpace X]
+    (s : IIDSample P ν) (hc : ∀ y, StrictConcaveOn ℝ (D y) (f y))
+    (hin : ∀ y q, q ∈ D y → L y q = (f y q : EReal))
+    (hout : ∀ y q, q ∉ D y → L y q = ⊥)
+    (hp : p ∈ K) (hfeas : ∀ y, p ∈ D y) (hK : IsCompact K)
+    (hu : ∀ n, UpperSemicontinuousOn
+      (fun z : (Fin n → X) × E ↦ ∑ i, L (z.1 i) z.2) (univ ×ˢ K))
+    (hint : ∀ m, ExactMaximum P (extendedTotal s L) K m →
+      Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ interior K}) atTop (𝓝 0)) :
+    (∃ m, ExactMaximum P (extendedTotal s L) univ m) ∧
+    ∀ m, ExactMaximum P (extendedTotal s L) univ m →
+      ExactMaximum P (extendedTotal s L) K m := by
+  exact (global_of_beats (L := L) s hp hK (subset_univ K)
+    (fun _ hn x _ hu hm _ _ hne ↦ beats hn x hc hin hout hp hfeas hu hm hne) hu hint).2
 
 end Asymptotics.ConcaveGlobal
 end

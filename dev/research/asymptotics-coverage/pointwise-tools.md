@@ -13,8 +13,8 @@ These results supply common arguments for steps 3–6. The
 [endpoint-only applications](#one-free-endpoint), joint Pareto fits
 with free [scale](#pareto-threshold-and-scale) or [upper shape](#pareto-threshold-and-upper-shape)
 and [joint beta fits](#one-beta-endpoint-with-free-nuisance-parameters)
-settle 48 of the 57 rows that had only local Lean evidence for a global law
-after the fatigue transfers.
+cover 48 transfers. The [nine regular coordinate fits](#regular-coordinate-fits)
+complete the 57 remaining after the fatigue transfers.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
 
@@ -329,6 +329,67 @@ to every global maximizing sequence.
 **Remaining work.** One regular two-endpoint beta fit and eight
 fixed-endpoint interiors remain in the local-to-global group.
 
+### Regular coordinate fits
+
+The final nine transfers all give joint root-$n$ Gaussian limits, with
+covariance equal to the inverse of the information in the free coordinates.
+The key step is to keep track of **all competing fits**. Consistency of
+one unrestricted estimator alone gives little control over maximizers
+after coordinates are held fixed.
+
+**A reusable sufficient condition.** [FiniteSlice.restrict_within](../../lean/Asymptotics/Confine/Slice.lean)
+starts from a simultaneous positive gap in average log likelihood
+outside a compact set in the regular region. The fitting domain can
+contain singular competitors. On every fixed isometric slice through
+truth, the compact preimage can be enlarged inside the regular region
+to contain a neighborhood of truth. With probability tending to one a
+global maximum exists. Any measurable fit losing $o_P(1)$ in **total**
+log likelihood then satisfies the compact near-fit hypothesis.
+If there is a gap outside every neighborhood, [local strict concavity](../../lean/Asymptotics/Local/StrictConcavity.lean)
+and [its restriction](../../lean/Asymptotics/Held/StrictConcavity.lean)
+give uniqueness with probability tending to one. All probabilities
+here concern a fixed truth.
+
+* **Five Feller–Pareto rows and two extra GB2 rows.** The full GB2
+  confinement bound passes to every coordinate injection. The
+  [physical limits](../../lean/Asymptotics/Families/GB2GlobalSlice.lean)
+  and [uniqueness](../../lean/Asymptotics/Families/GB2GlobalSliceUnique.lean)
+  cover every positive finite free block with minimum held. The
+  [mask table](gb2.md#matching-the-inventory) gives the reporting order.
+* **Three fixed-scale generalized beta rows.** For power $a$, lower
+  shape $p$, upper shape $q$ and known scale $b$, use $W=\\log(b/X)$.
+  With $q\\ne1$, the derivative of its log density at $w>0$ is
+  $d(w)=-ap+(q-1)a/(e^{aw}-1)$. For $d_i=d(w+i)$ the
+  [four-slope identity](../../lean/Asymptotics/Families/GenBetaFixedRecover.lean) is
+
+  $$
+  \\frac{(d_0-d_2)(d_1-d_3)}{(d_0-d_1)(d_2-d_3)}
+      = e^a+2+e^{-a}.
+  $$
+
+  The right side increases strictly for $a>0$. Two slopes then determine
+  $q$ and $p$. When affinities tend to one, take a subsequence with
+  almost everywhere density convergence. Secants bracket the slopes
+  because each candidate derivative is monotone in one direction or
+  the other. Hence [parameter recovery](../../lean/Asymptotics/Families/GenBetaFixedAffinity.lean)
+  gives a gap outside every neighborhood. The [empirical comparison](../../lean/Asymptotics/Families/GenBetaFixedEmpirical.lean)
+  uses log concavity above one. At or below one the density is decreasing,
+  so normalization bounds it by $1/w$. The integrable log upper bound
+  then suffices. Thus the [global fit](../../lean/Asymptotics/Families/GenBetaFixedGlobal.lean)
+  allows trial shapes on either side and at one whenever the upper shape
+  is free. At a true $q=1$ the slopes are constant and only $ap$ is
+  identified in the full model. [Holding the lower shape](../../lean/Asymptotics/Families/GenBetaFixedHeld.lean)
+  restores regularity and gives a separate confinement proof.
+  [Uniqueness](../../lean/Asymptotics/Families/GenBetaFixedUnique.lean)
+  holds with probability tending to one in both regular settings.
+* **Two free beta endpoints.** For a nonempty sample and held shapes
+  above one, [strict concavity in inverse affine coordinates](../../lean/Asymptotics/Families/NSBetaAffine.lean)
+  makes an interior feasible local maximum the unique global maximum.
+  For both shapes above two, [the physical theorem](../../lean/Asymptotics/Families/NSBetaBothPhysical.lean)
+  gives attainment and uniqueness with probability tending to one and
+  the joint limit of exact global fits in lower, upper order. The
+  [finite-sample existence proof](beta.md) remains written.
+
 ## 4. Which fits land exactly on a smooth face?
 
 [ExactSelection](../../lean/Asymptotics/Face/ExactSelection.lean)
@@ -497,5 +558,28 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.GenBetaJointRegularGlobal Asymptotics.Families.GenBetaJointSelection \
   Asymptotics.Families.GenBetaJointSign Asymptotics.Families.GenBetaJointTransfer \
   Asymptotics.Families.GenBetaJointUnique Asymptotics.Families.NSBetaJointRegular
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The regular coordinate build checked 22 changed modules plus three
+regression targets. The audit of all 214 theorem declarations in the
+changed modules, including private helpers, found only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.Slice Asymptotics.Edge.ConcaveGlobal \
+  Asymptotics.Families.BetaEmpirical Asymptotics.Families.GB2GlobalSlice \
+  Asymptotics.Families.GB2GlobalSlicePhysical Asymptotics.Families.GB2GlobalSliceUnique \
+  Asymptotics.Families.GenBetaConditionalHeldLower Asymptotics.Families.GenBetaFixedAffinity \
+  Asymptotics.Families.GenBetaFixedEmpirical Asymptotics.Families.GenBetaFixedEmpiricalBound \
+  Asymptotics.Families.GenBetaFixedGlobal Asymptotics.Families.GenBetaFixedHeld \
+  Asymptotics.Families.GenBetaFixedPhysical Asymptotics.Families.GenBetaFixedRecover \
+  Asymptotics.Families.GenBetaFixedSlope Asymptotics.Families.GenBetaFixedUnique \
+  Asymptotics.Families.NSBetaAffine Asymptotics.Families.NSBetaAffineBasic \
+  Asymptotics.Families.NSBetaBothGlobal Asymptotics.Families.NSBetaBothPhysical \
+  Asymptotics.Held.StrictConcavity Asymptotics.Local.StrictConcavity \
+  Asymptotics.Families.GenBetaJointLimits Asymptotics.Families.GenBetaSuperunitConfine \
+  Asymptotics.Families.GenBetaEndpointGlobal
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
