@@ -959,20 +959,20 @@ sstd,sd+xi,mean+nu,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean
 sstd,xi,mean+nu+sd,interior,law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,snorm [atlas limit 24],law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,two-piece t with 2 degrees of freedom [atlas limit 25],law,coverage.csv,lean,,
-st,all free,alpha+nu+omega+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,all free,alpha+nu+omega+xi,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,written,,
 st,all free,alpha+nu+omega+xi,ht [atlas limit 2],law,coverage.csv,written,,
 st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],law,coverage.csv,written,,
 st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],law,coverage.csv,written,,
 st,all free,alpha+nu+omega+xi,reflected half-normal [atlas limit 5],law,coverage.csv,written,,
-st,alpha,nu+omega+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,alpha,nu+omega+xi,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
 st,alpha+nu,omega+xi,interior,law,coverage.csv,lean,,
 st,alpha+nu+xi,omega,interior,law,coverage.csv,lean,,
-st,alpha+xi,nu+omega,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,alpha+xi,nu+omega,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
 st,nu,alpha+omega+xi,interior,law,coverage.csv,lean,,
 st,nu+xi,alpha+omega,interior,law,coverage.csv,lean,,
-st,omega,alpha+nu+xi,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
-st,xi,alpha+nu+omega,interior,law,gb2.md,lean,,Map for nu>1. At nu=1 use the single active bound theorem.
+st,omega,alpha+nu+xi,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+st,xi,alpha+nu+omega,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
 std,all free,mean+nu+sd,interior,law,coverage.csv,lean,,
 std,all free,mean+nu+sd,norm [atlas limit 5],law,coverage.csv,lean,,
 std,all free,mean+nu+sd,lst [atlas limit 6],law,coverage.csv,lean,,

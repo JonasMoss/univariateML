@@ -191,6 +191,19 @@ apply at the bound itself.
   with positive scale and $\nu>0$. They give the differentiability,
   domination, score CLT and curvature used above, including on every
   coordinate slice.
-* The projected limit and exact selection statement here are written.
-  The [interior limits](../../lean/Asymptotics/Families/SkewStudentLimit.lean)
-  for $\nu>1$ and the ordinary result for any held $\nu>0$ are unchanged.
+* [SkewStudentBound](../../lean/Asymptotics/Families/SkewStudentBound.lean)
+  proves `slice_bound` for any coordinate inclusion retaining $\nu$.
+  The [formal proof](pointwise-tools.md#one-active-bound) uses the gradient
+  at the fitted value. The theorem `slice_nu_selection` reads the decision
+  in the original coordinate. For $\nu>1$, `slice_interior` combines the
+  [interior law](../../lean/Asymptotics/Families/SkewStudentLimit.lean)
+  with global attainment and uniqueness with probability tending to one.
+  The ordinary law for held $\nu>0$ is unchanged.
+
+| Held | Lean inclusion | Index of $\nu$ (zero based) |
+|---|---|---:|
+| None | Identity, also stated as `mle_bound` | 3 |
+| $\alpha$ | `free_alpha` | 2 |
+| $\alpha,\xi$ | `free_alpha_xi` | 1 |
+| $\omega$ | `free_omega` | 2 |
+| $\xi$ | `free_xi` | 2 |

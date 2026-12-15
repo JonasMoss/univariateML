@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 6 | Four existing results plus two held-factor applications of the new joint theorem |
+| `covered` | 11 | Four earlier results, two held-factor fits and five skew Student fits |
 | `assembly` | 12 | Combine ingredients, transport units or construct the required estimator |
 | `estimator` | 4 | Prove the joint law for the full likelihood in place of a deleted-sample fit |
-| `extension` | 24 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 19 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Six rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **710** point to Lean-labelled evidence, **40**
+Eleven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **715** point to Lean-labelled evidence, **35**
 still use a separate global argument and **92** use written evidence.
-The 710 count includes conditional theorems, identified quotients and
+The 715 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -66,7 +66,7 @@ case. A formal proof of almost sure attainment on the relevant samples
 is still needed to remove that hypothesis. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Six direct results
+## Eleven direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -89,21 +89,22 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   [shape-two representation](../../lean/Asymptotics/Families/TukeyPrincipalAlias.lean)
   the radius is half the generating scale. Holding that original
   scale would change the problem.
+* For the five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student)
+  with free $\nu$, the [slice theorems](../../lean/Asymptotics/Families/SkewStudentBound.lean)
+  give global attainment and uniqueness with probability tending to one.
+  The efficient Gaussian limit holds for $\nu>1$. At $\nu=1$, the joint
+  law includes the exact decision to fit $\nu=1$, with limiting probability
+  one half. Zero slant is included at every finite $\nu\ge1$.
 
-## How to tackle the remaining 40
+## How to tackle the remaining 35
 
-**First, a common theorem for one active bound.** The [five skew Student
-fits](gb2.md#a-single-active-bound-and-skew-student) already have a full
-gap and a smooth extension through $\nu=1$. Start with those. Combine a
-global gap on the permitted slice, local curvature on both sides and a
-score CLT. Prove joint convergence of the projected fit and the exact
-selection indicator. A projected Gaussian alone does not determine how
-often a finite-sample optimizer lands exactly on the bound. Reuse
-[half-space projection](../../lean/Asymptotics/Face/Halfspace.lean) and
-[exact selection](../../lean/Asymptotics/Face/ExactSelection.lean).
-Two Fréchet, three GEV and two Tukey rows have analogous active bounds,
-giving **12 candidate rows** in total. Their support and localization
-arguments need separate checks.
+**Bounds with moving support.** Two Fréchet, three GEV and two Tukey
+rows have analogous active bounds. The [projection and sign argument](pointwise-tools.md#one-active-bound)
+can use a gradient expansion on high-probability events. Start with
+[GEV and Fréchet](gev.md#localization-and-exact-bound-selection), which
+share the same support calculation. Establish localization and show
+that the sample stays inside the support throughout the local region
+used for the derivative argument.
 
 **Full-sample contact.** Eight of the 12 assembly rows concern
 [Pareto](pareto.md) or [beta](beta.md) contact. Exact maximization requires
@@ -121,7 +122,7 @@ For Feller–Pareto control the omitted contact term and prove joint
 convergence with the threshold. A nuisance marginal alone cannot give
 independence.
 
-**Other extensions.** The 24 extension rows comprise five skew Student,
+**Other extensions.** The 19 extension rows comprise
 four [Fréchet](frechet.md), eight [GEV](gev.md), one GPD and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
@@ -135,10 +136,11 @@ when shape can move.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows. The targeted build below checks the edited proofs, the GEV
+46 rows with 80 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+checks the five skew Student rows. The earlier targeted build below checks the edited proofs, the GEV
 limit and inference dependencies and the principal results cited for
-the six direct rows. The source check located 77 distinct citations.
-For the nine changed modules, the transitive axiom audit of all 233
+the first six direct rows.
+For those nine changed modules, the transitive axiom audit of all 233
 theorem declarations, including private helpers, found only `propext`,
 `Classical.choice` and `Quot.sound`. The secondary shape-two alias
 identity was inspected in source. The compatible-radius argmax and

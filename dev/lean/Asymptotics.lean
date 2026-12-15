@@ -87,6 +87,10 @@ public import Asymptotics.Face.Likelihood
 public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
+public import Asymptotics.Face.BoundGeometry
+public import Asymptotics.Face.BoundExpansion
+public import Asymptotics.Face.BoundSign
+public import Asymptotics.Face.BoundLaw
 public import Asymptotics.Face.ExactSelection
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
@@ -288,6 +292,7 @@ public import Asymptotics.Families.SkewStudentCDF
 public import Asymptotics.Families.SkewStudentClosure
 public import Asymptotics.Families.SkewStudentConfine
 public import Asymptotics.Families.SkewStudentLimit
+public import Asymptotics.Families.SkewStudentBound
 public import Asymptotics.Families.SkewStudentLocal
 public import Asymptotics.Families.SkewStudentMoments
 public import Asymptotics.Families.SkewStudentRank
@@ -1008,6 +1013,10 @@ public import Asymptotics.Families.NSBetaBothGlobal
 public import Asymptotics.Families.NSBetaBothPhysical
 public import Asymptotics.Held.StrictConcavity
 public import Asymptotics.Local.StrictConcavity
+public import Asymptotics.Local.BoundAttainment
+public import Asymptotics.Local.BoundGradient
+public import Asymptotics.Local.BoundVariational
+public import Asymptotics.Local.OneBound
 public import Asymptotics.Families.NSBetaEndpointGlobal
 public import Asymptotics.Families.ParetoClanEdge
 public import Asymptotics.Families.ParetoClanEdgeFit

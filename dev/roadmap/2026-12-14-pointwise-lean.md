@@ -24,19 +24,19 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 15 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include four existing and two new direct results, 12 requiring combinations
-of existing results, four estimator mismatches and 24 extensions. Of 842 law rows,
-710 now point directly to Lean-labelled evidence, 40 retain separate
-global arguments and 92 have written evidence. The original direct rows
-retain their stated hypotheses. The audit also exposed a vacuous
-one-observation premise in the GEV exact-fit theorems, now repaired.
+include 11 direct results, 12 requiring combinations of existing results,
+four estimator mismatches and 19 extensions. Of 842 law rows, 715 now
+point directly to Lean-labelled evidence, 35 retain separate global
+arguments and 92 have written evidence. The original direct rows retain
+their stated hypotheses. The audit also exposed a vacuous one-observation
+premise in the GEV exact-fit theorems, now repaired.
 
-**Next common proof.** Start with [skew Student at one degree of freedom](../research/asymptotics-coverage/gb2.md#a-single-active-bound-and-skew-student).
-Use a simultaneous likelihood gap over the allowed slice and smooth
-local information across the bound. Prove both the projected estimator
-law and the probability of selecting the bound exactly. Then check the
-support and localization hypotheses for the seven analogous Fréchet,
-GEV and Tukey rows.
+**One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
+now yields the joint law of the fit and the exact selection indicator
+for all five [skew Student fits with free degrees of freedom](../research/asymptotics-coverage/gb2.md#a-single-active-bound-and-skew-student).
+The next shared argument is localization on a region where the sample
+stays within the moving support for GEV and Fréchet. Those five rows
+and two Tukey rows require further proofs.
 
 ## What the counts say
 

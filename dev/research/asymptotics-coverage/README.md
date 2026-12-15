@@ -44,10 +44,11 @@ The current verdict takes precedence over historical predictions.
 The 122 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
 The [audit of 46 qualified laws](qualifications.md) identifies four
-existing direct results and two new proofs for generalized beta with
-one factor held. There are 12 combinations of earlier ingredients, four
-estimator mismatches and 24 domain extensions left. Among the 842 law rows,
-710 now point directly to Lean-labelled evidence, 40 still require a
+existing direct results, two proofs for generalized beta with one factor
+held and five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student).
+There are 12 combinations of earlier ingredients, four
+estimator mismatches and 19 domain extensions left. Among the 842 law rows,
+715 now point directly to Lean-labelled evidence, 35 still require a
 separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
@@ -382,7 +383,9 @@ collapse of the scale and upper shape when both are free.
   are both fitted. Both notes also treat fixed shapes beyond the free range.
 * The [active-bound restriction](gb2.md#a-single-active-bound-and-skew-student)
   covers finite skew-t truth at one degree of freedom, including zero
-  slant. The shape is projected only if fitted.
+  slant. The [Lean proof](../../lean/Asymptotics/Families/SkewStudentBound.lean)
+  gives joint convergence of the fit and the indicator of selecting
+  $\nu=1$ exactly when $\nu$ is fitted. Selection probability tends to $1/2$.
 
 The [probability-law audit](../law-closure/README.md) found further
 compatible truths, including the [Lévy and Poisson–Lévy laws](../law-closure/levy.md).

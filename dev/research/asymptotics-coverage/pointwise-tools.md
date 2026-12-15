@@ -419,6 +419,60 @@ Each application still needs localization, a gradient expansion and
 the score limit. The signed scale-held NIG coordinate falls outside
 the one-sided argument.
 
+### One active bound
+
+[LocalLikelihood.global_bound_limit](../../lean/Asymptotics/Local/OneBound.lean)
+starts with a convex fitting set that agrees near the fixed truth $t$ with
+$\{u:v^\top(u-t)\ge0\}$, $v\ne0$. It requires a smooth ambient likelihood
+with measurable data sections, the local Hessian envelope, centered score
+with positive definite covariance $J$, mean Hessian $-J$, and a simultaneous
+positive likelihood gap outside every fixed ball on the fitted set.
+[Attainment](../../lean/Asymptotics/Local/BoundAttainment.lean) gives a
+measurable sequence of global fits with vanishing failure probability,
+uniqueness with probability tending to one and consistency for every such
+sequence. Given consistency and exact maximization with high probability,
+`bound_limit` needs only the local geometry and likelihood assumptions.
+
+Write $x_n=\sqrt n(\hat t_n-t)$, $Z_n=J^{-1}\nabla L_n(t)/\sqrt n$
+for the total log likelihood $L_n$, and $w=J^{-1}v$. Define
+$$
+ \Pi(b)=b+\frac{(-v^\top b)_+}{v^\top w}w.
+$$
+For $Z\sim N(0,J^{-1})$ the conclusion is
+$$
+ \left(x_n,\mathbf 1_{\{v^\top(\hat t_n-t)=0\}}\right)
+ \Rightarrow
+ \left(\Pi(Z),\mathbf 1_{\{v^\top Z\le0\}}\right).
+$$
+The correction can move all fitted coordinates, including nuisance
+coordinates correlated with the constrained one.
+
+The [gradient estimate](../../lean/Asymptotics/Local/BoundGradient.lean)
+writes the normalized fitted score as $J(Z_n-x_n)+r_n$ with
+$\|r_n\|\le\epsilon\|x_n\|$ with high probability for each $\epsilon>0$.
+The [variational inequality](../../lean/Asymptotics/Local/BoundVariational.lean)
+and [projection identity](../../lean/Asymptotics/Face/BoundGeometry.lean)
+then give $x_n=\Pi(Z_n+J^{-1}r_n)$ exactly on that event.
+[Lipschitz continuity](../../lean/Asymptotics/Face/BoundExpansion.lean)
+lets us absorb the small multiple of $\|x_n\|$ into the left side,
+giving tightness and $r_n=o_P(1)$. The decision can change only close
+to a Gaussian tie. This yields the [selection probability](../../lean/Asymptotics/Face/BoundSign.lean)
+$1/2$ in the limit and the [joint law](../../lean/Asymptotics/Face/BoundLaw.lean).
+The [skew Student application](gb2.md#a-single-active-bound-and-skew-student)
+uses the free-coordinate information in both the covariance and projection.
+
+The nine targets below passed Lean. The transitive axiom check of 48
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.BoundGeometry Asymptotics.Face.BoundExpansion \
+  Asymptotics.Face.BoundSign Asymptotics.Face.BoundLaw \
+  Asymptotics.Local.BoundGradient Asymptotics.Local.BoundVariational \
+  Asymptotics.Local.BoundAttainment Asymptotics.Local.OneBound \
+  Asymptotics.Families.SkewStudentBound
+```
+
 ## 5. Changing feasible sets and ordered arrivals
 
 [MovingArgmax](../../lean/Asymptotics/Basic/MovingArgmax.lean) allows

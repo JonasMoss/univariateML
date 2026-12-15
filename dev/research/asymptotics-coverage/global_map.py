@@ -114,7 +114,7 @@ def classify(x):
     if f == "frechet" and "mu" in free and p == "interior":
         return "law", "frechet.md", "See the extension for held shapes and the active lower bound."
     if f == "st" and "nu" in free and p == "interior":
-        return "law", "gb2.md", "Map for nu>1. At nu=1 use the single active bound theorem."
+        return "law", "", "Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1."
     if f == "bnbinom" and p == "pois [atlas limit 3]":
         return "law", "", "The Poisson rate is zero. Exact atom."
     if f == "cmp" and h == "lambda" and p.startswith("nu=0"):

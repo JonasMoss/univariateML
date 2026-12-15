@@ -24,6 +24,14 @@ limit theorems now start at sample size two. See the
 [scope audit](../../research/asymptotics-coverage/qualifications.md)
 for the one-observation obstruction and the remaining assumptions.
 
+For a smooth likelihood with one active linear constraint,
+[OneBound](Local/OneBound.lean) gives the projected Gaussian fit jointly
+with the exact selection indicator. Use `LocalLikelihood.bound_limit`
+given consistency, or `global_bound_limit` for a convex restriction
+with an exterior gap. [SkewStudentBound](Families/SkewStudentBound.lean)
+applies it to every coordinate slice with free degrees of freedom at
+$\nu=1$. See the [proof and build targets](../../research/asymptotics-coverage/pointwise-tools.md#one-active-bound).
+
 A single `ExteriorGap` event compares all exterior trials to inside
 trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
 or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.
