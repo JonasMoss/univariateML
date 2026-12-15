@@ -473,6 +473,80 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.SkewStudentBound
 ```
 
+### One bound with moving support
+
+At fixed Fréchet truth $(\lambda,\mu,\sigma)$ with $\lambda\ge1$,
+[clearance](../../lean/Asymptotics/Families/FrechetClearance.lean)
+holds with probability tending to one. Each observation lies above
+$\mu+\sigma(2\log(n+1))^{-1/\lambda}$ except with probability
+$(n+1)^{-2}$ for $n\ge1$. The window $\rho_n=(n+1)^{-1/4}$ is small
+compared with this clearance and large compared with $n^{-1/2}$.
+
+The [window comparison](../../lean/Asymptotics/Families/FrechetBoundWindow.lean)
+uses these two facts together. On a fixed ball the smooth upper log
+likelihood $F$ is [strictly concave](../../lean/Asymptotics/Families/FrechetBoundConcavity.lean)
+and dominates the extended log likelihood $L$ on permitted trials.
+On the smaller ball $F=L$ exactly. The outer likelihood gap puts
+every trial matching truth in the fixed ball.
+
+[Face.majorant_bound](../../lean/Asymptotics/Face/BoundMajorant.lean)
+compares the maximizers of $F$ on the fixed ball and its feasible part.
+The [relative quadratic comparison](../../lean/Asymptotics/Face/BoundComparison.lean)
+puts each within $\delta$ times the norm of its quadratic optimizer
+on the root-$n$ scale. Both optimizers therefore fit inside the smaller
+ball with high probability. The constrained one is the unique global
+maximizer of $L$. The other one [decides exact contact](../../lean/Asymptotics/Face/BoundContact.lean)
+by its sign. [Probability bounds](../../lean/Asymptotics/Face/BoundProbability.lean)
+and [the joint limit theorem](../../lean/Asymptotics/Local/OneBound.lean)
+complete the transfer. This argument never differentiates $L$ at an
+infeasible observation.
+
+[Isometric slices](../../lean/Asymptotics/Families/FrechetBoundLimit.lean)
+pull the normal back to $A^\top e_\lambda$. If this vector is zero,
+shape is fixed and the free coordinates have the ordinary Gaussian law.
+Otherwise the joint law has a projected Gaussian and a selection
+indicator. The [Fréchet coordinate statements](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
+cover all free and scale held.
+
+For positive GEV shape, the reporting map is
+$(\mu+\sigma,\sigma/\lambda,1/\lambda)$ in the above Fréchet
+coordinates. The existing convention evaluates the GEV log likelihood
+on reflected observations. A held GEV location or scale gives an
+affine plane in the Fréchet chart. At $\lambda=1$, the reported shape
+derivative is $-d\lambda$, so exact lower-bound selection becomes
+exact upper-bound selection. The [reporting theorem](../../lean/Asymptotics/Face/BoundReport.lean)
+preserves the decision while mapping the displacement by the derivative.
+The [GEV transfer](../../lean/Asymptotics/Families/GEVPositiveBound.lean)
+and [coordinate laws](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
+retain the entire fitted shape interval $[-1,1]$ in the maximization.
+
+[Measurable selection](../../lean/Asymptotics/Families/FrechetBoundSelection.lean)
+uses a compact piece through the fixed truth. This proves existence
+of measurable exact fitting sequences with vanishing failure probability.
+The piece may depend on truth. These results are pointwise and supply
+neither a numerical search routine nor uniform coverage near the bound.
+
+The 25 Lean targets below include 18 changed modules and seven related
+estimator results. The transitive axiom audit of 145 theorem declarations
+in the changed modules found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.BoundComparison Asymptotics.Face.BoundContact \
+  Asymptotics.Face.BoundMajorant Asymptotics.Face.BoundProbability \
+  Asymptotics.Face.BoundReport Asymptotics.Families.FrechetBoundConcavity \
+  Asymptotics.Families.FrechetBoundLaw Asymptotics.Families.FrechetBoundLimit \
+  Asymptotics.Families.FrechetBoundSelection Asymptotics.Families.FrechetBoundWindow \
+  Asymptotics.Families.FrechetMajorantExpansion Asymptotics.Families.FrechetMajorantVector \
+  Asymptotics.Families.GEVBoundLaw Asymptotics.Families.GEVNegativeBoundSelection \
+  Asymptotics.Families.GEVPositiveBound Asymptotics.Families.GEVPositiveUnique \
+  Asymptotics.Families.GEVSeamBoundSelection Asymptotics.Local.OneBound \
+  Asymptotics.Families.SkewStudentBound Asymptotics.Families.GEVPositiveNear \
+  Asymptotics.Families.GEVPositiveHeld Asymptotics.Families.GEVNegativeLimit \
+  Asymptotics.Families.GEVNegativeHeldReported Asymptotics.Families.GEVSeamReported \
+  Asymptotics.Families.FrechetLimit
+```
+
 ## 5. Changing feasible sets and ordered arrivals
 
 [MovingArgmax](../../lean/Asymptotics/Basic/MovingArgmax.lean) allows

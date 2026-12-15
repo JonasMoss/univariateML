@@ -91,6 +91,11 @@ public import Asymptotics.Face.BoundGeometry
 public import Asymptotics.Face.BoundExpansion
 public import Asymptotics.Face.BoundSign
 public import Asymptotics.Face.BoundLaw
+public import Asymptotics.Face.BoundProbability
+public import Asymptotics.Face.BoundComparison
+public import Asymptotics.Face.BoundContact
+public import Asymptotics.Face.BoundMajorant
+public import Asymptotics.Face.BoundReport
 public import Asymptotics.Face.ExactSelection
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
@@ -308,6 +313,11 @@ public import Asymptotics.Families.FrechetMajorantVector
 public import Asymptotics.Families.FrechetMajorantExpansion
 public import Asymptotics.Families.FrechetMajorantComparison
 public import Asymptotics.Families.FrechetLimit
+public import Asymptotics.Families.FrechetBoundConcavity
+public import Asymptotics.Families.FrechetBoundWindow
+public import Asymptotics.Families.FrechetBoundSelection
+public import Asymptotics.Families.FrechetBoundLimit
+public import Asymptotics.Families.FrechetBoundLaw
 public import Asymptotics.Families.GEVRegularConfine
 public import Asymptotics.Families.GEVUniversalConfine
 public import Asymptotics.Families.GEVPositiveLimit
@@ -1448,9 +1458,13 @@ public import Asymptotics.Families.ExpWeibullLogConcave
 public import Asymptotics.Families.ExpWeibullStripConfine
 public import Asymptotics.Families.GEVNegativeHeld
 public import Asymptotics.Families.GEVNegativeHeldReported
+public import Asymptotics.Families.GEVNegativeBoundSelection
 public import Asymptotics.Families.GEVNegativeSliceConsistency
 public import Asymptotics.Families.GEVNegativeSliceTransfer
 public import Asymptotics.Families.GEVPositiveHeld
+public import Asymptotics.Families.GEVPositiveBound
+public import Asymptotics.Families.GEVBoundLaw
+public import Asymptotics.Families.GEVPositiveUnique
 public import Asymptotics.Families.GEVPositiveSliceConsistency
 public import Asymptotics.Families.GEVPositiveSliceTransfer
 public import Asymptotics.Families.GEVSliceGeometry
@@ -1507,6 +1521,7 @@ public import Asymptotics.Families.GEVSeamHessian
 public import Asymptotics.Families.GEVSeamInformation
 public import Asymptotics.Families.GEVSeamMajorant
 public import Asymptotics.Families.GEVSeamReported
+public import Asymptotics.Families.GEVSeamBoundSelection
 public import Asymptotics.Families.GEVSeamSlopeBounds
 public import Asymptotics.Families.GEVSeamTruthAlgebra
 public import Asymptotics.Families.GEVSeamVector

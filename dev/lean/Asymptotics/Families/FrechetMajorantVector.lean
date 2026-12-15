@@ -6,6 +6,17 @@ public import Asymptotics.Local.MovingSupport
 
 set_option linter.style.header false
 
+/-!
+# Fréchet majorant curvature up to the fitted shape bound
+
+## Deviations
+
+The ambient neighborhood allows every positive shape and scale. Only
+the majorant is extended there. The truth still satisfies the fitted
+constraint, and the majorant need not dominate the true criterion
+outside the fitted domain.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -21,6 +32,16 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
 @[expose] def vectorDomain : Set V := {p | 1≤p 0 ∧ 0<p 2}
 
 @[expose] def vectorInterior : Set V := {p | 1<p 0 ∧ 0<p 2}
+
+/-- The open shape and scale domain of the smooth majorant. -/
+@[expose] def vectorAmbient : Set V := {p | 0 < p 0 ∧ 0 < p 2}
+
+theorem vectorDomain_subset_ambient : vectorDomain ⊆ vectorAmbient :=
+  fun _ h ↦ ⟨zero_lt_one.trans_le h.1, h.2⟩
+
+theorem vectorAmbient_open : IsOpen vectorAmbient :=
+  (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).inter
+    (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 2))
 
 theorem physicalV_mem {p : V} : physicalV p ∈ fitDomain ↔ p∈vectorDomain := Iff.rfl
 
@@ -103,15 +124,15 @@ theorem measurable_VH {p : V} (hp : p∈vectorDomain) (q h : V) :
   rw [he]
   exact hf.ite measurableSet_Ioi measurable_const
 
-theorem VH_continuousOn {p : V} (hp : p∈vectorDomain) (x : ℝ) :
+theorem VH_continuousOn_ambient {p : V} (hp : p∈vectorDomain) (x : ℝ) :
     ContinuousOn (fun v : V × V ↦ VH p x v.1 v.2)
-      (vectorInterior ×ˢ (univ : Set V)) := by
+      (vectorAmbient ×ˢ (univ : Set V)) := by
   by_cases hx : p 1<x
   · intro v hv
     let P := physicalV p
     let c := cutoff P x
     have hc : 0<c := cutoff_pos (physicalV_mem.mpr hp) hx
-    have hshape : 0<v.1 0 := zero_lt_one.trans hv.1.1
+    have hshape : 0<v.1 0 := hv.1.1
     have hscale : 0<v.1 2 := hv.1.2
     have hgap : 0<majorantGap P x (physicalV v.1) := smoothGap_pos hc _
     let gap (w : V × V) := majorantGap P x (physicalV w.1)
@@ -172,41 +193,40 @@ theorem VH_mean {p : V} (hp : p∈vectorDomain) (h : V) :
 
 /-- A common compact-ball envelope in unit directions, with room for
 the scale inequality needed by the upper comparison. -/
-theorem VH_local_envelope {p : V} (hp : p∈vectorInterior) :
-    ∃ ρ>0, Metric.closedBall p ρ ⊆ vectorInterior ∧
+theorem VH_ambient_envelope {p : V} (hp : p ∈ vectorDomain) :
+    ∃ ρ>0, Metric.closedBall p ρ ⊆ vectorAmbient ∧
       (∀ q∈Metric.closedBall p ρ, p 2/2≤q 2) ∧
       ∃ E : ℝ→ℝ, Integrable E (law (physicalV p)) ∧
       ∀ᵐ x ∂law (physicalV p), ∀ q∈Metric.closedBall p ρ, ∀ h : V, ‖h‖≤1 →
         ‖VH p x q h‖≤E x := by
-  have hk : 1<p 0 := hp.1
+  have hk : 1 ≤ p 0 := hp.1
   have hs : 0<p 2 := hp.2
-  let ρ := min (1/2:ℝ) (min ((p 0-1)/2) (p 2/2))
-  let m := min 1 (p 2/2)
+  let ρ := min (1/2:ℝ) ((p 2/2))
+  let m := ρ
   let M := max (p 0) (p 2)+1
-  have hρ : 0<ρ := lt_min (by norm_num) (lt_min (by linarith) (by positivity))
-  have hm : 0<m := lt_min one_pos (by positivity)
+  have hρ : 0<ρ := lt_min (by norm_num) (by positivity)
+  have hm : 0<m := hρ
   have hM : m≤M := by
-    have h0 : m≤1 := min_le_left _ _
+    have h0 : m ≤ 1/2 := min_le_left _ _
     have h1 : p 0≤max (p 0) (p 2) := le_max_left _ _
     dsimp [M]
     linarith
   have hbox (q : V) (hq : q∈Metric.closedBall p ρ) :
-      q∈vectorInterior ∧ p 2/2≤q 2 ∧ |q 1-p 1|≤1 ∧ m≤q 0 ∧ q 0≤M ∧ m≤q 2 ∧ q 2≤M := by
+      q∈vectorAmbient ∧ p 2/2≤q 2 ∧ |q 1-p 1|≤1 ∧ m≤q 0 ∧ q 0≤M ∧ m≤q 2 ∧ q 2≤M := by
     have hb (i : Fin 3) : |q i-p i|≤ρ :=
       (PiLp.norm_apply_le (q-p) i).trans (Metric.mem_closedBall.mp hq)
     have h0 := abs_le.mp (hb 0)
     have h1 := abs_le.mp (hb 1)
     have h2 := abs_le.mp (hb 2)
-    have hr0 : ρ≤(p 0-1)/2 := (min_le_right _ _).trans (min_le_left _ _)
-    have hr2 : ρ≤p 2/2 := (min_le_right _ _).trans (min_le_right _ _)
+    have hr2 : ρ ≤ p 2/2 := min_le_right _ _
     have hr1 : ρ≤1/2 := min_le_left _ _
-    have hm0 : m≤1 := min_le_left _ _
+    have hm0 : m ≤ 1/2 := min_le_left _ _
     have hm2 : m≤p 2/2 := min_le_right _ _
     have hM0 : p 0+1≤M := add_le_add_left (le_max_left _ _) 1
     have hM2 : p 2+1≤M := add_le_add_left (le_max_right _ _) 1
     refine ⟨⟨by linarith [h0.1],by linarith [h2.1]⟩,by linarith [h2.1],(hb 1).trans (by linarith),
       by linarith [h0.1],by linarith [h0.2],by linarith [h2.1],by linarith [h2.2]⟩
-  obtain ⟨E,hi,hE⟩ := majorantHessian_envelope (physicalV_mem.mpr (vectorInterior_subset hp)) hm hM zero_le_one
+  obtain ⟨E,hi,hE⟩ := majorantHessian_envelope (physicalV_mem.mpr hp) hm hM zero_le_one
   refine ⟨ρ,hρ,fun q hq ↦ (hbox q hq).1,fun q hq ↦ (hbox q hq).2.1,E,hi,?_⟩
   filter_upwards [hE,ae_above_threshold (physicalV p)] with x hx hx'
   intro q hq h hh
@@ -217,25 +237,25 @@ theorem VH_local_envelope {p : V} (hp : p∈vectorInterior) :
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem vector_curvature_lln {p : V} (hp : p ∈ vectorInterior)
+theorem vector_curvature_ambient {p : V} (hp : p ∈ vectorDomain)
     (s : IIDSample P (law (physicalV p))) {ε : ℝ} (hε : 0<ε) :
-    ∃ r>0, Metric.closedBall p r ⊆ vectorInterior ∧
+    ∃ r>0, Metric.closedBall p r ⊆ vectorAmbient ∧
       (∀ q∈Metric.closedBall p r, p 2/2≤q 2) ∧
       ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
       ∀ n w, w∈G n → 0<n ∧ ∀ q∈Metric.closedBall p r, ∀ h : V,
         |empiricalMean s (fun k ↦ VH p k q h) n w +
           ⟪op (information (p 0) (p 2)) h,h⟫_ℝ| ≤ ε*‖h‖^2 := by
-  let := law_probability (physicalV_mem.mpr (vectorInterior_subset hp))
-  obtain ⟨ρ,hρ,hKD,hscale,E,hi,hbound⟩ := VH_local_envelope hp
+  let := law_probability (physicalV_mem.mpr hp)
+  obtain ⟨ρ,hρ,hKD,hscale,E,hi,hbound⟩ := VH_ambient_envelope hp
   let K := Metric.closedBall p ρ
   let S := K ×ˢ Metric.closedBall (0:V) 1
   have hS : IsCompact S := (isCompact_closedBall _ _).prod (isCompact_closedBall _ _)
   let : CompactSpace S := isCompact_iff_compactSpace.mp hS
   let : Nonempty S := ⟨⟨(p,0),⟨Metric.mem_closedBall_self hρ.le,Metric.mem_closedBall_self zero_le_one⟩⟩⟩
   let f (k : ℝ) (v : S) := VH p k v.1.1 v.1.2
-  have hSD : S ⊆ vectorInterior ×ˢ (univ : Set V) := fun _ hv ↦ ⟨hKD hv.1,mem_univ _⟩
-  have hfc : ∀ k, Continuous (f k) := fun k ↦ ((VH_continuousOn (vectorInterior_subset hp) k).mono hSD).domRestrict
-  have hfm : ∀ v, Measurable (fun k ↦ f k v) := fun v ↦ measurable_VH (vectorInterior_subset hp) v.1.1 v.1.2
+  have hSD : S ⊆ vectorAmbient ×ˢ (univ : Set V) := fun _ hv ↦ ⟨hKD hv.1,mem_univ _⟩
+  have hfc : ∀ k, Continuous (f k) := fun k ↦ ((VH_continuousOn_ambient hp k).mono hSD).domRestrict
+  have hfm : ∀ v, Measurable (fun k ↦ f k v) := fun v ↦ measurable_VH hp v.1.1 v.1.2
   have hb : ∀ᵐ k ∂law (physicalV p), ∀ v : S, ‖f k v‖≤E k := by
     filter_upwards [hbound] with x hx
     intro v
@@ -294,7 +314,7 @@ theorem vector_curvature_lln {p : V} (hp : p ∈ vectorInterior)
         rw [Prod.dist_eq,dist_self,max_eq_left (dist_nonneg)]
         exact (Metric.mem_closedBall.mp hq).trans_lt ((min_le_right _ _).trans_lt (by linarith))
       have hm' := hclose hd'
-      have hM : M v₀ = -⟪op (information (p 0) (p 2)) u,u⟫_ℝ := VH_mean (vectorInterior_subset hp) u
+      have hM : M v₀ = -⟪op (information (p 0) (p 2)) u,u⟫_ℝ := VH_mean hp u
       have hD := ContinuousMap.norm_coe_le_norm (D n w) v
       rw [heval] at hD
       change |empiricalMean s (fun k ↦ VH p k q u) n w-M v|≤‖D n w‖ at hD
@@ -333,6 +353,45 @@ theorem vector_curvature_lln {p : V} (hp : p ∈ vectorInterior)
         ring
       rw [hmean,hi,← mul_add,abs_mul,abs_of_nonneg (sq_nonneg _)]
       nlinarith [mul_le_mul_of_nonneg_left hb' (sq_nonneg ‖h‖)]
+
+theorem VH_continuousOn {p : V} (hp : p∈vectorDomain) (x : ℝ) :
+    ContinuousOn (fun v : V × V ↦ VH p x v.1 v.2)
+      (vectorInterior ×ˢ (univ : Set V)) :=
+  (VH_continuousOn_ambient hp x).mono
+    (fun _ h ↦ ⟨vectorDomain_subset_ambient (vectorInterior_subset h.1), h.2⟩)
+
+private theorem shrink_interior {p : V} (hp : p ∈ vectorInterior) {r : ℝ} (hr : 0 < r) :
+    ∃ δ > 0, Metric.closedBall p δ ⊆ vectorInterior ∧
+      Metric.closedBall p δ ⊆ Metric.closedBall p r := by
+  obtain ⟨a, ha, hs⟩ := Metric.mem_nhds_iff.mp (vectorInterior_open.mem_nhds hp)
+  refine ⟨min (a / 2) r, lt_min (half_pos ha) hr, ?_, Metric.closedBall_subset_closedBall
+    (min_le_right _ _)⟩
+  exact (Metric.closedBall_subset_ball ((min_le_left _ _).trans_lt (half_lt_self ha))).trans hs
+
+theorem VH_local_envelope {p : V} (hp : p∈vectorInterior) :
+    ∃ ρ>0, Metric.closedBall p ρ ⊆ vectorInterior ∧
+      (∀ q∈Metric.closedBall p ρ, p 2/2≤q 2) ∧
+      ∃ E : ℝ→ℝ, Integrable E (law (physicalV p)) ∧
+      ∀ᵐ x ∂law (physicalV p), ∀ q∈Metric.closedBall p ρ, ∀ h : V, ‖h‖≤1 →
+        ‖VH p x q h‖≤E x := by
+  obtain ⟨r, hr, _, hscale, E, hi, hb⟩ := VH_ambient_envelope (vectorInterior_subset hp)
+  obtain ⟨δ, hδ, hsub, hle⟩ := shrink_interior hp hr
+  exact ⟨δ, hδ, hsub, fun q hq ↦ hscale q (hle hq), E, hi,
+    hb.mono fun _ hx q hq ↦ hx q (hle hq)⟩
+
+theorem vector_curvature_lln {p : V} (hp : p ∈ vectorInterior)
+    (s : IIDSample P (law (physicalV p))) {ε : ℝ} (hε : 0<ε) :
+    ∃ r>0, Metric.closedBall p r ⊆ vectorInterior ∧
+      (∀ q∈Metric.closedBall p r, p 2/2≤q 2) ∧
+      ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+      ∀ n w, w∈G n → 0<n ∧ ∀ q∈Metric.closedBall p r, ∀ h : V,
+        |empiricalMean s (fun k ↦ VH p k q h) n w +
+          ⟪op (information (p 0) (p 2)) h,h⟫_ℝ| ≤ ε*‖h‖^2 := by
+  obtain ⟨r, hr, _, hscale, G, hG, hb⟩ :=
+    vector_curvature_ambient (vectorInterior_subset hp) s hε
+  obtain ⟨δ, hδ, hsub, hle⟩ := shrink_interior hp hr
+  exact ⟨δ, hδ, hsub, fun q hq ↦ hscale q (hle hq), G, hG,
+    fun n w hw ↦ ⟨(hb n w hw).1, fun q hq ↦ (hb n w hw).2 q (hle hq)⟩⟩
 
 end Asymptotics.Frechet
 

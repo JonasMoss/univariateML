@@ -15,6 +15,19 @@ for $-1<\xi\le-1/2$ assume an exact fit almost surely at each sample
 size from two onwards. The argument for eventual attainment below does
 not by itself discharge that assumption.
 
+For $-1/2<\xi\le1$ the Lean results now supply measurable fitting
+sequences that maximize with probability tending to one, via the
+[negative](../../lean/Asymptotics/Families/GEVNegativeBoundSelection.lean),
+[Gumbel](../../lean/Asymptotics/Families/GEVSeamBoundSelection.lean) and
+[positive](../../lean/Asymptotics/Families/FrechetBoundSelection.lean)
+representations. For $0<\xi\le1$ the
+[uniqueness theorem](../../lean/Asymptotics/Families/GEVPositiveUnique.lean)
+uses the simultaneous gap against nonpositive shapes. At $\xi=1$ the
+[reported joint law](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
+applies to the all-free, location-held and scale-held fits. The formal
+expression uses the derivative of the reporting map applied to the
+Fréchet projection. The fixed-shape law at and above one remains written.
+
 ## Global attainment and consistency
 
 The following argument expands the compactness proof in the

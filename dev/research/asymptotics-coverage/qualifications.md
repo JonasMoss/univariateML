@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 11 | Four earlier results, two held-factor fits and five skew Student fits |
+| `covered` | 16 | Six earlier results, five skew Student, two Fréchet and three GEV fits |
 | `assembly` | 12 | Combine ingredients, transport units or construct the required estimator |
 | `estimator` | 4 | Prove the joint law for the full likelihood in place of a deleted-sample fit |
-| `extension` | 19 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 14 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Eleven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **715** point to Lean-labelled evidence, **35**
+Sixteen rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **720** point to Lean-labelled evidence, **30**
 still use a separate global argument and **92** use written evidence.
-The 715 count includes conditional theorems, identified quotients and
+The 720 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -66,7 +66,7 @@ case. A formal proof of almost sure attainment on the relevant samples
 is still needed to remove that hypothesis. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Eleven direct results
+## Sixteen direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -95,16 +95,26 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   The efficient Gaussian limit holds for $\nu>1$. At $\nu=1$, the joint
   law includes the exact decision to fit $\nu=1$, with limiting probability
   one half. Zero slant is included at every finite $\nu\ge1$.
+* The [Fréchet law](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
+  covers the all-free and scale-held fits when shape and threshold are
+  free. The [GEV law](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
+  covers all free, location held or scale held. In these five cases
+  global fits exist with probability tending to one across the regular
+  range. At shape one the joint law includes the exact bound decision,
+  with limiting probability $1/2$. Uniqueness holds with probability
+  tending to one for the two Fréchet fits and the three positive-shape
+  GEV fits. The formal GEV limit uses the Jacobian image of the
+  Fréchet projection in the relevant plane.
 
-## How to tackle the remaining 35
+## How to tackle the remaining 30
 
-**Bounds with moving support.** Two Fréchet, three GEV and two Tukey
-rows have analogous active bounds. The [projection and sign argument](pointwise-tools.md#one-active-bound)
-can use a gradient expansion on high-probability events. Start with
-[GEV and Fréchet](gev.md#localization-and-exact-bound-selection), which
-share the same support calculation. Establish localization and show
-that the sample stays inside the support throughout the local region
-used for the derivative argument.
+**Held shapes.** With Fréchet shape fixed at one, the plane has zero
+normal and the ordinary Gaussian law holds. The remaining two Fréchet
+rows include smaller held shapes. The GEV held-shape row still needs
+the corresponding Gaussian law at and above one. A shared extension
+would work directly on the fixed-shape slice, where the location and
+scale still move the support. The full free-shape exterior gap only
+covers the fitted range.
 
 **Full-sample contact.** Eight of the 12 assembly rows concern
 [Pareto](pareto.md) or [beta](beta.md) contact. Exact maximization requires
@@ -122,8 +132,8 @@ For Feller–Pareto control the omitted contact term and prove joint
 convergence with the threshold. A nuisance marginal alone cannot give
 independence.
 
-**Other extensions.** The 19 extension rows comprise
-four [Fréchet](frechet.md), eight [GEV](gev.md), one GPD and six
+**Other extensions.** The 14 extension rows comprise
+two [Fréchet](frechet.md), five [GEV](gev.md), one GPD and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
@@ -136,8 +146,10 @@ when shape can move.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 80 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
-checks the five skew Student rows. The earlier targeted build below checks the edited proofs, the GEV
+46 rows with 98 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
+checks the five Fréchet and GEV rows. The earlier targeted build below
+checks the edited proofs, the GEV
 limit and inference dependencies and the principal results cited for
 the first six direct rows.
 For those nine changed modules, the transitive axiom audit of all 233

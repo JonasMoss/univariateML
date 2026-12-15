@@ -32,6 +32,12 @@ with an exterior gap. [SkewStudentBound](Families/SkewStudentBound.lean)
 applies it to every coordinate slice with free degrees of freedom at
 $\nu=1$. See the [proof and build targets](../../research/asymptotics-coverage/pointwise-tools.md#one-active-bound).
 
+For a moving support, [BoundMajorant](Face/BoundMajorant.lean)
+allows a smooth upper likelihood agreeing with the exact criterion
+on a shrinking ball. [FrechetBoundLaw](Families/FrechetBoundLaw.lean)
+and [GEVBoundLaw](Families/GEVBoundLaw.lean) use this to prove joint
+limits and exact shape selection. See the [comparison and target list](../../research/asymptotics-coverage/pointwise-tools.md#one-bound-with-moving-support).
+
 A single `ExteriorGap` event compares all exterior trials to inside
 trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
 or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.

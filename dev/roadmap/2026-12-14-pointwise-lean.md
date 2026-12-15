@@ -24,9 +24,9 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 15 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 11 direct results, 12 requiring combinations of existing results,
-four estimator mismatches and 19 extensions. Of 842 law rows, 715 now
-point directly to Lean-labelled evidence, 35 retain separate global
+include 16 direct results, 12 requiring combinations of existing results,
+four estimator mismatches and 14 extensions. Of 842 law rows, 720 now
+point directly to Lean-labelled evidence, 30 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -34,9 +34,15 @@ premise in the GEV exact-fit theorems, now repaired.
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
 for all five [skew Student fits with free degrees of freedom](../research/asymptotics-coverage/gb2.md#a-single-active-bound-and-skew-student).
-The next shared argument is localization on a region where the sample
-stays within the moving support for GEV and Fréchet. Those five rows
-and two Tukey rows require further proofs.
+The [moving-support comparison](../research/asymptotics-coverage/pointwise-tools.md#one-bound-with-moving-support)
+covers the same decision at shape one in two Fréchet and three GEV
+fits. The two analogous Tukey rows still need a bound argument and
+a wider range of regular truths.
+
+**Next shared question.** Can we prove the global gap and curvature
+for an arbitrary fixed positive Fréchet shape? This would address two
+held-shape Fréchet rows and, through the positive GEV coordinate map,
+the regular GEV row with shape held at or above one.
 
 ## What the counts say
 

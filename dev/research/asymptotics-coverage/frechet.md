@@ -29,6 +29,18 @@ This covers all seven finite interior masks in the map, with the
 one-sided law also given at the active end of the two free-shape,
 free-threshold masks. Gumbel truth is a separate row.
 
+## Lean scope for moving thresholds
+
+[Global selection](../../lean/Asymptotics/Families/FrechetBoundSelection.lean)
+and [slice uniqueness](../../lean/Asymptotics/Families/FrechetBoundLimit.lean)
+hold with probability tending to one for $\lambda\ge1$. The
+[coordinate laws](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
+at $\lambda=1$ include the all-free and scale-held masks. With shape
+held at one, `held_unit_shape_limit` gives the ordinary efficient law.
+See the [common comparison proof](pointwise-tools.md#one-bound-with-moving-support).
+The stronger eventual almost sure attainment assertion above and held
+shapes below one are outside these formal results.
+
 ## Proof for moving thresholds
 
 In [GEV coordinates](gev.md#global-attainment-and-consistency) write

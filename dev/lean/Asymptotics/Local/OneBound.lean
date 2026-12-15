@@ -20,7 +20,8 @@ control of the fitted gradient because the projected law has a boundary atom.
 
 ## Deviations
 
-These limits are pointwise. The likelihood extends smoothly across the
+These limits are pointwise. The transfer lemma uses only approximation
+and sign agreement. In the likelihood theorems the model extends across the
 bound and the feasible set agrees locally with a halfspace. The global
 theorem also uses convexity and a simultaneous exterior likelihood gap.
 -/
@@ -59,6 +60,67 @@ def GlobalBoundLaw (s : IIDSample P ν) (L : X → V → ℝ) (D : Set V) (t v :
       atTop (𝓝 0) ∧
     ∀ m, MaximizesInProbability s L D m → OneBoundLimit P m.estimate t v J
 
+/-- The variance along a nonzero bound normal is strictly positive. -/
+theorem inverse_information_pos {J : Matrix (Fin d) (Fin d) ℝ} {v : V}
+    (hJ : J.PosDef) (hv : v ≠ 0) : 0 < ⟪v, op J⁻¹ v⟫ := by
+  rw [inner_toEuclideanCLM]
+  simpa using (Matrix.posDef_inv_iff.mpr hJ).dotProduct_mulVec_pos
+    (show WithLp.ofLp v ≠ 0 from fun h ↦ hv (WithLp.ofLp_injective 2 h))
+
+/-- Transfer the Gaussian limit of an unconstrained step to a projected
+estimate and its exact contact indicator. The sign can be read from a
+second step differing by a term that vanishes in probability. -/
+theorem oneBoundLimit_of_approx {J : Matrix (Fin d) (Fin d) ℝ} {b a : ℕ → Ω → V} {t v : V}
+    (hJ : J.PosDef) (hv : v ≠ 0) (m : EstimatorSequence Ω V)
+    (hcons : Consistent P m.estimate t)
+    (hCLT : TendstoInDistribution b atTop id (fun _ ↦ P) (multivariateGaussian 0 J⁻¹))
+    (herr : TendstoInMeasure P (fun n ω ↦ rootNError m.estimate t n ω -
+      Face.project v (op J⁻¹ v) (b n ω)) atTop (fun _ ↦ 0))
+    (he : TendstoInMeasure P (fun n ω ↦ a n ω - b n ω) atTop (fun _ ↦ 0))
+    (hgood : Tendsto (fun n ↦ P {ω | ¬ (⟪v, rootNError m.estimate t n ω⟫ = 0 ↔
+      ⟪v, a n ω⟫ ≤ 0)}) atTop (𝓝 0)) :
+    OneBoundLimit P m.estimate t v J := by
+  let A := op J⁻¹
+  let x := rootNError m.estimate t
+  let Q := multivariateGaussian (0 : V) J⁻¹
+  have hInv := Matrix.posDef_inv_iff.mpr hJ
+  have hpos := inverse_information_pos hJ hv
+  have hp := Face.continuous_project v (A v)
+  have hlim := hCLT.continuous_comp hp
+  have hx (n : ℕ) : AEMeasurable (x n) P :=
+    (((m.measurable_estimate n).sub_const t).const_smul (Real.sqrt (n : ℝ))).aemeasurable
+  let variance := ⟪v, A v⟫.toNNReal
+  have ht : variance ≠ 0 := (Real.toNNReal_pos.mpr hpos).ne'
+  let := nullSingletonClass_gaussianReal (μ := 0) ht
+  have hg : HasLaw (fun u : V ↦ ⟪v, u⟫) (gaussianReal 0 variance) Q :=
+    Face.gaussian_information_coordinate hInv.posSemidef v
+  have ha : ∀ᵐ u ∂Q, ⟪v, u⟫ ≠ 0 := by
+    have hz : (gaussianReal 0 variance) {0} = 0 := measure_singleton _
+    rw [← hg.map_eq, Measure.map_apply_of_aemeasurable hg.aemeasurable
+      (measurableSet_singleton _)] at hz
+    simp only [ae_iff, ne_eq, not_not]
+    exact hz
+  have hb : TendstoInDistribution (fun n ω ↦ ⟪v, b n ω⟫) atTop id (fun _ ↦ P)
+      (gaussianReal 0 variance) := by
+    have hc := hCLT.continuous_comp (show Continuous (fun u : V ↦ ⟪v, u⟫) by fun_prop)
+    refine ⟨hc.forall_aemeasurable, measurable_id.aemeasurable, ?_⟩
+    have hl := hc.tendsto
+    have heq : (⟨Q.map (fun u : V ↦ ⟪v, u⟫), inferInstance⟩ : ProbabilityMeasure ℝ) =
+        ⟨(gaussianReal 0 variance).map id, inferInstance⟩ := by
+      apply Subtype.ext
+      simpa using hg.map_eq
+    change Tendsto (β := ProbabilityMeasure ℝ) _ atTop
+      (nhds (⟨Q.map (fun u : V ↦ ⟪v, u⟫), _⟩ : ProbabilityMeasure ℝ)) at hl
+    rw [heq] at hl
+    exact hl
+  obtain ⟨hsign,hprob⟩ := Face.bound_sign (x := x) (a := a) (b := b) (v := v) hb ht he hgood
+  refine ⟨hcons, limit_of_sub_tendstoInMeasure hlim hx herr,
+    Face.joint_bound_limit (v := v) hCLT ha hp hx herr hsign, ?_⟩
+  apply hprob.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  have hs : Real.sqrt (n : ℝ) ≠ 0 := by positivity
+  simp [x, rootNError, real_inner_smul_right, hs]
+
 variable {p : InteriorPoint (EuclideanSpace ℝ (Fin d))}
   {L : X → EuclideanSpace ℝ (Fin d) → ℝ}
   {g : X → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -84,12 +146,7 @@ theorem LocalLikelihood.bound_limit (h : LocalLikelihood (ν := ν) p L g H)
     rw [← mul_apply_eq_comp, ← map_mul,
       Matrix.mul_nonsing_inv J ((Matrix.isUnit_iff_isUnit_det _).mp mom.posDef.isUnit), map_one]
     rfl
-  have hInv := Matrix.posDef_inv_iff.mpr mom.posDef
-  have hpos : 0 < ⟪v, A v⟫ := by
-    unfold A
-    rw [inner_toEuclideanCLM]
-    simpa using hInv.dotProduct_mulVec_pos
-      (show WithLp.ofLp v ≠ 0 from fun h ↦ hv (WithLp.ofLp_injective 2 h))
+  have hpos := inverse_information_pos mom.posDef hv
   have hCLT : TendstoInDistribution b atTop id (fun _ ↦ P) Q := mom.inverse_information_clt s
   have hp := Face.continuous_project v (A v)
   have hlim := hCLT.continuous_comp hp
@@ -97,39 +154,7 @@ theorem LocalLikelihood.bound_limit (h : LocalLikelihood (ν := ν) p L g H)
   obtain ⟨herr,a,he,hgood⟩ := Face.perturbed_projection (Face.matrixInformation mom.posDef)
     A hinv hpos (x := x) (z := z) (boundedInProbability_of_limit hlim) hvi
     (h.gradient_remainder s m hcons (op J) hm)
-  have hx (n : ℕ) : AEMeasurable (x n) P :=
-    (((m.measurable_estimate n).sub_const p.truth).const_smul (Real.sqrt (n : ℝ))).aemeasurable
-  let t := ⟪v, A v⟫.toNNReal
-  have ht : t ≠ 0 := (Real.toNNReal_pos.mpr hpos).ne'
-  let := nullSingletonClass_gaussianReal (μ := 0) ht
-  have hg : HasLaw (fun u : V ↦ ⟪v, u⟫) (gaussianReal 0 t) Q :=
-    Face.gaussian_information_coordinate hInv.posSemidef v
-  have ha : ∀ᵐ u ∂Q, ⟪v, u⟫ ≠ 0 := by
-    have hz : (gaussianReal 0 t) {0} = 0 := measure_singleton _
-    rw [← hg.map_eq, Measure.map_apply_of_aemeasurable hg.aemeasurable
-      (measurableSet_singleton _)] at hz
-    simp only [ae_iff, ne_eq, not_not]
-    exact hz
-  have hb : TendstoInDistribution (fun n ω ↦ ⟪v, b n ω⟫) atTop id (fun _ ↦ P)
-      (gaussianReal 0 t) := by
-    have hc := hCLT.continuous_comp (show Continuous (fun u : V ↦ ⟪v, u⟫) by fun_prop)
-    refine ⟨hc.forall_aemeasurable, measurable_id.aemeasurable, ?_⟩
-    have hl := hc.tendsto
-    have heq : (⟨Q.map (fun u : V ↦ ⟪v, u⟫), inferInstance⟩ : ProbabilityMeasure ℝ) =
-        ⟨(gaussianReal 0 t).map id, inferInstance⟩ := by
-      apply Subtype.ext
-      simpa using hg.map_eq
-    change Tendsto (β := ProbabilityMeasure ℝ) _ atTop
-      (nhds (⟨Q.map (fun u : V ↦ ⟪v, u⟫), _⟩ : ProbabilityMeasure ℝ)) at hl
-    rw [heq] at hl
-    exact hl
-  obtain ⟨hsign,hprob⟩ := Face.bound_sign (x := x) (a := a) (b := b) (v := v) hb ht he hgood
-  refine ⟨hcons, limit_of_sub_tendstoInMeasure hlim hx herr,
-    Face.joint_bound_limit (v := v) hCLT ha hp hx herr hsign, ?_⟩
-  apply hprob.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  have hs : Real.sqrt (n : ℝ) ≠ 0 := by positivity
-  simp [x, rootNError, real_inner_smul_right, hs]
+  exact oneBoundLimit_of_approx (a := a) (b := b) mom.posDef hv m hcons hCLT herr he hgood
 
 /-- A simultaneous gap upgrades the local law to the global MLE. -/
 theorem LocalLikelihood.global_bound_limit [IsProbabilityMeasure ν]

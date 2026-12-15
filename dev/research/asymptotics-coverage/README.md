@@ -45,10 +45,11 @@ The 122 locally labelled rows are [resolved below](#what-remains-after-every-row
 
 The [audit of 46 qualified laws](qualifications.md) identifies four
 existing direct results, two proofs for generalized beta with one factor
-held and five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student).
+held, five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student)
+and five [Fréchet and GEV fits](pointwise-tools.md#one-bound-with-moving-support).
 There are 12 combinations of earlier ingredients, four
-estimator mismatches and 19 domain extensions left. Among the 842 law rows,
-715 now point directly to Lean-labelled evidence, 35 still require a
+estimator mismatches and 14 domain extensions left. Among the 842 law rows,
+720 now point directly to Lean-labelled evidence, 30 still require a
 separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
@@ -380,7 +381,9 @@ collapse of the scale and upper shape when both are free.
   exact upper-bound selection with limiting probability one half for
   free shape. [Fréchet](frechet.md) shares the proof, with the direction
   reversed and the lower bound active only when shape and threshold
-  are both fitted. Both notes also treat fixed shapes beyond the free range.
+  are both fitted. The [Lean comparison](pointwise-tools.md#one-bound-with-moving-support)
+  proves both joint laws. Both notes also treat fixed shapes beyond the
+  free range in writing.
 * The [active-bound restriction](gb2.md#a-single-active-bound-and-skew-student)
   covers finite skew-t truth at one degree of freedom, including zero
   slant. The [Lean proof](../../lean/Asymptotics/Families/SkewStudentBound.lean)
