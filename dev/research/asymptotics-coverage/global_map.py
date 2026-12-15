@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import io
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -37,6 +38,8 @@ def edge(f, free, point):
     if point == "0<edge exponent <1":
         return "unbounded", source, "Subunit contact."
     if point in {"edge exponent =1", "shape2=1"}:
+        if f == "genbeta" and "scale" in free and "shape2" not in free:
+            return "law", "", "Inclusive contact. Only the product is identified if both factors vary."
         return "law", source, "Exact contact. Use the full sample and identify aliases."
     endpoint_only = ((f in PARETO and free == {"min"}) or
                      (f == "genbeta" and free == {"scale"}) or
@@ -97,10 +100,15 @@ def classify(x):
         if p.startswith("interior"):
             return "law", "../evaluations/2026-12-13-tukey-regular.md", "Compatible shapes below 1/2."
         if h == "sigma" and p.startswith("lambda=1 or 2"):
-            return "law", "../evaluations/2026-12-13-tukey-guide.md", "Only the compatible uniform radius."
+            return "law", "", "Only the compatible uniform radius. See qualifications.csv for the alias."
+    if f == "gev" and p == "xi=-1/2":
+        return "law", "", "Assumes measurable exact maxima almost surely at each n ≥ 2."
     if f in {"gev", "gpd"} and p == "xi<-1/2":
         below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
-        return "law", "jump.md", "Map for -1<xi<-1/2. At -1 see jump.md. " + below
+        scope = "Map for -1<xi<-1/2. At -1 see jump.md. " + below
+        if f == "gev":
+            scope += " The Poisson law assumes exact maxima almost surely at each n ≥ 2."
+        return "law", "jump.md", scope
     if f == "gev" and p.startswith("interior"):
         return "law", "gev.md", "Map in the interior. See gev.md at +1 and for larger held shapes."
     if f == "frechet" and "mu" in free and p == "interior":
@@ -114,6 +122,36 @@ def classify(x):
     # Existing nonlocal evidence is retained at its stated scope, including
     # closed-model, quotient, set and exact degenerate conclusions.
     return "law", "", ""
+
+
+def check_qualifications(rows):
+    """Match the reviewed slices to the live verdicts and check theorem citations."""
+    def key(x):
+        return x["family"], x["held"], x["free"], x["point"]
+
+    audit = read_csv(HERE / "qualifications.csv")
+    laws = {key(x): x for x in rows if x["global_verdict"] == "law" and x["map_status"] == "lean"}
+    indirect = {k for k, x in laws.items() if x["global_source"] != "coverage.csv"}
+    if len({key(x) for x in audit}) != len(audit):
+        raise ValueError("Duplicate qualification")
+    if {key(x) for x in audit if x["kind"] != "covered"} != indirect:
+        raise ValueError("Review the qualified Lean laws against qualifications.csv")
+    refs = set()
+    for x in audit:
+        if key(x) not in laws or x["kind"] not in {"extension", "assembly", "estimator", "covered"}:
+            raise ValueError(f"Invalid qualification for {key(x)}")
+        if any(not x[field].strip() for field in ("proved", "qualification", "lean_refs")):
+            raise ValueError(f"Incomplete qualification for {key(x)}")
+        refs.update(x["lean_refs"].split())
+    for ref in sorted(refs):
+        module, name = ref.split("#")
+        if not module.startswith("UnivariateML."):
+            module = "Asymptotics." + module
+        path = (HERE.parents[1] / "lean" / Path(*module.split("."))).with_suffix(".lean")
+        pattern = r"\b(?:theorem|lemma)\s+(?:\w+\.)*" + re.escape(name) + r"\b"
+        if not path.is_file() or not re.search(pattern, path.read_text(encoding="utf-8")):
+            raise ValueError(f"Review Lean citation {ref}")
+    print("Qualifications:", Counter(x["kind"] for x in audit), len(refs), "citations")
 
 
 def generate():
@@ -154,6 +192,7 @@ def generate():
     ]:
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):
             raise ValueError(f"Review local to global counts for {family}")
+    check_qualifications(out)
     print(len(regimes), "regimes,", len(rows), "rows")
     print(Counter(x["global_verdict"] for x in out))
     print("Local:", local_counts)

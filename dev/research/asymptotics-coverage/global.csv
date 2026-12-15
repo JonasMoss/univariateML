@@ -398,12 +398,12 @@ genbeta,shape1,scale+shape2+shape3,1<edge exponent <2,unbounded,beta.md,lean-loc
 genbeta,shape1+shape2,scale+shape3,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape1+shape2,scale+shape3,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape1+shape2,scale+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GBEndpointTrace.fixed_beta_shapes_failure,Subunit contact.
-genbeta,shape1+shape2,scale+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape1+shape2,scale+shape3,edge exponent =1,law,coverage.csv,lean,,Inclusive contact. Only the product is identified if both factors vary.
 genbeta,shape1+shape2,scale+shape3,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape1+shape2+shape3,scale,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 genbeta,shape1+shape2+shape3,scale,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 genbeta,shape1+shape2+shape3,scale,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9GenBeta.fixed_shapes_failure,Subunit contact.
-genbeta,shape1+shape2+shape3,scale,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape1+shape2+shape3,scale,edge exponent =1,law,coverage.csv,lean,,Inclusive contact. Only the product is identified if both factors vary.
 genbeta,shape1+shape2+shape3,scale,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 genbeta,shape1+shape3,scale+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
 genbeta,shape1+shape3,scale+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
@@ -413,13 +413,13 @@ genbeta,shape1+shape3,scale+shape2,1<edge exponent <2,unbounded,beta.md,lean-loc
 genbeta,shape2,scale+shape1+shape3,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2,scale+shape1+shape3,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2,scale+shape1+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3HeldScaleShape2.held_shape2_failure,Subunit contact.
-genbeta,shape2,scale+shape1+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2,scale+shape1+shape3,edge exponent =1,law,coverage.csv,lean,,Inclusive contact. Only the product is identified if both factors vary.
 genbeta,shape2,scale+shape1+shape3,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
-genbeta,shape2,scale+shape1+shape3,shape2=1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2,scale+shape1+shape3,shape2=1,law,coverage.csv,lean,,Inclusive contact. Only the product is identified if both factors vary.
 genbeta,shape2+shape3,scale+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2+shape3,scale+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2+shape3,scale+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3GeneralizedBetaHeldPower.criterion,Subunit contact.
-genbeta,shape2+shape3,scale+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+genbeta,shape2+shape3,scale+shape1,edge exponent =1,law,coverage.csv,lean,,Inclusive contact. Only the product is identified if both factors vary.
 genbeta,shape2+shape3,scale+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape3,scale+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
 genbeta,shape3,scale+shape1+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
@@ -440,18 +440,18 @@ gengamma,sigma,Q+mu,interior,law,coverage.csv,lean,,
 geom,all free,prob,interior,law,coverage.csv,lean,,
 geom,all free,prob,prob=1 (atom),law,coverage.csv,lean,,
 gev,all free,mu+sigma+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
-gev,all free,mu+sigma+xi,xi=-1/2,law,coverage.csv,lean,,
-gev,all free,mu+sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,all free,mu+sigma+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
+gev,all free,mu+sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,mu,sigma+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
-gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,
-gev,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
+gev,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,mu,sigma+xi,held-minimum half tie [atlas limit 1],incompatible,coverage.csv,lean,,No compatible fixed truth on this slice.
 gev,sigma,mu+xi,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
-gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,
-gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
+gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,xi,mu+sigma,interior (regular stratum),law,gev.md,lean,,Map in the interior. See gev.md at +1 and for larger held shapes.
-gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,
-gev,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
+gev,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gompertz,all free,a+b,interior,law,coverage.csv,lean,,
 gompertz,all free,a+b,exp [atlas limit 3],law,coverage.csv,lean,,
 gompertz,a,b,interior,law,coverage.csv,lean,,
@@ -1009,7 +1009,7 @@ tlambda,mu,lambda+sigma,lambda=1/2,law,coverage.csv,written,,
 tlambda,mu,lambda+sigma,1/2<lambda<1,law,coverage.csv,written,,
 tlambda,mu,lambda+sigma,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
 tlambda,sigma,lambda+mu,interior (regular stratum),law,../evaluations/2026-12-13-tukey-regular.md,lean,,Compatible shapes below 1/2.
-tlambda,sigma,lambda+mu,lambda=1 or 2 (uniform representations),law,../evaluations/2026-12-13-tukey-guide.md,lean,,Only the compatible uniform radius.
+tlambda,sigma,lambda+mu,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,Only the compatible uniform radius. See qualifications.csv for the alias.
 tlambda,sigma,lambda+mu,lambda=1/2,law,coverage.csv,written,,
 tlambda,sigma,lambda+mu,1/2<lambda<1,law,coverage.csv,written,,
 tlambda,sigma,lambda+mu,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.

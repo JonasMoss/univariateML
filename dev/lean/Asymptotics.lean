@@ -127,6 +127,7 @@ public import Asymptotics.Endpoint.TriangFaceTransfer
 public import Asymptotics.Endpoint.TriangFaceGlobal
 public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Endpoint.GEVModel
+public import Asymptotics.Endpoint.GEVSelection
 public import Asymptotics.Endpoint.GEVEdge
 public import Asymptotics.Endpoint.GEVScore
 public import Asymptotics.Endpoint.GEVNuisance
@@ -865,6 +866,7 @@ public import Asymptotics.Families.GenBetaConditionalTransfer
 public import Asymptotics.Families.GenBetaHeldPowerMixed
 public import Asymptotics.Families.GenBetaMixedContrast
 public import Asymptotics.Families.GenBetaUnitConditional
+public import Asymptotics.Families.GenBetaUnitFactor
 public import Asymptotics.Families.NSBetaConditionalFit
 public import Asymptotics.Families.NSBetaConditionalScore
 public import Asymptotics.Families.NSBetaCriticalFit
@@ -1029,6 +1031,7 @@ public import Asymptotics.Families.TrGammaHeldLayerRate
 public import Asymptotics.Families.TrGammaHeldLayerTight
 public import Asymptotics.Families.GEVHeldChordLAN
 public import Asymptotics.Families.GEVHeldChordTransfer
+public import Asymptotics.Families.GEVFitAttainment
 public import Asymptotics.Families.TriangFixedFacePoisson
 public import Asymptotics.Families.TriangHeldCollisionRates
 public import Asymptotics.Families.FatigueMovingConsistency

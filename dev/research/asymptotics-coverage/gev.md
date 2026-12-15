@@ -9,6 +9,12 @@ with the closed contact convention. The compactness argument applies
 at **both** shape bounds. The Gaussian limit below applies at $+1$.
 For $-1$ see the [joint contact law](jump.md).
 
+**Lean scope.** The [measurable product selector](../../lean/Asymptotics/Endpoint/GEVSelection.lean)
+works whenever the supremum is attained. The [corrected GEV laws](qualifications.md#correction-to-the-gev-fit-hypotheses)
+for $-1<\xi\le-1/2$ assume an exact fit almost surely at each sample
+size from two onwards. The argument for eventual attainment below does
+not by itself discharge that assumption.
+
 ## Global attainment and consistency
 
 The following argument expands the compactness proof in the

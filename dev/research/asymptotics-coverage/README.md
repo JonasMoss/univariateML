@@ -43,11 +43,20 @@ evidence, which can be local or concern a different estimator.
 The current verdict takes precedence over historical predictions.
 The 122 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
+The [audit of 46 qualified laws](qualifications.md) identifies four
+existing direct results and two new proofs for generalized beta with
+one factor held. There are 12 combinations of earlier ingredients, four
+estimator mismatches and 24 domain extensions left. Among the 842 law rows,
+710 now point directly to Lean-labelled evidence, 40 still require a
+separate global argument and 92 have written evidence. See the
+[row-level qualifications](qualifications.csv) for the hypotheses,
+especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
+
 The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
 reprove all inherited results. The [generator](global_map.py) checks the
 key set, exact holds and free coordinates against the existence atlas,
-the local counts and the presence of evidence. Run
+the local counts, the qualified rows and their theorem references. Run
 `python3 dev/research/asymptotics-coverage/global_map.py --check` from
 the repository root, or omit `--check` to regenerate the table.
 These checks concern the inventory. Mathematical validation requires reading the proofs.

@@ -2,6 +2,18 @@ module
 public import Asymptotics.Endpoint.GEVCritical
 import all Asymptotics.Endpoint.GEVConfine
 set_option linter.style.header false
+
+/-!
+# Consistency under a GEV restriction
+
+## Deviations
+
+The exact global fit assumption starts at sample size two. When location
+and scale are free, even a fixed shape permits arbitrarily large density
+at a single observation. Measurable maximizing sequences on the stated
+sample sizes are hypotheses.
+-/
+
 public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -11,7 +23,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 theorem held_competitive {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
     (S : Set Param) (hS : S ⊆ fitDomain) (htruth : unchart (0,a,α) ∈ S)
-    (hm : ∀ n > 0, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
+    (hm : ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
       IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) S (m.estimate n ω)) :
     Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ fitDomain ∧
       gap s n ω (m.estimate n ω) ≤ 0)}) atTop (𝓝 0) := by
@@ -31,9 +43,10 @@ theorem held_competitive {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
         positivity
       · split <;> positivity
   apply tendsto_const_nhds.congr'
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  filter_upwards [eventually_gt_atTop (1 : ℕ)] with n hn1
+  have hn : 0 < n := by omega
   have hw : ∀ᵐ ω ∂P, m.estimate n ω ∈ fitDomain ∧ gap s n ω (m.estimate n ω) ≤ 0 := by
-    filter_upwards [hsupport, hm n hn] with ω hω hfit
+    filter_upwards [hsupport, hm n hn1] with ω hω hfit
     let p := m.estimate n ω
     let q := unchart (0,a,α)
     have ht (i : Fin n) : 0 < density (s.obs i ω) q := by
@@ -76,7 +89,7 @@ theorem held_competitive {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
 theorem held_consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
     (S : Set Param) (hS : S ⊆ fitDomain) (htruth : unchart (0,a,α) ∈ S)
-    (hm : ∀ n > 0, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
+    (hm : ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
       IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) S (m.estimate n ω)) :
     Consistent P m.estimate (unchart (0,a,α)) := by
   obtain ⟨K,hK,hdom,hconf⟩ := confinement_above_one ha h1 s

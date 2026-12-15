@@ -278,7 +278,10 @@ $$
 $$
 If both factors vary every positive factorization is a maximizer.
 If just one varies divide by the held factor, and if neither varies
-keep $\lambda$ fixed. This includes the duplicate generalized beta
+keep $\lambda$ fixed. The [held-factor theorem](../../lean/Asymptotics/Families/GenBetaUnitFactor.lean)
+uses this full-sample numerator for either choice of held factor.
+The [product theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
+includes the duplicate generalized beta
 `shape2=1` row with only `shape2` held.
 
 Indeed $Y_i=\log(b_0/X_i)$ are iid exponentials of rate $\lambda_0$.

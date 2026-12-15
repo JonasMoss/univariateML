@@ -27,6 +27,18 @@ import all UnivariateML.Family.EVGEV
 
 set_option linter.style.header false
 
+/-!
+# GEV model in endpoint distances
+
+## Deviations
+
+The exact global fit assumption starts at sample size two. When location
+and scale are free, even a fixed shape permits arbitrarily large density
+at a single observation. Measurable maximizing sequences on the stated
+sample sizes are hypotheses.
+-/
+
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -647,7 +659,7 @@ theorem density_chart {e a α d : ℝ} (ha : 0 < a) (hα : 1 < α) (hd : 0 < e+d
 
 @[expose] def GlobalFits {a α : ℝ} (s : IIDSample P (distanceLaw a α))
     (m : EstimatorSequence Ω Param) : Prop :=
-  ∀ n > 0, ∀ᵐ ω ∂P, m.estimate n ω ∈ fitDomain ∧
+  ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω ∈ fitDomain ∧
     IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) fitDomain (m.estimate n ω)
 
 @[expose] noncomputable def logDensity (d : ℝ) (p : Param) : EReal :=

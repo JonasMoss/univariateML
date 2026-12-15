@@ -357,13 +357,13 @@ here concern a fixed truth.
   cover every positive finite free block with minimum held. The
   [mask table](gb2.md#matching-the-inventory) gives the reporting order.
 * **Three fixed-scale generalized beta rows.** For power $a$, lower
-  shape $p$, upper shape $q$ and known scale $b$, use $W=\\log(b/X)$.
-  With $q\\ne1$, the derivative of its log density at $w>0$ is
+  shape $p$, upper shape $q$ and known scale $b$, use $W=\log(b/X)$.
+  With $q\ne1$, the derivative of its log density at $w>0$ is
   $d(w)=-ap+(q-1)a/(e^{aw}-1)$. For $d_i=d(w+i)$ the
   [four-slope identity](../../lean/Asymptotics/Families/GenBetaFixedRecover.lean) is
 
   $$
-  \\frac{(d_0-d_2)(d_1-d_3)}{(d_0-d_1)(d_2-d_3)}
+  \frac{(d_0-d_2)(d_1-d_3)}{(d_0-d_1)(d_2-d_3)}
       = e^a+2+e^{-a}.
   $$
 

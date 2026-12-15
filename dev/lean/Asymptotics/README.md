@@ -17,6 +17,13 @@ one exists under joint upper semicontinuity on compact pieces.
 `exists_density_rule` specializes this to finite samples from continuous
 densities, including zeros. Attainment still requires a separate proof.
 
+For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a
+measurable rule on locally closed restrictions, including the closed
+contact convention. Exact GEV sequences in the critical and fractional
+limit theorems now start at sample size two. See the
+[scope audit](../../research/asymptotics-coverage/qualifications.md)
+for the one-observation obstruction and the remaining assumptions.
+
 A single `ExteriorGap` event compares all exterior trials to inside
 trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
 or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.

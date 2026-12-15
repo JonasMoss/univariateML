@@ -23,12 +23,20 @@ also give two previously written GB2 rows. All 122 remaining local labels
 refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
-**Current audit, 15 December.** Among the 842 law rows, 704 now point
-directly to Lean-labelled evidence. Another 46 have Lean evidence and a
-separate global source. The remaining 92 have written evidence. Review
-the 46 for the exact estimator, domain and additional hypotheses before
-counting missing proofs. The 704 also need their stated qualifications,
-including any assumptions on measurable maximizers.
+**Current audit, 15 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
+include four existing and two new direct results, 12 requiring combinations
+of existing results, four estimator mismatches and 24 extensions. Of 842 law rows,
+710 now point directly to Lean-labelled evidence, 40 retain separate
+global arguments and 92 have written evidence. The original direct rows
+retain their stated hypotheses. The audit also exposed a vacuous
+one-observation premise in the GEV exact-fit theorems, now repaired.
+
+**Next common proof.** Start with [skew Student at one degree of freedom](../research/asymptotics-coverage/gb2.md#a-single-active-bound-and-skew-student).
+Use a simultaneous likelihood gap over the allowed slice and smooth
+local information across the bound. Prove both the projected estimator
+law and the probability of selecting the bound exactly. Then check the
+support and localization hypotheses for the seven analogous Fréchet,
+GEV and Tukey rows.
 
 ## What the counts say
 
