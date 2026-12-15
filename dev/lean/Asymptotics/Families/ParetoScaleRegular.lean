@@ -116,7 +116,7 @@ local notation "U" => EuclideanSpace ℝ (Fin 2)
 
 @[expose] def jointVector (z : ℝ × ℝ) : U := !₂[z.1, z.2]
 
-private theorem jointVector_continuous : Continuous jointVector := by
+theorem jointVector_continuous : Continuous jointVector := by
   apply (PiLp.continuous_toLp 2 _).comp
   apply continuous_pi
   intro i

@@ -88,6 +88,41 @@ namespace ParetoScaleGlobal
 
 open ParetoClanMoving
 
+/-- A deterministic exterior bound from a single occupancy condition
+confines a Pareto fit with either free scale or free upper shape. -/
+theorem exterior_of_box {p : GB2.Parameter} (hp : p ∈ GB2.domain) (t : ℝ)
+    (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2))) {ε : ℝ} (he : 0 < ε)
+    {b : ℝ} {L : ℝ → ℝ × ℝ → EReal}
+    (hL : ∀ x, L x (t, b) = LocalRootExtended.densityLog (D x (t, p)))
+    (box : ∀ B : ℝ, ∀ {δ : ℝ}, 0 < δ →
+      ∃ K : Set (ℝ × ℝ), IsCompact K ∧ K ⊆ region ∧ (t, b) ∈ K ∧
+      ∀ n (d : ℕ → ℝ), (∀ i, t < d i) → (∃ i ∈ Finset.range n, d i ≤ t + δ) →
+        (∑ i ∈ Finset.range n, if d i ≤ t + 2 * δ then (1 : ℝ) else 0) ≤ (n : ℝ) * ε →
+        ∀ z ∈ region \ K, ∑ i ∈ Finset.range n, L (d i) z ≤ (((n : ℝ) * B : ℝ) : EReal)) :
+    ∃ K : Set (ℝ × ℝ), IsCompact K ∧ K ⊆ region ∧ (t, b) ∈ K ∧
+      ExteriorGap P (extendedTotal s L) region K 1 := by
+  obtain ⟨δ, hδ, hg⟩ := frequency hp t s he
+  let f := fun x ↦ log (D x (t, p))
+  have hm : Measurable f :=
+    Real.measurable_log.comp (density_measurable t (p 3) (p 0) (p 1) (p 2))
+  have ht : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2),
+      t < x ∧ L x (t, b) = (f x : EReal) := by
+    have h : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2), t < x := by
+      rw [law_eq_map]
+      apply (ae_map_iff (show Measurable (fun y : ℝ ↦ t + exp y) by fun_prop).aemeasurable
+        (p := fun x ↦ t < x) measurableSet_Ioi).mpr
+      exact ae_of_all _ fun _ ↦ lt_add_of_pos_right _ (exp_pos _)
+    filter_upwards [h] with x hx
+    rw [hL]
+    exact ⟨hx, ite_eq_left (show 0 < D x (t, p) from density_pos hx)⟩
+  obtain ⟨K, hK, hKD, hq, hb⟩ := box
+    ((∫ x, f x ∂law t (p 3) (p 0) (p 1) (p 2)) - 2) hδ
+  let G (n : ℕ) := {ω | (∃ i ∈ Finset.range n, s.obs i ω ≤ t + δ) ∧
+    (∑ i ∈ Finset.range n, if s.obs i ω ≤ t + 2 * δ then (1 : ℝ) else 0) ≤ (n : ℝ) * ε}
+  refine ⟨K, hK, hKD, hq, exteriorGap_of_total_bound s hm
+    (ParetoThresholdGlobal.truth_log_integrable hp t) ht hq (G := G) hg ?_⟩
+  exact fun n ω hw h ↦ hb n (fun i ↦ s.obs i ω) h hw.1 hw.2
+
 theorem exterior {p : GB2.Parameter} (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
     (t : ℝ) (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2))) :
     ∃ K : Set (ℝ × ℝ), IsCompact K ∧ K ⊆ region ∧ (t, p 3) ∈ K ∧
@@ -97,26 +132,7 @@ theorem exterior {p : GB2.Parameter} (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1
     have := tail_pos hp
     unfold ε
     positivity
-  obtain ⟨δ, hδ, hg⟩ := frequency hp t s he
-  let f := fun x ↦ log (D x (t, p))
-  have hm : Measurable f :=
-    Real.measurable_log.comp (density_measurable t (p 3) (p 0) (p 1) (p 2))
-  have ht : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2),
-      t < x ∧ criterion p x (t, p 3) = (f x : EReal) := by
-    have h : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2), t < x := by
-      rw [law_eq_map]
-      apply (ae_map_iff (show Measurable (fun y : ℝ ↦ t + exp y) by fun_prop).aemeasurable
-        (p := fun x ↦ t < x) measurableSet_Ioi).mpr
-      exact ae_of_all _ fun _ ↦ lt_add_of_pos_right _ (exp_pos _)
-    filter_upwards [h] with x hx
-    exact ⟨hx, ite_eq_left (show 0 < D x (t, p) from density_pos hx)⟩
-  obtain ⟨K, hK, hKD, hq, hb⟩ := exterior_box hp ha t
-    ((∫ x, f x ∂law t (p 3) (p 0) (p 1) (p 2)) - 2) hδ
-  let G (n : ℕ) := {ω | (∃ i ∈ Finset.range n, s.obs i ω ≤ t + δ) ∧
-    (∑ i ∈ Finset.range n, if s.obs i ω ≤ t + 2 * δ then (1 : ℝ) else 0) ≤ (n : ℝ) * ε}
-  refine ⟨K, hK, hKD, hq, exteriorGap_of_total_bound s hm
-    (ParetoThresholdGlobal.truth_log_integrable hp t) ht hq (G := G) hg ?_⟩
-  exact fun n ω hw h ↦ hb n (fun i ↦ s.obs i ω) h hw.1 hw.2
+  exact exterior_of_box hp t s he (fun _ ↦ rfl) (exterior_box hp ha t)
 
 end ParetoScaleGlobal
 end Asymptotics

@@ -11,25 +11,26 @@ transfer global near fits to compact sets and compact exact fits to
 the global domain. [Birnbaum–Saunders](../research/asymptotics-coverage/fatigue.md#lean-result-and-proof-route)
 uses a common exterior bound for all six proper holds.
 
-**Moving endpoints.** The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
-now cover [18 endpoint-only rows](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint)
-and [nine joint Pareto rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale).
+**Moving endpoints, 15 December.** The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
+now cover [18 endpoint-only rows](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint),
+[nine joint Pareto scale rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
+and [six joint Pareto upper-shape rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape).
 Each fitting regime has regular, critical and fractional limits.
-The 30 remaining local-to-global rows comprise six Pareto and 15 beta
-fits with nuisance parameters at one moving endpoint, one two-endpoint
-regular beta fit and eight fixed-endpoint interiors.
+The 24 remaining local-to-global rows comprise 15 beta fits with nuisance
+parameters at one moving endpoint, one two-endpoint regular beta fit
+and eight fixed-endpoint interiors.
 
-Next tackle the upper shape with scale held in Feller–Pareto and Pareto IV.
-The [exterior bounds](../research/asymptotics-coverage/pareto.md#uniform-exclusion-of-distant-fits)
-must now control the beta normalizer and the upper shape approaching
-zero or infinity. The regular slice transfer and the local joint
-limit theorems already allow a choice of nuisance coordinate.
+Next use the common [beta argument](../research/asymptotics-coverage/beta.md)
+for the 15 single-endpoint rows. Start with confinement of the free
+coordinates after transforming the distance to the endpoint. This is
+the step that must hold on the full fitting domain before the local
+limits can be used.
 
 ## What the counts say
 
 The table and audit priorities below describe the original source
 audit at `a185b5c8b`. The six held fatigue rows, 18 endpoint-only rows and
-nine joint Pareto rows have since moved
+15 joint Pareto rows have since moved
 from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
 Their global sources now point directly to the updated evidence.
 

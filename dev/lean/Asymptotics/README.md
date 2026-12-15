@@ -44,6 +44,15 @@ for the independent endpoint and scale limits at exponents up to two.
 The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
 tracks the normalizations and the reusable steps.
 
+For a free threshold and upper shape with scale held, see
+[ParetoShapeGlobal](Families/ParetoShapeGlobal.lean),
+[ParetoShapeUnique](Families/ParetoShapeUnique.lean) and
+[ParetoShapeLimits](Families/ParetoShapeLimits.lean). The
+[upper-shape argument](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape)
+uses the same compact identification, curvature and transfer theorems.
+The variance simplifies to the squared upper shape for Pareto IV
+in both mixed-rate regimes.
+
 For the [common pointwise arguments](../../research/asymptotics-coverage/pointwise-tools.md)
 choose the theorem according to the remaining proof obligation.
 

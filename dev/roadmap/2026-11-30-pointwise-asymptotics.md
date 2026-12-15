@@ -1,9 +1,9 @@
 # Pointwise asymptotics as a repository goal
 
-**Current status, 2026-12-14.** See the [pointwise map](../research/asymptotics-coverage/README.md)
+**Current status, 2026-12-15.** See the [pointwise map](../research/asymptotics-coverage/README.md)
 and [global verdicts](../research/asymptotics-coverage/global.csv). All 1,049 inventoried
 rows have a classification for the ideal likelihood on their stated domains.
-The 152 local rows include 30 global laws and 122 unbounded cases. These
+The 146 local rows include 24 global laws and 122 unbounded cases. These
 counts combine written proofs and existing Lean results. The earlier planning
 notes below are historical.
 

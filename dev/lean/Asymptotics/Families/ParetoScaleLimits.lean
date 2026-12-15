@@ -30,32 +30,10 @@ namespace Asymptotics.ParetoScaleGlobal
 open ParetoClanMoving ParetoClanMixed ParetoClanCriticalJoint ParetoClanFractionalScore
 open ParetoThresholdGlobal (excesses)
 
-local notation "F" => EuclideanSpace ℝ (Fin 1)
+open ParetoJointLocal (project_product inverse_entry)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {p : GB2.Parameter}
-
-/-- The projection onto the sole free nuisance coordinate converts the
-one-dimensional matrix covariance into a real variance. -/
-private theorem project_product {X : ℕ → Ω → ℝ × ℝ} {L : Measure ℝ}
-    [IsProbabilityMeasure L] {I : Matrix (Fin 1) (Fin 1) ℝ} (hI : I.PosDef)
-    (h : TendstoInDistribution X atTop (fun z : ℝ × F ↦ (-z.1, z.2 0))
-      (fun _ ↦ P) (L.prod (multivariateGaussian 0 I⁻¹))) :
-    TendstoInDistribution X atTop id (fun _ ↦ P)
-      ((L.map (fun x ↦ -x)).prod (gaussianReal 0 (I⁻¹ 0 0).toNNReal)) := by
-  have hv := measurePreserving_eval_multivariateGaussian (μ := (0 : F))
-    (Matrix.posDef_inv_iff.mpr hI).posSemidef (i := (0 : Fin 1))
-  have he : (L.prod (multivariateGaussian 0 I⁻¹)).map (fun z : ℝ × F ↦ (-z.1, z.2 0)) =
-      (L.map (fun x ↦ -x)).prod (gaussianReal 0 (I⁻¹ 0 0).toNNReal) := by
-    change (L.prod (multivariateGaussian 0 I⁻¹)).map
-      (Prod.map (fun a : ℝ ↦ -a) (fun z : F ↦ z 0)) = _
-    rw [← Measure.map_prod_map L _ continuous_neg.measurable
-      (PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).measurable, hv.map_eq, PiLp.zero_apply]
-  refine ⟨h.forall_aemeasurable, aemeasurable_id, ?_⟩
-  have ht := h.tendsto
-  rw! [he] at ht
-  rw! [Measure.map_id]
-  exact ht
 
 /-- The variance for physical scale in either mixed-rate experiment. -/
 @[expose] noncomputable def scaleVariance (p : GB2.Parameter) :=
@@ -63,13 +41,9 @@ private theorem project_product {X : ℕ → Ω → ℝ × ℝ} {L : Measure ℝ
 
 theorem scale_variance (hp : p ∈ GB2.domain) :
     (freeInformation p scaleIndex)⁻¹ 0 0 = scaleVariance p := by
-  let I := freeInformation p scaleIndex
-  have hI : I.PosDef := (freeMoments hp scaleIndex).posDef
-  have h := congrArg (fun A : Matrix (Fin 1) (Fin 1) ℝ ↦ A 0 0)
-    (Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp hI.isUnit))
-  simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.one_apply_eq] at h
-  change GB2.information p 3 3 * I⁻¹ 0 0 = 1 at h
-  rw [← inv_eq_of_mul_eq_one_right h, GB2.scale_information hp, inv_div]
+  rw [inverse_entry _ (freeMoments hp scaleIndex).posDef]
+  change (GB2.information p 3 3)⁻¹ = _
+  rw [GB2.scale_information hp, inv_div]
   rfl
 
 /-- At exponent two the endpoint and scale have independent Gaussian

@@ -2,7 +2,7 @@
 
 [Pointwise inventory](README.md) · [Formalization plan](../../roadmap/2026-12-14-pointwise-lean.md) · [Lean routes](../../lean/Asymptotics/README.md)
 
-**14 December 2026.** A limit for a local maximum describes a global fit
+**15 December 2026.** A limit for a local maximum describes a global fit
 once they agree with probability tending to one. For changing feasible
 sets, comparison of values can give the limit directly. In both routes
 the event of selecting a face can require a separate proof. The closure
@@ -10,8 +10,9 @@ theorem below concerns the possible true laws, independently of how a
 likelihood is optimized.
 
 These results supply common arguments for steps 3–6. The
-[endpoint-only applications](#one-free-endpoint) and
-[joint Pareto fits](#pareto-threshold-and-scale) settle 27 of the 57
+[endpoint-only applications](#one-free-endpoint) and joint Pareto fits
+with free [scale](#pareto-threshold-and-scale) or [upper shape](#pareto-threshold-and-upper-shape)
+settle 33 of the 57
 rows that had only local Lean evidence for a global law.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
@@ -196,11 +197,57 @@ in Lean holds with probability tending to one. Together they imply
 [agreement](../../lean/Asymptotics/Families/ParetoScaleTransfer.lean) with
 the [local mixed-rate fit](../../lean/Asymptotics/Families/ParetoScaleLocal.lean).
 
-**Remaining work.** Six Pareto and fifteen beta rows in the
-single-edge arguments have at least one free nuisance coordinate.
-They still need population sign and localization arguments in their
-joint charts. Eight fixed-endpoint interiors and one regular two-endpoint
-beta fit account for the other nine local-to-global rows.
+### Pareto threshold and upper shape
+
+In Feller–Pareto and Pareto IV, fit $(\mu,q)$ with $s,\gamma,p$ held at
+truth. Use the same $a=\gamma p$ and $c=\gamma/(aB(p,q)s^a)$ as above.
+For $a>1$, the [global theorems](../../lean/Asymptotics/Families/ParetoShapeGlobal.lean)
+give a measurable rule maximizing whenever a maximum exists and consistency
+for a total likelihood loss of $o_P(1)$ on the log scale. The probability
+that a [unique global maximum](../../lean/Asymptotics/Families/ParetoShapeUnique.lean)
+exists tends to one.
+
+* For $a>2$ the joint root-$n$ limit has covariance equal to the inverse
+  of the $(\mu,q)$ information block. The result includes near maximizers
+  with the loss just described.
+* For $1<a\le2$ the [global limits](../../lean/Asymptotics/Families/ParetoShapeLimits.lean)
+  apply to exact maximizers. The threshold has the same normalized law as
+  above, independent in the limit of
+  $$
+  \sqrt n(\hat q-q)\Rightarrow
+    N\left(0,\frac{1}{\psi_1(q)-\psi_1(p+q)}\right),
+  $$
+  where $\psi_1$ is trigamma. At $p=1$ the recurrence gives variance $q^2$.
+  Thus estimating the threshold costs no first-order information about
+  upper shape in these two regimes.
+
+**Why the fit stays bounded.** With high probability at least half
+the sample lies a fixed positive distance above every feasible threshold.
+For trial upper shape $r$, the [pointwise bounds](../../lean/Asymptotics/Families/ParetoShapeBounds.lean)
+then give a uniform upper bound on the average log likelihood of the form
+$$
+C-\log B(p,r)-\varepsilon r,\qquad \varepsilon>0.
+$$
+The [normalizer bound](../../lean/Asymptotics/Families/ParetoShapeNormalizer.lean)
+controls $-\log B(p,r)$ by a constant plus $\log r$ near zero or
+$p\log r$ at infinity. Both ends are excluded. On the resulting compact
+shape interval a second bound, $C'-\log(x-u)$ for trial threshold $u$,
+excludes arbitrarily low thresholds.
+
+**What both joint fits share.** [Identification](../../lean/Asymptotics/Families/ParetoJointCompact.lean)
+works in the full five-coordinate family and gives compact exclusion for
+continuous injective charts with an integrable envelope. The
+[curvature theorem](../../lean/Asymptotics/Families/ParetoJointCurvature.lean)
+turns a directional test into strict concavity. Combined with localization
+of [all maximizers](../../lean/Asymptotics/Families/ParetoJointUnique.lean),
+it gives global uniqueness with high probability. For one free nuisance
+coordinate the [local theorem](../../lean/Asymptotics/Families/ParetoJointLocal.lean)
+undoes the two normalizations. The [transfer](../../lean/Asymptotics/Families/ParetoJointTransfer.lean)
+then reflects the outward displacement into the physical threshold error.
+
+**Remaining work.** The 24 remaining transfers are 15 one-edge
+[beta fits](beta.md) with nuisance coordinates, a regular two-endpoint
+beta fit and eight fixed-endpoint interiors.
 
 ## 4. Which fits land exactly on a smooth face?
 
@@ -329,19 +376,27 @@ python3 dev/tools/cloud-lean-check.py \
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
 
-The joint Pareto build checked these 15 targets and their dependencies.
-The transitive axiom audit covered 127 theorems, including private helpers,
+The joint Pareto build checked these 31 targets and their dependencies.
+The transitive axiom audit covered 219 theorems, including private helpers,
 and found only `propext`, `Classical.choice` and `Quot.sound`.
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.ParetoJointCompact Asymptotics.Families.ParetoJointCurvature \
+  Asymptotics.Families.ParetoJointLocal Asymptotics.Families.ParetoJointTransfer \
+  Asymptotics.Families.ParetoJointUnique Asymptotics.Families.ParetoShapeBasic \
+  Asymptotics.Families.ParetoShapeBounds Asymptotics.Families.ParetoShapeCompact \
+  Asymptotics.Families.ParetoShapeCurvature Asymptotics.Families.ParetoShapeGlobal \
+  Asymptotics.Families.ParetoShapeLimits Asymptotics.Families.ParetoShapeLocal \
+  Asymptotics.Families.ParetoShapeNormalizer Asymptotics.Families.ParetoShapeRegular \
+  Asymptotics.Families.ParetoShapeTransfer Asymptotics.Families.ParetoShapeUnique \
   Asymptotics.Families.ParetoScaleBasic Asymptotics.Families.ParetoScaleBounds \
-  Asymptotics.Families.ParetoScaleFrequency Asymptotics.Families.ParetoScaleExterior \
-  Asymptotics.Families.ParetoScaleCompact Asymptotics.Families.ParetoScaleRule \
-  Asymptotics.Families.ParetoScaleRegular Asymptotics.Families.ParetoScaleGlobal \
-  Asymptotics.Families.ParetoScaleInformation Asymptotics.Families.ParetoScaleCurvature \
-  Asymptotics.Families.ParetoScaleCurvatureRegular Asymptotics.Families.ParetoScaleTransfer \
-  Asymptotics.Families.ParetoScaleUnique Asymptotics.Families.ParetoScaleLocal \
-  Asymptotics.Families.ParetoScaleLimits
+  Asymptotics.Families.ParetoScaleCompact Asymptotics.Families.ParetoScaleCurvature \
+  Asymptotics.Families.ParetoScaleCurvatureRegular Asymptotics.Families.ParetoScaleExterior \
+  Asymptotics.Families.ParetoScaleFrequency Asymptotics.Families.ParetoScaleGlobal \
+  Asymptotics.Families.ParetoScaleInformation Asymptotics.Families.ParetoScaleLimits \
+  Asymptotics.Families.ParetoScaleLocal Asymptotics.Families.ParetoScaleRegular \
+  Asymptotics.Families.ParetoScaleRule Asymptotics.Families.ParetoScaleTransfer \
+  Asymptotics.Families.ParetoScaleUnique
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
