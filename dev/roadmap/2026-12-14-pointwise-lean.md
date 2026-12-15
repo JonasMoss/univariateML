@@ -13,24 +13,25 @@ uses a common exterior bound for all six proper holds.
 
 **Moving endpoints, 15 December.** The [common proofs for steps 3–6](#common-proofs-after-the-first-transfer)
 now cover [18 endpoint-only rows](../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint),
-[nine joint Pareto scale rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
-and [six joint Pareto upper-shape rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape).
+[nine joint Pareto scale rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale),
+[six joint Pareto upper-shape rows](../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape)
+and [15 joint beta rows](../research/asymptotics-coverage/pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters).
 Each fitting regime has regular, critical and fractional limits.
-The 24 remaining local-to-global rows comprise 15 beta fits with nuisance
-parameters at one moving endpoint, one two-endpoint regular beta fit
+The nine remaining local-to-global rows comprise the regular
+[two-endpoint beta fit](../research/asymptotics-coverage/beta.md)
 and eight fixed-endpoint interiors.
 
-Next use the common [beta argument](../research/asymptotics-coverage/beta.md)
-for the 15 single-endpoint rows. Start with confinement of the free
-coordinates after transforming the distance to the endpoint. This is
-the step that must hold on the full fitting domain before the local
-limits can be used.
+For the two-endpoint fit, use concavity in inverse affine coordinates.
+For the interiors, check whether the [slice restriction](../research/asymptotics-coverage/gb2.md)
+passes the known full-family gap to the five Feller–Pareto fits. The
+[three generalized beta interiors](../research/evaluations/2026-12-13-genbeta-global.md#regular-interiors)
+require a separate comparison when the moving-edge shape can vary.
 
 ## What the counts say
 
 The table and audit priorities below describe the original source
-audit at `a185b5c8b`. The six held fatigue rows, 18 endpoint-only rows and
-15 joint Pareto rows have since moved
+audit at `a185b5c8b`. The six held fatigue rows, 18 endpoint-only rows,
+15 joint Pareto rows and 15 joint beta rows have since moved
 from `lean-local` to `lean` in the [live inventory](../research/asymptotics-coverage/README.md).
 Their global sources now point directly to the updated evidence.
 

@@ -6,13 +6,15 @@ The final sections also treat unit and subunit cases and free-shape spikes.
 The argument concerns the ideal likelihood, including regimes without
 a numerical implementation. A held parameter always has its true value.
 
-[Lean status](pointwise-tools.md#one-free-endpoint).
-With the shapes and opposite endpoint held, Lean proves the global
-laws for all nine single-endpoint rows above exponent one. For
-generalized beta the nonregular report is the relative scale error.
-For nonstandard beta the reported errors have opposite signs at
-opposite endpoints. The 15 one-edge rows with nuisance coordinates
-and the regular two-endpoint row still need the global transfer.
+**Lean status.** All 24 one-edge rows with held moving-edge shape above
+one now have formal global limits. The [nine endpoint-only rows](pointwise-tools.md#one-free-endpoint)
+use a scalar comparison. The [15 joint rows](pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
+use a different proof from the compactification below. Five log density
+values give parameter recovery, and log concavity gives a uniform empirical
+comparison. Lean proves attainment and uniqueness with probability tending
+to one, and consistency with total log likelihood loss tending to zero in
+probability. The almost sure eventual assertion and the larger slack below
+remain written. The regular two-endpoint row still needs its global Lean transfer.
 
 ## One theorem for 24 rows
 

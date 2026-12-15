@@ -41,7 +41,7 @@ proof or extension. For `coverage.csv` follow the matching evidence
 cell. The `map_status` column in the global file describes the mapped
 evidence, which can be local or concern a different estimator.
 The current verdict takes precedence over historical predictions.
-The 146 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
+The 131 locally labelled rows are [resolved below](#what-remains-after-every-row-has-evidence).
 
 The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
@@ -104,8 +104,8 @@ The table counts truth strata as of 2026-12-15. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 809 |
-| lean-local | 112 |
+| lean | 824 |
+| lean-local | 97 |
 | lean-rate | 0 |
 | written | 94 |
 | written-local | 34 |
@@ -307,7 +307,7 @@ comparison with estimated sharp selection probability 0.9630.
 
 ## What remains after every row has evidence
 
-Of the **146 rows with local evidence**, 24 have global laws and 122
+Of the **131 rows with local evidence**, nine have global laws and 122
 have unbounded likelihood. The local labels are preserved so a written
 global argument never upgrades a formalized local theorem to a formalized
 global one.
@@ -315,18 +315,18 @@ global one.
 | Family | Local Lean | Local written | Global law | Unbounded |
 |---|---:|---:|---:|---:|
 | Feller–Pareto | 44 | 12 | 5 | 51 |
-| Nonstandard beta | 22 | 13 | 7 | 28 |
-| Generalized beta | 24 | 3 | 12 | 15 |
+| Nonstandard beta | 16 | 13 | 1 | 28 |
+| Generalized beta | 15 | 3 | 3 | 15 |
 | Pareto IV | 15 | 4 | 0 | 19 |
 | Pareto III | 6 | 2 | 0 | 8 |
 | Fatigue life | 1 | 0 | 0 | 1 |
 
 The [18 endpoint-only rows](pointwise-tools.md#one-free-endpoint),
-[nine Pareto scale rows](pointwise-tools.md#pareto-threshold-and-scale)
-and [six Pareto upper-shape rows](pointwise-tools.md#pareto-threshold-and-upper-shape)
-now have global Lean evidence. Of the 24 remaining transfers, 15 allow
-nuisance parameters at a moving beta endpoint, one moves both beta
-endpoints, and eight hold the endpoint fixed.
+[nine Pareto scale rows](pointwise-tools.md#pareto-threshold-and-scale),
+[six Pareto upper-shape rows](pointwise-tools.md#pareto-threshold-and-upper-shape)
+and [15 joint beta rows](pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
+now have global Lean evidence. Of the nine remaining transfers, one
+moves both beta endpoints and eight hold the endpoint fixed.
 
 ### How the transfers work
 

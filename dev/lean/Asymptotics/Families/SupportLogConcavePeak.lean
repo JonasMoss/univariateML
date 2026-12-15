@@ -1,17 +1,35 @@
 module
 
-public import Asymptotics.Families.GB2UniformMode
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 set_option linter.style.header false
+
+/-!
+# Peak bounds for competing log-concave densities
+
+Separated sample windows force a common height bound above each likelihood
+benchmark. The bound is uniform in the lower endpoint of the support.
+
+## Deviations
+
+The sample must be strictly inside the candidate support and have the
+stated lower bound for mean absolute deviation about every point.
+-/
+
 @[expose] public section
 open Real Set MeasureTheory Filter Topology
 open scoped ENNReal
 namespace Asymptotics.SupportLogConcavePeak
-theorem peak_mul_distance_le {f : ℝ → ℝ} {m y : ℝ}
-    (hconc : ConcaveOn ℝ (Ioi 0) f) (hm0 : 0<m) (hy0 : 0<y) (hm : f y ≤ f m)
-    (hi : IntegrableOn (fun z ↦ exp (f z)) (Ioi 0) volume)
-    (hn : (∫ z in Ioi 0, exp (f z)) = 1) :
+theorem peak_mul_distance_le_on {f : ℝ → ℝ} {a m y : ℝ}
+    (hconc : ConcaveOn ℝ (Ioi a) f) (hm0 : a < m) (hy0 : a < y) (hm : f y ≤ f m)
+    (hi : IntegrableOn (fun z ↦ exp (f z)) (Ioi a) volume)
+    (hn : (∫ z in Ioi a, exp (f z)) = 1) :
     exp (f m) * |y - m| ≤ exp 1 * (1 + (f m - f y)) := by
   let d := f m - f y
   have hd : 0 ≤ d := sub_nonneg.mpr hm
@@ -59,11 +77,11 @@ theorem peak_mul_distance_le {f : ℝ → ℝ} {m y : ℝ}
     nlinarith only [h, (mul_le_mul_of_nonneg_right hub.2 hd).trans htd,
       show d = f m - f y from rfl]
   have ht1 : t ≤ 1 := (inv_le_one₀ hden).mpr (by linarith)
-  have hb0 : 0<b := by
+  have hb0 : a<b := by
     dsimp [b]
-    nlinarith [mul_nonneg (sub_nonneg.mpr ht1) hm0.le,
-      mul_pos ht hy0]
-  have hS : S⊆Ioi 0 := fun z hz ↦ (lt_min hm0 hb0).trans_le hz.1
+    nlinarith only [mul_nonneg (sub_nonneg.mpr ht1) (sub_nonneg.mpr hm0.le),
+      mul_pos ht (sub_pos.mpr hy0)]
+  have hS : S⊆Ioi a := fun z hz ↦ (lt_min hm0 hb0).trans_le hz.1
   have hiS := hi.mono_set hS
   have hle := setIntegral_mono_on (μ := volume)
     (integrableOn_const (by simp [S] : volume S ≠ ⊤))
@@ -86,11 +104,18 @@ theorem peak_mul_distance_le {f : ℝ → ℝ} {m y : ℝ}
   simpa using (div_le_iff₀ (mul_pos he hden)).mp hbound
 
 
-theorem uniform_peak_at_sample_dominator {c d : ℝ} (hd : 0<d) :
-    ∃ B M : ℝ, ∀ {n : ℕ} (y : Fin n → ℝ) (_hn : 0<n)
-      (f : ℝ→ℝ) (m : ℝ), 0<m → (∀ i,0<y i) →
-      ConcaveOn ℝ (Ioi 0) f → IntegrableOn (fun z ↦ exp (f z)) (Ioi 0) volume →
-      (∫ z in Ioi 0, exp (f z))=1 → (∀ i,f (y i)≤f m) →
+theorem peak_mul_distance_le {f : ℝ → ℝ} {m y : ℝ}
+    (hconc : ConcaveOn ℝ (Ioi 0) f) (hm0 : 0 < m) (hy0 : 0 < y) (hm : f y ≤ f m)
+    (hi : IntegrableOn (fun z ↦ exp (f z)) (Ioi 0) volume)
+    (hn : (∫ z in Ioi 0, exp (f z)) = 1) :
+    exp (f m) * |y - m| ≤ exp 1 * (1 + (f m - f y)) :=
+  peak_mul_distance_le_on hconc hm0 hy0 hm hi hn
+
+theorem uniform_peak_at_sample_dominator_on {c d : ℝ} (hd : 0 < d) :
+    ∃ B M : ℝ, ∀ (a : ℝ) {n : ℕ} (y : Fin n → ℝ) (_hn : 0<n)
+      (f : ℝ→ℝ) (m : ℝ), a<m → (∀ i,a<y i) →
+      ConcaveOn ℝ (Ioi a) f → IntegrableOn (fun z ↦ exp (f z)) (Ioi a) volume →
+      (∫ z in Ioi a, exp (f z))=1 → (∀ i,f (y i)≤f m) →
       (∀ m : ℝ, d*(1+|m|) ≤ (∑ i, |y i-m|)/n) →
       c ≤ (∑ i, f (y i))/n →
       exp c ≤ exp (f m) ∧
@@ -105,7 +130,7 @@ theorem uniform_peak_at_sample_dominator {c d : ℝ} (hd : 0<d) :
   let B := max B₀ (exp c)
   have hB : 0<B := (exp_pos c).trans_le (le_max_right _ _)
   refine ⟨B, exp 1*(1+log B-c)/(exp c*d), ?_⟩
-  intro n y hn f m hm0 hy0 hconc hi hnorm hmode hdev hc
+  intro a n y hn f m hm0 hy0 hconc hi hnorm hmode hdev hc
   let H := exp (f m)
   have hH : 0<H := exp_pos _
   have hn' : (0:ℝ)<n := by exact_mod_cast hn
@@ -116,7 +141,7 @@ theorem uniform_peak_at_sample_dominator {c d : ℝ} (hd : 0<d) :
       simpa only [mul_comm] using ((le_div_iff₀ hn').mp hc).trans h)
   have hcl : exp c≤H := exp_le_exp.mpr hm
   have hh (i : Fin n) : H*|y i-m|≤exp 1*(1+(f m-f (y i))) :=
-    peak_mul_distance_le hconc hm0 (hy0 i) (hmode i) hi hnorm
+    peak_mul_distance_le_on hconc hm0 (hy0 i) (hmode i) hi hnorm
   have hs := Finset.sum_le_sum (s:=Finset.univ) (fun i _ ↦ hh i)
   simp only [← Finset.mul_sum,Finset.sum_add_distrib,Finset.sum_sub_distrib,
     Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one] at hs
@@ -153,27 +178,50 @@ theorem uniform_peak_at_sample_dominator {c d : ℝ} (hd : 0<d) :
   exact (hr.trans hz).trans (by gcongr)
 
 
+theorem uniform_peak_at_sample_dominator {c d : ℝ} (hd : 0 < d) :
+    ∃ B M : ℝ, ∀ {n : ℕ} (y : Fin n → ℝ) (_hn : 0<n)
+      (f : ℝ→ℝ) (m : ℝ), 0<m → (∀ i,0<y i) →
+      ConcaveOn ℝ (Ioi 0) f → IntegrableOn (fun z ↦ exp (f z)) (Ioi 0) volume →
+      (∫ z in Ioi 0, exp (f z))=1 → (∀ i,f (y i)≤f m) →
+      (∀ m : ℝ, d*(1+|m|) ≤ (∑ i, |y i-m|)/n) →
+      c ≤ (∑ i, f (y i))/n →
+      exp c ≤ exp (f m) ∧
+      exp (f m) ≤ B ∧ |m|≤M := by
+  obtain ⟨B,M,h⟩ := uniform_peak_at_sample_dominator_on (c:=c) hd
+  exact ⟨B,M,h 0⟩
+
 /-- All positive-gap densities on a normalized log-concave superlevel
 have a common peak bound, even without assuming a mode is attained. -/
-theorem uniform_peak {c d : ℝ} (hd : 0<d) :
-    ∃ B>0, ∀ {n : ℕ} (y : Fin n→ℝ) (hn : 0<n)
+theorem uniform_peak_on {c d : ℝ} (hd : 0 < d) :
+    ∃ B>0, ∀ (a : ℝ) {n : ℕ} (y : Fin n→ℝ) (_hn : 0<n)
+      (f : ℝ→ℝ), (∀ i,a<y i) →
+      ConcaveOn ℝ (Ioi a) f → IntegrableOn (fun z ↦ exp (f z)) (Ioi a) volume →
+      (∫ z in Ioi a, exp (f z))=1 →
+      (∀ m : ℝ, d*(1+|m|) ≤ (∑ i, |y i-m|)/n) →
+      c ≤ (∑ i, f (y i))/n →
+      ∀ m>a,exp (f m)≤B := by
+  obtain ⟨B,M,hB⟩ := uniform_peak_at_sample_dominator_on (c:=c) hd
+  refine ⟨max B 1,lt_of_lt_of_le zero_lt_one (le_max_right _ _),?_⟩
+  intro a n y hn f hy hc hi hN hdev hL m hm
+  by_cases h : ∀ i,f (y i)≤f m
+  · exact ((hB a y hn f m hm hy hc hi hN h hdev hL).2.1).trans (le_max_left _ _)
+  · push Not at h
+    obtain ⟨i,hi'⟩ := h
+    obtain ⟨j,hj,hmax⟩ := Finset.exists_max_image Finset.univ (fun i : Fin n ↦ f (y i))
+      ⟨i,Finset.mem_univ i⟩
+    have hdom (i : Fin n) : f (y i)≤f (y j) := hmax i (Finset.mem_univ i)
+    exact (exp_le_exp.mpr (hi'.le.trans (hdom i))).trans
+      (((hB a y hn f (y j) (hy j) hy hc hi hN hdom hdev hL).2.1).trans (le_max_left _ _))
+
+theorem uniform_peak {c d : ℝ} (hd : 0 < d) :
+    ∃ B>0, ∀ {n : ℕ} (y : Fin n→ℝ) (_hn : 0<n)
       (f : ℝ→ℝ), (∀ i,0<y i) →
       ConcaveOn ℝ (Ioi 0) f → IntegrableOn (fun z ↦ exp (f z)) (Ioi 0) volume →
       (∫ z in Ioi 0, exp (f z))=1 →
       (∀ m : ℝ, d*(1+|m|) ≤ (∑ i, |y i-m|)/n) →
       c ≤ (∑ i, f (y i))/n →
       ∀ m>0,exp (f m)≤B := by
-  obtain ⟨B,M,hB⟩ := uniform_peak_at_sample_dominator (c:=c) hd
-  refine ⟨max B 1,lt_of_lt_of_le zero_lt_one (le_max_right _ _),?_⟩
-  intro n y hn f hy hc hi hN hdev hL m hm
-  by_cases h : ∀ i,f (y i)≤f m
-  · exact ((hB y hn f m hm hy hc hi hN h hdev hL).2.1).trans (le_max_left _ _)
-  · push_neg at h
-    obtain ⟨i,hi'⟩ := h
-    obtain ⟨j,hj,hmax⟩ := Finset.exists_max_image Finset.univ (fun i : Fin n ↦ f (y i))
-      ⟨i,Finset.mem_univ i⟩
-    have hdom (i : Fin n) : f (y i)≤f (y j) := hmax i (Finset.mem_univ i)
-    exact (exp_le_exp.mpr (hi'.le.trans (hdom i))).trans
-      (((hB y hn f (y j) (hy j) hy hc hi hN hdom hdev hL).2.1).trans (le_max_left _ _))
+  obtain ⟨B,hB,h⟩ := uniform_peak_on (c:=c) hd
+  exact ⟨B,hB,h 0⟩
 
 end Asymptotics.SupportLogConcavePeak

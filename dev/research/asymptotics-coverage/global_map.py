@@ -48,6 +48,10 @@ def edge(f, free, point):
             return "law", "", "Global joint threshold and scale fit with all shapes held."
         if f in {"fpareto", "pareto4"} and free == {"min", "shape1"}:
             return "law", "", "Global joint threshold and upper shape fit with scale held."
+        if f == "genbeta" and {"scale"} < free <= {"scale", "shape1", "shape3"}:
+            return "law", "", "Global joint scale and nuisance fit with upper shape held."
+        if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
+            return "law", "", "Global joint fit of one endpoint and the opposite shape."
     return "law", source, "Finite global fit eventually. Use the joint law in the proof."
 
 
@@ -140,7 +144,7 @@ def generate():
                         global_verdict=verdict, global_source=proof or "coverage.csv",
                         map_status=x["status"], atlas_failure_reference=ref, scope=note))
     for family, laws, spikes in [
-        ("fpareto", 5, 51), ("genbeta", 12, 15), ("nsbeta", 7, 28),
+        ("fpareto", 5, 51), ("genbeta", 3, 15), ("nsbeta", 1, 28),
         ("pareto4", 0, 19), ("pareto3", 0, 8), ("fatigue", 0, 1),
     ]:
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):

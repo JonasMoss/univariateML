@@ -36,6 +36,15 @@ controls all maximizers simultaneously. For the beta scale use
 [NSBetaEndpointGlobal](Families/NSBetaEndpointGlobal.lean) treats either
 end of a translated or reflected beta sample.
 
+For a free endpoint and nuisance parameters, [GenBetaJointGlobal](Families/GenBetaJointGlobal.lean)
+proves a likelihood gap on the full positive domain and passes it to
+each slice. The regular laws for physical observations are in
+[GenBetaJointRegularGlobal](Families/GenBetaJointRegularGlobal.lean)
+and [NSBetaJointRegular](Families/NSBetaJointRegular.lean). Both
+families use [GenBetaJointLimits](Families/GenBetaJointLimits.lean)
+for the critical and fractional laws. The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
+explains the five-point recovery and the signs of the endpoint errors.
+
 With threshold and scale both free and all Pareto shapes held, see
 [ParetoScaleGlobal](Families/ParetoScaleGlobal.lean) for attainment,
 consistency and regular efficiency, [ParetoScaleUnique](Families/ParetoScaleUnique.lean)

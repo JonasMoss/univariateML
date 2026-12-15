@@ -395,11 +395,11 @@ genbeta,shape1,scale+shape2+shape3,edge exponent =2,unbounded,beta.md,lean-local
 genbeta,shape1,scale+shape2+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
 genbeta,shape1,scale+shape2+shape3,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
 genbeta,shape1,scale+shape2+shape3,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
-genbeta,shape1+shape2,scale+shape3,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-genbeta,shape1+shape2,scale+shape3,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2,scale+shape3,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
+genbeta,shape1+shape2,scale+shape3,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape1+shape2,scale+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GBEndpointTrace.fixed_beta_shapes_failure,Subunit contact.
 genbeta,shape1+shape2,scale+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-genbeta,shape1+shape2,scale+shape3,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape1+shape2,scale+shape3,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape1+shape2+shape3,scale,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 genbeta,shape1+shape2+shape3,scale,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 genbeta,shape1+shape2+shape3,scale,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9GenBeta.fixed_shapes_failure,Subunit contact.
@@ -410,17 +410,17 @@ genbeta,shape1+shape3,scale+shape2,edge exponent =2,unbounded,beta.md,lean-local
 genbeta,shape1+shape3,scale+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
 genbeta,shape1+shape3,scale+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
 genbeta,shape1+shape3,scale+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3GeneralizedBetaSingular.divergent_sequences_require_subunit_contact,A moving endpoint has its own shape free.
-genbeta,shape2,scale+shape1+shape3,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-genbeta,shape2,scale+shape1+shape3,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2,scale+shape1+shape3,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
+genbeta,shape2,scale+shape1+shape3,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2,scale+shape1+shape3,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3HeldScaleShape2.held_shape2_failure,Subunit contact.
 genbeta,shape2,scale+shape1+shape3,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-genbeta,shape2,scale+shape1+shape3,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2,scale+shape1+shape3,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2,scale+shape1+shape3,shape2=1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-genbeta,shape2+shape3,scale+shape1,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-genbeta,shape2+shape3,scale+shape1,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2+shape3,scale+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
+genbeta,shape2+shape3,scale+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape2+shape3,scale+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3GeneralizedBetaHeldPower.criterion,Subunit contact.
 genbeta,shape2+shape3,scale+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-genbeta,shape2+shape3,scale+shape1,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+genbeta,shape2+shape3,scale+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint scale and nuisance fit with upper shape held.
 genbeta,shape3,scale+shape1+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
 genbeta,shape3,scale+shape1+shape2,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
 genbeta,shape3,scale+shape1+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.GB3EndpointBound.held_shape3_failure,A moving endpoint has its own shape free.
@@ -640,11 +640,11 @@ nsbeta,max,min+shape1+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,Uni
 nsbeta,max+min,shape1+shape2,interior,law,coverage.csv,lean,,
 nsbeta,max+min+shape1,shape2,interior,law,coverage.csv,lean,,
 nsbeta,max+min+shape2,shape1,interior,law,coverage.csv,lean,,
-nsbeta,max+shape1,min+shape2,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-nsbeta,max+shape1,min+shape2,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1,min+shape2,edge exponent >2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
+nsbeta,max+shape1,min+shape2,edge exponent =2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,max+shape1,min+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
 nsbeta,max+shape1,min+shape2,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-nsbeta,max+shape1,min+shape2,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,max+shape1,min+shape2,1<edge exponent <2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,max+shape1+shape2,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape1+shape2,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape1+shape2,min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
@@ -670,11 +670,11 @@ nsbeta,min+shape1+shape2,max,edge exponent =2,law,coverage.csv,lean,,Global fit 
 nsbeta,min+shape1+shape2,max,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
 nsbeta,min+shape1+shape2,max,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
 nsbeta,min+shape1+shape2,max,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
-nsbeta,min+shape2,max+shape1,edge exponent >2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
-nsbeta,min+shape2,max+shape1,edge exponent =2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape2,max+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
+nsbeta,min+shape2,max+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,min+shape2,max+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
 nsbeta,min+shape2,max+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
-nsbeta,min+shape2,max+shape1,1<edge exponent <2,law,beta.md,lean-local,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,min+shape2,max+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,shape1,max+min+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape1,max+min+shape2,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape1,max+min+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.

@@ -10,10 +10,11 @@ theorem below concerns the possible true laws, independently of how a
 likelihood is optimized.
 
 These results supply common arguments for steps 3–6. The
-[endpoint-only applications](#one-free-endpoint) and joint Pareto fits
+[endpoint-only applications](#one-free-endpoint), joint Pareto fits
 with free [scale](#pareto-threshold-and-scale) or [upper shape](#pareto-threshold-and-upper-shape)
-settle 33 of the 57
-rows that had only local Lean evidence for a global law.
+and [joint beta fits](#one-beta-endpoint-with-free-nuisance-parameters)
+settle 48 of the 57 rows that had only local Lean evidence for a global law
+after the fatigue transfers.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
 
@@ -245,9 +246,88 @@ coordinate the [local theorem](../../lean/Asymptotics/Families/ParetoJointLocal.
 undoes the two normalizations. The [transfer](../../lean/Asymptotics/Families/ParetoJointTransfer.lean)
 then reflects the outward displacement into the physical threshold error.
 
-**Remaining work.** The 24 remaining transfers are 15 one-edge
-[beta fits](beta.md) with nuisance coordinates, a regular two-endpoint
-beta fit and eight fixed-endpoint interiors.
+### One beta endpoint with free nuisance parameters
+
+Take $X=bV^{1/a}$ for $V\sim\mathrm{Beta}(p,q)$. Hold $q>1$ and fit
+$b$ with either or both of $a,p$. At $a=1$ held, $X$ can be distance
+from the fixed end of a nonstandard beta interval. Reflection exchanges
+the roles of its two shapes. The [parameter table](beta.md#one-theorem-for-24-rows)
+lists the holds. Lean uses negative log scale $t=-\log b$, then $(a,p,q)$.
+The [physical likelihoods](../../lean/Asymptotics/Families/GenBetaJointPhysical.lean)
+differ from their transformed versions by a common data term.
+
+For $q>2$ the [generalized](../../lean/Asymptotics/Families/GenBetaJointRegularGlobal.lean)
+and [nonstandard](../../lean/Asymptotics/Families/NSBetaJointRegular.lean)
+theorems give a joint Gaussian law at rate $\sqrt n$ with inverse
+information in reported coordinates. The [regular restriction](../../lean/Asymptotics/Families/GenBetaJointRegular.lean)
+also handles total log likelihood losses $o_P(1)$ in the transformed chart.
+
+For $1<q\le2$ use [physical_mixed or physical_ns_mixed](../../lean/Asymptotics/Families/GenBetaJointLimits.lean).
+The two implications in `MixedLimits` give existence and a law for every
+exact fit on events of probability tending to one. In `Reported`, the
+root-$n$ nuisance block is Gaussian with the inverse fixed-endpoint
+information, independent of the endpoint. For the physical endpoint
+$U$, write $c=b$ at an upper endpoint and $c=-b$ at a lower endpoint.
+In the normalization used by Lean,
+
+* $q=2$ gives $\sqrt{n\log n}(\hat U-U)\Rightarrow(c/a)Z$ with
+  $Z\sim N(0,2B(p,q))$.
+* $1<q<2$ gives $(n/(qB(p,q)))^{1/q}(\hat U-U)\Rightarrow(c/a)Z_q$,
+  where $Z_q$ is the Poisson score root for intensity $q y^{q-1}dy$.
+  This scaling puts the power in the limit multiplier.
+
+**How five values exclude escaping parameters.** In negative log
+observations, let $u$ be a trial location and $g$ its log density.
+For an interior point $x$ take $g_i=g(x+i)$, $i=0,\ldots,4$. Set
+$$
+D_i=\left[1-\exp\left(\frac{g_i+g_{i+2}-2g_{i+1}}{q-1}\right)\right]^{-1},
+\qquad i=0,1,2.
+$$
+The [recovery theorem](../../lean/Asymptotics/Families/GenBetaJointIdentify.lean)
+uses $s=e^a$ and $z=e^{a(x-u)}$. Second differences cancel the affine
+part of $g$, giving
+$$
+\frac{D_0+D_2-2}{D_1}=s+s^{-1},\qquad
+D_0\frac{(s-1)^2}{s}+2=zs+(zs)^{-1}.
+$$
+Both arguments exceed one. Inverting $v\mapsto v+1/v$ twice recovers
+$a$ and $u$ continuously. A first difference then gives $p$.
+
+If the affinity approached one outside a neighborhood of truth, the
+square root likelihood ratios would converge to one in mean square.
+A subsequence gives almost everywhere convergence. Positivity of the
+true density lets us choose one $x$ for which all five log densities
+converge. Recovery contradicts escape. This proves a [uniform affinity gap](../../lean/Asymptotics/Families/GenBetaJointAffinity.lean)
+without truncating the parameter domain. The five values belong to the
+candidate densities. The proof uses no assumptions about sample spacing.
+
+**From affinity to the MLE.** [BetaEmpirical.excludes_event](../../lean/Asymptotics/Families/BetaEmpirical.lean)
+compares log-concave densities on moving right half-lines under a nonatomic
+sampling law that charges $(1,2)$ and $(4,5)$ and has an integrable reference
+log density. Separated windows [bound the peak](../../lean/Asymptotics/Families/SupportLogConcavePeak.lean)
+of any competitive density. Clipping log densities from below then leaves
+bounded functions whose upper level sets are intervals. A uniform empirical
+interval bound and the affinity gap control all strictly feasible trials.
+[The beta kernel](../../lean/Asymptotics/Families/GenBetaJointKernel.lean)
+satisfies these hypotheses, and the [extended criterion](../../lean/Asymptotics/Families/GenBetaJointBasic.lean)
+handles infeasible trials.
+
+[GenBetaJoint.exterior](../../lean/Asymptotics/Families/GenBetaJointGlobal.lean)
+transfers the comparison to each continuous chart with a continuous left
+inverse. It gives consistency and [attainment](../../lean/Asymptotics/Families/GenBetaJointSelection.lean)
+with high probability. A measurable selection rule takes uncentered
+negative log distances to the fixed endpoint. The [population signs](../../lean/Asymptotics/Families/GenBetaJointSign.lean)
+and [local curvature](../../lean/Asymptotics/Families/GenBetaJointCurvature.lean)
+yield [uniqueness](../../lean/Asymptotics/Families/GenBetaJointUnique.lean)
+with probability tending to one on both charts. In the
+[mixed-rate chart](../../lean/Asymptotics/Families/GenBetaJointMixed.lean),
+[agreement](../../lean/Asymptotics/Families/GenBetaJointAgreement.lean)
+with the [local optimizer](../../lean/Asymptotics/Families/GenBetaJointLocal.lean)
+[transfers both laws](../../lean/Asymptotics/Families/GenBetaJointTransfer.lean)
+to every global maximizing sequence.
+
+**Remaining work.** One regular two-endpoint beta fit and eight
+fixed-endpoint interiors remain in the local-to-global group.
 
 ## 4. Which fits land exactly on a smooth face?
 
@@ -398,5 +478,24 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.ParetoScaleLocal Asymptotics.Families.ParetoScaleRegular \
   Asymptotics.Families.ParetoScaleRule Asymptotics.Families.ParetoScaleTransfer \
   Asymptotics.Families.ParetoScaleUnique
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The joint beta build checked these 20 targets and their dependencies.
+The transitive axiom audit covered 225 theorems, including private helpers,
+and found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.SupportLogConcavePeak Asymptotics.Families.BetaEmpirical \
+  Asymptotics.Families.GenBetaJointAffinity Asymptotics.Families.GenBetaJointAgreement \
+  Asymptotics.Families.GenBetaJointBasic Asymptotics.Families.GenBetaJointCurvature \
+  Asymptotics.Families.GenBetaJointGlobal Asymptotics.Families.GenBetaJointIdentify \
+  Asymptotics.Families.GenBetaJointKernel Asymptotics.Families.GenBetaJointLimits \
+  Asymptotics.Families.GenBetaJointLocal Asymptotics.Families.GenBetaJointMixed \
+  Asymptotics.Families.GenBetaJointPhysical Asymptotics.Families.GenBetaJointRegular \
+  Asymptotics.Families.GenBetaJointRegularGlobal Asymptotics.Families.GenBetaJointSelection \
+  Asymptotics.Families.GenBetaJointSign Asymptotics.Families.GenBetaJointTransfer \
+  Asymptotics.Families.GenBetaJointUnique Asymptotics.Families.NSBetaJointRegular
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
