@@ -116,6 +116,11 @@ Within the Gaussian core, the survival numerator is evaluated as a log-domain di
 
 ## Details
 
+With cutoff free, the [expanding core analysis](../../../../../dev/research/evaluations/2026-12-16-huber.md)
+orders the winning cutoffs as a farthest observation level moves outward.
+Each core configuration supplies at most one. With center and scale held,
+the number of distinct positive residual magnitudes is a sharp upper bound.
+
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locscale.md) derives these boundary conditions, including the relevant held parameters.
 
 Shape may be held as a tuning constant or estimated. The Laplace scale is

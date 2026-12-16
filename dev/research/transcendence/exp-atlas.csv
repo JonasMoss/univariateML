@@ -11,7 +11,6 @@ bnbinom,alpha,beta+size,unresolved,Count shifts cancel but the zero-count Gamma 
 bnbinom,beta,alpha+size,unresolved,Finite stationary list but no effective general noninteger Gamma height comparison,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 bnbinom,size,alpha+beta,unresolved,Finite stationary list but no effective general noninteger Gamma height comparison,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 burr,all free,scale+shape1+shape2,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
-burr,shape2,scale+shape1,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
 cmb,all free,nu+prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
 cmb,nu,prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
 emg,all free,lambda+mu+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
@@ -44,26 +43,18 @@ gengamma,sigma,Q+mu,unresolved,Variable Gamma normalization and distinct lognorm
 gev,all free,mu+sigma+xi,exp,Separate Gumbel and finite endpoint cases,univariateML-cpp/include/cppunivariate/distributions/gev/README.md
 gev,mu,sigma+xi,exp,Separate Gumbel and finite endpoint cases,univariateML-cpp/include/cppunivariate/distributions/gev/README.md
 gev,sigma,mu+xi,exp,Separate Gumbel and finite endpoint cases,univariateML-cpp/include/cppunivariate/distributions/gev/README.md
-gpd,mu,sigma+xi,exp,Separate exponential and uniform endpoint cases,univariateML-cpp/include/cppunivariate/distributions/gpd/README.md
 ht,mu,nu+sigma,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/ht/README.md
 ht,mu+sigma,nu,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/ht/README.md
 ht,sigma,mu+nu,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/ht/README.md
-huber,all free,epsilon+mu+sigma,unresolved,Free clipping constant changes erf normalization,univariateML-cpp/include/cppunivariate/distributions/huber/README.md
-huber,mu,epsilon+sigma,unresolved,Free clipping constant changes erf normalization,univariateML-cpp/include/cppunivariate/distributions/huber/README.md
-huber,mu+sigma,epsilon,unresolved,Free clipping constant changes erf normalization,univariateML-cpp/include/cppunivariate/distributions/huber/README.md
-huber,sigma,epsilon+mu,unresolved,Free clipping constant changes erf normalization,univariateML-cpp/include/cppunivariate/distributions/huber/README.md
 hyper,all free,N+k+m,discrete,Unbounded integer population handled by grid and residue tests,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 hyper,N,k+m,rcf,Finite urn grid with rational masses,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 hyper,k,N+m,discrete,Unbounded integer population handled by grid and residue tests,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 hyper,m,N+k,discrete,Unbounded integer population handled by grid and residue tests,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 invburr,all free,scale+shape1+shape2,exp,Positive power kernel in scale/x,univariateML-cpp/include/cppunivariate/distributions/invburr/README.md
-invburr,shape2,scale+shape1,exp,Positive power kernel in scale/x,univariateML-cpp/include/cppunivariate/distributions/invburr/README.md
 invparalogis,all free,scale+shape,exp,Inverse Burr with equal shapes,univariateML-cpp/include/cppunivariate/distributions/invparalogis/README.md
 invparalogis,scale,shape,exp,Inverse Burr with equal shapes,univariateML-cpp/include/cppunivariate/distributions/invparalogis/README.md
-invpareto,all free,scale+shape,exp,Reciprocal Lomax with data-only Jacobian,univariateML-cpp/include/cppunivariate/distributions/invpareto/README.md
 invtrgamma,all free,scale+shape1+shape2,unresolved,Gamma of free first shape,univariateML-cpp/include/cppunivariate/distributions/invtrgamma/README.md
 invtrgamma,scale,shape1+shape2,unresolved,Gamma of free first shape,univariateML-cpp/include/cppunivariate/distributions/invtrgamma/README.md
-lomax,all free,kappa+lambda,exp,Positive affine power kernel,univariateML-cpp/include/cppunivariate/distributions/lomax/README.md
 lst,all free,df+mu+sigma,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 lst,df,mu+sigma,exp,Drop the fixed Student normalizer and retain the free scale factor,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 lst,mu,df+sigma,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
@@ -74,27 +65,20 @@ nig,beta+mu,alpha+delta,unresolved,Variable modified Bessel K of order one,univa
 nig,mu,alpha+beta+delta,unresolved,Variable modified Bessel K of order one,univariateML-cpp/include/cppunivariate/distributions/nig/README.md
 paralogis,all free,scale+shape,exp,Burr with equal shapes,univariateML-cpp/include/cppunivariate/distributions/paralogis/README.md
 paralogis,scale,shape,exp,Burr with equal shapes,univariateML-cpp/include/cppunivariate/distributions/paralogis/README.md
-pareto2,min,scale+shape,exp,Shifted Lomax with finite lower endpoint density,univariateML-cpp/include/cppunivariate/distributions/pareto2/README.md
 pareto4,min,scale+shape1+shape2,exp,Shifted Burr with separate lower contact rule,univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md
-pareto4,min+shape2,scale+shape1,exp,Shifted Burr with separate lower contact rule,univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md
 pareto4,scale+shape2,min+shape1,exp,Shifted Burr with separate lower contact rule,univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md
 pgw,scale,exponent+shape,exp,Positive power of one plus a positive power inside exp,univariateML-cpp/include/cppunivariate/distributions/pgw/README.md
 pgw,shape,exponent+scale,exp,Positive power of one plus a positive power inside exp,univariateML-cpp/include/cppunivariate/distributions/pgw/README.md
 sged,all free,mean+nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean,nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
-sged,mean+nu,sd+xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
-sged,mean+nu+sd,xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+sd,nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+sd+xi,nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+xi,nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
-sged,nu,mean+sd+xi,exp,Free mean and sd absorb both moment constants at fixed shape,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,sd,mean+nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,sd+xi,mean+nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,xi,mean+nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sgomp,all free,b+eta,exp,Exponential kernel including zero observation and zero shape,univariateML-cpp/include/cppunivariate/distributions/sgomp/README.md
 skellam,all free,mu1+mu2,unresolved,Variable modified Bessel I on the positive quadrant,univariateML-cpp/include/cppunivariate/distributions/skellam/README.md
-slash,all free,mu+sigma,exp,Drop Gaussian constant and restore the central value by continuity,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
-slash,sigma,mu,exp,Drop Gaussian constant and restore the central value by continuity,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 sn,all free,alpha+omega+xi,unresolved,Variable normal CDF factor,univariateML-cpp/include/cppunivariate/distributions/sn/README.md
 sn,omega,alpha+xi,unresolved,Variable normal CDF factor,univariateML-cpp/include/cppunivariate/distributions/sn/README.md
 sstd,all free,mean+nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md

@@ -1,8 +1,8 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 126 rows in 42 families with
+The [mask table](exp-atlas.csv) covers the 110 rows in 36 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
-For **38 masks**, a first-order decision procedure can determine whether a
+For **28 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
 One reduction needs only real closed fields. Six further masks
 have separate integer procedures, five unconditional and one using real Schanuel.
@@ -10,10 +10,10 @@ have separate integer procedures, five unconditional and one using real Schanuel
 | Route | Masks | Scope |
 |---|---:|---|
 | `rcf` | 1 | Unconditional real closed field decision |
-| `exp` | 37 | Ordered real exponential field decision under real Schanuel |
+| `exp` | 27 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 5 | Unconditional integer procedures for urns and beta-binomial with alpha held |
 | `discrete_sc` | 1 | All-free beta-binomial, with real Schanuel for the fitted NB comparison |
-| `unresolved` | 82 | No general reduction for both questions supplied here |
+| `unresolved` | 76 | No general reduction for both questions supplied here |
 
 A mask denotes **all admissible values** of the stated holds, with observations
 and real holds given exactly as real algebraic numbers. Integers are encoded
@@ -104,27 +104,23 @@ settles that mask directly, so it has left this audit.
 
 ### Positive and moving supports
 
-- `burr`, `invburr`, `paralogis`, `invparalogis`, `lomax`, `invpareto`,
+- `burr`, `invburr`, `paralogis`, `invparalogis`,
   `expweibull` and `pgw` use positive observations in the atlas fitting
   problems. Reciprocal transformations contribute data-only Jacobians.
   In particular the CDF factor $1-\exp(-u)$ in `expweibull` is positive for
   $u>0$. The positive-data scope matters even where distribution support
   includes zero.
-- For `pareto2` use the shifted Lomax formula including density
-  $\mathrm{shape}/\mathrm{scale}$ at threshold. For `pareto4` with threshold
-  held use strictly positive excesses. With threshold free and scale and
+- For `pareto4` with threshold held use strictly positive excesses.
+  With threshold free and scale and
   lower power $b$ held, $b<1$ gives an unbounded spike as the threshold
   rises to the minimum. For $b>1$ contact gives zero, and for $b=1$ it
   gives $\mathrm{shape1}/\mathrm{scale}$. For `frechet` require positive
   excesses because contact gives zero. Both Fréchet masks fit $\lambda\ge1$.
-- For `gev` fit $-1\le\xi\le1$ and for `gpd` fit $\xi\ge-1$ above or at
-  the held threshold. Use the Gumbel or exponential formula at zero shape.
+- For `gev` fit $-1\le\xi\le1$. Use the Gumbel formula at zero shape.
   Otherwise require $1+\xi(x-\mu)/\sigma>0$ in the interior. At equality
-  only $\xi=-1$ gives positive density, $1/\sigma$. A GPD threshold
-  observation has density $1/\sigma$.
-- For `foldnorm` sum the two Gaussian kernels, allowing $x=0$ and $\mu=0$.
-  For `slash` the kernel $(1-\exp(-z^2/2))/z^2$ at standardized residual
-  zero is $1/2$. Both drop the same Gaussian constant across all branches.
+  only $\xi=-1$ gives positive density, $1/\sigma$.
+- For `foldnorm` sum the two Gaussian kernels, allowing $x=0$ and $\mu=0$
+  and dropping the common Gaussian constant.
   For `sgomp` allow zero observations and the ordinary exponential member
   $\eta=0$ in the same positive formula.
 - For [Tukey lambda](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md)
@@ -137,22 +133,19 @@ settles that mask directly, so it has left this audit.
   density zero below shape one, $1/(2\sigma)$ at one and $1/\sigma$ above
   one. Larger absolute residuals are outside support.
 
-### Fixed shape in the two-piece families
+### Recent structural classifications
 
-For [SGED](../../../univariateML-cpp/include/cppunivariate/distributions/sged/README.md)
-with only $\nu$ held, use a raw join $a\in\mathbb R$, width $b>0$ and
-skew $q=\xi>0$. Write $z=(x-a)/b$ and take $v=z/q$ for $z>0$ and
-$v=qz$ otherwise. The kernel is $\exp(-|v|^\nu)/(b(q+1/q))$.
-The dropped normalizing factor depends only on the fixed shape. For each
-$q$ the unit raw law has finite mean $m_q$ and positive finite standard
-deviation $s_q$. Standardizing gives a bijection
-$(a,b)\mapsto(a+b m_q,b s_q)$ onto the free mean and sd domain, preserving
-cardinality without having to define either moment.
-
-The [SGED skew and spread rules](../evaluations/2026-12-16-sged.md)
-settle two other fixed-shape masks. The [skew Student width analysis](../evaluations/2026-12-16-sstd.md)
-covers all remaining fixed-df masks. It additionally gives unconditional
-arithmetic counts on algebraic inputs when both moments are free.
+The [power path](../evaluations/2026-12-16-pareto-peaks.md) covers the
+six Lomax regimes and the generalized Pareto at held threshold.
+[Slash](../evaluations/2026-12-16-slash.md) and
+[Huber](../evaluations/2026-12-16-huber.md) now have real-variable
+classifications in all remaining regimes. The [SGED frequency rule](../evaluations/2026-12-16-sged-joins.md)
+and [skew and spread rules](../evaluations/2026-12-16-sged.md) cover all fixed
+shapes in SGED. The [skew Student width analysis](../evaluations/2026-12-16-sstd.md)
+covers all fixed-df masks. Both two-piece families admit unconditional
+arithmetic counts with both moments free on algebraic inputs at rational
+shape. A structural rule alone does not guarantee an effective arithmetic
+comparison on every input.
 
 ## Separate integer procedures
 
@@ -185,12 +178,12 @@ Any winning infinite integer ray gives countably many winners. Otherwise
 count the distinct winning points from the finite tests. The interval test
 above applies only to the field reductions.
 
-## What blocks the remaining 82 masks
+## What blocks the remaining 76 masks
 
 | Obstacle | Masks | Families |
 |---|---:|---|
-| Beta or Gamma factors, including standardization constants | 57 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
-| Normal integrals or variable error functions | 12 | bhatt, emg, huber, sn |
+| Beta or Gamma factors, including standardization constants | 55 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
+| Normal integrals or variable error functions | 8 | bhatt, emg, sn |
 | Incomplete beta | 9 | st |
 | Modified Bessel functions | 4 | nig, skellam |
 
@@ -237,8 +230,7 @@ The CSV identifies the obstacle per mask. Some useful distinctions follow.
   skew factor. Held zero slant removes it.
 - The Gaussian member at zero width in `bhatt`, and the one-sided Poisson
   axes and zero atom in `skellam`, leave comparisons with the full interior
-  unresolved. In `huber` the clipping parameter is free in every listed
-  mask, so its error-function normalizer varies.
+  unresolved.
 
 ## Coverage check
 
@@ -260,8 +252,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 126
-assert len({r["family"] for r in table}) == 42
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 110
+assert len({r["family"] for r in table}) == 36
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=1, exp=37, discrete=5, discrete_sc=1, unresolved=82)
+assert Counter(r["route"] for r in table) == dict(rcf=1, exp=27, discrete=5, discrete_sc=1, unresolved=76)
 ```

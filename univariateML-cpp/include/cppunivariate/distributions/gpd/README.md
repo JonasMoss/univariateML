@@ -159,6 +159,10 @@ The generalized Pareto distribution models exceedances above a chosen threshold 
 
 ## Details
 
+For $k$ distinct positive excesses at a held threshold, the [sharp bound](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+is $k$ simultaneous global fits. The attained uniform can tie $k-1$
+positive-shape fits. A common power of the excesses orders the winners.
+
 At fixed $-1<\xi<0$ the standard log density is strictly concave. At $\xi=-1$ with positive scale held, every support-compatible location maximizes the uniform likelihood on that slice. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
 
 

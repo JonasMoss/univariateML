@@ -202,6 +202,10 @@ high-precision regression at x = 999.9976974175579.
 
 ## Details
 
+With minimum and shape2 held, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+counts all maximizing fits. On $k$ distinct positive excesses at most $k-1$
+finite fits can win. This bound is sharp even with the limit tied.
+
 With threshold free and the lower power held, the scale-zero collapse exponent
 depends on the multiplicity of the sample minimum. With scale held and the upper
 shape free, an interior fit above lower power one can have competing local

@@ -115,6 +115,10 @@ The Lomax (Pareto type II) distribution models positive incomes, losses and wait
 
 ## Details
 
+When shape and rate are free, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+counts all maximizing fits. On $k$ distinct positive levels at most $k-1$
+finite fits can win. This bound is sharp even with the limit tied.
+
 An attained joint fit is unique on samples with at most two support values. Three observations suffice for two distinct finite global maximizers. The integer samples $(5,500,1910)$ and $(7,500,1910)$ each have two local peaks, with opposite winners. At one real first observation between 5 and 7 the peaks tie. [Proof and rational checks](../../../../../dev/research/evaluations/2026-12-13-lomax-three.md).
 
 The rate $\lambda$ sets the inverse scale, and the shape $\kappa$ controls the tail. Smaller $\kappa$ gives a heavier tail.

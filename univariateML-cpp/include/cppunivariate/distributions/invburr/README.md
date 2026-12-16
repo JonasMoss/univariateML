@@ -183,6 +183,10 @@ and the lower-tail power is $kc$.
 
 ## Details
 
+With shape2 held, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+counts all maximizing fits. On $k$ distinct positive levels at most $k-1$
+finite fits can win. This bound is sharp even with the limit tied.
+
 All-free inverse Burr can also have two strict finite global maxima on exact real observations. Both limiting likelihoods are strictly below them. [Proof](../../../../../dev/research/evaluations/2026-11-25-burr2-math-report.md#two-finite-global-maximizers-above-both-faces).
 
 Reciprocating the exact real held-power Burr sample, and inverting fitted scale, gives two distinct finite global maxima. The power hold can be any fixed positive value. [Proof](../../../../../dev/research/evaluations/2026-11-25-burr-math-report.md#held-power-has-an-exact-global-tie).
