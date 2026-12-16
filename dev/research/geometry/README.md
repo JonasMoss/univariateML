@@ -70,7 +70,7 @@ of optimal rules open in general.
 * The [pointwise MLE inventory](../asymptotics-coverage/README.md)
   asks what a specified estimator does at fixed truth. All 1,049
   rows have evidence. The [185 local rows](../asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
-  still require separate assessment of global selection. Whether a
+  split into 63 global laws and 122 unbounded cases. Whether a
   numerical fitter inherits a limit is a further question.
 
 ## Two confidence procedures to try

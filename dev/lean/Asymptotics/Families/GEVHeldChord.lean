@@ -6,6 +6,18 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 set_option linter.style.header false
+
+/-!
+# GEV local comparison under curved restrictions
+
+## Deviations
+
+The exact global fit assumption starts at sample size two. When location
+and scale are free, even a fixed shape permits arbitrarily large density
+at a single observation. Measurable maximizing sequences on the stated
+sample sizes are hypotheses.
+-/
+
 public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
 open scoped ENNReal Matrix
@@ -530,7 +542,7 @@ def heldScaleDomain (a α : ℝ) : Set Param := {p | p∈fitDomain ∧ p.2.1=a/�
 
 def HeldChordFits {a α : ℝ} (S : Set Param) (s : IIDSample P (distanceLaw a α))
     (m : EstimatorSequence Ω Param) : Prop :=
-  ∀ n>0, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
+  ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
     IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) S (m.estimate n ω)
 
 theorem heldLocation_consistency {a α : ℝ} (ha : 0<a) (hα : 1<α)

@@ -53,8 +53,21 @@ Validation runs up to 2026-11-27, formerly listed here:
   The simbox mirrors `umvl-wt/hyper-cert` and `umvl-wt/lst-seam`, if they
   exist, still need removing (simbox unreachable).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
-  has 1049 rows, with 772 `lean`, 151 `lean-local`, 0 `lean-rate`,
-  92 `written`, 34 `written-local` and 0 `none`. The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
+  has 1,049 rows, with 770 `lean`, 151 `lean-local`, 94 `written` and
+  34 `written-local`. The [global verdicts](research/asymptotics-coverage/global.csv)
+  classify 842 estimator laws (including closures and quotients), 178
+  unbounded cases, 27 incompatible entries and two held-width supremum
+  cases. These counts concern the mapped base regimes only. The
+  [law closure audit](research/law-closure/README.md) covers 496 mathematical
+  masks including 45 outside the atlas. Its [review list](research/law-closure/review.csv)
+  tracks additional pointwise cases separately, including the
+  [infinite-mean theorem](research/law-closure/levy.md). The
+  [22 estimator comparisons](research/law-closure/README.md#the-22-estimator-comparisons)
+  flagged in the first pass now have written resolutions. The
+  [45 extra masks](research/law-closure/README.md#the-45-extra-slices)
+  have written global pointwise results in [118 cases](research/law-closure/extra.csv).
+  These are mathematical restrictions outside the original fitter inventory.
+  The [unit-edge Pareto theorem](research/evaluations/2026-12-13-pareto-unit.md)
   and [beta endpoint theorem](research/evaluations/2026-12-13-beta-edges.md)
   classify nearby maxima and saddles. A [density theorem](research/evaluations/2026-12-13-edge-density.md)
   gives sufficient conditions for the branch equations. Seven [global boundary limits](research/evaluations/2026-12-13-soft-faces.md)
@@ -76,7 +89,11 @@ Validation runs up to 2026-11-27, formerly listed here:
   with scale held and the limiting probability of Pareto selection.
   The [Huber, skew-t and transformed gamma guide](research/evaluations/2026-12-14-asymptotics-guide.md)
   gives written proofs for the final five previously open rows. The [185 rows with local labels](research/asymptotics-coverage/README.md#what-remains-after-every-row-has-evidence)
-  require separate assessment of global selection. Lean sources are in
+  now have 63 global laws and 122 unbounded verdicts. The new arguments
+  are written. The [jump theorem](research/asymptotics-coverage/jump.md)
+  and [GEV](research/asymptotics-coverage/gev.md) and
+  [Fréchet](research/asymptotics-coverage/frechet.md) proofs clarify
+  active bounds. Lean sources are in
   `dev/lean/Asymptotics/`.
 - **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
   The [research overview](research/geometry/README.md) links the written

@@ -1,6 +1,37 @@
 # Pointwise asymptotics as a repository goal
 
-**Status:** long-term goal (Jonas, 2026-11-30). Lean library `dev/lean/Asymptotics/` started 2026-12-01: regular interior limits for 30 families (generic exponential-family, log-concave location-scale, log-location-scale and non-smooth convex theorems; Cauchy via block Wald), endpoint (rate $n$) limits for Pareto, power and uniform, uniform Wald coverage on compacts (Lindeberg). Partial: generalized gamma (TASK-624). Boundary and singular types not started.
+**Current status, 2026-12-15.** See the [pointwise map](../research/asymptotics-coverage/README.md)
+and [global verdicts](../research/asymptotics-coverage/global.csv). All 1,049 inventoried
+rows have a classification for the ideal likelihood on their stated domains.
+All 63 local Lean rows with global laws now have global proofs in Lean.
+The remaining 122 locally labelled rows have unbounded likelihood. These
+counts combine written proofs and existing Lean results. The earlier planning
+notes below are historical.
+
+**Probability laws, Level III.** The [closure chapters](../research/law-closure/README.md)
+give written rules for the weak and Hellinger limits in all 496
+nonempty free-coordinate subsets across 88 base dossiers. This includes
+45 masks outside the 451 in the atlas. The audit found truths missing
+from the original pointwise rows, including a
+[face that always loses at positive count totals](../research/law-closure/levy.md).
+
+The [22 estimator comparisons](../research/law-closure/README.md#the-22-estimator-comparisons)
+from the initial closure review now have written arguments or an
+explicit application of an earlier theorem. See the
+[case list](../research/law-closure/review.csv) for the evidence.
+
+All [45 additional masks](../research/law-closure/README.md#the-45-extra-slices)
+now have global written pointwise results for the ordinary and
+density-bearing closure truths, including all compatible counts.
+The [118 cases](../research/law-closure/extra.csv) are indexed separately.
+
+**Where to resume.** Check active bounds, aliases and exceptional
+held values within the original 451 masks against the closure rules.
+Keep generic modifiers separate. The [Lean inventory and reuse plan](2026-12-14-pointwise-lean.md)
+identifies the first global transfer theorem and pinned upstream sources.
+Proving transfer to the implemented fitters is a separate project.
+The [geometry programme](../research/geometry/README.md) concerns
+drifting truths and uniform inference.
 
 ## Idea
 

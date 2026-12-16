@@ -49,9 +49,9 @@ This closes four previously open rows in the written inventory. The two
 gamma rows distinguish free and held $q$, with different treatments of
 the intersection at one. The other rows cover that intersection with
 all shapes free and a power law with a smaller endpoint. The fixed
-$q\ne1$ exponential case is additional. Three previously local regular
-results now have written global arguments and retain their local Lean
-classifications. All new proofs await formalization.
+$q\ne1$ exponential case is additional. As of 15 December, the
+[three regular interiors](../asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits)
+have global Lean proofs. The boundary and singular laws here remain written.
 
 ## Three different selection mechanisms
 

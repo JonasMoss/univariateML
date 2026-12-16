@@ -1,0 +1,124 @@
+family,held,case,status,chapter
+bbinom,all free,finite binomial at size at least two,written,counts.md
+beta,all free,two endpoint atoms,weak-only,beta.md
+cmb,all free,positive-dispersion CMP at unbounded design,written,cmb-free.md
+cmb,all free,compatible geometric at unbounded design,written,cmb-free.md
+cmb,nu,compatible geometric at unbounded design,written,counts.md
+cmb,prob,compatible geometric at unbounded design,written,cmb-held.md
+cmb,nu+prob,compatible geometric at unbounded design,written,counts.md
+dblpareto,scale,Pareto,written,elementary.md
+dblpareto,scale,power,written,elementary.md
+dblpareto,left_rate+scale,power,written,elementary.md
+dblpareto,right_rate+scale,Pareto,written,elementary.md
+emg,lambda,translated exponential,written,held.md
+emg,mu,normal,written,held.md
+emg,mu,translated exponential,written,held.md
+emg,sigma,normal,written,held.md
+emg,lambda+mu,translated exponential,written,held.md
+emg,mu+sigma,normal,written,held.md
+fatigue,all free,normal,unbounded,mixtures.md
+fatigue,all free,atom plus scaled chi-square,weak-only,mixtures.md
+fatigue,mu,atom plus scaled chi-square,weak-only,mixtures.md
+fpareto,all free,finite-threshold limits,unbounded,gb2.md
+fpareto,all free,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,scale,finite-threshold limits,unbounded,gb2.md
+fpareto,scale,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,shape1,finite-threshold limits,unbounded,gb2.md
+fpareto,shape1,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,shape2,finite-threshold limits,unbounded,gb2.md
+fpareto,shape2,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,shape3,finite-threshold limits,unbounded,gb2.md
+fpareto,shape3,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,min+shape1,inverse transformed gamma and power,written,gb2-fits.md
+fpareto,min+shape3,transformed gamma and Pareto,written,gb2-fits.md
+fpareto,scale+shape1,finite-threshold limits,unbounded,gb2.md
+fpareto,scale+shape1,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,scale+shape2,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,scale+shape3,finite-threshold limits,unbounded,gb2.md
+fpareto,shape1+shape2,finite-threshold limits,unbounded,gb2.md
+fpareto,shape1+shape3,threshold tending to minus infinity,unbounded,gb2.md
+fpareto,shape2+shape3,finite-threshold limits,unbounded,gb2.md
+gb2,shape1,inverse transformed gamma and power,written,gb2-fits.md
+gb2,shape3,transformed gamma and Pareto,written,gb2-fits.md
+genbeta,all free,generalized gamma,unbounded,beta.md
+genbeta,all free,lognormal and gamma log-distance,unbounded,beta.md
+genbeta,all free,endpoint atom plus power,weak-only,beta.md
+genbeta,all free,two endpoint atoms,weak-only,beta.md
+genbeta,scale,endpoint atom plus power,weak-only,beta.md
+genbeta,scale,two endpoint atoms,weak-only,beta.md
+genbeta,shape1,generalized gamma,unbounded,beta.md
+genbeta,shape1,two endpoint atoms,weak-only,beta.md
+genbeta,shape2,gamma log-distance and power at q>1,written,beta-fits.md
+genbeta,shape2,gamma log-distance and power at q<1,unbounded,beta.md
+genbeta,shape3,generalized gamma,unbounded,beta.md
+genbeta,shape3,two endpoint atoms,weak-only,beta.md
+genbeta,scale+shape1,two endpoint atoms,weak-only,beta.md
+genbeta,scale+shape2,power at the same endpoint for q unequal to one,covered,beta.md
+genbeta,scale+shape3,two endpoint atoms,weak-only,beta.md
+genbeta,shape1+shape3,generalized gamma,unbounded,beta.md
+ht,mu,half-normal,covered,shapes.md
+ht,sigma,half-normal,covered,shapes.md
+ht,mu+sigma,half-normal,covered,shapes.md
+huber,mu,normal,written,held.md
+huber,mu,Laplace,written,held.md
+huber,sigma,normal,written,held.md
+huber,mu+sigma,normal,written,held.md
+invgauss,all free,Levy,written,levy.md
+invgauss,shape,Levy,written,levy.md
+kumar,all free,two endpoint atoms,weak-only,beta.md
+logitnorm,all free,Bernoulli endpoints,weak-only,elementary.md
+logitnorm,mu,Bernoulli endpoints,weak-only,elementary.md
+lst,mu,normal,written,held.md
+lst,sigma,normal,written,held.md
+nig,mu,oriented inverse Gaussian,covered,mixtures.md
+nsbeta,all free,shifted gamma,unbounded,beta.md
+nsbeta,all free,reflected shifted gamma,unbounded,beta.md
+nsbeta,all free,normal,unbounded,beta.md
+nsbeta,all free,two endpoint atoms,weak-only,beta.md
+nsbeta,max,reflected shifted gamma,unbounded,beta.md
+nsbeta,max,two endpoint atoms,weak-only,beta.md
+nsbeta,min,shifted gamma,unbounded,beta.md
+nsbeta,min,two endpoint atoms,weak-only,beta.md
+nsbeta,shape1,shifted gamma,unbounded,beta.md
+nsbeta,shape2,reflected shifted gamma,unbounded,beta.md
+nsbeta,max+min,two endpoint atoms,weak-only,beta.md
+nsbeta,max+shape2,reflected shifted gamma,unbounded,beta.md
+nsbeta,min+shape1,shifted gamma,unbounded,beta.md
+pareto2,all free,shifted exponential,unbounded,elementary.md
+pareto3,all free,threshold tending to minus infinity,unbounded,gb2.md
+pareto4,all free,finite-threshold limits,unbounded,gb2.md
+pareto4,all free,threshold tending to minus infinity,unbounded,gb2.md
+pareto4,scale,finite-threshold limits,unbounded,gb2.md
+pareto4,shape1,threshold tending to minus infinity,unbounded,gb2.md
+pareto4,shape2,finite-threshold limits,unbounded,gb2.md
+pgw,scale,conditional Weibull,written,beta.md
+pgw,shape,power-transformed Gompertz,written,beta.md
+pig,all free,Poisson-Levy,written,levy.md
+pig,shape,Poisson-Levy,written,levy.md
+sged,sd,fixed-width uniform,written,sged-fits.md
+sged,mean+sd,fixed-width uniform,written,sged-fits.md
+sged,sd+xi,fixed-width uniform,written,sged-fits.md
+sged,mean+sd+xi,fixed-width uniform,written,sged-fits.md
+sn,omega,half-normal,written,slant-fits.md
+sn,xi,half-normal,written,held.md
+sn,omega+xi,half-normal,written,held.md
+snorm,mean,half-normal via SGED at power two,written,snorm-fits.md
+snorm,sd,half-normal via SGED at power two,written,snorm-fits.md
+snorm,mean+sd,half-normal via SGED at power two,written,snorm-fits.md
+sstd,all free,two-piece normal,covered,shapes.md
+st,alpha,skew normal,written,st-normal.md
+st,nu,half-Student,covered,slant-fits.md
+st,omega,skew normal,written,st-normal.md
+st,omega,half-Student,covered,slant-fits.md
+st,omega,half-normal,covered,slant-fits.md
+st,xi,skew normal,written,st-normal.md
+st,xi,half-Student,written,held.md
+st,xi,half-normal,written,held.md
+st,alpha+xi,skew normal,written,st-normal.md
+st,nu+xi,half-Student,written,held.md
+std,mean,normal,written,held.md
+std,sd,normal,written,held.md
+std,mean+sd,normal,written,held.md
+triang,c,mode on a compatible endpoint,written,elementary.md
+triang,a+c,mode on a compatible endpoint,written,elementary.md
+triang,b+c,mode on a compatible endpoint,written,elementary.md

@@ -1,0 +1,713 @@
+# From local likelihoods to pointwise laws
+
+[Pointwise inventory](README.md) · [Formalization plan](../../roadmap/2026-12-14-pointwise-lean.md) · [Lean routes](../../lean/Asymptotics/README.md)
+
+**15 December 2026.** A limit for a local maximum describes a global fit
+once they agree with probability tending to one. For changing feasible
+sets, comparison of values can give the limit directly. In both routes
+the event of selecting a face can require a separate proof. The closure
+theorem below concerns the possible true laws, independently of how a
+likelihood is optimized.
+
+These results supply common arguments for steps 3–6. The
+[endpoint-only applications](#one-free-endpoint), joint Pareto fits
+with free [scale](#pareto-threshold-and-scale) or [upper shape](#pareto-threshold-and-upper-shape)
+and [joint beta fits](#one-beta-endpoint-with-free-nuisance-parameters)
+cover 48 transfers. The [nine regular coordinate fits](#regular-coordinate-fits)
+complete the 57 remaining after the fatigue transfers.
+The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
+use the earlier selection and restriction results.
+
+## 3. Negative curvature at a moving endpoint
+
+Let $D(x)$ be the open set of feasible parameters for observation $x$,
+$p$ the true parameter, and $H(x,q,v)$ the directional log Hessian.
+[OneSidedCurvature](../../lean/Asymptotics/Edge/OneSidedCurvature.lean)
+proves `uniform_negative_event`. Assume iid observations, a.s. feasibility
+at truth, measurability in the observation, continuity in feasible $(q,v)$
+near truth and a compact direction set. Suppose $H$ has one integrable
+upper bound there. For every direction require
+$$
+ H(X,p,v)\in L^1 \ \Longrightarrow\ E H(X,p,v)<0.
+$$
+A nonintegrable direction has infinite negative part. There exist
+**fixed** $r,c>0$ such that almost surely, eventually,
+$$
+ \sum_{i=1}^n H(X_i,q,v)\le -nc
+$$
+simultaneously for all directions in the set and all feasible $q$ in
+the ball of radius $r$ about $p$. The proof floors the integrand,
+takes measurable local suprema, covers the directions by finitely
+many neighborhoods and applies the strong law.
+
+For a positive distance $Y$ with $P(Y\le t)\sim c_0t^\alpha$, $c_0>0$
+and $\alpha\le2$, the inverse-square moment diverges, including at
+equality. Otherwise dominated convergence applied to
+$t^{-2}1_{\{Y\le t\}}$ would force $P(Y\le t)/t^2\to0$.
+Thus `negative_test_of_power_edge` reduces the mean test to directions
+with endpoint component $u=0$ given a bound $B-C(u/Y)^2$, $B\in L^1$,
+$C>0$.
+
+[EndpointCurvature](../../lean/Asymptotics/Edge/EndpointCurvature.lean)
+identifies the log criteria, differentiates along affine lines and proves
+the following bounds on positive compact nuisance boxes, for direction
+components bounded by one. Both nuisance components may vary.
+
+| Family and distance $y$ | Uniform upper bound | Lean theorem |
+|---|---|---|
+| [Pareto](pareto.md), $y=x-\mu$, fixed $\gamma,p$ and $\gamma p>1$ | $C-(\gamma p-1)(u/y)^2/4$ | `pareto_upper` |
+| [Beta](beta.md), $y=\log b-\log x$, fixed $q>1$ | $C+2y-(q-1)(u/y)^2/8$ | `beta_upper` |
+
+Here $u$ varies the distance, so in the Pareto chart it is minus the
+threshold direction. The beta likelihood includes a data-only term.
+
+[CurvatureSelection](../../lean/Asymptotics/Edge/CurvatureSelection.lean)
+uses the unit sphere, line derivatives and convex sample feasibility
+to deduce strict concavity. Suppose a chosen feasible local maximum
+and a feasible competitor scoring at least as well both lie in every
+sufficiently small fixed neighborhood with probability tending to one.
+Then `NegativeOn.selection` gives equality with probability tending to
+one. `transfer` carries the law of any measurable sample-dependent
+report, including mixed rates and exact decision indicators.
+
+### One free endpoint
+
+Six fitting regimes now have global Lean proofs at all three rates.
+The free coordinate is the minimum of Feller–Pareto, Pareto III or
+Pareto IV, the generalized beta scale, or either endpoint of nonstandard
+beta. All other coordinates are held at their true values. Each theorem
+applies at a fixed truth to an iid physical sample and a measurable
+global fit, allowing failure with probability tending to zero.
+
+| Edge exponent $\alpha$ | Rate | Limit for the reported coordinate |
+|---|---|---|
+| $\alpha>2$ | $\sqrt n$ | Gaussian with inverse information in the free coordinate |
+| $\alpha=2$ | $\sqrt{n\log n}$ | Gaussian with variance determined by the edge coefficient |
+| $1<\alpha<2$ | $(nc)^{1/\alpha}$ | Poisson score root with sign and scale determined by the coordinate |
+
+For the last two rows put $Z_\alpha$ equal to the canonical Poisson
+root for $\alpha<2$ and $Z_2\sim N(0,1/c)$. Here $c$ is the coefficient
+in $P(D\le y)\sim c y^\alpha$ for the **distance used in the proof**.
+The table gives the limit of the stated error times its rate.
+
+| Fit and distance $D$ | $c$ | Error | Limit |
+|---|---|---|---|
+| [Pareto](pareto.md), $X-\mu$, $\alpha=\gamma p$ | $\gamma/(\alpha B(p,q)s^\alpha)$ | $\hat\mu-\mu$ | $-Z_\alpha$ |
+| [Generalized beta](beta.md), $1-(X/b)^a$, $\alpha=q$ | $1/(q B(p,q))$ | $\hat b/b-1$ | $Z_q/a$ |
+| Nonstandard beta with width $w=U-L$, distance to moving endpoint divided by $w$ | $1/(\alpha B(\alpha,\beta))$ with opposite shape $\beta$ | $\hat L-L$ or $\hat U-U$ | $-wZ_\alpha$ or $wZ_\alpha$ |
+
+For generalized beta the [written calculation](beta.md#one-theorem-for-24-rows)
+uses log distance. Since $1-e^{-ay}\sim ay$, its CDF coefficient is
+$a^q$ times the one here. This accounts for the factor $1/a$.
+
+**Pareto.** [Vanishing densities](../../lean/Asymptotics/Families/ParetoThresholdRule.lean)
+give measurable finite-sample maximizers even on tied data. The
+[exterior comparison](../../lean/Asymptotics/Families/ParetoThresholdExterior.lean)
+uses one strong law at truth. A very low threshold sends every excess
+into the right tail. A very high feasible threshold forces every
+observation into the tail at truth. [Compact exclusion](../../lean/Asymptotics/Families/ParetoThresholdCompact.lean)
+uses identification by the support edge and an integrable density
+envelope. Together these give [global consistency](../../lean/Asymptotics/Families/ParetoThresholdGlobal.lean)
+and localize all maximizers on a common event.
+
+[Local curvature](../../lean/Asymptotics/Families/ParetoThresholdCurvature.lean)
+uses the negative pole for $\alpha\le2$ and the negative information
+identity for $\alpha>2$. Thus [`global_unique`](../../lean/Asymptotics/Families/ParetoThresholdUnique.lean)
+proves uniqueness with probability tending to one. The written almost
+sure eventual assertion is stronger. In the regular case
+[`regular_near_limit`](../../lean/Asymptotics/Families/ParetoThresholdRegular.lean)
+also permits total log likelihood loss $o_P(1)$. In the other two
+cases [`physical_agreement`](../../lean/Asymptotics/Families/ParetoThresholdTransfer.lean)
+identifies the physical estimate with the reflected local solution.
+[`critical_limit` and `fractional_limit`](../../lean/Asymptotics/Families/ParetoThresholdLimits.lean)
+instantiate the two sample laws.
+
+**Beta.** [`ConcaveGlobal.global`](../../lean/Asymptotics/Edge/ConcaveGlobal.lean)
+promotes an interior compact optimum to a global one under strict
+concavity throughout the feasible region. The
+[regular generalized beta theorem](../../lean/Asymptotics/Families/GenBetaEndpointGlobal.lean)
+uses negative log scale. The [scale rule](../../lean/Asymptotics/Families/GenBetaEndpointEdgeGlobal.lean)
+is a strict optimum for every nonempty positive sample when $q>1$.
+Translation of the negative log data gives scale equivariance, so the
+nonregular laws apply at any true scale. [Nonstandard beta](../../lean/Asymptotics/Families/NSBetaEndpointGlobal.lean)
+uses the two orientations around the held endpoint. For the nonregular
+laws a strict comparison of density products also excludes contacts.
+
+### Pareto threshold and scale
+
+Fit the physical threshold $\mu$ and scale $s>0$ jointly with all shapes
+fixed in [Feller–Pareto, Pareto III or Pareto IV](pareto.md#scope-and-result).
+Write $a=\gamma p$, $b=\gamma q$ and
+$c=\gamma/(aB(p,q)s^a)$. These are pointwise laws at an iid truth.
+For $a>1$ a [measurable rule](../../lean/Asymptotics/Families/ParetoScaleRule.lean)
+can select a maximum whenever one exists, using only the data and held
+shapes. [Global uniqueness](../../lean/Asymptotics/Families/ParetoScaleUnique.lean)
+includes attainment with probability tending to one. Arbitrary behavior
+on exceptional samples of vanishing probability is allowed.
+
+For $a>2$, the [regular theorem](../../lean/Asymptotics/Families/ParetoScaleGlobal.lean)
+gives the joint $\sqrt n$ Gaussian limit with covariance equal to the
+inverse of the full two-coordinate information block. A total log likelihood
+loss $o_P(1)$ is allowed. The [chart restriction](../../lean/Asymptotics/Families/ParetoScaleRegular.lean)
+works for other consistent near fits as well.
+
+For $1<a\le2$, the [two mixed-rate theorems](../../lean/Asymptotics/Families/ParetoScaleLimits.lean)
+give product laws for the global maximum. In both cases
+$$
+\sqrt n(\hat s-s)\Rightarrow N\left(0,\frac{(p+q+1)s^2}{\gamma^2pq}\right).
+$$
+This variable is independent in the limit of the normalized endpoint
+error, which has the same law as when scale is known.
+
+* At $a=2$, $\sqrt{n\log n}(\hat\mu-\mu)\Rightarrow N(0,1/c)$.
+* At $1<a<2$, $(nc)^{1/a}(\hat\mu-\mu)\Rightarrow -Z_a$ for the
+  [Poisson score root](pareto.md#scope-and-result). The sign reflects
+  the outward displacement used by the local fit.
+
+The [scale information calculation](../../lean/Asymptotics/Families/ParetoScaleInformation.lean)
+uses a short identity. For one observation let $S$ and $H$ be the first
+and second physical scale derivatives of log density. Then
+$$
+S^2-(p+q)H =
+\frac{p+q+\gamma(q-p)}{s} S+\frac{\gamma^2pq}{s^2}.
+$$
+Taking expectations with $ES=0$ and $E S^2=-E H$ gives the stated
+variance after inversion. The calculation uses the fixed-threshold
+model even when threshold information is infinite.
+
+**Why the global argument works.** With $d=x-u>0$ at trial threshold
+$u$ and scale $v$, the [density bounds](../../lean/Asymptotics/Families/ParetoScaleBounds.lean)
+give $f\le K\min(1/v,1/d,v^b/d^{b+1})$. The first two terms exclude
+large scales and distant lower thresholds. By the [sample count lemma](../../lean/Asymptotics/Families/ParetoScaleFrequency.lean)
+we can arrange that the minimum is at most $\mu+\delta$ and at most
+a fraction $b/(2(b+1))$ of observations are below or at $\mu+2\delta$.
+Every other observation has $d>\delta$ for every feasible threshold.
+For $v\le1$ the mean log likelihood is then at most a constant plus
+$(b/2)\log v$. This excludes scale collapse on the same event.
+[Exterior comparison](../../lean/Asymptotics/Families/ParetoScaleExterior.lean)
+and [compact identification](../../lean/Asymptotics/Families/ParetoScaleCompact.lean)
+therefore localize all maxima.
+
+The [directional test](../../lean/Asymptotics/Families/ParetoScaleCurvature.lean)
+uses the negative pole in directions moving the endpoint when $a\le2$.
+For a pure scale direction the expected curvature is finite and negative.
+For $a>2$ the [joint Hessian identity](../../lean/Asymptotics/Families/ParetoScaleCurvatureRegular.lean)
+covers every direction. Strict concavity on the feasible part of one
+fixed neighborhood follows eventually almost surely. Global localization
+in Lean holds with probability tending to one. Together they imply
+[agreement](../../lean/Asymptotics/Families/ParetoScaleTransfer.lean) with
+the [local mixed-rate fit](../../lean/Asymptotics/Families/ParetoScaleLocal.lean).
+
+### Pareto threshold and upper shape
+
+In Feller–Pareto and Pareto IV, fit $(\mu,q)$ with $s,\gamma,p$ held at
+truth. Use the same $a=\gamma p$ and $c=\gamma/(aB(p,q)s^a)$ as above.
+For $a>1$, the [global theorems](../../lean/Asymptotics/Families/ParetoShapeGlobal.lean)
+give a measurable rule maximizing whenever a maximum exists and consistency
+for a total likelihood loss of $o_P(1)$ on the log scale. The probability
+that a [unique global maximum](../../lean/Asymptotics/Families/ParetoShapeUnique.lean)
+exists tends to one.
+
+* For $a>2$ the joint root-$n$ limit has covariance equal to the inverse
+  of the $(\mu,q)$ information block. The result includes near maximizers
+  with the loss just described.
+* For $1<a\le2$ the [global limits](../../lean/Asymptotics/Families/ParetoShapeLimits.lean)
+  apply to exact maximizers. The threshold has the same normalized law as
+  above, independent in the limit of
+  $$
+  \sqrt n(\hat q-q)\Rightarrow
+    N\left(0,\frac{1}{\psi_1(q)-\psi_1(p+q)}\right),
+  $$
+  where $\psi_1$ is trigamma. At $p=1$ the recurrence gives variance $q^2$.
+  Thus estimating the threshold costs no first-order information about
+  upper shape in these two regimes.
+
+**Why the fit stays bounded.** With high probability at least half
+the sample lies a fixed positive distance above every feasible threshold.
+For trial upper shape $r$, the [pointwise bounds](../../lean/Asymptotics/Families/ParetoShapeBounds.lean)
+then give a uniform upper bound on the average log likelihood of the form
+$$
+C-\log B(p,r)-\varepsilon r,\qquad \varepsilon>0.
+$$
+The [normalizer bound](../../lean/Asymptotics/Families/ParetoShapeNormalizer.lean)
+controls $-\log B(p,r)$ by a constant plus $\log r$ near zero or
+$p\log r$ at infinity. Both ends are excluded. On the resulting compact
+shape interval a second bound, $C'-\log(x-u)$ for trial threshold $u$,
+excludes arbitrarily low thresholds.
+
+**What both joint fits share.** [Identification](../../lean/Asymptotics/Families/ParetoJointCompact.lean)
+works in the full five-coordinate family and gives compact exclusion for
+continuous injective charts with an integrable envelope. The
+[curvature theorem](../../lean/Asymptotics/Families/ParetoJointCurvature.lean)
+turns a directional test into strict concavity. Combined with localization
+of [all maximizers](../../lean/Asymptotics/Families/ParetoJointUnique.lean),
+it gives global uniqueness with high probability. For one free nuisance
+coordinate the [local theorem](../../lean/Asymptotics/Families/ParetoJointLocal.lean)
+undoes the two normalizations. The [transfer](../../lean/Asymptotics/Families/ParetoJointTransfer.lean)
+then reflects the outward displacement into the physical threshold error.
+
+### One beta endpoint with free nuisance parameters
+
+Take $X=bV^{1/a}$ for $V\sim\mathrm{Beta}(p,q)$. Hold $q>1$ and fit
+$b$ with either or both of $a,p$. At $a=1$ held, $X$ can be distance
+from the fixed end of a nonstandard beta interval. Reflection exchanges
+the roles of its two shapes. The [parameter table](beta.md#one-theorem-for-24-rows)
+lists the holds. Lean uses negative log scale $t=-\log b$, then $(a,p,q)$.
+The [physical likelihoods](../../lean/Asymptotics/Families/GenBetaJointPhysical.lean)
+differ from their transformed versions by a common data term.
+
+For $q>2$ the [generalized](../../lean/Asymptotics/Families/GenBetaJointRegularGlobal.lean)
+and [nonstandard](../../lean/Asymptotics/Families/NSBetaJointRegular.lean)
+theorems give a joint Gaussian law at rate $\sqrt n$ with inverse
+information in reported coordinates. The [regular restriction](../../lean/Asymptotics/Families/GenBetaJointRegular.lean)
+also handles total log likelihood losses $o_P(1)$ in the transformed chart.
+
+For $1<q\le2$ use [physical_mixed or physical_ns_mixed](../../lean/Asymptotics/Families/GenBetaJointLimits.lean).
+The two implications in `MixedLimits` give existence and a law for every
+exact fit on events of probability tending to one. In `Reported`, the
+root-$n$ nuisance block is Gaussian with the inverse fixed-endpoint
+information, independent of the endpoint. For the physical endpoint
+$U$, write $c=b$ at an upper endpoint and $c=-b$ at a lower endpoint.
+In the normalization used by Lean,
+
+* $q=2$ gives $\sqrt{n\log n}(\hat U-U)\Rightarrow(c/a)Z$ with
+  $Z\sim N(0,2B(p,q))$.
+* $1<q<2$ gives $(n/(qB(p,q)))^{1/q}(\hat U-U)\Rightarrow(c/a)Z_q$,
+  where $Z_q$ is the Poisson score root for intensity $q y^{q-1}dy$.
+  This scaling puts the power in the limit multiplier.
+
+**How five values exclude escaping parameters.** In negative log
+observations, let $u$ be a trial location and $g$ its log density.
+For an interior point $x$ take $g_i=g(x+i)$, $i=0,\ldots,4$. Set
+$$
+D_i=\left[1-\exp\left(\frac{g_i+g_{i+2}-2g_{i+1}}{q-1}\right)\right]^{-1},
+\qquad i=0,1,2.
+$$
+The [recovery theorem](../../lean/Asymptotics/Families/GenBetaJointIdentify.lean)
+uses $s=e^a$ and $z=e^{a(x-u)}$. Second differences cancel the affine
+part of $g$, giving
+$$
+\frac{D_0+D_2-2}{D_1}=s+s^{-1},\qquad
+D_0\frac{(s-1)^2}{s}+2=zs+(zs)^{-1}.
+$$
+Both arguments exceed one. Inverting $v\mapsto v+1/v$ twice recovers
+$a$ and $u$ continuously. A first difference then gives $p$.
+
+If the affinity approached one outside a neighborhood of truth, the
+square root likelihood ratios would converge to one in mean square.
+A subsequence gives almost everywhere convergence. Positivity of the
+true density lets us choose one $x$ for which all five log densities
+converge. Recovery contradicts escape. This proves a [uniform affinity gap](../../lean/Asymptotics/Families/GenBetaJointAffinity.lean)
+without truncating the parameter domain. The five values belong to the
+candidate densities. The proof uses no assumptions about sample spacing.
+
+**From affinity to the MLE.** [BetaEmpirical.excludes_event](../../lean/Asymptotics/Families/BetaEmpirical.lean)
+compares log-concave densities on moving right half-lines under a nonatomic
+sampling law that charges $(1,2)$ and $(4,5)$ and has an integrable reference
+log density. Separated windows [bound the peak](../../lean/Asymptotics/Families/SupportLogConcavePeak.lean)
+of any competitive density. Clipping log densities from below then leaves
+bounded functions whose upper level sets are intervals. A uniform empirical
+interval bound and the affinity gap control all strictly feasible trials.
+[The beta kernel](../../lean/Asymptotics/Families/GenBetaJointKernel.lean)
+satisfies these hypotheses, and the [extended criterion](../../lean/Asymptotics/Families/GenBetaJointBasic.lean)
+handles infeasible trials.
+
+[GenBetaJoint.exterior](../../lean/Asymptotics/Families/GenBetaJointGlobal.lean)
+transfers the comparison to each continuous chart with a continuous left
+inverse. It gives consistency and [attainment](../../lean/Asymptotics/Families/GenBetaJointSelection.lean)
+with high probability. A measurable selection rule takes uncentered
+negative log distances to the fixed endpoint. The [population signs](../../lean/Asymptotics/Families/GenBetaJointSign.lean)
+and [local curvature](../../lean/Asymptotics/Families/GenBetaJointCurvature.lean)
+yield [uniqueness](../../lean/Asymptotics/Families/GenBetaJointUnique.lean)
+with probability tending to one on both charts. In the
+[mixed-rate chart](../../lean/Asymptotics/Families/GenBetaJointMixed.lean),
+[agreement](../../lean/Asymptotics/Families/GenBetaJointAgreement.lean)
+with the [local optimizer](../../lean/Asymptotics/Families/GenBetaJointLocal.lean)
+[transfers both laws](../../lean/Asymptotics/Families/GenBetaJointTransfer.lean)
+to every global maximizing sequence.
+
+**Remaining work.** One regular two-endpoint beta fit and eight
+fixed-endpoint interiors remain in the local-to-global group.
+
+### Regular coordinate fits
+
+The final nine transfers all give joint root-$n$ Gaussian limits, with
+covariance equal to the inverse of the information in the free coordinates.
+The key step is to keep track of **all competing fits**. Consistency of
+one unrestricted estimator alone gives little control over maximizers
+after coordinates are held fixed.
+
+**A reusable sufficient condition.** [FiniteSlice.restrict_within](../../lean/Asymptotics/Confine/Slice.lean)
+starts from a simultaneous positive gap in average log likelihood
+outside a compact set in the regular region. The fitting domain can
+contain singular competitors. On every fixed isometric slice through
+truth, the compact preimage can be enlarged inside the regular region
+to contain a neighborhood of truth. With probability tending to one a
+global maximum exists. Any measurable fit losing $o_P(1)$ in **total**
+log likelihood then satisfies the compact near-fit hypothesis.
+If there is a gap outside every neighborhood, [local strict concavity](../../lean/Asymptotics/Local/StrictConcavity.lean)
+and [its restriction](../../lean/Asymptotics/Held/StrictConcavity.lean)
+give uniqueness with probability tending to one. All probabilities
+here concern a fixed truth.
+
+* **Five Feller–Pareto rows and two extra GB2 rows.** The full GB2
+  confinement bound passes to every coordinate injection. The
+  [physical limits](../../lean/Asymptotics/Families/GB2GlobalSlice.lean)
+  and [uniqueness](../../lean/Asymptotics/Families/GB2GlobalSliceUnique.lean)
+  cover every positive finite free block with minimum held. The
+  [mask table](gb2.md#matching-the-inventory) gives the reporting order.
+* **Three fixed-scale generalized beta rows.** For power $a$, lower
+  shape $p$, upper shape $q$ and known scale $b$, use $W=\log(b/X)$.
+  With $q\ne1$, the derivative of its log density at $w>0$ is
+  $d(w)=-ap+(q-1)a/(e^{aw}-1)$. For $d_i=d(w+i)$ the
+  [four-slope identity](../../lean/Asymptotics/Families/GenBetaFixedRecover.lean) is
+
+  $$
+  \frac{(d_0-d_2)(d_1-d_3)}{(d_0-d_1)(d_2-d_3)}
+      = e^a+2+e^{-a}.
+  $$
+
+  The right side increases strictly for $a>0$. Two slopes then determine
+  $q$ and $p$. When affinities tend to one, take a subsequence with
+  almost everywhere density convergence. Secants bracket the slopes
+  because each candidate derivative is monotone in one direction or
+  the other. Hence [parameter recovery](../../lean/Asymptotics/Families/GenBetaFixedAffinity.lean)
+  gives a gap outside every neighborhood. The [empirical comparison](../../lean/Asymptotics/Families/GenBetaFixedEmpirical.lean)
+  uses log concavity above one. At or below one the density is decreasing,
+  so normalization bounds it by $1/w$. The integrable log upper bound
+  then suffices. Thus the [global fit](../../lean/Asymptotics/Families/GenBetaFixedGlobal.lean)
+  allows trial shapes on either side and at one whenever the upper shape
+  is free. At a true $q=1$ the slopes are constant and only $ap$ is
+  identified in the full model. [Holding the lower shape](../../lean/Asymptotics/Families/GenBetaFixedHeld.lean)
+  restores regularity and gives a separate confinement proof.
+  [Uniqueness](../../lean/Asymptotics/Families/GenBetaFixedUnique.lean)
+  holds with probability tending to one in both regular settings.
+* **Two free beta endpoints.** For a nonempty sample and held shapes
+  above one, [strict concavity in inverse affine coordinates](../../lean/Asymptotics/Families/NSBetaAffine.lean)
+  makes an interior feasible local maximum the unique global maximum.
+  For both shapes above two, [the physical theorem](../../lean/Asymptotics/Families/NSBetaBothPhysical.lean)
+  gives attainment and uniqueness with probability tending to one and
+  the joint limit of exact global fits in lower, upper order. The
+  [finite-sample existence proof](beta.md) remains written.
+
+## 4. Which fits land exactly on a smooth face?
+
+[ExactSelection](../../lean/Asymptotics/Face/ExactSelection.lean)
+uses a linear depth $B(x)\ge0$ and an inward direction $w$.
+Suppose $s_n\Rightarrow S$ with $P(S=0)=0$. Under local half-space
+feasibility at a full local maximum $x_n$, the expansion
+$$
+ D L_n(x_n)w=s_n-jB(x_n)+o_P(1),\qquad j>0,
+$$
+suffices for `full_bridge`. The derivative is nonpositive on the face
+and zero in the interior. A wrong decision therefore requires a
+remainder large relative to $|s_n|$. Alternatively `profile_bridge`
+uses the derivative at a restricted optimum and concavity on a common
+localized set containing both fits. Both yield
+$$
+ P\big(\{B(x_n)=0\}\mathbin{\triangle}\{s_n\le0\}\big)\to0.
+$$
+The face probability tends to $P(S\le0)$, equal to $1/2$ for a centered
+nondegenerate Gaussian. A projected weak limit alone leaves this
+probability undetermined.
+
+The [transformed gamma](../law-closure/extra-gb2.md) and
+[NIG at normal truth](../law-closure/extra-nig-normal.md) checks
+verify the algebra for $z_R-z_U$ at fixed shape and $az_3+z_4$ at
+fixed tilt given the derivative errors and optimality inequalities.
+Each application still needs localization, a gradient expansion and
+the score limit. The signed scale-held NIG coordinate falls outside
+the one-sided argument.
+
+### One active bound
+
+[LocalLikelihood.global_bound_limit](../../lean/Asymptotics/Local/OneBound.lean)
+starts with a convex fitting set that agrees near the fixed truth $t$ with
+$\{u:v^\top(u-t)\ge0\}$, $v\ne0$. It requires a smooth ambient likelihood
+with measurable data sections, the local Hessian envelope, centered score
+with positive definite covariance $J$, mean Hessian $-J$, and a simultaneous
+positive likelihood gap outside every fixed ball on the fitted set.
+[Attainment](../../lean/Asymptotics/Local/BoundAttainment.lean) gives a
+measurable sequence of global fits with vanishing failure probability,
+uniqueness with probability tending to one and consistency for every such
+sequence. Given consistency and exact maximization with high probability,
+`bound_limit` needs only the local geometry and likelihood assumptions.
+
+Write $x_n=\sqrt n(\hat t_n-t)$, $Z_n=J^{-1}\nabla L_n(t)/\sqrt n$
+for the total log likelihood $L_n$, and $w=J^{-1}v$. Define
+$$
+ \Pi(b)=b+\frac{(-v^\top b)_+}{v^\top w}w.
+$$
+For $Z\sim N(0,J^{-1})$ the conclusion is
+$$
+ \left(x_n,\mathbf 1_{\{v^\top(\hat t_n-t)=0\}}\right)
+ \Rightarrow
+ \left(\Pi(Z),\mathbf 1_{\{v^\top Z\le0\}}\right).
+$$
+The correction can move all fitted coordinates, including nuisance
+coordinates correlated with the constrained one.
+
+The [gradient estimate](../../lean/Asymptotics/Local/BoundGradient.lean)
+writes the normalized fitted score as $J(Z_n-x_n)+r_n$ with
+$\|r_n\|\le\epsilon\|x_n\|$ with high probability for each $\epsilon>0$.
+The [variational inequality](../../lean/Asymptotics/Local/BoundVariational.lean)
+and [projection identity](../../lean/Asymptotics/Face/BoundGeometry.lean)
+then give $x_n=\Pi(Z_n+J^{-1}r_n)$ exactly on that event.
+[Lipschitz continuity](../../lean/Asymptotics/Face/BoundExpansion.lean)
+lets us absorb the small multiple of $\|x_n\|$ into the left side,
+giving tightness and $r_n=o_P(1)$. The decision can change only close
+to a Gaussian tie. This yields the [selection probability](../../lean/Asymptotics/Face/BoundSign.lean)
+$1/2$ in the limit and the [joint law](../../lean/Asymptotics/Face/BoundLaw.lean).
+The [skew Student application](gb2.md#a-single-active-bound-and-skew-student)
+uses the free-coordinate information in both the covariance and projection.
+
+The nine targets below passed Lean. The transitive axiom check of 48
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.BoundGeometry Asymptotics.Face.BoundExpansion \
+  Asymptotics.Face.BoundSign Asymptotics.Face.BoundLaw \
+  Asymptotics.Local.BoundGradient Asymptotics.Local.BoundVariational \
+  Asymptotics.Local.BoundAttainment Asymptotics.Local.OneBound \
+  Asymptotics.Families.SkewStudentBound
+```
+
+### One bound with moving support
+
+At fixed Fréchet truth $(\lambda,\mu,\sigma)$ with $\lambda\ge1$,
+[clearance](../../lean/Asymptotics/Families/FrechetClearance.lean)
+holds with probability tending to one. Each observation lies above
+$\mu+\sigma(2\log(n+1))^{-1/\lambda}$ except with probability
+$(n+1)^{-2}$ for $n\ge1$. The window $\rho_n=(n+1)^{-1/4}$ is small
+compared with this clearance and large compared with $n^{-1/2}$.
+
+The [window comparison](../../lean/Asymptotics/Families/FrechetBoundWindow.lean)
+uses these two facts together. On a fixed ball the smooth upper log
+likelihood $F$ is [strictly concave](../../lean/Asymptotics/Families/FrechetBoundConcavity.lean)
+and dominates the extended log likelihood $L$ on permitted trials.
+On the smaller ball $F=L$ exactly. The outer likelihood gap puts
+every trial matching truth in the fixed ball.
+
+[Face.majorant_bound](../../lean/Asymptotics/Face/BoundMajorant.lean)
+compares the maximizers of $F$ on the fixed ball and its feasible part.
+The [relative quadratic comparison](../../lean/Asymptotics/Face/BoundComparison.lean)
+puts each within $\delta$ times the norm of its quadratic optimizer
+on the root-$n$ scale. Both optimizers therefore fit inside the smaller
+ball with high probability. The constrained one is the unique global
+maximizer of $L$. The other one [decides exact contact](../../lean/Asymptotics/Face/BoundContact.lean)
+by its sign. [Probability bounds](../../lean/Asymptotics/Face/BoundProbability.lean)
+and [the joint limit theorem](../../lean/Asymptotics/Local/OneBound.lean)
+complete the transfer. This argument never differentiates $L$ at an
+infeasible observation.
+
+[Isometric slices](../../lean/Asymptotics/Families/FrechetBoundLimit.lean)
+pull the normal back to $A^\top e_\lambda$. If this vector is zero,
+shape is fixed and the free coordinates have the ordinary Gaussian law.
+Otherwise the joint law has a projected Gaussian and a selection
+indicator. The [Fréchet coordinate statements](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
+cover all free and scale held.
+
+For positive GEV shape, the reporting map is
+$(\mu+\sigma,\sigma/\lambda,1/\lambda)$ in the above Fréchet
+coordinates. The existing convention evaluates the GEV log likelihood
+on reflected observations. A held GEV location or scale gives an
+affine plane in the Fréchet chart. At $\lambda=1$, the reported shape
+derivative is $-d\lambda$, so exact lower-bound selection becomes
+exact upper-bound selection. The [reporting theorem](../../lean/Asymptotics/Face/BoundReport.lean)
+preserves the decision while mapping the displacement by the derivative.
+The [GEV transfer](../../lean/Asymptotics/Families/GEVPositiveBound.lean)
+and [coordinate laws](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
+retain the entire fitted shape interval $[-1,1]$ in the maximization.
+
+[Measurable selection](../../lean/Asymptotics/Families/FrechetBoundSelection.lean)
+uses a compact piece through the fixed truth. This proves existence
+of measurable exact fitting sequences with vanishing failure probability.
+The piece may depend on truth. These results are pointwise and supply
+neither a numerical search routine nor uniform coverage near the bound.
+
+The 25 Lean targets below include 18 changed modules and seven related
+estimator results. The transitive axiom audit of 145 theorem declarations
+in the changed modules found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.BoundComparison Asymptotics.Face.BoundContact \
+  Asymptotics.Face.BoundMajorant Asymptotics.Face.BoundProbability \
+  Asymptotics.Face.BoundReport Asymptotics.Families.FrechetBoundConcavity \
+  Asymptotics.Families.FrechetBoundLaw Asymptotics.Families.FrechetBoundLimit \
+  Asymptotics.Families.FrechetBoundSelection Asymptotics.Families.FrechetBoundWindow \
+  Asymptotics.Families.FrechetMajorantExpansion Asymptotics.Families.FrechetMajorantVector \
+  Asymptotics.Families.GEVBoundLaw Asymptotics.Families.GEVNegativeBoundSelection \
+  Asymptotics.Families.GEVPositiveBound Asymptotics.Families.GEVPositiveUnique \
+  Asymptotics.Families.GEVSeamBoundSelection Asymptotics.Local.OneBound \
+  Asymptotics.Families.SkewStudentBound Asymptotics.Families.GEVPositiveNear \
+  Asymptotics.Families.GEVPositiveHeld Asymptotics.Families.GEVNegativeLimit \
+  Asymptotics.Families.GEVNegativeHeldReported Asymptotics.Families.GEVSeamReported \
+  Asymptotics.Families.FrechetLimit
+```
+
+## 5. Changing feasible sets and ordered arrivals
+
+[MovingArgmax](../../lean/Asymptotics/Basic/MovingArgmax.lean) allows
+total optimization error tending to zero. For every level below the
+limiting optimum, feasible trials must eventually beat that level.
+Only convergent subsequences of the chosen fits require the upper
+bound and limiting feasibility. With compact localization,
+`tendsto_report` gives joint convergence of value and continuous
+report whenever the report agrees across optimizing aliases.
+Uniqueness gives the parameter itself. `inDistribution_of_subseq_couplings`
+takes further almost surely convergent couplings as input.
+
+For $x<e_n$ consider $x-c_n/(e_n-x)$ with $e_n\to b$ and
+$c_n\to0$ through positive values. The exact fit is $e_n-\sqrt{c_n}$.
+Even for near fits the pair of parameter and value tends to $(b,b)$.
+For exact membership of a closed face, `eventually_face` separately
+requires a comparison ruling out winning sequences collapsing onto
+the face from outside.
+
+[OrderedArrivals](../../lean/Asymptotics/Endpoint/OrderedArrivals.lean)
+uses the vendored Rényi representation. Let $E_j$ be independent
+exponentials of rate $r>0$ and $T_k=\sum_{j=0}^k E_j$. For each $n$
+the scaled exponential order statistics have the joint law of
+$$
+ A_{nk}=\sum_{j=0}^k \frac{nE_j}{n-j},\qquad 0\le k<n.
+$$
+On this coupling $A_{nk}\to T_k$ for each fixed $k$ and $A_{nk}\ge T_k$.
+The padded sequence converges in law in the product topology.
+`scaled_limit` allows changing coordinates.
+
+[ArrivalSums](../../lean/Asymptotics/Endpoint/ArrivalSums.lean)
+proves `joint_sum_limit`. For measurable $g_n$ with
+$g_n(t_n)\to g(t)$ whenever $t_n\to t>0$ and
+$|g_n(t)|\le C/t^p$ for every $t>0$, $p>1$, the **full sum**
+$\sum_{k<n}g_n(A_{nk})$ converges jointly with the ordered sequence
+to $\sum_{k\ge0} g(T_k)$ and $(T_k)$. A strong law for truncated
+waiting times gives eventual linear growth of $T_k$. This yields a
+pathwise summable majorant even when the first term has infinite mean.
+
+For the canonical power transform, `logRemainder_limit` treats
+$$
+ g(t)=\log(1+h/t^{1/\alpha})-h/t^{1/\alpha},
+ \qquad h\ge0,\quad 0<\alpha<2.
+$$
+The absolute bound $h^2/t^{2/\alpha}$ works for each fixed outward
+shift. Inward shifts, compensation of the linear term, uniformity
+over shifts, physical quantile transforms and joint limits with
+the bulk score require further proofs.
+
+## 6. Weak limits of densities with finitely many monotonicity intervals
+
+[MonotoneClosure](../../lean/Asymptotics/Geometry/MonotoneClosure.lean)
+assumes weak convergence on the real line. Each density admits at most
+$m$ cuts away from which it is monotone on each interval. Cut locations
+and orientations may vary. `absolutelyContinuous_off_finite` confines
+the singular part of any limit to at most $m$ points, so an atomless
+limit is absolutely continuous. With a limiting density, `tendsto_L1`,
+`tendsto_TV` and `tendsto_hellinger_sq` give convergence in $L^1$,
+uniformly over measurable events, and in the integral of the squared
+difference of square roots.
+
+Extract convergent cuts on subsequences. Away from the limiting cuts,
+adjacent interval averages trap the density at Lebesgue points.
+Scheffé completes the $L^1$ argument. For a general weak limit, local
+bounds away from the cuts and Portmanteau give absolute continuity
+there. The [catalogue argument](../law-closure/topology.md) still
+supplies family cut bounds and the separate lattice case. Accessibility
+under a particular hold is a further question.
+
+## Reproduce the Lean build
+
+From the repository root in the configured cloud environment, run
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Edge.OneSidedCurvature Asymptotics.Edge.CurvatureSelection \
+  Asymptotics.Edge.EndpointCurvature Asymptotics.Face.ExactSelection \
+  Asymptotics.Basic.MovingArgmax Asymptotics.Endpoint.OrderedArrivals \
+  Asymptotics.Endpoint.ArrivalSums Asymptotics.Geometry.MonotoneClosure
+```
+
+The endpoint applications were checked together with the following targets.
+The transitive axiom audit covered all 144 theorem declarations in these
+13 modules, including private helpers. Only `propext`, `Classical.choice`
+and `Quot.sound` occurred. The full library was outside the build.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Edge.ConcaveGlobal Asymptotics.Families.GenBetaEndpointGlobal \
+  Asymptotics.Families.GenBetaEndpointEdgeGlobal Asymptotics.Families.NSBetaEndpointGlobal \
+  Asymptotics.Families.ParetoThresholdCompact Asymptotics.Families.ParetoThresholdExterior \
+  Asymptotics.Families.ParetoThresholdRule Asymptotics.Families.ParetoThresholdCurvature \
+  Asymptotics.Families.ParetoThresholdGlobal Asymptotics.Families.ParetoThresholdRegular \
+  Asymptotics.Families.ParetoThresholdTransfer Asymptotics.Families.ParetoThresholdUnique \
+  Asymptotics.Families.ParetoThresholdLimits
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The joint Pareto build checked these 31 targets and their dependencies.
+The transitive axiom audit covered 219 theorems, including private helpers,
+and found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.ParetoJointCompact Asymptotics.Families.ParetoJointCurvature \
+  Asymptotics.Families.ParetoJointLocal Asymptotics.Families.ParetoJointTransfer \
+  Asymptotics.Families.ParetoJointUnique Asymptotics.Families.ParetoShapeBasic \
+  Asymptotics.Families.ParetoShapeBounds Asymptotics.Families.ParetoShapeCompact \
+  Asymptotics.Families.ParetoShapeCurvature Asymptotics.Families.ParetoShapeGlobal \
+  Asymptotics.Families.ParetoShapeLimits Asymptotics.Families.ParetoShapeLocal \
+  Asymptotics.Families.ParetoShapeNormalizer Asymptotics.Families.ParetoShapeRegular \
+  Asymptotics.Families.ParetoShapeTransfer Asymptotics.Families.ParetoShapeUnique \
+  Asymptotics.Families.ParetoScaleBasic Asymptotics.Families.ParetoScaleBounds \
+  Asymptotics.Families.ParetoScaleCompact Asymptotics.Families.ParetoScaleCurvature \
+  Asymptotics.Families.ParetoScaleCurvatureRegular Asymptotics.Families.ParetoScaleExterior \
+  Asymptotics.Families.ParetoScaleFrequency Asymptotics.Families.ParetoScaleGlobal \
+  Asymptotics.Families.ParetoScaleInformation Asymptotics.Families.ParetoScaleLimits \
+  Asymptotics.Families.ParetoScaleLocal Asymptotics.Families.ParetoScaleRegular \
+  Asymptotics.Families.ParetoScaleRule Asymptotics.Families.ParetoScaleTransfer \
+  Asymptotics.Families.ParetoScaleUnique
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The joint beta build checked these 20 targets and their dependencies.
+The transitive axiom audit covered 225 theorems, including private helpers,
+and found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.SupportLogConcavePeak Asymptotics.Families.BetaEmpirical \
+  Asymptotics.Families.GenBetaJointAffinity Asymptotics.Families.GenBetaJointAgreement \
+  Asymptotics.Families.GenBetaJointBasic Asymptotics.Families.GenBetaJointCurvature \
+  Asymptotics.Families.GenBetaJointGlobal Asymptotics.Families.GenBetaJointIdentify \
+  Asymptotics.Families.GenBetaJointKernel Asymptotics.Families.GenBetaJointLimits \
+  Asymptotics.Families.GenBetaJointLocal Asymptotics.Families.GenBetaJointMixed \
+  Asymptotics.Families.GenBetaJointPhysical Asymptotics.Families.GenBetaJointRegular \
+  Asymptotics.Families.GenBetaJointRegularGlobal Asymptotics.Families.GenBetaJointSelection \
+  Asymptotics.Families.GenBetaJointSign Asymptotics.Families.GenBetaJointTransfer \
+  Asymptotics.Families.GenBetaJointUnique Asymptotics.Families.NSBetaJointRegular
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```
+
+The regular coordinate build checked 22 changed modules plus three
+regression targets. The audit of all 214 theorem declarations in the
+changed modules, including private helpers, found only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.Slice Asymptotics.Edge.ConcaveGlobal \
+  Asymptotics.Families.BetaEmpirical Asymptotics.Families.GB2GlobalSlice \
+  Asymptotics.Families.GB2GlobalSlicePhysical Asymptotics.Families.GB2GlobalSliceUnique \
+  Asymptotics.Families.GenBetaConditionalHeldLower Asymptotics.Families.GenBetaFixedAffinity \
+  Asymptotics.Families.GenBetaFixedEmpirical Asymptotics.Families.GenBetaFixedEmpiricalBound \
+  Asymptotics.Families.GenBetaFixedGlobal Asymptotics.Families.GenBetaFixedHeld \
+  Asymptotics.Families.GenBetaFixedPhysical Asymptotics.Families.GenBetaFixedRecover \
+  Asymptotics.Families.GenBetaFixedSlope Asymptotics.Families.GenBetaFixedUnique \
+  Asymptotics.Families.NSBetaAffine Asymptotics.Families.NSBetaAffineBasic \
+  Asymptotics.Families.NSBetaBothGlobal Asymptotics.Families.NSBetaBothPhysical \
+  Asymptotics.Held.StrictConcavity Asymptotics.Local.StrictConcavity \
+  Asymptotics.Families.GenBetaJointLimits Asymptotics.Families.GenBetaSuperunitConfine \
+  Asymptotics.Families.GenBetaEndpointGlobal
+python3 dev/research/asymptotics-coverage/global_map.py --check
+```

@@ -8,6 +8,18 @@ import all Asymptotics.Threshold.Exponential
 import all Asymptotics.Threshold.Extreme
 
 set_option linter.style.header false
+
+/-!
+# GEV oracle with held shape
+
+## Deviations
+
+The exact global fit assumption starts at sample size two. When location
+and scale are free, even a fixed shape permits arbitrarily large density
+at a single observation. Measurable maximizing sequences on the stated
+sample sizes are hypotheses.
+-/
+
 public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -530,7 +542,7 @@ def heldShapeDomain (α : ℝ) : Set Param := {p | p∈fitDomain ∧ p.2.2=-1/α
 
 def HeldShapeFits {a α : ℝ} (s : IIDSample P (distanceLaw a α))
     (m : EstimatorSequence Ω Param) : Prop :=
-  ∀ n>0, ∀ᵐ ω ∂P, m.estimate n ω∈heldShapeDomain α ∧
+  ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω∈heldShapeDomain α ∧
     IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) (heldShapeDomain α) (m.estimate n ω)
 
 theorem heldShape_consistency {a α : ℝ} (ha : 0<a) (hα : 1<α)

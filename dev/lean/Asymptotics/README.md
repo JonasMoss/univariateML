@@ -9,6 +9,104 @@ real-valued maximizer of a jointly continuous criterion on a nonempty compact se
 Use `IIDSample.exists_measurable_mle_of_fin` to lift finite-data selectors
 to a measurable estimator sequence.
 
+For moving supports use [Basic.ExtendedArgmax](Basic/ExtendedArgmax.lean)
+and [Confine.Restriction](Confine/Restriction.lean). The criterion may
+equal $-\infty$. On a nonempty $\sigma$-compact parameter set,
+`exists_measurable_argmax_when_attained` selects a maximizer whenever
+one exists under joint upper semicontinuity on compact pieces.
+`exists_density_rule` specializes this to finite samples from continuous
+densities, including zeros. Attainment still requires a separate proof.
+
+For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a
+measurable rule on locally closed restrictions, including the closed
+contact convention. Exact GEV sequences in the critical and fractional
+limit theorems now start at sample size two. See the
+[scope audit](../../research/asymptotics-coverage/qualifications.md)
+for the one-observation obstruction and the remaining assumptions.
+
+For a smooth likelihood with one active linear constraint,
+[OneBound](Local/OneBound.lean) gives the projected Gaussian fit jointly
+with the exact selection indicator. Use `LocalLikelihood.bound_limit`
+given consistency, or `global_bound_limit` for a convex restriction
+with an exterior gap. [SkewStudentBound](Families/SkewStudentBound.lean)
+applies it to every coordinate slice with free degrees of freedom at
+$\nu=1$. See the [proof and build targets](../../research/asymptotics-coverage/pointwise-tools.md#one-active-bound).
+
+For a moving support, [BoundMajorant](Face/BoundMajorant.lean)
+allows a smooth upper likelihood agreeing with the exact criterion
+on a shrinking ball. [FrechetBoundLaw](Families/FrechetBoundLaw.lean)
+and [GEVBoundLaw](Families/GEVBoundLaw.lean) use this to prove joint
+limits and exact shape selection. See the [comparison and target list](../../research/asymptotics-coverage/pointwise-tools.md#one-bound-with-moving-support).
+
+A single `ExteriorGap` event compares all exterior trials to inside
+trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
+or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.
+`ExteriorGap.restrict_near` localizes fits whose total loss is below
+the linear margin with high probability. `ExteriorGap.restrict` handles
+vanishing total loss and `ExteriorGap.global_of_compact` transfers
+exact compact fits. See [Birnbaum–Saunders](Families/FatigueGlobal.lean)
+for the physical sample, submatrix information and all six proper holds.
+
+For regular fits, [FiniteSlice](Confine/Slice.lean) transfers a full-domain
+gap to a restricted fit. [StrictConcavity](Local/StrictConcavity.lean)
+and its [restriction](Held/StrictConcavity.lean) give simultaneous uniqueness
+with probability tending to one. See [GB2 and Feller–Pareto](Families/GB2GlobalSlice.lean),
+[fixed-scale generalized beta](Families/GenBetaFixedGlobal.lean) and
+[the held lower shape](Families/GenBetaFixedHeld.lean). For two free endpoints
+see [NSBetaBoth](Families/NSBetaBothPhysical.lean) and the
+[proof guide](../../research/asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits).
+
+With only the endpoint free, start with the [global results and normalizations](../../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
+[ParetoThresholdRegular](Families/ParetoThresholdRegular.lean) and
+[ParetoThresholdLimits](Families/ParetoThresholdLimits.lean) give the
+three rate regimes. [ParetoThresholdUnique](Families/ParetoThresholdUnique.lean)
+controls all maximizers simultaneously. For the beta scale use
+[GenBetaEndpointGlobal](Families/GenBetaEndpointGlobal.lean) and
+[GenBetaEndpointEdgeGlobal](Families/GenBetaEndpointEdgeGlobal.lean).
+[NSBetaEndpointGlobal](Families/NSBetaEndpointGlobal.lean) treats either
+end of a translated or reflected beta sample.
+
+For a free endpoint and nuisance parameters, [GenBetaJointGlobal](Families/GenBetaJointGlobal.lean)
+proves a likelihood gap on the full positive domain and passes it to
+each slice. The regular laws for physical observations are in
+[GenBetaJointRegularGlobal](Families/GenBetaJointRegularGlobal.lean)
+and [NSBetaJointRegular](Families/NSBetaJointRegular.lean). Both
+families use [GenBetaJointLimits](Families/GenBetaJointLimits.lean)
+for the critical and fractional laws. The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
+explains the five-point recovery and the signs of the endpoint errors.
+
+With threshold and scale both free and all Pareto shapes held, see
+[ParetoScaleGlobal](Families/ParetoScaleGlobal.lean) for attainment,
+consistency and regular efficiency, [ParetoScaleUnique](Families/ParetoScaleUnique.lean)
+for uniqueness with high probability and [ParetoScaleLimits](Families/ParetoScaleLimits.lean)
+for the independent endpoint and scale limits at exponents up to two.
+The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
+tracks the normalizations and the reusable steps.
+
+For a free threshold and upper shape with scale held, see
+[ParetoShapeGlobal](Families/ParetoShapeGlobal.lean),
+[ParetoShapeUnique](Families/ParetoShapeUnique.lean) and
+[ParetoShapeLimits](Families/ParetoShapeLimits.lean). The
+[upper-shape argument](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape)
+uses the same compact identification, curvature and transfer theorems.
+The variance simplifies to the squared upper shape for Pareto IV
+in both mixed-rate regimes.
+
+For the [common pointwise arguments](../../research/asymptotics-coverage/pointwise-tools.md)
+choose the theorem according to the remaining proof obligation.
+
+* [OneSidedCurvature](Edge/OneSidedCurvature.lean) and
+  [CurvatureSelection](Edge/CurvatureSelection.lean) identify a localized
+  local maximum with any localized fit scoring at least as well.
+  [EndpointCurvature](Edge/EndpointCurvature.lean) gives Pareto and beta bounds.
+* [ExactSelection](Face/ExactSelection.lean) relates exact face membership
+  to the sign of an inward score.
+* [MovingArgmax](Basic/MovingArgmax.lean) uses comparison trials and upper
+  bounds along maximizing sequences. [OrderedArrivals](Endpoint/OrderedArrivals.lean)
+  and [ArrivalSums](Endpoint/ArrivalSums.lean) give coupled endpoint limits.
+* [MonotoneClosure](Geometry/MonotoneClosure.lean) controls weak limits
+  of densities with uniformly bounded numbers of monotonicity cuts.
+
 | Route | Hypotheses | Entry theorem |
 | --- | --- | --- |
 | Concave | `RegularConcaveLikelihood` provides concavity, score moments, and the pointwise local quadratic expansion. | `RegularConcaveLikelihood.mle_limit` |

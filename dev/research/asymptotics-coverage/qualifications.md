@@ -1,0 +1,173 @@
+# Which global laws does the Lean evidence establish?
+
+15 December 2026 · [Row audit](qualifications.csv) · [Global map](global.csv) · [Inventory](README.md)
+
+At `4d03da71e`, 46 estimator-law rows had both a Lean label and a
+separate written source for the global conclusion. We compared the actual
+statements with the fitted domain, held coefficients, estimator and
+reporting coordinates in each row. A single row can include several
+truths. The counts describe the main gap in each row.
+
+| Main finding | Rows | What to do |
+|---|---:|---|
+| `covered` | 16 | Six earlier results, five skew Student, two Fréchet and three GEV fits |
+| `assembly` | 12 | Combine ingredients, transport units or construct the required estimator |
+| `estimator` | 4 | Prove the joint law for the full likelihood in place of a deleted-sample fit |
+| `extension` | 14 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+
+Sixteen rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **720** point to Lean-labelled evidence, **30**
+still use a separate global argument and **92** use written evidence.
+The 720 count includes conditional theorems, identified quotients and
+set-valued laws. We have not re-audited the original 704 direct references.
+
+Each [audit record](qualifications.csv) gives the precise key, result,
+qualification and theorem citations. A citation such as
+`Families.FrechetLimit#held_mle_limit` names the module below
+`dev/lean/Asymptotics` and a declaration in it. References starting with
+`UnivariateML.` are relative to `dev/lean`. The cited theorem can be one
+ingredient or the theorem whose limitations are being recorded.
+
+## Correction to the GEV fit hypotheses
+
+**The old all-free and held-shape statements had an impossible premise.**
+They required almost sure exact maximization for every positive sample
+size. At one observation $x$, take $\mu=x$ at any allowed fixed shape.
+The density is $e^{-1}/\sigma$, unbounded as $\sigma$ decreases to zero.
+This affects the two Poisson rows and the corresponding two critical
+rows at $\xi=-1/2$ outside the 46. It also affects downstream inference
+using that hypothesis. A conditional proof with such a premise provides
+no estimator law.
+
+[Endpoint.GEV.singleton_no_max](../../lean/Asymptotics/Endpoint/GEVSelection.lean)
+formalizes the obstruction for any slice containing this path.
+The [unshifted](../../lean/Asymptotics/Endpoint/GEVModel.lean),
+[shifted](../../lean/Asymptotics/Endpoint/GEVGlobalLimit.lean),
+[held-shape](../../lean/Asymptotics/Families/GEVHeldShapeOracle.lean)
+and [held-location or scale](../../lean/Asymptotics/Families/GEVHeldChord.lean)
+hypotheses now start at **two**. Holding location or scale prevents the specific
+collapse path above. Those fits use the same starting size so the
+consistency argument applies uniformly across the four slices. All eight critical and fractional rows record
+the new assumption. The regular theorems already allow exceptional samples
+of probability tending to zero.
+
+For each nonempty locally closed restriction in the fitted GEV domain,
+`product_rule` selects a maximizer measurably whenever one exists.
+The proof uses joint upper semicontinuity of the product, including
+closed contact, and countably many compact parameter sets.
+`fits_of_attainment` lifts this rule to a measurable sequence if an
+optimizer exists almost surely **at each** $n\ge2$. The
+[three equivalence theorems](../../lean/Asymptotics/Families/GEVFitAttainment.lean)
+show exactly this condition is necessary and sufficient in all four
+GEV endpoint problems, including both choices of held location or scale.
+The [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/gev/README.md#details)
+treats scale collapse, including the exceptional attained two-point
+case. A formal proof of almost sure attainment on the relevant samples
+is still needed to remove that hypothesis. Eventual almost sure existence
+in the [asymptotic argument](gev.md) alone would be insufficient.
+
+## Sixteen direct results
+
+* With generalized beta upper shape held at one, write $r=pa$ for lower
+  shape times power and $b$ for the endpoint. If both factors are held,
+  the inclusive [optimum](../../lean/UnivariateML/Family/Endpoint2GeneralizedBeta.lean)
+  is the maximum $M$ and $n(b-M)$ has an [exponential limit](../../lean/Asymptotics/Threshold/ParetoPower.lean)
+  of rate $r/b$. If both factors vary, the [whole maximizing fiber and joint law](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
+  describe the endpoint and fitted product. The independent Gaussian
+  product error has variance $r^2$. The labels `shape2=1` and
+  `edge exponent =1` describe the same quotient when only `shape2` is held.
+  These are three rows for two problems.
+* When exactly one of $p,a$ is held at $c>0$, the [new held-factor proof](../../lean/Asymptotics/Families/GenBetaUnitFactor.lean)
+  gives the unique inclusive optimum almost surely for $n\ge2$. Each
+  maximizing product has one representative on the slice. Divide the
+  full-sample product estimate by $c$. The Gaussian variance becomes
+  $(r/c)^2$ and the endpoint limit retains its independence. This proves
+  both held-factor rows with one argument.
+* For Tukey lambda with scale fixed at the compatible uniform radius,
+  [the exact argmax and interval limit](../../lean/Asymptotics/Families/TukeyUniformSingular.lean)
+  give shape one and both location interval endpoints. In the
+  [shape-two representation](../../lean/Asymptotics/Families/TukeyPrincipalAlias.lean)
+  the radius is half the generating scale. Holding that original
+  scale would change the problem.
+* For the five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student)
+  with free $\nu$, the [slice theorems](../../lean/Asymptotics/Families/SkewStudentBound.lean)
+  give global attainment and uniqueness with probability tending to one.
+  The efficient Gaussian limit holds for $\nu>1$. At $\nu=1$, the joint
+  law includes the exact decision to fit $\nu=1$, with limiting probability
+  one half. Zero slant is included at every finite $\nu\ge1$.
+* The [Fréchet law](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
+  covers the all-free and scale-held fits when shape and threshold are
+  free. The [GEV law](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
+  covers all free, location held or scale held. In these five cases
+  global fits exist with probability tending to one across the regular
+  range. At shape one the joint law includes the exact bound decision,
+  with limiting probability $1/2$. Uniqueness holds with probability
+  tending to one for the two Fréchet fits and the three positive-shape
+  GEV fits. The formal GEV limit uses the Jacobian image of the
+  Fréchet projection in the relevant plane.
+
+## How to tackle the remaining 30
+
+**Held shapes.** With Fréchet shape fixed at one, the plane has zero
+normal and the ordinary Gaussian law holds. The remaining two Fréchet
+rows include smaller held shapes. The GEV held-shape row still needs
+the corresponding Gaussian law at and above one. A shared extension
+would work directly on the fixed-shape slice, where the location and
+scale still move the support. The full free-shape exterior gap only
+covers the fitted range.
+
+**Full-sample contact.** Eight of the 12 assembly rows concern
+[Pareto](pareto.md) or [beta](beta.md) contact. Exact maximization requires
+the inclusive criterion. Some density versions used for asymptotic
+calculations vanish at contact. The three joint Pareto III and IV rows
+reduce to Pareto II when the lower power equals one. Four more assembly
+rows concern [GPD](jump.md) and require combinations of uniform extremes,
+deterministic fit rules and changes of units.
+
+The four estimator mismatches concern two nonstandard beta fits and two
+general Feller–Pareto fits. For nonstandard beta use distances from the
+held endpoint. For example the full power estimate is
+$n/\sum_i\log(M/X_i)$, while deleting the maximum gives numerator $n-1$.
+For Feller–Pareto control the omitted contact term and prove joint
+convergence with the threshold. A nuisance marginal alone cannot give
+independence.
+
+**Other extensions.** The 14 extension rows comprise
+two [Fréchet](frechet.md), five [GEV](gev.md), one GPD and six
+[Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
+theorem addresses only part of this work. Held shapes may lie beyond the
+free fitting range. The regular Tukey proofs currently require
+$-1<\lambda<0$. The [unit negative shape](jump.md) needs a different
+joint law from the Poisson regime, including the finer contact offset
+when shape can move.
+
+## Verification
+
+Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
+It checks the audited keys against the live indirect references and
+locates the cited declarations in source. This is a source audit of the
+46 rows with 98 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
+checks the five Fréchet and GEV rows. The earlier targeted build below
+checks the edited proofs, the GEV
+limit and inference dependencies and the principal results cited for
+the first six direct rows.
+For those nine changed modules, the transitive axiom audit of all 233
+theorem declarations, including private helpers, found only `propext`,
+`Classical.choice` and `Quot.sound`. The secondary shape-two alias
+identity was inspected in source. The compatible-radius argmax and
+interval law were both compiled.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Endpoint.GEVModel Asymptotics.Endpoint.GEVSelection \
+  Asymptotics.Endpoint.GEVConfine Asymptotics.Endpoint.GEVGlobalLimit \
+  Asymptotics.Endpoint.GEVHeld Asymptotics.Endpoint.GEVReported \
+  Asymptotics.Endpoint.GEVCriticalMixed Asymptotics.Families.GEVRegularConfine \
+  Asymptotics.Families.GEVHeldShapeOracle Asymptotics.Families.GEVHeldChord \
+  Asymptotics.Families.GEVHeldChordTransfer Asymptotics.Families.GEVFitAttainment \
+  Asymptotics.Inference.MixedPivotRate Asymptotics.Families.GenBetaUnitFactor \
+  Asymptotics.Inference.MixedPivotCoverage Asymptotics.Families.GenBetaUnitConditional \
+  Asymptotics.Families.GenBetaSingularRidge Asymptotics.Families.TukeyUniformSingular \
+  Asymptotics.Threshold.ParetoPower UnivariateML.Family.Endpoint2GeneralizedBeta
+```
