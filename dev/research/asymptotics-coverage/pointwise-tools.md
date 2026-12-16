@@ -1425,7 +1425,7 @@ locate all competing fits in a smooth region throughout the regular range.
 |---|---|
 | Every compatible truth $\lambda<1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. Local lower bound on squared Hellinger distance. |
 | Fixed $0\le\lambda<1$ | Probability of a unique global maximum tends to one, with either or both of location and scale free. |
-| Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. All competitive fits lie in a [common smooth ball](#tukey-localization) with high probability. |
+| Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. All competitive fits lie in a [common smooth ball](#tukey-localization) with high probability. [Uniform curvature](#tukey-curvature) gives a unique global maximum with probability tending to one and a root-$n$ rate. |
 | Fixed $\lambda=0$ | Gaussian MLE limit for location, scale and their joint fit, with the corresponding logistic information. |
 | $-1<\lambda<0$ | The earlier global near-MLE limits apply. The new score and information agree with the earlier ones. |
 
@@ -1568,18 +1568,128 @@ parameter covers at least a constant times $m^B$ on either side.
 The ratio tends to zero uniformly over the retained ranks. The
 probability of discarding any observation is at most $2n^{1-a}$.
 
+### Tukey curvature
+
+Fix $p$ with positive scale and shape below $1/2$. For any fixed $K>0$
+let $r_n=K\sqrt{\log n/n}$. Write $S_q(x)$ for the ambient score vector
+and $H_n(q)=n^{-1}\sum_i D_q S_q(X_i)$. The [uniform Hessian theorem](../../lean/Asymptotics/Families/TukeyUniformHessian.lean)
+`Seam.uniform_hessian` gives, for every $\epsilon>0$,
+$$
+ P_p^*\big\{\exists q,\ \|q-p\|\le r_n,\quad
+   \|H_n(q)+I(p)\|_{\rm op}\ge\epsilon\big\}\longrightarrow 0.
+$$
+The outer probability formulation avoids assuming measurability of an
+uncountable supremum. The localization result supplies the interior
+support needed for genuine derivatives throughout the ball. The center
+is fixed, including when it lies on a fitting constraint.
+
+**The information identity.** Let $v,w$ be two parameter directions,
+$T=T_p$, $T'=\partial_u T$ and $T_v=\partial_v T$. With
+$B_v=T_v/T'$ and $A_v=T_v'/T'$, put
+$$
+ R_{vw}= A_v B_w + A_w B_v - (T''/T') B_v B_w - T_{vw}/T'.
+$$
+Write $S_v(u)=\langle S_p(T_p(u)),v\rangle$ and
+$H_{vw}(u)=\langle D_p S_p(x)[w],v\rangle$ evaluated at $x=T_p(u)$.
+The parameter derivative here holds the observation fixed. The
+[derivative calculation](../../lean/Asymptotics/Families/TukeyGradientHessian.lean)
+and the [boundary identity](../../lean/Asymptotics/Families/TukeyBoundaryDeriv.lean)
+give
+$$
+ R_{vw}'(u)=H_{vw}(u)+S_v(u)S_w(u).
+$$
+Thus it suffices to integrate a single derivative on $(0,1)$. With
+$m=\min(u,1-u)$, choose $\max(\lambda,0)<b<1/2$ and write
+$E=m^{-b}(1+(|\log u|+|\log(1-u)|)^2)$. The [local bounds](../../lean/Asymptotics/Families/TukeyCurvatureControl.lean)
+give $|H_{vw}|\le C E^2$ and $|R_{vw}|\le C m E^2$ uniformly in nearby
+parameters, each at its own quantile. The first bound is integrable.
+The second tends to zero at both endpoints. In the coordinate basis
+[integration](../../lean/Asymptotics/Families/TukeyHessianMean.lean)
+therefore gives mean curvature $-I(p)$, including when support moves.
+
+**The uniform empirical law.** The general [shrinking neighborhood law](../../lean/Asymptotics/Basic/ShrinkingLaw.lean)
+requires an envelope at the sampled observations for each candidate
+being compared. This allows the admissible comparisons to depend on the
+sample. [Interior continuity](../../lean/Asymptotics/Basic/InteriorLaw.lean)
+supplies a common modulus on any compact subinterval of $(0,1)$ and
+integrability controls the discarded strips. For Tukey lambda the
+[factor-two tail comparison](../../lean/Asymptotics/Families/TukeyTailTransfer.lean)
+transfers the envelope to true ranks. The [entrywise law](../../lean/Asymptotics/Families/TukeyHessianEntry.lean)
+then applies to the whole ball. A [finite-dimensional lemma](../../lean/Asymptotics/Basic/OperatorLaw.lean)
+passes from the entries to operator norm.
+
+**Uniqueness and rate.** Positive information and a [mean value bound](../../lean/Asymptotics/Local/ScoreMonotone.lean)
+give some $c>0$ such that, with probability tending to one,
+$$
+ c\|q-z\|^2 \le
+ \langle\bar S_n(z)-\bar S_n(q),q-z\rangle
+$$
+for every pair in the ball, where $\bar S_n$ is the average score.
+If both points maximize on the convex slice, their variational
+inequalities make the right side nonpositive. Hence they coincide.
+Taking $q$ to be any maximizer and $z=p$ gives
+$c\sqrt n\|q-p\|\le\|\sqrt n\bar S_n(p)\|$.
+The right side is tight by the score CLT.
+
+[`full_unique_rate` and `slice_unique_rate`](../../lean/Asymptotics/Families/TukeyUniqueRate.lean)
+assert that the probability of failure of existence or uniqueness
+tends to zero, and give a simultaneous root-$n$ bound on every exact
+maximizer. They cover arbitrary coordinate restrictions, including the
+shape-only fit, negative shapes below $-1$ where allowed, shape zero and
+the active bound at $-1$. No choice among tied fits enters the proof.
+
 ### What remains
 
 [The logistic reduction](../../lean/Asymptotics/Families/TukeySeamLogistic.lean)
-uses held shape zero throughout. Estimating shape at zero is still open.
-The next common step is to dominate the observed Hessian using the tail
-comparison, identify its mean at truth as negative information and prove
-uniform convergence of its empirical average on the ball. This would
-connect the score conditions and score CLT to root-$n$ estimator laws.
-At $-1$ one must additionally handle projection and exact bound selection
-when both location and shape vary. Almost sure eventual attainment,
-free-shape uniqueness and the joint likelihood gain in the full theorem
-also remain outside this verification.
+uses held shape zero throughout. For the remaining estimator laws,
+expand the score at the fit and compare with the solution of the limiting
+quadratic problem on the free coordinates. When both location and shape
+are free at $-1$, projection and exact bound selection need separate
+arguments. The root-$n$ result above concerns exact fits. Extending it
+to near fits, deriving the joint likelihood gain and proving almost sure
+eventual attainment also require further work.
+
+### Tukey curvature build
+
+The targeted build checked 30 modules. The transitive axiom audit of
+158 theorem declarations in the first 26 modules, including private
+helpers, found only `propext`, `Classical.choice` and `Quot.sound`.
+The last four targets check earlier localization, separation and limit
+results. This was a targeted build of the listed modules and dependencies.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.InteriorLaw \
+  Asymptotics.Basic.OperatorLaw \
+  Asymptotics.Basic.ShrinkingLaw \
+  Asymptotics.Families.TukeyBoundaryDeriv \
+  Asymptotics.Families.TukeyCurvature \
+  Asymptotics.Families.TukeyCurvatureAlgebra \
+  Asymptotics.Families.TukeyCurvatureContinuous \
+  Asymptotics.Families.TukeyCurvatureControl \
+  Asymptotics.Families.TukeyCurvatureDeriv \
+  Asymptotics.Families.TukeyCurvatureEnvelope \
+  Asymptotics.Families.TukeyCurvatureIntegral \
+  Asymptotics.Families.TukeyFluxBounds \
+  Asymptotics.Families.TukeyGradientHessian \
+  Asymptotics.Families.TukeyHessianEntry \
+  Asymptotics.Families.TukeyHessianIdentity \
+  Asymptotics.Families.TukeyHessianMean \
+  Asymptotics.Families.TukeyRatioBounds \
+  Asymptotics.Families.TukeySeamBounds \
+  Asymptotics.Families.TukeySlopeBounds \
+  Asymptotics.Families.TukeyStrongFits \
+  Asymptotics.Families.TukeyStrongWindow \
+  Asymptotics.Families.TukeyTailTransfer \
+  Asymptotics.Families.TukeyUniformHessian \
+  Asymptotics.Families.TukeyUniqueRate \
+  Asymptotics.Families.TukeyWindowRate \
+  Asymptotics.Local.ScoreMonotone \
+  Asymptotics.Families.TukeyWindowFits \
+  Asymptotics.Families.TukeySeamSeparation \
+  Asymptotics.Families.TukeyLambdaHeld \
+  Asymptotics.Families.TukeySeamLogistic
+```
 
 ### Tukey localization build
 

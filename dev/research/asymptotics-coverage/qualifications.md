@@ -168,9 +168,11 @@ exact fit at zero and uniqueness with high probability on $[0,1)$.
 The estimator laws still require work beyond $-1<\lambda<0$ and those
 three logistic cases. [Localization and support control](pointwise-tools.md#tukey-localization)
 now hold on a common ball of radius $K\sqrt{\log n/n}$ for every
-compatible truth below one half. All maximizers satisfy the variational
-score condition there. The next common step is to control the empirical
-Hessian uniformly on this ball and identify its limit as negative information.
+compatible truth below one half. The [uniform Hessian theorem](pointwise-tools.md#tukey-curvature)
+gives convergence to negative information over this ball. With probability
+tending to one the global fit exists and is unique. Its error is
+$O_P(n^{-1/2})$. The next common step is a score expansion at the fit
+followed by the limiting Gaussian comparison on the free coordinates.
 When shape and location vary, the lower face at $-1$ also needs a
 projection and a proof of the exact selection event. With location
 held that same shape is interior.
@@ -180,7 +182,8 @@ held that same shape is interior.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 238 distinct citations. The [localization build](pointwise-tools.md#tukey-localization-build)
+46 rows with 245 distinct citations. The [curvature build](pointwise-tools.md#tukey-curvature-build)
+checks 30 targets including 26 changed modules. The [localization build](pointwise-tools.md#tukey-localization-build)
 checks 22 targets including 18 changed modules. The earlier [Tukey build](pointwise-tools.md#tukey-lambda-below-one-half)
 checks 30 targets including 26 changed proof modules. The [full GEV build](pointwise-tools.md#gev-with-all-coefficients-free)
 checks 28 targets including the 17 changed proof modules. The [held-location GEV build](pointwise-tools.md#gev-with-location-held)

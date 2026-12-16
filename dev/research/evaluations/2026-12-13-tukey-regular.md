@@ -6,7 +6,8 @@ argument through shape zero and at the active lower shape bound.
 It also covers the regular positive shapes whose support moves.
 This is a written proof. The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
 cover the score and information throughout this range, attainment
-in probability, consistency, and additional fixed-shape conclusions.
+and uniqueness in probability, consistency, uniform convergence of the
+empirical Hessian and the root-$n$ rate for exact fits.
 The full joint theorem below remains a written result.
 
 ## Statement
@@ -152,7 +153,11 @@ obtains this rate for all trials within one unit of the true total log
 likelihood. It uses a high-probability lower bound on the sampled densities
 to control the net approximation. It also proves the common interior
 support assertion of step 4 and the variational score conditions.
-The empirical curvature and resulting joint law below remain written.
+The [curvature proof](../asymptotics-coverage/pointwise-tools.md#tukey-curvature)
+uses a derivative in probability coordinates to prove the information
+identity in step 2. It establishes uniform convergence in operator norm
+in step 4, uniqueness with high probability and the root-$n$ rate.
+The resulting joint law below remains written in the full generality stated.
 
 There is an integrable $g(x)$ bounding $\|\nabla f_\theta(x)\|$
 on a small enough box, including zero extensions. Indeed the bound

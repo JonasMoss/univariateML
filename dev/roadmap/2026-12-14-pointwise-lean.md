@@ -100,14 +100,20 @@ observation inside support, and the score conditions hold simultaneously
 for all global maximizers. The global argument uses an exterior gap in
 addition to the local Hellinger inequality.
 
-**Next step.** Bound the Hessian at a fitted quantile by an integrable
-function of the true probability tail, using the factor-two comparison
-in `Seam.SmoothWindow.tails`. Identify its mean at truth as negative
-information, including at zero and moving endpoints. Truncate the tails
-and use continuity on the compact remainder to get uniform empirical
-curvature. Then apply the variational score inequality for root-$n$
-localization and the estimator limit. Keep exact lower-bound selection,
-joint likelihood gains and almost sure eventual existence separate.
+**Tukey curvature, 16 December.** The [uniform Hessian theorem](../research/asymptotics-coverage/pointwise-tools.md#tukey-curvature)
+holds in operator norm on the localization ball. An endpoint identity in
+quantile coordinates proves the information equality across shape zero.
+Strong monotonicity of the negative average score implies uniqueness of
+the global fit with high probability and a root-$n$ rate for every fixed
+compatible truth below one half, on every coordinate slice.
+
+**Next step.** Use the mean value inequality on the same ball to compare
+the normalized score at the fit with its linear expansion. Apply the
+variational inequality to the Gaussian quadratic solution in the free
+coordinates, using the principal information block. At the active bound
+prove projection and exact selection separately. For approximate fits
+derive the quadratic loss bound from strong monotonicity. Joint likelihood
+gains and almost sure eventual existence remain separate tasks.
 
 ## What the counts say
 

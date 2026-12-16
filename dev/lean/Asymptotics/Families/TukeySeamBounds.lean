@@ -36,7 +36,7 @@ theorem slope_inv_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
   · rw [h]
     exact le_add_of_nonneg_left (rpow_nonneg hu.1.le _)
 
-private theorem slope_log_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
+theorem slope_log_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
     |jacL l u / jac l u| ≤ |log u| + |log (1-u)| := by
   have h₁ := rpow_pos_of_pos hu.1 (l-1)
   have h₂ := rpow_pos_of_pos (sub_pos.mpr hu.2) (l-1)
@@ -47,7 +47,7 @@ private theorem slope_log_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
   nlinarith only [mul_nonneg h₁.le (abs_nonneg (log (1-u))),
     mul_nonneg h₂.le (abs_nonneg (log u))]
 
-private theorem slope_prob_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
+theorem slope_prob_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
     |jacU l u / jac l u| ≤ |l-1| / min u (1-u) := by
   let m := min u (1-u)
   have hm : 0 < m := lt_min hu.1 (sub_pos.mpr hu.2)

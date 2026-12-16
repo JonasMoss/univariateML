@@ -29,8 +29,14 @@ and [held-shape logistic limits](Families/TukeySeamLogistic.lean).
 pointwise density control and a sample density lower bound into localization
 on a shrinking ball. Its exterior step requires separate global separation.
 [TukeyWindowFits](Families/TukeyWindowFits.lean) combines localization with
-interior support and score conditions on the original slice. The
-[proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-localization)
+interior support and score conditions on the original slice.
+[Basic.ShrinkingLaw](Basic/ShrinkingLaw.lean) allows sample-dependent
+envelope conditions. [Basic.OperatorLaw](Basic/OperatorLaw.lean) lifts
+uniform convergence of the entries to operator norm. Together these
+give the [Tukey Hessian limit](Families/TukeyUniformHessian.lean).
+[Local.ScoreMonotone](Local/ScoreMonotone.lean) supplies the deterministic
+comparison used for [uniqueness and rate](Families/TukeyUniqueRate.lean).
+The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-curvature)
 distinguishes the score CLT from the remaining estimator laws.
 
 For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a

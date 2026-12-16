@@ -262,7 +262,10 @@ now cover attainment in probability, consistency, Fisher information
 and the score CLT throughout this range, plus the three held-shape
 logistic MLE laws. The [localization theorem](pointwise-tools.md#tukey-localization)
 confines every competitive fit to a common smooth region and establishes
-the score conditions at every global maximum with high probability. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
+the score conditions at every global maximum with high probability.
+[Uniform curvature](pointwise-tools.md#tukey-curvature) gives uniqueness
+with probability tending to one and a root-$n$ rate for every compatible
+coordinate restriction below $1/2$. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
 still rely on the written proof for the full range of estimator laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
