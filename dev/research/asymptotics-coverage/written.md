@@ -12,8 +12,9 @@ each row one primary proof route so that the counts add up.
 and eight two-piece Student rows apart from the exception below. We now
 have a [Lean proof of existence and uniqueness](#confinement-and-the-poisson-winner)
 for the limiting optimization, a [sample bound](#from-arrivals-to-iid-samples),
-the [broad-side expansion at held shape](#broad-side-expansion)
-and a [joint field limit](#joint-limit-on-compact-sets-of-positive-widths). The nine smoothing
+the [held-shape likelihood limit](#joint-limit-on-compact-sets-of-positive-widths),
+[exact width exclusion](#exact-width-exclusion-at-held-shape) and
+[joint score moments](#free-scale-and-shape). The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
 window.
@@ -286,16 +287,103 @@ $$
 The limiting marks come from a Poisson count of mean $cR$ and independent
 uniform positions on $(0,cR)$, with an independent $Z\sim N(0,J)$ in
 place of $Z_n$. Lean uses positions on $(0,R)$ multiplied by $c$ inside
-the crossing mark. This is an approximating field. The compact theorem
-keeps widths away from zero even though the sample bound includes zero.
+the crossing mark.
+
+**Actual likelihood at held shape.** Put $t=\sqrt n\log b$ and let
+$G_n(D,A,t)$ be [heldGain](../../lean/Asymptotics/Families/EdgeHeld.lean),
+the full log likelihood gain over truth in unit coordinates. For any
+fixed bound on $|D|,A,|t|$, the [uniform comparison](../../lean/Asymptotics/Families/EdgeApprox.lean)
+gives almost surely
+
+$$
+G_n(D,A,t)
+= D-A-\sum_i L_v((D-Y_i)_+/A)+tZ_n-\tfrac12 I t^2+o(1)
+$$
+
+uniformly over the admissible trials in the box. The crossing terms
+cancel in the difference. The [remaining errors](../../lean/Asymptotics/Families/EdgeBulkApprox.lean)
+come from the broad expansion and the log normalizer. This includes
+arbitrarily small positive widths and admissible hard trials, where the
+sum is defined as zero.
+
+On compact metric trial spaces with continuous $D,A,t$ and $A>0$,
+[power_held_limit and student_held_limit](../../lean/Asymptotics/Families/EdgeHeldFamilies.lean)
+give weak convergence of $G_n$ itself in the uniform topology. The
+[proof](../../lean/Asymptotics/Families/EdgeLikelihood.lean) uses the joint
+mark and score law above with $u=v$ and the one-coordinate information
+$I$. The restriction to positive widths is needed for this continuous
+function space. Hard contact still needs a joint comparison.
+
+### Exact width exclusion at held shape
+
+Let $Y=\min_i Y_i$. At width zero the [contact theorem](../../lean/Asymptotics/Families/EdgeHardContact.lean)
+shows that the best admissible join at fixed broad scale is exactly $Y$.
+The [selection theorems](../../lean/Asymptotics/Families/EdgeHeldFamilies.lean)
+for both families give the following stronger comparison for any $v>0$.
+
+Fix a bound $B$ on the join excess and $\epsilon>0$. There is a
+deterministic $\delta>0$ such that for all sufficiently large $n$, outside
+a set of outer probability at most $\epsilon$, simultaneously for
+$1/2\le b\le1+\delta$, $D-Y\le B$ and $0<A\le\delta$,
+
+$$
+G_n(D,A,t) + A/4 \le G_n(Y,0,t).
+$$
+
+When $D\le Y+\delta$ the comparison holds up to $A\le n\delta$.
+Thus [HardMargin.winner](../../lean/Asymptotics/Families/EdgeSelection.lean)
+forces **both** $A=0$ and $D=Y$ for admissible trials with
+$0\le A\le\delta$ under the same scale and join bounds that match
+or beat contact. In particular the theorem
+excludes positive winners whose scaled width tends to zero on bounded
+sets. The comparison requires that moving the join to $Y$ at the same
+broad scale is allowed by the fitting constraints.
+
+The proof bounds the [first depth](../../lean/Asymptotics/Families/EdgeFirstDepth.lean)
+by a constant $M$ with high probability. The probability that this
+happens and some strictly larger observation has relative gap less than
+$\rho\le1/2$ is [at most $2\rho M^2$](../../lean/Asymptotics/Families/EdgeRelativeGap.lean).
+This gap keeps all remaining residuals at contact above $\rho X_i$.
+An [integrable envelope](../../lean/Asymptotics/Families/EdgeJoinBound.lean)
+bounds the cost of undoing a join excess $h=(D-Y)_+$ by $Kh$, even for
+subunit powers. If $Kh\le A/4$ the normalizer alone pays the cost.
+Otherwise the first crossing has argument at least $1/(4K)$. Positivity
+of the loss controls small excesses, and growth at infinity handles
+bounded excesses when $A$ is small. This [deterministic comparison](../../lean/Asymptotics/Families/EdgeExact.lean)
+also allows nearby shapes whenever the same cost bound is available.
+
+### Free scale and shape
+
+For the two-coordinate score at $(\log b,u)=(0,v)$, take the scale
+score above and the shape score $g_v(x)-E[g_v(X)]$, where
+$g_v(x)=-\partial_v\phi_v(x)$. The [centering identity](../../lean/Asymptotics/Families/BroadCenter.lean)
+follows from differentiating the reciprocal normalizing constant under
+the integral with [GED](../../lean/Asymptotics/Families/BroadPowerCenter.lean)
+and [Student](../../lean/Asymptotics/Families/BroadStudentCenter.lean)
+bounds. Lean verifies that the vector is the
+[actual gradient](../../lean/Asymptotics/Families/BroadGradient.lean)
+at each positive observation. Both [GED](../../lean/Asymptotics/Families/BroadPowerJoint.lean)
+and [Student](../../lean/Asymptotics/Families/BroadStudentJoint.lean)
+have finite positive-definite score covariance at every positive shape.
+The [common proof](../../lean/Asymptotics/Families/BroadScore.lean)
+reduces full rank to excluding an affine relation between the two
+coordinates on the positive half-line.
+
+[LocalLikelihood.quadratic_ae](../../lean/Asymptotics/Families/BroadJoint.lean)
+gives a uniform almost-sure Taylor remainder in any finite dimension.
+Its two-coordinate application combines with the translation theorem
+to bound the error by $\epsilon n(|d|+\|q-(0,v)\|^2)$ for nearby
+$q=(\log b,u)$. This application still requires local derivative and
+domination data and a mean Hessian identity for each family.
 
 ### Next proof
 
-For held shape, transfer the approximating field to the sample likelihood
-on compact sets, then treat widths tending to zero and exact branch
-selection. For free shape, supply the two-coordinate quadratic expansion,
-score moments and restrictions from the held moments. Both routes need
-global localization and recovery of the reported coefficients.
+For held shape, put the hard contact value and the positive-width
+likelihood on the same limiting sample. Transfer the maximizer and
+exact branch indicator using the gap above, and prove global
+localization. For free shape, verify the Hessian hypotheses and handle
+shape bounds and moment restrictions. Both routes need recovery of
+the reported coefficients.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -306,8 +394,9 @@ The new results do not change any coverage label.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-two targeted Lean builds below passed. The audits covered 214 theorem
-declarations in the first 39 modules and 107 in the next 16. They found only
+three targeted Lean builds below passed. The audits covered 214 theorem
+declarations in the first 39 modules, 107 in the next 16 and 141 in the
+last 19. They found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
@@ -372,4 +461,27 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.BroadStudent \
   Asymptotics.Families.BroadStudentScale \
   Asymptotics.Local.UniformSum
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.BroadCenter \
+  Asymptotics.Families.BroadGradient \
+  Asymptotics.Families.BroadJoint \
+  Asymptotics.Families.BroadPowerCenter \
+  Asymptotics.Families.BroadPowerJoint \
+  Asymptotics.Families.BroadScore \
+  Asymptotics.Families.BroadStudentCenter \
+  Asymptotics.Families.BroadStudentJoint \
+  Asymptotics.Families.EdgeApprox \
+  Asymptotics.Families.EdgeBulkApprox \
+  Asymptotics.Families.EdgeExact \
+  Asymptotics.Families.EdgeFirstDepth \
+  Asymptotics.Families.EdgeHardContact \
+  Asymptotics.Families.EdgeHeld \
+  Asymptotics.Families.EdgeHeldFamilies \
+  Asymptotics.Families.EdgeJoinBound \
+  Asymptotics.Families.EdgeLikelihood \
+  Asymptotics.Families.EdgeRelativeGap \
+  Asymptotics.Families.EdgeSelection
 ```

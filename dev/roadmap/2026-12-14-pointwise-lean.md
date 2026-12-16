@@ -37,9 +37,14 @@ the envelope argument. The [iid count bound and joint field limit](../research/a
 extend the argument to local sample competitors and compact sets of
 positive widths. The [broad-side expansion](../research/asymptotics-coverage/written.md#broad-side-expansion)
 now covers join movement with varying shape, plus log-scale curvature,
-score moments and local confinement with held shape. Next transfer the
-held-shape field to the actual likelihood and treat widths approaching
-zero. The joint scale and shape expansion and exact selection remain open.
+score moments and local confinement with held shape. The actual likelihood now has a compact
+positive-width limit at held shape. [Exact width exclusion](../research/asymptotics-coverage/written.md#exact-width-exclusion-at-held-shape)
+rules out arbitrarily thin positive winners on bounded local sets with
+high probability. Next couple the hard contact value with the field,
+transfer the winner and branch indicator, and verify global localization.
+For [free shape](../research/asymptotics-coverage/written.md#free-scale-and-shape),
+Lean gives the joint gradient and score moments. Supply the local Hessian
+bounds and mean identity for the conditional quadratic expansion.
 Preserve the separate second-order half-Laplace case with both moments
 held. Leave each label written until the estimator law is covered.
 
