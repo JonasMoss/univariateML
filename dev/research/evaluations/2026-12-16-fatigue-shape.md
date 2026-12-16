@@ -80,6 +80,26 @@ Order the winning absolute log radii $|\log(b/c)|$ by decreasing $u$. They are n
 
 In the last case put $X=(1-y)/(1+y)$. Direct differentiation gives $U(c)=EX$, $4c^3T''(c^2)=E(X^3-3X)/2$, $F'(0)=2EX$ and $F'''(0)=E(X^3-X)$. Consequently $F'''(0)/F'(0)>0$. This is the logarithmic derivative of the rational function representing $F'$ in $x$ at $x=1$. If its numerator had $g-2$ distinct roots in $x>1$, that logarithmic derivative would be strictly negative by factorization, since every denominator root is negative. Thus a same-side tie also costs at least one available root. This proves the bound. The construction below attains it for every $g\ge3$. At $g=2$ the bound gives no ties.
 
+## Two switches on seven integers
+
+Hold $\mu=0$ and take $(1,1,5,5,33,33,85)$. This sample has **exactly two shapes with multiple global scales**. The same two smooth branches compete throughout $4.4\le a\le8$. The [rational certificate](2026-12-16-fatigue-shape/seven.py) uses the ordinary total log likelihood $\ell=nL/2$ up to an additive constant. It gives the following rounded values.
+
+| Held shape | Smaller peak scale $l$ | Larger peak scale $r$ | $\ell(r)-\ell(l)$ | Winner |
+|---:|---:|---:|---:|---|
+| 4.4 | 5.5657 | 11.9065 | +0.00033446 | Larger |
+| 5.5 | 1.5011 | 43.9310 | −0.00127330 | Smaller |
+| 8 | 0.4804 | 137.4770 | +0.00191020 | Larger |
+
+The log-scale score has signs $+,-,+,-$ at $b=0.1,7,9,200$ respectively. Checking at the two endpoint shapes suffices since the score is affine in $1/a^2$. Thus there are exactly three simple roots throughout, by the three-root bound. The outer peaks are the only possible winners. The certificate encloses each by rational bisection, then bounds the two heights by interval arithmetic. It reduces each logarithm to arguments in $[1,2]$ by reciprocation and powers of two, then bounds the positive series for $2\operatorname{atanh}((x-1)/(x+1))$ by a partial sum and a geometric remainder.
+
+There is a sign reversal in each of
+$$
+ (4.60751229,4.60751230),\qquad (6.65195565,6.65195566).
+$$
+Here $g=4$ and the sample is nonreciprocal, so the sharp bound excludes any further tie on the whole shape line. Each switch is transverse. Indeed $7<c<9$, and the score equation at the two decreasing crossings shows that $l$ decreases and $r$ increases with $a$. Bounding their product by the endpoint scales shows $lr<c^2$ on the first bracket and $lr>c^2$ on the second. Thus the derivative of the height difference is nonzero at both ties. Both switching shapes are transcendental by Hermite–Lindemann.
+
+The fitted scale is also the model median at threshold zero. At the second switch, two distributions with medians near $0.801$ and $82.52$ fit these seven observations equally well. Repeating the sample multiplies the log likelihood difference by the repetition count while leaving both switching shapes unchanged.
+
 ## Free threshold and scale
 
 Constants are unbounded along $\delta=b\downarrow0$. For nonconstants all escapes give zero likelihood by the [joint tail bounds](2026-11-27-lsheld-atlas-math-report.md#fatigue-held-alpha). Thus the profile in $b$ after the unique threshold fit is analytic, nonconstant and tends to $-\infty$ in log units at either end. Its stationary scales form a semialgebraic set by the rational scores. An infinite such set would contain an interval and force constancy by analyticity. Hence **every stationary pair is isolated and there are finitely many**.
