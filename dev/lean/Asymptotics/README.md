@@ -33,6 +33,13 @@ exponential fit. For free shape at the lower bound use
 score, then [UnitLimit](Endpoint/UnitLimit.lean) for projection, clearance
 and contact. See [the profile hypotheses](../../research/asymptotics-coverage/pointwise-tools.md#unit-negative-shape).
 
+For joint GPD with fixed threshold, [GPDUnitSelection](Families/GPDUnitSelection.lean)
+supplies a measurable exact fit at every positive sample size.
+[GPDUnitProfile](Families/GPDUnitProfile.lean) verifies the comparison for
+global fits at uniform truth. [GPDUnitLimit](Families/GPDUnitLimit.lean)
+gives the joint law in both endpoint and reported coordinates at any
+width. See [the gain bounds](../../research/asymptotics-coverage/pointwise-tools.md#joint-gpd-at-uniform-truth).
+
 For GPD with shape or scale held, [GPDFractionalFits](Families/GPDFractionalFits.lean)
 transports exact global fit hypotheses to unit width. [GPDUniformFits](Families/GPDUniformFits.lean)
 identifies four maximizer sets at shape minus one, including both ends

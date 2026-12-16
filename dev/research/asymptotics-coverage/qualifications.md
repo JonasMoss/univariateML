@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 36 | Six earlier results, five skew Student, four Fréchet, five GEV, twelve inclusive contact fits and four GPD fits |
+| `covered` | 37 | Six earlier results, five skew Student, four Fréchet, five GEV, twelve inclusive contact fits and five GPD fits |
 | `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
-| `extension` | 10 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 9 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Thirty-six rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **740** point to Lean-labelled evidence, **10**
+Thirty-seven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **741** point to Lean-labelled evidence, **9**
 still use a separate global argument and **92** use written evidence.
-The 740 count includes conditional theorems, identified quotients and
+The 741 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -67,7 +67,7 @@ now supplies almost sure attainment and uniqueness. The three free-shape
 restrictions still require a proof of attainment for each sample size. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Thirty-six direct results
+## Thirty-seven direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -131,25 +131,31 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   has a unique fit for every nonconstant sample when $-1\le\xi<0$.
   The fractional law holds at any endpoint. At $-1$ the endpoint is
   the sample maximum and the independent scale limit is Gaussian.
+* [Joint GPD with fixed threshold](pointwise-tools.md#joint-gpd-at-uniform-truth)
+  has measurable exact selections at every positive sample size.
+  The law at $-1$ includes both reported coefficients and exact
+  selection at arbitrary width. The same selection result supplies
+  fits for the fractional theorem above $-1$.
 
-## How to tackle the remaining 10
+## How to tackle the remaining nine
 
-The 10 extension rows comprise
-three [GEV](gev.md), one GPD and six
+The nine extension rows comprise
+three [GEV](gev.md) and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
 $-1<\lambda<0$. For [unit negative shape](jump.md), the joint score
 limits and the conditional contact theorem are proved. The outstanding
-step is to verify the profile inequalities for global fits, recover the
-specific GEV coordinates and restore arbitrary GPD width.
+step is to verify the profile inequalities for the three GEV fits and
+recover the specific coordinates for each hold.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 161 distinct citations. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
+46 rows with 171 distinct citations. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
+checks the global fit and arbitrary-width joint law. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
 checks the fixed-shape law and the conditional transfer. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
 checks five Fréchet and GEV rows and the [fixed-shape build](pointwise-tools.md#fixed-positive-shape)

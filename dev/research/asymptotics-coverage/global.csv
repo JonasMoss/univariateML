@@ -462,7 +462,7 @@ gpd,all free,mu+sigma+xi,xi=-1/2,unbounded,coverage.csv,lean,UnivariateML.GPD.fr
 gpd,all free,mu+sigma+xi,xi<-1/2,unbounded,coverage.csv,lean,UnivariateML.GPD.freeThreshold_unbounded,Free threshold collapse.
 gpd,mu,sigma+xi,interior (regular stratum),law,coverage.csv,lean,,
 gpd,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,
-gpd,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,mu,sigma+xi,xi<-1/2,law,coverage.csv,lean,,Exact selections exist from n = 1. Joint Poisson law above -1. At -1 the fitted shape hits the bound and the endpoint hits the maximum with limiting probability one half. Below -1 is incompatible.
 gpd,mu+sigma,xi,interior (regular stratum),law,coverage.csv,lean,,
 gpd,mu+sigma,xi,xi=-1/2,law,coverage.csv,lean,,
 gpd,mu+sigma,xi,xi<-1/2,law,coverage.csv,lean,,Conditional on exact fits for -1<xi<-1/2. At -1 the complete maximizing set is explicit. Below -1 is incompatible.

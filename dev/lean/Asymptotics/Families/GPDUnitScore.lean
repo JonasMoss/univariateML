@@ -19,8 +19,8 @@ minimum distance, even though the score is unbounded there.
 ## Deviations
 
 The score theorem has no estimation assumptions. The second theorem
-is conditional on profile bounds for the supplied estimates. Establishing
-those bounds for global fits is a separate problem. Width is normalized.
+is conditional on profile bounds for the supplied estimates. GPDUnitProfile
+verifies them for global fits. GPDUnitLimit restores arbitrary width.
 -/
 
 @[expose] public section
@@ -31,49 +31,6 @@ open scoped NNReal
 namespace Asymptotics.Endpoint.GPDJoint
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
-private theorem unit_iic {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1) :
-    (distanceLaw 1).real (Iic t) = t := by
-  let := distanceLaw_probability one_pos
-  have hatom : (distanceLaw 1) {t} = 0 := by
-    let := Threshold.exp_nullSingleton (a := 1)
-    rw [distanceLaw, Measure.map_apply (by fun_prop) (measurableSet_singleton _)]
-    exact measure_mono_null (t := {-Real.log t}) (fun x hx ↦ by
-      change Real.exp (-x) = t at hx
-      simp [← hx]) (measure_singleton _)
-  have he : (distanceLaw 1).real (Iic t) = (distanceLaw 1).real (Iio t) := by
-    rw [measureReal_def, measureReal_def]
-    congr 1
-    apply measure_congr
-    have h : ∀ᵐ d ∂distanceLaw 1, d ≠ t := by simpa [ae_iff] using hatom
-    filter_upwards [h] with d hd
-    exact le_iff_lt_or_eq.trans (by simp [hd])
-  rw [he, distanceLaw_tail one_pos ht ht', Real.rpow_one]
-
-theorem uniform_distance : distanceLaw 1 = volume.restrict (Ioc (0 : ℝ) 1) := by
-  let := distanceLaw_probability one_pos
-  have hd : ∀ᵐ d ∂distanceLaw 1, 0 < d := by
-    rw [distanceLaw, ae_map_iff (by fun_prop) measurableSet_Ioi]
-    exact ae_of_all _ fun _ ↦ Real.exp_pos _
-  apply Measure.ext_of_Iic
-  intro t
-  have hint : Iic t ∩ Ioc (0 : ℝ) 1 = Ioc 0 (min t 1) := by
-    ext d
-    simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
-    tauto
-  rw [Measure.restrict_apply measurableSet_Iic, hint, Real.volume_Ioc, sub_zero]
-  by_cases ht : 0 < t
-  · have he : (distanceLaw 1).real (Iic t) = min t 1 := by
-      rcases le_total t 1 with h | h
-      · rw [min_eq_left h, unit_iic ht h]
-      rw [min_eq_right h]
-      refine le_antisymm ?_ ((unit_iic one_pos le_rfl).ge.trans
-        (measureReal_mono (Iic_subset_Iic.mpr h)))
-      simp
-    rw [← he, ofReal_measureReal]
-  · rw [ENNReal.ofReal_of_nonpos ((min_le_left _ _).trans (not_lt.mp ht))]
-    apply measure_mono_null _ (ae_iff.mp hd)
-    exact fun d h h' ↦ ht (h'.trans_le h)
 
 /-- The unit-width model satisfies both hypotheses of the spacing and log trials. -/
 theorem uniform_edge : Edge.EdgeLaw (distanceLaw 1) 1 1 ∧

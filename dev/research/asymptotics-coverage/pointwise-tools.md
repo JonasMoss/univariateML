@@ -297,13 +297,13 @@ Both zero events have probability tending to $1/2$ and their symmetric
 difference has vanishing probability. The theorem derives tightness
 of the scaled depth from the gain bounds.
 
-**Open for the actual free-shape maxima.** Verify localization, the
-gain bounds and the endpoint score with drift tending to one. Restore
-GPD width and identify the GEV linear functionals and any remaining
-coordinate for each restriction. The four conditional results share
-this argument. They remain extension rows in the [audit](qualifications.md).
+**Applications.** The [joint GPD proof](#joint-gpd-at-uniform-truth)
+below discharges the hypotheses. For each of the three GEV fits,
+verify localization, the gain bounds and the endpoint score with drift
+tending to one. Identify the efficient direction and recover any
+remaining coordinate. See the [audit](qualifications.md).
 
-The 17 targets below include ten changed proof modules. A transitive
+At `45d550359` the 17 targets below included ten changed proof modules. A transitive
 axiom audit of all 173 theorem declarations in those modules found
 only `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -318,6 +318,89 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Threshold.JumpJoint Asymptotics.Local.OneBound \
   UnivariateML.Family.GEV Asymptotics.Endpoint.GPDJointLimit \
   Asymptotics.Families.SupportEdgeSpacing
+```
+
+### Joint GPD at uniform truth
+
+Fix the threshold, subtract it, and fit scale and shape over
+$\sigma>0,\ \xi\ge-1$. At true scale $c>0$ and shape $-1$ the
+excesses are uniform on $(0,c)$. Write $M$ for the largest excess and
+$\hat e=-\hat\sigma/\hat\xi$ in the negative chart, which contains
+the fit with probability tending to one. Let $E$ be standard exponential,
+$Z$ independent standard normal and $T=\max(Z,0)$.
+
+**Result.** For every measurable exact global selection,
+[uniform_physical_joint](../../lean/Asymptotics/Families/GPDUnitLimit.lean)
+gives
+$$
+\left(
+ \frac{n(c-M)}c,\frac{n(c-\hat e)}c,
+ \sqrt n\frac{\hat\sigma-c}c,\sqrt n(\hat\xi+1),
+ \frac{n^{3/2}(\hat e-M)}c,\mathbf1_{\hat e=M}
+\right)
+\Rightarrow
+ (E,E,-T,T,T,\mathbf1_{Z\le0}).
+$$
+Lean takes $Z$ to be the negative of the Gaussian log-distance score.
+The theorem `uniform_joint_limit_scaled` gives the corresponding law for
+$\sqrt n(\hat\alpha-1)$ with $\hat\alpha=-1/\hat\xi$. It also proves
+that exact shape selection and exact contact each have probability
+tending to $1/2$, with disagreement probability tending to zero.
+The sample maximum accounts for the entire first-order endpoint error.
+The next order distinguishes the two outcomes.
+
+**Existence and consistency.** [GPDUnitSelection](../../lean/Asymptotics/Families/GPDUnitSelection.lean)
+transfers [finite-sample attainment](../../lean/UnivariateML/Family/GPD.lean)
+to the density product, including the inclusive uniform endpoint.
+For positive excesses write $x=\exp u$ and evaluate the density at
+one with scale $\sigma/x$, dividing by $x$. This gives joint upper
+semicontinuity in the data and parameters from the fixed-observation
+result. A measurable argmax exists almost surely for every $n\ge1$,
+also for the fractional law at $-1<\xi<-1/2$.
+[global_consistency_one_le](../../lean/Asymptotics/Endpoint/GPDJoint.lean)
+extends compact containment and square-root likelihood separation to
+the uniform boundary over the entire fitting domain.
+
+**Verification of the shared comparison.** Normalize to $c=1$.
+Put $D_i=1-X_i$, $m=\min D_i$, $h=\hat e-M$, $t=\sqrt n(\hat\alpha-1)$
+and $z=(n+\sum_i\log D_i)/\sqrt n$. At each interior competitor
+with clearance $h>0$ the normalized log shift from the previous section
+satisfies
+$$
+ L(h)\le 2h^{1/4}\sqrt{nh}\,\frac1n\sum_i D_i^{-3/4}.
+$$
+The mean on the right is bounded in probability. Consistency gives
+$h=o_P(1)$ at the winner, so for any fixed $\rho>0$ we get
+$2tL(h)\le\rho^2t^2+nh$ with high probability. The cost of moving
+the endpoint absorbs $nh$. The remaining error from using
+$\log(1-m)$ is at most $4nmt/\sqrt n$. This preserves the factor
+$t$ needed to prove exact selection.
+
+[GPDUnitGain](../../lean/Asymptotics/Families/GPDUnitGain.lean)
+also gives a lower trial with depth $z_+$ and clearance $\varepsilon/n$.
+Its twice log-likelihood gain over contact is at least
+$z_+^2-(2z_++8)\varepsilon$ on the log trial event.
+[GPDUnitWinner](../../lean/Asymptotics/Families/GPDUnitWinner.lean)
+uses exact optimality and the interior endpoint score with smooth drift
+$\hat\alpha/\hat e$. [GPDUnitProfile](../../lean/Asymptotics/Families/GPDUnitProfile.lean)
+verifies the inequalities on each fixed ball for $(nm,z)$, then uses
+tightness of that pair to remove the ball. No root-$n$ bound for the
+winning shape is assumed.
+
+The 16 targets below include seven changed proof modules. A transitive
+axiom audit of all 335 theorem declarations in those modules found
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Endpoint.GPDJoint Asymptotics.Families.GPDUnitGain \
+  Asymptotics.Families.GPDUnitLimit Asymptotics.Families.GPDUnitProfile \
+  Asymptotics.Families.GPDUnitScore Asymptotics.Families.GPDUnitSelection \
+  Asymptotics.Families.GPDUnitWinner Asymptotics.Endpoint.GPDJointLimit \
+  Asymptotics.Endpoint.GPDCritical Asymptotics.Endpoint.UnitSpacing \
+  Asymptotics.Endpoint.UnitLimit Asymptotics.Face.NBinomUnconditional \
+  Asymptotics.Basic.ExtendedArgmax UnivariateML.Family.GPD \
+  Asymptotics.Families.GPDFractionalFits Asymptotics.Families.GPDUniformFits
 ```
 
 ### GPD at and above the uniform boundary

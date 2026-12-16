@@ -1081,6 +1081,11 @@ public import Asymptotics.Families.GEVHeldAt
 public import Asymptotics.Families.GEVUnitShape
 public import Asymptotics.Families.GEVUnitScore
 public import Asymptotics.Families.GPDUnitScore
+public import Asymptotics.Families.GPDUnitGain
+public import Asymptotics.Families.GPDUnitWinner
+public import Asymptotics.Families.GPDUnitProfile
+public import Asymptotics.Families.GPDUnitSelection
+public import Asymptotics.Families.GPDUnitLimit
 public import Asymptotics.Families.TriangFixedFacePoisson
 public import Asymptotics.Families.TriangHeldCollisionRates
 public import Asymptotics.Families.FatigueMovingConsistency

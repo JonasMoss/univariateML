@@ -11,12 +11,12 @@ $\xi=-1$. These are written results for iid data and every measurable
 selection of the exact global maximum.
 
 **Lean scope.** The [fixed-shape GEV fit and joint law](pointwise-tools.md#unit-negative-shape)
-are proved. For the four free-shape fits Lean gives joint laws for the
-maximum gap and Gaussian scores, a bound on log increments, control
-of the inverse gaps and a conditional transfer to exact contact. The
-global profile comparisons below still need verification for the actual
-maximizers. The formal score calculation uses $(a,\alpha)$ for GEV and
-unit width for GPD.
+and [joint GPD law at arbitrary width](pointwise-tools.md#joint-gpd-at-uniform-truth)
+are proved, including exact selection. For the three free-shape GEV fits,
+Lean gives joint laws for the maximum gap and Gaussian scores in
+$(a,\alpha)$, bounds on log increments and inverse gaps, and a conditional
+transfer to exact contact. The GEV profile comparisons below still need
+verification for the global maximizers.
 
 ## A joint law for GEV and GPD
 
@@ -172,8 +172,10 @@ This proves the claimed clearance, jointly with the selection event.
 
 [Lean now covers four GPD fits](pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
 with shape or scale held. The classification below holds almost surely
-for every sample size from two onward. The joint GPD fit with threshold
-held and both shape and scale free remains a written result at $\xi=-1$.
+for every sample size from two onward. With threshold held and both
+shape and scale free, [the joint theorem](../../lean/Asymptotics/Families/GPDUnitLimit.lean)
+applies to every measurable exact selection. A measurable maximizer
+exists for every positive sample size almost surely.
 
 * With $\sigma$ held, $\xi\ge-1$, every factor is bounded by
   $1/\sigma$. At uniform truth equality holds at $\xi=-1$ with

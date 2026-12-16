@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 36 direct results and 10 extensions. Of 842 law rows, 740 now
-point directly to Lean-labelled evidence, 10 retain separate global
+include 37 direct results and nine extensions. Of 842 law rows, 741 now
+point directly to Lean-labelled evidence, nine retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -63,13 +63,17 @@ gives exact contact, the projected shape and the finer clearance from
 profile inequalities. Both joint score limits are proved. The held
 negative GEV fit has a complete law, including certain contact at $-1$.
 
-**Next step.** Start with unit-width GPD. Localize global fits, compare
-the winner and a feasible trial just above the maximum to contact and
-derive the interior score. Apply `of_endpoint_score` and `uniform_of_profile`,
-then transport to arbitrary width. For the three GEV fits, prove the
-corresponding quadratic expansion after profiling any remaining scale,
-and identify the efficient direction for each hold. Separately, check
-attainment at every sample size from two for their fractional laws.
+**Joint GPD, 16 December.** [The uniform limit](../research/asymptotics-coverage/pointwise-tools.md#joint-gpd-at-uniform-truth)
+is proved for the global fit at every positive width. The common argument
+now gives the exact decision and clearance jointly with both reported
+coefficients. The measurable selection also covers fractional truths.
+
+**Next step.** Tackle GEV with scale held first. At fixed endpoint the
+only free coordinate is the exponent and $a=\alpha\sigma$. Reuse the
+singular log bound and the trial above the maximum. Control the smooth
+endpoint drift and expand in the restricted direction. Repeat with
+location held, then profile the remaining scale for the all-free fit.
+Separately, check attainment from sample size two for the fractional laws.
 
 ## What the counts say
 

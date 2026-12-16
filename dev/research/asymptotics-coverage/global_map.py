@@ -114,6 +114,10 @@ def classify(x):
         if f == "gev" and h == "xi":
             return "law", "", ("Unique fixed-shape fit almost surely from n = 2. "
                                "Poisson root above -1 and certain contact at -1. " + below)
+        if f == "gpd" and h == "mu":
+            return "law", "", ("Exact selections exist from n = 1. Joint Poisson law above -1. "
+                               "At -1 the fitted shape hits the bound and the endpoint hits "
+                               "the maximum with limiting probability one half. " + below)
         if f == "gpd" and h in {"mu+sigma", "mu+xi", "sigma", "xi"}:
             return "law", "", ("Conditional on exact fits for -1<xi<-1/2. "
                                "At -1 the complete maximizing set is explicit. " + below)

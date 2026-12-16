@@ -12,7 +12,15 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 set_option linter.style.header false
 
-/-! # GPD with held threshold: joint endpoint and shape calculus -/
+/-! # GPD with held threshold: joint endpoint and shape calculus
+
+## Deviations
+
+The global consistency proof includes the uniform boundary via the
+lemmas with suffix `_one_le`. It assumes a measurable exact fit at each
+positive sample size. Fractional oracle limits still require strict
+inequalities. The uniform limiting law has a separate profile argument.
+-/
 
 public section
 
@@ -641,7 +649,7 @@ theorem chart_inverse {a α : ℝ} (hα : 0 < α) :
   congr 1 <;> field_simp [hα.ne']
 
 /-- Exact interior negative-shape chart. -/
-theorem density_chart {x a α : ℝ} (ha : 0 < a) (hα : 1 < α)
+theorem density_chart_one_le {x a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α)
     (hx : 0 ≤ x) (hf : x < a) :
     density x (a/α) (-1/α) = α/a * ((a-x)/a)^(α-1) := by
   have hp : 0 < α := by linarith
@@ -658,6 +666,11 @@ theorem density_chart {x a α : ℝ} (ha : 0 < a) (hα : 1 < α)
   rw [density, ite_eq_left ⟨hs,hx,hd⟩, ite_eq_right (by positivity : -1/α ≠ 0),
     ite_eq_left (he ▸ div_pos (sub_pos.mpr hf) ha), he, hpow]
   field_simp [ha.ne',hp.ne']
+
+theorem density_chart {x a α : ℝ} (ha : 0 < a) (hα : 1 < α)
+    (hx : 0 ≤ x) (hf : x < a) :
+    density x (a/α) (-1/α) = α/a * ((a-x)/a)^(α-1) :=
+  density_chart_one_le ha hα.le hx hf
 
 /-- Full log likelihood in the smooth feasible chart (including n log α). -/
 @[expose] noncomputable def jointLog {n : ℕ} (x : Fin n → ℝ) (a α : ℝ) :=
@@ -680,15 +693,15 @@ theorem endpoint_deriv {n : ℕ} (x : Fin n → ℝ) {a α : ℝ}
     HasDerivAt (fun b ↦ jointLog x b α) (endpointScore α x a / a) a :=
   (logLik_deriv α x ha hf).const_add _
 
-theorem fitLikelihood_chart {n : ℕ} (x : Fin n → ℝ)
-    {a α : ℝ} (ha : 0 < a) (hα : 1 < α) (hx : ∀ i, 0 ≤ x i)
+theorem fitLikelihood_chart_one_le {n : ℕ} (x : Fin n → ℝ)
+    {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) (hx : ∀ i, 0 ≤ x i)
     (hf : ∀ i, x i < a) :
     fitLikelihood x (unchart a α) = Real.exp (jointLog x a α) := by
   unfold fitLikelihood unchart jointLog logLik
   have hp : 0 < α := by linarith
   have he (i : Fin n) : density (x i) (a/α) (-1/α) =
       Real.exp (Real.log α - α*Real.log a + (α-1)*Real.log (a-x i)) := by
-    rw [density_chart ha hα (hx i) (hf i)]
+    rw [density_chart_one_le ha hα (hx i) (hf i)]
     have hpos : 0 < α/a * ((a-x i)/a)^(α-1) :=
       mul_pos (div_pos hp ha) (Real.rpow_pos_of_pos (div_pos (sub_pos.mpr (hf i)) ha) _)
     rw [← Real.exp_log hpos, Real.log_mul (div_pos hp ha).ne'
@@ -702,12 +715,22 @@ theorem fitLikelihood_chart {n : ℕ} (x : Fin n → ℝ)
   simp [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
   ring
 
-theorem unchart_mem {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem fitLikelihood_chart {n : ℕ} (x : Fin n → ℝ)
+    {a α : ℝ} (ha : 0 < a) (hα : 1 < α) (hx : ∀ i, 0 ≤ x i)
+    (hf : ∀ i, x i < a) :
+    fitLikelihood x (unchart a α) = Real.exp (jointLog x a α) :=
+  fitLikelihood_chart_one_le x ha hα.le hx hf
+
+theorem unchart_mem_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     unchart a α ∈ fitDomain := by
   have hp : 0 < α := by linarith
   refine ⟨div_pos ha hp, ?_⟩
   change -1 ≤ -1/α
   exact (le_div_iff₀ hp).mpr (by linarith)
+
+theorem unchart_mem {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    unchart a α ∈ fitDomain :=
+  unchart_mem_one_le ha hα.le
 
 theorem density_zero_of_contact {x a α : ℝ} (ha : 0 < a) (hα : 1 < α)
     (hx : 0 ≤ x) (hbad : a ≤ x) :
@@ -1058,12 +1081,62 @@ theorem distanceLaw_density {α : ℝ} (hα : 1 < α) :
   rw [he] at h
   simpa using h
 
+theorem unit_iic {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1) :
+    (distanceLaw 1).real (Iic t) = t := by
+  let := distanceLaw_probability one_pos
+  have hatom : (distanceLaw 1) {t} = 0 := by
+    let := Threshold.exp_nullSingleton (a := 1)
+    rw [distanceLaw, Measure.map_apply (by fun_prop) (measurableSet_singleton _)]
+    exact measure_mono_null (t := {-Real.log t}) (fun x hx ↦ by
+      change Real.exp (-x) = t at hx
+      simp [← hx]) (measure_singleton _)
+  have he : (distanceLaw 1).real (Iic t) = (distanceLaw 1).real (Iio t) := by
+    rw [measureReal_def, measureReal_def]
+    congr 1
+    apply measure_congr
+    have h : ∀ᵐ d ∂distanceLaw 1, d ≠ t := by simpa [ae_iff] using hatom
+    filter_upwards [h] with d hd
+    exact le_iff_lt_or_eq.trans (by simp [hd])
+  rw [he, distanceLaw_tail one_pos ht ht', Real.rpow_one]
+
+theorem uniform_distance : distanceLaw 1 = volume.restrict (Ioc (0 : ℝ) 1) := by
+  let := distanceLaw_probability one_pos
+  have hd : ∀ᵐ d ∂distanceLaw 1, 0 < d := by
+    rw [distanceLaw, ae_map_iff (by fun_prop) measurableSet_Ioi]
+    exact ae_of_all _ fun _ ↦ Real.exp_pos _
+  apply Measure.ext_of_Iic
+  intro t
+  have hint : Iic t ∩ Ioc (0 : ℝ) 1 = Ioc 0 (min t 1) := by
+    ext d
+    simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
+    tauto
+  rw [Measure.restrict_apply measurableSet_Iic, hint, Real.volume_Ioc, sub_zero]
+  by_cases ht : 0 < t
+  · have he : (distanceLaw 1).real (Iic t) = min t 1 := by
+      rcases le_total t 1 with h | h
+      · rw [min_eq_left h, unit_iic ht h]
+      rw [min_eq_right h]
+      refine le_antisymm ?_ ((unit_iic one_pos le_rfl).ge.trans
+        (measureReal_mono (Iic_subset_Iic.mpr h)))
+      simp
+    rw [← he, ofReal_measureReal]
+  · rw [ENNReal.ofReal_of_nonpos ((min_le_left _ _).trans (not_lt.mp ht))]
+    apply measure_mono_null _ (ae_iff.mp hd)
+    exact fun d h h' ↦ ht (h'.trans_le h)
+
+theorem distanceLaw_density_one_le {α : ℝ} (hα : 1 ≤ α) :
+    distanceLaw α = (volume.restrict (Ioc (0:ℝ) 1)).withDensity
+      (fun d ↦ ENNReal.ofReal (α*d^(α-1))) := by
+  rcases hα.eq_or_lt with rfl | h
+  · simp [uniform_distance]
+  exact distanceLaw_density h
+
 /-- Integrability of the universal log-density envelope at the threshold. -/
-theorem log_excess_integrable {α : ℝ} (hα : 1 < α) :
+theorem log_excess_integrable_one_le {α : ℝ} (hα : 1 ≤ α) :
     Integrable Real.log (powerBetaLaw α) := by
   unfold powerBetaLaw
   rw [integrable_map_measure Real.measurable_log.aestronglyMeasurable (by fun_prop),
-    distanceLaw_density hα, integrable_withDensity_iff (by fun_prop)
+    distanceLaw_density_one_le hα, integrable_withDensity_iff (by fun_prop)
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   have h : IntervalIntegrable (fun d : ℝ ↦ Real.log (1-d)) volume 0 1 := by
     have hh := (intervalIntegral.intervalIntegrable_log' (a:=0) (b:=1)).comp_sub_left 1
@@ -1076,6 +1149,10 @@ theorem log_excess_integrable {α : ℝ} (hα : 1 < α) :
     Real.norm_of_nonneg hα'.le, Real.norm_of_nonneg (Real.rpow_nonneg hd.1.le (α-1))]
   have hle : d^(α-1) ≤ 1 := Real.rpow_le_one hd.1.le hd.2 (by linarith)
   nlinarith [mul_nonneg (norm_nonneg (Real.log (1-d))) (mul_nonneg hα'.le (sub_nonneg.mpr hle))]
+
+theorem log_excess_integrable {α : ℝ} (hα : 1 < α) :
+    Integrable Real.log (powerBetaLaw α) :=
+  log_excess_integrable_one_le hα.le
 
 /-- The inverse-distance first moment is finite in the fractional
 regime, in contrast to the inverse-square moment. -/
@@ -1281,31 +1358,42 @@ theorem uniform_cross_gap_lln {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
 /-- The normalized truth density on the original excess scale. -/
 @[expose] noncomputable def truthDensity (α x : ℝ) := density x (1/α) (-1/α)
 
-theorem truthDensity_reflected {α d : ℝ} (hα : 1 < α) (hd : d ∈ Ioc (0:ℝ) 1) :
+theorem truthDensity_reflected_one_le {α d : ℝ} (hα : 1 ≤ α) (hd : d ∈ Ioc (0:ℝ) 1) :
     truthDensity α (1-d) = α*d^(α-1) := by
   unfold truthDensity
-  rw [density_chart (by norm_num : 0 < (1:ℝ)) hα (by linarith [hd.2]) (by linarith [hd.1])]
+  rw [density_chart_one_le (by norm_num : 0 < (1:ℝ)) hα (by linarith [hd.2]) (by linarith [hd.1])]
   simp
 
-theorem truthDensity_pos {α x : ℝ} (hα : 1 < α) (hx : 0 ≤ x ∧ x < 1) :
+theorem truthDensity_reflected {α d : ℝ} (hα : 1 < α) (hd : d ∈ Ioc (0:ℝ) 1) :
+    truthDensity α (1-d) = α*d^(α-1) :=
+  truthDensity_reflected_one_le hα.le hd
+
+theorem truthDensity_pos_one_le {α x : ℝ} (hα : 1 ≤ α) (hx : 0 ≤ x ∧ x < 1) :
     0 < truthDensity α x := by
-  have he := truthDensity_reflected hα (d:=1-x) ⟨by linarith [hx.2],by linarith [hx.1]⟩
+  have he := truthDensity_reflected_one_le hα (d:=1-x) ⟨by linarith [hx.2],by linarith [hx.1]⟩
   rw [sub_sub_cancel] at he
   rw [he]
   exact mul_pos (by linarith) (Real.rpow_pos_of_pos (sub_pos.mpr hx.2) _)
 
+theorem truthDensity_pos {α x : ℝ} (hα : 1 < α) (hx : 0 ≤ x ∧ x < 1) :
+    0 < truthDensity α x :=
+  truthDensity_pos_one_le hα.le hx
+
+theorem truthDensity_measurable_one_le {α : ℝ} (hα : 1 ≤ α) : Measurable (truthDensity α) :=
+  density_measurable (div_pos one_pos (by linarith)) (unchart_mem_one_le (a:=1) (by norm_num) hα).2
+
 theorem truthDensity_measurable {α : ℝ} (hα : 1 < α) : Measurable (truthDensity α) :=
-  density_measurable (div_pos one_pos (by linarith)) (unchart_mem (a:=1) (by norm_num) hα).2
+  truthDensity_measurable_one_le hα.le
 
 /-- Cancellation of the true density in an importance weight:
 integrability is precisely ordinary integrability on the unit interval. -/
-theorem truth_weight_integrable {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
+theorem truth_weight_integrable_one_le {α : ℝ} (hα : 1 ≤ α) {f : ℝ → ℝ}
     (hf : Measurable f) (hi : IntegrableOn f (Ioc (0:ℝ) 1)) :
     Integrable (fun x ↦ f x/truthDensity α x) (powerBetaLaw α) := by
   have hm : Measurable (fun x ↦ f x/truthDensity α x) :=
-    hf.div (truthDensity_measurable hα)
+    hf.div (truthDensity_measurable_one_le hα)
   unfold powerBetaLaw
-  rw [integrable_map_measure hm.aestronglyMeasurable (by fun_prop), distanceLaw_density hα,
+  rw [integrable_map_measure hm.aestronglyMeasurable (by fun_prop), distanceLaw_density_one_le hα,
     integrable_withDensity_iff (by fun_prop) (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   have hInt : IntervalIntegrable f volume 0 1 :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num)).2 hi
@@ -1314,16 +1402,21 @@ theorem truth_weight_integrable {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
   refine hr.1.congr ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with d hd
   have hp : 0 < α*d^(α-1) := mul_pos (by linarith) (Real.rpow_pos_of_pos hd.1 _)
-  simp only [Function.comp_apply,truthDensity_reflected hα hd,ENNReal.toReal_ofReal hp.le]
+  simp only [Function.comp_apply,truthDensity_reflected_one_le hα hd,ENNReal.toReal_ofReal hp.le]
   field_simp [hp.ne', (Real.rpow_pos_of_pos hd.1 (α-1)).ne']
 
-theorem truth_weight_integral {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
+theorem truth_weight_integrable {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
+    (hf : Measurable f) (hi : IntegrableOn f (Ioc (0:ℝ) 1)) :
+    Integrable (fun x ↦ f x/truthDensity α x) (powerBetaLaw α) :=
+  truth_weight_integrable_one_le hα.le hf hi
+
+theorem truth_weight_integral_one_le {α : ℝ} (hα : 1 ≤ α) {f : ℝ → ℝ}
     (hf : Measurable f) :
     (∫ x, f x/truthDensity α x ∂powerBetaLaw α) = ∫ x in Ioc (0:ℝ) 1, f x := by
   have hm : Measurable (fun x ↦ f x/truthDensity α x) :=
-    hf.div (truthDensity_measurable hα)
+    hf.div (truthDensity_measurable_one_le hα)
   unfold powerBetaLaw
-  rw [integral_map (by fun_prop) hm.aestronglyMeasurable, distanceLaw_density hα,
+  rw [integral_map (by fun_prop) hm.aestronglyMeasurable, distanceLaw_density_one_le hα,
     integral_withDensity_eq_integral_toReal_smul (by fun_prop)
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   have he : (∫ d in Ioc (0:ℝ) 1, (ENNReal.ofReal (α*d^(α-1))).toReal •
@@ -1331,26 +1424,37 @@ theorem truth_weight_integral {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
     apply integral_congr_ae
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with d hd
     have hp : 0 < α*d^(α-1) := mul_pos (by linarith) (Real.rpow_pos_of_pos hd.1 _)
-    rw [truthDensity_reflected hα hd,ENNReal.toReal_ofReal hp.le,smul_eq_mul]
+    rw [truthDensity_reflected_one_le hα hd,ENNReal.toReal_ofReal hp.le,smul_eq_mul]
     field_simp [hp.ne', (Real.rpow_pos_of_pos hd.1 (α-1)).ne']
   rw [he, ← intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1),
     intervalIntegral.integral_comp_sub_left]
   norm_num
   exact intervalIntegral.integral_of_le (by norm_num)
 
+theorem truth_weight_integral {α : ℝ} (hα : 1 < α) {f : ℝ → ℝ}
+    (hf : Measurable f) :
+    (∫ x, f x/truthDensity α x ∂powerBetaLaw α) = ∫ x in Ioc (0:ℝ) 1, f x :=
+  truth_weight_integral_one_le hα.le hf
+
 /-- The true law is equivalent to Lebesgue measure after reflecting the distance. -/
-theorem truth_ae_eq_reflected {α : ℝ} (hα : 1 < α) {f g : ℝ → ℝ}
+theorem truth_ae_eq_reflected_one_le {α : ℝ} (hα : 1 ≤ α) {f g : ℝ → ℝ}
     (hf : Measurable f) (hg : Measurable g)
     (h : f =ᵐ[powerBetaLaw α] g) :
     (fun d ↦ f (1-d)) =ᵐ[volume.restrict (Ioc (0:ℝ) 1)] (fun d ↦ g (1-d)) := by
   unfold powerBetaLaw at h
   rw [Filter.EventuallyEq,ae_map_iff (by fun_prop)
-    (measurableSet_eq_fun hf hg),distanceLaw_density hα,
+    (measurableSet_eq_fun hf hg),distanceLaw_density_one_le hα,
     ae_withDensity_iff (by fun_prop)] at h
   filter_upwards [h,ae_restrict_mem measurableSet_Ioc] with d hd hmem
   exact hd (by
     apply ENNReal.ofReal_ne_zero_iff.mpr
     exact mul_pos (by linarith) (Real.rpow_pos_of_pos hmem.1 _))
+
+theorem truth_ae_eq_reflected {α : ℝ} (hα : 1 < α) {f g : ℝ → ℝ}
+    (hf : Measurable f) (hg : Measurable g)
+    (h : f =ᵐ[powerBetaLaw α] g) :
+    (fun d ↦ f (1-d)) =ᵐ[volume.restrict (Ioc (0:ℝ) 1)] (fun d ↦ g (1-d)) :=
+  truth_ae_eq_reflected_one_le hα.le hf hg h
 
 /-- A smooth extension in the excess coordinate around zero. -/
 @[expose] noncomputable def smoothDensity (σ ξ x : ℝ) :=
@@ -1383,15 +1487,15 @@ theorem smoothDensity_continuous {σ ξ x : ℝ} (hs : 0 < σ) (hξ : -1 ≤ ξ)
 
 /-- The density and its threshold derivative identify both fitted
 coefficients, including the uniform and exponential faces. -/
-theorem truth_density_identifiable {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
+theorem truth_density_identifiable_one_le {α σ ξ : ℝ} (hα : 1 ≤ α) (hs : 0 < σ)
     (hξ : -1 ≤ ξ)
     (he : (fun x ↦ density x σ ξ) =ᵐ[powerBetaLaw α] truthDensity α) :
     (σ,ξ) = unchart 1 α := by
   have hα' : 0 < α := by linarith
   have htσ : 0 < 1/α := one_div_pos.mpr hα'
-  have htξ : -1 ≤ -1/α := (unchart_mem (a:=1) (by norm_num) hα).2
-  have ha := truth_ae_eq_reflected hα (density_measurable hs hξ)
-    (truthDensity_measurable hα) he
+  have htξ : -1 ≤ -1/α := (unchart_mem_one_le (a:=1) (by norm_num) hα).2
+  have ha := truth_ae_eq_reflected_one_le hα (density_measurable hs hξ)
+    (truthDensity_measurable_one_le hα) he
   let δ := min (1/2:ℝ) (min (σ/(2*(|ξ|+1))) (1/2))
   have hδ : 0 < δ := by dsimp [δ]; positivity
   have hδ1 : δ ≤ 1/2 := min_le_left _ _
@@ -1454,9 +1558,15 @@ theorem truth_density_identifiable {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
     linarith [mul_right_cancel₀ (pow_ne_zero 2 htσ.ne') hh]
   exact Prod.ext hσeq' hξeq
 
+theorem truth_density_identifiable {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
+    (hξ : -1 ≤ ξ)
+    (he : (fun x ↦ density x σ ξ) =ᵐ[powerBetaLaw α] truthDensity α) :
+    (σ,ξ) = unchart 1 α :=
+  truth_density_identifiable_one_le hα.le hs hξ he
+
 /-- Strict square-root likelihood ratio contrast (a Wald separation
 criterion that remains finite even at support violations). -/
-theorem sqrt_ratio_mean_lt_one {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
+theorem sqrt_ratio_strict_one_le {α σ ξ : ℝ} (hα : 1 ≤ α) (hs : 0 < σ)
     (hξ : -1 ≤ ξ) (hne : (σ,ξ) ≠ unchart 1 α) :
     (∫ x, Real.sqrt (density x σ ξ/truthDensity α x) ∂powerBetaLaw α) < 1 := by
   let ν := powerBetaLaw α
@@ -1464,12 +1574,12 @@ theorem sqrt_ratio_mean_lt_one {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
   let r : ℝ → ℝ := fun x ↦ density x σ ξ/truthDensity α x
   let q : ℝ → ℝ := fun x ↦ Real.sqrt (r x)
   have hr0 (x : ℝ) : 0 ≤ r x := div_nonneg (density_nonneg _ _ _) (density_nonneg _ _ _)
-  have hrm : Measurable r := (density_measurable hs hξ).div (truthDensity_measurable hα)
+  have hrm : Measurable r := (density_measurable hs hξ).div (truthDensity_measurable_one_le hα)
   have hri : Integrable r ν :=
-    truth_weight_integrable hα (density_measurable hs hξ) (density_integrable_unit hs hξ)
+    truth_weight_integrable_one_le hα (density_measurable hs hξ) (density_integrable_unit hs hξ)
   have hr : (∫ x, r x ∂ν) ≤ 1 := by
     rw [show (∫ x, r x ∂ν) = ∫ x in Ioc (0:ℝ) 1, density x σ ξ from
-      truth_weight_integral hα (density_measurable hs hξ)]
+      truth_weight_integral_one_le hα (density_measurable hs hξ)]
     exact density_mass_unit_le_one hs hξ
   have hq0 (x : ℝ) : 0 ≤ q x := Real.sqrt_nonneg _
   have hsq (x : ℝ) : q x^2 = r x := Real.sq_sqrt (hr0 x)
@@ -1501,13 +1611,18 @@ theorem sqrt_ratio_mean_lt_one {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
       have hs : (q x-1)^2=0 := by dsimp [d] at hdx; nlinarith [hsq x]
       nlinarith
     have hrr : r x=1 := by rw [← hsq x,hq]; norm_num
-    exact (div_eq_iff (truthDensity_pos hα ⟨hx'.1.le,hx'.2⟩).ne').mp hrr |>.trans (one_mul _)
-  exact hne (truth_density_identifiable hα hs hξ he)
+    exact (div_eq_iff (truthDensity_pos_one_le hα ⟨hx'.1.le,hx'.2⟩).ne').mp hrr |>.trans (one_mul _)
+  exact hne (truth_density_identifiable_one_le hα hs hξ he)
+
+theorem sqrt_ratio_mean_lt_one {α σ ξ : ℝ} (hα : 1 < α) (hs : 0 < σ)
+    (hξ : -1 ≤ ξ) (hne : (σ,ξ) ≠ unchart 1 α) :
+    (∫ x, Real.sqrt (density x σ ξ/truthDensity α x) ∂powerBetaLaw α) < 1 :=
+  sqrt_ratio_strict_one_le hα.le hs hξ hne
 
 /-- A local measurable envelope on a compact fitted box. Monotonicity
 in the observation makes its parameter supremum measurable, even
 though at uniform contact the density is only upper semicontinuous. -/
-theorem compact_sqrt_separation {α lo : ℝ} (hα : 1 < α) (hlo : 0 < lo)
+theorem compact_sqrt_separation_one_le {α lo : ℝ} (hα : 1 ≤ α) (hlo : 0 < lo)
     (K : Set (ℝ × ℝ)) (hK : ∀ p ∈ K, lo ≤ p.1 ∧ p ∈ fitDomain)
     {θ : ℝ × ℝ} (hθ : θ ∈ K) (hne : θ ≠ unchart 1 α) :
     ∃ U : Set (ℝ × ℝ), ∃ g : ℝ → ℝ, IsOpen U ∧ θ ∈ U ∧ Measurable g ∧
@@ -1569,14 +1684,14 @@ theorem compact_sqrt_separation {α lo : ℝ} (hα : 1 < α) (hlo : 0 < lo)
     linarith
   let q (n : ℕ) (x : ℝ) := Real.sqrt (e n x/truthDensity α x)
   have hqm (n : ℕ) : Measurable (q n) :=
-    Real.continuous_sqrt.measurable.comp ((hea n).measurable.div (truthDensity_measurable hα))
+    Real.continuous_sqrt.measurable.comp ((hea n).measurable.div (truthDensity_measurable_one_le hα))
   let ν := powerBetaLaw α
   let := powerBetaLaw_probability (show 0 < α by linarith)
   have hbound : Integrable (fun x ↦ 1+lo⁻¹/truthDensity α x) ν :=
-    (integrable_const 1).add (truth_weight_integrable hα measurable_const (integrable_const _))
+    (integrable_const 1).add (truth_weight_integrable_one_le hα measurable_const (integrable_const _))
   have hqbound (n : ℕ) : ∀ᵐ x ∂ν, ‖q n x‖ ≤ 1+lo⁻¹/truthDensity α x := by
     filter_upwards [powerBetaLaw_support (show 0 < α by linarith)] with x hx
-    have hp := truthDensity_pos hα ⟨hx.1.le,hx.2⟩
+    have hp := truthDensity_pos_one_le hα ⟨hx.1.le,hx.2⟩
     have h1 : e n x/truthDensity α x ≤ lo⁻¹/truthDensity α x :=
       div_le_div_of_nonneg_right (heb n x) hp.le
     have h2 : 0 ≤ e n x/truthDensity α x := div_nonneg (he0 n x) hp.le
@@ -1590,25 +1705,35 @@ theorem compact_sqrt_separation {α lo : ℝ} (hα : 1 < α) (hlo : 0 < lo)
   have hlimit := tendsto_integral_of_dominated_convergence
     (fun x ↦ 1+lo⁻¹/truthDensity α x) (fun n ↦ (hqm n).aestronglyMeasurable)
     hbound hqbound hqlim
-  have hstrict := sqrt_ratio_mean_lt_one hα (hK θ hθ).2.1 (hK θ hθ).2.2 hne
+  have hstrict := sqrt_ratio_strict_one_le hα (hK θ hθ).2.1 (hK θ hθ).2.2 hne
   obtain ⟨n,hn⟩ := (hlimit.eventually (Iio_mem_nhds hstrict)).exists
   refine ⟨U n,q n,Metric.isOpen_ball,(hθU n).2,hqm n,
     hbound.mono' (hqm n).aestronglyMeasurable (hqbound n),?_,hn⟩
   intro p hp x hx hx1
   apply Real.sqrt_le_sqrt
-  apply div_le_div_of_nonneg_right _ (truthDensity_pos hα ⟨hx.le,hx1⟩).le
+  apply div_le_div_of_nonneg_right _ (truthDensity_pos_one_le hα ⟨hx.le,hx1⟩).le
   simpa only [max_eq_left hx.le] using hle n x p hp
+
+theorem compact_sqrt_separation {α lo : ℝ} (hα : 1 < α) (hlo : 0 < lo)
+    (K : Set (ℝ × ℝ)) (hK : ∀ p ∈ K, lo ≤ p.1 ∧ p ∈ fitDomain)
+    {θ : ℝ × ℝ} (hθ : θ ∈ K) (hne : θ ≠ unchart 1 α) :
+    ∃ U : Set (ℝ × ℝ), ∃ g : ℝ → ℝ, IsOpen U ∧ θ ∈ U ∧ Measurable g ∧
+      Integrable g (powerBetaLaw α) ∧
+      (∀ p ∈ K ∩ U, ∀ x, 0 < x → x < 1 →
+        Real.sqrt (density x p.1 p.2/truthDensity α x) ≤ g x) ∧
+      (∫ x, g x ∂powerBetaLaw α) < 1 :=
+  compact_sqrt_separation_one_le hα.le hlo K hK hθ hne
 
 /-- Global likelihood domination implies that the mean square-root ratio
 is at least one; support violations cannot beat the positive truth. -/
-theorem global_sqrt_ratio_sum {n : ℕ} (x : Fin n → ℝ) {α : ℝ} (hα : 1 < α)
+theorem global_sqrt_ratio_sum_one_le {n : ℕ} (x : Fin n → ℝ) {α : ℝ} (hα : 1 ≤ α)
     (hx : ∀ i, 0 < x i ∧ x i < 1) {p : ℝ × ℝ}
     (hmax : IsMaxOn (fitLikelihood x) fitDomain p) :
     (n:ℝ) ≤ ∑ i, Real.sqrt (density (x i) p.1 p.2/truthDensity α (x i)) := by
   have htruth : ∀ i, 0 < truthDensity α (x i) :=
-    fun i ↦ truthDensity_pos hα ⟨(hx i).1.le,(hx i).2⟩
+    fun i ↦ truthDensity_pos_one_le hα ⟨(hx i).1.le,(hx i).2⟩
   have hc : (∏ i, truthDensity α (x i)) ≤ ∏ i, density (x i) p.1 p.2 :=
-    hmax (unchart_mem (by norm_num : 0 < (1:ℝ)) hα)
+    hmax (unchart_mem_one_le (by norm_num : 0 < (1:ℝ)) hα)
   have hp : ∀ i, 0 < density (x i) p.1 p.2 := by
     intro i
     have hpos := lt_of_lt_of_le (Finset.prod_pos (fun i _ ↦ htruth i)) hc
@@ -1632,6 +1757,12 @@ theorem global_sqrt_ratio_sum {n : ℕ} (x : Fin n → ℝ) {α : ℝ} (hα : 1 
   rw [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one] at hh
   change (n:ℝ) ≤ ∑ i, q i
   linarith
+
+theorem global_sqrt_ratio_sum {n : ℕ} (x : Fin n → ℝ) {α : ℝ} (hα : 1 < α)
+    (hx : ∀ i, 0 < x i ∧ x i < 1) {p : ℝ × ℝ}
+    (hmax : IsMaxOn (fitLikelihood x) fitDomain p) :
+    (n:ℝ) ≤ ∑ i, Real.sqrt (density (x i) p.1 p.2/truthDensity α (x i)) :=
+  global_sqrt_ratio_sum_one_le x hα.le hx hmax
 
 /-- The cross Hessian is small relative to the singular endpoint Hessian:
 split off the small fraction of observations near the truth edge. -/
@@ -2013,7 +2144,7 @@ theorem shapeEstimate_measurable (m : EstimatorSequence Ω (ℝ × ℝ)) (n : �
 @[expose] noncomputable def truthLog (α x : ℝ) :=
   Real.log α+(α-1)*Real.log (1-x)
 
-theorem truthLog_integrable (hα : 1 < α) :
+theorem truthLog_integrable_one_le (hα : 1 ≤ α) :
     Integrable (truthLog α) (powerBetaLaw α) := by
   let := powerBetaLaw_probability (show 0 < α by linarith)
   have hi := (logDistance_moments (show 0 < α by linarith)).1.integrable (by norm_num)
@@ -2021,19 +2152,27 @@ theorem truthLog_integrable (hα : 1 < α) :
   funext x
   simp [truthLog, Pi.add_apply, Pi.neg_apply]
 
-theorem truthLog_eq {α x : ℝ} (hα : 1 < α) (hx : 0 < x ∧ x < 1) :
+theorem truthLog_integrable (hα : 1 < α) :
+    Integrable (truthLog α) (powerBetaLaw α) :=
+  truthLog_integrable_one_le hα.le
+
+theorem truthLog_eq_one_le {α x : ℝ} (hα : 1 ≤ α) (hx : 0 < x ∧ x < 1) :
     Real.log (density x (unchart 1 α).1 (unchart 1 α).2) = truthLog α x := by
   have hp : 0 < α := by linarith
   unfold unchart
-  rw [density_chart (by norm_num : 0 < (1:ℝ)) hα hx.1.le hx.2]
+  rw [density_chart_one_le (by norm_num : 0 < (1:ℝ)) hα hx.1.le hx.2]
   simp only [div_one, truthLog]
   rw [Real.log_mul hp.ne' (Real.rpow_pos_of_pos (sub_pos.mpr hx.2) _).ne',
     Real.log_rpow (sub_pos.mpr hx.2)]
 
+theorem truthLog_eq {α x : ℝ} (hα : 1 < α) (hx : 0 < x ∧ x < 1) :
+    Real.log (density x (unchart 1 α).1 (unchart 1 α).2) = truthLog α x :=
+  truthLog_eq_one_le hα.le hx
+
 /-- Full-domain global maximizers are eventually in a fixed deterministic
 compact box almost surely. No compactification or KL separation is
 used for this escape exclusion step. -/
-theorem global_compact_containment (hα : 1 < α)
+theorem global_compact_containment_one_le (hα : 1 ≤ α)
     (s : IIDSample P (powerBetaLaw α)) (m : EstimatorSequence Ω (ℝ × ℝ))
     (hm : GlobalFits s m) :
     ∃ lo hi K : ℝ, 0 < lo ∧ 0 < hi ∧ 0 < K ∧
@@ -2052,10 +2191,10 @@ theorem global_compact_containment (hα : 1 < α)
   let L := ((∫ x, -Real.log x ∂ν) - (∫ x, truthLog α x ∂ν)+1)/(∫ x, band x ∂ν)
   let g : ℝ → ℝ := fun x ↦ -Real.log x - L*band x
   have hg : Measurable g := Real.measurable_log.neg.sub (hb.const_mul _)
-  have hgi : Integrable g ν := (log_excess_integrable hα).neg.sub (hbi.const_mul _)
+  have hgi : Integrable g ν := (log_excess_integrable_one_le hα).neg.sub (hbi.const_mul _)
   have hgap : (∫ x, g x ∂ν) < ∫ x, truthLog α x ∂ν := by
     dsimp [g]
-    have hlog : Integrable (fun x : ℝ ↦ -Real.log x) ν := (log_excess_integrable hα).neg
+    have hlog : Integrable (fun x : ℝ ↦ -Real.log x) ν := (log_excess_integrable_one_le hα).neg
     rw [integral_sub hlog (hbi.const_mul L), integral_const_mul]
     have he : L*(∫ x, band x ∂ν) =
         (∫ x, -Real.log x ∂ν) - (∫ x, truthLog α x ∂ν)+1 := by
@@ -2078,7 +2217,7 @@ theorem global_compact_containment (hα : 1 < α)
     · exact ae_of_all _ fun ω h ↦ (hn h).elim
   filter_upwards [hsupport,hmax,s.empiricalMean_tendsto_ae hg hgi,
     s.empiricalMean_tendsto_ae (show Measurable (truthLog α) by unfold truthLog; fun_prop)
-      (truthLog_integrable hα)] with ω hw hmax hgω htω
+      (truthLog_integrable_one_le hα)] with ω hw hmax hgω htω
   filter_upwards [eventually_gt_atTop (0:ℕ),hgω.eventually_lt htω hgap] with n hn hlt
   let p := m.estimate n ω
   have hp := (hmax n hn).1
@@ -2094,10 +2233,10 @@ theorem global_compact_containment (hα : 1 < α)
     · exact Or.inl (lt_of_not_ge h1)
   have hprod : fitLikelihood (fun i : Fin n ↦ s.obs i ω) (unchart 1 α) ≤
       fitLikelihood (fun i : Fin n ↦ s.obs i ω) p :=
-    hmax' (unchart_mem (by norm_num : 0 < (1:ℝ)) hα)
+    hmax' (unchart_mem_one_le (by norm_num : 0 < (1:ℝ)) hα)
   have hpositive : 0 < fitLikelihood (fun i : Fin n ↦ s.obs i ω) p := by
     apply lt_of_lt_of_le _ hprod
-    rw [fitLikelihood_chart _ (by norm_num : 0 < (1:ℝ)) hα
+    rw [fitLikelihood_chart_one_le _ (by norm_num : 0 < (1:ℝ)) hα
       (fun i ↦ (hw i).1.le) (fun i ↦ (hw i).2)]
     exact Real.exp_pos _
   have hpos (i : Fin n) : 0 < density (s.obs i ω) p.1 p.2 := by
@@ -2109,13 +2248,13 @@ theorem global_compact_containment (hα : 1 < α)
     linarith
   have htpos (i : Fin n) : 0 < density (s.obs i ω) (unchart 1 α).1 (unchart 1 α).2 := by
     unfold unchart
-    rw [density_chart (by norm_num : 0 < (1:ℝ)) hα (hw i).1.le (hw i).2]
+    rw [density_chart_one_le (by norm_num : 0 < (1:ℝ)) hα (hw i).1.le (hw i).2]
     exact mul_pos (div_pos (by linarith) (by norm_num))
       (Real.rpow_pos_of_pos (div_pos (sub_pos.mpr (hw i).2) (by norm_num)) _)
   have hcompare := Real.log_le_log (Finset.prod_pos fun i _ ↦ htpos i) hprod
   unfold fitLikelihood at hcompare
   rw [Real.log_prod (fun i _ ↦ (htpos i).ne'), Real.log_prod (fun i _ ↦ (hpos i).ne')] at hcompare
-  simp_rw [truthLog_eq hα (hw _)] at hcompare
+  simp_rw [truthLog_eq_one_le hα (hw _)] at hcompare
   have hpoint (i : Fin n) : Real.log (density (s.obs i ω) p.1 p.2) ≤ g (s.obs i ω) := by
     by_cases hb' : 1/2 < s.obs i ω
     · have hbound := hescape (s.obs i ω) p.1 p.2 hb'.le (hw i).2.le hp.1 hesc
@@ -2137,6 +2276,13 @@ theorem global_compact_containment (hα : 1 < α)
     exact mul_le_mul_of_nonneg_left hsum (by positivity)
   exact (not_lt_of_ge hmean) hlt
 
+theorem global_compact_containment (hα : 1 < α)
+    (s : IIDSample P (powerBetaLaw α)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : GlobalFits s m) :
+    ∃ lo hi K : ℝ, 0 < lo ∧ 0 < hi ∧ 0 < K ∧
+      ∀ᵐ ω ∂P, ∀ᶠ n in atTop, m.estimate n ω ∈ Icc lo hi ×ˢ Icc (-1) K :=
+  global_compact_containment_one_le hα.le s m hm
+
 /-- Consistency is preserved by a chart continuous at the truth. -/
 theorem consistent_map_real {T : Type*} [NormedAddCommGroup T] [NormedSpace ℝ T]
     {X : ℕ → Ω → T} {t : T} {f : T → ℝ}
@@ -2155,7 +2301,7 @@ theorem consistent_map_real {T : Type*} [NormedAddCommGroup T] [NormedSpace ℝ 
   by_contra! hh
   exact (not_lt_of_ge hw) (hδf hh)
 
-theorem chart_consistent (hα : 1 < α) (m : EstimatorSequence Ω (ℝ × ℝ))
+theorem chart_consistent_one_le (hα : 1 ≤ α) (m : EstimatorSequence Ω (ℝ × ℝ))
     (h : Consistent P m.estimate (unchart 1 α)) :
     Consistent P (endpointEstimate m) 1 ∧ Consistent P (shapeEstimate m) α := by
   have h0 : (unchart 1 α).2 ≠ 0 := by
@@ -2177,6 +2323,11 @@ theorem chart_consistent (hα : 1 < α) (m : EstimatorSequence Ω (ℝ × ℝ))
   rw [ha] at h1
   rw [hs] at h2
   exact ⟨h1,h2⟩
+
+theorem chart_consistent (hα : 1 < α) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (h : Consistent P m.estimate (unchart 1 α)) :
+    Consistent P (endpointEstimate m) 1 ∧ Consistent P (shapeEstimate m) α :=
+  chart_consistent_one_le hα.le m h
 
 theorem unchart_chart {p : ℝ × ℝ} (h : p.2 ≠ 0) :
     unchart (chart p).1 (chart p).2 = p := by
@@ -2795,11 +2946,11 @@ theorem oracle_errors_of_consistency (hα : 1 < α) (hα2 : α < 2)
 
 /-- Global consistency over the full GPD fit domain, by compact escape
 exclusion and a finite Wald cover of strict square-root contrasts. -/
-theorem global_consistency_pending (hα : 1 < α) (hα2 : α < 2)
+theorem global_consistency_one_le (hα : 1 ≤ α)
     (s : IIDSample P (powerBetaLaw α)) (m : EstimatorSequence Ω (ℝ × ℝ))
     (hm : GlobalFits s m) :
     Consistent P m.estimate (unchart 1 α) := by
-  obtain ⟨lo,hi,K,hlo,hhi,hK,hcont⟩ := global_compact_containment hα s m hm
+  obtain ⟨lo,hi,K,hlo,hhi,hK,hcont⟩ := global_compact_containment_one_le hα s m hm
   let S : Set (ℝ × ℝ) := Icc lo hi ×ˢ Icc (-1) K
   have hSc : IsCompact S := isCompact_Icc.prod isCompact_Icc
   have hS (p : ℝ × ℝ) (hp : p ∈ S) : lo ≤ p.1 ∧ p ∈ fitDomain :=
@@ -2808,7 +2959,7 @@ theorem global_consistency_pending (hα : 1 < α) (hα2 : α < 2)
   intro ε hε
   let A := S ∩ (Metric.ball (unchart 1 α) ε)ᶜ
   have hAc : IsCompact A := hSc.inter_right Metric.isOpen_ball.isClosed_compl
-  have hsep (z : A) := compact_sqrt_separation hα hlo S hS z.prop.1
+  have hsep (z : A) := compact_sqrt_separation_one_le hα hlo S hS z.prop.1
     (show z.val ≠ unchart 1 α from fun h ↦ z.prop.2 (h ▸ Metric.mem_ball_self hε))
   choose U g ho hz hmm hgi hbound hgap using hsep
   obtain ⟨F,hF⟩ := hAc.elim_finite_subcover U ho
@@ -2842,7 +2993,7 @@ theorem global_consistency_pending (hα : 1 < α) (hα2 : α < 2)
       obtain ⟨i,hi⟩ := mem_iUnion.mp (hF hA)
       obtain ⟨hit,hiU⟩ := mem_iUnion.mp hi
       let p := m.estimate n ω
-      have hsum := global_sqrt_ratio_sum (fun i : Fin n ↦ s.obs i ω) hα (fun i ↦ hx i)
+      have hsum := global_sqrt_ratio_sum_one_le (fun i : Fin n ↦ s.obs i ω) hα (fun i ↦ hx i)
         (hmax' n hn).2
       have hsum' : (n:ℝ) ≤ ∑ j : Fin n, g i (s.obs j ω) := by
         apply hsum.trans
@@ -2856,7 +3007,13 @@ theorem global_consistency_pending (hα : 1 < α) (hα2 : α < 2)
         have hh := mul_le_mul_of_nonneg_left hsum' (inv_nonneg.mpr hn'.le)
         rwa [inv_mul_cancel₀ hn'.ne'] at hh
       exact (not_lt_of_ge hmean) (hng ⟨i,hit⟩)
-  simpa only [G,Metric.mem_ball,Set.compl_setOf,not_lt] using hG
+  simpa only [G,Metric.mem_ball,Set.compl_ofPred,not_lt] using hG
+
+theorem global_consistency_pending (hα : 1 < α) (hα2 : α < 2)
+    (s : IIDSample P (powerBetaLaw α)) (m : EstimatorSequence Ω (ℝ × ℝ))
+    (hm : GlobalFits s m) :
+    Consistent P m.estimate (unchart 1 α) :=
+  global_consistency_one_le hα.le s m hm
 
 /-- Fractional endpoint oracle equivalence for every global fit. -/
 theorem endpoint_oracle_error_pending (hα : 1 < α) (hα2 : α < 2)
