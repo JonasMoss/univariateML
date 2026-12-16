@@ -11,10 +11,9 @@ each row one primary proof route so that the counts add up.
 **Start with the 19 remaining half-family rows.** Of 14 SGED and eight
 two-piece Student rows, three now have a [global Lean proof](#global-fit-with-shape-held)
 with shape held. The 12 SGED and seven Student rows still here require
-moment constraints or free shape. The [free-shape likelihood](#joint-likelihood-with-shape-free)
-has a joint limit on compact windows. [Global localization](#global-rates-with-free-shape)
-now justifies restricting competitive fits to such windows in the scaled
-coordinates, with a separate comparison for very small widths.
+moment constraints or free shape. For the four all-free rows, Lean
+now proves the [global estimator law at interior shape](#global-fit-with-interior-shape).
+These rows retain written status because each also covers a lower shape bound.
 The same Poisson optimization applies
 apart from the half-Laplace exception below. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
@@ -32,7 +31,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 19 | SGED and two-piece Student. Transfer the joint likelihood limit to the localized optimizer and handle shape bounds and moment holds. |
+| `thin-side` | 19 | SGED and two-piece Student. Handle the lower shape bound in the four all-free rows and moment constraints in the other 15. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -560,14 +559,65 @@ It assumes neither a consistent starting value nor uniqueness.
 It does require comparison with truth, which must be checked separately
 if a fitting constraint excludes truth.
 
+### Global fit with interior shape
+
+[power_free_fit_limit and student_free_fit_limit](../../lean/Asymptotics/Families/EdgeInteriorFamilies.lean)
+prove the joint law for **SGED 26 and 27 at $v>1$ and SSTD 58 and 59
+at $v>2$**. Both moments and shape are free. Use the same oriented units
+as in the [held-shape result](#global-fit-with-shape-held). Write
+$\hat r=\sqrt n(\log\hat b,\hat u-v)$ and let $J$ be the joint
+score covariance for log broad width and shape. Then
+
+$$
+\left(nc\hat d,n\hat a,\hat r,\mathbf 1_{\{\hat a=0\}},
+  ncX_{(1)},\ell_{\max}-\ell_{\rm true}\right)
+\Rightarrow
+\left(D_*,A_*,J^{-1}Z,\mathbf 1_{\{A_*=0\}},E_0,
+  F_*+\tfrac12 Z^T J^{-1}Z\right).
+$$
+
+Here $Z\sim N(0,J)$ is independent of the Poisson arrivals. The
+[regular pair](../../lean/Asymptotics/Basic/InverseInformationLaw.lean)
+has covariance $J^{-1}$. Its two entries may be correlated.
+Both branches optimize the [same quadratic](../../lean/Asymptotics/Families/EdgeInteriorWinner.lean)
+at $J^{-1}Z$. Its optimized value therefore cancels when comparing branches.
+
+[FreeFitLaw.same_edge](../../lean/Asymptotics/Families/EdgeInteriorCompare.lean)
+makes the comparison explicit. With shape held or estimated, the scaled
+join, scaled width, exact hard decision and first depth have the same
+joint limiting distribution. In particular both probabilities of choosing
+zero width converge to $\Pr(A_*=0)$. This does not assert agreement of
+the two fits on the same sample.
+
+**Which maximizers are covered?** The [physical rule](../../lean/Asymptotics/Families/EdgeInteriorBox.lean)
+depends on the oriented observations, kernel and lower shape bound.
+It selects a maximizer whenever one exists on the entire physical chart,
+including infinite shape and either vanishing width. A compact neighborhood
+of truth witnesses attainment with probability tending to one. The
+[coordinate transfer](../../lean/Asymptotics/Families/EdgeInteriorExist.lean)
+uses the true peak and shape only for standardization. Existence includes
+the lower shape bounds in the inclusive chart.
+
+The limit applies to every [measurable fit](../../lean/Asymptotics/Families/EdgeInteriorFit.lean)
+that globally maximizes over admissible trials with finite shape and
+positive broad width with probability tending to one. No uniqueness
+assumption on the sample maximizer is required. The [sample window](../../lean/Asymptotics/Families/EdgeInteriorSample.lean)
+uses tightness and exact exclusion of small positive winning widths.
+The [limit window](../../lean/Asymptotics/Families/EdgeInteriorResult.lean)
+captures the unique edge winner and the regular solution. The
+[global transfer](../../lean/Asymptotics/Families/EdgeInteriorLimit.lean)
+lets both errors tend to zero. The conversion to public coefficients
+and the distinction between ordinary attainment and an inclusive
+boundary fit are described in the [written analysis](../evaluations/2026-12-13-twopiece-half.md).
+
 ### Next proof
 
-Transfer the compact likelihood limit to exact global maximizers with
-both moments free. Start at interior shape, where both branches optimize
-the same unrestricted Gaussian quadratic. At the lower shape bound the
-regular optimization is one-sided and exact shape selection needs an
-additional argument. Moment holds require a constrained scale chart and
-may change the hard competitor.
+At GED shape one and Student df two, restrict the regular coordinate
+to the half-space of nonnegative shape increments. Prove the projected
+Gaussian law and control exact selection of the lower bound. A rescaled
+increment can converge to zero through positive values, so weak
+convergence alone cannot settle this decision. Moment holds require a
+constrained scale chart and may change the hard competitor.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -578,12 +628,12 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-six targeted Lean builds below passed. The audits covered 214 theorem
+seven targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
-the fifth build and 133 in the 15 modules in the sixth build. The
-fifth build also rechecked the held-shape family
-theorems after factoring out the common sample event. The audits found only
+the fifth build, 133 in the next 15 and 94 in the final 14. The fifth
+build also rechecked the held-shape family theorems after factoring
+out the common sample event. The audits found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
@@ -760,4 +810,22 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeShapeStudent \
   Asymptotics.Families.EdgeShapeUsc \
   Asymptotics.Families.EdgeShapeWald
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.InverseInformationLaw \
+  Asymptotics.Basic.ProductArgmax \
+  Asymptotics.Families.EdgeInteriorBox \
+  Asymptotics.Families.EdgeInteriorCompare \
+  Asymptotics.Families.EdgeInteriorExist \
+  Asymptotics.Families.EdgeInteriorFamilies \
+  Asymptotics.Families.EdgeInteriorField \
+  Asymptotics.Families.EdgeInteriorFit \
+  Asymptotics.Families.EdgeInteriorLimit \
+  Asymptotics.Families.EdgeInteriorMeas \
+  Asymptotics.Families.EdgeInteriorResult \
+  Asymptotics.Families.EdgeInteriorSample \
+  Asymptotics.Families.EdgeInteriorWindow \
+  Asymptotics.Families.EdgeInteriorWinner
 ```

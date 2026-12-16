@@ -12,11 +12,12 @@ proves (3) in Lean in oriented units for SGED 7 and 8 and SSTD 20.
 The proof includes measurable selection, attainment with probability
 tending to one, exclusion of the opposite half and the indicator of
 exact zero width. Conversion to public coefficients below is written.
-For varying shape Lean verifies the [broad expansion](../asymptotics-coverage/written.md#free-scale-and-shape)
-and the [joint likelihood limit](../asymptotics-coverage/written.md#joint-likelihood-with-shape-free)
-on compact windows. The exact comparison to hard contact also allows
-nearby shapes if the competitor keeps the same broad scale and shape.
-The remaining 19 estimator laws in this table have written proofs.
+With shape free, the [global estimator theorem](../asymptotics-coverage/written.md#global-fit-with-interior-shape)
+proves (3) for the interior parts of SGED 26 and 27 and SSTD 58 and 59.
+The join, width, hard indicator and first depth have the same limiting
+joint law as with shape held. The four rows also include the lower
+shape bounds, where the estimator laws remain written. The other
+15 written rows impose at least one moment constraint.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

@@ -7,6 +7,8 @@ public import Asymptotics.Basic.ExtendedArgmax
 public import Asymptotics.Basic.MovingArgmax
 public import Asymptotics.Basic.Empirical
 public import Asymptotics.Basic.Gaussian
+public import Asymptotics.Basic.InverseInformationLaw
+public import Asymptotics.Basic.ProductArgmax
 public import Asymptotics.Basic.CompactWinner
 public import Asymptotics.Basic.WindowWinner
 public import Asymptotics.Basic.ScalarScore
@@ -690,6 +692,18 @@ public import Asymptotics.Families.HalfFaceMixed
 public import Asymptotics.Families.HalfFaceNormalProfile
 public import Asymptotics.Families.HalfFacePathLaw
 public import Asymptotics.Families.HalfFaceProfile
+public import Asymptotics.Families.EdgeInteriorBox
+public import Asymptotics.Families.EdgeInteriorCompare
+public import Asymptotics.Families.EdgeInteriorExist
+public import Asymptotics.Families.EdgeInteriorFamilies
+public import Asymptotics.Families.EdgeInteriorField
+public import Asymptotics.Families.EdgeInteriorFit
+public import Asymptotics.Families.EdgeInteriorLimit
+public import Asymptotics.Families.EdgeInteriorMeas
+public import Asymptotics.Families.EdgeInteriorResult
+public import Asymptotics.Families.EdgeInteriorSample
+public import Asymptotics.Families.EdgeInteriorWindow
+public import Asymptotics.Families.EdgeInteriorWinner
 public import Asymptotics.Families.EdgeFreeRate
 public import Asymptotics.Families.EdgeShapeConfine
 public import Asymptotics.Families.EdgeShapeConsistent

@@ -43,10 +43,11 @@ now includes both branches, with one Gaussian vector for log scale
 and shape. The exact width comparison is uniform over nearby shapes.
 [Global localization with free shape](../research/asymptotics-coverage/written.md#global-rates-with-free-shape)
 now excludes escape to the uniform and Gaussian limits and gives joint
-tightness for competitive fits. Next transfer the maximizing coordinates
-at interior shape and handle exact selection at shape bounds before imposing
-the moment constraints. Keep the separate second-order half-Laplace
-case with both moments held.
+tightness for competitive fits. The [interior estimator theorem](../research/asymptotics-coverage/written.md#global-fit-with-interior-shape)
+transfers the full maximizing report, including the hard decision, to
+the global fit. Next handle the projected Gaussian optimum and exact
+selection at the two lower shape bounds before imposing moment constraints.
+Keep the separate second-order half-Laplace case with both moments held.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
