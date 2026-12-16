@@ -66,7 +66,35 @@ def example(k):
     print('  shifted height', mp.nstr(rows[0][0], 14), 'max residual', mp.nstr(err, 4))
 
 
+def eight_observations():
+    """Independent check using the explicit intercept for weights 1/8 and 7/8."""
+    w = mp.one / 8
+    v = 1 - w
+
+    def profile(a, delta):
+        mu = 1 / (1 + a)
+        e = mp.exp(a * delta)
+        # Solve the intercept equation as a quadratic in exp(b).
+        linear = (w - mu) + (v - mu) * e
+        b = mp.log(2 * mu / (linear + mp.sqrt(linear**2 + 4 * mu * e * (1 - mu))))
+        return (2 * mp.log(a) + b + v * a * delta
+                - (1 + a) * (w * softplus(b) + v * softplus(b + a * delta)))
+
+    def equations(left, right, delta):
+        f = lambda a: profile(a, delta)
+        return mp.diff(f, left), mp.diff(f, right), f(left) - f(right)
+
+    roots = mp.findroot(equations, (0.138, 0.158, 71.5))
+    left, right, delta = roots
+    assert 0 < left < right and delta > 0
+    assert max(map(abs, equations(*roots))) < mp.mpf('1e-45')
+    for a in (left, right):
+        assert mp.diff(lambda x: profile(x, delta), a, 2) < 0
+    print('eight observations, shapes and log spacing', mp.nstr(list(roots), 18))
+
+
 if __name__ == '__main__':
     mp.dps = 80
     for size in (2, 3, 4, 5):
         example(size)
+    eight_observations()
