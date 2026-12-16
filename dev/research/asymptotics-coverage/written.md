@@ -2,16 +2,17 @@
 
 16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 760 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 82 have written evidence.
+Of 842 global law rows, 763 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 79 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**The 12 remaining half-family rows all impose moment constraints.**
-They comprise eight SGED and four two-piece Student rows. Lean covers three
+**The nine remaining half-family rows estimate shape under moment constraints.**
+They comprise six SGED and three two-piece Student rows. Lean covers three
 rows with [shape held](#global-fit-with-shape-held), three with
-[mean and shape held](#global-fit-with-mean-and-shape-held) and four all-free rows
+[mean and shape held](#global-fit-with-mean-and-shape-held), three with
+[SD and shape held](#global-fit-with-sd-and-shape-held) and four all-free rows
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 The same Poisson optimization applies
@@ -31,7 +32,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 12 | SGED and two-piece Student. Next impose SD and shape together, then allow shape to vary under moment constraints. |
+| `thin-side` | 9 | SGED and two-piece Student. Estimate shape on the mean or SD constraint, then handle both moments held. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -726,22 +727,117 @@ that absorbs this cost. For $D>Y$, the [first-observation comparison](../../lean
 absorbs the extra cost by increasing its slope bound. Both estimates
 remain effective at arbitrarily small positive widths.
 
+### Global fit with SD and shape held
+
+[power_sd_fit_limit and student_sd_fit_limit](../../lean/Asymptotics/Families/EdgeSDFamilies.lean)
+cover **SGED 19 and 20 for any held shape $v>0$ and SSTD 39 for held
+df $v>2$**. They give a measurable global fit with probability tending
+to one and the joint limit for every such fit in the oriented closure.
+As with [mean and shape held](#global-fit-with-mean-and-shape-held),
+the join, narrow width, exact hard decision, first depth and gain
+converge jointly to $(D_*,A_*,\mathbf 1_{\{A_*=0\}},E_0,F_*)$.
+There is a new rate transition in the broad width.
+
+Let $H,J$ be the first two raw moments of the unit half law and
+$g=J-H^2>0$. Lean verifies the [second moments and strict positivity](../../lean/Asymptotics/Families/EdgeSDVariance.lean).
+The [SD equation](../../lean/Asymptotics/Families/EdgeSD.lean) in
+[oriented units](../evaluations/2026-12-13-twopiece-half.md#coordinates)
+is
+$$
+g(b-a)^2+Jab=g
+\quad\Longleftrightarrow\quad b^2+qab+a^2=1,\qquad
+q=J/g-2=H^2/g-1.
+$$
+Thus the linear term in the broad width vanishes exactly when the
+unit half law has coefficient of variation one. With $\hat A=n\hat a$,
+the [two orders of displacement](../../lean/Asymptotics/Families/EdgeSDReport.lean)
+converge jointly with the edge fit,
+
+$$
+\left(n(\hat b-1),\ n^2(\hat b-1+q\hat a/2)\right)
+\Rightarrow
+\left(-q A_*/2,\ ((q/2)^2-1)A_*^2/2\right).
+$$
+
+| Held GED shape | Held Student df | First nonconstant broad-width limit |
+|---|---|---|
+| $0<v<1$ | $2<v<4$ | $n(\hat b-1)\Rightarrow -q A_*/2$ with $q<0$ |
+| $v=1$ | $v=4$ | $n^2(\hat b-1)\Rightarrow -A_*^2/2$ |
+| $v>1$ | $v>4$ | $n(\hat b-1)\Rightarrow -q A_*/2$ with $q>0$ |
+
+[SDFitLaw.sharp](../../lean/Asymptotics/Families/EdgeSDSharp.lean)
+proves that each displayed limit has an atom of mass strictly between
+zero and one at zero. It also proves $\Pr(\hat b=1)\to\Pr(A_*=0)$.
+On exact zero width the constraint forces $\hat b=1$, giving the lower
+bound. The closed-set upper bound at zero for the correctly scaled
+fluctuation gives the reverse inequality. These rates are pointwise
+for the broad kernel width. Conversion to public coefficients remains
+in the written analysis.
+
+**Why only those two shapes?** Both [exceptional half laws](../../lean/Asymptotics/Families/EdgeSDCorners.lean)
+have $H=1,J=2$. To prove uniqueness, write
+$G(x,t)=\Gamma(x)\Gamma(x+2t)/\Gamma(x+t)^2$.
+For GED, $J/H^2=G(1/v,1/v)$. For Student,
+$J/H^2=(\pi/2)G((v-2)/2,1/2)$. In Euler's product for $G$, each
+factor increases with $t/(x+k)$. The [product comparison](../../lean/Asymptotics/Families/EdgeSDGamma.lean)
+preserves a strict gap at $k=1$ in the infinite limit. This proves
+that $J/H^2$ decreases and [$q$ increases strictly](../../lean/Asymptotics/Families/EdgeSDRatio.lean)
+with shape in both families.
+
+**How the global fit uses the local root.** When $q<0$, there are
+[two positive roots](../../lean/Asymptotics/Families/EdgeSDRoot.lean)
+at $a=\sqrt{1+q^2/8}$. The [measurable selector](../../lean/Asymptotics/Families/EdgeMomentExist.lean)
+optimizes on the full closed restriction. For $0\le a<1$ there is
+exactly one positive root,
+$$
+b(a)=\sqrt{1+((q/2)^2-1)a^2}-qa/2.
+$$
+[Family.same_maxima](../../lean/Asymptotics/Families/EdgeFitRestriction.lean)
+uses physical consistency to show that, with probability tending to
+one, **all global maximizing sets agree** for any pair of restrictions
+containing truth and agreeing in a fixed physical neighborhood. The
+event works simultaneously for all such pairs at the given radius.
+Thus the local graph suffices even when the global restriction has
+several branches.
+
+More generally, [MomentFit.width_limit](../../lean/Asymptotics/Families/EdgeSDTransfer.lean)
+requires only $b(0)=1$ and $|b(a)-1|\le Ka$ near zero for a width-only
+graph, under the stated likelihood and score hypotheses. The
+[hard comparison](../../lean/Asymptotics/Families/EdgeSDSelection.lean)
+first holds scale fixed, then changes the hard competitor's scale to
+one. The empirical slope bound makes the second step cost at most
+$A/8$, leaving a strict margin from the original $A/4$.
+
+### Both width decisions have positive probability
+
+[Family.contact_probability](../../lean/Asymptotics/Families/EdgeContactProbability.lean)
+proves $0<\Pr(A_*=0)<1$ for every measurable Poisson winner in the
+normalized family. These two arguments apply independently of the SD
+constraint.
+
+* **Positive width.** Put the join at the second arrival and take
+  width equal to the first gap divided by $t>1$. Only the first point
+  pays a penalty. With $L(t)=\phi_v(t/c)$, the [gap comparison](../../lean/Asymptotics/Families/EdgeSoftWinner.lean)
+  gives $\Pr(A_*>0)\ge\exp\{-tL(t)/(t-1)\}$ for every $t>1$.
+* **Zero width.** The [integral bound](../../lean/Asymptotics/Families/EdgeDenseWinner.lean)
+  supplies $r>1$ such that $E_i\le E_0+ri$ for all $i\ge0$ makes every
+  positive width strictly worse than hard contact. The last fractional
+  cell of the integral matters. This [arrival event](../../lean/Asymptotics/Families/EdgeClockDense.lean)
+  has positive probability. Almost surely $E_i-ri$ has a maximizing
+  index, and the tail starting there satisfies the bound. If the event
+  had probability zero, the same would hold at each deterministic shift
+  of the iid spacings and hence for their countable union.
+
 ### Next proof
 
-For **SGED 19 and 20 and SSTD 39**, hold SD and shape. With $J$ the
-second raw moment and $g=J-H^2$, [equation (1)](../evaluations/2026-12-13-twopiece-half.md#coordinates)
-gives $g(b-a)^2+Jab=g$. Show that the branch through $b=1$ satisfies
-$n(b-1)=(1-J/(2g))A+o(1)$ uniformly on bounded edge windows. The hard
-competitor now has scale one regardless of its join.
-
-Keep the full closed equation for attainment. With $q=J/g-2$, it reads
-$b^2+qab+a^2=1$. If $q<0$, both roots in $b$ are positive for $a$ just
-above one, since their sum is positive, their product is $a^2-1$ and
-the discriminant is positive at one. Physical consistency can first
-exclude $a$ away from zero. For $0\le a<1$ the roots have opposite
-signs, so the positive branch supplies the local scale graph. This
-leaves a two-point bound on the cost of changing scale for the hard
-comparison.
+The six rows holding just mean or just SD leave a single regular
+coordinate, shape. Start with **SGED 2 and 3 and SSTD 11**, holding
+mean. Use $b=a+(H_0-d)/H(v)$ to restrict the joint Gaussian quadratic
+to the tangent line of the constraint. Prove that the edge comparison
+survives the substitution, including exact width selection. At a lower
+shape bound the regular fit is on a ray and exact shape selection needs
+a separate comparison. The other three rows with both moments held
+need a different argument.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -752,11 +848,11 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-nine targeted Lean builds below passed. The audits covered 214 theorem
+ten targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
 the fifth build, 133 in the next 15, 94 in the next 14, 103 in the
-next 18 and 88 in the final 21. These counts include shared modules
+next 18, 88 in the next 21 and 121 in the final 18. These counts include shared modules
 rechecked after refactoring. The fifth build rechecked the held-shape
 family theorems after factoring out the common sample event. The ninth
 also rechecked the interior and boundary comparisons after extracting
@@ -1002,4 +1098,26 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeMomentSlope \
   Asymptotics.Families.EdgeMomentWindow \
   Asymptotics.Local.UniformSum
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.EdgeClockDense \
+  Asymptotics.Families.EdgeContactProbability \
+  Asymptotics.Families.EdgeDenseWinner \
+  Asymptotics.Families.EdgeFitRestriction \
+  Asymptotics.Families.EdgeMomentExist \
+  Asymptotics.Families.EdgeSD \
+  Asymptotics.Families.EdgeSDCorners \
+  Asymptotics.Families.EdgeSDFamilies \
+  Asymptotics.Families.EdgeSDGamma \
+  Asymptotics.Families.EdgeSDRate \
+  Asymptotics.Families.EdgeSDRatio \
+  Asymptotics.Families.EdgeSDReport \
+  Asymptotics.Families.EdgeSDRoot \
+  Asymptotics.Families.EdgeSDSelection \
+  Asymptotics.Families.EdgeSDSharp \
+  Asymptotics.Families.EdgeSDTransfer \
+  Asymptotics.Families.EdgeSDVariance \
+  Asymptotics.Families.EdgeSoftWinner
 ```

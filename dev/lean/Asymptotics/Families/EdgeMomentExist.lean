@@ -4,7 +4,7 @@ public import Asymptotics.Families.EdgeMoment
 
 set_option linter.style.header false
 
-/-! # Existence with a continuous broad-scale constraint
+/-! # Measurable fitting on closed restrictions through truth
 
 A single event of probability tending to one gives attainment for every closed
 restriction through truth. In particular the graph equating the
@@ -19,7 +19,7 @@ The broad scale stays positive. The selector has no optimality guarantee
 on the exceptional samples where no finite maximum exists.
 -/
 
-public section
+@[expose] public section
 
 open Set MeasureTheory Filter Topology Real
 namespace Asymptotics.ThinEdge
@@ -75,14 +75,24 @@ theorem Family.closed_attainment (h : Family L c v) (hd : RadialLoss (L v) φ c)
   rw [exactGain_bot (z := (D, A, r)) ha]
   exact bot_le
 
-theorem Family.moment_exists (h : Family L c v) (hd : RadialLoss (L v) φ c)
-    (s : IIDSample P (halfLaw (L v) c)) (hb : ∀ n, Continuous (Function.uncurry (b n)))
-    (hz : ∀ n, b n 0 0 = 1) :
-    ∃ D A r, MomentFit s (L v) φ c b D A r := by
-  let S (n : ℕ) := {z : ℝ × ℝ × ℝ | exp (z.2.2 / sqrt n) = b n z.1 z.2.1}
-  have hS (n : ℕ) : IsClosed (S n) :=
-    isClosed_eq (by fun_prop) ((hb n).comp (continuous_fst.prodMk continuous_snd.fst))
-  have h0 (n : ℕ) : (0, 0, 0) ∈ S n := by simp [S, hz]
+/-- The constraint can include disconnected components and depend on n.
+Coordinates are the scaled join, narrow width and log broad width. -/
+def RestrictedExact (l φ : ℝ → ℝ) (c : ℝ) (S : Set (ℝ × ℝ × ℝ))
+    {n : ℕ} (x : Fin n → ℝ) (D A r : ℝ) : Prop :=
+  Admissible (fun i ↦ c * n * x i) D A ∧ (D, A, r) ∈ S ∧
+  ∀ d a t, Admissible (fun i ↦ c * n * x i) d a → (d, a, t) ∈ S →
+    heldGain l φ c x d a t ≤ heldGain l φ c x D A r
+
+structure RestrictedFit {ν : Measure ℝ} (s : IIDSample P ν) (l φ : ℝ → ℝ) (c : ℝ)
+    (S : ℕ → Set (ℝ × ℝ × ℝ)) (D A r : ℕ → Ω → ℝ) : Prop where
+  meas : ∀ n, AEMeasurable (fun ω ↦ (D n ω, A n ω, r n ω)) P
+  exact : Tendsto (fun n : ℕ ↦ P {ω | ¬ RestrictedExact l φ c (S n) (fun i : Fin n ↦ s.obs i ω)
+    (D n ω) (A n ω) (r n ω)}) atTop (𝓝 0)
+
+theorem Family.restricted_exists (h : Family L c v) (hd : RadialLoss (L v) φ c)
+    (s : IIDSample P (halfLaw (L v) c)) {S : ℕ → Set (ℝ × ℝ × ℝ)}
+    (hS : ∀ n, IsClosed (S n)) (h0 : ∀ n, (0, 0, 0) ∈ S n) :
+    ∃ D A r, RestrictedFit s (L v) φ c S D A r := by
   choose f hf hsel using fun n ↦ exists_measurable_argmax_when_attained
     (F := exactGain (L v) φ c (n := n))
     (isSigmaCompact_univ.of_isClosed_subset (hS n) (subset_univ _)) ⟨_, h0 n⟩
@@ -106,5 +116,16 @@ theorem Family.moment_exists (h : Family L c v) (hd : RadialLoss (L v) φ c)
   refine ⟨ha, (hsel n x).1, fun d a t had hb' ↦ EReal.coe_le_coe_iff.mp ?_⟩
   exact (exactGain_eq (z := (d, a, t)) had).ge.trans
     ((hmax (show (d, a, t) ∈ S n from hb')).trans (exactGain_eq ha).le)
+
+theorem Family.moment_exists (h : Family L c v) (hd : RadialLoss (L v) φ c)
+    (s : IIDSample P (halfLaw (L v) c)) (hb : ∀ n, Continuous (Function.uncurry (b n)))
+    (hz : ∀ n, b n 0 0 = 1) :
+    ∃ D A r, MomentFit s (L v) φ c b D A r := by
+  let S (n : ℕ) := {z : ℝ × ℝ × ℝ | exp (z.2.2 / sqrt n) = b n z.1 z.2.1}
+  have hS (n : ℕ) : IsClosed (S n) :=
+    isClosed_eq (by fun_prop) ((hb n).comp (continuous_fst.prodMk continuous_snd.fst))
+  have h0 (n : ℕ) : (0, 0, 0) ∈ S n := by simp [S, hz]
+  obtain ⟨D, A, r, hf⟩ := h.restricted_exists hd s hS h0
+  exact ⟨D, A, r, hf.meas, hf.exact⟩
 
 end Asymptotics.ThinEdge

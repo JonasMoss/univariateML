@@ -24,8 +24,11 @@ closure fit.
 The [held-mean and held-shape theorem](../asymptotics-coverage/written.md#global-fit-with-mean-and-shape-held)
 covers SGED 14 and 15 and SSTD 33 in Lean. Both widths now have rate $n$.
 The exact hard decision, join and narrow width retain the same joint
-limiting law as with only shape held. The remaining 12 rows impose
-at least one moment constraint.
+limiting law as with only shape held.
+The [SD and shape theorem](../asymptotics-coverage/written.md#global-fit-with-sd-and-shape-held)
+covers SGED 19 and 20 and SSTD 39. It sharpens (5) for the broad
+width when its first derivative vanishes. The remaining nine rows
+estimate shape under at least one moment constraint.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving
@@ -119,7 +122,7 @@ $$
 Include $F(D,0)=D$ for $D\le E_1$ and $-\infty$ otherwise.
 Only finitely many terms contribute at finite $D$. Write $(D_*,A_*)$
 for the almost surely unique maximum point, $F_*$ for the value.
-Both $A_*=0$ and $A_*>0$ have positive probability.
+Both $A_*=0$ and $A_*>0$ have [positive probability](../asymptotics-coverage/written.md#both-width-decisions-have-positive-probability).
 $(D_*-E_1,A_*,F_*-E_1)$ is independent of $E_1$.
 
 For the regular coordinates form the unit-half log density
@@ -187,7 +190,7 @@ an interval of maximizers.
 ### Conversion with held moments
 
 The following prescription gives the remaining limits in the original
-coefficients, including the $n$ rate when the regular block is empty.
+coefficients, including the order-$1/n$ terms when the regular block is empty.
 In the local chart let $R(d,a,\eta)$ be any smooth vector of reported
 quantities, for instance $(m,S,\nu,b)$ from (1), dropping $S$ at the
 Student corner. Write $R_0=R(0,0,0)$. Jointly with (3),
@@ -210,6 +213,20 @@ setting the differentials of held entries to zero. Multiply mean
 errors by $sB$ and SD errors by $B$. At Student truth $\nu_0=2$,
 $n^{-1/4}\widehat\sigma/B\Rightarrow\sqrt{2/V_\nu}$, with infinity
 at zero. This follows directly from (1) and the df limit.
+
+**Second order with SD and shape held.** For $q=J/g-2$ the exact
+constraint is $b^2+qab+a^2=1$. Expanding its positive root near zero
+gives, jointly with (3),
+$$
+n^2(\widehat b-1+q\widehat a/2)
+  \Rightarrow \frac{(q/2)^2-1}{2}A_*^2 .
+$$
+The [gamma comparison](../../lean/Asymptotics/Families/EdgeSDRatio.lean)
+shows that $q$ increases strictly with shape in both families. It
+vanishes precisely at GED shape one and Student df four. At these
+truths the broad width has a nonconstant $n^2$ limit after centering
+at one. This calculation holds shape fixed. Equation (4) concerns
+the different constraint with both moments held and shape free.
 
 ## Proof
 
