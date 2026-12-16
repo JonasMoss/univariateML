@@ -140,6 +140,11 @@ The location-scale Student t includes heavy-tailed distributions with infinite v
 
 ## Details
 
+With df and sigma held, [a polynomial sign formula](../../../../../dev/research/evaluations/2026-12-16-location-multiplicity.md)
+counts all maximizing locations. On $k$ distinct observation levels the
+sharp upper bound is $k$ when frequencies may vary. Every count from one
+to $k$ occurs.
+
 The location $\mu$ is the centre of symmetry, $\sigma$ is the ordinary Student scale, and $\nu$ controls tail weight. The mean exists only for $\nu>1$ and the variance only for $\nu>2$. Holding a coefficient preserves its value while the others are fitted.
 
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locscale.md) describes the limiting paths and the scope of the boundary comparisons.

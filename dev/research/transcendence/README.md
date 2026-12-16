@@ -29,8 +29,8 @@ rational held powers. The other three give **existence and uniqueness**.
 These strengthened statements await Lean proofs. The tasks below for the
 GPD, folded normal and shifted Gompertz faces cover only part of each result.
 
-The [decision audit](exp-atlas.md) checks all 145 one-sided regimes.
-It finds 43 reductions to the real exponential field, four to real closed
+The [decision audit](exp-atlas.md) checks all 134 one-sided regimes.
+It finds 39 reductions to the real exponential field, one to real closed
 fields and six separate integer procedures. The all-free beta-binomial
 procedure uses SC for the fitted NB comparison. The other five are unconditional. For some of these families
 [scalar root isolation](../evaluations/2026-12-13-pointwise-decisions.md)

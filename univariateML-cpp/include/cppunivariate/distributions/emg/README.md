@@ -131,6 +131,11 @@ Write the centered exponential displacement in Gaussian units as delta, with t =
 
 ## Details
 
+With normal scale fixed, the [rate classification](../../../../../dev/research/evaluations/2026-12-16-emg-rate.md)
+gives the threshold between the normal limit and a finite fit. It counts
+all winning rates as the observations translate past a held location or
+spread out around a fitted center. It includes ties with the normal limit.
+
 With the dimensionless rate held, Gaussian convolution gives a strictly log-concave location–scale kernel. A nonconstant sample has one joint nuisance fit. A held physical rate instead links the dimensionless rate to scale. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
 
 

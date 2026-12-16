@@ -116,6 +116,13 @@ If alpha z/2 underflows, the inverse multiplies beta and alpha before z. The omi
 
 ## Details
 
+With shape and scale fixed, every nonempty sample has a unique maximizing
+threshold. When scale is free, [the shape analysis](../../../../../dev/research/evaluations/2026-12-16-fatigue-shape.md)
+counts all winners as the held shape varies, with threshold held or fitted.
+With scale held and both other parameters free, [two polynomial sign counts](../../../../../dev/research/evaluations/2026-12-16-fatigue-beta.md)
+distinguish escape, finite winners and ties with the support edge.
+These mathematical results include regimes outside the implemented fits.
+
 At fixed threshold and shape $\alpha\le2$, the likelihood is strictly log-concave in log scale. The reciprocal-scale pair at a constant excess requires $\alpha>2$. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
 
 

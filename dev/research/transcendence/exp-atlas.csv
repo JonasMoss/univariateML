@@ -6,29 +6,20 @@ betapr,shape1,scale+shape2,unresolved,Variable beta normalizer,univariateML-cpp/
 betapr,shape2,scale+shape1,unresolved,Variable beta normalizer,univariateML-cpp/include/cppunivariate/distributions/betapr/README.md
 bhatt,all free,a+mu+sigma,unresolved,Variable erf difference and separate Gaussian member,univariateML-cpp/include/cppunivariate/distributions/bhatt/README.md
 bhatt,mu,a+sigma,unresolved,Variable erf difference and separate Gaussian member,univariateML-cpp/include/cppunivariate/distributions/bhatt/README.md
-bhatt,mu+sigma,a,unresolved,Variable erf difference and separate Gaussian member,univariateML-cpp/include/cppunivariate/distributions/bhatt/README.md
-bhatt,sigma,a+mu,unresolved,Variable erf difference and separate Gaussian member,univariateML-cpp/include/cppunivariate/distributions/bhatt/README.md
 bnbinom,all free,alpha+beta+size,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 bnbinom,alpha,beta+size,unresolved,Count shifts cancel but the zero-count Gamma ratio remains,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 bnbinom,beta,alpha+size,unresolved,Finite stationary list but no effective general noninteger Gamma height comparison,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 bnbinom,size,alpha+beta,unresolved,Finite stationary list but no effective general noninteger Gamma height comparison,univariateML-cpp/include/cppunivariate/distributions/bnbinom/README.md
 burr,all free,scale+shape1+shape2,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
 burr,shape2,scale+shape1,exp,Positive power kernel in x/scale,univariateML-cpp/include/cppunivariate/distributions/burr/README.md
-cauchy,scale,location,rcf,Cancel pi and compare rational kernels,univariateML-cpp/include/cppunivariate/distributions/cauchy/README.md
 cmb,all free,nu+prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
 cmb,nu,prob+size,exp,Enumerate sizes through 10000000 and expand each finite normalizer,univariateML-cpp/include/cppunivariate/distributions/cmb/README.md
 emg,all free,lambda+mu+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 emg,lambda,mu+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 emg,lambda+mu,sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 emg,mu,lambda+sigma,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
-emg,mu+sigma,lambda,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
-emg,sigma,lambda+mu,unresolved,Variable erfc factor,univariateML-cpp/include/cppunivariate/distributions/emg/README.md
 expweibull,all free,exponent+scale+shape,exp,Positive Weibull CDF raised to a variable power,univariateML-cpp/include/cppunivariate/distributions/expweibull/README.md
 expweibull,scale,exponent+shape,exp,Positive Weibull CDF raised to a variable power,univariateML-cpp/include/cppunivariate/distributions/expweibull/README.md
-fatigue,alpha,beta+mu,exp,Drop common Gaussian constant on positive excesses,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md
-fatigue,alpha+beta,mu,exp,Drop common Gaussian constant on positive excesses,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md
-fatigue,alpha+mu,beta,exp,Drop common Gaussian constant on positive excesses,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md
-fatigue,beta,alpha+mu,exp,Drop common Gaussian constant on positive excesses,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md
 foldnorm,all free,mu+sigma,exp,Sum two Gaussian kernels including zero and drop common constant,univariateML-cpp/include/cppunivariate/distributions/foldnorm/README.md
 fpareto,min,scale+shape1+shape2+shape3,unresolved,Variable beta normalizer on shifted data,univariateML-cpp/include/cppunivariate/distributions/fpareto/README.md
 fpareto,min+shape1,scale+shape2+shape3,unresolved,Variable beta normalizer on shifted data,univariateML-cpp/include/cppunivariate/distributions/fpareto/README.md
@@ -75,7 +66,6 @@ invtrgamma,scale,shape1+shape2,unresolved,Gamma of free first shape,univariateML
 lomax,all free,kappa+lambda,exp,Positive affine power kernel,univariateML-cpp/include/cppunivariate/distributions/lomax/README.md
 lst,all free,df+mu+sigma,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 lst,df,mu+sigma,exp,Drop the fixed Student normalizer and retain the free scale factor,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
-lst,df+sigma,mu,rcf,Fixed scale and shape permit ordering by a common power of a rational product,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 lst,mu,df+sigma,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 lst,sigma,df+mu,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/lst/README.md
 nhyper,all free,N+m+r,discrete,Finite stopping slices with rational prefix and tail comparisons,univariateML-cpp/include/cppunivariate/distributions/nhyper/README.md
@@ -135,7 +125,6 @@ st,xi,alpha+nu+omega,unresolved,Skew factor retains incomplete beta and Student 
 std,all free,mean+nu+sd,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/std/README.md
 std,mean,nu+sd,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/std/README.md
 std,mean+sd,nu,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/std/README.md
-std,nu+sd,mean,rcf,Fixed scale and shape permit ordering by a common power of a rational product,univariateML-cpp/include/cppunivariate/distributions/std/README.md
 std,sd,mean+nu,unresolved,Student Gamma ratio varies with shape,univariateML-cpp/include/cppunivariate/distributions/std/README.md
 tlambda,all free,lambda+mu+sigma,exp,Quantify interior probability and give endpoint values separately,univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md
 tlambda,lambda,mu+sigma,exp,Quantify interior probability and give endpoint values separately,univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md

@@ -163,6 +163,11 @@ The Cauchy distribution models symmetric errors with heavy tails. Its location $
 
 ## Details
 
+With scale held, [a polynomial sign formula](../../../../../dev/research/evaluations/2026-12-16-location-multiplicity.md)
+counts all maximizing locations. On $k$ distinct observation levels the
+sharp upper bound is $k$ when frequencies may vary. Every count from one
+to $k$ occurs.
+
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locscale.md) records the boundary analysis and its historical qualifications. The half-mass equality argument in the existence statement resolves that case explicitly.
 
 Two equally frequent distinct values have a continuum of joint maxima. The fit selects their midpoint as location and half their distance as scale. An atom with more than half the sample mass instead gives unbounded likelihood. An atom with exactly half the mass gives a finite unattained supremum unless the sample has just those two equally frequent values.

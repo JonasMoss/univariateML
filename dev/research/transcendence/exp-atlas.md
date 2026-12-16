@@ -1,19 +1,19 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 145 rows in 44 families with
+The [mask table](exp-atlas.csv) covers the 134 rows in 42 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
-For **47 masks**, a first-order decision procedure can determine whether a
+For **40 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
-Four of these reductions need only real closed fields. Six further masks
+One reduction needs only real closed fields. Six further masks
 have separate integer procedures, five unconditional and one using real Schanuel.
 
 | Route | Masks | Scope |
 |---|---:|---|
-| `rcf` | 4 | Unconditional real closed field decision |
-| `exp` | 43 | Ordered real exponential field decision under real Schanuel |
+| `rcf` | 1 | Unconditional real closed field decision |
+| `exp` | 39 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 5 | Unconditional integer procedures for urns and beta-binomial with alpha held |
 | `discrete_sc` | 1 | All-free beta-binomial, with real Schanuel for the fitted NB comparison |
-| `unresolved` | 92 | No general reduction for both questions supplied here |
+| `unresolved` | 88 | No general reduction for both questions supplied here |
 
 A mask denotes **all admissible values** of the stated holds, with observations
 and real holds given exactly as real algebraic numbers. Integers are encoded
@@ -97,12 +97,10 @@ settles that mask directly, so it has left this audit.
   is one at zero for every $p,\nu$. Both masks permit this reduction even
   when dispersion is free or held algebraic irrational. It says nothing
   about an uncapped CMP limit.
-- For `cauchy` drop $\pi^{-1}$. For `lst` with df held and `std` with
-  nu held, drop the common Student normalizer. With scale held too, maximize
-  by minimizing the product of $1+z_i^2/d$ for standardized residuals $z_i$,
-  where $d$ is df or $\nu-2$ respectively. The common negative exponent
-  preserves this reverse order. With scale free in `lst`, retain its inverse
-  power and use the exponential field.
+- For `lst` with df held and scale free, drop the common Student normalizer,
+  retain the inverse scale factor and use the exponential field. With scale
+  held too, the [location count](../evaluations/2026-12-16-location-multiplicity.md)
+  now covers this family, standardized Student and Cauchy directly.
 
 ### Positive and moving supports
 
@@ -117,9 +115,8 @@ settles that mask directly, so it has left this audit.
   held use strictly positive excesses. With threshold free and scale and
   lower power $b$ held, $b<1$ gives an unbounded spike as the threshold
   rises to the minimum. For $b>1$ contact gives zero, and for $b=1$ it
-  gives $\mathrm{shape1}/\mathrm{scale}$. For `fatigue` and `frechet`
-  require positive excesses because contact gives zero. Drop the common
-  Gaussian constant for `fatigue`. Both Fréchet masks fit $\lambda\ge1$.
+  gives $\mathrm{shape1}/\mathrm{scale}$. For `frechet` require positive
+  excesses because contact gives zero. Both Fréchet masks fit $\lambda\ge1$.
 - For `gev` fit $-1\le\xi\le1$ and for `gpd` fit $\xi\ge-1$ above or at
   the held threshold. Use the Gumbel or exponential formula at zero shape.
   Otherwise require $1+\xi(x-\mu)/\sigma>0$ in the interior. At equality
@@ -195,18 +192,24 @@ Any winning infinite integer ray gives countably many winners. Otherwise
 count the distinct winning points from the finite tests. The interval test
 above applies only to the field reductions.
 
-## What blocks the remaining 92 masks
+## What blocks the remaining 88 masks
 
 | Obstacle | Masks | Families |
 |---|---:|---|
 | Beta or Gamma factors, including standardization constants | 63 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
-| Normal integrals or variable error functions | 16 | bhatt, emg, huber, sn |
+| Normal integrals or variable error functions | 12 | bhatt, emg, huber, sn |
 | Incomplete beta | 9 | st |
 | Modified Bessel functions | 4 | nig, skellam |
 
 The [discretized gamma theorem](../evaluations/2026-12-13-dgamma-uniqueness.md)
 settles the free gamma cell model by the sample range and stationary curvature,
-so that mask has left this audit.
+so that mask has left this audit. Likewise the [held-shape](../evaluations/2026-12-16-fatigue-shape.md)
+and [held-scale](../evaluations/2026-12-16-fatigue-beta.md) proofs settle
+the remaining Birnbaum–Saunders cases. The [width classification](../evaluations/2026-12-16-bhatt-width.md)
+covers both Bhattacharjee cases with Gaussian scale fixed. The [EMG rate classification](../evaluations/2026-12-16-emg-rate.md)
+does the same for the exponentially modified Gaussian with fixed normal
+scale. Both determine multiplicity along a path without providing a
+general arithmetic tie test.
 
 The CSV identifies the obstacle per mask. Some useful distinctions follow.
 
@@ -264,8 +267,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 145
-assert len({r["family"] for r in table}) == 44
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 134
+assert len({r["family"] for r in table}) == 42
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=4, exp=43, discrete=5, discrete_sc=1, unresolved=92)
+assert Counter(r["route"] for r in table) == dict(rcf=1, exp=39, discrete=5, discrete_sc=1, unresolved=88)
 ```

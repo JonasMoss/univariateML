@@ -157,6 +157,11 @@ The Student-t distribution is a symmetric, heavy-tailed alternative to the norma
 
 ## Details
 
+With nu and sd held, [a polynomial sign formula](../../../../../dev/research/evaluations/2026-12-16-location-multiplicity.md)
+counts all maximizing locations. On $k$ distinct observation levels the
+sharp upper bound is $k$ when frequencies may vary. Every count from one
+to $k$ occurs.
+
 The location $\mu$ is the mean and $\sigma$ is the standard deviation. Smaller $\nu>2$ gives heavier tails. Held moments are preserved. Shape-only held fits use exhaustive scalar certificates; unresolved two-dimensional free-shape held profiles retain converged numerical fits marked uncertified.
 
 For fixed mean and standard deviation, the ordinary t scale is
