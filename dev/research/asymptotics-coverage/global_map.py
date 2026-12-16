@@ -193,6 +193,35 @@ def check_qualifications(rows):
     print("Qualifications:", Counter(x["kind"] for x in audit), len(refs), "citations")
 
 
+def check_written(rows, evidence):
+    """Keep the proof plan aligned with the inventory without promoting any row."""
+    def key(x):
+        return x["family"], x["held"], x["free"], x["point"]
+
+    laws = {key(x): (x, y) for x, y in zip(rows, evidence, strict=True)
+            if x["global_verdict"] == "law" and x["map_status"] == "written"}
+    plan = read_csv(HERE / "written.csv")
+    if Counter(map(key, plan)) != Counter(laws.keys()):
+        raise ValueError("Review written.csv against the written global laws")
+    families = HERE.parents[1] / "lean" / "Asymptotics" / "Families"
+    for item in plan:
+        row, proof = laws[key(item)]
+        source = HERE / item["source"]
+        linked = (str(source.resolve().relative_to(HERE.parents[2])) in proof["evidence"]
+                  if row["global_source"] == "coverage.csv"
+                  else item["source"] == row["global_source"])
+        if not linked or not source.is_file():
+            raise ValueError(f"Review written source for {key(item)}")
+        if not (families / (item["lean_start"] + ".lean")).is_file():
+            raise ValueError(f"Missing starting module for {key(item)}")
+    counts = Counter(x["route"] for x in plan)
+    text = (HERE / "written.md").read_text(encoding="utf-8")
+    table = re.findall(r"^\| `([a-z-]+)` \| (\d+) \|", text, re.MULTILINE)
+    if sorted((name, int(n)) for name, n in table) != sorted(counts.items()):
+        raise ValueError("Update the route table in written.md")
+    print("Written laws:", len(plan), "rows in", len(counts), "routes")
+
+
 def generate():
     rows = read_csv(HERE / "coverage.csv")
     atlas = read_csv(HERE.parent / "existence-atlas" / "atlas.csv")
@@ -232,6 +261,7 @@ def generate():
         if (local_counts[family, "law"], local_counts[family, "unbounded"]) != (laws, spikes):
             raise ValueError(f"Review local to global counts for {family}")
     check_qualifications(out)
+    check_written(out, rows)
     print(len(regimes), "regimes,", len(rows), "rows")
     print(Counter(x["global_verdict"] for x in out))
     print("Local:", local_counts)

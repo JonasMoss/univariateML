@@ -72,7 +72,8 @@ covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
 complete the audit. Among the 842 law rows, **750** now point directly
-to Lean-labelled evidence and **92** have written evidence. See the
+to Lean-labelled evidence and **92** have written evidence. The
+[remaining proof routes](written.md) group those 92 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -80,7 +81,8 @@ The review retained earlier nonlocal results under their stated hypotheses,
 including any assumptions on measurable maximizing sequences. It did not
 reprove all inherited results. The [generator](global_map.py) checks the
 key set, exact holds and free coordinates against the existence atlas,
-the local counts, the qualified rows and their theorem references. Run
+the local counts, the qualified rows and their theorem references, and
+the [written inventory](written.csv) against the route table and source files. Run
 `python3 dev/research/asymptotics-coverage/global_map.py --check` from
 the repository root, or omit `--check` to regenerate the table.
 These checks concern the inventory. Mathematical validation requires reading the proofs.
