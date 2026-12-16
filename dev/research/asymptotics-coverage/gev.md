@@ -26,7 +26,13 @@ uses the simultaneous gap against nonpositive shapes. At $\xi=1$ the
 [reported joint law](../../lean/Asymptotics/Families/GEVBoundLaw.lean)
 applies to the all-free, location-held and scale-held fits. The formal
 expression uses the derivative of the reporting map applied to the
-Fréchet projection. The fixed-shape law at and above one remains written.
+Fréchet projection. With shape held at **any** $\xi>0$,
+[`gev_fixed_shape_law`](../../lean/Asymptotics/Families/GEVFixedPositive.lean)
+gives the ordinary efficient Gaussian limit in location and scale.
+It also gives measurable attainment and uniqueness with probability
+tending to one. This includes $\xi>1$, outside the free-shape range.
+The [transfer](pointwise-tools.md#fixed-positive-shape) uses the equivalent
+shifted inverse Weibull sample law and the extended GEV criterion.
 
 ## Global attainment and consistency
 

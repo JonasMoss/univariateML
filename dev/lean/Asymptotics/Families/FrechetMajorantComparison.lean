@@ -6,6 +6,14 @@ public import Asymptotics.Held.CoordinateGeneral
 
 set_option linter.style.header false
 
+/-!
+# Fréchet likelihood comparison on fitted and ambient domains
+
+## Deviations
+
+Local equality needs positive shape. The exterior comparison uses the free-shape bound.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -92,7 +100,7 @@ theorem upper_majorizes {p q : V} (hp : p∈vectorDomain) (hq : q∈vectorDomain
     rw [ite_eq_right (show ¬(physicalV q).2.1<x from h)]
     exact bot_le
 
-theorem upper_eq_when_close {p q : V} (hp : p∈vectorDomain) {x : ℝ}
+theorem extension_eq_when_close {p q : V} (hp : p ∈ vectorAmbient) {x : ℝ}
     (hx : p 1<x) (hclose : q 1-p 1≤(x-p 1)/2) :
     VLogE x q=(VUpper p x q : EReal) := by
   have hy : 0<x-p 1 := sub_pos.mpr hx
@@ -101,7 +109,13 @@ theorem upper_eq_when_close {p q : V} (hp : p∈vectorDomain) {x : ℝ}
   have hg : cutoff (physicalV p) x≤x-q 1 := by linarith
   unfold VLogE logDensity VUpper upperLog
   rw [ite_eq_left (show (physicalV q).2.1<x from hq),
-    smoothGap_eq (cutoff_pos (physicalV_mem.mpr hp) hx) (show cutoff (physicalV p) x≤x-(physicalV q).2.1 from hg)]
+    smoothGap_eq (cutoff_pos (physicalV_positive.mpr hp) hx)
+      (show cutoff (physicalV p) x ≤ x - (physicalV q).2.1 from hg)]
+
+theorem upper_eq_when_close {p q : V} (hp : p ∈ vectorDomain) {x : ℝ}
+    (hx : p 1 < x) (hclose : q 1 - p 1 ≤ (x - p 1)/2) :
+    VLogE x q = (VUpper p x q : EReal) :=
+  extension_eq_when_close (vectorDomain_subset_ambient hp) hx hclose
 
 variable [IsProbabilityMeasure P]
 

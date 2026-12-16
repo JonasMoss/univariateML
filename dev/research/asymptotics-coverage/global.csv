@@ -326,9 +326,9 @@ fpareto,shape3,min+scale+shape1+shape2,edge exponent =1,unbounded,pareto.md,writ
 fpareto,shape3,min+scale+shape1+shape2,1<edge exponent <2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 frechet,all free,lambda+mu+sigma,interior,law,coverage.csv,lean,,Gaussian for lambda>1. Joint projection and exact lower-bound selection at lambda=1.
 frechet,all free,lambda+mu+sigma,gumbel [atlas limit 3],law,coverage.csv,lean,,
-frechet,lambda,mu+sigma,interior,law,frechet.md,lean,,See the extension for held shapes below one.
+frechet,lambda,mu+sigma,interior,law,coverage.csv,lean,,"Gaussian at every held lambda > 0, including lambda < 1."
 frechet,lambda+mu,sigma,interior,law,coverage.csv,lean,,
-frechet,lambda+sigma,mu,interior,law,frechet.md,lean,,See the extension for held shapes below one.
+frechet,lambda+sigma,mu,interior,law,coverage.csv,lean,,"Gaussian at every held lambda > 0, including lambda < 1."
 frechet,mu,lambda+sigma,interior,law,coverage.csv,lean,,
 frechet,mu+sigma,lambda,interior,law,coverage.csv,lean,,
 frechet,sigma,lambda+mu,interior,law,coverage.csv,lean,,Gaussian for lambda>1. Joint projection and exact lower-bound selection at lambda=1.
@@ -449,7 +449,7 @@ gev,mu,sigma+xi,held-minimum half tie [atlas limit 1],incompatible,coverage.csv,
 gev,sigma,mu+xi,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
 gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
 gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
-gev,xi,mu+sigma,interior (regular stratum),law,gev.md,lean,,See gev.md at held xi=1 and for larger held shapes.
+gev,xi,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian for every held xi > -1/2, including xi >= 1."
 gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
 gev,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gompertz,all free,a+b,interior,law,coverage.csv,lean,,

@@ -6,6 +6,14 @@ import all Asymptotics.Families.FrechetScore
 
 set_option linter.style.header false
 
+/-!
+# Mean Fréchet curvature and score information
+
+## Deviations
+
+The mean identity is evaluated at each fixed positive shape and scale.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -196,11 +204,11 @@ theorem transported_information_identity {k s : ℝ} (hk : 0<k) (h : Param) :
     (projectedS_allPowers hk h).sq.integrable] at hi
   linarith
 
-theorem majorant_mean_hessian {p : Param} (hp : p∈fitDomain) (h : Param) :
+theorem majorant_mean_hessian {p : Param} (hp : p∈positiveDomain) (h : Param) :
     (∫ x, majorantHessianD p x p h ∂law p) =
       -⟪op (information p.1 p.2.2) (!₂[h.1,h.2.1,h.2.2] : V),
         (!₂[h.1,h.2.1,h.2.2] : V)⟫_ℝ := by
-  have hk : 0<p.1 := zero_lt_one.trans_le hp.1
+  have hk : 0<p.1 := hp.1
   have hs := hp.2
   let v : V := !₂[h.1,h.2.1,h.2.2]
   let z := standardize p.1 p.2.1 p.2.2

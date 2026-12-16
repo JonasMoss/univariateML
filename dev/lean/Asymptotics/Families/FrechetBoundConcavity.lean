@@ -30,14 +30,14 @@ local notation "V" => EuclideanSpace ℝ (Fin 3)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-theorem continuousOn_VUpper {p : V} (hp : p ∈ vectorDomain) {x : ℝ} (hx : p 1 < x) :
+theorem continuousOn_VUpper {p : V} (hp : p ∈ vectorAmbient) {x : ℝ} (hx : p 1 < x) :
     ContinuousOn (VUpper p x) vectorAmbient := by
   intro q hq
-  have hc := upperLog_contDiffAt (physicalV_mem.mpr hp) (x := x) hx (p := physicalV q)
+  have hc := upperLog_contDiffAt (physicalV_positive.mpr hp) (x := x) hx (p := physicalV q)
     hq.1 hq.2
   exact (hc.continuousAt.comp (x := q) continuous_physicalV.continuousAt).continuousWithinAt
 
-theorem continuousOn_sample_VUpper {p : V} (hp : p ∈ vectorDomain)
+theorem continuousOn_sample_VUpper {p : V} (hp : p ∈ vectorAmbient)
     (s : IIDSample P (law (physicalV p))) {n : ℕ} (w : Ω)
     (hobs : ∀ i ∈ Finset.range n, p 1 < s.obs i w) :
     ContinuousOn (sampleLogLikelihood s (VUpper p) n w) vectorAmbient := by
@@ -46,7 +46,7 @@ theorem continuousOn_sample_VUpper {p : V} (hp : p ∈ vectorDomain)
 
 /-- The directional curvature condition on the entire ball gives strict
 concavity there without any condition on the maximizer. -/
-theorem strictConcave_VUpper {p : V} (hp : p ∈ vectorDomain)
+theorem strictConcave_VUpper {p : V} (hp : p ∈ vectorAmbient)
     (s : IIDSample P (law (physicalV p))) {r : ℝ}
     (hsub : Metric.closedBall p r ⊆ vectorAmbient) {n : ℕ} (hn : 0 < n) (w : Ω)
     (hobs : ∀ i ∈ Finset.range n, p 1 < s.obs i w)
@@ -73,7 +73,7 @@ theorem strictConcave_VUpper {p : V} (hp : p ∈ vectorDomain)
     have ht' := hsub (hqK t ht)
     unfold f g sampleLogLikelihood
     exact HasDerivAt.fun_sum (u := Finset.range n) fun i hi ↦
-      upperLog_line_deriv (physicalV_mem.mpr hp) (hobs i hi)
+      upperLog_line_deriv (physicalV_positive.mpr hp) (hobs i hi)
         (physicalV x) (physicalV h) t ht'.1 ht'.2
   have hg (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : HasDerivAt g (H t) t := by
     have ht' := hsub (hqK t ht)
@@ -81,7 +81,7 @@ theorem strictConcave_VUpper {p : V} (hp : p ∈ vectorDomain)
     apply HasDerivAt.fun_sum
     intro i hi
     rw [VH, ite_eq_left (hobs i hi)]
-    exact majorantScoreD_line_deriv (physicalV_mem.mpr hp) (hobs i hi)
+    exact majorantScoreD_line_deriv (physicalV_positive.mpr hp) (hobs i hi)
       (physicalV x) (physicalV h) t ht'.1 ht'.2
   have hF : StrictConcaveOn ℝ (Icc (0 : ℝ) 1) f := by
     apply strictConcaveOn_of_deriv2_neg (convex_Icc _ _)

@@ -1,7 +1,6 @@
 module
 
-public import Asymptotics.Families.FrechetBoundConcavity
-public import Asymptotics.Families.FrechetLimit
+public import Asymptotics.Families.FrechetFixedWindow
 public import Asymptotics.Face.BoundProbability
 public import Asymptotics.Face.Exponential
 
@@ -62,7 +61,8 @@ theorem window_comparison {p : V} (hp : p ∈ vectorDomain)
   let H := Face.matrixInformation (information_posDef (zero_lt_one.trans_le hp.1) hp.2)
   let e := min ε (H.curvature / 2)
   have he : 0 < e := lt_min hε (half_pos H.positive)
-  obtain ⟨r₀, hr₀, hsub, hscale, G, hG, hc⟩ := vector_curvature_ambient hp s he
+  obtain ⟨r₀, hr₀, hsub, hscale, G, hG, hc⟩ :=
+    vector_curvature_ambient (vectorDomain_subset_ambient hp) s he
   let r := min R r₀
   have hr : 0 < r := lt_min hR hr₀
   have hrr : Metric.closedBall p r ⊆ Metric.closedBall p r₀ :=
@@ -72,28 +72,17 @@ theorem window_comparison {p : V} (hp : p ∈ vectorDomain)
   have hT : ∀ᶠ nw in Face.highProbability P, ∀ i, p 1 < s.obs i nw.2 := by
     rw [Face.highProbability_iff]
     exact tendsto_const_nhds.congr (fun _ ↦ (ae_iff.mp (all_above_truth_ae p s)).symm)
-  have hL : ∀ᶠ nw in Face.highProbability P, ¬ ∃ i : Fin nw.1,
-      s.obs i nw.2 < p 1 + clearance (physicalV p) nw.1 := by
-    rw [Face.highProbability_iff]
-    simpa only [not_not, physicalV] using clearance_failure_tendsto hpD s
-  have hW : ∀ᶠ n in atTop, window n ≤ r ∧ window n ≤ clearance (physicalV p) n / 2 := by
-    filter_upwards [window_tendsto_zero.eventually (eventually_lt_nhds hr),
-      (window_div_clearance hpD).eventually (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1/2)),
-      eventually_gt_atTop (0 : ℕ)] with n hn1 hn2 hn
-    have hpos : 0 < clearance (physicalV p) n := by
-      unfold clearance
-      exact mul_pos hp.2 (Real.rpow_pos_of_pos (mul_pos two_pos
-        (Real.log_pos (by exact_mod_cast Nat.lt_add_of_pos_left hn))) _)
-    exact ⟨hn1.le, by linarith [(div_lt_iff₀ hpos).mp hn2]⟩
+  have hW := window_tendsto_zero.eventually (eventually_lt_nhds hr)
   have hG' : ∀ᶠ nw in Face.highProbability P, nw.2 ∈ G nw.1 := hG
   have hB' : ∀ᶠ nw in Face.highProbability P, nw.2 ∈ B nw.1 := hB
   refine ⟨r, hr, min_le_left _ _, ?_⟩
-  filter_upwards [hT, hL, Face.highProbability_atTop P hW, hG', hB'] with nw hobs hclear hw hg hb
+  filter_upwards [hT, fixed_agreement (vectorDomain_subset_ambient hp) s,
+    Face.highProbability_atTop P hW, hG', hB'] with nw hobs hagree hw hg hb
   obtain ⟨n, w⟩ := nw
   obtain ⟨hn, hcurv⟩ := hc n w hg
   have ho : ∀ i ∈ Finset.range n, p 1 < s.obs i w := fun i _ ↦ hobs i
-  refine ⟨hn, hw.1, (continuousOn_sample_VUpper hp s w ho).mono ha,
-    strictConcave_VUpper hp s ha hn w ho ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hn, hw.le, (continuousOn_sample_VUpper (vectorDomain_subset_ambient hp) s w ho).mono ha,
+    strictConcave_VUpper (vectorDomain_subset_ambient hp) s ha hn w ho ?_, ?_, ?_, ?_, ?_⟩
   · intro q hq h hh
     have hlt : e < H.curvature :=
       (min_le_right _ _).trans_lt (half_lt_self H.positive)
@@ -101,25 +90,14 @@ theorem window_comparison {p : V} (hp : p ∈ vectorDomain)
     have hlt' := (mul_lt_mul_of_pos_right hlt (sq_pos_of_pos (norm_pos_iff.mpr hh))).trans_le
       (H.lower h)
     exact neg_of_add_lt_left (hbnd.trans_lt hlt')
-  · apply vector_relative_ambient hp s hr hε.le ha hn w ho
+  · apply vector_relative_ambient (vectorDomain_subset_ambient hp) s hr hε.le ha hn w ho
     intro q hq h
     exact (hcurv q (hrr hq) h).trans (mul_le_mul_of_nonneg_right (min_le_left _ _) (sq_nonneg _))
   · intro q hq
     unfold sampleLogLikelihood
     rw [coe_sum_ereal]
     exact Finset.sum_le_sum fun i hi ↦ upper_majorizes hp hq.2 (ho i hi) (hscale _ (hrr hq.1))
-  · intro q hq
-    unfold sampleLogLikelihood
-    rw [coe_sum_ereal]
-    apply Finset.sum_congr rfl
-    intro i hi
-    apply upper_eq_when_close hp (ho i hi)
-    have hi' : p 1 + clearance (physicalV p) n ≤ s.obs i w :=
-      le_of_not_gt fun h ↦ hclear ⟨⟨i, Finset.mem_range.mp hi⟩, h⟩
-    have hcoord : q 1 - p 1 ≤ window n := (le_abs_self _).trans
-      ((PiLp.norm_apply_le (q - p) 1).trans (Metric.mem_closedBall.mp hq))
-    have hw' : window n ≤ clearance (physicalV p) n / 2 := hw.2
-    linarith
+  · exact fun q hq ↦ (hagree q hq).2.2
   · intro q hq hfit
     by_contra hout
     have hlt := hδ.trans (hgap n w hb q ⟨hq, (not_le.mp (mt Metric.mem_closedBall.mpr hout)).le⟩)

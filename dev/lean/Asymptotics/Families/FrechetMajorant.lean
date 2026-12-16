@@ -7,7 +7,15 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 set_option linter.style.header false
 
-/-! A smooth upper extension for feasible Fréchet competitors. -/
+/-!
+# A smooth extension for Fréchet likelihoods
+
+## Deviations
+
+The local smoothness and equality arguments need only positive shape.
+Global domination by this extension is used only on the fitted domain
+with shape at least one.
+-/
 
 public section
 
@@ -156,11 +164,20 @@ below half the scale throughout a fixed scale neighborhood. -/
 @[expose] noncomputable def upperLog (truth : Param) (x : ℝ) (p : Param) : ℝ :=
   UnivariateML.Frechet.logDensity p.1 p.2.2 (smoothGap (cutoff truth x) (x-p.2.1))
 
-theorem cutoff_pos {truth : Param} (ht : truth ∈ fitDomain) {x : ℝ}
+theorem law_probability_pos {p : Param} (hp : p ∈ positiveDomain) :
+    MeasureTheory.IsProbabilityMeasure (law p) := by
+  apply (MeasureTheory.Measure.isProbabilityMeasure_map_iff
+    (measurable_standardize p.1 p.2.1 p.2.2).aemeasurable).mp
+  change MeasureTheory.IsProbabilityMeasure
+    ((reportedLaw p.1 p.2.1 p.2.2).map (standardize p.1 p.2.1 p.2.2))
+  rw [standardize_map_reportedLaw hp.1 hp.2]
+  exact standardLaw_probability
+
+theorem cutoff_pos {truth : Param} (ht : truth ∈ positiveDomain) {x : ℝ}
     (hx : truth.2.1 < x) : 0 < cutoff truth x := by
   exact lt_min (by linarith) (by have := ht.2; positivity)
 
-theorem upperLog_eq_near_truth {truth : Param} (ht : truth ∈ fitDomain) {x : ℝ}
+theorem upperLog_eq_near_truth {truth : Param} (ht : truth ∈ positiveDomain) {x : ℝ}
     (hx : truth.2.1 < x) :
     upperLog truth x =ᶠ[𝓝 truth] (fun p ↦
       UnivariateML.Frechet.logDensity p.1 p.2.2 (x-p.2.1)) := by
@@ -173,7 +190,7 @@ theorem upperLog_eq_near_truth {truth : Param} (ht : truth ∈ fitDomain) {x : �
   unfold upperLog
   rw [smoothGap_eq (cutoff_pos ht hx) hp.le]
 
-theorem upperLog_contDiffAt {truth : Param} (ht : truth ∈ fitDomain) {x : ℝ}
+theorem upperLog_contDiffAt {truth : Param} (ht : truth ∈ positiveDomain) {x : ℝ}
     (hx : truth.2.1 < x) {p : Param} (hk : 0 < p.1) (hs : 0 < p.2.2) :
     ContDiffAt ℝ 2 (upperLog truth x) p := by
   have hg : ContDiff ℝ 2 (fun q : Param ↦ smoothGap (cutoff truth x) (x-q.2.1)) :=
@@ -193,7 +210,8 @@ theorem feasible_log_le_upperLog {truth p : Param} (ht : truth ∈ fitDomain)
     (hp : p ∈ fitDomain) {x : ℝ} (hx : truth.2.1 < x)
     (hfeas : p.2.1 < x) (hs : truth.2.2/2 ≤ p.2.2) :
     UnivariateML.Frechet.logDensity p.1 p.2.2 (x-p.2.1) ≤ upperLog truth x p := by
-  apply logDensity_le_majorant hp.1 hp.2 (cutoff_pos ht hx) _ (sub_pos.mpr hfeas)
+  apply logDensity_le_majorant hp.1 hp.2 (cutoff_pos (fitDomain_positive ht) hx) _
+    (sub_pos.mpr hfeas)
   have := min_le_right ((x-truth.2.1)/2) (truth.2.2/4)
   unfold cutoff
   linarith

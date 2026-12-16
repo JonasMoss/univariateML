@@ -318,6 +318,11 @@ public import Asymptotics.Families.FrechetBoundWindow
 public import Asymptotics.Families.FrechetBoundSelection
 public import Asymptotics.Families.FrechetBoundLimit
 public import Asymptotics.Families.FrechetBoundLaw
+public import Asymptotics.Families.FrechetFixedJoint
+public import Asymptotics.Families.FrechetFixedThreshold
+public import Asymptotics.Families.FrechetFixedChart
+public import Asymptotics.Families.FrechetFixedWindow
+public import Asymptotics.Families.FrechetFixedLaw
 public import Asymptotics.Families.GEVRegularConfine
 public import Asymptotics.Families.GEVUniversalConfine
 public import Asymptotics.Families.GEVPositiveLimit
@@ -1024,6 +1029,7 @@ public import Asymptotics.Families.NSBetaBothPhysical
 public import Asymptotics.Held.StrictConcavity
 public import Asymptotics.Local.StrictConcavity
 public import Asymptotics.Local.BoundAttainment
+public import Asymptotics.Local.WindowRule
 public import Asymptotics.Local.BoundGradient
 public import Asymptotics.Local.BoundVariational
 public import Asymptotics.Local.OneBound
@@ -1464,6 +1470,7 @@ public import Asymptotics.Families.GEVNegativeSliceTransfer
 public import Asymptotics.Families.GEVPositiveHeld
 public import Asymptotics.Families.GEVPositiveBound
 public import Asymptotics.Families.GEVBoundLaw
+public import Asymptotics.Families.GEVFixedPositive
 public import Asymptotics.Families.GEVPositiveUnique
 public import Asymptotics.Families.GEVPositiveSliceConsistency
 public import Asymptotics.Families.GEVPositiveSliceTransfer

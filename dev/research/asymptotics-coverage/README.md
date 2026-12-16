@@ -46,10 +46,11 @@ The 122 locally labelled rows are [resolved below](#what-remains-after-every-row
 The [audit of 46 qualified laws](qualifications.md) identifies four
 existing direct results, two proofs for generalized beta with one factor
 held, five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student)
-and five [Fréchet and GEV fits](pointwise-tools.md#one-bound-with-moving-support).
+and eight Fréchet and GEV fits. Five use the [active bound](pointwise-tools.md#one-bound-with-moving-support)
+and three use [fixed positive shape](pointwise-tools.md#fixed-positive-shape).
 There are 12 combinations of earlier ingredients, four
-estimator mismatches and 14 domain extensions left. Among the 842 law rows,
-720 now point directly to Lean-labelled evidence, 30 still require a
+estimator mismatches and 11 domain extensions left. Among the 842 law rows,
+723 now point directly to Lean-labelled evidence, 27 still require a
 separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
@@ -382,8 +383,9 @@ collapse of the scale and upper shape when both are free.
   free shape. [Fréchet](frechet.md) shares the proof, with the direction
   reversed and the lower bound active only when shape and threshold
   are both fitted. The [Lean comparison](pointwise-tools.md#one-bound-with-moving-support)
-  proves both joint laws. Both notes also treat fixed shapes beyond the
-  free range in writing.
+  proves both joint laws. The [fixed-shape proof](pointwise-tools.md#fixed-positive-shape)
+  gives the ordinary Gaussian limit even for held $0<\lambda<1$ in
+  Fréchet and held $\xi>1$ in GEV.
 * The [active-bound restriction](gb2.md#a-single-active-bound-and-skew-student)
   covers finite skew-t truth at one degree of freedom, including zero
   slant. The [Lean proof](../../lean/Asymptotics/Families/SkewStudentBound.lean)

@@ -38,6 +38,14 @@ on a shrinking ball. [FrechetBoundLaw](Families/FrechetBoundLaw.lean)
 and [GEVBoundLaw](Families/GEVBoundLaw.lean) use this to prove joint
 limits and exact shape selection. See the [comparison and target list](../../research/asymptotics-coverage/pointwise-tools.md#one-bound-with-moving-support).
 
+With fixed positive Fréchet shape, [WindowRule](Local/WindowRule.lean)
+selects a measurable maximizer on a shrinking ball. A feasible local
+maximum is already strictly global. [FrechetFixedLaw](Families/FrechetFixedLaw.lean)
+uses this to prove the Gaussian law with free threshold and either
+fixed or free scale. [GEVFixedPositive](Families/GEVFixedPositive.lean)
+transports the joint result to every positive held GEV shape. See
+[the proof and target list](../../research/asymptotics-coverage/pointwise-tools.md#fixed-positive-shape).
+
 A single `ExteriorGap` event compares all exterior trials to inside
 trials. Use `Excludes.benchmark` for a fixed finite true log likelihood,
 or `exteriorGap_of_benchmark` for a benchmark reached only as a supremum.

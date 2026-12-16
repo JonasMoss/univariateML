@@ -547,6 +547,84 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.FrechetLimit
 ```
 
+### Fixed positive shape
+
+Fix $\lambda>0$ and fit the Fréchet threshold, optionally fitting
+scale as well. At $\lambda=1$ there is no free shape direction to
+project. Below one the global argument for the free-shape domain
+no longer applies. The useful property here is that **any feasible
+local maximum is strictly global**.
+
+For a nonempty sample write $g_i=X_i-X_{(1)}$, $e=X_{(1)}-\mu>0$
+and $S_a(e)=\sum_i(g_i+e)^{-a}$. In the
+[scale-held fit](../../lean/Asymptotics/Families/FrechetFixedThreshold.lean)
+the sign of the derivative in $e$ is the sign of
+$$
+  \lambda\sigma^\lambda S_{\lambda+1}/S_1-(\lambda+1).
+$$
+In the [joint fit](../../lean/Asymptotics/Families/FrechetFixedJoint.lean)
+a local maximum forces $\sigma^\lambda=n/S_\lambda$. The profile
+derivative has the sign of
+$$
+  n\lambda S_{\lambda+1}/(S_\lambda S_1)-(\lambda+1).
+$$
+The first ratio decreases strictly. The second decreases strictly
+for a nonconstant sample. For a constant sample the second ratio
+equals $1/n$, so the profile derivative cannot vanish. Thus a zero in either fit implies a strict global maximum.
+[Changing coordinates](../../lean/Asymptotics/Families/FrechetFixedChart.lean)
+includes all infeasible trials with log likelihood $-\infty$.
+
+To produce that local maximum, use a [measurable selector](../../lean/Asymptotics/Local/WindowRule.lean)
+for the smooth extension on a closed ball about truth. Its radius
+eventually equals $r_n=(n+1)^{-1/4}$. The
+[quadratic comparison](../../lean/Asymptotics/Families/FrechetFixedWindow.lean)
+gives the inverse-information Gaussian law on this ball. Since
+$\sqrt n r_n\to\infty$, tightness puts the selected point in the
+open ball with probability tending to one. Meanwhile, by the
+[exact Fréchet lower tail](../../lean/Asymptotics/Families/FrechetClearance.lean),
+the probability that any excess falls below
+$\sigma(2\log(n+1))^{-1/\lambda}$ is at most $n/(n+1)^2$.
+This cutoff eventually exceeds $2r_n$, so the extended and original
+criteria agree throughout the ball. The selected point is therefore
+a feasible local maximum of the original likelihood on this event.
+
+[The resulting theorem](../../lean/Asymptotics/Families/FrechetFixedLaw.lean)
+gives measurable attainment and uniqueness with probability tending to
+one. The witness can depend on the fixed truth. Every measurable
+sequence maximizing the actual likelihood with vanishing failure
+probability is consistent and has the Gaussian limit with covariance
+equal to the inverse of the free information block. These are pointwise
+claims. They give no uniform bound as $\lambda$ approaches zero.
+
+At fixed $\xi=1/\lambda>0$, the map
+$(\mu,\sigma)\mapsto(\mu+\sigma,\sigma/\lambda)$ is linear and
+invertible. [The GEV transfer](../../lean/Asymptotics/Families/GEVFixedPositive.lean)
+preserves the entire maximization problem, including support violations,
+and reports the covariance in GEV coordinates. For GEV location $m$
+and scale $s$, the sample law is expressed as a shifted inverse Weibull
+with Fréchet parameters $(1/\xi,m-s/\xi,s/\xi)$.
+
+The following 26 targets include 20 changed modules and six regression
+checks. The transitive axiom check on 332 theorem declarations in
+the changed modules found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.FrechetBoundConcavity Asymptotics.Families.FrechetBoundWindow \
+  Asymptotics.Families.FrechetClearance Asymptotics.Families.FrechetFixedChart \
+  Asymptotics.Families.FrechetFixedJoint Asymptotics.Families.FrechetFixedLaw \
+  Asymptotics.Families.FrechetFixedThreshold Asymptotics.Families.FrechetFixedWindow \
+  Asymptotics.Families.FrechetGeometry Asymptotics.Families.FrechetInformationAlgebra \
+  Asymptotics.Families.FrechetInformationIdentity Asymptotics.Families.FrechetMajorant \
+  Asymptotics.Families.FrechetMajorantBounds Asymptotics.Families.FrechetMajorantComparison \
+  Asymptotics.Families.FrechetMajorantExpansion Asymptotics.Families.FrechetMajorantHessian \
+  Asymptotics.Families.FrechetMajorantMoments Asymptotics.Families.FrechetMajorantVector \
+  Asymptotics.Families.GEVFixedPositive Asymptotics.Local.WindowRule \
+  Asymptotics.Families.FrechetBoundLaw Asymptotics.Families.GEVBoundLaw \
+  Asymptotics.Families.GEVPositiveUnique Asymptotics.Families.GEVPositiveHeld \
+  Asymptotics.Families.GEVPositiveNear Asymptotics.Families.FrechetLimit
+```
+
 ## 5. Changing feasible sets and ordered arrivals
 
 [MovingArgmax](../../lean/Asymptotics/Basic/MovingArgmax.lean) allows

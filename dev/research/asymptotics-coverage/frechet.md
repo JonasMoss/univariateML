@@ -35,11 +35,16 @@ free-threshold masks. Gumbel truth is a separate row.
 and [slice uniqueness](../../lean/Asymptotics/Families/FrechetBoundLimit.lean)
 hold with probability tending to one for $\lambda\ge1$. The
 [coordinate laws](../../lean/Asymptotics/Families/FrechetBoundLaw.lean)
-at $\lambda=1$ include the all-free and scale-held masks. With shape
-held at one, `held_unit_shape_limit` gives the ordinary efficient law.
-See the [common comparison proof](pointwise-tools.md#one-bound-with-moving-support).
-The stronger eventual almost sure attainment assertion above and held
-shapes below one are outside these formal results.
+at $\lambda=1$ include the all-free and scale-held masks. See the
+[common comparison proof](pointwise-tools.md#one-bound-with-moving-support).
+
+With shape held, [`fixed_joint_law` and `fixed_threshold_law`](../../lean/Asymptotics/Families/FrechetFixedLaw.lean)
+give the ordinary Gaussian law for **every** $\lambda>0$. A feasible
+local maximum strictly dominates all other trials. The
+[window proof](pointwise-tools.md#fixed-positive-shape) produces such a
+maximum with probability tending to one. The formal conclusions cover
+all measurable exact global fits with vanishing failure probability.
+Eventual almost sure attainment in the written result is stronger.
 
 ## Proof for moving thresholds
 

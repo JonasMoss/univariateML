@@ -4,6 +4,14 @@ public import Asymptotics.Families.FrechetMajorantDerivatives
 
 set_option linter.style.header false
 
+/-!
+# Directional derivatives of the smooth Fréchet extension
+
+## Deviations
+
+The derivatives concern the extension for data above the true threshold.
+-/
+
 public section
 
 open Set Filter Topology
@@ -51,7 +59,7 @@ physical shape, threshold, scale chart. -/
     Real.exp (majorantExponent truth x p)*
       (majorantExponentDD truth x p h+(majorantExponentD truth x p h)^2)
 
-theorem majorantGap_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantGap_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ majorantGap truth x (p+u • h))
       (majorantGapD truth x (p+t • h) h) t := by
@@ -65,7 +73,7 @@ theorem majorantGap_line_deriv {truth : Param} (ht : truth∈fitDomain)
   · rw [majorantGapD,(smoothGap_hasDerivAt (cutoff_pos ht hx) _).deriv]
     ring
 
-theorem majorantGapD_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantGapD_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ majorantGapD truth x (p+u • h) h)
       (majorantGapDD truth x (p+t • h) h) t := by
@@ -79,7 +87,7 @@ theorem majorantGapD_line_deriv {truth : Param} (ht : truth∈fitDomain)
   · rw [majorantGapDD,(smoothGap_deriv_hasDerivAt (cutoff_pos ht hx) _).deriv]
     ring
 
-theorem majorantLogGap_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantLogGap_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ majorantLogGap truth x (p+u • h))
       (majorantLogGapD truth x (p+t • h) h) t := by
@@ -90,7 +98,7 @@ theorem majorantLogGap_line_deriv {truth : Param} (ht : truth∈fitDomain)
     · simp
   exact ((majorantGap_line_deriv ht hx p h t).log hg.ne').sub (hsD.log hs.ne')
 
-theorem majorantLogGapD_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantLogGapD_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ majorantLogGapD truth x (p+u • h) h)
       (majorantLogGapDD truth x (p+t • h) h) t := by
@@ -107,7 +115,7 @@ theorem majorantLogGapD_line_deriv {truth : Param} (ht : truth∈fitDomain)
     field_simp [hg.ne',hs.ne']
     ring
 
-theorem majorantExponent_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantExponent_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ majorantExponent truth x (p+u • h))
       (majorantExponentD truth x (p+t • h) h) t := by
@@ -121,7 +129,7 @@ theorem majorantExponent_line_deriv {truth : Param} (ht : truth∈fitDomain)
     simp only [Pi.neg_apply]
     ring
 
-theorem majorantExponentD_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantExponentD_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ majorantExponentD truth x (p+u • h) h)
       (majorantExponentDD truth x (p+t • h) h) t := by
@@ -137,7 +145,7 @@ theorem majorantExponentD_line_deriv {truth : Param} (ht : truth∈fitDomain)
     ring
 
 /-- Actual first derivative of the smooth upper log likelihood. -/
-theorem upperLog_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem upperLog_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ)
     (hk : 0<(p+t • h).1) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ upperLog truth x (p+u • h))
@@ -169,7 +177,7 @@ theorem upperLog_line_deriv {truth : Param} (ht : truth∈fitDomain)
 
 /-- Actual second derivative of the smooth upper log likelihood along
 every physical parameter direction. -/
-theorem majorantScoreD_line_deriv {truth : Param} (ht : truth∈fitDomain)
+theorem majorantScoreD_line_deriv {truth : Param} (ht : truth∈positiveDomain)
     {x : ℝ} (hx : truth.2.1<x) (p h : Param) (t : ℝ)
     (hk : 0<(p+t • h).1) (hs : 0<(p+t • h).2.2) :
     HasDerivAt (fun u : ℝ ↦ majorantScoreD truth x (p+u • h) h)

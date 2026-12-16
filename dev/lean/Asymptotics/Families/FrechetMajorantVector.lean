@@ -11,10 +11,9 @@ set_option linter.style.header false
 
 ## Deviations
 
-The ambient neighborhood allows every positive shape and scale. Only
-the majorant is extended there. The truth still satisfies the fitted
-constraint, and the majorant need not dominate the true criterion
-outside the fitted domain.
+The local extension and its curvature allow every positive shape
+and scale. Domination of all feasible trials is a separate property
+used only on the original fitted domain.
 -/
 
 public section
@@ -42,6 +41,8 @@ theorem vectorDomain_subset_ambient : vectorDomain ⊆ vectorAmbient :=
 theorem vectorAmbient_open : IsOpen vectorAmbient :=
   (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)).inter
     (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 2))
+
+theorem physicalV_positive {p : V} : physicalV p ∈ positiveDomain ↔ p ∈ vectorAmbient := Iff.rfl
 
 theorem physicalV_mem {p : V} : physicalV p ∈ fitDomain ↔ p∈vectorDomain := Iff.rfl
 
@@ -84,7 +85,7 @@ theorem VH_smul (p : V) (x : ℝ) (q h : V) (t : ℝ) :
   · rw [physicalV_smul,majorantHessianD_smul]
   · ring
 
-theorem majorantHessianD_explicit {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx : p.2.1<x)
+theorem majorantHessianD_explicit {p : Param} (hp : p∈positiveDomain) {x : ℝ} (hx : p.2.1<x)
     (q h : Param) :
     majorantGapD p x q h = -h.2.1*(1-(5/2)*(1-(x-q.2.1)/cutoff p x)^(3/2:ℝ)) ∧
     majorantGapDD p x q h = h.2.1^2*((15/4)/(cutoff p x)*(1-(x-q.2.1)/cutoff p x)^(1/2:ℝ)) := by
@@ -92,7 +93,7 @@ theorem majorantHessianD_explicit {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx
     (smoothGap_deriv_hasDerivAt (cutoff_pos hp hx) _).deriv]
   exact ⟨rfl,rfl⟩
 
-theorem measurable_VH {p : V} (hp : p∈vectorDomain) (q h : V) :
+theorem measurable_VH {p : V} (hp : p∈vectorAmbient) (q h : V) :
     Measurable (fun x ↦ VH p x q h) := by
   let P := physicalV p
   let Q := physicalV q
@@ -115,7 +116,7 @@ theorem measurable_VH {p : V} (hp : p∈vectorDomain) (q h : V) :
     funext x
     unfold VH
     split_ifs with hx
-    · obtain ⟨hD,hDD⟩ := majorantHessianD_explicit (physicalV_mem.mpr hp) hx Q H
+    · obtain ⟨hD,hDD⟩ := majorantHessianD_explicit (physicalV_positive.mpr hp) hx Q H
       unfold majorantHessianD majorantExponentDD majorantExponentD majorantExponent
         majorantLogGapDD majorantLogGapD majorantLogGap
       change _=f x
@@ -124,14 +125,14 @@ theorem measurable_VH {p : V} (hp : p∈vectorDomain) (q h : V) :
   rw [he]
   exact hf.ite measurableSet_Ioi measurable_const
 
-theorem VH_continuousOn_ambient {p : V} (hp : p∈vectorDomain) (x : ℝ) :
+theorem VH_continuousOn_ambient {p : V} (hp : p∈vectorAmbient) (x : ℝ) :
     ContinuousOn (fun v : V × V ↦ VH p x v.1 v.2)
       (vectorAmbient ×ˢ (univ : Set V)) := by
   by_cases hx : p 1<x
   · intro v hv
     let P := physicalV p
     let c := cutoff P x
-    have hc : 0<c := cutoff_pos (physicalV_mem.mpr hp) hx
+    have hc : 0<c := cutoff_pos (physicalV_positive.mpr hp) hx
     have hshape : 0<v.1 0 := hv.1.1
     have hscale : 0<v.1 2 := hv.1.2
     have hgap : 0<majorantGap P x (physicalV v.1) := smoothGap_pos hc _
@@ -166,7 +167,7 @@ theorem VH_continuousOn_ambient {p : V} (hp : p∈vectorDomain) (x : ℝ) :
       funext w
       unfold VH
       rw [ite_eq_left hx]
-      obtain ⟨hd,hdd⟩ := majorantHessianD_explicit (physicalV_mem.mpr hp) hx
+      obtain ⟨hd,hdd⟩ := majorantHessianD_explicit (physicalV_positive.mpr hp) hx
         (physicalV w.1) (physicalV w.2)
       unfold majorantHessianD majorantExponentDD majorantExponentD majorantExponent
         majorantLogGapDD majorantLogGapD majorantLogGap
@@ -180,7 +181,7 @@ theorem VH_continuousOn_ambient {p : V} (hp : p∈vectorDomain) (x : ℝ) :
     rw [he]
     exact continuousOn_const
 
-theorem VH_mean {p : V} (hp : p∈vectorDomain) (h : V) :
+theorem VH_mean {p : V} (hp : p∈vectorAmbient) (h : V) :
     (∫ x,VH p x p h ∂law (physicalV p))=
       -⟪op (information (p 0) (p 2)) h,h⟫_ℝ := by
   have he : (∫ x,VH p x p h ∂law (physicalV p))=
@@ -188,20 +189,20 @@ theorem VH_mean {p : V} (hp : p∈vectorDomain) (h : V) :
     apply integral_congr_ae
     filter_upwards [ae_above_threshold (physicalV p)] with x hx
     exact ite_eq_left hx
-  rw [he,majorant_mean_hessian (physicalV_mem.mpr hp),physicalV_vector]
+  rw [he,majorant_mean_hessian (physicalV_positive.mpr hp),physicalV_vector]
   rfl
 
 /-- A common compact-ball envelope in unit directions, with room for
 the scale inequality needed by the upper comparison. -/
-theorem VH_ambient_envelope {p : V} (hp : p ∈ vectorDomain) :
+theorem VH_ambient_envelope {p : V} (hp : p ∈ vectorAmbient) :
     ∃ ρ>0, Metric.closedBall p ρ ⊆ vectorAmbient ∧
       (∀ q∈Metric.closedBall p ρ, p 2/2≤q 2) ∧
       ∃ E : ℝ→ℝ, Integrable E (law (physicalV p)) ∧
       ∀ᵐ x ∂law (physicalV p), ∀ q∈Metric.closedBall p ρ, ∀ h : V, ‖h‖≤1 →
         ‖VH p x q h‖≤E x := by
-  have hk : 1 ≤ p 0 := hp.1
+  have hk : 0 < p 0 := hp.1
   have hs : 0<p 2 := hp.2
-  let ρ := min (1/2:ℝ) ((p 2/2))
+  let ρ := min (1/2:ℝ) (min (p 0/2) (p 2/2))
   let m := ρ
   let M := max (p 0) (p 2)+1
   have hρ : 0<ρ := lt_min (by norm_num) (by positivity)
@@ -218,15 +219,15 @@ theorem VH_ambient_envelope {p : V} (hp : p ∈ vectorDomain) :
     have h0 := abs_le.mp (hb 0)
     have h1 := abs_le.mp (hb 1)
     have h2 := abs_le.mp (hb 2)
-    have hr2 : ρ ≤ p 2/2 := min_le_right _ _
+    have hr2 : ρ ≤ p 2/2 := (min_le_right _ _).trans (min_le_right _ _)
     have hr1 : ρ≤1/2 := min_le_left _ _
-    have hm0 : m ≤ 1/2 := min_le_left _ _
-    have hm2 : m≤p 2/2 := min_le_right _ _
+    have hm0 : m ≤ p 0/2 := (min_le_right _ _).trans (min_le_left _ _)
+    have hm2 : m≤p 2/2 := hr2
     have hM0 : p 0+1≤M := add_le_add_left (le_max_left _ _) 1
     have hM2 : p 2+1≤M := add_le_add_left (le_max_right _ _) 1
     refine ⟨⟨by linarith [h0.1],by linarith [h2.1]⟩,by linarith [h2.1],(hb 1).trans (by linarith),
       by linarith [h0.1],by linarith [h0.2],by linarith [h2.1],by linarith [h2.2]⟩
-  obtain ⟨E,hi,hE⟩ := majorantHessian_envelope (physicalV_mem.mpr hp) hm hM zero_le_one
+  obtain ⟨E,hi,hE⟩ := majorantHessian_envelope (physicalV_positive.mpr hp) hm hM zero_le_one
   refine ⟨ρ,hρ,fun q hq ↦ (hbox q hq).1,fun q hq ↦ (hbox q hq).2.1,E,hi,?_⟩
   filter_upwards [hE,ae_above_threshold (physicalV p)] with x hx hx'
   intro q hq h hh
@@ -237,7 +238,7 @@ theorem VH_ambient_envelope {p : V} (hp : p ∈ vectorDomain) :
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem vector_curvature_ambient {p : V} (hp : p ∈ vectorDomain)
+theorem vector_curvature_ambient {p : V} (hp : p ∈ vectorAmbient)
     (s : IIDSample P (law (physicalV p))) {ε : ℝ} (hε : 0<ε) :
     ∃ r>0, Metric.closedBall p r ⊆ vectorAmbient ∧
       (∀ q∈Metric.closedBall p r, p 2/2≤q 2) ∧
@@ -245,7 +246,7 @@ theorem vector_curvature_ambient {p : V} (hp : p ∈ vectorDomain)
       ∀ n w, w∈G n → 0<n ∧ ∀ q∈Metric.closedBall p r, ∀ h : V,
         |empiricalMean s (fun k ↦ VH p k q h) n w +
           ⟪op (information (p 0) (p 2)) h,h⟫_ℝ| ≤ ε*‖h‖^2 := by
-  let := law_probability (physicalV_mem.mpr hp)
+  let := law_probability_pos (physicalV_positive.mpr hp)
   obtain ⟨ρ,hρ,hKD,hscale,E,hi,hbound⟩ := VH_ambient_envelope hp
   let K := Metric.closedBall p ρ
   let S := K ×ˢ Metric.closedBall (0:V) 1
@@ -357,7 +358,7 @@ theorem vector_curvature_ambient {p : V} (hp : p ∈ vectorDomain)
 theorem VH_continuousOn {p : V} (hp : p∈vectorDomain) (x : ℝ) :
     ContinuousOn (fun v : V × V ↦ VH p x v.1 v.2)
       (vectorInterior ×ˢ (univ : Set V)) :=
-  (VH_continuousOn_ambient hp x).mono
+  (VH_continuousOn_ambient (vectorDomain_subset_ambient hp) x).mono
     (fun _ h ↦ ⟨vectorDomain_subset_ambient (vectorInterior_subset h.1), h.2⟩)
 
 private theorem shrink_interior {p : V} (hp : p ∈ vectorInterior) {r : ℝ} (hr : 0 < r) :
@@ -374,7 +375,8 @@ theorem VH_local_envelope {p : V} (hp : p∈vectorInterior) :
       ∃ E : ℝ→ℝ, Integrable E (law (physicalV p)) ∧
       ∀ᵐ x ∂law (physicalV p), ∀ q∈Metric.closedBall p ρ, ∀ h : V, ‖h‖≤1 →
         ‖VH p x q h‖≤E x := by
-  obtain ⟨r, hr, _, hscale, E, hi, hb⟩ := VH_ambient_envelope (vectorInterior_subset hp)
+  obtain ⟨r, hr, _, hscale, E, hi, hb⟩ :=
+    VH_ambient_envelope (vectorDomain_subset_ambient (vectorInterior_subset hp))
   obtain ⟨δ, hδ, hsub, hle⟩ := shrink_interior hp hr
   exact ⟨δ, hδ, hsub, fun q hq ↦ hscale q (hle hq), E, hi,
     hb.mono fun _ hx q hq ↦ hx q (hle hq)⟩
@@ -388,7 +390,7 @@ theorem vector_curvature_lln {p : V} (hp : p ∈ vectorInterior)
         |empiricalMean s (fun k ↦ VH p k q h) n w +
           ⟪op (information (p 0) (p 2)) h,h⟫_ℝ| ≤ ε*‖h‖^2 := by
   obtain ⟨r, hr, _, hscale, G, hG, hb⟩ :=
-    vector_curvature_ambient (vectorInterior_subset hp) s hε
+    vector_curvature_ambient (vectorDomain_subset_ambient (vectorInterior_subset hp)) s hε
   obtain ⟨δ, hδ, hsub, hle⟩ := shrink_interior hp hr
   exact ⟨δ, hδ, hsub, fun q hq ↦ hscale q (hle hq), G, hG,
     fun n w hw ↦ ⟨(hb n w hw).1, fun q hq ↦ (hb n w hw).2 q (hle hq)⟩⟩

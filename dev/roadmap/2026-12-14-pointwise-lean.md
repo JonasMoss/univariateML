@@ -23,10 +23,10 @@ also give two previously written GB2 rows. All 122 remaining local labels
 refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
-**Current audit, 15 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 16 direct results, 12 requiring combinations of existing results,
-four estimator mismatches and 14 extensions. Of 842 law rows, 720 now
-point directly to Lean-labelled evidence, 30 retain separate global
+**Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
+include 19 direct results, 12 requiring combinations of existing results,
+four estimator mismatches and 11 extensions. Of 842 law rows, 723 now
+point directly to Lean-labelled evidence, 27 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -39,10 +39,16 @@ covers the same decision at shape one in two Fréchet and three GEV
 fits. The two analogous Tukey rows still need a bound argument and
 a wider range of regular truths.
 
-**Next shared question.** Can we prove the global gap and curvature
-for an arbitrary fixed positive Fréchet shape? This would address two
-held-shape Fréchet rows and, through the positive GEV coordinate map,
-the regular GEV row with shape held at or above one.
+**Held positive shape, 16 December.** [The window proof](../research/asymptotics-coverage/pointwise-tools.md#fixed-positive-shape)
+covers both Fréchet fits with threshold free at every held positive
+shape and the corresponding GEV location-scale plane. A deterministic
+profile comparison turns any feasible local maximum into the unique
+global maximum. This avoids extending the exterior gap to shapes below one.
+
+**Next shared question.** Can a common theorem transfer exact fits
+and their joint limits through an inclusive endpoint likelihood?
+[Eight assembly rows](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-27)
+involve Pareto or beta contact.
 
 ## What the counts say
 

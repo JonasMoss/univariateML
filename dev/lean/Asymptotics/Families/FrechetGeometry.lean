@@ -8,7 +8,14 @@ import Asymptotics.Endpoint.GEVConfine
 
 set_option linter.style.header false
 
-/-! # All-free Fréchet domain and GEV chart -/
+/-!
+# Fréchet domains and GEV coordinates
+
+## Deviations
+
+The density identity extends to every positive shape and scale.
+The all-free fitting domain still requires shape at least one.
+-/
 
 public section
 
@@ -21,6 +28,12 @@ namespace Asymptotics.Frechet
 abbrev Param := ℝ × ℝ × ℝ
 
 @[expose] def fitDomain : Set Param := {p | 1 ≤ p.1 ∧ 0 < p.2.2}
+
+/-- The physical model includes shapes below the free-shape fitting bound. -/
+@[expose] def positiveDomain : Set Param := {p | 0 < p.1 ∧ 0 < p.2.2}
+
+theorem fitDomain_positive : fitDomain ⊆ positiveDomain :=
+  fun _ hp ↦ ⟨zero_lt_one.trans_le hp.1, hp.2⟩
 
 /-- Positive-shape GEV coordinates: location, scale, shape. -/
 @[expose] noncomputable def toGEV (p : Param) : Param :=
@@ -171,19 +184,21 @@ theorem gev_logLik_eq {n : ℕ} (x : Fin n → ℝ) {p : Param} (hp : p ∈ fitD
   · congr 1
     field_simp
 
-/-- The all-free log likelihood is exactly the positive-shape GEV extended
-log likelihood, with reflected observations as used in the endpoint library.
-This includes support violations. -/
-theorem extended_logDensity_eq_gev {p : Param} (hp : p ∈ fitDomain) (x : ℝ) :
+/-- At held shape the GEV reporting identity extends to every positive
+Fréchet shape, including k < 1 where the GEV shape exceeds one. -/
+theorem extended_logDensity_eq_gev_positive {p : Param} (hp : p ∈ positiveDomain) (x : ℝ) :
     logDensity x p = Endpoint.GEV.logDensity (-x) (toGEV p) := by
-  have hk : 0 < p.1 := zero_lt_one.trans_le hp.1
+  have hk : 0 < p.1 := hp.1
   have hs := hp.2
-  have hq := toGEV_mem hp
-  have hxi : (toGEV p).2.2 ≠ 0 := hq.2.1.ne'
-  have hxi' : (toGEV p).2.2 ≠ -1 := by linarith [hq.2.1]
+  have hxi : (toGEV p).2.2 ≠ 0 := inv_ne_zero hk.ne'
+  have hxi' : (toGEV p).2.2 ≠ -1 := by
+    change p.1⁻¹ ≠ -1
+    linarith [inv_pos.mpr hk]
   let b := (x-p.2.1)/p.2.2
   have harg : 1+(toGEV p).2.2*((-(-x)-(toGEV p).1)/(toGEV p).2.1) = b := by
-    simpa [UnivariateML.GEV.supportArg,b] using supportArg_eq hp x
+    dsimp [toGEV,b]
+    field_simp [hk.ne', hs.ne']
+    ring
   have hd : Endpoint.GEV.density (-x) (toGEV p) =
       if 0 < b then b^(-1-p.1)*Real.exp (-b^(-p.1))/(p.2.2/p.1) else 0 := by
     unfold Endpoint.GEV.density
@@ -208,7 +223,13 @@ theorem extended_logDensity_eq_gev {p : Param} (hp : p ∈ fitDomain) (x : ℝ) 
   · have hb : ¬ 0 < b := by
       dsimp [b]
       exact not_lt.mpr (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (le_of_not_gt hx)) hs.le)
-    rw [logDensity,ite_eq_right hx,Endpoint.GEV.logDensity,hd,ite_eq_right hb,ite_eq_right (by norm_num : ¬ (0:ℝ)<0)]
+    rw [logDensity, ite_eq_right hx, Endpoint.GEV.logDensity, hd, ite_eq_right hb,
+      ite_eq_right (by norm_num : ¬ (0 : ℝ) < 0)]
+
+/-- Specialization to the all-free domain, including support violations. -/
+theorem extended_logDensity_eq_gev {p : Param} (hp : p ∈ fitDomain) (x : ℝ) :
+    logDensity x p = Endpoint.GEV.logDensity (-x) (toGEV p) :=
+  extended_logDensity_eq_gev_positive (fitDomain_positive hp) x
 
 /-- The shifted inverse Weibull law is the actual Fréchet density against
 Lebesgue measure, written using the GEV density in reflected data. -/

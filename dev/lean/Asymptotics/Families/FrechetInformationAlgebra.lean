@@ -5,6 +5,14 @@ import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false
 
+/-!
+# Fréchet information in standardized coordinates
+
+## Deviations
+
+The identities use a positive true shape and physical scale.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -88,7 +96,8 @@ theorem projectedS_eq_score {k s : ℝ} (hk : 0<k) (hs : 0<s) (h : Param) (z : �
 
 /-- The upper extension agrees with the original strict-support log gap
 to second order at the truth. -/
-theorem truth_majorant_gap_derivatives {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx : p.2.1<x) (h : Param) :
+theorem truth_majorant_gap_derivatives {p : Param} (hp : p ∈ positiveDomain)
+    {x : ℝ} (hx : p.2.1 < x) (h : Param) :
     majorantGap p x p=x-p.2.1 ∧ majorantGapD p x p h= -h.2.1 ∧
       majorantGapDD p x p h=0 := by
   let y := x-p.2.1
@@ -109,7 +118,8 @@ theorem truth_majorant_gap_derivatives {p : Param} (hp : p∈fitDomain) {x : ℝ
     ring
 
 /-- The integration-by-parts algebra for the actual truth Hessian. -/
-theorem truth_hessian_transport {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx : p.2.1<x) (h : Param) :
+theorem truth_hessian_transport {p : Param} (hp : p ∈ positiveDomain)
+    {x : ℝ} (hx : p.2.1 < x) (h : Param) :
     let z := standardize p.1 p.2.1 p.2.2 x
     majorantHessianD p x p h =
       velocityPZ p.1 p.2.2 h z+(Real.exp (-z)-1)*velocityP p.1 p.2.2 h z+
@@ -119,7 +129,7 @@ theorem truth_hessian_transport {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx :
   let k := p.1
   let s := p.2.2
   let z := standardize k p.2.1 s x
-  have hk : 0<k := zero_lt_one.trans_le hp.1
+  have hk : 0<k := hp.1
   have hs : 0<s := hp.2
   have hy : 0<y := sub_pos.mpr hx
   obtain ⟨hg,hD,hDD⟩ := truth_majorant_gap_derivatives hp hx h
@@ -160,13 +170,14 @@ theorem truth_hessian_transport {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx :
   field_simp [hk.ne',hs.ne',hy.ne']
   ring
 
-theorem truth_majorant_score {p : Param} (hp : p∈fitDomain) {x : ℝ} (hx : p.2.1<x) (h : Param) :
+theorem truth_majorant_score {p : Param} (hp : p ∈ positiveDomain)
+    {x : ℝ} (hx : p.2.1 < x) (h : Param) :
     majorantScoreD p x p h=projectedS p.1 p.2.2 h (standardize p.1 p.2.1 p.2.2 x) := by
   let y := x-p.2.1
   let k := p.1
   let s := p.2.2
   let z := standardize k p.2.1 s x
-  have hk : 0<k := zero_lt_one.trans_le hp.1
+  have hk : 0<k := hp.1
   have hs : 0<s := hp.2
   have hy : 0<y := sub_pos.mpr hx
   obtain ⟨hg,hD,hDD⟩ := truth_majorant_gap_derivatives hp hx h

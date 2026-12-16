@@ -5,6 +5,14 @@ public import Asymptotics.Families.FrechetMajorantMoments
 
 set_option linter.style.header false
 
+/-!
+# Integrable bounds for the Fréchet Hessian
+
+## Deviations
+
+The envelope uses a compact parameter box separated from zero shape and scale.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory Real
@@ -17,9 +25,9 @@ distances to the rapidly vanishing lower edge. -/
 @[expose] noncomputable def majorantWeight (truth : Param) (x : ℝ) : ℝ :=
   1+|standardize truth.1 truth.2.1 truth.2.2 x|+(cutoff truth x)⁻¹
 
-theorem majorantWeight_integrable_pow {truth : Param} (ht : truth∈fitDomain) (N : ℕ) :
+theorem majorantWeight_integrable_pow {truth : Param} (ht : truth∈positiveDomain) (N : ℕ) :
     Integrable (fun x ↦ majorantWeight truth x^N) (law truth) := by
-  let := law_probability ht
+  let := law_probability_pos ht
   have h1 := cutoff_inverse_weight_integrable ht N 0
   have h2 := cutoff_inverse_weight_integrable ht 0 N
   have h1' : Integrable (fun x ↦ |standardize truth.1 truth.2.1 truth.2.2 x|^N) (law truth) := by
@@ -67,7 +75,7 @@ theorem abs_log_le_ratio {a : ℝ} (ha : 0<a) : |Real.log a|≤a+a⁻¹ := by
 
 /-- Uniform bounds on the ratio between the clipped gap at a competitor
 and the unmodified true gap, including competitors outside support. -/
-theorem gap_ratio_bounds {truth p : Param} (ht : truth∈fitDomain) {x R : ℝ}
+theorem gap_ratio_bounds {truth p : Param} (ht : truth∈positiveDomain) {x R : ℝ}
     (hx : truth.2.1<x) (hR : 0≤R) (hnear : |p.2.1-truth.2.1|≤R) :
     let h := cutoff truth x
     let y := x-truth.2.1
@@ -122,12 +130,12 @@ theorem gap_ratio_bounds {truth p : Param} (ht : truth∈fitDomain) {x R : ℝ}
 
 /-- Log-gap size on a compact physical parameter box has an integrable
 polynomial envelope in the common majorant weight. -/
-theorem majorantLogGap_bound {truth : Param} (ht : truth∈fitDomain)
+theorem majorantLogGap_bound {truth : Param} (ht : truth∈positiveDomain)
     {m M R : ℝ} (hm : 0<m) (hM : m≤M) (hR : 0≤R) :
     ∃ C>0, ∀ {x : ℝ}, truth.2.1<x → ∀ p : Param, |p.2.1-truth.2.1|≤R →
       m≤p.2.2 → p.2.2≤M →
       |majorantLogGap truth x p|≤C*(majorantWeight truth x)^3 := by
-  have hk : 0<truth.1 := zero_lt_one.trans_le ht.1
+  have hk : 0<truth.1 := ht.1
   have hs := ht.2
   have hM0 : 0<M := hm.trans_le hM
   let C := truth.1⁻¹+(1+R/2+(1/2)*(1+R)^3)+(2+16*R)+truth.2.2/m+M/truth.2.2
@@ -201,7 +209,7 @@ theorem majorantLogGap_bound {truth : Param} (ht : truth∈fitDomain)
 
 /-- First and second log-gap derivatives have polynomial envelopes on
 a compact scale and threshold box, in unit physical parameter directions. -/
-theorem majorantLogGap_derivative_bounds {truth : Param} (ht : truth∈fitDomain)
+theorem majorantLogGap_derivative_bounds {truth : Param} (ht : truth∈positiveDomain)
     {m R : ℝ} (hm : 0<m) (hR : 0≤R) :
     ∃ C>0, ∀ {x : ℝ}, truth.2.1<x → ∀ p v : Param, |p.2.1-truth.2.1|≤R →
       m≤p.2.2 → |v.2.1|≤1 → |v.2.2|≤1 →
@@ -302,7 +310,7 @@ theorem majorantLogGap_derivative_bounds {truth : Param} (ht : truth∈fitDomain
           mul_le_mul_of_nonneg_left hT6 (sq_nonneg (m⁻¹))]
       _ ≤ _ := mul_le_mul_of_nonneg_right hC' (pow_nonneg hT0 _)
 
-theorem majorantExponent_bound {truth : Param} (ht : truth∈fitDomain)
+theorem majorantExponent_bound {truth : Param} (ht : truth∈positiveDomain)
     {m M : ℝ} (hm : 0<m) (hM : m≤M) :
     ∃ C>0, ∃ N : ℕ, ∀ {x : ℝ}, truth.2.1<x → ∀ p : Param,
       m≤p.1 → p.1≤M → m≤p.2.2 → p.2.2≤M →
@@ -352,7 +360,7 @@ theorem majorantExponent_bound {truth : Param} (ht : truth∈fitDomain)
 /-- The complete directional Hessian of the smooth Fréchet majorant has
 a common integrable envelope on every compact shape/scale box and
 bounded threshold neighborhood. -/
-theorem majorantHessian_envelope {truth : Param} (ht : truth∈fitDomain)
+theorem majorantHessian_envelope {truth : Param} (ht : truth∈positiveDomain)
     {m M R : ℝ} (hm : 0<m) (hM : m≤M) (hR : 0≤R) :
     ∃ E : ℝ→ℝ, Integrable E (law truth) ∧
       ∀ᵐ x ∂law truth, ∀ p v : Param, |p.2.1-truth.2.1|≤R →

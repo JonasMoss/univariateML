@@ -112,11 +112,11 @@ def classify(x):
     if f == "gev" and p.startswith("interior"):
         if "xi" in free:
             return "law", "", "Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1."
-        return "law", "gev.md", "See gev.md at held xi=1 and for larger held shapes."
+        return "law", "", "Gaussian for every held xi > -1/2, including xi >= 1."
     if f == "frechet" and "mu" in free and p == "interior":
         if "lambda" in free:
             return "law", "", "Gaussian for lambda>1. Joint projection and exact lower-bound selection at lambda=1."
-        return "law", "frechet.md", "See the extension for held shapes below one."
+        return "law", "", "Gaussian at every held lambda > 0, including lambda < 1."
     if f == "st" and "nu" in free and p == "interior":
         return "law", "", "Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1."
     if f == "bnbinom" and p == "pois [atlas limit 3]":

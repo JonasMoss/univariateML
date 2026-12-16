@@ -6,6 +6,14 @@ import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 set_option linter.style.header false
 
+/-!
+# Fréchet tail and threshold moments
+
+## Deviations
+
+Integrability is pointwise in the positive shape and scale.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
@@ -43,10 +51,10 @@ theorem reported_weight_integrable {k μ s : ℝ} (hk : 0 < k) (hs : 0 < s)
 
 /-- Every inverse power of the cutoff used by the majorant is integrable,
 even jointly with any integer power of the standardized log gap. -/
-theorem cutoff_inverse_weight_integrable {p : Param} (hp : p ∈ fitDomain)
+theorem cutoff_inverse_weight_integrable {p : Param} (hp : p ∈ positiveDomain)
     (j m : ℕ) :
     Integrable (fun x ↦ |standardize p.1 p.2.1 p.2.2 x|^j * (cutoff p x)⁻¹^m) (law p) := by
-  have hk : 0 < p.1 := zero_lt_one.trans_le hp.1
+  have hk : 0 < p.1 := hp.1
   have hs : 0 < p.2.2 := hp.2
   let W := fun x ↦ |standardize p.1 p.2.1 p.2.2 x|^j
   let r : ℝ := (m:ℝ)/p.1
@@ -86,12 +94,12 @@ theorem cutoff_inverse_weight_integrable {p : Param} (hp : p ∈ fitDomain)
 
 /-- Uniform integrable first and second gap-derivative envelopes on a
 fixed threshold neighborhood. These do not deteriorate with sample size. -/
-theorem gap_derivative_envelopes {p : Param} (hp : p ∈ fitDomain) {R : ℝ} (hR : 0 ≤ R) :
+theorem gap_derivative_envelopes {p : Param} (hp : p ∈ positiveDomain) {R : ℝ} (hR : 0 ≤ R) :
     ∃ E F : ℝ → ℝ, Integrable E (law p) ∧ Integrable F (law p) ∧
       ∀ᵐ x ∂law p, ∀ μ : ℝ, μ ≤ p.2.1+R →
         |deriv (smoothGap (cutoff p x)) (x-μ)| ≤ E x ∧
         |deriv (deriv (smoothGap (cutoff p x))) (x-μ)| ≤ F x := by
-  let := law_probability hp
+  let := law_probability_pos hp
   let E (x : ℝ) := 1+(5/2)*(1+R/(cutoff p x))^2
   let F (x : ℝ) := (15/4)/(cutoff p x)*(1+R/(cutoff p x))
   have h1 : Integrable (fun x ↦ (cutoff p x)⁻¹) (law p) := by

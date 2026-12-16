@@ -28,7 +28,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- Uniform relative quadratic expansion from the verified directional
 curvature LLN. It is a second-order segment argument; no third derivative
 or nonconcavity assumption is needed. -/
-theorem vector_relative_ambient {p : V} (hp : p ∈ vectorDomain)
+theorem vector_relative_ambient {p : V} (hp : p ∈ vectorAmbient)
     (s : IIDSample P (law (physicalV p))) {r ε : ℝ} (hr : 0<r) (hε : 0≤ε)
     (hsub : Metric.closedBall p r ⊆ vectorAmbient)
     {n : ℕ} (hn : 0<n) (w : Ω)
@@ -57,7 +57,7 @@ theorem vector_relative_ambient {p : V} (hp : p ∈ vectorDomain)
         HasDerivAt (fun u : ℝ ↦ VUpper p (s.obs i w) (p+u • h))
           (majorantScoreD (physicalV p) (s.obs i w) (physicalV (p+t • h)) (physicalV h)) t := by
       have hp' := hsub (htmem t ht)
-      exact upperLog_line_deriv (physicalV_mem.mpr hp) (hobs i hi)
+      exact upperLog_line_deriv (physicalV_positive.mpr hp) (hobs i hi)
         (physicalV p) (physicalV h) t hp'.1 hp'.2
     exact (HasDerivAt.fun_sum hD).const_mul (n:ℝ)⁻¹
   have hg (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : HasDerivAt g (H t) t := by
@@ -67,7 +67,7 @@ theorem vector_relative_ambient {p : V} (hp : p ∈ vectorDomain)
           (VH p (s.obs i w) (p+t • h) h) t := by
       rw [VH,ite_eq_left (hobs i hi)]
       have hp' := hsub (htmem t ht)
-      exact majorantScoreD_line_deriv (physicalV_mem.mpr hp) (hobs i hi)
+      exact majorantScoreD_line_deriv (physicalV_positive.mpr hp) (hobs i hi)
         (physicalV p) (physicalV h) t hp'.1 hp'.2
     exact (HasDerivAt.fun_sum hD).const_mul (n:ℝ)⁻¹
   have hb (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : |H t-c|≤ε*‖h‖^2 := by
@@ -84,10 +84,10 @@ theorem vector_relative_ambient {p : V} (hp : p ∈ vectorDomain)
     congr 1
     apply Finset.sum_congr rfl
     intro i hi
-    rw [truth_majorant_score (physicalV_mem.mpr hp) (hobs i hi)]
+    rw [truth_majorant_score (physicalV_positive.mpr hp) (hobs i hi)]
     change projectedS (p 0) (p 2) (physicalV h) (standardize (p 0) (p 1) (p 2) (s.obs i w)) = _
     rw [
-      projectedS_eq_score (zero_lt_one.trans_le hp.1) hp.2,physicalV_vector]
+      projectedS_eq_score (hp.1) hp.2,physicalV_vector]
     rfl
   rw [hf1,hf0,hg0] at hrem
   have hnR : 0<(n:ℝ) := Nat.cast_pos.mpr hn
@@ -129,7 +129,7 @@ theorem vector_relative_expansion {p : V} (hp : p∈vectorInterior)
     let u := normalizedScore s (reportedScore (p 0) (p 1) (p 2)) n w
     |(sampleLogLikelihood s (VUpper p) n w p-sampleLogLikelihood s (VUpper p) n w θ)-
       (⟪op (information (p 0) (p 2)) a,a⟫_ℝ/2-⟪u,a⟫_ℝ)|≤ε*‖a‖^2 :=
-  vector_relative_ambient (vectorInterior_subset hp) s hr hε
+  vector_relative_ambient (vectorDomain_subset_ambient (vectorInterior_subset hp)) s hr hε
     (hsub.trans (vectorInterior_subset.trans vectorDomain_subset_ambient))
     hn w hobs hcurv θ hθ
 
