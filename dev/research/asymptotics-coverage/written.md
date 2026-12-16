@@ -12,7 +12,10 @@ each row one primary proof route so that the counts add up.
 two-piece Student rows, three now have a [global Lean proof](#global-fit-with-shape-held)
 with shape held. The 12 SGED and seven Student rows still here require
 moment constraints or free shape. The [free-shape likelihood](#joint-likelihood-with-shape-free)
-now has a joint limit on compact windows. The same Poisson optimization applies
+has a joint limit on compact windows. [Global localization](#global-rates-with-free-shape)
+now justifies restricting competitive fits to such windows in the scaled
+coordinates, with a separate comparison for very small widths.
+The same Poisson optimization applies
 apart from the half-Laplace exception below. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
@@ -29,7 +32,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 19 | SGED and two-piece Student. Localize the free-shape fit, transfer the joint likelihood limit to the optimizer, and handle shape bounds and moment holds. |
+| `thin-side` | 19 | SGED and two-piece Student. Transfer the joint likelihood limit to the localized optimizer and handle shape bounds and moment holds. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -517,14 +520,54 @@ for $v/2\le u\le2v$. For the comparison the shape normalizer
 This argument requires the same-scale, same-shape hard competitor
 to be available.
 
+### Global rates with free shape
+
+[power_shape_localized and student_shape_localized](../../lean/Asymptotics/Families/EdgeShapeFamilies.lean)
+cover a finite true shape $v\ge 1$ for GED or $v\ge 2$ for Student,
+with the same lower bound on fitted shapes. Write $d$ for the join,
+$a,b$ for thin and broad widths and $u$ for trial shape. For every
+open neighborhood of $(0,0,1,1/v)$ there is a $\gamma>0$ such that,
+with probability tending to one, **every** trial outside it in
+$(d,a,b,1/u)$ loses more than $n\gamma$ in log likelihood against truth.
+The comparison uses positive density at every observation. Zero
+likelihood already loses. Either width may vanish on its own.
+
+The [tail bound](../../lean/Asymptotics/Families/EdgeShapeConfine.lean)
+first confines the join and log total width. The remaining chart includes
+the limiting [uniform](../../lean/Asymptotics/Families/EdgeShapePower.lean)
+and [Gaussian](../../lean/Asymptotics/Families/EdgeShapeStudent.lean) kernels.
+[Normalization](../../lean/Asymptotics/Families/EdgeShapeMass.lean)
+and [identification](../../lean/Asymptotics/Families/EdgeShapeIdent.lean)
+give a strict expected gap for the half mixture with truth. The
+[compact exclusion theorem](../../lean/Asymptotics/Confine/Joint.lean)
+derives measurable local suprema from joint upper semicontinuity.
+[ShapeKernel.localize](../../lean/Asymptotics/Families/EdgeShapeWald.lean)
+then transfers the gap to the original likelihood.
+
+For any almost everywhere measurable sequence of admissible finite-shape
+fits with $b>0$ that match or beat truth with probability tending to one,
+[power_free_rate and student_free_rate](../../lean/Asymptotics/Families/EdgeShapeFamilies.lean)
+give joint tightness of
+
+$$
+  \left(n c d,\ n a,\ \sqrt n\log b,\ \sqrt n(u-v)\right).
+$$
+
+Here $c$ is the true peak. The [rate proof](../../lean/Asymptotics/Families/EdgeFreeRate.lean)
+combines the sample count margin with positive definiteness of the joint
+score covariance. The result applies to the inclusive hard branch too.
+It assumes neither a consistent starting value nor uniqueness.
+It does require comparison with truth, which must be checked separately
+if a fitting constraint excludes truth.
+
 ### Next proof
 
-Localize the unrestricted free-shape maximizers at the mixed rates
-before transferring the compact-window result. This needs control of
-distant shapes, including escape to the uniform or normal limit, and a
-joint score bound inside the consistent neighborhood. At a shape bound,
-the exact selection indicator also needs a one-sided comparison. Moment
-holds require a constrained scale chart and may change the hard competitor.
+Transfer the compact likelihood limit to exact global maximizers with
+both moments free. Start at interior shape, where both branches optimize
+the same unrestricted Gaussian quadratic. At the lower shape bound the
+regular optimization is one-sided and exact shape selection needs an
+additional argument. Moment holds require a constrained scale chart and
+may change the hard competitor.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -535,10 +578,11 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-five targeted Lean builds below passed. The audits covered 214 theorem
+six targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
-following 19, 301 in the next 39 and 151 in the 22 modules changed in
-the final build. The final build also rechecked the held-shape family
+following 19, 301 in the next 39, 151 in the 22 modules changed in
+the fifth build and 133 in the 15 modules in the sixth build. The
+fifth build also rechecked the held-shape family
 theorems after factoring out the common sample event. The audits found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
@@ -697,4 +741,23 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeJointApprox \
   Asymptotics.Families.EdgeSelection \
   Asymptotics.Families.EdgeFitFamilies
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.Joint \
+  Asymptotics.Families.EdgeFreeRate \
+  Asymptotics.Families.EdgeShapeConfine \
+  Asymptotics.Families.EdgeShapeConsistent \
+  Asymptotics.Families.EdgeShapeFamilies \
+  Asymptotics.Families.EdgeShapeGain \
+  Asymptotics.Families.EdgeShapeIdent \
+  Asymptotics.Families.EdgeShapeKernel \
+  Asymptotics.Families.EdgeShapeMass \
+  Asymptotics.Families.EdgeShapeMix \
+  Asymptotics.Families.EdgeShapePeak \
+  Asymptotics.Families.EdgeShapePower \
+  Asymptotics.Families.EdgeShapeStudent \
+  Asymptotics.Families.EdgeShapeUsc \
+  Asymptotics.Families.EdgeShapeWald
 ```

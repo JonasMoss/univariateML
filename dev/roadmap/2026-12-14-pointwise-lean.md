@@ -41,8 +41,10 @@ shape. Lean verifies the [derivative bounds and information identity](../researc
 for both families. The [joint likelihood limit](../research/asymptotics-coverage/written.md#joint-likelihood-with-shape-free)
 now includes both branches, with one Gaussian vector for log scale
 and shape. The exact width comparison is uniform over nearby shapes.
-Next prove global localization with free shape. Transfer the maximizing
-coordinates and handle exact selection at shape bounds before imposing
+[Global localization with free shape](../research/asymptotics-coverage/written.md#global-rates-with-free-shape)
+now excludes escape to the uniform and Gaussian limits and gives joint
+tightness for competitive fits. Next transfer the maximizing coordinates
+at interior shape and handle exact selection at shape bounds before imposing
 the moment constraints. Keep the separate second-order half-Laplace
 case with both moments held.
 

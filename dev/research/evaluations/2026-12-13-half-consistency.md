@@ -8,6 +8,15 @@ masks with free skew considered there. At least one of mean, SD and
 shape must also be free. No preliminary assumption on
 the location, the scale or the speed of divergence of skew is needed.
 
+**Lean scope, 16 December.** The [global separation and rate theorems](../asymptotics-coverage/written.md#global-rates-with-free-shape)
+use the oriented coordinates below. For free shape the likelihood
+gap is simultaneous over the closed physical chart, in probability
+at each fixed finite truth. This includes the infinite-shape competitors.
+The mixed rates apply to measurable finite-shape fits competitive with
+truth. The almost sure claim below, approximability under the individual
+moment constraints and the distinction between attainment and escape
+remain separate from this formalization.
+
 ## Physical coordinates and holds
 
 After reflection if necessary, translation and fixed rescaling, the
