@@ -24,9 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 31 direct results, four requiring combinations of existing results
-and 11 extensions. Of 842 law rows, 735 now
-point directly to Lean-labelled evidence, 15 retain separate global
+include 35 direct results and 11 extensions. Of 842 law rows, 739 now
+point directly to Lean-labelled evidence, 11 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -55,9 +54,14 @@ resolve the estimator mismatches. Nonstandard beta uses the full power fit.
 For Feller–Pareto, a scalar comparison with the quadratic limit localizes
 the global maximum after restoring the zero excess.
 
-**Next shared question.** What common selection and change-of-units results
-would complete the [four GPD assembly rows](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-15)?
-Separate the uniform boundary case from the fractional range.
+**GPD, 16 December.** [Four fits](../research/asymptotics-coverage/pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
+have conditional fractional limits at arbitrary width. A single uniform
+sample event identifies the four maximizing sets at shape minus one.
+
+**Next shared question.** Can the [unit negative shape argument](../research/asymptotics-coverage/jump.md)
+for the remaining GPD fit also handle the GEV fits? Start with the joint
+maximum gap and projected shape score. Exact contact and the finer
+endpoint offset need more than first-order weak convergence.
 
 ## What the counts say
 

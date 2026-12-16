@@ -465,16 +465,16 @@ gpd,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,
 gpd,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
 gpd,mu+sigma,xi,interior (regular stratum),law,coverage.csv,lean,,
 gpd,mu+sigma,xi,xi=-1/2,law,coverage.csv,lean,,
-gpd,mu+sigma,xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,mu+sigma,xi,xi<-1/2,law,coverage.csv,lean,,Conditional on exact fits for -1<xi<-1/2. At -1 the complete maximizing set is explicit. Below -1 is incompatible.
 gpd,mu+xi,sigma,interior (regular stratum),law,coverage.csv,lean,,
 gpd,mu+xi,sigma,xi=-1/2,law,coverage.csv,lean,,
-gpd,mu+xi,sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gpd,mu+xi,sigma,xi<-1/2,law,coverage.csv,lean,,Conditional on exact fits for -1<xi<-1/2. At -1 the complete maximizing set is explicit. Unbounded below -1.
 gpd,sigma,mu+xi,interior (regular stratum),law,coverage.csv,lean,,
 gpd,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,
-gpd,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible.
+gpd,sigma,mu+xi,xi<-1/2,law,coverage.csv,lean,,Conditional on exact fits for -1<xi<-1/2. At -1 the complete maximizing set is explicit. Below -1 is incompatible.
 gpd,xi,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,
 gpd,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,
-gpd,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1.
+gpd,xi,mu+sigma,xi<-1/2,law,coverage.csv,lean,,Conditional on exact fits for -1<xi<-1/2. At -1 the complete maximizing set is explicit. Unbounded below -1.
 gumbel,all free,mu+sigma,interior,law,coverage.csv,lean,,
 gumbel,mu,sigma,interior,law,coverage.csv,lean,,
 gumbel,sigma,mu,interior,law,coverage.csv,lean,,

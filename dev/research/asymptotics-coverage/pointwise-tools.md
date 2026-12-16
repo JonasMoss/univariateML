@@ -207,6 +207,70 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.NSBetaContact
 ```
 
+### GPD at and above the uniform boundary
+
+The four rows with shape or scale held use two different experiments.
+All statements are pointwise. If shape is free, the fitted branch is
+$\xi\ge-1$. If held below $-1$, the log likelihood is unbounded by
+[the fixed-threshold comparison](../../lean/UnivariateML/Family/GPD.lean)
+or [the free-threshold comparison](../../lean/UnivariateML/Family/LocScaleGPD.lean).
+
+**Fractional range.** For $-1<\xi<-1/2$ put $\alpha=-1/\xi$ and
+$c=\alpha\sigma$. Subtract the true threshold. Every trial threshold
+is now a displacement from that origin. The
+[change of units](../../lean/Asymptotics/Families/GPDFractionalFits.lean)
+divides the data and all length coordinates by $c$, including trial
+thresholds. It preserves feasibility and comparisons on the entire
+fitted domain. In physical units each product gains a factor $c^{-n}$
+and each feasible log likelihood gains $-n\log c$.
+
+Write $E$ for an exponential of rate $\alpha$ and $R$ for the independent
+unit-width Poisson score root. Multiply threshold errors by $n$ and
+other errors by $n^{1/\alpha}$. The reported scale is width divided
+by $\alpha$ when shape is held.
+
+| Free parameters | Limit of scaled errors | Exact global fit hypothesis |
+|---|---|---|
+| $\xi$ | $R/\alpha$ | Product maximum with probability tending to one |
+| $\sigma$ | $cR/\alpha$ | Positive width maximum almost surely at each $n\ge1$ |
+| $\mu,\xi$ | $(cE,R/\alpha)$ | Feasible log likelihood maximum almost surely at each $n\ge1$ |
+| $\mu,\sigma$ | $(cE,cR/\alpha)$ | Threshold and width maximum with probability tending to one |
+
+These laws apply to measurable estimates satisfying the indicated
+hypotheses. The transfer does not construct a measurable selection.
+
+**Uniform truth.** At $\xi=-1$ the [four exact fits](../../lean/Asymptotics/Families/GPDUniformFits.lean)
+use the inclusive log likelihood. On a single event of probability one
+they hold for every $n\ge2$. Let $l$ and $u$ be the sample minimum and
+maximum. With $b=\mu+\sigma$, the pair $n(l-\mu,b-u)$ tends to
+independent exponentials $(E_1,E_2)$ of mean $\sigma$. This time
+multiply all length errors by $n$.
+
+| Free parameters | Complete maximizing set | Limit |
+|---|---|---|
+| $\xi$ | $-1$ | Zero shape error |
+| $\sigma$ | $u-\mu$ | $-E_2$ |
+| $\mu,\xi$ | $[u-\sigma,l]\times\{-1\}$ | Interval endpoints $(-E_2,E_1)$ and zero shape error |
+| $\mu,\sigma$ | $(l,u-l)$ | $(E_1,-E_1-E_2)$ |
+
+The interval is reported through its two ordered endpoints. Picking
+one threshold would require a selection rule. The case with just
+$\mu$ held and both scale and shape free still needs the
+[bound selection argument](jump.md).
+
+The nine targets below include two new modules. The transitive axiom
+audit of their 37 theorem declarations, including private lemmas, found
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GPDFractionalFits Asymptotics.Families.GPDUniformFits \
+  Asymptotics.Families.GPDHeldScaleEdge Asymptotics.Families.GPDHeldScaleCenteredJoint \
+  Asymptotics.Families.GPDHeldShapeJointSupport Asymptotics.Endpoint.GPDHeld \
+  Asymptotics.Threshold.Uniform UnivariateML.Family.LocScaleGPD \
+  UnivariateML.Family.GPD
+```
+
 ### One free endpoint
 
 Six fitting regimes now have global Lean proofs at all three rates.

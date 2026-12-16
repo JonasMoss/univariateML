@@ -1258,6 +1258,8 @@ public import Asymptotics.Families.TwoPieceStudentT2Local
 public import Asymptotics.Families.TwoPieceStudentT2Mean
 public import Asymptotics.Families.GPDHeldScaleEdge
 public import Asymptotics.Families.GPDHeldShapeJointSupport
+public import Asymptotics.Families.GPDUniformFits
+public import Asymptotics.Families.GPDFractionalFits
 public import Asymptotics.Families.TriangHeldModeEndpoints
 public import Asymptotics.Families.TukeyHeldLocationJump
 public import Asymptotics.Families.BetaBinomialFaceRatios

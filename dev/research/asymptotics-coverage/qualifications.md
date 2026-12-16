@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 31 | Six earlier results, five skew Student, four Fréchet, four GEV and twelve inclusive contact fits |
-| `assembly` | 4 | Combine ingredients, transport units or construct the required estimator |
+| `covered` | 35 | Six earlier results, five skew Student, four Fréchet, four GEV, twelve inclusive contact fits and four GPD fits |
+| `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
 | `extension` | 11 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Thirty-one rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **735** point to Lean-labelled evidence, **15**
+Thirty-five rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **739** point to Lean-labelled evidence, **11**
 still use a separate global argument and **92** use written evidence.
-The 735 count includes conditional theorems, identified quotients and
+The 739 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -122,13 +122,14 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   pair uses the exact numerator $n$ in the opposite-shape estimate.
   The second pair retains the zero excess in the nuisance likelihood.
   Both give joint convergence with independent components.
+* [Four GPD fits](pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
+  use the full maximizing sets at uniform truth. Above that boundary
+  the proofs transport conditional Poisson laws to arbitrary widths.
+  The measurable global fit hypotheses differ by row.
 
-## How to tackle the remaining 15
+## How to tackle the remaining 11
 
-The four assembly rows concern [GPD](jump.md) and require combinations
-of uniform extremes, deterministic fit rules and changes of units.
-
-**Other extensions.** The 11 extension rows comprise
+The 11 extension rows comprise
 four [GEV](gev.md), one GPD and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
@@ -142,12 +143,13 @@ when shape can move.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 130 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+46 rows with 139 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
 checks five Fréchet and GEV rows and the [fixed-shape build](pointwise-tools.md#fixed-positive-shape)
 checks three more. The [contact build](pointwise-tools.md#inclusive-contact)
 checks eight Pareto and beta rows. The [full-sample build](pointwise-tools.md#full-sample-at-contact)
-checks the other four. The earlier targeted build below
+checks the other four. The [GPD build](pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
+checks the four GPD transfers and uniform fits. The earlier targeted build below
 checks the edited proofs, the GEV limit and inference dependencies and the principal results cited for
 the first six direct rows.
 For those nine changed modules, the transitive axiom audit of all 233

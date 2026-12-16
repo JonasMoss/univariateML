@@ -52,9 +52,10 @@ Eight additional [inclusive contact results](pointwise-tools.md#inclusive-contac
 cover six Pareto and two nonstandard beta fits.
 The [full-sample proofs](pointwise-tools.md#full-sample-at-contact)
 resolve all four estimator mismatches for nonstandard beta and Feller–Pareto.
-Four combinations of earlier ingredients and 11 domain extensions remain.
-Among the 842 law rows, 735 now point directly to Lean-labelled evidence,
-15 still require a separate global argument and 92 have written evidence. See the
+The [four GPD transfers](pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
+cover arbitrary widths and all maximizers at uniform truth.
+Among the 842 law rows, 739 now point directly to Lean-labelled evidence,
+11 still require a separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 

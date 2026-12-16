@@ -24,6 +24,11 @@ limit theorems now start at sample size two. See the
 [scope audit](../../research/asymptotics-coverage/qualifications.md)
 for the one-observation obstruction and the remaining assumptions.
 
+For GPD with shape or scale held, [GPDFractionalFits](Families/GPDFractionalFits.lean)
+transports exact global fit hypotheses to unit width. [GPDUniformFits](Families/GPDUniformFits.lean)
+identifies four maximizer sets at shape minus one, including both ends
+of the threshold interval. See the [hypotheses and targets](../../research/asymptotics-coverage/pointwise-tools.md#gpd-at-and-above-the-uniform-boundary).
+
 For a smooth likelihood with one active linear constraint,
 [OneBound](Local/OneBound.lean) gives the projected Gaussian fit jointly
 with the exact selection indicator. Use `LocalLikelihood.bound_limit`

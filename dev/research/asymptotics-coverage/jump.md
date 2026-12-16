@@ -162,6 +162,11 @@ This proves the claimed clearance, jointly with the selection event.
 
 ## Remaining GPD masks and exterior shapes
 
+[Lean now covers four GPD fits](pointwise-tools.md#gpd-at-and-above-the-uniform-boundary)
+with shape or scale held. The classification below holds almost surely
+for every sample size from two onward. The joint GPD fit with threshold
+held and both shape and scale free remains a written result at $\xi=-1$.
+
 * With $\sigma$ held, $\xi\ge-1$, every factor is bounded by
   $1/\sigma$. At uniform truth equality holds at $\xi=-1$ with
   every feasible $\mu\in[M-\sigma,\min X_i]$, or at the held true

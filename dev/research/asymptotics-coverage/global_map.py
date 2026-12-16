@@ -111,6 +111,9 @@ def classify(x):
         return "law", "", "Assumes measurable exact maxima almost surely at each n ≥ 2."
     if f in {"gev", "gpd"} and p == "xi<-1/2":
         below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
+        if f == "gpd" and h in {"mu+sigma", "mu+xi", "sigma", "xi"}:
+            return "law", "", ("Conditional on exact fits for -1<xi<-1/2. "
+                               "At -1 the complete maximizing set is explicit. " + below)
         scope = "Map for -1<xi<-1/2. At -1 see jump.md. " + below
         if f == "gev":
             scope += " The Poisson law assumes exact maxima almost surely at each n ≥ 2."
