@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 757 now point directly to
-Lean-labelled evidence and 85 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 760 now point directly to
+Lean-labelled evidence and 82 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 16 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 85 rows into 21 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 82 rows into 21 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -42,10 +42,16 @@ and [the lower bound](../research/asymptotics-coverage/written.md#global-fit-at-
 The limiting Poisson fit is unchanged. At the bound the independent
 Gaussian pair is projected, and each width decision splits equally
 between exact shape contact and an interior shape. Student df two is
-a closure fit. The remaining 15 two-piece half rows impose moment
-constraints. Start with mean and shape held, where the broad scale
-is determined by the join and narrow width. Keep the separate
-second-order half-Laplace case with both moments held.
+a closure fit.
+
+[Holding mean and shape](../research/asymptotics-coverage/written.md#global-fit-with-mean-and-shape-held)
+covers SGED 14 and 15 and SSTD 33. The broad width now fluctuates at
+rate $n$ and is determined by the Poisson winner. The proof includes
+a general theorem on attainment for closed restrictions through truth
+and a transfer for constraints with vanishing root-$n$ log scale.
+Of the 12 remaining half-family rows, try SGED 19 and 20 and SSTD 39
+next. Holding SD and shape gives a quadratic equation for scale.
+Keep the separate second-order half-Laplace case with both moments held.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
@@ -129,7 +135,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 85 written laws include 14 SGED, 12 NIG and 11
+**Next choices.** The 82 written laws include 12 SGED, 12 NIG and 11
 Tukey rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

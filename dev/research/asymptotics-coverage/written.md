@@ -2,15 +2,16 @@
 
 16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 757 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 85 have written evidence.
+Of 842 global law rows, 760 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 82 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**The 15 remaining half-family rows all impose moment constraints.**
-They comprise ten SGED and five two-piece Student rows. Lean covers three
-rows with [shape held](#global-fit-with-shape-held) and four all-free rows
+**The 12 remaining half-family rows all impose moment constraints.**
+They comprise eight SGED and four two-piece Student rows. Lean covers three
+rows with [shape held](#global-fit-with-shape-held), three with
+[mean and shape held](#global-fit-with-mean-and-shape-held) and four all-free rows
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 The same Poisson optimization applies
@@ -30,7 +31,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 15 | SGED and two-piece Student. Restrict the broad scale and shape to satisfy the held moments. Start with mean and shape held. |
+| `thin-side` | 12 | SGED and two-piece Student. Next impose SD and shape together, then allow shape to vary under moment constraints. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -659,15 +660,88 @@ bound for small $t$. When $U_2>0$ the projected shape lies strictly
 above the bound. The [remaining tie](../../lean/Asymptotics/Families/EdgeBoundSign.lean)
 has Gaussian probability zero. These are pointwise limits at fixed truth.
 
+### Global fit with mean and shape held
+
+[power_mean_fit_limit and student_mean_fit_limit](../../lean/Asymptotics/Families/EdgeMomentFamilies.lean)
+cover **SGED 14 and 15 for any held shape $v>0$ and SSTD 33 for held
+df $v>2$**. Use the same oriented units as in the
+[held-shape theorem](#global-fit-with-shape-held). The true broad width
+is one. Write $H$ for the [unit half-law mean](../../lean/Asymptotics/Families/EdgeMomentMean.lean),
+$c$ for the unit density at zero and $D=ncd$, $A=na$ for the scaled
+join and narrow width. The [mean equation](../../lean/Asymptotics/Families/EdgeMomentScale.lean)
+determines the broad width exactly,
+
+$$
+d+H(b-a)=H
+\quad\Longleftrightarrow\quad
+n(b-1)=A-\frac{D}{cH}.
+$$
+
+The [joint estimator law](../../lean/Asymptotics/Families/EdgeMomentReport.lean)
+for every measurable global fit, allowing failure on events of vanishing
+probability, is
+
+$$
+\left(\hat D,\hat A,n(\hat b-1),\mathbf 1_{\{\hat A=0\}},
+  ncX_{(1)},\ell_{\max}-\ell_{\rm true}\right)
+\Rightarrow
+\left(D_*,A_*,A_*-\frac{D_*}{cH},\mathbf 1_{\{A_*=0\}},E_0,F_*\right).
+$$
+
+All the randomness on the right comes from one Poisson process.
+The root-$n$ log scale vanishes, and the gain loses its Gaussian
+contribution. The [common edge marginal](../../lean/Asymptotics/Families/EdgeFitCompare.lean)
+shows that the join, narrow width, exact hard decision and first depth
+have the same joint limit as with only shape held. In particular
+$\Pr(\hat A=0)\to\Pr(A_*=0)$. The comparison is between distributions
+at fixed truth. Conversion to public coefficients and the interpretation
+of finite-skew attainment remain in the [written analysis](../evaluations/2026-12-13-twopiece-half.md#coordinates).
+
+**What extends to other constraints?** [Family.closed_attainment](../../lean/Asymptotics/Families/EdgeMomentExist.lean)
+gives one event of probability tending to one on which every closed
+restriction through truth attains its maximum in the positive broad-width
+chart. For a continuous scale equation the proof gives a measurable
+choice. Physical consistency also excludes the opposite half.
+[MomentFit.full_limit](../../lean/Asymptotics/Families/EdgeMomentLimit.lean)
+applies to a general scale equation through truth if two further
+conditions hold.
+
+1. On every bounded edge window, all edge trials lift to the scale
+   graph with uniformly vanishing root-$n$ log scale. A uniformly
+   bounded $n(b-1)$ suffices. The [closed comparison](../../lean/Asymptotics/Families/EdgeMomentGraph.lean)
+   records one competitor for each join and width. Compactness carries
+   these comparisons to scale coordinate zero in the limiting field.
+2. For every prescribed error probability and bounded window there is
+   a fixed cutoff below which any winning scaled width must be exactly
+   zero, with the join at the first observation, outside that error.
+
+**Why exact contact survives the mean restriction.** At the hard
+competitor $(Y,0)$, where $Y=ncX_{(1)}$, the scale must change too.
+Its displacement from the candidate is bounded by
+$(A+|D-Y|/(cH))/n$. The [empirical log-scale slope](../../lean/Asymptotics/Families/EdgeMomentScore.lean)
+divided by $n$ can be made uniformly small with high probability near
+truth. For $D<Y$, a positive fraction of observations in $[1,2]$
+gives a [linear gain in the join](../../lean/Asymptotics/Families/EdgeMomentJoin.lean)
+that absorbs this cost. For $D>Y$, the [first-observation comparison](../../lean/Asymptotics/Families/EdgeMomentMargin.lean)
+absorbs the extra cost by increasing its slope bound. Both estimates
+remain effective at arbitrarily small positive widths.
+
 ### Next proof
 
-Start with **SGED 14 and 15 and SSTD 33**, which hold mean and shape.
-In the [local coordinates](../evaluations/2026-12-13-twopiece-half.md#1-local-coordinates)
-the mean equation gives $b=1+a-d/H_0$, where $H_0$ is the unit half-law
-mean. On bounded edge windows the change in broad scale is of order
-$1/n$. Show that imposing this equation preserves the Poisson winner,
-including exact zero width. This would give a common route for the other
-moment restrictions where the broad scale is determined by the fit.
+For **SGED 19 and 20 and SSTD 39**, hold SD and shape. With $J$ the
+second raw moment and $g=J-H^2$, [equation (1)](../evaluations/2026-12-13-twopiece-half.md#coordinates)
+gives $g(b-a)^2+Jab=g$. Show that the branch through $b=1$ satisfies
+$n(b-1)=(1-J/(2g))A+o(1)$ uniformly on bounded edge windows. The hard
+competitor now has scale one regardless of its join.
+
+Keep the full closed equation for attainment. With $q=J/g-2$, it reads
+$b^2+qab+a^2=1$. If $q<0$, both roots in $b$ are positive for $a$ just
+above one, since their sum is positive, their product is $a^2-1$ and
+the discriminant is positive at one. Physical consistency can first
+exclude $a$ away from zero. For $0\le a<1$ the roots have opposite
+signs, so the positive branch supplies the local scale graph. This
+leaves a two-point bound on the cost of changing scale for the hard
+comparison.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -678,13 +752,15 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-eight targeted Lean builds below passed. The audits covered 214 theorem
+nine targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
-the fifth build, 133 in the next 15, 94 in the next 14 and 103 in the
-final 18 (including two shared modules rechecked after refactoring). The fifth
-build also rechecked the held-shape family theorems after factoring
-out the common sample event. The audits found only
+the fifth build, 133 in the next 15, 94 in the next 14, 103 in the
+next 18 and 88 in the final 21. These counts include shared modules
+rechecked after refactoring. The fifth build rechecked the held-shape
+family theorems after factoring out the common sample event. The ninth
+also rechecked the interior and boundary comparisons after extracting
+the common edge marginal. The audits found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
@@ -901,4 +977,29 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeBoundWinner \
   Asymptotics.Families.EdgeInteriorCompare \
   Asymptotics.Families.EdgeInteriorResult
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.EdgeBoundCompare \
+  Asymptotics.Families.EdgeFitCompare \
+  Asymptotics.Families.EdgeInteriorCompare \
+  Asymptotics.Families.EdgeMoment \
+  Asymptotics.Families.EdgeMomentCapture \
+  Asymptotics.Families.EdgeMomentExist \
+  Asymptotics.Families.EdgeMomentFamilies \
+  Asymptotics.Families.EdgeMomentFlat \
+  Asymptotics.Families.EdgeMomentGraph \
+  Asymptotics.Families.EdgeMomentJoin \
+  Asymptotics.Families.EdgeMomentLimit \
+  Asymptotics.Families.EdgeMomentMargin \
+  Asymptotics.Families.EdgeMomentMean \
+  Asymptotics.Families.EdgeMomentReport \
+  Asymptotics.Families.EdgeMomentScale \
+  Asymptotics.Families.EdgeMomentScore \
+  Asymptotics.Families.EdgeMomentSelection \
+  Asymptotics.Families.EdgeMomentShift \
+  Asymptotics.Families.EdgeMomentSlope \
+  Asymptotics.Families.EdgeMomentWindow \
+  Asymptotics.Local.UniformSum
 ```

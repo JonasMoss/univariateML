@@ -63,18 +63,15 @@ st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],smoothing,../evaluations/202
 st,all free,alpha+nu+omega+xi,reflected half-normal [atlas limit 5],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
 sged,mean,nu+sd+xi,right translated half-family [atlas limit 2],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sged,mean,nu+sd+xi,left translated half-family [atlas limit 3],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sged,mean+nu,sd+xi,right translated half-family [atlas limit 14],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sged,mean+nu,sd+xi,left translated half-family [atlas limit 15],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sged,mean+sd,nu+xi,right translated half-family [atlas limit 12],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sged,mean+sd,nu+xi,left translated half-family [atlas limit 13],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sged,nu+sd,mean+xi,right translated half-family [atlas limit 19],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sged,nu+sd,mean+xi,left translated half-family [atlas limit 20],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
+sged,nu+sd,mean+xi,right translated half-family [atlas limit 19],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeMomentFamilies
+sged,nu+sd,mean+xi,left translated half-family [atlas limit 20],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeMomentFamilies
 sged,sd,mean+nu+xi,right translated half-family [atlas limit 5],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sged,sd,mean+nu+xi,left translated half-family [atlas limit 6],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sstd,mean,nu+sd+xi,ht [atlas limit 11],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sstd,mean+nu,sd+xi,ht [atlas limit 33],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 sstd,mean+sd,nu+xi,ht [atlas limit 29],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sstd,nu+sd,mean+xi,ht [atlas limit 39],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
+sstd,nu+sd,mean+xi,ht [atlas limit 39],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeMomentFamilies
 sstd,sd,mean+nu+xi,ht [atlas limit 16],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction

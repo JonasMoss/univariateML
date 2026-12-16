@@ -19,7 +19,13 @@ joint law as with shape held. The [boundary theorem](../asymptotics-coverage/wri
 completes all four rows at GED shape one and Student df two. Exact
 selection of the shape bound has limiting probability one half and is
 asymptotically independent of the width decision. Student df two is a
-closure fit. The remaining 15 rows impose at least one moment constraint.
+closure fit.
+
+The [held-mean and held-shape theorem](../asymptotics-coverage/written.md#global-fit-with-mean-and-shape-held)
+covers SGED 14 and 15 and SSTD 33 in Lean. Both widths now have rate $n$.
+The exact hard decision, join and narrow width retain the same joint
+limiting law as with only shape held. The remaining 12 rows impose
+at least one moment constraint.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

@@ -3,7 +3,6 @@ module
 public import Asymptotics.Families.EdgeBoundFamilies
 public import Asymptotics.Families.EdgeBoundCells
 public import Asymptotics.Families.EdgeInteriorCompare
-import all Asymptotics.Families.EdgeInteriorCompare
 
 set_option linter.style.header false
 
@@ -46,6 +45,6 @@ theorem BoundFitLaw.same_edge (hf : BoundFitLaw s L N φ v c J)
   have he := ht.continuous_comp
     (continuous_fst.fst.fst.prodMk (continuous_fst.fst.snd.fst.prodMk
       (continuous_fst.fst.snd.snd.snd.prodMk continuous_fst.snd.fst)))
-  exact edge_marginal (drop_noise (Q := multivariateGaussian 0 J) ha he)
+  exact EdgeMarginal.of_limit (EdgeMarginal.drop_noise (Q := multivariateGaussian 0 J) ha he)
 
 end Asymptotics.ThinEdge
