@@ -11,7 +11,8 @@ each row one primary proof route so that the counts add up.
 **Start with the 22 half-family rows.** One optimization covers 14 SGED
 and eight two-piece Student rows apart from the exception below. We now
 have a [Lean proof of existence and uniqueness](#confinement-and-the-poisson-winner)
-for the limiting optimization. Sample confinement comes next. The nine smoothing
+for the limiting optimization, a [sample bound](#from-arrivals-to-iid-samples)
+and a [joint field limit](#joint-limit-on-compact-sets-of-positive-widths). The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
 window.
@@ -27,7 +28,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 22 | SGED and two-piece Student. Confine the sample join and width, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
+| `thin-side` | 22 | SGED and two-piece Student. Verify the bulk expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -158,13 +159,75 @@ gives exact equality of the rescaled finite-window maximizer set and
 the full set for all sufficiently large windows. The cutoff depends on
 the path. These windows are restrictions of the limiting criterion.
 
+### From arrivals to iid samples
+
+Work in the [unit broad-scale coordinates](../evaluations/2026-12-13-twopiece-half.md#coordinates)
+with true shape $v$ and density height $c$. Put $Y_i=ncX_i$, $D=ncd$,
+$A=na$ and write $w$ for the occupied width. For fitted shape $u$ let
+$L_u(x)=\phi_u(x/c)$, keeping $c$ fixed at truth. The two
+[half-density instances](../../lean/Asymptotics/Families/EdgeDensity.lean)
+are normalized for every positive true shape. Restrictions on fitted
+parameters and the availability of held moments still apply.
+
+[power_sample and student_sample](../../lean/Asymptotics/Families/EdgeSample.lean)
+give positive constants $\delta,\epsilon,C$. For every $n\ge1$ and
+$B>0$, outside a set of outer probability at most $C/B$, **one bound
+holds for all local trials at once**. The domain is
+$|u-v|<\delta$, $D<\delta n$, $0\le A\le\delta n$, $0<w\le1+\delta$.
+A hard trial ($A=0$) requires $D\le\min_iY_i$. Write $H$ for the change
+in the broad-side log likelihood. If $H\le D+\epsilon|D|+U$, then
+
+$$
+H-n\log(1+A/(nw))-\sum_i L_u((D-Y_i)_+/A)
++\epsilon(|D|+A)\le C(B+2)+U.
+$$
+
+The sum is zero at an admissible hard trial. In particular, if the bulk
+allowance is $U-a t^2$ with $a>0$ and the trial's gain is at least $-V$,
+[Margin.competitive](../../lean/Asymptotics/Families/EdgeSample.lean)
+bounds $\epsilon(|D|+A)+a t^2$ by $C(B+2)+U+V$. Here $t$ can be the
+root-$n$ regular displacement. The bulk inequality is a premise.
+
+* [moving_gain](../../lean/Asymptotics/Families/EdgeMoving.lean) retains
+  one slope strictly above one for all nearby shapes. Uniform continuity
+  suffices on a compact residual interval. Monotonicity controls its tail.
+* The [count bound](../../lean/Asymptotics/Families/EdgeSampleCount.lean)
+  gives at least $z/r-B$ observations of depth at most $z$ throughout
+  the local window. Thus the zero-based order statistic of rank $i$
+  is at most $r(B+1+i)$ when this threshold is inside the window.
+  [Sorting with ties](../../lean/Asymptotics/Families/EdgeOrder.lean) and
+  the [finite grid estimate](../../lean/Asymptotics/Families/EdgeEmpirical.lean)
+  yield the same two positive coefficients as on the infinite path.
+  The proof uses an empirical count event directly.
+* The [log normalizer](../../lean/Asymptotics/Families/EdgeNormalizer.lean)
+  costs at least $(1-\epsilon)A$ locally. The [remaining margin](../../lean/Asymptotics/Families/EdgeMargin.lean)
+  absorbs this error and the error in the join term.
+
+### Joint limit on compact sets of positive widths
+
+Assume [ScoreMoments](../../lean/Asymptotics/Basic/Gaussian.lean) for a
+finite-dimensional score with information $J$. Let $Z_n$ be its normalized
+sum. On any compact metric trial space take continuous $D,A,u,\eta$ with
+$A,u>0$ and $D\le cR$ for some $R>0$. The [joint law](../../lean/Asymptotics/Families/EdgeJoint.lean)
+and [field_limit](../../lean/Asymptotics/Families/EdgeField.lean) give weak
+convergence in the uniform topology of
+
+$$
+D-A-\sum_i L_u((D-Y_i)_+/A)+\eta^\top Z_n-\tfrac12\eta^\top J\eta .
+$$
+
+The limiting marks come from a Poisson count of mean $cR$ and independent
+uniform positions on $(0,cR)$, with an independent $Z\sim N(0,J)$ in
+place of $Z_n$. Lean uses positions on $(0,R)$ multiplied by $c$ inside
+the crossing mark. This is an approximating field. The compact theorem
+keeps widths away from zero even though the sample bound includes zero.
+
 ### Next proof
 
-Transfer the bound to [intermediate order statistics](../evaluations/2026-12-13-twopiece-half.md#3-confining-all-optimizers)
-and control the moving loss and the broad-side likelihood uniformly.
-Then combine the [marked path and bulk scores](../../lean/Asymptotics/Families/HalfFaceJointLaw.lean)
-with sample confinement, exact zero-width selection and recovery of held
-moments. **Exception within two rows.** At SGED shape one with mean and
+Verify the [broad-side expansion](../evaluations/2026-12-13-twopiece-half.md#2-broad-side-expansion-and-ordered-depths)
+and score moments in the fitting charts. Combine these with consistency,
+control of trials approaching zero width, exact branch selection and
+recovery of held moments. **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
 of maximizers. It requires the [separate second-order argument](../../lean/Asymptotics/Families/HalfFaceLaplaceHeld.lean).
 The new results do not change any coverage label.
@@ -173,8 +236,8 @@ The new results do not change any coverage label.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-targeted Lean build below passed. An audit of the 128 theorem declarations
-in these 26 modules found only `propext`, `Classical.choice` and `Quot.sound`
+targeted Lean build below passed. An audit of the 214 theorem declarations
+in these 39 modules found only `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
 ```sh
@@ -182,22 +245,35 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Basic.EnvelopePair \
   Asymptotics.Basic.EnvelopeSlope \
   Asymptotics.Basic.MinGraph \
+  Asymptotics.Basic.ScoreNorm \
   Asymptotics.Basic.TouchSlopes \
   Asymptotics.Families.EdgeAttain \
   Asymptotics.Families.EdgeBound \
   Asymptotics.Families.EdgeClock \
   Asymptotics.Families.EdgeConfine \
   Asymptotics.Families.EdgeContinuous \
+  Asymptotics.Families.EdgeDensity \
+  Asymptotics.Families.EdgeEmpirical \
+  Asymptotics.Families.EdgeFamily \
+  Asymptotics.Families.EdgeField \
   Asymptotics.Families.EdgeGlobal \
   Asymptotics.Families.EdgeGrid \
   Asymptotics.Families.EdgeIntegral \
+  Asymptotics.Families.EdgeJoint \
   Asymptotics.Families.EdgeLoss \
+  Asymptotics.Families.EdgeMargin \
+  Asymptotics.Families.EdgeMark \
+  Asymptotics.Families.EdgeMoving \
+  Asymptotics.Families.EdgeNormalizer \
+  Asymptotics.Families.EdgeOrder \
   Asymptotics.Families.EdgePath \
   Asymptotics.Families.EdgePowerLoss \
   Asymptotics.Families.EdgePowerMass \
   Asymptotics.Families.EdgePrefix \
   Asymptotics.Families.EdgeProfile \
   Asymptotics.Families.EdgeRatio \
+  Asymptotics.Families.EdgeSample \
+  Asymptotics.Families.EdgeSampleCount \
   Asymptotics.Families.EdgeSpacings \
   Asymptotics.Families.EdgeStudentLoss \
   Asymptotics.Families.EdgeStudentMass \

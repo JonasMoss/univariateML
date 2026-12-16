@@ -33,8 +33,10 @@ premise in the GEV exact-fit theorems, now repaired.
 groups the 92 rows into 21 routes. Start with the 22 two-piece half rows.
 The [common confinement theorem](../research/asymptotics-coverage/written.md#confinement-and-the-poisson-winner)
 now gives existence and uniqueness on the rate-one Poisson path with
-the envelope argument. Transfer the bound to the sample order statistics
-next, then prove joint convergence of the branch and regular coordinates.
+the envelope argument. The [iid count bound and joint field limit](../research/asymptotics-coverage/written.md#from-arrivals-to-iid-samples)
+extend the argument to local sample competitors and compact sets of
+positive widths. Next verify the broad-side likelihood expansion and
+score moments, then prove exact branch selection and joint convergence.
 Preserve the separate second-order half-Laplace case with both moments
 held. Leave each label written until the estimator law is covered.
 

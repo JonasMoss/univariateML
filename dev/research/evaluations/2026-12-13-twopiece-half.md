@@ -5,7 +5,10 @@ Written proof, 13 December 2026. This continues the
 [global consistency and contact proof](2026-12-13-half-consistency.md).
 The [Lean proof of the Poisson optimization](../asymptotics-coverage/written.md#confinement-and-the-poisson-winner)
 covers existence, uniqueness and eventual equality on growing windows
-in (2). The sample estimator limits remain written.
+in (2). The [sample bound and compact field limit](../asymptotics-coverage/written.md#from-arrivals-to-iid-samples)
+handle the crossing penalties in (8) and the approximating field in (9)
+for positive widths under the stated bulk and score hypotheses. The
+sample estimator limits remain written.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving
