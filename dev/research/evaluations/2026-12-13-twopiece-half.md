@@ -15,9 +15,11 @@ exact zero width. Conversion to public coefficients below is written.
 With shape free, the [global estimator theorem](../asymptotics-coverage/written.md#global-fit-with-interior-shape)
 proves (3) for the interior parts of SGED 26 and 27 and SSTD 58 and 59.
 The join, width, hard indicator and first depth have the same limiting
-joint law as with shape held. The four rows also include the lower
-shape bounds, where the estimator laws remain written. The other
-15 written rows impose at least one moment constraint.
+joint law as with shape held. The [boundary theorem](../asymptotics-coverage/written.md#global-fit-at-the-shape-bound)
+completes all four rows at GED shape one and Student df two. Exact
+selection of the shape bound has limiting probability one half and is
+asymptotically independent of the width decision. Student df two is a
+closure fit. The remaining 15 rows impose at least one moment constraint.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

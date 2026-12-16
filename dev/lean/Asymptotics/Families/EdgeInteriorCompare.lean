@@ -82,6 +82,24 @@ private theorem drop_noise {Z : Type*} [MeasurableSpace Z] {Q : Measure Z}
   change spacingLaw.map (edgeOnly a) = (spacingLaw.prod Q).map (edgeOnly a ∘ Prod.fst)
   rw [← Measure.map_map hm' measurable_fst, Measure.map_fst_prod, measure_univ, one_smul]
 
+/-- A held-shape fit can use any almost surely unique choice of
+the edge winner in the description of its limiting law. -/
+theorem FitLaw.edge_of_choice {l ψ : ℝ → ℝ} (hh : FitLaw s l ψ c I)
+    (hw : ∀ᵐ w ∂spacingLaw, a w ∈ winners l (clock w) ∧
+      ∀ j ∈ winners l (clock w), j = a w) :
+    ∀ D A r, HeldFit s l ψ c D A r → EdgeMarginal s c D A a := by
+  obtain ⟨_, _, b, hb, hw', hu'⟩ := hh
+  intro D A r fit
+  have ht := (hu' D A r fit).continuous_comp
+    (continuous_fst.fst.prodMk (continuous_fst.snd.fst.prodMk
+      (continuous_fst.snd.snd.snd.prodMk continuous_snd.fst)))
+  have hx := drop_noise (s := s) (c := c) (D := D) (A := A)
+    (Q := multivariateGaussian 0 (scalarInfo I)) hb ht
+  apply edge_marginal
+  apply hx.congr (fun _ ↦ EventuallyEq.rfl)
+  filter_upwards [hw, hw'] with w h h'
+  simp only [edgeOnly, h.2 _ h'.1]
+
 theorem FreeFitLaw.same_edge (hf : FreeFitLaw s L N φ v c m J)
     (hh : FitLaw s (L v) (φ v) c I) :
     ∃ a : (ℕ → ℝ) → Option (ℝ × ℝ), Measurable a ∧
@@ -89,22 +107,11 @@ theorem FreeFitLaw.same_edge (hf : FreeFitLaw s L N φ v c m J)
       (∀ D A r, FreeFit s L N φ v c m D A r → EdgeMarginal s c D A a) ∧
       ∀ D A r, HeldFit s (L v) (φ v) c D A r → EdgeMarginal s c D A a := by
   obtain ⟨_, a, ha, hw, hu⟩ := hf
-  obtain ⟨_, _, b, hb, hw', hu'⟩ := hh
-  refine ⟨a, ha, hw.mono (fun _ h ↦ h.1), ?_, ?_⟩
-  · intro D A r fit
-    have ht := (hu D A r fit).1.continuous_comp
+  refine ⟨a, ha, hw.mono (fun _ h ↦ h.1), ?_, hh.edge_of_choice hw⟩
+  intro D A r fit
+  have ht := (hu D A r fit).1.continuous_comp
       (continuous_fst.fst.prodMk (continuous_fst.snd.fst.prodMk
         (continuous_fst.snd.snd.snd.prodMk continuous_snd.fst)))
-    exact edge_marginal (drop_noise (Q := multivariateGaussian 0 J) ha ht)
-  · intro D A r fit
-    have ht := (hu' D A r fit).continuous_comp
-      (continuous_fst.fst.prodMk (continuous_fst.snd.fst.prodMk
-        (continuous_fst.snd.snd.snd.prodMk continuous_snd.fst)))
-    have hx := drop_noise (s := s) (c := c) (D := D) (A := A)
-      (Q := multivariateGaussian 0 (scalarInfo I)) hb ht
-    apply edge_marginal
-    apply hx.congr (fun _ ↦ EventuallyEq.rfl)
-    filter_upwards [hw, hw'] with w h h'
-    simp only [edgeOnly, h.2 _ h'.1]
+  exact edge_marginal (drop_noise (Q := multivariateGaussian 0 J) ha ht)
 
 end Asymptotics.ThinEdge

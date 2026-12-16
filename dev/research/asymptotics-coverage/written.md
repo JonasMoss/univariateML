@@ -2,18 +2,17 @@
 
 16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 753 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 89 have written evidence.
+Of 842 global law rows, 757 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 85 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**Start with the 19 remaining half-family rows.** Of 14 SGED and eight
-two-piece Student rows, three now have a [global Lean proof](#global-fit-with-shape-held)
-with shape held. The 12 SGED and seven Student rows still here require
-moment constraints or free shape. For the four all-free rows, Lean
-now proves the [global estimator law at interior shape](#global-fit-with-interior-shape).
-These rows retain written status because each also covers a lower shape bound.
+**The 15 remaining half-family rows all impose moment constraints.**
+They comprise ten SGED and five two-piece Student rows. Lean covers three
+rows with [shape held](#global-fit-with-shape-held) and four all-free rows
+at both [interior shape](#global-fit-with-interior-shape) and
+[the lower bound](#global-fit-at-the-shape-bound).
 The same Poisson optimization applies
 apart from the half-Laplace exception below. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
@@ -31,7 +30,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 19 | SGED and two-piece Student. Handle the lower shape bound in the four all-free rows and moment constraints in the other 15. |
+| `thin-side` | 15 | SGED and two-piece Student. Restrict the broad scale and shape to satisfy the held moments. Start with mean and shape held. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -610,14 +609,65 @@ lets both errors tend to zero. The conversion to public coefficients
 and the distinction between ordinary attainment and an inclusive
 boundary fit are described in the [written analysis](../evaluations/2026-12-13-twopiece-half.md).
 
+### Global fit at the shape bound
+
+[power_bound_fit_limit and student_bound_fit_limit](../../lean/Asymptotics/Families/EdgeBoundFamilies.lean)
+complete **SGED 26 and 27 at $v=1$ and SSTD 58 and 59 at $v=2$**.
+Use the same oriented units, inclusive chart and global maximizing rules
+as in the [interior theorem](#global-fit-with-interior-shape).
+The finite-variance Student family excludes df two, so a fit there
+records a maximum in the closure. Conversion to public coefficients
+remains in the [written proof](../evaluations/2026-12-13-twopiece-half.md).
+
+Write $U=J^{-1}Z$ and let $e$ select the shape coordinate. Replace
+the regular pair $U$ in the joint limit by its
+[projection in the information metric](../../lean/Asymptotics/Families/EdgeBoundOpt.lean)
+onto nonnegative shape increments,
+
+$$
+V=U+\frac{\max(0,-U_2)}{e^TJ^{-1}e}J^{-1}e.
+$$
+
+The [joint limit](../../lean/Asymptotics/Families/EdgeBoundResult.lean)
+has optimized gain $F_*+\tfrac12 V^T J V$ and includes the extra
+indicator $\mathbf 1_{\{\hat u=v\}}\Rightarrow\mathbf 1_{\{U_2\le0\}}$.
+The sign of $U_2$ splits the Gaussian probability equally and is
+independent of the Poisson arrivals. The join, width, exact zero-width
+decision and first depth keep their held-shape joint limit. For
+$p=\Pr(A_*=0)$, [BoundFitLaw.same_edge](../../lean/Asymptotics/Families/EdgeBoundCompare.lean)
+gives all four limiting probabilities.
+
+| Fitted narrow width | Shape at bound | Shape above bound |
+|---|---:|---:|
+| Zero | $p/2$ | $p/2$ |
+| Positive | $(1-p)/2$ | $(1-p)/2$ |
+
+**Why exact selection follows.** A sequence of strictly positive shape
+increments could converge to zero. To exclude this at strict projected
+contact, hold the join and both widths fixed. At an interior maximizer
+the shape derivative vanishes. On the high-probability windows the
+[curvature estimate](../../lean/Asymptotics/Families/EdgeBoundLoss.lean)
+then bounds the loss from increasing the scaled shape by $t$ by
+$Ct^2$ for every $0\le t\le1$. The constant is uniform on each window.
+
+Carry this comparison together with the decision indicator in a
+[closed condition](../../lean/Asymptotics/Families/EdgeBoundWindow.lean)
+on candidate maximizers. A [compact projection argument](../../lean/Asymptotics/Basic/ClosedWindow.lean)
+passes the condition to the limiting field. When $U_2<0$ the limiting
+loss has a strictly positive linear term, contradicting the quadratic
+bound for small $t$. When $U_2>0$ the projected shape lies strictly
+above the bound. The [remaining tie](../../lean/Asymptotics/Families/EdgeBoundSign.lean)
+has Gaussian probability zero. These are pointwise limits at fixed truth.
+
 ### Next proof
 
-At GED shape one and Student df two, restrict the regular coordinate
-to the half-space of nonnegative shape increments. Prove the projected
-Gaussian law and control exact selection of the lower bound. A rescaled
-increment can converge to zero through positive values, so weak
-convergence alone cannot settle this decision. Moment holds require a
-constrained scale chart and may change the hard competitor.
+Start with **SGED 14 and 15 and SSTD 33**, which hold mean and shape.
+In the [local coordinates](../evaluations/2026-12-13-twopiece-half.md#1-local-coordinates)
+the mean equation gives $b=1+a-d/H_0$, where $H_0$ is the unit half-law
+mean. On bounded edge windows the change in broad scale is of order
+$1/n$. Show that imposing this equation preserves the Poisson winner,
+including exact zero width. This would give a common route for the other
+moment restrictions where the broad scale is determined by the fit.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -628,10 +678,11 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-seven targeted Lean builds below passed. The audits covered 214 theorem
+eight targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
-the fifth build, 133 in the next 15 and 94 in the final 14. The fifth
+the fifth build, 133 in the next 15, 94 in the next 14 and 103 in the
+final 18 (including two shared modules rechecked after refactoring). The fifth
 build also rechecked the held-shape family theorems after factoring
 out the common sample event. The audits found only
 `propext`, `Classical.choice` and `Quot.sound`
@@ -828,4 +879,26 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeInteriorSample \
   Asymptotics.Families.EdgeInteriorWindow \
   Asymptotics.Families.EdgeInteriorWinner
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.ClosedWindow \
+  Asymptotics.Families.EdgeBoundCapture \
+  Asymptotics.Families.EdgeBoundCells \
+  Asymptotics.Families.EdgeBoundCompare \
+  Asymptotics.Families.EdgeBoundCurve \
+  Asymptotics.Families.EdgeBoundFamilies \
+  Asymptotics.Families.EdgeBoundFit \
+  Asymptotics.Families.EdgeBoundLimit \
+  Asymptotics.Families.EdgeBoundLoss \
+  Asymptotics.Families.EdgeBoundOpt \
+  Asymptotics.Families.EdgeBoundResidual \
+  Asymptotics.Families.EdgeBoundResult \
+  Asymptotics.Families.EdgeBoundSign \
+  Asymptotics.Families.EdgeBoundWeight \
+  Asymptotics.Families.EdgeBoundWindow \
+  Asymptotics.Families.EdgeBoundWinner \
+  Asymptotics.Families.EdgeInteriorCompare \
+  Asymptotics.Families.EdgeInteriorResult
 ```
