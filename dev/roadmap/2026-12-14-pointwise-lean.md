@@ -31,11 +31,12 @@ premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 16 December.** The [proof map](../research/asymptotics-coverage/written.md)
 groups the 92 rows into 21 routes. Start with the 22 two-piece half rows.
-The envelope argument now gives uniqueness on the infinite path under
-finite-window density and order hypotheses. Prove the common confinement
-bound next, then transfer the exact branch and the regular coordinates
-jointly. Preserve the separate second-order half-Laplace case with both
-moments held. Leave each label written until the estimator law is covered.
+The [common confinement theorem](../research/asymptotics-coverage/written.md#confinement-and-the-poisson-winner)
+now gives existence and uniqueness on the rate-one Poisson path with
+the envelope argument. Transfer the bound to the sample order statistics
+next, then prove joint convergence of the branch and regular coordinates.
+Preserve the separate second-order half-Laplace case with both moments
+held. Leave each label written until the estimator law is covered.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator

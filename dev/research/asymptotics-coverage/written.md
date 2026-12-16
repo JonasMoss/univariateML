@@ -10,8 +10,8 @@ each row one primary proof route so that the counts add up.
 
 **Start with the 22 half-family rows.** One optimization covers 14 SGED
 and eight two-piece Student rows apart from the exception below. We now
-have a [Lean proof of uniqueness](#what-the-envelope-proof-gives) for that
-optimization. The next common step is confinement. The nine smoothing
+have a [Lean proof of existence and uniqueness](#confinement-and-the-poisson-winner)
+for the limiting optimization. Sample confinement comes next. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
 window.
@@ -27,7 +27,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 22 | SGED and two-piece Student. Confine the join and width, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
+| `thin-side` | 22 | SGED and two-piece Student. Confine the sample join and width, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -110,16 +110,58 @@ at any other mark needs no derivative.
   theorems leave that bound and the verification of the arrival
   hypotheses for a particular process to the caller.
 
+### Confinement and the Poisson winner
+
+For every fixed $\nu>0$, [power_winner and student_winner](../../lean/Asymptotics/Families/EdgeWinner.lean)
+give **exactly one maximizer almost surely** for the full infinite
+criterion under independent rate-one exponential spacings. This includes
+the hard trial. The proof uses the [power](../../lean/Asymptotics/Families/EdgePowerMass.lean)
+and [Student](../../lean/Asymptotics/Families/EdgeStudentMass.lean) half-density
+heights at zero for $c$. These make $\int_0^\infty e^{-L(t)}\,dt=1$.
+The shape and scale cannot both be chosen arbitrarily in this step.
+
+The main deterministic result is a bound valid for every $D\in\mathbb R$
+and $A>0$ on a single path. Write $F(D,A)$ for the criterion above.
+For $E_i/(i+1)\to1$, there are $1<r<b$ and a finite $K$ with
+
+$$
+rF(D,A)+(b-r)D+(r-1)A\le K.
+$$
+
+Here is why both coefficients can be made strictly positive.
+
+1. [Integral bound](../../lean/Asymptotics/Families/EdgeIntegral.lean).
+   Choose $T>0$ beyond which $L\ge2$. Up to $T$, the inequality
+   $L\ge1-e^{-L}$ saves at least the unused tail mass
+   $\delta=\int_T^\infty e^{-L(t)}\,dt>0$ over the bound $x-1$
+   on $\int_0^x L(t)\,dt$. Take $1<b<\min(2,1+\delta/T)$.
+   Then $\int_0^x L(t)\,dt\ge bx-1$ for every $x\ge0$, extending
+   beyond $T$ by $L\ge2$.
+2. [Grid comparison](../../lean/Asymptotics/Families/EdgeGrid.lean).
+   Choose $1<r<b$. Unit rate gives $E_i\le M+ri$ for a finite $M$.
+   For $D\ge M$ put $n=\lfloor(D-M)/r\rfloor$. Since $L$ is
+   nondecreasing, the first $n$ marks cost at least
+   $\sum_{j=1}^n L(rj/A)\ge bn-A/r$ by the right rectangle sum.
+   [prefix_bound](../../lean/Asymptotics/Families/EdgeBound.lean) also works
+   for finite data whenever those $n$ marks satisfy the same upper bound.
+3. [Uniform bound](../../lean/Asymptotics/Families/EdgeConfine.lean).
+   Substitute $rn>D-M-r$ to get the display with $K=b(M+r)$.
+   For $D<M$ it follows directly from nonnegative costs. Every trial
+   matching the hard value also satisfies $D\ge E_0+A$, so the
+   competitive joins and widths are bounded.
+
+The [clock construction](../../lean/Asymptotics/Families/EdgeClock.lean)
+uses the strong law and a [linear change of coordinates](../../lean/Asymptotics/Families/EdgePrefix.lean)
+from independent spacings to ordered marks. This discharges the arrival
+hypotheses. [eventual_winners](../../lean/Asymptotics/Families/EdgeGlobal.lean)
+gives exact equality of the rescaled finite-window maximizer set and
+the full set for all sufficiently large windows. The cutoff depends on
+the path. These windows are restrictions of the limiting criterion.
+
 ### Next proof
 
-For rate-one arrivals use $E_i/i\to1$ and the density normalization
-$\int_0^\infty e^{-L(t)}\,dt=1$ to prove the bound. If $D+A$ diverges
-with positive limiting shares $x,y$, the limiting penalty per unit is
-at least $\int_0^x L((x-v)/y)\,dv>x-y$. The strict inequality follows
-from $L\ge1-e^{-L}$ and positive mass beyond $x/y$. Treat $y=0$
-using divergence of the loss. The [written proof](../evaluations/2026-12-13-twopiece-half.md#3-confining-all-optimizers)
-uses the same argument for intermediate order statistics.
-
+Transfer the bound to [intermediate order statistics](../evaluations/2026-12-13-twopiece-half.md#3-confining-all-optimizers)
+and control the moving loss and the broad-side likelihood uniformly.
 Then combine the [marked path and bulk scores](../../lean/Asymptotics/Families/HalfFaceJointLaw.lean)
 with sample confinement, exact zero-width selection and recovery of held
 moments. **Exception within two rows.** At SGED shape one with mean and
@@ -131,8 +173,8 @@ The new results do not change any coverage label.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-targeted Lean build below passed. An audit of the 84 theorem declarations
-in these 16 modules found only `propext`, `Classical.choice` and `Quot.sound`
+targeted Lean build below passed. An audit of the 128 theorem declarations
+in these 26 modules found only `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
 ```sh
@@ -142,15 +184,25 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Basic.MinGraph \
   Asymptotics.Basic.TouchSlopes \
   Asymptotics.Families.EdgeAttain \
+  Asymptotics.Families.EdgeBound \
+  Asymptotics.Families.EdgeClock \
+  Asymptotics.Families.EdgeConfine \
   Asymptotics.Families.EdgeContinuous \
   Asymptotics.Families.EdgeGlobal \
+  Asymptotics.Families.EdgeGrid \
+  Asymptotics.Families.EdgeIntegral \
   Asymptotics.Families.EdgeLoss \
   Asymptotics.Families.EdgePath \
   Asymptotics.Families.EdgePowerLoss \
+  Asymptotics.Families.EdgePowerMass \
+  Asymptotics.Families.EdgePrefix \
   Asymptotics.Families.EdgeProfile \
   Asymptotics.Families.EdgeRatio \
+  Asymptotics.Families.EdgeSpacings \
   Asymptotics.Families.EdgeStudentLoss \
+  Asymptotics.Families.EdgeStudentMass \
   Asymptotics.Families.EdgeTouch \
   Asymptotics.Families.EdgeUnique \
-  Asymptotics.Families.EdgeWindow
+  Asymptotics.Families.EdgeWindow \
+  Asymptotics.Families.EdgeWinner
 ```

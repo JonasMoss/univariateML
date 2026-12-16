@@ -3,7 +3,9 @@
 Written proof, 13 December 2026. This continues the
 [half-family report](2026-12-06-asymp-half-report.md) and uses the
 [global consistency and contact proof](2026-12-13-half-consistency.md).
-The new estimator limits have not been formalized in Lean.
+The [Lean proof of the Poisson optimization](../asymptotics-coverage/written.md#confinement-and-the-poisson-winner)
+covers existence, uniqueness and eventual equality on growing windows
+in (2). The sample estimator limits remain written.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

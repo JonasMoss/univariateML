@@ -53,6 +53,40 @@ variable {loss : ℝ → ℝ} {E : ℕ → ℝ}
 def resolved (loss : ℝ → ℝ) (E : ℕ → ℝ) : Prop :=
   (winners loss E).Subsingleton ∧ (confined loss E → (winners loss E).Nonempty)
 
+/-- Once the cap covers the competitive joins, the entire set of
+maximizers agrees after undoing the window normalization. -/
+theorem eventual_winners (h0 : loss 0 = 0) (hm : Monotone E)
+    (ht : Tendsto E atTop atTop) (hb : confined loss E) :
+    ∀ᶠ k in atTop, expand (E (k + 1)) ''
+      {i | IsMaxOn (objective loss (window E k)) univ i} = winners loss E := by
+  obtain ⟨B, hB⟩ := hb
+  have he := ht.comp (tendsto_add_atTop_nat 1)
+  filter_upwards [he.eventually (eventually_gt_atTop 0),
+    he.eventually (eventually_ge_atTop B)] with k hs hcap
+  change 0 < E (k + 1) at hs
+  change B ≤ E (k + 1) at hcap
+  ext i
+  constructor
+  · rintro ⟨t, ht', rfl⟩
+    have hcmp (a : Option Trial) :
+        criterion loss E (expand (E (k + 1)) a) ≤ criterion loss E (expand (E (k + 1)) t) := by
+      rw [expand_eq h0 hm k hs, expand_eq h0 hm k hs]
+      exact ht' (mem_univ _)
+    refine ⟨expand_mem hs t, ?_⟩
+    intro j hj
+    rcases le_total (criterion loss E j) (E 0) with h | h
+    · exact h.trans (hcmp none)
+    obtain ⟨a,rfl⟩ := represents hs hj ((hB j hj h).trans hcap)
+    exact hcmp a
+  · intro hi
+    have hhard : E 0 ≤ criterion loss E i := hi.2 (show none ∈ feasible by simp [feasible])
+    obtain ⟨t,rfl⟩ := represents hs hi.1 ((hB i hi.1 hhard).trans hcap)
+    refine ⟨t, ?_, rfl⟩
+    intro a _
+    change objective loss (window E k) a ≤ objective loss (window E k) t
+    rw [← expand_eq h0 hm k hs, ← expand_eq h0 hm k hs]
+    exact hi.2 (expand_mem hs a)
+
 theorem resolve (h0 : loss 0 = 0) (hm : Monotone E) (ht : Tendsto E atTop atTop)
     (hw : ∀ k, 0 < E (k + 1) → ∃! i, IsMaxOn (objective loss (window E k)) univ i) :
     resolved loss E := by
@@ -73,19 +107,12 @@ theorem resolve (h0 : loss 0 = 0) (hm : Monotone E) (ht : Tendsto E atTop atTop)
       rw [← expand_eq h0 hm k hs, ← expand_eq h0 hm k hs]
       exact ha.2 (expand_mem hs b)
     exact (eq hi (max_le_iff.mp hb).1).trans (eq hj (max_le_iff.mp hb).2).symm
-  · rintro ⟨B, hB⟩
-    obtain ⟨k, hs, hb⟩ := big B
+  · intro hconf
+    obtain ⟨k, hk, hs⟩ := ((eventual_winners h0 hm ht hconf).and
+      ((ht.comp (tendsto_add_atTop_nat 1)).eventually (eventually_gt_atTop 0))).exists
     obtain ⟨w, hw', _⟩ := hw k hs
-    have hcmp (i : Option Trial) :
-        criterion loss E (expand (E (k + 1)) i) ≤ criterion loss E (expand (E (k + 1)) w) := by
-      rw [expand_eq h0 hm k hs, expand_eq h0 hm k hs]
-      exact hw' (mem_univ _)
-    refine ⟨_, expand_mem hs w, ?_⟩
-    intro i hi
-    rcases le_total (criterion loss E i) (E 0) with h | h
-    · exact h.trans (hcmp none)
-    obtain ⟨a,rfl⟩ := represents hs hi ((hB i hi h).trans hb)
-    exact hcmp a
+    rw [← hk]
+    exact ⟨_, w, hw', rfl⟩
 
 variable {Ω : Type*} [MeasurableSpace Ω] {p : Measure Ω} {Y : Ω → ℕ → ℝ}
 
