@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 19 | Six earlier results, five skew Student, four Fréchet and four GEV fits |
-| `assembly` | 12 | Combine ingredients, transport units or construct the required estimator |
+| `covered` | 27 | Six earlier results, five skew Student, four Fréchet, four GEV and eight inclusive contact fits |
+| `assembly` | 4 | Combine ingredients, transport units or construct the required estimator |
 | `estimator` | 4 | Prove the joint law for the full likelihood in place of a deleted-sample fit |
 | `extension` | 11 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Nineteen rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **723** point to Lean-labelled evidence, **27**
+Twenty-seven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **731** point to Lean-labelled evidence, **19**
 still use a separate global argument and **92** use written evidence.
-The 723 count includes conditional theorems, identified quotients and
+The 731 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -66,7 +66,7 @@ case. A formal proof of almost sure attainment on the relevant samples
 is still needed to remove that hypothesis. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Nineteen direct results
+## Twenty-seven direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -112,16 +112,16 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   three laws give attainment and uniqueness with probability tending to
   one. Any measurable exact fit with vanishing failure probability is
   consistent and has the ordinary inverse-information Gaussian limit.
+* [Inclusive contact](pointwise-tools.md#inclusive-contact) covers three
+  Pareto threshold fits and both one-endpoint nonstandard beta fits
+  with all other coordinates held. Three joint Pareto III and IV fits
+  use the full sample at the minimum. The limiting Gaussian nuisance
+  error is independent of the exponential threshold error.
 
-## How to tackle the remaining 27
+## How to tackle the remaining 19
 
-**Full-sample contact.** Eight of the 12 assembly rows concern
-[Pareto](pareto.md) or [beta](beta.md) contact. Exact maximization requires
-the inclusive criterion. Some density versions used for asymptotic
-calculations vanish at contact. The three joint Pareto III and IV rows
-reduce to Pareto II when the lower power equals one. Four more assembly
-rows concern [GPD](jump.md) and require combinations of uniform extremes,
-deterministic fit rules and changes of units.
+The four assembly rows concern [GPD](jump.md) and require combinations
+of uniform extremes, deterministic fit rules and changes of units.
 
 The four estimator mismatches concern two nonstandard beta fits and two
 general Feller–Pareto fits. For nonstandard beta use distances from the
@@ -145,12 +145,12 @@ when shape can move.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 101 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+46 rows with 116 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
 checks five Fréchet and GEV rows and the [fixed-shape build](pointwise-tools.md#fixed-positive-shape)
-checks three more. The earlier targeted build below
-checks the edited proofs, the GEV
-limit and inference dependencies and the principal results cited for
+checks three more. The [contact build](pointwise-tools.md#inclusive-contact)
+checks the eight Pareto and beta rows. The earlier targeted build below
+checks the edited proofs, the GEV limit and inference dependencies and the principal results cited for
 the first six direct rows.
 For those nine changed modules, the transitive axiom audit of all 233
 theorem declarations, including private helpers, found only `propext`,

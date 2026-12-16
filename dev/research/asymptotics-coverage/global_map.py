@@ -37,13 +37,17 @@ def edge(f, free, point):
             return "unbounded", source, "A moving endpoint has its own shape free."
     if point == "0<edge exponent <1":
         return "unbounded", source, "Subunit contact."
-    if point in {"edge exponent =1", "shape2=1"}:
-        if f == "genbeta" and "scale" in free and "shape2" not in free:
-            return "law", "", "Inclusive contact. Only the product is identified if both factors vary."
-        return "law", source, "Exact contact. Use the full sample and identify aliases."
     endpoint_only = ((f in PARETO and free == {"min"}) or
                      (f == "genbeta" and free == {"scale"}) or
                      (f == "nsbeta" and free in ({"min"}, {"max"})))
+    if point in {"edge exponent =1", "shape2=1"}:
+        if endpoint_only and f != "genbeta":
+            return "law", "", "Unique inclusive endpoint fit and n-rate exponential inward error."
+        if f in {"pareto3", "pareto4"} and free in ({"min", "scale"}, {"min", "shape1"}):
+            return "law", "", "Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits."
+        if f == "genbeta" and "scale" in free and "shape2" not in free:
+            return "law", "", "Inclusive contact. Only the product is identified if both factors vary."
+        return "law", source, "Exact contact. Use the full sample and identify aliases."
     if point in {"edge exponent >2", "edge exponent =2", "1<edge exponent <2"}:
         if endpoint_only:
             return "law", "", "Global fit with only one endpoint free and all shapes held."

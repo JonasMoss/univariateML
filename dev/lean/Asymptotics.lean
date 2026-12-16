@@ -111,6 +111,9 @@ public import Asymptotics.Threshold.JumpReduction
 public import Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Threshold.JumpScale
 public import Asymptotics.Threshold.JumpScaleLimits
+public import Asymptotics.Threshold.Contact
+public import Asymptotics.Threshold.ContactLimit
+public import Asymptotics.Threshold.ParetoContactFit
 public import Asymptotics.Endpoint.BranchParity
 public import Asymptotics.Endpoint.Complementarity
 public import Asymptotics.Endpoint.PowerBeta
@@ -988,6 +991,7 @@ public import Asymptotics.Families.RateupSubcriticalArgmax
 public import Asymptotics.Families.RateupWindowArgmax
 public import Asymptotics.Families.GenBetaEdge
 public import Asymptotics.Families.NSBetaEdge
+public import Asymptotics.Families.NSBetaContact
 public import Asymptotics.Families.GenBetaEndpointGlobal
 public import Asymptotics.Families.GenBetaEndpointEdgeGlobal
 public import Asymptotics.Families.BetaEmpirical
@@ -1035,6 +1039,9 @@ public import Asymptotics.Local.BoundVariational
 public import Asymptotics.Local.OneBound
 public import Asymptotics.Families.NSBetaEndpointGlobal
 public import Asymptotics.Families.ParetoClanEdge
+public import Asymptotics.Families.ParetoClanContact
+public import Asymptotics.Families.ParetoContactLaw
+public import Asymptotics.Families.ParetoContactJoint
 public import Asymptotics.Families.ParetoClanEdgeFit
 public import Asymptotics.Families.ParetoClanEdgeScore
 public import Asymptotics.Families.ParetoClanFractionalFit

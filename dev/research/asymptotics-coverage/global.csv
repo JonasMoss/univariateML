@@ -267,7 +267,7 @@ fpareto,scale+shape1+shape2,min+shape3,1<edge exponent <2,unbounded,pareto.md,le
 fpareto,scale+shape1+shape2+shape3,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 fpareto,scale+shape1+shape2+shape3,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 fpareto,scale+shape1+shape2+shape3,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerPareto.threshold_spike; UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit,Subunit contact.
-fpareto,scale+shape1+shape2+shape3,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,scale+shape1+shape2+shape3,min,edge exponent =1,law,coverage.csv,lean,,Unique inclusive endpoint fit and n-rate exponential inward error.
 fpareto,scale+shape1+shape2+shape3,min,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 fpareto,scale+shape1+shape3,min+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,scale+shape1+shape3,min+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
@@ -648,7 +648,7 @@ nsbeta,max+shape1,min+shape2,1<edge exponent <2,law,coverage.csv,lean,,Global jo
 nsbeta,max+shape1+shape2,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape1+shape2,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape1+shape2,min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
-nsbeta,max+shape1+shape2,min,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,max+shape1+shape2,min,edge exponent =1,law,coverage.csv,lean,,Unique inclusive endpoint fit and n-rate exponential inward error.
 nsbeta,max+shape1+shape2,min,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape2,min+shape1,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
 nsbeta,max+shape2,min+shape1,edge exponent =2,unbounded,beta.md,lean-local,UnivariateML.Endpoint3NonstandardBeta.free_end_shape_failure,A moving endpoint has its own shape free.
@@ -668,7 +668,7 @@ nsbeta,min+shape1,max+shape2,1<edge exponent <2,unbounded,beta.md,lean-local,Uni
 nsbeta,min+shape1+shape2,max,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,min+shape1+shape2,max,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,min+shape1+shape2,max,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_width_shapes_failure,Subunit contact.
-nsbeta,min+shape1+shape2,max,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,min+shape1+shape2,max,edge exponent =1,law,coverage.csv,lean,,Unique inclusive endpoint fit and n-rate exponential inward error.
 nsbeta,min+shape1+shape2,max,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,min+shape2,max+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,min+shape2,max+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
@@ -720,12 +720,12 @@ pareto3,scale,min+shape,1<edge exponent <2,unbounded,pareto.md,lean-local,Univar
 pareto3,scale+shape,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto3,scale+shape,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto3,scale+shape,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit,Subunit contact.
-pareto3,scale+shape,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto3,scale+shape,min,edge exponent =1,law,coverage.csv,lean,,Unique inclusive endpoint fit and n-rate exponential inward error.
 pareto3,scale+shape,min,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto3,shape,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto3,shape,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto3,shape,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIII.held_shape_failure,Subunit contact.
-pareto3,shape,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto3,shape,min+scale,edge exponent =1,law,coverage.csv,lean,,Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits.
 pareto3,shape,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,all free,min+scale+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
 pareto4,all free,min+scale+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2ParetoIV.threshold_spike,A free lower exponent permits a spike.
@@ -757,12 +757,12 @@ pareto4,scale+shape1,min+shape2,1<edge exponent <2,unbounded,pareto.md,lean-loca
 pareto4,scale+shape1+shape2,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto4,scale+shape1+shape2,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto4,scale+shape1+shape2,min,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint2FellerParetoRegular.fixed_scale_shapes_fit; UnivariateML.Endpoint2ParetoIV.threshold_spike,Subunit contact.
-pareto4,scale+shape1+shape2,min,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,scale+shape1+shape2,min,edge exponent =1,law,coverage.csv,lean,,Unique inclusive endpoint fit and n-rate exponential inward error.
 pareto4,scale+shape1+shape2,min,1<edge exponent <2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 pareto4,scale+shape2,min+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 pareto4,scale+shape2,min+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 pareto4,scale+shape2,min+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIV.held_scale_power_failure,Subunit contact.
-pareto4,scale+shape2,min+shape1,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,scale+shape2,min+shape1,edge exponent =1,law,coverage.csv,lean,,Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits.
 pareto4,scale+shape2,min+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 pareto4,shape1,min+scale+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 pareto4,shape1,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
@@ -772,7 +772,7 @@ pareto4,shape1,min+scale+shape2,1<edge exponent <2,unbounded,pareto.md,lean-loca
 pareto4,shape1+shape2,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,shape1+shape2,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,shape1+shape2,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3ParetoIV.held_shapes_failure,Subunit contact.
-pareto4,shape1+shape2,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+pareto4,shape1+shape2,min+scale,edge exponent =1,law,coverage.csv,lean,,Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits.
 pareto4,shape1+shape2,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 pareto4,shape2,min+scale+shape1,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.
 pareto4,shape2,min+scale+shape1,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,Simultaneous scale and upper-shape collapse.

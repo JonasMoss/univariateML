@@ -1,6 +1,6 @@
 # Pointwise MLE asymptotics coverage
 
-Global selection review · 2026-12-15 · original inventory TASK-635
+Global selection review · 2026-12-16 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
@@ -48,9 +48,11 @@ existing direct results, two proofs for generalized beta with one factor
 held, five [skew Student fits](gb2.md#a-single-active-bound-and-skew-student)
 and eight Fréchet and GEV fits. Five use the [active bound](pointwise-tools.md#one-bound-with-moving-support)
 and three use [fixed positive shape](pointwise-tools.md#fixed-positive-shape).
-There are 12 combinations of earlier ingredients, four
+Eight additional [inclusive contact results](pointwise-tools.md#inclusive-contact)
+cover six Pareto and two nonstandard beta fits.
+There are four combinations of earlier ingredients, four
 estimator mismatches and 11 domain extensions left. Among the 842 law rows,
-723 now point directly to Lean-labelled evidence, 27 still require a
+731 now point directly to Lean-labelled evidence, 19 still require a
 separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).

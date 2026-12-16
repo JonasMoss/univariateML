@@ -20,6 +20,11 @@ all 24 rows above one. For the joint fits, Lean gives attainment and
 uniqueness with probability tending to one. The stronger almost sure
 eventual assertion below remains a written result.
 
+At $a=1$ the [inclusive contact results](pointwise-tools.md#inclusive-contact)
+cover all three threshold-only fits and the three joint fits for Pareto
+III and IV. The two Feller–Pareto fits with a free nuisance coordinate
+still need full-sample joint limit proofs.
+
 ## Scope and result
 
 For $y=x-\mu>0$ write

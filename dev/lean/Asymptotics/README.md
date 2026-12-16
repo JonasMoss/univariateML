@@ -64,6 +64,13 @@ with probability tending to one. See [GB2 and Feller–Pareto](Families/GB2Globa
 see [NSBetaBoth](Families/NSBetaBothPhysical.lean) and the
 [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits).
 
+At a unit edge use [Contact](Threshold/Contact.lean) to reduce the joint
+fit to a nuisance maximum at the sample minimum. [ContactLimit](Threshold/ContactLimit.lean)
+transfers joint limits to exact global fits. [ParetoContactJoint](Families/ParetoContactJoint.lean)
+gives the three Pareto III and IV applications. [ParetoClanContact](Families/ParetoClanContact.lean)
+and [NSBetaContact](Families/NSBetaContact.lean) give five endpoint-only laws.
+See the [contact proof and targets](../../research/asymptotics-coverage/pointwise-tools.md#inclusive-contact).
+
 With only the endpoint free, start with the [global results and normalizations](../../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
 [ParetoThresholdRegular](Families/ParetoThresholdRegular.lean) and
 [ParetoThresholdLimits](Families/ParetoThresholdLimits.lean) give the

@@ -2,7 +2,7 @@
 
 [Pointwise inventory](README.md) · [Formalization plan](../../roadmap/2026-12-14-pointwise-lean.md) · [Lean routes](../../lean/Asymptotics/README.md)
 
-**15 December 2026.** A limit for a local maximum describes a global fit
+**16 December 2026.** A limit for a local maximum describes a global fit
 once they agree with probability tending to one. For changing feasible
 sets, comparison of values can give the limit directly. In both routes
 the event of selecting a face can require a separate proof. The closure
@@ -69,6 +69,79 @@ sufficiently small fixed neighborhood with probability tending to one.
 Then `NegativeOn.selection` gives equality with probability tending to
 one. `transfer` carries the law of any measurable sample-dependent
 report, including mixed rates and exact decision indicators.
+
+### Inclusive contact
+
+At a unit edge the density has a finite positive limit from inside
+the support. Assigning zero instead gives the same probability law at
+every fixed parameter. When the threshold is fitted, this modification
+makes the likelihood vanish at the sample minimum. The eight results
+here use the inclusive convention.
+
+**One free endpoint.** [ParetoClanContact](../../lean/Asymptotics/Families/ParetoClanContact.lean)
+sets the contact value to the right limit $C$. It proves equality of
+the sampling laws and strict optimality of the minimum on every
+nonempty sample, even with ties. The inward error times $n$ tends to
+an exponential of rate $C$. For Pareto IV this is $q/s$ and for
+Pareto III it is $1/s$. [NSBetaContact](../../lean/Asymptotics/Families/NSBetaContact.lean)
+uses the largest distance from the held endpoint. For the lower
+endpoint the inward error is $X_{(1)}-L$, and for the upper endpoint
+it is $U-X_{(n)}$. Multiply by $n/(U-L)$ to obtain the exponential
+limit with rate equal to the opposite shape. These two fits are
+unique almost surely at every positive sample size.
+
+**Joint fitting.** Suppose the excess log likelihood $\ell(y,t)$
+decreases strictly in $y\ge0$ for every nuisance value $t\in D$.
+Write $m=\min_i x_i$. The [finite equivalence and selector](../../lean/Asymptotics/Threshold/Contact.lean)
+give
+$$
+ (b,t)\text{ maximizes the joint likelihood}
+ \iff b=m,\quad t\in\arg\max_{u\in D}\sum_{i=1}^n\ell(x_i-m,u).
+$$
+The sum retains the zero excess. For a continuous criterion on
+$[0,\infty)\times D$ with a nonempty sigma-compact nuisance domain,
+the selector chooses a maximum whenever one exists. For atomless iid
+samples the minimum is unique almost surely. It therefore suffices
+to prove existence and uniqueness for sufficiently large vectors
+with one zero and all other coordinates positive.
+
+[The transfer theorem](../../lean/Asymptotics/Threshold/ContactLimit.lean)
+takes a joint limit for the sample minimum and any maximizing scalar
+nuisance estimate. It supplies a measurable joint estimator, uniqueness
+almost surely for all sufficiently large sample sizes and the same
+limit for every measurable joint fit with vanishing failure probability.
+The limit need not be a product law.
+
+**Pareto application.** At $p=\gamma=1$ the
+[physical law](../../lean/Asymptotics/Families/ParetoContactLaw.lean)
+equals that of $\mu+s(e^Y-1)$ for $Y\sim\mathrm{Exp}(q)$.
+[Deterministic nuisance fits](../../lean/Asymptotics/Threshold/ParetoContactFit.lean)
+give unique scale maximization once $(n-1)q>1$ on samples with a unique
+minimum. For the shape estimate two distinct observations suffice.
+[The three joint results](../../lean/Asymptotics/Families/ParetoContactJoint.lean)
+prove equivalence with the physical density product for all trials
+and give the following independent limits for $n(\hat\mu-\mu)$ and
+$\sqrt n(\hat t-t)$.
+
+| Free nuisance $t$ | Exponential rate | Gaussian variance |
+|---|---:|---:|
+| Pareto III scale $s$ | $1/s$ | $3s^2$ |
+| Pareto IV scale $s$ | $q/s$ | $s^2(q+2)/q$ |
+| Pareto IV upper shape $q$ | $q/s$ | $q^2$ |
+
+The 12 targets below include seven new modules. The transitive axiom
+audit of all 58 theorem declarations in those modules found only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.NSBetaContact Asymptotics.Families.ParetoClanContact \
+  Asymptotics.Families.ParetoContactJoint Asymptotics.Families.ParetoContactLaw \
+  Asymptotics.Threshold.Contact Asymptotics.Threshold.ContactLimit \
+  Asymptotics.Threshold.ParetoContactFit Asymptotics.Threshold.JumpReduction \
+  Asymptotics.Threshold.JumpJoint Asymptotics.Threshold.JumpScaleLimits \
+  Asymptotics.Families.NSBetaEdge Asymptotics.Families.ParetoClanEdge
+```
 
 ### One free endpoint
 

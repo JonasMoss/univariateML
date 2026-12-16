@@ -24,9 +24,9 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 19 direct results, 12 requiring combinations of existing results,
-four estimator mismatches and 11 extensions. Of 842 law rows, 723 now
-point directly to Lean-labelled evidence, 27 retain separate global
+include 27 direct results, four requiring combinations of existing results,
+four estimator mismatches and 11 extensions. Of 842 law rows, 731 now
+point directly to Lean-labelled evidence, 19 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -45,10 +45,15 @@ shape and the corresponding GEV location-scale plane. A deterministic
 profile comparison turns any feasible local maximum into the unique
 global maximum. This avoids extending the exterior gap to shapes below one.
 
-**Next shared question.** Can a common theorem transfer exact fits
-and their joint limits through an inclusive endpoint likelihood?
-[Eight assembly rows](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-27)
-involve Pareto or beta contact.
+**Inclusive contact, 16 December.** [Eight more rows](../research/asymptotics-coverage/pointwise-tools.md#inclusive-contact)
+now have direct Lean evidence. A strictly decreasing excess likelihood
+reduces joint maximization to nuisance fitting at the minimum. This gives
+a common selection and transfer theorem for the three joint Pareto fits.
+
+**Next shared question.** Can the [four estimator mismatches](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-19)
+be resolved by controlling the effect of the single retained observation?
+Start with the exact numerator correction in nonstandard beta. The two
+Feller–Pareto fits also need a joint limit with the endpoint.
 
 ## What the counts say
 

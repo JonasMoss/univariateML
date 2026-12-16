@@ -267,6 +267,13 @@ The concavity argument then identifies their local solution globally.
 
 ## Unit contact and aliases
 
+For nonstandard beta with one endpoint free and all other parameters
+held, [the Lean results](pointwise-tools.md#inclusive-contact) give the
+unique inclusive fit almost surely for all positive sample sizes at
+unit moving shape. They also show that the strict-support product
+vanishes at the fit. The two cases with a free opposite shape still
+need the full-sample nuisance calculation.
+
 For the eight one-edge regimes in the table with $q=1$ **held**, use
 the inclusive endpoint convention. On a strict support use the same
 formulas for the supremum in the closure. For any fixed $\lambda=pa$
