@@ -11,7 +11,8 @@ each row one primary proof route so that the counts add up.
 **Start with the 22 half-family rows.** One optimization covers 14 SGED
 and eight two-piece Student rows apart from the exception below. We now
 have a [Lean proof of existence and uniqueness](#confinement-and-the-poisson-winner)
-for the limiting optimization, a [sample bound](#from-arrivals-to-iid-samples)
+for the limiting optimization, a [sample bound](#from-arrivals-to-iid-samples),
+the [broad-side expansion at held shape](#broad-side-expansion)
 and a [joint field limit](#joint-limit-on-compact-sets-of-positive-widths). The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
@@ -28,7 +29,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 22 | SGED and two-piece Student. Verify the bulk expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
+| `thin-side` | 22 | SGED and two-piece Student. Complete the free-shape expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -186,7 +187,8 @@ The sum is zero at an admissible hard trial. In particular, if the bulk
 allowance is $U-a t^2$ with $a>0$ and the trial's gain is at least $-V$,
 [Margin.competitive](../../lean/Asymptotics/Families/EdgeSample.lean)
 bounds $\epsilon(|D|+A)+a t^2$ by $C(B+2)+U+V$. Here $t$ can be the
-root-$n$ regular displacement. The bulk inequality is a premise.
+root-$n$ regular displacement. The bulk inequality is a premise of this
+general result. The next section supplies it for held shape.
 
 * [moving_gain](../../lean/Asymptotics/Families/EdgeMoving.lean) retains
   one slope strictly above one for all nearby shapes. Uniform continuity
@@ -202,6 +204,71 @@ root-$n$ regular displacement. The bulk inequality is a premise.
 * The [log normalizer](../../lean/Asymptotics/Families/EdgeNormalizer.lean)
   costs at least $(1-\epsilon)A$ locally. The [remaining margin](../../lean/Asymptotics/Families/EdgeMargin.lean)
   absorbs this error and the error in the join term.
+
+### Broad-side expansion
+
+[Equation (7)](../evaluations/2026-12-13-twopiece-half.md#2-broad-side-expansion-and-ordered-depths)
+splits the occupied side into a change at a fixed join and a translation.
+Let $\mathcal B_n(d,b,u)$ sum the log densities of the half family at
+scale $b$ and shape $u$, evaluated at $(X_i-d)_+$. For both families
+and every $v>0$, the [translation theorems](../../lean/Asymptotics/Families/BroadFamilies.lean)
+give
+
+$$
+\left|\mathcal B_n(d,b,u)-\mathcal B_n(0,b,u)-ncd\right|
+\le \epsilon n|d|.
+$$
+
+Almost surely, for each $\epsilon>0$ there is a neighborhood of $(0,1,v)$
+on which this holds for all sufficiently large $n$. This includes
+data-dependent choices, either sign of $d$, and $d=0$. The analytic
+result allows moving shapes even below the GED fitting bound.
+
+* [Clipped secants](../../lean/Asymptotics/Families/BroadContinuous.lean)
+  extend continuously at zero displacement for every positive observation.
+  For [concave powers](../../lean/Asymptotics/Families/BroadPower.lean),
+  $1-z^u\le 1-z$ on $[0,1]$ controls an entire segment reaching the join.
+  Over $v/2\le u\le 2v$ the smallest exponent in the
+  [GED envelope](../../lean/Asymptotics/Families/BroadPowerEnvelope.lean)
+  is $v/2-1>-1$. [Student](../../lean/Asymptotics/Families/BroadStudent.lean)
+  has a constant envelope.
+* [Integrating the negative density derivative](../../lean/Asymptotics/Families/BroadMean.lean)
+  gives the coefficient $c$. The [local uniform strong law](../../lean/Asymptotics/Local/UniformSum.lean)
+  then gives the [shift expansion](../../lean/Asymptotics/Families/BroadShift.lean).
+  Only integrability of the envelope is needed. For GED $v\le 1/2$
+  the spatial derivative has infinite second moment.
+
+**Held shape.** Put $r=\log b$, $H=\mathcal B_n(d,e^r,v)-\mathcal B_n(0,1,v)$
+and $Z_n=n^{-1/2}\sum_i S(X_i)$. The [joint expansion](../../lean/Asymptotics/Families/BroadExpansion.lean)
+has the same almost-sure local quantifiers and gives
+
+$$
+\left|H-D-\sqrt n\,r Z_n+\tfrac12 n I r^2\right|
+\le \epsilon n(|d|+r^2).
+$$
+
+| Half law | Log-scale score $S(x)$ | $I=E[S^2]$ |
+|---|---|---|
+| [GED](../../lean/Asymptotics/Families/BroadPowerScale.lean) | $v x^v-1$ | $v$ |
+| [Student](../../lean/Asymptotics/Families/BroadStudentScale.lean) | $(v+1)x^2/(v+x^2)-1$ | $2v/(v+3)$ |
+
+Both scores are centered and their variances equal the expected negative
+second derivatives. The [scalar embedding](../../lean/Asymptotics/Basic/ScalarScore.lean)
+turns these identities into the score hypotheses of the joint limit below
+via `power_moments` and `student_moments`.
+
+On the sample margin event above, [BroadExpansion.competitive](../../lean/Asymptotics/Families/BroadCompetitive.lean)
+gives, eventually for all sufficiently local held-shape trials with gain
+at least $-V$ and $w=e^r$,
+
+$$
+\epsilon(|D|+A)+\tfrac14 n I r^2
+\le C(B+2)+2 Z_n^2/I+V .
+$$
+
+This includes admissible hard trials. The expansion radius can depend on
+the sample path. The $C/B$ probability bound concerns the margin event
+alone. Global localization still needs a separate argument.
 
 ### Joint limit on compact sets of positive widths
 
@@ -224,10 +291,13 @@ keeps widths away from zero even though the sample bound includes zero.
 
 ### Next proof
 
-Verify the [broad-side expansion](../evaluations/2026-12-13-twopiece-half.md#2-broad-side-expansion-and-ordered-depths)
-and score moments in the fitting charts. Combine these with consistency,
-control of trials approaching zero width, exact branch selection and
-recovery of held moments. **Exception within two rows.** At SGED shape one with mean and
+For held shape, transfer the approximating field to the sample likelihood
+on compact sets, then treat widths tending to zero and exact branch
+selection. For free shape, supply the two-coordinate quadratic expansion,
+score moments and restrictions from the held moments. Both routes need
+global localization and recovery of the reported coefficients.
+
+**Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
 of maximizers. It requires the [separate second-order argument](../../lean/Asymptotics/Families/HalfFaceLaplaceHeld.lean).
 The new results do not change any coverage label.
@@ -236,8 +306,9 @@ The new results do not change any coverage label.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-targeted Lean build below passed. An audit of the 214 theorem declarations
-in these 39 modules found only `propext`, `Classical.choice` and `Quot.sound`
+two targeted Lean builds below passed. The audits covered 214 theorem
+declarations in the first 39 modules and 107 in the next 16. They found only
+`propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
 ```sh
@@ -281,4 +352,24 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeUnique \
   Asymptotics.Families.EdgeWindow \
   Asymptotics.Families.EdgeWinner
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.ScalarScore \
+  Asymptotics.Families.BroadBasic \
+  Asymptotics.Families.BroadCompetitive \
+  Asymptotics.Families.BroadContinuous \
+  Asymptotics.Families.BroadExpansion \
+  Asymptotics.Families.BroadFamilies \
+  Asymptotics.Families.BroadMean \
+  Asymptotics.Families.BroadPower \
+  Asymptotics.Families.BroadPowerEnvelope \
+  Asymptotics.Families.BroadPowerScale \
+  Asymptotics.Families.BroadScale \
+  Asymptotics.Families.BroadScaleTaylor \
+  Asymptotics.Families.BroadShift \
+  Asymptotics.Families.BroadStudent \
+  Asymptotics.Families.BroadStudentScale \
+  Asymptotics.Local.UniformSum
 ```

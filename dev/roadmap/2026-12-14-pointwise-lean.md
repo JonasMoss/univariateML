@@ -35,8 +35,11 @@ The [common confinement theorem](../research/asymptotics-coverage/written.md#con
 now gives existence and uniqueness on the rate-one Poisson path with
 the envelope argument. The [iid count bound and joint field limit](../research/asymptotics-coverage/written.md#from-arrivals-to-iid-samples)
 extend the argument to local sample competitors and compact sets of
-positive widths. Next verify the broad-side likelihood expansion and
-score moments, then prove exact branch selection and joint convergence.
+positive widths. The [broad-side expansion](../research/asymptotics-coverage/written.md#broad-side-expansion)
+now covers join movement with varying shape, plus log-scale curvature,
+score moments and local confinement with held shape. Next transfer the
+held-shape field to the actual likelihood and treat widths approaching
+zero. The joint scale and shape expansion and exact selection remain open.
 Preserve the separate second-order half-Laplace case with both moments
 held. Leave each label written until the estimator law is covered.
 
