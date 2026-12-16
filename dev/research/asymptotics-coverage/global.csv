@@ -814,8 +814,8 @@ sged,mean,nu+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use
 sged,mean,nu+sd+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,mean,nu+sd+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,mean,nu+sd+xi,unif [atlas limit 1],law,coverage.csv,written,,
-sged,mean,nu+sd+xi,right translated half-family [atlas limit 2],law,coverage.csv,written,,
-sged,mean,nu+sd+xi,left translated half-family [atlas limit 3],law,coverage.csv,written,,
+sged,mean,nu+sd+xi,right translated half-family [atlas limit 2],law,coverage.csv,lean,,
+sged,mean,nu+sd+xi,left translated half-family [atlas limit 3],law,coverage.csv,lean,,
 sged,mean+nu,sd+xi,interior (regular stratum),law,coverage.csv,lean,,
 sged,mean+nu,sd+xi,1/2<nu<=1,law,coverage.csv,lean,,
 sged,mean+nu,sd+xi,nu=1/2,law,coverage.csv,lean,,
@@ -868,8 +868,8 @@ sged,sd,mean+nu+xi,interior (regular stratum),law,coverage.csv,lean,,
 sged,sd,mean+nu+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,sd,mean+nu+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,sd,mean+nu+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-sged,sd,mean+nu+xi,right translated half-family [atlas limit 5],law,coverage.csv,written,,
-sged,sd,mean+nu+xi,left translated half-family [atlas limit 6],law,coverage.csv,written,,
+sged,sd,mean+nu+xi,right translated half-family [atlas limit 5],law,coverage.csv,lean,,
+sged,sd,mean+nu+xi,left translated half-family [atlas limit 6],law,coverage.csv,lean,,
 sged,sd+xi,mean+nu,interior (regular stratum),law,coverage.csv,lean,,
 sged,sd+xi,mean+nu,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,sd+xi,mean+nu,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
@@ -926,7 +926,7 @@ sstd,mean,nu+sd+xi,interior,law,coverage.csv,lean,,
 sstd,mean,nu+sd+xi,hnorm [atlas limit 1],law,coverage.csv,lean,,
 sstd,mean,nu+sd+xi,snorm [atlas limit 9],law,coverage.csv,lean,,
 sstd,mean,nu+sd+xi,two-piece t with 2 degrees of freedom [atlas limit 10],law,coverage.csv,lean,,
-sstd,mean,nu+sd+xi,ht [atlas limit 11],law,coverage.csv,written,,
+sstd,mean,nu+sd+xi,ht [atlas limit 11],law,coverage.csv,lean,,
 sstd,mean+nu,sd+xi,interior,law,coverage.csv,lean,,
 sstd,mean+nu,sd+xi,ht [atlas limit 33],law,coverage.csv,lean,,
 sstd,mean+nu+sd,xi,interior,law,coverage.csv,lean,,
@@ -951,7 +951,7 @@ sstd,nu+xi,mean+sd,interior,law,coverage.csv,lean,,
 sstd,sd,mean+nu+xi,interior,law,coverage.csv,lean,,
 sstd,sd,mean+nu+xi,hnorm [atlas limit 3],law,coverage.csv,lean,,
 sstd,sd,mean+nu+xi,snorm [atlas limit 15],law,coverage.csv,lean,,
-sstd,sd,mean+nu+xi,ht [atlas limit 16],law,coverage.csv,written,,
+sstd,sd,mean+nu+xi,ht [atlas limit 16],law,coverage.csv,lean,,
 sstd,sd,mean+nu+xi,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
 sstd,sd+xi,mean+nu,interior,law,coverage.csv,lean,,
 sstd,sd+xi,mean+nu,snorm [atlas limit 43],law,coverage.csv,lean,,

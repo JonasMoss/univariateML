@@ -71,9 +71,9 @@ reported coefficients and the finer endpoint clearance.
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
-complete the audit. Among the 842 law rows, **763** now point directly
-to Lean-labelled evidence and **79** have written evidence. The
-[remaining proof routes](written.md) group those 79 rows by shared mathematics. See the
+complete the audit. Among the 842 law rows, **769** now point directly
+to Lean-labelled evidence and **73** have written evidence. The
+[remaining proof routes](written.md) group those 73 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -139,10 +139,10 @@ The table counts truth strata as of 2026-12-16. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 848 |
+| lean | 854 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 79 |
+| written | 73 |
 | written-local | 34 |
 | none | 0 |
 
@@ -288,7 +288,10 @@ widths. [Holding SD and shape](written.md#global-fit-with-sd-and-shape-held)
 covers another three rows. The broad width has rate $n^2$ at GED shape
 one and Student df four, and rate $n$ elsewhere. Both width decisions have
 [positive probability](written.md#both-width-decisions-have-positive-probability).
-The remaining nine rows estimate shape under moment constraints.
+With [one moment held and shape free](written.md#global-fit-with-one-moment-held),
+the regular Gaussian quadratic restricts to a line or an inward ray.
+These six rows bring the half-family total to 19 of 22 in Lean.
+The remaining three rows hold both moments.
 At half-Laplace truth with
 both moments held, a positive narrow width wins with probability
 tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)

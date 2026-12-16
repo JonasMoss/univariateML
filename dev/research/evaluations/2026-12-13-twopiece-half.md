@@ -27,8 +27,11 @@ The exact hard decision, join and narrow width retain the same joint
 limiting law as with only shape held.
 The [SD and shape theorem](../asymptotics-coverage/written.md#global-fit-with-sd-and-shape-held)
 covers SGED 19 and 20 and SSTD 39. It sharpens (5) for the broad
-width when its first derivative vanishes. The remaining nine rows
-estimate shape under at least one moment constraint.
+width when its first derivative vanishes. The [single-moment theorem](../asymptotics-coverage/written.md#global-fit-with-one-moment-held)
+covers SGED 2, 3, 5 and 6 and SSTD 11 and 16. With mean held,
+Student df two is allowed. With SD held, every Student competitor
+must have df above two. This leaves SGED 12 and 13 and SSTD 29,
+all with both moments held, at written evidence.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

@@ -2,14 +2,15 @@
 
 16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 763 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 79 have written evidence.
+Of 842 global law rows, 769 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 73 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**The nine remaining half-family rows estimate shape under moment constraints.**
-They comprise six SGED and three two-piece Student rows. Lean covers three
+**Three half-family rows remain.** They hold both moments and
+estimate shape. Lean covers six rows with
+[one moment held and shape free](#global-fit-with-one-moment-held), three
 rows with [shape held](#global-fit-with-shape-held), three with
 [mean and shape held](#global-fit-with-mean-and-shape-held), three with
 [SD and shape held](#global-fit-with-sd-and-shape-held) and four all-free rows
@@ -32,7 +33,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 9 | SGED and two-piece Student. Estimate shape on the mean or SD constraint, then handle both moments held. |
+| `thin-side` | 3 | SGED and two-piece Student with both moments held. Eliminate scale and shape together and resolve the half-Laplace tie. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -828,16 +829,86 @@ constraint.
   had probability zero, the same would hold at each deterministic shift
   of the iid spacings and hence for their countable union.
 
+### Global fit with one moment held
+
+[Four Lean theorems](../../lean/Asymptotics/Families/EdgeLineFamilies.lean)
+cover **SGED 2 and 3 and SSTD 11** with mean held, and **SGED 5 and 6
+and SSTD 16** with SD held. Shape is free. The lower bound is one for
+GED and two for Student. The Student mean case includes the closure
+at two. Holding finite SD requires df strictly above two at truth
+and in every trial.
+
+**What carries over.** The same [joint law](../../lean/Asymptotics/Families/EdgeLineLaw.lean)
+holds for any constraint that, near truth, expresses log broad width
+as a twice continuously differentiable function $G(d,a,u)$ of join,
+thin width and shape. At $(0,0,v)$ this function vanishes. The full
+[global comparison](../../lean/Asymptotics/Families/EdgeLineFit.lean)
+uses the original restriction, including all its remote branches.
+The unrestricted likelihood gap confines all competitors that beat
+truth. A [compact local graph](../../lean/Asymptotics/Families/EdgeLineCompact.lean)
+then gives a [measurable fit](../../lean/Asymptotics/Families/EdgeLineExist.lean)
+that maximizes globally with probability tending to one. The existence
+construction can use a neighborhood of the fixed truth. The conclusion
+covers every measurable fit satisfying that same optimality condition.
+
+**What changes.** Write $H$ and $g$ for the unit half-law mean and
+variance. The [moment graphs](../../lean/Asymptotics/Families/EdgeLineMomentFamilies.lean)
+give the [tangent vector](../../lean/Asymptotics/Families/EdgeLineMomentTangent.lean)
+$q=(\partial_u G(0,0,v),1)$ with
+
+$$
+q_1 =
+\begin{cases}
+-H'(v)/H(v) & \text{mean held},\\
+-g'(v)/(2g(v)) & \text{SD held}.
+\end{cases}
+$$
+
+Here $q_1$ denotes the first component, indexed by zero in Lean.
+Let $J$ be the two-dimensional score covariance for log broad width
+and shape, $I_q=q^\top Jq>0$, and $Z\sim N(0,J)$ independent of
+the Poisson arrivals. Set $T=q^\top Z/I_q$ in the interior and
+$T=\max(0,q^\top Z/I_q)$ at the lower bound. The [optimal step](../../lean/Asymptotics/Families/EdgeLineOpt.lean)
+gives the joint limits
+
+$$
+\sqrt n\,(\log\widehat b,\widehat u-v)\Rightarrow Tq,
+\qquad
+\ell_{\max}-\ell_{\rm true}\Rightarrow F_*+I_q T^2/2 .
+$$
+
+The [joint convergence](../../lean/Asymptotics/Families/EdgeLineLimit.lean)
+includes the first depth, scaled join and width and the exact zero-width
+indicator. [Both width decisions](../../lean/Asymptotics/Families/EdgeLineCompare.lean)
+retain their Poisson probabilities. At the lower bound each divides
+equally between exact shape contact and departure. At a fixed interior
+truth the probability of shape contact tends to zero.
+
+**Why the decisions survive.** There are three separate comparisons.
+
+1. A [lift of each bounded trial](../../lean/Asymptotics/Families/EdgeLineLift.lean)
+   keeps its edge and shape, making the scaled regular vector uniformly
+   close to the tangent line. The $1/n$ edge displacement disappears
+   at the regular scale.
+2. [A strict small-width comparison](../../lean/Asymptotics/Families/EdgeLineSelection.lean)
+   substitutes the hard trial at the first depth at unchanged shape.
+   The change in broad scale has negligible likelihood cost by the
+   [uniform scale slope bound](../../lean/Asymptotics/Families/EdgeLineFlat.lean).
+3. The atom of the projected Gaussian cannot by itself distinguish
+   exact shape contact from a tiny positive increment. An interior
+   winner [maximizes locally along the graph](../../lean/Asymptotics/Families/EdgeLineLocal.lean),
+   so the [curvature bound](../../lean/Asymptotics/Families/EdgeLineCurve.lean)
+   limits the loss for a further scaled increment $h$ to $Ch^2$.
+   A strictly negative directional score would give linear loss at
+   the origin. The [closed comparison](../../lean/Asymptotics/Families/EdgeLineClosed.lean)
+   thus forces exact contact on that limiting event.
+
 ### Next proof
 
-The six rows holding just mean or just SD leave a single regular
-coordinate, shape. Start with **SGED 2 and 3 and SSTD 11**, holding
-mean. Use $b=a+(H_0-d)/H(v)$ to restrict the joint Gaussian quadratic
-to the tangent line of the constraint. Prove that the edge comparison
-survives the substitution, including exact width selection. At a lower
-shape bound the regular fit is on a ray and exact shape selection needs
-a separate comparison. The other three rows with both moments held
-need a different argument.
+**SGED 12 and 13 and SSTD 29** hold both moments. Solve simultaneously
+for broad width and shape as functions of join and thin width. There is
+no free regular coordinate. At the GED shape bound check which edge
+trials still lift to feasible shapes.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -848,11 +919,12 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-ten targeted Lean builds below passed. The audits covered 214 theorem
+eleven targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
 the fifth build, 133 in the next 15, 94 in the next 14, 103 in the
-next 18, 88 in the next 21 and 121 in the final 18. These counts include shared modules
+next 18, 88 in the next 21, 121 in the next 18 and 176 in the
+final 33. These counts include shared modules
 rechecked after refactoring. The fifth build rechecked the held-shape
 family theorems after factoring out the common sample event. The ninth
 also rechecked the interior and boundary comparisons after extracting
@@ -1120,4 +1192,41 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeSDTransfer \
   Asymptotics.Families.EdgeSDVariance \
   Asymptotics.Families.EdgeSoftWinner
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.EdgeLineApprox \
+  Asymptotics.Families.EdgeLineCapture \
+  Asymptotics.Families.EdgeLineCells \
+  Asymptotics.Families.EdgeLineClosed \
+  Asymptotics.Families.EdgeLineCompact \
+  Asymptotics.Families.EdgeLineCompare \
+  Asymptotics.Families.EdgeLineContact \
+  Asymptotics.Families.EdgeLineCurve \
+  Asymptotics.Families.EdgeLineDerivative \
+  Asymptotics.Families.EdgeLineExist \
+  Asymptotics.Families.EdgeLineFamilies \
+  Asymptotics.Families.EdgeLineFit \
+  Asymptotics.Families.EdgeLineFlat \
+  Asymptotics.Families.EdgeLineGap \
+  Asymptotics.Families.EdgeLineGraph \
+  Asymptotics.Families.EdgeLineLaw \
+  Asymptotics.Families.EdgeLineLift \
+  Asymptotics.Families.EdgeLineLimit \
+  Asymptotics.Families.EdgeLineLocal \
+  Asymptotics.Families.EdgeLineMargins \
+  Asymptotics.Families.EdgeLineMoment \
+  Asymptotics.Families.EdgeLineMomentFamilies \
+  Asymptotics.Families.EdgeLineMomentTangent \
+  Asymptotics.Families.EdgeLineObjective \
+  Asymptotics.Families.EdgeLineOpt \
+  Asymptotics.Families.EdgeLineResult \
+  Asymptotics.Families.EdgeLineScore \
+  Asymptotics.Families.EdgeLineSelection \
+  Asymptotics.Families.EdgeLineSign \
+  Asymptotics.Families.EdgeLineSlope \
+  Asymptotics.Families.EdgeLineTight \
+  Asymptotics.Families.EdgeLineTrial \
+  Asymptotics.Families.EdgeLineWinner
 ```
