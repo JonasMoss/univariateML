@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (389)
+### All three questions proved (397)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -384,6 +384,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | rayleigh | all free | lean (iff) | lean (exact) | lean (exact) |
 | rayleigh | sigma | lean (iff) | lean (exact) | lean (exact) |
 | sged | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
+| sged | mean+nu+xi | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| sged | nu+sd | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | sged | nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | sged | nu+xi | lean (iff) | lean (exact) | lean (exact) |
 | sgomp | b | lean (iff) | lean (exact) | lean (exact) |
@@ -407,7 +409,13 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | snorm | sd | lean (iff) | lean (exact) | lean (exact) |
 | snorm | sd+xi | lean (iff) | lean (exact) | lean (exact) |
 | snorm | xi | lean (iff) | lean (exact) | lean (exact) |
+| sstd | mean+nu | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| sstd | mean+nu+sd | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | sstd | mean+nu+sd+xi | lean (iff) | lean (exact) | lean (exact) |
+| sstd | mean+nu+xi | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| sstd | nu | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| sstd | nu+sd | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| sstd | nu+xi | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | std | mean+nu | lean (iff) | lean (exact) | lean (exact) |
 | std | mean+nu+sd | lean (iff) | lean (exact) | lean (exact) |
 | std | nu | lean (iff) | lean (exact) | lean (exact) |
@@ -441,7 +449,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (134)
+### Criterion proved, uniqueness open (126)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -530,12 +538,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sged | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sged | mean+nu+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sged | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | mean+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sged | nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | sd+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sged | xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -547,15 +553,9 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | sn | omega | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | mean+nu+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | mean+sd+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | mean+xi | lean (iff) | lean (exact) | lean (one-sided) |
-| sstd | nu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | nu+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| sstd | nu+xi | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | sstd | sd+xi | lean (iff) | lean (exact) | lean (one-sided) |
 | sstd | xi | lean (iff) | lean (exact) | lean (one-sided) |

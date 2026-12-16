@@ -16,14 +16,16 @@ Validation runs up to 2026-11-27, formerly listed here:
 
 - **Existence and uniqueness.** [Lean covers attainment and failure modes](research/evaluations/2026-12-13-held-failures-report.md)
   for all 523 base regimes. The [atlas](research/existence-atlas/overview.md)
-  grades 389 as complete on all three questions and 134 as one-sided on
+  grades 397 as complete on all three questions and 126 as one-sided on
   uniqueness. The latest written results cover [three location fits](research/evaluations/2026-12-16-location-multiplicity.md),
   [two Bhattacharjee width fits](research/evaluations/2026-12-16-bhatt-width.md),
-  [two EMG rate fits](research/evaluations/2026-12-16-emg-rate.md)
-  and Birnbaum–Saunders with [shape](research/evaluations/2026-12-16-fatigue-shape.md)
-  or [scale](research/evaluations/2026-12-16-fatigue-beta.md) fixed.
-  For 46 of those 134, [separate procedures](research/transcendence/exp-atlas.md)
-  can count maximizers on the stated arithmetic inputs, 40 conditional
+  [two EMG rate fits](research/evaluations/2026-12-16-emg-rate.md),
+  Birnbaum–Saunders with [shape](research/evaluations/2026-12-16-fatigue-shape.md)
+  or [scale](research/evaluations/2026-12-16-fatigue-beta.md) fixed,
+  [two skew generalized error fits](research/evaluations/2026-12-16-sged.md)
+  and [six skew Student fits](research/evaluations/2026-12-16-sstd.md).
+  For 44 of those 126, [separate procedures](research/transcendence/exp-atlas.md)
+  can count maximizers on the stated arithmetic inputs, 38 conditional
   on real Schanuel. See [the counting conventions](research/evaluations/2026-12-13-cardinality-audit.md)
   and [#80](https://github.com/JonasMoss/univariateML/issues/80).
 

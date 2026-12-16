@@ -1,8 +1,8 @@
 # Exact decisions for one-sided uniqueness masks
 
-The [mask table](exp-atlas.csv) covers the 134 rows in 42 families with
+The [mask table](exp-atlas.csv) covers the 126 rows in 42 families with
 `uniqueness_direction == "one-sided"` in the [existence atlas](../existence-atlas/atlas.csv).
-For **40 masks**, a first-order decision procedure can determine whether a
+For **38 masks**, a first-order decision procedure can determine whether a
 given sample has a maximum and how many labeled parameter vectors attain it.
 One reduction needs only real closed fields. Six further masks
 have separate integer procedures, five unconditional and one using real Schanuel.
@@ -10,10 +10,10 @@ have separate integer procedures, five unconditional and one using real Schanuel
 | Route | Masks | Scope |
 |---|---:|---|
 | `rcf` | 1 | Unconditional real closed field decision |
-| `exp` | 39 | Ordered real exponential field decision under real Schanuel |
+| `exp` | 37 | Ordered real exponential field decision under real Schanuel |
 | `discrete` | 5 | Unconditional integer procedures for urns and beta-binomial with alpha held |
 | `discrete_sc` | 1 | All-free beta-binomial, with real Schanuel for the fitted NB comparison |
-| `unresolved` | 88 | No general reduction for both questions supplied here |
+| `unresolved` | 82 | No general reduction for both questions supplied here |
 
 A mask denotes **all admissible values** of the stated holds, with observations
 and real holds given exactly as real algebraic numbers. Integers are encoded
@@ -140,26 +140,19 @@ settles that mask directly, so it has left this audit.
 ### Fixed shape in the two-piece families
 
 For [SGED](../../../univariateML-cpp/include/cppunivariate/distributions/sged/README.md)
-held `nu`, and [SSTD](../../../univariateML-cpp/include/cppunivariate/distributions/sstd/README.md)
-held `nu` or `nu+xi`, both mean and standard deviation are free.
-Use a raw join $a\in\mathbb R$, width $b>0$ and skew $q=\xi>0$. Write
-$z=(x-a)/b$ and take $v=z/q$ for $z>0$ and $v=qz$ otherwise. The kernel is
-$$
-\frac{1}{b(q+1/q)}
-\begin{cases}
- \exp(-|v|^\nu) & \text{SGED},\\
- (1+v^2)^{-(\nu+1)/2} & \text{SSTD}.
-\end{cases}
-$$
-The join uses value one in the braces. The dropped normalizing factor
-depends only on the fixed shape, by integrating separately on each side.
-For each $q$, the unit raw law has a finite mean $m_q$ and strictly positive
-finite standard deviation $s_q$ at the admissible shape ($\nu>0$ or
-$\nu>2$ respectively). Standardizing as in the dossiers gives the bijection
-$(a,b)\mapsto(a+b m_q,b s_q)$ onto the free mean and sd domain. The decision
-runs entirely in raw coordinates. It preserves cardinality without having
-to define either moment. It does not promise isolators for the public
-coefficients.
+with only $\nu$ held, use a raw join $a\in\mathbb R$, width $b>0$ and
+skew $q=\xi>0$. Write $z=(x-a)/b$ and take $v=z/q$ for $z>0$ and
+$v=qz$ otherwise. The kernel is $\exp(-|v|^\nu)/(b(q+1/q))$.
+The dropped normalizing factor depends only on the fixed shape. For each
+$q$ the unit raw law has finite mean $m_q$ and positive finite standard
+deviation $s_q$. Standardizing gives a bijection
+$(a,b)\mapsto(a+b m_q,b s_q)$ onto the free mean and sd domain, preserving
+cardinality without having to define either moment.
+
+The [SGED skew and spread rules](../evaluations/2026-12-16-sged.md)
+settle two other fixed-shape masks. The [skew Student width analysis](../evaluations/2026-12-16-sstd.md)
+covers all remaining fixed-df masks. It additionally gives unconditional
+arithmetic counts on algebraic inputs when both moments are free.
 
 ## Separate integer procedures
 
@@ -192,11 +185,11 @@ Any winning infinite integer ray gives countably many winners. Otherwise
 count the distinct winning points from the finite tests. The interval test
 above applies only to the field reductions.
 
-## What blocks the remaining 88 masks
+## What blocks the remaining 82 masks
 
 | Obstacle | Masks | Families |
 |---|---:|---|
-| Beta or Gamma factors, including standardization constants | 63 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
+| Beta or Gamma factors, including standardization constants | 57 | betapr, bnbinom, fpareto, gb2, ged, genbeta, gengamma, ht, invtrgamma, lst, sged, sstd, std, trgamma |
 | Normal integrals or variable error functions | 12 | bhatt, emg, huber, sn |
 | Incomplete beta | 9 | st |
 | Modified Bessel functions | 4 | nig, skellam |
@@ -267,8 +260,8 @@ def key(row):
     return row["family"], row["held"], row["free"], row["dossier"].split(":")[0]
 
 assert list(map(key, masks)) == list(map(key, table))
-assert len({(r["family"], r["held"]) for r in table}) == len(table) == 134
+assert len({(r["family"], r["held"]) for r in table}) == len(table) == 126
 assert len({r["family"] for r in table}) == 42
 assert all(Path(r["dossier"]).is_file() for r in table)
-assert Counter(r["route"] for r in table) == dict(rcf=1, exp=39, discrete=5, discrete_sc=1, unresolved=88)
+assert Counter(r["route"] for r in table) == dict(rcf=1, exp=37, discrete=5, discrete_sc=1, unresolved=82)
 ```

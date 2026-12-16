@@ -178,3 +178,5 @@ bhatt,sigma,uniqueness,written,The Lean result covers the normal threshold and a
 fatigue,beta,uniqueness,written,"The 2026-12-16 claim extends the Lean result with coefficient counts, generic separation down to two levels and an algebraic exchange."
 lst,df+sigma,uniqueness,written,The Lean theorem covers the earlier location comparison. The 2026-12-16 claim adds a coefficient formula and sharp multiplicity results.
 std,nu+sd,uniqueness,written,The Lean theorem covers the earlier location comparison. The 2026-12-16 claim adds a coefficient formula and sharp multiplicity results.
+sged,mean+nu+xi,uniqueness,written,The earlier Lean result covers the convex case and a subunit tie. The stronger claim includes all skew transitions and arbitrary multiplicities.
+sstd,mean+nu+xi,uniqueness,written,The Lean result does not cover the new width diagram or the classification along data paths.

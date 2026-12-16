@@ -84,12 +84,10 @@ sged,all free,mean+nu+sd+xi,unresolved,Variable shape leaves Gamma normalization
 sged,mean,nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+nu,sd+xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+nu+sd,xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
-sged,mean+nu+xi,sd,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+sd,nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+sd+xi,nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,mean+xi,nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,nu,mean+sd+xi,exp,Free mean and sd absorb both moment constants at fixed shape,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
-sged,nu+sd,mean+xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,sd,mean+nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,sd+xi,mean+nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
 sged,xi,mean+nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sged/README.md
@@ -101,15 +99,9 @@ sn,all free,alpha+omega+xi,unresolved,Variable normal CDF factor,univariateML-cp
 sn,omega,alpha+xi,unresolved,Variable normal CDF factor,univariateML-cpp/include/cppunivariate/distributions/sn/README.md
 sstd,all free,mean+nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,mean,nu+sd+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,mean+nu,sd+xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,mean+nu+sd,xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,mean+nu+xi,sd,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,mean+sd,nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,mean+sd+xi,nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,mean+xi,nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,nu,mean+sd+xi,exp,Free mean and sd absorb both moment constants at fixed shape,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,nu+sd,mean+xi,unresolved,Fixed standardized coordinate leaves shape-specific moment constants,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
-sstd,nu+xi,mean+sd,exp,Free mean and sd absorb both moment constants at fixed shape,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,sd,mean+nu+xi,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,sd+xi,mean+nu,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
 sstd,xi,mean+nu+sd,unresolved,Variable shape leaves Gamma normalization even in raw coordinates,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md
