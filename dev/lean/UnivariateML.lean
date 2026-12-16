@@ -288,6 +288,10 @@ public import UnivariateML.Family.Zero6Families
 public import UnivariateML.Family.Zero6Inflated
 public import UnivariateML.Family.Zero6Scores
 public import UnivariateML.Family.Zero6ZeroAtoms
+public import UnivariateML.Family.ZeroHurdle
+public import UnivariateML.Family.ZeroInflatedGolden
+public import UnivariateML.Family.ZeroInflatedParent
+public import UnivariateML.Family.ZeroInflatedSize
 public import UnivariateML.Family.Base7Binomial
 public import UnivariateML.Family.Base7DGamma
 public import UnivariateML.Family.Base7GPD

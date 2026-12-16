@@ -510,3 +510,15 @@ For held positive size $r$ and a finite retained count window, the
 excluded $p=0$ law has mass proportional to $(r)_k/k!$. The limit
 condition identifies this law by its size and integer cuts and carries
 its conditional log likelihood. At size one it is the discrete uniform.
+
+### Fixed zero inflation
+
+For mixed samples with overall mean $a$ and positive mean $b$, hold inflation $\pi<1$ and size $r>0$. The [uniqueness criterion](../../../../../dev/research/evaluations/2026-12-16-inflated-counts.md) gives one fit for every such hold unless $b-a>(\sqrt{1+a/r}+\sqrt{1+b/r})^2$. In that case exactly one inflation probability gives two global fits and every other one gives a unique fit. In particular, the fit is always unique on mixed samples at $0<r\le 1$.
+
+### Fixed parent probability and free size
+
+With positives and $0<p<1$ fixed, the [inflated size likelihood](../../../../../dev/research/evaluations/2026-12-16-inflated-size.md#held-inflation) has at most two winners. If two sizes can win together, exactly one held inflation produces that tie. Fitting inflation jointly gives a unique fit. The [positive-truncated score](../../../../../dev/research/evaluations/2026-12-16-inflated-size.md#positive-truncation-and-hurdle-models) decreases strictly, with an explicit test for the size-zero logarithmic endpoint. This also determines the size in the zero-modified model.
+
+### Zero inflation with both parent parameters free
+
+With positives, [varying held inflation](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#negative-binomial-with-held-inflation) gives a finite sequence of switches between winning branches. On [$(0,6,14)$](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#two-finite-global-fits-on-three-observations) exactly one inflation gives two finite fits. With inflation free, a [histogram-based rule](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#negative-binomial-with-free-inflation) counts winners using monotone equations and exact real comparisons. Universal uniqueness with positives remains open. These results do not change the numerical certificate.

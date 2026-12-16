@@ -225,3 +225,7 @@ and the appended TASK-132 cases in `test.cpp` for the validation scope.
 For positive conditioning, the normalizer is `1 - exp(-lambda)`. Its likelihood uses the stable parent Poisson mass at the returned lambda; subtracting the large factorial and power terms directly loses the finite likelihood at counts near the integer representation limit. Zero modification adds the Bernoulli hurdle contribution to this conditional likelihood.
 
 In a Poisson hurdle, an empty positive part leaves a free lambda unidentified; holding lambda leaves the Bernoulli zero-mass problem. In the inflated law, an all-zero sample with both lambda and pi free has the continuum of maxima pi = 1, lambda > 0.
+
+### Fixed zero inflation
+
+For mixed samples with overall mean $a$ and positive mean $b$, hold inflation $\pi<1$. The [uniqueness criterion](../../../../../dev/research/evaluations/2026-12-16-inflated-counts.md) gives one fit for every such hold unless $b-a>4$. In that case exactly one inflation probability gives two global fits and every other one gives a unique fit.

@@ -513,3 +513,15 @@ counts observed and both parent coefficients free, every integer
 $n\ge L+1$ attains at $p=A/(n-L+A)$, where $A=(L+1)$ times the
 observed frequency ratio of $L+1$ to $L$. The fit reports this
 integer-indexed maximizer set.
+
+### Fixed zero inflation
+
+For mixed samples with overall mean $a$ and positive mean $b$, hold inflation $\pi<1$ and size $N>0$. The [uniqueness criterion](../../../../../dev/research/evaluations/2026-12-16-inflated-counts.md) gives one fit for every such hold unless $b-a>(\sqrt{1-a/N}+\sqrt{1-b/N})^2$. In that case exactly one inflation probability gives two global fits and every other one gives a unique fit. For example, [two observations](../../../../../dev/research/evaluations/2026-12-16-inflated-counts.md#a-golden-ratio-example) can give a tie between $p=(\sqrt 5-1)/2$ and $p=1$.
+
+### Fixed parent probability and free size
+
+With at least one positive count and both probability and inflation held, [at most four sizes win](../../../../../dev/research/evaluations/2026-12-16-inflated-size.md#held-inflation). The sample $(0,9)$ at $p=1/2$ and $\pi=3/32771$ gives [exactly sizes 13 through 16](../../../../../dev/research/evaluations/2026-12-16-inflated-size.md#the-four-winners). Freeing inflation leaves at most two consecutive sizes. These counts describe the mathematical maximizing set, independently of numerical search budgets.
+
+### Fixed inflation with both parent parameters free
+
+With positives, a [finite size cutoff](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#binomial-with-held-inflation) covers every fit even at equality with the ZIP limit. The mathematical comparison terminates for algebraic inflation. As inflation increases, winning sizes decrease weakly. One [33-count sample](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#infinitely-many-binomial-switches) visits every sufficiently large size with infinitely many exact ties between neighbors. The numerical fitter retains its existing search budget.
