@@ -4,7 +4,10 @@ Written proof, 13 December 2026. This supplements the existing
 [regular Lean results](2026-12-04-asymp-heavy-report.md) with one
 argument through shape zero and at the active lower shape bound.
 It also covers the regular positive shapes whose support moves.
-The proof here is not a Lean verification.
+This is a written proof. The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
+cover the score and information throughout this range, attainment
+in probability, consistency, and additional fixed-shape conclusions.
+The full joint theorem below remains a written result.
 
 ## Statement
 

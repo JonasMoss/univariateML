@@ -7,7 +7,14 @@ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 set_option linter.style.header false
 
-/-! # The held-location exception to the fitted lower shape bound -/
+/-! # The held-location exception to the fitted lower shape bound
+
+## Deviations
+
+Escape to minus infinity uses only log moment conditions and a fixed
+location. The subsequent small-scale and compact arguments specialize
+to the original interior negative-shape domain.
+-/
 @[expose] public section
 
 open Real Set Filter Topology MeasureTheory ProbabilityTheory
@@ -106,16 +113,16 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 def extraDomain (p : V) : Set V := {q∈wideDomain | q 0=p 0 ∧ q 2≤-1}
 
-theorem extra_shape_excludes {p : V} (hp : p∈domain) (s : IIDSample P (law p)) :
-    ∃ A≥(1:ℝ), ∃ δ>0, Excludes P (extendedMeanGap s (fun x ↦ logDensity x p) logE)
+theorem extra_shape_excludes_of_moments {p : V} (s : IIDSample P (law p))
+    [IsProbabilityMeasure (law p)] {T : ℝ → ℝ} (hmT : Measurable T)
+    (hiT : Integrable T (law p)) (hi : Integrable (fun x ↦ log |x-p 0|) (law p)) :
+    ∃ A≥(1:ℝ), ∃ δ>0, Excludes P (extendedMeanGap s T logE)
       {q∈extraDomain p | q 2≤-A} δ := by
-  letI := probability hp
-  let L := ∫ x, logDensity x p ∂law p
+  let L := ∫ x, T x ∂law p
   let M := ∫ x, log |x-p 0| ∂law p
   let A := max 1 (exp (-L-M+2))
   have hA : 1≤A := le_max_left _ _
   let g (x : ℝ) := -log (2*A)-log |x-p 0|
-  have hi := residual_log_integrable hp
   have hm : Measurable (fun x : ℝ ↦ log |x-p 0|) :=
     Real.measurable_log.comp (continuous_id.sub continuous_const).abs.measurable
   have hgi : Integrable g (law p) := (integrable_const _).sub hi
@@ -133,7 +140,8 @@ theorem extra_shape_excludes {p : V} (hp : p∈domain) (s : IIDSample P (law p))
   have hb : ∀ᵐ x ∂law p, ∀ q∈{q∈extraDomain p | q 2≤-A}, logE x q≤(g x:EReal) := by
     have hae : ∀ᵐ x ∂law p,x≠p 0 := by
       rw [ae_iff]
-      simpa using (law_null_iff hp {p 0}).mpr (measure_singleton (p 0))
+      have hz : law p {p 0} = 0 := withDensity_absolutelyContinuous volume _ (measure_singleton _)
+      simpa using hz
     filter_upwards [hae] with x hx q hq
     have hq' : q∈wideDomain := hq.1.1
     have hneg : q 2<0 := by linarith [hq.2,hA]
@@ -148,9 +156,15 @@ theorem extra_shape_excludes {p : V} (hp : p∈domain) (s : IIDSample P (law p))
     dsimp [g]
     linarith
 
-  obtain ⟨δ,hδ,hE⟩ := excludes_of_extended_envelope s (truth_log_continuous hp).measurable
-    (truth_log_integrable hp) (measurable_const.sub hm) hgi hb hgap
+  obtain ⟨δ,hδ,hE⟩ := excludes_of_extended_envelope s hmT hiT (measurable_const.sub hm) hgi hb hgap
   exact ⟨A,hA,δ,hδ,hE⟩
+
+theorem extra_shape_excludes {p : V} (hp : p∈domain) (s : IIDSample P (law p)) :
+    ∃ A≥(1:ℝ), ∃ δ>0, Excludes P (extendedMeanGap s (fun x ↦ logDensity x p) logE)
+      {q∈extraDomain p | q 2≤-A} δ := by
+  letI := probability hp
+  exact extra_shape_excludes_of_moments s (truth_log_continuous hp).measurable
+    (truth_log_integrable hp) (residual_log_integrable hp)
 
 theorem extra_large_scale_excludes {p : V} (hp : p∈domain) (s : IIDSample P (law p)) :
     ∃ S>0, ∃ δ>0, Excludes P (extendedMeanGap s (fun x ↦ logDensity x p) logE)

@@ -159,17 +159,26 @@ selections at every required sample size.
 ## How to tackle the remaining six
 
 All six extension rows concern [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md).
-The current regular Lean proofs require $-1<\lambda<0$. The six
-restrictions share the need to extend the regular analysis to other
-compatible truths below $1/2$. The fitting bound matters when shape
-is free. Held shapes can lie outside the free fitting range.
+The [common Lean results](pointwise-tools.md#tukey-lambda-below-one-half)
+give global attainment in probability and consistency for every compatible
+truth below one. Below $1/2$ they give positive information and the score
+CLT. For the three fixed-shape rows they also give the Gaussian law of the
+exact fit at zero and uniqueness with high probability on $[0,1)$.
+
+The estimator laws still require work beyond $-1<\lambda<0$ and those
+three logistic cases. The next common step is a quadratic approximation
+on expanding likelihood windows, with control of the moving support.
+When shape and location vary, the lower face at $-1$ also needs a
+projection and a proof of the exact selection event. With location
+held that same shape is interior.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 222 distinct citations. The [full GEV build](pointwise-tools.md#gev-with-all-coefficients-free)
+46 rows with 231 distinct citations. The [Tukey build](pointwise-tools.md#tukey-lambda-below-one-half)
+checks 30 targets including 26 changed proof modules. The [full GEV build](pointwise-tools.md#gev-with-all-coefficients-free)
 checks 28 targets including the 17 changed proof modules. The [held-location GEV build](pointwise-tools.md#gev-with-location-held)
 checks 24 targets including the 11 changed proof modules. The [held-scale GEV build](pointwise-tools.md#gev-with-scale-held)
 checks 18 targets including the seven changed modules. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)

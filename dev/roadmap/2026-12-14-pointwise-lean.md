@@ -85,11 +85,23 @@ distance scale supplies the joint law for all three reported coefficients,
 the endpoint, clearance and contact. The held-shape critical law now
 also allows arbitrary true endpoints.
 
-**Next step.** The remaining six extensions in this audit are all
-[Tukey lambda](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-six).
-Compare the common regular proof with the assumptions needed at the
-logistic seam, positive shapes below $1/2$, the lower fitting bound
-and held shapes outside the free range.
+**Tukey lambda, 16 December.** The [common Lean argument](../research/asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
+covers attainment in probability and consistency below one, including
+held shapes outside the free range. The ambient score CLT now holds
+throughout the regular region. Fixed shape zero has all three estimator
+limits. All [six extensions](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-six)
+still have other truths awaiting estimator laws.
+
+**Next step.** The [quadratic separation theorem](../lean/Asymptotics/Basic/QuadraticSeparation.lean)
+already gives the local Hellinger lower bound below shape one. Combine
+it with likelihood envelopes on small balls to confine maximizers at
+the preliminary rate $\sqrt{\log n/n}$. Use quantile derivative bounds to prove uniform
+quadratic likelihood approximation on root-$n$ windows. For positive
+held shape, concavity in inverse scale and scaled location can then
+localize the maximizer. For free shape, control the likelihood between
+these windows and the fixed-ball consistency region. At the lower bound
+combine the expansion with a separate active-set argument. Keep the
+stronger almost sure eventual existence claim separate.
 
 ## What the counts say
 

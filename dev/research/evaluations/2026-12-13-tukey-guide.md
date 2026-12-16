@@ -5,9 +5,10 @@ the [fitted family](../../../univariateML-cpp/include/cppunivariate/distribution
 All 30 rows in the [asymptotics map](../asymptotics-coverage/coverage.csv)
 now have a result, including incompatible cases. A separate shape-only
 fit is supported by the code and covered below, outside the 30 rows.
-The new results are written proofs. Earlier Lean theorems cover parts
-of this map. In particular the new regular proof extends beyond the
-negative-shape interval credited in the original regular rows.
+The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
+cover the regular score CLT, global consistency and the held-shape
+logistic estimator laws. The written proof still covers more estimator
+laws than the formalization.
 
 For iid observations the quantile is
 $$

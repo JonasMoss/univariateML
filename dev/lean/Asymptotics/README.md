@@ -17,6 +17,17 @@ one exists under joint upper semicontinuity on compact pieces.
 `exists_density_rule` specializes this to finite samples from continuous
 densities, including zeros. Attainment still requires a separate proof.
 
+[Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
+probability and consistency from a gap outside every ball and local joint
+continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)
+constructs positive information from centered square-integrable projections
+and an almost sure rank test. Its score CLT applies before imposing constraints.
+For Tukey lambda see [global fits](Families/TukeyWideGlobal.lean),
+[finite-sample rules](Families/TukeyWideRule.lean), [score information](Families/TukeySeamInformation.lean)
+and [held-shape logistic limits](Families/TukeySeamLogistic.lean).
+The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
+distinguishes the score CLT from the remaining estimator laws.
+
 For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a
 measurable rule on locally closed restrictions, including the closed
 contact convention. Exact GEV sequences in the critical and fractional

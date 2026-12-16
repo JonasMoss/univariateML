@@ -8,6 +8,18 @@ import all UnivariateML.Family.LocScaleTukeyLambda
 import all UnivariateML.Family.TL3HeldMu
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 set_option linter.style.header false
+/-! # Tukey likelihood separation on compact sets
+
+Quantile identifiability and Hellinger affinity separation cover the entire
+wide domain, including the uniform candidate. A volume-integrable density
+envelope suffices even if the true support is unbounded.
+
+## Deviations
+
+The compact result assumes an envelope. The final specialization in this
+module uses bounded positive truth and the fitted shape interval.
+-/
+
 public section
 open Real Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -382,7 +394,7 @@ theorem boundedTruth_nuisance_excludes {p : V} (hp : p∈fitDomain) (hl : 0<p 2)
 
 /-- The exact fitted uniform alias contributes probability one and has
 the same quantile integral formula. -/
-theorem fitted_uniform_density {q : V} (hq : q∈fitDomain) (h1 : q 2=1) :
+theorem fitted_uniform_density {q : V} (hq : q∈wideDomain) (h1 : q 2=1) :
     (fun x ↦ density x q)=(Icc (q 0-q 1) (q 0+q 1)).indicator (fun _ ↦ 1/(2*q 1)) := by
   funext x
   unfold density
@@ -394,9 +406,9 @@ theorem fitted_uniform_density {q : V} (hq : q∈fitDomain) (h1 : q 2=1) :
     intro he
     exact hx (abs_le.mpr ⟨by linarith [he.1],by linarith [he.2]⟩)
 
-theorem fitted_density_integrable {q : V} (hq : q∈fitDomain) :
+theorem fitted_density_integrable {q : V} (hq : q∈wideDomain) :
     Integrable (fun x ↦ density x q) ∧ (∫ x,density x q)=1 := by
-  rcases hq.2.2.eq_or_lt with h1|h1
+  rcases hq.2.eq_or_lt with h1|h1
   · rw [fitted_uniform_density hq h1]
     have hvol : volume (Icc (q 0-q 1) (q 0+q 1))=ENNReal.ofReal (2*q 1) := by
       rw [Real.volume_Icc]; congr 1; ring
@@ -406,11 +418,11 @@ theorem fitted_density_integrable {q : V} (hq : q∈fitDomain) :
     · rw [integral_indicator measurableSet_Icc,integral_const,measureReal_def,Measure.restrict_apply_univ,
         hvol,ENNReal.toReal_ofReal (by positivity [hq.1]),smul_eq_mul]
       field_simp [hq.1.ne']
-  · exact boundedCap_density_integrable h1 (show q∈boundedCap (q 2) from ⟨fit_wide hq,le_rfl⟩)
+  · exact boundedCap_density_integrable h1 (show q∈boundedCap (q 2) from ⟨hq,le_rfl⟩)
 
-theorem fitted_quantile_integral {q : V} (hq : q∈fitDomain) {u : ℝ} (hu : u∈Ioo 0 1) :
+theorem fitted_quantile_integral {q : V} (hq : q∈wideDomain) {u : ℝ} (hu : u∈Ioo 0 1) :
     (∫ x in Iio (physical q u),density x q)=u := by
-  rcases hq.2.2.eq_or_lt with h1|h1
+  rcases hq.2.eq_or_lt with h1|h1
   · have hphys : physical q u=q 0+q 1*(2*u-1) := by
       unfold physical
       rw [h1]
@@ -426,9 +438,9 @@ theorem fitted_quantile_integral {q : V} (hq : q∈fitDomain) {u : ℝ} (hu : u�
       ENNReal.toReal_ofReal (sub_nonneg.mpr hlo.le),smul_eq_mul,hphys]
     field_simp [hq.1.ne']
     ring
-  · exact boundedCap_quantile_integral h1 (show q∈boundedCap (q 2) from ⟨fit_wide hq,le_rfl⟩) hu
+  · exact boundedCap_quantile_integral h1 (show q∈boundedCap (q 2) from ⟨hq,le_rfl⟩) hu
 
-theorem fitted_quantile_unique {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain)
+theorem fitted_quantile_unique {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain)
     (h : (fun x ↦ density x p)=ᵐ[volume] fun x ↦ density x q)
     {u : ℝ} (hu : u∈Ioo 0 1) : physical p u=physical q u := by
   have hA := fitted_quantile_integral hp hu
@@ -438,7 +450,7 @@ theorem fitted_quantile_unique {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomai
   have hm (a b : ℝ) (hab : a≤b) :
       (∫ x in Iio a,density x p)≤∫ x in Iio b,density x p :=
     setIntegral_mono_set ((fitted_density_integrable hp).1.integrableOn)
-      (ae_of_all _ fun x ↦ density_nonneg hp x) (Filter.Eventually.of_forall fun x hx ↦ hx.trans_le hab)
+      (ae_of_all _ fun x ↦ density_nonneg_wide hp x) (Filter.Eventually.of_forall fun x hx ↦ hx.trans_le hab)
   have hcont : ContinuousAt (physical p) u := (physical_deriv hu).continuousAt
   rcases lt_trichotomy (physical p u) (physical q u) with hn|hn|hn
   · have hev : ∀ᶠ v in 𝓝 u,physical p v<physical q u :=
@@ -459,7 +471,7 @@ theorem fitted_quantile_unique {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomai
     rw [fitted_quantile_integral hp hv,hB'] at hle
     exact False.elim (hv'.not_ge hle)
 
-theorem fitted_quantile_identifiable {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain)
+theorem fitted_quantile_identifiable {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain)
     (h : (fun x ↦ density x p)=ᵐ[volume] fun x ↦ density x q) : p=q := by
   have he (u : ℝ) (hu : u∈Ioo 0 1) : physical p u=physical q u :=
     fitted_quantile_unique hp hq h hu
@@ -517,7 +529,7 @@ theorem fitted_quantile_identifiable {p q : V} (hp : p∈fitDomain) (hq : q∈fi
   have h2 : p 2=q 2 := by
     rcases mul_eq_zero.mp hprod with h|h
     · linarith
-    · exfalso; linarith [hp.2.2,hq.2.2]
+    · exfalso; linarith [hp.2,hq.2]
   have h1 : p 1=q 1 := by
     dsimp [D] at hD0
     rw [h2] at hD0
@@ -526,35 +538,35 @@ theorem fitted_quantile_identifiable {p q : V} (hp : p∈fitDomain) (hq : q∈fi
   fin_cases i <;> assumption
 
 
-theorem fitted_density_measurable {q : V} (hq : q∈fitDomain) :
+theorem fitted_density_measurable {q : V} (hq : q∈wideDomain) :
     Measurable (fun x ↦ density x q) := by
-  rcases hq.2.2.eq_or_lt with h1|h1
+  rcases hq.2.eq_or_lt with h1|h1
   · rw [fitted_uniform_density hq h1]
     exact measurable_const.indicator measurableSet_Icc
-  · exact (boundedCap_fixed_density_continuous h1 (show q∈boundedCap (q 2) from ⟨fit_wide hq,le_rfl⟩)).measurable
+  · exact (boundedCap_fixed_density_continuous h1 (show q∈boundedCap (q 2) from ⟨hq,le_rfl⟩)).measurable
 
-theorem boundedTruth_ratio_measurable {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain) :
+theorem boundedTruth_ratio_measurable {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain) :
     Measurable (ratio p q) :=
   Real.continuous_sqrt.measurable.comp ((fitted_density_measurable hq).div (fitted_density_measurable hp))
 
-theorem boundedTruth_ratio_integral {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain) :
+theorem boundedTruth_ratio_integral {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain) :
     (∫ x,ratio p q x ∂law p) = ∫ x,Real.sqrt (density x p)*Real.sqrt (density x q) := by
   rw [law,integral_withDensity_eq_integral_toReal_smul
     (fitted_density_measurable hp).ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  simp only [ENNReal.toReal_ofReal (density_nonneg hp _),smul_eq_mul]
+  simp only [ENNReal.toReal_ofReal (density_nonneg_wide hp _),smul_eq_mul]
   apply integral_congr_ae
   filter_upwards [] with x
   by_cases h : density x p=0
   · simp [h]
-  · have hp0 : 0<density x p := lt_of_le_of_ne' (density_nonneg hp x) h
+  · have hp0 : 0<density x p := lt_of_le_of_ne' (density_nonneg_wide hp x) h
     unfold ratio
-    rw [Real.sqrt_div (density_nonneg hq x)]
+    rw [Real.sqrt_div (density_nonneg_wide hq x)]
     have hs : Real.sqrt (density x p)≠0 := (Real.sqrt_pos.mpr hp0).ne'
     field_simp [hs]
     rw [Real.sq_sqrt hp0.le]
     ring
 
-theorem boundedTruth_ratio_integrable {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain) :
+theorem boundedTruth_ratio_integrable {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain) :
     Integrable (ratio p q) (law p) := by
   rw [law,integrable_withDensity_iff_integrable_smul' (fitted_density_measurable hp).ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
@@ -564,38 +576,42 @@ theorem boundedTruth_ratio_integrable {p q : V} (hp : p∈fitDomain) (hq : q∈f
     (boundedTruth_ratio_measurable hp hq)).aestronglyMeasurable
   filter_upwards [] with x
   change ‖(ENNReal.ofReal (density x p)).toReal • ratio p q x‖≤_
-  rw [ENNReal.toReal_ofReal (density_nonneg hp x),smul_eq_mul,Real.norm_eq_abs]
+  rw [ENNReal.toReal_ofReal (density_nonneg_wide hp x),smul_eq_mul,Real.norm_eq_abs]
   have h : density x p*ratio p q x=Real.sqrt (density x p)*Real.sqrt (density x q) := by
     by_cases h : density x p=0
     · simp [h]
-    · have hp0 : 0<density x p := lt_of_le_of_ne' (density_nonneg hp x) h
+    · have hp0 : 0<density x p := lt_of_le_of_ne' (density_nonneg_wide hp x) h
       unfold ratio
-      rw [Real.sqrt_div (density_nonneg hq x)]
+      rw [Real.sqrt_div (density_nonneg_wide hq x)]
       have hs : Real.sqrt (density x p)≠0 := (Real.sqrt_pos.mpr hp0).ne'
       field_simp [hs]
       rw [Real.sq_sqrt hp0.le]
       ring
   rw [h,abs_of_nonneg (by positivity)]
   nlinarith [sq_nonneg (Real.sqrt (density x p)-Real.sqrt (density x q)),
-    Real.sq_sqrt (density_nonneg hp x),Real.sq_sqrt (density_nonneg hq x),
-    density_nonneg hp x,density_nonneg hq x]
+    Real.sq_sqrt (density_nonneg_wide hp x),Real.sq_sqrt (density_nonneg_wide hq x),
+    density_nonneg_wide hp x,density_nonneg_wide hq x]
 
-theorem boundedTruth_ratio_strict {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain)
-    (hne : q≠p) : (∫ x,ratio p q x ∂law p)<1 := by
+/-- Full squared Hellinger distance, including any mass of the
+candidate outside the support of the truth. -/
+theorem wide_hellinger_identity {p q : V} (hp : p ∈ wideDomain) (hq : q ∈ wideDomain) :
+    Integrable (fun x ↦ (Real.sqrt (density x p) - Real.sqrt (density x q))^2) ∧
+    (∫ x, (Real.sqrt (density x p) - Real.sqrt (density x q))^2) =
+      2 * (1 - ∫ x, ratio p q x ∂law p) := by
   rw [boundedTruth_ratio_integral hp hq]
   let f := fun x ↦ Real.sqrt (density x p)
   let g := fun x ↦ Real.sqrt (density x q)
   have hf : MemLp f 2 volume := (memLp_two_iff_integrable_sq
     (Real.continuous_sqrt.measurable.comp (fitted_density_measurable hp)).aestronglyMeasurable).mpr
-    ((fitted_density_integrable hp).1.congr (ae_of_all _ fun x ↦ (Real.sq_sqrt (density_nonneg hp x)).symm))
+    ((fitted_density_integrable hp).1.congr (ae_of_all _ fun x ↦ (Real.sq_sqrt (density_nonneg_wide hp x)).symm))
   have hg : MemLp g 2 volume := (memLp_two_iff_integrable_sq
     (Real.continuous_sqrt.measurable.comp (fitted_density_measurable hq)).aestronglyMeasurable).mpr
-    ((fitted_density_integrable hq).1.congr (ae_of_all _ fun x ↦ (Real.sq_sqrt (density_nonneg hq x)).symm))
+    ((fitted_density_integrable hq).1.congr (ae_of_all _ fun x ↦ (Real.sq_sqrt (density_nonneg_wide hq x)).symm))
   have hfg : Integrable (fun x ↦ f x*g x) := hf.integrable_mul hg
   have hsq : Integrable (fun x ↦ (f x-g x)^2) := (hf.sub hg).integrable_sq
   have he : (∫ x,(f x-g x)^2)=2-2*(∫ x,f x*g x) := by
     have hfun : (fun x ↦ (f x-g x)^2)=fun x ↦ density x p+density x q-2*(f x*g x) := by
-      funext x; dsimp [f,g]; nlinarith only [Real.sq_sqrt (density_nonneg hp x),Real.sq_sqrt (density_nonneg hq x)]
+      funext x; dsimp [f,g]; nlinarith only [Real.sq_sqrt (density_nonneg_wide hp x),Real.sq_sqrt (density_nonneg_wide hq x)]
     rw [hfun]
     have h12 : Integrable (fun x ↦ density x p+density x q) :=
       (fitted_density_integrable hp).1.add (fitted_density_integrable hq).1
@@ -603,6 +619,13 @@ theorem boundedTruth_ratio_strict {p q : V} (hp : p∈fitDomain) (hq : q∈fitDo
       integral_add (fitted_density_integrable hp).1 (fitted_density_integrable hq).1,
       integral_const_mul,(fitted_density_integrable hp).2,(fitted_density_integrable hq).2]
     ring
+  exact ⟨hsq, he.trans (by dsimp [f,g]; ring)⟩
+
+theorem boundedTruth_ratio_strict {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain)
+    (hne : q≠p) : (∫ x,ratio p q x ∂law p)<1 := by
+  let f := fun x ↦ Real.sqrt (density x p)
+  let g := fun x ↦ Real.sqrt (density x q)
+  obtain ⟨hsq,he⟩ := wide_hellinger_identity hp hq
   have hpos : 0<∫ x,(f x-g x)^2 := by
     apply lt_of_le_of_ne' (integral_nonneg fun x ↦ sq_nonneg _)
     intro hz
@@ -614,45 +637,31 @@ theorem boundedTruth_ratio_strict {p q : V} (hp : p∈fitDomain) (hq : q∈fitDo
     change (f x-g x)^2=0 at hx
     have hh : f x=g x := by nlinarith only [hx]
     have hh' := congrArg (fun v : ℝ ↦ v^2) hh
-    simpa [f,g,Real.sq_sqrt (density_nonneg hp x),Real.sq_sqrt (density_nonneg hq x)] using hh'
+    simpa [f,g,Real.sq_sqrt (density_nonneg_wide hp x),Real.sq_sqrt (density_nonneg_wide hq x)] using hh'
   rw [he] at hpos
   change _ < 1
   linarith
 
 
-theorem boundedTruth_ratio_bound_integrable {p : V} (hp : p∈fitDomain)
-    (hl : 0<p 2) (hl1 : p 2<1) (C : ℝ) :
-    Integrable (fun x ↦ 1+C/density x p) (law p) := by
-  letI := boundedCap_probability hl1 (show p∈boundedCap (p 2) from ⟨fit_wide hp,le_rfl⟩)
+/-- A Lebesgue envelope can be divided by the truth even with support mismatch.
+On the zero set the product with the true density vanishes. -/
+theorem wide_ratio_bound_integrable {p : V} (hp : p∈wideDomain) (hl1 : p 2<1)
+    {G : ℝ → ℝ} (hm : Measurable G) (hi : Integrable G) :
+    Integrable (fun x ↦ 1+G x/density x p) (law p) := by
+  let := boundedCap_probability hl1 (show p∈boundedCap (p 2) from ⟨hp,le_rfl⟩)
   apply (integrable_const 1).add
-  rw [law,integrable_withDensity_iff_integrable_smul' (fitted_density_measurable hp).ennreal_ofReal
+  have hf := fitted_density_measurable hp
+  rw [law,integrable_withDensity_iff_integrable_smul' hf.ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have hcap : p∈boundedCap (p 2) := ⟨fit_wide hp,le_rfl⟩
-  let A := Ioo (p 0-p 1/p 2) (p 0+p 1/p 2)
-  have hI : Integrable (A.indicator (fun _ : ℝ ↦ C)) := by
-    apply (integrable_indicator_iff measurableSet_Ioo).mpr
-    apply integrable_const_iff.mpr
-    right
-    apply isFiniteMeasure_restrict.mpr
-    rw [Real.volume_Ioo]
-    exact ENNReal.ofReal_ne_top
-  apply hI.congr
+  apply hi.norm.mono' (hf.ennreal_ofReal.ennreal_toReal.smul (hm.div hf)).aestronglyMeasurable
   filter_upwards [] with x
-  change A.indicator (fun _ ↦ C) x=(ENNReal.ofReal (density x p)).toReal • (C/density x p)
-  rw [ENNReal.toReal_ofReal (density_nonneg hp x),smul_eq_mul]
-  by_cases hx : x∈A
-  · rw [indicator_of_mem hx]
-    have hX : x∈physical p '' Ioo 0 1 := by rw [physical_image_positive hp.1 hl]; exact hx
-    obtain ⟨u,hu,he⟩ := hX
-    have hh : density x p>0 := by
-      rw [←he,density_on_graph_wide (fit_wide hp) hu]
-      exact div_pos ((UnivariateML.LocScaleTukeyLambda.weight_pos (Ioo_subset_Icc_self hu)).mpr (Or.inr hu)) hp.1
-    field_simp [hh.ne']
-  · rw [indicator_of_notMem hx,boundedCap_density_off_image hl1 hcap
-      (by rw [physical_image_positive hp.1 hl]; exact hx)]
-    ring
+  change ‖(ENNReal.ofReal (density x p)).toReal • (G x/density x p)‖ ≤ ‖G x‖
+  rw [ENNReal.toReal_ofReal (density_nonneg_wide hp x),smul_eq_mul]
+  by_cases h : density x p=0
+  · simp [h]
+  · rw [mul_div_cancel₀ _ h]
 
-theorem fitted_density_peak {q : V} (hq : q∈fitDomain) (x : ℝ) :
+theorem wide_fitted_density_peak {q : V} (hq : q∈wideDomain) (x : ℝ) :
     density x q≤1/(2*q 1) := by
   by_cases h1 : q 2=1
   · rw [density,if_pos h1]; split_ifs <;> first | exact le_rfl | positivity [hq.1]
@@ -660,27 +669,30 @@ theorem fitted_density_peak {q : V} (hq : q∈fitDomain) (x : ℝ) :
     rw [if_neg h1]; split_ifs with h
     · obtain ⟨u,hu,he⟩ := h
       rw [UnivariateML.AE10TukeyLambda.interiorCDF_eq hu he]
-      have hW := (UnivariateML.TL3HeldMu.fitted_weight_bounds hq.2.2 (Ioo_subset_Icc_self hu)).2
+      have hW := (UnivariateML.TL3HeldMu.fitted_weight_bounds hq.2 (Ioo_subset_Icc_self hu)).2
       exact (div_le_div_of_nonneg_right hW hq.1.le).trans_eq (by ring)
     · positivity [hq.1]
 
-theorem boundedTruth_ratio_majorant {p q : V} (hp : p∈fitDomain) (hq : q∈fitDomain)
-    {C : ℝ} (hC : 0≤C) (hpeak : ∀ x,density x q≤C) (x : ℝ) :
+theorem fitted_density_peak {q : V} (hq : q∈fitDomain) (x : ℝ) :
+    density x q≤1/(2*q 1) := wide_fitted_density_peak (fit_wide hq) x
+
+theorem boundedTruth_ratio_majorant {p q : V} (hp : p∈wideDomain) (hq : q∈wideDomain)
+    {C x : ℝ} (hpeak : density x q≤C) :
     ratio p q x≤1+C/density x p := by
   unfold ratio
-  have h := div_le_div_of_nonneg_right (hpeak x) (density_nonneg hp x)
+  have h := div_le_div_of_nonneg_right hpeak (density_nonneg_wide hp x)
   have h0 := Real.sqrt_nonneg (density x q/density x p)
-  have hh := Real.sq_sqrt (div_nonneg (density_nonneg hq x) (density_nonneg hp x))
+  have hh := Real.sq_sqrt (div_nonneg (density_nonneg_wide hq x) (density_nonneg_wide hp x))
   nlinarith [sq_nonneg (Real.sqrt (density x q/density x p)-1)]
 
 
 /-- The uniform candidate's discontinuity is handled by an explicit
 slightly enlarged support envelope, not by a false global continuity
 claim on the closed shape domain. -/
-theorem boundedTruth_uniform_neighborhood {p q : V} (hp : p∈fitDomain)
-    (hl : 0<p 2) (hl1 : p 2<1) (hq : q∈fitDomain) (hq1 : q 2=1) :
+theorem boundedTruth_uniform_neighborhood {p q : V} (hp : p∈wideDomain)
+    (hl1 : p 2<1) (hq : q∈wideDomain) (hq1 : q 2=1) :
     ∃ U : Set V,∃ g : ℝ→ℝ,IsOpen U ∧ q∈U ∧ Measurable g ∧ Integrable g (law p) ∧
-      (∀ᵐ x ∂law p,∀ θ∈fitDomain∩U,ratio p θ x≤g x) ∧
+      (∀ᵐ x ∂law p,∀ θ∈wideDomain∩U,ratio p θ x≤g x) ∧
       (∫ x,g x ∂law p)<1 := by
   let s := q 1
   have hs : 0<s := hq.1
@@ -690,22 +702,27 @@ theorem boundedTruth_uniform_neighborhood {p q : V} (hp : p∈fitDomain)
   let g t x := Real.sqrt (f t x/density x p)
   let C := 1/s
   have hC : 0≤C := (one_div_pos.mpr hs).le
-  have hdom : Integrable (fun x ↦ 1+C/density x p) (law p) :=
-    boundedTruth_ratio_bound_integrable hp hl hl1 C
+  let B := (Icc (a-s) (b+s)).indicator (fun _ ↦ C)
+  have hB : Integrable B :=
+    (integrable_indicator_iff measurableSet_Icc).mpr (integrableOn_const (by simp))
+  have hdom := wide_ratio_bound_integrable hp hl1
+    (show Measurable B from measurable_const.indicator measurableSet_Icc) hB
   have hm (t : ℝ) : Measurable (g t) :=
     Real.continuous_sqrt.measurable.comp ((measurable_const.indicator measurableSet_Icc).div
       (fitted_density_measurable hp))
   have hbnd (t : ℝ) (ht : t∈Ioo 0 (s/2)) (x : ℝ) :
-      ‖g t x‖≤1+C/density x p := by
-    have hf : 0≤f t x ∧ f t x≤C := by
+      ‖g t x‖≤1+B x/density x p := by
+    have hf : 0≤f t x ∧ f t x≤B x := by
       unfold f
       by_cases hx : x∈Icc (a-t) (b+t)
-      · rw [indicator_of_mem hx]
+      · unfold B
+        rw [indicator_of_mem hx,indicator_of_mem (show x∈Icc (a-s) (b+s) from
+          ⟨by linarith [hx.1,ht.2],by linarith [hx.2,ht.2]⟩)]
         exact ⟨one_div_nonneg.mpr (by linarith [ht.2]),one_div_le_one_div_of_le hs (by linarith [ht.2])⟩
       · rw [indicator_of_notMem hx]
-        exact ⟨le_rfl,hC⟩
-    have hle := div_le_div_of_nonneg_right hf.2 (density_nonneg hp x)
-    have hsq := Real.sq_sqrt (div_nonneg hf.1 (density_nonneg hp x))
+        exact ⟨le_rfl,indicator_nonneg (fun _ _ ↦ hC) _⟩
+    have hle := div_le_div_of_nonneg_right hf.2 (density_nonneg_wide hp x)
+    have hsq := Real.sq_sqrt (div_nonneg hf.1 (density_nonneg_wide hp x))
     rw [Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg _)]
     dsimp [g]
     nlinarith [sq_nonneg (Real.sqrt (f t x/density x p)-1)]
@@ -746,7 +763,7 @@ theorem boundedTruth_uniform_neighborhood {p q : V} (hp : p∈fitDomain)
     filter_upwards [self_mem_nhdsWithin (s:=Ioi (0:ℝ)),
       eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds (half_pos hs))] with t h1 h2
     exact ⟨h1,h2⟩
-  have H := tendsto_integral_filter_of_dominated_convergence (μ:=law p) (fun x ↦ 1+C/density x p)
+  have H := tendsto_integral_filter_of_dominated_convergence (μ:=law p) (fun x ↦ 1+B x/density x p)
     (Eventually.of_forall fun t ↦ (hm t).aestronglyMeasurable)
     (ht.mono fun t ht ↦ ae_of_all _ (hbnd t ht)) hdom (ae_of_all _ hlim)
   have hstrict := boundedTruth_ratio_strict hp hq (by intro h; rw [h] at hq1; linarith)
@@ -772,29 +789,30 @@ theorem boundedTruth_uniform_neighborhood {p q : V} (hp : p∈fitDomain)
     by_cases hx : x∈Icc (a-t) (b+t)
     · unfold f
       rw [indicator_of_mem hx]
-      exact (fitted_density_peak hθ.1 x).trans
+      exact (wide_fitted_density_peak hθ.1 x).trans
         (one_div_le_one_div_of_le (show 0<2*(s-t) by linarith [ht.2]) (by linarith [hh.2.1]))
     · have hzero : density x θ=0 := by
-        apply positive_shape_off_support hθ.1 hh.1
+        apply positive_shape_off_support ⟨hθ.1.1,by linarith [hh.1],hθ.1.2⟩ hh.1
         by_contra! h
         have h1 := (abs_le.mp h).1
         have h2 := (abs_le.mp h).2
         exact hx ⟨by linarith [hh.2.2.1],by linarith [hh.2.2.2]⟩
       rw [hzero,show f t x=0 from indicator_of_notMem hx _]
-  exact Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hpeak (density_nonneg hp x))
+  exact Real.sqrt_le_sqrt (div_le_div_of_nonneg_right hpeak (density_nonneg_wide hp x))
 
 
-theorem boundedTruth_ratio_truth_ae {p : V} (hp : p∈fitDomain) (hl1 : p 2<1) :
+theorem boundedTruth_ratio_truth_ae {p : V} (hp : p∈wideDomain) (hl1 : p 2<1) :
     ratio p p=ᵐ[law p] fun _ ↦ 1 := by
-  filter_upwards [boundedCap_density_positive_ae hl1 (show p∈boundedCap (p 2) from ⟨fit_wide hp,le_rfl⟩)] with x hx
+  filter_upwards [boundedCap_density_positive_ae hl1 (show p∈boundedCap (p 2) from ⟨hp,le_rfl⟩)] with x hx
   simp [ratio,hx.ne']
 
-theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1)
+theorem wide_compact_exclusion {p : V} (hp : p∈wideDomain) (hl1 : p 2<1)
     (sample : IIDSample P (law p)) {A K : Set V} (hA : IsCompact A) (hAK : A⊆K)
-    (hpA : p∉A) (hfit : K⊆fitDomain) {C : ℝ} (hC : 0≤C)
-    (hpeak : ∀ q∈K,∀ x,density x q≤C) :
-    ∃ δ>0, Excludes P (extendedMeanGap sample (boundedTruthLog p) logE) A δ := by
-  letI := boundedCap_probability hl1 (show p∈boundedCap (p 2) from ⟨fit_wide hp,le_rfl⟩)
+    (hpA : p∉A) (hfit : K⊆wideDomain) {G T : ℝ → ℝ}
+    (hG : Measurable G) (hi : Integrable G) (hpeak : ∀ x, density x p ≠ 0 → ∀ q∈K, density x q≤G x)
+    (hT : T =ᵐ[law p] fun x ↦ Real.log (density x p)) :
+    ∃ δ>0, Excludes P (extendedMeanGap sample T logE) A δ := by
+  let := boundedCap_probability hl1 (show p∈boundedCap (p 2) from ⟨hp,le_rfl⟩)
   have ht := boundedTruth_ratio_truth_ae hp hl1
   have hInt : (∫ x,ratio p p x ∂law p)=1 := by rw [integral_congr_ae ht,integral_const,probReal_univ,one_smul]
   obtain ⟨δ,hδ,hE⟩ := compact_excludes sample hA hAK (boundedTruth_ratio_measurable hp hp)
@@ -803,9 +821,9 @@ theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2)
       intro q hq
       have hqfit := hfit (hAK hq)
       have hn : q≠p := by intro h; exact hpA (h ▸ hq)
-      rcases hqfit.2.2.eq_or_lt with h1|h1
+      rcases hqfit.2.eq_or_lt with h1|h1
       · obtain ⟨U,g,hU,hUq,hgm,hgi,hdom,hgap⟩ :=
-          boundedTruth_uniform_neighborhood hp hl hl1 hqfit h1
+          boundedTruth_uniform_neighborhood hp hl1 hqfit h1
         refine ⟨U,g,hU,hUq,hgm,hgi,?_,by rwa [hInt]⟩
         filter_upwards [hdom] with x hx θ hθ
         exact hx θ ⟨hfit hθ.1,hθ.2⟩
@@ -814,7 +832,7 @@ theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2)
         have hqc : q 2<c := by dsimp [c]; linarith
         let W : Set V := {θ | θ 2<c}
         have hW : IsOpen W := isOpen_lt (PiLp.continuous_apply 2 _ 2) continuous_const
-        have hKW : K∩W⊆boundedCap c := fun θ hθ ↦ ⟨fit_wide (hfit hθ.1),(show θ 2<c from hθ.2).le⟩
+        have hKW : K∩W⊆boundedCap c := fun θ hθ ↦ ⟨hfit hθ.1,(show θ 2<c from hθ.2).le⟩
         have hqKW : q∈K∩W := ⟨hAK hq,hqc⟩
         have hcont (x : ℝ) : ContinuousOn (fun θ ↦ ratio p θ x) (K∩W) := by
           apply Real.continuous_sqrt.comp_continuousOn
@@ -825,11 +843,14 @@ theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2)
         obtain ⟨U,g,hU,hUq,hgm,hgi,hdom,hgap'⟩ :=
           exists_integrable_neighborhood_envelope (z:=q) (domain:=K∩W) (embed:=id)
             (L:=fun x θ ↦ ratio p θ x) (floor:=ratio p q)
-            (upper:=fun x ↦ 1+C/density x p)
+            (upper:=fun x ↦ 1+G x/density x p)
             (fun θ hθ ↦ boundedTruth_ratio_measurable hp (hfit hθ.1)) hcont
             (boundedTruth_ratio_measurable hp hqfit) (boundedTruth_ratio_integrable hp hqfit)
-            (boundedTruth_ratio_bound_integrable hp hl hl1 C)
-            (ae_of_all _ fun x θ hθ ↦ boundedTruth_ratio_majorant hp (hfit hθ.1) hC (hpeak θ hθ.1) x)
+            (wide_ratio_bound_integrable hp hl1 hG hi)
+            (by
+              filter_upwards [boundedCap_density_positive_ae hl1
+                (show p∈boundedCap (p 2) from ⟨hp,le_rfl⟩)] with x hx θ hθ
+              exact boundedTruth_ratio_majorant hp (hfit hθ.1) (hpeak x hx.ne' θ hθ.1))
             (ae_of_all _ fun x ε hε ↦ by
               have hnear := (hcont x q hqKW) (Iio_mem_nhds (show ratio p q x<ratio p q x+ε by linarith))
               obtain ⟨V,hV,hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hnear
@@ -838,40 +859,59 @@ theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2)
         refine ⟨U∩W,g,hU.inter hW,⟨hUq,hqc⟩,hgm,hgi,?_,by rwa [hInt]⟩
         filter_upwards [hdom] with x hx θ hθ
         exact hx θ ⟨⟨hθ.1,hθ.2.2⟩,hθ.2.1⟩)
-  let L x q := boundedTruthLog p x+2*(ratio p q x-ratio p p x)
+  let L x q := T x+2*(ratio p q x-ratio p p x)
   have hLdom : ∀ᵐ x ∂law p,∀ q∈A,logE x q≤(L x q:EReal) := by
-    filter_upwards [boundedCap_density_positive_ae hl1 (show p∈boundedCap (p 2) from ⟨fit_wide hp,le_rfl⟩),
-      boundedTruthLog_ae hl1 (show p∈boundedCap (p 2) from ⟨fit_wide hp,le_rfl⟩) hp,ht] with x hx hlog hr q hq
+    filter_upwards [boundedCap_density_positive_ae hl1 (show p∈boundedCap (p 2) from ⟨hp,le_rfl⟩),
+      hT,ht] with x hx hlog hr q hq
     have hqfit := hfit (hAK hq)
     by_cases h : density x q=0
     · simp [logE,h]
-    · have hpos := lt_of_le_of_ne' (density_nonneg hqfit x) h
+    · have hpos := lt_of_le_of_ne' (density_nonneg_wide hqfit x) h
       have hratio : ratio p q x=Real.exp ((Real.log (density x q)-Real.log (density x p))/2) := by
         unfold ratio
         rw [sqrt_eq_rpow,rpow_def_of_pos (div_pos hpos hx),Real.log_div hpos.ne' hx.ne']
         congr 1; ring
-      change boundedTruthLog p x=Real.log (density x p) at hlog
+      change T x=Real.log (density x p) at hlog
       change ratio p p x=1 at hr
       rw [logE,if_neg h,EReal.coe_le_coe_iff]
       dsimp [L]
       rw [hlog,hr,hratio]
       linarith [Real.add_one_le_exp ((Real.log (density x q)-Real.log (density x p))/2)]
-  have hF : Excludes P (fun n ω q ↦ empiricalMean sample (boundedTruthLog p) n ω-
+  have hF : Excludes P (fun n ω q ↦ empiricalMean sample T n ω-
       empiricalMean sample (fun x ↦ L x q) n ω) A (2*δ) := by
     obtain ⟨G,hG,hG'⟩ := hE
     refine ⟨G,hG,fun n ω hw q hq ↦ ?_⟩
     have h := hG' n ω hw q hq
     have he : empiricalMean sample (fun x ↦ L x q) n ω =
-        empiricalMean sample (boundedTruthLog p) n ω+
+        empiricalMean sample T n ω+
         2*(empiricalMean sample (ratio p q) n ω-empiricalMean sample (ratio p p) n ω) := by
       simp only [empiricalMean,L,smul_eq_mul,Finset.sum_add_distrib,←Finset.mul_sum,Finset.sum_sub_distrib]
       ring
-    change 2*δ < empiricalMean sample (boundedTruthLog p) n ω-empiricalMean sample (fun x ↦ L x q) n ω
+    change 2*δ < empiricalMean sample T n ω-empiricalMean sample (fun x ↦ L x q) n ω
     rw [he]
     unfold meanGap at h
     linarith
   exact ⟨min (2*δ) (1/2),lt_min (by positivity) (by norm_num),
     hF.extended_of_dom sample hLdom⟩
+
+theorem boundedTruth_compact_exclusion {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1)
+    (sample : IIDSample P (law p)) {A K : Set V} (hA : IsCompact A) (hAK : A⊆K)
+    (hpA : p∉A) (hfit : K⊆fitDomain) {C : ℝ} (_hC : 0≤C)
+    (hpeak : ∀ q∈K,∀ x,density x q≤C) :
+    ∃ δ>0, Excludes P (extendedMeanGap sample (boundedTruthLog p) logE) A δ := by
+  have hcap : p∈boundedCap (p 2) := ⟨fit_wide hp,le_rfl⟩
+  let I := Ioo (p 0-p 1/p 2) (p 0+p 1/p 2)
+  let G := I.indicator (fun _ ↦ C)
+  have hI : Integrable G :=
+    (integrable_indicator_iff measurableSet_Ioo).mpr (integrableOn_const (by simp [Real.volume_Ioo]))
+  apply wide_compact_exclusion (fit_wide hp) hl1 sample hA hAK hpA (fun _ h ↦ fit_wide (hfit h))
+    (show Measurable G from measurable_const.indicator measurableSet_Ioo) hI _
+    (boundedTruthLog_ae hl1 hcap hp)
+  intro x hx q hq
+  have hxI : x∈I := by
+    by_contra h
+    exact hx (boundedCap_density_off_image hl1 hcap (by rw [physical_image_positive hp.1 hl]; exact h))
+  simpa only [G,indicator_of_mem hxI] using hpeak q hq x
 
 theorem boundedTruth_excludes_outside_ball {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 : p 2<1) (sample : IIDSample P (law p))
     {r : ℝ} (hr : 0<r) :
@@ -972,10 +1012,10 @@ theorem boundedTruth_consistency {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 
           apply MeasurableSet.mem
           apply measurableSet_eq_fun
           · unfold logE
-            exact Measurable.ite (measurableSet_eq_fun (fitted_density_measurable hp) measurable_const)
-              measurable_const (continuous_coe_real_ereal.measurable.comp (Real.measurable_log.comp (fitted_density_measurable hp)))
+            exact Measurable.ite (measurableSet_eq_fun (fitted_density_measurable (fit_wide hp)) measurable_const)
+              measurable_const (continuous_coe_real_ereal.measurable.comp (Real.measurable_log.comp (fitted_density_measurable (fit_wide hp))))
           · exact continuous_coe_real_ereal.measurable.comp
-              (show Measurable (boundedTruthLog p) from by unfold boundedTruthLog; exact (Real.measurable_log.comp (fitted_density_measurable hp)).min (by fun_prop)))).mpr hAE
+              (show Measurable (boundedTruthLog p) from by unfold boundedTruthLog; exact (Real.measurable_log.comp (fitted_density_measurable (fit_wide hp))).min (by fun_prop)))).mpr hAE
     filter_upwards [hAll] with ω hx
     intro hbad
     by_contra hnot

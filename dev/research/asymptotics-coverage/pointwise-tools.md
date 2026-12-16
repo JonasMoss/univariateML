@@ -1411,6 +1411,145 @@ there. The [catalogue argument](../law-closure/topology.md) still
 supplies family cut bounds and the separate lattice case. Accessibility
 under a particular hold is a further question.
 
+## Tukey lambda below one half
+
+**16 December 2026.** The [written proof](../evaluations/2026-12-13-tukey-regular.md)
+concerns the joint law of the global fit, score and likelihood gain. The
+[remaining six rows](qualifications.md#how-to-tackle-the-remaining-six)
+share two problems. A parameter far from truth might win, and the best
+parameter close to truth can depend on moving support and active bounds.
+The following Lean results settle the first problem in probability and
+identify the local score throughout the regular range.
+
+| Scope | Checked conclusion |
+|---|---|
+| Every compatible truth $\lambda<1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. Local lower bound on squared Hellinger distance. |
+| Fixed $0\le\lambda<1$ | Probability of a unique global maximum tends to one, with either or both of location and scale free. |
+| Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. |
+| Fixed $\lambda=0$ | Gaussian MLE limit for location, scale and their joint fit, with the corresponding logistic information. |
+| $-1<\lambda<0$ | The earlier global near-MLE limits apply. The new score and information agree with the earlier ones. |
+
+### Global comparison
+
+[The trial domain](../../lean/Asymptotics/Families/TukeyWideWald.lean)
+requires positive scale and shape at most one. The lower bound $-1$
+applies precisely when both shape and location are free. If location
+is held, the log residual controls escape to arbitrarily negative
+shapes. A fixed shape already supplies its own lower bound.
+On each remaining strip $[-A,1]$ with $A\ge1$, the common tail power
+$1+1/A>1$ supplies both a location-scale escape test and an integrable
+density envelope on compact parameter sets. Compact Hellinger separation
+uses an enlarged interval for the uniform candidate, where continuity fails.
+
+[LocalDensity](../../lean/Asymptotics/Confine/LocalDensity.lean) turns
+separation outside every ball into attainment in probability on a locally
+closed domain. Joint continuity of a density near truth suffices. The
+general consistency lemma needs only a comparison with truth up to
+$o_P(n)$ total loss. [The Tukey corollaries](../../lean/Asymptotics/Families/TukeyWideGlobal.lean)
+use the existing, stronger near-maximum convention. The construction
+may use a neighborhood of truth. Separately, [the finite-sample rules](../../lean/Asymptotics/Families/TukeyWideRule.lean)
+select an exact maximizer whenever one exists, using the data and fixed
+fitting set. This relies on upper semicontinuity including the two closed
+uniform endpoints. For fixed nonnegative shape, [strict concavity](../../lean/Asymptotics/Families/TukeyPositiveUnique.lean)
+in $(1/\sigma,\mu/\sigma)$ gives uniqueness. Both hold constraints
+are affine in these coordinates.
+
+### Score and Hellinger geometry
+
+For the physical quantile $T_p(u)$ and direction $v$, put
+$$
+ B_v(u)=\frac{\partial_v T_p(u)}{\partial_u T_p(u)},\qquad
+ S_v(T_p(u))=-B_v'(u).
+$$
+[Integrating the quantile slope](../../lean/Asymptotics/Families/TukeySeamQuantile.lean)
+gives shape derivatives through zero. The [inverse derivative calculation](../../lean/Asymptotics/Families/TukeySeamLikelihood.lean)
+identifies $S_v$ with the observed log-density derivative.
+The boundary values of $B_v$ vanish below shape one. If the score vanishes
+almost surely, $B_v$ is constant and hence zero. The median and lower
+quartile then [identify the direction](../../lean/Asymptotics/Families/TukeySeamRank.lean).
+For $m=\min(u,1-u)$ the score is bounded by a constant times
+$m^{-\max(\lambda,0)}(1+(|\log u|+|\log(1-u)|)^2)$.
+Below one half this gives a centered, square-integrable score.
+[ScoreCovariance](../../lean/Asymptotics/Basic/ScoreCovariance.lean)
+assembles projected moments and rank into a positive definite covariance
+and a score CLT. [The Tukey application](../../lean/Asymptotics/Families/TukeySeamInformation.lean)
+also checks the principal information blocks for held coordinates.
+
+A [general lower bound](../../lean/Asymptotics/Basic/QuadraticSeparation.lean)
+needs even less. Suppose $F(x,q)$ has a pointwise derivative at $p$ almost
+everywhere, each squared increment is integrable, and every nonzero
+direction has nonzero derivative on a set of positive measure. In finite
+dimension the integrated squared increment dominates $c\|q-p\|^2$ locally.
+Otherwise normalized increments would tend to zero in measure along a
+sequence. On a subsequence its directions converge to a unit vector,
+forcing the derivative along that vector to vanish almost everywhere.
+
+[Apply this](../../lean/Asymptotics/Families/TukeySeamSeparation.lean)
+under the true law to $F(x,q)=\sqrt{f_q(x)/f_p(x)}$. The derivative is
+half the score. The [support decomposition](../../lean/Asymptotics/Families/TukeyWideAffinity.lean)
+adds back the candidate mass on the zero set of $f_p$, giving
+$$
+ \int (\sqrt{f_q}-\sqrt{f_p})^2\,dx \ge c_p\|q-p\|^2
+$$
+for nearby $q$ in the wide domain, at every fixed $p$ with $\lambda<1$.
+This one-sided inequality needs no derivative envelope. It does not
+establish a matching upper bound, DQM or uniformity over truths.
+
+### What remains
+
+[The logistic reduction](../../lean/Asymptotics/Families/TukeySeamLogistic.lean)
+uses held shape zero throughout. Estimating shape at zero is still open.
+The next use of the affinity bound is to localize all maximizers to
+$O_P(\sqrt{\log n/n})$ by controlling suprema of the likelihood on small
+parameter balls. The written proof then controls the observed Hessian
+throughout this shrinking region. This would connect the score CLT to
+the MLE laws. At $-1$ one must additionally handle projection and exact
+bound selection when both location and shape vary. Almost sure eventual
+attainment, free-shape uniqueness and the joint likelihood gain in the
+full theorem also remain outside this verification.
+
+### Tukey build
+
+The targeted build checked the following 30 modules. The transitive
+axiom audit of all 343 theorem declarations in the first 26 modules,
+including private helpers, found only `propext`, `Classical.choice` and
+`Quot.sound`. The last four targets check existing consumers and
+related cases. The entire library was outside this build.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.QuadraticSeparation \
+  Asymptotics.Basic.ScoreCovariance \
+  Asymptotics.Confine.LocalDensity \
+  Asymptotics.Families.TukeyBoundedCap \
+  Asymptotics.Families.TukeyLambdaHeldMuConfine \
+  Asymptotics.Families.TukeyPositiveConcave \
+  Asymptotics.Families.TukeyPositiveUnique \
+  Asymptotics.Families.TukeySeamBounds \
+  Asymptotics.Families.TukeySeamEnvelope \
+  Asymptotics.Families.TukeySeamFlux \
+  Asymptotics.Families.TukeySeamInformation \
+  Asymptotics.Families.TukeySeamLikelihood \
+  Asymptotics.Families.TukeySeamLogistic \
+  Asymptotics.Families.TukeySeamMoments \
+  Asymptotics.Families.TukeySeamQuantile \
+  Asymptotics.Families.TukeySeamRank \
+  Asymptotics.Families.TukeySeamScore \
+  Asymptotics.Families.TukeySeamSeparation \
+  Asymptotics.Families.TukeyWideAffinity \
+  Asymptotics.Families.TukeyWideAttain \
+  Asymptotics.Families.TukeyWideGlobal \
+  Asymptotics.Families.TukeyWideLaw \
+  Asymptotics.Families.TukeyWideMoments \
+  Asymptotics.Families.TukeyWideRadial \
+  Asymptotics.Families.TukeyWideRule \
+  Asymptotics.Families.TukeyWideWald \
+  Asymptotics.Families.TukeyLambdaHeldMu \
+  Asymptotics.Families.TukeyCriticalPair \
+  Asymptotics.Families.TukeyFractionalRadiusTransfer \
+  Asymptotics.Families.TukeySubuniformEdge
+```
+
 ## Reproduce the Lean build
 
 From the repository root in the configured cloud environment, run

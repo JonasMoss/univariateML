@@ -257,7 +257,11 @@ three incompatible cases, and 11 have written global limits. The
 [regular proof](../evaluations/2026-12-13-tukey-regular.md) extends
 the existing negative-shape evidence through the logistic shape and
 up to the critical point from below, including the constrained case
-at $-1$. These extensions are written only. The
+at $-1$. The [common Lean results](pointwise-tools.md#tukey-lambda-below-one-half)
+now cover attainment in probability, consistency, Fisher information
+and the score CLT throughout this range, plus the three held-shape
+logistic MLE laws. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
+still rely on the written proof for the full range of estimator laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
