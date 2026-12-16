@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 484" width="900" height="484" role="img" aria-labelledby="title desc">
+  <title id="title">Where the global NIG fit lands on normal data</title>
+  <desc id="desc">Limiting selection probabilities with all four parameters free. The triangle interior represents finite normal inverse Gaussian fits, 50 percent. The sloping sides are left-skewed and right-skewed inverse Gaussian limits, 25 percent each. The lower vertex is normal, zero percent. All three winning branches approach that vertex. The open top edge represents Cauchy shapes.</desc>
+  <rect width="900" height="484" rx="16" fill="#f8f7f1"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#263c3a">
+    <text x="450" y="39" font-size="24" font-weight="bold">Where the fit lands on normal data</text>
+    <text x="450" y="69" font-size="18" fill="#50635f">Limiting probabilities with all four parameters free</text>
+    <path d="M166 133H734L450 376Z" fill="#d5ebe4"/>
+    <path d="M166 133H734" fill="none" stroke="#677f79" stroke-width="3"/>
+    <path d="M166 133L450 376L734 133" fill="none" stroke="#ab4b2b" stroke-width="5" stroke-linejoin="round"/>
+    <g fill="#f8f7f1" stroke="#677f79" stroke-width="2.5">
+      <circle cx="166" cy="133" r="6"/>
+      <circle cx="734" cy="133" r="6"/>
+    </g>
+    <text x="450" y="118" font-size="18" fill="#50635f">Cauchy limit</text>
+    <g font-size="44" font-weight="bold">
+      <text x="450" y="207" fill="#006352">50%</text>
+      <text x="141" y="252" fill="#994021">25%</text>
+      <text x="759" y="252" fill="#994021">25%</text>
+      <text x="450" y="429">0%</text>
+    </g>
+    <path d="M202 241H292 M608 241H698" stroke="#ab4b2b" stroke-width="2" fill="none"/>
+    <circle cx="450" cy="376" r="9" fill="#263c3a" stroke="#f8f7f1" stroke-width="3"/>
+    <g font-size="20" font-weight="bold">
+      <text x="450" y="239">Finite NIG</text>
+      <text x="141" y="287">Left-skewed</text>
+      <text x="141" y="314">inverse Gaussian</text>
+      <text x="759" y="287">Right-skewed</text>
+      <text x="759" y="314">inverse Gaussian</text>
+      <text x="450" y="459">Exact normal</text>
+    </g>
+  </g>
+</svg>
