@@ -19,8 +19,9 @@ only on location. Holding location means holding it at e − a.
 
 A fixed negative shape gives actual measurable global fits from n = 2.
 Both free-shape limits use measurable exact fits from that sample
-size. GEVUnitFit supplies these for held scale. The fractional laws
-require 1 < α < 2 and the critical law uses α = 2.
+size. GEVUnitFit and GEVLocationFit supply these for held scale and
+held location. The fractional laws require 1 < α < 2 and the critical
+laws use α = 2.
 -/
 
 @[expose] public section
@@ -102,6 +103,20 @@ theorem heldShape_fractional_at (ha : 0 < a) (hα : 1 < α) (h2 : α < 2)
       (((poissonLaw α).map (poissonRoot α)).prod (gaussianReal 0 (1 / α ^ 2).toNNReal)) := by
   let := poissonLaw_probability α
   refine (heldShape_fractional_joint_limit ha hα h2 s (shiftedEstimator e m)
+    (centered_fits s m hm)).congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
+  refine Prod.ext ?_ rfl
+  dsimp [heldShapeError, shiftedEstimator, logChart, chart, shiftLocation]
+  ring
+
+theorem heldShape_critical_at (ha : 0 < a)
+    (s : IIDSample P (distanceLaw a 2)) (m : EstimatorSequence Ω Param)
+    (hm : FitsAt e (heldShapeDomain 2) s m) :
+    TendstoInDistribution (fun (n : ℕ) w ↦
+        (criticalRate n * ((logChart (m.estimate n w)).1 - e),
+          Real.sqrt n * ((logChart (m.estimate n w)).2.1 - Real.log a)))
+      atTop id (fun _ ↦ P)
+      ((gaussianReal 0 (a^2).toNNReal).prod (gaussianReal 0 (1 / 2 ^ 2 : ℝ).toNNReal)) := by
+  refine (heldShape_critical_joint_limit ha s (shiftedEstimator e m)
     (centered_fits s m hm)).congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   refine Prod.ext ?_ rfl
   dsimp [heldShapeError, shiftedEstimator, logChart, chart, shiftLocation]

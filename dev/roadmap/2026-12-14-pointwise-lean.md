@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 39 direct results and seven extensions. Of 842 law rows, 743 now
-point directly to Lean-labelled evidence, seven retain separate global
+include 40 direct results and six extensions. Of 842 law rows, 744 now
+point directly to Lean-labelled evidence, six retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -78,12 +78,18 @@ uses the exponent tangent $(0,1)$ and includes the scale change along
 the endpoint path. The new attainment theorem covers the lower bound,
 fractional and critical regimes almost surely at every $n\ge2$.
 
-**Next step.** For the last GEV extension, allow all three coefficients
-to vary. Prove exact attainment for the full fit including the small
-samples. Profile the scale, prove the two gain comparisons, and recover
-the regular scale error jointly with the projected exponent. The
-[endpoint balance](../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held)
-already covers free location.
+**GEV with all coefficients free, 16 December.** [The full proof](../research/asymptotics-coverage/pointwise-tools.md#gev-with-all-coefficients-free)
+gives measurable exact fits from $n=2$ under any atomless IID law.
+At $\xi=-1$ profiling gives a scalar projected exponent. Recovering
+distance scale supplies the joint law for all three reported coefficients,
+the endpoint, clearance and contact. The held-shape critical law now
+also allows arbitrary true endpoints.
+
+**Next step.** The remaining six extensions in this audit are all
+[Tukey lambda](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-six).
+Compare the common regular proof with the assumptions needed at the
+logistic seam, positive shapes below $1/2$, the lower fitting bound
+and held shapes outside the free range.
 
 ## What the counts say
 

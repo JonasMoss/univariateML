@@ -18,8 +18,11 @@ and [held scale](pointwise-tools.md#gev-with-scale-held) for every sample.
 The fractional and critical laws with location or scale held allow
 arbitrary true endpoints. [Held location](pointwise-tools.md#gev-with-location-held)
 gives attainment on every sample avoiding the held value, almost
-surely at each sample size. With all coefficients free, attainment
-from sample size two still needs proof in Lean.
+surely at each sample size. The [full GEV fit](pointwise-tools.md#gev-with-all-coefficients-free)
+attains its maximum on every distinct sample of size at least two.
+This gives measurable exact fits under any atomless IID law. All four
+critical and fractional fits now have existence and translated laws at
+arbitrary true endpoints.
 
 For $-1/2<\xi\le1$ the Lean results now supply measurable fitting
 sequences that maximize with probability tending to one, via the

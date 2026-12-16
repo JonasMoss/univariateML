@@ -112,9 +112,16 @@ def classify(x):
             return "law", "", "Fixed location gives exact fits almost surely. Translated critical law from n ≥ 2."
         if h == "sigma":
             return "law", "", "Fixed positive scale gives exact fits for every sample. Translated critical law from n ≥ 2."
-        return "law", "", "Assumes measurable exact maxima almost surely at each n ≥ 2."
+        if h == "xi":
+            return "law", "", "Held shape gives a unique fit almost surely. Translated critical law from n ≥ 2."
+        return "law", "", "Exact global fits exist almost surely from n = 2. Joint critical and reported laws."
     if f in {"gev", "gpd"} and p == "xi<-1/2":
         below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
+        if f == "gev" and h == "all free":
+            return "law", "", ("Exact fits exist almost surely from n = 2. Poisson law above -1. "
+                               "At -1 joint law for all coefficients, endpoint and clearance. "
+                               "Contact and shape selection agree with high probability, "
+                               "each with limiting probability one half. " + below)
         if f == "gev" and h == "mu":
             return "law", "", ("Exact fits exist almost surely from n = 2. Poisson law above -1. "
                                "At -1 contact and bound selection each have limiting probability "
@@ -134,8 +141,6 @@ def classify(x):
             return "law", "", ("Conditional on exact fits for -1<xi<-1/2. "
                                "At -1 the complete maximizing set is explicit. " + below)
         scope = "Map for -1<xi<-1/2. At -1 see jump.md. " + below
-        if f == "gev":
-            scope += " The Poisson law assumes exact maxima almost surely at each n ≥ 2."
         return "law", "jump.md", scope
     if f == "gev" and p.startswith("interior"):
         if "xi" in free:

@@ -301,7 +301,8 @@ of the scaled depth from the gain bounds.
 **Applications.** The [joint GPD proof](#joint-gpd-at-uniform-truth)
 below discharges the hypotheses. Both [held GEV scale](#gev-with-scale-held)
 and [held GEV location](#gev-with-location-held) satisfy the comparisons.
-For the full fit, recover the regular coordinate as well.
+The [full GEV fit](#gev-with-all-coefficients-free) recovers the
+regular distance-scale coordinate after the two comparisons.
 
 At `45d550359` the 17 targets below included ten changed proof modules. A transitive
 axiom audit of all 173 theorem declarations in those modules found
@@ -513,7 +514,7 @@ compares the winner with contact and the same positive-clearance trial
 as for held scale. This supplies both comparisons and the score
 alternative for the [unit profile argument](#unit-negative-shape).
 
-The 24 targets below include 11 changed proof modules and the earlier
+At `f0063b3b4` the 24 targets below included 11 changed proof modules and the earlier
 held-scale results. The transitive audit of all 180 theorem declarations
 in the 11 modules found only `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -531,6 +532,112 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitScore \
   Asymptotics.Endpoint.UnitSpacing Asymptotics.Endpoint.UnitLimit \
   Asymptotics.Families.GPDUnitGain Asymptotics.Local.MovingSupport
+```
+
+### GEV with all coefficients free
+
+Let $\sigma>0$ and $-1\le\xi\le1$. Fit the global density product with
+closed contact at $\xi=-1$. For negative true shape write
+$\alpha_0=-1/\xi_0$, $a_0=\alpha_0\sigma_0$, $e_0=\mu_0+a_0$,
+$D_i=e_0-X_i$ and $M=\max_i X_i$.
+
+**Existence from sample size two.** For distinct observations $x,y$,
+[GEVFullPair](../../lean/Asymptotics/Families/GEVFullPair.lean) gives
+$$
+ (x-y)^2 f_\theta(x)f_\theta(y)\le 4\exp(-2).
+$$
+The reverse-exponential fit at $\xi=-1$ with endpoint $\max(x,y)$
+and scale $|x-y|/2$ attains equality. For $n>2$ distinct observations,
+[GEVFullFit](../../lean/Asymptotics/Families/GEVFullFit.lean) bounds
+one density by $2/\sigma$ and the others by sample-dependent multiples
+of $\sigma$, choosing the closest observation to $\mu$ as the exception.
+The product is $O(\sigma^{n-2})$ uniformly as scale decreases to zero.
+This explains why the pair case needs a separate argument. Large scales
+and remote locations can also be excluded. Upper semicontinuity on a
+compact set gives attainment. Under any atomless IID law the sample is
+distinct almost surely. The measurable rule therefore yields exact fits
+at each $n\ge2$. This argument allows multiple maximizers.
+
+Consequently the [fractional joint law](../../lean/Asymptotics/Endpoint/GEVGlobalLimit.lean)
+for $-1<\xi_0<-1/2$ and the [critical joint law](../../lean/Asymptotics/Endpoint/GEVCriticalMixed.lean)
+at $-1/2$ apply to actual measurable fits at arbitrary endpoints.
+For held shape, [GEVHeldAt](../../lean/Asymptotics/Families/GEVHeldAt.lean)
+also translates the critical endpoint and log distance-scale law.
+
+**Joint law at $\xi_0=-1$.** Now $a_0=\sigma_0$. Take $E$ exponential
+of mean $a_0$ and independently $(W_a,W_\alpha)\sim N(0,I^{-1})$,
+where $I$ is the fixed-endpoint information for $(a,\alpha)$ at truth.
+With $U=D/a_0$ under the true law, write
+$$
+ \gamma_*=\mathbb E[U\log U],\qquad
+ T=\max(W_\alpha,0),\qquad
+ Y=W_a+a_0\gamma_*(T-W_\alpha).
+$$
+The pair $(Y,T)$ is the projection of $(W_a,W_\alpha)$ onto
+$\{t\ge0\}$ in the information metric. Indeed
+[GEVFullInfo](../../lean/Asymptotics/Families/GEVFullInfo.lean)
+proves $I_{aa}=1/a_0^2$ and $I_{a\alpha}=-\gamma_*/a_0$. The cross term
+moves the distance-scale coordinate precisely when the constraint binds.
+
+Write $c=n^{3/2}(\hat e-M)/a_0$. For every measurable exact global
+selection from $n=2$, [physical_limit](../../lean/Asymptotics/Families/GEVFullReported.lean)
+gives the following joint limit.
+$$
+\begin{aligned}
+ &\big(n(e_0-M),\,n(e_0-\hat e),\,\sqrt n(\hat\mu-\mu_0),\,
+    \sqrt n(\hat\sigma-\sigma_0),\,\sqrt n(\hat\xi+1),\,c,\,\mathbf1_{\{c=0\}}\big)\\
+ &\qquad\Rightarrow
+ \big(E,E,-Y,Y-a_0T,T,T,\mathbf1_{\{W_\alpha\le0\}}\big).
+\end{aligned}
+$$
+The fitted endpoint is defined in the negative-shape chart, valid with
+probability tending to one. [GEVFullLimit](../../lean/Asymptotics/Families/GEVFullLimit.lean)
+proves $P(\hat e=M)\to1/2$, $P(\hat\xi=-1)\to1/2$ and vanishing
+probability of disagreement. These are pointwise results.
+
+**How profiling preserves the selection event.** At endpoint displacement
+$u$ and fitted exponent $b$, set $P_b(u)=n^{-1}\sum_i((D_i+u)/a_0)^b$.
+On feasible candidates with positive moment the [exact optimum](../../lean/Asymptotics/Families/GEVFullOpt.lean)
+in distance scale is $a_0 P_b(u)^{1/b}$. Profiling adds
+$n(P_b(u)-1-\log P_b(u))$ to the log likelihood evaluated at $a_0$.
+At $u=0$ the [uniform moment expansion](../../lean/Asymptotics/Families/GEVFullMoment.lean)
+controls the derivative in $b$ near one. The [profiled expansion](../../lean/Asymptotics/Families/GEVFullSmooth.lean)
+compares the correction at $P_b(0)$ with its value at $P_1(0)$.
+For $t=\sqrt n(b-1)$ the error is bounded by $\varepsilon(t+t^2)$ on
+bounded score sets with high probability. It vanishes at zero depth.
+
+The [endpoint identity](../../lean/Asymptotics/Families/GEVFullShift.lean)
+and [drift bounds](../../lean/Asymptotics/Families/GEVFullDrift.lean)
+give the same two comparisons with contact and a positive-clearance
+trial as for the held fits. [GEVFullBounds](../../lean/Asymptotics/Families/GEVFullBounds.lean)
+combines them with the endpoint score balance. The resulting bounds
+control both $t$ and $c$, hence $n|u|$ on bounded reference sets.
+[GEVFullProfile](../../lean/Asymptotics/Families/GEVFullProfile.lean)
+then [recovers distance scale](../../lean/Asymptotics/Families/GEVFullRecover.lean)
+from the empirical power mean. This gives the regular coordinate
+required by the [unit profile argument](#unit-negative-shape).
+
+The 28 targets below include the 16 new modules, the updated held
+translation and the supporting endpoint laws. A transitive audit of
+186 theorem declarations in the 17 changed modules found only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GEVFullBounds Asymptotics.Families.GEVFullClose \
+  Asymptotics.Families.GEVFullDefs Asymptotics.Families.GEVFullDrift \
+  Asymptotics.Families.GEVFullFit Asymptotics.Families.GEVFullGain \
+  Asymptotics.Families.GEVFullInfo Asymptotics.Families.GEVFullLimit \
+  Asymptotics.Families.GEVFullMoment Asymptotics.Families.GEVFullOpt \
+  Asymptotics.Families.GEVFullPair Asymptotics.Families.GEVFullProfile \
+  Asymptotics.Families.GEVFullRecover Asymptotics.Families.GEVFullReported \
+  Asymptotics.Families.GEVFullShift Asymptotics.Families.GEVFullSmooth \
+  Asymptotics.Families.GEVHeldAt Asymptotics.Endpoint.GEVGlobalLimit \
+  Asymptotics.Endpoint.GEVReported Asymptotics.Endpoint.GEVCriticalMixed \
+  Asymptotics.Families.GEVUnitReported Asymptotics.Families.GEVLocationReported \
+  Asymptotics.Families.GEVUnitShape Asymptotics.Families.GEVUnitBalance \
+  Asymptotics.Endpoint.UnitLimit Asymptotics.Families.GEVHeldShapeOracle \
+  Asymptotics.Families.GEVHeldChordLAN Asymptotics.Families.GEVUnitScore
 ```
 
 ### Joint GPD at uniform truth

@@ -19,7 +19,11 @@ asymptotic agreement of the exact contact and shape selection events.
 With scale held, Lean also proves the [joint law in reported coordinates](../../lean/Asymptotics/Families/GEVUnitReported.lean)
 and both limiting half probabilities. [With location held](pointwise-tools.md#gev-with-location-held)
 the same selection law holds with the score for the exponent at fixed
-endpoint. Only the full GEV fit still needs its profile comparisons.
+endpoint. The [full GEV proof](pointwise-tools.md#gev-with-all-coefficients-free)
+profiles distance scale and recovers its error jointly with the
+projection, clearance and exact selection. It uses coordinates
+$(a,\alpha)$ in place of $(\alpha,\log a)$ below. The corresponding
+first-order log-scale error is the distance-scale error divided by $a_0$.
 
 ## A joint law for GEV and GPD
 

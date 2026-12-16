@@ -63,11 +63,15 @@ selection of the shape bound have limiting probability one half.
 [Held GEV location](pointwise-tools.md#gev-with-location-held)
 gives the same two probabilities, with a different Gaussian score
 driving the joint scale, shape and clearance law.
+[All three GEV coefficients free](pointwise-tools.md#gev-with-all-coefficients-free)
+gives exact fits almost surely from $n=2$. At shape minus one the
+information projection determines the joint errors of all three
+reported coefficients and the finer endpoint clearance.
 [Joint GPD fitting](pointwise-tools.md#joint-gpd-at-uniform-truth) now
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
-Among the 842 law rows, 743 now point directly to Lean-labelled evidence,
-7 still require a separate global argument and 92 have written evidence. See the
+Among the 842 law rows, 744 now point directly to Lean-labelled evidence,
+6 still require a separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 

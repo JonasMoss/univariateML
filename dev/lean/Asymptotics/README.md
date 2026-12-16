@@ -43,6 +43,14 @@ proves the joint law and agreement of the exact selection events.
 [GEVLocationReported](Families/GEVLocationReported.lean) recovers scale,
 shape and endpoint. See the [held-location proof and build](../../research/asymptotics-coverage/pointwise-tools.md#gev-with-location-held).
 
+[GEVFullFit](Families/GEVFullFit.lean) supplies measurable unrestricted
+fits for atomless IID data from sample size two. [GEVFullProfile](Families/GEVFullProfile.lean)
+recovers scale after profiling at the lower shape bound.
+[GEVFullLimit](Families/GEVFullLimit.lean) proves the exact selection
+probabilities and [GEVFullReported](Families/GEVFullReported.lean)
+the joint law of all reported coefficients, endpoint and contact.
+See the [full GEV proof and build](../../research/asymptotics-coverage/pointwise-tools.md#gev-with-all-coefficients-free).
+
 For joint GPD with fixed threshold, [GPDUnitSelection](Families/GPDUnitSelection.lean)
 supplies a measurable exact fit at every positive sample size.
 [GPDUnitProfile](Families/GPDUnitProfile.lean) verifies the comparison for
