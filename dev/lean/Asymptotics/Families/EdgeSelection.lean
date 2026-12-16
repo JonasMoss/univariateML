@@ -66,11 +66,18 @@ def HardSelection (s : IIDSample P ν) (L φ : ℝ → ℝ) (c : ℝ) : Prop :=
   ∀ B : ℝ, ∀ ε > (0 : ℝ), ∃ δ > 0, ∀ᶠ n : ℕ in atTop,
     P {ω | ¬ HardMargin L φ c B δ (fun i : Fin n ↦ s.obs i ω)} ≤ ENNReal.ofReal ε
 
-theorem Family.selection (h : Family L c v) (s : IIDSample P (halfLaw (L v) c))
-    (hpos : ∀ t > 0, 0 < L v t) (hφ : StrictMonoOn φ (Ici 0))
-    (henv : ∀ ρ > 0, ∃ H, Integrable H (halfLaw (L v) c) ∧ JoinEnvelope φ ρ H) :
-    HardSelection s (L v) φ c := by
-  intro B ε hε
+/-- Common data event for comparing a trial with contact. The envelope
+may depend on the gap fraction, but is chosen before observing the data. -/
+def JoinControl (c ρ K : ℝ) (G : ℝ → ℝ) {n : ℕ} (x : Fin n → ℝ) : Prop :=
+  (∀ i, 0 < x i) ∧ (∑ i, G (x i)) ≤ n * c * K ∧
+  ∀ Y, IsLeast (range (fun i ↦ c * n * x i)) Y →
+    ∀ i, x i ≤ Y / (n * c) ∨ ρ * x i ≤ x i - Y / (n * c)
+
+theorem Family.join_control (h : Family L c v) (s : IIDSample P (halfLaw (L v) c))
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ ρ > 0, ∀ G, Integrable G (halfLaw (L v) c) → (∀ x, 0 ≤ G x) →
+      ∃ K > 0, ∀ᶠ n : ℕ in atTop,
+        P {ω | ¬ JoinControl c ρ K G (fun i : Fin n ↦ s.obs i ω)} ≤ ENNReal.ofReal ε := by
   let e := ε / 3
   have he : 0 < e := by unfold e; positivity
   obtain ⟨M, hM, hfirst⟩ := h.first_tight s he
@@ -80,10 +87,10 @@ theorem Family.selection (h : Family L c v) (s : IIDSample P (halfLaw (L v) c))
     have := (le_div_iff₀ (by positivity : 0 < 2 * M ^ 2)).mp
       (show ρ ≤ e / (2 * M ^ 2) from min_le_right _ _)
     linarith
-  obtain ⟨G, hi, hg⟩ := henv ρ hr
-  obtain ⟨K, hk, havg⟩ := envelope_tight s h.peak hi hg.nonneg he
-  obtain ⟨δ, hd, hgap⟩ := h.held_gap hpos hg hk B
-  refine ⟨δ, hd, ?_⟩
+  refine ⟨ρ, hr, ?_⟩
+  intro G hi hg
+  obtain ⟨K, hk, havg⟩ := envelope_tight s h.peak hi hg he
+  refine ⟨K, hk, ?_⟩
   filter_upwards [hfirst, eventually_gt_atTop 0] with n hn hn'
   have hrel := (h.relative_gap s hM hr (min_le_left _ _) n).trans (ENNReal.ofReal_le_ofReal hρ)
   have htotal := (measure_union_le _ _).trans (add_le_add
@@ -96,9 +103,24 @@ theorem Family.selection (h : Family L c v) (s : IIDSample P (halfLaw (L v) c))
   intro hw
   by_contra! hgood
   apply hw
+  exact ⟨fun i ↦ hx i, hgood.2, fun Y hy ↦ hgood.1.2 Y hy (hgood.1.1 Y hy)⟩
+
+theorem Family.selection (h : Family L c v) (s : IIDSample P (halfLaw (L v) c))
+    (hpos : ∀ t > 0, 0 < L v t) (hφ : StrictMonoOn φ (Ici 0))
+    (henv : ∀ ρ > 0, ∃ H, Integrable H (halfLaw (L v) c) ∧ JoinEnvelope φ ρ H) :
+    HardSelection s (L v) φ c := by
+  intro B ε hε
+  obtain ⟨ρ, hr, hcontrol⟩ := h.join_control s hε
+  obtain ⟨G, hi, hg⟩ := henv ρ hr
+  obtain ⟨K, hk, havg⟩ := hcontrol G hi hg.nonneg
+  obtain ⟨δ, hd, hgap⟩ := h.held_gap hpos hg hk B
+  refine ⟨δ, hd, ?_⟩
+  filter_upwards [havg] with n hn
+  refine le_trans (measure_mono ?_) hn
+  intro ω hno hgood
+  apply hno
   intro Y hy D A r hb hb' hD hA hA'
-  have hrow := hgood.1.2 Y hy (hgood.1.1 Y hy)
-  have hh := hgap (fun i ↦ hx i) hy hrow hgood.2 hb hb'
+  have hh := hgap hgood.1 hy (hgood.2.2 Y hy) hgood.2.1 hb hb'
     (hD.imp_left fun hh ↦ by linarith) hA hA'
   exact hh.2.trans (hard_best h.peak hφ hy D r)
 

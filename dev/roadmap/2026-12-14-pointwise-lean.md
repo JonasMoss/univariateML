@@ -37,11 +37,14 @@ fit in the oriented chart. It covers the exact hard decision as well as
 the join, width, regular scale coordinate, first depth and optimized gain.
 
 The other 19 two-piece half rows involve moment constraints or free
-shape. For [free shape](../research/asymptotics-coverage/written.md#free-scale-and-shape),
-verify the local derivative and domination bounds for the second
-information identity. Then extend the joint field and the exact
-selection argument to the constrained charts. Keep the separate
-second-order half-Laplace case with both moments held.
+shape. Lean verifies the [derivative bounds and information identity](../research/asymptotics-coverage/written.md#free-scale-and-shape)
+for both families. The [joint likelihood limit](../research/asymptotics-coverage/written.md#joint-likelihood-with-shape-free)
+now includes both branches, with one Gaussian vector for log scale
+and shape. The exact width comparison is uniform over nearby shapes.
+Next prove global localization with free shape. Transfer the maximizing
+coordinates and handle exact selection at shape bounds before imposing
+the moment constraints. Keep the separate second-order half-Laplace
+case with both moments held.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator

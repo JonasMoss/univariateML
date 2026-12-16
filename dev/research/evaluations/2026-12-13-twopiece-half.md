@@ -12,7 +12,10 @@ proves (3) in Lean in oriented units for SGED 7 and 8 and SSTD 20.
 The proof includes measurable selection, attainment with probability
 tending to one, exclusion of the opposite half and the indicator of
 exact zero width. Conversion to public coefficients below is written.
-For varying shape see the [joint score and expansion results](../asymptotics-coverage/written.md#free-scale-and-shape).
+For varying shape Lean verifies the [broad expansion](../asymptotics-coverage/written.md#free-scale-and-shape)
+and the [joint likelihood limit](../asymptotics-coverage/written.md#joint-likelihood-with-shape-free)
+on compact windows. The exact comparison to hard contact also allows
+nearby shapes if the competitor keeps the same broad scale and shape.
 The remaining 19 estimator laws in this table have written proofs.
 
 **Main result.** The same two-variable Poisson optimization gives the

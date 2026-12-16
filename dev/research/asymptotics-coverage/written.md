@@ -11,7 +11,8 @@ each row one primary proof route so that the counts add up.
 **Start with the 19 remaining half-family rows.** Of 14 SGED and eight
 two-piece Student rows, three now have a [global Lean proof](#global-fit-with-shape-held)
 with shape held. The 12 SGED and seven Student rows still here require
-moment constraints or free shape. The same Poisson optimization applies
+moment constraints or free shape. The [free-shape likelihood](#joint-likelihood-with-shape-free)
+now has a joint limit on compact windows. The same Poisson optimization applies
 apart from the half-Laplace exception below. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
@@ -28,7 +29,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 19 | SGED and two-piece Student. Complete the free-shape expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
+| `thin-side` | 19 | SGED and two-piece Student. Localize the free-shape fit, transfer the joint likelihood limit to the optimizer, and handle shape bounds and moment holds. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -437,16 +438,93 @@ gives a uniform almost-sure Taylor remainder in any finite dimension.
 Its two-coordinate application combines with the translation theorem
 to bound the error by $\epsilon n(|d|+\|q-(0,v)\|^2)$ for nearby
 $q=(\log b,u)$. The [second information identity](../../lean/Asymptotics/Families/BroadInformation.lean)
-now follows by differentiating unit mass twice. Both family instances
-require explicit local log likelihood derivatives (`JointLoss`) and an
-integrable bound on density derivatives (`JointDomination`).
+follows by differentiating unit mass twice. For each finite $v>0$ the
+[two expansion theorems](../../lean/Asymptotics/Families/BroadFreeFamilies.lean)
+now verify all the derivative and domination hypotheses, including
+for $v$ below the lower bound used in free fitting.
+
+**A common sufficient condition.** Write $k(x,q)=\phi_u(x/b)$ for
+$x\ge0$. Near $(0,v)$ suppose the log normalizer is twice continuously
+differentiable and the kernel is jointly twice continuously differentiable
+for positive observations, with $k(0,q)=0$. It suffices to find a
+measurable weight $W\ge1$ and an integrable $B$ on the positive half-line
+such that, locally uniformly in $q$,
+
+$$
+\|\partial_q k(x,q)\|+\|\partial_q^2 k(x,q)\|\le C W(x),
+\qquad e^{-k(x,q)} W(x)^2\le B(x).
+$$
+
+[KernelRegular](../../lean/Asymptotics/Families/BroadRegular.lean)
+turns this pair of bounds into both a Hessian envelope under the
+sampling law and bounds for differentiation under Lebesgue integration.
+The [calculus proof](../../lean/Asymptotics/Families/BroadCalculus.lean)
+identifies the score by the Riesz isometry. Clipping at zero requires
+only parameter derivatives there.
+
+* For [GED](../../lean/Asymptotics/Families/BroadPowerBound.lean) use
+  $W(x)=1+x^{3v}$. The positive lower bound on nearby shapes controls
+  powers of $\log x$ at zero. The [tail bound](../../lean/Asymptotics/Families/BroadPowerWeight.lean)
+  works for every fixed nonnegative power in the weight.
+* For [Student](../../lean/Asymptotics/Families/BroadStudentBound.lean)
+  use $W(x)=1+\log(1+x^2)$. Dividing the loss by $W$ gives a smooth
+  function of the parameters and the two bounded inputs $1/W$ and
+  $x^2/(1+x^2)$. Its derivatives stay bounded on a compact set.
+  The [integrable envelope](../../lean/Asymptotics/Families/BroadStudentWeight.lean)
+  uses a Student kernel with exponent $1/2+v/8$.
+
+### Joint likelihood with shape free
+
+[power_free_limit and student_free_limit](../../lean/Asymptotics/Families/EdgeFreeFamilies.lean)
+give joint weak convergence of the capped first depth and both actual
+log likelihood paths in the uniform topology on fixed compact trial
+spaces. Write $q=(0,v)+r/\sqrt n$, $J$ for the score covariance and
+$Q(r)=Z^T r-r^T J r/2$, where $Z\sim N(0,J)$ is independent of the
+rate-one Poisson arrivals. For a cap $B=cR>0$, the limiting quantities are
+
+$$
+\left(Y,\quad F(D,A)+Q(r),\quad Y+Q(r')\right),
+\qquad Y=\min(B,E_0).
+$$
+
+Here $F$ is the positive-width Poisson criterion above. The positive
+branch has continuous coordinates $(D,A,r)$ with $D\le B$ and $A>0$.
+The hard branch evaluates at the capped first depth and has its own
+continuous coordinate $r'$. The [coupling](../../lean/Asymptotics/Families/EdgeFreeBoth.lean)
+uses one clock and one Gaussian vector for the two branches.
+
+The [uniform approximation](../../lean/Asymptotics/Families/EdgeJointApprox.lean)
+keeps the trial shape in each crossing loss. On the positive branch
+the minimum width is positive and the number of points below the cap
+is tight. Thus [freezing the shape](../../lean/Asymptotics/Families/EdgeFreeze.lean)
+in the crossing loss costs a uniformly vanishing amount in probability.
+On the [hard branch](../../lean/Asymptotics/Families/EdgeFreeHard.lean)
+the crossing loss vanishes exactly. For early sample sizes with a
+nonpositive shape somewhere on a branch, its path is defined as zero.
+Compactness makes that convention eventually irrelevant.
+
+**A separate result for very small widths.** For every fixed bound on
+$D-Y_n$, where $Y_n$ is the uncapped first sample depth, and every $\epsilon>0$,
+there is a $\delta>0$ such that for all sufficiently large $n$, with
+probability at least $1-\epsilon$, the following holds simultaneously
+for all admissible trials with $|u-v|<\delta$, $1/2\le b\le1+\delta$
+and $A\le\delta$. If a trial matches or beats hard contact at the same
+shape and scale, then $A=0$ and $D=Y_n$.
+[FreeMargin.winner](../../lean/Asymptotics/Families/EdgeFreeSelection.lean)
+uses a [common join bound](../../lean/Asymptotics/Families/EdgeJoinUniform.lean)
+for $v/2\le u\le2v$. For the comparison the shape normalizer
+[cancels exactly](../../lean/Asymptotics/Families/EdgeFreeGap.lean).
+This argument requires the same-scale, same-shape hard competitor
+to be available.
 
 ### Next proof
 
-Verify these two hypotheses for the GED and Student kernels. Extend the
-regular block to shape, including exact selection at a lower bound.
-Moment holds also require the constrained scale chart, its localization
-and a comparison that respects the holds when moving to zero width.
+Localize the unrestricted free-shape maximizers at the mixed rates
+before transferring the compact-window result. This needs control of
+distant shapes, including escape to the uniform or normal limit, and a
+joint score bound inside the consistent neighborhood. At a shape bound,
+the exact selection indicator also needs a one-sided comparison. Moment
+holds require a constrained scale chart and may change the hard competitor.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
@@ -457,9 +535,11 @@ Both rows retain written evidence.
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-four targeted Lean builds below passed. The audits covered 214 theorem
+five targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
-following 19 and 301 in the last 39. They found only
+following 19, 301 in the next 39 and 151 in the 22 modules changed in
+the final build. The final build also rechecked the held-shape family
+theorems after factoring out the common sample event. The audits found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
@@ -590,4 +670,31 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeTransfer \
   Asymptotics.Families.EdgeTrials \
   Asymptotics.Families.EdgeWald
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.BroadCalculus \
+  Asymptotics.Families.BroadFreeFamilies \
+  Asymptotics.Families.BroadKernelSmooth \
+  Asymptotics.Families.BroadPowerBound \
+  Asymptotics.Families.BroadPowerWeight \
+  Asymptotics.Families.BroadRegular \
+  Asymptotics.Families.BroadSmooth \
+  Asymptotics.Families.BroadStudentBound \
+  Asymptotics.Families.BroadStudentWeight \
+  Asymptotics.Families.BroadWeight \
+  Asymptotics.Families.EdgeFreeBoth \
+  Asymptotics.Families.EdgeFreeFamilies \
+  Asymptotics.Families.EdgeFreeField \
+  Asymptotics.Families.EdgeFreeGap \
+  Asymptotics.Families.EdgeFreeHard \
+  Asymptotics.Families.EdgeFreeLimit \
+  Asymptotics.Families.EdgeFreePath \
+  Asymptotics.Families.EdgeFreeSelection \
+  Asymptotics.Families.EdgeFreeze \
+  Asymptotics.Families.EdgeJoinUniform \
+  Asymptotics.Families.EdgeJointApprox \
+  Asymptotics.Families.EdgeSelection \
+  Asymptotics.Families.EdgeFitFamilies
 ```
