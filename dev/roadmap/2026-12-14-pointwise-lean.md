@@ -24,29 +24,24 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 750 now point directly to
-Lean-labelled evidence and 92 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 753 now point directly to
+Lean-labelled evidence and 89 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 16 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 92 rows into 21 routes. Start with the 22 two-piece half rows.
-The [common confinement theorem](../research/asymptotics-coverage/written.md#confinement-and-the-poisson-winner)
-now gives existence and uniqueness on the rate-one Poisson path with
-the envelope argument. The [iid count bound and joint field limit](../research/asymptotics-coverage/written.md#from-arrivals-to-iid-samples)
-extend the argument to local sample competitors and compact sets of
-positive widths. The [broad-side expansion](../research/asymptotics-coverage/written.md#broad-side-expansion)
-now covers join movement with varying shape, plus log-scale curvature,
-score moments and local confinement with held shape. The actual likelihood now has a compact
-positive-width limit at held shape. [Exact width exclusion](../research/asymptotics-coverage/written.md#exact-width-exclusion-at-held-shape)
-rules out arbitrarily thin positive winners on bounded local sets with
-high probability. Next couple the hard contact value with the field,
-transfer the winner and branch indicator, and verify global localization.
-For [free shape](../research/asymptotics-coverage/written.md#free-scale-and-shape),
-Lean gives the joint gradient and score moments. Supply the local Hessian
-bounds and mean identity for the conditional quadratic expansion.
-Preserve the separate second-order half-Laplace case with both moments
-held. Leave each label written until the estimator law is covered.
+groups the 89 rows into 21 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
+probability tending to one and the joint limit for any measurable global
+fit in the oriented chart. It covers the exact hard decision as well as
+the join, width, regular scale coordinate, first depth and optimized gain.
+
+The other 19 two-piece half rows involve moment constraints or free
+shape. For [free shape](../research/asymptotics-coverage/written.md#free-scale-and-shape),
+verify the local derivative and domination bounds for the second
+information identity. Then extend the joint field and the exact
+selection argument to the constrained charts. Keep the separate
+second-order half-Laplace case with both moments held.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
@@ -130,7 +125,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 92 written laws include 18 SGED, 12 NIG and 11
+**Next choices.** The 89 written laws include 16 SGED, 12 NIG and 11
 Tukey rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

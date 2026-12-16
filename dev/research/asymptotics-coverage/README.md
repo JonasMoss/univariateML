@@ -71,9 +71,9 @@ reported coefficients and the finer endpoint clearance.
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
-complete the audit. Among the 842 law rows, **750** now point directly
-to Lean-labelled evidence and **92** have written evidence. The
-[remaining proof routes](written.md) group those 92 rows by shared mathematics. See the
+complete the audit. Among the 842 law rows, **753** now point directly
+to Lean-labelled evidence and **89** have written evidence. The
+[remaining proof routes](written.md) group those 89 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -135,14 +135,14 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-15. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-16. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
-| lean | 835 |
+| lean | 838 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 92 |
+| written | 89 |
 | written-local | 34 |
 | none | 0 |
 
@@ -274,7 +274,11 @@ law from the fitted branch, as detailed in the guide.
 
 The [two-piece half-law theorem](../evaluations/2026-12-13-twopiece-half.md)
 and [global consistency proof](../evaluations/2026-12-13-half-consistency.md)
-cover fourteen SGED and eight SSTD rows. At half-Laplace truth with
+cover fourteen SGED and eight SSTD rows. The [held-shape Lean proof](written.md#global-fit-with-shape-held)
+covers both SGED orientations and the SSTD row with only shape held.
+It gives global attainment with probability tending to one and the joint
+law of the fit, hard decision, first depth and likelihood gain in oriented
+units. The other 19 rows retain written evidence. At half-Laplace truth with
 both moments held, a positive narrow width wins with probability
 tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)
 covers four more rows at translated and reflected half-t and

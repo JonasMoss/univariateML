@@ -7,11 +7,13 @@ The [Lean proof of the Poisson optimization](../asymptotics-coverage/written.md#
 covers existence, uniqueness and eventual equality on growing windows
 in (2). The [sample bound and compact field limit](../asymptotics-coverage/written.md#from-arrivals-to-iid-samples)
 handle the crossing penalties in (8) and the approximating field in (9).
-At held shape the [actual likelihood limit](../asymptotics-coverage/written.md#joint-limit-on-compact-sets-of-positive-widths)
-on compact positive-width trial spaces and the [comparison to hard contact](../asymptotics-coverage/written.md#exact-width-exclusion-at-held-shape)
-are proved in Lean for a free join and broad scale. For varying shape,
-see the [joint score and expansion results](../asymptotics-coverage/written.md#free-scale-and-shape).
-The sample estimator limits remain written.
+The [held-shape estimator theorem](../asymptotics-coverage/written.md#global-fit-with-shape-held)
+proves (3) in Lean in oriented units for SGED 7 and 8 and SSTD 20.
+The proof includes measurable selection, attainment with probability
+tending to one, exclusion of the opposite half and the indicator of
+exact zero width. Conversion to public coefficients below is written.
+For varying shape see the [joint score and expansion results](../asymptotics-coverage/written.md#free-scale-and-shape).
+The remaining 19 estimator laws in this table have written proofs.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving

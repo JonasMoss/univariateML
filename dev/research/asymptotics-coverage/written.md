@@ -2,19 +2,17 @@
 
 16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 750 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 92 have written evidence.
+Of 842 global law rows, 753 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 89 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**Start with the 22 half-family rows.** One optimization covers 14 SGED
-and eight two-piece Student rows apart from the exception below. We now
-have a [Lean proof of existence and uniqueness](#confinement-and-the-poisson-winner)
-for the limiting optimization, a [sample bound](#from-arrivals-to-iid-samples),
-the [held-shape likelihood limit](#joint-limit-on-compact-sets-of-positive-widths),
-[exact width exclusion](#exact-width-exclusion-at-held-shape) and
-[joint score moments](#free-scale-and-shape). The nine smoothing
+**Start with the 19 remaining half-family rows.** Of 14 SGED and eight
+two-piece Student rows, three now have a [global Lean proof](#global-fit-with-shape-held)
+with shape held. The 12 SGED and seven Student rows still here require
+moment constraints or free shape. The same Poisson optimization applies
+apart from the half-Laplace exception below. The nine smoothing
 rows also need exact selection between a hard support and a smooth fit,
 but their penalties can involve infinitely many marks even on a bounded
 window.
@@ -30,7 +28,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 22 | SGED and two-piece Student. Complete the free-shape expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
+| `thin-side` | 19 | SGED and two-piece Student. Complete the free-shape expansion, transfer the Poisson winner and independent regular fit, then prove exact width and shape selection under each hold. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -312,7 +310,8 @@ give weak convergence of $G_n$ itself in the uniform topology. The
 [proof](../../lean/Asymptotics/Families/EdgeLikelihood.lean) uses the joint
 mark and score law above with $u=v$ and the one-coordinate information
 $I$. The restriction to positive widths is needed for this continuous
-function space. Hard contact still needs a joint comparison.
+function space. The [joint comparison](#global-fit-with-shape-held) uses a
+separate component for the hard trial.
 
 ### Exact width exclusion at held shape
 
@@ -352,6 +351,70 @@ of the loss controls small excesses, and growth at infinity handles
 bounded excesses when $A$ is small. This [deterministic comparison](../../lean/Asymptotics/Families/EdgeExact.lean)
 also allows nearby shapes whenever the same cost bound is available.
 
+### Global fit with shape held
+
+[ThinEdge.power_fit_limit and student_fit_limit](../../lean/Asymptotics/Families/EdgeFitFamilies.lean)
+prove the joint estimator law in [equation (3)](../evaluations/2026-12-13-twopiece-half.md#the-limiting-experiment)
+for **SGED 7 and 8 and SSTD 20**. Subtract the true endpoint, orient
+the occupied half to the right and divide by the true broad scale.
+Let $d,a,b$ denote join, thin width and broad width in these coordinates.
+For any positive fixed shape $v$, a measurable global fit exists with
+probability tending to one. Every measurable rule that maximizes outside
+events of vanishing probability has the same joint limit.
+
+$$
+\left(nc\hat d,n\hat a,\sqrt n\log\hat b,
+  \mathbf 1_{\{\hat a=0\}},nc X_{(1)},\ell_{\max}-\ell_{\rm true}\right)
+\Rightarrow
+\left(D_*,A_*,Z/I,\mathbf 1_{\{A_*=0\}},E_0,F_*+Z^2/(2I)\right).
+$$
+
+Here $E_0$ is the first arrival ($E_1$ in the written proof).
+The triple $(D_*,A_*,F_*)$ gives the maximizing
+join, width and value of the Poisson criterion above. The same arrivals
+drive all four quantities. Independently, $Z$ is normal with mean zero
+and variance $I$, where $I=v$ for GED and $I=2v/(v+3)$ for Student.
+
+**Why the indicator survives.** The gap for small positive widths lets
+us compare a compact set of positive widths with a separate hard branch.
+Its join is random. For a cap $B>0$ and nonnegative depths $Y_i$, the
+[hinge identity](../../lean/Asymptotics/Families/EdgeHinge.lean) gives
+
+$$
+\min(B,\min_i Y_i)=\max_{0\le x\le B}\left\{x-\sum_i(x-Y_i)_+\right\}.
+$$
+
+The right side rises up to the first depth and never increases afterwards.
+It is continuous in the entire hinge sum under the uniform norm. Adding
+these marks to the crossing penalties yields a [joint field limit](../../lean/Asymptotics/Families/EdgeBoth.lean).
+The [exponential spacing representation](../../lean/Asymptotics/Families/EdgeClockLaw.lean)
+realizes the marks on the same space as the [measurable Poisson winner](../../lean/Asymptotics/Families/EdgeChoice.lean).
+On this disjoint trial space the branch indicator is continuous.
+
+**Why global maximization suffices.** A [radial bound](../../lean/Asymptotics/Families/EdgeCompact.lean)
+confines join and total width. A [strict population comparison](../../lean/Asymptotics/Families/EdgeStrict.lean)
+and [uniform separation](../../lean/Asymptotics/Families/EdgeWald.lean)
+give consistency of all competitive trials. Even the [opposite half](../../lean/Asymptotics/Families/EdgeOpposite.lean)
+with $b=0$ loses to the truth with probability tending to one. A competitive
+fit there could add a tiny positive $b$ at only a normalizer cost and
+violate consistency. [Attainment and measurable choice](../../lean/Asymptotics/Families/EdgeFitExist.lean)
+supply an actual sample rule.
+
+The [window theorem](../../lean/Asymptotics/Basic/WindowWinner.lean)
+bounds the probability of a closed set of reports by its limiting
+probability plus two errors. A [sample winner](../../lean/Asymptotics/Families/EdgeFullSample.lean)
+might escape the window, or some [limiting window winner](../../lean/Asymptotics/Families/EdgeFullWindow.lean)
+might disagree with the infinite winner. Both errors can be made arbitrarily
+small on the same window. This [transfer](../../lean/Asymptotics/Families/EdgeFitLimit.lean)
+allows multiple sample maximizers and several indices for the same report.
+
+**Scope.** The theorem uses iid observations in oriented units. Reflection,
+conversion to public mean, SD and skew, and restrictions on finite moments
+are described in the [coordinate formulas](../evaluations/2026-12-13-twopiece-half.md#coordinates).
+In particular the SSTD row uses $v>2$ for a finite reported SD.
+These formulas and the probability of each branch being strictly positive
+are separate written conclusions. No numerical fitting algorithm is assumed.
+
 ### Free scale and shape
 
 For the two-coordinate score at $(\log b,u)=(0,v)$, take the scale
@@ -373,30 +436,30 @@ coordinates on the positive half-line.
 gives a uniform almost-sure Taylor remainder in any finite dimension.
 Its two-coordinate application combines with the translation theorem
 to bound the error by $\epsilon n(|d|+\|q-(0,v)\|^2)$ for nearby
-$q=(\log b,u)$. This application still requires local derivative and
-domination data and a mean Hessian identity for each family.
+$q=(\log b,u)$. The [second information identity](../../lean/Asymptotics/Families/BroadInformation.lean)
+now follows by differentiating unit mass twice. Both family instances
+require explicit local log likelihood derivatives (`JointLoss`) and an
+integrable bound on density derivatives (`JointDomination`).
 
 ### Next proof
 
-For held shape, put the hard contact value and the positive-width
-likelihood on the same limiting sample. Transfer the maximizer and
-exact branch indicator using the gap above, and prove global
-localization. For free shape, verify the Hessian hypotheses and handle
-shape bounds and moment restrictions. Both routes need recovery of
-the reported coefficients.
+Verify these two hypotheses for the GED and Student kernels. Extend the
+regular block to shape, including exact selection at a lower bound.
+Moment holds also require the constrained scale chart, its localization
+and a comparison that respects the holds when moving to zero width.
 
 **Exception within two rows.** At SGED shape one with mean and
 standard deviation held, the constrained first-order fit has an interval
 of maximizers. It requires the [separate second-order argument](../../lean/Asymptotics/Families/HalfFaceLaplaceHeld.lean).
-The new results do not change any coverage label.
+Both rows retain written evidence.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-three targeted Lean builds below passed. The audits covered 214 theorem
-declarations in the first 39 modules, 107 in the next 16 and 141 in the
-last 19. They found only
+four targeted Lean builds below passed. The audits covered 214 theorem
+declarations in the first 39 modules, 107 in the next 16, 141 in the
+following 19 and 301 in the last 39. They found only
 `propext`, `Classical.choice` and `Quot.sound`
 among their transitive axioms.
 
@@ -484,4 +547,47 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeLikelihood \
   Asymptotics.Families.EdgeRelativeGap \
   Asymptotics.Families.EdgeSelection
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.CompactWinner \
+  Asymptotics.Basic.WindowWinner \
+  Asymptotics.Families.BroadInformation \
+  Asymptotics.Families.EdgeAugment \
+  Asymptotics.Families.EdgeBoth \
+  Asymptotics.Families.EdgeBox \
+  Asymptotics.Families.EdgeChoice \
+  Asymptotics.Families.EdgeClockLaw \
+  Asymptotics.Families.EdgeClockReport \
+  Asymptotics.Families.EdgeClockReportCore \
+  Asymptotics.Families.EdgeCompact \
+  Asymptotics.Families.EdgeCompactPhysical \
+  Asymptotics.Families.EdgeCompactRadial \
+  Asymptotics.Families.EdgeConsistency \
+  Asymptotics.Families.EdgeContactField \
+  Asymptotics.Families.EdgeFitAttain \
+  Asymptotics.Families.EdgeFitExist \
+  Asymptotics.Families.EdgeFitFamilies \
+  Asymptotics.Families.EdgeFitLimit \
+  Asymptotics.Families.EdgeFitMeas \
+  Asymptotics.Families.EdgeFullReport \
+  Asymptotics.Families.EdgeFullSample \
+  Asymptotics.Families.EdgeFullWindow \
+  Asymptotics.Families.EdgeHardPath \
+  Asymptotics.Families.EdgeHinge \
+  Asymptotics.Families.EdgeLimitWindow \
+  Asymptotics.Families.EdgeMixEnvelope \
+  Asymptotics.Families.EdgeOpposite \
+  Asymptotics.Families.EdgePhysical \
+  Asymptotics.Families.EdgePhysicalIdent \
+  Asymptotics.Families.EdgeRaceLimit \
+  Asymptotics.Families.EdgeRaceMarks \
+  Asymptotics.Families.EdgeRate \
+  Asymptotics.Families.EdgeReport \
+  Asymptotics.Families.EdgeSampleWindow \
+  Asymptotics.Families.EdgeStrict \
+  Asymptotics.Families.EdgeTransfer \
+  Asymptotics.Families.EdgeTrials \
+  Asymptotics.Families.EdgeWald
 ```
