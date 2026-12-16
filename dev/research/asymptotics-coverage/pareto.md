@@ -22,8 +22,9 @@ eventual assertion below remains a written result.
 
 At $a=1$ the [inclusive contact results](pointwise-tools.md#inclusive-contact)
 cover all three threshold-only fits and the three joint fits for Pareto
-III and IV. The two Feller–Pareto fits with a free nuisance coordinate
-still need full-sample joint limit proofs.
+III and IV. The [full-sample proof](pointwise-tools.md#full-sample-at-contact)
+covers the two Feller–Pareto fits with either scale or upper shape free
+for every held $\gamma,p>0$ satisfying $\gamma p=1$.
 
 ## Scope and result
 

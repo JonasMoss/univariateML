@@ -143,6 +143,70 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.NSBetaEdge Asymptotics.Families.ParetoClanEdge
 ```
 
+### Full sample at contact
+
+These four pointwise laws use the inclusive density. Write $D$ for the
+inward endpoint error and $t$ for the other free parameter. At each
+fixed truth the limiting components are independent,
+$$
+ (nD,\sqrt n(\hat t-t))\Rightarrow
+ \operatorname{Exp}(C)\otimes N(0,V).
+$$
+Here $C$ is the one-sided density at the moving endpoint, expressed as
+an exponential rate. The results concern exact global fits.
+
+**Nonstandard beta.** Hold one endpoint and set the shape at the
+moving endpoint to one. For a moving lower endpoint take $d_i=U-X_i$
+and $D=\hat L-L$. For a moving upper endpoint take $d_i=X_i-L$ and
+$D=U-\hat U$. The [distance laws](../../lean/Asymptotics/Families/NSBetaFullLaw.lean)
+are power laws of width $U-L$ and opposite shape $t$. With $M=\max_i d_i$,
+the [physical fit](../../lean/Asymptotics/Families/NSBetaFullFit.lean)
+has width $M$ and
+$$
+ \hat t=\frac{n}{\sum_i\log(M/d_i)},\qquad
+ C=\frac{t}{U-L},\qquad V=t^2.
+$$
+The largest distance contributes zero to the denominator and one to the
+numerator. The fit is unique almost surely for all $n\ge2$.
+
+**Feller–Pareto.** Hold power $\gamma$ and lower shape $p$ with
+$\gamma p=1$. Free the threshold and either upper shape $q$ or scale
+$s$. Then $D=\hat\mu-\mu$, $C=\gamma/(s B(p,q))$ and $V=1/I_{tt}$
+with the scalar nuisance information at the true threshold. The
+[finite fit](../../lean/Asymptotics/Families/FellerContactFit.lean)
+is unique at a single minimum for $n\ge2$ with free shape, and for
+$(n-1)\gamma q>1$ with free scale. The [joint theorem](../../lean/Asymptotics/Families/FellerContactJoint.lean)
+gives a measurable fit, almost sure uniqueness at each sufficiently
+large sample size, and consistency and the joint limit for every
+measurable pair maximizing with probability tending to one.
+
+The [expansion](../../lean/Asymptotics/Families/FellerContactExpansion.lean)
+restores exactly one zero excess. Its log likelihood difference tends
+uniformly to zero on bounded root-$n$ trials by continuity. To locate
+the global maximizer, [compare three values](../../lean/Asymptotics/Local/ScalarPeak.lean)
+at the random quadratic peak and a fixed distance to either side.
+The two outer values are smaller with high probability. Interval
+superlevel sets then trap every maximizer between them. This uses
+tightness only of the quadratic peak. The [joint score law](../../lean/Asymptotics/Families/FellerContactOracle.lean)
+supplies that tightness and independence from the minimum in the limit.
+
+The 17 targets below include 11 changed proof modules. A transitive
+axiom audit of all 120 theorem declarations in those modules found
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.FellerContactBasic Asymptotics.Families.FellerContactExpansion \
+  Asymptotics.Families.FellerContactFit Asymptotics.Families.FellerContactJoint \
+  Asymptotics.Families.FellerContactKernel Asymptotics.Families.FellerContactOracle \
+  Asymptotics.Families.NSBetaFullFit Asymptotics.Families.NSBetaFullLaw \
+  Asymptotics.Families.ParetoContactJoint Asymptotics.Local.ScalarPeak \
+  Asymptotics.Threshold.Contact Asymptotics.Threshold.ContactLimit \
+  Asymptotics.Threshold.ParetoPower Asymptotics.Threshold.JumpJoint \
+  Asymptotics.Families.ParetoClanConditionalUnitFit Asymptotics.Families.ParetoClanContact \
+  Asymptotics.Families.NSBetaContact
+```
+
 ### One free endpoint
 
 Six fitting regimes now have global Lean proofs at all three rates.

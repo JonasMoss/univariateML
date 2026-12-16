@@ -282,7 +282,7 @@ fpareto,scale+shape2,min+shape1+shape3,1<edge exponent <2,unbounded,pareto.md,le
 fpareto,scale+shape2+shape3,min+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 fpareto,scale+shape2+shape3,min+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 fpareto,scale+shape2+shape3,min+shape1,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3FellerPareto.held_scale_lower_shape_power_failure,Subunit contact.
-fpareto,scale+shape2+shape3,min+shape1,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,scale+shape2+shape3,min+shape1,edge exponent =1,law,coverage.csv,lean,,Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits.
 fpareto,scale+shape2+shape3,min+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and upper shape fit with scale held.
 fpareto,scale+shape3,min+shape1+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,scale+shape3,min+shape1+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
@@ -302,7 +302,7 @@ fpareto,shape1+shape2,min+scale+shape3,1<edge exponent <2,unbounded,pareto.md,le
 fpareto,shape1+shape2+shape3,min+scale,edge exponent >2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 fpareto,shape1+shape2+shape3,min+scale,edge exponent =2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 fpareto,shape1+shape2+shape3,min+scale,0<edge exponent <1,unbounded,pareto.md,lean,UnivariateML.Endpoint3FellerPareto.fixed_shapes_failure,Subunit contact.
-fpareto,shape1+shape2+shape3,min+scale,edge exponent =1,law,pareto.md,lean,,Exact contact. Use the full sample and identify aliases.
+fpareto,shape1+shape2+shape3,min+scale,edge exponent =1,law,coverage.csv,lean,,Inclusive minimum and full-sample nuisance fit. Independent exponential and Gaussian limits.
 fpareto,shape1+shape2+shape3,min+scale,1<edge exponent <2,law,coverage.csv,lean,,Global joint threshold and scale fit with all shapes held.
 fpareto,shape1+shape3,min+scale+shape2,edge exponent >2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
 fpareto,shape1+shape3,min+scale+shape2,edge exponent =2,unbounded,pareto.md,lean-local,UnivariateML.Endpoint2FellerPareto.structural_unbounded,A free lower exponent permits a spike.
@@ -643,7 +643,7 @@ nsbeta,max+min+shape2,shape1,interior,law,coverage.csv,lean,,
 nsbeta,max+shape1,min+shape2,edge exponent >2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,max+shape1,min+shape2,edge exponent =2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,max+shape1,min+shape2,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
-nsbeta,max+shape1,min+shape2,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,max+shape1,min+shape2,edge exponent =1,law,coverage.csv,lean,,Inclusive endpoint and full-sample opposite shape. Independent exponential and Gaussian limits.
 nsbeta,max+shape1,min+shape2,1<edge exponent <2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,max+shape1+shape2,min,edge exponent >2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
 nsbeta,max+shape1+shape2,min,edge exponent =2,law,coverage.csv,lean,,Global fit with only one endpoint free and all shapes held.
@@ -673,7 +673,7 @@ nsbeta,min+shape1+shape2,max,1<edge exponent <2,law,coverage.csv,lean,,Global fi
 nsbeta,min+shape2,max+shape1,edge exponent >2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,min+shape2,max+shape1,edge exponent =2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,min+shape2,max+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.held_endpoint_fixed_free_shape_failure,Subunit contact.
-nsbeta,min+shape2,max+shape1,edge exponent =1,law,beta.md,lean,,Exact contact. Use the full sample and identify aliases.
+nsbeta,min+shape2,max+shape1,edge exponent =1,law,coverage.csv,lean,,Inclusive endpoint and full-sample opposite shape. Independent exponential and Gaussian limits.
 nsbeta,min+shape2,max+shape1,1<edge exponent <2,law,coverage.csv,lean,,Global joint fit of one endpoint and the opposite shape.
 nsbeta,shape1,max+min+shape2,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape1,max+min+shape2,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.

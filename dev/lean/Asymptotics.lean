@@ -992,6 +992,8 @@ public import Asymptotics.Families.RateupWindowArgmax
 public import Asymptotics.Families.GenBetaEdge
 public import Asymptotics.Families.NSBetaEdge
 public import Asymptotics.Families.NSBetaContact
+public import Asymptotics.Families.NSBetaFullLaw
+public import Asymptotics.Families.NSBetaFullFit
 public import Asymptotics.Families.GenBetaEndpointGlobal
 public import Asymptotics.Families.GenBetaEndpointEdgeGlobal
 public import Asymptotics.Families.BetaEmpirical
@@ -1034,6 +1036,7 @@ public import Asymptotics.Held.StrictConcavity
 public import Asymptotics.Local.StrictConcavity
 public import Asymptotics.Local.BoundAttainment
 public import Asymptotics.Local.WindowRule
+public import Asymptotics.Local.ScalarPeak
 public import Asymptotics.Local.BoundGradient
 public import Asymptotics.Local.BoundVariational
 public import Asymptotics.Local.OneBound
@@ -1042,6 +1045,12 @@ public import Asymptotics.Families.ParetoClanEdge
 public import Asymptotics.Families.ParetoClanContact
 public import Asymptotics.Families.ParetoContactLaw
 public import Asymptotics.Families.ParetoContactJoint
+public import Asymptotics.Families.FellerContactBasic
+public import Asymptotics.Families.FellerContactFit
+public import Asymptotics.Families.FellerContactKernel
+public import Asymptotics.Families.FellerContactOracle
+public import Asymptotics.Families.FellerContactExpansion
+public import Asymptotics.Families.FellerContactJoint
 public import Asymptotics.Families.ParetoClanEdgeFit
 public import Asymptotics.Families.ParetoClanEdgeScore
 public import Asymptotics.Families.ParetoClanFractionalFit

@@ -68,6 +68,36 @@ theorem contact_iff {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
     rintro ⟨z, q⟩ ⟨hz, h⟩
     simpa only [he] using ((atMin q h).2 hz).trans (hm h)
 
+/-- Compare against every threshold, including those outside the support.
+The omitted constant in the log criterion is the same for every trial. -/
+theorem contact_product_iff {n : ℕ} (x : Fin n → ℝ) {ell : ℝ → ℝ → ℝ}
+    {F : ℝ × ℝ → ℝ} {c : ℝ}
+    (hgood : ∀ b : ℝ × ℝ, 0 < b.2 → (∀ i, b.1 ≤ x i) →
+      F b = Real.exp (∑ i, ell (x i - b.1) b.2 + c))
+    (hbad : ∀ b : ℝ × ℝ, ¬ (∀ i, b.1 ≤ x i) → F b = 0)
+    (a : ℝ × ℝ) :
+    ContactFit x ell (Ioi 0) a ↔ 0 < a.2 ∧ IsMaxOn F {b | 0 < b.2} a := by
+  constructor
+  · rintro ⟨⟨ha, hp⟩, hm⟩
+    refine ⟨hp, isMaxOn_iff.mpr fun b hb ↦ ?_⟩
+    rw [hgood a hp ha]
+    by_cases h : ∀ i, b.1 ≤ x i
+    · rw [hgood b hb h, Real.exp_le_exp, add_le_add_iff_right]
+      exact isMaxOn_iff.mp hm b ⟨h, hb⟩
+    · rw [hbad b h]
+      exact (Real.exp_pos _).le
+  · rintro ⟨hp, hm⟩
+    have ha : ∀ i, a.1 ≤ x i := by
+      by_contra h
+      obtain ⟨v, hv⟩ := (Set.finite_range x).bddBelow
+      have hle := isMaxOn_iff.mp hm (v, a.2) hp
+      rw [hbad a h, hgood (v, a.2) hp (fun i ↦ hv (mem_range_self i))] at hle
+      exact (Real.exp_pos _).not_ge hle
+    refine ⟨⟨ha, hp⟩, isMaxOn_iff.mpr fun b hb ↦ ?_⟩
+    have hle := isMaxOn_iff.mp hm b hb.2
+    rw [hgood a hp ha, hgood b hb.2 hb.1, Real.exp_le_exp, add_le_add_iff_right] at hle
+    exact hle
+
 /-- On the positive cone of data vectors select a maximizer whenever
 attained. Truncation at zero extends the selector to arbitrary inputs. -/
 theorem select_excess [TopologicalSpace E] [PolishSpace E] [MeasurableSpace E] [BorelSpace E]

@@ -69,7 +69,12 @@ fit to a nuisance maximum at the sample minimum. [ContactLimit](Threshold/Contac
 transfers joint limits to exact global fits. [ParetoContactJoint](Families/ParetoContactJoint.lean)
 gives the three Pareto III and IV applications. [ParetoClanContact](Families/ParetoClanContact.lean)
 and [NSBetaContact](Families/NSBetaContact.lean) give five endpoint-only laws.
-See the [contact proof and targets](../../research/asymptotics-coverage/pointwise-tools.md#inclusive-contact).
+[NSBetaFullFit](Families/NSBetaFullFit.lean) and [FellerContactJoint](Families/FellerContactJoint.lean)
+give four joint limits retaining the observation at the endpoint.
+[ScalarPeak](Local/ScalarPeak.lean) transfers a quadratic approximation
+to a global scalar maximum when superlevel sets are intervals.
+See the [contact proof and targets](../../research/asymptotics-coverage/pointwise-tools.md#inclusive-contact)
+and the [full-sample checks](../../research/asymptotics-coverage/pointwise-tools.md#full-sample-at-contact).
 
 With only the endpoint free, start with the [global results and normalizations](../../research/asymptotics-coverage/pointwise-tools.md#one-free-endpoint).
 [ParetoThresholdRegular](Families/ParetoThresholdRegular.lean) and

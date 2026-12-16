@@ -50,10 +50,11 @@ and eight Fréchet and GEV fits. Five use the [active bound](pointwise-tools.md#
 and three use [fixed positive shape](pointwise-tools.md#fixed-positive-shape).
 Eight additional [inclusive contact results](pointwise-tools.md#inclusive-contact)
 cover six Pareto and two nonstandard beta fits.
-There are four combinations of earlier ingredients, four
-estimator mismatches and 11 domain extensions left. Among the 842 law rows,
-731 now point directly to Lean-labelled evidence, 19 still require a
-separate global argument and 92 have written evidence. See the
+The [full-sample proofs](pointwise-tools.md#full-sample-at-contact)
+resolve all four estimator mismatches for nonstandard beta and Feller–Pareto.
+Four combinations of earlier ingredients and 11 domain extensions remain.
+Among the 842 law rows, 735 now point directly to Lean-labelled evidence,
+15 still require a separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 

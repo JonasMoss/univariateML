@@ -24,9 +24,9 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 27 direct results, four requiring combinations of existing results,
-four estimator mismatches and 11 extensions. Of 842 law rows, 731 now
-point directly to Lean-labelled evidence, 19 retain separate global
+include 31 direct results, four requiring combinations of existing results
+and 11 extensions. Of 842 law rows, 735 now
+point directly to Lean-labelled evidence, 15 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -50,10 +50,14 @@ now have direct Lean evidence. A strictly decreasing excess likelihood
 reduces joint maximization to nuisance fitting at the minimum. This gives
 a common selection and transfer theorem for the three joint Pareto fits.
 
-**Next shared question.** Can the [four estimator mismatches](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-19)
-be resolved by controlling the effect of the single retained observation?
-Start with the exact numerator correction in nonstandard beta. The two
-Feller–Pareto fits also need a joint limit with the endpoint.
+**Full-sample fits, 16 December.** [Four joint laws](../research/asymptotics-coverage/pointwise-tools.md#full-sample-at-contact)
+resolve the estimator mismatches. Nonstandard beta uses the full power fit.
+For Feller–Pareto, a scalar comparison with the quadratic limit localizes
+the global maximum after restoring the zero excess.
+
+**Next shared question.** What common selection and change-of-units results
+would complete the [four GPD assembly rows](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-15)?
+Separate the uniform boundary case from the fractional range.
 
 ## What the counts say
 

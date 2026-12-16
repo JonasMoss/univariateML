@@ -46,36 +46,6 @@ theorem unit_contact_density (hs : 0 < s) (hq : 0 < q) {x : ℝ} (hx : μ ≤ x)
   · simp [contactDensity, coefficient_pareto4 hs hq, exp_sub, exp_log hs, exp_log hq]
   · rw [contactDensity, ite_eq_right h.ne', unit_pareto2_density hs hq h]
 
-/-- Compare against every threshold, including those outside the support.
-The omitted constant in the log criterion is the same for every trial. -/
-private theorem product_iff {n : ℕ} (x : Fin n → ℝ) {ell : ℝ → ℝ → ℝ}
-    {F : ℝ × ℝ → ℝ} {c : ℝ}
-    (hgood : ∀ b : ℝ × ℝ, 0 < b.2 → (∀ i, b.1 ≤ x i) →
-      F b = exp (∑ i, ell (x i - b.1) b.2 + c))
-    (hbad : ∀ b : ℝ × ℝ, ¬ (∀ i, b.1 ≤ x i) → F b = 0)
-    (a : ℝ × ℝ) :
-    ContactFit x ell (Ioi 0) a ↔ 0 < a.2 ∧ IsMaxOn F {b | 0 < b.2} a := by
-  constructor
-  · rintro ⟨⟨ha, hp⟩, hm⟩
-    refine ⟨hp, isMaxOn_iff.mpr fun b hb ↦ ?_⟩
-    rw [hgood a hp ha]
-    by_cases h : ∀ i, b.1 ≤ x i
-    · rw [hgood b hb h, exp_le_exp, add_le_add_iff_right]
-      exact isMaxOn_iff.mp hm b ⟨h, hb⟩
-    · rw [hbad b h]
-      exact (exp_pos _).le
-  · rintro ⟨hp, hm⟩
-    have ha : ∀ i, a.1 ≤ x i := by
-      by_contra h
-      obtain ⟨v, hv⟩ := (Set.finite_range x).bddBelow
-      have hle := isMaxOn_iff.mp hm (v, a.2) hp
-      rw [hbad a h, hgood (v, a.2) hp (fun i ↦ hv (mem_range_self i))] at hle
-      exact (exp_pos _).not_ge hle
-    refine ⟨⟨ha, hp⟩, isMaxOn_iff.mpr fun b hb ↦ ?_⟩
-    have hle := isMaxOn_iff.mp hm b hb.2
-    rw [hgood a hp ha, hgood b hb.2 hb.1, exp_le_exp, add_le_add_iff_right] at hle
-    exact hle
-
 private theorem outside_zero {n : ℕ} {x : Fin n → ℝ} {v : ℝ} (h : ¬ ∀ i, v ≤ x i) (t a : ℝ) :
     likelihood t 1 1 a x v = 0 := by
   obtain ⟨i, hi⟩ := not_forall.mp h
@@ -87,7 +57,7 @@ private theorem outside_zero {n : ℕ} {x : Fin n → ℝ} {v : ℝ} (h : ¬ ∀
 theorem scale_product_iff (hq : 0 < q) {n : ℕ} (x : Fin n → ℝ) (a : ℝ × ℝ) :
     ContactFit x (scaleLog q) (Ioi 0) a ↔ 0 < a.2 ∧
       IsMaxOn (fun b ↦ likelihood b.2 1 1 q x b.1) {b | 0 < b.2} a := by
-  apply product_iff (c := ∑ _ : Fin n, log q) x _ (fun b h ↦ outside_zero h _ _)
+  apply contact_product_iff (c := ∑ _ : Fin n, log q) x _ (fun b h ↦ outside_zero h _ _)
   intro b hb hx
   rw [likelihood, ← Finset.sum_add_distrib, exp_sum]
   apply Finset.prod_congr rfl
@@ -100,7 +70,7 @@ theorem scale_product_iff (hq : 0 < q) {n : ℕ} (x : Fin n → ℝ) (a : ℝ ×
 theorem shape_product_iff (hs : 0 < s) {n : ℕ} (x : Fin n → ℝ) (a : ℝ × ℝ) :
     ContactFit x (shapeLog s) (Ioi 0) a ↔ 0 < a.2 ∧
       IsMaxOn (fun b ↦ likelihood s 1 1 b.2 x b.1) {b | 0 < b.2} a := by
-  apply product_iff (c := ∑ _ : Fin n, -log s) x _ (fun b h ↦ outside_zero h _ _)
+  apply contact_product_iff (c := ∑ _ : Fin n, -log s) x _ (fun b h ↦ outside_zero h _ _)
   intro b hb hx
   rw [likelihood, ← Finset.sum_add_distrib, exp_sum]
   apply Finset.prod_congr rfl

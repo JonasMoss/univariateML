@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 27 | Six earlier results, five skew Student, four Fréchet, four GEV and eight inclusive contact fits |
+| `covered` | 31 | Six earlier results, five skew Student, four Fréchet, four GEV and twelve inclusive contact fits |
 | `assembly` | 4 | Combine ingredients, transport units or construct the required estimator |
-| `estimator` | 4 | Prove the joint law for the full likelihood in place of a deleted-sample fit |
+| `estimator` | 0 | All four full-sample laws are proved |
 | `extension` | 11 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Twenty-seven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **731** point to Lean-labelled evidence, **19**
+Thirty-one rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **735** point to Lean-labelled evidence, **15**
 still use a separate global argument and **92** use written evidence.
-The 731 count includes conditional theorems, identified quotients and
+The 735 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -117,19 +117,16 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   with all other coordinates held. Three joint Pareto III and IV fits
   use the full sample at the minimum. The limiting Gaussian nuisance
   error is independent of the exponential threshold error.
+* [Full-sample joint fitting](pointwise-tools.md#full-sample-at-contact)
+  resolves two nonstandard beta and two Feller–Pareto rows. The first
+  pair uses the exact numerator $n$ in the opposite-shape estimate.
+  The second pair retains the zero excess in the nuisance likelihood.
+  Both give joint convergence with independent components.
 
-## How to tackle the remaining 19
+## How to tackle the remaining 15
 
 The four assembly rows concern [GPD](jump.md) and require combinations
 of uniform extremes, deterministic fit rules and changes of units.
-
-The four estimator mismatches concern two nonstandard beta fits and two
-general Feller–Pareto fits. For nonstandard beta use distances from the
-held endpoint. For example the full power estimate is
-$n/\sum_i\log(M/X_i)$, while deleting the maximum gives numerator $n-1$.
-For Feller–Pareto control the omitted contact term and prove joint
-convergence with the threshold. A nuisance marginal alone cannot give
-independence.
 
 **Other extensions.** The 11 extension rows comprise
 four [GEV](gev.md), one GPD and six
@@ -145,11 +142,12 @@ when shape can move.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 116 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+46 rows with 130 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
 checks five Fréchet and GEV rows and the [fixed-shape build](pointwise-tools.md#fixed-positive-shape)
 checks three more. The [contact build](pointwise-tools.md#inclusive-contact)
-checks the eight Pareto and beta rows. The earlier targeted build below
+checks eight Pareto and beta rows. The [full-sample build](pointwise-tools.md#full-sample-at-contact)
+checks the other four. The earlier targeted build below
 checks the edited proofs, the GEV limit and inference dependencies and the principal results cited for
 the first six direct rows.
 For those nine changed modules, the transitive axiom audit of all 233
