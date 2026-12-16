@@ -7,6 +7,10 @@ public import Asymptotics.Basic.ExtendedArgmax
 public import Asymptotics.Basic.MovingArgmax
 public import Asymptotics.Basic.Empirical
 public import Asymptotics.Basic.Gaussian
+public import Asymptotics.Basic.AffinityTest
+public import Asymptotics.Basic.LogWindow
+public import Asymptotics.Basic.LogWindowPower
+public import Asymptotics.Basic.PolynomialNet
 public import Asymptotics.Basic.QuadraticSeparation
 public import Asymptotics.Basic.ScoreCovariance
 public import Asymptotics.Geometry.MonotoneClosure
@@ -1515,6 +1519,18 @@ public import Asymptotics.Families.TukeyLambdaLocal
 public import Asymptotics.Families.TukeyLambdaMoments
 public import Asymptotics.Families.TukeyLambdaRank
 public import Asymptotics.Families.TukeyLambdaWald
+public import Asymptotics.Families.TukeyDensityBound
+public import Asymptotics.Families.TukeyDensityLip
+public import Asymptotics.Families.TukeyLocalization
+public import Asymptotics.Families.TukeyQuantileGap
+public import Asymptotics.Families.TukeyQuantileShift
+public import Asymptotics.Families.TukeyRankFloor
+public import Asymptotics.Families.TukeySampleFloor
+public import Asymptotics.Families.TukeyScoreCondition
+public import Asymptotics.Families.TukeySmoothWindow
+public import Asymptotics.Families.TukeySupportWindow
+public import Asymptotics.Families.TukeyTrialConvex
+public import Asymptotics.Families.TukeyWindowFits
 public import Asymptotics.Families.TukeyPositiveConcave
 public import Asymptotics.Families.TukeyPositiveUnique
 public import Asymptotics.Families.TukeySeamBounds
@@ -1700,6 +1716,7 @@ public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta
 public import Asymptotics.Confine.Basic
 public import Asymptotics.Confine.Restriction
+public import Asymptotics.Confine.AffinityWindow
 public import Asymptotics.Confine.LocalDensity
 public import Asymptotics.Confine.Blocks
 public import Asymptotics.Confine.SkewNormal

@@ -147,6 +147,13 @@ also vanish. This proves full rank under every restriction.
 
 ### 3. A preliminary localization bound
 
+**Lean update, 16 December.** The [formal proof](../asymptotics-coverage/pointwise-tools.md#tukey-localization)
+obtains this rate for all trials within one unit of the true total log
+likelihood. It uses a high-probability lower bound on the sampled densities
+to control the net approximation. It also proves the common interior
+support assertion of step 4 and the variational score conditions.
+The empirical curvature and resulting joint law below remain written.
+
 There is an integrable $g(x)$ bounding $\|\nabla f_\theta(x)\|$
 on a small enough box, including zero extensions. Indeed the bound
 is $C(1+|z|)^K v^{1-\lambda-B}$ by (1). At strictly positive

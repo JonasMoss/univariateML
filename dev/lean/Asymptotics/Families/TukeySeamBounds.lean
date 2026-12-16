@@ -24,7 +24,7 @@ namespace Asymptotics.TukeyLambdaRegular.Seam
 
 variable {u l : ℝ} {p : V}
 
-private theorem slope_inv_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
+theorem slope_inv_bound (hu : u ∈ Ioo (0 : ℝ) 1) (l : ℝ) :
     (jac l u)⁻¹ ≤ (min u (1-u))^(1-l) := by
   have hm : 0 < min u (1-u) := lt_min hu.1 (sub_pos.mpr hu.2)
   rw [show 1-l = -(l-1) by ring,rpow_neg hm.le]
@@ -94,15 +94,18 @@ private theorem tangent_bound (p v : V) (hu : u ∈ Ioo (0 : ℝ) 1) :
     (mul_le_mul_of_nonneg_left hQ (abs_nonneg _))
 
 
-/-- The flux loses at most the positive part of the shape from a full
-power of the shorter tail. -/
-theorem flux_bound (hs : 0 < p 1) (v : V) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ Ioo (0 : ℝ) 1, |flux p v u| ≤
-      C * (min u (1-u))^(1-max (p 2) 0) * (1 + (|log u| + |log (1-u)|)^2) := by
+noncomputable def fluxConstant (p v : V) :=
+  (|v 0| + |v 1| + |p 1 * v 2|) / p 1
+
+noncomputable def scoreConstant (p v : V) :=
+  |v 1 / p 1| + |v 2| + |p 2 - 1| * fluxConstant p v
+
+theorem flux_bound_explicit (hs : 0 < p 1) (v : V) (hu : u ∈ Ioo (0 : ℝ) 1) :
+    |flux p v u| ≤ fluxConstant p v * (min u (1-u))^(1-max (p 2) 0) *
+      (1 + (|log u| + |log (1-u)|)^2) := by
+  unfold fluxConstant
   let D := |v 0| + |v 1| + |p 1 * v 2|
   have hD : 0 ≤ D := by unfold D; positivity
-  refine ⟨D / p 1,by positivity,?_⟩
-  intro u hu
   let m := min u (1-u)
   let L := |log u| + |log (1-u)|
   have hm : 0 < m := lt_min hu.1 (sub_pos.mpr hu.2)
@@ -119,14 +122,18 @@ theorem flux_bound (hs : 0 < p 1) (v : V) :
         (slope_inv_bound hu _) (by positivity) (by positivity)
     _ = _ := by rw [he,rpow_add hm]; dsimp [L,m]; ring
 
-/-- The score has at most logarithmic growth for nonpositive shapes,
-and loses one power of the shorter tail relative to the flux. -/
-theorem score_bound (hs : 0 < p 1) (v : V) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ Ioo (0 : ℝ) 1, |score p v u| ≤
-      C * (min u (1-u))^(-max (p 2) 0) * (1 + (|log u| + |log (1-u)|)^2) := by
-  obtain ⟨D,hD,hf⟩ := flux_bound hs v
-  refine ⟨|v 1 / p 1| + |v 2| + |p 2 - 1| * D,by positivity,?_⟩
-  intro u hu
+/-- The flux loses at most the positive part of the shape from a full
+power of the shorter tail. -/
+theorem flux_bound (hs : 0 < p 1) (v : V) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ Ioo (0 : ℝ) 1, |flux p v u| ≤
+      C * (min u (1-u))^(1-max (p 2) 0) * (1 + (|log u| + |log (1-u)|)^2) := by
+  exact ⟨fluxConstant p v,by unfold fluxConstant; positivity,fun _ ↦ flux_bound_explicit hs v⟩
+
+theorem score_bound_explicit (hs : 0 < p 1) (v : V) (hu : u ∈ Ioo (0 : ℝ) 1) :
+    |score p v u| ≤ scoreConstant p v * (min u (1-u))^(-max (p 2) 0) *
+      (1 + (|log u| + |log (1-u)|)^2) := by
+  unfold scoreConstant
+  let D := fluxConstant p v
   let m := min u (1-u)
   let L := |log u| + |log (1-u)|
   let a := max (p 2) 0
@@ -153,10 +160,19 @@ theorem score_bound (hs : 0 < p 1) (v : V) :
       (mul_le_mul_of_nonneg_left ((slope_log_bound hu _).trans h2) (abs_nonneg _))
   calc
     _ ≤ |p 2 - 1| / m * (D * m^(1-a) * (1+L^2)) :=
-      mul_le_mul (slope_prob_bound hu _) (hf u hu) (abs_nonneg _) (by positivity)
+      mul_le_mul (slope_prob_bound hu _) (flux_bound_explicit hs v hu)
+        (abs_nonneg _) (by positivity)
     _ = _ := by
       rw [sub_eq_add_neg 1 a,rpow_add hm,rpow_one]
-      dsimp [L,m,a] at *
+      dsimp [L,m,a,D] at *
       field_simp
+
+/-- The score has at most logarithmic growth for nonpositive shapes,
+and loses one power of the shorter tail relative to the flux. -/
+theorem score_bound (hs : 0 < p 1) (v : V) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ Ioo (0 : ℝ) 1, |score p v u| ≤
+      C * (min u (1-u))^(-max (p 2) 0) * (1 + (|log u| + |log (1-u)|)^2) := by
+  exact ⟨scoreConstant p v,by unfold scoreConstant fluxConstant; positivity,
+    fun _ ↦ score_bound_explicit hs v⟩
 
 end Asymptotics.TukeyLambdaRegular.Seam

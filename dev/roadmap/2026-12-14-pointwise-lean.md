@@ -92,16 +92,22 @@ throughout the regular region. Fixed shape zero has all three estimator
 limits. All [six extensions](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-six)
 still have other truths awaiting estimator laws.
 
-**Next step.** The [quadratic separation theorem](../lean/Asymptotics/Basic/QuadraticSeparation.lean)
-already gives the local Hellinger lower bound below shape one. Combine
-it with likelihood envelopes on small balls to confine maximizers at
-the preliminary rate $\sqrt{\log n/n}$. Use quantile derivative bounds to prove uniform
-quadratic likelihood approximation on root-$n$ windows. For positive
-held shape, concavity in inverse scale and scaled location can then
-localize the maximizer. For free shape, control the likelihood between
-these windows and the fixed-ball consistency region. At the lower bound
-combine the expansion with a separate active-set argument. Keep the
-stronger almost sure eventual existence claim separate.
+**Tukey localization, 16 December.** The [common ball theorem](../research/asymptotics-coverage/pointwise-tools.md#tukey-localization)
+confines all trials within one total log unit of truth to a ball of
+radius $K\sqrt{\log n/n}$. The proof uses a polynomial sample density
+floor and finite-net likelihood tests. The entire ball keeps every
+observation inside support, and the score conditions hold simultaneously
+for all global maximizers. The global argument uses an exterior gap in
+addition to the local Hellinger inequality.
+
+**Next step.** Bound the Hessian at a fitted quantile by an integrable
+function of the true probability tail, using the factor-two comparison
+in `Seam.SmoothWindow.tails`. Identify its mean at truth as negative
+information, including at zero and moving endpoints. Truncate the tails
+and use continuity on the compact remainder to get uniform empirical
+curvature. Then apply the variational score inequality for root-$n$
+localization and the estimator limit. Keep exact lower-bound selection,
+joint likelihood gains and almost sure eventual existence separate.
 
 ## What the counts say
 

@@ -166,8 +166,11 @@ CLT. For the three fixed-shape rows they also give the Gaussian law of the
 exact fit at zero and uniqueness with high probability on $[0,1)$.
 
 The estimator laws still require work beyond $-1<\lambda<0$ and those
-three logistic cases. The next common step is a quadratic approximation
-on expanding likelihood windows, with control of the moving support.
+three logistic cases. [Localization and support control](pointwise-tools.md#tukey-localization)
+now hold on a common ball of radius $K\sqrt{\log n/n}$ for every
+compatible truth below one half. All maximizers satisfy the variational
+score condition there. The next common step is to control the empirical
+Hessian uniformly on this ball and identify its limit as negative information.
 When shape and location vary, the lower face at $-1$ also needs a
 projection and a proof of the exact selection event. With location
 held that same shape is interior.
@@ -177,7 +180,8 @@ held that same shape is interior.
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 231 distinct citations. The [Tukey build](pointwise-tools.md#tukey-lambda-below-one-half)
+46 rows with 238 distinct citations. The [localization build](pointwise-tools.md#tukey-localization-build)
+checks 22 targets including 18 changed modules. The earlier [Tukey build](pointwise-tools.md#tukey-lambda-below-one-half)
 checks 30 targets including 26 changed proof modules. The [full GEV build](pointwise-tools.md#gev-with-all-coefficients-free)
 checks 28 targets including the 17 changed proof modules. The [held-location GEV build](pointwise-tools.md#gev-with-location-held)
 checks 24 targets including the 11 changed proof modules. The [held-scale GEV build](pointwise-tools.md#gev-with-scale-held)

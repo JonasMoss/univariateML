@@ -25,7 +25,12 @@ and an almost sure rank test. Its score CLT applies before imposing constraints.
 For Tukey lambda see [global fits](Families/TukeyWideGlobal.lean),
 [finite-sample rules](Families/TukeyWideRule.lean), [score information](Families/TukeySeamInformation.lean)
 and [held-shape logistic limits](Families/TukeySeamLogistic.lean).
-The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
+[Confine.AffinityWindow](Confine/AffinityWindow.lean) turns an affinity gap,
+pointwise density control and a sample density lower bound into localization
+on a shrinking ball. Its exterior step requires separate global separation.
+[TukeyWindowFits](Families/TukeyWindowFits.lean) combines localization with
+interior support and score conditions on the original slice. The
+[proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-localization)
 distinguishes the score CLT from the remaining estimator laws.
 
 For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a

@@ -1419,13 +1419,13 @@ concerns the joint law of the global fit, score and likelihood gain. The
 share two problems. A parameter far from truth might win, and the best
 parameter close to truth can depend on moving support and active bounds.
 The following Lean results settle the first problem in probability and
-identify the local score throughout the regular range.
+locate all competing fits in a smooth region throughout the regular range.
 
 | Scope | Checked conclusion |
 |---|---|
 | Every compatible truth $\lambda<1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. Local lower bound on squared Hellinger distance. |
 | Fixed $0\le\lambda<1$ | Probability of a unique global maximum tends to one, with either or both of location and scale free. |
-| Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. |
+| Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. All competitive fits lie in a [common smooth ball](#tukey-localization) with high probability. |
 | Fixed $\lambda=0$ | Gaussian MLE limit for location, scale and their joint fit, with the corresponding logistic information. |
 | $-1<\lambda<0$ | The earlier global near-MLE limits apply. The new score and information agree with the earlier ones. |
 
@@ -1495,22 +1495,128 @@ for nearby $q$ in the wide domain, at every fixed $p$ with $\lambda<1$.
 This one-sided inequality needs no derivative envelope. It does not
 establish a matching upper bound, DQM or uniformity over truths.
 
+### Tukey localization
+
+Fix a compatible truth $p=(\mu,\sigma,\lambda)$ with $\lambda<1/2$
+and fix any choice of held coordinates. This includes zero, the fitting
+bound $-1$ and shapes below $-1$ when allowed. Write $D$ for the feasible
+slice and $L_n$ for the total log likelihood. For some fixed $K>0$, set
+$r_n=K\sqrt{\log n/n}$. The [full and restricted theorems](../../lean/Asymptotics/Families/TukeyWindowFits.lean)
+`Seam.full_window_fits` and `Seam.slice_window_fits` give all the
+following conclusions together with probability tending to one.
+
+1. A global maximizer exists. Every $q\in D$ satisfying
+   $L_n(q)\ge L_n(p)-1$ lies strictly inside the ball of radius $r_n$
+   about $p$. The tolerance is one unit for the entire sample.
+2. Throughout the **closed ambient ball**, each observed density is
+   positive and the log density is jointly analytic in the observation
+   and parameter, even across a fitting constraint. If $X_i=T_p(u)$,
+   then $X_i=T_q(v)$ with $|v-u|<\min(u,1-u)/2$. Thus the shorter tails
+   at $p$ and $q$ agree within a factor of two. See
+   [`SmoothWindow.tails` and `SmoothWindow.analytic`](../../lean/Asymptotics/Families/TukeySmoothWindow.lean).
+3. At **every** global maximizer $q$ the score satisfies
+   $\langle\sum_i S_q(X_i),z-q\rangle\le 0$ for every $z\in D$.
+   By `SmoothWindow.slice_sign` the free scores vanish except possibly
+   the shape score when both shape and location are free and the fitted
+   shape is $-1$. There the shape score is nonpositive. These conditions
+   are necessary. They do not identify a unique maximizer.
+
+The [estimator versions](../../lean/Asymptotics/Families/TukeyLocalization.lean)
+`full_near_window` and `slice_near_window` cover measurable fits with
+$o_P(1)$ total likelihood loss on the log scale and vanishing failure
+probability, in the reported coordinates. All these results are pointwise
+in the truth.
+
+**Why distant trials cannot win.** The local affinity bound
+$\rho(p,q)\le 1-c\|q-p\|^2$ applies only in a fixed parameter
+neighborhood. For example, on a circle parametrized by $[0,2\pi)$,
+angles near $2\pi$ can give laws close to the law at zero.
+[`AffinityWindow.promote`](../../lean/Asymptotics/Confine/AffinityWindow.lean)
+uses a separate global likelihood gap outside the neighborhood. The
+Tukey application obtains this from the global comparison above.
+
+**How the neighborhood shrinks.** The Lean argument controls the
+approximation on the observed sample. For $n\ge\max(1,2\sigma)$ and
+an integer $k\ge 1+2(1-\lambda)$, the [sample density bound](../../lean/Asymptotics/Families/TukeySampleFloor.lean)
+gives
+$$
+ P_p\{\min_{i\le n} f_p(X_i)<n^{-k}\}\le 2/n.
+$$
+This follows by excluding either tail of probability $n^{-2}$ for each
+observation. A [uniform Lipschitz bound](../../lean/Asymptotics/Families/TukeyDensityLip.lean)
+on the density follows by bounding density times score inside support
+and using the last zero along a segment that crosses the support boundary.
+The positive exponent $1-\lambda-\max(\lambda,0)$ absorbs the logarithms.
+
+Cover the part of the neighborhood outside the shrinking ball by a
+[polynomial net](../../lean/Asymptotics/Basic/PolynomialNet.lean) of mesh
+$n^{-k-5}$ with centers in that same part. On the sample event each
+square-root likelihood ratio changes by at most $n^{-2}$ for large $n$.
+At each center the [likelihood test](../../lean/Asymptotics/Basic/AffinityTest.lean)
+bounds the probability that the product of these ratios, each enlarged
+by $n^{-2}$, reaches $e^{-1/2}$. Its expectation is at most
+$(1-cr_n^2+n^{-2})^n$. Choosing $K$ large beats the polynomial number of
+centers.
+
+**Why the ball stays inside support.** The [support argument](../../lean/Asymptotics/Families/TukeySupportWindow.lean)
+uses a different tail cutoff $m=\min(u,1-u)\ge n^{-a}$ with $a>1$
+close to one. Choose $A>\max(0,-\lambda)$ and $B>\lambda$ with
+$0<a(A+B)<1/2$. Allowing negative $B$ matters for heavy tails.
+The displacement of the quantile at $u$ is at most a constant times
+$r_n m^{-A}$, while moving from $u$ to $u\pm m/2$ at the trial
+parameter covers at least a constant times $m^B$ on either side.
+The ratio tends to zero uniformly over the retained ranks. The
+probability of discarding any observation is at most $2n^{1-a}$.
+
 ### What remains
 
 [The logistic reduction](../../lean/Asymptotics/Families/TukeySeamLogistic.lean)
 uses held shape zero throughout. Estimating shape at zero is still open.
-The next use of the affinity bound is to localize all maximizers to
-$O_P(\sqrt{\log n/n})$ by controlling suprema of the likelihood on small
-parameter balls. The written proof then controls the observed Hessian
-throughout this shrinking region. This would connect the score CLT to
-the MLE laws. At $-1$ one must additionally handle projection and exact
-bound selection when both location and shape vary. Almost sure eventual
-attainment, free-shape uniqueness and the joint likelihood gain in the
-full theorem also remain outside this verification.
+The next common step is to dominate the observed Hessian using the tail
+comparison, identify its mean at truth as negative information and prove
+uniform convergence of its empirical average on the ball. This would
+connect the score conditions and score CLT to root-$n$ estimator laws.
+At $-1$ one must additionally handle projection and exact bound selection
+when both location and shape vary. Almost sure eventual attainment,
+free-shape uniqueness and the joint likelihood gain in the full theorem
+also remain outside this verification.
+
+### Tukey localization build
+
+The targeted build checked 22 modules. The transitive axiom audit of
+90 theorem declarations in the first 18 modules, including private
+helpers, found only `propext`, `Classical.choice` and `Quot.sound`.
+The last four targets check earlier results used alongside this proof.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.AffinityTest \
+  Asymptotics.Basic.LogWindow \
+  Asymptotics.Basic.LogWindowPower \
+  Asymptotics.Basic.PolynomialNet \
+  Asymptotics.Confine.AffinityWindow \
+  Asymptotics.Families.TukeyDensityBound \
+  Asymptotics.Families.TukeyDensityLip \
+  Asymptotics.Families.TukeyLocalization \
+  Asymptotics.Families.TukeyQuantileGap \
+  Asymptotics.Families.TukeyQuantileShift \
+  Asymptotics.Families.TukeyRankFloor \
+  Asymptotics.Families.TukeySampleFloor \
+  Asymptotics.Families.TukeyScoreCondition \
+  Asymptotics.Families.TukeySeamBounds \
+  Asymptotics.Families.TukeySmoothWindow \
+  Asymptotics.Families.TukeySupportWindow \
+  Asymptotics.Families.TukeyTrialConvex \
+  Asymptotics.Families.TukeyWindowFits \
+  Asymptotics.Families.TukeySeamInformation \
+  Asymptotics.Families.TukeySeamSeparation \
+  Asymptotics.Families.TukeyWideGlobal \
+  Asymptotics.Families.TukeySeamLogistic
+```
 
 ### Tukey build
 
-The targeted build checked the following 30 modules. The transitive
+The earlier targeted build checked the following 30 modules. The transitive
 axiom audit of all 343 theorem declarations in the first 26 modules,
 including private helpers, found only `propext`, `Classical.choice` and
 `Quot.sound`. The last four targets check existing consumers and

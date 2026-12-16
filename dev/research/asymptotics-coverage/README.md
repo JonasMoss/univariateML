@@ -260,7 +260,9 @@ up to the critical point from below, including the constrained case
 at $-1$. The [common Lean results](pointwise-tools.md#tukey-lambda-below-one-half)
 now cover attainment in probability, consistency, Fisher information
 and the score CLT throughout this range, plus the three held-shape
-logistic MLE laws. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
+logistic MLE laws. The [localization theorem](pointwise-tools.md#tukey-localization)
+confines every competitive fit to a common smooth region and establishes
+the score conditions at every global maximum with high probability. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
 still rely on the written proof for the full range of estimator laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
