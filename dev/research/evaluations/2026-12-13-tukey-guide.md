@@ -5,13 +5,11 @@ the [fitted family](../../../univariateML-cpp/include/cppunivariate/distribution
 All 30 rows in the [asymptotics map](../asymptotics-coverage/coverage.csv)
 now have a result, including incompatible cases. A separate shape-only
 fit is supported by the code and covered below, outside the 30 rows.
-The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
-cover the regular score CLT, global consistency, [localization](../asymptotics-coverage/pointwise-tools.md#tukey-localization)
-and the held-shape logistic estimator laws. Below one half the
-[uniform Hessian theorem](../asymptotics-coverage/pointwise-tools.md#tukey-curvature)
-gives uniqueness with high probability and a root-$n$ rate for all exact
-global fits. The written proof still covers more estimator
-laws than the formalization.
+The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
+cover all compatible regular truths below one half. They give the joint
+limit of the exact fit and likelihood gain, including selection when the
+lower bound binds. Near fits have the same scaled estimator law. The
+critical and nonregular cases below retain their separate evidence.
 
 For iid observations the quantile is
 $$

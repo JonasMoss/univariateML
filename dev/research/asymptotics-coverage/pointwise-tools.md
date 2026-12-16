@@ -1413,19 +1413,20 @@ under a particular hold is a further question.
 
 ## Tukey lambda below one half
 
-**16 December 2026.** The [written proof](../evaluations/2026-12-13-tukey-regular.md)
-concerns the joint law of the global fit, score and likelihood gain. The
-[remaining six rows](qualifications.md#how-to-tackle-the-remaining-six)
-share two problems. A parameter far from truth might win, and the best
-parameter close to truth can depend on moving support and active bounds.
-The following Lean results settle the first problem in probability and
-locate all competing fits in a smooth region throughout the regular range.
+**16 December 2026.** Lean now covers [all six regular rows](qualifications.md#six-regular-tukey-laws)
+on the fitted domain. The [estimator and gain laws](#tukey-estimator-laws)
+apply through shape zero and at the active lower bound. The proof below
+separates global comparison, support control, curvature and the final
+decision at the fitted point. The [written proof](../evaluations/2026-12-13-tukey-regular.md)
+gives additional almost sure attainment and distributional identifications.
 
 | Scope | Checked conclusion |
 |---|---|
 | Every compatible truth $\lambda<1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. Local lower bound on squared Hellinger distance. |
 | Fixed $0\le\lambda<1$ | Probability of a unique global maximum tends to one, with either or both of location and scale free. |
 | Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. All competitive fits lie in a [common smooth ball](#tukey-localization) with high probability. [Uniform curvature](#tukey-curvature) gives a unique global maximum with probability tending to one and a root-$n$ rate. |
+| Every compatible $\lambda<1/2$, exact fits | Joint law of the fit and doubled likelihood gain. At the active lower shape bound the joint law also includes exact selection, with limiting probability one half. |
+| Every compatible $\lambda<1/2$, near fits | The same Gaussian or projected estimator law for $o_P(1)$ total log loss. |
 | Fixed $\lambda=0$ | Gaussian MLE limit for location, scale and their joint fit, with the corresponding logistic information. |
 | $-1<\lambda<0$ | The earlier global near-MLE limits apply. The new score and information agree with the earlier ones. |
 
@@ -1638,16 +1639,110 @@ maximizer. They cover arbitrary coordinate restrictions, including the
 shape-only fit, negative shapes below $-1$ where allowed, shape zero and
 the active bound at $-1$. No choice among tied fits enters the proof.
 
-### What remains
+### Tukey estimator laws
 
-[The logistic reduction](../../lean/Asymptotics/Families/TukeySeamLogistic.lean)
-uses held shape zero throughout. For the remaining estimator laws,
-expand the score at the fit and compare with the solution of the limiting
-quadratic problem on the free coordinates. When both location and shape
-are free at $-1$, projection and exact bound selection need separate
-arguments. The root-$n$ result above concerns exact fits. Extending it
-to near fits, deriving the joint likelihood gain and proving almost sure
-eventual attainment also require further work.
+Fix a compatible truth $p=(\mu,\sigma,\lambda)$ below shape one half.
+Let $t$ be its vector of free coordinates, $J$ the corresponding principal
+information block and $Z_n$ the free score at truth divided by $\sqrt n$.
+Write $B_n=J^{-1}Z_n$ and $B\sim N(0,J^{-1})$. On the unconstrained
+branch set $T(b)=b$. When **both location and shape are free** and
+$\lambda=-1$, let $v$ be the free shape coordinate vector and set
+$$
+ T(b)=b+\frac{\max(0,-v^T b)}{v^T J^{-1} v}\,J^{-1}v.
+$$
+This is the information-metric projection onto $v^T x\ge 0$. The correction
+can move the other free coordinates. Holding location removes the bound,
+so shape $-1$ then has the ordinary Gaussian law.
+
+For an exact global fit $\hat t_n$, let $x_n=\sqrt n(\hat t_n-t)$ and
+$G_n$ be the gain in total log likelihood over truth. The
+[exact estimator theorem](../../lean/Asymptotics/Families/TukeyExactLimit.lean)
+and [gain theorem](../../lean/Asymptotics/Families/TukeyGainLimit.lean) give
+$$
+ x_n=T(B_n)+o_P(1),\qquad 2G_n=x_n^T J x_n+o_P(1).
+$$
+In the interior the pair converges to $(B,B^T J B)$. At the active bound
+the stronger joint conclusion is
+$$
+ (x_n,\mathbf 1_{\{\hat\lambda_n=-1\}},2G_n)
+ \Rightarrow (T(B),\mathbf 1_{\{v^T B\le 0\}},T(B)^T J T(B)).
+$$
+`boundary_selection` separately gives $P(\hat\lambda_n=-1)\to 1/2$.
+The maximizing sequence may fail with probability tending to zero.
+[`slice_global`](../../lean/Asymptotics/Families/TukeyWideGlobal.lean)
+supplies such a sequence. [`reported_gain_valid`](../../lean/Asymptotics/Families/TukeyGainLimit.lean)
+identifies the measurable gain with a difference of finite extended
+log likelihoods on an event of probability tending to one.
+
+**The common argument.** The [score expansion](../../lean/Asymptotics/Families/TukeyFittedExpansion.lean)
+bounds the error in the fitted normalized score $g_n$ relative to the
+estimation error. For every $\epsilon>0$, with probability tending to one,
+$$
+ \|g_n-(Z_n-Jx_n)\|\le\epsilon\|x_n\|.
+$$
+The [general score theorems](../../lean/Asymptotics/Local/ScoreLimit.lean)
+use this expansion at the fitted point. They require no fixed neighborhood
+of common support. In the interior $g_n=0$ with high probability. At the
+bound, [the score signs](../../lean/Asymptotics/Families/TukeyFittedSigns.lean)
+give a variational inequality for every feasible halfspace direction.
+[The perturbed projection](../../lean/Asymptotics/Face/BoundExpansion.lean)
+recovers the fit and the sign that decides contact. A Gaussian with
+positive variance in the normal direction has no mass on the switching
+plane. This step matters because convergence of the projected estimate
+alone cannot establish the mass of the boundary atom.
+
+In the variational inequality, testing $0$ and $2x_n$ gives
+$g_n^T x_n=0$. Combining this with the [likelihood expansion](../../lean/Asymptotics/Families/TukeyFittedValue.lean)
+and tightness proves the [quadratic gain formula](../../lean/Asymptotics/Local/ScoreGain.lean).
+[Joint convergence](../../lean/Asymptotics/Local/GainLimit.lean) preserves
+the dependence between the error, selection and gain.
+
+**Near fits.** If $\tilde t_n$ is feasible and within $\delta_n\le 1$
+of the maximum in total log likelihood, the [strong comparison](../../lean/Asymptotics/Families/TukeyStrongGap.lean)
+gives $cn\|\tilde t_n-\hat t_n\|^2/2\le\delta_n$ on the strong window.
+For $\delta_n=o_P(1)$ the [scaled difference](../../lean/Asymptotics/Families/TukeyNearComparison.lean)
+vanishes in probability. [The near-fit laws](../../lean/Asymptotics/Families/TukeyNearLimit.lean)
+therefore retain the estimator limit. An arbitrarily small inward displacement
+can destroy exact contact. [Full-model corollaries](../../lean/Asymptotics/Families/TukeyFullLimit.lean)
+are stated in the original three coordinates.
+
+These results are pointwise. The stronger almost sure eventual existence
+claim and identification of the quadratic forms with named chi-square
+laws remain in the written proof.
+
+### Tukey estimator build
+
+The targeted build checked 23 modules. The transitive axiom audit of
+80 theorem declarations in the first 19 modules, including private
+helpers, found only `propext`, `Classical.choice` and `Quot.sound`.
+The last four targets check the preceding Tukey results.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.TukeyExactLimit \
+  Asymptotics.Families.TukeyFittedExpansion \
+  Asymptotics.Families.TukeyFittedSigns \
+  Asymptotics.Families.TukeyFittedValue \
+  Asymptotics.Families.TukeyFullLimit \
+  Asymptotics.Families.TukeyGainExpansion \
+  Asymptotics.Families.TukeyGainLimit \
+  Asymptotics.Families.TukeyGainMeasurable \
+  Asymptotics.Families.TukeyNearComparison \
+  Asymptotics.Families.TukeyNearLimit \
+  Asymptotics.Families.TukeyScoreExpansion \
+  Asymptotics.Families.TukeySliceExpansion \
+  Asymptotics.Families.TukeySliceMaximizer \
+  Asymptotics.Families.TukeySliceSigns \
+  Asymptotics.Families.TukeyStrongGap \
+  Asymptotics.Families.TukeyValueExpansion \
+  Asymptotics.Local.GainLimit \
+  Asymptotics.Local.ScoreGain \
+  Asymptotics.Local.ScoreLimit \
+  Asymptotics.Families.TukeyUniqueRate \
+  Asymptotics.Families.TukeyWideGlobal \
+  Asymptotics.Families.TukeyUniformHessian \
+  Asymptotics.Families.TukeySeamLogistic
+```
 
 ### Tukey curvature build
 

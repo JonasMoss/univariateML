@@ -4,11 +4,12 @@ Written proof, 13 December 2026. This supplements the existing
 [regular Lean results](2026-12-04-asymp-heavy-report.md) with one
 argument through shape zero and at the active lower shape bound.
 It also covers the regular positive shapes whose support moves.
-This is a written proof. The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
-cover the score and information throughout this range, attainment
-and uniqueness in probability, consistency, uniform convergence of the
-empirical Hessian and the root-$n$ rate for exact fits.
-The full joint theorem below remains a written result.
+The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
+give existence and uniqueness with probability tending to one, the
+estimator expansion, the joint limit with doubled likelihood gain and
+the limiting frequency of exact contact. They also extend the estimator
+law to near fits. Almost sure eventual existence and identification of
+the quadratic gain with named chi-square laws remain written here.
 
 ## Statement
 
@@ -157,7 +158,10 @@ The [curvature proof](../asymptotics-coverage/pointwise-tools.md#tukey-curvature
 uses a derivative in probability coordinates to prove the information
 identity in step 2. It establishes uniform convergence in operator norm
 in step 4, uniqueness with high probability and the root-$n$ rate.
-The resulting joint law below remains written in the full generality stated.
+The [estimator proof](../asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
+then uses a relative expansion of the score at the fit. The fitted
+score can be nonzero at the bound, but its inner product with the
+displacement is zero. This gives the same gain formula on both branches.
 
 There is an integrable $g(x)$ bounding $\|\nabla f_\theta(x)\|$
 on a small enough box, including zero extensions. Indeed the bound

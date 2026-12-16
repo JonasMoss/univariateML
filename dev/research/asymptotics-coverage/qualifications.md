@@ -10,16 +10,16 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 40 | Six earlier results, five skew Student, four Fréchet, eight GEV, twelve inclusive contact fits and five GPD fits |
+| `covered` | 46 | Six earlier results, five skew Student, four Fréchet, eight GEV, twelve inclusive contact fits, five GPD and six regular Tukey lambda fits |
 | `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
-| `extension` | 6 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 0 | The last six Tukey lambda laws now cover every compatible regular truth |
 
-Forty rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **744** point to Lean-labelled evidence, **6**
-still use a separate global argument and **92** use written evidence.
-The 744 count includes conditional theorems, identified quotients and
-set-valued laws. We have not re-audited the original 704 direct references.
+All 46 reviewed rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **750** point to Lean-labelled evidence and **92**
+use written evidence. The 750 count includes conditional theorems,
+identified quotients and set-valued laws. We have not re-audited the
+original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
 qualification and theorem citations. A citation such as
@@ -156,33 +156,34 @@ selections at every required sample size.
   IID law. At the lower bound the joint law includes the projected
   exponent, recovered scale, all reported errors and exact contact.
 
-## How to tackle the remaining six
+## Six regular Tukey laws
 
-All six extension rows concern [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md).
-The [common Lean results](pointwise-tools.md#tukey-lambda-below-one-half)
-give global attainment in probability and consistency for every compatible
-truth below one. Below $1/2$ they give positive information and the score
-CLT. For the three fixed-shape rows they also give the Gaussian law of the
-exact fit at zero and uniqueness with high probability on $[0,1)$.
+[The common argument](pointwise-tools.md#tukey-estimator-laws) covers all
+six rows at every fixed compatible truth below shape one half. The free
+coordinates use their principal information block. The fitted domain
+determines which limit applies.
 
-The estimator laws still require work beyond $-1<\lambda<0$ and those
-three logistic cases. [Localization and support control](pointwise-tools.md#tukey-localization)
-now hold on a common ball of radius $K\sqrt{\log n/n}$ for every
-compatible truth below one half. The [uniform Hessian theorem](pointwise-tools.md#tukey-curvature)
-gives convergence to negative information over this ball. With probability
-tending to one the global fit exists and is unique. Its error is
-$O_P(n^{-1/2})$. The next common step is a score expansion at the fit
-followed by the limiting Gaussian comparison on the free coordinates.
-When shape and location vary, the lower face at $-1$ also needs a
-projection and a proof of the exact selection event. With location
-held that same shape is interior.
+| Held coordinates | Limit of the scaled estimation error |
+|---|---|
+| None or scale alone | Inverse-information Gaussian above $-1$. At $-1$ the Gaussian is projected and the probability of exact selection tends to one half. |
+| Location alone | Ordinary Gaussian, including at and below $-1$. The lower bound is absent. |
+| Shape, shape and location, or shape and scale | Ordinary Gaussian, including zero and held shapes at or below $-1$. |
+
+For exact fits the joint limit includes the doubled likelihood gain
+and, at the active bound, the contact indicator. A measurable near fit
+with vanishing total log loss in probability shares the estimator law.
+It can miss exact contact. Existence and uniqueness have probability
+tending to one. The stronger assertion of almost sure eventual existence
+in the [written proof](../evaluations/2026-12-13-tukey-regular.md) is
+outside this audit.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 245 distinct citations. The [curvature build](pointwise-tools.md#tukey-curvature-build)
+46 rows with 259 distinct citations. The [estimator build](pointwise-tools.md#tukey-estimator-build)
+checks 23 targets including 19 new modules. The [curvature build](pointwise-tools.md#tukey-curvature-build)
 checks 30 targets including 26 changed modules. The [localization build](pointwise-tools.md#tukey-localization-build)
 checks 22 targets including 18 changed modules. The earlier [Tukey build](pointwise-tools.md#tukey-lambda-below-one-half)
 checks 30 targets including 26 changed proof modules. The [full GEV build](pointwise-tools.md#gev-with-all-coefficients-free)

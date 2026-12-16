@@ -104,7 +104,9 @@ def classify(x):
         if "lambda" in free and p.startswith("lambda>=1"):
             return "incompatible", "", "Free shape excludes this nonuniform truth."
         if p.startswith("interior"):
-            return "law", "../evaluations/2026-12-13-tukey-regular.md", "Compatible shapes below 1/2."
+            if "mu" in free and "lambda" in free:
+                return "law", "", "Gaussian for -1<lambda<1/2. Joint projection and exact lower-bound selection at lambda=-1."
+            return "law", "", "Gaussian at every compatible lambda<1/2, including lambda<=-1."
         if h == "sigma" and p.startswith("lambda=1 or 2"):
             return "law", "", "Only the compatible uniform radius. See qualifications.csv for the alias."
     if f == "gev" and p == "xi=-1/2":

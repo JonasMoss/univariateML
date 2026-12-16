@@ -70,8 +70,9 @@ reported coefficients and the finer endpoint clearance.
 [Joint GPD fitting](pointwise-tools.md#joint-gpd-at-uniform-truth) now
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
-Among the 842 law rows, 744 now point directly to Lean-labelled evidence,
-6 still require a separate global argument and 92 have written evidence. See the
+The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
+complete the audit. Among the 842 law rows, **750** now point directly
+to Lean-labelled evidence and **92** have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -254,19 +255,14 @@ The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
 the count. Of these rows 19 retain their Lean classifications, including
 three incompatible cases, and 11 have written global limits. The
-[regular proof](../evaluations/2026-12-13-tukey-regular.md) extends
-the existing negative-shape evidence through the logistic shape and
-up to the critical point from below, including the constrained case
-at $-1$. The [common Lean results](pointwise-tools.md#tukey-lambda-below-one-half)
-now cover attainment in probability, consistency, Fisher information
-and the score CLT throughout this range, plus the three held-shape
-logistic MLE laws. The [localization theorem](pointwise-tools.md#tukey-localization)
-confines every competitive fit to a common smooth region and establishes
-the score conditions at every global maximum with high probability.
-[Uniform curvature](pointwise-tools.md#tukey-curvature) gives uniqueness
-with probability tending to one and a root-$n$ rate for every compatible
-coordinate restriction below $1/2$. The [six regular rows](qualifications.md#how-to-tackle-the-remaining-six)
-still rely on the written proof for the full range of estimator laws. The
+[regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
+cover every compatible truth below one half. The Gaussian law applies
+through the logistic shape. At $-1$ projection occurs only when both
+location and shape are free. The exact fit then selects $-1$ with
+limiting probability one half. The doubled likelihood gain has a joint
+limit with the estimator and the selection indicator. The
+[written proof](../evaluations/2026-12-13-tukey-regular.md) additionally
+gives almost sure eventual attainment and names the chi-square laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)

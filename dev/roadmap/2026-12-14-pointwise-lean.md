@@ -24,9 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 40 direct results and six extensions. Of 842 law rows, 744 now
-point directly to Lean-labelled evidence, six retain separate global
-arguments and 92 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 750 now point directly to
+Lean-labelled evidence and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
@@ -88,9 +87,8 @@ also allows arbitrary true endpoints.
 **Tukey lambda, 16 December.** The [common Lean argument](../research/asymptotics-coverage/pointwise-tools.md#tukey-lambda-below-one-half)
 covers attainment in probability and consistency below one, including
 held shapes outside the free range. The ambient score CLT now holds
-throughout the regular region. Fixed shape zero has all three estimator
-limits. All [six extensions](../research/asymptotics-coverage/qualifications.md#how-to-tackle-the-remaining-six)
-still have other truths awaiting estimator laws.
+throughout the regular region. The [six regular rows](../research/asymptotics-coverage/qualifications.md#six-regular-tukey-laws)
+include the active shape bound, shape zero and held shapes below $-1$.
 
 **Tukey localization, 16 December.** The [common ball theorem](../research/asymptotics-coverage/pointwise-tools.md#tukey-localization)
 confines all trials within one total log unit of truth to a ball of
@@ -107,13 +105,18 @@ Strong monotonicity of the negative average score implies uniqueness of
 the global fit with high probability and a root-$n$ rate for every fixed
 compatible truth below one half, on every coordinate slice.
 
-**Next step.** Use the mean value inequality on the same ball to compare
-the normalized score at the fit with its linear expansion. Apply the
-variational inequality to the Gaussian quadratic solution in the free
-coordinates, using the principal information block. At the active bound
-prove projection and exact selection separately. For approximate fits
-derive the quadratic loss bound from strong monotonicity. Joint likelihood
-gains and almost sure eventual existence remain separate tasks.
+**Tukey estimator laws, 16 December.** [The score comparison](../research/asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
+gives the Gaussian and projected laws on every compatible slice. A
+quadratic bound transfers the estimator limit to near maximizers.
+The exact-fit law includes the doubled likelihood gain and, at an active
+bound, the exact contact indicator. This completes the 46-row audit.
+
+**Next choices.** The 92 written laws include 18 SGED, 12 NIG and 11
+Tukey rows. Group them by the missing mathematical argument before
+choosing the next general theorem. For regular Tukey lambda, separate
+follow-ups are almost sure eventual attainment and the named chi-square
+laws for the limiting quadratic forms. Preserve the distinction between
+pointwise limits and inference uniform in a moving truth.
 
 ## What the counts say
 

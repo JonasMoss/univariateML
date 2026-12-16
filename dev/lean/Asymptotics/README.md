@@ -36,8 +36,12 @@ uniform convergence of the entries to operator norm. Together these
 give the [Tukey Hessian limit](Families/TukeyUniformHessian.lean).
 [Local.ScoreMonotone](Local/ScoreMonotone.lean) supplies the deterministic
 comparison used for [uniqueness and rate](Families/TukeyUniqueRate.lean).
-The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#tukey-curvature)
-distinguishes the score CLT from the remaining estimator laws.
+[Local.ScoreLimit](Local/ScoreLimit.lean) turns a relative score expansion
+into Gaussian and one-bound laws. [Local.ScoreGain](Local/ScoreGain.lean)
+uses orthogonality of the fitted score and estimation error to identify
+the doubled gain. The [Tukey application](../../research/asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
+covers the [exact fit](Families/TukeyExactLimit.lean), [near fits](Families/TukeyNearLimit.lean)
+and [joint gain laws](Families/TukeyGainLimit.lean).
 
 For GEV products, [GEVSelection](Endpoint/GEVSelection.lean) gives a
 measurable rule on locally closed restrictions, including the closed
