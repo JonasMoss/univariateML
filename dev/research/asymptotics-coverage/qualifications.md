@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 37 | Six earlier results, five skew Student, four Fréchet, five GEV, twelve inclusive contact fits and five GPD fits |
+| `covered` | 38 | Six earlier results, five skew Student, four Fréchet, six GEV, twelve inclusive contact fits and five GPD fits |
 | `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
-| `extension` | 9 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 8 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Thirty-seven rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **741** point to Lean-labelled evidence, **9**
+Thirty-eight rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **742** point to Lean-labelled evidence, **8**
 still use a separate global argument and **92** use written evidence.
-The 741 count includes conditional theorems, identified quotients and
+The 742 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -68,7 +68,7 @@ gives attainment on every sample. For the full and location-held
 fits, sample-by-sample attainment remains open. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Thirty-seven direct results
+## Thirty-eight direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -137,28 +137,32 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   The law at $-1$ includes both reported coefficients and exact
   selection at arbitrary width. The same selection result supplies
   fits for the fractional theorem above $-1$.
+* [GEV with scale held](pointwise-tools.md#gev-with-scale-held)
+  admits exact fits on every sample. At shape minus one the estimator
+  law includes the two reported free coefficients, the finer endpoint
+  clearance and exact contact. Both selection probabilities tend to
+  one half.
 
-## How to tackle the remaining nine
+## How to tackle the remaining eight
 
-The nine extension rows comprise
-three [GEV](gev.md) and six
+The eight extension rows comprise two [GEV](gev.md) and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
 $-1<\lambda<0$. For [unit negative shape](jump.md)
 consistency holds under all three restrictions given exact fits.
 When location is free, contact and shape selection agree with high
-probability. With scale held the [two gain inequalities](pointwise-tools.md#gev-with-scale-held)
-remain. The full and location-held fits need their respective profile
-comparisons and recovery of any other regular coordinate.
+probability. The full and location-held fits need their respective
+profile comparisons and sample-by-sample attainment. The full fit
+also needs recovery of the regular scale coordinate.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 183 distinct citations. The [GEV balance build](pointwise-tools.md#gev-with-scale-held)
-checks 14 targets including the seven changed modules. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
+46 rows with 191 distinct citations. The [held-scale GEV build](pointwise-tools.md#gev-with-scale-held)
+checks 18 targets including the seven changed modules. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
 checks the global fit and arbitrary-width joint law. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
 checks the fixed-shape law and the conditional transfer. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)

@@ -300,7 +300,7 @@ of the scaled depth from the gain bounds.
 
 **Applications.** The [joint GPD proof](#joint-gpd-at-uniform-truth)
 below discharges the hypotheses. [Held GEV scale](#gev-with-scale-held)
-leaves only the gain comparisons. For the full fit, recover the remaining
+also satisfies the comparisons. For the full fit, recover the remaining
 coordinate as well. With location held, varying the endpoint also
 changes the distance scale, so the score equation needs that term.
 
@@ -363,34 +363,88 @@ $$
 without a preliminary tightness assumption. Agreement alone leaves the
 common selection probability undetermined.
 
-**Remaining comparison.** With scale held, the tangent in $(a,\alpha)$
-at fixed endpoint is $v=(a_0,1)$. Put $J=v^\top I v$ for information
-$I$ in those coordinates. [GEVUnitProjection](../../lean/Asymptotics/Families/GEVUnitProjection.lean)
+**Joint law with scale held.** At $\xi=-1$ let $a_0=\sigma_0$.
+The tangent in $(a,\alpha)$ at fixed endpoint is $v=(a_0,1)$.
+Write $J=v^\top I v$ for information $I$ in those coordinates.
+[GEVUnitProjection](../../lean/Asymptotics/Families/GEVUnitProjection.lean)
 proves that the restricted score step $z=v^\top S_n/J$ for normalized
-score $S_n$ converges to $N(0,1/J)$ independently of the exponential
-gap limit. Its theorem `limit_of_gain` gives the projected law and both
-half probabilities **conditional on** `GainBounds`. For each $\delta>0$
-it remains to show that, with high probability, the winning depth satisfies
+score $S_n$ converges to $Z\sim N(0,1/J)$ independently of the
+exponential gap limit $E$ of mean $a_0$. Put $T=\max(Z,0)$.
+
+For **every measurable global selection** from $n=2$ at any true
+endpoint $e_0$, [physical_limit](../../lean/Asymptotics/Families/GEVUnitReported.lean)
+gives
+$$
+\left(n(e_0-M),\,n(e_0-\hat e),\,\sqrt n(\hat\mu-\mu_0),\,
+ \sqrt n(\hat\xi+1),\,c,\,\mathbf 1_{\{c=0\}}\right)
+\Rightarrow
+\left(E,E,-a_0T,T,T,\mathbf 1_{\{Z\le 0\}}\right).
+$$
+Here $c=n^{3/2}(\hat e-M)/a_0$. The first two coordinates have
+identical limits. The fifth resolves their finer difference.
+[global_limit](../../lean/Asymptotics/Families/GEVUnitGlobal.lean)
+also proves $P(\hat e=M)\to1/2$ and $P(\hat\xi=-1)\to1/2$.
+Weak convergence of clearance alone would leave the atom at zero
+undetermined.
+
+**Why the comparisons work.** Along the held-scale path
+$a=\alpha\sigma_0$, let $x=D_i/(a_0\alpha)$. At fixed endpoint
+the negative second derivative in $\alpha$ is
+$$
+ \frac1\alpha+\frac1{\alpha^2}
+  +x^\alpha\left((\log x-1)^2-\frac1\alpha\right).
+$$
+At truth this is the Gumbel source curvature along the tangent plus
+$1-D_i/a_0$, whose expectation vanishes.
+[GEVUnitCurvature](../../lean/Asymptotics/Families/GEVUnitCurvature.lean)
+identifies its expectation with $J$ and bounds the absolute curvature
+by $8+2(D_i/a_0)^4$ throughout $[1,2]$.
+[GEVUnitSmooth](../../lean/Asymptotics/Families/GEVUnitSmooth.lean)
+uses the strong law for random continuous functions. The resulting
+quadratic error is at most $\varepsilon t^2$ on a sufficiently small
+fixed neighborhood with high probability. This allows $t$ to be large.
+
+[GEVUnitShift](../../lean/Asymptotics/Families/GEVUnitShift.lean)
+expresses twice the log gain over contact as the fixed-endpoint gain
+plus
+$$
+ 2tL(h)-\frac{2n}{a_0}\{qh+(1-q)m\},
+ \qquad L(h)=n^{-1/2}\sum_i\log\frac{D_i-m+h}{D_i}.
+$$
+The mean value theorem gives one intermediate drift $q$.
+Uniformly near truth, $|q-1|\le\varepsilon$ and $q\le1+K(\beta-1)$
+on the good event. The second inequality makes the upper error
+vanish at zero depth. The fractional moment bound from
+[GPDUnitGain](../../lean/Asymptotics/Families/GPDUnitGain.lean)
+gives $L(h)\le\varepsilon\sqrt{nh}$ for small clearance, so the
+negative term in $nh$ absorbs the mixed term up to a small multiple
+of $t^2$. For a lower bound, use a feasible trial at depth $z_+$
+and clearance $\varepsilon/n$, where the log increment is bounded
+below by $-\varepsilon$ with high probability on bounded gap sets.
+[GEVUnitGain](../../lean/Asymptotics/Families/GEVUnitGain.lean)
+compares the global winner with contact and this trial. Thus for each
+$\delta>0$, with probability tending to one,
 $$
  U=2zt-t^2+\delta(t+t^2)\ge0,\qquad U+\delta\ge(z_+)^2 .
 $$
-Compare with the contact fit first, then with a trial at depth $z_+$
-and clearance $\varepsilon/n$. The smooth part needs a uniform quadratic
-expansion along $a=\alpha\sigma$, including depths not known to be tight.
+Together with endpoint balance these are the hypotheses of the
+[unit profile argument](#unit-negative-shape).
 
-The 14 targets below include seven changed proof modules. The transitive
-audit of their 117 theorem declarations found only `propext`,
+The 18 targets below include seven changed proof modules. The transitive
+audit of their 76 theorem declarations found only `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
-  Asymptotics.Families.GEVHeldAt Asymptotics.Families.GEVHeldChord \
-  Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitContact \
-  Asymptotics.Families.GEVUnitDrift Asymptotics.Families.GEVUnitFit \
-  Asymptotics.Families.GEVUnitProjection Asymptotics.Families.GEVGenericWald \
-  Asymptotics.Families.GEVUnitScore Asymptotics.Families.GPDUnitProfile \
+  Asymptotics.Families.GEVUnitCurvature Asymptotics.Families.GEVUnitGain \
+  Asymptotics.Families.GEVUnitGlobal Asymptotics.Families.GEVUnitProjection \
+  Asymptotics.Families.GEVUnitReported Asymptotics.Families.GEVUnitShift \
+  Asymptotics.Families.GEVUnitSmooth Asymptotics.Families.GEVHeldAt \
+  Asymptotics.Families.GEVHeldChord Asymptotics.Families.GEVUnitFit \
+  Asymptotics.Families.GEVUnitContact Asymptotics.Families.GEVUnitDrift \
+  Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitScore \
   Asymptotics.Endpoint.UnitSpacing Asymptotics.Endpoint.UnitLimit \
-  Asymptotics.Families.GEVHeldChordLAN Asymptotics.Families.GEVHeldChordTransfer
+  Asymptotics.Families.GPDUnitGain Asymptotics.Local.MovingSupport
 ```
 
 ### Joint GPD at uniform truth

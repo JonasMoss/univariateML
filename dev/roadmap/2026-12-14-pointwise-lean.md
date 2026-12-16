@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 37 direct results and nine extensions. Of 842 law rows, 741 now
-point directly to Lean-labelled evidence, nine retain separate global
+include 38 direct results and eight extensions. Of 842 law rows, 742 now
+point directly to Lean-labelled evidence, eight retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -68,18 +68,18 @@ is proved for the global fit at every positive width. The common argument
 now gives the exact decision and clearance jointly with both reported
 coefficients. The measurable selection also covers fractional truths.
 
-**GEV with scale held, 16 December.** [Exact fits and endpoint balance](../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held)
-supply attainment for both the fractional and critical laws. At $-1$
-the contact and selection events agree with high probability, including
-for the full fit given exact maximizers. The held-scale Gaussian score
-is identified. Keep the row open until the two gain bounds are proved.
+**GEV with scale held, 16 December.** [The global law](../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held)
+now covers the lower shape bound as well as the fractional and critical
+truths. At $-1$ the two gain comparisons yield the half probabilities
+and the joint physical law for any measurable exact selector.
 
-**Next step.** Prove `GEV.UnitScale.GainBounds` for scale held.
-Expand the fixed-endpoint log likelihood along $a=\alpha\sigma$,
-then integrate the smooth endpoint drift using `uniform_drift`.
-Use the existing singular log bound and positive-clearance trial.
-Apply `limit_of_gain` to obtain the joint estimator law. Then address
-held location and the full fit, including attainment from sample size two.
+**Next step.** Hold GEV location. At fixed endpoint the distance scale
+is fixed too. Use the exponent tangent $(0,1)$ and reuse the singular
+log estimates. When moving the endpoint, impose $a=e-\mu$ throughout
+and include the scale derivative in the score. Establish exact
+attainment from sample size two or identify a failing sample regime.
+For the full fit, profile the scale and recover its regular error jointly
+with the projected exponent.
 
 ## What the counts say
 

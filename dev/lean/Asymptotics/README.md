@@ -32,9 +32,10 @@ exponential fit. [GEVUnitFit](Families/GEVUnitFit.lean) proves attainment
 with scale held and consistency at the lower bound under any restriction
 containing the truth. [GEVUnitBalance](Families/GEVUnitBalance.lean)
 relates shape selection to exact contact for free location.
-[GEVUnitProjection](Families/GEVUnitProjection.lean) reduces the
-scale-held law to two gain bounds for projection, clearance
-and contact. See [the profile hypotheses](../../research/asymptotics-coverage/pointwise-tools.md#unit-negative-shape).
+[GEVUnitGlobal](Families/GEVUnitGlobal.lean) proves the gain inequalities
+for scale held and the joint selection law. [GEVUnitReported](Families/GEVUnitReported.lean)
+includes the errors in location, shape and endpoint. See the
+[held-scale proof and build](../../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held).
 
 For joint GPD with fixed threshold, [GPDUnitSelection](Families/GPDUnitSelection.lean)
 supplies a measurable exact fit at every positive sample size.

@@ -114,9 +114,9 @@ def classify(x):
     if f in {"gev", "gpd"} and p == "xi<-1/2":
         below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
         if f == "gev" and h == "sigma":
-            return "law", "jump.md", ("Exact fits exist. Poisson law above -1. At -1 contact "
-                                      "and bound selection agree with high probability. "
-                                      "Their limiting probability still needs the gain bounds. " + below)
+            return "law", "", ("Exact fits exist. Poisson law above -1. At -1 contact and "
+                               "bound selection each have limiting probability one half, "
+                               "jointly with location, shape and clearance. " + below)
         if f == "gev" and h == "xi":
             return "law", "", ("Unique fixed-shape fit almost surely from n = 2. "
                                "Poisson root above -1 and certain contact at -1. " + below)

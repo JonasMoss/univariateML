@@ -1085,6 +1085,12 @@ public import Asymptotics.Families.GEVUnitContact
 public import Asymptotics.Families.GEVUnitDrift
 public import Asymptotics.Families.GEVUnitBalance
 public import Asymptotics.Families.GEVUnitProjection
+public import Asymptotics.Families.GEVUnitCurvature
+public import Asymptotics.Families.GEVUnitSmooth
+public import Asymptotics.Families.GEVUnitShift
+public import Asymptotics.Families.GEVUnitGain
+public import Asymptotics.Families.GEVUnitGlobal
+public import Asymptotics.Families.GEVUnitReported
 public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitGain
 public import Asymptotics.Families.GPDUnitWinner

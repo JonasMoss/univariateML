@@ -20,7 +20,8 @@ Projection gives a scalar Gaussian independent of the maximum gap.
 
 The joint score limit is unconditional. The estimator limit needs a
 likelihood comparison at the winning exponent. Existence, consistency
-and the endpoint balance are proved separately.
+and the endpoint balance are proved separately. GEVUnitGlobal proves
+the comparisons for every measurable exact selector.
 -/
 
 @[expose] public section
@@ -51,7 +52,7 @@ theorem joint_score (ha : 0 < a) (s : IIDSample P (distanceLaw a 1)) :
   simpa only [heldChordInfluence_cancel_one_le ha le_rfl,
     heldChordInfluence_law_one_le ha le_rfl, step] using H
 
-/-- The remaining two comparisons. The first uses the zero-depth fit,
+/-- The two gain comparisons. The first uses the zero-depth fit,
 the second a positive-clearance trial. -/
 def GainBounds (s : IIDSample P (distanceLaw a 1)) (M : EstimatorSequence Ω Param) : Prop :=
   ∀ δ > (0 : ℝ), ∀ᶠ nw in highProbability P,
