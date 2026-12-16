@@ -184,7 +184,7 @@ burr,shape2,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean sc
 huber,sigma,uniqueness,written,The 2026-12-16 claim extends the earlier Lean scope. Formalize the cutoff turns and ordered comparisons.
 invburr,shape2,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean scope. Formalize the sharp root bound, power diagram and simultaneous ties."
 invpareto,all free,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean scope. Formalize the sharp root bound, power diagram and simultaneous ties."
-lomax,all free,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean scope. Formalize the sharp root bound, power diagram and simultaneous ties."
+lomax,all free,uniqueness,written,"The root bound and all maximum counts are in Lean. The power ordering and the specific three-observation crossing remain written."
 pareto2,min,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean scope. Formalize the sharp root bound, power diagram and simultaneous ties."
 pareto4,min+shape2,uniqueness,written,"The 2026-12-16 claim extends the earlier Lean scope. Formalize the sharp root bound, power diagram and simultaneous ties."
 slash,sigma,uniqueness,written,The 2026-12-16 claim extends the earlier Lean scope. Formalize the frequency rule and separated locations.

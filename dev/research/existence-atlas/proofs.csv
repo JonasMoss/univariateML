@@ -935,12 +935,17 @@ logitnorm,mu+sigma,criterion,Singleton feasible domain.,iff,written,overview.md#
 logitnorm,sigma,criterion,Always for positive held scale.,iff,,,,existence.statement
 logitnorm,sigma,failure,No failure.,exact,,,,existence.statement
 logitnorm,sigma,uniqueness,Unique.,exact,,,,existence.statement
+lomax,,case:stationary-bound,"The positive Lomax profile score has at most 2k−2 distinct roots on k positive levels.",exact,,,,
+lomax,,case:finite-comparison,"The full winning set is obtained by comparing the stationary heights and retaining every highest rate reaching the exponential height.",exact,,,,
+lomax,,case:global-bound,"On k distinct positive levels the number of finite global Lomax fits is at most k−1.",exact,,,,
+lomax,,case:counts-at-limit,"For each k ≥ 1 a common sample size realizes every finite count from zero to k−1 on k positive levels, with all winners tying the optimized exponential limit.",exact,,,,
+lomax,,case:counts-above-limit,"For each k ≥ 1 a common sample size realizes every positive count below k on k positive levels, with all winners strictly above the optimized exponential limit.",exact,,,,
 lomax,,case:small-support,"With at most two distinct values in a nonempty positive sample, an existing joint maximum is unique.",one-sided,,,,
 lomax,,criterion,"Exactly when some u in (0,uBar) has psi(u) ≤ 0.",iff,,,,
 lomax,,failure,Otherwise the exponential likelihood is the strict unattained supremum.,exact,,,,
 lomax,,limit:1,both coefficients are free and the global profile upper bounds certify that no improvement over the best exponential exceeds $10^{-8}n$ log-likelihood units,one-sided,,,,
 lomax,,path:1,$\kappa$ tends to infinity while $\lambda\kappa$ tends to a positive exponential rate,one-sided,,,,
-lomax,,uniqueness,"Unique when attained for almost every sample on each count stratum with at least two levels, and always on attained two-level samples. Three observations suffice for two global maxima. The sample (a_*,1,191/50) in the proof has exactly two. On k positive levels or excesses the power path orders all winning shapes. Every number of finite fits from zero to k-1 occurs. The excluded limit can tie k-1 finite winners.",exact,written,dev/research/evaluations/2026-11-27-uniq-shape-math-report.md#lomax-held-all-free; dev/research/evaluations/2026-12-13-lomax-three.md#compare-and-enumerate; dev/research/evaluations/2026-12-16-pareto-peaks.md,"Formalize the sharp root bound, power diagram and simultaneous ties.",TASK-416
+lomax,,uniqueness,"Unique when attained for almost every sample on each count stratum with at least two levels, and always on attained two-level samples. Three observations suffice for two global maxima. The sample (a_*,1,191/50) in the proof has exactly two. On k positive levels or excesses the power path orders all winning shapes. Every number of finite fits from zero to k-1 occurs. The excluded limit can tie k-1 finite winners.",exact,written,dev/research/evaluations/2026-11-27-uniq-shape-math-report.md#lomax-held-all-free; dev/research/evaluations/2026-12-13-lomax-three.md#compare-and-enumerate; dev/research/evaluations/2026-12-16-pareto-peaks.md; dev/research/evaluations/2026-12-16-lomax-induction.md,"Formalize the power ordering and the specific three-observation crossing.",TASK-416
 lomax,kappa,criterion,Always for positive held shape and positive samples.,iff,,,,existence.statement
 lomax,kappa,failure,No failure.,exact,,,,existence.statement
 lomax,kappa,uniqueness,Unique.,exact,,,,existence.statement
