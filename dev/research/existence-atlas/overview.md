@@ -47,7 +47,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (413)
+### All three questions proved (417)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -255,6 +255,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | invgauss | mean | lean (iff) | lean (exact) | lean (exact) |
 | invgauss | mean+shape | lean (iff) | lean (exact) | lean (exact) |
 | invgauss | shape | lean (iff) | lean (exact) | lean (exact) |
+| invparalogis | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| invparalogis | scale | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | invparalogis | scale+shape | lean (iff) | lean (exact) | lean (exact) |
 | invparalogis | shape | lean (iff) | lean (exact) | lean (exact) |
 | invpareto | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
@@ -340,6 +342,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | nsbeta | shape1 | lean (iff) | lean (exact) | lean (exact) |
 | nsbeta | shape1+shape2 | lean (iff) | lean (exact) | lean (exact) |
 | nsbeta | shape2 | lean (iff) | lean (exact) | lean (exact) |
+| paralogis | all free | lean (iff) | lean (exact) | written (exact) · partial Lean |
+| paralogis | scale | lean (iff) | lean (exact) | written (exact) · partial Lean |
 | paralogis | scale+shape | lean (iff) | lean (exact) | lean (exact) |
 | paralogis | shape | lean (iff) | lean (exact) | lean (exact) |
 | pareto | all free | lean (iff) | lean (exact) | lean (exact) |
@@ -465,7 +469,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (110)
+### Criterion proved, uniqueness open (106)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -521,8 +525,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | hyper | k | lean (iff) | lean (exact) | lean (one-sided) |
 | hyper | m | lean (iff) | lean (exact) | lean (one-sided) |
 | invburr | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| invparalogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| invparalogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | invtrgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | lst | all free | lean (iff) | lean (exact) | lean (one-sided) |
@@ -533,8 +535,6 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | nig | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | nig | beta+mu | lean (iff) | lean (exact) | written (one-sided) |
 | nig | mu | lean (iff) | lean (exact) | written (one-sided) |
-| paralogis | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| paralogis | scale | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | min | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | scale | lean (iff) | lean (exact) | lean (one-sided) |

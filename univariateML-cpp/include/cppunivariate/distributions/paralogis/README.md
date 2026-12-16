@@ -77,11 +77,11 @@ existence:
   uniqueness: unknown
   statement: >-
     With both coefficients free, constant positive samples have unbounded
-    likelihood. A finite maximum exists for nonconstant samples, but joint uniqueness
-    is not established.
+    likelihood. Nonconstant samples have a finite maximum. For every
+    $k \ge 2$, some samples on $k$ distinct levels have exactly $k$ joint maxima.
     Holding scale gives a finite shape maximum for every positive sample,
-    including constant data. Uniqueness of this conditional shape maximum is
-    not established here. Holding shape gives a unique finite scale maximum
+    including constant data. Ties can occur in either fit, but almost every
+    attaining sample has a unique fit at fixed counts. Holding shape gives a unique finite scale maximum
     for every positive sample. Holding both leaves likelihood evaluation.
     Samples whose relative spread $\delta$ is of the order of the binary64
     resolution (for example $[c,c,c^+]$) have a finite maximizer with
@@ -108,6 +108,12 @@ The upper-tail exponent is $\alpha^2$ and the
 lower-tail power is $\alpha$.
 
 ## Details
+
+With both parameters free, every count from one through $k$ occurs on
+$k\ge 2$ distinct positive levels. Raising the data to a common increasing
+positive power strictly decreases the winning shapes. With scale held,
+take powers relative to that scale. Both experiments have only finitely
+many powers with ties. [Proof and rules for counting all winners](../../../../../dev/research/evaluations/2026-12-16-paralogistic.md).
 
 Exact real observations can give two global maximizers both in the all-free problem and at held scale one. At fixed positive shape the log-scale likelihood is strictly concave, including on constant samples. [Proof](../../../../../dev/research/evaluations/2026-11-25-paralogis-math-report.md#held-scale).
 
@@ -214,9 +220,9 @@ with the box. Intersections can also shrink boxes. Remaining boxes split in
 shape (geometrically) or intercept, with the stationary-scale bounds
 re-applied. A box contained in the larger contraction neighborhood is
 resolved by its unique enclosed root. Existence plus exhaustive exclusion
-proves that this root is the global maximizer. General uniqueness for
-arbitrary samples remains unproved; a successful certificate establishes
-uniqueness of the returned global maximum for that sample.
+proves that this root is the global maximizer. A successful uniqueness
+certificate applies to the supplied sample. Other samples can have several
+global maxima.
 
 Except for the relative held-scale margins described below, enclosures use
 the Burr certificate's practical floating-point policy:
