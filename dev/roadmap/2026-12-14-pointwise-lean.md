@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 35 direct results and 11 extensions. Of 842 law rows, 739 now
-point directly to Lean-labelled evidence, 11 retain separate global
+include 36 direct results and 10 extensions. Of 842 law rows, 740 now
+point directly to Lean-labelled evidence, 10 retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -58,10 +58,18 @@ the global maximum after restoring the zero excess.
 have conditional fractional limits at arbitrary width. A single uniform
 sample event identifies the four maximizing sets at shape minus one.
 
-**Next shared question.** Can the [unit negative shape argument](../research/asymptotics-coverage/jump.md)
-for the remaining GPD fit also handle the GEV fits? Start with the joint
-maximum gap and projected shape score. Exact contact and the finer
-endpoint offset need more than first-order weak convergence.
+**Unit negative shape, 16 December.** [The shared comparison](../research/asymptotics-coverage/pointwise-tools.md#unit-negative-shape)
+gives exact contact, the projected shape and the finer clearance from
+profile inequalities. Both joint score limits are proved. The held
+negative GEV fit has a complete law, including certain contact at $-1$.
+
+**Next step.** Start with unit-width GPD. Localize global fits, compare
+the winner and a feasible trial just above the maximum to contact and
+derive the interior score. Apply `of_endpoint_score` and `uniform_of_profile`,
+then transport to arbitrary width. For the three GEV fits, prove the
+corresponding quadratic expansion after profiling any remaining scale,
+and identify the efficient direction for each hold. Separately, check
+attainment at every sample size from two for their fractional laws.
 
 ## What the counts say
 

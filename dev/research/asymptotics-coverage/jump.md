@@ -10,6 +10,14 @@ of contact. Use the fitted lower bound and the inclusive density at
 $\xi=-1$. These are written results for iid data and every measurable
 selection of the exact global maximum.
 
+**Lean scope.** The [fixed-shape GEV fit and joint law](pointwise-tools.md#unit-negative-shape)
+are proved. For the four free-shape fits Lean gives joint laws for the
+maximum gap and Gaussian scores, a bound on log increments, control
+of the inverse gaps and a conditional transfer to exact contact. The
+global profile comparisons below still need verification for the actual
+maximizers. The formal score calculation uses $(a,\alpha)$ for GEV and
+unit width for GPD.
+
 ## A joint law for GEV and GPD
 
 Set $\alpha=-1/\xi$, $a=\alpha\sigma$ and $e=\mu+a$ near the true

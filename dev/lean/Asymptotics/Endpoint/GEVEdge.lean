@@ -25,6 +25,15 @@ import all UnivariateML.Family.EVGEV
 
 set_option linter.style.header false
 
+/-!
+# GEV distance law and fractional edge
+
+## Deviations
+
+The lemmas ending in `_one_le` include unit shape. The singular endpoint
+arguments that require strict inequality retain their original hypotheses.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -90,7 +99,7 @@ theorem density_measurable (a α : ℝ) : Measurable (distanceDensity a α) := b
   exact Measurable.ite measurableSet_Ioi (by fun_prop) measurable_const
 
 /-- Exact density identification via the Weibull CDF. -/
-theorem distance_density {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem distance_density_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     distanceLaw a α = volume.withDensity (fun d ↦ ENNReal.ofReal (distanceDensity a α d)) := by
   let := distanceLaw_probability (α := α) ha
   apply Measure.ext_of_Iic
@@ -122,7 +131,7 @@ theorem distance_density {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
       integral_congr_ae hae, ← intervalIntegral.integral_of_le ht.le]
     have hder (d : ℝ) : HasDerivAt
         (fun y : ℝ ↦ 1-Real.exp (-(coefficient a α*y^α))) (f d) d := by
-      have hh := (Real.hasDerivAt_rpow_const (x := d) (p := α) (Or.inr hα.le)).const_mul (coefficient a α)
+      have hh := (Real.hasDerivAt_rpow_const (x := d) (p := α) (Or.inr hα)).const_mul (coefficient a α)
       convert hh.neg.exp.const_sub 1 using 1 <;> simp [f] <;> ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun d _ ↦ hder d) (hf.intervalIntegrable 0 t)]
     have hc := distance_cdf ha (show 0 < α by linarith) t
@@ -138,15 +147,23 @@ theorem distance_density {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
       · simpa [not_le.mpr h] using hz
     exact by rw [measureReal_def, ENNReal.toReal_eq_zero_iff] at hz'; exact hz'.resolve_right (measure_ne_top _ _)
 
-theorem edgeDensity {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem distance_density {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    distanceLaw a α = volume.withDensity (fun d ↦ ENNReal.ofReal (distanceDensity a α d)) :=
+  distance_density_one_le ha hα.le
+
+theorem edgeDensity_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     Edge.EdgeDensity (distanceLaw a α) (coefficient a α) α (distanceDensity a α) := by
   refine ⟨density_measurable a α, density_nonnegative ha (by linarith), ⟨1, by norm_num, ?_⟩, ?_⟩
-  · rw [distance_density ha hα, restrict_withDensity measurableSet_Ioc]
+  · rw [distance_density_one_le ha hα, restrict_withDensity measurableSet_Ioc]
   · refine (Edge.gev_density_ratio (inv_pos.mpr ha) (show 0 < α by linarith)).congr' ?_
     filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ))] with d hd
     rw [distanceDensity, ite_eq_left (show 0 < d from hd)]
     rfl
 
+
+theorem edgeDensity {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    Edge.EdgeDensity (distanceLaw a α) (coefficient a α) α (distanceDensity a α) :=
+  edgeDensity_one_le ha hα.le
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 

@@ -27,6 +27,15 @@ import all UnivariateML.Family.EVGEV
 
 set_option linter.style.header false
 
+/-!
+# GEV endpoint and fixed-endpoint scores
+
+## Deviations
+
+The lemmas ending in `_one_le` include unit shape. The singular endpoint
+arguments that require strict inequality retain their original hypotheses.
+-/
+
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -94,7 +103,7 @@ theorem endpointScore_strictAnti {a α d : ℝ} (ha : 0 < a) (hα : 1 < α) :
   unfold powerScore
   linarith
 
-theorem log_distanceDensity {e a α d : ℝ} (ha : 0 < a) (hα : 1 < α)
+theorem log_distanceDensity_one_le {e a α d : ℝ} (ha : 0 < a) (hα : 1 ≤ α)
     (hd : 0 < e+d) :
     Real.log (distanceDensity a α (e+d)) = endpointLog d (e,a,α) := by
   have hc : 0 < coefficient a α := Real.rpow_pos_of_pos (inv_pos.mpr ha) α
@@ -106,6 +115,11 @@ theorem log_distanceDensity {e a α d : ℝ} (ha : 0 < a) (hα : 1 < α)
   unfold coefficient endpointLog
   rw [Real.log_rpow (inv_pos.mpr ha), Real.log_inv, div_eq_mul_inv, mul_comm (e+d) a⁻¹]
   ring
+
+theorem log_distanceDensity {e a α d : ℝ} (ha : 0 < a) (hα : 1 < α)
+    (hd : 0 < e+d) :
+    Real.log (distanceDensity a α (e+d)) = endpointLog d (e,a,α) :=
+  log_distanceDensity_one_le ha hα.le hd
 
 /-- An exact finite-data oracle is feasible and its normalized score has
 the correct root-tail equivalence without any asymptotic hypothesis. -/
@@ -433,13 +447,13 @@ theorem power_remainder {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
   linarith [norm_add_le (S n ω) (W n ω-(n:ℝ)*(∫ d,f d ∂distanceLaw a α)/r n)]
 
 /-- Known-endpoint GEV is exactly the Weibull log-location-scale law. -/
-theorem weibull_law_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem weibull_law_eq_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     (LogLocScale.Weibull.law (!₂[α,a] : Nuisance)).map
       (fun y : LogLocScale.Positive ↦ (y : ℝ)) = distanceLaw a α := by
   let r : Nuisance := !₂[α,a]
   have hr : r ∈ LogLocScale.shapeScaleDomain := ⟨by change 0 < α; linarith,ha⟩
   change (LogLocScale.law Gumbel.loss true (LogLocScale.toLatent true r)).map _ = _
-  rw [LogLocScale.law_map_coe_eq_withDensity, distance_density ha hα]
+  rw [LogLocScale.law_map_coe_eq_withDensity, distance_density_one_le ha hα]
   apply Measure.ext
   intro S hS
   rw [withDensity_apply _ hS, Measure.restrict_restrict hS,withDensity_apply _ hS]
@@ -453,7 +467,7 @@ theorem weibull_law_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
       have he' : LogLocScale.Weibull.logDensity ⟨d,hd⟩ r =
           Real.log (distanceDensity a α d) := by
         rw [he]
-        have hl := log_distanceDensity (e := 0) (d := d) ha hα (by simpa using hd)
+        have hl := log_distanceDensity_one_le (e := 0) (d := d) ha hα (by simpa using hd)
         rw [zero_add] at hl
         rw [hl]
         change Real.log α - Real.log d + α*Real.log (d/a) - (d/a)^α =
@@ -475,23 +489,36 @@ theorem weibull_law_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
     · simp [Set.indicator_of_mem hs,distanceDensity,hd]
     · rw [Set.indicator_of_notMem hs]
 
+theorem weibull_law_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    (LogLocScale.Weibull.law (!₂[α,a] : Nuisance)).map
+      (fun y : LogLocScale.Positive ↦ (y : ℝ)) = distanceLaw a α :=
+  weibull_law_eq_one_le ha hα.le
+
 /-- Latent maximum-Gumbel truth corresponding to the Weibull distance law. -/
 @[expose] noncomputable def latentTruth (a α : ℝ) : Nuisance :=
   LogLocScale.toLatent true !₂[α,a]
 
-theorem latentTruth_mem {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem latentTruth_mem_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     latentTruth a α ∈ LocScale.domain :=
   (LogLocScale.toLatent_mem true _).mpr ⟨by change 0 < α; linarith,ha⟩
 
-theorem latentTruth_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem latentTruth_mem {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    latentTruth a α ∈ LocScale.domain :=
+  latentTruth_mem_one_le ha hα.le
+
+theorem latentTruth_eq_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     latentTruth a α = !₂[-Real.log a,α⁻¹] := by
   unfold latentTruth LogLocScale.toLatent
   simp [show (0:ℝ) < α by linarith,ha,LogLocScale.sign]
 
-theorem latent_map_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem latentTruth_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    latentTruth a α = !₂[-Real.log a,α⁻¹] :=
+  latentTruth_eq_one_le ha hα.le
+
+theorem latent_map_eq_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     (LocScale.law Gumbel.loss (latentTruth a α)).map (fun x ↦ Real.exp (-x)) =
       distanceLaw a α := by
-  have h := weibull_law_eq ha hα
+  have h := weibull_law_eq_one_le ha hα
   change ((LocScale.law Gumbel.loss (latentTruth a α)).map
     (LogLocScale.dataEquiv true)).map (fun y : LogLocScale.Positive ↦ (y : ℝ)) = _ at h
   rw [Measure.map_map measurable_subtype_coe (LogLocScale.dataEquiv true).measurable] at h
@@ -499,22 +526,33 @@ theorem latent_map_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
   funext x
   simp [LogLocScale.coe_dataEquiv,LogLocScale.sign]
 
+theorem latent_map_eq {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    (LocScale.law Gumbel.loss (latentTruth a α)).map (fun x ↦ Real.exp (-x)) =
+      distanceLaw a α :=
+  latent_map_eq_one_le ha hα.le
+
+theorem latent_score_moments_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
+    ScoreMoments (LocScale.law Gumbel.loss (latentTruth a α))
+      (LocScale.sourceScore Gumbel.loss (LocScale.toSource (latentTruth a α)))
+      (LocScale.sourceInformation Gumbel.loss (latentTruth a α)) :=
+  (LocScale.scoreMoments_and_curvature Gumbel.contDiff_loss (latentTruth_mem_one_le ha hα)
+    Gumbel.integrable_score_weight (fun z ↦ by rw [Gumbel.second_deriv]; positivity)
+    (by rw [Gumbel.second_deriv]; positivity)).1
+
 theorem latent_score_moments {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
     ScoreMoments (LocScale.law Gumbel.loss (latentTruth a α))
       (LocScale.sourceScore Gumbel.loss (LocScale.toSource (latentTruth a α)))
       (LocScale.sourceInformation Gumbel.loss (latentTruth a α)) :=
-  (LocScale.scoreMoments_and_curvature Gumbel.contDiff_loss (latentTruth_mem ha hα)
-    Gumbel.integrable_score_weight (fun z ↦ by rw [Gumbel.second_deriv]; positivity)
-    (by rw [Gumbel.second_deriv]; positivity)).1
+  latent_score_moments_one_le ha hα.le
 
 /-- The projection of the physical-scale/shape score is an invertible
 linear transform of the Gumbel source score. -/
-theorem nuisance_projection {a α : ℝ} (ha : 0 < a) (hα : 1 < α)
+theorem nuisance_projection_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α)
     (x : ℝ) (v : Nuisance) :
     ⟪nuisanceScore a α (Real.exp (-x)),v⟫ =
       ⟪LocScale.sourceScore Gumbel.loss (LocScale.toSource (latentTruth a α)) x,
         (!₂[v 1,-α/a*v 0-Real.log a*v 1] : Nuisance)⟫ := by
-  rw [latentTruth_eq ha hα]
+  rw [latentTruth_eq_one_le ha hα]
   simp only [nuisanceScore,LocScale.sourceScore,LocScale.toSource,PiLp.inner_apply,
     Fin.sum_univ_two,RCLike.inner_apply,Fin.isValue,Matrix.cons_val_zero,Matrix.cons_val_one,
     inv_inv,Gumbel.deriv_loss,Real.log_div (Real.exp_ne_zero _) ha.ne',Real.log_exp]
@@ -526,22 +564,29 @@ theorem nuisance_projection {a α : ℝ} (ha : 0 < a) (hα : 1 < α)
   rw [he]
   simp only [starRingEnd_apply,star_trivial]; ring
 
-theorem nuisance_score_moments {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+theorem nuisance_projection {a α : ℝ} (ha : 0 < a) (hα : 1 < α)
+    (x : ℝ) (v : Nuisance) :
+    ⟪nuisanceScore a α (Real.exp (-x)),v⟫ =
+      ⟪LocScale.sourceScore Gumbel.loss (LocScale.toSource (latentTruth a α)) x,
+        (!₂[v 1,-α/a*v 0-Real.log a*v 1] : Nuisance)⟫ :=
+  nuisance_projection_one_le ha hα.le x v
+
+theorem nuisance_score_moments_one_le {a α : ℝ} (ha : 0 < a) (hα : 1 ≤ α) :
     ScoreMoments (distanceLaw a α) (nuisanceScore a α) (information a α) := by
   let Y := nuisanceScore a α
   let ν := distanceLaw a α
   let L := LocScale.law Gumbel.loss (latentTruth a α)
   let T (v : Nuisance) : Nuisance := !₂[v 1,-α/a*v 0-Real.log a*v 1]
   have hY : Measurable Y := by unfold Y nuisanceScore; fun_prop
-  have hs := latent_score_moments ha hα
-  have hmap : L.map (fun x ↦ Real.exp (-x)) = ν := latent_map_eq ha hα
+  have hs := latent_score_moments_one_le ha hα
+  have hmap : L.map (fun x ↦ Real.exp (-x)) = ν := latent_map_eq_one_le ha hα
   have hproj (v : Nuisance) : MemLp (fun d ↦ ⟪Y d,v⟫) 2 ν := by
     rw [← hmap, memLp_map_measure_iff (hY.inner measurable_const).aestronglyMeasurable (by fun_prop)]
     have hh : MemLp (fun x ↦ ⟪LocScale.sourceScore Gumbel.loss (LocScale.toSource (latentTruth a α)) x,T v⟫) 2 L := hs.square_integrable (T v)
-    exact (memLp_congr_ae (ae_of_all _ fun x ↦ (nuisance_projection ha hα x v).symm)).mp hh
+    exact (memLp_congr_ae (ae_of_all _ fun x ↦ (nuisance_projection_one_le ha hα x v).symm)).mp hh
   have hc (v : Nuisance) : (∫ d, ⟪Y d,v⟫ ∂ν) = 0 := by
     rw [← hmap,integral_map (by fun_prop) (hY.inner measurable_const).aestronglyMeasurable]
-    simp_rw [Y,nuisance_projection ha hα]
+    simp_rw [Y,nuisance_projection_one_le ha hα]
     exact hs.centered (T v)
   have hcoord (i : Fin 2) : MemLp (fun d ↦ Y d i) 2 ν := by
     convert hproj (EuclideanSpace.single i 1) using 1
@@ -564,7 +609,7 @@ theorem nuisance_score_moments {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
   have heq (v : Nuisance) : (∫ d, ⟪Y d,v⟫^2 ∂ν) =
       ⟪Matrix.toEuclideanCLM (𝕜 := ℝ) (LocScale.sourceInformation Gumbel.loss (latentTruth a α)) (T v),T v⟫ := by
     rw [← hmap,integral_map (by fun_prop) ((hY.inner measurable_const).pow_const 2).aestronglyMeasurable]
-    simp_rw [Y,nuisance_projection ha hα]
+    simp_rw [Y,nuisance_projection_one_le ha hα]
     rw [← hs.variance,variance_eq_integral (hs.measurable_score.inner measurable_const).aemeasurable,hs.centered]
     simp only [sub_zero]
     rfl
@@ -608,11 +653,15 @@ theorem nuisance_score_moments {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
     rw [variance_eq_integral (hY.inner measurable_const).aemeasurable,hc,hquad]
     simp only [sub_zero]
 
-theorem nuisance_moments {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) :
+theorem nuisance_score_moments {a α : ℝ} (ha : 0 < a) (hα : 1 < α) :
+    ScoreMoments (distanceLaw a α) (nuisanceScore a α) (information a α) :=
+  nuisance_score_moments_one_le ha hα.le
+
+theorem nuisance_moments_one_le {a α : ℝ} (ha : 0 < a) (h1 : 1 ≤ α) :
     MemLp (nuisanceScore a α) 2 (distanceLaw a α) ∧
     (∫ d, nuisanceScore a α d ∂distanceLaw a α) = 0 ∧
     (information a α).PosDef := by
-  have hs := nuisance_score_moments ha h1
+  have hs := nuisance_score_moments_one_le ha h1
   have hcoord (i : Fin 2) : MemLp (fun d ↦ nuisanceScore a α d i) 2 (distanceLaw a α) := by
     convert hs.square_integrable (EuclideanSpace.single i 1) using 1
     funext d
@@ -622,6 +671,12 @@ theorem nuisance_moments {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) :
   ext i
   rw [eval_integral_piLp (fun j ↦ (hcoord j).integrable one_le_two)]
   simpa [EuclideanSpace.inner_single_right] using hs.centered (EuclideanSpace.single i 1)
+
+theorem nuisance_moments {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) :
+    MemLp (nuisanceScore a α) 2 (distanceLaw a α) ∧
+    (∫ d, nuisanceScore a α d ∂distanceLaw a α) = 0 ∧
+    (information a α).PosDef :=
+  nuisance_moments_one_le ha h1.le
 
 /-- The actual two-dimensional inverse-information score has the desired
 Gaussian limit, with no moment assumptions left. -/

@@ -142,6 +142,9 @@ public import Asymptotics.Endpoint.GEVModel
 public import Asymptotics.Endpoint.GEVSelection
 public import Asymptotics.Endpoint.GEVEdge
 public import Asymptotics.Endpoint.GEVScore
+public import Asymptotics.Endpoint.UnitProfile
+public import Asymptotics.Endpoint.UnitLimit
+public import Asymptotics.Endpoint.UnitSpacing
 public import Asymptotics.Endpoint.GEVNuisance
 public import Asymptotics.Endpoint.GEVConfine
 public import Asymptotics.Endpoint.GEVCompare
@@ -1073,6 +1076,11 @@ public import Asymptotics.Families.TrGammaHeldLayerTight
 public import Asymptotics.Families.GEVHeldChordLAN
 public import Asymptotics.Families.GEVHeldChordTransfer
 public import Asymptotics.Families.GEVFitAttainment
+public import Asymptotics.Families.GEVNegativeFit
+public import Asymptotics.Families.GEVHeldAt
+public import Asymptotics.Families.GEVUnitShape
+public import Asymptotics.Families.GEVUnitScore
+public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.TriangFixedFacePoisson
 public import Asymptotics.Families.TriangHeldCollisionRates
 public import Asymptotics.Families.FatigueMovingConsistency

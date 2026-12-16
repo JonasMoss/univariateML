@@ -451,7 +451,7 @@ gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima a
 gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,xi,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian for every held xi > -1/2, including xi >= 1."
 gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
-gev,xi,mu+sigma,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Unbounded below -1. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
+gev,xi,mu+sigma,xi<-1/2,law,coverage.csv,lean,,Unique fixed-shape fit almost surely from n = 2. Poisson root above -1 and certain contact at -1. Unbounded below -1.
 gompertz,all free,a+b,interior,law,coverage.csv,lean,,
 gompertz,all free,a+b,exp [atlas limit 3],law,coverage.csv,lean,,
 gompertz,a,b,interior,law,coverage.csv,lean,,

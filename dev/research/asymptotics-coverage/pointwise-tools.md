@@ -207,6 +207,119 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.NSBetaContact
 ```
 
+### Unit negative shape
+
+The question at $\xi=-1$ is whether the fitted endpoint equals the
+sample maximum $M$. Its first-order law alone cannot tell us. Write
+$\alpha=-1/\xi$, $a=\alpha\sigma$, $e=\mu+a$ and $D_i=e_0-X_i$.
+See [the joint law](jump.md) for the fitted restrictions.
+
+**Held GEV shape.** [GEVNegativeFit](../../lean/Asymptotics/Families/GEVNegativeFit.lean)
+identifies maximization of the density product, including support
+contact, with the finite-sample log-likelihood problem. This gives a
+unique maximum on every nonconstant sample for $-1\le\xi<0$.
+[GEVHeldAt](../../lean/Asymptotics/Families/GEVHeldAt.lean) gives a
+measurable maximizing sequence from $n=2$. For $1<\alpha<2$ at any
+true endpoint, the normalized endpoint error has the Poisson root
+limit independently of the root-$n$ log-scale error, whose Gaussian
+variance is $1/\alpha^2$. The translation also works with location or
+scale held and shape free, conditional on exact fits almost surely at
+each $n\ge2$.
+
+At $\xi=-1$ the distances are exponential with mean $a_0=\sigma_0$.
+[GEVUnitShape](../../lean/Asymptotics/Families/GEVUnitShape.lean) gives,
+almost surely for every $n\ge2$,
+$$
+ (\hat\mu,\hat\sigma,\hat\xi)=(\bar X,M-\bar X,-1),\qquad \hat e=M.
+$$
+The joint limit of $n(e_0-\hat e)$ and $\sqrt n(\hat\sigma-\sigma_0)$
+is the product of an exponential of mean $a_0$ and $N(0,a_0^2)$.
+For fixed $\xi<-1$ the [likelihood is unbounded](../../lean/UnivariateML/Family/GEV.lean).
+
+**Free shape.** [GPDUnitScore](../../lean/Asymptotics/Families/GPDUnitScore.lean)
+and [GEVUnitScore](../../lean/Asymptotics/Families/GEVUnitScore.lean)
+prove joint convergence of $n\min D_i$ and a Gaussian step without any
+estimation hypotheses. The limits are independent. For GPD at unit width,
+the step is $n^{-1/2}\sum_i(1+\log D_i)$. For GEV, the step is the
+inverse-information transform of the normalized score for $(a,\alpha)$
+at fixed endpoint. Its covariance is the inverse information matrix.
+The efficient shape step $z$ will be a nonzero linear functional of
+that vector, chosen according to the hold.
+
+Set $t=\sqrt n(\hat\alpha-1)$ and $c=n^{3/2}(\hat e-M)/a_0$.
+[UnitProfile](../../lean/Asymptotics/Endpoint/UnitProfile.lean) asks for
+nonnegative $t,c$ and a gain $g\ge0$, naturally twice the profiled
+log-likelihood gain over contact divided by efficient information.
+For every $\delta>0$, require with probability tending to one
+$$
+ (z_+)^2\le g+\delta,\qquad
+ g\le 2zt-t^2+\delta(t+t^2),\qquad
+ t=c(d-tb),\quad |d-1|,|b|\le\delta .
+$$
+An optional regular coordinate $y$ must obey
+$|y-(r+kt)|\le\delta(1+t)$. Use $y=r=k=0$ if absent. The upper
+error vanishes at zero. This rules out even a tiny positive depth for
+a negative score separated from zero. The lower trial rules out zero
+depth for a positive score separated from zero.
+
+[UnitSpacing](../../lean/Asymptotics/Endpoint/UnitSpacing.lean)
+supplies two inputs for an atomless unit-exponent edge with a local
+density. For GPD, `uniform_distance` identifies the reflected law
+with Lebesgue measure on $(0,1]$ and `uniform_edge` verifies both
+hypotheses. For GEV use `edgeLaw` and
+[edgeDensity_one_le](../../lean/Asymptotics/Endpoint/GEVEdge.lean)
+at $\alpha=1$. The fractional inverse moment of order $3/4$ gives
+$\sum_i D_i^{-1}=o_P(n^{3/2})$. For $m=\min D_i$ and clearance $h>0$,
+`log_trials` bounds
+$$
+ L(h)=n^{-1/2}\sum_i\log((D_i-m+h)/D_i)\le\varepsilon nh
+$$
+simultaneously for all $h>0$ with high probability. For each fixed
+$C,\varepsilon>0$, the same event gives $L(\varepsilon/n)\ge-\varepsilon$
+when $nm\le C$. Thus one can approach contact in value without
+evaluating the singular log at zero. Separately, relative spacing
+gives the inverse-sum bound after centering at the minimum and removing
+the extreme, uniformly over nonnegative clearances. Consequently
+`of_endpoint_score` derives the balance above from simultaneous contact
+and unit shape or the full interior score equation
+$$
+ (\hat\alpha-1)\sum_i(D_i-m+h)^{-1}=(n/a_0)d.
+$$
+
+Given these comparisons and joint reference convergence to $(E,Z,R)$
+with a nondegenerate centered Gaussian $Z$,
+[UnitLimit](../../lean/Asymptotics/Endpoint/UnitLimit.lean) proves
+$$
+ (n m,t,y,c,\mathbf1_{c=0})
+ \Rightarrow(E,Z_+,R+kZ_+,Z_+,\mathbf1_{Z\le0}).
+$$
+Both zero events have probability tending to $1/2$ and their symmetric
+difference has vanishing probability. The theorem derives tightness
+of the scaled depth from the gain bounds.
+
+**Open for the actual free-shape maxima.** Verify localization, the
+gain bounds and the endpoint score with drift tending to one. Restore
+GPD width and identify the GEV linear functionals and any remaining
+coordinate for each restriction. The four conditional results share
+this argument. They remain extension rows in the [audit](qualifications.md).
+
+The 17 targets below include ten changed proof modules. A transitive
+axiom audit of all 173 theorem declarations in those modules found
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Endpoint.GEVEdge Asymptotics.Endpoint.GEVScore \
+  Asymptotics.Endpoint.UnitLimit Asymptotics.Endpoint.UnitProfile \
+  Asymptotics.Endpoint.UnitSpacing Asymptotics.Families.GEVHeldAt \
+  Asymptotics.Families.GEVNegativeFit Asymptotics.Families.GEVUnitScore \
+  Asymptotics.Families.GEVUnitShape Asymptotics.Families.GPDUnitScore \
+  Asymptotics.Families.GEVFitAttainment Asymptotics.Families.GPDHeldNonnegativeJoint \
+  Asymptotics.Threshold.JumpJoint Asymptotics.Local.OneBound \
+  UnivariateML.Family.GEV Asymptotics.Endpoint.GPDJointLimit \
+  Asymptotics.Families.SupportEdgeSpacing
+```
+
 ### GPD at and above the uniform boundary
 
 The four rows with shape or scale held use two different experiments.

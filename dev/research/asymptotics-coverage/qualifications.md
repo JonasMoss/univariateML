@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 35 | Six earlier results, five skew Student, four Fréchet, four GEV, twelve inclusive contact fits and four GPD fits |
+| `covered` | 36 | Six earlier results, five skew Student, four Fréchet, five GEV, twelve inclusive contact fits and four GPD fits |
 | `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
-| `extension` | 11 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 10 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Thirty-five rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **739** point to Lean-labelled evidence, **11**
+Thirty-six rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **740** point to Lean-labelled evidence, **10**
 still use a separate global argument and **92** use written evidence.
-The 739 count includes conditional theorems, identified quotients and
+The 740 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -47,8 +47,8 @@ The [unshifted](../../lean/Asymptotics/Endpoint/GEVModel.lean),
 and [held-location or scale](../../lean/Asymptotics/Families/GEVHeldChord.lean)
 hypotheses now start at **two**. Holding location or scale prevents the specific
 collapse path above. Those fits use the same starting size so the
-consistency argument applies uniformly across the four slices. All eight critical and fractional rows record
-the new assumption. The regular theorems already allow exceptional samples
+consistency argument applies uniformly across the four slices. The starting size applies
+to all eight critical and fractional rows. The regular theorems already allow exceptional samples
 of probability tending to zero.
 
 For each nonempty locally closed restriction in the fitted GEV domain,
@@ -62,11 +62,12 @@ show exactly this condition is necessary and sufficient in all four
 GEV endpoint problems, including both choices of held location or scale.
 The [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/gev/README.md#details)
 treats scale collapse, including the exceptional attained two-point
-case. A formal proof of almost sure attainment on the relevant samples
-is still needed to remove that hypothesis. Eventual almost sure existence
+case. For fixed $-1\le\xi<0$, [negative_fits_at](../../lean/Asymptotics/Families/GEVHeldAt.lean)
+now supplies almost sure attainment and uniqueness. The three free-shape
+restrictions still require a proof of attainment for each sample size. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Twenty-seven direct results
+## Thirty-six direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -126,24 +127,30 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   use the full maximizing sets at uniform truth. Above that boundary
   the proofs transport conditional Poisson laws to arbitrary widths.
   The measurable global fit hypotheses differ by row.
+* [GEV with negative shape held](pointwise-tools.md#unit-negative-shape)
+  has a unique fit for every nonconstant sample when $-1\le\xi<0$.
+  The fractional law holds at any endpoint. At $-1$ the endpoint is
+  the sample maximum and the independent scale limit is Gaussian.
 
-## How to tackle the remaining 11
+## How to tackle the remaining 10
 
-The 11 extension rows comprise
-four [GEV](gev.md), one GPD and six
+The 10 extension rows comprise
+three [GEV](gev.md), one GPD and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
-$-1<\lambda<0$. The [unit negative shape](jump.md) needs a different
-joint law from the Poisson regime, including the finer contact offset
-when shape can move.
+$-1<\lambda<0$. For [unit negative shape](jump.md), the joint score
+limits and the conditional contact theorem are proved. The outstanding
+step is to verify the profile inequalities for global fits, recover the
+specific GEV coordinates and restore arbitrary GPD width.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 139 distinct citations. The [one-bound build](pointwise-tools.md#one-active-bound)
+46 rows with 161 distinct citations. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
+checks the fixed-shape law and the conditional transfer. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)
 checks five Fréchet and GEV rows and the [fixed-shape build](pointwise-tools.md#fixed-positive-shape)
 checks three more. The [contact build](pointwise-tools.md#inclusive-contact)

@@ -24,6 +24,15 @@ limit theorems now start at sample size two. See the
 [scope audit](../../research/asymptotics-coverage/qualifications.md)
 for the one-observation obstruction and the remaining assumptions.
 
+[GEVNegativeFit](Families/GEVNegativeFit.lean) proves fixed negative shape
+attainment and uniqueness for nonconstant samples down to shape minus one.
+[GEVHeldAt](Families/GEVHeldAt.lean) translates the fractional laws and
+[GEVUnitShape](Families/GEVUnitShape.lean) gives the exact reverse
+exponential fit. For free shape at the lower bound use
+[UnitSpacing](Endpoint/UnitSpacing.lean) for the log trial and endpoint
+score, then [UnitLimit](Endpoint/UnitLimit.lean) for projection, clearance
+and contact. See [the profile hypotheses](../../research/asymptotics-coverage/pointwise-tools.md#unit-negative-shape).
+
 For GPD with shape or scale held, [GPDFractionalFits](Families/GPDFractionalFits.lean)
 transports exact global fit hypotheses to unit width. [GPDUniformFits](Families/GPDUniformFits.lean)
 identifies four maximizer sets at shape minus one, including both ends
