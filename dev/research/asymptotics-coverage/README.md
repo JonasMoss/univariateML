@@ -60,11 +60,14 @@ supplies the exact fit and joint law through shape minus one.
 fits for the fractional and critical laws. At minus one, the joint law
 includes location, shape and endpoint clearance. Both contact and
 selection of the shape bound have limiting probability one half.
+[Held GEV location](pointwise-tools.md#gev-with-location-held)
+gives the same two probabilities, with a different Gaussian score
+driving the joint scale, shape and clearance law.
 [Joint GPD fitting](pointwise-tools.md#joint-gpd-at-uniform-truth) now
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
-Among the 842 law rows, 742 now point directly to Lean-labelled evidence,
-8 still require a separate global argument and 92 have written evidence. See the
+Among the 842 law rows, 743 now point directly to Lean-labelled evidence,
+7 still require a separate global argument and 92 have written evidence. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 

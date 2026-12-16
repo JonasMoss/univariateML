@@ -1091,6 +1091,14 @@ public import Asymptotics.Families.GEVUnitShift
 public import Asymptotics.Families.GEVUnitGain
 public import Asymptotics.Families.GEVUnitGlobal
 public import Asymptotics.Families.GEVUnitReported
+public import Asymptotics.Families.GEVLocationFit
+public import Asymptotics.Families.GEVLocationDrift
+public import Asymptotics.Families.GEVLocationContact
+public import Asymptotics.Families.GEVLocationSmooth
+public import Asymptotics.Families.GEVLocationShift
+public import Asymptotics.Families.GEVLocationGain
+public import Asymptotics.Families.GEVLocationGlobal
+public import Asymptotics.Families.GEVLocationReported
 public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitGain
 public import Asymptotics.Families.GPDUnitWinner

@@ -37,6 +37,12 @@ for scale held and the joint selection law. [GEVUnitReported](Families/GEVUnitRe
 includes the errors in location, shape and endpoint. See the
 [held-scale proof and build](../../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held).
 
+[GEVLocationFit](Families/GEVLocationFit.lean) gives almost sure attainment
+with location held. [GEVLocationGlobal](Families/GEVLocationGlobal.lean)
+proves the joint law and agreement of the exact selection events.
+[GEVLocationReported](Families/GEVLocationReported.lean) recovers scale,
+shape and endpoint. See the [held-location proof and build](../../research/asymptotics-coverage/pointwise-tools.md#gev-with-location-held).
+
 For joint GPD with fixed threshold, [GPDUnitSelection](Families/GPDUnitSelection.lean)
 supplies a measurable exact fit at every positive sample size.
 [GPDUnitProfile](Families/GPDUnitProfile.lean) verifies the comparison for

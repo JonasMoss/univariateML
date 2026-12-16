@@ -17,8 +17,9 @@ exact fit is consistent under the stated holds. With location free,
 [endpoint balance](pointwise-tools.md#gev-with-scale-held) gives
 asymptotic agreement of the exact contact and shape selection events.
 With scale held, Lean also proves the [joint law in reported coordinates](../../lean/Asymptotics/Families/GEVUnitReported.lean)
-and both limiting half probabilities. The full and location-held GEV
-fits still need their profile comparisons.
+and both limiting half probabilities. [With location held](pointwise-tools.md#gev-with-location-held)
+the same selection law holds with the score for the exponent at fixed
+endpoint. Only the full GEV fit still needs its profile comparisons.
 
 ## A joint law for GEV and GPD
 

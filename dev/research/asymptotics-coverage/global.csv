@@ -443,8 +443,8 @@ gev,all free,mu+sigma+xi,interior (regular stratum),law,coverage.csv,lean,,Gauss
 gev,all free,mu+sigma+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
 gev,all free,mu+sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,mu,sigma+xi,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
-gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
-gev,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
+gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,Fixed location gives exact fits almost surely. Translated critical law from n ≥ 2.
+gev,mu,sigma+xi,xi<-1/2,law,coverage.csv,lean,,"Exact fits exist almost surely from n = 2. Poisson law above -1. At -1 contact and bound selection each have limiting probability one half, jointly with scale, shape and clearance. Below -1 is incompatible."
 gev,mu,sigma+xi,held-minimum half tie [atlas limit 1],incompatible,coverage.csv,lean,,No compatible fixed truth on this slice.
 gev,sigma,mu+xi,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
 gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Fixed positive scale gives exact fits for every sample. Translated critical law from n ≥ 2.

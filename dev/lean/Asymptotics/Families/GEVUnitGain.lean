@@ -29,11 +29,14 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 variable {u m K C ε δ t z q L B g J N w y r : ℝ}
 
-theorem upper_scalar (ha : 0 < a) (ht : 0 ≤ t) (hy : 0 ≤ y) (hr : 0 ≤ r)
+/-- The regular loss per unit of clearance is q. Moving from truth to
+contact at the fitted exponent instead of one adds k per unit of gap.
+The upper comparison only requires a one-sided bound on this difference. -/
+theorem upper_separate {k : ℝ} (ha : 0 < a) (ht : 0 ≤ t) (hy : 0 ≤ y) (hr : 0 ≤ r)
     (hr' : r ≤ C) (hw : 0 ≤ w) (hK : 0 < K) (htw : t = N * w)
-    (hq : 1 / 2 ≤ q) (hq' : q ≤ 1 + w * K) (hl : L ≤ ε * sqrt y)
+    (hq : 1 / 2 ≤ q) (hq' : -k ≤ w * K) (hl : L ≤ ε * sqrt y)
     (hb : B ≤ J * (2 * z * t - t ^ 2) + 2 * ε * t ^ 2)
-    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * y + (1 - q) * r))
+    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * y + k * r))
     (hε : 2 * ε + a * ε ^ 2 ≤ δ * J) (hN : 2 * a⁻¹ * K * C ≤ δ * J * N) :
     g ≤ J*(2*z*t - t^2 + δ*(t + t^2)) := by
   have hi := inv_pos.mpr ha
@@ -44,19 +47,29 @@ theorem upper_scalar (ha : 0 < a) (ht : 0 ≤ t) (hy : 0 ≤ y) (hr : 0 ≤ r)
     linarith
   have hy' := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hq hy)
     (show 0 ≤ 2*a⁻¹ by positivity)
-  have hr'' : 2*a⁻¹*((q-1)*r) ≤ δ*J*t := by
+  have hr'' : 2*a⁻¹*(-k*r) ≤ δ*J*t := by
     rw [htw]
-    have h := mul_le_mul (show q-1 ≤ w*K by linarith) hr' hr (mul_nonneg hw hK.le)
+    have h := mul_le_mul hq' hr' hr (mul_nonneg hw hK.le)
     linarith only [mul_le_mul_of_nonneg_left h (show 0 ≤ 2*a⁻¹ by positivity),
       mul_le_mul_of_nonneg_right hN hw]
   linarith only [he,hb,hm,hy',hr'',mul_le_mul_of_nonneg_left hl (show 0 ≤ 2*t by positivity),
     mul_le_mul_of_nonneg_right hε (sq_nonneg t)]
 
-theorem lower_scalar (ha : 0 < a) (ht : t = max z 0) (ht' : t ≤ C)
-    (hr : 0 ≤ r) (hr' : r ≤ C) (hε : 0 < ε) (hε' : ε ≤ 1 / 2)
-    (hq : |q - 1| ≤ ε) (hl : -ε ≤ L)
+theorem upper_scalar (ha : 0 < a) (ht : 0 ≤ t) (hy : 0 ≤ y) (hr : 0 ≤ r)
+    (hr' : r ≤ C) (hw : 0 ≤ w) (hK : 0 < K) (htw : t = N * w)
+    (hq : 1 / 2 ≤ q) (hq' : q ≤ 1 + w * K) (hl : L ≤ ε * sqrt y)
+    (hb : B ≤ J * (2 * z * t - t ^ 2) + 2 * ε * t ^ 2)
+    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * y + (1 - q) * r))
+    (hε : 2 * ε + a * ε ^ 2 ≤ δ * J) (hN : 2 * a⁻¹ * K * C ≤ δ * J * N) :
+    g ≤ J*(2*z*t - t^2 + δ*(t + t^2)) := by
+  exact upper_separate ha ht hy hr hr' hw hK htw hq
+    (k := 1 - q) (by linarith only [hq']) hl hb he hε hN
+
+theorem lower_separate {k : ℝ} (ha : 0 < a) (ht : t = max z 0) (ht' : t ≤ C)
+    (hr : 0 ≤ r) (hr' : r ≤ C) (hε : 0 < ε)
+    (hq : q ≤ 2) (hk : k ≤ ε) (hl : -ε ≤ L)
     (hb : J * (2 * z * t - t ^ 2) - 2 * ε * t ^ 2 ≤ B)
-    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * ε + (1 - q) * r))
+    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * ε + k * r))
     (hsmall : 2 * ε * C ^ 2 + 2 * C * ε + 2 * a⁻¹ * (2 * ε + ε * C) ≤ δ * J) :
     J * (max z 0)^2 ≤ g + δ*J := by
   have ht0 : 0 ≤ t := ht.symm ▸ le_max_right z 0
@@ -70,14 +83,24 @@ theorem lower_scalar (ha : 0 < a) (ht : t = max z 0) (ht' : t ≤ C)
   have hL : -(2*C*ε) ≤ 2*t*L := by
     linarith only [mul_le_mul_of_nonneg_left hl (show 0 ≤ 2*t by positivity),
       mul_le_mul_of_nonneg_right ht' hε.le]
-  have hv : q*ε + (1-q)*r ≤ 2*ε + ε*C := by
-    obtain ⟨hu,hu'⟩ := abs_le.mp hq
-    exact add_le_add (mul_le_mul_of_nonneg_right (by linarith) hε.le)
-      (mul_le_mul (by linarith) hr' hr hε.le)
+  have hv : q*ε + k*r ≤ 2*ε + ε*C := by
+    exact add_le_add (mul_le_mul_of_nonneg_right hq hε.le)
+      (mul_le_mul hk hr' hr hε.le)
   rw [← ht]
   linarith only [hb,hL,he,hsmall,
     mul_le_mul_of_nonneg_left hv (show 0 ≤ 2*a⁻¹ by positivity),
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht0 ht' 2) (show 0 ≤ 2*ε by positivity)]
+
+theorem lower_scalar (ha : 0 < a) (ht : t = max z 0) (ht' : t ≤ C)
+    (hr : 0 ≤ r) (hr' : r ≤ C) (hε : 0 < ε) (hε' : ε ≤ 1 / 2)
+    (hq : |q - 1| ≤ ε) (hl : -ε ≤ L)
+    (hb : J * (2 * z * t - t ^ 2) - 2 * ε * t ^ 2 ≤ B)
+    (he : g = B + 2 * t * L - 2 * a⁻¹ * (q * ε + (1 - q) * r))
+    (hsmall : 2 * ε * C ^ 2 + 2 * C * ε + 2 * a⁻¹ * (2 * ε + ε * C) ≤ δ * J) :
+    J * (max z 0)^2 ≤ g + δ*J := by
+  obtain ⟨hu,hu'⟩ := abs_le.mp hq
+  exact lower_separate ha ht ht' hr hr' hε (q := q) (k := 1 - q)
+    (by linarith) (by linarith) hl hb he hsmall
 
 structure Control (D : Fin n → ℝ) (a m z K C ε δ η : ℝ) : Prop where
   size : 0 < n

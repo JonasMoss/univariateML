@@ -16,8 +16,10 @@ size from two onwards. This is proved for
 [held shape](pointwise-tools.md#unit-negative-shape) throughout $[-1,0)$
 and [held scale](pointwise-tools.md#gev-with-scale-held) for every sample.
 The fractional and critical laws with location or scale held allow
-arbitrary true endpoints. With location held or all coefficients free,
-sample-by-sample attainment still needs proof.
+arbitrary true endpoints. [Held location](pointwise-tools.md#gev-with-location-held)
+gives attainment on every sample avoiding the held value, almost
+surely at each sample size. With all coefficients free, attainment
+from sample size two still needs proof in Lean.
 
 For $-1/2<\xi\le1$ the Lean results now supply measurable fitting
 sequences that maximize with probability tending to one, via the

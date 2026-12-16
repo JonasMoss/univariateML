@@ -10,15 +10,15 @@ truths. The counts describe the main gap in each row.
 
 | Main finding | Rows | What to do |
 |---|---:|---|
-| `covered` | 38 | Six earlier results, five skew Student, four Fréchet, six GEV, twelve inclusive contact fits and five GPD fits |
+| `covered` | 39 | Six earlier results, five skew Student, four Fréchet, seven GEV, twelve inclusive contact fits and five GPD fits |
 | `assembly` | 0 | The four GPD combinations are complete |
 | `estimator` | 0 | All four full-sample laws are proved |
-| `extension` | 8 | Extend a theorem to additional truths, a boundary or a wider fitting region |
+| `extension` | 7 | Extend a theorem to additional truths, a boundary or a wider fitting region |
 
-Thirty-eight rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **742** point to Lean-labelled evidence, **8**
+Thirty-nine rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
+Across the 842 law rows, **743** point to Lean-labelled evidence, **7**
 still use a separate global argument and **92** use written evidence.
-The 742 count includes conditional theorems, identified quotients and
+The 743 count includes conditional theorems, identified quotients and
 set-valued laws. We have not re-audited the original 704 direct references.
 
 Each [audit record](qualifications.csv) gives the precise key, result,
@@ -64,11 +64,13 @@ The [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/gev/
 treats scale collapse, including the exceptional attained two-point
 case. For fixed $-1\le\xi<0$, [negative_fits_at](../../lean/Asymptotics/Families/GEVHeldAt.lean)
 now supplies almost sure attainment and uniqueness. [Held scale](pointwise-tools.md#gev-with-scale-held)
-gives attainment on every sample. For the full and location-held
-fits, sample-by-sample attainment remains open. Eventual almost sure existence
+gives attainment on every sample. [Held location](pointwise-tools.md#gev-with-location-held)
+gives attainment whenever the sample avoids the held value, an event
+of probability one. For the full fit, sample-by-sample attainment
+remains open in Lean. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
-## Thirty-eight direct results
+## Thirty-nine direct results
 
 * With generalized beta upper shape held at one, write $r=pa$ for lower
   shape times power and $b$ for the endpoint. If both factors are held,
@@ -143,25 +145,30 @@ in the [asymptotic argument](gev.md) alone would be insufficient.
   clearance and exact contact. Both selection probabilities tend to
   one half.
 
-## How to tackle the remaining eight
+* [GEV with location held](pointwise-tools.md#gev-with-location-held)
+  has measurable exact fits from sample size two. At shape minus one
+  the same projected Gaussian drives scale, shape and clearance.
+  Exact contact and bound selection agree with high probability.
 
-The eight extension rows comprise two [GEV](gev.md) and six
+## How to tackle the remaining seven
+
+The seven extension rows comprise one [GEV](gev.md) and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
 $-1<\lambda<0$. For [unit negative shape](jump.md)
 consistency holds under all three restrictions given exact fits.
 When location is free, contact and shape selection agree with high
-probability. The full and location-held fits need their respective
-profile comparisons and sample-by-sample attainment. The full fit
-also needs recovery of the regular scale coordinate.
+probability. The full fit needs sample-by-sample attainment,
+the profile comparisons and recovery of the regular scale coordinate.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 191 distinct citations. The [held-scale GEV build](pointwise-tools.md#gev-with-scale-held)
+46 rows with 204 distinct citations. The [held-location GEV build](pointwise-tools.md#gev-with-location-held)
+checks 24 targets including the 11 changed proof modules. The [held-scale GEV build](pointwise-tools.md#gev-with-scale-held)
 checks 18 targets including the seven changed modules. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
 checks the global fit and arbitrary-width joint law. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
 checks the fixed-shape law and the conditional transfer. The [one-bound build](pointwise-tools.md#one-active-bound)

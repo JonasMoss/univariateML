@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-include 38 direct results and eight extensions. Of 842 law rows, 742 now
-point directly to Lean-labelled evidence, eight retain separate global
+include 39 direct results and seven extensions. Of 842 law rows, 743 now
+point directly to Lean-labelled evidence, seven retain separate global
 arguments and 92 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
@@ -73,13 +73,17 @@ now covers the lower shape bound as well as the fractional and critical
 truths. At $-1$ the two gain comparisons yield the half probabilities
 and the joint physical law for any measurable exact selector.
 
-**Next step.** Hold GEV location. At fixed endpoint the distance scale
-is fixed too. Use the exponent tangent $(0,1)$ and reuse the singular
-log estimates. When moving the endpoint, impose $a=e-\mu$ throughout
-and include the scale derivative in the score. Establish exact
-attainment from sample size two or identify a failing sample regime.
-For the full fit, profile the scale and recover its regular error jointly
-with the projected exponent.
+**GEV with location held, 16 December.** [The global law](../research/asymptotics-coverage/pointwise-tools.md#gev-with-location-held)
+uses the exponent tangent $(0,1)$ and includes the scale change along
+the endpoint path. The new attainment theorem covers the lower bound,
+fractional and critical regimes almost surely at every $n\ge2$.
+
+**Next step.** For the last GEV extension, allow all three coefficients
+to vary. Prove exact attainment for the full fit including the small
+samples. Profile the scale, prove the two gain comparisons, and recover
+the regular scale error jointly with the projected exponent. The
+[endpoint balance](../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held)
+already covers free location.
 
 ## What the counts say
 

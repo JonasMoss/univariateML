@@ -224,8 +224,8 @@ true endpoint, the normalized endpoint error has the Poisson root
 limit independently of the root-$n$ log-scale error, whose Gaussian
 variance is $1/\alpha^2$. Translation to arbitrary true endpoints works
 for both held location and held scale at fractional and critical
-truths. [Fixed scale](#gev-with-scale-held) now supplies the exact fits.
-For held location these results require exact fits a.s. at each $n\ge2$.
+truths. [Fixed scale](#gev-with-scale-held) and [fixed location](#gev-with-location-held)
+both supply the exact fits almost surely at each $n\ge2$.
 
 At $\xi=-1$ the distances are exponential with mean $a_0=\sigma_0$.
 [GEVUnitShape](../../lean/Asymptotics/Families/GEVUnitShape.lean) gives,
@@ -299,10 +299,9 @@ difference has vanishing probability. The theorem derives tightness
 of the scaled depth from the gain bounds.
 
 **Applications.** The [joint GPD proof](#joint-gpd-at-uniform-truth)
-below discharges the hypotheses. [Held GEV scale](#gev-with-scale-held)
-also satisfies the comparisons. For the full fit, recover the remaining
-coordinate as well. With location held, varying the endpoint also
-changes the distance scale, so the score equation needs that term.
+below discharges the hypotheses. Both [held GEV scale](#gev-with-scale-held)
+and [held GEV location](#gev-with-location-held) satisfy the comparisons.
+For the full fit, recover the regular coordinate as well.
 
 At `45d550359` the 17 targets below included ten changed proof modules. A transitive
 axiom audit of all 173 theorem declarations in those modules found
@@ -430,7 +429,7 @@ $$
 Together with endpoint balance these are the hypotheses of the
 [unit profile argument](#unit-negative-shape).
 
-The 18 targets below include seven changed proof modules. The transitive
+At `627baf6e9` the 18 targets below included seven changed proof modules. The transitive
 audit of their 76 theorem declarations found only `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -440,6 +439,93 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.GEVUnitGlobal Asymptotics.Families.GEVUnitProjection \
   Asymptotics.Families.GEVUnitReported Asymptotics.Families.GEVUnitShift \
   Asymptotics.Families.GEVUnitSmooth Asymptotics.Families.GEVHeldAt \
+  Asymptotics.Families.GEVHeldChord Asymptotics.Families.GEVUnitFit \
+  Asymptotics.Families.GEVUnitContact Asymptotics.Families.GEVUnitDrift \
+  Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitScore \
+  Asymptotics.Endpoint.UnitSpacing Asymptotics.Endpoint.UnitLimit \
+  Asymptotics.Families.GPDUnitGain Asymptotics.Local.MovingSupport
+```
+
+### GEV with location held
+
+Fix $\mu=\mu_0$ and fit $\sigma>0$ and $-1\le\xi\le1$ by the global
+density product, including closed contact at $-1$.
+[GEVLocationFit](../../lean/Asymptotics/Families/GEVLocationFit.lean)
+proves attainment whenever every observation differs from $\mu_0$.
+At either scale extreme each density then tends uniformly to zero,
+so a compact rectangle suffices. The exceptional samples have probability
+zero. For any true endpoint $e_0$ and $\alpha_0=-1/\xi_0\ge1$,
+the measurable selector gives exact fits almost surely at each $n\ge2$.
+This supplies the existence hypothesis of the [fractional and critical
+laws](../../lean/Asymptotics/Families/GEVHeldAt.lean).
+
+**Joint law at $\xi_0=-1$.** Write $a_0=e_0-\mu_0=\sigma_0$,
+$M=\max_i X_i$ and $c=n^{3/2}(\hat e-M)/a_0$.
+The endpoint and exponent determine the scale by
+$\sigma=(e-\mu_0)/\alpha$. At fixed endpoint the tangent in
+$(a,\alpha)$ is therefore $v=(0,1)$. Let $J=v^\top I v$ for the
+information at fixed endpoint. Take independent $E$ exponential of
+mean $a_0$ and $Z\sim N(0,1/J)$, and put $T=\max(Z,0)$.
+
+For **every measurable exact selection** from sample size two,
+[physical_limit](../../lean/Asymptotics/Families/GEVLocationReported.lean) gives
+$$
+\left(n(e_0-M),\,n(e_0-\hat e),\,\sqrt n(\hat\sigma-\sigma_0),\,
+ \sqrt n(\hat\xi+1),\,c,\,\mathbf 1_{\{c=0\}}\right)
+\Rightarrow
+\left(E,E,-a_0T,T,T,\mathbf 1_{\{Z\le 0\}}\right).
+$$
+[GEVLocationGlobal](../../lean/Asymptotics/Families/GEVLocationGlobal.lean)
+proves that $P(\hat e=M)$ and $P(\hat\xi=-1)$ both tend to $1/2$,
+and the probability that exactly one occurs tends to zero.
+The endpoint uses the negative-shape chart, valid with probability
+tending to one. Compared with [held scale](#gev-with-scale-held), the
+same limiting formula now describes the free scale error in place of
+the location error. The change of tangent changes $J$.
+
+**Why moving scale matters.** Let $D_i=e_0-X_i$, $m=\min_i D_i$,
+$u=e-e_0$, $h=m+u$, $b=-1/\xi$ and $x_i=(D_i+u)/(a_0+u)$.
+Moving $e$ at fixed $b$ changes the denominator of $x_i$ too.
+At positive clearance the [endpoint score equation](../../lean/Asymptotics/Families/GEVLocationContact.lean)
+is
+$$
+ (b-1)\sum_i(D_i+u)^{-1}=\frac{n}{a_0}d_b(u),\qquad
+ d_b(u)=\frac{a_0 b}{a_0+u}
+ \left[1+\frac1n\sum_i x_i^{b-1}(1-x_i)\right].
+$$
+For $b\ge1$, the inequality $x^{b-1}(1-x)\le1-x$ on $x\ge0$
+gives $d_b(u)\le b\,d_1(u)$ even at contact.
+[GEVLocationDrift](../../lean/Asymptotics/Families/GEVLocationDrift.lean)
+also controls $|d_b(u)-1|$ uniformly on small feasible neighborhoods
+with high probability.
+
+[GEVLocationShift](../../lean/Asymptotics/Families/GEVLocationShift.lean)
+uses two mean value comparisons. For $h>0$, twice the gain over contact
+equals the [fixed-endpoint gain](../../lean/Asymptotics/Families/GEVLocationSmooth.lean)
+plus $2tL(h)-2n(qh+km)/a_0$, using the log shift above and
+$t=\sqrt n(b-1)$. Here $q$ is an intermediate $d_b$ between contact
+and the fit, and $k$ is an intermediate $d_1-d_b$ between contact
+and truth. On the good event $1/2\le q\le2$ and
+$-2(b-1)\le k\le\varepsilon$. The lower bound on $k$ makes the
+upper error vanish at zero depth.
+[GEVLocationGain](../../lean/Asymptotics/Families/GEVLocationGain.lean)
+compares the winner with contact and the same positive-clearance trial
+as for held scale. This supplies both comparisons and the score
+alternative for the [unit profile argument](#unit-negative-shape).
+
+The 24 targets below include 11 changed proof modules and the earlier
+held-scale results. The transitive audit of all 180 theorem declarations
+in the 11 modules found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GEVLocationContact Asymptotics.Families.GEVLocationDrift \
+  Asymptotics.Families.GEVLocationFit Asymptotics.Families.GEVLocationGain \
+  Asymptotics.Families.GEVLocationGlobal Asymptotics.Families.GEVLocationReported \
+  Asymptotics.Families.GEVLocationShift Asymptotics.Families.GEVLocationSmooth \
+  Asymptotics.Families.GEVUnitGain Asymptotics.Families.GEVUnitProjection \
+  Asymptotics.Families.GEVUnitSmooth Asymptotics.Families.GEVUnitGlobal \
+  Asymptotics.Families.GEVUnitReported Asymptotics.Families.GEVHeldAt \
   Asymptotics.Families.GEVHeldChord Asymptotics.Families.GEVUnitFit \
   Asymptotics.Families.GEVUnitContact Asymptotics.Families.GEVUnitDrift \
   Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitScore \
