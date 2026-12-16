@@ -28,9 +28,12 @@ for the one-observation obstruction and the remaining assumptions.
 attainment and uniqueness for nonconstant samples down to shape minus one.
 [GEVHeldAt](Families/GEVHeldAt.lean) translates the fractional laws and
 [GEVUnitShape](Families/GEVUnitShape.lean) gives the exact reverse
-exponential fit. For free shape at the lower bound use
-[UnitSpacing](Endpoint/UnitSpacing.lean) for the log trial and endpoint
-score, then [UnitLimit](Endpoint/UnitLimit.lean) for projection, clearance
+exponential fit. [GEVUnitFit](Families/GEVUnitFit.lean) proves attainment
+with scale held and consistency at the lower bound under any restriction
+containing the truth. [GEVUnitBalance](Families/GEVUnitBalance.lean)
+relates shape selection to exact contact for free location.
+[GEVUnitProjection](Families/GEVUnitProjection.lean) reduces the
+scale-held law to two gain bounds for projection, clearance
 and contact. See [the profile hypotheses](../../research/asymptotics-coverage/pointwise-tools.md#unit-negative-shape).
 
 For joint GPD with fixed threshold, [GPDUnitSelection](Families/GPDUnitSelection.lean)

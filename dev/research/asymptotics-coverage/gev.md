@@ -13,10 +13,11 @@ For $-1$ see the [joint contact law](jump.md).
 works whenever the supremum is attained. The [corrected GEV laws](qualifications.md#correction-to-the-gev-fit-hypotheses)
 for $-1<\xi\le-1/2$ use exact fits almost surely at each sample
 size from two onwards. This is proved for
-[held shape](pointwise-tools.md#unit-negative-shape) throughout $[-1,0)$.
-When shape is free, eventual attainment still leaves the small sample
-sizes open. The fractional laws with location or scale held now allow
-any true endpoint.
+[held shape](pointwise-tools.md#unit-negative-shape) throughout $[-1,0)$
+and [held scale](pointwise-tools.md#gev-with-scale-held) for every sample.
+The fractional and critical laws with location or scale held allow
+arbitrary true endpoints. With location held or all coefficients free,
+sample-by-sample attainment still needs proof.
 
 For $-1/2<\xi\le1$ the Lean results now supply measurable fitting
 sequences that maximize with probability tending to one, via the

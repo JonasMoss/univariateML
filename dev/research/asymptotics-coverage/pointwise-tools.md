@@ -222,9 +222,10 @@ unique maximum on every nonconstant sample for $-1\le\xi<0$.
 measurable maximizing sequence from $n=2$. For $1<\alpha<2$ at any
 true endpoint, the normalized endpoint error has the Poisson root
 limit independently of the root-$n$ log-scale error, whose Gaussian
-variance is $1/\alpha^2$. The translation also works with location or
-scale held and shape free, conditional on exact fits almost surely at
-each $n\ge2$.
+variance is $1/\alpha^2$. Translation to arbitrary true endpoints works
+for both held location and held scale at fractional and critical
+truths. [Fixed scale](#gev-with-scale-held) now supplies the exact fits.
+For held location these results require exact fits a.s. at each $n\ge2$.
 
 At $\xi=-1$ the distances are exponential with mean $a_0=\sigma_0$.
 [GEVUnitShape](../../lean/Asymptotics/Families/GEVUnitShape.lean) gives,
@@ -298,10 +299,10 @@ difference has vanishing probability. The theorem derives tightness
 of the scaled depth from the gain bounds.
 
 **Applications.** The [joint GPD proof](#joint-gpd-at-uniform-truth)
-below discharges the hypotheses. For each of the three GEV fits,
-verify localization, the gain bounds and the endpoint score with drift
-tending to one. Identify the efficient direction and recover any
-remaining coordinate. See the [audit](qualifications.md).
+below discharges the hypotheses. [Held GEV scale](#gev-with-scale-held)
+leaves only the gain comparisons. For the full fit, recover the remaining
+coordinate as well. With location held, varying the endpoint also
+changes the distance scale, so the score equation needs that term.
 
 At `45d550359` the 17 targets below included ten changed proof modules. A transitive
 axiom audit of all 173 theorem declarations in those modules found
@@ -318,6 +319,78 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Threshold.JumpJoint Asymptotics.Local.OneBound \
   UnivariateML.Family.GEV Asymptotics.Endpoint.GPDJointLimit \
   Asymptotics.Families.SupportEdgeSpacing
+```
+
+### GEV with scale held
+
+At fixed $\sigma>0$ the global fit exists **for every finite sample**.
+[GEVUnitFit](../../lean/Asymptotics/Families/GEVUnitFit.lean) compares
+each factor outside a location interval with its value at one Gumbel
+candidate. On the remaining compact rectangle the product is upper
+semicontinuous, including contact. The measurable selector then gives
+exact fits for every $n\ge2$. Thus the translated fractional and critical
+laws in [GEVHeldAt](../../lean/Asymptotics/Families/GEVHeldAt.lean)
+apply to actual selections. At $\xi=-1/2$ the endpoint and exponent
+limits are independent Gaussians at rates $\sqrt{n\log n}$ and $\sqrt n$.
+
+**At $\xi=-1$.** Consistency holds for any exact selection on a
+restriction containing the truth. Suppose changing location alone is
+allowed, as for the full and scale-held fits. Write $h=\hat e-M$,
+$D_i=e_0-X_i$, $m=\min_i D_i$, and $\beta=-1/\hat\xi$.
+[GEVUnitContact](../../lean/Asymptotics/Families/GEVUnitContact.lean)
+gives the following alternatives whenever the winning product is
+positive and the fitted shape is negative.
+
+* $h=0$ and $\beta=1$.
+* $h>0$, $\beta>1$ and
+  $$
+  (\beta-1)\sum_i(D_i-m+h)^{-1}
+  =\frac n{\hat\sigma}\frac1n\sum_i
+       \left(\frac{D_i-m+h}{\hat\sigma\beta}\right)^{\beta-1}.
+  $$
+
+[GEVUnitDrift](../../lean/Asymptotics/Families/GEVUnitDrift.lean)
+controls the average on the right uniformly near the truth. A
+fractional inverse moment bounds the fraction of observations close
+to zero. Removing one extreme from the left-hand sum leaves a
+remainder negligible on the $n^{3/2}$ scale.
+[GEVUnitBalance](../../lean/Asymptotics/Families/GEVUnitBalance.lean)
+therefore proves that the events $\hat e=M$ and $\hat\xi=-1$ agree
+with probability tending to one. It also proves the balance above and
+$$
+ \frac{t}{1+t}-\frac{c}{1+c}\ \xrightarrow{P}\ 0
+$$
+without a preliminary tightness assumption. Agreement alone leaves the
+common selection probability undetermined.
+
+**Remaining comparison.** With scale held, the tangent in $(a,\alpha)$
+at fixed endpoint is $v=(a_0,1)$. Put $J=v^\top I v$ for information
+$I$ in those coordinates. [GEVUnitProjection](../../lean/Asymptotics/Families/GEVUnitProjection.lean)
+proves that the restricted score step $z=v^\top S_n/J$ for normalized
+score $S_n$ converges to $N(0,1/J)$ independently of the exponential
+gap limit. Its theorem `limit_of_gain` gives the projected law and both
+half probabilities **conditional on** `GainBounds`. For each $\delta>0$
+it remains to show that, with high probability, the winning depth satisfies
+$$
+ U=2zt-t^2+\delta(t+t^2)\ge0,\qquad U+\delta\ge(z_+)^2 .
+$$
+Compare with the contact fit first, then with a trial at depth $z_+$
+and clearance $\varepsilon/n$. The smooth part needs a uniform quadratic
+expansion along $a=\alpha\sigma$, including depths not known to be tight.
+
+The 14 targets below include seven changed proof modules. The transitive
+audit of their 117 theorem declarations found only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GEVHeldAt Asymptotics.Families.GEVHeldChord \
+  Asymptotics.Families.GEVUnitBalance Asymptotics.Families.GEVUnitContact \
+  Asymptotics.Families.GEVUnitDrift Asymptotics.Families.GEVUnitFit \
+  Asymptotics.Families.GEVUnitProjection Asymptotics.Families.GEVGenericWald \
+  Asymptotics.Families.GEVUnitScore Asymptotics.Families.GPDUnitProfile \
+  Asymptotics.Endpoint.UnitSpacing Asymptotics.Endpoint.UnitLimit \
+  Asymptotics.Families.GEVHeldChordLAN Asymptotics.Families.GEVHeldChordTransfer
 ```
 
 ### Joint GPD at uniform truth

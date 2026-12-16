@@ -447,8 +447,8 @@ gev,mu,sigma+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima a
 gev,mu,sigma+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
 gev,mu,sigma+xi,held-minimum half tie [atlas limit 1],incompatible,coverage.csv,lean,,No compatible fixed truth on this slice.
 gev,sigma,mu+xi,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
-gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
-gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Map for -1<xi<-1/2. At -1 see jump.md. Below -1 is incompatible. The Poisson law assumes exact maxima almost surely at each n ≥ 2.
+gev,sigma,mu+xi,xi=-1/2,law,coverage.csv,lean,,Fixed positive scale gives exact fits for every sample. Translated critical law from n ≥ 2.
+gev,sigma,mu+xi,xi<-1/2,law,jump.md,lean,,Exact fits exist. Poisson law above -1. At -1 contact and bound selection agree with high probability. Their limiting probability still needs the gain bounds. Below -1 is incompatible.
 gev,xi,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian for every held xi > -1/2, including xi >= 1."
 gev,xi,mu+sigma,xi=-1/2,law,coverage.csv,lean,,Assumes measurable exact maxima almost surely at each n ≥ 2.
 gev,xi,mu+sigma,xi<-1/2,law,coverage.csv,lean,,Unique fixed-shape fit almost surely from n = 2. Poisson root above -1 and certain contact at -1. Unbounded below -1.

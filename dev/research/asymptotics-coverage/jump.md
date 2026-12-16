@@ -12,11 +12,13 @@ selection of the exact global maximum.
 
 **Lean scope.** The [fixed-shape GEV fit and joint law](pointwise-tools.md#unit-negative-shape)
 and [joint GPD law at arbitrary width](pointwise-tools.md#joint-gpd-at-uniform-truth)
-are proved, including exact selection. For the three free-shape GEV fits,
-Lean gives joint laws for the maximum gap and Gaussian scores in
-$(a,\alpha)$, bounds on log increments and inverse gaps, and a conditional
-transfer to exact contact. The GEV profile comparisons below still need
-verification for the global maximizers.
+are proved, including exact selection. At the GEV lower bound every measurable
+exact fit is consistent under the stated holds. With location free,
+[endpoint balance](pointwise-tools.md#gev-with-scale-held) gives
+asymptotic agreement of the exact contact and shape selection events.
+With scale held the restricted score limit is proved and the half
+probability still depends on the two gain inequalities. The all-free
+and location-held laws also need their profile comparisons.
 
 ## A joint law for GEV and GPD
 

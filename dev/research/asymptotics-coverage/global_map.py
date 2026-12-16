@@ -108,9 +108,15 @@ def classify(x):
         if h == "sigma" and p.startswith("lambda=1 or 2"):
             return "law", "", "Only the compatible uniform radius. See qualifications.csv for the alias."
     if f == "gev" and p == "xi=-1/2":
+        if h == "sigma":
+            return "law", "", "Fixed positive scale gives exact fits for every sample. Translated critical law from n ≥ 2."
         return "law", "", "Assumes measurable exact maxima almost surely at each n ≥ 2."
     if f in {"gev", "gpd"} and p == "xi<-1/2":
         below = "Unbounded below -1." if "xi" not in free else "Below -1 is incompatible."
+        if f == "gev" and h == "sigma":
+            return "law", "jump.md", ("Exact fits exist. Poisson law above -1. At -1 contact "
+                                      "and bound selection agree with high probability. "
+                                      "Their limiting probability still needs the gain bounds. " + below)
         if f == "gev" and h == "xi":
             return "law", "", ("Unique fixed-shape fit almost surely from n = 2. "
                                "Poisson root above -1 and certain contact at -1. " + below)

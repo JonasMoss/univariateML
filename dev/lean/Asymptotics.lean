@@ -1080,6 +1080,11 @@ public import Asymptotics.Families.GEVNegativeFit
 public import Asymptotics.Families.GEVHeldAt
 public import Asymptotics.Families.GEVUnitShape
 public import Asymptotics.Families.GEVUnitScore
+public import Asymptotics.Families.GEVUnitFit
+public import Asymptotics.Families.GEVUnitContact
+public import Asymptotics.Families.GEVUnitDrift
+public import Asymptotics.Families.GEVUnitBalance
+public import Asymptotics.Families.GEVUnitProjection
 public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitGain
 public import Asymptotics.Families.GPDUnitWinner

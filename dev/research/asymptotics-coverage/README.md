@@ -56,6 +56,10 @@ The [four GPD transfers](pointwise-tools.md#gpd-at-and-above-the-uniform-boundar
 cover arbitrary widths and all maximizers at uniform truth.
 The [held negative GEV result](pointwise-tools.md#unit-negative-shape)
 supplies the exact fit and joint law through shape minus one.
+[Held GEV scale](pointwise-tools.md#gev-with-scale-held) gives exact
+fits for the fractional and critical laws. At minus one, contact and
+bound selection agree with high probability. The half probability
+still requires the gain comparisons.
 [Joint GPD fitting](pointwise-tools.md#joint-gpd-at-uniform-truth) now
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.

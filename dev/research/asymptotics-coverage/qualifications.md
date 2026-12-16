@@ -63,8 +63,9 @@ GEV endpoint problems, including both choices of held location or scale.
 The [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/gev/README.md#details)
 treats scale collapse, including the exceptional attained two-point
 case. For fixed $-1\le\xi<0$, [negative_fits_at](../../lean/Asymptotics/Families/GEVHeldAt.lean)
-now supplies almost sure attainment and uniqueness. The three free-shape
-restrictions still require a proof of attainment for each sample size. Eventual almost sure existence
+now supplies almost sure attainment and uniqueness. [Held scale](pointwise-tools.md#gev-with-scale-held)
+gives attainment on every sample. For the full and location-held
+fits, sample-by-sample attainment remains open. Eventual almost sure existence
 in the [asymptotic argument](gev.md) alone would be insufficient.
 
 ## Thirty-seven direct results
@@ -144,17 +145,20 @@ three [GEV](gev.md) and six
 [Tukey lambda](../evaluations/2026-12-13-tukey-regular.md). A bound
 theorem addresses only part of this work. Held shapes may lie beyond the
 free fitting range. The regular Tukey proofs currently require
-$-1<\lambda<0$. For [unit negative shape](jump.md), the joint score
-limits and the conditional contact theorem are proved. The outstanding
-step is to verify the profile inequalities for the three GEV fits and
-recover the specific coordinates for each hold.
+$-1<\lambda<0$. For [unit negative shape](jump.md)
+consistency holds under all three restrictions given exact fits.
+When location is free, contact and shape selection agree with high
+probability. With scale held the [two gain inequalities](pointwise-tools.md#gev-with-scale-held)
+remain. The full and location-held fits need their respective profile
+comparisons and recovery of any other regular coordinate.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`.
 It checks the audited keys against the live indirect references and
 locates the cited declarations in source. This is a source audit of the
-46 rows with 171 distinct citations. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
+46 rows with 183 distinct citations. The [GEV balance build](pointwise-tools.md#gev-with-scale-held)
+checks 14 targets including the seven changed modules. The [joint GPD build](pointwise-tools.md#joint-gpd-at-uniform-truth)
 checks the global fit and arbitrary-width joint law. The [unit negative shape build](pointwise-tools.md#unit-negative-shape)
 checks the fixed-shape law and the conditional transfer. The [one-bound build](pointwise-tools.md#one-active-bound)
 checks the five skew Student rows. The [moving-support build](pointwise-tools.md#one-bound-with-moving-support)

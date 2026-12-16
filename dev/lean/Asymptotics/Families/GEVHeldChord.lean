@@ -15,7 +15,8 @@ set_option linter.style.header false
 The exact global fit assumption starts at sample size two. When location
 and scale are free, even a fixed shape permits arbitrarily large density
 at a single observation. Measurable maximizing sequences on the stated
-sample sizes are hypotheses.
+sample sizes are hypotheses. The restricted information, cancellation
+and Gaussian projection lemmas include exponent one.
 -/
 
 public section
@@ -322,13 +323,17 @@ def heldChordTangent (v : ℝ) : Fin 2 → ℝ := ![v,1]
 noncomputable def heldChordInformation (a α v : ℝ) : ℝ :=
   heldChordTangent v ⬝ᵥ (information a α *ᵥ heldChordTangent v)
 
-theorem heldChordInformation_pos {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
+theorem heldChordInformation_pos_one_le {a α : ℝ} (ha : 0<a) (hα : 1 ≤ α) (v : ℝ) :
     0 < heldChordInformation a α v := by
   have hn : heldChordTangent v ≠ 0 := by
     intro h
     have he := congrFun h 1
     simpa [heldChordTangent] using he
-  simpa [heldChordInformation] using (nuisance_score_moments ha hα).posDef.dotProduct_mulVec_pos hn
+  simpa [heldChordInformation] using (nuisance_score_moments_one_le ha hα).posDef.dotProduct_mulVec_pos hn
+
+theorem heldChordInformation_pos {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
+    0 < heldChordInformation a α v :=
+  heldChordInformation_pos_one_le ha hα.le v
 
 /-- Scalar information projection of the unrestricted inverse-score oracle
 onto the indicated held-coordinate tangent. -/
@@ -341,14 +346,19 @@ theorem heldChordInfluence_continuous (a α v : ℝ) :
   unfold heldChordInfluence
   fun_prop
 
-theorem heldChordInfluence_cancel {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) (z : Nuisance) :
+theorem heldChordInfluence_cancel_one_le {a α : ℝ} (ha : 0<a) (hα : 1 ≤ α) (v : ℝ) (z : Nuisance) :
     heldChordInfluence a α v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information a α)⁻¹ z) =
       (v*z 0+z 1)/heldChordInformation a α v := by
   unfold heldChordInfluence
-  have hi := (nuisance_score_moments ha hα).posDef.isUnit
+  have hi := (nuisance_score_moments_one_le ha hα).posDef.isUnit
   rw [← mul_apply_eq_comp,← map_mul,
     Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hi),map_one]
   rfl
+
+theorem heldChordInfluence_cancel {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) (z : Nuisance) :
+    heldChordInfluence a α v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information a α)⁻¹ z) =
+      (v*z 0+z 1)/heldChordInformation a α v :=
+  heldChordInfluence_cancel_one_le ha hα.le v z
 
 /-- Joint limit for the exact mixed score experiment with the scalar
 restricted nuisance information projection. The endpoint coordinate is
@@ -490,7 +500,7 @@ theorem heldChord_critical_score_joint {a : ℝ} (ha : 0<a)
 
 /-- The projected nuisance limit has scalar variance exactly the inverse
 of restricted information. -/
-theorem heldChordInfluence_law {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
+theorem heldChordInfluence_law_one_le {a α : ℝ} (ha : 0<a) (hα : 1 ≤ α) (v : ℝ) :
     (multivariateGaussian 0 (information a α)⁻¹).map (heldChordInfluence a α v) =
       gaussianReal 0 (1/heldChordInformation a α v).toNNReal := by
   let I := information a α
@@ -500,8 +510,8 @@ theorem heldChordInfluence_law {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
   let w : Nuisance := J⁻¹ • op I t
   let L := innerSL ℝ w
   let Q := multivariateGaussian (0:Nuisance) I⁻¹
-  have hI := (nuisance_score_moments ha hα).posDef
-  have hJ : 0<J := heldChordInformation_pos ha hα v
+  have hI := (nuisance_score_moments_one_le ha hα).posDef
+  have hJ : 0<J := heldChordInformation_pos_one_le ha hα v
   have heJ : ⟪t,op I t⟫=J := by
     rw [Matrix.inner_toEuclideanCLM]
     rfl
@@ -535,6 +545,11 @@ theorem heldChordInfluence_law {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
       information_inner_comm hI.isHermitian,heJ]
     field_simp [hJ.ne']
   rw [hvar]
+
+theorem heldChordInfluence_law {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) :
+    (multivariateGaussian 0 (information a α)⁻¹).map (heldChordInfluence a α v) =
+      gaussianReal 0 (1/heldChordInformation a α v).toNNReal :=
+  heldChordInfluence_law_one_le ha hα.le v
 
 
 def heldLocationDomain (a : ℝ) : Set Param := {p | p∈fitDomain ∧ p.1 = -a}

@@ -68,12 +68,18 @@ is proved for the global fit at every positive width. The common argument
 now gives the exact decision and clearance jointly with both reported
 coefficients. The measurable selection also covers fractional truths.
 
-**Next step.** Tackle GEV with scale held first. At fixed endpoint the
-only free coordinate is the exponent and $a=\alpha\sigma$. Reuse the
-singular log bound and the trial above the maximum. Control the smooth
-endpoint drift and expand in the restricted direction. Repeat with
-location held, then profile the remaining scale for the all-free fit.
-Separately, check attainment from sample size two for the fractional laws.
+**GEV with scale held, 16 December.** [Exact fits and endpoint balance](../research/asymptotics-coverage/pointwise-tools.md#gev-with-scale-held)
+supply attainment for both the fractional and critical laws. At $-1$
+the contact and selection events agree with high probability, including
+for the full fit given exact maximizers. The held-scale Gaussian score
+is identified. Keep the row open until the two gain bounds are proved.
+
+**Next step.** Prove `GEV.UnitScale.GainBounds` for scale held.
+Expand the fixed-endpoint log likelihood along $a=\alpha\sigma$,
+then integrate the smooth endpoint drift using `uniform_drift`.
+Use the existing singular log bound and positive-clearance trial.
+Apply `limit_of_gain` to obtain the joint estimator law. Then address
+held location and the full fit, including attainment from sample size two.
 
 ## What the counts say
 
