@@ -354,6 +354,10 @@ assertions, including for free skew.
 
 ## Refinement for held mean and free skew
 
+The [partial Lean results](../asymptotics-coverage/written.md#free-skew-sged-at-uniform-truth)
+cover the adjusted chart, deterministic comparisons and the derivative
+of the opposite power sum under stated conditions.
+
 Here is a separate distinction between a half-GED selected **exactly**
 and an interior optimum converging to that face. In this section
 write $Z=Z_L=Z_R$. A left hard side means $w=0$, i.e. a right

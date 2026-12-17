@@ -223,6 +223,76 @@ ordinary finite family. Cross-branch ties have probability tending to zero.
 [A strict finite win has positive limiting probability](../../lean/Asymptotics/Families/GedLocalPositive.lean).
 The proof that $p>0$ remains [written](../evaluations/2026-12-13-ged-uniform.md).
 
+### Free-skew SGED at uniform truth
+
+**All parameters free.** The [closed chart](../../lean/Asymptotics/Families/SgedFreeChart.lean)
+retains the outward displacements and the skew fraction $w$ even when
+the total temperature $t=n/\nu$ vanishes. The quantities identified
+in the limit are the two temperatures $p=wt$ and $q=(1-w)t$. A zero
+temperature on one side imposes a support constraint there.
+
+* [Contact](../../lean/Asymptotics/Families/SgedFreeEdge.lean) follows
+  from Bernoulli's inequality at the first mark. Keeping the slack at
+  each first mark gives a feasible [recovery sequence](../../lean/Asymptotics/Families/SgedFreeArgmax.lean).
+  Every converging sequence of sample maximizers on a good coupled path
+  maximizes the limiting objective, and its values converge.
+* [Separation](../../lean/Asymptotics/Families/SgedFreeProduct.lean)
+  reduces this optimization to two scalar Poisson profiles. Each
+  temperature determines its optimal displacement uniquely.
+* For every finite fit at least as good as the fitted uniform,
+  [$t\ge e^{1-\gamma}$](../../lean/Asymptotics/Families/SgedFreeCutoff.lean)
+  once both extremes are available and the range is positive. This
+  includes the half-GED faces. For a single vanishing side, the
+  [stationarity equations](../../lean/Asymptotics/Families/SgedFreeStationary.lean)
+  and [power-sum inequality](../../lean/Asymptotics/Families/SgedFreeGap.lean)
+  give $q^2\le p J_R(\nu/2)^2$ for interior optima with $\nu>2$.
+  When $q$ has a positive limit the opposite sum stays bounded by
+  [doubling the temperature](../../lean/Asymptotics/Families/SgedFreeDecision.lean).
+  Thus $p\to0$ forces $p=0$ eventually, and likewise after reflection.
+* [Compact-window selection](../../lean/Asymptotics/Families/SgedFreeSelection.lean)
+  includes both hard-side indicators, the displacements, the two
+  temperatures, the likelihood and the [reported moments](../../lean/Asymptotics/Families/SgedFreeMoments.lean).
+  [Transfer in probability](../../lean/Asymptotics/Families/SgedFreeTransfer.lean)
+  shares a [localization argument](../../lean/Asymptotics/Basic/CompactSelection.lean)
+  with fixed skew. It requires measurable reports, tight successful
+  fits and identified scalar winners on the marked coupling.
+
+To finish the [iid law](../evaluations/2026-12-13-sged-uniform.md), connect
+the thinned marked race to the independent scalar races, including
+measurability and almost sure uniqueness. Transfer localization to the
+closed chart including half faces and couple a measurable global fit to
+the race, preserving arbitrary choices among ties.
+
+**Mean held.** The [adjusted endpoint chart](../../lean/Asymptotics/Families/SgedFreeMomentsChart.lean)
+preserves the hold exactly. The limiting constraint is
+$D_L-\gamma p=D_R-\gamma q$. In particular the all-free product argument
+no longer applies. Lean now has the [binding and slack comparisons](../../lean/Asymptotics/Families/SgedFreeHeld.lean)
+under derivative bounds, and the [scaled derivative limit](../../lean/Asymptotics/Families/SgedFreeHeldPower.lean)
+for the unweighted opposite-side sum under mark convergence and tail
+bounds. The full derivative in [equation (9)](../evaluations/2026-12-13-ged-uniform.md#refinement-for-held-mean-and-free-skew),
+the null events, the double-hard refinement and the global transfer
+remain separate obligations.
+
+### GB2 and Feller–Pareto at lognormal truth
+
+The [quadratic experiment](../../lean/Asymptotics/Families/GB2NormalQuadratic.lean)
+has signed skew $x$ and nonnegative height $h$. Projecting to the face
+at fixed adjusted scale takes $(u,v,x,h)$ to $(u,v+h/2,x,0)$.
+[Completing squares](../../lean/Asymptotics/Families/GB2NormalQuadraticFit.lean)
+controls the error in all four coordinates. A [directional derivative
+bound](../../lean/Asymptotics/Families/GB2NormalQuadraticSlope.lean)
+controls the additional error in the face comparison proportionally to
+$h$, even for very small positive heights.
+
+For the [Gaussian score experiment](../../lean/Asymptotics/Families/GB2NormalScore.lean)
+the interior wins with probability $1/2$, each log gamma orientation
+with probability $1/4$, and the lognormal with probability zero.
+[Likelihood transfer](../../lean/Asymptotics/Families/GB2NormalScoreTransfer.lean)
+gives the joint fit, gains and exact decisions assuming the comparison
+and baseline errors become arbitrarily small with high probability.
+Both rows remain written until the [likelihood analysis](../evaluations/2026-12-13-gb2-normal.md)
+supplies localization and these errors for the physical fits.
+
 ### EMG at translated exponential truth
 
 [Rate profiling](../../lean/Asymptotics/Families/LeftEMGEdgeRecovery.lean),
@@ -579,6 +649,21 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The free-skew and lognormal comparison build covered 21 changed modules.
+The audit of all 272 theorem declarations found only `propext`,
+`Classical.choice` and `Quot.sound`. The second command checks downstream
+fixed-skew results after sharing the compact-window transfer.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.CompactSelection \
+  Asymptotics.Families.GB2Normal{Quadratic,QuadraticFit,QuadraticSlope,Score,ScoreTransfer} \
+  Asymptotics.Families.GedMovingSelection \
+  Asymptotics.Families.SgedFree{Argmax,Chart,Cutoff,Decision,Edge,Gap,Held,HeldPower} \
+  Asymptotics.Families.SgedFree{Moments,MomentsChart,Product,Selection,Stationary,Transfer}
+python3 dev/tools/cloud-lean-check.py Asymptotics.Families.{GedAffineLaw,GedPhysicalSymmetric,GedTransferPreference}
+```
 
 The joint estimator laws for the normal and uniform faces passed the
 following 38-module build. The audit of all 438 theorem declarations

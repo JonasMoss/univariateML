@@ -195,12 +195,15 @@ the fixed-skew optimizer transfers to iid samples on every finite
 interval, covering three more rows. The [proof map](../research/asymptotics-coverage/written.md)
 records what remains written beyond these six estimator laws.
 
-**Next choices.** For SGED with free skew, start with the all-free fit
-and allow a different temperature at each endpoint. A finite-shape
-half-GED can win exactly with mean held, so keep that decision separate.
-For GB2 and Feller–Pareto at lognormal truth, check whether the common
-normal comparison can handle both orientations after accounting for
-the additional nuisance shape.
+**Free skew and lognormal comparisons, 17 December.** The
+[all-free SGED transfer](../research/asymptotics-coverage/written.md#free-skew-sged-at-uniform-truth)
+now gives the joint report and both exact decisions on tight windows
+with identified scalar winners. Next identify the thinned races with
+the independent scalar Poisson laws and transfer the closed fits to iid
+samples. With mean held, complete the derivative bounds and null-event
+argument separately. The [GB2 quadratic comparison](../research/asymptotics-coverage/written.md#gb2-and-fellerpareto-at-lognormal-truth)
+now handles both orientations. The main remaining work is to prove
+localization and likelihood error bounds for both physical families.
 
 The 43 written laws include 12 NIG, 11 Tukey and 2 SGED rows.
 For regular Tukey lambda, separate

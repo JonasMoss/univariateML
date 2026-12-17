@@ -2,7 +2,10 @@
 
 Written proof, 13 December 2026. This completes the all-free transfer
 left open in the [rate report](2026-12-06-asymp-rate2-report.md#all-free).
-The transfer and face selection below have not been formalized in Lean.
+The [Lean results of 17 December](../asymptotics-coverage/written.md#free-skew-sged-at-uniform-truth)
+prove the pathwise optimization and exact face decisions, with a
+conditional transfer in probability. Identifying the two scalar races,
+localizing the closed fits and transferring to iid estimators remain open in Lean.
 
 **Result.** Two independent Poisson optimizations give the joint limit
 of the closed fit. They also determine which of four components wins

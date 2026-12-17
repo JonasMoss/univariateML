@@ -4,7 +4,7 @@ public import Asymptotics.Families.GedMovingGain
 public import Asymptotics.Families.GedWinnerWindow
 public import Asymptotics.Families.BhattCover
 public import Asymptotics.Basic.SmoothingWinner
-public import Asymptotics.Basic.Empirical
+public import Asymptotics.Basic.CompactSelection
 
 set_option linter.style.header false
 
@@ -223,16 +223,6 @@ theorem in_measure (held : Bool) (hr : r ∈ Ioo (0 : ℝ) 1)
     TendstoInMeasure P (fun n ω ↦ summary r held (W ω) n (z n ω)) atTop
       (fun ω ↦ outcome r held (W ω)
         (GedWinner.winner (fraction r) held (fraction_pos hr) (W ω))) := by
-  rw [tendstoInMeasure_iff_dist]
-  intro ε hε
-  refine tendsto_order.mpr ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le bot_le, ?_⟩
-  intro η hη
-  obtain ⟨δ,hδ,hlt⟩ := exists_between hη
-  obtain ⟨K,hk,hsub,hk'⟩ := ht δ hδ
-  let bad (n : ℕ) := {ω | ¬ (z n ω ∈ insert 0 K ∧
-    z n ω ∈ insert 0 (finite r held (W ω) n) ∧
-    IsMaxOn (score r held (W ω) n) (insert 0 (finite r held (W ω) n)) (z n ω))}
-  let Y (n : ℕ) (ω : Ω) := summary r held (W ω) n (z n ω)
   let Z (ω : Ω) := outcome r held (W ω) (GedWinner.winner (fraction r) held (fraction_pos hr) (W ω))
   have hZ : Measurable Z := by
     have hw := (GedWinner.measurable_winner (fraction r) held (fraction_pos hr)).comp hW.measurable
@@ -243,31 +233,18 @@ theorem in_measure (held : Bool) (hr : r ∈ Ioo (0 : ℝ) 1)
       measurable_const measurable_const).prodMk
       ((((hl.add hw.fst.fst).sub (hr'.add hw.fst.snd)).div_const 2).prodMk
         (((hl.add hw.fst.fst).add (hr'.add hw.fst.snd)).neg.div_const (sqrt 12))))
-  let G (n : ℕ) := toMeasurable P (bad n) ∪ {ω | dist (Y n ω) (Z ω) < ε}
-  have hm (n : ℕ) : MeasurableSet (G n) :=
-    (measurableSet_toMeasurable _ _).union (measurableSet_lt ((hY n).dist hZ) measurable_const)
-  have he : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ G n := by
-    filter_upwards [hW.quasiMeasurePreserving.ae (selection held hr)] with ω hω
-    by_contra h
-    obtain ⟨u,hu,hb⟩ := extraction_of_frequently_atTop (not_eventually.mp h)
-    have hs (j : ℕ) : ω ∉ bad (u j) :=
-      fun h' ↦ hb j (Or.inl (subset_toMeasurable _ _ h'))
-    simp only [bad, mem_ofPred_eq, not_not] at hs
-    have hc := hω u hu.tendsto_atTop (fun j ↦ z (u j) ω)
-      ⟨K,hk,hsub,Eventually.of_forall fun j ↦ (hs j).1⟩ (Eventually.of_forall fun j ↦ (hs j).2)
-    obtain ⟨j,hj⟩ := (Metric.tendsto_nhds.mp hc ε hε).exists
-    exact hb j (Or.inr hj)
-  have hlim := (tendsto_measure_compl_of_ae_eventually hm he).add_const δ
-  rw [zero_add] at hlim
-  filter_upwards [hlim.eventually (gt_mem_nhds hlt), hk'] with n hn hn'
-  have hbound := measure_union_le (μ := P) (G n)ᶜ (toMeasurable P (bad n))
-  rw [measure_toMeasurable] at hbound
-  refine lt_of_le_of_lt (le_trans (measure_mono ?_) hbound)
-    ((add_le_add le_rfl hn'.le).trans_lt hn)
-  intro ω hω
-  by_cases hb : ω ∈ toMeasurable P (bad n)
-  · exact Or.inr hb
-  · change ε ≤ dist (Y n ω) (Z ω) at hω
-    exact Or.inl fun h ↦ not_lt_of_ge hω (h.resolve_left hb)
+  apply CompactSelection.in_measure (z := z) (window := insert 0) (S := smooth held)
+    (D := fun n ω ↦ z n ω ∈ insert 0 (finite r held (W ω) n) ∧
+      IsMaxOn (score r held (W ω) n) (insert 0 (finite r held (W ω) n)) (z n ω)) hY hZ ht
+  filter_upwards [hW.quasiMeasurePreserving.ae (selection held hr)] with ω hω
+  intro K hk hsub U hU
+  by_contra h
+  obtain ⟨u,hu,hb⟩ := extraction_of_frequently_atTop (not_eventually.mp h)
+  push Not at hb
+  have hc := hω u hu.tendsto_atTop (fun j ↦ z (u j) ω)
+    ⟨K,hk,hsub,Eventually.of_forall fun j ↦ (hb j).1⟩
+    (Eventually.of_forall fun j ↦ (hb j).2.1)
+  obtain ⟨j,hj⟩ := (hc.eventually hU).exists
+  exact (hb j).2.2 hj
 
 end Asymptotics.GedMovingSelection
