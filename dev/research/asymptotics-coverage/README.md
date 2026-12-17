@@ -74,12 +74,13 @@ The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
 complete the audit. The [four double Pareto laws](written.md#double-pareto)
 now have a joint Lean proof for both orientations and rate choices.
 The [translated exponential EMG law](written.md#emg-at-translated-exponential-truth),
-[both skew-normal orientations](written.md#skew-normal-at-half-normal-truth)
+[both skew-normal orientations](written.md#skew-normal-at-half-normal-truth),
+[four skew-t half laws](written.md#skew-t-at-half-t-and-half-normal-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **782** now point directly
-to Lean-labelled evidence and **60** have written evidence. The
-[remaining proof routes](written.md) group those 60 rows by shared mathematics. See the
+Among the 842 law rows, **786** now point directly
+to Lean-labelled evidence and **56** have written evidence. The
+[remaining proof routes](written.md) group those 56 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -145,10 +146,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 867 |
+| lean | 871 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 60 |
+| written | 56 |
 | written-local | 34 |
 | none | 0 |
 
@@ -306,9 +307,11 @@ truth with both moments held, the global fit is unique with probability
 tending to one. It selects the shape bound, the sample minimum and
 a positive narrow width. The [second-order theorem](written.md#half-laplace-selection)
 gives the squared first arrival as the limit of the gain multiplied by $n$.
-The [skew-t proof](../evaluations/2026-12-13-st-half.md)
-covers four more rows at translated and reflected half-t and
-half-normal truths. The [skew-normal limit](../evaluations/2026-12-14-st-global.md)
+The [skew-t estimator laws](written.md#skew-t-at-half-t-and-half-normal-truth)
+cover four more rows at translated and reflected half-t and
+half-normal truths. At either inverse-df endpoint the fitted df
+selects that endpoint with limiting probability one half, independently
+of the limiting hard-slant decision. The [skew-normal limit](../evaluations/2026-12-14-st-global.md)
 also covers the [symmetric point](../evaluations/2026-12-14-st-normal.md).
 
 For all-free GB2 and Feller–Pareto with only the minimum held, the

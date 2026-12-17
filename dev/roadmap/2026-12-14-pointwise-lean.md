@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 782 now point directly to
-Lean-labelled evidence and 60 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 786 now point directly to
+Lean-labelled evidence and 56 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 60 rows into 18 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 56 rows into 18 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -82,12 +82,13 @@ maximizing reports, including the hard decision. Both [skew-normal orientations]
 now use that same Gaussian smoothing experiment. A measurable choice
 favoring finite slants in ties gives the limiting probability of ordinary
 attainment. For the [four skew-t rows](../research/asymptotics-coverage/written.md#skew-t-at-half-t-and-half-normal-truth)
-Lean now checks the join, smoothing width, hard selection, gain over
-the optimized hard fit and independent nuisance score. The remaining
-step is to transfer the hard estimator projection using vanishing
-regret, then prove exact df decisions at the bounds. Preserve
-the separate written problems of half-t likelihood gains and projection
-under misspecification below the Cauchy bound.
+Lean now checks the joint estimator law and both exact decisions.
+A midpoint comparison transfers the nuisance projection using vanishing
+hard likelihood regret. A separate bound proportional to the inverse-df
+displacement proves exact selection. The remaining two smoothing rows
+are Bhattacharjee at uniform truth. Keep the fixed-truth skew-t
+likelihood ratio, half-t likelihood gains and projection under
+misspecification below the Cauchy bound as separate written problems.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
@@ -171,7 +172,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 60 written laws include 12 NIG, 11 Tukey and 4
+**Next choices.** The 56 written laws include 12 NIG, 11 Tukey and 4
 SGED rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

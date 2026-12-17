@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 782 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 60 have written evidence.
+Of 842 global law rows, 786 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 56 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -19,7 +19,7 @@ rows with [shape held](#global-fit-with-shape-held), three with
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 
-The six remaining smoothing rows concern selection between a hard support
+The two remaining smoothing rows concern selection between a hard support
 and a smooth fit. Their penalties can involve infinitely many
 marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
 
@@ -34,7 +34,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 6 | Skew-t (4) and Bhattacharjee (2). Finish nuisance projection and exact df selection for skew-t. Adapt Gaussian smoothing to two edges for Bhattacharjee. |
+| `smoothing` | 2 | Bhattacharjee at uniform truth. Adapt Gaussian smoothing to two edges with the center free or held. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
@@ -62,8 +62,8 @@ control of an infinite tail of marks.
 ## Smoothing, minima and knots in Lean
 
 Four double Pareto rows, three half-t rows, the translated exponential
-EMG row and both skew-normal orientations now have Lean evidence.
-Six smoothing rows remain.
+EMG row, both skew-normal orientations and four skew-t half laws now
+have Lean evidence. Two smoothing rows remain.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -243,10 +243,54 @@ Three steps let the proof handle fitted degrees of freedom.
 exist almost surely for every $n\ge3$. At **finite** true df, the
 [ordinary finite MLE exists](../../lean/Asymptotics/Families/SkewTHalfFinite.lean)
 with limiting probability $\Pr(T>0)$, including at $\nu_0=1$.
-The four rows retain written status. The [full formula](../evaluations/2026-12-13-st-half.md#joint-limit-and-face-probabilities)
-also needs the fitted nuisance estimates, their exact df boundary
-decisions and the comparison with the fixed truth. In particular, the
-finite-fit probability at half-normal truth still needs the df decision.
+
+**The two nuisance estimates.** Let $I$ be the covariance of $G$.
+In [standardized coordinates](../../lean/Asymptotics/Families/SkewTHalfChart.lean),
+let $V$ maximize $G^T v-v^T I v/2$. The shape component is unrestricted
+in the interior, nonnegative at $\kappa_0=0$ and nonpositive at
+$\kappa_0=1$. The [joint estimator theorem](../../lean/Asymptotics/Families/SkewTHalfProjected.lean)
+adds the two coordinates
+
+$$
+\sqrt n\left(\log(\hat\omega/\omega_0),\hat\kappa-\kappa_0\right)
+\Rightarrow V.
+$$
+
+The [physical version](../../lean/Asymptotics/Families/SkewTHalfPhysical.lean)
+also gives $n\hat h\Rightarrow D/c$ and
+$n/(s\hat\alpha)\Rightarrow T\sqrt{1+\kappa_0}/(c\omega_0)$.
+
+The fitted pair maximizes a likelihood with a smoothing term. To compare
+it to the hard fit, take a trial [halfway towards the projected score](../../lean/Asymptotics/Families/SkewTHalfMidpoint.lean)
+in the log-scale and inverse-df chart. Along that segment the leading
+directional score retains at least half the quadratic curvature. If the
+root-$n$ error from the projection stayed away from zero, this trial would
+give a nonvanishing improvement in the hard likelihood. That contradicts
+the regret bound. [Tightness and a uniform gradient expansion](../../lean/Asymptotics/Families/SkewTHalfApprox.lean)
+make the argument apply to any measurable global choice.
+
+**Exact selection needs more.** Even an arbitrarily small nonzero
+displacement can change which model is reported. Keep the winning
+displacement and width fixed while moving $\hat\kappa$ to $\kappa_0$.
+The [loss from changing the smoothing term](../../lean/Asymptotics/Families/SkewTHalfPenaltyLip.lean)
+is at most $O_P(1)|\hat\kappa-\kappa_0|$ on the smooth branch. The proof
+bounds the contribution of distant mark $i$ by a constant times $i^{-3/2}$
+per unit change in inverse df.
+On a hard branch the smoothing loss is zero. Consequently the
+[possible improvement in the hard likelihood](../../lean/Asymptotics/Families/SkewTHalfPinLaw.lean)
+divided by $\sqrt n|\hat\kappa-\kappa_0|$ tends to zero in probability,
+using zero at exact equality.
+
+Away from a vanishing score margin the [efficient score decides contact](../../lean/Asymptotics/Families/SkewTHalfDecision.lean).
+The [joint selection theorem](../../lean/Asymptotics/Families/SkewTHalfSelected.lean)
+appends the exact inverse-df indicator at either endpoint. Its limiting
+probability is $1/2$, independently of the edge decision. In particular
+at half-normal truth the [ordinary finite MLE probability](../../lean/Asymptotics/Families/SkewTHalfNormalFinite.lean)
+tends to $(1-p_H)/2$, where $p_H$ is the same hard probability as for
+skew-normal. This accounts for ties by using a measurable rule that
+prefers finite fits. The likelihood ratio against the fixed truth and
+high-probability uniqueness of the sample optimizer remain in the
+[written analysis](../evaluations/2026-12-13-st-half.md#joint-limit-and-face-probabilities).
 
 ### Combining spacing decisions with regular scores
 
@@ -334,7 +378,20 @@ probabilities at all later ranks.
 
 ### Checks for these three routes
 
-The skew-t build checked 32 changed modules and rechecked the skew-normal
+The skew-t projection and exact selection build checked the 25 modules
+below. All 243 theorem declarations used only `propext`, `Classical.choice`
+and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.MidpointRegret \
+  Asymptotics.Families.SkewTHalf{Approx,ArgLip,BulkLip,Center,Chart,CompactLip,Cone} \
+  Asymptotics.Families.SkewTHalf{Decision,DecisionBound,DensityLip,Gradient,Midpoint,NormalFinite} \
+  Asymptotics.Families.SkewTHalf{Objective,PenaltyLip,Physical,Pin,PinLaw,Projected,Proxy} \
+  Asymptotics.Families.SkewTHalf{Segment,Selected,Sign,TailLip}
+```
+
+The earlier skew-t edge build checked 32 changed modules and rechecked the skew-normal
 and EMG results below. The audit of all 418 theorem declarations in the
 32 modules found only `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -1357,12 +1414,10 @@ Three comparisons distinguish the endpoint from all other trials.
 
 ### Next proof
 
-For the [four skew-t rows](#skew-t-at-half-t-and-half-normal-truth),
-use vanishing hard regret and local curvature to compare the fitted
-log scale and inverse df with the hard estimators at root-$n$ scale.
-Exact df selection at either bound needs separate control of the
-one-sided likelihood derivative. For the other two [smoothing rows](../evaluations/2026-12-13-smoothing.md),
-the corresponding problem has two edges.
+For the two [Bhattacharjee smoothing rows](../evaluations/2026-12-13-smoothing.md),
+localize both ends of the uniform support and control their common
+smoothing width. Compare the exact hard fit with positive widths for
+both the held and the free center.
 
 ## Verification
 
