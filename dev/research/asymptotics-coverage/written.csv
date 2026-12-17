@@ -45,8 +45,6 @@ emg,all free,lambda+mu+sigma,norm [atlas limit 1],smooth-face,../evaluations/202
 fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
 gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip
-bhatt,all free,a+mu+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
-bhatt,mu,a+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction
 nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaTwoEdgeInteraction

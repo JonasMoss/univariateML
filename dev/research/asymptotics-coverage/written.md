@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 786 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 56 have written evidence.
+Of 842 global law rows, 788 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 54 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -19,9 +19,9 @@ rows with [shape held](#global-fit-with-shape-held), three with
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 
-The two remaining smoothing rows concern selection between a hard support
-and a smooth fit. Their penalties can involve infinitely many
-marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
+Both [Bhattacharjee fits at uniform truth](#bhattacharjee-at-uniform-truth)
+now have Lean laws for the estimates, gains and exact decisions. All
+rows assigned to Gaussian endpoint smoothing have Lean evidence.
 
 ## Where to start
 
@@ -34,7 +34,6 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 2 | Bhattacharjee at uniform truth. Adapt Gaussian smoothing to two edges with the center free or held. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
@@ -62,8 +61,8 @@ control of an infinite tail of marks.
 ## Smoothing, minima and knots in Lean
 
 Four double Pareto rows, three half-t rows, the translated exponential
-EMG row, both skew-normal orientations and four skew-t half laws now
-have Lean evidence. Two smoothing rows remain.
+EMG row, both skew-normal orientations, four skew-t half laws and both
+Bhattacharjee fits at uniform truth now have Lean evidence.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -292,6 +291,49 @@ prefers finite fits. The likelihood ratio against the fixed truth and
 high-probability uniqueness of the sample optimizer remain in the
 [written analysis](../evaluations/2026-12-13-st-half.md#joint-limit-and-face-probabilities).
 
+### Bhattacharjee at uniform truth
+
+Suppose $X$ is uniform on $[m-a,m+a]$. Fit a uniform interval convolved
+with Gaussian noise. The half-width and noise scale are free. The centre
+can be free or held at $m$. In either case the hard candidate is the
+shortest admissible interval covering every observation.
+
+The [joint law](../../lean/Asymptotics/Families/BhattUniformLaw.lean)
+applies to any measurable choice that maximizes the closed likelihood
+with probability tending to one. [Such choices exist](../../lean/Asymptotics/Families/BhattRule.lean)
+almost surely for each sample size of at least two. Write $D_L,D_R$ for
+the winning inward endpoint shifts from truth and $T$ for its noise
+width in units of $2a/n$. Then
+
+$$
+\frac{n}{2a}(\hat m-m,\hat a-a,\hat\sigma)
+\Rightarrow ((D_L-D_R)/2,-(D_L+D_R)/2,T).
+$$
+
+The same theorem reports the log gains over the best cover and over
+truth, jointly with the indicator of exactly zero noise.
+
+* The [marked race](../../lean/Asymptotics/Families/BhattRace.lean)
+  sorts observations by depth from their nearer endpoint. The limits
+  are half the successive sums of independent unit exponentials, marked
+  by independent fair signs. A [conditional coupling](../../lean/Asymptotics/Families/BhattCoupling.lean)
+  preserves choices even if the rule depends on sample order.
+* [Entry](../../lean/Asymptotics/Families/BhattEntry.lean) holds eventually
+  almost surely for every global maximizer. It uses compact confinement
+  and a strict [square-root affinity bound](../../lean/Asymptotics/Families/BhattExclusion.lean)
+  for narrower intervals. Inside the chart, pairing equal ranks from
+  opposite edges and applying convexity gives a [common compact window](../../lean/Asymptotics/Families/BhattWindow.lean)
+  for competitive smooth trials. The limiting winner is [almost surely unique](../../lean/Asymptotics/Families/BhattWinner.lean).
+* With the centre held, doubling the common displacement from the hard
+  fit and the width gives the one-edge EMG coordinates with exactly
+  the same gain. With free centre, separate displacements must use
+  **one common width**. [Issue #87](https://github.com/JonasMoss/univariateML/issues/87)
+  tracks evaluation of the hard probabilities.
+* [Two selectors with opposite tie preferences](../../lean/Asymptotics/Families/BhattUniformFinite.lean)
+  give limiting probabilities $p$ for existence of a hard maximizer,
+  $1-p$ for existence of an ordinary MLE and zero for their overlap,
+  where $p$ is the hard probability for the chosen mask.
+
 ### Combining spacing decisions with regular scores
 
 [`joint_sum`](../../lean/Asymptotics/Basic/IIDMixingSum.lean)
@@ -377,6 +419,22 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for these three routes
+
+The Bhattacharjee build checked 28 family modules and the extraction
+of [binary decision convergence](../../lean/Asymptotics/Basic/BinaryDecision.lean)
+from `SkewTHalfIndependence`. All 352 theorem declarations in those 30
+modules used only `propext`, `Classical.choice` and `Quot.sound`.
+The build also rechecked the two downstream skew-t results.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.BinaryDecision \
+  Asymptotics.Families.Bhatt{Agreement,Attainment,Blocks,Chart,Closed,Coupling,Cover,Depth} \
+  Asymptotics.Families.Bhatt{Entry,Exclusion,Experiment,Interior,Inverse,Localization,Mass} \
+  Asymptotics.Families.Bhatt{Moving,Preference,Race,Rule,Selector,Signs,Spread} \
+  Asymptotics.Families.Bhatt{UniformFinite,UniformLaw,Unique,Win,Window,Winner} \
+  Asymptotics.Families.SkewTHalf{Independence,Selected,NormalFinite}
+```
 
 The skew-t projection and exact selection build checked the 25 modules
 below. All 243 theorem declarations used only `propext`, `Classical.choice`
@@ -1411,13 +1469,6 @@ Three comparisons distinguish the endpoint from all other trials.
    [selection proof](../../lean/Asymptotics/Families/EdgeBothLapSelect.lean)
    cover every global optimizer at a fixed truth. No uniformity over
    moving truths is asserted.
-
-### Next proof
-
-For the two [Bhattacharjee smoothing rows](../evaluations/2026-12-13-smoothing.md),
-localize both ends of the uniform support and control their common
-smoothing width. Compare the exact hard fit with positive widths for
-both the held and the free center.
 
 ## Verification
 

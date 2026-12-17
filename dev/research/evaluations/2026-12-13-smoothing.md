@@ -24,7 +24,10 @@ tending to one. It uses the displacement relative to the sample minimum,
 so its limiting location adds the first depth to the winning displacement
 in (7). Both [skew-normal orientations](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
 now use the same Lean definitions of the winning displacement, width and
-gain. The Bhattacharjee applications remain written proofs.
+gain. The [Bhattacharjee theorem](../../lean/Asymptotics/Families/BhattUniformLaw.lean)
+gives (9), both gains and the decision for each mask. The
+[ordinary attainment theorem](../../lean/Asymptotics/Families/BhattUniformFinite.lean)
+also controls ties.
 
 ## A common criterion
 
@@ -387,6 +390,15 @@ the smaller CDF. Summing gives $o(t)$ even for slowly shrinking
 physical width. The linear depth bound ensures compact convergence
 of the two Gaussian sums. Together with consistency this verifies
 (4) with $r_L=r_R=1$.
+
+The Lean proof uses an equivalent [marked spacing construction](../../lean/Asymptotics/Families/BhattRace.lean).
+It ranks observations by distance from the nearer endpoint. Each rank
+carries an independent fair sign. [Pairing the two sides](../../lean/Asymptotics/Families/BhattWindow.lean)
+bounds both shifts and the common width using just the nearer-end
+penalties. The [far-end error](../../lean/Asymptotics/Families/BhattMass.lean)
+therefore only needs to vanish on compact windows of positive widths.
+The formal law uses the marked arrivals directly. The independent
+Poisson and chi-square descriptions below are written identifications.
 
 For either mask the reported law, jointly with (4), is
 $$

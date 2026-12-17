@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
@@ -1133,6 +1134,34 @@ public import Asymptotics.Families.BhattHeldNormalWidth
 public import Asymptotics.Families.BhattHeldScaleNormalJoint
 public import Asymptotics.Families.BhattNormalContrast
 public import Asymptotics.Families.BhattNormalLogTaylor
+public import Asymptotics.Families.BhattAgreement
+public import Asymptotics.Families.BhattAttainment
+public import Asymptotics.Families.BhattBlocks
+public import Asymptotics.Families.BhattChart
+public import Asymptotics.Families.BhattClosed
+public import Asymptotics.Families.BhattCoupling
+public import Asymptotics.Families.BhattCover
+public import Asymptotics.Families.BhattDepth
+public import Asymptotics.Families.BhattEntry
+public import Asymptotics.Families.BhattExclusion
+public import Asymptotics.Families.BhattExperiment
+public import Asymptotics.Families.BhattInterior
+public import Asymptotics.Families.BhattInverse
+public import Asymptotics.Families.BhattLocalization
+public import Asymptotics.Families.BhattMass
+public import Asymptotics.Families.BhattMoving
+public import Asymptotics.Families.BhattPreference
+public import Asymptotics.Families.BhattRace
+public import Asymptotics.Families.BhattRule
+public import Asymptotics.Families.BhattSelector
+public import Asymptotics.Families.BhattSigns
+public import Asymptotics.Families.BhattSpread
+public import Asymptotics.Families.BhattUniformFinite
+public import Asymptotics.Families.BhattUniformLaw
+public import Asymptotics.Families.BhattUnique
+public import Asymptotics.Families.BhattWin
+public import Asymptotics.Families.BhattWindow
+public import Asymptotics.Families.BhattWinner
 public import Asymptotics.Families.BhattUniformLayer
 public import Asymptotics.Families.DoubleParetoBoundaryLaplace
 public import Asymptotics.Families.DoubleParetoFaceCompetition

@@ -75,12 +75,13 @@ complete the audit. The [four double Pareto laws](written.md#double-pareto)
 now have a joint Lean proof for both orientations and rate choices.
 The [translated exponential EMG law](written.md#emg-at-translated-exponential-truth),
 [both skew-normal orientations](written.md#skew-normal-at-half-normal-truth),
-[four skew-t half laws](written.md#skew-t-at-half-t-and-half-normal-truth)
+[four skew-t half laws](written.md#skew-t-at-half-t-and-half-normal-truth),
+[both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **786** now point directly
-to Lean-labelled evidence and **56** have written evidence. The
-[remaining proof routes](written.md) group those 56 rows by shared mathematics. See the
+Among the 842 law rows, **788** now point directly
+to Lean-labelled evidence and **54** have written evidence. The
+[remaining proof routes](written.md) group those 54 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -146,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 871 |
+| lean | 873 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 56 |
+| written | 54 |
 | written-local | 34 |
 | none | 0 |
 
