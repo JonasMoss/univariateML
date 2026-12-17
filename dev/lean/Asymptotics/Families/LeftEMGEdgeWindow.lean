@@ -33,28 +33,35 @@ namespace Asymptotics.LeftEMGEdgeWindow
 open Twopiece4GedRaceConvergence Twopiece4GedPathLaw Twopiece4UniformSoftmin
 open LeftEMGEdgeRace LeftEMGEdgeRecovery LeftEMGEdgePenalty
 
-/-- The first sixteenth of the race has a common affine upper envelope.
-The slope 6/5 leaves room for profiling the rate in the Jensen bound. -/
-theorem race_upper {x : ℕ → ℝ} (hx : ∀ j, 0 < x j)
+theorem gap_upper {x : ℕ → ℝ} (hx : ∀ j, 0 < x j)
     (h : Tendsto (fun i : ℕ ↦ Twopiece4UniformSoftmin.offset (headTail x).1 i / (i : ℝ))
       atTop (𝓝 1)) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ n : ℕ, ∀ i < n / 16, raceGap n x i ≤ A + 6 / 5 * i := by
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ i : ℕ, gap x i ≤ A + 9 / 8 * i := by
   obtain ⟨J, hJ⟩ := eventually_atTop.mp
     (h.eventually (gt_mem_nhds (by norm_num : (1 : ℝ) < 9 / 8)))
   let C := ∑ i ∈ Finset.range (J + 1), gap x i
   have hC : 0 ≤ C := Finset.sum_nonneg fun i _ ↦ (gap_pos hx i).le
-  refine ⟨16 / 15 * (x 1 + C), mul_nonneg (by norm_num) (add_nonneg (hx _).le hC), ?_⟩
+  refine ⟨x 1 + C, add_nonneg (hx _).le hC, ?_⟩
+  intro i
+  by_cases hij : i ≤ J
+  · have hl : gap x i ≤ C := Finset.single_le_sum (fun j _ ↦ (gap_pos hx j).le)
+      (Finset.mem_range.mpr (show i < J + 1 by omega))
+    linarith [hx 1, Nat.cast_nonneg (α := ℝ) i]
+  have hi' : (0 : ℝ) < i := Nat.cast_pos.mpr (by omega)
+  have hu : Twopiece4UniformSoftmin.offset (headTail x).1 i / (i : ℝ) < 9 / 8 :=
+    hJ i (by omega)
+  rw [gap_eq x hx]
+  linarith [(div_lt_iff₀ hi').mp hu]
+
+/-- The first sixteenth of the race has a common affine upper envelope.
+The slope 6/5 leaves room for profiling the rate in the Jensen bound. -/
+theorem race_of_upper {x : ℕ → ℝ} (hx : ∀ j, 0 < x j)
+    (hu : ∃ A : ℝ, 0 ≤ A ∧ ∀ i : ℕ, gap x i ≤ A + 9 / 8 * i) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ n : ℕ, ∀ i < n / 16, raceGap n x i ≤ A + 6 / 5 * i := by
+  obtain ⟨A, hA, h⟩ := hu
+  refine ⟨16 / 15 * A, by positivity, ?_⟩
   intro n i hi
-  have hg : gap x i ≤ x 1 + C + 9 / 8 * i := by
-    by_cases hij : i ≤ J
-    · have hl : gap x i ≤ C := Finset.single_le_sum (fun j _ ↦ (gap_pos hx j).le)
-        (Finset.mem_range.mpr (show i < J + 1 by omega))
-      linarith [hx 1, Nat.cast_nonneg (α := ℝ) i]
-    have hi' : (0 : ℝ) < i := Nat.cast_pos.mpr (by omega)
-    have hu : Twopiece4UniformSoftmin.offset (headTail x).1 i / (i : ℝ) < 9 / 8 :=
-      hJ i (by omega)
-    rw [gap_eq x hx]
-    linarith [(div_lt_iff₀ hi').mp hu]
+  have hg := h i
   apply le_trans (b := 16 / 15 * gap x i) _ (by linarith only [hg])
   unfold gap raceGap
   rw [Finset.mul_sum]
@@ -70,8 +77,14 @@ theorem race_upper {x : ℕ → ℝ} (hx : ∀ j, 0 < x j)
   rw [div_mul_eq_mul_div, div_le_iff₀ hN]
   linarith only [mul_le_mul_of_nonneg_left hle (hx (j + 1)).le]
 
-theorem race_upper_ae : ∀ᵐ x ∂stdExpSpace, ∃ A : ℝ, 0 ≤ A ∧
-    ∀ n : ℕ, ∀ i < n / 16, raceGap n x i ≤ A + 6 / 5 * i := by
+theorem race_upper {x : ℕ → ℝ} (hx : ∀ j, 0 < x j)
+    (h : Tendsto (fun i : ℕ ↦ Twopiece4UniformSoftmin.offset (headTail x).1 i / (i : ℝ))
+      atTop (𝓝 1)) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ n : ℕ, ∀ i < n / 16, raceGap n x i ≤ A + 6 / 5 * i := by
+  exact race_of_upper hx (gap_upper hx h)
+
+theorem gap_upper_ae : ∀ᵐ x ∂stdExpSpace, ∃ A : ℝ, 0 ≤ A ∧
+    ∀ i : ℕ, gap x i ≤ A + 9 / 8 * i := by
   let _ := isProbabilityMeasure_expMeasure (r := 1) one_pos
   have h : ∀ᵐ z ∂law, Tendsto
       (fun i : ℕ ↦ Twopiece4UniformSoftmin.offset z.1 i / (i : ℝ)) atTop (𝓝 1) := by
@@ -79,7 +92,12 @@ theorem race_upper_ae : ∀ᵐ x ∂stdExpSpace, ∃ A : ℝ, 0 ≤ A ∧
       (ν := (expMeasure 1).prod (expMeasure 1))).quasiMeasurePreserving.ae offset_average_ae
   rw [← headTail_law] at h
   filter_upwards [raw_positive, ae_of_ae_map headTail_measurable.aemeasurable h] with x hx hx'
-  exact race_upper hx hx'
+  exact gap_upper hx hx'
+
+theorem race_upper_ae : ∀ᵐ x ∂stdExpSpace, ∃ A : ℝ, 0 ≤ A ∧
+    ∀ n : ℕ, ∀ i < n / 16, raceGap n x i ≤ A + 6 / 5 * i := by
+  filter_upwards [raw_positive, gap_upper_ae] with x hx hu
+  exact race_of_upper hx hu
 
 abbrev Point := ℝ × ℝ
 

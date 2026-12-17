@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 772 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 70 have written evidence.
+Of 842 global law rows, 776 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 66 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -19,8 +19,8 @@ rows with [shape held](#global-fit-with-shape-held), three with
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 
-The nine smoothing rows also need exact selection between a hard
-support and a smooth fit. Their penalties can involve infinitely many
+The nine smoothing rows concern selection between a hard support
+and a smooth fit. Their penalties can involve infinitely many
 marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
 
 ## Where to start
@@ -34,14 +34,13 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
+| `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Prove global entry for EMG. Adapt penalty bounds and exact selection to the other kernels and to two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
-| `knots` | 4 | Double Pareto at Pareto or power truth. Connect the localized spacing comparison to the sample, prove uniqueness and include the surviving rate. |
-| `minimum` | 3 | Half-t with free location and shape. Discharge finite-shape score moments and transfer the minimum and score limits to global shape selection. |
+| `minimum` | 3 | Half-t with free location and shape. Prove global attainment and consistency at half-normal truth. Establish score moments and estimator laws at finite shape. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `nig-normal` | 3 | Normal inverse Gaussian at normal truth. Transfer the constrained fit back to the correct escape, inverse Gaussian when all free and normal with location held. |
@@ -63,7 +62,8 @@ control of an infinite tail of marks.
 
 ## Smoothing, minima and knots in Lean
 
-These results advance 16 rows. The count of complete global laws is unchanged.
+Four double Pareto rows now have Lean evidence. The nine smoothing
+and three half-t rows remain in the written inventory.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -112,27 +112,43 @@ The first sixteenth of the spacing ranks admits slope $B=6/5$ almost surely
 with a path-dependent intercept. Eventually $b=11/10$ suffices for
 competitive fits, and $bB<2\log 2$.
 
-For $m_n\to1$, `attainment` proves eventual chart attainment and attainment
-of the infinite experiment. Given a unique limiting winner $(D,T)$,
-`edge_selection` proves joint convergence of the winning coordinates, gain,
-hard indicator and the rate correction
-$$
- n\left(\frac{\widehat\lambda}{c}-\frac{1}{m_n}\right)\longrightarrow D.
-$$
-Thus the displacement also appears one order below the usual rate fluctuation.
-This statement needs no pathwise Gaussian limit. The separate `joint` result
-assumes convergence of the centred mean score on the same coupling.
-With first depth $E$, score limit $Z$ and gain $G$, twice the log likelihood
-ratio against the truth tends to $2G+2E+Z^2$.
+The [Gaussian kernel](../../lean/Asymptotics/Families/LeftEMGEdgeKernel.lean)
+and [mark variation](../../lean/Asymptotics/Families/LeftEMGEdgeUnique.lean)
+give [almost sure uniqueness](../../lean/Asymptotics/Families/LeftEMGEdgeWinner.lean),
+including exclusion of hard versus smooth ties. The
+[measurable selector](../../lean/Asymptotics/Basic/SmoothingSelector.lean)
+gives a [sample fit](../../lean/Asymptotics/Families/LeftEMGEdgeSampleFit.lean)
+which maximizes the chart likelihood over all rates when $m_n\ge19/20$.
+The lower clamp on $m_n$ is eventually inactive on the spacing coupling.
 
-**Still needed for the row.** Instantiate the uniqueness theorem for the
-Gaussian penalty and prove measurable selection. Connect the spacing
-experiment to the unrestricted iid fit, including entry into the chart,
-and prove the joint weak limit with the independent Gaussian score.
-The ordinary central limit theorem alone does not give convergence of
-that score along a fixed spacing path.
+For iid observations at any translated exponential truth,
+[`iid_chart_law`](../../lean/Asymptotics/Families/LeftEMGEdgeLaw.lean)
+gives the joint weak limit. Write $E$ for the first arrival, $(D,T)$ for
+the winning displacement and width, $G$ for the gain over the hard fit
+and $Z$ for an independent standard normal. At true endpoint $e$,
+$$
+ (nc(\widehat\mu-e),nc\widehat\sigma,\sqrt n(\widehat\lambda/c-1),
+   nc(M-e)) \Rightarrow (E+D,T,Z,E).
+$$
+The same report includes the gain, exact hard decision, twice the log
+likelihood ratio against truth and $n(\widehat\lambda/c-1/m_n)$.
+Their limits are $G$, $1_{\{T=0\}}$, $2G+2E+Z^2$ and $D$.
+The restriction $d\le n/40$ uses the true rate. Entry of the unrestricted
+global fit into this chart remains open.
 
-### Half-t and double Pareto
+### Combining spacing decisions with regular scores
+
+[`joint_sum`](../../lean/Asymptotics/Basic/IIDMixingSum.lean)
+pairs a fixed measurable function of the entire iid sequence with
+a normalized sum of integrable scores. Given a weak limit for the sum,
+the joint limit is the product law. Replacing the first $\lfloor\sqrt n\rfloor$
+observations by an independent copy leaves the normalized sum unchanged
+in the limit by the strong law. The [subsequence transfer](../../lean/Asymptotics/Basic/PathwiseTransfer.lean)
+then allows pathwise optimization along convergent subsequences of a
+tight comparison variable in a space with compact closed balls.
+The Gaussian score itself need only converge in distribution.
+
+### Half-t
 
 [HalfTMin](../../lean/Asymptotics/Families/HalfTMin.lean) transfers the
 joint exponential and Gaussian score law to the random sample minimum.
@@ -144,21 +160,58 @@ $$
  \Rightarrow N(0,3/2).
 $$
 The RMS-standardized fourth-power sum is at most $3n$ with limiting
-probability $1/2$. The likelihood comparison linking this sign to global
-shape selection remains open.
+probability $1/2$. Without any consistency assumption,
+[`upper_half`](../../lean/Asymptotics/Families/HalfTMinSelect.lean)
+bounds the limiting upper probability that any half-normal fit wins
+globally by $1/2$. For a consistent estimator attaining the global
+maximum in the closed chart with probability tending to one,
+[`consistentWin.normal_face`](../../lean/Asymptotics/Families/HalfTMinSelectLocal.lean)
+proves that the quartic test agrees with exact half-normal selection
+with probability tending to one. Thus selection tends to $1/2$.
+The joint limit of $(n\widehat\mu,\sqrt n\log\widehat\sigma,
+\sqrt n/\widehat\nu)$ combines an exponential of rate $\sqrt{2/\pi}$
+with an independent projected Gaussian pair.
 
-[DPKnot](../../lean/Asymptotics/Families/DPKnot.lean) excludes distant
-ranks simultaneously for both spacing profiles by weighted Cauchy.
-On nonnegative spacing paths with average tending to one, the limiting
-gain attains its maximum. Given a strict limiting winner,
-`joint_recovery` gives the same limiting rank, signed endpoint, inverse
-escaping rate and gain for every maximizing choice of both profiles.
-The four rows still need almost-sure uniqueness, the link to the sample
-profiles and joint convergence with the surviving rate score.
+### Double Pareto
+
+At Pareto or power truth use signed log excesses in true rate units.
+For independent standard exponential spacings $E_0,E_1,\ldots$, put
+$B_m=\sum_{k=1}^m E_k$, $A_m=\sum_{k=1}^m k E_k$ and
+$D_m=B_m-2\sqrt{A_m}$. [Localization](../../lean/Asymptotics/Families/DPKnot.lean)
+excludes distant ranks. A [tie](../../lean/Asymptotics/Families/DPKnotUnique.lean)
+would force the last spacing to take one of at most two values given
+its predecessors. Hence $M=\arg\max_{m\ge0}D_m$ is almost surely unique.
+
+The [knot scores](../../lean/Asymptotics/Families/DPKnotProfile.lean)
+match the finite likelihood profiles. In
+[DPKnotDecision](../../lean/Asymptotics/Families/DPKnotDecision.lean),
+`iid_agree` gives a shared unique maximizing knot for both masks with
+probability tending to one. The second knot and the opposite face are
+excluded on this event. The first knot ($M=0$ in the limit) represents
+an unattained supremum. The joint law `face_law` gives both masks the
+same limit $(M,E_0+B_M,\sqrt{A_M},D_M)$ for zero-based rank, scaled
+signed log endpoint, scaled reciprocal escaping rate and gain.
+The free fit also has an independent standard normal limit for the
+root-sample-size relative error of the surviving rate. The result
+`any_iid_law` allows arbitrary measurable maximizing choices on the
+standardized sample. See the [orientation table and proof](../evaluations/2026-12-13-dblpareto-faces.md)
+for the original units and the separate written argument for positive
+probabilities at all later ranks.
 
 ### Checks for these three routes
 
-The following target build also checks the three repaired NIG
+The selection build checked 22 modules. The audit of all 343 theorem
+declarations in them found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.{IIDMixing,IIDMixingSum,PathwiseTransfer,SmoothingSelector} \
+  Asymptotics.Families.DPKnot{Decision,Joint,Profile,Unique,UniqueRate,UniqueSample} \
+  Asymptotics.Families.HalfTMinSelect{,Gradient,Local} \
+  Asymptotics.Families.LeftEMGEdge{Joint,Kernel,Law,Sample,SampleFit,SampleLaw,Unique,Winner,Window}
+```
+
+The earlier target build also checks the three repaired NIG
 inverse-Gaussian escape patterns. The axiom audit covered 371 theorem
 declarations in these 17 modules and found only `propext`,
 `Classical.choice` and `Quot.sound`.

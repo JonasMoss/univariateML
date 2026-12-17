@@ -2,7 +2,16 @@
 
 Written proof, 13 December 2026. This covers the four moving-endpoint
 rows for the [double Pareto](../../../univariateML-cpp/include/cppunivariate/distributions/dblpareto/README.md)
-at one-sided truth. The new limit results have not been formalized in Lean.
+at one-sided truth. The [joint estimator law](../../lean/Asymptotics/Families/DPKnotDecision.lean)
+is formalized for the closed knot profiles. The theorem `face_law` uses
+the original observations, with sample size $N=n+1$. Theorems
+`iid_agree` and `any_iid_law` apply to the standardized signed log sample.
+[Profile identities](../../lean/Asymptotics/Families/DPKnotProfile.lean)
+connect the scores to the finite likelihood at each knot. The reduction
+to knots is separate. At an opposite-face win the surviving rate ratio
+has a fallback of one, an event of vanishing probability.
+The raw-scale conversion and positivity at each later rank below remain
+written arguments.
 
 **Result.** Two sums of independent exponential spacings determine the
 winning sample knot. The same random knot wins whether the surviving

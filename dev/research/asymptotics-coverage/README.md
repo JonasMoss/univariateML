@@ -1,6 +1,6 @@
 # Pointwise MLE asymptotics coverage
 
-Global selection review · 2026-12-16 · original inventory TASK-635
+Global selection review · 2026-12-17 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
@@ -71,9 +71,11 @@ reported coefficients and the finer endpoint clearance.
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
-complete the audit. Among the 842 law rows, **772** now point directly
-to Lean-labelled evidence and **70** have written evidence. The
-[remaining proof routes](written.md) group those 70 rows by shared mathematics. See the
+complete the audit. The [four double Pareto laws](written.md#double-pareto)
+now have a joint Lean proof for both orientations and rate choices.
+Among the 842 law rows, **776** now point directly
+to Lean-labelled evidence and **66** have written evidence. The
+[remaining proof routes](written.md) group those 66 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -135,14 +137,14 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-16. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-17. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
-| lean | 857 |
+| lean | 861 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 70 |
+| written | 66 |
 | written-local | 34 |
 | none | 0 |
 

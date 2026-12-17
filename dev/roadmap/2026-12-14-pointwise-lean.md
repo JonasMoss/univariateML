@@ -23,14 +23,14 @@ also give two previously written GB2 rows. All 122 remaining local labels
 refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
-**Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 772 now point directly to
-Lean-labelled evidence and 70 have written evidence. The original direct rows retain
+**Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
+all have direct evidence. Of 842 law rows, 776 now point directly to
+Lean-labelled evidence and 66 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 70 rows into 20 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 66 rows into 19 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -72,11 +72,13 @@ times the gain. The broad-width error multiplied by $n^2$ tends
 to minus one half of that same square. This completes all 22 finite
 half-family rows.
 
-**Next common argument.** For the nine smoothing rows, first seek a
-uniform truncation estimate for the infinite tail of the penalty. The
-compact comparison and exact contact arguments can then be tested on
-the truncated fields. Keep this separate from the pointwise results
-above, where only finitely many observations cross a bounded join.
+**Selection at moving supports.** The [comparison results](../research/asymptotics-coverage/written.md#smoothing-minima-and-knots-in-lean)
+give the four double Pareto laws and a reusable way to combine random
+spacing decisions with independent Gaussian limits. The translated
+exponential EMG fit now has a joint law on a restricted chart. Prove
+entry of unrestricted competitors into that chart next. For half-t,
+remove the global attainment and consistency hypotheses at half-normal
+truth and treat the two finite-shape masks.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
@@ -160,7 +162,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 70 written laws include 12 NIG, 11 Tukey and 4
+**Next choices.** The 66 written laws include 12 NIG, 11 Tukey and 4
 SGED rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
