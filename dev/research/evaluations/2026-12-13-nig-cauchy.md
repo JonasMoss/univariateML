@@ -2,7 +2,9 @@
 
 Written proof, 13 December 2026. This treats all three Cauchy rows of
 the [NIG asymptotics report](2026-12-05-asymp-nig-report.md#cauchy-top-edge).
-The new limit results have not been formalized in Lean.
+The [Lean results](../asymptotics-coverage/written.md#nig-boundaries) cover
+the limiting optimizer and a conditional arcsine law.
+The exact global selection theorem remains a written proof.
 
 **Result.** At Cauchy truth the global fit is finite and unique with
 probability tending to one. Both tail parameters are on the $1/n$

@@ -209,6 +209,11 @@ The [GB2 quadratic comparison](../research/asymptotics-coverage/written.md#gb2-a
 now handles both orientations. The main remaining work is to prove
 localization and likelihood error bounds for both physical families.
 
+The [NIG global near-fit law](../research/asymptotics-coverage/written.md#nig-boundaries)
+now covers translated and reflected positive-rate IG truth. Next control
+the derivative through zero noise and prove the exact closure decision.
+Finish NIG and the other 18 rows before returning to Tukey lambda.
+
 The 41 written laws include 12 NIG and 11 Tukey rows.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

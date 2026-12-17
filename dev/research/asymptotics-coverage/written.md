@@ -42,11 +42,11 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
-| `nig-normal` | 3 | Normal inverse Gaussian at normal truth. Transfer the constrained fit back to the correct escape, inverse Gaussian when all free and normal with location held. |
+| `nig-normal` | 3 | At normal truth, verify localization and the gradient approximation for the [quadratic decision](#nig-boundaries). |
 | `nig-side` | 3 | Skew-Cauchy sides. Combine the regular side fit with the heavy-tail statistic giving an inward gap of order n⁻². |
-| `nig-cauchy` | 3 | Cauchy. Use one signed Poisson process for both shape and tilt, jointly with the Gaussian location and scale scores. |
-| `nig-levy` | 2 | At a Lévy corner, combine the tempering estimate with the independent Gaussian decision between finite NIG and positive-rate inverse Gaussian. |
-| `nig-ig` | 1 | Positive-rate inverse Gaussian. Close the global comparison and exact selection from the transverse score. The written proof also treats one additional mask outside this inventory. |
+| `nig-cauchy` | 3 | At Cauchy truth, couple the sample to the [Poisson optimizer](#nig-boundaries) jointly with the regular scores. |
+| `nig-levy` | 2 | At Lévy truth, establish the global base fit and transfer the independent [score decision and rate law](#nig-boundaries). |
+| `nig-ig` | 1 | Positive-rate inverse Gaussian. Extend the [global near-fit law](#nig-boundaries) to exact closure selection. The written proof also treats one additional mask outside this inventory. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -343,6 +343,86 @@ and a [power sum derivative limit](../../lean/Asymptotics/Families/SgedFreeHeldP
 The full derivative and null-event arguments, the rule for exact half
 selection, $(\log n)n/\widehat\nu\to|E_L-E_R|$ on the coupled zero
 branch and $0<\Pr(T=0)<1$ remain written.
+
+### NIG boundaries
+
+**Positive-rate inverse Gaussian truth.**
+[Global near fits](../../lean/Asymptotics/Families/NIGIGGlobal.lean)
+now have a joint estimator and likelihood law. Let
+$Y_i=\varepsilon(X_i-\mu_0)$ have the [IG density](../evaluations/2026-12-13-nig-ig.md#experiment-and-chart)
+with shape $h_0>0$ and rate $t_0>0$, in either orientation $\varepsilon=\pm1$.
+Fit all four ordinary NIG coefficients to the raw iid observations.
+Use any measurable fit within $1/n$ of the global supremum of the
+**total** log likelihood with probability tending to one. Such
+[measurable choices](../../lean/Asymptotics/Families/NIGIGApproxExist.lean)
+exist almost surely for $n\ge4$ even when the supremum occurs on a face.
+
+In Lean the coordinate order is
+$\theta=(\alpha\delta^2,\alpha-|\beta|,\varepsilon(\mu-\mu_0),1/\alpha)=(h,t,m,r)$.
+Let $Z_n$ be the normalized score at $\theta_0=(h_0,t_0,0,0)$, $I$ its
+covariance, $Z\sim N(0,I)$ and $V$ the projection of $I^{-1}Z$ onto
+$v_r\ge0$ in the information metric. Then
+$$
+ (Z_n,\sqrt n(\hat\theta-\theta_0),2(\sup_{\rm finite}\ell_n-\ell_n(\theta_0)))
+ \Rightarrow (Z,V,2Z^\top V-V^\top I V).
+$$
+The likelihood comparison uses the true density in the denominator.
+The proof derives consistency and tightness. A uniform
+[upper bound](../../lean/Asymptotics/Families/NIGIGExpansionCrossing.lean)
+covers trials whose thresholds cross observations. A two-sided
+[local expansion](../../lean/Asymptotics/Families/NIGIGLocal.lean)
+on bounded root-$n$ windows and a
+[relative comparison](../../lean/Asymptotics/Basic/RelativeArgmax.lean)
+give the projected score approximation.
+
+The atom of $V_r$ at zero has mass $1/2$. Every finite near fit has
+$\hat r>0$ on its success event, even when the exact winner lies on the
+face. The [written selection theorem](../evaluations/2026-12-13-nig-ig.md#joint-limits)
+still needs derivative control through $r=0$ and transfer to the global
+maximizer in the closure.
+
+**Lévy truth.** At $t_0=0$ the normalized total
+$T_n=n^{-2}\sum_iY_i$ has the [law of one observation](../../lean/Asymptotics/Families/NIGLevyStable.lean)
+for every $n>0$. On the IG face with shape and threshold held at truth,
+the [exact finite-sample law](../../lean/Asymptotics/Families/NIGLevyGain.lean)
+of the fitted rate and doubled gain over zero rate is
+$$
+ (n^2\hat t,2\Delta\ell_n)
+ = (h_0/(2T_n^2),h_0/T_n)
+ \overset{d}{=} (G^4/(2h_0),G^2),\qquad G\sim N(0,1).
+$$
+The two coordinates use the same Gaussian draw.
+
+The [profile](../../lean/Asymptotics/Families/NIGLevyProfile.lean)
+also covers positive noise. For admissible trials with
+$w=\bar Y-m>0$ and $D=\sqrt{w^2+hr}$, it gives
+$\hat t=h/[D(D+w)]$ and gain $nh/(D+w)$ over zero rate at that base.
+The [joint limit](../../lean/Asymptotics/Families/NIGLevyJoint.lean)
+of $T_n$ and the Gaussian score has independent components for both
+location masks. The proof uses a
+[general independence criterion](../../lean/Asymptotics/Families/ScoreTailJoint.lean)
+for sums and square-integrable scores.
+Given a consistent fitted base $(h,m,r)$ and rate optimization with
+probability tending to one, the
+[profile law](../../lean/Asymptotics/Families/NIGLevyDecision.lean)
+gives $(n^2\hat t,n\hat\eta,2\Delta\ell_n)\Rightarrow
+(h_0/(2T^2),h_0/T,h_0/T)$ jointly with the Gaussian projection and its
+decision. Here $T$ has the law of $Y_1$. Global fitting of the base
+and exact finite versus IG selection remain open in Lean.
+
+**Normal and Cauchy truths.** The
+[normal quadratic decision](../../lean/Asymptotics/Families/NIGNormalDecisionLaw.lean)
+gives probability $1/2$ to finite NIG in all three masks. The rest
+splits equally between IG orientations when all coefficients are free
+and goes to normal when location is held. The
+[transfer](../../lean/Asymptotics/Families/NIGNormalDecisionGradient.lean)
+requires a localized optimum and a gradient approximation.
+At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
+has a measurable, unique interior winner almost surely given the signed
+sum. Its [free tilt fraction](../../lean/Asymptotics/Families/NIGCauchyArcsine.lean)
+has the arcsine law if that sum is standard Cauchy. Establishing the
+signed sum law and joint convergence from iid data remains open. The
+[skew-Cauchy sides](../evaluations/2026-12-13-nig-sides.md) are separate.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
@@ -720,6 +800,20 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The NIG build checked these 42 modules. The audit of 549 theorem
+declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.{ApproxSelector,ClosedGraphTransfer,LaplaceDetermination,RelativeArgmax} \
+  Asymptotics.Families.{HalfFaceJointLaw,ScoreTailJoint,NIGNoiseDecision} \
+  Asymptotics.Families.NIGCauchy{Arcsine,Kernel,Optimum,Race,Radial} \
+  Asymptotics.Families.NIGIG{Approx,ApproxExist,Comparison,Competitor,Curvature,Fit,Gain,Global,Local,Near,Orientation,Sup} \
+  Asymptotics.Families.NIGIGExpansion{,Compact,Crossing,Sample,Upper} \
+  Asymptotics.Families.NIGLevy{Decision,Gain,Joint,Law,Profile,ProfileIid,Score,ScoreHeld,ScoreInverse,Stable} \
+  Asymptotics.Families.NIGNormalDecision{,Gradient,Law}
+```
 
 The held-mean SGED build checked all 15 targets below. The audit of
 161 theorem declarations found only `propext`, `Classical.choice` and

@@ -4,7 +4,9 @@ Written proof, 13 December 2026. This covers the three normal rows
 of the [NIG dossier](../../../univariateML-cpp/include/cppunivariate/distributions/nig/README.md).
 It supplies the localization and exact selection steps left open in
 the [earlier normal analysis](2026-12-06-asymp-nig2-report.md).
-The new arguments have not been formalized in Lean.
+The [Lean results](../asymptotics-coverage/written.md#nig-boundaries) cover
+the Gaussian decision and a conditional gradient transfer.
+The exact global selection theorem remains a written proof.
 
 | Held coefficients | Ordinary finite NIG | Exact normal | Translated or reflected inverse Gaussian |
 |---|---:|---:|---:|

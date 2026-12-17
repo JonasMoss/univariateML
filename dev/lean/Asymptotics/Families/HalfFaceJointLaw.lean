@@ -26,14 +26,15 @@ theorem phase_prod (s : IIDSample P ν) (F : ℕ→ℝ→ℝ) (n : ℕ) (w : Ω)
     Complex.exp ((↑(t*markedSum s F n w):ℂ)*Complex.I) := by
   simp only [markedSum,← Complex.exp_sum,Finset.mul_sum,Complex.ofReal_sum,Finset.sum_mul]
 
-/-- Joint distributional coupling of an arbitrary signed finite-window
-marked sum and a finite-dimensional root-n bulk score. It uses only the
-two marginal weak limits, not joint convergence, atom-free edge laws or
-a CLT for the edge process. -/
-theorem joint_limit {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
-    (s : IIDSample P ν) (F : ℕ→ℝ→ℝ) (hF : ∀ n,Measurable (F n))
-    (hz : ∀ (n : ℕ) (x : ℝ), D/(n:ℝ)<x → F n x=0)
-    {S : ℝ→E} (hs : Measurable S) (hS : MemLp S 2 ν)
+/-- A one-observation characteristic function comparison suffices for
+joint convergence to the independent product of two marginal limits. -/
+theorem joint_of_mixed (s : IIDSample P ν) (F : ℕ → ℝ → ℝ) (hF : ∀ n, Measurable (F n))
+    {S : ℝ → E} (hs : Measurable S)
+    (hmix : ∀ (a : ℝ) (u : E),
+      let A := fun n x ↦ Complex.exp ((↑(a * F n x) : ℂ) * Complex.I)
+      let B := HalfFaceMixed.scoreChar u S
+      Tendsto (fun n : ℕ ↦ ‖(∫ x, A n x * B n x ∂ν)^n -
+        (∫ x, A n x ∂ν)^n * (∫ x, B n x ∂ν)^n‖) atTop (𝓝 0))
     {Q : Measure ℝ} [IsProbabilityMeasure Q] {N : Measure E} [IsProbabilityMeasure N]
     (hX : TendstoInDistribution (markedSum s F) atTop id (fun _ ↦ P) Q)
     (hY : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) N) :
@@ -53,8 +54,9 @@ theorem joint_limit {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
     let u := (WithLp.ofLp t).2
     let A (n : ℕ) (x : ℝ) := Complex.exp ((↑(a*F n x):ℂ)*Complex.I)
     have hA (n : ℕ) : Measurable (A n) := by unfold A; fun_prop
-    have hAn (n : ℕ) (x : ℝ) : ‖A n x‖≤1 := by simp [A,Complex.norm_exp]
-    have Hmix := HalfFaceMixed.mixed_product edge hD hs hS u A hA hAn (fun n x hx ↦ by simp [A,hz n x hx])
+    have Hmix := hmix a u
+    change Tendsto (fun n : ℕ ↦ ‖(∫ x, A n x * HalfFaceMixed.scoreChar u S n x ∂ν)^n -
+      (∫ x, A n x ∂ν)^n * (∫ x, HalfFaceMixed.scoreChar u S n x ∂ν)^n‖) atTop (𝓝 0) at Hmix
     have hAchar (n : ℕ) : (∫ x,A n x ∂ν)^n=charFun (P.map (X n)) a := by
       rw [← HalfFaceMixed.iid_product s _ (hA n) n,charFun_apply_real,
         integral_map (hX.forall_aemeasurable n) (by fun_prop)]
@@ -97,6 +99,30 @@ theorem joint_limit {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
     · simp
   have hback : Continuous (@WithLp.ofLp 2 (ℝ×E)) := WithLp.prod_continuous_ofLp 2 ℝ E
   exact hlim.continuous_comp hback
+
+/-- Joint distributional coupling of an arbitrary signed finite-window
+marked sum and a finite-dimensional root-n bulk score. It uses only the
+two marginal weak limits, not joint convergence, atom-free edge laws or
+a CLT for the edge process. -/
+theorem joint_limit {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0 < D)
+    (s : IIDSample P ν) (F : ℕ → ℝ → ℝ) (hF : ∀ n, Measurable (F n))
+    (hz : ∀ (n : ℕ) (x : ℝ), D / (n : ℝ) < x → F n x = 0)
+    {S : ℝ → E} (hs : Measurable S) (hS : MemLp S 2 ν)
+    {Q : Measure ℝ} [IsProbabilityMeasure Q] {N : Measure E} [IsProbabilityMeasure N]
+    (hX : TendstoInDistribution (markedSum s F) atTop id (fun _ ↦ P) Q)
+    (hY : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) N) :
+    TendstoInDistribution (fun n w ↦ (markedSum s F n w,normalizedScore s S n w)) atTop
+      id (fun _ ↦ P) (Q.prod N) := by
+  refine joint_of_mixed s F hF hs ?_ hX hY
+  intro a u A
+  apply HalfFaceMixed.mixed_product edge hD hs hS u A
+  · intro n
+    unfold A
+    fun_prop
+  · intro n x
+    simp [A,Complex.norm_exp]
+  · intro n x hx
+    simp [A,hz n x hx]
 
 section Functional
 variable {T : Type*} [MetricSpace T] [CompactSpace T] [DecidableEq T]
