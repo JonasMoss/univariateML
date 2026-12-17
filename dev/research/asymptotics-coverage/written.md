@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 802 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 40 have written evidence.
+Of 842 global law rows, 804 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 38 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -45,14 +45,13 @@ below gives a target for assembly or further proof.
 | `nig-normal` | 3 | At normal truth, verify localization and the gradient approximation for the [quadratic decision](#nig-boundaries). |
 | `nig-side` | 3 | Skew-Cauchy sides. Combine the regular side fit with the heavy-tail statistic giving an inward gap of order n⁻². |
 | `nig-cauchy` | 3 | At Cauchy truth, couple the sample to the [Poisson optimizer](#nig-boundaries) jointly with the regular scores. |
-| `nig-levy` | 2 | The [Lévy rate law](#nig-boundaries) now covers global near fits. Prove the root-n base fit and exact finite versus IG selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 | `contact` | 1 | Tukey with shape and scale held above the shape-one transition, excluding the uniform aliases. Compare the two contacts across the change at shape three halves. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
-12 rows require several arguments. The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
+12 boundary rows require several arguments. Nine remain written. The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
@@ -457,11 +456,41 @@ $$
 $$
 Here $T$ has the law of $Y_1$ and the comparison holds the other
 fitted coordinates fixed. The limit is independent of the Gaussian
-score and its projected decision. The actual root-$n$ law of the base
-fit and the exact finite versus IG decision remain open in Lean.
+score and its projected decision.
 
-One simplification for the exact decision is already
-[proved](../../lean/Asymptotics/Families/NIGLevyExclusion.lean).
+**Joint fit and exact selection at Lévy truth.** The
+[global fit theorem](../../lean/Asymptotics/Families/NIGLevyJointFit.lean)
+now includes the actual estimator and the finite-attainment indicator.
+Write $r=1/\alpha$, $h=\alpha\delta^2$ and $m$ for the oriented threshold
+error. Take $J$ to be the base score covariance in the free coordinates,
+dropping $m$ before inversion if held. For $Z\sim N(0,J)$ independent
+of $T$, put $U=J^{-1}Z$ and let $B$ be its projection onto $r\ge 0$
+in the $J$ metric. With the held coordinate reinserted as zero,
+$$
+ (\sqrt n(\hat h-h_0,\hat m,\hat r),\mathbf 1_{\mathrm{finite}},
+     n^2\hat t,n\hat\eta,2\Delta\ell_n)
+ \Rightarrow
+ (B,\mathbf 1_{U_r>0},h_0/(2T^2),h_0/T,h_0/T).
+$$
+The [exact decision](../../lean/Asymptotics/Families/NIGLevyExact.lean)
+uses the sign of the corresponding sample score after inverse information
+weighting. With probability tending to one, exactly one branch wins.
+Each has limiting probability one half. Every winning positive-rate IG
+has the correct orientation. [Measurable selectors exist](../../lean/Asymptotics/Families/NIGLevySelector.lean)
+on raw observations. They prioritize ordinary NIG in ties and can choose
+any winner within the selected branch. This does not establish uniqueness,
+a comparison with a separately refitted submodel, or numerical convergence.
+
+The [base comparison](../../lean/Asymptotics/Families/NIGLevyComparison.lean)
+uses the same random gain $h_0/(2T_n)+o_p(1)$ at any consistent base.
+It cancels when comparing a finite near-maximizer with a projected trial.
+The [uniform bound](../../lean/Asymptotics/Families/NIGLevyUniform.lean)
+then controls every finite trial within $1/(2n)$ of the supremum.
+On the positive branch this rules out zero noise. On the negative
+branch a [chord bound](../../lean/Asymptotics/Families/NIGLevyChord.lean)
+excludes positive noise even arbitrarily close to zero in the untempered
+likelihood. The [gain inequality](../../lean/Asymptotics/Families/NIGLevyExclusion.lean)
+preserves this strict comparison after profiling.
 At fixed shape and a threshold below every observation, let $A_n(r)$
 be the optimized total tempering gain. For $r>0$,
 $$
@@ -861,6 +890,18 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The joint Lévy estimator build checked these 28 modules. The audit of
+231 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.NIGLevy{Attain,Base,Best,Bonus,Chord,Comparison,Curvature,Events,Exact} \
+  Asymptotics.Families.NIGLevy{Expansion,GainSmall,Geometry,JointFit,Limit,Local,Loss,Model} \
+  Asymptotics.Families.NIGLevy{Projection,Reject,Rule,Selector,Strict,Tilt,Transfer} \
+  Asymptotics.Families.NIGLevy{Uniform,Window,Wins,Witness}
+```
 
 The NIG selection and Lévy rate build checked these 40 modules.
 The audit of 314 theorem declarations found only `propext`,

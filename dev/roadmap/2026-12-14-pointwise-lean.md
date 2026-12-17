@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 802 now point directly to
-Lean-labelled evidence and 40 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 804 now point directly to
+Lean-labelled evidence and 38 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 40 rows into 14 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 38 rows into 13 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -212,15 +212,16 @@ localization and likelihood error bounds for both physical families.
 The [NIG selection law](../research/asymptotics-coverage/written.md#nig-boundaries)
 covers translated and reflected positive-rate IG truth, including the
 refitted likelihood ratio. A chord inequality resolves the exact decision
-at arbitrarily small noise. At Lévy truth both masks now have a global
-near-fit tempering law. Next expand the zero-rate likelihood for the
-base parameters. The [tempering gain](../lean/Asymptotics/Families/NIGLevyExclusion.lean)
-decreases strictly with noise, so the zero-rate comparison suffices
-for exclusion on the negative branch. The positive branch still needs
-the projected estimator comparison.
+at arbitrarily small noise. At Lévy truth both masks have a
+[joint estimator law](../lean/Asymptotics/Families/NIGLevyJointFit.lean).
+The profiled gain cancels to first order in the base comparison. Its
+strict decrease with noise also preserves exclusion on the negative
+branch. The projected base and exact branch indicator have a joint
+Gaussian driver independent of the tempering limit. Next transfer the
+normal quadratic decision to global fits in the three normal rows.
 Finish NIG and the other 18 rows before returning to Tukey lambda.
 
-The 40 written laws include 11 NIG and 11 Tukey rows.
+The 38 written laws include 9 NIG and 11 Tukey rows.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

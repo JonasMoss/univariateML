@@ -24,8 +24,6 @@ genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations
 nig,all free,alpha+beta+delta+mu,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
 nig,beta+mu,alpha+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
 nig,mu,alpha+beta+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
-nig,all free,alpha+beta+delta+mu,oriented Levy rate-zero corner,nig-levy,../evaluations/2026-12-13-nig-ig.md,NIGLevyGlobal
-nig,mu,alpha+beta+delta,oriented Levy rate-zero corner,nig-levy,../evaluations/2026-12-13-nig-ig.md,NIGLevyGlobal
 nig,all free,alpha+beta+delta+mu,norm [atlas limit 2],nig-normal,../evaluations/2026-12-13-nig-normal.md,NIGNormalDecisionGradient
 nig,beta+mu,alpha+delta,normal with held tilt and location [atlas limit 5],nig-normal,../evaluations/2026-12-13-nig-normal.md,NIGNormalDecisionGradient
 nig,mu,alpha+beta+delta,norm [atlas limit 4],nig-normal,../evaluations/2026-12-13-nig-normal.md,NIGNormalDecisionGradient
