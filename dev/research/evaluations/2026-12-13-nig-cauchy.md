@@ -2,9 +2,15 @@
 
 Written proof, 13 December 2026. This treats all three Cauchy rows of
 the [NIG asymptotics report](2026-12-05-asymp-nig-report.md#cauchy-top-edge).
-The [Lean results](../asymptotics-coverage/written.md#nig-boundaries) cover
-the limiting optimizer and a conditional arcsine law.
-The exact global selection theorem remains a written proof.
+The [Lean global theorem](../../lean/Asymptotics/Families/NIGCauchyGlobal.lean)
+proves the joint limit (2) for each mask. The
+[finite-model theorem](../../lean/Asymptotics/Families/NIGCauchyFinite.lean)
+identifies the winning branch, and the
+[arcsine law](../../lean/Asymptotics/Families/NIGCauchyStable.lean)
+uses the signed sum on the same probability space as the shape fit.
+The proofs allow ties. Uniqueness, the comparison (3), simultaneous
+convergence across masks and the local-alternative extensions below
+remain written arguments.
 
 **Result.** At Cauchy truth the global fit is finite and unique with
 probability tending to one. Both tail parameters are on the $1/n$

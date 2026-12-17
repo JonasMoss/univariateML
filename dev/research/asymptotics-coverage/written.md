@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 810 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 32 have written evidence.
+Of 842 global law rows, 813 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 29 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -42,7 +42,6 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
-| `nig-cauchy` | 3 | At Cauchy truth, couple the sample to the [Poisson optimizer](#nig-boundaries) jointly with the regular scores. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -565,11 +564,22 @@ covers either tail. [Measurable selections](../../lean/Asymptotics/Families/NIGS
 exist and [ordinary global attainment](../../lean/Asymptotics/Families/NIGSideFinite.lean)
 has probability tending to one. The proof allows ties.
 
-**Cauchy apex.** At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
-has a measurable, unique interior winner almost surely given the signed
-sum. Its [free tilt fraction](../../lean/Asymptotics/Families/NIGCauchyArcsine.lean)
-has the arcsine law if that sum is standard Cauchy. Establishing the
-signed sum law and joint convergence from iid data remains open.
+**Cauchy apex.** The [global law](../../lean/Asymptotics/Families/NIGCauchyGlobal.lean)
+covers all three masks, with [conversion to raw observations](../../lean/Asymptotics/Families/NIGCauchyPhysical.lean).
+Order the sample by absolute magnitude and attach independent fair
+signs. The [exact row coupling](../../lean/Asymptotics/Families/NIGCauchySample.lean)
+gives a single sequence of exponential arrivals for the limiting
+magnitudes. The [signed series](../../lean/Asymptotics/Families/NIGCauchySum.lean)
+converges in that order. Its [standard Cauchy law](../../lean/Asymptotics/Families/NIGCauchyStable.lean)
+gives the arcsine distribution of the limiting free tilt fraction.
+The shape, tilt and gain over the refitted Cauchy use the same
+[Poisson optimizer](../../lean/Asymptotics/Families/NIGCauchyRace.lean).
+The [regular Gaussian score](../../lean/Asymptotics/Families/NIGCauchyIndependent.lean)
+is independent of those three limits. [Global attainment](../../lean/Asymptotics/Families/NIGCauchyFinite.lean)
+in the ordinary model has probability tending to one. Lean allows
+ties and gives the first-order joint law for each mask. See the
+[written analysis](../evaluations/2026-12-13-nig-cauchy.md) for the
+next-order difference between the two regular fits.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
@@ -947,6 +957,35 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The Cauchy-truth NIG build checked these 26 modules. The audit of
+302 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.PathLimit \
+  Asymptotics.Families.NIGCauchy{Confine,Contrast,Coupling,Decision,Draw,Driver} \
+  Asymptotics.Families.NIGCauchy{Events,Finite,Fit,Global,Independent,Magnitude} \
+  Asymptotics.Families.NIGCauchy{Path,Physical,Rate,Recovery,Regular,Report} \
+  Asymptotics.Families.NIGCauchy{Sample,Selector,Stable,Sum,Transport,Trial} \
+  Asymptotics.Families.NIGCauchyWindow
+```
+
+The skew-Cauchy NIG build checked these 26 modules. The audit of
+285 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.CompactLimit \
+  Asymptotics.Basic.CompactTransfer \
+  Asymptotics.Local.RelativeContrast \
+  Asymptotics.Families.NIGSide{Base,Bessel,Bounds,Coercive,Confine,Contrast} \
+  Asymptotics.Families.NIGSide{Decision,Envelope,Expansion,Finite,Fit,Global} \
+  Asymptotics.Families.NIGSide{Improve,Joint,Mass,Optimum,Orientation,Recovery} \
+  Asymptotics.Families.NIGSide{Regular,Report,Scale,Score,Selector}
+```
 
 The Gaussian-truth NIG build checked these 42 modules. The audit of
 450 theorem declarations found only `propext`, `Classical.choice` and
