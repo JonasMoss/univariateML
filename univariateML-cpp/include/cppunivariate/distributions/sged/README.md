@@ -148,6 +148,15 @@ The skew generalized error distribution extends the exponential-power family wit
 
 ## Details
 
+At fixed shape, [two classifications](../../../../../dev/research/evaluations/2026-12-16-sged.md)
+give the winning scales when mean and skew are held and the winning skew
+and location pairs when standard deviation is held. In the first problem
+arbitrarily many distinct scales can tie at sufficiently small shapes.
+
+For the other fixed-shape fits with skew free, [stationary widths](../../../../../dev/research/evaluations/2026-12-16-sged-joins.md)
+take only finitely many values even at irrational shapes. Varying group
+frequencies gives a rule for all winning joins and excluded limits.
+
 At held shape one and fixed skew, maximizing location is a weighted median set and every member has the same maximizing scale. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
 
 

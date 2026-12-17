@@ -12,9 +12,9 @@ complete or one-sided. The remaining regimes for each question are open.
 | truncate:lower-estimated | 523 | 15 | 417 / 2 | 359 / 53 | 213 / 9 |
 | truncate:upper-estimated | 523 | 15 | 418 / 1 | 357 / 55 | 212 / 9 |
 | truncate:both-estimated | 523 | 15 | 417 / 2 | 356 / 56 | 213 / 8 |
-| zero:truncated | 52 | 12 | 46 / 0 | 40 / 6 | 7 / 5 |
-| zero:modified | 104 | 28 | 54 / 0 | 48 / 6 | 12 / 4 |
-| zero:inflated | 104 | 24 | 50 / 0 | 46 / 4 | 6 / 5 |
+| zero:truncated | 52 | 12 | 50 / 0 | 44 / 6 | 13 / 3 |
+| zero:modified | 104 | 28 | 66 / 0 | 60 / 6 | 28 / 0 |
+| zero:inflated | 104 | 24 | 62 / 0 | 58 / 4 | 24 / 0 |
 
 Lean-backed claims are counted per question. Partial Lean counts claims
 with a reviewed partial grade and no full grade.
@@ -25,9 +25,9 @@ with a reviewed partial grade and no full grade.
 | truncate:lower-estimated | 6 / 10 | 0 / 4 | 6 / 10 |
 | truncate:upper-estimated | 6 / 10 | 0 / 4 | 6 / 10 |
 | truncate:both-estimated | 6 / 10 | 2 / 2 | 6 / 10 |
-| zero:truncated | 2 / 12 | 3 / 7 | 5 / 1 |
-| zero:modified | 6 / 32 | 0 / 30 | 5 / 3 |
-| zero:inflated | 3 / 36 | 3 / 5 | 1 / 5 |
+| zero:truncated | 6 / 12 | 7 / 7 | 9 / 1 |
+| zero:modified | 18 / 32 | 12 / 30 | 17 / 3 |
+| zero:inflated | 7 / 36 | 3 / 5 | 5 / 6 |
 
 | Family | Held | Modifier | Criterion | Failure | Uniqueness |
 | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ with a reviewed partial grade and no full grade.
 | bbinom | beta+size | zero:inflated | written · partial Lean | written | unproved |
 | bbinom | size | zero:modified | written · partial Lean | written · partial Lean | unproved |
 | bbinom | size | zero:inflated | written · partial Lean | written | unproved |
+| binom | pi+prob | zero:inflated | written | written | written · partial Lean |
 | binom | size | truncate:known | lean | written · partial Lean | lean |
 | binom | size | truncate:lower-estimated | lean | written · partial Lean | lean |
 | binom | size | truncate:upper-estimated | lean | written · partial Lean | lean |

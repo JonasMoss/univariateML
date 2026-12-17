@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 376" width="840" height="376" role="img" aria-labelledby="title desc">
+  <title id="title">Two peaks in the binomial profile likelihood</title>
+  <desc id="desc">At 2,000 through 2,004 trials the relative log likelihoods are −0.1410, −0.0366, −0.0489, 0 and −0.1280. The first peak at 2,001 is lower than the global maximum at 2,003.</desc>
+  <rect width="840" height="376" rx="14" fill="#f8f7f1"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#263c3a" font-size="18">
+    <text x="27" y="36" font-size="19" font-weight="bold">Profile log likelihood relative to the maximum</text>
+    <path d="M100 90H800 M100 152H800 M100 214H800 M100 276H800" stroke="#ced8d2" stroke-width="1.5"/>
+    <g text-anchor="end" fill="#50635f" font-size="17">
+      <text x="85" y="96">0</text>
+      <text x="85" y="158">−0.05</text>
+      <text x="85" y="220">−0.10</text>
+      <text x="85" y="282">−0.15</text>
+    </g>
+    <!-- Five integer sizes. The R example in why-univariateML.md gives y = 90 - 1240 * (ll - max(ll)). -->
+    <path d="M130 264.80 L290 135.42 L450 150.62 L610 90 L770 248.72" stroke="#38625e" stroke-linejoin="round" stroke-width="3" fill="none"/>
+    <g fill="#38625e" stroke="#f8f7f1" stroke-width="3">
+      <circle cx="130" cy="264.80" r="7"/>
+      <circle cx="290" cy="135.42" r="9" fill="#ae4a28"/>
+      <circle cx="450" cy="150.62" r="7"/>
+      <circle cx="610" cy="90" r="10" fill="#006957"/>
+      <circle cx="770" cy="248.72" r="7"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="290" y="115" fill="#994021" font-weight="bold">First peak</text>
+      <text x="610" y="67" fill="#006352" font-weight="bold">Global maximum</text>
+      <text x="130" y="311">2,000</text>
+      <text x="290" y="311" fill="#994021" font-weight="bold">2,001</text>
+      <text x="450" y="311">2,002</text>
+      <text x="610" y="311" fill="#006352" font-weight="bold">2,003</text>
+      <text x="770" y="311">2,004</text>
+      <text x="450" y="351" font-weight="bold">Number of trials</text>
+    </g>
+  </g>
+</svg>

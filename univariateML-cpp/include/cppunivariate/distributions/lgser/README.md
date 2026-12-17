@@ -159,7 +159,11 @@ on which coefficients are free; delegate failures survive transformations.
 See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md)
 and the appended TASK-132 cases in `test.cpp` for the validation scope.
 
-The zero-modified exception includes `theta = 0`, the attained law on zero and one, and uses `p0` for the total zero probability. Positive-data fitting retains the logarithmic mean equation; all-zero data leave theta unidentified when it is free.
+The zero-modified model includes `theta = 0` and uses `p0` for the total
+zero probability. If every positive count is one, the unique free shape
+estimate is zero. Larger positive counts give the interior mean equation.
+All-zero data leave a free shape unidentified. See the
+[full maximizing sets](../../../../../dev/research/evaluations/2026-12-16-zero-hurdles.md#logarithmic-series-with-free-shape).
 
 ## d/p/q/r
 

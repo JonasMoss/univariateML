@@ -1,0 +1,35 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+binom,all free,UnivariateML.BinomialSize.cast_rationalProfile,dev/lean/UnivariateML/Family/BinomialRational.lean,56,The rational likelihood equals the exponential of the real log profile at every feasible positive-mean size.,"theorem cast_rationalProfile {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) (hμ : 0 < mean x) {N : ℕ} (hN : N ∈ feasible x) :
+    (rationalProfile x N : ℝ) = exp (profile x N)",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BinomialSize.profile_strictAnti_tail,dev/lean/UnivariateML/Family/BinomialRational.lean,134,Strictly decreasing log profile from the explicit rational scan bound onward.,"theorem profile_strictAnti_tail {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) (hμ : 0 < mean x)
+    (hv : variance x < mean x) : StrictAntiOn (profile x) (Set.Ici (scanBound x))",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BinomialSize.exact_scan,dev/lean/UnivariateML/Family/BinomialCardinality.lean,59,The rational scan recovers all maximizing pairs and their exact number for positive underdispersed data.,"theorem exact_scan {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) (hμ : 0 < mean x) (hv : variance x < mean x) :
+    let S := scanSizes x (scanBound x)
+    jointWinners x = (fun N : ℕ ↦ (N, mean x / N)) '' (S : Set ℕ) ∧
+    (jointWinners x).encard = S.card ∧ S.Nonempty",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BinomialSize.jointWinners_le_four,dev/lean/UnivariateML/Family/BinomialCardinality.lean,80,At positive mean there are at most four maximizing pairs.,"theorem jointWinners_le_four {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) (hμ : 0 < mean x) :
+    (jointWinners x).encard ≤ 4",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BinomialSize.mleCount_correct,dev/lean/UnivariateML/Family/BinomialCardinality.lean,105,"The exact count of global joint MLEs on every nonempty sample, with none denoting infinitely many.","theorem mleCount_correct {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) :
+    (jointWinners x).encard = ((mleCount x).map (fun k ↦ (k : ℕ∞))).getD ⊤",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BinomialSize.unique_iff_count_one,dev/lean/UnivariateML/Family/BinomialCardinality.lean,128,A singleton joint maximizing set is equivalent to the rational procedure returning some 1.,"theorem unique_iff_count_one {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) :
+    (∃ q, jointWinners x = {q}) ↔ mleCount x = some 1",,,,"{""uniqueness"":""partial"",""case:joint-cardinality"":""full""}"
+binom,all free,UnivariateML.BP2.maximizing_sizes_le_four,dev/lean/UnivariateML/Family/BP3BinomialWinners.lean,89,"At most four winning sizes, including adjacent ties.","theorem maximizing_sizes_le_four {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : 0 < variance x) (hu : variance x < mean x) :
+    (maximizingSizes x).encard ≤ 4",,,,"{""uniqueness"":""partial""}"
+binom,all free,UnivariateML.BP2.analyticOnNhd_transform,dev/lean/UnivariateML/Family/BP3BinomialMultiplicity.lean,38,Analyticity on the open ray containing the feasible grid for nonconstant data.,"theorem analyticOnNhd_transform {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n) :
+    AnalyticOnNhd ℝ (transform x) (Ioi (upper x - 1))",,,,"{""uniqueness"":""partial"",""case:forward-difference-orders"":""full""}"
+binom,all free,UnivariateML.BP2.transform_sum_order_le_three,dev/lean/UnivariateML/Family/BP3BinomialMultiplicity.lean,100,The normalized real forward difference has at most three zeros with multiplicity.,"theorem transform_sum_order_le_three {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : variance x < mean x) (S : Finset ℝ) (hS : ∀ z ∈ S, upper x - 1 < z) :
+    ∑ z ∈ S, analyticOrderAt (transform x) z ≤ 3",,,,"{""uniqueness"":""partial"",""case:forward-difference-orders"":""full""}"
+binom,all free,UnivariateML.BP2.transform_sum_order_near_mean,dev/lean/UnivariateML/Family/BP3BinomialMultiplicity.lean,107,The multiplicity bound drops to two below mean plus one and one at equality.,"theorem transform_sum_order_near_mean {n : ℕ} (x : Fin n → ℕ) (hn : 0 < n)
+    (hv : variance x < mean x) (S : Finset ℝ) (hS : ∀ z ∈ S, upper x - 1 < z) :
+    ((maxCount x : ℝ) < mean x + 1 → ∑ z ∈ S, analyticOrderAt (transform x) z ≤ 2) ∧
+      ((maxCount x : ℝ) = mean x + 1 → ∑ z ∈ S, analyticOrderAt (transform x) z ≤ 1)",,,,"{""uniqueness"":""partial"",""case:forward-difference-orders"":""full""}"
+binom,all free,UnivariateML.BP4.underdispersed,dev/lean/UnivariateML/Family/BP4BinomialPeaks.lean,50,The specified sample has positive variance below its mean.,theorem underdispersed : 0 < variance sample ∧ variance sample < mean sample,,,,"{""uniqueness"":""partial"",""case:two-interior-peaks"":""full""}"
+binom,all free,UnivariateML.BP4.peaks,dev/lean/UnivariateML/Family/BP4BinomialPeaks.lean,111,"The exact integer peak set is {2001, 2003} and both are interior.","theorem peaks :
+    maxCount sample < 2001 ∧ strictPeaks sample = {2001, 2003}",,,,"{""uniqueness"":""partial"",""case:two-interior-peaks"":""full""}"
+binom,all free,UnivariateML.BP4.unique_size,dev/lean/UnivariateML/Family/BP4BinomialPeaks.lean,151,The sole globally maximizing size is 2003.,theorem unique_size : maximizingSizes sample = {2003},,,,"{""uniqueness"":""partial"",""case:two-interior-peaks"":""full""}"
+binom,all free,UnivariateML.BP4.joint_maximizers,dev/lean/UnivariateML/Family/BP4BinomialPeaks.lean,163,The unique joint optimum has size 2003 and probability 7828234/7845751.,"theorem joint_maximizers :
+    {q ∈ parameterDomain | IsMaxOn
+      (fun q ↦ Discrete.Binomial.sampleLikelihood sample q.1 q.2) parameterDomain q} =
+      {((2003 : ℕ), (7828234 / (3917 * 2003) : ℝ))}",,,,"{""uniqueness"":""partial"",""case:two-interior-peaks"":""full""}"

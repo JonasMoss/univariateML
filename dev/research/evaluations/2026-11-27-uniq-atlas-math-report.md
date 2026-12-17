@@ -20,7 +20,7 @@ A cheap strict witness condition is $V<\bar x+\bar x^2/a$, with $V$ the empirica
 \[
 \frac{c(\bar x+\bar x^2/a-V)}{2N(1+c)}+O(N^{-2}).
 \]
-For the opposite strict sign, the optimized size profile is eventually strictly below the face as well. The expansion is uniform for $b/N$ on compact subsets of $(0,\infty)$. Its leading negative-binomial log likelihood has a unique maximizer at $c$ and its next coefficient is continuous, so any $L_N\ge F$ at arbitrarily large $N$ would have $b/N\to c$ and a strictly negative $1/N$ correction. The zero coefficient and exact finite/face equality remain open for a terminating unconditional check.
+For the opposite strict sign, the optimized size profile is eventually strictly below the face as well. The expansion is uniform for $b/N$ on compact subsets of $(0,\infty)$. Its leading negative-binomial log likelihood has a unique maximizer at $c$ and its next coefficient is continuous, so any $L_N\ge F$ at arbitrarily large $N$ would have $b/N\to c$ and a strictly negative $1/N$ correction. The [subsequent tail proof](2026-12-13-bbinom-tails.md#held-alpha) handles vanishing coefficients and decides finite versus face equality for every positive algebraic hold.
 
 ### bbinom held alpha+size
 
@@ -47,7 +47,7 @@ For $b\le1$ it is strictly less than one, so the maximizing size on nonconstant 
 \]
 The ratio $(N+1-M)/H_N$ strictly increases: $H_N>(N+1-M)/(b+N+1)$. It tends to infinity. Beyond this cutoff the mass ratios at the $N+1$ optimizer are strictly below one on every observation. The profiles are strictly decreasing from $N_0$ onward, so compare precisely the fixed-size optima on $[M,N_0]$. Scores and heights are rational functions in the free coefficient, so for algebraic $b$ the comparisons, including equality, can use real algebraic root isolation.
 
-**Exact nonconstant tie.** Use $(7,8,13)$. At $b=1$ size 13 strictly wins by the preceding ratio. As $b\to\infty$ at fixed size, the profiles converge to the binomial profiles: reparametrize by the beta mixing mean $p=a/(a+b)$; the mixing variance is at most $1/[4(b+1)]$. The binomial mass at fixed size is Lipschitz as a function of its probability on $[0,1]$, giving uniform convergence, including at both ends. The optimized binomial likelihood at size 38 is strictly greater than at size 13 by direct rational comparison at $p=28/(3N)$. Take $B$ to be the first integer $b>1$ for which the size-38 profile beats size 13. A common cutoff on $[1,B]$ follows from the strict inequality above with $(b-1)H_N\le(B-1)\sum_{j=0}^N(1+j)^{-1}$ and can be taken at least 38. Each fixed-size optimum depends continuously on $b$ (the kernel tilt makes the score derivative strictly negative at its root). Take the first $b_*$ in $[1,B]$ at which the best other size equals the size-13 height. This specifies an exact held value, strictly larger than 1, and at least two finite global maximizers. The profile comparisons at a proposed adjacent or nonadjacent tie use the same algebraic heights. This construction does not assert that the only tied sizes are adjacent.
+**Exact nonconstant tie.** Use $(7,8,13)$. At $b=1$ size 13 strictly wins by the preceding ratio. As $b\to\infty$ at fixed size, the profiles converge to the binomial profiles: reparametrize by the beta mixing mean $p=a/(a+b)$; the mixing variance is at most $1/[4(b+1)]$. The binomial mass at fixed size is Lipschitz as a function of its probability on $[0,1]$, giving uniform convergence, including at both ends. The optimized binomial likelihood at size 38 is strictly greater than at size 13 by direct rational comparison at $p=28/(3N)$. Take $B$ to be the first integer $b>1$ for which the size-38 profile beats size 13. A common cutoff on $[1,B]$ follows from the strict inequality above with $(b-1)H_N\le(B-1)\sum_{j=0}^N(1+j)^{-1}$ and can be taken at least 38. Each fixed-size optimum depends continuously on $b$ (the kernel tilt makes the score derivative strictly negative at its root). Take the first $b_*$ in $[1,B]$ at which the best other size equals the size-13 height. This specifies an exact held value, strictly larger than 1, and at least two finite global maximizers. The profile comparisons at a proposed adjacent or nonadjacent tie use the same algebraic heights. The [subsequent rational certificate](2026-12-14-bbinom-beta.md) isolates the first switch and proves that exactly 13 and 14 win there. It also proves local finiteness and algebraicity of exceptional holds for every nonconstant sample.
 
 ### bbinom held beta+size
 
@@ -83,7 +83,7 @@ Here are sufficient conditions in both directions. At mixture precision $T=r+\al
 \]
 Taylor expansion about $q_0$ gives remainder $o(T^{-1})$: $E(q-q_0)^4=O(T^{-2})$ by the beta moment formulas, so the contribution away from any fixed neighborhood is $O(T^{-2})$, and the third absolute centered moment is $O(T^{-3/2})$. At the fitted mean the averaged ratio equals $(V-\bar x-\bar x^2/b)/q_0^2$, giving a strict finite witness for overdispersion relative to that NB. The same expansion is uniform as the beta mean varies in a compact neighborhood of $q_0$. For underdispersion, a sequence of escaping points with height at least $F$ would necessarily have $T\to\infty$ and beta means tending to $q_0$ by the face classification. Its negative correction and the leading NB height at most $F$ contradict that height bound.
 
-**Proved finite cardinality away from the face seam.** If there is a strict finite witness, keep the profile at and above its height. For underdispersion, keep it at and above $F$. In either case the preceding arguments confine the relevant finite parameter points to a compact subset of the quadrant. The analytic profile is nonconstant: as $\alpha\downarrow0$ every sequence of positive-count likelihoods tends to zero by the closure calculation, even after profiling. Its stationary roots in the compact projected interval form a finite set. Comparing their heights gives all finite co-winners in these cases. This leaves universal singleton status and the equidispersed case with no strict witness open.
+**Proved finite cardinality away from the face seam.** If there is a strict finite witness, keep the profile at and above its height. For underdispersion, keep it at and above $F$. In either case the preceding arguments confine the relevant finite parameter points to a compact subset of the quadrant. The analytic profile is nonconstant: as $\alpha\downarrow0$ every sequence of positive-count likelihoods tends to zero by the closure calculation, even after profiling. Its stationary roots in the compact projected interval form a finite set. Comparing their heights gives all finite co-winners in these cases. The [subsequent proof](2026-12-13-bnbinom-uniqueness.md) gives a finite stationary list even at equidispersion without a strict witness. It constructs both a finite tie with the face and a tie between distinct finite maximizing laws.
 
 For a sample-checkable escape condition, if $\sum_i g_{x_i}(q)/g_{x_i}(q_0)\le h$ on $(0,1)$, the inequality is strict except at isolated points since the left side is analytic and tends to zero at 1. Integrate against the positive beta density and apply $\log z\le z-1$ to each mass ratio to get a strict global loss at every finite point. For positive constants the condition holds directly from the unique mode of $g_x$ in $q$. The predicate can be checked by a polynomial-root comparison in $q$ followed by evaluation of $(1-q)^b$ at the finite candidates. In fact the sum has the form $(1-q)^b P(q)$ with $P$ polynomial, so its critical points satisfy $(1-q)P'-bP=0$.
 
@@ -125,7 +125,7 @@ Each second factor is weakly decreasing and the first is strictly decreasing. Th
 
 ### hyper held all free
 
-**Proved on constants.** A hypergeometric support has extreme points $\max(0,m+k-N)$ and $\min(m,k)$. For constant $c>0$, equality of these two endpoints at $c$ holds iff $m=N,k=c$ or $k=N,m=c$, with $N\ge c$. For $c=0$ the entire saturated set has $m=0$ or $k=0$. This includes all degenerate bounds. For nonconstant samples the dossier's strict witness above every binomial face and the Poisson face gives a finite search box containing all finite winners. In that scope the exact set is computed by rational comparisons on that box, using the [proved adjacent composition test](2026-11-26-lean-hyper-report.md#adjacent-ratios-and-equality) at each fixed $(N,k)$. The open branch is the nonconstant sample when the maximum only reaches a face height, or no strict witness or strict exclusion is known. The two-held or one-held tail results cannot be applied uniformly as both $m$ and $k$ grow.
+**Proved on constants.** A hypergeometric support has extreme points $\max(0,m+k-N)$ and $\min(m,k)$. For constant $c>0$, equality of these two endpoints at $c$ holds iff $m=N,k=c$ or $k=N,m=c$, with $N\ge c$. For $c=0$ the entire saturated set has $m=0$ or $k=0$. This includes all degenerate bounds. For nonconstant samples the dossier's strict witness above every binomial face and the Poisson face gives a finite search box containing all finite winners. In that scope the exact set is computed by rational comparisons on that box, using the [proved adjacent composition test](2026-11-26-lean-hyper-report.md#adjacent-ratios-and-equality) at each fixed $(N,k)$. The subsequent [joint growing-corner proof](2026-11-30-atlas-coverage46-report.md) handles nonconstant samples even without a strict witness.
 
 ### hyper held k
 
@@ -278,7 +278,7 @@ The two heights $\max_{[0,A]}\widetilde L_h$ and $\sup_{p\ge A}\widetilde L_h$ a
 | --- | --- | --- | --- |
 | bbinom | alpha | criterion | proved |
 | bbinom | alpha | failure | proved |
-| bbinom | alpha | uniqueness | partial |
+| bbinom | alpha | uniqueness | refuted |
 | bbinom | alpha+size | uniqueness | proved |
 | bbinom | beta | criterion | proved |
 | bbinom | beta | failure | proved |
@@ -287,10 +287,10 @@ The two heights $\max_{[0,A]}\widetilde L_h$ and $\sup_{p\ge A}\widetilde L_h$ a
 | bnbinom | alpha | uniqueness | refuted |
 | bnbinom | beta | criterion | proved |
 | bnbinom | beta | failure | proved |
-| bnbinom | beta | uniqueness | partial |
+| bnbinom | beta | uniqueness | refuted |
 | bnbinom | size | criterion | proved |
 | bnbinom | size | failure | proved |
-| bnbinom | size | uniqueness | partial |
+| bnbinom | size | uniqueness | refuted |
 | nhyper | all free | failure | proved |
 | nhyper | all free | uniqueness | proved |
 | nhyper | N | uniqueness | proved |
@@ -337,9 +337,9 @@ A strict comparison with a reachable face can refute a candidate and justify a n
 
 ## Open
 
-- **Beta-binomial, held alpha.** The first-order tail coefficient vanishes at NB equidispersion. A uniform subsequent coefficient or an exact profile-tail comparison is needed to bound the equality search there. A nonconstant exact tie between competing sizes on this mask, or a theorem excluding such a tie, remains open.
-- **Beta-negative-binomial, held beta or size.** Compactness closes above a strict witness, but the scalar root reduction gives neither a negative profile curvature inequality nor a construction of two equal finite global heights. When the tangent criterion fails, the sign of the inward direction at the NB face alone cannot exclude a distant finite winner. A compact collar bound at the dispersion seam and a root-height ordering or exact tie are missing. On the alpha-held route the exact exclusion proof leaves the number of canonical winning orbits open.
-- **Hypergeometric, all free.** The bounded search with a strict witness gives a complete set in that scope. Without such a witness an eventual comparison must be uniform as the smaller design count also grows. The fixed-design residue argument is for fixed exponent and denominator and does not provide that bound.
+- **Beta-binomial, held alpha.** [Adjacent global ties](2026-12-13-bbinom-tails.md#infinitely-many-exact-adjacent-ties) occur for infinitely many algebraic holds. The general pattern and rationality of the crossing values remain open.
+- **Beta-negative-binomial, held beta or size.** The [finite comparison and crossing proof](2026-12-13-bnbinom-uniqueness.md) leaves effective equality of noninteger critical heights open. The real crossing need not be representable in binary64. With [alpha held](2026-12-13-bnbinom-swap.md#exactly-three-labeled-maxima-at-a-crossing) exactly two orbits win at one real crossing. The general count remains open.
+- **Hypergeometric, all free.** The [effective comparison](2026-11-30-atlas-coverage46-report.md) closes the growing-population search. Classifying the number of winning design orbits without running the search remains open.
 - **Continuous profiles.** For exponentiated Weibull and PGW at held scale, there is a compact finite list, but no general comparison proving one critical height wins or an exact sample refuting it. For generalized gamma with held location, sign symmetry settles the singleton case and the general root list is finite. The existence of a tie for asymmetric log residuals remains open. Held-scale generalized gamma needs a general count at higher-order zero-shape seams. The exact crossing proofs for Bhattacharjee and inverse transformed gamma do not count every root tied at the crossing. Skew-normal and generalized gamma reflection show at least two winners and leave additional orbits open.
 - **Exact arithmetic for continuous ties.** Root and height comparisons in the finite sets are mathematical characterizations. In general a collection of increasingly narrow likelihood intervals cannot establish exact equality. The Lomax-derived, triangular, Bhattacharjee and transformed-gamma crossings are specified over the reals. Except for the explicitly dyadic examples, no binary64 representability claim is made.
 

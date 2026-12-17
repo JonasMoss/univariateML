@@ -1,44 +1,24 @@
-# univariateML
+# univariateML <img src="bindings/r/man/figures/logo.png" align="right" width="94" alt="univariateML logo" />
 
-**Working vision.** Given a sample and a univariate model, say where the
-likelihood is largest and what evidence supports the answer. A fit can return
-one maximizer or a set, identify a limiting distribution, or explain how the
-likelihood becomes unbounded. When the computation is inconclusive, the result
-should say how far it got. We call this *solid maximum likelihood*.
+univariateML combines **statistical software** and **a library of proofs**
+for maximum likelihood estimation in univariate models.
 
-For example, with both negative-binomial parameters free and a positive sample
-mean, a finite MLE exists exactly when the sample variance (divisor *n*)
-exceeds the mean. Otherwise the supremum is approached at the Poisson model.
-This is a fact about the observed counts. How often it happens under repeated
-sampling, and which intervals are valid nearby, are further questions.
+The R package and C++ library fit distributions by searching for global
+maxima. The proofs address when estimates exist, when they are unique,
+and how they behave as the sample grows.
 
-- [Working vision and structural review](dev/research/2026-12-12-working-vision.md)
-- [Existence atlas by family and held coefficients](dev/research/existence-atlas/overview.md)
-- [R package: usage and distribution catalog](bindings/r/README.md)
-- [C++ library](univariateML-cpp/): public headers remain under `cppunivariate/`
-- [JavaScript / WebAssembly binding](bindings/js/README.md)
-- [Planned Python bindings](bindings/python/README.md)
-- [Engineering and build guide](AGENTS.md)
-- [Development records](dev/STATUS.md), [plans](dev/roadmap/README.md) and
-  [research](dev/research/)
+The project spans **88 distribution families**. For **523 model configurations**, we have [proved in Lean](dev/research/existence-atlas/overview.md) when the
+maximum exists and classified the ways it can fail to exist. Our
+[asymptotics map](dev/research/asymptotics-coverage/README.md) covers **1,049 cases**, including data drawn from limiting distributions.
 
-Install the published R package from CRAN:
+- Estimation: **[How hard can it be to fit a binomial?](dev/research/why-univariateML.md)**
+- Asymptotics for normal inverse Gaussian: **[When the data are normal, how often does the normal win?](dev/research/nig-asymptotics.md)**
 
+## Get started in R
 ```r
 install.packages("univariateML")
 ```
 
-Build the development R package from this checkout (R, Rcpp, BH and the
-repository's development dependencies are required):
+[CRAN release](https://cran.r-project.org/package=univariateML) · [R examples](bindings/r/README.md#usage) · [Development version](dev/README.md) · [License](LICENSE.md)
 
-```sh
-just regen
-R CMD INSTALL univariateML-r
-```
-
-For C++ consumers, add `univariateML-cpp/include` to the include path and
-provide Boost.Math. See [CMake configuration](univariateML-cpp/CMakeLists.txt)
-and [tests](univariateML-cpp/tests/) for usage. Run `just cpp-test` to build
-and test the core.
-
-See [LICENSE.md](LICENSE.md) for licensing.
+univariateML began as an R package for maximum likelihood estimation, without a general guarantee that its numerical routines found the global maximum.

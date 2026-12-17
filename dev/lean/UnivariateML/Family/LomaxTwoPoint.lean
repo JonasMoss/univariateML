@@ -100,7 +100,7 @@ private theorem u_mul (x : Fin n → ℝ) (r : ℝ) :
     r * avg (fun i ↦ -x i / (1 + r * x i)^2) = -C x r := by
   simp only [C, avg, ← mul_div_assoc, Finset.mul_sum, mul_neg, neg_div, Finset.sum_neg_distrib]
 
-private theorem h_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) {r : ℝ}
+theorem h_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) {r : ℝ}
     (hr : 0 ≤ r) :
     HasDerivAt (H x)
       (avg (fun i ↦ x i / (1 + r * x i)) +
@@ -115,7 +115,7 @@ private theorem h_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) {
   convert hd.congr_of_eventuallyEq he.symm using 1
   ring
 
-private theorem f_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) {r : ℝ}
+theorem f_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) {r : ℝ}
     (hr : 0 < r) : HasDerivAt (F x) ((U x r / Ar x r * H x r) / r) r := by
   have ha := (Ar_pos hn hx hr).ne'
   have hu := (U_pos hn hx hr.le).ne'
@@ -339,7 +339,7 @@ private theorem score_stationary_cubic (hn : 0 < n) {x : Fin n → ℝ} (hx : �
   have hnum := (div_eq_zero_iff.mp h.symm).resolve_right hden
   exact (mul_eq_zero.mp hnum).resolve_left (pow_ne_zero _ hr.ne')
 
-private theorem score_zero_at_zero (hn : 0 < n) (x : Fin n → ℝ) : H x 0 = 0 := by
+theorem score_zero_at_zero (hn : 0 < n) (x : Fin n → ℝ) : H x 0 = 0 := by
   have hN := (cast_pos hn).ne'
   simp [H, B, U, Ar, avg, hN]
 
@@ -374,7 +374,7 @@ private theorem no_three_score_zeros (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ 
     (score_stationary_cubic hn hx ha hc hs (hu.trans hj.1) hzj)
     (score_stationary_cubic hn hx ha hc hs ((hu.trans huv).trans hk.1) hzk)
 
-private theorem F_eq_gap (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) (r : ℝ) :
+theorem F_eq_gap (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) (r : ℝ) :
     F x r = gap x (r * avg x) := by
   have hm := (avg_pos hn hx).ne'
   have h (i : Fin n) : r * avg x * y x i = r * x i := by
@@ -382,7 +382,7 @@ private theorem F_eq_gap (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) 
     field_simp [hm]
   simp only [F, gap, A, h, Ar]
 
-private theorem joint_to_profile (hn : 0 < n) {x : Fin n → ℝ}
+theorem joint_to_profile (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) {p : ℝ × ℝ} (hp : p ∈ domain)
     (hmax : IsMaxOn (fun q : ℝ × ℝ ↦ logLik x q.1 q.2) domain p) :
     p.1 = shape x p.2 ∧ IsMaxOn (F x) (Ioi 0) p.2 := by
@@ -400,7 +400,7 @@ private theorem joint_to_profile (hn : 0 < n) {x : Fin n → ℝ}
   rw [profile_gap hn hx ht, profile_gap hn hx hp.2, ← F_eq_gap hn hx, ← F_eq_gap hn hx] at hle
   exact le_of_mul_le_mul_left hle (cast_pos hn)
 
-private theorem stationary_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+theorem stationary_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     {r : ℝ} (hr : 0 < r) (hz : deriv (F x) r = 0) : H x r = 0 := by
   rw [(f_deriv hn hx hr).deriv] at hz
   exact (mul_eq_zero.mp ((div_eq_zero_iff.mp hz).resolve_right hr.ne')).resolve_left
@@ -459,7 +459,7 @@ theorem joint_unique_iff (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     exact joint_unique hn hx hs ((exists_max_iff hn hx).mpr h)
 
 private theorem scaled_log_bound (k : ℕ) {t q : ℝ} (ht : |t| < 1)
-    (hq : q = 2^k * (1-t)) :
+    (hq : q = 2 ^ k * (1 - t)) :
     |log q - ((k : ℝ) * log 2 -
       ∑ i ∈ Finset.range 12, t^(i+1)/(i+1))| ≤ |t|^13/(1-|t|) := by
   rw [hq, log_mul (by positivity) (sub_pos.mpr ((abs_lt.mp ht).2)).ne', log_pow]

@@ -87,6 +87,8 @@ The reciprocal of $r/[(1+ar)B]$ is $\overline{x(1+ar)/(1+rx)}$, strictly decreas
 
 ## Small samples and numerical evidence
 
+**Update, 2026-12-13.** The [three-observation construction](2026-12-13-lomax-three.md) settles both minimum sample sizes. Three observations suffice for two strict local maxima and for two global maxima. The [general crossing theorem](2026-12-13-face-crossings.md#lomax) gives another class of examples by adding a large observation to replicated two-level blocks.
+
 **Proved.** The integer sample $(1,3000,3000,22000)$ has strict score signs $+,-,+,-$ at $r=10^{-5},10^{-3},10^{-1},1$. Applying the rational log bounds above and exact $B/U$ gives $H$ respectively in $(0.0010,0.0011),(-0.117,-0.115),(1.43,1.44),(-0.313,-0.311)$. Each disjoint positive-to-negative bracket contains an interior maximum. Analyticity and nonconstancy give strictness. Thus three distinct support points are necessary and sufficient for the existence of a sample with two local maxima. [Rational checks](2026-11-25-lomax-uniq-math-data/exact_checks.py)
 
 **Numerical.** The binary64 scan varied consecutive log-support gaps over $\{0.125,0.5,1,2,3,5,8,12,20,40,64,96,128,192\}$. It used all positive multiplicity vectors through total sample size 12, all denominator-20 weight vectors and denominator-100 vectors with at least one unit numerator. After deduplication the two-point search had 55 weight vectors and 770 profiles, with at most one detected maximum. The three-point search had 619 weight vectors and 121,324 profiles, with at most two detected maxima. It sampled $\log(r\max x)$ in steps of 0.125 from $-16$ through $\log(\max x/\min x)+12$ and counted positive-to-negative score crossings. The smallest detected sample size with two maxima was four, with weights $(1/4,1/2,1/4)$ and log gaps $(8,2)$. Rounding its support to $(1,3000,22000)$ led to the exact sign check above.
@@ -128,5 +130,4 @@ For Lean, add a theorem giving $\exists! p$ in the existing domain with IsMaxOn 
 
 ## Open
 
-- The minimum sample size for a finite global tie lies between 3 and 21. For two local maxima the bounds are 3 and 4. The structured scan did not detect a size-three example, so the equal-weight three-point case remains open.
 - The exact tie is specified over the reals. Exact binary64 representability and a production trace in which a distinct root displaces an earlier root and changes the returned answer remain open. The need for competing-root comparison follows mathematically regardless of queue order.

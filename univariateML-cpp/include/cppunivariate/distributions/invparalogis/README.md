@@ -84,11 +84,11 @@ existence:
   uniqueness: unknown
   statement: >-
     With both coefficients free, constant positive samples have unbounded
-    likelihood. A finite maximum exists for nonconstant samples, but joint uniqueness
-    is not established.
+    likelihood. Nonconstant samples have a finite maximum. For every
+    $k \ge 2$, some samples on $k$ distinct levels have exactly $k$ joint maxima.
     Holding scale gives a finite shape maximum for every positive sample,
-    including constant data. Uniqueness of this conditional shape maximum is
-    not established here. Holding shape gives a unique finite scale maximum
+    including constant data. Ties can occur in either fit, but almost every
+    attaining sample has a unique fit at fixed counts. Holding shape gives a unique finite scale maximum
     for every positive sample. Holding both leaves likelihood evaluation.
     Samples whose relative spread $\delta$ is of the order of the binary64
     resolution (for example $[c,c,c^+]$) have a finite maximizer with
@@ -115,6 +115,34 @@ The upper-tail exponent is $\alpha$ and the
 lower-tail power is $\alpha^2$.
 
 ## Details
+
+With both parameters free, every count from one through $k$ occurs on
+$k\ge 2$ distinct positive levels. Raising the data to a common increasing
+positive power strictly decreases the winning shapes. With scale held,
+take powers relative to that scale. Both experiments have only finitely
+many powers with ties. [Proof and rules for counting all winners](../../../../../dev/research/evaluations/2026-12-16-paralogistic.md).
+
+With both parameters free on nonconstant data, fix the ordered counts and
+let $w$ be the fraction at the highest level. Some choice of real levels
+gives a tie exactly when $w<w_c$, with $w_c\approx0.13252673288819$.
+On two levels below this cutoff, exactly one log spacing gives a tie.
+Eight observations suffice for two global fits.
+[Three global fits require at least 45 observations and occur with 114](../../../../../dev/research/evaluations/2026-12-16-paralogistic-three.md).
+A log range at most $\Delta_c$ guarantees
+uniqueness for any counts, with $\Delta_c\approx62.47587487392$.
+[Sharp count and range tests](../../../../../dev/research/evaluations/2026-12-16-paralogistic-counts.md)
+and [two-level classification](../../../../../dev/research/evaluations/2026-12-16-paralogistic-folds.md).
+
+All stationary shapes lie in an interval $(b/2,b)$ determined by one
+monotone equation. The largest and smallest globally winning shapes have
+ratio strictly below $\sqrt e$. [Sharp shape bounds](../../../../../dev/research/evaluations/2026-12-16-paralogistic-width.md).
+
+Let $M$ be the mean absolute deviation of the natural log observations
+from their mean. With both parameters free on nonconstant data, $M\le11$
+guarantees uniqueness. For each fixed $k$ there are at most $k$ local
+maxima for sufficiently large $M$, uniformly over all counts. The proof
+gives no numerical threshold for this last result.
+[Spread bounds](../../../../../dev/research/evaluations/2026-12-16-paralogistic-clusters.md).
 
 Reciprocation transports both exact real-sample global ties, with all coefficients free or with scale held at one. It inverts each maximizing scale and preserves the shape hold. [Proof](../../../../../dev/research/evaluations/2026-11-25-paralogis-math-report.md#reciprocal-transfer-and-verification).
 
@@ -184,9 +212,8 @@ on $[0,\infty)$ also contains point masses, including at zero.
 Tight concentration paths at infinite shape yield weak point masses; these
 do not supply a Lebesgue-density likelihood face. Constant joint samples
 have unbounded likelihood, while held scale removes that collapse, as in
-the parent proof. General analytic uniqueness for arbitrary samples remains
-open; successful certification establishes the unique global maximum for
-the actual sample.
+the parent proof. A successful uniqueness certificate applies to the supplied
+sample. Other samples can have several global maxima.
 
 ## R notes
 

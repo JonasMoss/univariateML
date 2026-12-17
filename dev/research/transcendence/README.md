@@ -14,8 +14,10 @@ statement explicitly to each dependent theorem.
 
 ## Pointwise uniqueness and exact decisions
 
-Nine base regimes with one-sided uniqueness results over real data now
-have written uniqueness theorems under SC on specified arithmetic inputs.
+Nine base regimes have written uniqueness theorems under SC on specified
+arithmetic inputs. Seven also have [unconditional multiplicity bounds
+and an ordered classification](../evaluations/2026-12-16-pareto-peaks.md)
+on arbitrary real samples, where several optima can occur.
 The [six Lomax regimes](../evaluations/2026-12-13-lomax-transfers.md) give
 uniqueness **if attained** on positive algebraic data or excesses with
 rational held powers. The other three give **existence and uniqueness**.
@@ -29,9 +31,10 @@ rational held powers. The other three give **existence and uniqueness**.
 These strengthened statements await Lean proofs. The tasks below for the
 GPD, folded normal and shifted Gompertz faces cover only part of each result.
 
-The [decision audit](exp-atlas.md) checks all 147 one-sided regimes.
-It finds 43 reductions to the real exponential field, five to real closed
-fields and four independent integer procedures. For some of these families
+The [decision audit](exp-atlas.md) checks all 110 one-sided regimes.
+It finds 27 reductions to the real exponential field, one to real closed
+fields and six separate integer procedures. The all-free beta-binomial
+procedure uses SC for the fitted NB comparison. The other five are unconditional. For some of these families
 [scalar root isolation](../evaluations/2026-12-13-pointwise-decisions.md)
 gives a direct way to compute the winning fit. In particular Lomax
 attainment on positive algebraic data is decidable without SC.
@@ -61,7 +64,8 @@ The [beta-binomial comparison proof](../evaluations/2026-12-13-bbinom-heights.md
 gives [all_free_criterion](../../lean/UnivariateML/Family/BBinomStrict.lean#L104)
 unconditionally. The strict Poisson comparison needs no SC. For the fitted NB
 the weak comparison is unconditional and the [strict upgrade](../../lean/UnivariateML/Family/BBinomStrict.lean#L91)
-requires SC.
+requires SC. The [new size-tail argument](../evaluations/2026-12-13-bbinom-tails.md)
+gives the missing finite cutoff at exact equidispersion in writing.
 
 ## Shared Lean results
 

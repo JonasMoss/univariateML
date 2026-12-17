@@ -127,7 +127,8 @@ existence:
     when at least one count is interior. Holding one shape leaves only the
     point-mass case. With $n = 1$ the shapes are not identified, because the
     model is a Bernoulli distribution. At $n=0$ both shapes are also
-    unidentified. At known sizes two through eight with an interior count and positive dispersion sign, the attained two-shape fit is unique. With beta held and size free,
+    unidentified. At every known size of at least two, an attained two-shape fit
+    is unique. With beta held and size free,
     constant positive data have only a point-mass supremum; all-zero data
     attain likelihood one at size zero with alpha unidentified. For other
     samples a finite maximum exists, though the numerical search may stop
@@ -137,9 +138,10 @@ existence:
     against the negative-binomial face or the size budget.
   reason: >-
     At size two the interior histogram is saturated when the fitted dispersion
-    is positive. At size three, and at sizes four through eight, every finite
-    stationary concentration has negative profile curvature, so the profile
-    has at most one stationary maximum.
+    is positive. At every fixed size $n \ge 2$, the log likelihood has negative
+    definite Hessian at every stationary point. Profiling the mean at fixed
+    concentration gives a strictly downward score crossing at each root,
+    hence at most one root.
     Write $p = \alpha/(\alpha+\beta)$ and $s = 1/(\alpha+\beta)$. A sample with
     a count strictly between 0 and $n$ loses all likelihood as $s \to \infty$
     or as $p$ tends to 0 or 1, so the binomial face $s = 0$ is its only
@@ -159,6 +161,18 @@ The mass factors as `Gamma(N+1)/Gamma(N+alpha+beta) * Gamma(x+alpha)/Gamma(x+1) 
 The limit and sample conditions are supported by the [existence analysis](../../../../../dev/research/evaluations/2026-10-31-open-existence-report.md). The number of trials $n$ is normally known. A binomial-limit declaration requires the signed certificate below; a small finite likelihood gain is never discarded in favour of that limit.
 
 With both shapes held it can also be estimated: each observed probability decreases in $n$ once $n + 1 \ge x(\alpha + \beta - 1)/\alpha$, so a finite search over $n$ finds the maximum. For a positive constant count $x$, the adjacent ratio crosses one at $x(\alpha+\beta-1)=\alpha(n+1)$. Equality is checked with an error-free expansion for the supplied shape values. The search shares the enumeration-cell budget across candidate likelihoods. With $n$ also held, the likelihood is simply evaluated. Estimating $n$ with $\alpha$ held uses a negative-binomial face and a uniform tail bound; with both shapes free only the all-zero sample is supported. There the maximum requires size zero and every pair of positive shapes attains it. Holding $\beta$ is not equivalent to holding $\alpha$ after reflecting the counts, because the reflection $x \mapsto n - x$ depends on the unknown $n$.
+
+The [unbounded-size analysis](../../../../../dev/research/evaluations/2026-12-13-bbinom-tails.md)
+gives a mathematical enumeration for algebraic held alpha. On $(0,0,0,2)$
+there are infinitely many held alpha values approaching one from below
+at which exactly two adjacent sizes maximize. With [beta held](../../../../../dev/research/evaluations/2026-12-14-bbinom-beta.md)
+and a nonconstant sample, ties occur only at algebraic holds and finitely
+often on any bounded interval. On $(7,8,13)$ exactly sizes 13 and 14 win
+at the first switch. With both shapes free, the
+finite reduction includes the Poisson case even when the fourth-order
+term vanishes. The remaining exact comparison with a fitted negative
+binomial is conditional on real Schanuel. These results do not extend
+the implemented search or its budget.
 
 ## Signed binomial-face certificate
 
@@ -399,8 +413,9 @@ coefficient conversion reserves $8\epsilon$; $\epsilon_L$ is the arithmetic
 precision of the intermediates. Global comparisons include the existing
 $128\epsilon$ upper padding and an additional feasible-anchor margin.
 These are practical floating-point margins, not outward-rounded intervals.
-A general symbolic uniqueness theorem remains unknown; at sizes zero and
-one the previously described continua are explicit counterexamples.
+For known $n \ge 2$ the [stationary curvature proof](../../../../../dev/research/evaluations/2026-12-13-bbinom-uniqueness.md)
+establishes uniqueness whenever the fit exists. Root accuracy and comparisons
+across different trial counts require separate checks.
 
 An uncertified finite proposal is refined conditional on its selected integer
 size. The natural-shape score and information are rational rising-factorial

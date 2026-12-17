@@ -151,6 +151,10 @@ At shape one the translated inverse uses the log-logistic member with a compensa
 
 ## Details
 
+At fixed minimum, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+counts all maximizing fits. On $k$ distinct positive excesses at most $k-1$
+finite fits can win. This bound is sharp even with the limit tied.
+
 Fitting holds the threshold fixed and accepts finite observations at or above it. Threshold ties follow the endpoint rules above. For strictly positive excesses, subtracting the threshold reduces the fit to [Lomax](../lomax/README.md), with shape $\kappa=\alpha$ and rate $\lambda=1/\sigma$.
 
 For the joint excess fit, put $y_i=x_i-\mu$, $z_i=y_i/\bar y$, $\bar u=\bar y/(\prod_i y_i)^{1/n}$ and $\psi(u)=n^{-1}\sum_i\log(e^{-u}+uz_i)$. A finite maximum exists exactly when $\psi(u)\le0$ somewhere in $0<u<\bar u$. Otherwise the supremum is the shifted exponential limit. This profile comparison does not establish uniqueness. The certified Lomax search bounds the entire existence interval and stops if its comparison cannot be resolved; see [Lomax](../lomax/README.md) for the practical floating-point margin.

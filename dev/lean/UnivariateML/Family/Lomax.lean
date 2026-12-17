@@ -127,7 +127,7 @@ theorem logLik_tendsto (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) {r : ℝ} (hr
     Tendsto (fun κ : ℝ ↦ logLik x κ (r / κ)) atTop (𝓝 (expLogLik x r)) := by
   exact tendsto_finsetSum _ (fun i _ ↦ logDensity_tendsto hr (hx i))
 
-private theorem avg_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+theorem avg_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     0 < avg x := by
   let : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   exact div_pos (Finset.sum_pos (fun i _ ↦ hx i) Finset.univ_nonempty) (by exact_mod_cast hn)
@@ -244,7 +244,7 @@ theorem profile_gap (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
   field_simp [hspos.ne']
   ring
 
-private theorem bestExp_le_upperBound (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+theorem bestExp_le_upperBound (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     {b : ℝ} (hb : b ∈ upperBounds ((fun p : ℝ × ℝ ↦ logLik x p.1 p.2) '' domain)) :
     bestExp x ≤ b := by
   have hr : 0 < (avg x)⁻¹ := inv_pos.mpr (avg_pos hn hx)
@@ -292,7 +292,7 @@ private theorem gap_continuousAt_zero (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀
     simp [h] at hpos
   simp [gap, log_div ha hq]
 
-private theorem gap_continuousOn (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+theorem gap_continuousOn (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     ContinuousOn (gap x) (Ici 0) := by
   intro q hq
   have hq' : 0 ≤ q := hq
@@ -309,7 +309,7 @@ private theorem gap_continuousOn (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0
   exact (((continuousAt_log h.ne').sub ((continuousAt_log (A_pos hn hx h).ne').comp hA)).sub
     hA).continuousWithinAt
 
-private def qOf (u : ℝ) : ℝ := u * exp u
+def qOf (u : ℝ) : ℝ := u * exp u
 
 private theorem qOf_pos {u : ℝ} (hu : 0 < u) : 0 < qOf u := mul_pos hu (exp_pos _)
 
@@ -365,7 +365,7 @@ private theorem gap_nonneg_iff (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 <
     have hl := (log_le_log_iff ha hu).mpr hle
     linarith
 
-private theorem uBar_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+theorem uBar_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
     0 < uBar x :=
   div_pos (avg_pos hn hx) (rpow_pos_of_pos (Finset.prod_pos fun i _ ↦ hx i) _)
 
@@ -395,7 +395,7 @@ private theorem psi_gt_log (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i
   field_simp
   ring
 
-private theorem gap_tail_neg (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+theorem gap_tail_neg (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     {u : ℝ} (hu : uBar x ≤ u) : gap x (qOf u) < 0 := by
   have hp := uBar_pos hn hx
   have hu' := hp.trans_le hu

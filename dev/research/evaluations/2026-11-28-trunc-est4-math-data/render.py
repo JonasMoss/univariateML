@@ -23,6 +23,12 @@ PROLOGUE = ("report-base.md", "counts.md", "submodels.md")
 EVALUATIONS = "dev/research/evaluations/"
 
 
+def fragment(name):
+    """Move the fragment's relative links up one level with the report."""
+    text = (HERE / name).read_text()
+    return text.replace("](../", "](").replace("](./", f"]({HERE.name}/")
+
+
 def anchor(heading):
     return re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
 
@@ -137,7 +143,7 @@ def build():
     masks = {key: value for key, value in masks.items() if any(r["status"] == "written" for r in value.values())}
     assert {f for f, _ in masks} == FAMILIES
     assert len(masks) == 184
-    intro, counts, submodels = [(HERE / p).read_text() for p in PROLOGUE]
+    intro, counts, submodels = [fragment(p) for p in PROLOGUE]
     intro, label = intro.split("## Regime results", 1)
     parts = [intro, counts, "\n", submodels, "\n## Regime results", label]
     proposed = []
@@ -258,7 +264,7 @@ def build():
                  "An attainment or failure entry can retain the stated hold and sample restrictions. "
                  "The bound-set rows cover every regime with an attained positive finite fit. "
                  "[Proof rows](2026-11-28-trunc-est4-math-data/proofs.csv)\n")
-    parts.append((HERE / "closing.md").read_text())
+    parts.append(fragment("closing.md"))
     parts.append("\n| Family | Held | Remaining work on the displayed positive-width windows |\n"
                  "| --- | --- | --- |\n")
     for (family, held), conditions in sorted(frontiers.items()):

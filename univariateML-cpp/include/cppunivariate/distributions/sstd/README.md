@@ -204,6 +204,13 @@ The skew Student-t distribution combines heavy tails with asymmetry using the Fe
 
 ## Details
 
+With degrees of freedom held, the [total width analysis](../../../../../dev/research/evaluations/2026-12-16-sstd.md)
+counts finite winners and includes ties with excluded limits. When both
+moments are free, increasing the held degrees of freedom can only increase
+the optimal total denominator width. This ordering concerns the widths
+inside the two density kernels. The public standard deviation also
+depends on the shape and skew.
+
 The all-free accuracy check uses second-order chain derivatives of the
 variance-standardized two-piece t density, including the shape-dependent moment
 correction. Half-step gamma ratios and the normal-limit kernel are combined

@@ -676,7 +676,7 @@ theorem free_threshold_unbounded {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i)
 
 ### `UnivariateML.Endpoint2ParetoII.held_threshold_criterion`
 
-Exact held-threshold existence criterion, including compatible observations equal to the threshold. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L133)
+Exact held-threshold existence criterion, including compatible observations equal to the threshold. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L153)
 
 ```lean
 theorem held_threshold_criterion (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
@@ -690,7 +690,7 @@ theorem held_threshold_criterion (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
 
 ### `UnivariateML.Endpoint2ParetoII.held_scale_shape_threshold`
 
-With fixed positive scale and shape the closed sample minimum is the unique maximizing threshold. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L164)
+With fixed positive scale and shape the closed sample minimum is the unique maximizing threshold. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L201)
 
 ```lean
 theorem held_scale_shape_threshold (hn : 0 < n) {d : Fin n → ℝ}
@@ -701,7 +701,7 @@ theorem held_scale_shape_threshold (hn : 0 < n) {d : Fin n → ℝ}
 
 ### `UnivariateML.Endpoint2ParetoII.held_scale_fit`
 
-At fixed scale, a sample with at least two different observations has a unique finite threshold and shape fit. With all gaps zero the likelihood instead grows without bound at closed contact. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L181)
+At fixed scale, a sample with at least two different observations has a unique finite threshold and shape fit. With all gaps zero the likelihood instead grows without bound at closed contact. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L218)
 
 ```lean
 theorem held_scale_fit (hn : 0 < n) {d : Fin n → ℝ}
@@ -714,7 +714,7 @@ theorem held_scale_fit (hn : 0 < n) {d : Fin n → ℝ}
 
 ### `UnivariateML.Endpoint2ParetoII.held_shape_fit`
 
-The fixed-shape threshold/scale fit is unique exactly when the scale-collapse exponent is positive. Its threshold is closed contact. For negative exponent the likelihood diverges, and at zero exponent the finite contact limit strictly exceeds every feasible finite value. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L309)
+The fixed-shape threshold/scale fit is unique exactly when the scale-collapse exponent is positive. Its threshold is closed contact. For negative exponent the likelihood diverges, and at zero exponent the finite contact limit strictly exceeds every feasible finite value. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L346)
 
 ```lean
 theorem held_shape_fit (hn : 0 < n) {d : Fin n → ℝ}
@@ -730,7 +730,7 @@ theorem held_shape_fit (hn : 0 < n) {d : Fin n → ℝ}
 
 ### `UnivariateML.Endpoint2ParetoII.held_shape_zero_exponent_sup`
 
-At equality in the scale-collapse exponent the contact limit is the exact, strictly unattained supremum. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L459)
+At equality in the scale-collapse exponent the contact limit is the exact, strictly unattained supremum. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L496)
 
 ```lean
 theorem held_shape_zero_exponent_sup (hn : 0 < n) {d : Fin n → ℝ}
@@ -742,7 +742,7 @@ theorem held_shape_zero_exponent_sup (hn : 0 < n) {d : Fin n → ℝ}
 
 ### `UnivariateML.Endpoint2ParetoII.held_threshold_three_level_tie`
 
-The exact three-level Lomax crossing transfers to a held Pareto II threshold of zero. Pareto II uses reciprocal scale coordinates. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L477)
+The exact three-level Lomax crossing transfers to a held Pareto II threshold of zero. Pareto II uses reciprocal scale coordinates. [Endpoint2ParetoII.lean](../../lean/UnivariateML/Family/Endpoint2ParetoII.lean#L514)
 
 ```lean
 theorem held_threshold_three_level_tie :

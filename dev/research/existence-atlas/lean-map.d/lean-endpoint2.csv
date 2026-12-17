@@ -749,24 +749,24 @@ pareto2,all free,UnivariateML.Endpoint2ParetoII.free_threshold_unbounded,dev/lea
     let D : Set (ℝ × ℝ × ℝ) := Ici 0 ×ˢ Lomax.domain
     let L : ℝ × ℝ × ℝ → ℝ := fun p ↦ Transfer.ParetoII.logLik d (-p.1) p.2.1 p.2.2
     ¬ BddAbove (L '' D) ∧ ¬ ∃ p ∈ D, IsMaxOn L D p","criterion, failure, uniqueness",,Uses closed contact at the minimum when compatible.,"{""criterion"":""full"",""failure"":""full"",""uniqueness"":""full""}"
-pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_criterion,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,133,"Exact held-threshold existence criterion, including compatible observations equal to the threshold."," (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
+pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_criterion,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,153,"Exact held-threshold existence criterion, including compatible observations equal to the threshold."," (hn : 0 < n) {x : Fin n → ℝ} {μ : ℝ}
     (hx : ∀ i, μ ≤ x i) :
     (∃ p ∈ Lomax.domain,
       IsMaxOn (fun q : ℝ × ℝ ↦ Transfer.ParetoII.logLik x μ q.1 q.2) Lomax.domain p) ↔
     (∀ i, μ < x i) ∧
       ∃ u ∈ Ioo 0 (Lomax.uBar (Transfer.ParetoII.excess x μ)),
         Lomax.psi (Transfer.ParetoII.excess x μ) u ≤ 0",criterion,,Uses closed contact at the minimum when compatible.,"{""criterion"":""full""}"
-pareto2,scale+shape,UnivariateML.Endpoint2ParetoII.held_scale_shape_threshold,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,164,With fixed positive scale and shape the closed sample minimum is the unique maximizing threshold.," (hn : 0 < n) {d : Fin n → ℝ}
+pareto2,scale+shape,UnivariateML.Endpoint2ParetoII.held_scale_shape_threshold,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,201,With fixed positive scale and shape the closed sample minimum is the unique maximizing threshold.," (hn : 0 < n) {d : Fin n → ℝ}
     (hd : ∀ i, 0 ≤ d i) {q s : ℝ} (hq : 0 < q) (hs : 0 < s) :
     ∃! t, t ∈ Ici (0 : ℝ) ∧
       IsMaxOn (fun u ↦ Transfer.ParetoII.logLik d (-u) q s) (Ici 0) t","criterion, failure, uniqueness",,Uses closed contact at the minimum when compatible.,"{""criterion"":""full"",""uniqueness"":""partial""}"
-pareto2,scale,UnivariateML.Endpoint2ParetoII.held_scale_fit,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,181,"At fixed scale, a sample with at least two different observations has a unique finite threshold and shape fit. With all gaps zero the likelihood instead grows without bound at closed contact."," (hn : 0 < n) {d : Fin n → ℝ}
+pareto2,scale,UnivariateML.Endpoint2ParetoII.held_scale_fit,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,218,"At fixed scale, a sample with at least two different observations has a unique finite threshold and shape fit. With all gaps zero the likelihood instead grows without bound at closed contact."," (hn : 0 < n) {d : Fin n → ℝ}
     (hd : ∀ i, 0 ≤ d i) {s : ℝ} (hs : 0 < s) :
     let D : Set (ℝ × ℝ) := Ici 0 ×ˢ Ioi 0
     let L : ℝ × ℝ → ℝ := fun p ↦ Transfer.ParetoII.logLik d (-p.1) p.2 s
     ((∃ i, 0 < d i) → ∃! p, p ∈ D ∧ IsMaxOn L D p) ∧
       ((∀ i, d i = 0) → ¬ BddAbove (L '' D))","criterion, failure, uniqueness",,Uses closed contact at the minimum when compatible.,"{""criterion"":""full"",""failure"":""full"",""uniqueness"":""full""}"
-pareto2,shape,UnivariateML.Endpoint2ParetoII.held_shape_fit,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,309,"The fixed-shape threshold/scale fit is unique exactly when the scale-collapse exponent is positive. Its threshold is closed contact. For negative exponent the likelihood diverges, and at zero exponent the finite contact limit strictly exceeds every feasible finite value."," (hn : 0 < n) {d : Fin n → ℝ}
+pareto2,shape,UnivariateML.Endpoint2ParetoII.held_shape_fit,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,346,"The fixed-shape threshold/scale fit is unique exactly when the scale-collapse exponent is positive. Its threshold is closed contact. For negative exponent the likelihood diverges, and at zero exponent the finite contact limit strictly exceeds every feasible finite value."," (hn : 0 < n) {d : Fin n → ℝ}
     (hd : ∀ i, 0 ≤ d i) {q : ℝ} (hq : 0 < q) :
     let D : Set (ℝ × ℝ) := Ici 0 ×ˢ Ioi 0
     let L : ℝ × ℝ → ℝ := fun p ↦ Transfer.ParetoII.logLik d (-p.1) q p.2
@@ -775,12 +775,12 @@ pareto2,shape,UnivariateML.Endpoint2ParetoII.held_shape_fit,dev/lean/UnivariateM
       (exponent d q < 0 → ¬ BddAbove (L '' D)) ∧
       (exponent d q = 0 → ∃ C : ℝ,
         Tendsto (fun s ↦ L (0, s)) (𝓝[>] 0) (𝓝 C) ∧ ∀ p ∈ D, L p < C)","criterion, failure, uniqueness",,Uses closed contact at the minimum when compatible.,"{""criterion"":""full"",""failure"":""full"",""uniqueness"":""full""}"
-pareto2,shape,UnivariateML.Endpoint2ParetoII.held_shape_zero_exponent_sup,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,459,"At equality in the scale-collapse exponent the contact limit is the exact, strictly unattained supremum."," (hn : 0 < n) {d : Fin n → ℝ}
+pareto2,shape,UnivariateML.Endpoint2ParetoII.held_shape_zero_exponent_sup,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,496,"At equality in the scale-collapse exponent the contact limit is the exact, strictly unattained supremum."," (hn : 0 < n) {d : Fin n → ℝ}
     (hd : ∀ i, 0 ≤ d i) {q : ℝ} (hq : 0 < q) (hE : exponent d q = 0) :
     let D : Set (ℝ × ℝ) := Ici 0 ×ˢ Ioi 0
     let L : ℝ × ℝ → ℝ := fun p ↦ Transfer.ParetoII.logLik d (-p.1) q p.2
     ∃ C : ℝ, IsLUB (L '' D) C ∧ ∀ p ∈ D, L p < C",failure,,Uses closed contact at the minimum when compatible.,"{""failure"":""partial""}"
-pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_three_level_tie,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,477,The exact three-level Lomax crossing transfers to a held Pareto II threshold of zero. Pareto II uses reciprocal scale coordinates.," :
+pareto2,min,UnivariateML.Endpoint2ParetoII.held_threshold_three_level_tie,dev/lean/UnivariateML/Family/Endpoint2ParetoII.lean,514,The exact three-level Lomax crossing transfers to a held Pareto II threshold of zero. Pareto II uses reciprocal scale coordinates.," :
     ∃ a ∈ Ioo ((2 : ℝ) ^ 512)⁻¹ ((2 : ℝ) ^ 32)⁻¹,
       let x : Fin 21 → ℝ := fun i ↦ if i.val = 0 then a else if i.val ≤ 10 then 1 else 100
       ∃ p q : ℝ × ℝ, p ≠ q ∧

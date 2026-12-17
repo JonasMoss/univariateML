@@ -108,6 +108,10 @@ The inverse Pareto distribution models positive heavy-tailed data as the recipro
 
 ## Details
 
+When shape and scale are free, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)
+counts all maximizing fits. On $k$ distinct positive levels at most $k-1$
+finite fits can win. This bound is sharp even with the limit tied.
+
 The reciprocal transformation preserves the entire maximizing set. Attained joint fits with at most two support values are unique, and exact three-value real samples can have two finite winners. [Proof](../../../../../dev/research/evaluations/2026-11-25-lomax-uniq-math-report.md#transfer-and-lean).
 
 The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-positive.md) gives the boundary arguments and their held-parameter conditions.

@@ -114,6 +114,11 @@ produces heavy tails; $\sigma$ describes scale rather than a standard deviation.
 
 ## Details
 
+With location free, [varying frequencies](../../../../../dev/research/evaluations/2026-12-16-slash.md)
+counts all global fits, including finite winners tied with collapse.
+With both parameters free a balanced pair wins uniquely at its midpoint.
+At fixed scale any positive number of global maxima can occur.
+
 The all-free location uses the fitted scale as its accuracy floor. Final joint
 location/log-scale refinement differentiates the slash log density analytically, with
 a power series at zero; this avoids resolving a shallow location maximum by

@@ -123,6 +123,11 @@ Near an edge of the uniform convolution, subtract its physical half-width before
 
 ## Details
 
+With Gaussian scale fixed, [the width classification](../../../../../dev/research/evaluations/2026-12-16-bhatt-width.md)
+gives all maximizers as the sample spread varies, whether location is held
+or fitted. Any positive number of distinct widths can maximize the likelihood,
+even on asymmetric samples with no repeated observations.
+
 With dimensionless width held, the Gaussian convolution kernel is strictly log-concave. A nonconstant sample then has one joint location–scale optimum. A physical half-width hold links dimensionless width to scale. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
 
 

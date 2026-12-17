@@ -1,0 +1,22 @@
+family,regime,theorem,file,line,statement,hypotheses_and_conclusion,scope,proof_marker,dossier_scope_note,coverage
+lomax,all free,UnivariateML.LomaxPeaks.stationary_finite,dev/lean/UnivariateML/Family/LomaxEnumeration.lean,27,The positive Lomax profile score has at most 2k−2 distinct roots on k positive levels.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+    (stationary x).Finite ∧ (stationary x).ncard + 2 ≤ 2 * (Finset.univ.image x).card",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial"",""case:stationary-bound"":""full""}"
+lomax,all free,UnivariateML.LomaxPeaks.enumerate,dev/lean/UnivariateML/Family/LomaxEnumeration.lean,54,The full winning set is obtained by comparing the stationary heights and retaining every highest rate reaching the exponential height.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+    winners x = (fun r ↦ (shape x r, r)) ''
+      {r ∈ stationary x | 0 ≤ F x r ∧ IsMaxOn (F x) (stationary x) r}",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial"",""case:finite-comparison"":""full""}"
+lomax,all free,UnivariateML.LomaxPeaks.global_bound,dev/lean/UnivariateML/Family/LomaxPeaks.lean,183,On k distinct positive levels the number of finite global Lomax fits is at most k−1.,"(hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) :
+    (winners x).Finite ∧ (winners x).ncard < (Finset.univ.image x).card",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial"",""case:global-bound"":""full""}"
+lomax,all free,UnivariateML.LomaxPeaks.all_counts,dev/lean/UnivariateML/Family/LomaxSharp.lean,32,"For each k ≥ 1 a common sample size realizes every finite count from zero to k−1 on k positive levels, with all winners tying the optimized exponential limit.","(k : ℕ) (hk : 0 < k) :
+    ∃ n : ℕ, 0 < n ∧ ∀ j : ℕ, j < k →
+      ∃ x : Fin n → ℝ, (∀ i, 0 < x i) ∧ (Finset.univ.image x).card = k ∧
+        (winners x).Finite ∧ (winners x).ncard = j ∧
+        ∀ p ∈ winners x, logLik x p.1 p.2 = bestExp x",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial"",""case:counts-at-limit"":""full""}"
+lomax,all free,UnivariateML.LomaxPeaks.all_counts_above,dev/lean/UnivariateML/Family/LomaxSharp.lean,47,"For each k ≥ 1 a common sample size realizes every positive count below k on k positive levels, with all winners strictly above the optimized exponential limit.","(k : ℕ) (hk : 0 < k) :
+    ∃ n : ℕ, 0 < n ∧ ∀ j : ℕ, 0 < j → j < k →
+      ∃ x : Fin n → ℝ, (∀ i, 0 < x i) ∧ (Finset.univ.image x).card = k ∧
+        (winners x).Finite ∧ (winners x).ncard = j ∧
+        ∀ p ∈ winners x, bestExp x < logLik x p.1 p.2",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial"",""case:counts-above-limit"":""full""}"
+lomax,all free,UnivariateML.LomaxPeaks.sharp,dev/lean/UnivariateML/Family/LomaxSharp.lean,62,"For every m ≥ 0 exactly m finite fits can win on m+1 positive levels, all tying the optimized exponential limit.","(m : ℕ) :
+    ∃ n : ℕ, 0 < n ∧ ∃ x : Fin n → ℝ, (∀ i, 0 < x i) ∧
+      (Finset.univ.image x).card = m + 1 ∧ (winners x).Finite ∧
+      (winners x).ncard = m ∧ ∀ p ∈ winners x, logLik x p.1 p.2 = bestExp x",,,Nonempty positive real samples with repetitions allowed. Exact real comparisons.,"{""uniqueness"":""partial""}"

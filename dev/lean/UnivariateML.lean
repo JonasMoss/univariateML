@@ -18,6 +18,9 @@ public import UnivariateML.Family.Gamma
 public import UnivariateML.Family.Endpoint
 public import UnivariateML.Family.Fatigue
 public import UnivariateML.Family.LomaxTwoPoint
+public import UnivariateML.Family.LomaxPeaks
+public import UnivariateML.Family.LomaxEnumeration
+public import UnivariateML.Family.LomaxSharp
 public import UnivariateML.Family.ClosedForm
 public import UnivariateML.Family.Beta
 public import UnivariateML.Family.Cauchy
@@ -50,6 +53,8 @@ public import UnivariateML.Family.Transfers3
 public import UnivariateML.Family.DiscreteWeibull
 public import UnivariateML.Family.TDist
 public import UnivariateML.Family.BinomialSize
+public import UnivariateML.Family.BinomialRational
+public import UnivariateML.Family.BinomialCardinality
 public import UnivariateML.Family.ShapeFacesInverseBurr
 public import UnivariateML.Family.ShapeFacesParetoIV
 public import UnivariateML.Family.ShapeFacesExpWeibull
@@ -283,6 +288,10 @@ public import UnivariateML.Family.Zero6Families
 public import UnivariateML.Family.Zero6Inflated
 public import UnivariateML.Family.Zero6Scores
 public import UnivariateML.Family.Zero6ZeroAtoms
+public import UnivariateML.Family.ZeroHurdle
+public import UnivariateML.Family.ZeroInflatedGolden
+public import UnivariateML.Family.ZeroInflatedParent
+public import UnivariateML.Family.ZeroInflatedSize
 public import UnivariateML.Family.Base7Binomial
 public import UnivariateML.Family.Base7DGamma
 public import UnivariateML.Family.Base7GPD
@@ -714,6 +723,11 @@ public import UnivariateML.Family.BP2BinomialPeaks
 public import UnivariateML.Family.BP2Representation
 public import UnivariateML.Family.BP2Signs
 public import UnivariateML.Family.BP2Stieltjes
+public import UnivariateML.Family.BP3Stieltjes
+public import UnivariateML.Family.BP3BinomialMultiplicity
+public import UnivariateML.Family.BP3BinomialWinners
+public import UnivariateML.Family.BP4BinomialLogs
+public import UnivariateML.Family.BP4BinomialPeaks
 public import UnivariateML.Family.CX1Frechet
 public import UnivariateML.Family.CX1GEVFree
 public import UnivariateML.Family.CX1GEVHeld
@@ -750,6 +764,7 @@ public import UnivariateML.Family.NIGHeldRate
 public import UnivariateML.Family.NIGHeldThird
 public import UnivariateML.Family.NIGHeldConstants
 public import UnivariateML.Family.NIGHeldCriterion
+public import UnivariateML.Family.NIGHeldFailure
 public import UnivariateML.Family.NIG3Failure
 public import UnivariateML.Family.NIG3Reflection
 public import UnivariateML.Family.NIG3Counterexample
