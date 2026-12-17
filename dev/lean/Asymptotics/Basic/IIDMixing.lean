@@ -96,7 +96,7 @@ theorem measurable_coupling {Ω X E : Type*} [MeasurableSpace Ω]
 fixed measurable observable if its input admits the following coupling.
 The input converges to a first copy, while the statistic changes by
 a negligible amount compared to evaluation on an independent second copy. -/
-theorem joint_of_splice {X E F : Type*}
+theorem joint_of_splice_inMeasure {X E F : Type*}
     [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
     [NormedAddCommGroup E] [PolishSpace E] [MeasurableSpace E] [BorelSpace E]
     [NormedAddCommGroup F] [SecondCountableTopology F] [MeasurableSpace F] [BorelSpace F]
@@ -107,7 +107,7 @@ theorem joint_of_splice {X E F : Type*}
     (hu : ∀ᵐ w ∂P, Tendsto (fun n ↦ U n w) atTop (𝓝 (V w)))
     {Z : ℕ → X → F} (hZ : ∀ n, Measurable (Z n))
     (hclt : TendstoInDistribution Z atTop id (fun _ ↦ P) Q)
-    (hdiff : ∀ᵐ w ∂P, Tendsto (fun n ↦ Z n (U n w) - Z n (W w)) atTop (𝓝 0))
+    (hright : TendstoInMeasure P (fun n w ↦ Z n (U n w) - Z n (W w)) atTop (fun _ ↦ 0))
     {Y : X → E} (hY : Measurable Y) :
     TendstoInDistribution (fun n w ↦ (Y w, Z n w)) atTop
       (fun z : X × F ↦ (Y z.1, z.2)) (fun _ ↦ P) (P.prod Q) := by
@@ -138,10 +138,6 @@ theorem joint_of_splice {X E F : Type*}
     rw [← Measure.map_map (hY.prodMap (hZ n)) (hV.measurable.prodMk hW), hind,
       Measure.map_prod_map P P hY (hZ n)]
   have hleft := measurable_coupling hU hV hu hY
-  have hright : TendstoInMeasure P (fun n w ↦ Z n (U n w) - Z n (W w))
-      atTop (fun _ ↦ 0) :=
-    tendstoInMeasure_of_tendsto_ae (fun n ↦
-      (((hZ n).comp (hU n).measurable).sub ((hZ n).comp hW)).aestronglyMeasurable) hdiff
   have hsub : TendstoInMeasure P (B - A) atTop 0 := by
     rw [tendstoInMeasure_iff_norm]
     intro ε hε
@@ -164,6 +160,26 @@ theorem joint_of_splice {X E F : Type*}
   apply Subtype.ext
   change P.map ((fun w ↦ (Y w, Z n w)) ∘ U n) = P.map (fun w ↦ (Y w, Z n w))
   rw [← Measure.map_map (hY.prodMk (hZ n)) (hU n).measurable, (hU n).map_eq]
+
+/-- A pathwise splice estimate also gives the required convergence in probability. -/
+theorem joint_of_splice {X E F : Type*}
+    [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
+    [NormedAddCommGroup E] [PolishSpace E] [MeasurableSpace E] [BorelSpace E]
+    [NormedAddCommGroup F] [SecondCountableTopology F] [MeasurableSpace F] [BorelSpace F]
+    {P : Measure X} [IsProbabilityMeasure P] {Q : Measure F} [IsProbabilityMeasure Q]
+    {U : ℕ → X → X} {V W : X → X} (hU : ∀ n, MeasurePreserving (U n) P P)
+    (hV : MeasurePreserving V P P) (hW : Measurable W)
+    (hind : P.map (fun w ↦ (V w, W w)) = P.prod P)
+    (hu : ∀ᵐ w ∂P, Tendsto (fun n ↦ U n w) atTop (𝓝 (V w)))
+    {Z : ℕ → X → F} (hZ : ∀ n, Measurable (Z n))
+    (hclt : TendstoInDistribution Z atTop id (fun _ ↦ P) Q)
+    (hdiff : ∀ᵐ w ∂P, Tendsto (fun n ↦ Z n (U n w) - Z n (W w)) atTop (𝓝 0))
+    {Y : X → E} (hY : Measurable Y) :
+    TendstoInDistribution (fun n w ↦ (Y w, Z n w)) atTop
+      (fun z : X × F ↦ (Y z.1, z.2)) (fun _ ↦ P) (P.prod Q) := by
+  refine joint_of_splice_inMeasure hU hV hW hind hu hZ hclt ?_ hY
+  exact tendstoInMeasure_of_tendsto_ae (fun n ↦
+    (((hZ n).comp (hU n).measurable).sub ((hZ n).comp hW)).aestronglyMeasurable) hdiff
 
 end Asymptotics.IIDMixing
 

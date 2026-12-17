@@ -81,7 +81,11 @@ within the fitted domain. The EMG proof controls the diameter of all
 maximizing reports, including the hard decision. Both [skew-normal orientations](../research/asymptotics-coverage/written.md#skew-normal-at-half-normal-truth)
 now use that same Gaussian smoothing experiment. A measurable choice
 favoring finite slants in ties gives the limiting probability of ordinary
-attainment. Next, adapt the argument to the four skew-t rows. Preserve
+attainment. For the [four skew-t rows](../research/asymptotics-coverage/written.md#skew-t-at-half-t-and-half-normal-truth)
+Lean now checks the join, smoothing width, hard selection, gain over
+the optimized hard fit and independent nuisance score. The remaining
+step is to transfer the hard estimator projection using vanishing
+regret, then prove exact df decisions at the bounds. Preserve
 the separate written problems of half-t likelihood gains and projection
 under misspecification below the Cauchy bound.
 

@@ -34,7 +34,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 6 | Skew-t (4) and Bhattacharjee (2). Adapt the skew-normal comparison to a fitted tail parameter and the Gaussian smoothing argument to two edges. |
+| `smoothing` | 6 | Skew-t (4) and Bhattacharjee (2). Finish nuisance projection and exact df selection for skew-t. Adapt Gaussian smoothing to two edges for Bhattacharjee. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
@@ -196,6 +196,58 @@ with probability tending to $1-\Pr((D,T)=(0,0))$. The
 [written proof](../evaluations/2026-12-13-sn-half.md) also gives bounds
 on this probability and likelihood comparisons against a fixed truth.
 
+### Skew-t at half-t and half-normal truth
+
+For all four free coordinates and either orientation, the
+[global law](../../lean/Asymptotics/Families/SkewTHalfGlobal.lean)
+covers $1\le\nu_0\le\infty$. Measure location inward from the true edge.
+Write $c$ for the density there and $\kappa=1/\nu$. The joint report is
+
+$$
+\left(ncY_{(1)},\ nc\hat h,
+\frac{nc\hat\omega}{s\hat\alpha\sqrt{1+\hat\kappa}},
+L_n^*-L_n^H,\ 1_{\{s\hat\alpha=+\infty\}},\ G_n\right)
+\Rightarrow (E_1,D,T,M,1_{\{T=0\}},G).
+$$
+
+Here $G_n$ is the normalized log-scale and inverse-df score **at truth**.
+Its [Gaussian limit](../../lean/Asymptotics/Families/SkewTHalfJoint.lean)
+is independent of all arrivals. The [first arrival](../../lean/Asymptotics/Families/SkewTHalfIndependence.lean)
+is independent of the winning offset $D-E_1$, width $T$, gain $M$ and
+hard decision. Lean uses the offset in the optimization, so the hard
+candidate is $(0,0)$. The [winner](../../lean/Asymptotics/Families/SkewTHalfUnique.lean)
+is almost surely unique. At $\kappa_0=0$ it agrees almost surely with the
+Gaussian smoothing winner, including its gain.
+
+Three steps let the proof handle fitted degrees of freedom.
+
+1. For a symmetric CDF, $u+v\le0$ gives
+   $F(u)F(v)\le 1/4$. [Pairing opposite ranks](../../lean/Asymptotics/Families/SkewTHalfWindow.lean)
+   therefore localizes the displacement even when the negative log CDF
+   loses convexity. An [inverse-square tail bound](../../lean/Asymptotics/Families/SkewTHalfPenalty.lean)
+   controls all remaining ranks along moving trials.
+2. A [conditional coupling](../../lean/Asymptotics/Basic/ConditionalCoupling.lean)
+   carries the chosen maximizers along with the ordered observations.
+   This also handles tie choices depending on sample order. The
+   [subsequence argument](../../lean/Asymptotics/Basic/MovingCoupling.lean)
+   only needs consistency in probability and global optimality with
+   probability tending to one.
+3. Compare the global fit with the hard fit at the same scale and df.
+   Replaying the limiting winner at any consistent competing nuisance
+   pair proves [vanishing hard likelihood regret](../../lean/Asymptotics/Families/SkewTHalfRegretLaw.lean).
+   Thus $L_n^H$ uses a [separately optimized hard fit](../../lean/Asymptotics/Families/SkewTHalfGain.lean).
+   See `output_eq` and `translated_law` for the finite-sample identity
+   and the joint limit.
+
+[Measurable maximizers](../../lean/Asymptotics/Families/SkewTHalfReported.lean)
+exist almost surely for every $n\ge3$. At **finite** true df, the
+[ordinary finite MLE exists](../../lean/Asymptotics/Families/SkewTHalfFinite.lean)
+with limiting probability $\Pr(T>0)$, including at $\nu_0=1$.
+The four rows retain written status. The [full formula](../evaluations/2026-12-13-st-half.md#joint-limit-and-face-probabilities)
+also needs the fitted nuisance estimates, their exact df boundary
+decisions and the comparison with the fixed truth. In particular, the
+finite-fit probability at half-normal truth still needs the df decision.
+
 ### Combining spacing decisions with regular scores
 
 [`joint_sum`](../../lean/Asymptotics/Basic/IIDMixingSum.lean)
@@ -281,6 +333,21 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for these three routes
+
+The skew-t build checked 32 changed modules and rechecked the skew-normal
+and EMG results below. The audit of all 418 theorem declarations in the
+32 modules found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.{ConditionalCoupling,IIDMixing,MovingCoupling,SmoothingGapWindow} \
+  Asymptotics.Families.{LeftLayerRaceVariation,SmoothingPoissonWinner} \
+  Asymptotics.Families.SkewTHalf{Agreement,Attainment,Bulk,BulkLaw,Coupling,Finite,Gain,Global} \
+  Asymptotics.Families.SkewTHalf{Hard,Independence,Joint,Kernel,Law,Localization,Moments,Pair} \
+  Asymptotics.Families.SkewTHalf{Penalty,Profile,Quantile,Race,Regret,RegretLaw,Reported} \
+  Asymptotics.Families.SkewTHalf{Unique,Win,Window} \
+  Asymptotics.Families.{SkewNormalGlobal,SkewNormalFinite,LeftEMGEdgeGlobal}
+```
 
 The skew-normal build checked 18 modules, including the shared moment
 and spacing results. The audit found only `propext`, `Classical.choice`
@@ -1290,10 +1357,12 @@ Three comparisons distinguish the endpoint from all other trials.
 
 ### Next proof
 
-The six remaining [smoothing rows](../evaluations/2026-12-13-smoothing.md)
-share the hard-versus-positive width decision. Establish a bound on
-the penalty from distant marks that is uniform over a compact set of
-trials, then check which exact contact comparisons survive truncation.
+For the [four skew-t rows](#skew-t-at-half-t-and-half-normal-truth),
+use vanishing hard regret and local curvature to compare the fitted
+log scale and inverse df with the hard estimators at root-$n$ scale.
+Exact df selection at either bound needs separate control of the
+one-sided likelihood derivative. For the other two [smoothing rows](../evaluations/2026-12-13-smoothing.md),
+the corresponding problem has two edges.
 
 ## Verification
 
