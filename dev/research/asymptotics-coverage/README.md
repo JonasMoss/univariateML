@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **807** now point directly
-to Lean-labelled evidence and **35** have written evidence. The
-[remaining proof routes](written.md) group those 35 rows by shared mathematics. See the
+Among the 842 law rows, **810** now point directly
+to Lean-labelled evidence and **32** have written evidence. The
+[remaining proof routes](written.md) group those 32 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 892 |
+| lean | 895 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 35 |
+| written | 32 |
 | written-local | 34 |
 | none | 0 |
 
@@ -595,7 +595,7 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
 | 6 | Binomial/BB discrete-size seams | Integer mesh approximation, half-line and half-plane projected limits | L |
 | 7 | Skew-normal singular transfer (TASK-636/637) | C1 equicontinuity, homeomorphism and centred likelihood consistency, then cube-root limit | L |
 | 8 | Generalized gamma (TASK-624) | Close block Wald and Hessian/local conditions, measurable attainment | L |
-| 9 | NIG remaining boundaries | Complete the skew-Cauchy and Cauchy boundaries | L |
+| 9 | NIG remaining boundaries | Complete the Cauchy boundary | L |
 | 10 | Lattice support change and endpoint toolkit | Rare-count experiment, identifiable quotient, extreme-to-argmax conditions; apply to atoms and moving boundaries | L |
 
 These jobs prioritize reuse and experimentally observed escape outcomes;

@@ -24,9 +24,6 @@ genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations
 nig,all free,alpha+beta+delta+mu,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
 nig,beta+mu,alpha+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
 nig,mu,alpha+beta+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGCauchyRace
-nig,all free,alpha+beta+delta+mu,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
-nig,beta+mu,alpha+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
-nig,mu,alpha+beta+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
 genbeta,scale,shape1+shape2+shape3,shape2=1,ridge,../evaluations/2026-12-13-genbeta-ridge.md,GenBetaSingularRidge
 fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
 gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry

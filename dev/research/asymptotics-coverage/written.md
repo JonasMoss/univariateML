@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 807 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 35 have written evidence.
+Of 842 global law rows, 810 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 32 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -42,7 +42,6 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
-| `nig-side` | 3 | Skew-Cauchy sides. Combine the regular side fit with the heavy-tail statistic giving an inward gap of order n⁻². |
 | `nig-cauchy` | 3 | At Cauchy truth, couple the sample to the [Poisson optimizer](#nig-boundaries) jointly with the regular scores. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
@@ -552,12 +551,25 @@ then excludes arbitrarily small positive shape on the negative-score
 branch. The [written analysis](../evaluations/2026-12-13-nig-normal.md)
 also discusses uniqueness and the remaining coefficient conversions.
 
-**Cauchy boundaries.** At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
+**Skew-Cauchy truth.** The [global law](../../lean/Asymptotics/Families/NIGSideGlobal.lean)
+covers all three masks. Write $H=|\beta_0|\delta_0^2$ and $S=H/G^2$
+for standard normal $G$. The joint limit of the gap multiplied by $n^2$
+and twice the gain over the refitted side is $(H/(2S^2),H/S)$.
+The [Lévy identity](../../lean/Asymptotics/Families/NIGLevyGain.lean)
+turns this into $(G^4/(2H),G^2)$. Both fits share the same projected
+Gaussian side estimate, independent of $S$. A single subspace
+specifies the free coordinates. It can be the whole space, the plane
+fixing location, or the scale line. The
+[orientation map](../../lean/Asymptotics/Families/NIGSideOrientation.lean)
+covers either tail. [Measurable selections](../../lean/Asymptotics/Families/NIGSideSelector.lean)
+exist and [ordinary global attainment](../../lean/Asymptotics/Families/NIGSideFinite.lean)
+has probability tending to one. The proof allows ties.
+
+**Cauchy apex.** At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
 has a measurable, unique interior winner almost surely given the signed
 sum. Its [free tilt fraction](../../lean/Asymptotics/Families/NIGCauchyArcsine.lean)
 has the arcsine law if that sum is standard Cauchy. Establishing the
-signed sum law and joint convergence from iid data remains open. The
-[skew-Cauchy sides](../evaluations/2026-12-13-nig-sides.md) are separate.
+signed sum law and joint convergence from iid data remains open.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
