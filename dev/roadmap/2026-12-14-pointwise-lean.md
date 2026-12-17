@@ -181,19 +181,26 @@ reuse the Burr and log-gamma spacing limits. A shared [selection theorem](../lea
 uses opposite tie preferences to recover the probability of finite
 attainment and show that ties between branches vanish in probability.
 
-**Next choices.** For normal truth, work on EMG and Bhattacharjee in
-parallel. EMG already has a sixth-order expansion in
-`LeftEMGGlobalExpansion.uniform_expansion` and confinement in
-`LeftEMGNormalConfine.excludes_outside`. Bhattacharjee has a quartic
-score and needs the corresponding eighth-order expansion. For both,
-compare a trial with the normal fit at the same nuisance parameters.
-Control the remainder even as the cubic or quartic coordinate approaches
-zero to turn the limiting score sign into an exact decision.
+**Normal decisions, 17 December.** The [normal convolution proofs](../research/asymptotics-coverage/written.md#normal-convolution-decisions)
+establish all three exact decisions and the one-half probabilities.
+EMG uses cubic shape and Bhattacharjee quartic shape. The shared theorem
+compares a trial with the normal fit at the same nuisance parameters.
+Keeping a factor of the shape coordinate in the remainder distinguishes
+exact selection from convergence to zero.
 
-A separate route for GED and SGED at uniform truth starts with a moving
-sum of powers at each endpoint, first with skew held and mean free.
-Treat the held-mean, free-skew case separately because the half-GED
-fit can win exactly.
+**Next choices.** Apply [Comparison.optimizer](../lean/Asymptotics/Families/NormalFaceComparison.lean)
+to the global fits. Put the projected trial in the box using the score
+CLT. Shrink the box after controlling the empirical moments. This should
+jointly recover the fitted normal nuisance coordinates, projected shape
+and optimized gain, followed by the physical coefficients. For EMG,
+construct a measurable closed selector alongside the existence proof.
+
+For [GED and fixed-skew SGED](../research/asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
+the marked coupling now has a conditional joint law. Transfer the
+physical tightness bounds, keep positive widths away from zero and
+couple the selected optimizer to verify its hypotheses. The held-mean
+contact estimate already gives this gap for fixed skew. Treat free skew
+separately because a finite-shape half-GED can win exactly.
 
 The 49 written laws include 12 NIG, 11 Tukey and 4 SGED rows.
 For regular Tukey lambda, separate

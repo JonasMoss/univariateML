@@ -2,7 +2,10 @@
 
 Written proof, 13 December 2026. This completes the global argmax step
 in four rows of the [rate report](2026-12-06-asymp-rate2-report.md).
-The new arguments have not been formalized in Lean.
+The [Lean results of 17 December](../asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
+give the unique limiting optimizer and conditional joint convergence
+on the marked coupling for the first three rows. Localization and
+transfer to the physical sample still require the written argument.
 
 | Family | Held | Uniform atlas limit | Result here |
 |---|---|---|---|

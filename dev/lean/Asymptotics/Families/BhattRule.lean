@@ -7,7 +7,7 @@ import all Asymptotics.Threshold.Uniform
 
 set_option linter.style.header false
 
-/-! # Measurable global Bhattacharjee fits at uniform truth
+/-! # Measurable global Bhattacharjee fits under diffuse sampling
 
 Distinct observations ensure attainment, so any sample of size at
 least two admits a measurable global maximizer almost surely.
@@ -42,14 +42,12 @@ theorem product_measurable (n : ℕ) :
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {m a : ℝ}
 
-theorem exists_global_ae (held : Bool) (s : IIDSample P (uniformLaw (m - a) (m + a))) :
+/-- The argument needs only absence of point masses. The fitted model is
+the closed Bhattacharjee family regardless of the sampling law. -/
+theorem exists_global_ae_of_diffuse {μ : Measure ℝ} [NullSingletonClass μ] (held : Bool)
+    (m : ℝ) (s : IIDSample P μ) :
     ∃ e : EstimatorSequence Ω Param, ∀ n, 2 ≤ n → ∀ᵐ ω ∂P,
       win held m (fun i : Fin n ↦ s.obs i.val ω) (e.estimate n ω) := by
-  let _ : NullSingletonClass (uniformLaw (m - a) (m + a)) := by
-    constructor
-    intro x
-    rw [uniformLaw, smul_apply, Measure.restrict_apply (measurableSet_singleton x),
-      measure_mono_null inter_subset_left (measure_singleton x), smul_zero]
   choose f hf hmax using exists_rule held m
   let obs (i : ℕ) := (s.law i).aemeasurable.mk (s.obs i)
   have hm (i : ℕ) : Measurable (obs i) := (s.law i).aemeasurable.measurable_mk
@@ -67,6 +65,16 @@ theorem exists_global_ae (held : Bool) (s : IIDSample P (uniformLaw (m - a) (m +
   simp_rw [hω]
   exact ⟨(hmax n x).1,isMaxOn_iff.mp ((hmax n x).2 (attained held m x hx))⟩
 
+theorem exists_global_ae (held : Bool) (s : IIDSample P (uniformLaw (m - a) (m + a))) :
+    ∃ e : EstimatorSequence Ω Param, ∀ n, 2 ≤ n → ∀ᵐ ω ∂P,
+      win held m (fun i : Fin n ↦ s.obs i.val ω) (e.estimate n ω) := by
+  let _ : NullSingletonClass (uniformLaw (m - a) (m + a)) := by
+    constructor
+    intro x
+    rw [uniformLaw, smul_apply, Measure.restrict_apply (measurableSet_singleton x),
+      measure_mono_null inter_subset_left (measure_singleton x), smul_zero]
+  exact exists_global_ae_of_diffuse held m s
+
 theorem exists_global (held : Bool) (s : IIDSample P (uniformLaw (m - a) (m + a))) :
     ∃ e : EstimatorSequence Ω Param,
       Tendsto (fun n ↦ P {ω | ¬ win held m (fun i : Fin n ↦ s.obs i.val ω) (e.estimate n ω)})
@@ -77,6 +85,7 @@ theorem exists_global (held : Bool) (s : IIDSample P (uniformLaw (m - a) (m + a)
   exact (ae_iff.mp (he n hn)).symm
 
 #print axioms product_measurable
+#print axioms exists_global_ae_of_diffuse
 #print axioms exists_global_ae
 #print axioms exists_global
 

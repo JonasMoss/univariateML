@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
+public import Asymptotics.Basic.BoundaryQuadratic
 public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
@@ -469,6 +470,20 @@ public import Asymptotics.Families.LeftEMGEdgeSelector
 public import Asymptotics.Families.LeftEMGEdgeTransfer
 public import Asymptotics.Families.LeftEMGEdgeTruth
 public import Asymptotics.Families.LeftEMGGlobalExpansion
+public import Asymptotics.Families.NormalFaceComparison
+public import Asymptotics.Families.NormalFaceDecision
+public import Asymptotics.Families.NormalFaceFit
+public import Asymptotics.Families.NormalFaceMaximum
+public import Asymptotics.Families.EMGNormalAttainment
+public import Asymptotics.Families.EMGNormalChart
+public import Asymptotics.Families.EMGNormalCompact
+public import Asymptotics.Families.EMGNormalDecision
+public import Asymptotics.Families.EMGNormalExponential
+public import Asymptotics.Families.EMGNormalMoments
+public import Asymptotics.Families.EMGNormalMomentsLaw
+public import Asymptotics.Families.EMGNormalMomentsSign
+public import Asymptotics.Families.EMGNormalSample
+public import Asymptotics.Families.EMGNormalSampleDefs
 public import Asymptotics.Families.LeftEMGHighExpansion
 public import Asymptotics.Families.LeftEMGHighPolynomial
 public import Asymptotics.Families.LeftEMGMillsHighOrder
@@ -1161,6 +1176,12 @@ public import Asymptotics.Families.BhattMoving
 public import Asymptotics.Families.BhattPreference
 public import Asymptotics.Families.BhattRace
 public import Asymptotics.Families.BhattRule
+public import Asymptotics.Families.BhattEighth
+public import Asymptotics.Families.BhattMatchedEight
+public import Asymptotics.Families.BhattMatchedEightSample
+public import Asymptotics.Families.BhattNormalChart
+public import Asymptotics.Families.BhattNormalDecision
+public import Asymptotics.Families.BhattNormalWin
 public import Asymptotics.Families.BhattSelector
 public import Asymptotics.Families.BhattSigns
 public import Asymptotics.Families.BhattSpread
@@ -1561,6 +1582,12 @@ public import Asymptotics.Families.NIGNormalChartInverse
 public import Asymptotics.Families.PoissonCornerCellConsistency
 public import Asymptotics.Families.TukeyUniformShapeScore
 public import Asymptotics.Families.GedUniformExperiment
+public import Asymptotics.Families.GedMoving
+public import Asymptotics.Families.GedMovingGain
+public import Asymptotics.Families.GedMovingSelection
+public import Asymptotics.Families.GedWinner
+public import Asymptotics.Families.GedWinnerContact
+public import Asymptotics.Families.GedWinnerWindow
 public import Asymptotics.Families.GedUniformHeldMoments
 public import Asymptotics.Families.SgedHalfFaceExperiment
 public import Asymptotics.Families.SgedHalfHeldChart

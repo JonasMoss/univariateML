@@ -383,6 +383,14 @@ comparison with estimated sharp selection probability 0.9630.
 [Lean proves the joint law](written.md#pareto-iv-and-transformed-gamma)
 for both orientations. The decimal comes from simulation.
 
+## Partial Lean results within written rows
+
+The [normal convolution decisions](written.md#normal-convolution-decisions)
+cover EMG and both Bhattacharjee masks. The [uniform GED and fixed-skew
+SGED proofs](written.md#uniform-ged-and-fixed-skew-sged) give a conditional
+joint limit. All six rows still count as written until the joint
+estimator laws have been proved for the original fitting problems.
+
 ## What remains after every row has evidence
 
 All **63 rows** originally labelled local Lean with a global law now

@@ -1,7 +1,6 @@
 # Normal truth in two convolution families
 
-Written proof, 13 December 2026. The new global estimator and
-selection arguments have not been formalized in Lean. For iid data
+Written proof, 13 December 2026. For iid data
 from $N(m_0,s_0^2)$, $s_0>0$, we cover the following three rows.
 
 | Model | Held | Normal fit selected with probability tending to one on the indicated sign event |
@@ -16,6 +15,14 @@ tending to one. For EMG the normal is a limit at $\lambda=\infty$.
 On a strict normal win there is no maximizing finite EMG. For
 Bhattacharjee the normal is an attained member at $a=0$. The shape
 rates differ even though the likelihood gains have the same law.
+
+**Lean update, 17 December.** The [normal selection proofs](../asymptotics-coverage/written.md#normal-convolution-decisions)
+establish all three decisions and their limiting probabilities on standardized
+samples, including finite EMG attainment and measurable global Bhattacharjee
+selection. For Bhattacharjee the proof expands in $a/\sigma$ instead of
+$a/s$ below. These coordinates agree to first order at zero. The joint
+estimator and gain limits, second-order corrections and uniqueness claims
+below remain written.
 
 ## Coordinates and theorem
 

@@ -34,9 +34,9 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
+| `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. For [EMG and Bhattacharjee](#normal-convolution-decisions), transfer the proved decision to the full joint law. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
+| `uniform-shape` | 5 | GED and SGED at uniform truth. Apply [the conditional joint law](#uniform-ged-and-fixed-skew-sged) for fixed skew. Treat moving skew and its constraints separately. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
@@ -97,6 +97,80 @@ Four arguments supply inputs to this theorem.
   variation, given the measurable envelope and identifying kernel hypotheses.
   The [pair construction](../../lean/Asymptotics/Basic/SmoothingUniquePair.lean)
   moves one arrival by varying two adjacent absolutely continuous iid spacings.
+
+### Normal convolution decisions
+
+Three rows have a Lean proof of **which branch wins** at standard normal
+truth. The joint estimator and gain limits in the [written proof](../evaluations/2026-12-13-normal-convolutions.md)
+are still needed for the full rows.
+
+| Fit | Normal wins with probability tending to one on this event | Consequence |
+|---|---|---|
+| EMG | Negative sample skewness | The fitted normal is an unattained supremum of finite EMG likelihoods. |
+| Bhattacharjee, mean free | Positive sample excess kurtosis | The fitted normal is a member with zero half-width. |
+| Bhattacharjee, mean held | Positive excess kurtosis about the held mean | The same decision holds with the centre fixed. |
+
+Each sign has limiting probability one half. The [score CLT](../../lean/Asymptotics/Families/EMGNormalMomentsLaw.lean)
+has diagonal covariance $(1,2,2/3,1/1350)$ for the location, scale,
+cubic and quartic scores. [Replacing the true moments by fitted moments](../../lean/Asymptotics/Families/EMGNormalMomentsSign.lean)
+changes the decisions with probability tending to zero.
+
+**Why an exact decision is possible.** Let $d$ be the distance of the
+trial mean and SD from the fitted normal moments, $r$ a bound on empirical
+moment errors, and $u$ the first detectable power of the width ratio.
+The [normal loss](../../lean/Asymptotics/Families/NormalFaceFit.lean)
+is at least $c d^2$ in a fixed neighbourhood. The extra average gain over
+the normal at the same trial moments is
+$$
+  u(z-bu)+R,\qquad |R|\leq \epsilon u(r+d+u).
+$$
+Here $z$ is the empirical shape score, $2b$ is its information, and
+$\epsilon$ can be made arbitrarily small by shrinking the neighbourhood.
+The factor $u$ controls even arbitrarily small positive shapes. A negative
+score below $-\epsilon r$ excludes them all when $\epsilon$ is small.
+A sufficiently positive score admits a strict improvement at the fitted
+moments. The [quadratic comparison](../../lean/Asymptotics/Basic/BoundaryQuadratic.lean)
+also controls the error relative to $\max(z,0)/(2b)$ and the optimized gain.
+[The global argument](../../lean/Asymptotics/Families/NormalFaceDecision.lean)
+first controls moment errors and removes a small interval around zero
+in the scaled score, then chooses the neighbourhood.
+
+* [EMG](../../lean/Asymptotics/Families/EMGNormalSample.lean) uses
+  $u=(1/(\lambda s))^3$ with total SD $s$, and $b=1/3$.
+  [A strict improvement](../../lean/Asymptotics/Families/NormalFaceMaximum.lean)
+  confines all better trials away from zero width. [Compactness](../../lean/Asymptotics/Families/EMGNormalCompact.lean)
+  gives a finite maximum. [The finite MLE exists](../../lean/Asymptotics/Families/EMGNormalAttainment.lean)
+  with limiting probability one half. Every feasible [translated exponential](../../lean/Asymptotics/Families/EMGNormalExponential.lean)
+  loses to the true normal with probability tending to one.
+* [Bhattacharjee](../../lean/Asymptotics/Families/BhattMatchedEightSample.lean)
+  uses $u=(a/\sigma)^4$ with Gaussian component SD $\sigma$, and $b=1/2700$.
+  The [eighth-order expansion](../../lean/Asymptotics/Families/BhattEighth.lean)
+  controls a ninth-order remainder. A [measurable closed maximizer](../../lean/Asymptotics/Families/BhattRule.lean)
+  exists almost surely from sample size two under any atomless sampling law.
+  At normal truth, [all global maximizers](../../lean/Asymptotics/Families/BhattNormalWin.lean)
+  simultaneously have positive Gaussian scale and satisfy the sign rule
+  with probability tending to one. No within-branch uniqueness is needed.
+
+### Uniform GED and fixed-skew SGED
+
+The [Poisson likelihood](../../lean/Asymptotics/Families/GedWinner.lean)
+has a measurable, [almost surely unique winner](../../lean/Asymptotics/Families/GedWinnerWindow.lean)
+for fixed positive endpoint weights, with or without the mean held.
+For weights summing to one, either the uniform wins strictly or the
+winning scaled reciprocal shape exceeds $1/2$. At a held mean the
+[finite-sample contact bound](../../lean/Asymptotics/Families/GedWinnerContact.lean)
+already keeps every competitive positive $n/\nu$ away from zero for fixed skew.
+
+[Moving power sums](../../lean/Asymptotics/Families/GedMoving.lean)
+give the [likelihood gain](../../lean/Asymptotics/Families/GedMovingGain.lean)
+for moving positive widths. [GedMovingSelection.in_measure](../../lean/Asymptotics/Families/GedMovingSelection.lean)
+proves joint convergence on the marked coupling, including the exact uniform
+indicator, mean and SD errors, gain and endpoint coordinates. It assumes
+measurable reports and arbitrarily high probability of exact maximization
+with the selected point either uniform or inside a fixed compact subset
+of the positive-width chart. The next step is to verify these conditions
+for the physical estimators and transfer back to the original iid sample.
+The two free-skew problems need separate arguments.
 
 ### EMG at translated exponential truth
 
@@ -454,6 +528,15 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The normal and uniform builds checked 28 changed modules and three downstream
+Bhattacharjee modules. The axiom audit covered all 499 theorem declarations
+in the 28 changed modules. It found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py   Asymptotics.Basic.BoundaryQuadratic   Asymptotics.Families.NormalFace{Fit,Comparison,Decision,Maximum}   Asymptotics.Families.EMGNormal{Moments,MomentsLaw,MomentsSign,SampleDefs,Sample}   Asymptotics.Families.EMGNormal{Chart,Decision,Compact,Exponential,Attainment}   Asymptotics.Families.Bhatt{Eighth,MatchedEight,MatchedEightSample,Rule}   Asymptotics.Families.BhattNormal{Chart,Decision,Win}   Asymptotics.Families.Ged{Moving,MovingGain,MovingSelection,Winner,WinnerWindow,WinnerContact}   Asymptotics.Families.Bhatt{Preference,UniformLaw,UniformFinite}
+```
 
 The Pareto IV and transformed gamma build checked these 13 modules.
 All 179 theorem declarations used only `propext`, `Classical.choice` and
