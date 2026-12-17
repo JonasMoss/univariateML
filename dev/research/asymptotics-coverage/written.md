@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 800 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 42 have written evidence.
+Of 842 global law rows, 801 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 41 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -22,6 +22,8 @@ at both [interior shape](#global-fit-with-interior-shape) and
 Both [Bhattacharjee fits at uniform truth](#bhattacharjee-at-uniform-truth)
 now have Lean laws for the estimates, gains and exact decisions. All
 rows assigned to Gaussian endpoint smoothing have Lean evidence.
+The [held-mean SGED law](#sged-with-mean-held-at-uniform-truth)
+completes the five GED and SGED estimator laws at uniform truth.
 
 ## Where to start
 
@@ -45,7 +47,6 @@ below gives a target for assembly or further proof.
 | `nig-cauchy` | 3 | Cauchy. Use one signed Poisson process for both shape and tilt, jointly with the Gaussian location and scale scores. |
 | `nig-levy` | 2 | At a Lévy corner, combine the tempering estimate with the independent Gaussian decision between finite NIG and positive-rate inverse Gaussian. |
 | `nig-ig` | 1 | Positive-rate inverse Gaussian. Close the global comparison and exact selection from the transverse score. The written proof also treats one additional mask outside this inventory. |
-| `uniform-shape` | 1 | SGED at uniform truth with free skew and held mean. Determine the common displacement and distinguish exact half-GED selection from interior fits converging to a half face. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -305,15 +306,43 @@ mean and SD errors have the same limiting law as for fitting only the
 uniform. With independent unit exponentials $E_L,E_R$, that limit is
 $((E_L-E_R)/2,-(E_L+E_R)/\sqrt{12})$.
 
-**Mean held.** The [adjusted endpoint chart](../../lean/Asymptotics/Families/SgedFreeMomentsChart.lean)
-preserves the hold exactly. The limiting constraint is
-$D_L-\gamma p=D_R-\gamma q$. In particular the all-free product argument
-no longer applies. Lean now has the [binding and slack comparisons](../../lean/Asymptotics/Families/SgedFreeHeld.lean)
-under derivative bounds, and the [scaled derivative limit](../../lean/Asymptotics/Families/SgedFreeHeldPower.lean)
-for the unweighted opposite-side sum under mark convergence and tail
-bounds. The full derivative in [equation (9)](../evaluations/2026-12-13-ged-uniform.md#refinement-for-held-mean-and-free-skew),
-the null events, the double-hard refinement and the global transfer
-remain separate obligations.
+### SGED with mean held at uniform truth
+
+The [joint iid theorem](../../lean/Asymptotics/Families/SgedMeanIid.lean)
+covers any true uniform interval of length $B>0$, with mean fixed at
+its midpoint and $1\le\nu\le\infty$. A [measurable closed fit](../../lean/Asymptotics/Families/SgedMeanRule.lean)
+exists almost surely for each $n\ge2$. Every measurable choice that
+maximizes with probability tending to one has the same limit. The
+[report](../../lean/Asymptotics/Families/SgedMeanReport.lean) includes
+the temperatures, skew fraction, physical and adjusted displacements,
+moment errors scaled by $n/B$, and log likelihood relative to truth.
+It converges jointly with the [first depths and best centered uniform
+score](../../lean/Asymptotics/Families/SgedMeanHard.lean), the gain
+over that score and the exact uniform indicator.
+
+The adjusted displacements must coincide, $D_L-\gamma p=D_R-\gamma q=Z$.
+That constraint couples the two optimizations. [Compact containment](../../lean/Asymptotics/Families/SgedMeanTight.lean)
+and [recovery of feasible trials](../../lean/Asymptotics/Families/SgedMeanCluster.lean)
+reduce the comparison to a three-variable problem. A first-mark penalty
+bound gives [attainment](../../lean/Asymptotics/Families/SgedMeanWindow.lean)
+even as a temperature vanishes. There is a [measurable maximizer](../../lean/Asymptotics/Families/SgedMeanSelector.lean).
+Varying later arrivals proves [almost sure uniqueness](../../lean/Asymptotics/Families/SgedMeanUnique.lean).
+
+**What happens when both temperatures vanish?** For $T=p+q>0$ the
+limiting left fraction is $p/T$. At $T=0$ the [fraction proof](../../lean/Asymptotics/Families/SgedMeanFraction.lean)
+gives zero if $E_L<E_R$ and one if $E_R<E_L$. A finite-shape half fit
+[beats the centered uniform](../../lean/Asymptotics/Families/SgedMeanBeat.lean)
+eventually on good coupled paths. Thus the [joint decision](../../lean/Asymptotics/Families/SgedMeanSelection.lean)
+retains a skew limit even on this branch, and the probability of an
+exact uniform tends to zero.
+
+**Further refinements.** The [written argument](../evaluations/2026-12-13-ged-uniform.md#refinement-for-held-mean-and-free-skew)
+distinguishes exact half fits from interior fits approaching a half
+face. Lean includes [conditional comparisons](../../lean/Asymptotics/Families/SgedFreeHeld.lean)
+and a [power sum derivative limit](../../lean/Asymptotics/Families/SgedFreeHeldPower.lean).
+The full derivative and null-event arguments, the rule for exact half
+selection, $(\log n)n/\widehat\nu\to|E_L-E_R|$ on the coupled zero
+branch and $0<\Pr(T=0)<1$ remain written.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
@@ -691,6 +720,16 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The held-mean SGED build checked all 15 targets below. The audit of
+161 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.SgedMean{,Beat,Cluster,Fraction,Hard,Iid,Report,Rule,RuleRace} \
+  Asymptotics.Families.SgedMean{Selection,Selector,SelectorEnvelope,Tight,Unique,Window}
+```
 
 The all-free SGED build checked these 33 modules. The audit of 304
 theorem declarations found only `propext`, `Classical.choice` and

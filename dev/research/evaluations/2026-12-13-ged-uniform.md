@@ -4,9 +4,13 @@ Written proof, 13 December 2026. This completes the global argmax step
 in four rows of the [rate report](2026-12-06-asymp-rate2-report.md).
 The [Lean proofs of 17 December](../asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
 give the joint estimator, selection and gain laws for the first three
-rows on any bounded nondegenerate interval. The free-skew row, positivity
-of the limiting uniform probability and the full collection of auxiliary
-endpoint reports in (4) are not claimed in the final iid Lean law.
+rows on any bounded nondegenerate interval. For the last row, the [held-mean Lean theorem](../../lean/Asymptotics/Families/SgedMeanIid.lean)
+covers (4)–(6) in the skew fraction coordinate and gives vanishing
+probability of exact uniform selection. Strict bounds on the probability
+of zero limiting temperature and the finer half-family decisions below
+remain written for that row. For the first three rows the positive
+probability of a uniform limit remains written and the Lean reports
+omit some auxiliary endpoint coordinates in (4).
 
 | Family | Held | Uniform atlas limit | Result here |
 |---|---|---|---|

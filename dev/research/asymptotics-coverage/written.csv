@@ -40,4 +40,3 @@ st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction
 nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaTwoEdgeInteraction
-sged,mean,nu+sd+xi,unif [atlas limit 1],uniform-shape,../evaluations/2026-12-13-ged-uniform.md,Twopiece3SgedUniformTight

@@ -16,8 +16,8 @@ truths. The counts describe the main gap in each row.
 | `extension` | 0 | The last six Tukey lambda laws now cover every compatible regular truth |
 
 All 46 reviewed rows now point directly to Lean evidence in [coverage.csv](coverage.csv).
-Across the 842 law rows, **800** point to Lean-labelled evidence and **42**
-use written evidence. The 800 count includes conditional theorems,
+Across the 842 law rows, **801** point to Lean-labelled evidence and **41**
+use written evidence. The 801 count includes conditional theorems,
 identified quotients and set-valued laws. We have not re-audited the
 original 704 direct references.
 
