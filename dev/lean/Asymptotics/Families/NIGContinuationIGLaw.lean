@@ -53,32 +53,30 @@ theorem density_integrable {h t : ℝ} (hh : 0<h) (ht : 0<t) :
     (Asymptotics.NIGDistinctEscape.igDensity_continuous hh ht.le)
     (density_nonneg h t) (density_mass hh ht).le
 
-/-- The positive-side IG density is bounded. Near zero use its established
-continuity; on the tail the exponential and denominator both decrease. -/
-theorem density_bounded {h t : ℝ} (hh : 0<h) (ht : 0<t) :
-    ∃ K : ℝ, ∀ x, igDensity h t x≤K := by
-  have hc := Asymptotics.NIGDistinctEscape.igDensity_continuous hh ht.le
-  obtain ⟨K,hK⟩ := (isCompact_Icc (a:=(0:ℝ)) (b:=1)).bddAbove_image hc.continuousOn
-  let C := sqrt (h/(2*π))*exp (sqrt (2*h*t))
-  refine ⟨max (max K 0) C,fun x ↦ ?_⟩
-  rcases le_or_gt x 0 with hx|hx
-  · simp [igDensity,not_lt.mpr hx]
-  rcases le_or_gt x 1 with hx1|hx1
-  · exact (hK ⟨x,⟨hx.le,hx1⟩,rfl⟩).trans ((le_max_left _ _).trans (le_max_left _ _))
+/-- Boundedness including zero rate. -/
+theorem density_bounded_nonneg {h t : ℝ} (hh : 0 < h) (ht : 0 ≤ t) :
+    ∃ K : ℝ, ∀ x, igDensity h t x ≤ K := by
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).bddAbove_image
+    (Asymptotics.NIGDistinctEscape.igDensity_continuous hh ht).continuousOn
+  refine ⟨max K (√(h/(2*π)) * exp (√(2*h*t))), fun x ↦ ?_⟩
+  rcases le_or_gt x 0 with hx | hx
   · apply le_trans _ (le_max_right _ _)
-    unfold igDensity C
-    rw [ite_eq_left hx]
-    apply mul_le_mul
-    · apply sqrt_le_sqrt
-      apply div_le_div_of_nonneg_left hh.le (by positivity)
-      have hpow : 1≤x^3 := one_le_pow₀ hx1.le
-      nlinarith [mul_nonneg pi_pos.le (sub_nonneg.mpr hpow)]
-    · apply exp_le_exp.mpr
-      have h1 : 0≤h/(2*x) := by positivity
-      have h2 : 0≤t*x := by positivity
-      linarith
-    · positivity
-    · positivity
+    rw [igDensity, ite_eq_right hx.not_gt]
+    positivity
+  rcases le_or_gt x 1 with hx1 | hx1
+  · exact (hK (mem_image_of_mem _ ⟨hx.le, hx1⟩)).trans (le_max_left _ _)
+  apply le_trans _ (le_max_right _ _)
+  rw [igDensity, ite_eq_left hx]
+  apply mul_le_mul _ _ (exp_pos _).le (sqrt_nonneg _)
+  · apply sqrt_le_sqrt
+    exact div_le_div_of_nonneg_left hh.le (by positivity)
+      (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hx1.le))
+  · exact exp_le_exp.mpr ((sub_le_self _ (mul_nonneg ht hx.le)).trans
+      (sub_le_self _ (by positivity)))
+
+theorem density_bounded {h t : ℝ} (hh : 0 < h) (ht : 0 < t) :
+    ∃ K : ℝ, ∀ x, igDensity h t x ≤ K :=
+  density_bounded_nonneg hh ht.le
 
 /-- Polynomial growth can be absorbed by an arbitrarily small positive
 exponential tilt. Used for both tails of the IG law. -/

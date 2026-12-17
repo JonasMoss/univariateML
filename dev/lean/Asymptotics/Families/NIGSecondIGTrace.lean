@@ -94,27 +94,32 @@ theorem rational_recovery {u : ℕ → Param} {h t : ℝ}
       · exact ((safe.1 z).not_gt hz).elim
       · exact ((safe.2 z he).not_gt hz).elim
 
-/-- Compactification of the complement of a chart neighborhood, including
-the incorrect orientation. No trace in this set agrees with the IG truth. -/
-theorem bad_trace_separated {h t ε : ℝ} (hh : 0<h) (ht : 0<t) (hε : 0<ε)
+/-- A trace agreeing at every rational evaluation would have to
+return to the correct chart along a subsequence, even at zero rate. -/
+theorem bad_trace_separated_nonneg {h t δ : ℝ} (hh : 0 < h) (ht : 0 ≤ t) (hd : 0 < δ)
+    {z : TraceSpace} (hz : z ∈ closure (traceEmbed '' {p ∈ feasible |
+      δ ≤ dist (chart p) (h,t,0,0) ∨ p.2.1 < 0})) :
+    ∃ r : ℚ, z.2 r ≠ (igDensity h t r : EReal) := by
+  by_contra! he
+  obtain ⟨v, hv, hl⟩ := mem_closure_iff_seq_limit.mp hz
+  choose u hu hu' using hv
+  have htrace : Tendsto (traceEmbed ∘ u) atTop (𝓝 z) := by
+    simpa only [Function.comp_def, hu'] using hl
+  have hr (r : ℚ) : Tendsto (fun n ↦ observationDensity (u n) r) atTop
+      (𝓝 (igDensity h t r)) := by
+    apply EReal.tendsto_coe.mp
+    rw [← he r]
+    exact ((continuous_apply r).comp continuous_snd).continuousAt.tendsto.comp htrace
+  obtain ⟨φ, _, hlim, hs⟩ := rational_recovery hh ht (fun n ↦ (hu n).1) hr
+  obtain ⟨n, hn, hsg⟩ := ((hlim.eventually (Metric.ball_mem_nhds _ hd)).and hs).exists
+  exact (hu (φ n)).2.elim (Metric.mem_ball.mp hn).not_ge hsg.not_gt
+
+theorem bad_trace_separated {h t ε : ℝ} (hh : 0 < h) (ht : 0 < t) (hε : 0 < ε)
     {z : TraceSpace}
     (hz : z ∈ closure (traceEmbed '' {p ∈ feasible |
-      ε ≤ dist (chart p) (h,t,0,0) ∨ p.2.1<0})) :
-    ∃ r : ℚ,z.2 r ≠ (igDensity h t r : EReal) := by
-  by_contra! heq
-  obtain ⟨v,hv,hl⟩ := mem_closure_iff_seq_limit.mp hz
-  choose u hu hve using hv
-  have htrace : Tendsto (traceEmbed ∘ u) atTop (𝓝 z) := by simpa only [Function.comp_def,hve] using hl
-  have hr (r : ℚ) : Tendsto (fun n ↦ observationDensity (u n) r) atTop (𝓝 (igDensity h t r)) := by
-    apply EReal.tendsto_coe.mp
-    rw [←heq r]
-    exact ((continuous_apply r).comp continuous_snd).continuousAt.tendsto.comp htrace
-  obtain ⟨φ,hφ,hlim,hsg⟩ := rational_recovery hh ht.le (fun n ↦ (hu n).1) hr
-  have hnear := hlim.eventually (Metric.ball_mem_nhds _ hε)
-  obtain ⟨n,hn,hs⟩ := (hnear.and hsg).exists
-  rcases (hu (φ n)).2 with H|H
-  · exact (Metric.mem_ball.mp hn).not_ge H
-  · exact H.not_ge hs
+      ε ≤ dist (chart p) (h,t,0,0) ∨ p.2.1 < 0})) :
+    ∃ r : ℚ, z.2 r ≠ (igDensity h t r : EReal) :=
+  bad_trace_separated_nonneg hh ht.le hε hz
 
 theorem global_chart_exclusion {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {h t ε : ℝ}

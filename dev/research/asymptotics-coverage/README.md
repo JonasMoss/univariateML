@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **801** now point directly
-to Lean-labelled evidence and **41** have written evidence. The
-[remaining proof routes](written.md) group those 41 rows by shared mathematics. See the
+Among the 842 law rows, **802** now point directly
+to Lean-labelled evidence and **40** have written evidence. The
+[remaining proof routes](written.md) group those 40 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 886 |
+| lean | 887 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 41 |
+| written | 40 |
 | written-local | 34 |
 | none | 0 |
 
@@ -332,6 +332,10 @@ the all-free fit escapes to a translated or reflected inverse Gaussian
 with limiting probability one half. Holding location switches the
 escape to a normal. At [IG and Lévy truths](../evaluations/2026-12-13-nig-ig.md)
 the limit gives equal probabilities to finite NIG and positive-rate IG.
+The [Lean selection theorem](written.md#nig-boundaries) proves this
+split at positive-rate IG truth with all coefficients free. It includes
+the likelihood ratio against a refitted IG. At Lévy truth Lean gives
+the tempering law for global finite near fits in both masks.
 At [Cauchy](../evaluations/2026-12-13-nig-cauchy.md) and
 [skew-Cauchy](../evaluations/2026-12-13-nig-sides.md) truths the
 finite fit wins with probability tending to one.
@@ -585,7 +589,7 @@ the rank-loss diagonal. PGW has no fitting implementation to transfer to.
 | 6 | Binomial/BB discrete-size seams | Integer mesh approximation, half-line and half-plane projected limits | L |
 | 7 | Skew-normal singular transfer (TASK-636/637) | C1 equicontinuity, homeomorphism and centred likelihood consistency, then cube-root limit | L |
 | 8 | Generalized gamma (TASK-624) | Close block Wald and Hessian/local conditions, measurable attainment | L |
-| 9 | NIG normal and IG formalization | Verify the uniform upper expansions, global localization and exact escape event in Lean | L |
+| 9 | NIG remaining boundaries | Prove the base fit and exact selection at Lévy truth and complete the normal and Cauchy boundaries | L |
 | 10 | Lattice support change and endpoint toolkit | Rare-count experiment, identifiable quotient, extreme-to-argmax conditions; apply to atoms and moving boundaries | L |
 
 These jobs prioritize reuse and experimentally observed escape outcomes;

@@ -48,13 +48,16 @@ variable (hh : 0 < h) (s : IIDSample P (law h 0)) (b : ℕ → Ω → Base) (a :
   (hbm : ∀ n, AEMeasurable (b n) P) (ham : ∀ n, AEMeasurable (a n) P)
   (hf : Tendsto (fun n ↦ P {ω | ¬ fits (data s n ω) (b n ω) (a n ω)}) atTop (𝓝 0))
 
-include hb hbm ham hf
-
-theorem joint {S : ℝ → V} {J : M} (mom : ScoreMoments (law h 0) S J) (i : Fin d) :
+/-- Append the projected Gaussian decision to a joint limit for
+the normalized total, regular score and profile report. -/
+theorem joint_of_score {S : ℝ → V} {J : M} (mom : ScoreMoments (law h 0) S J) (i : Fin d)
+    (hl : letI := NIGLevyLaw.probability hh
+      TendstoInDistribution (fun n ω ↦ ((total s n ω, normalizedScore s S n ω),
+        report (data s n ω) (b n ω) (a n ω))) atTop (fun z ↦ (z, target h z.1))
+        (fun _ ↦ P) ((law h 0).prod (multivariateGaussian 0 J))) :
     JointLaw s hh b a S J i := by
   let _ := NIGLevyLaw.probability hh
   refine ⟨?_,NIGNoiseDecision.probability s mom i⟩
-  have hl := score_joint hh s mom b a hb hbm ham hf
   let f := fun z : (ℝ × V) × ℝ × ℝ × ℝ × ℝ ↦
     ((z.1.1,NIGNoiseDecision.report J i z.1.2),z.2)
   have hm : Measurable f := (measurable_fst.fst.prodMk
@@ -67,6 +70,12 @@ theorem joint {S : ℝ → V} {J : M} (mom : ScoreMoments (law h 0) S J) (i : Fi
       (x := (z,target h z.1))
       (f := fun x : (ℝ × V) × ℝ × ℝ × ℝ × ℝ ↦ x.1.2) continuousAt_fst.snd)).prodMk
       continuousAt_snd
+
+include hb hbm ham hf
+
+theorem joint {S : ℝ → V} {J : M} (mom : ScoreMoments (law h 0) S J) (i : Fin d) :
+    JointLaw s hh b a S J i :=
+  joint_of_score hh s b a mom i (score_joint hh s mom b a hb hbm ham hf)
 
 open NIGLevyScore in
 theorem free : JointLaw s hh b a (score h) (information h) 2 :=

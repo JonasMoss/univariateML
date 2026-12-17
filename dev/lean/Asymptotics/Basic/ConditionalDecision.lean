@@ -58,6 +58,24 @@ private theorem selected_integral (h : TendstoInDistribution Y atTop Z (fun _ �
 
 /-- Weak convergence after selection, expressed by normalized integrals
 of arbitrary bounded continuous test functions. -/
+theorem conditional₀ (h : TendstoInDistribution Y atTop Z (fun _ ↦ P) μ)
+    (A : ℕ → Set Ω) (B : Set Ξ) (g : E → ℝ) (hg : Continuous g)
+    (ha : ∀ n ω, g (Y n ω) = (A n).indicator (fun _ ↦ 1) ω)
+    (hb : ∀ w, g (Z w) = B.indicator (fun _ ↦ 1) w)
+    (ha' : ∀ n, NullMeasurableSet (A n) P) (hb' : NullMeasurableSet B μ) (hp : 0 < μ B)
+    (f : BoundedContinuousFunction E ℝ) :
+    Tendsto (fun n ↦ (∫ ω in A n, f (Y n ω) ∂P) / P.real (A n)) atTop
+      (𝓝 ((∫ w in B, f (Z w) ∂μ) / μ.real B)) := by
+  have ht (k : BoundedContinuousFunction E ℝ) :
+      Tendsto (fun n ↦ ∫ ω in A n, k (Y n ω) ∂P) atTop (𝓝 (∫ w in B, k (Z w) ∂μ)) := by
+    simpa only [integral_indicator₀ (ha' _), integral_indicator₀ hb'] using
+      selected_integral h A B g hg ha hb k
+  have hm : Tendsto (fun n ↦ P.real (A n)) atTop (𝓝 (μ.real B)) := by
+    simpa using ht 1
+  exact (ht f).div hm (ENNReal.toReal_pos hp.ne' (measure_ne_top _ _)).ne'
+
+/-- Weak convergence after selection, expressed by normalized integrals
+of arbitrary bounded continuous test functions. -/
 theorem conditional (h : TendstoInDistribution Y atTop Z (fun _ ↦ P) μ)
     (A : ℕ → Set Ω) (B : Set Ξ) (g : E → ℝ) (hg : Continuous g)
     (ha : ∀ n ω, g (Y n ω) = (A n).indicator (fun _ ↦ 1) ω)
@@ -65,13 +83,7 @@ theorem conditional (h : TendstoInDistribution Y atTop Z (fun _ ↦ P) μ)
     (ha' : ∀ n, MeasurableSet (A n)) (hb' : MeasurableSet B) (hp : 0 < μ B)
     (f : BoundedContinuousFunction E ℝ) :
     Tendsto (fun n ↦ (∫ ω in A n, f (Y n ω) ∂P) / P.real (A n)) atTop
-      (𝓝 ((∫ w in B, f (Z w) ∂μ) / μ.real B)) := by
-  have ht (k : BoundedContinuousFunction E ℝ) :
-      Tendsto (fun n ↦ ∫ ω in A n, k (Y n ω) ∂P) atTop (𝓝 (∫ w in B, k (Z w) ∂μ)) := by
-    simpa only [integral_indicator (ha' _), integral_indicator hb'] using
-      selected_integral h A B g hg ha hb k
-  have hm : Tendsto (fun n ↦ P.real (A n)) atTop (𝓝 (μ.real B)) := by
-    simpa using ht 1
-  exact (ht f).div hm (ENNReal.toReal_pos hp.ne' (measure_ne_top _ _)).ne'
+      (𝓝 ((∫ w in B, f (Z w) ∂μ) / μ.real B)) :=
+  conditional₀ h A B g hg ha hb (fun n ↦ (ha' n).nullMeasurableSet) hb'.nullMeasurableSet hp f
 
 end Asymptotics.BinaryDecision

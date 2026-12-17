@@ -87,14 +87,23 @@ theorem report_meas (s : IIDSample P (law h 0)) (n : ℕ) {b : Ω → Base} {a :
   refine AEMeasurable.prodMk ?_ (AEMeasurable.prodMk ?_ (AEMeasurable.prodMk ?_
     (hi.comp_aemeasurable ha))) <;> fun_prop
 
-theorem joint (hh : 0 < h) (s : IIDSample P (law h 0))
+/-- Transfer any deterministic profile approximation that remains
+valid along successful subsequences to the joint iid experiment. -/
+theorem joint_of_report_limit (hh : 0 < h)
+    (success : ∀ {n : ℕ}, (Fin n → ℝ) → Base → ℝ → Prop)
+    (hreport : ∀ {u : ℕ → ℕ} {b : ℕ → Base} {Y : ∀ j, Fin (u j) → ℝ} {a : ℕ → ℝ}
+      {T : ℝ}, 0 < T → Tendsto u atTop atTop →
+      Tendsto (fun j ↦ (∑ i, Y j i) / (u j : ℝ) ^ 2) atTop (𝓝 T) →
+      Tendsto b atTop (𝓝 (h, 0, 0)) → (∀ j, success (Y j) (b j) (a j)) →
+      Tendsto (fun j ↦ report (Y j) (b j) (a j)) atTop (𝓝 (target h T)))
+    (s : IIDSample P (law h 0))
     (U : ℕ → Ω → E) (b : ℕ → Ω → Base) (a : ℕ → Ω → ℝ)
     (hlim : letI := NIGLevyLaw.probability hh
       TendstoInDistribution (fun n ω ↦ (total s n ω, U n ω)) atTop id
         (fun _ ↦ P) ((law h 0).prod Q))
     (hb : TendstoInMeasure P b atTop (fun _ ↦ (h, 0, 0)))
     (hbm : ∀ n, AEMeasurable (b n) P) (ham : ∀ n, AEMeasurable (a n) P)
-    (hf : Tendsto (fun n ↦ P {ω | ¬ fits (data s n ω) (b n ω) (a n ω)}) atTop (𝓝 0)) :
+    (hf : Tendsto (fun n ↦ P {ω | ¬ success (data s n ω) (b n ω) (a n ω)}) atTop (𝓝 0)) :
     letI := NIGLevyLaw.probability hh
     TendstoInDistribution (fun n ω ↦ ((total s n ω, U n ω), report (data s n ω) (b n ω) (a n ω)))
       atTop (fun z : ℝ × E ↦ (z,target h z.1)) (fun _ ↦ P) ((law h 0).prod Q) := by
@@ -106,11 +115,25 @@ theorem joint (hh : 0 < h) (s : IIDSample P (law h 0))
   filter_upwards [hp.quasiMeasurePreserving.ae (NIGLevyLaw.positive_side h)]
     with z hz u ω hu hw hs
   apply hs.fst_nhds.prodMk_nhds
-  refine report_limit (Y := fun j ↦ data s (u j) (ω j)) hh hz hu ?_ hs.snd_nhds hw
+  refine hreport (Y := fun j ↦ data s (u j) (ω j)) hz hu ?_ hs.snd_nhds hw
   apply hs.fst_nhds.fst_nhds.congr
   intro j
   simp only [data,total,div_eq_inv_mul,Fin.sum_univ_eq_sum_range
     (fun i ↦ s.obs i (ω j)) (u j)]
+
+theorem joint (hh : 0 < h) (s : IIDSample P (law h 0))
+    (U : ℕ → Ω → E) (b : ℕ → Ω → Base) (a : ℕ → Ω → ℝ)
+    (hlim : letI := NIGLevyLaw.probability hh
+      TendstoInDistribution (fun n ω ↦ (total s n ω, U n ω)) atTop id
+        (fun _ ↦ P) ((law h 0).prod Q))
+    (hb : TendstoInMeasure P b atTop (fun _ ↦ (h, 0, 0)))
+    (hbm : ∀ n, AEMeasurable (b n) P) (ham : ∀ n, AEMeasurable (a n) P)
+    (hf : Tendsto (fun n ↦ P {ω | ¬ fits (data s n ω) (b n ω) (a n ω)}) atTop (𝓝 0)) :
+    letI := NIGLevyLaw.probability hh
+    TendstoInDistribution (fun n ω ↦ ((total s n ω, U n ω), report (data s n ω) (b n ω) (a n ω)))
+      atTop (fun z : ℝ × E ↦ (z,target h z.1)) (fun _ ↦ P) ((law h 0).prod Q) :=
+  joint_of_report_limit hh fits (fun ht hu hs hb hf ↦ report_limit hh ht hu hs hb hf)
+    s U b a hlim hb hbm ham hf
 
 /-- The same theorem for any Gaussian score block, in particular either
 location mask at the Lévy corner. -/
