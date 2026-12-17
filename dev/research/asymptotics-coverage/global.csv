@@ -806,7 +806,7 @@ sged,all free,mean+nu+sd+xi,interior (regular stratum),law,coverage.csv,lean,,
 sged,all free,mean+nu+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,all free,mean+nu+sd+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,all free,mean+nu+sd+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-sged,all free,mean+nu+sd+xi,unif [atlas limit 25],law,coverage.csv,written,,
+sged,all free,mean+nu+sd+xi,unif [atlas limit 25],law,coverage.csv,lean,,
 sged,all free,mean+nu+sd+xi,right translated half-GED [atlas limit 26],law,coverage.csv,lean,,
 sged,all free,mean+nu+sd+xi,left translated half-GED [atlas limit 27],law,coverage.csv,lean,,
 sged,mean,nu+sd+xi,interior (regular stratum),law,coverage.csv,lean,,

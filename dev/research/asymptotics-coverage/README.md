@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **799** now point directly
-to Lean-labelled evidence and **43** have written evidence. The
-[remaining proof routes](written.md) group those 43 rows by shared mathematics. See the
+Among the 842 law rows, **800** now point directly
+to Lean-labelled evidence and **42** have written evidence. The
+[remaining proof routes](written.md) group those 42 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 884 |
+| lean | 885 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 43 |
+| written | 42 |
 | written-local | 34 |
 | none | 0 |
 
@@ -231,7 +231,8 @@ collects seven written global limits for exact maximizers in the closure.
 The proofs cover [GED and constrained SGED at uniform truth](../evaluations/2026-12-13-ged-uniform.md),
 [all-free SGED at uniform truth](../evaluations/2026-12-13-sged-uniform.md)
 and [skew-normal at either translated half-normal](../evaluations/2026-12-13-sn-half.md).
-The five GED and SGED laws retain their earlier Lean localization evidence.
+Four of the five GED and SGED rows now have Lean estimator laws.
+The free-skew, held-mean row retains its Lean localization evidence.
 For skew-normal, the [joint global law](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
 and [finite-slant attainment probability](../../lean/Asymptotics/Families/SkewNormalFinite.lean)
 are now proved in Lean.
@@ -389,8 +390,10 @@ The [normal convolution proofs](written.md#normal-convolution-decisions)
 cover EMG and both Bhattacharjee masks. The [uniform GED and fixed-skew
 SGED proofs](written.md#uniform-ged-and-fixed-skew-sged) cover GED and both
 SGED masks with skew held. These six rows have joint laws in Lean for the
-reported estimates, exact decisions and likelihood gains. Both SGED rows
-with skew free remain written.
+reported estimates, exact decisions and likelihood gains. The [all-free SGED law](written.md#free-skew-sged-at-uniform-truth)
+also has a Lean proof, including conditional laws on each of four
+components and the probability of ordinary attainment. Among the SGED
+rows, only free skew with mean held at uniform truth remains written.
 
 ## What remains after every row has evidence
 

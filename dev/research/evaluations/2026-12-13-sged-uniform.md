@@ -3,9 +3,11 @@
 Written proof, 13 December 2026. This completes the all-free transfer
 left open in the [rate report](2026-12-06-asymp-rate2-report.md#all-free).
 The [Lean results of 17 December](../asymptotics-coverage/written.md#free-skew-sged-at-uniform-truth)
-prove the pathwise optimization and exact face decisions, with a
-conditional transfer in probability. Identifying the two scalar races,
-localizing the closed fits and transferring to iid estimators remain open in Lean.
+prove the joint iid law on any nondegenerate bounded interval, the
+four positive selection probabilities, conditional limits and the
+probability of ordinary attainment. The formal joint report uses
+temperatures and exact zero indicators. The extended skew and shape
+transformations below are given in the written argument.
 
 **Result.** Two independent Poisson optimizations give the joint limit
 of the closed fit. They also determine which of four components wins

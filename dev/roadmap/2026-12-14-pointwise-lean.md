@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 799 now point directly to
-Lean-labelled evidence and 43 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 800 now point directly to
+Lean-labelled evidence and 42 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 43 rows into 16 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 42 rows into 16 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -197,15 +197,16 @@ records what remains written beyond these six estimator laws.
 
 **Free skew and lognormal comparisons, 17 December.** The
 [all-free SGED transfer](../research/asymptotics-coverage/written.md#free-skew-sged-at-uniform-truth)
-now gives the joint report and both exact decisions on tight windows
-with identified scalar winners. Next identify the thinned races with
-the independent scalar Poisson laws and transfer the closed fits to iid
-samples. With mean held, complete the derivative bounds and null-event
-argument separately. The [GB2 quadratic comparison](../research/asymptotics-coverage/written.md#gb2-and-fellerpareto-at-lognormal-truth)
+now reaches iid samples on any bounded nondegenerate interval. Lean
+also gives the four conditional laws, positive branch probabilities,
+vanishing cross-component ties and the chance of ordinary attainment.
+For the remaining SGED row, keep the mean fixed and complete the
+derivative bounds, null-event argument and double-hard refinement.
+The [GB2 quadratic comparison](../research/asymptotics-coverage/written.md#gb2-and-fellerpareto-at-lognormal-truth)
 now handles both orientations. The main remaining work is to prove
 localization and likelihood error bounds for both physical families.
 
-The 43 written laws include 12 NIG, 11 Tukey and 2 SGED rows.
+The 42 written laws include 12 NIG, 11 Tukey and 1 SGED row.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

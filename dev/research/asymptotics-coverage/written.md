@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 799 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 43 have written evidence.
+Of 842 global law rows, 800 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 42 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -45,7 +45,7 @@ below gives a target for assembly or further proof.
 | `nig-cauchy` | 3 | Cauchy. Use one signed Poisson process for both shape and tilt, jointly with the Gaussian location and scale scores. |
 | `nig-levy` | 2 | At a Lévy corner, combine the tempering estimate with the independent Gaussian decision between finite NIG and positive-rate inverse Gaussian. |
 | `nig-ig` | 1 | Positive-rate inverse Gaussian. Close the global comparison and exact selection from the transverse score. The written proof also treats one additional mask outside this inventory. |
-| `uniform-shape` | 2 | At uniform truth with free skew, allow the two edge widths to move independently. With mean held, zero limiting scaled reciprocal shape can correspond to an exact half-GED winner. |
+| `uniform-shape` | 1 | SGED at uniform truth with free skew and held mean. Determine the common displacement and distinguish exact half-GED selection from interior fits converging to a half face. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -257,11 +257,53 @@ temperature on one side imposes a support constraint there.
   with fixed skew. It requires measurable reports, tight successful
   fits and identified scalar winners on the marked coupling.
 
-To finish the [iid law](../evaluations/2026-12-13-sged-uniform.md), connect
-the thinned marked race to the independent scalar races, including
-measurability and almost sure uniqueness. Transfer localization to the
-closed chart including half faces and couple a measurable global fit to
-the race, preserving arbitrary choices among ties.
+**The iid theorem.** [Global selection](../../lean/Asymptotics/Families/SgedDataRule.lean)
+is measurable for every nonconstant sample, using [compact upper levels](../../lean/Asymptotics/Families/SgedUscCompact.lean)
+and [upper semicontinuity](../../lean/Asymptotics/Families/SgedUsc.lean).
+The [closed optimum](../../lean/Asymptotics/Families/SgedUscClosure.lean)
+equals the ordinary supremum. [Localization](../../lean/Asymptotics/Families/SgedTight.lean)
+includes the half faces by interior approximation. The [coupling](../../lean/Asymptotics/Families/SgedCoupling.lean)
+preserves the joint law of a chosen estimator and the sorted data,
+including when the choice depends on observation order.
+The [unit-interval theorem](../../lean/Asymptotics/Families/SgedIid.lean)
+and [affine theorem](../../lean/Asymptotics/Families/SgedAffineLaw.lean)
+now give the [joint report](../../lean/Asymptotics/Families/SgedAffineReport.lean)
+for any measurable closed fit that succeeds with probability tending
+to one. The shape range is $1\le\nu\le\infty$. The log likelihood
+gain is relative to the true uniform. See the [written law](../evaluations/2026-12-13-sged-uniform.md)
+for the additional extended skew and shape transformations.
+
+**Why the two decisions are independent.** The [marginal argument](../../lean/Asymptotics/Families/SgedThinLaw.lean)
+identifies the arrivals at each endpoint by comparing two representations
+of uniform order statistics. Remove a fixed prefix of the ordered sample
+and rescale the remaining interval to unit length. The [rescaled right
+distances](../../lean/Asymptotics/Families/SgedThinSplit.lean) depend
+on exponential spacings disjoint from those determining the prefix.
+The rescaling disappears in the limit. Passing first to the sample-size
+limit and then increasing the prefix proves [independence of the entire
+arrival sequences](../../lean/Asymptotics/Families/SgedScalarIndependent.lean).
+The [joint limit](../../lean/Asymptotics/Families/SgedScalarProduct.lean)
+is a function of two iid scalar Poisson optimizer pairs.
+
+Let $\pi_0$ be the probability that one edge selects zero. Lean proves
+[$\pi_0>0$](../../lean/Asymptotics/Families/SgedHard.lean) by keeping
+the running average of spacings beyond the first arrival below $4/3$,
+and [$\pi_0<1$](../../lean/Asymptotics/Families/SgedSoft.lean) by making
+the second spacing large. The probabilities of a uniform, each translated
+half-GED and an ordinary fit tend to $\pi_0^2$, $\pi_0(1-\pi_0)$ and
+$(1-\pi_0)^2$ respectively. [Opposite tie preferences](../../lean/Asymptotics/Families/SgedAttainment.lean)
+give the same probabilities for existence of each winning component.
+Cross-component ties have vanishing probability. Several winners on a
+single component are allowed.
+
+The [conditional laws](../../lean/Asymptotics/Families/SgedConditional.lean)
+apply the [binary decision theorem](../../lean/Asymptotics/Basic/ConditionalDecision.lean)
+to bounded continuous tests of the full report. The [first arrivals](../../lean/Asymptotics/Families/SgedFirst.lean)
+are jointly independent of the pair of winning temperatures.
+Consequently, conditional on selection of the uniform, the scaled
+mean and SD errors have the same limiting law as for fitting only the
+uniform. With independent unit exponentials $E_L,E_R$, that limit is
+$((E_L-E_R)/2,-(E_L+E_R)/\sqrt{12})$.
 
 **Mean held.** The [adjusted endpoint chart](../../lean/Asymptotics/Families/SgedFreeMomentsChart.lean)
 preserves the hold exactly. The limiting constraint is
@@ -649,6 +691,19 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The all-free SGED build checked these 33 modules. The audit of 304
+theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.ConditionalDecision \
+  Asymptotics.Families.Sged{Affine,AffineLaw,AffineReport,Approx,Attainment,Branches,Conditional,Coupling} \
+  Asymptotics.Families.Sged{Data,DataMeasurable,DataRace,DataRule,First,Hard,Iid,Prefer} \
+  Asymptotics.Families.SgedScalar{,Independent,Law,Limit,Product,Split} \
+  Asymptotics.Families.Sged{Slow,Soft,ThinLaw,ThinOrder,ThinSplit,Tight,TightRace,Usc,UscClosure,UscCompact}
+```
 
 The free-skew and lognormal comparison build covered 21 changed modules.
 The audit of all 272 theorem declarations found only `propext`,
