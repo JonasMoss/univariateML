@@ -22,7 +22,9 @@ The [global comparison](../../lean/Asymptotics/Families/LeftEMGEdgeGlobal.lean)
 allows arbitrary measurable reports of exact maximizers with probability
 tending to one. It uses the displacement relative to the sample minimum,
 so its limiting location adds the first depth to the winning displacement
-in (7). The Bhattacharjee applications remain written proofs.
+in (7). Both [skew-normal orientations](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
+now use the same Lean definitions of the winning displacement, width and
+gain. The Bhattacharjee applications remain written proofs.
 
 ## A common criterion
 

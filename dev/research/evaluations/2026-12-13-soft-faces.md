@@ -2,7 +2,8 @@
 
 13 December 2026 · Summary and reproducible checks for seven written
 global estimator limits. The underlying rate theorems are in Lean.
-The new proofs are on paper.
+The [two skew-normal estimator laws](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
+are now in Lean as well. The five GED and SGED estimator laws remain written.
 
 A hard fit has zero transition width at a support boundary. A soft fit
 allows observations past that boundary at a likelihood cost. With a

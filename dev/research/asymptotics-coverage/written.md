@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 780 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 62 have written evidence.
+Of 842 global law rows, 782 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 60 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -19,7 +19,7 @@ rows with [shape held](#global-fit-with-shape-held), three with
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 
-The eight remaining smoothing rows concern selection between a hard support
+The six remaining smoothing rows concern selection between a hard support
 and a smooth fit. Their penalties can involve infinitely many
 marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
 
@@ -34,7 +34,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 8 | Skew-normal (2), skew-t (4) and Bhattacharjee (2). Transfer the Gaussian edge comparison to both skew-normal orientations. Adapt penalty bounds and exact selection to other kernels and to two edges. |
+| `smoothing` | 6 | Skew-t (4) and Bhattacharjee (2). Adapt the skew-normal comparison to a fitted tail parameter and the Gaussian smoothing argument to two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
@@ -61,8 +61,9 @@ control of an infinite tail of marks.
 
 ## Smoothing, minima and knots in Lean
 
-Four double Pareto rows, three half-t rows and the translated exponential
-EMG row now have Lean evidence. Eight smoothing rows remain.
+Four double Pareto rows, three half-t rows, the translated exponential
+EMG row and both skew-normal orientations now have Lean evidence.
+Six smoothing rows remain.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -157,6 +158,44 @@ converge on the spacing coupling. The event that two maximizing
 reports differ by at least a fixed positive distance is [measurable](../../lean/Asymptotics/Families/LeftEMGEdgeDiameter.lean)
 and symmetric, so its probability transfers to the original sample.
 
+### Skew-normal at half-normal truth
+
+The [global theorem](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
+uses **the very same winner and value as EMG**. The reason is visible in
+the [exact profile](../../lean/Asymptotics/Families/SkewNormalProfile.lean).
+Use observations $Y_i$ measured inward from the true edge, minimum $m_n$,
+scale $b$ and $c=\sqrt{2/\pi}/b$. Holding the transition width fixed
+leaves the selection factors unchanged as the scale varies. At location
+$l$ the maximizing squared scale is $R_n(l)=n^{-1}\sum_i(Y_i-l)^2$.
+For $l=m_n+d/(nc)$ the [Gaussian gain](../../lean/Asymptotics/Families/SkewNormalBulk.lean)
+$n\log(R_n(m_n)/R_n(l))/2$ tends to $d$. The remaining penalty is
+the sum of negative log Gaussian CDFs at the normalized gaps, exactly
+the penalty used in the EMG comparison.
+
+The [inverse cumulative hazard](../../lean/Asymptotics/Families/SkewNormalQuantile.lean)
+transports an exponential race to ordered half-normal data. The
+[window proof](../../lean/Asymptotics/Families/SkewNormalWindow.lean)
+bounds all competitive smooth trials away from width zero. A
+[fourth-moment strong law](../../lean/Asymptotics/Basic/RowMean.lean)
+allows the coupled rows to depend arbitrarily on one another.
+[Replacing an initial block of clocks](../../lean/Asymptotics/Families/SkewNormalJoint.lean)
+proves independence of the Gaussian score from the full limiting race.
+The [first arrival is independent of the winner and gain](../../lean/Asymptotics/Families/SkewNormalAgreement.lean)
+because only subsequent spacings enter the comparison. Almost sure
+uniqueness makes this true even for a selector that sees the first arrival.
+
+For either orientation, `translated_law` applies to any measurable choice
+maximizing globally with probability tending to one. The
+[ten reported coordinates](../../lean/Asymptotics/Families/SkewNormalReport.lean)
+include the hard decision, log likelihood gain and the finer correction
+$n(\hat r^2-R_n(0))\Rightarrow -2b^2(E+D)$. The theorem `iid_global`
+also supplies a measurable global fit almost surely for every $n\ge 2$.
+A [rule preferring finite slants](../../lean/Asymptotics/Families/SkewNormalAttainment.lean)
+in ties proves that the [ordinary MLE exists](../../lean/Asymptotics/Families/SkewNormalFinite.lean)
+with probability tending to $1-\Pr((D,T)=(0,0))$. The
+[written proof](../evaluations/2026-12-13-sn-half.md) also gives bounds
+on this probability and likelihood comparisons against a fixed truth.
+
 ### Combining spacing decisions with regular scores
 
 [`joint_sum`](../../lean/Asymptotics/Basic/IIDMixingSum.lean)
@@ -242,6 +281,17 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for these three routes
+
+The skew-normal build checked 18 modules, including the shared moment
+and spacing results. The audit found only `propext`, `Classical.choice`
+and `Quot.sound` across all 311 theorem declarations.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.RowMean Asymptotics.Families.LeftLayerRaceScoreBound \
+  Asymptotics.Families.SkewNormal{Agreement,Attainment,Bulk,Chart,Entry,Finite,Global,Joint} \
+  Asymptotics.Families.SkewNormal{Law,Physical,Profile,Quantile,Race,Report,Selection,Window}
+```
 
 The global EMG and half-t build checked 32 modules. An audit of all 399
 theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
@@ -1240,7 +1290,7 @@ Three comparisons distinguish the endpoint from all other trials.
 
 ### Next proof
 
-The nine [smoothing rows](../evaluations/2026-12-13-smoothing.md)
+The six remaining [smoothing rows](../evaluations/2026-12-13-smoothing.md)
 share the hard-versus-positive width decision. Establish a bound on
 the penalty from distant marks that is uniform over a compact set of
 trials, then check which exact contact comparisons survive truncation.

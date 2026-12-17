@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 780 now point directly to
-Lean-labelled evidence and 62 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 782 now point directly to
+Lean-labelled evidence and 60 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 62 rows into 18 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 60 rows into 18 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -78,8 +78,10 @@ spacing decisions with independent Gaussian limits. Global localization
 and joint estimator laws are now proved for EMG at translated exponential
 truth and half-t with free endpoint at half-normal and finite truth
 within the fitted domain. The EMG proof controls the diameter of all
-maximizing reports, including the hard decision. Next, use the same
-Gaussian edge experiment for the two skew-normal orientations. Preserve
+maximizing reports, including the hard decision. Both [skew-normal orientations](../research/asymptotics-coverage/written.md#skew-normal-at-half-normal-truth)
+now use that same Gaussian smoothing experiment. A measurable choice
+favoring finite slants in ties gives the limiting probability of ordinary
+attainment. Next, adapt the argument to the four skew-t rows. Preserve
 the separate written problems of half-t likelihood gains and projection
 under misspecification below the Cauchy bound.
 
@@ -165,7 +167,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 62 written laws include 12 NIG, 11 Tukey and 4
+**Next choices.** The 60 written laws include 12 NIG, 11 Tukey and 4
 SGED rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

@@ -73,12 +73,13 @@ limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
 complete the audit. The [four double Pareto laws](written.md#double-pareto)
 now have a joint Lean proof for both orientations and rate choices.
-The [translated exponential EMG law](written.md#emg-at-translated-exponential-truth)
+The [translated exponential EMG law](written.md#emg-at-translated-exponential-truth),
+[both skew-normal orientations](written.md#skew-normal-at-half-normal-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **780** now point directly
-to Lean-labelled evidence and **62** have written evidence. The
-[remaining proof routes](written.md) group those 62 rows by shared mathematics. See the
+Among the 842 law rows, **782** now point directly
+to Lean-labelled evidence and **60** have written evidence. The
+[remaining proof routes](written.md) group those 60 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -144,10 +145,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 865 |
+| lean | 867 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 62 |
+| written | 60 |
 | written-local | 34 |
 | none | 0 |
 
@@ -228,7 +229,10 @@ collects seven written global limits for exact maximizers in the closure.
 The proofs cover [GED and constrained SGED at uniform truth](../evaluations/2026-12-13-ged-uniform.md),
 [all-free SGED at uniform truth](../evaluations/2026-12-13-sged-uniform.md)
 and [skew-normal at either translated half-normal](../evaluations/2026-12-13-sn-half.md).
-These rows retain their earlier Lean localization evidence.
+The five GED and SGED laws retain their earlier Lean localization evidence.
+For skew-normal, the [joint global law](../../lean/Asymptotics/Families/SkewNormalGlobal.lean)
+and [finite-slant attainment probability](../../lean/Asymptotics/Families/SkewNormalFinite.lean)
+are now proved in Lean.
 
 ## From rate bounds to global estimator laws
 

@@ -47,8 +47,6 @@ gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../eva
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip
 bhatt,all free,a+mu+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
 bhatt,mu,a+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
-sn,all free,alpha+omega+xi,hnorm [atlas limit 1],smoothing,../evaluations/2026-12-13-sn-half.md,HalfNormalSelectionReported
-sn,all free,alpha+omega+xi,reflected translated half-normal [atlas limit 2],smoothing,../evaluations/2026-12-13-sn-half.md,HalfNormalSelectionReported
 st,all free,alpha+nu+omega+xi,ht [atlas limit 2],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
 st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
 st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph

@@ -82,28 +82,34 @@ theorem arrival_diff {n : ℕ} (hn : 0<n) (hk : 2*preLen n≤n) (w : ℕ→ℝ)
       · intro j hj hnot
         simp [Finset.mem_range.not.mp hnot]
 
+/-- A normalized sum of marks of the ordered exponential observations. -/
+noncomputable def markedScore (f : ℝ → ℝ) (n : ℕ) (w : ℕ → ℝ) :=
+  (sqrt n)⁻¹ * ∑ i, f (scaledArrival n w i)
+
 noncomputable def raceScore (a : ℝ) (n : ℕ) (w : ℕ→ℝ) :=
   (sqrt n)⁻¹*∑ i,hScore a (scaledArrival n w i)
 
-theorem score_diff {a : ℝ} (ha : 0<a) {n : ℕ} (hn : 0<n) (hk : 2*preLen n≤n)
-    (w : ℕ→ℝ) (hw : ∀ j,0≤w j) :
-    |raceScore a n (smallSplice n w)-raceScore a n (odd w)|≤
-      (2*prefixSum n w/(a*sqrt n))*(1+(∑ i : Fin n,smallSplice n w i.val)/n+
-        (∑ i : Fin n,odd w i.val)/n) := by
+theorem marked_diff {a : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
+    (h : ∀ {x y : ℝ}, 0 ≤ x → 0 ≤ y → |f x - f y| ≤ (1 + x + y) / a * |x - y|)
+    {n : ℕ} (hn : 0 < n) (hk : 2 * preLen n ≤ n)
+    (w : ℕ → ℝ) (hw : ∀ j, 0 ≤ w j) :
+    |markedScore f n (smallSplice n w) - markedScore f n (odd w)| ≤
+      (2 * prefixSum n w / (a * sqrt n)) * (1 + (∑ i : Fin n, smallSplice n w i.val) / n +
+        (∑ i : Fin n, odd w i.val) / n) := by
   have hs : 0<sqrt (n:ℝ) := sqrt_pos.mpr (Nat.cast_pos.mpr hn)
   have hnR : 0<(n:ℝ) := Nat.cast_pos.mpr hn
   have h1 : ∀ j,0≤smallSplice n w j := by
     intro j; unfold smallSplice splice; split <;> exact hw _
   have h2 : ∀ j,0≤odd w j := fun j ↦ hw _
   have hp : 0≤prefixSum n w := Finset.sum_nonneg fun j _ ↦ add_nonneg (hw _) (hw _)
-  unfold raceScore
+  unfold markedScore
   rw [← mul_sub,abs_mul,abs_of_pos (inv_pos.mpr hs),← Finset.sum_sub_distrib]
   apply (mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (inv_nonneg.mpr hs.le)).trans
   calc
     _ ≤ (sqrt (n:ℝ))⁻¹*(∑ i : Fin n,(1+scaledArrival n (smallSplice n w) i+
         scaledArrival n (odd w) i)/a*(2/n*prefixSum n w)) := by
       gcongr with i
-      exact (hScore_lipschitz ha (scaled_nonneg hn h1 i) (scaled_nonneg hn h2 i)).trans
+      exact (h (scaled_nonneg hn h1 i) (scaled_nonneg hn h2 i)).trans
         (mul_le_mul_of_nonneg_left (arrival_diff hn hk w hw i)
           (div_nonneg (by positivity [scaled_nonneg hn h1 i,scaled_nonneg hn h2 i]) ha.le))
     _ = _ := by
@@ -111,6 +117,13 @@ theorem score_diff {a : ℝ} (ha : 0<a) {n : ℕ} (hn : 0<n) (hk : 2*preLen n≤
         scaled_total hn,scaled_total hn]
       simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
       field_simp [ha.ne',hs.ne',hnR.ne']
+
+theorem score_diff {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 0 < n) (hk : 2 * preLen n ≤ n)
+    (w : ℕ → ℝ) (hw : ∀ j, 0 ≤ w j) :
+    |raceScore a n (smallSplice n w) - raceScore a n (odd w)| ≤
+      (2 * prefixSum n w / (a * sqrt n)) * (1 + (∑ i : Fin n, smallSplice n w i.val) / n +
+        (∑ i : Fin n, odd w i.val) / n) :=
+  marked_diff ha (f := hScore a) (hScore_lipschitz ha) hn hk w hw
 
 theorem prefix_ratio :
     Tendsto (fun n : ℕ ↦ (preLen n:ℝ)/sqrt (n:ℝ)) atTop (𝓝 0) := by
@@ -129,8 +142,12 @@ theorem prefix_ratio :
   apply (le_inv_mul_iff₀ hK0).mpr
   nlinarith only [hK2.trans hS2]
 
-theorem score_splice_ae {a : ℝ} (ha : 0<a) :
-    ∀ᵐ w ∂stdExpSpace,Tendsto (fun n ↦ raceScore a n (smallSplice n w)-raceScore a n (odd w)) atTop (𝓝 0) := by
+/-- Replacing an increasing prefix of clocks by independent copies costs
+o(1) almost surely for any score with at most linear derivative growth. -/
+theorem marked_splice_ae {a : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
+    (h : ∀ {x y : ℝ}, 0 ≤ x → 0 ≤ y → |f x - f y| ≤ (1 + x + y) / a * |x - y|) :
+    ∀ᵐ w ∂stdExpSpace, Tendsto
+      (fun n ↦ markedScore f n (smallSplice n w) - markedScore f n (odd w)) atTop (𝓝 0) := by
   let F (w : ℕ→ℝ) (n : ℕ) := (n:ℝ)⁻¹*∑ i∈Finset.range n,w i
   have hE : ∀ᵐ w ∂stdExpSpace,Tendsto (F (even w)) atTop (𝓝 1) :=
     ae_of_ae_map (μ:=stdExpSpace) (p:=fun w ↦ Tendsto (F w) atTop (𝓝 1)) even_meas.aemeasurable
@@ -163,7 +180,7 @@ theorem score_splice_ae {a : ℝ} (ha : 0<a) :
     unfold preLen
     nlinarith
   rw [Real.norm_eq_abs]
-  apply (score_diff ha hn0 hK w (fun j ↦ (hw j).le)).trans
+  apply (marked_diff ha h hn0 hK w (fun j ↦ (hw j).le)).trans
   have hP : 0≤prefixSum n w := Finset.sum_nonneg fun j _ ↦ add_nonneg (hw _).le (hw _).le
   apply mul_le_mul_of_nonneg_left _ (div_nonneg (by positivity) (by positivity))
   have hB : ∑ i : Fin n, smallSplice n w i.val ≤ ∑ i : Fin n,(even w i.val+odd w i.val) := by
@@ -179,6 +196,11 @@ theorem score_splice_ae {a : ℝ} (ha : 0<a) :
   unfold F
   simp only [div_eq_mul_inv] at *
   linarith only [hB']
+
+theorem score_splice_ae {a : ℝ} (ha : 0 < a) :
+    ∀ᵐ w ∂stdExpSpace, Tendsto
+      (fun n ↦ raceScore a n (smallSplice n w) - raceScore a n (odd w)) atTop (𝓝 0) :=
+  marked_splice_ae ha (f := hScore a) (hScore_lipschitz ha)
 
 #print axioms score_splice_ae
 #print axioms arrival_diff
