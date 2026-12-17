@@ -157,7 +157,7 @@ theorem separated_law_trace {truth : Param} (ht : truth∈feasible)
       subst a; subst b
       simpa only [abs_zero] using (zero_cone_ne_truth (z:=z) ht hd)
     · exact closed_cone_ne_truth ht h hb hd
-  | inverseGaussian s h t z hs hh ht' hd hL =>
+  | inverseGaussian s h t z hs hh ht' _ _ _ hd hL =>
     exact ⟨_,(igDensity_continuous hh ht').comp (continuous_const.mul (continuous_id.sub continuous_const)),
       ig_ne_truth ht hs,hd⟩
   | halfMass z a b v hm ha hb hα hβ hδ hμ hv hL hU =>

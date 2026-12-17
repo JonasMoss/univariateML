@@ -53,7 +53,7 @@ theorem law_trace {n : ℕ} (hn : 4 ≤ n) {x : Fin n → ℝ}
     exact ⟨_,hd,hL⟩
   | boundedShape a b d z ha hb hd hα hβ hδ hμ hpoint hL =>
     exact ⟨_,hpoint,hL⟩
-  | inverseGaussian s h t z hs hh ht hd hL =>
+  | inverseGaussian s h t z hs hh ht _ _ _ hd hL =>
     exact ⟨_,hd,hL⟩
   | halfMass z a b v hm ha hb hα hβ hδ hμ hv hL hU =>
     have := multiplicity_le_one hx z

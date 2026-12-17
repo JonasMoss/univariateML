@@ -107,7 +107,7 @@ theorem continuous_law_trace {x : Fin 4→ℝ} (hx : Function.Injective x)
     exact ⟨_,by fun_prop,hd,hL⟩
   | boundedShape a b d z ha hb hd hα hβ hδ hμ hpoint hL =>
     exact ⟨_,(closedCone_density_continuous ha hd).comp (continuous_id.sub continuous_const),hpoint,hL⟩
-  | inverseGaussian s h t z hs hh ht hd hL =>
+  | inverseGaussian s h t z hs hh ht _ _ _ hd hL =>
     exact ⟨_,(igDensity_continuous hh ht).comp (continuous_const.mul (continuous_id.sub continuous_const)),hd,hL⟩
   | halfMass z a b v hm ha hb hα hβ hδ hμ hv hL hU =>
     have := multiplicity_le_one hx z
