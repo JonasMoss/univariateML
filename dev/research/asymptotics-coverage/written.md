@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 788 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 54 have written evidence.
+Of 842 global law rows, 793 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 49 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -34,8 +34,8 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
+| `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
@@ -46,7 +46,6 @@ below gives a target for assembly or further proof.
 | `nig-cauchy` | 3 | Cauchy. Use one signed Poisson process for both shape and tilt, jointly with the Gaussian location and scale scores. |
 | `nig-levy` | 2 | At a Lévy corner, combine the tempering estimate with the independent Gaussian decision between finite NIG and positive-rate inverse Gaussian. |
 | `nig-ig` | 1 | Positive-rate inverse Gaussian. Close the global comparison and exact selection from the transverse score. The written proof also treats one additional mask outside this inventory. |
-| `sharp` | 2 | Pareto IV with threshold and scale held. Two atlas entries describe the same experiment. Show strict dominance of the sharp limit and recover the exponential rate. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -61,8 +60,9 @@ control of an infinite tail of marks.
 ## Smoothing, minima and knots in Lean
 
 Four double Pareto rows, three half-t rows, the translated exponential
-EMG row, both skew-normal orientations, four skew-t half laws and both
-Bhattacharjee fits at uniform truth now have Lean evidence.
+EMG row, both skew-normal orientations, four skew-t half laws, both
+Bhattacharjee fits at uniform truth and the five [Pareto IV and transformed
+gamma rows](#pareto-iv-and-transformed-gamma) now have Lean evidence.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -334,6 +334,41 @@ truth, jointly with the indicator of exactly zero noise.
   $1-p$ for existence of an ordinary MLE and zero for their overlap,
   where $p$ is the hard probability for the chosen mask.
 
+### Pareto IV and transformed gamma
+
+With the Pareto IV threshold and scale held, limits 4 and 5 give the
+same experiment. The log excesses $\log((X-\mu)/s)$ are exponential
+with rate $\lambda_0$. [ParetoIVSharp](../../lean/Asymptotics/Families/ParetoIVSharp.lean)
+proves that the sharp fit strictly beats every finite shape pair
+almost surely for every $n\ge1$. The rate estimate is the reciprocal
+sample mean of these log excesses. It satisfies
+$n\lambda_0/\hat\lambda\sim\mathrm{Gamma}(n,1)$ exactly, and
+$\sqrt n(\hat\lambda/\lambda_0-1)$ converges to a standard normal.
+
+Freeing the scale lets the sharp endpoint follow an extreme observation.
+[Pareto IV](../../lean/Asymptotics/Families/ParetoIVSelection.lean)
+and [transformed gamma in both orientations](../../lean/Asymptotics/Families/TrGammaEdgeLaw.lean)
+each have a joint law for the width, scale, rate, physical shapes and
+exact sharp decision. Poisson spacings decide the fit independently of
+the limiting Gaussian rate fluctuation. The ordinary shapes are recorded
+as zero on sharp selection. The sharp endpoint is the sample minimum
+except at the transformed gamma power truth, where it is the maximum.
+With probability tending to one, a measurable choice attains the closed
+optimum and all competitors on the [Weibull](../../lean/Asymptotics/Families/ParetoIVWeibull.lean)
+or [lognormal](../../lean/Asymptotics/Families/TrGammaEdgeSelection.lean)
+face respectively lose strictly.
+
+**How often does a finite MLE exist?** Choose twice, breaking ties first
+in favour of the sharp fit and then in favour of a finite fit. On samples
+where both rules work, they disagree exactly when both branches attain
+the optimum. [SelectionPriority.limits](../../lean/Asymptotics/Basic/SelectionPriority.lean)
+shows that if both sharp probabilities tend to the same $p$ and failures
+vanish in probability, then sharp attainment has limiting probability $p$,
+finite attainment has limiting probability $1-p$ and joint attainment
+has limiting probability zero. This leaves uniqueness within a branch open.
+Each profile defines its own $p$. The numerical estimates,
+likelihood gains and second-order rate corrections are outside these Lean results.
+
 ### Combining spacing decisions with regular scores
 
 [`joint_sum`](../../lean/Asymptotics/Basic/IIDMixingSum.lean)
@@ -418,7 +453,15 @@ standardized sample. See the [orientation table and proof](../evaluations/2026-1
 for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
-### Checks for these three routes
+### Checks for the estimator laws
+
+The Pareto IV and transformed gamma build checked these 13 modules.
+All 179 theorem declarations used only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py   Asymptotics.Basic.SelectionPriority   Asymptotics.Families.ParetoIV{Attainment,Decision,Free,Physical,Selection,Sharp,Weibull}   Asymptotics.Families.TrGamma{EdgeChart,EdgeLaw,EdgeSelection,Preference,Priority}
+```
 
 The Bhattacharjee build checked 28 family modules and the extraction
 of [binary decision convergence](../../lean/Asymptotics/Basic/BinaryDecision.lean)

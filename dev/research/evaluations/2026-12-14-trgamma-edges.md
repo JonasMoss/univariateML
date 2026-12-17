@@ -361,7 +361,14 @@ the sharp interpretation at width zero. In
 the endpoint is $-n\lambda_0(c-c_0)$ because that chart uses
 $-d_i$. The signed theorem uses location $\log a_0$ and sign
 $-\epsilon$ on the original log observations. See also the
-[formalization report](2026-12-05-asymp-left-report.md). The
-physical transfer, global comparison and additional estimator
-claims here are written arguments. No new Lean verification is
-claimed.
+[formalization report](2026-12-05-asymp-left-report.md).
+
+[TrGammaEdgeLaw.closed](../../lean/Asymptotics/Families/TrGammaEdgeLaw.lean)
+now proves the joint law in both orientations for a measurable estimator
+attaining the closed optimum with probability tending to one. The log
+likelihood omits the data-only Jacobian. The two ordinary shape coordinates
+are set to zero on the sharp branch.
+[TrGammaEdgeSelection](../../lean/Asymptotics/Families/TrGammaEdgeSelection.lean)
+gives the limiting attainment probabilities and excludes lognormal
+competitors with probability tending to one. The stronger finite-sample
+uniqueness result, gains and second-order rate correction remain written.

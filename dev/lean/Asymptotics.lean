@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Basic.BinaryDecision
+public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.Model
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
@@ -256,6 +257,13 @@ public import Asymptotics.Families.BetaHeldTransferCommon
 public import Asymptotics.Families.ParetoIIHeld
 public import Asymptotics.Families.ParetoIIIHeld
 public import Asymptotics.Families.ParetoIVHeld
+public import Asymptotics.Families.ParetoIVAttainment
+public import Asymptotics.Families.ParetoIVDecision
+public import Asymptotics.Families.ParetoIVFree
+public import Asymptotics.Families.ParetoIVPhysical
+public import Asymptotics.Families.ParetoIVSelection
+public import Asymptotics.Families.ParetoIVSharp
+public import Asymptotics.Families.ParetoIVWeibull
 public import Asymptotics.Families.NSBetaHeld
 public import Asymptotics.Families.GenBetaHeld
 public import Asymptotics.Families.TrGammaSmallPower
@@ -2132,6 +2140,11 @@ public import Asymptotics.Families.GEVSeamSlopeBounds
 public import Asymptotics.Families.GEVSeamTruthAlgebra
 public import Asymptotics.Families.GEVSeamVector
 public import Asymptotics.Families.TrGammaHeld
+public import Asymptotics.Families.TrGammaEdgeChart
+public import Asymptotics.Families.TrGammaEdgeLaw
+public import Asymptotics.Families.TrGammaEdgeSelection
+public import Asymptotics.Families.TrGammaPreference
+public import Asymptotics.Families.TrGammaPriority
 public import Asymptotics.Families.InvTrGammaHeld
 public import Asymptotics.Local.MovingSupport
 public import Asymptotics.Families.ConcaveConfine

@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 788 now point directly to
-Lean-labelled evidence and 54 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 793 now point directly to
+Lean-labelled evidence and 49 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 54 rows into 17 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 49 rows into 16 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -176,9 +176,27 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 54 written laws include 12 NIG, 11 Tukey and 4
-SGED rows. Group them by the missing mathematical argument before
-choosing the next general theorem. For regular Tukey lambda, separate
+**Pareto IV and transformed gamma, 17 December.** The [five new laws](../research/asymptotics-coverage/written.md#pareto-iv-and-transformed-gamma)
+reuse the Burr and log-gamma spacing limits. A shared [selection theorem](../lean/Asymptotics/Basic/SelectionPriority.lean)
+uses opposite tie preferences to recover the probability of finite
+attainment and show that ties between branches vanish in probability.
+
+**Next choices.** For normal truth, work on EMG and Bhattacharjee in
+parallel. EMG already has a sixth-order expansion in
+`LeftEMGGlobalExpansion.uniform_expansion` and confinement in
+`LeftEMGNormalConfine.excludes_outside`. Bhattacharjee has a quartic
+score and needs the corresponding eighth-order expansion. For both,
+compare a trial with the normal fit at the same nuisance parameters.
+Control the remainder even as the cubic or quartic coordinate approaches
+zero to turn the limiting score sign into an exact decision.
+
+A separate route for GED and SGED at uniform truth starts with a moving
+sum of powers at each endpoint, first with skew held and mean free.
+Treat the held-mean, free-skew case separately because the half-GED
+fit can win exactly.
+
+The 49 written laws include 12 NIG, 11 Tukey and 4 SGED rows.
+For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between
 pointwise limits and inference uniform in a moving truth.

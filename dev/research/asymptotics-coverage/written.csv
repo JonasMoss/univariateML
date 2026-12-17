@@ -20,9 +20,6 @@ fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitti
 fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
 gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
 gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
-invtrgamma,all free,scale+shape1+shape2,pareto [atlas limit 4],log-edge,../evaluations/2026-12-14-trgamma-edges.md,LeftGammaJointFit
-pareto4,min,scale+shape1+shape2,shifted pareto; subtract min before fitting [atlas limit 4],log-edge,../evaluations/2026-12-13-pareto4-fit.md,Disc2BurrGlobalLimit
-trgamma,all free,scale+shape1+shape2,power [atlas limit 4],log-edge,../evaluations/2026-12-14-trgamma-edges.md,LeftGammaJointFit
 genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations/2026-12-13-genbeta-power.md,LeftGammaJointFit
 nig,all free,alpha+beta+delta+mu,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGBoundaryCauchy
 nig,beta+mu,alpha+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGBoundaryCauchy
@@ -37,8 +34,6 @@ nig,all free,alpha+beta+delta+mu,skew-Cauchy sides,nig-side,../evaluations/2026-
 nig,beta+mu,alpha+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
 nig,mu,alpha+beta+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
 genbeta,scale,shape1+shape2+shape3,shape2=1,ridge,../evaluations/2026-12-13-genbeta-ridge.md,GenBetaSingularRidge
-pareto4,min+scale,shape1+shape2,shifted pareto; subtract min before fitting [atlas limit 4],sharp,../evaluations/2026-12-13-pareto4-fit.md,BurrParetoEdge
-pareto4,min+scale,shape1+shape2,shifted Pareto with its endpoint held at min + scale [atlas limit 5],sharp,../evaluations/2026-12-13-pareto4-fit.md,BurrParetoEdge
 bhatt,all free,a+mu+sigma,a=0 normal member,smooth-face,../evaluations/2026-12-13-normal-convolutions.md,Supp3BhattFourthC1
 bhatt,mu,a+sigma,a=0 normal member,smooth-face,../evaluations/2026-12-13-normal-convolutions.md,Supp3BhattFourthC1
 emg,all free,lambda+mu+sigma,norm [atlas limit 1],smooth-face,../evaluations/2026-12-13-normal-convolutions.md,LeftEMGNormalCubic

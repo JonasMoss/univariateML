@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **788** now point directly
-to Lean-labelled evidence and **54** have written evidence. The
-[remaining proof routes](written.md) group those 54 rows by shared mathematics. See the
+Among the 842 law rows, **793** now point directly
+to Lean-labelled evidence and **49** have written evidence. The
+[remaining proof routes](written.md) group those 49 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 873 |
+| lean | 878 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 54 |
+| written | 49 |
 | written-local | 34 |
 | none | 0 |
 
@@ -367,6 +367,9 @@ selection when scale is free. The two held-scale rows coincide.
 In that experiment the sharp Pareto wins almost surely at every
 sample size. The corresponding Burr held-scale row now states
 the same fixed-endpoint result, retaining its Lean evidence.
+The [Lean proofs](written.md#pareto-iv-and-transformed-gamma) include the
+exact Gamma pivot when scale is held and the probability of finite
+attainment when scale is free.
 
 ## Huber, skew-t and the two transformed gamma families
 
@@ -377,6 +380,8 @@ finite-slant skew-normal truth the skew-t fit selects the skew-normal
 with limiting probability one half. The transformed gamma power face
 and inverse transformed gamma Pareto face share a Poisson likelihood
 comparison with estimated sharp selection probability 0.9630.
+[Lean proves the joint law](written.md#pareto-iv-and-transformed-gamma)
+for both orientations. The decimal comes from simulation.
 
 ## What remains after every row has evidence
 

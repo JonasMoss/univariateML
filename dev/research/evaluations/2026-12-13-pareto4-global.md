@@ -172,9 +172,13 @@ decreasing, precluding a tie. The held-scale case was already exact.
 The [Burr global limit](../../lean/Asymptotics/Families/Disc2BurrGlobalLimit.lean)
 uses a measurable estimator with successful closed fits of probability
 tending to one. The [earlier report](2026-12-05-asymp-disc2-report.md)
-states this premise explicitly. The selection above and eventual
-Weibull exclusion supply it for the translated Burr comparison in
-writing. The [held-scale identities and exponent CLT](../../lean/Asymptotics/Families/InverseBurrPowerSupport.lean)
-apply to excesses directly. These are existing Lean results. This
-translation, the selection argument and the new boundary comparison
-have not been checked in Lean.
+states this premise explicitly.
+[ParetoIVAttainment](../../lean/Asymptotics/Families/ParetoIVAttainment.lean)
+now supplies this premise for the translated sample. With probability
+tending to one, [every Weibull competitor loses](../../lean/Asymptotics/Families/ParetoIVWeibull.lean).
+[ParetoIVSelection](../../lean/Asymptotics/Families/ParetoIVSelection.lean)
+gives the joint estimator law and the probabilities of sharp and finite
+attainment. The stronger finite-sample uniqueness argument above remains
+written. With scale held, [ParetoIVSharp](../../lean/Asymptotics/Families/ParetoIVSharp.lean)
+proves strict dominance and the exact Gamma pivot for every positive
+sample size.
