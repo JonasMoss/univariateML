@@ -16,7 +16,13 @@ the limiting suprema along allowed paths. In both applications the
 edge can move away from the data before the smoothing width goes to
 zero. A held endpoint or held uniform half-width can change the value
 at contact and is outside these three results. The conclusions are
-about estimation under iid sampling. They have not been verified in Lean.
+about estimation under iid sampling. The [EMG estimator theorem](../../lean/Asymptotics/Families/LeftEMGEdgeDecision.lean)
+now gives (8), the gains and exact selection over the full closure.
+The [global comparison](../../lean/Asymptotics/Families/LeftEMGEdgeGlobal.lean)
+allows arbitrary measurable reports of exact maximizers with probability
+tending to one. It uses the displacement relative to the sample minimum,
+so its limiting location adds the first depth to the winning displacement
+in (7). The Bhattacharjee applications remain written proofs.
 
 ## A common criterion
 

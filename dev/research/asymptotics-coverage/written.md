@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 776 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 66 have written evidence.
+Of 842 global law rows, 780 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 62 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -19,7 +19,7 @@ rows with [shape held](#global-fit-with-shape-held), three with
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
 
-The nine smoothing rows concern selection between a hard support
+The eight remaining smoothing rows concern selection between a hard support
 and a smooth fit. Their penalties can involve infinitely many
 marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
 
@@ -34,13 +34,12 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Prove global entry for EMG. Adapt penalty bounds and exact selection to the other kernels and to two edges. |
+| `smoothing` | 8 | Skew-normal (2), skew-t (4) and Bhattacharjee (2). Transfer the Gaussian edge comparison to both skew-normal orientations. Adapt penalty bounds and exact selection to other kernels and to two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
-| `minimum` | 3 | Half-t with free location and shape. Prove global attainment and consistency at half-normal truth. Establish score moments and estimator laws at finite shape. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `nig-normal` | 3 | Normal inverse Gaussian at normal truth. Transfer the constrained fit back to the correct escape, inverse Gaussian when all free and normal with location held. |
@@ -62,8 +61,8 @@ control of an infinite tail of marks.
 
 ## Smoothing, minima and knots in Lean
 
-Four double Pareto rows now have Lean evidence. The nine smoothing
-and three half-t rows remain in the written inventory.
+Four double Pareto rows, three half-t rows and the translated exponential
+EMG row now have Lean evidence. Eight smoothing rows remain.
 The main question is how to pass from convergence at fixed trials to what
 **every** maximizing choice does, including the event of selecting a face exactly.
 
@@ -133,8 +132,30 @@ $$
 The same report includes the gain, exact hard decision, twice the log
 likelihood ratio against truth and $n(\widehat\lambda/c-1/m_n)$.
 Their limits are $G$, $1_{\{T=0\}}$, $2G+2E+Z^2$ and $D$.
-The restriction $d\le n/40$ uses the true rate. Entry of the unrestricted
-global fit into this chart remains open.
+
+**Passing to the full fit.** The [support gap](../../lean/Asymptotics/Confine/SupportGap.lean)
+uses $\log u\le u-1$ on the true support. A competing density positive
+below $e$ has expected likelihood ratio strictly less than one under the truth.
+This gives an integrable upper bound even when the competitor's log
+likelihood has no finite expectation. The [compactification proof](../../lean/Asymptotics/Families/LeftEMGEdgeConfine.lean)
+excludes all smooth competitors with $\mu+\lambda\sigma^2>e+1/(40c)$
+simultaneously with probability tending to one. Gaussian fits are
+limits of these trials, and the hard fit at the minimum improves
+strictly on the truth. Thus [every global maximizer](../../lean/Asymptotics/Families/LeftEMGEdgeFullFit.lean)
+has a chart representation on the same event.
+
+The [actual selector](../../lean/Asymptotics/Families/LeftEMGEdgeSelector.lean)
+uses only the observations and gives the hard fit priority on ties.
+[`iid_global`](../../lean/Asymptotics/Families/LeftEMGEdgeDecision.lean)
+gives the joint law above and convergence of the exact hard selection
+probability to $\Pr((D,T)=(0,0))$. The same law holds for
+[any measurable maximizing report](../../lean/Asymptotics/Families/LeftEMGEdgeGlobal.lean)
+with arbitrary fallback on an event of vanishing probability. After
+subtracting the fluctuations common to all maximizing reports, the
+[remaining coordinates](../../lean/Asymptotics/Families/LeftEMGEdgeResidual.lean)
+converge on the spacing coupling. The event that two maximizing
+reports differ by at least a fixed positive distance is [measurable](../../lean/Asymptotics/Families/LeftEMGEdgeDiameter.lean)
+and symmetric, so its probability transfers to the original sample.
 
 ### Combining spacing decisions with regular scores
 
@@ -150,27 +171,49 @@ The Gaussian score itself need only converge in distribution.
 
 ### Half-t
 
-[HalfTMin](../../lean/Asymptotics/Families/HalfTMin.lean) transfers the
-joint exponential and Gaussian score law to the random sample minimum.
-The finite-shape statement assumes score moment identities.
-[HalfTMinNormal](../../lean/Asymptotics/Families/HalfTMinNormal.lean)
-discharges them at standard half-normal truth. For $y_i=X_i-M$ the contrast
-$$
- \frac{\sum_i y_i^4-3(\sum_i y_i^2)^2/n}{4\sqrt n}
- \Rightarrow N(0,3/2).
-$$
-The RMS-standardized fourth-power sum is at most $3n$ with limiting
-probability $1/2$. Without any consistency assumption,
-[`upper_half`](../../lean/Asymptotics/Families/HalfTMinSelect.lean)
-bounds the limiting upper probability that any half-normal fit wins
-globally by $1/2$. For a consistent estimator attaining the global
-maximum in the closed chart with probability tending to one,
-[`consistentWin.normal_face`](../../lean/Asymptotics/Families/HalfTMinSelectLocal.lean)
-proves that the quartic test agrees with exact half-normal selection
-with probability tending to one. Thus selection tends to $1/2$.
-The joint limit of $(n\widehat\mu,\sqrt n\log\widehat\sigma,
-\sqrt n/\widehat\nu)$ combines an exponential of rate $\sqrt{2/\pi}$
-with an independent projected Gaussian pair.
+The [three estimator laws](../evaluations/2026-12-13-ht-fit.md)
+have a free endpoint. At the optimum it equals the minimum $M$.
+The limit of $n(M-\mu)$ is exponential with rate equal to the true
+right-hand density at the endpoint, independent of the regular scores.
+All three results give global attainment with probability tending to one,
+existence of measurable choices and the limit for any such choice.
+Exact fits can use arbitrary fallback on a vanishing event.
+
+**Finite degrees of freedom.** Allow $\nu\ge1$ with scale known or fitted.
+[Scale confinement](../../lean/Asymptotics/Families/HalfTMinScale.lean)
+uses only an atomless law and an integrable benchmark. For the
+[compact comparison](../../lean/Asymptotics/Families/HalfTMinFiniteConfine.lean),
+equal endpoints let us fold the full Student Hellinger affinity.
+Moving the endpoint left decreases the density throughout the true
+support. Moving it right by a fixed amount eventually violates support.
+Thus all feasible trials beating the truth concentrate even under Cauchy
+tails, where a second moment argument would fail.
+
+Write $Z=(Z_s,Z_a)\sim N(0,I)$ for the [limiting scores](../../lean/Asymptotics/Families/HalfTMinFinite.lean)
+at the minimum in log scale and reciprocal degrees of freedom. Put
+$b=I_{as}/I_{ss}$ for free scale and $b=0$ for held scale. Set
+$Q=Z_a-bZ_s$, $J=I_{aa}-bI_{sa}$. The [projection](../../lean/Asymptotics/Families/HalfTMinFiniteProjection.lean)
+has reciprocal-shape coordinate $V=Q/J$ for $\nu>1$ and
+$V=\min(0,Q)/J$ for $\nu=1$. Its log-scale coordinate is
+$U=(Z_s-I_{sa}V)/I_{ss}$ for free scale and zero for held scale.
+[`finiteChoice.law`](../../lean/Asymptotics/Families/HalfTMinFiniteFit.lean)
+gives the physical limits $\sigma U$ and $-\nu^2 V$ for the two
+root-$n$ errors. At Cauchy truth the fitted shape equals one with
+limiting probability $1/2$. The exact decision agrees with a nonnegative
+empirical efficient score with probability tending to one. The sign
+is reversed in the ordinary degrees-of-freedom coordinate.
+
+**Half-normal truth with free scale.** [Global consistency](../../lean/Asymptotics/Families/HalfTMinGlobal.lean)
+and the [physical law](../../lean/Asymptotics/Families/HalfTMinGlobalPhysical.lean)
+cover every location and positive scale. Write $y_i=X_i-M$ and
+$R^2=\sum y_i^2/n$. With probability tending to one the fit selects
+the half-normal exactly when $\sum(y_i/R)^4\le 3n$. Its probability
+tends to $1/2$. The limit of $\sqrt n/\widehat\nu$ now projects onto
+the **nonnegative** half-line. This is the other end of the same
+reciprocal-shape interval.
+
+The likelihood gain formulas and the [misspecified subunit case](../evaluations/2026-12-13-ht-subunit.md)
+remain written results. No finite-sample uniqueness claim is needed.
 
 ### Double Pareto
 
@@ -199,6 +242,19 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for these three routes
+
+The global EMG and half-t build checked 32 modules. An audit of all 399
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.SupportGap \
+  Asymptotics.Families.LeftEMGEdge{Confine,Decision,Diameter,Far,Full,FullFit,FullReport} \
+  Asymptotics.Families.LeftEMGEdge{Global,KL,Residual,Selector,Transfer,Truth} \
+  Asymptotics.Families.HalfTMin{Global,GlobalCore,GlobalPhysical,KL,Scale} \
+  Asymptotics.Families.HalfTMinFinite{,Bounds,Confine,Fit,Gradient,Hessian,Limit,LimitPhysical,Projection} \
+  Asymptotics.Families.HalfTMinFiniteGlobal{,Core,Min,Select}
+```
 
 The selection build checked 22 modules. The audit of all 343 theorem
 declarations in them found only `propext`, `Classical.choice` and `Quot.sound`.

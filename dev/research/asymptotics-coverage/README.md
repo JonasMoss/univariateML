@@ -73,9 +73,12 @@ limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
 complete the audit. The [four double Pareto laws](written.md#double-pareto)
 now have a joint Lean proof for both orientations and rate choices.
-Among the 842 law rows, **776** now point directly
-to Lean-labelled evidence and **66** have written evidence. The
-[remaining proof routes](written.md) group those 66 rows by shared mathematics. See the
+The [translated exponential EMG law](written.md#emg-at-translated-exponential-truth)
+and [three half-t laws](written.md#half-t) cover any measurable global
+choice with probability tending to one, including exact face selection.
+Among the 842 law rows, **780** now point directly
+to Lean-labelled evidence and **62** have written evidence. The
+[remaining proof routes](written.md) group those 62 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -141,10 +144,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 861 |
+| lean | 865 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 66 |
+| written | 62 |
 | written-local | 34 |
 | none | 0 |
 
