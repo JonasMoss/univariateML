@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 804 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 38 have written evidence.
+Of 842 global law rows, 807 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 35 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -42,7 +42,6 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
-| `nig-normal` | 3 | At normal truth, verify localization and the gradient approximation for the [quadratic decision](#nig-boundaries). |
 | `nig-side` | 3 | Skew-Cauchy sides. Combine the regular side fit with the heavy-tail statistic giving an inward gap of order n⁻². |
 | `nig-cauchy` | 3 | At Cauchy truth, couple the sample to the [Poisson optimizer](#nig-boundaries) jointly with the regular scores. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
@@ -51,7 +50,8 @@ below gives a target for assembly or further proof.
 | `contact` | 1 | Tukey with shape and scale held above the shape-one transition, excluding the uniform aliases. Compare the two contacts across the change at shape three halves. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
-12 boundary rows require several arguments. Nine remain written. The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
+12 boundary rows require several arguments. Six remain written.
+The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
@@ -500,14 +500,59 @@ $$
 Consequently if noise $r$ fails to improve the zero-rate likelihood,
 it loses strictly to zero noise after the rate is fitted.
 
-**Normal and Cauchy truths.** The
-[normal quadratic decision](../../lean/Asymptotics/Families/NIGNormalDecisionLaw.lean)
-gives probability $1/2$ to finite NIG in all three masks. The rest
-splits equally between IG orientations when all coefficients are free
-and goes to normal when location is held. The
-[transfer](../../lean/Asymptotics/Families/NIGNormalDecisionGradient.lean)
-requires a localized optimum and a gradient approximation.
-At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
+**Normal truth.** The [joint global law](../../lean/Asymptotics/Families/NIGNormalGlobal.lean)
+covers all three masks. For a Gaussian of mean $M_0$ and SD $s_0>0$,
+standardize observations by subtracting $M_0$ and dividing by $s_0$.
+A held location has the form $M_0-s_0 k$ for any real $k$. When
+tilt is also held it must equal $k/s_0$. The
+[change of units](../../lean/Asymptotics/Families/NIGNormalTransport.lean)
+preserves ordinary attainment on every sample.
+
+| Held coefficients | Finite NIG | Gaussian | Right IG | Left IG |
+|---|---:|---:|---:|---:|
+| None | 1/2 | 0 | 1/4 | 1/4 |
+| Location | 1/2 | 1/2 | 0 | 0 |
+| Location and tilt | 1/2 | 1/2 | 0 | 0 |
+
+These are probabilities of [actual attainment](../../lean/Asymptotics/Families/NIGNormalSelection.lean)
+in the limit. With probability tending to one the sign of the efficient
+shape score decides ordinary attainment. On the other sign, a free
+location permits skew on the boundary and the cubic Hermite score
+chooses its orientation. Holding location forces zero skew there.
+The [face identities](../../lean/Asymptotics/Families/NIGNormalFaceLaw.lean)
+identify the supported log densities. [Measurable rules](../../lean/Asymptotics/Families/NIGNormalSelector.lean)
+exist and may choose any winner. The proof separates branches without
+requiring uniqueness within a branch.
+
+The joint statistic includes the root-$n$ moment errors, two doubled
+log likelihood gains and all four component flags. The second moment
+coordinate is relative variance, twice the log SD increment to first
+order. The limit is the [information projection](../../lean/Asymptotics/Families/NIGNormalDecision.lean)
+of the Gaussian score with the respective tangent constraints, together
+with its gains and flags. If $U,V$ are the limiting signed skew and
+nonnegative shape coordinates, the [triangle law](../../lean/Asymptotics/Families/NIGNormalLaw.lean)
+is $(\sqrt n\,\hat\chi,n^{1/4}\hat\xi)\Rightarrow(U,\sqrt V)$.
+The gain over specified truth is the squared information norm of
+the projection. Against the [best compatible normal](../../lean/Asymptotics/Families/NIGNormalRefit.lean)
+the [limit law](../../lean/Asymptotics/Families/NIGNormalMixture.lean)
+mixes $\chi^2_1$ and $\chi^2_2$ equally in the free case, and zero
+and $\chi^2_1$ equally in both held cases. The extra degree of freedom
+comes from the independent skew score. The
+[convolution identity](../../lean/Asymptotics/Families/NIGNormalConvolution.lean)
+works for every number of independent Gaussian nuisance coordinates.
+
+The [global exclusion](../../lean/Asymptotics/Families/NIGNormalConfine.lean)
+recovers the normal moment chart from rational density traces.
+A two-sided Taylor estimate would fail near moving thresholds.
+A [one-sided bound](../../lean/Asymptotics/Families/NIGNormalPoleBound.lean)
+suffices to localize all near maximizers at the root-$n$ scale.
+On that window, [continuity and support](../../lean/Asymptotics/Families/NIGNormalWindow.lean)
+give compact attainment. The [chord test](../../lean/Asymptotics/Families/NIGNormalSign.lean)
+then excludes arbitrarily small positive shape on the negative-score
+branch. The [written analysis](../evaluations/2026-12-13-nig-normal.md)
+also discusses uniqueness and the remaining coefficient conversions.
+
+**Cauchy boundaries.** At Cauchy truth the [Poisson optimization](../../lean/Asymptotics/Families/NIGCauchyRace.lean)
 has a measurable, unique interior winner almost surely given the signed
 sum. Its [free tilt fraction](../../lean/Asymptotics/Families/NIGCauchyArcsine.lean)
 has the arcsine law if that sum is standard Cauchy. Establishing the
@@ -890,6 +935,20 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The Gaussian-truth NIG build checked these 42 modules. The audit of
+450 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.NIGNormal{Attain,Base,Bessel,Bounds,Chord,Closed,ClosedLAN,Compact} \
+  Asymptotics.Families.NIGNormal{CompactMax,Confine,Convolution,Cubic,Dominate,Exact,FaceLaw} \
+  Asymptotics.Families.NIGNormal{Global,LLN,Law,Mixture,OneChord,Orientation,Physical,Pole} \
+  Asymptotics.Families.NIGNormal{PoleBound,Rate,Ray,Recovery,Refit,RefitApprox,RefitLimit} \
+  Asymptotics.Families.NIGNormal{Report,Scaled,Selection,Selector,Sign,Straight} \
+  Asymptotics.Families.NIGNormal{StraightInverse,Transport,Triangle,Win,Window,Witness}
+```
 
 The joint Lévy estimator build checked these 28 modules. The audit of
 231 theorem declarations found only `propext`, `Classical.choice` and

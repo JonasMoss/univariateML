@@ -5,8 +5,14 @@ of the [NIG dossier](../../../univariateML-cpp/include/cppunivariate/distributio
 It supplies the localization and exact selection steps left open in
 the [earlier normal analysis](2026-12-06-asymp-nig2-report.md).
 The [Lean results](../asymptotics-coverage/written.md#nig-boundaries) cover
-the Gaussian decision and a conditional gradient transfer.
-The exact global selection theorem remains a written proof.
+the [global fit](../../lean/Asymptotics/Families/NIGNormalGlobal.lean)
+and exact attainment probabilities in all three rows. They include
+the [shape triangle and refitted likelihood ratio](../../lean/Asymptotics/Families/NIGNormalLaw.lean).
+The formal proof uses relative variance, equal to twice log SD to
+first order, and a chord comparison in place of the gradient argument
+below. It allows ties within a branch. The uniqueness claim, the
+named degrees of freedom for the gain over specified truth and the
+further conditional coefficient conversions remain written here.
 
 | Held coefficients | Ordinary finite NIG | Exact normal | Translated or reflected inverse Gaussian |
 |---|---:|---:|---:|
