@@ -336,8 +336,9 @@ the likelihood ratio against the best compatible normal.
 At [IG and Lévy truths](../evaluations/2026-12-13-nig-ig.md)
 the limit gives equal probabilities to finite NIG and positive-rate IG.
 The [Lean selection theorem](written.md#nig-boundaries) proves this
-split at positive-rate IG truth with all coefficients free. It includes
-the likelihood ratio against a refitted IG. At Lévy truth the
+split at positive-rate IG truth with all coefficients free and with
+[location held](../../lean/Asymptotics/Families/NIGIGHeldGlobal.lean).
+Both reports include the likelihood ratio against a refitted IG. At Lévy truth the
 [joint estimator law](../../lean/Asymptotics/Families/NIGLevyJointFit.lean)
 proves the same split for free and held location. In the limit the
 projected Gaussian fit and its branch are jointly independent of the

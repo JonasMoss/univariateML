@@ -8,6 +8,11 @@ A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
+**All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
+entry is incompatible because a finite held tilt excludes the Lévy
+corner. The [boundary proofs](#nig-boundaries) also cover positive-rate
+inverse Gaussian truth with location held, outside the original count.
+
 **All 22 finite half-family rows now have Lean estimator laws.**
 The last three hold [both moments](#global-fit-with-both-moments-held)
 and estimate shape. The [half-Laplace case](#half-laplace-selection)
@@ -414,8 +419,23 @@ constant times $d$. The bracket is strictly negative. This excludes
 even arbitrarily small positive noise. Compactness gives
 [attainment](../../lean/Asymptotics/Families/NIGIGAttain.lean) in the
 window including zero. The [sign theorem](../../lean/Asymptotics/Families/NIGIGExact.lean)
-allows ties within a branch. The written proof also addresses uniqueness
-and an extra held-location IG case outside this inventory.
+allows ties within a branch. The written proof also addresses uniqueness.
+
+**Positive-rate IG with location fixed.** This extra law is in the
+[closure review](../law-closure/mixtures.md) outside the original 842 rows.
+The [joint theorem](../../lean/Asymptotics/Families/NIGIGHeldGlobal.lean)
+uses coordinates $(h,t,r)$, where $r=1/\alpha$ measures noise away
+from IG. Holding the true threshold means dropping the location score
+and restricting the information matrix before taking the inverse.
+The projection keeps the inverse score when its noise coordinate is
+positive and projects onto $r=0$ in the information metric otherwise.
+[Exact selection](../../lean/Asymptotics/Families/NIGIGHeldProbability.lean)
+gives limiting probability one half to each branch for both orientations.
+The joint report also includes twice the likelihood gain over the
+[refitted IG](../../lean/Asymptotics/Families/NIGIGHeldRestricted.lean)
+at the same threshold. The [oriented theorem](../../lean/Asymptotics/Families/NIGIGHeldLaw.lean)
+allows any almost everywhere measurable winning choice with probability
+tending to one.
 
 **Lévy truth.** At $t_0=0$ the normalized total
 $T_n=n^{-2}\sum_iY_i$ has the [law of one observation](../../lean/Asymptotics/Families/NIGLevyStable.lean)
@@ -957,6 +977,17 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The held-location positive-rate IG build checked these 16 modules. The audit of
+110 theorem declarations found only `propext`, `Classical.choice` and
+`Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.NIGIGHeld{Attain,Candidate,Comparison,Competitor,Confine,Decision} \
+  Asymptotics.Families.NIGIGHeld{Geometry,Global,Law,Outcome,Probability,Quadratic} \
+  Asymptotics.Families.NIGIGHeld{Rate,Reject,Restricted,Rule}
+```
 
 The Cauchy-truth NIG build checked these 26 modules. The audit of
 302 theorem declarations found only `propext`, `Classical.choice` and

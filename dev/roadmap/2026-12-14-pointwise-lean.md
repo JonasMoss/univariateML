@@ -211,7 +211,8 @@ localization and likelihood error bounds for both physical families.
 
 The [NIG selection law](../research/asymptotics-coverage/written.md#nig-boundaries)
 covers translated and reflected positive-rate IG truth, including the
-refitted likelihood ratio. A chord inequality resolves the exact decision
+refitted likelihood ratio. The [held-location theorem](../lean/Asymptotics/Families/NIGIGHeldGlobal.lean)
+covers the additional IG case in the closure review. A chord inequality resolves the exact decision
 at arbitrarily small noise. At Lévy truth both masks have a
 [joint estimator law](../lean/Asymptotics/Families/NIGLevyJointFit.lean).
 The profiled gain cancels to first order in the base comparison. Its

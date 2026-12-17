@@ -35,7 +35,7 @@ separately, including continuous-family collapses outside Level II.
 | `foldnorm` | None. Holding $\mu=0$ fixes the half-normal submodel. |
 | `invgauss` | Lévy with both free or with shape held. |
 | `pig` | Poisson–Lévy with both free or positive shape held. Zero shape held gives only the zero atom. |
-| `nig` | Oriented positive-rate inverse Gaussian with $\mu$ held. The [existing estimator proof](../evaluations/2026-12-13-nig-ig.md) explicitly covers this case. |
+| `nig` | Oriented positive-rate inverse Gaussian with $\mu$ held. The [joint Lean law](../../lean/Asymptotics/Families/NIGIGHeldGlobal.lean) includes the [refitted likelihood ratio](../evaluations/2026-12-13-nig-ig.md). |
 | `gompertz` | None. |
 | `sgomp` | None. Holding $\eta=0$ fixes the exponential submodel. |
 
