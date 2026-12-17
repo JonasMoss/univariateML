@@ -5,6 +5,12 @@ public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
 public import Asymptotics.Basic.ExtendedArgmax
 public import Asymptotics.Basic.MovingArgmax
+public import Asymptotics.Basic.SmoothingGap
+public import Asymptotics.Basic.SmoothingGapWindow
+public import Asymptotics.Basic.SmoothingPenalty
+public import Asymptotics.Basic.SmoothingUnique
+public import Asymptotics.Basic.SmoothingUniquePair
+public import Asymptotics.Basic.SmoothingWinner
 public import Asymptotics.Basic.Empirical
 public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Basic.ClosedWindow
@@ -310,6 +316,7 @@ public import Asymptotics.Families.WeibullClanFaceExclusion
 public import Asymptotics.Families.FiniteCommon
 public import Asymptotics.Families.HalfStudentHeld
 public import Asymptotics.Families.DoubleParetoHeld
+public import Asymptotics.Families.DPKnot
 public import Asymptotics.Families.DiscreteLaplaceHeld
 public import Asymptotics.Families.BetaBinomialHeld
 public import Asymptotics.Families.GenGammaSmooth
@@ -413,6 +420,10 @@ public import Asymptotics.Families.HalfSkewStudentConfine
 public import Asymptotics.Families.HalfStudentFiniteHeldDrift
 public import Asymptotics.Families.HalfStudentFiniteTruth
 public import Asymptotics.Families.LeftEMGEdgeRace
+public import Asymptotics.Families.LeftEMGEdgeGap
+public import Asymptotics.Families.LeftEMGEdgePenalty
+public import Asymptotics.Families.LeftEMGEdgeRecovery
+public import Asymptotics.Families.LeftEMGEdgeWindow
 public import Asymptotics.Families.LeftEMGGlobalExpansion
 public import Asymptotics.Families.LeftEMGHighExpansion
 public import Asymptotics.Families.LeftEMGHighPolynomial
@@ -1091,6 +1102,8 @@ public import Asymptotics.Families.DoubleParetoBoundaryLaplace
 public import Asymptotics.Families.DoubleParetoFaceCompetition
 public import Asymptotics.Families.HalfTEndpointPerturbation
 public import Asymptotics.Families.HalfTNormalInformation
+public import Asymptotics.Families.HalfTMin
+public import Asymptotics.Families.HalfTMinNormal
 public import Asymptotics.Families.TukeyFractionalMarkSplit
 public import Asymptotics.Families.TukeyPrincipalAlias
 public import Asymptotics.Families.GenBetaConditionalFreeContrast

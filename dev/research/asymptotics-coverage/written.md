@@ -21,7 +21,7 @@ at both [interior shape](#global-fit-with-interior-shape) and
 
 The nine smoothing rows also need exact selection between a hard
 support and a smooth fit. Their penalties can involve infinitely many
-marks even on a bounded window.
+marks even on a bounded window. See the [current Lean results](#smoothing-minima-and-knots-in-lean) for these rows, half-t and double Pareto.
 
 ## Where to start
 
@@ -40,8 +40,8 @@ below gives a target for assembly or further proof.
 | `uniform-shape` | 5 | GED and SGED at uniform truth. Transfer the joint edge profiles through the moment constraints. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
-| `knots` | 4 | Double Pareto at Pareto or power truth. Exclude distant sample ranks and transfer the spacing comparison jointly with the surviving rate. |
-| `minimum` | 3 | Half-t with free location and shape. Show stability of the regular score at the sample minimum and joint independence in the limit, including exact boundary signs. |
+| `knots` | 4 | Double Pareto at Pareto or power truth. Connect the localized spacing comparison to the sample, prove uniqueness and include the surviving rate. |
+| `minimum` | 3 | Half-t with free location and shape. Discharge finite-shape score moments and transfer the minimum and score limits to global shape selection. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `nig-normal` | 3 | Normal inverse Gaussian at normal truth. Transfer the constrained fit back to the correct escape, inverse Gaussian when all free and normal with location held. |
@@ -60,6 +60,116 @@ The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
+
+## Smoothing, minima and knots in Lean
+
+These results advance 16 rows. The count of complete global laws is unchanged.
+The main question is how to pass from convergence at fixed trials to what
+**every** maximizing choice does, including the event of selecting a face exactly.
+
+### Hard support versus smoothing
+
+The [window theorem](../../lean/Asymptotics/Basic/SmoothingWinner.lean)
+centres at the optimal hard fit and measures gain relative to it.
+Confine every competitive smooth fit to a compact set of positive widths.
+Then continuity on that set gives sample attainment. Moving-trial convergence
+there and recovery at fixed smooth trials imply attainment in the limit.
+With a unique limiting winner, `Window.all_winners` gives eventual agreement
+on the exact hard decision and convergence of index and gain simultaneously
+over all maximizers. This permits changing feasible sets.
+
+Four arguments supply inputs to this theorem.
+
+* [Uniform summation](../../lean/Asymptotics/Basic/SmoothingPenalty.lean)
+  controls moving finite arrays on compact positive-width sets by the
+  integral test, given an affine lower bound on depths.
+* [Small widths](../../lean/Asymptotics/Basic/SmoothingGap.lean) lose to
+  hard support under a first-mark penalty and a slope bound.
+* [Single-edge confinement](../../lean/Asymptotics/Basic/SmoothingGapWindow.lean)
+  uses convexity. For ordered depths bounded above by $A+Bi$, pair the
+  first $m$ marks in reverse order. When each midpoint is at most the
+  displacement $d$, their average penalty is at least $\psi(0)$ regardless
+  of width. Taking $m$ near $2(d-A)/B$ defeats a gain bounded by $bd$
+  when $bB<2\psi(0)$ and enough ranks are available. A fixed block
+  then bounds width. This sufficient condition is stronger than the
+  integral condition in the written theorem.
+* [Uniqueness](../../lean/Asymptotics/Basic/SmoothingUnique.lean)
+  follows from equality of the slopes of winning trials under single-mark
+  variation, given the measurable envelope and identifying kernel hypotheses.
+  The [pair construction](../../lean/Asymptotics/Basic/SmoothingUniquePair.lean)
+  moves one arrival by varying two adjacent absolutely continuous iid spacings.
+
+### EMG at translated exponential truth
+
+[Rate profiling](../../lean/Asymptotics/Families/LeftEMGEdgeRecovery.lean),
+[Gaussian penalties](../../lean/Asymptotics/Families/LeftEMGEdgePenalty.lean)
+and [width exclusion](../../lean/Asymptotics/Families/LeftEMGEdgeGap.lean)
+feed the [EMG window](../../lean/Asymptotics/Families/LeftEMGEdgeWindow.lean).
+Write $c$ for the true rate, $M$ for the sample minimum,
+$m_n=c(\bar X-M)$, $d=nc(\mu+\lambda\sigma^2-M)$ and $t=nc\sigma$.
+The chart retains $d\le n/40$ and all positive widths plus the best hard fit.
+The first sixteenth of the spacing ranks admits slope $B=6/5$ almost surely
+with a path-dependent intercept. Eventually $b=11/10$ suffices for
+competitive fits, and $bB<2\log 2$.
+
+For $m_n\to1$, `attainment` proves eventual chart attainment and attainment
+of the infinite experiment. Given a unique limiting winner $(D,T)$,
+`edge_selection` proves joint convergence of the winning coordinates, gain,
+hard indicator and the rate correction
+$$
+ n\left(\frac{\widehat\lambda}{c}-\frac{1}{m_n}\right)\longrightarrow D.
+$$
+Thus the displacement also appears one order below the usual rate fluctuation.
+This statement needs no pathwise Gaussian limit. The separate `joint` result
+assumes convergence of the centred mean score on the same coupling.
+With first depth $E$, score limit $Z$ and gain $G$, twice the log likelihood
+ratio against the truth tends to $2G+2E+Z^2$.
+
+**Still needed for the row.** Instantiate the uniqueness theorem for the
+Gaussian penalty and prove measurable selection. Connect the spacing
+experiment to the unrestricted iid fit, including entry into the chart,
+and prove the joint weak limit with the independent Gaussian score.
+The ordinary central limit theorem alone does not give convergence of
+that score along a fixed spacing path.
+
+### Half-t and double Pareto
+
+[HalfTMin](../../lean/Asymptotics/Families/HalfTMin.lean) transfers the
+joint exponential and Gaussian score law to the random sample minimum.
+The finite-shape statement assumes score moment identities.
+[HalfTMinNormal](../../lean/Asymptotics/Families/HalfTMinNormal.lean)
+discharges them at standard half-normal truth. For $y_i=X_i-M$ the contrast
+$$
+ \frac{\sum_i y_i^4-3(\sum_i y_i^2)^2/n}{4\sqrt n}
+ \Rightarrow N(0,3/2).
+$$
+The RMS-standardized fourth-power sum is at most $3n$ with limiting
+probability $1/2$. The likelihood comparison linking this sign to global
+shape selection remains open.
+
+[DPKnot](../../lean/Asymptotics/Families/DPKnot.lean) excludes distant
+ranks simultaneously for both spacing profiles by weighted Cauchy.
+On nonnegative spacing paths with average tending to one, the limiting
+gain attains its maximum. Given a strict limiting winner,
+`joint_recovery` gives the same limiting rank, signed endpoint, inverse
+escaping rate and gain for every maximizing choice of both profiles.
+The four rows still need almost-sure uniqueness, the link to the sample
+profiles and joint convergence with the surviving rate score.
+
+### Checks for these three routes
+
+The following target build also checks the three repaired NIG
+inverse-Gaussian escape patterns. The axiom audit covered 371 theorem
+declarations in these 17 modules and found only `propext`,
+`Classical.choice` and `Quot.sound`.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Basic.Smoothing{Gap,GapWindow,Penalty,Unique,UniquePair,Winner} \
+  Asymptotics.Families.{DPKnot,HalfTMin,HalfTMinNormal} \
+  Asymptotics.Families.LeftEMGEdge{Gap,Penalty,Race,Recovery,Window} \
+  Asymptotics.Families.NIG{ContinuousTrace,DistinctEscape,FaceSeparation}
+```
 
 ## What the envelope proof gives
 

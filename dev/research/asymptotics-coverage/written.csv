@@ -16,10 +16,10 @@ fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-proces
 gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,LeftGB2DoubleParetoExperiment
 huber,all free,epsilon+mu+sigma,norm [atlas limit 2],gaussian-process,../evaluations/2026-12-14-huber-global.md,HuberNormalTailWindow
 huber,all free,epsilon+mu+sigma,laplace [atlas limit 3],gaussian-process,../evaluations/2026-12-14-huber-global.md,HuberLaplaceWindow
-dblpareto,all free,left_rate+right_rate+scale,pareto [atlas limit 1],knots,../evaluations/2026-12-13-dblpareto-faces.md,DoubleParetoFaceCompetition
-dblpareto,all free,left_rate+right_rate+scale,power [atlas limit 2],knots,../evaluations/2026-12-13-dblpareto-faces.md,DoubleParetoFaceCompetition
-dblpareto,left_rate,right_rate+scale,power [atlas limit 2],knots,../evaluations/2026-12-13-dblpareto-faces.md,DoubleParetoFaceCompetition
-dblpareto,right_rate,left_rate+scale,pareto [atlas limit 1],knots,../evaluations/2026-12-13-dblpareto-faces.md,DoubleParetoFaceCompetition
+dblpareto,all free,left_rate+right_rate+scale,pareto [atlas limit 1],knots,../evaluations/2026-12-13-dblpareto-faces.md,DPKnot
+dblpareto,all free,left_rate+right_rate+scale,power [atlas limit 2],knots,../evaluations/2026-12-13-dblpareto-faces.md,DPKnot
+dblpareto,left_rate,right_rate+scale,power [atlas limit 2],knots,../evaluations/2026-12-13-dblpareto-faces.md,DPKnot
+dblpareto,right_rate,left_rate+scale,pareto [atlas limit 1],knots,../evaluations/2026-12-13-dblpareto-faces.md,DPKnot
 fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
 fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
 gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
@@ -28,9 +28,9 @@ invtrgamma,all free,scale+shape1+shape2,pareto [atlas limit 4],log-edge,../evalu
 pareto4,min,scale+shape1+shape2,shifted pareto; subtract min before fitting [atlas limit 4],log-edge,../evaluations/2026-12-13-pareto4-fit.md,Disc2BurrGlobalLimit
 trgamma,all free,scale+shape1+shape2,power [atlas limit 4],log-edge,../evaluations/2026-12-14-trgamma-edges.md,LeftGammaJointFit
 genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations/2026-12-13-genbeta-power.md,LeftGammaJointFit
-ht,all free,mu+nu+sigma,interior,minimum,../evaluations/2026-12-13-ht-fit.md,HalfTEndpointPerturbation
-ht,all free,mu+nu+sigma,hnorm [atlas limit 1],minimum,../evaluations/2026-12-13-ht-fit.md,HalfTEndpointPerturbation
-ht,sigma,mu+nu,interior,minimum,../evaluations/2026-12-13-ht-fit.md,HalfTEndpointPerturbation
+ht,all free,mu+nu+sigma,interior,minimum,../evaluations/2026-12-13-ht-fit.md,HalfTMin
+ht,all free,mu+nu+sigma,hnorm [atlas limit 1],minimum,../evaluations/2026-12-13-ht-fit.md,HalfTMinNormal
+ht,sigma,mu+nu,interior,minimum,../evaluations/2026-12-13-ht-fit.md,HalfTMin
 nig,all free,alpha+beta+delta+mu,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGBoundaryCauchy
 nig,beta+mu,alpha+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGBoundaryCauchy
 nig,mu,alpha+beta+delta,Cauchy top edge,nig-cauchy,../evaluations/2026-12-13-nig-cauchy.md,NIGBoundaryCauchy
@@ -54,7 +54,7 @@ gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../eva
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip
 bhatt,all free,a+mu+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
 bhatt,mu,a+sigma,unif [atlas limit 1],smoothing,../evaluations/2026-12-13-smoothing.md,BhattUniformLayer
-emg,all free,lambda+mu+sigma,translated exponential [atlas limit 2],smoothing,../evaluations/2026-12-13-smoothing.md,LeftEMGEdgeRace
+emg,all free,lambda+mu+sigma,translated exponential [atlas limit 2],smoothing,../evaluations/2026-12-13-smoothing.md,LeftEMGEdgeWindow
 sn,all free,alpha+omega+xi,hnorm [atlas limit 1],smoothing,../evaluations/2026-12-13-sn-half.md,HalfNormalSelectionReported
 sn,all free,alpha+omega+xi,reflected translated half-normal [atlas limit 2],smoothing,../evaluations/2026-12-13-sn-half.md,HalfNormalSelectionReported
 st,all free,alpha+nu+omega+xi,ht [atlas limit 2],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph

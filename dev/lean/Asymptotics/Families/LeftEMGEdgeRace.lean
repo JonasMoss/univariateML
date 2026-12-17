@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.LeftEMGEdgeProfile
-public import Asymptotics.Families.LeftGB2KinkLimit
+public import Asymptotics.Families.Twopiece4GedPathLaw
 import Mathlib.Analysis.Normed.Group.Tannery
 set_option linter.style.header false
 @[expose] public section
@@ -8,7 +8,7 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory
 namespace Asymptotics.LeftEMGEdgeRace
 open UnivariateML.SkewLSGaussian
 open Twopiece4GedRaceConvergence Twopiece4GedPathLaw Twopiece4UniformSoftmin
-open LeftGB2KinkLimit Twopiece4GedProfilePath Twopiece4ExponentialRace
+open Twopiece4GedProfilePath Twopiece4ExponentialRace
 
 noncomputable def loss (z : ℝ) := -log (Φ z)
 
