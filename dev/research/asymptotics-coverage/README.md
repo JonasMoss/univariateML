@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **793** now point directly
-to Lean-labelled evidence and **49** have written evidence. The
-[remaining proof routes](written.md) group those 49 rows by shared mathematics. See the
+Among the 842 law rows, **799** now point directly
+to Lean-labelled evidence and **43** have written evidence. The
+[remaining proof routes](written.md) group those 43 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-17. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 878 |
+| lean | 884 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 49 |
+| written | 43 |
 | written-local | 34 |
 | none | 0 |
 
@@ -383,13 +383,14 @@ comparison with estimated sharp selection probability 0.9630.
 [Lean proves the joint law](written.md#pareto-iv-and-transformed-gamma)
 for both orientations. The decimal comes from simulation.
 
-## Partial Lean results within written rows
+## Joint estimator laws at normal and uniform truth
 
-The [normal convolution decisions](written.md#normal-convolution-decisions)
+The [normal convolution proofs](written.md#normal-convolution-decisions)
 cover EMG and both Bhattacharjee masks. The [uniform GED and fixed-skew
-SGED proofs](written.md#uniform-ged-and-fixed-skew-sged) give a conditional
-joint limit. All six rows still count as written until the joint
-estimator laws have been proved for the original fitting problems.
+SGED proofs](written.md#uniform-ged-and-fixed-skew-sged) cover GED and both
+SGED masks with skew held. These six rows have joint laws in Lean for the
+reported estimates, exact decisions and likelihood gains. Both SGED rows
+with skew free remain written.
 
 ## What remains after every row has evidence
 

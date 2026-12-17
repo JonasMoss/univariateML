@@ -47,7 +47,7 @@ betapr,shape2,scale+shape1,interior,law,coverage.csv,lean,,
 betapr,shape2,scale+shape1,invexp [atlas limit 2],law,coverage.csv,lean,,
 betapr,shape2,scale+shape1,invgamma [atlas limit 5],law,coverage.csv,lean,,
 bhatt,all free,a+mu+sigma,interior,law,coverage.csv,lean,,
-bhatt,all free,a+mu+sigma,a=0 normal member,law,coverage.csv,written,,
+bhatt,all free,a+mu+sigma,a=0 normal member,law,coverage.csv,lean,,
 bhatt,all free,a+mu+sigma,unif [atlas limit 1],law,coverage.csv,lean,,
 bhatt,a,mu+sigma,interior,law,coverage.csv,lean,,
 bhatt,a,mu+sigma,unif [atlas limit 1],supremum,coverage.csv,lean,,Fixed width. The covering interval applies when centre is free.
@@ -55,7 +55,7 @@ bhatt,a+mu,sigma,interior,law,coverage.csv,lean,,
 bhatt,a+mu,sigma,unif [atlas limit 1],supremum,coverage.csv,lean,,Fixed width. The covering interval applies when centre is free.
 bhatt,a+sigma,mu,interior,law,coverage.csv,lean,,
 bhatt,mu,a+sigma,interior,law,coverage.csv,lean,,
-bhatt,mu,a+sigma,a=0 normal member,law,coverage.csv,written,,
+bhatt,mu,a+sigma,a=0 normal member,law,coverage.csv,lean,,
 bhatt,mu,a+sigma,unif [atlas limit 1],law,coverage.csv,lean,,
 bhatt,mu+sigma,a,interior,law,coverage.csv,lean,,
 bhatt,mu+sigma,a,a=0 normal member,law,coverage.csv,lean,,
@@ -200,7 +200,7 @@ dweibull,shape1,shape2,Bernoulli(shape1) [atlas limit 5],law,coverage.csv,lean,,
 dweibull,shape2,shape1,interior,law,coverage.csv,lean,,
 dweibull,shape2,shape1,degenerate [atlas limit 2],law,coverage.csv,lean,,
 emg,all free,lambda+mu+sigma,interior,law,coverage.csv,lean,,
-emg,all free,lambda+mu+sigma,norm [atlas limit 1],law,coverage.csv,written,,
+emg,all free,lambda+mu+sigma,norm [atlas limit 1],law,coverage.csv,lean,,
 emg,all free,lambda+mu+sigma,translated exponential [atlas limit 2],law,coverage.csv,lean,,
 emg,lambda,mu+sigma,interior,law,coverage.csv,lean,,
 emg,lambda+mu,sigma,interior,law,coverage.csv,lean,,
@@ -354,7 +354,7 @@ ged,all free,mean+nu+sd,interior (regular stratum),law,coverage.csv,lean,,
 ged,all free,mean+nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 ged,all free,mean+nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 ged,all free,mean+nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-ged,all free,mean+nu+sd,unif [atlas limit 2],law,coverage.csv,written,,
+ged,all free,mean+nu+sd,unif [atlas limit 2],law,coverage.csv,lean,,
 ged,mean,nu+sd,interior (regular stratum),law,coverage.csv,lean,,
 ged,mean,nu+sd,unif [atlas limit 2],law,coverage.csv,lean,,
 ged,mean+nu,sd,interior (regular stratum),law,coverage.csv,lean,,
@@ -843,7 +843,7 @@ sged,mean+xi,nu+sd,interior (regular stratum),law,coverage.csv,lean,,
 sged,mean+xi,nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,mean+xi,nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,mean+xi,nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-sged,mean+xi,nu+sd,unif [atlas limit 17],law,coverage.csv,written,,
+sged,mean+xi,nu+sd,unif [atlas limit 17],law,coverage.csv,lean,,
 sged,nu,mean+sd+xi,interior (regular stratum),law,coverage.csv,lean,,
 sged,nu,mean+sd+xi,1/2<nu<=1,law,coverage.csv,lean,,
 sged,nu,mean+sd+xi,nu=1/2,law,coverage.csv,lean,,
@@ -878,7 +878,7 @@ sged,xi,mean+nu+sd,interior (regular stratum),law,coverage.csv,lean,,
 sged,xi,mean+nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,xi,mean+nu+sd,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,xi,mean+nu+sd,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-sged,xi,mean+nu+sd,unif [atlas limit 10],law,coverage.csv,written,,
+sged,xi,mean+nu+sd,unif [atlas limit 10],law,coverage.csv,lean,,
 sgomp,all free,b+eta,interior,law,coverage.csv,lean,,
 sgomp,all free,b+eta,eta=0 (boundary member),law,coverage.csv,lean,,
 sgomp,b,eta,interior,law,coverage.csv,lean,,

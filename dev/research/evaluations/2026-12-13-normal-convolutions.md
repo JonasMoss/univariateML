@@ -16,13 +16,15 @@ On a strict normal win there is no maximizing finite EMG. For
 Bhattacharjee the normal is an attained member at $a=0$. The shape
 rates differ even though the likelihood gains have the same law.
 
-**Lean update, 17 December.** The [normal selection proofs](../asymptotics-coverage/written.md#normal-convolution-decisions)
-establish all three decisions and their limiting probabilities on standardized
-samples, including finite EMG attainment and measurable global Bhattacharjee
-selection. For Bhattacharjee the proof expands in $a/\sigma$ instead of
-$a/s$ below. These coordinates agree to first order at zero. The joint
-estimator and gain limits, second-order corrections and uniqueness claims
-below remain written.
+**Lean update, 17 December.** The [joint laws](../asymptotics-coverage/written.md#normal-convolution-decisions)
+now cover all three rows for any normal truth. They include physical
+coefficients, exact decisions, gain over the fitted normal and the
+second-order SD correction. For Bhattacharjee the proof expands in
+$a/\sigma$ instead of $a/s$ and transforms back to the actual fitted
+width. Uniqueness on the positive-width branch and the additional gain
+over fully specified truth remain written. On a common standard normal
+sample, the [four combinations of decisions](../../lean/Asymptotics/Families/NormalFacePair.lean)
+for the separate fits each have limiting probability one quarter.
 
 ## Coordinates and theorem
 

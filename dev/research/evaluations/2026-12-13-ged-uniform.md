@@ -2,10 +2,11 @@
 
 Written proof, 13 December 2026. This completes the global argmax step
 in four rows of the [rate report](2026-12-06-asymp-rate2-report.md).
-The [Lean results of 17 December](../asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
-give the unique limiting optimizer and conditional joint convergence
-on the marked coupling for the first three rows. Localization and
-transfer to the physical sample still require the written argument.
+The [Lean proofs of 17 December](../asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
+give the joint estimator, selection and gain laws for the first three
+rows on any bounded nondegenerate interval. The free-skew row, positivity
+of the limiting uniform probability and the full collection of auxiliary
+endpoint reports in (4) are not claimed in the final iid Lean law.
 
 | Family | Held | Uniform atlas limit | Result here |
 |---|---|---|---|

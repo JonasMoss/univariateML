@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 793 now point directly to
-Lean-labelled evidence and 49 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 799 now point directly to
+Lean-labelled evidence and 43 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
 **Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 49 rows into 16 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+groups the 43 rows into 16 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -188,21 +188,21 @@ compares a trial with the normal fit at the same nuisance parameters.
 Keeping a factor of the shape coordinate in the remainder distinguishes
 exact selection from convergence to zero.
 
-**Next choices.** Apply [Comparison.optimizer](../lean/Asymptotics/Families/NormalFaceComparison.lean)
-to the global fits. Put the projected trial in the box using the score
-CLT. Shrink the box after controlling the empirical moments. This should
-jointly recover the fitted normal nuisance coordinates, projected shape
-and optimized gain, followed by the physical coefficients. For EMG,
-construct a measurable closed selector alongside the existence proof.
+**Joint laws, 17 December.** The [common normal approximation](../lean/Asymptotics/Families/NormalFaceApprox.lean)
+and affine transport now give three full normal-truth estimator laws.
+At [uniform truth](../research/asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
+the fixed-skew optimizer transfers to iid samples on every finite
+interval, covering three more rows. The [proof map](../research/asymptotics-coverage/written.md)
+records what remains written beyond these six estimator laws.
 
-For [GED and fixed-skew SGED](../research/asymptotics-coverage/written.md#uniform-ged-and-fixed-skew-sged)
-the marked coupling now has a conditional joint law. Transfer the
-physical tightness bounds, keep positive widths away from zero and
-couple the selected optimizer to verify its hypotheses. The held-mean
-contact estimate already gives this gap for fixed skew. Treat free skew
-separately because a finite-shape half-GED can win exactly.
+**Next choices.** For SGED with free skew, start with the all-free fit
+and allow a different temperature at each endpoint. A finite-shape
+half-GED can win exactly with mean held, so keep that decision separate.
+For GB2 and Feller–Pareto at lognormal truth, check whether the common
+normal comparison can handle both orientations after accounting for
+the additional nuisance shape.
 
-The 49 written laws include 12 NIG, 11 Tukey and 4 SGED rows.
+The 43 written laws include 12 NIG, 11 Tukey and 2 SGED rows.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

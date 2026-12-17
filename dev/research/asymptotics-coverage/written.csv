@@ -34,17 +34,11 @@ nig,all free,alpha+beta+delta+mu,skew-Cauchy sides,nig-side,../evaluations/2026-
 nig,beta+mu,alpha+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
 nig,mu,alpha+beta+delta,skew-Cauchy sides,nig-side,../evaluations/2026-12-13-nig-sides.md,NIGBoundaryProfiles
 genbeta,scale,shape1+shape2+shape3,shape2=1,ridge,../evaluations/2026-12-13-genbeta-ridge.md,GenBetaSingularRidge
-bhatt,all free,a+mu+sigma,a=0 normal member,smooth-face,../evaluations/2026-12-13-normal-convolutions.md,BhattNormalWin
-bhatt,mu,a+sigma,a=0 normal member,smooth-face,../evaluations/2026-12-13-normal-convolutions.md,BhattNormalWin
-emg,all free,lambda+mu+sigma,norm [atlas limit 1],smooth-face,../evaluations/2026-12-13-normal-convolutions.md,EMGNormalAttainment
 fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
 gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction
 nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaTwoEdgeInteraction
-ged,all free,mean+nu+sd,unif [atlas limit 2],uniform-shape,../evaluations/2026-12-13-ged-uniform.md,GedMovingSelection
 sged,all free,mean+nu+sd+xi,unif [atlas limit 25],uniform-shape,../evaluations/2026-12-13-sged-uniform.md,Twopiece3SgedUniformTight
 sged,mean,nu+sd+xi,unif [atlas limit 1],uniform-shape,../evaluations/2026-12-13-ged-uniform.md,Twopiece3SgedUniformTight
-sged,mean+xi,nu+sd,unif [atlas limit 17],uniform-shape,../evaluations/2026-12-13-ged-uniform.md,GedMovingSelection
-sged,xi,mean+nu+sd,unif [atlas limit 10],uniform-shape,../evaluations/2026-12-13-ged-uniform.md,GedMovingSelection

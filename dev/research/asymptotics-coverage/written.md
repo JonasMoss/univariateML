@@ -2,8 +2,8 @@
 
 17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 793 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 49 have written evidence.
+Of 842 global law rows, 799 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 43 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -34,11 +34,10 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. For [EMG and Bhattacharjee](#normal-convolution-decisions), transfer the proved decision to the full joint law. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `uniform-shape` | 5 | GED and SGED at uniform truth. Apply [the conditional joint law](#uniform-ged-and-fixed-skew-sged) for fixed skew. Treat moving skew and its constraints separately. A vanishing scaled reciprocal shape alone cannot certify a uniform winner. |
 | `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
+| `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `nig-normal` | 3 | Normal inverse Gaussian at normal truth. Transfer the constrained fit back to the correct escape, inverse Gaussian when all free and normal with location held. |
@@ -46,6 +45,7 @@ below gives a target for assembly or further proof.
 | `nig-cauchy` | 3 | Cauchy. Use one signed Poisson process for both shape and tilt, jointly with the Gaussian location and scale scores. |
 | `nig-levy` | 2 | At a Lévy corner, combine the tempering estimate with the independent Gaussian decision between finite NIG and positive-rate inverse Gaussian. |
 | `nig-ig` | 1 | Positive-rate inverse Gaussian. Close the global comparison and exact selection from the transverse score. The written proof also treats one additional mask outside this inventory. |
+| `uniform-shape` | 2 | At uniform truth with free skew, allow the two edge widths to move independently. With mean held, zero limiting scaled reciprocal shape can correspond to an exact half-GED winner. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -100,9 +100,13 @@ Four arguments supply inputs to this theorem.
 
 ### Normal convolution decisions
 
-Three rows have a Lean proof of **which branch wins** at standard normal
-truth. The joint estimator and gain limits in the [written proof](../evaluations/2026-12-13-normal-convolutions.md)
-are still needed for the full rows.
+At any normal truth with positive SD, the [EMG](../../lean/Asymptotics/Families/EMGNormalJointPhysical.lean)
+and [Bhattacharjee](../../lean/Asymptotics/Families/BhattNormalJointReport.lean)
+laws apply to every measurable closed fit that succeeds with probability
+tending to one. Both include a measurable choice. The [EMG rule](../../lean/Asymptotics/Families/EMGNormalJointRule.lean)
+uses only the observations. For Bhattacharjee the centre can also be held
+at its true value. See the [written proof](../evaluations/2026-12-13-normal-convolutions.md)
+for the additional uniqueness and gain over fully specified truth.
 
 | Fit | Normal wins with probability tending to one on this event | Consequence |
 |---|---|---|
@@ -114,6 +118,32 @@ Each sign has limiting probability one half. The [score CLT](../../lean/Asymptot
 has diagonal covariance $(1,2,2/3,1/1350)$ for the location, scale,
 cubic and quartic scores. [Replacing the true moments by fitted moments](../../lean/Asymptotics/Families/EMGNormalMomentsSign.lean)
 changes the decisions with probability tending to zero.
+On the **same standard normal sample**, each pair of decisions for EMG
+and Bhattacharjee has [limiting probability one quarter](../../lean/Asymptotics/Families/NormalFacePair.lean).
+This is joint convergence of two sign decisions. The estimators also
+share the Gaussian scale fluctuation.
+
+**The joint law.** In true SD units let $Z$ be the standardized shape
+score in the limit and $I$ its unstandardized information. Put
+$T=(\max(Z,0)/\sqrt I)^{1/k}$. The [joint approximation](../../lean/Asymptotics/Families/NormalFaceApprox.lean)
+and [Gaussian limit](../../lean/Asymptotics/Families/NormalFaceLimit.lean)
+give the fitted mean and total SD at root-$n$ scale together with the
+width, normal decision and twice the gain over the fitted normal.
+The last three have limit
+$(T,\mathbf1_{\{Z\le0\}},\max(Z,0)^2)$ after scaling width by
+$n^{1/(2k)}$. [The gain law](../../lean/Asymptotics/Families/NormalFaceLimitGain.lean)
+puts half the mass at zero and half on a squared standard normal.
+[Transforming back](../../lean/Asymptotics/Families/NormalFaceLimitScale.lean)
+also gives the following component SD errors.
+
+| Model | $k$ | $I$ | Scaled width | Gaussian component SD error in true SD units |
+|---|---:|---:|---|---|
+| EMG | 3 | $2/3$ | $n^{1/6}/(s_0\hat\lambda)$ | $n^{1/3}(\hat\sigma/s_0-1)\Rightarrow-T^2/2$ |
+| Bhattacharjee | 4 | $1/1350$ | $n^{1/8}\hat a/s_0$ | $n^{1/4}(\hat\sigma/s_0-1)\Rightarrow-T^2/6$ |
+
+After removing this leading squared-width contribution, the corrected
+root-$n$ limit equals the total SD fluctuation for EMG. Bhattacharjee
+retains an additional $-T^4/72$ term.
 
 **Why an exact decision is possible.** Let $d$ be the distance of the
 trial mean and SD from the fitted normal moments, $r$ a bound on empirical
@@ -168,9 +198,30 @@ proves joint convergence on the marked coupling, including the exact uniform
 indicator, mean and SD errors, gain and endpoint coordinates. It assumes
 measurable reports and arbitrarily high probability of exact maximization
 with the selected point either uniform or inside a fixed compact subset
-of the positive-width chart. The next step is to verify these conditions
-for the physical estimators and transfer back to the original iid sample.
-The two free-skew problems need separate arguments.
+of the positive-width chart. [Localization](../../lean/Asymptotics/Families/GedLocal.lean)
+now verifies compact containment for all competitive fits. The
+[coupling](../../lean/Asymptotics/Families/GedTransferCoupling.lean)
+retains the optimizer even if its tie rule depends on the order of the
+observations. The [iid theorem](../../lean/Asymptotics/Families/GedTransferLaw.lean)
+therefore applies to any measurable global fit successful with probability
+tending to one.
+
+For [any true interval](../../lean/Asymptotics/Families/GedAffineLaw.lean)
+of length $B>0$, a measurable closed optimizer exists almost surely at
+each $n\ge2$. The [reported joint limit](../../lean/Asymptotics/Families/GedAffineReport.lean)
+covers mean and SD errors multiplied by $n/B$, $n/\widehat\nu$,
+likelihood gains over the fitted and true uniforms, and the exact
+uniform indicator. The shape range is $1\le\nu\le\infty$. The fixed
+skew fraction is $1/(1+\xi^2)$. At $1/2$ the [symmetric likelihood](../../lean/Asymptotics/Families/GedPhysicalSymmetric.lean)
+agrees exactly with the ordinary GED likelihood for every finite shape.
+The two free-skew problems require separate arguments.
+
+On the unit interval, write $p$ for the probability of a uniform winner
+in the limiting Poisson problem. [Attainment](../../lean/Asymptotics/Families/GedTransferPreference.lean)
+has limiting probability $p$ on the uniform branch and $1-p$ in the
+ordinary finite family. Cross-branch ties have probability tending to zero.
+[A strict finite win has positive limiting probability](../../lean/Asymptotics/Families/GedLocalPositive.lean).
+The proof that $p>0$ remains [written](../evaluations/2026-12-13-ged-uniform.md).
 
 ### EMG at translated exponential truth
 
@@ -528,6 +579,21 @@ for the original units and the separate written argument for positive
 probabilities at all later ranks.
 
 ### Checks for the estimator laws
+
+The joint estimator laws for the normal and uniform faces passed the
+following 38-module build. The audit of all 438 theorem declarations
+found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```bash
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.BhattNormalJoint{,Affine,Chart,Report} \
+  Asymptotics.Families.EMGNormalJoint{,Affine,Optimal,Physical,Rule,Selector} \
+  Asymptotics.Families.GedAffine{,Law,Report} \
+  Asymptotics.Families.GedLocal{,Positive,Race} \
+  Asymptotics.Families.GedPhysical{,Attainment,Closure,Compact,Preference,Rule,Score,Symmetric} \
+  Asymptotics.Families.GedTransfer{Chart,Coupling,Law,Preference,Report,Summary} \
+  Asymptotics.Families.NormalFace{Approx,Bound,Limit,LimitGain,LimitPhysical,LimitScale,Pair,Report}
+```
 
 The normal and uniform builds checked 28 changed modules and three downstream
 Bhattacharjee modules. The axiom audit covered all 499 theorem declarations
