@@ -7,7 +7,7 @@ public import Asymptotics.Families.EdgeLineCapture
 
 set_option linter.style.header false
 
-/-! # Global constrained fit with a single regular tangent
+/-! # Global constrained fit with at most one regular direction
 
 Pass a compact family of likelihood comparisons and a vanishing approximation
 error to the joint Poisson and Gaussian limit.
@@ -38,13 +38,14 @@ private theorem lineReport_cont {B δ : ℝ} :
   (freeReport_cont.comp (continuous_fst.fst.prodMk continuous_snd.fst)).prodMk
     (continuous_subtype_val.comp continuous_snd.snd)
 
-theorem LineFit.full_limit (fit : LineFit s L N φ v c m S D A r) (h : Family L c v)
+theorem LineFit.window_limit (fit : LineFit s L N φ v c m S D A r) (h : Family L c v)
     (hv : m ≤ v) (hz : S 0 0 (jointPoint v).truth) (hc : FreeConsistent s L N φ v c m)
     (hN : ContinuousOn N (Ioi 0)) (hφ : ContinuousOn (Function.uncurry φ) (Ioi 0 ×ˢ Ici 0))
     (hmeas : Measurable (Function.uncurry L) ∧ Measurable N ∧ Measurable (Function.uncurry φ))
     (hb : JointExpansion s N φ v c f (Matrix.toEuclideanCLM (𝕜 := ℝ) J))
     (hs : ScoreMoments (halfLaw (L v) c) f J) (hsel : LineSelection s L N φ v c m S)
-    (hq : q 1 = 1) (hlift : LineLifts v c S q e) (he₀ : Tendsto e atTop (𝓝 0))
+    (hq : q 1 = 1 ∨ (q = 0 ∧ v ≠ m))
+    (hlift : WindowLifts v c m S q e) (he₀ : Tendsto e atTop (𝓝 0))
     (hcurve : LineCurve s L N φ v c m S) (ha : Measurable a)
     (hw : ∀ᵐ w ∂spacingLaw, a w ∈ winners (L v) (clock w) ∧
       ∀ j ∈ winners (L v) (clock w), j = a w) :
@@ -84,4 +85,18 @@ theorem LineFit.full_limit (fit : LineFit s L N φ v c m S D A r) (h : Family L 
   exact closed_window_bound (lineGood_closed (B := B) (δ := δ) v m q R C) lineReport_cont hx'
     (hx.mono fun _ hh ↦ hh.trans hle.le) hz' F hF
 
+theorem LineFit.full_limit (fit : LineFit s L N φ v c m S D A r) (h : Family L c v)
+    (hv : m ≤ v) (hz : S 0 0 (jointPoint v).truth) (hc : FreeConsistent s L N φ v c m)
+    (hN : ContinuousOn N (Ioi 0)) (hφ : ContinuousOn (Function.uncurry φ) (Ioi 0 ×ˢ Ici 0))
+    (hmeas : Measurable (Function.uncurry L) ∧ Measurable N ∧ Measurable (Function.uncurry φ))
+    (hb : JointExpansion s N φ v c f (Matrix.toEuclideanCLM (𝕜 := ℝ) J))
+    (hs : ScoreMoments (halfLaw (L v) c) f J) (hsel : LineSelection s L N φ v c m S)
+    (hq : q 1 = 1) (hlift : LineLifts v c S q e) (he₀ : Tendsto e atTop (𝓝 0))
+    (hcurve : LineCurve s L N φ v c m S) (ha : Measurable a)
+    (hw : ∀ᵐ w ∂spacingLaw, a w ∈ winners (L v) (clock w) ∧
+      ∀ j ∈ winners (L v) (clock w), j = a w) :
+    TendstoInDistribution (lineSample s L N φ v c m D A r) atTop
+      (lineResult (L v) v m q a J) (fun _ ↦ P) (freeLaw J) :=
+  fit.window_limit h hv hz hc hN hφ hmeas hb hs hsel (Or.inl hq) (hlift.window m)
+    he₀ hcurve ha hw
 end Asymptotics.ThinEdge

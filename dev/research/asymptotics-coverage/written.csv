@@ -61,9 +61,6 @@ st,all free,alpha+nu+omega+xi,ht [atlas limit 2],smoothing,../evaluations/2026-1
 st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
 st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
 st,all free,alpha+nu+omega+xi,reflected half-normal [atlas limit 5],smoothing,../evaluations/2026-12-13-st-half.md,HalfSelectionInfiniteGraph
-sged,mean+sd,nu+xi,right translated half-family [atlas limit 12],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sged,mean+sd,nu+xi,left translated half-family [atlas limit 13],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
-sstd,mean+sd,nu+xi,ht [atlas limit 29],thin-side,../evaluations/2026-12-13-twopiece-half.md,EdgeWinner
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction
 nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaTwoEdgeInteraction

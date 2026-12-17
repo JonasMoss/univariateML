@@ -87,7 +87,16 @@ private theorem line_exact {x : Fin n → ℝ} {T : Set ShapeTrial} {z : ShapeTr
       (div_le_div_of_nonneg_right (hmax hmem) hd.le)
   exact (not_le.mp hnonneg).le.trans (log_nonneg ((one_le_div hd).mpr hle))
 
-theorem LineChart.fit_exists (h : LineChart v S G) {s : IIDSample P (halfLaw (L v) c)}
+/-- A compact set of valid constrained parameters containing all feasible
+trials in an open neighborhood of truth. -/
+@[expose] def CompactRestriction (v m : ℝ) (S : ℝ → ℝ → JointParam → Prop) : Prop :=
+  ∃ T U : Set ShapeTrial, IsCompact T ∧ IsOpen U ∧
+      (0, 0, 1, v⁻¹) ∈ T ∧ (0, 0, 1, v⁻¹) ∈ U ∧
+      (∀ z ∈ T, ValidShape m z ∧ 0 < z.2.2.1 ∧ 0 < z.2.2.2 ∧ OnLine S z) ∧
+      (∀ z ∈ U, ValidShape m z → OnLine S z → z ∈ T)
+
+theorem CompactRestriction.fit_exists (h : CompactRestriction v m S)
+    {s : IIDSample P (halfLaw (L v) c)}
     (hl : ShapeLocalized s K v m) (k : ShapeKernel K m) (hv : m ≤ v)
     (hc : 0 < c) (hcv : C v = c) (hpos : ∀ u, 0 < u → 0 < C u)
     (hp : ∀ u, 0 < u → shapePeak K u⁻¹ = C u)
@@ -100,7 +109,7 @@ theorem LineChart.fit_exists (h : LineChart v S G) {s : IIDSample P (halfLaw (L 
       halfDensity (L v) c x := by
     simp [shapeDensity, hx.not_gt, max_eq_left hx.le, hp v hv', hk v hv',
       hcv, halfDensity, hL v hv']
-  obtain ⟨T, U, ht, hu, ht₀, hu₀, hd, hsub⟩ := h.compact k.min_pos hv
+  obtain ⟨T, U, ht, hu, ht₀, hu₀, hd, hsub⟩ := h
   have husc := (k.density_usc k.peak_cont (fun _ h ↦ k.peak_pos h)).mono
     (show univ ×ˢ T ⊆ univ ×ˢ {z | ValidShape m z} from fun _ h ↦ ⟨h.1, (hd _ h.2).1⟩)
   choose f hf hmax using exists_measurable_product_argmax ht ⟨_, ht₀⟩
@@ -127,10 +136,21 @@ theorem LineChart.fit_exists (h : LineChart v S G) {s : IIDSample P (halfLaw (L 
   exact hsub _ (hgood y hy hq ((mul_nonpos_of_nonpos_of_nonneg
     (neg_nonpos.mpr (Nat.cast_nonneg j)) hγ.le).trans hg)) hy hs
 
+theorem LineChart.fit_exists (h : LineChart v S G) {s : IIDSample P (halfLaw (L v) c)}
+    (hl : ShapeLocalized s K v m) (k : ShapeKernel K m) (hv : m ≤ v)
+    (hc : 0 < c) (hcv : C v = c) (hpos : ∀ u, 0 < u → 0 < C u)
+    (hp : ∀ u, 0 < u → shapePeak K u⁻¹ = C u)
+    (hk : ∀ u, 0 < u → ∀ t, K u⁻¹ t = exp (-φ u t))
+    (hz : ∀ u, 0 < u → φ u 0 = 0)
+    (hL : ∀ u, 0 < u → ∀ t, L u (c * t) = φ u t) :
+    ∃ D A r, LineFit s L (fun u ↦ log (C u)) φ v c m S D A r :=
+  CompactRestriction.fit_exists (h.compact k.min_pos hv) hl k hv hc hcv hpos hp hk hz hL
+
 variable [IsProbabilityMeasure P]
 
-theorem power_line_exists (hv : 1 ≤ v)
-    (s : IIDSample P (halfLaw (power (powerScale v) v) (powerScale v))) (h : LineChart v S G) :
+theorem power_line_exists_of_compact (hv : 1 ≤ v)
+    (s : IIDSample P (halfLaw (power (powerScale v) v) (powerScale v)))
+    (h : CompactRestriction v 1 S) :
     ∃ D A r, LineFit s (power (powerScale v)) (fun u ↦ log (powerScale u))
       powPhi v (powerScale v) 1 S D A r := by
   have hc := powerScale_pos (zero_lt_one.trans_le hv)
@@ -142,9 +162,9 @@ theorem power_line_exists (hv : 1 ≤ v)
   · intro u _ x
     rw [power, powPhi, mul_div_cancel_left₀ _ hc.ne']
 
-theorem student_line_exists (hv : 2 ≤ v)
+theorem student_line_exists_of_compact (hv : 2 ≤ v)
     (s : IIDSample P (halfLaw (student (studentScale v) v) (studentScale v)))
-    (h : LineChart v S G) :
+    (h : CompactRestriction v 2 S) :
     ∃ D A r, LineFit s (student (studentScale v)) (fun u ↦ log (studentScale u))
       stuPhi v (studentScale v) 2 S D A r := by
   have hc := studentScale_pos (two_pos.trans_le hv)
@@ -155,5 +175,18 @@ theorem student_line_exists (hv : 2 ≤ v)
   · simp [stuPhi]
   · intro u _ x
     rw [student, stuPhi, mul_div_cancel_left₀ _ hc.ne']
+
+theorem power_line_exists (hv : 1 ≤ v)
+    (s : IIDSample P (halfLaw (power (powerScale v) v) (powerScale v))) (h : LineChart v S G) :
+    ∃ D A r, LineFit s (power (powerScale v)) (fun u ↦ log (powerScale u))
+      powPhi v (powerScale v) 1 S D A r :=
+  power_line_exists_of_compact hv s (h.compact one_pos hv)
+
+theorem student_line_exists (hv : 2 ≤ v)
+    (s : IIDSample P (halfLaw (student (studentScale v) v) (studentScale v)))
+    (h : LineChart v S G) :
+    ∃ D A r, LineFit s (student (studentScale v)) (fun u ↦ log (studentScale u))
+      stuPhi v (studentScale v) 2 S D A r :=
+  student_line_exists_of_compact hv s (h.compact two_pos hv)
 
 end Asymptotics.ThinEdge

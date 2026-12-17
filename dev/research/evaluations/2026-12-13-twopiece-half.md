@@ -30,8 +30,10 @@ covers SGED 19 and 20 and SSTD 39. It sharpens (5) for the broad
 width when its first derivative vanishes. The [single-moment theorem](../asymptotics-coverage/written.md#global-fit-with-one-moment-held)
 covers SGED 2, 3, 5 and 6 and SSTD 11 and 16. With mean held,
 Student df two is allowed. With SD held, every Student competitor
-must have df above two. This leaves SGED 12 and 13 and SSTD 29,
-all with both moments held, at written evidence.
+must have df above two. The [two-moment theorem](../asymptotics-coverage/written.md#global-fit-with-both-moments-held)
+completes SGED 12 and 13 and SSTD 29, including the
+[half-Laplace exception](../asymptotics-coverage/written.md#half-laplace-selection).
+All 22 rows now have Lean estimator laws in oriented units.
 
 **Main result.** The same two-variable Poisson optimization gives the
 join and the disappearing width, regardless of which surviving
@@ -188,7 +190,20 @@ $$
  \ \Longrightarrow\ (E_1,E_1,E_1,E_1^2).                     \tag{4}
 $$
 This case permits a finite fit. The first-order contrast alone has
-an interval of maximizers.
+an interval of maximizers. With probability tending to one the actual
+maximizer is unique. The variance constraint at shape one gives
+$\widehat b^2+\widehat a^2=1$, so jointly with (4),
+
+$$
+ n^2(\widehat b-1)\Rightarrow-E_1^2/2,\qquad
+ \sqrt{n\widehat a/\widehat b}\Rightarrow\sqrt{E_1}.
+$$
+
+The [Lean proof](../../lean/Asymptotics/Families/EdgeBothLapWidth.lean)
+retains the common arrival in all six coordinates. The
+[interior conversion](../../lean/Asymptotics/Families/EdgeBothWidth.lean)
+covers the broad width and skew ratio for the other truths with
+both moments held.
 
 ### Conversion with held moments
 
@@ -511,6 +526,13 @@ expansion in the chart, first at zero and then at fixed fitted
 regular coordinates.
 
 ### 6. Half-Laplace with both moments held
+
+The [Lean proof](../../lean/Asymptotics/Families/EdgeBothLaplace.lean)
+also establishes uniqueness with probability tending to one. Its
+[direct comparison](../../lean/Asymptotics/Families/EdgeBothLapCompare.lean)
+uses $z^u\ge z-(u-1)$ for $u\ge1$ and $z\ge0$. This handles
+arbitrarily small crossings in one step. The argument below instead
+differentiates the penalty along a feasible segment.
 
 Now $c=1$ and (6) forces $D\le A$ in the limiting experiment.
 Thus $D-A$ minus nonnegative penalties cannot improve on truth.

@@ -5,7 +5,7 @@ import all Asymptotics.Families.EdgeInteriorSample
 
 set_option linter.style.header false
 
-/-! # Capturing a fit with one moment held
+/-! # Capturing a fit with moment constraints
 
 The shape radius covers both the fitted increment and every tested
 step up to one. The regular radius additionally includes the tangent
@@ -92,7 +92,7 @@ private theorem line_curve_event (hcurve : LineCurve s L N φ v c m S)
 theorem LineFit.capture_data (fit : LineFit s L N φ v c m S D A r) (h : Family L c v)
     (hN : ContinuousOn N (Ioi 0)) (hφ : ContinuousOn (Function.uncurry φ) (Ioi 0 ×ˢ Ici 0))
     (hv : m ≤ v) (ht : FreeTight P D A r) (hsel : LineSelection s L N φ v c m S)
-    (hlift : LineLifts v c S q e) (he : Tendsto e atTop (𝓝 0))
+    (hlift : WindowLifts v c m S q e) (he : Tendsto e atTop (𝓝 0))
     (hcurve : LineCurve s L N φ v c m S) {ε : ℝ} (hε : 0 < ε) :
     ∃ R₀ > 0, ∃ δ₀ > 0, ∀ R : ℝ, R₀ ≤ R → ∀ B : ℝ, R * (‖q‖ + 1) ≤ B →
       ∀ δ : ℝ, ∀ hd : 0 < δ, δ ≤ δ₀ → ∀ hB : 0 < B, ∃ C > (0 : ℝ),

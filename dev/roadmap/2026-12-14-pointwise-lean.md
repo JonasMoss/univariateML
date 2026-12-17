@@ -24,13 +24,13 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 16 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 769 now point directly to
-Lean-labelled evidence and 73 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 772 now point directly to
+Lean-labelled evidence and 70 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
-**Written laws, 16 December.** The [proof map](../research/asymptotics-coverage/written.md)
-groups the 73 rows into 21 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
+**Written laws, 17 December.** The [proof map](../research/asymptotics-coverage/written.md)
+groups the 70 rows into 20 routes. The [held-shape result](../research/asymptotics-coverage/written.md#global-fit-with-shape-held)
 moves SGED 7 and 8 and SSTD 20 to Lean. One proof gives existence with
 probability tending to one and the joint limit for any measurable global
 fit in the oriented chart. It covers the exact hard decision as well as
@@ -60,10 +60,23 @@ have positive probability.
 [One moment held and shape free](../research/asymptotics-coverage/written.md#global-fit-with-one-moment-held)
 covers SGED 2, 3, 5 and 6 and SSTD 11 and 16. A common local graph
 for log broad width gives a tangent line or ray, with the same edge
-winner and exact decisions. The remaining three half-family rows
-hold both moments. Next eliminate broad width and shape jointly,
-derive the induced edge constraint at shape one and keep the separate
-second-order half-Laplace comparison.
+winner and exact decisions.
+
+[Both moments held](../research/asymptotics-coverage/written.md#global-fit-with-both-moments-held)
+completes SGED 12 and 13 and SSTD 29. At interior shape both regular
+coordinates fluctuate at scale $1/n$ as functions of the edge. At
+half-Laplace truth the first-order maximizers form a segment. The
+second-order analysis gives a unique global fit with probability
+tending to one and the squared first arrival as the limit of $n$
+times the gain. The broad-width error multiplied by $n^2$ tends
+to minus one half of that same square. This completes all 22 finite
+half-family rows.
+
+**Next common argument.** For the nine smoothing rows, first seek a
+uniform truncation estimate for the infinite tail of the penalty. The
+compact comparison and exact contact arguments can then be tested on
+the truncated fields. Keep this separate from the pointwise results
+above, where only finitely many observations cross a bounded join.
 
 **One active bound.** The [general Lean result](../research/asymptotics-coverage/pointwise-tools.md#one-active-bound)
 now yields the joint law of the fit and the exact selection indicator
@@ -147,7 +160,7 @@ quadratic bound transfers the estimator limit to near maximizers.
 The exact-fit law includes the doubled likelihood gain and, at an active
 bound, the exact contact indicator. This completes the 46-row audit.
 
-**Next choices.** The 73 written laws include 12 NIG, 11 Tukey and 6
+**Next choices.** The 70 written laws include 12 NIG, 11 Tukey and 4
 SGED rows. Group them by the missing mathematical argument before
 choosing the next general theorem. For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

@@ -27,7 +27,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     {S : ℝ → ℝ → JointParam → Prop} {q : JointParam} {e : ℕ → ℝ}
 
 omit [IsProbabilityMeasure P] in
-theorem LineFit.sample_meas (fit : LineFit s L N φ v c m S D A r)
+theorem LineFit.sample_meas {ν : Measure ℝ} {s : IIDSample P ν}
+    (fit : LineFit s L N φ v c m S D A r)
     (hL : Measurable (Function.uncurry L)) (hN : Measurable N)
     (hφ : Measurable (Function.uncurry φ)) (n : ℕ) :
     AEMeasurable (freeSample s L N φ v c D A r n) P := by

@@ -1,26 +1,27 @@
 # The remaining written pointwise laws
 
-16 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
+17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 769 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 73 have written evidence.
+Of 842 global law rows, 772 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 70 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
-**Three half-family rows remain.** They hold both moments and
-estimate shape. Lean covers six rows with
+**All 22 finite half-family rows now have Lean estimator laws.**
+The last three hold [both moments](#global-fit-with-both-moments-held)
+and estimate shape. The [half-Laplace case](#half-laplace-selection)
+has a second-order law. The other nineteen comprise six rows with
 [one moment held and shape free](#global-fit-with-one-moment-held), three
 rows with [shape held](#global-fit-with-shape-held), three with
 [mean and shape held](#global-fit-with-mean-and-shape-held), three with
 [SD and shape held](#global-fit-with-sd-and-shape-held) and four all-free rows
 at both [interior shape](#global-fit-with-interior-shape) and
 [the lower bound](#global-fit-at-the-shape-bound).
-The same Poisson optimization applies
-apart from the half-Laplace exception below. The nine smoothing
-rows also need exact selection between a hard support and a smooth fit,
-but their penalties can involve infinitely many marks even on a bounded
-window.
+
+The nine smoothing rows also need exact selection between a hard
+support and a smooth fit. Their penalties can involve infinitely many
+marks even on a bounded window.
 
 ## Where to start
 
@@ -33,7 +34,6 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `thin-side` | 3 | SGED and two-piece Student with both moments held. Eliminate scale and shape together and resolve the half-Laplace tie. |
 | `smoothing` | 9 | Skew-normal (2), skew-t (4), Bhattacharjee (2) and EMG (1). Control the infinite tail of the smoothing penalty and transfer the hard decision for one or two edges. |
 | `log-edge` | 8 | On log excesses, compare sharp and smooth endpoints. GB2 and Feller–Pareto (4) have two widths and competing axes. Transformed gamma and its reflection (2), Pareto IV (1) and generalized beta below its held endpoint (1) need their own profile and physical recovery. |
 | `smooth-face` | 6 | At normal, lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Turn its sign into exact selection for EMG, Bhattacharjee, GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
@@ -58,7 +58,8 @@ below gives a target for assembly or further proof.
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 rows require several arguments. The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
-are the most direct comparison for the first two routes.
+share the problem of exact support selection. Smoothing also requires
+control of an infinite tail of marks.
 
 ## What the envelope proof gives
 
@@ -903,28 +904,139 @@ truth the probability of shape contact tends to zero.
    the origin. The [closed comparison](../../lean/Asymptotics/Families/EdgeLineClosed.lean)
    thus forces exact contact on that limiting event.
 
+### Global fit with both moments held
+
+The [interior law](../../lean/Asymptotics/Families/EdgeBothFamilies.lean)
+covers **SGED 12 and 13 for finite shape $v>1$ and SSTD 29 for
+finite df $v>2$**. The [boundary theorem](#half-laplace-selection)
+completes the two SGED rows at $v=1$. All three rows hold the mean and
+SD at truth and maximize in the inclusive oriented chart. The
+[conversion to the original location and units](../evaluations/2026-12-13-twopiece-half.md#conversion-with-held-moments)
+remains a written calculation.
+
+**Why the rate changes.** A free shape with one held moment left
+one direction for Gaussian fluctuations. The second equation removes
+that direction. To see that the two equations are independent, set
+thin width $a=0$ and eliminate broad width $b$ by the SD constraint.
+The mean then forces the join at shape $u$ to be
+
+$$
+j(0,u)=H(v)-\sqrt{g(v)}\,\frac{H(u)}{\sqrt{g(u)}}.
+$$
+
+The [strict derivative proof](../../lean/Asymptotics/Families/EdgeBothRatio.lean)
+uses the gamma recurrence to split off a factor with strictly negative
+derivative in the second-moment to squared-mean ratio. The remaining
+factor is positive and nonincreasing. Thus $\partial_u j(0,v)<0$.
+The [implicit function theorem](../../lean/Asymptotics/Families/EdgeBothImplicit.lean)
+yields a [local graph](../../lean/Asymptotics/Families/EdgeBothChart.lean)
+$(\log b,u)=G(d,a)$. Only the local chart uses this inversion.
+[Global existence](../../lean/Asymptotics/Families/EdgeBothExist.lean)
+retains all feasible branches and permits a selector localized at truth.
+
+**Interior limit.** Each bounded edge trial lifts to a feasible fit
+whose root-$n$ regular displacement tends to zero. The joint
+[window proof](../../lean/Asymptotics/Families/EdgeLineLimit.lean)
+now includes this zero tangent space. A [bound on both regular slopes](../../lean/Asymptotics/Families/EdgeBothFlatKernel.lean)
+controls the cost of moving along the graph to the hard trial at
+the first depth. This preserves [exact width selection](../../lean/Asymptotics/Families/EdgeBothSelection.lean).
+The [full law](../../lean/Asymptotics/Families/EdgeBothLaw.lean)
+gives, jointly with first depth, join, narrow width and hard indicator,
+
+$$
+\bigl(n(\log\widehat b,\widehat u-v),\ell_{\max}-\ell_{\rm true}\bigr)
+\ \Rightarrow\ \bigl(DG(0,0)[D_*/c,A_*],F_*\bigr).
+$$
+
+Here $F_*$ is the optimal Poisson criterion. The
+[derivative transfer](../../lean/Asymptotics/Families/EdgeBothDelta.lean)
+applies to the fitted random arguments. Either width decision has
+positive limiting probability. Shape contact has limiting probability
+zero at each fixed interior truth. The [physical width and skew theorem](../../lean/Asymptotics/Families/EdgeBothWidth.lean)
+adds $n(\widehat b-1)$ with the same limit as $n\log\widehat b$,
+and $\sqrt{n\widehat a/\widehat b}$ with limit $\sqrt{A_*}$.
+The latter statistic is $\sqrt n$ times the reciprocal skew on a right
+half and $\sqrt n$ times skew on a left half.
+
+### Half-Laplace selection
+
+At $v=1$ with both moments held, $c=1$ and the shape bound cuts the
+limiting edge domain down to $D\le A$. The first-order maximum is
+zero throughout $0\le D=A\le E_1$, where $E_1$ is the first
+rate-one Poisson arrival. The [exact fit theorem](../../lean/Asymptotics/Families/EdgeBothLaplace.lean)
+selects the **upper endpoint**. With probability tending to one the
+global maximizer exists and is unique. It has shape exactly one,
+join at the sample minimum $y$ and strictly positive thin width
+
+$$
+\widehat a=\frac{y-1+\sqrt{2-(1-y)^2}}{2}.
+$$
+
+The [joint law](../../lean/Asymptotics/Families/EdgeBothLapLaw.lean)
+for every measurable rule that maximizes with probability tending to
+one is
+
+$$
+(ny,n\widehat d,n\widehat a,n(\ell_{\max}-\ell_{\rm true}))
+\ \Rightarrow\ (E_1,E_1,E_1,E_1^2).
+$$
+
+The [sharp width theorem](../../lean/Asymptotics/Families/EdgeBothLapWidth.lean)
+adds two coordinates to this same joint limit,
+
+$$
+\left(n^2(\widehat b-1),\sqrt{n\widehat a/\widehat b}\right)
+\ \Rightarrow\ \left(-E_1^2/2,\sqrt{E_1}\right).
+$$
+
+The exact shape decision gives $\widehat b^2+\widehat a^2=1$,
+so the broad width changes only at second order. In contrast to
+the result with shape held and only SD fixed, the limiting width
+error here has no atom at zero.
+
+Three comparisons distinguish the endpoint from all other trials.
+
+1. At shape one, $b=\sqrt{1-a^2}$ and $d=1+a-b$. Before the
+   first crossing the [gain per observation](../../lean/Asymptotics/Families/EdgeBothLapGain.lean)
+   increases strictly with small positive width. Dividing by $a^2$
+   gives a ratio tending to one as $a\to0$ and the empirical mean
+   tends to one. The [contact width](../../lean/Asymptotics/Families/EdgeBothLapRoot.lean)
+   has derivative one in $y$ at zero.
+2. At the same width, moving shape above one forces the join back.
+   The [sample bound](../../lean/Asymptotics/Families/EdgeBothLapBound.lean)
+   charges a positive constant times $n$ times that displacement.
+   If the join crosses the minimum, the additional penalty at
+   standardized distance $z$ satisfies $z^u\ge z-(u-1)$.
+   The [strict comparison](../../lean/Asymptotics/Families/EdgeBothLapCompare.lean)
+   absorbs the last term into the join loss. It applies even to an
+   arbitrarily small crossing.
+3. The [common localization theorem](../../lean/Asymptotics/Families/EdgeBothUniform.lean)
+   bounds all trials competitive with truth in a single window with
+   arbitrarily high probability. [Measurability](../../lean/Asymptotics/Families/EdgeBothSheets.lean)
+   follows by splitting off zero width and projecting a countable
+   union of closed sets in finite dimensions. This lets the
+   [selection proof](../../lean/Asymptotics/Families/EdgeBothLapSelect.lean)
+   cover every global optimizer at a fixed truth. No uniformity over
+   moving truths is asserted.
+
 ### Next proof
 
-**SGED 12 and 13 and SSTD 29** hold both moments. Solve simultaneously
-for broad width and shape as functions of join and thin width. There is
-no free regular coordinate. At the GED shape bound check which edge
-trials still lift to feasible shapes.
-
-**Exception within two rows.** At SGED shape one with mean and
-standard deviation held, the constrained first-order fit has an interval
-of maximizers. It requires the [separate second-order argument](../../lean/Asymptotics/Families/HalfFaceLaplaceHeld.lean).
-Both rows retain written evidence.
+The nine [smoothing rows](../evaluations/2026-12-13-smoothing.md)
+share the hard-versus-positive width decision. Establish a bound on
+the penalty from distant marks that is uniform over a compact set of
+trials, then check which exact contact comparisons survive truncation.
 
 ## Verification
 
 Run `python3 dev/research/asymptotics-coverage/global_map.py --check`
 to compare row keys, sources, starting modules and route counts. The
-eleven targeted Lean builds below passed. The audits covered 214 theorem
+twelve targeted Lean builds below passed. The audits covered 214 theorem
 declarations in the first 39 modules, 107 in the next 16, 141 in the
 following 19, 301 in the next 39, 151 in the 22 modules changed in
 the fifth build, 133 in the next 15, 94 in the next 14, 103 in the
-next 18, 88 in the next 21, 121 in the next 18 and 176 in the
-final 33. These counts include shared modules
+next 18, 88 in the next 21, 121 in the next 18, 176 in the
+next 33 and 286 in the final 45. The last build also rechecked
+`EdgeLineCompare`. These counts include shared modules
 rechecked after refactoring. The fifth build rechecked the held-shape
 family theorems after factoring out the common sample event. The ninth
 also rechecked the interior and boundary comparisons after extracting
@@ -1229,4 +1341,54 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.EdgeLineTight \
   Asymptotics.Families.EdgeLineTrial \
   Asymptotics.Families.EdgeLineWinner
+```
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.EdgeBothChart \
+  Asymptotics.Families.EdgeBothCompact \
+  Asymptotics.Families.EdgeBothContact \
+  Asymptotics.Families.EdgeBothDelta \
+  Asymptotics.Families.EdgeBothEmpirical \
+  Asymptotics.Families.EdgeBothExist \
+  Asymptotics.Families.EdgeBothFamilies \
+  Asymptotics.Families.EdgeBothFit \
+  Asymptotics.Families.EdgeBothFlat \
+  Asymptotics.Families.EdgeBothFlatFamilies \
+  Asymptotics.Families.EdgeBothFlatKernel \
+  Asymptotics.Families.EdgeBothGap \
+  Asymptotics.Families.EdgeBothImplicit \
+  Asymptotics.Families.EdgeBothJoin \
+  Asymptotics.Families.EdgeBothLapBound \
+  Asymptotics.Families.EdgeBothLapChart \
+  Asymptotics.Families.EdgeBothLapCompare \
+  Asymptotics.Families.EdgeBothLapEvent \
+  Asymptotics.Families.EdgeBothLapGain \
+  Asymptotics.Families.EdgeBothLapJoin \
+  Asymptotics.Families.EdgeBothLapLaw \
+  Asymptotics.Families.EdgeBothLapLimit \
+  Asymptotics.Families.EdgeBothLapMean \
+  Asymptotics.Families.EdgeBothLapRoot \
+  Asymptotics.Families.EdgeBothLapSample \
+  Asymptotics.Families.EdgeBothLapSelect \
+  Asymptotics.Families.EdgeBothLapSelected \
+  Asymptotics.Families.EdgeBothLapTrial \
+  Asymptotics.Families.EdgeBothLapWidth \
+  Asymptotics.Families.EdgeBothLaplace \
+  Asymptotics.Families.EdgeBothLaw \
+  Asymptotics.Families.EdgeBothLift \
+  Asymptotics.Families.EdgeBothRatio \
+  Asymptotics.Families.EdgeBothReport \
+  Asymptotics.Families.EdgeBothSelection \
+  Asymptotics.Families.EdgeBothSheets \
+  Asymptotics.Families.EdgeBothUniform \
+  Asymptotics.Families.EdgeBothWidth \
+  Asymptotics.Families.EdgeLineCapture \
+  Asymptotics.Families.EdgeLineExist \
+  Asymptotics.Families.EdgeLineLimit \
+  Asymptotics.Families.EdgeLineResult \
+  Asymptotics.Families.EdgeLineTight \
+  Asymptotics.Families.EdgeLineTrial \
+  Asymptotics.Families.EdgeLineWinner \
+  Asymptotics.Families.EdgeLineCompare
 ```

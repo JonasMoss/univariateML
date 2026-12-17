@@ -9,8 +9,8 @@ set_option linter.style.header false
 /-! # Limiting report for one regular tangent direction
 
 The edge winner and the regular step depend on independent noise.
-The step uses the entire line at interior shapes and the inward ray
-at the lower bound. On the ray, the sign of the directional score
+An interior tangent is a line or the zero subspace. The lower
+shape bound requires an inward ray. On the ray, the sign of the directional score
 determines exact contact. A single high-probability window covers
 all these quantities, uniformly in the comparison constant.
 
@@ -59,7 +59,8 @@ theorem Family.lineResult_meas (h : Family L c v) (ha : Measurable a) (m : ℝ) 
       (he.snd.fst.prodMk (hg.add hq.measurable))).prodMk
         (Measurable.ite hs measurable_const measurable_const)
 
-theorem Family.line_result_window (h : Family L c v) (hJ : J.PosDef) (hq : q 1 = 1)
+theorem Family.line_result_window (h : Family L c v) (hJ : J.PosDef)
+    (hq : q 1 = 1 ∨ (q = 0 ∧ v ≠ m))
     (ha : Measurable a)
     (hw : ∀ᵐ w ∂spacingLaw, a w ∈ winners (L v) (clock w) ∧
       ∀ j ∈ winners (L v) (clock w), j = a w)
@@ -79,16 +80,21 @@ theorem Family.line_result_window (h : Family L c v) (hJ : J.PosDef) (hq : q 1 =
     (le_add_of_nonneg_left (norm_nonneg q))).trans hB
   have hf : QuasiMeasurePreserving Prod.fst (freeLaw J) spacingLaw :=
     Measure.quasiMeasurePreserving_fst
+  have hne : ∀ᵐ p ∂freeLaw J, v = m → ⟪p.2, q⟫ ≠ 0 := by
+    rcases hq with hq | ⟨_, hne⟩
+    · exact (line_sign_law hJ hq).1.mono fun _ hh _ ↦ hh
+    · exact ae_of_all _ fun _ he ↦ (hne he).elim
   refine le_trans (measure_mono_ae ?_) (hcover hR hd')
   filter_upwards [hf.ae clock_arrivals.order, hf.ae spacings_pos, hf.ae hw,
-    (line_sign_law hJ hq).1] with p ho hp hwin hn
+    hne] with p ho hp hwin hn
   intro hbad hgood
   obtain ⟨hc, hD, ha', hA, hr⟩ := hgood
   have hpos : 0 < clock p.1 0 := by simpa [clock] using hp 0
   have hstep : |lineStep v m J q p.2| ≤ R := by
+    rcases hq with hq | ⟨rfl, hne'⟩
+    case inr => simpa [lineStep, hne'] using hk.le.trans hR
     simpa only [PiLp.smul_apply, smul_eq_mul, hq, mul_one, Real.norm_eq_abs] using
       (PiLp.norm_apply_le (lineStep v m J q p.2 • q) 1).trans hr
   exact hbad (lineArrival_report h hJ hq hb hd ho.1 ho.2 hpos (hc.trans hle) p.2 hwin.1
     hwin.2 (hD.trans hle) ha' (hA.trans hle) hstep hn C)
-
 end Asymptotics.ThinEdge

@@ -71,9 +71,9 @@ reported coefficients and the finer endpoint clearance.
 covers the fixed threshold with free scale and shape. Exact contact has
 limiting probability one half at uniform truth.
 The [six regular Tukey laws](qualifications.md#six-regular-tukey-laws)
-complete the audit. Among the 842 law rows, **769** now point directly
-to Lean-labelled evidence and **73** have written evidence. The
-[remaining proof routes](written.md) group those 73 rows by shared mathematics. See the
+complete the audit. Among the 842 law rows, **772** now point directly
+to Lean-labelled evidence and **70** have written evidence. The
+[remaining proof routes](written.md) group those 70 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -139,10 +139,10 @@ The table counts truth strata as of 2026-12-16. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 854 |
+| lean | 857 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 73 |
+| written | 70 |
 | written-local | 34 |
 | none | 0 |
 
@@ -290,11 +290,14 @@ one and Student df four, and rate $n$ elsewhere. Both width decisions have
 [positive probability](written.md#both-width-decisions-have-positive-probability).
 With [one moment held and shape free](written.md#global-fit-with-one-moment-held),
 the regular Gaussian quadratic restricts to a line or an inward ray.
-These six rows bring the half-family total to 19 of 22 in Lean.
-The remaining three rows hold both moments.
-At half-Laplace truth with
-both moments held, a positive narrow width wins with probability
-tending to one. The [skew-t proof](../evaluations/2026-12-13-st-half.md)
+These six rows and the three with
+[both moments held](written.md#global-fit-with-both-moments-held)
+complete all **22 finite half-family rows** in Lean. At half-Laplace
+truth with both moments held, the global fit is unique with probability
+tending to one. It selects the shape bound, the sample minimum and
+a positive narrow width. The [second-order theorem](written.md#half-laplace-selection)
+gives the squared first arrival as the limit of the gain multiplied by $n$.
+The [skew-t proof](../evaluations/2026-12-13-st-half.md)
 covers four more rows at translated and reflected half-t and
 half-normal truths. The [skew-normal limit](../evaluations/2026-12-14-st-global.md)
 also covers the [symmetric point](../evaluations/2026-12-14-st-normal.md).

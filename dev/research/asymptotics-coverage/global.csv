@@ -836,8 +836,8 @@ sged,mean+sd,nu+xi,interior (regular stratum),law,coverage.csv,lean,,
 sged,mean+sd,nu+xi,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
 sged,mean+sd,nu+xi,nu=1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
 sged,mean+sd,nu+xi,0<nu<1/2,incompatible,coverage.csv,lean,,Free nu is at least one.
-sged,mean+sd,nu+xi,right translated half-family [atlas limit 12],law,coverage.csv,written,,
-sged,mean+sd,nu+xi,left translated half-family [atlas limit 13],law,coverage.csv,written,,
+sged,mean+sd,nu+xi,right translated half-family [atlas limit 12],law,coverage.csv,lean,,
+sged,mean+sd,nu+xi,left translated half-family [atlas limit 13],law,coverage.csv,lean,,
 sged,mean+sd+xi,nu,interior (regular stratum),law,coverage.csv,lean,,
 sged,mean+xi,nu+sd,interior (regular stratum),law,coverage.csv,lean,,
 sged,mean+xi,nu+sd,1/2<nu<=1,law,coverage.csv,lean,,Only nu=1 is compatible. Use the constrained law.
@@ -935,7 +935,7 @@ sstd,mean+nu+xi,sd,interior,law,coverage.csv,lean,,
 sstd,mean+sd,nu+xi,interior,law,coverage.csv,lean,,
 sstd,mean+sd,nu+xi,hnorm [atlas limit 5],law,coverage.csv,lean,,
 sstd,mean+sd,nu+xi,snorm [atlas limit 28],law,coverage.csv,lean,,
-sstd,mean+sd,nu+xi,ht [atlas limit 29],law,coverage.csv,written,,
+sstd,mean+sd,nu+xi,ht [atlas limit 29],law,coverage.csv,lean,,
 sstd,mean+sd,nu+xi,two-piece t2 in ordinary scale,incompatible,coverage.csv,lean,,Finite held SD excludes this limit.
 sstd,mean+sd+xi,nu,interior,law,coverage.csv,lean,,
 sstd,mean+sd+xi,nu,snorm [atlas limit 50],law,coverage.csv,lean,,
