@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.Twopiece2HeldUniformPeel
+public import Asymptotics.Families.Twopiece2UniformPeel
 import all Asymptotics.Threshold.Uniform
 
 set_option linter.style.header false

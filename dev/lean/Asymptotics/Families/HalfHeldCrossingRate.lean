@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.HalfHeldGlobalConfine
-public import Asymptotics.Families.Twopiece2MovingUniformPeel
+public import Asymptotics.Families.Twopiece2UniformPeel
 public import Asymptotics.ExpFamily.DataTransform
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 

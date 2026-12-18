@@ -1,6 +1,5 @@
 module
-public import Asymptotics.Families.Twopiece2MovingUniformConfine
-public import Asymptotics.Families.Twopiece2MovingUniformPeel
+public import Asymptotics.Families.Twopiece2UniformConfine
 import all UnivariateML.Family.TwoPieceGED
 
 set_option linter.style.header false
@@ -9,60 +8,9 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
 namespace Asymptotics.Twopiece3FreeUniformConfine
 open Threshold
-open Twopiece2HeldUniformConfine (integrable_uniform_continuous)
+open Twopiece2HeldUniformConfine (integrable_uniform_continuous logDensity_gap)
 open Twopiece2MovingUniformPeel
 open UnivariateML.TwoPieceGED
-
-/-- At uniform truth, any positive finite shape has a strict
-population likelihood gap: its normalized density leaks outside the
-fixed interval. No Gamma inequality comparing shape scores is needed. -/
-theorem population_strict {μ ρ : ℝ} (hρ : 0<ρ) {p : Ged.Parameter} (hp : p∈Ged.domain) :
-    (∫ x,Ged.logDensity x p ∂uniformLaw (μ-ρ) (μ+ρ))< -log (2*ρ) := by
-  let S := Ioo (μ-ρ) (μ+ρ)
-  have hwidth : μ-ρ<μ+ρ := by linarith
-  let ν := uniformLaw (μ-ρ) (μ+ρ)
-  let _ : IsProbabilityMeasure ν := uniformLaw_probability hwidth
-  let _ : IsProbabilityMeasure (Ged.law p) := Ged.law_isProbabilityMeasure hp
-  let f := Ged.density p
-  have hF : Continuous f := (Ged.continuous_logDensity_obs hp).rexp
-  have hf : Integrable f := Integrable.of_integral_ne_zero ((Ged.integral_density hp).trans_ne one_ne_zero)
-  have hcomp : Ged.law p Sᶜ≠0 := by
-    intro hz
-    have hzero := (Ged.law_null_iff p Sᶜ).mp hz
-    have hs : Ioo (μ+ρ) (μ+ρ+1)⊆Sᶜ := by
-      intro x hx
-      change x∉Ioo (μ-ρ) (μ+ρ)
-      exact fun h ↦ (not_lt_of_ge hx.1.le) h.2
-    have hh := measure_mono (μ:=volume) hs
-    rw [hzero] at hh
-    simp at hh
-  have hmass : (Ged.law p).real S<1 := by
-    have hm : 0<(Ged.law p).real Sᶜ := ENNReal.toReal_pos hcomp (measure_ne_top _ _)
-    rw [probReal_compl_eq_one_sub measurableSet_Ioo] at hm
-    linarith
-  have hint : ∫ x in S,f x=(Ged.law p).real S := by
-    rw [measureReal_def,Ged.law,withDensity_apply _ measurableSet_Ioo,
-      ← ofReal_integral_eq_lintegral_ofReal hf.integrableOn (ae_of_all _ fun _ ↦ (exp_pos _).le),
-      ENNReal.toReal_ofReal (integral_nonneg (f:=f) fun _ ↦ (exp_pos _).le)]
-  have hratio : (∫ x,2*ρ*f x ∂ν)<1 := by
-    rw [GedUniformExperiment.uniform_integral _ _ hwidth,integral_const_mul,
-      show μ+ρ-(μ-ρ)=2*ρ by ring,inv_mul_cancel_left₀ (by positivity : (2*ρ:ℝ)≠0)]
-    exact hint ▸ hmass
-  have hi : Integrable (fun x ↦ Ged.logDensity x p) ν :=
-    integrable_uniform_continuous hwidth (Ged.continuous_logDensity_obs hp)
-  have hfi : Integrable (fun x ↦ 2*ρ*f x) ν := integrable_uniform_continuous hwidth (hF.const_mul _)
-  have hlog (x : ℝ) : Ged.logDensity x p+log (2*ρ)≤2*ρ*f x-1 := by
-    have h := log_le_sub_one_of_pos (show 0<2*ρ*f x from mul_pos (by positivity) (exp_pos _))
-    rw [log_mul (by positivity : (2*ρ:ℝ)≠0) (show f x≠0 from (exp_pos _).ne'),show log (f x)=Ged.logDensity x p from log_exp _] at h
-    exact (le_of_eq (add_comm _ _)).trans h
-  have hm := integral_mono (hi.add (integrable_const _)) (hfi.sub (integrable_const _)) hlog
-  change (∫ x,Ged.logDensity x p+log (2*ρ) ∂ν)≤∫ x,2*ρ*f x-1 ∂ν at hm
-  rw [integral_add hi (integrable_const _),integral_sub hfi (integrable_const _)] at hm
-  simp only [integral_const,probReal_univ,one_smul] at hm
-  have hres : (∫ x,Ged.logDensity x p ∂ν)< -log (2*ρ) := by linarith
-  exact hres
-
-
 
 /-- Use a sentinel shape zero as the constant uniform truth on its support. -/
 noncomputable def ell (ρ x : ℝ) (p : Ged.Parameter) :=
@@ -96,7 +44,7 @@ theorem compact_exclusion {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     exact ⟨univ,fun _ ↦ -log (2*c*a),isOpen_univ,mem_univ _,integrable_const _,
       ae_of_all _ fun x p hp ↦ hB x p hp.1⟩
   · intro p hp _
-    have h := population_strict (μ:=μ) hρ (hdom hp)
+    have h := logDensity_gap (μ:=μ) hρ (hdom hp)
     simp only [ell,ite_eq_right (zero_lt_one.trans_le hp.2.2.1).ne',ite_true,integral_const,
       probReal_univ,one_smul]
     exact h

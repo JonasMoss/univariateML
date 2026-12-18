@@ -33,7 +33,7 @@ theorem relativeThreshold_lt_one {v : ℝ} (hv : 1≤v) :
     ring
   let ν := uniformLaw (-1) 1
   let _ : IsProbabilityMeasure ν := uniformLaw_probability (by norm_num)
-  have h := Twopiece3FreeUniformConfine.population_strict (μ:=0) (ρ:=1) (by norm_num)
+  have h := Twopiece2HeldUniformConfine.logDensity_gap (μ:=0) (ρ:=1) (by norm_num)
     (p:=(0,b,v)) ⟨hb,hv⟩
   simp only [zero_sub,zero_add,mul_one] at h
   change (∫ x,Ged.logDensity x (0,b,v) ∂ν)< -log 2 at h

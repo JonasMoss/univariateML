@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.Twopiece2HeldUniformPeel
+public import Asymptotics.Families.Twopiece2UniformPeel
 public import Asymptotics.Basic.Limit
 import all Asymptotics.Threshold.Uniform
 
@@ -12,8 +12,6 @@ open Threshold Twopiece2HeldUniformPeel
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 variable {μ ρ : ℝ}
-
-theorem radial_measurable : Measurable (radial μ ρ) := by unfold radial; fun_prop
 
 noncomputable def radialSample (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) :=
   mapSample s (radial μ ρ) radial_measurable

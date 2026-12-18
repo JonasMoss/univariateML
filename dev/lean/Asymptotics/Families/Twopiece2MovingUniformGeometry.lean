@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.Twopiece2HeldUniformDepth
-public import Asymptotics.Families.Twopiece2HeldUniformSharp
+public import Asymptotics.Families.Twopiece2UniformSharp
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 set_option linter.style.header false
