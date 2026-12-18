@@ -1179,21 +1179,23 @@ $\|r_n\|\le\epsilon\|x_n\|$ with high probability for each $\epsilon>0$.
 The [variational inequality](../../lean/Asymptotics/Local/BoundVariational.lean)
 and [projection identity](../../lean/Asymptotics/Face/BoundGeometry.lean)
 then give $x_n=\Pi(Z_n+J^{-1}r_n)$ exactly on that event.
-[Lipschitz continuity](../../lean/Asymptotics/Face/BoundExpansion.lean)
+[Lipschitz continuity](../../lean/Asymptotics/Face/BoundGeometry.lean)
 lets us absorb the small multiple of $\|x_n\|$ into the left side,
 giving tightness and $r_n=o_P(1)$. The decision can change only close
-to a Gaussian tie. This yields the [selection probability](../../lean/Asymptotics/Face/BoundSign.lean)
-$1/2$ in the limit and the [joint law](../../lean/Asymptotics/Face/BoundLaw.lean).
+to a Gaussian tie. This yields the [selection probability](../../lean/Asymptotics/Face/Halfspace.lean)
+$1/2$ in the limit (`ExactSelection.gaussian_probability`) and the
+[joint law](../../lean/Asymptotics/Local/OneBound.lean).
 The [skew Student application](gb2.md#a-single-active-bound-and-skew-student)
 uses the free-coordinate information in both the covariance and projection.
 
-The nine targets below passed Lean. The transitive axiom check of 48
+The nine targets checked originally passed Lean. The transitive axiom check of 48
 theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+The former `BoundExpansion`, `BoundSign` and `BoundLaw` modules are now part
+of `OneBound`.
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
-  Asymptotics.Face.BoundGeometry Asymptotics.Face.BoundExpansion \
-  Asymptotics.Face.BoundSign Asymptotics.Face.BoundLaw \
+  Asymptotics.Face.BoundGeometry \
   Asymptotics.Local.BoundGradient Asymptotics.Local.BoundVariational \
   Asymptotics.Local.BoundAttainment Asymptotics.Local.OneBound \
   Asymptotics.Families.SkewStudentBound
@@ -1221,7 +1223,7 @@ The [relative quadratic comparison](../../lean/Asymptotics/Face/BoundComparison.
 puts each within $\delta$ times the norm of its quadratic optimizer
 on the root-$n$ scale. Both optimizers therefore fit inside the smaller
 ball with high probability. The constrained one is the unique global
-maximizer of $L$. The other one [decides exact contact](../../lean/Asymptotics/Face/BoundContact.lean)
+maximizer of $L$. The other one [decides exact contact](../../lean/Asymptotics/Face/BoundMajorant.lean)
 by its sign. [Probability bounds](../../lean/Asymptotics/Face/BoundProbability.lean)
 and [the joint limit theorem](../../lean/Asymptotics/Local/OneBound.lean)
 complete the transfer. This argument never differentiates $L$ at an
@@ -1252,13 +1254,14 @@ of measurable exact fitting sequences with vanishing failure probability.
 The piece may depend on truth. These results are pointwise and supply
 neither a numerical search routine nor uniform coverage near the bound.
 
-The 25 Lean targets below include 18 changed modules and seven related
+The 25 Lean targets checked originally (`BoundContact` is now part of
+`BoundMajorant`) included 18 changed modules and seven related
 estimator results. The transitive axiom audit of 145 theorem declarations
 in the changed modules found only `propext`, `Classical.choice` and `Quot.sound`.
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
-  Asymptotics.Face.BoundComparison Asymptotics.Face.BoundContact \
+  Asymptotics.Face.BoundComparison \
   Asymptotics.Face.BoundMajorant Asymptotics.Face.BoundProbability \
   Asymptotics.Face.BoundReport Asymptotics.Families.FrechetBoundConcavity \
   Asymptotics.Families.FrechetBoundLaw Asymptotics.Families.FrechetBoundLimit \
@@ -1701,7 +1704,7 @@ use this expansion at the fitted point. They require no fixed neighborhood
 of common support. In the interior $g_n=0$ with high probability. At the
 bound, [the score signs](../../lean/Asymptotics/Families/TukeyFittedSigns.lean)
 give a variational inequality for every feasible halfspace direction.
-[The perturbed projection](../../lean/Asymptotics/Face/BoundExpansion.lean)
+[The perturbed projection](../../lean/Asymptotics/Local/OneBound.lean)
 recovers the fit and the sign that decides contact. A Gaussian with
 positive variance in the normal direction has no mass on the switching
 plane. This step matters because convergence of the projected estimate

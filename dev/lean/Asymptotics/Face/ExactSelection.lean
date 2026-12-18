@@ -186,43 +186,6 @@ theorem sign_bridge (hs : TendstoInDistribution s atTop id (fun _ ↦ P) ν)
   apply lt_of_le_of_lt ((measure_mono hsub).trans (measure_union_le _ _))
   exact (ENNReal.add_lt_add ht hg).trans_eq (ENNReal.add_halves η)
 
-/-- Pass from vanishing disagreement probability to the limiting face
-probability. The limit may be asymmetric, as under drifting truths. -/
-theorem probability (hs : TendstoInDistribution s atTop id (fun _ ↦ P) ν)
-    (h0 : ν {0} = 0) {B : ℕ → Set Ω}
-    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ s n ω ≤ 0)}) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ P (B n)) atTop (𝓝 (ν (Iic 0))) := by
-  have hf : ν.map id (frontier (Iic 0)) = 0 := by
-    rw [Measure.map_id]
-    exact measure_mono_null (frontier_Iic_subset 0) h0
-  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hs.tendsto hf
-  change Tendsto (fun n ↦ (P.map (s n)) (Iic 0)) atTop (𝓝 ((ν.map id) (Iic 0))) at ht
-  rw [Measure.map_id] at ht
-  let A (n : ℕ) := {ω | s n ω ≤ 0}
-  let C (n : ℕ) := {ω | ¬ (ω ∈ B n ↔ s n ω ≤ 0)}
-  have ha : Tendsto (fun n ↦ P (A n)) atTop (𝓝 (ν (Iic 0))) := by
-    refine ht.congr' (Eventually.of_forall fun n ↦ ?_)
-    exact Measure.map_apply_of_aemeasurable (hs.forall_aemeasurable n) measurableSet_Iic
-  have hlow (n : ℕ) : P (A n) - P (C n) ≤ P (B n) := by
-    apply tsub_le_iff_right.mpr
-    refine (measure_mono (t := B n ∪ C n) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn h ↦ hn (h.mpr hw)
-  have hhigh (n : ℕ) : P (B n) ≤ P (A n) + P (C n) := by
-    refine (measure_mono (t := A n ∪ C n) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn h ↦ hn (h.mp hw)
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (by simpa using ENNReal.Tendsto.sub ha he (Or.inr (by simp)))
-    (by simpa using ha.add he)
-    (Eventually.of_forall hlow) (Eventually.of_forall hhigh)
-
-theorem gaussian_probability {v : ℝ≥0} (hv : v ≠ 0)
-    (hs : TendstoInDistribution s atTop id (fun _ ↦ P) (gaussianReal 0 v))
-    {B : ℕ → Set Ω}
-    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ s n ω ≤ 0)}) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ P (B n)) atTop (𝓝 (1 / 2)) := by
-  let := nullSingletonClass_gaussianReal (μ := 0) hv
-  simpa only [gaussian_half_nonpositive v hv] using probability hs (measure_singleton _) he
-
 /-- The approximation may fail off an event of probability tending to
 one. No independence between the score, error or event is required. -/
 theorem bridge_of_remainder (hs : TendstoInDistribution s atTop id (fun _ ↦ P) ν)

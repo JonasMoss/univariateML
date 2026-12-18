@@ -3,6 +3,7 @@ module
 public import Asymptotics.Face.Quadratic
 public import Asymptotics.Basic.Gaussian
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Asymptotics.Basic.SelectionPriority
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -306,26 +307,68 @@ public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
 open scoped ENNReal NNReal
 
+/-!
+## Exact selection probability
+
+One theorem covers every exact-selection limit: a fitted event that agrees
+with probability tending to one with the event that the score falls in a
+selection region has the limit mass of that region. The region is the
+negative half-line for one bound (Gaussian mass one half) and an orthant
+for several active bounds.
+-/
+
 namespace Asymptotics.Face
 
-/-- A nondegenerate centered-normal limit controls the sign event even
-when the censored limit has an atom. -/
+namespace ExactSelection
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+
+/-- **Exact selection.** The fitted event has the limit mass of the selection
+region `A` if it agrees with `{s n ∈ A}` with probability tending to one and
+the limit law puts no mass on the frontier of `A`. -/
+theorem region_probability {F : Type*} [MeasurableSpace F] [TopologicalSpace F]
+    [OpensMeasurableSpace F] [HasOuterApproxClosed F] {s : ℕ → Ω → F}
+    {ν : Measure F} [IsProbabilityMeasure ν]
+    (hs : TendstoInDistribution s atTop id (fun _ ↦ P) ν) {A : Set F}
+    (hA : MeasurableSet A) (hf : ν (frontier A) = 0) {B : ℕ → Set Ω}
+    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ s n ω ∈ A)}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P (B n)) atTop (𝓝 (ν A)) := by
+  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hs.tendsto
+    (show ν.map id (frontier A) = 0 by rwa [Measure.map_id])
+  change Tendsto (fun n ↦ (P.map (s n)) A) atTop (𝓝 ((ν.map id) A)) at ht
+  rw [Measure.map_id] at ht
+  refine SelectionPriority.transfer (G := fun n ↦ {ω | ω ∈ B n ↔ s n ω ∈ A})
+    (A := fun n ↦ s n ⁻¹' A) he
+    (fun n ω hω ↦ hω) (ht.congr fun n ↦ ?_)
+  exact Measure.map_apply_of_aemeasurable (hs.forall_aemeasurable n) hA
+
+/-- One bound: the region is the nonpositive half-line of a scalar score.
+The limit may be asymmetric, as under drifting truths. -/
+theorem probability {s : ℕ → Ω → ℝ} {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (hs : TendstoInDistribution s atTop id (fun _ ↦ P) ν)
+    (h0 : ν {0} = 0) {B : ℕ → Set Ω}
+    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ s n ω ≤ 0)}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P (B n)) atTop (𝓝 (ν (Iic 0))) :=
+  region_probability hs measurableSet_Iic (measure_mono_null (frontier_Iic_subset 0) h0) he
+
+/-- A nondegenerate centered Gaussian score selects the bound with probability one half. -/
+theorem gaussian_probability {s : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+    (hs : TendstoInDistribution s atTop id (fun _ ↦ P) (gaussianReal 0 v))
+    {B : ℕ → Set Ω}
+    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ s n ω ≤ 0)}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P (B n)) atTop (𝓝 (1 / 2)) := by
+  let := nullSingletonClass_gaussianReal (μ := 0) hv
+  simpa only [gaussian_half_nonpositive v hv] using probability hs (measure_singleton _) he
+
+end ExactSelection
+
+/-- The sign event of a nondegenerate centered-normal limit, even when the
+censored limit has an atom. -/
 theorem gaussian_sign_probability {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {s : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     (h : TendstoInDistribution s atTop id (fun _ ↦ P) (gaussianReal 0 v)) :
-    Tendsto (fun n ↦ P {ω | s n ω ≤ 0}) atTop (𝓝 (1 / 2)) := by
-  let := nullSingletonClass_gaussianReal (μ := 0) hv
-  have hn : (gaussianReal 0 v) (frontier (Iic 0)) = 0 :=
-    le_antisymm ((measure_mono (frontier_Iic_subset 0)).trans (measure_singleton 0).le) bot_le
-  have hn' : (gaussianReal 0 v).map id (frontier (Iic 0)) = 0 := by
-    simpa only [Measure.map_id] using hn
-  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto hn'
-  change Tendsto (fun n ↦ (P.map (s n)) (Iic 0)) atTop
-    (𝓝 ((gaussianReal 0 v).map id (Iic 0))) at ht
-  rw [Measure.map_id, gaussian_half_nonpositive v hv] at ht
-  convert ht using 2 with n
-  rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) measurableSet_Iic]
-  rfl
+    Tendsto (fun n ↦ P {ω | s n ω ≤ 0}) atTop (𝓝 (1 / 2)) :=
+  ExactSelection.gaussian_probability hv h (by simp)
 
 end Asymptotics.Face
 

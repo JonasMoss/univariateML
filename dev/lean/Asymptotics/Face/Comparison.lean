@@ -1,11 +1,21 @@
 module
 
 public import Asymptotics.Face.Quadratic
+public import Asymptotics.Face.BoundProbability
+import Asymptotics.Basic.RelativeArgmax
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
 
-/-! # Constrained Hjort–Pollard comparison and localization -/
+/-! # The cone local law, constrained Hjort–Pollard comparison and localization
+
+`cone_law` is the one local-law statement on a closed convex set
+containing zero, typically the tangent cone of the parameter domain: a
+feasible point that nearly minimizes the limiting quadratic criterion is
+asymptotically the information projection of the bounded linear term. The
+unconstrained law is the case `C = univ`. A remainder provider (uniform
+expansion on bounded sets here, a relative expansion elsewhere) only has to
+supply the near-minimality. -/
 
 public section
 
@@ -56,6 +66,48 @@ private theorem criterion_difference_le (J : E →L[ℝ] E) (z x b : E) :
             ‖z‖ * ‖x - b‖ := by gcongr
         _ = _ := by ring
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The constrained optimum is at most the inverse curvature times the linear term. -/
+theorem norm_argmax_le {C : Set E} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0 : E) ∈ C)
+    {J : E →L[ℝ] E} (H : Information J) (z : E) :
+    ‖argmax hC h0 H z‖ ≤ H.curvature⁻¹ * ‖z‖ := by
+  have hbase : argmax hC h0 H (0 : E) = 0 := by
+    refine argmax_unique hc H (argmax_spec hC h0 H 0).1 h0 (argmax_spec hC h0 H 0).2 ?_
+    refine isMinOn_iff.mpr fun x _ ↦ ?_
+    simp only [criterion, map_zero, inner_zero_left, inner_zero_right, zero_div, sub_zero]
+    nlinarith [H.lower x, H.positive, sq_nonneg ‖x‖]
+  have h := (lipschitzWith_iff_dist_le_mul.mp (argmax_lipschitz hC hc h0 H)) z 0
+  rw [hbase, dist_zero_right, dist_zero_right] at h
+  exact h
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- **Cone local law.** A feasible point that minimizes the limiting quadratic
+criterion up to `ε (1 + ‖x‖²)` with high probability, for every `ε`, is
+asymptotically the constrained optimum of a linear term bounded in probability. -/
+theorem cone_law {C : Set E} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0 : E) ∈ C)
+    {J : E →L[ℝ] E} (H : Information J) {U x : ℕ → Ω → E}
+    (hU : BoundedInProbability P U)
+    (h : ∀ R > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P, ‖U i.1 i.2‖ ≤ R →
+      x i.1 i.2 ∈ C ∧ criterion J (U i.1 i.2) (x i.1 i.2) ≤
+        criterion J (U i.1 i.2) (argmax hC h0 H (U i.1 i.2)) + ε * (1 + ‖x i.1 i.2‖ ^ 2)) :
+    TendstoInMeasure P (fun n ω ↦ x n ω - argmax hC h0 H (U n ω)) atTop (fun _ ↦ 0) := by
+  have hb : BoundedInProbability P (fun n ω ↦ argmax hC h0 H (U n ω)) := by
+    intro η hη
+    obtain ⟨R, hR, ht⟩ := hU η hη
+    refine ⟨H.curvature⁻¹ * R, mul_nonneg (inv_nonneg.mpr H.positive.le) hR, ?_⟩
+    filter_upwards [ht] with n hn
+    refine lt_of_le_of_lt (measure_mono fun ω (hω : H.curvature⁻¹ * R <
+      ‖argmax hC h0 H (U n ω)‖) ↦ ?_) hn
+    change R < ‖U n ω‖
+    by_contra! hle
+    exact hω.not_ge ((norm_argmax_le hC hc h0 H _).trans
+      (mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr H.positive.le)))
+  refine tendsto_of_relative_growth H.positive hb fun R _ ε hε ↦ ?_
+  filter_upwards [highProbability_of_bounded hU fun R' hR' ↦ h R' hR' ε hε] with i hi _
+  have hg := growth hc H (argmax_spec hC h0 H (U i.1 i.2)).1 hi.1
+    (argmax_spec hC h0 H (U i.1 i.2)).2
+  linarith [hi.2]
+
 /-- Constrained comparison for expanding domains. Localization can be supplied
 by convexity or by a separate bound for the selected minimizers. -/
 theorem compare {C : Set E} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0 : E) ∈ C)
@@ -70,119 +122,67 @@ theorem compare {C : Set E} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0 : E) 
       atTop (fun _ ↦ 0) ∧
     TendstoInMeasure P (fun n ω ↦ A n ω (m n ω) -
       criterion J (U n ω) (argmax hC h0 H (U n ω))) atTop (fun _ ↦ 0) := by
-  let b (n : ℕ) (ω : Ω) := argmax hC h0 H (U n ω)
-  have hbase : argmax hC h0 H (0 : E) = 0 := by
-    obtain ⟨hb, hm⟩ := argmax_spec hC h0 H (0 : E)
-    have hv := hm h0
-    have hq := H.lower (argmax hC h0 H (0 : E))
-    change criterion J 0 (argmax hC h0 H 0) ≤ criterion J 0 0 at hv
-    simp only [criterion, inner_zero_left, sub_zero, map_zero,
-      inner_zero_right, zero_div] at hv
-    by_contra hn
-    have hp := mul_pos H.positive (sq_pos_of_pos (norm_pos_iff.mpr hn))
-    linarith
-  have hbBound : ∀ n ω, ‖b n ω‖ ≤ H.curvature⁻¹ * ‖U n ω‖ := by
-    intro n ω
-    have h := (lipschitzWith_iff_dist_le_mul.mp (argmax_lipschitz hC hc h0 H)) (U n ω) 0
-    rw [hbase, dist_zero_right, dist_zero_right] at h
-    exact h
-  have jointly (δ : ℝ) (hδ : 0 < δ) :
-      Tendsto (fun n ↦ P {ω | δ ≤ ‖m n ω - b n ω‖ ∨
-        δ ≤ |A n ω (m n ω) - criterion J (U n ω) (b n ω)|}) atTop (𝓝 0) := by
-    apply tendsto_order.2
-    refine ⟨fun a ha ↦ Eventually.of_forall fun _ ↦ ha.trans_le bot_le, ?_⟩
-    intro η hη
-    have hquarter : 0 < η / 4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-    obtain ⟨S, hS, hScore⟩ := hU (η / 4) hquarter
-    obtain ⟨T, _, hEstimate⟩ := hloc (η / 4) hquarter
+  have hk := H.positive
+  have key (ε : ℝ) (hε : 0 < ε) : ∀ᶠ i in highProbability P, m i.1 i.2 ∈ C ∧
+      criterion J (U i.1 i.2) (m i.1 i.2) ≤
+        criterion J (U i.1 i.2) (argmax hC h0 H (U i.1 i.2)) + ε ∧
+      |A i.1 i.2 (m i.1 i.2) - criterion J (U i.1 i.2) (m i.1 i.2)| ≤ ε := by
+    refine highProbability_of_bounded hU fun S hS ↦ ?_
+    refine highProbability_of_bounded hloc fun T _ ↦ ?_
     let B := H.curvature⁻¹ * S
     let R := max T (B + 1)
-    let e := min δ (H.curvature / 2 * δ ^ 2) / 4
-    have he : 0 < e := div_pos (lt_min hδ (mul_pos (half_pos H.positive) (sq_pos_of_pos hδ)))
-      (by norm_num)
     let L := ‖J‖ * (R + B) / 2 + S
-    have hB : 0 ≤ B := mul_nonneg (inv_nonneg.mpr H.positive.le) hS
-    have hR : 0 ≤ R := (by linarith : 0 ≤ B + 1).trans (le_max_right _ _)
-    have hL : 0 ≤ L := by dsimp [L]; positivity
-    let r := min 1 (e / (L + 1))
-    have hr : 0 < r := lt_min one_pos (div_pos he (by positivity))
-    filter_upwards [hScore, hEstimate, (hexp R e he).eventually (Iio_mem_nhds hquarter),
-      hmin.eventually (Iio_mem_nhds hquarter), hrecover B r hr] with n hu hm hevent hopt hrec
-    let S₁ := {ω | S < ‖U n ω‖}
-    let S₂ := {ω | T < ‖m n ω‖}
-    let S₃ := {ω | ∃ h ∈ D n, ‖h‖ ≤ R ∧ e ≤ |A n ω h - criterion J (U n ω) h|}
-    let S₄ := {ω | ¬ (m n ω ∈ D n ∧ IsMinOn (A n ω) (D n) (m n ω))}
-    have hs : {ω | δ ≤ ‖m n ω - b n ω‖ ∨
-        δ ≤ |A n ω (m n ω) - criterion J (U n ω) (b n ω)|} ⊆ S₁ ∪ S₂ ∪ S₃ ∪ S₄ := by
-      intro ω hbad
-      by_contra hw
-      simp only [mem_union, not_or] at hw
-      have hUs : ‖U n ω‖ ≤ S := le_of_not_gt hw.1.1.1
-      have hms : ‖m n ω‖ ≤ R := (le_of_not_gt hw.1.1.2).trans (le_max_left _ _)
-      have hop := not_not.mp hw.2
-      have hbs : ‖b n ω‖ ≤ B := (hbBound n ω).trans
-        (mul_le_mul_of_nonneg_left hUs (inv_nonneg.mpr H.positive.le))
-      obtain ⟨hb, hbmin⟩ := argmax_spec hC h0 H (U n ω)
-      obtain ⟨x, hx, hxb⟩ := hrec _ hb hbs
-      have hxr : ‖x‖ ≤ R := calc
-        ‖x‖ ≤ ‖x - b n ω‖ + ‖b n ω‖ := by simpa using norm_add_le (x - b n ω) (b n ω)
-        _ ≤ 1 + B := add_le_add (hxb.le.trans (min_le_left _ _)) hbs
-        _ ≤ R := by rw [add_comm]; exact le_max_right _ _
-      have herr (y : E) (hy : y ∈ D n) (hyr : ‖y‖ ≤ R) :
-          |A n ω y - criterion J (U n ω) y| < e :=
-        lt_of_not_ge fun h ↦ hw.1.2 ⟨y, hy, hyr, h⟩
-      have hclose := criterion_difference_le J (U n ω) x (b n ω)
-      have hclose' : |criterion J (U n ω) x - criterion J (U n ω) (b n ω)| ≤ e := by
-        have hcoef : ‖J‖ * (‖x‖ + ‖b n ω‖) / 2 + ‖U n ω‖ ≤ L := by
-          dsimp [L]; gcongr
-        refine hclose.trans ((mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)).trans ?_)
-        calc
-          L * ‖x - b n ω‖ ≤ (L + 1) * r := by gcongr; linarith
-          _ ≤ e := by
-            rw [mul_comm]
-            exact (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
-      have hmerr := abs_lt.mp (herr _ hop.1 hms)
-      have hxerr := abs_lt.mp (herr _ hx hxr)
-      have hab := (abs_le.mp hclose').2
-      have hmle : A n ω (m n ω) ≤ A n ω x := hop.2 hx
-      have hg := growth hc H hb (hsub n hop.1) hbmin
-      have hdel : e ≤ δ / 4 := div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)
-      have hcur : e ≤ (H.curvature / 2 * δ ^ 2) / 4 :=
-        div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num)
-      rcases hbad with hbad | hbad
-      · have hsquared : δ ^ 2 ≤ ‖m n ω - b n ω‖ ^ 2 := by gcongr
-        have hmul := mul_le_mul_of_nonneg_left hsquared (half_pos H.positive).le
-        change H.curvature / 2 * ‖m n ω - b n ω‖ ^ 2 ≤
-          criterion J (U n ω) (m n ω) - criterion J (U n ω) (b n ω) at hg
-        linarith
-      · apply not_le_of_gt _ hbad
-        apply abs_lt.mpr
-        change H.curvature / 2 * ‖m n ω - b n ω‖ ^ 2 ≤
-          criterion J (U n ω) (m n ω) - criterion J (U n ω) (b n ω) at hg
-        have hn : 0 ≤ H.curvature / 2 * ‖m n ω - b n ω‖ ^ 2 := by
-          exact mul_nonneg (half_pos H.positive).le (sq_nonneg _)
-        constructor <;> linarith
-    calc
-      _ ≤ P (S₁ ∪ S₂ ∪ S₃ ∪ S₄) := measure_mono hs
-      _ ≤ P S₁ + P S₂ + P S₃ + P S₄ :=
-        (measure_union_le _ _).trans (add_le_add_left
-          ((measure_union_le _ _).trans (add_le_add_left (measure_union_le _ _) _)) _)
-      _ < η := by
-        have ht := ENNReal.add_lt_add (ENNReal.add_lt_add (ENNReal.add_lt_add hu hm) hevent) hopt
-        have eq : η / 4 + η / 4 + η / 4 + η / 4 = η := by
-          calc
-            _ = (η / 4) * 4 := by ring
-            _ = η := ENNReal.div_mul_cancel (by norm_num) (by norm_num)
-        exact eq ▸ ht
-  constructor <;> rw [tendstoInMeasure_iff_norm] <;> intro δ hδ
-  · simp only [sub_zero]
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (jointly δ hδ)
-      (Eventually.of_forall fun _ ↦ bot_le)
-      (Eventually.of_forall fun _ ↦ measure_mono fun _ h ↦ Or.inl h)
-  · simp only [sub_zero, Real.norm_eq_abs]
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (jointly δ hδ)
-      (Eventually.of_forall fun _ ↦ bot_le)
-      (Eventually.of_forall fun _ ↦ measure_mono fun _ h ↦ Or.inr h)
+    let r := min 1 (ε / 2 / (L + 1))
+    have hB : 0 ≤ B := by positivity
+    have hL : 0 ≤ L := by positivity
+    have hr : 0 < r := lt_min one_pos (by positivity)
+    have he : ∀ᶠ i in highProbability P, ¬ ∃ h ∈ D i.1, ‖h‖ ≤ R ∧
+        ε / 4 ≤ |A i.1 i.2 h - criterion J (U i.1 i.2) h| :=
+      highProbability_iff.mpr (by simpa only [not_not] using hexp R (ε / 4) (by positivity))
+    have hm : ∀ᶠ i in highProbability P,
+        m i.1 i.2 ∈ D i.1 ∧ IsMinOn (A i.1 i.2) (D i.1) (m i.1 i.2) :=
+      highProbability_iff.mpr hmin
+    filter_upwards [he, hm, highProbability_atTop P (hrecover B r hr)]
+      with i he hm hrec hmT hUS
+    let b := argmax hC h0 H (U i.1 i.2)
+    have hbs : ‖b‖ ≤ B := (norm_argmax_le hC hc h0 H _).trans
+      (mul_le_mul_of_nonneg_left hUS (inv_nonneg.mpr hk.le))
+    obtain ⟨hb, hbmin⟩ := argmax_spec hC h0 H (U i.1 i.2)
+    obtain ⟨w, hw, hwb⟩ := hrec b hb hbs
+    have hwr : ‖w‖ ≤ R := calc
+      ‖w‖ ≤ ‖w - b‖ + ‖b‖ := by simpa using norm_add_le (w - b) b
+      _ ≤ 1 + B := add_le_add (hwb.le.trans (min_le_left _ _)) hbs
+      _ ≤ R := by rw [add_comm]; exact le_max_right _ _
+    have herr (q : E) (hq : q ∈ D i.1) (hqr : ‖q‖ ≤ R) :
+        |A i.1 i.2 q - criterion J (U i.1 i.2) q| < ε / 4 :=
+      lt_of_not_ge fun h ↦ he ⟨q, hq, hqr, h⟩
+    have hclose : |criterion J (U i.1 i.2) w - criterion J (U i.1 i.2) b| ≤ ε / 2 := by
+      have hcoef : ‖J‖ * (‖w‖ + ‖b‖) / 2 + ‖U i.1 i.2‖ ≤ L := by dsimp [L]; gcongr
+      refine (criterion_difference_le J _ w b).trans
+        ((mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)).trans ?_)
+      calc
+        L * ‖w - b‖ ≤ (L + 1) * r := by gcongr; linarith
+        _ ≤ ε / 2 := by
+          rw [mul_comm]
+          exact (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
+    have hy := herr _ hm.1 (hmT.trans (le_max_left _ _))
+    have hle : A i.1 i.2 (m i.1 i.2) ≤ A i.1 i.2 w := hm.2 hw
+    refine ⟨hsub _ hm.1, ?_, hy.le.trans (by linarith)⟩
+    linarith [(abs_lt.mp hy).1, (abs_lt.mp (herr w hw hwr)).2, (abs_le.mp hclose).2]
+  refine ⟨cone_law hC hc h0 H hU fun R _ ε hε ↦ (key ε hε).mono fun i hi _ ↦
+    ⟨hi.1, ?_⟩, ?_⟩
+  · linarith [hi.2.1, mul_nonneg hε.le (sq_nonneg ‖m i.1 i.2‖)]
+  rw [tendstoInMeasure_iff_norm]
+  intro δ hδ
+  have hv : ∀ᶠ i in highProbability P, |A i.1 i.2 (m i.1 i.2) -
+      criterion J (U i.1 i.2) (argmax hC h0 H (U i.1 i.2))| < δ := by
+    filter_upwards [key (δ / 4) (by positivity)] with i hi
+    have hge := (argmax_spec hC h0 H (U i.1 i.2)).2 hi.1
+    change criterion J (U i.1 i.2) (argmax hC h0 H (U i.1 i.2)) ≤
+      criterion J (U i.1 i.2) (m i.1 i.2) at hge
+    rw [abs_lt]
+    constructor <;> linarith [abs_le.mp hi.2.2, hi.2.1]
+  simpa only [not_lt, sub_zero, Real.norm_eq_abs] using highProbability_iff.mp hv
 
 end Asymptotics.Face
 
