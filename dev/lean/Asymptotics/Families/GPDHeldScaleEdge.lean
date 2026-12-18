@@ -6,6 +6,7 @@ import all Asymptotics.Endpoint.GPDJoint
 import all Asymptotics.Endpoint.PowerBeta
 import all Asymptotics.Families.GPDHeldScale
 import all Asymptotics.Families.GPDConfinement
+import all UnivariateML.Family.Endpoint
 
 set_option linter.style.header false
 public section
