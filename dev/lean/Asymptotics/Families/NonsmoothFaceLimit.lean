@@ -86,14 +86,14 @@ theorem nonsmooth_face_mle_limit
       (mul_le_mul_of_nonneg_left (clampAt_norm i _ q q') hε.le)
   obtain ⟨Br,hm,hnon,hbound,hlim,hres⟩ := residual_envelope_of_strict_lip θ hρ ℓ' score
     hMeas moments.measurable_score hCont (fun x ↦ 2*B x) (fun x ↦ by positivity [hB x]) hLip hStrict
-  obtain ⟨L,hL,hLlim,hfields⟩ := shell_fields_of_residual_envelope_six hρ ℓ' score hMeas
+  obtain ⟨L,hL,hLlim,hfields⟩ := shell_fields_of_residual_envelope 6 (by decide) hρ ℓ' score hMeas
     moments.measurable_score hCont (fun x ↦ 2*B x) (hBLp.const_mul 2) Br hm hnon
     (fun r hr hrρ x ↦ (hbound r hr hrρ x).trans (le_abs_self _)) hlim hres
-  let H : ShellSixFields ν θ ℓ' score :=
+  let H : ShellFields 6 ν θ ℓ' score :=
     ⟨ρ,hρ,L,hL,hLlim,fun r hr hrr ↦ (hfields r hr hrr).1,
       fun r hr hrr ↦ (hfields r hr hrr).2.1,
       fun r hr hrr ↦ (hfields r hr hrr).2.2.1,
-      fun r hr hrr ↦ (hfields r hr hrr).2.2.2⟩
+      fun r hr hrr ↦ (hfields r hr hrr).2.2.2,by decide⟩
   have hsecond (h : V) : (∫ x,⟪score x,h⟫^2 ∂ν)=⟪op I h,h⟫ := by
     rw [← moments.variance h,← covariance_self (moments.square_integrable h).aemeasurable,covariance_eq_sub (moments.square_integrable h) (moments.square_integrable h),moments.centered h]
     simp [Pi.mul_apply,pow_two]

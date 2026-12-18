@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.SecondShell
+public import Asymptotics.Chaining.Shell
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -227,14 +227,14 @@ theorem nonsmooth_mle_limit_of_L2_path
     change 0<⟪op I x,x⟫
     rw [real_inner_comm,Matrix.inner_toEuclideanCLM]
     exact hh
-  let H : ShellTwoLocalLikelihood ν p ℓ (fun x ↦ S x p.truth) J :=
-    ⟨ρ,hρ,hball,moments.measurable_score,hS _ (Metric.mem_closedBall_self hρ.le),moments.centered,
-      L,hbounded,hvanish,
+  let H : ShellLocalLikelihood 2 ν p ℓ (fun x ↦ S x p.truth) J :=
+    ⟨⟨ρ,hρ,hball,moments.measurable_score,hS _ (Metric.mem_closedBall_self hρ.le),moments.centered,
+      hmean,hsym,hpos⟩,L,hbounded,hvanish,
       fun r hr hrρ ↦ (Hfields r hr hrρ).1,
       fun r hr hrρ ↦ (Hfields r hr hrρ).2.1,
       fun r hr hrρ ↦ (Hfields r hr hrρ).2.2.1,
-      fun r hr hrρ ↦ (Hfields r hr hrρ).2.2.2,hmean,hsym,hpos⟩
-  exact H.efficient_near_mle_limit hd hd2 sample m I moments rfl hc hmax
+      fun r hr hrρ ↦ (Hfields r hr hrρ).2.2.2,by decide⟩
+  exact H.efficient_near_mle_limit sample (H.peelingBound hd hd2 sample) m I moments rfl hc hmax
 
 end Asymptotics.Chaining
 end

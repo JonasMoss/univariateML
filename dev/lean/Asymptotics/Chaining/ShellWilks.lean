@@ -21,7 +21,7 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
 theorem ShellLocalLikelihood.optimized_error
     {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q]
     {Z : Ω' → EuclideanSpace ℝ (Fin d)}
-    (H : ShellLocalLikelihood ν p ℓ score J) (hd : 0 < d) (hd4 : d < 4)
+    {o : ℕ} (H : ShellLocalLikelihood o ν p ℓ score J) (hd : 0 < d) (hdo : d < o)
     (sample : IIDSample P ν) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
     (D : Set (EuclideanSpace ℝ (Fin d)))
     (hcons : Consistent P m.estimate p.truth)
@@ -58,7 +58,7 @@ theorem ShellLocalLikelihood.optimized_error
     have heps : ε ≤ e := min_le_left _ _
     have he2 : 0 < ε/2 := by positivity
     obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion (ε/2) he2
-    obtain ⟨δ₂, hδ₂, hδ₂H, hstoch⟩ := H.peeling hd hd4 sample (ε/2) he2 (η/4) hη' 
+    obtain ⟨δ₂, hδ₂, hδ₂H, hstoch⟩ := H.toShellFields.peeling hd hdo sample (ε/2) he2 (η/4) hη'
     let r := min H.radius (min δ₁ δ₂)
     have hr : 0 < r := lt_min H.radius_pos (lt_min hδ₁ hδ₂)
     have hrH : r ≤ H.radius := min_le_left _ _

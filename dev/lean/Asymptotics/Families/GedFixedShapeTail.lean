@@ -2,10 +2,10 @@ module
 public import Asymptotics.Families.GedFixedShapeMean
 public import Asymptotics.Families.GedCuspScalarTail
 public import Asymptotics.Families.EmpiricalLinear
-public import Asymptotics.Families.TailShell
+public import Asymptotics.Chaining.Shell
 import all Asymptotics.Families.GedCuspLocationLimit
 import all Asymptotics.Families.GedCuspL2
-import all Asymptotics.Families.TailShell
+import all Asymptotics.Chaining.Shell
 
 set_option linter.style.header false
 @[expose] public section

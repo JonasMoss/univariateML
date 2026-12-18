@@ -1,9 +1,8 @@
 module
-public import Asymptotics.Families.PeelingLocal
+public import Asymptotics.Chaining.Shell
 public import Asymptotics.Families.EmpiricalLinear
 public import Asymptotics.Families.C1Held
-import all Asymptotics.Families.TailShell
-import all Asymptotics.Families.PeelingLocal
+import all Asymptotics.Chaining.Shell
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix Real
@@ -70,9 +69,9 @@ slice of a local likelihood. Only differentiability at the truth is needed,
 because likelihood remainders are already uniform relative to the shell. -/
 theorem pullback_peeling {p : InteriorPoint E} {ℓ : X → E → ℝ} {score : X → E}
     {J : E ≃L[ℝ] E} {I : Matrix (Fin d) (Fin d) ℝ}
-    (H : ShellTailLocalLikelihood ν p ℓ score J) (hs : ScoreMoments ν score I)
+    (H : PeelingLocalLikelihood ν p ℓ score J) (hs : ScoreMoments ν score I)
     (hJ : (J : E →L[ℝ] E)=op I)
-    (sample : IIDSample P ν) (hTail : ShellTailBound sample H)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H)
     (hInt : ∀ h : E, ‖h‖≤H.radius → Integrable (shellResidual ℓ score p.truth h) ν)
     (t : InteriorPoint F) (f : F → E) (A : F →L[ℝ] E) (hA : Function.Injective A)
     (ht : f t.truth=p.truth) (hf : HasFDerivAt f A t.truth) :
@@ -180,12 +179,12 @@ theorem pullback_peeling {p : InteriorPoint E} {ℓ : X → E → ℝ} {score : 
   intro ε hε η hη
   have hη2 : 0<η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
   obtain ⟨S,hS,hStail⟩ := normalizedScore_bounded sample hs (η/2) hη2
-  obtain ⟨δ₁,hδ₁,hδ₁H,hB⟩ := H.peeling sample hTail (ε/(2*K^2)) (by positivity) (η/2) hη2
+  obtain ⟨δ₁,hδ₁,-,hB⟩ := hTail (ε/(2*K^2)) (by positivity) (η/2) hη2
   obtain ⟨δ₂,hδ₂,hR⟩ := hsmall (ε/(2*(S+1))) (by positivity)
   let δ := min ρ (min (δ₁/K) (δ₂/2))
   have hδ : 0<δ := lt_min hρ (lt_min (div_pos hδ₁ hK) (half_pos hδ₂))
   refine ⟨δ,hδ,min_le_left _ _,?_⟩
-  filter_upwards [hStail,eventually_gt_atTop (0:ℕ)] with n hn hn0
+  filter_upwards [hStail,hB] with n hn hBn
   let Bad₁ := {w | ¬∀ h : E, ‖h‖≤δ₁ → sqrt (n:ℝ)*|empiricalProcess sample (shellResidual ℓ score p.truth) n h w|≤
     ε/(2*K^2)*(1+‖sqrt (n:ℝ) • h‖^2)}
   let Bad₂ := {w | S<‖normalizedScore sample score n w‖}
@@ -246,7 +245,7 @@ theorem pullback_peeling {p : InteriorPoint E} {ℓ : X → E → ℝ} {score : 
       linarith [mul_le_mul_of_nonneg_left hV (show 0≤ε/2 by positivity)]
     exact (mul_le_mul_of_nonneg_left (abs_add_le _ _) (sqrt_nonneg _)).trans (by rw [mul_add];linarith)
   refine ((measure_mono hsub).trans (measure_union_le _ _)).trans_lt ?_
-  have h := ENNReal.add_lt_add (hB n hn0) hn
+  have h := ENNReal.add_lt_add hBn hn
   exact h.trans_le (by simp [ENNReal.add_halves])
 end Asymptotics.Chaining
 end

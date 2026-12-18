@@ -210,7 +210,7 @@ theorem held_regular_projection (sample : IIDSample P N0) (m : EstimatorSequence
   have hδ : 0<δ := by dsimp [δ]; positivity
   let H := shellLikelihood
   obtain ⟨r₁,hr₁,hmean⟩ := H.mean_expansion δ hδ
-  obtain ⟨r₂,hr₂,hr₂H,hstoch⟩ := H.peeling (by decide) (by decide) sample δ hδ ζ hζ
+  obtain ⟨r₂,hr₂,hr₂H,hstoch⟩ := H.toShellFields.peeling (by decide) (by decide) sample δ hδ ζ hζ
   let r := min (1/2) (min H.radius (min r₁ r₂))
   have hr : 0<r := lt_min (by norm_num) (lt_min H.radius_pos (lt_min hr₁ hr₂))
   have hrH : r≤H.radius := (min_le_right _ _).trans (min_le_left _ _)

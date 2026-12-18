@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.SgedFixedShapeTail
 public import Asymptotics.Families.SgedFixedShapeConsistency
 public import Asymptotics.Families.C1Held
-import all Asymptotics.Families.TailShell
+import all Asymptotics.Chaining.Shell
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix Real Asymptotics.Chaining
@@ -150,12 +150,12 @@ def fixedPoint (p : Parameter) : InteriorPoint V :=
 
 theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
     (sample : IIDSample P (law p)) :
-    ∃ H : ShellTailLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p)
-      (Held.matrixEquiv (fixedInformation_posDef hp hv)), ShellTailBound sample H := by
+    ∃ H : PeelingLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p)
+      (Held.matrixEquiv (fixedInformation_posDef hp hv)), PeelingBound sample H := by
   let := probability hp
   let J := Held.matrixEquiv (fixedInformation_posDef hp hv)
   have hJ : (J : V →L[ℝ] V)=op (fixedInformation p) := Held.matrixEquiv_operator _
-  obtain ⟨ρ,hρ,hρ1,L,hL,hLv,C,hC,hTail⟩ := fixed_shell_tail hp hv hv1 sample
+  obtain ⟨ρ,hρ,hρ1,L,-,hLv,C,hC,hTail⟩ := fixed_shell_tail hp hv hv1 sample
   have hball : Metric.closedBall (fixedTruth p) ρ⊆fixedRateDomain := by
     intro u hu
     have hn := Metric.mem_closedBall.mp hu
@@ -176,8 +176,8 @@ theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv
     change 0<⟪(J : V →L[ℝ] V) x,x⟫
     rw [hJ,real_inner_comm,Matrix.inner_toEuclideanCLM]
     exact hh
-  let H : ShellTailLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p) J :=
-    ⟨ρ,hρ,hball,fixedScore_measurable p,hLp,fixedScore_projection_mean hp hv,L,hL,hLv,
+  let H : PeelingLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p) J :=
+    ⟨ρ,hρ,hball,fixedScore_measurable p,hLp,fixedScore_projection_mean hp hv,
       by intro ε hε
          obtain ⟨δ,hδ,hh⟩ := fixed_mean_expansion hp hv hv1 ε hε
          refine ⟨δ,hδ,fun h hr hd ↦ ?_⟩
@@ -185,7 +185,7 @@ theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv
             ⟪(J : V →L[ℝ] V) h,h⟫/2|≤_
          rw [hJ]
          exact hh h (hr.trans hρ1) hd,hsym,hpos⟩
-  exact ⟨H,C,hC,hTail⟩
+  exact ⟨H,H.peelingBound_of_tail (k := 2) (L := L) ⟨C,hC,hTail⟩ two_ne_zero hLv⟩
 
 theorem fixed_rate_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)

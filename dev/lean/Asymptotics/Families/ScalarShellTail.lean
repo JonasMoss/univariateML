@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.SecondShell
+public import Asymptotics.Chaining.Shell
 
 set_option linter.style.header false
 public section

@@ -216,7 +216,7 @@ theorem normalized_mean_expansion (truth : V) (ℓ : T → V → ℝ)
 /-- Assemble the dimension-independent shell witness from a normalized
 C1 model and its score moments. The dimension restriction occurs only
 when the empirical shell theorem is invoked. -/
-theorem normalized_shell_witness
+theorem normalized_shell_witness (k : ℕ) (hk : k = 2 ∨ k = 4 ∨ k = 6)
     (p : InteriorPoint V) (ℓ : T → V → ℝ) (S : T → V → V)
     (I : Matrix (Fin d) (Fin d) ℝ) (hmom : ScoreMoments ν (fun x ↦ S x p.truth) I)
     (hscoreLp : MemLp (fun x ↦ S x p.truth) 2 ν)
@@ -226,14 +226,14 @@ theorem normalized_shell_witness
     (hder : ∀ x q, q ∈ Metric.closedBall p.truth ρ →
       HasFDerivAt (ℓ x) (innerSL ℝ (S x q)) q)
     (hc : ∀ x, ContinuousOn (S x) (Metric.closedBall p.truth ρ))
-    (B D : T → ℝ) (hB : ∀ x, 0 ≤ B x) (hBLp : MemLp B 4 ν)
+    (B D : T → ℝ) (hB : ∀ x, 0 ≤ B x) (hBLp : MemLp B k ν)
     (henv : ∀ x q, q ∈ Metric.closedBall p.truth ρ → ‖S x q‖ ≤ B x)
     (hDint : Integrable D ν)
     (hD : ∀ h : V, ‖h‖ ≤ ρ → ∀ x : T,
       ((1+exp (ℓ x (p.truth+h)-ℓ x p.truth))/2)*(B x)^2+(B x)^2/2 ≤ D x)
     (hnormal : ∀ h : V, ‖h‖ ≤ ρ → (∫ x, exp (ℓ x (p.truth+h)-ℓ x p.truth) ∂ν) = 1) :
     ∃ J : V ≃L[ℝ] V, (J : V →L[ℝ] V) = Matrix.toEuclideanCLM (𝕜 := ℝ) I ∧
-      Nonempty (ShellLocalLikelihood ν p ℓ (fun x ↦ S x p.truth) J) := by
+      Nonempty (ShellLocalLikelihood k ν p ℓ (fun x ↦ S x p.truth) J) := by
   let op := Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
   have hunit := (Matrix.isUnit_iff_isUnit_det I).mp hmom.posDef.isUnit
   have hmid (x : V) : op I (op I⁻¹ x) = x := by
@@ -243,14 +243,15 @@ theorem normalized_shell_witness
     rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
     rfl
   let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
-  obtain ⟨L,hbound,hvanish,hfields⟩ := shell_fields_of_score (ν := ν) (θ := p.truth) hρ ℓ S
+  obtain ⟨L,hbound,hvanish,hfields⟩ := shell_fields_of_score (ν := ν) (θ := p.truth) k hk hρ ℓ S
     hℓ hm (fun x q hq ↦ (hder x q hq).hasFDerivWithinAt) hc B hBLp henv
-  refine ⟨J,rfl,⟨⟨ρ,hρ,hball,hmom.measurable_score,hscoreLp,hmom.centered,L,hbound,hvanish,
+  refine ⟨J,rfl,⟨⟨⟨ρ,hρ,hball,hmom.measurable_score,hscoreLp,hmom.centered,?_,?_,?_⟩,
+    L,hbound,hvanish,
     fun r hr hrρ ↦ (hfields r hr hrρ).1,fun r hr hrρ ↦ (hfields r hr hrρ).2.1,
-    fun r hr hrρ ↦ (hfields r hr hrρ).2.2.1,fun r hr hrρ ↦ (hfields r hr hrρ).2.2.2,
-    ?_,?_,?_⟩⟩⟩
+    fun r hr hrρ ↦ (hfields r hr hrρ).2.2.1,fun r hr hrρ ↦ (hfields r hr hrρ).2.2.2,hk⟩⟩⟩
   · apply normalized_mean_expansion p.truth ℓ S (op I) hρ hℓ hder
-      hmom.measurable_score B D hB (hBLp.integrable (by norm_num)) henv hDint hD hnormal
+      hmom.measurable_score B D hB (hBLp.integrable (by exact_mod_cast (show 1 ≤ k by omega)))
+      henv hDint hD hnormal
       hmom.square_integrable hmom.centered
     intro h
     have hv := hmom.variance h

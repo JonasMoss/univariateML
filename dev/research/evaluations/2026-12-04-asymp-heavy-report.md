@@ -1878,7 +1878,8 @@ The general near theorem covers all the listed slices too.
 
 * **sstd:** the current C1 and shell routes have a structural
   dimension constraint. Both `Chaining.C1LocalLikelihood.mle_limit`
-  and `Chaining.ShellLocalLikelihood.mle_limit` take `d < 4`.
+  and `Chaining.ShellLocalLikelihood.mle_limit` take `d < 4` (the shell
+  route now takes `d < k` for moment order `k = 2, 4, 6`).
   Their empirical-process Kolmogorov step depends on the strict
   covering-exponent inequality, not merely on a convenient
   assumption in the final statement. The four reported free

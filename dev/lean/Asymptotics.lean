@@ -432,7 +432,6 @@ public import Asymptotics.Families.GedRegularMoments
 public import Asymptotics.Families.GedShellLimit
 public import Asymptotics.Families.GedShellScore
 public import Asymptotics.Families.NormalizedShellMean
-public import Asymptotics.Families.NormalizedShellSix
 public import Asymptotics.Families.SgedCuspDerivatives
 public import Asymptotics.Families.SgedCuspLimit
 public import Asymptotics.Families.SgedCuspScore
@@ -448,7 +447,6 @@ public import Asymptotics.Families.SgedRegularLimit
 public import Asymptotics.Families.SgedReportedChart
 public import Asymptotics.Families.SgedReportedMoments
 public import Asymptotics.Families.SgedScoreRank
-public import Asymptotics.Families.SixthShell
 public import Asymptotics.Families.HalfSelectionInfiniteGraph
 public import Asymptotics.Families.HalfSgedClosedDensity
 public import Asymptotics.Families.HalfSkewStudentConfine
@@ -2203,7 +2201,6 @@ public import Asymptotics.Families.TwoPieceSupportMass
 public import Asymptotics.Families.DoubleParetoJointLimit
 public import Asymptotics.Families.EmpiricalLinear
 public import Asymptotics.Families.FacePeeling
-public import Asymptotics.Families.FaceShellFields
 public import Asymptotics.Families.FaceShellLimit
 public import Asymptotics.Families.GedCuspScalarTail
 public import Asymptotics.Families.GedFixedShapeJoint
@@ -2216,7 +2213,6 @@ public import Asymptotics.Families.HalfspaceClamp
 public import Asymptotics.Families.HalfspaceScoreBound
 public import Asymptotics.Families.NonsmoothFaceLimit
 public import Asymptotics.Families.NormalizedFaceMean
-public import Asymptotics.Families.PeelingLocal
 public import Asymptotics.Families.PowerLipschitz
 public import Asymptotics.Families.ResidualEnvelope
 public import Asymptotics.Families.ScalarPathTail
@@ -2246,7 +2242,6 @@ public import Asymptotics.Families.SgedUnitReportedLimit
 public import Asymptotics.Families.SgedUnitReportedLocal
 public import Asymptotics.Families.SgedUnitScore
 public import Asymptotics.Families.SgedUnitShapeDerivative
-public import Asymptotics.Families.TailShell
 public import Asymptotics.Families.TailShellPullback
 public import Asymptotics.Families.BNBinomSingularChart
 public import Asymptotics.Families.GenBetaSingularRidge
@@ -2309,7 +2304,6 @@ public import Asymptotics.Families.PIGHeldPoissonFace
 public import Asymptotics.Families.PIGPoissonFace
 public import Asymptotics.Families.QuantileCrossing
 public import Asymptotics.Families.ScalarPathLimit
-public import Asymptotics.Families.SecondShell
 public import Asymptotics.Families.SgedSubunitMoments
 public import Asymptotics.Families.SkellamCells2
 public import Asymptotics.Families.TriangHeldMode

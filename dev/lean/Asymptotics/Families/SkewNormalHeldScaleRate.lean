@@ -109,7 +109,7 @@ theorem competitive_rootN (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
   let ε := k/32
   have hε : 0 < ε := by unfold ε; positivity
   obtain ⟨d1,hd1,hmean⟩ := H.mean_expansion ε hε
-  obtain ⟨d2,hd2,hd2H,hstoch⟩ := H.peeling (by decide) (by decide) sample ε hε (η/4) hη4
+  obtain ⟨d2,hd2,hd2H,hstoch⟩ := H.toShellFields.peeling (by decide) (by decide) sample ε hε (η/4) hη4
   let r := min H.radius (min d1 d2)
   have hr : 0 < r := lt_min H.radius_pos (lt_min hd1 hd2)
   have hrH : r ≤ H.radius := min_le_left _ _

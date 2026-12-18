@@ -93,6 +93,31 @@ theorem ScoreMoments.inverse_information_clt {score : X → E} {J : Matrix (Fin 
   exact hclt.congr (fun n ↦ ae_of_all P fun ω ↦ by
       simp [normalizedScore, v, map_smul, map_sum]) (ae_of_all Q fun _ ↦ rfl)
 
+/-- A local limit stated with `J.symm`, where `J` is the information
+operator, becomes efficiency: the score moments supply the
+inverse-information CLT, and `J.symm` is rewritten as `operator I⁻¹`. -/
+theorem ScoreMoments.efficient_of_symm {score : X → E} {I : Matrix (Fin d) (Fin d) ℝ}
+    (moments : ScoreMoments ν score I) {J : E ≃L[ℝ] E} (hI : (J : E →L[ℝ] E) = operator I)
+    (sample : IIDSample P ν) {est : ℕ → Ω → E} {θ : E}
+    (hlim : TendstoInDistribution (fun n ω ↦ J.symm (normalizedScore sample score n ω))
+        atTop id (fun _ ↦ P) (multivariateGaussian 0 I⁻¹) →
+      TendstoInMeasure P (fun n ω ↦ rootNError est θ n ω -
+        J.symm (normalizedScore sample score n ω)) atTop (fun _ ↦ 0) ∧ Consistent P est θ ∧
+      TendstoInDistribution (rootNError est θ) atTop id (fun _ ↦ P)
+        (multivariateGaussian 0 I⁻¹)) :
+    TendstoInMeasure P (fun n ω ↦ rootNError est θ n ω -
+      operator I⁻¹ (normalizedScore sample score n ω)) atTop (fun _ ↦ 0) ∧
+    Consistent P est θ ∧ Efficient P est θ I := by
+  have hInv (x : E) : J.symm x = operator I⁻¹ x := by
+    apply J.injective
+    rw [J.apply_symm_apply]
+    change x = (J : E →L[ℝ] E) (operator I⁻¹ x)
+    rw [hI, ← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp moments.posDef.isUnit), map_one]
+    rfl
+  obtain ⟨he, hc, hl⟩ := hlim (by simpa only [hInv] using moments.inverse_information_clt sample)
+  exact ⟨by simpa only [hInv] using he, hc, moments.posDef, hl⟩
+
 end Asymptotics
 
 end

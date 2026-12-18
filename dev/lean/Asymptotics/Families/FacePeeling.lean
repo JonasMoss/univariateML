@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Face.Likelihood
-public import Asymptotics.Families.PeelingLocal
+public import Asymptotics.Chaining.Shell
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false

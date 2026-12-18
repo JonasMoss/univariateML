@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SgedCuspScore
-public import Asymptotics.Families.NormalizedShellSix
+public import Asymptotics.Families.NormalizedShellMean
 import all Asymptotics.Families.StudentNear
 
 set_option linter.style.header false
@@ -108,7 +108,7 @@ theorem shell_envelopes {p : V} (hp : p ∈ domain) :
 moving-cusp stratum. No ordinary fixed-ball Hessian is used. -/
 theorem shell_witness {p : V} (hp : p ∈ domain) :
     ∃ J : V ≃L[ℝ] V, (J : V →L[ℝ] V) = Matrix.toEuclideanCLM (𝕜 := ℝ) (information p) ∧
-      Nonempty (ShellSixLocalLikelihood (law p) (cuspParameter p hp) logDensity
+      Nonempty (ShellLocalLikelihood 6 (law p) (cuspParameter p hp) logDensity
         (fun x ↦ score x p) J) := by
   letI := probability (toFull hp)
   obtain ⟨r,hr,hball,B,D,hB,hBLp,hDi,hE,hDb⟩ := shell_envelopes hp
@@ -128,12 +128,12 @@ theorem shell_witness {p : V} (hp : p ∈ domain) :
     (scoreField_continuousOn x).mono hball
   have hθ (h : V) (hh : ‖h‖ ≤ r) : p+h ∈ Metric.closedBall p r := by
     rwa [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_left]
-  have H := normalized_shell_witness_six (cuspParameter p hp) logDensity scoreField (information p)
+  have H := normalized_shell_witness 6 (by decide) (cuspParameter p hp) logDensity scoreField (information p)
     hmom hLp hr hball logDensity_measurable scoreField_measurable hder hc B D hB hBLp hE hDi
     (fun h hh x ↦ hDb (p+h) (hθ h hh) x)
     (fun h hh ↦ exp_contrast_integral (toFull (hball (hθ h hh))))
   change ∃ J : V ≃L[ℝ] V, (J : V →L[ℝ] V) = Matrix.toEuclideanCLM (𝕜 := ℝ) (information p) ∧
-      Nonempty (ShellSixLocalLikelihood (law p) (cuspParameter p hp) logDensity (fun x ↦ scoreField x p) J) at H
+      Nonempty (ShellLocalLikelihood 6 (law p) (cuspParameter p hp) logDensity (fun x ↦ scoreField x p) J) at H
   rwa [hSt] at H
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -148,7 +148,7 @@ theorem mle_limit_shell {p : V} (hp : p ∈ domain)
   have hmax := GedRegular.restrict_exact domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
   obtain ⟨J,hJ,⟨H⟩⟩ := shell_witness hp
   letI := probability (toFull hp)
-  exact (H.efficient_mle_limit (by decide) (by decide) sample m (information p)
+  exact (H.efficient_mle_limit sample (H.peelingBound (by decide) (by decide) sample) m (information p)
     (shell_scoreMoments hp) hJ hcons hmax).2
 
 theorem mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
@@ -167,7 +167,7 @@ theorem near_mle_limit_shell {p : V} (hp : p ∈ domain)
   have hmax := NearLocal.near_restrict domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
   obtain ⟨J,hJ,⟨H⟩⟩ := shell_witness hp
   letI := probability (toFull hp)
-  exact (H.efficient_near_mle_limit (by decide) (by decide) sample m (information p)
+  exact (H.efficient_near_mle_limit sample (H.peelingBound (by decide) (by decide) sample) m (information p)
     (shell_scoreMoments hp) hJ hcons hmax).2
 
 theorem near_mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
@@ -244,7 +244,7 @@ theorem held_mle_limit_shell {p : V} (hp : p ∈ domain)
   have hθ (h : F) (hh : ‖h‖ ≤ r) : f (t+h) ∈ Metric.closedBall p r := by
     apply hmap
     rwa [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_left]
-  have H := normalized_shell_witness_six (Held.point A (cuspParameter p hp) t) L S I
+  have H := normalized_shell_witness 6 (by decide) (Held.point A (cuspParameter p hp) t) L S I
     hmom hLp hr hball' hℓ hm hder hcont B D hB hBLp henv hDi
     (fun h hh x ↦ by
       change ((1+exp (logDensity x (f (t+h))-logDensity x (f t)))/2)*(B x)^2+(B x)^2/2 ≤ D x
@@ -262,7 +262,7 @@ theorem held_mle_limit_shell {p : V} (hp : p ∈ domain)
     sample m hc hfit
   have hk4 : k ≤ 4 := by
     simpa using Fintype.card_le_of_injective e e.injective
-  have h := (H.efficient_mle_limit hk (by omega) sample m I hmom hJ hc hmax).2
+  have h := (H.efficient_mle_limit sample (H.peelingBound hk (by omega) sample) m I hmom hJ hc hmax).2
   change Consistent P m.estimate t ∧ Efficient P m.estimate t I at h
   rw [show I = (SgedRegular.information p).submatrix e e from includeCoordinates_information e _] at h
   exact h
@@ -395,7 +395,7 @@ theorem held_near_mle_limit_shell {p : V} (hp : p ∈ domain)
   have hθ (h : F) (hh : ‖h‖ ≤ r) : f (t+h) ∈ Metric.closedBall p r := by
     apply hmap
     rwa [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_left]
-  have H := normalized_shell_witness_six (Held.point A (cuspParameter p hp) t) L S I
+  have H := normalized_shell_witness 6 (by decide) (Held.point A (cuspParameter p hp) t) L S I
     hmom hLp hr hball' hℓ hm hder hcont B D hB hBLp henv hDi
     (fun h hh x ↦ by
       change ((1+exp (logDensity x (f (t+h))-logDensity x (f t)))/2)*(B x)^2+(B x)^2/2 ≤ D x
@@ -413,7 +413,7 @@ theorem held_near_mle_limit_shell {p : V} (hp : p ∈ domain)
     sample m hc hfit
   have hk4 : k ≤ 4 := by
     simpa using Fintype.card_le_of_injective e e.injective
-  have h := (H.efficient_near_mle_limit hk (by omega) sample m I hmom hJ hc hmax).2
+  have h := (H.efficient_near_mle_limit sample (H.peelingBound hk (by omega) sample) m I hmom hJ hc hmax).2
   change Consistent P m.estimate t ∧ Efficient P m.estimate t I at h
   rw [show I = (SgedRegular.information p).submatrix e e from includeCoordinates_information e _] at h
   exact h

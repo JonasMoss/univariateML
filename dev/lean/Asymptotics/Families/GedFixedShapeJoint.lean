@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.GedFixedShapeTail
 public import Asymptotics.Families.SgedFixedShapeConsistency
 public import Asymptotics.Reparam.Delta
-import all Asymptotics.Families.TailShell
+import all Asymptotics.Chaining.Shell
 import all Asymptotics.Families.GedSubunitMoments
 import all Asymptotics.Families.GedCuspL2
 
@@ -207,10 +207,11 @@ theorem joint_rate_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2<p.2.2) 
     fin_cases i
     · exact location_score_memLp hp hv
     · exact rateScore_memLp hp
-  let H : ShellTailLocalLikelihood (law p) θ (jointCriterion p) (jointScore p) J :=
-    ⟨1/2,by norm_num,hball,moments.measurable_score,hLp,moments.centered,localMod p,
-      localMod_bounded hp hv hv1,localMod_vanish hp hv hv1,joint_mean_expansion hp hv hv1,hsym,hpos⟩
-  have htail : ShellTailBound sample H := joint_shell_tail hp hv hv1 sample
+  let H : PeelingLocalLikelihood (law p) θ (jointCriterion p) (jointScore p) J :=
+    ⟨1/2,by norm_num,hball,moments.measurable_score,hLp,moments.centered,
+      joint_mean_expansion hp hv hv1,hsym,hpos⟩
+  have htail : PeelingBound sample H := H.peelingBound_of_tail (k := 2) (L := localMod p)
+    (joint_shell_tail hp hv hv1 sample) two_ne_zero (localMod_vanish hp hv hv1)
   exact (H.efficient_mle_limit sample htail m I moments rfl (joint_consistent hp sample m hm) hm).2
 end Asymptotics.GedSubunit
 end

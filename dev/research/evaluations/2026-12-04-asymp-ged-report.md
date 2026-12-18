@@ -426,7 +426,8 @@ The fourth-moment direction-shell proof in `Chaining/Shell`
 requires dimension strictly less than four. SGED has dimension
 four. The new generic modules `SixthMoment`, `SixthChaining` (since merged
 into `Chaining/Moments` and `Chaining/Equicontinuity`),
-`SixthShell`, and `NormalizedShellSix` discharge this obstacle
+`SixthShell`, and `NormalizedShellSix` (since merged into `Chaining/Shell` and
+`NormalizedShellMean`) discharge this obstacle
 rather than assuming stochastic equicontinuity. The sixth-moment
 sum estimate for centered independent real variables with
 common moments $m_2,m_4,m_6$ is
@@ -439,16 +440,17 @@ nonnegative polynomials in $Y^2-m_2$. Centering costs at most
 The compact-subtype covering-exponent theorem and continuous-path
 chaining then give a sixth-moment bound for anchored shell suprema
 in dimensions $0<d<6$. The score-envelope construction
-`shell_fields_of_score_six` directly shows the rescaled shell
+`shell_fields_of_score_six` (now `shell_fields_of_score 6`) directly shows the rescaled shell
 Lipschitz constants vanish in $L^6$. Dyadic peeling includes
 the innermost radius $1/\sqrt n$, giving a remainder relative
 to $1+\|\sqrt n h\|^2$. The new near-maximizer comparison
 allocates half the quadratic-comparison tolerance to the
 objective slack; it proves the same asymptotic linear
 representation for near-maximizers as for exact ones.
-`Chaining.normalized_shell_witness_six` (in `NormalizedShellSix`) assembles the
+`Chaining.normalized_shell_witness_six` (now `normalized_shell_witness 6`) assembles the
 fields from the verified score and normalization bounds, and
-`ShellSixLocalLikelihood.efficient_near_mle_limit` uses
+`ShellSixLocalLikelihood.efficient_near_mle_limit` (now `ShellLocalLikelihood 6`
+with `PeelingLocalLikelihood.efficient_near_mle_limit`) uses
 `ScoreMoments.inverse_information_clt`. Both families use this
 stronger generic route; GED would also fit the original fourth
 moment dimension bound. `NearLocalAnyDim` (now `Local/Near.lean`) also generalizes the

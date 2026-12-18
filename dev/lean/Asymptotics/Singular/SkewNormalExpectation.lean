@@ -555,7 +555,7 @@ theorem informationEquiv_positive (v : V) (hv : v ≠ 0) :
 /-- All local hypotheses of the generic shell route are discharged for
 the actual skew-normal likelihood at normal symmetry. -/
 noncomputable def shellLikelihood :
-    ShellLocalLikelihood N0 parameter logDensity score informationEquiv := by
+    ShellLocalLikelihood 4 N0 parameter logDensity score informationEquiv := by
   classical
   let ρ := Classical.choose expected_expansion
   have hρ := (Classical.choose_spec expected_expansion).1
@@ -584,7 +584,7 @@ noncomputable def shellLikelihood :
     ((fullScore_parameter_continuous x).mono hdom).congr (fun p hp ↦ hS p (hdom hp) x)
   have hb (x : ℝ) (p : V) (hp : p ∈ Metric.closedBall truth ρ) :
       ‖S x p‖ ≤ C*(1+|x|)^6 := by rw [hS p (hdom hp)]; exact henv x p (hbox hp)
-  have fields := shell_fields_of_score (ν := N0) (θ := truth) (ρ := ρ) hρ logDensity S
+  have fields := shell_fields_of_score (ν := N0) (θ := truth) (ρ := ρ) 4 (by decide) hρ logDensity S
     logDensity_measurable hm hd hc _ (polynomial_envelope_memLp C) hb
   rw [hSt] at fields
   let L := Classical.choose fields
@@ -603,6 +603,7 @@ noncomputable def shellLikelihood :
     lp_shell := fun r hr hrρ ↦ (hL.2.2 r hr hrρ).2.1
     continuous_shell := fun r hr hrρ ↦ (hL.2.2 r hr hrρ).2.2.1
     lip_shell := fun r hr hrρ ↦ (hL.2.2 r hr hrρ).2.2.2
+    order := by decide
     mean_expansion := ?_
     symmetric := ?_
     positive := informationEquiv_positive }
@@ -627,7 +628,8 @@ theorem mle_limit_of_consistent {Ω : Type*} [MeasurableSpace Ω]
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate truth n w -
       Matrix.toEuclideanCLM (𝕜 := ℝ) (information 1)⁻¹ (normalizedScore sample score n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate truth ∧ Efficient P m.estimate truth (information 1) :=
-  shellLikelihood.efficient_mle_limit (by decide) (by decide) sample m (information 1)
+  shellLikelihood.efficient_mle_limit sample
+    (shellLikelihood.peelingBound (by decide) (by decide) sample) m (information 1)
     scoreMoments informationEquiv_operator hcons hmax
 
 end Asymptotics.Singular.SkewNormal
