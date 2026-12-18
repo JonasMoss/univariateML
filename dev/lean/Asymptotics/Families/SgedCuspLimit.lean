@@ -144,7 +144,7 @@ theorem mle_limit_shell {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hfit : MaximizesInProbability sample logDensity fullDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
-  have hcons := near_consistent (toFull hp) sample m (exact_to_near sample m hfit)
+  have hcons := near_consistent (toFull hp) sample m (LocalRoot.near_of_exact sample m hfit)
   have hmax := GedRegular.restrict_exact domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
   obtain ⟨J,hJ,⟨H⟩⟩ := shell_witness hp
   letI := probability (toFull hp)
