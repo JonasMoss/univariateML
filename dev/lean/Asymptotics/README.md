@@ -55,12 +55,13 @@ It proves the support contact rule simultaneously for all global fits.
 quadratic remainder uniformly over inward shapes, almost surely for
 large samples and with probability tending to one. [TukeyAliasPhysical](Families/TukeyAliasPhysical.lean)
 applies the expansion to the extended log likelihood at fixed endpoints.
-[TukeyAliasProfile](Families/TukeyAliasProfile.lean) gives exact selection
-under two likelihood comparisons. [TukeyAliasSpatial](Families/TukeyAliasSpatial.lean)
-bounds the spatial contribution and [TukeyAliasClearance](Families/TukeyAliasClearance.lean)
-inverts the binding score. [TukeyAliasTransfer](Families/TukeyAliasTransfer.lean)
-gives the [conditional joint law](../../research/asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-for free or held location.
+[TukeyAliasComparisons](Families/TukeyAliasComparisons.lean) compares every
+global fit with the best uniform interval. [TukeyAliasDecision](Families/TukeyAliasDecision.lean)
+proves agreement on the exact branch. [TukeyAliasProfileLaw](Families/TukeyAliasProfileLaw.lean)
+gives the [joint law](../../research/asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
+of fitted shape, gain, selection, score and sample extremes for free or
+held location. [TukeyAliasTransfer](Families/TukeyAliasTransfer.lean)
+adds the fitted endpoint and clearance laws under binding score bounds.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability from a gap outside every ball and local joint upper

@@ -260,12 +260,12 @@ both at uniform aliases with shape and scale free.
 and the spatial likelihood estimates are proved. [Global attainment and
 localization](../lean/Asymptotics/Families/TukeyAliasGlobal.lean) now
 cover shape one, including exact support contacts on the uniform branch.
-The [transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
-is conditional. The [fixed-support expansion](../research/asymptotics-coverage/two-endpoints.md#fixed-support-expansion-at-uniform-truth)
-now covers every nearby inward shape. Next combine it with the spatial
-bounds and log width cost to verify the two profile comparisons.
-This would give exact selection for both fits. Then control the
-nonbinding scores for the finer clearance limit. Track uniqueness
+The [profile theorem](../lean/Asymptotics/Families/TukeyAliasProfileLaw.lean)
+proves the joint shape, gain and exact selection law for both fits.
+[All maximizers agree on the branch](../lean/Asymptotics/Families/TukeyAliasDecision.lean)
+with probability tending to one. Next control nonbinding scores and
+apply the [clearance transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean).
+Track uniqueness
 separately from the law of a selected maximizer.
 
 For regular Tukey lambda, separate

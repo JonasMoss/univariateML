@@ -297,11 +297,11 @@ gives almost sure eventual attainment and names the chi-square laws. The
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
 establishes the two remaining exact selection laws. The
-[Lean reduction](two-endpoints.md#tukey-uniform-aliases) proves the
-joint score and gap limit. [Global localization](two-endpoints.md#global-localization-at-uniform-truth)
-covers both generating shapes and all maximizers. The [shape expansion](two-endpoints.md#fixed-support-expansion-at-uniform-truth)
-holds uniformly at fixed endpoints. The selection and
-finer clearance laws remain conditional on likelihood and score bounds. Holding the original
+[Lean profile law](two-endpoints.md#what-transfers-to-a-fit) proves exact selection
+with limiting probability one half, jointly with the shape, gain, score
+and both sample gaps. [Global localization](two-endpoints.md#global-localization-at-uniform-truth)
+covers both generating shapes and all maximizers. The finer clearance
+law remains conditional on binding score estimates. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.
 

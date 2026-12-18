@@ -13,9 +13,10 @@ lower bound binds. Near fits have the same scaled estimator law. The
 include the joint critical fits, the fractional location law with
 both scale and shape held, and the [joint fractional fits](../asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
 with gain and both extremes. At the [uniform aliases](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-Lean gives the joint score and gap law, global attainment with high
-probability and localization of every competitive fit. The estimator
-laws with shape and scale free still require likelihood and score bounds.
+Lean proves the [joint law](../asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
+of both sample gaps, score, shape, gain and exact uniform selection
+for every measurable global fit. The finer endpoint clearance law
+still requires control of the nonbinding scores.
 
 For iid observations the quantile is
 $$

@@ -620,9 +620,26 @@ without a separate estimate of the cubic term.
 ### What transfers to a fit
 
 Write $v=\sqrt n(1-\hat\lambda)$ and $d=2(L_{\max}-L_H)$, where $L_H$
-is the best uniform log likelihood. [Alias.selection](../../lean/Asymptotics/Families/TukeyAliasProfile.lean)
-gives $P(v=0)\to1/2$ provided that, with probability tending to one,
-for a deterministic error $e_n\to0$,
+is the best uniform log likelihood. With scale and shape free,
+[Alias.global_profile](../../lean/Asymptotics/Families/TukeyAliasProfileLaw.lean)
+gives a measurable rule returning a global maximum with probability
+tending to one. Every such rule satisfies
+$$
+ (n\min_i Y_i,n\min_i(2-Y_i),Z_n,v,d,1_{\{\hat\lambda=1\}})
+ \Rightarrow (E_L,E_R,Z,Z_+/I,Z_+^2/I,1_{\{Z\le0\}}).
+$$
+This covers both generating shapes and both free and held location.
+The limit of twice the gain over the best uniform interval has equal
+weights on zero and $\chi^2_1$. Lean gives the Gaussian representation.
+[Alias.all_decide](../../lean/Asymptotics/Families/TukeyAliasDecision.lean)
+shows that with probability tending to one there is a global fit and
+**every** maximizer selects shape one exactly when $Z_n\le0$.
+In particular, the exact selection probability tends to $1/2$.
+Weak convergence of the shape alone would leave that mass undetermined.
+
+[Alias.comparisons](../../lean/Asymptotics/Families/TukeyAliasComparisons.lean)
+proves the following bounds simultaneously at every maximizer with
+probability tending to one for a deterministic error $e_n\to0$,
 $$
  v\ge0,\qquad \max(0,(Z_n)_+^2/I-e_n)\le d
  \le 2(Z_n+e_n)v-(I-e_n)v^2 .
@@ -630,6 +647,14 @@ $$
 The upper error vanishes at $v=0$. This forces exact equality when
 $Z_n$ is negative away from zero. An additive error alone would allow
 arbitrarily small positive departures.
+[Alias.all_optimal](../../lean/Asymptotics/Families/TukeyAliasOptimum.lean)
+shows that the shape and gain errors relative to the quadratic optimizer
+and height vanish in probability uniformly over the maximizing set.
+[Alias.twiceGain_measurable](../../lean/Asymptotics/Families/TukeyAliasStatistic.lean)
+uses the sample half-range for the free uniform radius and the largest
+absolute deviation from the known center for the held radius.
+
+### Conditional clearance limit
 
 For an endpoint group $J$ let $k=|J|$. Free location gives two groups
 of size one. Held location gives one group of size two, with the smaller
@@ -671,19 +696,64 @@ The reverse bound uses $D(1+D/\delta)$ in place of $D$ if all moved
 points have margin at least $\delta>0$. It follows by reflection and
 integration of $xg'(x)\le2(1-\lambda)/\lambda$.
 
-This suggests a shorter lower trial for the written argument. Take
-$p=3/4$, $1-\lambda=O_P(n^{-1/2})$, $D=O_P(n^{-1})$ and give every
-group clearance $n^{-5/4}$. The standardized margin is then bounded
-below by a constant times $n^{-5/4}$ near the true radius. The width
-cost is $O(n^{-1/4})$ and the reverse bound is $O_P(n^{-1/16})$.
-This choice of trial needs no count of observations in a shrinking layer.
+### Paying for motion with the change in width
 
-**Remaining Lean work.** Compare each fit with the best uniform interval.
-Combine the proved fixed-support expansion and spatial bounds with the
-change in log width to verify the two profile inequalities. Control the
-sum of scores after removing the binding contacts
-to prove the derivative condition. Eventual uniqueness in probability
-is a separate conclusion of the written proof. Both rows remain written.
+Work in true halfwidth units with the true center at zero. Let $(c,h)$
+be the center and radius of the shortest admissible interval and $(m,r)$
+those of a candidate. [Alias.Hull](../../lean/Asymptotics/Families/TukeyAliasHull.lean)
+gives $h+|m-c|\le r$ for **every** enclosing candidate. For free location
+the smallest interval joins the sample extremes. For held location the
+intervals are concentric. Comparing with the truth gives $h+|c|\le1$.
+
+Truncate the scaled sample gaps, $M_{3/4}/n$ and the quadratic peak at
+a common $K\ge1$. Write $t=r-h$. Then $1-h\le K/n$ and the standardized
+displacement is bounded by $4(t+K/n)$. The [likelihood identity](../../lean/Asymptotics/Families/TukeyAliasContrast.lean)
+subtracts $n\log(r/h)$ from the gain on the moved sample. For
+$1/2\le h\le r\le2$ this cost lies between $nt/2$ and $2nt$.
+[Alias.spatial_cost](../../lean/Asymptotics/Families/TukeyAliasCost.lean)
+bounds the spatial error in the required direction by $a(v+v^2+nt)$
+for any fixed small $a>0$ once the neighborhood is sufficiently small.
+Indeed with $y=t+K/n$, the factor $y^{3/4}=y^{1/4}\sqrt y$ supplies the
+small constant, and $v\sqrt{ny}\le K(v+v^2+nt)$. The width cost absorbs
+the $ant$ term.
+
+For the [lower comparison](../../lean/Asymptotics/Families/TukeyAliasBounds.lean),
+use $v=(Z_n)_+/I$ and enlarge the best uniform radius by $a/n$.
+The width cost is at most $2a$ and the standardized margin is at least
+$a/(2n)$. Thus the reverse spatial bound still has effective displacement
+at most a constant times $y$ for fixed $a,K$. The comparison error can
+be taken as $2a(2K^2+K+4)$. First choose $K$ by tightness, then $a$
+by the desired accuracy, then the neighborhood and sample size.
+[Alias.prepare](../../lean/Asymptotics/Families/TukeyAliasSample.lean)
+controls the shared moment and expansion. [ProfileData.compare](../../lean/Asymptotics/Families/TukeyAliasWinner.lean)
+uses global optimality to compare with both trial intervals.
+The trial clearance serves only to bound the likelihood. The written
+proof predicts $n^{-3/2}$ clearance for the actual maximizer.
+
+**Remaining Lean work.** Control the sum of scores after removing the
+binding contacts and derive the derivative condition for the actual
+fits. The two rows remain written pending the full joint endpoint law.
+Eventual uniqueness in probability is a separate written conclusion.
+
+### Lean targets for the profile law
+
+The following [cloud build](../../lean/README.md#cloud-setup) checks
+the profile comparisons and the exact decision and likelihood limits.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.TukeyAliasBounds \
+  Asymptotics.Families.TukeyAliasComparisons \
+  Asymptotics.Families.TukeyAliasContrast \
+  Asymptotics.Families.TukeyAliasCost \
+  Asymptotics.Families.TukeyAliasDecision \
+  Asymptotics.Families.TukeyAliasHull \
+  Asymptotics.Families.TukeyAliasOptimum \
+  Asymptotics.Families.TukeyAliasProfileLaw \
+  Asymptotics.Families.TukeyAliasSample \
+  Asymptotics.Families.TukeyAliasStatistic \
+  Asymptotics.Families.TukeyAliasWinner
+```
 
 ### Lean targets for global localization
 
