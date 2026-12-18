@@ -2,14 +2,16 @@
 
 18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 817 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 25 have written evidence.
+Of 842 global law rows, 821 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 21 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
 The [two-endpoint results](two-endpoints.md) include the fractional
-Tukey location estimator and the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws). The two-fractional beta theorem
+Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws)
+and the [four joint fractional fits](two-endpoints.md#fractional-tukey-global-laws).
+The two-fractional beta theorem
 covers a subset of a row that also includes mixed exponents.
 
 **All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
@@ -46,7 +48,6 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `fractional` | 4 | Tukey with shape strictly between one half and one. Transfer the [physical likelihood limit](two-endpoints.md#fractional-tukey-likelihood-limits) to the maximizer using [global selection](two-endpoints.md#joint-concavity-and-global-uniqueness). |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |

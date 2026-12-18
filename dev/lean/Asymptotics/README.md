@@ -34,6 +34,9 @@ fixed-shape correction and [TukeyFractionalPoleSum](Families/TukeyFractionalPole
 controls its Taylor error. [TukeyFractionalPhysical](Families/TukeyFractionalPhysical.lean)
 gives the joint law of the actual ratios at finite lists of tests,
 including the exact held-scale constraint.
+[TukeyFractionalLaw](Families/TukeyFractionalLaw.lean) gives the global
+fit, twice the gain and the two sample minima jointly on every slice
+with shape or scale free at these fractional truths.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint

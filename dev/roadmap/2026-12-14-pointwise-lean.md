@@ -23,9 +23,9 @@ also give two previously written GB2 rows. All 122 remaining local labels
 refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
-**Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 817 now point directly to
-Lean-labelled evidence and 25 have written evidence. The original direct rows retain
+**Current audit, 18 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
+all have direct evidence. Of 842 law rows, 821 now point directly to
+Lean-labelled evidence and 21 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
@@ -245,9 +245,13 @@ counts retain exact infeasibility. Relative clearance controls the
 physical shape gain near fixed tests. The [fixed-shape remainder](../research/asymptotics-coverage/two-endpoints.md#fixed-shape-remainder)
 now gives the physical likelihood ratio limit for finite lists of
 fixed endpoint shifts and convergent shape coordinates. This includes
-the exact held-scale plane. Next apply the finite-test maximizer theorem.
+the exact held-scale plane. The [global fractional laws](../research/asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
+use finite tests to obtain the estimates, twice the gain and both
+sample extremes jointly.
 
-The 25 written laws include seven Tukey rows.
+The 21 written laws include three Tukey rows. Two concern uniform aliases
+with shape and scale free. The third concerns location alone above shape
+one, with competing endpoint contacts and a transition at three halves.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

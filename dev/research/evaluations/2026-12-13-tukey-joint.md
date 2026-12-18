@@ -4,11 +4,10 @@ Written proof, 13 December 2026. We give seven global estimator laws
 for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md)
 at $1/2\le\lambda_0<1$. The [critical global theorem](../../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
 covers all three critical rows and the additional shape-only corollary.
-The four fractional estimator rows remain written. Lean proves
-[joint convergence of the physical likelihood ratios](../asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
-for finite lists in the inverse affine chart, including held scale and the
-[fixed-shape remainder](../asymptotics-coverage/two-endpoints.md#fixed-shape-remainder).
-The maximizer transfer remains open.
+The [fractional global theorem](../../lean/Asymptotics/Families/TukeyFractionalLaw.lean)
+covers all four fractional rows, including the two extremes and
+twice the optimized log gain. The [proof map](../asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
+connects the inverse affine chart to the coordinates below.
 [Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 the critical likelihood expansion, the shape increment with clearance
 and uniform negativity of the shape curvature. The
@@ -21,10 +20,10 @@ the shape is then estimated.
 
 | Held at truth | $\lambda_0=1/2$ | $1/2<\lambda_0<1$ | Endpoint constraint | Additional free shape coordinate |
 |---|---|---|---|---|
-| none | Lean | written | none | yes |
-| $\mu$ | Lean | written | equal displacements | yes |
-| $\sigma$ | Lean | written | none | no |
-| $\lambda$ | [earlier Lean result](../../lean/Asymptotics/Families/TukeyCriticalPair.lean) | written | none | no |
+| none | Lean | Lean | none | yes |
+| $\mu$ | Lean | Lean | equal displacements | yes |
+| $\sigma$ | Lean | Lean | none | no |
+| $\lambda$ | [earlier Lean result](../../lean/Asymptotics/Families/TukeyCriticalPair.lean) | Lean | none | no |
 
 These are pointwise assertions for fixed true parameters. Other hold
 patterns, including [location only](2026-12-13-tukey-fractional.md),

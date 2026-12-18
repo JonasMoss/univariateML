@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **817** now point directly
-to Lean-labelled evidence and **25** have written evidence. The
-[remaining proof routes](written.md) group those 25 rows by shared mathematics. See the
+Among the 842 law rows, **821** now point directly
+to Lean-labelled evidence and **21** have written evidence. The
+[remaining proof routes](written.md) group those 21 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 902 |
+| lean | 906 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 25 |
+| written | 21 |
 | written-local | 34 |
 | none | 0 |
 
@@ -250,7 +250,9 @@ shape one and every fitting mask. The [critical global laws](two-endpoints.md#cr
 now cover every shape-free fit at one half, including the likelihood gain.
 For shapes in $(1/2,1)$, [finite lists of physical likelihood ratios](two-endpoints.md#fractional-tukey-likelihood-limits)
 converge to two compensated Poisson factors times a Gaussian factor.
-Four joint estimator limits remain written.
+The [fractional global theorem](two-endpoints.md#fractional-tukey-global-laws)
+transfers these ratios to the four joint fits, optimized gains and
+the closest observations to both true endpoints.
 
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)

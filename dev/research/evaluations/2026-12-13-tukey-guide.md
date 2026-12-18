@@ -10,8 +10,9 @@ cover all compatible regular truths below one half. They give the joint
 limit of the exact fit and likelihood gain, including selection when the
 lower bound binds. Near fits have the same scaled estimator law. The
 [two-endpoint Lean results](../asymptotics-coverage/two-endpoints.md)
-include the held-shape critical fit with gain and the fractional
-location law with both scale and shape held.
+include the joint critical fits, the fractional location law with
+both scale and shape held, and the [joint fractional fits](../asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
+with gain and both extremes.
 
 For iid observations the quantile is
 $$

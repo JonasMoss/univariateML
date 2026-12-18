@@ -1598,6 +1598,13 @@ public import Asymptotics.Families.TukeyFractionalWindows
 public import Asymptotics.Families.TukeyFractionalFixed
 public import Asymptotics.Families.TukeyFractionalPhysical
 public import Asymptotics.Families.TukeyFractionalPoleSum
+public import Asymptotics.Families.TukeyFractionalChart
+public import Asymptotics.Families.TukeyFractionalExtremes
+public import Asymptotics.Families.TukeyFractionalFit
+public import Asymptotics.Families.TukeyFractionalLaw
+public import Asymptotics.Families.TukeyFractionalPeak
+public import Asymptotics.Families.TukeyFractionalProbes
+public import Asymptotics.Families.TukeyFractionalReport
 public import Asymptotics.Families.TukeyJointBelowOne
 public import Asymptotics.Families.TukeyJointChart
 public import Asymptotics.Families.TukeyJointConcavity

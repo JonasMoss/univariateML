@@ -385,10 +385,64 @@ the Gaussian factor is one and both Poisson factors remain. This is
 the likelihood on a different plane from holding shape, even though
 the two limits agree.
 
-## Next proofs for Tukey
+## Fractional Tukey global laws
 
-Apply the finite-test maximizer theorem to these likelihood ratios
-and [global selection](#joint-concavity-and-global-uniqueness). Recover
-the four written fractional estimator laws and optimized gains in
-the original parameters. The contact and alias problems above shape
-one have separate limit geometry.
+**All four joint fits have a Lean estimator law for $1/2<s<1$.**
+The [global theorem](../../lean/Asymptotics/Families/TukeyFractionalLaw.lean)
+applies at every true location and positive scale. It supplies a measurable
+sequence attaining the global maximum with probability tending to one.
+Every such choice has the same pointwise limit. The theorem also covers
+the scale-only and shape-only fits. Location alone uses the
+[opposite-displacement result](#what-is-proved-for-actual-fits).
+
+Let $F_L,F_R$ be the independent Poisson log contrasts above, with
+$W\sim N(0,J)$ independent of both. For separate endpoints take
+$Z_j=\arg\max F_j$. For pooled endpoints set both $Z_j$ to the
+maximizer of $F_L+F_R$. Write $C=(Z_R-Z_L)/2$, $D=(Z_L+Z_R)/2$ and
+$b_0=\sigma_0/s$. The [reported coordinates](../../lean/Asymptotics/Families/TukeyFractionalReport.lean)
+include the normalized location and radius errors at rate $r_n=n^s$,
+with limits $C$ and $D$. The two normalized outward endpoint errors
+then have limits $Z_L,Z_R$.
+
+| Held | Endpoints | Additional joint limits |
+|---|---|---|
+| None | Separate | $\sqrt n(\hat\lambda-s)$ and $\sqrt n(\hat\sigma-\sigma_0)/b_0$ both tend in law to the same $W/J$ |
+| Location | Pooled | Same Gaussian coordinate, with $C=0$ |
+| Shape | Separate | $r_n(\hat\sigma-\sigma_0)/b_0\Rightarrow sD$ |
+| Scale | Separate | $r_n(\hat\lambda-s)\Rightarrow-sD$ |
+
+In every case $r_n(\hat\sigma/b_0-\hat\lambda)\Rightarrow sD$.
+Twice the optimized log gain tends to
+$$
+  2F_L(Z_L)+2F_R(Z_R)+
+  \mathbf1_{\{\text{scale and shape free}\}} W^2/J .
+$$
+The two scaled minimum distances to the true endpoints converge
+jointly with all of these quantities to the first points of the
+**same** two processes. This dependence matters when comparing a
+fitted endpoint to the nearest observation.
+
+### How the maximizer transfer works
+
+1. The [fitting plane and limit peak](../../lean/Asymptotics/Families/TukeyFractionalPeak.lean)
+   impose $u=v$ for held location and $z=0$ when either scale or shape
+   is held. The [sample chart](../../lean/Asymptotics/Families/TukeyFractionalChart.lean)
+   imposes $t=sa$ exactly for held scale. The limit domain is open
+   relative to the plane, with a unique interior maximum almost surely.
+2. [Global selection](#joint-concavity-and-global-uniqueness) puts the
+   maximizing fit inside a concave window with high probability.
+   At a feasible limit test a positive limiting ratio forces eventual
+   feasibility along every converging sequence of tests. The [fit proof](../../lean/Asymptotics/Families/TukeyFractionalFit.lean)
+   applies the [random-domain theorem](../../lean/Asymptotics/Convex/RandomDomain.lean)
+   to recover the maximum and its height. This derives localization at
+   the two rates without a prior tightness assumption on the rescaled fit.
+3. [Interleave the likelihood tests](../../lean/Asymptotics/Families/TukeyFractionalProbes.lean)
+   with support indicators at rational inward distances. Each such
+   indicator records whether the scaled minimum exceeds the threshold.
+   [Rational bracketing](../../lean/Asymptotics/Families/TukeyFractionalExtremes.lean)
+   recovers both extreme observations. The [finite-test theorem](../../lean/Asymptotics/Basic/FiniteTests.lean)
+   gives the joint law from these sequential implications.
+
+The remaining written Tukey rows concern the two uniform aliases with
+free scale and shape, and the competition between contacts for location
+alone above shape one.
