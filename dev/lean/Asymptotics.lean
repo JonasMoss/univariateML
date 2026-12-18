@@ -35,6 +35,7 @@ public import Asymptotics.Basic.IIDMixingSum
 public import Asymptotics.Basic.PathwiseTransfer
 public import Asymptotics.Basic.SmoothingSelector
 public import Asymptotics.Basic.Empirical
+public import Asymptotics.Basic.Decorrelation
 public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Basic.ClosedWindow
 public import Asymptotics.Basic.InverseInformationLaw
@@ -1793,6 +1794,17 @@ public import Asymptotics.Families.SupportQuadraticSelection
 public import Asymptotics.Families.SupportRegularQuadratic
 public import Asymptotics.Families.RateupGlobalMLE
 public import Asymptotics.Families.RateupGlobalWindows
+public import Asymptotics.Families.GB2CubicKernel
+public import Asymptotics.Families.GB2CubicCovariance
+public import Asymptotics.Families.GB2CubicContrast
+public import Asymptotics.Families.GB2CubicWindow
+public import Asymptotics.Families.GB2CubicProcess
+public import Asymptotics.Families.GB2CubicLikelihood
+public import Asymptotics.Families.GB2CubicUnique
+public import Asymptotics.Families.GB2CubicFit
+public import Asymptotics.Families.GB2CubicZoom
+public import Asymptotics.Families.GB2CubicPositive
+public import Asymptotics.Families.GB2CubicScore
 public import Asymptotics.Families.RateupJointContrast
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupMarkedArgmax

@@ -56,7 +56,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
+| `gaussian-process` | 4 | [GB2 and Feller–Pareto at double Pareto truth](#gb2-and-fellerpareto-at-double-pareto-truth) need localization and a moving join and rates. Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -609,6 +609,18 @@ in the ordinary model has probability tending to one. Lean allows
 ties and gives the first-order joint law for each mask. See the
 [written analysis](../evaluations/2026-12-13-nig-cauchy.md) for the
 next-order difference between the two regular fits.
+
+### GB2 and Feller–Pareto at double Pareto truth
+
+The [compact width experiment](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-double-pareto-width-experiment)
+holds the join and both rates at truth. Lean gives the continuous
+Gaussian process with cubic drift and the joint limit of the maximizing
+width and gain on each fixed rescaled interval starting at zero.
+[Positive gains](../../lean/Asymptotics/Families/GB2CubicPositive.lean)
+occur arbitrarily close to zero almost surely in the limit. The limiting
+path is [independent of each scalar score projection](../../lean/Asymptotics/Families/GB2CubicScore.lean).
+Both global rows still need localization and the joint expansion with
+the fitted join and tail rates.
 
 ### GB2 and Feller–Pareto at Pareto or power truth
 

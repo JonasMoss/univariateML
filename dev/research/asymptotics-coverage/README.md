@@ -361,8 +361,11 @@ The [conditional physical laws](../evaluations/2026-12-13-gb2-edges.md#condition
 recover all four parameters, with the shapes exchanged at power truth.
 On finite selection the estimator maximizes the likelihood on the original
 sample over every positive tuple.
-At double Pareto truth the reciprocal power has a
-cube-root rate and a Gaussian process determines its limit.
+
+At double Pareto truth the reciprocal power has a cube-root rate.
+Lean gives the [Gaussian process and maximizing width](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-double-pareto-width-experiment)
+on compact rescaled intervals with the join and tail rates fixed.
+The two global laws with those parameters fitted remain written.
 
 ## Normal inverse Gaussian
 
