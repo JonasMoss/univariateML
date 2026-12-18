@@ -6,7 +6,8 @@
 [Global map](../research/asymptotics-coverage/README.md) · [Common pointwise proofs](../research/asymptotics-coverage/pointwise-tools.md) ·
 [Lean routes](../lean/Asymptotics/README.md)
 
-**Status.** Proposal, not scheduled. No Lean or inventory file changed.
+**Status.** Three cleanup waves merged on 18 December 2026 (see
+[Progress](#progress)). The rest of the plan is open.
 Line counts marked *estimate* come from read-only sweeps of the tree
 and are rough. Items marked *checked* were confirmed directly with
 `diff`, `grep` or the import graph.
@@ -140,7 +141,8 @@ a different remainder provider:
 
 `Chaining.relative_quadratic_comparison` (error $\varepsilon(\lVert a\rVert+\lVert a\rVert^2)$)
 and `shell_quadratic_comparison` (error $\varepsilon(1+\lVert a\rVert^2)$)
-are a literal pair. *Checked.*
+are a literal pair. *Checked.* Both are now replaced by
+`LocalLaw.comparison` in [Local/Law](../lean/Asymptotics/Local/Law.lean).
 
 ## 3. Duplication and misplacement
 
@@ -214,6 +216,72 @@ Step 5 carries most of the savings and the observation useful for the
 [paper](2026-11-02-ml-difficulties-paper.md). A general argmax theorem for
 point processes is hard to formalize. Stating the experiment one regime
 at a time is the cheaper route.
+
+## Progress
+
+Three waves of parallel jobs, each merged and built as one integration
+pass. The full `lake build Asymptotics` passes after each wave. Net Lean
+lines removed: about 9.4k in waves 1 and 2 (`f79eca93` to `def5b207`) and
+3.7k in wave 3 (`def5b207` to `76eb5e8f`). The Tukey proofs that merged in
+between are not counted.
+
+* **Waves 1 and 2.** Chaining moment orders unified in `Chaining/Shell` and
+  `Chaining/Moments`; `FiniteNear` and `NearLocalAnyDim` merged into
+  `Local/Near`; the PowerBeta window lemmas deleted in favour of
+  `Edge/General`; Pareto scale and shape clones made instances of
+  `ParetoJointGlobal`; the Twopiece held and moving masks share
+  `Twopiece2UniformPeel`; regular glue goes through
+  `ScoreMoments.of_projections` and `Held/ProjectionCLT.op_inv_*`.
+* **Wave 3.**
+  * `Local/Law` holds one local-law theorem; the C1, peeling, shell,
+    relative-score and moving-support routes are short instances.
+  * `Face.ExactSelection.region_probability` is the one exact-selection
+    theorem, and `Face.cone_law` is the cone local law; four `Face/Bound*`
+    modules are gone.
+  * `Argmax/Window` is the one argmax continuous mapping theorem;
+    `Basic/CompactWinner` and `RateupCriticalLinearization` are gone.
+  * One mixed-tail joint law and one rare-window limit
+    (`RareWindowMixed.rare_window_mixed_limit`); `Edge/Joint` no longer
+    imports an Endpoint module.
+  * `Edge/Arrivals` is the canonical arrivals module.
+  * Pareto threshold-only consistency and uniqueness, the GenBeta fits and
+    the Sged kernel are instances of shared statements.
+
+The γ = 2 question in section 2 is settled: the edge and cusp critical
+cases already share `bounded_row_scalar_clt`, so a common Lindeberg
+theorem removes nothing. Only the window bound
+$\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
+
+**Open follow-ups.** Each was found in a file outside the job that found it.
+
+* `LocalRoot.near_of_exact` belongs in `Local/Near`, replacing about 15
+  inline copies (`Chaining/Shell`, `TwoPieceStudent*`, `SkewStudentLimit`,
+  `Huber*`, `EMGRegular`, `SlashLimit`).
+* `Basic/RelativeArgmax.tendsto_of_relative_growth`,
+  `Local/ScoreLimit.score_bound_limit` and `OneBound` should be instances
+  of `Face.cone_law` or `LocalLaw.near_mle_limit_on`.
+* `Families/SupportMixed`, `HalfFaceMixed` and `PowerLayerMixedTransform`
+  still carry copies of the mixed-tail law and of `Threshold.scoreChar`;
+  `Threshold/JumpJoint.jump_score_joint` keeps its own proof until
+  `RareWindowMixed` moves below it.
+* The PowerBeta cut-error chain in `GPDJointLimit` is a $c=1$ copy of
+  `Edge.Window.cutError_bound`.
+* Arrival and winner copies remain in `Twopiece4GedPathLaw`,
+  `LeftGammaJointRace`, `SgedScalar`, `EdgePrefix`, `BhattRace`,
+  `LeftLayerRaceScoreBound`, and the winner blocks of `SkewTHalfUnique`,
+  `LeftEMGEdgeWinner`, `BhattSelector` and `GedWinner`.
+* Near-clone pairs: `LstCauchyFace`/`StdT2Face`,
+  `GammaFaceLimit`/`PrenticeNormalFace`, `RateupGedJoint`/`RateupSgedJoint`,
+  `RateupSnHeldMagnitude`/`RateupSnSigned`, `HalfWindowPayload` against
+  `Argmax.marked_winner`.
+* `Twopiece2HeldUniformLimit` and `Twopiece2MovingUniformLimit` have
+  different deterministic cores; the remaining Pareto threshold and joint
+  pairs need a joint stack generic over the nuisance.
+* About 27 Families files still import `GPDJointLimit` or
+  `PowerBetaGaussian` in bulk. `Families/MovingSupportSlack` is an
+  import-only stub.
+* Steps 1 and 5 are not started: moving generic files out of `Families/`
+  and the `EndpointNuisanceModel`.
 
 ## Trigger to revisit
 
