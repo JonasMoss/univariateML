@@ -605,6 +605,14 @@ public import Asymptotics.Families.GB2EdgeConsistency
 public import Asymptotics.Families.GB2EdgeEscapes
 public import Asymptotics.Families.GB2EdgeGlobal
 public import Asymptotics.Families.GB2EdgeTruth
+public import Asymptotics.Families.GB2EdgeKernel
+public import Asymptotics.Families.GB2EdgeChart
+public import Asymptotics.Families.GB2EdgeBoxes
+public import Asymptotics.Families.GB2EdgeSelector
+public import Asymptotics.Families.GB2EdgeAttainment
+public import Asymptotics.Families.GB2EdgeSelected
+public import Asymptotics.Families.GB2EdgeFaces
+public import Asymptotics.Families.GB2EdgeTransfer
 public import Asymptotics.Families.LeftGB2DoubleParetoDrift
 public import Asymptotics.Families.LeftGB2DoubleParetoExperiment
 public import Asymptotics.Families.LeftGB2KinkLimit

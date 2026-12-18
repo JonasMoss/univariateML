@@ -153,7 +153,8 @@ private theorem start_meas (n : ℕ) : Measurable (startValue (n := n)) := by
   unfold startValue
   split_ifs <;> fun_prop
 
-theorem truth_law (hm : ∀ n, Measurable (f n)) (hf : GlobalFit s f) :
+theorem truth_law_of_exact (hm : ∀ n, Measurable (f n))
+    (hf : ∀ᵐ x ∂stdExpSpace, ExactFit (fun n ↦ f n ∘ row n) x) :
     TendstoInDistribution (fun n ω ↦ truthLR (OrderedArrivals.ordered s n ω)
       (f n (OrderedArrivals.ordered s n ω))) atTop
       (fun z : Path × ℝ ↦ 2 * ((winner z.1).2.2.2.1 + z.1 0) + z.2^2)
@@ -173,7 +174,7 @@ theorem truth_law (hm : ∀ n, Measurable (f n)) (hf : GlobalFit s f) :
     unfold centeredMean
     fun_prop
   have ht : ∀ᵐ x ∂stdExpSpace, Tendsto (fun n ↦ inputs f n x) atTop (𝓝 (Y x)) := by
-    filter_upwards [arrival_ae,ae_unique,exact_ae s f hf] with x ha hu hc
+    filter_upwards [arrival_ae,ae_unique,hf] with x ha hu hc
     obtain ⟨q,hq,hw⟩ := winner_spec x ha
     have hg := hc.converges ha hu hq
     rw [← hw] at hg
@@ -202,6 +203,13 @@ theorem truth_law (hm : ∀ n, Measurable (f n)) (hf : GlobalFit s f) :
       simp [total,Y]
   exact ⟨fun n ↦ (hd n).aemeasurable_fst, hc.aemeasurable_limit,
     hc.tendsto.congr fun n ↦ Subtype.ext (hd n).map_eq.symm⟩
+
+theorem truth_law (hm : ∀ n, Measurable (f n)) (hf : GlobalFit s f) :
+    TendstoInDistribution (fun n ω ↦ truthLR (OrderedArrivals.ordered s n ω)
+      (f n (OrderedArrivals.ordered s n ω))) atTop
+      (fun z : Path × ℝ ↦ 2 * ((winner z.1).2.2.2.1 + z.1 0) + z.2^2)
+      (fun _ ↦ P) (stdExpSpace.prod (gaussianReal 0 1)) :=
+  truth_law_of_exact s f hm (exact_ae s f hf)
 
 end
 end Asymptotics.GB2Edge

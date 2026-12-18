@@ -112,19 +112,32 @@ def GlobalFit : Prop :=
   ∀ᶠ n in atTop, ∀ hn : 0 < n, ∀ᵐ y ∂P.map (OrderedArrivals.ordered s n),
     GlobalReport hn y (f n y)
 
-theorem exact_ae (hf : GlobalFit s f) :
+/-- The finite comparisons need only hold on sample sets eventually
+visited by almost every spacing path. -/
+theorem exact_ae_on (G : ∀ n : ℕ, Set (Fin n → ℝ))
+    (hg : ∀ᵐ x ∂stdExpSpace, ∀ᶠ n in atTop, row n x ∈ G n)
+    (hf : ∀ᶠ n in atTop, ∀ hn : 0 < n, ∀ᵐ y ∂P.map (OrderedArrivals.ordered s n),
+      y ∈ G n → GlobalReport hn y (f n y)) :
     ∀ᵐ x ∂stdExpSpace, ExactFit (fun n ↦ f n ∘ row n) x := by
   obtain ⟨m,hm⟩ := eventually_atTop.mp hf
   have he (n : ℕ) : ∀ᵐ x ∂stdExpSpace, m ≤ n → ∀ hn : 0 < n,
-      GlobalReport hn (row n x) (f n (row n x)) := by
+      row n x ∈ G n → GlobalReport hn (row n x) (f n (row n x)) := by
     by_cases h : m ≤ n ∧ 0 < n
     · have hh := hm n h.1 h.2
       rw [(ordered_law s n).map_eq] at hh
       filter_upwards [ae_of_ae_map (row_measurable n).aemeasurable hh] with x hx
       exact fun _ _ ↦ hx
     exact ae_of_all _ fun _ hn hn' ↦ False.elim (h ⟨hn,hn'⟩)
-  filter_upwards [arrival_ae,ae_all_iff.mpr he] with x h hx
-  exact global_exact h (eventually_atTop.mpr ⟨m,hx⟩)
+  filter_upwards [arrival_ae,ae_all_iff.mpr he,hg] with x h hx hv
+  apply global_exact h
+  filter_upwards [eventually_ge_atTop m,hv] with n hn ha hn'
+  exact hx n hn hn' ha
+
+theorem exact_ae (hf : GlobalFit s f) :
+    ∀ᵐ x ∂stdExpSpace, ExactFit (fun n ↦ f n ∘ row n) x :=
+  exact_ae_on s f (fun _ ↦ Set.univ)
+    (ae_of_all _ fun _ ↦ Eventually.of_forall fun _ ↦ trivial)
+    (hf.mono fun _ hn hn' ↦ (hn hn').mono fun _ he _ ↦ he)
 
 theorem global_joint (hm : ∀ n, Measurable (f n)) (hf : GlobalFit s f) :
     TendstoInDistribution (fun n ω ↦ (standardize n (f n (OrderedArrivals.ordered s n ω)),

@@ -352,10 +352,12 @@ give the joint likelihood gain, rate, minimum, widths, contact and hard
 decision. The limiting winner is almost surely unique and the hard
 selection probability lies in $(0,1-e^{-4}]$. These four rows now
 have [exact selection laws](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean)
-for both widths. The [global comparison proof](../evaluations/2026-12-13-gb2-edges.md#global-comparisons-on-the-sorted-sample)
-derives consistency and the gain over fully specified truth from finite
-sample assumptions. Attainment, measurable selection and positivity of
-finite GB2 selection still need Lean proofs.
+for both widths. The [attainment proof](../evaluations/2026-12-13-gb2-edges.md#attainment-and-selection-in-lean)
+constructs a measurable estimator on the standardized log scale. It
+attains the global maximum with probability tending to one. The chance
+of global chart winners on different faces tends to zero. Positivity
+of finite GB2 selection and conditional recovery of the original
+parameters remain written.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
