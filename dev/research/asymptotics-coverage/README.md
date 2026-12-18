@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **827** now point directly
-to Lean-labelled evidence and **15** have written evidence. The
-[remaining proof routes](written.md) group those 15 rows by shared mathematics. See the
+Among the 842 law rows, **829** now point directly
+to Lean-labelled evidence and **13** have written evidence. The
+[remaining proof routes](written.md) group those 13 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 912 |
+| lean | 914 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 15 |
+| written | 13 |
 | written-local | 34 |
 | none | 0 |
 
@@ -158,13 +158,16 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 |---|---:|
 | support-change | 471 |
 | regular | 397 |
-| face-finite-information | 66 |
-| singular | 54 |
+| face-finite-information | 68 |
+| singular | 52 |
 | lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
 | lattice-face | 6 |
 | incompatible | 2 |
 
+The two GB2 and Feller–Pareto lognormal rows use the finite-information
+face in signed skew and nonnegative height. The four scores in this
+chart are linearly independent after the adjustment for location and scale.
 Rank qualifications are grouped as singular. This includes both Huber
 limits, where the shape perturbation has no fixed nonzero score. The
 skew-t row at skew-normal truth is classified at nonzero slant. Its
@@ -340,7 +343,11 @@ For all-free GB2 and Feller–Pareto with only the minimum held, the
 [log gamma representation](../evaluations/2026-12-13-gb2-consistency.md)
 gives a common compact shape space. The [lognormal proof](../evaluations/2026-12-13-gb2-normal.md)
 and [one-sided and double Pareto proofs](../evaluations/2026-12-13-gb2-edges.md)
-cover eight rows. At double Pareto truth the reciprocal power has a
+cover eight rows. At lognormal truth the [global Lean theorem](written.md#gb2-and-fellerpareto-at-lognormal-truth)
+gives limiting selection probabilities of $1/2$ for a finite fit, $1/4$ for
+each gamma orientation and zero for the lognormal. It uses a general
+[separation theorem for log-concave fits](pointwise-tools.md#uniform-separation-for-log-concave-fits).
+At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
 ## Normal inverse Gaussian

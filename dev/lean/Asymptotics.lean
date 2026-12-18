@@ -929,6 +929,12 @@ public import Asymptotics.Families.SupportEmpiricalIntervals
 public import Asymptotics.Families.SupportIntervalUniform
 public import Asymptotics.Families.SupportLogConcaveExclusion
 public import Asymptotics.Families.SupportLogConcavePeak
+public import Asymptotics.Families.LogConcavePeak
+public import Asymptotics.Families.LogConcavePointwise
+public import Asymptotics.Families.LogConcaveSample
+public import Asymptotics.Families.LogConcaveEmpirical
+public import Asymptotics.Families.LogConcavePopulation
+public import Asymptotics.Families.LogConcaveSeparation
 public import Asymptotics.Families.SupportLogConvexSeparation
 public import Asymptotics.Families.Disc2BBinomCellLAN
 public import Asymptotics.Families.Disc2BBinomInfo
@@ -1356,6 +1362,13 @@ public import Asymptotics.Families.GB2NormalComparison
 public import Asymptotics.Families.GB2NormalLocalLaw
 public import Asymptotics.Families.GB2NormalContinuous
 public import Asymptotics.Families.GB2NormalAttainment
+public import Asymptotics.Families.GB2NormalNormalization
+public import Asymptotics.Families.GB2NormalSlopeLimit
+public import Asymptotics.Families.GB2NormalRecovery
+public import Asymptotics.Families.GB2NormalIdentification
+public import Asymptotics.Families.GB2NormalEscapes
+public import Asymptotics.Families.GB2NormalGlobal
+public import Asymptotics.Families.GB2NormalConfine
 public import Asymptotics.Families.LeftGammaProfile
 public import Asymptotics.Families.LeftHuberNormalization
 public import Asymptotics.Families.LeftPGWScore

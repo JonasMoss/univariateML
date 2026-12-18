@@ -206,8 +206,11 @@ even when both temperatures vanish. Separate follow-ups are exact
 half-family selection, the logarithmic correction at zero temperature
 and strict bounds on the probability of that limiting event.
 The [GB2 quadratic comparison](../research/asymptotics-coverage/written.md#gb2-and-fellerpareto-at-lognormal-truth)
-now handles both orientations. The main remaining work is to prove
-localization and likelihood error bounds for both physical families.
+handles both orientations. The [global lognormal theorem](../research/evaluations/2026-12-13-gb2-normal.md#global-estimator-law-in-lean)
+now includes the physical likelihood error bounds and confinement
+for GB2 and Feller–Pareto with minimum held. Its [log-concave separation
+argument](../research/asymptotics-coverage/pointwise-tools.md#uniform-separation-for-log-concave-fits)
+also applies to other full-support truths with integrable log density.
 
 The [NIG selection law](../research/asymptotics-coverage/written.md#nig-boundaries)
 covers translated and reflected positive-rate IG truth, including the

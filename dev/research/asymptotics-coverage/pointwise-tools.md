@@ -23,6 +23,37 @@ complete the 57 remaining after the fatigue transfers.
 The [six held Birnbaum–Saunders transfers](fatigue.md#lean-result-and-proof-route)
 use the earlier selection and restriction results.
 
+## Uniform separation for log-concave fits
+
+[LogConcaveFit.uniform_gap](../../lean/Asymptotics/Families/LogConcaveSeparation.lean)
+applies to iid observations on the line with a positive density $e^f$,
+continuous log density $f$ and $E|f(Y)|<\infty$. Let $e^{g_p}$ be normalized
+on the convex support $D_p$, with $g_p$ concave there. If no sequence of
+these log densities converges pointwise to $f$ on the line, some fixed
+$\eta>0$ satisfies, with probability tending to one,
+$$
+  n^{-1}\sum_i g_p(Y_i) < n^{-1}\sum_i f(Y_i)-\eta
+$$
+simultaneously for all trials containing every observation in their
+support. The index set needs no topology or measurable structure.
+An endpoint may itself be an observation.
+
+Two separated sample windows [bound the peaks](../../lean/Asymptotics/Families/LogConcavePeak.lean)
+of all competitive trials. For fixed $K>0$, the clipped function
+$1_{D_p}(g_p+K)_+$ has bounded interval superlevel sets at every positive
+level. The [empirical bound](../../lean/Asymptotics/Families/LogConcaveEmpirical.lean)
+therefore uses just the Kolmogorov distance. A trial that misses $f$
+by at least $\epsilon$ throughout an open interval, counting missing
+support as a miss, pays a [fixed population penalty](../../lean/Asymptotics/Families/LogConcavePopulation.lean).
+Indeed $e^t-1-t\ge (e^{t/2}-1)^2$ with $t=g_p-f$. Normalization
+cancels the density ratio after integration. Clipping costs at most
+$E(2-K-f(Y))_+$, which tends to zero.
+
+If separation failed, a sequence of competitive trials would thus have
+arbitrarily close witnesses in every interval. [Three nearby witnesses](../../lean/Asymptotics/Families/LogConcavePointwise.lean)
+and concavity force pointwise convergence. The [GB2 application](../evaluations/2026-12-13-gb2-normal.md#global-estimator-law-in-lean)
+turns this functional criterion into parameter confinement.
+
 ## 3. Negative curvature at a moving endpoint
 
 Let $D(x)$ be the open set of feasible parameters for observation $x$,

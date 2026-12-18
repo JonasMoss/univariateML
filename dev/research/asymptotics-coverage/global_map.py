@@ -84,6 +84,11 @@ def classify(x):
     if x["status"] not in {"written", "lean"}:
         raise ValueError(f"No global decision for {f} / {h} / {p}")
 
+    if (f, h, p) in {
+            ("gb2", "all free", "lnorm [atlas limit 6]"),
+            ("fpareto", "min", "shifted lnorm; subtract min before fitting [atlas limit 6]")}:
+        return "law", "", ("Closed global fit on standardized log excesses. "
+                           "Joint estimator and gains, with exact branch probabilities.")
     if p == "interior" and (f == "fpareto" or
                             (f == "gb2" and h in {"shape1", "shape3"})):
         return "law", "", "Gaussian on the free block after global restriction."
