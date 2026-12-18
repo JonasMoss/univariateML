@@ -9,7 +9,7 @@ open Set Filter Topology MeasureTheory ProbabilityTheory Real RealInnerProductSp
 open scoped ENNReal InnerProductSpace
 namespace Asymptotics.ParetoClanUnitJointProfile
 open ParetoClanUnitJointContrast ParetoClanUnitJointBounds
-open ParetoClanMixed ParetoClanCriticalJoint ParetoClanConditionalUnitContrast ParetoClanEdgeScore
+open ParetoClanMixed ParetoClanCriticalJoint ParetoClanConditionalContrast ParetoClanEdgeScore
 local notation "V" => GB2.Parameter
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {k : ℕ}
 local notation "F" => EuclideanSpace ℝ (Fin k)

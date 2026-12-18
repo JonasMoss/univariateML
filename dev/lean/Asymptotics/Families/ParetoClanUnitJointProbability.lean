@@ -10,7 +10,7 @@ open scoped ENNReal
 namespace Asymptotics.ParetoClanUnitJointProbability
 open ParetoClanUnitJointContrast ParetoClanUnitJointProfile ParetoClanUnitJointEvent
 open ParetoClanMixed ParetoClanCriticalJoint ParetoClanEdgeScore
-open ParetoClanConditionalUnitFit (oracle)
+open ParetoClanConditionalFit (oracle)
 open ParetoClanUnitExponentLimit
 local notation "V" => GB2.Parameter
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {k : ℕ}

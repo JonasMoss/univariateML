@@ -16,9 +16,9 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {k : ℕ}
 local notation "F" => EuclideanSpace ℝ (Fin k)
 
-/-- At every subunit clan truth the physical gap density decreases.
+/-- At every clan truth with exponent at most one the physical gap density decreases.
 This holds even when the individual power and beta shape are not subunit. -/
-theorem density_antitone {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1) :
+theorem density_antitone {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1) :
     AntitoneOn (ParetoClanMoving.density 0 (p 3) (p 0) (p 1) (p 2)) (Ioi 0) := by
   intro x hx y hy hxy
   rw [ParetoClanEdge.positive_gap_formula hp.2.2.2 hx,ParetoClanEdge.positive_gap_formula hp.2.2.2 hy]
@@ -37,7 +37,7 @@ theorem density_antitone {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1) :
   apply (div_le_div_of_nonneg_left hnum0 hden0 hden).trans
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hcoef) hden0.le
 
-theorem shift_dominated {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1) :
+theorem shift_dominated {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1) :
     ∀ m≥0,(((distanceLaw p).restrict (Ioi m)).map (fun x ↦ x-m))≤distanceLaw p := by
   intro m hm
   exact shift_le (ParetoClanMoving.density_measurable _ _ _ _ _)
@@ -139,8 +139,8 @@ theorem iid_good {p : V} (hp : p∈GB2.domain) (s : IIDSample P (GB2.law p))
 
 /-- Whole-domain confinement and curvature hold after deleting the
 minimum and shifting. The ordinary iid proof is transferred through
-the subunit density domination, not by pretending the residuals iid. -/
-theorem residual_good {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+the density domination for exponent at most one, not by pretending the residuals iid. -/
+theorem residual_good {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (s : IIDSample P (distanceLaw p)) {c : ℝ} (hc : 0<c) :
     ∃ r>0,Metric.closedBall p r⊆GB2.domain ∧ ∃ δ>0,
     Tendsto (fun n ↦ P {w | ∃ j : Fin (n+1),

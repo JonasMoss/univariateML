@@ -9,8 +9,8 @@ open Set Filter Topology MeasureTheory ProbabilityTheory Real RealInnerProductSp
 open scoped ENNReal InnerProductSpace
 namespace Asymptotics.ParetoClanUnitJointEvent
 open ParetoClanUnitJointContrast ParetoClanUnitJointBounds ParetoClanUnitJointProfile
-open ParetoClanMixed ParetoClanCriticalJoint ParetoClanConditionalUnitContrast ParetoClanEdgeScore
-open ParetoClanConditionalUnitFit (oracle quadratic quadratic_gap uniform_quadratic)
+open ParetoClanMixed ParetoClanCriticalJoint ParetoClanConditionalContrast ParetoClanEdgeScore
+open ParetoClanConditionalFit (oracle quadratic quadratic_gap uniform_quadratic)
 local notation "V" => GB2.Parameter
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {k : ℕ}
 local notation "F" => EuclideanSpace ℝ (Fin k)

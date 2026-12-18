@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.ParetoClanConditionalConfine
+public import Asymptotics.Families.ParetoClanConditionalFit
 public import Asymptotics.Families.NSBetaConditionalJointFit
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -173,11 +174,11 @@ theorem scaled_in_ball {p : V} (e : Fin k ↪ Fin 4)
   have h := (div_lt_iff₀ hr).mp hS
   exact (div_le_iff₀ (sqrt_pos.mpr (Nat.cast_pos.mpr hn))).mpr (by linarith)
 
-/-- All Pareto-clan subunit conditional rows: the genuine global
+/-- All Pareto-clan conditional rows with exponent at most one: the genuine global
 conditional nuisance MLE on the full positive held/free slice,
 after deletion of the unique minimum. No compact cap is imposed
 on the candidate and no iid assumption is made on the residual sample. -/
-theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
     ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
       TendstoInDistribution m atTop id (fun _ ↦ P)

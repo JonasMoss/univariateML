@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.ParetoClanUnitNegativeScore
-public import Asymptotics.Families.ParetoClanConditionalUnitFit
+public import Asymptotics.Families.ParetoClanConditionalFit
 import Mathlib.Analysis.Calculus.MeanValue
 
 set_option linter.style.header false
@@ -9,7 +9,7 @@ set_option linter.style.header false
 open Set Filter Topology MeasureTheory ProbabilityTheory Real RealInnerProductSpace Matrix
 open scoped ENNReal InnerProductSpace
 namespace Asymptotics.ParetoClanUnitRetainedScore
-open ParetoClanMixed ParetoClanCriticalJoint ParetoClanEdgeScore ParetoClanConditionalUnitContrast
+open ParetoClanMixed ParetoClanCriticalJoint ParetoClanEdgeScore ParetoClanConditionalContrast
 open ParetoClanUnitNegativeScore
 local notation "V" => GB2.Parameter
 local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)

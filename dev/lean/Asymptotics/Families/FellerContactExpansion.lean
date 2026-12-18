@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.FellerContactKernel
-public import Asymptotics.Families.ParetoClanConditionalUnitFit
+public import Asymptotics.Families.ParetoClanConditionalFit
 public import Asymptotics.Local.ScalarPeak
 
 set_option linter.style.header false
@@ -25,7 +25,7 @@ set to the minimum. The nuisance coordinate is either 2 or 3.
 open Set Filter Topology MeasureTheory ProbabilityTheory Real
 open Asymptotics
 open ParetoClanEdgeScore ParetoClanMixed ParetoClanCriticalJoint
-open ParetoClanConditionalUnitContrast ParetoClanConditionalUnitFit
+open ParetoClanConditionalContrast ParetoClanConditionalFit
 
 namespace Asymptotics.FellerContact
 

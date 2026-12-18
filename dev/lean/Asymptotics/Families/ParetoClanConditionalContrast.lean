@@ -175,7 +175,7 @@ theorem difference_bound {S : Set V} (hSD : S⊆GB2.domain) {C : ℝ} (hC : 0≤
 
 /-- Uniform root-n contrast equivalence after deleting the extreme.
 All four nuisance coordinates may be free, with the same proof. -/
-theorem uniform_difference {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem uniform_difference {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p))
     (M ε : ℝ) (hM : 0<M) (hε : 0<ε) :
     Tendsto (fun n ↦ P {w | ∃ v : F,‖v‖≤M ∧
@@ -191,7 +191,7 @@ theorem uniform_difference {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
   obtain ⟨C,hC,H⟩ := score_log_lipschitz (isCompact_closedBall p (r/2)) hSD
   let δ := ε/(16*(C+1)*M)
   have hδ : 0<δ := by dsimp [δ]; positivity
-  have ha' : ParetoClanFractionalScore.exponent p<1 := ha
+  have ha' : ParetoClanFractionalScore.exponent p≤1 := ha
   have hLog := tendstoInMeasure_iff_norm.mp
     (SupportConditionalLog.deleted_min_log_negligible_unbounded he (by linarith) s) δ hδ
   have hShift := SupportConditionalLog.deleted_change_negligible he hd (by linarith) s (no_ties s) δ hδ

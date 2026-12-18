@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.ParetoClanUnitEndpointProfile
-public import Asymptotics.Families.ParetoClanConditionalUnitContrast
+public import Asymptotics.Families.ParetoClanConditionalContrast
 
 set_option linter.style.header false
 @[expose] public section

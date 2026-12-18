@@ -217,7 +217,7 @@ theorem local_max_global {p : V} (e : Fin k ↪ Fin 4) {n : ℕ} (hn : 0<n)
 
 /-- Global conditional maximizer on the concave held slices, with the
 same Gaussian nuisance limit as the local selection. -/
-theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4)
     (hmask : (1:Fin 4)∉range e ∧ (2:Fin 4)∉range e ∨
       (0:Fin 4)∉range e ∧ (3:Fin 4)∉range e)

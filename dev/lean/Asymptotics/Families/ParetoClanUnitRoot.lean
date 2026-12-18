@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoClanConditionalUnitMLE
+public import Asymptotics.Families.ParetoClanConditionalMLE
 
 set_option linter.style.header false
 @[expose] public section

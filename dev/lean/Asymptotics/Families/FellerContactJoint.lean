@@ -28,7 +28,7 @@ open Set Filter Topology MeasureTheory ProbabilityTheory Real
 
 namespace Asymptotics.FellerContact
 
-open ParetoClanEdgeScore ParetoClanMixed ParetoClanConditionalUnitFit Threshold
+open ParetoClanEdgeScore ParetoClanMixed ParetoClanConditionalFit Threshold
 open ParetoClanMoving ParetoClanEdge
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]

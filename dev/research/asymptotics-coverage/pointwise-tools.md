@@ -208,7 +208,7 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.ParetoContactJoint Asymptotics.Local.ScalarPeak \
   Asymptotics.Threshold.Contact Asymptotics.Threshold.ContactLimit \
   Asymptotics.Threshold.ParetoPower Asymptotics.Threshold.JumpJoint \
-  Asymptotics.Families.ParetoClanConditionalUnitFit Asymptotics.Families.ParetoClanContact \
+  Asymptotics.Families.ParetoClanConditionalFit Asymptotics.Families.ParetoClanContact \
   Asymptotics.Families.NSBetaContact
 ```
 

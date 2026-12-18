@@ -10,7 +10,7 @@ open scoped ENNReal InnerProductSpace
 namespace Asymptotics.ParetoClanUnitNegativeBranch
 open ParetoClanMixed ParetoClanCriticalJoint ParetoClanEdgeScore ParetoClanUnitJointContrast
 open ParetoClanUnitJointProfile ParetoClanUnitNegativeScore ParetoClanUnitRetainedScore
-open ParetoClanConditionalUnitFit (oracle)
+open ParetoClanConditionalFit (oracle)
 open ParetoClanUnitExponentLimit
 local notation "V" => GB2.Parameter
 local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
@@ -157,7 +157,7 @@ theorem no_superunit_root_on_negative_branch {p : V} (hp : p∈GB2.domain) (ha :
   let δ := a/(8*(‖u‖+1))
   have hδ : 0<δ := by dsimp [δ]; positivity
   have hRet := retained_score_linearization hp ha e s hM hδ
-  have hNear := ParetoClanConditionalUnitContrast.scaled_near hp e (r:=r/2) (half_pos hr) M 1 zero_lt_one
+  have hNear := ParetoClanConditionalContrast.scaled_near hp e (r:=r/2) (half_pos hr) M 1 zero_lt_one
   have hs : Tendsto (fun n : ℕ ↦ sqrt (n:ℝ)) atTop atTop := tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hRet
     (Eventually.of_forall fun _ ↦ bot_le)

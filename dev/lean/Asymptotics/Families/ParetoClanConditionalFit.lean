@@ -53,7 +53,7 @@ theorem quadratic_gap {p : V} (hp : p∈GB2.domain) (e : Fin k ↪ Fin 4)
   rw [hEq]
   linarith [H.lower (v-o)]
 
-theorem uniform_quadratic {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem uniform_quadratic {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) (M ε : ℝ)
     (hM : 0<M) (hε : 0<ε) :
     Tendsto (fun n ↦ P {w | ∃ v : F,‖v‖≤M ∧
@@ -169,7 +169,7 @@ theorem clip_eq_uniform {p : V} (hp : p∈GB2.domain) (e : Fin k ↪ Fin 4) (M :
 /-- Conditional local maximum on the whole free nuisance slice, after
 removing the sample minimum. The information is the full-rank
 GB2 nuisance submatrix. -/
-theorem exists_conditional_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem exists_conditional_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
     ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
       TendstoInDistribution m atTop id (fun _ ↦ P)
@@ -263,7 +263,7 @@ theorem physical_contrast {p : V} (e : Fin k ↪ Fin 4)
 
 /-- Actual conditional local fit, with the extreme removed. This is not
 a claim that a global nuisance maximizer exists in nonconcave slices. -/
-theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
+theorem physical_fit {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1≤1)
     (e : Fin k ↪ Fin 4) (s : IIDSample P (distanceLaw p)) :
     ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
       TendstoInDistribution m atTop id (fun _ ↦ P)
