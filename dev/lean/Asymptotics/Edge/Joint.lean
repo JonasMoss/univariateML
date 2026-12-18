@@ -1,7 +1,9 @@
 module
 
-public import Asymptotics.Endpoint.TriangCharacteristic
-import all Asymptotics.Endpoint.TriangCharacteristic
+public import Asymptotics.Basic.Limit
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Probability.Independence.CharacteristicFunction
+import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
@@ -30,10 +32,162 @@ set_option linter.style.header false
 public section
 open Set Filter Topology MeasureTheory ProbabilityTheory BoundedContinuousFunction
 namespace Asymptotics.Edge.Joint
-open Endpoint.Triang
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 variable {ν : Measure ℝ} [IsProbabilityMeasure ν]
+
+/-- The characteristic factor `exp(i x)`. -/
+@[expose] noncomputable def phase (x : ℝ) : ℂ := Complex.exp (Complex.I * (x : ℂ))
+
+theorem phase_add (x y : ℝ) : phase (x+y) = phase x * phase y := by
+  simp [phase, mul_add, Complex.exp_add]
+
+@[simp] theorem norm_phase (x : ℝ) : ‖phase x‖ = 1 := by
+  simp [phase,Complex.norm_exp,Complex.mul_re]
+
+theorem phase_bound (x : ℝ) : ‖phase x-1‖ ≤ |x| := by
+  exact Real.norm_exp_I_mul_ofReal_sub_one_le
+
+theorem phase_measurable : Measurable phase := by unfold phase; fun_prop
+
+theorem phase_integrable {f : ℝ → ℝ} (hf : Measurable f) :
+    Integrable (fun x ↦ phase (f x)) ν :=
+  ⟨(phase_measurable.comp hf).aestronglyMeasurable,
+    HasFiniteIntegral.of_bounded (ae_of_all _ (fun x ↦ (norm_phase (f x)).le))⟩
+
+/-- A uniform covariance bound for characteristic factors. No second
+moment of either individual score is required. -/
+theorem phase_cov_bound {f g : ℝ → ℝ} (hf : Measurable f) (hg : Measurable g)
+    (hfi : Integrable f ν) (hgi : Integrable g ν)
+    (hfg : Integrable (fun x ↦ |f x| * |g x|) ν) (u v : ℝ) :
+    ‖(∫ x, phase (u*f x+v*g x) ∂ν) -
+      (∫ x, phase (u*f x) ∂ν)*(∫ x, phase (v*g x) ∂ν)‖ ≤
+      |u| * |v| *((∫ x, |f x| * |g x| ∂ν) +
+        (∫ x, |f x| ∂ν)*(∫ x, |g x| ∂ν)) := by
+  let A := fun x ↦ phase (u*f x)
+  let B := fun x ↦ phase (v*g x)
+  have ha : Integrable A ν := phase_integrable (hf.const_mul _)
+  have hb : Integrable B ν := phase_integrable (hg.const_mul _)
+  have hab : Integrable (fun x ↦ A x*B x) ν := by
+    dsimp [A,B]
+    simp_rw [← phase_add]
+    exact phase_integrable ((hf.const_mul _).add (hg.const_mul _))
+  let A' := fun x ↦ A x-1
+  let B' := fun x ↦ B x-1
+  have ha' : Integrable A' ν := ha.sub (integrable_const 1)
+  have hb' : Integrable B' ν := hb.sub (integrable_const 1)
+  have hab' : Integrable (fun x ↦ A' x*B' x) ν := by
+    have h := ((hab.sub ha).sub hb).add (integrable_const (1:ℂ))
+    apply h.congr
+    exact ae_of_all _ fun x ↦ by dsimp [A',B']; ring
+  have he : (∫ x, phase (u*f x+v*g x) ∂ν) -
+      (∫ x, A x ∂ν)*(∫ x, B x ∂ν) =
+      (∫ x, A' x*B' x ∂ν) -
+      (∫ x, A' x ∂ν)*(∫ x, B' x ∂ν) := by
+    simp_rw [phase_add]
+    change (∫ x, A x*B x ∂ν) - _ = _
+    have he' : (fun x ↦ A' x*B' x) = fun x ↦ A x*B x-A x-B x+1 := by
+      funext x; dsimp [A',B']; ring
+    rw [he',integral_add (f := fun x ↦ A x*B x-A x-B x) (g := fun _ ↦ (1:ℂ)) ((hab.sub ha).sub hb) (integrable_const (1:ℂ)),
+      integral_sub (f := fun x ↦ A x*B x-A x) (g := B) (hab.sub ha) hb,integral_sub (f := fun x ↦ A x*B x) (g := A) hab ha]
+    unfold A' B'
+    rw [integral_sub ha (integrable_const 1),integral_sub hb (integrable_const 1),
+      integral_const]
+    simp only [probReal_univ,one_smul]
+    ring
+  change ‖(∫ x, phase (u*f x+v*g x) ∂ν) - (∫ x,A x ∂ν)*(∫ x,B x ∂ν)‖ ≤ _
+  rw [he]
+  have hA x : ‖A' x‖ ≤ |u| * |f x| := by
+    dsimp [A',A]
+    simpa only [abs_mul] using phase_bound (u*f x)
+  have hB x : ‖B' x‖ ≤ |v| * |g x| := by
+    dsimp [B',B]
+    simpa only [abs_mul] using phase_bound (v*g x)
+  have haB : ‖∫ x,A' x ∂ν‖ ≤ |u| *(∫ x,|f x| ∂ν) := by
+    apply (norm_integral_le_integral_norm _).trans
+    rw [← integral_const_mul]
+    exact integral_mono ha'.norm (hfi.abs.const_mul _) hA
+  have hbB : ‖∫ x,B' x ∂ν‖ ≤ |v| *(∫ x,|g x| ∂ν) := by
+    apply (norm_integral_le_integral_norm _).trans
+    rw [← integral_const_mul]
+    exact integral_mono hb'.norm (hgi.abs.const_mul _) hB
+  have habB : ‖∫ x,A' x*B' x ∂ν‖ ≤ |u| * |v| *(∫ x,|f x| * |g x| ∂ν) := by
+    apply (norm_integral_le_integral_norm _).trans
+    rw [← integral_const_mul]
+    apply integral_mono hab'.norm (hfg.const_mul _)
+    intro x
+    change ‖A' x*B' x‖ ≤ _
+    rw [norm_mul]
+    calc
+      _ ≤ (|u| * |f x|)*(|v| * |g x|) := mul_le_mul (hA x) (hB x) (norm_nonneg _) (by positivity)
+      _ = _ := by ring
+  calc
+    _ ≤ ‖∫ x,A' x*B' x ∂ν‖ + ‖(∫ x,A' x ∂ν)*(∫ x,B' x ∂ν)‖ := norm_sub_le _ _
+    _ ≤ _ := by
+      rw [norm_mul]
+      have h := mul_le_mul haB hbB (norm_nonneg _) (mul_nonneg (abs_nonneg _)
+        (integral_nonneg fun _ ↦ abs_nonneg _))
+      nlinarith
+
+@[expose] noncomputable def crossMoment (ν : Measure ℝ) (f g : ℝ → ℝ) :=
+  (∫ x, |f x| * |g x| ∂ν) + (∫ x, |f x| ∂ν)*(∫ x, |g x| ∂ν)
+
+theorem phase_mean_norm_le {f : ℝ → ℝ} (hf : Measurable f) :
+    ‖∫ x, phase (f x) ∂ν‖ ≤ 1 := by
+  apply (norm_integral_le_integral_norm _).trans
+  simp only [norm_phase,integral_const,probReal_univ,smul_eq_mul,one_mul,le_refl]
+
+
+theorem pow_close (a b : ℂ) (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) (n : ℕ) :
+    ‖a^n-b^n‖ ≤ (n:ℝ)*‖a-b‖ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ,pow_succ,show a^n*a-b^n*b = (a^n-b^n)*a+b^n*(a-b) by ring]
+    calc
+      _ ≤ ‖(a^n-b^n)*a‖+‖b^n*(a-b)‖ := norm_add_le _ _
+      _ ≤ (n:ℝ)*‖a-b‖+‖a-b‖ := by
+        rw [norm_mul,norm_mul,norm_pow]
+        exact add_le_add ((mul_le_of_le_one_right (norm_nonneg _) ha).trans ih)
+          (mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hb))
+      _ = _ := by push_cast; ring
+
+theorem iid_phase_power (s : IIDSample P ν) {k : ℝ → ℝ}
+    (hk : Measurable k) (n : ℕ) :
+    (∫ ω, phase (∑ i ∈ Finset.range n,k (s.obs i ω)) ∂P) =
+      (∫ x, phase (k x) ∂ν)^n := by
+  let X (i : Fin n) := k ∘ s.obs i
+  have hXi (i : Fin n) : AEMeasurable (X i) P := hk.comp_aemeasurable (s.law i).aemeasurable
+  have hXind := (s.independent.comp (fun _ ↦ k) (fun _ ↦ hk)).precomp
+    (g := fun i : Fin n ↦ (i:ℕ)) Fin.val_injective
+  have hsum : AEMeasurable (fun ω ↦ ∑ i : Fin n,X i ω) P :=
+    Finset.aemeasurable_fun_sum _ fun i _ ↦ hXi i
+  have h := congrFun (hXind.charFun_map_fun_sum_eq_prod hXi) (1:ℝ)
+  have hchar (i : Fin n) : charFun (P.map (X i)) 1 = ∫ x,phase (k x) ∂ν := by
+    rw [charFun_apply_real,integral_map (hXi i) (by fun_prop)]
+    simp only [Complex.ofReal_one,one_mul]
+    have he : (fun ω ↦ Complex.exp ((X i ω:ℂ)*Complex.I)) =
+        fun ω ↦ phase (k (s.obs i ω)) := by
+      funext ω; unfold phase X; rw [mul_comm]; rfl
+    rw [he]
+    exact (s.law i).integral_comp (phase_measurable.comp hk).aestronglyMeasurable
+  rw [charFun_apply_real,integral_map hsum (by fun_prop)] at h
+  simp only [Complex.ofReal_one,one_mul] at h
+  rw [Finset.prod_apply] at h
+  simp_rw [hchar] at h
+  rw [Finset.prod_const,Finset.card_univ,Fintype.card_fin] at h
+  convert h using 2
+  funext ω
+  unfold phase
+  rw [mul_comm]
+  congr 2
+  rw [← Fin.sum_univ_eq_sum_range (fun i ↦ k (s.obs i ω))]
+  rfl
+
+/-- A scalar row sum with rate `u`. -/
+@[expose] noncomputable def rowSum (s : IIDSample P ν) (f : ℝ → ℝ) (u : ℕ → ℝ) (n : ℕ) (ω : Ω) :=
+  u n * ∑ i ∈ Finset.range n,f (s.obs i ω)
+
 variable {E F G : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace E] [SecondCountableTopology E]
@@ -325,6 +479,50 @@ theorem Separated.of_bound {f : ℕ → ℝ → E} {g : ℕ → ℝ → F}
     intro n
     simp only [abs_mul, abs_norm]
     ring
+
+section Score
+
+open RealInnerProductSpace
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
+  [MeasurableSpace H] [BorelSpace H]
+
+/-- A scalar row sum at rate `u` and an ordinary normalized score in a
+finite-dimensional space have the product limit once `n u_n/√n → 0`.
+Only first moments and mixed first moments are required. -/
+theorem rowSum_score (s : IIDSample P ν) {f : ℝ → ℝ} {G : ℝ → H}
+    (hf : Measurable f) (hG : Measurable G) (hfi : Integrable f ν) (hGi : Integrable G ν)
+    (hcross : ∀ v : H, Integrable (fun d ↦ |f d| * |⟪G d,v⟫|) ν) (u : ℕ → ℝ)
+    (hu : Tendsto (fun n : ℕ ↦ (n:ℝ)*(|u n| * |(Real.sqrt (n:ℝ))⁻¹|)) atTop (𝓝 0))
+    {Q : Measure ℝ} [IsProbabilityMeasure Q] {R : Measure H} [IsProbabilityMeasure R]
+    (hF : TendstoInDistribution (rowSum s f u) atTop id (fun _ ↦ P) Q)
+    (hN : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) R) :
+    TendstoInDistribution (fun n ω ↦ (rowSum s f u n ω, normalizedScore s G n ω))
+      atTop id (fun _ ↦ P) (Q.prod R) := by
+  have hr : rowSum s f u = rows s (fun n x ↦ u n * f x) := by
+    funext n ω
+    simp only [rowSum, rows, Finset.mul_sum]
+  have hn : normalizedScore s G = rows s (fun n x ↦ (Real.sqrt n)⁻¹ • G x) := by
+    funext n ω
+    simp only [normalizedScore, rows, Finset.smul_sum]
+  rw [hr] at hF ⊢
+  rw [hn] at hN ⊢
+  refine two s (fun n ↦ hf.const_mul _) (fun n ↦ hG.const_smul _) (fun L M ↦ ?_) hF hN
+  obtain ⟨v, rfl⟩ := (InnerProductSpace.toDual ℝ H).surjective M
+  refine Small.of_bound (u := fun n ↦ ‖L‖ * u n) (v := fun n ↦ (Real.sqrt n)⁻¹)
+    (fun n ↦ L.continuous.measurable.comp (hf.const_mul _))
+    (fun n ↦ (InnerProductSpace.toDual ℝ H v).continuous.measurable.comp (hG.const_smul _))
+    hfi (hGi.inner_const v) (hcross v) (fun n ↦ ae_of_all _ fun x ↦ ?_)
+    (fun n ↦ ae_of_all _ fun x ↦ le_of_eq ?_) ?_
+  · simpa [Real.norm_eq_abs, abs_mul, mul_assoc] using L.le_opNorm (u n * f x)
+  · rw [InnerProductSpace.toDual_apply_apply, inner_smul_right, abs_mul, real_inner_comm]
+  · have h := hu.const_mul ‖L‖
+    rw [mul_zero] at h
+    refine h.congr fun n ↦ ?_
+    simp only [abs_mul, abs_norm]
+    ring
+
+end Score
 
 omit [IsProbabilityMeasure ν] in
 /-- Opposite singularities on a bounded interval need only first moments. -/

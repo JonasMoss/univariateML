@@ -417,8 +417,7 @@ theorem critical_cross_moment :
     _ ≤ _ := mul_le_mul_of_nonneg_right h3 (by positivity)
 
 
-/-- Mixed-scale independent-product score limit.  The third coordinate of
-the generic triangular factorization is specialized to a zero score. -/
+/-- Mixed-scale independent-product score limit. -/
 theorem critical_score_joint (s : IIDSample P (powerBetaLaw 2)) :
     TendstoInDistribution (fun n ω ↦
       (endpointScore 2 (fun i : Fin n ↦ s.obs i ω) 1/criticalRate n,
@@ -456,50 +455,17 @@ theorem critical_score_joint (s : IIDSample P (powerBetaLaw 2)) :
     rw [← Fin.sum_univ_eq_sum_range]
     simp only [Function.comp_apply,Asymptotics.Endpoint.distanceScore,show (2:ℝ)-1=1 by norm_num,one_mul]
     ring
-  have hG : TendstoInDistribution (Triang.rowSum S g v) atTop id (fun _ ↦ P)
+  have hG : TendstoInDistribution (normalizedScore S g) atTop id (fun _ ↦ P)
       (gaussianReal 0 (1/4)) := by
     have h := distanceScore_limit (by norm_num : (0:ℝ)<2) s
-    rw [show (((2:ℝ)^2)⁻¹).toNNReal=(1/4:ℝ≥0) by
+    rwa [show (((2:ℝ)^2)⁻¹).toNNReal=(1/4:ℝ≥0) by
       apply NNReal.eq
       rw [Real.coe_toNNReal _ (by positivity)]
       norm_num] at h
-    exact h.congr (fun n ↦ ae_of_all _ fun ω ↦ by rfl) (ae_of_all _ fun _ ↦ rfl)
-  let T : Measure ℝ := Measure.dirac 0
-  have hH : TendstoInDistribution (Triang.rowSum S (fun _ ↦ 0) (fun _ ↦ 0))
-      atTop id (fun _ ↦ P) T := by
-    have hz (n : ℕ) : Triang.rowSum S (fun _ ↦ 0) (fun _ ↦ 0) n = fun _ : Ω ↦ 0 := by
-      funext ω
-      unfold Triang.rowSum
-      simp
-    refine ⟨fun n ↦ by rw [hz]; exact aemeasurable_const, aemeasurable_id,?_⟩
-    have he (n : ℕ) : P.map (Triang.rowSum S (fun _ ↦ 0) (fun _ ↦ 0) n)=T := by
-      rw [hz]
-      simp [T,Measure.map_const]
-    apply tendsto_const_nhds.congr
-    intro n
-    apply Subtype.ext
-    simpa using (he n).symm
-  have hj := Triang.joint_rowSum_of_cross S hf hg measurable_const hfi hgi
-    (integrable_const (0:ℝ)) hfg (by simp) (by simp) u v (fun _ ↦ 0)
-    hu (by simp) (by simp) hF hG hH
-  let Φ : ℝ × (ℝ × ℝ) → ℝ × ℝ := fun p ↦ (p.1,p.2.1)
-  have hΦ : Continuous Φ := continuous_fst.prodMk continuous_snd.fst
-  have hj' := hj.continuous_comp hΦ
-  have hmap : (((gaussianReal 0 1).prod ((gaussianReal 0 (1/4)).prod T)).map Φ) =
-      (gaussianReal 0 1).prod (gaussianReal 0 (1/4)) := by
-    change _ = _
-    rw [show Φ = Prod.map id Prod.fst from rfl,← Measure.map_prod_map _
-      _ measurable_id measurable_fst,Measure.map_id,Measure.map_fst_prod]
-    simp [T]
-  have hJ : TendstoInDistribution (fun n ω ↦ (Triang.rowSum S f u n ω,Triang.rowSum S g v n ω))
-      atTop id (fun _ ↦ P) ((gaussianReal 0 1).prod (gaussianReal 0 (1/4))) := by
-    refine ⟨hj'.forall_aemeasurable,aemeasurable_id,?_⟩
-    have he : (⟨(((gaussianReal 0 1).prod ((gaussianReal 0 (1/4)).prod T)).map (Φ ∘ id)),inferInstance⟩ : ProbabilityMeasure (ℝ × ℝ)) =
-      ⟨((gaussianReal 0 1).prod (gaussianReal 0 (1/4))).map id,inferInstance⟩ := Subtype.ext (by
-        change (((gaussianReal 0 1).prod ((gaussianReal 0 (1/4)).prod T)).map (Φ ∘ id)) =
-          ((gaussianReal 0 1).prod (gaussianReal 0 (1/4))).map id
-        rw [Function.comp_id,hmap,Measure.map_id])
-    exact he ▸ hj'.tendsto
+  have hJ := Edge.Joint.rowSum_score S hf hg hfi hgi
+    (fun w ↦ (hfg.const_mul |w|).congr (ae_of_all _ fun d ↦ by
+      simp only [RCLike.inner_apply, conj_trivial, abs_mul]
+      ring)) u hu hF hG
   refine hJ.congr (fun n ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   have hs : ∀ᵐ ω ∂P,∀ i : Fin n,s.obs i ω<1 := by
     apply ae_all_iff.mpr
