@@ -2,8 +2,8 @@
 
 18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 822 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 20 have written evidence.
+Of 842 global law rows, 824 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 18 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -12,7 +12,9 @@ The [two-endpoint results](two-endpoints.md) include the fractional
 Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws),
 the [four joint fractional fits](two-endpoints.md#fractional-tukey-global-laws)
 and the [Laplace contact law](two-endpoints.md#tukey-contact-competition).
-Only the two [uniform alias rows](two-endpoints.md#tukey-uniform-aliases) remain for Tukey.
+The [uniform alias law](two-endpoints.md#global-clearance-limit) completes
+the 27 compatible Tukey estimator rows. The three other rows concern
+incompatible truths.
 The two-fractional beta theorem
 covers a subset of a row that also includes mixed exponents.
 
@@ -54,7 +56,6 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
-| `alias` | 2 | Tukey uniform representations with free shape and scale. [Shape, gain and exact selection](two-endpoints.md#what-transfers-to-a-fit) proved. Verify the binding score bounds in the [clearance transfer](two-endpoints.md#conditional-clearance-limit). |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its

@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 18 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 822 now point directly to
-Lean-labelled evidence and 20 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 824 now point directly to
+Lean-labelled evidence and 18 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
@@ -99,8 +99,8 @@ now yields the joint law of the fit and the exact selection indicator
 for all five [skew Student fits with free degrees of freedom](../research/asymptotics-coverage/gb2.md#a-single-active-bound-and-skew-student).
 The [moving-support comparison](../research/asymptotics-coverage/pointwise-tools.md#one-bound-with-moving-support)
 covers the same decision at shape one in two Fréchet and three GEV
-fits. The two analogous Tukey rows still need a bound argument and
-a wider range of regular truths.
+fits. The [regular Tukey results](../research/asymptotics-coverage/qualifications.md#six-regular-tukey-laws)
+now cover the analogous bound and interior laws.
 
 **Held positive shape, 16 December.** [The window proof](../research/asymptotics-coverage/pointwise-tools.md#fixed-positive-shape)
 covers both Fréchet fits with threshold free at every held positive
@@ -253,8 +253,7 @@ sample extremes jointly.
 now covers all nonuniform shapes above one. Reflection gives the sign
 throughout the U-shaped regime with only an integrable score. The
 joint likelihood difference limits through three halves remain a
-separate target. The 20 written estimator laws include two Tukey rows,
-both at uniform aliases with shape and scale free.
+separate target.
 
 **Uniform aliases.** The [joint gap and score limit](../research/asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
 and the spatial likelihood estimates are proved. [Global attainment and
@@ -263,10 +262,11 @@ cover shape one, including exact support contacts on the uniform branch.
 The [profile theorem](../lean/Asymptotics/Families/TukeyAliasProfileLaw.lean)
 proves the joint shape, gain and exact selection law for both fits.
 [All maximizers agree on the branch](../lean/Asymptotics/Families/TukeyAliasDecision.lean)
-with probability tending to one. Next control nonbinding scores and
-apply the [clearance transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean).
-Track uniqueness
-separately from the law of a selected maximizer.
+with probability tending to one. The [global clearance theorem](../lean/Asymptotics/Families/TukeyAliasFitBounds.lean)
+adds both fitted endpoints and the finer clearances, completing the
+27 compatible Tukey estimator laws. The [proof guide](../research/asymptotics-coverage/two-endpoints.md#why-only-one-observation-per-group-matters)
+explains why the two location masks share one spacing argument.
+Eventual uniqueness at uniform truth remains a separate written result.
 
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square

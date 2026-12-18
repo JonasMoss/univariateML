@@ -451,8 +451,9 @@ gives a measurable global maximizer. For $\lambda\ne2$ every such choice satisfi
 $$
   n(\hat\mu-\mu_0)/\sigma \Rightarrow \mathrm{Laplace}(0,1).
 $$
-At two the entire feasible interval maximizes the likelihood. The two
-remaining written Tukey rows concern uniform aliases with scale and shape free.
+At two the entire feasible interval maximizes the likelihood. The
+[uniform alias theorem](#global-clearance-limit) covers the different
+problem where both scale and shape are free.
 
 **Why the sign is enough.** Standardize the data to $x_i$, write $b=1/\lambda$,
 $m=\min_i x_i$, $M=\max_i x_i$ and set $A=n(m+b)$, $B=n(b-M)$.
@@ -654,7 +655,7 @@ and height vanish in probability uniformly over the maximizing set.
 uses the sample half-range for the free uniform radius and the largest
 absolute deviation from the known center for the held radius.
 
-### Conditional clearance limit
+### Global clearance limit
 
 For an endpoint group $J$ let $k=|J|$. Free location gives two groups
 of size one. Held location gives one group of size two, with the smaller
@@ -667,10 +668,12 @@ the scaled position tends to $2c$ and the scaled derivative tends to
 $V/(4c)$ along sequences with $v\to V>0$. Monotonicity traps the scaled
 position at $V/k$.
 
-[Alias.transfer](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
-combines these comparisons for a measurable report. It requires the
-bounds with high probability, positive principal shape, $b\to1$ and
-zero clearance on the uniform branch. The joint limit adds to the
+[Alias.global_limit](../../lean/Asymptotics/Families/TukeyAliasFitBounds.lean)
+verifies these conditions for both global fits. For either uniform
+representation there exists a measurable rule that returns a global
+maximum with probability tending to one. For every such rule the
+[transfer theorem](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+adds the following fitted coordinates jointly to the
 three sample coordinates
 $$
  \left(v,d,1_{\{\hat\lambda=1\}},(n h_J,n^{3/2}t_J)_J\right)
@@ -679,6 +682,53 @@ $$
 $$
 where $h_J$ is outward displacement in true halfwidth units. The held
 report repeats the same group in both slots.
+[Alias.displacements](../../lean/Asymptotics/Families/TukeyAliasCoordinates.lean)
+checks the identity between clearance minus the binding sample gap and
+outward displacement for every nonempty sample. The spatial unit is
+$b_0=\sigma_0/\lambda_0$, including at generating shape two.
+
+The two free endpoint displacements have independent limits. Their
+finer clearances both converge after scaling to the **same** random
+variable $V$. With location held, only the nearer extreme binds and the
+common radius changes both endpoints. The binding clearance limit is
+$V/2$. On the uniform branch the clearances are exactly zero.
+
+### Why only one observation per group matters
+
+Let $D_i$ be $U_i$ on the left or $1-U_i$ on the right. For a held
+center use $D_i=1-|2U_i-1|$ for the single group.
+[Alias.distance_law and Alias.sparse](../../lean/Asymptotics/Families/TukeyAliasSpacings.lean)
+show that each group gives an iid uniform sample. For $j$ attaining the
+minimum the [unit spacing bound](../../lean/Asymptotics/Endpoint/UnitSpacing.lean)
+gives
+$$
+ \frac{1}{n\sqrt n}\sum_{i\ne j}\frac{1}{D_i-D_j}\to_P0 .
+$$
+Folding before removing the minimum accounts for competition between
+sides even when the two extremes almost tie. The proof needs only this
+order, weaker than the written $O_P(n\log n)$ estimate.
+
+Take a small outward step at one endpoint or, with location held, at both.
+The fitted radius changes by $k/2$ times the step. Write $x_i$ for the
+fitted distance to that side in fitted halfwidth units, using the nearer
+side when folded, and $g$ for log density in these coordinates.
+[Alias.path_deriv](../../lean/Asymptotics/Families/TukeyAliasMotion.lean)
+and [Alias.axis_equation](../../lean/Asymptotics/Families/TukeyAliasStationary.lean)
+give the exact first-order equation at an inward maximum,
+$$
+ \sum_i (1-k x_i/2)g'(x_i)=nk/2 .
+$$
+For $k=1$ the weight cancels the opposite singularity as $x_i$ approaches
+two. For $k=2$ folding keeps $x_i\le1$. In either case
+[Alias.force_other](../../lean/Asymptotics/Families/TukeyAliasForce.lean)
+bounds each nonbinding term in absolute value by
+$8(1-\hat\lambda)/(D_i-D_j)$ on the localization event. Since
+$\sqrt n(1-\hat\lambda)$ is tight, their sum is $o_P(n)$.
+At the binding observation replacing the weight by one costs at most
+$4(1-\hat\lambda)$ with high probability. Thus
+[Alias.binding](../../lean/Asymptotics/Families/TukeyAliasBinding.lean)
+supplies the derivative condition on the inward branch and exact
+contact on the uniform branch.
 
 ### Controlling the spatial likelihood
 
@@ -727,13 +777,26 @@ by the desired accuracy, then the neighborhood and sample size.
 [Alias.prepare](../../lean/Asymptotics/Families/TukeyAliasSample.lean)
 controls the shared moment and expansion. [ProfileData.compare](../../lean/Asymptotics/Families/TukeyAliasWinner.lean)
 uses global optimality to compare with both trial intervals.
-The trial clearance serves only to bound the likelihood. The written
-proof predicts $n^{-3/2}$ clearance for the actual maximizer.
+The trial clearance serves only to bound the likelihood. The score
+equation determines the finer $n^{-3/2}$ scale at the maximizer.
+The stronger almost sure attainment and uniqueness conclusions of the
+written proof remain separate from the estimator law.
 
-**Remaining Lean work.** Control the sum of scores after removing the
-binding contacts and derive the derivative condition for the actual
-fits. The two rows remain written pending the full joint endpoint law.
-Eventual uniqueness in probability is a separate written conclusion.
+### Lean targets for the clearance law
+
+The following [cloud build](../../lean/README.md#cloud-setup) checks the
+remaining steps and the global theorem for both fitting masks.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.TukeyAliasBinding \
+  Asymptotics.Families.TukeyAliasCoordinates \
+  Asymptotics.Families.TukeyAliasFitBounds \
+  Asymptotics.Families.TukeyAliasForce \
+  Asymptotics.Families.TukeyAliasMotion \
+  Asymptotics.Families.TukeyAliasSpacings \
+  Asymptotics.Families.TukeyAliasStationary
+```
 
 ### Lean targets for the profile law
 

@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **822** now point directly
-to Lean-labelled evidence and **20** have written evidence. The
-[remaining proof routes](written.md) group those 20 rows by shared mathematics. See the
+Among the 842 law rows, **824** now point directly
+to Lean-labelled evidence and **18** have written evidence. The
+[remaining proof routes](written.md) group those 18 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 907 |
+| lean | 909 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 20 |
+| written | 18 |
 | written-local | 34 |
 | none | 0 |
 
@@ -296,12 +296,11 @@ gives almost sure eventual attainment and names the chi-square laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
-establishes the two remaining exact selection laws. The
-[Lean profile law](two-endpoints.md#what-transfers-to-a-fit) proves exact selection
-with limiting probability one half, jointly with the shape, gain, score
-and both sample gaps. [Global localization](two-endpoints.md#global-localization-at-uniform-truth)
-covers both generating shapes and all maximizers. The finer clearance
-law remains conditional on binding score estimates. Holding the original
+and the [Lean global law](two-endpoints.md#global-clearance-limit)
+give the joint limit of both sample gaps, the shape score, fitted shape,
+likelihood gain, exact selection, endpoint displacements and clearances.
+This completes the 27 compatible Tukey estimator laws. Three additional
+rows are incompatible. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.
 

@@ -1,6 +1,4 @@
 family,held,free,point,route,source,lean_start
-tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyAliasTransfer
-tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyAliasTransfer
 genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
 genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
 fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,LeftGB2DoubleParetoExperiment

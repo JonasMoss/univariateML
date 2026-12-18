@@ -60,8 +60,10 @@ global fit with the best uniform interval. [TukeyAliasDecision](Families/TukeyAl
 proves agreement on the exact branch. [TukeyAliasProfileLaw](Families/TukeyAliasProfileLaw.lean)
 gives the [joint law](../../research/asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
 of fitted shape, gain, selection, score and sample extremes for free or
-held location. [TukeyAliasTransfer](Families/TukeyAliasTransfer.lean)
-adds the fitted endpoint and clearance laws under binding score bounds.
+held location. [TukeyAliasFitBounds](Families/TukeyAliasFitBounds.lean)
+proves the [full joint estimator law](../../research/asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+including both fitted endpoints and the finer clearances. [TukeyAliasSpacings](Families/TukeyAliasSpacings.lean)
+folds the sample for a held center so both fits use the same spacing bound.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability from a gap outside every ball and local joint upper

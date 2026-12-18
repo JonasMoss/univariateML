@@ -3,7 +3,7 @@
 13 December 2026 · Pointwise limits for the exact global maximum of
 the [fitted family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md).
 All 30 rows in the [asymptotics map](../asymptotics-coverage/coverage.csv)
-now have a result, including incompatible cases. A separate shape-only
+now have Lean evidence, covering 27 estimator laws and three incompatible cases. A separate shape-only
 fit is supported by the code and covered below, outside the 30 rows.
 The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
 cover all compatible regular truths below one half. They give the joint
@@ -13,10 +13,10 @@ lower bound binds. Near fits have the same scaled estimator law. The
 include the joint critical fits, the fractional location law with
 both scale and shape held, and the [joint fractional fits](../asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
 with gain and both extremes. At the [uniform aliases](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-Lean proves the [joint law](../asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
-of both sample gaps, score, shape, gain and exact uniform selection
-for every measurable global fit. The finer endpoint clearance law
-still requires control of the nonbinding scores.
+Lean proves the [joint law](../asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+of both sample gaps, score, shape, gain, exact uniform selection,
+endpoint displacements and clearances for every measurable rule that
+maximizes globally with probability tending to one.
 
 For iid observations the quantile is
 $$

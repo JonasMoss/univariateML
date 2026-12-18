@@ -1,12 +1,13 @@
 # Tukey lambda on the fitted branch at bounded truths
 
 Written proof, 13 December 2026. The [Lean results](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-include the sample gap and score law, global localization and the
-[profile law](../asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
-for shape, twice the gain and exact selection. The Lean lower trial
-enlarges the best uniform radius by an arbitrarily small fixed multiple
-of $1/n$ at a given tolerance. The almost sure attainment statement,
-the binding score estimates and the uniqueness argument remain written.
+include global localization and the [full joint law](../asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+at either uniform representation. At a given tolerance the Lean lower
+trial enlarges the uniform radius by a small fixed multiple of $1/n$.
+Folding both sides together for a held center permits the weaker
+$o_P(n\sqrt n)$ spacing estimate in place of (8). This suffices for
+the estimator law. The almost sure attainment statement, sharper
+spacing bound and uniqueness argument remain written.
 
 At a uniform truth, fitting shape and scale together selects **exactly
 shape one** with limiting probability $1/2$. Otherwise the shape falls
