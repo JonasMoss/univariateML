@@ -256,6 +256,15 @@ joint likelihood difference limits through three halves remain a
 separate target. The 20 written estimator laws include two Tukey rows,
 both at uniform aliases with shape and scale free.
 
+**Uniform aliases.** The [joint gap and score limit](../research/asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
+and the spatial likelihood estimates are proved. The
+[transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+is conditional. First extend attainment and localization to shape one
+and prove the fixed-support expansion to verify the two comparisons.
+This would give exact selection for both fits. Next control the
+nonbinding scores for the finer clearance limit. Track uniqueness
+separately from the law of a selected maximizer.
+
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

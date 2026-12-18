@@ -283,8 +283,8 @@ of the limiting comparisons at positive-density edges.
 
 The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
-the count. Of these rows 20 have Lean classifications, including
-three incompatible cases, and 10 have written global limits. The
+the count. Of these rows 28 have Lean classifications, including
+three incompatible cases, and two have written global limits. The
 [regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
 cover every compatible truth below one half. The Gaussian law applies
 through the logistic shape. At $-1$ projection occurs only when both
@@ -296,7 +296,10 @@ gives almost sure eventual attainment and names the chi-square laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
-establishes the two remaining exact selection laws. Holding the original
+establishes the two remaining exact selection laws. The
+[Lean reduction](two-endpoints.md#tukey-uniform-aliases) proves the
+joint score and gap limit and gives sufficient conditions for both
+selection and the finer clearance law. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.
 

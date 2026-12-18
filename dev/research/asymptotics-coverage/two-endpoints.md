@@ -499,3 +499,114 @@ already gives the same estimator law. The [written proof](../evaluations/2026-12
 also gives the magnitude of the log likelihood difference, with a
 Poisson limit below $3/2$ and a change in Gaussian normalization at $3/2$.
 That stronger joint statement remains outside the Lean estimator theorem.
+
+## Tukey uniform aliases
+
+With both scale and shape free the uniform fit can win **exactly**.
+A second distinction only appears on a finer scale. The support moves
+inward by order $1/n$ in either branch. When the uniform fit loses, a
+binding observation sits a further distance of order $n^{-3/2}$ inside
+the fitted support. See the [written global theorem](../evaluations/2026-12-13-tukey-branch.md)
+for the two fits and conversion to physical units.
+
+### What the sample supplies
+
+The [avoidance theorem](../../lean/Asymptotics/Threshold/Avoidance.lean)
+applies to any fixed, square-integrable, finite-dimensional score with
+a distributional limit for its normalized sum. If $nP(B_n)\to c$ then
+the limiting score law on the event that all observations avoid $B_n$
+has weight $e^{-c}$ and the same conditional distribution. Indeed the
+mixed characteristic function error is controlled by
+$\sqrt{nP(B_n)}(\int_{B_n}\|S\|^2\,dP)^{1/2}$ and a term tending to
+zero from centering. This works even when the score diverges at the
+endpoints. Applying the argument to each upper quadrant of a pair of
+statistics gives independence of the limiting pair and the score.
+[Uniform gaps](../../lean/Asymptotics/Threshold/UniformScore.lean)
+use the union of the two deleted end intervals.
+
+At either generating shape $\lambda_0=1,2$ put $b_0=\sigma_0/\lambda_0$,
+$Y_i=1+(X_i-\mu_0)/b_0$ and $U_i=Y_i/2$. Define
+$$
+ S(u)=1+\tfrac12\log(u(1-u)),\quad I=\int_0^1 S(u)^2\,du,\qquad
+ Z_n=n^{-1/2}\sum_i S(U_i).
+$$
+[Alias.joint](../../lean/Asymptotics/Families/TukeyAliasScore.lean)
+applied to the transformed sample gives
+$$
+ (n\min_i Y_i,n\min_i(2-Y_i),Z_n)\Rightarrow(E_L,E_R,Z).
+$$
+The three variables are independent. The exponentials have rate $1/2$
+and $Z$ is centered Gaussian with variance $I$. Lean proves $I>0$ and
+uses the integral. The evaluation $1-\pi^2/12$ is in the written proof.
+[Alias.projected_limit](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+adds the optimizer, twice the gain and the exact boundary indicator
+of the quadratic problem. Their limits are $V=Z_+/I$, $Z_+^2/I$ and
+$1_{\{Z\le0\}}$. All these results concern observable statistics.
+
+### What transfers to a fit
+
+Write $v=\sqrt n(1-\hat\lambda)$ and $d=2(L_{\max}-L_H)$, where $L_H$
+is the best uniform log likelihood. [Alias.selection](../../lean/Asymptotics/Families/TukeyAliasProfile.lean)
+gives $P(v=0)\to1/2$ provided that, with probability tending to one,
+for a deterministic error $e_n\to0$,
+$$
+ v\ge0,\qquad \max(0,(Z_n)_+^2/I-e_n)\le d
+ \le 2(Z_n+e_n)v-(I-e_n)v^2 .
+$$
+The upper error vanishes at $v=0$. This forces exact equality when
+$Z_n$ is negative away from zero. An additive error alone would allow
+arbitrarily small positive departures.
+
+For an endpoint group $J$ let $k=|J|$. Free location gives two groups
+of size one. Held location gives one group of size two, with the smaller
+gap binding. Let $t$ be the clearance there in true halfwidth units and
+$b$ the fitted to true halfwidth ratio. On the inward branch require
+$y=t/b\in(0,2)$ and the log density derivative at $y$ divided by $n$
+to approach $k/2$. [Alias.invert](../../lean/Asymptotics/Families/TukeyAliasClearance.lean)
+obtains the clearance rate from this condition. At quantile $c/n^{3/2}$
+the scaled position tends to $2c$ and the scaled derivative tends to
+$V/(4c)$ along sequences with $v\to V>0$. Monotonicity traps the scaled
+position at $V/k$.
+
+[Alias.transfer](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+combines these comparisons for a measurable report. It requires the
+bounds with high probability, positive principal shape, $b\to1$ and
+zero clearance on the uniform branch. The joint limit adds to the
+three sample coordinates
+$$
+ \left(v,d,1_{\{\hat\lambda=1\}},(n h_J,n^{3/2}t_J)_J\right)
+ \Rightarrow
+ \left(V,Z_+^2/I,1_{\{Z\le0\}},(-\min_{j\in J} E_j,V/k_J)_J\right),
+$$
+where $h_J$ is outward displacement in true halfwidth units. The held
+report repeats the same group in both slots.
+
+### Controlling the spatial likelihood
+
+[Alias.spatial_sum and edge_mean](../../lean/Asymptotics/Families/TukeyAliasSpatial.lean)
+give finite-sample bounds and the strong law for their common moment.
+Let $g$ be the log density at fixed $\lambda\in(0,1)$ on $(0,2)$,
+$a(x)=\min(x,2-x)$ and $M_p=\sum_i a(Y_i)^{-p}$ for $0<p<1$.
+Then $M_p/n$ converges almost surely to a finite constant. Moving
+each point within the open support by at most $D$ gives
+$$
+ \sum_i [g(Y'_i)-g(Y_i)]
+ \le \frac{2(1-\lambda)}{\lambda p}D^p M_p .
+$$
+The reverse bound uses $D(1+D/\delta)$ in place of $D$ if all moved
+points have margin at least $\delta>0$. It follows by reflection and
+integration of $xg'(x)\le2(1-\lambda)/\lambda$.
+
+This suggests a shorter lower trial for the written argument. Take
+$p=3/4$, $1-\lambda=O_P(n^{-1/2})$, $D=O_P(n^{-1})$ and give every
+group clearance $n^{-5/4}$. The standardized margin is then bounded
+below by a constant times $n^{-5/4}$ near the true radius. The width
+cost is $O(n^{-1/4})$ and the reverse bound is $O_P(n^{-1/16})$.
+This choice of trial needs no count of observations in a shrinking layer.
+
+**Remaining Lean work.** Establish global attainment and localization
+at the principal uniform truth. Combine the fixed-support shape Taylor
+expansion, width cost and spatial comparisons to verify the profile
+bounds. Control the sum of scores after removing the binding contacts
+to prove the derivative condition. Eventual uniqueness in probability
+is a separate conclusion of the written proof. Both rows remain written.

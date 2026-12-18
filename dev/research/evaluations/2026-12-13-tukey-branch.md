@@ -1,7 +1,9 @@
 # Tukey lambda on the fitted branch at bounded truths
 
-Written proof, 13 December 2026. The new global and uniform-boundary
-arguments have not been formalized in Lean.
+Written proof, 13 December 2026. The [Lean results](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
+include the first line of (1), spatial likelihood bounds and a
+conditional transfer for the remaining coordinates. The global
+maximizer hypotheses at uniform truth remain to be verified in Lean.
 
 At a uniform truth, fitting shape and scale together selects **exactly
 shape one** with limiting probability $1/2$. Otherwise the shape falls

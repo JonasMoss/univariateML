@@ -45,6 +45,16 @@ combines the smooth result with a [reflection argument](../../research/asymptoti
 for U-shaped densities. [TukeyContactScore](Families/TukeyContactScore.lean)
 gives the exact second moment cutoff at three halves.
 
+At uniform truth [Threshold.Avoidance](Threshold/Avoidance.lean) and
+[Threshold.UniformScore](Threshold/UniformScore.lean) separate both
+extremes from the [inward score](Families/TukeyAliasScore.lean).
+[TukeyAliasProfile](Families/TukeyAliasProfile.lean) gives exact selection
+under two likelihood comparisons. [TukeyAliasSpatial](Families/TukeyAliasSpatial.lean)
+bounds the spatial contribution and [TukeyAliasClearance](Families/TukeyAliasClearance.lean)
+inverts the binding score. [TukeyAliasTransfer](Families/TukeyAliasTransfer.lean)
+gives the [conditional joint law](../../research/asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
+for free or held location.
+
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint
 continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)

@@ -12,7 +12,7 @@ The [two-endpoint results](two-endpoints.md) include the fractional
 Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws),
 the [four joint fractional fits](two-endpoints.md#fractional-tukey-global-laws)
 and the [Laplace contact law](two-endpoints.md#tukey-contact-competition).
-Only the two uniform alias rows remain for Tukey.
+Only the two [uniform alias rows](two-endpoints.md#tukey-uniform-aliases) remain for Tukey.
 The two-fractional beta theorem
 covers a subset of a row that also includes mixed exponents.
 
@@ -54,7 +54,7 @@ below gives a target for assembly or further proof.
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
-| `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
+| `alias` | 2 | Tukey uniform representations with free shape and scale. Verify the profile and binding score bounds for the global fit in the [conditional transfer](two-endpoints.md#what-transfers-to-a-fit). |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its

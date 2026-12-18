@@ -127,6 +127,7 @@ public import Asymptotics.Threshold.Extreme
 public import Asymptotics.Threshold.Exponential
 public import Asymptotics.Threshold.ParetoPower
 public import Asymptotics.Threshold.Uniform
+public import Asymptotics.Threshold.UniformScore
 public import Asymptotics.Families.GenGamma
 public import Asymptotics.Uniform.CLT
 public import Asymptotics.Uniform.Mapping
@@ -165,6 +166,7 @@ public import Asymptotics.Chaining.NormalLocation
 public import Asymptotics.Chaining.Homeomorphism
 public import Asymptotics.Threshold.JumpReduction
 public import Asymptotics.Threshold.JumpJoint
+public import Asymptotics.Threshold.Avoidance
 public import Asymptotics.Threshold.JumpScale
 public import Asymptotics.Threshold.JumpScaleLimits
 public import Asymptotics.Threshold.Contact
@@ -1872,6 +1874,11 @@ public import Asymptotics.Families.HyperRationalMesh
 public import Asymptotics.Families.NIGNormalChartInverse
 public import Asymptotics.Families.PoissonCornerCellConsistency
 public import Asymptotics.Families.TukeyUniformShapeScore
+public import Asymptotics.Families.TukeyAliasClearance
+public import Asymptotics.Families.TukeyAliasProfile
+public import Asymptotics.Families.TukeyAliasScore
+public import Asymptotics.Families.TukeyAliasSpatial
+public import Asymptotics.Families.TukeyAliasTransfer
 public import Asymptotics.Families.GedUniformExperiment
 public import Asymptotics.Families.GedAffine
 public import Asymptotics.Families.GedAffineLaw
