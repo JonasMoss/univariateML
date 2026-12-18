@@ -215,16 +215,66 @@ With probability tending to one, every observation lies strictly inside
 the fitted support and every relative local maximum in that window maps
 to the unique global fit. Other local maxima far from truth remain possible.
 
+## Critical Tukey global laws
+
+At $\lambda_0=1/2$ the [global law](../../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
+gives joint convergence of the estimates and twice the maximized log
+likelihood gain for **every fit with shape free**. It supplies existence
+of a measurable sequence that maximizes with probability tending to one.
+Every such sequence has the stated law. Location and positive scale at
+truth are arbitrary. The separate selection theorem above gives uniqueness
+on an event of probability tending to one.
+
+Set $r_n=\sqrt{n\log n}$. The [linear coordinates](../../lean/Asymptotics/Families/TukeyCriticalChart.lean)
+are $z_L=r_n m$ and $z_R=r_n(2-2a-m)$. The physical outward displacements
+in units of the true radius $b_0=\sigma_0/\lambda_0$ are exactly
+$L=z_L/(a r_n)$ and $R=z_R/(a r_n)$. Holding location sets $z_L=z_R$.
+Holding scale imposes $t=a/2$, so
+$$
+  r_n(t-1/2)=-(z_L+z_R)/4.
+$$
+The shape error then vanishes at the root-$n$ scale and remains visible
+at the endpoint rate. The [moving trial expansion](../../lean/Asymptotics/Families/TukeyCriticalWindow.lean)
+uses these identities before maximizing.
+
+**Why bounded windows suffice.** The [concave maximum theorem](../../lean/Asymptotics/Convex/MovingPeak.lean)
+compares a candidate optimum with the sphere of any fixed radius around
+it. Compactness and strict optimality in the limit give a strict gap on
+the sphere along successful sequences. By concavity a better point farther
+away would contradict this gap where the segment crosses the sphere.
+Only the limiting optimum must eventually be feasible. A diagonal
+subsequence argument allows the window size to grow and the error to
+shrink while the exceptional probability goes to zero. The [application](../../lean/Asymptotics/Families/TukeyCriticalFit.lean)
+uses global selection inside the chart and cancels the normalization
+constant in the log gain.
+
+Let $G_L,G_R,W$ be the independent Gaussian limits above. Set
+$(Z_L,Z_R)=(G_L,G_R)$ with location free. With location held set
+$Z_L=Z_R=(G_L+G_R)/2$. Put $C=(Z_R-Z_L)/2$, $D=(Z_L+Z_R)/2$ and
+$U=W/J$ with scale free, $U=0$ with scale held. In the order used by
+[the reported statistic](../../lean/Asymptotics/Families/TukeyCriticalReport.lean)
+the limits are
+
+| Statistic | Limit |
+|---|---|
+| $r_n(\hat L,\hat R,(\hat\mu-\mu_0)/b_0)$ | $(Z_L,Z_R,C)$ |
+| $r_n(\hat\sigma/(\hat\lambda b_0)-1)$ | $D$ |
+| Shape error, multiplied by $\sqrt n$ with scale free or $r_n$ with scale held | $U$ with scale free or $-D/2$ with scale held |
+| $\sqrt n(\hat\sigma-\sigma_0)/b_0$ | $U$ |
+| $r_n(\hat\sigma/b_0-\hat\lambda)$ | $D/2$ |
+| Twice the gain over truth | $Z_L^2+Z_R^2+JU^2$ |
+
+Lean proves the last quadratic identity directly. Its chi-square
+interpretation follows by counting independent standard normal squares.
+Pooling the endpoints contributes one square, and holding scale deletes
+the shape square. With both location and scale held the shape variance
+is $1/8$ at the endpoint rate. This last fit is outside the three tracked
+critical rows with free shape.
+
 ## Next proofs for Tukey
 
-Use linear local endpoint coordinates $z_L=r_n m$ and
-$z_R=r_n(2-2a-m)$ in the concavity theorem. The physical outward
-displacements are exactly $L=z_L/(a r_n)$ and $R=z_R/(a r_n)$.
-For $r_n=\sqrt{n\log n}$ transfer the uniform critical expansion to
-these coordinates and recover the fit and its gain. With scale held,
-$\sqrt n(t-s)=-s\sqrt n(z_L+z_R)/(2r_n)$ vanishes on bounded windows.
-For $r_n=n^s$ and $s>1/2$, the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
+For $r_n=n^s$ and $1/2<s<1$, the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
 applies to clipped log factors given their marginal limits. Prove those
-limits and control near contact when removing clipping. The three critical
-and four fractional joint estimator laws remain written. The contact and
-alias problems have separate limit geometry.
+limits and control near contact when removing clipping. The four
+fractional joint estimator laws remain written. The contact and alias
+problems have separate limit geometry.

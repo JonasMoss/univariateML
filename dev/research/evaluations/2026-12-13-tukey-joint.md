@@ -2,7 +2,9 @@
 
 Written proof, 13 December 2026. We give seven global estimator laws
 for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md)
-at $1/2\le\lambda_0<1$. The seven estimator laws remain written.
+at $1/2\le\lambda_0<1$. The [critical global theorem](../../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
+covers all three critical rows and the additional shape-only corollary.
+The four fractional rows remain written.
 [Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 the critical likelihood expansion, the shape increment with clearance
 and uniform negativity of the shape curvature. The
@@ -15,10 +17,10 @@ the shape is then estimated.
 
 | Held at truth | $\lambda_0=1/2$ | $1/2<\lambda_0<1$ | Endpoint constraint | Additional free shape coordinate |
 |---|---|---|---|---|
-| none | new | new | none | yes |
-| $\mu$ | new | new | equal displacements | yes |
-| $\sigma$ | new | new | none | no |
-| $\lambda$ | [earlier Lean result](../../lean/Asymptotics/Families/TukeyCriticalPair.lean) | new | none | no |
+| none | Lean | written | none | yes |
+| $\mu$ | Lean | written | equal displacements | yes |
+| $\sigma$ | Lean | written | none | no |
+| $\lambda$ | [earlier Lean result](../../lean/Asymptotics/Families/TukeyCriticalPair.lean) | written | none | no |
 
 These are pointwise assertions for fixed true parameters. Other hold
 patterns, including [location only](2026-12-13-tukey-fractional.md),

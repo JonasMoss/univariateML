@@ -37,6 +37,10 @@ and [held-shape logistic limits](Families/TukeySeamLogistic.lean).
 combines the regular result with [selection in inverse affine coordinates](Families/TukeyJointUnique.lean)
 at and above one half. See the [two-endpoint guide](../../research/asymptotics-coverage/two-endpoints.md#joint-concavity-and-global-uniqueness)
 for the curvature argument and the exact held-scale constraint.
+[MovingPeak](Convex/MovingPeak.lean) transfers a sequential expansion
+on varying concave domains to a joint limit of the maximizer and value.
+At shape one half the [global law](Families/TukeyCriticalLaw.lean) gives
+the reported fit and twice the gain for every mask with shape free.
 [Confine.AffinityWindow](Confine/AffinityWindow.lean) turns an affinity gap,
 pointwise density control and a sample density lower bound into localization
 on a shrinking ball. Its exterior step requires separate global separation.

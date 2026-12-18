@@ -24,8 +24,8 @@ refer to unbounded likelihoods. Further formalization can focus on the
 written laws and the scope of earlier estimator theorems.
 
 **Current audit, 17 December.** The [46 qualified law rows](../research/asymptotics-coverage/qualifications.md)
-all have direct evidence. Of 842 law rows, 814 now point directly to
-Lean-labelled evidence and 28 have written evidence. The original direct rows retain
+all have direct evidence. Of 842 law rows, 817 now point directly to
+Lean-labelled evidence and 25 have written evidence. The original direct rows retain
 their stated hypotheses. The audit also exposed a vacuous one-observation
 premise in the GEV exact-fit theorems, now repaired.
 
@@ -236,11 +236,12 @@ shape curvature bound uniform up to either moving contact. The
 [selection theorem](../research/asymptotics-coverage/two-endpoints.md#joint-concavity-and-global-uniqueness)
 uses an inverse affine chart to prove joint concavity and global
 uniqueness with high probability, including the exact held-scale slice.
-Next express the critical expansion in that chart and transfer its
-quadratic maximum to the three global estimator laws. The fractional argument also needs
+The [critical global law](../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
+transfers the quadratic maximum to all three estimator laws, the
+shape-only corollary and the joint gains. The fractional argument needs
 marginal likelihood limits and removal of clipping.
 
-The 28 written laws include 10 Tukey rows.
+The 25 written laws include seven Tukey rows.
 For regular Tukey lambda, separate
 follow-ups are almost sure eventual attainment and the named chi-square
 laws for the limiting quadratic forms. Preserve the distinction between

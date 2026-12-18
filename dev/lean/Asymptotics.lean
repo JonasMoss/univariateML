@@ -59,6 +59,7 @@ public import Asymptotics.Geometry.MonotoneClosure
 public import Asymptotics.Convex.Uniform
 public import Asymptotics.Convex.Argmin
 public import Asymptotics.Convex.RandomDomain
+public import Asymptotics.Convex.MovingPeak
 public import Asymptotics.Convex.Expansion
 public import Asymptotics.Convex.Likelihood
 public import Asymptotics.Convex.Quadratic
@@ -1602,6 +1603,11 @@ public import Asymptotics.Families.TukeyLocationAttainment
 public import Asymptotics.Families.TukeyMovingShape
 public import Asymptotics.Families.TukeyShapeConcavity
 public import Asymptotics.Families.TukeyShapeCritical
+public import Asymptotics.Families.TukeyCriticalChart
+public import Asymptotics.Families.TukeyCriticalFit
+public import Asymptotics.Families.TukeyCriticalLaw
+public import Asymptotics.Families.TukeyCriticalReport
+public import Asymptotics.Families.TukeyCriticalWindow
 public import Asymptotics.Families.TukeyShapeCurvature
 public import Asymptotics.Families.TukeyShapeInformation
 public import Asymptotics.Families.TukeyShapeLAN
