@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Threshold.JumpJoint
+import all Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Threshold.Extreme
 public import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
 public import Mathlib.Probability.Independence.InfinitePi
@@ -9,7 +10,14 @@ import Mathlib.Probability.Independence.Integration
 
 set_option linter.style.header false
 
-/-! # Factorization of rare-window events and ordinary score products -/
+/-! # Factorization of rare-window events and ordinary score products
+
+A window event depends on all observations only through marks that vanish
+off a rare set. The exact finite-n bound `rare_window_mixed_bound` gives the
+product limit `rare_window_mixed_limit` for any bounded multiplicative test
+whose rare-set oscillation vanishes. For the characteristic factors of an
+L² score the oscillation is controlled by the expected number of rare hits
+(`scoreChar_oscillation`), giving `score_window_mixed`. -/
 
 public section
 
@@ -253,6 +261,131 @@ theorem rare_window_mixed_bound (s : IIDSample P ν) (w : ℝ → ℝ) (g : ℝ 
   unfold I F windowProduct at hn
   rw [integral_indicator₀ hE,mul_comm (a^n)] at hn
   exact hn
+
+/-- Limit form of `rare_window_mixed_bound`: a window event whose probability
+converges is asymptotically independent of every mark product whose power
+mean converges and whose oscillation on the rare sets is `o(1/n)`. -/
+theorem rare_window_mixed_limit (s : IIDSample P ν) {w : ℕ → ℝ → ℝ} {g : ℕ → ℝ → ℂ}
+    (hw : ∀ n, Measurable (w n)) (hg : ∀ n, Measurable (g n)) (hg1 : ∀ n x, ‖g n x‖ ≤ 1)
+    {B : ℕ → Set ℝ} (hB : ∀ n, MeasurableSet (B n))
+    (hzero : ∀ᶠ n in atTop, ∀ x ∉ B n, w n x = 0)
+    (hrare : Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in B n, ‖g n x - ∫ y, g n y ∂ν‖ ∂ν)
+      atTop (𝓝 0))
+    {c : ℂ} (hpow : Tendsto (fun n ↦ (∫ x, g n x ∂ν)^n) atTop (𝓝 c))
+    (t : ℕ → ℝ) {q : ℝ}
+    (hq : Tendsto (fun n ↦ P.real {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)})
+      atTop (𝓝 q)) :
+    Tendsto (fun n ↦ ∫ ω in {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)},
+      ∏ i ∈ Finset.range n, g n (s.obs i ω) ∂P) atTop (𝓝 ((q:ℂ) * c)) := by
+  apply tendsto_iff_norm_sub_tendsto_zero.2
+  have hd := tendsto_iff_norm_sub_tendsto_zero.1
+    (((Complex.continuous_ofReal.tendsto q).comp hq).mul hpow)
+  have hlim := hrare.add hd
+  rw [zero_add] at hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
+  filter_upwards [hzero] with n hn
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add
+    (rare_window_mixed_bound s (w n) (g n) (hw n) (hg n) (hg1 n) (B n) (hB n) hn n (t n)) le_rfl)
+
+section Score
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+open RealInnerProductSpace in
+/-- An L² score oscillates by `o(1/n)` on rare sets of bounded expected
+hit count, at the ordinary normalization. -/
+theorem scoreChar_oscillation {g : ℝ → E} (hg : Measurable g) (h2 : MemLp g 2 ν)
+    {B : ℕ → Set ℝ} {k : ℝ}
+    (hp : Tendsto (fun n : ℕ ↦ (n : ℝ) * ν.real (B n)) atTop (𝓝 k)) (u : E) :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) * ∫ x in B n,
+      ‖Threshold.scoreChar u g n x - ∫ y, Threshold.scoreChar u g n y ∂ν‖ ∂ν) atTop (𝓝 0) := by
+  have hm : Tendsto (ν ∘ B) atTop (𝓝 0) := by
+    have h := hp.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
+    have hh := (ENNReal.continuous_ofReal.tendsto _).comp h
+    rw [ENNReal.ofReal_zero] at hh
+    refine hh.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    simp [measureReal_def, (Nat.cast_pos (α := ℝ)).mpr hn |>.ne']
+  have hi : Integrable (fun x ↦ ‖g x‖^2) ν := h2.integrable_norm_pow (by decide)
+  have hs := hi.tendsto_setIntegral_nhds_zero hm
+  have hlim := ((Real.continuous_sqrt.continuousAt.tendsto.comp hp).mul_const ‖u‖).mul
+    (Real.continuous_sqrt.continuousAt.tendsto.comp hs)
+  simp only [Function.comp_apply, Real.sqrt_zero, mul_zero] at hlim
+  have hmean := ((Threshold.scoreChar_mean_tendsto (ν := ν) u hg).sub
+    (tendsto_const_nhds (x := (1 : ℂ)))).norm
+  rw [sub_self, norm_zero] at hmean
+  have ht := hlim.add (hp.mul hmean)
+  rw [mul_zero, add_zero] at ht
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+    (Eventually.of_forall fun n ↦ mul_nonneg (Nat.cast_nonneg _)
+      (integral_nonneg fun _ ↦ norm_nonneg _)) ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  let f := Threshold.scoreChar u g n
+  let m := ∫ x, f x ∂ν
+  let c := (Real.sqrt (n : ℝ))⁻¹ * ‖u‖
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hcs : (∫ x in B n, ‖g x‖ ∂ν) ≤ Real.sqrt (ν.real (B n)) *
+      Real.sqrt (∫ x in B n, ‖g x‖^2 ∂ν) := by
+    have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := ν.restrict (B n))
+      (p := 2) (q := 2) (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun x ↦ ‖g x‖)
+      (by norm_num [Real.holderConjugate_iff])
+      (ae_of_all _ fun _ ↦ zero_le_one) (ae_of_all _ fun _ ↦ norm_nonneg _)
+      (memLp_const _) (by simpa using (h2.restrict (B n)).norm)
+    simpa [Real.sqrt_eq_rpow, Real.rpow_natCast, measureReal_def, Measure.restrict_apply_univ]
+      using h
+  have hb : (∫ x in B n, ‖f x - m‖ ∂ν) ≤
+      c * (∫ x in B n, ‖g x‖ ∂ν) + ν.real (B n) * ‖m - 1‖ := by
+    have hj := ((h2.integrable (by norm_num)).norm.const_mul c).restrict (s := B n)
+    rw [← integral_const_mul, ← smul_eq_mul, ← setIntegral_const,
+      ← integral_add hj (integrable_const _)]
+    refine integral_mono ((Threshold.scoreChar_integrable u hg n).sub (integrable_const m)).norm.restrict
+      (hj.add (integrable_const _)) fun x ↦ ?_
+    change ‖f x - m‖ ≤ c * ‖g x‖ + ‖m - 1‖
+    rw [show f x - m = (f x - 1) - (m - 1) by ring]
+    exact (norm_sub_le _ _).trans (add_le_add_left (Threshold.scoreChar_bound u g n x) _)
+  have hc : 0 ≤ c := by unfold c; positivity
+  have hle := mul_le_mul_of_nonneg_left
+    (hb.trans (add_le_add_left (mul_le_mul_of_nonneg_left hcs hc) _)) hn'.le
+  refine hle.trans_eq ?_
+  rw [Real.sqrt_mul hn'.le]
+  have he : (n : ℝ) * (Real.sqrt (n : ℝ))⁻¹ = Real.sqrt (n : ℝ) := by
+    field_simp
+    exact (Real.sq_sqrt hn'.le).symm
+  dsimp only [c, m, f]
+  rw [mul_add, ← mul_assoc, ← mul_assoc, ← mul_assoc, he]
+  ring
+
+open RealInnerProductSpace in
+/-- Product limit of a rare-window event and an L² score, given the
+convergence of the event probabilities and of the expected rare hits. -/
+theorem score_window_mixed (s : IIDSample P ν) {S : ℝ → E} (hS : Measurable S)
+    (h2 : MemLp S 2 ν) {Q : Measure E} [IsProbabilityMeasure Q]
+    (hclt : TendstoInDistribution (normalizedScore s S) atTop id (fun _ ↦ P) Q)
+    {B : ℕ → Set ℝ} (hB : ∀ n, MeasurableSet (B n)) {k : ℝ}
+    (hp : Tendsto (fun n : ℕ ↦ (n : ℝ) * ν.real (B n)) atTop (𝓝 k))
+    {w : ℕ → ℝ → ℝ} (hw : ∀ n, Measurable (w n))
+    (hzero : ∀ᶠ n in atTop, ∀ x ∉ B n, w n x = 0) (t : ℕ → ℝ) {q : ℝ}
+    (hq : Tendsto (fun n ↦ P.real {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)})
+      atTop (𝓝 q)) (u : E) :
+    Tendsto (fun n ↦ ∫ ω in {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)},
+      Complex.exp ((↑⟪normalizedScore s S n ω, u⟫ : ℂ) * Complex.I) ∂P)
+      atTop (𝓝 ((q:ℂ) * charFun Q u)) := by
+  have hc := hclt.tendsto_charFun u
+  rw [Measure.map_id] at hc
+  have hpow : Tendsto (fun n ↦ (∫ x, Threshold.scoreChar u S n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
+    refine hc.congr fun n ↦ ?_
+    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
+    exact (Threshold.scoreChar_unrestricted s u hS n).symm
+  have h := rare_window_mixed_limit s hw (Threshold.scoreChar_measurable u hS)
+    (fun n x ↦ (Threshold.scoreChar_norm u S n x).le) hB hzero (scoreChar_oscillation hS h2 hp u) hpow t hq
+  refine h.congr fun n ↦ setIntegral_congr_fun₀ ?_ fun ω _ ↦ ?_
+  · exact nullMeasurableSet_lt aemeasurable_const
+      (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hw n).comp_aemeasurable (s.law i).aemeasurable)
+  · rw [← Fin.prod_univ_eq_prod_range (fun i ↦ Threshold.scoreChar u S n (s.obs i ω)), Threshold.scoreChar_prod]
+
+end Score
 
 end Asymptotics.Endpoint
 

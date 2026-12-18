@@ -157,7 +157,6 @@ theorem face_window_mixed_limit {a b : ℝ} (hab : a<b)
   letI := law_probability_domain (p := (a,b,b)) ⟨hab,hab.le,le_rfl⟩
   let g := faceChar a b u
   let A n := ∫ x,g n x ∂ν
-  let E n := {ω | t n<∑ i ∈ Finset.range n,w n (s.obs i ω)}
   let S n ω := Edge.score (law (0,b-a,b-a)) 2 (rate n) n (fun i ↦ s.obs i ω-a) 0
   let Q := gaussianReal 0 (1/(b-a)^2).toNNReal
   have hclt : TendstoInDistribution S atTop id (fun _ ↦ P) Q := by
@@ -185,29 +184,11 @@ theorem face_window_mixed_limit {a b : ℝ} (hab : a<b)
       ring
     simp_rw [hp]
     exact hh
-  have hprob : Tendsto (fun n ↦ (P.real (E n):ℂ)) atTop (𝓝 (q:ℂ)) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp hq
-  have hmain := hprob.mul hpow
-  let z := (q:ℂ)*charFun Q u
-  have hdiff := (hmain.sub (tendsto_const_nhds (x:=z))).norm
-  rw [sub_self,norm_zero] at hdiff
-  have hrare := face_rare_char hab M hM u
-  have hsum := hrare.add hdiff
-  rw [zero_add] at hsum
-  apply (tendsto_iff_norm_sub_tendsto_zero).2
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
-    (fun _ ↦ norm_nonneg _) ?_
-  intro n
-  have hb := rare_window_mixed_bound s (w n) (g n) (hw n) (faceChar_measurable a b u n)
-    (fun x ↦ (faceChar_norm a b u n x).le) (Ioi (b-M/(n:ℝ))) measurableSet_Ioi (hz n) n (t n)
-  dsimp only [g] at hb
-  simp_rw [faceChar_prod hab s u n] at hb
-  let y := ∫ ω in E n, phase (u*S n ω) ∂P
-  let x := (P.real (E n):ℂ)*(A n)^n
-  change ‖y-z‖≤_
-  calc
-    _ ≤ ‖y-x‖+‖x-z‖ := by rw [show y-z=(y-x)+(x-z) by ring]; exact norm_add_le _ _
-    _ ≤ _ := add_le_add hb le_rfl
+  have h := rare_window_mixed_limit s hw (faceChar_measurable a b u)
+    (fun n x ↦ (faceChar_norm a b u n x).le) (fun _ ↦ measurableSet_Ioi)
+    (Eventually.of_forall hz) (face_rare_char hab M hM u) hpow t hq
+  simp_rw [faceChar_prod hab s u] at h
+  exact h
 
 /-- Reflection is measure preserving and carries the full face law,
 including its boundary density convention. -/

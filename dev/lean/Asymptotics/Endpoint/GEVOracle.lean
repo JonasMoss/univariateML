@@ -626,90 +626,6 @@ theorem endpoint_oracle_mixed_char {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 :
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     _ < η := by dsimp [δ] at *; linarith
 
-theorem vector_joint_of_mixed_char_any_tail {X : ℕ → Ω → ℝ} {Y : ℕ → Ω → Nuisance}
-    (hX : ∀ n, AEMeasurable (X n) P) (hY : ∀ n, AEMeasurable (Y n) P)
-    {F : Measure ℝ} [IsProbabilityMeasure F] {Q : Measure Nuisance} [IsProbabilityMeasure Q]
-    (hmix : ∀ (t : ℝ) (u : Nuisance), Tendsto
-      (fun n ↦ ∫ ω in (X n ⁻¹' Ioi t),
-        Complex.exp ((↑⟪Y n ω,u⟫ : ℂ)*Complex.I) ∂P)
-      atTop (𝓝 ((F.real (Ioi t) : ℂ)*charFun Q u))) :
-    TendstoInDistribution (fun n ω ↦ (X n ω,Y n ω)) atTop id (fun _ ↦ P) (F.prod Q) := by
-  have hrect (t : ℝ) (B : Set Nuisance) (hB : MeasurableSet B) (hnull : Q (frontier B)=0) :
-      Tendsto (fun n ↦ P.real ((X n ⁻¹' Ioi t) ∩ (Y n ⁻¹' B)))
-        atTop (𝓝 (F.real (Ioi t)*Q.real B)) := by
-    by_cases hp : 0 < F.real (Ioi t)
-    · exact Threshold.mixed_char_rectangle hX hY t _ hp (hmix t) B hB hnull
-    · have hz : F.real (Ioi t)=0 := le_antisymm (le_of_not_gt hp) measureReal_nonneg
-      have ht := Complex.continuous_re.continuousAt.tendsto.comp (hmix t 0)
-      rw [hz,Complex.ofReal_zero,zero_mul] at ht
-      have htail : Tendsto (fun n ↦ P.real (X n ⁻¹' Ioi t)) atTop (𝓝 0) := by
-        refine ht.congr ?_
-        intro n
-        simp only [Function.comp_apply,inner_zero_right,Complex.ofReal_zero,zero_mul,
-          Complex.exp_zero,setIntegral_const,Complex.real_smul,mul_one,
-          Complex.ofReal_re,Complex.zero_re]
-      rw [hz,zero_mul]
-      apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htail
-      · exact fun _ ↦ measureReal_nonneg
-      · exact fun _ ↦ measureReal_mono inter_subset_left
-  let S := {s : Set ℝ | ∃ a b : ℝ, a < b ∧ Ioc a b = s}
-  let T := {s : Set Nuisance | MeasurableSet s ∧ Q (frontier s) = 0}
-  have hS : IsPiSystem S := isPiSystem_Ioc (id : ℝ → ℝ) id
-  have hT : IsPiSystem T := by
-    intro a ha b hb _
-    refine ⟨ha.1.inter hb.1, measure_mono_null (frontier_inter_subset a b) ?_⟩
-    exact measure_union_null (measure_mono_null inter_subset_left ha.2)
-      (measure_mono_null inter_subset_right hb.2)
-  have hXY n := (hX n).prodMk (hY n)
-  refine ⟨hXY, measurable_id.aemeasurable, ?_⟩
-  let μ (n : ℕ) : ProbabilityMeasure (ℝ × Nuisance) :=
-    ⟨P.map (fun ω ↦ (X n ω,Y n ω)), inferInstance⟩
-  let q : ProbabilityMeasure (ℝ × Nuisance) := ⟨F.prod Q, inferInstance⟩
-  have hq : (⟨(F.prod Q).map id, inferInstance⟩ : ProbabilityMeasure (ℝ × Nuisance)) = q :=
-    Subtype.ext Measure.map_id
-  rw [hq]
-  change Tendsto μ atTop (𝓝 q)
-  apply (hS.prod hT).tendsto_probabilityMeasure_of_tendsto_of_mem
-  · rintro _ ⟨_, ⟨a,b,_,rfl⟩, _, ⟨hB,_⟩, rfl⟩
-    exact measurableSet_Ioc.prod hB
-  · intro U hU x hx
-    obtain ⟨v,hv,w,hw,hsub⟩ := mem_nhds_prod_iff.mp (hU.mem_nhds hx)
-    obtain ⟨⟨a,b⟩,hab,hvsub⟩ := (nhds_basis_Ioo x.1).mem_iff.mp hv
-    obtain ⟨d,hxd,hdb⟩ := exists_between hab.2
-    obtain ⟨r,hr,hrsub⟩ := Metric.mem_nhds_iff.mp hw
-    obtain ⟨r',hr',hnull⟩ := exists_null_frontier_thickening Q {x.2} hr
-    rw [Metric.thickening_singleton] at hnull
-    refine ⟨Ioc a d ×ˢ Metric.ball x.2 r',
-      ⟨_, ⟨a,d,hab.1.trans hxd,rfl⟩, _, ⟨Metric.isOpen_ball.measurableSet,hnull⟩,rfl⟩,
-      mem_nhds_prod_iff.mpr ⟨_,mem_of_superset (Ioo_mem_nhds hab.1 hxd) Ioo_subset_Ioc_self,
-        _,Metric.ball_mem_nhds _ hr'.1,subset_rfl⟩, ?_⟩
-    have hleft : Ioc a d ⊆ v := fun y hy ↦ hvsub ⟨hy.1,hy.2.trans_lt hdb⟩
-    exact (prod_mono hleft ((Metric.ball_subset_ball hr'.2.le).trans hrsub)).trans hsub
-  · rintro _ ⟨_, ⟨a,b,hab,rfl⟩, B, ⟨hB,hnull⟩, rfl⟩
-    have hh (t : ℝ) : Tendsto (fun n ↦ (μ n : Measure (ℝ × Nuisance)).real (Ioi t ×ˢ B))
-        atTop (𝓝 (F.real (Ioi t) * Q.real B)) := by
-      refine (hrect t B hB hnull).congr fun n ↦ ?_
-      exact (congrArg ENNReal.toReal (Measure.map_apply_of_aemeasurable (hXY n)
-          (measurableSet_Ioi.prod hB))).symm
-    have he (M : Measure (ℝ × Nuisance)) [IsProbabilityMeasure M] :
-        M.real (Ioc a b ×ˢ B) = M.real (Ioi a ×ˢ B) - M.real (Ioi b ×ˢ B) := by
-      rw [← Ioi_sdiff_Ioi]
-      have hset : (Ioi a \ Ioi b) ×ˢ B = (Ioi a ×ˢ B) \ (Ioi b ×ˢ B) := by
-        rw [prod_sdiff_prod, sdiff_self, prod_empty, empty_union]
-      rw [hset, measureReal_sdiff (prod_mono_left (Ioi_subset_Ioi hab.le))
-        (measurableSet_Ioi.prod hB)]
-    have htarget : (F.prod Q).real (Ioc a b ×ˢ B) =
-        F.real (Ioi a)*Q.real B-F.real (Ioi b)*Q.real B := by
-      rw [he, measureReal_prod_prod, measureReal_prod_prod]
-    have ht : Tendsto (fun n ↦ (μ n : Measure (ℝ × Nuisance)).real (Ioc a b ×ˢ B))
-        atTop (𝓝 ((q : Measure (ℝ × Nuisance)).real (Ioc a b ×ˢ B))) := by
-      change Tendsto _ _ (𝓝 ((F.prod Q).real (Ioc a b ×ˢ B)))
-      rw [htarget]
-      exact ((hh a).sub (hh b)).congr fun n ↦ (he (μ n)).symm
-    have hc := tendsto_real_toNNReal ht
-    simpa only [ProbabilityMeasure.toNNReal_measureReal_eq_coeFn] using hc
-
-
 /-- The edge oracle and the inverse-information nuisance score have the
 full independent mixed limit, not just independent projections. -/
 theorem endpoint_score_joint {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
@@ -729,7 +645,7 @@ theorem endpoint_score_joint {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 
   let Q := multivariateGaussian (0:Nuisance) (information a α)⁻¹
   let Y (n : ℕ) (ω : Ω) := J (normalizedScore s (nuisanceScore a α) n ω)
   have hclt := nuisance_score_clt ha h1 s
-  apply vector_joint_of_mixed_char_any_tail
+  apply Threshold.joint_of_mixed_char
     (fun n ↦ (b.measurable_estimate n).aemeasurable.const_mul _) hclt.forall_aemeasurable
   intro v u
   let S (d : ℝ) : ℝ := ⟪J (nuisanceScore a α d),u⟫

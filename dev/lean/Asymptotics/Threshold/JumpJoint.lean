@@ -273,7 +273,7 @@ section Mixed
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-private noncomputable def scoreChar (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) : ℂ :=
+@[expose] noncomputable def scoreChar (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) : ℂ :=
   Complex.exp ((↑((Real.sqrt (n : ℝ))⁻¹ * ⟪s x, u⟫) : ℂ) * Complex.I)
 
 private theorem scoreChar_measurable (u : E) {s : ℝ → E} (hs : Measurable s) (n : ℕ) :
@@ -615,16 +615,31 @@ private theorem mixed_char_rectangle {X : ℕ → Ω → ℝ} {Y : ℕ → Ω �
   exact ENNReal.toReal_ne_zero.mpr ⟨hn, measure_ne_top _ _⟩
 
 /-- Mixed upper-tail characteristic functions determine the joint weak
-limit, without requiring the nuisance limit to have no atoms. -/
+limit, without requiring the nuisance limit to have no atoms. Limit tails
+of mass zero are allowed. -/
 theorem joint_of_mixed_char {X : ℕ → Ω → ℝ} {Y : ℕ → Ω → E}
     (hX : ∀ n, AEMeasurable (X n) P) (hY : ∀ n, AEMeasurable (Y n) P)
     {F : Measure ℝ} [IsProbabilityMeasure F] {Q : Measure E} [IsProbabilityMeasure Q]
-    (hF : ∀ t : ℝ, 0 < F.real (Ioi t))
     (hmix : ∀ (t : ℝ) (u : E), Tendsto
       (fun n ↦ ∫ ω in (X n ⁻¹' Ioi t),
         Complex.exp ((↑⟪Y n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 ((F.real (Ioi t) : ℂ)*charFun Q u))) :
     TendstoInDistribution (fun n ω ↦ (X n ω,Y n ω)) atTop id (fun _ ↦ P) (F.prod Q) := by
+  have hrect (t : ℝ) (B : Set E) (hB : MeasurableSet B) (hnull : Q (frontier B) = 0) :
+      Tendsto (fun n ↦ P.real ((X n ⁻¹' Ioi t) ∩ (Y n ⁻¹' B)))
+        atTop (𝓝 (F.real (Ioi t) * Q.real B)) := by
+    rcases measureReal_nonneg.lt_or_eq with hp | hz
+    · exact mixed_char_rectangle hX hY t _ hp (hmix t) B hB hnull
+    have ht := Complex.continuous_re.continuousAt.tendsto.comp (hmix t 0)
+    rw [← hz, Complex.ofReal_zero, zero_mul] at ht
+    have htail : Tendsto (fun n ↦ P.real (X n ⁻¹' Ioi t)) atTop (𝓝 0) := by
+      refine ht.congr fun n ↦ ?_
+      simp only [Function.comp_apply, inner_zero_right, Complex.ofReal_zero, zero_mul,
+        Complex.exp_zero, setIntegral_const, Complex.real_smul, mul_one,
+        Complex.ofReal_re, Complex.zero_re]
+    rw [← hz, zero_mul]
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htail
+      (fun _ ↦ measureReal_nonneg) (fun _ ↦ measureReal_mono inter_subset_left)
   let S := {s : Set ℝ | ∃ a b : ℝ, a < b ∧ Ioc a b = s}
   let T := {s : Set E | MeasurableSet s ∧ Q (frontier s) = 0}
   have hS : IsPiSystem S := isPiSystem_Ioc (id : ℝ → ℝ) id
@@ -661,7 +676,7 @@ theorem joint_of_mixed_char {X : ℕ → Ω → ℝ} {Y : ℕ → Ω → E}
   · rintro _ ⟨_, ⟨a,b,hab,rfl⟩, B, ⟨hB,hnull⟩, rfl⟩
     have hh (t : ℝ) : Tendsto (fun n ↦ (μ n : Measure (ℝ × E)).real (Ioi t ×ˢ B))
         atTop (𝓝 (F.real (Ioi t) * Q.real B)) := by
-      refine (mixed_char_rectangle hX hY t _ (hF t) (hmix t) B hB hnull).congr fun n ↦ ?_
+      refine (hrect t B hB hnull).congr fun n ↦ ?_
       exact (congrArg ENNReal.toReal (Measure.map_apply_of_aemeasurable (hXY n)
           (measurableSet_Ioi.prod hB))).symm
     have he (M : Measure (ℝ × E)) [IsProbabilityMeasure M] :
@@ -700,13 +715,9 @@ theorem jump_score_joint {E : Type*} [NormedAddCommGroup E]
       (fun (n : ℕ) ω ↦ ((n : ℝ) * (sampleMin sample n ω - θ), normalizedScore sample score n ω))
       atTop id (fun _ ↦ P) ((expMeasure f).prod Q) := by
   let := isProbabilityMeasure_expMeasure hf
-  apply joint_of_mixed_char
+  exact joint_of_mixed_char
     (fun n ↦ ((aemeasurable_sampleMin sample n).sub_const θ).const_mul _)
-    hclt.forall_aemeasurable
-  · intro t
-    rw [exp_tail hf]
-    split_ifs <;> positivity
-  · exact jump_mixed_char sample hf hslope score hscore h2 hclt
+    hclt.forall_aemeasurable (jump_mixed_char sample hf hslope score hscore h2 hclt)
 
 /-- The half-normal joint law, for its closed-form
 global MLE. The variance is in the reported scale coordinate. -/

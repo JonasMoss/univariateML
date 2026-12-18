@@ -2226,49 +2226,7 @@ theorem rare_score_char (h : EdgeLaw ν c α) (M : ℝ) (hM : 0 < M)
     let g := bulkChar u S
     Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (M/scale c α n),
       ‖g n x - ∫ y, g n y ∂ν‖ ∂ν) atTop (𝓝 0) := by
-  let b (n : ℕ) := M/scale c α n
-  let g := Threshold.scoreChar u S
-  let a (n : ℕ) := ∫ y,g n y ∂ν
-  have hmass := scaled_tail h M hM
-  have hb : Tendsto b atTop (𝓝 0) := by
-    simpa [b, div_eq_mul_inv] using (scale_tendsto h).inv_tendsto_atTop.const_mul M
-  have hrare : ∀ᵐ d ∂ν, ∀ᶠ n in atTop, b n < d := by
-    filter_upwards [h.distance_pos] with d hd
-    exact hb.eventually (Iio_mem_nhds hd)
-  have hrarechar := Threshold.scoreChar_rare_tendsto u hs
-    h2 hrare hmass
-  have hmean := Threshold.scoreChar_mean_tendsto (ν:=ν) u hs
-  have hnmean := (hmean.sub (tendsto_const_nhds (x:=(1:ℂ)))).norm
-  rw [sub_self,norm_zero] at hnmean
-  have hlim := hrarechar.add (hmass.mul hnmean)
-  rw [mul_zero,add_zero] at hlim
-  change Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(∫ x in Iic (b n),‖g n x-a n‖ ∂ν)) atTop (𝓝 0)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-  · intro n
-    positivity
-  · intro n
-    have gi := Threshold.scoreChar_integrable (ν:=ν) u hs n
-    have hi : (∫ x in Iic (b n),‖g n x-a n‖ ∂ν) ≤
-        (∫ x in Iic (b n),‖g n x-1‖ ∂ν)+ν.real (Iic (b n))*‖a n-1‖ := by
-      calc
-        _ ≤ ∫ x in Iic (b n), (‖g n x-1‖+‖a n-1‖) ∂ν := by
-          apply integral_mono
-          · exact (gi.sub (integrable_const (a n))).norm.integrableOn
-          · exact ((gi.sub (integrable_const 1)).norm.add (integrable_const _)).integrableOn
-          · intro x
-            change ‖g n x-a n‖ ≤ ‖g n x-1‖+‖a n-1‖
-            rw [show g n x-a n=(g n x-1)-(a n-1) by ring]
-            exact norm_sub_le _ _
-        _ = _ := by
-          have hI : Integrable (fun x ↦ ‖g n x-1‖) (ν.restrict (Iic (b n))) :=
-            (gi.sub (integrable_const 1)).norm.integrableOn
-          rw [integral_add hI (integrable_const ‖a n-1‖),integral_const,smul_eq_mul,measureReal_def,Measure.restrict_apply_univ]
-          rfl
-    calc
-      _ ≤ (n:ℝ)*((∫ x in Iic (b n),‖g n x-1‖ ∂ν)+ν.real (Iic (b n))*‖a n-1‖) :=
-        mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _)
-      _ = _ := by ring
-
+  exact Endpoint.scoreChar_oscillation hs h2 (scaled_tail h M hM) u
 
 /-- Product limit for any rare-window threshold mark event whose
 marginal probability converges. A bounded mark is not required. -/
@@ -2284,46 +2242,8 @@ theorem window_mixed (h : EdgeLaw ν c α) (s : IIDSample P ν)
     Tendsto (fun n ↦ ∫ ω in {ω | t n < ∑ i ∈ Finset.range n,w n (s.obs i ω)},
       Complex.exp ((↑⟪normalizedScore s S n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 ((q:ℂ)*charFun Q u)) := by
-  let g := Threshold.scoreChar u S
-  let a (n : ℕ) := ∫ x, g n x ∂ν
-  let E (n : ℕ) := {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)}
-  have hrare := rare_score_char h M hM u S hs h2
-  have hc := hclt.tendsto_charFun u
-  rw [Measure.map_id] at hc
-  have hpow : Tendsto (fun n ↦ (a n)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hc.congr fun n ↦ ?_
-    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
-    exact (Threshold.scoreChar_unrestricted s u hs n).symm
-  have hprob : Tendsto (fun n ↦ (P.real (E n):ℂ)) atTop (𝓝 (q:ℂ)) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp hq
-  have hmain := hprob.mul hpow
-  let z := (q:ℂ)*charFun Q u
-  have hdiff := (hmain.sub (tendsto_const_nhds (x:=z))).norm
-  rw [sub_self,norm_zero] at hdiff
-  have hsum := hrare.add hdiff
-  rw [zero_add] at hsum
-  apply (tendsto_iff_norm_sub_tendsto_zero).2
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
-    (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-  apply Eventually.of_forall
-  intro n
-  have hbound := rare_window_mixed_bound s (w n) (g n) (hw n)
-    (Threshold.scoreChar_measurable u hs n)
-    (fun x ↦ (Threshold.scoreChar_norm u S n x).le)
-    (Iic (M/scale c α n)) measurableSet_Iic (hz n) n (t n)
-  have hprod (ω : Ω) : (∏ i ∈ Finset.range n,g n (s.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore s S n ω,u⟫ : ℂ)*Complex.I) := by
-    rw [← Fin.prod_univ_eq_prod_range]
-    exact Threshold.scoreChar_prod s u S n ω
-  simp_rw [hprod] at hbound
-  let y := ∫ ω in E n,
-      Complex.exp ((↑⟪normalizedScore s S n ω,u⟫ : ℂ)*Complex.I) ∂P
-  let x := (P.real (E n):ℂ)*(a n)^n
-  change ‖y-z‖ ≤ _
-  calc
-    _ ≤ ‖y-x‖+‖x-z‖ := by rw [show y-z=(y-x)+(x-z) by ring]; exact norm_add_le _ _
-    _ ≤ _ := add_le_add hbound le_rfl
-
+  exact Endpoint.score_window_mixed s hs h2 hclt (fun _ ↦ measurableSet_Iic)
+    (scaled_tail h M hM) hw (Eventually.of_forall hz) t hq u
 
 /-- GEV reflected distance CDF ratio: with a = -ξ/σ > 0 and
 α = -1/ξ, the distance CDF is 1-exp(-(a*d)^α). -/
