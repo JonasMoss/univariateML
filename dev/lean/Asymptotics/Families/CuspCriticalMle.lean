@@ -37,26 +37,31 @@ theorem critical_step_scaled_gauge (R : ℝ) (hR : 0<R) :
   rw [log_mul hR.ne' hs.ne',log_div one_ne_zero hs.ne',log_one,zero_sub]
   ring
 
+/-- LAN hypotheses for the critical cusp, stated directly in the scalar
+criterion `ℓ` with true value `θ` and information `J`. -/
+structure CriticalContrast {X : Type*} [MeasurableSpace X] (ν : Measure X) (ℓ : X→ℝ→ℝ) (θ J : ℝ) : Prop where
+  J_pos : 0<J
+  measurable : ∀ t,Measurable (fun x ↦ ℓ x t)
+  continuous : ∀ x,Continuous (fun t ↦ ℓ x t)
+  holder : ∃ A>0, ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|
+  normalized : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1
+  increment : ∃ K>0, ∀ s t, |s-t|≤1 → (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|
+  limit : ∀ s t, Tendsto (fun h : ℝ ↦
+    (∫ x,(ℓ x (θ+h*s)-ℓ x (θ+h*t))^2 ∂ν)/(h^2*log (1/h))) (𝓝[>] 0) (𝓝 (2*J*(s-t)^2))
+
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
 
 /-- Uniform quadratic approximation of the critical-cusp contrast and
 the Gaussian limit of its centered unit contrast, from LAN hypotheses
 stated directly in the scalar criterion. -/
-theorem critical_uniform_and_score {θ A K J : ℝ} (hA : 0<A) (hK : 0<K) (hJ : 0<J)
-    (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ)
-    (hm : ∀ t,Measurable (fun x ↦ ℓ x t))
-    (hobs : ∀ x,Continuous (fun t ↦ ℓ x t))
-    (habs : ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|)
-    (hnorm : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1)
-    (hinc : ∀ s t, |s-t|≤1 →
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|)
-    (hlim : ∀ s t, Tendsto (fun h : ℝ ↦
-      (∫ x,(ℓ x (θ+h*s)-ℓ x (θ+h*t))^2 ∂ν)/(h^2*log (1/h))) (𝓝[>] 0) (𝓝 (2*J*(s-t)^2))) :
+theorem critical_uniform_and_score {ℓ : X→ℝ→ℝ} {θ J : ℝ} (hc : CriticalContrast ν ℓ θ J)
+    (sample : IIDSample P ν) :
     let D (n : ℕ) (t : ℝ) (x : X) := ℓ x (θ+criticalStep n*t)-ℓ x θ
     (∀ R>0, ∀ ε>0,Tendsto (fun n ↦ P {w | ∃ t : ℝ,|t|≤R ∧ ε ≤ |(∑ i ∈ Finset.range n,D n t (sample.obs i w))-
       (t*centeredUnitContrast sample D n w-J*t^2/2)|}) atTop (𝓝 0)) ∧
     TendstoInDistribution (centeredUnitContrast sample D) atTop id (fun _ ↦ P) (gaussianReal 0 J.toNNReal) := by
+  obtain ⟨hJ,hm,hobs,⟨A,hA,habs⟩,hnorm,⟨K,hK,hinc⟩,hlim⟩ := hc
   let D (n : ℕ) (t : ℝ) (x : X) := ℓ x (θ+criticalStep n*t)-ℓ x θ
   let L (n : ℕ) (w : Ω) (t : ℝ) := ∑ i ∈ Finset.range n,D n t (sample.obs i w)
   let z := centeredUnitContrast sample D
@@ -208,22 +213,14 @@ theorem critical_uniform_and_score {θ A K J : ℝ} (hA : 0<A) (hK : 0<K) (hJ : 
 /-- Critical-cusp LAN hypotheses stated directly in the actual scalar
 criterion. The fast scale is sqrt(n log n); no fixed L² score or
 stationarity hypothesis on the MLE is needed. -/
-theorem critical_mle_linearization_from_contrasts {θ A K J : ℝ} (hA : 0<A) (hK : 0<K) (hJ : 0<J)
-    (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ) (m : EstimatorSequence Ω ℝ)
+theorem critical_mle_linearization_from_contrasts {ℓ : X→ℝ→ℝ} {θ J : ℝ} (hc : CriticalContrast ν ℓ θ J)
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω ℝ)
     (hmax : MaximizesInProbability sample ℓ univ m)
-    (htight : BoundedInProbability P (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ)))
-    (hm : ∀ t,Measurable (fun x ↦ ℓ x t))
-    (hobs : ∀ x,Continuous (fun t ↦ ℓ x t))
-    (habs : ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|)
-    (hnorm : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1)
-    (hinc : ∀ s t, |s-t|≤1 →
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|)
-    (hlim : ∀ s t, Tendsto (fun h : ℝ ↦
-      (∫ x,(ℓ x (θ+h*s)-ℓ x (θ+h*t))^2 ∂ν)/(h^2*log (1/h))) (𝓝[>] 0) (𝓝 (2*J*(s-t)^2))) :
+    (htight : BoundedInProbability P (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ))) :
     TendstoInMeasure P (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ) -
       centeredUnitContrast sample (fun n t x ↦ ℓ x (θ+criticalStep n*t)-ℓ x θ) n w/J)
       atTop (fun _ ↦ 0) := by
-  obtain ⟨hU,hZ⟩ := critical_uniform_and_score hA hK hJ sample ℓ hm hobs habs hnorm hinc hlim
+  obtain ⟨hU,hZ⟩ := critical_uniform_and_score hc sample
   let D (n : ℕ) (t : ℝ) (x : X) := ℓ x (θ+criticalStep n*t)-ℓ x θ
   let L (n : ℕ) (w : Ω) (t : ℝ) := ∑ i ∈ Finset.range n,D n t (sample.obs i w)
   let a (n : ℕ) (w : Ω) := Endpoint.criticalRate n*(m.estimate n w-θ)
@@ -243,28 +240,20 @@ theorem critical_mle_linearization_from_contrasts {θ A K J : ℝ} (hA : 0<A) (h
     unfold L D
     rw [he,Finset.sum_sub_distrib,Finset.sum_sub_distrib]
     exact sub_le_sub_right H _
-  exact quadratic_argmax_linearization L a _ hJ htight (boundedInProbability_of_limit hZ) hMa hU
+  exact quadratic_argmax_linearization L a _ hc.J_pos htight (boundedInProbability_of_limit hZ) hMa hU
 
 /-- The weak limit of the critical-cusp estimator. -/
-theorem critical_mle_limit_from_contrasts {θ A K J : ℝ} (hA : 0<A) (hK : 0<K) (hJ : 0<J)
-    (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ) (m : EstimatorSequence Ω ℝ)
+theorem critical_mle_limit_from_contrasts {ℓ : X→ℝ→ℝ} {θ J : ℝ} (hc : CriticalContrast ν ℓ θ J)
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω ℝ)
     (hmax : MaximizesInProbability sample ℓ univ m)
-    (htight : BoundedInProbability P (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ)))
-    (hm : ∀ t,Measurable (fun x ↦ ℓ x t))
-    (hobs : ∀ x,Continuous (fun t ↦ ℓ x t))
-    (habs : ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|)
-    (hnorm : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1)
-    (hinc : ∀ s t, |s-t|≤1 →
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|)
-    (hlim : ∀ s t, Tendsto (fun h : ℝ ↦
-      (∫ x,(ℓ x (θ+h*s)-ℓ x (θ+h*t))^2 ∂ν)/(h^2*log (1/h))) (𝓝[>] 0) (𝓝 (2*J*(s-t)^2))) :
+    (htight : BoundedInProbability P (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ))) :
     TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-θ))
       atTop (fun z : ℝ ↦ z/J) (fun _ ↦ P) (gaussianReal 0 J.toNNReal) :=
   limit_of_sub_tendstoInMeasure
-    ((critical_uniform_and_score hA hK hJ sample ℓ hm hobs habs hnorm hinc hlim).2.continuous_comp
+    ((critical_uniform_and_score hc sample).2.continuous_comp
       (g:=fun x : ℝ ↦ x/J) (continuous_id.div_const J))
     (fun n ↦ (((m.measurable_estimate n).sub_const θ).const_mul _).aemeasurable)
-    (critical_mle_linearization_from_contrasts hA hK hJ sample ℓ m hmax htight hm hobs habs hnorm hinc hlim)
+    (critical_mle_linearization_from_contrasts hc sample m hmax htight)
 
 end Asymptotics.Cusp
 end

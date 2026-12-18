@@ -7,6 +7,7 @@ import all Asymptotics.Families.RateupCompactCusp
 public import Asymptotics.Families.RateupApproxArgmax
 public import Asymptotics.Families.RateupSgedMixedContrast
 public import Asymptotics.Families.CuspCriticalMle
+public import Asymptotics.Families.CuspCriticalReportedLimit
 import all Asymptotics.Families.RateupSgedMixedContrast
 import all Asymptotics.Families.RateupSgedLinearization
 import all Asymptotics.Families.CuspCriticalMle
@@ -40,71 +41,7 @@ theorem critical_join_uniform_and_score {p : Parameter} (hp : p∈domain) (hv : 
       |joinContrast sample n w (criticalStep n*t)-(t*criticalScore sample n w-joinCriticalI p 1*t^2/2)|}) atTop (𝓝 0)) ∧
     TendstoInDistribution (criticalScore sample) atTop id (fun _ ↦ P) (gaussianReal 0 (joinCriticalI p 1).toNNReal) := by
   let := probability hp
-  let ℓ := fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)
-  let a := p.2.2.1^(-p.1)
-  let b := p.2.2.2^(-p.1)
-  let A := |a|+|b|
-  have ha : 0<a := rpow_pos_of_pos hp.2.1 _
-  have hb : 0<b := rpow_pos_of_pos hp.2.2 _
-  have hA : 0<A := by dsimp [A]; positivity
-  obtain ⟨K,hK,hinc⟩ := critical_join_increment hp hv
-  have hobs (x : ℝ) : Continuous (ℓ x) := by
-    change Continuous (fun t ↦ -log (width p)-log (Gamma (1+1/p.1)) -
-      ((max (t-x) 0/p.2.2.1)^p.1+(max (x-t) 0/p.2.2.2)^p.1))
-    exact continuous_const.sub
-      ((((continuous_id.sub continuous_const).max continuous_const).div_const _ |>.rpow_const
-        (fun _ ↦ Or.inr hp.1.le)).add
-      (((continuous_const.sub continuous_id).max continuous_const).div_const _ |>.rpow_const
-        (fun _ ↦ Or.inr hp.1.le)))
-  have habs (s t x : ℝ) : |ℓ x s-ℓ x t|≤A*sqrt |s-t| := by
-    have he : ℓ x s-ℓ x t =
-        -(Cusp.criticalKernel a b (x-s)-Cusp.criticalKernel a b (x-t)) := by
-      dsimp [ℓ,a,b]
-      rw [logDensity_twoPiece hp,logDensity_twoPiece hp,
-        Cusp.criticalKernel_eq_twoPiece,Cusp.criticalKernel_eq_twoPiece,hv]
-      ring
-    rw [he,abs_neg]
-    have h := Cusp.criticalKernel_abs_increment a b (x-s) (x-t)
-    rw [show x-s-(x-t)=t-s by ring,abs_sub_comm t s] at h
-    exact h
-  have hnorm (t : ℝ) : (∫ x, exp (ℓ x t-ℓ x p.2.1) ∂law p)=1 :=
-    Cusp.exp_contrast_normalized (logDensity_measurable p)
-      (integral_density (show (p.1,t,p.2.2.1,p.2.2.2)∈domain from hp))
-  have hI (s t : ℝ) (hd : |s-t|≤1) :
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂law p)≤K*Cusp.criticalGauge |s-t| := by
-    rcases lt_trichotomy s t with h|rfl|h
-    · rw [abs_of_neg (sub_neg.mpr h),neg_sub] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc s t h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
-    · simp [Cusp.criticalGauge_zero]
-    · have he (x : ℝ) : (ℓ x s-ℓ x t)^2=(ℓ x t-ℓ x s)^2 := by ring
-      simp_rw [he]
-      rw [abs_of_pos (sub_pos.mpr h)] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc t s h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
-  let J := joinCriticalI p 1
-  have hJ : 0<J := by
-    unfold J joinCriticalI
-    have h : 0<density p p.2.1 := exp_pos _
-    have hL := rpow_pos_of_pos hp.2.1 (-p.1)
-    have hR := rpow_pos_of_pos hp.2.2 (-p.1)
-    positivity
-  apply critical_uniform_and_score hA hK hJ sample ℓ (fun t ↦ logDensity_measurable _) hobs habs hnorm hI
-  intro s t
-  have H := join_critical_difference hp hv s t
-  have he : (((p.2.2.1^(-p.1))^2+(p.2.2.2^(-p.1))^2)*density p p.2.1/8)*2*(s-t)^2=2*J*(s-t)^2 := by unfold J joinCriticalI; ring
-  have ht : (((p.2.2.1^(-p.1))^2+(p.2.2.2^(-p.1))^2)*density p p.2.1/4*(s-t)^2)=2*J*(s-t)^2 := by
-    unfold J joinCriticalI
-    ring
-  rw [ht] at H
-  exact H
-
-
-
+  exact critical_uniform_and_score (join_critical_contrast hp hv) sample
 
 theorem critical_approx_join_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
     (sample : IIDSample P (law p)) (X : ℕ→Ω→ℝ) (hm : ∀ n,AEMeasurable (X n) P)
