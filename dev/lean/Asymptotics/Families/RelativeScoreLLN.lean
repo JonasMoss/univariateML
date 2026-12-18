@@ -395,8 +395,22 @@ theorem LocalData.efficient_near_mle_limit
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample (fun x ↦ g x p.truth) n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧
-    Efficient P m.estimate p.truth I :=
-  moments.efficient_of_symm hI sample (h.near_mle_limit J hmean hsym hpos sample m hcons hmax)
+    Efficient P m.estimate p.truth I := by
+  have hInv (x : EuclideanSpace ℝ (Fin d)) :
+      J.symm x = Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x := by
+    apply J.injective
+    rw [J.apply_symm_apply]
+    change x = (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d)))
+      (Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ x)
+    rw [hI, ← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp moments.posDef.isUnit), map_one]
+    rfl
+  have hc : TendstoInDistribution
+      (fun n w ↦ J.symm (normalizedScore sample (fun x ↦ g x p.truth) n w)) atTop id (fun _ ↦ P)
+      (multivariateGaussian 0 I⁻¹) := by
+    simpa only [hInv] using moments.inverse_information_clt sample
+  obtain ⟨he, hco, hl⟩ := h.near_mle_limit J hmean hsym hpos sample m hcons hmax hc
+  exact ⟨by simpa only [hInv] using he, hco, moments.posDef, hl⟩
 
 
 end Limits

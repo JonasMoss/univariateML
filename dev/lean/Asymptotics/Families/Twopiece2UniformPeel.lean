@@ -189,8 +189,8 @@ theorem weight_moments {g : ℝ → ℝ} (hg : Measurable g) (hρ : 0<ρ) (h0 : 
     simp [X,f,Finset.sum_apply]
   rw [he]
   refine ⟨memLp_finsetSum' _ (fun i _ ↦ hX i),?_,?_⟩
-  · simp only [Finset.sum_apply]
-    rw [integral_finsetSum _ (fun i _ ↦ (hX i).integrable one_le_two)]
+  · rw [show (∑ i ∈ Finset.range n, X i) = fun w ↦ ∑ i ∈ Finset.range n, X i w from
+        funext fun w ↦ Finset.sum_apply w _ _, integral_finsetSum _ (fun i _ ↦ (hX i).integrable one_le_two)]
     simp_rw [hmean,Finset.sum_const,Finset.card_range,nsmul_eq_mul]
     ring
   · rw [IndepFun.variance_sum (fun i _ ↦ hX i) (fun i _ j _ hij ↦ hind.indepFun hij)]
@@ -376,7 +376,8 @@ theorem powerSum_lower_tail (hρ : 0<ρ)
     (sample : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) {n : ℕ} (hn : 0<n)
     {v : ℝ} (hv : 0≤v) :
     P {w | powerSum sample n v w < (n:ℝ)/(2*(v+1))}≤ENNReal.ofReal (4*(v+1)/n) := by
-  rw [show (n:ℝ)/(2*(v+1))=1/2*((n:ℝ)/(v+1)) by ring,
+  rw [show (n:ℝ)/(2*(v+1))=1/2*((n:ℝ)/(v+1)) by
+      rw [show (2:ℝ)*(v+1)=(v+1)*2 by ring, ← div_div]; ring,
     show 4*(v+1)/(n:ℝ)=(v+1)/((1-1/2)^2*n) by ring]
   exact Twopiece2UniformPeel.weight_lower_tail (θ:=1/2) radial_measurable hρ (radial_nonneg hρ μ)
     (fun _ hx ↦ radial_le_one hρ hx) sample hn hv (by linarith) (by norm_num)
@@ -445,7 +446,8 @@ theorem sideSum_lower_tail (right : Bool) (hρ : 0<ρ)
     (sample : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) {n : ℕ} (hn : 0<n)
     {v : ℝ} (hv : 0<v) :
     P {w | sideSum right sample n v w < (n:ℝ)/(4*(v+1))}≤ENNReal.ofReal (8*(v+1)/n) := by
-  rw [show (n:ℝ)/(4*(v+1))=1/2*((n:ℝ)/(2*(v+1))) by ring,
+  rw [show (n:ℝ)/(4*(v+1))=1/2*((n:ℝ)/(2*(v+1))) by
+      rw [show (4:ℝ)*(v+1)=2*(v+1)*2 by ring, ← div_div]; ring,
     show 8*(v+1)/(n:ℝ)=2*(v+1)/((1-1/2)^2*n) by ring]
   exact Twopiece2UniformPeel.weight_lower_tail (θ:=1/2) (side_measurable right μ ρ) hρ
     (side_nonneg right μ ρ) (fun _ hx ↦ side_le_one right hρ hx) sample hn hv.le (by linarith)

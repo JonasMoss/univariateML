@@ -82,7 +82,9 @@ structure ShellLocalLikelihood (k : ℕ) {X : Type*} [MeasurableSpace X] (ν : M
 
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
-    {k : ℕ} {θ : V} {p : InteriorPoint V} {ℓ : X → V → ℝ} {score : X → V} {J : V ≃L[ℝ] V}
+    {k : ℕ} {θ : EuclideanSpace ℝ (Fin d)} {p : InteriorPoint (EuclideanSpace ℝ (Fin d))}
+    {ℓ : X → EuclideanSpace ℝ (Fin d) → ℝ} {score : X → EuclideanSpace ℝ (Fin d)}
+    {J : EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)}
 
 /-- Eventual relative empirical remainder control, sufficient for the
 local quadratic comparison. -/
