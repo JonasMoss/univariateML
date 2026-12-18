@@ -68,7 +68,7 @@ theorem global_limit (hp : p ∈ domain) (s : IIDSample P (law p)) (e : Fin k �
     let L := fun y z ↦ logDensity y (embed p e z)
     let D := embed p e ⁻¹' positiveDomain
     (∃ m, MaximizesInProbability s L D m) ∧
-    ∀ m, FiniteNear.NearMaximizes s L D m →
+    ∀ m, NearLocal.NearMaximizes s L D m →
       Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) := by
   obtain ⟨K, hK, ht, hD⟩ := exists_compact_subset isOpen_domain hp
@@ -88,7 +88,7 @@ theorem physical_limit (hp : p ∈ domain) (t : ℝ) (e : Fin k ↪ Fin 3)
     let L := physicalLog t (embed p e)
     let D := embed p e ⁻¹' positiveDomain
     (∃ m, MaximizesInProbability s L D m) ∧
-    ∀ m, FiniteNear.NearMaximizes s L D m →
+    ∀ m, NearLocal.NearMaximizes s L D m →
       Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) := by
   intro L D

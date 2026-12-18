@@ -6,7 +6,7 @@ public import Asymptotics.Families.LocalDensity
 public import Asymptotics.Held.CoordinateGeneral
 public import Asymptotics.Families.TrGammaLocal
 public import Asymptotics.Families.BetaPrimeCommon
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 import all Asymptotics.Families.FatigueHeldAlphaLocal
 import all Asymptotics.ExpFamily.Held.Basic
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -890,7 +890,7 @@ theorem compact_slice_limit {p : V} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ L y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((FatigueFixedThresholdLocal.information p).submatrix e e) ∧

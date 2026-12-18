@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.SlashMoments
-public import Asymptotics.Families.FiniteNear
-import all Asymptotics.Families.FiniteNear
+public import Asymptotics.Local.Near
+import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
 
 set_option linter.style.header false
@@ -34,7 +34,7 @@ theorem consistent_near {p : V} (hp : p ∈ domain)
 
 theorem near_mle_consistent {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p := by
   apply consistent_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
   · rw [tendstoInMeasure_iff_dist]
@@ -66,11 +66,11 @@ theorem near_mle_consistent {p : V} (hp : p ∈ domain)
 The near-maximizer loss is o_P(1) in the total log likelihood. -/
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hcons := near_mle_consistent hp sample m hfit
   obtain ⟨hl⟩ := localLikelihood hp
-  exact ⟨hcons,(FiniteNear.efficient_near hl m (information_posDef hp)
+  exact ⟨hcons,(NearLocal.efficient_near hl m (information_posDef hp)
     (mean_hessian hp) (gradient_measurable p) (score_projection_memLp hp)
     (score_projection_mean hp) (score_variance hp) hcons hfit).2⟩
 

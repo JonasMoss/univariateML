@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.HuberLimit
 public import Asymptotics.Families.C1Held
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -23,7 +23,7 @@ theorem held_near_mle_limit {p : V} (hp : p∈domain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
     (hk : 0<k) (hk4 : k<4)
     (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+    (hfit : NearLocal.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
       (slice e p ⁻¹' domain) m) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) := by

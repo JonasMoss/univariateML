@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Chaining.Shell
 public import Asymptotics.Families.SecondChaining
-public import Asymptotics.Families.NearLocalAnyDim
+public import Asymptotics.Local.Near
 public import Asymptotics.Chaining.NormalLocation
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner

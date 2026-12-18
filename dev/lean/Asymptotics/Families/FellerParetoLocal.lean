@@ -4,7 +4,7 @@ public import Asymptotics.Families.LocalRootCommon
 public import Asymptotics.Families.GB2HeldPowerScale
 public import UnivariateML.Family.GBTFellerPareto
 
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -39,14 +39,14 @@ held threshold. No escape outside the compact neighbourhood is compared. -/
 theorem compact_beta_shapes_limit {v a : ℝ} (ha : 0 < a) {w : V} (hw : w ∈ domain)
     (s : IIDSample P (law v a w)) {K : Set V}
     (hK : IsCompact K) (hKD : K ⊆ domain) (ht : w ∈ interior K)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s (logDensity v a) K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s (logDensity v a) K m) :
     Consistent P m.estimate w ∧ Efficient P m.estimate w (information w) ∧
       Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ interior K}) atTop (𝓝 0) := by
   let b := bpParam w
   let s' := poweredSample ha s
   let L := fun y z ↦ BetaPrime.logDensity y (bpParam z)
   let := BetaPrime.law_isProbabilityMeasure (bpParam_mem hw)
-  have hf' : FiniteNear.NearMaximizes s' L K m := by
+  have hf' : NearLocal.NearMaximizes s' L K m := by
     intro ε hε
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hf ε hε)
       (Eventually.of_forall fun _ ↦ bot_le)
@@ -94,7 +94,7 @@ theorem compact_beta_shapes_limit {v a : ℝ} (ha : 0 < a) {w : V} (hw : w ∈ d
     (includeCoordinates_isometry e).injective
   have hmean := mean_hessian_restrict h A (BetaPrime.mean_hessian (bpParam_mem hw))
   have htruth : freeTruth e b = w := freeTruth_eq w
-  have hfit : FiniteNear.NearMaximizes s'
+  have hfit : NearLocal.NearMaximizes s'
       (fun y z ↦ BetaPrime.logDensity y (chart A b (freeTruth e b) z)) K m := by
     simpa only [A,b,chart_eq,L] using hf'
   have he := LocalRoot.compact_near_limit_of_consistent s'

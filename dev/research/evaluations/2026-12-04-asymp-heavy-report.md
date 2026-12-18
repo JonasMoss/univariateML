@@ -581,7 +581,7 @@ Lean files. See the additional near-maximizer validation below.
 
 ## Near-maximizer extension (supersedes the earlier exact-fit caveat)
 
-`StudentNear.lean` defines a fixed-tolerance-event formulation of global
+`StudentNear.lean` (generic part now in `Local/Near.lean`) defines a fixed-tolerance-event formulation of global
 o_P(1) loss in total summed log likelihood, including fitted-domain
 membership:
 
@@ -621,7 +621,7 @@ so the log likelihood improvement exceeds d times the normalized
 fitted-score norm minus C d². If the fitted-score norm is bounded below,
 choose a fixed sufficiently small d and total-loss tolerance, yielding a
 contradiction. Thus the fitted score is o_P(1) on the root-N-normalized
-scale. `mle_limit_of_small_score` extends the local score-expansion
+scale. `mle_limit_of_small_score` (now `LocalLikelihood.mle_limit_of_small_score`) extends the local score-expansion
 argument: the linearization error is bounded by a vanishing relative
 Hessian error times the root-N estimator error plus the fitted-score
 term. CLT tightness and the uniform LLN then imply the inverse-information
@@ -945,7 +945,7 @@ and Mills-ratio machinery.
 ```lean
 theorem near_mle_limit {p : V} (hp : p ∈ directDomain) (ha : p 2 ≠ 0)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample directLogDensity directDomain m) :
+    (hfit : NearLocal.NearMaximizes sample directLogDensity directDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 ```
 
@@ -1060,7 +1060,7 @@ residual zero and one). Positive definiteness follows from this
 linear independence; no determinant rank test. The score CLT and
 the local Gaussian route then give inverse-information covariance.
 The near-MLE statement uses an o_P(1) loss in summed log likelihood
-and the vanishing normalized fitted score theorem from StudentNear.
+and the vanishing normalized fitted score theorem from StudentNear (now `NearLocal.normalized_fit_score_small`).
 
 For regular held slices at alpha=0, both location and slant free
 would be singular. If at least one of those coordinates is held,
@@ -1201,7 +1201,7 @@ theorem excludes_outside_ball {p : V} (hp : p ∈ domain) (sample : IIDSample P 
 
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 
 theorem mle_limit {p : V} (hp : p ∈ domain)
@@ -1262,7 +1262,7 @@ and g'(1)≠0. Opposite unit residuals force the location coefficient of
 a constant score projection to be zero, then residuals zero and one
 force the scale coefficient to vanish. The inverse-information CLT and
 local likelihood route prove the asserted root-N limit. The new
-`FiniteNear` module is the finite-dimension generalization of the earlier
+`FiniteNear` module (since merged into `Local/Near.lean`) is the finite-dimension generalization of the earlier
 Student near-maximizer calculus, with no assumptions beyond the same
 local likelihood, score CLT and o_P(1) total likelihood loss.
 
@@ -1294,7 +1294,7 @@ theorem excludes_outside_ball {p : V} (hp : p ∈ fitDomain) (sample : IIDSample
 
 theorem near_mle_limit {p : V} (hp : p ∈ fitInterior)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity fitDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fitDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 
 theorem mle_limit {p : V} (hp : p ∈ fitInterior)
@@ -1436,7 +1436,7 @@ because nu>0. If v_xi≠0 the derivative of the base log density would
 vanish everywhere, contradicting its log-tail decay. Thus all
 coordinates vanish, including at alpha=0. This gives positive
 definite information for every positive raw df, positive scale,
-finite slant. The `LocalLikelihood` witness and `FiniteNear`
+finite slant. The `LocalLikelihood` witness and `FiniteNear` (now `Local/Near.lean`)
 yield root-N efficiency on the full fitting domain, using consistency
 to restrict the local ball to nu>1 when nu is free. Held rows use
 the inverse of the free-coordinate principal information submatrix.
@@ -1711,7 +1711,7 @@ The unconditional all-free statements in `HuberLimit.lean` are:
 ```lean
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 
 theorem mle_limit {p : V} (hp : p ∈ domain)
@@ -1729,7 +1729,7 @@ theorem held_near_mle_limit {p : V} (hp : p∈domain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
     (hk : 0<k) (hk4 : k<4)
     (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+    (hfit : NearLocal.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
       (slice e p ⁻¹' domain) m) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
@@ -1836,7 +1836,7 @@ The unconditional statements (namespace
 ```lean
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 
 theorem mle_limit {p : V} (hp : p ∈ domain)
@@ -1854,7 +1854,7 @@ theorem held_near_mle_limit {p : V} (hp : p∈domain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 3)
     (hk : 0<k) (hk4 : k<4)
     (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+    (hfit : NearLocal.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
       (slice e p ⁻¹' domain) m) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)
@@ -1999,7 +1999,7 @@ theorem LocalData.efficient_near_mle_limit
     (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
       Matrix.toEuclideanCLM (𝕜 := ℝ) I)
     (hcons : Consistent P m.estimate p.truth)
-    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m) :
+    (hmax : NearLocal.NearMaximizes sample ℓ p.domain m) :
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample (fun x ↦ g x p.truth) n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧
@@ -2094,7 +2094,7 @@ relative score bound supply the dimension-free local witness.
 ```lean
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 
 theorem mle_limit {p : V} (hp : p ∈ domain)
@@ -2117,7 +2117,7 @@ distribution of rootNError to multivariateGaussian 0 I⁻¹.
 theorem held_near_mle_limit {p : V} (hp : p∈domain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 4)
     (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : FiniteNear.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
+    (hfit : NearLocal.NearMaximizes sample (fun x z ↦ logDensity x (slice e p z))
       (slice e p ⁻¹' domain) m) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e)

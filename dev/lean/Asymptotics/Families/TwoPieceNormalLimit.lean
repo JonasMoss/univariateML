@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.TwoPieceNormalExpectation
 public import Asymptotics.Families.TwoPieceNormalConfine
 public import Asymptotics.Families.C1Near
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
 
 set_option linter.style.header false
@@ -104,7 +104,7 @@ theorem consistent_near {p : V} (hp : p ∈ domain)
 
 theorem near_mle_consistent {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p := by
   apply consistent_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
   · rw [tendstoInMeasure_iff_dist]
@@ -134,7 +134,7 @@ theorem near_mle_consistent {p : V} (hp : p ∈ domain)
 
 theorem near_mle_limit {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity domain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   letI := probability hp
   have hcons := near_mle_consistent hp sample m hfit

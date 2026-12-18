@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.ParetoClanMovingLaw
 public import Asymptotics.Basic.ExtendedArgmax
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -121,8 +121,8 @@ theorem physical_exact_iff (m : EstimatorSequence Ω F) :
   simp only [IsMaxOn, IsMaxFilter, eventually_principal, hw, sub_le_sub_iff_right]
 
 theorem physical_near [IsProbabilityMeasure P] (m : EstimatorSequence Ω F)
-    (hm : FiniteNear.NearMaximizes s (physicalLog t p e) (region p e) m) :
-    FiniteNear.NearMaximizes v (criterion p e) (region p e) m := by
+    (hm : NearLocal.NearMaximizes s (physicalLog t p e) (region p e) m) :
+    NearLocal.NearMaximizes v (criterion p e) (region p e) m := by
   intro ε hε
   apply (hm ε hε).congr'
   apply Eventually.of_forall

@@ -1,9 +1,9 @@
 module
 
 public import Asymptotics.Families.NIGRegular
-public import Asymptotics.Families.NearLocalAnyDim
+public import Asymptotics.Local.Near
 public import Asymptotics.Families.C1Held
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -21,7 +21,7 @@ theorem near_consistent {p : V} (hp : p∈regularDomain)
     (hm : NearLocal.NearMaximizes sample logDensity regularDomain m) :
     Consistent P m.estimate p := by
   apply Held.near_consistent_of_excludes (f:=id) (L:=logDensity) (domain:=regularDomain)
-    sample isometry_id hp ?_ m (by simpa [NearLocal.NearMaximizes,FiniteNear.NearMaximizes] using hm)
+    sample isometry_id hp ?_ m (by simpa [NearLocal.NearMaximizes] using hm)
   intro ε he
   obtain ⟨δ,hδ,hE⟩ := excludes_away hp sample ε he
   exact ⟨δ,hδ,hE.mono (fun q hq ↦ ⟨hq.1,le_of_not_gt fun h ↦ hq.2 (Metric.mem_ball.mpr h)⟩) le_rfl⟩
@@ -60,7 +60,7 @@ theorem held_near_mle_limit {k : ℕ} {p : V} (hp : p∈regularDomain)
       intro ε he
       obtain ⟨δ,hδ,hE⟩ := excludes_away hp sample ε he
       exact ⟨δ,hδ,hE.mono (fun q hq ↦ ⟨hq.1,le_of_not_gt fun h ↦ hq.2 (Metric.mem_ball.mpr h)⟩) le_rfl⟩)
-    m (by simpa [NearLocal.NearMaximizes,FiniteNear.NearMaximizes,Held.point,LocalDensity.interior,f,A,t] using hm)
+    m (by simpa [NearLocal.NearMaximizes,Held.point,LocalDensity.interior,f,A,t] using hm)
   have h := localLikelihood hp
   let h' := Held.local_restrict h A ha t
   have hs := Held.scoreMoments_restrict (scoreMoments hp) A ha.injective

@@ -39,7 +39,7 @@ local notation "F" => EuclideanSpace ℝ (Fin k)
 /-- The slice is fitted over its entire positive domain. -/
 theorem global_limit (hp : p ∈ domain) (e : Fin k ↪ Fin 4) (s : IIDSample P (law p)) :
     (∃ m, MaximizesInProbability s (criterion p e) (region p e) m) ∧
-    ∀ m, FiniteNear.NearMaximizes s (criterion p e) (region p e) m →
+    ∀ m, NearLocal.NearMaximizes s (criterion p e) (region p e) m →
       Consistent P m.estimate (freeTruth e p) ∧
         Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) := by
   obtain ⟨hex, K, hK, hKD, ht, hnear⟩ :=
@@ -55,7 +55,7 @@ an arbitrary block of free GB2 coordinates. -/
 theorem fellerPareto_limit (hp : p ∈ domain) (e : Fin k ↪ Fin 4) (t : ℝ)
     (s : IIDSample P (ParetoClanMoving.law t (p 3) (p 0) (p 1) (p 2))) :
     (∃ m, MaximizesInProbability s (physicalLog t p e) (region p e) m) ∧
-    ∀ m, FiniteNear.NearMaximizes s (physicalLog t p e) (region p e) m →
+    ∀ m, NearLocal.NearMaximizes s (physicalLog t p e) (region p e) m →
       Consistent P m.estimate (freeTruth e p) ∧
         Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) := by
   obtain ⟨v, hv⟩ := lift_physical p e t s
@@ -66,7 +66,7 @@ theorem fellerPareto_limit (hp : p ∈ domain) (e : Fin k ↪ Fin 4) (t : ℝ)
 theorem gb2_limit (hp : p ∈ domain) (e : Fin k ↪ Fin 4)
     (s : IIDSample P (ParetoClanMoving.law 0 (p 3) (p 0) (p 1) (p 2))) :
     (∃ m, MaximizesInProbability s (physicalLog 0 p e) (region p e) m) ∧
-    ∀ m, FiniteNear.NearMaximizes s (physicalLog 0 p e) (region p e) m →
+    ∀ m, NearLocal.NearMaximizes s (physicalLog 0 p e) (region p e) m →
       Consistent P m.estimate (freeTruth e p) ∧
         Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) :=
   fellerPareto_limit hp e 0 s

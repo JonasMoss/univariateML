@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.RelativeScoreLLN
-public import Asymptotics.Families.FiniteNear
-import all Asymptotics.Families.FiniteNear
+public import Asymptotics.Local.Near
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -25,7 +25,7 @@ theorem consistent_of_compact_exclusion (s : IIDSample P ν) {L : X → V → �
     {K : Set V} {t : V} (ht : t ∈ K)
     (hsep : ∀ ε > (0 : ℝ), ∃ δ > 0, Excludes P (meanGap s L t)
       (K ∩ {q | ε ≤ dist q t}) δ)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s L K m) :
     Consistent P m.estimate t := by
   rw [Consistent, tendstoInMeasure_iff_dist]
   intro ε hε
@@ -61,7 +61,7 @@ theorem compact_consistent (s : IIDSample P ν) {L : X → V → ℝ}
     (hc : ∀ x, ContinuousOn (L x) K)
     (hu : ∃ e : X → ℝ, Integrable e ν ∧ ∀ᵐ x ∂ν, ∀ q ∈ K, L x q ≤ e x)
     (hg : ∀ q ∈ K, q ≠ t → (∫ x, L x q ∂ν) < ∫ x, L x t ∂ν)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s L K m) :
     Consistent P m.estimate t := by
   apply consistent_of_compact_exclusion s ht _ m hf
   intro ε hε
@@ -133,7 +133,7 @@ theorem compact_near_limit_of_consistent (s : IIDSample P ν) {L : X → V → �
     {J : Matrix (Fin d) (Fin d) ℝ}
     (mom : ScoreMoments ν (fun x ↦ g x p.truth) J)
     (hmean : (∫ x, H x p.truth ∂ν) = -Matrix.toEuclideanCLM (𝕜 := ℝ) J)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m)
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s L K m)
     (hs : Consistent P m.estimate p.truth) :
     Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth J ∧
     Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0) := by
@@ -158,7 +158,7 @@ theorem compact_near_limit_of_consistent (s : IIDSample P ν) {L : X → V → �
       envelope := h.envelope
       integrable_envelope := h.integrable_envelope
       bound := fun x q hq ↦ h.bound x q (Metric.closedBall_subset_closedBall haH hq) }
-  have hf' : FiniteNear.NearMaximizes s L p'.domain m := by
+  have hf' : NearLocal.NearMaximizes s L p'.domain m := by
     intro ε hε
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (by simpa only [add_zero] using hint.add (hf ε hε))
@@ -171,7 +171,7 @@ theorem compact_near_limit_of_consistent (s : IIDSample P ν) {L : X → V → �
     by_contra hh
     simp only [mem_union, mem_ofPred_eq, not_or, not_not] at hh
     exact hw ⟨hh.1, fun q hq ↦ hh.2.2 q (interior_subset hq)⟩
-  exact ⟨hs, (FiniteNear.efficient_near h' m mom.posDef hmean mom.measurable_score
+  exact ⟨hs, (NearLocal.efficient_near h' m mom.posDef hmean mom.measurable_score
     mom.square_integrable mom.centered mom.variance hs hf').2, hint⟩
 
 /-- A compact near maximum has the inverse-information Gaussian limit.
@@ -190,7 +190,7 @@ theorem compact_near_limit (s : IIDSample P ν) {L : X → V → ℝ}
     {J : Matrix (Fin d) (Fin d) ℝ}
     (mom : ScoreMoments ν (fun x ↦ g x p.truth) J)
     (hmean : (∫ x, H x p.truth ∂ν) = -Matrix.toEuclideanCLM (𝕜 := ℝ) J)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s L K m) :
     Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth J ∧
     Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0) := by
   have hs := compact_consistent s hK (interior_subset ht) hm hi hc hu hg m hf
@@ -200,7 +200,7 @@ theorem compact_near_limit (s : IIDSample P ν) {L : X → V → ℝ}
 near maximizers. -/
 theorem near_of_exact (s : IIDSample P ν) {L : X → V → ℝ} {K : Set V}
     (m : EstimatorSequence Ω V) (hf : MaximizesInProbability s L K m) :
-    FiniteNear.NearMaximizes s L K m := by
+    NearLocal.NearMaximizes s L K m := by
   intro ε hε
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hf
     (Eventually.of_forall fun _ ↦ bot_le) ?_
@@ -289,7 +289,7 @@ theorem pilot_root_limit {Ω' : Type*} [MeasurableSpace Ω']
     change ε ≤ ‖normalizedScore s (fun x ↦ g x (selected.estimate n w)) n w - 0‖ at hw
     simp [normalizedScore, he] at hw
     linarith
-  exact ⟨hc, (FiniteNear.mle_limit_of_small_score h s selected J hmean hc hs hCLT).2⟩
+  exact ⟨hc, (LocalLikelihood.mle_limit_of_small_score h s selected J hmean hc hs hCLT).2⟩
 
 /-- Expected-information one-step correction. Here J is the information
 at truth; a feasible plug-in version additionally needs information consistency. -/

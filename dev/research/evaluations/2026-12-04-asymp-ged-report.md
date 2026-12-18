@@ -450,7 +450,7 @@ fields from the verified score and normalization bounds, and
 `ShellSixLocalLikelihood.efficient_near_mle_limit` uses
 `ScoreMoments.inverse_information_clt`. Both families use this
 stronger generic route; GED would also fit the original fourth
-moment dimension bound. `NearLocalAnyDim` also generalizes the
+moment dimension bound. `NearLocalAnyDim` (now `Local/Near.lean`) also generalizes the
 smooth near-local route to arbitrary Euclidean dimension, including
 the four-dimensional SGED and its lower-dimensional slices.
 
@@ -586,7 +586,7 @@ In the following statements the namespace is indicated explicitly; the sample-sp
 ~~~lean
 theorem near_mle_limit_smooth {p : V} (hp : p ∈ domain) (hv : 2 < p 2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample logDensity fullDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fullDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p)
 ~~~
 

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.C1Near
 public import Asymptotics.Held.CoordinateGeneral
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -131,7 +131,7 @@ theorem near_consistent_of_excludes (sample : IIDSample P ν)
     (hsep : ∀ ε > (0:ℝ), ∃ δ>0, Excludes P (meanGap sample L (f truth))
       (domain \ Metric.ball (f truth) ε) δ)
     (m : EstimatorSequence Ω F)
-    (hm : FiniteNear.NearMaximizes sample (fun x t ↦ L x (f t)) (f ⁻¹' domain) m) :
+    (hm : NearLocal.NearMaximizes sample (fun x t ↦ L x (f t)) (f ⁻¹' domain) m) :
     Consistent P m.estimate truth := by
   apply consistent_of_positive_excludes m (K := f ⁻¹' domain)
     (C := meanGap sample (fun x t ↦ L x (f t)) truth) (domain := f ⁻¹' domain)

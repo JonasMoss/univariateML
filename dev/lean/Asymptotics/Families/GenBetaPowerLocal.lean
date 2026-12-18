@@ -4,7 +4,7 @@ public import Asymptotics.Families.KumarLocal
 public import Asymptotics.Families.BetaPrimeLocal
 public import Asymptotics.Families.LocalRootCommon
 public import UnivariateML.Family.Endpoint2GeneralizedBeta
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false
@@ -911,7 +911,7 @@ theorem compact_slice_limit {p : V} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((GenBetaPowerLocal.information p).submatrix e e) ∧
@@ -1231,7 +1231,7 @@ chart. Free coordinates are (shape3, shape2). -/
 theorem compact_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {b : ℝ} (hb : 0<b) {p : U} (hp : p∈domain) (s : IIDSample P (law b p))
     {K : Set U} (hK : IsCompact K) (hKD : K⊆domain) (ht : p∈interior K)
-    (m : EstimatorSequence Ω U) (hf : FiniteNear.NearMaximizes s (L b) K m) :
+    (m : EstimatorSequence Ω U) (hf : NearLocal.NearMaximizes s (L b) K m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information b p) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
   letI : IsProbabilityMeasure (law b p) := law_isProbabilityMeasure (embed_mem hb hp)

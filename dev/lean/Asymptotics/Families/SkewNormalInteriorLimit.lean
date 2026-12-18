@@ -39,7 +39,7 @@ theorem consistent_near {p : V} (hp : p ∈ directDomain)
 
 theorem near_mle_consistent {p : V} (hp : p ∈ directDomain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample directLogDensity directDomain m) :
+    (hfit : NearLocal.NearMaximizes sample directLogDensity directDomain m) :
     Consistent P m.estimate p := by
   apply consistent_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
   · rw [tendstoInMeasure_iff_dist]
@@ -72,11 +72,11 @@ alpha coordinates. The fit can visit the normal point; only the truth
 is assumed to have nonzero slant. -/
 theorem near_mle_limit {p : V} (hp : p ∈ directDomain) (ha : p 2 ≠ 0)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample directLogDensity directDomain m) :
+    (hfit : NearLocal.NearMaximizes sample directLogDensity directDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hcons := near_mle_consistent hp sample m hfit
   obtain ⟨hl⟩ := localLikelihood hp
-  exact ⟨hcons,(StudentNear.efficient_near hl m (information_posDef hp ha)
+  exact ⟨hcons,(NearLocal.efficient_near hl m (information_posDef hp ha)
     (mean_hessian hp) (gradient_measurable p) (score_projection_memLp hp)
     (score_projection_mean hp) (score_variance hp) hcons hfit).2⟩
 
