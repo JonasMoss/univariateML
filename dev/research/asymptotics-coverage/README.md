@@ -347,6 +347,10 @@ cover eight rows. At lognormal truth the [global Lean theorem](written.md#gb2-an
 gives limiting selection probabilities of $1/2$ for a finite fit, $1/4$ for
 each gamma orientation and zero for the lognormal. It uses a general
 [separation theorem for log-concave fits](pointwise-tools.md#uniform-separation-for-log-concave-fits).
+At Pareto and power truths the [conditional Lean laws](written.md#gb2-and-fellerpareto-at-pareto-or-power-truth)
+give the joint likelihood gain and rate fluctuation even with ties.
+Under uniqueness they also give the two widths, contact and hard decision.
+These four rows still require the global fit and selection arguments.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 

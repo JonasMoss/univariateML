@@ -52,7 +52,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
+| `log-edge` | 5 | GB2 and Feller–Pareto (4) have a [conditional joint law](#gb2-and-fellerpareto-at-pareto-or-power-truth) for the two widths. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
@@ -606,6 +606,24 @@ in the ordinary model has probability tending to one. Lean allows
 ties and gives the first-order joint law for each mask. See the
 [written analysis](../evaluations/2026-12-13-nig-cauchy.md) for the
 next-order difference between the two regular fits.
+
+### GB2 and Feller–Pareto at Pareto or power truth
+
+The [common experiment](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-one-sided-laws)
+covers the two one-sided truths in both masks after centering, taking
+logs, reflecting the power case and standardizing the rate. On the
+exponential spacing coupling, assume consistency of the physical widths
+and rate, and eventual comparison with each fixed local trial.
+[Confinement](../../lean/Asymptotics/Families/GB2EdgeCompact.lean)
+then gives the order of the widths. The
+[iid gain law](../../lean/Asymptotics/Families/GB2EdgeLaw.lean)
+allows ties. The joint law of contact, widths and exact hard selection
+also assumes almost sure uniqueness of the winner.
+
+All four rows remain written. The unrestricted fit still needs a bridge
+to these coupling hypotheses. The proof of uniqueness, separate decisions
+on the two open axes and positive probabilities of hard and finite GB2
+selection also remain open in Lean.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
