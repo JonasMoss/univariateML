@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Chaining.Local
-public import Asymptotics.Families.FiniteNear
-import all Asymptotics.Families.FiniteNear
+public import Asymptotics.Local.Near
+import all Asymptotics.Local.Near
 public import Asymptotics.Convex.Quadratic
 public import Asymptotics.Basic.Gaussian
 
@@ -68,7 +68,7 @@ theorem C1LocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     (H : C1LocalLikelihood ν p ℓ score J) (hd : 0 < d) (hd4 : d < 4)
     (sample : IIDSample P ν) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
     (hcons : Consistent P m.estimate p.truth)
-    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m)
+    (hmax : NearLocal.NearMaximizes sample ℓ p.domain m)
     (hCLT : TendstoInDistribution
       (fun n w ↦ J.symm (normalizedScore sample score n w)) atTop Z (fun _ ↦ P) Q) :
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
@@ -180,7 +180,7 @@ theorem C1LocalLikelihood.efficient_near_mle_limit
     (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
       Matrix.toEuclideanCLM (𝕜 := ℝ) I)
     (hcons : Consistent P m.estimate p.truth)
-    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m) :
+    (hmax : NearLocal.NearMaximizes sample ℓ p.domain m) :
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample score n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧

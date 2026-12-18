@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.SkewStudentMoments
-public import Asymptotics.Families.FiniteNear
-import all Asymptotics.Families.FiniteNear
+public import Asymptotics.Local.Near
+import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
 
 set_option linter.style.header false
@@ -45,29 +45,6 @@ theorem localFit {p : V} (hp : p∈fitInterior) :
     h.envelope,h.integrable_envelope,fun x q hq ↦ h.bound x q (hsub hq)⟩⟩
   exact (Metric.closedBall_subset_ball (show s<r from (min_le_right _ _).trans_lt (by linarith))).trans hball
 
-theorem near_restrict {ν : Measure ℝ} {ℓ : ℝ → V → ℝ} {D A : Set V} {p : V}
-    (hA : IsOpen A) (hp : p ∈ A) (hsub : A ⊆ D) (sample : IIDSample P ν)
-    (m : EstimatorSequence Ω V) (hcons : Consistent P m.estimate p)
-    (hfit : FiniteNear.NearMaximizes sample ℓ D m) : FiniteNear.NearMaximizes sample ℓ A m := by
-  intro ε hε
-  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (hA.mem_nhds hp)
-  have hnear := (tendstoInMeasure_iff_dist.mp hcons) r hr
-  have hh := hfit ε hε
-  have ht : Tendsto (fun n ↦ P {w | r ≤ dist (m.estimate n w) p} +
-    P {w | ¬ (m.estimate n w ∈ D ∧ ∀ q ∈ D, sampleLogLikelihood sample ℓ n w q ≤
-      sampleLogLikelihood sample ℓ n w (m.estimate n w)+ε)}) atTop (𝓝 0) := by simpa using hnear.add hh
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
-    (Eventually.of_forall fun _ ↦ bot_le)
-  apply Eventually.of_forall
-  intro n
-  refine (measure_mono (t := {w | r ≤ dist (m.estimate n w) p} ∪
-    {w | ¬ (m.estimate n w ∈ D ∧ ∀ q ∈ D, sampleLogLikelihood sample ℓ n w q ≤
-      sampleLogLikelihood sample ℓ n w (m.estimate n w)+ε)}) ?_).trans (measure_union_le _ _)
-  intro w hw
-  by_contra h
-  simp only [mem_union,mem_ofPred_eq,not_or,not_le,not_not] at h
-  exact hw ⟨hball (Metric.mem_ball.mpr h.1),fun q hq ↦ h.2.2 q (hsub hq)⟩
-
 theorem consistent_near {p : V} (hp : p ∈ fitDomain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     {slack : ℕ → Ω → ℝ} (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
@@ -84,7 +61,7 @@ theorem consistent_near {p : V} (hp : p ∈ fitDomain)
 
 theorem near_mle_consistent {p : V} (hp : p ∈ fitDomain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity fitDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fitDomain m) :
     Consistent P m.estimate p := by
   apply consistent_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
   · rw [tendstoInMeasure_iff_dist]
@@ -116,13 +93,13 @@ theorem near_mle_consistent {p : V} (hp : p ∈ fitDomain)
 The near-maximizer loss is o_P(1) in the total log likelihood. -/
 theorem near_mle_limit {p : V} (hp : p ∈ fitInterior)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : FiniteNear.NearMaximizes sample logDensity fitDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fitDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hp' := fitDomain_subset (fitInterior_subset hp)
   have hcons := near_mle_consistent (fitInterior_subset hp) sample m hfit
   obtain ⟨hl⟩ := localFit hp
-  have hfit' := near_restrict fitInterior_open hp fitInterior_subset sample m hcons hfit
-  exact ⟨hcons,(FiniteNear.efficient_near hl m (information_posDef hp')
+  have hfit' := NearLocal.near_restrict fitInterior_open hp fitInterior_subset sample m hcons hfit
+  exact ⟨hcons,(NearLocal.efficient_near hl m (information_posDef hp')
     (mean_hessian hp') (gradient_measurable hp') (score_projection_memLp hp')
     (score_projection_mean hp') (score_variance hp') hcons hfit').2⟩
 

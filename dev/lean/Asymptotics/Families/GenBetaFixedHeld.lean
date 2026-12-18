@@ -56,7 +56,7 @@ theorem confines (hb : 0 < b) (hp : p ∈ domain) (s : IIDSample P (law b p)) :
 
 theorem global_limit (hb : 0 < b) (hp : p ∈ domain) (s : IIDSample P (law b p)) :
     (∃ m, MaximizesInProbability s (L b) domain m) ∧
-    ∀ m, FiniteNear.NearMaximizes s (L b) domain m →
+    ∀ m, NearLocal.NearMaximizes s (L b) domain m →
       Consistent P m.estimate p ∧ Efficient P m.estimate p (information b p) := by
   obtain ⟨hex,K,hK,hD,ht,hr⟩ := FiniteSlice.restrict s isOpen_domain hp
     (continuous_log hb) (isometry_id (α := U)) (show id p = p from rfl) (confines hb hp s)
@@ -69,7 +69,7 @@ theorem physical_limit (hb : 0 < b) (hp : p ∈ domain) (t : ℝ)
     (s : IIDSample P (GenBetaEndpointGlobal.scaleLaw t (GenBetaPowerLocal.HeldLower.embed b p))) :
     let l := physicalLog t (GenBetaPowerLocal.HeldLower.embed b)
     (∃ m, MaximizesInProbability s l domain m) ∧
-    ∀ m, FiniteNear.NearMaximizes s l domain m →
+    ∀ m, NearLocal.NearMaximizes s l domain m →
       Consistent P m.estimate p ∧ Efficient P m.estimate p (information b p) := by
   obtain ⟨v,hv⟩ := lift_physical t _ (GenBetaPowerLocal.HeldLower.embed b) s
   obtain ⟨⟨m, hm⟩, hlim⟩ := global_limit hb hp v

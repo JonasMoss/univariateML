@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SecondShell
-public import Asymptotics.Families.NearLocalAnyDim
+public import Asymptotics.Local.Near
 public import Asymptotics.Chaining.NormalLocation
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner

@@ -66,6 +66,7 @@ public import Asymptotics.Convex.Quadratic
 public import Asymptotics.Convex.Gaussian
 public import Asymptotics.Families.Gamma
 public import Asymptotics.Local.Gaussian
+public import Asymptotics.Local.Near
 public import Asymptotics.Local.Likelihood
 public import Asymptotics.Local.RelativeContrast
 public import Asymptotics.Local.UniformSum
@@ -365,7 +366,6 @@ public import Asymptotics.Families.NIGBlockBound
 public import Asymptotics.Families.GB2HeldOneShape
 public import Asymptotics.Families.CMBBinary
 public import Asymptotics.Families.C1RemainderCommon
-public import Asymptotics.Families.FiniteNear
 public import Asymptotics.Families.HuberClosure
 public import Asymptotics.Families.HuberLocal
 public import Asymptotics.Families.HuberRegularBase
@@ -431,7 +431,6 @@ public import Asymptotics.Families.GedRegularLimit
 public import Asymptotics.Families.GedRegularMoments
 public import Asymptotics.Families.GedShellLimit
 public import Asymptotics.Families.GedShellScore
-public import Asymptotics.Families.NearLocalAnyDim
 public import Asymptotics.Families.NormalizedShellMean
 public import Asymptotics.Families.NormalizedShellSix
 public import Asymptotics.Families.SgedCuspDerivatives

@@ -62,7 +62,7 @@ different likelihood route using extended-real values.
 
 The compact route uses `Confine.compact_excludes_of_continuous` (the
 finite-cover compact Wald argument) or an existing positive compact gap
-in `Excludes`, followed by `FiniteNear.efficient_near` on the interior
+in `Excludes`, followed by `NearLocal.efficient_near` (`Local/Near.lean`) on the interior
 of K. It makes no call to confinement outside K.
 
 A root nearest to a tight pilot is consistent whenever a consistent
@@ -372,7 +372,7 @@ theorem compact_near_limit (s : IIDSample P ν) {L : X → V → ℝ}
     {J : Matrix (Fin d) (Fin d) ℝ}
     (mom : ScoreMoments ν (fun x ↦ g x p.truth) J)
     (hmean : (∫ x, H x p.truth ∂ν) = -Matrix.toEuclideanCLM (𝕜 := ℝ) J)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s L K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s L K m) :
     Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth J ∧
     Tendsto (fun n ↦ P {w | m.estimate n w ∉ interior K}) atTop (𝓝 0)
 ```
@@ -514,7 +514,7 @@ theorem efficient_compact_limit
 theorem compact_beta_shapes_limit {v a : ℝ} (ha : 0 < a) {w : V} (hw : w ∈ domain)
     (s : IIDSample P (law v a w)) {K : Set V}
     (hK : IsCompact K) (hKD : K ⊆ domain) (ht : w ∈ interior K)
-    (m : EstimatorSequence Ω V) (hf : FiniteNear.NearMaximizes s (logDensity v a) K m) :
+    (m : EstimatorSequence Ω V) (hf : NearLocal.NearMaximizes s (logDensity v a) K m) :
     Consistent P m.estimate w ∧ Efficient P m.estimate w (information w) ∧
       Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ interior K}) atTop (𝓝 0)
 ```
@@ -581,7 +581,7 @@ theorem compact_slice_limit {p : Parameter} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((GB2.information p).submatrix e e) ∧
@@ -658,7 +658,7 @@ theorem compact_slice_limit {p : V} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ L y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((FatigueFixedThresholdLocal.information p).submatrix e e) ∧
@@ -712,7 +712,7 @@ theorem compact_slice_limit {p : V} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((GenBetaPowerLocal.information p).submatrix e e) ∧
@@ -750,7 +750,7 @@ theorem regularDensity {b : ℝ} (hb : 0<b) :
 theorem compact_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {b : ℝ} (hb : 0<b) {p : U} (hp : p∈domain) (s : IIDSample P (law b p))
     {K : Set U} (hK : IsCompact K) (hKD : K⊆domain) (ht : p∈interior K)
-    (m : EstimatorSequence Ω U) (hf : FiniteNear.NearMaximizes s (L b) K m) :
+    (m : EstimatorSequence Ω U) (hf : NearLocal.NearMaximizes s (L b) K m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information b p) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0)
 ```

@@ -65,7 +65,7 @@ theorem consistent_gap {p : V} (hp : p ∈ fullDomain)
 
 theorem near_consistent {p : V} (hp : p ∈ fullDomain) (sample : IIDSample P (law p))
     (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample logDensity fullDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fullDomain m) :
     Consistent P m.estimate p := by
   apply consistent_gap hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
   · rw [tendstoInMeasure_iff_dist]
@@ -135,12 +135,12 @@ theorem restrict_exact {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 mean, standard deviation, shape. The feasible fit includes shape one. -/
 theorem near_mle_limit_smooth {p : V} (hp : p ∈ domain) (hv : 2 < p 2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : StudentNear.NearMaximizes sample logDensity fullDomain m) :
+    (hfit : NearLocal.NearMaximizes sample logDensity fullDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hcons := near_consistent (toFull hp) sample m hfit
-  have hmax := StudentNear.near_restrict domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
+  have hmax := NearLocal.near_restrict domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
   obtain ⟨hl⟩ := localLikelihood hp hv
-  exact ⟨hcons,(StudentNear.efficient_near hl m (information_posDef hp hv)
+  exact ⟨hcons,(NearLocal.efficient_near hl m (information_posDef hp hv)
     (mean_hessian hp hv) (gradient_measurable hp) (score_projection_memLp hp hv)
     (score_projection_mean hp hv) (score_variance hp hv) hcons hmax).2⟩
 

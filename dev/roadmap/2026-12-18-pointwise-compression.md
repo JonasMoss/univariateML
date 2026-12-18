@@ -152,7 +152,7 @@ are a literal pair. *Checked.*
 | Chaining copies: `iid_normalized_{second,fourth,sixth}Moment_le`, `empiricalProcess_kolmogorov{_two,,_six}`, six shell and peeling local-likelihood structures | 3.5–4.5k | checked lemma names |
 | Regular glue in families: `score_variance` is re-proved in 41 files although `ScoreMoments.of_projections` exists, and the information inverse is hand-rolled in 21 files although `Held/ProjectionCLT.op_inv_*` exists | 8–12k | estimate |
 | General theory inside `Families/`: `FaceHessianCommon` (43 importers), `LocalRootDensityRatio`, `RelativeScoreLLN`, `Support*`, `LeftLayer*`, 30 files in namespace `Chaining` | 20–25k to move | estimate |
-| `FiniteNear` (461 lines) and `NearLocalAnyDim` (484 lines) differ in 49 lines | ~0.45k | checked |
+| `FiniteNear` (461 lines) and `NearLocalAnyDim` (484 lines) differ in 49 lines | ~0.45k | checked; merged into `Local/Near.lean` |
 | `SupportEdgeSpacing` and `SupportEdgeSpacingAboveOne` differ in 54 lines, which split $\alpha\le1$ from $\alpha\ge1$ | ~0.3k | checked |
 | Two argmax continuous-mapping developments that do not import each other: `Basic/{CompactWinner,WindowWinner,CompactLimit,...}` and `Families/Rateup*Argmax` | ~1.1k | checked imports |
 

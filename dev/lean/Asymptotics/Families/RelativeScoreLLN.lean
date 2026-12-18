@@ -5,7 +5,7 @@ public import Asymptotics.Families.C1RemainderCommon
 public import Asymptotics.Wald.BlocksEnvelope
 public import Asymptotics.Confine.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -282,7 +282,7 @@ theorem LocalData.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     (hpos : ∀ v : V, v≠0 → 0<⟪J v,v⟫_ℝ)
     (sample : IIDSample P ν) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin d)))
     (hcons : Consistent P m.estimate p.truth)
-    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m)
+    (hmax : NearLocal.NearMaximizes sample ℓ p.domain m)
     (hCLT : TendstoInDistribution
       (fun n w ↦ J.symm (normalizedScore sample (fun x ↦ g x p.truth) n w)) atTop Z (fun _ ↦ P) Q) :
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
@@ -391,7 +391,7 @@ theorem LocalData.efficient_near_mle_limit
     (hI : (J : (EuclideanSpace ℝ (Fin d)) →L[ℝ] (EuclideanSpace ℝ (Fin d))) =
       Matrix.toEuclideanCLM (𝕜 := ℝ) I)
     (hcons : Consistent P m.estimate p.truth)
-    (hmax : FiniteNear.NearMaximizes sample ℓ p.domain m) :
+    (hmax : NearLocal.NearMaximizes sample ℓ p.domain m) :
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample (fun x ↦ g x p.truth) n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧

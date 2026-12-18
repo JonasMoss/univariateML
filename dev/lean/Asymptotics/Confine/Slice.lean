@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Confine.Restriction
 public import Asymptotics.Families.LocalRootCommon
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GenBetaEndpointGlobal
 public import Asymptotics.Basic.ExtendedArgmax
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -55,8 +55,8 @@ theorem lift_physical (t : ℝ) (p : V) (φ : F → V)
     ∃ v : IIDSample P (law p), ∀ (D : Set F) (m : EstimatorSequence Ω F),
       (MaximizesInProbability s (physicalLog t φ) D m ↔
         MaximizesInProbability v (fun y z ↦ logDensity y (φ z)) D m) ∧
-      (FiniteNear.NearMaximizes s (physicalLog t φ) D m ↔
-        FiniteNear.NearMaximizes v (fun y z ↦ logDensity y (φ z)) D m) := by
+      (NearLocal.NearMaximizes s (physicalLog t φ) D m ↔
+        NearLocal.NearMaximizes v (fun y z ↦ logDensity y (φ z)) D m) := by
   have hf : Measurable (fun y : ℝ ↦ exp (-(t + exp y))) := by fun_prop
   have hg : Measurable (fun x : ℝ ↦ log (-log x - t)) := by fun_prop
   obtain ⟨v,hv⟩ := IIDSample.lift_map (ν := law p) hf hg (by intro y; simp) rfl s
@@ -80,7 +80,7 @@ theorem lift_physical (t : ℝ) (p : V) (φ : F → V)
     change (¬ (m.estimate n ω ∈ D ∧ IsMaxOn (A n ω) D (m.estimate n ω))) ↔
       ¬ (m.estimate n ω ∈ D ∧ IsMaxOn (B n ω) D (m.estimate n ω))
     simp only [IsMaxOn, IsMaxFilter, eventually_principal, hω, add_le_add_iff_right]
-  · unfold FiniteNear.NearMaximizes
+  · unfold NearLocal.NearMaximizes
     refine forall_congr' fun ε ↦ forall_congr' fun _ ↦ ?_
     apply tendsto_congr'
     refine Eventually.of_forall fun n ↦ measure_congr ?_

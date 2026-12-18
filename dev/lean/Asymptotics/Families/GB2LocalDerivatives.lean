@@ -4,7 +4,7 @@ public import Asymptotics.Families.GB2PowerConfine
 public import Asymptotics.Families.BetaPrimeLocal
 public import Asymptotics.Families.LocalRootCommon
 public import UnivariateML.Family.GBTFellerPareto
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false
@@ -823,7 +823,7 @@ theorem compact_slice_limit {p : Parameter} (hp : p ∈ domain)
       (freeTruth e p)).domain)
     (ht : freeTruth e p ∈ interior K)
     (m : EstimatorSequence Ω F)
-    (hf : FiniteNear.NearMaximizes s
+    (hf : NearLocal.NearMaximizes s
       (fun y z ↦ logDensity y (chart (includeCoordinates e) p (freeTruth e p) z)) K m) :
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((GB2.information p).submatrix e e) ∧

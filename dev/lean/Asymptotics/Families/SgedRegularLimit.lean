@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SgedLocalMoments
-public import Asymptotics.Families.NearLocalAnyDim
+public import Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
 
 set_option linter.style.header false

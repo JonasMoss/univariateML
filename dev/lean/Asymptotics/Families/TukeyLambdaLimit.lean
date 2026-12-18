@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.TukeyLambdaInformation
 public import Asymptotics.Families.RelativeScoreHeld
 public import Asymptotics.Families.FrechetMajorantComparison
-import all Asymptotics.Families.FiniteNear
+import all Asymptotics.Local.Near
 
 set_option linter.style.header false
 
@@ -104,7 +104,7 @@ theorem slice_finite_near {p : V} (hp : p∈domain) (s : IIDSample P (law p))
     (hm : ExtendedNearMaximizes s (fun x z ↦ logE x (Held.chart A p t z))
       (Held.chart A p t ⁻¹' fitDomain) m slack)
     (hcons : Consistent P m.estimate t) :
-    FiniteNear.NearMaximizes s (fun x z ↦ logDensity x (Held.chart A p t z))
+    NearLocal.NearMaximizes s (fun x z ↦ logDensity x (Held.chart A p t z))
       (Held.chart A p t ⁻¹' domain) m := by
   let f := Held.chart A p t
   have hf : Isometry f := Held.chart_isometry A ha p t
