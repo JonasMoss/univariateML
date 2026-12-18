@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Chaining.Shell
 public import Asymptotics.Singular.SkewNormalExpectation
+public import Asymptotics.Held.ProjectionCLT
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false
@@ -235,14 +236,8 @@ theorem normalized_shell_witness
     ∃ J : V ≃L[ℝ] V, (J : V →L[ℝ] V) = Matrix.toEuclideanCLM (𝕜 := ℝ) I ∧
       Nonempty (ShellLocalLikelihood ν p ℓ (fun x ↦ S x p.truth) J) := by
   let op := Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp hmom.posDef.isUnit
-  have hmid (x : V) : op I (op I⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : V) : op I⁻¹ (op I x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
+  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left hmom.posDef) (Held.op_inv_right hmom.posDef)
   obtain ⟨L,hbound,hvanish,hfields⟩ := shell_fields_of_score (ν := ν) (θ := p.truth) hρ ℓ S
     hℓ hm (fun x q hq ↦ (hder x q hq).hasFDerivWithinAt) hc B hBLp henv
   refine ⟨J,rfl,⟨⟨ρ,hρ,hball,hmom.measurable_score,hscoreLp,hmom.centered,L,hbound,hvanish,

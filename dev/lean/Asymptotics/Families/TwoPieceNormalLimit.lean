@@ -4,7 +4,7 @@ public import Asymptotics.Families.TwoPieceNormalExpectation
 public import Asymptotics.Families.TwoPieceNormalConfine
 public import Asymptotics.Families.C1Near
 import all Asymptotics.Local.Near
-public import Asymptotics.Held.CoordinateGeneral
+public import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -24,15 +24,9 @@ noncomputable def informationEquiv {p : V} (hp : p∈domain) : V ≃L[ℝ] V := 
   let I := information p
   let A := op I
   let B := op I⁻¹
-  have hd := (Matrix.isUnit_iff_isUnit_det _).mp (information_posDef hp).isUnit
-  have hAB (x : V) : A (B x) = x := by
-    dsimp [A,B,I]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.mul_nonsing_inv _ hd,map_one]
-    rfl
-  have hBA (x : V) : B (A x) = x := by
-    dsimp [A,B,I]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.nonsing_inv_mul _ hd,map_one]
-    rfl
+  have hd := information_posDef hp
+  have hAB : ∀ x, A (B x) = x := Held.op_inv_right hd
+  have hBA : ∀ x, B (A x) = x := Held.op_inv_left hd
   exact ContinuousLinearEquiv.ofBijective A
     (LinearMap.ker_eq_bot.mpr (Function.LeftInverse.injective hBA))
     (LinearMap.range_eq_top.mpr (Function.RightInverse.surjective hAB))

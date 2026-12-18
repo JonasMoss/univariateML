@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.SixthShell
+public import Asymptotics.Held.ProjectionCLT
 import all Asymptotics.Families.SixthShell
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -179,14 +180,8 @@ theorem nonsmooth_mle_limit_of_envelope_six
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample score n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth I := by
   let op := Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp moments.posDef.isUnit
-  have hmid (x : V) : op I (op I⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : V) : op I⁻¹ (op I x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
+  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left moments.posDef) (Held.op_inv_right moments.posDef)
   obtain ⟨L,hL,hLlim,hfields⟩ := shell_fields_of_residual_envelope_six hρ ℓ score
     hℓ moments.measurable_score hcont B hB Br hm hnon hbound hlim hlip
   have hsym (x y : V) : ⟪J x,y⟫ = ⟪J y,x⟫ :=

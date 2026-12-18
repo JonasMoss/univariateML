@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.TrGammaSmallPower
+public import Asymptotics.Held.ProjectionCLT
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -743,15 +744,8 @@ theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   let := law_isProbabilityMeasure hp
   let I := information p
   have hI := information_posDef hp
-  have hu := (Matrix.isUnit_iff_isUnit_det I).mp hI.isUnit
-  have hright (v : Parameter) : op I (op I⁻¹ v) = v := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv I hu,map_one]
-    rfl
-  have hleft (v : Parameter) : op I⁻¹ (op I v) = v := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul I hu,map_one]
-    rfl
-  let J : Parameter ≃L[ℝ] Parameter :=
-    ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hright
+  let J : Parameter ≃L[ℝ] Parameter := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left hI) (Held.op_inv_right hI)
   let H : WaldLocalLikelihood (Q := multivariateGaussian 0 I⁻¹)
       sample (interior p hp) logDensity (fun y ↦ score y p) J id :=
     { consistent := fun m hm ↦ consistent hp sample m hm
