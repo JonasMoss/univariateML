@@ -61,8 +61,11 @@ def edge(f, free, point):
             return "law", "", "Global joint scale and nuisance fit with upper shape held."
         if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
             return "law", "", "Global joint fit of one endpoint and the opposite shape."
-        if f == "nsbeta" and free == {"min", "max"} and point == "edge exponent >2":
-            return "law", "", "Global fit of both endpoints with both shapes held above two."
+        if f == "nsbeta" and free == {"min", "max"}:
+            if point == "edge exponent >2":
+                return "law", "", "Global fit of both endpoints with both shapes held above two."
+            return "law", "", ("Both held shapes above one, at least one at most two. "
+                               "Independent scaled outward errors on standardized support.")
     return "law", source, "Finite global fit eventually. Use the joint law in the proof."
 
 

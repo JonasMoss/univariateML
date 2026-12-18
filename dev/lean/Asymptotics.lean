@@ -1860,6 +1860,10 @@ public import Asymptotics.Families.NSBetaPairFractional
 public import Asymptotics.Families.NSBetaPairFractionalLaw
 public import Asymptotics.Families.NSBetaPairCritical
 public import Asymptotics.Families.NSBetaPairCriticalLaw
+public import Asymptotics.Families.NSBetaPairInformation
+public import Asymptotics.Families.NSBetaPairRegular
+public import Asymptotics.Families.NSBetaPairRegularLaw
+public import Asymptotics.Families.NSBetaPairLaw
 public import Asymptotics.Families.NSBetaJointLocal
 public import Asymptotics.Families.NSBetaJointScore
 public import Asymptotics.Families.NSBetaOneEdgeLocal

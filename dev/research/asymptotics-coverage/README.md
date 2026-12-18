@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **824** now point directly
-to Lean-labelled evidence and **18** have written evidence. The
-[remaining proof routes](written.md) group those 18 rows by shared mathematics. See the
+Among the 842 law rows, **826** now point directly
+to Lean-labelled evidence and **16** have written evidence. The
+[remaining proof routes](written.md) group those 16 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 909 |
+| lean | 911 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 18 |
+| written | 16 |
 | written-local | 34 |
 | none | 0 |
 
@@ -452,7 +452,9 @@ The [18 endpoint-only rows](pointwise-tools.md#one-free-endpoint),
 and [15 joint beta rows](pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
 now have global Lean evidence. The [regular coordinate fits](pointwise-tools.md#regular-coordinate-fits)
 complete the transfers with five Feller–Pareto, three generalized beta
-and one two-endpoint beta row.
+and one two-endpoint beta row. The [mixed endpoint theorem](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+covers both remaining superunit beta rows, including unequal rates in
+either orientation.
 
 ### How the transfers work
 

@@ -105,6 +105,26 @@ linearization. The joint score CLT includes shape at fixed endpoints.
 
 ## Nonstandard beta with two free endpoints
 
+**One product theorem.** For iid Beta$(a,b)$ data on $(0,1)$, hold
+$a,b>1$ fixed and fit both endpoints. If $\min(a,b)\le 2$, then
+[NSBetaPair.global](../../lean/Asymptotics/Families/NSBetaPairLaw.lean)
+gives measurable strict global attainment with probability tending to
+one. For every such maximizing sequence the errors
+$(-R_n\hat L,S_n(\hat U-1))$ converge jointly to independent limits.
+For each endpoint take $k$ to be its shape and $j$ the opposite shape.
+Use the corresponding rate below for $R_n$ on the left and $S_n$ on the right.
+
+| Shape | Rate | Marginal law |
+|---|---|---|
+| $1<k<2$ | $(n/(k B(k,j)))^{1/k}$ | Poisson score root of exponent $k$ |
+| $k=2$ | $\sqrt{n\log n}$ | Centered Gaussian with variance $2 B(k,j)$ |
+| $k>2$ | $\sqrt n$ | Centered Gaussian with variance $(k-2)/(j(k+j-1))$ |
+
+The condition on the minimum matters. The interaction has order
+$n/(R_n S_n)$ on bounded windows. With two regular edges this ratio is
+one, and the [joint information matrix](../../lean/Asymptotics/Families/NSBetaBothPhysical.lean)
+determines the Gaussian law.
+
 **Both shapes held in $(1,2)$.** With true support
 $(0,1)$, let $a,b$ be the two shapes. The rates for outward errors are
 $(n/(a B(a,b)))^{1/a}$ and $(n/(b B(a,b)))^{1/b}$.
@@ -145,11 +165,29 @@ Two distinct arguments explain the independence and the global claim.
   The fractional crossing event and the critical score separate in
   the limit. Reflection gives the other orientation.
 
+**One regular edge.** For $k>2$ the log width contributes its own
+quadratic term. For a gap $D\sim\mathrm{Beta}(k,j)$ the
+[information calculation](../../lean/Asymptotics/Families/NSBetaPairInformation.lean)
+gives
+$$
+ J=(k-1)E[D^{-2}]-(k+j-1)
+   =\operatorname{Var}((k-1)/D)
+   =\frac{j(k+j-1)}{k-2}.
+$$
+The [same log-gap expansion](../../lean/Asymptotics/Families/SupportCriticalLog.lean)
+works at both Gaussian scales. A law of large numbers for the squared
+inverse gaps and clearance of the root-$n$ window give the
+[regular peak](../../lean/Asymptotics/Families/NSBetaPairRegular.lean).
+The [joint limit](../../lean/Asymptotics/Families/NSBetaPairRegularLaw.lean)
+uses the finite variance of the regular score for a fractional partner.
+For a critical partner the mixed first absolute moment is finite.
+Weighting by the critical inverse gap shifts its beta shape from two
+to one while leaving the regular shape unchanged.
+
 In each case `Located.exists_exact` supplies a measurable estimator
 and `Located.transfer` applies to every estimator attaining the strict
-global maximum with probability tending to one. The mixed regular
-cases with one shape above two and the inclusive unit-contact cases
-remain open in these inventory rows.
+global maximum with probability tending to one. The inclusive unit-contact
+cases remain written.
 
 ## Shape with both Tukey endpoints moving
 

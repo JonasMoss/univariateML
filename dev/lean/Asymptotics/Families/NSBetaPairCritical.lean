@@ -33,64 +33,80 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 noncomputable def center (s : IIDSample P (betaMeasure 2 b)) (n : ℕ) (w : Ω) :=
   endpointScore !₂[2,b] s n w / coefficient !₂[2,b]
 
-theorem critical_ready (hb : 0 < b) (s : IIDSample P (betaMeasure 2 b)) :
-    Ready s r (center s) := by
-  let p : V := !₂[2,b]
-  have h2 : (0:ℝ) < 2 := by norm_num
-  let := isProbabilityMeasureBeta h2 hb
-  have hc : 0 < coefficient p := coefficient_pos (p := p) h2 hb
+omit [IsProbabilityMeasure P] in
+/-- A tight quadratic center, clearance and a uniform one-sided expansion
+suffice for a peak at either Gaussian scale. -/
+theorem quadratic_ready (s : IIDSample P (betaMeasure a b))
+    {R : ℕ → ℝ} (hR : Tendsto R atTop atTop)
+    {score : ℕ → Ω → ℝ} {J : ℝ} (hc : 0 < J)
+    (htight : BoundedInProbability P (fun n w ↦ score n w / J))
+    (hclear : ∀ K : ℝ, 0 < K → Tendsto
+      (fun n ↦ P {w | ∃ i : Fin n, s.obs i w ≤ K/R n}) atTop (𝓝 0))
+    (hexp : ∀ M ε : ℝ, 0 < M → 0 < ε →
+      Tendsto (fun n ↦ P {w | ∃ v : ℝ, |v| ≤ M ∧
+        ε ≤ |contrast (fun i : Fin n ↦ s.obs i w) a b (v/R n) 0 -
+          contrast (fun i : Fin n ↦ s.obs i w) a b 0 0 -
+          score n w*v + J*v^2/2|}) atTop (𝓝 0)) :
+    Ready s R (fun n w ↦ score n w / J) := by
   intro η hη
   have hη2 : 0 < η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
   have hη4 : 0 < η/2/2 := ENNReal.div_pos_iff.mpr ⟨hη2.ne',by simp⟩
-  obtain ⟨M,hM,ht⟩ := boundedInProbability_of_limit
-    ((NSBetaCriticalFit.oracle_limit (p := p) rfl hb (Function.Embedding.refl (Fin 2)) s
-      ).continuous_comp continuous_fst) (η/2) hη2
+  obtain ⟨M,hM,ht⟩ := htight (η/2) hη2
   have hM' : 0 < M+1 := by positivity
-  have hclear : Tendsto (fun n ↦ P {w | ∃ i : Fin n, s.obs i w ≤ (M+1)/r n}) atTop (𝓝 0) :=
-    (ENNReal.tendsto_toReal_zero_iff (fun _ ↦ measure_ne_top _ _)).mp
-      (Edge.Gaussian.critical_clearance (NSBetaEdge.edge h2 hb).1 s (M+1) hM')
-  refine ⟨M,hM,1,one_pos,coefficient p / 2,by positivity,fun δ hδ ↦ ?_⟩
-  have he := uniform_endpoint (p := p) rfl hb s (M+1) δ hM' hδ
-  filter_upwards [ht,hclear.eventually (Iio_mem_nhds hη4),he.eventually (Iio_mem_nhds hη4),
-    Endpoint.criticalRate_atTop.eventually (eventually_gt_atTop 0)] with n hn hl hu hr
+  refine ⟨M,hM,1,one_pos,J / 2,by positivity,fun δ hδ ↦ ?_⟩
+  have he := hexp (M+1) δ hM' hδ
+  filter_upwards [ht,(hclear (M+1) hM').eventually (Iio_mem_nhds hη4),
+    he.eventually (Iio_mem_nhds hη4),
+    hR.eventually (eventually_gt_atTop 0)] with n hn hl hu hr
   refine lt_of_le_of_lt (measure_mono ?_) ((measure_union_le _ _).trans_lt
     ((ENNReal.add_lt_add hn ((measure_union_le _ _).trans_lt
       ((ENNReal.add_lt_add hl hu).trans_le (ENNReal.add_halves _).le))).trans_le
       (ENNReal.add_halves _).le))
   intro w hw
   by_contra h
-  have hx : |center s n w| ≤ M := by
+  have hx : |score n w / J| ≤ M := by
     rw [← Real.norm_eq_abs]
     exact le_of_not_gt fun h' ↦ h (Or.inl h')
-  have hbnd (u : ℝ) (hu : |u - center s n w| ≤ 1) : |u| ≤ M+1 := by
-    have H := abs_add_le (u - center s n w) (center s n w)
+  have hbnd (u : ℝ) (hu : |u - score n w / J| ≤ 1) : |u| ≤ M+1 := by
+    have H := abs_add_le (u - score n w / J) (score n w / J)
     rw [sub_add_cancel] at H
     linarith
   let d : Fin n → ℝ := fun i ↦ s.obs i w
-  let f (u : ℝ) := contrast d 2 b 0 0 + endpointScore p s n w * u - coefficient p * u^2/2
+  let f (u : ℝ) := contrast d a b 0 0 + score n w * u - J * u^2/2
   apply hw
   refine ⟨f,⟨hx,?_,?_⟩,?_⟩
   · intro u hu i
-    have hh : (M+1)/r n < s.obs i w :=
+    have hh : (M+1)/R n < s.obs i w :=
       lt_of_not_ge fun h' ↦ h (Or.inr (Or.inl ⟨i,h'⟩))
-    have hlower : -(u / r n) ≤ (M+1)/r n := by
+    have hlower : -(u / R n) ≤ (M+1)/R n := by
       rw [← neg_div]
       exact div_le_div_of_nonneg_right ((neg_le_abs u).trans (hbnd u hu)) hr.le
     exact neg_lt_iff_pos_add.mp (hlower.trans_lt hh)
   · intro u _
-    change coefficient p / 2 * (u - endpointScore p s n w / coefficient p)^2 ≤
-      f (endpointScore p s n w / coefficient p) - f u
     unfold f
     apply le_of_eq
     field_simp
     ring
   · intro u hu
-    have H : |contrast d 2 b (u/r n) 0 - contrast d 2 b 0 0 -
-        endpointScore p s n w*u + coefficient p*u^2/2| < δ :=
+    have H : |contrast d a b (u/R n) 0 - contrast d a b 0 0 -
+        score n w*u + J*u^2/2| < δ :=
       lt_of_not_ge fun h' ↦ h (Or.inr (Or.inr ⟨u,hbnd u hu,h'⟩))
     unfold f
     convert H.le using 2
     ring
+
+theorem critical_ready (hb : 0 < b) (s : IIDSample P (betaMeasure 2 b)) :
+    Ready s r (center s) := by
+  let p : V := !₂[2,b]
+  have h2 : (0:ℝ) < 2 := by norm_num
+  let := isProbabilityMeasureBeta h2 hb
+  have hc : 0 < coefficient p := coefficient_pos (p := p) h2 hb
+  refine quadratic_ready s Endpoint.criticalRate_atTop (score := endpointScore p s) hc
+    (boundedInProbability_of_limit
+      ((NSBetaCriticalFit.oracle_limit (p := p) rfl hb (Function.Embedding.refl (Fin 2)) s
+        ).continuous_comp continuous_fst)) ?_ (uniform_endpoint (p := p) rfl hb s)
+  exact fun K hK ↦ (ENNReal.tendsto_toReal_zero_iff (fun _ ↦ measure_ne_top _ _)).mp
+    (Edge.Gaussian.critical_clearance (NSBetaEdge.edge h2 hb).1 s K hK)
 
 theorem fractional_critical (ha : 1 < a) (ha2 : a < 2)
     (s : IIDSample P (betaMeasure a 2)) :

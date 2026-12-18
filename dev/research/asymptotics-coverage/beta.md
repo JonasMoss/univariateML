@@ -17,12 +17,10 @@ probability. The almost sure eventual assertion and the larger slack below
 remain written. For [two free endpoints](pointwise-tools.md#regular-coordinate-fits)
 Lean now proves global attainment and uniqueness with probability tending
 to one and the joint Gaussian limit in physical coordinates when both
-shapes exceed two. For [two free endpoints with shapes in $(1,2]$](two-endpoints.md#nonstandard-beta-with-two-free-endpoints),
-Lean proves attainment and uniqueness with probability tending to one
-and the joint law on standardized support. This includes both orders of
-a fractional and a critical edge. Pairs with one regular edge and one
-faster edge, unit contacts and the almost sure eventual argument below
-remain written for the simultaneous fit.
+shapes exceed two. For [all other pairs of held shapes above one](two-endpoints.md#nonstandard-beta-with-two-free-endpoints),
+Lean proves the same attainment and uniqueness statement and independent
+limits at the two endpoint rates on standardized support. Unit contacts
+and the almost sure eventual assertion remain written for simultaneous fits.
 
 ## One theorem for 24 rows
 

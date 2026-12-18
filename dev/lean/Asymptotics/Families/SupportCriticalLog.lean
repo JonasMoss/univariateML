@@ -72,20 +72,24 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 noncomputable def gapContrast (s : IIDSample P ν) (n : ℕ) (w : Ω) (v : ℝ) :=
   ∑ i : Fin n, (log (s.obs i w+v/Endpoint.criticalRate n)-log (s.obs i w))
 
-/-- Uniform critical expansion of the singular log-gap sum. The
-logarithm of the density normalizer and any smooth residual terms
-are handled separately. -/
-theorem uniform_log_gap {c : ℝ} (he : Edge.EdgeLaw ν c 2) {p : ℝ→ℝ}
-    (hd : Edge.EdgeDensity ν c 2 p) (s : IIDSample P ν) (M ε : ℝ) (hM : 0<M) (hε : 0<ε) :
-    Tendsto (fun n ↦ P.real {w | ∃ v,|v|≤M ∧
-      ε≤|gapContrast s n w v-v/Endpoint.criticalRate n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2|})
-      atTop (𝓝 0) := by
-  let r := Endpoint.criticalRate
+omit [IsProbabilityMeasure ν] in
+/-- Uniform expansion at any diverging scale with clearance and a
+deterministic limit for the normalized sum of squared inverse gaps. -/
+theorem uniform_log_gap_at (s : IIDSample P ν) {r : ℕ → ℝ} (hr : Tendsto r atTop atTop)
+    {c : ℝ} (hc : 0 < c)
+    (hA : TendstoInMeasure P (fun n w ↦
+      (∑ i ∈ Finset.range n, (s.obs i w)⁻¹^2)/(r n)^2) atTop (fun _ ↦ c))
+    (hclear : ∀ K : ℝ, 0 < K → Tendsto
+      (fun n ↦ P.real {w | ∃ i : Fin n, s.obs i w ≤ K/r n}) atTop (𝓝 0))
+    (M ε : ℝ) (hM : 0 < M) (hε : 0 < ε) :
+    Tendsto (fun n ↦ P.real {w | ∃ v, |v| ≤ M ∧
+      ε ≤ |(∑ i : Fin n, (log (s.obs i w + v/r n) - log (s.obs i w))) -
+        v/r n*(∑ i : Fin n, (s.obs i w)⁻¹) + c*v^2/2|}) atTop (𝓝 0) := by
   let A n w := (∑ i ∈ Finset.range n,(s.obs i w)⁻¹^2)/(r n)^2
-  have hA : TendstoInMeasure P A atTop (fun _ ↦ c) := Edge.Gaussian.critical_square_lln he hd s
+  let gap (n : ℕ) (w : Ω) (v : ℝ) :=
+    ∑ i : Fin n, (log (s.obs i w + v/r n) - log (s.obs i w))
   let τ := ε/(2*(M^2+1))
   let δ := min (1/2:ℝ) (τ/(12*(c+τ)))
-  have hc := he.coefficient_pos
   have hτ : 0<τ := by dsimp [τ]; positivity
   have hδ : 0<δ := lt_min (by norm_num) (by positivity)
   have hδ2 : δ≤1/2 := min_le_left _ _
@@ -94,14 +98,14 @@ theorem uniform_log_gap {c : ℝ} (he : Edge.EdgeLaw ν c 2) {p : ℝ→ℝ}
     dsimp [δ]
     nlinarith
   have hE := tendstoInMeasure_iff_measureReal_norm.mp hA τ hτ
-  have hF := Edge.Gaussian.critical_clearance he s (M/δ) (div_pos hM hδ)
+  have hF := hclear (M/δ) (div_pos hM hδ)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (by simpa using hE.add hF) (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_
-  filter_upwards [Endpoint.criticalRate_atTop.eventually (eventually_gt_atTop 0)] with n hn
+    (by simpa only [zero_add] using hE.add hF) (Eventually.of_forall fun _ ↦ measureReal_nonneg) ?_
+  filter_upwards [hr.eventually (eventually_gt_atTop 0)] with n hn
   have hrn : 0<r n := hn
   let E := {w | τ≤‖A n w-c‖}
   let F := {w | ∃ i : Fin n,s.obs i w≤(M/δ)/r n}
-  have hsub : {w | ∃ v,|v|≤M ∧ ε≤|gapContrast s n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2|}⊆E∪F := by
+  have hsub : {w | ∃ v,|v|≤M ∧ ε≤|gap n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2|}⊆E∪F := by
     rintro w ⟨v,hv,herr⟩
     by_contra hbad
     have hA' : |A n w-c|<τ := lt_of_not_ge fun h ↦ hbad (Or.inl (by simpa [E,Real.norm_eq_abs] using h))
@@ -118,15 +122,15 @@ theorem uniform_log_gap {c : ℝ} (he : Edge.EdgeLaw ν c 2) {p : ℝ→ℝ}
       rw [Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ (s.obs i w)⁻¹^2)]
       field_simp [hrn.ne']
     rw [hsum] at H
-    have HH : |gapContrast s n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2|≤6*δ*v^2*A n w := by
+    have HH : |gap n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2|≤6*δ*v^2*A n w := by
       have he : (v/r n)^2/2*(r n^2*A n w)=A n w*v^2/2 := by field_simp [hrn.ne']
       have hf : 6*δ*(v/r n)^2*(r n^2*A n w)=6*δ*v^2*A n w := by field_simp [hrn.ne']
       rw [he,hf] at H
       exact H
-    have htri := abs_add_le (gapContrast s n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2)
+    have htri := abs_add_le (gap n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2)
       ((c-A n w)*v^2/2)
-    rw [show gapContrast s n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2+
-      ((c-A n w)*v^2/2)=gapContrast s n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2 by ring,
+    rw [show gap n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+A n w*v^2/2+
+      ((c-A n w)*v^2/2)=gap n w v-v/r n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2 by ring,
       abs_div,abs_mul,abs_sub_comm c (A n w),abs_of_nonneg (sq_nonneg v),abs_of_pos (by norm_num: (0:ℝ)<2)] at htri
     have hAv : A n w≤c+τ := by linarith [(abs_lt.mp hA').2]
     have hb := mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left hAv (by positivity : 0≤6*δ)).trans hδA) (sq_nonneg v)
@@ -141,5 +145,17 @@ theorem uniform_log_gap {c : ℝ} (he : Edge.EdgeLaw ν c 2) {p : ℝ→ℝ}
       exact H.trans_lt H'
     nlinarith [mul_le_mul_of_nonneg_right hA'.le (sq_nonneg v)]
   exact (measureReal_mono hsub).trans (measureReal_union_le _ _)
+
+/-- Uniform critical expansion of the singular log-gap sum. The
+logarithm of the density normalizer and any smooth residual terms
+are handled separately. -/
+theorem uniform_log_gap {c : ℝ} (he : Edge.EdgeLaw ν c 2) {p : ℝ→ℝ}
+    (hd : Edge.EdgeDensity ν c 2 p) (s : IIDSample P ν) (M ε : ℝ) (hM : 0<M) (hε : 0<ε) :
+    Tendsto (fun n ↦ P.real {w | ∃ v,|v|≤M ∧
+      ε≤|gapContrast s n w v-v/Endpoint.criticalRate n*(∑ i : Fin n,(s.obs i w)⁻¹)+c*v^2/2|})
+      atTop (𝓝 0) := by
+  exact uniform_log_gap_at s Endpoint.criticalRate_atTop he.coefficient_pos
+    (Edge.Gaussian.critical_square_lln he hd s) (Edge.Gaussian.critical_clearance he s)
+    M ε hM hε
 
 end Asymptotics.SupportCriticalLog
