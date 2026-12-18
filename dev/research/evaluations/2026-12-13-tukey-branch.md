@@ -1,7 +1,13 @@
 # Tukey lambda on the fitted branch at bounded truths
 
-Written proof, 13 December 2026. The new global and uniform-boundary
-arguments have not been formalized in Lean.
+Written proof, 13 December 2026. The [Lean results](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
+include global localization and the [full joint law](../asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+at either uniform representation. At a given tolerance the Lean lower
+trial enlarges the uniform radius by a small fixed multiple of $1/n$.
+Folding both sides together for a held center permits the weaker
+$o_P(n\sqrt n)$ spacing estimate in place of (8). This suffices for
+the estimator law. The almost sure attainment statement, sharper
+spacing bound and uniqueness argument remain written.
 
 At a uniform truth, fitting shape and scale together selects **exactly
 shape one** with limiting probability $1/2$. Otherwise the shape falls
@@ -245,6 +251,13 @@ $$
  \sum_i g_\tau(U_i)=
  \tau\sqrt n\,Z_n-\tfrac n2\tau^2(I+o_p(1))+O_p(n\tau^3). \tag{5}
 $$
+For the comparisons below it suffices that the remainder after the
+quadratic term is bounded by $\varepsilon n\tau^2$ uniformly in a
+small deterministic neighborhood, eventually almost surely for each
+$\varepsilon>0$. The [Lean proof](../asymptotics-coverage/two-endpoints.md#fixed-support-expansion-at-uniform-truth)
+obtains this directly by a uniform strong law for second divided differences.
+It leaves the explicit cubic rate in (5) to the written argument.
+
 The first line of (1) follows by the CLT jointly with the two rare
 tail counts. For fixed $a,b>0$ the event $nm_L>a,nm_R>b$ deletes
 intervals of total uniform mass $(a+b)/(2n)$. In the one-observation

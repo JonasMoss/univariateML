@@ -1431,7 +1431,8 @@ gives additional almost sure attainment and distributional identifications.
 
 | Scope | Checked conclusion |
 |---|---|
-| Every compatible truth $\lambda<1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. Local lower bound on squared Hellinger distance. |
+| Every compatible truth $\lambda\le1$ | Measurable exact fits with failure probability tending to zero. Consistency of measurable global fits with $o_P(1)$ total log-likelihood loss and vanishing failure probability. |
+| Every compatible truth $\lambda<1$ | Local quadratic lower bound on squared Hellinger distance. |
 | Fixed $0\le\lambda<1$ | Probability of a unique global maximum tends to one, with either or both of location and scale free. |
 | Every $\lambda<1/2$ | Positive definite Fisher information and joint Gaussian limit of the normalized score, including every coordinate restriction. All competitive fits lie in a [common smooth ball](#tukey-localization) with high probability. [Uniform curvature](#tukey-curvature) gives a unique global maximum with probability tending to one and a root-$n$ rate. |
 | Every compatible $\lambda<1/2$, exact fits | Joint law of the fit and doubled likelihood gain. At the active lower shape bound the joint law also includes exact selection, with limiting probability one half. |
@@ -1450,17 +1451,23 @@ On each remaining strip $[-A,1]$ with $A\ge1$, the common tail power
 $1+1/A>1$ supplies both a location-scale escape test and an integrable
 density envelope on compact parameter sets. Compact Hellinger separation
 uses an enlarged interval for the uniform candidate, where continuity fails.
+The strict affinity gap holds also for two distinct uniform intervals.
+The envelope shrinks to the candidate interval, and identifiability
+on the principal branch supplies the strict gap at the limit.
 
 [LocalDensity](../../lean/Asymptotics/Confine/LocalDensity.lean) turns
 separation outside every ball into attainment in probability on a locally
-closed domain. Joint continuity of a density near truth suffices. The
-general consistency lemma needs only a comparison with truth up to
+closed domain. The general theorem requires joint upper semicontinuity
+of the total log likelihood on compact patches near truth. This includes
+the jumps at the two closed uniform endpoints. See the [simultaneous
+localization result](two-endpoints.md#global-localization-at-uniform-truth)
+for both uniform representations. The general consistency lemma needs
+only a comparison with truth up to
 $o_P(n)$ total loss. [The Tukey corollaries](../../lean/Asymptotics/Families/TukeyWideGlobal.lean)
 use the existing, stronger near-maximum convention. The construction
 may use a neighborhood of truth. Separately, [the finite-sample rules](../../lean/Asymptotics/Families/TukeyWideRule.lean)
 select an exact maximizer whenever one exists, using the data and fixed
-fitting set. This relies on upper semicontinuity including the two closed
-uniform endpoints. For fixed nonnegative shape, [strict concavity](../../lean/Asymptotics/Families/TukeyPositiveUnique.lean)
+fitting set. For fixed $0\le\lambda<1$, [strict concavity](../../lean/Asymptotics/Families/TukeyPositiveUnique.lean)
 in $(1/\sigma,\mu/\sigma)$ gives uniqueness. Both hold constraints
 are affine in these coordinates.
 

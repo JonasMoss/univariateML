@@ -3,15 +3,20 @@
 13 December 2026 · Pointwise limits for the exact global maximum of
 the [fitted family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md).
 All 30 rows in the [asymptotics map](../asymptotics-coverage/coverage.csv)
-now have a result, including incompatible cases. A separate shape-only
+now have Lean evidence, covering 27 estimator laws and three incompatible cases. A separate shape-only
 fit is supported by the code and covered below, outside the 30 rows.
 The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
 cover all compatible regular truths below one half. They give the joint
 limit of the exact fit and likelihood gain, including selection when the
 lower bound binds. Near fits have the same scaled estimator law. The
 [two-endpoint Lean results](../asymptotics-coverage/two-endpoints.md)
-include the held-shape critical fit with gain and the fractional
-location law with both scale and shape held.
+include the joint critical fits, the fractional location law with
+both scale and shape held, and the [joint fractional fits](../asymptotics-coverage/two-endpoints.md#fractional-tukey-global-laws)
+with gain and both extremes. At the [uniform aliases](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
+Lean proves the [joint law](../asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+of both sample gaps, score, shape, gain, exact uniform selection,
+endpoint displacements and clearances for every measurable rule that
+maximizes globally with probability tending to one.
 
 For iid observations the quantile is
 $$
@@ -149,7 +154,9 @@ results.
 
 With only location free, one contact wins asymptotically by a fair
 sign independent of both gaps. This gives the standard Laplace law
-in $n/\sigma$ units. The difference of the two contact log likelihoods
+in $n/\sigma$ units. The [Lean proof](../asymptotics-coverage/two-endpoints.md#tukey-contact-competition)
+uses reflection for $1<\lambda<2$, including the infinite-variance
+score regime. The written law for the difference of the two contact log likelihoods
 has three different normalizations, $n^{\lambda-1}$ below $3/2$,
 $\sqrt{n/\log n}$ at $3/2$, and $\sqrt n$ above $3/2$. The
 [contact proof](2026-12-13-tukey-contact.md) and

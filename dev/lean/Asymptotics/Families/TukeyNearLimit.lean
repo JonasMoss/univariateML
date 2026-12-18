@@ -37,7 +37,7 @@ include hp hl hs hm
 theorem interior_near_limit (hint : 0 ∈ range e → 2 ∈ range e → -1 < p 2) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
     Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) := by
-  obtain ⟨⟨a, ha⟩, hcons⟩ := slice_global e hp (by linarith) s
+  obtain ⟨⟨a, ha⟩, hcons⟩ := slice_global e hp s
   have h := (interior_exact_limit e hp hl s a ha hint).2.1
   have hdiff := slice_near_comparison e hp hl s m a slack hs hm ha
   refine ⟨hcons m slack hs hm, h.1, limit_of_sub_tendstoInMeasure h.2 ?_ hdiff⟩
@@ -49,7 +49,7 @@ theorem boundary_near_limit (hmu : 0 ∈ range e) (hb : p 2 = -1) (j : Fin k) (h
     TendstoInDistribution (rootNError m.estimate (Held.freeTruth e p)) atTop
       (boundStep (p := p) e j) (fun _ ↦ P)
       (multivariateGaussian 0 ((information p).submatrix e e)⁻¹) := by
-  obtain ⟨⟨a, ha⟩, hcons⟩ := slice_global e hp (by linarith) s
+  obtain ⟨⟨a, ha⟩, hcons⟩ := slice_global e hp s
   have h := (boundary_exact_limit e hp hl s a ha hmu hb j hj).1.2.1
   have hdiff := slice_near_comparison e hp hl s m a slack hs hm ha
   refine ⟨hcons m slack hs hm, limit_of_sub_tendstoInMeasure h ?_ hdiff⟩

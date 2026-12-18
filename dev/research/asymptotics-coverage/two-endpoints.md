@@ -385,10 +385,469 @@ the Gaussian factor is one and both Poisson factors remain. This is
 the likelihood on a different plane from holding shape, even though
 the two limits agree.
 
-## Next proofs for Tukey
+## Fractional Tukey global laws
 
-Apply the finite-test maximizer theorem to these likelihood ratios
-and [global selection](#joint-concavity-and-global-uniqueness). Recover
-the four written fractional estimator laws and optimized gains in
-the original parameters. The contact and alias problems above shape
-one have separate limit geometry.
+**All four joint fits have a Lean estimator law for $1/2<s<1$.**
+The [global theorem](../../lean/Asymptotics/Families/TukeyFractionalLaw.lean)
+applies at every true location and positive scale. It supplies a measurable
+sequence attaining the global maximum with probability tending to one.
+Every such choice has the same pointwise limit. The theorem also covers
+the scale-only and shape-only fits. Location alone uses the
+[opposite-displacement result](#what-is-proved-for-actual-fits).
+
+Let $F_L,F_R$ be the independent Poisson log contrasts above, with
+$W\sim N(0,J)$ independent of both. For separate endpoints take
+$Z_j=\arg\max F_j$. For pooled endpoints set both $Z_j$ to the
+maximizer of $F_L+F_R$. Write $C=(Z_R-Z_L)/2$, $D=(Z_L+Z_R)/2$ and
+$b_0=\sigma_0/s$. The [reported coordinates](../../lean/Asymptotics/Families/TukeyFractionalReport.lean)
+include the normalized location and radius errors at rate $r_n=n^s$,
+with limits $C$ and $D$. The two normalized outward endpoint errors
+then have limits $Z_L,Z_R$.
+
+| Held | Endpoints | Additional joint limits |
+|---|---|---|
+| None | Separate | $\sqrt n(\hat\lambda-s)$ and $\sqrt n(\hat\sigma-\sigma_0)/b_0$ both tend in law to the same $W/J$ |
+| Location | Pooled | Same Gaussian coordinate, with $C=0$ |
+| Shape | Separate | $r_n(\hat\sigma-\sigma_0)/b_0\Rightarrow sD$ |
+| Scale | Separate | $r_n(\hat\lambda-s)\Rightarrow-sD$ |
+
+In every case $r_n(\hat\sigma/b_0-\hat\lambda)\Rightarrow sD$.
+Twice the optimized log gain tends to
+$$
+  2F_L(Z_L)+2F_R(Z_R)+
+  \mathbf1_{\{\text{scale and shape free}\}} W^2/J .
+$$
+The two scaled minimum distances to the true endpoints converge
+jointly with all of these quantities to the first points of the
+**same** two processes. This dependence matters when comparing a
+fitted endpoint to the nearest observation.
+
+### How the maximizer transfer works
+
+1. The [fitting plane and limit peak](../../lean/Asymptotics/Families/TukeyFractionalPeak.lean)
+   impose $u=v$ for held location and $z=0$ when either scale or shape
+   is held. The [sample chart](../../lean/Asymptotics/Families/TukeyFractionalChart.lean)
+   imposes $t=sa$ exactly for held scale. The limit domain is open
+   relative to the plane, with a unique interior maximum almost surely.
+2. [Global selection](#joint-concavity-and-global-uniqueness) puts the
+   maximizing fit inside a concave window with high probability.
+   At a feasible limit test a positive limiting ratio forces eventual
+   feasibility along every converging sequence of tests. The [fit proof](../../lean/Asymptotics/Families/TukeyFractionalFit.lean)
+   applies the [random-domain theorem](../../lean/Asymptotics/Convex/RandomDomain.lean)
+   to recover the maximum and its height. This derives localization at
+   the two rates without a prior tightness assumption on the rescaled fit.
+3. [Interleave the likelihood tests](../../lean/Asymptotics/Families/TukeyFractionalProbes.lean)
+   with support indicators at rational inward distances. Each such
+   indicator records whether the scaled minimum exceeds the threshold.
+   [Rational bracketing](../../lean/Asymptotics/Families/TukeyFractionalExtremes.lean)
+   recovers both extreme observations. The [finite-test theorem](../../lean/Asymptotics/Basic/FiniteTests.lean)
+   gives the joint law from these sequential implications.
+
+## Tukey contact competition
+
+**Location free, scale and shape held.** For $\sigma>0$ and fixed
+$\lambda>1$, the [physical theorem](../../lean/Asymptotics/Families/TukeyContactPhysical.lean)
+gives a measurable global maximizer. For $\lambda\ne2$ every such choice satisfies
+$$
+  n(\hat\mu-\mu_0)/\sigma \Rightarrow \mathrm{Laplace}(0,1).
+$$
+At two the entire feasible interval maximizes the likelihood. The
+[uniform alias theorem](#global-clearance-limit) covers the different
+problem where both scale and shape are free.
+
+**Why the sign is enough.** Standardize the data to $x_i$, write $b=1/\lambda$,
+$m=\min_i x_i$, $M=\max_i x_i$ and set $A=n(m+b)$, $B=n(b-M)$.
+The feasible locations in scaled units run from $-B$ to $A$. The
+[gaps converge jointly](../../lean/Asymptotics/Families/TukeyHeldJumpEndpoints.lean)
+to independent mean-one exponentials. For $1<\lambda<2$, strict convexity
+of the log density forces every maximum to an endpoint.
+[The measurable comparison](../../lean/Asymptotics/Families/TukeyContactFit.lean)
+chooses $A$ precisely when its log likelihood is higher. For $n\ge3$
+[ties have probability zero](../../lean/Asymptotics/Families/TukeyContactTies.lean).
+Fix two indices attaining the extrema and vary a third coordinate.
+Strict convexity makes the difference strictly decreasing along that
+section, so Fubini gives a null set.
+
+[Reflect the data](../../lean/Asymptotics/Families/TukeyContactReflection.lean)
+by $R(x)_i=m+M-x_i$. This preserves volume, fixes both gaps and swaps
+the two likelihoods. On each piece with a given pair of extreme indices
+the map is a linear involution. Put $d=m+M$ and let $g$ be the
+one-observation location score. For the product density $\rho$, evenness
+and a [supporting line](../../lean/Asymptotics/Families/TukeyContactDensity.lean)
+give
+$$
+  \log\rho(Rx)-\log\rho(x)
+  \ge d\sum_i g(x_i)=(A-B)\,\overline g_n=o_P(1).
+$$
+The [score is centered and integrable](../../lean/Asymptotics/Families/TukeyContactScore.lean)
+throughout this interval. Its second moment is finite exactly above $3/2$.
+
+To see why a one-sided bound suffices, discard the event
+$|(A-B)\overline g_n|\ge\varepsilon$. On the rest, reflection costs at
+most a factor $e^{-\varepsilon}$ in probability. Apply the same inequality
+to each of the two winning events. The [split theorem](../../lean/Asymptotics/Families/TukeyContactSplit.lean)
+applies to every reflection-invariant event. In particular
+[`Contact.fair`](../../lean/Asymptotics/Families/TukeyContactLaw.lean)
+gives, at fixed shape,
+$$
+ \sup_{E\ \mathrm{Borel}}
+ \left|P\{(A,B)\in E,\ \hat\mu>\mu_0\}
+       -\tfrac12P\{(A,B)\in E\}\right|\longrightarrow0 .
+$$
+Taking each gap above $t\ge0$ gives the two limiting tails $e^{-t}/2$.
+For $\lambda>2$ the [bounded variation argument](../../lean/Asymptotics/Families/TukeyJumpVariation.lean)
+already gives the same estimator law. The [written proof](../evaluations/2026-12-13-tukey-contact.md)
+also gives the magnitude of the log likelihood difference, with a
+Poisson limit below $3/2$ and a change in Gaussian normalization at $3/2$.
+That stronger joint statement remains outside the Lean estimator theorem.
+
+## Tukey uniform aliases
+
+With both scale and shape free the uniform fit can win **exactly**.
+A second distinction only appears on a finer scale. The support moves
+inward by order $1/n$ in either branch. When the uniform fit loses, a
+binding observation sits a further distance of order $n^{-3/2}$ inside
+the fitted support. See the [written global theorem](../evaluations/2026-12-13-tukey-branch.md)
+for the two fits and conversion to physical units.
+
+### What the sample supplies
+
+The [avoidance theorem](../../lean/Asymptotics/Threshold/Avoidance.lean)
+applies to any fixed, square-integrable, finite-dimensional score with
+a distributional limit for its normalized sum. If $nP(B_n)\to c$ then
+the limiting score law on the event that all observations avoid $B_n$
+has weight $e^{-c}$ and the same conditional distribution. Indeed the
+mixed characteristic function error is controlled by
+$\sqrt{nP(B_n)}(\int_{B_n}\|S\|^2\,dP)^{1/2}$ and a term tending to
+zero from centering. This works even when the score diverges at the
+endpoints. Applying the argument to each upper quadrant of a pair of
+statistics gives independence of the limiting pair and the score.
+[Uniform gaps](../../lean/Asymptotics/Threshold/UniformScore.lean)
+use the union of the two deleted end intervals.
+
+At either generating shape $\lambda_0=1,2$ put $b_0=\sigma_0/\lambda_0$,
+$Y_i=1+(X_i-\mu_0)/b_0$ and $U_i=Y_i/2$. Define
+$$
+ S(u)=1+\tfrac12\log(u(1-u)),\quad I=\int_0^1 S(u)^2\,du,\qquad
+ Z_n=n^{-1/2}\sum_i S(U_i).
+$$
+[Alias.joint](../../lean/Asymptotics/Families/TukeyAliasScore.lean)
+applied to the transformed sample gives
+$$
+ (n\min_i Y_i,n\min_i(2-Y_i),Z_n)\Rightarrow(E_L,E_R,Z).
+$$
+The three variables are independent. The exponentials have rate $1/2$
+and $Z$ is centered Gaussian with variance $I$. Lean proves $I>0$ and
+uses the integral. The evaluation $1-\pi^2/12$ is in the written proof.
+[Alias.projected_limit](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+adds the optimizer, twice the gain and the exact boundary indicator
+of the quadratic problem. Their limits are $V=Z_+/I$, $Z_+^2/I$ and
+$1_{\{Z\le0\}}$. All these results concern observable statistics.
+
+### Global localization at uniform truth
+
+[Alias.principal_law](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+identifies the sampling law at either generating shape with the law
+at $p=(\mu_0,b_0,1)$. This keeps the data unchanged. A held coefficient
+must be compatible with $p$. In particular a scale held at the original
+shape-two value would exclude $p$.
+
+For every fixed $\varepsilon>0$, [Alias.localization](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+gives a $\delta>0$ such that, with probability tending to one, **every**
+candidate $q=(\mu,\sigma,\lambda)$ on the slice satisfying
+$L_n(q)\ge L_n(p)-n\delta$ has positive likelihood and
+$$
+ 0<\lambda\le1,\qquad
+ \max\left\{1-\lambda,\frac{|\mu-\mu_0|}{b_0},
+        \left|\frac{\sigma}{\lambda b_0}-1\right|\right\}<\varepsilon .
+$$
+The comparison is simultaneous, so it also applies to data-dependent
+candidates and tied maximizers. The tolerance depends on the neighborhood
+and the fixed truth. This gives consistency in probability without a rate.
+
+[Alias.global_fit and Alias.all_global](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+give a measurable fit and attainment with probability tending to one.
+When scale is free, every maximizer at shape one touches both sample
+extremes if location is free, or at least one extreme if location is held.
+Otherwise one could shorten the interval while still enclosing the sample.
+Every observation lies strictly inside the support when the fitted shape
+falls below one on this event. These facts identify the zero clearances
+on the uniform branch before any calculation of its selection probability.
+
+### Fixed-support expansion at uniform truth
+
+Hold the true support $[\mu_0-b_0,\mu_0+b_0]$ fixed. Moving to shape
+$s=1-\tau$ then requires scale $b_0s$. Put $v=\sqrt n\,\tau$.
+[Alias.physical_expansion](../../lean/Asymptotics/Families/TukeyAliasPhysical.lean)
+proves that for each $\varepsilon>0$ there is a deterministic
+$\delta\in(0,1/2]$ such that almost surely, for all sufficiently large
+$n$ and **every** $0\le\tau\le\delta$,
+$$
+ L_n(\mu_0,b_0s,s)-L_n(\mu_0,b_0,1)
+ =v Z_n-\tfrac12 I v^2+R_n(s),\qquad |R_n(s)|\le\varepsilon v^2 .
+$$
+The reference log likelihood is $-n\log(2b_0)$. The bound works for
+data-dependent shapes before their rate is known. Even for $v$ arbitrarily
+close to zero the error cannot mask a strictly negative linear term.
+[Alias.expansion_probability](../../lean/Asymptotics/Families/TukeyAliasExpansion.lean)
+gives vanishing probability of any violation in unit coordinates. A
+[general lemma](../../lean/Asymptotics/Local/UniformEvent.lean) reduces
+the event for a continuous random function to a countable dense set.
+
+Here is how the proof handles observations near the endpoints. Let $g_s(u)$
+be the log density ratio at $Y=2u$ and $t$ the trial quantile rank.
+The equation $2u=1+t^s-(1-t)^s$ yields $st\le u\le t^s$ and the
+reflected inequalities. With $W(u)=1-\log u-\log(1-u)$,
+[Alias.gain_bounds](../../lean/Asymptotics/Families/TukeyAliasEnvelope.lean)
+and [Alias.gain_exact](../../lean/Asymptotics/Families/TukeyAliasCoefficient.lean)
+give, throughout $1/2\le s\le1$ and $0<u<1$,
+$$
+ |g_s(u)|\le 2\tau W(u),\qquad
+ g_s(u)=\tau S(u)+\tau^2 C_s(u),\qquad |C_s(u)|\le 8W(u)^2 .
+$$
+The second divided difference $C_s(u)$ extends continuously to $s=1$.
+To identify its mean, use the normalized density ratio. For $s<1$,
+$$
+ \frac{e^{g_s(u)}-1-\tau S(u)}{\tau^2}
+ \longrightarrow C_1(u)+S(u)^2/2 .
+$$
+The left side has mean zero and absolute value at most $16W(u)^2$.
+Dominated convergence gives [Alias.coeff_mean](../../lean/Asymptotics/Families/TukeyAliasMean.lean),
+$E C_1=-I/2$. A uniform strong law for $C_s$ on the whole strip and
+continuity of its mean at one give the displayed remainder bound.
+This proves the relative error needed from [(5)](../evaluations/2026-12-13-tukey-branch.md)
+without a separate estimate of the cubic term.
+
+### What transfers to a fit
+
+Write $v=\sqrt n(1-\hat\lambda)$ and $d=2(L_{\max}-L_H)$, where $L_H$
+is the best uniform log likelihood. With scale and shape free,
+[Alias.global_profile](../../lean/Asymptotics/Families/TukeyAliasProfileLaw.lean)
+gives a measurable rule returning a global maximum with probability
+tending to one. Every such rule satisfies
+$$
+ (n\min_i Y_i,n\min_i(2-Y_i),Z_n,v,d,1_{\{\hat\lambda=1\}})
+ \Rightarrow (E_L,E_R,Z,Z_+/I,Z_+^2/I,1_{\{Z\le0\}}).
+$$
+This covers both generating shapes and both free and held location.
+The limit of twice the gain over the best uniform interval has equal
+weights on zero and $\chi^2_1$. Lean gives the Gaussian representation.
+[Alias.all_decide](../../lean/Asymptotics/Families/TukeyAliasDecision.lean)
+shows that with probability tending to one there is a global fit and
+**every** maximizer selects shape one exactly when $Z_n\le0$.
+In particular, the exact selection probability tends to $1/2$.
+Weak convergence of the shape alone would leave that mass undetermined.
+
+[Alias.comparisons](../../lean/Asymptotics/Families/TukeyAliasComparisons.lean)
+proves the following bounds simultaneously at every maximizer with
+probability tending to one for a deterministic error $e_n\to0$,
+$$
+ v\ge0,\qquad \max(0,(Z_n)_+^2/I-e_n)\le d
+ \le 2(Z_n+e_n)v-(I-e_n)v^2 .
+$$
+The upper error vanishes at $v=0$. This forces exact equality when
+$Z_n$ is negative away from zero. An additive error alone would allow
+arbitrarily small positive departures.
+[Alias.all_optimal](../../lean/Asymptotics/Families/TukeyAliasOptimum.lean)
+shows that the shape and gain errors relative to the quadratic optimizer
+and height vanish in probability uniformly over the maximizing set.
+[Alias.twiceGain_measurable](../../lean/Asymptotics/Families/TukeyAliasStatistic.lean)
+uses the sample half-range for the free uniform radius and the largest
+absolute deviation from the known center for the held radius.
+
+### Global clearance limit
+
+For an endpoint group $J$ let $k=|J|$. Free location gives two groups
+of size one. Held location gives one group of size two, with the smaller
+gap binding. Let $t$ be the clearance there in true halfwidth units and
+$b$ the fitted to true halfwidth ratio. On the inward branch require
+$y=t/b\in(0,2)$ and the log density derivative at $y$ divided by $n$
+to approach $k/2$. [Alias.invert](../../lean/Asymptotics/Families/TukeyAliasClearance.lean)
+obtains the clearance rate from this condition. At quantile $c/n^{3/2}$
+the scaled position tends to $2c$ and the scaled derivative tends to
+$V/(4c)$ along sequences with $v\to V>0$. Monotonicity traps the scaled
+position at $V/k$.
+
+[Alias.global_limit](../../lean/Asymptotics/Families/TukeyAliasFitBounds.lean)
+verifies these conditions for both global fits. For either uniform
+representation there exists a measurable rule that returns a global
+maximum with probability tending to one. For every such rule the
+[transfer theorem](../../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+adds the following fitted coordinates jointly to the
+three sample coordinates
+$$
+ \left(v,d,1_{\{\hat\lambda=1\}},(n h_J,n^{3/2}t_J)_J\right)
+ \Rightarrow
+ \left(V,Z_+^2/I,1_{\{Z\le0\}},(-\min_{j\in J} E_j,V/k_J)_J\right),
+$$
+where $h_J$ is outward displacement in true halfwidth units. The held
+report repeats the same group in both slots.
+[Alias.displacements](../../lean/Asymptotics/Families/TukeyAliasCoordinates.lean)
+checks the identity between clearance minus the binding sample gap and
+outward displacement for every nonempty sample. The spatial unit is
+$b_0=\sigma_0/\lambda_0$, including at generating shape two.
+
+The two free endpoint displacements have independent limits. Their
+finer clearances both converge after scaling to the **same** random
+variable $V$. With location held, only the nearer extreme binds and the
+common radius changes both endpoints. The binding clearance limit is
+$V/2$. On the uniform branch the clearances are exactly zero.
+
+### Why only one observation per group matters
+
+Let $D_i$ be $U_i$ on the left or $1-U_i$ on the right. For a held
+center use $D_i=1-|2U_i-1|$ for the single group.
+[Alias.distance_law and Alias.sparse](../../lean/Asymptotics/Families/TukeyAliasSpacings.lean)
+show that each group gives an iid uniform sample. For $j$ attaining the
+minimum the [unit spacing bound](../../lean/Asymptotics/Endpoint/UnitSpacing.lean)
+gives
+$$
+ \frac{1}{n\sqrt n}\sum_{i\ne j}\frac{1}{D_i-D_j}\to_P0 .
+$$
+Folding before removing the minimum accounts for competition between
+sides even when the two extremes almost tie. The proof needs only this
+order, weaker than the written $O_P(n\log n)$ estimate.
+
+Take a small outward step at one endpoint or, with location held, at both.
+The fitted radius changes by $k/2$ times the step. Write $x_i$ for the
+fitted distance to that side in fitted halfwidth units, using the nearer
+side when folded, and $g$ for log density in these coordinates.
+[Alias.path_deriv](../../lean/Asymptotics/Families/TukeyAliasMotion.lean)
+and [Alias.axis_equation](../../lean/Asymptotics/Families/TukeyAliasStationary.lean)
+give the exact first-order equation at an inward maximum,
+$$
+ \sum_i (1-k x_i/2)g'(x_i)=nk/2 .
+$$
+For $k=1$ the weight cancels the opposite singularity as $x_i$ approaches
+two. For $k=2$ folding keeps $x_i\le1$. In either case
+[Alias.force_other](../../lean/Asymptotics/Families/TukeyAliasForce.lean)
+bounds each nonbinding term in absolute value by
+$8(1-\hat\lambda)/(D_i-D_j)$ on the localization event. Since
+$\sqrt n(1-\hat\lambda)$ is tight, their sum is $o_P(n)$.
+At the binding observation replacing the weight by one costs at most
+$4(1-\hat\lambda)$ with high probability. Thus
+[Alias.binding](../../lean/Asymptotics/Families/TukeyAliasBinding.lean)
+supplies the derivative condition on the inward branch and exact
+contact on the uniform branch.
+
+### Controlling the spatial likelihood
+
+[Alias.spatial_sum and edge_mean](../../lean/Asymptotics/Families/TukeyAliasSpatial.lean)
+give finite-sample bounds and the strong law for their common moment.
+Let $g$ be the log density at fixed $\lambda\in(0,1)$ on $(0,2)$,
+$a(x)=\min(x,2-x)$ and $M_p=\sum_i a(Y_i)^{-p}$ for $0<p<1$.
+Then $M_p/n$ converges almost surely to a finite constant. Moving
+each point within the open support by at most $D$ gives
+$$
+ \sum_i [g(Y'_i)-g(Y_i)]
+ \le \frac{2(1-\lambda)}{\lambda p}D^p M_p .
+$$
+The reverse bound uses $D(1+D/\delta)$ in place of $D$ if all moved
+points have margin at least $\delta>0$. It follows by reflection and
+integration of $xg'(x)\le2(1-\lambda)/\lambda$.
+
+### Paying for motion with the change in width
+
+Work in true halfwidth units with the true center at zero. Let $(c,h)$
+be the center and radius of the shortest admissible interval and $(m,r)$
+those of a candidate. [Alias.Hull](../../lean/Asymptotics/Families/TukeyAliasHull.lean)
+gives $h+|m-c|\le r$ for **every** enclosing candidate. For free location
+the smallest interval joins the sample extremes. For held location the
+intervals are concentric. Comparing with the truth gives $h+|c|\le1$.
+
+Truncate the scaled sample gaps, $M_{3/4}/n$ and the quadratic peak at
+a common $K\ge1$. Write $t=r-h$. Then $1-h\le K/n$ and the standardized
+displacement is bounded by $4(t+K/n)$. The [likelihood identity](../../lean/Asymptotics/Families/TukeyAliasContrast.lean)
+subtracts $n\log(r/h)$ from the gain on the moved sample. For
+$1/2\le h\le r\le2$ this cost lies between $nt/2$ and $2nt$.
+[Alias.spatial_cost](../../lean/Asymptotics/Families/TukeyAliasCost.lean)
+bounds the spatial error in the required direction by $a(v+v^2+nt)$
+for any fixed small $a>0$ once the neighborhood is sufficiently small.
+Indeed with $y=t+K/n$, the factor $y^{3/4}=y^{1/4}\sqrt y$ supplies the
+small constant, and $v\sqrt{ny}\le K(v+v^2+nt)$. The width cost absorbs
+the $ant$ term.
+
+For the [lower comparison](../../lean/Asymptotics/Families/TukeyAliasBounds.lean),
+use $v=(Z_n)_+/I$ and enlarge the best uniform radius by $a/n$.
+The width cost is at most $2a$ and the standardized margin is at least
+$a/(2n)$. Thus the reverse spatial bound still has effective displacement
+at most a constant times $y$ for fixed $a,K$. The comparison error can
+be taken as $2a(2K^2+K+4)$. First choose $K$ by tightness, then $a$
+by the desired accuracy, then the neighborhood and sample size.
+[Alias.prepare](../../lean/Asymptotics/Families/TukeyAliasSample.lean)
+controls the shared moment and expansion. [ProfileData.compare](../../lean/Asymptotics/Families/TukeyAliasWinner.lean)
+uses global optimality to compare with both trial intervals.
+The trial clearance serves only to bound the likelihood. The score
+equation determines the finer $n^{-3/2}$ scale at the maximizer.
+The stronger almost sure attainment and uniqueness conclusions of the
+written proof remain separate from the estimator law.
+
+### Lean targets for the clearance law
+
+The following [cloud build](../../lean/README.md#cloud-setup) checks the
+remaining steps and the global theorem for both fitting masks.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.TukeyAliasBinding \
+  Asymptotics.Families.TukeyAliasCoordinates \
+  Asymptotics.Families.TukeyAliasFitBounds \
+  Asymptotics.Families.TukeyAliasForce \
+  Asymptotics.Families.TukeyAliasMotion \
+  Asymptotics.Families.TukeyAliasSpacings \
+  Asymptotics.Families.TukeyAliasStationary
+```
+
+### Lean targets for the profile law
+
+The following [cloud build](../../lean/README.md#cloud-setup) checks
+the profile comparisons and the exact decision and likelihood limits.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.TukeyAliasBounds \
+  Asymptotics.Families.TukeyAliasComparisons \
+  Asymptotics.Families.TukeyAliasContrast \
+  Asymptotics.Families.TukeyAliasCost \
+  Asymptotics.Families.TukeyAliasDecision \
+  Asymptotics.Families.TukeyAliasHull \
+  Asymptotics.Families.TukeyAliasOptimum \
+  Asymptotics.Families.TukeyAliasProfileLaw \
+  Asymptotics.Families.TukeyAliasSample \
+  Asymptotics.Families.TukeyAliasStatistic \
+  Asymptotics.Families.TukeyAliasWinner
+```
+
+### Lean targets for global localization
+
+The following [cloud build](../../lean/README.md#cloud-setup) from the
+repository root checks the general argument and the Tukey proofs that
+use the extended domain.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.LocalDensity \
+  Asymptotics.Families.TukeyAliasGlobal \
+  Asymptotics.Families.TukeyAliasCoefficient \
+  Asymptotics.Families.TukeyAliasEnvelope \
+  Asymptotics.Families.TukeyAliasExpansion \
+  Asymptotics.Families.TukeyAliasMean \
+  Asymptotics.Families.TukeyAliasPhysical \
+  Asymptotics.Local.UniformEvent \
+  Asymptotics.Families.TukeyBoundedCap \
+  Asymptotics.Families.TukeyCriticalLaw \
+  Asymptotics.Families.TukeyExactLimit \
+  Asymptotics.Families.TukeyFractionalLaw \
+  Asymptotics.Families.TukeyJointUnique \
+  Asymptotics.Families.TukeyLocalization \
+  Asymptotics.Families.TukeyNearLimit \
+  Asymptotics.Families.TukeySeamSeparation \
+  Asymptotics.Families.TukeyWideAffinity \
+  Asymptotics.Families.TukeyWideAttain \
+  Asymptotics.Families.TukeyWideGlobal \
+  Asymptotics.Families.TukeyWideMoments \
+  Asymptotics.Families.TukeyWideRadial \
+  Asymptotics.Families.TukeyWideRule \
+  Asymptotics.Families.TukeyWideWald \
+  Asymptotics.Families.TukeyWindowFits
+```

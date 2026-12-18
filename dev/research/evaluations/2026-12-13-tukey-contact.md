@@ -2,7 +2,11 @@
 
 Written proof, 13 December 2026. This completes the contact comparison
 left open in the [rate report](2026-12-06-asymp-rate2-report.md#tukey-lambda-held-shape-and-scale).
-The new comparison and conditional limits have not been formalized in Lean.
+Update, 18 December. The [Lean estimator proof](../asymptotics-coverage/two-endpoints.md#tukey-contact-competition)
+now establishes existence and the location limit below. In the U-shaped
+regime it compares the signs directly by reflection. The joint result
+(1) including the normalized log likelihood difference and the conditional
+limits below remain written proofs.
 
 **Result.** For every fixed $\lambda>1$ other than two, with
 $\sigma>0$ and $\lambda$ held at truth, the global location fit obeys

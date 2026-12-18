@@ -64,10 +64,10 @@ theorem hellinger_lower (hs : 0 < p 1) (hl : p 2 < 1) :
     simpa [D, innerSL_apply_apply] using hx
   obtain ⟨c, hc, he⟩ := quadratic_separation (S := wideDomain)
     (fun x q ↦ ratio p q x) D (ratio_fderiv_ae hs hl) hr
-    (fun _ hq ↦ (ratio_sq_gap hp hl hq).1)
+    (fun _ hq ↦ (ratio_sq_gap hp hq).1)
   refine ⟨c, hc, ?_⟩
   filter_upwards [self_mem_nhdsWithin, he] with q hq h
-  exact (h.trans (ratio_sq_gap hp hl hq).2).trans_eq (wide_hellinger_identity hp hq).2.symm
+  exact (h.trans (ratio_sq_gap hp hq).2).trans_eq (wide_hellinger_identity hp hq).2.symm
 
 theorem affinity_upper (hs : 0 < p 1) (hl : p 2 < 1) :
     ∃ c > 0, ∀ᶠ q in 𝓝[wideDomain] p,

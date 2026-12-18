@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **817** now point directly
-to Lean-labelled evidence and **25** have written evidence. The
-[remaining proof routes](written.md) group those 25 rows by shared mathematics. See the
+Among the 842 law rows, **824** now point directly
+to Lean-labelled evidence and **18** have written evidence. The
+[remaining proof routes](written.md) group those 18 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 902 |
+| lean | 909 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 25 |
+| written | 18 |
 | written-local | 34 |
 | none | 0 |
 
@@ -250,7 +250,9 @@ shape one and every fitting mask. The [critical global laws](two-endpoints.md#cr
 now cover every shape-free fit at one half, including the likelihood gain.
 For shapes in $(1/2,1)$, [finite lists of physical likelihood ratios](two-endpoints.md#fractional-tukey-likelihood-limits)
 converge to two compensated Poisson factors times a Gaussian factor.
-Four joint estimator limits remain written.
+The [fractional global theorem](two-endpoints.md#fractional-tukey-global-laws)
+transfers these ratios to the four joint fits, optimized gains and
+the closest observations to both true endpoints.
 
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)
@@ -258,7 +260,9 @@ gives a unique Poisson score root for $1/2<\lambda<1$. The
 [contact result](../evaluations/2026-12-13-tukey-contact.md)
 gives a standard Laplace limit in $n/\sigma$ units for every fixed
 $\lambda>1$ except the uniform representation at two. The likelihood
-gap changes scale at $3/2$. The contact law remains written.
+gap changes scale at $3/2$. The [Lean proof of the estimator law](two-endpoints.md#tukey-contact-competition)
+uses reflection to bypass that transition in the U-shaped case.
+The normalized gap laws remain written.
 
 The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 establishes exact boundary selection and joint limits for EMG at a
@@ -279,8 +283,8 @@ of the limiting comparisons at positive-density edges.
 
 The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
-the count. Of these rows 20 have Lean classifications, including
-three incompatible cases, and 10 have written global limits. The
+the count. Of these rows 28 have Lean classifications, including
+three incompatible cases, and two have written global limits. The
 [regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
 cover every compatible truth below one half. The Gaussian law applies
 through the logistic shape. At $-1$ projection occurs only when both
@@ -292,7 +296,11 @@ gives almost sure eventual attainment and names the chi-square laws. The
 [joint limits](../evaluations/2026-12-13-tukey-joint.md) cover seven
 previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
-establishes the two remaining exact selection laws. Holding the original
+and the [Lean global law](two-endpoints.md#global-clearance-limit)
+give the joint limit of both sample gaps, the shape score, fitted shape,
+likelihood gain, exact selection, endpoint displacements and clearances.
+This completes the 27 compatible Tukey estimator laws. Three additional
+rows are incompatible. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.
 

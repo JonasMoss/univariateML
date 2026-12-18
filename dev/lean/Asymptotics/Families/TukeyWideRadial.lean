@@ -152,14 +152,13 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 /-- Location-scale confinement with any fixed finite lower shape bound.
 The auxiliary truth index is separate from all competitors, allowing
 the truth itself to lie outside the shape strip. -/
-theorem wide_nuisance_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
+theorem wide_nuisance_excludes {p : V} (hp : p ∈ wideDomain)
     (hlog : Integrable (fun x ↦ Real.log (density x p)) (law p))
     (sample : IIDSample P (law p)) {A : ℝ} (hA : 1 ≤ A) :
     ∃ M H : ℝ, 0 ≤ M ∧ 0 ≤ H ∧
       Excludes P (extendedMeanGap sample (fun x ↦ Real.log (density x p)) logE)
         ({q ∈ wideDomain | -A ≤ q 2} \ {q | |q 0| ≤ M ∧ |Real.log (q 1)| ≤ H}) (1/2) := by
-  have hcap : p ∈ boundedCap (p 2) := ⟨hp,le_rfl⟩
-  let := boundedCap_probability hl hcap
+  let := fitted_probability hp
   obtain ⟨a,ha,hr⟩ := wide_density_radial hA
   have ha' : 0 < a := by linarith
   let S := {q ∈ wideDomain | -A ≤ q 2}
@@ -184,10 +183,10 @@ theorem wide_nuisance_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
   have hbe : b+e < 1 := by linarith
   obtain ⟨M,hM,hbulk⟩ := StudentNuisance.bulkWeight_mean (ν:=law p) hbe
   obtain ⟨d,hd,haway⟩ := StudentNuisance.awayWeight_mean (by positivity [hp.1])
-    (boundedTruth_interval_bound hl hcap hpeak) hbe
+    (boundedTruth_interval_bound hp (fitted_density_integrable hp).1 hpeak) hbe
   let L := fun (x : ℝ) (q : Option V) ↦ q.elim (Real.log (density x p)) (R x)
   let proj := fun (q : Option V) ↦ q.elim (project p) project
-  have hm := Real.measurable_log.comp (boundedCap_fixed_density_continuous hl hcap).measurable
+  have hm := Real.measurable_log.comp (fitted_density_measurable hp)
   obtain ⟨m,H,hm',hH,G,hG,h⟩ := StudentNuisance.nuisance_exclusion sample L none
     (some '' S) proj hm hlog (B:=log 513) ha' (by rintro x _ ⟨q,hq,rfl⟩; exact le_rfl)
     hb0 he hba hM hd hbulk haway

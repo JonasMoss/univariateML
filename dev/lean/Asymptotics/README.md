@@ -34,10 +34,41 @@ fixed-shape correction and [TukeyFractionalPoleSum](Families/TukeyFractionalPole
 controls its Taylor error. [TukeyFractionalPhysical](Families/TukeyFractionalPhysical.lean)
 gives the joint law of the actual ratios at finite lists of tests,
 including the exact held-scale constraint.
+[TukeyFractionalLaw](Families/TukeyFractionalLaw.lean) gives the global
+fit, twice the gain and the two sample minima jointly on every slice
+with shape or scale free at these fractional truths.
+
+For held scale and shape above one, [TukeyContactPhysical](Families/TukeyContactPhysical.lean)
+gives measurable attainment and the Laplace law in physical units,
+excluding shape two from the law. [TukeyContactLaw](Families/TukeyContactLaw.lean)
+combines the smooth result with a [reflection argument](../../research/asymptotics-coverage/two-endpoints.md#tukey-contact-competition)
+for U-shaped densities. [TukeyContactScore](Families/TukeyContactScore.lean)
+gives the exact second moment cutoff at three halves.
+
+At uniform truth [Threshold.Avoidance](Threshold/Avoidance.lean) and
+[Threshold.UniformScore](Threshold/UniformScore.lean) separate both
+extremes from the [inward score](Families/TukeyAliasScore.lean).
+[TukeyAliasGlobal](Families/TukeyAliasGlobal.lean) gives attainment and
+localization on the principal branch from either generating shape.
+It proves the support contact rule simultaneously for all global fits.
+[TukeyAliasExpansion](Families/TukeyAliasExpansion.lean) bounds the
+quadratic remainder uniformly over inward shapes, almost surely for
+large samples and with probability tending to one. [TukeyAliasPhysical](Families/TukeyAliasPhysical.lean)
+applies the expansion to the extended log likelihood at fixed endpoints.
+[TukeyAliasComparisons](Families/TukeyAliasComparisons.lean) compares every
+global fit with the best uniform interval. [TukeyAliasDecision](Families/TukeyAliasDecision.lean)
+proves agreement on the exact branch. [TukeyAliasProfileLaw](Families/TukeyAliasProfileLaw.lean)
+gives the [joint law](../../research/asymptotics-coverage/two-endpoints.md#what-transfers-to-a-fit)
+of fitted shape, gain, selection, score and sample extremes for free or
+held location. [TukeyAliasFitBounds](Families/TukeyAliasFitBounds.lean)
+proves the [full joint estimator law](../../research/asymptotics-coverage/two-endpoints.md#global-clearance-limit)
+including both fitted endpoints and the finer clearances. [TukeyAliasSpacings](Families/TukeyAliasSpacings.lean)
+folds the sample for a held center so both fits use the same spacing bound.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
-probability and consistency from a gap outside every ball and local joint
-continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)
+probability from a gap outside every ball and local joint upper
+semicontinuity of the total log likelihood. The gap also gives consistency
+for estimators competitive with truth. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)
 constructs positive information from centered square-integrable projections
 and an almost sure rank test. Its score CLT applies before imposing constraints.
 For Tukey lambda see [global fits](Families/TukeyWideGlobal.lean),

@@ -984,14 +984,14 @@ std,nu,mean+sd,interior,law,coverage.csv,lean,,
 std,nu+sd,mean,interior,law,coverage.csv,lean,,
 std,sd,mean+nu,interior,law,coverage.csv,lean,,
 tlambda,all free,lambda+mu+sigma,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1<lambda<1/2. Joint projection and exact lower-bound selection at lambda=-1.
-tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,written,,
+tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
 tlambda,all free,lambda+mu+sigma,lambda=1/2,law,coverage.csv,lean,,
-tlambda,all free,lambda+mu+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,all free,lambda+mu+sigma,1/2<lambda<1,law,coverage.csv,lean,,
 tlambda,all free,lambda+mu+sigma,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
 tlambda,lambda,mu+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
 tlambda,lambda,mu+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
 tlambda,lambda,mu+sigma,lambda=1/2,law,coverage.csv,lean,,
-tlambda,lambda,mu+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,lambda,mu+sigma,1/2<lambda<1,law,coverage.csv,lean,,
 tlambda,lambda,mu+sigma,lambda>=1 (away from uniform aliases),law,coverage.csv,lean,,
 tlambda,lambda+mu,sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
 tlambda,lambda+mu,sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
@@ -1002,16 +1002,16 @@ tlambda,lambda+sigma,mu,interior (regular stratum),law,coverage.csv,lean,,"Gauss
 tlambda,lambda+sigma,mu,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
 tlambda,lambda+sigma,mu,lambda=1/2,law,coverage.csv,lean,,
 tlambda,lambda+sigma,mu,1/2<lambda<1,law,coverage.csv,lean,,
-tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),law,coverage.csv,written,,
+tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),law,coverage.csv,lean,,
 tlambda,mu,lambda+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
-tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
 tlambda,mu,lambda+sigma,lambda=1/2,law,coverage.csv,lean,,
-tlambda,mu,lambda+sigma,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,mu,lambda+sigma,1/2<lambda<1,law,coverage.csv,lean,,
 tlambda,mu,lambda+sigma,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
 tlambda,sigma,lambda+mu,interior (regular stratum),law,coverage.csv,lean,,Gaussian for -1<lambda<1/2. Joint projection and exact lower-bound selection at lambda=-1.
 tlambda,sigma,lambda+mu,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,Only the compatible uniform radius. See qualifications.csv for the alias.
 tlambda,sigma,lambda+mu,lambda=1/2,law,coverage.csv,lean,,
-tlambda,sigma,lambda+mu,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,sigma,lambda+mu,1/2<lambda<1,law,coverage.csv,lean,,
 tlambda,sigma,lambda+mu,lambda>=1 (away from uniform aliases),incompatible,coverage.csv,lean,,Free shape excludes this nonuniform truth.
 trgamma,all free,scale+shape1+shape2,interior,law,coverage.csv,lean,,
 trgamma,all free,scale+shape1+shape2,lnorm [atlas limit 3],law,coverage.csv,lean,,

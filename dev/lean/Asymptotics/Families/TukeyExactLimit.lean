@@ -44,18 +44,20 @@ noncomputable def boundStep (j : Fin k) : E → E :=
   let v : E := EuclideanSpace.single j 1
   Face.project v (op ((information p).submatrix e e)⁻¹ v)
 
-include hp hl hm
+include hp hm
 
 theorem exact_consistent : Consistent P m.estimate (Held.freeTruth e p) :=
-  (slice_global e hp (by linarith) s).2 m (fun _ _ ↦ 0)
+  (slice_global e hp s).2 m (fun _ _ ↦ 0)
     (by rw [tendstoInMeasure_iff_norm]; intro ε hε; simp [hε.not_ge]) hm.near_zero
+
+include hl
 
 theorem interior_exact_limit (hint : 0 ∈ range e → 2 ∈ range e → -1 < p 2) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
     Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) ∧
     TendstoInMeasure P (fun n ω ↦ rootNError m.estimate (Held.freeTruth e p) n ω -
       scoreStep e s n ω) atTop (fun _ ↦ 0) := by
-  have h := exact_consistent e hp hl s m hm
+  have h := exact_consistent e hp s m hm
   have mom : ScoreMoments (law p) (freeScore e p) ((information p).submatrix e e) :=
     held_scoreMoments (trialDomain_wide e hp).1 hl e
   have hg := fitted_interior e hp hl s m hm hint
@@ -77,7 +79,7 @@ theorem boundary_exact_limit (hmu : 0 ∈ range e) (hb : p 2 = -1) (j : Fin k) (
     simp [v] at hj'
   have hr := fitted_expansion e hp hl s m hm
   have hvi := fitted_bound e hp hl s m hm hmu hb j hj
-  exact ⟨score_bound_limit s mom m (exact_consistent e hp hl s m hm)
+  exact ⟨score_bound_limit s mom m (exact_consistent e hp s m hm)
     (g := fittedScore e s m) hr v hv hvi,
     (score_bound_approx s mom m (t := Held.freeTruth e p) (g := fittedScore e s m)
       hr v hv hvi).1⟩

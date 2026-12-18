@@ -95,7 +95,7 @@ theorem full_window_fits (hp : p ∈ fitDomain) (hl : p 2 < 1 / 2) (s : IIDSampl
       atTop (𝓝 0) := by
   obtain ⟨K,hK,hw⟩ := full_smooth_window hp hl s
   exact ⟨K,hK,attained_window s id (S := fitDomain) (by simp) hw
-    (full_global hp (by linarith) s).1⟩
+    (full_global hp s).1⟩
 
 theorem slice_window_fits (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e)
     (hl : p 2 < 1 / 2) (s : IIDSample P (law p)) :
@@ -105,6 +105,6 @@ theorem slice_window_fits (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e)
       atTop (𝓝 0) := by
   obtain ⟨K,hK,hw⟩ := slice_smooth_window e hp hl s
   exact ⟨K,hK,attained_window s (slice e p) rfl hw
-    (slice_global e hp (by linarith) s).1⟩
+    (slice_global e hp s).1⟩
 
 end Asymptotics.TukeyLambdaRegular.Seam

@@ -2,14 +2,20 @@
 
 18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 817 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 25 have written evidence.
+Of 842 global law rows, 824 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 18 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
 
 The [two-endpoint results](two-endpoints.md) include the fractional
-Tukey location estimator and the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws). The two-fractional beta theorem
+Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws),
+the [four joint fractional fits](two-endpoints.md#fractional-tukey-global-laws)
+and the [Laplace contact law](two-endpoints.md#tukey-contact-competition).
+The [uniform alias law](two-endpoints.md#global-clearance-limit) completes
+the 27 compatible Tukey estimator rows. The three other rows concern
+incompatible truths.
+The two-fractional beta theorem
 covers a subset of a row that also includes mixed exponents.
 
 **All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
@@ -46,14 +52,11 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `fractional` | 4 | Tukey with shape strictly between one half and one. Transfer the [physical likelihood limit](two-endpoints.md#fractional-tukey-likelihood-limits) to the maximizer using [global selection](two-endpoints.md#joint-concavity-and-global-uniqueness). |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
-| `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
-| `contact` | 1 | Tukey with shape and scale held above the shape-one transition, excluding the uniform aliases. Compare the two contacts across the change at shape three halves. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.

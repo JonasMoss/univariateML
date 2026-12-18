@@ -81,7 +81,7 @@ theorem full_window (hp : p ∈ fitDomain) (hl : p 2 < 1 / 2) (s : IIDSample P (
     ∃ K > 0, Tendsto (fun n ↦ P (Outside s density p fitDomain
       (K * logWindow n) n)) atTop (𝓝 0) := by
   apply global_window hp.1 hl s (fun _ h ↦ fit_wide h)
-  apply wide_excludes (fit_wide hp) (by linarith) s (fun _ h ↦ fit_wide h)
+  apply wide_excludes (fit_wide hp) s (fun _ h ↦ fit_wide h)
   left
   refine ⟨-1,?_⟩
   rintro _ ⟨q,hq,rfl⟩
@@ -92,7 +92,7 @@ theorem slice_window (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e)
     ∃ K > 0, Tendsto (fun n ↦ P (Outside s density p (trialDomain e ∩ range (slice e p))
       (K * logWindow n) n)) atTop (𝓝 0) :=
   global_window (trialDomain_wide e hp).1 hl s (fun _ h ↦ trialDomain_wide e h.1)
-    (trialDomain_excludes e hp (by linarith) s)
+    (trialDomain_excludes e hp s)
 
 theorem full_near_window (hp : p ∈ fitDomain) (hl : p 2 < 1 / 2)
     (s : IIDSample P (law p)) :
