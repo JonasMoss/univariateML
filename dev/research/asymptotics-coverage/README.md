@@ -350,8 +350,10 @@ each gamma orientation and zero for the lognormal. It uses a general
 At Pareto and power truths the [conditional Lean laws](written.md#gb2-and-fellerpareto-at-pareto-or-power-truth)
 give the joint likelihood gain, rate, minimum, widths, contact and hard
 decision. The limiting winner is almost surely unique and the hard
-selection probability lies in $(0,1-e^{-4}]$. These four rows still
-require the global fit and separate axis selection arguments.
+selection probability lies in $(0,1-e^{-4}]$. These four rows now
+have [exact selection laws](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean)
+for both widths under coupled consistency and chart maximization. The
+unrestricted fit and positivity of finite GB2 selection remain written.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
