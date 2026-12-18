@@ -1605,6 +1605,14 @@ public import Asymptotics.Families.TukeyFractionalLaw
 public import Asymptotics.Families.TukeyFractionalPeak
 public import Asymptotics.Families.TukeyFractionalProbes
 public import Asymptotics.Families.TukeyFractionalReport
+public import Asymptotics.Families.TukeyContactDensity
+public import Asymptotics.Families.TukeyContactFit
+public import Asymptotics.Families.TukeyContactLaw
+public import Asymptotics.Families.TukeyContactPhysical
+public import Asymptotics.Families.TukeyContactReflection
+public import Asymptotics.Families.TukeyContactScore
+public import Asymptotics.Families.TukeyContactSplit
+public import Asymptotics.Families.TukeyContactTies
 public import Asymptotics.Families.TukeyJointBelowOne
 public import Asymptotics.Families.TukeyJointChart
 public import Asymptotics.Families.TukeyJointConcavity

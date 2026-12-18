@@ -38,6 +38,13 @@ including the exact held-scale constraint.
 fit, twice the gain and the two sample minima jointly on every slice
 with shape or scale free at these fractional truths.
 
+For held scale and shape above one, [TukeyContactPhysical](Families/TukeyContactPhysical.lean)
+gives measurable attainment and the Laplace law in physical units,
+excluding shape two from the law. [TukeyContactLaw](Families/TukeyContactLaw.lean)
+combines the smooth result with a [reflection argument](../../research/asymptotics-coverage/two-endpoints.md#tukey-contact-competition)
+for U-shaped densities. [TukeyContactScore](Families/TukeyContactScore.lean)
+gives the exact second moment cutoff at three halves.
+
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint
 continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)

@@ -443,6 +443,59 @@ fitted endpoint to the nearest observation.
    recovers both extreme observations. The [finite-test theorem](../../lean/Asymptotics/Basic/FiniteTests.lean)
    gives the joint law from these sequential implications.
 
-The remaining written Tukey rows concern the two uniform aliases with
-free scale and shape, and the competition between contacts for location
-alone above shape one.
+## Tukey contact competition
+
+**Location free, scale and shape held.** For $\sigma>0$ and fixed
+$\lambda>1$, the [physical theorem](../../lean/Asymptotics/Families/TukeyContactPhysical.lean)
+gives a measurable global maximizer. For $\lambda\ne2$ every such choice satisfies
+$$
+  n(\hat\mu-\mu_0)/\sigma \Rightarrow \mathrm{Laplace}(0,1).
+$$
+At two the entire feasible interval maximizes the likelihood. The two
+remaining written Tukey rows concern uniform aliases with scale and shape free.
+
+**Why the sign is enough.** Standardize the data to $x_i$, write $b=1/\lambda$,
+$m=\min_i x_i$, $M=\max_i x_i$ and set $A=n(m+b)$, $B=n(b-M)$.
+The feasible locations in scaled units run from $-B$ to $A$. The
+[gaps converge jointly](../../lean/Asymptotics/Families/TukeyHeldJumpEndpoints.lean)
+to independent mean-one exponentials. For $1<\lambda<2$, strict convexity
+of the log density forces every maximum to an endpoint.
+[The measurable comparison](../../lean/Asymptotics/Families/TukeyContactFit.lean)
+chooses $A$ precisely when its log likelihood is higher. For $n\ge3$
+[ties have probability zero](../../lean/Asymptotics/Families/TukeyContactTies.lean).
+Fix two indices attaining the extrema and vary a third coordinate.
+Strict convexity makes the difference strictly decreasing along that
+section, so Fubini gives a null set.
+
+[Reflect the data](../../lean/Asymptotics/Families/TukeyContactReflection.lean)
+by $R(x)_i=m+M-x_i$. This preserves volume, fixes both gaps and swaps
+the two likelihoods. On each piece with a given pair of extreme indices
+the map is a linear involution. Put $d=m+M$ and let $g$ be the
+one-observation location score. For the product density $\rho$, evenness
+and a [supporting line](../../lean/Asymptotics/Families/TukeyContactDensity.lean)
+give
+$$
+  \log\rho(Rx)-\log\rho(x)
+  \ge d\sum_i g(x_i)=(A-B)\,\overline g_n=o_P(1).
+$$
+The [score is centered and integrable](../../lean/Asymptotics/Families/TukeyContactScore.lean)
+throughout this interval. Its second moment is finite exactly above $3/2$.
+
+To see why a one-sided bound suffices, discard the event
+$|(A-B)\overline g_n|\ge\varepsilon$. On the rest, reflection costs at
+most a factor $e^{-\varepsilon}$ in probability. Apply the same inequality
+to each of the two winning events. The [split theorem](../../lean/Asymptotics/Families/TukeyContactSplit.lean)
+applies to every reflection-invariant event. In particular
+[`Contact.fair`](../../lean/Asymptotics/Families/TukeyContactLaw.lean)
+gives, at fixed shape,
+$$
+ \sup_{E\ \mathrm{Borel}}
+ \left|P\{(A,B)\in E,\ \hat\mu>\mu_0\}
+       -\tfrac12P\{(A,B)\in E\}\right|\longrightarrow0 .
+$$
+Taking each gap above $t\ge0$ gives the two limiting tails $e^{-t}/2$.
+For $\lambda>2$ the [bounded variation argument](../../lean/Asymptotics/Families/TukeyJumpVariation.lean)
+already gives the same estimator law. The [written proof](../evaluations/2026-12-13-tukey-contact.md)
+also gives the magnitude of the log likelihood difference, with a
+Poisson limit below $3/2$ and a change in Gaussian normalization at $3/2$.
+That stronger joint statement remains outside the Lean estimator theorem.

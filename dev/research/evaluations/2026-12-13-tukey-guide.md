@@ -150,7 +150,9 @@ results.
 
 With only location free, one contact wins asymptotically by a fair
 sign independent of both gaps. This gives the standard Laplace law
-in $n/\sigma$ units. The difference of the two contact log likelihoods
+in $n/\sigma$ units. The [Lean proof](../asymptotics-coverage/two-endpoints.md#tukey-contact-competition)
+uses reflection for $1<\lambda<2$, including the infinite-variance
+score regime. The written law for the difference of the two contact log likelihoods
 has three different normalizations, $n^{\lambda-1}$ below $3/2$,
 $\sqrt{n/\log n}$ at $3/2$, and $\sqrt n$ above $3/2$. The
 [contact proof](2026-12-13-tukey-contact.md) and
