@@ -5,6 +5,7 @@ import all Asymptotics.Families.CuspCriticalLAN
 import all Asymptotics.Families.CuspFamilyExperiment
 import all Asymptotics.Families.CuspCriticalRateTools
 public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Families.CuspCriticalFamilies
 
 set_option linter.style.header false
 public section
@@ -39,13 +40,9 @@ theorem critical_step_scaled_gauge (R : ℝ) (hR : 0<R) :
 
 /-- LAN hypotheses for the critical cusp, stated directly in the scalar
 criterion `ℓ` with true value `θ` and information `J`. -/
-structure CriticalContrast {X : Type*} [MeasurableSpace X] (ν : Measure X) (ℓ : X→ℝ→ℝ) (θ J : ℝ) : Prop where
+structure CriticalContrast {X : Type*} [MeasurableSpace X] (ν : Measure X) (ℓ : X→ℝ→ℝ) (θ J : ℝ) : Prop
+    extends CriticalIncrements ν ℓ θ where
   J_pos : 0<J
-  measurable : ∀ t,Measurable (fun x ↦ ℓ x t)
-  continuous : ∀ x,Continuous (fun t ↦ ℓ x t)
-  holder : ∃ A>0, ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|
-  normalized : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1
-  increment : ∃ K>0, ∀ s t, |s-t|≤1 → (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|
   limit : ∀ s t, Tendsto (fun h : ℝ ↦
     (∫ x,(ℓ x (θ+h*s)-ℓ x (θ+h*t))^2 ∂ν)/(h^2*log (1/h))) (𝓝[>] 0) (𝓝 (2*J*(s-t)^2))
 
@@ -61,7 +58,7 @@ theorem critical_uniform_and_score {ℓ : X→ℝ→ℝ} {θ J : ℝ} (hc : Crit
     (∀ R>0, ∀ ε>0,Tendsto (fun n ↦ P {w | ∃ t : ℝ,|t|≤R ∧ ε ≤ |(∑ i ∈ Finset.range n,D n t (sample.obs i w))-
       (t*centeredUnitContrast sample D n w-J*t^2/2)|}) atTop (𝓝 0)) ∧
     TendstoInDistribution (centeredUnitContrast sample D) atTop id (fun _ ↦ P) (gaussianReal 0 J.toNNReal) := by
-  obtain ⟨hJ,hm,hobs,⟨A,hA,habs⟩,hnorm,⟨K,hK,hinc⟩,hlim⟩ := hc
+  obtain ⟨⟨hm,hobs,⟨A,hA,habs⟩,hnorm,⟨K,hK,hinc⟩⟩,hJ,hlim⟩ := hc
   let D (n : ℕ) (t : ℝ) (x : X) := ℓ x (θ+criticalStep n*t)-ℓ x θ
   let L (n : ℕ) (w : Ω) (t : ℝ) := ∑ i ∈ Finset.range n,D n t (sample.obs i w)
   let z := centeredUnitContrast sample D

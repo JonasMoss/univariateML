@@ -18,26 +18,31 @@ namespace Asymptotics.Cusp
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
 
+/-- The pointwise and second-moment modulus of a critical-cusp
+contrast: a square-root Hölder bound, normalized exponential contrasts,
+and the `h²log(1/h)` increment gauge. -/
+structure CriticalIncrements (ν : Measure X) (ℓ : X→ℝ→ℝ) (θ : ℝ) : Prop where
+  measurable : ∀ t,Measurable (fun x ↦ ℓ x t)
+  continuous : ∀ x,Continuous (fun t ↦ ℓ x t)
+  holder : ∃ A>0, ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|
+  normalized : ∀ t,(∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1
+  increment : ∃ K>0, ∀ s t, |s-t|≤1 → (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|
+
 /-- Scalar critical-rate assembly. In addition to the log variance
 window, it uses a global pointwise contrast modulus and compact-Wald
 consistency; no score equation is required at observation knots. -/
-theorem critical_rate_from_contrasts {θ A K c d : ℝ}
-    (hA : 0<A) (hK : 0<K) (hc : 0<c) (hd : 0<d)
-    (sample : IIDSample P ν) (ℓ : X → ℝ → ℝ) (m : EstimatorSequence Ω ℝ)
+theorem critical_rate_from_contrasts {θ c d : ℝ} {ℓ : X → ℝ → ℝ}
+    (hℓ : CriticalIncrements ν ℓ θ) (hc : 0<c) (hd : 0<d)
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω ℝ)
     (hm : MaximizesInProbability sample ℓ univ m)
     (hcons : Consistent P m.estimate θ)
-    (hmeas : ∀ t, Measurable (fun x ↦ ℓ x t))
-    (hobs : ∀ x, Continuous (ℓ x))
-    (habs : ∀ s t x, |ℓ x s-ℓ x t|≤A*sqrt |s-t|)
-    (hnormal : ∀ t, (∫ x,exp (ℓ x t-ℓ x θ) ∂ν)=1)
-    (hinc : ∀ s t, |s-t|≤1 →
-       (∫ x,(ℓ x s-ℓ x t)^2 ∂ν)≤K*criticalGauge |s-t|)
     (hlower : ∀ t, 0 < |t-θ| → |t-θ|≤d →
       c*|t-θ|^2*log (d/|t-θ|)≤∫ x,(ℓ x t-ℓ x θ)^2 ∂ν) :
     (∀ η : ℝ≥0∞, 0<η → ∃ M>0, ∀ᶠ n : ℕ in atTop,
       P {ω | M<(n:ℝ)*criticalGauge |m.estimate n ω-θ|}<η) ∧
     BoundedInProbability P (fun n w ↦ sampleLogLikelihood sample ℓ n w (m.estimate n w) -
       sampleLogLikelihood sample ℓ n w θ) := by
+  obtain ⟨hmeas,hobs,⟨A,hA,habs⟩,hnormal,⟨K,hK,hinc⟩⟩ := hℓ
   have hLp (t : ℝ) : MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν := by
     apply (memLp_const (A*sqrt |t-θ|)).mono' ((hmeas t).sub (hmeas θ)).aestronglyMeasurable
     filter_upwards [] with x
@@ -146,29 +151,16 @@ end Asymptotics.Cusp
 namespace Asymptotics.GedSubunit
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Critical GED location is bounded in probability on the
-sqrt(n log n) scale, including all exact finite-likelihood maximizers. -/
-theorem location_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
-    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
-    Consistent P m.estimate p.1 ∧
-    BoundedInProbability P (fun n ω ↦ sqrt ((n:ℝ)*log n)*(m.estimate n ω-p.1)) ∧
-    BoundedInProbability P (fun n w ↦ sampleLogLikelihood sample
-        (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) n w (m.estimate n w) -
-      sampleLogLikelihood sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) n w p.1) := by
+/-- The critical GED location contrast has the critical-cusp increment modulus. -/
+theorem location_critical_increments {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2) :
+    Cusp.CriticalIncrements (law p) (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) p.1 := by
   let := law_isProbabilityMeasure hp
-  have hcons := location_consistent hp sample m hm
-  refine ⟨hcons,?_⟩
   let ℓ := fun x t ↦ logDensity x (t,p.2.1,p.2.2)
   let a := p.2.1^(-p.2.2)
   let A := |a|+|a|
   have ha : 0<a := rpow_pos_of_pos hp.1 _
   have hA : 0<A := by dsimp [A]; positivity
   obtain ⟨K,hK,hinc⟩ := critical_location_increment hp hv
-  obtain ⟨d₁,hd₁,h₁⟩ := critical_location_lower hp hv
-  obtain ⟨d₂,hd₂,h₂⟩ := critical_location_lower_right hp hv
-  let c := density p p.1/(18*p.2.1)
-  have hc : 0<c := div_pos (exp_pos _) (mul_pos (by norm_num) hp.1)
   have hobs (x : ℝ) : Continuous (ℓ x) := by
     change Continuous (fun t ↦ -log (2*p.2.1*Gamma (1+1/p.2.2))-(|x-t|/p.2.1)^p.2.2)
     exact continuous_const.sub ((continuous_rpow_const hp.2.le).comp
@@ -203,10 +195,30 @@ theorem location_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.2.
       have hh := (hinc t s h hd).2
       rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
       simpa [sub_eq_add_neg,mul_assoc] using hh
+  exact ⟨fun t ↦ measurable_logDensity _,hobs,⟨A,hA,habs⟩,hnorm,⟨K,hK,hI⟩⟩
+
+/-- Critical GED location is bounded in probability on the
+sqrt(n log n) scale, including all exact finite-likelihood maximizers. -/
+theorem location_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
+    Consistent P m.estimate p.1 ∧
+    BoundedInProbability P (fun n ω ↦ sqrt ((n:ℝ)*log n)*(m.estimate n ω-p.1)) ∧
+    BoundedInProbability P (fun n w ↦ sampleLogLikelihood sample
+        (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) n w (m.estimate n w) -
+      sampleLogLikelihood sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) n w p.1) := by
+  let := law_isProbabilityMeasure hp
+  have hcons := location_consistent hp sample m hm
+  refine ⟨hcons,?_⟩
+  let ℓ := fun x t ↦ logDensity x (t,p.2.1,p.2.2)
+  obtain ⟨d₁,hd₁,h₁⟩ := critical_location_lower hp hv
+  obtain ⟨d₂,hd₂,h₂⟩ := critical_location_lower_right hp hv
+  let c := density p p.1/(18*p.2.1)
+  have hc : 0<c := div_pos (exp_pos _) (mul_pos (by norm_num) hp.1)
   have hlo := Cusp.both_log_windows hd₁ hd₂ hc hc
     (fun t ↦ ∫ x,(ℓ x t-ℓ x p.1)^2 ∂law p) h₁ h₂
-  have hfull := Cusp.critical_rate_from_contrasts hA hK hc (lt_min hd₁ hd₂) sample ℓ m hm hcons
-    (fun _ ↦ measurable_logDensity _) hobs habs hnorm hI (by simpa only [min_self] using hlo)
+  have hfull := Cusp.critical_rate_from_contrasts (location_critical_increments hp hv) hc
+    (lt_min hd₁ hd₂) sample m hm hcons (by simpa only [min_self] using hlo)
   exact ⟨Cusp.criticalGauge_boundedInProbability hcons hfull.1,hfull.2⟩
 
 theorem location_critical_rate {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
@@ -235,19 +247,10 @@ namespace Asymptotics.SgedSubunit
 open SgedKernel (Parameter width logDensity density law density_pos logDensity_measurable)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Critical SGED join is bounded in probability on the
-sqrt(n log n) scale, including all exact finite-likelihood maximizers. -/
-theorem join_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
-    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) univ m) :
-    Consistent P m.estimate p.2.1 ∧
-    BoundedInProbability P (fun n ω ↦ sqrt ((n:ℝ)*log n)*(m.estimate n ω-p.2.1)) ∧
-    BoundedInProbability P (fun n w ↦ sampleLogLikelihood sample
-        (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) n w (m.estimate n w) -
-      sampleLogLikelihood sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) n w p.2.1) := by
+/-- The critical SGED join contrast has the critical-cusp increment modulus. -/
+theorem join_critical_increments {p : Parameter} (hp : p∈domain) (hv : p.1=1/2) :
+    Cusp.CriticalIncrements (law p) (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) p.2.1 := by
   let := probability hp
-  have hcons := join_consistent hp sample m hm
-  refine ⟨hcons,?_⟩
   let ℓ := fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)
   let a := p.2.2.1^(-p.1)
   let b := p.2.2.2^(-p.1)
@@ -256,12 +259,6 @@ theorem join_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
   have hb : 0<b := rpow_pos_of_pos hp.2.2 _
   have hA : 0<A := by dsimp [A]; positivity
   obtain ⟨K,hK,hinc⟩ := critical_join_increment hp hv
-  obtain ⟨d₁,hd₁,h₁⟩ := critical_join_lower hp hv
-  obtain ⟨d₂,hd₂,h₂⟩ := critical_join_lower_right hp hv
-  let c₁ := density p p.2.1/(18*p.2.2.2)
-  let c₂ := density p p.2.1/(18*p.2.2.1)
-  have hc₁ : 0<c₁ := div_pos (density_pos p _) (mul_pos (by norm_num) hp.2.2)
-  have hc₂ : 0<c₂ := div_pos (density_pos p _) (mul_pos (by norm_num) hp.2.1)
   have hobs (x : ℝ) : Continuous (ℓ x) := by
     change Continuous (fun t ↦ -log (width p)-log (Gamma (1+1/p.1)) -
       ((max (t-x) 0/p.2.2.1)^p.1+(max (x-t) 0/p.2.2.2)^p.1))
@@ -300,10 +297,32 @@ theorem join_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
       have hh := (hinc t s h hd).2
       rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
       simpa [sub_eq_add_neg,mul_assoc] using hh
+  exact ⟨fun t ↦ logDensity_measurable _,hobs,⟨A,hA,habs⟩,hnorm,⟨K,hK,hI⟩⟩
+
+/-- Critical SGED join is bounded in probability on the
+sqrt(n log n) scale, including all exact finite-likelihood maximizers. -/
+theorem join_critical_rate_gain {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) univ m) :
+    Consistent P m.estimate p.2.1 ∧
+    BoundedInProbability P (fun n ω ↦ sqrt ((n:ℝ)*log n)*(m.estimate n ω-p.2.1)) ∧
+    BoundedInProbability P (fun n w ↦ sampleLogLikelihood sample
+        (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) n w (m.estimate n w) -
+      sampleLogLikelihood sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) n w p.2.1) := by
+  let := probability hp
+  have hcons := join_consistent hp sample m hm
+  refine ⟨hcons,?_⟩
+  let ℓ := fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)
+  obtain ⟨d₁,hd₁,h₁⟩ := critical_join_lower hp hv
+  obtain ⟨d₂,hd₂,h₂⟩ := critical_join_lower_right hp hv
+  let c₁ := density p p.2.1/(18*p.2.2.2)
+  let c₂ := density p p.2.1/(18*p.2.2.1)
+  have hc₁ : 0<c₁ := div_pos (density_pos p _) (mul_pos (by norm_num) hp.2.2)
+  have hc₂ : 0<c₂ := div_pos (density_pos p _) (mul_pos (by norm_num) hp.2.1)
   have hlo := Cusp.both_log_windows hd₁ hd₂ hc₁ hc₂
     (fun t ↦ ∫ x,(ℓ x t-ℓ x p.2.1)^2 ∂law p) h₁ h₂
-  have hfull := Cusp.critical_rate_from_contrasts hA hK (lt_min hc₁ hc₂) (lt_min hd₁ hd₂) sample ℓ m hm hcons
-    (fun _ ↦ logDensity_measurable _) hobs habs hnorm hI hlo
+  have hfull := Cusp.critical_rate_from_contrasts (join_critical_increments hp hv) (lt_min hc₁ hc₂)
+    (lt_min hd₁ hd₂) sample m hm hcons hlo
   exact ⟨Cusp.criticalGauge_boundedInProbability hcons hfull.1,hfull.2⟩
 
 theorem join_critical_rate {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
