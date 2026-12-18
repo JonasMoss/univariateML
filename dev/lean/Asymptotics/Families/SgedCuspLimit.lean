@@ -140,25 +140,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 /-- All-free root-n efficiency on the full fitted domain, throughout the
 open regular stratum. In particular this covers 1 < nu <= 2. -/
-theorem mle_limit_shell {p : V} (hp : p ∈ domain)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : MaximizesInProbability sample logDensity fullDomain m) :
-    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
-  have hcons := near_consistent (toFull hp) sample m (LocalRoot.near_of_exact sample m hfit)
-  have hmax := GedRegular.restrict_exact domain_open hp (fun _ h ↦ toFull h) sample m hcons hfit
-  obtain ⟨J,hJ,⟨H⟩⟩ := shell_witness hp
-  letI := probability (toFull hp)
-  exact (H.efficient_mle_limit sample (H.peelingBound (by decide) (by decide) sample) m (information p)
-    (shell_scoreMoments hp) hJ hcons hmax).2
-
-theorem mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
-    (hfit : MaximizesInProbability sample logDensity fullDomain m) :
-    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
-  mle_limit_shell hp sample m hfit
-
-/-- All-free root-n efficiency on the full fitted domain, throughout the
-open regular stratum. In particular this covers 1 < nu <= 2. -/
 theorem near_mle_limit_shell {p : V} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hfit : NearLocal.NearMaximizes sample logDensity fullDomain m) :
@@ -176,106 +157,21 @@ theorem near_mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
   near_mle_limit_shell hp sample m hfit
 
+/-- All-free root-n efficiency on the full fitted domain, throughout the
+open regular stratum. In particular this covers 1 < nu <= 2. -/
+theorem mle_limit_shell {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample logDensity fullDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
+  near_mle_limit_shell hp sample m (LocalRoot.near_of_exact sample m hfit)
+
+theorem mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
+    (hfit : MaximizesInProbability sample logDensity fullDomain m) :
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
+  mle_limit_shell hp sample m hfit
+
 open Asymptotics.Held
-
-/-- The shell fields restrict directly to any nonempty free-coordinate
-slice. In particular this requires no differentiability of the
-unbounded location Hessian on the original family. -/
-theorem held_mle_limit_shell {p : V} (hp : p ∈ domain)
-    (sample : IIDSample P (law p)) {k : ℕ} (hk : 0 < k) (e : Fin k ↪ Fin 4)
-    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : MaximizesInProbability sample
-      (fun x t ↦ logDensity x (Held.chart (includeCoordinates e) p (freeTruth e p) t))
-      (Held.chart (includeCoordinates e) p (freeTruth e p) ⁻¹' fullDomain) m) :
-    Consistent P m.estimate (freeTruth e p) ∧
-      Efficient P m.estimate (freeTruth e p) ((SgedRegular.information p).submatrix e e) := by
-  letI := probability (toFull hp)
-  let F := EuclideanSpace ℝ (Fin k)
-  let A := includeCoordinates e
-  let t := freeTruth e p
-  let f := Held.chart A p t
-  have hAi : Isometry A := includeCoordinates_isometry e
-  have hf : Isometry f := chart_isometry A hAi p t
-  have hfp : f t = p := by simp [f,Held.chart]
-  let L (x : ℝ) (u : F) := logDensity x (f u)
-  let S (x : ℝ) (u : F) := A.adjoint (scoreField x (f u))
-  let I := Held.information A (SgedRegular.information p)
-  have hSt : (fun x ↦ S x t) = fun x ↦ A.adjoint (score x p) := by
-    funext x
-    simp [S,hfp,scoreField_eq x hp]
-  have hmom : ScoreMoments (law p) (fun x ↦ S x t) I := by
-    rw [hSt]
-    exact scoreMoments_restrict (shell_scoreMoments hp) A hAi.injective
-  have hLp : MemLp (fun x ↦ S x t) 2 (law p) := by
-    rw [hSt]
-    exact (shell_score_memLp hp).continuousLinearMap_comp A.adjoint
-  obtain ⟨r,hr,hball,B,D,hB,hBLp,hDi,hE,hDb⟩ := shell_envelopes hp
-  have hmap (u : F) (hu : u ∈ Metric.closedBall t r) : f u ∈ Metric.closedBall p r := by
-    rw [Metric.mem_closedBall] at hu ⊢
-    rw [← hfp,hf.dist_eq]
-    exact hu
-  have hball' : Metric.closedBall t r ⊆ f ⁻¹' domain := fun u hu ↦ hball (hmap u hu)
-  have hℓ (u : F) : Measurable (fun x ↦ L x u) := logDensity_measurable (f u)
-  have hm (u : F) : Measurable (fun x ↦ S x u) :=
-    A.adjoint.continuous.measurable.comp (scoreField_measurable (f u))
-  have hder (x : ℝ) (u : F) (hu : u ∈ Metric.closedBall t r) :
-      HasFDerivAt (L x) (innerSL ℝ (S x u)) u := by
-    have hd : HasFDerivAt f A u := by
-      unfold f Held.chart
-      exact (A.hasFDerivAt.comp u ((hasFDerivAt_id u).sub_const t)).const_add _
-    have hh := (log_deriv_C1 x (hball (hmap u hu))).comp u hd
-    apply hh.congr_fderiv
-    ext v
-    rw [show S x u = A.adjoint (score x (f u)) by
-      unfold S
-      rw [scoreField_eq x (hball (hmap u hu))]]
-    exact (ContinuousLinearMap.adjoint_inner_left A v _).symm
-  have hcont (x : ℝ) : ContinuousOn (S x) (Metric.closedBall t r) :=
-    A.adjoint.continuous.comp_continuousOn ((scoreField_continuousOn x).comp
-      hf.continuous.continuousOn (fun u hu ↦ hball (hmap u hu)))
-  have hnorm : ‖A.adjoint‖ ≤ 1 := by
-    rw [ContinuousLinearMap.adjoint.norm_map]
-    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-    intro u
-    rw [hAi.norm_map_of_map_zero (map_zero A),one_mul]
-  have henv (x : ℝ) (u : F) (hu : u ∈ Metric.closedBall t r) : ‖S x u‖ ≤ B x := by
-    exact (A.adjoint.le_opNorm _).trans ((mul_le_of_le_one_left (norm_nonneg _) hnorm).trans
-      (hE x (f u) (hmap u hu)))
-  have hθ (h : F) (hh : ‖h‖ ≤ r) : f (t+h) ∈ Metric.closedBall p r := by
-    apply hmap
-    rwa [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_left]
-  have H := normalized_shell_witness 6 (by decide) (Held.point A (cuspParameter p hp) t) L S I
-    hmom hLp hr hball' hℓ hm hder hcont B D hB hBLp henv hDi
-    (fun h hh x ↦ by
-      change ((1+exp (logDensity x (f (t+h))-logDensity x (f t)))/2)*(B x)^2+(B x)^2/2 ≤ D x
-      rw [hfp]
-      exact hDb _ (hθ h hh) x)
-    (fun h hh ↦ by
-      change (∫ x, exp (logDensity x (f (t+h))-logDensity x (f t)) ∂law p) = 1
-      rw [hfp]
-      exact exp_contrast_integral (toFull (hball (hθ h hh))))
-  obtain ⟨J,hJ,⟨H⟩⟩ := H
-  have hc := held_consistent (toFull hp) sample e m hfit
-  have hmax := GedRegular.restrict_exact (domain_open.preimage hf.continuous)
-    (show t ∈ f ⁻¹' domain by change f t ∈ domain; rw [hfp]; exact hp)
-    (show f ⁻¹' domain ⊆ f ⁻¹' fullDomain from preimage_mono (fun _ h ↦ toFull h))
-    sample m hc hfit
-  have hk4 : k ≤ 4 := by
-    simpa using Fintype.card_le_of_injective e e.injective
-  have h := (H.efficient_mle_limit sample (H.peelingBound hk (by omega) sample) m I hmom hJ hc hmax).2
-  change Consistent P m.estimate t ∧ Efficient P m.estimate t I at h
-  rw [show I = (SgedRegular.information p).submatrix e e from includeCoordinates_information e _] at h
-  exact h
-
-theorem held_mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
-    (sample : IIDSample P (law p)) {k : ℕ} (hk : 0 < k) (e : Fin k ↪ Fin 4)
-    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (hfit : MaximizesInProbability sample
-      (fun x t ↦ logDensity x (Held.chart (includeCoordinates e) p (freeTruth e p) t))
-      (Held.chart (includeCoordinates e) p (freeTruth e p) ⁻¹' fullDomain) m) :
-    Consistent P m.estimate (freeTruth e p) ∧
-      Efficient P m.estimate (freeTruth e p) ((SgedRegular.information p).submatrix e e) :=
-  held_mle_limit_shell hp sample hk e m hfit
 
 theorem held_near_consistent {p : V} (hp : p ∈ fullDomain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 4)
@@ -427,6 +323,29 @@ theorem held_near_mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((SgedRegular.information p).submatrix e e) :=
   held_near_mle_limit_shell hp sample hk e m hfit
+
+/-- The shell fields restrict directly to any nonempty free-coordinate
+slice. In particular this requires no differentiability of the
+unbounded location Hessian on the original family. -/
+theorem held_mle_limit_shell {p : V} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) {k : ℕ} (hk : 0 < k) (e : Fin k ↪ Fin 4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : MaximizesInProbability sample
+      (fun x t ↦ logDensity x (Held.chart (includeCoordinates e) p (freeTruth e p) t))
+      (Held.chart (includeCoordinates e) p (freeTruth e p) ⁻¹' fullDomain) m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((SgedRegular.information p).submatrix e e) :=
+  held_near_mle_limit_shell hp sample hk e m (LocalRoot.near_of_exact sample m hfit)
+
+theorem held_mle_limit_cusp {p : V} (hp : p ∈ domain) (hv : p 2 ≤ 2)
+    (sample : IIDSample P (law p)) {k : ℕ} (hk : 0 < k) (e : Fin k ↪ Fin 4)
+    (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
+    (hfit : MaximizesInProbability sample
+      (fun x t ↦ logDensity x (Held.chart (includeCoordinates e) p (freeTruth e p) t))
+      (Held.chart (includeCoordinates e) p (freeTruth e p) ⁻¹' fullDomain) m) :
+    Consistent P m.estimate (freeTruth e p) ∧
+      Efficient P m.estimate (freeTruth e p) ((SgedRegular.information p).submatrix e e) :=
+  held_mle_limit_shell hp sample hk e m hfit
 
 theorem held_near_mle_limit_smooth {p : V} (hp : p ∈ smoothDomain)
     (sample : IIDSample P (law p)) {k : ℕ} (e : Fin k ↪ Fin 4)
