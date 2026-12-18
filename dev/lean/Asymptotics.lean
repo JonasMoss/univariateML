@@ -596,6 +596,15 @@ public import Asymptotics.Families.GB2EdgeMomentChart
 public import Asymptotics.Families.GB2EdgeMomentNull
 public import Asymptotics.Families.GB2EdgeNonstationary
 public import Asymptotics.Families.GB2EdgeAxisLaw
+public import Asymptotics.Families.GB2EdgeEmpirical
+public import Asymptotics.Families.GB2EdgeClip
+public import Asymptotics.Families.GB2EdgePopulation
+public import Asymptotics.Families.GB2EdgeTrialSlope
+public import Asymptotics.Families.GB2EdgeIdentify
+public import Asymptotics.Families.GB2EdgeConsistency
+public import Asymptotics.Families.GB2EdgeEscapes
+public import Asymptotics.Families.GB2EdgeGlobal
+public import Asymptotics.Families.GB2EdgeTruth
 public import Asymptotics.Families.LeftGB2DoubleParetoDrift
 public import Asymptotics.Families.LeftGB2DoubleParetoExperiment
 public import Asymptotics.Families.LeftGB2KinkLimit

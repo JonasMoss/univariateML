@@ -347,13 +347,15 @@ cover eight rows. At lognormal truth the [global Lean theorem](written.md#gb2-an
 gives limiting selection probabilities of $1/2$ for a finite fit, $1/4$ for
 each gamma orientation and zero for the lognormal. It uses a general
 [separation theorem for log-concave fits](pointwise-tools.md#uniform-separation-for-log-concave-fits).
-At Pareto and power truths the [conditional Lean laws](written.md#gb2-and-fellerpareto-at-pareto-or-power-truth)
+At Pareto and power truths the [standardized Lean laws](written.md#gb2-and-fellerpareto-at-pareto-or-power-truth)
 give the joint likelihood gain, rate, minimum, widths, contact and hard
 decision. The limiting winner is almost surely unique and the hard
 selection probability lies in $(0,1-e^{-4}]$. These four rows now
 have [exact selection laws](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean)
-for both widths under coupled consistency and chart maximization. The
-unrestricted fit and positivity of finite GB2 selection remain written.
+for both widths. The [global comparison proof](../evaluations/2026-12-13-gb2-edges.md#global-comparisons-on-the-sorted-sample)
+derives consistency and the gain over fully specified truth from finite
+sample assumptions. Attainment, measurable selection and positivity of
+finite GB2 selection still need Lean proofs.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 

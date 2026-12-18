@@ -52,7 +52,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 5 | GB2 and Feller–Pareto (4) have a [conditional joint law](#gb2-and-fellerpareto-at-pareto-or-power-truth) for both widths and their exact zero indicators. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
+| `log-edge` | 5 | GB2 and Feller–Pareto (4) have a [standardized joint law](#gb2-and-fellerpareto-at-pareto-or-power-truth) for both widths and their exact zero indicators. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
@@ -611,28 +611,28 @@ next-order difference between the two regular fits.
 
 The [common experiment](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-one-sided-laws)
 covers the two one-sided truths in both masks after centering, taking
-logs, reflecting the power case and standardizing the rate. On the
-exponential spacing coupling, assume consistency of the physical widths
-and rate, and eventual comparison with each fixed local trial.
-[Confinement](../../lean/Asymptotics/Families/GB2EdgeCompact.lean)
-then gives the order of the widths. The
-[joint law](../../lean/Asymptotics/Families/GB2EdgeResult.lean)
-includes the contact, both widths, gain, rate, minimum and exact hard
-choice. [Almost sure uniqueness](../../lean/Asymptotics/Families/GB2EdgeUnique.lean)
-follows by translating the contact with one spacing. The limiting hard
-probability [satisfies](../../lean/Asymptotics/Families/GB2EdgeHardMass.lean)
+logs, reflecting the power case and standardizing the rate. The
+[global joint theorem](../../lean/Asymptotics/Families/GB2EdgeGlobal.lean)
+assumes a measurable sorted-sample report satisfying finite likelihood
+comparisons almost everywhere for all sufficiently large sample sizes.
+It gives the contact relative to the minimum, both widths, gain, rate,
+minimum and both exact zero-width indicators. All four selection
+probabilities converge. The limiting hard probability
+[satisfies](../../lean/Asymptotics/Families/GB2EdgeHardMass.lean)
 $0<p_{\rm hard}\le1-e^{-4}$ independently of any estimator assumptions.
 
-For fits that also maximize the chart at their fitted rate, the
-[exact axis theorem](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean)
-adds both zero-width indicators and proves convergence of all four
-selection probabilities. The winning double Pareto join satisfies
-strict inequalities on every arrival path. A stationary gamma winner
-has probability zero by a three-moment argument.
+[Consistency](../../lean/Asymptotics/Families/GB2EdgeConsistency.lean)
+already follows from matching the fitted hard likelihood on the spacing
+path. The [opposite orientations](../../lean/Asymptotics/Families/GB2EdgeEscapes.lean)
+eventually lose even to the unit rate at the minimum. This supplies the
+hypotheses for the [exact axis decisions](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean).
+The [twice log likelihood gain](../../lean/Asymptotics/Families/GB2EdgeTruth.lean)
+over fully specified truth tends in distribution to $2M+2E_1+Z^2$.
 
-All four rows remain written. The unrestricted fit still needs a bridge
-to the coupling hypotheses, and positivity of finite GB2 selection
-remains open in Lean.
+The [finite sample assumptions and remaining work](../evaluations/2026-12-13-gb2-edges.md#global-comparisons-on-the-sorted-sample)
+keep all four rows written. In particular, existence of a measurable
+maximizer, positivity of finite GB2 selection and physical parameter
+recovery are separate from the standardized law.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
