@@ -13,7 +13,6 @@ public import Asymptotics.Confine.Basic
 import Asymptotics.Monotone.Crossings
 import Asymptotics.Local.Uniform
 import all Asymptotics.Endpoint.PowerBeta
-import all Asymptotics.Threshold.JumpJoint
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.MeasureTheory.Integral.Gamma

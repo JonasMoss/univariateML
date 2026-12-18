@@ -5,7 +5,6 @@ import all Asymptotics.Edge.Poisson
 import all Asymptotics.Edge.PoissonWindow
 public import Asymptotics.Edge.GaussianRates
 public import Asymptotics.Endpoint.RareWindowMixed
-import all Asymptotics.Threshold.JumpJoint
 import Asymptotics.Reparam.Delta
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.LocalExtr.Basic

@@ -3,7 +3,6 @@ module
 public import Asymptotics.Endpoint.GPDJoint
 import all Asymptotics.Endpoint.GPDJoint
 public import Asymptotics.Endpoint.RareWindowMixed
-import all Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Endpoint.PowerBeta
 import Asymptotics.Reparam.Delta
 
