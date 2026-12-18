@@ -146,7 +146,8 @@ theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ
     change sampleLogLikelihood sample ℓ n w (θ+subcriticalStep v n*(R*s))≤sampleLogLikelihood sample ℓ n w (m.estimate n w) at h
     simp only [sampleLogLikelihood,Finset.sum_sub_distrib] at h ⊢
     exact sub_le_sub_right h _
-  obtain ⟨a,L,ha,hA,hL,hW⟩ := RateupWindowArgmax.window_argmax_limit U hU ht G W hlim huniq hmax
+  obtain ⟨a,L,ha,hA,hL,hW⟩ := Argmax.window_argmax U hU ht G W hlim huniq
+    (fun R hR ↦ Argmax.window_near_of_exact (hmax R hR))
   exact ⟨Q,a,L,ha,hA,fun R hR ↦ (hG R hR).2.2,hL,hW⟩
 
 section GED

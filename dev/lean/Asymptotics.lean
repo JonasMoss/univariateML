@@ -38,8 +38,8 @@ public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Basic.ClosedWindow
 public import Asymptotics.Basic.InverseInformationLaw
 public import Asymptotics.Basic.ProductArgmax
-public import Asymptotics.Basic.CompactWinner
 public import Asymptotics.Basic.WindowWinner
+public import Asymptotics.Argmax.Window
 public import Asymptotics.Basic.ScalarScore
 public import Asymptotics.Basic.EnvelopePair
 public import Asymptotics.Basic.EnvelopeSlope

@@ -2306,7 +2306,6 @@ python3 dev/tools/cloud-lean-check.py \
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
-  Asymptotics.Basic.CompactWinner \
   Asymptotics.Basic.WindowWinner \
   Asymptotics.Families.BroadInformation \
   Asymptotics.Families.EdgeAugment \
