@@ -3,6 +3,8 @@ module
 public import Asymptotics.Families.ShiftedGompertzLimit
 public import Asymptotics.Families.ShiftedGompertzHeldFace
 public import Asymptotics.Families.GompertzBoundaryMoments
+public import Asymptotics.Basic.ScoreCovariance
+public import Asymptotics.Confine.MeanGapSlack
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -215,15 +217,7 @@ theorem score_projection_mean {p : V} (hb : 0<p 0) (hz : p 1=0) (v : V) :
 theorem score_projection_variance {p : V} (hb : 0<p 0) (hz : p 1=0) (v : V) :
     Var[fun x ↦ ⟪G x p,v⟫_ℝ;law (physical p)] = ⟪op (information p) v,v⟫_ℝ := by
   let := face_prob hb hz
-  have h := score_memLp hb hz
-  rw [← covariance_self (score_projection_memLp hb hz v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hb hz) v
 
 
 theorem information_posDef {p : V} (hb : 0<p 0) (hz : p 1=0) :
@@ -622,11 +616,7 @@ theorem consistent_restricted {p : V} (hb : 0<p 0) (hz : p 1=0)
   · rw [tendstoInMeasure_iff_norm]
     intro ε hε
     simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  · exact hm.meanGap_le_slack ht fun _ _ ↦ le_rfl
 
 theorem joint_measurable : Measurable (fun z : ℝ × V ↦ L z.1 z.2) := by
   unfold L clippedLog physical logDensity

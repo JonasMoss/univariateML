@@ -4,6 +4,8 @@ public import Asymptotics.Families.DiscreteCommon
 public import Asymptotics.Local.Gaussian
 public import Asymptotics.ExpFamily.DataTransform
 public import UnivariateML.Family.Discrete2
+public import Asymptotics.Basic.ScoreCovariance
+public import Asymptotics.Confine.MeanGapSlack
 import all UnivariateML.Family.Discrete2
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.PNat.Equiv
@@ -486,16 +488,7 @@ theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   apply consistent_of_positive_excludes m (K := Metric.closedBall p (radius p))
     (slack := fun _ _ ↦ 0) (confined hp sample) (compact_separation hp sample)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [not_le.mpr hε])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-    (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ measure_mono ?_
-  intro ω hω hfit
-  apply hω
-  refine ⟨hfit.1,?_⟩
-  unfold meanGap empiricalMean
-  change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω p -
-    (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω (m.estimate n ω) ≤ _
-  exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hfit.2 hp) (by positivity))
+  exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 noncomputable def ref (p : Parameter) : Parameter := WithLp.toLp 2 ![p 0/2]
 
@@ -690,15 +683,7 @@ noncomputable def information (p : Parameter) : Matrix (Fin 1) (Fin 1) ℝ :=
 
 theorem score_variance {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
     Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem score_projection_constant {p : Parameter} (hp : p ∈ domain)
     {v : Parameter} {c : ℝ} (h : ∀ k : ℕ, ⟪score k p,v⟫_ℝ = c) : v = 0 := by
@@ -713,18 +698,16 @@ theorem score_projection_constant {p : Parameter} (hp : p ∈ domain)
   fin_cases i
   exact hv
 
+theorem score_mean {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
+    (∫ k, ⟪score k p,v⟫_ℝ ∂law p) = 0 := by
+  simp_rw [PiLp.inner_apply,Fin.sum_univ_one,Real.inner_apply]
+  rw [integral_mul_const,score_mean_coord hp 0,zero_mul]
+
 theorem information_posDef {p : Parameter} (hp : p ∈ domain) : (information p).PosDef := by
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] by
-    rw [score_variance hp v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp hp)
+    (score_mean hp) fun v h0 ↦ ?_).posDef
+  have hae : (fun k ↦ ⟪score k p,v⟫_ℝ) =ᵐ[law p] fun _ ↦ ∫ k, ⟪score k p,v⟫_ℝ ∂law p := by
+    rw [score_mean hp v]; exact h0
   have he := ae_iff_of_countable.mp hae
   have h (k : ℕ) : ⟪score k p,v⟫_ℝ = ∫ x, ⟪score x p,v⟫_ℝ ∂law p := by
     apply he
@@ -732,12 +715,7 @@ theorem information_posDef {p : Parameter} (hp : p ∈ domain) : (information p)
     have hh := singleton hp k
     rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
     exact (mass_pos p k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp h))
-
-theorem score_mean {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
-    (∫ k, ⟪score k p,v⟫_ℝ ∂law p) = 0 := by
-  simp_rw [PiLp.inner_apply,Fin.sum_univ_one,Real.inner_apply]
-  rw [integral_mul_const,score_mean_coord hp 0,zero_mul]
+  exact score_projection_constant hp h
 
 theorem scoreMoments {p : Parameter} (hp : p ∈ domain) :
     ScoreMoments (law p) (fun k ↦ score k p) (information p) :=

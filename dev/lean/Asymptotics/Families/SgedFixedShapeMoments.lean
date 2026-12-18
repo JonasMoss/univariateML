@@ -1,6 +1,7 @@
 module
 public import Asymptotics.Families.SgedHalfPowerMoments
 public import Asymptotics.Families.SgedFixedShapeConsistency
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 set_option linter.style.header false
@@ -68,13 +69,7 @@ theorem fixedScore_projection_mean {p : Parameter} (hp : p∈domain) (hv : 1/2<p
 theorem fixedScore_variance {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (u : V) :
     Var[fun x ↦ ⟪fixedScore p x,u⟫;law p]=⟪op (fixedInformation p) u,u⟫ := by
   let := probability hp
-  have h := fixedScore_coord_memLp hp hv
-  rw [← covariance_self (fixedScore_projection_memLp hp hv u).aemeasurable,
-    real_inner_comm u (op (fixedInformation p) u),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (u i)) (fun i ↦ (h i).mul_const (u i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,Finset.mul_sum,fixedInformation]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (fixedScore_projection_memLp hp hv) u
 
 theorem fixedScore_left {p : Parameter} (hp : p∈domain) (u : V) {x : ℝ} (hx : x<p.2.1) :
     ⟪fixedScore p x,u⟫ =
@@ -165,19 +160,9 @@ theorem fixedScore_independent {p : Parameter} (hp : p∈domain) (u : V)
 theorem fixedInformation_posDef {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) :
     (fixedInformation p).PosDef := by
   let := probability hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,fixedInformation,covariance_comm]
-  intro x hx
-  let u : V := WithLp.toLp 2 x
-  suffices h : 0<Var[fun y ↦ ⟪fixedScore p y,u⟫;law p] by
-    rw [fixedScore_variance hp hv,real_inner_comm,Matrix.inner_toEuclideanCLM] at h
-    simpa [u] using h
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (fixedScore_projection_memLp hp hv u) hzero
-  rw [fixedScore_projection_mean hp hv] at hae
-  exact hx (congrArg WithLp.ofLp (fixedScore_independent hp u hae))
+  refine (ScoreMoments.of_projections (fixedScore_measurable p) (fixedScore_projection_memLp hp hv)
+    (fixedScore_projection_mean hp hv) fun u h0 ↦ ?_).posDef
+  exact fixedScore_independent hp u h0
 
 theorem fixedScore_moments {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) :
     ScoreMoments (law p) (fixedScore p) (fixedInformation p) :=

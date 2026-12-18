@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.TwoPieceStudentNormalScore
 public import Asymptotics.Families.TwoPieceStudentFaceConfine
 public import Asymptotics.Families.TwoPieceNormalLocal
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false
@@ -180,17 +181,7 @@ theorem score_projection_memLp {p : V} (hp : p∈chartDomain) (ht : p 3=0) (v : 
 theorem score_variance {p : V} (hp : p∈chartDomain) (ht : p 3=0) (v : V) :
     Var[fun x ↦ ⟪score p x,v⟫_ℝ; law p]=⟪op (information p) v,v⟫_ℝ := by
   let := TwoPieceStudentFace.probability hp
-  have h := coord_memLp hp ht
-  rw [← covariance_self (score_projection_memLp hp ht v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  change covariance (fun x ↦ ∑ i : Fin 4, coord p x i*v i)
-    (fun x ↦ ∑ j : Fin 4, coord p x j*v j) (law p)=_
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp ht) v
 
 theorem projection_independent {p : V} (hp : p∈chartDomain) {v : V} {k : ℝ}
     (h : ∀ x, ⟪score p x,v⟫_ℝ=k) : v=0 := by

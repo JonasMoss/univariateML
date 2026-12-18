@@ -1,5 +1,6 @@
 module
 public import Asymptotics.Families.SgedFixedShapeMoments
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 set_option linter.style.header false
 @[expose] public section
@@ -184,30 +185,14 @@ theorem unitScore_measurable (p : Parameter) : Measurable (unitScore p) := by
 theorem unitScore_variance {p : Parameter} (hp : p∈domain) (hv : p.1=1) (u : V) :
     Var[fun x ↦ ⟪unitScore p x,u⟫;law p]=⟪op (unitInformation p) u,u⟫ := by
   let := probability hp
-  have h := unitScore_coord_memLp hp hv
-  rw [← covariance_self (unitScore_projection_memLp hp hv u).aemeasurable,
-    real_inner_comm u (op (unitInformation p) u),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (u i)) (fun i ↦ (h i).mul_const (u i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,Finset.mul_sum,unitInformation]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (unitScore_projection_memLp hp hv) u
 
 theorem unitInformation_posDef {p : Parameter} (hp : p∈domain) (hv : p.1=1) :
     (unitInformation p).PosDef := by
   let := probability hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,unitInformation,covariance_comm]
-  intro x hx
-  let u : V := WithLp.toLp 2 x
-  suffices h : 0<Var[fun y ↦ ⟪unitScore p y,u⟫;law p] by
-    rw [unitScore_variance hp hv,real_inner_comm,Matrix.inner_toEuclideanCLM] at h
-    simpa [u] using h
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (unitScore_projection_memLp hp hv u) hzero
-  rw [unitScore_projection_mean hp hv] at hae
-  exact hx (congrArg WithLp.ofLp (unitScore_independent hp hv u hae))
+  refine (ScoreMoments.of_projections (unitScore_measurable p) (unitScore_projection_memLp hp hv)
+    (unitScore_projection_mean hp hv) fun u h0 ↦ ?_).posDef
+  exact unitScore_independent hp hv u h0
 
 theorem unitScore_moments {p : Parameter} (hp : p∈domain) (hv : p.1=1) :
     ScoreMoments (law p) (unitScore p) (unitInformation p) :=

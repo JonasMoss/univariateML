@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.NIGContinuationIGConfinement
 public import Asymptotics.Families.NIGContinuationIGMgf
-public import Asymptotics.Basic.Gaussian
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -58,15 +58,7 @@ theorem score_variance {h t : ℝ} (hh : 0<h) (ht : 0<t) (v : V) :
       ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) (information h t) v,v⟫_ℝ := by
   letI : IsProbabilityMeasure (law h t) :=
     ⟨by rw [law,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,density_mass hh ht]⟩
-  have hmem := coord_memLp hh ht
-  rw [←covariance_self (projected_memLp hh ht v).aemeasurable,
-    real_inner_comm v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information h t) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (hmem i).mul_const (v i))
-    (fun i ↦ (hmem i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (projected_memLp hh ht) v
 
 theorem information_posDef {h t : ℝ} (hh : 0<h) (ht : 0<t) : (information h t).PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩

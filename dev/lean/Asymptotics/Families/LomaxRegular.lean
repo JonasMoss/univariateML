@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.LomaxConfine
 public import Asymptotics.Local.Gaussian
+public import Asymptotics.Held.ProjectionCLT
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -465,15 +466,8 @@ theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabil
     (hmax : MaximizesInProbability sample reportedLogDensity reportedDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hJ := information_posDef hp
-  have hunit := (Matrix.isUnit_iff_isUnit_det (information p)).mp hJ.isUnit
-  have hmid (x : Parameter) : op (information p) (op (information p)⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : Parameter) : op (information p)⁻¹ (op (information p) x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : Parameter ≃L[ℝ] Parameter :=
-    ContinuousLinearEquiv.equivOfInverse (op (information p)) (op (information p)⁻¹) hleft hmid
+  let J : Parameter ≃L[ℝ] Parameter := ContinuousLinearEquiv.equivOfInverse
+    (op (information p)) (op (information p)⁻¹) (Held.op_inv_left hJ) (Held.op_inv_right hJ)
   have H : WaldLocalLikelihood (Q := multivariateGaussian 0 (information p)⁻¹)
       sample (reportedInterior p hp) reportedLogDensity (fun x ↦ score x p) J id := by
     refine ⟨fun m hm ↦ consistent hp sample m hm,score,hessian,rfl,localLikelihood hp,mean_hessian hp,?_⟩

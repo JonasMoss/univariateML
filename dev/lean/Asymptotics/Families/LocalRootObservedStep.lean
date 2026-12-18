@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.LocalRootCommon
 public import Asymptotics.Inference.Observed
 public import Asymptotics.Inference.Variance
+public import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -80,14 +81,8 @@ theorem observed_one_step_limit [IsProbabilityMeasure ν]
       op (((op).symm (observedInformation s H pilot.estimate n w))⁻¹)
         (empiricalMean s (fun x ↦ g x (pilot.estimate n w)) n w)) :
     Efficient P step.estimate p.truth J := by
-  have hunit := (Matrix.isUnit_iff_isUnit_det J).mp mom.posDef.isUnit
-  have hmid (x : V) : op J (op J⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.mul_nonsing_inv J hunit, map_one]
-    rfl
-  have hleft (x : V) : op J⁻¹ (op J x) = x := by
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.nonsing_inv_mul J hunit, map_one]
-    rfl
-  let T : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op J) (op J⁻¹) hleft hmid
+  let T : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op J) (op J⁻¹)
+    (Held.op_inv_left mom.posDef) (Held.op_inv_right mom.posDef)
   have hT : (T : V →L[ℝ] V)=op J := by
     simp [T,ContinuousLinearEquiv.toContinuousLinearMap_equivOfInverse]
   have hTi : (T.symm : V →L[ℝ] V)=op J⁻¹ := by

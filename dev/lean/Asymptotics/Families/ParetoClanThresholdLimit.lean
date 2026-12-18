@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.ParetoClanThresholdMajorant
 public import Asymptotics.Families.LocalRootMovingLimit
+public import Asymptotics.Held.ProjectionCLT
 import all Asymptotics.Families.LocalRootDensityRatio
 
 set_option linter.style.header false
@@ -376,14 +377,8 @@ theorem pilot_root_limit {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     exact Finset.sum_congr rfl fun i hi ↦ (raw_eq_upper hR t p (s.obs i w) _ (hc i hi)).1.symm
   let I := information p
   have mom := upperScoreMoments hp hreg hR t
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp mom.posDef.isUnit
-  have hmid (x : U) : op I (op I⁻¹ x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv I hunit,map_one]
-    rfl
-  have hleft (x : U) : op I⁻¹ (op I x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul I hunit,map_one]
-    rfl
-  let J : U ≃L[ℝ] U := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
+  let J : U ≃L[ℝ] U := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left mom.posDef) (Held.op_inv_right mom.posDef)
   have hJ : (J : U→L[ℝ] U)=op I := by
     simp [J,ContinuousLinearEquiv.toContinuousLinearMap_equivOfInverse]
   have hJi : (J.symm : U→L[ℝ] U)=op I⁻¹ := by
