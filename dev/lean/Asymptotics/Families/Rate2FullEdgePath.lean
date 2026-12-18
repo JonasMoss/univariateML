@@ -3,6 +3,7 @@ public import Asymptotics.Families.Rate2JointHardWindow
 public import Asymptotics.Families.Rate2WindowTransfer
 public import Asymptotics.Families.Rate2UniformTailProbability
 public import Asymptotics.Families.Twopiece4GedPathLaw
+public import Asymptotics.Edge.Arrivals
 import all Asymptotics.Families.Rate2JointHardWindow
 import all Asymptotics.Families.Rate2SoftminStability
 import all UnivariateML.Family.Endpoint
@@ -74,30 +75,12 @@ theorem kernel_norm {a R : ℝ} (ha : 0<a) (hR : 0<R) {y : ℝ} (hy : 0≤y) :
 noncomputable def arrivalMark (z : ℕ→ℝ) (i : ℕ) : ℝ :=
   arrival stdPoissonInterarrival (i+1) z
 
-theorem arrivalMark_eq (z : ℕ→ℝ) (hz : ∀ i,0<z i) (i : ℕ) :
-    arrivalMark z (i+1)=z 0+Twopiece4GedRaceConvergence.gap z i := by
-  unfold arrivalMark Twopiece4GedRaceConvergence.gap
-  rw [arrival_def]
-  rw [NNReal.coe_sum,Finset.sum_range_succ']
-  simp only [stdPoissonInterarrival_def,hz,ite_true,Real.coe_toNNReal _ (hz _).le]
-  ring
-
 theorem arrival_summable {R : ℝ} (hR : 0<R) :
-    ∀ᵐ z ∂stdExpSpace,Summable (fun i ↦ exp (-arrivalMark z i/R)) := by
-  filter_upwards [Twopiece4GedPathLaw.raw_positive,Twopiece4GedPathLaw.tail_good] with z hz hg
-  rw [←summable_nat_add_iff 1]
-  convert (Twopiece4GedPathLaw.gap_summable z hz hg hR).mul_left (exp (-z 0/R)) using 1
-  ext i
-  rw [arrivalMark_eq z hz,←exp_add]
-  congr 1
-  ring
+    ∀ᵐ z ∂stdExpSpace,Summable (fun i ↦ exp (-arrivalMark z i/R)) :=
+  Arrivals.point_summable hR
 
-theorem arrivalMark_pos (z : ℕ→ℝ) (i : ℕ) : 0<arrivalMark z i := by
-  unfold arrivalMark
-  rw [arrival_def,NNReal.coe_pos]
-  exact (stdPoissonInterarrival_pos 0 z).trans_le
-    (Finset.single_le_sum (f:=fun j ↦ stdPoissonInterarrival j z) (fun _ _ ↦ by positivity)
-      (show 0∈Finset.range (i+1) by simp))
+theorem arrivalMark_pos (z : ℕ→ℝ) (i : ℕ) : 0<arrivalMark z i :=
+  Arrivals.point_pos i z
 
 noncomputable def laplaceRace {a R : ℝ} (ha : 0<a) (z : ℕ→ℝ) : C(Index a R,ℝ) :=
   ∑' i,kernel ha (arrivalMark z i)
