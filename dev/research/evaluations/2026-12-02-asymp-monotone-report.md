@@ -14,7 +14,7 @@ were temporary and have been removed.
 |---|---|
 | `Monotone/Crossings.lean` | Deterministic root tails, sign consistency, scalar and joint dense-threshold weak convergence, vanishing-error event transfer, direct root-limit theorem, Gaussian expansion and crossing transfer |
 | `Monotone/PowerBeta.lean` | Regular power-beta MLE limit, re-derived from the generic root-tail and weak-convergence lemmas |
-| `Monotone/JumpScale.lean` | Exact JumpScale sign-consistency statement re-derived from the generic bracket theorem; known-endpoint half-Cauchy scale limit via the generic Gaussian transfer |
+| `Monotone/JumpScale.lean` | Exact JumpScale sign-consistency statement re-derived from the generic bracket theorem; known-endpoint half-Cauchy scale limit via the generic Gaussian transfer. Deleted on 2026-12-18 as a duplicate of the `Threshold` originals |
 | `Equivariance/Affine.lean` | Affine laws, IID sample and estimator normalization, generic global argmax equivalence, likelihood shifts, endpoint consistency and scalar/mixed-rate limit transport |
 | `Equivariance/LocationScale.lean` | Location-scale density and product likelihood, arbitrary invariant shape, argmax equivalence and affine consistency/limit transfer |
 | `Equivariance/PowerBeta.lean` | Power-beta likelihood rescaling and fractional limit at true endpoint b₀ > 0 |
@@ -80,6 +80,9 @@ turns a global maximum into the feasible zero using
 original terminal MLE theorem or `gaussian_limit_of_crossings`.
 
 ### JumpScale
+
+This module was deleted on 2026-12-18. `Threshold/JumpScale` and
+`Threshold/JumpScaleLimits` keep the same statements.
 
 `Asymptotics.Monotone.scale_root_consistency_of_signs` has the same
 statement as the original in `Threshold/JumpScale.lean`, including

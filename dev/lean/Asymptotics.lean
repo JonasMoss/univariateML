@@ -2606,7 +2606,6 @@ public import Asymptotics.Families.StudentSmallDf
 public import Asymptotics.Families.StudentSmallDfConfine
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
-public import Asymptotics.Monotone.JumpScale
 public import Asymptotics.Equivariance.Affine
 public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta
