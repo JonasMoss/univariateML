@@ -22,6 +22,13 @@ the queue.
 
 ## Index
 
+- [2026-12-18 — Compressing the pointwise asymptotics library](2026-12-18-pointwise-compression.md)
+  *(proposal)*: one four-step shape for every pointwise law, the Hellinger
+  exponent as a single dial for edges and cusps, Lévy–Itô independence of
+  fast and slow coordinates, holds as cone restrictions, and a staged
+  refactor estimated to remove 20–30% of the Lean tree. The Tukey merge
+  met its trigger.
+
 - [2026-12-14 — Intrinsic geometry and uniform inference](2026-12-14-intrinsic-geometry.md)
   is paused. See the [research overview](../research/geometry/README.md)
   for results and checks, and the [restart question](2026-12-14-intrinsic-geometry.md#trigger-to-revisit)
