@@ -72,19 +72,19 @@ theorem window_unique {q J R : ℝ} (hq : 0<q) (hJ : 0<J) (hR : 0<R)
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
 
-/-- For a scalar location experiment, the scaled maximum likelihood
-estimator converges to the limit of the unique Gaussian-window
-maximizer laws as the compact window tends to the whole line. -/
-theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ)
+/-- The scaled estimator, jointly with a mark, converges to the limit of
+the unique Gaussian-window maximizer laws as the window grows. -/
+theorem scalar_marked_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ)
     (θ v J : ℝ) (hv : 0<v) (hJ : 0<J)
     (m : EstimatorSequence Ω ℝ) (hm : MaximizesInProbability sample ℓ univ m)
     (hRate : ∀ η : ℝ≥0∞,0<η→∃ M>0,∀ᶠ n : ℕ in atTop,
       P {w | M<(n:ℝ)*|m.estimate n w-θ|^(2*v+1)}<η)
+    (S : ℕ→Ω→ℝ) (N : ProbabilityMeasure ℝ)
     (hwindow : ∀ R>0, ∃ (G : ℕ→Ω→C(K,ℝ)) (Q : ProbabilityMeasure C(K,ℝ)),
       (∀ n w t,G n w t=∑ i ∈ Finset.range n,
         (ℓ (sample.obs i w) (θ+subcriticalStep v n*(R*t))-ℓ (sample.obs i w) θ)) ∧
-      TendstoInDistribution G atTop (fun f : C(K,ℝ) ↦ f+drift (2*v+1) J R (by linarith))
-        (fun _ ↦ P) (Q : Measure C(K,ℝ)) ∧
+      TendstoInDistribution (fun n w ↦ (G n w,S n w)) atTop id
+        (fun _ ↦ P) ((windowCriterionLaw (2*v+1) J R (by linarith) Q : Measure C(K,ℝ)).prod (N : Measure ℝ)) ∧
       (∀ I : Finset K,(Q : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
         RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I))
     (hPSD : ∀ R>0,∀ I : Finset K,(Matrix.of (fun s t : I ↦ kernel (2*v+1) J R s t)).PosSemidef) :
@@ -92,8 +92,8 @@ theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ
       Measurable a ∧ (∀ f : C(K,ℝ),IsMaxOn (f:K→ℝ) univ (a f)) ∧
       (∀ R>0,∀ I : Finset K,(Q R : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
         RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I) ∧
-      TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^((2*v+1)⁻¹)*(m.estimate n w-θ))
-        atTop id (fun _ ↦ P) (L : Measure ℝ) ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)^((2*v+1)⁻¹)*(m.estimate n w-θ),S n w))
+        atTop id (fun _ ↦ P) ((L : Measure ℝ).prod (N : Measure ℝ)) ∧
       Tendsto (fun R ↦ (windowCriterionLaw (2*v+1) J R (by linarith) (Q R)).map (fun f ↦ R*(a f:ℝ))) atTop (𝓝 L) := by
   classical
   let q := 2*v+1
@@ -104,8 +104,8 @@ theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ
   have H (R : ℝ) : ∃ (G : ℕ→Ω→C(K,ℝ)) (Q : ProbabilityMeasure C(K,ℝ)),0<R →
       (∀ n w t,G n w t=∑ i ∈ Finset.range n,
         (ℓ (sample.obs i w) (θ+subcriticalStep v n*(R*t))-ℓ (sample.obs i w) θ)) ∧
-      TendstoInDistribution G atTop (fun f : C(K,ℝ) ↦ f+drift q J R hq)
-        (fun _ ↦ P) (Q : Measure C(K,ℝ)) ∧
+      TendstoInDistribution (fun n w ↦ (G n w,S n w)) atTop id
+        (fun _ ↦ P) ((windowCriterionLaw q J R hq Q : Measure C(K,ℝ)).prod (N : Measure ℝ)) ∧
       (∀ I : Finset K,(Q : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
         RateupGaussianProcess.gaussianMarginal (kernel q J R) I) := by
     by_cases hR : 0<R
@@ -114,12 +114,9 @@ theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ
     · exact ⟨fun _ _ ↦ 0,⟨Measure.dirac 0,inferInstance⟩,fun h ↦ False.elim (hR h)⟩
   choose G Q hG using H
   let W (R : ℝ) := windowCriterionLaw q J R hq (Q R)
-  have hlim (R : ℝ) (hR : 0<R) : TendstoInDistribution (G R) atTop id (fun _ ↦ P) (W R : Measure C(K,ℝ)) := by
-    have h := (hG R hR).2.1
-    refine ⟨h.forall_aemeasurable,aemeasurable_id,?_⟩
-    have he : (⟨(W R : Measure C(K,ℝ)).map id,inferInstance⟩ : ProbabilityMeasure C(K,ℝ))=W R := by apply Subtype.ext; simp
-    rw [he]
-    exact h.tendsto
+  have hlim (R : ℝ) (hR : 0<R) : TendstoInDistribution (fun n w ↦ (G R n w,S n w)) atTop id
+      (fun _ ↦ P) ((W R : Measure C(K,ℝ)).prod (N : Measure ℝ)) := (hG R hR).2.1
+  have hs (n : ℕ) : AEMeasurable (S n) P := measurable_snd.comp_aemeasurable ((hlim 1 one_pos).forall_aemeasurable n)
   have huniq (R : ℝ) (hR : 0<R) :
       ∀ᵐ (f : C(K,ℝ)) ∂(W R : Measure C(K,ℝ)),
       ∀ s t : K, IsMaxOn (f:K→ℝ) univ s → IsMaxOn (f:K→ℝ) univ t → s=t :=
@@ -146,9 +143,43 @@ theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ
     change sampleLogLikelihood sample ℓ n w (θ+subcriticalStep v n*(R*s))≤sampleLogLikelihood sample ℓ n w (m.estimate n w) at h
     simp only [sampleLogLikelihood,Finset.sum_sub_distrib] at h ⊢
     exact sub_le_sub_right h _
-  obtain ⟨a,L,ha,hA,hL,hW⟩ := Argmax.window_argmax U hU ht G W hlim huniq
+  obtain ⟨a,L,ha,hA,hL,hW⟩ := Argmax.marked_window_argmax U hU ht S hs N G W hlim huniq
     (fun R hR ↦ Argmax.window_near_of_exact (hmax R hR))
   exact ⟨Q,a,L,ha,hA,fun R hR ↦ (hG R hR).2.2,hL,hW⟩
+
+/-- For a scalar location experiment, the scaled maximum likelihood
+estimator converges to the limit of the unique Gaussian-window
+maximizer laws as the compact window tends to the whole line. -/
+theorem scalar_subcritical_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ)
+    (θ v J : ℝ) (hv : 0<v) (hJ : 0<J)
+    (m : EstimatorSequence Ω ℝ) (hm : MaximizesInProbability sample ℓ univ m)
+    (hRate : ∀ η : ℝ≥0∞,0<η→∃ M>0,∀ᶠ n : ℕ in atTop,
+      P {w | M<(n:ℝ)*|m.estimate n w-θ|^(2*v+1)}<η)
+    (hwindow : ∀ R>0, ∃ (G : ℕ→Ω→C(K,ℝ)) (Q : ProbabilityMeasure C(K,ℝ)),
+      (∀ n w t,G n w t=∑ i ∈ Finset.range n,
+        (ℓ (sample.obs i w) (θ+subcriticalStep v n*(R*t))-ℓ (sample.obs i w) θ)) ∧
+      TendstoInDistribution G atTop (fun f : C(K,ℝ) ↦ f+drift (2*v+1) J R (by linarith))
+        (fun _ ↦ P) (Q : Measure C(K,ℝ)) ∧
+      (∀ I : Finset K,(Q : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
+        RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I))
+    (hPSD : ∀ R>0,∀ I : Finset K,(Matrix.of (fun s t : I ↦ kernel (2*v+1) J R s t)).PosSemidef) :
+    ∃ (Q : ℝ→ProbabilityMeasure C(K,ℝ)) (a : C(K,ℝ)→K) (L : ProbabilityMeasure ℝ),
+      Measurable a ∧ (∀ f : C(K,ℝ),IsMaxOn (f:K→ℝ) univ (a f)) ∧
+      (∀ R>0,∀ I : Finset K,(Q R : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
+        RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I) ∧
+      TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^((2*v+1)⁻¹)*(m.estimate n w-θ))
+        atTop id (fun _ ↦ P) (L : Measure ℝ) ∧
+      Tendsto (fun R ↦ (windowCriterionLaw (2*v+1) J R (by linarith) (Q R)).map (fun f ↦ R*(a f:ℝ))) atTop (𝓝 L) := by
+  let N : ProbabilityMeasure ℝ := ⟨Measure.dirac 0,inferInstance⟩
+  obtain ⟨Q,a,L,ha,hA,hF,hL,hW⟩ := scalar_marked_argmax sample ℓ θ v J hv hJ m hm hRate
+    (fun _ _ ↦ 0) N (fun R hR ↦ by
+      obtain ⟨G,Q,hG,hQ,hF⟩ := hwindow R hR
+      refine ⟨G,Q,hG,Argmax.law_congr (hQ.continuous_comp (g:=fun f : C(K,ℝ) ↦ (f,(0:ℝ)))
+        (continuous_id.prodMk continuous_const)) aemeasurable_id ?_,hF⟩
+      rw [Measure.map_id,ProbabilityMeasure.coe_mk,Measure.prod_dirac,windowCriterionLaw,
+        ProbabilityMeasure.toMeasure_map,Measure.map_map (by fun_prop) (by fun_prop)]) hPSD
+  exact ⟨Q,a,L,ha,hA,hF,Argmax.law_congr (hL.continuous_comp continuous_fst) aemeasurable_id
+    (by simp [N,Measure.map_fst_prod]),hW⟩
 
 section GED
 open GedSubunit
@@ -164,6 +195,16 @@ theorem ged_kernel_eq (p : Parameter) (R : ℝ) (s t : K) :
     locationSubcriticalCov p (R*s) (R*t)=kernel (2*p.2.2+1) (gedAmplitude p) R s t := by
   unfold locationSubcriticalCov kernel gedAmplitude
   ring
+
+theorem ged_kernel_psd {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2) (R : ℝ) (I : Finset K) :
+    (Matrix.of (fun s t : I ↦ kernel (2*p.2.2+1) (gedAmplitude p) R s t)).PosSemidef := by
+  let := law_isProbabilityMeasure hp
+  obtain ⟨L,hL,hinc⟩ := log_location_increment hp hv
+  let D (n : ℕ) (t : K) (x : ℝ) :=
+    logDensity x (p.1+subcriticalStep p.2.2 n*(R*t),p.2.1,p.2.2)-logDensity x p
+  exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
+    (kernel (2*p.2.2+1) (gedAmplitude p) R)
+    (fun s t ↦ by rw [← ged_kernel_eq]; exact location_subcritical_row_covariance hp hv (R*s) (R*t)) I
 
 /-- Subcritical GED fixed-width location MLE limit, specified by the
 weak limit of unique fractional-Brownian window maximizers. -/
@@ -197,13 +238,7 @@ theorem ged_location_argmax_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<
       congr 1
       ext s t
       exact ged_kernel_eq p R s t
-  · intro R hR I
-    obtain ⟨L,hL,hinc⟩ := log_location_increment hp hv
-    let D (n : ℕ) (t : K) (x : ℝ) :=
-      logDensity x (p.1+subcriticalStep p.2.2 n*(R*t),p.2.1,p.2.2)-logDensity x p
-    exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
-      (kernel (2*p.2.2+1) (gedAmplitude p) R)
-      (fun s t ↦ by rw [← ged_kernel_eq]; exact location_subcritical_row_covariance hp hv (R*s) (R*t)) I
+  · exact fun R _ I ↦ ged_kernel_psd hp hv R I
 
 /-- The profiled joint fit has the same location argmax law. -/
 theorem ged_joint_location_argmax_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
@@ -238,6 +273,16 @@ theorem sged_kernel_eq (p : Parameter) (R : ℝ) (s t : K) :
   unfold joinSubcriticalCov kernel sgedAmplitude
   ring
 
+theorem sged_kernel_psd {p : Parameter} (hp : p∈domain) (hv : p.1<1/2) (R : ℝ) (I : Finset K) :
+    (Matrix.of (fun s t : I ↦ kernel (2*p.1+1) (sgedAmplitude p) R s t)).PosSemidef := by
+  let := probability hp
+  obtain ⟨L,hL,hinc⟩ := log_join_increment hp hv
+  let D (n : ℕ) (t : K) (x : ℝ) :=
+    logDensity x (p.1,p.2.1+subcriticalStep p.1 n*(R*t),p.2.2.1,p.2.2.2)-logDensity x p
+  exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
+    (kernel (2*p.1+1) (sgedAmplitude p) R)
+    (fun s t ↦ by rw [← sged_kernel_eq]; exact join_subcritical_row_covariance hp hv (R*s) (R*t)) I
+
 /-- Subcritical SGED fixed-width join MLE limit. -/
 theorem sged_join_argmax_limit {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
@@ -269,13 +314,7 @@ theorem sged_join_argmax_limit {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
       congr 1
       ext s t
       exact sged_kernel_eq p R s t
-  · intro R hR I
-    obtain ⟨L,hL,hinc⟩ := log_join_increment hp hv
-    let D (n : ℕ) (t : K) (x : ℝ) :=
-      logDensity x (p.1,p.2.1+subcriticalStep p.1 n*(R*t),p.2.2.1,p.2.2.2)-logDensity x p
-    exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
-      (kernel (2*p.1+1) (sgedAmplitude p) R)
-      (fun s t ↦ by rw [← sged_kernel_eq]; exact join_subcritical_row_covariance hp hv (R*s) (R*t)) I
+  · exact fun R _ I ↦ sged_kernel_psd hp hv R I
 
 theorem sged_joint_join_argmax_limit {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ×ℝ))
