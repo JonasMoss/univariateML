@@ -32,67 +32,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-private theorem oscillation {g : ℝ → E} (hg : Measurable g) (h2 : MemLp g 2 ν)
-    {B : ℕ → Set ℝ} {k : ℝ}
-    (hp : Tendsto (fun n : ℕ ↦ (n : ℝ) * ν.real (B n)) atTop (𝓝 k)) (u : E) :
-    Tendsto (fun n : ℕ ↦ (n : ℝ) * ∫ x in B n,
-      ‖scoreChar u g n x - ∫ y, scoreChar u g n y ∂ν‖ ∂ν) atTop (𝓝 0) := by
-  have hm : Tendsto (ν ∘ B) atTop (𝓝 0) := by
-    have h := hp.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
-    have hh := (ENNReal.continuous_ofReal.tendsto _).comp h
-    rw [ENNReal.ofReal_zero] at hh
-    refine hh.congr' ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    simp [measureReal_def, (Nat.cast_pos (α := ℝ)).mpr hn |>.ne']
-  have hi : Integrable (fun x ↦ ‖g x‖^2) ν := h2.integrable_norm_pow (by decide)
-  have hs := hi.tendsto_setIntegral_nhds_zero hm
-  have hlim := ((Real.continuous_sqrt.continuousAt.tendsto.comp hp).mul_const ‖u‖).mul
-    (Real.continuous_sqrt.continuousAt.tendsto.comp hs)
-  simp only [Function.comp_apply, Real.sqrt_zero, mul_zero] at hlim
-  have hmean := ((scoreChar_mean_tendsto (ν := ν) u hg).sub
-    (tendsto_const_nhds (x := (1 : ℂ)))).norm
-  rw [sub_self, norm_zero] at hmean
-  have ht := hlim.add (hp.mul hmean)
-  rw [mul_zero, add_zero] at ht
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
-    (Eventually.of_forall fun n ↦ mul_nonneg (Nat.cast_nonneg _)
-      (integral_nonneg fun _ ↦ norm_nonneg _)) ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  let f := scoreChar u g n
-  let m := ∫ x, f x ∂ν
-  let c := (Real.sqrt (n : ℝ))⁻¹ * ‖u‖
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have hcs : (∫ x in B n, ‖g x‖ ∂ν) ≤ Real.sqrt (ν.real (B n)) *
-      Real.sqrt (∫ x in B n, ‖g x‖^2 ∂ν) := by
-    have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := ν.restrict (B n))
-      (p := 2) (q := 2) (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun x ↦ ‖g x‖)
-      (by norm_num [Real.holderConjugate_iff])
-      (ae_of_all _ fun _ ↦ zero_le_one) (ae_of_all _ fun _ ↦ norm_nonneg _)
-      (memLp_const _) (by simpa using (h2.restrict (B n)).norm)
-    simpa [Real.sqrt_eq_rpow, Real.rpow_natCast, measureReal_def, Measure.restrict_apply_univ]
-      using h
-  have hb : (∫ x in B n, ‖f x - m‖ ∂ν) ≤
-      c * (∫ x in B n, ‖g x‖ ∂ν) + ν.real (B n) * ‖m - 1‖ := by
-    have hj := ((h2.integrable (by norm_num)).norm.const_mul c).restrict (s := B n)
-    rw [← integral_const_mul, ← smul_eq_mul, ← setIntegral_const,
-      ← integral_add hj (integrable_const _)]
-    refine integral_mono ((scoreChar_integrable u hg n).sub (integrable_const m)).norm.restrict
-      (hj.add (integrable_const _)) fun x ↦ ?_
-    change ‖f x - m‖ ≤ c * ‖g x‖ + ‖m - 1‖
-    rw [show f x - m = (f x - 1) - (m - 1) by ring]
-    exact (norm_sub_le _ _).trans (add_le_add_left (scoreChar_bound u g n x) _)
-  have hc : 0 ≤ c := by unfold c; positivity
-  have hle := mul_le_mul_of_nonneg_left
-    (hb.trans (add_le_add_left (mul_le_mul_of_nonneg_left hcs hc) _)) hn'.le
-  refine hle.trans_eq ?_
-  rw [Real.sqrt_mul hn'.le]
-  have he : (n : ℝ) * (Real.sqrt (n : ℝ))⁻¹ = Real.sqrt (n : ℝ) := by
-    field_simp
-    exact (Real.sq_sqrt hn'.le).symm
-  dsimp only [c, m, f]
-  rw [mul_add, ← mul_assoc, ← mul_assoc, ← mul_assoc, he]
-  ring
-
 /-- The no-hit event and the regular score have a product limit on
 every continuity set of the limiting score. -/
 theorem avoidance_score (s : IIDSample P ν) {g : ℝ → E} (hg : Measurable g)
@@ -130,29 +69,9 @@ theorem avoidance_score (s : IIDSample P ν) {g : ℝ → E} (hg : Measurable g)
     change _ = P.real {ω | ∀ i < n, s.obs i ω ∈ (B n)ᶜ}
     rw [all_mem_prob s n (hB n).compl, probReal_compl_eq_one_sub (hB n), sub_eq_add_neg]
   simp_rw [← he]
-  refine mixed_char_rectangle hx hc.forall_aemeasurable (-1) _ (Real.exp_pos _) ?_ A hA hbd
-  intro u
-  have hclt := hc.tendsto_charFun u
-  rw [Measure.map_id] at hclt
-  have hpow : Tendsto (fun n ↦ (∫ x, scoreChar u g n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hclt.congr fun n ↦ ?_
-    rw [charFun_apply, integral_map (hc.forall_aemeasurable n) (by fun_prop)]
-    exact (scoreChar_unrestricted s u hg n).symm
-  have hprod := ((Complex.continuous_ofReal.tendsto _).comp ht).mul hpow
-  apply (tendsto_iff_norm_sub_tendsto_zero).mpr
-  have hd := (tendsto_iff_norm_sub_tendsto_zero.mp hprod)
-  have hlim := (oscillation hg h2 hp u).add hd
-  rw [zero_add] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-    (fun n ↦ norm_nonneg _) fun n ↦ ?_
-  have hb := Endpoint.rare_window_mixed_bound s (w n) (scoreChar u g n) (hw n)
-    (scoreChar_measurable u hg n) (fun x ↦ (scoreChar_norm u g n x).le)
-    (B n) (hB n) (fun _ hx ↦ indicator_of_notMem hx _) n (-1)
-  have he' (ω : Ω) : (∏ i ∈ Finset.range n, scoreChar u g n (s.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore s g n ω, u⟫ : ℂ) * Complex.I) := by
-    rw [← Fin.prod_univ_eq_prod_range, scoreChar_prod]
-  simp_rw [he'] at hb
-  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add_left hb _)
+  exact mixed_char_rectangle hx hc.forall_aemeasurable (-1) _ (Real.exp_pos _)
+    (Endpoint.score_window_mixed s hg h2 hc hB hp hw
+      (Eventually.of_forall fun _ _ hx ↦ indicator_of_notMem hx _) (fun _ ↦ -1) ht) A hA hbd
 
 /-- To adjoin a score to two extreme statistics, it suffices to identify
 each joint upper quadrant as the absence of observations from a set of

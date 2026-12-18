@@ -408,6 +408,11 @@ theorem perturbed_inverse_square {d h : ℝ} (hd : 0 < d) (hh : |h| ≤ d/2) :
 
 ### TriangCharacteristic.lean (18 statements)
 
+Since the December 18 compression the generic phase estimates and
+`rowSum` live in `Edge/Joint` and are exported under these names;
+`joint_rowSum_of_cross` is an instance of `Edge.Joint.two_endpoints_score`,
+and the `triplePack` statements and `rowSum_joint_char` were removed.
+
 ```lean
 theorem phase_add (x y : ℝ) : phase (x+y) = phase x * phase y
 

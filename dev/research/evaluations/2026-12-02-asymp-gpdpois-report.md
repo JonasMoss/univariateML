@@ -1183,6 +1183,10 @@ theorem joint_of_mixed_char_any_tail {X : ℕ → Ω → ℝ} {Y : ℕ → Ω �
     TendstoInDistribution (fun n ω ↦ (X n ω,Y n ω)) atTop id (fun _ ↦ P) (F.prod Q)
 ~~~
 
+Since the December 18 compression this statement is
+`Threshold.joint_of_mixed_char` in `Threshold/JumpJoint`, for any
+finite-dimensional score space.
+
 ~~~lean
 theorem oracle_score_joint (hα : 1 < α) (hα2 : α < 2)
     (s : IIDSample P (powerBetaLaw α)) :

@@ -3,7 +3,6 @@ module
 public import Asymptotics.Endpoint.GPDJoint
 import all Asymptotics.Endpoint.GPDJoint
 public import Asymptotics.Endpoint.RareWindowMixed
-import all Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Endpoint.PowerBeta
 import Asymptotics.Reparam.Delta
 
@@ -140,81 +139,6 @@ theorem cut_crossing_as_mark_sum (hα : 1 < α) (s : IIDSample P (powerBetaLaw �
   exact cappedInverse_crossing A y hH hC
 
 
-@[expose] noncomputable def distanceChar (α u : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
-  Complex.exp ((↑((Real.sqrt (n:ℝ))⁻¹ * ⟪distanceScore α x,u⟫) : ℂ)*Complex.I)
-
-/-- Rare edge score mass vanishes at the ordinary normalization. -/
-theorem distance_rare_score_char (hα : 1 < α) (M : ℕ) (hM : 0 < M) (u : ℝ) :
-    let ν := distanceLaw α
-    let g := distanceChar α u
-    Tendsto (fun (n : ℕ) ↦ (n:ℝ) * (∫ x in Iic ((M:ℝ)/endpointScale α n),
-      ‖g n x-∫ y,g n y ∂ν‖ ∂ν)) atTop (𝓝 0) := by
-  let ν := distanceLaw α
-  let := distanceLaw_probability (show 0 < α by linarith)
-  let r := endpointScale α
-  let b (n : ℕ) := (M:ℝ)/r n
-  let g := Threshold.scoreChar u (distanceScore α)
-  let a (n : ℕ) := ∫ y,g n y ∂ν
-  have hmass : Tendsto (fun (n : ℕ) ↦ (n:ℝ)*ν.real (Iic (b n))) atTop (𝓝 ((M:ℝ)^α)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [(endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
-      (eventually_gt_atTop (M:ℝ)),eventually_gt_atTop (0:ℕ)] with n hn hn0
-    have hr : 0 < r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn0) _
-    have hb : 0 < b n := div_pos (Nat.cast_pos.mpr hM) hr
-    have hb1 : b n ≤ 1 := (div_le_one₀ hr).mpr hn.le
-    change (M:ℝ)^α = (n:ℝ)*ν.real (Iic (b n))
-    rw [← cdf_eq_real,distance_cdf hα hb hb1]
-    unfold b
-    rw [Real.div_rpow (Nat.cast_nonneg _) hr.le]
-    unfold r endpointScale
-    rw [← Real.rpow_mul (Nat.cast_nonneg _),
-      inv_mul_cancel₀ (show α ≠ 0 by linarith),Real.rpow_one]
-    field_simp [Nat.cast_ne_zero.mpr hn0.ne']
-  have hrare : ∀ᵐ d ∂ν, ∀ᶠ n in atTop, b n < d := by
-    have hd : ∀ᵐ d ∂ν, 0 < d := by
-      change ∀ᵐ d ∂distanceLaw α, 0 < d
-      rw [distanceLaw,ae_map_iff (by fun_prop) measurableSet_Ioi]
-      exact ae_of_all _ fun x ↦ Real.exp_pos _
-    have hb : Tendsto b atTop (𝓝 0) := by
-      have hh := (endpointScale_tendsto_atTop (show 0 < α by linarith)).inv_tendsto_atTop
-      change Tendsto (fun n ↦ (r n)⁻¹) atTop (𝓝 0) at hh
-      simpa only [b,div_eq_mul_inv,mul_zero] using hh.const_mul (M:ℝ)
-    filter_upwards [hd] with d hd'
-    exact hb.eventually (Iio_mem_nhds hd')
-  have hrarechar := Threshold.scoreChar_rare_tendsto u (distanceScore_measurable α)
-    (distanceScore_memLp (show 0 < α by linarith)) hrare hmass
-  have hmean := Threshold.scoreChar_mean_tendsto (ν:=ν) u (distanceScore_measurable α)
-  have hnmean := (hmean.sub (tendsto_const_nhds (x:=(1:ℂ)))).norm
-  rw [sub_self,norm_zero] at hnmean
-  have hlim := hrarechar.add (hmass.mul hnmean)
-  rw [mul_zero,add_zero] at hlim
-  change Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(∫ x in Iic (b n),‖g n x-a n‖ ∂ν)) atTop (𝓝 0)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-  · intro n
-    positivity
-  · intro n
-    have gi := Threshold.scoreChar_integrable (ν:=ν) u (distanceScore_measurable α) n
-    have hi : (∫ x in Iic (b n),‖g n x-a n‖ ∂ν) ≤
-        (∫ x in Iic (b n),‖g n x-1‖ ∂ν)+ν.real (Iic (b n))*‖a n-1‖ := by
-      calc
-        _ ≤ ∫ x in Iic (b n), (‖g n x-1‖+‖a n-1‖) ∂ν := by
-          apply integral_mono
-          · exact (gi.sub (integrable_const (a n))).norm.integrableOn
-          · exact ((gi.sub (integrable_const 1)).norm.add (integrable_const _)).integrableOn
-          · intro x
-            change ‖g n x-a n‖ ≤ ‖g n x-1‖+‖a n-1‖
-            rw [show g n x-a n=(g n x-1)-(a n-1) by ring]
-            exact norm_sub_le _ _
-        _ = _ := by
-          have hI : Integrable (fun x ↦ ‖g n x-1‖) (ν.restrict (Iic (b n))) :=
-            (gi.sub (integrable_const 1)).norm.integrableOn
-          rw [integral_add hI (integrable_const ‖a n-1‖),integral_const,smul_eq_mul,measureReal_def,Measure.restrict_apply_univ]
-          rfl
-    calc
-      _ ≤ (n:ℝ)*((∫ x in Iic (b n),‖g n x-1‖ ∂ν)+ν.real (Iic (b n))*‖a n-1‖) :=
-        mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _)
-      _ = _ := by ring
-
 /-- The finite-window mixed characteristic limit. The finite-sample
 factorization error is controlled by rare score mass, not by treating
 the threshold event as an extreme-rank event. -/
@@ -225,14 +149,7 @@ theorem fixed_window_mixed_limit (hα : 1 < α) (s : IIDSample P (powerBetaLaw �
     Tendsto (fun n ↦ ∫ ω in sampleCutCrossing s n M v t,
       Complex.exp ((↑⟪normalizedScore (distanceSample s) (distanceScore α) n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 (((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u)) := by
-  let ν := distanceLaw α
   let := distanceLaw_probability (show 0 < α by linarith)
-  let Q := gaussianReal 0 ((α^2)⁻¹ : ℝ).toNNReal
-  let S := distanceSample s
-  let score := distanceScore α
-  let g := Threshold.scoreChar u score
-  let a (n : ℕ) := ∫ x,g n x ∂ν
-  let B (n : ℕ) := Iic ((M:ℝ)/endpointScale α n)
   let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
   have hH : 0 < H := div_pos ht (sub_pos.mpr hα)
   obtain ⟨C,hC⟩ := exists_nat_gt H
@@ -240,56 +157,36 @@ theorem fixed_window_mixed_limit (hα : 1 < α) (s : IIDSample P (powerBetaLaw �
     (endpointScale α n*d)
   have hw (n : ℕ) : Measurable (w n) :=
     ((measurable_cappedInverse C v).indicator measurableSet_Ioc).comp (by fun_prop)
-  have hg (n : ℕ) : Measurable (g n) := Threshold.scoreChar_measurable u (distanceScore_measurable α) n
-  have hg1 (n : ℕ) (x : ℝ) : ‖g n x‖ ≤ 1 := (Threshold.scoreChar_norm u score n x).le
-  have hrare := distance_rare_score_char hα M hM u
-  have hclt := (distanceScore_limit (show 0 < α by linarith) s).tendsto_charFun u
-  rw [Measure.map_id] at hclt
-  have hpow : Tendsto (fun n ↦ (a n)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hclt.congr fun n ↦ ?_
-    rw [charFun_apply,integral_map ((distanceScore_limit (show 0 < α by linarith) s).forall_aemeasurable n)
-      (by fun_prop)]
-    exact (Threshold.scoreChar_unrestricted S u (distanceScore_measurable α) n).symm
+  let r := endpointScale α
+  let b (n : ℕ) := (M:ℝ)/r n
+  have hmass : Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(distanceLaw α).real (Iic (b n)))
+      atTop (𝓝 ((M:ℝ)^α)) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [(endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
+      (eventually_gt_atTop (M:ℝ)),eventually_gt_atTop (0:ℕ)] with n hn hn0
+    have hr : 0 < r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn0) _
+    have hb : 0 < b n := div_pos (Nat.cast_pos.mpr hM) hr
+    have hb1 : b n ≤ 1 := (div_le_one₀ hr).mpr hn.le
+    change (M:ℝ)^α = (n:ℝ)*(distanceLaw α).real (Iic (b n))
+    rw [← cdf_eq_real,distance_cdf hα hb hb1]
+    unfold b
+    rw [Real.div_rpow (Nat.cast_nonneg _) hr.le]
+    unfold r endpointScale
+    rw [← Real.rpow_mul (Nat.cast_nonneg _),
+      inv_mul_cancel₀ (show α ≠ 0 by linarith),Real.rpow_one]
+    field_simp [Nat.cast_ne_zero.mpr hn0.ne']
+  have hzero : ∀ᶠ n in atTop, ∀ d ∉ Iic (b n), w n d = 0 := by
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn d hd
+    have hr : 0 < r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
+    refine indicator_of_notMem (fun h ↦ hd ((le_div_iff₀ hr).mpr ?_)) _
+    have hh : r n*d ≤ M := h.2
+    linarith
+  have hE (n : ℕ) := cut_crossing_as_mark_sum hα s n M v t hH hC
   have hev := fixed_window_crossing_limit hα s M v t ht
-  have hprob : Tendsto (fun n ↦ (P.real (sampleCutCrossing s n M v t):ℂ)) atTop
-      (𝓝 ((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp hev
-  have hmain := hprob.mul hpow
-  let z := ((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u
-  have hdiff := (hmain.sub (tendsto_const_nhds (x:=z))).norm
-  rw [sub_self,norm_zero] at hdiff
-  have hsum := hrare.add hdiff
-  rw [zero_add] at hsum
-  apply (tendsto_iff_norm_sub_tendsto_zero).2
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
-    (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  have hr : 0 < endpointScale α n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
-  have hzero (d : ℝ) (hd : d ∉ B n) : w n d=0 := by
-    unfold w
-    apply indicator_of_notMem
-    intro h
-    have hh : endpointScale α n*d ≤ M := h.2
-    apply hd
-    exact (le_div_iff₀ hr).mpr (by linarith)
-  have hb := rare_window_mixed_bound S (w n) (g n) (hw n) (hg n) (hg1 n)
-    (B n) measurableSet_Iic hzero n H
-  have hE : sampleCutCrossing s n M v t =
-      {ω | H < ∑ i ∈ Finset.range n,w n (S.obs i ω)} :=
-    cut_crossing_as_mark_sum hα s n M v t hH hC
-  rw [← hE] at hb
-  have hprod (ω : Ω) : (∏ i ∈ Finset.range n,g n (S.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore S score n ω,u⟫ : ℂ)*Complex.I) := by
-    rw [← Fin.prod_univ_eq_prod_range]
-    exact Threshold.scoreChar_prod S u score n ω
-  simp_rw [hprod] at hb
-  let y := ∫ ω in sampleCutCrossing s n M v t,
-      Complex.exp ((↑⟪normalizedScore S score n ω,u⟫ : ℂ)*Complex.I) ∂P
-  let x := (P.real (sampleCutCrossing s n M v t):ℂ)*(a n)^n
-  change ‖y-z‖ ≤ _
-  calc
-    _ ≤ ‖y-x‖+‖x-z‖ := by rw [show y-z=(y-x)+(x-z) by ring]; exact norm_add_le _ _
-    _ ≤ _ := add_le_add hb le_rfl
+  simp_rw [hE] at hev ⊢
+  exact score_window_mixed (distanceSample s) (distanceScore_measurable α)
+    (distanceScore_memLp (show 0 < α by linarith)) (distanceScore_limit (show 0 < α by linarith) s)
+    (fun _ ↦ measurableSet_Iic) hmass hw hzero (fun _ ↦ H) hev u
 
 
 /-- The finite-window positive-threshold event implies the full
@@ -499,91 +396,6 @@ theorem oracle_mixed_char_limit (hα : 1 < α) (hα2 : α < 2)
     _ < η := by dsimp [δ] at *; linarith
 
 
-/-- Product convergence from mixed tails, including zero-mass limit tails. -/
-theorem joint_of_mixed_char_any_tail {X : ℕ → Ω → ℝ} {Y : ℕ → Ω → ℝ}
-    (hX : ∀ n, AEMeasurable (X n) P) (hY : ∀ n, AEMeasurable (Y n) P)
-    {F : Measure ℝ} [IsProbabilityMeasure F] {Q : Measure ℝ} [IsProbabilityMeasure Q]
-    (hmix : ∀ (t : ℝ) (u : ℝ), Tendsto
-      (fun n ↦ ∫ ω in (X n ⁻¹' Ioi t),
-        Complex.exp ((↑⟪Y n ω,u⟫ : ℂ)*Complex.I) ∂P)
-      atTop (𝓝 ((F.real (Ioi t) : ℂ)*charFun Q u))) :
-    TendstoInDistribution (fun n ω ↦ (X n ω,Y n ω)) atTop id (fun _ ↦ P) (F.prod Q) := by
-  have hrect (t : ℝ) (B : Set ℝ) (hB : MeasurableSet B) (hnull : Q (frontier B)=0) :
-      Tendsto (fun n ↦ P.real ((X n ⁻¹' Ioi t) ∩ (Y n ⁻¹' B)))
-        atTop (𝓝 (F.real (Ioi t)*Q.real B)) := by
-    by_cases hp : 0 < F.real (Ioi t)
-    · exact Threshold.mixed_char_rectangle hX hY t _ hp (hmix t) B hB hnull
-    · have hz : F.real (Ioi t)=0 := le_antisymm (le_of_not_gt hp) measureReal_nonneg
-      have ht := Complex.continuous_re.continuousAt.tendsto.comp (hmix t 0)
-      rw [hz,Complex.ofReal_zero,zero_mul] at ht
-      have htail : Tendsto (fun n ↦ P.real (X n ⁻¹' Ioi t)) atTop (𝓝 0) := by
-        refine ht.congr ?_
-        intro n
-        simp only [Function.comp_apply,inner_zero_right,Complex.ofReal_zero,zero_mul,
-          Complex.exp_zero,setIntegral_const,Complex.real_smul,mul_one,
-          Complex.ofReal_re,Complex.zero_re]
-      rw [hz,zero_mul]
-      apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htail
-      · exact fun _ ↦ measureReal_nonneg
-      · exact fun _ ↦ measureReal_mono inter_subset_left
-  let S := {s : Set ℝ | ∃ a b : ℝ, a < b ∧ Ioc a b = s}
-  let T := {s : Set ℝ | MeasurableSet s ∧ Q (frontier s) = 0}
-  have hS : IsPiSystem S := isPiSystem_Ioc (id : ℝ → ℝ) id
-  have hT : IsPiSystem T := by
-    intro a ha b hb _
-    refine ⟨ha.1.inter hb.1, measure_mono_null (frontier_inter_subset a b) ?_⟩
-    exact measure_union_null (measure_mono_null inter_subset_left ha.2)
-      (measure_mono_null inter_subset_right hb.2)
-  have hXY n := (hX n).prodMk (hY n)
-  refine ⟨hXY, measurable_id.aemeasurable, ?_⟩
-  let μ (n : ℕ) : ProbabilityMeasure (ℝ × ℝ) :=
-    ⟨P.map (fun ω ↦ (X n ω,Y n ω)), inferInstance⟩
-  let q : ProbabilityMeasure (ℝ × ℝ) := ⟨F.prod Q, inferInstance⟩
-  have hq : (⟨(F.prod Q).map id, inferInstance⟩ : ProbabilityMeasure (ℝ × ℝ)) = q :=
-    Subtype.ext Measure.map_id
-  rw [hq]
-  change Tendsto μ atTop (𝓝 q)
-  apply (hS.prod hT).tendsto_probabilityMeasure_of_tendsto_of_mem
-  · rintro _ ⟨_, ⟨a,b,_,rfl⟩, _, ⟨hB,_⟩, rfl⟩
-    exact measurableSet_Ioc.prod hB
-  · intro U hU x hx
-    obtain ⟨v,hv,w,hw,hsub⟩ := mem_nhds_prod_iff.mp (hU.mem_nhds hx)
-    obtain ⟨⟨a,b⟩,hab,hvsub⟩ := (nhds_basis_Ioo x.1).mem_iff.mp hv
-    obtain ⟨d,hxd,hdb⟩ := exists_between hab.2
-    obtain ⟨r,hr,hrsub⟩ := Metric.mem_nhds_iff.mp hw
-    obtain ⟨r',hr',hnull⟩ := exists_null_frontier_thickening Q {x.2} hr
-    rw [Metric.thickening_singleton] at hnull
-    refine ⟨Ioc a d ×ˢ Metric.ball x.2 r',
-      ⟨_, ⟨a,d,hab.1.trans hxd,rfl⟩, _, ⟨Metric.isOpen_ball.measurableSet,hnull⟩,rfl⟩,
-      mem_nhds_prod_iff.mpr ⟨_,mem_of_superset (Ioo_mem_nhds hab.1 hxd) Ioo_subset_Ioc_self,
-        _,Metric.ball_mem_nhds _ hr'.1,subset_rfl⟩, ?_⟩
-    have hleft : Ioc a d ⊆ v := fun y hy ↦ hvsub ⟨hy.1,hy.2.trans_lt hdb⟩
-    exact (prod_mono hleft ((Metric.ball_subset_ball hr'.2.le).trans hrsub)).trans hsub
-  · rintro _ ⟨_, ⟨a,b,hab,rfl⟩, B, ⟨hB,hnull⟩, rfl⟩
-    have hh (t : ℝ) : Tendsto (fun n ↦ (μ n : Measure (ℝ × ℝ)).real (Ioi t ×ˢ B))
-        atTop (𝓝 (F.real (Ioi t) * Q.real B)) := by
-      refine (hrect t B hB hnull).congr fun n ↦ ?_
-      exact (congrArg ENNReal.toReal (Measure.map_apply_of_aemeasurable (hXY n)
-          (measurableSet_Ioi.prod hB))).symm
-    have he (M : Measure (ℝ × ℝ)) [IsProbabilityMeasure M] :
-        M.real (Ioc a b ×ˢ B) = M.real (Ioi a ×ˢ B) - M.real (Ioi b ×ˢ B) := by
-      rw [← Ioi_sdiff_Ioi]
-      have hset : (Ioi a \ Ioi b) ×ˢ B = (Ioi a ×ˢ B) \ (Ioi b ×ˢ B) := by
-        rw [prod_sdiff_prod, sdiff_self, prod_empty, empty_union]
-      rw [hset, measureReal_sdiff (prod_mono_left (Ioi_subset_Ioi hab.le))
-        (measurableSet_Ioi.prod hB)]
-    have htarget : (F.prod Q).real (Ioc a b ×ˢ B) =
-        F.real (Ioi a)*Q.real B-F.real (Ioi b)*Q.real B := by
-      rw [he, measureReal_prod_prod, measureReal_prod_prod]
-    have ht : Tendsto (fun n ↦ (μ n : Measure (ℝ × ℝ)).real (Ioc a b ×ˢ B))
-        atTop (𝓝 ((q : Measure (ℝ × ℝ)).real (Ioc a b ×ˢ B))) := by
-      change Tendsto _ _ (𝓝 ((F.prod Q).real (Ioc a b ×ˢ B)))
-      rw [htarget]
-      exact ((hh a).sub (hh b)).congr fun n ↦ (he (μ n)).symm
-    have hc := tendsto_real_toNNReal ht
-    simpa only [ProbabilityMeasure.toNNReal_measureReal_eq_coeFn] using hc
-
-
 /-- Endpoint root and centered log-distance score have a product limit. -/
 theorem oracle_score_joint (hα : 1 < α) (hα2 : α < 2)
     (s : IIDSample P (powerBetaLaw α)) :
@@ -601,7 +413,7 @@ theorem oracle_score_joint (hα : 1 < α) (hα2 : α < 2)
   let Q := gaussianReal 0 ((α^2)⁻¹ : ℝ).toNNReal
   let : IsProbabilityMeasure F :=
     (Measure.isProbabilityMeasure_map_iff (measurable_poissonRoot α).aemeasurable).mpr inferInstance
-  apply joint_of_mixed_char_any_tail
+  apply Threshold.joint_of_mixed_char
     (fun n ↦ (((endpointOracle s).measurable_estimate n).sub_const 1).aemeasurable.const_mul _)
     (distanceScore_limit (show 0 < α by linarith) s).forall_aemeasurable
   intro v u

@@ -6,7 +6,6 @@ import all Asymptotics.Families.GPDHeldScaleProfile
 import all Asymptotics.Families.GPDHeldPositive
 import all Asymptotics.Threshold.JumpReduction
 import all Asymptotics.Threshold.Exponential
-import all Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Threshold.JumpScale
 import all Asymptotics.Families.LomaxRegular
 import all Asymptotics.Families.GPDHeldNonnegativeJoint

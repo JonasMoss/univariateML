@@ -3,8 +3,6 @@ module
 public import Asymptotics.Endpoint.GEVCriticalGlobal
 import all Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Edge.General
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
-import Mathlib.Probability.Independence.CharacteristicFunction
 
 set_option linter.style.header false
 public section
@@ -90,136 +88,6 @@ theorem critical_cross_integrable {a : ℝ} (ha : 0<a) (v : Nuisance) :
     simp [Function.comp_apply,real_inner_smul_right,real_inner_comm,abs_mul, f, L]
 
 
-/-- Product limit for a scalar critical score and a correlated two-dimensional
-ordinary score. Factorize only across the rates, not within the nuisance block. -/
-theorem critical_mixed_rows {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (s : IIDSample P ν) {f : ℝ → ℝ} {G : ℝ → Nuisance}
-    (hf : Measurable f) (hG : Measurable G)
-    (hfi : Integrable f ν) (hGi : Integrable G ν)
-    (hcross : ∀ v : Nuisance, Integrable (fun d ↦ |f d| * |⟪G d,v⟫|) ν)
-    (u : ℕ → ℝ)
-    (hu : Tendsto (fun n : ℕ ↦ (n:ℝ)*(|u n| * |(Real.sqrt (n:ℝ))⁻¹|)) atTop (𝓝 0))
-    {Q : Measure ℝ} [IsProbabilityMeasure Q] {R : Measure Nuisance} [IsProbabilityMeasure R]
-    (hF : TendstoInDistribution (Triang.rowSum s f u) atTop id (fun _ ↦ P) Q)
-    (hN : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) R) :
-    TendstoInDistribution (fun n ω ↦ (Triang.rowSum s f u n ω,normalizedScore s G n ω))
-      atTop id (fun _ ↦ P) (Q.prod R) := by
-  let pack : ℝ × Nuisance → Triang.E3 := fun x ↦ Triang.triplePack (x.1,x.2 0,x.2 1)
-  let unpack : Triang.E3 → ℝ × Nuisance := fun x ↦ (x 0,WithLp.toLp 2 ![x 1,x 2])
-  have hp : Continuous pack := Triang.triplePack_continuous.comp
-    (continuous_fst.prodMk (((EuclideanSpace.proj 0).continuous.comp continuous_snd).prodMk
-      ((EuclideanSpace.proj 1).continuous.comp continuous_snd)))
-  have hU : Continuous unpack := by
-    apply (EuclideanSpace.proj 0).continuous.prodMk
-    apply (EuclideanSpace.equiv (𝕜:=ℝ) (ι:=Fin 2)).symm.continuous.comp
-    apply continuous_pi
-    intro i
-    fin_cases i <;> simp <;> exact (EuclideanSpace.proj _).continuous
-  have hpu (x : ℝ × Nuisance) : unpack (pack x) = x := by
-    apply Prod.ext
-    · rfl
-    · ext i
-      fin_cases i <;> rfl
-  let J n ω := (Triang.rowSum s f u n ω,normalizedScore s G n ω)
-  have hm n : AEMeasurable (J n) P :=
-    (hF.forall_aemeasurable n).prodMk (hN.forall_aemeasurable n)
-  have hpack : TendstoInDistribution (fun n ω ↦ pack (J n ω)) atTop pack
-      (fun _ ↦ P) (Q.prod R) := by
-    apply TendstoInDistribution.of_tendsto_charFun
-      (fun n ↦ hp.measurable.comp_aemeasurable (hm n)) hp.measurable.aemeasurable
-    intro t
-    let w : Nuisance := WithLp.toLp 2 ![t 1,t 2]
-    let g : ℝ → ℝ := fun d ↦ ⟪G d,w⟫
-    let v (n : ℕ) := (Real.sqrt (n:ℝ))⁻¹
-    have hg : Measurable g := continuous_inner.measurable.comp (hG.prodMk measurable_const)
-    have hgi : Integrable g ν := hGi.inner_const w
-    have hinner (x : ℝ × Nuisance) : ⟪pack x,t⟫ = t 0*x.1+⟪x.2,w⟫ := by
-      unfold pack
-      rw [Triang.inner_triplePack]
-      simp [w,PiLp.inner_apply,Fin.sum_univ_two,RCLike.inner_apply]
-      ring
-    have htarget : charFun ((Q.prod R).map pack) t = charFun Q (t 0)*charFun R w := by
-      rw [charFun_apply,integral_map hp.measurable.aemeasurable (by fun_prop)]
-      have he : (fun x : ℝ × Nuisance ↦ Complex.exp ((↑⟪pack x,t⟫:ℂ)*Complex.I)) =
-          fun x ↦ Triang.phase (t 0*x.1)*Triang.phase ⟪x.2,w⟫ := by
-        funext x
-        rw [hinner,← Triang.phase_add]
-        unfold Triang.phase
-        rw [mul_comm]
-      rw [he,integral_prod_mul (fun x : ℝ ↦ Triang.phase (t 0*x)) (fun z : Nuisance ↦ Triang.phase ⟪z,w⟫)]
-      rw [charFun_apply_real,charFun_apply]
-      congr 1 <;> apply integral_congr_ae <;> exact ae_of_all _ fun x ↦ by
-        unfold Triang.phase
-        push_cast
-        ring_nf
-    rw [htarget]
-    let A n := ∫ d,Triang.phase ((t 0*u n)*f d) ∂ν
-    let B n := ∫ d,Triang.phase (v n*g d) ∂ν
-    let D n := ∫ d,Triang.phase ((t 0*u n)*f d+v n*g d) ∂ν
-    have hF' := hF.tendsto_charFun (t 0)
-    rw [Measure.map_id] at hF'
-    simp_rw [Triang.rowSum_char s hf u] at hF'
-    have hN' := hN.tendsto_charFun w
-    rw [Measure.map_id] at hN'
-    have hnchar (n : ℕ) : charFun (P.map (normalizedScore s G n)) w = B n^n := by
-      rw [charFun_apply,integral_map (hN.forall_aemeasurable n) (by fun_prop)]
-      rw [← Triang.iid_phase_power s (hg.const_mul (v n)) n]
-      apply integral_congr_ae
-      exact ae_of_all _ fun ω ↦ by
-        unfold normalizedScore Triang.phase g v
-        dsimp only
-        rw [real_inner_smul_left, sum_inner, ← Finset.mul_sum]
-        push_cast
-        ring_nf
-    simp_rw [hnchar] at hN'
-    have hjchar (n : ℕ) : charFun (P.map (fun ω ↦ pack (J n ω))) t = D n^n := by
-      rw [charFun_apply,integral_map (show AEMeasurable (fun ω ↦ pack (J n ω)) P from hp.measurable.comp_aemeasurable (hm n)) (by fun_prop)]
-      unfold D
-      have hpw := Triang.iid_phase_power s (k:=fun d ↦ (t 0*u n)*f d+v n*g d)
-        ((hf.const_mul (t 0*u n)).add (hg.const_mul (v n))) n
-      rw [← hpw]
-      apply integral_congr_ae
-      exact ae_of_all _ fun ω ↦ by
-        dsimp only
-        rw [hinner]
-        unfold J Triang.rowSum normalizedScore Triang.phase g v
-        rw [real_inner_smul_left,sum_inner,Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum]
-        push_cast
-        ring_nf
-    have hProd : Tendsto (fun n ↦ A n^n*B n^n) atTop (𝓝 (charFun Q (t 0)*charFun R w)) := hF'.mul hN'
-    have he : Tendsto (fun n ↦ ‖D n^n-A n^n*B n^n‖) atTop (𝓝 0) := by
-      let C := (∫ d,|f d| * |g d| ∂ν)+(∫ d,|f d| ∂ν)*(∫ d,|g d| ∂ν)
-      have hlim := hu.const_mul (|t 0| * C)
-      rw [mul_zero] at hlim
-      apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ norm_nonneg _)
-      intro n
-      have ha : ‖A n‖≤1 := Triang.phase_mean_norm_le (hf.const_mul _)
-      have hb : ‖B n‖≤1 := Triang.phase_mean_norm_le (hg.const_mul _)
-      have hd : ‖D n‖≤1 := Triang.phase_mean_norm_le ((hf.const_mul _).add (hg.const_mul _))
-      have hab : ‖A n*B n‖≤1 := by
-        rw [norm_mul]
-        nlinarith only [mul_le_mul ha hb (norm_nonneg _) zero_le_one]
-      have hh := Triang.phase_cov_bound hf hg hfi hgi (hcross w) (t 0*u n) (v n)
-      change ‖D n-A n*B n‖≤_ at hh
-      have hpow := Triang.pow_close (D n) (A n*B n) hd hab n
-      rw [mul_pow] at hpow
-      refine hpow.trans ((mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg n)).trans_eq ?_)
-      simp only [abs_mul]
-      change _ = |t 0| * C * ((n:ℝ)*(|u n| * |v n|))
-      ring
-    have he' : Tendsto (fun n ↦ D n^n-A n^n*B n^n) atTop (𝓝 0) := by
-      apply (tendsto_iff_norm_sub_tendsto_zero).mpr
-      simpa only [sub_zero] using he
-    have hh := he'.add hProd
-    simp only [zero_add] at hh
-    refine hh.congr fun n ↦ ?_
-    change _ = charFun (P.map (fun ω ↦ pack (J n ω))) t
-    rw [hjchar]
-    ring
-  exact (hpack.continuous_comp hU).congr
-    (fun n ↦ ae_of_all _ fun ω ↦ hpu (J n ω)) (ae_of_all _ hpu)
-
-
 theorem critical_inverse_score_joint {a : ℝ} (ha : 0<a)
     (s : IIDSample P (distanceLaw a 2)) :
     TendstoInDistribution (fun n ω ↦
@@ -297,7 +165,7 @@ theorem critical_inverse_score_joint {a : ℝ} (ha : 0<a)
       (multivariateGaussian 0 (information a 2)⁻¹) :=
     (nuisance_score_clt ha (by norm_num : (1:ℝ)<2) s).congr
       (fun n ↦ ae_of_all _ fun ω ↦ (hnrow n ω).symm) (ae_of_all _ fun _ ↦ rfl)
-  have hj := critical_mixed_rows s hf hG hfi hGi (critical_cross_integrable ha) u hu hF hN
+  have hj := Edge.Joint.rowSum_score s hf hG hfi hGi (critical_cross_integrable ha) u hu hF hN
   exact hj.congr (fun n ↦ ae_of_all _ fun ω ↦ Prod.ext (hrow n ω) (hnrow n ω))
     (ae_of_all _ fun _ ↦ rfl)
 
