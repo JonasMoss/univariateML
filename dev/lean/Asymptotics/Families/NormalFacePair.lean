@@ -76,19 +76,12 @@ local notation "N" => gaussianReal 0 1
 
 private theorem score_probability (s : IIDSample P N) (e h : Bool) :
     Tendsto (fun n => P (normalizedScore s score n ⁻¹' quadrant e h)) atTop (𝓝 (1 / 4)) := by
-  have hf : law.map id (frontier (quadrant e h)) = 0 := by
-    rw [Measure.map_id]
-    refine measure_mono_null (frontier_inter_subset _ _) (measure_union_null ?_ ?_)
-    · exact measure_mono_null inter_subset_left (null 2 e)
-    · exact measure_mono_null inter_subset_right (null 3 h)
-  have hm : MeasurableSet (quadrant e h) :=
-    ((side_meas e).preimage (by fun_prop)).inter ((side_meas h).preimage (by fun_prop))
-  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' (joint s).tendsto hf
-  change Tendsto (fun n => P.map (normalizedScore s score n) (quadrant e h)) atTop
-    (𝓝 (law.map id (quadrant e h))) at ht
-  rw [Measure.map_id, mass] at ht
-  exact ht.congr' (.of_forall fun n =>
-    Measure.map_apply_of_aemeasurable ((joint s).forall_aemeasurable n) hm)
+  rw [← mass e h]
+  exact Face.ExactSelection.region_probability (A := quadrant e h) (joint s)
+    (((side_meas e).preimage (by fun_prop)).inter ((side_meas h).preimage (by fun_prop)))
+    (measure_mono_null (frontier_inter_subset _ _) (measure_union_null
+      (measure_mono_null inter_subset_left (null 2 e))
+      (measure_mono_null inter_subset_right (null 3 h)))) (by simp)
 
 private theorem side_iff (yes : Bool) {D : Prop} {z : ℝ} (hd : D ↔ z ≤ 0) :
     (D ↔ yes = true) ↔ z ∈ side yes := by

@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Local.OneBound
 public import Asymptotics.Reparam.Delta
+import Asymptotics.Basic.SelectionPriority
 
 set_option linter.style.header false
 
@@ -88,11 +89,8 @@ theorem OneBoundLimit.report {m : EstimatorSequence Ω E} {x v : E}
       simpa only [mem_ofPred_eq, rootNError, heq, sub_zero] using hω
     · exact Or.inr hw
   refine ⟨consistent_of_rootN_limit (hlim.continuous_comp continuous_fst), hlim, ?_⟩
-  refine Face.ExactSelection.tendsto_of_disagree (B := fun n ↦ {ω | depth (r.estimate n ω) = 0})
-    (A := fun n ↦ {ω | ⟪v, m.estimate n ω - x⟫ = 0}) h.2.2.2 ?_
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hG
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ ?_)
-  exact measure_mono fun ω hw hg ↦ hw (he n ω hg).2
+  exact SelectionPriority.transfer hG (A := fun n ↦ {ω | ⟪v, m.estimate n ω - x⟫ = 0})
+    (fun n ω hg ↦ (he n ω hg).2) h.2.2.2
 
 end Asymptotics
 

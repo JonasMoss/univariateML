@@ -3,6 +3,7 @@ module
 public import Asymptotics.Face.Quadratic
 public import Asymptotics.Basic.Gaussian
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Asymptotics.Basic.SelectionPriority
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -322,24 +323,6 @@ namespace ExactSelection
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- Events that disagree with probability tending to zero share their limit. -/
-theorem tendsto_of_disagree {A B : ℕ → Set Ω} {c : ℝ≥0∞}
-    (ha : Tendsto (fun n ↦ P (A n)) atTop (𝓝 c))
-    (he : Tendsto (fun n ↦ P {ω | ¬ (ω ∈ B n ↔ ω ∈ A n)}) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ P (B n)) atTop (𝓝 c) := by
-  let C (n : ℕ) := {ω | ¬ (ω ∈ B n ↔ ω ∈ A n)}
-  have hlow (n : ℕ) : P (A n) - P (C n) ≤ P (B n) := by
-    apply tsub_le_iff_right.mpr
-    refine (measure_mono (t := B n ∪ C n) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn h ↦ hn (h.mpr hw)
-  have hhigh (n : ℕ) : P (B n) ≤ P (A n) + P (C n) := by
-    refine (measure_mono (t := A n ∪ C n) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn h ↦ hn (h.mp hw)
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (by simpa using ENNReal.Tendsto.sub ha he (Or.inr (by simp)))
-    (by simpa using ha.add he)
-    (Eventually.of_forall hlow) (Eventually.of_forall hhigh)
-
 /-- **Exact selection.** The fitted event has the limit mass of the selection
 region `A` if it agrees with `{s n ∈ A}` with probability tending to one and
 the limit law puts no mass on the frontier of `A`. -/
@@ -354,7 +337,9 @@ theorem region_probability {F : Type*} [MeasurableSpace F] [TopologicalSpace F]
     (show ν.map id (frontier A) = 0 by rwa [Measure.map_id])
   change Tendsto (fun n ↦ (P.map (s n)) A) atTop (𝓝 ((ν.map id) A)) at ht
   rw [Measure.map_id] at ht
-  refine tendsto_of_disagree (A := fun n ↦ s n ⁻¹' A) (ht.congr fun n ↦ ?_) he
+  refine SelectionPriority.transfer (G := fun n ↦ {ω | ω ∈ B n ↔ s n ω ∈ A})
+    (A := fun n ↦ s n ⁻¹' A) he
+    (fun n ω hω ↦ hω) (ht.congr fun n ↦ ?_)
   exact Measure.map_apply_of_aemeasurable (hs.forall_aemeasurable n) hA
 
 /-- One bound: the region is the nonpositive half-line of a scalar score.
