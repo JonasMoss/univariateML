@@ -1664,7 +1664,6 @@ public import Asymptotics.Families.RateupAnisotropicPeeling
 public import Asymptotics.Families.RateupArgmax
 public import Asymptotics.Families.RateupArgmaxUnique
 public import Asymptotics.Families.RateupCompactCusp
-public import Asymptotics.Families.RateupCriticalLinearization
 public import Asymptotics.Families.RateupDegenerateProjection
 public import Asymptotics.Families.RateupFiniteVector
 public import Asymptotics.Families.RateupFoldnormProfile

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GedCuspNuisance
 import all Asymptotics.Families.GedCuspNuisance
-public import Asymptotics.Families.RateupCriticalLinearization
+public import Asymptotics.Families.CuspCriticalMle
 import all Asymptotics.Families.CuspCriticalReportedLimit
 
 set_option linter.style.header false
@@ -162,7 +162,7 @@ theorem location_critical_mle_linearization {p : Parameter} (hp : p∈domain) (h
   let J := locationCriticalI p 1
   have hJ : 0<J := by unfold J locationCriticalI; have h : 0<density p p.1 := exp_pos _; positivity
   have htight := (location_critical_rate hp hv sample m hm).2
-  apply RateupCriticalLinearization.critical_mle_linearization_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ measurable_logDensity _) hobs habs hnorm hI
+  refine Cusp.critical_mle_linearization_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ measurable_logDensity _) hobs habs hnorm hI ?_
   intro s t
   have H := location_critical_difference hp hv s t
   have he : (((p.2.1^(-p.2.2))^2+(p.2.1^(-p.2.2))^2)*density p p.1/8)*2*(s-t)^2=2*J*(s-t)^2 := by unfold J locationCriticalI; ring

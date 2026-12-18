@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.SgedFixedSkewCuspNuisance
 import all Asymptotics.Families.SgedFixedSkewCuspNuisance
-public import Asymptotics.Families.RateupCriticalLinearization
+public import Asymptotics.Families.CuspCriticalMle
 import all Asymptotics.Families.CuspCriticalReportedLimit
 
 set_option linter.style.header false
@@ -165,7 +165,7 @@ theorem join_critical_mle_linearization {p : Parameter} (hp : p∈domain) (hv : 
   let J := joinCriticalI p 1
   have hJ : 0<J := by unfold J joinCriticalI; have h : 0<density p p.2.1 := exp_pos _; positivity
   have htight := (join_critical_rate hp hv sample m hm).2
-  apply RateupCriticalLinearization.critical_mle_linearization_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ logDensity_measurable _) hobs habs hnorm hI
+  refine Cusp.critical_mle_linearization_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ logDensity_measurable _) hobs habs hnorm hI ?_
   intro s t
   have H := join_critical_difference hp hv s t
   have he : (((p.2.2.1^(-p.1))^2+(p.2.2.2^(-p.1))^2)*density p p.2.1/8)*2*(s-t)^2=2*J*(s-t)^2 := by unfold J joinCriticalI; ring
