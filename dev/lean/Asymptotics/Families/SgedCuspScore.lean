@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.SgedCuspDerivatives
+public import Asymptotics.Basic.ScoreCovariance
 import all Asymptotics.Families.SgedLocalEnvelope
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
@@ -177,37 +178,22 @@ theorem shell_score_projection_mean {p : V} (hp : p ∈ domain) (v : V) :
 theorem shell_score_variance {p : V} (hp : p ∈ domain) (v : V) :
     Var[fun x ↦ ⟪score x p,v⟫_ℝ; law p] = ⟪op (information p) v,v⟫_ℝ := by
   let := probability (toFull hp)
-  have h := shell_scoreCoord_memLp hp
-  rw [← covariance_self (shell_score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply, Real.inner_apply,← scoreCoord_eq]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left, covariance_mul_const_right, Matrix.mulVec, dotProduct,
-    Finset.mul_sum, information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (shell_score_projection_memLp hp) v
 
 theorem shell_information_posDef {p : V} (hp : p ∈ domain) :
     (information p).PosDef := by
   let := probability (toFull hp)
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply, information, covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪score y p,v⟫_ℝ; law p] by
-    rw [shell_score_variance hp, real_inner_comm, Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (shell_score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections (score_measurable_C1 hp) (shell_score_projection_memLp hp)
+    (shell_score_projection_mean hp) fun v h0 ↦ ?_).posDef
+  have hae : (fun y ↦ ⟪score y p,v⟫_ℝ) =ᵐ[law p] fun _ ↦ ∫ y, ⟪score y p,v⟫_ℝ ∂law p := by
+    rw [shell_score_projection_mean hp v]; exact h0
   have hac : (volume : Measure ℝ) ≪ law p := fun A hA ↦ (law_null_iff p A).mp hA
   have hc : Continuous (fun x ↦ score x p) :=
     (PiLp.continuous_toLp 2 (fun _ : Fin 4 ↦ ℝ)).comp
       (continuous_pi fun i ↦ scoreCoord_continuous_obs_C1 hp i)
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     (hc.inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (score_independent_C1 hp (congrFun he)))
+  exact score_independent_C1 hp (congrFun he)
 
 theorem shell_scoreMoments {p : V} (hp : p ∈ domain) :
     ScoreMoments (law p) (fun x ↦ score x p) (information p) :=

@@ -6,6 +6,7 @@ public import Asymptotics.Local.Gaussian
 public import Asymptotics.Held.CoordinateGeneral
 import Asymptotics.Face.NBinomUnconditional
 public import UnivariateML.Family.Discrete3PIG
+public import Asymptotics.Basic.ScoreCovariance
 import all UnivariateML.Family.Discrete3PIG
 import all Asymptotics.Families.InvGauss
 import Mathlib.Probability.Distributions.Poisson.Basic
@@ -1061,15 +1062,7 @@ noncomputable def information (p : Parameter) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem score_variance {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
     Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem recover_differentiableAt {p : Parameter} (hp : p ∈ domain) :
     DifferentiableAt ℝ recover (firstMasses p) := by
@@ -1137,17 +1130,10 @@ theorem score_projection_constant {p : Parameter} (hp : p ∈ domain)
   simp [ContinuousLinearMap.comp_apply,ContinuousLinearMap.prod_apply,smul_apply,h,hc] at hv
   simpa only [show ((0:ℝ), (0:ℝ)) = (0 : ℝ × ℝ) from rfl,map_zero] using hv.symm
 theorem information_posDef {p : Parameter} (hp : p ∈ domain) : (information p).PosDef := by
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] by
-    rw [score_variance hp v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp hp)
+    (score_mean hp) fun v h0 ↦ ?_).posDef
+  have hae : (fun k ↦ ⟪score k p,v⟫_ℝ) =ᵐ[law p] fun _ ↦ ∫ k, ⟪score k p,v⟫_ℝ ∂law p := by
+    rw [score_mean hp v]; exact h0
   have he := ae_iff_of_countable.mp hae
   have h (k : ℕ) : ⟪score k p,v⟫_ℝ = ∫ x, ⟪score x p,v⟫_ℝ ∂law p := by
     apply he
@@ -1155,7 +1141,7 @@ theorem information_posDef {p : Parameter} (hp : p ∈ domain) : (information p)
     have hh := singleton hp k
     rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
     exact (mass_pos hp k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp h))
+  exact score_projection_constant hp h
 
 theorem scoreMoments {p : Parameter} (hp : p ∈ domain) :
     ScoreMoments (law p) (fun k ↦ score k p) (information p) :=

@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.ParetoClanThresholdScore
+public import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -141,34 +142,19 @@ noncomputable def information (p : V) : Matrix (Fin 5) (Fin 5) ℝ :=
 theorem projection_variance {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1) (v : W) :
     Var[fun y ↦ ⟪score y p,v⟫_ℝ;GB2.law p]=⟪op (information p) v,v⟫_ℝ := by
   let := GB2.law_isProbabilityMeasure hp
-  have h := coordinate_memLp hp hreg
-  rw [← covariance_self (projection_memLp hp hreg v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (projection_memLp hp hreg) v
 
 theorem information_posDef {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1) :
     (information p).PosDef := by
   let := GB2.law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : W := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun y ↦ ⟪score y p,v⟫_ℝ;GB2.law p] by
-    rw [projection_variance hp hreg,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (projection_memLp hp hreg v) hzero
+  refine (ScoreMoments.of_projections (continuous_score p).measurable (projection_memLp hp hreg)
+    (projection_mean hp hreg) fun v h0 ↦ ?_).posDef
+  have hae : (fun y ↦ ⟪score y p,v⟫_ℝ) =ᵐ[GB2.law p] fun _ ↦ ∫ y, ⟪score y p,v⟫_ℝ ∂GB2.law p := by
+    rw [projection_mean hp hreg v]; exact h0
   have hac : (volume : Measure ℝ)≪GB2.law p := GB2LogLaw.law_volume_ac _ _ _ _
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((continuous_score p).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (score_independent hp hreg v ⟨_,congrFun he⟩))
+  exact score_independent hp hreg v ⟨_,congrFun he⟩
 
 theorem scoreMoments {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1) :
     ScoreMoments (GB2.law p) (fun y ↦ score y p) (information p) :=

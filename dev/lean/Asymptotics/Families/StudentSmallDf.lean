@@ -4,6 +4,7 @@ public import Asymptotics.Families.StudentHeld
 import all Asymptotics.Families.StudentHeavy
 import all Asymptotics.Face.StudentTUnconditional
 public import Asymptotics.Families.StudentHeavyConsistency
+public import Asymptotics.Basic.ScoreCovariance
 import all Asymptotics.Families.StudentRegular
 import all Asymptotics.Families.StudentCommon
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -490,37 +491,22 @@ theorem scoreCoord_mean {p : V} (hp : p ∈ posDomain) (i : Fin 3) :
 theorem score_variance {p : V} (hp : p ∈ posDomain) (v : V) :
     Var[fun x ↦ ⟪gradient x p,v⟫_ℝ; law p] = ⟪op (information p) v,v⟫_ℝ := by
   let := law_isProbabilityMeasure hp.le
-  have h := scoreCoord_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply, Real.inner_apply,gradient]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left, covariance_mul_const_right, Matrix.mulVec, dotProduct,
-    Finset.mul_sum, information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem information_posDef {p : V} (hp : p ∈ posDomain) :
     (information p).PosDef := by
   let := law_isProbabilityMeasure hp.le
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply, information, covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪gradient y p,v⟫_ℝ; law p] by
-    rw [score_variance hp, real_inner_comm, Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections (gradient_measurable hp) (score_projection_memLp hp)
+    (score_projection_mean hp) fun v h0 ↦ ?_).posDef
+  have hae : (fun y ↦ ⟪gradient y p,v⟫_ℝ) =ᵐ[law p] fun _ ↦ ∫ y, ⟪gradient y p,v⟫_ℝ ∂law p := by
+    rw [score_projection_mean hp v]; exact h0
   have hac : (volume : Measure ℝ) ≪ law p := fun A hA ↦ (law_null_iff p A).mp hA
   have hc : Continuous (fun x ↦ gradient x p) :=
     (PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp
       (continuous_pi fun i ↦ scoreCoord_continuous p hp i)
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     (hc.inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (gradient_independent hp (congrFun he)))
+  exact gradient_independent hp (congrFun he)
 
 theorem scoreMoments {p : V} (hp : p ∈ posDomain) :
     ScoreMoments (law p) (fun x ↦ gradient x p) (information p) :=

@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.TukeyLambdaLocal
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 set_option linter.style.header false
@@ -176,17 +177,7 @@ theorem scoreCoord_mean {p : V} (hp : p ∈ domain) (i : Fin 3) :
 theorem score_variance {p : V} (hp : p ∈ domain) (v : V) :
     Var[fun x ↦ ⟪gradient x p,v⟫_ℝ; law p] = ⟪op (information p) v,v⟫_ℝ := by
   let := probability hp
-  have h := scoreCoord_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply, Real.inner_apply]
-  change covariance (fun x ↦ ∑ i : Fin 3, scoreCoord x p i*v i)
-    (fun x ↦ ∑ j : Fin 3, scoreCoord x p j*v j) (law p) = _
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left, covariance_mul_const_right, Matrix.mulVec, dotProduct,
-    Finset.mul_sum, information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 
 end Asymptotics.TukeyLambdaRegular

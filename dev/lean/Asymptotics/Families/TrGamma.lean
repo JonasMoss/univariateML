@@ -5,6 +5,7 @@ public import Asymptotics.Special.Binet
 public import Asymptotics.Confine.Basic
 public import UnivariateML.Family.TransformedGamma
 public import UnivariateML.Family.GBTTrGamma
+public import Asymptotics.Basic.ScoreCovariance
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -444,30 +445,15 @@ def information (p : Parameter) : Matrix (Fin 3) (Fin 3) ℝ :=
 theorem score_variance {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
     Var[fun y ↦ ⟪score y p, v⟫_ℝ; law p] = ⟪op (information p) v, v⟫_ℝ := by
   let := law_isProbabilityMeasure hp
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply, Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left, covariance_mul_const_right, Matrix.mulVec, dotProduct,
-    Finset.mul_sum, information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem information_posDef {p : Parameter} (hp : p ∈ domain) :
     (information p).PosDef := by
   let := law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply, information, covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪score y p, v⟫_ℝ; law p] by
-    rw [score_variance hp, real_inner_comm, Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections (continuous_score p).measurable (score_projection_memLp hp)
+    (score_mean hp) fun v h0 ↦ ?_).posDef
+  have hae : (fun y ↦ ⟪score y p, v⟫_ℝ) =ᵐ[law p] fun _ ↦ ∫ y, ⟪score y p, v⟫_ℝ ∂law p := by
+    rw [score_mean hp v]; exact h0
   have hac : (volume : Measure ℝ) ≪ law p := by
     unfold law GenGamma.law
     apply withDensity_absolutelyContinuous'
@@ -477,7 +463,7 @@ theorem information_posDef {p : Parameter} (hp : p ∈ domain) :
     ((continuous_score p).inner continuous_const) continuous_const
   have hc (y : ℝ) : ∑ i, score y p i * v i = ∫ y, ⟪score y p, v⟫_ℝ ∂law p := by
     simpa [PiLp.inner_apply, Real.inner_apply, mul_comm] using congrFun he y
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp v hc))
+  exact score_projection_constant hp v hc
 
 theorem scoreMoments {p : Parameter} (hp : p ∈ domain) :
     ScoreMoments (law p) (fun y ↦ score y p) (information p) :=
