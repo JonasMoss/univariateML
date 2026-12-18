@@ -424,7 +424,8 @@ $I$; there is no unproved population curvature hypothesis.
 
 The fourth-moment direction-shell proof in `Chaining/Shell`
 requires dimension strictly less than four. SGED has dimension
-four. The new generic modules `SixthMoment`, `SixthChaining`,
+four. The new generic modules `SixthMoment`, `SixthChaining` (since merged
+into `Chaining/Moments` and `Chaining/Equicontinuity`),
 `SixthShell`, and `NormalizedShellSix` discharge this obstacle
 rather than assuming stochastic equicontinuity. The sixth-moment
 sum estimate for centered independent real variables with

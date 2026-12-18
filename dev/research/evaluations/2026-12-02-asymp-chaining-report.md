@@ -50,7 +50,7 @@ New handwritten modules:
 
 | Module | Lines | Result |
 |---|---:|---|
-| [FourthMoment](../../lean/Asymptotics/Chaining/FourthMoment.lean) | 186 | Fourth-moment identity, uniform normalized sum bound, i.i.d. specialization, centering. |
+| [FourthMoment](../../lean/Asymptotics/Chaining/Moments.lean) | 186 | Fourth-moment identity, uniform normalized sum bound, i.i.d. specialization, centering. Since merged with the second- and sixth-moment copies into `Chaining/Moments.lean` (`iid_normalized_moment_le`, `centered_moment_le`). |
 | [Equicontinuity](../../lean/Asymptotics/Chaining/Equicontinuity.lean) | 502 | Euclidean covering, KC corollaries, empirical increment bound, measurable modulus and expected-supremum bounds, uniform local-small probability. |
 | [Local](../../lean/Asymptotics/Chaining/Local.lean) | 291 | C¹ normalized-remainder route, quadratic comparison, root-n expansion and efficiency. |
 | [NormalLocation](../../lean/Asymptotics/Chaining/NormalLocation.lean) | 162 | Held-variance normal pilot; all hypotheses discharged. |

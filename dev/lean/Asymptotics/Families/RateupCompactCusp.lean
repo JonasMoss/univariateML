@@ -80,7 +80,9 @@ theorem centered_functional_limit (sample : IIDSample P ν) (D : ℕ→T→X→�
         rw [← mul_sub,mul_pow,sq_sqrt (Nat.cast_nonneg _)]
       simp_rw [he,integral_const_mul]
       exact hinc n s t
-    have h := empiricalProcess_kolmogorov_power sample f hf hF M (hd.trans hq) hi n
+    have h : IsAEKolmogorovProcess (empiricalProcess sample f n) P 2 q M := by
+      simpa only [Nat.cast_ofNat, kolmogorovConst_two, one_mul] using
+        empiricalProcess_kolmogorov (p := 2) (by decide) sample f hf hF M (hd.trans hq) hi n
     have he : (fun t w ↦ G n w t)=empiricalProcess sample f n := by
       ext t w
       by_cases hn : n=0

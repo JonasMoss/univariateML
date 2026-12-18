@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.SecondChaining
+public import Asymptotics.Chaining.Equicontinuity
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
@@ -49,7 +49,9 @@ theorem centeredSum_tail (sample : IIDSample P ν) {f : X → ℝ} (hf : Measura
     unfold g
     rw [integral_sub (hLp.integrable (by norm_num)) (integrable_const _),integral_const]
     simp
-  have hb := iid_normalized_secondMoment_le sample hg hG hzero n
+  have hb : (∫ w, (normalizedScore sample g n w)^2 ∂P) ≤ ∫ x, g x^2 ∂ν := by
+    simpa only [sumMomentConst_two, NNReal.coe_one, one_mul] using
+      iid_normalized_moment_le (p := 2) (by decide) sample hg hG hzero n
   have hbound : (∫ x,g x^2 ∂ν)≤∫ x,f x^2 ∂ν := by
     rw [← variance_of_integral_eq_zero hG.aemeasurable hzero]
     have he : Var[g;ν]=Var[f;ν] := variance_sub_const hf.aestronglyMeasurable _

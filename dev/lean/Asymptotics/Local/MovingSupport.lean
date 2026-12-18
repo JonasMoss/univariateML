@@ -135,7 +135,8 @@ theorem limit_of_local_comparison [IsProbabilityMeasure P]
       have h1 : ‖b n w‖ ≤ R := le_of_not_gt (fun h' ↦ h (Or.inl h'))
       have h2 : w ∈ G n := by by_contra h'; exact h (Or.inr h')
       obtain ⟨hgap,hAa,hAb,hcomp⟩ := hG' n w h2
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ h1 hgap hAa hAb hcomp)
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ h1 hgap hAa hAb
+        (by have := mul_nonneg hk.le (sq_nonneg t); linarith))
     calc
       _ ≤ P ({w | R < ‖b n w‖} ∪ (G n)ᶜ) := measure_mono hsub
       _ ≤ P {w | R < ‖b n w‖} + P (G n)ᶜ := measure_union_le _ _

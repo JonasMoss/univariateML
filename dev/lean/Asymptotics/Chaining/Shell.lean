@@ -73,7 +73,7 @@ theorem ShellLocalLikelihood.shell_moment (H : ShellLocalLikelihood ν p ℓ sco
     have hh' : (d : ℝ) ≤ 3 := by exact_mod_cast hh
     norm_num [β]
     linarith
-  refine ⟨48 * constL c d 4 4 β, ENNReal.mul_lt_top (by norm_num)
+  refine ⟨kolmogorovConst 4 * constL c d 4 4 β, ENNReal.mul_lt_top ENNReal.coe_lt_top
     (constL_lt_top hc.ne hd' (by norm_num) hd4' hβ'), ?_⟩
   intro r hr hrH n
   let f := shellClass ℓ score p.truth r
@@ -89,10 +89,10 @@ theorem ShellLocalLikelihood.shell_moment (H : ShellLocalLikelihood ν p ℓ sco
     apply ENNReal.ofReal_le_iff_le_toReal (by simp) |>.mpr
     change dist (u : (EuclideanSpace ℝ (Fin d))) 0 ≤ 1
     exact u.property
-  have hb := continuous_process_modulus_bound hcov hd' hd4' hβ
-    (empiricalProcess_kolmogorov sample f (H.measurable_shell r hr hrH)
+  have hb := continuous_process_modulus_bound (p := 4) hcov hd' hd4' hβ
+    (empiricalProcess_kolmogorov_pow (p := 4) (by decide) sample f (H.measurable_shell r hr hrH)
       (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n)
-    (empiricalProcess_continuous sample f (H.lp_shell r hr hrH)
+    (empiricalProcess_continuous (p := 4) (by decide) (by decide) sample f (H.lp_shell r hr hrH)
       (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n) 1
   calc
     _ ≤ (∫⁻ w, ⨆ (s : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1)) (t : {t : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1) // edist s t ≤ (1 : ℝ≥0)}),
@@ -126,9 +126,10 @@ theorem ShellLocalLikelihood.shell_tail (H : ShellLocalLikelihood ν p ℓ score
       change shellResidual ℓ score p.truth (r • (0 : EuclideanSpace ℝ (Fin d))) x / r = 0
       simp [shellResidual]
     simp [G, empiricalProcess, normalizedScore, hfz]
-  have hG := empiricalProcess_kolmogorov sample f (H.measurable_shell r hr hrH)
-    (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n
-  have hcont := empiricalProcess_continuous sample f (H.lp_shell r hr hrH)
+  have hG := empiricalProcess_kolmogorov_pow (p := 4) (by decide) sample f
+    (H.measurable_shell r hr hrH) (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n
+  have hcont := empiricalProcess_continuous (p := 4) (by decide) (by decide) sample f
+    (H.lp_shell r hr hrH)
     (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n
   let B (w : Ω) := ⨆ u : K, ENNReal.ofReal |G u w| ^ (4 : ℕ)
   obtain ⟨D,hD,hdense⟩ := TopologicalSpace.exists_countable_dense K
@@ -294,46 +295,6 @@ theorem ShellLocalLikelihood.peeling (H : ShellLocalLikelihood ν p ℓ score J)
     _ ≤ a * (2*max 1 v)^2 := mul_le_mul_of_nonneg_left hsq ha.le
     _ = ε * (max 1 v)^2 := by dsimp [a]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hmax he.le
-
-theorem shell_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
-    ∃ ε > (0 : ℝ), ∀ (a b : (EuclideanSpace ℝ (Fin d))) (qa qb Aa Ab : ℝ),
-      ‖b‖ ≤ R → (k/2)*‖a-b‖^2 ≤ qa-qb →
-      |Aa-qa| ≤ ε*(1+‖a‖^2) → |Ab-qb| ≤ ε*(1+‖b‖^2) →
-      Aa ≤ Ab → ‖a-b‖ < t := by
-  let D := 2 + 2*R + 3*R^2
-  have hD : 0 < D := by dsimp [D]; positivity
-  let ε := min (k/24) (k*t^2/(8*D))
-  have hε : 0 < ε := lt_min (by positivity) (by positivity)
-  refine ⟨ε, hε, ?_⟩
-  intro a b qa qb Aa Ab hb hg ha hbb hmin
-  by_contra hn
-  have htn : t ≤ ‖a-b‖ := le_of_not_gt hn
-  have htriangle : ‖a‖ ≤ ‖a-b‖ + R := by
-    have h := norm_add_le (a-b) b
-    rw [sub_add_cancel] at h
-    linarith
-  have hsq : ‖a‖^2 ≤ 2*‖a-b‖^2 + 2*R^2 := by
-    have h := pow_le_pow_left₀ (norm_nonneg a) htriangle 2
-    nlinarith [sq_nonneg (‖a-b‖-R)]
-  have hbsq := pow_le_pow_left₀ (norm_nonneg b) hb 2
-  have hd : ‖a-b‖ ≤ ‖a-b‖^2 + 1 := by nlinarith [sq_nonneg (‖a-b‖-1)]
-  have hsum : 1+‖a‖^2+1+‖b‖^2 ≤ 3*‖a-b‖^2+D := by
-    dsimp [D]; linarith [sq_nonneg ‖a-b‖]
-  have hgap : (k/2)*‖a-b‖^2 ≤ ε*(3*‖a-b‖^2+D) := by
-    have h₁ := (abs_le.mp ha).1
-    have h₂ := (abs_le.mp hbb).2
-    have h₃ := mul_le_mul_of_nonneg_left hsum hε.le
-    linarith
-  have he₁ : ε ≤ k/24 := min_le_left _ _
-  have he₂ : ε * D ≤ k*t^2/8 := by
-    have h := (le_div_iff₀ (show 0 < 8*D by positivity)).mp (min_le_right (k/24) (k*t^2/(8*D)))
-    change ε * (8*D) ≤ _ at h
-    nlinarith
-  have hsq' := pow_le_pow_left₀ ht.le htn 2
-  have h₃ := mul_le_mul_of_nonneg_right he₁ (sq_nonneg ‖a-b‖)
-  have h₄ := mul_le_mul_of_nonneg_left hsq' (show 0 ≤ k/8 by positivity)
-  have hp : 0 < k*‖a-b‖^2 := mul_pos hk (sq_pos_of_pos (ht.trans_le htn))
-  nlinarith only [hgap, he₂, h₃, h₄, hp]
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
 /-- Exact relative expansion of the negative likelihood difference in
@@ -647,10 +608,10 @@ theorem shell_fields_of_score {X : Type*} [MeasurableSpace X] {ν : Measure X}
     change ((M4 r)^(1/4:ℝ))^4 = M4 r
     rw [← Real.rpow_natCast, ← Real.rpow_mul (hM4non r)]
     norm_num
-  have hB4 := integrable_pow_of_four (hB.const_smul (2:ℝ)) 4 (by decide)
+  have hB4 := integrable_pow_of_memLp (hB.const_smul (2:ℝ)) 4 (by norm_num)
   have hM4le (r : ℝ) (hr : 0 < r) (hrρ : r ≤ ρ) :
       M4 r ≤ ∫ x, (2*B x)^4 ∂ν := by
-    apply integral_mono (integrable_pow_of_four (hBrLp r hr hrρ) 4 (by decide)) hB4
+    apply integral_mono (integrable_pow_of_memLp (hBrLp r hr hrρ) 4 (by norm_num)) hB4
     intro x
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg (hBr r hr hrρ x) 4
   have hevr : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r ∧ r ≤ ρ := by
@@ -724,8 +685,8 @@ theorem shell_fields_of_score {X : Type*} [MeasurableSpace X] {ν : Measure X}
       ((continuous_const.inner (continuous_subtype_val.const_smul r)))).div_const r
   · intro s t
     rw [hL]
-    have hi := integrable_pow_of_four ((hLp s).sub (hLp t)) 4 (by decide)
-    have hj := (integrable_pow_of_four (hBrLp r hr hrρ) 4 (by decide)).mul_const (dist s t ^ 4)
+    have hi := integrable_pow_of_memLp ((hLp s).sub (hLp t)) 4 (by norm_num)
+    have hj := (integrable_pow_of_memLp (hBrLp r hr hrρ) 4 (by norm_num)).mul_const (dist s t ^ 4)
     rw [← integral_mul_const]
     apply integral_mono hi hj
     intro x

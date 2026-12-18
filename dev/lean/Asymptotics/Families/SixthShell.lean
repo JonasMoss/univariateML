@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Chaining.Shell
-public import Asymptotics.Families.SixthChaining
+public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Families.NearLocalAnyDim
 public import Asymptotics.Chaining.NormalLocation
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -65,7 +65,7 @@ theorem ShellSixLocalLikelihood.shell_moment (H : ShellSixLocalLikelihood ν p �
     have hh' : (d : ℝ) ≤ 5 := by exact_mod_cast hh
     norm_num [β]
     linarith
-  refine ⟨6400 * constL c d 6 6 β, ENNReal.mul_lt_top (by norm_num)
+  refine ⟨kolmogorovConst 6 * constL c d 6 6 β, ENNReal.mul_lt_top ENNReal.coe_lt_top
     (constL_lt_top hc.ne hd' (by norm_num) hd6' hβ'), ?_⟩
   intro r hr hrH n
   let f := shellClass ℓ score p.truth r
@@ -81,10 +81,10 @@ theorem ShellSixLocalLikelihood.shell_moment (H : ShellSixLocalLikelihood ν p �
     apply ENNReal.ofReal_le_iff_le_toReal (by simp) |>.mpr
     change dist (u : (EuclideanSpace ℝ (Fin d))) 0 ≤ 1
     exact u.property
-  have hb := continuous_process_modulus_bound_six hcov hd' hd6' hβ
-    (empiricalProcess_kolmogorov_six sample f (H.measurable_shell r hr hrH)
+  have hb := continuous_process_modulus_bound (p := 6) hcov hd' hd6' hβ
+    (empiricalProcess_kolmogorov_pow (p := 6) (by decide) sample f (H.measurable_shell r hr hrH)
       (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n)
-    (empiricalProcess_continuous_six sample f (H.lp_shell r hr hrH)
+    (empiricalProcess_continuous (p := 6) (by decide) (by decide) sample f (H.lp_shell r hr hrH)
       (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n) 1
   calc
     _ ≤ (∫⁻ w, ⨆ (s : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1)) (t : {t : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1) // edist s t ≤ (1 : ℝ≥0)}),
@@ -118,9 +118,9 @@ theorem ShellSixLocalLikelihood.shell_tail (H : ShellSixLocalLikelihood ν p ℓ
       change shellResidual ℓ score p.truth (r • (0 : EuclideanSpace ℝ (Fin d))) x / r = 0
       simp [shellResidual]
     simp [G, empiricalProcess, normalizedScore, hfz]
-  have hG := empiricalProcess_kolmogorov_six sample f (H.measurable_shell r hr hrH)
+  have hG := empiricalProcess_kolmogorov_pow (p := 6) (by decide) sample f (H.measurable_shell r hr hrH)
     (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n
-  have hcont := empiricalProcess_continuous_six sample f (H.lp_shell r hr hrH)
+  have hcont := empiricalProcess_continuous (p := 6) (by decide) (by decide) sample f (H.lp_shell r hr hrH)
     (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n
   let B (w : Ω) := ⨆ u : K, ENNReal.ofReal |G u w| ^ (6 : ℕ)
   obtain ⟨D,hD,hdense⟩ := TopologicalSpace.exists_countable_dense K
@@ -751,10 +751,10 @@ theorem shell_fields_of_score_six {X : Type*} [MeasurableSpace X] {ν : Measure 
     change ((M6 r)^(1/6:ℝ))^6 = M6 r
     rw [← Real.rpow_natCast, ← Real.rpow_mul (hM6non r)]
     norm_num
-  have hB6 := integrable_pow_of_six (hB.const_smul (2:ℝ)) 6 (by decide)
+  have hB6 := integrable_pow_of_memLp (hB.const_smul (2:ℝ)) 6 (by norm_num)
   have hM6le (r : ℝ) (hr : 0 < r) (hrρ : r ≤ ρ) :
       M6 r ≤ ∫ x, (2*B x)^6 ∂ν := by
-    apply integral_mono (integrable_pow_of_six (hBrLp r hr hrρ) 6 (by decide)) hB6
+    apply integral_mono (integrable_pow_of_memLp (hBrLp r hr hrρ) 6 (by norm_num)) hB6
     intro x
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg (hBr r hr hrρ x) 6
   have hevr : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r ∧ r ≤ ρ := by
@@ -828,8 +828,8 @@ theorem shell_fields_of_score_six {X : Type*} [MeasurableSpace X] {ν : Measure 
       ((continuous_const.inner (continuous_subtype_val.const_smul r)))).div_const r
   · intro s t
     rw [hL]
-    have hi := integrable_pow_of_six ((hLp s).sub (hLp t)) 6 (by decide)
-    have hj := (integrable_pow_of_six (hBrLp r hr hrρ) 6 (by decide)).mul_const (dist s t ^ 6)
+    have hi := integrable_pow_of_memLp ((hLp s).sub (hLp t)) 6 (by norm_num)
+    have hj := (integrable_pow_of_memLp (hBrLp r hr hrρ) 6 (by norm_num)).mul_const (dist s t ^ 6)
     rw [← integral_mul_const]
     apply integral_mono hi hj
     intro x
