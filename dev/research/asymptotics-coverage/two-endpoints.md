@@ -103,7 +103,9 @@ and twice the log gain converge jointly to $(Z,Z_L^2+Z_R^2)$ with
 independent standard normal components. This uses the existing fit
 linearization. The joint score CLT includes shape at fixed endpoints.
 
-**Nonstandard beta, both shapes held in $(1,2)$.** With true support
+## Nonstandard beta with two free endpoints
+
+**Both shapes held in $(1,2)$.** With true support
 $(0,1)$, let $a,b$ be the two shapes. The rates for outward errors are
 $(n/(a B(a,b)))^{1/a}$ and $(n/(b B(a,b)))^{1/b}$.
 The [joint one-sided fits](../../lean/Asymptotics/Families/NSBetaJointFractionalLaw.lean)
@@ -111,7 +113,43 @@ converge to independent Poisson roots. A [local comparison](../../lean/Asymptoti
 and [global likelihood comparison](../../lean/Asymptotics/Families/NSBetaPairFractional.lean)
 transfer this result to the [simultaneous global MLE](../../lean/Asymptotics/Families/NSBetaPairFractionalLaw.lean).
 A measurable choice attains the strict global maximum with probability
-tending to one. Mixed regimes remain in the same written inventory row.
+tending to one.
+
+**One or both shapes equal two.** Keep both shapes in $(1,2]$.
+At each critical endpoint the rate is $\sqrt{n\log n}$ and the limit
+is centered Gaussian with variance $2B(a,b)$. At a fractional endpoint
+the rate and Poisson root law above still apply. The two limits are
+independent, including when their types differ. For Beta$(2,2)$
+both variances are $1/3$.
+
+Two distinct arguments explain the independence and the global claim.
+
+* [Localization](../../lean/Asymptotics/Families/NSBetaPairFractional.lean)
+  uses a feasible neighborhood of each tight one-sided estimate and a
+  quadratic lower bound on the likelihood drop there. An approximate
+  contrast suffices if its error can be made arbitrarily small after
+  fixing the neighborhood and curvature. For diverging rates $R,S$ the
+  interaction on bounded windows is $O(n/(RS))$. When it vanishes,
+  the joint maximum lies within any prescribed scaled distance of the
+  oracle pair with probability tending to one. The beta likelihood
+  geometry gives strict global optimality. This argument does not require
+  independent oracles. [Critical peaks and the two-critical law](../../lean/Asymptotics/Families/NSBetaPairCritical.lean)
+  use the one-sided quadratic expansion and the joint critical score CLT.
+* [Mixed independence](../../lean/Asymptotics/Families/NSBetaPairCriticalLaw.lean)
+  uses the [rare-window criterion](../../lean/Asymptotics/Families/SupportMixed.lean).
+  For a left fractional endpoint, the opposite score is a centered
+  $1/(1-X)$. It has infinite variance but is bounded near zero.
+  On each fixed rescaled left window the additional
+  factor $1/\sqrt{\log n}$ in the score array therefore satisfies
+  [the local bound](../../lean/Asymptotics/Families/SupportRareRows.lean).
+  The fractional crossing event and the critical score separate in
+  the limit. Reflection gives the other orientation.
+
+In each case `Located.exists_exact` supplies a measurable estimator
+and `Located.transfer` applies to every estimator attaining the strict
+global maximum with probability tending to one. The mixed regular
+cases with one shape above two and the inclusive unit-contact cases
+remain open in these inventory rows.
 
 ## Shape with both Tukey endpoints moving
 

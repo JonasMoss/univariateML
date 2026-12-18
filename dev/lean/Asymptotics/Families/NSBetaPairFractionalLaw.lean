@@ -60,19 +60,26 @@ theorem measurable_winner {n : ℕ} (hn : 0 < n) (a b R S : ℝ) :
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {a b : ℝ}
 
-def Exact (s : IIDSample P (betaMeasure a b)) (m : EstimatorSequence Ω (ℝ × ℝ)) : Prop :=
-  Tendsto (fun n ↦ P {w | ¬ Winner (fun i : Fin n ↦ s.obs i w)
-    a b (rate a b n) (rate b a n) (m.estimate n w)}) atTop (𝓝 0)
+/-- Measurable choice and weak convergence only need localization on
+arbitrarily small boxes. The law of the oracle pair can be dependent. -/
+def Located (s : IIDSample P (betaMeasure a b)) (R S : ℕ → ℝ) (Z : ℕ → Ω → ℝ × ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → Tendsto (fun n ↦ P {w | ¬ ∃ z ∈ Metric.ball (Z n w) ε,
+    Winner (fun i : Fin n ↦ s.obs i w) a b (R n) (S n) z}) atTop (𝓝 0)
 
-/-- A measurable estimate attains the strict global optimum with
-probability tending to one. -/
-theorem exists_exact (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
-    (s : IIDSample P (betaMeasure a b)) : ∃ m, Exact s m := by
+def ExactAt (s : IIDSample P (betaMeasure a b)) (R S : ℕ → ℝ)
+    (m : EstimatorSequence Ω (ℝ × ℝ)) : Prop :=
+  Tendsto (fun n ↦ P {w | ¬ Winner (fun i : Fin n ↦ s.obs i w)
+    a b (R n) (S n) (m.estimate n w)}) atTop (𝓝 0)
+
+variable {s : IIDSample P (betaMeasure a b)} {R S : ℕ → ℝ} {Z : ℕ → Ω → ℝ × ℝ}
+
+omit [IsProbabilityMeasure P] in
+theorem Located.exists_exact (hl : Located s R S Z) : ∃ m, ExactAt s R S m := by
   have H (n : ℕ) : ∃ f : Ω → ℝ × ℝ, Measurable f ∧
       ∀ᵐ w ∂P, ∀ z, Winner (fun i : Fin n ↦ s.obs i w)
-        a b (rate a b n) (rate b a n) z → f w = z := by
+        a b (R n) (S n) z → f w = z := by
     by_cases hn : 0 < n
-    · obtain ⟨f,hf,hf'⟩ := measurable_winner hn a b (rate a b n) (rate b a n)
+    · obtain ⟨f,hf,hf'⟩ := measurable_winner hn a b (R n) (S n)
       let d := fun w (i : Fin n) ↦ s.obs i w
       have hm : AEMeasurable (f ∘ d) P := hf.comp_aemeasurable
         (aemeasurable_pi_iff.mpr fun i ↦ (s.law i).aemeasurable)
@@ -87,11 +94,50 @@ theorem exists_exact (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
   choose f hf hp using H
   refine ⟨⟨f,hf⟩,?_⟩
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (localization ha ha2 hb hb2 s one_pos) (Eventually.of_forall fun _ ↦ bot_le)
+    (hl 1 one_pos) (Eventually.of_forall fun _ ↦ bot_le)
   refine Eventually.of_forall fun n ↦ measure_mono_ae ?_
   filter_upwards [hp n] with w hw hbad
   rintro ⟨z,_,hz⟩
   exact hbad ((hw z hz).symm ▸ hz)
+
+theorem Located.transfer (hl : Located s R S Z)
+    {Q : Measure (ℝ × ℝ)} [IsProbabilityMeasure Q]
+    (h : TendstoInDistribution Z atTop id (fun _ ↦ P) Q)
+    {m : EstimatorSequence Ω (ℝ × ℝ)} (hm : ExactAt s R S m) :
+    TendstoInDistribution m.estimate atTop id (fun _ ↦ P) Q := by
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ h ?_
+    (fun n ↦ (m.measurable_estimate n).aemeasurable)
+  rw [tendstoInMeasure_iff_norm]
+  intro ε hε
+  have H := (hl ε hε).add hm
+  rw [zero_add] at H
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds H
+    (Eventually.of_forall fun _ ↦ bot_le)
+  refine Eventually.of_forall fun n ↦ (measure_mono ?_).trans (measure_union_le _ _)
+  intro w hw
+  by_contra hbad
+  simp only [mem_union,mem_ofPred_eq,not_or,not_not] at hbad
+  obtain ⟨⟨z,hz,hz'⟩,hw'⟩ := hbad
+  have he : z = m.estimate n w := by
+    by_contra hne
+    exact (hz'.2 _ hw'.1 (Ne.symm hne)).not_ge (hw'.2 z hz'.1 hne).le
+  rw [he,Metric.mem_ball,dist_eq_norm] at hz
+  simp only [mem_ofPred_eq,Pi.sub_apply,Pi.zero_apply,sub_zero] at hw
+  exact hz.not_ge hw
+
+def Exact (s : IIDSample P (betaMeasure a b)) := ExactAt s (rate a b) (rate b a)
+
+theorem fractional_located (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
+    (s : IIDSample P (betaMeasure a b)) :
+    Located s (rate a b) (rate b a) (fun n w ↦
+      (anchor s n w,anchor (reflect (zero_lt_one.trans ha) (zero_lt_one.trans hb) s) n w)) :=
+  fun _ hε ↦ localization ha ha2 hb hb2 s hε
+
+/-- A measurable estimate attains the strict global optimum with
+probability tending to one. -/
+theorem exists_exact (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
+    (s : IIDSample P (betaMeasure a b)) : ∃ m, Exact s m :=
+  (fractional_located ha ha2 hb hb2 s).exists_exact
 
 /-- The two outward displacements of every exact global fit converge
 jointly to independent Poisson score roots at their respective scales. -/
@@ -108,25 +154,7 @@ theorem limit (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
   intro hQ hR hL hK
   let t := reflect (zero_lt_one.trans ha) (zero_lt_one.trans hb) s
   have h := NSBetaEdge.fractional_width_pair_limit ha ha2 hb hb2 s t (reflect_obs _ _ s)
-  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ h ?_
-    (fun n ↦ (m.measurable_estimate n).aemeasurable)
-  rw [tendstoInMeasure_iff_norm]
-  intro ε hε
-  have H := (localization ha ha2 hb hb2 s hε).add hm
-  rw [zero_add] at H
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds H
-    (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ (measure_mono ?_).trans (measure_union_le _ _)
-  intro w hw
-  by_contra hbad
-  simp only [mem_union,mem_ofPred_eq,not_or,not_not] at hbad
-  obtain ⟨⟨z,hz,hz'⟩,hw'⟩ := hbad
-  have he : z = m.estimate n w := by
-    by_contra hne
-    exact (hz'.2 _ hw'.1 (Ne.symm hne)).not_ge (hw'.2 z hz'.1 hne).le
-  rw [he,Metric.mem_ball,dist_eq_norm] at hz
-  simp only [mem_ofPred_eq,Pi.sub_apply,Pi.zero_apply,sub_zero] at hw
-  exact hz.not_ge hw
+  exact (fractional_located ha ha2 hb hb2 s).transfer h hm
 
 end Asymptotics.NSBetaPairFractional
 end

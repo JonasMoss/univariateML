@@ -17,7 +17,9 @@ the joint maximum to arbitrary accuracy with probability tending to one.
 
 ## Deviations
 
-Both shapes are fixed in (1,2). Observations have been standardized to
+The fractional specialization fixes both shapes in (1,2). The general
+comparison takes one-sided peak estimates as hypotheses for shapes above one.
+Observations have been standardized to
 (0,1), and displacements point outwards. The comparison uses outer
 probabilities and does not supply a measurable maximizer or prove
 independence of the two scalar limits.
@@ -213,14 +215,17 @@ def Winner (d : Fin n → ℝ) (a b R S : ℝ) (z : ℝ × ℝ) : Prop :=
 
 /-- The scale assumptions here are deterministic. For unequal endpoint
 rates R and S the interaction only costs n/(R * S). -/
-theorem joint_winner (ha : 1 < a) (hb : 1 < b) (hn : 0 < n)
+theorem joint_winner_approx (ha : 1 < a) (hb : 1 < b) (hn : 0 < n)
     {d : Fin n → ℝ} (hd : ∀ i, 0 < d i ∧ d i < 1)
     {R S x y r c M : ℝ} (hR : 0 < R) (hS : 0 < S) (hr : 0 < r) (hc : 0 < c)
-    (hL : Peak (fun u ↦ contrast d a b (u / R) 0) (cleared d R) x M r c)
-    (hU : Peak (fun v ↦ contrast (fun i ↦ 1 - d i) b a (v / S) 0)
+    {f g : ℝ → ℝ} {δ : ℝ}
+    (hL : Peak f (cleared d R) x M r c)
+    (hU : Peak g
       (cleared (fun i ↦ 1 - d i) S) y M r c)
+    (hf : ∀ u, |u - x| ≤ r → |contrast d a b (u / R) 0 - f u| ≤ δ)
+    (hg : ∀ v, |v - y| ≤ r → |contrast (fun i ↦ 1 - d i) b a (v / S) 0 - g v| ≤ δ)
     (hRM : 4 * (M + r) ≤ R) (hSM : 4 * (M + r) ≤ S)
-    (hsmall : 2 * (4 * |a + b - 1| * (M + r) ^ 2 * ((n : ℝ) / (R * S))) < c * r ^ 2) :
+    (hsmall : 2 * (4 * |a + b - 1| * (M + r) ^ 2 * ((n : ℝ) / (R * S)) + 2 * δ) < c * r ^ 2) :
     ∃ z ∈ Metric.ball (x,y) r, Winner d a b R S z := by
   have hbox (z : ℝ × ℝ) (hz : z ∈ Metric.closedBall (x,y) r) :
       |z.1-x| ≤ r ∧ |z.2-y| ≤ r := by
@@ -242,11 +247,110 @@ theorem joint_winner (ha : 1 < a) (hb : 1 < b) (hn : 0 < n)
     have B := NSBetaTwoEdgeInteraction.scaled_split_bound d a b a b t.1 t.2 R S
       (M+r) |a+b-1| hR hS ((abs_nonneg _).trans hx) hx hy le_rfl hRM hSM
     unfold objective
+    have h₁ := abs_le.mp (hf t.1 (hbox t ht).1)
+    have h₂ := abs_le.mp (hg t.2 (hbox t ht).2)
+    have h₃ := abs_le.mp B
     rw [← NSBetaTwoCriticalJoint.contrast_reflect d (zero_lt_one.trans ha)
-        (zero_lt_one.trans hb) 0 (t.2/S)]
-    convert B using 2
-    ring)
+        (zero_lt_one.trans hb) 0 (t.2/S)] at h₂
+    apply abs_le.mpr
+    constructor <;> linarith only [h₁.1,h₁.2,h₂.1,h₂.2,h₃.1,h₃.2])
   exact ⟨z,hz,⟨hl,hu⟩,global_strict_pair ha hb hn hd hR hS ⟨hl,hu⟩ hm⟩
+
+/-- The scale assumptions here are deterministic. For unequal endpoint
+rates R and S the interaction only costs n/(R * S). -/
+theorem joint_winner (ha : 1 < a) (hb : 1 < b) (hn : 0 < n)
+    {d : Fin n → ℝ} (hd : ∀ i, 0 < d i ∧ d i < 1)
+    {R S x y r c M : ℝ} (hR : 0 < R) (hS : 0 < S) (hr : 0 < r) (hc : 0 < c)
+    (hL : Peak (fun u ↦ contrast d a b (u / R) 0) (cleared d R) x M r c)
+    (hU : Peak (fun v ↦ contrast (fun i ↦ 1 - d i) b a (v / S) 0)
+      (cleared (fun i ↦ 1 - d i) S) y M r c)
+    (hRM : 4 * (M + r) ≤ R) (hSM : 4 * (M + r) ≤ S)
+    (hsmall : 2 * (4 * |a + b - 1| * (M + r) ^ 2 * ((n : ℝ) / (R * S))) < c * r ^ 2) :
+    ∃ z ∈ Metric.ball (x,y) r, Winner d a b R S z := by
+  apply joint_winner_approx ha hb hn hd hR hS hr hc hL hU (δ := 0)
+    (fun _ _ ↦ by simp) (fun _ _ ↦ by simp) hRM hSM
+  simpa using hsmall
+
+/-- A tight scalar oracle with a cleared neighborhood and a locally
+quadratic drop. The comparison function may depend on the sample. Its
+accuracy can be improved without shrinking the radius or curvature. -/
+def Ready (s : IIDSample P (betaMeasure a b)) (R : ℕ → ℝ) (X : ℕ → Ω → ℝ) : Prop :=
+  ∀ η : ℝ≥0∞, 0 < η → ∃ M ≥ 0, ∃ r > 0, ∃ c > 0, ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop,
+    P {w | ¬ ∃ f : ℝ → ℝ,
+      Peak f (cleared (fun i : Fin n ↦ s.obs i w) (R n)) (X n w) M r c ∧
+      ∀ u, |u-X n w| ≤ r →
+        |contrast (fun i : Fin n ↦ s.obs i w) a b (u/R n) 0 - f u| ≤ δ} < η
+
+theorem fractional_ready (ha : 1 < a) (ha2 : a < 2) (hb : 0 < b)
+    (s : IIDSample P (betaMeasure a b)) : Ready s (rate a b) (anchor s) := by
+  intro η hη
+  obtain ⟨M,hM,r,hr,c,hc,h⟩ := single_peak ha ha2 hb s η hη
+  refine ⟨M,hM,r,hr,c,hc,fun δ hδ ↦ ?_⟩
+  filter_upwards [h] with n hn
+  refine lt_of_le_of_lt (measure_mono ?_) hn
+  exact fun w hw hpeak ↦ hw ⟨_,hpeak,fun u _ ↦ by simpa using hδ.le⟩
+
+omit [IsProbabilityMeasure P] in
+/-- The two oracles need no independence assumption. One scale may
+even be root-n provided the other is faster. -/
+theorem mixed_localization (ha : 1 < a) (hb : 1 < b)
+    (s : IIDSample P (betaMeasure a b)) (t : IIDSample P (betaMeasure b a))
+    (href : ∀ i w, t.obs i w = 1 - s.obs i w)
+    {R S : ℕ → ℝ} {X Y : ℕ → Ω → ℝ}
+    (hR : Tendsto R atTop atTop) (hS : Tendsto S atTop atTop)
+    (hprod : Tendsto (fun n : ℕ ↦ (n:ℝ) / (R n * S n)) atTop (𝓝 0))
+    (hX : Ready s R X) (hY : Ready t S Y) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n ↦ P {w | ¬ ∃ z ∈ Metric.ball (X n w,Y n w) ε,
+      Winner (fun i : Fin n ↦ s.obs i w) a b (R n) (S n) z}) atTop (𝓝 0) := by
+  refine tendsto_order.2 ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le bot_le,?_⟩
+  intro η hη
+  have hη2 : 0 < η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
+  obtain ⟨M,hM,r,hr,c,hc,hL⟩ := hX _ hη2
+  obtain ⟨N,hN,u,hu,d,hd,hU⟩ := hY _ hη2
+  let W := max M N
+  let ρ := min ε (min r u)
+  let κ := min c d
+  have hρ : 0 < ρ := lt_min hε (lt_min hr hu)
+  have hκ : 0 < κ := lt_min hc hd
+  let δ := κ * ρ^2 / 8
+  have hδ : 0 < δ := by unfold δ; positivity
+  have hsmall := ((hprod.const_mul (4 * |a+b-1| * (W+ρ)^2)).add_const (2*δ)).const_mul 2
+  rw [mul_zero,zero_add] at hsmall
+  have hW : 0 ≤ W := hM.trans (le_max_left _ _)
+  filter_upwards [hL δ hδ,hU δ hδ,hR.eventually (eventually_ge_atTop (4*(W+ρ))),
+    hS.eventually (eventually_ge_atTop (4*(W+ρ))),hsmall.eventually (Iio_mem_nhds
+    (show 2 * (2*δ) < κ * ρ^2 by unfold δ at *; linarith only [hδ])),eventually_gt_atTop (0:ℕ)]
+    with n hl hu' hRn hSn hs hn
+  refine lt_of_le_of_lt (measure_mono_ae ?_) ((measure_union_le _ _).trans_lt
+    ((ENNReal.add_lt_add hl hu').trans_le (ENNReal.add_halves _).le))
+  filter_upwards [NSBetaEdge.sample_lt_one s, NSBetaEdge.sample_lt_one t] with w hw hw' hbad
+  by_contra h
+  have ht (i : ℕ) := href i w
+  have hsample (i : Fin n) : 0 < s.obs i w ∧ s.obs i w < 1 :=
+    ⟨by linarith [hw' i, ht i],hw i⟩
+  have H := not_or.mp h
+  simp only [Set.mem_ofPred_eq,not_not] at H
+  obtain ⟨h₁,h₂⟩ := H
+  simp only [href] at h₂
+  obtain ⟨f,hf,he⟩ := h₁
+  obtain ⟨g,hg,he'⟩ := h₂
+  have hr' : ρ ≤ r := (min_le_right _ _).trans (min_le_left _ _)
+  have hu'' : ρ ≤ u := (min_le_right _ _).trans (min_le_right _ _)
+  have h₃ := hf.mono (le_max_left M N) hr' (min_le_left c d)
+  have h₄ := hg.mono (le_max_right M N) hu'' (min_le_right c d)
+  have hw0 : 0 < 4*(W+ρ) := by positivity
+  obtain ⟨z,hz,hm⟩ := joint_winner_approx ha hb hn hsample (hw0.trans_le hRn)
+    (hw0.trans_le hSn) hρ hκ h₃ h₄ (fun v hv ↦ he v (hv.trans hr'))
+    (fun v hv ↦ he' v (hv.trans hu'')) hRn hSn hs
+  exact hbad ⟨z,Metric.ball_subset_ball (min_le_left ε _) hz,hm⟩
+
+theorem product_small {R S : ℕ → ℝ}
+    (hR : Tendsto (fun n : ℕ ↦ sqrt (n:ℝ) / R n) atTop (𝓝 0))
+    (hS : Tendsto (fun n : ℕ ↦ sqrt (n:ℝ) / S n) atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ ↦ (n:ℝ) / (R n * S n)) atTop (𝓝 0) := by
+  have hh := hR.mul hS
+  rw [zero_mul] at hh
+  exact hh.congr fun n ↦ by rw [div_mul_div_comm,mul_self_sqrt (Nat.cast_nonneg n)]
 
 /-- A joint global maximum, unique among all feasible intervals,
 lies in any prescribed scaled neighborhood of the two marginal
@@ -259,49 +363,11 @@ theorem localization (ha : 1 < a) (ha2 : a < 2) (hb : 1 < b) (hb2 : b < 2)
   intro t
   have ha0 := zero_lt_one.trans ha
   have hb0 := zero_lt_one.trans hb
-  refine tendsto_order.2 ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le bot_le,?_⟩
-  intro η hη
-  have hη2 : 0 < η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
-  obtain ⟨M,hM,r,hr,c,hc,hL⟩ := single_peak ha ha2 hb0 s _ hη2
-  obtain ⟨N,hN,u,hu,d,hd,hU⟩ := single_peak hb hb2 ha0 t _ hη2
-  let W := max M N
-  let ρ := min ε (min r u)
-  let κ := min c d
-  have hρ : 0 < ρ := lt_min hε (lt_min hr hu)
-  have hκ : 0 < κ := lt_min hc hd
-  have hprod : Tendsto (fun n : ℕ ↦ (n:ℝ) / (rate a b n * rate b a n)) atTop (𝓝 0) := by
-    have hh := (sqrt_ratio ha0 hb0 ha2).mul (sqrt_ratio hb0 ha0 hb2)
-    rw [zero_mul] at hh
-    apply hh.congr'
-    exact Eventually.of_forall fun n ↦ by
-      dsimp only
-      rw [div_mul_div_comm,mul_self_sqrt (Nat.cast_nonneg n)]
-  have hsmall := (hprod.const_mul (4 * |a+b-1| * (W+ρ)^2)).const_mul 2
-  rw [mul_zero,mul_zero] at hsmall
-  have hR := (Edge.scale_tendsto (NSBetaEdge.edge ha0 hb0).1).eventually
-    (eventually_ge_atTop (4*(W+ρ)))
-  have hS := (Edge.scale_tendsto (NSBetaEdge.edge hb0 ha0).1).eventually
-    (eventually_ge_atTop (4*(W+ρ)))
-  filter_upwards [hL,hU,hR,hS,hsmall.eventually (Iio_mem_nhds
-    (show 0 < κ * ρ^2 by positivity)),eventually_gt_atTop (0:ℕ)] with n hl hu' hR hS hs hn
-  refine lt_of_le_of_lt (measure_mono_ae ?_) ((measure_union_le _ _).trans_lt
-    ((ENNReal.add_lt_add hl hu').trans_le (ENNReal.add_halves _).le))
-  filter_upwards [NSBetaEdge.sample_lt_one s, NSBetaEdge.sample_lt_one t] with w hw hw' hbad
-  by_contra h
-  have href (i : ℕ) : t.obs i w = 1 - s.obs i w := reflect_obs ha0 hb0 s i w
-  have hsample (i : Fin n) : 0 < s.obs i w ∧ s.obs i w < 1 :=
-    ⟨by linarith [hw' i, href i],hw i⟩
-  have H := not_or.mp h
-  simp only [Set.mem_ofPred_eq,not_not] at H
-  obtain ⟨h₁,h₂⟩ := H
-  simp only [href] at h₂
-  have h₃ := h₁.mono (le_max_left M N) (show ρ ≤ r from
-    (min_le_right _ _).trans (min_le_left _ _)) (min_le_left c d)
-  have h₄ := h₂.mono (le_max_right M N) (show ρ ≤ u from
-    (min_le_right _ _).trans (min_le_right _ _)) (min_le_right c d)
-  obtain ⟨z,hz,hm⟩ := joint_winner ha hb hn hsample (Edge.scale_pos (NSBetaEdge.edge ha0 hb0).1 hn)
-    (Edge.scale_pos (NSBetaEdge.edge hb0 ha0).1 hn) hρ hκ h₃ h₄ hR hS hs
-  exact hbad ⟨z,Metric.ball_subset_ball (min_le_left ε _) hz,hm⟩
+  have hprod := product_small (sqrt_ratio ha0 hb0 ha2) (sqrt_ratio hb0 ha0 hb2)
+  exact mixed_localization ha hb s t (reflect_obs ha0 hb0 s)
+    (Edge.scale_tendsto (NSBetaEdge.edge ha0 hb0).1)
+    (Edge.scale_tendsto (NSBetaEdge.edge hb0 ha0).1) hprod
+    (fractional_ready ha ha2 hb0 s) (fractional_ready hb hb2 ha0 t) hε
 
 end Asymptotics.NSBetaPairFractional
 end

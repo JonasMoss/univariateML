@@ -15,8 +15,10 @@ and the [Laplace contact law](two-endpoints.md#tukey-contact-competition).
 The [uniform alias law](two-endpoints.md#global-clearance-limit) completes
 the 27 compatible Tukey estimator rows. The three other rows concern
 incompatible truths.
-The two-fractional beta theorem
-covers a subset of a row that also includes mixed exponents.
+The [two-endpoint beta laws](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+cover both fixed shapes in $(1,2]$, including both orders of the
+Poisson and Gaussian pair. The inventory rows also include a regular
+opposite endpoint.
 
 **All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
 entry is incompatible because a finite held tilt excludes the Lévy
@@ -54,7 +56,7 @@ below gives a target for assembly or further proof.
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
-| `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
+| `two-ends` | 3 | Nonstandard beta with both endpoints free. Pair a critical or fractional edge with a regular edge, and handle unit contacts. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 

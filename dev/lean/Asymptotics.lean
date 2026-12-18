@@ -1663,6 +1663,7 @@ public import Asymptotics.Families.SupportCompactSelector
 public import Asymptotics.Families.SupportFractionalSelection
 public import Asymptotics.Families.SupportMixed
 public import Asymptotics.Families.SupportMixedFit
+public import Asymptotics.Families.SupportRareRows
 public import Asymptotics.Families.SupportQuadraticSelection
 public import Asymptotics.Families.SupportRegularQuadratic
 public import Asymptotics.Families.RateupGlobalMLE
@@ -1857,6 +1858,8 @@ public import Asymptotics.Families.NSBetaJointLimit
 public import Asymptotics.Families.NSBetaJointFractionalLaw
 public import Asymptotics.Families.NSBetaPairFractional
 public import Asymptotics.Families.NSBetaPairFractionalLaw
+public import Asymptotics.Families.NSBetaPairCritical
+public import Asymptotics.Families.NSBetaPairCriticalLaw
 public import Asymptotics.Families.NSBetaJointLocal
 public import Asymptotics.Families.NSBetaJointScore
 public import Asymptotics.Families.NSBetaOneEdgeLocal
