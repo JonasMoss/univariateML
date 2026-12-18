@@ -683,7 +683,7 @@ nsbeta,shape1,max+min+shape2,1<edge exponent <2,unbounded,beta.md,written-local,
 nsbeta,shape1+shape2,max+min,edge exponent >2,law,coverage.csv,lean,,Global fit of both endpoints with both shapes held above two.
 nsbeta,shape1+shape2,max+min,edge exponent =2,law,coverage.csv,lean,,"Both held shapes above one, at least one at most two. Independent scaled outward errors on standardized support."
 nsbeta,shape1+shape2,max+min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_shapes_failure,Subunit contact.
-nsbeta,shape1+shape2,max+min,edge exponent =1,law,beta.md,written,,Exact contact. Use the full sample and identify aliases.
+nsbeta,shape1+shape2,max+min,edge exponent =1,law,coverage.csv,lean,,"Inclusive contact and independent opposite endpoint limit, including two contacts."
 nsbeta,shape1+shape2,max+min,1<edge exponent <2,law,coverage.csv,lean,,"Both held shapes above one, at least one at most two. Independent scaled outward errors on standardized support."
 nsbeta,shape2,max+min+shape1,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape2,max+min+shape1,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.

@@ -19,8 +19,11 @@ Lean now proves global attainment and uniqueness with probability tending
 to one and the joint Gaussian limit in physical coordinates when both
 shapes exceed two. For [all other pairs of held shapes above one](two-endpoints.md#nonstandard-beta-with-two-free-endpoints),
 Lean proves the same attainment and uniqueness statement and independent
-limits at the two endpoint rates on standardized support. Unit contacts
-and the almost sure eventual assertion remain written for simultaneous fits.
+limits at the two endpoint rates on standardized support. At [one or two unit contacts](two-endpoints.md#inclusive-beta-contacts)
+with both shapes at least one, the inclusive maximizer exists and is
+unique almost surely for each sample size of at least two. Its endpoint
+limits are independent. For two superunit shapes the stronger almost
+sure eventual assertion remains written.
 
 ## One theorem for 24 rows
 

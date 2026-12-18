@@ -43,6 +43,8 @@ def edge(f, free, point):
     if point in {"edge exponent =1", "shape2=1"}:
         if endpoint_only and f != "genbeta":
             return "law", "", "Unique inclusive endpoint fit and n-rate exponential inward error."
+        if f == "nsbeta" and free == {"min", "max"}:
+            return "law", "", "Inclusive contact and independent opposite endpoint limit, including two contacts."
         if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
             return "law", "", "Inclusive endpoint and full-sample opposite shape. Independent exponential and Gaussian limits."
         if f in {"pareto3", "pareto4", "fpareto"} and free in ({"min", "scale"}, {"min", "shape1"}):

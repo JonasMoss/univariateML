@@ -186,8 +186,35 @@ to one while leaving the regular shape unchanged.
 
 In each case `Located.exists_exact` supplies a measurable estimator
 and `Located.transfer` applies to every estimator attaining the strict
-global maximum with probability tending to one. The inclusive unit-contact
-cases remain written.
+global maximum with probability tending to one.
+
+### Inclusive beta contacts
+
+On true support $(0,1)$, hold the shapes at $(1,b)$ with $b>1$.
+The [strict global maximizer](../../lean/Asymptotics/Families/NSBetaPairContact.lean)
+has $\hat L=X_{(1)}$. Equality at the lower endpoint is allowed in
+the likelihood. The other endpoint must exceed the maximum.
+For each $n\ge 2$ a measurable choice exists and is unique almost surely.
+
+The [joint laws](../../lean/Asymptotics/Families/NSBetaPairContactLaw.lean)
+apply to every measurable sequence attaining this maximum with probability
+tending to one. In `lower_global`, $n\hat L$ converges to an exponential
+of rate $b$, independently of the limit of $R_n(\hat U-1)$.
+
+| Opposite shape | $R_n$ | Opposite limit |
+|---|---|---|
+| $1<b<2$ | $n^{1/b}$ | Poisson score root of exponent $b$ |
+| $b=2$ | $\sqrt{n\log n}$ | Standard normal |
+| $b>2$ | $\sqrt n$ | Centered normal with variance $(b-2)/b$ |
+
+The same likelihood arises from a generalized Pareto threshold $L$,
+shape $-1/b$ and scale $(U-L)/b$. The [held-shape theorem](../../lean/Asymptotics/Families/GPDHeldShapeJointSupport.lean)
+gives the joint limit for the threshold and width. Replacing the width
+by $\hat U$ adds $(R_n/n)n\hat L=o_P(1)$ to the second coordinate.
+Reflection gives `upper_global` for shapes $(b,1)$ with coordinates
+$n(1-\hat U)$ and $-R_n\hat L$. For $(1,1)$, `uniform_global` gives
+the sample range and independent unit exponentials for $n\hat L$
+and $n(1-\hat U)$.
 
 ## Shape with both Tukey endpoints moving
 

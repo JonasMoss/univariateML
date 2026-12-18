@@ -1712,6 +1712,8 @@ public import Asymptotics.Families.RateupWindowArgmax
 public import Asymptotics.Families.GenBetaEdge
 public import Asymptotics.Families.NSBetaEdge
 public import Asymptotics.Families.NSBetaContact
+public import Asymptotics.Families.NSBetaPairContact
+public import Asymptotics.Families.NSBetaPairContactLaw
 public import Asymptotics.Families.NSBetaFullLaw
 public import Asymptotics.Families.NSBetaFullFit
 public import Asymptotics.Families.GenBetaEndpointGlobal
