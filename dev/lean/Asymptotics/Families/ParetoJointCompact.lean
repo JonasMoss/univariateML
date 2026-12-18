@@ -175,7 +175,7 @@ theorem compact_exclusion (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
   have hc : Continuous fun z : ℝ × ℝ ↦ (z.1, j.params p z.2) :=
     continuous_fst.prodMk ((j.params_continuous p).comp continuous_snd)
   have hinj : InjOn (fun z : ℝ × ℝ ↦ (z.1, j.params p z.2)) K := fun a _ b _ h ↦
-    Prod.ext (congrArg Prod.fst h) (by
+    Prod.ext (Prod.ext_iff.mp h).1 (by
       simpa [Free.params_index] using congrArg (fun q : Param ↦ q.2 j.index) h)
   have hD : MapsTo (fun z : ℝ × ℝ ↦ (z.1, j.params p z.2)) K ParetoJointCompact.superunit :=
     fun _ hz ↦ ⟨j.params_mem hp (hKD hz), ha⟩
