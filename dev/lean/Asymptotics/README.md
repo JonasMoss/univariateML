@@ -29,6 +29,11 @@ finite-dimensional convergence for one compensated edge with support tests.
 [TukeyFractionalLikelihood](Families/TukeyFractionalLikelihood.lean)
 combines both edges and the Gaussian score. [TukeyFractionalShape](Families/TukeyFractionalShape.lean)
 controls the actual shape gain near fixed test shifts.
+[TukeyFractionalFixed](Families/TukeyFractionalFixed.lean) centers the
+fixed-shape correction and [TukeyFractionalPoleSum](Families/TukeyFractionalPoleSum.lean)
+controls its Taylor error. [TukeyFractionalPhysical](Families/TukeyFractionalPhysical.lean)
+gives the joint law of the actual ratios at finite lists of tests,
+including the exact held-scale constraint.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint

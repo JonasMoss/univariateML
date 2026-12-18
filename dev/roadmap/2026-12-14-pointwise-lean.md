@@ -242,9 +242,10 @@ shape-only corollary and the joint gains. For fractional shapes the
 [joint Poisson theorem](../research/asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
 combines both compensated factors with the Gaussian score. Support
 counts retain exact infeasibility. Relative clearance controls the
-physical shape gain near fixed tests. Next compare the fixed-shape
-likelihood with its two compensated terms in the affine chart, then
-apply the finite-test maximizer theorem.
+physical shape gain near fixed tests. The [fixed-shape remainder](../research/asymptotics-coverage/two-endpoints.md#fixed-shape-remainder)
+now gives the physical likelihood ratio limit for finite lists of
+fixed endpoint shifts and convergent shape coordinates. This includes
+the exact held-scale plane. Next apply the finite-test maximizer theorem.
 
 The 25 written laws include seven Tukey rows.
 For regular Tukey lambda, separate

@@ -248,8 +248,9 @@ also allows both endpoints and shape to vary.
 holds with probability tending to one for every compatible truth below
 shape one and every fitting mask. The [critical global laws](two-endpoints.md#critical-tukey-global-laws)
 now cover every shape-free fit at one half, including the likelihood gain.
-For shapes in $(1/2,1)$, the [two compensated Poisson factors](two-endpoints.md#fractional-tukey-likelihood-limits)
-and Gaussian score converge jointly. Four joint estimator limits remain written.
+For shapes in $(1/2,1)$, [finite lists of physical likelihood ratios](two-endpoints.md#fractional-tukey-likelihood-limits)
+converge to two compensated Poisson factors times a Gaussian factor.
+Four joint estimator limits remain written.
 
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)

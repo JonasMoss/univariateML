@@ -5,9 +5,10 @@ for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/di
 at $1/2\le\lambda_0<1$. The [critical global theorem](../../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
 covers all three critical rows and the additional shape-only corollary.
 The four fractional estimator rows remain written. Lean proves
-[joint convergence of the compensated factors](../asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
-and controls the physical shape increment near fixed trials.
-The fixed-shape likelihood remainder and maximizer transfer are open.
+[joint convergence of the physical likelihood ratios](../asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
+for finite lists in the inverse affine chart, including held scale and the
+[fixed-shape remainder](../asymptotics-coverage/two-endpoints.md#fixed-shape-remainder).
+The maximizer transfer remains open.
 [Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 the critical likelihood expansion, the shape increment with clearance
 and uniform negativity of the shape curvature. The

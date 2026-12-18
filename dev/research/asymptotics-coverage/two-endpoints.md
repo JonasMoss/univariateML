@@ -273,12 +273,11 @@ critical rows with free shape.
 
 ## Fractional Tukey likelihood limits
 
-**Both compensated endpoint factors and the shape score now converge
-jointly in Lean.** This covers any finite list of trial shifts. The
-[main theorem](../../lean/Asymptotics/Families/TukeyFractionalLikelihood.lean)
-uses the same observations for all three terms. The limit uses two
-independent Poisson processes and an independent Gaussian. Each process
-is shared across the entire list.
+**The actual likelihood ratios converge jointly in Lean at every
+finite list of fixed endpoint shifts and convergent shape coordinates.** The [physical likelihood theorem](../../lean/Asymptotics/Families/TukeyFractionalPhysical.lean)
+uses the [compensated factors and shape score](../../lean/Asymptotics/Families/TukeyFractionalLikelihood.lean)
+from the same sample. The entire list shares two independent Poisson
+processes and an independent Gaussian in the limit.
 
 Write $s=\lambda_0\in(1/2,1)$, $\alpha=1/s$, $\beta=\alpha-1$ and
 $r_n=n^s$. For an observation $X$ in the normalized support $(0,2)$,
@@ -339,14 +338,57 @@ shape changes and nearby endpoint tests. The neighborhood size depends
 on the allowed failure probability. It need not work simultaneously at
 every possible contact.
 
+### Fixed-shape remainder
+
+Write $D=(u+v)/2$, $a=1-D/r_n$, $m=u/r_n$. In the inverse affine
+chart the trial sends $x$ to $y=ax+m$. Its physical support is
+$(-L,2+R)$ with $L=u/(ar_n)$ and $R=v/(ar_n)$. Let $G_n$ be its
+fixed-shape log gain. For every fixed $u,v$ and $\epsilon>0$,
+[the remainder theorem](../../lean/Asymptotics/Families/TukeyFractionalFixed.lean)
+gives
+$$
+ P\{\text{both edge tests feasible},\
+       |G_n-B_{Ln}(u)-B_{Rn}(v)|\ge\epsilon\}\longrightarrow0.
+$$
+
+The cancellation matters because $n/r_n$ diverges. Remove the two
+poles by writing $g(x)=\log f_s(x)-\beta\log x-\beta\log(2-x)$.
+After subtracting the two **uncompensated** marks the linear term per
+observation is
+$$
+  r_n^{-1}\{(u-Dx)g'(x)-(1+2\beta)D\}.
+$$
+The Jacobian contributes $-D$ and the two logarithms contribute
+$-2\beta D$. Reflection about one reduces the expectation of the
+braces to the [centered radius identity](../../lean/Asymptotics/Families/TukeyFractionalRadiusTransfer.lean).
+It equals $-(u+v)\beta E[X^{-1}]$, exactly the required compensation.
+Splitting $g'$ at the midpoint lets the [weaker pole bound](../../lean/Asymptotics/Families/TukeyFractionalCenter.lean)
+control the centered fluctuations.
+
+With relative clearance the remaining error per observation is at most
+$C r_n^{-2}\min(x,2-x)^{\alpha-3}$. Since $3-\alpha<2$, the
+[sum of these errors](../../lean/Asymptotics/Families/TukeyFractionalPoleSum.lean)
+vanishes in probability, even when the displayed bound has infinite
+expectation. Truncation below a small multiple of $1/r_n$ costs an
+arbitrarily small probability.
+
+Adding the shape increment at $t=s+z_n/\sqrt n$ gives the finite-list
+law for the physical ratios whenever $z_n\to z$. With probability
+tending to one the two support decisions agree. When they reject the
+trial both ratios are zero. On feasible tests the log error vanishes
+in probability, so tightness of the comparison ratios controls the
+additive error after exponentiation.
+
+The exact held-scale chart has $t=sa$, hence
+$z_n=-sD\sqrt n/r_n\to0$. In the [held-scale corollary](../../lean/Asymptotics/Families/TukeyFractionalPhysical.lean)
+the Gaussian factor is one and both Poisson factors remain. This is
+the likelihood on a different plane from holding shape, even though
+the two limits agree.
+
 ## Next proofs for Tukey
 
-The outstanding likelihood comparison is at **fixed shape**. In the
-inverse affine chart set $m=u/r_n$ and $a=1-(u+v)/(2r_n)$. The actual
-physical shifts are $L=u/(a r_n)$ and $R=v/(a r_n)$. Prove that the log
-gain at $(L,R,s)$ differs from $B_{Ln}(u)+B_{Rn}(v)$ by $o_P(1)$ on
-feasible tests. This requires centering the less singular part of the
-log density and bounding its change along the affine trial. Combine
-with the shape result and [global selection](#joint-concavity-and-global-uniqueness)
-to transfer the four written estimator laws. The contact and alias
-problems above shape one have separate limit geometry.
+Apply the finite-test maximizer theorem to these likelihood ratios
+and [global selection](#joint-concavity-and-global-uniqueness). Recover
+the four written fractional estimator laws and optimized gains in
+the original parameters. The contact and alias problems above shape
+one have separate limit geometry.

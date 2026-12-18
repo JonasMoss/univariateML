@@ -1595,6 +1595,9 @@ public import Asymptotics.Families.TukeyJointProcess
 public import Asymptotics.Families.TukeyFractionalLikelihood
 public import Asymptotics.Families.TukeyFractionalShape
 public import Asymptotics.Families.TukeyFractionalWindows
+public import Asymptotics.Families.TukeyFractionalFixed
+public import Asymptotics.Families.TukeyFractionalPhysical
+public import Asymptotics.Families.TukeyFractionalPoleSum
 public import Asymptotics.Families.TukeyJointBelowOne
 public import Asymptotics.Families.TukeyJointChart
 public import Asymptotics.Families.TukeyJointConcavity
