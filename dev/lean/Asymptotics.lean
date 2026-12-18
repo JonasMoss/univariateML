@@ -613,6 +613,10 @@ public import Asymptotics.Families.GB2EdgeAttainment
 public import Asymptotics.Families.GB2EdgeSelected
 public import Asymptotics.Families.GB2EdgeFaces
 public import Asymptotics.Families.GB2EdgeTransfer
+public import Asymptotics.Families.GB2EdgeGrid
+public import Asymptotics.Families.GB2EdgeLogistic
+public import Asymptotics.Families.GB2EdgeSpread
+public import Asymptotics.Families.GB2EdgeInterior
 public import Asymptotics.Families.LeftGB2DoubleParetoDrift
 public import Asymptotics.Families.LeftGB2DoubleParetoExperiment
 public import Asymptotics.Families.LeftGB2KinkLimit

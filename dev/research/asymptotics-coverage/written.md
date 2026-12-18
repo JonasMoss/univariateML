@@ -633,9 +633,11 @@ The [twice log likelihood gain](../../lean/Asymptotics/Families/GB2EdgeTruth.lea
 over fully specified truth tends in distribution to $2M+2E_1+Z^2$.
 
 The [standardized estimator law](../evaluations/2026-12-13-gb2-edges.md#attainment-and-selection-in-lean)
-needs no assumed maximizer. All four rows stay in the written inventory
-pending strict positivity of the finite GB2 probability and conditional
-physical parameter recovery, including reflection.
+needs no assumed maximizer. A [direct spacing proof](../../lean/Asymptotics/Families/GB2EdgeInterior.lean)
+gives a strictly positive limiting probability of a finite GB2 fit,
+both for existence of such a maximizer and for the selected estimator.
+All four rows stay in the written inventory pending conditional physical
+parameter recovery, including reflection.
 
 ### GB2 and Feller–Pareto at lognormal truth
 

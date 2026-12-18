@@ -355,9 +355,10 @@ have [exact selection laws](../evaluations/2026-12-13-gb2-edges.md#exact-decisio
 for both widths. The [attainment proof](../evaluations/2026-12-13-gb2-edges.md#attainment-and-selection-in-lean)
 constructs a measurable estimator on the standardized log scale. It
 attains the global maximum with probability tending to one. The chance
-of global chart winners on different faces tends to zero. Positivity
-of finite GB2 selection and conditional recovery of the original
-parameters remain written.
+of global chart winners on different faces tends to zero. Finite GB2 selection has a
+[strictly positive limit](../evaluations/2026-12-13-gb2-edges.md#strict-positivity-of-finite-gb2-selection-in-lean).
+Conditional recovery of the original parameters including reflection
+remains written.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
