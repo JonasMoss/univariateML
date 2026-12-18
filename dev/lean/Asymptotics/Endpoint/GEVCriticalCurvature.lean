@@ -2,8 +2,6 @@ module
 
 public import Asymptotics.Endpoint.GEVLocalUniform
 import all Asymptotics.Edge.General
-import Asymptotics.Endpoint.GPDJointLimit
-import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.TriangFit
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Asymptotics.Local.Uniform

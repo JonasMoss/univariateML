@@ -5,8 +5,6 @@ import all Asymptotics.Families.TriangHeldModeEndpoints
 import all Asymptotics.Endpoint.TriangFit
 import all Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Edge.General
-import Asymptotics.Endpoint.GPDJointLimit
-import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 set_option linter.style.header false

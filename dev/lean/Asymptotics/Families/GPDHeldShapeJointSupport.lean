@@ -7,7 +7,6 @@ import Mathlib.MeasureTheory.Measure.Prod
 import Asymptotics.Threshold.JumpReduction
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
-import Asymptotics.Endpoint.GPDJointLimit
 
 set_option linter.style.header false
 public section

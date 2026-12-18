@@ -4,8 +4,6 @@ public import Asymptotics.Endpoint.TriangFaceRates
 import all Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Edge.General
-import Asymptotics.Endpoint.GPDJointLimit
-import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 set_option linter.style.header false
