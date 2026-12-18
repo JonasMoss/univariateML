@@ -186,20 +186,22 @@ families use [GenBetaJointLimits](Families/GenBetaJointLimits.lean)
 for the critical and fractional laws. The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
 explains the five-point recovery and the signs of the endpoint errors.
 
-With threshold and scale both free and all Pareto shapes held, see
-[ParetoScaleGlobal](Families/ParetoScaleGlobal.lean) for attainment,
-consistency and regular efficiency, [ParetoScaleUnique](Families/ParetoScaleUnique.lean)
-for uniqueness with high probability and [ParetoScaleLimits](Families/ParetoScaleLimits.lean)
-for the independent endpoint and scale limits at exponents up to two.
+With a free threshold and one free Pareto coefficient,
+[ParetoJointGlobal](Families/ParetoJointGlobal.lean) proves attainment,
+consistency, uniqueness with high probability and all three limit laws
+from three family inputs. With threshold and scale both free and all
+shapes held, [ParetoScaleGlobal](Families/ParetoScaleGlobal.lean) supplies
+the inputs and states regular efficiency and uniqueness, and
+[ParetoScaleLimits](Families/ParetoScaleLimits.lean) gives the independent
+endpoint and scale limits at exponents up to two.
 The [proof guide](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-scale)
 tracks the normalizations and the reusable steps.
 
 For a free threshold and upper shape with scale held, see
-[ParetoShapeGlobal](Families/ParetoShapeGlobal.lean),
-[ParetoShapeUnique](Families/ParetoShapeUnique.lean) and
+[ParetoShapeGlobal](Families/ParetoShapeGlobal.lean) and
 [ParetoShapeLimits](Families/ParetoShapeLimits.lean). The
 [upper-shape argument](../../research/asymptotics-coverage/pointwise-tools.md#pareto-threshold-and-upper-shape)
-uses the same compact identification, curvature and transfer theorems.
+uses the same generic theorems.
 The variance simplifies to the squared upper shape for Pareto IV
 in both mixed-rate regimes.
 

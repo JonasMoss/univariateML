@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoShapeBasic
+public import Asymptotics.Families.ParetoJointTransfer
 import Asymptotics.Families.ParetoShapeNormalizer
 import all Asymptotics.Families.ParetoScaleBounds
 
@@ -28,6 +28,7 @@ open Real Set
 namespace Asymptotics.ParetoShapeGlobal
 
 open ParetoClanMoving UnivariateML.Beta
+open ParetoJointTransfer (region)
 
 variable {p : GB2.Parameter}
 

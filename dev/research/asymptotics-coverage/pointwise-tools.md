@@ -863,7 +863,7 @@ Write $a=\gamma p$, $b=\gamma q$ and
 $c=\gamma/(aB(p,q)s^a)$. These are pointwise laws at an iid truth.
 For $a>1$ a [measurable rule](../../lean/Asymptotics/Families/ParetoScaleRule.lean)
 can select a maximum whenever one exists, using only the data and held
-shapes. [Global uniqueness](../../lean/Asymptotics/Families/ParetoScaleUnique.lean)
+shapes. [Global uniqueness](../../lean/Asymptotics/Families/ParetoScaleGlobal.lean)
 includes attainment with probability tending to one. Arbitrary behavior
 on exceptional samples of vanishing probability is allowed.
 
@@ -907,18 +907,18 @@ Every other observation has $d>\delta$ for every feasible threshold.
 For $v\le1$ the mean log likelihood is then at most a constant plus
 $(b/2)\log v$. This excludes scale collapse on the same event.
 [Exterior comparison](../../lean/Asymptotics/Families/ParetoScaleExterior.lean)
-and [compact identification](../../lean/Asymptotics/Families/ParetoScaleCompact.lean)
+and [compact identification](../../lean/Asymptotics/Families/ParetoJointCompact.lean)
 therefore localize all maxima.
 
-The [directional test](../../lean/Asymptotics/Families/ParetoScaleCurvature.lean)
+The [directional test](../../lean/Asymptotics/Families/ParetoScaleGlobal.lean)
 uses the negative pole in directions moving the endpoint when $a\le2$.
 For a pure scale direction the expected curvature is finite and negative.
-For $a>2$ the [joint Hessian identity](../../lean/Asymptotics/Families/ParetoScaleCurvatureRegular.lean)
+For $a>2$ the [joint Hessian identity](../../lean/Asymptotics/Families/ParetoJointCurvature.lean)
 covers every direction. Strict concavity on the feasible part of one
 fixed neighborhood follows eventually almost surely. Global localization
 in Lean holds with probability tending to one. Together they imply
-[agreement](../../lean/Asymptotics/Families/ParetoScaleTransfer.lean) with
-the [local mixed-rate fit](../../lean/Asymptotics/Families/ParetoScaleLocal.lean).
+[agreement](../../lean/Asymptotics/Families/ParetoJointCurvature.lean) with
+the [local mixed-rate fit](../../lean/Asymptotics/Families/ParetoJointLocal.lean).
 
 ### Pareto threshold and upper shape
 
@@ -927,7 +927,7 @@ truth. Use the same $a=\gamma p$ and $c=\gamma/(aB(p,q)s^a)$ as above.
 For $a>1$, the [global theorems](../../lean/Asymptotics/Families/ParetoShapeGlobal.lean)
 give a measurable rule maximizing whenever a maximum exists and consistency
 for a total likelihood loss of $o_P(1)$ on the log scale. The probability
-that a [unique global maximum](../../lean/Asymptotics/Families/ParetoShapeUnique.lean)
+that a [unique global maximum](../../lean/Asymptotics/Families/ParetoShapeGlobal.lean)
 exists tends to one.
 
 * For $a>2$ the joint root-$n$ limit has covariance equal to the inverse
@@ -967,6 +967,10 @@ it gives global uniqueness with high probability. For one free nuisance
 coordinate the [local theorem](../../lean/Asymptotics/Families/ParetoJointLocal.lean)
 undoes the two normalizations. The [transfer](../../lean/Asymptotics/Families/ParetoJointTransfer.lean)
 then reflects the outward displacement into the physical threshold error.
+The [generic global theorems](../../lean/Asymptotics/Families/ParetoJointGlobal.lean)
+take three family inputs (an exterior box, a compact envelope and negative
+pure-nuisance curvature) and give attainment, consistency, uniqueness and
+all three limit laws for either free coordinate.
 
 ### One beta endpoint with free nuisance parameters
 
@@ -1895,28 +1899,24 @@ python3 dev/tools/cloud-lean-check.py \
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
 
-The joint Pareto build checked these 31 targets and their dependencies.
+The joint Pareto build checked 31 targets and their dependencies before
+the scale and shape stacks were merged into the generic
+[global theorems](../../lean/Asymptotics/Families/ParetoJointGlobal.lean).
 The transitive axiom audit covered 219 theorems, including private helpers,
-and found only `propext`, `Classical.choice` and `Quot.sound`.
+and found only `propext`, `Classical.choice` and `Quot.sound`. The merged
+modules below have not yet been rebuilt.
 
 ```sh
 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.ParetoJointCompact Asymptotics.Families.ParetoJointCurvature \
-  Asymptotics.Families.ParetoJointLocal Asymptotics.Families.ParetoJointTransfer \
-  Asymptotics.Families.ParetoJointUnique Asymptotics.Families.ParetoShapeBasic \
-  Asymptotics.Families.ParetoShapeBounds Asymptotics.Families.ParetoShapeCompact \
-  Asymptotics.Families.ParetoShapeCurvature Asymptotics.Families.ParetoShapeGlobal \
-  Asymptotics.Families.ParetoShapeLimits Asymptotics.Families.ParetoShapeLocal \
-  Asymptotics.Families.ParetoShapeNormalizer Asymptotics.Families.ParetoShapeRegular \
-  Asymptotics.Families.ParetoShapeTransfer Asymptotics.Families.ParetoShapeUnique \
-  Asymptotics.Families.ParetoScaleBasic Asymptotics.Families.ParetoScaleBounds \
-  Asymptotics.Families.ParetoScaleCompact Asymptotics.Families.ParetoScaleCurvature \
-  Asymptotics.Families.ParetoScaleCurvatureRegular Asymptotics.Families.ParetoScaleExterior \
+  Asymptotics.Families.ParetoJointGlobal Asymptotics.Families.ParetoJointLocal \
+  Asymptotics.Families.ParetoJointTransfer Asymptotics.Families.ParetoJointUnique \
+  Asymptotics.Families.ParetoShapeBounds Asymptotics.Families.ParetoShapeGlobal \
+  Asymptotics.Families.ParetoShapeLimits Asymptotics.Families.ParetoShapeNormalizer \
+  Asymptotics.Families.ParetoScaleBounds Asymptotics.Families.ParetoScaleExterior \
   Asymptotics.Families.ParetoScaleFrequency Asymptotics.Families.ParetoScaleGlobal \
   Asymptotics.Families.ParetoScaleInformation Asymptotics.Families.ParetoScaleLimits \
-  Asymptotics.Families.ParetoScaleLocal Asymptotics.Families.ParetoScaleRegular \
-  Asymptotics.Families.ParetoScaleRule Asymptotics.Families.ParetoScaleTransfer \
-  Asymptotics.Families.ParetoScaleUnique
+  Asymptotics.Families.ParetoScaleRegular Asymptotics.Families.ParetoScaleRule
 python3 dev/research/asymptotics-coverage/global_map.py --check
 ```
 

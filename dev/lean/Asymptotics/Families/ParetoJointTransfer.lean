@@ -8,7 +8,8 @@ set_option linter.style.header false
 # Joint limits from local Pareto fits with one free nuisance coefficient
 
 The local criterion uses the outward threshold shift and one positive
-nuisance coordinate. A chart supplies the corresponding GB2 parameter.
+nuisance coordinate. A chart supplies the corresponding GB2 parameter;
+`Free` names the two charts used, physical scale and upper shape.
 Global optimality forces strict feasibility once a feasible local fit is
 available. Consistency and local curvature then identify both coordinates
 on one event. A final reflection gives the physical threshold law.
@@ -29,6 +30,43 @@ open ParetoClanMoving
 open ParetoThresholdGlobal (excesses)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+/-- The free nuisance coordinate: physical scale (GB2 index 3) or upper shape (index 2). -/
+inductive Free where
+  | scale
+  | shape
+
+@[expose] def Free.pick {α : Type*} (j : Free) (a b : α) :=
+  match j with
+  | .scale => a
+  | .shape => b
+
+@[expose] def Free.index (j : Free) : Fin 4 := j.pick 3 2
+
+/-- Replace the free coordinate of `p` by `b`. -/
+@[expose] noncomputable def Free.params (j : Free) (p : GB2.Parameter) (b : ℝ) : GB2.Parameter :=
+  !₂[p 0, p 1, j.pick (p 2) b, j.pick b (p 3)]
+
+theorem Free.params_truth (j : Free) (p : GB2.Parameter) : j.params p (p j.index) = p := by
+  cases j <;> ext i <;> fin_cases i <;> rfl
+
+theorem Free.params_index (j : Free) (p : GB2.Parameter) (b : ℝ) : j.params p b j.index = b := by
+  cases j <;> rfl
+
+theorem Free.index_pos (j : Free) {p : GB2.Parameter} (hp : p ∈ GB2.domain) : 0 < p j.index := by
+  cases j
+  exacts [hp.2.2.2, hp.2.2.1]
+
+theorem Free.params_mem (j : Free) {p : GB2.Parameter} (hp : p ∈ GB2.domain) {b : ℝ} (hb : 0 < b) :
+    j.params p b ∈ GB2.domain := by
+  cases j
+  exacts [⟨hp.1, hp.2.1, hp.2.2.1, hb⟩, ⟨hp.1, hp.2.1, hb, hp.2.2.2⟩]
+
+theorem Free.params_continuous (j : Free) (p : GB2.Parameter) : Continuous (j.params p) := by
+  apply (PiLp.continuous_toLp 2 _).comp
+  apply continuous_pi
+  intro i
+  cases j <;> fin_cases i <;> first | exact continuous_const | exact continuous_id
 
 variable (params : GB2.Parameter → ℝ → GB2.Parameter)
 
@@ -163,5 +201,28 @@ theorem reflected_limit (p : GB2.Parameter) (t : ℝ)
     ht.continuous_comp (g := fun z : ℝ × ℝ ↦ (-z.1, z.2))
       (continuous_fst.neg.prodMk continuous_snd)
 
-end Asymptotics.ParetoJointTransfer
+end ParetoJointTransfer
+
+namespace ParetoScaleGlobal
+
+/-- Threshold and physical scale, with all three shapes held. -/
+noncomputable abbrev params : GB2.Parameter → ℝ → GB2.Parameter :=
+  ParetoJointTransfer.Free.params .scale
+noncomputable abbrev criterion := ParetoJointTransfer.criterion params
+noncomputable abbrev outward {n : ℕ} (p : GB2.Parameter) (d : Fin n → ℝ) :=
+  ParetoJointTransfer.outward params p d
+
+end ParetoScaleGlobal
+
+namespace ParetoShapeGlobal
+
+/-- Threshold and upper shape, with power, lower shape and scale held. -/
+noncomputable abbrev params : GB2.Parameter → ℝ → GB2.Parameter :=
+  ParetoJointTransfer.Free.params .shape
+noncomputable abbrev criterion := ParetoJointTransfer.criterion params
+noncomputable abbrev outward {n : ℕ} (p : GB2.Parameter) (d : Fin n → ℝ) :=
+  ParetoJointTransfer.outward params p d
+
+end ParetoShapeGlobal
+end Asymptotics
 end

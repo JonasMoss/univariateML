@@ -1,23 +1,24 @@
 module
 
-public import Asymptotics.Families.ParetoScaleBasic
+public import Asymptotics.Families.ParetoThresholdTransfer
 public import Asymptotics.Families.ParetoClanJointLimit
 
 set_option linter.style.header false
 
 /-!
-# Joint regular law for a Pareto threshold and scale
+# Chart restriction for joint regular Pareto laws
 
 A consistent global near maximizer restricts to any sufficiently small
 neighbourhood in the free coordinates. In log excess observations the
 physical likelihood then agrees with the regular moving-support slice.
-The free coordinates in order are the lower endpoint and physical scale.
+`ParetoJointGlobal` applies this to the threshold with free scale or
+upper shape.
 
 ## Deviations
 
-The lower exponent exceeds two. Shapes are fixed at truth. The transfer
-uses consistency as an explicit input and allows total log likelihood
-loss tending to zero in probability.
+The lower exponent exceeds two. The transfer uses consistency as an
+explicit input and allows total log likelihood loss tending to zero in
+probability.
 -/
 
 public section
@@ -103,80 +104,5 @@ theorem regular_slice_of_consistent [IsProbabilityMeasure P]
 
 end ParetoClanJoint
 
-namespace ParetoScaleGlobal
-
-open ParetoClanJoint
-
-local notation "V" => GB2.Parameter
-local notation "U" => EuclideanSpace ℝ (Fin 2)
-
-/-- Threshold and physical scale in the full joint information matrix. -/
-@[expose] def jointCoords : Fin 2 ↪ Fin 5 :=
-  ⟨![0, 4], by intro i j; fin_cases i <;> fin_cases j <;> decide⟩
-
-@[expose] def jointVector (z : ℝ × ℝ) : U := !₂[z.1, z.2]
-
-theorem jointVector_continuous : Continuous jointVector := by
-  apply (PiLp.continuous_toLp 2 _).comp
-  apply continuous_pi
-  intro i
-  fin_cases i
-  · exact continuous_fst
-  · exact continuous_snd
-
-private theorem jointVector_truth (t : ℝ) (p : V) :
-    jointVector (t, p 3) = Held.freeTruth jointCoords (report t p) := by
-  ext i
-  fin_cases i <;> rfl
-
-private theorem param_joint (t : ℝ) (p : V) (z : U) :
-    param (freeChart t p jointCoords z) = (z 0, params p (z 1)) := by
-  apply Prod.ext
-  · exact Held.chart_free jointCoords (report t p) z 0
-  · ext i
-    fin_cases i
-    · exact Held.chart_held jointCoords (report t p) z (i := 1)
-        (by rintro ⟨j, hj⟩; fin_cases j <;> contradiction)
-    · exact Held.chart_held jointCoords (report t p) z (i := 2)
-        (by rintro ⟨j, hj⟩; fin_cases j <;> contradiction)
-    · exact Held.chart_held jointCoords (report t p) z (i := 3)
-        (by rintro ⟨j, hj⟩; fin_cases j <;> contradiction)
-    · exact Held.chart_free jointCoords (report t p) z 1
-
-private theorem fitLog_joint (t y : ℝ) (p : V) (z : ℝ × ℝ) :
-    fitLog t y (freeChart t p jointCoords (jointVector z)) =
-      criterion p (t + exp y) z := by
-  rw [fitLog_eq, param_joint]
-  rfl
-
-private theorem regular_slice_region {p : V} (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1)
-    (t : ℝ) : Metric.closedBall (Held.freeTruth jointCoords (report t p)) (regularRadius hp ha t)
-      ⊆ jointVector '' region := by
-  intro z hz
-  have h : freeChart t p jointCoords z ∈ domain := by
-    apply (regularRadius_spec hp ha t).2.1
-    rw [Metric.mem_closedBall, ← freeChart_truth t p jointCoords,
-      (freeChart_isometry t p jointCoords).dist_eq]
-    exact Metric.mem_closedBall.mp hz
-  have hd := param_domain h
-  rw [param_joint] at hd
-  exact ⟨(z 0, z 1), hd.1.2.2.2, by ext i; fin_cases i <;> rfl⟩
-
-/-- Regular joint asymptotics in the two physical free coordinates.
-Any consistent global near maximizer has the inverse-information limit. -/
-theorem regular_near_of_consistent [IsProbabilityMeasure P]
-    {p : V} (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1) (t : ℝ)
-    (s : IIDSample P (ParetoClanMoving.law t (p 3) (p 0) (p 1) (p 2)))
-    (m : EstimatorSequence Ω (ℝ × ℝ)) (slack : ℕ → Ω → ℝ)
-    (hs0 : ∀ n ω, 0 ≤ slack n ω) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : NearMaximum P (extendedTotal s (criterion p)) region m slack)
-    (hc : Consistent P m.estimate (t, p 3)) :
-    Efficient P (fun n ω ↦ jointVector (m.estimate n ω)) (jointVector (t, p 3))
-      ((information p).submatrix jointCoords jointCoords) :=
-  regular_slice_of_consistent hp ha t jointCoords jointVector jointVector_continuous
-    (jointVector_truth t p) (regular_slice_region hp ha t) (fun y ↦ fitLog_joint t y p)
-    s m slack hs0 hs hm hc
-
-end ParetoScaleGlobal
 end Asymptotics
 end
