@@ -207,7 +207,7 @@ of that selected local maximum. Its probability of being in the
 strictly concave region with the global maximum tends to one.
 They therefore coincide with probability tending to one. The Poisson
 normalization uses the [edge scale](../../lean/Asymptotics/Edge/General.lean)
-with CDF coefficient $C_0/a$ and the [compensated score](../../lean/Asymptotics/Endpoint/PowerBeta.lean).
+with CDF coefficient $C_0/a$ and the [compensated score](../../lean/Asymptotics/Edge/Poisson.lean).
 The argument identifying the selected local fit with the global one
 is written only.
 

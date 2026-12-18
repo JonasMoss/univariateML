@@ -6,6 +6,8 @@ import all Asymptotics.Families.TukeyFractionalLocation
 import all Asymptotics.Families.TukeyBoundedCap
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Endpoint.PowerBeta
 import Mathlib.Tactic
 

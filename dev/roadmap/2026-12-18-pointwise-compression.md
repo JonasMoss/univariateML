@@ -156,8 +156,16 @@ are a literal pair. *Checked.*
 | `SupportEdgeSpacing` and `SupportEdgeSpacingAboveOne` differ in 54 lines, which split $\alpha\le1$ from $\alpha\ge1$ | ~0.3k | checked |
 | Two argmax continuous-mapping developments that do not import each other: `Basic/{CompactWinner,WindowWinner,CompactLimit,...}` and `Families/Rateup*Argmax` | ~1.1k | checked imports |
 
-**Inverted dependencies.** `Edge/General` imports `Endpoint/PowerBeta`
-and `Endpoint/GPDJoint`. `Endpoint/UnitSpacing` imports
+**Inverted dependencies.** `Edge/General` imported `Endpoint/PowerBeta`
+and `Endpoint/GPDJoint`. *Fixed:* the Poisson objects now live in
+[Edge/Poisson](../lean/Asymptotics/Edge/Poisson.lean) and
+[Edge/PoissonWindow](../lean/Asymptotics/Edge/PoissonWindow.lean), the rates
+in [Edge/GaussianRates](../lean/Asymptotics/Edge/GaussianRates.lean), and
+`Endpoint/PowerBeta` is an instance of `Edge/General`. No `Edge/` module
+imports `Endpoint/PowerBeta` or a GPD file. `Edge/General` still imports
+the family-free `Endpoint/RareWindowMixed`; `Edge/Joint` imports
+`Endpoint/TriangCharacteristic` and `Edge/EndpointCurvature` imports
+`Families/GB2LocalDerivatives`. `Endpoint/UnitSpacing` imports
 `Families/SupportEdgeSpacing`. `Confine/Slice` imports Families files.
 
 **Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and

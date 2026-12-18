@@ -5,6 +5,7 @@ import all Asymptotics.Families.TriangHeldFaceLeftRates
 import all Asymptotics.Endpoint.TriangFacePoisson
 import all Asymptotics.Endpoint.TriangFaceArgmax
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.Poisson
 public import UnivariateML.Family.J6Triangular
 import all UnivariateML.Family.J6Triangular
 

@@ -2603,6 +2603,9 @@ public import Asymptotics.Confine.LocalDensity
 public import Asymptotics.Confine.Blocks
 public import Asymptotics.Confine.SkewNormal
 public import Asymptotics.Confine.GPD
+public import Asymptotics.Edge.Poisson
+public import Asymptotics.Edge.PoissonWindow
+public import Asymptotics.Edge.GaussianRates
 public import Asymptotics.Edge.General
 public import Asymptotics.Edge.OneSidedCurvature
 public import Asymptotics.Edge.AffineCurvature

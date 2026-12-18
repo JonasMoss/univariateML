@@ -5,6 +5,7 @@ public import Asymptotics.Families.NSBetaFractionalClearance
 public import Asymptotics.Threshold.Joint
 import all Asymptotics.Edge.General
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 
 set_option linter.style.header false
 

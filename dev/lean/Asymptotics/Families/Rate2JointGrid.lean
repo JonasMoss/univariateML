@@ -2,6 +2,7 @@ module
 public import Asymptotics.Families.Rate2UniformCounts
 public import Asymptotics.Families.Twopiece2PoissonWindows
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 import Mathlib.Topology.MetricSpace.Thickening
 
 set_option linter.style.header false

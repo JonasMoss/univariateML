@@ -1,6 +1,8 @@
 module
 
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Families.SupportEdgeCommon
 import all UnivariateML.Family.Endpoint
 

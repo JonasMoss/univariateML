@@ -5,6 +5,8 @@ public import Asymptotics.Endpoint.RareWindowMixed
 import all Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Endpoint.TriangFit
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 

@@ -1,6 +1,8 @@
 module
 public import Asymptotics.Families.Twopiece3UniformCounts
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 set_option linter.style.header false
 @[expose] public section
 open Real Set Filter Topology MeasureTheory ProbabilityTheory

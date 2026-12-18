@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Endpoint.PowerBeta
-import all Asymptotics.Endpoint.PowerBeta
+public import Asymptotics.Edge.Poisson
+import all Asymptotics.Edge.Poisson
 import Mathlib.Analysis.Convex.Deriv
 
 set_option linter.style.header false

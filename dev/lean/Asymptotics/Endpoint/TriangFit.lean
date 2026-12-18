@@ -4,6 +4,8 @@ public import Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Endpoint.TriangLimit
 public import Asymptotics.Endpoint.TriangCDF
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 set_option linter.style.header false

@@ -3,6 +3,8 @@ module
 public import Asymptotics.Edge.EndpointCurvature
 public import Asymptotics.Edge.CurvatureSelection
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Families.ParetoClanEdge
 public import Asymptotics.Families.ParetoClanThresholdScore
 

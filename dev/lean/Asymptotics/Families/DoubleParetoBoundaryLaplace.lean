@@ -3,6 +3,8 @@ public import Asymptotics.Families.DoubleParetoBoundaryContrast
 public import Asymptotics.Families.GedUniformExperiment
 public import Asymptotics.Threshold.Exponential
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Families.DoubleParetoBoundaryContrast
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.Independence.Integration

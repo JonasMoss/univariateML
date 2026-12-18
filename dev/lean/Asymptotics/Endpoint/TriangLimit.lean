@@ -5,6 +5,8 @@ public import Asymptotics.Endpoint.TriangBounds
 public import Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Endpoint.TriangCharacteristic
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Edge.General
 public import Asymptotics.Confine.Basic
 import Mathlib.Analysis.Calculus.LocalExtr.Basic

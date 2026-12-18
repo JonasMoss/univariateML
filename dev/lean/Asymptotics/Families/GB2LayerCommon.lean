@@ -2,6 +2,8 @@ module
 
 public import Asymptotics.Families.GB2DoubleParetoEnvelope
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 public import UnivariateML.Family.ShapeFacesInverseBurr
 
 set_option linter.style.header false

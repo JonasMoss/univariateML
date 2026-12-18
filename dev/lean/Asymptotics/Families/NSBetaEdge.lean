@@ -4,6 +4,8 @@ public import Asymptotics.Families.SupportEdgeCommon
 public import Asymptotics.Families.NSBetaJointLaw
 public import Asymptotics.Families.NSBetaJointLimit
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 set_option linter.style.header false

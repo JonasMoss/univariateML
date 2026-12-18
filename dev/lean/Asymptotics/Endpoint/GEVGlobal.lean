@@ -6,6 +6,8 @@ public import Asymptotics.Endpoint.GEVLocalProb
 import Asymptotics.Endpoint.GPDJoint
 
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Edge.General
 public import Asymptotics.Confine.Basic
 import Asymptotics.Monotone.Crossings

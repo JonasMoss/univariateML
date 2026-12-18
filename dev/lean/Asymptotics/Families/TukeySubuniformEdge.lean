@@ -13,6 +13,8 @@ import all Asymptotics.Families.TukeyHeldJumpEndpoints
 import all UnivariateML.Family.LocScaleTukeyLambda
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 public section

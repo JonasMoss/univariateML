@@ -6,6 +6,8 @@ import all Asymptotics.Families.TukeyFixedEndpointShape
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Families.TukeyBoundedCap
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Tactic
 
 set_option linter.style.header false
