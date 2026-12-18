@@ -1669,21 +1669,25 @@ private theorem information_coord_two (p : V) :
   simp [axis_eq_single]
   ring
 
-/-- Exact first-order optimality for an exact maximizer away from the
-upper shape endpoint. No sample concavity is required. -/
-theorem maximizer_gradient_signs {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- Exact first-order optimality for an exact maximizer on a convex part `D`
+of the domain that contains every point with shape coordinate in
+`[0, p 2 + t]` for some `t > 0`. No sample concavity is required. -/
+theorem maximizer_gradient_signs_of {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (sample : IIDSample P (gaussianReal 0 1)) (n : ℕ) (w : Ω)
-    {p : V} (hp : p ∈ domain) (ht : p 2 < 1)
-    (hmax : IsMaxOn (sampleLogLikelihood sample logDensity n w) domain p) :
+    {D : Set V} (hDsub : D ⊆ domain) (hDc : Convex ℝ D) {p : V} (hp : p ∈ D)
+    {t : ℝ} (ht : 0 < t) (hD : ∀ q : V, 0 ≤ q 2 → q 2 ≤ p 2 + t → q ∈ D)
+    (hmax : IsMaxOn (sampleLogLikelihood sample logDensity n w) D p) :
     empiricalMean sample (fun x ↦ gradientCoord x p 1) n w = 0 ∧
     empiricalMean sample (fun x ↦ gradientCoord x p 2) n w ≤ 0 ∧
     (0 < p 2 → empiricalMean sample (fun x ↦ gradientCoord x p 2) n w = 0) := by
   let A : V →L[ℝ] ℝ := ∑ j ∈ Finset.range n, ∑ i : Fin 3,
     gradientCoord (sample.obs j w) p i • coordCLM i
-  have hd : HasFDerivWithinAt (sampleLogLikelihood sample logDensity n w) A domain p :=
-    HasFDerivWithinAt.fun_sum (fun j _ ↦ logDensity_gradient_within (sample.obs j w) hp)
-  have hdir (d : V) (hdp : p+d ∈ domain) : A d ≤ 0 := by
-    have htan := sub_mem_posTangentConeAt_of_segment_subset (domain_convex.segment_subset hp hdp)
+  have hp0 : 0 ≤ p 2 := (hDsub hp).1
+  have hd : HasFDerivWithinAt (sampleLogLikelihood sample logDensity n w) A D p :=
+    HasFDerivWithinAt.fun_sum (fun j _ ↦
+      (logDensity_gradient_within (sample.obs j w) (hDsub hp)).mono hDsub)
+  have hdir (d : V) (hdp : p+d ∈ D) : A d ≤ 0 := by
+    have htan := sub_mem_posTangentConeAt_of_segment_subset (hDc.segment_subset hp hdp)
     rw [add_sub_cancel_left] at htan
     exact hmax.isLocalMaxOn.hasFDerivWithinAt_nonpos hd htan
   have hA (i : Fin 3) : A (axis i) = ∑ j ∈ Finset.range n, gradientCoord (sample.obs j w) p i := by
@@ -1693,37 +1697,22 @@ theorem maximizer_gradient_signs {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     intro j hj
     rw [sum_apply]
     fin_cases i <;> simp [axis_eq_single,coordCLM_apply]
-  have hplus : p+axis 1 ∈ domain := by
-    have h : (p+axis 1) 2 = p 2 := by simp [axis_eq_single,PiLp.add_apply]
-    change 0 ≤ (p+axis 1) 2 ∧ (p+axis 1) 2 ≤ 1
-    rw [h]
-    exact hp
-  have hminus : p+(-axis 1) ∈ domain := by
-    have h : (p+(-axis 1)) 2 = p 2 := by simp [axis_eq_single,PiLp.add_apply]
-    change 0 ≤ (p+(-axis 1)) 2 ∧ (p+(-axis 1)) 2 ≤ 1
-    rw [h]
-    exact hp
+  have hmem (d : V) (h0 : 0 ≤ p 2 + d 2) (h1 : d 2 ≤ t) : p + d ∈ D :=
+    hD _ (by rw [PiLp.add_apply]; exact h0) (by rw [PiLp.add_apply]; linarith)
+  have c1 : (axis 1 : V) 2 = 0 := by simp [axis_eq_single]
+  have c1' : (-axis 1 : V) 2 = 0 := by simp [axis_eq_single]
+  have c2 (c : ℝ) : (c • axis 2 : V) 2 = c := by simp [axis_eq_single]
   have h1 : A (axis 1) = 0 := by
-    have h := hdir (axis 1) hplus
-    have h' := hdir (-axis 1) hminus
+    have h := hdir (axis 1) (hmem _ (by rw [c1]; linarith) (by rw [c1]; exact ht.le))
+    have h' := hdir (-axis 1) (hmem _ (by rw [c1']; linarith) (by rw [c1']; exact ht.le))
     rw [map_neg] at h'
     linarith
-  have hshapeP : p+(1-p 2) • axis 2 ∈ domain := by
-    have h : (p+(1-p 2) • axis 2) 2 = 1 := by simp [axis_eq_single,PiLp.add_apply,PiLp.smul_apply]
-    change 0 ≤ (p+(1-p 2) • axis 2) 2 ∧ (p+(1-p 2) • axis 2) 2 ≤ 1
-    rw [h]
-    norm_num
-  have hshapeN : p+(-p 2) • axis 2 ∈ domain := by
-    have h : (p+(-p 2) • axis 2) 2 = 0 := by simp [axis_eq_single,PiLp.add_apply,PiLp.smul_apply]
-    change 0 ≤ (p+(-p 2) • axis 2) 2 ∧ (p+(-p 2) • axis 2) 2 ≤ 1
-    rw [h]
-    norm_num
   have h2 : A (axis 2) ≤ 0 := by
-    have h := hdir ((1-p 2) • axis 2) hshapeP
+    have h := hdir (t • axis 2) (hmem _ (by rw [c2]; linarith) (by rw [c2]))
     rw [map_smul,smul_eq_mul] at h
-    exact nonpos_of_mul_nonpos_right h (sub_pos.mpr ht)
+    exact nonpos_of_mul_nonpos_right h ht
   have h2' (hh : 0 < p 2) : A (axis 2) = 0 := by
-    have h := hdir ((-p 2) • axis 2) hshapeN
+    have h := hdir ((-p 2) • axis 2) (hmem _ (by rw [c2]; linarith) (by rw [c2]; linarith))
     rw [map_smul,smul_eq_mul,neg_mul] at h
     have he := nonneg_of_mul_nonneg_right (neg_nonpos.mp h) hh
     exact le_antisymm h2 he
@@ -1736,6 +1725,18 @@ theorem maximizer_gradient_signs {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     rw [hA] at hh
     unfold empiricalMean
     rw [hh,smul_zero]
+
+/-- Exact first-order optimality for an exact maximizer away from the
+upper shape endpoint. No sample concavity is required. -/
+theorem maximizer_gradient_signs {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    (sample : IIDSample P (gaussianReal 0 1)) (n : ℕ) (w : Ω)
+    {p : V} (hp : p ∈ domain) (ht : p 2 < 1)
+    (hmax : IsMaxOn (sampleLogLikelihood sample logDensity n w) domain p) :
+    empiricalMean sample (fun x ↦ gradientCoord x p 1) n w = 0 ∧
+    empiricalMean sample (fun x ↦ gradientCoord x p 2) n w ≤ 0 ∧
+    (0 < p 2 → empiricalMean sample (fun x ↦ gradientCoord x p 2) n w = 0) :=
+  maximizer_gradient_signs_of sample n w subset_rfl domain_convex hp (sub_pos.mpr ht)
+    (fun _ h0 h1 ↦ show _ ∧ _ from ⟨h0, by linarith⟩) hmax
 
 /-- The efficient score in explicit normalized-score coordinates.  The
 earlier `efficientStatistic` definition is opaque across the module
@@ -1811,16 +1812,18 @@ private theorem efficient_strip_small {Ω : Type*} [MeasurableSpace Ω] {P : Mea
 
 /-- Exact face membership follows from the uniform gradient expansion,
 tightness and the atomless efficient score, not from the atom in the
-weak limit of the estimator. -/
-theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+weak limit of the estimator. The fit may maximize over any convex part `D`
+of the domain containing the shape coordinates `[0, 1/2)`. -/
+theorem efficient_bridge_of {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (sample : IIDSample P (gaussianReal 0 1))
-    (m : EstimatorSequence Ω V) (hmax : MaximizesInProbability sample logDensity domain m) :
+    (m : EstimatorSequence Ω V) {D : Set V} (hDsub : D ⊆ domain) (hDc : Convex ℝ D)
+    (hD : ∀ q : V, 0 ≤ q 2 → q 2 < 1/2 → q ∈ D)
+    (hmax : MaximizesInProbability sample logDensity D m)
+    (hlim : TendstoInDistribution (rootNError m.estimate 0) atTop projected (fun _ ↦ P)
+      gaussianScoreLaw) :
     Tendsto (fun n ↦
         P {ω | ¬ (m.estimate n ω 2 = 0 ↔ efficientScoreStat sample n ω ≤ 0)})
       atTop (𝓝 0) := by
-  have hc := consistent sample m hmax
-  obtain ⟨he,hr⟩ := joint_expansions sample
-  have hlim := mle_normal_face sample he hr m hmax hc
   refine tendsto_order.mpr ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le zero_le,?_⟩
   intro η hη
   have hquarter : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
@@ -1833,8 +1836,8 @@ theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     refine (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).congr' ?_
     filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
     exact (scale_eq hn).symm
-  let F (n : ℕ) := {w | ¬ (m.estimate n w ∈ domain ∧
-    IsMaxOn (sampleLogLikelihood sample logDensity n w) domain (m.estimate n w))}
+  let F (n : ℕ) := {w | ¬ (m.estimate n w ∈ D ∧
+    IsMaxOn (sampleLogLikelihood sample logDensity n w) D (m.estimate n w))}
   have hF : Tendsto (fun n ↦ P (F n)) atTop (𝓝 0) := hmax
   filter_upwards [htail,hstrip,hG.eventually (Iio_mem_nhds hquarter),hF.eventually (Iio_mem_nhds hquarter),
     eventually_gt_atTop (0:ℕ),hscale.eventually (eventually_gt_atTop (R/r)),
@@ -1862,12 +1865,14 @@ theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       exact le_of_lt (lt_of_mul_lt_mul_left (show scale n*‖p‖ < scale n*r by linarith) (scale_pos n).le)
     have hpn' : ‖p‖ < 1/2 := by
       exact lt_of_mul_lt_mul_left (by linarith [hpn] : scale n*‖p‖ < scale n*(1/2)) (scale_pos n).le
-    have hp2 : p 2 < 1 := by
+    have hp0 : 0 ≤ p 2 := (hDsub hp).1
+    have hp2 : p 2 < 1/2 := by
       have hh := PiLp.norm_apply_le p 2
-      rw [Real.norm_of_nonneg hp.1] at hh
+      rw [Real.norm_of_nonneg hp0] at hh
       linarith
-    obtain ⟨h1,h2,h2'⟩ := maximizer_gradient_signs sample n w hp hp2 hmax'
-    have hnon : 0 ≤ h 2 := by rw [hscale',PiLp.smul_apply,smul_eq_mul]; exact mul_nonneg (scale_pos n).le hp.1
+    obtain ⟨h1,h2,h2'⟩ := maximizer_gradient_signs_of sample n w hDsub hDc hp
+      (t := (1/2 - p 2)/2) (by linarith) (fun q h0 h1 ↦ hD q h0 (by linarith)) hmax'
+    have hnon : 0 ≤ h 2 := by rw [hscale',PiLp.smul_apply,smul_eq_mul]; exact mul_nonneg (scale_pos n).le hp0
     have hgn : g 1 = 0 := by change scale n * _ = 0; rw [h1,mul_zero]
     have hgs : g 2 ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (scale_pos n).le h2
     have hgi : 0 < h 2 → g 2 = 0 := by
@@ -1877,7 +1882,7 @@ theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       change scale n * _ = 0
       rw [hh,mul_zero]
     have herr (i : Fin 3) : |g i-(z i-information h i)| ≤ δ/4 := by
-      have hh := hgrad n w hgood p hp hpr i
+      have hh := hgrad n w hgood p (hDsub hp) hpr i
       have hh' := mul_le_mul_of_nonneg_left hh (scale_pos n).le
       have hz : z i = scale n*empiricalMean sample (fun x ↦ score x i) n w := by
         rw [show z = normalizedScore sample score n w from rfl,normalizedScore_mean sample hn w,
@@ -1927,6 +1932,17 @@ theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
         _ = η := ENNReal.div_mul_cancel (by norm_num) (by norm_num)
     exact eq ▸ hh
   exact hle.trans_lt ht'
+
+theorem efficient_bridge {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (sample : IIDSample P (gaussianReal 0 1))
+    (m : EstimatorSequence Ω V) (hmax : MaximizesInProbability sample logDensity domain m) :
+    Tendsto (fun n ↦
+        P {ω | ¬ (m.estimate n ω 2 = 0 ↔ efficientScoreStat sample n ω ≤ 0)})
+      atTop (𝓝 0) := by
+  obtain ⟨he,hr⟩ := joint_expansions sample
+  exact efficient_bridge_of sample m subset_rfl domain_convex
+    (fun _ h0 h1 ↦ show _ ∧ _ from ⟨h0, by linarith⟩) hmax
+    (mle_normal_face sample he hr m hmax (consistent sample m hmax))
 
 /-- Mathematical MLE limit in the closed Student model, with no further
 statistical hypotheses beyond exact maximization in probability. -/
@@ -2022,8 +2038,9 @@ private noncomputable def standardEstimator {Ω : Type*} [MeasurableSpace Ω]
 
 private theorem standard_maximizes {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {m η : ℝ} (sample : IIDSample P (normalLaw m η)) (est : EstimatorSequence Ω V)
-    (hmax : MaximizesInProbability sample logDensity domain est) :
-    MaximizesInProbability (standardSample sample) logDensity domain (standardEstimator m η est) := by
+    {D : Set V} (hD : ∀ p,normalParamEquiv m η p∈D ↔ p∈D)
+    (hmax : MaximizesInProbability sample logDensity D est) :
+    MaximizesInProbability (standardSample sample) logDensity D (standardEstimator m η est) := by
   let e := normalParamEquiv m η
   let s := standardSample sample
   let u := standardEstimator m η est
@@ -2039,27 +2056,28 @@ private theorem standard_maximizes {Ω : Type*} [MeasurableSpace Ω] {P : Measur
   intro n
   apply congrArg (fun S : Set Ω ↦ P S)
   ext w
-  change (¬ (est.estimate n w ∈ domain ∧
-    IsMaxOn (sampleLogLikelihood sample logDensity n w) domain (est.estimate n w))) ↔
-    ¬ (u.estimate n w ∈ domain ∧
-    IsMaxOn (sampleLogLikelihood s logDensity n w) domain (u.estimate n w))
+  change (¬ (est.estimate n w ∈ D ∧
+    IsMaxOn (sampleLogLikelihood sample logDensity n w) D (est.estimate n w))) ↔
+    ¬ (u.estimate n w ∈ D ∧
+    IsMaxOn (sampleLogLikelihood s logDensity n w) D (u.estimate n w))
   have hest : e (u.estimate n w) = est.estimate n w := e.right_inv _
   rw [← hest]
   apply not_congr
-  have hdom := normalParamEquiv_domain m η (u.estimate n w)
+  have hdom := hD (u.estimate n w)
   constructor
   · rintro ⟨hp,hpmax⟩
     refine ⟨hdom.mp hp,?_⟩
-    exact (Equivariance.maxOn_equiv e (normalParamEquiv_domain m η)
+    exact (Equivariance.maxOn_equiv e (hD)
       (sampleLogLikelihood s logDensity n w) (sampleLogLikelihood sample logDensity n w)
       (fun z ↦ z-(n:ℝ)*η) (fun _ _ h ↦ sub_lt_sub_right h _)
       (fun p _ ↦ hshift n w p) (hdom.mp hp)).mp hpmax
   · rintro ⟨hp,hpmax⟩
     refine ⟨hdom.mpr hp,?_⟩
-    exact (Equivariance.maxOn_equiv e (normalParamEquiv_domain m η)
+    exact (Equivariance.maxOn_equiv e (hD)
       (sampleLogLikelihood s logDensity n w) (sampleLogLikelihood sample logDensity n w)
       (fun z ↦ z-(n:ℝ)*η) (fun _ _ h ↦ sub_lt_sub_right h _)
       (fun p _ ↦ hshift n w p) hp).mpr hpmax
+
 
 /-- Full normal-face theorem at an arbitrary normal location and log-scale.
 The location component rescales, and the log-scale and inverse-df
@@ -2075,7 +2093,7 @@ theorem mle_unconditional_normal {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
       (fun z : ℝ ↦ max 0 z) (fun _ ↦ P) (gaussianReal 0 (2/3)) := by
   let s := standardSample sample
   let u := standardEstimator m η est
-  have hu := standard_maximizes sample est hmax
+  have hu := standard_maximizes sample est (normalParamEquiv_domain m η) hmax
   obtain ⟨hc,hl,hface⟩ := mle_unconditional s u hu
   have hshape := shape_unconditional s u hu
   have he (n : ℕ) (w : Ω) :
