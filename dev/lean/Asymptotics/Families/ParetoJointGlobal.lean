@@ -248,8 +248,8 @@ theorem localizes_all (H : Inputs j) (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1
   obtain ⟨K, hK, hKD, ht, hg⟩ := H.exterior hp ha t s
   obtain ⟨δ, hδ, hex⟩ := compact_exclusion j hp ha t hK hKD ht
     (H.envelope hp ha hK hKD ⟨_, ht⟩) s r hr
-  exact ParetoJointTransfer.localizes_all (Free.params j) (p j.index) (j.params_truth p) t s
-    hKD ht hg hδ hex
+  exact ParetoJointTransfer.localizes_all (fun z : ℝ × ℝ ↦ (z.1, Free.params j p z.2))
+    (θ := (t, p j.index)) (congrArg (Prod.mk t) (j.params_truth p)) s hKD ht hg hδ hex
 
 /-- One event of asymptotically full probability gives both existence and
 uniqueness over the entire open half-plane. -/

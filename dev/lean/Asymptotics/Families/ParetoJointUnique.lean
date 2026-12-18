@@ -31,18 +31,18 @@ open ParetoThresholdGlobal (excesses)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   (params : GB2.Parameter → ℝ → GB2.Parameter) (b : ℝ) {p : GB2.Parameter}
 
-/-- A single event controls the entire set of maximizers. -/
-theorem localizes_all (hchart : params p b = p)
-    (t : ℝ) (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2)))
-    {K : Set (ℝ × ℝ)} (hKD : K ⊆ region) (ht : (t, b) ∈ K)
-    (hg : ExteriorGap P (extendedTotal s (criterion params p)) region K 1)
+/-- A single event controls the entire set of maximizers of any chart
+of the threshold family: holds change the fitting set, not the argument. -/
+theorem localizes_all {E : Type*} [PseudoMetricSpace E] (chart : E → Param) {θ : E} {t : ℝ}
+    (hchart : chart θ = (t, p)) (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2)))
+    {F K : Set E} (hKD : K ⊆ F) (ht : θ ∈ K)
+    (hg : ExteriorGap P (extendedTotal s (sliceLog chart)) F K 1)
     {r δ : ℝ} (hδ : 0 < δ)
-    (hex : Excludes P (extendedMeanGap s (fun x ↦ log (D x (t, p)))
-      (criterion params p)) (K ∩ {z | r ≤ dist z (t, b)}) δ) :
+    (hex : Excludes P (extendedMeanGap s (fun x ↦ log (D x (t, p))) (sliceLog chart))
+      (K ∩ {z | r ≤ dist z θ}) δ) :
     ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
       ∀ n ω, ω ∈ G n → (∀ i, t < s.obs i ω) ∧
-        ∀ q ∈ region, IsMaxOn (extendedTotal s (criterion params p) n ω) region q →
-          dist q (t, b) < r := by
+        ∀ q ∈ F, IsMaxOn (extendedTotal s (sliceLog chart) n ω) F q → dist q θ < r := by
   obtain ⟨A, hA, hfar⟩ := hg
   have hpos : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2), t < x := by
     rw [law_eq_map]
@@ -50,9 +50,9 @@ theorem localizes_all (hchart : params p b = p)
       (p := fun x ↦ t < x) measurableSet_Ioi).mpr
     exact ae_of_all _ fun y ↦ lt_add_of_pos_right _ (exp_pos y)
   have he : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2),
-      criterion params p x (t, b) = (log (D x (t, p)) : EReal) := by
+      sliceLog chart x θ = (log (D x (t, p)) : EReal) := by
     filter_upwards [hpos] with x hx
-    change LocalRootExtended.densityLog (D x (t, params p b)) = _
+    change LocalRootExtended.densityLog (D x (chart θ)) = _
     rw [hchart]
     exact ite_eq_left (show 0 < D x (t, p) from density_pos hx)
   obtain ⟨B, hB, hnear⟩ := hex.benchmark hδ.le he
