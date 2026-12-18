@@ -7,6 +7,7 @@ public import Asymptotics.Families.ParetoClanJointMajorant
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -439,34 +440,16 @@ noncomputable def jointInformation (p : V) : Matrix (Fin 3) (Fin 3) ℝ :=
 theorem projection_variance {p : V} (hp : p∈domain) (v : W) :
     Var[fun y ↦ ⟪jointScore y p,v⟫_ℝ;law p]=⟪op (jointInformation p) v,v⟫_ℝ := by
   let := law_isProbabilityMeasure hp
-  have h := coordinate_memLp hp
-  rw [← covariance_self (projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (jointInformation p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,jointInformation]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (projection_memLp hp) v
 
 theorem information_posDef {p : V} (hp : p∈domain) :
     (jointInformation p).PosDef := by
   let := law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,jointInformation,covariance_comm]
-  intro x hx
-  let v : W := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun y ↦ ⟪jointScore y p,v⟫_ℝ;law p] by
-    rw [projection_variance hp,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (projection_memLp hp v) hzero
-  have hac : (volume : Measure ℝ)≪law p := law_volume_ac hp
-  have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
+  refine (ScoreMoments.of_projections (continuous_jointScore hp).measurable (projection_memLp hp)
+    (projection_mean hp) fun v hae ↦ ?_).posDef
+  have he := Measure.eq_of_ae_eq ((law_volume_ac hp).ae_eq hae)
     ((continuous_jointScore hp).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (jointScore_independent hp v ⟨_,congrFun he⟩))
+  exact jointScore_independent hp v ⟨_,congrFun he⟩
 
 theorem jointScoreMoments {p : V} (hp : p∈domain) :
     ScoreMoments (law p) (fun y ↦ jointScore y p) (jointInformation p) :=

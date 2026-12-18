@@ -7,6 +7,7 @@ import all UnivariateML.Family.Base8CMP
 import all UnivariateML.Family.CMP
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -143,39 +144,20 @@ theorem score_projection_mean {p : V} (hp : p 0<0) (hz : p 1=0) (v : V) :
   simp [MeasureTheory.integral_mul_const,score_coord_mean hp hz]
 
 theorem score_projection_variance {p : V} (hp : p 0<0) (hz : p 1=0) (v : V) :
-    Var[fun x ↦ ⟪score p x,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
-  have h := score_memLp hp hz
-  rw [← covariance_self (score_projection_memLp hp hz v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i)) (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    Var[fun x ↦ ⟪score p x,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ :=
+  scoreCovariance_variance (score_projection_memLp hp hz) v
 
 theorem information_posDef {p : V} (hp : p 0<0) (hz : p 1=0) :
     (information p).PosDef := by
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score p k,v⟫_ℝ;law p] by
-    rw [score_projection_variance hp hz,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp hz v) hzero
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp hp hz)
+    (score_projection_mean hp hz) fun v hae ↦ ?_).posDef
   have he (k : ℕ) : ⟪score p k,v⟫_ℝ = 0 := by
-    have h : ⟪score p k,v⟫_ℝ = ∫ k,⟪score p k,v⟫_ℝ ∂law p := by
-      by_contra hn
-      have hnull : law p {k} = 0 :=
-        measure_mono_null (fun j hj ↦ by simpa [Set.mem_singleton_iff.mp hj] using hn) hae
-      have hreal := singleton (truth_mem hp hz) k
-      rw [measureReal_def,hnull,ENNReal.toReal_zero] at hreal
-      exact (mass_pos (truth_mem hp hz) k).ne' hreal.symm
-    rw [score_projection_mean hp hz] at h
-    exact h
+    by_contra hn
+    have hnull : law p {k} = 0 :=
+      measure_mono_null (fun j hj ↦ by simpa [Set.mem_singleton_iff.mp hj] using hn) hae
+    have hreal := singleton (truth_mem hp hz) k
+    rw [measureReal_def,hnull,ENNReal.toReal_zero] at hreal
+    exact (mass_pos (truth_mem hp hz) k).ne' hreal.symm
   have e1 := he 1
   have e0 := he 0
   have e2 := he 2
@@ -184,11 +166,8 @@ theorem information_posDef {p : V} (hp : p 0<0) (hz : p 1=0) :
   have hv1 : v 1=0 := by
     have hh : Real.log 2*v 1=0 := by linarith
     exact (mul_eq_zero.mp hh).resolve_left (Real.log_pos (by norm_num)).ne'
-  apply hx
-  funext i
-  fin_cases i
-  · exact hv0
-  · exact hv1
+  ext i
+  fin_cases i <;> assumption
 
 theorem scoreMoments {p : V} (hp : p 0<0) (hz : p 1=0) :
     ScoreMoments (law p) (score p) (information p) :=

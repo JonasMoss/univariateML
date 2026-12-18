@@ -4,6 +4,7 @@ public import Asymptotics.Families.HuberExpectation
 public import Asymptotics.Families.C1Near
 import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
+public import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -19,22 +20,12 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ)
 def parameter (p : V) (hp : p∈domain) : InteriorPoint V :=
   ⟨domain,domain_open,p,hp⟩
 
-noncomputable def informationEquiv {p : V} (hp : p∈domain) : V ≃L[ℝ] V := by
-  let I := information p
-  let A := op I
-  let B := op I⁻¹
-  have hd := (Matrix.isUnit_iff_isUnit_det _).mp (information_posDef hp).isUnit
-  have hAB (x : V) : A (B x) = x := by
-    dsimp [A,B,I]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.mul_nonsing_inv _ hd,map_one]
-    rfl
-  have hBA (x : V) : B (A x) = x := by
-    dsimp [A,B,I]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.nonsing_inv_mul _ hd,map_one]
-    rfl
-  exact ContinuousLinearEquiv.ofBijective A
-    (LinearMap.ker_eq_bot.mpr (Function.LeftInverse.injective hBA))
-    (LinearMap.range_eq_top.mpr (Function.RightInverse.surjective hAB))
+noncomputable def informationEquiv {p : V} (hp : p∈domain) : V ≃L[ℝ] V :=
+  ContinuousLinearEquiv.ofBijective (op (information p))
+    (LinearMap.ker_eq_bot.mpr
+      (Function.LeftInverse.injective (Held.op_inv_left (information_posDef hp))))
+    (LinearMap.range_eq_top.mpr
+      (Function.RightInverse.surjective (Held.op_inv_right (information_posDef hp))))
 
 theorem informationEquiv_operator {p : V} (hp : p∈domain) :
     (informationEquiv hp : V →L[ℝ] V) = op (information p) := by

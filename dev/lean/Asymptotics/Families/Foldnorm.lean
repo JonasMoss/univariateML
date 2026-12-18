@@ -11,6 +11,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -654,16 +656,7 @@ theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
     (slack := fun _ _ ↦ 0) ⟨1,one_pos,hconf⟩
     (fun ε hε ↦ compact_separation hp sample ha ε hε)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [not_le.mpr hε])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-    (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ measure_mono ?_
-  intro ω hω hfit
-  apply hω
-  refine ⟨hfit.1,?_⟩
-  unfold meanGap empiricalMean
-  change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω p -
-    (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω (m.estimate n ω) ≤ _
-  exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hfit.2 hp) (by positivity))
+  exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 local notation "pr" => PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ)
 
@@ -1074,16 +1067,8 @@ noncomputable def information (p : Parameter) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i j ↦ cov[fun x ↦ score x p i,fun x ↦ score x p j;law p]
 
 theorem score_variance {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
-    Var[fun x ↦ ⟪score x p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    Var[fun x ↦ ⟪score x p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ :=
+  scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem correction_score_bound {p : Parameter} (hp : p ∈ regularDomain) {x : ℝ} (hx : 0 ≤ x) :
     |x*(T (z x p)-1)| ≤ (p 1)^2/(p 0) := by

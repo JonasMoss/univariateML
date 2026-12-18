@@ -7,6 +7,8 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -614,16 +616,8 @@ noncomputable def information (p : Parameter) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j ↦ cov[fun k ↦ score k p i,fun k ↦ score k p j; law p]
 
 theorem score_variance {p : Parameter} (hp : p ∈ regular) (v : Parameter) :
-    Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ :=
+  scoreCovariance_variance (score_projection_memLp hp) v
 
 
 
@@ -680,27 +674,6 @@ theorem score_projection_constant {p : Parameter} (hp : p ∈ regular)
   ext i
   fin_cases i <;> assumption
 
-theorem information_posDef {p : Parameter} (hp : p ∈ regular) : (information p).PosDef := by
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score k p,v⟫_ℝ;law p] by
-    rw [score_variance hp v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
-  have he := ae_iff_of_countable.mp hae
-  have h (k : ℕ) : ⟪score k p,v⟫_ℝ = ∫ x, ⟪score x p,v⟫_ℝ ∂law p := by
-    apply he
-    intro hz
-    have hh := singleton (regular_domain hp) k
-    rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
-    exact (exp_positive p k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp h))
-
 theorem score_mean {p : Parameter} (hp : p ∈ regular) (v : Parameter) :
     (∫ k, ⟪score k p,v⟫_ℝ ∂law p) = 0 := by
   simp_rw [PiLp.inner_apply,Real.inner_apply,Fin.sum_univ_three]
@@ -710,6 +683,14 @@ theorem score_mean {p : Parameter} (hp : p ∈ regular) (v : Parameter) :
   all_goals first | exact ((score_memLp hp _).integrable (by norm_num)).mul_const _ |
     exact (((score_memLp hp _).integrable (by norm_num)).mul_const _).add
       (((score_memLp hp _).integrable (by norm_num)).mul_const _)
+
+theorem information_posDef {p : Parameter} (hp : p ∈ regular) : (information p).PosDef := by
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp hp)
+    (score_mean hp) fun v hae ↦ score_projection_constant hp (c := 0) fun k ↦ ?_).posDef
+  refine ae_iff_of_countable.mp hae k fun hz ↦ ?_
+  have hh := singleton (regular_domain hp) k
+  rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
+  exact (exp_positive p k).ne' hh.symm
 
 theorem scoreMoments {p : Parameter} (hp : p ∈ regular) :
     ScoreMoments (law p) (fun k ↦ score k p) (information p) :=
@@ -800,16 +781,7 @@ theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   apply consistent_of_positive_excludes m (K := Metric.closedBall p (neighborhood hp).radius)
     (slack := fun _ _ ↦ 0) (confined hp sample) (compact_separation hp sample)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [not_le.mpr hε])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-    (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ measure_mono ?_
-  intro ω hω hfit
-  apply hω
-  refine ⟨hfit.1,?_⟩
-  unfold meanGap empiricalMean
-  change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω p -
-    (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω (m.estimate n ω) ≤ _
-  exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hfit.2 (regular_domain hp)) (by positivity))
+  exact hm.meanGap_le_slack (regular_domain hp) fun _ _ ↦ le_rfl
 
 /-- Ordered physical chart, allowing the diagonal as a candidate but not
 as a regular truth. -/

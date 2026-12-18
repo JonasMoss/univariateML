@@ -2577,6 +2577,7 @@ public import Asymptotics.Equivariance.Affine
 public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta
 public import Asymptotics.Confine.Basic
+public import Asymptotics.Confine.MeanGapSlack
 public import Asymptotics.Confine.SupportGap
 public import Asymptotics.Confine.Joint
 public import Asymptotics.Confine.Restriction

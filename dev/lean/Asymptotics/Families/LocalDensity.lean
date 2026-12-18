@@ -4,6 +4,7 @@ public import Asymptotics.Local.Gaussian
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -245,35 +246,18 @@ def information (L : ℝ → E → ℝ) (S : ℝ → E → E) (q : E) : Matrix (
 theorem score_variance {q : E} (hq : q ∈ D) (v : E) :
     Var[fun y ↦ ⟪S y q,v⟫_ℝ;law L q] = ⟪op (information L S q) v,v⟫_ℝ := by
   let := R.normalized q hq
-  have h := score_memLp R hq
-  rw [← covariance_self (score_projection_memLp R hq v).aemeasurable,
-    real_inner_comm v (op (information L S q) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp R hq) v
 
 theorem information_posDef {q : E} (hq : q ∈ D) : (information L S q).PosDef := by
   let := R.normalized q hq
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : E := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪S y q,v⟫_ℝ;law L q] by
-    rw [score_variance R hq,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp R hq v) hzero
+  refine (ScoreMoments.of_projections (R.continuous_score q).measurable
+    (score_projection_memLp R hq) (score_mean R hq) fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ law L q := by
     apply withDensity_absolutelyContinuous' ((R.continuous_log q).measurable.exp.ennreal_ofReal.aemeasurable)
     exact ae_of_all _ fun _ ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((R.continuous_score q).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (R.independent q hq v ⟨_,congrFun he⟩))
+  exact R.independent q hq v ⟨_,congrFun he⟩
 
 theorem scoreMoments {q : E} (hq : q ∈ D) :
     ScoreMoments (law L q) (fun y ↦ S y q) (information L S q) :=

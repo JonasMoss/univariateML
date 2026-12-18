@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.GEVNegativeInformation
 import all Asymptotics.Families.FrechetScore
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 public section
@@ -128,37 +129,21 @@ theorem score_variance {k s : ℝ} (hk : k< -2) (v : V) :
     Var[fun z ↦ ⟪standardScore k s z,v⟫_ℝ;standardLaw]=
       ⟪op (information k s) v,v⟫_ℝ := by
   let := standardLaw_probability
-  have h := score_coord_memLp (s:=s) hk
-  rw [← covariance_self (score_projection_memLp hk v).aemeasurable,
-    real_inner_comm v (op (information k s) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp (s := s) hk) v
 
 theorem negative_information_posDef {k s : ℝ} (hk : k< -2) (hs : 0<s) :
     (information k s).PosDef := by
   let := standardLaw_probability
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun z ↦ ⟪standardScore k s z,v⟫_ℝ;standardLaw] by
-    rw [score_variance hk,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hk v) hzero
+  refine (ScoreMoments.of_projections (continuous_standardScore k s).measurable
+    (score_projection_memLp (s := s) hk) (score_projection_mean (s := s) hk)
+    fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ standardLaw := by
     unfold standardLaw
     apply withDensity_absolutelyContinuous' (by unfold LocScale.baseDensity Gumbel.loss; fun_prop)
     exact ae_of_all _ fun z ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((continuous_standardScore k s).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (negative_projection_constant hk hs (congrFun he)))
+  exact negative_projection_constant hk hs (congrFun he)
 
 theorem negative_scoreMoments {k s : ℝ} (hk : k< -2) (hs : 0<s) :
     ScoreMoments standardLaw (standardScore k s) (information k s) :=

@@ -12,6 +12,7 @@ import all UnivariateML.Family.Base8bBNBinom
 import all Asymptotics.Families.NbinomHeldProb
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -899,37 +900,18 @@ def information (p : V) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 theorem score_variance {r q : ℝ} (hr : 0<r) (hq : 0<q) (v : V) :
     Var[fun k ↦ ⟪score k (truth r q),v⟫_ℝ;law (truth r q)] =
-      ⟪op (information (truth r q)) v,v⟫_ℝ := by
-  have h := score_coord_memLp hr hq
-  rw [← covariance_self (score_projection_memLp hr hq v).aemeasurable,
-    real_inner_comm v (op (information (truth r q)) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      ⟪op (information (truth r q)) v,v⟫_ℝ :=
+  scoreCovariance_variance (score_projection_memLp hr hq) v
 
 theorem information_posDef {r q : ℝ} (hr : 0<r) (hq : 0<q) : (information (truth r q)).PosDef := by
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score k (truth r q),v⟫_ℝ;law (truth r q)] by
-    rw [score_variance hr hq v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hr hq v) hzero
-  have he := ae_iff_of_countable.mp hae
-  have h (k : ℕ) : ⟪score k (truth r q),v⟫_ℝ = ∫ x, ⟪score x (truth r q),v⟫_ℝ ∂law (truth r q) := by
-    apply he
-    intro hz
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp hr hq)
+    (score_mean hr hq) fun v hae ↦ ?_).posDef
+  have h (k : ℕ) : ⟪score k (truth r q),v⟫_ℝ = 0 := by
+    refine ae_iff_of_countable.mp hae k fun hz ↦ ?_
     have hh := truth_singleton hr hq k
     rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
     exact (mass_pos (truth_mem hr hq) k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hr hq (fun k ↦ (h k).trans (h 0).symm)))
+  exact score_projection_constant hr hq fun k ↦ (h k).trans (h 0).symm
 
 theorem scoreMoments {r q : ℝ} (hr : 0<r) (hq : 0<q) :
     ScoreMoments (law (truth r q)) (fun k ↦ score k (truth r q)) (information (truth r q)) :=

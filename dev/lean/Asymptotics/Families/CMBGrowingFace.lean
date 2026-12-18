@@ -8,6 +8,7 @@ import all Asymptotics.Families.DiscreteGrowingSizeFace
 import all UnivariateML.Family.CMP
 import all UnivariateML.Family.Discrete3CMB
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -356,16 +357,8 @@ theorem raw_projection_constant (ν : ℝ) (hν : 0<ν) {v : V} {c : ℝ}
 
 theorem stat_variance (ν : ℝ) (hν : 0<ν) (η : ℝ) (v : V) :
     Var[fun k ↦ ⟪statistic ν k,v⟫_ℝ;fitLaw ν hν (truth η)] =
-      ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) (information ν hν η) v,v⟫_ℝ := by
-  have h := statistic_memLp ν hν η
-  rw [← covariance_self (stat_projection_memLp ν hν η v).aemeasurable,
-    real_inner_comm v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information ν hν η) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) (information ν hν η) v,v⟫_ℝ :=
+  scoreCovariance_variance (stat_projection_memLp ν hν η) v
 
 theorem information_posDef (ν : ℝ) (hν : 0<ν) (η : ℝ) : (information ν hν η).PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩

@@ -12,6 +12,7 @@ import Mathlib.Probability.Distributions.Gamma
 import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -787,37 +788,20 @@ theorem score_projection_memLp {p : Parameter}
 theorem score_variance {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
     Var[fun y ↦ ⟪score y p, v⟫_ℝ; law p] = ⟪op (information p) v, v⟫_ℝ := by
   let := law_isProbabilityMeasure hp
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp h v).aemeasurable,
-    real_inner_comm v (op (information p) v), Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply, Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left, covariance_mul_const_right, Matrix.mulVec, dotProduct,
-    Finset.mul_sum, information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp (score_memLp hp)) v
 
 theorem information_posDef {p : Parameter} (hp : p ∈ domain) :
     (information p).PosDef := by
   let := law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply, information, covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪score y p, v⟫_ℝ; law p] by
-    rw [score_variance hp, real_inner_comm, Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp (score_memLp hp) v) hzero
+  refine (ScoreMoments.of_projections (continuous_score p).measurable
+    (score_projection_memLp (score_memLp hp)) (score_mean hp) fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ law p := by
     apply withDensity_absolutelyContinuous'
       (measurable_logDensity p |>.exp.ennreal_ofReal.aemeasurable)
     exact Filter.Eventually.of_forall fun y ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((continuous_score p).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp (congrFun he)))
+  exact score_projection_constant hp (congrFun he)
 
 theorem scoreMoments {p : Parameter} (hp : p ∈ domain) :
     ScoreMoments (law p) (fun y ↦ score y p) (information p) :=

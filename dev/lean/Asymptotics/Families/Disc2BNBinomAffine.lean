@@ -7,6 +7,7 @@ import all Asymptotics.Families.BNBinomOrdered
 import all Asymptotics.Families.Disc2BNBinomQuotient
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Tactic
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 public section
@@ -589,16 +590,8 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
 theorem score_variance {p : BNBinomOrdered.Parameter} (hp : p∈BNBinomOrdered.domain)
     {ref : BNBinomOrdered.Parameter} (href : ref∈BNBinomOrdered.domain)
     {κ : ℝ} (hκ : 0<κ) (hκ1 : κ≤1) (hq : fromOrdered p∈window ref κ) (v : E) :
-    Var[fun k ↦ ⟪score ref k (fromOrdered p),v⟫_ℝ;BNBinomOrdered.law p]=⟪op (information ref p) v,v⟫_ℝ := by
-  have h := score_coord_memLp hp href hκ hκ1 hq
-  rw [← covariance_self (score_projection_memLp hp href hκ hκ1 hq v).aemeasurable,
-    real_inner_comm v (op (information ref p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    Var[fun k ↦ ⟪score ref k (fromOrdered p),v⟫_ℝ;BNBinomOrdered.law p]=⟪op (information ref p) v,v⟫_ℝ :=
+  scoreCovariance_variance (score_projection_memLp hp href hκ hκ1 hq) v
 
 theorem projection_identifies {m a : ℝ} (hm : 0<m) (ha : 0<a)
     (ref : BNBinomOrdered.Parameter) {v : E} {c : ℝ}
@@ -649,25 +642,13 @@ theorem information_posDef {m a : ℝ} (hm : 0<m) (ha : 0<a)
     {κ : ℝ} (hκ : 0<κ) (hκ1 : κ≤1) (hq : fromOrdered (m,a,m)∈window ref κ) :
     (information ref (m,a,m)).PosDef := by
   have hp : (m,a,m)∈BNBinomOrdered.domain := ⟨hm,ha,le_rfl⟩
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j; simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : E := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun k ↦ ⟪score ref k (fromOrdered (m,a,m)),v⟫_ℝ;BNBinomOrdered.law (m,a,m)] by
-    rw [score_variance hp href hκ hκ1 hq v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp href hκ hκ1 hq v) hzero
-  have he := ae_iff_of_countable.mp hae
-  have h (k : ℕ) : ⟪score ref k (fromOrdered (m,a,m)),v⟫_ℝ =
-      ∫ x,⟪score ref x (fromOrdered (m,a,m)),v⟫_ℝ ∂BNBinomOrdered.law (m,a,m) := by
-    apply he
-    intro hz
-    have hh := BNBinomOrdered.singleton hp k
-    rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
-    exact (BNBinomOrdered.mass_pos hp k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (projection_identifies hm ha ref h))
+  refine (ScoreMoments.of_projections Measurable.of_discrete
+    (score_projection_memLp hp href hκ hκ1 hq) (score_mean hp href hκ hκ1 hq)
+    fun v hae ↦ projection_identifies hm ha ref (c := 0) fun k ↦ ?_).posDef
+  refine ae_iff_of_countable.mp hae k fun hz ↦ ?_
+  have hh := BNBinomOrdered.singleton hp k
+  rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
+  exact (BNBinomOrdered.mass_pos hp k).ne' hh.symm
 
 theorem scoreMoments {m a : ℝ} (hm : 0<m) (ha : 0<a)
     {ref : BNBinomOrdered.Parameter} (href : ref∈BNBinomOrdered.domain)

@@ -5,6 +5,7 @@ public import UnivariateML.Family.Frechet
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.FinCases
 import Mathlib.MeasureTheory.Function.L2Space
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -368,30 +369,14 @@ theorem standardScore_variance {k s : ℝ} (hk : 0 < k) (v : V3) :
     Var[fun z ↦ ⟪standardScore k s z,v⟫_ℝ;standardLaw] =
       ⟪op (information k s) v,v⟫_ℝ := by
   let := standardLaw_probability
-  have h := standardScore_memLp (s:=s) hk
-  rw [← covariance_self (standardScore_projection_memLp hk v).aemeasurable,
-    real_inner_comm v (op (information k s) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (standardScore_projection_memLp (s := s) hk) v
 
 theorem information_posDef {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
     (information k s).PosDef := by
   let := standardLaw_probability
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V3 := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun z ↦ ⟪standardScore k s z,v⟫_ℝ;standardLaw] by
-    rw [standardScore_variance hk,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (standardScore_projection_memLp hk v) hzero
+  refine (ScoreMoments.of_projections (continuous_standardScore k s).measurable
+    (standardScore_projection_memLp (s := s) hk) (standardScore_mean (s := s) hk)
+    fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ standardLaw := by
     unfold standardLaw
     apply withDensity_absolutelyContinuous' (by
@@ -400,7 +385,7 @@ theorem information_posDef {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
     exact ae_of_all _ fun z ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((continuous_standardScore k s).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (standardScore_projection_constant hk hs (congrFun he)))
+  exact standardScore_projection_constant hk hs (congrFun he)
 
 theorem standardScoreMoments {k s : ℝ} (hk : 0 < k) (hs : 0 < s) :
     ScoreMoments standardLaw (standardScore k s) (information k s) :=

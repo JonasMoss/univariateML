@@ -7,6 +7,7 @@ public import Asymptotics.Families.ParetoClanJointMajorant
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -452,34 +453,17 @@ noncomputable def jointInformation (p : V) : Matrix (Fin 4) (Fin 4) ℝ :=
 theorem projection_variance {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2) (v : W) :
     Var[fun y ↦ ⟪jointScore y p,v⟫_ℝ;GenBetaPowerLocal.law p]=⟪op (jointInformation p) v,v⟫_ℝ := by
   let := GenBetaPowerLocal.law_isProbabilityMeasure hp
-  have h := coordinate_memLp hp hreg
-  rw [← covariance_self (projection_memLp hp hreg v).aemeasurable,
-    real_inner_comm v (op (jointInformation p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,jointInformation]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (projection_memLp hp hreg) v
 
 theorem information_posDef {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2) :
     (jointInformation p).PosDef := by
   let := GenBetaPowerLocal.law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,jointInformation,covariance_comm]
-  intro x hx
-  let v : W := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun y ↦ ⟪jointScore y p,v⟫_ℝ;GenBetaPowerLocal.law p] by
-    rw [projection_variance hp hreg,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (projection_memLp hp hreg v) hzero
+  refine (ScoreMoments.of_projections (continuous_jointScore hp).measurable
+    (projection_memLp hp hreg) (projection_mean hp hreg) fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ)≪GenBetaPowerLocal.law p := law_volume_ac p
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((continuous_jointScore hp).inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (jointScore_independent hp hreg v ⟨_,congrFun he⟩))
+  exact jointScore_independent hp hreg v ⟨_,congrFun he⟩
 
 theorem jointScoreMoments {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2) :
     ScoreMoments (GenBetaPowerLocal.law p) (fun y ↦ jointScore y p) (jointInformation p) :=

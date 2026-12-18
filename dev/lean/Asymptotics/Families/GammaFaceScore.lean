@@ -4,6 +4,7 @@ public import Asymptotics.Families.TrGammaLocal
 public import Asymptotics.Families.GB2LogLaw
 public import Asymptotics.Families.GammaRatioSeam
 import all Asymptotics.Families.TrGamma
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -307,30 +308,13 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ)
 theorem score_variance {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) (v : Parameter) :
     Var[fun y ↦ ⟪faceScore y p,v⟫_ℝ;TrGamma.law p] = ⟪op (information p) v,v⟫_ℝ := by
   let := TrGamma.law_isProbabilityMeasure hp
-  have h := faceScore_memLp hp
-  rw [← covariance_self (faceScore_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (faceScore_projection_memLp hp) v
 
 theorem information_posDef {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) :
     (information p).PosDef := by
   let := TrGamma.law_isProbabilityMeasure hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪faceScore y p,v⟫_ℝ;TrGamma.law p] by
-    rw [score_variance hp,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (faceScore_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections (faceScore_continuous p).measurable
+    (faceScore_projection_memLp hp) (faceScore_mean hp) fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ TrGamma.law p := by
     rw [TrGamma.law_eq_withDensity hp]
     apply withDensity_absolutelyContinuous' ((TrGamma.measurable_logDensity p).exp.ennreal_ofReal.aemeasurable)
@@ -338,9 +322,8 @@ theorem information_posDef {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) :
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     ((faceScore_continuous p).inner continuous_const) continuous_const
   let u : TrGamma.Parameter := WithLp.toLp 2 ![v 0,v 1,v 2]
-  have hh (y : ℝ) : (∑ i, TrGamma.score y p i*u i)+v 3*transverseScore y p =
-      ∫ y, ⟪faceScore y p,v⟫_ℝ ∂TrGamma.law p := by
-    have he' : ⟪faceScore y p,v⟫_ℝ = (∫ y, ⟪faceScore y p,v⟫_ℝ ∂TrGamma.law p) := congrFun he y
+  have hh (y : ℝ) : (∑ i, TrGamma.score y p i*u i)+v 3*transverseScore y p = 0 := by
+    have he' : ⟪faceScore y p,v⟫_ℝ = 0 := congrFun he y
     have heq : ⟪faceScore y p,v⟫_ℝ = ∑ i, faceScore y p i*v i := by simp [PiLp.inner_apply,mul_comm]
     rw [heq,Fin.sum_univ_four] at he'
     rw [Fin.sum_univ_three]
@@ -355,8 +338,7 @@ theorem information_posDef {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) :
   have hv0 : v 0 = 0 := congrArg (fun w : TrGamma.Parameter ↦ w 0) hu
   have hv1 : v 1 = 0 := congrArg (fun w : TrGamma.Parameter ↦ w 1) hu
   have hv2 : v 2 = 0 := congrArg (fun w : TrGamma.Parameter ↦ w 2) hu
-  apply hx
-  funext i
+  ext i
   fin_cases i <;> assumption
 
 theorem scoreMoments {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) :

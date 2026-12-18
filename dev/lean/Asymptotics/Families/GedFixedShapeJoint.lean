@@ -5,6 +5,7 @@ public import Asymptotics.Reparam.Delta
 import all Asymptotics.Chaining.Shell
 import all Asymptotics.Families.GedSubunitMoments
 import all Asymptotics.Families.GedCuspL2
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 @[expose] public section
@@ -185,14 +186,8 @@ theorem joint_rate_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2<p.2.2) 
     linarith
   let moments := jointScore_moments hp hv
   let I := jointInfo p
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp moments.posDef.isUnit
-  have hmid (x : V) : op I (op I⁻¹ x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : V) : op I⁻¹ (op I x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
+  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left moments.posDef) (Held.op_inv_right moments.posDef)
   have hsym (x y : V) : ⟪J x,y⟫=⟪J y,x⟫ :=
     (information_inner_comm moments.posDef.isHermitian x y).trans (real_inner_comm _ _)
   have hpos (x : V) (hx : x≠0) : 0<⟪J x,x⟫ := by

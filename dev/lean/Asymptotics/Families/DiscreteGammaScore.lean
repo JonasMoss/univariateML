@@ -5,6 +5,7 @@ public import Asymptotics.Families.DiscreteGammaConfinement
 import Mathlib.Tactic.FinCases
 import all UnivariateML.Family.AllFreeDGamma
 import all Asymptotics.Families.DiscreteGammaRegular
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -159,44 +160,23 @@ theorem jointScore_variance {a r : ℝ} (ha : 0 < a) (hr : 0 < r) (v : V) :
     Var[fun z ↦ ⟪jointScore a r z,v⟫_ℝ;(law a r)] =
       ⟪op (information a r) v,v⟫_ℝ := by
   let := law_probability ha hr
-  have h := jointScore_memLp ha hr
-  rw [← covariance_self (jointScore_projection_memLp ha hr v).aemeasurable,
-    real_inner_comm v (op (information a r) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (jointScore_projection_memLp ha hr) v
 
 theorem information_posDef {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     (information a r).PosDef := by
   let := law_probability ha hr
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun z ↦ ⟪jointScore a r z,v⟫_ℝ;(law a r)] by
-    rw [jointScore_variance ha hr,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (jointScore_projection_memLp ha hr v) hzero
-  have hzero' : ∀ k, ⟪jointScore a r k,v⟫_ℝ = 0 := by
-    rw [jointScore_mean ha hr v] at hae
-    intro k
-    by_contra hneq
-    have hsub : {k} ⊆ {j | ⟪jointScore a r j,v⟫_ℝ ≠ 0} := by
-      intro j hj
-      have he : j=k := mem_singleton_iff.mp hj
-      subst j
-      exact hneq
-    have hh := measure_mono (μ:=law a r) hsub
-    have hz : law a r {j | ⟪jointScore a r j,v⟫_ℝ ≠ 0}=0 := mem_ae_iff.mp hae
-    rw [hz,law_cell] at hh
-    exact (not_le_of_gt (ENNReal.ofReal_pos.mpr (UnivariateML.AllFreeDGamma.cell_positive ha hr k))) hh
-  exact hx (congrArg WithLp.ofLp (jointScore_projection_zero ha hr hzero'))
+  refine (ScoreMoments.of_projections Measurable.of_discrete (jointScore_projection_memLp ha hr)
+    (jointScore_mean ha hr) fun v hae ↦ jointScore_projection_zero ha hr fun k ↦ ?_).posDef
+  by_contra hneq
+  have hsub : {k} ⊆ {j | ⟪jointScore a r j,v⟫_ℝ ≠ 0} := by
+    intro j hj
+    have he : j=k := mem_singleton_iff.mp hj
+    subst j
+    exact hneq
+  have hh := measure_mono (μ:=law a r) hsub
+  have hz : law a r {j | ⟪jointScore a r j,v⟫_ℝ ≠ 0}=0 := mem_ae_iff.mp hae
+  rw [hz,law_cell] at hh
+  exact (not_le_of_gt (ENNReal.ofReal_pos.mpr (UnivariateML.AllFreeDGamma.cell_positive ha hr k))) hh
 
 theorem jointScoreMoments {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     ScoreMoments (law a r) (jointScore a r) (information a r) :=
