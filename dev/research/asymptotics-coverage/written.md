@@ -616,14 +616,16 @@ exponential spacing coupling, assume consistency of the physical widths
 and rate, and eventual comparison with each fixed local trial.
 [Confinement](../../lean/Asymptotics/Families/GB2EdgeCompact.lean)
 then gives the order of the widths. The
-[iid gain law](../../lean/Asymptotics/Families/GB2EdgeLaw.lean)
-allows ties. The joint law of contact, widths and exact hard selection
-also assumes almost sure uniqueness of the winner.
+[joint law](../../lean/Asymptotics/Families/GB2EdgeResult.lean)
+includes the contact, both widths, gain, rate, minimum and exact hard
+choice. [Almost sure uniqueness](../../lean/Asymptotics/Families/GB2EdgeUnique.lean)
+follows by translating the contact with one spacing. The limiting hard
+probability [satisfies](../../lean/Asymptotics/Families/GB2EdgeHardMass.lean)
+$0<p_{\rm hard}\le1-e^{-4}$ independently of any estimator assumptions.
 
 All four rows remain written. The unrestricted fit still needs a bridge
-to these coupling hypotheses. The proof of uniqueness, separate decisions
-on the two open axes and positive probabilities of hard and finite GB2
-selection also remain open in Lean.
+to the coupling hypotheses. Separate decisions on the two open axes and
+positive probability of finite GB2 selection also remain open in Lean.
 
 ### GB2 and Feller–Pareto at lognormal truth
 
