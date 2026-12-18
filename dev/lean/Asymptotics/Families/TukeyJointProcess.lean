@@ -5,6 +5,8 @@ public import Asymptotics.Families.TukeyCriticalShapeJoint
 import all Asymptotics.Families.TukeyFixedEndpointShape
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 

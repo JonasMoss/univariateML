@@ -2,6 +2,8 @@ module
 
 public import Asymptotics.Families.TukeyFixedEndpointShape
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Families.TukeyFixedEndpointShape
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Families.TukeyHeldJumpConfinement

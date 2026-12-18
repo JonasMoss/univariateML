@@ -3,6 +3,8 @@ module
 public import Asymptotics.Families.ParetoClanCriticalQuadratic
 public import Asymptotics.Families.NSBetaMixedContrast
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 @[expose] public section

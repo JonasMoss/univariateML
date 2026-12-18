@@ -12,6 +12,8 @@ import all Asymptotics.Families.TukeyBoundedCap
 import all Asymptotics.Families.TukeyShapeTransfer
 import all Asymptotics.Families.TukeyFractionalRadiusTransfer
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Families.TukeyHeldScaleSelection
 import Mathlib.Tactic
 

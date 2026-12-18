@@ -4,6 +4,8 @@ public import Asymptotics.Families.ParetoClanEdge
 public import Asymptotics.Families.ParetoClanThresholdScore
 public import Asymptotics.Families.NSBetaEdge
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 set_option linter.style.header false

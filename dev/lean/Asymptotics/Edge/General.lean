@@ -1,10 +1,21 @@
 module
 
-public import Asymptotics.Endpoint.GPDJointLimit
-import all Asymptotics.Endpoint.GPDJoint
-import all Asymptotics.Endpoint.PowerBeta
-public import Asymptotics.Endpoint.PowerBetaGaussian
+public import Asymptotics.Edge.PoissonWindow
+import all Asymptotics.Edge.Poisson
+import all Asymptotics.Edge.PoissonWindow
+public import Asymptotics.Edge.GaussianRates
+public import Asymptotics.Endpoint.RareWindowMixed
 import all Asymptotics.Threshold.JumpJoint
+import Asymptotics.Reparam.Delta
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Semicontinuity.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -2313,151 +2324,6 @@ theorem window_mixed (h : EdgeLaw ν c α) (s : IIDSample P ν)
     _ ≤ ‖y-x‖+‖x-z‖ := by rw [show y-z=(y-x)+(x-z) by ring]; exact norm_add_le _ _
     _ ≤ _ := add_le_add hbound le_rfl
 
-
-/-- Exact-law CDF instance. -/
-theorem powerBeta_edge (hα : 1 < α) : EdgeLaw (distanceLaw α) 1 α := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  refine ⟨by linarith, by norm_num, ?_, ?_⟩
-  · rw [distanceLaw, ae_map_iff (by fun_prop) measurableSet_Ioi]
-    exact ae_of_all _ fun x ↦ Real.exp_pos _
-  · apply tendsto_const_nhds.congr'
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0:ℝ)),
-      (Iio_mem_nhds (show (0:ℝ) < 1 by norm_num) :
-        Iio (1:ℝ) ∈ 𝓝 (0:ℝ)) |> mem_nhdsWithin_of_mem_nhds] with d hd hd1
-    rw [← cdf_eq_real, GPDJoint.distance_cdf hα hd hd1.le,
-      div_self (Real.rpow_pos_of_pos hd α).ne']
-
-
-/-- Exact power-beta local density instance. -/
-theorem powerBeta_density (hα : 1 < α) :
-    EdgeDensity (distanceLaw α) 1 α (fun d ↦ α*(max d 0)^(α-1)) := by
-  refine ⟨by fun_prop, fun d ↦ mul_nonneg (by linarith)
-    (Real.rpow_nonneg (le_max_right _ _) _), ?_, ?_⟩
-  · refine ⟨1, by norm_num, ?_⟩
-    rw [GPDJoint.distanceLaw_density hα, restrict_withDensity measurableSet_Ioc,
-      Measure.restrict_restrict measurableSet_Ioc, inter_self]
-    apply withDensity_congr_ae
-    filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) 1))]
-      with d hd
-    rw [max_eq_left hd.1.le]
-  · apply tendsto_const_nhds.congr'
-    filter_upwards [self_mem_nhdsWithin (s:=Ioi (0:ℝ))] with d hd
-    rw [max_eq_left hd.le, one_mul,
-      div_self (mul_ne_zero (by linarith : α ≠ 0) (Real.rpow_pos_of_pos hd _).ne')]
-
-/-- The generic fractional crossing specializes to exactly the raw
-PowerBeta compensated score. -/
-theorem powerBeta_raw_crossing (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) (v t : ℝ) :
-    Tendsto (fun n ↦ P.real {ω | (∃ i < n, sampleDistance s n i ω+v ≤ 0) ∨
-      t < sampleRawScore s n v ω}) atTop
-      (𝓝 ((poissonLaw α).real (poissonThresholdCrossing α v t))) := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  have hl := fractional_crossing (powerBeta_edge hα) (powerBeta_density hα) hα hα2
-    (GPDJoint.distanceSample s) v t
-  have hm := gaussian_inverse_moment hα 1 (by simpa using hα)
-  have hmap : scaledDistanceLaw α 1 = distanceLaw α := by
-    unfold scaledDistanceLaw
-    simp only [one_mul, Measure.map_id']
-  rw [hmap] at hm
-  simp only [pow_one, Nat.cast_one] at hm
-  refine hl.congr fun n ↦ ?_
-  congr 1
-  ext ω
-  unfold feasible score sampleRawScore sampleDistance scale endpointScale GPDJoint.distanceSample
-  simp only [one_mul, Function.comp_apply, hm, not_forall, not_lt]
-  have he : (α-1)*(n:ℝ)/(n:ℝ)^α⁻¹*(α/(α-1)) =
-      α*(n:ℝ)/(n:ℝ)^α⁻¹ := by
-    field_simp [show α-1 ≠ 0 by linarith]
-  rw [he]
-  simp only [mem_ofPred_eq]
-  constructor <;> rintro (⟨i,hi,h⟩ | h)
-  · exact Or.inl ⟨i,hi,h⟩
-  · exact Or.inr h
-  · exact Or.inl ⟨i,hi,h⟩
-  · exact Or.inr h
-
-theorem powerBeta_crossing_from_generic {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) (v : ℝ) :
-    Tendsto (fun n ↦ P.real (crossingEvent s n v)) atTop
-      (𝓝 ((poissonLaw α).real (poissonCrossing α (poissonScoreLimit α) v))) := by
-  let Q := poissonLaw α
-  let L := Q.real (poissonThresholdCrossing α v 0)
-  change Tendsto (fun n ↦ P.real (crossingEvent s n v)) atTop (𝓝 L)
-  rw [Metric.tendsto_nhds]
-  intro η hη
-  let δ := η/4
-  have hδ : 0 < δ := by dsimp [δ]; positivity
-  let e (k : ℕ) : ℝ := 1/((k+1:ℕ):ℝ)
-  have he : Tendsto e atTop (𝓝 0) := by
-    have h : Tendsto (fun k : ℕ ↦ ((k+1:ℕ):ℝ)) atTop atTop :=
-      tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
-    have h' := h.inv_tendsto_atTop
-    change Tendsto (fun k : ℕ ↦ (((k+1:ℕ):ℝ))⁻¹) atTop (𝓝 0) at h'
-    simpa [e,one_div] using h'
-  have hplus := poissonThresholdCrossing_zero_continuous hα hα2 v he
-  have hminus := poissonThresholdCrossing_zero_continuous hα hα2 v
-    (show Tendsto (fun k ↦ - e k) atTop (𝓝 0) from by simpa only [neg_zero] using he.neg)
-  obtain ⟨k,hk₁,hk₂⟩ := ((hplus.eventually (Ioi_mem_nhds (show L-δ<L by linarith))).and
-    (hminus.eventually (Iio_mem_nhds (show L<L+δ by linarith)))).exists
-  let ε := e k
-  have hε : 0 < ε := by dsimp [ε,e]; positivity
-  have hL : L-δ < Q.real (poissonThresholdCrossing α v ε) := hk₁
-  have hU : Q.real (poissonThresholdCrossing α v (-ε)) < L+δ := hk₂
-
-  let E (n : ℕ) (t : ℝ) := {ω | (∃ i < n, sampleDistance s n i ω+v ≤ 0) ∨
-      t < sampleRawScore s n v ω}
-  have hs₁ := powerBeta_raw_crossing hα hα2 s v ε
-  have hs₂ := powerBeta_raw_crossing hα hα2 s v (-ε)
-  have hr := endpointScale_tendsto_atTop (show 0 < α by linarith)
-  have hdiff := sampleLocalRaw_drift_limit hα hα2 v
-  filter_upwards [
-    hs₁.eventually (Ioi_mem_nhds (show L-2*δ<Q.real (poissonThresholdCrossing α v ε) by linarith)),
-    hs₂.eventually (Iio_mem_nhds (show Q.real (poissonThresholdCrossing α v (-ε))<L+2*δ by linarith)),
-    hr.eventually (eventually_gt_atTop (|v|+1)),
-    hdiff.eventually (Ioo_mem_nhds (show -ε<0 by linarith) hε)] with n hlo hhi hrn hdn
-  have hR : 0 < endpointScale α n := by linarith [abs_nonneg v]
-  have hRv : 0 < endpointScale α n+v := by linarith [neg_abs_le v]
-  have hEq := sampleLocal_crossing_eq s v hR hRv
-  have hsub₁ : E n ε ⊆ crossingEvent s n v := by
-    rw [hEq]
-    intro ω hω
-    change (_ ∨ ε < sampleRawScore s n v ω) at hω
-    change (_ ∨ 0 < sampleLocalScore s n v ω)
-    rcases hω with h | h
-    · exact Or.inl h
-    · right
-      unfold sampleLocalScore sampleRawScore at *
-      linarith [hdn.1]
-  have hsub₂ : crossingEvent s n v ⊆ E n (-ε) := by
-    rw [hEq]
-    intro ω hω
-    change (_ ∨ 0 < sampleLocalScore s n v ω) at hω
-    change (_ ∨ -ε < sampleRawScore s n v ω)
-    rcases hω with h | h
-    · exact Or.inl h
-    · right
-      unfold sampleLocalScore sampleRawScore at *
-      linarith [hdn.2]
-  have hlo' : L-2*δ < P.real (E n ε) := hlo
-  have hhi' : P.real (E n (-ε)) < L+2*δ := hhi
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> dsimp [δ] at * <;>
-    linarith [measureReal_mono (μ:=P) hsub₁, measureReal_mono (μ:=P) hsub₂]
-
-/-- Re-derivation of the exact-law MLE result through the generic theorem. -/
-theorem powerBeta_mle_from_generic (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) (B : EstimatorSequence Ω ℝ)
-    (hB : ∀ n > 0, ∀ᵐ ω ∂P,
-      IsMaxOn (likelihood α (fun i : Fin n ↦ s.obs i ω)) univ (B.estimate n ω)) :
-    let := poissonLaw_probability α
-    TendstoInDistribution (fun n ω ↦ endpointScale α n * (B.estimate n ω - 1))
-      atTop (poissonRoot α) (fun _ ↦ P) (poissonLaw α) := by
-  apply powerBeta_mle_limit_of_crossings hα s B hB (poissonRoot α) (poissonScoreLimit α)
-    (measurable_poissonRoot α) _ (powerBeta_crossing_from_generic hα hα2 s)
-  filter_upwards [poisson_path_limit hα hα2] with ω hw
-  exact ⟨hw.1,hw.2.1,hw.2.2.1⟩
 
 /-- GEV reflected distance CDF ratio: with a = -ξ/σ > 0 and
 α = -1/ξ, the distance CDF is 1-exp(-(a*d)^α). -/

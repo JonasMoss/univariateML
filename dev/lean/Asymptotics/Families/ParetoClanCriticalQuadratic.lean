@@ -3,6 +3,8 @@ module
 public import Asymptotics.Families.ParetoClanEdgeScore
 public import Asymptotics.Inference.LocalWilks
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 public section

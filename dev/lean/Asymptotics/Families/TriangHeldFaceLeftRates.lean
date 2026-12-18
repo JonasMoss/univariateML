@@ -15,6 +15,7 @@ import all Asymptotics.Endpoint.TriangFaceArgmax
 import all Asymptotics.Endpoint.TriangFaceMixed
 import all Asymptotics.Endpoint.TriangFaceMesh
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 
 set_option linter.style.header false
 public section

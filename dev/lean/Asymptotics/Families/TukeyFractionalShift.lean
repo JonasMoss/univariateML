@@ -2,6 +2,8 @@ module
 public import Asymptotics.Families.TukeyFractionalCenter
 public import Asymptotics.Families.ParetoClanFractionalScore
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 
 set_option linter.style.header false
 public section

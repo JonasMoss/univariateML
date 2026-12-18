@@ -1,6 +1,8 @@
 module
 
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Basic.Limit
 import all Asymptotics.Edge.General
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics

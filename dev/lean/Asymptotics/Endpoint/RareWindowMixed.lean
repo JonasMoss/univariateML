@@ -1,7 +1,10 @@
 module
 
 public import Asymptotics.Threshold.JumpJoint
-public import Asymptotics.Endpoint.PowerBeta
+public import Asymptotics.Threshold.Extreme
+public import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Moments.Variance
 import Mathlib.Probability.Independence.Integration
 
 set_option linter.style.header false

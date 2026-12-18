@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Edge.General
 import all Asymptotics.Edge.General
-import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 
 set_option linter.style.header false
 
@@ -24,7 +24,7 @@ public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
-open Asymptotics.Endpoint hiding sampleWindowSum sampleDistance sampleCutCrossing sampleCutScore
+open Asymptotics.Endpoint
 
 namespace Asymptotics.Edge
 namespace Pair

@@ -5,6 +5,8 @@ import all Asymptotics.Families.TukeyFixedEndpointShape
 import all Asymptotics.Families.TukeyFractionalLocation
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Endpoint.TriangCharacteristic
 
 set_option linter.style.header false

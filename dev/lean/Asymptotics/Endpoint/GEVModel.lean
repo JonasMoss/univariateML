@@ -3,6 +3,8 @@ module
 public import Asymptotics.Endpoint.GEVEdge
 
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 import all Asymptotics.Edge.General
 public import Asymptotics.Confine.Basic
 import Asymptotics.Monotone.Crossings

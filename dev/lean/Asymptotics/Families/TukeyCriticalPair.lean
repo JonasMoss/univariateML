@@ -6,6 +6,8 @@ import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Families.TukeyBoundedCap
 import all Asymptotics.Families.TukeyLambdaBase
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 

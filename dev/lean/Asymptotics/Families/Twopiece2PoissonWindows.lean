@@ -1,5 +1,7 @@
 module
 public import Asymptotics.Edge.General
+public import Asymptotics.Endpoint.GPDJointLimit
+public import Asymptotics.Endpoint.PowerBetaGaussian
 public import PaperLib.Probability.FunctionalLimit.PoissonLimit
 import Mathlib.Topology.Algebra.Group.Pointwise
 import Mathlib.MeasureTheory.Measure.Prokhorov

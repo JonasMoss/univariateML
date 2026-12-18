@@ -2,6 +2,7 @@ module
 public import Asymptotics.Families.Rate2JointGrid
 public import Asymptotics.Families.Rate2SoftminStability
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 import all Asymptotics.Families.Rate2SoftminStability
 
 set_option linter.style.header false

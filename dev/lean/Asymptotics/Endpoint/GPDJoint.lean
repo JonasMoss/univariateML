@@ -1070,17 +1070,6 @@ theorem logDistance_moments {α : ℝ} (hα : 0 < α) :
   · rw [← variance_id_map h.aemeasurable, h.map_eq]
     exact hv
 
-/-- Unscaled distance has the power density on (0,1]. -/
-theorem distanceLaw_density {α : ℝ} (hα : 1 < α) :
-    distanceLaw α = (volume.restrict (Ioc (0:ℝ) 1)).withDensity
-      (fun d ↦ ENNReal.ofReal (α*d^(α-1))) := by
-  have h := scaledDistanceLaw_density hα (by norm_num : 0 < (1:ℝ))
-  have he : scaledDistanceLaw α 1 = distanceLaw α := by
-    unfold scaledDistanceLaw
-    simp only [one_mul, Measure.map_id']
-  rw [he] at h
-  simpa using h
-
 theorem unit_iic {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1) :
     (distanceLaw 1).real (Iic t) = t := by
   let := distanceLaw_probability one_pos
@@ -1202,41 +1191,6 @@ theorem truth_inverse_lln {α : ℝ} (hα : 1 < α)
       atTop (𝓝 (α/(α-1))) := by
   rw [← truth_inverse_mean hα]
   exact s.empiricalMean_tendsto_ae (by fun_prop) (truth_inverse_integrable hα)
-
-/-- Reflected truth distance law, without imposing a scaled sample size. -/
-theorem reflected_distance_law (α : ℝ) :
-    (powerBetaLaw α).map (fun x ↦ 1-x) = distanceLaw α := by
-  unfold powerBetaLaw
-  rw [Measure.map_map (by fun_prop) (by fun_prop)]
-  have he : (fun x : ℝ ↦ 1-x) ∘ (fun d : ℝ ↦ 1-d) = id := by
-    funext d
-    simp
-  rw [he, Measure.map_id]
-
-/-- Distance sample in normalized coordinates. -/
-noncomputable def distanceSample {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {α : ℝ} (s : IIDSample P (powerBetaLaw α)) : IIDSample P (distanceLaw α) where
-  obs i := (fun x ↦ 1-x) ∘ s.obs i
-  independent := s.independent.comp (fun _ x ↦ 1-x) (fun _ ↦ by fun_prop)
-  law i := (show HasLaw (fun x ↦ 1-x) (distanceLaw α) (powerBetaLaw α)
-    from ⟨by fun_prop, reflected_distance_law α⟩).comp (s.law i)
-
-theorem distance_cdf {α t : ℝ} (hα : 1 < α) (ht : 0 < t) (ht1 : t ≤ 1) :
-    cdf (distanceLaw α) t = t^α := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  have hatom : (distanceLaw α) {t} = 0 := by
-    rw [distanceLaw_density hα, withDensity_apply _ (measurableSet_singleton t)]
-    simp
-  rw [cdf_eq_real, ← distanceLaw_tail (show 0 < α by linarith) ht ht1,
-    measureReal_def, measureReal_def]
-  congr 1
-  apply measure_congr
-  have h : ∀ᵐ d ∂distanceLaw α, d ≠ t := by
-    rw [ae_iff]
-    simpa using hatom
-  filter_upwards [h] with d hd
-  simp only [mem_Iic, mem_Iio]
-  exact le_iff_lt_or_eq.trans (by simp [hd])
 
 theorem distance_min_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α)

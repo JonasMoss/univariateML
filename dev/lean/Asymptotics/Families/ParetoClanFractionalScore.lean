@@ -2,6 +2,8 @@ module
 
 public import Asymptotics.Families.ParetoClanEdgeScore
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
 set_option linter.style.header false

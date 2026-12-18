@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Edge.WindowMarks
 import all Asymptotics.Edge.General
-import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 import Mathlib.Tactic
 
 set_option linter.style.header false

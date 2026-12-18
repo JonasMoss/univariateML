@@ -5,7 +5,7 @@ import all Asymptotics.Edge.WindowApprox
 public import Asymptotics.Edge.General
 import Mathlib.Topology.Algebra.Module.Cardinality
 import all Asymptotics.Edge.General
-import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
 import Mathlib.Tactic
 
 set_option linter.style.header false

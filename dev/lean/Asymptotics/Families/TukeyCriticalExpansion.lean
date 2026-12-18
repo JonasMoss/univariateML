@@ -4,6 +4,8 @@ public import Asymptotics.Families.TukeyCriticalPair
 public import Asymptotics.Edge.CriticalExpansion
 public import Asymptotics.Families.TukeyCriticalShapeJoint
 import all Asymptotics.Edge.General
+import Asymptotics.Endpoint.GPDJointLimit
+import Asymptotics.Endpoint.PowerBetaGaussian
 import Asymptotics.Basic.RelativeArgmax
 import all Asymptotics.Endpoint.TriangFit
 import all Asymptotics.Families.TukeyCriticalPair

@@ -3,6 +3,8 @@ module
 public import Asymptotics.Endpoint.TriangFaceArgmax
 public import Asymptotics.Endpoint.PowerBeta
 import all Asymptotics.Endpoint.PowerBeta
+import all Asymptotics.Edge.PoissonWindow
+import all Asymptotics.Edge.Poisson
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 set_option linter.style.header false
