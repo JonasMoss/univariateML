@@ -5,6 +5,7 @@ import all Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Edge.General
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 set_option linter.style.header false
 
