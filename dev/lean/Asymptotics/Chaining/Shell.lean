@@ -176,6 +176,27 @@ theorem PeelingLocalLikelihood.relative_expansion (_H : PeelingLocalLikelihood �
       (⟪J a,a⟫/2 - ⟪u,a⟫)| ≤ (2*ε)*(1+‖a‖^2) :=
   shell_relative_expansion (θ := p.truth) (T := (J : V →L[ℝ] V)) sample hn w θ hε hstoch hmean
 
+/-- Peeling supplies the relative local expansion of `LocalLaw`. -/
+theorem PeelingLocalLikelihood.localExpansion (H : PeelingLocalLikelihood ν p ℓ score J)
+    (sample : IIDSample P ν) (hTail : PeelingBound sample H) :
+    LocalLaw.LocalExpansion sample ℓ score (J : V →L[ℝ] V) p.truth := by
+  intro ε hε η hη
+  obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion (ε/2) (half_pos hε)
+  obtain ⟨δ₂, hδ₂, -, hstoch⟩ := hTail (ε/2) (half_pos hε) η hη
+  refine ⟨min H.radius (min δ₁ δ₂), lt_min H.radius_pos (lt_min hδ₁ hδ₂), ?_⟩
+  filter_upwards [hstoch, eventually_gt_atTop 0] with n hn hn0
+  refine lt_of_le_of_lt (measure_mono ?_) hn
+  intro w hw h
+  refine hw fun θ hθ ↦ ?_
+  rw [dist_eq_norm] at hθ
+  have he := H.relative_expansion sample hn0 w θ (half_pos hε).le
+    (h _ (hθ.le.trans ((min_le_right _ _).trans (min_le_right _ _))))
+    (hmean _ (hθ.le.trans (min_le_left _ _))
+      (hθ.trans_le ((min_le_right _ _).trans (min_le_left _ _))))
+  dsimp only at he
+  rw [show 2*(ε/2) = ε by ring] at he
+  exact he
+
 theorem PeelingLocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → V}
     (H : PeelingLocalLikelihood ν p ℓ score J)
@@ -187,113 +208,8 @@ theorem PeelingLocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω'
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       J.symm (normalizedScore sample score n w)) atTop (fun _ ↦ 0) ∧
     Consistent P m.estimate p.truth ∧
-    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
-  let K := Metric.closedBall p.truth H.radius
-  let a := rootNError m.estimate p.truth
-  let b (n : ℕ) (w : Ω) := J.symm (normalizedScore sample score n w)
-  let A (n : ℕ) (w : Ω) (θ : V) :=
-    sampleLogLikelihood sample ℓ n w p.truth - sampleLogLikelihood sample ℓ n w θ
-  let q (n : ℕ) (w : Ω) (v : V) :=
-    ⟪J v,v⟫/2 - ⟪normalizedScore sample score n w,v⟫
-  obtain ⟨k, hk, hpos⟩ := exists_quadratic_lower_bound (J : V →L[ℝ] V) H.positive
-  have hlin : TendstoInMeasure P (fun n w ↦ a n w - b n w) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_norm]
-    intro t ht
-    refine tendsto_order.2 ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le, ?_⟩
-    intro η hη
-    have hη' : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-    obtain ⟨R, hR, htail⟩ := exists_eventually_norm_tail hCLT hη'
-    obtain ⟨ε, hε, hcmp⟩ := shell_quadratic_comparison (d := d) hk hR ht
-    have he2 : 0 < ε/4 := by positivity
-    obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion (ε/4) he2
-    obtain ⟨δ₂, hδ₂, hδ₂H, hstoch⟩ := hTail (ε/4) he2 (η/4) hη'
-    let r := min H.radius (min δ₁ δ₂)
-    have hr : 0 < r := lt_min H.radius_pos (lt_min hδ₁ hδ₂)
-    have hrH : r ≤ H.radius := min_le_left _ _
-    have hr₁ : r ≤ δ₁ := (min_le_right _ _).trans (min_le_left _ _)
-    have hr₂ : r ≤ δ₂ := (min_le_right _ _).trans (min_le_right _ _)
-    have hnear := ((tendstoInMeasure_iff_dist.mp hcons) r hr).eventually (Iio_mem_nhds hη')
-    have hm := (hmax (ε/2) (by positivity)).eventually (Iio_mem_nhds hη')
-    have hsqrt : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ)) atTop atTop :=
-      Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-    filter_upwards [htail, hnear, hm, hsqrt.eventually (eventually_gt_atTop (R/r)),
-      eventually_gt_atTop (0 : ℕ),hstoch] with n hnR hnnear hnmax hnsqrt hn hstoch_n
-    let B := {w | R ≤ ‖b n w‖}
-    let C := {w | r ≤ dist (m.estimate n w) p.truth}
-    let D := {w | ¬ (m.estimate n w ∈ p.domain ∧ ∀ q ∈ p.domain,
-      sampleLogLikelihood sample ℓ n w q ≤
-        sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2)}
-    let F := {w | ¬ ∀ h : V, ‖h‖ ≤ δ₂ →
-      Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
-        (ε/4)*(1+‖Real.sqrt (n : ℝ) • h‖^2)}
-    have hsub : {w | t ≤ ‖(a n w - b n w) - 0‖} ⊆ ((B ∪ C) ∪ D) ∪ F := by
-      intro w hw
-      by_contra hbad
-      have hb : ‖b n w‖ < R := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inl h)))
-      have ha : dist (m.estimate n w) p.truth < r := lt_of_not_ge fun h ↦ hbad (Or.inl (Or.inl (Or.inr h)))
-      have hmaxw : m.estimate n w ∈ p.domain ∧ ∀ q ∈ p.domain,
-        sampleLogLikelihood sample ℓ n w q ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2 :=
-        not_not.mp fun h ↦ hbad (Or.inl (Or.inr h))
-      have hstochw : ∀ h : V, ‖h‖ ≤ δ₂ →
-          Real.sqrt (n : ℝ) * |empiricalProcess sample (shellResidual ℓ score p.truth) n h w| ≤
-          (ε/4)*(1+‖Real.sqrt (n : ℝ) • h‖^2) := not_not.mp fun h ↦ hbad (Or.inr h)
-      let θb := p.truth + (Real.sqrt (n : ℝ))⁻¹ • b n w
-      have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn)
-      have hθb : dist θb p.truth < r := by
-        rw [dist_eq_norm, show θb - p.truth = (Real.sqrt (n : ℝ))⁻¹ • b n w by dsimp [θb]; abel,
-          norm_smul, Real.norm_of_nonneg (by positivity), ← div_eq_inv_mul]
-        apply (div_lt_iff₀ hs).mpr
-        exact hb.trans (by simpa [mul_comm] using (div_lt_iff₀ hr).mp hnsqrt)
-      let θb' : K := ⟨θb, Metric.mem_closedBall.mpr (hθb.le.trans hrH)⟩
-      have hbscale : Real.sqrt (n : ℝ) • (θb-p.truth) = b n w := by
-        dsimp [θb]
-        rw [add_sub_cancel_left, smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
-      have han : ‖m.estimate n w - p.truth‖ < r := by simpa [dist_eq_norm] using ha
-      have hbn : ‖θb - p.truth‖ < r := by simpa [dist_eq_norm] using hθb
-      have haexp := H.relative_expansion sample hn w (m.estimate n w) he2.le
-        (hstochw _ (han.le.trans hr₂)) (hmean _ (han.le.trans hrH) (han.trans_le hr₁))
-      have hbexp := H.relative_expansion sample hn w θb he2.le
-        (hstochw _ (hbn.le.trans hr₂)) (hmean _ (hbn.le.trans hrH) (hbn.trans_le hr₁))
-      rw [show 2*(ε/4) = ε/2 by ring] at haexp hbexp
-      change |A n w (m.estimate n w) - q n w (a n w)| ≤ (ε/2)*(1+‖a n w‖^2) at haexp
-      dsimp only at hbexp
-      rw [hbscale] at hbexp
-      change |A n w θb - q n w (b n w)| ≤ (ε/2)*(1+‖b n w‖^2) at hbexp
-      have hgap : (k/2)*‖a n w-b n w‖^2 ≤ q n w (a n w)-q n w (b n w) :=
-        quadratic_growth (J : V →L[ℝ] V) H.symmetric hpos (J.apply_symm_apply _) _
-      have hAa : A n w (m.estimate n w)-ε/2 ≤ A n w θb := by
-        have hh := hmaxw.2 θb (H.ball_subset θb'.property)
-        change sampleLogLikelihood sample ℓ n w θb ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) + ε/2 at hh
-        dsimp [A]
-        linarith
-      have haexp' : |(A n w (m.estimate n w)-ε/2)-q n w (a n w)| ≤ ε*(1+‖a n w‖^2) := by
-        rw [show A n w (m.estimate n w)-ε/2-q n w (a n w) =
-          (A n w (m.estimate n w)-q n w (a n w)) + (-ε/2) by ring]
-        refine (abs_add_le _ _).trans ?_
-        rw [abs_div,abs_neg,abs_of_pos hε,abs_of_pos (by norm_num : (0:ℝ)<2)]
-        nlinarith [mul_nonneg hε.le (sq_nonneg ‖a n w‖)]
-      have hbexp' := hbexp.trans (by nlinarith [mul_nonneg hε.le (sq_nonneg ‖b n w‖)] :
-        (ε/2)*(1+‖b n w‖^2) ≤ ε*(1+‖b n w‖^2))
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp' hbexp' hAa)
-    calc
-      _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
-      _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _
-      _ ≤ P (B ∪ C) + P D + P F := by
-        gcongr
-        exact measure_union_le _ _
-      _ ≤ P B + P C + P D + P F := by
-        gcongr
-        exact measure_union_le _ _
-      _ < η := by
-        have h := ENNReal.add_lt_add (ENNReal.add_lt_add (ENNReal.add_lt_add hnR hnnear) hnmax) hstoch_n
-        have he : η/4 + η/4 + η/4 + η/4 = η := by
-          simp only [div_eq_mul_inv, ← add_mul]
-          rw [show η+η+η+η = η*4 by ring, mul_assoc,
-            ENNReal.mul_inv_cancel (by norm_num) (by simp), mul_one]
-        exact h.trans_le he.le
-  refine ⟨hlin, hcons, ?_⟩
-  exact limit_of_sub_tendstoInMeasure hCLT
-    (fun n ↦ (((m.measurable_estimate n).sub_const _).const_smul (Real.sqrt (n : ℝ))).aemeasurable) hlin
+    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q :=
+  LocalLaw.near_mle_limit H.symmetric H.positive (H.localExpansion sample hTail) hcons hmax hCLT
 
 /-- Exact maximizers are near-maximizers. -/
 theorem PeelingLocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
@@ -307,13 +223,8 @@ theorem PeelingLocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     TendstoInMeasure P (fun n w ↦ rootNError m.estimate p.truth n w -
       J.symm (normalizedScore sample score n w)) atTop (fun _ ↦ 0) ∧
     Consistent P m.estimate p.truth ∧
-    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
-  refine H.near_mle_limit sample hTail m hcons ?_ hCLT
-  intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun _ ↦ measure_mono ?_)
-  intro w hw h
-  exact hw ⟨h.1, fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩
+    TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q :=
+  H.near_mle_limit sample hTail m hcons (LocalLaw.nearMaximizes_of_maximizes hmax) hCLT
 
 /-- Gaussian efficiency in the library's common vocabulary. The score
 moments supply the inverse-information CLT, and the global consistency
