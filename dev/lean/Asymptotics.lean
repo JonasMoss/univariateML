@@ -1348,6 +1348,14 @@ public import Asymptotics.Families.GB2NormalProfile
 public import Asymptotics.Families.GB2NormalExpansion
 public import Asymptotics.Families.GB2NormalSample
 public import Asymptotics.Families.GB2NormalScaled
+public import Asymptotics.Families.GB2NormalMoments
+public import Asymptotics.Families.GB2NormalMomentBound
+public import Asymptotics.Families.GB2NormalLAN
+public import Asymptotics.Families.GB2NormalBaseline
+public import Asymptotics.Families.GB2NormalComparison
+public import Asymptotics.Families.GB2NormalLocalLaw
+public import Asymptotics.Families.GB2NormalContinuous
+public import Asymptotics.Families.GB2NormalAttainment
 public import Asymptotics.Families.LeftGammaProfile
 public import Asymptotics.Families.LeftHuberNormalization
 public import Asymptotics.Families.LeftPGWScore

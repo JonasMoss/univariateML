@@ -618,19 +618,17 @@ bound](../../lean/Asymptotics/Families/GB2NormalQuadraticSlope.lean)
 controls the additional error in the face comparison proportionally to
 $h$, even for very small positive heights.
 
-For the [Gaussian score experiment](../../lean/Asymptotics/Families/GB2NormalScore.lean)
-the interior wins with probability $1/2$, each log gamma orientation
-with probability $1/4$, and the lognormal with probability zero.
-[Likelihood transfer](../../lean/Asymptotics/Families/GB2NormalScoreTransfer.lean)
-gives the joint fit, gains and exact decisions assuming the comparison
-and baseline errors become arbitrarily small with high probability.
-The [physical likelihood expansion](../evaluations/2026-12-13-gb2-normal.md#a-direct-expansion-of-the-physical-likelihood-in-lean)
-now covers finite GB2 and both gamma orientations in standardized log
-coordinates. [GB2Normal.scaled_expansion](../../lean/Asymptotics/Families/GB2NormalScaled.lean)
-bounds the error on a growing window. In the difference to the face
-the bound retains a factor of fitted height. Both rows remain written
-pending localization, reduction of the six empirical moments to the
-score quadratic and the fitted normal baseline comparison.
+The [local law](../evaluations/2026-12-13-gb2-normal.md#local-estimator-law-in-lean)
+now gives the joint fit, both gains and exact decisions for the closed
+likelihood in standardized log coordinates. The interior wins with
+limiting probability $1/2$, each log gamma orientation with $1/4$, and
+the lognormal with zero. [Measurable attainment](../../lean/Asymptotics/Families/GB2NormalAttainment.lean)
+holds on a fixed small box around truth. The [six-moment reduction](../../lean/Asymptotics/Families/GB2NormalLAN.lean)
+and [fitted lognormal baseline](../../lean/Asymptotics/Families/GB2NormalBaseline.lean)
+supply the likelihood comparisons for every measurable maximizing choice
+in this box. [GB2Normal.consistent_global_law](../../lean/Asymptotics/Families/GB2NormalLocalLaw.lean)
+requires ordinary consistency of global chart fits. Both global rows
+remain written pending confinement and exclusion of other escapes.
 
 ### EMG at translated exponential truth
 
