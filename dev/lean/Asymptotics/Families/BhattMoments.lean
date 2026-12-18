@@ -4,6 +4,7 @@ public import Asymptotics.Families.BhattGrowth
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -298,15 +299,7 @@ theorem score_projection_mean {p : V} (hp : p ∈ interior) (v : V) :
 theorem score_projection_variance {p : V} (hp : p ∈ interior) (v : V) :
     Var[fun x ↦ ⟪score x p,v⟫_ℝ;law (physical p)] = ⟪op (information p) v,v⟫_ℝ := by
   let := law_probability (interior_subset hp)
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem information_eq_outer_integral {p : V} (hp : p ∈ interior) :
     (∫ y, outerScore y p ∂law (physical p)) = op (information p) := by

@@ -4,6 +4,7 @@ public import Asymptotics.Families.GedRegularMoments
 public import Asymptotics.Families.StudentNear
 import all Asymptotics.Families.StudentNear
 public import Asymptotics.Held.CoordinateGeneral
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -159,15 +160,8 @@ theorem wald_local_witness {p : V} (hp : p ∈ domain) (hv : 2 < p 2)
       Nonempty (WaldLocalLikelihood (Q := multivariateGaussian 0 (information p)⁻¹)
         sample (parameter p hp) logDensity (fun x ↦ gradient x p) J id) := by
   have hJ := information_posDef hp hv
-  have hunit := (Matrix.isUnit_iff_isUnit_det (information p)).mp hJ.isUnit
-  have hmid (x : V) : op (information p) (op (information p)⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : V) : op (information p)⁻¹ (op (information p) x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : V ≃L[ℝ] V :=
-    ContinuousLinearEquiv.equivOfInverse (op (information p)) (op (information p)⁻¹) hleft hmid
+  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse
+    (op (information p)) (op (information p)⁻¹) (Held.op_inv_left hJ) (Held.op_inv_right hJ)
   obtain ⟨hl⟩ := localLikelihood hp hv
   refine ⟨J,rfl,⟨⟨?_,gradient,hessian,rfl,hl,mean_hessian hp hv,?_⟩⟩⟩
   · intro m hm

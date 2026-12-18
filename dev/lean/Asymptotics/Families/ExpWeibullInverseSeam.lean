@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Tactic.FinCases
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -428,39 +429,7 @@ theorem score_variance {k : ℝ} (hk : 0<k) (m : ℝ) (v : V) :
     Var[fun y ↦ ⟪faceScore k m y,v⟫_ℝ;law (truth k m)] =
       ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) (information k m) v,v⟫_ℝ := by
   letI := law_probability (truth_mem hk m)
-  have h := faceScore_memLp hk m
-  rw [← covariance_self (score_projection_memLp hk m v).aemeasurable,
-    real_inner_comm v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information k m) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-
-theorem information_posDef {k : ℝ} (hk : 0<k) (m : ℝ) : (information k m).PosDef := by
-  letI := law_probability (truth_mem hk m)
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun y ↦ ⟪faceScore k m y,v⟫_ℝ;law (truth k m)] by
-    rw [score_variance hk m v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hk m v) hzero
-  have hac : volume ≪ law (truth k m) := by
-    unfold law
-    apply withDensity_absolutelyContinuous' ((Real.continuous_exp.comp (extLog_continuous_y (truth k m))).measurable.ennreal_ofReal.aemeasurable)
-    exact ae_of_all _ fun y ↦ (ENNReal.ofReal_pos.mpr (exp_pos _)).ne'
-  have heq : (fun y ↦ ⟪faceScore k m y,v⟫_ℝ) =ᵐ[volume.restrict (univ:Set ℝ)]
-      (fun _ ↦ ∫ y,⟪faceScore k m y,v⟫_ℝ ∂law (truth k m)) := by
-    simpa using hac.ae_eq hae
-  have he := Measure.eqOn_open_of_ae_eq heq isOpen_univ
-    ((faceScore_continuous k m).inner continuous_const).continuousOn continuous_const.continuousOn
-  exact hx (congrArg WithLp.ofLp (faceScore_projection_const hk (fun y ↦ he (mem_univ y))))
+  exact scoreCovariance_variance (score_projection_memLp hk m) v
 
 def base (z : ℝ) := LocScale.baseDensity Gumbel.loss z
 
@@ -544,6 +513,21 @@ theorem score_centered {k : ℝ} (hk : 0<k) (m : ℝ) (v : V) :
   change (∫ z, base z * ⟪faceScore k m (m+k⁻¹*z),v⟫_ℝ) = 0
   simp_rw [he,transport_score hk]
   exact weighted_transport_zero k v
+
+theorem information_posDef {k : ℝ} (hk : 0<k) (m : ℝ) : (information k m).PosDef := by
+  letI := law_probability (truth_mem hk m)
+  refine (ScoreMoments.of_projections (faceScore_continuous k m).measurable
+    (score_projection_memLp hk m) (score_centered hk m) fun v hae ↦ ?_).posDef
+  have hac : volume ≪ law (truth k m) := by
+    unfold law
+    apply withDensity_absolutelyContinuous' ((Real.continuous_exp.comp (extLog_continuous_y (truth k m))).measurable.ennreal_ofReal.aemeasurable)
+    exact ae_of_all _ fun y ↦ (ENNReal.ofReal_pos.mpr (exp_pos _)).ne'
+  have heq : (fun y ↦ ⟪faceScore k m y,v⟫_ℝ) =ᵐ[volume.restrict (univ:Set ℝ)]
+      (fun _ ↦ (0:ℝ)) := by
+    simpa using hac.ae_eq hae
+  have he := Measure.eqOn_open_of_ae_eq heq isOpen_univ
+    ((faceScore_continuous k m).inner continuous_const).continuousOn continuous_const.continuousOn
+  exact faceScore_projection_const hk (fun y ↦ he (mem_univ y))
 
 theorem scoreMoments {k : ℝ} (hk : 0<k) (m : ℝ) :
     ScoreMoments (law (truth k m)) (faceScore k m) (information k m) :=

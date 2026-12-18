@@ -8,6 +8,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Tactic.FinCases
 import Mathlib.MeasureTheory.Measure.OpenPos
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -330,15 +331,7 @@ theorem score_projection_mean {p : V} (hp : p ∈ domain) (v : V) :
 theorem score_projection_variance {p : V} (hp : p ∈ domain) (v : V) :
     Var[fun x ↦ ⟪score p x,v⟫_ℝ;law p] = ⟪op (information p) v,v⟫_ℝ := by
   let := law_probability hp
-  have h := score_memLp hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp hp) v
 
 theorem score_projection_constant {p : V} (hp : p ∈ domain) {v : V} {c : ℝ}
     (h : ∀ x > 0, ⟪score p x,v⟫_ℝ=c) : v=0 := by
@@ -388,24 +381,15 @@ theorem score_projection_constant {p : V} (hp : p ∈ domain) {v : V} {c : ℝ}
 theorem information_posDef {p : V} (hp : p ∈ domain) :
     (information p).PosDef := by
   let := law_probability hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun y ↦ ⟪score p y,v⟫_ℝ;law p] by
-    rw [score_projection_variance hp,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
+  refine (ScoreMoments.of_projections (score_continuous p).measurable (score_projection_memLp hp)
+    (score_projection_mean hp) fun v hae ↦ ?_).posDef
   have hac : volume.restrict (Ioi (0:ℝ)) ≪ law p := by
     unfold law
     apply withDensity_absolutelyContinuous' (measurable_logDensity hp).exp.ennreal_ofReal.aemeasurable
     exact ae_of_all _ fun x ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eqOn_open_of_ae_eq (hac.ae_eq hae) isOpen_Ioi
     ((score_continuous p).inner continuous_const).continuousOn continuous_const.continuousOn
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hp (fun x hx ↦ he hx)))
+  exact score_projection_constant hp (fun x hx ↦ he hx)
 
 theorem scoreMoments {p : V} (hp : p ∈ domain) :
     ScoreMoments (law p) (score p) (information p) :=

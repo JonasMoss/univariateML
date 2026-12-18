@@ -7,6 +7,8 @@ public import Asymptotics.Inference.Wald
 import all Asymptotics.Families.BurrSeamConfine
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Asymptotics.Held.ProjectionCLT
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -177,18 +179,7 @@ theorem consistent {p : Parameter} (hp : p∈GB2.domain) (s : IIDSample P (law p
     exact compact_excludes hp s hK hKd hpK hA inter_subset_left hpA
   · exact tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
       (ae_of_all _ fun _ ↦ tendsto_const_nhds)
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hg
-    apply hw
-    refine ⟨hg.1,?_⟩
-    have hh := hg.2 hp
-    change sampleLogLikelihood s GB2.logDensity n w p≤sampleLogLikelihood s GB2.logDensity n w (m.estimate n w) at hh
-    unfold meanGap empiricalMean
-    exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left hh (by positivity : 0≤(n:ℝ)⁻¹))
+  · exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 theorem mle_limit {p : Parameter} (hp : p∈GB2.domain) (s : IIDSample P (law p))
     (m : EstimatorSequence Ω Parameter)
@@ -196,15 +187,8 @@ theorem mle_limit {p : Parameter} (hp : p∈GB2.domain) (s : IIDSample P (law p)
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   let op := Matrix.toEuclideanCLM (𝕜:=ℝ) (n:=Fin 4)
   have hJ := (scoreMoments hp).posDef
-  have hunit := (Matrix.isUnit_iff_isUnit_det (information p)).mp hJ.isUnit
-  have hmid (x : Parameter) : op (information p) (op (information p)⁻¹ x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : Parameter) : op (information p)⁻¹ (op (information p) x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : Parameter≃L[ℝ]Parameter :=
-    ContinuousLinearEquiv.equivOfInverse (op (information p)) (op (information p)⁻¹) hleft hmid
+  let J : Parameter≃L[ℝ]Parameter := ContinuousLinearEquiv.equivOfInverse
+    (op (information p)) (op (information p)⁻¹) (Held.op_inv_left hJ) (Held.op_inv_right hJ)
   have H : WaldLocalLikelihood (Q:=multivariateGaussian 0 (information p)⁻¹)
       s (LocalDensity.interior regularDensity p hp) GB2.logDensity (fun y ↦ score y p) J id := by
     refine ⟨fun m hm ↦ consistent hp s m hm,score,hessian,rfl,localLikelihood hp,mean_hessian hp,?_⟩

@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.C1Near
 public import Asymptotics.Held.CoordinateGeneral
 import all Asymptotics.Local.Near
+public import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -19,21 +20,10 @@ local notation "E" => EuclideanSpace ℝ (Fin d)
 local notation "F" => EuclideanSpace ℝ (Fin k)
 local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ)
 
-noncomputable def matrixEquiv {I : Matrix (Fin k) (Fin k) ℝ} (hI : I.PosDef) : F ≃L[ℝ] F := by
-  let A := op I
-  let B := op I⁻¹
-  have hd := (Matrix.isUnit_iff_isUnit_det _).mp hI.isUnit
-  have hAB (x : F) : A (B x) = x := by
-    dsimp [A,B]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.mul_nonsing_inv _ hd,map_one]
-    rfl
-  have hBA (x : F) : B (A x) = x := by
-    dsimp [A,B]
-    rw [← mul_apply_eq_comp, ← map_mul, Matrix.nonsing_inv_mul _ hd,map_one]
-    rfl
-  exact ContinuousLinearEquiv.ofBijective A
-    (LinearMap.ker_eq_bot.mpr (Function.LeftInverse.injective hBA))
-    (LinearMap.range_eq_top.mpr (Function.RightInverse.surjective hAB))
+noncomputable def matrixEquiv {I : Matrix (Fin k) (Fin k) ℝ} (hI : I.PosDef) : F ≃L[ℝ] F :=
+  ContinuousLinearEquiv.ofBijective (op I)
+    (LinearMap.ker_eq_bot.mpr (Function.LeftInverse.injective (op_inv_left hI)))
+    (LinearMap.range_eq_top.mpr (Function.RightInverse.surjective (op_inv_right hI)))
 
 theorem matrixEquiv_operator {I : Matrix (Fin k) (Fin k) ℝ} (hI : I.PosDef) :
     (matrixEquiv hI : F →L[ℝ] F) = op I := by

@@ -4,6 +4,7 @@ public import Asymptotics.Families.SecondShell
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 set_option maxHeartbeats 400000
@@ -210,14 +211,8 @@ theorem nonsmooth_mle_limit_of_L2_path
       Matrix.toEuclideanCLM (𝕜 := ℝ) I⁻¹ (normalizedScore sample (fun x ↦ S x p.truth) n w))
       atTop (fun _ ↦ 0) ∧ Consistent P m.estimate p.truth ∧ Efficient P m.estimate p.truth I := by
   let op := Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin d)
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp moments.posDef.isUnit
-  have hmid (x : V) : op I (op I⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ hunit,map_one]
-    rfl
-  have hleft (x : V) : op I⁻¹ (op I x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul _ hunit,map_one]
-    rfl
-  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹) hleft hmid
+  let J : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op I) (op I⁻¹)
+    (Held.op_inv_left moments.posDef) (Held.op_inv_right moments.posDef)
   have Hfields := shell_fields_of_path_score_two hρ ℓ S hℓ hcont hm hS L hLp hpath
   have hsym (x y : V) : ⟪J x,y⟫ = ⟪J y,x⟫ :=
     (information_inner_comm moments.posDef.isHermitian x y).trans (real_inner_comm _ _)

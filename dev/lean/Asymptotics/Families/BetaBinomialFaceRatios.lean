@@ -11,6 +11,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
@@ -568,14 +569,7 @@ theorem score_projection_memLp {N : ℕ} {p : Parameter} (hp : p ∈ domain N) (
 theorem score_variance {N : ℕ} {p : Parameter} (hp : p ∈ domain N) (v : Parameter) :
     Var[fun k ↦ ⟪score N k p,v⟫_ℝ;law N p] = ⟪op (information N p) v,v⟫_ℝ := by
   letI := law_probability (N := N) hp
-  have h := score_memLp (N := N) hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information N p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i)) (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp (N := N) hp) v
 
 
 
@@ -699,25 +693,12 @@ theorem score_projection_constant {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p
 theorem information_posDef {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p ∈ domain N) (ht : p 1=0) :
     (information N p).PosDef := by
   letI := law_probability (N := N) hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score N k p,v⟫_ℝ;law N p] by
-    rw [score_variance hp v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
-  have he := ae_iff_of_countable.mp hae
-  have h (k : Fin (N+1)) : ⟪score N k p,v⟫_ℝ = ∫ x, ⟪score N x p,v⟫_ℝ ∂law N p := by
-    apply he
-    intro hz
-    have hh := singleton hp k
-    rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
-    exact (mass_pos hp k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hN hp ht h))
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp (N := N) hp)
+    (score_center hp) fun v hae ↦ score_projection_constant hN hp ht (c := 0) fun k ↦ ?_).posDef
+  refine ae_iff_of_countable.mp hae k fun hz ↦ ?_
+  have hh := singleton hp k
+  rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
+  exact (mass_pos hp k).ne' hh.symm
 
 theorem scoreMoments {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p ∈ domain N) (ht : p 1=0) :
     ScoreMoments (law N p) (fun k ↦ score N k p) (information N p) := by

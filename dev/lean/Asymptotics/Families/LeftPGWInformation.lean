@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.LeftPGWHessian
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 @[expose] public section
@@ -108,15 +109,8 @@ noncomputable def information : Matrix (Fin 3) (Fin 3) ℝ :=
 
 theorem score_variance (v : V) :
     Var[fun y ↦ ⟪score y truth,v⟫_ℝ;ν]=
-      ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) information v,v⟫_ℝ := by
-  rw [← covariance_self (projection_memLp v).aemeasurable,
-    real_inner_comm v (Matrix.toEuclideanCLM (𝕜:=ℝ) information v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (coord_memLp i).mul_const (v i))
-    (fun i ↦ (coord_memLp i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      ⟪Matrix.toEuclideanCLM (𝕜:=ℝ) information v,v⟫_ℝ :=
+  scoreCovariance_variance projection_memLp v
 
 theorem information_posDef : information.PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩

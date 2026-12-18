@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.GEVSeamTruthAlgebra
 public import Asymptotics.Families.FrechetInformationIdentity
 import all Asymptotics.Families.FrechetScore
+import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 public section
@@ -197,36 +198,19 @@ theorem seam_coord_memLp (i : Fin 3) : MemLp (fun x ↦ seamScore x i) 2 standar
 theorem seam_score_variance (v : V) :
     Var[fun x ↦ ⟪seamScore x,v⟫_ℝ;standardLaw]=⟪op seamInformation v,v⟫_ℝ := by
   let := standardLaw_probability
-  have h := seam_coord_memLp
-  rw [← covariance_self (seam_projection_memLp v).aemeasurable,
-    real_inner_comm v (op seamInformation v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i))
-    (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,seamInformation]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance seam_projection_memLp v
 
 theorem seam_information_posDef : seamInformation.PosDef := by
   let := standardLaw_probability
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,seamInformation,covariance_comm]
-  intro x hx
-  let v : V := WithLp.toLp 2 x
-  suffices hv : 0<Var[fun z ↦ ⟪seamScore z,v⟫_ℝ;standardLaw] by
-    rw [seam_score_variance,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (seam_projection_memLp v) hzero
+  refine (ScoreMoments.of_projections seamScore_continuous.measurable seam_projection_memLp
+    seam_projection_mean fun v hae ↦ ?_).posDef
   have hac : (volume : Measure ℝ) ≪ standardLaw := by
     unfold standardLaw
     apply withDensity_absolutelyContinuous' (by unfold LocScale.baseDensity Gumbel.loss; fun_prop)
     exact ae_of_all _ fun _ ↦ (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
   have he := Measure.eq_of_ae_eq (hac.ae_eq hae)
     (seamScore_continuous.inner continuous_const) continuous_const
-  exact hx (congrArg WithLp.ofLp (seam_projection_constant (congrFun he)))
+  exact seam_projection_constant (congrFun he)
 
 theorem seam_scoreMoments : ScoreMoments standardLaw seamScore seamInformation :=
   ⟨seam_information_posDef,seamScore_continuous.measurable,seam_projection_memLp,

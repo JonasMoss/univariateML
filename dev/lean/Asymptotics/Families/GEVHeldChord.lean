@@ -4,6 +4,7 @@ public import Asymptotics.Families.GEVHeldShapeOracle
 import all Asymptotics.Families.GEVHeldShapeOracle
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -350,10 +351,7 @@ theorem heldChordInfluence_cancel_one_le {a α : ℝ} (ha : 0<a) (hα : 1 ≤ α
     heldChordInfluence a α v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information a α)⁻¹ z) =
       (v*z 0+z 1)/heldChordInformation a α v := by
   unfold heldChordInfluence
-  have hi := (nuisance_score_moments_one_le ha hα).posDef.isUnit
-  rw [← mul_apply_eq_comp,← map_mul,
-    Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hi),map_one]
-  rfl
+  rw [Held.op_inv_right (nuisance_score_moments_one_le ha hα).posDef]
 
 theorem heldChordInfluence_cancel {a α : ℝ} (ha : 0<a) (hα : 1<α) (v : ℝ) (z : Nuisance) :
     heldChordInfluence a α v (Matrix.toEuclideanCLM (𝕜:=ℝ) (information a α)⁻¹ z) =
@@ -536,10 +534,7 @@ theorem heldChordInfluence_law_one_le {a α : ℝ} (ha : 0<a) (hα : 1 ≤ α) (
     rw [← covarianceBilin_self IsGaussian.memLp_two_id,
       covarianceBilin_multivariateGaussian (Matrix.posDef_inv_iff.mpr hI).posSemidef,
       ← Matrix.inner_toEuclideanCLM]
-    have hi (x : Nuisance) : op I⁻¹ (op I x)=x := by
-      rw [← mul_apply_eq_comp,← map_mul,
-        Matrix.nonsing_inv_mul I ((Matrix.isUnit_iff_isUnit_det _).mp hI.isUnit),map_one]
-      rfl
+    have hi (x : Nuisance) : op I⁻¹ (op I x)=x := Held.op_inv_left hI x
     dsimp only [w]
     rw [map_smul,hi,real_inner_smul_left,real_inner_smul_right,
       information_inner_comm hI.isHermitian,heJ]

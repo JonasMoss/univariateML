@@ -7,6 +7,7 @@ public import Asymptotics.Families.FrechetMajorantVector
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -1014,11 +1015,7 @@ theorem negative_chart_mle_limit {p : V} (hp : p 0=1 ∧ 2<p 1)
     simpa using M.posDef.dotProduct_mulVec_pos
       (show WithLp.ofLp x≠0 from fun h ↦ hx (WithLp.ofLp_injective 2 h))
   obtain ⟨k,hk,hbound⟩ := exists_quadratic_lower_bound (op I) hpos
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp M.posDef.isUnit
-  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := by
-    unfold b
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv I hunit,map_one]
-    rfl
+  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := Held.op_inv_right M.posDef (u n w)
   let θb (n : ℕ) (w : Ω) := p+(Real.sqrt (n:ℝ))⁻¹ • b n w
   let C (n : ℕ) (w : Ω) (z : V) :=
     sampleLogLikelihood s (negativeVUpper p) n w p-sampleLogLikelihood s (negativeVUpper p) n w z

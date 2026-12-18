@@ -11,6 +11,8 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import Asymptotics.Basic.ScoreCovariance
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -294,14 +296,7 @@ theorem score_projection_memLp {N : ℕ} {p : Parameter} (hp : p ∈ domain) (v 
 theorem score_variance {N : ℕ} {p : Parameter} (hp : p ∈ domain) (v : Parameter) :
     Var[fun k ↦ ⟪score N k p,v⟫_ℝ;law N p] = ⟪op (information N p) v,v⟫_ℝ := by
   letI := law_probability (N := N) hp
-  have h := score_memLp (N := N) hp
-  rw [← covariance_self (score_projection_memLp hp v).aemeasurable,
-    real_inner_comm v (op (information N p) v),Matrix.inner_toEuclideanCLM]
-  simp only [PiLp.inner_apply,Real.inner_apply]
-  rw [covariance_fun_sum_fun_sum (fun i ↦ (h i).mul_const (v i)) (fun i ↦ (h i).mul_const (v i))]
-  simp only [covariance_mul_const_left,covariance_mul_const_right,Matrix.mulVec,dotProduct,
-    Finset.mul_sum,information]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  exact scoreCovariance_variance (score_projection_memLp (N := N) hp) v
 
 
 theorem line_deriv (p v : Parameter) : HasDerivAt (fun t : ℝ ↦ p+t • v) v 0 := by
@@ -371,25 +366,12 @@ theorem score_projection_constant {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p
 theorem information_posDef {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p ∈ domain) :
     (information N p).PosDef := by
   letI := law_probability (N := N) hp
-  refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_,?_⟩
-  · ext i j
-    simp [Matrix.conjTranspose_apply,information,covariance_comm]
-  intro x hx
-  let v : Parameter := WithLp.toLp 2 x
-  suffices hv : 0 < Var[fun k ↦ ⟪score N k p,v⟫_ℝ;law N p] by
-    rw [score_variance hp v,real_inner_comm,Matrix.inner_toEuclideanCLM] at hv
-    simpa [v] using hv
-  apply lt_of_le_of_ne' (variance_nonneg _ _)
-  intro hzero
-  have hae := ae_eq_integral_of_variance_eq_zero (score_projection_memLp hp v) hzero
-  have he := ae_iff_of_countable.mp hae
-  have h (k : Fin (N+1)) : ⟪score N k p,v⟫_ℝ = ∫ x, ⟪score N x p,v⟫_ℝ ∂law N p := by
-    apply he
-    intro hz
-    have hh := singleton hp k
-    rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
-    exact (mass_pos hp k).ne' hh.symm
-  exact hx (congrArg WithLp.ofLp (score_projection_constant hN hp h))
+  refine (ScoreMoments.of_projections Measurable.of_discrete (score_projection_memLp (N := N) hp)
+    (score_center hp) fun v hae ↦ score_projection_constant hN hp (c := 0) fun k ↦ ?_).posDef
+  refine ae_iff_of_countable.mp hae k fun hz ↦ ?_
+  have hh := singleton hp k
+  rw [measureReal_def,hz,ENNReal.toReal_zero] at hh
+  exact (mass_pos hp k).ne' hh.symm
 
 theorem scoreMoments {N : ℕ} (hN : 2≤N) {p : Parameter} (hp : p ∈ domain) :
     ScoreMoments (law N p) (fun k ↦ score N k p) (information N p) := by
@@ -552,12 +534,7 @@ theorem mle_limit {N : ℕ} (hN : 2≤N) {Ω : Type*} [MeasurableSpace Ω]
     apply consistent_of_positive_excludes m (K := Metric.closedBall p H.radius)
       (slack := fun _ _ ↦ 0) (confined hN hp sample H.radius H.radius_pos) hcomp
       (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [not_le.mpr hε])
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    refine Eventually.of_forall fun n ↦ measure_mono ?_
-    intro ω hω hfit
-    apply hω
-    exact ⟨hfit.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hfit.2 hp) (by positivity))⟩
+    exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
   have hs := scoreMoments hN hp
   exact ⟨hc,(H.efficient m hs.posDef (mean_hessian hp) hs.measurable_score hs.square_integrable
     hs.centered hs.variance hc hm.tendsto_failure_isMaxOn).2⟩

@@ -4,6 +4,7 @@ public import Asymptotics.Families.BetaPrimeGammaFace
 public import Asymptotics.Face.Halfspace
 public import UnivariateML.Family.ShapeFacesInverseBurr
 import Mathlib.Tactic.FinCases
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -335,12 +336,7 @@ theorem profile_lr [IsProbabilityMeasure P] {m : ℝ}
   let w := orthogonalDirection (op J)
   let v := op J w
   have hpos : 0 < ⟪op J w,w⟫_ℝ := orthogonalDirection_pos H
-  have hmid : op J⁻¹ v = w := by
-    change op J⁻¹ (op J w) = w
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.nonsing_inv_mul J ((Matrix.isUnit_iff_isUnit_det _).mp (information_posDef hp).isUnit),
-      map_one]
-    rfl
+  have hmid : op J⁻¹ v = w := Held.op_inv_left (information_posDef hp) w
   have hvpos : 0 < ⟪v,op J⁻¹ v⟫_ℝ := by rw [hmid]; exact hpos
   have hN := gaussian_standardized_coordinate
     (Matrix.posDef_inv_iff.mpr (information_posDef hp)).posSemidef hvpos
