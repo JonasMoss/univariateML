@@ -1,22 +1,36 @@
 module
 
-public import Asymptotics.Basic.CompactWinner
+public import Asymptotics.Basic.Limit
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+import Mathlib.Topology.Maps.Proper.Basic
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 set_option linter.style.header false
 
-/-! # Passing from compact windows to global reports
+/-! # Convergence of reports from compact maximization
 
-The closed projection bound incurs two errors. In the sample, a global
-report may fail to occur among the winners on the window. In the limit,
-some window winners may report a different value from the global one.
-The two events need only have small probability at the chosen window.
+A field and side data converge jointly. To bound the probability of a
+closed set of reported values, project the closed set of triples for which
+some maximizing index produces such a value. Compactness of the index
+space makes this projection closed. In the limit all maximizers need
+agree only on their reports.
+
+The bound incurs two errors. In the sample, a report may fail to occur
+among the winners on the compact window. In the limit, some window
+winners may report a different value from the global one. When both
+errors vanish, `compact_winner_report` is the argmax continuous mapping
+theorem; when they are only small, `winner_of_windows` passes from
+compact windows to global reports.
 
 ## Deviations
 
-There is no requirement of almost sure uniqueness on each window. The
-window, criterion space and coupling of the limiting field with the global
-report can all be chosen afresh for each error tolerance.
+The report must be continuous in the side data and the index. No choice
+of a measurable index is needed, and there is no requirement of almost
+sure uniqueness on each window. The window, criterion space and coupling
+of the limiting field with the global report can all be chosen afresh for
+each error tolerance.
 -/
 
 public section
@@ -33,7 +47,33 @@ variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
 section Window
 
 variable {T E : Type*} [MetricSpace T] [CompactSpace T] [MetricSpace E]
-    [MeasurableSpace E] [BorelSpace E] {R : E × T → V}
+
+theorem isClosed_winner_report {R : E × T → V} (hR : Continuous R)
+    {F : Set V} (hF : IsClosed F) :
+    IsClosed {z : E × C(T, ℝ) | ∃ t : T, IsMaxOn z.2 univ t ∧ R (z.1, t) ∈ F} := by
+  let B : Set ((E × C(T, ℝ)) × T) := {z | IsMaxOn z.1.2 univ z.2 ∧ R (z.1.1, z.2) ∈ F}
+  have hB : IsClosed B := by
+    have he : B = (⋂ t : T, {z : (E × C(T, ℝ)) × T | z.1.2 t ≤ z.1.2 z.2}) ∩
+        (fun z : (E × C(T, ℝ)) × T ↦ R (z.1.1, z.2)) ⁻¹' F := by
+      ext z
+      simp [B, isMaxOn_iff]
+    rw [he]
+    refine (isClosed_iInter fun t ↦ isClosed_le
+      ((continuous_eval_const t).comp continuous_fst.snd)
+      (continuous_eval.comp (continuous_fst.snd.prodMk continuous_snd))).inter ?_
+    exact hF.preimage (hR.comp (continuous_fst.fst.prodMk continuous_snd))
+  have he : {z : E × C(T, ℝ) | ∃ t : T, IsMaxOn z.2 univ t ∧ R (z.1, t) ∈ F} =
+      Prod.fst '' B := by
+    ext z
+    constructor
+    · rintro ⟨t, ht⟩
+      exact ⟨(z, t), ht, rfl⟩
+    · rintro ⟨⟨z, t⟩, ht, rfl⟩
+      exact ⟨t, ht⟩
+  rw [he]
+  exact isClosedMap_fst_of_compactSpace B hB
+
+variable [MeasurableSpace E] [BorelSpace E] {R : E × T → V}
     {X : ℕ → Ω → E × C(T, ℝ)} {Z : Ω' → E × C(T, ℝ)} {ε : ℝ≥0∞}
 
 theorem compact_winner_bound (hR : Continuous R)
@@ -67,22 +107,6 @@ theorem compact_winner_bound (hR : Continuous R)
   have hp := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hX.tendsto hA
   exact h.trans (add_le_add (hp.trans hlim) le_rfl)
 
-/-- The window can carry any copy of the global limit report with the correct law. -/
-theorem compact_winner_bound_of_law [MeasurableSpace V] [BorelSpace V]
-    {Ω₀ : Type*} [MeasurableSpace Ω₀] {Q₀ : Measure Ω₀} {b₀ : Ω₀ → V}
-    (hR : Continuous R) (hX : TendstoInDistribution X atTop Z (fun _ ↦ P) Q)
-    (hb : HasLaw b (Q₀.map b₀) Q) (hb₀ : AEMeasurable b₀ Q₀)
-    (hmax : ∀ᶠ n in atTop, P {ω | ¬ ∃ t : T, IsMaxOn (X n ω).2 univ t ∧
-      R ((X n ω).1, t) = a n ω} ≤ ε)
-    (hu : Q {ω | ¬ ∀ t : T, IsMaxOn (Z ω).2 univ t → R ((Z ω).1, t) = b ω} ≤ ε)
-    (F : Set V) (hF : IsClosed F) :
-    limsup (fun n ↦ P {ω | a n ω ∈ F}) atTop ≤ Q₀ {ω | b₀ ω ∈ F} + ε + ε := by
-  have he : Q {ω | b ω ∈ F} = Q₀ {ω | b₀ ω ∈ F} :=
-    (hb.measure_eq (p := fun x ↦ x ∈ F) hF.measurableSet).trans
-      (Measure.map_apply_of_aemeasurable hb₀ hF.measurableSet)
-  rw [← he]
-  exact compact_winner_bound hR hX hmax hu F hF
-
 end Window
 
 theorem winner_of_windows [MeasurableSpace V] [BorelSpace V]
@@ -102,6 +126,21 @@ theorem winner_of_windows [MeasurableSpace V] [BorelSpace V]
   have h := happrox _ he F hF
   rw [add_assoc, ENNReal.add_halves] at h
   exact h
+
+/-- **Argmax continuous mapping with reports.** The finite sample
+report must come from an exact maximizer outside an event of vanishing
+probability; in the limit all maximizers must agree on their report. -/
+theorem compact_winner_report [MeasurableSpace V] [BorelSpace V] {T E : Type*} [MetricSpace T]
+    [CompactSpace T] [MetricSpace E] [MeasurableSpace E] [BorelSpace E] {R : E × T → V}
+    {X : ℕ → Ω → E × C(T, ℝ)} {Z : Ω' → E × C(T, ℝ)}
+    (hR : Continuous R) (hX : TendstoInDistribution X atTop Z (fun _ ↦ P) Q)
+    (ha : ∀ n, AEMeasurable (a n) P) (hb : AEMeasurable b Q)
+    (hmax : Tendsto (fun n ↦ P {ω | ¬ ∃ t : T, IsMaxOn (X n ω).2 univ t ∧
+      R ((X n ω).1, t) = a n ω}) atTop (𝓝 0))
+    (hu : ∀ᵐ ω ∂Q, ∀ t : T, IsMaxOn (Z ω).2 univ t → R ((Z ω).1, t) = b ω) :
+    TendstoInDistribution a atTop b (fun _ ↦ P) Q :=
+  winner_of_windows ha hb fun ε hε F hF ↦ compact_winner_bound hR hX
+    (ENNReal.tendsto_nhds_zero.mp hmax ε hε) ((ae_iff.mp hu).trans_le zero_le) F hF
 
 end Asymptotics
 

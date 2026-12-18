@@ -13,14 +13,15 @@ namespace Asymptotics.Cusp
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
 /-- The argmax transfer for a scalar LAN experiment does not need
-differentiability at the maximizing observation knot. It compares
-the actual maximizer with the random Gaussian quadratic oracle. -/
-theorem quadratic_argmax_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→Ω→ℝ)
+differentiability at the maximizing observation knot. It compares a
+near maximizer on growing compacts with the random Gaussian quadratic
+oracle. -/
+theorem quadratic_approx_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→Ω→ℝ)
     {J : ℝ} (hJ : 0<J)
     (ha : BoundedInProbability P a) (hz : BoundedInProbability P z)
-    (hmax : Tendsto (fun n ↦ P {w | ¬ ∀ t : ℝ, L n w t≤L n w (a n w)}) atTop (𝓝 0))
+    (hmax : ∀ R>0,∀ ε>0,Tendsto (fun n ↦ P {w | |a n w|≤R ∧ ∃ t : ℝ, |t|≤R ∧ L n w (a n w)+ε<L n w t}) atTop (𝓝 0))
     (huniform : ∀ R>0, ∀ ε>0, Tendsto (fun n ↦ P {w |
-       ∃ t : ℝ, |t|≤R ∧ ε≤|L n w t-(t*z n w-J*t^2/2)|}) atTop (𝓝 0)) :
+       ∃ t : ℝ, |t|≤R ∧ ε ≤ |L n w t-(t*z n w-J*t^2/2)|}) atTop (𝓝 0)) :
     TendstoInMeasure P (fun n w ↦ a n w-z n w/J) atTop (fun _ ↦ 0) := by
   rw [tendstoInMeasure_iff_dist]
   intro ε hε
@@ -32,21 +33,20 @@ theorem quadratic_argmax_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→�
   obtain ⟨B,hB,hBt⟩ := hz η' hη'
   let R := max 1 (max A (B/J))
   have hR : 0<R := zero_lt_one.trans_le (le_max_left _ _)
-  let δ := J*ε^2/8
+  let δ := J*ε^2/12
   have hδ : 0<δ := by dsimp [δ]; positivity
-  filter_upwards [hAt,hBt,hmax.eventually (Iio_mem_nhds hη'),
+  filter_upwards [hAt,hBt,(hmax R hR δ hδ).eventually (Iio_mem_nhds hη'),
     (huniform R hR δ hδ).eventually (Iio_mem_nhds hη')] with n hAn hBn hMn hUn
   let AF : Set Ω := {w | A<‖a n w‖}
   let BF : Set Ω := {w | B<‖z n w‖}
-  let MF : Set Ω := {w | ¬∀ t : ℝ,L n w t≤L n w (a n w)}
-  let UF : Set Ω := {w | ∃ t : ℝ,|t|≤R ∧ δ≤|L n w t-(t*z n w-J*t^2/2)|}
+  let MF : Set Ω := {w | |a n w|≤R ∧ ∃ t : ℝ, |t|≤R ∧ L n w (a n w)+δ<L n w t}
+  let UF : Set Ω := {w | ∃ t : ℝ,|t|≤R ∧ δ ≤ |L n w t-(t*z n w-J*t^2/2)|}
   have hsub : {w | ε≤dist (a n w-z n w/J) 0} ⊆ ((AF∪BF)∪MF)∪UF := by
     intro w hw
     by_contra h
     simp only [mem_union,not_or] at h
     have h1 : |a n w|≤A := by simpa [AF,Real.norm_eq_abs,not_lt] using h.1.1.1
     have h2 : |z n w|≤B := by simpa [BF,Real.norm_eq_abs,not_lt] using h.1.1.2
-    have h3 : ∀ t : ℝ,L n w t≤L n w (a n w) := not_not.mp h.1.2
     have h4 : ∀ t : ℝ,|t|≤R → |L n w t-(t*z n w-J*t^2/2)|<δ := by
       intro t ht
       exact lt_of_not_ge (fun ht' ↦ h.2 ⟨t,ht,ht'⟩)
@@ -55,10 +55,10 @@ theorem quadratic_argmax_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→�
       rw [abs_div,abs_of_pos hJ]
       exact (div_le_div_of_nonneg_right h2 hJ.le).trans
         ((le_max_right _ _).trans (le_max_right _ _))
-    have hM := h3 (z n w/J)
+    have hM : L n w (z n w/J)≤L n w (a n w)+δ := le_of_not_gt (fun H ↦ h.1.2 ⟨ha',z n w/J,hb',H⟩)
     have hU1 := abs_lt.mp (h4 _ ha')
     have hU2 := abs_lt.mp (h4 _ hb')
-    have H : J/2*(a n w-z n w/J)^2<2*δ := by
+    have H : J/2*(a n w-z n w/J)^2<3*δ := by
       have he : (z n w/J)*z n w-J*(z n w/J)^2/2-
           (a n w*z n w-J*(a n w)^2/2)=J/2*(a n w-z n w/J)^2 := by
         field_simp [hJ.ne']; ring
@@ -86,6 +86,19 @@ theorem quadratic_argmax_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→�
     dsimp [η']
     rw [mul_comm,ENNReal.div_mul_cancel (by norm_num) (by norm_num)]
   exact htail.trans_lt (H.trans_le (he.le.trans (min_le_right _ _)))
+
+/-- Exact maximizers. -/
+theorem quadratic_argmax_linearization (L : ℕ→Ω→ℝ→ℝ) (a z : ℕ→Ω→ℝ)
+    {J : ℝ} (hJ : 0<J)
+    (ha : BoundedInProbability P a) (hz : BoundedInProbability P z)
+    (hmax : Tendsto (fun n ↦ P {w | ¬ ∀ t : ℝ, L n w t≤L n w (a n w)}) atTop (𝓝 0))
+    (huniform : ∀ R>0, ∀ ε>0, Tendsto (fun n ↦ P {w |
+       ∃ t : ℝ, |t|≤R ∧ ε≤|L n w t-(t*z n w-J*t^2/2)|}) atTop (𝓝 0)) :
+    TendstoInMeasure P (fun n w ↦ a n w-z n w/J) atTop (fun _ ↦ 0) :=
+  quadratic_approx_linearization L a z hJ ha hz (fun _ _ _ _ ↦
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hmax (fun _ ↦ zero_le)
+      fun _ ↦ measure_mono fun _ ⟨_, t, _, ht⟩ hall ↦
+        absurd (hall t) (not_le.mpr (by linarith))) huniform
 
 end Asymptotics.Cusp
 end

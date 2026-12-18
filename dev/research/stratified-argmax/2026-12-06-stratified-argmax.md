@@ -876,7 +876,7 @@ theorem driving_argmax_limit
 | `RateupApproxArgmax.*` | the $\eta_n$ in (B4) |
 | `RateupMarkedArgmax.*` | marks appended to $W_n$ |
 | `RateupMeshTransfer.mesh_limit` | $\mathbb L_n=D_n$ with $G_n=-\infty$ off $D_n$; `hrecover` is (B2)(ii) |
-| `RateupWindowArgmax.window_argmax_limit`, `RateupGlobalWindows` | substitutes for a global driving space: window-wise limits plus `limit_of_windows` |
+| `Argmax.window_argmax`, `RateupGlobalWindows` | substitutes for a global driving space: window-wise limits plus `limit_of_windows` |
 
 With $\mathcal W=C(\mathbb R^k)$ under local uniform convergence, B replaces them directly
 whenever the global process converges. Keep the window route for compensated sums.

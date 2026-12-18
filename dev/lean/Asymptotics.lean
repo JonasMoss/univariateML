@@ -38,8 +38,8 @@ public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Basic.ClosedWindow
 public import Asymptotics.Basic.InverseInformationLaw
 public import Asymptotics.Basic.ProductArgmax
-public import Asymptotics.Basic.CompactWinner
 public import Asymptotics.Basic.WindowWinner
+public import Asymptotics.Argmax.Window
 public import Asymptotics.Basic.ScalarScore
 public import Asymptotics.Basic.EnvelopePair
 public import Asymptotics.Basic.EnvelopeSlope
@@ -1661,7 +1661,6 @@ public import Asymptotics.Families.RateupAnisotropicPeeling
 public import Asymptotics.Families.RateupArgmax
 public import Asymptotics.Families.RateupArgmaxUnique
 public import Asymptotics.Families.RateupCompactCusp
-public import Asymptotics.Families.RateupCriticalLinearization
 public import Asymptotics.Families.RateupDegenerateProjection
 public import Asymptotics.Families.RateupFiniteVector
 public import Asymptotics.Families.RateupFoldnormProfile
@@ -2603,7 +2602,6 @@ public import Asymptotics.Families.StudentSmallDf
 public import Asymptotics.Families.StudentSmallDfConfine
 public import Asymptotics.Monotone.Crossings
 public import Asymptotics.Monotone.PowerBeta
-public import Asymptotics.Monotone.JumpScale
 public import Asymptotics.Equivariance.Affine
 public import Asymptotics.Equivariance.LocationScale
 public import Asymptotics.Equivariance.PowerBeta

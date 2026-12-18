@@ -14,65 +14,29 @@ open scoped ENNReal
 namespace Asymptotics.GedSubunit
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem location_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
-    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
-    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.1))
-      atTop (fun z : ℝ ↦ z/locationCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (locationCriticalI p 1).toNNReal) := by
+theorem location_critical_contrast {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2) :
+    Cusp.CriticalContrast (law p) (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) p.1
+      (locationCriticalI p 1) := by
   let := law_isProbabilityMeasure hp
-  let ℓ := fun x t ↦ logDensity x (t,p.2.1,p.2.2)
-  let a := p.2.1^(-p.2.2)
-  let A := |a|+|a|
-  have ha : 0<a := rpow_pos_of_pos hp.1 _
-  have hA : 0<A := by dsimp [A]; positivity
-  obtain ⟨K,hK,hinc⟩ := critical_location_increment hp hv
-  have hobs (x : ℝ) : Continuous (ℓ x) := by
-    change Continuous (fun t ↦ -log (2*p.2.1*Gamma (1+1/p.2.2))-(|x-t|/p.2.1)^p.2.2)
-    exact continuous_const.sub ((continuous_rpow_const hp.2.le).comp
-      ((continuous_const.sub continuous_id).abs.div_const _))
-  have habs (s t x : ℝ) : |ℓ x s-ℓ x t|≤A*sqrt |s-t| := by
-    have he : ℓ x s-ℓ x t =
-        -(Cusp.criticalKernel a a (x-s)-Cusp.criticalKernel a a (x-t)) := by
-      dsimp [ℓ,a]
-      rw [logDensity_twoPiece hp,logDensity_twoPiece hp,
-        Cusp.criticalKernel_eq_twoPiece,Cusp.criticalKernel_eq_twoPiece,hv]
-      ring
-    rw [he,abs_neg]
-    have h := Cusp.criticalKernel_abs_increment a a (x-s) (x-t)
-    rw [show x-s-(x-t)=t-s by ring,abs_sub_comm t s] at h
-    exact h
-  have hnorm (t : ℝ) : (∫ x, exp (ℓ x t-ℓ x p.1) ∂law p)=1 :=
-    Cusp.exp_contrast_normalized (measurable_logDensity p)
-      (integral_density (show (t,p.2.1,p.2.2)∈domain from hp))
-  have hI (s t : ℝ) (hd : |s-t|≤1) :
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂law p)≤K*Cusp.criticalGauge |s-t| := by
-    rcases lt_trichotomy s t with h|rfl|h
-    · rw [abs_of_neg (sub_neg.mpr h),neg_sub] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc s t h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
-    · simp [Cusp.criticalGauge_zero]
-    · have he (x : ℝ) : (ℓ x s-ℓ x t)^2=(ℓ x t-ℓ x s)^2 := by ring
-      simp_rw [he]
-      rw [abs_of_pos (sub_pos.mpr h)] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc t s h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
   let J := locationCriticalI p 1
+  have ha : 0<p.2.1^(-p.2.2) := rpow_pos_of_pos hp.1 _
   have hJ : 0<J := by unfold J locationCriticalI; have h : 0<density p p.1 := exp_pos _; positivity
-  have htight := (location_critical_rate hp hv sample m hm).2
-  apply Cusp.critical_mle_limit_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ measurable_logDensity _) hobs habs hnorm hI
-  intro s t
+  refine ⟨location_critical_increments hp hv,hJ,fun s t ↦ ?_⟩
   have H := location_critical_difference hp hv s t
-  have he : (((p.2.1^(-p.2.2))^2+(p.2.1^(-p.2.2))^2)*density p p.1/8)*2*(s-t)^2=2*J*(s-t)^2 := by unfold J locationCriticalI; ring
   have ht : (((p.2.1^(-p.2.2))^2+(p.2.1^(-p.2.2))^2)*density p p.1/4*(s-t)^2)=2*J*(s-t)^2 := by
     unfold J locationCriticalI
     ring
   rw [ht] at H
   exact H
 
+theorem location_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (t,p.2.1,p.2.2)) univ m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.1))
+      atTop (fun z : ℝ ↦ z/locationCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (locationCriticalI p 1).toNNReal) := by
+  let := law_isProbabilityMeasure hp
+  exact Cusp.critical_mle_limit_from_contrasts (location_critical_contrast hp hv) sample m hm
+    (location_critical_rate hp hv sample m hm).2
 
 theorem joint_location_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2=1/2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ × ℝ))
@@ -88,71 +52,30 @@ namespace Asymptotics.SgedSubunit
 open SgedKernel (Parameter width logDensity density law density_pos logDensity_measurable)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem join_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
-    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) univ m) :
-    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.2.1))
-      atTop (fun z : ℝ ↦ z/joinCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (joinCriticalI p 1).toNNReal) := by
+theorem join_critical_contrast {p : Parameter} (hp : p∈domain) (hv : p.1=1/2) :
+    Cusp.CriticalContrast (law p) (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) p.2.1
+      (joinCriticalI p 1) := by
   let := probability hp
-  let ℓ := fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)
-  let a := p.2.2.1^(-p.1)
-  let b := p.2.2.2^(-p.1)
-  let A := |a|+|b|
-  have ha : 0<a := rpow_pos_of_pos hp.2.1 _
-  have hb : 0<b := rpow_pos_of_pos hp.2.2 _
-  have hA : 0<A := by dsimp [A]; positivity
-  obtain ⟨K,hK,hinc⟩ := critical_join_increment hp hv
-  have hobs (x : ℝ) : Continuous (ℓ x) := by
-    change Continuous (fun t ↦ -log (width p)-log (Gamma (1+1/p.1)) -
-      ((max (t-x) 0/p.2.2.1)^p.1+(max (x-t) 0/p.2.2.2)^p.1))
-    exact continuous_const.sub
-      ((((continuous_id.sub continuous_const).max continuous_const).div_const _ |>.rpow_const
-        (fun _ ↦ Or.inr hp.1.le)).add
-      (((continuous_const.sub continuous_id).max continuous_const).div_const _ |>.rpow_const
-        (fun _ ↦ Or.inr hp.1.le)))
-  have habs (s t x : ℝ) : |ℓ x s-ℓ x t|≤A*sqrt |s-t| := by
-    have he : ℓ x s-ℓ x t =
-        -(Cusp.criticalKernel a b (x-s)-Cusp.criticalKernel a b (x-t)) := by
-      dsimp [ℓ,a,b]
-      rw [logDensity_twoPiece hp,logDensity_twoPiece hp,
-        Cusp.criticalKernel_eq_twoPiece,Cusp.criticalKernel_eq_twoPiece,hv]
-      ring
-    rw [he,abs_neg]
-    have h := Cusp.criticalKernel_abs_increment a b (x-s) (x-t)
-    rw [show x-s-(x-t)=t-s by ring,abs_sub_comm t s] at h
-    exact h
-  have hnorm (t : ℝ) : (∫ x, exp (ℓ x t-ℓ x p.2.1) ∂law p)=1 :=
-    Cusp.exp_contrast_normalized (logDensity_measurable p)
-      (integral_density (show (p.1,t,p.2.2.1,p.2.2.2)∈domain from hp))
-  have hI (s t : ℝ) (hd : |s-t|≤1) :
-      (∫ x,(ℓ x s-ℓ x t)^2 ∂law p)≤K*Cusp.criticalGauge |s-t| := by
-    rcases lt_trichotomy s t with h|rfl|h
-    · rw [abs_of_neg (sub_neg.mpr h),neg_sub] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc s t h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
-    · simp [Cusp.criticalGauge_zero]
-    · have he (x : ℝ) : (ℓ x s-ℓ x t)^2=(ℓ x t-ℓ x s)^2 := by ring
-      simp_rw [he]
-      rw [abs_of_pos (sub_pos.mpr h)] at hd ⊢
-      unfold Cusp.criticalGauge
-      have hh := (hinc t s h hd).2
-      rw [log_div one_ne_zero (sub_pos.mpr h).ne',log_one,zero_sub] at hh
-      simpa [sub_eq_add_neg,mul_assoc] using hh
   let J := joinCriticalI p 1
+  have ha : 0<p.2.2.1^(-p.1) := rpow_pos_of_pos hp.2.1 _
+  have hb : 0<p.2.2.2^(-p.1) := rpow_pos_of_pos hp.2.2 _
   have hJ : 0<J := by unfold J joinCriticalI; have h : 0<density p p.2.1 := exp_pos _; positivity
-  have htight := (join_critical_rate hp hv sample m hm).2
-  apply Cusp.critical_mle_limit_from_contrasts hA hK hJ sample ℓ m hm htight (fun t ↦ logDensity_measurable _) hobs habs hnorm hI
-  intro s t
+  refine ⟨join_critical_increments hp hv,hJ,fun s t ↦ ?_⟩
   have H := join_critical_difference hp hv s t
-  have he : (((p.2.2.1^(-p.1))^2+(p.2.2.2^(-p.1))^2)*density p p.2.1/8)*2*(s-t)^2=2*J*(s-t)^2 := by unfold J joinCriticalI; ring
   have ht : (((p.2.2.1^(-p.1))^2+(p.2.2.2^(-p.1))^2)*density p p.2.1/4*(s-t)^2)=2*J*(s-t)^2 := by
     unfold J joinCriticalI
     ring
   rw [ht] at H
   exact H
 
+theorem join_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω ℝ)
+    (hm : MaximizesInProbability sample (fun x t ↦ logDensity x (p.1,t,p.2.2.1,p.2.2.2)) univ m) :
+    TendstoInDistribution (fun n w ↦ Endpoint.criticalRate n*(m.estimate n w-p.2.1))
+      atTop (fun z : ℝ ↦ z/joinCriticalI p 1) (fun _ ↦ P) (gaussianReal 0 (joinCriticalI p 1).toNNReal) := by
+  let := probability hp
+  exact Cusp.critical_mle_limit_from_contrasts (join_critical_contrast hp hv) sample m hm
+    (join_critical_rate hp hv sample m hm).2
 
 theorem joint_join_critical_mle_limit {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω (ℝ × ℝ))

@@ -21,78 +21,6 @@ local notation "K" => Metric.closedBall (0:ℝ) 1
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
     {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
 
-theorem scalar_marked_argmax (sample : IIDSample P ν) (ℓ : X→ℝ→ℝ)
-    (θ v J : ℝ) (hv : 0<v) (hJ : 0<J)
-    (m : EstimatorSequence Ω ℝ) (hm : MaximizesInProbability sample ℓ univ m)
-    (hRate : ∀ η : ℝ≥0∞,0<η→∃ M>0,∀ᶠ n : ℕ in atTop,
-      P {w | M<(n:ℝ)*|m.estimate n w-θ|^(2*v+1)}<η)
-    (S : ℕ→Ω→ℝ) (N : ProbabilityMeasure ℝ)
-    (hwindow : ∀ R>0, ∃ (G : ℕ→Ω→C(K,ℝ)) (Q : ProbabilityMeasure C(K,ℝ)),
-      (∀ n w t,G n w t=∑ i ∈ Finset.range n,
-        (ℓ (sample.obs i w) (θ+subcriticalStep v n*(R*t))-ℓ (sample.obs i w) θ)) ∧
-      TendstoInDistribution (fun n w ↦ (G n w,S n w)) atTop id
-        (fun _ ↦ P) ((windowCriterionLaw (2*v+1) J R (by linarith) Q : Measure C(K,ℝ)).prod (N : Measure ℝ)) ∧
-      (∀ I : Finset K,(Q : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
-        RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I))
-    (hPSD : ∀ R>0,∀ I : Finset K,(Matrix.of (fun s t : I ↦ kernel (2*v+1) J R s t)).PosSemidef) :
-    ∃ (Q : ℝ→ProbabilityMeasure C(K,ℝ)) (a : C(K,ℝ)→K) (L : ProbabilityMeasure ℝ),
-      Measurable a ∧ (∀ f : C(K,ℝ),IsMaxOn (f:K→ℝ) univ (a f)) ∧
-      (∀ R>0,∀ I : Finset K,(Q R : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
-        RateupGaussianProcess.gaussianMarginal (kernel (2*v+1) J R) I) ∧
-      TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)^((2*v+1)⁻¹)*(m.estimate n w-θ),S n w))
-        atTop id (fun _ ↦ P) ((L : Measure ℝ).prod (N : Measure ℝ)) ∧
-      Tendsto (fun R ↦ (windowCriterionLaw (2*v+1) J R (by linarith) (Q R)).map (fun f ↦ R*(a f:ℝ))) atTop (𝓝 L) := by
-  classical
-  let q := 2*v+1
-  have hq : 0<q := by dsimp [q]; linarith
-  let U (n : ℕ) (w : Ω) := (n:ℝ)^q⁻¹*(m.estimate n w-θ)
-  have hU (n : ℕ) : AEMeasurable (U n) P := ((m.measurable_estimate n).sub_const _).const_mul _ |>.aemeasurable
-  have ht := power_rate_boundedInProbability hq hRate
-  have H (R : ℝ) : ∃ (G : ℕ→Ω→C(K,ℝ)) (Q : ProbabilityMeasure C(K,ℝ)),0<R →
-      (∀ n w t,G n w t=∑ i ∈ Finset.range n,
-        (ℓ (sample.obs i w) (θ+subcriticalStep v n*(R*t))-ℓ (sample.obs i w) θ)) ∧
-      TendstoInDistribution (fun n w ↦ (G n w,S n w)) atTop id
-        (fun _ ↦ P) ((windowCriterionLaw q J R hq Q : Measure C(K,ℝ)).prod (N : Measure ℝ)) ∧
-      (∀ I : Finset K,(Q : Measure C(K,ℝ)).map (fun f : C(K,ℝ) ↦ I.restrict (f:K→ℝ)) =
-        RateupGaussianProcess.gaussianMarginal (kernel q J R) I) := by
-    by_cases hR : 0<R
-    · obtain ⟨G,Q,hG,hQ,hF⟩ := hwindow R hR
-      exact ⟨G,Q,fun _ ↦ ⟨hG,hQ,hF⟩⟩
-    · exact ⟨fun _ _ ↦ 0,⟨Measure.dirac 0,inferInstance⟩,fun h ↦ False.elim (hR h)⟩
-  choose G Q hG using H
-  let W (R : ℝ) := windowCriterionLaw q J R hq (Q R)
-  have hlim (R : ℝ) (hR : 0<R) : TendstoInDistribution (fun n w ↦ (G R n w,S n w)) atTop id
-      (fun _ ↦ P) ((W R : Measure C(K,ℝ)).prod (N : Measure ℝ)) := (hG R hR).2.1
-  have hs (n : ℕ) : AEMeasurable (S n) P := measurable_snd.comp_aemeasurable ((hlim 1 one_pos).forall_aemeasurable n)
-  have huniq (R : ℝ) (hR : 0<R) :
-      ∀ᵐ (f : C(K,ℝ)) ∂(W R : Measure C(K,ℝ)),
-      ∀ s t : K, IsMaxOn (f:K→ℝ) univ s → IsMaxOn (f:K→ℝ) univ t → s=t :=
-    window_unique hq hJ hR (Q R) (hPSD R hR) (hG R hR).2.2
-  have hmax (R : ℝ) (hR : 0<R) : Tendsto (fun n ↦ P {w | ∃ t : K, R*(t:ℝ)=U n w ∧
-      ¬IsMaxOn (G R n w : K→ℝ) univ t}) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    apply measure_mono
-    intro w hw hf
-    obtain ⟨t,ht,hbad⟩ := hw
-    have hn' : 0<(n:ℝ) := Nat.cast_pos.mpr hn
-    have he : θ+subcriticalStep v n*(R*t)=m.estimate n w := by
-      rw [ht]
-      dsimp [U,subcriticalStep,q]
-      rw [← mul_assoc,← rpow_add hn',neg_add_cancel,rpow_zero,one_mul]
-      ring
-    apply hbad
-    intro s _
-    change G R n w s≤G R n w t
-    rw [(hG R hR).1 n w s,(hG R hR).1 n w t,he]
-    have h := hf.2 (mem_univ (θ+subcriticalStep v n*(R*s)))
-    change sampleLogLikelihood sample ℓ n w (θ+subcriticalStep v n*(R*s))≤sampleLogLikelihood sample ℓ n w (m.estimate n w) at h
-    simp only [sampleLogLikelihood,Finset.sum_sub_distrib] at h ⊢
-    exact sub_le_sub_right h _
-  obtain ⟨a,L,ha,hA,hL,hW⟩ := RateupMarkedArgmax.marked_window_argmax_limit U hU ht S hs N G W hlim huniq hmax
-  exact ⟨Q,a,L,ha,hA,fun R hR ↦ (hG R hR).2.2,hL,hW⟩
-
 /-- A vanishing error in the ordinary coordinate preserves the joint
 mixed-rate law. -/
 theorem replace_second {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q]
@@ -183,13 +111,7 @@ theorem ged_marked_location_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<
     (normalizedScore sample (logWidthScore p)) ⟨gaussianReal 0 p.2.2.toNNReal,inferInstance⟩
   · intro R hR
     exact ged_joint_window hp hv hR sample
-  · intro R hR I
-    obtain ⟨L,hL,hinc⟩ := log_location_increment hp hv
-    let D (n : ℕ) (t : K) (x : ℝ) :=
-      logDensity x (p.1+subcriticalStep p.2.2 n*(R*t),p.2.1,p.2.2)-logDensity x p
-    exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
-      (kernel (2*p.2.2+1) (gedAmplitude p) R)
-      (fun s t ↦ by rw [← ged_kernel_eq]; exact location_subcritical_row_covariance hp hv (R*s) (R*t)) I
+  · exact fun R _ I ↦ ged_kernel_psd hp hv R I
 
 /-- Full joint subcritical limit in the kernel power coordinate. -/
 theorem ged_joint_power_limit {p : Parameter} (hp : p∈domain) (hv : p.2.2<1/2)
@@ -288,13 +210,7 @@ theorem sged_marked_join_limit {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
     (normalizedScore sample (logMultiplierScore p)) ⟨gaussianReal 0 p.1.toNNReal,inferInstance⟩
   · intro R hR
     exact sged_joint_window hp hv hR sample
-  · intro R hR I
-    obtain ⟨L,hL,hinc⟩ := log_join_increment hp hv
-    let D (n : ℕ) (t : K) (x : ℝ) :=
-      logDensity x (p.1,p.2.1+subcriticalStep p.1 n*(R*t),p.2.2.1,p.2.2.2)-logDensity x p
-    exact RateupGaussianProcess.kernel_posSemidef_of_moments D (fun n t ↦ (hinc _ _).1)
-      (kernel (2*p.1+1) (sgedAmplitude p) R)
-      (fun s t ↦ by rw [← sged_kernel_eq]; exact join_subcritical_row_covariance hp hv (R*s) (R*t)) I
+  · exact fun R _ I ↦ sged_kernel_psd hp hv R I
 
 /-- Full joint subcritical limit in the kernel power coordinate. -/
 theorem sged_joint_power_limit {p : Parameter} (hp : p∈domain) (hv : p.1<1/2)
