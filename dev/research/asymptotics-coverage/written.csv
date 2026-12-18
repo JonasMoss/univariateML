@@ -11,6 +11,6 @@ gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],log-edge,../evalu
 gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],log-edge,../evaluations/2026-12-13-gb2-edges.md,LeftGB2CompactExperiment
 genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations/2026-12-13-genbeta-power.md,LeftGammaJointFit
 genbeta,scale,shape1+shape2+shape3,shape2=1,ridge,../evaluations/2026-12-13-genbeta-ridge.md,GenBetaSingularRidge
-fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
-gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,LeftGB2MomentGeometry
+fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,GB2NormalScaled
+gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../evaluations/2026-12-13-gb2-normal.md,GB2NormalScaled
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip

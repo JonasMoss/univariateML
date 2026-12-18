@@ -624,8 +624,13 @@ with probability $1/4$, and the lognormal with probability zero.
 [Likelihood transfer](../../lean/Asymptotics/Families/GB2NormalScoreTransfer.lean)
 gives the joint fit, gains and exact decisions assuming the comparison
 and baseline errors become arbitrarily small with high probability.
-Both rows remain written until the [likelihood analysis](../evaluations/2026-12-13-gb2-normal.md)
-supplies localization and these errors for the physical fits.
+The [physical likelihood expansion](../evaluations/2026-12-13-gb2-normal.md#a-direct-expansion-of-the-physical-likelihood-in-lean)
+now covers finite GB2 and both gamma orientations in standardized log
+coordinates. [GB2Normal.scaled_expansion](../../lean/Asymptotics/Families/GB2NormalScaled.lean)
+bounds the error on a growing window. In the difference to the face
+the bound retains a factor of fitted height. Both rows remain written
+pending localization, reduction of the six empirical moments to the
+score quadratic and the fitted normal baseline comparison.
 
 ### EMG at translated exponential truth
 

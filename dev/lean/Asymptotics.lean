@@ -1342,6 +1342,12 @@ public import Asymptotics.Families.GB2NormalQuadraticFit
 public import Asymptotics.Families.GB2NormalQuadraticSlope
 public import Asymptotics.Families.GB2NormalScore
 public import Asymptotics.Families.GB2NormalScoreTransfer
+public import Asymptotics.Families.GB2NormalPeak
+public import Asymptotics.Families.GB2NormalChart
+public import Asymptotics.Families.GB2NormalProfile
+public import Asymptotics.Families.GB2NormalExpansion
+public import Asymptotics.Families.GB2NormalSample
+public import Asymptotics.Families.GB2NormalScaled
 public import Asymptotics.Families.LeftGammaProfile
 public import Asymptotics.Families.LeftHuberNormalization
 public import Asymptotics.Families.LeftPGWScore
