@@ -17,7 +17,10 @@ probability. The almost sure eventual assertion and the larger slack below
 remain written. For [two free endpoints](pointwise-tools.md#regular-coordinate-fits)
 Lean now proves global attainment and uniqueness with probability tending
 to one and the joint Gaussian limit in physical coordinates when both
-shapes exceed two. The finite-sample existence argument below remains written.
+shapes exceed two. For [two fractional edges](two-endpoints.md) with both shapes fixed
+in $(1,2)$, Lean proves attainment and uniqueness with probability
+tending to one and the joint law on standardized support. The mixed
+pairs and the almost sure eventual argument below remain written.
 
 ## One theorem for 24 rows
 

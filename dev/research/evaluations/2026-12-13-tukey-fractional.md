@@ -2,8 +2,9 @@
 
 Written proof, 13 December 2026. This gives the global estimator law for
 the fractional location row left at a rate in the
-[earlier report](2026-12-06-asymp-rate2-report.md#tukey-lambda-held-shape-and-scale). The new transfer
-has not been formalized in Lean. The cancellation comes from comparing
+[earlier report](2026-12-06-asymp-rate2-report.md#tukey-lambda-held-shape-and-scale). The [Lean proof](../asymptotics-coverage/two-endpoints.md)
+now covers the standardized estimator law and exact attainment. The
+additional joint and moment conclusions below remain written. The cancellation comes from comparing
 the two edges at the **same depth cutoff**. The two uncompensated
 reciprocal sums would each diverge.
 

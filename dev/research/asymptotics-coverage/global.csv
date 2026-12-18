@@ -1001,7 +1001,7 @@ tlambda,lambda+mu,sigma,lambda>=1 (away from uniform aliases),law,coverage.csv,l
 tlambda,lambda+sigma,mu,interior (regular stratum),law,coverage.csv,lean,,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
 tlambda,lambda+sigma,mu,lambda=1 or 2 (uniform representations),law,coverage.csv,lean,,
 tlambda,lambda+sigma,mu,lambda=1/2,law,coverage.csv,lean,,
-tlambda,lambda+sigma,mu,1/2<lambda<1,law,coverage.csv,written,,
+tlambda,lambda+sigma,mu,1/2<lambda<1,law,coverage.csv,lean,,
 tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),law,coverage.csv,written,,
 tlambda,mu,lambda+sigma,interior (regular stratum),law,coverage.csv,lean,,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
 tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),law,coverage.csv,written,,

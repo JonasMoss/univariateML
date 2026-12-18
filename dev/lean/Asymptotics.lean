@@ -22,6 +22,7 @@ public import Asymptotics.Basic.CompactTransfer
 public import Asymptotics.Basic.SigmaCompactSelection
 public import Asymptotics.Basic.ApproxSelector
 public import Asymptotics.Basic.ClosedGraphTransfer
+public import Asymptotics.Basic.FiniteTests
 public import Asymptotics.Basic.LaplaceDetermination
 public import Asymptotics.Basic.RelativeArgmax
 public import Asymptotics.Basic.ConditionalDecision
@@ -57,6 +58,7 @@ public import Asymptotics.Basic.ScoreNorm
 public import Asymptotics.Geometry.MonotoneClosure
 public import Asymptotics.Convex.Uniform
 public import Asymptotics.Convex.Argmin
+public import Asymptotics.Convex.RandomDomain
 public import Asymptotics.Convex.Expansion
 public import Asymptotics.Convex.Likelihood
 public import Asymptotics.Convex.Quadratic
@@ -1584,6 +1586,13 @@ public import Asymptotics.Families.Twopiece2MovingUniformWindow
 public import Asymptotics.Families.BhattHeldUniform
 public import Asymptotics.Families.TukeyCriticalLocation
 public import Asymptotics.Families.TukeyCriticalPair
+public import Asymptotics.Families.TukeyCriticalExpansion
+public import Asymptotics.Families.TukeyFractionalLocationError
+public import Asymptotics.Families.TukeyFractionalLocationLimit
+public import Asymptotics.Families.TukeyFractionalPair
+public import Asymptotics.Families.TukeyJointProcess
+public import Asymptotics.Families.TukeyLocationAttainment
+public import Asymptotics.Families.TukeyMovingShape
 public import Asymptotics.Families.TukeyHeldScaleScore
 public import Asymptotics.Families.TukeySubuniformEdge
 public import Asymptotics.Families.Twopiece2HalfJoint
@@ -1802,6 +1811,9 @@ public import Asymptotics.Families.GenBetaMovingLimit
 public import Asymptotics.Families.GenBetaMovingLocal
 public import Asymptotics.Families.NSBetaJointLaw
 public import Asymptotics.Families.NSBetaJointLimit
+public import Asymptotics.Families.NSBetaJointFractionalLaw
+public import Asymptotics.Families.NSBetaPairFractional
+public import Asymptotics.Families.NSBetaPairFractionalLaw
 public import Asymptotics.Families.NSBetaJointLocal
 public import Asymptotics.Families.NSBetaJointScore
 public import Asymptotics.Families.NSBetaOneEdgeLocal
@@ -2582,6 +2594,16 @@ public import Asymptotics.Edge.OneSidedCurvature
 public import Asymptotics.Edge.CurvatureSelection
 public import Asymptotics.Edge.ConcaveGlobal
 public import Asymptotics.Edge.EndpointCurvature
+public import Asymptotics.Edge.CriticalExpansion
+public import Asymptotics.Edge.FractionalPair
+public import Asymptotics.Edge.Joint
+public import Asymptotics.Edge.PairScore
+public import Asymptotics.Edge.PairScoreSelection
+public import Asymptotics.Edge.PoissonContrast
+public import Asymptotics.Edge.PoissonContrastCrossing
+public import Asymptotics.Edge.TwoEndpoint
+public import Asymptotics.Edge.TwoEndpointLimits
+public import Asymptotics.Edge.TwoEndpointRows
 public import Asymptotics.Lattice.Atom
 public import Asymptotics.Lattice.RareCount
 public import Asymptotics.Lattice.ExactInterval

@@ -1,12 +1,16 @@
 # The remaining written pointwise laws
 
-17 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
+18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 813 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 29 have written evidence.
+Of 842 global law rows, 814 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other 28 have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
+
+The [two-endpoint results](two-endpoints.md) move the fractional
+Tukey location estimator to Lean. The two-fractional beta theorem
+covers a subset of a row that also includes mixed exponents.
 
 **All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
 entry is incompatible because a finite held tilt excludes the Lévy
@@ -42,10 +46,10 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `fractional` | 5 | Tukey with shape strictly between one half and one. Couple the compensated edge processes and restrict the endpoint shifts to the directions allowed by the holds. |
+| `fractional` | 4 | Tukey with shape strictly between one half and one. Prove the marginal likelihood limits, remove clipping and establish concavity near truth. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
-| `critical` | 3 | Tukey at one half. Combine log-normalized endpoint scores with the regular block and prove global selection on the fitted branch. |
+| `critical` | 3 | Tukey at one half. Use the joint score CLT. Supply shape likelihood expansion and concavity in the fitted chart. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `alias` | 2 | Tukey uniform representations with free shape and scale. Prove the exact shape-one decision and the smaller clearance on the other branch. |

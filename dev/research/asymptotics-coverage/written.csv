@@ -2,14 +2,13 @@ family,held,free,point,route,source,lean_start
 tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyHeldUniformLimits
 tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyHeldUniformLimits
 tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),contact,../evaluations/2026-12-13-tukey-contact.md,TukeyHeldScaleSmoothContact
-tlambda,all free,lambda+mu+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalPair
-tlambda,mu,lambda+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalPair
-tlambda,sigma,lambda+mu,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalPair
-tlambda,all free,lambda+mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalMarked
-tlambda,lambda,mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalMarked
-tlambda,lambda+sigma,mu,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-fractional.md,TukeyFractionalMarked
-tlambda,mu,lambda+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalMarked
-tlambda,sigma,lambda+mu,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalMarked
+tlambda,all free,lambda+mu+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
+tlambda,mu,lambda+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
+tlambda,sigma,lambda+mu,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
+tlambda,all free,lambda+mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
+tlambda,lambda,mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
+tlambda,mu,lambda+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
+tlambda,sigma,lambda+mu,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
 genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
 genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
 fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,LeftGB2DoubleParetoExperiment
@@ -27,4 +26,4 @@ gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],smooth-face,../eva
 st,all free,alpha+nu+omega+xi,sn [atlas limit 1],smooth-face,../evaluations/2026-12-14-st-global.md,Supp3STDirectLip
 nsbeta,shape1+shape2,max+min,edge exponent =2,two-ends,beta.md,NSBetaTwoCriticalFit
 nsbeta,shape1+shape2,max+min,edge exponent =1,two-ends,beta.md,NSBetaTwoEdgeInteraction
-nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaTwoEdgeInteraction
+nsbeta,shape1+shape2,max+min,1<edge exponent <2,two-ends,beta.md,NSBetaPairFractionalLaw

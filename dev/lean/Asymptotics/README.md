@@ -17,6 +17,14 @@ one exists under joint upper semicontinuity on compact pieces.
 `exists_density_rule` specializes this to finite samples from continuous
 densities, including zeros. Attainment still requires a separate proof.
 
+For two moving endpoints see [the proof map](../../research/asymptotics-coverage/two-endpoints.md).
+[Convex.RandomDomain](Convex/RandomDomain.lean) recovers the optimizer
+and value from finite lists of trial likelihood ratios on random domains.
+[Edge.TwoEndpointRows](Edge/TwoEndpointRows.lean) starts from marginal
+limits of sums, with mixed moment conditions for asymptotic independence.
+[Edge.PoissonContrast](Edge/PoissonContrast.lean) supplies the fractional
+limit geometry for free and linearly constrained displacements.
+
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint
 continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)

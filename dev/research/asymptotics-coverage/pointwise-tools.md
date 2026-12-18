@@ -2,6 +2,11 @@
 
 [Pointwise inventory](README.md) · [Formalization plan](../../roadmap/2026-12-14-pointwise-lean.md) · [Lean routes](../../lean/Asymptotics/README.md)
 
+**18 December 2026.** The [two-endpoint theorem](two-endpoints.md)
+derives the joint law of a fit and its gain from finite-dimensional
+likelihood laws on a random domain. The same note covers the new
+Tukey and nonstandard beta score arguments.
+
 **16 December 2026.** A limit for a local maximum describes a global fit
 once they agree with probability tending to one. For changing feasible
 sets, comparison of values can give the limit directly. In both routes

@@ -1,6 +1,6 @@
 # Pointwise MLE asymptotics coverage
 
-Global selection review · 2026-12-17 · original inventory TASK-635
+Global selection review · 2026-12-18 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **813** now point directly
-to Lean-labelled evidence and **29** have written evidence. The
-[remaining proof routes](written.md) group those 29 rows by shared mathematics. See the
+Among the 842 law rows, **814** now point directly
+to Lean-labelled evidence and **28** have written evidence. The
+[remaining proof routes](written.md) group those 28 rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -143,14 +143,14 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-17. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-18. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
-| lean | 898 |
+| lean | 899 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 29 |
+| written | 28 |
 | written-local | 34 |
 | none | 0 |
 
@@ -238,14 +238,18 @@ are now proved in Lean.
 
 ## From rate bounds to global estimator laws
 
+The [two-endpoint theorems](two-endpoints.md) give a common likelihood
+argument and a score comparison for fits with moving support. Lean now
+covers the fractional Tukey location MLE, the critical held-shape Tukey
+gain and both moving beta endpoints with both held shapes in $(1,2)$.
+
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)
 gives a unique Poisson score root for $1/2<\lambda<1$. The
 [contact result](../evaluations/2026-12-13-tukey-contact.md)
 gives a standard Laplace limit in $n/\sigma$ units for every fixed
 $\lambda>1$ except the uniform representation at two. The likelihood
-gap changes scale at $3/2$. These two written results complete the
-last rows previously classified as `lean-rate`.
+gap changes scale at $3/2$. The contact law remains written.
 
 The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 establishes exact boundary selection and joint limits for EMG at a
@@ -266,8 +270,8 @@ of the limiting comparisons at positive-density edges.
 
 The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
-the count. Of these rows 19 retain their Lean classifications, including
-three incompatible cases, and 11 have written global limits. The
+the count. Of these rows 20 have Lean classifications, including
+three incompatible cases, and 10 have written global limits. The
 [regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
 cover every compatible truth below one half. The Gaussian law applies
 through the logistic shape. At $-1$ projection occurs only when both

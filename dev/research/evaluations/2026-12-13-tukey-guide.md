@@ -9,7 +9,9 @@ The [16 December Lean results](../asymptotics-coverage/pointwise-tools.md#tukey-
 cover all compatible regular truths below one half. They give the joint
 limit of the exact fit and likelihood gain, including selection when the
 lower bound binds. Near fits have the same scaled estimator law. The
-critical and nonregular cases below retain their separate evidence.
+[two-endpoint Lean results](../asymptotics-coverage/two-endpoints.md)
+include the held-shape critical fit with gain and the fractional
+location law with both scale and shape held.
 
 For iid observations the quantile is
 $$
