@@ -89,7 +89,7 @@ theorem partialSum_mul_pow {Y : ℕ → Ω → ℝ} (hind : iIndepFun Y P) {p : 
     funext w
     simp [Finset.sum_apply]
   have hp := h'.comp (measurable_id.pow_const a) (measurable_id.pow_const b)
-  have hi := integrable_pow_of_memLp (memLp_finsetSum _ (fun i _ ↦ hY i)) a ha
+  have hi := integrable_pow_of_memLp (memLp_finsetSum (Finset.range n) (f := Y) (fun i _ ↦ hY i)) a ha
   have hj := integrable_pow_of_memLp (hY n) b hb
   exact ⟨hp.integrable_mul hi hj, hp.integral_fun_mul_eq_mul_integral
     hi.aestronglyMeasurable hj.aestronglyMeasurable⟩
