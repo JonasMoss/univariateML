@@ -1,29 +1,49 @@
 module
-public import Asymptotics.Families.Twopiece2HeldUniformConfine
-public import Asymptotics.Families.Twopiece2HeldUniformPeel
+public import Asymptotics.Families.Twopiece2UniformPeel
+public import Asymptotics.Confine.Basic
 import all Asymptotics.Threshold.Uniform
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
 set_option linter.style.header false
 @[expose] public section
 open Real Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
-namespace Asymptotics.Twopiece2MovingUniformConfine
-open Threshold
-open Twopiece2HeldUniformConfine (ell ell_continuous integrable_uniform_continuous)
 
-/-- At uniform truth, any positive finite shape has a strict
-population likelihood gap: its normalized density leaks outside the
-fixed interval. No Gamma inequality comparing shape scores is needed. -/
-theorem population_strict {μ m σ v : ℝ} (hσ : 0<σ) (hv : 1≤v) :
-    (∫ x,ell m σ x v ∂uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))<
-      ∫ x,ell μ σ x 0 ∂uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ) := by
-  let ρ := sqrt 3*σ
-  have hρ : 0<ρ := by dsimp [ρ]; positivity
+/-! # Fixed finite shapes at uniform truth, held or moving mean
+
+The population gap is the mass leakage of any GED density outside the
+uniform support. Competitive fits with mean held are the slice `m = μ`
+of the moving-mean event, so the held statement is a corollary. -/
+
+namespace Asymptotics.Twopiece2HeldUniformConfine
+open Threshold
+
+/-- The sentinel zero denotes the uniform trace in this held-moment
+comparison. Actual fitted shapes are at least one. -/
+noncomputable def ell (μ σ x v : ℝ) :=
+  if v=0 then -log (2*(sqrt 3*σ)) else Ged.reportedLogDensity x (μ,σ,v)
+
+theorem ell_continuous (μ σ v : ℝ) (hσ : 0<σ) (hv : 1≤v) :
+    Continuous (fun x ↦ ell μ σ x v) := by
+  have he (x : ℝ) : ell μ σ x v=Ged.logDensity x (Ged.chart (μ,σ,v)) :=
+    ite_eq_right (ne_of_gt (zero_lt_one.trans_le hv))
+  simp_rw [he]
+  exact Ged.continuous_logDensity_obs (Ged.chart_mem (show (μ,σ,v)∈Ged.domain from ⟨hσ,hv⟩))
+
+theorem integrable_uniform_continuous {a b : ℝ} (hab : a<b) {f : ℝ→ℝ} (hf : Continuous f) :
+    Integrable f (uniformLaw a b) := by
+  unfold uniformLaw
+  exact (hf.integrableOn_Icc.mono_set Ioo_subset_Icc_self).smul_measure (by simp [hab])
+
+/-- At uniform truth, every GED density has a strict population
+likelihood gap: its normalized density leaks outside the fixed interval.
+No Gamma inequality comparing shape scores is needed. -/
+theorem logDensity_gap {μ ρ : ℝ} (hρ : 0<ρ) {p : Ged.Parameter} (hp : p∈Ged.domain) :
+    (∫ x,Ged.logDensity x p ∂uniformLaw (μ-ρ) (μ+ρ))< -log (2*ρ) := by
   let S := Ioo (μ-ρ) (μ+ρ)
   have hwidth : μ-ρ<μ+ρ := by linarith
   let ν := uniformLaw (μ-ρ) (μ+ρ)
   let _ : IsProbabilityMeasure ν := uniformLaw_probability hwidth
-  let p := Ged.chart (m,σ,v)
-  have hp : p∈Ged.domain := Ged.chart_mem (show (m,σ,v)∈Ged.domain from ⟨hσ,hv⟩)
   let _ : IsProbabilityMeasure (Ged.law p) := Ged.law_isProbabilityMeasure hp
   let f := Ged.density p
   have hF : Continuous f := (Ged.continuous_logDensity_obs hp).rexp
@@ -50,21 +70,40 @@ theorem population_strict {μ m σ v : ℝ} (hσ : 0<σ) (hv : 1≤v) :
     rw [GedUniformExperiment.uniform_integral _ _ hwidth,integral_const_mul,
       show μ+ρ-(μ-ρ)=2*ρ by ring,inv_mul_cancel_left₀ (by positivity : (2*ρ:ℝ)≠0)]
     exact hint ▸ hmass
-  have hi : Integrable (fun x ↦ ell m σ x v) ν :=
-    integrable_uniform_continuous hwidth (ell_continuous m σ v hσ hv)
+  have hi : Integrable (fun x ↦ Ged.logDensity x p) ν :=
+    integrable_uniform_continuous hwidth (Ged.continuous_logDensity_obs hp)
   have hfi : Integrable (fun x ↦ 2*ρ*f x) ν := integrable_uniform_continuous hwidth (hF.const_mul _)
-  have hlog (x : ℝ) : ell m σ x v+log (2*ρ)≤2*ρ*f x-1 := by
+  have hlog (x : ℝ) : Ged.logDensity x p+log (2*ρ)≤2*ρ*f x-1 := by
     have h := log_le_sub_one_of_pos (show 0<2*ρ*f x from mul_pos (by positivity) (exp_pos _))
     rw [log_mul (by positivity : (2*ρ:ℝ)≠0) (show f x≠0 from (exp_pos _).ne'),show log (f x)=Ged.logDensity x p from log_exp _] at h
-    rw [ell,ite_eq_right (ne_of_gt (zero_lt_one.trans_le hv))]
     exact (le_of_eq (add_comm _ _)).trans h
   have hm := integral_mono (hi.add (integrable_const _)) (hfi.sub (integrable_const _)) hlog
-  change (∫ x,ell m σ x v+log (2*ρ) ∂ν)≤∫ x,2*ρ*f x-1 ∂ν at hm
+  change (∫ x,Ged.logDensity x p+log (2*ρ) ∂ν)≤∫ x,2*ρ*f x-1 ∂ν at hm
   rw [integral_add hi (integrable_const _),integral_sub hfi (integrable_const _)] at hm
   simp only [integral_const,probReal_univ,one_smul] at hm
-  have hres : (∫ x,ell m σ x v ∂ν)< -log (2*ρ) := by linarith
-  simpa [ell,ρ,ν] using hres
+  have hres : (∫ x,Ged.logDensity x p ∂ν)< -log (2*ρ) := by linarith
+  exact hres
 
+/-- At uniform truth, any positive finite shape at any trial location
+has a strict population likelihood gap to the uniform trace. -/
+theorem population_strict {μ m σ v : ℝ} (hσ : 0<σ) (hv : 1≤v) :
+    (∫ x,ell m σ x v ∂uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))<
+      ∫ x,ell μ σ x 0 ∂uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ) := by
+  have hρ : 0<sqrt 3*σ := by positivity
+  let _ := uniformLaw_probability (show μ-sqrt 3*σ<μ+sqrt 3*σ by linarith)
+  have h := logDensity_gap (μ:=μ) hρ (Ged.chart_mem (show (m,σ,v)∈Ged.domain from ⟨hσ,hv⟩))
+  have he : (fun x ↦ ell m σ x v)=fun x ↦ Ged.logDensity x (Ged.chart (m,σ,v)) :=
+    funext fun x ↦ ite_eq_right (ne_of_gt (zero_lt_one.trans_le hv))
+  have h0 : (fun x ↦ ell μ σ x 0)=fun _ ↦ -log (2*(sqrt 3*σ)) := funext fun x ↦ by simp [ell]
+  rw [he,h0]
+  simp only [integral_const,probReal_univ,one_smul]
+  exact h
+
+end Asymptotics.Twopiece2HeldUniformConfine
+
+namespace Asymptotics.Twopiece2MovingUniformConfine
+open Threshold
+open Twopiece2HeldUniformConfine (ell ell_continuous integrable_uniform_continuous population_strict)
 
 /-- The compact comparison now includes the location parameter.
 The zero-shape sentinel is the uniform log-density on the true support. -/
@@ -196,3 +235,22 @@ theorem competitive_finite_shape_probability {Ω : Type*} [MeasurableSpace Ω] {
   linarith
 
 end Asymptotics.Twopiece2MovingUniformConfine
+
+namespace Asymptotics.Twopiece2HeldUniformConfine
+open Threshold
+
+/-- Competitive finite sample fits escape every bounded shape set
+under the held-mean/SD uniform truth: the slice `m = μ` of the
+moving-mean statement. -/
+theorem competitive_finite_shape_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ σ : ℝ} (hσ : 0<σ) (M : ℝ)
+    (sample : IIDSample P (uniformLaw (μ-sqrt 3*σ) (μ+sqrt 3*σ))) :
+    Tendsto (fun n : ℕ ↦ P {w | ∃ v∈Icc (1:ℝ) M,
+      0≤UnivariateML.Ged.logLik v (fun i : Fin n ↦ sample.obs i w) (μ,σ)+
+        (n:ℝ)*log (2*(sqrt 3*σ))}) atTop (𝓝 0) :=
+  tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (Twopiece2MovingUniformConfine.competitive_finite_shape_probability hσ M sample)
+    (Eventually.of_forall fun _ ↦ bot_le)
+    (Eventually.of_forall fun _ ↦ measure_mono (by rintro w ⟨v,hv⟩; exact ⟨μ,v,hv⟩))
+
+end Asymptotics.Twopiece2HeldUniformConfine

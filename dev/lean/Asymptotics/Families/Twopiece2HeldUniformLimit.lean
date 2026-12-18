@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.Twopiece2HeldUniformSharp
+public import Asymptotics.Families.Twopiece2UniformSharp
 public import Asymptotics.Families.Twopiece2HeldUniformDepth
 
 set_option linter.style.header false

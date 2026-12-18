@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.Twopiece2MovingUniformPeel
+public import Asymptotics.Families.Twopiece2UniformPeel
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 

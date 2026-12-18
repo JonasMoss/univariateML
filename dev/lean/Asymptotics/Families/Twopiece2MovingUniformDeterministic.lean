@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.Twopiece2MovingUniformGeometry
 public import Asymptotics.Families.Twopiece2MovingUniformBounds
-public import Asymptotics.Families.Twopiece2MovingUniformSharp
+public import Asymptotics.Families.Twopiece2UniformSharp
 public import Asymptotics.Families.Twopiece2HeldUniformLimit
 
 set_option linter.style.header false
@@ -125,7 +125,7 @@ theorem endpoint_error (hσ : 0<σ)
   have hwit : ∃ i : Fin n, exp (-u)≤|s.obs i w-m|/ρ := by
     obtain ⟨i,hi⟩ := htrial
     exact ⟨i,(le_add_of_nonneg_right (by positivity : 0≤|m-midpoint s n w|/ρ)).trans hi⟩
-  obtain ⟨hlo',hhi'⟩ := hs (fun i : Fin n ↦ s.obs i w) (midpoint s n w) m u v hlower huR hmidR hwit hsN hvn hmax
+  obtain ⟨hlo',hhi'⟩ := hs (fun i : Fin n ↦ s.obs i w) (midpoint s n w) m u v hlower huR hmidR hwit hsN hvn (hmax (midpoint s n w))
   have hshape := Twopiece2HeldUniformLimit.error_bound (by exact_mod_cast hn) hu hvp hε hε2 huR
     (by positivity : 0<δ/2) heps hlo' hhi'
   have hmin : (∑ i : Fin n,(|s.obs i w-m|/ρ)^v)≤∑ i : Fin n,(|s.obs i w-midpoint s n w|/ρ)^v := by

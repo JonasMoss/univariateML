@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.Twopiece2MovingUniformDeterministic
-public import Asymptotics.Families.Twopiece2MovingUniformRate
+public import Asymptotics.Families.Twopiece2UniformRate
 
 set_option linter.style.header false
 @[expose] public section

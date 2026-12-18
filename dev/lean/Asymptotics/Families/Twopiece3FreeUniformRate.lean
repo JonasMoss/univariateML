@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.Twopiece3FreeUniformProfile
-public import Asymptotics.Families.Twopiece3FreeUniformSidePeel
+public import Asymptotics.Families.Twopiece2UniformPeel
 public import Asymptotics.Families.Twopiece3FreeUniformShift
 public import Asymptotics.Families.Twopiece3FreeUniformConfine
 import all UnivariateML.Family.TwoPieceGED
