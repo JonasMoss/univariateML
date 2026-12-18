@@ -271,10 +271,82 @@ the shape square. With both location and scale held the shape variance
 is $1/8$ at the endpoint rate. This last fit is outside the three tracked
 critical rows with free shape.
 
+## Fractional Tukey likelihood limits
+
+**Both compensated endpoint factors and the shape score now converge
+jointly in Lean.** This covers any finite list of trial shifts. The
+[main theorem](../../lean/Asymptotics/Families/TukeyFractionalLikelihood.lean)
+uses the same observations for all three terms. The limit uses two
+independent Poisson processes and an independent Gaussian. Each process
+is shared across the entire list.
+
+Write $s=\lambda_0\in(1/2,1)$, $\alpha=1/s$, $\beta=\alpha-1$ and
+$r_n=n^s$. For an observation $X$ in the normalized support $(0,2)$,
+the edge distances are $d_L=X$ and $d_R=2-X$. For either distance
+$d$ and outward shift $v$, put $y_i=r_nd_i$. On the event
+$y_i+v>0$ for every $i$, the compensated log factor is
+$$
+  B_n(v)=\beta\left(\sum_i\log(1+v/y_i)
+                 -v\,\frac{n}{r_n}\,E[d^{-1}]\right).
+$$
+Use $\exp B_n(v)$ on that event and zero otherwise. Call this ratio
+$Y_n(v)$. For each test triple $(u,v,z)$, the joint limit is
+$$
+  Y_{Ln}(u)Y_{Rn}(v)\exp(zW_n-Jz^2/2)
+  \ \Rightarrow\
+  Y_L(u)Y_R(v)\exp(zW-Jz^2/2),
+$$
+where $W\sim N(0,J)$. Here $Y_j(v)$ is zero at or beyond inward
+contact and otherwise $\exp F_j(v)$ for the compensated Poisson
+primitive in [equation (3)](../evaluations/2026-12-13-tukey-joint.md#limit-experiment-and-theorem).
+Holding location uses $u=v$. With shape held use $z=0$. With scale
+held the shape perturbation is of order $1/r_n$, so its root-$n$
+coordinate tends to zero.
+
+### Why contact needs no clipping in this limit
+
+1. On a fixed window $(0,M]$, [any finite list of measurable marks](../../lean/Asymptotics/Edge/WindowMarks.lean)
+   has a compound Poisson limit. Simple functions reduce the assertion
+   to counts. Cap the **approximation error** at one to pass to general
+   marks. The limiting window contains only finitely many points.
+   [The joint window theorem](../../lean/Asymptotics/Families/TukeyFractionalWindows.lean)
+   applies inverse-distance separation before removing this approximation.
+2. For each shift, record both the log sum and the count $N$ of points
+   with $y+v\le0$. The continuous function $(1-N)_+$ of an integer
+   count is exactly the feasibility indicator. The [one-edge theorem](../../lean/Asymptotics/Edge/FractionalLikelihood.lean)
+   carries this indicator and the log multiplied by it. This keeps the
+   distinction between a forbidden trial and a feasible trial with
+   very small likelihood.
+3. For $M>|v|$, all omitted points are feasible. The elementary bounds
+   $$\frac{v}{y+v}\le\log(1+v/y)\le\frac{v}{y}$$
+   survive compensation. Thus the [log tail](../../lean/Asymptotics/Edge/FractionalLogTail.lean)
+   is bounded by the two score errors already controlled at $v$ and
+   zero, each multiplied by $v$. [WindowApprox](../../lean/Asymptotics/Edge/WindowApprox.lean)
+   passes to growing dyadic windows. The one-edge proof works for
+   any power edge satisfying the stated CDF and local density hypotheses
+   with $1<\alpha<2$.
+
+### Actual shape increments
+
+At fixed test shifts the chance of seeing any scaled distance in a
+narrow strip about contact can be made arbitrarily small. This follows
+from the CDF alone. Off that strip [relative clearance](../../lean/Asymptotics/Edge/RelativeClearance.lean)
+preserves both support decisions under small changes of the shifts.
+Every feasible trial retains a fixed fraction of every gap. Consequently
+[the physical shape gain](../../lean/Asymptotics/Families/TukeyFractionalShape.lean)
+has the same quadratic approximation uniformly for bounded root-$n$
+shape changes and nearby endpoint tests. The neighborhood size depends
+on the allowed failure probability. It need not work simultaneously at
+every possible contact.
+
 ## Next proofs for Tukey
 
-For $r_n=n^s$ and $1/2<s<1$, the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
-applies to clipped log factors given their marginal limits. Prove those
-limits and control near contact when removing clipping. The four
-fractional joint estimator laws remain written. The contact and alias
-problems have separate limit geometry.
+The outstanding likelihood comparison is at **fixed shape**. In the
+inverse affine chart set $m=u/r_n$ and $a=1-(u+v)/(2r_n)$. The actual
+physical shifts are $L=u/(a r_n)$ and $R=v/(a r_n)$. Prove that the log
+gain at $(L,R,s)$ differs from $B_{Ln}(u)+B_{Rn}(v)$ by $o_P(1)$ on
+feasible tests. This requires centering the less singular part of the
+log density and bounding its change along the affine trial. Combine
+with the shape result and [global selection](#joint-concavity-and-global-uniqueness)
+to transfer the four written estimator laws. The contact and alias
+problems above shape one have separate limit geometry.

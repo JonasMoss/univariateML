@@ -4,7 +4,10 @@ Written proof, 13 December 2026. We give seven global estimator laws
 for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md)
 at $1/2\le\lambda_0<1$. The [critical global theorem](../../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
 covers all three critical rows and the additional shape-only corollary.
-The four fractional rows remain written.
+The four fractional estimator rows remain written. Lean proves
+[joint convergence of the compensated factors](../asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
+and controls the physical shape increment near fixed trials.
+The fixed-shape likelihood remainder and maximizer transfer are open.
 [Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 the critical likelihood expansion, the shape increment with clearance
 and uniform negativity of the shape curvature. The

@@ -24,6 +24,11 @@ and value from finite lists of trial likelihood ratios on random domains.
 limits of sums, with mixed moment conditions for asymptotic independence.
 [Edge.PoissonContrast](Edge/PoissonContrast.lean) supplies the fractional
 limit geometry for free and linearly constrained displacements.
+[Edge.FractionalLikelihood](Edge/FractionalLikelihood.lean) proves
+finite-dimensional convergence for one compensated edge with support tests.
+[TukeyFractionalLikelihood](Families/TukeyFractionalLikelihood.lean)
+combines both edges and the Gaussian score. [TukeyFractionalShape](Families/TukeyFractionalShape.lean)
+controls the actual shape gain near fixed test shifts.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
 probability and consistency from a gap outside every ball and local joint

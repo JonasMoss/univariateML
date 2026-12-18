@@ -238,8 +238,13 @@ uses an inverse affine chart to prove joint concavity and global
 uniqueness with high probability, including the exact held-scale slice.
 The [critical global law](../lean/Asymptotics/Families/TukeyCriticalLaw.lean)
 transfers the quadratic maximum to all three estimator laws, the
-shape-only corollary and the joint gains. The fractional argument needs
-marginal likelihood limits and removal of clipping.
+shape-only corollary and the joint gains. For fractional shapes the
+[joint Poisson theorem](../research/asymptotics-coverage/two-endpoints.md#fractional-tukey-likelihood-limits)
+combines both compensated factors with the Gaussian score. Support
+counts retain exact infeasibility. Relative clearance controls the
+physical shape gain near fixed tests. Next compare the fixed-shape
+likelihood with its two compensated terms in the affine chart, then
+apply the finite-test maximizer theorem.
 
 The 25 written laws include seven Tukey rows.
 For regular Tukey lambda, separate

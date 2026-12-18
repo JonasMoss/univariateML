@@ -46,7 +46,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `fractional` | 4 | Tukey with shape strictly between one half and one. Prove the marginal likelihood limits, remove clipping and apply [global selection](two-endpoints.md#joint-concavity-and-global-uniqueness). |
+| `fractional` | 4 | Tukey with shape strictly between one half and one. Compare the true fixed-shape gain with the [joint Poisson limit](two-endpoints.md#fractional-tukey-likelihood-limits) and apply [global selection](two-endpoints.md#joint-concavity-and-global-uniqueness). |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
 | `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |

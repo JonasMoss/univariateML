@@ -1592,6 +1592,9 @@ public import Asymptotics.Families.TukeyFractionalLocationError
 public import Asymptotics.Families.TukeyFractionalLocationLimit
 public import Asymptotics.Families.TukeyFractionalPair
 public import Asymptotics.Families.TukeyJointProcess
+public import Asymptotics.Families.TukeyFractionalLikelihood
+public import Asymptotics.Families.TukeyFractionalShape
+public import Asymptotics.Families.TukeyFractionalWindows
 public import Asymptotics.Families.TukeyJointBelowOne
 public import Asymptotics.Families.TukeyJointChart
 public import Asymptotics.Families.TukeyJointConcavity
@@ -2621,6 +2624,11 @@ public import Asymptotics.Edge.PairScore
 public import Asymptotics.Edge.PairScoreSelection
 public import Asymptotics.Edge.PoissonContrast
 public import Asymptotics.Edge.PoissonContrastCrossing
+public import Asymptotics.Edge.FractionalLikelihood
+public import Asymptotics.Edge.FractionalLogTail
+public import Asymptotics.Edge.RelativeClearance
+public import Asymptotics.Edge.WindowApprox
+public import Asymptotics.Edge.WindowMarks
 public import Asymptotics.Edge.TwoEndpoint
 public import Asymptotics.Edge.TwoEndpointLimits
 public import Asymptotics.Edge.TwoEndpointRows
