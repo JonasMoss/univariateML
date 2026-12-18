@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.SupportMixed
 import all Asymptotics.Endpoint.TriangCharacteristic
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 set_option linter.style.header false
 @[expose] public section
