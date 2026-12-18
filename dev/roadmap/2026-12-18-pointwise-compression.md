@@ -1,0 +1,226 @@
+# Compressing the pointwise asymptotics library
+
+18 December 2026 · review of the Lean tree at `9d6ace19`
+
+[Programme](2026-11-30-pointwise-asymptotics.md) · [Formalization plan](2026-12-14-pointwise-lean.md) ·
+[Global map](../research/asymptotics-coverage/README.md) · [Common pointwise proofs](../research/asymptotics-coverage/pointwise-tools.md) ·
+[Lean routes](../lean/Asymptotics/README.md)
+
+**Status.** Proposal, not scheduled. No Lean or inventory file changed.
+Line counts marked *estimate* come from read-only sweeps of the tree
+and are rough. Items marked *checked* were confirmed directly with
+`diff`, `grep` or the import graph.
+
+`dev/lean/Asymptotics` holds 2,611 files and about 556k lines. Of these,
+`Families/` has 2,313 files and about 501k lines, and the general
+directories about 55k. Families files import other Families files about
+4,000 times and the general directories about 700 times. Much general
+machinery has grown inside `Families/`.
+
+## After the Tukey merge
+
+The Tukey proofs merged at `001828eb` after this review. They add
+19 modules to `Edge/`, `Convex/` and `Basic/`, and they changed what
+remains. The [global map](../research/asymptotics-coverage/README.md)
+now has 817 law rows with Lean-labelled evidence and 25 with written
+evidence. Three changes bear on the plan below.
+
+* [Edge/Joint](../lean/Asymptotics/Edge/Joint.lean) combines marginal
+  weak limits of endpoint processes and a regular score into a product
+  law when the one-observation mixed first moments decay. This is the
+  product lemma of step 3. The older copies listed in section 2 can be
+  rebased on it.
+* [Edge/TwoEndpoint](../lean/Asymptotics/Edge/TwoEndpoint.lean) and
+  [Convex/RandomDomain](../lean/Asymptotics/Convex/RandomDomain.lean)
+  state a local experiment with constraints enforced in the chart before
+  optimization. They are a first instance of step 5's "experiment before
+  restriction".
+* The dependency inversion got worse. Five of the new `Edge/` modules import
+  `Endpoint/PowerBeta`: `FractionalLikelihood`, `FractionalLogTail`,
+  `FractionalPair`, `PoissonContrast` and `RelativeClearance`.
+  [Edge/WindowMarks](../lean/Asymptotics/Edge/WindowMarks.lean) does too.
+  Step 1 is now the most urgent.
+
+## 1. One shape for every pointwise result
+
+Every estimator law in the [global map](../research/asymptotics-coverage/global.csv)
+follows the same four steps.
+
+$$
+\text{confine (gap off a compact)}\;\Rightarrow\;\text{local experiment (rescaled log likelihood ratio process)}\;\Rightarrow\;\operatorname{argmax}\text{ over a cone or face}\;\Rightarrow\;\text{transfers}
+$$
+
+The transfers are held slices, reparametrization and reported coordinates.
+The inventory uses five limit experiments. The row counts are regex
+counts on `local_type` and `predicted_rate_and_limit` in
+[coverage.csv](../research/asymptotics-coverage/coverage.csv) and serve
+as orientation only.
+
+| Limit experiment | Rows | Limit law | Exact selection |
+|---|---:|---|---|
+| Gaussian shift on $\mathbb R^d$ | ~400 | $N(0,J^{-1})$ | none |
+| Gaussian shift on a cone $C$ | ~110 | $\Pi_C^J Z$, chi-bar-square likelihood ratio | Gaussian orthant probability |
+| Poisson point process at an edge with exponent $\alpha$ | ~470 | order statistic, `poissonRoot`, or Gaussian at $\sqrt{n\log n}$ | contact probability |
+| Gaussian process with nonquadratic drift (cusp, `Rateup`) | ~30 | argmax of fractional Brownian motion with drift at $n^{1/(1+2v)}$ | none |
+| Lattice and leakage | ~35 | exact recovery, Poisson escape counts | none |
+
+Mixed-rate laws are products of these: a fast endpoint coordinate
+and a $\sqrt n$ nuisance.
+
+## 2. Mathematical observations
+
+**One exponent for both nonregular branches.** Let $\gamma$ be the
+Hellinger exponent, $h^2(\theta,\theta+t)\asymp|t|^\gamma$. The rate is
+$n^{1/\gamma}$ below two, $\sqrt{n\log n}$ at two and $\sqrt n$ above.
+At an edge $\gamma=\alpha$. At a cusp of order $v$, $\gamma=1+2v$. Only the
+type of limit experiment differs: support change gives a Poisson process
+and a density singularity gives a Gaussian process. The edge critical
+case $\alpha=2$ ([Edge/General](../lean/Asymptotics/Edge/General.lean) `critical_*`)
+and the cusp critical case $v=\tfrac12$ (`Families/CuspCritical*`) are the
+same $\gamma=2$ phenomenon with separate developments. Both probably reduce
+to one Lindeberg theorem with a logarithmically growing truncated second
+moment. *Not yet checked against the two proofs.*
+
+**The edge regimes form the generalized central limit theorem.** The
+inverse-distance score $\sum_i 1/D_i$ has tail index $\alpha$.
+
+* For $\alpha<1$ the maximum dominates the sum, so the estimate is an order statistic.
+* For $1<\alpha<2$ the score is in the $\alpha$-stable domain. `poissonRoot` is the root of its Poisson series representation.
+* At $\alpha=2$ the limit is normal with $\sqrt{\log n}$ norming.
+* For $\alpha>2$ the ordinary central limit theorem applies.
+
+The library proves four regimes with four pipelines. One theorem with a
+case split on $\alpha$ would cover them.
+
+**Independence of fast and slow coordinates.** "Rare window independent
+of the $\sqrt n$ score" is proved at least six times. "Zero cross-moment
+implies a product limit" at $\alpha=2$ is proved three more times. All
+of these instantiate one fact: the Gaussian and Poisson parts of an
+infinitely divisible triangular-array limit are independent (Lévy–Itô).
+Copies, *estimate*: `Threshold/JumpJoint.jump_score_joint`,
+`GPDJointLimit.fixed_window_mixed_limit`, `Edge/General.window_mixed`,
+`GEVOracle.endpoint_score_joint`, `TriangFaceMixed.face_window_mixed_limit`,
+`TriangCharacteristic.joint_rowSum_of_cross`, `GPDCritical.critical_score_joint`
+and `GEVCriticalMixed.critical_mixed_rows`. All of them reduce to
+`RareWindowMixed.rare_window_mixed_bound` or a zero-covariance argument.
+
+**Holds change the cone, not the experiment.** A hold restricts the limit
+experiment to a slice before the argmax is taken. That is why rates and
+face probabilities depend on the hold, as in EMG at normal truth. It also
+explains the largest source of duplication. Each held, moving or free
+regime re-runs its whole pipeline because the experiment is never stated
+once before restriction. Examples, *checked by diff*:
+
+* `ParetoScaleUnique` and `ParetoShapeUnique` share about 83% of their lines.
+* `ParetoScaleTransfer` and `ParetoShapeTransfer` also share about 83%.
+* `Twopiece2HeldUniformRate` and `Twopiece2MovingUniformRate` differ by one quantifier and one constant.
+
+**Exact selection always means the argmax lands on a face.** For a cone
+this is a Gaussian orthant probability: $\tfrac12$ for one bound, and
+$\tfrac14+\arctan(\sqrt3/2)/(2\pi)$ for the two-coordinate skew-t case.
+The unit-edge contact probability tending to $\tfrac12$ is the half-space
+case on a contact face. The three Face tracks (convex cone, one bound,
+`ExactSelection`) state one theorem.
+
+**The regular theory proves one theorem seven times.** Let $a_n$ near-maximize
+$A_n$. Suppose that on a shrinking window
+$$|A_n(h)-\langle S_n,h\rangle+\tfrac12h^\top Jh|\le\varepsilon(1+\lVert h\rVert^2),$$
+and that the rescaled domain is locally a closed convex cone $C$. Then
+$a_n-\Pi_C^J(J^{-1}S_n)\to0$ in probability. These are that statement with
+a different remainder provider:
+
+* `LocalLikelihood.mle_limit`
+* `RegularConcaveLikelihood.mle_limit`
+* `C1LocalLikelihood.mle_limit`
+* `ShellLocalLikelihood.mle_limit`
+* `MovingSupport.limit_of_local_comparison`
+* `Face.tendsto_of_relative_growth`
+* `score_bound_limit` and `OneBound`
+
+`Chaining.relative_quadratic_comparison` (error $\varepsilon(\lVert a\rVert+\lVert a\rVert^2)$)
+and `shell_quadratic_comparison` (error $\varepsilon(1+\lVert a\rVert^2)$)
+are a literal pair. *Checked.*
+
+## 3. Duplication and misplacement
+
+| Finding | Lines | Evidence |
+|---|---:|---|
+| The endpoint template is repeated in GEV, GPD, PowerBeta and the triangular critical files: confine, curvature, mixed localization, oracle, product law | 15–18k | estimate |
+| `Endpoint/PowerBeta` restates the window lemmas of `Edge/General` (`window_count_mass_limit`, `window_count_event_limit`, `bounded_window_sum_limit`, `fixed_window_crossing_limit`), and `Edge/General` imports `PowerBeta` | ~2.3k | checked names and import |
+| Regime clones in Pareto, Twopiece, Sged, Gen and Tukey | 10–15% of those clusters | partly diffed |
+| Poisson arrivals from exponential spacings are defined at least nine times, and the hard-edge versus positive-width winner argument is rebuilt about eight times | 5–10k | estimate |
+| Chaining copies: `iid_normalized_{second,fourth,sixth}Moment_le`, `empiricalProcess_kolmogorov{_two,,_six}`, six shell and peeling local-likelihood structures | 3.5–4.5k | checked lemma names |
+| Regular glue in families: `score_variance` is re-proved in 41 files although `ScoreMoments.of_projections` exists, and the information inverse is hand-rolled in 21 files although `Held/ProjectionCLT.op_inv_*` exists | 8–12k | estimate |
+| General theory inside `Families/`: `FaceHessianCommon` (43 importers), `LocalRootDensityRatio`, `RelativeScoreLLN`, `Support*`, `LeftLayer*`, 30 files in namespace `Chaining` | 20–25k to move | estimate |
+| `FiniteNear` (461 lines) and `NearLocalAnyDim` (484 lines) differ in 49 lines | ~0.45k | checked |
+| `SupportEdgeSpacing` and `SupportEdgeSpacingAboveOne` differ in 54 lines, which split $\alpha\le1$ from $\alpha\ge1$ | ~0.3k | checked |
+| Two argmax continuous-mapping developments that do not import each other: `Basic/{CompactWinner,WindowWinner,CompactLimit,...}` and `Families/Rateup*Argmax` | ~1.1k | checked imports |
+
+**Inverted dependencies.** `Edge/General` imports `Endpoint/PowerBeta`
+and `Endpoint/GPDJoint`. `Endpoint/UnitSpacing` imports
+`Families/SupportEdgeSpacing`. `Confine/Slice` imports Families files.
+
+**Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and
+`Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
+(*checked*). The [Lean README](../lean/Asymptotics/README.md) still
+recommends `MonotoneClosure`. Per the sweep, `Endpoint/Complementarity`,
+`BranchParity`, `ArrivalSums` and `GEVTransfer` have no importer either.
+
+**The README routes do not match use.** The README lists the Concave,
+WaldLocal and Reparam routes. The families mostly use
+`LocalLikelihood` + `consistent_of_positive_excludes` + `Held`, in about
+50 to 70 files (*estimate*), and that path is undocumented. `ReparametrizedLikelihood`
+and `WaldCondition` each have one family user.
+
+The sweep estimates that 20–30% of the tree, about 100–150k lines, is
+removable glue or near copies. The irreducible family content is about
+55–65% of the large clusters: density and score derivatives, information
+formulas, KL gaps, signs of inward scores, and race and Poisson calculations.
+
+## 4. Proposed order
+
+1. **Layering.** Move the Poisson limit objects (`poissonLaw`, `poissonRoot`,
+   `poisson_path_limit`) below `Edge/General`. Lift generic files out of
+   `Families/` into `Local/`, `Face/`, `Edge/`, `Chaining/` and `Lattice/`.
+   These are moves only, with no mathematical change.
+2. **Delete duplicates.** Remove the PowerBeta window lemmas, merge the
+   chaining copies into a moment-order parameter $p>d$, and merge
+   `FiniteNear` with `NearLocalAnyDim`. Drop the unused modules or mark
+   them as terminal.
+3. **Add three shared theorems.** These are one argmax continuous mapping
+   theorem with compact windows and report uniqueness, one Lévy–Itô product
+   lemma for triangular arrays, and one Poisson arrival module with the
+   hard-versus-soft winner theorem.
+4. **Add one local-law theorem.** Use relative LAQ on a window, which gives
+   the projected argmax. Keep three remainder providers: Hessian envelope,
+   concavity and chaining. Add one restriction step that carries each
+   certificate to an isometric slice.
+5. **Add an `EndpointNuisanceModel` parametrized by $\alpha$.** Its fields are
+   `EdgeLaw`, an inverse-distance plus smooth score decomposition, an $L^2$
+   nuisance score, uniform curvature on a box and consistency. It gives
+   one `global_joint_limit` per regime. State the limit experiments before
+   restriction so that held regimes become instances.
+
+Step 5 carries most of the savings and the observation useful for the
+[paper](2026-11-02-ml-difficulties-paper.md). A general argmax theorem for
+point processes is hard to formalize. Stating the experiment one regime
+at a time is the cheaper route.
+
+## Trigger to revisit
+
+Start once the remaining pointwise proofs, Tukey included, have merged,
+so that a refactor does not race open proof work. The Tukey proofs
+merged at `001828eb`, so the trigger is met. Start with step 1, which
+now also has to move the new `Edge/` imports of `Endpoint/PowerBeta`.
+
+## Verification
+
+* Every step keeps public theorem statements that the inventory cites,
+  or updates the citations in [coverage.csv](../research/asymptotics-coverage/coverage.csv)
+  and the written notes in the same commit.
+* `python3 dev/research/asymptotics-coverage/global_map.py --check` and
+  `python3 dev/tools/check_links.py` pass.
+* The full Lean build passes. The transitive axiom check allows only
+  `propext`, `Classical.choice` and `Quot.sound`, as in the
+  [formalization plan](2026-12-14-pointwise-lean.md#common-proofs-after-the-first-transfer).
+* Record the line and file counts before and after each step.
