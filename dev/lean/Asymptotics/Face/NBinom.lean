@@ -198,29 +198,8 @@ theorem escape_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
     (hbridge : Tendsto (fun n ↦
         P {ω | ¬ (m.estimate n ω 1 = 0 ↔ dispersionStatistic sample n ω ≤ 0)})
       atTop (𝓝 0)) :
-    Tendsto (fun n ↦ P {ω | m.estimate n ω 1 = 0}) atTop (𝓝 (1 / 2)) := by
-  let A (n : ℕ) := {ω | m.estimate n ω 1 = 0}
-  let B (n : ℕ) := {ω | dispersionStatistic sample n ω ≤ 0}
-  let C (n : ℕ) := {ω | ¬ (m.estimate n ω 1 = 0 ↔ dispersionStatistic sample n ω ≤ 0)}
-  have hb := gaussian_sign_probability hv hCLT
-  have ha (n : ℕ) : P (A n) ≤ P (B n) + P (C n) := by
-    refine (measure_mono (t := B n ∪ C n) ?_).trans (measure_union_le _ _)
-    intro ω hw
-    by_cases h : ω ∈ B n
-    · exact Or.inl h
-    · exact Or.inr (fun he ↦ h (he.mp hw))
-  have hb' (n : ℕ) : P (B n) ≤ P (A n) + P (C n) := by
-    refine (measure_mono (t := A n ∪ C n) ?_).trans (measure_union_le _ _)
-    intro ω hw
-    by_cases h : ω ∈ A n
-    · exact Or.inl h
-    · exact Or.inr (fun he ↦ h (he.mpr hw))
-  have hl (n : ℕ) : P (B n) - P (C n) ≤ P (A n) := by
-    exact tsub_le_iff_right.mpr (hb' n)
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (by simpa using ENNReal.Tendsto.sub hb hbridge (Or.inr (by simp)))
-    (by simpa using hb.add hbridge)
-    (Eventually.of_forall hl) (Eventually.of_forall ha)
+    Tendsto (fun n ↦ P {ω | m.estimate n ω 1 = 0}) atTop (𝓝 (1 / 2)) :=
+  ExactSelection.gaussian_probability (B := fun n ↦ {ω | m.estimate n ω 1 = 0}) hv hCLT hbridge
 
 end NBinom
 

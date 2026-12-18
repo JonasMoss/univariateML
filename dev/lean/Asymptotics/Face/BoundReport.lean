@@ -88,19 +88,11 @@ theorem OneBoundLimit.report {m : EstimatorSequence Ω E} {x v : E}
       simpa only [mem_ofPred_eq, rootNError, heq, sub_zero] using hω
     · exact Or.inr hw
   refine ⟨consistent_of_rootN_limit (hlim.continuous_comp continuous_fst), hlim, ?_⟩
-  let A (n : ℕ) := {ω | ⟪v, m.estimate n ω - x⟫ = 0}
-  let B (n : ℕ) := {ω | depth (r.estimate n ω) = 0}
-  have hlo (n : ℕ) : P (A n) - P (G n)ᶜ ≤ P (B n) := by
-    apply tsub_le_iff_right.mpr
-    refine (measure_mono (t := B n ∪ (G n)ᶜ) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn hg ↦ hn ((he n ω hg).2.mpr hw)
-  have hhi (n : ℕ) : P (B n) ≤ P (A n) + P (G n)ᶜ := by
-    refine (measure_mono (t := A n ∪ (G n)ᶜ) ?_).trans (measure_union_le _ _)
-    exact fun ω hw ↦ or_iff_not_imp_left.mpr fun hn hg ↦ hn ((he n ω hg).2.mp hw)
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (by simpa using ENNReal.Tendsto.sub h.2.2.2 hG (Or.inr (by simp)))
-    (by simpa using h.2.2.2.add hG)
-    (Eventually.of_forall hlo) (Eventually.of_forall hhi)
+  refine Face.ExactSelection.tendsto_of_disagree (B := fun n ↦ {ω | depth (r.estimate n ω) = 0})
+    (A := fun n ↦ {ω | ⟪v, m.estimate n ω - x⟫ = 0}) h.2.2.2 ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hG
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ ?_)
+  exact measure_mono fun ω hw hg ↦ hw (he n ω hg).2
 
 end Asymptotics
 

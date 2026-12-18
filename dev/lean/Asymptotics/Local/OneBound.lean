@@ -1,13 +1,14 @@
 module
 
-public import Asymptotics.Face.BoundExpansion
-public import Asymptotics.Face.BoundLaw
-public import Asymptotics.Face.BoundSign
+public import Asymptotics.Face.BoundGeometry
+public import Asymptotics.Face.ExactSelection
 public import Asymptotics.Face.Exponential
-public import Asymptotics.Face.Halfspace
+public import Asymptotics.Basic.Limit
 public import Asymptotics.Local.BoundAttainment
 public import Asymptotics.Local.BoundGradient
 public import Asymptotics.Local.BoundVariational
+import Asymptotics.Inference.Variance
+import PaperLib.Probability.FunctionalLimit.ContinuousMapping
 
 set_option linter.style.header false
 
@@ -15,21 +16,195 @@ set_option linter.style.header false
 # Smooth likelihood with one active linear bound
 
 The inverse-information score determines both the first-order fit and
-whether the exact optimizer hits the bound. The second statement needs
-control of the fitted gradient because the projected law has a boundary atom.
+whether the exact optimizer hits the bound. The variational inequality
+identifies the fit exactly as the projection of a perturbed unconstrained
+step, so the same perturbation decides exact contact. The projected
+displacement and the decision are functions of the same Gaussian limit,
+and joint convergence keeps their dependence. The selection probability
+is the one-bound instance `ExactSelection.gaussian_probability`.
 
 ## Deviations
 
 These limits are pointwise. The transfer lemma uses only approximation
-and sign agreement. In the likelihood theorems the model extends across the
-bound and the feasible set agrees locally with a halfspace. The global
-theorem also uses convexity and a simultaneous exterior likelihood gap.
+and sign agreement; the event correspondence for the perturbed score is an
+input, with no measurability of the perturbation required. In the
+likelihood theorems the model extends across the bound and the feasible set
+agrees locally with a halfspace. The global theorem also uses convexity and
+a simultaneous exterior likelihood gap.
 -/
 
 @[expose] public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
 open scoped ENNReal NNReal
+
+namespace Asymptotics.Face
+
+section Expansion
+variable {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+omit [InnerProductSpace ℝ E] in
+private theorem absorb {x b f : ℕ → Ω → E}
+    (hb : BoundedInProbability P b)
+    (h : ∀ c > (0 : ℝ), Tendsto (fun n ↦ P {ω | ¬ (‖f n ω‖ ≤ c * ‖x n ω‖ ∧
+      ‖x n ω - b n ω‖ ≤ c * ‖x n ω‖)}) atTop (𝓝 0)) :
+    TendstoInMeasure P f atTop (fun _ ↦ 0) := by
+  rw [tendstoInMeasure_iff_norm]
+  intro ε hε
+  apply tendsto_order.2
+  refine ⟨fun _ hq ↦ Eventually.of_forall fun _ ↦ hq.trans_le bot_le, ?_⟩
+  intro η hη
+  have hη' : 0 < η / 2 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
+  obtain ⟨R,hR,ht⟩ := hb _ hη'
+  let c := min (1/2 : ℝ) (ε / (2 * R + 1))
+  have hc : 0 < c := by unfold c; positivity
+  filter_upwards [ht, (h c hc).eventually (Iio_mem_nhds hη')] with n hn he
+  refine lt_of_le_of_lt (le_trans (measure_mono ?_) (measure_union_le _ _))
+    ((ENNReal.add_lt_add hn he).trans_le (ENNReal.add_halves η).le)
+  intro ω hw
+  by_contra hm
+  simp only [mem_union, mem_ofPred_eq, not_or, not_lt, not_not] at hm
+  have htri := norm_add_le (x n ω - b n ω) (b n ω)
+  rw [sub_add_cancel] at htri
+  have hc' : c ≤ 1 / 2 := min_le_left _ _
+  have hx : ‖x n ω‖ ≤ 2 * R := by
+    linarith [hm.1, hm.2.2, mul_le_mul_of_nonneg_right hc' (norm_nonneg (x n ω))]
+  have ht' : c * (2 * R + 1) ≤ ε :=
+    (le_div_iff₀ (by positivity : 0 < 2 * R + 1)).mp (min_le_right _ _)
+  have hf := (hm.2.1.trans_lt (mul_lt_mul_of_pos_left (hx.trans_lt (lt_add_one _)) hc)).trans_le ht'
+  exact hf.not_ge (by simpa using hw)
+
+/-- The same vanishing perturbation accounts for the projected error
+and the distinction between positive and zero depth. -/
+theorem perturbed_projection [FiniteDimensional ℝ E] {J : E →L[ℝ] E}
+    (H : Information J) (A : E →L[ℝ] E) (hinv : ∀ y, J (A y) = y)
+    {v : E} (hd : 0 < ⟪v, A v⟫) {x z g : ℕ → Ω → E}
+    (hb : BoundedInProbability P (fun n ω ↦ project v (A v) (A (z n ω))))
+    (hvi : Tendsto (fun n ↦ P {ω | ¬ (0 ≤ ⟪v,x n ω⟫ ∧
+      ∀ y : E, 0 ≤ ⟪v,y⟫ → ⟪g n ω, y - x n ω⟫ ≤ 0)}) atTop (𝓝 0))
+    (hr : ∀ ε > (0 : ℝ), Tendsto (fun n ↦ P {ω |
+      ¬ ‖g n ω - (z n ω - J (x n ω))‖ ≤ ε * ‖x n ω‖}) atTop (𝓝 0)) :
+    let b := fun n ω ↦ A (z n ω)
+    let u := fun n ω ↦ project v (A v) (b n ω)
+    TendstoInMeasure P (fun n ω ↦ x n ω - u n ω) atTop (fun _ ↦ 0) ∧
+      ∃ a : ℕ → Ω → E, TendstoInMeasure P (fun n ω ↦ a n ω - b n ω) atTop (fun _ ↦ 0) ∧
+        Tendsto (fun n ↦ P {ω | ¬ (⟪v,x n ω⟫ = 0 ↔ ⟪v,a n ω⟫ ≤ 0)}) atTop (𝓝 0) := by
+  intro b u
+  let r := fun n ω ↦ g n ω - (z n ω - J (x n ω))
+  let a := fun n ω ↦ b n ω + A (r n ω)
+  have he : Tendsto (fun n ↦ P {ω | x n ω ≠ project v (A v) (a n ω)}) atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hvi
+      (Eventually.of_forall fun _ ↦ bot_le)
+    refine Eventually.of_forall fun n ↦ measure_mono fun ω hne hok ↦ hne ?_
+    apply project_optimal H (hinv v) hd hok.1
+    have hEq : J (a n ω) - J (x n ω) = g n ω := by
+      unfold a b r
+      rw [map_add, hinv, hinv]
+      abel
+    rw [hEq]
+    exact hok.2
+  obtain ⟨C,hC,hLip⟩ := project_lipschitz v (A v)
+  have hsmall (c : ℝ) (hc : 0 < c) : Tendsto (fun n ↦ P {ω | ¬
+      (‖a n ω - b n ω‖ ≤ c * ‖x n ω‖ ∧ ‖x n ω - u n ω‖ ≤ c * ‖x n ω‖)}) atTop (𝓝 0) := by
+    let K := (C + 1) * (‖A‖ + 1)
+    have hK : 0 < K := by unfold K; positivity
+    have ht := he.add (hr (c / K) (by positivity))
+    rw [zero_add] at ht
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+      (Eventually.of_forall fun _ ↦ bot_le)
+    refine Eventually.of_forall fun n ↦ le_trans (measure_mono ?_) (measure_union_le _ _)
+    intro ω hω
+    by_contra hx
+    obtain ⟨h1,h2⟩ := not_or.mp hx
+    have heq : x n ω = project v (A v) (a n ω) := not_not.mp h1
+    have hrem : ‖r n ω‖ ≤ c / K * ‖x n ω‖ := not_not.mp h2
+    have hbase : ‖a n ω - b n ω‖ ≤ ‖A‖ * ‖r n ω‖ := by
+      unfold a
+      rw [add_sub_cancel_left]
+      exact A.le_opNorm _
+    have htot : K * ‖r n ω‖ ≤ c * ‖x n ω‖ := by
+      simpa only [← mul_assoc, mul_div_cancel₀ _ hK.ne'] using
+        mul_le_mul_of_nonneg_left hrem hK.le
+    apply hω
+    constructor
+    · have hle : ‖A‖ ≤ K := by unfold K; nlinarith [norm_nonneg A]
+      exact hbase.trans ((mul_le_mul_of_nonneg_right hle (norm_nonneg _)).trans htot)
+    · calc
+        _ = ‖project v (A v) (a n ω) - project v (A v) (b n ω)‖ := by rw [heq]
+        _ ≤ C * ‖a n ω - b n ω‖ := hLip _ _
+        _ ≤ C * (‖A‖ * ‖r n ω‖) := mul_le_mul_of_nonneg_left hbase hC.le
+        _ ≤ K * ‖r n ω‖ := by
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right (by unfold K; nlinarith [norm_nonneg A]) (norm_nonneg _)
+        _ ≤ _ := htot
+  refine ⟨absorb (x := x) hb ?_, a, absorb (x := x) hb hsmall, ?_⟩
+  · intro c hc
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hsmall c hc)
+      (Eventually.of_forall fun _ ↦ bot_le)
+    exact Eventually.of_forall fun n ↦ measure_mono fun ω hn h ↦ hn ⟨h.2,h.2⟩
+  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds he
+      (Eventually.of_forall fun _ ↦ bot_le)
+    refine Eventually.of_forall fun n ↦ measure_mono fun ω hn h ↦ hn ?_
+    rw [h, project_depth hd, max_eq_left_iff]
+
+end Expansion
+
+section JointLaw
+variable {Ω Ω' E : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
+  {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- Replace each coordinate of the joint continuous-mapping limit by its
+observed counterpart. The second replacement uses exact event agreement. -/
+theorem joint_bound_limit {x b : ℕ → Ω → E} {v : E} {B : Ω' → E} {proj : E → E}
+    (hCLT : TendstoInDistribution b atTop B (fun _ ↦ P) Q)
+    (ha : ∀ᵐ ω ∂Q, ⟪v, B ω⟫ ≠ 0) (hp : Continuous proj)
+    (hx : ∀ n, AEMeasurable (x n) P)
+    (herr : TendstoInMeasure P (fun n ω ↦ x n ω - proj (b n ω)) atTop (fun _ ↦ 0))
+    (hsign : Tendsto (fun n ↦ P {ω | ¬ (⟪v, x n ω⟫ = 0 ↔ ⟪v, b n ω⟫ ≤ 0)})
+      atTop (𝓝 0)) :
+    TendstoInDistribution
+      (fun n ω ↦ (x n ω, if ⟪v, x n ω⟫ = 0 then (1 : ℝ) else 0)) atTop
+      (fun ω ↦ (proj (B ω), if ⟪v, B ω⟫ ≤ 0 then (1 : ℝ) else 0)) (fun _ ↦ P) Q := by
+  let f (u : E) := (proj u, if ⟪v, u⟫ ≤ 0 then (1 : ℝ) else 0)
+  let g (u : E) := (u, if ⟪v, u⟫ = 0 then (1 : ℝ) else 0)
+  have hc : Continuous (fun u : E ↦ ⟪v, u⟫) := continuous_const.inner continuous_id
+  have hf : Measurable f := hp.measurable.prodMk
+    (Measurable.ite (measurableSet_le hc.measurable measurable_const)
+      measurable_const measurable_const)
+  have hg : Measurable g := measurable_id.prodMk
+    (Measurable.ite (measurableSet_eq_fun hc.measurable measurable_const)
+      measurable_const measurable_const)
+  have hcont : ∀ᵐ ω ∂Q, ContinuousAt f (B ω) := by
+    filter_upwards [ha] with ω hω
+    rcases lt_or_gt_of_ne hω with h | h
+    · apply (hp.prodMk (continuous_const (y := (1 : ℝ)))).continuousAt.congr
+      filter_upwards [hc.continuousAt.eventually (gt_mem_nhds h)] with u hu
+      simp only [f, ite_eq_left (le_of_lt hu)]
+    · apply (hp.prodMk (continuous_const (y := (0 : ℝ)))).continuousAt.congr
+      filter_upwards [hc.continuousAt.eventually (lt_mem_nhds h)] with u hu
+      simp only [f, ite_eq_right (not_le.mpr hu)]
+  refine limit_of_sub_tendstoInMeasure (hCLT.comp_of_ae_continuousAt_eval hf hcont)
+    (fun n ↦ hg.comp_aemeasurable (hx n)) ?_
+  rw [tendstoInMeasure_iff_norm] at herr ⊢
+  intro ε hε
+  have lim := (herr ε hε).add hsign
+  rw [zero_add] at lim
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds lim
+    (Eventually.of_forall fun _ ↦ bot_le)
+  refine Eventually.of_forall fun n ↦ le_trans (measure_mono ?_) (measure_union_le _ _)
+  intro ω hω
+  by_cases he : ⟪v, x n ω⟫ = 0 ↔ ⟪v, b n ω⟫ ≤ 0
+  · left
+    simpa only [mem_ofPred_eq, Function.comp_apply, f, Prod.mk_sub_mk, sub_zero, he,
+      sub_self, Prod.norm_def, norm_zero, max_eq_left (norm_nonneg _)] using hω
+  · exact Or.inr he
+
+end JointLaw
+
+end Asymptotics.Face
 
 namespace Asymptotics
 
@@ -113,7 +288,18 @@ theorem oneBoundLimit_of_approx {J : Matrix (Fin d) (Fin d) ℝ} {b a : ℕ → 
       (nhds (⟨Q.map (fun u : V ↦ ⟪v, u⟫), _⟩ : ProbabilityMeasure ℝ)) at hl
     rw [heq] at hl
     exact hl
-  obtain ⟨hsign,hprob⟩ := Face.bound_sign (x := x) (a := a) (b := b) (v := v) hb ht he hgood
+  have hr : TendstoInMeasure P (fun n ω ↦ ⟪v, a n ω⟫ - ⟪v, b n ω⟫) atTop (fun _ ↦ 0) := by
+    simpa only [inner_sub_right, inner_zero_right] using
+      consistent_map he (f := fun z ↦ ⟪v, z⟫) (by fun_prop)
+  have hsign := Face.ExactSelection.bridge_of_remainder (B := fun n ↦ {ω | ⟪v, x n ω⟫ = 0})
+    (G := fun n ↦ {ω | ⟪v, x n ω⟫ = 0 ↔ ⟪v, a n ω⟫ ≤ 0}) hb (measure_singleton _) hr hgood fun n ω hw h ↦ by
+      refine Iff.trans (show ⟪v, x n ω⟫ = 0 ↔ ⟪v, a n ω⟫ ≤ 0 from hw) ?_
+      rcases le_total 0 ⟪v, b n ω⟫ with hp | hn
+      · rw [abs_of_nonneg hp] at h
+        constructor <;> intro <;> linarith [abs_lt.mp h]
+      · rw [abs_of_nonpos hn] at h
+        constructor <;> intro <;> linarith [abs_lt.mp h]
+  have hprob := Face.ExactSelection.gaussian_probability ht hb hsign
   refine ⟨hcons, limit_of_sub_tendstoInMeasure hlim hx herr,
     Face.joint_bound_limit (v := v) hCLT ha hp hx herr hsign, ?_⟩
   apply hprob.congr'

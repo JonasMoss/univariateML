@@ -147,12 +147,8 @@ public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
 public import Asymptotics.Face.BoundGeometry
-public import Asymptotics.Face.BoundExpansion
-public import Asymptotics.Face.BoundSign
-public import Asymptotics.Face.BoundLaw
 public import Asymptotics.Face.BoundProbability
 public import Asymptotics.Face.BoundComparison
-public import Asymptotics.Face.BoundContact
 public import Asymptotics.Face.BoundMajorant
 public import Asymptotics.Face.BoundReport
 public import Asymptotics.Face.ExactSelection
