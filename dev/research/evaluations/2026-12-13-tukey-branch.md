@@ -2,8 +2,11 @@
 
 Written proof, 13 December 2026. The [Lean results](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
 include the first line of (1), spatial likelihood bounds and a
-conditional transfer for the remaining coordinates. The global
-maximizer hypotheses at uniform truth remain to be verified in Lean.
+conditional transfer for the remaining coordinates. The [global proof in Lean](../asymptotics-coverage/two-endpoints.md#global-localization-at-uniform-truth)
+gives attainment with probability tending to one, simultaneous
+localization in probability and the uniform contact rule. The stronger
+almost sure statement below and the profile and endpoint score bounds
+remain written.
 
 At a uniform truth, fitting shape and scale together selects **exactly
 shape one** with limiting probability $1/2$. Otherwise the shape falls

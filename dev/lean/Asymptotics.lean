@@ -1874,6 +1874,7 @@ public import Asymptotics.Families.HyperRationalMesh
 public import Asymptotics.Families.NIGNormalChartInverse
 public import Asymptotics.Families.PoissonCornerCellConsistency
 public import Asymptotics.Families.TukeyUniformShapeScore
+public import Asymptotics.Families.TukeyAliasGlobal
 public import Asymptotics.Families.TukeyAliasClearance
 public import Asymptotics.Families.TukeyAliasProfile
 public import Asymptotics.Families.TukeyAliasScore

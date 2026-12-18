@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 set_option linter.style.header false
 
-/-! # Tukey lambda log moments below the uniform face
+/-! # Tukey lambda log moments through the uniform face
 
 In quantile coordinates the absolute log density is bounded by an affine
 function of the two endpoint logarithms. The bound depends on the true shape
@@ -27,11 +27,10 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 namespace Asymptotics.TukeyLambdaRegular
 
-theorem wide_withDensity_integrable_iff {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
+theorem wide_withDensity_integrable_iff {p : V} (hp : p ∈ wideDomain)
     (f : ℝ → ℝ) :
     Integrable f (law p) ↔ Integrable (fun x ↦ density x p * f x) := by
-  have hc := boundedCap_fixed_density_continuous hl (show p ∈ boundedCap (p 2) from ⟨hp,le_rfl⟩)
-  rw [law,integrable_withDensity_iff_integrable_smul' hc.measurable.ennreal_ofReal
+  rw [law,integrable_withDensity_iff_integrable_smul' (fitted_density_measurable hp).ennreal_ofReal
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (density_nonneg_wide hp _),smul_eq_mul]
 
@@ -48,7 +47,7 @@ theorem wide_integrable_law_iff {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) (
   have hd (u : ℝ) (hu : u ∈ Ioo (0 : ℝ) 1) :
       HasDerivWithinAt (physical p) (p 1*(u^(p 2-1)+(1-u)^(p 2-1))) (Ioo 0 1) u :=
     (physical_deriv hu).hasDerivWithinAt
-  rw [wide_withDensity_integrable_iff hp hl,←hEq,integrable_indicator_iff hA]
+  rw [wide_withDensity_integrable_iff hp,←hEq,integrable_indicator_iff hA]
   unfold A
   rw [integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hd (physical_inj hp.1)]
   apply integrable_congr
@@ -80,8 +79,15 @@ theorem wide_log_graph_bound {p : V} (hp : p ∈ wideDomain) {u : ℝ} (hu : u �
     abs_of_nonpos (log_nonpos hu.1.le hu.2.le),abs_of_nonpos (log_nonpos hv.le hvl)]
   linarith only [hlog]
 
-theorem wide_log_integrable {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) :
+theorem wide_log_integrable {p : V} (hp : p ∈ wideDomain) :
     Integrable (fun x ↦ Real.log (density x p)) (law p) := by
+  rcases hp.2.eq_or_lt with hu | hl
+  · let := fitted_probability hp
+    refine (integrable_const (log (1 / (2 * p 1)))).congr ?_
+    filter_upwards [fitted_density_positive_ae hp] with x hx
+    by_cases h : |x - p 0| ≤ p 1
+    · simp [density, hu, h]
+    · simp [density, hu, h] at hx
   rw [wide_integrable_law_iff hp hl]
   have h1 : IntegrableOn (fun u : ℝ ↦ log u) (Ioo 0 1) :=
     (intervalIntegral.intervalIntegrable_log' (a:=0) (b:=1)).1.mono_set Ioo_subset_Ioc_self
@@ -106,8 +112,14 @@ theorem wide_density_peak {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) (x : �
   · exact negative_density_peak hp hn x
   · exact fitted_density_peak ⟨hp.1,by linarith,hl.le⟩ x
 
-theorem wide_density_residual {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) (x : ℝ) :
+theorem wide_density_residual {p : V} (hp : p ∈ wideDomain) (x : ℝ) :
     |x-p 0| * density x p ≤ 1 := by
+  rcases hp.2.eq_or_lt with hu | hl
+  · by_cases hx : |x - p 0| ≤ p 1
+    · rw [density, ite_eq_left hu, ite_eq_left hx, ← mul_div_assoc,
+        div_le_iff₀ (by positivity [hp.1])]
+      linarith [hp.1]
+    · simp [density, hu, hx]
   by_cases hx : x ∈ physical p '' Ioo 0 1
   · obtain ⟨u,hu,rfl⟩ := hx
     have h := (UnivariateML.TL3HeldMu.uniform_radial_tail (A := -p 2)
@@ -118,11 +130,11 @@ theorem wide_density_residual {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) (x 
   · rw [boundedCap_density_off_image hl (show p ∈ boundedCap (p 2) from ⟨hp,le_rfl⟩) hx,mul_zero]
     exact zero_le_one
 
-theorem wide_residual_log_integrable {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1) :
+theorem wide_residual_log_integrable {p : V} (hp : p ∈ wideDomain) :
     Integrable (fun x ↦ Real.log |x-p 0|) (law p) := by
   let S := Icc (p 0-1) (p 0+1)
   have hS : MeasurableSet S := measurableSet_Icc
-  have hc := boundedCap_fixed_density_continuous hl (show p ∈ boundedCap (p 2) from ⟨hp,le_rfl⟩)
+  have hc := fitted_density_measurable hp
   have hm : Measurable (fun x : ℝ ↦ log |x-p 0|) :=
     Real.measurable_log.comp (continuous_id.sub continuous_const).abs.measurable
   have hi : IntegrableOn (fun x : ℝ ↦ log (x-p 0)) S := by
@@ -131,15 +143,15 @@ theorem wide_residual_log_integrable {p : V} (hp : p ∈ wideDomain) (hl : p 2 <
     simpa [S,add_comm,sub_eq_add_neg] using h
   have hi' : IntegrableOn (fun x : ℝ ↦ log |x-p 0|) S := by
     simpa only [Real.log_abs] using hi
-  rw [wide_withDensity_integrable_iff hp hl,←integrableOn_univ,←union_compl_self S,
+  rw [wide_withDensity_integrable_iff hp,←integrableOn_univ,←union_compl_self S,
     integrableOn_union]
   constructor
-  · apply (hi'.abs.const_mul (1/(2*p 1))).mono' (hc.measurable.mul hm).aestronglyMeasurable
+  · apply (hi'.abs.const_mul (1/(2*p 1))).mono' (hc.mul hm).aestronglyMeasurable
     filter_upwards [] with x
     rw [Real.norm_eq_abs,Pi.mul_apply,abs_mul,abs_of_nonneg (density_nonneg_wide hp x)]
-    exact mul_le_mul_of_nonneg_right (wide_density_peak hp hl x) (abs_nonneg _)
-  · have hI := (wide_withDensity_integrable_iff hp hl _).mp (wide_log_integrable hp hl)
-    apply hI.abs.restrict.mono' (hc.measurable.mul hm).aestronglyMeasurable
+    exact mul_le_mul_of_nonneg_right (wide_fitted_density_peak hp x) (abs_nonneg _)
+  · have hI := (wide_withDensity_integrable_iff hp _).mp (wide_log_integrable hp)
+    apply hI.abs.restrict.mono' (hc.mul hm).aestronglyMeasurable
     filter_upwards [ae_restrict_mem hS.compl] with x hx
     have hfar : 1≤|x-p 0| := by
       by_contra! h
@@ -149,7 +161,7 @@ theorem wide_residual_log_integrable {p : V} (hp : p ∈ wideDomain) (hl : p 2 <
     by_cases hz : density x p = 0
     · simp [hz]
     have hpos := lt_of_le_of_ne (density_nonneg_wide hp x) (Ne.symm hz)
-    have hb := log_nonpos (mul_nonneg (abs_nonneg _) hpos.le) (wide_density_residual hp hl x)
+    have hb := log_nonpos (mul_nonneg (abs_nonneg _) hpos.le) (wide_density_residual hp x)
     rw [log_mul (zero_lt_one.trans_le hfar).ne' hz] at hb
     exact mul_le_mul_of_nonneg_left (by linarith only [hb,neg_le_abs (log (density x p))])
       (abs_nonneg _)

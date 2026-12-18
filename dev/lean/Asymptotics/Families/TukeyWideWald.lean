@@ -7,17 +7,17 @@ import all Asymptotics.Families.TukeyBoundedCap
 
 set_option linter.style.header false
 
-/-! # Global separation for Tukey lambda likelihoods below the uniform face
+/-! # Global separation for Tukey lambda likelihoods through the uniform face
 
 Either a lower shape bound is available, or the location is fixed. In the
 second case a log-residual envelope first excludes the unbounded end of
 the shape range. This leaves a single location-scale confinement argument
-and compact Hellinger separation, including against the uniform candidate.
+and compact Hellinger separation, including uniform truths and candidates.
 
 ## Deviations
 
 These are pointwise probability statements. The fitted shape ceiling is one
-and the true shape is strictly below one. No rate of localization is claimed.
+and may be active at truth. No rate of localization is claimed.
 -/
 
 @[expose] public section
@@ -28,11 +28,11 @@ namespace Asymptotics.TukeyLambdaRegular
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
 /-- Lower cutoff on the *trial* shapes. The true shape need not lie in this set. -/
-theorem cutoff_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
+theorem cutoff_excludes {p : V} (hp : p ∈ wideDomain)
     (s : IIDSample P (law p)) {B : ℝ} (hB : 1 ≤ B) {r : ℝ} (hr : 0 < r) :
     ∃ δ > 0, Excludes P (extendedMeanGap s (fun x ↦ log (density x p)) logE)
       ({q ∈ wideDomain | -B ≤ q 2} \ Metric.ball p r) δ := by
-  obtain ⟨M,H,hM,_,hN⟩ := wide_nuisance_excludes hp hl (wide_log_integrable hp hl) s hB
+  obtain ⟨M,H,hM,_,hN⟩ := wide_nuisance_excludes hp (wide_log_integrable hp) s hB
   let K : Set V := {q | |q 0| ≤ M ∧ exp (-H) ≤ q 1 ∧ q 1 ≤ exp H ∧ -B ≤ q 2 ∧ q 2 ≤ 1}
   have hK : K ⊆ wideDomain :=
     fun q hq ↦ ⟨(exp_pos (-H)).trans_le hq.2.1,hq.2.2.2.2⟩
@@ -58,7 +58,7 @@ theorem cutoff_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
       mul_nonneg (exp_pos H).le hb]
   obtain ⟨G,hG,hi,_,hdom⟩ := wide_compact_envelope hcompact hK
   have hA : IsCompact (K \ Metric.ball p r) := hcompact.diff Metric.isOpen_ball
-  obtain ⟨δ,hδ,hW⟩ := wide_compact_exclusion hp hl s hA sdiff_subset
+  obtain ⟨δ,hδ,hW⟩ := wide_compact_exclusion hp s hA sdiff_subset
     (fun h ↦ h.2 (Metric.mem_ball_self hr)) hK hG.measurable hi (fun x _ ↦ hdom x)
     (Filter.EventuallyEq.refl _ _)
   refine ⟨min (1/2) δ,lt_min (by norm_num) hδ,(hN.union hW).mono ?_ le_rfl⟩
@@ -76,23 +76,23 @@ theorem cutoff_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
 
 /-- Separation for any set of competitors with a common lower bound on shape
 or with location held at truth. -/
-theorem wide_excludes {p : V} (hp : p ∈ wideDomain) (hl : p 2 < 1)
+theorem wide_excludes {p : V} (hp : p ∈ wideDomain)
     (s : IIDSample P (law p)) {S : Set V} (hS : S ⊆ wideDomain)
     (h : BddBelow ((fun q : V ↦ q 2) '' S) ∨ ∀ q ∈ S, q 0 = p 0)
     (r : ℝ) (hr : 0 < r) :
     ∃ δ > 0, Excludes P (extendedMeanGap s (fun x ↦ log (density x p)) logE)
       (S \ Metric.ball p r) δ := by
   rcases h with ⟨b,hb⟩ | hloc
-  · obtain ⟨δ,hδ,hE⟩ := cutoff_excludes hp hl s (le_max_left 1 (-b)) hr
+  · obtain ⟨δ,hδ,hE⟩ := cutoff_excludes hp s (le_max_left 1 (-b)) hr
     refine ⟨δ,hδ,hE.mono ?_ le_rfl⟩
     intro q hq
     have hq' : b ≤ q 2 := hb (mem_image_of_mem _ hq.1)
     exact ⟨⟨hS hq.1,by linarith [le_max_right (1 : ℝ) (-b)]⟩,hq.2⟩
-  · let _ := boundedCap_probability hl (show p ∈ boundedCap (p 2) from ⟨hp,le_rfl⟩)
+  · let _ := fitted_probability hp
     obtain ⟨B,hB,η,hη,hF⟩ := extra_shape_excludes_of_moments s
-      (Real.measurable_log.comp (fitted_density_measurable hp)) (wide_log_integrable hp hl)
-      (wide_residual_log_integrable hp hl)
-    obtain ⟨δ,hδ,hE⟩ := cutoff_excludes hp hl s hB hr
+      (Real.measurable_log.comp (fitted_density_measurable hp)) (wide_log_integrable hp)
+      (wide_residual_log_integrable hp)
+    obtain ⟨δ,hδ,hE⟩ := cutoff_excludes hp s hB hr
     refine ⟨min η δ,lt_min hη hδ,(hF.union hE).mono ?_ le_rfl⟩
     intro q hq
     rcases le_total (q 2) (-B) with hq' | hq'
@@ -111,11 +111,11 @@ theorem trialDomain_wide {k : ℕ} (e : Fin k ↪ Fin 3) : trialDomain e ⊆ wid
   · exact Subset.rfl
 
 theorem trialDomain_excludes {p : V} {k : ℕ} (e : Fin k ↪ Fin 3)
-    (hp : p ∈ trialDomain e) (hl : p 2 < 1) (s : IIDSample P (law p))
+    (hp : p ∈ trialDomain e) (s : IIDSample P (law p))
     (r : ℝ) (hr : 0 < r) :
     ∃ δ > 0, Excludes P (extendedMeanGap s (fun x ↦ log (density x p)) logE)
       ((trialDomain e ∩ range (slice e p)) \ Metric.ball p r) δ := by
-  refine wide_excludes (S := trialDomain e ∩ range (slice e p)) (trialDomain_wide e hp) hl s
+  refine wide_excludes (S := trialDomain e ∩ range (slice e p)) (trialDomain_wide e hp) s
     (fun _ h ↦ trialDomain_wide e h.1) ?_ r hr
   by_cases hμ : 0 ∈ range e
   · left

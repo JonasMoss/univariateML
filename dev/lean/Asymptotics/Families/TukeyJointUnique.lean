@@ -136,9 +136,9 @@ theorem selection_event (e : Fin k ↪ Fin 3) (hp : 0 < p 1)
     exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 2).continuousAt.eventually
       (Ioo_mem_nhds hs0 h1)).and ((encode_cont hp).eventually (Metric.ball_mem_nhds _ hr))
   obtain ⟨a,ha,hsub⟩ := Metric.mem_nhds_iff.mp hnear
-  obtain ⟨δ,hδ,he⟩ := trialDomain_excludes e hp' h1 sample a ha
+  obtain ⟨δ,hδ,he⟩ := trialDomain_excludes e hp' sample a ha
   obtain ⟨B,hB,hconf⟩ := he.confines
-  obtain ⟨m,hm⟩ := (slice_global e hp' h1 sample).1
+  obtain ⟨m,hm⟩ := (slice_global e hp' sample).1
   have hx : ∀ᵐ ω ∂P, ∀ i, 0 < density (sample.obs i ω) p := by
     have hc : p ∈ boundedCap (p 2) := ⟨⟨hp,h1.le⟩,le_rfl⟩
     exact ae_all_iff.mpr fun i ↦ ((sample.law i).ae_iff (p := fun x ↦ 0 < density x p)

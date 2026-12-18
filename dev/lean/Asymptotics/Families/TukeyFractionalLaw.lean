@@ -86,7 +86,7 @@ theorem joint_extremes (he : 1 ∈ range e ∨ 2 ∈ range e) (hp : 0 < p 1)
     split
     · exact ⟨hp,by linarith,h1.le⟩
     · exact ⟨hp,h1.le⟩
-  refine ⟨(slice_global e hw h1 s).1,?_⟩
+  refine ⟨(slice_global e hw s).1,?_⟩
   intro m hm Y R
   obtain ⟨r,hr,hsel⟩ := selection_event e hp hl.le h1 s
   obtain ⟨t,ht⟩ := RandomDomain.exists_surrounds (plane e)

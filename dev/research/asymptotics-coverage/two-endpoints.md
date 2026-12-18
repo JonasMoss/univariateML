@@ -543,6 +543,36 @@ adds the optimizer, twice the gain and the exact boundary indicator
 of the quadratic problem. Their limits are $V=Z_+/I$, $Z_+^2/I$ and
 $1_{\{Z\le0\}}$. All these results concern observable statistics.
 
+### Global localization at uniform truth
+
+[Alias.principal_law](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+identifies the sampling law at either generating shape with the law
+at $p=(\mu_0,b_0,1)$. This keeps the data unchanged. A held coefficient
+must be compatible with $p$. In particular a scale held at the original
+shape-two value would exclude $p$.
+
+For every fixed $\varepsilon>0$, [Alias.localization](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+gives a $\delta>0$ such that, with probability tending to one, **every**
+candidate $q=(\mu,\sigma,\lambda)$ on the slice satisfying
+$L_n(q)\ge L_n(p)-n\delta$ has positive likelihood and
+$$
+ 0<\lambda\le1,\qquad
+ \max\left\{1-\lambda,\frac{|\mu-\mu_0|}{b_0},
+        \left|\frac{\sigma}{\lambda b_0}-1\right|\right\}<\varepsilon .
+$$
+The comparison is simultaneous, so it also applies to data-dependent
+candidates and tied maximizers. The tolerance depends on the neighborhood
+and the fixed truth. This gives consistency in probability without a rate.
+
+[Alias.global_fit and Alias.all_global](../../lean/Asymptotics/Families/TukeyAliasGlobal.lean)
+give a measurable fit and attainment with probability tending to one.
+When scale is free, every maximizer at shape one touches both sample
+extremes if location is free, or at least one extreme if location is held.
+Otherwise one could shorten the interval while still enclosing the sample.
+Every observation lies strictly inside the support when the fitted shape
+falls below one on this event. These facts identify the zero clearances
+on the uniform branch before any calculation of its selection probability.
+
 ### What transfers to a fit
 
 Write $v=\sqrt n(1-\hat\lambda)$ and $d=2(L_{\max}-L_H)$, where $L_H$
@@ -604,9 +634,36 @@ below by a constant times $n^{-5/4}$ near the true radius. The width
 cost is $O(n^{-1/4})$ and the reverse bound is $O_P(n^{-1/16})$.
 This choice of trial needs no count of observations in a shrinking layer.
 
-**Remaining Lean work.** Establish global attainment and localization
-at the principal uniform truth. Combine the fixed-support shape Taylor
+**Remaining Lean work.** Combine the fixed-support shape Taylor
 expansion, width cost and spatial comparisons to verify the profile
 bounds. Control the sum of scores after removing the binding contacts
 to prove the derivative condition. Eventual uniqueness in probability
 is a separate conclusion of the written proof. Both rows remain written.
+
+### Lean targets for global localization
+
+The following [cloud build](../../lean/README.md#cloud-setup) from the
+repository root checks the general argument and the Tukey proofs that
+use the extended domain.
+
+```sh
+python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.LocalDensity \
+  Asymptotics.Families.TukeyAliasGlobal \
+  Asymptotics.Families.TukeyBoundedCap \
+  Asymptotics.Families.TukeyCriticalLaw \
+  Asymptotics.Families.TukeyExactLimit \
+  Asymptotics.Families.TukeyFractionalLaw \
+  Asymptotics.Families.TukeyJointUnique \
+  Asymptotics.Families.TukeyLocalization \
+  Asymptotics.Families.TukeyNearLimit \
+  Asymptotics.Families.TukeySeamSeparation \
+  Asymptotics.Families.TukeyWideAffinity \
+  Asymptotics.Families.TukeyWideAttain \
+  Asymptotics.Families.TukeyWideGlobal \
+  Asymptotics.Families.TukeyWideMoments \
+  Asymptotics.Families.TukeyWideRadial \
+  Asymptotics.Families.TukeyWideRule \
+  Asymptotics.Families.TukeyWideWald \
+  Asymptotics.Families.TukeyWindowFits
+```

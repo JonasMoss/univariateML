@@ -48,6 +48,9 @@ gives the exact second moment cutoff at three halves.
 At uniform truth [Threshold.Avoidance](Threshold/Avoidance.lean) and
 [Threshold.UniformScore](Threshold/UniformScore.lean) separate both
 extremes from the [inward score](Families/TukeyAliasScore.lean).
+[TukeyAliasGlobal](Families/TukeyAliasGlobal.lean) gives attainment and
+localization on the principal branch from either generating shape.
+It proves the support contact rule simultaneously for all global fits.
 [TukeyAliasProfile](Families/TukeyAliasProfile.lean) gives exact selection
 under two likelihood comparisons. [TukeyAliasSpatial](Families/TukeyAliasSpatial.lean)
 bounds the spatial contribution and [TukeyAliasClearance](Families/TukeyAliasClearance.lean)
@@ -56,8 +59,9 @@ gives the [conditional joint law](../../research/asymptotics-coverage/two-endpoi
 for free or held location.
 
 [Confine.LocalDensity](Confine/LocalDensity.lean) derives attainment in
-probability and consistency from a gap outside every ball and local joint
-continuity of the density. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)
+probability from a gap outside every ball and local joint upper
+semicontinuity of the total log likelihood. The gap also gives consistency
+for estimators competitive with truth. [Basic.ScoreCovariance](Basic/ScoreCovariance.lean)
 constructs positive information from centered square-integrable projections
 and an almost sure rank test. Its score CLT applies before imposing constraints.
 For Tukey lambda see [global fits](Families/TukeyWideGlobal.lean),

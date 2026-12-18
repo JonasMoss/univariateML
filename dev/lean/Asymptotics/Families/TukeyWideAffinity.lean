@@ -13,7 +13,7 @@ The full Hellinger distance also counts every newly supported region.
 
 ## Deviations
 
-The true shape is strictly below one. The candidate can be uniform.
+The truth and candidate may each be uniform.
 -/
 @[expose] public section
 
@@ -40,7 +40,7 @@ theorem ratio_sq_decomposition (hp : p ∈ wideDomain) (hq : q ∈ wideDomain) (
         rw [mul_pow,Real.sq_sqrt hpos.le]
     _ = _ := by rw [mul_sub,mul_div_cancel₀ _ hne,mul_one,sub_sq_comm]
 
-theorem ratio_sq_gap (hp : p ∈ wideDomain) (hl : p 2 < 1) (hq : q ∈ wideDomain) :
+theorem ratio_sq_gap (hp : p ∈ wideDomain) (hq : q ∈ wideDomain) :
     Integrable (fun x ↦ (ratio p q x - ratio p p x)^2) (law p) ∧
       (∫ x, (ratio p q x - ratio p p x)^2 ∂law p) ≤ 2 * (1 - ∫ x, ratio p q x ∂law p) := by
   obtain ⟨hi,he⟩ := wide_hellinger_identity hp hq
@@ -55,7 +55,7 @@ theorem ratio_sq_gap (hp : p ∈ wideDomain) (hl : p 2 < 1) (hq : q ∈ wideDoma
   have hI := hi.mono' hm.aestronglyMeasurable (ae_of_all _ fun x ↦ by
     rw [Real.norm_of_nonneg (mul_nonneg (density_nonneg_wide hp x) (sq_nonneg _))]
     exact hle x)
-  refine ⟨(wide_withDensity_integrable_iff hp hl _).mpr hI,?_⟩
+  refine ⟨(wide_withDensity_integrable_iff hp _).mpr hI,?_⟩
   rw [law,integral_withDensity_eq_integral_toReal_smul
     (fitted_density_measurable hp).ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (density_nonneg_wide hp _),smul_eq_mul]

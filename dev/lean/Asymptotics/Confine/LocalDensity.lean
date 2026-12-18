@@ -7,8 +7,8 @@ set_option linter.style.header false
 /-!
 # Attainment and consistency from separation outside balls
 
-A continuous density on a neighbourhood of the truth suffices for a compact
-measurable selector. The comparison with the truth promotes this selector to
+Joint upper semicontinuity of the total log likelihood near the truth
+suffices for a compact measurable selector. The comparison with the truth promotes this selector to
 a global maximizer with probability tending to one. The same comparison
 localizes any estimator losing sublinear total log likelihood to the truth.
 
@@ -83,15 +83,15 @@ theorem consistent_near (hp : p ∈ S)
       (Eventually.of_forall fun _ ↦ bot_le)
     exact Eventually.of_forall fun _ ↦ measure_mono fun _ h hfit ↦ h ⟨hfit.1, hfit.2 p hp⟩
 
-/-- The density can vanish. Outside the local patch, the likelihood need
-not be continuous or have a representation in terms of the density. -/
-theorem exists_exact_of_local_density [TopologicalSpace X] [SecondCountableTopology X]
+/-- A local upper semicontinuity condition suffices even for discontinuous
+densities with a closed support. Only compact patches are tested. -/
+theorem exists_exact_of_local_usc [TopologicalSpace X] [SecondCountableTopology X]
     [OpensMeasurableSpace X] [ProperSpace Θ] [BorelSpace Θ]
     (hp : p ∈ S) (hc : IsLocallyClosed S) (ht : ∀ᵐ x ∂ν, L x p = (t x : EReal))
     (hgap : ∀ r > 0, ∃ δ > 0, Excludes P (extendedMeanGap s t L) (S \ Metric.ball p r) δ)
-    {R : Set Θ} (hR : R ∈ 𝓝 p) {g : X × Θ → ℝ}
-    (hg : ContinuousOn g (univ ×ˢ (S ∩ R)))
-    (he : ∀ x, ∀ q ∈ S ∩ R, L x q = ENNReal.log (ENNReal.ofReal (g (x, q)))) :
+    {R : Set Θ} (hR : R ∈ 𝓝 p)
+    (husc : ∀ K ⊆ S ∩ R, IsCompact K → ∀ n, UpperSemicontinuousOn
+      (fun z : (Fin n → X) × Θ ↦ ∑ i, L (z.1 i) z.2) (univ ×ˢ K)) :
     ∃ m, ExactMaximum P (extendedTotal s L) S m := by
   obtain ⟨U, Z, hU, hZ, hS⟩ := hc
   have hp' : p ∈ U ∩ Z := hS ▸ hp
@@ -109,8 +109,21 @@ theorem exists_exact_of_local_density [TopologicalSpace X] [SecondCountableTopol
     exact fun _ hz ↦ ⟨hz.1, fun hb ↦ hz.2 ⟨hz.1.2, Metric.ball_subset_closedBall hb⟩⟩
   apply ((h.mono hu le_rfl).exteriorGap hd.le hpk ht).exists_exact s hd.le
     (hk.trans inter_subset_left) hK ⟨p, hpk⟩
+  exact husc K hk hK
+
+/-- The density can vanish. Outside the local patch, the likelihood need
+not be continuous or have a representation in terms of the density. -/
+theorem exists_exact_of_local_density [TopologicalSpace X] [SecondCountableTopology X]
+    [OpensMeasurableSpace X] [ProperSpace Θ] [BorelSpace Θ]
+    (hp : p ∈ S) (hc : IsLocallyClosed S) (ht : ∀ᵐ x ∂ν, L x p = (t x : EReal))
+    (hgap : ∀ r > 0, ∃ δ > 0, Excludes P (extendedMeanGap s t L) (S \ Metric.ball p r) δ)
+    {R : Set Θ} (hR : R ∈ 𝓝 p) {g : X × Θ → ℝ}
+    (hg : ContinuousOn g (univ ×ˢ (S ∩ R)))
+    (he : ∀ x, ∀ q ∈ S ∩ R, L x q = ENNReal.log (ENNReal.ofReal (g (x, q)))) :
+    ∃ m, ExactMaximum P (extendedTotal s L) S m := by
+  apply exists_exact_of_local_usc hp hc ht hgap hR
+  intro K hk _ n
   let L' := fun x q ↦ ENNReal.log (ENNReal.ofReal (g (x, q)))
-  intro n
   have htotal (z : (Fin n → X) × Θ) (hz : z ∈ univ ×ˢ K) :
       ∑ i, L (z.1 i) z.2 = ∑ i, L' (z.1 i) z.2 :=
     Finset.sum_congr rfl fun _ _ ↦ he _ _ (hk hz.2)

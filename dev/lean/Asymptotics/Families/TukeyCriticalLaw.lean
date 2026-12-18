@@ -64,7 +64,7 @@ theorem global_law (he : 2 ∈ range e) (hp : 0 < p 1) (hs : p 2 = 1 / 2)
     split
     · exact ⟨hp,by linarith,h1.le⟩
     · exact ⟨hp,h1.le⟩
-  refine ⟨(slice_global e hw h1 s).1,?_⟩
+  refine ⟨(slice_global e hw s).1,?_⟩
   intro m hm
   let Y := standard hp hs s
   obtain ⟨r,hr,hsel⟩ := selection_event e hp hs.ge h1 s

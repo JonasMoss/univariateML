@@ -257,11 +257,13 @@ separate target. The 20 written estimator laws include two Tukey rows,
 both at uniform aliases with shape and scale free.
 
 **Uniform aliases.** The [joint gap and score limit](../research/asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-and the spatial likelihood estimates are proved. The
-[transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
-is conditional. First extend attainment and localization to shape one
-and prove the fixed-support expansion to verify the two comparisons.
-This would give exact selection for both fits. Next control the
+and the spatial likelihood estimates are proved. [Global attainment and
+localization](../lean/Asymptotics/Families/TukeyAliasGlobal.lean) now
+cover shape one, including exact support contacts on the uniform branch.
+The [transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
+is conditional. Next prove the fixed-support expansion and combine it
+with the spatial and width bounds to verify the two comparisons.
+This would give exact selection for both fits. Then control the
 nonbinding scores for the finer clearance limit. Track uniqueness
 separately from the law of a selected maximizer.
 

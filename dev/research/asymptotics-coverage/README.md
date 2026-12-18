@@ -298,8 +298,9 @@ previously open critical and fractional cases. At uniform truth the
 [fitted-branch proof](../evaluations/2026-12-13-tukey-branch.md)
 establishes the two remaining exact selection laws. The
 [Lean reduction](two-endpoints.md#tukey-uniform-aliases) proves the
-joint score and gap limit and gives sufficient conditions for both
-selection and the finer clearance law. Holding the original
+joint score and gap limit. [Global localization](two-endpoints.md#global-localization-at-uniform-truth)
+covers both generating shapes and all maximizers. The selection and
+finer clearance laws remain conditional on likelihood and score bounds. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.
 
