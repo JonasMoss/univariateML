@@ -2,8 +2,11 @@
 
 Written proof, 13 December 2026. We give seven global estimator laws
 for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md)
-at $1/2\le\lambda_0<1$. The new results have not been formalized in
-Lean. The two endpoints move faster than the shape direction that
+at $1/2\le\lambda_0<1$. The seven estimator laws remain written.
+[Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
+the critical likelihood expansion, the shape increment with clearance
+and uniform negativity of the shape curvature. The two endpoints move
+faster than the shape direction that
 preserves the support. **Holding the reported scale removes that
 regular direction.** It leaves two fast coordinates even though
 the shape is then estimated.

@@ -242,6 +242,9 @@ The [two-endpoint theorems](two-endpoints.md) give a common likelihood
 argument and a score comparison for fits with moving support. Lean now
 covers the fractional Tukey location MLE, the critical held-shape Tukey
 gain and both moving beta endpoints with both held shapes in $(1,2)$.
+The [critical Tukey expansion](two-endpoints.md#shape-with-both-tukey-endpoints-moving)
+also allows both endpoints and shape to vary. The joint global
+estimator laws remain written.
 
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)

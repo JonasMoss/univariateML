@@ -113,21 +113,63 @@ transfer this result to the [simultaneous global MLE](../../lean/Asymptotics/Fam
 A measurable choice attains the strict global maximum with probability
 tending to one. Mixed regimes remain in the same written inventory row.
 
+## Shape with both Tukey endpoints moving
+
+On the true support $(0,2)$, take $0<s<1$ and let $f_s$ be the density
+when shape varies at fixed endpoints. Put $d(x)=\min(x,2-x)$,
+$S_s=\partial_s\log f_s$, $H_s=\partial_s S_s$ and $J=E_s S_s^2$.
+
+* [Curvature](../../lean/Asymptotics/Families/TukeyShapeCurvature.lean)
+  satisfies $H_s(x)/\log d(x)\to 2/s^3$ at either endpoint, also along
+  convergent shape sequences inside $(0,1)$. Differentiating at fixed
+  observation moves the quantile rank. Its derivative supplies half
+  the leading coefficient. On compact shape intervals the curvature
+  is bounded above and its absolute value is at most $C(1+|\log d|)$.
+* The [information identity](../../lean/Asymptotics/Families/TukeyShapeInformation.lean)
+  gives $E_s H_s=-J<0$ by differentiating the centered score integral.
+  The [fixed-endpoint expansion](../../lean/Asymptotics/Families/TukeyShapeLAN.lean)
+  follows from a strong law for continuous functions of shape.
+* [Uniform shape concavity](../../lean/Asymptotics/Families/TukeyShapeConcavity.lean)
+  holds eventually almost surely on a deterministic neighborhood. For
+  every strictly feasible pair of shifts there, the second derivative
+  in shape is at most $-cn$ for a common $c>0$. This includes arbitrarily
+  small positive fitted gaps. The proof uses a one-sided bound in the
+  tails and uniform continuity on the remaining compact interval.
+
+For shifts $L,R$ the fitted support is $(-L,2+R)$ and the fitted
+radius is $b=1+(L+R)/2$. Write $\ell_n(L,R,t)$ for the actual log
+likelihood at location $1+(R-L)/2$, scale $bt$ and shape $t$. With
+$W_n=n^{-1/2}\sum_i S_s(X_i)$, the [shape transfer](../../lean/Asymptotics/Families/TukeyShapeTransfer.lean)
+gives almost surely
+$$
+ \ell_n(L,R,s+u/\sqrt n)-\ell_n(L,R,s)
+ = uW_n-Ju^2/2+o(1).
+$$
+The error is uniform for $|u|\le K$ and $\max(|L|,|R|)\le d_n$ with
+$\sqrt n\,d_n\to0$, provided $X_i+L\ge cX_i$ and
+$2-X_i+R\ge c(2-X_i)$ for a fixed $0<c\le1$. This uses the
+[mixed interaction bound](../../lean/Asymptotics/Families/TukeyMovingShape.lean).
+
+**At $s=1/2$ the clearance condition drops out in probability.**
+Set $r_n=\sqrt{n\log n}$. The [joint expansion](../../lean/Asymptotics/Families/TukeyShapeCritical.lean)
+holds uniformly on every bounded $(z,w,u)$ window,
+$$
+ \ell_n(z/r_n,w/r_n,s+u/\sqrt n)-\ell_n(0,0,s)
+ = zG_{Ln}+wG_{Rn}-(z^2+w^2)/2+uW_n-Ju^2/2+o_P(1).
+$$
+All trials in the window are strictly feasible with probability tending
+to one. Feasibility on the doubled endpoint window keeps at least half
+of every original gap on the smaller window. The [joint score theorem](../../lean/Asymptotics/Families/TukeyCriticalExpansion.lean)
+gives independent centered Gaussian limits with variances $1,1,J$.
+
 ## Next proofs for Tukey
 
-The [mixed interaction](../../lean/Asymptotics/Families/TukeyMovingShape.lean)
-is uniformly negligible almost surely when both fitted distances stay
-above a positive fraction of their true values and
-$n\max(|h_L|,|h_R|)|\Delta\lambda|\to0$ on the specified windows.
-The [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
-applies to clipped log factors given their marginal limits.
-
-The next shared obligations are local concavity on a neighborhood
-containing the consistent fits and a fixed-endpoint shape expansion.
-For fractional free endpoints one also needs marginal likelihood-ratio
-limits and control near contact when removing clipping. The score tests
-alone do not supply these finite-dimensional likelihood laws. Holding
-reported scale imposes the exact shape–radius relation and removes the
-independent regular direction. The three critical and four fractional
-joint rows remain written. The contact and alias problems have separate
-limit geometry.
+The remaining shared step is **joint** concavity near truth. Control
+endpoint curvature and mixed terms in the same neighborhood as the
+shape bound, including the exact constraint $t=s/b$ for held scale.
+Then transfer the critical expansion to the global fits. For fractional
+free endpoints the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
+applies to clipped log factors given their marginal limits. Prove these
+marginal likelihood limits and control near contact when removing clipping.
+The three critical and four fractional joint estimator rows remain written.
+The contact and alias problems have separate limit geometry.

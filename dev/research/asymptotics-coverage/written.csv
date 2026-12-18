@@ -2,9 +2,9 @@ family,held,free,point,route,source,lean_start
 tlambda,all free,lambda+mu+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyHeldUniformLimits
 tlambda,mu,lambda+sigma,lambda=1 or 2 (uniform representations),alias,../evaluations/2026-12-13-tukey-branch.md,TukeyHeldUniformLimits
 tlambda,lambda+sigma,mu,lambda>=1 (away from uniform aliases),contact,../evaluations/2026-12-13-tukey-contact.md,TukeyHeldScaleSmoothContact
-tlambda,all free,lambda+mu+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
-tlambda,mu,lambda+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
-tlambda,sigma,lambda+mu,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyCriticalExpansion
+tlambda,all free,lambda+mu+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyShapeCritical
+tlambda,mu,lambda+sigma,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyShapeCritical
+tlambda,sigma,lambda+mu,lambda=1/2,critical,../evaluations/2026-12-13-tukey-joint.md,TukeyShapeCritical
 tlambda,all free,lambda+mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
 tlambda,lambda,mu+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair
 tlambda,mu,lambda+sigma,1/2<lambda<1,fractional,../evaluations/2026-12-13-tukey-joint.md,TukeyFractionalPair

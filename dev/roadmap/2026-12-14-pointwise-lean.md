@@ -230,8 +230,13 @@ uses a signed exponential race independent of the limiting regular
 score. All tracked NIG rows now have Lean evidence. The
 [two-endpoint results](../research/asymptotics-coverage/two-endpoints.md)
 now include fractional Tukey location and the standardized two-fractional
-beta fit. For Tukey, next establish local concavity and the pure shape
-expansion shared by the critical and fractional laws.
+beta fit. For Tukey the [shape proofs](../research/asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
+give the critical three-coordinate likelihood expansion and a negative
+shape curvature bound uniform up to either moving contact. Next prove
+joint concavity using the endpoint and mixed derivatives in (8)–(9) of
+the [joint proof](../research/evaluations/2026-12-13-tukey-joint.md).
+Keep the held-scale relation exact. The fractional argument also needs
+marginal likelihood limits and removal of clipping.
 
 The 28 written laws include 10 Tukey rows.
 For regular Tukey lambda, separate

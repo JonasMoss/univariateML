@@ -1593,6 +1593,12 @@ public import Asymptotics.Families.TukeyFractionalPair
 public import Asymptotics.Families.TukeyJointProcess
 public import Asymptotics.Families.TukeyLocationAttainment
 public import Asymptotics.Families.TukeyMovingShape
+public import Asymptotics.Families.TukeyShapeConcavity
+public import Asymptotics.Families.TukeyShapeCritical
+public import Asymptotics.Families.TukeyShapeCurvature
+public import Asymptotics.Families.TukeyShapeInformation
+public import Asymptotics.Families.TukeyShapeLAN
+public import Asymptotics.Families.TukeyShapeTransfer
 public import Asymptotics.Families.TukeyHeldScaleScore
 public import Asymptotics.Families.TukeySubuniformEdge
 public import Asymptotics.Families.Twopiece2HalfJoint
