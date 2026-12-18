@@ -303,7 +303,7 @@ theorem LocalData.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     intro η hη
     have hη' : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
     obtain ⟨R, hR, htail⟩ := exists_eventually_norm_tail hCLT hη'
-    obtain ⟨ε, hε, hcmp⟩ := Chaining.relative_quadratic_comparison_near (d := d) hk hR ht
+    obtain ⟨ε, hε, hcmp⟩ := Chaining.relative_quadratic_comparison (d := d) hk hR ht
     obtain ⟨r,hr,hrH,hstoch⟩ := uniform_score h sample (J : V →L[ℝ] V) hmean hε
     have hstoch' := hstoch.eventually (Iio_mem_nhds hη')
     have hnear := ((tendstoInMeasure_iff_dist.mp hcons) r hr).eventually (Iio_mem_nhds hη')
@@ -357,7 +357,7 @@ theorem LocalData.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
         have hh := hmaxw.2 θb (h.ball_subset (Metric.closedBall_subset_closedBall hrH hθbK))
         dsimp [A]
         linarith
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp' hbexp' hAa)
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp' hbexp' (by linarith))
     calc
       _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
       _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _

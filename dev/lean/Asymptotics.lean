@@ -159,7 +159,7 @@ public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
 public import Asymptotics.Special.Binet
 public import Asymptotics.Vendor.KolmogorovChentsov
-public import Asymptotics.Chaining.FourthMoment
+public import Asymptotics.Chaining.Moments
 public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Chaining.Local
 public import Asymptotics.Chaining.NormalLocation
@@ -448,8 +448,6 @@ public import Asymptotics.Families.SgedRegularLimit
 public import Asymptotics.Families.SgedReportedChart
 public import Asymptotics.Families.SgedReportedMoments
 public import Asymptotics.Families.SgedScoreRank
-public import Asymptotics.Families.SixthChaining
-public import Asymptotics.Families.SixthMoment
 public import Asymptotics.Families.SixthShell
 public import Asymptotics.Families.HalfSelectionInfiniteGraph
 public import Asymptotics.Families.HalfSgedClosedDensity
@@ -2311,7 +2309,6 @@ public import Asymptotics.Families.PIGHeldPoissonFace
 public import Asymptotics.Families.PIGPoissonFace
 public import Asymptotics.Families.QuantileCrossing
 public import Asymptotics.Families.ScalarPathLimit
-public import Asymptotics.Families.SecondChaining
 public import Asymptotics.Families.SecondShell
 public import Asymptotics.Families.SgedSubunitMoments
 public import Asymptotics.Families.SkellamCells2

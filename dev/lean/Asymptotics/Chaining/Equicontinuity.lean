@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Vendor.KolmogorovChentsov
-public import Asymptotics.Chaining.FourthMoment
+public import Asymptotics.Chaining.Moments
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 
@@ -116,13 +116,18 @@ variable {Ω X T : Type*} [MeasurableSpace Ω] [MeasurableSpace X] [MetricSpace 
     (n : ℕ) (t : T) (w : Ω) : ℝ :=
   normalizedScore sample (fun x ↦ f t x - ∫ y, f t y ∂ν) n w
 
-/-- L4 Lipschitz increments imply the Kolmogorov moment condition uniformly
-over all sample sizes. The constant 48 is the product of the fourth-moment
-sum bound and the centering bound. -/
-theorem empiricalProcess_kolmogorov (sample : IIDSample P ν) (f : T → X → ℝ)
-    (hf : ∀ t, Measurable (f t)) (h4 : ∀ t, MemLp (f t) 4 ν) (L : ℝ≥0)
-    (hLip : ∀ s t, (∫ x, (f s x - f t x)^4 ∂ν) ≤ (L : ℝ)^4 * dist s t ^ 4)
-    (n : ℕ) : IsAEKolmogorovProcess (empiricalProcess sample f n) P 4 4 (48 * L^4) := by
+/-- `L^p`-Hölder increments (`p ∈ {2, 4, 6}`, any exponent `q > 0`) imply the
+Kolmogorov moment condition uniformly over all sample sizes. The constant
+`kolmogorovConst p` is the product of the moment-sum and centering bounds. -/
+theorem empiricalProcess_kolmogorov {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6)
+    (sample : IIDSample P ν) (f : T → X → ℝ)
+    (hf : ∀ t, Measurable (f t)) (hfp : ∀ t, MemLp (f t) p ν) (L : ℝ≥0) {q : ℝ} (hq : 0 < q)
+    (hLip : ∀ s t, (∫ x, (f s x - f t x)^p ∂ν) ≤ (L : ℝ) * dist s t ^ q)
+    (n : ℕ) :
+    IsAEKolmogorovProcess (empiricalProcess sample f n) P p q (kolmogorovConst p * L) := by
+  have hEven : Even p := by rcases hp with rfl | rfl | rfl <;> decide
+  have hp0 : 0 < p := by rcases hp with rfl | rfl | rfl <;> norm_num
+  have hp1 : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp0
   let G := empiricalProcess sample f n
   have hm (t : T) : AEMeasurable (G t) P := by
     have h : Measurable (fun x ↦ f t x - ∫ y, f t y ∂ν) := (hf t).sub_const _
@@ -131,19 +136,19 @@ theorem empiricalProcess_kolmogorov (sample : IIDSample P ν) (f : T → X → �
   let Y (t : T) := (hm t).mk (G t)
   have hY (t : T) : G t =ᵐ[P] Y t := (hm t).ae_eq_mk
   refine ⟨Y, IsKolmogorovProcess.mk_of_secondCountableTopology
-    (fun t ↦ (hm t).measurable_mk) ?_ (by norm_num) (by norm_num), hY⟩
+    (fun t ↦ (hm t).measurable_mk) ?_ (by exact_mod_cast hp0) hq, hY⟩
   intro s t
   let u (x : X) := f s x - f t x
   let v (x : X) := u x - ∫ y, u y ∂ν
-  have hu : MemLp u 4 ν := (h4 s).sub (h4 t)
-  have hv : MemLp v 4 ν := hu.sub (memLp_const _)
+  have hu : MemLp u p ν := (hfp s).sub (hfp t)
+  have hv : MemLp v p ν := hu.sub (memLp_const _)
   have hvm : Measurable v := ((hf s).sub (hf t)).sub_const _
   have hzero : ∫ x, v x ∂ν = 0 := by
     rw [show v = (fun x ↦ u x - ∫ y, u y ∂ν) from rfl,
-      integral_sub (hu.integrable (by norm_num)) (integrable_const _), integral_const]
+      integral_sub (hu.integrable hp1) (integrable_const _), integral_const]
     simp
   have heq (w : Ω) : G s w - G t w = normalizedScore sample v n w := by
-    have hi := integral_sub ((h4 s).integrable (by norm_num)) ((h4 t).integrable (by norm_num))
+    have hi := integral_sub ((hfp s).integrable hp1) ((hfp t).integrable hp1)
     simp only [G, empiricalProcess, normalizedScore, smul_eq_mul, ← mul_sub, ← Finset.sum_sub_distrib]
     congr 1
     apply Finset.sum_congr rfl
@@ -151,61 +156,69 @@ theorem empiricalProcess_kolmogorov (sample : IIDSample P ν) (f : T → X → �
     dsimp [v, u]
     rw [hi]
     ring
-  have hnorm : MemLp (normalizedScore sample v n) 4 P := by
-    have hsum := (memLp_finsetSum (Finset.range n) (fun i _ ↦ (show MemLp v 4 (P.map (sample.obs i)) by rw [(sample.law i).map_eq]; exact hv).comp_of_map
+  have hnorm : MemLp (normalizedScore sample v n) p P :=
+    (memLp_finsetSum (Finset.range n) (fun i _ ↦ (show MemLp v p (P.map (sample.obs i)) by
+      rw [(sample.law i).map_eq]; exact hv).comp_of_map
       (sample.law i).aemeasurable)).const_smul (Real.sqrt (n : ℝ))⁻¹
-    exact hsum
-  have hi := integrable_pow_of_four hnorm 4 (by decide)
-  have hlin : (∫⁻ w, edist (G s w) (G t w) ^ (4 : ℝ) ∂P) =
-      ENNReal.ofReal (∫ w, (normalizedScore sample v n w)^4 ∂P) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun w ↦ by positivity)]
+  have hi := integrable_pow_of_memLp hnorm p le_rfl
+  have hlin : (∫⁻ w, edist (G s w) (G t w) ^ (p : ℝ) ∂P) =
+      ENNReal.ofReal (∫ w, (normalizedScore sample v n w)^p ∂P) := by
+    rw [ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun w ↦ hEven.pow_nonneg (normalizedScore sample v n w))]
     apply lintegral_congr
     intro w
-    rw [edist_dist, dist_eq_norm, heq, ENNReal.rpow_ofNat,
-      ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, ← abs_pow]
-    norm_num [abs_of_nonneg (show 0 ≤ normalizedScore sample v n w ^ 4 by positivity)]
+    rw [edist_dist, dist_eq_norm, heq, ENNReal.rpow_natCast,
+      ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, hEven.pow_abs]
   calc
-    _ = ∫⁻ w, edist (G s w) (G t w) ^ (4 : ℝ) ∂P := by
+    _ = ∫⁻ w, edist (G s w) (G t w) ^ (p : ℝ) ∂P := by
       apply lintegral_congr_ae
       filter_upwards [hY s, hY t] with w hs ht
       rw [hs, ht]
     _ = _ := hlin
-    _ ≤ ENNReal.ofReal (48 * (L : ℝ)^4 * dist s t ^ 4) := by
+    _ ≤ ENNReal.ofReal ((kolmogorovConst p * L : ℝ≥0) * dist s t ^ q) := by
       apply ENNReal.ofReal_le_ofReal
-      have h₁ := iid_normalized_fourthMoment_le sample hvm hv hzero n
-      have h₂ := centered_fourthMoment_le hu
-      have h₃ := hLip s t
-      change (∫ w, (normalizedScore sample v n w)^4 ∂P) ≤ _
-      change (∫ x, v x ^ 4 ∂ν) ≤ _ at h₂
-      linarith
+      have h₁ := iid_normalized_moment_le hp sample hvm hv hzero n
+      have h₂ : (∫ x, v x ^ p ∂ν) ≤ centerMomentConst p * ∫ x, u x ^ p ∂ν :=
+        centered_moment_le hp hu
+      have h₃ : (∫ x, u x ^ p ∂ν) ≤ (L : ℝ) * dist s t ^ q := hLip s t
+      calc
+        _ ≤ (sumMomentConst p : ℝ) * ((centerMomentConst p : ℝ) * ((L : ℝ) * dist s t ^ q)) :=
+          h₁.trans (mul_le_mul_of_nonneg_left (h₂.trans
+            (mul_le_mul_of_nonneg_left h₃ (NNReal.coe_nonneg _))) (NNReal.coe_nonneg _))
+        _ = _ := by simp only [kolmogorovConst, NNReal.coe_mul]; ring
     _ = _ := by
-      rw [edist_dist, ENNReal.rpow_ofNat, ← ENNReal.ofReal_pow dist_nonneg,
-        ENNReal.ofReal_mul (by positivity : 0 ≤ 48 * (L : ℝ)^4)]
-      congr 1
-      simp [ENNReal.ofReal_mul, ENNReal.ofReal_pow]
+      rw [edist_dist, ENNReal.ofReal_mul (NNReal.coe_nonneg _),
+        ENNReal.ofReal_rpow_of_nonneg dist_nonneg hq.le]
+      simp
+
+/-- `empiricalProcess_kolmogorov` for `L^p`-Lipschitz increments (`q = p`). -/
+theorem empiricalProcess_kolmogorov_pow {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6)
+    (sample : IIDSample P ν) (f : T → X → ℝ)
+    (hf : ∀ t, Measurable (f t)) (hfp : ∀ t, MemLp (f t) p ν) (L : ℝ≥0)
+    (hLip : ∀ s t, (∫ x, (f s x - f t x)^p ∂ν) ≤ (L : ℝ)^p * dist s t ^ p) (n : ℕ) :
+    IsAEKolmogorovProcess (empiricalProcess sample f n) P p p (kolmogorovConst p * L ^ p) :=
+  empiricalProcess_kolmogorov hp sample f hf hfp (L ^ p)
+    (by rcases hp with rfl | rfl | rfl <;> norm_num)
+    (fun s t ↦ by simpa only [NNReal.coe_pow, Real.rpow_natCast] using hLip s t) n
 
 omit [IsProbabilityMeasure P] in
-/-- L4 Lipschitz continuity implies continuity of the mean, and hence
-continuity of the empirical paths when each observation path is continuous. -/
-theorem empiricalProcess_continuous (sample : IIDSample P ν) (f : T → X → ℝ)
-    (h4 : ∀ t, MemLp (f t) 4 ν) (L : ℝ≥0)
-    (hLip : ∀ s t, (∫ x, (f s x - f t x)^4 ∂ν) ≤ (L : ℝ)^4 * dist s t ^ 4)
+/-- `L^p`-Lipschitz increments (`p` even and positive) make the mean Lipschitz,
+hence the empirical paths are continuous when each observation path is. -/
+theorem empiricalProcess_continuous {p : ℕ} (hp : Even p) (hp0 : p ≠ 0)
+    (sample : IIDSample P ν) (f : T → X → ℝ)
+    (hfp : ∀ t, MemLp (f t) p ν) (L : ℝ≥0)
+    (hLip : ∀ s t, (∫ x, (f s x - f t x)^p ∂ν) ≤ (L : ℝ)^p * dist s t ^ p)
     (hpath : ∀ x, Continuous (fun t ↦ f t x)) (n : ℕ) (w : Ω) :
     Continuous (fun t ↦ empiricalProcess sample f n t w) := by
+  have hp1 : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hp0
   have hm : LipschitzWith L (fun t ↦ ∫ x, f t x ∂ν) := by
     apply lipschitzWith_iff_dist_le_mul.mpr
     intro s t
-    let u (x : X) := f s x - f t x
-    have hu : MemLp u 4 ν := (h4 s).sub (h4 t)
-    have hj : (∫ x, u x ∂ν)^4 ≤ ∫ x, u x ^ 4 ∂ν :=
-      (show ConvexOn ℝ Set.univ (fun x : ℝ ↦ x ^ 4) from
-        (show Even (4 : ℕ) by decide).convexOn_pow).map_integral_le
-        (continuous_pow 4).continuousOn isClosed_univ (by simp)
-        (hu.integrable (by norm_num)) (integrable_pow_of_four hu 4 (by decide))
+    have hj : (∫ x, f s x - f t x ∂ν)^p ≤ ∫ x, (f s x - f t x) ^ p ∂ν :=
+      pow_integral_le_integral_pow hp hp0 ((hfp s).sub (hfp t))
     rw [dist_eq_norm, Real.norm_eq_abs, ← integral_sub
-      ((h4 s).integrable (by norm_num)) ((h4 t).integrable (by norm_num))]
-    apply (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) (by decide : (4 : ℕ) ≠ 0)).mp
-    rw [mul_pow, ← abs_pow, abs_of_nonneg (by positivity)]
+      ((hfp s).integrable hp1) ((hfp t).integrable hp1)]
+    apply (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) hp0).mp
+    rw [mul_pow, hp.pow_abs]
     exact hj.trans (hLip s t)
   unfold empiricalProcess normalizedScore
   simp only [smul_eq_mul]
@@ -256,34 +269,35 @@ theorem continuous_process_modulus_aemeasurable [SecondCountableTopology T]
   exact hH.congr (ae_of_all _ fun w ↦ (he w).symm)
 
 /-- Countable chaining supplies a measurable Hölder envelope for the
-actual continuous paths. The envelope is finite almost everywhere whenever
-the chaining constant is finite. -/
+actual continuous paths of a process with `p`-th moment increments of order
+`dist^q`, `q` above the covering dimension. The envelope is finite almost
+everywhere whenever the chaining constant is finite. -/
 theorem continuous_process_holder [TopologicalSpace.SeparableSpace T]
-    {c : ℝ≥0∞} {d : ℝ} {β M : ℝ≥0}
+    {c : ℝ≥0∞} {d p q : ℝ} {β M : ℝ≥0}
     (hcov : HasCoveringExponent (Set.univ : Set T) c d)
-    (hd : 0 < d) (hd4 : d < 4) (hβ : 0 < β)
-    {G : T → Ω → ℝ} (hG : IsAEKolmogorovProcess G P 4 4 M)
+    (hd : 0 < d) (hdq : d < q) (hβ : 0 < β)
+    {G : T → Ω → ℝ} (hG : IsAEKolmogorovProcess G P p q M)
     (hcont : ∀ w, Continuous (fun t ↦ G t w)) :
     ∃ H : Ω → ℝ≥0∞, AEMeasurable H P ∧
-      (∫⁻ w, H w ∂P) ≤ M * constL c d 4 4 β ∧
+      (∫⁻ w, H w ∂P) ≤ M * constL c d p q β ∧
       ∀ w, H w ≠ ∞ → ∀ s t : T,
-        edist (G s w) (G t w) ^ (4 : ℝ) ≤ H w * edist s t ^ ((β : ℝ)*4) := by
+        edist (G s w) (G t w) ^ p ≤ H w * edist s t ^ ((β : ℝ)*p) := by
   obtain ⟨D, hD, hdense⟩ := TopologicalSpace.exists_countable_dense T
   let : Countable D := hD
   let H (w : Ω) := ⨆ (s : D) (t : D),
-    edist (G s w) (G t w) ^ (4 : ℝ) / edist s t ^ ((β : ℝ)*4)
+    edist (G s w) (G t w) ^ p / edist s t ^ ((β : ℝ)*p)
   have hH : AEMeasurable H P := by
     apply AEMeasurable.iSup
     intro s
     apply AEMeasurable.iSup
     intro t
     exact (hG.aemeasurable_edist.pow_const _).div_const _
-  have hb := countable_kolmogorov_chentsov hcov hG hd hd4 hβ D (Set.subset_univ _)
-  have hβ4 : 0 < (β : ℝ) * 4 := by positivity
+  have hb := countable_kolmogorov_chentsov hcov hG hd hdq hβ D (Set.subset_univ _)
+  have hβp : 0 < (β : ℝ) * p := mul_pos (by exact_mod_cast hβ) hG.p_pos
   have hpair (w : Ω) (hfin : H w ≠ ∞) (s t : T) :
-      edist (G s w) (G t w) ^ (4 : ℝ) ≤ H w * edist s t ^ ((β : ℝ)*4) := by
-    let B : Set (T × T) := {z | edist (G z.1 w) (G z.2 w) ^ (4 : ℝ) ≤
-      H w * edist z.1 z.2 ^ ((β : ℝ)*4)}
+      edist (G s w) (G t w) ^ p ≤ H w * edist s t ^ ((β : ℝ)*p) := by
+    let B : Set (T × T) := {z | edist (G z.1 w) (G z.2 w) ^ p ≤
+      H w * edist z.1 z.2 ^ ((β : ℝ)*p)}
     have hclosed : IsClosed B := isClosed_le
       (ENNReal.continuous_rpow_const.comp
         (continuous_edist.comp ((hcont w).comp continuous_fst |>.prodMk ((hcont w).comp continuous_snd))))
@@ -294,10 +308,10 @@ theorem continuous_process_holder [TopologicalSpace.SeparableSpace T]
       let s' : D := ⟨z.1, hz₁⟩
       let t' : D := ⟨z.2, hz₂⟩
       by_cases he : z.1 = z.2
-      · simp [B, he]
-      have hn : edist z.1 z.2 ^ ((β : ℝ)*4) ≠ 0 := by
-        simp [ENNReal.rpow_eq_zero_iff, he, hβ4]
-      have ht : edist z.1 z.2 ^ ((β : ℝ)*4) ≠ ∞ := by finiteness
+      · simp [B, he, ENNReal.zero_rpow_of_pos hG.p_pos]
+      have hn : edist z.1 z.2 ^ ((β : ℝ)*p) ≠ 0 := by
+        simp [ENNReal.rpow_eq_zero_iff, he, hβp]
+      have ht : edist z.1 z.2 ^ ((β : ℝ)*p) ≠ ∞ := by finiteness
       exact (ENNReal.div_le_iff hn ht).mp
         (le_iSup_of_le s' (le_iSup_of_le t' le_rfl))
     have hcl := hclosed.closure_subset_iff.mpr hsub
@@ -309,37 +323,37 @@ theorem continuous_process_holder [TopologicalSpace.SeparableSpace T]
 the actual paths. This avoids silently replacing an empirical process by
 a modification on an uncountable class. -/
 theorem continuous_process_modulus_bound [TopologicalSpace.SeparableSpace T]
-    {c : ℝ≥0∞} {d : ℝ} {β M : ℝ≥0}
+    {c : ℝ≥0∞} {d p q : ℝ} {β M : ℝ≥0}
     (hcov : HasCoveringExponent (Set.univ : Set T) c d)
-    (hd : 0 < d) (hd4 : d < 4) (hβ : 0 < β)
-    {G : T → Ω → ℝ} (hG : IsAEKolmogorovProcess G P 4 4 M)
+    (hd : 0 < d) (hdq : d < q) (hβ : 0 < β)
+    {G : T → Ω → ℝ} (hG : IsAEKolmogorovProcess G P p q M)
     (hcont : ∀ w, Continuous (fun t ↦ G t w)) (δ : ℝ≥0) :
     (∫⁻ w, ⨆ (s : T) (t : {t : T // edist s t ≤ δ}),
-      edist (G s w) (G t w) ^ (4 : ℝ) ∂P) ≤
-      (δ : ℝ≥0∞) ^ ((β : ℝ)*4) * (M * constL c d 4 4 β) := by
-  obtain ⟨H, hH, hb, hpair⟩ := continuous_process_holder hcov hd hd4 hβ hG hcont
-  have hβ4 : 0 < (β : ℝ) * 4 := by positivity
+      edist (G s w) (G t w) ^ p ∂P) ≤
+      (δ : ℝ≥0∞) ^ ((β : ℝ)*p) * (M * constL c d p q β) := by
+  obtain ⟨H, hH, hb, hpair⟩ := continuous_process_holder hcov hd hdq hβ hG hcont
+  have hβp : 0 < (β : ℝ) * p := mul_pos (by exact_mod_cast hβ) hG.p_pos
   by_cases hδ : δ = 0
   · subst δ
-    simp only [ENNReal.coe_zero, ENNReal.zero_rpow_of_pos hβ4, zero_mul, nonpos_iff_eq_zero]
+    simp only [ENNReal.coe_zero, ENNReal.zero_rpow_of_pos hβp, zero_mul, nonpos_iff_eq_zero]
     apply lintegral_eq_zero_of_ae_eq_zero
     filter_upwards with w
     apply le_antisymm _ bot_le
     refine iSup_le fun s ↦ iSup_le fun t ↦ ?_
     have he : s = (t : T) := edist_eq_zero.mp (le_zero_iff.mp (by simpa using t.property))
-    simp [he]
+    simp [he, ENNReal.zero_rpow_of_pos hG.p_pos]
   calc
-    _ ≤ ∫⁻ w, (δ : ℝ≥0∞) ^ ((β : ℝ)*4) * H w ∂P := by
+    _ ≤ ∫⁻ w, (δ : ℝ≥0∞) ^ ((β : ℝ)*p) * H w ∂P := by
       apply lintegral_mono
       intro w
       refine iSup_le fun s ↦ iSup_le fun t ↦ ?_
-      change _ ≤ (δ : ℝ≥0∞) ^ ((β : ℝ)*4) * H w
+      change _ ≤ (δ : ℝ≥0∞) ^ ((β : ℝ)*p) * H w
       by_cases hfin : H w = ∞
-      · rw [hfin, ENNReal.mul_top (by simp [ENNReal.rpow_eq_zero_iff, hδ, hβ4])]
+      · rw [hfin, ENNReal.mul_top (by simp [ENNReal.rpow_eq_zero_iff, hδ, hβp])]
         exact le_top
       · rw [mul_comm]
         exact (hpair w hfin s t).trans
-          (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow t.property hβ4.le))
+          (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow t.property hβp.le))
     _ = _ * ∫⁻ w, H w ∂P := lintegral_const_mul'' _ hH
     _ ≤ _ := mul_le_mul' le_rfl hb
 
@@ -366,11 +380,11 @@ theorem empiricalProcess_compact_modulus {Ω X : Type*} [MeasurableSpace Ω]
   obtain ⟨c, hc, hcov⟩ := compact_subtype_coveringExponent hd hK
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   have hd4' : (d : ℝ) < 4 := by exact_mod_cast hd4
-  refine ⟨((48 * L^4 : ℝ≥0) : ℝ≥0∞) * constL c d 4 4 β,
+  refine ⟨((kolmogorovConst 4 * L^4 : ℝ≥0) : ℝ≥0∞) * constL c d 4 4 β,
     ENNReal.mul_lt_top (by finiteness) (constL_lt_top hc.ne hd' (by norm_num) hd4' hβ'), ?_⟩
   intro n δ
-  exact continuous_process_modulus_bound hcov hd' hd4' hβ
-    (empiricalProcess_kolmogorov sample f hf h4 L hLip n) (hcont n) δ
+  exact continuous_process_modulus_bound (p := 4) hcov hd' hd4' hβ
+    (empiricalProcess_kolmogorov_pow (p := 4) (by decide) sample f hf h4 L hLip n) (hcont n) δ
 
 
 /-- The ordinary expected modulus also decays uniformly as `δ^β`.
@@ -390,7 +404,7 @@ theorem empiricalProcess_compact_expected_modulus {Ω X : Type*} [MeasurableSpac
       (∫⁻ w, ⨆ (s : K) (t : {t : K // edist s t ≤ δ}),
         edist (empiricalProcess sample f n s w) (empiricalProcess sample f n t w) ∂P)
         ≤ (δ : ℝ≥0∞) ^ (β : ℝ) * C := by
-  have hcont := empiricalProcess_continuous sample f h4 L hLip hpath
+  have hcont := empiricalProcess_continuous (p := 4) (by decide) (by decide) sample f h4 L hLip hpath
   obtain ⟨C, hC, hb⟩ := empiricalProcess_compact_modulus hd hd4 hK sample f hf h4 L hLip
     hcont hβ hβ'
   refine ⟨C ^ (1/4 : ℝ), by finiteness, ?_⟩
@@ -399,7 +413,7 @@ theorem empiricalProcess_compact_expected_modulus {Ω X : Type*} [MeasurableSpac
   let H (w : Ω) := ⨆ (s : K) (t : {t : K // edist s t ≤ δ}), edist (G s w) (G t w)
   have hH : AEMeasurable H P := by
     simpa [H, G, ENNReal.rpow_one] using continuous_process_modulus_aemeasurable
-      (empiricalProcess_kolmogorov sample f hf h4 L hLip n) (hcont n) δ 1
+      (empiricalProcess_kolmogorov_pow (p := 4) (by decide) sample f hf h4 L hLip n) (hcont n) δ 1
   have hJ : (∫⁻ w, H w ∂P)^ (4 : ℝ) ≤ ∫⁻ w, H w ^ (4 : ℝ) ∂P := by
     calc
       _ = (eLpNorm' H 1 P)^ (4 : ℝ) := by simp [eLpNorm']
@@ -448,7 +462,7 @@ theorem empiricalProcess_local_small {Ω X : Type*} [MeasurableSpace Ω]
     have hh' : (d : ℝ) ≤ 3 := by exact_mod_cast hh
     norm_num [β]
     linarith
-  let C : ℝ≥0∞ := ((48 * L^4 : ℝ≥0) : ℝ≥0∞) * constL c d 4 4 β
+  let C : ℝ≥0∞ := ((kolmogorovConst 4 * L^4 : ℝ≥0) : ℝ≥0∞) * constL c d 4 4 β
   have hC : C ≠ ∞ := (ENNReal.mul_lt_top (by finiteness)
     (constL_lt_top hc.ne hd' (by norm_num) hd4' hβ')).ne
   let τ : ℝ≥0∞ := ENNReal.ofReal ε ^ (4 : ℕ)
@@ -468,9 +482,9 @@ theorem empiricalProcess_local_small {Ω X : Type*} [MeasurableSpace Ω]
   have hsmall : F δ < η := hmem (by simp [Metric.mem_ball, δ, abs_of_pos hr]; linarith)
   refine ⟨δ, hδ, fun n ↦ ?_⟩
   let G := empiricalProcess sample f n
-  obtain ⟨H, hH, hb, hp⟩ := continuous_process_holder hcov hd' hd4' hβ
-    (empiricalProcess_kolmogorov sample f hf h4 L hLip n)
-    (empiricalProcess_continuous sample f h4 L hLip hpath n)
+  obtain ⟨H, hH, hb, hp⟩ := continuous_process_holder (p := 4) hcov hd' hd4' hβ
+    (empiricalProcess_kolmogorov_pow (p := 4) (by decide) sample f hf h4 L hLip n)
+    (empiricalProcess_continuous (p := 4) (by decide) (by decide) sample f h4 L hLip hpath n)
   let B (w : Ω) := (ENNReal.ofReal δ)^((β : ℝ)*4) * H w
   have hB : AEMeasurable B P := aemeasurable_const.mul hH
   have hG0 (w : Ω) : G t₀ w = 0 := by simp [G, empiricalProcess, normalizedScore, hzero]

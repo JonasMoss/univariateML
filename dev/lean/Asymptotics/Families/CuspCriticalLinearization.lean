@@ -62,7 +62,10 @@ theorem centered_normalized_row_small (sample : IIDSample P ν)
     rw [integral_sub ((h2 n).integrable (by norm_num)) (integrable_const _),integral_const]
     simp
   have hB (n : ℕ) : (∫ w,(normalizedScore sample (G n) n w)^2 ∂P)≤∫ x,(F n x)^2 ∂ν := by
-    have h := Chaining.iid_normalized_secondMoment_le sample ((hm n).sub_const _) (hG n) (hzero n) n
+    have h : (∫ w,(normalizedScore sample (G n) n w)^2 ∂P)≤∫ x,(G n x)^2 ∂ν := by
+      simpa only [Chaining.sumMomentConst_two, NNReal.coe_one, one_mul] using
+        Chaining.iid_normalized_moment_le (p := 2) (by decide) sample ((hm n).sub_const _) (hG n)
+          (hzero n) n
     refine h.trans ?_
     rw [← variance_of_integral_eq_zero (hG n).aemeasurable (hzero n)]
     exact (variance_sub_const (h2 n).aestronglyMeasurable _).trans_le
@@ -205,7 +208,10 @@ theorem critical_uniform_centered (sample : IIDSample P ν) (D : ℕ→ℝ→X�
     simp only [mul_pow,sq_sqrt (Nat.cast_nonneg n),integral_const_mul]
   obtain ⟨c,hc,hcov⟩ := Chaining.scalar_unit_cover
   have hG : ∀ᶠ n in atTop, IsAEKolmogorovProcess (G n) P 2 (3/2:ℝ) L :=
-    hLip.mono fun n hn ↦ Chaining.empiricalProcess_kolmogorov_power sample (F n) (hF n) (hF2 n) L (by norm_num) hn n
+    hLip.mono fun n hn ↦ by
+      simpa only [Nat.cast_ofNat, Chaining.kolmogorovConst_two, one_mul] using
+        Chaining.empiricalProcess_kolmogorov (p := 2) (by decide) sample (F n) (hF n) (hF2 n) L
+          (by norm_num) hn n
   have H := Chaining.uniform_small_of_kolmogorov hc hcov (by norm_num) (by norm_num) L hG hcontG hpoint ε hε
   apply H.congr'
   filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn

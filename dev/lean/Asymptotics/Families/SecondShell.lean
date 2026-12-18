@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Chaining.Shell
-public import Asymptotics.Families.SecondChaining
+public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Local.Near
 public import Asymptotics.Chaining.NormalLocation
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -65,7 +65,7 @@ theorem ShellTwoLocalLikelihood.shell_moment (H : ShellTwoLocalLikelihood ν p �
     have hh' : (d : ℝ) ≤ 1 := by exact_mod_cast hh
     norm_num [β]
     linarith
-  refine ⟨1 * constL c d 2 2 β, ENNReal.mul_lt_top (by norm_num)
+  refine ⟨kolmogorovConst 2 * constL c d 2 2 β, ENNReal.mul_lt_top ENNReal.coe_lt_top
     (constL_lt_top hc.ne hd' (by norm_num) hd2' hβ'), ?_⟩
   intro r hr hrH n
   let f := shellClass ℓ score p.truth r
@@ -81,10 +81,10 @@ theorem ShellTwoLocalLikelihood.shell_moment (H : ShellTwoLocalLikelihood ν p �
     apply ENNReal.ofReal_le_iff_le_toReal (by simp) |>.mpr
     change dist (u : (EuclideanSpace ℝ (Fin d))) 0 ≤ 1
     exact u.property
-  have hb := continuous_process_modulus_bound_two hcov hd' hd2' hβ
-    (empiricalProcess_kolmogorov_two sample f (H.measurable_shell r hr hrH)
+  have hb := continuous_process_modulus_bound (p := 2) hcov hd' hd2' hβ
+    (empiricalProcess_kolmogorov_pow (p := 2) (by decide) sample f (H.measurable_shell r hr hrH)
       (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n)
-    (empiricalProcess_continuous_two sample f (H.lp_shell r hr hrH)
+    (empiricalProcess_continuous (p := 2) (by decide) (by decide) sample f (H.lp_shell r hr hrH)
       (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n) 1
   calc
     _ ≤ (∫⁻ w, ⨆ (s : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1)) (t : {t : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1) // edist s t ≤ (1 : ℝ≥0)}),
@@ -118,9 +118,9 @@ theorem ShellTwoLocalLikelihood.shell_tail (H : ShellTwoLocalLikelihood ν p ℓ
       change shellResidual ℓ score p.truth (r • (0 : EuclideanSpace ℝ (Fin d))) x / r = 0
       simp [shellResidual]
     simp [G, empiricalProcess, normalizedScore, hfz]
-  have hG := empiricalProcess_kolmogorov_two sample f (H.measurable_shell r hr hrH)
+  have hG := empiricalProcess_kolmogorov_pow (p := 2) (by decide) sample f (H.measurable_shell r hr hrH)
     (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n
-  have hcont := empiricalProcess_continuous_two sample f (H.lp_shell r hr hrH)
+  have hcont := empiricalProcess_continuous (p := 2) (by decide) (by decide) sample f (H.lp_shell r hr hrH)
     (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n
   let B (w : Ω) := ⨆ u : K, ENNReal.ofReal |G u w| ^ (2 : ℕ)
   obtain ⟨D,hD,hdense⟩ := TopologicalSpace.exists_countable_dense K

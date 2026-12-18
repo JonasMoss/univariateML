@@ -32,7 +32,7 @@ theorem scalar_shell_moment (sample : IIDSample P ν)
   have hd2' : ((1:ℕ):ℝ) < 2 := by norm_num
   have hβ : 0 < β := by norm_num [β]
   have hβ' : (β : ℝ) < (2-((1:ℕ):ℝ))/2 := by norm_num [β]
-  refine ⟨1 * constL c ((1:ℕ):ℝ) 2 2 β, ENNReal.mul_lt_top (by norm_num)
+  refine ⟨kolmogorovConst 2 * constL c ((1:ℕ):ℝ) 2 2 β, ENNReal.mul_lt_top ENNReal.coe_lt_top
     (constL_lt_top hc.ne hd' (by norm_num) hd2' hβ'), ?_⟩
   intro r hr hrH n
   let fr := f r
@@ -44,10 +44,10 @@ theorem scalar_shell_moment (sample : IIDSample P ν)
     apply ENNReal.ofReal_le_iff_le_toReal (by simp) |>.mpr
     change dist (u : (EuclideanSpace ℝ (Fin 1))) 0 ≤ 1
     exact u.property
-  have hb := continuous_process_modulus_bound_two hcov hd' hd2' hβ
-    (empiricalProcess_kolmogorov_two sample fr (hm r hr hrH)
+  have hb := continuous_process_modulus_bound (p := 2) hcov hd' hd2' hβ
+    (empiricalProcess_kolmogorov_pow (p := 2) (by decide) sample fr (hm r hr hrH)
       (hLp r hr hrH) (L r) (hLip r hr hrH) n)
-    (empiricalProcess_continuous_two sample fr (hLp r hr hrH)
+    (empiricalProcess_continuous (p := 2) (by decide) (by decide) sample fr (hLp r hr hrH)
       (L r) (hLip r hr hrH) (hcont r hr hrH) n) 1
   calc
     _ ≤ (∫⁻ w, ⨆ (s : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin 1))) 1)) (t : {t : (Metric.closedBall (0 : (EuclideanSpace ℝ (Fin 1))) 1) // edist s t ≤ (1 : ℝ≥0)}),
@@ -81,9 +81,9 @@ theorem scalar_shell_tail (sample : IIDSample P ν)
   let G := empiricalProcess sample fr n
   have hz (w : Ω) : G z w = 0 := by
     simp [G, fr, empiricalProcess, normalizedScore, hzero]
-  have hG := empiricalProcess_kolmogorov_two sample fr (hm r hr hrH)
+  have hG := empiricalProcess_kolmogorov_pow (p := 2) (by decide) sample fr (hm r hr hrH)
     (hLp r hr hrH) (L r) (hLip r hr hrH) n
-  have hcont := empiricalProcess_continuous_two sample fr (hLp r hr hrH)
+  have hcont := empiricalProcess_continuous (p := 2) (by decide) (by decide) sample fr (hLp r hr hrH)
     (L r) (hLip r hr hrH) (hcont r hr hrH) n
   let B (w : Ω) := ⨆ u : K, ENNReal.ofReal |G u w| ^ (2 : ℕ)
   obtain ⟨D,hD,hdense⟩ := TopologicalSpace.exists_countable_dense K

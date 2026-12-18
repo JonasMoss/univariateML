@@ -72,7 +72,7 @@ theorem uniform_small_of_kolmogorov {G : ℕ → T → Ω → ℝ}
       edist (G n t w) (G n u w)^ (2:ℝ)
   have hB : AEMeasurable B P := continuous_process_modulus_aemeasurable hn (hcont n) δ' 2
   have hBound : (∫⁻ w,B w ∂P)≤(δ':ℝ≥0∞)^((β:ℝ)*2)*C :=
-    continuous_process_modulus_bound_power hcover hd hq hβ hn (hcont n) δ'
+    continuous_process_modulus_bound hcover hd hq hβ hn (hcont n) δ'
   have hBtail : P {w | τ≤B w}<η' := by
     calc
       _ ≤ (∫⁻ w,B w ∂P)/τ := meas_ge_le_lintegral_div hB hτ hτ'

@@ -23,46 +23,6 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
   {p : InteriorPoint (EuclideanSpace ℝ (Fin d))} {ℓ : X → (EuclideanSpace ℝ (Fin d)) → ℝ} {score : X → (EuclideanSpace ℝ (Fin d))} {J : (EuclideanSpace ℝ (Fin d)) ≃L[ℝ] (EuclideanSpace ℝ (Fin d))}
 
-theorem relative_quadratic_comparison_near {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
-    ∃ ε > (0 : ℝ), ∀ (a b : (EuclideanSpace ℝ (Fin d))) (qa qb Aa Ab : ℝ),
-      ‖b‖ ≤ R → (k/2)*‖a-b‖^2 ≤ qa-qb →
-      |Aa-qa| ≤ ε*(‖a‖+‖a‖^2) → |Ab-qb| ≤ ε*(‖b‖+‖b‖^2) →
-      Aa ≤ Ab+k*t^2/8 → ‖a-b‖ < t := by
-  let D := 1 + 2*R + 3*R^2
-  have hD : 0 < D := by dsimp [D]; positivity
-  let ε := min (k/24) (k*t^2/(8*D))
-  have hε : 0 < ε := lt_min (by positivity) (by positivity)
-  refine ⟨ε, hε, ?_⟩
-  intro a b qa qb Aa Ab hb hg ha hbb hmin
-  by_contra hn
-  have htn : t ≤ ‖a-b‖ := le_of_not_gt hn
-  have htriangle : ‖a‖ ≤ ‖a-b‖ + R := by
-    have h := norm_add_le (a-b) b
-    rw [sub_add_cancel] at h
-    linarith
-  have hsq : ‖a‖^2 ≤ 2*‖a-b‖^2 + 2*R^2 := by
-    have h := pow_le_pow_left₀ (norm_nonneg a) htriangle 2
-    nlinarith [sq_nonneg (‖a-b‖-R)]
-  have hbsq := pow_le_pow_left₀ (norm_nonneg b) hb 2
-  have hd : ‖a-b‖ ≤ ‖a-b‖^2 + 1 := by nlinarith [sq_nonneg (‖a-b‖-1)]
-  have hsum : ‖a‖+‖a‖^2+‖b‖+‖b‖^2 ≤ 3*‖a-b‖^2+D := by
-    dsimp [D]; linarith
-  have hgap : (k/2)*‖a-b‖^2 ≤ ε*(3*‖a-b‖^2+D)+k*t^2/8 := by
-    have h₁ := (abs_le.mp ha).1
-    have h₂ := (abs_le.mp hbb).2
-    have h₃ := mul_le_mul_of_nonneg_left hsum hε.le
-    linarith
-  have he₁ : ε ≤ k/24 := min_le_left _ _
-  have he₂ : ε * D ≤ k*t^2/8 := by
-    have h := (le_div_iff₀ (show 0 < 8*D by positivity)).mp (min_le_right (k/24) (k*t^2/(8*D)))
-    change ε * (8*D) ≤ _ at h
-    nlinarith
-  have hsq' := pow_le_pow_left₀ ht.le htn 2
-  have h₃ := mul_le_mul_of_nonneg_right he₁ (sq_nonneg ‖a-b‖)
-  have h₄ := mul_le_mul_of_nonneg_left hsq' (show 0 ≤ k/8 by positivity)
-  have hp : 0 < k*‖a-b‖^2 := mul_pos hk (sq_pos_of_pos (ht.trans_le htn))
-  nlinarith only [hgap, he₂, h₃, h₄, hp]
-
 theorem C1LocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → (EuclideanSpace ℝ (Fin d))}
     (H : C1LocalLikelihood ν p ℓ score J) (hd : 0 < d) (hd4 : d < 4)
@@ -91,7 +51,7 @@ theorem C1LocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     intro η hη
     have hη' : 0 < η/4 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
     obtain ⟨R, hR, htail⟩ := exists_eventually_norm_tail hCLT hη'
-    obtain ⟨ε, hε, hcmp⟩ := relative_quadratic_comparison_near (d := d) hk hR ht
+    obtain ⟨ε, hε, hcmp⟩ := relative_quadratic_comparison (d := d) hk hR ht
     obtain ⟨δ₁, hδ₁, hmean⟩ := H.mean_expansion ε hε
     obtain ⟨δ₂, hδ₂, hstoch⟩ := empiricalProcess_local_small hd hd4
       (isCompact_closedBall p.truth H.radius) sample H.remainder t₀ H.measurable_remainder
@@ -149,7 +109,7 @@ theorem C1LocalLikelihood.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
         have hh := hmaxw.2 θb (H.ball_subset θb'.property)
         dsimp [A]
         linarith
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp hbexp hAa)
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp hbexp (by linarith))
     calc
       _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
       _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _

@@ -162,7 +162,7 @@ theorem anchored_kolmogorov_tight (t₀ : T) (G : ℕ → Ω → C(T,ℝ))
   have hK := holder_ball_compact t₀ (by exact_mod_cast hβ : (0:ℝ)<β) (Real.sqrt R)
   refine ⟨K,hK,?_⟩
   rintro μ ⟨n,rfl⟩
-  obtain ⟨H,hH,hbound,hpair⟩ := Chaining.continuous_process_holder_power hcov hd hq hβ (hG n)
+  obtain ⟨H,hH,hbound,hpair⟩ := Chaining.continuous_process_holder hcov hd hq hβ (hG n)
     (fun w ↦ (G n w).continuous)
   have hsub : (G n) ⁻¹' Kᶜ ⊆ {w | ENNReal.ofReal R≤H w} := by
     intro w hw

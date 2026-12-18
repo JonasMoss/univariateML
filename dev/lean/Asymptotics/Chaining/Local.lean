@@ -48,15 +48,17 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
   {p : InteriorPoint (EuclideanSpace ℝ (Fin d))} {ℓ : X → (EuclideanSpace ℝ (Fin d)) → ℝ} {score : X → (EuclideanSpace ℝ (Fin d))} {J : (EuclideanSpace ℝ (Fin d)) ≃L[ℝ] (EuclideanSpace ℝ (Fin d))}
 
-/-- Deterministic local quadratic comparison. The relative remainder allows
-the estimator to be only consistent at the outset, rather than root-n tight. -/
-theorem relative_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
+/-- Deterministic local quadratic comparison. If `A` is uniformly close to
+the quadratic `q` with relative error `ε(1+‖·‖²)` and `a` minimizes `A` up to
+slack `ε + k t²/8`, then `a` lies within `t` of the minimizer `b` of `q`. -/
+theorem quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
     ∃ ε > (0 : ℝ), ∀ (a b : (EuclideanSpace ℝ (Fin d))) (qa qb Aa Ab : ℝ),
       ‖b‖ ≤ R → (k/2)*‖a-b‖^2 ≤ qa-qb →
-      |Aa-qa| ≤ ε*(‖a‖+‖a‖^2) → |Ab-qb| ≤ ε*(‖b‖+‖b‖^2) →
-      Aa ≤ Ab → ‖a-b‖ < t := by
-  let D := 1 + 2*R + 3*R^2
+      |Aa-qa| ≤ ε*(1+‖a‖^2) → |Ab-qb| ≤ ε*(1+‖b‖^2) →
+      Aa ≤ Ab + ε + k*t^2/8 → ‖a-b‖ < t := by
+  let D := 2 + 2*R + 3*R^2
   have hD : 0 < D := by dsimp [D]; positivity
+  have hD2 : 2 ≤ D := by dsimp [D]; nlinarith [sq_nonneg R]
   let ε := min (k/24) (k*t^2/(8*D))
   have hε : 0 < ε := lt_min (by positivity) (by positivity)
   refine ⟨ε, hε, ?_⟩
@@ -71,10 +73,9 @@ theorem relative_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) 
     have h := pow_le_pow_left₀ (norm_nonneg a) htriangle 2
     nlinarith [sq_nonneg (‖a-b‖-R)]
   have hbsq := pow_le_pow_left₀ (norm_nonneg b) hb 2
-  have hd : ‖a-b‖ ≤ ‖a-b‖^2 + 1 := by nlinarith [sq_nonneg (‖a-b‖-1)]
-  have hsum : ‖a‖+‖a‖^2+‖b‖+‖b‖^2 ≤ 3*‖a-b‖^2+D := by
-    dsimp [D]; linarith
-  have hgap : (k/2)*‖a-b‖^2 ≤ ε*(3*‖a-b‖^2+D) := by
+  have hsum : 1+‖a‖^2+1+‖b‖^2 ≤ 3*‖a-b‖^2+D := by
+    dsimp [D]; linarith [sq_nonneg ‖a-b‖]
+  have hgap : (k/2)*‖a-b‖^2 ≤ ε*(3*‖a-b‖^2+D) + ε + k*t^2/8 := by
     have h₁ := (abs_le.mp ha).1
     have h₂ := (abs_le.mp hbb).2
     have h₃ := mul_le_mul_of_nonneg_left hsum hε.le
@@ -84,11 +85,37 @@ theorem relative_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) 
     have h := (le_div_iff₀ (show 0 < 8*D by positivity)).mp (min_le_right (k/24) (k*t^2/(8*D)))
     change ε * (8*D) ≤ _ at h
     nlinarith
+  have he₃ : ε ≤ k*t^2/16 := by nlinarith [mul_le_mul_of_nonneg_left hD2 hε.le]
   have hsq' := pow_le_pow_left₀ ht.le htn 2
   have h₃ := mul_le_mul_of_nonneg_right he₁ (sq_nonneg ‖a-b‖)
   have h₄ := mul_le_mul_of_nonneg_left hsq' (show 0 ≤ k/8 by positivity)
   have hp : 0 < k*‖a-b‖^2 := mul_pos hk (sq_pos_of_pos (ht.trans_le htn))
-  nlinarith only [hgap, he₂, h₃, h₄, hp]
+  nlinarith only [hgap, he₂, he₃, h₃, h₄, hp]
+
+/-- `quadratic_comparison` with an exact minimizer. -/
+theorem shell_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
+    ∃ ε > (0 : ℝ), ∀ (a b : (EuclideanSpace ℝ (Fin d))) (qa qb Aa Ab : ℝ),
+      ‖b‖ ≤ R → (k/2)*‖a-b‖^2 ≤ qa-qb →
+      |Aa-qa| ≤ ε*(1+‖a‖^2) → |Ab-qb| ≤ ε*(1+‖b‖^2) →
+      Aa ≤ Ab → ‖a-b‖ < t := by
+  obtain ⟨ε, hε, h⟩ := quadratic_comparison (d := d) hk hR ht
+  refine ⟨ε, hε, fun a b qa qb Aa Ab hb hg ha hb' hmin ↦ h a b qa qb Aa Ab hb hg ha hb' ?_⟩
+  have := mul_nonneg hk.le (sq_nonneg t)
+  linarith
+
+/-- `quadratic_comparison` with relative error `ε(‖a‖+‖a‖²)`. This allows the
+estimator to be only consistent at the outset, rather than root-n tight. -/
+theorem relative_quadratic_comparison {k R t : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (ht : 0 < t) :
+    ∃ ε > (0 : ℝ), ∀ (a b : (EuclideanSpace ℝ (Fin d))) (qa qb Aa Ab : ℝ),
+      ‖b‖ ≤ R → (k/2)*‖a-b‖^2 ≤ qa-qb →
+      |Aa-qa| ≤ ε*(‖a‖+‖a‖^2) → |Ab-qb| ≤ ε*(‖b‖+‖b‖^2) →
+      Aa ≤ Ab + ε + k*t^2/8 → ‖a-b‖ < t := by
+  obtain ⟨ε, hε, h⟩ := quadratic_comparison (d := d) hk hR ht
+  have hrel (x : ℝ) : ε/2*(x+x^2) ≤ ε*(1+x^2) := by
+    nlinarith [mul_nonneg hε.le (sq_nonneg (x - 1/2))]
+  refine ⟨ε/2, half_pos hε, fun a b qa qb Aa Ab hb hg ha hb' hmin ↦
+    h a b qa qb Aa Ab hb hg (ha.trans (hrel _)) (hb'.trans (hrel _)) ?_⟩
+  linarith
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
 /-- Exact relative expansion of the negative likelihood difference in
@@ -235,7 +262,8 @@ theorem C1LocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
         change sampleLogLikelihood sample ℓ n w θb ≤ sampleLogLikelihood sample ℓ n w (m.estimate n w) at hh
         dsimp [A]
         linarith
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp hbexp hAa)
+      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ hb.le hgap haexp hbexp
+        (by have := mul_nonneg hk.le (sq_nonneg t); linarith))
     calc
       _ ≤ P (((B ∪ C) ∪ D) ∪ F) := measure_mono hsub
       _ ≤ P (B ∪ C ∪ D) + P F := measure_union_le _ _

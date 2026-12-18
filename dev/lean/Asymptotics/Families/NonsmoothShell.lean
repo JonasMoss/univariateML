@@ -64,10 +64,10 @@ theorem shell_fields_of_residual_envelope_six
     change ((M6 r)^(1/6:ℝ))^6=_
     rw [← Real.rpow_natCast,← Real.rpow_mul (hM6non r)]
     norm_num
-  have hB6 := integrable_pow_of_six hB.norm 6 (by decide)
+  have hB6 := integrable_pow_of_memLp hB.norm 6 (by norm_num)
   have hM6le (r : ℝ) (hr : 0<r) (hrρ : r≤ρ) :
       M6 r ≤ ∫ x, |B x|^6 ∂ν := by
-    apply integral_mono (integrable_pow_of_six (hBrLp r hr hrρ) 6 (by decide))
+    apply integral_mono (integrable_pow_of_memLp (hBrLp r hr hrρ) 6 (by norm_num))
       (by simpa only [Real.norm_eq_abs] using hB6)
     intro x
     exact pow_le_pow_left₀ (hnon r x) (hbound r hr hrρ x) 6
@@ -137,8 +137,8 @@ theorem shell_fields_of_residual_envelope_six
       (continuous_const.inner (continuous_subtype_val.const_smul r))).div_const r
   · intro s t
     rw [hL]
-    have hi := integrable_pow_of_six ((hLp s).sub (hLp t)) 6 (by decide)
-    have hj := (integrable_pow_of_six (hBrLp r hr hrρ) 6 (by decide)).mul_const (dist s t^6)
+    have hi := integrable_pow_of_memLp ((hLp s).sub (hLp t)) 6 (by norm_num)
+    have hj := (integrable_pow_of_memLp (hBrLp r hr hrρ) 6 (by norm_num)).mul_const (dist s t^6)
     rw [← integral_mul_const]
     apply integral_mono hi hj
     intro x
