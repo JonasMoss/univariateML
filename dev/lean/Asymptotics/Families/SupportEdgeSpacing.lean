@@ -14,17 +14,25 @@ namespace Asymptotics.SupportEdgeSpacing
 
 variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {c α : ℝ}
 
-/-- A local density envelope bounds the mass of every interval above a
-positive cutoff and below the edge envelope radius. -/
+/-- On `[l,L]` with `0<l`, the power `x^(α-1)` is bounded by its value at
+one of the two ends: the left end when `α≤1`, the right end when `1≤α`. -/
+theorem rpow_le_max_ends {l x L : ℝ} (hl : 0<l) (hlx : l≤x) (hxL : x≤L) :
+    x^(α-1)≤max (l^(α-1)) (L^(α-1)) := by
+  rcases le_total α 1 with hα | hα
+  · exact (Real.rpow_le_rpow_of_nonpos hl hlx (by linarith)).trans (le_max_left _ _)
+  · exact (Real.rpow_le_rpow (hl.le.trans hlx) hxL (by linarith)).trans (le_max_right _ _)
+
+/-- A local density envelope bounds the mass of every interval inside
+`[l,L]`, above a positive cutoff and below the edge envelope radius. -/
 theorem interval_mass_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
-    (hp : Edge.EdgeDensity ν c α p) (hα : α≤1) :
-    ∃ D>0, ∀ l a b : ℝ, 0<l → l≤a → a≤b → b≤D →
-      ν (Ioc a b) ≤ ENNReal.ofReal (2*c*α*l^(α-1)*(b-a)) := by
+    (hp : Edge.EdgeDensity ν c α p) :
+    ∃ D>0, ∀ l a b L : ℝ, 0<l → l≤a → a≤b → b≤L → L≤D →
+      ν (Ioc a b) ≤ ENNReal.ofReal (2*c*α*max (l^(α-1)) (L^(α-1))*(b-a)) := by
   obtain ⟨D,hD,hm,hbound⟩ := Edge.density_envelope he hp
   refine ⟨D,hD,?_⟩
-  intro l a b hl hla hab hb
+  intro l a b L hl hla hab hb hLD
   have hsub : Ioc a b ⊆ Ioc (0:ℝ) D := fun x hx ↦
-    ⟨lt_of_lt_of_le hl (hla.trans hx.1.le),hx.2.trans hb⟩
+    ⟨lt_of_lt_of_le hl (hla.trans hx.1.le),hx.2.trans (hb.trans hLD)⟩
   have hmeas := hp.measurable
   have hmeas' : Measurable (fun x ↦ ENNReal.ofReal (p x)) := by fun_prop
   calc
@@ -33,16 +41,16 @@ theorem interval_mass_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
     _ = ∫⁻ x in Ioc a b, ENNReal.ofReal (p x) := by
       rw [hm,withDensity_apply _ measurableSet_Ioc,
         Measure.restrict_restrict measurableSet_Ioc,inter_eq_left.mpr hsub]
-    _ ≤ ∫⁻ _ : ℝ in Ioc a b, ENNReal.ofReal (2*c*α*l^(α-1)) := by
+    _ ≤ ∫⁻ _ : ℝ in Ioc a b, ENNReal.ofReal (2*c*α*max (l^(α-1)) (L^(α-1))) := by
       apply lintegral_mono_ae
       filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioc] with x hx
       apply ENNReal.ofReal_le_ofReal
       apply (hbound x (hsub hx)).trans
-      apply mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hl
-        (hla.trans hx.1.le) (by linarith)) (by positivity [he.coefficient_pos,he.exponent_pos])
+      apply mul_le_mul_of_nonneg_left (rpow_le_max_ends hl (hla.trans hx.1.le) (hx.2.trans hb))
+        (by positivity [he.coefficient_pos,he.exponent_pos,hl])
     _ = _ := by
       rw [lintegral_const,Measure.restrict_apply_univ,Real.volume_Ioc,
-        ← ENNReal.ofReal_mul (by positivity [he.coefficient_pos,he.exponent_pos])]
+        ← ENNReal.ofReal_mul (by positivity [he.coefficient_pos,he.exponent_pos,hl])]
 
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -50,12 +58,12 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 /-- Union bound over ordered pairs. Only strict gaps are covered; ties
 must separately be excluded by the continuous observation law. -/
 theorem pair_spacing_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
-    (hp : Edge.EdgeDensity ν c α p) (hα : α≤1) (s : IIDSample P ν) :
+    (hp : Edge.EdgeDensity ν c α p) (s : IIDSample P ν) :
     ∃ D>0, ∀ n : ℕ, ∀ l L ε : ℝ, 0<l → l≤L → L≤D → 0≤ε →
       P {w | ∃ i j : Fin n, l≤s.obs i w ∧ s.obs i w<s.obs j w ∧
         s.obs j w≤L ∧ s.obs j w-s.obs i w≤ε} ≤
-      (n:ℝ≥0∞)^2*ν (Iic L)*ENNReal.ofReal (2*c*α*l^(α-1)*ε) := by
-  obtain ⟨D,hD,hI⟩ := interval_mass_bound he hp hα
+      (n:ℝ≥0∞)^2*ν (Iic L)*ENNReal.ofReal (2*c*α*max (l^(α-1)) (L^(α-1))*ε) := by
+  obtain ⟨D,hD,hI⟩ := interval_mass_bound he hp
   refine ⟨D,hD,?_⟩
   intro n l L ε hl hlL hLD hε
   let B : Set (ℝ×ℝ) := {z | l≤z.1 ∧ z.1<z.2 ∧ z.2≤L ∧ z.2-z.1≤ε}
@@ -65,7 +73,7 @@ theorem pair_spacing_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
       ((measurableSet_lt measurable_fst measurable_snd).inter
       ((measurableSet_le measurable_snd measurable_const).inter
         (measurableSet_le (measurable_snd.sub measurable_fst) measurable_const)))
-  let K := ENNReal.ofReal (2*c*α*l^(α-1)*ε)
+  let K := ENNReal.ofReal (2*c*α*max (l^(α-1)) (L^(α-1))*ε)
   have hmass : (ν.prod ν) B≤ν (Iic L)*K := by
     rw [Measure.prod_apply hB]
     calc
@@ -80,10 +88,10 @@ theorem pair_spacing_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
               change l≤x ∧ x<y ∧ y≤L ∧ y-x≤ε at hy
               exact ⟨hy.2.1,le_min hy.2.2.1 (by linarith [hy.2.2.2])⟩
             apply (measure_mono hsub).trans
-            apply (hI l x (min L (x+ε)) hl hxl
-              (le_min hx (by linarith)) ((min_le_left _ _).trans hLD)).trans
+            apply (hI l x (min L (x+ε)) L hl hxl
+              (le_min hx (by linarith)) (min_le_left _ _) hLD).trans
             apply ENNReal.ofReal_le_ofReal
-            apply mul_le_mul_of_nonneg_left _ (by positivity [he.coefficient_pos,he.exponent_pos])
+            apply mul_le_mul_of_nonneg_left _ (by positivity [he.coefficient_pos,he.exponent_pos,hl])
             linarith [min_le_right L (x+ε)]
           · have hz : Prod.mk x ⁻¹' B=∅ := by
               ext y
@@ -132,14 +140,14 @@ theorem pair_spacing_bound (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
 scaled gap. The constant is finite once the window is bounded away from
 zero. -/
 theorem scaled_pair_spacing (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
-    (hp : Edge.EdgeDensity ν c α p) (hα : α≤1) (s : IIDSample P ν)
+    (hp : Edge.EdgeDensity ν c α p) (s : IIDSample P ν)
     {l L ε : ℝ} (hl : 0<l) (hlL : l≤L) (hε : 0≤ε) :
     ∀ᶠ n : ℕ in atTop,
       P.real {w | ∃ i j : Fin n, l≤Edge.scale c α n*s.obs i w ∧
         s.obs i w<s.obs j w ∧ Edge.scale c α n*s.obs j w≤L ∧
         Edge.scale c α n*(s.obs j w-s.obs i w)≤ε} ≤
-      2*α*l^(α-1)*ε*((n:ℝ)*ν.real (Iic (L/Edge.scale c α n))) := by
-  obtain ⟨D,hD,hB⟩ := pair_spacing_bound he hp hα s
+      2*α*max (l^(α-1)) (L^(α-1))*ε*((n:ℝ)*ν.real (Iic (L/Edge.scale c α n))) := by
+  obtain ⟨D,hD,hB⟩ := pair_spacing_bound he hp s
   let r := Edge.scale c α
   filter_upwards [eventually_gt_atTop (0:ℕ),(Edge.scale_tendsto he).eventually
     (eventually_ge_atTop (L/D))] with n hn hrD
@@ -158,13 +166,14 @@ theorem scaled_pair_spacing (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
     exact ⟨i,j,(div_le_iff₀ hr).mpr (by linarith),h2,
       (le_div_iff₀ hr).mpr (by linarith),(le_div_iff₀ hr).mpr (by linarith)⟩
   have hfin : (n:ℝ≥0∞)^2*ν (Iic (L/r n))*ENNReal.ofReal
-      (2*c*α*(l/r n)^(α-1)*(ε/r n))≠⊤ := by
+      (2*c*α*max ((l/r n)^(α-1)) ((L/r n)^(α-1))*(ε/r n))≠⊤ := by
     exact ENNReal.mul_ne_top (ENNReal.mul_ne_top (by simp) (measure_ne_top _ _))
       ENNReal.ofReal_ne_top
   apply (ENNReal.toReal_mono hfin ((measure_mono hsub).trans h)).trans_eq
   rw [ENNReal.toReal_mul,ENNReal.toReal_mul,ENNReal.toReal_pow,ENNReal.toReal_natCast,
-    ENNReal.toReal_ofReal (by positivity [he.coefficient_pos,he.exponent_pos]),
-    ← measureReal_def,Real.div_rpow hl.le hr.le]
+    ENNReal.toReal_ofReal (by positivity [he.coefficient_pos,he.exponent_pos,hl,hr]),
+    ← measureReal_def,Real.div_rpow hl.le hr.le,Real.div_rpow (hl.le.trans hlL) hr.le,
+    max_div_div_right (Real.rpow_nonneg hr.le _)]
   have hR : (r n)^α=c*(n:ℝ) := by
     unfold r Edge.scale
     exact Real.rpow_inv_rpow (mul_nonneg he.coefficient_pos.le (Nat.cast_nonneg n)) he.exponent_pos.ne'
@@ -172,7 +181,8 @@ theorem scaled_pair_spacing (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
     rw [← Real.rpow_add_one hr.ne',sub_add_cancel]
   have hn' : (0:ℝ)<n := Nat.cast_pos.mpr hn
   calc
-    _ = (n:ℝ)^2*(ν.real (Iic (L/r n)))*(2*c*α*l^(α-1)*ε/((r n)^(α-1)*r n)) := by ring
+    _ = (n:ℝ)^2*(ν.real (Iic (L/r n)))*
+        (2*c*α*max (l^(α-1)) (L^(α-1))*ε/((r n)^(α-1)*r n)) := by ring
     _ = _ := by rw [hR',hR]; field_simp [he.coefficient_pos.ne',hn'.ne']; unfold r; ring
 
 
@@ -210,7 +220,7 @@ theorem small_minimum_bound (he : Edge.EdgeLaw ν c α) (s : IIDSample P ν)
 a fixed fraction of their original gap after plugging in the sample
 minimum. This is stronger than a polynomial absolute spacing bound. -/
 theorem relative_clearance (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
-    (hp : Edge.EdgeDensity ν c α p) (hα : α≤1) (s : IIDSample P ν)
+    (hp : Edge.EdgeDensity ν c α p) (s : IIDSample P ν)
     (hties : ∀ᵐ w ∂P,Function.Injective (fun i ↦ s.obs i w))
     (η : ℝ) (hη : 0<η) :
     ∃ W≥2, ∀ᶠ n : ℕ in atTop,
@@ -246,10 +256,10 @@ theorem relative_clearance (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
     have hh := Real.rpow_le_rpow hl0.le (min_le_right L ((η/6)^α⁻¹)) he.exponent_pos.le
     rw [Real.rpow_inv_rpow (by positivity : 0≤η/6) he.exponent_pos.ne'] at hh
     linarith
-  let ε := (η/6)/(2*α*l^(α-1)*(L^α+1))
+  let ε := (η/6)/(2*α*max (l^(α-1)) (L^(α-1))*(L^α+1))
   have hε : 0<ε := by dsimp [ε]; positivity [he.exponent_pos,hl,hL]
-  have hC : 0<2*α*l^(α-1) := by positivity [he.exponent_pos,hl]
-  have hεC : 2*α*l^(α-1)*ε*(L^α+1)=η/6 := by
+  have hC : 0<2*α*max (l^(α-1)) (L^(α-1)) := by positivity [he.exponent_pos,hl]
+  have hεC : 2*α*max (l^(α-1)) (L^(α-1))*ε*(L^α+1)=η/6 := by
     unfold ε
     field_simp [hC.ne',he.exponent_pos.ne',show L^α+1≠0 by positivity [hL]]
   refine ⟨max 2 (L/ε),le_max_left _ _,?_⟩
@@ -257,7 +267,7 @@ theorem relative_clearance (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
   have hlarge := (Edge.scaled_tail he L hL).eventually
     (Iio_mem_nhds (show L^α<L^α+1 by linarith))
   filter_upwards [small_minimum_bound he s hl,hsmall,hlarge,hTail',
-    scaled_pair_spacing he hp hα s hl hlL hε.le,eventually_gt_atTop (0:ℕ)] with n hmin hsm hlg hmax hpair hn
+    scaled_pair_spacing he hp s hl hlL hε.le,eventually_gt_atTop (0:ℕ)] with n hmin hsm hlg hmax hpair hn
   have hr := Edge.scale_pos he hn
   let A := {w | r n*Threshold.sampleMin s n w≤l}
   let B := {w | M+1<r n*Threshold.sampleMin s n w}

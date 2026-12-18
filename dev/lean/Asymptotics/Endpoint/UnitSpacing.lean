@@ -116,7 +116,7 @@ theorem residual_small [NullSingletonClass ν] (he : Edge.EdgeLaw ν c 1)
   obtain ⟨b, hb, hb'⟩ := exists_between hhalf
   have hfin := hb'.trans_le le_top
   have hb0 := ENNReal.toReal_pos hb.ne' hfin.ne
-  obtain ⟨W, hW, hrel⟩ := SupportEdgeSpacing.relative_clearance he hp le_rfl s
+  obtain ⟨W, hW, hrel⟩ := SupportEdgeSpacing.relative_clearance he hp s
     (Threshold.ae_injective_obs s) b.toReal hb0
   have hw : 0 < W := by linarith
   have htail := (tendstoInMeasure_iff_norm.mp (inverse_sum_small he hp s)

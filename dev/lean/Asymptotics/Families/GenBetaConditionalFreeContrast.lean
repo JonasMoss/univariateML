@@ -204,7 +204,7 @@ theorem uniform_difference {p : V} (hp : p∈positiveDomain) (ha : p 2≤1)
     (SupportExtremePlugIn.minimum_rootN_negligible he.1 (by linarith) s) δ hδ
   have hLog := tendstoInMeasure_iff_norm.mp
     (SupportConditionalLog.deleted_min_log_negligible_unbounded he.1 (by linarith) s) δ hδ
-  have hShift := SupportConditionalLog.deleted_change_negligible he.1 he.2 ha s (no_ties hp s) δ hδ
+  have hShift := SupportConditionalLog.deleted_change_negligible he.1 he.2 (by linarith) s (no_ties hp s) δ hδ
   have H := (hMin.add hLog).add hShift
   simp only [add_zero] at H
   have hs : Tendsto (fun n : ℕ ↦ sqrt (n:ℝ)) atTop atTop :=

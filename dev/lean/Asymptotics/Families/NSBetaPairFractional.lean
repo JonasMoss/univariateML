@@ -3,7 +3,7 @@ module
 public import Asymptotics.Edge.PairScore
 public import Asymptotics.Families.NSBetaFractionalJoint
 public import Asymptotics.Families.NSBetaTwoCriticalJoint
-public import Asymptotics.Families.NSBetaConditionalTwoBelowTwoStatistics
+public import Asymptotics.Families.NSBetaConditionalTwoStatistics
 public import Asymptotics.Families.NSBetaAffine
 
 set_option linter.style.header false
@@ -32,7 +32,7 @@ namespace Asymptotics.NSBetaPairFractional
 
 open Edge.PairScore NSBetaMixedContrast NSBetaFractionalClearance
 open NSBetaFractionalJoint
-open NSBetaConditionalTwoBelowTwoStatistics (reflect reflect_obs)
+open NSBetaConditionalTwoStatistics (reflect reflect_obs)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {a b : ℝ}

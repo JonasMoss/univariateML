@@ -107,7 +107,7 @@ theorem neg_zero_limit {X : ℕ→Ω→ℝ} (hX : TendstoInMeasure P X atTop (fu
   rw [tendstoInMeasure_iff_norm] at hX ⊢
   simpa only [sub_zero,norm_neg] using hX
 
-theorem leftShift_negligible {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a≤1)
+theorem leftShift_negligible {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a<2)
     (s : IIDSample P (betaMeasure a b)) :
     TendstoInMeasure P (fun (n : ℕ) w ↦ (sqrt (n:ℝ))⁻¹*
       ((∑ i : Fin n,log (s.obs i w-Threshold.sampleMin s n w))-
@@ -167,7 +167,7 @@ theorem left_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a≤1)
     rw [sub_zero,Real.norm_eq_abs,abs_mul,abs_of_nonneg hc] at hw
     rw [sub_zero,Real.norm_eq_abs,abs_mul,abs_of_nonneg hs.le]
     exact hw.trans (mul_le_mul_of_nonneg_right hc' (abs_nonneg _))
-  have H := add_zero_limit (add_zero_limit (leftShift_negligible ha hb ha1 s)
+  have H := add_zero_limit (add_zero_limit (leftShift_negligible ha hb (by linarith) s)
     (neg_zero_limit hmin)) (neg_zero_limit hwidth')
   apply H.congr (fun n ↦ ae_of_all _ fun w ↦ ?_) EventuallyEq.rfl
   unfold leftSum

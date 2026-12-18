@@ -53,7 +53,7 @@ theorem clipped_continuous {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 
 
 /-- Measurable actual conditional local maximum in every held/free
 shape slice, with the same inverse information as at fixed endpoints. -/
-theorem exists_joint_conditional_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<1) (hb1 : p 1<1)
+theorem exists_joint_conditional_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<2) (hb1 : p 1<2)
     (e : Fin k ↪ Fin 2) (s : IIDSample P (betaMeasure (p 0) (p 1))) :
     ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
       TendstoInDistribution m atTop id (fun _ ↦ P)
@@ -238,8 +238,8 @@ theorem physical_contrast {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2
 
 /-- Conditional shape MLE after plugging in both sample extremes and
 deleting both of them. The positive held/free shape slice is maximized
-globally; the two deleted-edge exponents are strictly subunit. -/
-theorem physical_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<1) (hb1 : p 1<1)
+globally; the two deleted-edge exponents are below two. -/
+theorem physical_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<2) (hb1 : p 1<2)
     (e : Fin k ↪ Fin 2) (s : IIDSample P (betaMeasure (p 0) (p 1))) :
     ∃ m : ℕ→Ω→F, (∀ n,AEMeasurable (m n) P) ∧
       TendstoInDistribution m atTop id (fun _ ↦ P)

@@ -94,7 +94,7 @@ theorem joint_on_positive_branch_small {p : V} (hp : p∈GB2.domain) (ha : p 0*p
   obtain ⟨C,hC0,hΔ⟩ := scaled_delta_bound hp ha e N hN
   have hShift := SupportConditionalLog.deleted_change_negligible
     (ParetoClanFractionalScore.edge_law hp) (ParetoClanFractionalScore.edge_density hp)
-    (show ParetoClanFractionalScore.exponent p≤1 from ha.le) s (no_ties s)
+    (show ParetoClanFractionalScore.exponent p<2 from ha.le.trans_lt one_lt_two) s (no_ties s)
     (ε/C) (div_pos hε hC0)
   have hU := upper_profile_negligible hp ha e s hN hε
   have hL := lower_trial_negligible hp ha e s hN hε

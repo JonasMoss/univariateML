@@ -45,15 +45,15 @@ theorem contrast_difference {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin
   simp only [add_zero,log_one,mul_zero,sub_zero]
   ring
 
-theorem uniform_difference {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<1) (hb1 : p 1<1)
+theorem uniform_difference {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<2) (hb1 : p 1<2)
     (e : Fin k ↪ Fin 2) (s : IIDSample P (betaMeasure (p 0) (p 1)))
     (M ε : ℝ) (hM : 0<M) (hε : 0<ε) :
     Tendsto (fun n ↦ P {w | ∃ v : F,‖v‖≤M ∧
       ε≤|jointContrast p ha hb e s n w v-
         (contrast (fun i : Fin n ↦ s.obs i w) (nuisance p e n v 0) (nuisance p e n v 1) 0 0-
            contrast (fun i : Fin n ↦ s.obs i w) (p 0) (p 1) 0 0)|}) atTop (𝓝 0) := by
-  have hL := tendstoInMeasure_iff_norm.mp (left_error ha hb ha1.le (by linarith) s) (ε/(4*M)) (by positivity)
-  have hR := tendstoInMeasure_iff_norm.mp (right_error ha hb (by linarith) hb1.le s) (ε/(4*M)) (by positivity)
+  have hL := tendstoInMeasure_iff_norm.mp (left_error ha hb ha1 (by linarith) s) (ε/(4*M)) (by positivity)
+  have hR := tendstoInMeasure_iff_norm.mp (right_error ha hb (by linarith) hb1 s) (ε/(4*M)) (by positivity)
   have H := hL.add hR
   rw [zero_add] at H
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds H (Eventually.of_forall fun _ ↦ bot_le) ?_
@@ -95,7 +95,7 @@ theorem uniform_difference {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<1) (hb1 
   have hPP : 2*|partition q-partition p|<ε/2 := by linarith [hp v hv]
   linarith [herr.trans hsum,hterm 0 d0 h0,hterm 1 d1 h1,hPP]
 
-theorem uniform_quadratic {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<1) (hb1 : p 1<1)
+theorem uniform_quadratic {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 0<2) (hb1 : p 1<2)
     (e : Fin k ↪ Fin 2) (s : IIDSample P (betaMeasure (p 0) (p 1)))
     (M ε : ℝ) (hM : 0<M) (hε : 0<ε) :
     Tendsto (fun n ↦ P {w | ∃ v : F,‖v‖≤M ∧

@@ -194,7 +194,7 @@ theorem uniform_difference {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1<1)
   have ha' : ParetoClanFractionalScore.exponent p<1 := ha
   have hLog := tendstoInMeasure_iff_norm.mp
     (SupportConditionalLog.deleted_min_log_negligible_unbounded he (by linarith) s) δ hδ
-  have hShift := SupportConditionalLog.deleted_change_negligible he hd ha'.le s (no_ties s) δ hδ
+  have hShift := SupportConditionalLog.deleted_change_negligible he hd (by linarith) s (no_ties s) δ hδ
   have hT := hLog.add hShift
   rw [zero_add] at hT
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hT

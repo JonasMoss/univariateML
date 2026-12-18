@@ -112,8 +112,8 @@ theorem width_term_negligible {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha2 : a<2) (hb2
   exact hw.trans (mul_le_mul_of_nonneg_right hc' (abs_nonneg _))
 
 /-- The shifted left log statistic is asymptotically unchanged if its
-edge is subunit and the opposite extreme is negligible at root-n scale. -/
-theorem left_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a≤1) (hb2 : b<2)
+edge exponent is below two and the opposite extreme is negligible at root-n scale. -/
+theorem left_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a<2) (hb2 : b<2)
     (s : IIDSample P (betaMeasure a b)) :
     TendstoInMeasure P (fun (n : ℕ) w ↦ (sqrt (n:ℝ))⁻¹*
       (leftSum ha hb s n w-∑ i : Fin n,log (s.obs i w))) atTop (fun _ ↦ 0) := by
@@ -127,7 +127,7 @@ theorem left_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha1 : a≤1) (hb2 : b<2)
   unfold leftSum
   ring
 
-theorem right_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha2 : a<2) (hb1 : b≤1)
+theorem right_error {a b : ℝ} (ha : 0<a) (hb : 0<b) (ha2 : a<2) (hb1 : b<2)
     (s : IIDSample P (betaMeasure a b)) :
     TendstoInMeasure P (fun (n : ℕ) w ↦ (sqrt (n:ℝ))⁻¹*
       (rightSum ha hb s n w-∑ i : Fin n,log (1-s.obs i w))) atTop (fun _ ↦ 0) := by

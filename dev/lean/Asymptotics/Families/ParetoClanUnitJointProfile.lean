@@ -105,7 +105,7 @@ theorem upper_profile_negligible {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=1)
   have hD := scaled_near hp e (r:=r/2) (by positivity) M 1 zero_lt_one
   have hT := SupportConditionalLog.deleted_change_negligible
     (ParetoClanFractionalScore.edge_law hp) (ParetoClanFractionalScore.edge_density hp)
-    (show ParetoClanFractionalScore.exponent p≤1 from ha.le) s (no_ties s)
+    (show ParetoClanFractionalScore.exponent p<2 from ha.le.trans_lt one_lt_two) s (no_ties s)
     (ε/C) (div_pos hε hC)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hT
     (Eventually.of_forall fun _ ↦ bot_le)
@@ -209,7 +209,7 @@ theorem lower_trial_negligible {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1=1)
         _ = η := ENNReal.ofReal_toReal h
   obtain ⟨W,hW,hclear⟩ := SupportEdgeSpacing.relative_clearance
     (ParetoClanFractionalScore.edge_law hp) (ParetoClanFractionalScore.edge_density hp)
-    (show ParetoClanFractionalScore.exponent p≤1 from ha.le) s (no_ties s) η' hη'
+    s (no_ties s) η' hη'
   have hW0 : 0<W := by linarith
   filter_upwards [hB,hD,hNear,hclear,hLog.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr hη')),
     hN.eventually (Iio_mem_nhds (show 0<ρ/2 by positivity)),

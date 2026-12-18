@@ -177,7 +177,7 @@ theorem retained_score_linearization {p : V} (hp : p∈GB2.domain) (ha : p 0*p 1
   have hReg := regular_score_linearization hp e s hM (show 0<ε/2 by positivity)
   have hShift := SupportConditionalLog.deleted_change_negligible
     (ParetoClanFractionalScore.edge_law hp) (ParetoClanFractionalScore.edge_density hp)
-    (show ParetoClanFractionalScore.exponent p≤1 from ha.le) s (no_ties s) δ hδ
+    (show ParetoClanFractionalScore.exponent p<2 from ha.le.trans_lt one_lt_two) s (no_ties s) δ hδ
   have hLog := tendstoInMeasure_iff_norm.mp
     (SupportConditionalLog.deleted_min_log_negligible_unbounded
       (ParetoClanFractionalScore.edge_law hp) (by simp [ParetoClanFractionalScore.exponent,ha]) s) δ hδ

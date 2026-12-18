@@ -18,21 +18,22 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 /-- The singular moving-edge log statistic is unchanged at root-n scale
 after deleting the minimum and shifting the remaining gaps. This covers
-all positive exponents at most one; the inverse first moment may be
+all positive exponents below two; the inverse first moment may be
 infinite. -/
 theorem deleted_change_negligible (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
-    (hp : Edge.EdgeDensity ν c α p) (hα : α≤1) (s : IIDSample P ν)
+    (hp : Edge.EdgeDensity ν c α p) (hα : α<2) (s : IIDSample P ν)
     (hties : ∀ᵐ w ∂P,Function.Injective (fun i ↦ s.obs i w))
     (ε : ℝ) (hε : 0<ε) :
     Tendsto (fun n ↦ P {w | ∃ j : Fin n,s.obs j w=Threshold.sampleMin s n w ∧
       ε≤|(sqrt (n:ℝ))⁻¹*(∑ i ∈ Finset.univ.erase j,
         (log (s.obs i w-Threshold.sampleMin s n w)-log (s.obs i w)))|})
       atTop (𝓝 0) := by
-  let q := 3*α/4
-  have hq : α/2<q := by dsimp [q]; linarith [he.exponent_pos]
-  have hqα : q<α := by dsimp [q]; linarith [he.exponent_pos]
-  have hq0 : 0<q := by dsimp [q]; positivity [he.exponent_pos]
-  have hq1 : q≤1 := by dsimp [q]; linarith
+  have hmin : α/2<min α 1 := lt_min (by linarith [he.exponent_pos]) (by linarith)
+  let q := (α/2+min α 1)/2
+  have hq : α/2<q := by dsimp [q]; linarith
+  have hqα : q<α := by dsimp [q]; linarith [min_le_left α 1,he.exponent_pos]
+  have hq0 : 0<q := by dsimp [q]; linarith [he.exponent_pos]
+  have hq1 : q≤1 := by dsimp [q]; linarith [min_le_right α 1]
   have H := SupportConditionalFar.far_component_negligible he hp hq hqα s
   rw [tendsto_order]
   refine ⟨fun η hη ↦ Eventually.of_forall fun _ ↦ hη.trans_le bot_le,?_⟩
@@ -45,7 +46,7 @@ theorem deleted_change_negligible (he : Edge.EdgeLaw ν c α) {p : ℝ→ℝ}
       calc
         _ < ENNReal.ofReal η.toReal := (ENNReal.ofReal_lt_ofReal_iff (ENNReal.toReal_pos hη.ne' h)).mpr (by linarith [ENNReal.toReal_pos hη.ne' h])
         _ = η := ENNReal.ofReal_toReal h
-  obtain ⟨W,hW,hclear⟩ := SupportEdgeSpacing.relative_clearance he hp hα s hties η' hη'
+  obtain ⟨W,hW,hclear⟩ := SupportEdgeSpacing.relative_clearance he hp s hties η' hη'
   have hW0 : 0<W := by linarith
   have hprob := (tendstoInMeasure_iff_norm.mp H (ε/W) (div_pos hε hW0)).eventually
     (Iio_mem_nhds (ENNReal.ofReal_pos.mpr hη'))

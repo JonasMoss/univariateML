@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.NSBetaConditionalJoint
-public import Asymptotics.Families.NSBetaConditionalTwoBelowTwoFit
+public import Asymptotics.Families.NSBetaConditionalTwoFit
 public import Asymptotics.Families.NSBetaTwoEdgeInteraction
 
 set_option linter.style.header false

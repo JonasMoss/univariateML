@@ -25,7 +25,7 @@ edge scale. Neither a free shape nor a different edge regime is included.
 open Set Filter Topology MeasureTheory ProbabilityTheory Real
 namespace Asymptotics.NSBetaPairFractional
 open NSBetaFractionalClearance Endpoint
-open NSBetaConditionalTwoBelowTwoStatistics (reflect reflect_obs)
+open NSBetaConditionalTwoStatistics (reflect reflect_obs)
 
 theorem measurable_winner {n : ℕ} (hn : 0 < n) (a b R S : ℝ) :
     ∃ f : (Fin n → ℝ) → ℝ × ℝ, Measurable f ∧
