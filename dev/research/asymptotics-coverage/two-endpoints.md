@@ -573,6 +573,50 @@ Every observation lies strictly inside the support when the fitted shape
 falls below one on this event. These facts identify the zero clearances
 on the uniform branch before any calculation of its selection probability.
 
+### Fixed-support expansion at uniform truth
+
+Hold the true support $[\mu_0-b_0,\mu_0+b_0]$ fixed. Moving to shape
+$s=1-\tau$ then requires scale $b_0s$. Put $v=\sqrt n\,\tau$.
+[Alias.physical_expansion](../../lean/Asymptotics/Families/TukeyAliasPhysical.lean)
+proves that for each $\varepsilon>0$ there is a deterministic
+$\delta\in(0,1/2]$ such that almost surely, for all sufficiently large
+$n$ and **every** $0\le\tau\le\delta$,
+$$
+ L_n(\mu_0,b_0s,s)-L_n(\mu_0,b_0,1)
+ =v Z_n-\tfrac12 I v^2+R_n(s),\qquad |R_n(s)|\le\varepsilon v^2 .
+$$
+The reference log likelihood is $-n\log(2b_0)$. The bound works for
+data-dependent shapes before their rate is known. Even for $v$ arbitrarily
+close to zero the error cannot mask a strictly negative linear term.
+[Alias.expansion_probability](../../lean/Asymptotics/Families/TukeyAliasExpansion.lean)
+gives vanishing probability of any violation in unit coordinates. A
+[general lemma](../../lean/Asymptotics/Local/UniformEvent.lean) reduces
+the event for a continuous random function to a countable dense set.
+
+Here is how the proof handles observations near the endpoints. Let $g_s(u)$
+be the log density ratio at $Y=2u$ and $t$ the trial quantile rank.
+The equation $2u=1+t^s-(1-t)^s$ yields $st\le u\le t^s$ and the
+reflected inequalities. With $W(u)=1-\log u-\log(1-u)$,
+[Alias.gain_bounds](../../lean/Asymptotics/Families/TukeyAliasEnvelope.lean)
+and [Alias.gain_exact](../../lean/Asymptotics/Families/TukeyAliasCoefficient.lean)
+give, throughout $1/2\le s\le1$ and $0<u<1$,
+$$
+ |g_s(u)|\le 2\tau W(u),\qquad
+ g_s(u)=\tau S(u)+\tau^2 C_s(u),\qquad |C_s(u)|\le 8W(u)^2 .
+$$
+The second divided difference $C_s(u)$ extends continuously to $s=1$.
+To identify its mean, use the normalized density ratio. For $s<1$,
+$$
+ \frac{e^{g_s(u)}-1-\tau S(u)}{\tau^2}
+ \longrightarrow C_1(u)+S(u)^2/2 .
+$$
+The left side has mean zero and absolute value at most $16W(u)^2$.
+Dominated convergence gives [Alias.coeff_mean](../../lean/Asymptotics/Families/TukeyAliasMean.lean),
+$E C_1=-I/2$. A uniform strong law for $C_s$ on the whole strip and
+continuity of its mean at one give the displayed remainder bound.
+This proves the relative error needed from [(5)](../evaluations/2026-12-13-tukey-branch.md)
+without a separate estimate of the cubic term.
+
 ### What transfers to a fit
 
 Write $v=\sqrt n(1-\hat\lambda)$ and $d=2(L_{\max}-L_H)$, where $L_H$
@@ -634,9 +678,10 @@ below by a constant times $n^{-5/4}$ near the true radius. The width
 cost is $O(n^{-1/4})$ and the reverse bound is $O_P(n^{-1/16})$.
 This choice of trial needs no count of observations in a shrinking layer.
 
-**Remaining Lean work.** Combine the fixed-support shape Taylor
-expansion, width cost and spatial comparisons to verify the profile
-bounds. Control the sum of scores after removing the binding contacts
+**Remaining Lean work.** Compare each fit with the best uniform interval.
+Combine the proved fixed-support expansion and spatial bounds with the
+change in log width to verify the two profile inequalities. Control the
+sum of scores after removing the binding contacts
 to prove the derivative condition. Eventual uniqueness in probability
 is a separate conclusion of the written proof. Both rows remain written.
 
@@ -650,6 +695,12 @@ use the extended domain.
 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Confine.LocalDensity \
   Asymptotics.Families.TukeyAliasGlobal \
+  Asymptotics.Families.TukeyAliasCoefficient \
+  Asymptotics.Families.TukeyAliasEnvelope \
+  Asymptotics.Families.TukeyAliasExpansion \
+  Asymptotics.Families.TukeyAliasMean \
+  Asymptotics.Families.TukeyAliasPhysical \
+  Asymptotics.Local.UniformEvent \
   Asymptotics.Families.TukeyBoundedCap \
   Asymptotics.Families.TukeyCriticalLaw \
   Asymptotics.Families.TukeyExactLimit \

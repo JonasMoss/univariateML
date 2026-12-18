@@ -51,6 +51,10 @@ extremes from the [inward score](Families/TukeyAliasScore.lean).
 [TukeyAliasGlobal](Families/TukeyAliasGlobal.lean) gives attainment and
 localization on the principal branch from either generating shape.
 It proves the support contact rule simultaneously for all global fits.
+[TukeyAliasExpansion](Families/TukeyAliasExpansion.lean) bounds the
+quadratic remainder uniformly over inward shapes, almost surely for
+large samples and with probability tending to one. [TukeyAliasPhysical](Families/TukeyAliasPhysical.lean)
+applies the expansion to the extended log likelihood at fixed endpoints.
 [TukeyAliasProfile](Families/TukeyAliasProfile.lean) gives exact selection
 under two likelihood comparisons. [TukeyAliasSpatial](Families/TukeyAliasSpatial.lean)
 bounds the spatial contribution and [TukeyAliasClearance](Families/TukeyAliasClearance.lean)

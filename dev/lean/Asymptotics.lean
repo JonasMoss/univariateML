@@ -74,6 +74,7 @@ public import Asymptotics.Local.ScoreGain
 public import Asymptotics.Local.ScoreLimit
 public import Asymptotics.Local.ScoreMonotone
 public import Asymptotics.Local.Uniform
+public import Asymptotics.Local.UniformEvent
 public import Asymptotics.Reparam.Concave
 public import Asymptotics.Reparam.Delta
 public import Asymptotics.Wald.Consistency
@@ -1874,6 +1875,11 @@ public import Asymptotics.Families.HyperRationalMesh
 public import Asymptotics.Families.NIGNormalChartInverse
 public import Asymptotics.Families.PoissonCornerCellConsistency
 public import Asymptotics.Families.TukeyUniformShapeScore
+public import Asymptotics.Families.TukeyAliasCoefficient
+public import Asymptotics.Families.TukeyAliasEnvelope
+public import Asymptotics.Families.TukeyAliasExpansion
+public import Asymptotics.Families.TukeyAliasMean
+public import Asymptotics.Families.TukeyAliasPhysical
 public import Asymptotics.Families.TukeyAliasGlobal
 public import Asymptotics.Families.TukeyAliasClearance
 public import Asymptotics.Families.TukeyAliasProfile

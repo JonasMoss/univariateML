@@ -299,7 +299,8 @@ previously open critical and fractional cases. At uniform truth the
 establishes the two remaining exact selection laws. The
 [Lean reduction](two-endpoints.md#tukey-uniform-aliases) proves the
 joint score and gap limit. [Global localization](two-endpoints.md#global-localization-at-uniform-truth)
-covers both generating shapes and all maximizers. The selection and
+covers both generating shapes and all maximizers. The [shape expansion](two-endpoints.md#fixed-support-expansion-at-uniform-truth)
+holds uniformly at fixed endpoints. The selection and
 finer clearance laws remain conditional on likelihood and score bounds. Holding the original
 scale of a shape-two uniform while estimating shape excludes the true
 law from the fitted branch, as detailed in the guide.

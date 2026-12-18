@@ -261,8 +261,9 @@ and the spatial likelihood estimates are proved. [Global attainment and
 localization](../lean/Asymptotics/Families/TukeyAliasGlobal.lean) now
 cover shape one, including exact support contacts on the uniform branch.
 The [transfer](../lean/Asymptotics/Families/TukeyAliasTransfer.lean)
-is conditional. Next prove the fixed-support expansion and combine it
-with the spatial and width bounds to verify the two comparisons.
+is conditional. The [fixed-support expansion](../research/asymptotics-coverage/two-endpoints.md#fixed-support-expansion-at-uniform-truth)
+now covers every nearby inward shape. Next combine it with the spatial
+bounds and log width cost to verify the two profile comparisons.
 This would give exact selection for both fits. Then control the
 nonbinding scores for the finer clearance limit. Track uniqueness
 separately from the law of a selected maximizer.

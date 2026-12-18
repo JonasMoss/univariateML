@@ -1,7 +1,8 @@
 # Tukey lambda on the fitted branch at bounded truths
 
 Written proof, 13 December 2026. The [Lean results](../asymptotics-coverage/two-endpoints.md#tukey-uniform-aliases)
-include the first line of (1), spatial likelihood bounds and a
+include the first line of (1), the fixed-support quadratic expansion,
+spatial likelihood bounds and a
 conditional transfer for the remaining coordinates. The [global proof in Lean](../asymptotics-coverage/two-endpoints.md#global-localization-at-uniform-truth)
 gives attainment with probability tending to one, simultaneous
 localization in probability and the uniform contact rule. The stronger
@@ -250,6 +251,13 @@ $$
  \sum_i g_\tau(U_i)=
  \tau\sqrt n\,Z_n-\tfrac n2\tau^2(I+o_p(1))+O_p(n\tau^3). \tag{5}
 $$
+For the comparisons below it suffices that the remainder after the
+quadratic term is bounded by $\varepsilon n\tau^2$ uniformly in a
+small deterministic neighborhood, eventually almost surely for each
+$\varepsilon>0$. The [Lean proof](../asymptotics-coverage/two-endpoints.md#fixed-support-expansion-at-uniform-truth)
+obtains this directly by a uniform strong law for second divided differences.
+It leaves the explicit cubic rate in (5) to the written argument.
+
 The first line of (1) follows by the CLT jointly with the two rare
 tail counts. For fixed $a,b>0$ the event $nm_L>a,nm_R>b$ deletes
 intervals of total uniform mass $(a+b)/(2n)$. In the one-observation
