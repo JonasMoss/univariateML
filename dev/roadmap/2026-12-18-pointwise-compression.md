@@ -111,8 +111,9 @@ explains the largest source of duplication. Each held, moving or free
 regime re-runs its whole pipeline because the experiment is never stated
 once before restriction. Examples, *checked by diff*:
 
-* `ParetoScaleUnique` and `ParetoShapeUnique` share about 83% of their lines.
-* `ParetoScaleTransfer` and `ParetoShapeTransfer` also share about 83%.
+* `ParetoScaleUnique` and `ParetoShapeUnique` shared about 83% of their lines.
+* `ParetoScaleTransfer` and `ParetoShapeTransfer` also shared about 83%.
+  Both pairs are now instances of `ParetoJointGlobal`.
 * `Twopiece2HeldUniformRate` and `Twopiece2MovingUniformRate` differ by one quantifier and one constant.
 
 **Exact selection always means the argmax lands on a face.** For a cone

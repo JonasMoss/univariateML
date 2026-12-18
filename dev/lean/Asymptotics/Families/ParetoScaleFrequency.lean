@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoScaleBasic
+public import Asymptotics.Families.ParetoThresholdTransfer
 
 set_option linter.style.header false
 

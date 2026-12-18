@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoScaleBounds
+public import Asymptotics.Families.ParetoJointTransfer
 public import Asymptotics.Families.ParetoScaleFrequency
 import all Asymptotics.Families.LocalRootDensityRatio
 
@@ -87,6 +87,7 @@ theorem exteriorGap_of_total_bound {Θ : Type*} {ν : Measure ℝ} (s : IIDSampl
 namespace ParetoScaleGlobal
 
 open ParetoClanMoving
+open ParetoJointTransfer (region)
 
 /-- A deterministic exterior bound from a single occupancy condition
 confines a Pareto fit with either free scale or free upper shape. -/
@@ -122,17 +123,6 @@ theorem exterior_of_box {p : GB2.Parameter} (hp : p ∈ GB2.domain) (t : ℝ)
   refine ⟨K, hK, hKD, hq, exteriorGap_of_total_bound s hm
     (ParetoThresholdGlobal.truth_log_integrable hp t) ht hq (G := G) hg ?_⟩
   exact fun n ω hw h ↦ hb n (fun i ↦ s.obs i ω) h hw.1 hw.2
-
-theorem exterior {p : GB2.Parameter} (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
-    (t : ℝ) (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2))) :
-    ∃ K : Set (ℝ × ℝ), IsCompact K ∧ K ⊆ region ∧ (t, p 3) ∈ K ∧
-      ExteriorGap P (extendedTotal s (criterion p)) region K 1 := by
-  let ε := tailPower p / (2 * (tailPower p + 1))
-  have he : 0 < ε := by
-    have := tail_pos hp
-    unfold ε
-    positivity
-  exact exterior_of_box hp t s he (fun _ ↦ rfl) (exterior_box hp ha t)
 
 end ParetoScaleGlobal
 end Asymptotics

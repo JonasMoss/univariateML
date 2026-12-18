@@ -1,9 +1,6 @@
 module
 
 public import Asymptotics.Families.ParetoScaleGlobal
-public import Asymptotics.Families.ParetoScaleCurvature
-public import Asymptotics.Families.ParetoScaleTransfer
-public import Asymptotics.Families.ParetoScaleLocal
 public import Asymptotics.Families.ParetoScaleInformation
 
 set_option linter.style.header false
@@ -28,9 +25,8 @@ open Filter Topology MeasureTheory ProbabilityTheory Real
 namespace Asymptotics.ParetoScaleGlobal
 
 open ParetoClanMoving ParetoClanMixed ParetoClanCriticalJoint ParetoClanFractionalScore
-open ParetoThresholdGlobal (excesses)
-
-open ParetoJointLocal (project_product inverse_entry)
+open ParetoJointTransfer (region)
+open ParetoJointLocal (inverse_entry)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {p : GB2.Parameter}
@@ -40,8 +36,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   (p 1 + p 2 + 1) * p 3 ^ 2 / (p 0 ^ 2 * p 1 * p 2)
 
 theorem scale_variance (hp : p ∈ GB2.domain) :
-    (freeInformation p scaleIndex)⁻¹ 0 0 = scaleVariance p := by
-  rw [inverse_entry _ (freeMoments hp scaleIndex).posDef]
+    (freeInformation p (ParetoJointTransfer.Free.embedding .scale))⁻¹ 0 0 = scaleVariance p := by
+  rw [inverse_entry _ (freeMoments hp (ParetoJointTransfer.Free.embedding .scale)).posDef]
   change (GB2.information p 3 3)⁻¹ = _
   rw [GB2.scale_information hp, inv_div]
   rfl
@@ -56,14 +52,8 @@ theorem critical_limit (hp : p ∈ GB2.domain) (ha : p 0 * p 1 = 2)
       (Endpoint.criticalRate n * ((m.estimate n ω).1 - t),
         sqrt (n : ℝ) * ((m.estimate n ω).2 - p 3))) atTop id (fun _ ↦ P)
       ((gaussianReal 0 (critCoefficient p)⁻¹.toNNReal).prod
-        (gaussianReal 0 (scaleVariance p).toNNReal)) := by
-  have ha1 : 1 < p 0 * p 1 := by linarith
-  obtain ⟨x, hl, hx⟩ := critical_local hp ha (excesses t p s)
-  have h := reflected_limit p t s m hm (global_consistent hp ha1 t s m hm)
-    (fun {_ _} ↦ outward_agreement hp ha1 ha.le (excesses t p s))
-    Endpoint.criticalRate_atTop hl hx
-  simpa only [gaussianReal_map_neg, neg_zero, scale_variance hp] using
-    project_product (freeMoments hp scaleIndex).posDef h
+        (gaussianReal 0 (scaleVariance p).toNNReal)) :=
+  inputs.critical_limit hp ha (scale_variance hp) t s m hm
 
 /-- The Poisson root changes sign for the lower endpoint. The scale
 uses the information for a fixed endpoint and is independent of the root. -/
@@ -76,20 +66,8 @@ theorem fractional_limit (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1) (ha2 : p 0
       (rate p n * ((m.estimate n ω).1 - t), sqrt (n : ℝ) * ((m.estimate n ω).2 - p 3)))
       atTop id (fun _ ↦ P)
       (((Endpoint.poissonLaw (exponent p)).map (fun z ↦ -Endpoint.poissonRoot (exponent p) z)).prod
-        (gaussianReal 0 (scaleVariance p).toNNReal)) := by
-  let := Endpoint.poissonLaw_probability (exponent p)
-  let := (Measure.isProbabilityMeasure_map_iff
-    (Endpoint.measurable_poissonRoot (exponent p)).aemeasurable).mpr
-      (inferInstance : IsProbabilityMeasure (Endpoint.poissonLaw (exponent p)))
-  obtain ⟨x, hl, hx⟩ := fractional_local hp ha ha2 (excesses t p s)
-  have h := reflected_limit p t s m hm (global_consistent hp ha t s m hm)
-    (fun {_ _} ↦ outward_agreement hp ha ha2.le (excesses t p s))
-    (Edge.scale_tendsto (edge_law hp)) hl hx
-  have h' := project_product (freeMoments hp scaleIndex).posDef h
-  rw! [Measure.map_map continuous_neg.measurable
-    (Endpoint.measurable_poissonRoot (exponent p))] at h'
-  rw! [scale_variance hp] at h'
-  exact h'
+        (gaussianReal 0 (scaleVariance p).toNNReal)) :=
+  inputs.fractional_limit hp ha ha2 (scale_variance hp) t s m hm
 
 end Asymptotics.ParetoScaleGlobal
 end

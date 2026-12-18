@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoScaleBasic
+public import Asymptotics.Families.ParetoJointTransfer
 import all Asymptotics.Families.LocalRootDensityRatio
 
 set_option linter.style.header false
@@ -25,6 +25,7 @@ open Real Set MeasureTheory
 namespace Asymptotics.ParetoScaleGlobal
 
 open ParetoClanMoving
+open ParetoJointTransfer (region)
 
 variable {p : GB2.Parameter}
 
