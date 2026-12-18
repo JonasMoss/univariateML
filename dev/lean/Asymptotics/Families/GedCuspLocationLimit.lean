@@ -1,5 +1,6 @@
 module
 public import Asymptotics.Families.GedCuspMean
+public import Asymptotics.Families.LocalRootCommon
 public import Asymptotics.Families.GedSubunitLocation
 public import Asymptotics.Held.Coordinates
 import all Asymptotics.Families.GedCuspL2
@@ -262,17 +263,10 @@ theorem location_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2<p.2.2) (h
       ring
     rw [hEq,abs_div,abs_of_pos hs] at h'
     exact (div_lt_iff₀ hs).mp h' |>.le
-  have hnear : NearLocal.NearMaximizes sample (criterion p) θ.domain m := by
-    intro ε hε
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono (by
-        intro w hbad hgood
-        apply hbad
-        exact ⟨hgood.1,fun q hq ↦ (hgood.2 hq).trans (le_add_of_nonneg_right hε.le)⟩))
   exact (Chaining.nonsmooth_mle_limit_of_L2_path θ (criterion p) (scoreField p)
     (info p) (score_moments hp hv) (by norm_num : 0<(1:ℝ)) (subset_univ _)
     hℓ hcont hmeas hS (Lmod p) (Lmod_bounded hp hv hv1) (Lmod_vanish hp hv hv1) hLp hpath hmean
-    (by decide) (by decide) sample m hc hnear).2
+    (by decide) (by decide) sample m hc (LocalRoot.near_of_exact sample m hm)).2
 
 
 /-- The fixed reported standard deviation uses the actual positive-shape

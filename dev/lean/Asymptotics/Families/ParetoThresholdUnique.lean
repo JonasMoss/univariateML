@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.ParetoThresholdTransfer
+public import Asymptotics.Families.ParetoJointUnique
 import all Asymptotics.Families.LocalRootDensityRatio
 
 set_option linter.style.header false
@@ -35,46 +35,12 @@ theorem localizes_all (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
     ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
       ∀ n ω, ω ∈ G n → (∀ i, t < s.obs i ω) ∧
         ∀ q, IsMaxOn (extendedTotal s (criterion p) n ω) univ q → dist q t < r := by
-  obtain ⟨R, hR, A, hA, hfar⟩ := exterior hp t s
+  obtain ⟨R, hR, hg⟩ := exterior hp t s
   have ht : t ∈ Icc (t - R) (t + R) := ⟨sub_le_self _ hR.le, le_add_of_nonneg_right hR.le⟩
-  obtain ⟨δ, hδ, hex⟩ := compact_exclusion hp ha isCompact_Icc ht
-    (truth_log_integrable hp t) s r hr
-  have hpos : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2), t < x := by
-    rw [law_eq_map]
-    apply (ae_map_iff (show Measurable (fun y : ℝ ↦ t + exp y) by fun_prop).aemeasurable
-      (p := fun x ↦ t < x) measurableSet_Ioi).mpr
-    exact ae_of_all _ fun y ↦ lt_add_of_pos_right _ (exp_pos y)
-  have he : ∀ᵐ x ∂law t (p 3) (p 0) (p 1) (p 2),
-      sliceLog (fun u ↦ (u, p)) x t = (log (D x (t, p)) : EReal) := by
-    filter_upwards [hpos] with x hx
-    rw [sliceLog, LocalRootExtended.densityLog,
-      ite_eq_left (show 0 < D x (t, p) from density_pos hx)]
-  obtain ⟨B, hB, hnear⟩ := hex.benchmark hδ.le he
-  let S := {ω | ∀ i, t < s.obs i ω}
-  have hS : P Sᶜ = 0 := by
-    apply mem_ae_iff.mp
-    apply ae_all_iff.mpr
-    intro i
-    have h := hpos
-    rw [← (s.law i).map_eq] at h
-    exact ae_of_ae_map (s.law i).aemeasurable h
-  refine ⟨fun n ↦ (A n ∩ B n) ∩ S, ?_, ?_⟩
-  · have h := hA.add hB
-    rw [zero_add] at h
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-      (Eventually.of_forall fun _ ↦ bot_le)
-    refine Eventually.of_forall fun n ↦ ?_
-    rw [compl_inter, compl_inter]
-    exact (measure_union_le _ _).trans (by rw [hS, add_zero]; exact measure_union_le _ _)
-  rintro n ω ⟨⟨hω, hω'⟩, hs⟩
-  refine ⟨hs, fun q hq ↦ ?_⟩
-  have hq' : q ∈ Icc (t - R) (t + R) := by
-    by_contra ho
-    obtain ⟨y, _, hy⟩ := hfar n ω hω q ⟨trivial, ho⟩
-    exact hy.not_ge ((hq (mem_univ y)).trans (le_add_of_nonneg_right (by positivity)))
-  by_contra! h
-  exact (hnear n ω hω' q ⟨hq', h⟩).not_ge
-    ((hq (mem_univ t)).trans (le_add_of_nonneg_right (by positivity)))
+  obtain ⟨δ, hδ, hex⟩ := compact_exclusion hp ha isCompact_Icc ht s r hr
+  obtain ⟨G, hG, hl⟩ := ParetoJointTransfer.localizes_all (fun u : ℝ ↦ (u, p)) rfl s
+    (subset_univ _) ht hg hδ hex
+  exact ⟨G, hG, fun n ω hω ↦ ⟨(hl n ω hω).1, fun q hq ↦ (hl n ω hω).2 q trivial hq⟩⟩
 
 private theorem unique_in_ball {n : ℕ} (p : GB2.Parameter) (t : ℝ) (d : Fin n → ℝ)
     (hd : ∀ i, 0 < d i) {r : ℝ}

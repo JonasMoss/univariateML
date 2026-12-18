@@ -1,6 +1,5 @@
 module
 
-public import Asymptotics.Families.ParetoThresholdExterior
 public import Asymptotics.Families.ParetoThresholdCompact
 
 set_option linter.style.header false
@@ -51,8 +50,7 @@ theorem global_near_consistent (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1) (t :
     Consistent P m.estimate t := by
   obtain ⟨R, hR, h⟩ := restrict_global hp t s m slack hs hm
   exact compact_consistent hp ha isCompact_Icc (show t ∈ Icc (t - R) (t + R) from
-    ⟨sub_le_self _ hR.le, le_add_of_nonneg_right hR.le⟩)
-    (truth_log_integrable hp t) s m slack hs0 hs h
+    ⟨sub_le_self _ hR.le, le_add_of_nonneg_right hR.le⟩) s m slack hs0 hs h
 
 theorem global_consistent (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1) (t : ℝ)
     (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2))) (m : EstimatorSequence Ω ℝ)

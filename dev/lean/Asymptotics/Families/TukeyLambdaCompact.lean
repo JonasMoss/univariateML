@@ -18,6 +18,10 @@ open UnivariateML.LocScaleTukeyLambda (weight)
 
 def compactDomain : Set V := {q∈wideDomain | q 2≤1/2}
 
+/-- Compactable parameter domain capped strictly below the uniform alias. -/
+def boundedCap (c : ℝ) : Set V := {q∈wideDomain | q 2≤c}
+
+
 theorem physical_strictMono {p : V} (hs : 0<p 1) : StrictMonoOn (physical p) (Ioo 0 1) := by
   intro u hu v hv h
   exact add_lt_add_right (mul_lt_mul_of_pos_left
@@ -78,7 +82,7 @@ theorem physical_image_measurable {p : V} (hs : 0<p 1) : MeasurableSet (physical
   · rw [physical_image_positive hs h]; exact measurableSet_Ioo
   · rw [physical_covers hs (le_of_not_gt h)]; exact MeasurableSet.univ
 
-theorem density_off_image {p : V} (hp : p∈compactDomain) {x : ℝ}
+theorem boundedCap_density_off_image {p : V} {c : ℝ} (hc : c<1) (hp : p∈boundedCap c) {x : ℝ}
     (hx : x∉physical p '' Ioo 0 1) : density x p=0 := by
   have h1 : p 2≠1 := by linarith [hp.2]
   have hn : ¬∃ u∈Ioo (0:ℝ) 1, Q (p 2) u=(x-p 0)/p 1 := by
@@ -98,7 +102,7 @@ theorem density_mul_jac {p : V} (hp : p∈wideDomain) {u : ℝ} (hu : u∈Ioo (0
     ((UnivariateML.AE10TukeyLambda.jac (p 2) u)⁻¹/p 1)=1
   field_simp [hp.1.ne',(UnivariateML.AE10TukeyLambda.jac_pos (l:=p 2) hu).ne']
 
-theorem density_compact_integrable {p : V} (hp : p∈compactDomain) :
+theorem boundedCap_density_integrable {p : V} {c : ℝ} (hc : c<1) (hp : p∈boundedCap c) :
     Integrable (fun x ↦ density x p) ∧ (∫ x,density x p)=1 := by
   let A := physical p '' Ioo 0 1
   have hA : MeasurableSet A := physical_image_measurable hp.1.1
@@ -122,13 +126,17 @@ theorem density_compact_integrable {p : V} (hp : p∈compactDomain) :
     funext x
     by_cases hx : x∈A
     · exact indicator_of_mem hx _
-    · rw [indicator_of_notMem hx,density_off_image hp hx]
+    · rw [indicator_of_notMem hx,boundedCap_density_off_image hc hp hx]
   rw [← hEq]
   refine ⟨(integrable_indicator_iff hA).mpr hi,?_⟩
   rw [integral_indicator hA]
   simpa [A,Measure.real,hvol] using hInt
 
-theorem quantile_integral {p : V} (hp : p∈compactDomain) {u : ℝ} (hu : u∈Ioo (0:ℝ) 1) :
+theorem density_compact_integrable {p : V} (hp : p∈compactDomain) :
+    Integrable (fun x ↦ density x p) ∧ (∫ x,density x p)=1 :=
+  boundedCap_density_integrable (by norm_num) hp
+
+theorem boundedCap_quantile_integral {p : V} {c : ℝ} (hc : c<1) (hp : p∈boundedCap c) {u : ℝ} (hu : u∈Ioo (0:ℝ) 1) :
     (∫ x in Iio (physical p u), density x p)=u := by
   let A := physical p '' Ioo 0 1
   have hA : MeasurableSet A := physical_image_measurable hp.1.1
@@ -159,9 +167,14 @@ theorem quantile_integral {p : V} (hp : p∈compactDomain) {u : ℝ} (hu : u∈I
     funext x
     by_cases hx : x∈A
     · exact indicator_of_mem hx _
-    · rw [indicator_of_notMem hx,density_off_image hp hx]
+    · rw [indicator_of_notMem hx,boundedCap_density_off_image hc hp hx]
   rw [← heq,integral_indicator hA,Measure.restrict_restrict hA]
   simpa [Measure.real,Real.volume_Ioo,hu.1.le] using hi
+
+
+theorem quantile_integral {p : V} (hp : p∈compactDomain) {u : ℝ} (hu : u∈Ioo (0:ℝ) 1) :
+    (∫ x in Iio (physical p u), density x p)=u :=
+  boundedCap_quantile_integral (by norm_num) hp hu
 
 theorem truth_quantile_unique {p q : V} (hp : p∈domain) (hq : q∈compactDomain)
     (h : (fun x ↦ density x p)=ᵐ[volume] fun x ↦ density x q)
@@ -252,23 +265,28 @@ theorem quantile_identifiable {p q : V} (hp : p∈domain) (hq : q∈compactDomai
   ext i
   fin_cases i <;> assumption
 
-theorem density_on_observation {p : V} (hp : p∈compactDomain) {x u : ℝ}
+theorem boundedCap_density_on_observation {p : V} {c : ℝ} (hc : c<1) (hp : p∈boundedCap c) {x u : ℝ}
     (hu : u∈Ioo (0:ℝ) 1) (he : Q (p 2) u=(x-p 0)/p 1) :
     density x p=weight (p 2) u/p 1 := by
   have h1 : p 2≠1 := by linarith [hp.2]
   rw [density,if_neg h1,if_pos (show ∃ v∈Ioo (0:ℝ) 1,Q (p 2) v=(x-p 0)/p 1 from ⟨u,hu,he⟩),
     UnivariateML.AE10TukeyLambda.interiorCDF_eq hu he]
 
-theorem density_graph_exp {p : V} (hp : p∈compactDomain) {x u : ℝ}
+theorem density_on_observation {p : V} (hp : p∈compactDomain) {x u : ℝ}
+    (hu : u∈Ioo (0:ℝ) 1) (he : Q (p 2) u=(x-p 0)/p 1) :
+    density x p=weight (p 2) u/p 1 :=
+  boundedCap_density_on_observation (by norm_num) hp hu he
+
+theorem boundedCap_density_graph_exp {p : V} {c : ℝ} (hc : c<1) (hp : p∈boundedCap c) {x u : ℝ}
     (hu : u∈Ioo (0:ℝ) 1) (he : Q (p 2) u=(x-p 0)/p 1) :
     density x p=exp (logDensity x p) := by
-  rw [density_on_observation hp hu he,logDensity,UnivariateML.AE10TukeyLambda.interior_logDensity_eq hp.1.1 hu he]
+  rw [boundedCap_density_on_observation hc hp hu he,logDensity,UnivariateML.AE10TukeyLambda.interior_logDensity_eq hp.1.1 hu he]
   rw [exp_log]
   rw [UnivariateML.AE10TukeyLambda.weight_eq_jac hu]
   exact div_pos (inv_pos.mpr (UnivariateML.AE10TukeyLambda.jac_pos hu)) hp.1.1
 
-theorem weight_small_half {l u : ℝ} (hl : l≤1/2) (hu : u∈Ioo (0:ℝ) 1) :
-    weight l u≤u^(1/2:ℝ) ∧ weight l u≤(1-u)^(1/2:ℝ) := by
+theorem boundedCap_weight_small {c l u : ℝ} (hc : c<1) (hl : l≤c) (hu : u∈Ioo (0:ℝ) 1) :
+    weight l u≤u^(1-c) ∧ weight l u≤(1-u)^(1-c) := by
   have h₁ : l<1 := by linarith
   rw [weight,if_pos h₁]
   let a := u^(1-l)
@@ -290,12 +308,12 @@ theorem physical_continuous (u : ℝ) (hu : u∈Ioo 0 1) :
   exact (PiLp.continuous_apply 2 _ 0).add ((PiLp.continuous_apply 2 _ 1).mul
     (hQ.comp (PiLp.continuous_apply 2 _ 2)))
 
-theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
-    (univ ×ˢ compactDomain) := by
+theorem boundedCap_density_joint {c : ℝ} (hc : c<1) : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
+    (univ ×ˢ boundedCap c) := by
   intro z hz
   let p := z.2
   let x := z.1
-  have hp : p∈compactDomain := hz.2
+  have hp : p∈boundedCap c := hz.2
   by_cases hg : ∃ u∈Ioo (0:ℝ) 1,Q (p 2) u=(x-p 0)/p 1
   · obtain ⟨u,hu,he⟩ := hg
     have h := UnivariateML.AE10TukeyLambda.interior_logDensity_analytic hp.1.1 hu he
@@ -303,7 +321,7 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
       ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin 3 ↦ ℝ) i).analyticAt _).comp analyticAt_snd
     have hmap : AnalyticAt ℝ (fun w : ℝ×V ↦ (w.2 2,w.2 0,w.2 1,w.1)) z :=
       (hj 2).prod ((hj 0).prod ((hj 1).prod analyticAt_fst))
-    have hc : ContinuousAt (fun w : ℝ×V ↦ exp (logDensity w.1 w.2)) z :=
+    have hcont : ContinuousAt (fun w : ℝ×V ↦ exp (logDensity w.1 w.2)) z :=
       Real.continuous_exp.continuousAt.comp (h.comp (f:=fun w : ℝ×V ↦ (w.2 2,w.2 0,w.2 1,w.1)) hmap).continuousAt
     have hnear := UnivariateML.AE10TukeyLambda.close_inversion hu he
     have hnum : Continuous (fun w : ℝ×V ↦ w.1-w.2 0) :=
@@ -315,10 +333,10 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
     have hm : ContinuousAt (fun w : ℝ×V ↦ (w.2 2,(w.1-w.2 0)/w.2 1)) z :=
       hshape.continuousAt.prodMk (hnum.continuousAt.div hden.continuousAt hp.1.1.ne')
     have hev := hm.tendsto.eventually hnear
-    apply hc.continuousWithinAt.congr_of_eventuallyEq
+    apply hcont.continuousWithinAt.congr_of_eventuallyEq
     · filter_upwards [hev.filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with w hw hwD
-      exact density_graph_exp hwD.2 hw.1 hw.2
-    · exact density_graph_exp hp hu he
+      exact boundedCap_density_graph_exp hc hwD.2 hw.1 hw.2
+    · exact boundedCap_density_graph_exp hc hp hu he
   · have hpos : 0<p 2 := by
       by_contra! h
       exact hg (UnivariateML.TLHeldScale.nonpositive_quantile_surjective h _)
@@ -327,15 +345,18 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
       apply hg
       refine ⟨u,hu,?_⟩
       rw [← he,physical,add_sub_cancel_left,mul_div_cancel_left₀ _ hp.1.1.ne']
-    have hz0 : density x p=0 := density_off_image hp hm
+    have hz0 : density x p=0 := boundedCap_density_off_image hc hp hm
     rw [Metric.continuousWithinAt_iff]
     intro ε hε
-    let d := min (1/4:ℝ) ((ε*p 1/4)^2)
-    have hd : 0<d := lt_min (by norm_num) (sq_pos_of_pos (by positivity [hp.1.1]))
+    let d := min (1/4:ℝ) ((ε*p 1/4)^(1/(1-c)))
+    have hd : 0<d := lt_min (by norm_num) (rpow_pos_of_pos (by positivity [hp.1.1]) _)
     have hd1 : d<1 := (min_le_left _ _).trans_lt (by norm_num)
-    have hd' : d^(1/2:ℝ)≤ε*p 1/4 := by
-      rw [← sqrt_eq_rpow]
-      exact (sqrt_le_sqrt (min_le_right _ _)).trans_eq (sqrt_sq (by positivity [hp.1.1]))
+    have hδ : 0<ε*p 1/4 := by positivity [hp.1.1]
+    have hd' : d^(1-c)≤ε*p 1/4 := by
+      calc
+        _ ≤ ((ε*p 1/4)^(1/(1-c)))^(1-c) :=
+          rpow_le_rpow hd.le (min_le_right _ _) (sub_nonneg.mpr hc.le)
+        _ = _ := by rw [←rpow_mul hδ.le]; rw [one_div_mul_cancel (sub_ne_zero.mpr hc.ne'),rpow_one]
     have hlr : x≤p 0-p 1/p 2 ∨ p 0+p 1/p 2≤x := by
       rw [physical_image_positive hp.1.1 hpos] at hm
       exact (not_and_or.mp hm).imp le_of_not_gt le_of_not_gt
@@ -364,7 +385,7 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
         have hev := hphys.continuousAt.eventually_lt continuous_fst.continuousAt hq
         filter_upwards [hs,hev] with w hw hw'
         exact ⟨hw,by simpa [hleft] using hw'⟩
-    have hgood : ∀ᶠ w : ℝ×V in 𝓝 z, w∈univ ×ˢ compactDomain →
+    have hgood : ∀ᶠ w : ℝ×V in 𝓝 z, w∈univ ×ˢ boundedCap c →
         dist (density w.1 w.2) (density x p)<ε := by
       filter_upwards [hnear] with w hw hwD
       rw [hz0,dist_zero_right,Real.norm_of_nonneg (density_nonneg_wide hwD.2.1 _)]
@@ -372,24 +393,24 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
       · obtain ⟨v,hv,he⟩ := hG
         have hvx : physical w.2 v=w.1 := by
           unfold physical; rw [he]; field_simp [hwD.2.1.1.ne']; ring
-        have hb : weight (w.2 2) v≤d^(1/2:ℝ) := by
+        have hb : weight (w.2 2) v≤d^(1-c) := by
           by_cases hleft : x≤p 0-p 1/p 2
           · have hlt : physical w.2 v<physical w.2 d := by
               rw [hvx]; simpa [hleft,u] using hw.2
             have hvd : v≤d := by
               by_contra! hh
               exact hlt.not_ge ((physical_strictMono hwD.2.1.1).monotoneOn ⟨hd,hd1⟩ hv hh.le)
-            exact (weight_small_half hwD.2.2 hv).1.trans
-              (rpow_le_rpow hv.1.le hvd (by norm_num))
+            exact (boundedCap_weight_small hc hwD.2.2 hv).1.trans
+              (rpow_le_rpow hv.1.le hvd (sub_nonneg.mpr hc.le))
           · have hlt : physical w.2 (1-d)<physical w.2 v := by
               rw [hvx]; simpa [hleft,u] using hw.2
             have hvd : 1-v≤d := by
               by_contra! hh
               have hvd' : v≤1-d := by linarith
               exact hlt.not_ge ((physical_strictMono hwD.2.1.1).monotoneOn hv ⟨by linarith,by linarith⟩ hvd')
-            exact (weight_small_half hwD.2.2 hv).2.trans
-              (rpow_le_rpow (sub_nonneg.mpr hv.2.le) hvd (by norm_num))
-        rw [density_on_observation hwD.2 hv he]
+            exact (boundedCap_weight_small hc hwD.2.2 hv).2.trans
+              (rpow_le_rpow (sub_nonneg.mpr hv.2.le) hvd (sub_nonneg.mpr hc.le))
+        rw [boundedCap_density_on_observation hc hwD.2 hv he]
         apply (div_lt_iff₀ hwD.2.1.1).mpr
         exact (hb.trans hd').trans_lt (by nlinarith [hw.1,hε,hp.1.1])
       · have h1 : w.2 2≠1 := by linarith [hwD.2.2]
@@ -397,5 +418,9 @@ theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
         exact hε
     obtain ⟨r,hr,hh⟩ := Metric.mem_nhds_iff.mp hgood
     exact ⟨r,hr,fun w hw hd ↦ hh hd hw⟩
+
+theorem density_joint : ContinuousOn (fun z : ℝ×V ↦ density z.1 z.2)
+    (univ ×ˢ compactDomain) :=
+  boundedCap_density_joint (by norm_num)
 
 end Asymptotics.TukeyLambdaRegular

@@ -1,7 +1,7 @@
 module
 
+public import Asymptotics.Families.LocalRootCommon
 public import Asymptotics.Families.SgedLocalMoments
-public import Asymptotics.Local.Near
 public import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
@@ -89,19 +89,6 @@ theorem near_consistent {p : V} (hp : p ∈ fullDomain) (sample : IIDSample P (l
     have hmul := mul_le_mul_of_nonneg_left hh (show 0 ≤ (n:ℝ)⁻¹ by positivity)
     linarith only [hmul]
 
-theorem exact_to_near {E X : Type*} [MeasurableSpace E] [MeasurableSpace X]
-    {ν : Measure X} {D : Set E} {L : X → E → ℝ} (sample : IIDSample P ν)
-    (m : EstimatorSequence Ω E)
-    (hfit : MaximizesInProbability sample L D m)
-    (ε : ℝ) (hε : 0 < ε) :
-    Tendsto (fun n ↦ P {w | ¬ (m.estimate n w ∈ D ∧ ∀ q ∈ D,
-      sampleLogLikelihood sample L n w q ≤
-      sampleLogLikelihood sample L n w (m.estimate n w)+ε)}) atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfit
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-  intro w hw h
-  exact hw ⟨h.1,fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩
-
 /-- Regular all-free efficiency in the actual reported coordinates:
 mean, standard deviation, shape. The feasible fit includes shape one. -/
 theorem near_mle_limit_smooth {p : V} (hp : p ∈ smoothDomain)
@@ -119,7 +106,7 @@ theorem mle_limit_smooth {p : V} (hp : p ∈ smoothDomain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hfit : MaximizesInProbability sample logDensity fullDomain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
-  near_mle_limit_smooth hp sample m (exact_to_near sample m hfit)
+  near_mle_limit_smooth hp sample m (LocalRoot.near_of_exact sample m hfit)
 
 /-- The open interior Wald/local witness, with global consistency proved
 against the original full-domain truth. -/
