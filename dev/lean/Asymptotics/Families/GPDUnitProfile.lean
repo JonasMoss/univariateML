@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitWinner
+public import Asymptotics.Basic.RelativeArgmax
 import all Asymptotics.Endpoint.GPDJoint
 import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.PowerBeta
@@ -48,26 +49,6 @@ theorem highProbability_of_ae {Q : ℕ × Ω → Prop}
   apply tendsto_const_nhds.congr'
   filter_upwards [h] with n hn
   exact (ae_iff.mp hn).symm
-
-/-- A high probability comparison can be restricted to each fixed
-ball in a reference statistic bounded in probability. -/
-theorem highProbability_of_bounded {E : Type*} [NormedAddCommGroup E]
-    {X : ℕ → Ω → E} {Q : ℕ × Ω → Prop} (hb : BoundedInProbability P X)
-    (h : ∀ C > (0 : ℝ), ∀ᶠ nw in highProbability P, ‖X nw.1 nw.2‖ ≤ C → Q nw) :
-    ∀ᶠ nw in highProbability P, Q nw := by
-  rw [highProbability_iff]
-  refine tendsto_order.mpr ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le bot_le, ?_⟩
-  intro η hη
-  have hhalf : 0 < η / 2 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-  obtain ⟨R, hR, ht⟩ := hb _ hhalf
-  have hl := (highProbability_iff.mp (h (R+1) (by positivity))).eventually (Iio_mem_nhds hhalf)
-  filter_upwards [ht, hl] with n hn hx
-  refine lt_of_le_of_lt (le_trans (measure_mono ?_) (measure_union_le _ _))
-    ((ENNReal.add_lt_add hn hx).trans_le (ENNReal.add_halves η).le)
-  intro w hw
-  by_cases hh : R < ‖X n w‖
-  · exact Or.inl hh
-  exact Or.inr fun hf ↦ hw (hf ((not_lt.mp hh).trans (lt_add_one _).le))
 
 end Face
 
