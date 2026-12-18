@@ -6,6 +6,7 @@ public import Asymptotics.Families.DiscreteCommon
 public import Asymptotics.Local.Gaussian
 public import Asymptotics.Held.CoordinateGeneral
 public import Asymptotics.Basic.ScoreCovariance
+public import Asymptotics.Confine.MeanGapSlack
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Tactic.FinCases
@@ -802,16 +803,7 @@ theorem consistent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   apply consistent_of_positive_excludes m (K := Metric.closedBall p (radius p))
     (slack := fun _ _ ↦ 0) (confined hp sample) (compact_separation hp sample)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [not_le.mpr hε])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-    (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ measure_mono ?_
-  intro ω hω hfit
-  apply hω
-  refine ⟨hfit.1,?_⟩
-  unfold meanGap empiricalMean
-  change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω p -
-    (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω (m.estimate n ω) ≤ _
-  exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hfit.2 hp) (by positivity))
+  exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 /-- All-free size and probability, with positive finite size and probability
 strictly between zero and one. The finite-prefix margin excludes every

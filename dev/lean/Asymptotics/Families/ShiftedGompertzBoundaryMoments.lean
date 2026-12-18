@@ -4,6 +4,7 @@ public import Asymptotics.Families.ShiftedGompertzLimit
 public import Asymptotics.Families.ShiftedGompertzHeldFace
 public import Asymptotics.Families.GompertzBoundaryMoments
 public import Asymptotics.Basic.ScoreCovariance
+public import Asymptotics.Confine.MeanGapSlack
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -615,11 +616,7 @@ theorem consistent_restricted {p : V} (hb : 0<p 0) (hz : p 1=0)
   · rw [tendstoInMeasure_iff_norm]
     intro ε hε
     simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  · exact hm.meanGap_le_slack ht fun _ _ ↦ le_rfl
 
 theorem joint_measurable : Measurable (fun z : ℝ × V ↦ L z.1 z.2) := by
   unfold L clippedLog physical logDensity
