@@ -102,9 +102,38 @@ theorem tight_shrinking_window [IsProbabilityMeasure P]
   filter_upwards [hR,hr.eventually (eventually_gt_atTop R)] with n hn hn'
   exact (measure_mono (fun _ hw ↦ hn'.trans_le hw)).trans_lt hn
 
-/-- The final local comparison. The two criterion values can come from
-shrinking feasible balls, without a real extension on a fixed ball.
-The errors are relative quadratic errors at the estimate and oracle. -/
+/-- The final local comparison, an instance of `LocalLaw.tendsto_of_comparison`.
+The two criterion values can come from shrinking feasible balls, without a
+real extension on a fixed ball. The errors are relative quadratic errors at
+the estimate and oracle, and the estimate may lose slack `ε`. -/
+theorem limit_of_local_comparison_slack [IsProbabilityMeasure P]
+    {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → E}
+    {a b : ℕ → Ω → E} (ha : ∀ n, AEMeasurable (a n) P)
+    (hb : TendstoInDistribution b atTop Z (fun _ ↦ P) Q)
+    {k : ℝ} (hk : 0 < k)
+    {qa qb Aa Ab : ℕ → Ω → ℝ}
+    (hgood : ∀ ε > 0, ∃ G : ℕ → Set Ω,
+      Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+      ∀ n w, w ∈ G n →
+        (k/2)*‖a n w-b n w‖^2 ≤ qa n w-qb n w ∧
+        |Aa n w-qa n w| ≤ ε*(‖a n w‖+‖a n w‖^2) ∧
+        |Ab n w-qb n w| ≤ ε*(‖b n w‖+‖b n w‖^2) ∧ Aa n w ≤ Ab n w + ε) :
+    TendstoInMeasure P (fun n w ↦ a n w-b n w) atTop (fun _ ↦ 0) ∧
+      TendstoInDistribution a atTop Z (fun _ ↦ P) Q := by
+  suffices hlin : TendstoInMeasure P (fun n w ↦ a n w-b n w) atTop (fun _ ↦ 0) from
+    ⟨hlin, limit_of_sub_tendstoInMeasure hb ha hlin⟩
+  refine (LocalLaw.tendsto_of_comparison (qa := qa) (qb := qb) (Aa := Aa) (Ab := Ab) hk
+    (boundedInProbability_of_limit hb)
+    fun ε hε R η hη ↦ ?_).1
+  obtain ⟨G, hG, hG'⟩ := hgood (ε/2) (half_pos hε)
+  filter_upwards [hG.eventually (Iio_mem_nhds hη)] with n hn
+  refine ⟨G n, hn, fun w hw _ ↦ ?_⟩
+  obtain ⟨hgap, hA, hB, hAB⟩ := hG' n w hw
+  have hrel (x : ℝ) : ε/2*(x+x^2) ≤ ε*(1+x^2) := by
+    nlinarith [mul_nonneg hε.le (sq_nonneg (x - 1/2))]
+  exact ⟨hgap, hA.trans (hrel _), hB.trans (hrel _), by linarith⟩
+
+/-- `limit_of_local_comparison_slack` without slack. -/
 theorem limit_of_local_comparison [IsProbabilityMeasure P]
     {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → E}
     {a b : ℕ → Ω → E} (ha : ∀ n, AEMeasurable (a n) P)
@@ -118,30 +147,10 @@ theorem limit_of_local_comparison [IsProbabilityMeasure P]
         |Aa n w-qa n w| ≤ ε*(‖a n w‖+‖a n w‖^2) ∧
         |Ab n w-qb n w| ≤ ε*(‖b n w‖+‖b n w‖^2) ∧ Aa n w ≤ Ab n w) :
     TendstoInMeasure P (fun n w ↦ a n w-b n w) atTop (fun _ ↦ 0) ∧
-      TendstoInDistribution a atTop Z (fun _ ↦ P) Q := by
-  have hlin : TendstoInMeasure P (fun n w ↦ a n w-b n w) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_norm]
-    intro t ht
-    refine tendsto_order.2 ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le,?_⟩
-    intro η hη
-    have hη' : 0 < η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
-    obtain ⟨R,hR,hRt⟩ := boundedInProbability_of_limit hb (η/2) hη'
-    obtain ⟨ε,hε,hcmp⟩ := Chaining.relative_quadratic_comparison (d:=d) hk hR ht
-    obtain ⟨G,hG,hG'⟩ := hgood ε hε
-    filter_upwards [hRt,hG.eventually (Iio_mem_nhds hη')] with n hn hg
-    have hsub : {w | t ≤ ‖(a n w-b n w)-0‖} ⊆ {w | R < ‖b n w‖} ∪ (G n)ᶜ := by
-      intro w hw
-      by_contra h
-      have h1 : ‖b n w‖ ≤ R := le_of_not_gt (fun h' ↦ h (Or.inl h'))
-      have h2 : w ∈ G n := by by_contra h'; exact h (Or.inr h')
-      obtain ⟨hgap,hAa,hAb,hcomp⟩ := hG' n w h2
-      exact (not_lt_of_ge (by simpa using hw)) (hcmp _ _ _ _ _ _ h1 hgap hAa hAb
-        (by have := mul_nonneg hk.le (sq_nonneg t); linarith))
-    calc
-      _ ≤ P ({w | R < ‖b n w‖} ∪ (G n)ᶜ) := measure_mono hsub
-      _ ≤ P {w | R < ‖b n w‖} + P (G n)ᶜ := measure_union_le _ _
-      _ < η := by simpa [ENNReal.add_halves] using ENNReal.add_lt_add hn hg
-  exact ⟨hlin,limit_of_sub_tendstoInMeasure hb ha hlin⟩
+      TendstoInDistribution a atTop Z (fun _ ↦ P) Q :=
+  limit_of_local_comparison_slack ha hb hk fun ε hε ↦ (hgood ε hε).imp fun _ h ↦
+    ⟨h.1, fun n w hw ↦ (h.2 n w hw).imp_right fun h1 ↦ h1.imp_right fun h2 ↦
+      h2.imp_right fun h3 ↦ le_add_of_le_of_nonneg h3 hε.le⟩
 
 /-- Assemble localization and shrinking-window comparison. The local
 expansion is needed only inside the deterministic window on its good

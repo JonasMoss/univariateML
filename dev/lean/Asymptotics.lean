@@ -67,6 +67,7 @@ public import Asymptotics.Convex.Gaussian
 public import Asymptotics.Families.Gamma
 public import Asymptotics.Local.Gaussian
 public import Asymptotics.Local.Near
+public import Asymptotics.Local.Law
 public import Asymptotics.Local.Likelihood
 public import Asymptotics.Local.RelativeContrast
 public import Asymptotics.Local.UniformSum

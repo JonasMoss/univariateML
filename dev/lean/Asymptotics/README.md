@@ -251,18 +251,47 @@ choose the theorem according to the remaining proof obligation.
 * [MonotoneClosure](Geometry/MonotoneClosure.lean) controls weak limits
   of densities with uniformly bounded numbers of monotonicity cuts.
 
-| Route | Hypotheses | Entry theorem |
-| --- | --- | --- |
-| Concave | `RegularConcaveLikelihood` provides concavity, score moments, and the pointwise local quadratic expansion. | `RegularConcaveLikelihood.mle_limit` |
-| Wald and local | `WaldLocalLikelihood` provides consistency (usually from `WaldCondition.consistent`), local derivatives, the expected Hessian identity, and the inverse-information score limit. | `WaldLocalLikelihood.mle_limit` |
-| Change of coordinates | `Reparam.ReparametrizedLikelihood` provides a regular concave source and a measurable, differentiable parameter map with an invertible Jacobian and matching likelihoods. | `Reparam.ReparametrizedLikelihood.mle_limit` |
+## Regular routes
 
-Each entry theorem takes a sample through its hypothesis structure, an
-interior parameter with a domain and truth, and an `EstimatorSequence` that
-`MaximizesInProbability`. In the local route the score is the gradient at
-the truth. The generic local theorem accepts a specified score limit law,
-so the scalar route can use `gaussianReal` directly. Euclidean routes can
-use `ScoreMoments.inverse_information_clt` for the vector score.
+Most regular families follow one path. They supply a `LocalLikelihood`
+(local derivatives with an integrable Hessian envelope) and
+`ScoreMoments`, prove a likelihood gap (`Excludes`) off a compact
+neighbourhood, and get consistency from `consistent_of_positive_excludes`
+in [Confine.Basic](Confine/Basic.lean). [Held.Limit](Held/Limit.lean)
+and [Held.CoordinateGeneral](Held/CoordinateGeneral.lean) then give
+efficiency on the full domain or on any held coordinate slice.
+
+Every regular local step is one theorem, [Local.Law](Local/Law.lean). A
+consistent near-maximizer whose rescaled log likelihood is
+`⟨S_n,h⟩ - ⟨Jh,h⟩/2` up to `ε(1+‖h‖²)` on a shrinking window satisfies
+`√n(θ̂-θ) - b_n → 0`, where `b_n = J⁻¹S_n`, or more generally any oracle
+from which the quadratic grows on the feasible set, such as a cone projection.
+The remainder providers differ only in how they prove `LocalExpansion`.
+The Hessian-envelope route instead solves the score equation
+(`LocalLikelihood.mle_limit_of_small_score`).
+
+File counts are the `Families/` files that mention the hypothesis
+structure, other than the route's own files (`C1*`, `RelativeScoreLLN`,
+`MovingSupportSlack`). They are `grep` counts from 18 December 2026.
+
+| Route | Hypotheses | Entry theorem | Families |
+| --- | --- | --- | ---: |
+| Hessian envelope, gap consistency, holds | `LocalLikelihood`, `ScoreMoments`, `Excludes` gaps for `consistent_of_positive_excludes` | `LocalLikelihood.efficient`, `NearLocal.efficient_near`, `Held.mle_limit_of_consistent`, `Held.mle_limit_confined`, `Held.coordinate_mle_limit_confined` | 64 (75 use the gap, 73 import `Held`) |
+| Local law, chaining | `Chaining.C1LocalLikelihood`, an L⁴-Lipschitz remainder in dimension below four | `C1LocalLikelihood.mle_limit`, `near_mle_limit` | 2 |
+| Local law, peeling | `Chaining.PeelingLocalLikelihood` with `PeelingBound`, or `ShellLocalLikelihood k` | `PeelingLocalLikelihood.mle_limit`, `near_mle_limit`, `ShellLocalLikelihood.optimized_error` | 10 |
+| Local law, relative score envelope | `RelativeScoreLLN.LocalData`, a score differentiable at the truth with a relative Lipschitz envelope | `LocalData.near_mle_limit` | 17 |
+| Local law, moving support | Criterion values at the estimate and oracle on events of probability tending to one | `MovingSupport.limit_of_local_comparison`, `limit_of_local_comparison_slack` | 9 |
+| Concave | `RegularConcaveLikelihood`: concavity, score moments, pointwise local quadratic expansion | `RegularConcaveLikelihood.mle_limit` | 10 |
+| Wald and local | `WaldLocalLikelihood`: Wald or block-Wald consistency, `LocalLikelihood`, score limit | `WaldLocalLikelihood.mle_limit` | 7 |
+| Change of coordinates | `Reparam.ReparametrizedLikelihood`: a regular concave source and a diffeomorphic parameter map | `Reparam.ReparametrizedLikelihood.mle_limit` | 1 (`InvGauss`) |
+
+Consistency by compactification uses `BlockWaldCondition.consistent`
+(7 families) or `WaldCondition.consistent` (one family, `CauchyLocation`).
+Exact maximizers (`MaximizesInProbability`) are near-maximizers
+(`LocalLaw.nearMaximizes_of_maximizes`). In the local routes the score is
+the gradient at the truth. The generic theorems accept a specified score
+limit law, so the scalar route can use `gaussianReal` directly. Euclidean
+routes can use `ScoreMoments.inverse_information_clt` for the vector score.
 
 ## Adding a family
 

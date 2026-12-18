@@ -45,7 +45,7 @@ The generic proof follows the relative shell approach of TASK-638 rather
 than constructing a separate bounded-ball uniform LAN interface. In
 particular it reuses `ShellLocalLikelihood.peeling`,
 `ShellLocalLikelihood.relative_expansion`,
-`exists_quadratic_lower_bound` and `shell_quadratic_comparison`.
+`exists_quadratic_lower_bound` and `LocalLaw.comparison`.
 On high-probability events the trial is bounded by a deterministic \(R\),
 the actual fit lies near the truth by consistency, and the relative
 expansion applies simultaneously to both. Quadratic comparison gives

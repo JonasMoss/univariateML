@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Local.Uniform
+public import Asymptotics.Local.UniformEvent
 public import Asymptotics.Wald.Consistency
 public import Asymptotics.Basic.Limit
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -98,45 +99,22 @@ theorem LocalLikelihood.mle_limit_of_small_score {Ω' : Type*} [MeasurableSpace 
     (fun x θ ↦ h.bound x θ θ.prop)
   have hbadUniform (c : ℝ) (hc : 0 < c) :
       Tendsto (fun n ↦ P {ω | ¬ ∀ θ : K, ‖B n ω θ - M θ‖ < c}) atTop (𝓝 0) := by
-    -- Use the norm of the continuous-map-valued difference. Its strict
-    -- sublevel event implies all the required pointwise inequalities.
-    let v (x : X) : C(K, E →L[ℝ] E) := ⟨f x, hfc x⟩
-    let w : C(K, E →L[ℝ] E) := ⟨M, hMc⟩
-    let D (n : ℕ) (ω : Ω) := (n : ℝ)⁻¹ •
-      (∑ i ∈ Finset.range n, v (sample.obs i ω)) - w
-    let G (n : ℕ) := {ω | ‖D n ω‖ < c}
-    have hv : Measurable v := ContinuousMap.measurable_iff_eval.mpr hfm
-    have hd (n : ℕ) : AEMeasurable (D n) P :=
-      ((Finset.aemeasurable_fun_sum _ fun i _ ↦ hv.comp_aemeasurable
-        (sample.law i).aemeasurable).const_smul (n : ℝ)⁻¹).sub_const w
-    have heval (n : ℕ) (ω : Ω) (θ : K) : D n ω θ = B n ω θ - M θ := by
-      let ev : C(K, E →L[ℝ] E) →L[ℝ] (E →L[ℝ] E) := ContinuousMap.evalCLM ℝ θ
-      change ev (D n ω) = _
-      simp only [D, B, map_sub, map_smul, map_sum]
-      rfl
-    have hG (n : ℕ) : NullMeasurableSet (G n) P :=
-      nullMeasurableSet_lt (hd n).norm aemeasurable_const
-    have hev : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ G n := by
+    let F (n : ℕ) (ω : Ω) (θ : K) : ℝ := ‖B n ω θ - M θ‖ - c/2
+    have hm (n : ℕ) (θ : K) : AEMeasurable (fun ω ↦ F n ω θ) P :=
+      ((((Finset.aemeasurable_fun_sum (Finset.range n) fun i _ ↦ (hfm θ).comp_aemeasurable
+        (sample.law i).aemeasurable).const_smul ((n : ℝ)⁻¹)).sub_const (M θ)).norm.sub_const _ :)
+    have hcF (n : ℕ) (ω : Ω) : Continuous (F n ω) :=
+      ((((continuous_finsetSum (Finset.range n) fun i _ ↦
+        hfc (sample.obs i ω)).const_smul ((n : ℝ)⁻¹)).sub hMc).norm.sub continuous_const :)
+    have ha : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ θ, F n ω θ ≤ 0 := by
       filter_upwards [huniform] with ω hω
-      filter_upwards [hω (c / 2) (by positivity)] with n hn
-      exact ((ContinuousMap.norm_le _ (by positivity : 0 ≤ c / 2)).mpr
-        (fun θ ↦ by rw [heval]; exact (hn θ).le)).trans_lt (by linarith)
-    have hb := tendsto_measure_compl_of_ae_eventually (P := P)
-      (G := fun n ↦ (toMeasurable P (G n)ᶜ)ᶜ)
-      (fun n ↦ (measurableSet_toMeasurable P (G n)ᶜ).compl) (by
-        have heq : ∀ᵐ ω ∂P, ∀ n, (ω ∈ toMeasurable P (G n)ᶜ) ↔ ω ∈ (G n)ᶜ :=
-          ae_all_iff.mpr fun n ↦ (hG n).compl.toMeasurable_ae_eq
-        filter_upwards [hev, heq] with ω hh he
-        filter_upwards [hh] with n hn
-        exact fun hbad ↦ (he n).mp hbad hn)
-    change Tendsto (fun n ↦ P (toMeasurable P (G n)ᶜ)ᶜᶜ) atTop (𝓝 0) at hb
-    simp only [compl_compl, measure_toMeasurable] at hb
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hb
+      filter_upwards [hω (c / 2) (by positivity)] with n hn θ
+      exact sub_nonpos.mpr (hn θ).le
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (tendsto_measure_uniform_failure F hm (ae_of_all _ fun ω n ↦ hcF n ω) ha)
       (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro ω hω hg
-    exact hω fun θ ↦ by
-      rw [← heval]
-      exact (ContinuousMap.norm_coe_le_norm _ θ).trans_lt hg
+    intro ω hω h'
+    exact hω fun θ ↦ by have := h' θ; simp only [F] at this; linarith
   have hres (c : ℝ) (hc : 0 < c) : ∃ r > (0 : ℝ), r ≤ h.radius ∧
       ∀ (n : ℕ), 0 < n → ∀ ω, dist (m.estimate n ω) p.truth < r →
       (∀ θ : K, ‖B n ω θ - M θ‖ < c / 2) →
