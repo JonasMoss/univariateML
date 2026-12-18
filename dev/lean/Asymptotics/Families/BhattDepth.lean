@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.BhattRace
 public import Asymptotics.Families.LeftEMGEdgeUnique
+public import Asymptotics.Endpoint.ArrivalSums
 
 set_option linter.style.header false
 
@@ -35,7 +36,7 @@ noncomputable def arrival (x : ℕ → ℝ) (i : ℕ) :=
 variable {x : ℕ → ℝ} {n i j : ℕ}
 
 theorem arrival_pos (hx : x ∈ good) (i : ℕ) : 0 < arrival x i :=
-  div_pos (Finset.sum_pos (fun j _ ↦ hx.1 j) (by simp)) (by norm_num)
+  div_pos (OrderedArrivals.times_pos hx.1 i) (by norm_num)
 
 theorem arrival_strictMono (hx : x ∈ good) : StrictMono (arrival x) := by
   apply strictMono_nat_of_lt_succ
@@ -50,14 +51,17 @@ theorem arrival_mono (hx : x ∈ good) : Monotone (arrival x) :=
 private theorem denom (hi : i < n) : 0 < (n : ℝ) - i :=
   sub_pos.mpr (by exact_mod_cast hi)
 
+private theorem clock_eq (hi : i < n) : clock n i x = OrderedArrivals.coupled x n i := by
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  rw [Nat.cast_sub ((Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans hi.le), mul_div_assoc]
+
+private theorem two_arrival (x : ℕ → ℝ) (i : ℕ) : 2 * arrival x i = OrderedArrivals.times x i :=
+  mul_div_cancel₀ _ (by norm_num)
+
 theorem arrival_le_clock (hx : x ∈ good) (hi : i < n) :
     2 * arrival x i ≤ clock n i x := by
-  rw [arrival, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), clock]
-  apply Finset.sum_le_sum
-  intro k hk
-  have hki := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  rw [le_div_iff₀ (denom (hki.trans_lt hi)), mul_comm (n : ℝ)]
-  exact mul_le_mul_of_nonneg_left (sub_le_self _ (Nat.cast_nonneg _)) (hx.1 k).le
+  rw [two_arrival, clock_eq hi]
+  exact OrderedArrivals.times_le_coupled hx.1 hi
 
 theorem clock_pos (hx : x ∈ good) (hi : i < n) : 0 < clock n i x :=
   lt_of_lt_of_le (by positivity [arrival_pos hx i]) (arrival_le_clock hx hi)
@@ -124,18 +128,9 @@ private theorem comparison (hx : x ∈ good) (hi : i < n) :
 
 theorem clock_limit (x : ℕ → ℝ) (i : ℕ) :
     Tendsto (fun n ↦ clock n i x) atTop (𝓝 (2 * arrival x i)) := by
-  rw [arrival, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
-  unfold clock
-  apply tendsto_finsetSum
-  intro j _
-  have hj := (tendsto_const_nhds (x := (j : ℝ))).div_atTop tendsto_natCast_atTop_atTop
-  have h := (tendsto_const_nhds (x := x j)).div (hj.const_sub 1) (by norm_num)
-  rw [sub_zero, div_one] at h
-  apply h.congr'
-  filter_upwards [eventually_gt_atTop j] with n hn
-  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  dsimp
-  rw [show 1 - (j : ℝ) / n = (n - (j : ℝ)) / n by field_simp, div_div_eq_mul_div, mul_comm]
+  rw [two_arrival]
+  exact (OrderedArrivals.coupled_tendsto x i).congr'
+    ((eventually_gt_atTop i).mono fun _ hn ↦ (clock_eq hn).symm)
 
 theorem depth_limit (hx : x ∈ good) (i : ℕ) :
     Tendsto (fun n ↦ depth n i x) atTop (𝓝 (arrival x i)) := by

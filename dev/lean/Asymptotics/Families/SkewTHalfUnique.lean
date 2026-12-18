@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.SmoothingPoissonWinner
+public import Asymptotics.Families.LeftEMGEdgeWinner
 public import Asymptotics.Families.SkewTHalfKernel
 public import Asymptotics.Families.SkewTHalfWindow
 

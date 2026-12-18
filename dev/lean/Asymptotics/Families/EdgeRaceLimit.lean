@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.EdgeRaceMarks
+public import Asymptotics.Endpoint.ArrivalSums
 
 set_option linter.style.header false
 
@@ -24,11 +25,12 @@ namespace Asymptotics.ThinEdge
 open Twopiece4ExponentialRace
 
 private noncomputable def rescaled (c : ℝ) (w : ℕ → ℝ) (n i : ℕ) :=
-  (∑ j ∈ Finset.range (i + 1), w j * ((n : ℝ) / ((n - j : ℕ) : ℝ))) / c
+  OrderedArrivals.coupled w n i / c
 
 private theorem rescaled_eq (c : ℝ) (w : ℕ → ℝ) (n : ℕ) (i : Fin n) :
     (n : ℝ) * arrivals n c (fun j ↦ w j.val) i = rescaled c w n i.val := by
-  rw [arrivals_sum,Finset.sum_fin_eq_sum_range,Finset.mul_sum,rescaled,Finset.sum_div]
+  rw [arrivals_sum,Finset.sum_fin_eq_sum_range,Finset.mul_sum,rescaled,OrderedArrivals.coupled,
+    Finset.sum_div]
   symm
   rw [← Finset.sum_subset (Finset.range_subset_range.mpr i.isLt)]
   · apply Finset.sum_congr rfl
@@ -44,35 +46,12 @@ private theorem rescaled_eq (c : ℝ) (w : ℕ → ℝ) (n : ℕ) (i : Fin n) :
     rw [dite_eq_left hjn,ite_eq_right hji,mul_zero]
 
 private theorem rescaled_lower {c : ℝ} (hc : 0 < c) {w : ℕ → ℝ} (hw : ∀ i, 0 < w i)
-    {n i : ℕ} (hi : i < n) : clock w i / c ≤ rescaled c w n i := by
-  apply div_le_div_of_nonneg_right _ hc.le
-  apply Finset.sum_le_sum
-  intro j hj
-  have hjn : j < n := (Finset.mem_range.mp hj).trans_le hi
-  have hpos : (0 : ℝ) < ((n - j : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hjn)
-  exact le_mul_of_one_le_right (hw _).le ((one_le_div hpos).mpr (Nat.cast_le.mpr (Nat.sub_le n j)))
+    {n i : ℕ} (hi : i < n) : clock w i / c ≤ rescaled c w n i :=
+  div_le_div_of_nonneg_right (OrderedArrivals.times_le_coupled hw hi) hc.le
 
 private theorem rescaled_limit (c : ℝ) (w : ℕ → ℝ) (i : ℕ) :
-    Tendsto (fun n ↦ rescaled c w n i) atTop (𝓝 (clock w i / c)) := by
-  apply Tendsto.div_const
-  apply tendsto_finsetSum
-  intro j _
-  have ht : Tendsto (fun n : ℕ ↦ ((n - j : ℕ) : ℝ)) atTop atTop := by
-    apply tendsto_natCast_atTop_atTop.comp
-    apply tendsto_atTop.2
-    intro k
-    filter_upwards [eventually_ge_atTop (k + j)] with n hn
-    exact Nat.le_sub_of_add_le hn
-  have h := (ht.const_div_atTop (j : ℝ)).const_add 1
-  rw [add_zero] at h
-  have h' := h.const_mul (w j)
-  rw [mul_one] at h'
-  apply h'.congr'
-  filter_upwards [eventually_gt_atTop j] with n hn
-  have hpos : (0 : ℝ) < ((n - j : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hn)
-  rw [Nat.cast_sub hn.le] at hpos ⊢
-  field_simp
-  ring
+    Tendsto (fun n ↦ rescaled c w n i) atTop (𝓝 (clock w i / c)) :=
+  (OrderedArrivals.coupled_tendsto w i).div_const c
 
 variable {T : Type*} [MetricSpace T] [CompactSpace T]
   {c R : ℝ} {g : ℝ → C(T, ℝ)}
