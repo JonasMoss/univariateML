@@ -26,6 +26,7 @@ public import Asymptotics.Basic.FiniteTests
 public import Asymptotics.Basic.LaplaceDetermination
 public import Asymptotics.Basic.RelativeArgmax
 public import Asymptotics.Basic.ConditionalDecision
+public import Asymptotics.Basic.ConditionalMap
 public import Asymptotics.Basic.ConditionalCoupling
 public import Asymptotics.Basic.MidpointRegret
 public import Asymptotics.Basic.MovingCoupling
@@ -617,6 +618,10 @@ public import Asymptotics.Families.GB2EdgeGrid
 public import Asymptotics.Families.GB2EdgeLogistic
 public import Asymptotics.Families.GB2EdgeSpread
 public import Asymptotics.Families.GB2EdgeInterior
+public import Asymptotics.Families.GB2EdgeRecovery
+public import Asymptotics.Families.GB2EdgeConditional
+public import Asymptotics.Families.GB2EdgeOriginal
+public import Asymptotics.Families.GB2EdgeMaximal
 public import Asymptotics.Families.LeftGB2DoubleParetoDrift
 public import Asymptotics.Families.LeftGB2DoubleParetoExperiment
 public import Asymptotics.Families.LeftGB2KinkLimit

@@ -2,8 +2,8 @@
 
 18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 829 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 13 have written evidence.
+Of 842 global law rows, 833 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other nine have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -41,6 +41,9 @@ rows assigned to Gaussian endpoint smoothing have Lean evidence.
 The [held-mean SGED law](#sged-with-mean-held-at-uniform-truth)
 completes the five GED and SGED estimator laws at uniform truth.
 
+The four [one-sided GB2 and Feller–Pareto laws](#gb2-and-fellerpareto-at-pareto-or-power-truth)
+now have Lean proofs, including conditional limits of the original parameters.
+
 ## Where to start
 
 Each [index entry](written.csv) gives a written source relative to this
@@ -52,7 +55,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 5 | GB2 and Feller–Pareto (4) have [global attainment and selection laws](#gb2-and-fellerpareto-at-pareto-or-power-truth). Prove positive interior probability and recover the original parameters. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
+| `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
 | `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
@@ -636,8 +639,13 @@ The [standardized estimator law](../evaluations/2026-12-13-gb2-edges.md#attainme
 needs no assumed maximizer. A [direct spacing proof](../../lean/Asymptotics/Families/GB2EdgeInterior.lean)
 gives a strictly positive limiting probability of a finite GB2 fit,
 both for existence of such a maximizer and for the selected estimator.
-All four rows stay in the written inventory pending conditional physical
-parameter recovery, including reflection.
+The [conditional law](../../lean/Asymptotics/Families/GB2EdgeConditional.lean)
+recovers the power, both shapes and the log scale error jointly. The
+[original-sample theorem](../../lean/Asymptotics/Families/GB2EdgeOriginal.lean)
+starts with the Pareto or reflected power law above the fixed minimum.
+The selector excludes failures from finite selection. On that branch it
+[maximizes the original likelihood](../../lean/Asymptotics/Families/GB2EdgeMaximal.lean)
+over all positive tuples. See the [formulas for both orientations](../evaluations/2026-12-13-gb2-edges.md#conditional-physical-laws-in-lean).
 
 ### GB2 and Feller–Pareto at lognormal truth
 

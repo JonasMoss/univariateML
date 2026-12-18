@@ -240,8 +240,8 @@ fpareto,min,scale+shape1+shape2+shape3,interior,law,coverage.csv,lean,,Gaussian 
 fpareto,min,scale+shape1+shape2+shape3,shifted trgamma; subtract min before fitting [atlas limit 4],law,coverage.csv,lean,,
 fpareto,min,scale+shape1+shape2+shape3,shifted invtrgamma; subtract min before fitting [atlas limit 5],law,coverage.csv,lean,,
 fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],law,coverage.csv,lean,,"Closed global fit on standardized log excesses. Joint estimator and gains, with exact branch probabilities."
-fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],law,coverage.csv,written,,
-fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],law,coverage.csv,written,,
+fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],law,coverage.csv,lean,,
+fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],law,coverage.csv,lean,,
 fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
 fpareto,min+scale+shape2,shape1+shape3,interior,law,coverage.csv,lean,,Gaussian on the free block after global restriction.
 fpareto,min+shape1,scale+shape2+shape3,interior,law,coverage.csv,lean,,Gaussian on the free block after global restriction.
@@ -339,8 +339,8 @@ gb2,all free,scale+shape1+shape2+shape3,interior,law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,trgamma [atlas limit 4],law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,invtrgamma [atlas limit 5],law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],law,coverage.csv,lean,,"Closed global fit on standardized log excesses. Joint estimator and gains, with exact branch probabilities."
-gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],law,coverage.csv,written,,
-gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],law,coverage.csv,written,,
+gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
 gb2,scale+shape1+shape2,shape3,interior,law,coverage.csv,lean,,
 gb2,scale+shape2,shape1+shape3,interior,law,coverage.csv,lean,,

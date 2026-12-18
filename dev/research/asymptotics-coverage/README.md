@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **829** now point directly
-to Lean-labelled evidence and **13** have written evidence. The
-[remaining proof routes](written.md) group those 13 rows by shared mathematics. See the
+Among the 842 law rows, **833** now point directly
+to Lean-labelled evidence and **9** have written evidence. The
+[remaining proof routes](written.md) group those nine rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 914 |
+| lean | 918 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 13 |
+| written | 9 |
 | written-local | 34 |
 | none | 0 |
 
@@ -357,8 +357,10 @@ constructs a measurable estimator on the standardized log scale. It
 attains the global maximum with probability tending to one. The chance
 of global chart winners on different faces tends to zero. Finite GB2 selection has a
 [strictly positive limit](../evaluations/2026-12-13-gb2-edges.md#strict-positivity-of-finite-gb2-selection-in-lean).
-Conditional recovery of the original parameters including reflection
-remains written.
+The [conditional physical laws](../evaluations/2026-12-13-gb2-edges.md#conditional-physical-laws-in-lean)
+recover all four parameters, with the shapes exchanged at power truth.
+On finite selection the estimator maximizes the likelihood on the original
+sample over every positive tuple.
 At double Pareto truth the reciprocal power has a
 cube-root rate and a Gaussian process determines its limit.
 
