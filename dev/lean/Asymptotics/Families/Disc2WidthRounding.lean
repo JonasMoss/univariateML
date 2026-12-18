@@ -271,7 +271,7 @@ theorem canonical_grid_tendsto {a R : ℝ} (ha : 0<a) (hR : 0<R) :
   filter_upwards [Disc2WidthPoisson.arrival_growth ha,
     TauCeti.Probability.ae_tendsto_arrival_atTop_of_expMeasure (r:=(1:ℝ≥0)) iIndepFun_stdPoissonInterarrival hasLaw_stdPoissonInterarrival] with ω hg hω
   have hs : Summable (fun j : ℕ ↦ 2*exp (-Disc2WidthPoisson.arrival a j ω/R)) :=
-    (Disc2WidthPoisson.exponential_summable hR (show 0<1/(2*a) by positivity) _
+    (Arrivals.summable_exp hR (show 0<1/(2*a) by positivity)
       (by simpa [div_eq_mul_inv,mul_comm] using hg)).mul_left 2
   have H : Tendsto (fun k : ℕ ↦ ∑' j,rounded R k (Disc2WidthPoisson.arrival a j ω))
       atTop (𝓝 (Disc2WidthPoisson.canonicalPath a R ω)) := by
