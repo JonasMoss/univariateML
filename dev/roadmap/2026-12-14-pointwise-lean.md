@@ -232,10 +232,12 @@ score. All tracked NIG rows now have Lean evidence. The
 now include fractional Tukey location and the standardized two-fractional
 beta fit. For Tukey the [shape proofs](../research/asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 give the critical three-coordinate likelihood expansion and a negative
-shape curvature bound uniform up to either moving contact. Next prove
-joint concavity using the endpoint and mixed derivatives in (8)–(9) of
-the [joint proof](../research/evaluations/2026-12-13-tukey-joint.md).
-Keep the held-scale relation exact. The fractional argument also needs
+shape curvature bound uniform up to either moving contact. The
+[selection theorem](../research/asymptotics-coverage/two-endpoints.md#joint-concavity-and-global-uniqueness)
+uses an inverse affine chart to prove joint concavity and global
+uniqueness with high probability, including the exact held-scale slice.
+Next express the critical expansion in that chart and transfer its
+quadratic maximum to the three global estimator laws. The fractional argument also needs
 marginal likelihood limits and removal of clipping.
 
 The 28 written laws include 10 Tukey rows.

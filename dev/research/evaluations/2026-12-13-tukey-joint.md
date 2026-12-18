@@ -5,9 +5,11 @@ for the [Tukey lambda family](../../../univariateML-cpp/include/cppunivariate/di
 at $1/2\le\lambda_0<1$. The seven estimator laws remain written.
 [Lean now covers](../asymptotics-coverage/two-endpoints.md#shape-with-both-tukey-endpoints-moving)
 the critical likelihood expansion, the shape increment with clearance
-and uniform negativity of the shape curvature. The two endpoints move
-faster than the shape direction that
-preserves the support. **Holding the reported scale removes that
+and uniform negativity of the shape curvature. The
+[Lean selection argument](../asymptotics-coverage/two-endpoints.md#joint-concavity-and-global-uniqueness)
+proves joint local concavity in inverse affine coordinates and uniqueness
+of the global fit with probability tending to one. The two endpoints move
+faster than the shape direction that preserves the support. **Holding the reported scale removes that
 regular direction.** It leaves two fast coordinates even though
 the shape is then estimated.
 

@@ -1591,6 +1591,13 @@ public import Asymptotics.Families.TukeyFractionalLocationError
 public import Asymptotics.Families.TukeyFractionalLocationLimit
 public import Asymptotics.Families.TukeyFractionalPair
 public import Asymptotics.Families.TukeyJointProcess
+public import Asymptotics.Families.TukeyJointBelowOne
+public import Asymptotics.Families.TukeyJointChart
+public import Asymptotics.Families.TukeyJointConcavity
+public import Asymptotics.Families.TukeyJointHessian
+public import Asymptotics.Families.TukeyJointPole
+public import Asymptotics.Families.TukeyJointReport
+public import Asymptotics.Families.TukeyJointUnique
 public import Asymptotics.Families.TukeyLocationAttainment
 public import Asymptotics.Families.TukeyMovingShape
 public import Asymptotics.Families.TukeyShapeConcavity
@@ -2597,6 +2604,7 @@ public import Asymptotics.Confine.SkewNormal
 public import Asymptotics.Confine.GPD
 public import Asymptotics.Edge.General
 public import Asymptotics.Edge.OneSidedCurvature
+public import Asymptotics.Edge.AffineCurvature
 public import Asymptotics.Edge.CurvatureSelection
 public import Asymptotics.Edge.ConcaveGlobal
 public import Asymptotics.Edge.EndpointCurvature

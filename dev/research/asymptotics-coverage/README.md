@@ -243,8 +243,11 @@ argument and a score comparison for fits with moving support. Lean now
 covers the fractional Tukey location MLE, the critical held-shape Tukey
 gain and both moving beta endpoints with both held shapes in $(1,2)$.
 The [critical Tukey expansion](two-endpoints.md#shape-with-both-tukey-endpoints-moving)
-also allows both endpoints and shape to vary. The joint global
-estimator laws remain written.
+also allows both endpoints and shape to vary.
+[Global uniqueness](two-endpoints.md#joint-concavity-and-global-uniqueness)
+holds with probability tending to one for every compatible truth below
+shape one and every fitting mask. Seven joint estimator limits remain
+written for shapes in $[1/2,1)$.
 
 For **Tukey lambda with only location free**, the
 [fractional result](../evaluations/2026-12-13-tukey-fractional.md)

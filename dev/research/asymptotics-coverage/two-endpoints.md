@@ -162,14 +162,69 @@ to one. Feasibility on the doubled endpoint window keeps at least half
 of every original gap on the smaller window. The [joint score theorem](../../lean/Asymptotics/Families/TukeyCriticalExpansion.lean)
 gives independent centered Gaussian limits with variances $1,1,J$.
 
+## Joint concavity and global uniqueness
+
+**For every fixed compatible Tukey truth below shape one, the global
+MLE exists and is unique with probability tending to one.** This holds
+at arbitrary location and positive scale, for the full fit and for
+every choice of held coordinates. The [combined theorem](../../lean/Asymptotics/Families/TukeyJointBelowOne.lean)
+uses the [regular argument](../../lean/Asymptotics/Families/TukeyUniqueRate.lean)
+below one half. The following argument covers $1/2\le s<1$.
+
+Normalize the true support to $(0,2)$ once. At a trial $(t,a,m)$, with
+$a>0$, the [inverse affine chart](../../lean/Asymptotics/Families/TukeyJointChart.lean)
+sends $x$ to $y=ax+m$. The trial log density in normalized units is
+$\log a+\log f_t(y)$. Its strictly feasible region is convex.
+With true location $\mu_0$ and radius $b_0=\sigma_0/s$, the
+[reporting map](../../lean/Asymptotics/Families/TukeyJointReport.lean) gives
+$$
+ \mu=\mu_0+b_0((1-m)/a-1),\qquad \sigma=b_0t/a,\qquad \lambda=t.
+$$
+The three possible holds are respectively $m+a=1$, $t=sa$ and $t=s$.
+Every intersection is affine. This avoids a second derivative of the
+shape constraint in the held-scale case.
+
+For shape $t$ in a compact subinterval of $(0,1)$ with upper end $r$,
+the [spatial bound](../../lean/Asymptotics/Families/TukeyJointPole.lean)
+holds all the way to either contact,
+$$
+ \partial_y^2\log f_t(y)\le-\frac{1-r}{8d(y)^2}.
+$$
+Since the mixed derivative is $O(1/d(y))$, completing a square in the
+[joint Hessian](../../lean/Asymptotics/Families/TukeyJointHessian.lean)
+gives a bound in every direction $(u,v,w)$,
+$$
+ D^2\ell_x[(u,v,w),(u,v,w)]\le C u^2-k\frac{(vx+w)^2}{d(ax+m)^2},\qquad k>0.
+$$
+At truth both inverse second moments diverge, including the logarithmic
+case $s=1/2$. The [affine curvature lemma](../../lean/Asymptotics/Edge/AffineCurvature.lean)
+forces any direction with integrable curvature to satisfy $w=2v+w=0$.
+For the remaining pure shape directions the mean is $-Ju^2$.
+The [one-sided theorem](../../lean/Asymptotics/Edge/OneSidedCurvature.lean)
+therefore gives a negative margin of order $n$ in every unit direction
+on the feasible part of a fixed ball, eventually almost surely.
+[Strict concavity](../../lean/Asymptotics/Families/TukeyJointConcavity.lean)
+here is in the inverse affine chart. The written proof uses outward
+displacements for its Hessian calculation.
+
+Finally, [global separation](../../lean/Asymptotics/Families/TukeyWideWald.lean)
+excludes every competitive fit outside the chart neighborhood, including
+remote negative shapes when location is held. Together with attainment
+this gives the [selection event](../../lean/Asymptotics/Families/TukeyJointUnique.lean).
+With probability tending to one, every observation lies strictly inside
+the fitted support and every relative local maximum in that window maps
+to the unique global fit. Other local maxima far from truth remain possible.
+
 ## Next proofs for Tukey
 
-The remaining shared step is **joint** concavity near truth. Control
-endpoint curvature and mixed terms in the same neighborhood as the
-shape bound, including the exact constraint $t=s/b$ for held scale.
-Then transfer the critical expansion to the global fits. For fractional
-free endpoints the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
-applies to clipped log factors given their marginal limits. Prove these
-marginal likelihood limits and control near contact when removing clipping.
-The three critical and four fractional joint estimator rows remain written.
-The contact and alias problems have separate limit geometry.
+Use linear local endpoint coordinates $z_L=r_n m$ and
+$z_R=r_n(2-2a-m)$ in the concavity theorem. The physical outward
+displacements are exactly $L=z_L/(a r_n)$ and $R=z_R/(a r_n)$.
+For $r_n=\sqrt{n\log n}$ transfer the uniform critical expansion to
+these coordinates and recover the fit and its gain. With scale held,
+$\sqrt n(t-s)=-s\sqrt n(z_L+z_R)/(2r_n)$ vanishes on bounded windows.
+For $r_n=n^s$ and $s>1/2$, the [joint process theorem](../../lean/Asymptotics/Families/TukeyJointProcess.lean)
+applies to clipped log factors given their marginal limits. Prove those
+limits and control near contact when removing clipping. The three critical
+and four fractional joint estimator laws remain written. The contact and
+alias problems have separate limit geometry.

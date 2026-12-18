@@ -33,6 +33,10 @@ and an almost sure rank test. Its score CLT applies before imposing constraints.
 For Tukey lambda see [global fits](Families/TukeyWideGlobal.lean),
 [finite-sample rules](Families/TukeyWideRule.lean), [score information](Families/TukeySeamInformation.lean)
 and [held-shape logistic limits](Families/TukeySeamLogistic.lean).
+[Global uniqueness below shape one](Families/TukeyJointBelowOne.lean)
+combines the regular result with [selection in inverse affine coordinates](Families/TukeyJointUnique.lean)
+at and above one half. See the [two-endpoint guide](../../research/asymptotics-coverage/two-endpoints.md#joint-concavity-and-global-uniqueness)
+for the curvature argument and the exact held-scale constraint.
 [Confine.AffinityWindow](Confine/AffinityWindow.lean) turns an affinity gap,
 pointwise density control and a sample density lower bound into localization
 on a shrinking ball. Its exterior step requires separate global separation.
