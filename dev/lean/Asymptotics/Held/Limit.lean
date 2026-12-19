@@ -72,27 +72,6 @@ theorem mle_limit_confined {sample : IIDSample P ν} {p : InteriorPoint E}
   · simpa [chart] using hconf
   · simpa [chart] using hsep
 
-/-- The same conclusion when consistency is given on a Wald compactification. -/
-theorem mle_limit_wald {sample : IIDSample P ν} {p : InteriorPoint E}
-    {L : X → E → ℝ} {g : X → E → E} {H : X → E → E →L[ℝ] E}
-    (h : LocalLikelihood (ν := ν) p L g H)
-    {J : Matrix (Fin d) (Fin d) ℝ}
-    (hmean : (∫ x, H x p.truth ∂ν) = -op J)
-    (hs : ScoreMoments ν (fun x ↦ g x p.truth) J)
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] {embed : E → K}
-    (he : IsEmbedding embed) (hw : WaldCondition ν embed p.truth L)
-    (A : F →L[ℝ] E) (ha : Isometry A) (t : F)
-    (m : EstimatorSequence Ω F)
-    (hm : MaximizesInProbability sample (fun x z ↦ L x (chart A p.truth t z))
-      (point A p t).domain m) :
-    Consistent P m.estimate t ∧ Efficient P m.estimate t (information A J) := by
-  apply mle_limit_of_consistent h hmean hs A ha t m ?_ hm
-  have hw' : WaldCondition ν (embed ∘ chart A p.truth t) t
-      (fun x z ↦ L x (chart A p.truth t z)) :=
-    wald_restrict _ (by simpa [chart] using hw)
-  exact hw'.consistent_of_isMaxOn (he.comp (chart_isometry A ha p.truth t).isEmbedding)
-    sample m (point A p t).truth_mem hm.tendsto_failure_isMaxOn
-
 end Asymptotics.Held
 
 end

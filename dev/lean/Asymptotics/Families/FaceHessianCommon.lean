@@ -375,6 +375,96 @@ theorem coordinate_lr [IsProbabilityMeasure P] {p : InteriorPoint E}
     m f hm hf (boundedInProbability_of_limit hD.2) (boundedInProbability_of_limit hF.2)
     (fun n ↦ (hme m n).sub (hme f n))
 
+/-- The capped coordinate slab `0 ≤ q i ≤ c` and its top face `q i = c`. -/
+@[expose] def capDomain (i : Fin d) (c : ℝ) : Set E := {q | 0 ≤ q i ∧ q i ≤ c}
+@[expose] def capFace (i : Fin d) (c : ℝ) : Set E := {q | q i = c}
+
+theorem capDomain_convex (i : Fin d) (c : ℝ) : Convex ℝ (capDomain i c) :=
+  ((convex_Ici (0:ℝ)).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin d ↦ ℝ) i).toLinearMap)).inter
+    ((convex_Iic c).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin d ↦ ℝ) i).toLinearMap))
+
+theorem capFace_convex (i : Fin d) (c : ℝ) : Convex ℝ (capFace i c) :=
+  (convex_singleton c).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin d ↦ ℝ) i).toLinearMap)
+
+/-- Local parameters stay above the lower bound when the truth is on the top face. -/
+theorem cap_local_lower (i : Fin d) {c : ℝ} (hc : 0 < c) {p : E} (hp : p i = c) (h : E) :
+    ∀ᶠ n in atTop, 0 ≤ Face.localMap p n h i := by
+  have hs : Tendsto (fun n : ℕ ↦ (Face.scale n)⁻¹) atTop (𝓝 0) := by
+    refine (tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp
+      tendsto_natCast_atTop_atTop)).congr' ?_
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    rw [Face.scale_eq hn]; rfl
+  have hl : Tendsto (fun n : ℕ ↦ p i+(Face.scale n)⁻¹*h i) atTop (𝓝 (p i)) := by
+    simpa using tendsto_const_nhds.add (hs.mul_const (h i))
+  exact (hl.eventually (Ioi_mem_nhds (hp ▸ hc))).mono fun _ hn ↦ hn.le
+
+theorem capDomain_tangent (i : Fin d) {c : ℝ} (hc : 0 < c) {p : E} (hp : p i = c) :
+    tangent (capDomain i c) p = {h | 0 ≤ ⟪-EuclideanSpace.basisFun (Fin d) ℝ i,h⟫_ℝ} := by
+  have he : {h : E | 0≤⟪-EuclideanSpace.basisFun (Fin d) ℝ i,h⟫_ℝ} = {h : E | h i≤0} := by
+    ext h
+    rw [mem_ofPred_eq,mem_ofPred_eq,inner_neg_left,EuclideanSpace.basisFun_inner,neg_nonneg]
+  rw [he]
+  apply Subset.antisymm
+  · apply closure_minimal _ (isClosed_le (PiLp.continuous_apply 2 _ i) continuous_const)
+    intro h hh
+    obtain ⟨n,hn⟩ := mem_iUnion.mp hh
+    have hshape : p i+(Face.scale n)⁻¹*h i ≤ c := (show Face.localMap p n h ∈ capDomain i c from hn).2
+    rw [hp] at hshape
+    exact nonpos_of_mul_nonpos_right (by linarith) (inv_pos.mpr (scale_pos n))
+  · intro h hh
+    obtain ⟨n,hn⟩ := (cap_local_lower i hc hp h).exists
+    refine subset_closure (mem_iUnion.mpr ⟨n,show Face.localMap p n h ∈ capDomain i c from ⟨hn,?_⟩⟩)
+    change p i+(Face.scale n)⁻¹*h i ≤ c
+    rw [hp]
+    linarith [mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr (scale_pos n).le) hh]
+
+theorem capFace_tangent (i : Fin d) {c : ℝ} {p : E} (hp : p i = c) :
+    tangent (capFace i c) p = {h | ⟪-EuclideanSpace.basisFun (Fin d) ℝ i,h⟫_ℝ=0} := by
+  have he : {h : E | ⟪-EuclideanSpace.basisFun (Fin d) ℝ i,h⟫_ℝ=0} = {h : E | h i=0} := by
+    ext h
+    rw [mem_ofPred_eq,mem_ofPred_eq,inner_neg_left,EuclideanSpace.basisFun_inner,neg_eq_zero]
+  rw [he]
+  apply Subset.antisymm
+  · apply closure_minimal _ (isClosed_eq (PiLp.continuous_apply 2 _ i) continuous_const)
+    intro h hh
+    obtain ⟨n,hn⟩ := mem_iUnion.mp hh
+    have hq : p i+(Face.scale n)⁻¹*h i = c := (show Face.localMap p n h ∈ capFace i c from hn)
+    rw [hp] at hq
+    have hh : (Face.scale n)⁻¹*h i=0 := by linarith
+    exact (mul_eq_zero.mp hh).resolve_left (inv_ne_zero (scale_pos n).ne')
+  · intro h hh
+    refine subset_closure (mem_iUnion.mpr ⟨1,show Face.localMap p 1 h ∈ capFace i c from ?_⟩)
+    change p i+(Face.scale 1)⁻¹*h i=c
+    rw [hp,show h i=0 from hh,mul_zero,add_zero]
+
+/-- The profile likelihood ratio for the top face of a capped coordinate is
+chi-bar-square, given tight local errors of the two fits. -/
+theorem cap_lr [IsProbabilityMeasure P] {p : InteriorPoint E}
+    {ℓ : X → E → ℝ} {g : X → E → E} {Hess : X → E → E →L[ℝ] E}
+    (H : LocalLikelihood (ν:=ν) p ℓ g Hess)
+    {M : Matrix (Fin d) (Fin d) ℝ}
+    (S : ScoreMoments ν (fun x ↦ g x p.truth) M)
+    (hmean : (∫ x,Hess x p.truth ∂ν) = -op M)
+    (sample : IIDSample P ν) (i : Fin d) {c : ℝ} (hc : 0 < c) (hp : p.truth i = c)
+    (m f : EstimatorSequence Ω E)
+    (hm : MaximizesInProbability sample ℓ (capDomain i c) m)
+    (hf : MaximizesInProbability sample ℓ (capFace i c) f)
+    (htD : BoundedInProbability P (rootNError m.estimate p.truth))
+    (htF : BoundedInProbability P (rootNError f.estimate p.truth))
+    (hmeas : ∀ n, AEMeasurable (fun ω ↦ sampleLogLikelihood sample ℓ n ω (m.estimate n ω) -
+      sampleLogLikelihood sample ℓ n ω (f.estimate n ω)) P) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood sample ℓ n ω (m.estimate n ω) -
+        sampleLogLikelihood sample ℓ n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw := by
+  have hv : -EuclideanSpace.basisFun (Fin d) ℝ i ≠ 0 := by
+    intro h
+    have hh := congrArg (fun q : E ↦ q i) h
+    simp [EuclideanSpace.basisFun_apply] at hh
+  exact profiled_lr H S hmean sample (capDomain_convex i c) (capFace_convex i c)
+    ⟨hp ▸ hc.le, hp.le⟩ hp hv (capDomain_tangent i hc hp) (capFace_tangent i hp)
+    m f hm hf htD htF hmeas
+
 end Gaussian
 
 end Asymptotics.FaceHessianCommon

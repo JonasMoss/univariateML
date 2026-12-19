@@ -50,12 +50,9 @@ theorem t_shape (p : V) : t p 1 = p 2 := rfl
 def fitDomain : Set U := {z | 0 ≤ z 1 ∧ z 1 ≤ 1/2}
 def nullDomain : Set U := {z | z 1=1/2}
 
-theorem fit_convex : Convex ℝ fitDomain :=
-  ((convex_Ici (0:ℝ)).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 1).toLinearMap)).inter
-    ((convex_Iic (1/2:ℝ)).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 1).toLinearMap))
+theorem fit_convex : Convex ℝ fitDomain := capDomain_convex 1 (1/2:ℝ)
 
-theorem null_convex : Convex ℝ nullDomain :=
-  (convex_singleton (1/2:ℝ)).linear_preimage ((PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin 2 ↦ ℝ) 1).toLinearMap)
+theorem null_convex : Convex ℝ nullDomain := capFace_convex 1 (1/2:ℝ)
 
 theorem heavy_truth {p : V} (hp : p 2=1/2) : p ∈ heavyDomain := by
   change 0<p 2 ∧ p 2<1
@@ -99,61 +96,16 @@ theorem interior_report {p : V} {z : U} (hz : 0<z 1 ∧ z 1<1/2) :
   exact ⟨stdReport_mem hq,stdChart_report hq,chart_location p z⟩
 
 theorem local_lower {p : V} (hp : p 2=1/2) (h : U) :
-    ∀ᶠ n in atTop, 0≤Face.localMap (t p) n h 1 := by
-  have hs : Tendsto (fun n : ℕ ↦ (Face.scale n)⁻¹) atTop (𝓝 0) := by
-    refine (tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).congr' ?_
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    rw [Face.scale_eq hn]; rfl
-  have hl : Tendsto (fun n : ℕ ↦ t p 1+(Face.scale n)⁻¹*h 1) atTop (𝓝 (t p 1)) := by
-    simpa using tendsto_const_nhds.add (hs.mul_const (h 1))
-  have hpos : 0<t p 1 := by rw [t_shape,hp]; norm_num
-  exact (hl.eventually (Ioi_mem_nhds hpos)).mono fun _ hn ↦ hn.le
+    ∀ᶠ n in atTop, 0≤Face.localMap (t p) n h 1 :=
+  cap_local_lower 1 (c := 1/2) (by norm_num) (by rw [t_shape,hp]) h
 
 theorem fit_tangent {p : V} (hp : p 2=1/2) :
-    tangent fitDomain (t p) = {h | 0 ≤ ⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ} := by
-  have he : {h : U | 0≤⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ} = {h : U | h 1≤0} := by
-    ext h
-    rw [mem_ofPred_eq,mem_ofPred_eq,inner_neg_left,EuclideanSpace.basisFun_inner,neg_nonneg]
-  rw [he]
-  apply Subset.antisymm
-  · apply closure_minimal _ (isClosed_le (PiLp.continuous_apply 2 _ 1) continuous_const)
-    intro h hh
-    obtain ⟨n,hn⟩ := mem_iUnion.mp hh
-    have hq : Face.localMap (t p) n h ∈ fitDomain := hn
-    have hshape : Face.localMap (t p) n h 1≤1/2 := hq.2
-    change t p 1+(Face.scale n)⁻¹*h 1≤1/2 at hshape
-    rw [t_shape,hp] at hshape
-    exact nonpos_of_mul_nonpos_right (by linarith) (inv_pos.mpr (scale_pos n))
-  · intro h hh
-    obtain ⟨n,hn⟩ := (local_lower hp h).exists
-    apply subset_closure
-    apply mem_iUnion.mpr
-    refine ⟨n,show Face.localMap (t p) n h ∈ fitDomain from ⟨hn,?_⟩⟩
-    change t p 1+(Face.scale n)⁻¹*h 1≤1/2
-    rw [t_shape,hp]
-    linarith [mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr (scale_pos n).le) hh]
+    tangent fitDomain (t p) = {h | 0 ≤ ⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ} :=
+  capDomain_tangent 1 (by norm_num) (by rw [t_shape,hp])
 
 theorem null_tangent {p : V} (hp : p 2=1/2) :
-    tangent nullDomain (t p) = {h | ⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ=0} := by
-  have he : {h : U | ⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ=0} = {h : U | h 1=0} := by
-    ext h
-    rw [mem_ofPred_eq,mem_ofPred_eq,inner_neg_left,EuclideanSpace.basisFun_inner,neg_eq_zero]
-  rw [he]
-  apply Subset.antisymm
-  · apply closure_minimal _ (isClosed_eq (PiLp.continuous_apply 2 _ 1) continuous_const)
-    intro h hh
-    obtain ⟨n,hn⟩ := mem_iUnion.mp hh
-    have hq : Face.localMap (t p) n h ∈ nullDomain := hn
-    change t p 1+(Face.scale n)⁻¹*h 1=1/2 at hq
-    rw [t_shape,hp] at hq
-    have hh : (Face.scale n)⁻¹*h 1=0 := by linarith
-    exact (mul_eq_zero.mp hh).resolve_left (inv_ne_zero (scale_pos n).ne')
-  · intro h hh
-    apply subset_closure
-    apply mem_iUnion.mpr
-    refine ⟨1,show Face.localMap (t p) 1 h ∈ nullDomain from ?_⟩
-    change t p 1+(Face.scale 1)⁻¹*h 1=1/2
-    rw [t_shape,hp,show h 1=0 from hh,mul_zero,add_zero]
+    tangent nullDomain (t p) = {h | ⟪-EuclideanSpace.basisFun (Fin 2) ℝ 1,h⟫_ℝ=0} :=
+  capFace_tangent 1 (by rw [t_shape,hp])
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
@@ -161,31 +113,9 @@ theorem consistent {p : V} (hp : p 2=1/2)
     {D : Set U} (hD : D ⊆ fitDomain) (ht : t p ∈ D)
     (s : IIDSample P (law p)) (m : EstimatorSequence Ω U)
     (hm : MaximizesInProbability s (L p) D m) :
-    Consistent P m.estimate (t p) := by
-  apply consistent_of_positive_excludes m (domain:=D) (K:=D) (truth:=t p)
-    (C:=meanGap s (L p) (t p)) (slack:=fun _ _ ↦ 0)
-  · refine ⟨1,one_pos,fun _ ↦ univ,by simp,?_⟩
-    intro n w hw q hq
-    exact False.elim (hq.2 hq.1)
-  · intro ε hε
-    obtain ⟨δ,hδ,G,hG,hE⟩ := StudentHeavy.excludes_outside_ball (heavy_truth hp) s hε
-    refine ⟨δ,hδ,G,hG,?_⟩
-    intro n w hw q hq
-    have hh := hE n w hw (chart p q) ⟨chart_mem (hD hq.1),?_⟩
-    · simpa [meanGap,L,chart_truth] using hh
-    · intro he
-      have hd : dist (chart p q) p < ε := he
-      have heq := (chart_isometry p).dist_eq q (t p)
-      rw [chart_truth p] at heq
-      exact hq.2.not_gt (heq ▸ hd)
-  · rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+    Consistent P m.estimate (t p) :=
+  Held.consistent_of_ball_excludes s (L := logDensity) (chart_isometry p)
+    (fun _ hq ↦ chart_mem (hD hq)) ht (fun ε hε ↦ by rw [chart_truth]; exact StudentHeavy.excludes_outside_ball (heavy_truth hp) s hε) m hm
 
 theorem sample_measurable {p : V} (s : IIDSample P (law p)) (f : Ω → U)
     (hf : AEMeasurable f P) (n : ℕ) :
@@ -260,16 +190,11 @@ theorem profile_lr {p : V} (hp : p 2=1/2)
         sampleLogLikelihood s (L p) n ω (f.estimate n ω)))
       atTop id (fun _ ↦ P) chiBarLaw := by
   obtain ⟨H⟩ := localLikelihood hp
-  have S := scoreMoments hp
-  have hv : -EuclideanSpace.basisFun (Fin 2) ℝ 1 ≠ 0 := by
-    intro h
-    have hh := congrArg (fun q : U ↦ q 1) h
-    simp [EuclideanSpace.basisFun_apply] at hh
-  have hD := (mle_limit_face hp s m hm).2
-  have hF := (mle_limit_restricted hp null_subset null_convex (null_truth hp) s f hf).2
-  exact profiled_lr H S (mean_hessian hp) s fit_convex null_convex (fit_truth hp) (null_truth hp)
-    hv (fit_tangent hp) (null_tangent hp) m f hm hf
-    (boundedInProbability_of_limit hD) (boundedInProbability_of_limit hF)
+  exact cap_lr H (scoreMoments hp) (mean_hessian hp) s 1 (c := 1/2) (by norm_num)
+    (show t p 1 = 1/2 by rw [t_shape,hp]) m f hm hf
+    (boundedInProbability_of_limit (mle_limit_face hp s m hm).2)
+    (boundedInProbability_of_limit
+      (mle_limit_restricted hp null_subset null_convex (null_truth hp) s f hf).2)
     (fun n ↦ (sample_measurable s _ (m.measurable_estimate n).aemeasurable n).sub
       (sample_measurable s _ (f.measurable_estimate n).aemeasurable n))
 

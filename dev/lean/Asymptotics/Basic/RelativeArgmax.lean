@@ -3,6 +3,7 @@ module
 public import Asymptotics.Face.BoundComparison
 public import Asymptotics.Face.BoundProbability
 public import Asymptotics.Basic.Empirical
+import Asymptotics.Local.Law
 
 set_option linter.style.header false
 
@@ -79,43 +80,26 @@ theorem highProbability_of_bounded (ht : BoundedInProbability P u)
   · exact Or.inl hb
   · exact Or.inr fun hq ↦ hw (hq ((not_lt.mp hb).trans (le_add_of_nonneg_right zero_le_one)))
 
+/-- Relative quadratic growth around a tight reference: the instance of
+`LocalLaw.tendsto_of_comparison` with zero criterion and the growth as the
+quadratic. -/
 theorem tendsto_of_relative_growth {k : ℝ} (hk : 0 < k) (ht : BoundedInProbability P u)
     (hg : ∀ R > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P, ‖u i.1 i.2‖ ≤ R →
       k / 2 * ‖x i.1 i.2 - u i.1 i.2‖ ^ 2 ≤ ε * (1 + ‖x i.1 i.2‖ ^ 2)) :
     TendstoInMeasure P (fun n ω ↦ x n ω - u n ω) atTop (fun _ ↦ 0) := by
-  let U := fun n ω ↦ (u n ω, (1 : ℝ))
-  let X := fun n ω ↦ (x n ω, (1 : ℝ))
-  have ht' : BoundedInProbability P U := by
-    intro η hη
-    obtain ⟨R,hR,hr⟩ := ht η hη
-    refine ⟨max R 1,le_trans hR (le_max_left _ _),?_⟩
-    filter_upwards [hr] with n hn
-    refine lt_of_le_of_lt (measure_mono ?_) hn
-    intro ω hw
-    change max R 1 < ‖(u n ω, (1 : ℝ))‖ at hw
-    rw [Prod.norm_def,norm_one] at hw
-    exact lt_of_not_ge fun hle ↦ hw.not_ge (max_le_max hle le_rfl)
-  have eq (n : ℕ) (ω : Ω) : ‖X n ω - U n ω‖ = ‖x n ω - u n ω‖ := by
-    simp [X,U,Prod.norm_def]
-  have hs : TendstoInMeasure P (fun n ω ↦ X n ω - U n ω) atTop (fun _ ↦ 0) := by
-    apply relative_tendsto ht'
-    intro δ hδ
-    obtain ⟨ε,hε,hc⟩ := relative_comparison (E × ℝ) hk hδ
-    change ∀ᶠ i in highProbability P, ‖X i.1 i.2 - U i.1 i.2‖ ≤ δ * ‖U i.1 i.2‖
-    apply highProbability_of_bounded ht
-    intro R hR
-    filter_upwards [hg R hR ε hε] with i hi hR'
-    apply hc
-    rw [eq]
-    refine (hi hR').trans ?_
-    rw [mul_add,mul_one,add_comm]
-    have h1 : 1 ≤ ‖U i.1 i.2‖ := by simp [U,Prod.norm_def]
-    have h2 : ‖x i.1 i.2‖ ≤ ‖X i.1 i.2‖ := by simp [X,Prod.norm_def]
-    apply add_le_add
-    · gcongr
-    · exact le_mul_of_one_le_right hε.le (one_le_pow₀ h1)
-  rw [tendstoInMeasure_iff_norm] at hs ⊢
-  simpa only [sub_zero,eq] using hs
+  letI : MeasurableSpace E := borel E
+  haveI : BorelSpace E := ⟨rfl⟩
+  refine (LocalLaw.tendsto_of_comparison (a := x) (Aa := fun _ _ ↦ 0) (Ab := fun _ _ ↦ 0)
+    (qa := fun n ω ↦ k / 2 * ‖x n ω - u n ω‖ ^ 2) (qb := fun _ _ ↦ 0) hk ht
+    fun ε hε R η hη ↦ ?_).1
+  filter_upwards [(highProbability_iff.mp (hg (max R 1) (by positivity) ε hε)).eventually
+    (Iio_mem_nhds hη)] with n hn
+  refine ⟨{ω | ‖u n ω‖ ≤ max R 1 → k / 2 * ‖x n ω - u n ω‖ ^ 2 ≤ ε * (1 + ‖x n ω‖ ^ 2)},
+    by rwa [compl_setOf], fun ω hω hR ↦ ⟨(sub_zero _).ge, ?_, ?_, by linarith⟩⟩
+  · rw [zero_sub, abs_neg, abs_of_nonneg (by positivity)]
+    exact hω (hR.trans (le_max_left _ _))
+  · rw [sub_self, abs_zero]
+    positivity
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 

@@ -116,20 +116,13 @@ theorem margin (hb : 0 < b) (ht : t ∈ Icc (0 : ℝ) 1)
     apply Subtype.ext
     exact Measure.map_id.trans (hl.comp hs).map_eq.symm
   rw [Face.highProbability_iff]
-  refine tendsto_order.mpr ⟨fun _ h ↦ Eventually.of_forall fun _ ↦ h.trans_le zero_le, ?_⟩
-  intro η hη
-  have hhalf : 0 < η/2 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by simp⟩
-  obtain ⟨ε,hε,hstrip⟩ := Face.ExactSelection.small_strip hlim (measure_singleton _) hhalf
-  have hg := Face.highProbability_iff.mp (ha ε hε)
-  filter_upwards [hstrip,hg.eventually (Iio_mem_nhds hhalf)] with n ht' hg'
-  have hsub : {ω | ¬ A n ω} ⊆ {ω | |eff t (raw s n ω)| ≤ ε} ∪
-      {ω | ¬ (ε < |eff t (raw s n ω)| → A n ω)} := by
-    intro ω hw
-    rcases le_or_gt |eff t (raw s n ω)| ε with h | h
-    · exact Or.inl h
-    · exact Or.inr fun k ↦ hw (k h)
-  apply lt_of_le_of_lt ((measure_mono hsub).trans (measure_union_le _ _))
-  exact (ENNReal.add_lt_add ht' hg').trans_eq (ENNReal.add_halves η)
+  refine (Face.ExactSelection.sign_bridge hlim (measure_singleton _)
+    (B := fun n ↦ {ω | eff t (raw s n ω) ≤ 0 ↔ A n ω}) fun ε hε ↦
+      ⟨fun n ↦ {ω | ε < |eff t (raw s n ω)| → A n ω}, Face.highProbability_iff.mp (ha ε hε),
+        fun n ω hω hlt ↦ by simp only [mem_setOf_eq] at hω ⊢; tauto⟩).congr
+    fun n ↦ congrArg P (Set.ext fun ω ↦ ?_)
+  simp only [mem_setOf_eq]
+  tauto
 
 end Asymptotics.SkewTHalfSign
 end

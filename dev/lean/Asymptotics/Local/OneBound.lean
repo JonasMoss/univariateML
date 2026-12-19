@@ -50,30 +50,18 @@ private theorem absorb {x b f : ℕ → Ω → E}
     (h : ∀ c > (0 : ℝ), Tendsto (fun n ↦ P {ω | ¬ (‖f n ω‖ ≤ c * ‖x n ω‖ ∧
       ‖x n ω - b n ω‖ ≤ c * ‖x n ω‖)}) atTop (𝓝 0)) :
     TendstoInMeasure P f atTop (fun _ ↦ 0) := by
-  rw [tendstoInMeasure_iff_norm]
-  intro ε hε
-  apply tendsto_order.2
-  refine ⟨fun _ hq ↦ Eventually.of_forall fun _ ↦ hq.trans_le bot_le, ?_⟩
-  intro η hη
-  have hη' : 0 < η / 2 := ENNReal.div_pos_iff.mpr ⟨hη.ne', by simp⟩
-  obtain ⟨R,hR,ht⟩ := hb _ hη'
-  let c := min (1/2 : ℝ) (ε / (2 * R + 1))
-  have hc : 0 < c := by unfold c; positivity
-  filter_upwards [ht, (h c hc).eventually (Iio_mem_nhds hη')] with n hn he
-  refine lt_of_le_of_lt (le_trans (measure_mono ?_) (measure_union_le _ _))
-    ((ENNReal.add_lt_add hn he).trans_le (ENNReal.add_halves η).le)
-  intro ω hw
-  by_contra hm
-  simp only [mem_union, mem_ofPred_eq, not_or, not_lt, not_not] at hm
-  have htri := norm_add_le (x n ω - b n ω) (b n ω)
-  rw [sub_add_cancel] at htri
-  have hc' : c ≤ 1 / 2 := min_le_left _ _
-  have hx : ‖x n ω‖ ≤ 2 * R := by
-    linarith [hm.1, hm.2.2, mul_le_mul_of_nonneg_right hc' (norm_nonneg (x n ω))]
-  have ht' : c * (2 * R + 1) ≤ ε :=
-    (le_div_iff₀ (by positivity : 0 < 2 * R + 1)).mp (min_le_right _ _)
-  have hf := (hm.2.1.trans_lt (mul_lt_mul_of_pos_left (hx.trans_lt (lt_add_one _)) hc)).trans_le ht'
-  exact hf.not_ge (by simpa using hw)
+  have hr := relative_tendsto (x := fun n ω ↦ f n ω + b n ω) hb fun δ hδ ↦
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (h (min (1/2) (δ/2)) (by positivity)) (Eventually.of_forall fun _ ↦ bot_le)
+      (Eventually.of_forall fun n ↦ measure_mono fun ω hω hc ↦ hω ?_)
+  · simpa using hr
+  have hx : ‖x n ω‖ ≤ 2 * ‖b n ω‖ := by
+    have := norm_sub_norm_le (x n ω) (b n ω)
+    nlinarith [hc.2, min_le_left (1/2 : ℝ) (δ/2), norm_nonneg (x n ω)]
+  rw [add_sub_cancel_right]
+  calc ‖f n ω‖ ≤ min (1/2) (δ/2) * ‖x n ω‖ := hc.1
+    _ ≤ δ/2 * (2 * ‖b n ω‖) := mul_le_mul (min_le_right _ _) hx (norm_nonneg _) (by positivity)
+    _ = δ * ‖b n ω‖ := by ring
 
 /-- The same vanishing perturbation accounts for the projected error
 and the distinction between positive and zero depth. -/
@@ -307,6 +295,57 @@ theorem oneBoundLimit_of_approx {J : Matrix (Fin d) (Fin d) ℝ} {b a : ℕ → 
   have hs : Real.sqrt (n : ℝ) ≠ 0 := by positivity
   simp [x, rootNError, real_inner_smul_right, hs]
 
+section Score
+
+variable {f : X → EuclideanSpace ℝ (Fin d)} {J : Matrix (Fin d) (Fin d) ℝ}
+
+/-- A first-order approximation by the projected inverse-information score.
+A perturbation vanishing in probability also recovers exact contact. -/
+theorem score_bound_approx (s : IIDSample P ν) (mom : ScoreMoments ν f J)
+    (m : EstimatorSequence Ω V) {t : V}
+    {g : ℕ → Ω → V}
+    (hr : ∀ ε > (0 : ℝ), Tendsto (fun n ↦ P {ω |
+      ¬ ‖g n ω - (normalizedScore s f n ω - op J (rootNError m.estimate t n ω))‖ ≤
+        ε * ‖rootNError m.estimate t n ω‖}) atTop (𝓝 0))
+    (v : V) (hv : v ≠ 0)
+    (hvi : Tendsto (fun n ↦ P {ω | ¬ (0 ≤ ⟪v, rootNError m.estimate t n ω⟫ ∧
+      ∀ y : V, 0 ≤ ⟪v, y⟫ → ⟪g n ω, y - rootNError m.estimate t n ω⟫ ≤ 0)}) atTop (𝓝 0)) :
+    let x := rootNError m.estimate t
+    let b := fun n ω ↦ op J⁻¹ (normalizedScore s f n ω)
+    TendstoInMeasure P (fun n ω ↦ x n ω - Face.project v (op J⁻¹ v) (b n ω))
+      atTop (fun _ ↦ 0) ∧
+      ∃ a : ℕ → Ω → V, TendstoInMeasure P (fun n ω ↦ a n ω - b n ω) atTop (fun _ ↦ 0) ∧
+        Tendsto (fun n ↦ P {ω | ¬ (⟪v, x n ω⟫ = 0 ↔ ⟪v, a n ω⟫ ≤ 0)}) atTop (𝓝 0) := by
+  let A := op J⁻¹
+  have hinv (y : V) : op J (A y) = y := by
+    unfold A
+    rw [← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv J ((Matrix.isUnit_iff_isUnit_det _).mp mom.posDef.isUnit), map_one]
+    rfl
+  have hCLT := mom.inverse_information_clt s
+  have hlim := hCLT.continuous_comp (Face.continuous_project v (A v))
+  exact Face.perturbed_projection (Face.matrixInformation mom.posDef)
+    A hinv (inverse_information_pos mom.posDef hv) (x := rootNError m.estimate t)
+    (z := normalizedScore s f) (boundedInProbability_of_limit hlim) hvi hr
+
+/-- A fitted score with a relative linearization error and the halfspace
+variational inequality gives both the limit law and exact contact frequency. -/
+theorem score_bound_limit (s : IIDSample P ν) (mom : ScoreMoments ν f J)
+    (m : EstimatorSequence Ω V) {t : V} (hcons : Consistent P m.estimate t)
+    {g : ℕ → Ω → V}
+    (hr : ∀ ε > (0 : ℝ), Tendsto (fun n ↦ P {ω |
+      ¬ ‖g n ω - (normalizedScore s f n ω - op J (rootNError m.estimate t n ω))‖ ≤
+        ε * ‖rootNError m.estimate t n ω‖}) atTop (𝓝 0))
+    (v : V) (hv : v ≠ 0)
+    (hvi : Tendsto (fun n ↦ P {ω | ¬ (0 ≤ ⟪v, rootNError m.estimate t n ω⟫ ∧
+      ∀ y : V, 0 ≤ ⟪v, y⟫ → ⟪g n ω, y - rootNError m.estimate t n ω⟫ ≤ 0)}) atTop (𝓝 0)) :
+    OneBoundLimit P m.estimate t v J := by
+  obtain ⟨herr, a, he, hgood⟩ := score_bound_approx s mom m hr v hv hvi
+  exact oneBoundLimit_of_approx (a := a) mom.posDef hv m hcons
+    (mom.inverse_information_clt s) herr he hgood
+
+end Score
+
 variable {p : InteriorPoint (EuclideanSpace ℝ (Fin d))}
   {L : X → EuclideanSpace ℝ (Fin d) → ℝ}
   {g : X → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -321,26 +360,9 @@ theorem LocalLikelihood.bound_limit (h : LocalLikelihood (ν := ν) p L g H)
     (hd : ∀ᶠ z in 𝓝 p.truth, z ∈ D ↔ 0 ≤ ⟪v, z - p.truth⟫)
     (m : EstimatorSequence Ω V) (hcons : Consistent P m.estimate p.truth)
     (hfit : MaximizesInProbability s L D m) :
-    OneBoundLimit P m.estimate p.truth v J := by
-  let A := op J⁻¹
-  let x := rootNError m.estimate p.truth
-  let z := normalizedScore s (fun y ↦ g y p.truth)
-  let b := fun n ω ↦ A (z n ω)
-  let Q := multivariateGaussian (0 : V) J⁻¹
-  have hinv (y : V) : op J (A y) = y := by
-    unfold A
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.mul_nonsing_inv J ((Matrix.isUnit_iff_isUnit_det _).mp mom.posDef.isUnit), map_one]
-    rfl
-  have hpos := inverse_information_pos mom.posDef hv
-  have hCLT : TendstoInDistribution b atTop id (fun _ ↦ P) Q := mom.inverse_information_clt s
-  have hp := Face.continuous_project v (A v)
-  have hlim := hCLT.continuous_comp hp
-  have hvi := h.bound_variational s m v hd hcons hfit
-  obtain ⟨herr,a,he,hgood⟩ := Face.perturbed_projection (Face.matrixInformation mom.posDef)
-    A hinv hpos (x := x) (z := z) (boundedInProbability_of_limit hlim) hvi
-    (h.gradient_remainder s m hcons (op J) hm)
-  exact oneBoundLimit_of_approx (a := a) (b := b) mom.posDef hv m hcons hCLT herr he hgood
+    OneBoundLimit P m.estimate p.truth v J :=
+  score_bound_limit s mom m hcons (h.gradient_remainder s m hcons (op J) hm) v hv
+    (h.bound_variational s m v hd hcons hfit)
 
 /-- A simultaneous gap upgrades the local law to the global MLE. -/
 theorem LocalLikelihood.global_bound_limit [IsProbabilityMeasure ν]

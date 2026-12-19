@@ -171,8 +171,13 @@ theorem coordinate_mle_limit_wald {sample : IIDSample P ν} {p : InteriorPoint E
       (point (includeCoordinates e) p (freeTruth e p.truth)).domain m) :
     Consistent P m.estimate (freeTruth e p.truth) ∧
       Efficient P m.estimate (freeTruth e p.truth) (J.submatrix e e) := by
-  have h' := mle_limit_wald h hmean hs he hw (includeCoordinates e)
-    (includeCoordinates_isometry e) (freeTruth e p.truth) m hm
+  have ha := includeCoordinates_isometry e
+  have hw' : WaldCondition ν (embed ∘ chart (includeCoordinates e) p.truth (freeTruth e p.truth))
+      (freeTruth e p.truth) (fun x z ↦ L x (chart _ p.truth (freeTruth e p.truth) z)) :=
+    wald_restrict _ (by simpa [chart] using hw)
+  have h' := mle_limit_of_consistent h hmean hs _ ha _ m (hw'.consistent_of_isMaxOn
+    (he.comp (chart_isometry _ ha p.truth _).isEmbedding) sample m (point _ p _).truth_mem
+    hm.tendsto_failure_isMaxOn) hm
   rwa [includeCoordinates_information] at h'
 
 end General

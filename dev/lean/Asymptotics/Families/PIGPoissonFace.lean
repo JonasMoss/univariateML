@@ -471,22 +471,9 @@ theorem consistent {μ : ℝ} (hμ : 0<μ) {D : Set V} (hD : D⊆domain)
     (ht : truth μ∈D) (s : IIDSample P (truthLaw μ hμ)) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability s logDensity D m) :
     Consistent P m.estimate (truth μ) := by
-  apply consistent_of_positive_excludes m (domain:=D) (K:=D) (truth:=truth μ)
-    (C:=meanGap s logDensity (truth μ)) (slack:=fun _ _ ↦ 0)
-  · refine ⟨1,one_pos,fun _ ↦ univ,by simp,?_⟩
-    intro n w hw q hq
-    exact False.elim (hq.2 hq.1)
-  · intro ε hε
-    obtain ⟨δ,hδ,h⟩ := excludes_away hμ s hε
-    exact ⟨δ,hδ,h.mono (fun q hq ↦ ⟨hD hq.1,hq.2⟩) le_rfl⟩
-  · rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  refine Held.consistent_of_separated s ht (fun ε hε ↦ ?_) m hm
+  obtain ⟨δ,hδ,h⟩ := excludes_away hμ s hε
+  exact ⟨δ,hδ,h.mono (fun q hq ↦ ⟨hD hq.1,hq.2⟩) le_rfl⟩
 
 def chart (q : V) : V := !₂[PIGRegular.z q-PIGRegular.t q,q 1/PIGRegular.z q]
 

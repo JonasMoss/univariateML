@@ -424,36 +424,23 @@ theorem consistent {μ : ℝ} (hμ : 0<μ) {D : Set U} (hD : D⊆fitDomain μ)
     (ht : (0:U)∈D) (s : IIDSample P (PIGPoissonFace.truthLaw μ hμ)) (m : EstimatorSequence Ω U)
     (hm : MaximizesInProbability s (L μ) D m) :
     Consistent P m.estimate 0 := by
-  apply consistent_of_positive_excludes m (domain:=D) (K:=D) (truth:=(0:U))
-    (C:=meanGap s (L μ) 0) (slack:=fun _ _ ↦ 0)
-  · refine ⟨1,one_pos,fun _ ↦ univ,by simp,?_⟩
-    intro n w hw q hq
-    exact False.elim (hq.2 hq.1)
-  · intro ε hε
-    obtain ⟨δ,hδ,G,hG,h⟩ := PIGPoissonFace.excludes_away hμ s hε
-    refine ⟨δ,hδ,G,hG,?_⟩
-    intro n w hw z hz
-    have hq := chart_mem hμ (hD hz.1)
-    have hdist : dist z (0:U)≤dist (chart μ z) (PIGPoissonFace.truth μ) := by
-      rw [dist_zero_right,dist_eq_norm,EuclideanSpace.norm_eq,Fin.sum_univ_one,Real.sqrt_sq (norm_nonneg _)]
-      have h := PiLp.norm_apply_le (chart μ z-PIGPoissonFace.truth μ) (0:Fin 2)
-      change |μ-z 0-μ|≤_ at h
-      rw [show μ-z 0-μ= -z 0 by ring,abs_neg] at h
-      exact h
-    have he := h n w hw (chart μ z) ⟨hq,hz.2.trans hdist⟩
-    have hEq (k : ℕ) (q : U) (hq' : q∈fitDomain μ) :
-        L μ k q=PIGPoissonFace.logDensity k (chart μ q) := by
-      rw [L_eq hμ hq',PIGPoissonFace.extLog_eq (chart_mem hμ hq')]
-    simpa only [meanGap,empiricalMean,hEq _ _ (hD hz.1),hEq _ _ (fit_truth hμ),
-      chart_zero μ hμ] using he
-  · rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  refine Held.consistent_of_separated s ht (fun ε hε ↦ ?_) m hm
+  obtain ⟨δ,hδ,G,hG,h⟩ := PIGPoissonFace.excludes_away hμ s hε
+  refine ⟨δ,hδ,G,hG,?_⟩
+  intro n w hw z hz
+  have hq := chart_mem hμ (hD hz.1)
+  have hdist : dist z (0:U)≤dist (chart μ z) (PIGPoissonFace.truth μ) := by
+    rw [dist_zero_right,dist_eq_norm,EuclideanSpace.norm_eq,Fin.sum_univ_one,Real.sqrt_sq (norm_nonneg _)]
+    have h := PiLp.norm_apply_le (chart μ z-PIGPoissonFace.truth μ) (0:Fin 2)
+    change |μ-z 0-μ|≤_ at h
+    rw [show μ-z 0-μ= -z 0 by ring,abs_neg] at h
+    exact h
+  have he := h n w hw (chart μ z) ⟨hq,hz.2.trans hdist⟩
+  have hEq (k : ℕ) (q : U) (hq' : q∈fitDomain μ) :
+      L μ k q=PIGPoissonFace.logDensity k (chart μ q) := by
+    rw [L_eq hμ hq',PIGPoissonFace.extLog_eq (chart_mem hμ hq')]
+  simpa only [meanGap,empiricalMean,hEq _ _ (hD hz.1),hEq _ _ (fit_truth hμ),
+    chart_zero μ hμ] using he
 
 theorem L_measurable (μ : ℝ) : Measurable (fun z : ℕ×U ↦ L μ z.1 z.2) := by
   apply measurable_from_prod_countable_right
