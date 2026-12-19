@@ -87,6 +87,8 @@ public import Asymptotics.Basic.AffinityTest
 public import Asymptotics.Basic.LogWindow
 public import Asymptotics.Basic.LogWindowPower
 public import Asymptotics.Basic.PolynomialNet
+public import Asymptotics.Basic.Hellinger
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Basic.QuadraticSeparation
 public import Asymptotics.Basic.ScoreCovariance
 public import Asymptotics.Basic.ScoreNorm
@@ -2387,7 +2389,6 @@ public import Asymptotics.Families.GenBetaGammaWindow
 public import Asymptotics.Families.GenBetaSinh
 public import Asymptotics.Families.GenBetaSinhChord
 public import Asymptotics.Families.GenBetaSoftAffinity
-public import Asymptotics.Families.GenBetaSoftBounded
 public import Asymptotics.Families.GenBetaSoftBox
 public import Asymptotics.Families.GenBetaSoftBulk
 public import Asymptotics.Families.GenBetaSoftConditional

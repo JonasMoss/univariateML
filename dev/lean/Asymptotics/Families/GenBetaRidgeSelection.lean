@@ -50,12 +50,8 @@ theorem exclusion (s : IIDSample P (expMeasure 1)) :
   obtain ⟨K, hk, hb⟩ := strip_bound s
   obtain ⟨A, hA, hm⟩ := intermediate_limit hk hb
   have hA' : 0 < A := by linarith
-  have he : ∀ᵐ w ∂P, ∀ j, 0 < s.obs j w :=
-    ae_all_iff.mpr fun j ↦ ((s.law j).ae_iff (p := fun y ↦ 0 < y) (by fun_prop)).mpr
-      (TauCeti.Probability.ae_pos_expMeasure 1)
-  have hp : ∀ᶠ i in highProbability P, ∀ j, 0 < s.obs j i.2 :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp he).symm)
-  filter_upwards [hm, hp, compact_limit s hA', sparse_cutoff s,
+  filter_upwards [hm, s.highProbability_obs measurableSet_Ioi
+    (TauCeti.Probability.ae_pos_expMeasure 1), compact_limit s hA', sparse_cutoff s,
     shift_limit s (show (0 : ℝ) < 1 / 2 by norm_num)] with i hi hx hc hs ht
   refine ⟨?_, gamma_outer (fun j ↦ hx j) hA' hc, ?_⟩
   · intro a l q ha ho hl hq

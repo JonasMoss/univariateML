@@ -1,4 +1,5 @@
 module
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.HalfStudentNormalConfine
 public import Asymptotics.Families.HalfStudentSelectionTail
 
@@ -153,22 +154,8 @@ theorem log_integrable {b t : ℝ} (hb : 0<b) (ht : t∈Icc (0:ℝ) 1) :
 
 theorem interval_bound {b t C : ℝ} (hb : 0<b) (hC : 0<C)
     (hK : ∀ x,H b t x≤C) (m d : ℝ) (hd : 0<d) :
-    (Q b t (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) := by
-  let S := Icc (m-2*d) (m+2*d)
-  have hm : MeasurableSet S := measurableSet_Icc
-  have hh : Q b t S≤ENNReal.ofReal C*volume S := by
-    unfold Q
-    rw [withDensity_apply _ hm]
-    calc
-      _ ≤ ∫⁻ _ in S, ENNReal.ofReal C ∂(volume : Measure ℝ).restrict (Ioi 0) :=
-        lintegral_mono (fun x ↦ ENNReal.ofReal_le_ofReal (hK x))
-      _ ≤ ∫⁻ _ in S,ENNReal.ofReal C ∂(volume : Measure ℝ) :=
-        lintegral_mono' (Measure.restrict_mono_measure (s:=S) (Measure.restrict_le_self (μ:=(volume : Measure ℝ)) (s:=Ioi 0))) le_rfl
-      _ = _ := by simp [hm]
-  have hv : volume S=ENNReal.ofReal (4*d) := by
-    simp [S,Real.volume_Icc,show m+2*d-(m-2*d)=4*d by ring]
-  rw [hv,← ENNReal.ofReal_mul hC.le] at hh
-  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hh).trans_eq (ENNReal.toReal_ofReal (by positivity))
+    (Q b t (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) :=
+  withDensity_interval_le Measure.restrict_le_self hK (fun x ↦ (H_pos hb t x).le) m d hd
 
 
 section Sample

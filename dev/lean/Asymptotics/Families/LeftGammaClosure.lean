@@ -107,9 +107,11 @@ theorem gammaError_uniform {R : ℝ} (hR : 0<R) {e : ℝ} (he : 0<e) :
   unfold gammaError gammaTerm LeftGammaProfile.gain LeftGammaProfile.limitGain GammaPowerLayer.normalizer
   ring_nf
 
-theorem gammaError_vanishes (ha : 0<a) (s : IIDSample P (expMeasure a))
-    (m : EstimatorSequence Ω (ℝ×ℝ))
-    (hm : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+omit [IsProbabilityMeasure P] in
+theorem gammaError_vanishes (ha : 0<a) {m : EstimatorSequence Ω (ℝ×ℝ)}
+    (hr : TendstoInMeasure P (fun n w ↦ (m.estimate n w).1/a) atTop (fun _ ↦ 1))
+    (ht : BoundedInProbability P (fun n w ↦ (m.estimate n w).2))
+    (hm : Tendsto (fun n ↦ P {w | m.estimate n w∉profileDomain}) atTop (𝓝 0)) :
     TendstoInMeasure P (fun n w ↦ gammaError n ((m.estimate n w).1/a*(m.estimate n w).2))
       atTop (fun _ ↦ 0) := by
   rw [tendstoInMeasure_iff_norm]
@@ -117,20 +119,19 @@ theorem gammaError_vanishes (ha : 0<a) (s : IIDSample P (expMeasure a))
   refine tendsto_order.2 ⟨fun x hx ↦ Eventually.of_forall fun n ↦ hx.trans_le bot_le,?_⟩
   intro η hη
   have hη3 : 0<η/3 := ENNReal.div_pos_iff.mpr ⟨hη.ne',by norm_num⟩
-  obtain ⟨R,hR,hb⟩ := width_tight ha s m hm (η/3) hη3
+  obtain ⟨R,hR,hb⟩ := ht (η/3) hη3
   let U := 2*max R 1
   have hU : 0<U := by dsimp [U]; positivity
-  have hc := (tendstoInMeasure_iff_norm.mp (ratio_consistent ha s m hm)) (1/2) (by norm_num)
-  filter_upwards [eventually_gt_atTop (0:ℕ),gammaError_uniform hU he,hb,
-    hc.eventually (Iio_mem_nhds hη3),hm.eventually (Iio_mem_nhds hη3)] with n hn hN hW hC hF
+  have hc := (tendstoInMeasure_iff_norm.mp hr) (1/2) (by norm_num)
+  filter_upwards [gammaError_uniform hU he,hb,
+    hc.eventually (Iio_mem_nhds hη3),hm.eventually (Iio_mem_nhds hη3)] with n hN hW hC hF
   let A := {w | R<‖(m.estimate n w).2‖}
   let B := {w | (1/2:ℝ)≤‖(m.estimate n w).1/a-1‖}
-  let F := {w | ¬fitEvent s m n w}
+  let F := {w | m.estimate n w∉profileDomain}
   have hsub : {w | e≤‖gammaError n ((m.estimate n w).1/a*(m.estimate n w).2)-0‖}⊆A∪B∪F := by
     intro w hw
     by_contra! h
-    have hfit : fitEvent s m n w := not_not.mp (fun h' ↦ h (Or.inr h'))
-    have hq := (hfit hn).1
+    have hq : m.estimate n w∈profileDomain := not_not.mp (fun h' ↦ h (Or.inr h'))
     have hp : 0<(m.estimate n w).1/a := div_pos hq.1 ha
     have hwidth : (m.estimate n w).2≤R := by
       have hh : ‖(m.estimate n w).2‖≤R := le_of_not_gt fun hh ↦ h (Or.inl (Or.inl hh))
@@ -174,7 +175,8 @@ theorem endpoint_width_limit (ha : 0<a) (s : IIDSample P (expMeasure a))
     (gammaError_measurable n).comp_aemeasurable ((hc n).mul (m.measurable_estimate n).snd.aemeasurable)
   have h := fittedTuple_limit ha s m hm
   have h1 := h.prodMk_of_tendstoInMeasure_const _ _ _ (ratio_consistent ha s m hm) hc
-  have h2 := h1.prodMk_of_tendstoInMeasure_const _ _ _ (gammaError_vanishes ha s m hm) hg
+  have h2 := h1.prodMk_of_tendstoInMeasure_const _ _ _ (gammaError_vanishes ha (ratio_consistent ha s m hm)
+    (width_tight ha s m hm) (domain_of_fit hm)) hg
   let f (z : ((ℝ×ℝ)×ℝ)×ℝ) :=
     (z.1.1.1,(z.1.1.2+z.2+(z.1.2-1)*z.1.1.1*(eulerMascheroniConstant-1))/z.1.2)
   have hf : Measurable f := by unfold f; fun_prop

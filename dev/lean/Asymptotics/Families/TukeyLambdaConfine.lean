@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.TukeyLambdaBase
 import all Asymptotics.Families.StudentCommon
 import all Asymptotics.Families.StudentSmallDf
@@ -49,18 +50,8 @@ theorem upperLog_radial {p : V} (hp : p∈domain) (x : ℝ) {q : V} (hq : q∈fi
 
 theorem interval_bound {p : V} (hp : p∈domain) {C : ℝ}
     (hC : ∀ x,density x p≤C) (m d : ℝ) (hd : 0<d) :
-    (law p (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) := by
-  let S : Set ℝ := Icc (m-2*d) (m+2*d)
-  have hm : MeasurableSet S := measurableSet_Icc
-  haveI : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.mpr (by simp [S])
-  have hi := (density_integrable_integral hp).1.restrict (s := S)
-  have hn : 0≤ᵐ[volume.restrict S] fun x ↦ density x p := ae_of_all _ fun x ↦ (truth_density_pos hp x).le
-  change (law p S).toReal≤_
-  rw [law,withDensity_apply _ hm,← ofReal_integral_eq_lintegral_ofReal hi hn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hn)]
-  calc
-    _ ≤ ∫ x in S,C := integral_mono hi (integrable_const C) hC
-    _ = _ := by simp [S,Real.volume_Icc,show m+2*d-(m-2*d)=4*d by ring,hd.le,mul_comm] <;> ring <;> simp
+    (law p (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) :=
+  withDensity_interval_le le_rfl hC (fun x ↦ (truth_density_pos hp x).le) m d hd
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 

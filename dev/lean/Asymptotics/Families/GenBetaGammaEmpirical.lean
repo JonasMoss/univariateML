@@ -22,19 +22,6 @@ namespace Asymptotics
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem IIDSample.empiricalMean_highProbability {X : Type*} [MeasurableSpace X]
-    {ν : Measure X} (s : IIDSample P ν) {f : X → ℝ} (hm : Measurable f)
-    (hi : Integrable f ν) {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ i in Face.highProbability P,
-      |empiricalMean s f i.1 i.2 - ∫ x, f x ∂ν| < ε := by
-  have ht : TendstoInMeasure P (empiricalMean s f) atTop (fun _ ↦ ∫ x, f x ∂ν) :=
-    tendstoInMeasure_of_tendsto_ae (fun n ↦
-      ((Finset.aemeasurable_fun_sum (Finset.range n) fun i _ ↦
-        hm.comp_aemeasurable (s.law i).aemeasurable).const_smul ((n : ℝ)⁻¹)).aestronglyMeasurable)
-      (s.empiricalMean_tendsto_ae hm hi)
-  simpa only [Face.highProbability_iff, not_lt, Real.norm_eq_abs] using
-    tendstoInMeasure_iff_norm.mp ht ε he
-
 namespace GenBetaGamma
 noncomputable section
 open GenBetaGammaScore (V integrable_pow)

@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaGammaRecover
+public import Asymptotics.Basic.Hellinger
 import TauCeti.Probability.Distributions.Gamma.Basic
 
 set_option linter.style.header false
@@ -66,24 +67,17 @@ private theorem square_integrable (hq : 0 < q) (hr : 0 < r) (hv : v ∈ positive
   exact zero_ne_one he
 
 theorem ratio_integrable (hq : 0 < q) (hr : 0 < r) (hv : v ∈ positiveDomain) :
-    Integrable (ratio q r v) μ := by
+    Integrable (ratio q r v) μ :=
   let _ := isProbabilityMeasure_gammaMeasure hq hr
-  exact ((memLp_two_iff_integrable_sq (ratio_measurable q r v).aestronglyMeasurable).mpr
-    (square_integrable hq hr hv)).integrable (by norm_num)
+  (affinity_error (ratio_measurable q r v).aestronglyMeasurable (square_integrable hq hr hv)).1
 
 private theorem error_integral (hq : 0 < q) (hr : 0 < r) (hv : v ∈ positiveDomain) :
     Integrable (fun x ↦ (ratio q r v x - 1)^2) μ ∧
     (∫ x, (ratio q r v x - 1)^2 ∂μ) = 2 * (1 - ∫ x, ratio q r v x ∂μ) := by
   let _ := isProbabilityMeasure_gammaMeasure hq hr
-  have hi := square_integrable hq hr hv
-  have hd := (ratio_integrable hq hr hv).const_mul 2
-  have hsub : Integrable (fun x ↦ ratio q r v x ^ 2 - 2 * ratio q r v x) μ := hi.sub hd
-  have h1 : Integrable (fun _ : ℝ ↦ (1 : ℝ)) μ := integrable_const 1
-  simp_rw [sub_sq, mul_one, one_pow]
-  refine ⟨hsub.add h1, ?_⟩
-  rw [integral_add hsub h1, integral_sub hi hd, integral_const_mul, integral_const,
-    probReal_univ, one_smul, ratio_square hq hr hv]
-  ring
+  obtain ⟨-, hi, he⟩ :=
+    affinity_error (ratio_measurable q r v).aestronglyMeasurable (square_integrable hq hr hv)
+  exact ⟨hi, by rw [he, ratio_square hq hr hv]; ring⟩
 
 /-- Near-unit affinity forces a subsequence of log kernels to agree in
 the limit with the gamma log density at almost every positive point. -/
@@ -92,33 +86,13 @@ theorem log_subseq (hq : 0 < q) (hr : 0 < r) {w : ℕ → V}
     (ha : ∀ n : ℕ, 1 - 1 / ((n : ℝ) + 1) < ∫ x, ratio q r (w n) x ∂μ) :
     ∃ f : ℕ → ℕ, ∀ᵐ x : ℝ ∂volume, 0 < x →
       Tendsto (fun n ↦ logKernel (w (f n)) x) atTop (𝓝 (log (gammaPDFReal q r x))) := by
-  let D (n : ℕ) (x : ℝ) := (ratio q r (w n) x - 1)^2
-  have hi (n : ℕ) : Integrable (D n) μ := (error_integral hq hr (hw n)).1
-  have ht : Tendsto (fun n ↦ ∫ x, D n x ∂μ) atTop (𝓝 0) := by
-    have hlim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 2
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun n ↦ integral_nonneg (fun x ↦ sq_nonneg _)) ?_
-    intro n
-    exact (error_integral hq hr (hw n)).2.trans_le (by linarith only [ha n])
-  have hm : TendstoInMeasure μ D atTop 0 := by
-    apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
-    have h := ENNReal.tendsto_ofReal ht
-    rw [ENNReal.ofReal_zero] at h
-    refine h.congr' (Eventually.of_forall fun n ↦ ?_)
-    dsimp only
-    rw [sub_zero, eLpNorm_one_eq_lintegral_eNorm (hi n).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
-    simp only [D, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (_ : ℝ))]
-  obtain ⟨f, _, hf⟩ := hm.exists_seq_tendsto_ae
+  obtain ⟨f, _, hf⟩ := affinity_subseq (fun n ↦ (error_integral hq hr (hw n)).1)
+    (fun n ↦ (error_integral hq hr (hw n)).2.le) ha
   have hp : Measurable (gammaPDF q r) := (measurable_gammaPDFReal _ _).ennreal_ofReal
   refine ⟨f, ?_⟩
   filter_upwards [(ae_withDensity_iff hp).mp hf] with x hx
   intro hx'
-  have h := hx (ENNReal.ofReal_pos.mpr (gammaPDFReal_pos hq hr hx')).ne'
-  have hr' : Tendsto (fun n ↦ ratio q r (w (f n)) x) atTop (𝓝 1) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    simpa only [D, Real.dist_eq, Pi.zero_apply, sqrt_zero, Real.sqrt_sq_eq_abs] using h.sqrt
+  have hr' := hx (ENNReal.ofReal_pos.mpr (gammaPDFReal_pos hq hr hx')).ne'
   have hg := ((hr'.log one_ne_zero).const_mul 2).add_const (log (gammaPDFReal q r x))
   rw [log_one, mul_zero, zero_add] at hg
   refine hg.congr' (Eventually.of_forall fun n ↦ ?_)

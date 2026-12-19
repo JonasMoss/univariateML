@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Asymptotics.Basic.Hellinger
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
@@ -48,22 +49,6 @@ private theorem normalized_increment_limit {f : E → ℝ} {d : E →L[ℝ] ℝ}
   refine h.congr' (Eventually.of_forall fun n ↦ ?_)
   simp only [Function.comp_apply, map_smul, smul_eq_mul]
   ring
-
-private theorem zero_integral_limit_subseq (f : ℕ → X → ℝ)
-    (hn : ∀ n x, 0 ≤ f n x) (hi : ∀ n, Integrable (f n) ν)
-    (ht : Tendsto (fun n ↦ ∫ x, f n x ∂ν) atTop (𝓝 0)) :
-    ∃ k : ℕ → ℕ, StrictMono k ∧
-      ∀ᵐ x ∂ν, Tendsto (fun n ↦ f (k n) x) atTop (𝓝 0) := by
-  have hm : TendstoInMeasure ν f atTop 0 := by
-    apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
-    have h := ENNReal.tendsto_ofReal ht
-    rw [ENNReal.ofReal_zero] at h
-    refine h.congr' (Eventually.of_forall fun n ↦ ?_)
-    dsimp only
-    rw [sub_zero, eLpNorm_one_eq_lintegral_eNorm (hi n).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
-    simp only [Real.norm_of_nonneg (hn _ _)]
-  exact hm.exists_seq_tendsto_ae
 
 variable [FiniteDimensional ℝ E]
 

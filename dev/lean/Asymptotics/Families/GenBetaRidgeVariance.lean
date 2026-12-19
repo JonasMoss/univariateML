@@ -22,6 +22,7 @@ public section
 open Real Set MeasureTheory ProbabilityTheory TauCeti.Probability
 
 namespace Asymptotics.GenBetaRidge
+open UnivariateML.MC2TrigammaIntegral (summable_shifted_inv_pow)
 
 theorem center_bounds_at {p : ℝ} (hp : 0 < p) :
     0 ≤ center p ∧ center p ≤ deriv psi 1 * p := by
@@ -32,8 +33,8 @@ theorem center_bounds_at {p : ℝ} (hp : 0 < p) :
   have htp := one_pos.trans ht.1
   rw [center, ← he, (psi_deriv_series htp).deriv, (psi_deriv_series one_pos).deriv]
   refine ⟨mul_nonneg (tsum_nonneg fun _ ↦ by positivity) hp.le, mul_le_mul_of_nonneg_right ?_ hp.le⟩
-  refine (shifted_pow htp (k := 2) (by decide)).tsum_le_tsum ?_
-    (shifted_pow one_pos (by decide))
+  refine (summable_shifted_inv_pow htp (k := 2) (by decide)).tsum_le_tsum ?_
+    (summable_shifted_inv_pow one_pos (by decide))
   intro j
   exact div_le_div_of_nonneg_left zero_le_one (by positivity)
     (pow_le_pow_left₀ (by positivity) (by linarith [ht.1]) _)
@@ -60,9 +61,9 @@ theorem kernel_variance_bound {a : ℝ} (ha : 0 < a) :
       3 * info / (2 * a) := by
   let p := 1/a
   have hp : 0 < p := one_div_pos.mpr ha
-  have h0 := shifted_pow one_pos (k := 2) (by decide)
-  have h1 := shifted_pow (add_pos one_pos hp) (k := 2) (by decide)
-  have h3 := shifted_pow one_pos (k := 3) (by decide)
+  have h0 := summable_shifted_inv_pow one_pos (k := 2) (by decide)
+  have h1 := summable_shifted_inv_pow (add_pos one_pos hp) (k := 2) (by decide)
+  have h3 := summable_shifted_inv_pow one_pos (k := 3) (by decide)
   have hi : info = 2 * ∑' j : ℕ, 1 / (1+(j:ℝ))^3 := by
     rw [info, (psi_second_series one_pos).deriv, neg_mul, neg_neg]
   let D (j : ℕ) := 2 * (1/(1+(j:ℝ))^3) - a * (1/(1+(j:ℝ))^2 - 1/(1+p+(j:ℝ))^2)

@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaJointIdentify
+public import Asymptotics.Basic.Hellinger
 
 set_option linter.style.header false
 
@@ -75,64 +76,18 @@ private theorem square_integral (hp : p ∈ positiveDomain) (hv : v ∈ positive
       (density_integrable hv u).2
 
 theorem ratio_integrable (hp : p ∈ positiveDomain) (hv : v ∈ positiveDomain) (u : ℝ) :
-    Integrable (ratio p u v) (physicalLaw 0 p) := by
+    Integrable (ratio p u v) (physicalLaw 0 p) :=
   let := physicalLaw_probability hp 0
-  refine ((square_integral hp hv u).1.add (integrable_const 1)).mono'
-    (ratio_measurable p u v).aestronglyMeasurable ?_
-  apply ae_of_all
-  intro x
-  change ‖ratio p u v x‖ ≤ ratio p u v x ^ 2 + 1
-  rw [Real.norm_eq_abs, abs_le]
-  constructor <;> nlinarith [sq_nonneg (ratio p u v x - 1), sq_nonneg (ratio p u v x + 1)]
+  (affinity_error (ratio_measurable p u v).aestronglyMeasurable (square_integral hp hv u).1).1
 
 private theorem error_bound (hp : p ∈ positiveDomain) (hv : v ∈ positiveDomain) (u : ℝ) :
-    let ν := physicalLaw 0 p
-    let R := ratio p u v
-    Integrable (fun x ↦ (R x - 1)^2) ν ∧
-    (∫ x, (R x - 1)^2 ∂ν) ≤ 2 * (1 - ∫ x, R x ∂ν) := by
+    Integrable (fun x ↦ (ratio p u v x - 1)^2) (physicalLaw 0 p) ∧
+    (∫ x, (ratio p u v x - 1)^2 ∂physicalLaw 0 p) ≤
+      2 * (1 - ∫ x, ratio p u v x ∂physicalLaw 0 p) := by
   let := physicalLaw_probability hp 0
-  dsimp only
   obtain ⟨hi, hb⟩ := square_integral hp hv u
-  have hr := (ratio_integrable hp hv u).const_mul 2
-  have h1 : Integrable (fun _ : ℝ ↦ (1 : ℝ)) (physicalLaw 0 p) := integrable_const 1
-  simp_rw [sub_sq, mul_one, one_pow]
-  constructor
-  · exact (hi.sub hr).add h1
-  · have hsub : Integrable (fun x ↦ ratio p u v x ^ 2 - 2 * ratio p u v x)
-        (physicalLaw 0 p) := hi.sub hr
-    rw [integral_add hsub h1, integral_sub hi hr, integral_const_mul, integral_const]
-    simp only [probReal_univ, one_smul]
-    linarith
-
-private theorem ratio_subseq (hp : p ∈ positiveDomain) (u : ℕ → ℝ) (v : ℕ → V)
-    (hv : ∀ n, v n ∈ positiveDomain)
-    (ha : ∀ n : ℕ, 1 - 1 / ((n : ℝ) + 1) < ∫ x, ratio p (u n) (v n) x ∂physicalLaw 0 p) :
-    ∃ f : ℕ → ℕ, ∀ᵐ x ∂physicalLaw 0 p,
-      Tendsto (fun n ↦ ratio p (u (f n)) (v (f n)) x) atTop (𝓝 1) := by
-  let ν := physicalLaw 0 p
-  let D (n : ℕ) (x : ℝ) := (ratio p (u n) (v n) x - 1)^2
-  have hi (n : ℕ) : Integrable (D n) ν := (error_bound hp (hv n) (u n)).1
-  have ht : Tendsto (fun n ↦ ∫ x, D n x ∂ν) atTop (𝓝 0) := by
-    have hlim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 2
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun n ↦ integral_nonneg (fun x ↦ sq_nonneg _)) ?_
-    intro n
-    exact (error_bound hp (hv n) (u n)).2.trans (by linarith only [ha n])
-  have hm : TendstoInMeasure ν D atTop 0 := by
-    apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
-    have h := ENNReal.tendsto_ofReal ht
-    rw [ENNReal.ofReal_zero] at h
-    refine h.congr' (Eventually.of_forall fun n ↦ ?_)
-    dsimp only
-    rw [sub_zero, eLpNorm_one_eq_lintegral_eNorm (hi n).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
-    simp only [D, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (_ : ℝ))]
-  obtain ⟨f, _, hf⟩ := hm.exists_seq_tendsto_ae
-  refine ⟨f, ?_⟩
-  filter_upwards [hf] with x hx
-  rw [tendsto_iff_dist_tendsto_zero]
-  simpa only [D, Real.dist_eq, Pi.zero_apply, sqrt_zero, Real.sqrt_sq_eq_abs] using hx.sqrt
+  obtain ⟨-, he, hq⟩ := affinity_error (ratio_measurable p u v).aestronglyMeasurable hi
+  exact ⟨he, by rw [hq]; linarith⟩
 
 private theorem ratio_to_log {u : ℕ → ℝ} {v : ℕ → V} {x : ℝ}
     (h : Tendsto (fun n ↦ ratio p (u n) (v n) x) atTop (𝓝 1)) :
@@ -159,7 +114,8 @@ theorem lattice_subseq (hp : p ∈ positiveDomain) (u : ℕ → ℝ) (v : ℕ �
       ∀ i : ℕ, Tendsto (fun n ↦ logKernel (v (f n)) (x + i - u (f n))) atTop
         (𝓝 (logKernel p (x + i))) := by
   let := physicalLaw_probability hp 0
-  obtain ⟨f, hf⟩ := ratio_subseq hp u v hv ha
+  obtain ⟨f, -, hf⟩ := affinity_subseq (fun n ↦ (error_bound hp (hv n) (u n)).1)
+    (fun n ↦ (error_bound hp (hv n) (u n)).2) ha
   let good (x : ℝ) := Tendsto (fun n ↦ ratio p (u (f n)) (v (f n)) x) atTop (𝓝 1)
   have hm := (density_measurable hp 0).ennreal_ofReal
   have hg : ∀ᵐ x ∂volume, 0 < x → good x := by

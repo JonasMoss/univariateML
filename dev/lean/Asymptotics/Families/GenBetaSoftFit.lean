@@ -95,50 +95,9 @@ def Global (s : IIDSample P (expMeasure r)) (c : ℝ)
 
 omit [IsProbabilityMeasure P] in
 theorem positive_data (s : IIDSample P (expMeasure r)) :
-    ∀ᶠ i in highProbability P, ∀ j : Fin i.1, 0 ≤ s.obs j i.2 := by
-  have he : ∀ᵐ ω ∂P, ∀ j, 0 < s.obs j ω :=
-    ae_all_iff.mpr fun j ↦ TauCeti.Probability.ae_pos_of_hasLaw_expMeasure (s.law j)
-  apply highProbability_iff.mpr
-  exact tendsto_const_nhds.congr fun n ↦ (ae_iff.mp (he.mono fun ω hw (j : Fin n) ↦ (hw j).le)).symm
-
-theorem hard_eq {n : ℕ} (hn : 0 < n) {a : ℝ} (ha : 0 < a) (d : Fin n → ℝ)
-    {A : ℝ} (hA : 0 < A) (hfit : ∀ b > 0, profiled hn a d (b, 0) ≤ profiled hn a d (A, 0)) :
-    A⁻¹=(∑ i,d i)/(n:ℝ)+contact hn a d := by
-  let f (b : ℝ) := ∑ i, (log b+b*(-d i-contact hn a d))
-  have hmax : IsMaxOn f (Ioi 0) A := by
-    intro b hb
-    have h := hfit b hb
-    change profiled hn a d (b, 0)≤profiled hn a d (A, 0) at h
-    change f b≤f A
-    simpa only [profile_sharp hn ha,f] using h
-  have hd (i : Fin n) : HasDerivAt (fun b ↦ log b+b*(-d i-contact hn a d))
-      (A⁻¹+(-d i-contact hn a d)) A := by
-    convert (hasDerivAt_log hA.ne').add
-      ((hasDerivAt_id A).mul_const (-d i-contact hn a d)) using 1 <;> first | rfl | simp
-  have H := (hmax.isLocalMax (Ioi_mem_nhds hA)).hasDerivAt_eq_zero
-    (HasDerivAt.fun_sum (u:=Finset.univ) (fun i _ ↦ hd i))
-  simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,Finset.sum_const,
-    Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,Finset.sum_neg_distrib] at H
-  have hnR : (n:ℝ)≠0 := by exact_mod_cast hn.ne'
-  apply (mul_left_cancel₀ hnR)
-  rw [mul_add,show (n:ℝ)*((∑ i,d i)/(n:ℝ))=∑ i,d i by field_simp [hnR]]
-  linarith
-
-theorem hard_sample {n : ℕ} (hn : 0 < n) (ha : 0 < a)
-    (s : IIDSample P (expMeasure a)) (w : Ω) {A : ℝ} (hA : 0 < A)
-    (hfit : ∀ b > 0, profiled hn a (fun i : Fin n ↦ s.obs i w) (b, 0) ≤
-      profiled hn a (fun i : Fin n ↦ s.obs i w) (A, 0)) :
-    A=Threshold.exponentialShape s n w := by
-  have h := hard_eq hn ha _ hA hfit
-  rw [contact_sample hn ha s w] at h
-  unfold Threshold.exponentialShape Threshold.exponentialGapMean empiricalMean
-  simp only [id_eq,smul_eq_mul]
-  have he : (∑ i : Fin n,s.obs i w)/(n:ℝ) + -Threshold.sampleMin s n w =
-      (n:ℝ)⁻¹ * ∑ i∈Finset.range n,s.obs i w - Threshold.sampleMin s n w := by
-    rw [Fin.sum_univ_eq_sum_range (f:=fun i : ℕ ↦ s.obs i w)]
-    ring
-  rw [he] at h
-  rw [← h,inv_inv]
+    ∀ᶠ i in highProbability P, ∀ j : Fin i.1, 0 ≤ s.obs j i.2 :=
+  (s.highProbability_obs measurableSet_Ici
+    ((TauCeti.Probability.ae_pos_expMeasure r).mono fun _ h ↦ h.le)).mono fun _ h j ↦ h j
 
 end
 end Asymptotics.GenBetaSoft

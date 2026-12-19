@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Basic.Limit
+public import Asymptotics.Basic.Empirical
 
 set_option linter.style.header false
 
@@ -59,6 +60,43 @@ theorem highProbability_atTop {p : ℕ → Prop} (P : Measure Ω) (h : ∀ᶠ n 
   apply tendsto_const_nhds.congr'
   filter_upwards [h] with n hn
   simp [hn]
+
+/-- An event that holds almost surely at each large sample size holds
+with high probability. -/
+theorem highProbability_of_ae {Q : ℕ × Ω → Prop}
+    (h : ∀ᶠ n in atTop, ∀ᵐ w ∂P, Q (n, w)) :
+    ∀ᶠ nw in highProbability P, Q nw := by
+  rw [highProbability_iff]
+  apply tendsto_const_nhds.congr'
+  filter_upwards [h] with n hn
+  exact (ae_iff.mp hn).symm
+
+theorem highProbability_tendsto {E : Type*} [NormedAddCommGroup E]
+    {X : ℕ → Ω → E} {u : E} (h : Consistent P X u) :
+    Tendsto (fun nw ↦ X nw.1 nw.2) (highProbability P) (𝓝 u) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  rw [highProbability_iff]
+  simpa only [not_lt] using tendstoInMeasure_iff_dist.mp h ε hε
+
+/-- Every observation lies in a measurable set of full law. -/
+theorem _root_.Asymptotics.IIDSample.highProbability_obs {X : Type*} [MeasurableSpace X]
+    {ν : Measure X} (s : IIDSample P ν) {p : X → Prop} (hp : MeasurableSet {x | p x})
+    (h : ∀ᵐ x ∂ν, p x) : ∀ᶠ i in highProbability P, ∀ j, p (s.obs j i.2) :=
+  highProbability_of_ae (.of_forall fun _ ↦
+    ae_all_iff.mpr fun j ↦ ((s.law j).ae_iff (measurableSet_setOfPred.mp hp)).mpr h)
+
+theorem _root_.Asymptotics.IIDSample.empiricalMean_highProbability [IsProbabilityMeasure P]
+    {X : Type*} [MeasurableSpace X] {ν : Measure X} (s : IIDSample P ν) {f : X → ℝ}
+    (hm : Measurable f) (hi : Integrable f ν) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ i in highProbability P, |empiricalMean s f i.1 i.2 - ∫ x, f x ∂ν| < ε := by
+  have ht : TendstoInMeasure P (empiricalMean s f) atTop (fun _ ↦ ∫ x, f x ∂ν) :=
+    tendstoInMeasure_of_tendsto_ae (fun n ↦
+      ((Finset.aemeasurable_fun_sum (Finset.range n) fun i _ ↦
+        hm.comp_aemeasurable (s.law i).aemeasurable).const_smul ((n : ℝ)⁻¹)).aestronglyMeasurable)
+      (s.empiricalMean_tendsto_ae hm hi)
+  simpa only [highProbability_iff, not_lt, Real.norm_eq_abs] using
+    tendstoInMeasure_iff_norm.mp ht ε he
 
 theorem relative_tendsto {E : Type*} [NormedAddCommGroup E] {x b : ℕ → Ω → E}
     (hb : BoundedInProbability P b)

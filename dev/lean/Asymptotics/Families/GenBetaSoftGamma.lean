@@ -56,11 +56,8 @@ theorem gamma_gap_of_small_power (hc : 0 < c) (s : IIDSample P (expMeasure r)) (
       (∑ j ∈ Finset.range i.1, physicalLog v (c + s.obs j i.2)) ≤ B i.1 i.2) :
     ∀ᶠ i in highProbability P, ∀ q t : ℝ, 0 < q → 0 < t →
       (∑ j ∈ Finset.range i.1, log (gammaPDFReal q t (c + s.obs j i.2))) ≤ B i.1 i.2 := by
-  have hx : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω :=
-    ae_all_iff.mpr fun j ↦ TauCeti.Probability.ae_pos_of_hasLaw_expMeasure (s.law j)
-  have hx' : ∀ᶠ i in highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp hx).symm)
-  filter_upwards [hf, hx'] with i h hi q t hq ht
+  filter_upwards [hf, s.highProbability_obs measurableSet_Ioi
+    (TauCeti.Probability.ae_pos_expMeasure r)] with i h hi q t hq ht
   exact gamma_le_of_small_power (x := fun j ↦ c + s.obs j i.2)
     (fun j _ ↦ add_pos hc (hi j)) h hq ht
 

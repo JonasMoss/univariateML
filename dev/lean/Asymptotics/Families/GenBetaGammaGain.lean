@@ -60,7 +60,7 @@ theorem gain_eq (hq : 0 < q) (hr : 0 < r)
   have he' : ∀ᶠ i in highProbability P, ∀ n h, h ∈ trialDomain q r →
       sampleLogLikelihood s L n i.2 h = sampleLogLikelihood s F n i.2 h -
         ∑ j ∈ Finset.range n, log (gammaPDFReal q r (s.obs j i.2)) :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp he).symm)
+    highProbability_of_ae (.of_forall fun _ ↦ he)
   filter_upwards [he', wins_iff.mp hm, wins_iff.mp ha] with i hi hu hv
   simp only [gain, gainMap, report, joint, fitPair, hi _ _ hu.1.1, hi _ _ hv.1.1]
   ring

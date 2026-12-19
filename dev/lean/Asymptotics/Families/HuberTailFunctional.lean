@@ -2,8 +2,6 @@ module
 
 public import Asymptotics.Families.HuberTailVector
 public import Asymptotics.Families.RateupCompactCusp
-import all Asymptotics.Families.RateupCompactCusp
-import all Asymptotics.Chaining.CuspChaining
 
 set_option linter.style.header false
 
@@ -55,64 +53,11 @@ theorem functional_limit (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
     rw [integral_sub ((h2 n t).integrable (by norm_num)) (integrable_const _)]
     simp
   have hC := RateupGaussianProcess.kernel_posSemidef_of_moments F hF2 C hlim
-  let G := centeredPath sample D hobs hmean
-  have hGm := centeredPath_aemeasurable sample D hm hobs hmean
-  have hG0 (n : ℕ) (w : Ω) : G n w t₀=0 := by simp [G,centeredPath,hzero]
-  have hK (n : ℕ) : IsAEKolmogorovProcess (fun t w ↦ G n w t) P 2 q M := by
-    let f (t : T) (x : X) := sqrt (n : ℝ) * D n t x
-    have hf (t : T) : Measurable (f t) := (hm n t).const_mul _
-    have hF (t : T) : MemLp (f t) 2 ν := (h2 n t).const_mul _
-    have hi (s t : T) : (∫ x,(f s x-f t x)^2 ∂ν)≤(M:ℝ)*dist s t^q := by
-      have he (x : X) : (f s x - f t x) ^ 2 =
-          (n : ℝ) * (D n s x - D n t x) ^ 2 := by
-        dsimp [f]
-        rw [← mul_sub,mul_pow,sq_sqrt (Nat.cast_nonneg _)]
-      simp_rw [he,integral_const_mul]
-      exact hinc n s t
-    have h : IsAEKolmogorovProcess (empiricalProcess sample f n) P 2 q M := by
-      simpa only [Nat.cast_ofNat, kolmogorovConst_two, one_mul] using
-        empiricalProcess_kolmogorov (p := 2) (by decide) sample f hf hF M (hd.trans hq) hi n
-    have he : (fun t w ↦ G n w t)=empiricalProcess sample f n := by
-      ext t w
-      by_cases hn : n=0
-      · subst n; simp [G,centeredPath,empiricalProcess,normalizedScore]
-      have hs : 0<sqrt (n:ℝ) := sqrt_pos.2 (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))
-      simp only [G,centeredPath,ContinuousMap.coe_mk,empiricalProcess,normalizedScore,
-        f, integral_const_mul,smul_eq_mul]
-      simp_rw [← mul_sub, ← Finset.mul_sum, ← mul_assoc,
-        inv_mul_cancel₀ hs.ne', one_mul]
-    rwa [he]
-  have ht := RateupFunctionalLimit.anchored_kolmogorov_tight t₀ G hGm hG0 hc hcov hd hq M hK
-  let μ (n : ℕ) : ProbabilityMeasure C(T,ℝ) := ⟨P.map (G n),inferInstance⟩
-  let γ (I : Finset T) : ProbabilityMeasure (I→ℝ) :=
-    ⟨RateupGaussianProcess.gaussianMarginal C I,inferInstance⟩
-  have hγ (I : Finset T) :
-      Tendsto (fun n ↦ (μ n).map (fun f : C(T,ℝ) ↦ I.restrict (f : T→ℝ))) atTop (𝓝 (γ I)) := by
-    have h := vector_limit sample (fun n (t : I) ↦ F n t) (fun t ↦ hsmall t)
-      (fun n t ↦ hF2 n t) (fun n t ↦ hF0 n t) (fun (s t : I) ↦ C s t)
-      (hC I) (fun s t ↦ hlim s t)
-    have H := h.continuous_comp (g:=fun x : EuclideanSpace ℝ I ↦ WithLp.ofLp x)
-      (PiLp.continuous_ofLp 2 _)
-    have he (n : ℕ) : (μ n).map (fun f : C(T,ℝ) ↦ I.restrict (f : T→ℝ)) =
-        ⟨P.map (fun w ↦ I.restrict (G n w : T→ℝ)),inferInstance⟩ := by
-      apply Subtype.ext
-      change (P.map (G n)).map _ = _
-      rw [AEMeasurable.map_map_of_aemeasurable
-        (by exact (continuous_pi fun t : I ↦ continuous_eval_const (t:T)).measurable.aemeasurable)
-        (hGm n)]
-      rfl
-    simp_rw [he]
-    have HH := H.tendsto
-    change Tendsto (β:=ProbabilityMeasure (I→ℝ)) (fun n ↦
-      (⟨P.map (fun w ↦ I.restrict (G n w : T→ℝ)),inferInstance⟩ : ProbabilityMeasure (I→ℝ)))
-      atTop (𝓝 (γ I)) at HH
-    exact HH
-  obtain ⟨Q,hQ,hF⟩ := RateupFunctionalLimit.compact_functional_limit μ ht γ hγ
-  refine ⟨Q,⟨hGm,aemeasurable_id,?_⟩,hF⟩
-  have hQ' : (⟨(Q : Measure C(T,ℝ)).map id,inferInstance⟩ : ProbabilityMeasure C(T,ℝ))=Q := by
-    apply Subtype.ext; simp
-  rw [hQ']
-  exact hQ
+  exact centered_functional_limit_of_fdd sample D hm h2 hobs hmean t₀ hzero hc hcov hd hq M
+    (fun _ _ ↦ 0) (by simpa only [sub_zero] using hinc) C fun I ↦
+      vector_limit sample (fun n (t : I) ↦ F n t) (fun t ↦ hsmall t)
+        (fun n t ↦ hF2 n t) (fun n t ↦ hF0 n t) (fun (s t : I) ↦ C s t)
+        (hC I) (fun s t ↦ hlim s t)
 
 end Asymptotics.RareProjection
 end

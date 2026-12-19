@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.StudentNuisance
 public import Asymptotics.Families.HuberRegularBase
 public import UnivariateML.Family.TwoPieceNormal
@@ -406,18 +407,8 @@ theorem truth_log_integrable {p : V} (hp : p∈domain) :
 
 theorem interval_bound {p : V} (hp : p∈domain) {C : ℝ}
     (hC : ∀ x,density x p≤C) (m d : ℝ) (hd : 0<d) :
-    (law p (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) := by
-  let S : Set ℝ := Icc (m-2*d) (m+2*d)
-  have hm : MeasurableSet S := measurableSet_Icc
-  haveI : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.mpr (by simp [S])
-  have hi := (density_integrable hp).restrict (s := S)
-  have hn : 0≤ᵐ[volume.restrict S] fun x ↦ density x p := ae_of_all _ fun x ↦ (density_pos x p).le
-  change (law p S).toReal≤_
-  rw [law,withDensity_apply _ hm,← ofReal_integral_eq_lintegral_ofReal hi hn,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hn)]
-  calc
-    _ ≤ ∫ x in S,C := integral_mono hi (integrable_const C) hC
-    _ = _ := by simp [S,Real.volume_Icc,show m+2*d-(m-2*d)=4*d by ring,hd.le,mul_comm] <;> ring <;> simp
+    (law p (Icc (m-2*d) (m+2*d))).toReal≤C*(4*d) :=
+  withDensity_interval_le le_rfl hC (fun x ↦ (density_pos x p).le) m d hd
 
 
 end Asymptotics.TwoPieceNormalRegular

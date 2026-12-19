@@ -46,11 +46,10 @@ theorem centeredPath_aemeasurable (sample : IIDSample P ν) (D : ℕ→T→X→�
   change _ = ∑ i ∈ Finset.range n,(D n t (sample.obs i w)-∫ x,D n t x ∂ν)
   simp [G,obs,← hw]
 
-/-- Compact functional convergence of centered log likelihood arrays.
-For tightness one may subtract any deterministic offset from each
-single-observation contrast. Normalization and finite-dimensional
-convergence still use the original likelihood ratios. -/
-theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
+/-- Compact functional convergence of centered contrast paths from
+finite-dimensional Gaussian limits. For tightness one may subtract any
+deterministic offset from each single-observation contrast. -/
+theorem centered_functional_limit_of_fdd (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
     (hm : ∀ n t, Measurable (D n t)) (h2 : ∀ n t, MemLp (D n t) 2 ν)
     (hobs : ∀ n x, Continuous (fun t ↦ D n t x))
     (hmean : ∀ n, Continuous (fun t ↦ ∫ x, D n t x ∂ν))
@@ -62,11 +61,11 @@ theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → 
     (hinc : ∀ (n : ℕ) s t, (n : ℝ) * (∫ x, ((D n s x - a n s) - (D n t x - a n t)) ^ 2 ∂ν)
       ≤ (M : ℝ) * dist s t ^ q)
     (C : T → T → ℝ)
-    (hC : ∀ I : Finset T, (Matrix.of (fun s t : I ↦ C s t)).PosSemidef)
-    (hlim : ∀ s t, Tendsto (fun n : ℕ ↦
-      (n : ℝ) * ∫ x, D n s x * D n t x ∂ν) atTop (𝓝 (C s t)))
-    (B : ℕ → ℝ) (hB : Tendsto B atTop (𝓝 0)) (hb : ∀ᶠ n in atTop, ∀ t x, |D n t x| ≤ B n)
-    (hnorm : ∀ n t, (∫ x, exp (D n t x) ∂ν) = 1) :
+    (hfdd : ∀ I : Finset T, TendstoInDistribution
+      (fun n w ↦ WithLp.toLp 2 (fun t : I ↦ ∑ i ∈ Finset.range n,
+        (D n t (sample.obs i w) - ∫ x, D n t x ∂ν)))
+      atTop id (fun _ ↦ P) (multivariateGaussian (0 : EuclideanSpace ℝ I)
+        (Matrix.of (fun s t : I ↦ C s t)))) :
     ∃ Q : ProbabilityMeasure C(T, ℝ),
       TendstoInDistribution (centeredPath sample D hobs hmean) atTop id (fun _ ↦ P)
         (Q : Measure C(T, ℝ)) ∧
@@ -106,10 +105,7 @@ theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → 
   let γ (I : Finset T) : ProbabilityMeasure (I→ℝ) :=
     ⟨RateupGaussianProcess.gaussianMarginal C I,inferInstance⟩
   have hγ (I : Finset T) : Tendsto (fun n ↦ (μ n).map (fun f : C(T,ℝ) ↦ I.restrict (f : T→ℝ))) atTop (𝓝 (γ I)) := by
-    have h := RateupFiniteVector.finite_vector_limit sample (fun n (t : I) ↦ D n t) (fun n t ↦ hm n t)
-      (fun n t ↦ h2 n t) (fun (s t : I) ↦ C s t) (hC I) (fun s t ↦ hlim s t) B hB
-      (hb.mono fun _ h t x ↦ h t x) (fun n t ↦ hnorm n t)
-    have H := h.continuous_comp (g:=fun x : EuclideanSpace ℝ I ↦ WithLp.ofLp x) (PiLp.continuous_ofLp 2 _)
+    have H := (hfdd I).continuous_comp (g:=fun x : EuclideanSpace ℝ I ↦ WithLp.ofLp x) (PiLp.continuous_ofLp 2 _)
     have he (n : ℕ) : (μ n).map (fun f : C(T,ℝ) ↦ I.restrict (f : T→ℝ)) =
         ⟨P.map (fun w ↦ I.restrict (G n w : T→ℝ)),inferInstance⟩ := by
       apply Subtype.ext
@@ -126,6 +122,37 @@ theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → 
     apply Subtype.ext; simp
   rw [hQ']
   exact hQ
+
+/-- Compact functional convergence of centered log likelihood arrays.
+For tightness one may subtract any deterministic offset from each
+single-observation contrast. Normalization and finite-dimensional
+convergence still use the original likelihood ratios. -/
+theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
+    (hm : ∀ n t, Measurable (D n t)) (h2 : ∀ n t, MemLp (D n t) 2 ν)
+    (hobs : ∀ n x, Continuous (fun t ↦ D n t x))
+    (hmean : ∀ n, Continuous (fun t ↦ ∫ x, D n t x ∂ν))
+    (t₀ : T) (hzero : ∀ n x, D n t₀ x = 0)
+    {c : ℝ≥0∞} (hc : c < ∞) {d q : ℝ}
+    (hcov : HasCoveringExponent (univ : Set T) c d)
+    (hd : 0 < d) (hq : d < q) (M : ℝ≥0)
+    (a : ℕ → T → ℝ)
+    (hinc : ∀ (n : ℕ) s t, (n : ℝ) * (∫ x, ((D n s x - a n s) - (D n t x - a n t)) ^ 2 ∂ν)
+      ≤ (M : ℝ) * dist s t ^ q)
+    (C : T → T → ℝ)
+    (hC : ∀ I : Finset T, (Matrix.of (fun s t : I ↦ C s t)).PosSemidef)
+    (hlim : ∀ s t, Tendsto (fun n : ℕ ↦
+      (n : ℝ) * ∫ x, D n s x * D n t x ∂ν) atTop (𝓝 (C s t)))
+    (B : ℕ → ℝ) (hB : Tendsto B atTop (𝓝 0)) (hb : ∀ᶠ n in atTop, ∀ t x, |D n t x| ≤ B n)
+    (hnorm : ∀ n t, (∫ x, exp (D n t x) ∂ν) = 1) :
+    ∃ Q : ProbabilityMeasure C(T, ℝ),
+      TendstoInDistribution (centeredPath sample D hobs hmean) atTop id (fun _ ↦ P)
+        (Q : Measure C(T, ℝ)) ∧
+      ∀ I : Finset T, (Q : Measure C(T, ℝ)).map (fun f : C(T, ℝ) ↦ I.restrict (f : T → ℝ)) =
+        RateupGaussianProcess.gaussianMarginal C I := by
+  exact centered_functional_limit_of_fdd sample D hm h2 hobs hmean t₀ hzero hc hcov hd hq M
+    a hinc C fun I ↦ RateupFiniteVector.finite_vector_limit sample (fun n (t : I) ↦ D n t)
+      (fun n t ↦ hm n t) (fun n t ↦ h2 n t) (fun (s t : I) ↦ C s t) (hC I)
+      (fun s t ↦ hlim s t) B hB (hb.mono fun _ h t x ↦ h t x) (fun n t ↦ hnorm n t)
 
 /-- Compact functional convergence of centered log likelihood arrays.
 The limit is a law on continuous functions, not merely a cylindrical

@@ -316,13 +316,15 @@ theorem profile_gain_nonneg {n : ℕ} (hn : 0<n) {a : ℝ}
   unfold localCriterion at h
   linarith
 
-theorem sharp_rate_eq {n : ℕ} (hn : 0<n) {a : ℝ} (ha : 0<a) (d : Fin n→ℝ)
-    {A : ℝ} (hA : 0<A) (hfit : IsMaxOn (profiled hn a d) profileDomain (A,0)) :
+/-- The sharp-branch rate equation needs only maximality over the sharp
+trace. -/
+theorem sharp_rate_eq_of {n : ℕ} (hn : 0<n) {a : ℝ} (ha : 0<a) (d : Fin n→ℝ)
+    {A : ℝ} (hA : 0<A) (hfit : ∀ b>0, profiled hn a d (b,0)≤profiled hn a d (A,0)) :
     A⁻¹=(∑ i,d i)/(n:ℝ)+contact hn a d := by
   let f (b : ℝ) := ∑ i, (log b+b*(-d i-contact hn a d))
   have hmax : IsMaxOn f (Ioi 0) A := by
     intro b hb
-    have h := hfit (show (b,0)∈profileDomain from ⟨hb,le_rfl⟩)
+    have h := hfit b hb
     change profiled hn a d (b,0)≤profiled hn a d (A,0) at h
     change f b≤f A
     simpa only [profile_sharp hn ha,f] using h
@@ -337,6 +339,11 @@ theorem sharp_rate_eq {n : ℕ} (hn : 0<n) {a : ℝ} (ha : 0<a) (d : Fin n→ℝ
   apply (mul_left_cancel₀ hnR)
   rw [mul_add,show (n:ℝ)*((∑ i,d i)/(n:ℝ))=∑ i,d i by field_simp [hnR]]
   linarith
+
+theorem sharp_rate_eq {n : ℕ} (hn : 0<n) {a : ℝ} (ha : 0<a) (d : Fin n→ℝ)
+    {A : ℝ} (hA : 0<A) (hfit : IsMaxOn (profiled hn a d) profileDomain (A,0)) :
+    A⁻¹=(∑ i,d i)/(n:ℝ)+contact hn a d :=
+  sharp_rate_eq_of hn ha d hA fun b hb ↦ hfit (show (b,0)∈profileDomain from ⟨hb,le_rfl⟩)
 
 #print axioms profile_dominates
 #print axioms profile_gain_nonneg
@@ -382,11 +389,12 @@ theorem contact_sample {n : ℕ} (hn : 0<n) (ha : 0<a)
   have hnR : (n:ℝ)≠0 := by exact_mod_cast hn.ne'
   field_simp [ha.ne',hnR]
 
-theorem sharp_rate_sample {n : ℕ} (hn : 0<n) (ha : 0<a)
+theorem sharp_rate_sample_of {n : ℕ} (hn : 0<n) (ha : 0<a)
     (s : IIDSample P (expMeasure a)) (w : Ω) {A : ℝ} (hA : 0<A)
-    (hfit : IsMaxOn (profiled hn a (fun i : Fin n ↦ s.obs i w)) profileDomain (A,0)) :
+    (hfit : ∀ b>0, profiled hn a (fun i : Fin n ↦ s.obs i w) (b,0)≤
+      profiled hn a (fun i : Fin n ↦ s.obs i w) (A,0)) :
     A=Threshold.exponentialShape s n w := by
-  have h := sharp_rate_eq hn ha _ hA hfit
+  have h := sharp_rate_eq_of hn ha _ hA hfit
   rw [contact_sample hn ha s w] at h
   unfold Threshold.exponentialShape Threshold.exponentialGapMean empiricalMean
   simp only [id_eq,smul_eq_mul]
@@ -396,6 +404,12 @@ theorem sharp_rate_sample {n : ℕ} (hn : 0<n) (ha : 0<a)
     ring
   rw [he] at h
   rw [← h,inv_inv]
+
+theorem sharp_rate_sample {n : ℕ} (hn : 0<n) (ha : 0<a)
+    (s : IIDSample P (expMeasure a)) (w : Ω) {A : ℝ} (hA : 0<A)
+    (hfit : IsMaxOn (profiled hn a (fun i : Fin n ↦ s.obs i w)) profileDomain (A,0)) :
+    A=Threshold.exponentialShape s n w :=
+  sharp_rate_sample_of hn ha s w hA fun b hb ↦ hfit (show (b,0)∈profileDomain from ⟨hb,le_rfl⟩)
 
 def fitEvent (s : IIDSample P (expMeasure a)) (m : EstimatorSequence Ω (ℝ×ℝ)) (n : ℕ) (w : Ω) : Prop :=
   ∀ hn : 0<n, m.estimate n w∈profileDomain ∧
@@ -604,13 +618,13 @@ theorem rate_consistent (ha : 0<a) (s : IIDSample P (expMeasure a))
 #print axioms width_tight
 #print axioms rate_consistent
 
-theorem ratio_consistent (ha : 0<a) (s : IIDSample P (expMeasure a))
-    (m : EstimatorSequence Ω (ℝ×ℝ))
-    (hm : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+omit [IsProbabilityMeasure P] in
+theorem ratio_of_rate (ha : 0<a) {m : EstimatorSequence Ω (ℝ×ℝ)}
+    (hm : TendstoInMeasure P (fun n w ↦ (m.estimate n w).1) atTop (fun _ ↦ a)) :
     TendstoInMeasure P (fun n w ↦ (m.estimate n w).1/a) atTop (fun _ ↦ 1) := by
   rw [tendstoInMeasure_iff_norm]
   intro ε hε
-  have H := (tendstoInMeasure_iff_norm.mp (rate_consistent ha s m hm)) (ε*a) (mul_pos hε ha)
+  have H := (tendstoInMeasure_iff_norm.mp hm) (ε*a) (mul_pos hε ha)
   apply H.congr' ?_
   apply Eventually.of_forall
   intro n
@@ -619,6 +633,20 @@ theorem ratio_consistent (ha : 0<a) (s : IIDSample P (expMeasure a))
   simp only [mem_setOf_eq,Real.norm_eq_abs]
   rw [show (m.estimate n w).1/a-1=((m.estimate n w).1-a)/a by field_simp [ha.ne'],abs_div,abs_of_pos ha]
   exact (le_div_iff₀ ha).symm
+
+theorem ratio_consistent (ha : 0<a) (s : IIDSample P (expMeasure a))
+    (m : EstimatorSequence Ω (ℝ×ℝ))
+    (hm : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    TendstoInMeasure P (fun n w ↦ (m.estimate n w).1/a) atTop (fun _ ↦ 1) :=
+  ratio_of_rate ha (rate_consistent ha s m hm)
+
+omit [IsProbabilityMeasure P] in
+theorem domain_of_fit {s : IIDSample P (expMeasure a)} {m : EstimatorSequence Ω (ℝ×ℝ)}
+    (hm : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ P {w | m.estimate n w∉profileDomain}) atTop (𝓝 0) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
+    (Eventually.of_forall fun _ ↦ bot_le)
+  filter_upwards [eventually_gt_atTop 0] with n hn using measure_mono fun w hw hf ↦ hw (hf hn).1
 
 noncomputable def driftPath (R : ℝ) (n : ℕ) (c : ℝ) : C(Icc (0:ℝ) R,ℝ) := by
   by_cases hc : 0<c
@@ -665,35 +693,34 @@ theorem fittedPath_eval (R : ℝ) (s : IIDSample P (expMeasure a))
     local_eq hn _ hc t.property.1]
   ring
 
-theorem drift_vanishes (ha : 0<a) (s : IIDSample P (expMeasure a))
-    (m : EstimatorSequence Ω (ℝ×ℝ))
-    (hm : Tendsto (fun n ↦ P {w | ¬fitEvent s m n w}) atTop (𝓝 0))
+omit [IsProbabilityMeasure P] in
+theorem drift_vanishes {c : ℕ→Ω→ℝ} (hc : TendstoInMeasure P c atTop (fun _ ↦ 1))
     {R : ℝ} (hR : 0<R) :
-    TendstoInMeasure P (fun n w ↦ driftPath R n ((m.estimate n w).1/a)) atTop (fun _ ↦ 0) := by
+    TendstoInMeasure P (fun n w ↦ driftPath R n (c n w)) atTop (fun _ ↦ 0) := by
   rw [tendstoInMeasure_iff_norm]
   intro ε hε
   obtain ⟨δ,hδ,hb⟩ := drift_uniform hR (half_pos hε)
   let e := min δ (1/2)
   have he : 0<e := lt_min hδ (by norm_num)
-  have hprob := (tendstoInMeasure_iff_norm.mp (ratio_consistent ha s m hm)) e he
+  have hprob := (tendstoInMeasure_iff_norm.mp hc) e he
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hprob
     (Eventually.of_forall fun _ ↦ bot_le)
   filter_upwards [hb] with n hn
   apply measure_mono
   intro w hw
   by_contra! hh
-  have hc : 0<(m.estimate n w).1/a := by
-    have H := abs_lt.mp ((show |(m.estimate n w).1/a-1|<e by simpa [Real.norm_eq_abs] using hh).trans_le
+  have hpos : 0<c n w := by
+    have H := abs_lt.mp ((show |c n w-1|<e by simpa [Real.norm_eq_abs] using hh).trans_le
       (min_le_right δ (1/2)))
     linarith [H.1]
-  have hnorm : ‖driftPath R n ((m.estimate n w).1/a)‖≤ε/2 := by
+  have hnorm : ‖driftPath R n (c n w)‖≤ε/2 := by
     rw [ContinuousMap.norm_le _ (half_pos hε).le]
     intro t
-    rw [driftPath_apply _ _ hc,Real.norm_eq_abs]
-    exact (hn _ ((show |(m.estimate n w).1/a-1|<e by simpa [Real.norm_eq_abs] using hh).trans_le
+    rw [driftPath_apply _ _ hpos,Real.norm_eq_abs]
+    exact (hn _ ((show |c n w-1|<e by simpa [Real.norm_eq_abs] using hh).trans_le
       (min_le_left _ _)) _ t.property).le
-  have H : ε≤‖driftPath R n ((m.estimate n w).1/a)‖ := by
-    change ε≤‖driftPath R n ((m.estimate n w).1/a)-0‖ at hw
+  have H : ε≤‖driftPath R n (c n w)‖ := by
+    change ε≤‖driftPath R n (c n w)-0‖ at hw
     simpa using hw
   linarith
 
@@ -708,7 +735,7 @@ theorem fitted_path_limit (ha : 0<a) (s : IIDSample P (expMeasure a))
   have hC := hF.continuous_comp_prodMk_of_tendstoInMeasure_const
     (g:=fun q : C(Icc (0:ℝ) R,ℝ)×ℝ ↦ q.2 • q.1)
     (continuous_snd.smul continuous_fst) (ratio_consistent ha s m hm) hM
-  have hD := hC.add_of_tendstoInMeasure_const (drift_vanishes ha s m hm hR)
+  have hD := hC.add_of_tendstoInMeasure_const (drift_vanishes (ratio_consistent ha s m hm) hR)
     (fun n ↦ (driftPath_measurable R n).comp_aemeasurable (hM n))
   exact hD.congr (fun n ↦ ae_of_all _ fun w ↦ rfl) (ae_of_all _ fun z ↦ by simp)
 

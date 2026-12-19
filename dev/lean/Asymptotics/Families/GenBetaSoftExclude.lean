@@ -1,7 +1,6 @@
 module
 
 public import Asymptotics.Families.GenBetaSoftAffinity
-public import Asymptotics.Families.GenBetaSoftBounded
 public import Asymptotics.Families.GenBetaFixedEmpirical
 import all Asymptotics.Families.GenBetaFixedEmpirical
 import Asymptotics.Families.LeftInvBurrCollar
@@ -60,7 +59,7 @@ private theorem shifted_concave (hv : v ∈ positiveDomain) (hv' : 1 ≤ v 2) (c
 
 private theorem shifted_bounded (hv : v ∈ positiveDomain) (hv' : v 2 ≤ 1) (hc : 0 < c) :
     AntitoneOn (fun x ↦ physicalLog v (c + x)) (Ioi 0) ∧
-    ∀ x > (0 : ℝ), exp (physicalLog v (c + x)) ≤ exp (-log c) := by
+    ∀ x > (0 : ℝ), physicalLog v (c + x) ≤ -log c := by
   have he (x : ℝ) (hx : 0 < x) : physicalLog v x = GenBetaMoving.logKernel v x := by
     rw [GenBetaSuperunitShape.physicalLog_eq v hx]
     rfl
@@ -72,8 +71,8 @@ private theorem shifted_bounded (hv : v ∈ positiveDomain) (hv' : v 2 ≤ 1) (h
     (add_le_add_right hxy c), ?_⟩
   intro x hx
   obtain ⟨hi, hn⟩ := physical_integrable hv
-  exact exp_le_exp.mpr ((hm hc (add_pos hc hx) (le_add_of_nonneg_right hx.le)).trans
-    (GenBetaFixed.envelope hm hi hn c hc))
+  exact (hm hc (add_pos hc hx) (le_add_of_nonneg_right hx.le)).trans
+    (GenBetaFixed.envelope hm hi hn c hc)
 
 theorem finite_gap_of_affinity (hr : 0 < r) (hc : 0 < c) (s : IIDSample P (expMeasure r))
     {D : Set V} (hD : D ⊆ positiveDomain) {η : ℝ} (hη : 0 < η)
@@ -90,15 +89,13 @@ theorem finite_gap_of_affinity (hr : 0 < r) (hc : 0 < c) (s : IIDSample P (expMe
   obtain ⟨δ, hδ, G, hG, hcon⟩ := BetaEmpirical.excludes_event s hm hi
     (LeftInvBurrCollar.exp_window_pos hr (by norm_num) (by norm_num))
     (LeftInvBurrCollar.exp_window_pos hr (by norm_num) (by norm_num)) hη
-  have hbd := BetaEmpirical.excludes_bounded s hm hi (exp (-log c)) hη
+  obtain ⟨b, hb, H, hH, hbd⟩ := BetaEmpirical.excludes_envelope s hm hi (A := fun _ ↦ -log c)
+    measurable_const (integrable_const _) hη
   have hG' : ∀ᶠ i in highProbability P, i.2 ∈ G i.1 := hG
-  have hpos : ∀ᶠ i in highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 := by
-    have hp : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω := ae_all_iff.mpr fun j ↦
-      TauCeti.Probability.ae_pos_of_hasLaw_expMeasure (s.law j)
-    rw [highProbability_iff]
-    exact tendsto_const_nhds.congr (fun _ ↦ (ae_iff.mp hp).symm)
-  refine ⟨min δ (η / 2), lt_min hδ (half_pos hη), ?_⟩
-  filter_upwards [hG', hbd, hpos] with i h₁ h₂ hp v hv
+  have hH' : ∀ᶠ i in highProbability P, i.2 ∈ H i.1 := hH
+  refine ⟨min δ b, lt_min hδ hb, ?_⟩
+  filter_upwards [hG', hH', s.highProbability_obs measurableSet_Ioi
+    (TauCeti.Probability.ae_pos_expMeasure r)] with i h₁ h₂ hp v hv
   let g (x : ℝ) := physicalLog v (c + x)
   have hg : Measurable g := (physicalLog_measurable v).comp (measurable_const.add measurable_id)
   have hri := ratio_integrable hc hr (hD hv)
@@ -116,7 +113,7 @@ theorem finite_gap_of_affinity (hr : 0 < r) (hc : 0 < c) (s : IIDSample P (expMe
   have hmass : (∫ x in Ioi (0 : ℝ), exp (g x)) ≤ 1 :=
     (setIntegral_mono_set hgi (ae_of_all _ fun _ ↦ (exp_pos _).le)
       (Eventually.of_forall hsub)).trans_eq hgn
-  exact (h₂ g (fun j ↦ hp j) hg (GenBetaFixed.levels hd) hB
+  exact (hbd i.1 i.2 h₂ g (fun j ↦ hp j) hg (GenBetaFixed.levels hd) hB
     (hgi.mono_set hsub) hmass hri.integrableOn (hrg _)).trans
     (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (Nat.cast_nonneg _)) _)
 

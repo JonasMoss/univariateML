@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.GB2PowerConfine
 public import Asymptotics.Families.GB2DoubleParetoEnvelope
 public import Asymptotics.Families.BurrSeamConfine
+public import Asymptotics.Families.LogConcavePeak
 import all Asymptotics.Families.BurrSeamConfine
 import all UnivariateML.Family.GBTGB2
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -31,69 +32,23 @@ theorem uniform_mode_bound {c d : ℝ} (hd : 0<d) :
       c ≤ (∑ i, logDensity (y i) q)/n →
       exp c ≤ exp (logDensity (logMode q) q) ∧
       exp (logDensity (logMode q) q) ≤ B ∧ |logMode q|≤M := by
-  let R (H : ℝ) := exp 1*((1-c)/H+log H/H)
-  have hlog : Tendsto (fun H : ℝ ↦ log H/H) atTop (𝓝 0) := by
-    simpa using tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
-  have hR : Tendsto R atTop (𝓝 0) := by
-    simpa [R,div_eq_mul_inv] using
-      (((tendsto_inv_atTop_zero.const_mul (1-c)).add hlog).const_mul (exp 1))
-  obtain ⟨B₀,hB₀⟩ := eventually_atTop.mp (hR.eventually (Iio_mem_nhds hd))
-  let B := max B₀ (exp c)
-  have hB : 0<B := (exp_pos c).trans_le (le_max_right _ _)
-  refine ⟨B, exp 1*(1+log B-c)/(exp c*d), ?_⟩
+  obtain ⟨B,M,h⟩ := LogConcaveFit.uniform_peak_at_sample_dominator (c:=c) hd
+  refine ⟨B,M/d,?_⟩
   intro n y hn q hq hdev hc
   let f : ℝ→ℝ := fun y ↦ logDensity y q
-  let m := logMode q
-  let H := exp (f m)
-  have hH : 0<H := exp_pos _
-  have hmode : ∀ x, f x≤f m :=
+  have hmode : ∀ x, f x≤f (logMode q) :=
     UnivariateML.GBTGB2.mode_max _ hq.1 hq.2.1 hq.2.2.1
   have hconc : ConcaveOn ℝ univ f :=
     UnivariateML.GBTGB2.logDensity_concave _ hq.1 hq.2.1 hq.2.2.1
   have hnorm := UnivariateML.GBTGB2.density_normalized (log (q 3)) hq.1 hq.2.1 hq.2.2.1
-  have hn' : (0:ℝ)<n := by exact_mod_cast hn
-  have hm : c≤f m := by
-    have h := Finset.sum_le_sum (s:=Finset.univ) (fun i _ ↦ hmode (y i))
-    simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at h
-    exact (mul_le_mul_iff_right₀ hn').mp (by
-      simpa only [mul_comm] using ((le_div_iff₀ hn').mp hc).trans h)
-  have hcl : exp c≤H := exp_le_exp.mpr hm
-  have hh (i : Fin n) : H*|y i-m|≤exp 1*(1+(f m-f (y i))) :=
-    UnivariateML.GBTLogConcave.peak_mul_distance_le hconc (hmode _) hnorm.1 hnorm.2
-  have hs := Finset.sum_le_sum (s:=Finset.univ) (fun i _ ↦ hh i)
-  simp only [← Finset.mul_sum,Finset.sum_add_distrib,Finset.sum_sub_distrib,
-    Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one] at hs
-  have hz : H*(d*(1+|m|))≤exp 1*(1+log H-c) := by
-    rw [show log H=f m from log_exp _]
-    have hsum := (le_div_iff₀ hn').mp (hdev m)
-    have ht : H*(d*(1+|m|)*(n:ℝ))≤H*(∑ i,|y i-m|) :=
-      mul_le_mul_of_nonneg_left hsum hH.le
-    have hc' := mul_le_mul_of_nonneg_left ((le_div_iff₀ hn').mp hc) (exp_pos 1).le
-    have he : H*(d*(1+|m|))*(n:ℝ)≤(exp 1*(1+f m-c))*(n:ℝ) := by
-      change exp 1*(c*(n:ℝ))≤exp 1*(∑ i, f (y i)) at hc'
-      calc
-        _ = H*(d*(1+|m|)*(n:ℝ)) := by ring
-        _ ≤ _ := ht
-        _ ≤ _ := hs
-        _ ≤ _ := by nlinarith only [hc']
-    exact (mul_le_mul_iff_left₀ hn').mp he
-  have hpeak : H≤B := by
-    by_contra! hb
-    have hRlt : R H<d := hB₀ H ((le_max_left _ _).trans hb.le)
-    have hsmall : H*d≤H*(d*(1+|m|)) :=
-      mul_le_mul_of_nonneg_left (by nlinarith only [mul_nonneg hd.le (abs_nonneg m)]) hH.le
-    have h : d≤exp 1*(1+log H-c)/H :=
-      (le_div_iff₀ hH).mpr (by simpa only [mul_comm d H] using hsmall.trans hz)
-    have he : R H=exp 1*(1+log H-c)/H := by dsimp [R]; ring
-    exact hRlt.not_ge (he ▸ h)
-  refine ⟨hcl,hpeak,?_⟩
-  have hr : exp c*d*|m|≤H*(d*(1+|m|)) := by
-    calc
-      _ ≤ H*d*|m| := by gcongr
-      _ ≤ _ := by nlinarith only [mul_nonneg hH.le hd.le]
-  apply (le_div_iff₀ (mul_pos (exp_pos c) hd)).mpr
-  rw [mul_comm |m|]
-  exact (hr.trans hz).trans (by gcongr)
+  have hdm := hdev (logMode q)
+  rw [mul_add, mul_one] at hdm
+  obtain ⟨h₁,h₂,h₃⟩ := h y hn univ f (logMode q) (mem_univ _) (fun _ ↦ mem_univ _) hconc
+    (integrableOn_univ.mpr hnorm.1) (by rw [setIntegral_univ]; exact hnorm.2) (fun _ ↦ hmode _)
+    ((le_add_of_nonneg_right (mul_nonneg hd.le (abs_nonneg _))).trans hdm) hc
+  refine ⟨h₁,h₂,(le_div_iff₀ hd).mpr ?_⟩
+  rw [mul_comm]
+  exact (le_add_of_nonneg_left hd.le).trans (hdm.trans h₃)
 
 theorem interval_positive {p : Parameter} (_hp : p∈domain) {a b : ℝ} (hab : a<b) :
     0<law p (Ioo a b) := by

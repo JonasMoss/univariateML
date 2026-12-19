@@ -56,7 +56,7 @@ theorem Global.close (hw : Global s c m Q) (hr : 0 < r) (hl : Preliminary s c)
   filter_upwards [hw, hl 0 ε he, sharp_close hr s he, positive_data s,
     highProbability_atTop P (eventually_gt_atTop (0 : ℕ))] with i hi hf hs hx hn
   rcases hi hn with ⟨hp, hz, hb⟩ | ⟨a, p, ha, hp, hq, hv, hb⟩
-  · have h := hard_sample hn hr s i.2 hp (fun A hA ↦ by
+  · have h := sharp_rate_sample_of hn hr s i.2 hp (fun A hA ↦ by
       simpa only [← hz, Prod.mk.eta] using hb.1 A hA)
     rw [h]
     exact hs

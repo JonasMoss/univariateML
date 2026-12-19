@@ -21,6 +21,7 @@ sample path regularity of a Gaussian process.
 @[expose] public section
 open Real Set Filter Topology MeasureTheory
 namespace Asymptotics.GenBetaRidge
+open UnivariateML.MC2TrigammaIntegral (summable_shifted_inv_pow)
 noncomputable section
 
 private def mode (j : ℕ) (x : ℝ) := j * (x^2 * exp (-((1+j) * x)))
@@ -67,8 +68,8 @@ private theorem mode_sum {x : ℝ} (hx : 0 < x) :
 
 theorem kernel_slope_integral :
     (∫ x in Ioi (0 : ℝ), (x / (exp x - 1)) ^ 2) = 2 * deriv psi 1 - info := by
-  have h₂ := shifted_pow one_pos (k := 2) (by decide)
-  have h₃ := shifted_pow one_pos (k := 3) (by decide)
+  have h₂ := summable_shifted_inv_pow one_pos (k := 2) (by decide)
+  have h₃ := summable_shifted_inv_pow one_pos (k := 3) (by decide)
   have hs : Summable (fun j ↦ ∫ x in Ioi (0 : ℝ), ‖mode j x‖) := by
     have hn (j : ℕ) (x : ℝ) : ‖mode j x‖ = mode j x :=
       (Real.norm_eq_abs _).trans (abs_of_nonneg (by unfold mode; positivity))
@@ -97,8 +98,8 @@ private theorem slope_integral :
 
 private theorem slope_memLp : MemLp slope 2 volume := by
   have hp : 0 < 2 * deriv psi 1 - info := by
-    have h₂ := shifted_pow one_pos (k := 2) (by decide)
-    have h₃ := shifted_pow one_pos (k := 3) (by decide)
+    have h₂ := summable_shifted_inv_pow one_pos (k := 2) (by decide)
+    have h₃ := summable_shifted_inv_pow one_pos (k := 3) (by decide)
     rw [info, (psi_deriv_series one_pos).deriv, (psi_second_series one_pos).deriv,
       neg_mul, neg_neg, ← mul_sub, ← h₂.tsum_sub h₃]
     apply mul_pos (by norm_num)

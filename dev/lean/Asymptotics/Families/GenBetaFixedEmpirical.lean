@@ -100,6 +100,36 @@ private theorem mean_eq (s : IIDSample P (law p)) (n : ℕ) (ω : Ω) (v : V) :
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, smul_eq_mul, smul_eq_mul]
   ring
 
+/-- Log-concave comparison above upper shape one and the monotone
+envelope at or below one give one gap for every finite trial. -/
+theorem kernel_gap {ν : Measure ℝ} [IsProbabilityMeasure ν] [NullSingletonClass ν]
+    (s : IIDSample P ν) {f : ℝ → ℝ} (hfm : Measurable f) (hfi : Integrable f ν)
+    (hlog : Integrable (fun x ↦ -log x) ν) (hA : 0 < ν (Ioo 1 2)) (hB : 0 < ν (Ioo 4 5))
+    {η : ℝ} (hη : 0 < η) :
+    ∃ δ > 0, ∃ G : ℕ → Set Ω, Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
+      ∀ n ω, ω ∈ G n → (∀ i : Fin n, 0 < s.obs i ω) → ∀ v ∈ positiveDomain,
+        IntegrableOn (fun x ↦ exp ((logKernel v x - f x) / 2)) (Ioi 0) ν →
+        (∫ x in Ioi 0, exp ((logKernel v x - f x) / 2) ∂ν) ≤ 1 - η →
+        (∑ i : Fin n, logKernel v (s.obs i ω)) ≤ (∑ i : Fin n, f (s.obs i ω)) - n * δ := by
+  obtain ⟨a,ha,G,hG,hc⟩ := BetaEmpirical.excludes_event s hfm hfi hA hB hη
+  obtain ⟨b,hb,H,hH,hd⟩ := BetaEmpirical.excludes_envelope s hfm hfi measurable_log.neg hlog hη
+  refine ⟨min a b,lt_min ha hb,fun n ↦ G n ∩ H n,?_,?_⟩
+  · have hsum := hG.add hH
+    rw [zero_add] at hsum
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ bot_le)
+      fun n ↦ by rw [compl_inter]; exact measure_union_le _ _
+  intro n ω hw hpos v hv hri hr
+  have hvm : Measurable (logKernel v) := by unfold logKernel; fun_prop
+  obtain ⟨hvi,hvn⟩ := mass hv
+  rcases lt_or_ge 1 (v 2) with h|h
+  · exact (hc n ω hw.1 0 (logKernel v) hpos hvm
+      (GenBetaEndpointGlobal.kernel_strict hv h).concaveOn hvi hvn hri hr).trans
+      (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_left _ _) (Nat.cast_nonneg _)) _)
+  have hm' := decreasing hv h
+  exact (hd n ω hw.2 (logKernel v) hpos hvm (levels hm') (envelope hm' hvi hvn)
+    hvi hvn.le hri hr).trans
+    (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (Nat.cast_nonneg _)) _)
+
 theorem excludes (hp : p ∈ positiveDomain) (s : IIDSample P (law p))
     {D : Set V} (hD : D ⊆ positiveDomain) {η : ℝ} (hη : 0 < η)
     (hgap : ∀ v ∈ D, (∫ x, GenBetaJointAffinity.ratio p 0 v x ∂physicalLaw 0 p) ≤ 1 - η) :
@@ -108,42 +138,23 @@ theorem excludes (hp : p ∈ positiveDomain) (s : IIDSample P (law p))
   let : NullSingletonClass (physicalLaw 0 p) := by unfold physicalLaw; infer_instance
   obtain ⟨hm,hi,hA,hB⟩ := GenBetaJointKernel.truth hp
   let d := physicalSample 0 p s
-  obtain ⟨a,ha,G,hG,hc⟩ := BetaEmpirical.excludes_event d hm hi hA hB hη
-  obtain ⟨b,hb,H,hH,hd⟩ :=
-    BetaEmpirical.excludes_envelope d hm hi measurable_log.neg (log_integrable hp) hη
-  let c := min a b
-  have hcp : 0 < c := lt_min ha hb
-  refine ⟨c / 2,half_pos hcp,fun n ↦ if 0 < n then G n ∩ H n else ∅,?_,?_⟩
-  · have hsum := hG.add hH
-    rw [zero_add] at hsum
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
-      (Eventually.of_forall fun _ ↦ bot_le)
+  obtain ⟨c,hcp,G,hG,hc⟩ := kernel_gap d hm hi (log_integrable hp) hA hB hη
+  refine ⟨c / 2,half_pos hcp,fun n ↦ if 0 < n then G n else ∅,?_,?_⟩
+  · apply hG.congr'
     filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-    rw [ite_eq_left hn,compl_inter]
-    exact measure_union_le _ _
+    rw [if_pos hn]
   intro n ω hw v hv
-  change ω ∈ (if 0 < n then G n ∩ H n else ∅) at hw
+  change ω ∈ (if 0 < n then G n else ∅) at hw
   split_ifs at hw with hn
   swap
   · exact False.elim hw
   have hpos (i : Fin n) : 0 < d.obs i ω := by simp [d,physicalSample_obs,exp_pos]
-  have hvm : Measurable (logKernel v) := by unfold logKernel; fun_prop
-  obtain ⟨hvi,hvn⟩ := mass (hD hv)
   have hri := GenBetaJointAffinity.ratio_integrable hp (hD hv) 0
   have hr := hgap v hv
   rw [GenBetaJointAffinity.ratio,integrable_indicator_iff measurableSet_Ioi] at hri
   rw [GenBetaJointAffinity.ratio,integral_indicator measurableSet_Ioi] at hr
   simp only [sub_zero] at hri hr
-  have hc' : (∑ i : Fin n, logKernel v (d.obs i ω)) ≤
-      (∑ i : Fin n, logKernel p (d.obs i ω)) - n * c := by
-    rcases lt_or_ge 1 (v 2) with h|h
-    · exact (hc n ω hw.1 0 (logKernel v) hpos hvm
-        (GenBetaEndpointGlobal.kernel_strict (hD hv) h).concaveOn hvi hvn hri hr).trans
-        (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_left _ _) (Nat.cast_nonneg _)) _)
-    · have hm' := decreasing (hD hv) h
-      exact (hd n ω hw.2 (logKernel v) hpos hvm (levels hm') (envelope hm' hvi hvn)
-        hvi hvn hri hr).trans
-        (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (Nat.cast_nonneg _)) _)
+  have hc' := hc n ω hw hpos v (hD hv) hri hr
   simp only [d,physicalSample_obs,zero_add] at hc'
   rw [mean_eq]
   apply (half_lt_self hcp).trans_le

@@ -1,4 +1,5 @@
 module
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.HalfNormalMLE
 public import Asymptotics.Families.Twopiece2HalfJoint
 public import Asymptotics.Families.TwoPieceStudentConfine
@@ -264,7 +265,6 @@ theorem truth_log {b x : ℝ} (hb : 0<b) (hx : 0<x) :
 
 theorem interval_bound {b : ℝ} (hb : 0<b) (m d : ℝ) (hd : 0<d) :
     (Q b (Icc (m-2*d) (m+2*d))).toReal≤peak 2 (sqrt 2*b)*(4*d) := by
-  let S := Icc (m-2*d) (m+2*d)
   let C := peak 2 (sqrt 2*b)
   have hC : 0<C := by unfold C peak; positivity [Gamma_pos_of_pos (by norm_num : (0:ℝ)<1+1/2)]
   have he : ∀ x : ℝ, H b x≤C := by
@@ -273,20 +273,8 @@ theorem interval_bound {b : ℝ} (hb : 0<b) (m d : ℝ) (hd : 0<d) :
     apply mul_le_of_le_one_right hC.le
     rw [Real.rpow_two]
     exact exp_le_one_iff.mpr (neg_nonpos.mpr (sq_nonneg _))
-  have hm : MeasurableSet S := measurableSet_Icc
-  have hh : Q b S≤ENNReal.ofReal C*volume S := by
-    unfold Q halfLaw
-    rw [withDensity_apply _ hm]
-    calc
-      _ ≤ ∫⁻ _ in S, ENNReal.ofReal C ∂(volume : Measure ℝ).restrict (Ioi 0) :=
-        lintegral_mono (fun x ↦ ENNReal.ofReal_le_ofReal (he x))
-      _ ≤ ∫⁻ _ in S,ENNReal.ofReal C ∂(volume : Measure ℝ) :=
-        lintegral_mono' (Measure.restrict_mono_measure (s:=S) (Measure.restrict_le_self (μ:=(volume : Measure ℝ)) (s:=Ioi 0))) le_rfl
-      _ = _ := by simp [hm]
-  have hv : volume S=ENNReal.ofReal (4*d) := by
-    simp [S,Real.volume_Icc,show m+2*d-(m-2*d)=4*d by ring]
-  rw [hv,← ENNReal.ofReal_mul hC.le] at hh
-  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hh).trans_eq (ENNReal.toReal_ofReal (by positivity))
+  exact withDensity_interval_le Measure.restrict_le_self he
+    (fun x ↦ (HalfHeldGlobalConfine.half_pos (by norm_num) (by positivity) x).le) m d hd
 
 /-- The auxiliary real-valued log likelihood agrees with the true log
 on positive-density observations; at forbidden observations use an

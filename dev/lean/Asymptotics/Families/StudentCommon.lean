@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Face.StudentTUnconditional
 public import Asymptotics.Confine.Blocks
 public import UnivariateML.Family.TDist
@@ -579,27 +580,11 @@ private theorem bulkWeight_mean {p : V} (ht : 0 < p 2) (ht2 : p 2 < 1/2) :
   have hquot : E/M^2 ≤ 1/4 := (div_le_iff₀ (sq_pos_of_pos hM)).mpr (by rw [hM2]; linarith)
   linarith
 
-private theorem interval_bound {p : V} (hp : p ∈ domain) {C : ℝ}
-    (hC : ∀ x, density p x ≤ C) (m d : ℝ) (hd : 0 < d) :
-    (law p).real (Icc (m-2*d) (m+2*d)) ≤ C*(4*d) := by
-  let S := Icc (m-2*d) (m+2*d)
-  have hmeas : MeasurableSet S := measurableSet_Icc
-  have hiv : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.mpr (by simp [S])
-  have hi := (density_integrable hp).restrict (s := S)
-  have hnon : 0 ≤ᵐ[volume.restrict S] density p := ae_of_all _ fun x ↦ (exp_pos _).le
-  change (law p S).toReal ≤ _
-  rw [law,withDensity_apply _ hmeas,← ofReal_integral_eq_lintegral_ofReal hi hnon,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnon)]
-  calc
-    _ ≤ ∫ x in S, C := integral_mono hi (integrable_const C) hC
-    _ = _ := by
-      simp [S,Real.volume_Icc,show m+2*d-(m-2*d) = 4*d by ring,hd.le,mul_comm] <;> ring <;> simp
-
-private theorem awayWeight_mean {p : V} (hp : p ∈ domain) :
-    ∃ d > (0:ℝ), ∀ m, (3/4:ℝ) ≤ ∫ x, awayWeight d m x ∂law p := by
-  letI := law_isProbabilityMeasure hp
-  obtain ⟨C,hC,hbound⟩ := density_bounded p hp
-  let d := 1/(16*C)
+theorem awayWeight_mean {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    {C : ℝ} (hC : 0 < C)
+    (hinterval : ∀ m d : ℝ, 0 < d → (ν (Icc (m-2*d) (m+2*d))).toReal ≤ C*(4*d))
+    {u : ℝ} (hu : u < 1) : ∃ d > (0:ℝ), ∀ m, u ≤ ∫ x, awayWeight d m x ∂ν := by
+  let d := (1-u)/(4*C)
   have hd : 0 < d := by dsimp [d]; positivity
   refine ⟨d,hd,fun m ↦ ?_⟩
   let S : Set ℝ := Icc (m-2*d) (m+2*d)
@@ -617,16 +602,23 @@ private theorem awayWeight_mean {p : V} (hp : p ∈ domain) :
       unfold awayWeight
       rw [min_eq_left (by linarith),max_eq_right zero_le_one]
       norm_num
-  have hi := (integrable_const (μ := law p) (1:ℝ)).sub (awayWeight_integrable d m)
+  have hi := (integrable_const (μ := ν) (1:ℝ)).sub (awayWeight_integrable d m)
   have h := integral_mono hi ((integrable_const (1:ℝ)).indicator hmeas) hle
   rw [integral_sub' (integrable_const 1) (awayWeight_integrable d m), integral_indicator hmeas] at h
   simp only [integral_const,measure_univ,ENNReal.toReal_one,smul_eq_mul,mul_one,
     Measure.restrict_apply_univ,measureReal_def] at h
-  have hS := interval_bound hp hbound m d hd
-  have he : C*(4*d) = 1/4 := by dsimp [d]; field_simp; norm_num
-  change (law p S).toReal ≤ C*(4*d) at hS
+  have hS := hinterval m d hd
+  have he : C*(4*d) = 1-u := by dsimp [d]; field_simp
+  change (ν S).toReal ≤ C*(4*d) at hS
   rw [he] at hS
   linarith
+
+private theorem law_awayWeight_mean {p : V} (hp : p ∈ domain) :
+    ∃ d > (0:ℝ), ∀ m, (3/4:ℝ) ≤ ∫ x, awayWeight d m x ∂law p := by
+  letI := law_isProbabilityMeasure hp
+  obtain ⟨C,hC,hbound⟩ := density_bounded p hp
+  exact awayWeight_mean (ν := law p) hC (fun m d hd ↦
+    withDensity_interval_le le_rfl hbound (fun x ↦ (exp_pos _).le) m d hd) (by norm_num)
 
 /-- Unconditional compact exclusion at every t truth of finite variance. -/
 theorem compact_exclusion_at_truth {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -637,7 +629,7 @@ theorem compact_exclusion_at_truth {Ω : Type*} [MeasurableSpace Ω] {P : Measur
   have hp : p ∈ domain := ⟨ht.le,by linarith⟩
   letI := law_isProbabilityMeasure hp
   obtain ⟨M,hM,hbulk⟩ := bulkWeight_mean ht ht2
-  obtain ⟨d,hd,haway⟩ := awayWeight_mean hp
+  obtain ⟨d,hd,haway⟩ := law_awayWeight_mean hp
   exact compact_exclusion sample p (logarithm_integrable ht ht2 hp) hM hd hbulk haway
 
 /-- Every measurable sequence with vanishing average-likelihood slack
@@ -1240,7 +1232,7 @@ theorem compact_exclusion_first {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   have hp : p ∈ domain := ⟨ht.le,ht1.le⟩
   letI := law_isProbabilityMeasure hp
   obtain ⟨M,hM,hbulk⟩ := bulkWeight_mean_first ht ht1
-  obtain ⟨d,hd,haway⟩ := awayWeight_mean hp
+  obtain ⟨d,hd,haway⟩ := law_awayWeight_mean hp
   exact compact_exclusion sample p (logarithm_integrable_truth_first ht ht1) hM hd hbulk haway
 
 end Asymptotics.StudentCommon

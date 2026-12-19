@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaRidgeBasic
+public import UnivariateML.Generic.MC2TrigammaIntegral
 import all UnivariateML.Family.Gamma
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.PSeries
@@ -21,16 +22,7 @@ The identities for digamma derivatives use positive real arguments.
 public section
 open Real Set Filter Topology
 namespace Asymptotics.GenBetaRidge
-
-private theorem shifted_pow {q : ℝ} (hq : 0 < q) {k : ℕ} (hk : 1 < k) :
-    Summable (fun j : ℕ ↦ 1 / (q+j)^k) := by
-  have hs : Summable (fun j : ℕ ↦ 1 / (j : ℝ)^k) :=
-    Real.summable_one_div_nat_pow.mpr hk
-  rw [← summable_nat_add_iff 1]
-  apply Summable.of_nonneg_of_le (fun _ ↦ by positivity) _ ((summable_nat_add_iff 1).mpr hs)
-  intro j
-  exact div_le_div_of_nonneg_left zero_le_one (by positivity)
-    (pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith) _)
+open UnivariateML.MC2TrigammaIntegral (summable_shifted_inv_pow)
 
 private theorem psi_shift {x : ℝ} (hx : 0 < x) (n : ℕ) :
     psi (x+n) = psi x + ∑ j ∈ Finset.range n, (x+j)⁻¹ := by
@@ -74,7 +66,7 @@ theorem psi_deriv_series {x : ℝ} (hx : 0 < x) :
   let f (j : ℕ) (y : ℝ) := (x+j)⁻¹ - (y+j)⁻¹
   let S := Ioi (x/2)
   have hmem : x ∈ S := half_lt_self hx
-  have hs := shifted_pow (half_pos hx) (k := 2) (by decide)
+  have hs := summable_shifted_inv_pow (half_pos hx) (k := 2) (by decide)
   have hd (j : ℕ) (y : ℝ) (hy : y ∈ S) : HasDerivAt (f j) (1/(y+j)^2) y := by
     have hy' : 0 < y := (half_pos hx).trans hy
     have h := ((hasDerivAt_id y).add_const (j : ℝ)).inv (by change y + (j : ℝ) ≠ 0; positivity)
@@ -116,8 +108,8 @@ theorem psi_second_series {x : ℝ} (hx : 0 < x) :
   refine hasDerivAt_tsum_of_isPreconnected
     (g := fun (j : ℕ) (y : ℝ) ↦ 1/(y+j)^2)
     (g' := fun (j : ℕ) (y : ℝ) ↦ -2 * (1/(y+j)^3))
-    ((shifted_pow (half_pos hx) (k := 3) (by decide)).mul_left 2) isOpen_Ioi
-    (convex_Ioi _).isPreconnected ?_ ?_ hmem (shifted_pow hx (by decide)) hmem
+    ((summable_shifted_inv_pow (half_pos hx) (k := 3) (by decide)).mul_left 2) isOpen_Ioi
+    (convex_Ioi _).isPreconnected ?_ ?_ hmem (summable_shifted_inv_pow hx (by decide)) hmem
   · intro j y hy
     have hy' : 0 < y := (half_pos hx).trans hy
     have h := (((hasDerivAt_id y).add_const (j : ℝ)).pow 2).inv
@@ -146,7 +138,7 @@ theorem info_pos : 0 < info := by
   rw [info_eq]
   apply mul_pos (by norm_num)
   have hs : Summable (fun k : ℕ ↦ 1/((k:ℝ)+1)^3) := by
-    simpa only [add_comm (1:ℝ)] using shifted_pow one_pos (k := 3) (by decide)
+    simpa only [add_comm (1:ℝ)] using summable_shifted_inv_pow one_pos (k := 3) (by decide)
   exact hs.tsum_pos (fun _ ↦ by positivity) 0 (by norm_num)
 
 end Asymptotics.GenBetaRidge

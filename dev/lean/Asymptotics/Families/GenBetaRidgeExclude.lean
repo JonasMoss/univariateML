@@ -70,13 +70,9 @@ theorem rate_gap (s : IIDSample P (expMeasure 1)) {ε : ℝ} (he : 0 < ε) :
   let D := {v : V | v ∈ positiveDomain ∧ ε ≤ |v 0 * v 1 - 1|}
   obtain ⟨δ, hd, hb⟩ := excludes_of_ratio one_pos one_pos s (D := D) (fun _ hv ↦ hv.1) hη
     (fun v hv ↦ hg v hv.1 hv.2)
-  have hp : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω := ae_all_iff.mpr fun j ↦
-    ((s.law j).ae_iff (measurableSet_setOfPred.mp measurableSet_Ioi)).mpr
-      (TauCeti.Probability.ae_pos_gammaMeasure 1 1)
-  have hp' : ∀ᶠ i in highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp hp).symm)
   refine ⟨δ, hd, ?_⟩
-  filter_upwards [hb, hp'] with i hi hx a l q ha hl hq hbad
+  filter_upwards [hb, s.highProbability_obs measurableSet_Ioi
+    (TauCeti.Probability.ae_pos_gammaMeasure 1 1)] with i hi hx a l q ha hl hq hbad
   let v : V := WithLp.toLp 2 ![a, l / a, q]
   have hv : v ∈ D := by
     refine ⟨⟨ha, div_pos hl ha, hq⟩, ?_⟩

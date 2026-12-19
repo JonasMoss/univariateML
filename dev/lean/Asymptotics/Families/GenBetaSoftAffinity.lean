@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaSoftRecover
+public import Asymptotics.Basic.Hellinger
 import TauCeti.Probability.Distributions.Gamma.Basic
 
 set_option linter.style.header false
@@ -70,10 +71,9 @@ private theorem square_integrable (hc : 0 < c) (hr : 0 < r) (hv : v ∈ positive
   exact lt_irrefl _ hp
 
 theorem ratio_integrable (hc : 0 < c) (hr : 0 < r) (hv : v ∈ positiveDomain) :
-    Integrable (ratio c r v) μ := by
+    Integrable (ratio c r v) μ :=
   let _ := isProbabilityMeasure_expMeasure hr
-  exact ((memLp_two_iff_integrable_sq (ratio_measurable c r v).aestronglyMeasurable).mpr
-    (square_integrable hc hr hv)).integrable (by norm_num)
+  (affinity_error (ratio_measurable c r v).aestronglyMeasurable (square_integrable hc hr hv)).1
 
 private theorem mass_identity (hc : 0 < c) (hr : 0 < r) (hv : v ∈ positiveDomain) :
     (∫ x, ratio c r v x ^ 2 ∂μ) + (∫ y in Ioc 0 c, exp (physicalLog v y)) = 1 := by
@@ -89,15 +89,9 @@ theorem affinity_deficit (hc : 0 < c) (hr : 0 < r) (hv : v ∈ positiveDomain) :
     (∫ x, (ratio c r v x - 1)^2 ∂μ) + (∫ y in Ioc 0 c, exp (physicalLog v y)) =
       2 * (1 - ∫ x, ratio c r v x ∂μ) := by
   let _ := isProbabilityMeasure_expMeasure hr
-  have hi := square_integrable hc hr hv
-  have hd := (ratio_integrable hc hr hv).const_mul 2
-  have hsub : Integrable (fun x ↦ ratio c r v x ^ 2 - 2 * ratio c r v x) μ := hi.sub hd
-  have h1 : Integrable (fun _ : ℝ ↦ (1 : ℝ)) μ := integrable_const 1
-  simp_rw [sub_sq, mul_one, one_pow]
-  refine ⟨hsub.add h1, ?_⟩
-  rw [integral_add hsub h1, integral_sub hi hd, integral_const_mul, integral_const,
-    probReal_univ, one_smul]
-  linarith [mass_identity hc hr hv]
+  obtain ⟨-, hi, he⟩ :=
+    affinity_error (ratio_measurable c r v).aestronglyMeasurable (square_integrable hc hr hv)
+  exact ⟨hi, by linarith [mass_identity hc hr hv]⟩
 
 theorem log_subseq (hc : 0 < c) (hr : 0 < r) {w : ℕ → V}
     (hw : ∀ n, w n ∈ positiveDomain)
@@ -105,42 +99,22 @@ theorem log_subseq (hc : 0 < c) (hr : 0 < r) {w : ℕ → V}
     ∃ f : ℕ → ℕ, (∀ᵐ x : ℝ ∂volume, 0 < x →
       Tendsto (fun n ↦ physicalLog (w (f n)) (c + x)) atTop (𝓝 (log r - r * x))) ∧
       Tendsto (fun n ↦ ∫ x in Ioc 0 c, exp (physicalLog (w (f n)) x)) atTop (𝓝 0) := by
-  let D (n : ℕ) (x : ℝ) := (ratio c r (w n) x - 1)^2
-  let M (n : ℕ) := ∫ x in Ioc 0 c, exp (physicalLog (w n) x)
-  have hi (n : ℕ) : Integrable (D n) μ := (affinity_deficit hc hr (hw n)).1
-  have hd (n : ℕ) : 0 ≤ ∫ x, D n x ∂μ := integral_nonneg fun x ↦ sq_nonneg _
-  have hp (n : ℕ) : 0 ≤ M n := integral_nonneg fun x ↦ (exp_pos _).le
-  have ht : Tendsto (fun n ↦ (∫ x, D n x ∂μ) + M n) atTop (𝓝 0) := by
-    have hlim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 2
-    rw [mul_zero] at hlim
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-      (fun n ↦ add_nonneg (hd n) (hp n)) ?_
-    intro n
-    exact (affinity_deficit hc hr (hw n)).2.trans_le (by linarith only [ha n])
-  have ht₁ : Tendsto (fun n ↦ ∫ x, D n x ∂μ) atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht hd
-      (fun n ↦ le_add_of_nonneg_right (hp n))
-  have ht₂ : Tendsto M atTop (𝓝 0) :=
-    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht hp
-      (fun n ↦ le_add_of_nonneg_left (hd n))
-  have hm : TendstoInMeasure μ D atTop 0 := by
-    apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
-    have h := ENNReal.tendsto_ofReal ht₁
-    rw [ENNReal.ofReal_zero] at h
-    refine h.congr' (Eventually.of_forall fun n ↦ ?_)
-    dsimp only
-    rw [sub_zero, eLpNorm_one_eq_lintegral_eNorm (hi n).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
-    simp only [D, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (_ : ℝ))]
-  obtain ⟨f, hmono, hf⟩ := hm.exists_seq_tendsto_ae
+  have hd := fun n ↦ affinity_deficit hc hr (hw n)
+  have hp (n : ℕ) : 0 ≤ ∫ x in Ioc 0 c, exp (physicalLog (w n) x) :=
+    integral_nonneg fun x ↦ (exp_pos _).le
+  have hD (n : ℕ) : 0 ≤ ∫ x, (ratio c r (w n) x - 1)^2 ∂μ := integral_nonneg fun x ↦ sq_nonneg _
+  obtain ⟨f, hmono, hf⟩ := affinity_subseq (fun n ↦ (hd n).1)
+    (fun n ↦ by linarith only [(hd n).2, hp n]) ha
+  have hlim := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 2
+  rw [mul_zero] at hlim
+  have ht₂ : Tendsto (fun n ↦ ∫ x in Ioc 0 c, exp (physicalLog (w n) x)) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim hp
+      fun n ↦ by linarith only [(hd n).2, ha n, hD n]
   have hg : Measurable (gammaPDF 1 r) := (measurable_gammaPDFReal _ _).ennreal_ofReal
   refine ⟨f, ?_, ht₂.comp hmono.tendsto_atTop⟩
   filter_upwards [(ae_withDensity_iff hg).mp hf] with x hx
   intro hx'
-  have h := hx (ENNReal.ofReal_pos.mpr (gammaPDFReal_pos one_pos hr hx')).ne'
-  have hr' : Tendsto (fun n ↦ ratio c r (w (f n)) x) atTop (𝓝 1) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    simpa only [D, Real.dist_eq, Pi.zero_apply, sqrt_zero, Real.sqrt_sq_eq_abs] using h.sqrt
+  have hr' := hx (ENNReal.ofReal_pos.mpr (gammaPDFReal_pos one_pos hr hx')).ne'
   have hl := ((hr'.log one_ne_zero).const_mul 2).add_const (log r - r * x)
   rw [log_one, mul_zero, zero_add] at hl
   refine hl.congr' (Eventually.of_forall fun n ↦ ?_)

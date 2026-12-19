@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.StudentSmallDf
 import all Asymptotics.Families.StudentSmallDf
 import all UnivariateML.Family.StudentFaces
@@ -223,19 +224,8 @@ theorem logarithm_integrable_truth {p : V} (hp : p ∈ posDomain) :
 
 theorem interval_bound {p : V} (hp : p ∈ posDomain) {C : ℝ}
     (hC : ∀ x, density p x ≤ C) (m d : ℝ) (hd : 0 < d) :
-    (law p).real (Icc (m-2*d) (m+2*d)) ≤ C*(4*d) := by
-  let S := Icc (m-2*d) (m+2*d)
-  have hmeas : MeasurableSet S := measurableSet_Icc
-  have hiv : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.mpr (by simp [S])
-  have hi := (density_integrable hp.le).restrict (s := S)
-  have hnon : 0 ≤ᵐ[volume.restrict S] density p := ae_of_all _ fun x ↦ (exp_pos _).le
-  change (law p S).toReal ≤ _
-  rw [law,withDensity_apply _ hmeas,← ofReal_integral_eq_lintegral_ofReal hi hnon,
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae hnon)]
-  calc
-    _ ≤ ∫ x in S, C := integral_mono hi (integrable_const C) hC
-    _ = _ := by
-      simp [S,Real.volume_Icc,show m+2*d-(m-2*d) = 4*d by ring,hd.le,mul_comm] <;> ring <;> simp
+    (law p).real (Icc (m-2*d) (m+2*d)) ≤ C*(4*d) :=
+  withDensity_interval_le le_rfl hC (fun x ↦ (exp_pos _).le) m d hd
 
 theorem awayWeight_mean {p : V} (hp : p ∈ posDomain)
     {u : ℝ} (hu : u < 1) : ∃ d > (0:ℝ), ∀ m, u ≤ ∫ x, awayWeight d m x ∂law p := by
@@ -245,35 +235,7 @@ theorem awayWeight_mean {p : V} (hp : p ∈ posDomain)
     refine (hD x p (mem_singleton _)).trans ?_
     have hh : (1+x^2)^(-a) ≤ 1 := rpow_le_one_of_one_le_of_nonpos (by linarith [sq_nonneg x]) (by linarith)
     exact mul_le_of_le_one_right hC.le hh
-  let d := (1-u)/(4*C)
-  have hd : 0 < d := by dsimp [d]; positivity
-  refine ⟨d,hd,fun m ↦ ?_⟩
-  let S : Set ℝ := Icc (m-2*d) (m+2*d)
-  have hmeas : MeasurableSet S := measurableSet_Icc
-  have hle (x : ℝ) : 1-awayWeight d m x ≤ S.indicator (fun _ ↦ (1:ℝ)) x := by
-    by_cases hx : x ∈ S
-    · rw [Set.indicator_of_mem hx]
-      linarith [(awayWeight_bounds d m x).1]
-    · rw [Set.indicator_of_notMem hx]
-      have ha : 2*d ≤ |x-m| := by
-        by_contra! h
-        apply hx
-        exact ⟨by linarith [(abs_lt.mp h).1],by linarith [(abs_lt.mp h).2]⟩
-      have hq : 2 ≤ |x-m|/d := (le_div_iff₀ hd).mpr ha
-      unfold awayWeight
-      rw [min_eq_left (by linarith),max_eq_right zero_le_one]
-      norm_num
-  have hi := (integrable_const (μ := law p) (1:ℝ)).sub (awayWeight_integrable d m)
-  have h := integral_mono hi ((integrable_const (1:ℝ)).indicator hmeas) hle
-  rw [integral_sub' (integrable_const 1) (awayWeight_integrable d m), integral_indicator hmeas] at h
-  simp only [integral_const,measure_univ,ENNReal.toReal_one,smul_eq_mul,mul_one,
-    Measure.restrict_apply_univ,measureReal_def] at h
-  have hS := interval_bound hp hbound m d hd
-  have he : C*(4*d) = 1-u := by dsimp [d]; field_simp
-  change (law p S).toReal ≤ C*(4*d) at hS
-  rw [he] at hS
-  linarith
-
+  exact StudentCommon.awayWeight_mean hC (interval_bound hp hbound) hu
 
 theorem bulkWeight_mean {p : V} (hp : p ∈ posDomain) {u : ℝ} (hu : u < 1) :
     ∃ M > (0:ℝ), u ≤ ∫ x, bulkWeight M x ∂law p := by

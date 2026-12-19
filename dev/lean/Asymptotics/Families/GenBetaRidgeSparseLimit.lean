@@ -68,12 +68,8 @@ theorem sparse_limit (s : IIDSample P (expMeasure 1)) (hb : Tendsto b atTop atTo
     ∀ᶠ i in highProbability P, ∀ a l q : ℝ, b i.1 ≤ a → 0 < l → 0 < q →
       gain (fun j : Fin i.1 ↦ s.obs j i.2) a l q - baseline (fun j : Fin i.1 ↦ s.obs j i.2) ≤
         η * radius i.1 := by
-  have he : ∀ᵐ w ∂P, ∀ j, 0 < s.obs j w :=
-    ae_all_iff.mpr fun j ↦ ((s.law j).ae_iff (p := fun y ↦ 0 < y) (by fun_prop)).mpr
-      (PowerLayerExperiment.exponential_edge one_pos).distance_pos
-  have hx : ∀ᶠ i in highProbability P, ∀ j, 0 < s.obs j i.2 :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp he).symm)
-  filter_upwards [hx, shape_limit s hb hr hη, rate_consistent s one_pos,
+  filter_upwards [s.highProbability_obs measurableSet_Ioi
+    (PowerLayerExperiment.exponential_edge one_pos).distance_pos, shape_limit s hb hr hη, rate_consistent s one_pos,
     highProbability_atTop P (eventually_gt_atTop (0 : ℕ)),
     highProbability_atTop P (hb.eventually (eventually_gt_atTop 0)),
     highProbability_atTop P (radius_atTop.eventually (eventually_gt_atTop 0))]

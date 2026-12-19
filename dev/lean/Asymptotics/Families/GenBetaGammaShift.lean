@@ -64,13 +64,9 @@ theorem shift_cover (hq : 0 < q) (hr : 0 < r) (s : IIDSample P μ)
     sub_pos.mpr (by simpa using exp_lt_exp.mpr (neg_lt_zero.mpr hd))
   have hmean : 0 < q / r / 2 := by positivity
   have hi : Integrable (fun x : ℝ ↦ x) μ := by simpa using integrable_pow_gammaMeasure hq hr 1
-  have hx : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω := ae_all_iff.mpr fun j ↦
-    ((s.law j).ae_iff (measurableSet_setOfPred.mp measurableSet_Ioi)).mpr
-      (ae_pos_gammaMeasure q r)
-  have hx' : ∀ᶠ i in Face.highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 :=
-    Face.highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp hx).symm)
   filter_upwards [feasible_shift_small hq hr s (mul_pos hp hmean),
-    s.empiricalMean_highProbability measurable_id hi hmean, hx',
+    s.empiricalMean_highProbability measurable_id hi hmean,
+    s.highProbability_obs measurableSet_Ioi (ae_pos_gammaMeasure q r),
     Face.highProbability_atTop P (eventually_gt_atTop 0)] with i hc hm hy hn c t _ ht h
   have hu := mul_pos ht (exp_pos (-δ))
   refine ⟨t * exp (-δ), hu, ?_⟩

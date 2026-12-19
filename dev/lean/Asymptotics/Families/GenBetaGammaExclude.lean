@@ -3,7 +3,6 @@ module
 public import Asymptotics.Families.GenBetaGammaAffinity
 public import Asymptotics.Families.GenBetaFixedEmpirical
 public import Asymptotics.Face.BoundProbability
-import all Asymptotics.Families.GenBetaFixedEmpirical
 import TauCeti.Probability.Distributions.Gamma.Basic
 
 set_option linter.style.header false
@@ -73,37 +72,19 @@ theorem excludes (hq : 0 < q) (hr : 0 < r) (s : IIDSample P (gammaMeasure q r))
   have hm : Measurable (fun x ↦ log (gammaPDFReal q r x)) :=
     Real.measurable_log.comp (measurable_gammaPDFReal q r)
   have hi := integrable_log_truth hq hr
-  obtain ⟨a, ha, G, hG, hc⟩ := BetaEmpirical.excludes_event s hm hi
-    (window hq hr (by norm_num) (by norm_num)) (window hq hr (by norm_num) (by norm_num)) hη
-  obtain ⟨b, hb, H, hH, hd⟩ := BetaEmpirical.excludes_envelope s hm hi
-    measurable_log.neg (integrable_log_distance hq hr).neg hη
+  obtain ⟨δ, hδ, G, hG, hc⟩ := GenBetaFixed.kernel_gap s hm hi
+    (integrable_log_distance hq hr).neg (window hq hr (by norm_num) (by norm_num))
+    (window hq hr (by norm_num) (by norm_num)) hη
   have hG' : ∀ᶠ i in highProbability P, i.2 ∈ G i.1 := hG
-  have hH' : ∀ᶠ i in highProbability P, i.2 ∈ H i.1 := hH
-  have hpos : ∀ᶠ i in highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 := by
-    have hp : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω := ae_all_iff.mpr fun j ↦
-      ((s.law j).ae_iff (measurableSet_setOfPred.mp measurableSet_Ioi)).mpr
-        (ae_pos_gammaMeasure q r)
-    rw [highProbability_iff]
-    exact tendsto_const_nhds.congr (fun _ ↦ (ae_iff.mp hp).symm)
-  refine ⟨min a b, lt_min ha hb, ?_⟩
-  filter_upwards [hG', hH', hpos] with i h₁ h₂ hp v hv
-  have hvm : Measurable (logKernel v) := by unfold logKernel; fun_prop
-  obtain ⟨hvi, hvn⟩ := GenBetaFixed.mass (hD hv)
+  refine ⟨δ, hδ, ?_⟩
+  filter_upwards [hG', s.highProbability_obs measurableSet_Ioi (ae_pos_gammaMeasure q r)]
+    with i h₁ hp v hv
   have hri := ratio_integrable hq hr (hD hv)
   rw [ratio, integrable_indicator_iff measurableSet_Ioi] at hri
-  have hpos' (j : Fin i.1) : 0 < s.obs j i.2 := hp j
   unfold sampleLogLikelihood
   rw [← Fin.sum_univ_eq_sum_range (fun j ↦ logKernel v (s.obs j i.2)) i.1,
     ← Fin.sum_univ_eq_sum_range (fun j ↦ log (gammaPDFReal q r (s.obs j i.2))) i.1]
-  rcases lt_or_ge 1 (v 2) with h|h
-  · exact (hc i.1 i.2 h₁ 0 (logKernel v) hpos' hvm
-      (GenBetaEndpointGlobal.kernel_strict (hD hv) h).concaveOn hvi hvn hri
-      (hgap v hv)).trans
-      (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_left _ _) (Nat.cast_nonneg _)) _)
-  have hm' := GenBetaFixed.decreasing (hD hv) h
-  exact (hd i.1 i.2 h₂ (logKernel v) hpos' hvm (GenBetaFixed.levels hm')
-    (GenBetaFixed.envelope hm' hvi hvn) hvi hvn hri (hgap v hv)).trans
-    (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (Nat.cast_nonneg _)) _)
+  exact hc i.1 i.2 h₁ (fun j ↦ hp j) v (hD hv) hri (hgap v hv)
 
 theorem excludes_of_ratio (hq : 0 < q) (hr : 0 < r) (s : IIDSample P (gammaMeasure q r))
     {D : Set V} (hD : D ⊆ positiveDomain) {η : ℝ} (hη : 0 < η)

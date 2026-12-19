@@ -32,26 +32,6 @@ namespace Asymptotics
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-namespace Face
-
-theorem highProbability_tendsto {E : Type*} [NormedAddCommGroup E]
-    {X : ℕ → Ω → E} {u : E} (h : Consistent P X u) :
-    Tendsto (fun nw ↦ X nw.1 nw.2) (highProbability P) (𝓝 u) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  rw [highProbability_iff]
-  simpa only [not_lt] using tendstoInMeasure_iff_dist.mp h ε hε
-
-theorem highProbability_of_ae {Q : ℕ × Ω → Prop}
-    (h : ∀ᶠ n in atTop, ∀ᵐ w ∂P, Q (n, w)) :
-    ∀ᶠ nw in highProbability P, Q nw := by
-  rw [highProbability_iff]
-  apply tendsto_const_nhds.congr'
-  filter_upwards [h] with n hn
-  exact (ae_iff.mp hn).symm
-
-end Face
-
 namespace Endpoint.GPDJoint.Unit
 
 open Face UnitProfile

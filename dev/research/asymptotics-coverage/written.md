@@ -173,7 +173,7 @@ $$
  \Rightarrow (T,E+B(T)+(1-\gamma)T,-r_0 G,1_{\{T=0\}}).
 $$
 
-[Approximate maximization](../../lean/Asymptotics/Families/GenBetaSoftJoint.lean)
+[Approximate maximization](../../lean/Asymptotics/Families/LeftGammaJointFit.lean)
 suffices to transfer the left gamma race. The [bulk comparison](../../lean/Asymptotics/Families/GenBetaSoftBulk.lean)
 replaces the fitted inverse rate by the sample mean of excesses with
 error $o_P(n^{-1/2})$. The [transition proof](../../lean/Asymptotics/Families/GenBetaSoftTransition.lean)
@@ -204,7 +204,6 @@ The GPD module now reuses the shared boundedness lemma in
 LEAN_NUM_THREADS=1 nice -n 10 taskset -c 1-3 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.GPDUnitProfile \
   Asymptotics.Families.GenBetaSoftAffinity \
-  Asymptotics.Families.GenBetaSoftBounded \
   Asymptotics.Families.GenBetaSoftBox \
   Asymptotics.Families.GenBetaSoftBulk \
   Asymptotics.Families.GenBetaSoftConditional \

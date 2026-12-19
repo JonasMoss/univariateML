@@ -1,4 +1,5 @@
 module
+public import Asymptotics.Basic.DensityInterval
 public import Asymptotics.Families.SkewStudentNormalInformation
 public import Asymptotics.Families.SkewNormalInteriorConfine
 import all UnivariateML.Family.StudentSkew
@@ -192,19 +193,8 @@ theorem nuisance_excludes {T : ℝ} (hT : 1≤T) {p : N} (hp : p∈directDomain)
     (hD x p (mem_singleton _)).trans (mul_le_of_le_one_right hC.le
       (exp_le_one_iff.mpr (by nlinarith [mul_nonneg hc.le (sq_nonneg x)])))
   have hinterval (m d : ℝ) (hd : 0<d) :
-      (SkewNormalInterior.law p (Icc (m-2*d) (m+2*d))).toReal ≤ C*(4*d) := by
-    let S : Set ℝ := Icc (m-2*d) (m+2*d)
-    have hm : MeasurableSet S := measurableSet_Icc
-    haveI : IsFiniteMeasure (volume.restrict S) := isFiniteMeasure_restrict.mpr (by simp [S])
-    have hi := (SkewNormalInterior.density_integrable hp).restrict (s := S)
-    have hn : 0 ≤ᵐ[volume.restrict S] fun x ↦ Singular.SkewNormal.density x p :=
-      ae_of_all _ fun x ↦ (Singular.SkewNormal.density_pos x hp).le
-    change (SkewNormalInterior.law p S).toReal ≤ _
-    rw [SkewNormalInterior.law,withDensity_apply _ hm,← ofReal_integral_eq_lintegral_ofReal hi hn,
-      ENNReal.toReal_ofReal (integral_nonneg_of_ae hn)]
-    calc
-      _ ≤ ∫ x in S,C := integral_mono hi (integrable_const C) hpeak
-      _ = _ := by simp [S,Real.volume_Icc,show m+2*d-(m-2*d)=4*d by ring,hd.le,mul_comm] <;> ring <;> simp
+      (SkewNormalInterior.law p (Icc (m-2*d) (m+2*d))).toReal ≤ C*(4*d) :=
+    withDensity_interval_le le_rfl hpeak (fun x ↦ (Singular.SkewNormal.density_pos x hp).le) m d hd
   let a₀ := (T⁻¹+1)/2
   have ha : 1/2<a₀ := by dsimp [a₀]; linarith [inv_pos.mpr (show 0<T by linarith)]
   let b := (1+(2*a₀)⁻¹)/2

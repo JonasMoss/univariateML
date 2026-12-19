@@ -55,13 +55,8 @@ theorem trial_gap (hq : 0 < q) (hr : 0 < r) (h₁ : q ≠ 1) (s : IIDSample P μ
   let D := {v | v ∈ positiveDomain ∧ fromFinite q r v ∉ U}
   obtain ⟨δ, hd, hg⟩ := excludes_of_ratio hq hr s (D := D) (fun _ hv ↦ hv.1) hη
     (fun _ hv ↦ hgap _ hv.1 hv.2)
-  have hx : ∀ᵐ ω ∂P, ∀ j : ℕ, 0 < s.obs j ω := ae_all_iff.mpr fun j ↦
-    ((s.law j).ae_iff (measurableSet_setOfPred.mp measurableSet_Ioi)).mpr
-      (ae_pos_gammaMeasure q r)
-  have hx' : ∀ᶠ i in highProbability P, ∀ j : ℕ, 0 < s.obs j i.2 :=
-    highProbability_iff.mpr (tendsto_const_nhds.congr fun _ ↦ (ae_iff.mp hx).symm)
   refine ⟨δ, hd, ?_⟩
-  filter_upwards [hg, hx'] with i hi hy h hh hn
+  filter_upwards [hg, s.highProbability_obs measurableSet_Ioi (ae_pos_gammaMeasure q r)] with i hi hy h hh hn
   rw [baseline]
   rcases (show 0 ≤ h 2 from hh.1).eq_or_lt with hu | hu
   · have ht : 0 < r + h 0 := by simpa [productRate, ← hu] using hh.2.2

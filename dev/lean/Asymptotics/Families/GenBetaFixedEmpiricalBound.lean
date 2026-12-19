@@ -34,7 +34,7 @@ variable {ν : Measure ℝ} [IsProbabilityMeasure ν] [NullSingletonClass ν]
 private theorem cap {g : ℝ → ℝ} (hm : Measurable g)
     (hc : ∀ a, Convex ℝ {x | x ∈ Ioi (0:ℝ) ∧ a < g x})
     (hi : IntegrableOn (fun x ↦ exp (g x)) (Ioi 0) volume)
-    (hn : (∫ x in Ioi 0, exp (g x)) = 1) (B : ℝ) :
+    (hn : (∫ x in Ioi 0, exp (g x)) ≤ 1) (B : ℝ) :
     let h := fun x ↦ min (g x) B
     Measurable h ∧ (∀ a, Convex ℝ {x | x ∈ Ioi (0:ℝ) ∧ a < h x}) ∧
     IntegrableOn (fun x ↦ exp (h x)) (Ioi 0) volume ∧
@@ -45,7 +45,7 @@ private theorem cap {g : ℝ → ℝ} (hm : Measurable g)
   have hi' : IntegrableOn (fun x ↦ exp (h x)) (Ioi 0) volume := by
     apply hi.mono' hm'.exp.aestronglyMeasurable
     exact ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact he x
-  refine ⟨hm',?_,hi',(integral_mono hi' hi he).trans_eq hn⟩
+  refine ⟨hm',?_,hi',(integral_mono hi' hi he).trans hn⟩
   intro a
   by_cases ha : a < B
   · simpa [h, lt_min_iff, ha] using hc a
@@ -59,7 +59,7 @@ theorem excludes_envelope (s : IIDSample P ν) {f A : ℝ → ℝ}
         (∀ i : Fin n, 0 < s.obs i ω) → Measurable g →
         (∀ a, Convex ℝ {x | x ∈ Ioi (0:ℝ) ∧ a < g x}) → (∀ x > 0, g x ≤ A x) →
         IntegrableOn (fun x ↦ exp (g x)) (Ioi 0) volume →
-        (∫ x in Ioi 0, exp (g x)) = 1 →
+        (∫ x in Ioi 0, exp (g x)) ≤ 1 →
         IntegrableOn (fun x ↦ exp ((g x - f x) / 2)) (Ioi 0) ν →
         (∫ x in Ioi 0, exp ((g x - f x) / 2) ∂ν) ≤ 1 - η →
         (∑ i : Fin n, g (s.obs i ω)) ≤ (∑ i : Fin n, f (s.obs i ω)) - n * δ := by

@@ -17,6 +17,7 @@ namespace Asymptotics.StudentNuisance
 open StudentCommon (V bulkWeight awayWeight bulkWeight_bounds awayWeight_bounds
   bulkWeight_integrable awayWeight_integrable empirical_mono empirical_weight empirical_const_sub)
 open StudentSmallDf (tailPenalty penalty_nonneg weighted_scale_bound weighted_location_bound)
+export StudentCommon (awayWeight_mean)
 
 /-- An arbitrary likelihood with the stated common tail envelope admits a
 uniform exclusion outside a finite location and log-scale rectangle.
@@ -174,40 +175,6 @@ theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     rw [abs_le]
     constructor <;> dsimp [H] <;> linarith [le_abs_self (B-L),neg_abs_le lo,abs_nonneg lo,abs_nonneg (B-L)]
   exact hθ.2 ⟨hp0,hp1⟩
-
-theorem awayWeight_mean {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    {C : ℝ} (hC : 0 < C)
-    (hinterval : ∀ m d : ℝ, 0 < d → (ν (Icc (m-2*d) (m+2*d))).toReal ≤ C*(4*d))
-    {u : ℝ} (hu : u < 1) : ∃ d > (0:ℝ), ∀ m, u ≤ ∫ x, awayWeight d m x ∂ν := by
-  let d := (1-u)/(4*C)
-  have hd : 0 < d := by dsimp [d]; positivity
-  refine ⟨d,hd,fun m ↦ ?_⟩
-  let S : Set ℝ := Icc (m-2*d) (m+2*d)
-  have hmeas : MeasurableSet S := measurableSet_Icc
-  have hle (x : ℝ) : 1-awayWeight d m x ≤ S.indicator (fun _ ↦ (1:ℝ)) x := by
-    by_cases hx : x ∈ S
-    · rw [Set.indicator_of_mem hx]
-      linarith [(awayWeight_bounds d m x).1]
-    · rw [Set.indicator_of_notMem hx]
-      have ha : 2*d ≤ |x-m| := by
-        by_contra! h
-        apply hx
-        exact ⟨by linarith [(abs_lt.mp h).1],by linarith [(abs_lt.mp h).2]⟩
-      have hq : 2 ≤ |x-m|/d := (le_div_iff₀ hd).mpr ha
-      unfold awayWeight
-      rw [min_eq_left (by linarith),max_eq_right zero_le_one]
-      norm_num
-  have hi := (integrable_const (μ := ν) (1:ℝ)).sub (awayWeight_integrable d m)
-  have h := integral_mono hi ((integrable_const (1:ℝ)).indicator hmeas) hle
-  rw [integral_sub' (integrable_const 1) (awayWeight_integrable d m), integral_indicator hmeas] at h
-  simp only [integral_const,measure_univ,ENNReal.toReal_one,smul_eq_mul,mul_one,
-    Measure.restrict_apply_univ,measureReal_def] at h
-  have hS := hinterval m d hd
-  have he : C*(4*d) = 1-u := by dsimp [d]; field_simp
-  change (ν S).toReal ≤ C*(4*d) at hS
-  rw [he] at hS
-  linarith
-
 
 theorem bulkWeight_mean {ν : Measure ℝ} [IsProbabilityMeasure ν] {u : ℝ} (hu : u < 1) :
     ∃ M > (0:ℝ), u ≤ ∫ x, bulkWeight M x ∂ν := by

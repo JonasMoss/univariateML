@@ -53,7 +53,10 @@ theorem affinity_gap (hp : p ∈ domain) {U : Set V} (hU : U ∈ 𝓝 p) :
       (∫ x, GenBetaJointAffinity.ratio p 0 v x ∂physicalLaw 0 p) ≤ 1 - η := by
   by_contra! hn
   choose v hv hout ha using fun n : ℕ ↦ hn (1 / ((n : ℝ) + 1)) (by positivity)
-  obtain ⟨f, hf⟩ := GenBetaJointAffinity.ratio_subseq hp.1 (fun _ ↦ 0) v hv ha
+  let := physicalLaw_probability hp.1 0
+  obtain ⟨f, -, hf⟩ := affinity_subseq
+    (fun n ↦ (GenBetaJointAffinity.error_bound hp.1 (hv n) 0).1)
+    (fun n ↦ (GenBetaJointAffinity.error_bound hp.1 (hv n) 0).2) ha
   have hm := (density_measurable hp.1 0).ennreal_ofReal
   have ht : Tendsto (v ∘ f) atTop (𝓝 p) := by
     apply recover_ae hp (fun n ↦ hv (f n))
