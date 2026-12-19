@@ -58,7 +58,7 @@ theorem baseline_sum (x : Fin n → ℝ) (hn : 0 < n) :
   field_simp
   ring
 
-theorem baseline_sum_pos (x : Fin n → ℝ) (h : Central n a δ)
+theorem baseline_sum_pos {ρ : ℝ} (x : Fin n → ℝ) (h : Scales n a δ ρ)
     (hR : 1 ≤ R) (hs : R * δ ≤ 1 / 2) (hz : |bulk x| ≤ R / 2) :
     0 < ∑ j, x j := by
   have hp : 0 < (n : ℝ) := by exact_mod_cast h.sample

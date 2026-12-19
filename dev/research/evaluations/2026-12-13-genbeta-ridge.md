@@ -10,9 +10,10 @@ the same law. The likelihood with **all three** shapes free behaves quite
 differently from estimation restricted to that ridge. The maximizer searches
 over a growing interval of log powers. Even its polynomial order is random.
 
-The [Lean proof map](../asymptotics-coverage/ridge.md) distinguishes the
-conditional reduction for all ordinary maximizers from the full written
-law below. It uses a different split of the outer powers.
+The [Lean proof map](../asymptotics-coverage/ridge.md) covers finite selection,
+the marginal product CLT and both identities in (2). A second-moment
+argument proves selection independently of the extreme-value law.
+The joint law in (1) and almost sure uniqueness remain written here.
 
 ## Theorem
 

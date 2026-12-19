@@ -6,7 +6,8 @@ set_option linter.style.header false
 
 /-! # Uniform error after rescaling the two ridge scores
 
-A small parameter δ bounds both inverse score scales and their ratio.
+The inverse score scales are bounded by δ. A separate parameter ρ
+controls their ratio and the reciprocal power.
 This separates the powers on which the profile is nearly diagonal from
 the two ends of the scan. The error estimate is deterministic.
 
@@ -26,14 +27,16 @@ open scoped ENNReal
 
 variable {n : ℕ} {a R δ C : ℝ}
 
-structure Central (n : ℕ) (a δ : ℝ) : Prop where
+structure Scales (n : ℕ) (a δ ρ : ℝ) : Prop where
   sample : 0 < n
   power : 1 ≤ a
   small : 0 < δ
-  inv : 1 / a ≤ δ
+  inv : 1 / a ≤ ρ
   bulk : 1 ≤ δ * sqrt n
   edge : 1 ≤ δ * sqrt (n * info / a)
-  ratio : sqrt (n * info / a) ≤ δ * sqrt n
+  ratio : sqrt (n * info / a) ≤ ρ * sqrt n
+
+abbrev Central (n : ℕ) (a δ : ℝ) := Scales n a δ δ
 
 theorem scaled_small {v d : ℝ} (hd : 0 < d) (h : 1 ≤ δ * d) (hv : |v| ≤ R) :
     |v / d| ≤ R * δ := by
@@ -52,7 +55,7 @@ private theorem log_error {x : ℝ} (hx : |x| ≤ 1 / 2) :
   exact hh.trans ((div_le_iff₀ (by linarith)).mpr (by
     nlinarith [mul_nonneg (show 0 ≤ |x|^3 by positivity) (show 0 ≤ 1 - 2*|x| by linarith)]))
 
-theorem scaled_log {v : ℝ} (h : Central n a δ) (hs : R * δ ≤ 1 / 2)
+theorem scaled_log {v ρ : ℝ} (h : Scales n a δ ρ) (hs : R * δ ≤ 1 / 2)
     (hv : |v| ≤ R) :
     |n * (log (1 + v / sqrt n) - v / sqrt n) + v ^ 2 / 2| ≤ 2 * R ^ 3 * δ := by
   have hp : 0 < (n : ℝ) := by exact_mod_cast h.sample
@@ -69,20 +72,20 @@ theorem scaled_log {v : ℝ} (h : Central n a δ) (hs : R * δ ≤ 1 / 2)
   refine (mul_le_mul_of_nonneg_left (log_error (hu.trans hs)) hp.le).trans ?_
   linarith [mul_le_mul hq' hu (abs_nonneg _) (sq_nonneg R)]
 
-private theorem mixed_scaled {u t d b : ℝ} (hR : 1 ≤ R) (_hd : 0 < d) (hb : 0 < b)
-    (hp : 0 < δ) (ha : 1 / a ≤ δ) (_ha' : 0 < a) (hr : b ≤ δ * d)
+private theorem mixed_scaled {u t d b : ℝ} (hb : 0 < b) (hR : 1 ≤ R) (hp : 0 < δ)
+    (ha : 1 / a ≤ R * δ) (hr : b ≤ R * δ * d)
     (hu : |u| * d ≤ R) (ht : |t| * b ≤ R) (ht' : |t| ≤ R * δ) :
     b^2 * (|u| * |t| + (1 / a + |t|) * t^2) ≤ 3 * R^3 * δ := by
   have hR' : 0 < R := by linarith
-  have h₁ : |u| * b ≤ R * δ := by
+  have h₁ : |u| * b ≤ R * (R * δ) := by
     linarith [mul_le_mul_of_nonneg_left hr (abs_nonneg u),
-      mul_le_mul_of_nonneg_right hu hp.le]
+      mul_le_mul_of_nonneg_right hu (show 0 ≤ R * δ by positivity)]
   have h₂ : 1 / a + |t| ≤ 2 * (R * δ) := by
-    linarith [mul_le_mul_of_nonneg_right hR hp.le]
+    linarith
   have h₃ := mul_le_mul h₁ ht (by positivity) (by positivity)
   have h₄ := mul_le_mul h₂ (pow_le_pow_left₀ (by positivity) ht 2) (by positivity) (by positivity)
   rw [mul_pow, sq_abs] at h₄
-  linarith [mul_le_mul_of_nonneg_right hR (show 0 ≤ R^2 * δ by positivity)]
+  linarith
 
 def tolerance (C R δ : ℝ) := (2 + 3 * C / info) * R^3 * δ
 
@@ -91,8 +94,8 @@ def MixedBound (C : ℝ) : Prop :=
     |partition ((1 + u) * p) (1 + v) - v * center p + p * info * v^2 / 2| ≤
       C * p * (|u| * |v| + (p + |v|) * v^2)
 
-theorem scaled_partition {v w : ℝ} (hi : 0 < info) (hC : 0 < C) (hB : MixedBound C)
-    (h : Central n a δ) (hR : 1 ≤ R) (hs : R * δ ≤ 1 / 2)
+theorem partition_on_box {v w ρ : ℝ} (hi : 0 < info) (hC : 0 < C) (hB : MixedBound C)
+    (h : Scales n a δ ρ) (hR : 1 ≤ R) (hs : R * δ ≤ 1 / 2) (hr : ρ ≤ R * δ)
     (hv : |v| ≤ R) (hw : |w| ≤ R) :
     let u := v / sqrt n
     let t := w / sqrt (n * info / a)
@@ -106,7 +109,8 @@ theorem scaled_partition {v w : ℝ} (hi : 0 < info) (hC : 0 < C) (hB : MixedBou
   have ht := scaled_small hb h.edge hw
   have h₁ := hB (1 / a) u t (by positivity) (one_div_le_one_div_of_le zero_lt_one h.power |>.trans
     (by norm_num)) ((scaled_small hd h.bulk hv).trans hs) (ht.trans hs)
-  have h₂ := mixed_scaled (u := u) (t := t) hR hd hb h.small h.inv ha h.ratio
+  have h₂ := mixed_scaled (u := u) (t := t) hb hR h.small (h.inv.trans hr)
+    (h.ratio.trans (mul_le_mul_of_nonneg_right hr hd.le))
     (by simpa only [u, abs_div, abs_of_pos hd, div_mul_cancel₀ _ hd.ne'] using hv)
     (by simpa only [t, abs_div, abs_of_pos hb, div_mul_cancel₀ _ hb.ne'] using hw) ht
   rw [sq_sqrt (by positivity)] at h₂
@@ -121,6 +125,15 @@ theorem scaled_partition {v w : ℝ} (hi : 0 < info) (hC : 0 < C) (hB : MixedBou
   convert mul_le_mul_of_nonneg_left h₂ (show 0 ≤ C / info by positivity) using 1
   · field_simp
   · ring
+
+theorem scaled_partition {v w : ℝ} (hi : 0 < info) (hC : 0 < C) (hB : MixedBound C)
+    (h : Central n a δ) (hR : 1 ≤ R) (hs : R * δ ≤ 1 / 2)
+    (hv : |v| ≤ R) (hw : |w| ≤ R) :
+    let u := v / sqrt n
+    let t := w / sqrt (n * info / a)
+    |n * (partition ((1 + u) * (1 / a)) (1 + t) - t * center (1 / a)) + w^2 / 2| ≤
+      3 * C / info * R^3 * δ :=
+  partition_on_box hi hC hB h hR hs (le_mul_of_one_le_left h.small.le hR) hv hw
 
 end
 end Asymptotics.GenBetaRidge

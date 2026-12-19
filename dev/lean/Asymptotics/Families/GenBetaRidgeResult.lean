@@ -13,8 +13,9 @@ bound removes the upper tail simultaneously for all rates and shapes.
 
 ## Deviations
 
-The scan estimates and the remaining outer likelihood estimate are
-explicit premises. The result concerns positive finite parameters.
+The scan estimates and the outer likelihood estimate are
+explicit premises here. GenBetaRidgeSelection discharges all three.
+This result concerns positive finite parameters.
 It does not compare the closure or give the law of the winning power.
 -/
 
@@ -41,24 +42,29 @@ theorem bulk_eq (s : IIDSample P (expMeasure 1)) {n : ℕ} (hn : 0 < n) (w : Ω)
   rw [sq_sqrt hn'.le]
   ring
 
-theorem bulk_small (s : IIDSample P (expMeasure 1)) :
-    ∀ᶠ i in highProbability P, |bulk (fun j : Fin i.1 ↦ s.obs j i.2)| ≤ radius i.1 / 2 := by
+theorem bulk_bound (s : IIDSample P (expMeasure 1)) {R : ℕ → ℝ}
+    (hR : Tendsto R atTop atTop) :
+    ∀ᶠ i in highProbability P, |bulk (fun j : Fin i.1 ↦ s.obs j i.2)| ≤ R i.1 / 2 := by
   apply highProbability_iff.mpr
   refine tendsto_order.2 ⟨fun _ hb ↦ Eventually.of_forall fun _ ↦ hb.trans_le bot_le, ?_⟩
   intro η hη
-  obtain ⟨R, _, ht⟩ := boundedInProbability_of_limit (Threshold.exponential_mean_limit
+  obtain ⟨M, _, ht⟩ := boundedInProbability_of_limit (Threshold.exponential_mean_limit
     one_pos s) η hη
-  filter_upwards [ht, radius_atTop.eventually (eventually_ge_atTop (2 * R)),
+  filter_upwards [ht, hR.eventually (eventually_ge_atTop (2 * M)),
     eventually_gt_atTop (0 : ℕ)] with n hh hr hn
   refine lt_of_le_of_lt (measure_mono ?_) hh
   intro w hw
-  change ¬ |bulk (fun j : Fin n ↦ s.obs j w)| ≤ radius n / 2 at hw
+  change ¬ |bulk (fun j : Fin n ↦ s.obs j w)| ≤ R n / 2 at hw
   rw [bulk_eq s hn w, abs_neg, not_le] at hw
-  change R < ‖rootNError (empiricalMean s id) (1 : ℝ)⁻¹ n w‖
+  change M < ‖rootNError (empiricalMean s id) (1 : ℝ)⁻¹ n w‖
   rw [Real.norm_eq_abs]
   exact lt_of_le_of_lt (by linarith) hw
 
-/-- Score and outer likelihood estimates still needed for ordinary attainment. -/
+theorem bulk_small (s : IIDSample P (expMeasure 1)) :
+    ∀ᶠ i in highProbability P, |bulk (fun j : Fin i.1 ↦ s.obs j i.2)| ≤ radius i.1 / 2 :=
+  bulk_bound s radius_atTop
+
+/-- Score and likelihood inputs for the intermediate reduction. -/
 structure Remaining {n : ℕ} (x : Fin n → ℝ) : Prop where
   upper : ∀ a ∈ powers n, |scan x a| ≤ radius n / 2
   high : ∃ b ∈ powers n, 3 * radius n / 4 ≤ (scan x b)^2 / 2

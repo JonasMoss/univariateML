@@ -6,9 +6,9 @@ and the truth $q=1$. It supplies the central score maximum, including
 the optimizing power, its sign of departure in $q$, and the joint
 regular score. The [ridge theorem](2026-12-13-genbeta-ridge.md)
 uses this result after reducing the profile and excluding the outer
-power ranges. Lean verifies [centering, information and a variance bound](../asymptotics-coverage/ridge.md)
-for the score. The simultaneous approximation and marked extreme-value
-law remain written.
+power ranges. Lean verifies [the scan bounds needed for selection](../asymptotics-coverage/ridge.md),
+finite-grid interpolation and the stationary kernel constants. The
+simultaneous Gaussian approximation and marked law remain written.
 
 ## Statement
 

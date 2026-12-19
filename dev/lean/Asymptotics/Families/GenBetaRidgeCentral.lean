@@ -37,7 +37,7 @@ def Best (x : Fin n → ℝ) (a : ℝ) (z : ℝ × ℝ) : Prop :=
   a ∈ powers n ∧ z ∈ domain n a ∧
     ∀ b ∈ powers n, ∀ u ∈ domain n b, localGain x b u.1 u.2 ≤ localGain x a z.1 z.2
 
-theorem Central.box_subset (h : Central n a δ) (hs : R * δ ≤ 1 / 2) :
+theorem Scales.box_subset {ρ : ℝ} (h : Scales n a δ ρ) (hs : R * δ ≤ 1 / 2) :
     box R ⊆ domain n a := by
   intro z hz
   have hn : 0 < (n : ℝ) := by exact_mod_cast h.sample
@@ -46,6 +46,9 @@ theorem Central.box_subset (h : Central n a δ) (hs : R * δ ≤ 1 / 2) :
   have hv := (scaled_small (by positivity) h.bulk (abs_le.mpr hz.1)).trans hs
   have hw := (scaled_small (by positivity) h.edge (abs_le.mpr hz.2)).trans hs
   exact ⟨by linarith [(abs_le.mp hv).1], by linarith [(abs_le.mp hw).1]⟩
+
+theorem Central.box_subset (h : Central n a δ) (hs : R * δ ≤ 1 / 2) :
+    box R ⊆ domain n a := Scales.box_subset h hs
 
 structure Ready (n : ℕ) (ε : ℝ) : Prop where
   positive : 0 < n

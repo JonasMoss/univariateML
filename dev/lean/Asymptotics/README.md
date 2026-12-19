@@ -210,7 +210,12 @@ end of a translated or reflected beta sample.
 
 For a held generalized beta endpoint, [GenBetaGammaGlobal](Families/GenBetaGammaGlobal.lean)
 and [GenBetaGammaSelected](Families/GenBetaGammaSelected.lean) cover gamma truth
-at nonunit upper shape. At a power law ending strictly below that endpoint,
+at nonunit upper shape. At unit upper shape with all shapes free,
+[GenBetaRidgeSelection](Families/GenBetaRidgeSelection.lean) proves finite
+selection over both faces with high probability. See the
+[ridge proof map](../../research/asymptotics-coverage/ridge.md) for the
+product-rate limit and the open extreme-value law.
+At a power law ending strictly below that endpoint,
 start with [GenBetaSoftResult](Families/GenBetaSoftResult.lean). The
 [proof guide](../../research/asymptotics-coverage/written.md#smaller-endpoint)
 connects the approximate left gamma optimization, the Poisson width law

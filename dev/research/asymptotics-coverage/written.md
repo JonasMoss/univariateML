@@ -57,18 +57,17 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Control the expanding scan in log power and both ends of the scan. |
+| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Selection and the product-rate CLT are proved. The marked extreme-value limit remains. |
 
 Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
 At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
 describes a fit restricted to the ridge. Freeing the upper shape adds a
-score indexed by the log power. The [Lean reduction](../../lean/Asymptotics/Families/GenBetaRidgeResult.lean)
-now compares every ordinary maximizer to the squared score, conditional on
-two scan bounds and one outer likelihood bound. It also removes the sparse
-tail above $n/(\log\log n)^{3/4}$ unconditionally under iid exponential
-sampling. The [proof map and parallel tasks](ridge.md) track those three
-estimates, the [stationary scan](../evaluations/2026-12-13-genbeta-scan.md)
-and comparison with the closure.
+score indexed by the log power. Lean proves [finite selection](../../lean/Asymptotics/Families/GenBetaRidgeSelection.lean)
+with probability tending to one, strict comparison with both boundary
+families and a [Gaussian product rate](../../lean/Asymptotics/Families/GenBetaRidgeProduct.lean).
+The [ridge proof map](ridge.md) gives the second-moment proof of a large
+central excursion and the remaining steps toward the
+[marked scan law](../evaluations/2026-12-13-genbeta-scan.md).
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.
