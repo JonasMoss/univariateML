@@ -77,13 +77,6 @@ theorem joint_scale_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
     TendstoInDistribution (fun n w ↦ (WithLp.toLp 2 ![(rootNError m.estimate truth n w) 1,
       oddScore sample m n w] : W)) atTop
       (fun z : V ↦ (WithLp.toLp 2 ![min 0 (z 1), k*z 2/3] : W)) (fun _ ↦ P) Q := by
-  let I := Matrix.toEuclideanCLM (𝕜:=ℝ) (information 1)
-  have h := (scoreMoments.inverse_information_clt sample).continuous_comp I.continuous
-  have he (v : V) : I (Matrix.toEuclideanCLM (𝕜:=ℝ) (information 1)⁻¹ v)=v := by
-    dsimp [I]
-    rw [← mul_apply_eq_comp,← map_mul,
-      Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (information_posDef one_pos).isUnit),map_one]
-    rfl
   let f (u : V) : W := WithLp.toLp 2 ![min 0 (u 1/2),2*k*u 2]
   have hf : Continuous f := by
     unfold f
@@ -93,15 +86,10 @@ theorem joint_scale_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
     fin_cases i
     · exact continuous_const.min ((PiLp.continuous_apply 2 _ 1).div_const _)
     · exact continuous_const.mul (PiLp.continuous_apply 2 _ 2)
-  have h' := (h.congr (fun n ↦ ae_of_all _ fun w ↦ he _) (ae_of_all _ fun _ ↦ rfl)).continuous_comp hf
   have H : TendstoInDistribution (fun n w ↦ f (normalizedScore sample score n w)) atTop
-      (fun z : V ↦ (WithLp.toLp 2 ![min 0 (z 1),k*z 2/3] : W)) (fun _ ↦ P) Q := by
-    refine h'.congr (fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun z ↦ ?_)
-    have hi : I z=WithLp.toLp 2 ![z 0,2*z 1,z 2/6] := by
-      ext i; fin_cases i <;> simp [I,information,Matrix.mulVec_diagonal]; ring
-    change f (I z)=_
-    rw [hi]
-    ext i; fin_cases i <;> simp [f] <;> ring
+      (fun z : V ↦ (WithLp.toLp 2 ![min 0 (z 1),k*z 2/3] : W)) (fun _ ↦ P) Q :=
+    ((score_limit sample).continuous_comp hf).congr (fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+      (ae_of_all _ fun z ↦ by ext i; fin_cases i <;> simp [f] <;> ring)
   have e := held_regular_projection sample m hm
   have ea : TendstoInMeasure P (fun n w ↦ (rootNError m.estimate truth n w) 1-
       min 0 ((normalizedScore sample score n w) 1/2)) atTop (fun _ ↦ 0) := by
@@ -140,20 +128,6 @@ theorem joint_magnitude_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω 
     TendstoInDistribution (fun (n : ℕ) w ↦ (WithLp.toLp 2 ![sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|,
       oddScore sample m n w] : W)) atTop
       (fun z : V ↦ (WithLp.toLp 2 ![sqrt (-(min 0 (z 1))*(2/b^2)),k*z 2/3] : W)) (fun _ ↦ P) Q := by
-  let a (n : ℕ) (w : Ω) := (rootNError m.estimate truth n w) 1
-  let s (n : ℕ) (w : Ω) := m.estimate n w 1
-  let φ (x : ℝ) := (1+x)/(x^2-c)
-  have hφ : ContinuousAt φ 1 := by
-    apply (continuous_const.add continuous_id).continuousAt.div ((continuous_id.pow 2).sub continuous_const).continuousAt
-    change (1:ℝ)^2-c≠0
-    unfold c
-    nlinarith [sq_pos_of_pos b_pos]
-  have hφ1 : φ 1=2/b^2 := by unfold φ c; norm_num
-  have hcons := competitive_consistent sample m (held_competitive sample m hm)
-  have hs : TendstoInMeasure P s atTop (fun _ ↦ 1) := by
-    exact consistent_map hcons (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).continuousAt
-  have hratio := consistent_map hs hφ
-  rw [hφ1] at hratio
   let g (x : W×ℝ) : W := WithLp.toLp 2 ![sqrt (-(x.1 0)*x.2),x.1 1]
   have hg : Continuous g := by
     unfold g
@@ -164,42 +138,11 @@ theorem joint_magnitude_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω 
     · exact continuous_sqrt.comp ((((PiLp.continuous_apply 2 _ 0).comp continuous_fst).neg).mul continuous_snd)
     · exact (PiLp.continuous_apply 2 _ 1).comp continuous_fst
   have H := TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const hg
-    (joint_scale_odd sample m hm) hratio (fun n : ℕ ↦ (show Measurable φ by unfold φ; fun_prop).comp
+    (joint_scale_odd sample m hm) (shapeRatio_limit sample m hm) (fun n : ℕ ↦ shapeRatio_measurable.comp
       ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).measurable.comp (m.measurable_estimate n)) |>.aemeasurable)
-  have herror : TendstoInMeasure P (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|-
-      sqrt (-a n w*φ (s n w))) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    have hc : 0<1-c := by unfold c; nlinarith [sq_pos_of_pos b_pos]
-    have hclose : Tendsto (fun n ↦ P {w | (1-c)/4≤dist (s n w) 1}) atTop (𝓝 0) :=
-      tendstoInMeasure_iff_dist.mp hs _ (by positivity)
-    have h := hm.add hclose
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (by simpa using h)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    refine (measure_mono (t:={w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))} ∪
-      {w | (1-c)/4≤dist (s n w) 1}) ?_).trans (by simpa only [not_and] using (measure_union_le
-        (μ:=P) {w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))}
-        {w | (1-c)/4≤dist (s n w) 1}))
-    intro w hw
-    by_contra hh
-    have hfit : m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w) :=
-      not_not.mp (fun h ↦ hh (Or.inl h))
-    have hnear : dist (s n w) 1<(1-c)/4 := not_le.mp (fun h ↦ hh (Or.inr h))
-    rw [Real.dist_eq] at hnear
-    have hp : c<(s n w)^2 := by
-      nlinarith [(abs_lt.mp hnear).1,sq_nonneg (s n w-1)]
-    have hsq := held_shape_square hfit.1 hp
-    have hEq : sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|=sqrt (-a n w*φ (s n w)) := by
-      have hsq' : (sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|)^2=-a n w*φ (s n w) := by
-        rw [mul_pow,sq_sqrt (sqrt_nonneg _),sq_abs,hsq]
-        change sqrt (n:ℝ)*((1-(s n w)^2)/((s n w)^2-c))= -(sqrt (n:ℝ)*(s n w-1))*((1+s n w)/((s n w)^2-c))
-        field_simp; ring
-      rw [← hsq',sqrt_sq (by positivity)]
-    exact hε.not_ge (by simpa [hEq] using hw)
+  have herror := magnitude_error sample m hm
   have HH : TendstoInDistribution
-      (fun n w ↦ (WithLp.toLp 2 ![sqrt (-a n w*φ (s n w)),oddScore sample m n w] : W)) atTop
+      (fun n w ↦ (WithLp.toLp 2 ![sqrt (-(rootNError m.estimate truth n w) 1*shapeRatio (m.estimate n w 1)),oddScore sample m n w] : W)) atTop
       (fun z : V ↦ (WithLp.toLp 2 ![sqrt (-(min 0 (z 1))*(2/b^2)),k*z 2/3] : W)) (fun _ ↦ P) Q := H
   have ez : TendstoInMeasure P (fun (_ : ℕ) (_ : Ω) ↦ (0:ℝ)) atTop (fun _ ↦ 0) := by rw [tendstoInMeasure_iff_norm]; intro ε hε; simp [not_le.mpr hε]
   have e := RateupMixedCLT.pair_error_small _ _ herror ez
@@ -213,8 +156,8 @@ theorem joint_magnitude_odd (sample : IIDSample P N0) (m : EstimatorSequence Ω 
         (toDirect_measurable.comp (m.measurable_estimate n)))).const_mul _ |>.aemeasurable
     · exact oddScore_measurable sample m n
   · have heq : (fun (n : ℕ) w ↦ (WithLp.toLp 2 ![sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|,oddScore sample m n w] : W)-
-        (WithLp.toLp 2 ![sqrt (-a n w*φ (s n w)),oddScore sample m n w] : W)) =
-        (fun (n : ℕ) w ↦ (WithLp.toLp 2 ![sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|-sqrt (-a n w*φ (s n w)),0] : W)) := by
+        (WithLp.toLp 2 ![sqrt (-(rootNError m.estimate truth n w) 1*shapeRatio (m.estimate n w 1)),oddScore sample m n w] : W)) =
+        (fun (n : ℕ) w ↦ (WithLp.toLp 2 ![sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|-sqrt (-(rootNError m.estimate truth n w) 1*shapeRatio (m.estimate n w 1)),0] : W)) := by
       funext n w
       ext i
       fin_cases i <;> simp
@@ -307,67 +250,56 @@ theorem held_shape_signed_limit (sample : IIDSample P N0) (m : EstimatorSequence
   rw [ENNReal.limsup_add_of_right_tendsto_zero (show Tendsto (fun n ↦ P (E n)) atTop (𝓝 0) from hm)] at h
   exact h.trans ((ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hY.tendsto hA).trans hlim)
 
-theorem held_signed_limit_affine {ξ ω : ℝ} (hω : 0 < ω)
+theorem normalize_maximizes {ξ ω : ℝ} (hω : 0 < ω)
     (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability sample logDensity (heldDomain ω) m) :
-    TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*(toDirect (m.estimate n w) 2)) atTop
-      (fun z : V ↦ if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2)))
-      (fun _ ↦ P) Q := by
-  have hf : MaximizesInProbability (normalizeSample hω sample) logDensity (heldDomain 1)
+    MaximizesInProbability (normalizeSample hω sample) logDensity (heldDomain 1)
       (normalizeEstimate ξ ω m) := by
-    unfold MaximizesInProbability at *
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hfit
-    apply hw
-    have hp : normalizeParam ξ ω (m.estimate n w) ∈ heldDomain 1 := by
-      apply (affine_held_mem ξ hω _).mp
-      rw [affineParam_normalizeParam ξ hω]
-      exact hfit.1
-    refine ⟨hp,?_⟩
-    intro q hq
-    have h := hfit.2 ((affine_held_mem ξ hω q).mpr hq)
-    change sampleLogLikelihood sample logDensity n w (affineParam ξ ω q) ≤
-      sampleLogLikelihood sample logDensity n w (m.estimate n w) at h
-    rw [← affineParam_normalizeParam ξ hω (m.estimate n w),
-      normalized_sampleLog hω sample n w hq.1,normalized_sampleLog hω sample n w hp.1] at h
-    change sampleLogLikelihood (normalizeSample hω sample) logDensity n w q ≤
-      sampleLogLikelihood (normalizeSample hω sample) logDensity n w (normalizeParam ξ ω (m.estimate n w))
-    linarith only [h]
-  have ht := held_shape_signed_limit (normalizeSample hω sample) (normalizeEstimate ξ ω m) hf
-  have he (n : ℕ) (w : Ω) : toDirect (m.estimate n w) 2 =
-      toDirect ((normalizeEstimate ξ ω m).estimate n w) 2 := by
-    change _ = toDirect (normalizeParam ξ ω (m.estimate n w)) 2
-    conv_lhs => rw [← affineParam_normalizeParam ξ hω (m.estimate n w),toDirect_affine]
-    rfl
-  simpa only [he] using ht
+  unfold MaximizesInProbability at *
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+  intro w hw hfit
+  apply hw
+  have hp : normalizeParam ξ ω (m.estimate n w) ∈ heldDomain 1 := by
+    apply (affine_held_mem ξ hω _).mp
+    rw [affineParam_normalizeParam ξ hω]
+    exact hfit.1
+  refine ⟨hp,?_⟩
+  intro q hq
+  have h := hfit.2 ((affine_held_mem ξ hω q).mpr hq)
+  change sampleLogLikelihood sample logDensity n w (affineParam ξ ω q) ≤
+    sampleLogLikelihood sample logDensity n w (m.estimate n w) at h
+  rw [← affineParam_normalizeParam ξ hω (m.estimate n w),
+    normalized_sampleLog hω sample n w hq.1,normalized_sampleLog hω sample n w hp.1] at h
+  change sampleLogLikelihood (normalizeSample hω sample) logDensity n w q ≤
+    sampleLogLikelihood (normalizeSample hω sample) logDensity n w (normalizeParam ξ ω (m.estimate n w))
+  linarith only [h]
 
-theorem held_signed_limit_reported {ξ ω : ℝ} (hω : 0 < ω)
+theorem reported_maximizes {ξ ω : ℝ} (hω : 0 < ω)
     (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability sample directLogDensity {q : V | q 1=ω} m) :
-    TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*m.estimate n w 2) atTop
-      (fun z : V ↦ if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2)))
-      (fun _ ↦ P) Q := by
+    MaximizesInProbability sample logDensity (heldDomain ω)
+      ⟨fun n w ↦ toCentered (m.estimate n w),
+        fun n ↦ continuous_toCentered.measurable.comp (m.measurable_estimate n)⟩ := by
   let mc : EstimatorSequence Ω V :=
     ⟨fun n w ↦ toCentered (m.estimate n w),
       fun n ↦ continuous_toCentered.measurable.comp (m.measurable_estimate n)⟩
-  have hf : MaximizesInProbability sample logDensity (heldDomain ω) mc := by
-    unfold MaximizesInProbability at *
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hfit
-    apply hw
-    have hd : m.estimate n w ∈ directDomain := by
-      change 0 < m.estimate n w 1
-      exact hfit.1 ▸ hω
-    refine ⟨⟨toCentered_mem hd,?_⟩,?_⟩
-    · change toDirect (toCentered (m.estimate n w)) 1=ω
-      rw [toDirect_toCentered]
-      exact hfit.1
-    · intro q hq
-      have he := hfit.2 (show toDirect q ∈ {q : V | q 1=ω} from hq.2)
-      simpa [sampleLogLikelihood,logDensity,mc,toDirect_toCentered] using he
-  simpa [mc,toDirect_toCentered] using held_signed_limit_affine hω sample mc hf
+  change MaximizesInProbability sample logDensity (heldDomain ω) mc
+  unfold MaximizesInProbability at *
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+  intro w hw hfit
+  apply hw
+  have hd : m.estimate n w ∈ directDomain := by
+    change 0 < m.estimate n w 1
+    exact hfit.1 ▸ hω
+  refine ⟨⟨toCentered_mem hd,?_⟩,?_⟩
+  · change toDirect (toCentered (m.estimate n w)) 1=ω
+    rw [toDirect_toCentered]
+    exact hfit.1
+  · intro q hq
+    have he := hfit.2 (show toDirect q ∈ {q : V | q 1=ω} from hq.2)
+    simpa [sampleLogLikelihood,logDensity,mc,toDirect_toCentered] using he
 
 /-- Signed shape oracle as a function of the inverse-information
 Gaussian score. -/
@@ -457,27 +389,7 @@ theorem held_joint_signed_affine {ξ ω : ℝ} (hω : 0<ω)
     TendstoInDistribution (fun (n : ℕ) w ↦ (sqrt (sqrt (n:ℝ))*(toDirect (m.estimate n w) 0-ξ),
       sqrt (sqrt (n:ℝ))*toDirect (m.estimate n w) 2)) atTop
       (fun z : V ↦ (-ω*b*signedOracle z,signedOracle z)) (fun _ ↦ P) Q := by
-  have hf : MaximizesInProbability (normalizeSample hω sample) logDensity (heldDomain 1)
-      (normalizeEstimate ξ ω m) := by
-    unfold MaximizesInProbability at *
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hfit
-    apply hw
-    have hp : normalizeParam ξ ω (m.estimate n w) ∈ heldDomain 1 := by
-      apply (affine_held_mem ξ hω _).mp
-      rw [affineParam_normalizeParam ξ hω]
-      exact hfit.1
-    refine ⟨hp,?_⟩
-    intro q hq
-    have h := hfit.2 ((affine_held_mem ξ hω q).mpr hq)
-    change sampleLogLikelihood sample logDensity n w (affineParam ξ ω q) ≤
-      sampleLogLikelihood sample logDensity n w (m.estimate n w) at h
-    rw [← affineParam_normalizeParam ξ hω (m.estimate n w),
-      normalized_sampleLog hω sample n w hq.1,normalized_sampleLog hω sample n w hp.1] at h
-    change sampleLogLikelihood (normalizeSample hω sample) logDensity n w q ≤
-      sampleLogLikelihood (normalizeSample hω sample) logDensity n w (normalizeParam ξ ω (m.estimate n w))
-    linarith only [h]
+  have hf := normalize_maximizes hω sample m hm
   have H := (held_joint_signed_limit (normalizeSample hω sample) (normalizeEstimate ξ ω m) hf).continuous_comp
     (g:=fun z : ℝ×ℝ ↦ (ω*z.1,z.2)) ((continuous_const.mul continuous_fst).prodMk continuous_snd)
   refine H.congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun z ↦ ?_)
@@ -510,24 +422,24 @@ theorem held_joint_signed_reported {ξ ω : ℝ} (hω : 0<ω)
   let mc : EstimatorSequence Ω V :=
     ⟨fun n w ↦ toCentered (m.estimate n w),
       fun n ↦ continuous_toCentered.measurable.comp (m.measurable_estimate n)⟩
-  have hf : MaximizesInProbability sample logDensity (heldDomain ω) mc := by
-    unfold MaximizesInProbability at *
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hfit
-    apply hw
-    have hd : m.estimate n w ∈ directDomain := by
-      change 0 < m.estimate n w 1
-      exact hfit.1 ▸ hω
-    refine ⟨⟨toCentered_mem hd,?_⟩,?_⟩
-    · change toDirect (toCentered (m.estimate n w)) 1=ω
-      rw [toDirect_toCentered]
-      exact hfit.1
-    · intro q hq
-      have he := hfit.2 (show toDirect q ∈ {q : V | q 1=ω} from hq.2)
-      simpa [sampleLogLikelihood,logDensity,mc,toDirect_toCentered] using he
+  have hf := reported_maximizes hω sample m hm
   simpa [mc,toDirect_toCentered] using held_joint_signed_affine hω sample mc hf
 
+theorem held_signed_limit_affine {ξ ω : ℝ} (hω : 0 < ω)
+    (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity (heldDomain ω) m) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*(toDirect (m.estimate n w) 2)) atTop
+      (fun z : V ↦ if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2)))
+      (fun _ ↦ P) Q :=
+  (held_joint_signed_affine hω sample m hm).continuous_comp continuous_snd
+
+theorem held_signed_limit_reported {ξ ω : ℝ} (hω : 0 < ω)
+    (sample : IIDSample P (normalTruthLaw ξ ω)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample directLogDensity {q : V | q 1=ω} m) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*m.estimate n w 2) atTop
+      (fun z : V ↦ if z 2<0 then -sqrt (-(min 0 (z 1))*(2/b^2)) else sqrt (-(min 0 (z 1))*(2/b^2)))
+      (fun _ ↦ P) Q :=
+  (held_joint_signed_reported hω sample m hm).continuous_comp continuous_snd
 
 end Asymptotics.RateupSnSigned
 end

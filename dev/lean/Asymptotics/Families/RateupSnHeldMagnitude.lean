@@ -369,10 +369,11 @@ theorem projected_continuous : Continuous projected := by
   · exact continuous_const.min ((PiLp.continuous_apply 2 _ _).div_const _)
   · exact continuous_const
 
-theorem held_projected_limit (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
-    (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
-    TendstoInDistribution (rootNError m.estimate truth) atTop
-      (fun z : V ↦ WithLp.toLp 2 ![z 0,min 0 (z 1),0]) (fun _ ↦ P)
+/-- The normalized score converges to the information image of the
+inverse-information Gaussian. -/
+theorem score_limit (sample : IIDSample P N0) :
+    TendstoInDistribution (normalizedScore sample score) atTop
+      (fun z : V ↦ WithLp.toLp 2 ![z 0,2*z 1,z 2/6]) (fun _ ↦ P)
       (multivariateGaussian 0 (information 1)⁻¹) := by
   let I := Matrix.toEuclideanCLM (𝕜:=ℝ) (information 1)
   have h := (scoreMoments.inverse_information_clt sample).continuous_comp I.continuous
@@ -381,16 +382,19 @@ theorem held_projected_limit (sample : IIDSample P N0) (m : EstimatorSequence Ω
     rw [← mul_apply_eq_comp,← map_mul,
       Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (information_posDef one_pos).isUnit),map_one]
     rfl
-  have h' := (h.congr (fun n ↦ ae_of_all _ fun w ↦ he _) (ae_of_all _ fun _ ↦ rfl)).continuous_comp projected_continuous
-  have H : TendstoInDistribution (fun n w ↦ projected (normalizedScore sample score n w)) atTop
+  refine h.congr (fun n ↦ ae_of_all _ fun w ↦ he _) (ae_of_all _ fun z ↦ ?_)
+  ext i; fin_cases i <;> simp [I,information,Matrix.mulVec_diagonal]; ring
+
+theorem held_projected_limit (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
+    TendstoInDistribution (rootNError m.estimate truth) atTop
       (fun z : V ↦ WithLp.toLp 2 ![z 0,min 0 (z 1),0]) (fun _ ↦ P)
       (multivariateGaussian 0 (information 1)⁻¹) := by
-    refine h'.congr (fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun z ↦ ?_)
-    have hi : I z=WithLp.toLp 2 ![z 0,2*z 1,z 2/6] := by
-      ext i; fin_cases i <;> simp [I,information,Matrix.mulVec_diagonal]; ring
-    change projected (I z)=_
-    rw [hi]
-    ext i; fin_cases i <;> simp [projected]
+  have H : TendstoInDistribution (fun n w ↦ projected (normalizedScore sample score n w)) atTop
+      (fun z : V ↦ WithLp.toLp 2 ![z 0,min 0 (z 1),0]) (fun _ ↦ P)
+      (multivariateGaussian 0 (information 1)⁻¹) :=
+    ((score_limit sample).continuous_comp projected_continuous).congr
+    (fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun z ↦ by ext i; fin_cases i <;> simp [projected])
   exact limit_of_sub_tendstoInMeasure H
     (fun n ↦ by unfold rootNError; exact (((m.measurable_estimate n).sub_const truth).const_smul (sqrt (n:ℝ))).aemeasurable)
     (held_regular_projection sample m hm)
@@ -404,69 +408,85 @@ theorem held_shape_square {p : V} (hp : p∈heldDomain 1) (hpos : c<(p 1)^2) :
   apply (eq_div_iff (sub_pos.mpr hpos).ne').mpr
   nlinarith only [h]
 
+/-- The squared shape over the centered scale error, as a function of the scale. -/
+noncomputable def shapeRatio (x : ℝ) : ℝ := (1+x)/(x^2-c)
+
+theorem shapeRatio_measurable : Measurable shapeRatio := by unfold shapeRatio; fun_prop
+
+theorem shapeRatio_limit (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
+    TendstoInMeasure P (fun n w ↦ shapeRatio (m.estimate n w 1)) atTop (fun _ ↦ 2/b^2) := by
+  have hφ : ContinuousAt shapeRatio 1 := by
+    apply (continuous_const.add continuous_id).continuousAt.div ((continuous_id.pow 2).sub continuous_const).continuousAt
+    change (1:ℝ)^2-c≠0
+    unfold c
+    nlinarith [sq_pos_of_pos b_pos]
+  have hφ1 : shapeRatio 1=2/b^2 := by unfold shapeRatio c; norm_num
+  have hcons := competitive_consistent sample m (held_competitive sample m hm)
+  have hs : TendstoInMeasure P (fun n w ↦ m.estimate n w 1) atTop (fun _ ↦ 1) :=
+    consistent_map hcons (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).continuousAt
+  have h := consistent_map hs hφ
+  rwa [hφ1] at h
+
+/-- On fits, the quarter-root shape magnitude is an exact function of
+the root-n scale error and the fitted scale. -/
+theorem magnitude_error (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
+    TendstoInMeasure P (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|-
+      sqrt (-(rootNError m.estimate truth n w) 1*shapeRatio (m.estimate n w 1))) atTop (fun _ ↦ 0) := by
+  let a (n : ℕ) (w : Ω) := (rootNError m.estimate truth n w) 1
+  let s (n : ℕ) (w : Ω) := m.estimate n w 1
+  have hcons := competitive_consistent sample m (held_competitive sample m hm)
+  have hs : TendstoInMeasure P s atTop (fun _ ↦ 1) :=
+    consistent_map hcons (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).continuousAt
+  rw [tendstoInMeasure_iff_dist]
+  intro ε hε
+  have hc : 0<1-c := by unfold c; nlinarith [sq_pos_of_pos b_pos]
+  have hclose : Tendsto (fun n ↦ P {w | (1-c)/4≤dist (s n w) 1}) atTop (𝓝 0) :=
+    tendstoInMeasure_iff_dist.mp hs _ (by positivity)
+  have h := hm.add hclose
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (by simpa using h)
+    (Eventually.of_forall fun _ ↦ bot_le)
+  apply Eventually.of_forall
+  intro n
+  refine (measure_mono (t:={w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))} ∪
+    {w | (1-c)/4≤dist (s n w) 1}) ?_).trans (by simpa only [not_and] using (measure_union_le
+      (μ:=P) {w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))}
+      {w | (1-c)/4≤dist (s n w) 1}))
+  intro w hw
+  by_contra hh
+  have hfit : m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w) :=
+    not_not.mp (fun h ↦ hh (Or.inl h))
+  have hnear : dist (s n w) 1<(1-c)/4 := not_le.mp (fun h ↦ hh (Or.inr h))
+  rw [Real.dist_eq] at hnear
+  have hp : c<(s n w)^2 := by
+    nlinarith [(abs_lt.mp hnear).1,sq_nonneg (s n w-1)]
+  have hsq := held_shape_square hfit.1 hp
+  have hEq : sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|=
+      sqrt (-(rootNError m.estimate truth n w) 1*shapeRatio (m.estimate n w 1)) := by
+    have hsq' : (sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|)^2=-a n w*shapeRatio (s n w) := by
+      rw [mul_pow,sq_sqrt (sqrt_nonneg _),sq_abs,hsq]
+      change sqrt (n:ℝ)*((1-(s n w)^2)/((s n w)^2-c))= -(sqrt (n:ℝ)*(s n w-1))*((1+s n w)/((s n w)^2-c))
+      field_simp; ring
+    rw [← hsq',sqrt_sq (by positivity)]
+  exact hε.not_ge (by simpa [hEq] using hw)
+
 theorem held_shape_magnitude_limit (sample : IIDSample P N0) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability sample logDensity (heldDomain 1) m) :
     TendstoInDistribution (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|)
       atTop (fun z : V ↦ sqrt (-(min 0 (z 1))*(2/b^2))) (fun _ ↦ P)
       (multivariateGaussian 0 (information 1)⁻¹) := by
-  let a (n : ℕ) (w : Ω) := (rootNError m.estimate truth n w) 1
-  let s (n : ℕ) (w : Ω) := m.estimate n w 1
-  let φ (x : ℝ) := (1+x)/(x^2-c)
-  have hφ : ContinuousAt φ 1 := by
-    apply (continuous_const.add continuous_id).continuousAt.div ((continuous_id.pow 2).sub continuous_const).continuousAt
-    change (1:ℝ)^2-c≠0
-    unfold c
-    nlinarith [sq_pos_of_pos b_pos]
-  have hφ1 : φ 1=2/b^2 := by unfold φ c; norm_num
-  have hcons := competitive_consistent sample m (held_competitive sample m hm)
-  have hs : TendstoInMeasure P s atTop (fun _ ↦ 1) := by
-    exact consistent_map hcons (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).continuousAt
-  have hratio := consistent_map hs hφ
-  rw [hφ1] at hratio
-  have h₁ := (held_projected_limit sample m hm).continuous_comp (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1)
-  have hscale : TendstoInDistribution a atTop (fun z : V ↦ min 0 (z 1)) (fun _ ↦ P)
-      (multivariateGaussian 0 (information 1)⁻¹) := by
-    exact h₁.congr (fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun _ ↦ rfl)
+  have hscale : TendstoInDistribution (fun n w ↦ (rootNError m.estimate truth n w) 1) atTop
+      (fun z : V ↦ min 0 (z 1)) (fun _ ↦ P) (multivariateGaussian 0 (information 1)⁻¹) :=
+    (held_projected_limit sample m hm).continuous_comp (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1)
   have H := TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const
     (g:=fun x : ℝ×ℝ ↦ sqrt (-x.1*x.2)) (continuous_sqrt.comp (continuous_fst.neg.mul continuous_snd))
-    hscale hratio (fun n : ℕ ↦ (show Measurable φ by unfold φ; fun_prop).comp
+    hscale (shapeRatio_limit sample m hm) (fun n : ℕ ↦ shapeRatio_measurable.comp
       ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).measurable.comp (m.measurable_estimate n)) |>.aemeasurable)
-  have herror : TendstoInMeasure P (fun (n : ℕ) w ↦ sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|-
-      sqrt (-a n w*φ (s n w))) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    have hc : 0<1-c := by unfold c; nlinarith [sq_pos_of_pos b_pos]
-    have hclose : Tendsto (fun n ↦ P {w | (1-c)/4≤dist (s n w) 1}) atTop (𝓝 0) :=
-      tendstoInMeasure_iff_dist.mp hs _ (by positivity)
-    have h := hm.add hclose
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (by simpa using h)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    refine (measure_mono (t:={w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))} ∪
-      {w | (1-c)/4≤dist (s n w) 1}) ?_).trans (by simpa only [not_and] using (measure_union_le
-        (μ:=P) {w | ¬ (m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w))}
-        {w | (1-c)/4≤dist (s n w) 1}))
-    intro w hw
-    by_contra hh
-    have hfit : m.estimate n w∈heldDomain 1 ∧ IsMaxOn (sampleLogLikelihood sample logDensity n w) (heldDomain 1) (m.estimate n w) :=
-      not_not.mp (fun h ↦ hh (Or.inl h))
-    have hnear : dist (s n w) 1<(1-c)/4 := not_le.mp (fun h ↦ hh (Or.inr h))
-    rw [Real.dist_eq] at hnear
-    have hp : c<(s n w)^2 := by
-      nlinarith [(abs_lt.mp hnear).1,sq_nonneg (s n w-1)]
-    have hsq := held_shape_square hfit.1 hp
-    have hEq : sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|=sqrt (-a n w*φ (s n w)) := by
-      have hsq' : (sqrt (sqrt (n:ℝ))*|toDirect (m.estimate n w) 2|)^2=-a n w*φ (s n w) := by
-        rw [mul_pow,sq_sqrt (sqrt_nonneg _),sq_abs,hsq]
-        change sqrt (n:ℝ)*((1-(s n w)^2)/((s n w)^2-c))= -(sqrt (n:ℝ)*(s n w-1))*((1+s n w)/((s n w)^2-c))
-        field_simp; ring
-      rw [← hsq',sqrt_sq (by positivity)]
-    exact hε.not_ge (by simpa [hEq] using hw)
   apply limit_of_sub_tendstoInMeasure H
     (fun n ↦ (continuous_abs.measurable.comp ((PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 2).measurable.comp
       (toDirect_measurable.comp (m.measurable_estimate n)))).const_mul _ |>.aemeasurable)
-    herror
+    (magnitude_error sample m hm)
 
 end Asymptotics.RateupSnHeldMagnitude
 end
