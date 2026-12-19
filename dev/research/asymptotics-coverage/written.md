@@ -2,8 +2,8 @@
 
 19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 837 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other five have written evidence.
+Of 842 global law rows, 838 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other four all concern generalized beta and have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -58,7 +58,6 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `smooth-face` | 1 | For [skew-t](#skew-t-at-skew-normal-truth), finish the centered cubic argument at symmetry. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 
@@ -141,9 +140,102 @@ is nonincreasing in $y^2$. This [relative tail estimate](../../lean/Asymptotics/
 controls the conditional moments even far into a tail. We choose $N$
 after finding the polynomial degree in the [translated kernel expansion](../../lean/Asymptotics/Families/SkewTFaceLines.lean).
 
-**Remaining case.** At zero slant, direct information is singular.
-The [centered cubic chart](../evaluations/2026-12-14-st-normal.md)
-still needs the local likelihood and selection proof in Lean.
+**Zero true slant.** At a normal truth $N(\mu,\sigma^2)$, write $Z_3,Z_4$
+for independent standard normals, $b=\sqrt{2/\pi}$ and
+$A=\sqrt[3]{\sqrt6 Z_3/[b(2b^2-1)]}$. The cube root is real.
+[SkewTSym.selected_law](../../lean/Asymptotics/Families/SkewTSymSelected.lean)
+gives the joint law for any measurable choices of the two global
+maximizers, allowing failure on events of vanishing probability.
+The full fit has the following physical limits.
+
+$$
+\left(
+ n^{1/6}\frac{\hat\xi-\mu}{\sigma},\
+ n^{1/3}\left(\frac{\hat\omega}{\sigma}-1\right),\
+ n^{1/6}\hat\alpha,\ \sqrt n\,\hat t,\ \mathbf1_{\{\hat t=0\}}
+\right)
+\ \Rightarrow\
+\left(-bA,\ b^2 A^2/2,\ A,\ \sqrt{2/3}\,(Z_4)_+,\ \mathbf1_{\{Z_4\le0\}}\right).
+$$
+
+The restricted fit shares the first three limits. The joint report
+also includes the normalized score, the two fits in centered coordinates
+and their negative log gains over truth. In the [Lean chart](../../lean/Asymptotics/Families/SkewTSymFit.lean)
+the adjusted scale is relative skew-normal standard deviation minus one
+plus $t$. The skewness coordinate is $(4-\pi)\tau^3/2$, where
+$\tau=b\alpha/\sqrt{1+(1-b^2)\alpha^2}$. These coordinates give information
+$\operatorname{diag}(1,2,1/6,3/2)$. The [two projections](../../lean/Asymptotics/Families/SkewTSymProjection.lean)
+differ only in the last coordinate. Twice the gain over the restricted
+fit converges to $(Z_4)_+^2$, an equal mixture of a point mass at zero
+and $\chi^2_1$.
+
+**Which branch wins?** Compute the central moments $M_j$ with divisor $n$.
+With probability tending to one, **every** global maximizer has finite
+degrees of freedom exactly when $M_4/M_2^2>3$. Otherwise all select the
+skew-normal face. Each event has limiting probability one half.
+[SkewTSym.kurtosis_test, half_laws and likelihood_ratio](../../lean/Asymptotics/Families/SkewTSymResult.lean)
+apply directly to the observed data. The [written calculation](../evaluations/2026-12-14-st-normal.md)
+also discusses uniqueness within the winning branch and a finer
+correction to the kurtosis comparison. Those claims remain written.
+
+**Why the singularity is manageable.** The inverse cubic chart has
+unbounded derivative at symmetry. The [remainder identity](../../lean/Asymptotics/Families/SkewTSymSplit.lean)
+separates the skew-normal remainder from $t$ times a difference of
+likelihood slopes in the physical parameters. For that second term,
+continuity of the chart suffices. A [half-Hölder bound](../../lean/Asymptotics/Families/SkewTSymQuotient.lean)
+and [tenth moments](../../lean/Asymptotics/Families/TenthChaining.lean)
+give a fifth power of distance, enough for a four-dimensional index.
+Together with the [mean expansion](../../lean/Asymptotics/Families/SkewTSymMean.lean)
+this yields the [uniform local likelihood approximation](../../lean/Asymptotics/Families/SkewTSymExpansion.lean).
+
+A physical step in $t$ also changes adjusted scale. The
+[oblique chord argument](../../lean/Asymptotics/Families/SkewTSymSelectionStep.lean)
+uses orthogonality to control that extra component. It proves exact
+selection from the sign of the fourth Hermite score. This score equals
+$-45$ times the Bhattacharjee fourth-order score, so the same
+[empirical kurtosis comparison](../../lean/Asymptotics/Families/SkewTSymKurtosis.lean)
+applies with reversed sign. [Face.joint_of_sign](../../lean/Asymptotics/Face/JointDecision.lean)
+adjoins the indicator to the joint law whenever the deciding score is
+continuous in the report and its limit gives zero probability to ties.
+
+### Symmetric skew-t verification
+
+The 30 targeted modules passed together. The axiom check of 151 public
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.SkewTFaceSelection \
+  Asymptotics.Chaining.PowerModulus \
+  Asymptotics.Face.JointDecision \
+  Asymptotics.Families.HalfHolderModulus \
+  Asymptotics.Families.SkewTFaceTieRules \
+  Asymptotics.Families.SkewTSymAffine \
+  Asymptotics.Families.SkewTSymChart \
+  Asymptotics.Families.SkewTSymExpansion \
+  Asymptotics.Families.SkewTSymFit \
+  Asymptotics.Families.SkewTSymJoint \
+  Asymptotics.Families.SkewTSymKurtosis \
+  Asymptotics.Families.SkewTSymMean \
+  Asymptotics.Families.SkewTSymMeanBound \
+  Asymptotics.Families.SkewTSymMeanChart \
+  Asymptotics.Families.SkewTSymProjection \
+  Asymptotics.Families.SkewTSymQuotient \
+  Asymptotics.Families.SkewTSymQuotientBound \
+  Asymptotics.Families.SkewTSymReport \
+  Asymptotics.Families.SkewTSymResult \
+  Asymptotics.Families.SkewTSymSelected \
+  Asymptotics.Families.SkewTSymSelection \
+  Asymptotics.Families.SkewTSymSelectionStep \
+  Asymptotics.Families.SkewTSymSplit \
+  Asymptotics.Families.SkewTSymStochastic \
+  Asymptotics.Families.SkewTSymTaylor \
+  Asymptotics.Families.SkewTSymTaylorEnvelope \
+  Asymptotics.Families.SkewTSymTaylorIntegral \
+  Asymptotics.Families.SkewTSymTaylorKernel \
+  Asymptotics.Families.TenthChaining \
+  Asymptotics.Families.TenthMoment
+```
 
 ### Skew-t verification
 

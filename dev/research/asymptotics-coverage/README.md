@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **837** now point directly
-to Lean-labelled evidence and **5** have written evidence. The
-[remaining proof routes](written.md) group those five rows by shared mathematics. See the
+Among the 842 law rows, **838** now point directly
+to Lean-labelled evidence and **4** have written evidence. The
+[remaining proof routes](written.md) group those four generalized beta rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -443,10 +443,13 @@ limits [Lean proves the global law](written.md#huber-likelihood-windows)
 for the cutoff, gain over the best fitted face and nuisance estimates
 at standardized truth. A finite fit wins with probability tending to one.
 
-For skew-t at finite-slant skew-normal truth, [Lean proves global localization](written.md#skew-t-at-skew-normal-truth).
-At nonzero slant the joint estimator and likelihood-ratio laws and
-exact selection are proved in Lean. Each branch wins with limiting
-probability one half. The symmetric local law remains written.
+For skew-t at every finite skew-normal slant, [Lean proves the global
+joint estimator and likelihood-ratio laws and exact selection](written.md#skew-t-at-skew-normal-truth).
+Each branch wins with limiting probability one half. At symmetry,
+location and slant have rate $n^{1/6}$, scale has rate $n^{1/3}$ and
+reciprocal degrees of freedom have rate $\sqrt n$. With probability
+tending to one, every global winner has finite degrees of freedom
+exactly when the sample kurtosis exceeds three.
 
 The transformed gamma power face
 and inverse transformed gamma Pareto face share a Poisson likelihood

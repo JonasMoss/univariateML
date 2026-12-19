@@ -960,7 +960,7 @@ sstd,xi,mean+nu+sd,interior,law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,snorm [atlas limit 24],law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,two-piece t with 2 degrees of freedom [atlas limit 25],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
-st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,ht [atlas limit 2],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],law,coverage.csv,lean,,
