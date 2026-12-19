@@ -67,17 +67,8 @@ theorem lstChart_smooth : ContDiffOn ℝ 2 lstChart lstPositiveDomain := by
 
 
 theorem lstChart_hasFDerivAt {p : V} (hp : p ∈ lstPositiveDomain) :
-    HasFDerivAt lstChart (op (lstJacobian (lstChart p))⁻¹) p := by
-  let A := lstJacobian (lstChart p)
-  have hA := Matrix.isUnit_iff_isUnit_det A |>.mp (lstJacobian_isUnit (lstChart_pos hp))
-  have hmid (x : V) : op A (op A⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv A hA,map_one]
-    rfl
-  have hleft (x : V) : op A⁻¹ (op A x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul A hA,map_one]
-    rfl
-  let T : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op A) (op A⁻¹) hleft hmid
-  exact HasFDerivAt.of_local_left_inverse (f' := T)
+    HasFDerivAt lstChart (op (lstJacobian (lstChart p))⁻¹) p :=
+  chart_hasFDerivAt_of_report (lstJacobian_isUnit (lstChart_pos hp))
     (lstChart_smooth.continuousOn.continuousAt (lstPositiveDomain_open.mem_nhds hp))
     (lstReport_hasFDerivAt (lstChart_pos hp))
     (by filter_upwards [lstPositiveDomain_open.mem_nhds hp] with q hq; exact lstReport_chart hq)

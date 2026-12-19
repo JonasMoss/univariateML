@@ -173,17 +173,8 @@ theorem lstChart_continuousAt {p : V} (hp : p ∈ lstDomain) :
   · exact (hc 2).inv₀ hv.ne'
 
 theorem lstChart_hasFDerivAt {p : V} (hp : p ∈ lstDomain) (hdf : 1 < p 2) :
-    HasFDerivAt lstChart (op (lstJacobian (lstChart p))⁻¹) p := by
-  let A := lstJacobian (lstChart p)
-  have hA := Matrix.isUnit_iff_isUnit_det A |>.mp (lstJacobian_isUnit (lstChart_mem hp).1)
-  have hmid (x : V) : op A (op A⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv A hA,map_one]
-    rfl
-  have hleft (x : V) : op A⁻¹ (op A x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul A hA,map_one]
-    rfl
-  let T : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op A) (op A⁻¹) hleft hmid
-  exact HasFDerivAt.of_local_left_inverse (f' := T) (lstChart_continuousAt hp)
+    HasFDerivAt lstChart (op (lstJacobian (lstChart p))⁻¹) p :=
+  chart_hasFDerivAt_of_report (lstJacobian_isUnit (lstChart_mem hp).1) (lstChart_continuousAt hp)
     (lstReport_hasFDerivAt (lstChart_mem hp).1)
     (by
       have hO : IsOpen {q : V | 0 < q 1 ∧ 1 < q 2} :=

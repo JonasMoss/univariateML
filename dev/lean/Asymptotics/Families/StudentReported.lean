@@ -430,10 +430,12 @@ theorem stdChart_continuousAt {p : V} (hp : p ∈ stdDomain) :
   · exact hlog
   · exact (hc 2).inv₀ hv.ne'
 
-theorem stdChart_hasFDerivAt {p : V} (hp : p ∈ stdDomain) :
-    HasFDerivAt stdChart (op (stdJacobian (stdChart p))⁻¹) p := by
-  let A := stdJacobian (stdChart p)
-  have hA := Matrix.isUnit_iff_isUnit_det A |>.mp (stdJacobian_isUnit (stdChart_mem hp))
+/-- A continuous local right inverse `c` of a report map whose derivative is
+an invertible matrix `A` has derivative `A⁻¹`. -/
+theorem chart_hasFDerivAt_of_report {c r : V → V} {p : V} {A : Matrix (Fin 3) (Fin 3) ℝ}
+    (hA : IsUnit A) (hc : ContinuousAt c p) (hr : HasFDerivAt r (op A) (c p))
+    (hrc : ∀ᶠ q in 𝓝 p, r (c q) = q) : HasFDerivAt c (op A⁻¹) p := by
+  have hA := (Matrix.isUnit_iff_isUnit_det A).mp hA
   have hmid (x : V) : op A (op A⁻¹ x) = x := by
     rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv A hA,map_one]
     rfl
@@ -441,7 +443,11 @@ theorem stdChart_hasFDerivAt {p : V} (hp : p ∈ stdDomain) :
     rw [← mul_apply_eq_comp,← map_mul,Matrix.nonsing_inv_mul A hA,map_one]
     rfl
   let T : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse (op A) (op A⁻¹) hleft hmid
-  exact HasFDerivAt.of_local_left_inverse (f' := T) (stdChart_continuousAt hp)
+  exact HasFDerivAt.of_local_left_inverse (f' := T) hc hr hrc
+
+theorem stdChart_hasFDerivAt {p : V} (hp : p ∈ stdDomain) :
+    HasFDerivAt stdChart (op (stdJacobian (stdChart p))⁻¹) p :=
+  chart_hasFDerivAt_of_report (stdJacobian_isUnit (stdChart_mem hp)) (stdChart_continuousAt hp)
     (stdReport_hasFDerivAt (stdChart_mem hp))
     (by filter_upwards [stdDomain_open.mem_nhds hp] with q hq; exact stdReport_chart hq)
 
