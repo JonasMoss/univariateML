@@ -2620,6 +2620,7 @@ public import Asymptotics.Edge.PoissonWindow
 public import Asymptotics.Edge.GaussianRates
 public import Asymptotics.Edge.RareWindow
 public import Asymptotics.Edge.General
+public import Asymptotics.Edge.WindowMixed
 public import Asymptotics.Edge.OneSidedCurvature
 public import Asymptotics.Edge.AffineCurvature
 public import Asymptotics.Edge.CurvatureSelection

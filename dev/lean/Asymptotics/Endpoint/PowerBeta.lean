@@ -443,195 +443,6 @@ theorem powerBeta_mle_limit_of_crossings {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n i : ℕ) (ω : Ω) : ℝ :=
   endpointScale α n * (1-s.obs i ω)
 
-theorem sampleDistance_law {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n i : ℕ) :
-    HasLaw (sampleDistance s n i) (scaledDistanceLaw α (endpointScale α n)) P := by
-  have he : (powerBetaLaw α).map (fun x ↦ endpointScale α n * (1-x)) =
-      scaledDistanceLaw α (endpointScale α n) := by
-    unfold powerBetaLaw scaledDistanceLaw
-    rw [Measure.map_map (by fun_prop) (by fun_prop)]
-    congr 1
-    funext x
-    simp only [Function.comp_apply]
-    ring
-  have hl : HasLaw (fun x : ℝ ↦ endpointScale α n * (1-x))
-      (scaledDistanceLaw α (endpointScale α n)) (powerBetaLaw α) :=
-    ⟨(by fun_prop), he⟩
-  exact hl.comp (s.law i)
-
-/-- Sum of the inverse distances beyond a fixed cutoff in the original sample. -/
-@[expose] noncomputable def sampleTailInverse {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α))
-    (n : ℕ) (M : ℝ) (ω : Ω) : ℝ :=
-  ∑ i ∈ Finset.range n, tailInverse M (sampleDistance s n i ω)
-
-/-- Exact outside-window mean and the variance bound for the sample
-inverse-distance tail. This includes the actual iid random variables,
-rather than just the deterministic integral controlling the variance. -/
-theorem sampleTailInverse_moments {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) {n : ℕ} (hn : 0 < n)
-    {M : ℝ} (hM : 0 < M) (hMR : M ≤ endpointScale α n) :
-    MemLp (sampleTailInverse s n M) 2 P ∧
-    (∫ ω, sampleTailInverse s n M ω ∂P) =
-      α/(α-1) * ((endpointScale α n)^(α-1)-M^(α-1)) ∧
-    variance (sampleTailInverse s n M) P ≤ α * (M^(α-2)/(2-α)) := by
-  let R := endpointScale α n
-  have hR : 0 < R := hM.trans_le hMR
-  have hp : R^α = (n:ℝ) := by
-    unfold R endpointScale
-    rw [Real.rpow_inv_rpow (Nat.cast_nonneg _) (by linarith : α ≠ 0)]
-  have := distanceLaw_probability (show 0 < α by linarith)
-  have hμ : IsProbabilityMeasure (scaledDistanceLaw α R) := by
-    unfold scaledDistanceLaw
-    infer_instance
-  let X (i : ℕ) (ω : Ω) := tailInverse M (sampleDistance s n i ω)
-  have hX (i : ℕ) : MemLp (X i) 2 P :=
-    (sampleDistance_law s n i).memLp_fun_comp (tailInverse_memLp hM _)
-  have hm (i : ℕ) : (∫ ω, X i ω ∂P) =
-      α/R^α * ((R^(α-1)-M^(α-1))/(α-1)) := by
-    rw [← tailInverse_integral hα hM hMR]
-    exact (sampleDistance_law s n i).integral_comp (measurable_tailInverse M).aestronglyMeasurable
-  have hs (i : ℕ) : (∫ ω, X i ω ^ 2 ∂P) ≤ α/R^α * (M^(α-2)/(2-α)) := by
-    refine le_trans ?_ (tailInverse_second hα hα2 hM hMR)
-    exact le_of_eq ((sampleDistance_law s n i).integral_comp
-      ((measurable_tailInverse M).pow_const 2).aestronglyMeasurable)
-  have hind : iIndepFun X P :=
-    s.independent.comp (fun _ x ↦ tailInverse M (R*(1-x)))
-      (fun _ ↦ (measurable_tailInverse M).comp (by fun_prop))
-  have he : sampleTailInverse s n M = ∑ i ∈ Finset.range n, X i := by
-    funext ω
-    simp [sampleTailInverse, X, Finset.sum_apply]
-  rw [he]
-  refine ⟨memLp_finsetSum' _ (fun i _ ↦ hX i), ?_, ?_⟩
-  · simp only [Finset.sum_apply]
-    rw [integral_finsetSum _ (fun i _ ↦ (hX i).integrable one_le_two)]
-    simp_rw [hm, Finset.sum_const, Finset.card_range, nsmul_eq_mul, hp]
-    field_simp [Nat.cast_ne_zero.mpr hn.ne', sub_ne_zero.mpr hα.ne']
-    rfl
-  · rw [IndepFun.variance_sum (fun i _ ↦ hX i) (fun i _ j _ hij ↦ hind.indepFun hij)]
-    calc
-      _ ≤ ∑ i ∈ Finset.range n, α/R^α * (M^(α-2)/(2-α)) := by
-        apply Finset.sum_le_sum
-        intro i _
-        rw [variance_eq_sub (hX i)]
-        exact (sub_le_self _ (sq_nonneg _)).trans (hs i)
-      _ = _ := by
-        simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, hp]
-        field_simp [Nat.cast_ne_zero.mpr hn.ne']
-
-/-- Chebyshev controls the centered sample tail uniformly in sample size. -/
-theorem sampleTailInverse_chebyshev {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) {n : ℕ} (hn : 0 < n)
-    {M c : ℝ} (hM : 0 < M) (hMR : M ≤ endpointScale α n) (hc : 0 < c) :
-    P {ω | c ≤ |sampleTailInverse s n M ω -
-      α/(α-1)*((endpointScale α n)^(α-1)-M^(α-1))|} ≤
-      ENNReal.ofReal (α * (M^(α-2)/(2-α))/c^2) := by
-  obtain ⟨hm,he,hv⟩ := sampleTailInverse_moments hα hα2 s hn hM hMR
-  rw [← he]
-  exact (meas_ge_le_variance_div_sq hm hc).trans
-    (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right hv (sq_nonneg c)))
-
-/-- Absolute shift corrections in the sample tail; these need only a
-first-moment estimate. -/
-@[expose] noncomputable def sampleTailShiftError {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α))
-    (n : ℕ) (M v : ℝ) (ω : Ω) : ℝ :=
-  ∑ i ∈ Finset.range n, (Ioi M).indicator
-    (fun y : ℝ ↦ |(y+v)⁻¹-y⁻¹|) (sampleDistance s n i ω)
-
-/-- Uniform expectation bound for the shift correction at a fixed v. -/
-theorem sampleTailShiftError_moment {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) {n : ℕ} (hn : 0 < n)
-    {M v : ℝ} (hM : 0 < M) (hMv : 2*|v| ≤ M) (hMR : M ≤ endpointScale α n) :
-    Integrable (sampleTailShiftError s n M v) P ∧
-    (∫ ω, sampleTailShiftError s n M v ω ∂P) ≤
-      2*|v| * α * (M^(α-2)/(2-α)) := by
-  have := distanceLaw_probability (show 0 < α by linarith)
-  let R := endpointScale α n
-  have hμ : IsProbabilityMeasure (scaledDistanceLaw α R) := by
-    unfold scaledDistanceLaw
-    infer_instance
-  let D (i : ℕ) (ω : Ω) := (Ioi M).indicator
-    (fun y : ℝ ↦ |(y+v)⁻¹-y⁻¹|) (sampleDistance s n i ω)
-  let X (i : ℕ) (ω : Ω) := tailInverse M (sampleDistance s n i ω)
-  have hX (i : ℕ) : MemLp (X i) 2 P :=
-    (sampleDistance_law s n i).memLp_fun_comp (tailInverse_memLp hM _)
-  have hDmeas (i : ℕ) : AEMeasurable (D i) P := by
-    have h : Measurable ((Ioi M).indicator (fun y : ℝ ↦ |(y+v)⁻¹-y⁻¹|)) :=
-      (show Measurable (fun y : ℝ ↦ |(y+v)⁻¹-y⁻¹|) by fun_prop).indicator measurableSet_Ioi
-    exact h.comp_aemeasurable (sampleDistance_law s n i).aemeasurable
-  have hnon (i : ℕ) (ω : Ω) : 0 ≤ D i ω := by
-    unfold D
-    exact indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
-  have hle (i : ℕ) (ω : Ω) : D i ω ≤ 2*|v| * (X i ω)^2 := by
-    let y := sampleDistance s n i ω
-    change (Ioi M).indicator _ y ≤ 2*|v| * (tailInverse M y)^2
-    by_cases hy : y ∈ Ioi M
-    · rw [indicator_of_mem hy, tailInverse, indicator_of_mem hy]
-      exact shifted_inverse_error hM hMv hy
-    · rw [indicator_of_notMem hy, tailInverse, indicator_of_notMem hy]
-      simp
-  have hi (i : ℕ) : Integrable (D i) P := by
-    apply Integrable.mono' ((hX i).integrable_sq.const_mul (2*|v|))
-      (hDmeas i).aestronglyMeasurable
-    exact ae_of_all _ fun ω ↦ by rw [Real.norm_eq_abs, abs_of_nonneg (hnon i ω)]; exact hle i ω
-  have hs (i : ℕ) : (∫ ω, (X i ω)^2 ∂P) ≤ α/R^α * (M^(α-2)/(2-α)) :=
-    ((sampleDistance_law s n i).integral_comp
-      ((measurable_tailInverse M).pow_const 2).aestronglyMeasurable).le.trans
-      (tailInverse_second hα hα2 hM hMR)
-  have hE (i : ℕ) : ∫ ω, D i ω ∂P ≤ 2*|v| * (α/R^α * (M^(α-2)/(2-α))) := by
-    have h := integral_mono (hi i) ((hX i).integrable_sq.const_mul (2*|v|)) (hle i)
-    rw [integral_const_mul] at h
-    exact h.trans (mul_le_mul_of_nonneg_left (hs i) (by positivity))
-  have hp : R^α = (n:ℝ) := by
-    unfold R endpointScale
-    rw [Real.rpow_inv_rpow (Nat.cast_nonneg _) (by linarith : α ≠ 0)]
-  unfold sampleTailShiftError
-  refine ⟨integrable_finsetSum _ (fun i _ ↦ hi i), ?_⟩
-  rw [integral_finsetSum _ (fun i _ ↦ hi i)]
-  calc
-    _ ≤ ∑ i ∈ Finset.range n, 2*|v| * (α/R^α * (M^(α-2)/(2-α))) :=
-      Finset.sum_le_sum fun i _ ↦ hE i
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, hp]
-      field_simp [Nat.cast_ne_zero.mpr hn.ne']
-
-/-- Markov bound for the non-centered shift correction. -/
-theorem sampleTailShiftError_markov {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) {n : ℕ} (hn : 0 < n)
-    {M v c : ℝ} (hM : 0 < M) (hMv : 2*|v| ≤ M) (hMR : M ≤ endpointScale α n)
-    (hc : 0 < c) :
-    P.real {ω | c ≤ sampleTailShiftError s n M v ω} ≤
-      (2*|v| * α * (M^(α-2)/(2-α)))/c := by
-  obtain ⟨hi,he⟩ := sampleTailShiftError_moment hα hα2 s hn hM hMv hMR
-  have hnon : 0 ≤ᵐ[P] sampleTailShiftError s n M v := ae_of_all _ fun ω ↦
-    Finset.sum_nonneg fun _ _ ↦ indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
-  have h := (mul_meas_ge_le_integral_of_nonneg hnon hi c).trans he
-  exact (le_div_iff₀' hc).mpr h
-
-/-- Sum of a real mark function over the sample window (0,M]. -/
-@[expose] noncomputable def sampleWindowSum {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n M : ℕ)
-    (f : ℝ → ℝ) (ω : Ω) : ℝ :=
-  ∑ i ∈ Finset.range n, (Ioc (0:ℝ) (M:ℝ)).indicator f (sampleDistance s n i ω)
-
-/-- Compensated sample score restricted to a fixed window. -/
-@[expose] noncomputable def sampleCutScore {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n M : ℕ)
-    (v : ℝ) (ω : Ω) : ℝ :=
-  (α-1)*sampleWindowSum s n M (fun y ↦ (y+v)⁻¹) ω - α*(M:ℝ)^(α-1)
-
-/-- Crossing test in a fixed window, with threshold t (zero is the MLE test). -/
-@[expose] def sampleCutCrossing {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n M : ℕ)
-    (v t : ℝ) : Set Ω :=
-  {ω | (∃ i < n, sampleDistance s n i ω ∈ Ioc (0:ℝ) (M:ℝ) ∧
-      sampleDistance s n i ω+v ≤ 0) ∨ t < sampleCutScore s n M v ω}
-
 /-- Score with the exact finite-sample normalizing drift in the local
 upper-endpoint chart. Its sign agrees with the endpoint score. -/
 @[expose] noncomputable def sampleLocalScore {Ω : Type*} [MeasurableSpace Ω]
@@ -717,80 +528,6 @@ theorem sampleLocal_crossing_eq {Ω : Type*} [MeasurableSpace Ω]
       field_simp [hr',hb']
     rw [← div_pos_iff_of_pos_right hr, he', mul_pos_iff_of_pos_left ht]
 
-/-- Outside a window larger than |v| no observation can be infeasible.
-The equality here is on the full-measure set of positive distances. -/
-private theorem sampleCut_bad_eq {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α))
-    (n M : ℕ) (v : ℝ) (hM : |v| ≤ (M:ℝ)) (ω : Ω)
-    (hpos : ∀ i, 0 < sampleDistance s n i ω) :
-    (∃ i < n, sampleDistance s n i ω ∈ Ioc (0:ℝ) (M:ℝ) ∧ sampleDistance s n i ω+v ≤ 0) ↔
-      (∃ i < n, sampleDistance s n i ω+v ≤ 0) := by
-  constructor
-  · rintro ⟨i,hi,_,h⟩
-    exact ⟨i,hi,h⟩
-  · rintro ⟨i,hi,h⟩
-    exact ⟨i,hi,⟨hpos i,by linarith [neg_abs_le v]⟩,h⟩
-
-/-- Exact algebraic bound for cutoff error, separated into the centered
-inverse tail and the absolute shift correction. -/
-theorem sampleRaw_cut_error {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
-    {n M : ℕ} (hn : 0 < n) (v : ℝ) (ω : Ω)
-    (hpos : ∀ i, 0 < sampleDistance s n i ω) :
-    |sampleRawScore s n v ω-sampleCutScore s n M v ω| ≤
-      (α-1)*(|sampleTailInverse s n M ω -
-        α/(α-1)*((endpointScale α n)^(α-1)-(M:ℝ)^(α-1))| +
-        sampleTailShiftError s n M v ω) := by
-  let r := endpointScale α n
-  have hr : 0 < r := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
-  have hp : r^α = (n:ℝ) := by
-    unfold r endpointScale
-    rw [Real.rpow_inv_rpow (Nat.cast_nonneg _) (by linarith : α ≠ 0)]
-  have hnr : (n:ℝ)/r = r^(α-1) := by
-    rw [← hp]
-    calc
-      _ = r^α / r^(1:ℝ) := by rw [Real.rpow_one]
-      _ = _ := (Real.rpow_sub hr _ _).symm
-  let Z := ∑ i ∈ Finset.range n, (Ioi (M:ℝ)).indicator
-    (fun y : ℝ ↦ (y+v)⁻¹-y⁻¹) (sampleDistance s n i ω)
-  have hsum : ∑ i ∈ Finset.range n, (sampleDistance s n i ω+v)⁻¹ =
-      sampleWindowSum s n M (fun y ↦ (y+v)⁻¹) ω + sampleTailInverse s n M ω + Z := by
-    unfold sampleWindowSum sampleTailInverse Z
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    let y := sampleDistance s n i ω
-    have hy : 0 < y := hpos i
-    change (y+v)⁻¹ = (Ioc (0:ℝ) (M:ℝ)).indicator _ y +
-      tailInverse (M:ℝ) y + (Ioi (M:ℝ)).indicator _ y
-    by_cases hM : (M:ℝ) < y
-    · have h : y ∉ Ioc (0:ℝ) (M:ℝ) := fun h ↦ hM.not_ge h.2
-      rw [indicator_of_notMem h, tailInverse, indicator_of_mem hM, indicator_of_mem hM]
-      ring
-    · have h : y ∈ Ioc (0:ℝ) (M:ℝ) := ⟨hy,le_of_not_gt hM⟩
-      rw [indicator_of_mem h, tailInverse, indicator_of_notMem hM, indicator_of_notMem hM]
-      ring
-  have hz : |Z| ≤ sampleTailShiftError s n M v ω := by
-    unfold Z sampleTailShiftError
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
-    apply Finset.sum_congr rfl
-    intro i _
-    by_cases hy : sampleDistance s n i ω ∈ Ioi (M:ℝ) <;> simp [hy]
-  unfold sampleRawScore sampleCutScore
-  rw [hsum]
-  have he : (α-1)*(sampleWindowSum s n M (fun y ↦ (y+v)⁻¹) ω +
-      sampleTailInverse s n M ω + Z) - α*(n:ℝ)/r -
-      ((α-1)*sampleWindowSum s n M (fun y ↦ (y+v)⁻¹) ω - α*(M:ℝ)^(α-1)) =
-      (α-1)*(sampleTailInverse s n M ω -
-        α/(α-1)*(r^(α-1)-(M:ℝ)^(α-1)) + Z) := by
-    rw [mul_div_assoc, hnr]
-    field_simp [sub_ne_zero.mpr hα.ne']
-    ring
-  change |(α-1)*_ - α*(n:ℝ)/r - (_ - α*(M:ℝ)^(α-1))| ≤ _
-  rw [he,abs_mul,abs_of_pos (sub_pos.mpr hα)]
-  exact mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (add_le_add le_rfl hz))
-    (sub_nonneg.mpr hα.le)
-
 /-- The difference between the exact finite-n drift and the leading
 compensator tends to zero when α<2. -/
 theorem sampleLocalRaw_drift_limit {α : ℝ} (hα : 1 < α) (hα2 : α < 2) (v : ℝ) :
@@ -830,83 +567,6 @@ theorem sampleLocalRaw_drift_limit {α : ℝ} (hα : 1 < α) (hα2 : α < 2) (v 
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
     (by simpa only [neg_zero] using hbound.neg) hbound
     (hevent.mono fun n h ↦ (abs_le.mp h).1) (hevent.mono fun n h ↦ (abs_le.mp h).2)
-
-@[expose] def sampleCutError {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {α : ℝ} (s : IIDSample P (powerBetaLaw α)) (n M : ℕ)
-    (v ε : ℝ) : Set Ω :=
-  {ω | ε ≤ |sampleLocalScore s n v ω-sampleCutScore s n M v ω|}
-
-@[expose] noncomputable def cutErrorBound (α M v ε : ℝ) : ℝ :=
-  let c := ε/(4*(α-1))
-  α*(M^(α-2)/(2-α))/c^2 + 2*|v| * α*(M^(α-2)/(2-α))/c
-
-/-- The sample cutoff error has a uniform eventual probability bound
-that vanishes when the cutoff tends to infinity. -/
-theorem sampleCutError_prob_bound {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    (s : IIDSample P (powerBetaLaw α)) {M : ℕ} (hM : 0 < M) {v ε : ℝ}
-    (hMv : 2*|v| ≤ (M:ℝ)) (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, P.real (sampleCutError s n M v ε) ≤ cutErrorBound α M v ε := by
-  let c := ε/(4*(α-1))
-  have hc : 0 < c := div_pos hε (by linarith)
-  have hMR := (endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
-    (eventually_ge_atTop (M:ℝ))
-  have hδ := (sampleLocalRaw_drift_limit hα hα2 v).eventually
-    (Ioo_mem_nhds (by linarith : -(ε/2)<0) (by linarith : 0<ε/2))
-  filter_upwards [hMR,hδ,eventually_gt_atTop (0:ℕ)] with n hn hd hn0
-  let A : Set Ω := {ω | c ≤ |sampleTailInverse s n M ω -
-      α/(α-1)*((endpointScale α n)^(α-1)-(M:ℝ)^(α-1))|}
-  let B : Set Ω := {ω | c ≤ sampleTailShiftError s n M v ω}
-  have hsub : sampleCutError s n M v ε ≤ᵐ[P] A∪B := by
-    filter_upwards [sampleDistance_ae_pos (show 0 < α by linarith) s hn0] with ω hw
-    intro he
-    by_contra hne
-    have hA : |sampleTailInverse s n M ω -
-      α/(α-1)*((endpointScale α n)^(α-1)-(M:ℝ)^(α-1))| < c := by
-      exact lt_of_not_ge (fun h ↦ hne (Or.inl h))
-    have hB : sampleTailShiftError s n M v ω < c := by
-      exact lt_of_not_ge (fun h ↦ hne (Or.inr h))
-    have hraw := sampleRaw_cut_error hα s (M:=M) hn0 v ω hw
-    have hhalf : |sampleRawScore s n v ω-sampleCutScore s n M v ω| < ε/2 := by
-      apply hraw.trans_lt
-      have hh := mul_lt_mul_of_pos_left (add_lt_add hA hB) (sub_pos.mpr hα)
-      have hc' : (α-1)*(c+c) = ε/2 := by dsimp [c]; field_simp [sub_ne_zero.mpr hα.ne']; ring
-      rwa [hc'] at hh
-    have hcor : |sampleLocalScore s n v ω-sampleRawScore s n v ω| < ε/2 := by
-      have heq : sampleLocalScore s n v ω-sampleRawScore s n v ω =
-          α*(n:ℝ)/endpointScale α n - α*(n:ℝ)/(endpointScale α n+v) := by
-        unfold sampleLocalScore sampleRawScore
-        ring
-      rw [heq, abs_lt]
-      exact hd
-    have heq : sampleLocalScore s n v ω-sampleCutScore s n M v ω =
-      (sampleLocalScore s n v ω-sampleRawScore s n v ω) +
-      (sampleRawScore s n v ω-sampleCutScore s n M v ω) := by ring
-    have hlt := (abs_add_le _ _).trans_lt (add_lt_add hcor hhalf)
-    change ε ≤ |sampleLocalScore s n v ω-sampleCutScore s n M v ω| at he
-    rw [heq] at he
-    linarith
-  have hA := sampleTailInverse_chebyshev hα hα2 s hn0 (Nat.cast_pos.mpr hM) hn hc
-  have hAr : P.real A ≤ α*((M:ℝ)^(α-2)/(2-α))/c^2 := by
-    have hh := ENNReal.toReal_mono ENNReal.ofReal_ne_top hA
-    rw [ENNReal.toReal_ofReal (by positivity)] at hh
-    exact hh
-  have hBr := sampleTailShiftError_markov hα hα2 s hn0 (Nat.cast_pos.mpr hM) hMv hn hc
-  exact (measureReal_mono_ae' hsub).trans ((measureReal_union_le A B).trans (add_le_add hAr hBr))
-
-theorem cutErrorBound_dyadic_limit {α : ℝ} (_hα : 1 < α) (hα2 : α < 2) (v ε : ℝ) :
-    Tendsto (fun q : ℕ ↦ cutErrorBound α ((2^q:ℕ):ℝ) v ε) atTop (𝓝 0) := by
-  have hp : Tendsto (fun q : ℕ ↦ ((2^q:ℕ):ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
-  have ht := (tendsto_rpow_neg_atTop (show 0<2-α by linarith)).comp hp
-  have ht' : Tendsto (fun q : ℕ ↦ ((2^q:ℕ):ℝ)^(α-2)/(2-α)) atTop (𝓝 0) := by
-    change Tendsto (fun q : ℕ ↦ ((2^q:ℕ):ℝ)^(-(2-α))) atTop (𝓝 0) at ht
-    rw [neg_sub] at ht
-    simpa only [zero_div] using ht.div_const (2-α)
-  unfold cutErrorBound
-  simpa only [mul_zero,zero_div,add_zero] using
-    (((ht'.const_mul α).div_const ((ε/(4*(α-1)))^2)).add
-      ((ht'.const_mul (2*|v| * α)).div_const (ε/(4*(α-1)))))
 
 namespace GPDJoint
 
@@ -997,6 +657,34 @@ theorem powerBeta_density (hα : 1 < α) :
     rw [max_eq_left hd.le, one_mul,
       div_self (mul_ne_zero (by linarith : α ≠ 0) (Real.rpow_pos_of_pos hd _).ne')]
 
+theorem powerBeta_scale (n : ℕ) : scale 1 α n = endpointScale α n := by
+  rw [scale, endpointScale, one_mul]
+
+/-- Feasibility of the reflected distances is the sample-distance test. -/
+theorem powerBeta_feasible_iff (s : IIDSample P (powerBetaLaw α)) (n : ℕ) (v : ℝ) (ω : Ω) :
+    feasible (scale 1 α n) n (fun i ↦ (GPDJoint.distanceSample s).obs i ω) v ↔
+      ∀ i < n, 0 < sampleDistance s n i ω+v := by
+  rw [powerBeta_scale]
+  exact Iff.rfl
+
+/-- The generic compensated score of the reflected distances is the raw
+PowerBeta score. -/
+theorem powerBeta_score_eq (hα : 1 < α) (s : IIDSample P (powerBetaLaw α)) (n : ℕ)
+    (v : ℝ) (ω : Ω) :
+    score (distanceLaw α) α (scale 1 α n) n (fun i ↦ (GPDJoint.distanceSample s).obs i ω) v =
+      sampleRawScore s n v ω := by
+  have hm := gaussian_inverse_moment hα 1 (by simpa using hα)
+  have hmap : scaledDistanceLaw α 1 = distanceLaw α := by
+    unfold scaledDistanceLaw
+    simp only [one_mul, Measure.map_id']
+  rw [hmap] at hm
+  simp only [pow_one, Nat.cast_one] at hm
+  have hk : (α-1)*(α/(α-1)) = α := by field_simp [show α-1 ≠ 0 by linarith]
+  rw [score, hm, powerBeta_scale, sampleRawScore,
+    show (α-1)*(n:ℝ)/endpointScale α n*(α/(α-1)) =
+      ((α-1)*(α/(α-1)))*(n:ℝ)/endpointScale α n by ring, hk]
+  rfl
+
 /-- The generic fractional crossing specializes to exactly the raw
 PowerBeta compensated score. -/
 theorem powerBeta_raw_crossing (hα : 1 < α) (hα2 : α < 2)
@@ -1004,60 +692,16 @@ theorem powerBeta_raw_crossing (hα : 1 < α) (hα2 : α < 2)
     Tendsto (fun n ↦ P.real {ω | (∃ i < n, sampleDistance s n i ω+v ≤ 0) ∨
       t < sampleRawScore s n v ω}) atTop
       (𝓝 ((poissonLaw α).real (poissonThresholdCrossing α v t))) := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  have hl := fractional_crossing (powerBeta_edge hα) (powerBeta_density hα) hα hα2
-    (GPDJoint.distanceSample s) v t
-  have hm := gaussian_inverse_moment hα 1 (by simpa using hα)
-  have hmap : scaledDistanceLaw α 1 = distanceLaw α := by
-    unfold scaledDistanceLaw
-    simp only [one_mul, Measure.map_id']
-  rw [hmap] at hm
-  simp only [pow_one, Nat.cast_one] at hm
-  refine hl.congr fun n ↦ ?_
-  congr 1
+  haveI := distanceLaw_probability (α := α) (by linarith)
+  refine (fractional_crossing (powerBeta_edge hα) (powerBeta_density hα) hα hα2
+    (GPDJoint.distanceSample s) v t).congr fun n ↦ congrArg P.real ?_
   ext ω
-  unfold feasible score sampleRawScore sampleDistance scale endpointScale GPDJoint.distanceSample
-  simp only [one_mul, Function.comp_apply, hm, not_forall, not_lt]
-  have he : (α-1)*(n:ℝ)/(n:ℝ)^α⁻¹*(α/(α-1)) =
-      α*(n:ℝ)/(n:ℝ)^α⁻¹ := by
-    field_simp [show α-1 ≠ 0 by linarith]
-  rw [he]
-  simp only [mem_ofPred_eq]
-  constructor <;> rintro (⟨i,hi,h⟩ | h)
-  · exact Or.inl ⟨i,hi,h⟩
-  · exact Or.inr h
-  · exact Or.inl ⟨i,hi,h⟩
-  · exact Or.inr h
+  simp only [mem_setOf_eq, powerBeta_feasible_iff, powerBeta_score_eq hα, not_forall, exists_prop,
+    not_lt]
 
 end Asymptotics.Edge
 
 namespace Asymptotics.Endpoint
-
-
-/-- Fixed-window crossing probabilities converge: the power-beta instance of
-`Edge.Window.fixed_window_crossing_limit`. -/
-theorem fixed_window_crossing_limit {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {α : ℝ} (hα : 1 < α)
-    (s : IIDSample P (powerBetaLaw α)) (M : ℕ) (v t : ℝ)
-    (ht : 0 < α*(M:ℝ)^(α-1)+t) :
-    Tendsto (fun n ↦ P.real (sampleCutCrossing s n M v t)) atTop
-      (𝓝 ((poissonLaw α).real (poissonCutCrossing α M v t))) := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  have hd (n i : ℕ) (ω : Ω) :
-      Edge.Window.sampleDistance 1 α (GPDJoint.distanceSample s) n i ω =
-        sampleDistance s n i ω := by
-    unfold Edge.Window.sampleDistance Edge.scale sampleDistance endpointScale
-      GPDJoint.distanceSample
-    simp only [one_mul, Function.comp_apply]
-  have hs (n : ℕ) : sampleCutCrossing s n M v t =
-      Edge.Window.sampleCutCrossing (c:=1) (α:=α) (GPDJoint.distanceSample s) n M v t := by
-    ext ω
-    simp only [sampleCutCrossing, Edge.Window.sampleCutCrossing, sampleCutScore,
-      Edge.Window.sampleCutScore, sampleWindowSum, Edge.Window.sampleWindowSum,
-      Set.mem_setOf_eq, hd]
-  simp_rw [hs]
-  exact Edge.Window.fixed_window_crossing_limit (Edge.powerBeta_edge hα)
-    (Edge.powerBeta_density hα) hα _ M v t ht
 
 
 /-- The full sample crossing probabilities converge to the canonical

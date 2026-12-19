@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Endpoint.GPDJoint
 import all Asymptotics.Endpoint.GPDJoint
-public import Asymptotics.Threshold.JumpJoint
+public import Asymptotics.Edge.WindowMixed
 import all Asymptotics.Endpoint.PowerBeta
 import Asymptotics.Reparam.Delta
 
@@ -99,138 +99,6 @@ theorem shapeOracle_linearization (hα : 0 < α) (s : IIDSample P (powerBetaLaw 
     Real.sqrt (n:ℝ) • ((A n ω)⁻¹-α) - (-(α^2))*(Real.sqrt (n:ℝ) • (A n ω-α⁻¹))
   rw [← hw]
 
-/-- Fixed-window crossing is a strict threshold of a bounded marked sum.
-The cap converts support violations into positive marks larger than
-the threshold, rather than taking a real log at contact. -/
-theorem cut_crossing_as_mark_sum (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
-    (n M : ℕ) (v t : ℝ) {C : ℕ}
-    (hH : 0 < (α*(M:ℝ)^(α-1)+t)/(α-1))
-    (hC : (α*(M:ℝ)^(α-1)+t)/(α-1) < C) :
-    sampleCutCrossing s n M v t =
-      {ω | (α*(M:ℝ)^(α-1)+t)/(α-1) <
-        ∑ i ∈ Finset.range n, (Ioc (0:ℝ) (M:ℝ)).indicator (cappedInverse C v)
-          (endpointScale α n * (distanceSample s).obs i ω)} := by
-  classical
-  let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
-  ext ω
-  let A := (Finset.range n).filter (fun i ↦ sampleDistance s n i ω ∈ Ioc (0:ℝ) (M:ℝ))
-  let y := fun i ↦ sampleDistance s n i ω
-  have he (f : ℝ → ℝ) : ∑ i ∈ A, f (y i) = sampleWindowSum s n M f ω := by
-    unfold A
-    rw [Finset.sum_filter]
-    unfold sampleWindowSum
-    apply Finset.sum_congr rfl
-    intro i _
-    by_cases hi : y i ∈ Ioc (0:ℝ) (M:ℝ)
-    · rw [ite_eq_left hi,indicator_of_mem hi]
-    · rw [ite_eq_right hi,indicator_of_notMem hi]
-  have hbad : (∃ i < n, y i ∈ Ioc (0:ℝ) (M:ℝ) ∧ y i+v ≤ 0) ↔
-      (∃ i ∈ A, y i+v ≤ 0) := by simp [A,y,and_assoc]
-  change ((∃ i < n, y i ∈ Ioc (0:ℝ) (M:ℝ) ∧ y i+v ≤ 0) ∨
-    t < (α-1)*sampleWindowSum s n M (fun y ↦ (y+v)⁻¹) ω - α*(M:ℝ)^(α-1)) ↔
-    H < sampleWindowSum s n M (cappedInverse C v) ω
-  rw [hbad,← he,← he]
-  have hh : t < (α-1)*(∑ i ∈ A, (y i+v)⁻¹) - α*(M:ℝ)^(α-1) ↔
-      H < ∑ i ∈ A, (y i+v)⁻¹ := by
-    unfold H
-    rw [div_lt_iff₀ (sub_pos.mpr hα)]
-    constructor <;> intro h <;> linarith
-  rw [hh]
-  exact cappedInverse_crossing A y hH hC
-
-
-/-- The finite-window mixed characteristic limit. The finite-sample
-factorization error is controlled by rare score mass, not by treating
-the threshold event as an extreme-rank event. -/
-theorem fixed_window_mixed_limit (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
-    (M : ℕ) (hM : 0 < M) (v t u : ℝ)
-    (ht : 0 < α*(M:ℝ)^(α-1)+t) :
-    let Q := gaussianReal 0 ((α^2)⁻¹ : ℝ).toNNReal
-    Tendsto (fun n ↦ ∫ ω in sampleCutCrossing s n M v t,
-      Complex.exp ((↑⟪normalizedScore (distanceSample s) (distanceScore α) n ω,u⟫ : ℂ)*Complex.I) ∂P)
-      atTop (𝓝 (((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u)) := by
-  let := distanceLaw_probability (show 0 < α by linarith)
-  let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
-  have hH : 0 < H := div_pos ht (sub_pos.mpr hα)
-  obtain ⟨C,hC⟩ := exists_nat_gt H
-  let w (n : ℕ) (d : ℝ) := (Ioc (0:ℝ) (M:ℝ)).indicator (cappedInverse C v)
-    (endpointScale α n*d)
-  have hw (n : ℕ) : Measurable (w n) :=
-    ((measurable_cappedInverse C v).indicator measurableSet_Ioc).comp (by fun_prop)
-  let r := endpointScale α
-  let b (n : ℕ) := (M:ℝ)/r n
-  have hmass : Tendsto (fun (n : ℕ) ↦ (n:ℝ)*(distanceLaw α).real (Iic (b n)))
-      atTop (𝓝 ((M:ℝ)^α)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [(endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
-      (eventually_gt_atTop (M:ℝ)),eventually_gt_atTop (0:ℕ)] with n hn hn0
-    have hr : 0 < r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn0) _
-    have hb : 0 < b n := div_pos (Nat.cast_pos.mpr hM) hr
-    have hb1 : b n ≤ 1 := (div_le_one₀ hr).mpr hn.le
-    change (M:ℝ)^α = (n:ℝ)*(distanceLaw α).real (Iic (b n))
-    rw [← cdf_eq_real,distance_cdf hα hb hb1]
-    unfold b
-    rw [Real.div_rpow (Nat.cast_nonneg _) hr.le]
-    unfold r endpointScale
-    rw [← Real.rpow_mul (Nat.cast_nonneg _),
-      inv_mul_cancel₀ (show α ≠ 0 by linarith),Real.rpow_one]
-    field_simp [Nat.cast_ne_zero.mpr hn0.ne']
-  have hzero : ∀ᶠ n in atTop, ∀ d ∉ Iic (b n), w n d = 0 := by
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn d hd
-    have hr : 0 < r n := Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _
-    refine indicator_of_notMem (fun h ↦ hd ((le_div_iff₀ hr).mpr ?_)) _
-    have hh : r n*d ≤ M := h.2
-    linarith
-  have hE (n : ℕ) := cut_crossing_as_mark_sum hα s n M v t hH hC
-  have hev := fixed_window_crossing_limit hα s M v t ht
-  simp_rw [hE] at hev ⊢
-  exact score_window_mixed (distanceSample s) (distanceScore_measurable α)
-    (distanceScore_memLp (show 0 < α by linarith)) (distanceScore_limit (show 0 < α by linarith) s)
-    (fun _ ↦ measurableSet_Iic) hmass hw hzero (fun _ ↦ H) hev u
-
-
-/-- The finite-window positive-threshold event implies the full
-crossing, except on the existing compensated-tail error event. -/
-theorem cut_crossing_ae_subset (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
-    (M : ℕ) (v ε : ℝ) (hM : |v| ≤ (M:ℝ)) :
-    ∀ᶠ n : ℕ in atTop, sampleCutCrossing s n M v ε ≤ᵐ[P]
-      crossingEvent s n v ∪ sampleCutError s n M v ε := by
-  filter_upwards [(endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
-    (eventually_gt_atTop (|v|+1)),eventually_gt_atTop (0:ℕ)] with n hn hn0
-  have hr : 0 < endpointScale α n := by linarith [abs_nonneg v]
-  have hr' : 0 < endpointScale α n+v := by linarith [neg_abs_le v]
-  have he := sampleLocal_crossing_eq s v hr hr'
-  filter_upwards [sampleDistance_ae_pos (show 0 < α by linarith) s hn0] with ω hw
-  intro h
-  by_cases herr : ω ∈ sampleCutError s n M v ε
-  · exact Or.inr herr
-  · left
-    rw [he]
-    change ((∃ i < n, sampleDistance s n i ω+v ≤ 0) ∨ 0 < sampleLocalScore s n v ω)
-    change ((∃ i < n, sampleDistance s n i ω ∈ Ioc (0:ℝ) (M:ℝ) ∧
-      sampleDistance s n i ω+v ≤ 0) ∨ ε < sampleCutScore s n M v ω) at h
-    rw [sampleCut_bad_eq s n M v hM ω hw] at h
-    rcases h with hbad | hscore
-    · exact Or.inl hbad
-    · right
-      have herr' : |sampleLocalScore s n v ω-sampleCutScore s n M v ω| < ε :=
-        lt_of_not_ge herr
-      linarith [(abs_lt.mp herr').1]
-
-/-- Measurability of cut crossing follows from its bounded mark representation. -/
-theorem cut_crossing_nullMeasurable (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
-    (n M : ℕ) (v t : ℝ) (ht : 0 < α*(M:ℝ)^(α-1)+t) :
-    NullMeasurableSet (sampleCutCrossing s n M v t) P := by
-  let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
-  have hH : 0 < H := div_pos ht (sub_pos.mpr hα)
-  obtain ⟨C,hC⟩ := exists_nat_gt H
-  rw [cut_crossing_as_mark_sum hα s n M v t hH hC]
-  apply nullMeasurableSet_lt aemeasurable_const
-  apply Finset.aemeasurable_fun_sum
-  intro i _
-  exact ((measurable_cappedInverse C v).indicator measurableSet_Ioc).comp_aemeasurable
-    (((distanceSample s).law i).aemeasurable.const_mul _)
-
 /-- The measurable oracle's upper-tail event is a.e. the score crossing. -/
 theorem oracle_crossing_ae (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
     {n : ℕ} (hn : 0 < n) (v : ℝ) :
@@ -250,150 +118,73 @@ theorem oracle_crossing_ae (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
   rw [← endpoint_root_tail hn hα _ hw hr.1 hr.2, ← div_lt_iff₀' hscale]
   constructor <;> intro h <;> linarith
 
-/-- Difference of two restricted bounded integrals: one-sided inclusion
-up to a rare error and the difference of event probabilities suffice. -/
-theorem mixed_integral_diff_bound {E F H : Set Ω} (hE : NullMeasurableSet E P)
-    (hF : NullMeasurableSet F P) {g : Ω → ℂ} (hg : AEMeasurable g P)
-    (hg1 : ∀ ω, ‖g ω‖ ≤ 1) (hsub : E ≤ᵐ[P] F ∪ H) :
-    ‖(∫ ω in F,g ω ∂P)-(∫ ω in E,g ω ∂P)‖ ≤ P.real F-P.real E+2*P.real H := by
-  have hgi : Integrable g P :=
-    ⟨hg.aestronglyMeasurable,HasFiniteIntegral.of_bounded (ae_of_all _ hg1)⟩
-  have he : E \ F ≤ᵐ[P] H := by
-    filter_upwards [hsub] with ω hω hw
-    rcases hω hw.1 with h | h
-    · exact (hw.2 h).elim
-    · exact h
-  have hErr : P.real (E \ F) ≤ P.real H := ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae he)
-  have hEF := measureReal_inter_add_sdiff₀ (μ:=P) (s:=E) hF
-  have hFE := measureReal_inter_add_sdiff₀ (μ:=P) (s:=F) hE
-  rw [inter_comm F E] at hFE
-  have hpoint (ω : Ω) : ‖F.indicator g ω-E.indicator g ω‖ ≤
-      (F \ E).indicator (fun _ ↦ (1:ℝ)) ω+(E \ F).indicator (fun _ ↦ (1:ℝ)) ω := by
-    by_cases h₁ : ω ∈ F <;> by_cases h₂ : ω ∈ E <;>
-      simp [h₁,h₂,hg1 ω]
-  have hi : Integrable (fun ω ↦ ‖F.indicator g ω-E.indicator g ω‖) P :=
-    ((hgi.indicator₀ hF).sub (hgi.indicator₀ hE)).norm
-  have hI : Integrable (fun ω ↦ (F \ E).indicator (fun _ ↦ (1:ℝ)) ω+
-      (E \ F).indicator (fun _ ↦ (1:ℝ)) ω) P :=
-    ((integrable_const _).indicator₀ (hF.diff hE)).add
-      ((integrable_const _).indicator₀ (hE.diff hF))
-  rw [← integral_indicator₀ hF,← integral_indicator₀ hE,
-    ← integral_sub (hgi.indicator₀ hF) (hgi.indicator₀ hE)]
-  calc
-    _ ≤ ∫ ω, ‖F.indicator g ω-E.indicator g ω‖ ∂P := norm_integral_le_integral_norm _
-    _ ≤ ∫ ω, ((F \ E).indicator (fun _ ↦ (1:ℝ)) ω+(E \ F).indicator (fun _ ↦ (1:ℝ)) ω) ∂P :=
-      integral_mono hi hI hpoint
-    _ = P.real (F \ E)+P.real (E \ F) := by
-      rw [integral_add ((integrable_const _).indicator₀ (hF.diff hE))
-        ((integrable_const _).indicator₀ (hE.diff hF)),
-        integral_indicator₀ (hF.diff hE),integral_indicator₀ (hE.diff hF)]
-      simp [measureReal_def]
-    _ ≤ _ := by linarith
-
-
-/-- Passing from the bounded window to the full monotone crossing
-preserves the mixed characteristic limit. -/
+/-- The oracle crossing and the ordinary score have the product limit: an
+instance of `Edge.Window.fractional_mixed_crossing` for the reflected
+distances. The oracle crossing is the local-score crossing, which differs
+from the raw compensated score by a deterministic vanishing drift. -/
 theorem oracle_mixed_char_limit (hα : 1 < α) (hα2 : α < 2)
     (s : IIDSample P (powerBetaLaw α)) (v u : ℝ) :
     let Q := gaussianReal 0 ((α^2)⁻¹ : ℝ).toNNReal
     Tendsto (fun n ↦ ∫ ω in ((fun ω ↦ endpointScale α n*((endpointOracle s).estimate n ω-1)) ⁻¹' Ioi v),
       Complex.exp ((↑⟪normalizedScore (distanceSample s) (distanceScore α) n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 (((poissonLaw α).real (poissonCrossing α (poissonScoreLimit α) v):ℂ)*charFun Q u)) := by
-  let Q := gaussianReal 0 ((α^2)⁻¹ : ℝ).toNNReal
-  let L := (poissonLaw α).real (poissonThresholdCrossing α v 0)
+  intro Q
+  haveI := distanceLaw_probability (α := α) (by linarith)
+  have hclt := distanceScore_limit (show 0 < α by linarith) s
   let F (n : ℕ) := (fun ω ↦ endpointScale α n*((endpointOracle s).estimate n ω-1)) ⁻¹' Ioi v
+  let A (n : ℕ) := {ω | ¬ Edge.feasible (Edge.scale 1 α n) n (fun i ↦ (distanceSample s).obs i ω) v ∨
+    0 < sampleLocalScore s n v ω}
+  let C (n : ℕ) := {ω | ¬ Edge.feasible (Edge.scale 1 α n) n (fun i ↦ (distanceSample s).obs i ω) v ∨
+    0 < Edge.score (distanceLaw α) α (Edge.scale 1 α n) n (fun i ↦ (distanceSample s).obs i ω) v}
   let g (n : ℕ) (ω : Ω) :=
     Complex.exp ((↑⟪normalizedScore (distanceSample s) (distanceScore α) n ω,u⟫ : ℂ)*Complex.I)
-  let z := (L:ℂ)*charFun Q u
-  have hF : Tendsto (fun n ↦ P.real (F n)) atTop (𝓝 L) := by
-    have ht := powerBeta_crossing_prob_limit hα hα2 s v
-    refine ht.congr' ?_
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    exact (measureReal_congr (oracle_crossing_ae hα s hn v)).symm
   have hg (n : ℕ) : AEMeasurable (g n) P :=
     (show Measurable (fun x : ℝ ↦ Complex.exp ((↑⟪x,u⟫:ℂ)*Complex.I)) by fun_prop).comp_aemeasurable
-      ((distanceScore_limit (show 0 < α by linarith) s).forall_aemeasurable n)
+      (hclt.forall_aemeasurable n)
   have hg1 (n : ℕ) (ω : Ω) : ‖g n ω‖ ≤ 1 := by simp [g,Complex.norm_exp]
-  change Tendsto (fun n ↦ ∫ ω in F n,g n ω ∂P) atTop (𝓝 z)
-  rw [Metric.tendsto_nhds]
-  intro η hη
-  let δ := η/10
-  have hδ : 0 < δ := by dsimp [δ]; positivity
-  let e (k : ℕ) : ℝ := 1/((k+1:ℕ):ℝ)
-  have he : Tendsto e atTop (𝓝 0) := by
-    have hh : Tendsto (fun k : ℕ ↦ ((k+1:ℕ):ℝ)) atTop atTop :=
-      tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
-    have hh' := hh.inv_tendsto_atTop
-    change Tendsto (fun k : ℕ ↦ (((k+1:ℕ):ℝ))⁻¹) atTop (𝓝 0) at hh'
-    simpa [e,one_div] using hh'
-  have hthr := poissonThresholdCrossing_zero_continuous hα hα2 v he
-  obtain ⟨k,hk⟩ := ((Metric.tendsto_nhds.mp hthr) δ hδ).exists
-  let ε := e k
-  have hε : 0 < ε := by dsimp [ε,e]; positivity
-  have hθ : |(poissonLaw α).real (poissonThresholdCrossing α v ε)-L| < δ := by
-    simpa only [Real.dist_eq,L,ε] using hk
-  have hcut := poissonCutCrossing_limit hα hα2 v ε
-  have herror := cutErrorBound_dyadic_limit hα hα2 v ε
-  have hp : Tendsto (fun q : ℕ ↦ ((2^q:ℕ):ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
-  obtain ⟨q,hq₁,hq₂,hq₃⟩ := (((Metric.tendsto_nhds.mp hcut) δ hδ).and
-    ((herror.eventually (Iio_mem_nhds hδ)).and
-      (hp.eventually (eventually_gt_atTop (2*|v|+1))))).exists
-  let M : ℕ := 2^q
-  have hM : 0 < M := by dsimp [M]; positivity
-  have hMv : 2*|v| ≤ (M:ℝ) := by
-    change 2*|v|+1 < (M:ℝ) at hq₃
-    linarith
-  have hMsmall : |v| ≤ (M:ℝ) := by linarith [abs_nonneg v]
-  have hMp : 0 < α*(M:ℝ)^(α-1)+ε := by positivity
-  let Lc := (poissonLaw α).real (poissonCutCrossing α M v ε)
-  have hLc : |Lc-L| < 2*δ := by
-    have hh : |Lc-(poissonLaw α).real (poissonThresholdCrossing α v ε)| < δ := by
-      simpa only [Real.dist_eq,Lc,M] using hq₁
-    rw [show Lc-L = (Lc-(poissonLaw α).real (poissonThresholdCrossing α v ε))+
-      ((poissonLaw α).real (poissonThresholdCrossing α v ε)-L) by ring]
-    exact (abs_add_le _ _).trans_lt (by linarith)
-  have hErr : cutErrorBound α M v ε < δ := hq₂
-  let E (n : ℕ) := sampleCutCrossing s n M v ε
-  let H (n : ℕ) := sampleCutError s n M v ε
-  let zc := (Lc:ℂ)*charFun Q u
-  have hE := fixed_window_crossing_limit hα s M v ε hMp
-  have hEmix := fixed_window_mixed_limit hα s M hM v ε u hMp
-  have hzc : ‖zc-z‖ < 2*δ := by
-    change ‖(Lc:ℂ)*charFun Q u-(L:ℂ)*charFun Q u‖ < _
-    rw [← sub_mul,← Complex.ofReal_sub,norm_mul,Complex.norm_real,Real.norm_eq_abs]
-    exact (mul_le_mul_of_nonneg_left (norm_charFun_le_one u) (abs_nonneg (Lc-L))).trans_lt
-      (by simpa using hLc)
-  filter_upwards [(Metric.tendsto_nhds.mp hF) δ hδ,
-    (Metric.tendsto_nhds.mp hE) δ hδ,(Metric.tendsto_nhds.mp hEmix) δ hδ,
-    sampleCutError_prob_bound hα hα2 s hM hMv hε,
-    cut_crossing_ae_subset hα s M v ε hMsmall,eventually_gt_atTop (0:ℕ)] with n hnF hnE hnMix hnErr hnsub hn
-  have hfsub : E n ≤ᵐ[P] (F n) ∪ H n := by
-    filter_upwards [hnsub,oracle_crossing_ae hα s hn v] with ω hw heq
-    intro hω
-    rcases hw hω with h | h
-    · exact Or.inl (heq.mpr h)
-    · exact Or.inr h
-  have hFmeas : NullMeasurableSet (F n) P :=
+  have hF (n : ℕ) : NullMeasurableSet (F n) P :=
     (((((endpointOracle s).measurable_estimate n).sub_const 1).const_mul _)
       measurableSet_Ioi).nullMeasurableSet
-  have hdiff := mixed_integral_diff_bound
-    (cut_crossing_nullMeasurable hα s n M v ε hMp) hFmeas (hg n) (hg1 n) hfsub
-  have hnF' : |P.real (F n)-L| < δ := by simpa only [Real.dist_eq] using hnF
-  have hnE' : |P.real (E n)-Lc| < δ := by simpa only [Real.dist_eq,E,Lc] using hnE
-  have hnMix' : ‖(∫ ω in E n,g n ω ∂P)-zc‖ < δ := by
-    simpa only [dist_eq_norm,E,g,zc,Lc] using hnMix
-  have herr : P.real (H n) < δ := hnErr.trans_lt hErr
-  have hdiff' : ‖(∫ ω in F n,g n ω ∂P)-(∫ ω in E n,g n ω ∂P)‖ < 6*δ := by
-    linarith [(abs_lt.mp hnF').2,(abs_lt.mp hnE').1,(abs_lt.mp hLc).1]
-  rw [dist_eq_norm]
-  calc
-    _ ≤ ‖(∫ ω in F n,g n ω ∂P)-(∫ ω in E n,g n ω ∂P)‖+
-        ‖(∫ ω in E n,g n ω ∂P)-zc‖+‖zc-z‖ := by
-      rw [show (∫ ω in F n,g n ω ∂P)-z =
-        ((∫ ω in F n,g n ω ∂P)-(∫ ω in E n,g n ω ∂P))+((∫ ω in E n,g n ω ∂P)-zc)+(zc-z) by ring]
-      exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-    _ < η := by dsimp [δ] at *; linarith
+  have hA (n : ℕ) : NullMeasurableSet (A n) P := by
+    refine Edge.Window.crossing_nullMeasurable (distanceSample s) _ n v ?_ 0
+    unfold sampleLocalScore sampleDistance
+    exact ((Finset.aemeasurable_fun_sum _ fun i _ ↦
+      ((((s.law i).aemeasurable.const_sub 1).const_mul _).add_const v).inv).const_mul _).sub_const _
+  have hC (n : ℕ) : NullMeasurableSet (C n) P :=
+    Edge.Window.crossing_nullMeasurable (distanceSample s) _ n v (Edge.Window.raw_score_aemeasurable (distanceSample s) _ _ n v) 0
+  have hAeq : ∀ᶠ n in atTop, A n = crossingEvent s n v := by
+    filter_upwards [(endpointScale_tendsto_atTop (show 0 < α by linarith)).eventually
+      (eventually_gt_atTop |v|)] with n hn
+    rw [sampleLocal_crossing_eq s v (by linarith [abs_nonneg v]) (by linarith [neg_abs_le v])]
+    ext ω
+    simp only [A, mem_setOf_eq, Edge.powerBeta_feasible_iff, not_forall, exists_prop, not_lt]
+  have hFA : Tendsto (fun n ↦ P.real ((F n \ A n) ∪ (A n \ F n))) atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hAeq, eventually_gt_atTop 0] with n hn hn0
+    have he := oracle_crossing_ae hα s hn0 v
+    rw [← hn] at he
+    have hz : P ((F n \ A n) ∪ (A n \ F n)) = 0 :=
+      measure_union_null (ae_eq_set.mp he).1 (ae_eq_set.mp he).2
+    simp [measureReal_def, hz]
+  have hdrift := sampleLocalRaw_drift_limit hα hα2 v
+  have hAC := Edge.Window.crossing_disagreement (Edge.powerBeta_edge hα) (Edge.powerBeta_density hα)
+    hα hα2 (distanceSample s) v (fun n ω ↦ sampleLocalScore s n v ω) fun ε hε ↦ by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hdrift.eventually (Ioo_mem_nhds (show -ε < 0 by linarith) hε)] with n hn
+      symm
+      convert measureReal_empty (μ := P) using 2
+      ext ω
+      simp only [mem_setOf_eq, mem_empty_iff_false, iff_false, not_and, not_le,
+        Edge.powerBeta_score_eq hα]
+      intro _
+      unfold sampleLocalScore sampleRawScore
+      rw [abs_lt]
+      constructor <;> linarith [hn.1, hn.2]
+  exact Edge.Window.mixed_tail_transfer hF hA g hg hg1 hFA
+    (Edge.Window.mixed_tail_transfer hA hC g hg hg1 hAC
+      (Edge.Window.fractional_mixed_crossing (Edge.powerBeta_edge hα) (Edge.powerBeta_density hα)
+        hα hα2 (distanceSample s) (distanceScore α) (distanceScore_measurable α)
+        (distanceScore_memLp (show 0 < α by linarith)) hclt v u))
 
 
 /-- Endpoint root and centered log-distance score have a product limit. -/
