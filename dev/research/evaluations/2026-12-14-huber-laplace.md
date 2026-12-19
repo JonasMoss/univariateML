@@ -14,8 +14,20 @@ specified by its mean and covariance. In
 with probability tending to one. The reported pair in `tuning_limit`
 is $(n^{1/6}\widehat\epsilon,\text{gain})$ for a measurable maximizer.
 The comparison in `beat_truth` is against the specified Laplace density.
-The joint refit, global localization and comparison with the best
-Laplace fit remain written results. See the
+
+[HuberCore.profiled_limit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+allows a fresh fit at every cutoff over a common compact search for
+location and effective scale $b$, within a bounded root-$n$ box about
+standardized truth. The same pair now measures gain over the best Laplace
+fit in that search. Its limit is independent of the limiting two scores,
+which have joint law $N(0,I_2)$. The companion `plugin_limit` allows
+any root-$n$ tight plug-in.
+
+[HuberCore.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves that a finite trial in the window strictly beats the best
+Laplace fit over **all** locations and positive scales with probability
+tending to one. Localization and the law of the unrestricted Huber
+fit remain open in Lean. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 **Result.** With probability tending to one the exact global maximum

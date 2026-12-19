@@ -58,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), profile both nuisance parameters and localize both maximizers. |
+| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), localize the unrestricted fits and extend the cutoff windows. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -73,7 +73,7 @@ control of an infinite tail of marks.
 ## Huber likelihood windows
 
 Both Huber rows ask for the **global fit with all three parameters free**.
-The following Lean results hold with the two nuisance parameters fixed.
+The fixed-nuisance results in Lean specify the two cutoff windows.
 
 * At [Laplace truth](../evaluations/2026-12-14-huber-laplace.md),
   [HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean)
@@ -86,6 +86,75 @@ The following Lean results hold with the two nuisance parameters fixed.
   and gain over truth for $t\in[A,\infty]$ at every fixed $A$.
   The exact normal face is included. A finite cutoff beats the specified
   truth with probability tending to one.
+
+### Refitting location and scale
+
+[HuberProfileFit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+gives the joint limit of the fitted cutoff, the gain and the normalized
+location and scale scores. In each of `HuberCore` and `HuberTail` there
+are two versions.
+
+* `plugin_limit` uses the same measurable location and scale estimates
+  throughout the window. Their root-$n$ errors must be tight. They may
+  depend on the same sample as the cutoff.
+* `profiled_limit` reoptimizes location and scale at every cutoff,
+  including the face. Use the same deterministic nonempty compact set
+  $K_n$ at every cutoff, with positive scales. In standardized units it
+  must eventually lie in $|m|,|s-1|\le R/\sqrt n$ for some fixed $R$.
+  Here $s$ denotes effective scale $\sigma/\epsilon$ at the Laplace
+  end and ordinary scale at the normal end.
+
+In both versions the cutoff and gain retain their fixed-nuisance limit.
+The gain is now relative to the corresponding plug-in or profiled face.
+The probability that no cutoff improves on that face tends to zero.
+The result allows any measurable cutoff choice maximizing with probability
+tending to one. The limiting score vector is independent of the whole
+limiting gain curve. Its covariance is $I_2$ at Laplace truth and
+$\operatorname{diag}(1,2)$ at normal truth. These are score covariances.
+A restricted nuisance maximizer can hit the boundary of $K_n$.
+
+[HuberJointExpansion](../../lean/Asymptotics/Families/HuberJointExpansion.lean)
+explains the cancellation. Uniformly over the cutoff window and bounded
+root-$n$ perturbations $v$, the joint log likelihood gain over truth is
+$$
+ G_n(u)+v^\top Z_n-\tfrac12 v^\top I v+o_P(1).
+$$
+The same random quadratic appears at the face, where $G_n(0)=0$.
+Its maximum cancels when forming the profile gain. The direct
+[profile comparison](../../lean/Asymptotics/Families/HuberProfile.lean)
+only needs the uniform change in $G_n$ under refitting.
+
+[HuberRareScore](../../lean/Asymptotics/Families/HuberRareScore.lean)
+and [HuberRarePath](../../lean/Asymptotics/Families/HuberRarePath.lean)
+give a separate sufficient condition for independence. If a single
+observation contributes $D_n$ to a path evaluation, it suffices that
+$\sqrt n D_n\to0$ almost everywhere and $n E D_n^2$ converges to a finite
+limit, given the marginal limits and square integrability. This makes
+$E|\sqrt n D_n S|\to0$ for every fixed square-integrable score $S$.
+The proof passes through finite linear combinations to the continuous
+path and the full score vector.
+
+### Beating the unrestricted face
+
+[HuberBeatFace](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves `beat_fitted_face` at **both** endpoints. With probability tending
+to one, the maximum over the entire true face is attained and a finite
+Huber trial in the specified window beats it strictly. This comparison
+allows every location and every positive scale on the face.
+
+[HuberFaceBarrier](../../lean/Asymptotics/Families/HuberFaceBarrier.lean)
+explains how the compact comparison suffices. On the event
+$\|Z_n\|\le B$, take a box of radius $(2B+2)/\sqrt n$ in both nuisance
+coordinates. When the uniform quadratic approximation error is below
+one, every point on the boundary loses to truth. A more distant face
+fit competitive with truth would give a competitive point on that
+boundary. Indeed, the physical segment from $(0,1)$ to $(m,s)$ has
+scale $d=1+t(s-1)$, and its standardized residual is the mixture of
+the endpoint residuals with weights $(1-t)/d$ and $ts/d$. Convexity
+of the loss and concavity of log inverse scale give the comparison.
+Score tightness then removes the bound on $B$ in probability.
+
+### Gaussian path and maximization
 
 [HuberTailFunctional](../../lean/Asymptotics/Families/HuberTailFunctional.lean)
 extends the compact Gaussian convergence argument to unbounded contributions.
@@ -106,8 +175,8 @@ near zero under drift $-ju^3/2$. The Laplace application verifies these
 conditions with $j=1/20$. The
 [normal application](../../lean/Asymptotics/Families/HuberTailGeometry.lean)
 verifies the same conditions with $j=12$. Both global proofs still
-require localization as the upper limit in $u$ grows and comparison
-with the fitted face.
+require localization of the Huber maximizers in the nuisance coordinates
+and as the upper limit in $u$ grows.
 
 Run the following from the repository root to check the Lean modules.
 
@@ -115,7 +184,12 @@ Run the following from the repository root to check the Lean modules.
 LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.Huber{CoreKernel,CoreProcess,CoreLikelihood,CoreCovariance,GaussianWindow,CoreFit} \
   Asymptotics.Families.Huber{TailProduct,TailCovariance,TailCLT,TailFDD,TailVector} \
-  Asymptotics.Families.HuberTail{Base,Width,Increment,Row,Functional,Process,Moment,Drift,Geometry,Likelihood,Fit}
+  Asymptotics.Families.HuberTail{Base,Width,Increment,Row,Functional,Process,Moment,Drift,Geometry,Likelihood,Fit} \
+  Asymptotics.Families.Huber{RareScore,RarePath,FaceScore,CoreJoint,TailJoint} \
+  Asymptotics.Families.Huber{CoreRefitMoment,CoreRefitShift,CoreRefit,CorePlug,TailRefit} \
+  Asymptotics.Families.Huber{NormalLAN,LaplaceLAN,JointExpansion} \
+  Asymptotics.Families.Huber{Profile,CoreProfile,TailProfile,ProfileLimit,ProfileFit} \
+  Asymptotics.Families.Huber{FaceBarrier,BeatFace}
 ```
 
 ## Smoothing, minima and knots in Lean

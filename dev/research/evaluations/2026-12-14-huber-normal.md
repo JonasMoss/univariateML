@@ -27,9 +27,21 @@ Any measurable choice maximizing with probability tending to one is
 allowed. The limiting maximizer is unique and finite and the maximum
 is positive almost surely. The shift report assigns zero on the
 exceptional exact normal decision. The probability that no finite
-trial beats the specified truth tends to zero. The global argument
-still needs control as $A\to-\infty$ and the joint refit of location
-and scale to compare with the fitted normal. See the
+trial beats the specified truth tends to zero.
+
+[HuberTail.profiled_limit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+allows a fresh location and scale fit at every cutoff over the same
+compact search within a bounded root-$n$ box about standardized truth.
+The shift and gain over the best normal in this search retain their
+limit, independent of the limiting scores with joint law
+$N(0,\operatorname{diag}(1,2))$. The companion `plugin_limit` allows
+any root-$n$ tight plug-in.
+
+[HuberTail.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves that a finite trial in the window strictly beats the best
+normal fit over **all** locations and positive scales with probability
+tending to one. The global Huber argument still needs control outside
+the nuisance box and as $A\to-\infty$. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result
