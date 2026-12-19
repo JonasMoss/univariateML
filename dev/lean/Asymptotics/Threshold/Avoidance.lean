@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Threshold.Joint
 import all Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Threshold.Joint

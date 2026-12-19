@@ -4,7 +4,7 @@ public import Asymptotics.Edge.PoissonWindow
 import all Asymptotics.Edge.Poisson
 import all Asymptotics.Edge.PoissonWindow
 public import Asymptotics.Edge.GaussianRates
-public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Threshold.JumpJoint
 import Asymptotics.Reparam.Delta
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -2215,17 +2215,6 @@ theorem regular_score (h : EdgeLaw ν c α) {p : ℝ → ℝ}
     fun_prop
 
 
-
-@[expose] noncomputable def bulkChar (u : ℝ) (S : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℂ :=
-  Complex.exp ((↑((Real.sqrt (n:ℝ))⁻¹ * ⟪S x,u⟫) : ℂ)*Complex.I)
-
-/-- The single-observation rare-score discrepancy vanishes for any L² bulk score. -/
-theorem rare_score_char (h : EdgeLaw ν c α) (M : ℝ) (hM : 0 < M)
-    (u : ℝ) (S : ℝ → ℝ) (hs : Measurable S) (h2 : MemLp S 2 ν) :
-    let g := bulkChar u S
-    Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (M/scale c α n),
-      ‖g n x - ∫ y, g n y ∂ν‖ ∂ν) atTop (𝓝 0) := by
-  exact Endpoint.scoreChar_oscillation hs h2 (scaled_tail h M hM) u
 
 /-- Product limit for any rare-window threshold mark event whose
 marginal probability converges. A bounded mark is not required. -/

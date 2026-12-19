@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.Twopiece2HalfJoint
 public import Asymptotics.Families.Twopiece2PoissonWindows
-public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Threshold.JumpJoint
 
@@ -16,8 +16,7 @@ variable {ν : Measure ℝ} [IsProbabilityMeasure ν]
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-@[expose] noncomputable def scoreChar (u : E) (S : ℝ → E) (n : ℕ) (x : ℝ) : ℂ :=
-  Complex.exp ((↑((Real.sqrt (n : ℝ))⁻¹ * ⟪S x, u⟫) : ℂ) * Complex.I)
+export Threshold (scoreChar)
 
 /-- Rare windows of a positive continuous half density carry negligible
 root-n score characteristic mass, even for unbounded square-integrable scores. -/
@@ -26,58 +25,16 @@ theorem rare_score {c D : ℝ} (edge : Edge.EdgeLaw ν c 1) (hD : 0<D)
     Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (D/n),
       ‖scoreChar u S n x - ∫ y, scoreChar u S n y ∂ν‖ ∂ν)
       atTop (𝓝 0) := by
-  let a (n : ℕ) := D/(n:ℝ)
-  let g := scoreChar u S
-  let m (n : ℕ) := ∫ y,g n y ∂ν
-  have hmass : Tendsto (fun n : ℕ ↦ (n:ℝ)*ν.real (Iic (a n))) atTop (𝓝 (c*D)) := by
-    have h := Edge.scaled_tail edge (c*D) (mul_pos edge.coefficient_pos hD)
-    rw [Real.rpow_one] at h
-    apply h.congr'
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    have hn' : (n:ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-    have he : c*D/Edge.scale c 1 n=a n := by
-      simp [Edge.scale,a]
-      field_simp [edge.coefficient_pos.ne',hn']
-    rw [he]
-  have ha : Tendsto a atTop (𝓝 0) := by
-    simpa [a,div_eq_mul_inv] using
-      (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).const_mul D
-  have hrare : ∀ᵐ x ∂ν, ∀ᶠ n in atTop, a n<x := by
-    filter_upwards [edge.distance_pos] with x hx
-    exact ha.eventually (Iio_mem_nhds hx)
-  change Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (a n), ‖g n x-m n‖ ∂ν) atTop (𝓝 0)
-  have h1 := Threshold.scoreChar_rare_tendsto u hs hS hrare hmass
-  have hm := Threshold.scoreChar_mean_tendsto (ν:=ν) u hs
-  have h2 := (hm.sub (tendsto_const_nhds (x:=(1:ℂ)))).norm
-  rw [sub_self,norm_zero] at h2
-  have hlim := h1.add (hmass.mul h2)
-  change Tendsto (fun n : ℕ ↦ (n:ℝ)* (∫ x in Iic (a n), ‖g n x-1‖ ∂ν) + (n:ℝ)*ν.real (Iic (a n))*‖m n-1‖) atTop (𝓝 (0 + (c*D)*0)) at hlim
-  rw [mul_zero,add_zero] at hlim
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-    (fun n ↦ mul_nonneg (Nat.cast_nonneg _) (integral_nonneg fun _ ↦ norm_nonneg _))
-  intro n
-  have gi := Threshold.scoreChar_integrable (ν:=ν) u hs n
-  have hi : (∫ x in Iic (a n),‖g n x-m n‖ ∂ν) ≤
-      (∫ x in Iic (a n),‖g n x-1‖ ∂ν)+ν.real (Iic (a n))*‖m n-1‖ := by
-    calc
-      _ ≤ ∫ x in Iic (a n), (‖g n x-1‖+‖m n-1‖) ∂ν := by
-        apply integral_mono
-        · exact (gi.sub (integrable_const (m n))).norm.integrableOn
-        · exact ((gi.sub (integrable_const 1)).norm.add (integrable_const _)).integrableOn
-        · intro x
-          change ‖g n x-m n‖ ≤ ‖g n x-1‖+‖m n-1‖
-          rw [show g n x-m n=(g n x-1)-(m n-1) by ring]
-          exact norm_sub_le _ _
-      _ = _ := by
-        have hI : Integrable (fun x ↦ ‖g n x-1‖) (ν.restrict (Iic (a n))) :=
-          (gi.sub (integrable_const 1)).norm.integrableOn
-        rw [integral_add hI (integrable_const ‖m n-1‖),
-          integral_const,smul_eq_mul,measureReal_def,Measure.restrict_apply_univ]
-        rfl
-  calc
-    _ ≤ (n:ℝ)*((∫ x in Iic (a n),‖g n x-1‖ ∂ν)+ν.real (Iic (a n))*‖m n-1‖) :=
-      mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg _)
-    _ = _ := by dsimp only; ring
+  refine Endpoint.scoreChar_oscillation hs hS (k := c*D) ?_ u
+  have h := Edge.scaled_tail edge (c*D) (mul_pos edge.coefficient_pos hD)
+  rw [Real.rpow_one] at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  have hn' : (n:ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have he : c*D/Edge.scale c 1 n=D/n := by
+    simp [Edge.scale]
+    field_simp [edge.coefficient_pos.ne',hn']
+  rw [he]
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 

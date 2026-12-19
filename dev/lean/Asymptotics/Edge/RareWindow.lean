@@ -1,28 +1,109 @@
 module
 
-public import Asymptotics.Threshold.JumpJoint
-import all Asymptotics.Threshold.JumpJoint
-public import Asymptotics.Threshold.Extreme
+public import Asymptotics.Basic.Model
 public import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.Moments.Variance
 import Mathlib.Probability.Independence.Integration
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 set_option linter.style.header false
 
-/-! # Factorization of rare-window events and ordinary score products
+/-! # Rare-window events and ordinary score products
 
-A window event depends on all observations only through marks that vanish
-off a rare set. The exact finite-n bound `rare_window_mixed_bound` gives the
-product limit `rare_window_mixed_limit` for any bounded multiplicative test
-whose rare-set oscillation vanishes. For the characteristic factors of an
-L² score the oscillation is controlled by the expected number of rare hits
-(`scoreChar_oscillation`), giving `score_window_mixed`. -/
+`Threshold.scoreChar` is the characteristic factor of an ordinary
+root-n score. A window event depends on all observations only through
+marks that vanish off a rare set. The exact finite-n bound
+`rare_window_mixed_bound` gives the product limit `rare_window_mixed_limit`
+for any bounded multiplicative test whose rare-set oscillation vanishes. For
+the characteristic factors of an L² score the oscillation is controlled by
+the expected number of rare hits (`scoreChar_oscillation`), giving
+`score_window_mixed`. -/
 
 public section
 
-open Set Filter Topology MeasureTheory ProbabilityTheory
+open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace
 open scoped ENNReal NNReal BigOperators
+
+namespace Asymptotics.Threshold
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {ν : Measure ℝ}
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+@[expose] noncomputable def scoreChar (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) : ℂ :=
+  Complex.exp ((↑((Real.sqrt (n : ℝ))⁻¹ * ⟪s x, u⟫) : ℂ) * Complex.I)
+
+theorem scoreChar_measurable (u : E) {s : ℝ → E} (hs : Measurable s) (n : ℕ) :
+    Measurable (scoreChar u s n) := by unfold scoreChar; fun_prop
+
+theorem scoreChar_norm (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) :
+    ‖scoreChar u s n x‖ = 1 := by
+  simp [scoreChar, Complex.norm_exp]
+
+theorem scoreChar_bound (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) :
+    ‖scoreChar u s n x - 1‖ ≤ (Real.sqrt (n : ℝ))⁻¹ * ‖u‖ * ‖s x‖ := by
+  unfold scoreChar
+  rw [mul_comm _ Complex.I]
+  refine (Real.norm_exp_I_mul_ofReal_sub_one_le).trans ?_
+  rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
+  calc
+    _ ≤ (Real.sqrt (n : ℝ))⁻¹ * (‖s x‖ * ‖u‖) :=
+      mul_le_mul_of_nonneg_left (norm_inner_le_norm _ _) (by positivity)
+    _ = _ := by ring
+
+theorem scoreChar_prod (sample : IIDSample P ν) (u : E) (s : ℝ → E)
+    (n : ℕ) (ω : Ω) :
+    (∏ i : Fin n, scoreChar u s n (sample.obs i ω)) =
+      Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ) * Complex.I) := by
+  rw [normalizedScore_eq_fin, finNormalizedScore, real_inner_smul_left, sum_inner]
+  simp only [scoreChar, ← Complex.exp_sum, Finset.mul_sum, Complex.ofReal_sum,
+    Complex.ofReal_mul, Finset.sum_mul]
+
+theorem scoreChar_integrable [IsProbabilityMeasure ν] (u : E) {s : ℝ → E}
+    (hs : Measurable s) (n : ℕ) : Integrable (scoreChar u s n) ν :=
+  ⟨(scoreChar_measurable u hs n).aestronglyMeasurable,
+    HasFiniteIntegral.of_bounded (ae_of_all _ fun x ↦ (scoreChar_norm u s n x).le)⟩
+
+theorem scoreChar_unrestricted (sample : IIDSample P ν) (u : E) {s : ℝ → E}
+    (hs : Measurable s) (n : ℕ) :
+    (∫ x, scoreChar u s n x ∂ν)^n =
+      ∫ ω, Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ)*Complex.I) ∂P := by
+  simp_rw [← scoreChar_prod]
+  rw [(sample.independent.precomp Fin.val_injective).integral_fun_prod_comp
+    (fun i : Fin n ↦ (sample.law i).aemeasurable)
+    (fun _ ↦ (scoreChar_measurable u hs n).aestronglyMeasurable)]
+  have he (i : Fin n) : (∫ ω, scoreChar u s n (sample.obs i ω) ∂P) =
+      ∫ x, scoreChar u s n x ∂ν :=
+    (sample.law i).integral_comp (scoreChar_measurable u hs n).aestronglyMeasurable
+  simp_rw [he]
+  simp
+
+theorem sqrt_inv_tendsto : Tendsto (fun n : ℕ ↦ (Real.sqrt (n : ℝ))⁻¹) atTop (𝓝 0) := by
+  apply Tendsto.inv_tendsto_atTop
+  exact Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
+
+theorem scoreChar_mean_tendsto [IsProbabilityMeasure ν] (u : E) {s : ℝ → E}
+    (hs : Measurable s) : Tendsto (fun n ↦ ∫ x, scoreChar u s n x ∂ν) atTop (𝓝 1) := by
+  have h : Tendsto (fun n ↦ ∫ x, scoreChar u s n x ∂ν) atTop
+      (𝓝 (∫ _ : ℝ, (1 : ℂ) ∂ν)) := by
+    apply tendsto_integral_filter_of_norm_le_const
+    · exact Eventually.of_forall fun n ↦ (scoreChar_measurable u hs n).aestronglyMeasurable
+    · exact ⟨1, Eventually.of_forall fun n ↦ ae_of_all _ fun x ↦ (scoreChar_norm u s n x).le⟩
+    · apply ae_of_all
+      intro x
+      have h' := (sqrt_inv_tendsto.mul_const ⟪s x, u⟫)
+      rw [zero_mul] at h'
+      have hc := (Complex.continuous_ofReal.continuousAt.tendsto.comp h').mul_const Complex.I
+      have he := Complex.continuous_exp.continuousAt.tendsto.comp hc
+      simpa [scoreChar, Function.comp_def] using he
+  simpa using h
+
+end Asymptotics.Threshold
 
 namespace Asymptotics.Endpoint
 

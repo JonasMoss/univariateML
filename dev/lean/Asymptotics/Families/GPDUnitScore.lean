@@ -4,7 +4,6 @@ public import Asymptotics.Endpoint.UnitSpacing
 public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Endpoint.GPDJoint
-import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.PowerBeta
 
 set_option linter.style.header false

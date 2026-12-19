@@ -4,7 +4,6 @@ public import Asymptotics.Families.GPDHeldScaleEdge
 public import Asymptotics.Families.GPDHeldScaleCenteredJoint
 public import Asymptotics.Families.GPDHeldShapeJointSupport
 public import Asymptotics.Endpoint.GPDHeld
-import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.GPDHeld
 import all Asymptotics.Families.GPDHeldScaleEdge
 import all Asymptotics.Families.GPDHeldScaleProfile

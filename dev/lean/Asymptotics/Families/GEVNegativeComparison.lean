@@ -4,7 +4,7 @@ public import Asymptotics.Families.GEVNegativeExpansion
 public import Asymptotics.Families.GEVNegativeClearance
 public import Asymptotics.Families.FrechetMajorantComparison
 public import Asymptotics.Basic.Gaussian
-public import Asymptotics.Families.MovingSupportSlack
+public import Asymptotics.Local.MovingSupport
 
 set_option linter.style.header false
 
