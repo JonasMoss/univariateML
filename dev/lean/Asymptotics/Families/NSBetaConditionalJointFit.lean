@@ -25,8 +25,13 @@ noncomputable def clipped (p : V) (e : Fin k ↪ Fin 2) (n : ℕ) (T : ℝ×ℝ)
   criterion p n T (WithLp.toLp 2 ![max (p 0/2) (nuisance p e n v 0),
     max (p 1/2) (nuisance p e n v 1)])
 
-theorem clipped_continuous {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2) (n : ℕ) :
-    Continuous (fun x : (ℝ×ℝ)×F ↦ clipped p e n x.1 x.2) := by
+/-- The clipped conditional criterion, for any multiplier `c` of the
+partition (the residual count), is jointly continuous. -/
+theorem clipped_continuous_of {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2) (n : ℕ)
+    (c : ℝ) : Continuous (fun x : (ℝ×ℝ)×F ↦
+      let q : V := WithLp.toLp 2 ![max (p 0/2) (nuisance p e n x.2 0),
+        max (p 1/2) (nuisance p e n x.2 1)]
+      (q 0-p 0)*x.1.1+(q 1-p 1)*x.1.2-c*(partition q-partition p)) := by
   let T := (ℝ×ℝ)×F
   let A (x : T) := max (p 0/2) (nuisance p e n x.2 0)
   let B (x : T) := max (p 1/2) (nuisance p e n x.2 1)
@@ -45,10 +50,14 @@ theorem clipped_continuous {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 
     exact Beta.logPartition_eq (show (A x,B x)∈UnivariateML.Beta.domain from ⟨hposA x,hposB x⟩)
   have H := (((hA.sub (continuous_const (y:=p 0))).mul (continuous_fst.comp continuous_fst)).add
     ((hB.sub (continuous_const (y:=p 1))).mul (continuous_snd.comp continuous_fst))).sub
-    ((hpart.sub (continuous_const (y:=partition p))).const_mul ((n:ℝ)-1))
+    ((hpart.sub (continuous_const (y:=partition p))).const_mul c)
   convert H using 1
   funext x
-  simp [clipped,criterion,partition,A,B]
+  simp [partition,A,B]
+
+theorem clipped_continuous {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2) (n : ℕ) :
+    Continuous (fun x : (ℝ×ℝ)×F ↦ clipped p e n x.1 x.2) :=
+  clipped_continuous_of ha hb e n ((n:ℝ)-1)
 
 theorem positive_uniform {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2) (M : ℝ) :
     ∀ᶠ n : ℕ in atTop,∀ v : F,‖v‖≤M → ∀ i : Fin 2,p i/2≤nuisance p e n v i := by

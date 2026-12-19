@@ -27,29 +27,8 @@ noncomputable def clipped (p : V) (e : Fin k ↪ Fin 2) (n : ℕ) (T : ℝ×ℝ)
     max (p 1/2) (nuisance p e n v 1)])
 
 theorem clipped_continuous {p : V} (ha : 0<p 0) (hb : 0<p 1) (e : Fin k ↪ Fin 2) (n : ℕ) :
-    Continuous (fun x : (ℝ×ℝ)×F ↦ clipped p e n x.1 x.2) := by
-  let T := (ℝ×ℝ)×F
-  let A (x : T) := max (p 0/2) (nuisance p e n x.2 0)
-  let B (x : T) := max (p 1/2) (nuisance p e n x.2 1)
-  have hq : Continuous (fun x : T ↦ nuisance p e n x.2) := by unfold NSBetaCriticalJoint.nuisance; fun_prop
-  have hA : Continuous A := continuous_const.max ((PiLp.continuous_apply 2 _ 0).comp hq)
-  have hB : Continuous B := continuous_const.max ((PiLp.continuous_apply 2 _ 1).comp hq)
-  have hposA (x : T) : 0<A x := (half_pos ha).trans_le (le_max_left _ _)
-  have hposB (x : T) : 0<B x := (half_pos hb).trans_le (le_max_left _ _)
-  have hG : ContinuousOn (log ∘ Gamma) (Ioi (0:ℝ)) :=
-    fun _ hx ↦ (Beta.analyticAt_logGamma hx).continuousAt.continuousWithinAt
-  have hpart : Continuous (fun x : T ↦ Beta.logPartition (A x,B x)) := by
-    have H := ((hG.comp_continuous hA hposA).add (hG.comp_continuous hB hposB)).sub
-      (hG.comp_continuous (hA.add hB) (fun x ↦ add_pos (hposA x) (hposB x)))
-    convert H using 1
-    funext x
-    exact Beta.logPartition_eq (show (A x,B x)∈UnivariateML.Beta.domain from ⟨hposA x,hposB x⟩)
-  have H := (((hA.sub (continuous_const (y:=p 0))).mul (continuous_fst.comp continuous_fst)).add
-    ((hB.sub (continuous_const (y:=p 1))).mul (continuous_snd.comp continuous_fst))).sub
-    ((hpart.sub (continuous_const (y:=partition p))).const_mul ((n:ℝ)-2))
-  convert H using 1
-  funext x
-  simp [clipped,criterion,partition,A,B]
+    Continuous (fun x : (ℝ×ℝ)×F ↦ clipped p e n x.1 x.2) :=
+  NSBetaConditionalJointFit.clipped_continuous_of ha hb e n ((n:ℝ)-2)
 
 /-- Measurable actual conditional local maximum in every held/free
 shape slice, with the same inverse information as at fixed endpoints. -/
