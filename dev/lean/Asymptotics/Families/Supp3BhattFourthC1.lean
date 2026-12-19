@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.Supp3BhattVarianceChart
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 import all Asymptotics.Families.Supp3BhattVarianceChart
-public import Asymptotics.Families.HalfspaceClamp
+public import Asymptotics.Chaining.HalfspaceClamp
 
 set_option linter.style.header false
 @[expose] public section

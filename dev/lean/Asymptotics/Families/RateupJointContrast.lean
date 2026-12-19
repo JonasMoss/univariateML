@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupCompactCusp
-import all Asymptotics.Families.CuspNormalizedContrast
+import all Asymptotics.Cusp.NormalizedContrast
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false

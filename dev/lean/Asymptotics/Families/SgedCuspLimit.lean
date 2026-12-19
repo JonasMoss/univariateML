@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SgedCuspScore
-public import Asymptotics.Families.NormalizedShellMean
+public import Asymptotics.Chaining.NormalizedShellMean
 import all Asymptotics.Families.StudentNear
 
 set_option linter.style.header false

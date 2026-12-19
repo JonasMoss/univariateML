@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspChaining
+public import Asymptotics.Chaining.CuspChaining
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 public import Mathlib.Probability.Process.FiniteDimensionalLaws

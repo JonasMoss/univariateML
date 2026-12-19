@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.DiscreteWeibull
-public import Asymptotics.Families.ConcaveConfine
+public import Asymptotics.Confine.Concave
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics

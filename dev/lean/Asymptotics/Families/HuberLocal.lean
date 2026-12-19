@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.HuberClosure
-public import Asymptotics.Families.C1RemainderCommon
+public import Asymptotics.Local.C1Remainder
 import all UnivariateML.Family.LocScaleHuber
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.ParametricIntegral

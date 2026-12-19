@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.NonsmoothShell
+public import Asymptotics.Chaining.NonsmoothShell
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 set_option linter.style.header false
 @[expose] public section

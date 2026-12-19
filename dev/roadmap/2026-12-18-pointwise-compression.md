@@ -6,8 +6,9 @@
 [Global map](../research/asymptotics-coverage/README.md) · [Common pointwise proofs](../research/asymptotics-coverage/pointwise-tools.md) ·
 [Lean routes](../lean/Asymptotics/README.md)
 
-**Status.** Four cleanup waves merged on 18 and 19 December 2026 (see
-[Progress](#progress)). The rest of the plan is open.
+**Status.** Four cleanup waves and a first layering move merged on 18
+and 19 December 2026 (see [Progress](#progress)). The rest of the plan
+is open.
 Line counts marked *estimate* come from read-only sweeps of the tree
 and are rough. Items marked *checked* were confirmed directly with
 `diff`, `grep` or the import graph.
@@ -296,8 +297,20 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `Twopiece2MovingUniformLimit` (different deterministic cores), the
   convex-Gaussian route (sphere localization), and the score route of
   `Local/OneBound` (no near-minimality bound).
-* Steps 1 and 5 are not started: moving generic files out of `Families/`
-  and the `EndpointNuisanceModel`.
+* Step 1 is partly done. On 19 December 2026, 39 generic files (about
+  6k lines) moved out of `Families/` with no change to their content:
+  chaining tools to `Chaining/`, the cusp experiment and rate tools to a
+  new `Cusp/` (prefix dropped), `C1Held` and `RelativeScoreHeld` to
+  `Held/C1` and `Held/RelativeScore`, `RelativeScoreLLN`,
+  `C1RemainderCommon` and `LocalRootCommon` to `Local/`, and single files
+  to `Lattice/`, `Face/` (`NIGIGAway` is now `Face/SignMargin`,
+  `FacePeeling` is `Face/Peeling`) and `Confine/Concave`. Namespaces are
+  unchanged. Still in `Families/`: `FaceHessianCommon` (it imports
+  `GammaFaceGrowth`), `LocalRootExtended` and `LocalRootDensityRatio`
+  (they import `FrechetMajorantComparison`), and `PairClosureInstances`
+  (it imports the family atom files). Each needs its family dependency
+  split off first. The Poisson limit objects are not moved yet.
+* Step 5 (the `EndpointNuisanceModel`) is not started.
 
 ## Trigger to revisit
 

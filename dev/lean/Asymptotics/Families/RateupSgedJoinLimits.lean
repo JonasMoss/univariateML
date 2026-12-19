@@ -13,8 +13,8 @@ import all Asymptotics.Families.RateupSgedLinearization
 import all Asymptotics.Families.CuspCriticalMle
 import all Asymptotics.Families.CuspCriticalLAN
 import all Asymptotics.Families.CuspFamilyExperiment
-import all Asymptotics.Families.CuspCriticalRateTools
-public import Asymptotics.Families.CuspRateTransfer
+import all Asymptotics.Cusp.CriticalRateTools
+public import Asymptotics.Cusp.RateTransfer
 
 set_option linter.style.header false
 public section

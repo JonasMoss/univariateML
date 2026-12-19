@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.SgedSubunitConsistency
 public import Asymptotics.Families.SgedReportedChart
-import all Asymptotics.Families.ScalarPathLimit
+import all Asymptotics.Chaining.ScalarPathLimit
 import all Asymptotics.Families.SgedSubunitPath
 
 set_option linter.style.header false

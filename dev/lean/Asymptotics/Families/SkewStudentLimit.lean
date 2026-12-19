@@ -4,7 +4,7 @@ public import Asymptotics.Families.SkewStudentMoments
 public import Asymptotics.Local.Near
 import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
-import Asymptotics.Families.C1Held
+import Asymptotics.Held.C1
 
 set_option linter.style.header false
 

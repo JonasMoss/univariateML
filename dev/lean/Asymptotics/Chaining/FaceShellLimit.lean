@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Chaining.Shell
-public import Asymptotics.Families.FacePeeling
-public import Asymptotics.Families.ResidualEnvelope
+public import Asymptotics.Face.Peeling
+public import Asymptotics.Chaining.ResidualEnvelope
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix

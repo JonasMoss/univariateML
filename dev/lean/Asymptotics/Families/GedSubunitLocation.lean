@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GedSubunitMoments
-public import Asymptotics.Families.L2PathShell
+public import Asymptotics.Chaining.L2PathShell
 
 set_option linter.style.header false
 

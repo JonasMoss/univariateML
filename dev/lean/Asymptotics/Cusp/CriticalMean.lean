@@ -1,8 +1,8 @@
 module
 
-public import Asymptotics.Families.L2NormalizedMean
-public import Asymptotics.Families.CuspCriticalRateTools
-import all Asymptotics.Families.CuspCriticalRateTools
+public import Asymptotics.Chaining.L2NormalizedMean
+public import Asymptotics.Cusp.CriticalRateTools
+import all Asymptotics.Cusp.CriticalRateTools
 
 set_option linter.style.header false
 public section

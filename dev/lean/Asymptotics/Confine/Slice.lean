@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Confine.Restriction
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 import all Asymptotics.Local.Near
 
 set_option linter.style.header false

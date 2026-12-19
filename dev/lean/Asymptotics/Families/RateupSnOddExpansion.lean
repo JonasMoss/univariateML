@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.RateupSnHeldMagnitude
 public import Asymptotics.Uniform.Mapping
 import all Asymptotics.Singular.SkewNormalMoments
-import Asymptotics.Families.EmpiricalLinear
+import Asymptotics.Chaining.EmpiricalLinear
 import all Asymptotics.Singular.SkewNormalTaylor
 import all Asymptotics.Singular.SkewNormalRegularity
 import Mathlib.Analysis.Calculus.Taylor

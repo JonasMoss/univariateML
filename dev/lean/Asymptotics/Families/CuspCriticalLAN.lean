@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspDeterministicUniform
+public import Asymptotics.Cusp.DeterministicUniform
 public import Asymptotics.Families.CuspFamilyExperiment
 
 set_option linter.style.header false

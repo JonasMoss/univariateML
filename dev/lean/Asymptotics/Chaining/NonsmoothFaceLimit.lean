@@ -1,7 +1,7 @@
 module
-public import Asymptotics.Families.HalfspaceClamp
-public import Asymptotics.Families.NormalizedFaceMean
-public import Asymptotics.Families.C1Held
+public import Asymptotics.Chaining.HalfspaceClamp
+public import Asymptotics.Chaining.NormalizedFaceMean
+public import Asymptotics.Held.C1
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix

@@ -3,8 +3,8 @@ module
 public import Asymptotics.Families.RateupFunctionalLimit
 public import Asymptotics.Families.RateupFiniteVector
 import all Asymptotics.Families.RateupGaussianProcess
-public import Asymptotics.Families.CuspDeterministicUniform
-import all Asymptotics.Families.CuspChaining
+public import Asymptotics.Cusp.DeterministicUniform
+import all Asymptotics.Chaining.CuspChaining
 import all Asymptotics.Families.CuspFamilyExperiment
 import all Asymptotics.Families.CuspSubcriticalFDD
 

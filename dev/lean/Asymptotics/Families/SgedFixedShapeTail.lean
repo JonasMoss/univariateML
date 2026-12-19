@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.SgedFixedShapeMean
-public import Asymptotics.Families.EmpiricalLinear
+public import Asymptotics.Chaining.EmpiricalLinear
 public import Asymptotics.Chaining.Shell
 public import Asymptotics.Families.GedCuspLocationLimit
 import all Asymptotics.Chaining.Shell

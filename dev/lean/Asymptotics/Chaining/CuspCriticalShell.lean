@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspCriticalRateTools
+public import Asymptotics.Cusp.CriticalRateTools
 
 set_option linter.style.header false
 public section

@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.HalfspaceClamp
+public import Asymptotics.Chaining.HalfspaceClamp
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology RealInnerProductSpace

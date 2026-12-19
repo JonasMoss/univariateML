@@ -3,8 +3,8 @@ module
 public import Asymptotics.Families.CuspCriticalLAN
 import all Asymptotics.Families.CuspCriticalLAN
 import all Asymptotics.Families.CuspFamilyExperiment
-import all Asymptotics.Families.CuspCriticalRateTools
-public import Asymptotics.Families.CuspRateTransfer
+import all Asymptotics.Cusp.CriticalRateTools
+public import Asymptotics.Cusp.RateTransfer
 public import Asymptotics.Families.CuspCriticalFamilies
 
 set_option linter.style.header false

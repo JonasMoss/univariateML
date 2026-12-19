@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Families.RelativeScoreLLN
-public import Asymptotics.Families.C1Held
+public import Asymptotics.Local.RelativeScoreLLN
+public import Asymptotics.Held.C1
 
 set_option linter.style.header false
 

@@ -5,7 +5,7 @@ import all Asymptotics.Families.RateupSnOddExpansion
 import all Asymptotics.Families.RateupSnHeldMagnitude
 import all Asymptotics.Families.SkewNormalHeldScaleRate
 public import Asymptotics.Families.RateupMixedCLT
-public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Cusp.RateTransfer
 import all Asymptotics.Singular.SkewNormalMoments
 import all Asymptotics.Singular.SkewNormalLimit
 import all Asymptotics.Singular.SkewNormalTaylor

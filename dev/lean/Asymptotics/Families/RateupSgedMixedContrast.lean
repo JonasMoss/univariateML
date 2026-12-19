@@ -6,7 +6,7 @@ import all Asymptotics.Families.RateupSgedSideMean
 import all Asymptotics.Families.SgedFixedNormalizer
 import all Asymptotics.Families.SgedFixedShapeJoint
 import all Asymptotics.Families.SgedFixedShapeMean
-import all Asymptotics.Families.EmpiricalLinear
+import all Asymptotics.Chaining.EmpiricalLinear
 
 set_option linter.style.header false
 public section

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.HuberLimit
-public import Asymptotics.Families.C1Held
+public import Asymptotics.Held.C1
 import all Asymptotics.Local.Near
 
 set_option linter.style.header false

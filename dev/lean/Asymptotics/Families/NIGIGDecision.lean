@@ -4,7 +4,7 @@ public import Asymptotics.Families.NIGIGReject
 public import Asymptotics.Families.NIGIGUniform
 public import Asymptotics.Families.NIGIGAttain
 public import Asymptotics.Families.NIGIGSelector
-public import Asymptotics.Families.NIGIGAway
+public import Asymptotics.Face.SignMargin
 import all Asymptotics.Families.NIGIGComparison
 import Mathlib.Tactic
 

@@ -1,19 +1,15 @@
 module
-
-public import Asymptotics.Families.L2PathShell
+public import Asymptotics.Chaining.ScalarShellTail
+public import Asymptotics.Chaining.L2PathShell
 public import Asymptotics.Held.Coordinates
-
+import all Asymptotics.Chaining.L2PathShell
+import all Asymptotics.Chaining.ScalarShellTail
 set_option linter.style.header false
-public section
-
+@[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory Matrix RealInnerProductSpace Real
 open scoped ENNReal NNReal Matrix
-
 namespace Asymptotics.Chaining
-
 local notation "U" => EuclideanSpace ℝ (Fin 1)
-local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1)
-
 private theorem norm_coord (u : U) : ‖u‖=|u 0| := by
   apply (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp
   rw [EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_one,sq_abs]
@@ -24,28 +20,26 @@ private theorem scalar_inner (a : ℝ) (u : U) : ⟪Held.scalar a,u⟫=a*u 0 := 
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X} [IsProbabilityMeasure ν]
 
-/-- Scalar location paths: the a.e. score need only be L2-continuous at the
-truth, the contrast is a path integral, and its expectation has the
-quadratic expansion. This version constructs the vanishing shell modulus
-from L2 continuity instead of assuming a modulus. -/
-theorem scalar_path_mle_limit (ℓ S : X → ℝ → ℝ) (c I : ℝ) (hI : 0<I)
+/-- Scalar increments with locally L2-continuous derivative yield a
+vanishing uniform empirical shell tail, without a likelihood or a score
+centering premise. -/
+theorem scalar_path_tail (ℓ S : X → ℝ → ℝ) (c : ℝ)
     (hℓ : ∀ t, Measurable (fun x ↦ ℓ x t))
     (hcont : ∀ x, Continuous (ℓ x))
     (hS : Measurable (fun z : X × ℝ ↦ S z.1 z.2))
     (hLp : ∀ t, MemLp (fun x ↦ S x t) 2 ν)
-    (hMean : (∫ x,S x c ∂ν)=0)
-    (hVar : Var[fun x ↦ S x c;ν]=I)
     (hL2 : Tendsto (fun t ↦ ∫ x,(S x t-S x c)^2 ∂ν) (𝓝 c) (𝓝 0))
     (hpath : ∀ x s t, t≠s →
       (∫ u,S x (s+u*(t-s))-S x c ∂unitPath) =
         (ℓ x t-ℓ x s)/(t-s)-S x c)
-    (hInt : ∀ h, Integrable (fun x ↦ ℓ x (c+h)-ℓ x c) ν)
-    (hquad : Tendsto (fun h : ℝ ↦ (∫ x,ℓ x (c+h)-ℓ x c ∂ν)/h^2)
-      (𝓝[≠] 0) (𝓝 (-I/2)))
-    (sample : IIDSample P ν) (m : EstimatorSequence Ω U)
-    (hc : Consistent P m.estimate (Held.scalar c))
-    (hm : MaximizesInProbability sample (fun x u ↦ ℓ x (u 0)) univ m) :
-    Consistent P m.estimate (Held.scalar c) ∧ Efficient P m.estimate (Held.scalar c) (!![I]) := by
+    (sample : IIDSample P ν) :
+    ∃ ρ>0, ∃ L : ℝ → ℝ≥0, (∃ M : ℝ≥0, ∀ r, 0<r → r≤ρ → L r≤M) ∧
+      Tendsto L (𝓝[>] 0) (𝓝 0) ∧
+      ∃ C : ℝ≥0∞, C<∞ ∧ ∀ r, 0<r → r≤ρ → ∀ n (a : ℝ), 0<a →
+        P {w | ¬ ∀ u : Metric.closedBall (0:U) 1,
+          |empiricalProcess sample (shellClass (fun x u ↦ ℓ x (u 0))
+            (fun x ↦ Held.scalar (S x c)) (Held.scalar c) r) n u w|<a}
+          ≤ C*(L r : ℝ≥0∞)^2/ENNReal.ofReal a^2 := by
   let E (t : ℝ) := ∫ x,(S x t-S x c)^2 ∂ν
   obtain ⟨ρ0,hρ0,hρ0b⟩ := Metric.mem_nhds_iff.mp (hL2.eventually (Iio_mem_nhds zero_lt_one))
   let ρ := ρ0/2
@@ -100,28 +94,6 @@ theorem scalar_path_mle_limit (ℓ S : X → ℝ → ℝ) (c I : ℝ) (hI : 0<I)
   let θ : InteriorPoint U := ⟨univ,isOpen_univ,Held.scalar c,mem_univ _⟩
   let ℓ' (x : X) (u : U) := ℓ x (u 0)
   let S' (x : X) (u : U) := Held.scalar (S x (u 0))
-  let J : Matrix (Fin 1) (Fin 1) ℝ := !![I]
-  have hproj (h : U) : ⟪op J h,h⟫=I*(h 0)^2 := by
-    rw [real_inner_comm,Matrix.inner_toEuclideanCLM]
-    simp [J,Matrix.mulVec,dotProduct];ring
-  have hsm (t : ℝ) : Measurable (fun x ↦ S x t) := hS.comp (measurable_id.prodMk measurable_const)
-  have hsmom : ScoreMoments ν (fun x ↦ S' x θ.truth) J := by
-    have hJ : J.PosDef := by
-      have he : J=Matrix.diagonal (fun _ : Fin 1 ↦ I) := by ext i j;fin_cases i;fin_cases j;rfl
-      rw [he,Matrix.posDef_diagonal_iff];exact fun _ ↦ hI
-    refine ⟨hJ,Held.measurable_scalar.comp (hsm c),?_,?_,?_⟩
-    · intro u
-      simp_rw [S',scalar_inner]
-      exact (hLp c).mul_const _
-    · intro u
-      simp_rw [S',scalar_inner]
-      change (∫ x,S x c*u 0 ∂ν)=0
-      rw [integral_mul_const,hMean,zero_mul]
-    · intro u
-      simp_rw [S',scalar_inner]
-      rw [variance_mul_const]
-      change Var[fun x ↦ S x c;ν]*(u 0)^2=_
-      rw [hVar,hproj]
   have hℓm (q : U) : Measurable (fun x ↦ ℓ' x q) := hℓ _
   have hcont' (x : X) : ContinuousOn (ℓ' x) (Metric.closedBall θ.truth ρ) :=
     ((hcont x).comp (PiLp.continuous_apply 2 _ 0)).continuousOn
@@ -156,40 +128,14 @@ theorem scalar_path_mle_limit (ℓ S : X → ℝ → ℝ) (c I : ℝ) (hI : 0<I)
     rw [hpath x (q' 0) (q 0) (sub_ne_zero.mp hd)]
     change ℓ x (q 0)-ℓ x (q' 0)-S x c*d=((ℓ x (q 0)-ℓ x (q' 0))/d-S x c)*d
     field_simp
-  have hmean' : ∀ ε>0, ∃ δ>0, ∀ h : U, ‖h‖≤ρ → ‖h‖<δ →
-      |(∫ x,shellResidual ℓ' (fun x ↦ S' x θ.truth) θ.truth h x ∂ν)+⟪op J h,h⟫/2|≤ε*‖h‖^2 := by
-    intro ε hε
-    obtain ⟨δ,hδ,hsmall⟩ := Metric.mem_nhdsWithin_iff.mp (hquad.eventually (Metric.ball_mem_nhds _ hε))
-    refine ⟨δ,hδ,fun h _ hh ↦ ?_⟩
-    by_cases he : h 0=0
-    · have hz : h=0 := by rw [← Held.scalar_coord h,he];rfl
-      simp [hz,shellResidual]
-    have h' := hsmall (show h 0∈Metric.ball 0 δ ∩ {0}ᶜ from
-      ⟨by simpa [Metric.mem_ball,Real.dist_eq,norm_coord] using hh,by simpa using he⟩)
-    change dist ((∫ x,ℓ x (c+h 0)-ℓ x c ∂ν)/(h 0)^2) (-I/2)<ε at h'
-    rw [Real.dist_eq] at h'
-    have hR : (∫ x,shellResidual ℓ' (fun x ↦ S' x θ.truth) θ.truth h x ∂ν) =
-        ∫ x,ℓ x (c+h 0)-ℓ x c ∂ν := by
-      unfold shellResidual ℓ' S'
-      simp_rw [PiLp.add_apply,scalar_inner]
-      change (∫ x,ℓ x (c+h 0)-ℓ x c-S x c*h 0 ∂ν)=_
-      rw [integral_sub (hInt _) ((hLp c).integrable (by norm_num) |>.mul_const _),
-        integral_mul_const,hMean,zero_mul,sub_zero]
-    rw [hR,hproj,norm_coord,sq_abs]
-    have hs : 0<(h 0)^2 := sq_pos_of_ne_zero he
-    have hEq : (∫ x,ℓ x (c+h 0)-ℓ x c ∂ν)/(h 0)^2 - -I/2 =
-        ((∫ x,ℓ x (c+h 0)-ℓ x c ∂ν)+I*(h 0)^2/2)/(h 0)^2 := by field_simp;ring
-    rw [hEq,abs_div,abs_of_pos hs] at h'
-    exact (div_lt_iff₀ hs).mp h' |>.le
-  have hnear : NearLocal.NearMaximizes sample ℓ' θ.domain m := by
-    intro ε hε
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono (by
-        intro w hbad hgood
-        apply hbad
-        exact ⟨hgood.1,fun q hq ↦ (hgood.2 hq).trans (le_add_of_nonneg_right hε.le)⟩))
-  exact (nonsmooth_mle_limit_of_L2_path θ ℓ' S' J hsmom hρ (subset_univ _)
-    hℓm hcont' hS' hS_Lp L hLB hVan hL2' hpath' hmean' (by decide) (by decide) sample m hc hnear).2
+  have H := shell_fields_of_path_score_two (ν := ν) (θ := θ.truth) hρ ℓ' S'
+    hℓm hcont' hS' hS_Lp L hL2' hpath'
+  refine ⟨ρ,hρ,L,hLB,hVan,?_⟩
+  have h := scalar_shell_tail sample (shellClass ℓ' (fun x ↦ S' x θ.truth) θ.truth)
+    L ρ (by intro r x; simp [shellClass,shellResidual,scalarShellZero])
+    (fun r hr hrρ ↦ (H r hr hrρ).1) (fun r hr hrρ ↦ (H r hr hrρ).2.1)
+    (fun r hr hrρ ↦ (H r hr hrρ).2.2.1) (fun r hr hrρ ↦ (H r hr hrρ).2.2.2)
+  exact h
 
 end Asymptotics.Chaining
 end

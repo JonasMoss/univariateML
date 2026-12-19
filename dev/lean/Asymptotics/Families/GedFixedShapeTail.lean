@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.GedFixedShapeMean
 public import Asymptotics.Families.GedCuspScalarTail
-public import Asymptotics.Families.EmpiricalLinear
+public import Asymptotics.Chaining.EmpiricalLinear
 public import Asymptotics.Chaining.Shell
 import all Asymptotics.Families.GedCuspLocationLimit
 import all Asymptotics.Families.GedCuspL2

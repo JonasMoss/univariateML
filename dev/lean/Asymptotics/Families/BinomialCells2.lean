@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.BinomialAllFreeCells
-public import Asymptotics.Families.BinomialPoissonAtoms
+public import Asymptotics.Lattice.BinomialPoissonAtoms
 
 public import Asymptotics.ExpFamily.Families.Binom
 import all Asymptotics.Lattice.ExactInterval

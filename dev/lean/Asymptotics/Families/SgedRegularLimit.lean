@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import Asymptotics.Families.SgedLocalMoments
 public import Asymptotics.Held.ProjectionCLT
 

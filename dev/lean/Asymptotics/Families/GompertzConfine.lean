@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.Gompertz
-public import Asymptotics.Families.ConcaveConfine
+public import Asymptotics.Confine.Concave
 
 set_option linter.style.header false
 

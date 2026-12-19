@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.TwoPieceStudentExpectation
 public import Asymptotics.Families.TwoPieceStudentConfine
 import all Asymptotics.Local.Near
-public import Asymptotics.Families.RelativeScoreHeld
+public import Asymptotics.Held.RelativeScore
 
 set_option linter.style.header false
 

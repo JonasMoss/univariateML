@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Chaining.Shell
-public import Asymptotics.Families.EmpiricalLinear
-public import Asymptotics.Families.C1Held
+public import Asymptotics.Chaining.EmpiricalLinear
+public import Asymptotics.Held.C1
 import all Asymptotics.Chaining.Shell
 set_option linter.style.header false
 @[expose] public section

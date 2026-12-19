@@ -4,7 +4,7 @@ public import Asymptotics.Families.CuspCriticalMle
 public import Asymptotics.Families.SgedFixedSkewCuspReported
 import all Asymptotics.Families.SgedFixedSkewCuspReported
 import all Asymptotics.Families.CuspFamilyExperiment
-import all Asymptotics.Families.CuspCriticalRateTools
+import all Asymptotics.Cusp.CriticalRateTools
 
 set_option linter.style.header false
 public section

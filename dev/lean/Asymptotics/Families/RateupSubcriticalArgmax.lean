@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.RateupWindowArgmax
 public import Asymptotics.Families.RateupCompactCusp
 public import Asymptotics.Families.RateupArgmaxUnique
-public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Cusp.RateTransfer
 public import Asymptotics.Families.GedSubcriticalRate
 public import Asymptotics.Families.SgedSubcriticalRate
 public import Asymptotics.Families.SgedFixedSkewCuspProfile

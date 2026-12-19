@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.L2PathContinuity
+public import Asymptotics.Chaining.L2PathContinuity
 public import Asymptotics.Singular.SkewNormalExpectation
 import Mathlib.Analysis.MeanInequalitiesPow
 

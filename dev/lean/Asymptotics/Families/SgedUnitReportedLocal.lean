@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.SgedUnitReportedChart
-public import Asymptotics.Families.HalfspaceScoreBound
+public import Asymptotics.Chaining.HalfspaceScoreBound
 public import Asymptotics.Families.SgedCuspLimit
 import all Asymptotics.Families.SgedReportedChart
 set_option linter.style.header false

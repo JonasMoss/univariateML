@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.BinomialAllFreeCells
-public import Asymptotics.Families.BinomialPoissonAtoms
+public import Asymptotics.Lattice.BinomialPoissonAtoms
 public import Asymptotics.Families.GrowingSizeCone
 import all Asymptotics.Face.NBinomUnconditional
 import all UnivariateML.Family.BinomialSize

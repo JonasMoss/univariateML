@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.NIGIGHeldComparison
 public import Asymptotics.Families.NIGIGHeldReject
 public import Asymptotics.Families.NIGIGHeldAttain
-public import Asymptotics.Families.NIGIGAway
+public import Asymptotics.Face.SignMargin
 import Mathlib.Tactic
 
 set_option linter.style.header false

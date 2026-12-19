@@ -1,9 +1,9 @@
 module
 
-public import Asymptotics.Families.CuspChaining
-public import Asymptotics.Families.CuspNormalizedContrast
-public import Asymptotics.Families.CuspUniformProcess
-public import Asymptotics.Families.CuspQuadraticArgmax
+public import Asymptotics.Chaining.CuspChaining
+public import Asymptotics.Cusp.NormalizedContrast
+public import Asymptotics.Chaining.CuspUniformProcess
+public import Asymptotics.Cusp.QuadraticArgmax
 
 set_option linter.style.header false
 public section

@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspCriticalMean
+public import Asymptotics.Cusp.CriticalMean
 
 set_option linter.style.header false
 public section

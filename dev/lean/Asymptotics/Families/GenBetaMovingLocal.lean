@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaMovingLaw
-public import Asymptotics.Families.RelativeScoreHeld
+public import Asymptotics.Held.RelativeScore
 
 set_option linter.style.header false
 

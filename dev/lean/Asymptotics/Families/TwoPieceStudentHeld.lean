@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.TwoPieceStudentLimit
-public import Asymptotics.Families.RelativeScoreHeld
+public import Asymptotics.Held.RelativeScore
 import all Asymptotics.Local.Near
 
 set_option linter.style.header false

@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.TwoPieceStudentNormalLocal
 public import Asymptotics.Families.TwoPieceStudentNormalInformation
 public import Asymptotics.Families.TwoPieceStudentLocal
-public import Asymptotics.Families.RelativeScoreLLN
+public import Asymptotics.Local.RelativeScoreLLN
 import all Asymptotics.Face.StudentTUnconditional
 import Mathlib.Tactic.FinCases
 

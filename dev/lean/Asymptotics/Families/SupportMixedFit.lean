@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.SupportMixed
 public import Asymptotics.Basic.Argmax
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import PaperLib.Probability.FunctionalLimit.ContinuousMapping
 
 set_option linter.style.header false

@@ -16,7 +16,7 @@ Three complementary routes are checked.
 
 The scalar L² theorem is not claimed to prove an arbitrary multidimensional DQM-to-MLE theorem. The joint fixed-shape family structure is the additional ingredient. GedSubunitMoments.no_cusp_lipschitz proves the failure of a finite pointwise Lipschitz envelope for subunit shape; sixth score moments also diverge at ν≤5/6. Those invalid assumptions are not used for subunit shapes. The boundary route instead uses feasible fitted shapes at least one.
 
-`Families/ScalarPathLimit.lean`
+`Chaining/ScalarPathLimit.lean`
 
 ```lean
 theorem scalar_path_mle_limit (ℓ S : X → ℝ → ℝ) (c I : ℝ) (hI : 0<I)
@@ -39,7 +39,7 @@ theorem scalar_path_mle_limit (ℓ S : X → ℝ → ℝ) (c I : ℝ) (hI : 0<I)
     Consistent P m.estimate (Held.scalar c) ∧ Efficient P m.estimate (Held.scalar c) (!![I])
 ```
 
-`Families/NonsmoothFaceLimit.lean`
+`Chaining/NonsmoothFaceLimit.lean`
 
 ```lean
 theorem nonsmooth_face_mle_limit

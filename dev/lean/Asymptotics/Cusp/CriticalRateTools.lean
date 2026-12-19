@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspChaining
+public import Asymptotics.Chaining.CuspChaining
 public import Asymptotics.Basic.Limit
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Topology.Order.IntermediateValue

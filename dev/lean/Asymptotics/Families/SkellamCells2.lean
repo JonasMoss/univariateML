@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.SkellamLeakage
 import all Asymptotics.Families.SkellamLeakage
 public import Asymptotics.Basic.Empirical
-public import Asymptotics.Families.BinomialPoissonAtoms
+public import Asymptotics.Lattice.BinomialPoissonAtoms
 public import UnivariateML.Family.HeldSweepSkellam
 import all UnivariateML.Family.HeldSweepSkellam
 import Mathlib.Analysis.Calculus.Deriv.Slope

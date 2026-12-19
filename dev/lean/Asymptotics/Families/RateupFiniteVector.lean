@@ -2,8 +2,8 @@ module
 
 public import Asymptotics.Families.RateupGaussianProcess
 public import Asymptotics.Families.RateupDegenerateProjection
-import all Asymptotics.Families.CuspFiniteDimensional
-import all Asymptotics.Families.CuspNormalizedContrast
+import all Asymptotics.Cusp.FiniteDimensional
+import all Asymptotics.Cusp.NormalizedContrast
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 set_option linter.style.header false

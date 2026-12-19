@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.SgedFixedShapeJoint
-public import Asymptotics.Families.TailShellPullback
+public import Asymptotics.Chaining.TailShellPullback
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix Real Asymptotics.Chaining

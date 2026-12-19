@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.LeftGB2DoubleParetoDrift
-public import Asymptotics.Families.CuspLocalExperiment
+public import Asymptotics.Cusp.LocalExperiment
 set_option linter.style.header false
 @[expose] public section
 open Real Set Filter Topology MeasureTheory ProbabilityTheory

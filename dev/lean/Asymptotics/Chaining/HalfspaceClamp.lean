@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.FaceShellLimit
+public import Asymptotics.Chaining.FaceShellLimit
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 set_option linter.style.header false
 @[expose] public section

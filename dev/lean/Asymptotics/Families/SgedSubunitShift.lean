@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SgedSubunitMoments
-public import Asymptotics.Families.L2PathContinuity
+public import Asymptotics.Chaining.L2PathContinuity
 import Mathlib.Analysis.MeanInequalitiesPow
 
 set_option linter.style.header false

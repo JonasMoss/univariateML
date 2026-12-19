@@ -1,10 +1,10 @@
 module
 
-public import Asymptotics.Families.CuspCriticalShell
-public import Asymptotics.Families.CuspLikelihoodGain
-public import Asymptotics.Families.CuspCriticalMean
+public import Asymptotics.Chaining.CuspCriticalShell
+public import Asymptotics.Cusp.LikelihoodGain
+public import Asymptotics.Cusp.CriticalMean
 public import Asymptotics.Families.CuspCriticalWindow
-import all Asymptotics.Families.CuspCriticalRateTools
+import all Asymptotics.Cusp.CriticalRateTools
 public import Asymptotics.Families.GedFixedCuspProfile
 public import Asymptotics.Families.CuspReportedCoordinates
 

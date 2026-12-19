@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.LeftHuberLaplaceMoments
-public import Asymptotics.Families.CuspLocalExperiment
+public import Asymptotics.Cusp.LocalExperiment
 import all UnivariateML.Family.LocScaleHuber
 set_option linter.style.header false
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.RelativeScoreLLN
+public import Asymptotics.Local.RelativeScoreLLN
 
 set_option linter.style.header false
 @[expose] public section

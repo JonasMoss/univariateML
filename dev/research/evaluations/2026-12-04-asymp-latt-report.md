@@ -521,7 +521,7 @@ Peak RSS is GNU time's maximum resident set size for the wrapped command, not th
 | Asymptotics.Families.BetaNegBinomAtoms | 1.7s |
 | Asymptotics.Families.BinomialAllFreeCells | 3.7s |
 | Asymptotics.Families.BinomialCells | 2.1s |
-| Asymptotics.Families.BinomialPoissonAtoms | 1.7s |
+| Asymptotics.Lattice.BinomialPoissonAtoms | 1.7s |
 | Asymptotics.Families.CMBAtoms | 1.8s |
 | Asymptotics.Families.CMPAtoms | 2.2s |
 | Asymptotics.Families.DiscreteGammaAtoms | 3.3s |

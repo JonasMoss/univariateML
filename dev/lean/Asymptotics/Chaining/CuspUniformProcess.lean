@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspChaining
+public import Asymptotics.Chaining.CuspChaining
 
 set_option linter.style.header false
 public section

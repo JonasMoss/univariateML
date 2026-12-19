@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.CuspFamilyExperiment
 import all Asymptotics.Families.CuspFamilyExperiment
 public import Asymptotics.Families.SgedSubunitPath
-public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Cusp.RateTransfer
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Slope
 

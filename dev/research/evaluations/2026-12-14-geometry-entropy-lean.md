@@ -40,7 +40,7 @@ exist on our pin. A general empirical-process port can wait.
 ## Empirical-process tools and their limits
 
 The [Euclidean chaining lemmas](../../lean/Asymptotics/Chaining/Equicontinuity.lean)
-and [power increment bounds](../../lean/Asymptotics/Families/CuspChaining.lean)
+and [power increment bounds](../../lean/Asymptotics/Chaining/CuspChaining.lean)
 cover difficult examples once appropriate moment controls are supplied.
 For bounded continuous classes we already vendor
 [`isPDonsker_of_hasPolyUniformLinfEntropy`](../../lean/PaperLib/Probability/EmpiricalProcess/DudleyUniformCLT.lean).

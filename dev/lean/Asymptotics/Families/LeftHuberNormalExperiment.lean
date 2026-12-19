@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.LeftHuberNormalNoise
-public import Asymptotics.Families.CuspLocalExperiment
+public import Asymptotics.Cusp.LocalExperiment
 import all UnivariateML.Family.LocScaleHuber
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 set_option linter.style.header false

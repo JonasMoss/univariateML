@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.SgedUnitReportedLocal
-public import Asymptotics.Families.NonsmoothFaceLimit
+public import Asymptotics.Chaining.NonsmoothFaceLimit
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix Real

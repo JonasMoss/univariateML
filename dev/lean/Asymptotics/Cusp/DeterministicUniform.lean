@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspCriticalLinearization
+public import Asymptotics.Cusp.CriticalLinearization
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Topology.UniformSpace.HeineCantor
 

@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Families.CuspChaining
-public import Asymptotics.Families.CuspLikelihoodGain
+public import Asymptotics.Chaining.CuspChaining
+public import Asymptotics.Cusp.LikelihoodGain
 public import Asymptotics.Families.CuspHellinger
 public import Asymptotics.Families.CuspPowerIncrements
 public import Asymptotics.Families.SgedPositiveShapeConsistency

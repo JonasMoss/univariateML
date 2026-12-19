@@ -1,8 +1,8 @@
 module
 public import Asymptotics.Families.SgedSubunitPath
-public import Asymptotics.Families.ScalarPathLimit
+public import Asymptotics.Chaining.ScalarPathLimit
 public import Asymptotics.Families.GedSubunitLocation
-import all Asymptotics.Families.ScalarPathLimit
+import all Asymptotics.Chaining.ScalarPathLimit
 
 set_option linter.style.header false
 @[expose] public section

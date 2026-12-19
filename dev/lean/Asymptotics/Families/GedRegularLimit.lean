@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import Asymptotics.Families.GedRegularMoments
 public import Asymptotics.Families.StudentNear
 import all Asymptotics.Families.StudentNear

@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.SgedHalfPath
-public import Asymptotics.Families.ScalarPathTail
-import all Asymptotics.Families.L2PathShell
+public import Asymptotics.Chaining.ScalarPathTail
+import all Asymptotics.Chaining.L2PathShell
 set_option linter.style.header false
 set_option maxHeartbeats 500000
 @[expose] public section

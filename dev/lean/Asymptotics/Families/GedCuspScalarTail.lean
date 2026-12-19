@@ -1,9 +1,9 @@
 module
 public import Asymptotics.Families.GedCuspLocationLimit
-public import Asymptotics.Families.ScalarShellTail
+public import Asymptotics.Chaining.ScalarShellTail
 import all Asymptotics.Families.GedCuspLocationLimit
-import all Asymptotics.Families.L2PathShell
-import all Asymptotics.Families.ScalarShellTail
+import all Asymptotics.Chaining.L2PathShell
+import all Asymptotics.Chaining.ScalarShellTail
 
 set_option linter.style.header false
 @[expose] public section

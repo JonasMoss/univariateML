@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import Asymptotics.Inference.Observed
 public import Asymptotics.Inference.Variance
 public import Asymptotics.Held.ProjectionCLT

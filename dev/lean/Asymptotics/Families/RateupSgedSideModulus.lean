@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.SgedFixedShapeMean
-public import Asymptotics.Families.CuspCriticalRateTools
-import all Asymptotics.Families.CuspCriticalRateTools
+public import Asymptotics.Cusp.CriticalRateTools
+import all Asymptotics.Cusp.CriticalRateTools
 public import Asymptotics.Families.CuspCriticalWindow
 public import Asymptotics.Families.CuspPowerIncrements
 import all Asymptotics.Families.CuspCriticalWindow

@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.SgedSubunitShift
 public import Asymptotics.Families.GedCuspMean
 import all Asymptotics.Families.GedCuspMean
-import all Asymptotics.Families.L2PathShell
+import all Asymptotics.Chaining.L2PathShell
 
 set_option linter.style.header false
 @[expose] public section

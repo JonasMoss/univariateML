@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.L2PathShell
+public import Asymptotics.Chaining.L2PathShell
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false

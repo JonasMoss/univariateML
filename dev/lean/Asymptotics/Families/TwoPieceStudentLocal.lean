@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.TwoPieceStudentBase
-public import Asymptotics.Families.RelativeScoreLLN
+public import Asymptotics.Local.RelativeScoreLLN
 import all Asymptotics.Families.StudentCommon
 import all Asymptotics.Families.StudentRegular
 import Mathlib.Analysis.Calculus.FDeriv.WithLp

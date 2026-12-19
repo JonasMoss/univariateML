@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.SgedFixedShapeMoments
-public import Asymptotics.Families.RelativeScoreLLN
+public import Asymptotics.Local.RelativeScoreLLN
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 set_option linter.style.header false
 @[expose] public section

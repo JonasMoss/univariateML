@@ -1,8 +1,8 @@
 module
 
-public import Asymptotics.Families.CuspCriticalLinearization
-import all Asymptotics.Families.CuspCriticalLinearization
-import all Asymptotics.Families.CuspFiniteDimensional
+public import Asymptotics.Cusp.CriticalLinearization
+import all Asymptotics.Cusp.CriticalLinearization
+import all Asymptotics.Cusp.FiniteDimensional
 
 set_option linter.style.header false
 public section

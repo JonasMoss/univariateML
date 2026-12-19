@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.SgedFixedSkewCuspNuisance
 import all Asymptotics.Families.SgedFixedSkewCuspProfile
-public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Cusp.RateTransfer
 
 set_option linter.style.header false
 public section

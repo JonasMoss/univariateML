@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.FatigueHeldAlphaLocal
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import Asymptotics.Families.LocalDensity
 public import Asymptotics.Held.CoordinateGeneral
 public import Asymptotics.Families.TrGammaLocal

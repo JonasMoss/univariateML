@@ -1,6 +1,6 @@
 module
 public import Asymptotics.Families.GedCuspMean
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import Asymptotics.Families.GedSubunitLocation
 public import Asymptotics.Held.Coordinates
 import all Asymptotics.Families.GedCuspL2

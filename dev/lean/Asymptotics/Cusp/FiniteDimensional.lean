@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspLocalExperiment
+public import Asymptotics.Cusp.LocalExperiment
 
 set_option linter.style.header false
 public section

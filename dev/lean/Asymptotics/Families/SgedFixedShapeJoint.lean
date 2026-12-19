@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.SgedFixedShapeTail
 public import Asymptotics.Families.SgedFixedShapeConsistency
-public import Asymptotics.Families.C1Held
+public import Asymptotics.Held.C1
 import all Asymptotics.Chaining.Shell
 set_option linter.style.header false
 @[expose] public section

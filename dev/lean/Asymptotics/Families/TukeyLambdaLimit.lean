@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.TukeyLambdaInformation
-public import Asymptotics.Families.RelativeScoreHeld
+public import Asymptotics.Held.RelativeScore
 public import Asymptotics.Families.FrechetMajorantComparison
 import all Asymptotics.Local.Near
 

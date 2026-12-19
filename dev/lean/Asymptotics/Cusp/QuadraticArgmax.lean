@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Basic.Limit
-public import Asymptotics.Families.CuspRateTransfer
+public import Asymptotics.Cusp.RateTransfer
 
 set_option linter.style.header false
 public section

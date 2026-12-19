@@ -8,7 +8,7 @@ import all Asymptotics.Families.RateupSgedMixedContrast
 import all Asymptotics.Families.SgedFixedShapeJoint
 import all Asymptotics.Families.RateupSgedShell
 import all Asymptotics.Families.SgedFixedNormalizer
-import all Asymptotics.Families.EmpiricalLinear
+import all Asymptotics.Chaining.EmpiricalLinear
 
 set_option linter.style.header false
 public section

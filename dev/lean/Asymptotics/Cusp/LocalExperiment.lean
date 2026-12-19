@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.CuspNormalizedContrast
+public import Asymptotics.Cusp.NormalizedContrast
 public import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Probability.Moments.Variance
 

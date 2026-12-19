@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.NSBetaJointScore
 public import Asymptotics.Families.LocalRootClip
-public import Asymptotics.Families.RelativeScoreHeld
+public import Asymptotics.Held.RelativeScore
 public import Asymptotics.Families.ParetoClanJointLocal
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 

@@ -2,13 +2,13 @@ module
 
 public import Asymptotics.Families.RateupSgedSideMean
 public import Asymptotics.Families.RateupSgedSideModulus
-public import Asymptotics.Families.EmpiricalLinear
+public import Asymptotics.Chaining.EmpiricalLinear
 public import Asymptotics.Families.RateupAnisotropicPeeling
 public import Asymptotics.Families.SgedFixedShapeJoint
 public import Asymptotics.Families.SgedFixedReportedLimit
-import all Asymptotics.Families.CuspChaining
-import all Asymptotics.Families.CuspCriticalShell
-import all Asymptotics.Families.CuspCriticalRateTools
+import all Asymptotics.Chaining.CuspChaining
+import all Asymptotics.Chaining.CuspCriticalShell
+import all Asymptotics.Cusp.CriticalRateTools
 
 set_option linter.style.header false
 public section

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.CuspCriticalEquivalent
 public import Asymptotics.Families.CuspSubcriticalCovariance
-public import Asymptotics.Families.CuspLocalExperiment
+public import Asymptotics.Cusp.LocalExperiment
 public import Asymptotics.Families.CuspCriticalFamilies
 public import Asymptotics.Families.GedCuspL2
 public import Asymptotics.Families.SgedSubunitShift

@@ -1962,7 +1962,7 @@ This supersedes the earlier unresolved sstd entry.
 
 ### Generic replacement for the four-dimensional obstruction
 
-`Asymptotics/Families/RelativeScoreLLN.lean` provides
+`Asymptotics/Local/RelativeScoreLLN.lean` provides
 `RelativeScoreLLN.LocalData`, a dimension-independent local likelihood
 witness. The log density is differentiable on a closed ball with continuous
 score there, and the score is measurable in the observation and differentiable

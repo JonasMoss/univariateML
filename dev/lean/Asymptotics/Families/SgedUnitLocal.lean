@@ -1,8 +1,8 @@
 module
 public import Asymptotics.Families.SgedUnitEnvelope
 import all Asymptotics.Families.SgedReportedChart
-public import Asymptotics.Families.HalfspaceClamp
-public import Asymptotics.Families.NormalizedFaceMean
+public import Asymptotics.Chaining.HalfspaceClamp
+public import Asymptotics.Chaining.NormalizedFaceMean
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 set_option linter.style.header false
 @[expose] public section

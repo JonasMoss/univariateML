@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.KumarLocal
 public import Asymptotics.Families.BetaPrimeLocal
-public import Asymptotics.Families.LocalRootCommon
+public import Asymptotics.Local.Root
 public import UnivariateML.Family.Endpoint2GeneralizedBeta
 import all Asymptotics.Local.Near
 import Mathlib.Analysis.Calculus.FDeriv.WithLp

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.CuspFamilyExperiment
-public import Asymptotics.Families.CuspFiniteDimensional
+public import Asymptotics.Cusp.FiniteDimensional
 
 set_option linter.style.header false
 public section

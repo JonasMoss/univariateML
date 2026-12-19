@@ -8,7 +8,7 @@ public import Asymptotics.Families.NIGNormalOrientation
 public import Asymptotics.Families.NIGNormalRate
 public import Asymptotics.Families.NIGNormalSign
 public import Asymptotics.Families.NIGNormalWitness
-public import Asymptotics.Families.NIGIGAway
+public import Asymptotics.Face.SignMargin
 import Mathlib.Tactic
 
 set_option linter.style.header false

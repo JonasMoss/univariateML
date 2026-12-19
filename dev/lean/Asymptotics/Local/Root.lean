@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.RelativeScoreLLN
+public import Asymptotics.Local.RelativeScoreLLN
 public import Asymptotics.Local.Near
 import all Asymptotics.Local.Near
 

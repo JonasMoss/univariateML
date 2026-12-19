@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.TwoPieceNormalExpectation
 public import Asymptotics.Families.TwoPieceNormalConfine
-public import Asymptotics.Families.C1Near
+public import Asymptotics.Chaining.C1Near
 import all Asymptotics.Local.Near
 public import Asymptotics.Held.ProjectionCLT
 

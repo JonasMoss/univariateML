@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Families.C1Near
-public import Asymptotics.Families.C1RemainderCommon
+public import Asymptotics.Chaining.C1Near
+public import Asymptotics.Local.C1Remainder
 public import Asymptotics.Wald.BlocksEnvelope
 public import Asymptotics.Confine.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus

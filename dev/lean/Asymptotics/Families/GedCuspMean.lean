@@ -1,8 +1,8 @@
 module
 public import Asymptotics.Families.GedCuspL2
 import all Asymptotics.Families.GedCuspL2
-import all Asymptotics.Families.L2PathShell
-public import Asymptotics.Families.L2NormalizedMean
+import all Asymptotics.Chaining.L2PathShell
+public import Asymptotics.Chaining.L2NormalizedMean
 
 set_option linter.style.header false
 public section

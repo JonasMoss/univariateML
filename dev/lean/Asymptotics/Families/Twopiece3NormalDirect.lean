@@ -1,7 +1,7 @@
 module
 public import Asymptotics.Families.Twopiece2NormalConfine
 public import Asymptotics.Families.Twopiece3NormalStandardLip
-public import Asymptotics.Families.NonsmoothFaceLimit
+public import Asymptotics.Chaining.NonsmoothFaceLimit
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.StudentHeavyReported
 public import Asymptotics.Held.CoordinateGeneral
-import Asymptotics.Families.C1Held
+import Asymptotics.Held.C1
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.InnerProductSpace.Adjoint

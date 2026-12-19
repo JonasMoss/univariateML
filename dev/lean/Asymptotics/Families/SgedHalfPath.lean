@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.SgedHalfPowerMoments
 public import Asymptotics.Families.SgedSubunitPath
 import all Asymptotics.Families.SgedSubunitPath
-import all Asymptotics.Families.L2PathShell
+import all Asymptotics.Chaining.L2PathShell
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory Real

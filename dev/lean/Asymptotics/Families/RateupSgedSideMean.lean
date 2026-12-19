@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.SgedFixedShapeMean
 public import Asymptotics.Families.SgedSubcriticalRate
 public import Asymptotics.Families.CuspCriticalFamilies
-import all Asymptotics.Families.CuspCriticalRateTools
+import all Asymptotics.Cusp.CriticalRateTools
 import all Asymptotics.Families.CuspCriticalFamilies
 import all Asymptotics.Families.SgedHalfPath
 import all Asymptotics.Families.SgedHalfPowerMoments
