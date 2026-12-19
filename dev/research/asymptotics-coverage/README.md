@@ -1,6 +1,6 @@
 # Pointwise MLE asymptotics coverage
 
-Global selection review · 2026-12-18 · original inventory TASK-635
+Global selection review · 2026-12-19 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
@@ -79,10 +79,14 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **824** now point directly
-to Lean-labelled evidence and **18** have written evidence. The
-[remaining proof routes](written.md) group those 18 rows by shared mathematics. See the
-[row-level qualifications](qualifications.csv) for the hypotheses,
+
+**All 842 global estimator-law rows now have Lean-labelled evidence**
+under the cited hypotheses. The last two rows share the generalized beta
+ridge at unit upper shape. The [joint limit](marks.md) combines the
+[selection proof](ridge.md) with the [Gumbel height](extremes.md).
+The other 207 rows classify unboundedness, incompatibility or nonattainment.
+The 34 written local results all concern fits with unbounded global likelihood.
+See the [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
 The review retained earlier nonlocal results under their stated hypotheses,
@@ -90,7 +94,7 @@ including any assumptions on measurable maximizing sequences. It did not
 reprove all inherited results. The [generator](global_map.py) checks the
 key set, exact holds and free coordinates against the existence atlas,
 the local counts, the qualified rows and their theorem references, and
-the [written inventory](written.csv) against the route table and source files. Run
+the [written inventory](written.csv) against the [proof guide](written.md) and source files. Run
 `python3 dev/research/asymptotics-coverage/global_map.py --check` from
 the repository root, or omit `--check` to regenerate the table.
 These checks concern the inventory. Mathematical validation requires reading the proofs.
@@ -143,14 +147,14 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-18. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-19. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
-| lean | 909 |
+| lean | 927 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 18 |
+| written | 0 |
 | written-local | 34 |
 | none | 0 |
 
@@ -158,13 +162,16 @@ The table counts truth strata as of 2026-12-18. A theorem can cover several stra
 |---|---:|
 | support-change | 471 |
 | regular | 397 |
-| face-finite-information | 66 |
-| singular | 54 |
+| face-finite-information | 68 |
+| singular | 52 |
 | lattice-cell | 28 |
 | nonsmooth-DQM | 25 |
 | lattice-face | 6 |
 | incompatible | 2 |
 
+The two GB2 and Feller–Pareto lognormal rows use the finite-information
+face in signed skew and nonnegative height. The four scores in this
+chart are linearly independent after the adjustment for location and scale.
 Rank qualifications are grouped as singular. This includes both Huber
 limits, where the shape perturbation has no fixed nonzero score. The
 skew-t row at skew-normal truth is classified at nonzero slant. Its
@@ -189,7 +196,8 @@ distance from the fitted endpoint to the minimum.
 The [beta endpoint theorem](../evaluations/2026-12-13-beta-edges.md)
 covers the remaining 11 unit rows and 8 mixed critical or fractional
 rows. Three fixed-shape rows give global fits and sixteen have local
-results. All nineteen have written proofs awaiting formalization.
+results. The [fixed-shape global laws](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+have Lean evidence. The sixteen local laws retain written status.
 At uniform truth, fitting both shapes and both endpoints gives a nearby
 maximum with limiting probability 0.36156. Depending on the two shape
 scores, one or three saddles accompany it.
@@ -283,8 +291,7 @@ of the limiting comparisons at positive-density edges.
 
 The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
-the count. Of these rows 28 have Lean classifications, including
-three incompatible cases, and two have written global limits. The
+the count. The
 [regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
 cover every compatible truth below one half. The Gaussian law applies
 through the logistic shape. At $-1$ projection occurs only when both
@@ -340,8 +347,36 @@ For all-free GB2 and Feller–Pareto with only the minimum held, the
 [log gamma representation](../evaluations/2026-12-13-gb2-consistency.md)
 gives a common compact shape space. The [lognormal proof](../evaluations/2026-12-13-gb2-normal.md)
 and [one-sided and double Pareto proofs](../evaluations/2026-12-13-gb2-edges.md)
-cover eight rows. At double Pareto truth the reciprocal power has a
-cube-root rate and a Gaussian process determines its limit.
+cover eight rows. At lognormal truth the [global Lean theorem](written.md#gb2-and-fellerpareto-at-lognormal-truth)
+gives limiting selection probabilities of $1/2$ for a finite fit, $1/4$ for
+each gamma orientation and zero for the lognormal. It uses a general
+[separation theorem for log-concave fits](pointwise-tools.md#uniform-separation-for-log-concave-fits).
+At Pareto and power truths the [standardized Lean laws](written.md#gb2-and-fellerpareto-at-pareto-or-power-truth)
+give the joint likelihood gain, rate, minimum, widths, contact and hard
+decision. The limiting winner is almost surely unique and the hard
+selection probability lies in $(0,1-e^{-4}]$. These four rows now
+have [exact selection laws](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean)
+for both widths. The [attainment proof](../evaluations/2026-12-13-gb2-edges.md#attainment-and-selection-in-lean)
+constructs a measurable estimator on the standardized log scale. It
+attains the global maximum with probability tending to one. The chance
+of global chart winners on different faces tends to zero. Finite GB2 selection has a
+[strictly positive limit](../evaluations/2026-12-13-gb2-edges.md#strict-positivity-of-finite-gb2-selection-in-lean).
+The [conditional physical laws](../evaluations/2026-12-13-gb2-edges.md#conditional-physical-laws-in-lean)
+recover all four parameters, with the shapes exchanged at power truth.
+On finite selection the estimator maximizes the likelihood on the original
+sample over every positive tuple.
+
+At double Pareto truth the reciprocal power has a cube-root rate.
+Lean gives the [global width, gain over the best sharp fit and independent regular score](../evaluations/2026-12-13-gb2-edges.md#global-width-and-gain-in-lean).
+The limiting width is the unique positive maximizer of a Gaussian
+process with cubic drift. The [global attainment and rate theorems](../evaluations/2026-12-13-gb2-edges.md#global-attainment-at-double-pareto-truth-in-lean)
+give a measurable choice. With probability tending to one it maximizes
+over the closure and every winning density is finite GB2, allowing ties.
+The [joint law on the original data](../evaluations/2026-12-13-gb2-edges.md#joint-estimator-and-gain-in-lean)
+recovers the root-n join and rates, all four physical parameters and
+the total gain over truth. The selector uses only the sample and the
+held minimum. All eight GB2 and held-minimum Feller–Pareto rows at
+lognormal, Pareto, power and double Pareto truth now have Lean evidence.
 
 ## Normal inverse Gaussian
 
@@ -373,13 +408,19 @@ include the joint estimator limits in both cases.
 
 The [generalized beta guide](../evaluations/2026-12-13-genbeta-guide.md)
 covers four boundary and singular rows. With all shapes free at
-second shape one, the [joint estimator law](../evaluations/2026-12-13-genbeta-ridge.md)
+second shape one, the [joint estimator law in Lean](marks.md)
 gives a uniform limit for log fitted power divided by log sample size
 and a Gumbel limit for the centered log gain. The
 [gamma face](../evaluations/2026-12-13-genbeta-gamma.md) away from one
-wins with probability tending to one half. At a
+wins with probability tending to one half. The
+[joint Lean law](written.md#generalized-beta-at-gamma-truth)
+covers both choices of hold away from one. The product limit at held
+shape one completes the held row. The remaining free-shape case at one
+coincides with the ridge. At a
 [power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
 Poisson spacings decide between a smaller endpoint and a finite fit.
+The [joint Lean law](written.md#smaller-endpoint) includes exact
+selection and the conditional distribution of all three finite shapes.
 The [global proof](../evaluations/2026-12-13-genbeta-global.md)
 covers three regular interiors. The [Lean transfers](pointwise-tools.md#regular-coordinate-fits)
 give the global laws, including second shape one with the first shape held. The
@@ -408,9 +449,19 @@ attainment when scale is free.
 
 The [guide and checks](../evaluations/2026-12-14-asymptotics-guide.md)
 cover the last five rows previously labelled `none`. At both Huber
-limits a finite fit wins with probability tending to one. At any
-finite-slant skew-normal truth the skew-t fit selects the skew-normal
-with limiting probability one half. The transformed gamma power face
+limits [Lean proves the global law](written.md#huber-likelihood-windows)
+for the cutoff, gain over the best fitted face and nuisance estimates
+at standardized truth. A finite fit wins with probability tending to one.
+
+For skew-t at every finite skew-normal slant, [Lean proves the global
+joint estimator and likelihood-ratio laws and exact selection](written.md#skew-t-at-skew-normal-truth).
+Each branch wins with limiting probability one half. At symmetry,
+location and slant have rate $n^{1/6}$, scale has rate $n^{1/3}$ and
+reciprocal degrees of freedom have rate $\sqrt n$. With probability
+tending to one, every global winner has finite degrees of freedom
+exactly when the sample kurtosis exceeds three.
+
+The transformed gamma power face
 and inverse transformed gamma Pareto face share a Poisson likelihood
 comparison with estimated sharp selection probability 0.9630.
 [Lean proves the joint law](written.md#pareto-iv-and-transformed-gamma)
@@ -434,8 +485,8 @@ half-family decision and logarithmic refinement remain written.
 All **63 rows** originally labelled local Lean with a global law now
 have a global Lean proof. In all **122 remaining local rows**, the
 unrestricted likelihood on the stated slice is unbounded. Their local
-limits describe other estimators. The separate written rows and the
-scope of individual Lean results still matter for global coverage.
+limits describe other estimators. The individual Lean results retain
+their stated hypotheses and coordinate restrictions.
 
 | Family | Local Lean | Local written | Global law | Unbounded |
 |---|---:|---:|---:|---:|
@@ -452,7 +503,9 @@ The [18 endpoint-only rows](pointwise-tools.md#one-free-endpoint),
 and [15 joint beta rows](pointwise-tools.md#one-beta-endpoint-with-free-nuisance-parameters)
 now have global Lean evidence. The [regular coordinate fits](pointwise-tools.md#regular-coordinate-fits)
 complete the transfers with five Feller–Pareto, three generalized beta
-and one two-endpoint beta row.
+and one two-endpoint beta row. The [mixed endpoint theorem](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+covers both remaining superunit beta rows, including unequal rates in
+either orientation.
 
 ### How the transfers work
 

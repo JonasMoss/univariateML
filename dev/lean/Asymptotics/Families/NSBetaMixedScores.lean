@@ -182,17 +182,18 @@ theorem critical_score_joint {p : V} (ha : p 0=2) (hb : 0<p 1)
 /-- Held endpoint crossing and any finite-dimensional regular score block
 have a product limit. The beta width normalizer changes the crossing only
 by a deterministic vanishing drift. -/
-theorem fractional_fit_score_joint {a b : ℝ} (ha : 1<a) (ha2 : a<2) (hb : 0<b)
+theorem fractional_fit_rows_joint {a b : ℝ} (ha : 1<a) (ha2 : a<2) (hb : 0<b)
     (s : IIDSample P (betaMeasure a b))
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (G : ℝ→E) (hG : Measurable G) (hG2 : MemLp G 2 (betaMeasure a b))
+    (G : ℕ → ℝ → E) (hG : ∀ n, Measurable (G n))
+    (hG2 : SupportMixed.RareRows (betaMeasure a b) (NSBetaEdge.coefficient a b / a) a G)
     {R : Measure E} [IsProbabilityMeasure R]
-    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) R) :
+    (hclt : TendstoInDistribution (fun n ↦ normalizedScore s (G n) n) atTop id (fun _ ↦ P) R) :
     let := Endpoint.poissonLaw_probability a
     let L := (Endpoint.poissonLaw a).map (Endpoint.poissonRoot a)
     TendstoInDistribution (fun n w ↦ (NSBetaEdge.widthStatistic s
-      (Edge.scale (NSBetaEdge.coefficient a b/a) a) n w,normalizedScore s G n w))
+      (Edge.scale (NSBetaEdge.coefficient a b/a) a) n w,normalizedScore s (G n) n w))
         atTop id (fun _ ↦ P) (L.prod R) := by
   let := isProbabilityMeasureBeta (show 0<a by linarith) hb
   let := Endpoint.poissonLaw_probability a
@@ -214,7 +215,7 @@ theorem fractional_fit_score_joint {a b : ℝ} (ha : 1<a) (ha2 : a<2) (hb : 0<b)
   let B n := {w | ¬ Edge.feasible (r n) n (fun i ↦ s.obs i w) v ∨ 0<S n w}
   let C n := {w | ¬ Edge.feasible (r n) n (fun i ↦ s.obs i w) v ∨
     0<Edge.score (betaMeasure a b) a (r n) n (fun i ↦ s.obs i w) v}
-  let g n w := Complex.exp ((↑⟪normalizedScore s G n w,u⟫:ℂ)*Complex.I)
+  let g n w := Complex.exp ((↑⟪normalizedScore s (G n) n w,u⟫:ℂ)*Complex.I)
   have hg (n : ℕ) : AEMeasurable (g n) P :=
     (show Measurable (fun x : E ↦ Complex.exp ((↑⟪x,u⟫:ℂ)*Complex.I)) by fun_prop).comp_aemeasurable
       (hclt.forall_aemeasurable n)
@@ -276,7 +277,23 @@ theorem fractional_fit_score_joint {a b : ℝ} (ha : 1<a) (ha2 : a<2) (hb : 0<b)
     simp [hzero]
   apply SupportMixed.mixed_tail_transfer hB hC g hg hg1
     (SupportMixed.crossing_disagreement he.1 he.2 ha ha2 s v S herr)
-  exact SupportMixed.fractional_mixed_crossing he.1 he.2 ha ha2 s G hG hG2 hclt v u
+  exact SupportMixed.fractional_rows_crossing he.1 he.2 ha ha2 s G hG hG2 hclt v u
+
+theorem fractional_fit_score_joint {a b : ℝ} (ha : 1<a) (ha2 : a<2) (hb : 0<b)
+    (s : IIDSample P (betaMeasure a b))
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (G : ℝ→E) (hG : Measurable G) (hG2 : MemLp G 2 (betaMeasure a b))
+    {R : Measure E} [IsProbabilityMeasure R]
+    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) R) :
+    let := Endpoint.poissonLaw_probability a
+    let L := (Endpoint.poissonLaw a).map (Endpoint.poissonRoot a)
+    TendstoInDistribution (fun n w ↦ (NSBetaEdge.widthStatistic s
+      (Edge.scale (NSBetaEdge.coefficient a b/a) a) n w,normalizedScore s G n w))
+        atTop id (fun _ ↦ P) (L.prod R) := by
+  let := isProbabilityMeasureBeta (zero_lt_one.trans ha) hb
+  exact fractional_fit_rows_joint ha ha2 hb s (fun _ ↦ G) (fun _ ↦ hG)
+    (SupportMixed.rareRows_constant (NSBetaEdge.edge (zero_lt_one.trans ha) hb).1 hG hG2) hclt
 
 theorem fractional_fit_influence_joint {p : V} (ha : 1<p 0) (ha2 : p 0<2) (hb : 0<p 1)
     (s : IIDSample P (betaMeasure (p 0) (p 1))) (e : Fin k ↪ Fin 2) :

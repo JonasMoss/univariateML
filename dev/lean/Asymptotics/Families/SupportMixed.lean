@@ -23,7 +23,8 @@ alias critical_mixed_rows := Edge.Joint.rowSum_score
 
 alias joint_of_mixed_char_any_tail := Threshold.joint_of_mixed_char
 
-export Edge.Window (fractional_mixed_crossing mixed_tail_transfer crossing_disagreement
+export Edge.Window (RareRows rareRows_constant fixed_window_rows_limit fractional_rows_crossing
+  fractional_mixed_crossing mixed_tail_transfer crossing_disagreement
   crossing_nullMeasurable raw_score_aemeasurable)
 
 end Asymptotics.SupportMixed

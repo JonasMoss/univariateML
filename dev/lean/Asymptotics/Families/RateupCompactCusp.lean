@@ -47,35 +47,41 @@ theorem centeredPath_aemeasurable (sample : IIDSample P ν) (D : ℕ→T→X→�
   simp [G,obs,← hw]
 
 /-- Compact functional convergence of centered log likelihood arrays.
-The limit is a law on continuous functions, not merely a cylindrical
-Gaussian law. -/
-theorem centered_functional_limit (sample : IIDSample P ν) (D : ℕ→T→X→ℝ)
+For tightness one may subtract any deterministic offset from each
+single-observation contrast. Normalization and finite-dimensional
+convergence still use the original likelihood ratios. -/
+theorem centered_functional_limit_offset (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
     (hm : ∀ n t, Measurable (D n t)) (h2 : ∀ n t, MemLp (D n t) 2 ν)
     (hobs : ∀ n x, Continuous (fun t ↦ D n t x))
-    (hmean : ∀ n, Continuous (fun t ↦ ∫ x,D n t x ∂ν))
-    (t₀ : T) (hzero : ∀ n x,D n t₀ x=0)
-    {c : ℝ≥0∞} (hc : c<∞) {d q : ℝ}
+    (hmean : ∀ n, Continuous (fun t ↦ ∫ x, D n t x ∂ν))
+    (t₀ : T) (hzero : ∀ n x, D n t₀ x = 0)
+    {c : ℝ≥0∞} (hc : c < ∞) {d q : ℝ}
     (hcov : HasCoveringExponent (univ : Set T) c d)
-    (hd : 0<d) (hq : d<q) (M : ℝ≥0)
-    (hinc : ∀ (n : ℕ) s t, (n:ℝ)*(∫ x,(D n s x-D n t x)^2 ∂ν)≤(M:ℝ)*dist s t^q)
-    (C : T→T→ℝ)
-    (hC : ∀ I : Finset T,(Matrix.of (fun s t : I ↦ C s t)).PosSemidef)
-    (hlim : ∀ s t, Tendsto (fun n : ℕ ↦ (n:ℝ)*∫ x,D n s x*D n t x ∂ν) atTop (𝓝 (C s t)))
-    (B : ℕ→ℝ) (hB : Tendsto B atTop (𝓝 0)) (hb : ∀ᶠ n in atTop, ∀ t x, |D n t x|≤B n)
-    (hnorm : ∀ n t,(∫ x,exp (D n t x) ∂ν)=1) :
-    ∃ Q : ProbabilityMeasure C(T,ℝ),
-      TendstoInDistribution (centeredPath sample D hobs hmean) atTop id (fun _ ↦ P) (Q : Measure C(T,ℝ)) ∧
-      ∀ I : Finset T, (Q : Measure C(T,ℝ)).map (fun f : C(T,ℝ) ↦ I.restrict (f : T→ℝ)) =
+    (hd : 0 < d) (hq : d < q) (M : ℝ≥0)
+    (a : ℕ → T → ℝ)
+    (hinc : ∀ (n : ℕ) s t, (n : ℝ) * (∫ x, ((D n s x - a n s) - (D n t x - a n t)) ^ 2 ∂ν)
+      ≤ (M : ℝ) * dist s t ^ q)
+    (C : T → T → ℝ)
+    (hC : ∀ I : Finset T, (Matrix.of (fun s t : I ↦ C s t)).PosSemidef)
+    (hlim : ∀ s t, Tendsto (fun n : ℕ ↦
+      (n : ℝ) * ∫ x, D n s x * D n t x ∂ν) atTop (𝓝 (C s t)))
+    (B : ℕ → ℝ) (hB : Tendsto B atTop (𝓝 0)) (hb : ∀ᶠ n in atTop, ∀ t x, |D n t x| ≤ B n)
+    (hnorm : ∀ n t, (∫ x, exp (D n t x) ∂ν) = 1) :
+    ∃ Q : ProbabilityMeasure C(T, ℝ),
+      TendstoInDistribution (centeredPath sample D hobs hmean) atTop id (fun _ ↦ P)
+        (Q : Measure C(T, ℝ)) ∧
+      ∀ I : Finset T, (Q : Measure C(T, ℝ)).map (fun f : C(T, ℝ) ↦ I.restrict (f : T → ℝ)) =
         RateupGaussianProcess.gaussianMarginal C I := by
   let G := centeredPath sample D hobs hmean
   have hGm := centeredPath_aemeasurable sample D hm hobs hmean
   have hG0 (n : ℕ) (w : Ω) : G n w t₀=0 := by simp [G,centeredPath,hzero]
   have hK (n : ℕ) : IsAEKolmogorovProcess (fun t w ↦ G n w t) P 2 q M := by
-    let f (t : T) (x : X) := sqrt (n:ℝ)*D n t x
-    have hf (t : T) : Measurable (f t) := (hm n t).const_mul _
-    have hF (t : T) : MemLp (f t) 2 ν := (h2 n t).const_mul _
+    let f (t : T) (x : X) := sqrt (n : ℝ) * (D n t x - a n t)
+    have hf (t : T) : Measurable (f t) := ((hm n t).sub_const _).const_mul _
+    have hF (t : T) : MemLp (f t) 2 ν := ((h2 n t).sub (memLp_const _)).const_mul _
     have hi (s t : T) : (∫ x,(f s x-f t x)^2 ∂ν)≤(M:ℝ)*dist s t^q := by
-      have he (x : X) : (f s x-f t x)^2=(n:ℝ)*(D n s x-D n t x)^2 := by
+      have he (x : X) : (f s x - f t x) ^ 2 =
+          (n : ℝ) * ((D n s x - a n s) - (D n t x - a n t)) ^ 2 := by
         dsimp [f]
         rw [← mul_sub,mul_pow,sq_sqrt (Nat.cast_nonneg _)]
       simp_rw [he,integral_const_mul]
@@ -88,8 +94,12 @@ theorem centered_functional_limit (sample : IIDSample P ν) (D : ℕ→T→X→�
       by_cases hn : n=0
       · subst n; simp [G,centeredPath,empiricalProcess,normalizedScore]
       have hs : 0<sqrt (n:ℝ) := sqrt_pos.2 (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn))
-      simp only [G,centeredPath,ContinuousMap.coe_mk,empiricalProcess,normalizedScore,f,integral_const_mul,smul_eq_mul]
-      simp_rw [← mul_sub,← Finset.mul_sum,← mul_assoc,inv_mul_cancel₀ hs.ne',one_mul]
+      simp only [G,centeredPath,ContinuousMap.coe_mk,empiricalProcess,normalizedScore,
+        f, integral_const_mul,smul_eq_mul]
+      rw [integral_sub ((h2 n t).integrable (by norm_num)) (integrable_const _),
+        integral_const, probReal_univ, one_smul]
+      simp_rw [← mul_sub, sub_sub_sub_cancel_right, ← Finset.mul_sum, ← mul_assoc,
+        inv_mul_cancel₀ hs.ne', one_mul]
     rwa [he]
   have ht := RateupFunctionalLimit.anchored_kolmogorov_tight t₀ G hGm hG0 hc hcov hd hq M hK
   let μ (n : ℕ) : ProbabilityMeasure C(T,ℝ) := ⟨P.map (G n),inferInstance⟩
@@ -116,6 +126,34 @@ theorem centered_functional_limit (sample : IIDSample P ν) (D : ℕ→T→X→�
     apply Subtype.ext; simp
   rw [hQ']
   exact hQ
+
+/-- Compact functional convergence of centered log likelihood arrays.
+The limit is a law on continuous functions, not merely a cylindrical
+Gaussian law. -/
+theorem centered_functional_limit (sample : IIDSample P ν) (D : ℕ → T → X → ℝ)
+    (hm : ∀ n t, Measurable (D n t)) (h2 : ∀ n t, MemLp (D n t) 2 ν)
+    (hobs : ∀ n x, Continuous (fun t ↦ D n t x))
+    (hmean : ∀ n, Continuous (fun t ↦ ∫ x, D n t x ∂ν))
+    (t₀ : T) (hzero : ∀ n x, D n t₀ x = 0)
+    {c : ℝ≥0∞} (hc : c < ∞) {d q : ℝ}
+    (hcov : HasCoveringExponent (univ : Set T) c d)
+    (hd : 0 < d) (hq : d < q) (M : ℝ≥0)
+    (hinc : ∀ (n : ℕ) s t, (n : ℝ) * (∫ x, (D n s x - D n t x) ^ 2 ∂ν) ≤ (M : ℝ) * dist s t ^ q)
+    (C : T → T → ℝ)
+    (hC : ∀ I : Finset T, (Matrix.of (fun s t : I ↦ C s t)).PosSemidef)
+    (hlim : ∀ s t, Tendsto (fun n : ℕ ↦
+      (n : ℝ) * ∫ x, D n s x * D n t x ∂ν) atTop (𝓝 (C s t)))
+    (B : ℕ → ℝ) (hB : Tendsto B atTop (𝓝 0)) (hb : ∀ᶠ n in atTop, ∀ t x, |D n t x| ≤ B n)
+    (hnorm : ∀ n t, (∫ x, exp (D n t x) ∂ν) = 1) :
+    ∃ Q : ProbabilityMeasure C(T, ℝ),
+      TendstoInDistribution (centeredPath sample D hobs hmean) atTop id (fun _ ↦ P)
+        (Q : Measure C(T, ℝ)) ∧
+      ∀ I : Finset T, (Q : Measure C(T, ℝ)).map (fun f : C(T, ℝ) ↦ I.restrict (f : T → ℝ)) =
+        RateupGaussianProcess.gaussianMarginal C I := by
+  apply centered_functional_limit_offset sample D hm h2 hobs hmean t₀ hzero hc hcov hd hq M
+    (fun _ _ ↦ 0) _ C hC hlim B hB hb hnorm
+  simpa only [sub_zero] using hinc
+
 section Scalar
 local notation "K" => Metric.closedBall (0:ℝ) 1
 

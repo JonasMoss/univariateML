@@ -1,7 +1,12 @@
 # Generalized beta at a power law with a smaller endpoint
 
-Written proof, 13 December 2026. The new estimator arguments have
-not been formalized in Lean.
+Written proof, 13 December 2026. The [joint estimator theorem in Lean](../asymptotics-coverage/written.md#smaller-endpoint)
+covers global maximization with probability tending to one, the joint
+width, transition location, rate and exact decision, and the conditional
+law of the three finite shapes. It proves that both branches have
+positive limiting probability and ties between branches vanish. Within-branch
+uniqueness, the second-order rate correction, gain limits and numerical
+bounds below remain written.
 
 **Result.** Hold the [generalized beta scale](../../../univariateML-cpp/include/cppunivariate/distributions/genbeta/README.md)
 $b$ fixed and fit all three shapes $p,q,a$. Suppose the true power

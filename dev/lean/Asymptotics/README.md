@@ -208,6 +208,21 @@ controls all maximizers simultaneously. For the beta scale use
 [NSBetaEndpointGlobal](Families/NSBetaEndpointGlobal.lean) treats either
 end of a translated or reflected beta sample.
 
+For a held generalized beta endpoint, [GenBetaGammaGlobal](Families/GenBetaGammaGlobal.lean)
+and [GenBetaGammaSelected](Families/GenBetaGammaSelected.lean) cover gamma truth
+at nonunit upper shape. At unit upper shape with all shapes free,
+[GenBetaRidgeSelection](Families/GenBetaRidgeSelection.lean) proves finite
+selection over both faces with high probability.
+[GenBetaRidgeJoint](Families/GenBetaRidgeJoint.lean) proves the joint
+law of the gain, power exponent, sign and product rate.
+[GenBetaRidgeExponents](Families/GenBetaRidgeExponents.lean) supplies the
+two other logarithmic exponents. See the [proof guide](../../research/asymptotics-coverage/marks.md).
+At a power law ending strictly below that endpoint,
+start with [GenBetaSoftResult](Families/GenBetaSoftResult.lean). The
+[proof guide](../../research/asymptotics-coverage/written.md#smaller-endpoint)
+connects the approximate left gamma optimization, the Poisson width law
+and the two tie preferences used to prove ordinary attainment probabilities.
+
 For a free endpoint and nuisance parameters, [GenBetaJointGlobal](Families/GenBetaJointGlobal.lean)
 proves a likelihood gap on the full positive domain and passes it to
 each slice. The regular laws for physical observations are in

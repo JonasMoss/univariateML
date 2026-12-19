@@ -148,14 +148,16 @@ def fixedPoint (p : Parameter) : InteriorPoint V :=
   ⟨fixedRateDomain,(isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 1)).inter
     (isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 2)),fixedTruth p,fixedTruth_mem p⟩
 
-theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
+theorem fixed_shell_witness_with_tail {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
     (sample : IIDSample P (law p)) :
     ∃ H : PeelingLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p)
-      (Held.matrixEquiv (fixedInformation_posDef hp hv)), PeelingBound sample H := by
+      (Held.matrixEquiv (fixedInformation_posDef hp hv)), PeelingBound sample H ∧
+      ∃ L : ℝ → ℝ≥0, (∃ M : ℝ≥0, ∀ r, 0 < r → r ≤ H.radius → L r ≤ M) ∧
+        ShellTailBound 2 sample (fixedCriterion p) (fixedScore p) (fixedPoint p).truth H.radius L := by
   let := probability hp
   let J := Held.matrixEquiv (fixedInformation_posDef hp hv)
   have hJ : (J : V →L[ℝ] V)=op (fixedInformation p) := Held.matrixEquiv_operator _
-  obtain ⟨ρ,hρ,hρ1,L,-,hLv,C,hC,hTail⟩ := fixed_shell_tail hp hv hv1 sample
+  obtain ⟨ρ,hρ,hρ1,L,hL,hLv,C,hC,hTail⟩ := fixed_shell_tail hp hv hv1 sample
   have hball : Metric.closedBall (fixedTruth p) ρ⊆fixedRateDomain := by
     intro u hu
     have hn := Metric.mem_closedBall.mp hu
@@ -185,7 +187,15 @@ theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv
             ⟪(J : V →L[ℝ] V) h,h⟫/2|≤_
          rw [hJ]
          exact hh h (hr.trans hρ1) hd,hsym,hpos⟩
-  exact ⟨H,H.peelingBound_of_tail (k := 2) (L := L) ⟨C,hC,hTail⟩ two_ne_zero hLv⟩
+  exact ⟨H,H.peelingBound_of_tail (k := 2) (L := L) ⟨C,hC,hTail⟩ two_ne_zero hLv,
+    L,hL,C,hC,hTail⟩
+
+theorem fixed_shell_witness {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
+    (sample : IIDSample P (law p)) :
+    ∃ H : PeelingLocalLikelihood (law p) (fixedPoint p) (fixedCriterion p) (fixedScore p)
+      (Held.matrixEquiv (fixedInformation_posDef hp hv)), PeelingBound sample H := by
+  obtain ⟨H, ht, _⟩ := fixed_shell_witness_with_tail hp hv hv1 sample
+  exact ⟨H, ht⟩
 
 theorem fixed_rate_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2<p.1) (hv1 : p.1≤1)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)

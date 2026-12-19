@@ -2,7 +2,10 @@
 
 Written proof, 13 December 2026. This bounds the total log likelihood gain
 when the power is so large that few observations inform the second shape.
-It has not been formalized in Lean.
+Lean proves a [smaller range sufficient for the reduction](../asymptotics-coverage/ridge.md)
+for ordinary fits. It gives a one-sided $o_p(\ell)$ improvement over the
+fitted exponential whenever $n/b_n=o(\ell)$ and $a\ge b_n\to\infty$.
+The wider $K=12$ range, sharper order and shifted face below remain written.
 
 ## Result
 

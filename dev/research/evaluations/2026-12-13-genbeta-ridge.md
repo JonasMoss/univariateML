@@ -10,6 +10,14 @@ the same law. The likelihood with **all three** shapes free behaves quite
 differently from estimation restricted to that ridge. The maximizer searches
 over a growing interval of log powers. Even its polynomial order is random.
 
+The [Lean proof map](../asymptotics-coverage/ridge.md) covers finite selection,
+the marginal product CLT, the [Gumbel log gain](../asymptotics-coverage/extremes.md)
+and both identities in (2). A second-moment
+argument proves selection independently of the extreme-value law.
+Lean also proves the [joint law in (1)](../asymptotics-coverage/marks.md)
+as convergence of signed rectangle probabilities, with the exponent
+approximations below. Almost sure uniqueness remains a written result.
+
 ## Theorem
 
 Take iid data with $\lambda_0\log(b/X)\sim\mathrm{Exp}(1)$,

@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Edge.General
 import all Asymptotics.Edge.General
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 set_option linter.style.header false
 
@@ -11,7 +12,7 @@ For a power edge `EdgeLaw ν c α` with `1 < α < 2`, the compensated
 inverse-distance score crossing and any square-integrable ordinary score
 with a CLT have the product limit (`fractional_mixed_crossing`). A fixed
 window crossing is a threshold of a bounded mark sum
-(`cut_crossing_as_mark_sum`), so `Endpoint.score_window_mixed` factors it
+(`cut_crossing_as_mark_sum`), so `Endpoint.rare_window_mixed_limit` factors it
 from the score (`fixed_window_mixed_limit`); the window cut error and the
 Poisson threshold continuity remove the window. `crossing_disagreement` and
 `mixed_tail_transfer` move the limit to an estimator whose score differs
@@ -104,16 +105,30 @@ theorem cut_crossing_as_mark_sum {ν : Measure ℝ} {c α : ℝ} (hα : 1 < α) 
   exact Endpoint.cappedInverse_crossing A y hH hC
 
 
-theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
+/-- The characteristic factor of a single observation can be replaced
+by its mean on every fixed rescaled endpoint window. This formulation
+also admits scores with infinite second moment at the opposite edge. -/
+@[expose] def RareRows (ν : Measure ℝ) (c α : ℝ) (G : ℕ → ℝ → E) : Prop :=
+  ∀ M : ℝ, 0 < M → ∀ u : E,
+    let g (n : ℕ) := Threshold.scoreChar u (G n) n
+    Tendsto (fun n : ℕ ↦ (n:ℝ) * ∫ x in Iic (M / Edge.scale c α n),
+      ‖g n x - ∫ y, g n y ∂ν‖ ∂ν) atTop (𝓝 0)
+
+theorem rareRows_constant {ν : Measure ℝ} [IsProbabilityMeasure ν] {c α : ℝ}
+    (h : Edge.EdgeLaw ν c α) {G : ℝ → E} (hG : Measurable G) (hG2 : MemLp G 2 ν) :
+    RareRows ν c α (fun _ ↦ G) :=
+  fun M hM u ↦ scoreChar_oscillation hG hG2 (Edge.scaled_tail h M hM) u
+
+theorem fixed_window_rows_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
     {c α : ℝ} (h : Edge.EdgeLaw ν c α) {p : ℝ → ℝ}
     (hp : Edge.EdgeDensity ν c α p) (hα : 1<α) (s : IIDSample P ν)
-    (G : ℝ → E) (hG : Measurable G) (hG2 : MemLp G 2 ν)
+    (G : ℕ → ℝ → E) (hG : ∀ n, Measurable (G n)) (hG2 : RareRows ν c α G)
     {Q : Measure E} [IsProbabilityMeasure Q]
-    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) Q)
+    (hclt : TendstoInDistribution (fun n ↦ normalizedScore s (G n) n) atTop id (fun _ ↦ P) Q)
     (M : ℕ) (hM : 0<M) (v t : ℝ) (u : E)
     (ht : 0<α*(M:ℝ)^(α-1)+t) :
     Tendsto (fun n ↦ ∫ ω in Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t,
-      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P)
+      Complex.exp ((↑⟪normalizedScore s (G n) n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 (((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u)) := by
   let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
   have hH : 0 < H := div_pos ht (sub_pos.mpr hα)
@@ -131,10 +146,34 @@ theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
   have hE (n : ℕ) := cut_crossing_as_mark_sum (c:=c) hα s n M v t hH hC
   have hq := Edge.Window.fixed_window_crossing_limit h hp hα s M v t ht
   simp_rw [hE] at hq ⊢
-  exact score_window_mixed s hG hG2 hclt (fun _ ↦ measurableSet_Iic)
-    (Edge.scaled_tail h M (Nat.cast_pos.mpr hM)) hw hzero (fun _ ↦ H) hq u
+  have hc := hclt.tendsto_charFun u
+  rw [Measure.map_id] at hc
+  have hpow : Tendsto (fun n ↦ (∫ x, Threshold.scoreChar u (G n) n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
+    refine hc.congr fun n ↦ ?_
+    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
+    exact (Threshold.scoreChar_unrestricted s u (hG n) n).symm
+  have h := rare_window_mixed_limit s hw
+    (fun n ↦ Threshold.scoreChar_measurable u (hG n) n)
+    (fun n x ↦ (Threshold.scoreChar_norm u (G n) n x).le)
+    (fun _ ↦ measurableSet_Iic) hzero (hG2 M (Nat.cast_pos.mpr hM) u) hpow (fun _ ↦ H) hq
+  refine h.congr fun n ↦ setIntegral_congr_fun₀ ?_ fun ω _ ↦ ?_
+  · exact nullMeasurableSet_lt aemeasurable_const
+      (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hw n).comp_aemeasurable (s.law i).aemeasurable)
+  · rw [← Fin.prod_univ_eq_prod_range (fun i ↦ Threshold.scoreChar u (G n) n (s.obs i ω)), Threshold.scoreChar_prod]
 
-
+theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    {c α : ℝ} (h : Edge.EdgeLaw ν c α) {p : ℝ → ℝ}
+    (hp : Edge.EdgeDensity ν c α p) (hα : 1<α) (s : IIDSample P ν)
+    (G : ℝ → E) (hG : Measurable G) (hG2 : MemLp G 2 ν)
+    {Q : Measure E} [IsProbabilityMeasure Q]
+    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) Q)
+    (M : ℕ) (hM : 0<M) (v t : ℝ) (u : E)
+    (ht : 0<α*(M:ℝ)^(α-1)+t) :
+    Tendsto (fun n ↦ ∫ ω in Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t,
+      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P)
+      atTop (𝓝 (((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u)) :=
+  fixed_window_rows_limit h hp hα s (fun _ ↦ G) (fun _ ↦ hG)
+    (rareRows_constant h hG hG2) hclt M hM v t u ht
 
 theorem cut_crossing_subset {ν : Measure ℝ} [IsProbabilityMeasure ν] {c α : ℝ} (h : EdgeLaw ν c α) (s : IIDSample P ν)
     (M : ℕ) (v t ε : ℝ) (hM : |v| ≤ (M:ℝ)) :
@@ -190,16 +229,16 @@ theorem cut_crossing_nullMeasurable {ν : Measure ℝ} {c α : ℝ} (hα : 1 < �
   exact ((measurable_cappedInverse C v).indicator measurableSet_Ioc).comp_aemeasurable
     ((s.law i).aemeasurable.const_mul _)
 
-theorem fractional_mixed_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
+theorem fractional_rows_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
     {c α : ℝ} (h : EdgeLaw ν c α) {p : ℝ → ℝ} (hpD : EdgeDensity ν c α p)
     (hα : 1<α) (hα2 : α<2) (s : IIDSample P ν)
-    (G : ℝ → E) (hG : Measurable G) (hG2 : MemLp G 2 ν)
+    (G : ℕ → ℝ → E) (hG : ∀ n, Measurable (G n)) (hG2 : RareRows ν c α G)
     {Q : Measure E} [IsProbabilityMeasure Q]
-    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) Q)
+    (hclt : TendstoInDistribution (fun n ↦ normalizedScore s (G n) n) atTop id (fun _ ↦ P) Q)
     (v : ℝ) (u : E) :
     Tendsto (fun n ↦ ∫ ω in {ω | ¬ Edge.feasible (Edge.scale c α n) n (fun i ↦ s.obs i ω) v ∨
       0 < Edge.score ν α (Edge.scale c α n) n (fun i ↦ s.obs i ω) v},
-      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P)
+      Complex.exp ((↑⟪normalizedScore s (G n) n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 (((poissonLaw α).real (poissonThresholdCrossing α v 0):ℂ)*charFun Q u)) := by
   obtain ⟨C,hC,hbound⟩ := Edge.inverse_tail_bound h hpD hα hα2
   have hbound' (M : ℝ) (hM : 1 ≤ M) : ∀ᶠ n : ℕ in atTop,
@@ -210,7 +249,7 @@ theorem fractional_mixed_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
   let F (n : ℕ) : Set Ω := {ω | ¬ Edge.feasible (Edge.scale c α n) n (fun i ↦ s.obs i ω) v ∨
       0 < Edge.score ν α (Edge.scale c α n) n (fun i ↦ s.obs i ω) v}
   let g (n : ℕ) (ω : Ω) :=
-    Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I)
+    Complex.exp ((↑⟪normalizedScore s (G n) n ω,u⟫ : ℂ)*Complex.I)
   let z := (L:ℂ)*charFun Q u
   have hF : Tendsto (fun n ↦ P.real (F n)) atTop (𝓝 L) :=
     Edge.fractional_crossing h hpD hα hα2 s v 0
@@ -262,7 +301,7 @@ theorem fractional_mixed_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
   let H (n : ℕ) := Window.cutError (c:=c) (α:=α) s n M v ε
   let zc := (Lc:ℂ)*charFun Q u
   have hE := Window.fixed_window_crossing_limit h hpD hα s M v ε hMp
-  have hEmix := fixed_window_mixed_limit h hpD hα s G hG hG2 hclt M hM v ε u hMp
+  have hEmix := fixed_window_rows_limit h hpD hα s G hG hG2 hclt M hM v ε u hMp
   have hzc : ‖zc-z‖ < 2*δ := by
     change ‖(Lc:ℂ)*charFun Q u-(L:ℂ)*charFun Q u‖ < _
     rw [← sub_mul,← Complex.ofReal_sub,norm_mul,Complex.norm_real,Real.norm_eq_abs]
@@ -309,6 +348,20 @@ theorem fractional_mixed_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     _ < η := by dsimp [δ] at *; linarith
 
+
+theorem fractional_mixed_crossing {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    {c α : ℝ} (h : EdgeLaw ν c α) {p : ℝ → ℝ} (hpD : EdgeDensity ν c α p)
+    (hα : 1<α) (hα2 : α<2) (s : IIDSample P ν)
+    (G : ℝ → E) (hG : Measurable G) (hG2 : MemLp G 2 ν)
+    {Q : Measure E} [IsProbabilityMeasure Q]
+    (hclt : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) Q)
+    (v : ℝ) (u : E) :
+    Tendsto (fun n ↦ ∫ ω in {ω | ¬ Edge.feasible (Edge.scale c α n) n (fun i ↦ s.obs i ω) v ∨
+      0 < Edge.score ν α (Edge.scale c α n) n (fun i ↦ s.obs i ω) v},
+      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P)
+      atTop (𝓝 (((poissonLaw α).real (poissonThresholdCrossing α v 0):ℂ)*charFun Q u)) :=
+  fractional_rows_crossing h hpD hα hα2 s (fun _ ↦ G) (fun _ ↦ hG)
+    (rareRows_constant h hG hG2) hclt v u
 
 /-- A rare disagreement does not change a bounded mixed integral. -/
 theorem mixed_tail_transfer {A B : ℕ → Set Ω}

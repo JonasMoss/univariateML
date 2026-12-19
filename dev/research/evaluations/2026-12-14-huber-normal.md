@@ -7,8 +7,58 @@ Consider the exact likelihood with location, scale and cutoff all
 free. The true observations are $X_i=\mu_0+\sigma_0 Z_i$ for iid
 standard normals $Z_i$. Write $\phi,\bar\Phi$ for the standard
 normal density and survival function. This proof uses global
-confinement and consistency from the linked argument. It has not
-been formalized in Lean.
+confinement and consistency from the linked argument.
+
+**Lean status.** For standard normal truth with location and scale
+fixed, [HuberTail.likelihood_limit](../../lean/Asymptotics/Families/HuberTailLikelihood.lean)
+proves convergence of the log likelihood curve in the uniform topology
+on $t\in[A,\infty]$ for every fixed real $A$. Put $u=e^{-t/3}$ to make
+this the closed interval $[0,e^{-A/3}]$, with the normal density at
+$u=0$. The assumptions are $b_n\to\infty$ and $n\phi(b_n)/b_n^5\to1$.
+[HuberTail.reference_exists](../../lean/Asymptotics/Families/HuberTailBase.lean)
+verifies that the exact positive roots below satisfy these assumptions.
+For all sufficiently large $n$, the curve uses the ordinary cutoff
+$b_n+t/b_n$ at every finite shift in the interval.
+
+[HuberTailFit](../../lean/Asymptotics/Families/HuberTailFit.lean)
+proves joint convergence of the maximizing shift and gain to the
+maximizer and maximum of (1) **restricted to this interval**.
+Any measurable choice maximizing with probability tending to one is
+allowed. The limiting maximizer is unique and finite and the maximum
+is positive almost surely. The shift report assigns zero on the
+exceptional exact normal decision. The probability that no finite
+trial beats the specified truth tends to zero.
+
+[HuberTail.profiled_limit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+allows a fresh location and scale fit at every cutoff over the same
+compact search within a bounded root-$n$ box about standardized truth.
+The shift and gain over the best normal in this search retain their
+limit, independent of the limiting scores with joint law
+$N(0,\operatorname{diag}(1,2))$. The companion `plugin_limit` allows
+any root-$n$ tight plug-in.
+
+[HuberTail.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves that a finite trial in the window strictly beats the best
+normal fit over **all** locations and positive scales with probability
+tending to one.
+
+[HuberTail.window_fit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+gives the first-order joint limit (2) on $[A,\infty]$ with all
+locations and positive scales allowed. It uses $\sqrt n(\hat\sigma-1)$
+at standardized truth. The nuisance limit is $(A_0,B_0/2)$ for independent
+$A_0\sim N(0,1)$ and $B_0\sim N(0,2)$, independent of the limiting
+cutoff process. The theorem `near_face_gap` excludes uniformly near-optimal
+trials as $t\to+\infty$, including the exact normal.
+
+[HuberTail.global_rates](../../lean/Asymptotics/Families/HuberTailGlobalRates.lean)
+excludes large negative shifts uniformly over all competitive triples.
+[HuberTail.result](../../lean/Asymptotics/Families/HuberTailResult.lean)
+gives the unrestricted first-order joint law at standardized truth.
+With probability tending to one every global winner is interior and
+the chart statistics agree with the reported cutoff shift and scale
+(`physical_eq`). Finite-sample uniqueness and the finer corrections
+in (3) remain separate written arguments. See the
+[verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result
 
@@ -23,6 +73,16 @@ centered Gaussian process on $\mathbb R$ with covariance
 $$
  K(s,t)=e^{-\max(s,t)}(12+6|s-t|+|s-t|^2).
 $$
+Dividing $G(t)$ by its standard deviation $\sqrt{12}e^{-t/2}$ yields
+stationary noise with correlation
+$$
+ e^{-|h|/2}(1+|h|/2+h^2/12)
+$$
+at lag $h$. This is the Matérn $5/2$ form with length scale $2\sqrt5$.
+[HuberTail.matern_correlation](../../lean/Asymptotics/Families/HuberTailBase.lean)
+checks the identity. [Issue #88](https://github.com/JonasMoss/univariateML/issues/88)
+tracks the state space interpretation and the comparison with Laplace truth.
+
 Define
 $$
  H(t)=G(t)-6e^{-t},\qquad

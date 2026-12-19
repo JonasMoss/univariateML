@@ -43,6 +43,8 @@ def edge(f, free, point):
     if point in {"edge exponent =1", "shape2=1"}:
         if endpoint_only and f != "genbeta":
             return "law", "", "Unique inclusive endpoint fit and n-rate exponential inward error."
+        if f == "nsbeta" and free == {"min", "max"}:
+            return "law", "", "Inclusive contact and independent opposite endpoint limit, including two contacts."
         if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
             return "law", "", "Inclusive endpoint and full-sample opposite shape. Independent exponential and Gaussian limits."
         if f in {"pareto3", "pareto4", "fpareto"} and free in ({"min", "scale"}, {"min", "shape1"}):
@@ -61,8 +63,11 @@ def edge(f, free, point):
             return "law", "", "Global joint scale and nuisance fit with upper shape held."
         if f == "nsbeta" and free in ({"min", "shape2"}, {"max", "shape1"}):
             return "law", "", "Global joint fit of one endpoint and the opposite shape."
-        if f == "nsbeta" and free == {"min", "max"} and point == "edge exponent >2":
-            return "law", "", "Global fit of both endpoints with both shapes held above two."
+        if f == "nsbeta" and free == {"min", "max"}:
+            if point == "edge exponent >2":
+                return "law", "", "Global fit of both endpoints with both shapes held above two."
+            return "law", "", ("Both held shapes above one, at least one at most two. "
+                               "Independent scaled outward errors on standardized support.")
     return "law", source, "Finite global fit eventually. Use the joint law in the proof."
 
 
@@ -79,6 +84,11 @@ def classify(x):
     if x["status"] not in {"written", "lean"}:
         raise ValueError(f"No global decision for {f} / {h} / {p}")
 
+    if (f, h, p) in {
+            ("gb2", "all free", "lnorm [atlas limit 6]"),
+            ("fpareto", "min", "shifted lnorm; subtract min before fitting [atlas limit 6]")}:
+        return "law", "", ("Closed global fit on standardized log excesses. "
+                           "Joint estimator and gains, with exact branch probabilities.")
     if p == "interior" and (f == "fpareto" or
                             (f == "gb2" and h in {"shape1", "shape3"})):
         return "law", "", "Gaussian on the free block after global restriction."
@@ -219,7 +229,8 @@ def check_written(rows, evidence):
     table = re.findall(r"^\| `([a-z-]+)` \| (\d+) \|", text, re.MULTILINE)
     if sorted((name, int(n)) for name, n in table) != sorted(counts.items()):
         raise ValueError("Update the route table in written.md")
-    print("Written laws:", len(plan), "rows in", len(counts), "routes")
+    print("Written laws:", len(plan), "rows in", len(counts),
+          "route" if len(counts) == 1 else "routes")
 
 
 def generate():

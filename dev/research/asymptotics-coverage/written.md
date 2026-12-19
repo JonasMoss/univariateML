@@ -1,12 +1,13 @@
-# The remaining written pointwise laws
+# Proof guide for the pointwise estimator laws
 
-18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
+19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 824 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other 18 have written evidence.
-A row describes a truth and a fitting mask. Several rows can share one
-experiment, and one row can contain exceptional truths. The index assigns
-each row one primary proof route so that the counts add up.
+All 842 global law rows now have Lean-labelled evidence under the
+hypotheses of the cited results. The [written inventory](written.csv)
+has no outstanding rows. The last two entries shared the same generalized
+beta ridge at unit upper shape. A row describes a truth and a fitting
+mask. Several rows can share one experiment, and one row can contain
+exceptional truths.
 
 The [two-endpoint results](two-endpoints.md) include the fractional
 Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws),
@@ -15,8 +16,9 @@ and the [Laplace contact law](two-endpoints.md#tukey-contact-competition).
 The [uniform alias law](two-endpoints.md#global-clearance-limit) completes
 the 27 compatible Tukey estimator rows. The three other rows concern
 incompatible truths.
-The two-fractional beta theorem
-covers a subset of a row that also includes mixed exponents.
+The [two-endpoint beta laws](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+cover all pairs of held shapes at least one, including one or two
+inclusive contacts on standardized support.
 
 **All 15 tracked NIG estimator laws have Lean evidence.** The sixteenth
 entry is incompatible because a finite held tilt excludes the Lévy
@@ -40,23 +42,26 @@ rows assigned to Gaussian endpoint smoothing have Lean evidence.
 The [held-mean SGED law](#sged-with-mean-held-at-uniform-truth)
 completes the five GED and SGED estimator laws at uniform truth.
 
+The four [one-sided GB2 and Feller–Pareto laws](#gb2-and-fellerpareto-at-pareto-or-power-truth)
+now have Lean proofs, including conditional limits of the original parameters.
+The two [double Pareto fits](#gb2-and-fellerpareto-at-double-pareto-truth)
+have a joint mixed-rate law and total gain over truth.
+
 ## Where to start
 
-Each [index entry](written.csv) gives a written source relative to this
-directory and one starting module under
-[Asymptotics/Families](../../lean/Asymptotics/Families/). A starting
-module can supply a chart, bounds, a related limit, or an argument to
-adapt. Read the full evidence cell for companion proofs. The last column
-below gives a target for assembly or further proof.
+The [full map](coverage.csv) lists the proofs for each truth and mask.
+The notes below collect the arguments for families that previously
+had written evidence only.
 
-| Route | Rows | Shared argument and remaining decision |
-|---|---:|---|
-| `log-edge` | 5 | GB2 and Feller–Pareto (4) have two widths and competing axes. For generalized beta below its held endpoint (1), control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 4 | GB2 and Feller–Pareto at double Pareto truth and Huber at Laplace truth have shrinking central regions. Huber at normal truth moves into the tails. Localize the process maximum in each scaling. |
-| `smooth-face` | 3 | At lognormal or skew-normal truth, identify the first nonzero score after fitting nuisance parameters. Prove exact selection for GB2, Feller–Pareto and skew-t. The GB2 pair also chooses between two orientations. |
-| `two-ends` | 3 | Nonstandard beta with both endpoints free. Combine contact, critical and fractional laws with the opposite edge, including mixed exponents. |
-| `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
-| `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
+Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
+At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
+describes a fit restricted to the ridge. Freeing the upper shape adds a
+score indexed by the log power. Lean proves [finite selection](../../lean/Asymptotics/Families/GenBetaRidgeSelection.lean)
+with probability tending to one, strict comparison with both boundary
+families and a [Gaussian product rate](../../lean/Asymptotics/Families/GenBetaRidgeProduct.lean).
+The [joint estimator theorem](marks.md) proves independence of the
+Gumbel gain, uniform log-power exponent, fair sign and Gaussian product
+limit for any measurable maximizing choice.
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.
@@ -64,6 +69,633 @@ The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
+
+## Generalized beta at gamma truth
+
+Hold the endpoint $b$ fixed and observe iid $Y=\log(b/X)$ with gamma
+shape $q_0>0$ and rate $r_0>0$. Write $a$ for power and $p$ for
+lower shape. For $q_0\ne1$ the same Lean proof covers upper shape $q$
+held at truth or estimated. The [global theorem](../../lean/Asymptotics/Families/GenBetaGammaGlobal.lean)
+constructs measurable choices maximizing with probability tending to one.
+It excludes distant finite and gamma fits and all feasible shifted
+exponentials. The joint law applies to any measurable maximizing choices
+with that probability, for both the full and gamma-restricted fit.
+
+The coordinates are $r=pa+(q-1)a/2$, $q$ and $u=a^2$. Center
+$(-Y,\log Y,(q_0-1)Y^2/24)$ to obtain the
+[score](../../lean/Asymptotics/Families/GenBetaGammaScore.lean), let $J$ be its
+covariance and take $Z\sim N(0,J)$. The root-$n$ limit maximizes
+$Z^T h-h^T J h/2$ over $h_u\ge0$, with $h_q=0$ if held. Let $B$
+be the restricted maximizer at $h_u=0$. The
+[efficient direction](../../lean/Asymptotics/Families/GenBetaGammaAxis.lean)
+$w$ has $w_u=1$, respects the hold and is $J$-orthogonal to the
+restricted subspace. Write $d=w^TJw>0$ and $U=(Z^Tw)_+/d$.
+Then the full limit is $B+Uw$. In the original coordinates,
+
+$$
+ n^{1/4}(\widehat a,\widehat{pa}-r_0)
+ \Rightarrow (\sqrt U,-(q_0-1)\sqrt U/2).
+$$
+
+At zero power the product denotes the fitted gamma rate.
+[Twice the gain](../../lean/Asymptotics/Families/GenBetaGammaGain.lean)
+over the gamma fit tends to $dU^2$, a half point mass at zero and
+half $\chi^2_1$. A [separate decision proof](../../lean/Asymptotics/Families/GenBetaGammaSelected.lean)
+shows that the exact gamma flag agrees with the nonpositive efficient
+sample score with probability tending to one. It converges jointly
+with the estimates and gains to $1_{\{Z^Tw\le0\}}$. Thus each branch
+has limiting probability $1/2$. On the finite branch the
+[conditional law](../../lean/Asymptotics/Families/GenBetaGammaConditional.lean)
+of $\widehat p/n^{1/4}$ tends to that of $r_0/\sqrt U$ given $U>0$.
+The [profile score identity](../../lean/Asymptotics/Families/GenBetaGammaScoreFormula.lean)
+gives the coefficient-of-variation comparison at rate $q/\bar Y$.
+The full argument using fitted nuisance parameters and the uniqueness
+claims are in the [written proof](../evaluations/2026-12-13-genbeta-gamma.md).
+
+At $q_0=1$ the squared-power score vanishes. With $q$ held,
+[only the product](../../lean/Asymptotics/Families/GenBetaUnitShapeLimit.lean)
+is identified and its root-$n$ error tends to $N(0,r_0^2)$.
+This completes the held row. With $q$ free, this truth is exactly the
+[exponential ridge](../evaluations/2026-12-13-genbeta-ridge.md) in the
+separate `shape2=1` row. The [joint proof](marks.md) covers both rows.
+
+### Smaller endpoint
+
+For the [shifted power law](../evaluations/2026-12-13-genbeta-power.md)
+write $Y_i=c+X_i$, $c>0$, with exponential excesses of rate $r_0$.
+For $0<p\le1$ and $e^{-ac}\le1/2$, the
+[profile bounds](../../lean/Asymptotics/Families/GenBetaSoftProfile.lean)
+compare the exact likelihood with the profiled left-gamma likelihood.
+The explicit trial $q_*=np/\sum_i e^{-aY_i}$ loses at most
+$3ne^{-ac}$ relative to the proxy, and no positive $q$ beats the proxy
+by more than $2ne^{-ac}$. The error is
+[uniformly](../../lean/Asymptotics/Families/GenBetaSoftWindow.lean)
+$o(\tau)$ on bounded positive windows of $pa$ and $\tau=nr_0/a$.
+
+For sufficiently large $a$ and $r_0/2\le pa\le1.01r_0$, the
+[width bound](../../lean/Asymptotics/Families/GenBetaSoftWidths.lean)
+puts the probability of any finite trial matching or beating the sharp
+fit at the same rate with $\tau\notin(1,r_0M]$ at most $8400/(r_0M)$.
+[Shape recovery](../../lean/Asymptotics/Families/GenBetaSoftRecovery.lean)
+gives $q/q_*\to1$ for trials doing at least as well as $q_*$ as power
+diverges with $p\le1$ and product bounded below.
+
+The [global fit theorem](../../lean/Asymptotics/Families/GenBetaSoftResult.lean)
+now supplies the missing localization and decision law. Its
+[recovery lemma](../../lean/Asymptotics/Families/GenBetaSoftRecover.lean)
+uses the empty region below $c$. Convergence of the log density above
+$c$ pins down $pa$. Bounded power would then leave positive mass below
+$c$. An [affinity gap](../../lean/Asymptotics/Families/GenBetaSoftAffinity.lean)
+and [empirical comparison](../../lean/Asymptotics/Families/GenBetaSoftExclude.lean)
+give this localization simultaneously for all competitive finite trials.
+[Gamma competitors](../../lean/Asymptotics/Families/GenBetaSoftGamma.lean)
+lose uniformly. The width gap and upper-shape bound give a
+[compact search](../../lean/Asymptotics/Families/GenBetaSoftSearch.lean)
+in $a,p,q/q_*$. It yields [measurable maximizing choices](../../lean/Asymptotics/Families/GenBetaSoftExist.lean)
+with probability tending to one, with either tie preference.
+
+Write $A=pa$, $\tau=nr_0/a$ and $\widehat c=\log q/a$ on the finite
+branch. On the sharp branch use its fitted rate, zero width and
+$\widehat c=\min_i Y_i$. Let $U_0=0$ and let $U_j$ for $j\ge1$ be
+the successive arrivals of a unit-rate Poisson process. For $t>0$ put
+
+$$
+ B(t)=t\log\frac{t}{e^{1-\gamma}\sum_{j\ge0}e^{-U_j/t}},\qquad B(0)=0.
+$$
+
+Let $T$ maximize $B$, and take $E\sim\mathrm{Exp}(1)$ and $G\sim N(0,1)$
+independently of each other and the arrivals. The
+[joint estimator theorem](../../lean/Asymptotics/Families/GenBetaSoftLaw.lean)
+gives, for every measurable choice maximizing with probability tending to one,
+
+$$
+ (\widehat\tau,nr_0(\widehat c-c),\sqrt n(\widehat A-r_0),1_{\{\widehat\tau=0\}})
+ \Rightarrow (T,E+B(T)+(1-\gamma)T,-r_0 G,1_{\{T=0\}}).
+$$
+
+[Approximate maximization](../../lean/Asymptotics/Families/GenBetaSoftJoint.lean)
+suffices to transfer the left gamma race. The [bulk comparison](../../lean/Asymptotics/Families/GenBetaSoftBulk.lean)
+replaces the fitted inverse rate by the sample mean of excesses with
+error $o_P(n^{-1/2})$. The [transition proof](../../lean/Asymptotics/Families/GenBetaSoftTransition.lean)
+bounds the location error by the width times $|\log(q/q_*)|$.
+[Conditional on finite selection](../../lean/Asymptotics/Families/GenBetaSoftConditional.lean)
+the triple $(n\widehat p,\widehat a/n,\log\widehat q/n)$ tends to
+$(T,r_0/T,cr_0/T)$ given $T>0$.
+
+The [width law](../../lean/Asymptotics/Families/GenBetaSoftPositive.lean)
+coincides with the scalar SGED optimizer law, giving $0<P(T=0)<1$.
+[Opposite tie preferences](../../lean/Asymptotics/Families/GenBetaSoftProbability.lean)
+have the same limiting decision probability. With probability tending
+to one all winners therefore agree on the branch. The probability of
+ordinary finite attainment for the original observations $b e^{-Y_i}$
+tends to $1-P(T=0)$. When only the sharp branch wins, its value is
+the unattained supremum over finite triples. Uniqueness within the
+finite branch, the second-order rate correction, gain limits and the
+numerical probability bounds remain in the [written proof](../evaluations/2026-12-13-genbeta-power.md).
+
+### Smaller endpoint verification
+
+The 21 targets below passed together. The axiom check of 88 public
+theorems found only `propext`, `Classical.choice` and `Quot.sound`.
+The GPD module now reuses the shared boundedness lemma in
+[RelativeArgmax](../../lean/Asymptotics/Basic/RelativeArgmax.lean).
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 1-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GPDUnitProfile \
+  Asymptotics.Families.GenBetaSoftAffinity \
+  Asymptotics.Families.GenBetaSoftBounded \
+  Asymptotics.Families.GenBetaSoftBox \
+  Asymptotics.Families.GenBetaSoftBulk \
+  Asymptotics.Families.GenBetaSoftConditional \
+  Asymptotics.Families.GenBetaSoftExclude \
+  Asymptotics.Families.GenBetaSoftExist \
+  Asymptotics.Families.GenBetaSoftFit \
+  Asymptotics.Families.GenBetaSoftGamma \
+  Asymptotics.Families.GenBetaSoftJoint \
+  Asymptotics.Families.GenBetaSoftLaw \
+  Asymptotics.Families.GenBetaSoftLocal \
+  Asymptotics.Families.GenBetaSoftPositive \
+  Asymptotics.Families.GenBetaSoftProbability \
+  Asymptotics.Families.GenBetaSoftRecover \
+  Asymptotics.Families.GenBetaSoftResult \
+  Asymptotics.Families.GenBetaSoftSearch \
+  Asymptotics.Families.GenBetaSoftSharp \
+  Asymptotics.Families.GenBetaSoftTransfer \
+  Asymptotics.Families.GenBetaSoftTransition
+```
+
+### Generalized beta verification
+
+The following check covers the gamma face.
+
+All 40 targeted modules passed together. The axiom check of 172 public
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 1-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GenBetaFixedEmpiricalBound \
+  Asymptotics.Chaining.NormalizedFaceMean \
+  Asymptotics.Chaining.CenteredLogNormalizer \
+  Asymptotics.Families.GenBetaGammaAffinity \
+  Asymptotics.Families.GenBetaGammaAxis \
+  Asymptotics.Families.GenBetaGammaChange \
+  Asymptotics.Families.GenBetaGammaChord \
+  Asymptotics.Families.GenBetaGammaChordEnvelope \
+  Asymptotics.Families.GenBetaGammaChordRaw \
+  Asymptotics.Families.GenBetaGammaConditional \
+  Asymptotics.Families.GenBetaGammaDensity \
+  Asymptotics.Families.GenBetaGammaEmpirical \
+  Asymptotics.Families.GenBetaGammaEnvelope \
+  Asymptotics.Families.GenBetaGammaExclude \
+  Asymptotics.Families.GenBetaGammaExist \
+  Asymptotics.Families.GenBetaGammaExpansion \
+  Asymptotics.Families.GenBetaGammaFaceApprox \
+  Asymptotics.Families.GenBetaGammaGain \
+  Asymptotics.Families.GenBetaGammaGap \
+  Asymptotics.Families.GenBetaGammaGaussian \
+  Asymptotics.Families.GenBetaGammaGlobal \
+  Asymptotics.Families.GenBetaGammaJoint \
+  Asymptotics.Families.GenBetaGammaLogChord \
+  Asymptotics.Families.GenBetaGammaMean \
+  Asymptotics.Families.GenBetaGammaRecover \
+  Asymptotics.Families.GenBetaGammaReport \
+  Asymptotics.Families.GenBetaGammaResidual \
+  Asymptotics.Families.GenBetaGammaScore \
+  Asymptotics.Families.GenBetaGammaScoreFormula \
+  Asymptotics.Families.GenBetaGammaSelected \
+  Asymptotics.Families.GenBetaGammaShift \
+  Asymptotics.Families.GenBetaGammaSteps \
+  Asymptotics.Families.GenBetaGammaTilt \
+  Asymptotics.Families.GenBetaGammaWindow \
+  Asymptotics.Families.GenBetaSinh \
+  Asymptotics.Families.GenBetaSinhChord \
+  Asymptotics.Families.GenBetaSoftProfile \
+  Asymptotics.Families.GenBetaSoftRecovery \
+  Asymptotics.Families.GenBetaSoftWidths \
+  Asymptotics.Families.GenBetaSoftWindow
+```
+
+## Skew-t at skew-normal truth
+
+Write $t=1/\nu\in[0,1]$. The restricted fit sets $t=0$ and re-estimates
+location, scale and slant. Both fits include infinite slants in the closure.
+For every finite true slant, including zero, and every positive scale,
+[SkewTFaceFit](../../lean/Asymptotics/Families/SkewTFaceFit.lean)
+constructs measurable global maximizers almost surely for each $n\ge3$.
+[SkewTFaceConfine.localize](../../lean/Asymptotics/Families/SkewTFaceConfine.lean)
+puts all winners in any fixed neighborhood of the truth with probability
+tending to one. It even allows a sufficiently small positive shortfall
+per observation from the log likelihood at truth. The compact separation
+step uses [square roots of likelihood ratios](../../lean/Asymptotics/Confine/PositiveTruth.lean)
+so that a competing density can vanish.
+
+**Nonzero true slant.** [SkewTFace.joint_law](../../lean/Asymptotics/Families/SkewTFaceJoint.lean)
+gives the joint limit of the normalized score, both root-$n$ parameter
+errors and both negative log gains over truth. The two estimators project
+the same Gaussian vector in the information metric onto the half-space
+and its boundary. The general [Face.peeling_nested](../../lean/Asymptotics/Face/PeelingJoint.lean)
+theorem uses a single likelihood expansion for both fits. In particular,
+for the optimized total log likelihoods, `lr_law` gives
+$$
+  2(\ell_{\rm full}-\ell_{\rm face})\ \Rightarrow\
+  (\max\{0,Z\})^2,\qquad Z\sim N(0,1).
+$$
+**Exact selection.** Weak convergence alone gives the upper bound
+$1/2$ on the limiting probability of a skew-normal winner. Positive
+gains shrinking to zero could contribute to the atom. The additional
+[selection theorems](../../lean/Asymptotics/Families/SkewTFaceSelection.lean)
+prove that the full mass comes from exact selection. Write $Z_n$ for
+the normalized score at truth, $I$ for the information matrix and
+$w=I^{-1}e_4$. With probability tending to one, **every global winner**
+obeys the same rule,
+$$
+  \hat t=0\ \Longleftrightarrow\ \langle Z_n,w\rangle\le0,\qquad
+  \hat t>0\ \Longleftrightarrow\ \langle Z_n,w\rangle>0.
+$$
+The proof compares a selector preferring finite degrees of freedom
+with one preferring the face. Both follow the score sign, so ties
+between branches have vanishing probability. Each branch has limiting
+probability $1/2$, even counting ties toward both. This leaves open
+uniqueness within a branch in Lean.
+
+**Why the sign decides.** The [curvature theorem](../../lean/Asymptotics/Families/SkewTFaceCurvature.lean)
+holds for any fixed direction $w$, including at zero slant. For nearby
+$q$ and feasible small steps $0<b\le a$, the one-observation log
+density satisfies
+$$
+ b[\ell_x(q)-\ell_x(q+aw)]+a[\ell_x(q)-\ell_x(q-bw)]
+ \le ba^2 B(x),\qquad E B(X)<\infty .
+$$
+At a maximum the total loss for the outward step $b$ is nonnegative,
+even if the step has to be extremely short. Summing and dividing by
+$b$ bounds the loss for the inward step $a=c/\sqrt n$ by a constant
+times $c^2$ with high probability. A sufficiently negative efficient
+score would force a loss of order $c$ by the local expansion. The
+[sign argument](../../lean/Asymptotics/Face/SelectionStep.lean) thus
+rules out an interior maximum, however close to the face.
+
+The delicate term is the moving Student CDF. Translate each integration
+variable to keep the upper endpoint fixed. The [three normalized kernels](../../lean/Asymptotics/Face/IntegralChord.lean)
+each integrate to one, so applying $\log u\le u-1$ makes the extra
+terms cancel after integration. To control the remaining error, let
+$k_s$ be the Student density at reciprocal degrees of freedom $s$.
+For every positive integer $N$ and $0\le s\le1/(2N)$,
+$$
+   k_s(y)(2N+y^2)^N
+$$
+is nonincreasing in $y^2$. This [relative tail estimate](../../lean/Asymptotics/Families/StudentConditionalTail.lean)
+controls the conditional moments even far into a tail. We choose $N$
+after finding the polynomial degree in the [translated kernel expansion](../../lean/Asymptotics/Families/SkewTFaceLines.lean).
+
+**Zero true slant.** At a normal truth $N(\mu,\sigma^2)$, write $Z_3,Z_4$
+for independent standard normals, $b=\sqrt{2/\pi}$ and
+$A=\sqrt[3]{\sqrt6 Z_3/[b(2b^2-1)]}$. The cube root is real.
+[SkewTSym.selected_law](../../lean/Asymptotics/Families/SkewTSymSelected.lean)
+gives the joint law for any measurable choices of the two global
+maximizers, allowing failure on events of vanishing probability.
+The full fit has the following physical limits.
+
+$$
+\left(
+ n^{1/6}\frac{\hat\xi-\mu}{\sigma},\
+ n^{1/3}\left(\frac{\hat\omega}{\sigma}-1\right),\
+ n^{1/6}\hat\alpha,\ \sqrt n\,\hat t,\ \mathbf1_{\{\hat t=0\}}
+\right)
+\ \Rightarrow\
+\left(-bA,\ b^2 A^2/2,\ A,\ \sqrt{2/3}\,(Z_4)_+,\ \mathbf1_{\{Z_4\le0\}}\right).
+$$
+
+The restricted fit shares the first three limits. The joint report
+also includes the normalized score, the two fits in centered coordinates
+and their negative log gains over truth. In the [Lean chart](../../lean/Asymptotics/Families/SkewTSymFit.lean)
+the adjusted scale is relative skew-normal standard deviation minus one
+plus $t$. The skewness coordinate is $(4-\pi)\tau^3/2$, where
+$\tau=b\alpha/\sqrt{1+(1-b^2)\alpha^2}$. These coordinates give information
+$\operatorname{diag}(1,2,1/6,3/2)$. The [two projections](../../lean/Asymptotics/Families/SkewTSymProjection.lean)
+differ only in the last coordinate. Twice the gain over the restricted
+fit converges to $(Z_4)_+^2$, an equal mixture of a point mass at zero
+and $\chi^2_1$.
+
+**Which branch wins?** Compute the central moments $M_j$ with divisor $n$.
+With probability tending to one, **every** global maximizer has finite
+degrees of freedom exactly when $M_4/M_2^2>3$. Otherwise all select the
+skew-normal face. Each event has limiting probability one half.
+[SkewTSym.kurtosis_test, half_laws and likelihood_ratio](../../lean/Asymptotics/Families/SkewTSymResult.lean)
+apply directly to the observed data. The [written calculation](../evaluations/2026-12-14-st-normal.md)
+also discusses uniqueness within the winning branch and a finer
+correction to the kurtosis comparison. Those claims remain written.
+
+**Why the singularity is manageable.** The inverse cubic chart has
+unbounded derivative at symmetry. The [remainder identity](../../lean/Asymptotics/Families/SkewTSymSplit.lean)
+separates the skew-normal remainder from $t$ times a difference of
+likelihood slopes in the physical parameters. For that second term,
+continuity of the chart suffices. A [half-Hölder bound](../../lean/Asymptotics/Families/SkewTSymQuotient.lean)
+and [tenth moments](../../lean/Asymptotics/Chaining/TenthChaining.lean)
+give a fifth power of distance, enough for a four-dimensional index.
+Together with the [mean expansion](../../lean/Asymptotics/Families/SkewTSymMean.lean)
+this yields the [uniform local likelihood approximation](../../lean/Asymptotics/Families/SkewTSymExpansion.lean).
+
+A physical step in $t$ also changes adjusted scale. The
+[oblique chord argument](../../lean/Asymptotics/Families/SkewTSymSelectionStep.lean)
+uses orthogonality to control that extra component. It proves exact
+selection from the sign of the fourth Hermite score. This score equals
+$-45$ times the Bhattacharjee fourth-order score, so the same
+[empirical kurtosis comparison](../../lean/Asymptotics/Families/SkewTSymKurtosis.lean)
+applies with reversed sign. [Face.joint_of_sign](../../lean/Asymptotics/Face/JointDecision.lean)
+adjoins the indicator to the joint law whenever the deciding score is
+continuous in the report and its limit gives zero probability to ties.
+
+### Symmetric skew-t verification
+
+The 30 targeted modules passed together. The axiom check of 151 public
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.SkewTFaceSelection \
+  Asymptotics.Chaining.PowerModulus \
+  Asymptotics.Face.JointDecision \
+  Asymptotics.Families.HalfHolderModulus \
+  Asymptotics.Families.SkewTFaceTieRules \
+  Asymptotics.Families.SkewTSymAffine \
+  Asymptotics.Families.SkewTSymChart \
+  Asymptotics.Families.SkewTSymExpansion \
+  Asymptotics.Families.SkewTSymFit \
+  Asymptotics.Families.SkewTSymJoint \
+  Asymptotics.Families.SkewTSymKurtosis \
+  Asymptotics.Families.SkewTSymMean \
+  Asymptotics.Families.SkewTSymMeanBound \
+  Asymptotics.Families.SkewTSymMeanChart \
+  Asymptotics.Families.SkewTSymProjection \
+  Asymptotics.Families.SkewTSymQuotient \
+  Asymptotics.Families.SkewTSymQuotientBound \
+  Asymptotics.Families.SkewTSymReport \
+  Asymptotics.Families.SkewTSymResult \
+  Asymptotics.Families.SkewTSymSelected \
+  Asymptotics.Families.SkewTSymSelection \
+  Asymptotics.Families.SkewTSymSelectionStep \
+  Asymptotics.Families.SkewTSymSplit \
+  Asymptotics.Families.SkewTSymStochastic \
+  Asymptotics.Families.SkewTSymTaylor \
+  Asymptotics.Families.SkewTSymTaylorEnvelope \
+  Asymptotics.Families.SkewTSymTaylorIntegral \
+  Asymptotics.Families.SkewTSymTaylorKernel \
+  Asymptotics.Chaining.TenthChaining \
+  Asymptotics.Chaining.TenthMoment
+```
+
+### Skew-t verification
+
+Both targeted builds passed. The audits of 62 and 48 theorem declarations
+found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.PositiveTruth \
+  Asymptotics.Families.SkewTFaceChart \
+  Asymptotics.Families.SkewTFaceSeparation \
+  Asymptotics.Families.SkewTFaceConfine \
+  Asymptotics.Chaining.NonsmoothFaceLimit \
+  Asymptotics.Families.Supp3STDirectLip \
+  Asymptotics.Face.PeelingJoint \
+  Asymptotics.Families.SkewTFaceFit \
+  Asymptotics.Families.SkewTFaceDirect \
+  Asymptotics.Families.SkewTFaceJoint \
+  Asymptotics.Families.Supp3STSymmetric \
+  Asymptotics.Face.SelectionStep \
+  Asymptotics.Face.SelectionChord \
+  Asymptotics.Families.SkewTFaceDecision
+
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.PolynomialJet \
+  Asymptotics.Face.IntegralChord \
+  Asymptotics.Families.StudentKernelCurvature \
+  Asymptotics.Families.StudentConditionalTail \
+  Asymptotics.Families.StudentCDFChord \
+  Asymptotics.Families.SkewTFaceLines \
+  Asymptotics.Families.SkewTFaceCurvature \
+  Asymptotics.Families.SkewTFaceSelection
+```
+
+## Huber likelihood windows
+
+Both **global fits with all three parameters free** have Lean proofs.
+For a standardized sample, let $(U,M)$ be the unique maximizing width
+and the maximum of the drifted Gaussian curve on $[0,\infty)$. Both
+are strictly positive almost surely. The table below applies to global
+fits with $(U,M)$ in place of $(U_T,M_T)$. Gain is the total log
+likelihood difference from the best fit on the true face.
+
+* At Laplace truth, [HuberCore.result](../../lean/Asymptotics/Families/HuberCoreResult.lean)
+  gives the squared cutoff law. [HuberCore.physical_result](../../lean/Asymptotics/Families/HuberCorePhysical.lean)
+  gives the same $\sqrt U$ limit for both $n^{1/6}\hat\epsilon$ and
+  $n^{1/6}\hat\sigma$, jointly with gain and the nuisance errors.
+* At normal truth, [HuberTail.result](../../lean/Asymptotics/Families/HuberTailResult.lean)
+  gives the fitted shift $-3\log U$, gain and nuisance errors. The
+  [reference sequence](../../lean/Asymptotics/Families/HuberTailBase.lean)
+  solves $n\phi(b_n)=b_n^5$ with $b_n>0$ for $n>0$.
+
+Both proofs construct measurable choices and apply to every such choice
+winning on the closed chart with probability tending to one. With
+probability tending to one every winner is interior and the original
+likelihood attains its maximum (`physical_winners`, `physical_attained`).
+Finite-sample uniqueness and the finer normal corrections remain written.
+
+### From fixed windows to the global maximum
+
+A trial within any fixed total log likelihood loss of truth must stay
+in a bounded width window with arbitrarily high probability. The
+bounds apply simultaneously to all location and scale refits.
+
+* [HuberCore.global_rates](../../lean/Asymptotics/Families/HuberCoreEscape.lean)
+  controls $n(m^2+(s-1)^2+\epsilon^6)$, where $s$ is effective scale.
+  The deterministic loss absorbs the empirical fluctuations on successive
+  ranges of this quantity.
+* [HuberTail.global_rates](../../lean/Asymptotics/Families/HuberTailGlobalRates.lean)
+  bounds the shift from below. The loss for a large cutoff $a$ is of
+  order $n\phi(a)/a^5$. This grows as the shift moves left. The
+  [mixed term bound](../../lean/Asymptotics/Families/HuberTailMixedBound.lean)
+  pays for the effect of nuisance refitting with part of that loss and
+  the quadratic loss in the normal likelihood.
+
+[HuberHalfLine](../../lean/Asymptotics/Families/HuberHalfLine.lean)
+combines consistent window laws and proves that the limiting maximizer
+is finite, positive and unique. [HuberHalfStability](../../lean/Asymptotics/Families/HuberHalfStability.lean)
+then transfers the maximizing width and gain jointly with an independent
+Gaussian vector. The same transfer handles both endpoints.
+
+### Fixed cutoff windows
+
+[HuberWindowFit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+allows all locations and all positive scales on each fixed cutoff window.
+In standardized coordinates the two versions of `window_fit` give the
+joint law of the fitted cutoff, gain over the best unrestricted face,
+and fitted nuisance errors. Write $u$ for the width coordinate and
+$(U_T,M_T)$ for the maximizing width and maximum of the limiting
+drifted Gaussian curve on $[0,T]$. The third column gives the limit
+of the first two reported quantities. The last column gives the
+independent limit of the root-$n$ location and scale errors.
+
+| Truth | Width $u$ | Cutoff statistic and gain | Nuisance estimates |
+|---|---|---|---|
+| Laplace | $n^{1/3}\epsilon^2$ | $(\sqrt{U_T},M_T)$ for $n^{1/6}\hat\epsilon$ and gain | $N(0,I_2)$ using effective scale $\sigma/\epsilon$ |
+| Normal | $e^{-t/3}$, $t=b_n(\epsilon-b_n)$ | $(-3\log U_T,M_T)$ for fitted shift and gain | $N(0,\operatorname{diag}(1,1/2))$ using ordinary scale |
+
+[HuberWindowLaw](../../lean/Asymptotics/Families/HuberWindowLaw.lean)
+gives existence of a measurable choice maximizing with probability
+tending to one, and the limit for **every** such choice. The continuous
+profile agrees with the unrestricted profile at all cutoffs simultaneously
+with probability tending to one. On exceptional samples the construction
+uses the rectangle $[-1,1]\times[1/2,3/2]$. At the exact normal decision
+the reported shift is set to zero.
+
+The reason refitting works uniformly is that subtracting the likelihood
+at the true location and scale **at the same cutoff** removes the whole
+cutoff term from the local expansion. At each cutoff the standardized
+loss is convex. [HuberWindowBarrier](../../lean/Asymptotics/Families/HuberWindowBarrier.lean)
+therefore applies one root-$n$ bound to all competitive nuisance pairs,
+using the inverse-scale argument below.
+[HuberWindowRefit](../../lean/Asymptotics/Families/HuberWindowRefit.lean)
+then compares every maximizing pair with the feasible quadratic optimum
+$I^{-1}Z_n$. The quadratic loss from moving away is at least half the
+squared distance, giving uniform $o_P(1)$ error on the root-$n$ scale.
+
+[HuberWindowGap](../../lean/Asymptotics/Families/HuberWindowGap.lean)
+also rules out near-maximizers at the true face. For every $T>0$ and
+failure probability $\eta>0$, some $\delta>0$ works for all sufficiently
+large $n$. The outer probability that **any** trial with $u\le\delta$
+comes within $\delta$ log likelihood units of the window optimum is
+below $\eta$. This includes the exact face and arbitrary nuisance
+parameters. In the normal chart this excludes the large positive
+shift tail. The global bounds above control the other end.
+
+### Fixed nuisance benchmarks
+
+* At [Laplace truth](../evaluations/2026-12-14-huber-laplace.md),
+  [HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean)
+  gives the joint limit of the fitted cutoff and gain over truth on
+  $0\le n^{1/3}\epsilon^2\le T$. The limit has a unique maximizer and
+  a strictly positive maximum for each fixed $T>0$.
+* At [normal truth](../evaluations/2026-12-14-huber-normal.md),
+  [HuberTailFit](../../lean/Asymptotics/Families/HuberTailFit.lean)
+  gives the joint limit of the maximizing shift $t=b_n(\epsilon-b_n)$
+  and gain over truth for $t\in[A,\infty]$ at every fixed $A$.
+  The exact normal face is included. A finite cutoff beats the specified
+  truth with probability tending to one.
+
+### Refitting location and scale
+
+[HuberProfileFit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+gives the joint limit of the fitted cutoff, the gain and the normalized
+location and scale scores. In each of `HuberCore` and `HuberTail` there
+are two versions.
+
+* `plugin_limit` uses the same measurable location and scale estimates
+  throughout the window. Their root-$n$ errors must be tight. They may
+  depend on the same sample as the cutoff.
+* `profiled_limit` reoptimizes location and scale at every cutoff,
+  including the face. Use the same deterministic nonempty compact set
+  $K_n$ at every cutoff, with positive scales. In standardized units it
+  must eventually lie in $|m|,|s-1|\le R/\sqrt n$ for some fixed $R$.
+  Here $s$ denotes effective scale $\sigma/\epsilon$ at the Laplace
+  end and ordinary scale at the normal end.
+
+In both versions the cutoff and gain retain their fixed-nuisance limit.
+The gain is now relative to the corresponding plug-in or profiled face.
+The probability that no cutoff improves on that face tends to zero.
+The result allows any measurable cutoff choice maximizing with probability
+tending to one. The limiting score vector is independent of the whole
+limiting gain curve. Its covariance is $I_2$ at Laplace truth and
+$\operatorname{diag}(1,2)$ at normal truth. These are score covariances.
+A restricted nuisance maximizer can hit the boundary of $K_n$.
+
+[HuberJointExpansion](../../lean/Asymptotics/Families/HuberJointExpansion.lean)
+explains the cancellation. Uniformly over the cutoff window and bounded
+root-$n$ perturbations $v$, the joint log likelihood gain over truth is
+$$
+ G_n(u)+v^\top Z_n-\tfrac12 v^\top I v+o_P(1).
+$$
+The same random quadratic appears at the face, where $G_n(0)=0$.
+Its maximum cancels when forming the profile gain. The direct
+[profile comparison](../../lean/Asymptotics/Families/HuberProfile.lean)
+only needs the uniform change in $G_n$ under refitting.
+
+[HuberRareScore](../../lean/Asymptotics/Families/HuberRareScore.lean)
+and [HuberRarePath](../../lean/Asymptotics/Families/HuberRarePath.lean)
+give a separate sufficient condition for independence. If a single
+observation contributes $D_n$ to a path evaluation, it suffices that
+$\sqrt n D_n\to0$ almost everywhere and $n E D_n^2$ converges to a finite
+limit, given the marginal limits and square integrability. This makes
+$E|\sqrt n D_n S|\to0$ for every fixed square-integrable score $S$.
+The proof passes through finite linear combinations to the continuous
+path and the full score vector.
+
+### Beating the unrestricted face
+
+[HuberBeatFace](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves `beat_fitted_face` at **both** endpoints. With probability tending
+to one, the maximum over the entire true face is attained and a finite
+Huber trial in the specified window beats it strictly. This comparison
+allows every location and every positive scale on the face.
+
+[HuberFaceBarrier](../../lean/Asymptotics/Families/HuberFaceBarrier.lean)
+explains how the compact comparison suffices. On the event
+$\|Z_n\|\le B$, take a box of radius $(2B+2)/\sqrt n$ in both nuisance
+coordinates. When the uniform quadratic approximation error is below
+one, every point on the boundary loses to truth. A more distant face
+fit competitive with truth would give a competitive point on that
+boundary. Indeed, the physical segment from $(0,1)$ to $(m,s)$ has
+scale $d=1+t(s-1)$, and its standardized residual is the mixture of
+the endpoint residuals with weights $(1-t)/d$ and $ts/d$. Convexity
+of the loss and concavity of log inverse scale give the comparison.
+Score tightness then removes the bound on $B$ in probability.
+
+### Gaussian path and maximization
+
+[HuberTailFunctional](../../lean/Asymptotics/Families/HuberTailFunctional.lean)
+extends the compact Gaussian convergence argument to unbounded contributions.
+Pointwise third absolute moments control finite projections. A uniform
+second moment bound on increments gives tightness. For Huber the key
+estimate in $u=e^{-t/3}$ is
+$nE[(B_n(v)-B_n(u))^2]\le C_A(v-u)^2$, where $B_n$ is the single-observation
+tail bump. For $0\le u\le v/2$ the second moment at $v$ suffices. For
+$v/2<u\le v$ the cutoff difference is at most $6(v-u)/(vb_n)$, and
+the first moment of the bump at $v$ controls the squared increment.
+
+[HuberGaussianWindow](../../lean/Asymptotics/Families/HuberGaussianWindow.lean)
+isolates the compact maximization step. For a continuous centered Gaussian
+process with variance $ju^3$, strict increase of covariance with the
+right endpoint gives uniqueness under continuous drift. Decorrelation
+along a sequence approaching zero gives positive excursions arbitrarily
+near zero under drift $-ju^3/2$. The Laplace application verifies these
+conditions with $j=1/20$. The
+[normal application](../../lean/Asymptotics/Families/HuberTailGeometry.lean)
+verifies the same conditions with $j=12$.
+
+Run the following from the repository root to check the Lean modules.
+
+```bash
+LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.Huber{CoreKernel,CoreProcess,CoreLikelihood,CoreCovariance,GaussianWindow,CoreFit} \
+  Asymptotics.Families.Huber{TailProduct,TailCovariance,TailCLT,TailFDD,TailVector} \
+  Asymptotics.Families.HuberTail{Base,Width,Increment,Row,Functional,Process,Moment,Drift,Geometry,Likelihood,Fit} \
+  Asymptotics.Families.Huber{RareScore,RarePath,FaceScore,CoreJoint,TailJoint} \
+  Asymptotics.Families.Huber{CoreRefitMoment,CoreRefitShift,CoreRefit,CorePlug,TailRefit} \
+  Asymptotics.Families.Huber{NormalLAN,LaplaceLAN,JointExpansion} \
+  Asymptotics.Families.Huber{Profile,CoreProfile,TailProfile,ProfileLimit,ProfileFit} \
+  Asymptotics.Families.Huber{FaceBarrier,BeatFace} \
+  Asymptotics.Families.Huber{CoreSlice,TailSlice,NuisanceArgmax} \
+  Asymptotics.Families.HuberWindow{Barrier,Refit,Select,Choice,Law,Gap,Fit}
+
+LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.Huber{CoreBalance,CoreChoice,CoreEnvelope,CoreEscape,CoreGlobalFit} \
+  Asymptotics.Families.Huber{CoreHalfLine,CoreMatch,CoreNested,CorePhysical,CoreResult} \
+  Asymptotics.Families.Huber{CoreShell,CoreShellChart,CoreShellMean,HalfLine,HalfStability} \
+  Asymptotics.Families.Huber{SharpBound,TailChart,TailChoice,TailEscape,TailGlobalFit} \
+  Asymptotics.Families.Huber{TailGlobalRates,TailHalfLine,TailMatch,TailMixed,TailMixedBound} \
+  Asymptotics.Families.Huber{TailNested,TailResult,TailShell,TailShellDrift,TailShellMoment}
+```
 
 ## Smoothing, minima and knots in Lean
 
@@ -607,6 +1239,65 @@ ties and gives the first-order joint law for each mask. See the
 [written analysis](../evaluations/2026-12-13-nig-cauchy.md) for the
 next-order difference between the two regular fits.
 
+### GB2 and Feller–Pareto at double Pareto truth
+
+The [joint expansion and profiled width law](../evaluations/2026-12-13-gb2-edges.md#refitting-the-join-and-both-rates-in-lean)
+allow the join and both tail rates to move. On each bounded cube-root
+width interval, [the maximizing width and gain over the best sharp fit](../../lean/Asymptotics/Families/GB2CubicJointFit.lean)
+have the same limits after local profiling. The full regular score
+vector has an independent Gaussian limit. The nuisance search can be
+any deterministic nonempty compact set within $o(n^{-1/3})$ of truth.
+The [global bounds and attainment proof](../../lean/Asymptotics/Families/GB2CubicGlobal.lean)
+give both rates for every competitive chart trial. With probability
+tending to one, [a measurable choice attains the closed maximum](../../lean/Asymptotics/Families/GB2CubicSelect.lean)
+and every winning density is finite GB2. The [half-line argmax](../../lean/Asymptotics/Families/GB2CubicHalfLine.lean)
+is unique and strictly positive almost surely. The [global width law](../../lean/Asymptotics/Families/GB2CubicWidthLaw.lean)
+keeps the gain over the unrestricted sharp fit and the independent
+regular score. The [quadratic comparison](../../lean/Asymptotics/Families/GB2CubicTransfer.lean)
+at the fitted width and at zero gives the [joint law](../../lean/Asymptotics/Families/GB2CubicJointLaw.lean)
+for the regular vector, width and total gain. The [original-data result](../../lean/Asymptotics/Families/GB2CubicResult.lean)
+covers both rows with the same measurable estimator. It gives the
+[log rate law](../../lean/Asymptotics/Families/GB2CubicLogRates.lean),
+the [physical parameter law](../../lean/Asymptotics/Families/GB2CubicPhysical.lean)
+and comparison with every positive tuple with probability tending to one.
+
+### GB2 and Feller–Pareto at Pareto or power truth
+
+The [common experiment](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-one-sided-laws)
+covers the two one-sided truths in both masks after centering, taking
+logs, reflecting the power case and standardizing the rate. The
+[global theorem](../../lean/Asymptotics/Families/GB2EdgeSelected.lean)
+constructs a measurable estimator from the sorted standardized sample.
+The probability that a chart member attains the global maximum tends
+to one. The joint law gives the contact relative to the minimum, both
+widths, gain, rate, minimum and both exact zero-width indicators.
+It [also holds](../../lean/Asymptotics/Families/GB2EdgeTransfer.lean)
+for any measurable sorted-sample report satisfying the finite comparisons
+with probability tending to one. All four [face probabilities](../../lean/Asymptotics/Families/GB2EdgeFaces.lean)
+converge even when defined by existence of a global maximizer on that face. The limiting hard probability
+[satisfies](../../lean/Asymptotics/Families/GB2EdgeHardMass.lean)
+$0<p_{\rm hard}\le1-e^{-4}$ independently of any estimator assumptions.
+
+[Consistency](../../lean/Asymptotics/Families/GB2EdgeConsistency.lean)
+already follows from matching the fitted hard likelihood on the spacing
+path. The [opposite orientations](../../lean/Asymptotics/Families/GB2EdgeEscapes.lean)
+eventually lose even to the unit rate at the minimum. This supplies the
+hypotheses for the [exact axis decisions](../evaluations/2026-12-13-gb2-edges.md#exact-decisions-on-both-open-axes-in-lean).
+The [twice log likelihood gain](../../lean/Asymptotics/Families/GB2EdgeTruth.lean)
+over fully specified truth tends in distribution to $2M+2E_1+Z^2$.
+
+The [standardized estimator law](../evaluations/2026-12-13-gb2-edges.md#attainment-and-selection-in-lean)
+needs no assumed maximizer. A [direct spacing proof](../../lean/Asymptotics/Families/GB2EdgeInterior.lean)
+gives a strictly positive limiting probability of a finite GB2 fit,
+both for existence of such a maximizer and for the selected estimator.
+The [conditional law](../../lean/Asymptotics/Families/GB2EdgeConditional.lean)
+recovers the power, both shapes and the log scale error jointly. The
+[original-sample theorem](../../lean/Asymptotics/Families/GB2EdgeOriginal.lean)
+starts with the Pareto or reflected power law above the fixed minimum.
+The selector excludes failures from finite selection. On that branch it
+[maximizes the original likelihood](../../lean/Asymptotics/Families/GB2EdgeMaximal.lean)
+over all positive tuples. See the [formulas for both orientations](../evaluations/2026-12-13-gb2-edges.md#conditional-physical-laws-in-lean).
+
 ### GB2 and Feller–Pareto at lognormal truth
 
 The [quadratic experiment](../../lean/Asymptotics/Families/GB2NormalQuadratic.lean)
@@ -618,14 +1309,21 @@ bound](../../lean/Asymptotics/Families/GB2NormalQuadraticSlope.lean)
 controls the additional error in the face comparison proportionally to
 $h$, even for very small positive heights.
 
-For the [Gaussian score experiment](../../lean/Asymptotics/Families/GB2NormalScore.lean)
-the interior wins with probability $1/2$, each log gamma orientation
-with probability $1/4$, and the lognormal with probability zero.
-[Likelihood transfer](../../lean/Asymptotics/Families/GB2NormalScoreTransfer.lean)
-gives the joint fit, gains and exact decisions assuming the comparison
-and baseline errors become arbitrarily small with high probability.
-Both rows remain written until the [likelihood analysis](../evaluations/2026-12-13-gb2-normal.md)
-supplies localization and these errors for the physical fits.
+The [global law](../evaluations/2026-12-13-gb2-normal.md#global-estimator-law-in-lean)
+gives the joint fit, both gains and exact decisions on standardized log
+excesses. The finite fit wins with limiting probability $1/2$, each log
+gamma orientation with $1/4$, and the lognormal with zero.
+[Uniform log-concave separation](pointwise-tools.md#uniform-separation-for-log-concave-fits)
+excludes every fixed chart complement and the three Pareto limits,
+including endpoint contacts. [Parameter recovery](../../lean/Asymptotics/Families/GB2NormalIdentification.lean)
+uses the quadratic equation for the negative slope.
+
+[Measurable selection](../../lean/Asymptotics/Families/GB2NormalAttainment.lean)
+on a fixed box now gives global attainment with probability tending to
+one. The [six-moment reduction](../../lean/Asymptotics/Families/GB2NormalLAN.lean)
+and [fitted lognormal baseline](../../lean/Asymptotics/Families/GB2NormalBaseline.lean)
+supply the local comparisons. [GB2Normal.global_law and exists_global_law](../../lean/Asymptotics/Families/GB2NormalConfine.lean)
+cover both rows without assuming consistency or uniqueness.
 
 ### EMG at translated exponential truth
 

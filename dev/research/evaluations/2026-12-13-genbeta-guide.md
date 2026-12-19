@@ -51,7 +51,10 @@ the intersection at one. The other rows cover that intersection with
 all shapes free and a power law with a smaller endpoint. The fixed
 $q\ne1$ exponential case is additional. As of 15 December, the
 [three regular interiors](../asymptotics-coverage/pointwise-tools.md#regular-coordinate-fits)
-have global Lean proofs. The boundary and singular laws here remain written.
+have global Lean proofs. The [gamma face in Lean](../asymptotics-coverage/written.md#generalized-beta-at-gamma-truth)
+covers both masks for $q_0\ne1$ and the product at held $q=1$. The [smaller-endpoint law](../asymptotics-coverage/written.md#smaller-endpoint)
+also has a global Lean proof, including both branches and the conditional finite shapes.
+The [joint law at the free ridge](../asymptotics-coverage/marks.md) also has a Lean proof.
 
 ## Three different selection mechanisms
 

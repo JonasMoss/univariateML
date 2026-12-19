@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Basic.RelativeArgmax
 public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitWinner
 public import Asymptotics.Basic.RelativeArgmax

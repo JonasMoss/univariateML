@@ -239,10 +239,10 @@ fpareto,all free,min+scale+shape1+shape2+shape3,1<edge exponent <2,unbounded,par
 fpareto,min,scale+shape1+shape2+shape3,interior,law,coverage.csv,lean,,Gaussian on the free block after global restriction.
 fpareto,min,scale+shape1+shape2+shape3,shifted trgamma; subtract min before fitting [atlas limit 4],law,coverage.csv,lean,,
 fpareto,min,scale+shape1+shape2+shape3,shifted invtrgamma; subtract min before fitting [atlas limit 5],law,coverage.csv,lean,,
-fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],law,coverage.csv,written,,
-fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],law,coverage.csv,written,,
-fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],law,coverage.csv,written,,
-fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
+fpareto,min,scale+shape1+shape2+shape3,shifted lnorm; subtract min before fitting [atlas limit 6],law,coverage.csv,lean,,"Closed global fit on standardized log excesses. Joint estimator and gains, with exact branch probabilities."
+fpareto,min,scale+shape1+shape2+shape3,shifted pareto; subtract min before fitting [atlas limit 7],law,coverage.csv,lean,,
+fpareto,min,scale+shape1+shape2+shape3,shifted power; subtract min before fitting [atlas limit 8],law,coverage.csv,lean,,
+fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,lean,,
 fpareto,min+scale+shape2,shape1+shape3,interior,law,coverage.csv,lean,,Gaussian on the free block after global restriction.
 fpareto,min+shape1,scale+shape2+shape3,interior,law,coverage.csv,lean,,Gaussian on the free block after global restriction.
 fpareto,min+shape1,scale+shape2+shape3,invweibull [atlas limit 2],law,coverage.csv,lean,,
@@ -338,10 +338,10 @@ gamma,shape,scale,interior,law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,interior,law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,trgamma [atlas limit 4],law,coverage.csv,lean,,
 gb2,all free,scale+shape1+shape2+shape3,invtrgamma [atlas limit 5],law,coverage.csv,lean,,
-gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],law,coverage.csv,written,,
-gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],law,coverage.csv,written,,
-gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],law,coverage.csv,written,,
-gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,written,,
+gb2,all free,scale+shape1+shape2+shape3,lnorm [atlas limit 6],law,coverage.csv,lean,,"Closed global fit on standardized log excesses. Joint estimator and gains, with exact branch probabilities."
+gb2,all free,scale+shape1+shape2+shape3,pareto [atlas limit 7],law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,power [atlas limit 8],law,coverage.csv,lean,,
+gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],law,coverage.csv,lean,,
 gb2,scale+shape1+shape2,shape3,interior,law,coverage.csv,lean,,
 gb2,scale+shape2,shape1+shape3,interior,law,coverage.csv,lean,,
 gb2,scale+shape2+shape3,shape1,interior,law,coverage.csv,lean,,
@@ -380,14 +380,14 @@ genbeta,all free,scale+shape1+shape2+shape3,edge exponent =1,unbounded,beta.md,l
 genbeta,all free,scale+shape1+shape2+shape3,1<edge exponent <2,unbounded,beta.md,lean-local,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
 genbeta,all free,scale+shape1+shape2+shape3,shape2=1,unbounded,beta.md,lean,UnivariateML.Endpoint2GeneralizedBeta.endpoint_spike,A moving endpoint has its own shape free.
 genbeta,scale,shape1+shape2+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint. True shape2 differs from one.
-genbeta,scale,shape1+shape2+shape3,shape2=1,law,coverage.csv,written,,
-genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],law,coverage.csv,written,,
-genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],law,coverage.csv,written,,
+genbeta,scale,shape1+shape2+shape3,shape2=1,law,coverage.csv,lean,,
+genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],law,coverage.csv,lean,,
+genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],law,coverage.csv,lean,,
 genbeta,scale+shape1,shape2+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint and lower shape. Includes shape2=1.
 genbeta,scale+shape1+shape3,shape2,interior (regular stratum),law,coverage.csv,lean,,
 genbeta,scale+shape2,shape1+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint. True shape2 differs from one.
 genbeta,scale+shape2,shape1+shape3,shape2=1,law,coverage.csv,lean,,
-genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],law,coverage.csv,written,,
+genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],law,coverage.csv,lean,,
 genbeta,scale+shape2+shape3,shape1,interior (regular stratum),law,coverage.csv,lean,,
 genbeta,scale+shape3,shape1+shape2,interior (regular stratum),law,coverage.csv,lean,,
 genbeta,shape1,scale+shape2+shape3,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.GB3EndpointBound.held_shape1_failure,A moving endpoint has its own shape free.
@@ -493,8 +493,8 @@ ht,nu,mu+sigma,interior,law,coverage.csv,lean,,
 ht,nu+sigma,mu,interior,law,coverage.csv,lean,,
 ht,sigma,mu+nu,interior,law,coverage.csv,lean,,
 huber,all free,epsilon+mu+sigma,interior,law,coverage.csv,lean,,
-huber,all free,epsilon+mu+sigma,norm [atlas limit 2],law,coverage.csv,written,,
-huber,all free,epsilon+mu+sigma,laplace [atlas limit 3],law,coverage.csv,written,,
+huber,all free,epsilon+mu+sigma,norm [atlas limit 2],law,coverage.csv,lean,,
+huber,all free,epsilon+mu+sigma,laplace [atlas limit 3],law,coverage.csv,lean,,
 huber,epsilon,mu+sigma,interior,law,coverage.csv,lean,,
 huber,epsilon+mu,sigma,interior,law,coverage.csv,lean,,
 huber,epsilon+sigma,mu,interior,law,coverage.csv,lean,,
@@ -681,10 +681,10 @@ nsbeta,shape1,max+min+shape2,0<edge exponent <1,unbounded,beta.md,lean,Univariat
 nsbeta,shape1,max+min+shape2,edge exponent =1,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape1,max+min+shape2,1<edge exponent <2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape1_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape1+shape2,max+min,edge exponent >2,law,coverage.csv,lean,,Global fit of both endpoints with both shapes held above two.
-nsbeta,shape1+shape2,max+min,edge exponent =2,law,beta.md,written,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape1+shape2,max+min,edge exponent =2,law,coverage.csv,lean,,"Both held shapes above one, at least one at most two. Independent scaled outward errors on standardized support."
 nsbeta,shape1+shape2,max+min,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Endpoint3NonstandardBeta.fixed_shapes_failure,Subunit contact.
-nsbeta,shape1+shape2,max+min,edge exponent =1,law,beta.md,written,,Exact contact. Use the full sample and identify aliases.
-nsbeta,shape1+shape2,max+min,1<edge exponent <2,law,beta.md,written,,Finite global fit eventually. Use the joint law in the proof.
+nsbeta,shape1+shape2,max+min,edge exponent =1,law,coverage.csv,lean,,"Inclusive contact and independent opposite endpoint limit, including two contacts."
+nsbeta,shape1+shape2,max+min,1<edge exponent <2,law,coverage.csv,lean,,"Both held shapes above one, at least one at most two. Independent scaled outward errors on standardized support."
 nsbeta,shape2,max+min+shape1,edge exponent >2,unbounded,beta.md,lean-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape2,max+min+shape1,edge exponent =2,unbounded,beta.md,written-local,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
 nsbeta,shape2,max+min+shape1,0<edge exponent <1,unbounded,beta.md,lean,UnivariateML.Base9NonstandardBeta.held_shape2_endpoint_spike,A moving endpoint has its own shape free.
@@ -960,7 +960,7 @@ sstd,xi,mean+nu+sd,interior,law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,snorm [atlas limit 24],law,coverage.csv,lean,,
 sstd,xi,mean+nu+sd,two-piece t with 2 degrees of freedom [atlas limit 25],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,interior,law,coverage.csv,lean,,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
-st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,written,,
+st,all free,alpha+nu+omega+xi,sn [atlas limit 1],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,ht [atlas limit 2],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,reflected half-t [atlas limit 3],law,coverage.csv,lean,,
 st,all free,alpha+nu+omega+xi,hnorm [atlas limit 4],law,coverage.csv,lean,,

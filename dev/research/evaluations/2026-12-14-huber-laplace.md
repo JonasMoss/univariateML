@@ -3,8 +3,48 @@
 Written proof, 14 December 2026. This uses
 [global consistency](2026-12-14-huber-global.md) and adapts the
 [double Pareto argument](2026-12-13-gb2-edges.md#double-pareto-truth)
-to a compactly supported change in log density. The new limits have
-not been formalized in Lean.
+to a compactly supported change in log density.
+
+**Lean status.** With $m=s=0$ and $0\le u=n^{1/3}h\le T$ for fixed
+$T>0$, [HuberCore.likelihood_limit](../../lean/Asymptotics/Families/HuberCoreLikelihood.lean)
+proves convergence in the uniform topology to the Gaussian law in (1),
+specified by its mean and covariance. In
+[HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean),
+`fit_limit` covers every measurable choice maximizing on the window
+with probability tending to one. The reported pair in `tuning_limit`
+is $(n^{1/6}\widehat\epsilon,\text{gain})$ for a measurable maximizer.
+The comparison in `beat_truth` is against the specified Laplace density.
+
+[HuberCore.profiled_limit](../../lean/Asymptotics/Families/HuberProfileFit.lean)
+allows a fresh fit at every cutoff over a common compact search for
+location and effective scale $b$, within a bounded root-$n$ box about
+standardized truth. The same pair now measures gain over the best Laplace
+fit in that search. Its limit is independent of the limiting two scores,
+which have joint law $N(0,I_2)$. The companion `plugin_limit` allows
+any root-$n$ tight plug-in.
+
+[HuberCore.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
+proves that a finite trial in the window strictly beats the best
+Laplace fit over **all** locations and positive scales with probability
+tending to one.
+
+[HuberCore.window_fit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+allows all locations and all positive effective scales on $0\le u\le T$.
+It gives the joint limit of $n^{1/6}\hat\epsilon$, gain over the best
+Laplace fit and the two root-$n$ nuisance errors, using $\hat b-1$
+at standardized truth. The nuisance limit is $N(0,I_2)$, independent
+of the limiting cutoff process. The theorem `near_face_gap` also excludes
+uniformly near-optimal trials with $u$ close to zero.
+
+[HuberCore.global_rates](../../lean/Asymptotics/Families/HuberCoreEscape.lean)
+excludes large widths uniformly over all competitive triples.
+[HuberCore.result](../../lean/Asymptotics/Families/HuberCoreResult.lean)
+gives the global law at standardized truth.
+[HuberCore.physical_result](../../lean/Asymptotics/Families/HuberCorePhysical.lean)
+includes the reported scale and cutoff, which share the same sixth-root
+limit. With probability tending to one every global winner is interior.
+Finite-sample uniqueness remains a written argument. See the
+[verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 **Result.** With probability tending to one the exact global maximum
 is unique and finite. The fitted Gaussian core has halfwidth of order

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SupportLogConcavePeak
-public import Asymptotics.Families.SupportEmpiricalIntervals
+public import Asymptotics.Families.LogConcaveEmpirical
 import all TauCeti.Probability.Process.EmpiricalMeasure
 
 set_option linter.style.header false
@@ -30,29 +30,6 @@ open scoped ENNReal
 namespace Asymptotics.BetaEmpirical
 
 variable {ν : Measure ℝ} [IsProbabilityMeasure ν]
-
-private theorem small_tail {f : ℝ → ℝ} (hfm : Measurable f) (hfi : Integrable f ν)
-    {η : ℝ} (hη : 0 < η) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∃ W : ℝ → ℝ, Integrable W ν ∧ (∫ x, W x ∂ν) < η ∧
-      ∀ x, 0 ≤ W x ∧ 2 - M - f x ≤ W x := by
-  let W (n : ℕ) (x : ℝ) := max 0 (2 - n - f x)
-  have hm (n : ℕ) : AEStronglyMeasurable (W n) ν :=
-    (measurable_const.max (measurable_const.sub hfm)).aestronglyMeasurable
-  have hb (n : ℕ) : ∀ᵐ x ∂ν, ‖W n x‖ ≤ 2 + |f x| := by
-    refine ae_of_all _ fun x ↦ ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ W n x from le_max_left _ _)]
-    exact max_le (by positivity) (by linarith [neg_abs_le (f x), Nat.cast_nonneg (α:=ℝ) n])
-  have hi : Integrable (fun x ↦ 2 + |f x|) ν := (integrable_const _).add hfi.abs
-  have ht : Tendsto (fun n ↦ ∫ x, W n x ∂ν) atTop (𝓝 (∫ _ : ℝ, (0 : ℝ) ∂ν)) := by
-    apply tendsto_integral_of_dominated_convergence _ hm hi hb
-    refine ae_of_all _ fun x ↦ tendsto_const_nhds.congr' ?_
-    filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (2 - f x))]
-      with n hn
-    exact (max_eq_left (show 2 - n - f x ≤ 0 by linarith)).symm
-  rw [integral_zero] at ht
-  obtain ⟨n, hn⟩ := (ht.eventually (Iio_mem_nhds hη)).exists
-  exact ⟨n, by positivity, W n, hi.mono' (hm n) (hb n), hn,
-    fun x ↦ ⟨le_max_left _ _, le_max_right _ _⟩⟩
 
 private theorem level_bounded {u : ℝ} {g : ℝ → ℝ}
     (hc : ∀ a, Convex ℝ {x | x ∈ Ioi u ∧ a < g x})
@@ -95,7 +72,7 @@ private theorem comparison [NullSingletonClass ν] {f : ℝ → ℝ}
       IntegrableOn (fun x ↦ exp ((g x - f x) / 2)) (Ioi u) ν →
       (∫ x in Ioi u, exp ((g x - f x) / 2) ∂ν) ≤ 1 - η →
       (∫ x, clip u M g x ∂μ) ≤ (∫ x, f x ∂ν) + M - η := by
-  obtain ⟨M, hM, W, hiW, hW, hWb⟩ := small_tail hfm hfi (show 0 < η / 2 by positivity)
+  obtain ⟨M, hM, W, hiW, hW, hWb⟩ := LogConcaveFit.small_tail hfm hfi (show 0 < η / 2 by positivity)
   let C := 1 + |log B| + M
   have hC : 0 < C := by unfold C; positivity
   refine ⟨M, η / (4 * C), by positivity, ?_⟩
