@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Threshold.ContactLimit
-public import Asymptotics.Threshold.JumpScaleLimits
+public import Asymptotics.Families.JumpScaleExamples
 public import Asymptotics.Threshold.ParetoContactFit
 public import Asymptotics.Families.ParetoContactLaw
 public import Asymptotics.Families.ParetoClanContact

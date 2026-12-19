@@ -1,9 +1,9 @@
 module
 
-public import Asymptotics.ExpFamily.Gamma
+public import Asymptotics.ExpFamily.Families.Gamma
 public import Asymptotics.ExpFamily.Coordinates
 public import Asymptotics.ExpFamily.DataTransform
-import all Asymptotics.ExpFamily.Gamma
+import all Asymptotics.ExpFamily.Families.Gamma
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false

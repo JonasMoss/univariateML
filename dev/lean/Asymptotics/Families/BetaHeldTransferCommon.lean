@@ -1,7 +1,8 @@
 module
 
-public import Asymptotics.ExpFamily.Held.Basic
+public import Asymptotics.ExpFamily.Families.Held
 import all Asymptotics.ExpFamily.Held.Basic
+import all Asymptotics.ExpFamily.Families.Held
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum

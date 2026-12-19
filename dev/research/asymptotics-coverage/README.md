@@ -645,8 +645,9 @@ geometry/infrastructure respectively, not wall-clock estimates.
 
 ## TASK-639 update (2026-12-02)
 
-The affine held-slice theorem and its reported-coordinate and observation-map
-instances are in `dev/lean/Asymptotics/ExpFamily/Held/Basic.lean`: 22 additional
+The affine held-slice theorem is in `dev/lean/Asymptotics/ExpFamily/Held/Basic.lean`
+and its reported-coordinate and observation-map instances are in
+`dev/lean/Asymptotics/ExpFamily/Families/Held.lean`: 22 additional
 interior held rows are now Lean results, with the same measurable-maximizing
 sequence convention. The fixed-size negative-binomial result is unchanged.
 Negative binomial with size free is not a fixed-statistic natural exponential

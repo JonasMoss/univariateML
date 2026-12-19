@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.ExpFamily.Held.Basic
+public import Asymptotics.ExpFamily.Families.Held
 public import Asymptotics.ExpFamily.DataTransform
 public import Asymptotics.Held.CoordinateGeneral
 public import UnivariateML.Family.DoublePareto

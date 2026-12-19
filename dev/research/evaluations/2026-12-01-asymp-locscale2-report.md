@@ -218,7 +218,7 @@ theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabil
     Consistent P m.estimate r ∧ Efficient P m.estimate r (information r)
 ```
 
-### `LogLocScale/LogLogistic.lean`
+### `Families/LogLogistic.lean`
 
 ```lean
 theorem logDensity_eq (y : Positive) {r : V} (hr : r ∈ shapeScaleDomain) :

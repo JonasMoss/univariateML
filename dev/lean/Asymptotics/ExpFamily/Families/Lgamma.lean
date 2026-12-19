@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.ExpFamily.DataTransform
-public import Asymptotics.ExpFamily.Gamma
+public import Asymptotics.ExpFamily.Families.Gamma
 
 set_option linter.style.header false
 

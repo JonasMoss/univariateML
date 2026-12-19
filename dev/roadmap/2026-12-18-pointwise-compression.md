@@ -296,7 +296,7 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `Twopiece2MovingUniformLimit` (different deterministic cores), the
   convex-Gaussian route (sphere localization), and the score route of
   `Local/OneBound` (no near-minimality bound).
-* Step 1 is partly done. On 19 December 2026, 39 generic files (about
+* Step 1 is done. On 19 December 2026, 39 generic files (about
   6k lines) moved out of `Families/` with no change to their content:
   chaining tools to `Chaining/`, the cusp experiment and rate tools to a
   new `Cusp/` (prefix dropped), `C1Held` and `RelativeScoreHeld` to
@@ -328,7 +328,17 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `SupportFractionalInverseMoment` moved to `Edge/SupportCommon`,
   `Edge/SupportSpacing` and `Edge/InverseMoment` after dropping two
   unused `Endpoint/` imports, so `Endpoint/UnitSpacing` no longer imports
-  a Families file. Mathlib's `digamma` is complex-valued
+  a Families file. Last, seven general modules imported family files.
+  `ExpFamily/{Gamma,Beta,InvGauss}` moved to `ExpFamily/Families/`,
+  and `LogLocScale/LogLogistic` and `Lattice/PairExperiments3` to
+  `Families/`; all five are single-family instances. Two files were
+  split: the half-Cauchy, half-$t$ and Pareto II examples of
+  `Threshold/JumpScaleLimits` are now `Families/JumpScaleExamples`, and
+  the family instances of `ExpFamily/Held/Basic` (40 theorems) are now
+  `ExpFamily/Families/Held`, leaving the affine-slice machinery in
+  `Held/Basic`. The layering rule now holds: no module outside a
+  `Families/` directory imports `Asymptotics.Families.*` (*checked*,
+  `grep` of imports). Mathlib's `digamma` is complex-valued
   (`logDeriv Complex.Gamma`), so `Special.psi` stays.
 * *Done:* the `SeamCompact` block of `BNBinomSeamLocal` (about 220
   lines) is gone. Its `mean_second_order_convex` was a verbatim copy of

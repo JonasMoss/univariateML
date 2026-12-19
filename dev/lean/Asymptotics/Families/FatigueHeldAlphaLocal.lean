@@ -1,11 +1,12 @@
 module
 
 public import Asymptotics.Families.LocalRootConcave
-public import Asymptotics.ExpFamily.Held.Basic
+public import Asymptotics.ExpFamily.Families.Held
 public import UnivariateML.Family.Fatigue
 
 import all Asymptotics.ExpFamily.Normal
 import all Asymptotics.ExpFamily.Held.Basic
+import all Asymptotics.ExpFamily.Families.Held
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 set_option linter.style.header false

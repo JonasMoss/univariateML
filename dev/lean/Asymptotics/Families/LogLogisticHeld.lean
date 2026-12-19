@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.LogLocScale.LogLogistic
+public import Asymptotics.Families.LogLogistic
 public import Asymptotics.Held.LogLocScale
 public import Asymptotics.Families.LogisticHeld
 

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GPDHeldShapeJointSupport
 public import Asymptotics.Families.GPDHeldShapeRegular
-public import Asymptotics.Threshold.JumpScaleLimits
+public import Asymptotics.Families.JumpScaleExamples
 import all Asymptotics.Threshold.JumpReduction
 import all Asymptotics.Threshold.Exponential
 import UnivariateML.Family.LocScaleGPD

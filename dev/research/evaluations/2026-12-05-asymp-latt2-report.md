@@ -907,7 +907,7 @@ theorem approx_pair_chart_experiment {A : Type*} [MeasurableSpace A] [Measurable
           atTop id P ((gaussianReal 0 ((p:ℝ)*(1-p)).toNNReal).prod (poissonMeasure h)))
 ```
 
-### `Lattice/PairExperiments3.lean`
+### `Families/PairExperiments3.lean`
 
 ```lean
 structure FreePairResult {A : Type*} [MetricSpace A] [MeasurableSpace A] [BorelSpace A]
@@ -1356,7 +1356,7 @@ Wall time and peak RSS were recorded with GNU time around each wrapped command; 
 | `Families/SkellamJoint3.lean` | 9.79 | 1,889,568 | 0 |
 | `Lattice/CountableGap3.lean` | 3.81 | 1,829,180 | 0 |
 | `Lattice/JointPair3.lean` | 17.50 | 1,970,536 | 0 |
-| `Lattice/PairExperiments3.lean` | 5.46 | 1,852,552 | 0 |
+| `Families/PairExperiments3.lean` | 5.46 | 1,852,552 | 0 |
 
 Integration commands temporarily appended the continuation imports to the existing aggregate root and restored it after each run. These are the successful integration runs (the earlier initial-pass history is above):
 

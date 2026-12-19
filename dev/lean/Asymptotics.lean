@@ -95,9 +95,9 @@ public import Asymptotics.Families.CauchyLocScale
 public import Asymptotics.ExpFamily.Basic
 public import Asymptotics.ExpFamily.Coordinates
 public import Asymptotics.ExpFamily.DataTransform
-public import Asymptotics.ExpFamily.Gamma
-public import Asymptotics.ExpFamily.Beta
-public import Asymptotics.ExpFamily.InvGauss
+public import Asymptotics.ExpFamily.Families.Gamma
+public import Asymptotics.ExpFamily.Families.Beta
+public import Asymptotics.ExpFamily.Families.InvGauss
 public import Asymptotics.ExpFamily.Normal
 public import Asymptotics.ExpFamily.Poisson
 public import Asymptotics.ExpFamily.Lognormal
@@ -105,7 +105,7 @@ public import Asymptotics.LocScale.Gumbel
 public import Asymptotics.LocScale.Moments
 public import Asymptotics.LocScale.Normal
 public import Asymptotics.LogLocScale.InvWeibull
-public import Asymptotics.LogLocScale.LogLogistic
+public import Asymptotics.Families.LogLogistic
 public import Asymptotics.LogLocScale.Lognormal
 public import Asymptotics.LogLocScale.Model
 public import Asymptotics.LogLocScale.Weibull
@@ -172,6 +172,7 @@ public import Asymptotics.Threshold.JumpJoint
 public import Asymptotics.Threshold.Avoidance
 public import Asymptotics.Threshold.JumpScale
 public import Asymptotics.Threshold.JumpScaleLimits
+public import Asymptotics.Families.JumpScaleExamples
 public import Asymptotics.Threshold.Contact
 public import Asymptotics.Threshold.ContactLimit
 public import Asymptotics.Threshold.ParetoContactFit
@@ -2284,7 +2285,7 @@ public import Asymptotics.Families.SkellamFaceMLE3
 public import Asymptotics.Families.SkellamJoint3
 public import Asymptotics.Lattice.CountableGap3
 public import Asymptotics.Lattice.JointPair3
-public import Asymptotics.Lattice.PairExperiments3
+public import Asymptotics.Families.PairExperiments3
 public import Asymptotics.Families.BNBinomSeamDensity
 public import Asymptotics.Families.BNBinomSeamLocal
 public import Asymptotics.Families.CMBGrowingFace
@@ -2648,6 +2649,7 @@ public import Asymptotics.Lattice.Atom
 public import Asymptotics.Lattice.RareCount
 public import Asymptotics.Lattice.ExactInterval
 public import Asymptotics.ExpFamily.Held.Basic
+public import Asymptotics.ExpFamily.Families.Held
 public import Asymptotics.Families.DiscreteNormal
 public import Asymptotics.Families.DiscreteGamma
 public import Asymptotics.Families.DiscreteNormalRegular

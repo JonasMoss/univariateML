@@ -9,6 +9,7 @@ public import Asymptotics.Families.BetaPrimeCommon
 import all Asymptotics.Local.Near
 import all Asymptotics.Families.FatigueHeldAlphaLocal
 import all Asymptotics.ExpFamily.Held.Basic
+import all Asymptotics.ExpFamily.Families.Held
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 
