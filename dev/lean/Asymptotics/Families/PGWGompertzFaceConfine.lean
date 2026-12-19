@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.PGWConsistency
 public import Asymptotics.Families.PGWLayer
+import Asymptotics.Held.Consistency
 
 set_option linter.style.header false
 @[expose] public section
@@ -260,21 +261,8 @@ theorem full_domain_excludes {p : PGW.Param} (hp : p∈D) (s : IIDSample P (law 
 
 theorem mle_consistent {p : PGW.Param} (hp : p∈D) (s : IIDSample P (law p))
     (m : EstimatorSequence Ω PGW.Param) (hm : MaximizesInProbability s PGW.closedLog D m) :
-    Consistent P m.estimate p := by
-  apply consistent_of_positive_excludes m (K:=D)
-    (C:=meanGap s PGW.closedLog p) (domain:=D) (slack:=fun _ _ ↦ 0) ?_ ?_ ?_ ?_
-  · exact ⟨1,one_pos,fun _ ↦ univ,by simp,fun _ _ _ _ hq ↦ False.elim (hq.2 hq.1)⟩
-  · exact fun ε hε ↦ full_domain_excludes hp s hε
-  · rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    simp [hε.not_ge]
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hgood ↦ by
-      apply hw
-      refine ⟨hgood.1,?_⟩
-      apply sub_nonpos.mpr
-      exact mul_le_mul_of_nonneg_left (hgood.2 hp) (by positivity))
+    Consistent P m.estimate p :=
+  Held.consistent_of_separated s hp (fun ε hε ↦ full_domain_excludes hp s hε) m hm
 
 
 /-- A concrete integrable square envelope for all three score cores at
