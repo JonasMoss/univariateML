@@ -420,6 +420,33 @@ theorem integral_kernel_moment {v q : ℝ} (hv : 0 < v) (hq : -1 < q) :
   change (∫ x, f x) = _
   linarith
 
+noncomputable def density (p : Parameter) (x : ℝ) := exp (logDensity x p)
+noncomputable def law (p : Parameter) : Measure ℝ :=
+  volume.withDensity (fun x ↦ ENNReal.ofReal (density p x))
+
+theorem measurable_logDensity (p : Parameter) : Measurable (fun x ↦ logDensity x p) := by
+  unfold logDensity
+  fun_prop
+
+theorem measurable_density (p : Parameter) : Measurable (density p) :=
+  continuous_exp.measurable.comp (measurable_logDensity p)
+
+end Asymptotics.Ged
+
+namespace Asymptotics.GedSubunit
+
+open ProbabilityTheory
+
+/-! Moments, identification and the strict entropy gap hold for every
+positive shape; the `Ged` statements below are restrictions. -/
+
+abbrev Parameter := Ged.Parameter
+def domain : Set Parameter := {p | 0<p.2.1 ∧ 0<p.2.2}
+noncomputable abbrev logDensity := Ged.logDensity
+noncomputable abbrev density := Ged.density
+noncomputable abbrev law := Ged.law
+open Ged (integral_kernel_moment)
+
 theorem integral_standardized_kernel_moment {p : Parameter} (hp : p ∈ domain)
     {q : ℝ} (hq : -1 < q) :
     (∫ x : ℝ, (|x-p.1|/p.2.1)^q * exp (- (|x-p.1|/p.2.1)^p.2.2)) =
@@ -437,23 +464,21 @@ theorem integral_standardized_kernel_moment {p : Parameter} (hp : p ∈ domain)
   rw [h,ht]
   change (∫ x, f (p.2.1⁻¹*x)) = _
   rw [Measure.integral_comp_inv_mul_left,abs_of_pos hs,smul_eq_mul]
-  rw [integral_kernel_moment (zero_lt_one.trans_le hp.2) hq]
+  rw [integral_kernel_moment (hp.2) hq]
 
-noncomputable def density (p : Parameter) (x : ℝ) := exp (logDensity x p)
-noncomputable def law (p : Parameter) : Measure ℝ :=
-  volume.withDensity (fun x ↦ ENNReal.ofReal (density p x))
 
 theorem density_eq {p : Parameter} (hp : p ∈ domain) (x : ℝ) :
     density p x = (2*p.2.1*Gamma (1+1/p.2.2))⁻¹ *
       exp (-(|x-p.1|/p.2.1)^p.2.2) := by
-  have hν : 0 < p.2.2 := zero_lt_one.trans_le hp.2
+  have hν : 0 < p.2.2 := hp.2
   have hs := hp.1
   have hG := Gamma_pos_of_pos (show 0 < 1+1/p.2.2 by positivity)
-  rw [density,logDensity,show -log (2*p.2.1*Gamma (1+1/p.2.2)) - (|x-p.1|/p.2.1)^p.2.2 = -log (2*p.2.1*Gamma (1+1/p.2.2)) + - (|x-p.1|/p.2.1)^p.2.2 by ring, exp_add,exp_neg,exp_log (by positivity : 0 < 2*p.2.1*Gamma (1+1/p.2.2))]
+  unfold density Ged.density Ged.logDensity
+  rw [show -log (2*p.2.1*Gamma (1+1/p.2.2)) - (|x-p.1|/p.2.1)^p.2.2 = -log (2*p.2.1*Gamma (1+1/p.2.2)) + - (|x-p.1|/p.2.1)^p.2.2 by ring, exp_add,exp_neg,exp_log (by positivity : 0 < 2*p.2.1*Gamma (1+1/p.2.2))]
 
 theorem integral_density {p : Parameter} (hp : p ∈ domain) :
     (∫ x, density p x) = 1 := by
-  have hv : 0 < p.2.2 := zero_lt_one.trans_le hp.2
+  have hv : 0 < p.2.2 := hp.2
   have hs := hp.1
   simp_rw [density_eq hp]
   rw [integral_const_mul]
@@ -465,14 +490,14 @@ theorem integral_density {p : Parameter} (hp : p ∈ domain) :
 theorem law_isProbabilityMeasure {p : Parameter} (hp : p ∈ domain) :
     IsProbabilityMeasure (law p) := by
   constructor
-  rw [law,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,
+  unfold law Ged.law
+  rw [withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal
       (Integrable.of_integral_ne_zero ((integral_density hp).trans_ne one_ne_zero))
       (ae_of_all _ fun x ↦ (exp_pos _).le),integral_density hp,ENNReal.ofReal_one]
 
 theorem measurable_logDensity (p : Parameter) : Measurable (fun x ↦ logDensity x p) := by
-  unfold logDensity
-  fun_prop
+  exact Ged.measurable_logDensity p
 
 theorem measurable_density (p : Parameter) : Measurable (density p) :=
   continuous_exp.measurable.comp (measurable_logDensity p)
@@ -482,9 +507,10 @@ theorem integral_abs_standardized_rpow {p : Parameter} (hp : p ∈ domain)
     (∫ x, (|x-p.1|/p.2.1)^q ∂law p) =
       Gamma ((q+1)/p.2.2) / Gamma (1/p.2.2) := by
   have hs := hp.1
-  have hv := zero_lt_one.trans_le hp.2
+  have hv := hp.2
   have hG := Gamma_pos_of_pos (one_div_pos.mpr hv)
-  rw [law, integral_withDensity_eq_integral_toReal_smul
+  unfold law Ged.law
+  rw [integral_withDensity_eq_integral_toReal_smul
     (measurable_density p).ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   have he (x : ℝ) : (ENNReal.ofReal (density p x)).toReal = density p x :=
     ENNReal.toReal_ofReal (exp_pos _).le
@@ -499,13 +525,226 @@ theorem integrable_abs_standardized_rpow {p : Parameter} (hp : p ∈ domain)
     Integrable (fun x ↦ (|x-p.1|/p.2.1)^q) (law p) := by
   apply Integrable.of_integral_ne_zero
   rw [integral_abs_standardized_rpow hp hq]
-  exact (div_pos (Gamma_pos_of_pos (div_pos (by linarith) (zero_lt_one.trans_le hp.2)))
-    (Gamma_pos_of_pos (one_div_pos.mpr (zero_lt_one.trans_le hp.2)))).ne'
+  exact (div_pos (Gamma_pos_of_pos (div_pos (by linarith) (hp.2)))
+    (Gamma_pos_of_pos (one_div_pos.mpr (hp.2)))).ne'
 
 theorem integrable_logDensity_truth {p : Parameter} (hp : p ∈ domain) :
     Integrable (fun x ↦ logDensity x p) (law p) := by
-  letI := law_isProbabilityMeasure hp
+  let := law_isProbabilityMeasure hp
   exact (integrable_const _).sub (integrable_abs_standardized_rpow hp (by linarith [hp.2]))
+
+theorem logDensity_identifiable {p w : Parameter} (hp : p ∈ domain) (hw : w ∈ domain)
+    (h : ∀ x, logDensity x p = logDensity x w) : p = w := by
+  have hvp : 0 < p.2.2 := hp.2
+  have hvw : 0 < w.2.2 := hw.2
+  have h_peak (a : Parameter) (ha : a ∈ domain) (x : ℝ) (hx : x ≠ a.1) :
+      logDensity x a < logDensity a.1 a := by
+    have hv := ha.2
+    have hr := rpow_pos_of_pos (div_pos (abs_pos.mpr (sub_ne_zero.mpr hx)) ha.1) a.2.2
+    simp only [logDensity,Ged.logDensity,sub_self,abs_zero,zero_div,zero_rpow hv.ne',sub_zero]
+    linarith
+  have hμ : p.1 = w.1 := by
+    by_contra hn
+    have h₁ := h_peak p hp w.1 (Ne.symm hn)
+    have h₂ := h_peak w hw p.1 hn
+    rw [h w.1,h p.1] at h₁
+    linarith
+  have hconst := h p.1
+  simp only [logDensity,Ged.logDensity,sub_self,abs_zero,zero_div,zero_rpow hvp.ne',sub_zero,
+    ← hμ,zero_rpow hvw.ne'] at hconst
+  have hpow (x : ℝ) : (|x-p.1|/p.2.1)^p.2.2 = (|x-p.1|/w.2.1)^w.2.2 := by
+    have hx := h x
+    unfold logDensity Ged.logDensity at hx
+    rw [← hμ] at hx
+    linarith
+  have hs : p.2.1 = w.2.1 := by
+    have hh := hpow (p.1+p.2.1)
+    rw [add_sub_cancel_left,abs_of_pos hp.1,div_self hp.1.ne',one_rpow] at hh
+    have he := (rpow_left_inj (div_nonneg hp.1.le hw.1.le) zero_le_one hvw.ne').mp
+      (hh.symm.trans (one_rpow w.2.2).symm)
+    exact (div_eq_one_iff_eq hw.1.ne').mp he
+  have hv : p.2.2 = w.2.2 := by
+    have hh := hpow (p.1+2*p.2.1)
+    rw [add_sub_cancel_left,abs_of_pos (mul_pos (by norm_num) hp.1),
+      ← hs, mul_div_cancel_right₀ _ hp.1.ne'] at hh
+    exact (rpow_right_inj (by norm_num : (0:ℝ) < 2) (by norm_num)).mp hh
+  exact Prod.ext hμ (Prod.ext hs hv)
+
+theorem continuous_logDensity_obs {p : Parameter} (hp : p ∈ domain) :
+    Continuous (fun x ↦ logDensity x p) := by
+  unfold logDensity Ged.logDensity
+  exact continuous_const.sub ((Real.continuous_rpow_const (hp.2.le)).comp
+    ((continuous_id.sub continuous_const).abs.div_const _))
+
+theorem continuousOn_logDensity_param (x : ℝ) : ContinuousOn (logDensity x) domain := by
+  intro p hp
+  have hs := hp.1
+  have hv := hp.2
+  have h1 : ContinuousAt (fun p : Parameter ↦ p.2.1) p := by fun_prop
+  have h2 : ContinuousAt (fun p : Parameter ↦ p.2.2) p := by fun_prop
+  have h3 : ContinuousAt (fun p : Parameter ↦ 1+1/p.2.2) p :=
+    (continuousAt_const (y := (1:ℝ))).add ((continuousAt_const (y := (1:ℝ))).div h2 hv.ne')
+  have hG := Gamma_pos_of_pos (show 0 < 1+1/p.2.2 by positivity)
+  have hGa : ContinuousAt Gamma (1+1/p.2.2) :=
+    (hasDerivAt_Gamma_of_pos (show 0 < 1+1/p.2.2 by positivity)).continuousAt
+  have h4 : ContinuousAt (fun p : Parameter ↦ Gamma (1+1/p.2.2)) p :=
+    hGa.comp' (f := fun q : Parameter ↦ 1+1/q.2.2) h3
+  have hN := (((continuousAt_const (y := (2:ℝ))).mul h1).mul h4).log
+    (show 2*p.2.1*Gamma (1+1/p.2.2) ≠ 0 by positivity)
+  have hA : ContinuousAt (fun p : Parameter ↦ |x-p.1|/p.2.1) p := by
+    exact ((continuousAt_const.sub (continuous_fst.continuousAt)).abs.div h1 hs.ne')
+  exact (hN.neg.sub (hA.rpow h2 (Or.inr hv))).continuousWithinAt
+
+theorem integrable_logDensity {p w : Parameter} (hp : p ∈ domain) (hw : w ∈ domain) :
+    Integrable (fun x ↦ logDensity x w) (law p) := by
+  let := law_isProbabilityMeasure hp
+  let v := w.2.2
+  let A := p.2.1 + |p.1-w.1|
+  have hA : 0 < A := by dsimp [A]; linarith [hp.1,abs_nonneg (p.1-w.1)]
+  let r (x : ℝ) := |x-p.1|/p.2.1
+  have hr (x : ℝ) : 0 ≤ r x := div_nonneg (abs_nonneg _) hp.1.le
+  have hv : 0 < v := hw.2
+  let K := (2*A/w.2.1)^v
+  have hK : 0 ≤ K := rpow_nonneg (div_nonneg (by positivity) hw.1.le) _
+  have hi : Integrable (fun x ↦ K*(1+(r x)^v)) (law p) :=
+    ((integrable_const _).add (integrable_abs_standardized_rpow hp (by linarith))).const_mul _
+  apply (integrable_const (-log (2*w.2.1*Gamma (1+1/v)))).sub
+  apply hi.mono' (by
+    apply Measurable.aestronglyMeasurable
+    fun_prop)
+  filter_upwards [] with x
+  have ht := abs_sub_le x p.1 w.1
+  have he : |x-p.1| = p.2.1*r x := by dsimp [r]; field_simp [hp.1.ne']
+  have hL : |x-w.1| ≤ 2*A*max 1 (r x) := by
+    rw [he] at ht
+    have h₁ := mul_le_mul_of_nonneg_left (le_max_right 1 (r x)) hp.1.le
+    have h₂ := mul_le_mul_of_nonneg_left (le_max_left 1 (r x)) (abs_nonneg (p.1-w.1))
+    have h₃ : 0 ≤ A*max 1 (r x) := mul_nonneg hA.le (zero_le_one.trans (le_max_left _ _))
+    dsimp [A] at *
+    nlinarith
+  have hR := rpow_le_rpow (div_nonneg (abs_nonneg _) hw.1.le)
+    (div_le_div_of_nonneg_right hL hw.1.le) hv.le
+  have he' : 2*A*max 1 (r x)/w.2.1 = max 1 (r x)*(2*A/w.2.1) := by ring
+  rw [he',mul_rpow (zero_le_one.trans (le_max_left _ _))
+    (div_nonneg (by positivity) hw.1.le)] at hR
+  rw [Real.norm_of_nonneg (rpow_nonneg (div_nonneg (abs_nonneg _) hw.1.le) _)]
+  change (|x-w.1|/w.2.1)^v ≤ _
+  apply hR.trans
+  by_cases hh : 1 ≤ r x
+  · rw [max_eq_right hh]
+    dsimp [K]
+    nlinarith
+  · rw [max_eq_left (le_of_not_ge hh),one_rpow,one_mul]
+    dsimp [K]
+    nlinarith [rpow_nonneg (hr x) v]
+
+/-- Strict population separation by the log inequality and identifiability. -/
+theorem integral_logDensity_lt {p w : Parameter} (hp : p ∈ domain)
+    (hw : w ∈ domain) (hne : w ≠ p) :
+    (∫ x, logDensity x w ∂law p) < ∫ x, logDensity x p ∂law p := by
+  let f := density p
+  let r := density w
+  let F := fun x ↦ r x - f x - f x*(logDensity x w-logDensity x p)
+  have hf (x : ℝ) : 0 < f x := exp_pos _
+  have hr (x : ℝ) : 0 < r x := exp_pos _
+  have hF : Continuous F :=
+    ((continuous_exp.comp (continuous_logDensity_obs hw)).sub
+      (continuous_exp.comp (continuous_logDensity_obs hp))).sub
+      ((continuous_exp.comp (continuous_logDensity_obs hp)).mul
+        ((continuous_logDensity_obs hw).sub (continuous_logDensity_obs hp)))
+  have hweight : Integrable (fun x ↦ f x*(logDensity x w-logDensity x p)) := by
+    have h := (integrable_logDensity hp hw).sub (integrable_logDensity_truth hp)
+    unfold law Ged.law at h
+    rw [integrable_withDensity_iff_integrable_smul' (measurable_density p).ennreal_ofReal
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at h
+    have he (x : ℝ) : (ENNReal.ofReal (density p x)).toReal = density p x :=
+      ENNReal.toReal_ofReal (hf x).le
+    simpa only [he,smul_eq_mul,Pi.sub_apply,f] using h
+  have hfi : Integrable f :=
+    Integrable.of_integral_ne_zero ((integral_density hp).trans_ne one_ne_zero)
+  have hri : Integrable r :=
+    Integrable.of_integral_ne_zero ((integral_density hw).trans_ne one_ne_zero)
+  have he (x : ℝ) : F x = f x*(r x/f x-1-log (r x/f x)) := by
+    unfold F
+    rw [log_div (hr x).ne' (hf x).ne']
+    change r x-f x-f x*(logDensity x w-logDensity x p) =
+      f x*(r x/f x-1-(log (exp (logDensity x w))-log (exp (logDensity x p))))
+    rw [log_exp,log_exp]
+    field_simp [(hf x).ne']
+  have hn (x : ℝ) : 0 ≤ F x := by
+    rw [he]
+    exact mul_nonneg (hf x).le (sub_nonneg.mpr (log_le_sub_one_of_pos (div_pos (hr x) (hf x))))
+  obtain ⟨y,hy⟩ : ∃ y, f y ≠ r y := by
+    by_contra! h
+    apply hne
+    symm
+    apply logDensity_identifiable hp hw
+    intro x
+    exact exp_injective (h x)
+  have hstrict : 0 < F y := by
+    rw [he]
+    have hd : r y/f y ≠ 1 := by
+      intro h
+      exact hy ((div_eq_one_iff_eq (hf y).ne').mp h).symm
+    exact mul_pos (hf y) (sub_pos.mpr (log_lt_sub_one_of_pos (div_pos (hr y) (hf y)) hd))
+  have hpos := integral_pos_of_integrable_nonneg_ne_zero hF ((hri.sub hfi).sub hweight)
+    hn (x := y) hstrict.ne'
+  have hLaw : (∫ x, logDensity x w-logDensity x p ∂law p) =
+      ∫ x, f x*(logDensity x w-logDensity x p) := by
+    unfold law Ged.law
+    rw [integral_withDensity_eq_integral_toReal_smul (measurable_density p).ennreal_ofReal
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+    have he' (x : ℝ) : (ENNReal.ofReal (density p x)).toReal = density p x :=
+      ENNReal.toReal_ofReal (hf x).le
+    simp only [he',smul_eq_mul]
+    rfl
+  rw [show (∫ x,F x) = (∫ x,r x-f x) - ∫ x,f x*(logDensity x w-logDensity x p) from
+    integral_sub (hri.sub hfi) hweight,integral_sub hri hfi,
+    show (∫ x,r x) = 1 from integral_density hw,
+    show (∫ x,f x) = 1 from integral_density hp,← hLaw,
+    integral_sub (integrable_logDensity hp hw) (integrable_logDensity_truth hp)] at hpos
+  linarith
+
+end Asymptotics.GedSubunit
+
+namespace Asymptotics.Ged
+
+theorem subunit_of_mem {p : Parameter} (hp : p ∈ domain) : p ∈ GedSubunit.domain :=
+  ⟨hp.1,zero_lt_one.trans_le hp.2⟩
+
+theorem integral_standardized_kernel_moment {p : Parameter} (hp : p ∈ domain)
+    {q : ℝ} (hq : -1 < q) :
+    (∫ x : ℝ, (|x-p.1|/p.2.1)^q * exp (- (|x-p.1|/p.2.1)^p.2.2)) =
+      p.2.1 * (2 * ((1/p.2.2) * Gamma ((q+1)/p.2.2))) :=
+  GedSubunit.integral_standardized_kernel_moment (subunit_of_mem hp) hq
+
+theorem density_eq {p : Parameter} (hp : p ∈ domain) (x : ℝ) :
+    density p x = (2*p.2.1*Gamma (1+1/p.2.2))⁻¹ *
+      exp (-(|x-p.1|/p.2.1)^p.2.2) :=
+  GedSubunit.density_eq (subunit_of_mem hp) x
+
+theorem integral_density {p : Parameter} (hp : p ∈ domain) :
+    (∫ x, density p x) = 1 :=
+  GedSubunit.integral_density (subunit_of_mem hp)
+
+theorem law_isProbabilityMeasure {p : Parameter} (hp : p ∈ domain) :
+    IsProbabilityMeasure (law p) :=
+  GedSubunit.law_isProbabilityMeasure (subunit_of_mem hp)
+
+theorem integral_abs_standardized_rpow {p : Parameter} (hp : p ∈ domain)
+    {q : ℝ} (hq : -1 < q) :
+    (∫ x, (|x-p.1|/p.2.1)^q ∂law p) =
+      Gamma ((q+1)/p.2.2) / Gamma (1/p.2.2) :=
+  GedSubunit.integral_abs_standardized_rpow (subunit_of_mem hp) hq
+
+theorem integrable_abs_standardized_rpow {p : Parameter} (hp : p ∈ domain)
+    {q : ℝ} (hq : -1 < q) :
+    Integrable (fun x ↦ (|x-p.1|/p.2.1)^q) (law p) :=
+  GedSubunit.integrable_abs_standardized_rpow (subunit_of_mem hp) hq
+
+theorem integrable_logDensity_truth {p : Parameter} (hp : p ∈ domain) :
+    Integrable (fun x ↦ logDensity x p) (law p) :=
+  GedSubunit.integrable_logDensity_truth (subunit_of_mem hp)
 
 theorem integrable_abs_observation {p : Parameter} (hp : p ∈ domain) :
     Integrable (fun x : ℝ ↦ |x|) (law p) := by
@@ -698,174 +937,24 @@ theorem confines_at_truth {Ω : Type*} [MeasurableSpace Ω]
     (pair_distance_integral_pos hp)
 
 theorem logDensity_identifiable {p w : Parameter} (hp : p ∈ domain) (hw : w ∈ domain)
-    (h : ∀ x, logDensity x p = logDensity x w) : p = w := by
-  have hvp : 0 < p.2.2 := zero_lt_one.trans_le hp.2
-  have hvw : 0 < w.2.2 := zero_lt_one.trans_le hw.2
-  have h_peak (a : Parameter) (ha : a ∈ domain) (x : ℝ) (hx : x ≠ a.1) :
-      logDensity x a < logDensity a.1 a := by
-    have hv := zero_lt_one.trans_le ha.2
-    have hr := rpow_pos_of_pos (div_pos (abs_pos.mpr (sub_ne_zero.mpr hx)) ha.1) a.2.2
-    simp only [logDensity,sub_self,abs_zero,zero_div,zero_rpow hv.ne',sub_zero]
-    linarith
-  have hμ : p.1 = w.1 := by
-    by_contra hn
-    have h₁ := h_peak p hp w.1 (Ne.symm hn)
-    have h₂ := h_peak w hw p.1 hn
-    rw [h w.1,h p.1] at h₁
-    linarith
-  have hconst := h p.1
-  simp only [logDensity,sub_self,abs_zero,zero_div,zero_rpow hvp.ne',sub_zero,
-    ← hμ,zero_rpow hvw.ne'] at hconst
-  have hpow (x : ℝ) : (|x-p.1|/p.2.1)^p.2.2 = (|x-p.1|/w.2.1)^w.2.2 := by
-    have hx := h x
-    unfold logDensity at hx
-    rw [← hμ] at hx
-    linarith
-  have hs : p.2.1 = w.2.1 := by
-    have hh := hpow (p.1+p.2.1)
-    rw [add_sub_cancel_left,abs_of_pos hp.1,div_self hp.1.ne',one_rpow] at hh
-    have he := (rpow_left_inj (div_nonneg hp.1.le hw.1.le) zero_le_one hvw.ne').mp
-      (hh.symm.trans (one_rpow w.2.2).symm)
-    exact (div_eq_one_iff_eq hw.1.ne').mp he
-  have hv : p.2.2 = w.2.2 := by
-    have hh := hpow (p.1+2*p.2.1)
-    rw [add_sub_cancel_left,abs_of_pos (mul_pos (by norm_num) hp.1),
-      ← hs, mul_div_cancel_right₀ _ hp.1.ne'] at hh
-    exact (rpow_right_inj (by norm_num : (0:ℝ) < 2) (by norm_num)).mp hh
-  exact Prod.ext hμ (Prod.ext hs hv)
+    (h : ∀ x, logDensity x p = logDensity x w) : p = w :=
+  GedSubunit.logDensity_identifiable (subunit_of_mem hp) (subunit_of_mem hw) h
 
 theorem continuous_logDensity_obs {p : Parameter} (hp : p ∈ domain) :
-    Continuous (fun x ↦ logDensity x p) := by
-  unfold logDensity
-  exact continuous_const.sub ((Real.continuous_rpow_const (zero_le_one.trans hp.2)).comp
-    ((continuous_id.sub continuous_const).abs.div_const _))
+    Continuous (fun x ↦ logDensity x p) :=
+  GedSubunit.continuous_logDensity_obs (subunit_of_mem hp)
 
-theorem continuousOn_logDensity_param (x : ℝ) : ContinuousOn (logDensity x) domain := by
-  intro p hp
-  have hs := hp.1
-  have hv := zero_lt_one.trans_le hp.2
-  have h1 : ContinuousAt (fun p : Parameter ↦ p.2.1) p := by fun_prop
-  have h2 : ContinuousAt (fun p : Parameter ↦ p.2.2) p := by fun_prop
-  have h3 : ContinuousAt (fun p : Parameter ↦ 1+1/p.2.2) p :=
-    (continuousAt_const (y := (1:ℝ))).add ((continuousAt_const (y := (1:ℝ))).div h2 hv.ne')
-  have hG := Gamma_pos_of_pos (show 0 < 1+1/p.2.2 by positivity)
-  have hGa : ContinuousAt Gamma (1+1/p.2.2) :=
-    (hasDerivAt_Gamma_of_pos (show 0 < 1+1/p.2.2 by positivity)).continuousAt
-  have h4 : ContinuousAt (fun p : Parameter ↦ Gamma (1+1/p.2.2)) p :=
-    hGa.comp' (f := fun q : Parameter ↦ 1+1/q.2.2) h3
-  have hN := (((continuousAt_const (y := (2:ℝ))).mul h1).mul h4).log
-    (show 2*p.2.1*Gamma (1+1/p.2.2) ≠ 0 by positivity)
-  have hA : ContinuousAt (fun p : Parameter ↦ |x-p.1|/p.2.1) p := by
-    exact ((continuousAt_const.sub (continuous_fst.continuousAt)).abs.div h1 hs.ne')
-  exact (hN.neg.sub (hA.rpow h2 (Or.inr hv))).continuousWithinAt
+theorem continuousOn_logDensity_param (x : ℝ) : ContinuousOn (logDensity x) domain :=
+  (GedSubunit.continuousOn_logDensity_param x).mono fun _ hp ↦ subunit_of_mem hp
 
 theorem integrable_logDensity {p w : Parameter} (hp : p ∈ domain) (hw : w ∈ domain) :
-    Integrable (fun x ↦ logDensity x w) (law p) := by
-  letI := law_isProbabilityMeasure hp
-  let v := w.2.2
-  let A := p.2.1 + |p.1-w.1|
-  have hA : 0 < A := by dsimp [A]; linarith [hp.1,abs_nonneg (p.1-w.1)]
-  let r (x : ℝ) := |x-p.1|/p.2.1
-  have hr (x : ℝ) : 0 ≤ r x := div_nonneg (abs_nonneg _) hp.1.le
-  have hv : 0 < v := zero_lt_one.trans_le hw.2
-  let K := (2*A/w.2.1)^v
-  have hK : 0 ≤ K := rpow_nonneg (div_nonneg (by positivity) hw.1.le) _
-  have hi : Integrable (fun x ↦ K*(1+(r x)^v)) (law p) :=
-    ((integrable_const _).add (integrable_abs_standardized_rpow hp (by linarith))).const_mul _
-  apply (integrable_const (-log (2*w.2.1*Gamma (1+1/v)))).sub
-  apply hi.mono' (by
-    apply Measurable.aestronglyMeasurable
-    fun_prop)
-  filter_upwards [] with x
-  have ht := abs_sub_le x p.1 w.1
-  have he : |x-p.1| = p.2.1*r x := by dsimp [r]; field_simp [hp.1.ne']
-  have hL : |x-w.1| ≤ 2*A*max 1 (r x) := by
-    rw [he] at ht
-    have h₁ := mul_le_mul_of_nonneg_left (le_max_right 1 (r x)) hp.1.le
-    have h₂ := mul_le_mul_of_nonneg_left (le_max_left 1 (r x)) (abs_nonneg (p.1-w.1))
-    have h₃ : 0 ≤ A*max 1 (r x) := mul_nonneg hA.le (zero_le_one.trans (le_max_left _ _))
-    dsimp [A] at *
-    nlinarith
-  have hR := rpow_le_rpow (div_nonneg (abs_nonneg _) hw.1.le)
-    (div_le_div_of_nonneg_right hL hw.1.le) hv.le
-  have he' : 2*A*max 1 (r x)/w.2.1 = max 1 (r x)*(2*A/w.2.1) := by ring
-  rw [he',mul_rpow (zero_le_one.trans (le_max_left _ _))
-    (div_nonneg (by positivity) hw.1.le)] at hR
-  rw [Real.norm_of_nonneg (rpow_nonneg (div_nonneg (abs_nonneg _) hw.1.le) _)]
-  change (|x-w.1|/w.2.1)^v ≤ _
-  apply hR.trans
-  by_cases hh : 1 ≤ r x
-  · rw [max_eq_right hh]
-    dsimp [K]
-    nlinarith
-  · rw [max_eq_left (le_of_not_ge hh),one_rpow,one_mul]
-    dsimp [K]
-    nlinarith [rpow_nonneg (hr x) v]
+    Integrable (fun x ↦ logDensity x w) (law p) :=
+  GedSubunit.integrable_logDensity (subunit_of_mem hp) (subunit_of_mem hw)
 
-/-- Strict population separation by the log inequality and identifiability. -/
 theorem integral_logDensity_lt {p w : Parameter} (hp : p ∈ domain)
     (hw : w ∈ domain) (hne : w ≠ p) :
-    (∫ x, logDensity x w ∂law p) < ∫ x, logDensity x p ∂law p := by
-  let f := density p
-  let r := density w
-  let F := fun x ↦ r x - f x - f x*(logDensity x w-logDensity x p)
-  have hf (x : ℝ) : 0 < f x := exp_pos _
-  have hr (x : ℝ) : 0 < r x := exp_pos _
-  have hF : Continuous F :=
-    ((continuous_exp.comp (continuous_logDensity_obs hw)).sub
-      (continuous_exp.comp (continuous_logDensity_obs hp))).sub
-      ((continuous_exp.comp (continuous_logDensity_obs hp)).mul
-        ((continuous_logDensity_obs hw).sub (continuous_logDensity_obs hp)))
-  have hweight : Integrable (fun x ↦ f x*(logDensity x w-logDensity x p)) := by
-    have h := (integrable_logDensity hp hw).sub (integrable_logDensity_truth hp)
-    rw [law,integrable_withDensity_iff_integrable_smul' (measurable_density p).ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at h
-    have he (x : ℝ) : (ENNReal.ofReal (density p x)).toReal = density p x :=
-      ENNReal.toReal_ofReal (hf x).le
-    simpa only [he,smul_eq_mul,Pi.sub_apply,f] using h
-  have hfi : Integrable f :=
-    Integrable.of_integral_ne_zero ((integral_density hp).trans_ne one_ne_zero)
-  have hri : Integrable r :=
-    Integrable.of_integral_ne_zero ((integral_density hw).trans_ne one_ne_zero)
-  have he (x : ℝ) : F x = f x*(r x/f x-1-log (r x/f x)) := by
-    unfold F
-    rw [log_div (hr x).ne' (hf x).ne']
-    change r x-f x-f x*(logDensity x w-logDensity x p) =
-      f x*(r x/f x-1-(log (exp (logDensity x w))-log (exp (logDensity x p))))
-    rw [log_exp,log_exp]
-    field_simp [(hf x).ne']
-  have hn (x : ℝ) : 0 ≤ F x := by
-    rw [he]
-    exact mul_nonneg (hf x).le (sub_nonneg.mpr (log_le_sub_one_of_pos (div_pos (hr x) (hf x))))
-  obtain ⟨y,hy⟩ : ∃ y, f y ≠ r y := by
-    by_contra! h
-    apply hne
-    symm
-    apply logDensity_identifiable hp hw
-    intro x
-    exact exp_injective (h x)
-  have hstrict : 0 < F y := by
-    rw [he]
-    have hd : r y/f y ≠ 1 := by
-      intro h
-      exact hy ((div_eq_one_iff_eq (hf y).ne').mp h).symm
-    exact mul_pos (hf y) (sub_pos.mpr (log_lt_sub_one_of_pos (div_pos (hr y) (hf y)) hd))
-  have hpos := integral_pos_of_integrable_nonneg_ne_zero hF ((hri.sub hfi).sub hweight)
-    hn (x := y) hstrict.ne'
-  have hLaw : (∫ x, logDensity x w-logDensity x p ∂law p) =
-      ∫ x, f x*(logDensity x w-logDensity x p) := by
-    rw [law,integral_withDensity_eq_integral_toReal_smul (measurable_density p).ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-    have he' (x : ℝ) : (ENNReal.ofReal (density p x)).toReal = density p x :=
-      ENNReal.toReal_ofReal (hf x).le
-    simp only [he',smul_eq_mul]
-    rfl
-  rw [show (∫ x,F x) = (∫ x,r x-f x) - ∫ x,f x*(logDensity x w-logDensity x p) from
-    integral_sub (hri.sub hfi) hweight,integral_sub hri hfi,
-    show (∫ x,r x) = 1 from integral_density hw,
-    show (∫ x,f x) = 1 from integral_density hp,← hLaw,
-    integral_sub (integrable_logDensity hp hw) (integrable_logDensity_truth hp)] at hpos
-  linarith
+    (∫ x, logDensity x w ∂law p) < ∫ x, logDensity x p ∂law p :=
+  GedSubunit.integral_logDensity_lt (subunit_of_mem hp) (subunit_of_mem hw) hne
 
 /-- Every asymptotically competitive measurable sequence with vanishing
 mean-likelihood slack is consistent in the kernel chart, on the full
