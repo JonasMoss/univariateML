@@ -5,7 +5,6 @@ public import Asymptotics.Families.GPDLogMajorant
 import all Asymptotics.Families.GPDHeldScaleProfile
 import all Asymptotics.Families.GPDLogMajorant
 import all Asymptotics.Threshold.JumpScale
-import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Inference.Pivot
 import all Asymptotics.Threshold.Extreme
 import all Asymptotics.Confine.Basic

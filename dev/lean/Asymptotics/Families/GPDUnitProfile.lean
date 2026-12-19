@@ -4,7 +4,6 @@ public import Asymptotics.Families.GPDUnitScore
 public import Asymptotics.Families.GPDUnitWinner
 public import Asymptotics.Basic.RelativeArgmax
 import all Asymptotics.Endpoint.GPDJoint
-import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.PowerBeta
 import all UnivariateML.Family.Endpoint
 

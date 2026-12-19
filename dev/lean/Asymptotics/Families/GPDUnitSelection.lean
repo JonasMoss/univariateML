@@ -3,7 +3,6 @@ module
 public import Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Basic.ExtendedArgmax
 import all Asymptotics.Endpoint.GPDJoint
-import all Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.PowerBeta
 import Mathlib.Topology.Instances.EReal.Lemmas
 
