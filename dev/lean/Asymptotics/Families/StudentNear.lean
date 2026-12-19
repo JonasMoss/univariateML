@@ -28,32 +28,9 @@ open Asymptotics.Face.StudentT (logDensity domain)
 theorem near_consistency {p : E} (hp : p ∈ heavyDomain) {D : Set E}
     (hpD : p ∈ D) (hD : D ⊆ domain) (sample : IIDSample P (law p))
     (m : EstimatorSequence Ω E) (hf : NearMaximizes sample logDensity D m) :
-    Consistent P m.estimate p := by
-  apply consistent_heavy_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
-  · rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    have ht : Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
-    refine (tendsto_congr' (f₂ := fun _ ↦ (0:ℝ≥0∞)) ?_).mpr tendsto_const_nhds
-    filter_upwards [Metric.tendsto_nhds.mp ht ε hε] with n hn
-    have he : {x : Ω | ε ≤ dist ((n:ℝ)⁻¹) (0:ℝ)} = ∅ := by
-      ext w
-      simpa using hn
-    rw [he,measure_empty]
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hf 1 one_pos)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw h
-    apply hw
-    refine ⟨hD h.1,?_⟩
-    have hh := h.2 p hpD
-    unfold meanGap empiricalMean
-    change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w p -
-      (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w (m.estimate n w) ≤ (n:ℝ)⁻¹
-    have hmul := mul_le_mul_of_nonneg_left hh (show 0 ≤ (n:ℝ)⁻¹ by positivity)
-    linarith only [hmul]
+    Consistent P m.estimate p :=
+  consistent_heavy_near hp sample m NearLocal.inv_natCast_slack
+    (hf.meanGap_le_inv hpD hD)
 
 theorem std_chart_near {p : E} (hp : p ∈ regularDomain) (sample : IIDSample P (law p))
     (m : EstimatorSequence Ω E) (hfit : NearMaximizes sample logDensity regularDomain m) :

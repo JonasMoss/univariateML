@@ -196,17 +196,10 @@ theorem compact_near_limit (s : IIDSample P ν) {L : X → V → ℝ}
   have hs := compact_consistent s hK (interior_subset ht) hm hi hc hu hg m hf
   exact compact_near_limit_of_consistent s ht h mom hmean m hf hs
 
-/-- Exact compact fits are a special case of total-likelihood
-near maximizers. -/
+/-- Exact compact fits are near maximizers (`MaximizesInProbability.near`). -/
 theorem near_of_exact (s : IIDSample P ν) {L : X → V → ℝ} {K : Set V}
     (m : EstimatorSequence Ω V) (hf : MaximizesInProbability s L K m) :
-    NearLocal.NearMaximizes s L K m := by
-  intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hf
-    (Eventually.of_forall fun _ ↦ bot_le) ?_
-  refine Eventually.of_forall fun n ↦ measure_mono fun w hw ↦ ?_
-  intro h
-  exact hw ⟨h.1,fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩
+    NearLocal.NearMaximizes s L K m := hf.near
 
 /-- Root-n tightness, rather than a pilot CLT, is enough for consistency. -/
 theorem consistent_of_tight_pilot {t : V} {m : EstimatorSequence Ω V}

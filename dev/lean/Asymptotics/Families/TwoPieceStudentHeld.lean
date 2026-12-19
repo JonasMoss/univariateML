@@ -62,13 +62,8 @@ theorem held_mle_limit {p : V} (hp : p∈domain)
     (hfit : MaximizesInProbability sample (fun x z ↦ logDensity x (slice e p z))
       (slice e p ⁻¹' domain) m) :
     Consistent P m.estimate (Held.freeTruth e p) ∧
-      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) := by
-  apply held_near_mle_limit hp sample e m
-  intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfit
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-  intro w hw h
-  exact hw ⟨h.1,fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩
+      Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) :=
+  held_near_mle_limit hp sample e m hfit.near
 
 def oneFree (i : Fin 4) : Fin 1 ↪ Fin 4 :=
   ⟨fun _ ↦ i,fun _ _ _ ↦ Subsingleton.elim _ _⟩

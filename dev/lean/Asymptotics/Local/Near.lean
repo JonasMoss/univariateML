@@ -13,7 +13,10 @@ most `o_P(1)` total log-likelihood against every point of it. A consistent
 near-maximizer has an `o_P(1)` root-`n` score (`normalized_fit_score_small`),
 so the local score expansion of `LocalLikelihood.efficient_of_small_score`
 applies (`efficient_near`). Exact maximizers are the special case treated by
-`LocalLikelihood.mle_limit` and `LocalLikelihood.efficient`.
+`LocalLikelihood.mle_limit` and `LocalLikelihood.efficient`; an exact
+maximizer is a near-maximizer (`MaximizesInProbability.near`), and a
+near-maximizer meets the `1/n`-slack fit condition of the confinement
+consistency theorems (`NearMaximizes.meanGap_le_inv`, `inv_natCast_slack`).
 -/
 
 public section
@@ -36,6 +39,47 @@ positive tolerance events; the fitted point must also lie in the domain. -/
   ∀ ε > (0 : ℝ), Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ D ∧
     ∀ q ∈ D, sampleLogLikelihood sample ℓ n ω q ≤
       sampleLogLikelihood sample ℓ n ω (m.estimate n ω) + ε)}) atTop (𝓝 0)
+
+/-- Exact maximizers in probability are near-maximizers. Same fact as
+`LocalLaw.nearMaximizes_of_maximizes`; `LocalRoot.near_of_exact` is an alias. -/
+theorem _root_.Asymptotics.MaximizesInProbability.near {sample : IIDSample P ν}
+    {ℓ : X → E → ℝ} {D : Set E} {m : EstimatorSequence Ω E}
+    (h : MaximizesInProbability sample ℓ D m) : NearMaximizes sample ℓ D m := fun _ hε ↦
+  tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun _ ↦ measure_mono
+      fun _ hw h ↦ hw ⟨h.1, fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩)
+
+/-- The deterministic slack `1/n` vanishes in probability. -/
+theorem inv_natCast_slack :
+    TendstoInMeasure P (fun (n : ℕ) (_ : Ω) ↦ (n : ℝ)⁻¹) atTop (fun _ ↦ 0) := by
+  rw [tendstoInMeasure_iff_dist]
+  intro ε hε
+  refine (tendsto_congr' (f₂ := fun _ ↦ (0 : ℝ≥0∞)) ?_).mpr tendsto_const_nhds
+  filter_upwards [Metric.tendsto_nhds.mp (tendsto_inv_atTop_zero.comp
+    tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹) atTop (𝓝 0)) ε hε] with n hn
+  have he : {x : Ω | ε ≤ dist ((n : ℝ)⁻¹) (0 : ℝ)} = ∅ := by
+    ext w
+    simpa using hn
+  rw [he, measure_empty]
+
+/-- A near-maximizer over `D` loses at most `1/n` in mean log-likelihood
+against any `t ∈ D`, and lies in every `K ⊇ D`, with probability tending to
+one: the fit condition of the slack consistency theorems. -/
+theorem NearMaximizes.meanGap_le_inv {sample : IIDSample P ν} {ℓ : X → E → ℝ} {D K : Set E}
+    {m : EstimatorSequence Ω E} (h : NearMaximizes sample ℓ D m) {t : E} (ht : t ∈ D)
+    (hD : D ⊆ K) :
+    Tendsto (fun n ↦ P {w | ¬ (m.estimate n w ∈ K ∧
+      meanGap sample ℓ t n w (m.estimate n w) ≤ (n : ℝ)⁻¹)}) atTop (𝓝 0) := by
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (h 1 one_pos)
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+  intro w hw hh
+  apply hw
+  refine ⟨hD hh.1, ?_⟩
+  have hmul := mul_le_mul_of_nonneg_left (hh.2 t ht) (show 0 ≤ (n : ℝ)⁻¹ by positivity)
+  unfold meanGap empiricalMean
+  change (n : ℝ)⁻¹ * sampleLogLikelihood sample ℓ n w t -
+    (n : ℝ)⁻¹ * sampleLogLikelihood sample ℓ n w (m.estimate n w) ≤ (n : ℝ)⁻¹
+  linarith only [hmul]
 
 /-- The empirical gradient at a near-maximizer is small after root-N
 normalization, when the mean Hessian is bounded on a fixed neighborhood. -/

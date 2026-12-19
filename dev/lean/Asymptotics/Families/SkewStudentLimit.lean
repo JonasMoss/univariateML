@@ -62,32 +62,9 @@ theorem consistent_near {p : V} (hp : p ∈ fitDomain)
 theorem near_mle_consistent {p : V} (hp : p ∈ fitDomain)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hfit : NearLocal.NearMaximizes sample logDensity fitDomain m) :
-    Consistent P m.estimate p := by
-  apply consistent_near hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
-  · rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    have ht : Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
-    refine (tendsto_congr' (f₂ := fun _ ↦ (0:ℝ≥0∞)) ?_).mpr tendsto_const_nhds
-    filter_upwards [Metric.tendsto_nhds.mp ht ε hε] with n hn
-    have he : {x : Ω | ε ≤ dist ((n:ℝ)⁻¹) (0:ℝ)} = ∅ := by
-      ext w
-      simpa using hn
-    rw [he,measure_empty]
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hfit 1 one_pos)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw h
-    apply hw
-    refine ⟨h.1,?_⟩
-    have hh := h.2 p hp
-    unfold meanGap empiricalMean
-    change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w p -
-      (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w (m.estimate n w) ≤ (n:ℝ)⁻¹
-    have hmul := mul_le_mul_of_nonneg_left hh (show 0 ≤ (n:ℝ)⁻¹ by positivity)
-    linarith only [hmul]
+    Consistent P m.estimate p :=
+  consistent_near hp sample m NearLocal.inv_natCast_slack
+    (hfit.meanGap_le_inv hp subset_rfl)
 
 /-- Full all-free regular skew Student limit in reported xi, omega, alpha and raw df.
 The near-maximizer loss is o_P(1) in the total log likelihood. -/
@@ -106,13 +83,8 @@ theorem near_mle_limit {p : V} (hp : p ∈ fitInterior)
 theorem mle_limit {p : V} (hp : p ∈ fitInterior)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hfit : MaximizesInProbability sample logDensity fitDomain m) :
-    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
-  apply near_mle_limit hp sample m
-  intro ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfit
-    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-  intro w hw h
-  exact hw ⟨h.1,fun q hq ↦ (h.2 hq).trans (le_add_of_nonneg_right hε.le)⟩
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) :=
+  near_mle_limit hp sample m hfit.near
 
 
 
