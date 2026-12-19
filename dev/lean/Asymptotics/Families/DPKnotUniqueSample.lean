@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.DPKnotUnique
-public import Asymptotics.Endpoint.OrderedArrivals
+public import Asymptotics.Edge.OrderedArrivals
 import Mathlib.Order.Interval.Finset.Fin
 
 set_option linter.style.header false

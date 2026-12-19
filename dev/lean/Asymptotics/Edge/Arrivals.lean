@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Endpoint.ArrivalSums
+public import Asymptotics.Edge.ArrivalSums
 public import PaperLib.Probability.FunctionalLimit.PoissonLimit
 import TauCeti.Probability.Distributions.Exponential.Basic
 import TauCeti.Probability.StrongLaw
@@ -28,7 +28,7 @@ summable exponential weights at every scale.
 ## Deviations
 
 None. The pathwise limits and all-rank sums are in
-`Endpoint/OrderedArrivals` and `Endpoint/ArrivalSums`.
+`Edge/OrderedArrivals` and `Edge/ArrivalSums`.
 -/
 
 @[expose] public section

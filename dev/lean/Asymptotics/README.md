@@ -253,8 +253,8 @@ choose the theorem according to the remaining proof obligation.
 * [MovingArgmax](Basic/MovingArgmax.lean) uses comparison trials and upper
   bounds along maximizing sequences. [Edge.Arrivals](Edge/Arrivals.lean)
   holds the rate-one arrival process and the exponential race;
-  [OrderedArrivals](Endpoint/OrderedArrivals.lean)
-  and [ArrivalSums](Endpoint/ArrivalSums.lean) give coupled endpoint limits.
+  [OrderedArrivals](Edge/OrderedArrivals.lean)
+  and [ArrivalSums](Edge/ArrivalSums.lean) give coupled endpoint limits.
   [SmoothingWinner](Basic/SmoothingWinner.lean) `Winner`/`series_winner`
   is the hard-versus-soft winner statement.
 * [Edge.Joint](Edge/Joint.lean), [Edge.RareWindow](Edge/RareWindow.lean) and

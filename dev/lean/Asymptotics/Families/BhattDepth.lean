@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.BhattRace
 public import Asymptotics.Families.LeftEMGEdgeUnique
-public import Asymptotics.Endpoint.ArrivalSums
+public import Asymptotics.Edge.ArrivalSums
 
 set_option linter.style.header false
 

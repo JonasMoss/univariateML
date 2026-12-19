@@ -1373,7 +1373,7 @@ For exact membership of a closed face, `eventually_face` separately
 requires a comparison ruling out winning sequences collapsing onto
 the face from outside.
 
-[OrderedArrivals](../../lean/Asymptotics/Endpoint/OrderedArrivals.lean)
+[OrderedArrivals](../../lean/Asymptotics/Edge/OrderedArrivals.lean)
 uses the vendored Rényi representation. Let $E_j$ be independent
 exponentials of rate $r>0$ and $T_k=\sum_{j=0}^k E_j$. For each $n$
 the scaled exponential order statistics have the joint law of
@@ -1384,7 +1384,7 @@ On this coupling $A_{nk}\to T_k$ for each fixed $k$ and $A_{nk}\ge T_k$.
 The padded sequence converges in law in the product topology.
 `scaled_limit` allows changing coordinates.
 
-[ArrivalSums](../../lean/Asymptotics/Endpoint/ArrivalSums.lean)
+[ArrivalSums](../../lean/Asymptotics/Edge/ArrivalSums.lean)
 proves `joint_sum_limit`. For measurable $g_n$ with
 $g_n(t_n)\to g(t)$ whenever $t_n\to t>0$ and
 $|g_n(t)|\le C/t^p$ for every $t>0$, $p>1$, the **full sum**
@@ -1888,8 +1888,8 @@ From the repository root in the configured cloud environment, run
 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Edge.OneSidedCurvature Asymptotics.Edge.CurvatureSelection \
   Asymptotics.Edge.EndpointCurvature Asymptotics.Face.ExactSelection \
-  Asymptotics.Basic.MovingArgmax Asymptotics.Endpoint.OrderedArrivals \
-  Asymptotics.Endpoint.ArrivalSums Asymptotics.Geometry.MonotoneClosure
+  Asymptotics.Basic.MovingArgmax Asymptotics.Edge.OrderedArrivals \
+  Asymptotics.Edge.ArrivalSums Asymptotics.Geometry.MonotoneClosure
 ```
 
 The endpoint applications were checked together with the following targets.

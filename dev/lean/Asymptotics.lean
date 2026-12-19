@@ -180,8 +180,8 @@ public import Asymptotics.Endpoint.Complementarity
 public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
-public import Asymptotics.Endpoint.OrderedArrivals
-public import Asymptotics.Endpoint.ArrivalSums
+public import Asymptotics.Edge.OrderedArrivals
+public import Asymptotics.Edge.ArrivalSums
 public import Asymptotics.Endpoint.Triang
 public import Asymptotics.Endpoint.TriangBounds
 public import Asymptotics.Endpoint.TriangCDF

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.EdgeRaceMarks
-public import Asymptotics.Endpoint.ArrivalSums
+public import Asymptotics.Edge.ArrivalSums
 
 set_option linter.style.header false
 

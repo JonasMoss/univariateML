@@ -167,11 +167,9 @@ and `Endpoint/GPDJoint`. *Fixed:* the Poisson objects now live in
 in [Edge/GaussianRates](../lean/Asymptotics/Edge/GaussianRates.lean), and
 `Endpoint/PowerBeta` is an instance of `Edge/General`. No `Edge/` module
 imports `Endpoint/PowerBeta` or a GPD file. As of 19 December 2026
-(*checked*, `grep` of imports), `Edge/Arrivals` imports
-`Endpoint/ArrivalSums`, and `Endpoint/UnitSpacing` imports
-`Families/SupportEdgeSpacing`; the imports from `Edge/General`,
-`Edge/Joint`, `Edge/EndpointCurvature` and `Confine/Slice` named here
-earlier are gone.
+(*checked*, `grep` of imports), no `Edge/` module imports `Endpoint/`
+or `Families/`, and `Confine/Slice` imports no Families file.
+`Endpoint/UnitSpacing` still imports `Families/SupportEdgeSpacing`.
 
 **Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and
 `Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
@@ -323,8 +321,9 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `Special`), with a public `hasDerivAt_logGamma` replacing six private
   copies of $\frac{d}{da}\log\Gamma(a)=\psi(a)$. `pareto_eq` moved to
   `GB2LogLaw`, so `Edge/EndpointCurvature` no longer imports a family
-  file. The only upward import left in `Edge/` is `Edge/Arrivals` →
-  `Endpoint/ArrivalSums`. Mathlib's `digamma` is complex-valued
+  file. `OrderedArrivals` and `ArrivalSums` then moved from `Endpoint/`
+  to `Edge/`, so no `Edge/` module imports `Endpoint/` or `Families/`
+  (*checked*, `grep` of imports). Mathlib's `digamma` is complex-valued
   (`logDeriv Complex.Gamma`), so `Special.psi` stays.
 * *Done:* the `SeamCompact` block of `BNBinomSeamLocal` (about 220
   lines) is gone. Its `mean_second_order_convex` was a verbatim copy of

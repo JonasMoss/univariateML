@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Endpoint.OrderedArrivals
+public import Asymptotics.Edge.OrderedArrivals
 public import Asymptotics.Basic.Empirical
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Normed.Group.Tannery
