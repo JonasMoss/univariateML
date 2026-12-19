@@ -93,8 +93,8 @@ uniform convergence of the entries to operator norm. Together these
 give the [Tukey Hessian limit](Families/TukeyUniformHessian.lean).
 [Local.ScoreMonotone](Local/ScoreMonotone.lean) supplies the deterministic
 comparison used for [uniqueness and rate](Families/TukeyUniqueRate.lean).
-[Local.ScoreLimit](Local/ScoreLimit.lean) turns a relative score expansion
-into Gaussian and one-bound laws. [Local.ScoreGain](Local/ScoreGain.lean)
+[Local.OneBound](Local/OneBound.lean) turns a relative score expansion
+into Gaussian and one-bound laws (`score_bound_limit`). [Local.ScoreGain](Local/ScoreGain.lean)
 uses orthogonality of the fitted score and estimation error to identify
 the doubled gain. The [Tukey application](../../research/asymptotics-coverage/pointwise-tools.md#tukey-estimator-laws)
 covers the [exact fit](Families/TukeyExactLimit.lean), [near fits](Families/TukeyNearLimit.lean)
@@ -244,10 +244,22 @@ choose the theorem according to the remaining proof obligation.
   local maximum with any localized fit scoring at least as well.
   [EndpointCurvature](Edge/EndpointCurvature.lean) gives Pareto and beta bounds.
 * [ExactSelection](Face/ExactSelection.lean) relates exact face membership
-  to the sign of an inward score.
+  to the sign of an inward score. `ExactSelection.region_probability` in
+  [Face.Halfspace](Face/Halfspace.lean) gives the limiting selection
+  probability of any region with null frontier, and
+  [Face.Comparison](Face/Comparison.lean) `cone_law` is the local law on a cone.
+* [Argmax.Window](Argmax/Window.lean) is the argmax continuous mapping
+  theorem with compact windows, marks (`marked_winner`) and report uniqueness.
 * [MovingArgmax](Basic/MovingArgmax.lean) uses comparison trials and upper
-  bounds along maximizing sequences. [OrderedArrivals](Endpoint/OrderedArrivals.lean)
+  bounds along maximizing sequences. [Edge.Arrivals](Edge/Arrivals.lean)
+  holds the rate-one arrival process and the exponential race;
+  [OrderedArrivals](Endpoint/OrderedArrivals.lean)
   and [ArrivalSums](Endpoint/ArrivalSums.lean) give coupled endpoint limits.
+  [SmoothingWinner](Basic/SmoothingWinner.lean) `Winner`/`series_winner`
+  is the hard-versus-soft winner statement.
+* [Edge.Joint](Edge/Joint.lean), [Edge.RareWindow](Edge/RareWindow.lean) and
+  [Edge.WindowMixed](Edge/WindowMixed.lean) give the product law of a rare
+  endpoint window and a regular score.
 * [MonotoneClosure](Geometry/MonotoneClosure.lean) controls weak limits
   of densities with uniformly bounded numbers of monotonicity cuts.
 
@@ -288,7 +300,8 @@ and the former `MovingSupportSlack`). They are `grep` counts from 18 December 20
 Consistency by compactification uses `BlockWaldCondition.consistent`
 (7 families) or `WaldCondition.consistent` (one family, `CauchyLocation`).
 Exact maximizers (`MaximizesInProbability`) are near-maximizers
-(`LocalLaw.nearMaximizes_of_maximizes`). In the local routes the score is
+(`MaximizesInProbability.near` in [Local.Near](Local/Near.lean); the same fact
+as `LocalLaw.nearMaximizes_of_maximizes`). In the local routes the score is
 the gradient at the truth. The generic theorems accept a specified score
 limit law, so the scalar route can use `gaussianReal` directly. Euclidean
 routes can use `ScoreMoments.inverse_information_clt` for the vector score.

@@ -6,7 +6,7 @@
 [Global map](../research/asymptotics-coverage/README.md) · [Common pointwise proofs](../research/asymptotics-coverage/pointwise-tools.md) ·
 [Lean routes](../lean/Asymptotics/README.md)
 
-**Status.** Three cleanup waves merged on 18 December 2026 (see
+**Status.** Four cleanup waves merged on 18 and 19 December 2026 (see
 [Progress](#progress)). The rest of the plan is open.
 Line counts marked *estimate* come from read-only sweeps of the tree
 and are rough. Items marked *checked* were confirmed directly with
@@ -222,8 +222,8 @@ at a time is the cheaper route.
 Three waves of parallel jobs, each merged and built as one integration
 pass. The full `lake build Asymptotics` passes after each wave. Net Lean
 lines removed: about 9.4k in waves 1 and 2 (`f79eca93` to `def5b207`) and
-3.7k in wave 3 (`def5b207` to `76eb5e8f`). The Tukey proofs that merged in
-between are not counted.
+3.7k in wave 3 (`def5b207` to `76eb5e8f`) and 3.1k in wave 4 (`ce342019`
+onward). The Tukey proofs that merged in between are not counted.
 
 * **Waves 1 and 2.** Chaining moment orders unified in `Chaining/Shell` and
   `Chaining/Moments`; `FiniteNear` and `NearLocalAnyDim` merged into
@@ -247,6 +247,21 @@ between are not counted.
   * Pareto threshold-only consistency and uniqueness, the GenBeta fits and
     the Sged kernel are instances of shared statements.
 
+* **Wave 4.**
+  * `MaximizesInProbability.near` in `Local/Near` replaces the inline
+    exact-to-near and $1/n$-slack copies in the regular families.
+  * `tendsto_of_relative_growth` is an instance of `LocalLaw`; the two
+    one-bound score routes are one, in `Local/OneBound`.
+  * `Edge/RareWindow` sits below `Threshold/JumpJoint`, so
+    `jump_score_joint` is an instance; `Edge/WindowMixed` replaces the
+    PowerBeta cut-error chain and the GEV oracle copy;
+    `Endpoint/RareWindowMixed` and `Families/MovingSupportSlack` are gone.
+  * `SmoothingWinner.Winner` covers six winner blocks; race laws share
+    `arrivals_map` and `prefix_race_law`.
+  * `Convex/BallGlobal` serves the GenBeta and Pareto-clan conditional fits;
+    GED moments and identification are proved once in `Ged.lean`; the
+    Rateup, cusp-shell and skew-normal pairs are merged.
+
 The γ = 2 question in section 2 is settled: the edge and cusp critical
 cases already share `bounded_row_scalar_clt`, so a common Lindeberg
 theorem removes nothing. Only the window bound
@@ -254,32 +269,33 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
 
 **Open follow-ups.** Each was found in a file outside the job that found it.
 
-* `LocalRoot.near_of_exact` belongs in `Local/Near`, replacing about 15
-  inline copies (`Chaining/Shell`, `TwoPieceStudent*`, `SkewStudentLimit`,
-  `Huber*`, `EMGRegular`, `SlashLimit`).
-* `Basic/RelativeArgmax.tendsto_of_relative_growth`,
-  `Local/ScoreLimit.score_bound_limit` and `OneBound` should be instances
-  of `Face.cone_law` or `LocalLaw.near_mle_limit_on`.
-* `Families/SupportMixed`, `HalfFaceMixed` and `PowerLayerMixedTransform`
-  still carry copies of the mixed-tail law and of `Threshold.scoreChar`;
-  `Threshold/JumpJoint.jump_score_joint` keeps its own proof until
-  `RareWindowMixed` moves below it.
-* The PowerBeta cut-error chain in `GPDJointLimit` is a $c=1$ copy of
-  `Edge.Window.cutError_bound`.
-* Arrival and winner copies remain in `Twopiece4GedPathLaw`,
-  `LeftGammaJointRace`, `SgedScalar`, `EdgePrefix`, `BhattRace`,
-  `LeftLayerRaceScoreBound`, and the winner blocks of `SkewTHalfUnique`,
-  `LeftEMGEdgeWinner`, `BhattSelector` and `GedWinner`.
-* Near-clone pairs: `LstCauchyFace`/`StdT2Face`,
-  `GammaFaceLimit`/`PrenticeNormalFace`, `RateupGedJoint`/`RateupSgedJoint`,
-  `RateupSnHeldMagnitude`/`RateupSnSigned`, `HalfWindowPayload` against
-  `Argmax.marked_winner`.
-* `Twopiece2HeldUniformLimit` and `Twopiece2MovingUniformLimit` have
-  different deterministic cores; the remaining Pareto threshold and joint
-  pairs need a joint stack generic over the nuisance.
-* About 27 Families files still import `GPDJointLimit` or
-  `PowerBetaGaussian` in bulk. `Families/MovingSupportSlack` is an
-  import-only stub.
+* Exact-to-near, $1/n$-slack and ball-exclusion copies remain in
+  `SkewNormalInteriorLimit`, `TwoPieceNormal{Held,Limit}`, `C1Held`,
+  `Ged/Sged{Regular,Shell,Cusp}Limit`; `zero_slack` is duplicated in
+  `NSBetaBothGlobal`, `ParetoJointGlobal` and `GenBetaEndpointGlobal`.
+* About 15 Families files repeat `consistent_of_positive_excludes (K:=D)`
+  and can use `Held.consistent_of_separated`, which belongs in `Confine/Basic`.
+* Race laws in `LeftGB2*`, `LeftPGWThresholdRaceJoint`, `LeftEW*` and
+  `SgedThinLaw` can use `arrivals_map`, `prefix_race_law` and `split_joint`;
+  `productSample` is copied in `SkewNormalJoint`, `SkewTHalfBulkLaw` and
+  `SkellamJoint3`; `ThinEdge.clock` equals `OrderedArrivals.times`
+  (about 200 users).
+* `ParetoClanMixed`, `NSBetaMixedScores`, `GenBetaPoweredNuisance` and the
+  fractional clearance files can call `Edge.Window`/`Edge.Joint` directly,
+  after which the `SupportMixed` aliases can go.
+* The comparison and `quadratic_growth` skeleton in `GPDLogMajorant`,
+  `GPDSeamMajorant`, `GEVSeamComparison`, `GEVNegativeComparison`,
+  `Frechet*`, `LocalRootConcave`, `DiscreteGammaLimit` and
+  `NSBetaFractionalJoint` against `LocalLaw.comparison`.
+* Near-clones: `GedShellLimit`/`SgedCuspLimit` (a bundled shell structure),
+  `SgedPositiveReportedChart`/`SgedReportedChart`,
+  `TukeyHeldJumpEndpoints`/`TukeyHeldLocationJump`,
+  `StdAllFreeT2Support` (a fourth Student-t face), and the
+  `LeftEMG*Confine` envelope against `EMGRegular`.
+* Not mergeable as they stand: `Twopiece2HeldUniformLimit` and
+  `Twopiece2MovingUniformLimit` (different deterministic cores), the
+  convex-Gaussian route (sphere localization), and the score route of
+  `Local/OneBound` (no near-minimality bound).
 * Steps 1 and 5 are not started: moving generic files out of `Families/`
   and the `EndpointNuisanceModel`.
 
