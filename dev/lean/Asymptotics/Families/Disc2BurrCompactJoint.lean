@@ -115,34 +115,11 @@ theorem markJoint_meas (R : ℝ) (n : ℕ) : Measurable (markJoint R n) :=
 theorem race_joint_law (R : ℝ) {n : ℕ} (hn : 0<n) :
     stdExpSpace.map (fun w ↦ (raceMarked R n w,bulk n w))=
       (product n (1/(n:ℝ))).map (markJoint R n) := by
-  let f (x : Fin n→ℝ) := markJoint R n (arrivals n (1/(n:ℝ)) x)
-  have hf : Measurable f := (markJoint_meas R n).comp (arrivals_measurable n _)
-  have hp : Measurable (fun x : ℕ→ℝ ↦ fun i : Fin n ↦ x i.val) :=
-    Measurable.of_eval fun i ↦ measurable_pi_apply i.val
-  have he : (fun w ↦ (raceMarked R n w,bulk n w))=f ∘ (fun w i ↦ w i.val) := by
-    funext w
-    exact Prod.ext rfl (markBulk_arrival hn w).symm
-  rw [he,← Measure.map_map hf hp,prefix_law]
-  ext A hA
-  rw [Measure.map_apply hf hA,Measure.map_apply (markJoint_meas R n) hA]
-  let F (x : Fin n→ℝ) := ((markJoint R n) ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) x
-  have hF : Measurable F := measurable_const.indicator ((markJoint_meas R n) hA)
-  have hsym (e : Equiv.Perm (Fin n)) (x : Fin n→ℝ) : F (x ∘ e)=F x := by
-    have he : markJoint R n (x ∘ e)=markJoint R n x :=
-      Prod.ext (Prod.ext (finitePath_perm R n e x) (firstMark_perm n e x)) (markBulk_perm e x)
-    have hmem : (x ∘ e)∈markJoint R n ⁻¹' A ↔ x∈markJoint R n ⁻¹' A := by
-      change markJoint R n (x ∘ e)∈A ↔ markJoint R n x∈A
-      rw [he]
-    by_cases hx : x∈markJoint R n ⁻¹' A
-    · unfold F; rw [indicator_of_mem hx,indicator_of_mem (hmem.mpr hx)]; rfl
-    · unfold F; rw [indicator_of_notMem hx,indicator_of_notMem (fun h ↦ hx (hmem.mp h))]
-  have H := arrivals_lintegral n (show 0<1/(n:ℝ) by positivity) F hF hsym
-  have he : (fun x ↦ F (arrivals n (1/(n:ℝ)) x))=
-      (f ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) := by funext x; rfl
-  rw [he,lintegral_indicator_one (hf hA)] at H
-  rw [show F=(markJoint R n ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) by rfl,
-    lintegral_indicator_one ((markJoint_meas R n) hA)] at H
-  exact H
+  rw [← prefix_race_law (show 0<1/(n:ℝ) by positivity) (markJoint_meas R n) fun e x ↦
+    Prod.ext (Prod.ext (finitePath_perm R n e x) (firstMark_perm n e x)) (markBulk_perm e x)]
+  congr 1
+  funext w
+  exact Prod.ext rfl (markBulk_arrival hn w).symm
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {a : ℝ}
 

@@ -140,35 +140,18 @@ theorem prefix_law (n : ℕ) :
   rw [stdExpSpace_def,Measure.map_infinitePi_infinitePi_of_inj Fin.val_injective,
     Measure.infinitePi_eq_pi,product]
 
+/-- The race on the first `n` rate-one gaps has the law of iid rate-`r`
+clocks for every measurable permutation-invariant statistic. -/
+theorem prefix_race_law {E : Type*} [MeasurableSpace E] {n : ℕ} {r : ℝ} (hr : 0<r)
+    {f : (Fin n→ℝ)→E} (hf : Measurable f) (hs : ∀ (e : Equiv.Perm (Fin n)) x,f (x ∘ e)=f x) :
+    stdExpSpace.map (fun w ↦ f (arrivals n r (fun j ↦ w j.val)))=(product n r).map f := by
+  change stdExpSpace.map ((f ∘ arrivals n r) ∘ fun (w : ℕ→ℝ) (j : Fin n) ↦ w j.val)=_
+  rw [← Measure.map_map (hf.comp (arrivals_measurable n r))
+    (Measurable.of_eval fun j ↦ measurable_pi_apply j.val),prefix_law,arrivals_map n hr hf hs]
+
 theorem racePath_law (R : ℝ) {n : ℕ} (hn : 0<n) :
-    stdExpSpace.map (racePath R n)=(product n (1/(n:ℝ))).map (path R n) := by
-  have hp := prefix_law n
-  have hm : Measurable (fun x : ℕ→ℝ ↦ fun i : Fin n ↦ x i.val) :=
-    Measurable.of_eval fun i ↦ measurable_pi_apply i.val
-  have ha := (path_measurable R n).comp (arrivals_measurable n (1/(n:ℝ)))
-  have hr : 0<1/(n:ℝ) := by positivity
-  change stdExpSpace.map ((path R n ∘ arrivals n (1/(n:ℝ))) ∘ (fun w i ↦ w i.val))=_
-  rw [← Measure.map_map ha hm,hp]
-  ext A hA
-  rw [Measure.map_apply ha hA,Measure.map_apply (path_measurable R n) hA]
-  let F (x : Fin n→ℝ) := ((path R n) ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) x
-  have hF : Measurable F := measurable_const.indicator ((path_measurable R n) hA)
-  have hsym (e : Equiv.Perm (Fin n)) (x : Fin n→ℝ) : F (x ∘ e)=F x := by
-    have hmem : (x ∘ e)∈path R n ⁻¹' A ↔ x∈path R n ⁻¹' A := by
-      change path R n (x ∘ e)∈A ↔ path R n x∈A
-      rw [path_perm]
-    by_cases hx : x∈path R n ⁻¹' A
-    · unfold F; rw [indicator_of_mem hx,indicator_of_mem (hmem.mpr hx)]; rfl
-    · unfold F; rw [indicator_of_notMem hx,indicator_of_notMem (fun h ↦ hx (hmem.mp h))]
-  have hh := arrivals_lintegral n hr F hF hsym
-  have he : (fun x ↦ F (arrivals n (1/(n:ℝ)) x))=
-      ((path R n ∘ arrivals n (1/(n:ℝ))) ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) := by
-    funext x
-    rfl
-  rw [he,lintegral_indicator_one (ha hA)] at hh
-  rw [show F=(path R n ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) by rfl,
-    lintegral_indicator_one ((path_measurable R n) hA)] at hh
-  exact hh
+    stdExpSpace.map (racePath R n)=(product n (1/(n:ℝ))).map (path R n) :=
+  prefix_race_law (by positivity) (path_measurable R n) (path_perm R n)
 
 section Sample
 open Threshold Twopiece4GedMarkProfile
@@ -176,7 +159,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 variable {μ ρ : ℝ}
 noncomputable def sampleMarks (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) (n : ℕ) (w : Ω) : Fin n→ℝ :=
   fun i ↦ mark (fun j : Fin n ↦ s.obs j w) μ ρ i
-
 omit [IsProbabilityMeasure P] in
 theorem sampleMarks_measurable (s : IIDSample P (uniformLaw (μ-ρ) (μ+ρ))) (n : ℕ) :
     AEMeasurable (sampleMarks s n) P := by

@@ -146,36 +146,14 @@ theorem symmetric_law (e : ℝ) (hc : 0 < c)
     stdExpSpace.map (f ∘ obs e c n) =
       (Measure.pi (fun _ : Fin n ↦ translated e c)).map f := by
   let _ := isProbabilityMeasure_expMeasure hc
-  let p := fun x : ℕ → ℝ ↦ fun j : Fin n ↦ x j.val
   let shift := fun y : Fin n → ℝ ↦ fun j ↦ e + y j
-  have hp : Measurable p := Measurable.of_eval fun i ↦ measurable_pi_apply i.val
   have hm : Measurable shift := Measurable.of_eval fun i ↦
     measurable_const.add (measurable_pi_apply i)
   have he : (product n c).map shift = Measure.pi (fun _ : Fin n ↦ translated e c) :=
     Measure.pi_map_pi (μ := fun _ ↦ expMeasure c) (f := fun _ ↦ fun t : ℝ ↦ e + t)
       (fun _ ↦ (measurable_const.add measurable_id).aemeasurable)
-  let g := f ∘ shift
-  have hg := hf.comp hm
-  have ha := hg.comp (arrivals_measurable n c)
-  change stdExpSpace.map ((g ∘ arrivals n c) ∘ p) = _
-  rw [← Measure.map_map ha hp, show stdExpSpace.map p = product n 1 from prefix_law n,
-    ← he, Measure.map_map hf hm]
-  ext A hA
-  rw [Measure.map_apply ha hA, Measure.map_apply hg hA]
-  let F := (g ⁻¹' A).indicator (1 : (Fin n → ℝ) → ℝ≥0∞)
-  have hF : Measurable F := measurable_const.indicator (hg hA)
-  have hsym (σ : Equiv.Perm (Fin n)) (y : Fin n → ℝ) : F (y ∘ σ) = F y := by
-    have h : g (y ∘ σ) = g y := hs σ (shift y)
-    have heq : y ∘ σ ∈ g ⁻¹' A ↔ y ∈ g ⁻¹' A := by
-      change g (y ∘ σ) ∈ A ↔ g y ∈ A
-      rw [h]
-    by_cases hy : y ∈ g ⁻¹' A
-    · simp [F, indicator_of_mem (heq.mpr hy), indicator_of_mem hy]
-    · simp [F, indicator_of_notMem (mt heq.mp hy), indicator_of_notMem hy]
-  have H := arrivals_lintegral n hc F hF hsym
-  change (∫⁻ y, ((g ∘ arrivals n c) ⁻¹' A).indicator (1 : (Fin n → ℝ) → ℝ≥0∞) y
-    ∂product n 1) = ∫⁻ y, (g ⁻¹' A).indicator (1 : (Fin n → ℝ) → ℝ≥0∞) y ∂product n c at H
-  rwa [lintegral_indicator_one (ha hA), lintegral_indicator_one (hg hA)] at H
+  rw [← he, Measure.map_map hf hm, ← prefix_race_law hc (hf.comp hm) fun σ y ↦ hs σ (shift y)]
+  rfl
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {e : ℝ}
 

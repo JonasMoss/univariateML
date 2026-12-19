@@ -77,6 +77,22 @@ theorem arrivals_lintegral (n : ℕ) {r : ℝ} (hr : 0<r)
     funext fun x ↦ funext (arrivals_apply n r x)]
   exact Arrivals.race_lintegral n hr F hF hsym
 
+/-- Map form: a measurable permutation-invariant statistic has the same
+law under the race as under iid rate-`r` clocks. -/
+theorem arrivals_map {E : Type*} [MeasurableSpace E] (n : ℕ) {r : ℝ} (hr : 0<r)
+    {f : (Fin n→ℝ)→E} (hf : Measurable f) (hs : ∀ (e : Equiv.Perm (Fin n)) x,f (x ∘ e)=f x) :
+    (product n 1).map (f ∘ arrivals n r)=(product n r).map f := by
+  have ha := hf.comp (arrivals_measurable n r)
+  ext A hA
+  rw [Measure.map_apply ha hA,Measure.map_apply hf hA,← lintegral_indicator_one (ha hA),
+    ← lintegral_indicator_one (hf hA)]
+  exact arrivals_lintegral n hr ((f ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞))
+    (measurable_const.indicator (hf hA)) fun e x ↦ by
+    have hm : x ∘ e∈f ⁻¹' A ↔ x∈f ⁻¹' A := by rw [Set.mem_preimage,Set.mem_preimage,hs]
+    by_cases hx : x∈f ⁻¹' A
+    · rw [indicator_of_mem hx,indicator_of_mem (hm.mpr hx)]; rfl
+    · rw [indicator_of_notMem hx,indicator_of_notMem (mt hm.mp hx)]
+
 #print axioms arrivals_sum
 #print axioms arrivals_lintegral
 end Asymptotics.Twopiece4ExponentialRace
