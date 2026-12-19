@@ -179,21 +179,9 @@ theorem consistent_restricted [IsProbabilityMeasure P] {p : Parameter} (hp : p �
     (s : IIDSample P (law p)) (m : EstimatorSequence Ω Parameter)
     (hm : MaximizesInProbability s logDensity D m) :
     Consistent P m.estimate p := by
-  apply consistent_of_positive_excludes m (domain:=D) (K:=D) (truth:=p) (C:=meanGap s logDensity p) (slack:=fun _ _ ↦ 0)
-  · refine ⟨1,one_pos,fun _ ↦ univ,by simp,?_⟩
-    intro n w hw q hq
-    exact False.elim (hq.2 hq.1)
-  · intro ε hε
-    obtain ⟨δ,hδ,hE⟩ := excludes_away hp s ε hε
-    exact ⟨δ,hδ,hE.mono (fun q hq ↦ ⟨hD hq.1,hq.2⟩) le_rfl⟩
-  · rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  refine Held.consistent_of_separated s ht (fun ε hε ↦ ?_) m hm
+  obtain ⟨δ,hδ,hE⟩ := excludes_away hp s ε hε
+  exact ⟨δ,hδ,hE.mono (fun q hq ↦ ⟨hD hq.1,hq.2⟩) le_rfl⟩
 
 theorem measurable_logDensity_joint : Measurable (fun w : ℝ × Parameter ↦ logDensity w.1 w.2) := by
   have hgamma : Measurable Real.Gamma := by

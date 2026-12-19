@@ -398,20 +398,8 @@ theorem consistent {r q : ℝ} (hr : 0<r) (hq : 0<q) {D : Set V}
     (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability s logDensity D m) :
     Consistent P m.estimate (truth r q) := by
-  apply consistent_of_positive_excludes m (domain:=D) (K:=D) (truth:=truth r q)
-    (C:=meanGap s logDensity (truth r q)) (slack:=fun _ _ ↦ 0)
-  · refine ⟨1,one_pos,fun _ ↦ univ,by simp,?_⟩
-    intro n w hw p hp
-    exact False.elim (hp.2 hp.1)
-  · exact fun _ hε ↦ excludes_away hr hq hD ht hR hinv s hε
-  · rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 ht) (by positivity))⟩
+  refine Held.consistent_of_separated s ht (fun ε hε ↦ ?_) m hm
+  exact excludes_away hr hq hD ht hR hinv s hε
 
 theorem consistent_ordered {r q : ℝ} (hr : 0<r) (hq : 0<q)
     (s : IIDSample P (law (truth r q))) (m : EstimatorSequence Ω V)
