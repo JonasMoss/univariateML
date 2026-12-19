@@ -244,7 +244,7 @@ theorem compact_slice_limit {p : V} (hp : p∈GenBetaPowerLocal.positiveDomain)
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ→Ω→ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog h t y reflect (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ dossierLog h t y reflect (freeChart t p e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
     Efficient P (fun n ↦ reportedMap h reflect e ∘ m.estimate n)
       (reportedMap h reflect e (Held.freeTruth e (report t p)))
@@ -261,7 +261,7 @@ theorem compact_slice_limit {p : V} (hp : p∈GenBetaPowerLocal.positiveDomain)
       rw [Held.chart_held e (report t p) q hheld]
       exact hpow
     exact dossier_eq_genbeta h t y reflect _ hp1 hd.1.2.1 hd.1.2.2
-  have hgen : Frechet.ExtendedNearMaximizes s
+  have hgen : ExtendedNearMaximizes s
       (fun y q ↦ GenBetaMoving.dossierLog t y (freeChart t p e q)) K m slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)

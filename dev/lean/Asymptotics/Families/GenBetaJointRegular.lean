@@ -153,8 +153,8 @@ theorem regular_limit (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
   · rw [tendstoInMeasure_iff_norm]
     intro ε hε
     simp [hε.not_ge]
-  · exact Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion t p e) (region t p e) m from hm)
+  · exact ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion t p e) (region t p e) m from hm)
 
 theorem reported_regular_limit (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     (t : ℝ) (e : Fin k ↪ Fin 4) (s : IIDSample P (law p))
@@ -170,8 +170,8 @@ theorem reported_regular_limit (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
   · rw [tendstoInMeasure_iff_norm]
     intro ε hε
     simp [hε.not_ge]
-  · exact Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion t p e) (region t p e) m from hm)
+  · exact ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion t p e) (region t p e) m from hm)
 
 end Asymptotics.GenBetaJointRegular
 end

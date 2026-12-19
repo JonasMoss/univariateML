@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.ParetoJointTransfer
 public import Asymptotics.Families.ParetoScaleFrequency
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 

@@ -100,7 +100,7 @@ def successful (e : Fin k ↪ Fin 3) (X : IIDSample P (boundedQuantileLaw μ σ 
 
 omit [IsProbabilityMeasure P] in
 theorem slice_success {m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k))}
-    (hm : Frechet.ExtendedMaximizes X (fun x z ↦ logE x (slice e (principal μ (σ / l)) z))
+    (hm : ExtendedMaximizes X (fun x z ↦ logE x (slice e (principal μ (σ / l)) z))
       (slice e (principal μ (σ / l)) ⁻¹' trialDomain e) m) :
     successful e X (fun n ω ↦ slice e (principal μ (σ / l)) (m.estimate n ω)) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hm

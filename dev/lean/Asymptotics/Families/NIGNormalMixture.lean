@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.NIGNormalConvolution
 public import Asymptotics.Families.NIGNormalDecisionLaw
-import all Asymptotics.Families.FaceHessianCommon
+import all Asymptotics.Face.Hessian
 import Mathlib.Tactic
 
 set_option linter.style.header false

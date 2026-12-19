@@ -14,7 +14,6 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSp
 open scoped ENNReal NNReal InnerProductSpace
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes ExtendedNearMaximizes coe_sum_ereal)
 
 def parameter (p : V) (hp : p∈domain) : InteriorPoint V := ⟨domain,domain_open,p,hp⟩
 

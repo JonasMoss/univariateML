@@ -3,8 +3,8 @@ module
 public import Asymptotics.Face.StudentTUnconditional
 import all Asymptotics.Face.StudentTUnconditional
 import all Asymptotics.Face.StudentT
-import all Asymptotics.Families.FaceHessianCommon
-public import Asymptotics.Families.FaceHessianCommon
+import all Asymptotics.Face.Hessian
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Families.StudentReported
 import all Asymptotics.Families.StudentReported
 import Mathlib.Tactic.FinCases

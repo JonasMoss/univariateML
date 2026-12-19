@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.LeftPGWMeanHessian
-public import Asymptotics.Families.LeftFeasibleTaylor
+public import Asymptotics.Local.FeasibleTaylor
 public import Asymptotics.Families.GammaFaceLimit
 public import Asymptotics.LocScale.Model
 

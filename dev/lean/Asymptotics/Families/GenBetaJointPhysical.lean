@@ -94,7 +94,7 @@ private theorem max_iff {p : V} {μ : Measure ℝ} (t : ℝ) (φ : E → ℝ × 
     have hsum (z : E) (hz : z ∈ region φ) :
         extendedTotal s L n ω z = extendedTotal v (criterion φ) n ω z +
           ((∑ i ∈ Finset.range n, (t + exp (v.obs i ω)) : ℝ) : EReal) := by
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       simp only [extendedTotal, fun i ↦ hω i z hz, Finset.sum_add_distrib]
     simp only [IsMaxOn, IsMaxFilter, eventually_principal]
     apply not_congr

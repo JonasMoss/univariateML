@@ -3,8 +3,8 @@ public import Asymptotics.Families.InvBurrWeibullFace
 public import Asymptotics.Families.BurrFace
 public import Asymptotics.Families.BurrTransfer
 import all UnivariateML.Family.ShapeFacesInverseBurr
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 public import Asymptotics.Held.Consistency
 public import Asymptotics.Held.CoordinateGeneral
 import all Asymptotics.Families.BurrModel

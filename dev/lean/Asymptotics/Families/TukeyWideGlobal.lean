@@ -25,7 +25,6 @@ public section
 
 open Set Filter Topology MeasureTheory
 namespace Asymptotics.TukeyLambdaRegular
-open Frechet (ExtendedMaximizes ExtendedNearMaximizes)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {k : ℕ} {p : V}

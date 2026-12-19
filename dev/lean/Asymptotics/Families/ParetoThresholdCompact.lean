@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.ParetoClanMovingConsistency
 public import Asymptotics.Families.ParetoThresholdExterior
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 set_option linter.style.header false
@@ -241,7 +241,7 @@ theorem compact_consistent (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
     (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2))) (m : EstimatorSequence Ω ℝ)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0 ≤ slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (sliceLog (fun u ↦ (u, p))) K m slack) :
+    (hm : ExtendedNearMaximizes s (sliceLog (fun u ↦ (u, p))) K m slack) :
     Consistent P m.estimate t :=
   ParetoJointCompact.consistent_of_exclusion (fun u ↦ (u, p)) ht s
     (compact_exclusion hp ha hK ht s) m slack hs0 hs hm

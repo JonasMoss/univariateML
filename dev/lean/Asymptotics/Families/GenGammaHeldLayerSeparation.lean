@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GenGammaBlockWald
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 public import Asymptotics.Threshold.Exponential
 
 set_option linter.style.header false

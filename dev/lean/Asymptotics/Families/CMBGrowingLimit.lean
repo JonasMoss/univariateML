@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.CMBGrowingExpansion
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import all Asymptotics.Families.CMBGrowingFace
 import all Asymptotics.Families.DiscreteGrowingSizeFace
 import Mathlib.Tactic.FinCases

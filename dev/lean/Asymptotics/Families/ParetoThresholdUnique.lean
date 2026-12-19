@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.ParetoJointUnique
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 

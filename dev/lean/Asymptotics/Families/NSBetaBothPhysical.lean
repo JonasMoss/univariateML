@@ -96,7 +96,7 @@ private theorem lift (ha : 2 < a) (hb : 2 < b) (l : ℝ) (hw : 0 < w)
   have hs (u : F) (hu : u ∈ region) :
       extendedTotal s (physicalLog a b) n ω (reportedMap l w endpoints u) =
         extendedTotal v (criterion a b) n ω u + ((∑ _i ∈ Finset.range n, -log w : ℝ) : EReal) := by
-    rw [Frechet.coe_sum_ereal]
+    rw [coe_sum_ereal]
     simp only [extendedTotal, ← hω, fun y ↦ physicalLog_eq ha hb l hw y hu, Finset.sum_add_distrib]
   rw [mem_report l hw]
   apply and_congr_right

@@ -70,9 +70,9 @@ choice, allowing an exceptional event of probability tending to zero. -/
 theorem joint_extremes (he : 1 ∈ range e ∨ 2 ∈ range e) (hp : 0 < p 1)
     (hl : 1 / 2 < p 2) (h1 : p 2 < 1) (s : IIDSample P (law p)) :
     let h0 : 0 < p 2 := by linarith
-    (∃ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (∃ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    ∀ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m →
       let Y := normalized hp h0 h1 s
       let R := subuniformReflectedSample h0 h1 Y
@@ -138,9 +138,9 @@ probability tending to zero. -/
 theorem global_law (he : 1 ∈ range e ∨ 2 ∈ range e) (hp : 0 < p 1)
     (hl : 1 / 2 < p 2) (h1 : p 2 < 1) (s : IIDSample P (law p)) :
     let h0 : 0 < p 2 := by linarith
-    (∃ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (∃ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    ∀ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m →
       TendstoInDistribution (estimates s m e) atTop (limit e h0) (fun _ ↦ P) (experiment h0) := by
   intro h0

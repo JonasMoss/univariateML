@@ -11,7 +11,6 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSp
 open scoped ENNReal NNReal InnerProductSpace
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes ExtendedNearMaximizes)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 

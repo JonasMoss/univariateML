@@ -41,7 +41,7 @@ private theorem cone_orthogonal {v x g : E} (hx : 0 ≤ ⟪v, x⟫_ℝ)
 
 variable (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) (hl : p 2 < 1 / 2)
   (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-  (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+  (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m)
 
 noncomputable def gainForm (x : E) : ℝ :=

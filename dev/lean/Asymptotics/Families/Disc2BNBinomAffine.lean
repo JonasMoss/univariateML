@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.Disc2BNBinomQuotient
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 import all Asymptotics.Families.BNBinomLocal
 import all Asymptotics.Families.BNBinomOrdered
 import all Asymptotics.Families.Disc2BNBinomQuotient

@@ -45,7 +45,7 @@ theorem gev_held_mle_limit_near {p : V} (hp : p∈vectorInterior)
     (m : EstimatorSequence Ω F)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s
+    (hm : ExtendedNearMaximizes s
       (fun x z ↦ gevVectorLog x (Held.chart (Held.includeCoordinates e)
         (gevReport p) (Held.freeTruth e (gevReport p)) z))
       (Held.chart (Held.includeCoordinates e) (gevReport p)

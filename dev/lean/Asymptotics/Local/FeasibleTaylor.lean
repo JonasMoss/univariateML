@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 set_option linter.style.header false
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Real
@@ -28,7 +28,7 @@ theorem mean_second_order (sample : IIDSample P ν) {L : X → E → ℝ}
   have hD (w : E) (hw : w ∈ K) :
       HasFDerivWithinAt F (empiricalMean sample (fun x ↦ H x w) n ω-J)
         (K) w :=
-    ((GammaFace.mean_gradient_derivative sample hg n ω hw).sub J.hasFDerivAt).hasFDerivWithinAt
+    ((EmpiricalTaylor.mean_gradient_derivative sample hg n ω hw).sub J.hasFDerivAt).hasFDerivWithinAt
   have hgrad (w : E) (hw : w ∈ K) :
       ‖empiricalMean sample (fun x ↦ g x w) n ω-A-J (w-p)‖ ≤ ε*‖w-p‖ := by
     have h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hD hb
@@ -55,7 +55,7 @@ theorem mean_second_order (sample : IIDSample P ν) {L : X → E → ℝ}
         (Icc 0 1) t := by
     have hl : HasDerivAt line d t := by
       exact ((hasDerivAt_id t).smul_const d).const_add p |>.congr_deriv (by simp)
-    have h := (GammaFace.mean_derivative sample hd n ω (hline t ht)).comp_hasDerivAt t hl
+    have h := (EmpiricalTaylor.mean_derivative sample hd n ω (hline t ht)).comp_hasDerivAt t hl
     have h' := (h.sub ((hasDerivAt_id t).mul_const ⟪A,d⟫_ℝ)).sub
       ((((hasDerivAt_id t).pow 2).mul_const ⟪J d,d⟫_ℝ).div_const 2)
     apply h'.hasDerivWithinAt.congr_deriv

@@ -75,7 +75,7 @@ theorem fixed_total {ω : Ω} (hx : ∀ i, (unitSample hσ hl X).obs i ω ∈ Io
   have h (i : ℕ) : logE (X.obs i ω) (fixed μ (σ/l) s) =
       ((gain (U.obs i ω) s - log (2*(σ/l)) : ℝ) : EReal) :=
     fixed_log (μ := μ) (x := X.obs i ω) (positive_radius hσ hl) (hx i) hs
-  simp only [extendedTotal, h, ← Frechet.coe_sum_ereal, Finset.sum_sub_distrib,
+  simp only [extendedTotal, h, ← coe_sum_ereal, Finset.sum_sub_distrib,
     Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   rfl
 

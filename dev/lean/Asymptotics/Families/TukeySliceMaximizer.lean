@@ -23,7 +23,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {p : V} {k : ℕ}
 
 theorem slice_maximizes (e : Fin k ↪ Fin 3) (s : IIDSample P (law p))
     (a : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-    (ha : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (ha : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) a) :
     Tendsto (fun n ↦ P {ω | ¬ Maximizer (trialDomain e ∩ range (slice e p))
       (fun i : Fin n ↦ s.obs i ω) (slice e p (a.estimate n ω))}) atTop (𝓝 0) := by

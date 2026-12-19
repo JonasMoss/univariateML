@@ -28,7 +28,6 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory Matrix
 
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes coe_sum_ereal)
 open UnivariateML.LocScaleInstances (logisticLoss)
 open UnivariateML.LocScaleTukeyLambda (weight)
 open UnivariateML.TLHeldScale (Q)

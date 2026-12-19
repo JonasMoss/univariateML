@@ -305,11 +305,21 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `C1RemainderCommon` and `LocalRootCommon` to `Local/`, and single files
   to `Lattice/`, `Face/` (`NIGIGAway` is now `Face/SignMargin`,
   `FacePeeling` is `Face/Peeling`) and `Confine/Concave`. Namespaces are
-  unchanged. Still in `Families/`: `FaceHessianCommon` (it imports
-  `GammaFaceGrowth`), `LocalRootExtended` and `LocalRootDensityRatio`
-  (they import `FrechetMajorantComparison`), and `PairClosureInstances`
-  (it imports the family atom files). Each needs its family dependency
-  split off first. The Poisson limit objects are not moved yet.
+  unchanged. A second pass split the generic parts out of two family
+  files: the uniform-LLN and Taylor lemmas of `GammaFaceGrowth` are now
+  `Local/EmpiricalTaylor` (namespace `EmpiricalTaylor`), and
+  `ExtendedMaximizes`, `ExtendedNearMaximizes` and `coe_sum_ereal` moved
+  from the `Frechet` namespace to `Basic/ExtendedMaximizes` (namespace
+  `Asymptotics`). That freed `FaceHessianCommon` (now `Face/Hessian`),
+  `LeftFeasibleTaylor` (`Local/FeasibleTaylor`), `LocalRootExtended` and
+  `LocalRootDensityRatio` (`Local/RootExtended`, `Local/RootDensityRatio`).
+  `PairClosureInstances` stays: each theorem is one family's closure
+  instance, and the generic part is already `Lattice/TwoPoint`. The
+  Poisson limit objects are not moved yet.
+* `BNBinomSeamLocal.mean_second_order_convex` is a verbatim copy of
+  `Local/FeasibleTaylor.mean_second_order` (*checked*, `diff`), and
+  `PrenticeNormalFace.local_joint_event` reproves
+  `Face/Hessian.local_joint_event` for its model instead of applying it.
 * Step 5 (the `EndpointNuisanceModel`) is not started.
 
 ## Trigger to revisit

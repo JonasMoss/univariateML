@@ -12,7 +12,6 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSp
 open scoped ENNReal NNReal InnerProductSpace
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes ExtendedNearMaximizes coe_sum_ereal)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 abbrev F := EuclideanSpace ℝ (Fin 2)
 

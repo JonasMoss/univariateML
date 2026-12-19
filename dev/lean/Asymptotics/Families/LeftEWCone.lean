@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.LeftEWMeanHessian
-public import Asymptotics.Families.LeftFeasibleTaylor
+public import Asymptotics.Local.FeasibleTaylor
 public import Asymptotics.Families.GammaFaceLimit
 
 set_option linter.style.header false

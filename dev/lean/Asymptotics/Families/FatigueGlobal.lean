@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.FatigueMovingLimit
 public import Asymptotics.Families.FatigueComparison
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -258,7 +258,7 @@ theorem lift_physical (t : ℝ) (p : V) (e : Fin k ↪ Fin 3)
 physical likelihood maximum with probability tending to one. -/
 theorem exists_global_fit (hp : p ∈ domain) (t : ℝ) (e : Fin k ↪ Fin 3)
     (held : ∃ i, i ∉ range e) (s : IIDSample P (physicalLaw t p)) :
-    ∃ m, Frechet.ExtendedMaximizes s (sliceLog (freeChart t p e)) (globalDomain t p e) m := by
+    ∃ m, ExtendedMaximizes s (sliceLog (freeChart t p e)) (globalDomain t p e) m := by
   obtain ⟨v,hv⟩ := lift_physical t p e s
   obtain ⟨m,hm⟩ := exists_log_fit hp t e held v
   exact ⟨m,hm.congr_ae (g:=extendedTotal s (sliceLog (freeChart t p e)))
@@ -270,7 +270,7 @@ theorem global_near_limit (hp : p ∈ domain) (t : ℝ) (e : Fin k ↪ Fin 3)
     (held : ∃ i, i ∉ range e) (s : IIDSample P (physicalLaw t p))
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n ω, 0 ≤ slack n ω) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (sliceLog (freeChart t p e))
+    (hm : ExtendedNearMaximizes s (sliceLog (freeChart t p e))
       (globalDomain t p e) m slack) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
       Efficient P m.estimate (Held.freeTruth e (report t p))
@@ -294,7 +294,7 @@ The all-free case is excluded by the omitted-coordinate hypothesis. -/
 theorem global_limit (hp : p ∈ domain) (t : ℝ) (e : Fin k ↪ Fin 3)
     (held : ∃ i, i ∉ range e) (s : IIDSample P (physicalLaw t p))
     (m : EstimatorSequence Ω F)
-    (hm : Frechet.ExtendedMaximizes s (sliceLog (freeChart t p e)) (globalDomain t p e) m) :
+    (hm : ExtendedMaximizes s (sliceLog (freeChart t p e)) (globalDomain t p e) m) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
       Efficient P m.estimate (Held.freeTruth e (report t p))
         ((jointInformation p).submatrix e e) := by

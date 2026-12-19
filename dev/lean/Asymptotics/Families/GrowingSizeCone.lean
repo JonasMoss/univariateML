@@ -8,7 +8,7 @@ import all UnivariateML.Family.CMP
 import all Asymptotics.Families.CMPAtoms
 public import Asymptotics.ExpFamily.Families.Cmp
 public import Asymptotics.Lattice.CountLaw
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Families.DiscreteCommon
 import all Asymptotics.Families.DiscreteGrowingSizeFace
 import Mathlib.Algebra.Order.Floor.Semiring

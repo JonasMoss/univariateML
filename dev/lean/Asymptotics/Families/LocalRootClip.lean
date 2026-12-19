@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 public import Asymptotics.Families.FrechetMajorantDerivatives
 public import UnivariateML.Family.GBTFellerPareto
 public import UnivariateML.Family.ShapeFacesParetoIV

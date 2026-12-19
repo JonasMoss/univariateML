@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Edge.ConcaveGlobal
 public import Asymptotics.Families.NSBetaAffine
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 
@@ -126,7 +126,7 @@ theorem global_limit (ha : 2 < a) (hb : 2 < b) (s : IIDSample P (law a b)) :
     rw [chart_eq] at h
     exact h.1
   have hlim (m : EstimatorSequence Ω F) (hm : ExactMaximum P L K m) := by
-    have hm' : Frechet.ExtendedMaximizes s
+    have hm' : ExtendedMaximizes s
         (fun y q ↦ fitLog y (freeChart a b endpoints q)) K m := by
       rw [← criterion_eq_slice]
       exact hm

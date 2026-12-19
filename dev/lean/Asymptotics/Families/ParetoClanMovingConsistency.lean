@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.ParetoClanMovingLaw
-public import Asymptotics.Families.LocalRootDensityRatio
-import all Asymptotics.Families.LocalRootDensityRatio
+public import Asymptotics.Local.RootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -33,7 +33,7 @@ theorem compact_consistent_slice (chart : E → Param) (hc : Continuous chart)
     (s : IIDSample P (sliceLaw chart p)) (m : EstimatorSequence Ω E)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (sliceLog chart) K m slack) :
+    (hm : ExtendedNearMaximizes s (sliceLog chart) K m slack) :
     Consistent P m.estimate p := by
   have hpd := hKD p hp
   have hm' (q : E) (hq : q∈K) : Measurable (fun x ↦ D x (chart q)) :=
@@ -77,7 +77,7 @@ theorem compact_interior_slice (chart : E → Param) (hc : Continuous chart)
     (s : IIDSample P (sliceLaw chart p)) (m : EstimatorSequence Ω E)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (sliceLog chart) K m slack) :
+    (hm : ExtendedNearMaximizes s (sliceLog chart) K m slack) :
     Consistent P m.estimate p ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
   have hcons := compact_consistent_slice chart hc hinj hK hKD (interior_subset hp)
@@ -105,7 +105,7 @@ theorem real_localMax_of_compact {K : Set E} {q p : E} (hq : q∈interior K)
       IsLocalMax (fun z ↦ ∑ i∈Finset.range n, Real.log (D (x i) (chart z))) q := by
   have hsum : (∑ i∈Finset.range n,sliceLog chart (x i) p) =
       ((∑ i∈Finset.range n, Real.log (D (x i) (chart p))):ℝ) := by
-    rw [Frechet.coe_sum_ereal]
+    rw [coe_sum_ereal]
     apply Finset.sum_congr rfl
     intro i hi
     simp [sliceLog,LocalRootExtended.densityLog,hpos i hi]
@@ -131,7 +131,7 @@ theorem real_localMax_of_compact {K : Set E} {q p : E} (hq : q∈interior K)
   have hs (v : E) (hv : ∀ i∈Finset.range n,0<D (x i) (chart v)) :
       (∑ i∈Finset.range n,sliceLog chart (x i) v) =
         ((∑ i∈Finset.range n,Real.log (D (x i) (chart v))):ℝ) := by
-    rw [Frechet.coe_sum_ereal]
+    rw [coe_sum_ereal]
     apply Finset.sum_congr rfl
     intro i hi
     simp [sliceLog,LocalRootExtended.densityLog,hv i hi]
@@ -148,7 +148,7 @@ theorem exact_localMax_event (chart : E → Param) (hc : Continuous chart)
     (hinj : Function.Injective chart) {K : Set E} (hK : IsCompact K)
     (hKD : ∀ q∈K, chart q∈domain) {p : E} (hp : p∈interior K)
     (s : IIDSample P (sliceLaw chart p)) (m : EstimatorSequence Ω E)
-    (hm : Frechet.ExtendedMaximizes s (sliceLog chart) K m) :
+    (hm : ExtendedMaximizes s (sliceLog chart) K m) :
     Tendsto (fun n ↦ P {w | ¬ ((∀ i∈Finset.range n, 0<D (s.obs i w) (chart (m.estimate n w))) ∧
       IsLocalMax (fun z ↦ ∑ i∈Finset.range n,Real.log (D (s.obs i w) (chart z))) (m.estimate n w))})
       atTop (𝓝 0) := by

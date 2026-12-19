@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.FatigueMovingConsistency
 public import Asymptotics.Families.LocalRootMovingLimit
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -182,7 +182,7 @@ theorem compact_slice_limit {p : V} (hp : p∈domain)
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
       Efficient P m.estimate (Held.freeTruth e (report t p)) ((jointInformation p).submatrix e e) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
@@ -202,7 +202,7 @@ theorem compact_slice_limit {p : V} (hp : p∈domain)
     apply compact_consistent_slice f hf.continuous hf.injective hK
       hd (interior_subset ht)
       (physicalSliceSample t p e s) m slack hs0 hs
-    simpa only [Frechet.ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,
+    simpa only [ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,
       ← fitLog_eq] using hm
   refine ⟨hcons,?_,LocalRoot.interior_event ht m hcons⟩
   let h := localData hp t

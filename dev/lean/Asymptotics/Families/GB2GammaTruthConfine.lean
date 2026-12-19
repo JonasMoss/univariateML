@@ -1,8 +1,8 @@
 module
 public import Asymptotics.Families.GB2GammaTruthGeometry
 public import Asymptotics.Families.GB2GammaTruthComparison
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import all Asymptotics.Families.BurrSeamConfine
 
 set_option linter.style.header false

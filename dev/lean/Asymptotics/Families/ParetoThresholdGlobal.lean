@@ -58,8 +58,8 @@ theorem global_consistent (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1) (t : ℝ)
     Consistent P m.estimate t :=
   global_near_consistent hp ha t s m (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl)
     (by rw [tendstoInMeasure_iff_norm]; intro ε hε; simp [hε.not_ge])
-    (Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion p) univ m from hm))
+    (ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion p) univ m from hm))
 
 end Asymptotics.ParetoThresholdGlobal
 end

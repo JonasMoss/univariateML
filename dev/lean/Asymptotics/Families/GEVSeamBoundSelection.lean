@@ -37,7 +37,7 @@ local notation "p₀" => (!₂[0, 1, 0] : V)
 /-- A global fit in the reported coordinates with any subset held at truth. -/
 theorem reported_held_fit_exists (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
     (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪ Fin 3) :
-    ∃ m, Frechet.ExtendedMaximizes s
+    ∃ m, ExtendedMaximizes s
       (fun x z ↦ reportedLog μ σ x (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
         (Held.freeTruth e (report μ σ p₀)) z))
       (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
@@ -46,7 +46,7 @@ theorem reported_held_fit_exists (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
   let g := Held.chart (Held.includeCoordinates e) (report μ σ p₀)
     (Held.freeTruth e (report μ σ p₀))
   have hp : p₀ ∈ seamFitDomain := seam_truth_mem
-  have hex : ∃ m, Frechet.ExtendedMaximizes s (fun x z ↦ seamVectorLog x (f z))
+  have hex : ∃ m, ExtendedMaximizes s (fun x z ↦ seamVectorLog x (f z))
       (f ⁻¹' seamFitDomain) m := by
     refine Frechet.gev_chart_fit_exists
       (Endpoint.GEV.domain_locallyClosed.preimage Frechet.continuous_physicalV)
@@ -80,7 +80,7 @@ theorem reported_held_fit_exists (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
 /-- The identity inclusion gives the full GEV fitting domain. -/
 theorem reported_fit_exists (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
     (s : IIDSample P Frechet.standardLaw) :
-    ∃ m, Frechet.ExtendedMaximizes s (reportedLog μ σ) seamFitDomain m := by
+    ∃ m, ExtendedMaximizes s (reportedLog μ σ) seamFitDomain m := by
   let e := Function.Embedding.refl (Fin 3)
   have hc : Held.chart (Held.includeCoordinates e) (report μ σ p₀)
       (Held.freeTruth e (report μ σ p₀)) = id := by
@@ -92,7 +92,7 @@ theorem reported_fit_exists (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
 /-- The exact-fit counterpart to the reported near-maximum law. -/
 theorem reported_held_mle_limit (μ : ℝ) {σ : ℝ} (hsσ : 0 < σ)
     (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪ Fin 3) (m : EstimatorSequence Ω F)
-    (hm : Frechet.ExtendedMaximizes s
+    (hm : ExtendedMaximizes s
       (fun x z ↦ reportedLog μ σ x (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
         (Held.freeTruth e (report μ σ p₀)) z))
       (Held.chart (Held.includeCoordinates e) (report μ σ p₀)

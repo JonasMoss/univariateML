@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.GenBetaMovingConsistency
 public import Asymptotics.Families.LocalRootMovingLimit
 public import Asymptotics.Reparam.Delta
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false
@@ -213,7 +213,7 @@ theorem compact_slice_limit {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
       Efficient P m.estimate (Held.freeTruth e (report t p)) ((jointInformation p).submatrix e e) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
@@ -233,7 +233,7 @@ theorem compact_slice_limit {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
     apply compact_consistent_slice f hf.continuous hf.injective hK
       hd (interior_subset ht)
       (physicalSliceSample t p e s) m slack hs0 hs
-    simpa only [Frechet.ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,
+    simpa only [ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,
       ← fitLog_eq] using hm
   refine ⟨hcons,?_,LocalRoot.interior_event ht m hcons⟩
   let h := localData hp hreg t
@@ -325,7 +325,7 @@ theorem reported_compact_slice_limit {p : V} (hp : p∈positiveDomain) (hreg : 2
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
     Efficient P (fun n ↦ reportedMap e ∘ m.estimate n)
       (reportedMap e (Held.freeTruth e (report t p)))
       (Reparam.targetInformation (reportedJacobian e (Held.freeTruth e (report t p)))
@@ -369,9 +369,9 @@ noncomputable def dossierLog (t y : ℝ) (z : W) : EReal :=
 theorem dossier_near_iff (t : ℝ) (p : V) (e : Fin k ↪ Fin 4)
     (s : IIDSample P (law p)) (K : Set F)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ) :
-    Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog t y (freeChart t p e q)) K m slack ↔
-      Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack := by
-  unfold Frechet.ExtendedNearMaximizes
+    ExtendedNearMaximizes s (fun y q ↦ dossierLog t y (freeChart t p e q)) K m slack ↔
+      ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack := by
+  unfold ExtendedNearMaximizes
   have he (y : ℝ) (z : W) : dossierLog t y z=fitLog t y z+(t+exp y:ℝ) :=
     (dossier_fitLog t y z).symm
   simp_rw [he,Finset.sum_add_distrib]
@@ -379,7 +379,7 @@ theorem dossier_near_iff (t : ℝ) (p : V) (e : Fin k ↪ Fin 4)
       a+(∑ i∈Finset.range n,((t+exp (s.obs i w):ℝ):EReal))≤
         b+(∑ i∈Finset.range n,((t+exp (s.obs i w):ℝ):EReal))+(slack n w:EReal) ↔
       a≤b+(slack n w:EReal) := by
-    rw [← Frechet.coe_sum_ereal,add_assoc,add_comm (((∑ i∈Finset.range n,(t+exp (s.obs i w)):ℝ):EReal))
+    rw [← coe_sum_ereal,add_assoc,add_comm (((∑ i∈Finset.range n,(t+exp (s.obs i w)):ℝ):EReal))
       (slack n w:EReal),← add_assoc]
     exact (EReal.addLECancellable_coe _).add_le_add_iff_right
   simp_rw [h]
@@ -391,7 +391,7 @@ theorem reported_dossier_limit {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog t y (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ dossierLog t y (freeChart t p e q)) K m slack) :
     Efficient P (fun n ↦ reportedMap e ∘ m.estimate n)
       (reportedMap e (Held.freeTruth e (report t p)))
       (Reparam.targetInformation (reportedJacobian e (Held.freeTruth e (report t p)))

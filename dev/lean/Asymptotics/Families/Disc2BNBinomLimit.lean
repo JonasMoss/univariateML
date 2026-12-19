@@ -6,7 +6,7 @@ public import Asymptotics.Reparam.Delta
 import all Asymptotics.Families.PoissonCornerCellConsistency
 import all Asymptotics.Families.Disc2BNBinomAffine
 import all Asymptotics.Families.BNBinomOrdered
-import all Asymptotics.Families.FaceHessianCommon
+import all Asymptotics.Face.Hessian
 import all Asymptotics.Families.BNBinomSingularChart
 import Mathlib.Tactic
 

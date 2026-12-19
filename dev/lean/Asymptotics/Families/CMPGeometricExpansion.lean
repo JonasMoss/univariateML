@@ -1,9 +1,9 @@
 module
 
 public import Asymptotics.Families.CMPGeometricMoments
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Held.CoordinateGeneral
-import all Asymptotics.Families.FaceHessianCommon
+import all Asymptotics.Face.Hessian
 import all UnivariateML.Family.Base8CMP
 import all UnivariateML.Family.CMP
 import Mathlib.Analysis.Calculus.Taylor

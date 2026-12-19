@@ -40,7 +40,7 @@ theorem gev_slice_transfer {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
     (m : EstimatorSequence Ω F)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s
+    (hm : ExtendedNearMaximizes s
       (fun x z ↦ gevVectorLog x (Held.chart (Held.includeCoordinates e) (gevReport p)
         (Held.freeTruth e (gevReport p)) z))
       (Held.chart (Held.includeCoordinates e) (gevReport p)
@@ -64,7 +64,7 @@ theorem gev_slice_transfer {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
     exact DFunLike.congr_fun hA v
   let M : EstimatorSequence Ω V := ⟨fun n w ↦ g (m.estimate n w),
     fun n ↦ (show Continuous g by unfold g Held.chart; fun_prop).measurable.comp (m.measurable_estimate n)⟩
-  have hM : Frechet.ExtendedNearMaximizes s gevVectorLog (gevVectorDomain ∩ range g) M slack := by
+  have hM : ExtendedNearMaximizes s gevVectorLog (gevVectorDomain ∩ range g) M slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)
     exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hgood ↦ by
@@ -125,7 +125,7 @@ theorem gev_slice_transfer {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
     unfold back
     rw [← hz]
     exact congrArg f (hf z)
-  have hmf : Frechet.ExtendedNearMaximizes s (fun x z ↦ VLogE x (f z))
+  have hmf : ExtendedNearMaximizes s (fun x z ↦ VLogE x (f z))
       (f ⁻¹' vectorDomain) mF slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (good_inter hT hS) (Eventually.of_forall fun _ ↦ bot_le)

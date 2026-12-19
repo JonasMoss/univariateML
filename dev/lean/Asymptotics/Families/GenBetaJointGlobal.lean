@@ -113,8 +113,8 @@ theorem global_consistent (hp : p ∈ positiveDomain) (hq : 1 < p 2) (ht : φ b 
     (hm : ExactMaximum P (extendedTotal s (criterion φ)) (region φ) m) :
     Consistent P m.estimate b :=
   global_near_consistent hp hq ht he hi hc hφ s m GenBetaEndpointGlobal.zero_slack
-    (Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion φ) (region φ) m from hm))
+    (ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion φ) (region φ) m from hm))
 
 end Asymptotics.GenBetaJoint
 end

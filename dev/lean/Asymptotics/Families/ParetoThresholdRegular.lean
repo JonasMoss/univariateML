@@ -119,7 +119,7 @@ theorem regular_near_limit {p : V} (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1)
     ext i
     fin_cases i
     rfl
-  have hm' : Frechet.ExtendedNearMaximizes v (fitLog t p) K (vectorFit m) slack := by
+  have hm' : ExtendedNearMaximizes v (fitLog t p) K (vectorFit m) slack := by
     have h := hfit.congr_ae hv
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
       (Eventually.of_forall fun _ ↦ bot_le)
@@ -144,8 +144,8 @@ theorem regular_limit {p : V} (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1)
       (gaussianReal 0 ((informationScalar p)⁻¹).toNNReal) :=
   regular_near_limit hp ha t s m (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl)
     (by rw [tendstoInMeasure_iff_norm]; intro ε hε; simp [hε.not_ge])
-    (Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion p) univ m from hm))
+    (ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion p) univ m from hm))
 
 end Asymptotics.ParetoThresholdGlobal
 end

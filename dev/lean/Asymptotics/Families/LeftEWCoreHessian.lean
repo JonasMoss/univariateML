@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.LeftEWFlatCorrection
 public import Asymptotics.Families.LeftEWExpQuotient
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Families.PGWLocalDerivatives
 
 set_option linter.style.header false

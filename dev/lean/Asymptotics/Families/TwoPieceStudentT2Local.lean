@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.TwoPieceStudentLocal
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Basic.ScoreCovariance
 import all Asymptotics.Families.StudentCommon
 import all Asymptotics.Families.StudentRegular

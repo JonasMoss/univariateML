@@ -4,6 +4,7 @@ public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic
 public import Asymptotics.Basic.Model
+public import Asymptotics.Basic.ExtendedMaximizes
 public import Asymptotics.Basic.Limit
 public import Asymptotics.Basic.Argmax
 public import Asymptotics.Basic.ExtendedArgmax
@@ -68,6 +69,7 @@ public import Asymptotics.Convex.BallGlobal
 public import Asymptotics.Families.Gamma
 public import Asymptotics.Local.Gaussian
 public import Asymptotics.Local.Near
+public import Asymptotics.Local.EmpiricalTaylor
 public import Asymptotics.Local.Law
 public import Asymptotics.Local.Likelihood
 public import Asymptotics.Local.RelativeContrast
@@ -947,7 +949,7 @@ public import Asymptotics.Families.LeftEWPowerRate
 public import Asymptotics.Families.LeftEWPowerTight
 public import Asymptotics.Families.LeftEWRetention
 public import Asymptotics.Families.LeftEWSelect
-public import Asymptotics.Families.LeftFeasibleTaylor
+public import Asymptotics.Local.FeasibleTaylor
 public import Asymptotics.Families.LeftGammaClosure
 public import Asymptotics.Families.LeftGammaJointFit
 public import Asymptotics.Families.LeftGammaJointRace
@@ -1943,8 +1945,8 @@ public import Asymptotics.Families.GB2SmallPower
 public import Asymptotics.Families.GB2UniformMode
 public import Asymptotics.Families.GB2UnitShapeFaces
 public import Asymptotics.Families.LocalRootClip
-public import Asymptotics.Families.LocalRootDensityRatio
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootDensityRatio
+public import Asymptotics.Local.RootExtended
 public import Asymptotics.Families.LocalRootMovingLimit
 public import Asymptotics.Families.ParetoClanJointEnvelope
 public import Asymptotics.Families.ParetoClanJointLimit
@@ -2441,7 +2443,7 @@ public import Asymptotics.Families.TukeyWideWald
 public import Asymptotics.Families.BurrHeldWeibullFace
 public import Asymptotics.Families.CMPGeometricMoments
 public import Asymptotics.Families.DiscreteGrowingSizeFace
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Families.GompertzBoundaryLimit
 public import Asymptotics.Families.GompertzBoundaryMoments
 public import Asymptotics.Families.GompertzExponentialFace

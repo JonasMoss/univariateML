@@ -39,7 +39,7 @@ local notation "F" => EuclideanSpace ℝ (Fin k)
 range intersected with any affine isometric reported chart through truth. -/
 theorem gev_chart_fit_exists_at {p : V} (hp : p ∈ vectorDomain) (hzero : p 1 = 0)
     (a : ℝ) (s : IIDSample P (law (physicalV p))) (A : F →L[ℝ] V) (ha : Isometry A) (t : F) :
-    ∃ m, Frechet.ExtendedMaximizes s
+    ∃ m, ExtendedMaximizes s
       (fun d z ↦ gevVectorLog (d - a) (Held.chart A (gevReport p + locationShift a) t z))
       (Held.chart A (gevReport p + locationShift a) t ⁻¹' gevVectorDomain) m := by
   have hshift (z : F) : Held.chart A (gevReport p + locationShift a) t z =
@@ -72,7 +72,7 @@ theorem gev_chart_fit_exists_at {p : V} (hp : p ∈ vectorDomain) (hzero : p 1 =
 /-- All-free global fitting and the efficient reported-coordinate limit. -/
 theorem gev_negative_fit_exists_at {p : V} (hp : p ∈ vectorInterior) (hzero : p 1 = 0)
     (a : ℝ) (s : IIDSample P (law (physicalV p))) :
-    ∃ m, Frechet.ExtendedMaximizes s (fun d q ↦ gevVectorLog (d - a) q) gevVectorDomain m ∧
+    ∃ m, ExtendedMaximizes s (fun d q ↦ gevVectorLog (d - a) q) gevVectorDomain m ∧
       Consistent P m.estimate (gevReport p + locationShift a) ∧
       Efficient P m.estimate (gevReport p + locationShift a)
         (Reparam.targetInformation (gevJacobian p) (Frechet.information (p 0) (p 2))) := by
@@ -81,7 +81,7 @@ theorem gev_negative_fit_exists_at {p : V} (hp : p ∈ vectorInterior) (hzero : 
   have hi : Held.chart (ContinuousLinearMap.id ℝ V) q q = id := by
     funext x
     simp [Held.chart]
-  change ∃ m, Frechet.ExtendedMaximizes s
+  change ∃ m, ExtendedMaximizes s
     (fun d z ↦ gevVectorLog (d - a) (Held.chart (ContinuousLinearMap.id ℝ V) q q z))
     (Held.chart (ContinuousLinearMap.id ℝ V) q q ⁻¹' gevVectorDomain) m at h
   rw [hi] at h
@@ -95,7 +95,7 @@ theorem gev_held_fit_exists_at {p : V} (hp : p ∈ vectorInterior) (hzero : p 1 
     let q := gevReport p + locationShift a
     let t := Held.freeTruth e q
     let f := Held.chart (Held.includeCoordinates e) q t
-    ∃ m, Frechet.ExtendedMaximizes s (fun d z ↦ gevVectorLog (d - a) (f z))
+    ∃ m, ExtendedMaximizes s (fun d z ↦ gevVectorLog (d - a) (f z))
       (f ⁻¹' gevVectorDomain) m ∧ Consistent P m.estimate t ∧ Efficient P m.estimate t
         ((Reparam.targetInformation (gevJacobian p)
           (Frechet.information (p 0) (p 2))).submatrix e e) := by

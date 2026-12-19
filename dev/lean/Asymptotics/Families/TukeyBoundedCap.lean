@@ -818,7 +818,7 @@ theorem boundedTruth_consistency {p : V} (hp : p∈fitDomain) (hl : 0<p 2) (hl1 
     refine ⟨hdom,?_⟩
     have he : (∑ i∈Finset.range n,logE (sample.obs i ω) p)=
         ((∑ i∈Finset.range n,boundedTruthLog p (sample.obs i ω)):ℝ) := by
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       exact Finset.sum_congr rfl fun i _ ↦ hx i
     rw [he] at hcomp
     apply extendedMeanGap_le_of_competitive sample hn (by norm_num)

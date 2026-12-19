@@ -2,8 +2,8 @@ module
 
 public import Asymptotics.Families.BNBinomNegativeBinomialFace
 public import Asymptotics.Families.BNBinomLocal
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure

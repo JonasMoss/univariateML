@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.FatigueFixedThresholdLocal
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 public import Asymptotics.Families.LocalRootClip
 public import Asymptotics.Families.ParetoClanJointMajorant
 import Mathlib.MeasureTheory.Function.JacobianOneDim

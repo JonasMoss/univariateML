@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Edge.ConcaveGlobal
 public import Asymptotics.Families.GenBetaMovingLimit
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 import Mathlib.Analysis.Convex.Deriv
 
 set_option linter.style.header false
@@ -106,11 +106,11 @@ theorem global_compact {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     (hKD : K ⊆ Metric.closedBall (Held.freeTruth scale_only (report t p))
       (regularRadius hp hreg t))
     (ht : Held.freeTruth scale_only (report t p) ∈ interior K) :
-    (∃ m, Frechet.ExtendedMaximizes s
+    (∃ m, ExtendedMaximizes s
       (fun y q ↦ fitLog t y (freeChart t p scale_only q)) univ m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s
+    ∀ m, ExtendedMaximizes s
       (fun y q ↦ fitLog t y (freeChart t p scale_only q)) univ m →
-      Frechet.ExtendedMaximizes s (fun y q ↦ fitLog t y (freeChart t p scale_only q)) K m := by
+      ExtendedMaximizes s (fun y q ↦ fitLog t y (freeChart t p scale_only q)) K m := by
   let L := fun y q ↦ fitLog t y (freeChart t p scale_only q)
   refine ConcaveGlobal.global (L := L) s (fun y ↦ strict hp (by linarith) (t + exp y))
     (fun y q h ↦ (fit_eq t y p q).trans (ite_eq_left h))
@@ -124,13 +124,13 @@ theorem global_compact {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     exact ((continuous_density hp hreg 0).comp
       (show Continuous (fun z : ℝ × F ↦ t + exp z.1 - z.2 0) by fun_prop)).continuousOn
   · intro m hm
-    have hm' : Frechet.ExtendedMaximizes s L K m := hm
+    have hm' : ExtendedMaximizes s L K m := hm
     exact (compact_slice_limit hp hreg t scale_only s hK hKD ht m (fun _ _ ↦ 0)
       (fun _ _ ↦ le_rfl) zero_slack hm'.near_zero).2.2
 
 theorem global_limit {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     (t : ℝ) (s : IIDSample P (law p)) (m : EstimatorSequence Ω F)
-    (hm : Frechet.ExtendedMaximizes s
+    (hm : ExtendedMaximizes s
       (fun y q ↦ fitLog t y (freeChart t p scale_only q)) univ m) :
     Efficient P (fun n ↦ reportedMap scale_only ∘ m.estimate n)
       (reportedMap scale_only (Held.freeTruth scale_only (report t p)))
@@ -144,17 +144,17 @@ theorem global_limit {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
 
 theorem dossier_max_iff (t : ℝ) (p : V) (s : IIDSample P (law p))
     (m : EstimatorSequence Ω F) :
-    Frechet.ExtendedMaximizes s
+    ExtendedMaximizes s
       (fun y q ↦ dossierLog t y (freeChart t p scale_only q)) univ m ↔
-    Frechet.ExtendedMaximizes s
+    ExtendedMaximizes s
       (fun y q ↦ fitLog t y (freeChart t p scale_only q)) univ m := by
-  simpa only [Frechet.ExtendedNearMaximizes, Frechet.ExtendedMaximizes, IsMaxOn,
+  simpa only [ExtendedNearMaximizes, ExtendedMaximizes, IsMaxOn,
     IsMaxFilter, Filter.EventuallyLE, eventually_principal, EReal.coe_zero, add_zero] using
       dossier_near_iff t p scale_only s univ m (fun _ _ ↦ 0)
 
 theorem reported_global_limit {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     (t : ℝ) (s : IIDSample P (law p)) (m : EstimatorSequence Ω F)
-    (hm : Frechet.ExtendedMaximizes s
+    (hm : ExtendedMaximizes s
       (fun y q ↦ dossierLog t y (freeChart t p scale_only q)) univ m) :
     Efficient P (fun n ↦ reportedMap scale_only ∘ m.estimate n)
       (reportedMap scale_only (Held.freeTruth scale_only (report t p)))
@@ -205,8 +205,8 @@ theorem lift_scale (t : ℝ) (p : V) (s : IIDSample P (scaleLaw t p)) :
 tending to one. Every such selection gives the same efficient limit. -/
 theorem physical_global {p : V} (hp : p ∈ positiveDomain) (hreg : 2 < p 2)
     (t : ℝ) (s : IIDSample P (scaleLaw t p)) :
-    (∃ m, Frechet.ExtendedMaximizes s (scaleLog p) univ m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s (scaleLog p) univ m →
+    (∃ m, ExtendedMaximizes s (scaleLog p) univ m) ∧
+    ∀ m, ExtendedMaximizes s (scaleLog p) univ m →
       Efficient P (fun n ↦ reportedMap scale_only ∘ m.estimate n)
         (reportedMap scale_only (Held.freeTruth scale_only (report t p)))
         (Reparam.targetInformation

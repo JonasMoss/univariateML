@@ -1,9 +1,9 @@
 module
 
 public import Asymptotics.Families.ParetoClanMovingLaw
-public import Asymptotics.Families.LocalRootDensityRatio
+public import Asymptotics.Local.RootDensityRatio
 public import Asymptotics.Confine.Restriction
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 

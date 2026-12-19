@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.ShiftedGompertzConfine
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Held.Coordinates
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.Disc2BBinomCellLAN
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 import all Asymptotics.Families.BetaBinomialPoissonEffective
 import all Asymptotics.Face.NBinomUnconditional
 import all Asymptotics.Families.Disc2BBinomWeightTaylor

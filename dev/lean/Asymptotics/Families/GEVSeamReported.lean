@@ -141,7 +141,7 @@ theorem reported_held_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
     (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪ Fin 3)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s
+    (hm : ExtendedNearMaximizes s
       (fun x z ↦ reportedLog μ σ x (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
         (Held.freeTruth e (report μ σ p₀)) z))
       (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
@@ -157,7 +157,7 @@ theorem reported_held_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
   have hfg (z : F) : g (freeReport e μ σ z)=report μ σ (f z) := report_chart e μ σ z
   have hmem (z : F) : g (freeReport e μ σ z)∈seamFitDomain ↔ f z∈seamFitDomain := by
     rw [hfg,report_domain μ hsσ]
-  have h₀ : Frechet.ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (f z))
+  have h₀ : ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (f z))
       (f ⁻¹' seamFitDomain) m₀ slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)
@@ -175,7 +175,7 @@ theorem reported_held_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
       simp_rw [hfg,log_report μ hsσ _ hzD,log_report μ hsσ _ hmD] at H
       simp only [Finset.sum_add_distrib] at H
       rw [add_assoc,add_comm (∑ _i∈Finset.range n,((-Real.log σ:ℝ):EReal)) (slack n w:EReal),← add_assoc] at H
-      rw [← Frechet.coe_sum_ereal] at H
+      rw [← coe_sum_ereal] at H
       exact (EReal.addLECancellable_coe _).add_le_add_iff_right.mp H)
   have H := held_mle_limit_near s e m₀ slack hs0 hs h₀
   have ht : freeReport e μ σ (Held.freeTruth e p₀)=Held.freeTruth e (report μ σ p₀) := by
@@ -199,7 +199,7 @@ theorem reported_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (reportedLog μ σ) seamFitDomain m slack) :
+    (hm : ExtendedNearMaximizes s (reportedLog μ σ) seamFitDomain m slack) :
     Consistent P m.estimate (report μ σ p₀) ∧
       Efficient P m.estimate (report μ σ p₀)
         (Reparam.targetInformation (reportMatrix (Function.Embedding.refl (Fin 3)) σ) seamInformation) := by
@@ -208,7 +208,7 @@ theorem reported_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
   have hc : Held.chart (Held.includeCoordinates e) (report μ σ p₀)
       (Held.freeTruth e (report μ σ p₀))=id := by
     funext z; ext i; exact Held.chart_free e (report μ σ p₀) z i
-  have hm' : Frechet.ExtendedNearMaximizes s
+  have hm' : ExtendedNearMaximizes s
       (fun x z ↦ reportedLog μ σ x (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
         (Held.freeTruth e (report μ σ p₀)) z))
       (Held.chart (Held.includeCoordinates e) (report μ σ p₀)
@@ -219,7 +219,7 @@ theorem reported_mle_limit_near (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
 
 theorem reported_mle_limit (μ : ℝ) {σ : ℝ} (hsσ : 0<σ)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s (reportedLog μ σ) seamFitDomain m) :
+    (hm : ExtendedMaximizes s (reportedLog μ σ) seamFitDomain m) :
     Consistent P m.estimate (report μ σ p₀) ∧
       Efficient P m.estimate (report μ σ p₀)
         (Reparam.targetInformation (reportMatrix (Function.Embedding.refl (Fin 3)) σ) seamInformation) :=

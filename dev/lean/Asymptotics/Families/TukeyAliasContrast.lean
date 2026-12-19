@@ -78,7 +78,7 @@ theorem candidate_value (hb : 0 < b) (hh : 0 < h) (hr : 0 < r) (hs : s ∈ strip
     exact fixed_log (mul_pos hb hr) ⟨by linarith [hh'.1], by linarith [hh'.2]⟩ hs
   unfold value
   rw [Finset.sum_congr rfl (fun i hi ↦ hf i (Finset.mem_range.mp hi)),
-    ← Frechet.coe_sum_ereal, Finset.sum_sub_distrib, Finset.sum_const,
+    ← coe_sum_ereal, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul]
   congr 1
   unfold base part cost

@@ -5,7 +5,7 @@ public import Asymptotics.Families.BetaPrimeFaceConfine
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Local
 public import Asymptotics.Inference.Variance
-import Asymptotics.Families.FaceHessianCommon
+import Asymptotics.Face.Hessian
 
 set_option linter.style.header false
 

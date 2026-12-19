@@ -215,8 +215,8 @@ theorem global_consistent (H : Inputs j) (hp : p ∈ GB2.domain) (ha : 1 < p 0 *
     (hm : ExactMaximum P (extendedTotal s (criterion (Free.params j) p)) region m) :
     Consistent P m.estimate (t, p j.index) :=
   H.global_near_consistent hp ha t s m (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl) zero_slack
-    (Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion (Free.params j) p) region m from hm))
+    (ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion (Free.params j) p) region m from hm))
 
 theorem regular_near_limit (H : Inputs j) (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1)
     (t : ℝ) (s : IIDSample P (law t (p 3) (p 0) (p 1) (p 2)))
@@ -235,8 +235,8 @@ theorem regular_limit (H : Inputs j) (hp : p ∈ GB2.domain) (ha : 2 < p 0 * p 1
     Efficient P (fun n ω ↦ jointVector (m.estimate n ω)) (jointVector (t, p j.index))
       ((ParetoClanJoint.information p).submatrix j.jointCoords j.jointCoords) :=
   H.regular_near_limit hp ha t s m (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl) zero_slack
-    (Frechet.ExtendedMaximizes.near_zero
-      (show Frechet.ExtendedMaximizes s (criterion (Free.params j) p) region m from hm))
+    (ExtendedMaximizes.near_zero
+      (show ExtendedMaximizes s (criterion (Free.params j) p) region m from hm))
 
 /-- A single event controls the entire set of maximizers. -/
 theorem localizes_all (H : Inputs j) (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)

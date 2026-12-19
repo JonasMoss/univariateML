@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.BetaBinomialHeld
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Equivariance.LocationScale
 import all UnivariateML.Family.Base8bBBinom
 import Mathlib.Analysis.Calculus.Gradient.Basic

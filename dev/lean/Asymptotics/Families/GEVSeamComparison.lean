@@ -75,7 +75,7 @@ theorem slice_consistent_near
     (t : F) (m : EstimatorSequence Ω F)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (Held.chart A p t z))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (Held.chart A p t z))
       (Held.chart A p t ⁻¹' seamFitDomain) m slack) :
     Consistent P m.estimate t := by
   let f := Held.chart A p t
@@ -105,7 +105,7 @@ theorem slice_consistent_near
     rw [hft] at hcomp
     have he : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) p)=
         ((∑ i∈Finset.range n,(-s.obs i w-Real.exp (-s.obs i w))):ℝ) := by
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       apply Finset.sum_congr rfl
       intro i hi
       exact seam_truth_logE _
@@ -127,7 +127,7 @@ theorem slice_mle_limit_near_of_consistent
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (hcons : Consistent P m.estimate t)
-    (hm : Frechet.ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (Held.chart A p t z))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ seamVectorLog x (Held.chart A p t z))
       (Held.chart A p t ⁻¹' seamFitDomain) m slack) :
     Consistent P m.estimate t ∧ Efficient P m.estimate t
       (Held.information A seamInformation) := by
@@ -242,7 +242,7 @@ theorem slice_mle_limit_near_of_consistent
     have hB : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) (f (θb n w))) =
         ((sampleLogLikelihood s (VUpper) n w (f (θb n w)) : ℝ):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       apply Finset.sum_congr rfl
       intro i hi
       apply upper_eq_when_clear (r:=window n) (B:=tailWindow n) (hscale _ hθb) (by exact (Real.rpow_pos_of_pos (by positivity) _).le)
@@ -253,7 +253,7 @@ theorem slice_mle_limit_near_of_consistent
     have hA : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) (f (m.estimate n w))) ≤
         ((sampleLogLikelihood s (VUpper) n w (f (m.estimate n w)) : ℝ):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       exact Finset.sum_le_sum fun i hi ↦ upper_majorizes (hscale _ hθa) _
     have hh := hba.trans (add_le_add_left hA (slack n w:EReal))
     rw [hB,← EReal.coe_add] at hh
@@ -265,7 +265,7 @@ theorem slice_mle_limit_near_of_consistent
 theorem held_mle_limit_near (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪ Fin 3)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s
+    (hm : ExtendedNearMaximizes s
       (fun x z ↦ seamVectorLog x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
       (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' seamFitDomain) m slack) :
     Consistent P m.estimate (Held.freeTruth e p) ∧ Efficient P m.estimate (Held.freeTruth e p)
@@ -279,13 +279,13 @@ theorem held_mle_limit_near (s : IIDSample P Frechet.standardLaw) (e : Fin d ↪
 theorem mle_limit_near (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s seamVectorLog seamFitDomain m slack) :
+    (hm : ExtendedNearMaximizes s seamVectorLog seamFitDomain m slack) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p seamInformation := by
   let e := Function.Embedding.refl (Fin 3)
   have ht : Held.freeTruth e p=p := rfl
   have hc : Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p)=id := by
     funext z; ext i; exact Held.chart_free e p z i
-  have hm' : Frechet.ExtendedNearMaximizes s
+  have hm' : ExtendedNearMaximizes s
       (fun x z ↦ seamVectorLog x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
       (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' seamFitDomain) m slack := by
     simpa only [hc,id_eq,preimage_id] using hm

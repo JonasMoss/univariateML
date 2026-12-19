@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.BroadShift
-public import Asymptotics.Families.LeftFeasibleTaylor
+public import Asymptotics.Local.FeasibleTaylor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false

@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.ParetoThresholdGlobal
 public import Asymptotics.Families.ParetoThresholdRule
 public import Asymptotics.Families.ParetoThresholdCurvature
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 
@@ -76,7 +76,7 @@ theorem sum_shift (p : GB2.Parameter) (t : ℝ) {n : ℕ} (d : Fin n → ℝ) (v
     (∑ i, criterion p (t + d i) (t - v)) =
       if ∀ i, 0 < d i + v then (outward p d v : EReal) else ⊥ := by
   by_cases h : ∀ i, 0 < d i + v
-  · rw [ite_eq_left h, outward, Frechet.coe_sum_ereal]
+  · rw [ite_eq_left h, outward, coe_sum_ereal]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [criterion_shift, ite_eq_left (h i)]
   · rw [ite_eq_right h]
     obtain ⟨i, hi⟩ := not_forall.mp h

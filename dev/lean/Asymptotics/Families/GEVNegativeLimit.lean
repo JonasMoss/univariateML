@@ -186,7 +186,7 @@ theorem gev_negative_mle_limit_near {p : V} (hp : p∈vectorInterior) (hzero : p
     (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s gevVectorLog gevVectorDomain m slack) :
+    (hm : ExtendedNearMaximizes s gevVectorLog gevVectorDomain m slack) :
     Consistent P m.estimate (gevReport p) ∧ Efficient P m.estimate (gevReport p)
       (Reparam.targetInformation (gevJacobian p) (Frechet.information (p 0) (p 2))) := by
   have hpD := vectorInterior_subset hp
@@ -216,7 +216,7 @@ theorem gev_negative_mle_limit_near {p : V} (hp : p∈vectorInterior) (hzero : p
       have he := hfit.2 (gevReport p) (gevReport_mem hpD)
       have hsum : (∑ i∈Finset.range n,gevVectorLog (s.obs i w) (gevReport p)) =
           ((∑ i∈Finset.range n,Real.log (Endpoint.GEV.distanceDensity (p 2) (-p 0) (s.obs i w))):ℝ) := by
-        rw [Frechet.coe_sum_ereal]
+        rw [coe_sum_ereal]
         apply Finset.sum_congr rfl
         intro i hi
         have hd : 0<s.obs i w := by simpa [hzero] using hobs i
@@ -264,7 +264,7 @@ theorem gev_negative_mle_limit_near {p : V} (hp : p∈vectorInterior) (hzero : p
     have H := consistent_map hcons (gevBack_continuousAt hξ.ne)
     change TendstoInMeasure P (fun n w ↦ gevBack (m.estimate n w)) atTop (fun _ ↦ p)
     simpa only [gevBack_report hpD] using H
-  have hmf : Frechet.ExtendedNearMaximizes s VLogE vectorDomain mF slack := by
+  have hmf : ExtendedNearMaximizes s VLogE vectorDomain mF slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
       (good_inter hF hH) (Eventually.of_forall fun _ ↦ bot_le)
     exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hgood ↦ by
@@ -319,14 +319,14 @@ theorem gev_negative_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero 
     (e : ℝ) (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun d q ↦ gevVectorLog (d-e) q)
+    (hm : ExtendedNearMaximizes s (fun d q ↦ gevVectorLog (d-e) q)
       gevVectorDomain m slack) :
     Consistent P m.estimate (gevReport p+locationShift e) ∧ Efficient P m.estimate
       (gevReport p+locationShift e)
       (Reparam.targetInformation (gevJacobian p) (Frechet.information (p 0) (p 2))) := by
   let m₀ : EstimatorSequence Ω V := ⟨fun n w ↦ m.estimate n w-locationShift e,
     fun n ↦ (m.measurable_estimate n).sub_const _⟩
-  have h₀ : Frechet.ExtendedNearMaximizes s gevVectorLog gevVectorDomain m₀ slack := by
+  have h₀ : ExtendedNearMaximizes s gevVectorLog gevVectorDomain m₀ slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)
     exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hgood ↦ by
@@ -360,7 +360,7 @@ theorem gev_negative_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero 
 
 theorem gev_negative_mle_limit_at {p : V} (hp : p∈vectorInterior) (hzero : p 1=0)
     (e : ℝ) (s : IIDSample P (law (physicalV p))) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s (fun d q ↦ gevVectorLog (d-e) q)
+    (hm : ExtendedMaximizes s (fun d q ↦ gevVectorLog (d-e) q)
       gevVectorDomain m) :
     Consistent P m.estimate (gevReport p+locationShift e) ∧ Efficient P m.estimate
       (gevReport p+locationShift e)

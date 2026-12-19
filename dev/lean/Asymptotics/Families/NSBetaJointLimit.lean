@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.NSBetaJointLaw
 public import Asymptotics.Families.LocalRootMovingLimit
 public import Asymptotics.Reparam.Delta
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 
@@ -252,7 +252,7 @@ theorem compact_slice_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
     (ht : Held.freeTruth e (truth a b)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ→Ω→ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog y (freeChart a b e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ fitLog y (freeChart a b e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (truth a b)) ∧
     Efficient P m.estimate (Held.freeTruth e (truth a b)) ((information a b).submatrix e e) ∧
     Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
@@ -270,7 +270,7 @@ theorem compact_slice_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
   have hc : Consistent P m.estimate u := by
     apply compact_consistent_slice f hf.continuous hf.injective hK hd (interior_subset ht)
       ha hb hft (physicalSliceSample ha hb e s) m slack hs0 hs
-    simpa only [Frechet.ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,fitLog] using hm
+    simpa only [ExtendedNearMaximizes,physicalSliceSample_obs,sliceLog,fitLog] using hm
   refine ⟨hc,?_,LocalRoot.interior_event ht m hc⟩
   let h := localData ha hb
   let hrel := Held.relative_restrict h A hA u
@@ -383,7 +383,7 @@ theorem reported_dossier_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
     (ht : Held.freeTruth e (truth a b)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ→Ω→ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ dossierLog l w y (freeChart a b e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ dossierLog l w y (freeChart a b e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (truth a b)) ∧
     Efficient P (fun n ↦ reportedMap l w e ∘ m.estimate n)
       (reportedMap l w e (Held.freeTruth e (truth a b)))
@@ -392,7 +392,7 @@ theorem reported_dossier_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
     apply (regularRadius_spec ha hb).2
     rw [Metric.mem_closedBall,← chart_truth a b e,(chart_isometry a b e).dist_eq]
     exact Metric.mem_closedBall.mp (hKD hq)
-  have hfit : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog y (freeChart a b e q)) K m slack := by
+  have hfit : ExtendedNearMaximizes s (fun y q ↦ fitLog y (freeChart a b e q)) K m slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)
     exact Eventually.of_forall fun n ↦ measure_mono fun ω hbad hgood ↦ by
@@ -402,7 +402,7 @@ theorem reported_dossier_limit {a b : ℝ} (ha : 2<a) (hb : 2<b)
       simp_rw [dossier_fitLog (hd q hq) l w _ hw,dossier_fitLog (hd (m.estimate n ω) hgood.1) l w _ hw] at H
       simp only [Finset.sum_add_distrib] at H
       rw [add_assoc,add_comm (∑ _i∈Finset.range n,((-log w:ℝ):EReal)) (slack n ω:EReal),← add_assoc] at H
-      rw [← Frechet.coe_sum_ereal] at H
+      rw [← coe_sum_ereal] at H
       exact (EReal.addLECancellable_coe _).add_le_add_iff_right.mp H
   have H := compact_slice_limit ha hb e s hK hKD ht m slack hs0 hs hfit
   exact ⟨H.1,Reparam.efficient_map (reportedMap_deriv l w e _)

@@ -30,7 +30,7 @@ local notation "E" => EuclideanSpace ℝ (Fin k)
 
 variable (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) (hl : p 2 < 1 / 2)
   (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
-  (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+  (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m)
 
 noncomputable def fittedScore (n : ℕ) (ω : Ω) : E :=

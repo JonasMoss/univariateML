@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.ParetoClanThresholdMajorant
 public import Asymptotics.Families.LocalRootMovingLimit
 public import Asymptotics.Held.ProjectionCLT
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -72,12 +72,12 @@ theorem compact_consistent {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     (t : ℝ) (s : IIDSample P (GB2.law p)) {K : Set U} (hK : IsCompact K)
     (ht : (truth t).truth∈K) (m : EstimatorSequence Ω U) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fitLog t p) K m slack) :
+    (hm : ExtendedNearMaximizes s (fitLog t p) K m slack) :
     Consistent P m.estimate (truth t).truth := by
   apply ParetoClanMoving.compact_consistent_slice (chart p) (chart_continuous p)
     (chart_injective p) hK (fun q _ ↦ chart_domain hp hreg q) ht
     (physicalSample t p s) m slack hs0 hs
-  simpa only [Frechet.ExtendedNearMaximizes,physicalSample_obs,← fitLog_eq] using hm
+  simpa only [ExtendedNearMaximizes,physicalSample_obs,← fitLog_eq] using hm
 
 theorem upper_dom {p : V} {R : ℝ} (hR : 0<R) (hmono : MonotoneOn (logKernel p) (Ioc 0 R))
     (t y : ℝ) (m : U) : fitLog t p y m≤(upper R t p y m:EReal) :=
@@ -103,7 +103,7 @@ theorem compact_limit {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     (t : ℝ) (s : IIDSample P (GB2.law p)) {K : Set U} (hK : IsCompact K)
     (ht : (truth t).truth∈interior K) (m : EstimatorSequence Ω U) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fitLog t p) K m slack) :
+    (hm : ExtendedNearMaximizes s (fitLog t p) K m slack) :
     Consistent P m.estimate (truth t).truth ∧ Efficient P m.estimate (truth t).truth (information p) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
   let := GB2.law_isProbabilityMeasure hp
@@ -218,7 +218,7 @@ moving-threshold likelihood with asymptotically full probability. -/
 theorem exact_root_event {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     (t : ℝ) (s : IIDSample P (GB2.law p)) {K : Set U} (hK : IsCompact K)
     (ht : (truth t).truth∈interior K) (m : EstimatorSequence Ω U)
-    (hm : Frechet.ExtendedMaximizes s (fitLog t p) K m) :
+    (hm : ExtendedMaximizes s (fitLog t p) K m) :
     Tendsto (fun n ↦ P {w | ¬ ((∀ i∈Finset.range n,
         0<gap t (s.obs i w) (m.estimate n w 0)) ∧
       ∑ i∈Finset.range n,rawScore t p (s.obs i w) (m.estimate n w)=0)}) atTop (𝓝 0) := by
@@ -264,7 +264,7 @@ theorem exact_root_event {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
         (∑ i∈Finset.range n,fitLog t p (s.obs i w) z)=
           (sampleLogLikelihood s (upper R t p) n w z:EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       apply Finset.sum_congr rfl
       intro i hi
       unfold fitLog upper upperScalar g0
@@ -343,7 +343,7 @@ theorem pilot_root_limit {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     (t : ℝ) (s : IIDSample P (GB2.law p)) {K : Set U} (hK : IsCompact K)
     (ht : (truth t).truth∈interior K) (pilot reference selected : EstimatorSequence Ω U)
     (hpilot : BoundedInProbability P (rootNError pilot.estimate (truth t).truth))
-    (href : Frechet.ExtendedMaximizes s (fitLog t p) K reference)
+    (href : ExtendedMaximizes s (fitLog t p) K reference)
     (hnear : Tendsto (fun n ↦ P {w | ¬ (dist (selected.estimate n w) (pilot.estimate n w)≤
       dist (reference.estimate n w) (pilot.estimate n w))}) atTop (𝓝 0))
     (hroot : Tendsto (fun n ↦ P {w | ∑ i∈Finset.range n,

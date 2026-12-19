@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.StudentSmallDfConfine
 public import Asymptotics.Families.StudentHeavyReported
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Held.CoordinateGeneral
 import Mathlib.Data.Fin.Embedding
 

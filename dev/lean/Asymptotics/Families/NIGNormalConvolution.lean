@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Inference.Wilks
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 public import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Tactic
 

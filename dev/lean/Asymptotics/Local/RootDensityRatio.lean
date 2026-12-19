@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Families.LocalRootExtended
-import all Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
+import all Asymptotics.Local.RootExtended
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false

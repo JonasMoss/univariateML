@@ -22,7 +22,6 @@ with probability tending to one.
 public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
-open Asymptotics.Frechet (ExtendedMaximizes ExtendedNearMaximizes)
 
 namespace Asymptotics.TukeyLambdaRegular.Seam
 

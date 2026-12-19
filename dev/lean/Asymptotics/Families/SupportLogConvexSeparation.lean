@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 import Mathlib.Analysis.Convex.Function
 
 set_option linter.style.header false

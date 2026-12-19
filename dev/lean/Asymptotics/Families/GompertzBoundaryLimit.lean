@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GompertzBoundaryMoments
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 public import Asymptotics.Held.Coordinates
 
 set_option linter.style.header false

@@ -27,7 +27,6 @@ open Filter Topology MeasureTheory Set
 
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes ExtendedNearMaximizes)
 
 theorem wideDomain_locallyClosed : IsLocallyClosed wideDomain :=
   (isOpen_lt (continuous_const (y := (0 : ℝ)))

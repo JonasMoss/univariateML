@@ -29,7 +29,6 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory Matrix
 
 namespace Asymptotics.TukeyLambdaRegular
 
-open Frechet (ExtendedMaximizes coe_sum_ereal)
 open UnivariateML.TLHeldScale (Q)
 
 noncomputable def standardized (l : ℝ) : V := !₂[0, 1, l]

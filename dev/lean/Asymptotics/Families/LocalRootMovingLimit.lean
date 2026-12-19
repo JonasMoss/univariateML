@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 public import Asymptotics.Families.LocalRootObservedStep
 public import Asymptotics.Local.MovingSupport
 
@@ -48,7 +48,7 @@ theorem compact_limit_of_majorant (s : IIDSample P ν)
     (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (hcons : Consistent P m.estimate p.truth)
-    (hm : Frechet.ExtendedNearMaximizes s L K m slack) :
+    (hm : ExtendedNearMaximizes s L K m slack) :
     Efficient P m.estimate p.truth I := by
   let t := p.truth
   let u := normalizedScore s (fun x ↦ g x t)
@@ -152,12 +152,12 @@ theorem compact_limit_of_majorant (s : IIDSample P ν)
     have hBsum : (∑ i∈Finset.range n,L (s.obs i w) (θb n w)) =
         (sampleLogLikelihood s U n w (θb n w):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       exact Finset.sum_congr rfl fun i hi ↦ hwE i hi _ hnear
     have hAsum : (∑ i∈Finset.range n,L (s.obs i w) (m.estimate n w))≤
         (sampleLogLikelihood s U n w (m.estimate n w):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       exact Finset.sum_le_sum fun i _ ↦ hdom _ _ hwF.1
     have hh := hba.trans (add_le_add_left hAsum (slack n w:EReal))
     rw [hBsum,← EReal.coe_add] at hh

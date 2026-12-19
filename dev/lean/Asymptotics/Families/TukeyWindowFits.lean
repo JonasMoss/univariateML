@@ -60,7 +60,7 @@ private theorem attained_window {F : Type*} [MeasurableSpace F]
     (s : IIDSample P (law p)) (g : F → V) {S : Set V} (hD : D = S ∩ range g)
     {K : ℝ} (hw : Tendsto (fun n ↦ P {w | ¬ SmoothWindow p D (K * logWindow n)
       (fun i : Fin n ↦ s.obs i w)}) atTop (𝓝 0))
-    (hm : ∃ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (g z)) (g ⁻¹' S) m) :
+    (hm : ∃ m, ExtendedMaximizes s (fun x z ↦ logE x (g z)) (g ⁻¹' S) m) :
     Tendsto (fun n ↦ P {w | ¬ (SmoothWindow p D (K * logWindow n)
       (fun i : Fin n ↦ s.obs i w) ∧ ∃ q, Maximizer D (fun i : Fin n ↦ s.obs i w) q)})
       atTop (𝓝 0) := by

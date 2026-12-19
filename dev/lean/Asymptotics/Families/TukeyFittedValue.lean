@@ -55,7 +55,7 @@ noncomputable def fittedGain (e : Fin k ↪ Fin 3) (s : IIDSample P (law p))
 
 theorem fitted_value [IsProbabilityMeasure P] (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e)
     (hl : p 2 < 1 / 2) (s : IIDSample P (law p)) (m : EstimatorSequence Ω E)
-    (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) (ε : ℝ) (hε : 0 < ε) :
     let x := rootNError m.estimate (Held.freeTruth e p)
     Tendsto (fun n ↦ P {ω | ¬ |fittedGain e s m n ω -

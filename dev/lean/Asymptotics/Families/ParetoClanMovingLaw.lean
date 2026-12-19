@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GB2LogLaw
 public import Asymptotics.Families.GB2LocalDerivatives
-public import Asymptotics.Families.LocalRootExtended
+public import Asymptotics.Local.RootExtended
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 

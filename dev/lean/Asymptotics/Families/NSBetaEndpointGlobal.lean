@@ -202,8 +202,8 @@ theorem regular_global {p : V} (hp : p ∈ GenBetaPowerLocal.positiveDomain)
     (s : IIDSample P (GenBetaPowerLocal.law p)) :
     let L := fun y q ↦ NSBetaOneEdge.dossierLog h t y reflect (freeChart t p scale_only q)
     let u := Held.freeTruth scale_only (report t p)
-    (∃ m, Frechet.ExtendedMaximizes s L univ m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s L univ m →
+    (∃ m, ExtendedMaximizes s L univ m) ∧
+    ∀ m, ExtendedMaximizes s L univ m →
       Consistent P m.estimate u ∧
       Efficient P (fun n ↦ NSBetaOneEdge.reportedMap h reflect scale_only ∘ m.estimate n)
         (NSBetaOneEdge.reportedMap h reflect scale_only u)
@@ -223,7 +223,7 @@ theorem regular_global {p : V} (hp : p ∈ GenBetaPowerLocal.positiveDomain)
   intro a ha
   rw [he] at ha
   have hac := hcomp a ((dossier_max_iff t p s a).mp ha)
-  have hmax : Frechet.ExtendedNearMaximizes s L K a (fun _ _ ↦ 0) := by
+  have hmax : ExtendedNearMaximizes s L K a (fun _ _ ↦ 0) := by
     rw [he]
     exact (dossier_near_iff t p scale_only s K a (fun _ _ ↦ 0)).mpr hac.near_zero
   have hheld : (1 : Fin 4) ∉ range scale_only :=
@@ -262,8 +262,8 @@ theorem physical_regular {p : V} (hp : p ∈ GenBetaPowerLocal.positiveDomain)
     (s : IIDSample P ((betaMeasure (p 1) (p 2)).map
       (fun x ↦ if reflect then h - exp (-t) * x else h + exp (-t) * x))) :
     let u := Held.freeTruth scale_only (report t p)
-    (∃ m, Frechet.ExtendedMaximizes s (physicalLog p h reflect) univ m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s (physicalLog p h reflect) univ m →
+    (∃ m, ExtendedMaximizes s (physicalLog p h reflect) univ m) ∧
+    ∀ m, ExtendedMaximizes s (physicalLog p h reflect) univ m →
       Consistent P m.estimate u ∧
       Efficient P (fun n ↦ NSBetaOneEdge.reportedMap h reflect scale_only ∘ m.estimate n)
         (NSBetaOneEdge.reportedMap h reflect scale_only u)

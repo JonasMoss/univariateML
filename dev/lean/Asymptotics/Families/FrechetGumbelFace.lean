@@ -1,8 +1,9 @@
 module
 
 public import Asymptotics.Families.GEVSeamReported
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+public import Asymptotics.Held.ProjectionCLT
+import all Asymptotics.Face.Hessian
 
 set_option linter.style.header false
 set_option maxHeartbeats 800000
@@ -85,7 +86,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 theorem consistent {C : Set V} (h0 : (0:V)∈C)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
     Consistent P m.estimate p := by
   let D := coneDomain C
   have hpD : p∈D := ⟨seam_truth_mem,by change p-p∈C; rwa [sub_self]⟩
@@ -111,7 +112,7 @@ theorem consistent {C : Set V} (h0 : (0:V)∈C)
     have hcomp := hfit.2 hpD
     have he : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) p)=
         ((∑ i∈Finset.range n,(-s.obs i w-Real.exp (-s.obs i w))):ℝ) := by
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       apply Finset.sum_congr rfl
       intro i hi
       exact seam_truth_logE _
@@ -142,7 +143,7 @@ theorem comparison_events {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 
     (hsmul : ∀ c : ℝ, 0≤c → ∀ h∈C, c • h∈C)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
     (hcons : Consistent P m.estimate p)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
     ∀ ε > 0, ∃ G : ℕ → Set Ω,
       Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
       ∀ n w, w∈G n →
@@ -217,7 +218,7 @@ theorem comparison_events {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 
   have hB : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) θb) =
       ((sampleLogLikelihood s VUpper n w θb : ℝ):EReal) := by
     unfold sampleLogLikelihood
-    rw [Frechet.coe_sum_ereal]
+    rw [coe_sum_ereal]
     apply Finset.sum_congr rfl
     intro i hi
     apply upper_eq_when_clear (r:=window n) (B:=tailWindow n) (hscale _ hθb)
@@ -228,7 +229,7 @@ theorem comparison_events {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 
   have hA : (∑ i∈Finset.range n,seamVectorLog (s.obs i w) (m.estimate n w)) ≤
       ((sampleLogLikelihood s VUpper n w (m.estimate n w) : ℝ):EReal) := by
     unfold sampleLogLikelihood
-    rw [Frechet.coe_sum_ereal]
+    rw [coe_sum_ereal]
     exact Finset.sum_le_sum fun i hi ↦ upper_majorizes (hscale _ hθa) _
   have hh := hba.trans hA
   rw [hB] at hh
@@ -238,7 +239,7 @@ theorem comparison_events {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 
 theorem mle_limit_cone {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0:V)∈C)
     (hsmul : ∀ c : ℝ, 0≤c → ∀ h∈C, c • h∈C)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
     Consistent P m.estimate p ∧
     TendstoInDistribution (rootNError m.estimate p) atTop
       (argmax hC h0 I ∘ (op seamInformation : V→V)) (fun _ ↦ P)
@@ -339,7 +340,7 @@ theorem support_clearance (s : IIDSample P Frechet.standardLaw) (m : EstimatorSe
 theorem value_error {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0:V)∈C)
     (hsmul : ∀ c : ℝ, 0≤c → ∀ h∈C, c • h∈C)
     (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain C) m) :
     TendstoInMeasure P (fun n w ↦
       (sampleLogLikelihood s realLog n w p-sampleLogLikelihood s realLog n w (m.estimate n w))-
       criterion (op seamInformation) (normalizedScore s seamScore n w) (b C hC h0 s n w))
@@ -409,7 +410,7 @@ theorem value_error {C : Set V} (hC : IsClosed C) (hc : Convex ℝ C) (h0 : (0:V
       exact ENNReal.mul_div_cancel_right (by norm_num) (by norm_num)
 
 theorem mle_limit_face (s : IIDSample P Frechet.standardLaw) (m : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain half) m) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain half) m) :
     Consistent P m.estimate p ∧
     TendstoInDistribution (rootNError m.estimate p) atTop
       (argmax half_closed half_zero I ∘ (op seamInformation : V→V)) (fun _ ↦ P)
@@ -462,8 +463,8 @@ theorem profileQuadratic_law :
   exact hLaw.map_eq
 
 theorem profile_lr (s : IIDSample P Frechet.standardLaw) (m f : EstimatorSequence Ω V)
-    (hm : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain half) m)
-    (hf : Frechet.ExtendedMaximizes s seamVectorLog (coneDomain plane) f) :
+    (hm : ExtendedMaximizes s seamVectorLog (coneDomain half) m)
+    (hf : ExtendedMaximizes s seamVectorLog (coneDomain plane) f) :
     TendstoInDistribution
       (fun n w ↦ 2*(sampleLogLikelihood s realLog n w (m.estimate n w) -
         sampleLogLikelihood s realLog n w (f.estimate n w))) atTop id (fun _ ↦ P) chiBarLaw := by

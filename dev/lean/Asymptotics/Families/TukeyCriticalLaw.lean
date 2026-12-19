@@ -53,9 +53,9 @@ theorem gain_formula (e : Fin k ↪ Fin 3) (g : E) :
 choice has the same joint law of the reported statistics and gain. -/
 theorem global_law (he : 2 ∈ range e) (hp : 0 < p 1) (hs : p 2 = 1 / 2)
     (s : IIDSample P (law p)) :
-    (∃ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (∃ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) ∧
-    ∀ m, Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    ∀ m, ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m →
       TendstoInDistribution (estimates s m e) atTop (limit e) (fun _ ↦ P) gaussian := by
   have h1 : p 2 < 1 := by linarith

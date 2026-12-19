@@ -345,7 +345,7 @@ whenever the winner lies on the boundary.
 This is the [restriction argument](../research/asymptotics-coverage/gb2.md#a-global-restriction-theorem)
 with an explicit benchmark. Reuse [Confine.Basic](../lean/Asymptotics/Confine/Basic.lean)
 for `Excludes.mono`, `Excludes.extended_of_dom`, `Excludes.confines`
-and the extended mean gap. [LocalRootExtended](../lean/Asymptotics/Families/LocalRootExtended.lean)
+and the extended mean gap. [LocalRootExtended](../lean/Asymptotics/Local/RootExtended.lean)
 already bounds the log likelihood by a real square-root density ratio
 contrast. Its compact lemma assumes continuity of that ratio. For
 upper semicontinuous ratios, combine `compact_excludes_of_usc` with

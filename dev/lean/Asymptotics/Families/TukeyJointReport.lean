@@ -177,7 +177,7 @@ theorem sum_report {n : ℕ} {X : ℕ → ℝ} (hb : 0 < radius p)
       (((∑ i ∈ Finset.range n, term (normalize p (X i)) q) -
         n * log (radius p) : ℝ) : EReal) := by
   have h : (∑ _i ∈ Finset.range n, log (radius p)) = n * log (radius p) := by simp
-  rw [← h,← Finset.sum_sub_distrib,Frechet.coe_sum_ereal]
+  rw [← h,← Finset.sum_sub_distrib,coe_sum_ereal]
   exact Finset.sum_congr rfl fun i hi ↦ log_report hb (hq i hi)
 
 end Asymptotics.TukeyLambdaRegular.Joint

@@ -38,7 +38,7 @@ theorem sum_eq (a b : ℝ) {n : ℕ} (y : Fin n → ℝ) (z : F) :
     (∑ i, criterion a b (y i) z) = if ∀ i, z 0 < sigmoid (y i) ∧ sigmoid (y i) < z 1 then
       ((∑ i, kernel (sigmoid (y i)) !₂[z 0, z 1, a, b] : ℝ) : EReal) else ⊥ := by
   split_ifs with h
-  · rw [Frechet.coe_sum_ereal]
+  · rw [coe_sum_ereal]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [criterion_eq, ite_eq_left (h i)]
   · obtain ⟨i,hi⟩ := not_forall.mp h
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), criterion_eq, ite_eq_right hi,

@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GenBetaEndpointGlobal
 public import Asymptotics.Confine.Restriction
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 
@@ -50,7 +50,7 @@ theorem total_eq (φ : E → ℝ × V) (s : IIDSample P (law p)) (n : ℕ) (ω :
       ((∑ i : Fin n, logKernel (φ z).2 (exp (s.obs i ω) - (φ z).1) : ℝ) : EReal) else ⊥ := by
   rw [extendedTotal, ← Fin.sum_univ_eq_sum_range (fun i ↦ criterion φ (s.obs i ω) z) n]
   split_ifs with h
-  · rw [Frechet.coe_sum_ereal]
+  · rw [coe_sum_ereal]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [criterion_eq, ite_eq_left (h i)]
   · obtain ⟨i,hi⟩ := not_forall.mp h
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), criterion_eq, ite_eq_right hi,

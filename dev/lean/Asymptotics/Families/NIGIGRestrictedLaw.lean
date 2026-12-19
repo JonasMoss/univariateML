@@ -3,8 +3,8 @@ module
 public import Asymptotics.Families.NIGIGSelectedLaw
 public import Asymptotics.Families.NIGIGDecision
 public import Asymptotics.Face.Halfspace
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import Mathlib.Tactic
 
 set_option linter.style.header false

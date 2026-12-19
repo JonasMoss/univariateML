@@ -29,7 +29,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 variable (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) (hl : p 2 < 1 / 2)
   (s : IIDSample P (law p)) (m : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k)))
   (slack : ℕ → Ω → ℝ) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-  (hm : Frechet.ExtendedNearMaximizes s (fun x z ↦ logE x (slice e p z))
+  (hm : ExtendedNearMaximizes s (fun x z ↦ logE x (slice e p z))
     (slice e p ⁻¹' trialDomain e) m slack)
 
 include hp hl hs hm

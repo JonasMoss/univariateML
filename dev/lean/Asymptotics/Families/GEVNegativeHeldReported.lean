@@ -31,7 +31,7 @@ theorem gev_held_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero : p 
     (m : EstimatorSequence Ω F)
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s
+    (hm : ExtendedNearMaximizes s
       (fun x z ↦ gevVectorLog (x-a) (Held.chart (Held.includeCoordinates e)
         (gevReport p+locationShift a) (Held.freeTruth e (gevReport p+locationShift a)) z))
       (Held.chart (Held.includeCoordinates e) (gevReport p+locationShift a)
@@ -48,7 +48,7 @@ theorem gev_held_mle_limit_near_at {p : V} (hp : p∈vectorInterior) (hzero : p 
   have hfg (z : F) : g (z+v)=f z+locationShift a := shift_chart e _ _ _
   have hmem (z : F) : g (z+v)∈gevVectorDomain ↔ f z∈gevVectorDomain := by
     rw [hfg,shift_domain]
-  have h₀ : Frechet.ExtendedNearMaximizes s (fun x z ↦ gevVectorLog x (f z))
+  have h₀ : ExtendedNearMaximizes s (fun x z ↦ gevVectorLog x (f z))
       (f ⁻¹' gevVectorDomain) m₀ slack := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
       (Eventually.of_forall fun _ ↦ bot_le)

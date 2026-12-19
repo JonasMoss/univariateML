@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Confine.Basic
-public import Asymptotics.Families.FrechetMajorantComparison
+public import Asymptotics.Basic.ExtendedMaximizes
 import Asymptotics.Local.MovingSupport
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -145,7 +145,7 @@ theorem consistent_of_exclusion {E : Type*} [NormedAddCommGroup E]
     (m : EstimatorSequence Ω E) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w, 0 ≤ slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hf : Frechet.ExtendedNearMaximizes s L K m slack) :
+    (hf : ExtendedNearMaximizes s L K m slack) :
     Consistent P m.estimate p := by
   let F (n : ℕ) : Set Ω := {w | m.estimate n w∈K ∧ ∀ q∈K,
     (∑ i∈Finset.range n,L (s.obs i w) q)≤
@@ -177,7 +177,7 @@ theorem consistent_of_exclusion {E : Type*} [NormedAddCommGroup E]
         have he := hF'.2 p hp
         have hsum : (∑ i∈Finset.range n,L (s.obs i w) p) =
             ((∑ i∈Finset.range n,t (s.obs i w)):ℝ) := by
-          rw [Frechet.coe_sum_ereal]
+          rw [coe_sum_ereal]
           exact Finset.sum_congr rfl fun i _ ↦ hT' i
         rw [hsum] at he
         apply hw

@@ -74,7 +74,7 @@ theorem slice_mle_limit_near_of_consistent {p : V} (hp : p∈vectorInterior) (hz
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (hcons : Consistent P m.estimate t)
-    (hm : Frechet.ExtendedNearMaximizes s (fun x z ↦ VLogE x (Held.chart A p t z))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ VLogE x (Held.chart A p t z))
       (Held.chart A p t ⁻¹' vectorDomain) m slack) :
     Consistent P m.estimate t ∧ Efficient P m.estimate t
       (Held.information A (Frechet.information (p 0) (p 2))) := by
@@ -197,7 +197,7 @@ theorem slice_mle_limit_near_of_consistent {p : V} (hp : p∈vectorInterior) (hz
     have hB : (∑ i∈Finset.range n,VLogE (s.obs i w) (f (θb n w))) =
         ((sampleLogLikelihood s (VUpper p) n w (f (θb n w)) : ℝ):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       apply Finset.sum_congr rfl
       intro i hi
       apply upper_eq_when_close (vectorInterior_subset hp) (hrsub hθb) (hobs i hi)
@@ -214,7 +214,7 @@ theorem slice_mle_limit_near_of_consistent {p : V} (hp : p∈vectorInterior) (hz
     have hA : (∑ i∈Finset.range n,VLogE (s.obs i w) (f (m.estimate n w))) ≤
         ((sampleLogLikelihood s (VUpper p) n w (f (m.estimate n w)) : ℝ):EReal) := by
       unfold sampleLogLikelihood
-      rw [Frechet.coe_sum_ereal]
+      rw [coe_sum_ereal]
       exact Finset.sum_le_sum fun i hi ↦ upper_majorizes (vectorInterior_subset hp)
         (vectorInterior_subset (hrsub hθa)) (hobs i hi) (hscale _ hθa)
     have hh := hba.trans (add_le_add_left hA (slack n w:EReal))
@@ -229,7 +229,7 @@ theorem signed_mle_limit_near_of_consistent {p : V} (hp : p∈vectorInterior) (h
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w, 0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (hcons : Consistent P m.estimate p)
-    (hm : Frechet.ExtendedNearMaximizes s VLogE vectorDomain m slack) :
+    (hm : ExtendedNearMaximizes s VLogE vectorDomain m slack) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (Frechet.information (p 0) (p 2)) := by
   let e := Function.Embedding.refl (Fin 3)
   have ht : Held.freeTruth e p=p := rfl
@@ -237,7 +237,7 @@ theorem signed_mle_limit_near_of_consistent {p : V} (hp : p∈vectorInterior) (h
     funext z
     ext i
     exact Held.chart_free e p z i
-  have hm' : Frechet.ExtendedNearMaximizes s
+  have hm' : ExtendedNearMaximizes s
       (fun x z ↦ VLogE x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
       (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' vectorDomain) m slack := by
     simpa only [hc,id_eq,preimage_id] using hm

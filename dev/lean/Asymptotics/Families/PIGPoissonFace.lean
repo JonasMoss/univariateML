@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.PIGRegular
 public import Asymptotics.Face.NBinomUnconditional
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 import all UnivariateML.Family.Discrete3PIG
 import all UnivariateML.Family.Base8CMP
 import all Asymptotics.Families.PIGRegular

@@ -6,8 +6,8 @@ import all Asymptotics.Families.BNBinomSeamDensity
 public import Asymptotics.Families.BNBinomLocal
 public import Asymptotics.Held.Consistency
 public import Asymptotics.Held.CoordinateGeneral
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -129,7 +129,7 @@ theorem mean_second_order_convex (sample : IIDSample P ν) {L : X → E → ℝ}
   have hD (w : E) (hw : w ∈ K) :
       HasFDerivWithinAt F (empiricalMean sample (fun x ↦ H x w) n om-J)
         (K) w :=
-    ((GammaFace.mean_gradient_derivative sample hg n om hw).sub J.hasFDerivAt).hasFDerivWithinAt
+    ((EmpiricalTaylor.mean_gradient_derivative sample hg n om hw).sub J.hasFDerivAt).hasFDerivWithinAt
   have hgrad (w : E) (hw : w ∈ K) :
       ‖empiricalMean sample (fun x ↦ g x w) n om-A-J (w-p)‖ ≤ ε*‖w-p‖ := by
     have h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hD hb
@@ -156,7 +156,7 @@ theorem mean_second_order_convex (sample : IIDSample P ν) {L : X → E → ℝ}
         (Icc 0 1) t := by
     have hl : HasDerivAt line d t := by
       exact ((hasDerivAt_id t).smul_const d).const_add p |>.congr_deriv (by simp)
-    have h := (GammaFace.mean_derivative sample hd n om (hline t ht)).comp_hasDerivAt t hl
+    have h := (EmpiricalTaylor.mean_derivative sample hd n om (hline t ht)).comp_hasDerivAt t hl
     have h' := (h.sub ((hasDerivAt_id t).mul_const ⟪A,d⟫_ℝ)).sub
       ((((hasDerivAt_id t).pow 2).mul_const ⟪J d,d⟫_ℝ).div_const 2)
     apply h'.hasDerivWithinAt.congr_deriv

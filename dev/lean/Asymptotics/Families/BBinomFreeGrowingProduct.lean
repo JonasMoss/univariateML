@@ -1,8 +1,8 @@
 module
 
 public import Asymptotics.Families.GrowingSizeCone
-public import Asymptotics.Families.FaceHessianCommon
-import all Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
+import all Asymptotics.Face.Hessian
 import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false

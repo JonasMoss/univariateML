@@ -37,7 +37,7 @@ local notation "op" => Matrix.toEuclideanCLM (n := Fin k) (𝕜 := ℝ)
 bound holds at the fitted point with probability tending to one. -/
 theorem fitted_window_transfer (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) (hl : p 2 < 1 / 2)
     (s : IIDSample P (law p)) (m : EstimatorSequence Ω E)
-    (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) (ε : ℝ) (hε : 0 < ε)
     {G : ℕ → Ω → Prop}
     (hG : ∀ {n : ℕ} {ω : Ω} {r : ℝ},
@@ -68,7 +68,7 @@ theorem fitted_window_transfer (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) 
 
 theorem fitted_expansion (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e) (hl : p 2 < 1 / 2)
     (s : IIDSample P (law p)) (m : EstimatorSequence Ω E)
-    (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n ↦ P {ω | ¬ ‖normalizedScore s (freeScore e (slice e p (m.estimate n ω))) n ω -
       (normalizedScore s (freeScore e p) n ω -

@@ -1,6 +1,7 @@
 module
 
-public import Asymptotics.Families.GammaFaceGrowth
+public import Asymptotics.Local.EmpiricalTaylor
+public import Asymptotics.Local.Likelihood
 public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
@@ -11,7 +12,7 @@ set_option linter.style.header false
 
 A locally smooth log objective on an ambient open set provides expansions
 on any feasible part of its neighborhood, including a boundary truth.
-The generic Taylor and LLN steps are those from GammaFaceGrowth.
+The generic Taylor and LLN steps are those of `Local/EmpiricalTaylor`.
 -/
 
 public section
@@ -39,7 +40,7 @@ theorem local_joint_event [IsProbabilityMeasure P] {p : InteriorPoint V} (H : Lo
         empiricalMean sample (fun y ↦ ℓ y p.truth) n ω-
         ⟪empiricalMean sample (fun y ↦ g y p.truth) n ω,w-p.truth⟫_ℝ+
         ⟪J (w-p.truth),w-p.truth⟫_ℝ/2| ≤ ε*‖w-p.truth‖^2 := by
-  obtain ⟨r,hr,hrH,G,hG,hb⟩ := GammaFace.uniform_near sample H.radius_pos
+  obtain ⟨r,hr,hrH,G,hG,hb⟩ := EmpiricalTaylor.uniform_near sample H.radius_pos
     H.continuous_hessian H.measurable_hessian H.integrable_envelope H.bound hε
   refine ⟨r,hr,G,hG,?_⟩
   intro n ω hω w hnear
@@ -50,7 +51,7 @@ theorem local_joint_event [IsProbabilityMeasure P] {p : InteriorPoint V} (H : Lo
       ‖empiricalMean sample (fun x ↦ Hess x q) n ω - (-J)‖ ≤ ε := by
     rw [← hmean]
     exact (hb n ω hω).2 q (Metric.mem_closedBall.mp hq)
-  have h := GammaFace.mean_second_order sample hr.le hε.le hmem
+  have h := EmpiricalTaylor.mean_second_order sample hr.le hε.le hmem
     (fun x q hq ↦ H.deriv_log x q (hsub hq))
     (fun x q hq ↦ H.deriv_gradient x q (hsub hq)) n ω (-J) hB
   simpa only [neg_apply,inner_neg_left,neg_div,sub_neg_eq_add] using h

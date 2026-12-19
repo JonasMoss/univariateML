@@ -32,9 +32,9 @@ theorem slice_near_comparison (e : Fin k ↪ Fin 3) (hp : p ∈ trialDomain e)
     (hl : p 2 < 1 / 2) (s : IIDSample P (law p))
     (m a : EstimatorSequence Ω (EuclideanSpace ℝ (Fin k))) (slack : ℕ → Ω → ℝ)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun x z ↦ logE x (slice e p z))
+    (hm : ExtendedNearMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m slack)
-    (ha : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (ha : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) a) :
     TendstoInMeasure P (fun n ω ↦ rootNError m.estimate (Held.freeTruth e p) n ω -
       rootNError a.estimate (Held.freeTruth e p) n ω) atTop (fun _ ↦ 0) := by

@@ -77,7 +77,7 @@ theorem reportedGain_measurable (e : Fin k ↪ Fin 3) (s : IIDSample P (law p))
 
 theorem reportedGain_eq (e : Fin k ↪ Fin 3) (s : IIDSample P (law p))
     (m : EstimatorSequence Ω E)
-    (hm : Frechet.ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
+    (hm : ExtendedMaximizes s (fun x z ↦ logE x (slice e p z))
       (slice e p ⁻¹' trialDomain e) m) :
     Tendsto (fun n ↦ P {ω | reportedGain e s m n ω ≠
       logGain s n ω (slice e p (m.estimate n ω))}) atTop (𝓝 0) := by

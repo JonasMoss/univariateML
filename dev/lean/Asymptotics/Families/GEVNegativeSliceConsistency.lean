@@ -24,7 +24,7 @@ theorem gev_slice_consistent_near {p : V} (hp : p∈vectorInterior) (hzero : p 1
     (slack : ℕ → Ω → ℝ) (hs0 : ∀ n w,0≤slack n w)
     (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (D : Set V) (hD : D ⊆ gevVectorDomain) (ht : gevReport p ∈ D)
-    (hm : Frechet.ExtendedNearMaximizes s gevVectorLog D m slack) :
+    (hm : ExtendedNearMaximizes s gevVectorLog D m slack) :
     Consistent P m.estimate (gevReport p) := by
   have hpD := vectorInterior_subset hp
   let C := extendedMeanGap s (fun d ↦ Real.log (Endpoint.GEV.distanceDensity (p 2) (-p 0) d)) gevVectorLog
@@ -55,7 +55,7 @@ theorem gev_slice_consistent_near {p : V} (hp : p∈vectorInterior) (hzero : p 1
       have he := hfit.2 (gevReport p) ht
       have hsum : (∑ i∈Finset.range n,gevVectorLog (s.obs i w) (gevReport p)) =
           ((∑ i∈Finset.range n,Real.log (Endpoint.GEV.distanceDensity (p 2) (-p 0) (s.obs i w))):ℝ) := by
-        rw [Frechet.coe_sum_ereal]
+        rw [coe_sum_ereal]
         apply Finset.sum_congr rfl
         intro i hi
         have hd : 0<s.obs i w := by simpa [hzero] using hobs i

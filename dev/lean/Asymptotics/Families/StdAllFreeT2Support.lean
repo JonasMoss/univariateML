@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.StdT2Face
 public import Asymptotics.Families.StudentHeavyReported
-public import Asymptotics.Families.FaceHessianCommon
+public import Asymptotics.Face.Hessian
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 set_option linter.style.header false

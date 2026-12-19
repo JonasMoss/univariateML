@@ -125,7 +125,7 @@ Metric covers alone do not verify its bracketing hypotheses.
    use $P+Q+R$ for all three laws.
 2. Connect the result to [our cusp lower bound](../../lean/Asymptotics/Families/CuspHellinger.lean#L103-L116)
    and [upper bound](../../lean/Asymptotics/Families/CuspHellingerUpper.lean#L38-L53),
-   both on the $2H^2$ scale. [Existing strict separation](../../lean/Asymptotics/Families/LocalRootExtended.lean#L20-L28)
+   both on the $2H^2$ scale. [Existing strict separation](../../lean/Asymptotics/Local/RootExtended.lean#L20-L28)
    permits lost mass, but gives no uniform modulus.
 3. Prioritize uniform, two-sided moving-endpoint comparisons with
    drifting exponent and nuisance compensation. These supply the

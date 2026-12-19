@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.ParetoClanJointLocal
 public import Asymptotics.Families.ParetoClanThresholdLimit
 public import Asymptotics.Families.LocalRootMovingLimit
-import all Asymptotics.Families.LocalRootDensityRatio
+import all Asymptotics.Local.RootDensityRatio
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -188,7 +188,7 @@ theorem compact_slice_limit {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
     (ht : Held.freeTruth e (report t p)∈interior K)
     (m : EstimatorSequence Ω F) (slack : ℕ → Ω → ℝ)
     (hs0 : ∀ n w,0≤slack n w) (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hm : Frechet.ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
+    (hm : ExtendedNearMaximizes s (fun y q ↦ fitLog t y (freeChart t p e q)) K m slack) :
     Consistent P m.estimate (Held.freeTruth e (report t p)) ∧
       Efficient P m.estimate (Held.freeTruth e (report t p)) ((information p).submatrix e e) ∧
       Tendsto (fun n ↦ P {w | m.estimate n w∉interior K}) atTop (𝓝 0) := by
@@ -209,7 +209,7 @@ theorem compact_slice_limit {p : V} (hp : p∈GB2.domain) (hreg : 2<p 0*p 1)
       (param_continuous.comp hf.continuous) (param_injective.comp hf.injective) hK
       (fun q hq ↦ param_domain (hd q hq)) (interior_subset ht)
       (physicalSliceSample t p e s) m slack hs0 hs
-    simpa only [Frechet.ExtendedNearMaximizes,physicalSliceSample_obs,ParetoClanMoving.sliceLog,
+    simpa only [ExtendedNearMaximizes,physicalSliceSample_obs,ParetoClanMoving.sliceLog,
       Function.comp_apply,← fitLog_eq] using hm
   refine ⟨hcons,?_,LocalRoot.interior_event ht m hcons⟩
   let h := localData hp hreg t

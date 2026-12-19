@@ -403,7 +403,7 @@ theorem pairFit_consistent (s : IIDSample P (law (subuniformParam (1/2))))
       have hf (i : ℕ) (hi : i∈Finset.range n) : logE (s.obs i ω) (M.estimate n ω)=
           (log (density (s.obs i ω) (M.estimate n ω)):EReal) := by
         rw [logE,if_neg (hq ⟨i,Finset.mem_range.mp hi⟩).ne']
-      rw [Finset.sum_congr rfl ht,Finset.sum_congr rfl hf,←Frechet.coe_sum_ereal,←Frechet.coe_sum_ereal]
+      rw [Finset.sum_congr rfl ht,Finset.sum_congr rfl hf,←coe_sum_ereal,←coe_sum_ereal]
       exact EReal.coe_le_coe_iff.mpr (by
         rw [←Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ log (density (s.obs i ω) p)),
           ←Fin.sum_univ_eq_sum_range (fun i : ℕ ↦ log (density (s.obs i ω) (M.estimate n ω))),
