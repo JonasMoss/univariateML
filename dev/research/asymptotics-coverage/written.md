@@ -58,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `smooth-face` | 1 | For [skew-t](#skew-t-at-skew-normal-truth), verify directional curvature at nonzero slant and finish the centered cubic argument at symmetry. |
+| `smooth-face` | 1 | For [skew-t](#skew-t-at-skew-normal-truth), finish the centered cubic argument at symmetry. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 
@@ -94,34 +94,60 @@ $$
   2(\ell_{\rm full}-\ell_{\rm face})\ \Rightarrow\
   (\max\{0,Z\})^2,\qquad Z\sim N(0,1).
 $$
-Thus the limiting law has mass $1/2$ at zero. By the closed-set inequality,
-`face_upper` bounds the limsup of the probability that **any** full
-winner lies on the face by $1/2$, including ties. Positive gains shrinking
-to zero could also contribute to the atom.
+**Exact selection.** Weak convergence alone gives the upper bound
+$1/2$ on the limiting probability of a skew-normal winner. Positive
+gains shrinking to zero could contribute to the atom. The additional
+[selection theorems](../../lean/Asymptotics/Families/SkewTFaceSelection.lean)
+prove that the full mass comes from exact selection. Write $Z_n$ for
+the normalized score at truth, $I$ for the information matrix and
+$w=I^{-1}e_4$. With probability tending to one, **every global winner**
+obeys the same rule,
+$$
+  \hat t=0\ \Longleftrightarrow\ \langle Z_n,w\rangle\le0,\qquad
+  \hat t>0\ \Longleftrightarrow\ \langle Z_n,w\rangle>0.
+$$
+The proof compares a selector preferring finite degrees of freedom
+with one preferring the face. Both follow the score sign, so ties
+between branches have vanishing probability. Each branch has limiting
+probability $1/2$, even counting ties toward both. This leaves open
+uniqueness within a branch in Lean.
 
-**What remains.** [SkewTFace.decision](../../lean/Asymptotics/Families/SkewTFaceDecision.lean)
-proves the exact sign rule and limiting probability $1/2$ under the
-explicit hypothesis `Curvature p`. Write $w=I^{-1}e_4$ for the inward
-direction and $\ell_x$ for the one-observation log density. A sufficient
-bound for nearby $q$ with $t>0$ and small feasible steps $u$ of either sign is
+**Why the sign decides.** The [curvature theorem](../../lean/Asymptotics/Families/SkewTFaceCurvature.lean)
+holds for any fixed direction $w$, including at zero slant. For nearby
+$q$ and feasible small steps $0<b\le a$, the one-observation log
+density satisfies
 $$
-  \ell_x(q)-\ell_x(q+uw)\le g(x,q)u+B(x)u^2/2,
-  \qquad B\ge0,\quad E B(X)<\infty .
+ b[\ell_x(q)-\ell_x(q+aw)]+a[\ell_x(q)-\ell_x(q-bw)]
+ \le ba^2 B(x),\qquad E B(X)<\infty .
 $$
-The [chord argument](../../lean/Asymptotics/Face/SelectionChord.lean)
-cancels the slope. At a maximum the loss for an arbitrarily short outward
-step is nonnegative. This bounds the loss for a fixed inward step of size
-$c/\sqrt n$ by a constant times $c^2$ with high probability. The
-[sign test](../../lean/Asymptotics/Face/SelectionStep.lean) then rules out
-positive depth when the efficient score is sufficiently negative.
-Verifying this bound for the [skew-t density](../evaluations/2026-12-14-st-global.md)
-remains open in Lean. At zero slant the [centered cubic chart](../evaluations/2026-12-14-st-normal.md)
-still needs the joint local likelihood and selection proof. Neither
-argument here requires uniqueness of the sample maximum.
+At a maximum the total loss for the outward step $b$ is nonnegative,
+even if the step has to be extremely short. Summing and dividing by
+$b$ bounds the loss for the inward step $a=c/\sqrt n$ by a constant
+times $c^2$ with high probability. A sufficiently negative efficient
+score would force a loss of order $c$ by the local expansion. The
+[sign argument](../../lean/Asymptotics/Face/SelectionStep.lean) thus
+rules out an interior maximum, however close to the face.
+
+The delicate term is the moving Student CDF. Translate each integration
+variable to keep the upper endpoint fixed. The [three normalized kernels](../../lean/Asymptotics/Face/IntegralChord.lean)
+each integrate to one, so applying $\log u\le u-1$ makes the extra
+terms cancel after integration. To control the remaining error, let
+$k_s$ be the Student density at reciprocal degrees of freedom $s$.
+For every positive integer $N$ and $0\le s\le1/(2N)$,
+$$
+   k_s(y)(2N+y^2)^N
+$$
+is nonincreasing in $y^2$. This [relative tail estimate](../../lean/Asymptotics/Families/StudentConditionalTail.lean)
+controls the conditional moments even far into a tail. We choose $N$
+after finding the polynomial degree in the [translated kernel expansion](../../lean/Asymptotics/Families/SkewTFaceLines.lean).
+
+**Remaining case.** At zero slant, direct information is singular.
+The [centered cubic chart](../evaluations/2026-12-14-st-normal.md)
+still needs the local likelihood and selection proof in Lean.
 
 ### Skew-t verification
 
-The 14 targets below passed. The audit of 62 theorem declarations
+Both targeted builds passed. The audits of 62 and 48 theorem declarations
 found only `propext`, `Classical.choice` and `Quot.sound`.
 
 ```sh
@@ -140,6 +166,16 @@ LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.
   Asymptotics.Face.SelectionStep \
   Asymptotics.Face.SelectionChord \
   Asymptotics.Families.SkewTFaceDecision
+
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Face.PolynomialJet \
+  Asymptotics.Face.IntegralChord \
+  Asymptotics.Families.StudentKernelCurvature \
+  Asymptotics.Families.StudentConditionalTail \
+  Asymptotics.Families.StudentCDFChord \
+  Asymptotics.Families.SkewTFaceLines \
+  Asymptotics.Families.SkewTFaceCurvature \
+  Asymptotics.Families.SkewTFaceSelection
 ```
 
 ## Huber likelihood windows

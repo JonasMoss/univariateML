@@ -160,6 +160,8 @@ public import Asymptotics.Face.BoundReport
 public import Asymptotics.Face.ExactSelection
 public import Asymptotics.Face.SelectionStep
 public import Asymptotics.Face.SelectionChord
+public import Asymptotics.Face.PolynomialJet
+public import Asymptotics.Face.IntegralChord
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
@@ -2453,6 +2455,12 @@ public import Asymptotics.Families.SkewTFaceFit
 public import Asymptotics.Families.SkewTFaceDirect
 public import Asymptotics.Families.SkewTFaceJoint
 public import Asymptotics.Families.SkewTFaceDecision
+public import Asymptotics.Families.StudentKernelCurvature
+public import Asymptotics.Families.StudentConditionalTail
+public import Asymptotics.Families.StudentCDFChord
+public import Asymptotics.Families.SkewTFaceLines
+public import Asymptotics.Families.SkewTFaceCurvature
+public import Asymptotics.Families.SkewTFaceSelection
 public import Asymptotics.Families.SkewTHalfBulk
 public import Asymptotics.Families.SkewTHalfBulkLaw
 public import Asymptotics.Families.SkewTHalfBulkLip

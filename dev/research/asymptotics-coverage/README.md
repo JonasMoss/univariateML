@@ -443,10 +443,10 @@ limits [Lean proves the global law](written.md#huber-likelihood-windows)
 for the cutoff, gain over the best fitted face and nuisance estimates
 at standardized truth. A finite fit wins with probability tending to one.
 
-For skew-t at finite-slant skew-normal truth, the written selection
-probability tends to one half. [Lean proves global localization](written.md#skew-t-at-skew-normal-truth)
-and, at nonzero slant, the joint estimator and likelihood-ratio laws.
-Exact selection at nonzero slant still assumes a curvature bound in Lean.
+For skew-t at finite-slant skew-normal truth, [Lean proves global localization](written.md#skew-t-at-skew-normal-truth).
+At nonzero slant the joint estimator and likelihood-ratio laws and
+exact selection are proved in Lean. Each branch wins with limiting
+probability one half. The symmetric local law remains written.
 
 The transformed gamma power face
 and inverse transformed gamma Pareto face share a Poisson likelihood
