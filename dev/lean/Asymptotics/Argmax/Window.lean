@@ -92,14 +92,16 @@ theorem near_of_exact {F : ℕ → Ω → C(T,ℝ)} {a : ℕ → Ω → T}
 maximizers of a random criterion converge jointly with a real mark when
 the limiting criterion has an almost surely unique maximizer. Neither
 finite-sample uniqueness nor a measurable selection is needed. -/
-theorem marked_winner {S : ℕ → Ω → ℝ} {F : ℕ → Ω → C(T,ℝ)} {Z : Ω' → ℝ × C(T,ℝ)}
+theorem marked_winner {M : Type*} [NormedAddCommGroup M] [SecondCountableTopology M]
+    [MeasurableSpace M] [BorelSpace M]
+    {S : ℕ → Ω → M} {F : ℕ → Ω → C(T,ℝ)} {Z : Ω' → M × C(T,ℝ)}
     (hX : TendstoInDistribution (fun n w ↦ (S n w, F n w)) atTop Z (fun _ ↦ P) Q)
     {a : ℕ → Ω → T} {b : Ω' → T} (ha : ∀ n, AEMeasurable (a n) P) (hb : AEMeasurable b Q)
     (hmax : ∀ ε > 0, Tendsto (fun n ↦ P {w | ∃ t : T, F n w (a n w) + ε < F n w t}) atTop (𝓝 0))
     (hu : ∀ᵐ w ∂Q, ∀ t : T, IsMaxOn ((Z w).2 : T → ℝ) univ t → t = b w) :
     TendstoInDistribution (fun n w ↦ (a n w, S n w)) atTop (fun w ↦ (b w, (Z w).1))
       (fun _ ↦ P) Q := by
-  let X (n : ℕ) (w : Ω) : ℝ × C(T,ℝ) := (S n w, clip (F n w) (a n w))
+  let X (n : ℕ) (w : Ω) : M × C(T,ℝ) := (S n w, clip (F n w) (a n w))
   have hS (n : ℕ) : AEMeasurable (S n) P :=
     measurable_fst.comp_aemeasurable (hX.forall_aemeasurable n)
   have hXm (n : ℕ) : AEMeasurable (X n) P := (hS n).prodMk
@@ -116,7 +118,7 @@ theorem marked_winner {S : ℕ → Ω → ℝ} {F : ℕ → Ω → C(T,ℝ)} {Z 
     change ε ≤ ‖X n w - (S n w, F n w) - 0‖ at hw
     simp [X, Prod.norm_def] at hw
     exact (not_le_of_gt (half_lt_self hε)) (hw.trans H)
-  refine compact_winner_report (R := fun z : ℝ × T ↦ (z.2, z.1))
+  refine compact_winner_report (R := fun z : M × T ↦ (z.2, z.1))
     (continuous_snd.prodMk continuous_fst) (limit_of_sub_tendstoInMeasure hX hXm he)
     (fun n ↦ (ha n).prodMk (hS n))
     (hb.prodMk (measurable_fst.comp_aemeasurable hX.aemeasurable_limit))
@@ -216,17 +218,20 @@ theorem window_test {E : Type*} [MetricSpace E] [SecondCountableTopology E]
 /-- An eventually tight sequence approximable by converging window
 statistics has a weak limit. The window laws converge to that same law.
 The approximation here is equality outside a set of arbitrarily small
-probability (as when an estimator lies within the window). -/
-theorem limit_of_windows (X : ℕ→Ω→ℝ) (hm : ∀ n, AEMeasurable (X n) P)
+probability (as when an estimator lies within the window). Windows may
+sit at any cofinal radii, and the statistic may be vector valued. -/
+theorem limit_of_windows {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
+    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    (X : ℕ→Ω→E) (hm : ∀ n, AEMeasurable (X n) P)
     (ht : BoundedInProbability P X)
-    (Y : ℝ→ℕ→Ω→ℝ) (Q : ℝ→ProbabilityMeasure ℝ)
-    (hY : ∀ R>0, TendstoInDistribution (Y R) atTop id (fun _ ↦ P) (Q R : Measure ℝ))
+    (Y : ℝ→ℕ→Ω→E) (Q : ℝ→ProbabilityMeasure E)
+    (hY : ∀ R>0, TendstoInDistribution (Y R) atTop id (fun _ ↦ P) (Q R : Measure E))
     (happrox : ∀ ε>0, ∀ᶠ R : ℝ in atTop, ∀ᶠ n : ℕ in atTop,
       P {w | X n w≠Y R n w}≤ENNReal.ofReal ε) :
-    ∃ L : ProbabilityMeasure ℝ, TendstoInDistribution X atTop id (fun _ ↦ P) (L : Measure ℝ) ∧
+    ∃ L : ProbabilityMeasure E, TendstoInDistribution X atTop id (fun _ ↦ P) (L : Measure E) ∧
       Tendsto Q atTop (𝓝 L) := by
-  let μ (n : ℕ) : ProbabilityMeasure ℝ := ⟨P.map (X n),inferInstance⟩
-  have hT : IsTightMeasureSet (range (fun n ↦ (μ n : Measure ℝ))) := by
+  let μ (n : ℕ) : ProbabilityMeasure E := ⟨P.map (X n),inferInstance⟩
+  have hT : IsTightMeasureSet (range (fun n ↦ (μ n : Measure E))) := by
     apply isTightMeasureSet_range_of_tendsto_limsup_measure_norm_gt
     rw [tendsto_order]
     refine ⟨fun x hx ↦ Eventually.of_forall fun _ ↦ hx.trans_le bot_le,?_⟩
@@ -251,26 +256,26 @@ theorem limit_of_windows (X : ℕ→Ω→ℝ) (hm : ∀ n, AEMeasurable (X n) P)
     · rintro ⟨n,rfl⟩; exact ⟨μ n,⟨n,rfl⟩,rfl⟩
   have hmem : ∀ᶠ n in atTop, μ n∈K := Eventually.of_forall fun n ↦ subset_closure (mem_range_self n)
   obtain ⟨L,_,hL⟩ := hK.exists_mapClusterPt_of_frequently hmem.frequently
-  have htest_limit (L' : ProbabilityMeasure ℝ) (hL' : MapClusterPt L' atTop μ)
-      (f : BoundedContinuousFunction ℝ ℝ) : Tendsto (fun R ↦ ∫ x,f x ∂(Q R : Measure ℝ)) atTop
-        (𝓝 (∫ x,f x ∂(L' : Measure ℝ))) := by
+  have htest_limit (L' : ProbabilityMeasure E) (hL' : MapClusterPt L' atTop μ)
+      (f : BoundedContinuousFunction E ℝ) : Tendsto (fun R ↦ ∫ x,f x ∂(Q R : Measure E)) atTop
+        (𝓝 (∫ x,f x ∂(L' : Measure E))) := by
     apply Metric.tendsto_nhds.mpr
     intro ε hε
     filter_upwards [window_test hm hY happrox f (ε/2) (half_pos hε)] with R hR
-    have hclosed : IsClosed {m : ProbabilityMeasure ℝ |
-        |(∫ x,f x ∂(m : Measure ℝ))-(∫ x,f x ∂(Q R : Measure ℝ))|≤ε/2} := by
+    have hclosed : IsClosed {m : ProbabilityMeasure E |
+        |(∫ x,f x ∂(m : Measure E))-(∫ x,f x ∂(Q R : Measure E))|≤ε/2} := by
       exact isClosed_le ((ProbabilityMeasure.continuous_integral_boundedContinuousFunction f).sub continuous_const).abs continuous_const
-    have hmem' : L'∈{m : ProbabilityMeasure ℝ |
-        |(∫ x,f x ∂(m : Measure ℝ))-(∫ x,f x ∂(Q R : Measure ℝ))|≤ε/2} :=
+    have hmem' : L'∈{m : ProbabilityMeasure E |
+        |(∫ x,f x ∂(m : Measure E))-(∫ x,f x ∂(Q R : Measure E))|≤ε/2} :=
       hclosed.mem_of_mapClusterPt hL' hR
     rw [Real.dist_eq,abs_sub_comm]
-    exact (show |(∫ x,f x ∂(L' : Measure ℝ))-(∫ x,f x ∂(Q R : Measure ℝ))|≤ε/2 from hmem').trans_lt (half_lt_self hε)
+    exact (show |(∫ x,f x ∂(L' : Measure E))-(∫ x,f x ∂(Q R : Measure E))|≤ε/2 from hmem').trans_lt (half_lt_self hε)
   have hQL : Tendsto Q atTop (𝓝 L) :=
     ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr (htest_limit L hL)
   refine ⟨L,⟨hm,aemeasurable_id,?_⟩,hQL⟩
   have hμ : Tendsto μ atTop (𝓝 L) := hK.tendsto_nhds_of_unique_mapClusterPt hmem (fun L' _ hL' ↦
     tendsto_nhds_unique (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr (htest_limit L' hL')) hQL)
-  have he : (⟨(L : Measure ℝ).map id,inferInstance⟩ : ProbabilityMeasure ℝ)=L := by apply Subtype.ext; simp
+  have he : (⟨(L : Measure E).map id,inferInstance⟩ : ProbabilityMeasure E)=L := by apply Subtype.ext; simp
   rw [he]
   exact hμ
 

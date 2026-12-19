@@ -19,15 +19,17 @@ open SgedKernel (Parameter width loss logDensity density law density_pos density
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem critical_joint_score {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
-    (sample : IIDSample P (law p)) :
+theorem critical_joint_mark {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) (S : ℝ→ℝ) (hs : Measurable S)
+    (hS : MemLp S 2 (law p)) (hS0 : (∫ x,S x ∂law p)=0)
+    {I : ℝ} (hI : 0≤I) (hSv : (∫ x,(S x)^2 ∂law p)=I) :
     TendstoInDistribution
       (fun n w ↦ WithLp.toLp 2 ![∑ i ∈ Finset.range n,
         ((logDensity (sample.obs i w) (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity (sample.obs i w) p)-
           ∫ x,(logDensity x (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity x p) ∂law p),
-        normalizedScore sample (logMultiplierScore p) n w])
+        normalizedScore sample S n w])
       atTop id (fun _ ↦ P)
-      (multivariateGaussian (0:EuclideanSpace ℝ (Fin 2)) (Matrix.diagonal ![joinCriticalI p 1,p.1])) := by
+      (multivariateGaussian (0:EuclideanSpace ℝ (Fin 2)) (Matrix.diagonal ![joinCriticalI p 1,I])) := by
   let := probability hp
   let D (n : ℕ) (x : ℝ) := logDensity x (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity x p
   let B (n : ℕ) := (|criticalStep n|/p.2.2.1)^p.1+(|criticalStep n|/p.2.2.2)^p.1
@@ -69,17 +71,27 @@ theorem critical_joint_score {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
       (integral_density (show (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)∈domain from hp))
   have hmean := Cusp.normalized_row_mean hJ.le D h2 hvar B hB
     (Eventually.of_forall hb) (Eventually.of_forall hnorm)
-  obtain ⟨hS,hS0,hSv⟩ := logMultiplierScore_moments hp
-  have hs : Measurable (logMultiplierScore p) := by
-    unfold logMultiplierScore loss
-    fun_prop
-  have H := RateupMixedCLT.mixed_raw_clt sample D (logMultiplierScore p) hm hs h2 hS hS0 hJ.le
-    (by linarith : 0≤p.1) hvar hmean hSv
+  have H := RateupMixedCLT.mixed_raw_clt sample D S hm hs h2 hS hS0 hJ.le
+    hI hvar hmean hSv
     (join_critical_orthogonal hp hv _ hS) (fun ε hε ↦
       (hB.eventually (Iio_mem_nhds hε)).mono fun n hn x ↦ (hb n x).trans hn.le)
   refine H.congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   ext i
   fin_cases i <;> simp [D,normalizedScore,Uniform.scale,smul_eq_mul]
+
+theorem critical_joint_score {p : Parameter} (hp : p∈domain) (hv : p.1=1/2)
+    (sample : IIDSample P (law p)) :
+    TendstoInDistribution
+      (fun n w ↦ WithLp.toLp 2 ![∑ i ∈ Finset.range n,
+        ((logDensity (sample.obs i w) (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity (sample.obs i w) p)-
+          ∫ x,(logDensity x (p.1,p.2.1+criticalStep n,p.2.2.1,p.2.2.2)-logDensity x p) ∂law p),
+        normalizedScore sample (logMultiplierScore p) n w])
+      atTop id (fun _ ↦ P)
+      (multivariateGaussian (0:EuclideanSpace ℝ (Fin 2)) (Matrix.diagonal ![joinCriticalI p 1,p.1])) := by
+  let := probability hp
+  obtain ⟨hS,hS0,hSv⟩ := logMultiplierScore_moments hp
+  exact critical_joint_mark hp hv sample _ (by unfold logMultiplierScore loss; fun_prop) hS hS0
+    (by linarith : 0≤p.1) hSv
 
 /-- Joint critical cusp limit in the kernel join and power-width coordinates.
 The latter is a smooth regular coordinate of the reported scale. -/
@@ -96,31 +108,11 @@ theorem critical_joint_mle_power {p : Parameter} (hp : p∈domain) (hv : p.1=1/2
   have ha := RateupSgedLinearization.join_critical_mle_linearization hp hv sample a
     (joint_join_maximizes hp sample m hm)
   have hb := RateupSgedLinearization.joint_multiplier_power_linearization hp hv.le sample m hm
-  let T (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
-    WithLp.toLp 2 ![z 0/joinCriticalI p 1,z 1]
-  have hT : Continuous T := by
-    apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp
-    apply continuous_pi
-    intro i
-    fin_cases i
-    · exact (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0).div_const _
-    · exact PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1
-  have H := (critical_joint_score hp hv sample).continuous_comp hT
-  apply limit_of_sub_tendstoInMeasure H
-  · intro n
-    apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).measurable.comp_aemeasurable
-    apply Measurable.aemeasurable
-    apply measurable_pi_lambda
-    intro i
-    fin_cases i
-    · exact (((m.measurable_estimate n).fst.sub_const _).const_mul _)
-    · have hpow : Measurable (fun x : ℝ ↦ x^p.1) := by fun_prop
-      exact (((hpow.comp (m.measurable_estimate n).snd).sub_const _).const_mul _)
-  · have h := RateupMixedCLT.pair_error_small _ _ ha hb
-    convert h using 1
-    funext n w
-    ext i
-    fin_cases i <;> simp [T,a,centeredUnitContrast]
+  have hpow : Measurable (fun x : ℝ ↦ x^p.1) := by fun_prop
+  refine RateupMixedCLT.pair_limit (critical_joint_score hp hv sample)
+    (fun n ↦ ((m.measurable_estimate n).fst.sub_const _).const_mul _)
+    (fun n ↦ (((hpow.comp (m.measurable_estimate n).snd).sub_const _).const_mul _)) ?_ hb
+  simpa [a,centeredUnitContrast] using ha
 
 end Asymptotics.RateupSgedJoint
 end

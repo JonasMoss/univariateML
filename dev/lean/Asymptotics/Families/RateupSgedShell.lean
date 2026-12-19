@@ -29,59 +29,8 @@ theorem absolute_power_shell {q θ : ℝ} (hq : 1<q)
     (hobs : ∀ x, Continuous (ℓ x)) :
     ∃ B ≥ (0:ℝ), ∀ r>0, ∀ n : ℕ, ∀ a>0,
       P {w | ∃ t : ℝ, |t-θ|≤r ∧
-        a ≤ |centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w|} ≤ ENNReal.ofReal (B*r^q/a^2) := by
-  have hmean := power_mean_continuous (ν:=ν) (by linarith : 0<q) ℓ L hLp hinc
-  obtain ⟨C,hC,hbound⟩ := scalar_power_shell_tail hq sample
-  refine ⟨C.toReal*L,by positivity,?_⟩
-  intro r hr n a ha
-  let f : Metric.closedBall (0:ℝ) 1 → X → ℝ :=
-    fun t x ↦ ℓ x (θ+r*(t:ℝ))-ℓ x θ
-  let M : ℝ≥0 := ⟨L*r^q,by positivity⟩
-  have hf (t : Metric.closedBall (0:ℝ) 1) : Measurable (f t) := (hm _).sub (hm _)
-  have hF (t : Metric.closedBall (0:ℝ) 1) : MemLp (f t) 2 ν := hLp _
-  have hi (s t : Metric.closedBall (0:ℝ) 1) :
-      (∫ x, (f s x-f t x)^2 ∂ν) ≤ (M:ℝ)*dist s t^q := by
-    have he (x : X) : f s x-f t x=ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)) := by dsimp [f]; ring
-    simp_rw [he]
-    have h := hinc (θ+r*(s:ℝ)) (θ+r*(t:ℝ))
-    rw [show θ+r*(s:ℝ)-(θ+r*(t:ℝ))=r*((s:ℝ)-(t:ℝ)) by ring,abs_mul,
-      abs_of_pos hr,mul_rpow hr.le (abs_nonneg _)] at h
-    change _ ≤ (L:ℝ)*r^q*dist (s:ℝ) (t:ℝ)^q
-    rw [Real.dist_eq]
-    simpa [mul_assoc] using h
-  have hcont (n : ℕ) (w : Ω) : Continuous (fun t ↦ empiricalProcess sample f n t w) := by
-    unfold empiricalProcess normalizedScore
-    simp only [smul_eq_mul]
-    apply Continuous.mul continuous_const
-    apply continuous_finsetSum
-    intro i _
-    let g : Metric.closedBall (0:ℝ) 1 → ℝ := fun t ↦ θ+r*(t:ℝ)
-    have hg : Continuous g := continuous_const.add (continuous_subtype_val.const_mul r)
-    exact (((hobs (sample.obs i w)).comp hg).sub continuous_const).sub (hmean.comp hg)
-  have hz (x : X) : f ⟨0,Metric.mem_closedBall_self zero_le_one⟩ x=0 := by simp [f]
-  have ht := hbound f M hf hF hi hcont hz n a ha
-  refine (measure_mono ?_).trans (ht.trans ?_)
-  · intro w hw
-    obtain ⟨t,htr,hwt⟩ := hw
-    let u : Metric.closedBall (0:ℝ) 1 := ⟨(t-θ)/r,by
-      rw [Metric.mem_closedBall,Real.dist_eq,sub_zero,abs_div,abs_of_pos hr]
-      exact (div_le_one hr).mpr htr⟩
-    have hu : θ+r*(u:ℝ)=t := by dsimp [u]; field_simp; ring
-    intro hbad
-    have hh := hbad u
-    have he : empiricalProcess sample f n u w = centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w := by
-      rw [← centeredSum_empirical]
-      simp [f,hu]
-    rw [he] at hh
-    exact (not_lt_of_ge hwt) hh
-  · have hM : (M:ℝ≥0∞)=ENNReal.ofReal (((L:ℝ)*r^q)) := by
-      rw [← ENNReal.ofReal_coe_nnreal]
-      rfl
-    rw [hM,← ENNReal.ofReal_toReal hC.ne,← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-      ← ENNReal.ofReal_pow ha.le,← ENNReal.ofReal_div_of_pos (sq_pos_of_pos ha)]
-    apply ENNReal.ofReal_le_ofReal
-    rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
-    ring_nf; rfl
+        a ≤ |centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w|} ≤ ENNReal.ofReal (B*r^q/a^2) :=
+  power_window_shell hq sample ℓ L hm hLp hinc hobs
 
 theorem absolute_critical_shell {θ : ℝ}
     (sample : IIDSample P ν) (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
@@ -92,110 +41,14 @@ theorem absolute_critical_shell {θ : ℝ}
     (hmean : Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν)) :
     ∃ B ≥ (0:ℝ), ∀ r>0, r≤1/2 → ∀ n : ℕ, ∀ a>0,
       P {w | ∃ t : ℝ, |t-θ|≤r ∧
-        a ≤ |centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w|} ≤ ENNReal.ofReal (B*Cusp.criticalGauge r/a^2) := by
-  obtain ⟨C,hC,hbound⟩ := scalar_power_shell_tail (q:=3/2) (by norm_num) sample
-  refine ⟨C.toReal*(4*L),by positivity,?_⟩
-  intro r hr hr1 n a ha
-  let f : Metric.closedBall (0:ℝ) 1 → X → ℝ :=
-    fun t x ↦ ℓ x (θ+r*(t:ℝ))-ℓ x θ
-  let M : ℝ≥0 := ⟨4*L*Cusp.criticalGauge r,mul_nonneg (by positivity) (Cusp.criticalGauge_pos hr (by linarith)).le⟩
-  have hf (t : Metric.closedBall (0:ℝ) 1) : Measurable (f t) := (hm _).sub (hm _)
-  have hF (t : Metric.closedBall (0:ℝ) 1) : MemLp (f t) 2 ν := hLp _
-  have hi (s t : Metric.closedBall (0:ℝ) 1) :
-      (∫ x, (f s x-f t x)^2 ∂ν) ≤ (M:ℝ)*dist s t^(3/2:ℝ) := by
-    by_cases hst : s=t
-    · simp [hst]
-    have he (x : X) : f s x-f t x=ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)) := by dsimp [f]; ring
-    simp_rw [he]
-    have hs : |(s:ℝ)|≤1 := by
-      have hh : dist (s:ℝ) 0≤1 := s.property
-      simpa [Real.dist_eq] using hh
-    have ht : |(t:ℝ)|≤1 := by
-      have hh : dist (t:ℝ) 0≤1 := t.property
-      simpa [Real.dist_eq] using hh
-    have hd : |(s:ℝ)-(t:ℝ)|≤2 := (abs_sub _ _).trans (by linarith)
-    have hD : |θ+r*(s:ℝ)-(θ+r*(t:ℝ))|=r*|(s:ℝ)-(t:ℝ)| := by
-      rw [show θ+r*(s:ℝ)-(θ+r*(t:ℝ))=r*((s:ℝ)-(t:ℝ)) by ring,abs_mul,abs_of_pos hr]
-    have hdist : 0 < |(s:ℝ)-(t:ℝ)| := abs_pos.mpr (sub_ne_zero.mpr (Subtype.coe_ne_coe.mpr hst))
-    have h := hinc (θ+r*(s:ℝ)) (θ+r*(t:ℝ)) (by rw [hD]; nlinarith [mul_le_mul_of_nonneg_left hd hr.le])
-    rw [hD] at h
-    refine h.trans ?_
-    have hb := Cusp.criticalGauge_shell_bound hr (by linarith) hdist hd
-    have hh := mul_le_mul_of_nonneg_left hb L.coe_nonneg
-    change _ ≤ 4*(L:ℝ)*Cusp.criticalGauge r*dist (s:ℝ) (t:ℝ)^(3/2:ℝ)
-    rw [Real.dist_eq]
-    simpa [mul_assoc,mul_comm,mul_left_comm] using hh
-  have hcont (n : ℕ) (w : Ω) : Continuous (fun t ↦ empiricalProcess sample f n t w) := by
-    unfold empiricalProcess normalizedScore
-    simp only [smul_eq_mul]
-    apply Continuous.mul continuous_const
-    apply continuous_finsetSum
-    intro i _
-    let g : Metric.closedBall (0:ℝ) 1 → ℝ := fun t ↦ θ+r*(t:ℝ)
-    have hg : Continuous g := continuous_const.add (continuous_subtype_val.const_mul r)
-    exact (((hobs (sample.obs i w)).comp hg).sub continuous_const).sub (hmean.comp hg)
-  have hz (x : X) : f ⟨0,Metric.mem_closedBall_self zero_le_one⟩ x=0 := by simp [f]
-  have ht := hbound f M hf hF hi hcont hz n a ha
-  refine (measure_mono ?_).trans (ht.trans ?_)
-  · intro w hw
-    obtain ⟨t,htr,hwt⟩ := hw
-    let u : Metric.closedBall (0:ℝ) 1 := ⟨(t-θ)/r,by
-      rw [Metric.mem_closedBall,Real.dist_eq,sub_zero,abs_div,abs_of_pos hr]
-      exact (div_le_one hr).mpr htr⟩
-    have hu : θ+r*(u:ℝ)=t := by dsimp [u]; field_simp; ring
-    intro hbad
-    have hh := hbad u
-    have he : empiricalProcess sample f n u w = centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w := by
-      rw [← centeredSum_empirical]
-      simp [f,hu]
-    rw [he] at hh
-    exact (not_lt_of_ge hwt) hh
-  · have hM : (M:ℝ≥0∞)=ENNReal.ofReal (4*(L:ℝ)*Cusp.criticalGauge r) := by
-      rw [← ENNReal.ofReal_coe_nnreal]
-      rfl
-    rw [hM,← ENNReal.ofReal_toReal hC.ne,← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-      ← ENNReal.ofReal_pow ha.le,← ENNReal.ofReal_div_of_pos (sq_pos_of_pos ha)]
-    apply ENNReal.ofReal_le_ofReal
-    rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
-    ring_nf; rfl
+        a ≤ |centeredSum sample (fun x ↦ ℓ x t-ℓ x θ) n w|} ≤ ENNReal.ofReal (B*Cusp.criticalGauge r/a^2) :=
+  critical_window_shell sample ℓ L hm hLp hinc hobs hmean
 
 theorem critical_mean_continuous {θ : ℝ} (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
     (hLp : ∀ t, MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν)
     (hinc : ∀ s t, |s-t|≤1 → (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*Cusp.criticalGauge |s-t|) :
-    Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν) := by
-  let F := fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν
-  have hbound (s t : ℝ) (hst : |s-t|≤1) : |F s-F t| ≤ sqrt ((L:ℝ)*Cusp.criticalGauge |s-t|) := by
-    let u := fun x ↦ ℓ x s-ℓ x t
-    have he : u = (fun x ↦ ℓ x s-ℓ x θ) - (fun x ↦ ℓ x t-ℓ x θ) := by
-      ext x; simp only [u,Pi.sub_apply]; ring
-    have hu : MemLp u 2 ν := he.symm ▸ (hLp s).sub (hLp t)
-    have hj : (∫ x,u x ∂ν)^2 ≤ ∫ x,u x^2 ∂ν :=
-      (show ConvexOn ℝ Set.univ (fun x : ℝ ↦ x ^ 2) from
-        (show Even (2 : ℕ) by decide).convexOn_pow).map_integral_le
-        (continuous_pow 2).continuousOn isClosed_univ (by simp)
-        (hu.integrable (by norm_num)) (hu.integrable_sq)
-    have h := hj.trans (hinc s t hst)
-    have hF : F s-F t=∫ x,u x ∂ν := by
-      rw [he]
-      unfold F
-      exact (integral_sub ((hLp s).integrable (by norm_num)) ((hLp t).integrable (by norm_num))).symm
-    rw [hF]
-    have hs := sqrt_le_sqrt h
-    rwa [sqrt_sq_eq_abs] at hs
-  apply continuous_iff_continuousAt.mpr
-  intro t
-  apply Metric.continuousAt_iff.mpr
-  intro ε hε
-  have ht : Tendsto (fun s : ℝ ↦ sqrt ((L:ℝ)*Cusp.criticalGauge |s-t|)) (𝓝 t) (𝓝 0) := by
-    have hc : Continuous (fun s : ℝ ↦ sqrt ((L:ℝ)*Cusp.criticalGauge |s-t|)) :=
-      continuous_sqrt.comp ((Cusp.criticalGauge_continuous.comp
-        (continuous_id.sub continuous_const).abs).const_mul _)
-    simpa [Cusp.criticalGauge_zero] using (hc.continuousAt (x:=t)).tendsto
-  obtain ⟨δ,hδ,hδb⟩ := Metric.mem_nhds_iff.mp (ht.eventually (Iio_mem_nhds hε))
-  refine ⟨min δ 1,lt_min hδ zero_lt_one,fun s hs ↦ ?_⟩
-  rw [Real.dist_eq]
-  exact (hbound s t (by rw [← Real.dist_eq]; exact (hs.trans_le (min_le_right δ 1)).le)).trans_lt (hδb (hs.trans_le (min_le_left _ _)))
-
+    Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν) :=
+  mean_continuous_of_modulus _ Cusp.criticalGauge_continuous Cusp.criticalGauge_zero ℓ L hLp hinc
 
 theorem fixed_cusp_centered_eq {p : Parameter} (hp : p∈SgedSubunit.domain) (hv : p.1≤1)
     (sample : IIDSample P (law p)) (h : EuclideanSpace ℝ (Fin 3)) (n : ℕ) (w : Ω) :

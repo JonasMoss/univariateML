@@ -218,31 +218,29 @@ noncomputable def localScore {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} 
     (sample : IIDSample P (distanceLaw p)) (n : ℕ) (v : ℝ) (w : Ω) :=
   (∑ i ∈ Finset.range n,outwardScore p (sample.obs i w+v/rate p n))/rate p n
 
-theorem actualScore_error {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
-    (hreg : 0<exponent p+edgePower p-2) (sample : IIDSample P (distanceLaw p)) (v ε : ℝ)
-    (hε : 0<ε) :
+/-- The local score error is small once the centered residual sum, the
+shifted residual increment and the residual mean identity are supplied. -/
+theorem actualScore_error_of {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (sample : IIDSample P (distanceLaw p))
+    (v ε : ℝ) (hε : 0<ε)
+    (hR : TendstoInMeasure P (fun n w ↦ (∑ i ∈ Finset.range n,(distanceResidual p (sample.obs i w)-
+      ∫ x,distanceResidual p x ∂distanceLaw p))/rate p n) atTop (fun _ ↦ 0))
+    (hD : Tendsto (fun n : ℕ ↦ P.real {w | Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∧
+      ε/2≤|(∑ i ∈ Finset.range n,
+        (distanceResidual p (sample.obs i w+v/rate p n)-distanceResidual p (sample.obs i w)))/rate p n|})
+      atTop (𝓝 0))
+    (hmean : ∫ d,distanceResidual p d ∂distanceLaw p=(exponent p-1)*(∫ d,d⁻¹ ∂distanceLaw p)) :
     Tendsto (fun n : ℕ ↦ P.real {w | Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∧
       ε≤|localScore sample n v w-Edge.score (distanceLaw p) (exponent p) (rate p n) n
         (fun i ↦ sample.obs i w) v|}) atTop (𝓝 0) := by
-  let : IsProbabilityMeasure (distanceLaw p) := ParetoClanMoving.law_probability 0 (s:=p 3)
-    hp.1 hp.2.1 hp.2.2.1
   let a := exponent p
   let r := rate p
   have he := edge_law hp
-  have hreg' : 0<p 0*p 1+2*p 0-2 := by
-    change 0<p 0*p 1+edgePower p-2 at hreg
-    linarith [(edgePower_pos hp).2.2,hp.1]
   let R (n : ℕ) (w : Ω) := (∑ i ∈ Finset.range n,(distanceResidual p (sample.obs i w)-
       ∫ x,distanceResidual p x ∂distanceLaw p))/r n
   let D (n : ℕ) (w : Ω) := (∑ i ∈ Finset.range n,
       (distanceResidual p (sample.obs i w+v/r n)-distanceResidual p (sample.obs i w)))/r n
-  have hR : TendstoInMeasure P R atTop (fun _ ↦ 0) :=
-    SupportEdge.centered_l2_negligible sample ((residual_continuous p).measurable.comp measurable_log)
-      (distanceResidual_memLp hp hreg') (NSBetaEdge.rate_negligible he ha2)
-  have hD := shifted_residual_probability hp ha2 hreg sample v (ε/2) (by positivity)
-  have hmean : ∫ d,distanceResidual p d ∂distanceLaw p =
-      (a-1)*(∫ d,d⁻¹ ∂distanceLaw p) := residual_mean hp ha hreg'
+  replace hmean : ∫ d,distanceResidual p d ∂distanceLaw p=(a-1)*(∫ d,d⁻¹ ∂distanceLaw p) := hmean
   have hE := tendstoInMeasure_iff_measureReal_norm.mp hR (ε/2) (by positivity)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (by simpa only [add_zero] using hE.add hD)
@@ -289,9 +287,33 @@ theorem actualScore_error {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       linarith [abs_add_le (R n w) (D n w)]
     exact (measureReal_mono hsub).trans (measureReal_union_le E F)
 
-theorem crossing_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+theorem actualScore_error {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
-    (hreg : 0<exponent p+edgePower p-2) (sample : IIDSample P (distanceLaw p)) (v : ℝ) :
+    (hreg : 0<exponent p+edgePower p-2) (sample : IIDSample P (distanceLaw p)) (v ε : ℝ)
+    (hε : 0<ε) :
+    Tendsto (fun n : ℕ ↦ P.real {w | Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∧
+      ε≤|localScore sample n v w-Edge.score (distanceLaw p) (exponent p) (rate p n) n
+        (fun i ↦ sample.obs i w) v|}) atTop (𝓝 0) := by
+  let : IsProbabilityMeasure (distanceLaw p) := ParetoClanMoving.law_probability 0 (s:=p 3)
+    hp.1 hp.2.1 hp.2.2.1
+  have hreg' : 0<p 0*p 1+2*p 0-2 := by
+    change 0<p 0*p 1+edgePower p-2 at hreg
+    linarith [(edgePower_pos hp).2.2,hp.1]
+  exact actualScore_error_of hp sample v ε hε
+    (SupportEdge.centered_l2_negligible sample ((residual_continuous p).measurable.comp measurable_log)
+      (distanceResidual_memLp hp hreg') (NSBetaEdge.rate_negligible (edge_law hp) ha2))
+    (shifted_residual_probability hp ha2 hreg sample v (ε/2) (by positivity)) (residual_mean hp ha hreg')
+
+/-- The crossing probability of the local score converges to the
+Poisson crossing probability once the score error is small at every
+positive tolerance. -/
+theorem crossing_limit_of {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (sample : IIDSample P (distanceLaw p)) (v : ℝ)
+    (herr : ∀ ε>0,Tendsto (fun n : ℕ ↦ P.real {w | Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∧
+      ε≤|localScore sample n v w-Edge.score (distanceLaw p) (exponent p) (rate p n) n
+        (fun i ↦ sample.obs i w) v|}) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦ P.real {w | ¬ Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∨
       0<localScore sample n v w}) atTop
       (𝓝 ((Endpoint.poissonLaw (exponent p)).real (Endpoint.poissonThresholdCrossing (exponent p) v 0))) := by
@@ -329,7 +351,7 @@ theorem crossing_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hu : Q.real (Endpoint.poissonThresholdCrossing a v (-ε))<L+δ := hk₂
   have hL := Edge.fractional_crossing (edge_law hp) (edge_density hp) ha ha2 sample v ε
   have hU := Edge.fractional_crossing (edge_law hp) (edge_density hp) ha ha2 sample v (-ε)
-  have hB := actualScore_error hp ha ha2 hreg sample v ε hε
+  have hB := herr ε hε
   filter_upwards [
     hL.eventually (Ioi_mem_nhds (show L-2*δ<Q.real (Endpoint.poissonThresholdCrossing a v ε) by linarith)),
     hU.eventually (Iio_mem_nhds (show Q.real (Endpoint.poissonThresholdCrossing a v (-ε))<L+2*δ by linarith)),
@@ -361,5 +383,14 @@ theorem crossing_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have h2 := (measureReal_mono (μ:=P) hsub₂).trans (measureReal_union_le _ _)
   rw [Real.dist_eq,abs_lt]
   constructor <;> dsimp [δ] at * <;> linarith
+
+
+theorem crossing_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p : V} (hp : p∈GB2.domain) (ha : 1<exponent p) (ha2 : exponent p<2)
+    (hreg : 0<exponent p+edgePower p-2) (sample : IIDSample P (distanceLaw p)) (v : ℝ) :
+    Tendsto (fun n : ℕ ↦ P.real {w | ¬ Edge.feasible (rate p n) n (fun i ↦ sample.obs i w) v ∨
+      0<localScore sample n v w}) atTop
+      (𝓝 ((Endpoint.poissonLaw (exponent p)).real (Endpoint.poissonThresholdCrossing (exponent p) v 0))) :=
+  crossing_limit_of hp ha ha2 sample v fun ε hε ↦ actualScore_error hp ha ha2 hreg sample v ε hε
 
 end Asymptotics.ParetoClanFractionalScore
