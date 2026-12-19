@@ -134,45 +134,6 @@ theorem mle_limit_of_waldLocal {sample : IIDSample P ν} {p : InteriorPoint E}
     simpa [point, chart, T] using hCLT')
   exact ⟨hc, hK, h.2⟩
 
-/-- Wald-local data plus confinement and separation of all-free
-competitive parameters imply consistency and efficiency on the slice. -/
-theorem mle_limit_waldLocal_confined {sample : IIDSample P ν} {p : InteriorPoint E}
-    {L : X → E → ℝ} {score : X → E} {J : Matrix (Fin d) (Fin d) ℝ}
-    (hJ : J.PosDef) {I : E ≃L[ℝ] E} (hI : (I : E →L[ℝ] E) = op J)
-    (H : WaldLocalLikelihood (Q := multivariateGaussian 0 J⁻¹)
-      sample p L score I id)
-    {K : Set E}
-    (hconf : ∃ δ > 0, Excludes P (meanGap sample L p.truth) (p.domain \ K) δ)
-    (hsep : ∀ ε > (0 : ℝ), ∃ δ > 0, Excludes P (meanGap sample L p.truth)
-      (K ∩ {z | ε ≤ dist z p.truth}) δ)
-    (A : F →L[ℝ] E) (ha : Isometry A) (t : F) (m : EstimatorSequence Ω F)
-    (hm : MaximizesInProbability sample (fun x z ↦ L x (chart A p.truth t z))
-      (point A p t).domain m) :
-    Consistent P m.estimate t ∧ Efficient P m.estimate t (information A J) := by
-  apply mle_limit_of_waldLocal hJ hI H A ha t m ?_ hm
-  apply consistent_of_excludes sample (chart_isometry A ha p.truth t)
-    (by simpa [chart] using p.truth_mem) (K := K) ?_ ?_ m hm
-  · simpa [chart] using hconf
-  · simpa [chart] using hsep
-
-/-- Wald-local data with a Wald compactification. -/
-theorem mle_limit_waldLocal_wald {sample : IIDSample P ν} {p : InteriorPoint E}
-    {L : X → E → ℝ} {score : X → E} {J : Matrix (Fin d) (Fin d) ℝ}
-    (hJ : J.PosDef) {I : E ≃L[ℝ] E} (hI : (I : E →L[ℝ] E) = op J)
-    (H : WaldLocalLikelihood (Q := multivariateGaussian 0 J⁻¹)
-      sample p L score I id)
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] {embed : E → K}
-    (he : IsEmbedding embed) (hw : WaldCondition ν embed p.truth L)
-    (A : F →L[ℝ] E) (ha : Isometry A) (t : F) (m : EstimatorSequence Ω F)
-    (hm : MaximizesInProbability sample (fun x z ↦ L x (chart A p.truth t z))
-      (point A p t).domain m) :
-    Consistent P m.estimate t ∧ Efficient P m.estimate t (information A J) := by
-  apply mle_limit_of_waldLocal hJ hI H A ha t m ?_ hm
-  have hw' : WaldCondition ν (embed ∘ chart A p.truth t) t
-      (fun x z ↦ L x (chart A p.truth t z)) := wald_restrict _ (by simpa [chart] using hw)
-  exact hw'.consistent_of_isMaxOn (he.comp (chart_isometry A ha p.truth t).isEmbedding)
-    sample m (point A p t).truth_mem hm.tendsto_failure_isMaxOn
-
 /-- Coordinate-slice restriction of the all-free Wald-local theorem, with
 confinement and compact separation. The output information is exactly
 the principal free-coordinate submatrix. -/
@@ -191,8 +152,10 @@ theorem coordinate_mle_limit_waldLocal_confined {sample : IIDSample P ν} {p : I
       (point (includeCoordinates e) p (freeTruth e p.truth)).domain m) :
     Consistent P m.estimate (freeTruth e p.truth) ∧
       Efficient P m.estimate (freeTruth e p.truth) (J.submatrix e e) := by
-  have h := mle_limit_waldLocal_confined hJ hI H hconf hsep (includeCoordinates e)
-    (includeCoordinates_isometry e) (freeTruth e p.truth) m hm
+  have ha := includeCoordinates_isometry e
+  have h := mle_limit_of_waldLocal hJ hI H _ ha _ m (consistent_of_excludes sample
+    (chart_isometry _ ha p.truth _) (by simpa [chart] using p.truth_mem) (K := K)
+    (by simpa [chart] using hconf) (by simpa [chart] using hsep) m hm) hm
   rwa [includeCoordinates_information] at h
 
 /-- Coordinate-slice restriction with a compact Wald chart instead of
@@ -210,8 +173,13 @@ theorem coordinate_mle_limit_waldLocal_wald {sample : IIDSample P ν} {p : Inter
       (point (includeCoordinates e) p (freeTruth e p.truth)).domain m) :
     Consistent P m.estimate (freeTruth e p.truth) ∧
       Efficient P m.estimate (freeTruth e p.truth) (J.submatrix e e) := by
-  have h := mle_limit_waldLocal_wald hJ hI H he hw (includeCoordinates e)
-    (includeCoordinates_isometry e) (freeTruth e p.truth) m hm
+  have ha := includeCoordinates_isometry e
+  have hw' : WaldCondition ν (embed ∘ chart (includeCoordinates e) p.truth (freeTruth e p.truth))
+      (freeTruth e p.truth) (fun x z ↦ L x (chart _ p.truth (freeTruth e p.truth) z)) :=
+    wald_restrict _ (by simpa [chart] using hw)
+  have h := mle_limit_of_waldLocal hJ hI H _ ha _ m (hw'.consistent_of_isMaxOn
+    (he.comp (chart_isometry _ ha p.truth _).isEmbedding) sample m (point _ p _).truth_mem
+    hm.tendsto_failure_isMaxOn) hm
   rwa [includeCoordinates_information] at h
 
 end Asymptotics.Held
