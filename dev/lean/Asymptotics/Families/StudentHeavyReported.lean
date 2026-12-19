@@ -33,62 +33,6 @@ open Asymptotics.Face.StudentT (logDensity domain)
 
 local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 3)
 
-private theorem transfer_reported {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {R D : Set V} {chart report : V → V}
-    (hmC : Measurable chart) (hmR : Measurable report)
-    (hmap : MapsTo chart R D) (hsurj : SurjOn chart R D)
-    (hinv : ∀ p ∈ R, report (chart p) = p)
-    (hreg : heavyDomain ⊆ D) (hD : D ⊆ domain)
-    {p : V} (hp : p ∈ R) (hpreg : chart p ∈ heavyDomain)
-    {A : Matrix (Fin 3) (Fin 3) ℝ}
-    (hder : HasFDerivAt report (op A) (chart p)) (hA : IsUnit A)
-    (sample : IIDSample P (law (chart p))) (m : EstimatorSequence Ω V)
-    (hmax : MaximizesInProbability sample (fun x q ↦ logDensity x (chart q)) R m) :
-    Consistent P m.estimate p ∧
-      Efficient P m.estimate p (Reparam.targetInformation A (information (chart p))) := by
-  let u : EstimatorSequence Ω V :=
-    ⟨fun n ↦ chart ∘ m.estimate n, fun n ↦ hmC.comp (m.measurable_estimate n)⟩
-  have hu : MaximizesInProbability sample logDensity D u := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hh
-    apply hw
-    refine ⟨hmap hh.1,?_⟩
-    intro q hq
-    obtain ⟨z,hz,rfl⟩ := hsurj hq
-    exact hh.2 hz
-  have hlim := mle_limit_chart hpreg hreg hD sample u hu
-  have hmaplim := Reparam.efficient_map (m := u) hder hmR hA hlim.2
-  rw [hinv p hp] at hmaplim
-  have hbad : Tendsto (fun n ↦ P {w | m.estimate n w ∉ R}) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-      (Eventually.of_forall fun _ ↦ bot_le)
-    exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hh ↦ hw hh.1)
-  have hdiff : TendstoInMeasure P
-      (fun n w ↦ rootNError m.estimate p n w -
-        rootNError (fun n ↦ report ∘ u.estimate n) p n w) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbad
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hh
-    have he : report (u.estimate n w) = m.estimate n w := hinv _ hh
-    change ε ≤ ‖rootNError m.estimate p n w -
-      rootNError (fun n ↦ report ∘ u.estimate n) p n w-0‖ at hw
-    simp only [rootNError,Function.comp_apply,he,sub_self,norm_zero] at hw
-    exact not_le_of_gt hε hw
-  have hdist := tendstoInDistribution_of_tendstoInMeasure_sub _ _ hmaplim.2 hdiff
-    (fun n ↦ by
-      change AEMeasurable (fun w ↦ Real.sqrt (n:ℝ) • (m.estimate n w-p)) P
-      exact ((measurable_const (a := Real.sqrt (n:ℝ))).smul ((m.measurable_estimate n).sub measurable_const)).aemeasurable)
-  exact ⟨consistent_of_rootN_limit hdist,⟨hmaplim.1,hdist⟩⟩
-
 theorem lst_mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {p : V} (hp : p ∈ lstDomain) (hdf : 1 < p 2)
     (sample : IIDSample P (lstLaw p)) (m : EstimatorSequence Ω V)
@@ -102,9 +46,11 @@ theorem lst_mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     exact inv_lt_one_of_one_lt₀ hdf
   apply transfer_reported (chart := lstChart) (report := lstReport) (R := lstDomain)
     (D := lstChartDomain) lstChart_measurable lstReport_measurable
-    (fun _ h ↦ lstChart_mem h) _ (fun _ h ↦ lstReport_chart h)
-    (fun q h ↦ ⟨h.1,by linarith [h.2]⟩) (fun q h ↦ ⟨h.1.le,h.2⟩) hp hpreg
-    (lstReport_hasFDerivAt hpreg.1) (lstJacobian_isUnit hpreg.1) sample m hmax
+    (fun _ h ↦ lstChart_mem h) _ (fun _ h ↦ lstReport_chart h) hp
+    (lstReport_hasFDerivAt hpreg.1) (lstJacobian_isUnit hpreg.1) sample m
+    (mle_limit_chart (D := lstChartDomain) hpreg (fun q h ↦ ⟨h.1,by linarith [h.2]⟩)
+      (fun q h ↦ ⟨h.1.le,h.2⟩) sample)
+    hmax
   intro q hq
   exact ⟨lstReport q,lstReport_mem hq,lstChart_report q⟩
 

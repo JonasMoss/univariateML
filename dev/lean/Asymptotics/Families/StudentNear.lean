@@ -66,49 +66,23 @@ private theorem transfer_near_reported {Ω : Type*} [MeasurableSpace Ω] {P : Me
     (hmax : NearMaximizes sample (fun x q ↦ logDensity x (chart q)) R m) :
     Consistent P m.estimate p ∧
       Efficient P m.estimate p (Reparam.targetInformation A (information (chart p))) := by
-  let u : EstimatorSequence Ω V :=
-    ⟨fun n ↦ chart ∘ m.estimate n, fun n ↦ hmC.comp (m.measurable_estimate n)⟩
-  have hu : NearMaximizes sample logDensity D u := by
-    intro ε hε
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hmax ε hε)
+  refine reported_of_chart hmC hmR hinv hp hder hA m
+    (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hmax 1 one_pos)
       (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hh
-    apply hw
-    refine ⟨hmap hh.1,?_⟩
-    intro q hq
-    obtain ⟨z,hz,rfl⟩ := hsurj hq
-    exact hh.2 z hz
-  have hlim := hlimChart u hu
-  have hmaplim := Reparam.efficient_map (m := u) hder hmR hA hlim.2
-  rw [hinv p hp] at hmaplim
-  have hbad : Tendsto (fun n ↦ P {w | m.estimate n w ∉ R}) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hmax 1 one_pos)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hh ↦ hw hh.1)
-  have hdiff : TendstoInMeasure P
-      (fun n w ↦ rootNError m.estimate p n w -
-        rootNError (fun n ↦ report ∘ u.estimate n) p n w) atTop (fun _ ↦ 0) := by
-    rw [tendstoInMeasure_iff_norm]
-    intro ε hε
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbad
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hh
-    have he : report (u.estimate n w) = m.estimate n w := hinv _ hh
-    change ε ≤ ‖rootNError m.estimate p n w -
-      rootNError (fun n ↦ report ∘ u.estimate n) p n w-0‖ at hw
-    simp only [rootNError,Function.comp_apply,he,sub_self,norm_zero] at hw
-    exact not_le_of_gt hε hw
-  have hdist := tendstoInDistribution_of_tendstoInMeasure_sub _ _ hmaplim.2 hdiff
-    (fun n ↦ by
-      change AEMeasurable (fun w ↦ Real.sqrt (n:ℝ) • (m.estimate n w-p)) P
-      exact ((measurable_const (a := Real.sqrt (n:ℝ))).smul ((m.measurable_estimate n).sub measurable_const)).aemeasurable)
-  exact ⟨consistent_of_rootN_limit hdist,⟨hmaplim.1,hdist⟩⟩
+      (Eventually.of_forall fun _ ↦ measure_mono fun _ hw hh ↦ hw hh.1)) (hlimChart
+      ⟨fun n ↦ chart ∘ m.estimate n, fun n ↦ hmC.comp (m.measurable_estimate n)⟩ ?_).2
+  intro ε hε
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hmax ε hε)
+    (Eventually.of_forall fun _ ↦ bot_le)
+  apply Eventually.of_forall
+  intro n
+  apply measure_mono
+  intro w hw hh
+  apply hw
+  refine ⟨hmap hh.1,?_⟩
+  intro q hq
+  obtain ⟨z,hz,rfl⟩ := hsurj hq
+  exact hh.2 z hz
 
 /-- Full all-free std MLE theorem at every interior truth in reported
 mean, SD, df order. The normal and df-two faces were excluded in the

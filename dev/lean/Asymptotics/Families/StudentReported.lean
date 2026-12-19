@@ -244,40 +244,22 @@ theorem lstJacobian_isUnit {q : V} (ht : 0 < q 2) : IsUnit (lstJacobian q) := by
   rw [isUnit_iff_ne_zero,lstJacobian,Matrix.det_fin_three]
   simp [exp_pos _,ht.ne']
 
-private theorem transfer_reported {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {R D : Set V} {chart report : V → V}
-    (hmC : Measurable chart) (hmR : Measurable report)
-    (hmap : MapsTo chart R D) (hsurj : SurjOn chart R D)
-    (hinv : ∀ p ∈ R, report (chart p) = p)
-    (hreg : regularDomain ⊆ D) (hD : D ⊆ domain)
-    {p : V} (hp : p ∈ R) (hpreg : chart p ∈ regularDomain)
-    {A : Matrix (Fin 3) (Fin 3) ℝ}
-    (hder : HasFDerivAt report (op A) (chart p)) (hA : IsUnit A)
-    (sample : IIDSample P (law (chart p))) (m : EstimatorSequence Ω V)
-    (hmax : MaximizesInProbability sample (fun x q ↦ logDensity x (chart q)) R m) :
+/-- Delta-method transfer of an efficient chart estimator `chart ∘ m` to the
+reported estimator `m`, once `m` lies in the chart domain `R` with
+probability tending to one. -/
+theorem reported_of_chart {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {R : Set V} {chart report : V → V}
+    (hmC : Measurable chart) (hmR : Measurable report) (hinv : ∀ p ∈ R, report (chart p) = p)
+    {p : V} (hp : p ∈ R) {A : Matrix (Fin 3) (Fin 3) ℝ}
+    (hder : HasFDerivAt report (op A) (chart p)) (hA : IsUnit A) (m : EstimatorSequence Ω V)
+    (hbad : Tendsto (fun n ↦ P {w | m.estimate n w ∉ R}) atTop (𝓝 0))
+    (hlim : Efficient P (fun n ↦ chart ∘ m.estimate n) (chart p) (information (chart p))) :
     Consistent P m.estimate p ∧
       Efficient P m.estimate p (Reparam.targetInformation A (information (chart p))) := by
   let u : EstimatorSequence Ω V :=
     ⟨fun n ↦ chart ∘ m.estimate n, fun n ↦ hmC.comp (m.measurable_estimate n)⟩
-  have hu : MaximizesInProbability sample logDensity D u := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw hh
-    apply hw
-    refine ⟨hmap hh.1,?_⟩
-    intro q hq
-    obtain ⟨z,hz,rfl⟩ := hsurj hq
-    exact hh.2 hz
-  have hlim := mle_limit_chart hpreg hreg hD sample u hu
-  have hmaplim := Reparam.efficient_map (m := u) hder hmR hA hlim.2
+  have hmaplim := Reparam.efficient_map (m := u) hder hmR hA hlim
   rw [hinv p hp] at hmaplim
-  have hbad : Tendsto (fun n ↦ P {w | m.estimate n w ∉ R}) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-      (Eventually.of_forall fun _ ↦ bot_le)
-    exact Eventually.of_forall fun n ↦ measure_mono (fun w hw hh ↦ hw hh.1)
   have hdiff : TendstoInMeasure P
       (fun n w ↦ rootNError m.estimate p n w -
         rootNError (fun n ↦ report ∘ u.estimate n) p n w) atTop (fun _ ↦ 0) := by
@@ -300,6 +282,37 @@ private theorem transfer_reported {Ω : Type*} [MeasurableSpace Ω] {P : Measure
       exact ((measurable_const (a := Real.sqrt (n:ℝ))).smul ((m.measurable_estimate n).sub measurable_const)).aemeasurable)
   exact ⟨consistent_of_rootN_limit hdist,⟨hmaplim.1,hdist⟩⟩
 
+/-- Exact reported fits over `R` from exact chart fits over `D`. -/
+theorem transfer_reported {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {R D : Set V} {chart report : V → V}
+    (hmC : Measurable chart) (hmR : Measurable report)
+    (hmap : MapsTo chart R D) (hsurj : SurjOn chart R D)
+    (hinv : ∀ p ∈ R, report (chart p) = p) {p : V} (hp : p ∈ R)
+    {A : Matrix (Fin 3) (Fin 3) ℝ}
+    (hder : HasFDerivAt report (op A) (chart p)) (hA : IsUnit A)
+    (sample : IIDSample P (law (chart p))) (m : EstimatorSequence Ω V)
+    (hlimChart : ∀ u : EstimatorSequence Ω V, MaximizesInProbability sample logDensity D u →
+      Consistent P u.estimate (chart p) ∧ Efficient P u.estimate (chart p) (information (chart p)))
+    (hmax : MaximizesInProbability sample (fun x q ↦ logDensity x (chart q)) R m) :
+    Consistent P m.estimate p ∧
+      Efficient P m.estimate p (Reparam.targetInformation A (information (chart p))) := by
+  refine reported_of_chart hmC hmR hinv hp hder hA m
+    (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
+      (Eventually.of_forall fun _ ↦ bot_le)
+      (Eventually.of_forall fun _ ↦ measure_mono fun _ hw hh ↦ hw hh.1)) (hlimChart
+      ⟨fun n ↦ chart ∘ m.estimate n, fun n ↦ hmC.comp (m.measurable_estimate n)⟩ ?_).2
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
+    (Eventually.of_forall fun _ ↦ bot_le)
+  apply Eventually.of_forall
+  intro n
+  apply measure_mono
+  intro w hw hh
+  apply hw
+  refine ⟨hmap hh.1,?_⟩
+  intro q hq
+  obtain ⟨z,hz,rfl⟩ := hsurj hq
+  exact hh.2 hz
+
 /-- Full all-free std MLE theorem at every interior truth in reported
 mean, SD, df order. The normal and df-two faces were excluded in the
 common closed chart. -/
@@ -311,9 +324,10 @@ theorem std_mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       (Reparam.targetInformation (stdJacobian (stdChart p)) (information (stdChart p))) := by
   apply transfer_reported (chart := stdChart) (report := stdReport) (R := stdDomain)
     (D := regularDomain) stdChart_measurable stdReport_measurable
-    (fun _ h ↦ stdChart_mem h) _ (fun _ h ↦ stdReport_chart h) Subset.rfl
-    (fun q h ↦ ⟨h.1.le,by linarith [h.2]⟩) hp (stdChart_mem hp)
-    (stdReport_hasFDerivAt (stdChart_mem hp)) (stdJacobian_isUnit (stdChart_mem hp)) sample m hmax
+    (fun _ h ↦ stdChart_mem h) _ (fun _ h ↦ stdReport_chart h) hp
+    (stdReport_hasFDerivAt (stdChart_mem hp)) (stdJacobian_isUnit (stdChart_mem hp)) sample m
+    (mle_limit_chart (stdChart_mem hp) Subset.rfl (fun q h ↦ ⟨h.1.le,by linarith [h.2]⟩) sample)
+    hmax
   intro q hq
   exact ⟨stdReport q,stdReport_mem hq,stdChart_report hq⟩
 
@@ -333,9 +347,11 @@ theorem lst_mle_limit_finite_variance {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     exact (div_lt_iff₀ hv).mpr (by linarith)
   apply transfer_reported (chart := lstChart) (report := lstReport) (R := lstDomain)
     (D := lstChartDomain) lstChart_measurable lstReport_measurable
-    (fun _ h ↦ lstChart_mem h) _ (fun _ h ↦ lstReport_chart h)
-    (fun q h ↦ ⟨h.1,by linarith [h.2]⟩) (fun q h ↦ ⟨h.1.le,h.2⟩) hp hpreg
-    (lstReport_hasFDerivAt hpreg.1) (lstJacobian_isUnit hpreg.1) sample m hmax
+    (fun _ h ↦ lstChart_mem h) _ (fun _ h ↦ lstReport_chart h) hp
+    (lstReport_hasFDerivAt hpreg.1) (lstJacobian_isUnit hpreg.1) sample m
+    (mle_limit_chart (D := lstChartDomain) hpreg (fun q h ↦ ⟨h.1,by linarith [h.2]⟩)
+      (fun q h ↦ ⟨h.1.le,h.2⟩) sample)
+    hmax
   intro q hq
   exact ⟨lstReport q,lstReport_mem hq,lstChart_report q⟩
 
