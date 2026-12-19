@@ -621,9 +621,11 @@ any deterministic nonempty compact set within $o(n^{-1/3})$ of truth.
 The [global bounds and attainment proof](../../lean/Asymptotics/Families/GB2CubicGlobal.lean)
 give both rates for every competitive chart trial. With probability
 tending to one, [a measurable choice attains the closed maximum](../../lean/Asymptotics/Families/GB2CubicSelect.lean)
-and every winning density is finite GB2. Both global laws still need
-the half-line argmax and the joint limit for the fitted regular vector,
-total gain and physical parameters.
+and every winning density is finite GB2. The [half-line argmax](../../lean/Asymptotics/Families/GB2CubicHalfLine.lean)
+is unique and strictly positive almost surely. The [global width law](../../lean/Asymptotics/Families/GB2CubicWidthLaw.lean)
+keeps the gain over the unrestricted sharp fit and the independent
+regular score. Both rows still need the fitted regular vector, total
+gain over truth and physical parameters.
 
 ### GB2 and Feller–Pareto at Pareto or power truth
 

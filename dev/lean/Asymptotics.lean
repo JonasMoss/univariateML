@@ -1834,6 +1834,12 @@ public import Asymptotics.Families.GB2CubicFaces
 public import Asymptotics.Families.GB2CubicSeparation
 public import Asymptotics.Families.GB2CubicGlobal
 public import Asymptotics.Families.GB2CubicSelect
+public import Asymptotics.Families.GB2CubicNested
+public import Asymptotics.Families.GB2CubicCoercive
+public import Asymptotics.Families.GB2CubicHalfLine
+public import Asymptotics.Families.GB2CubicSectionLimit
+public import Asymptotics.Families.GB2CubicSearchBox
+public import Asymptotics.Families.GB2CubicWidthLaw
 public import Asymptotics.Families.RateupJointContrast
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupMarkedArgmax

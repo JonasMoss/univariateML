@@ -363,12 +363,13 @@ On finite selection the estimator maximizes the likelihood on the original
 sample over every positive tuple.
 
 At double Pareto truth the reciprocal power has a cube-root rate.
-Lean gives the [profiled width, likelihood gain and independent regular score](../evaluations/2026-12-13-gb2-edges.md#refitting-the-join-and-both-rates-in-lean)
-on compact rescaled width intervals while refitting the join and tail
-rates locally. The [global attainment and rate theorems](../evaluations/2026-12-13-gb2-edges.md#global-attainment-at-double-pareto-truth-in-lean)
+Lean gives the [global width, gain over the best sharp fit and independent regular score](../evaluations/2026-12-13-gb2-edges.md#global-width-and-gain-in-lean).
+The limiting width is the unique positive maximizer of a Gaussian
+process with cubic drift. The [global attainment and rate theorems](../evaluations/2026-12-13-gb2-edges.md#global-attainment-at-double-pareto-truth-in-lean)
 give a measurable choice. With probability tending to one it maximizes
 over the closure and every winning density is finite GB2, allowing ties.
-The two joint global estimator laws remain written.
+The fitted regular coordinates, total gain and physical parameters
+remain to be formalized for both rows.
 
 ## Normal inverse Gaussian
 
