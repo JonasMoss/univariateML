@@ -7,6 +7,7 @@ public import UnivariateML.Family.GPD
 import all UnivariateML.Family.Base7bGPD
 import all UnivariateML.Family.J3GPD
 import Asymptotics.Wald.Consistency
+import Asymptotics.Confine.Basic
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -1005,33 +1006,6 @@ theorem endpoint_curvature {n : ℕ} (x : Fin n → ℝ) {a α : ℝ}
   · simp [div_eq_mul_inv, Finset.sum_neg_distrib]
     ring
 
-/-- The Schur-complement algebra used for the two-dimensional negative
-Hessian. A strict determinant margin is sufficient in every direction. -/
-theorem schur_positive {A B C : ℝ} (hA : 0 < A) (hdet : B^2 < A*C)
-    {u v : ℝ} (hne : u ≠ 0 ∨ v ≠ 0) :
-    0 < A*u^2 + 2*B*u*v + C*v^2 := by
-  have he : A*(A*u^2+2*B*u*v+C*v^2) =
-      (A*u+B*v)^2+(A*C-B^2)*v^2 := by ring
-  apply (mul_pos_iff_of_pos_left hA).mp
-  rw [he]
-  by_cases hv : v = 0
-  · have hu := hne.resolve_right (fun h ↦ h hv)
-    simp [hv, sq_pos_of_ne_zero (mul_ne_zero hA.ne' hu)]
-  · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos (sub_pos.mpr hdet)
-      (sq_pos_of_ne_zero hv))
-
-/-- Absorption bound: any two errors satisfying these two linear
-inequalities can be controlled by the oracle errors. This is the
-deterministic mixed-rate bootstrap, rather than an assumption of tightness. -/
-theorem absorb_errors {e s A B c d : ℝ} (he : 0 ≤ e) (_hs : 0 ≤ s)
-    (hc : 0 ≤ c) (hd : 0 ≤ d) (hsmall : c*d ≤ 1/2)
-    (h₁ : e ≤ A+c*s) (h₂ : s ≤ B+d*e) :
-    e ≤ 2*(A+c*B) ∧ s ≤ B+2*d*(A+c*B) := by
-  have hh := mul_le_mul_of_nonneg_left h₂ hc
-  have hh' := mul_le_mul_of_nonneg_right hsmall he
-  have hE : e ≤ 2*(A+c*B) := by nlinarith
-  exact ⟨hE, by nlinarith [mul_le_mul_of_nonneg_left hE hd]⟩
-
 /-- The logarithm of the normalized distance has exactly the exponential
 law, so the known-endpoint shape information is the exponential rate
 information. -/
@@ -1718,253 +1692,6 @@ theorem global_sqrt_ratio_sum {n : ℕ} (x : Fin n → ℝ) {α : ℝ} (hα : 1 
     (n:ℝ) ≤ ∑ i, Real.sqrt (density (x i) p.1 p.2/truthDensity α (x i)) :=
   global_sqrt_ratio_sum_one_le x hα.le hx hmax
 
-/-- The cross Hessian is small relative to the singular endpoint Hessian:
-split off the small fraction of observations near the truth edge. -/
-theorem cross_hessian_split {n : ℕ} (x : Fin n → ℝ) {a δ : ℝ}
-    (hδ : 0 < δ) (ha : |a-1| ≤ δ/2) (ha0 : 1/2 ≤ a)
-    (hf : ∀ i, x i < a) :
-    let m := ((Finset.univ : Finset (Fin n)).filter (fun i ↦ 1-x i < δ)).card
-    ((n:ℝ)/a - ∑ i, (a-x i)⁻¹)^2 ≤
-      4*(m:ℝ)*(∑ i, ((a-x i)⁻¹)^2)+(8+16/δ^2)*(n:ℝ)^2 := by
-  classical
-  dsimp only
-  let S := (Finset.univ : Finset (Fin n)).filter (fun i ↦ 1-x i < δ)
-  let T := (Finset.univ : Finset (Fin n)).filter (fun i ↦ ¬1-x i < δ)
-  let y (i : Fin n) := (a-x i)⁻¹
-  let Q := ∑ i, (y i)^2
-  let V := ∑ i, y i
-  let A := ∑ i ∈ S, y i
-  let B := ∑ i ∈ T, y i
-  have hy (i : Fin n) : 0 ≤ y i := inv_nonneg.mpr (sub_nonneg.mpr (hf i).le)
-  have hA : A^2 ≤ (S.card:ℝ)*Q := by
-    dsimp [A]
-    have hh := sq_sum_le_card_mul_sum_sq (s:=S) (f:=y)
-    exact hh.trans (mul_le_mul_of_nonneg_left
-      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun i _ _ ↦ sq_nonneg _))
-      (Nat.cast_nonneg _))
-  have hB0 : 0 ≤ B := Finset.sum_nonneg (fun i _ ↦ hy i)
-  have hB : B ≤ 2*(n:ℝ)/δ := by
-    dsimp [B]
-    calc
-      _ ≤ ∑ i ∈ T, 2/δ := by
-        apply Finset.sum_le_sum
-        intro i hi
-        have hi' : δ ≤ 1-x i := le_of_not_gt (Finset.mem_filter.mp hi).2
-        have hh : δ/2 ≤ a-x i := by linarith [(abs_le.mp ha).1]
-        have hb := (inv_le_inv₀ (sub_pos.mpr (hf i)) (by positivity : 0 < δ/2)).mpr hh
-        simpa [y,div_eq_mul_inv,mul_comm] using hb
-      _ = (T.card:ℝ)*(2/δ) := by simp
-      _ ≤ _ := by
-        have hcard : (T.card:ℝ) ≤ n := by
-          exact_mod_cast (show T.card ≤ n by simpa using Finset.card_le_univ T)
-        have hh := mul_le_mul_of_nonneg_right hcard (by positivity : 0 ≤ 2/δ)
-        convert hh using 1 <;> ring
-  have hV : V = A+B := by
-    dsimp [V,A,B,S,T]
-    exact (Finset.sum_filter_add_sum_filter_not _ (fun i ↦ 1-x i<δ) y).symm
-  have hBsq : B^2 ≤ (2*(n:ℝ)/δ)^2 := pow_le_pow_left₀ hB0 hB 2
-  have hVsq : V^2 ≤ 2*(S.card:ℝ)*Q+8*(n:ℝ)^2/δ^2 := by
-    rw [hV]
-    have h : (A+B)^2 ≤ 2*A^2+2*B^2 := by nlinarith [sq_nonneg (A-B)]
-    calc
-      _ ≤ _ := h
-      _ ≤ 2*((S.card:ℝ)*Q)+2*(2*(n:ℝ)/δ)^2 := by linarith
-      _ = _ := by ring
-  have ha' : 0 < a := by linarith
-  have hna : (n:ℝ)/a ≤ 2*n := (div_le_iff₀ ha').mpr (by
-    nlinarith [mul_le_mul_of_nonneg_left ha0 (Nat.cast_nonneg n : (0:ℝ) ≤ n)])
-  have hnasq := pow_le_pow_left₀ (div_nonneg (Nat.cast_nonneg n) ha'.le) hna 2
-  change ((n:ℝ)/a-V)^2 ≤ 4*(S.card:ℝ)*Q+(8+16/δ^2)*(n:ℝ)^2
-  have h : ((n:ℝ)/a-V)^2 ≤ 2*((n:ℝ)/a)^2+2*V^2 := by
-    nlinarith [sq_nonneg ((n:ℝ)/a+V)]
-  calc
-    _ ≤ _ := h
-    _ ≤ 2*(2*(n:ℝ))^2+2*(2*(S.card:ℝ)*Q+8*(n:ℝ)^2/δ^2) := by linarith
-    _ = _ := by ring
-
-set_option maxHeartbeats 800000 in
-/-- Uniform Hessian bounds on a deterministic small box: the endpoint
-curvature per observation can be arbitrarily large while the scaled
-Schur ratio can be arbitrarily small. -/
-theorem uniform_hessian_schur {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    (s : IIDSample P (powerBetaLaw α)) {H η : ℝ} (hH : 0 < H) (hη : 0 < η) :
-    ∃ δ > 0, ∃ ρ > 0, ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ a β : ℝ,
-      |a-1| ≤ δ → |β-α| ≤ ρ → (∀ i : Fin n, s.obs i ω < a) →
-      let A := (β-1)*(∑ i : Fin n, ((a-s.obs i ω)⁻¹)^2)-β*(n:ℝ)/a^2
-      let B := (n:ℝ)/a-(∑ i : Fin n, (a-s.obs i ω)⁻¹)
-      H*(n:ℝ) ≤ A ∧ B^2 ≤ η*(n:ℝ)*A := by
-  let := powerBetaLaw_probability (show 0 < α by linarith)
-  let k := (α-1)/2
-  let M := α+1
-  have hk : 0 < k := by dsimp [k]; linarith
-  have hM : 0 < M := by dsimp [M]; linarith
-  have hpow : Tendsto (fun d : ℝ ↦ d^α) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun d : ℝ ↦ d^α) (𝓝[>] 0) (𝓝 (0^α)) :=
-      (Real.continuousAt_rpow_const 0 α (Or.inr (by linarith))).tendsto.mono_left
-        nhdsWithin_le_nhds
-    simpa [Real.zero_rpow (show α ≠ 0 by linarith)] using h
-  have hdpos : ∀ᶠ d : ℝ in 𝓝[>] 0, 0 < d := self_mem_nhdsWithin
-  have hdsmall : ∀ᶠ d : ℝ in 𝓝[>] 0, d < 1 := nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num))
-  obtain ⟨d,hd,hds,hdpow⟩ := (hdpos.and (hdsmall.and
-    (hpow.eventually (Iio_mem_nhds (show 0 < η*k/32 from by positivity))))).exists
-  have hdpow' : d^α < η*k/16 := by
-    change d^α < η*k/32 at hdpow
-    have hh : 0 < η*k := mul_pos hη hk
-    linarith
-  let L := max (2*(4*M+H)/k) (2*(4*M+2*(8+16/d^2)/η)/k)
-  have hL : 0 < L := (by positivity : 0 < 2*(4*M+H)/k).trans_le (le_max_left _ _)
-  obtain ⟨δ₀,hδ₀,hδsmall,hcross⟩ := uniform_cross_gap_lln hα hα2 s L
-  let δ := min δ₀ (d/2)
-  let ρ := min k 1
-  have hδ : 0 < δ := lt_min hδ₀ (by positivity)
-  have hρ : 0 < ρ := lt_min hk one_pos
-  refine ⟨δ,hδ,ρ,hρ,?_⟩
-  let S : Set ℝ := {x | 1-x < d}
-  let f : ℝ → ℝ := S.indicator (fun _ ↦ 1)
-  have hmS : MeasurableSet S := measurableSet_lt (by fun_prop : Measurable (fun x:ℝ ↦ 1-x)) measurable_const
-  have hf : Measurable f := measurable_const.indicator hmS
-  have hi : Integrable f (powerBetaLaw α) := (integrable_const _).indicator hmS
-  have hmean : (∫ x, f x ∂powerBetaLaw α) = d^α := by
-    rw [integral_indicator hmS,integral_const,smul_eq_mul,mul_one,measureReal_def,
-      Measure.restrict_apply MeasurableSet.univ,univ_inter]
-    change ((powerBetaLaw α) ((fun x : ℝ ↦ 1-x) ⁻¹' Iio d)).toReal = _
-    rw [← Measure.map_apply (by fun_prop) measurableSet_Iio,reflected_distance_law,
-      ← measureReal_def,distanceLaw_tail (by linarith) hd hds.le]
-  have hsupp : ∀ᵐ ω ∂P, ∀ i, 0 < s.obs i ω ∧ s.obs i ω < 1 := by
-    apply ae_all_iff.mpr
-    intro i
-    apply ((s.law i).ae_iff (p:=fun x : ℝ ↦ 0 < x ∧ x < 1) (by fun_prop)).mpr
-    exact powerBetaLaw_support (by linarith)
-  filter_upwards [hcross,hsupp,s.empiricalMean_tendsto_ae hf hi] with ω hw hx hlln
-  rw [hmean] at hlln
-  filter_upwards [hw,hlln.eventually (Iio_mem_nhds hdpow'),
-    eventually_gt_atTop (0:ℕ)] with n hn hcnt hn0
-  intro a β ha hβ hfa
-  dsimp only
-  let x (i : Fin n) := s.obs i ω
-  let Q := ∑ i, ((a-x i)⁻¹)^2
-  let A := (β-1)*Q-β*(n:ℝ)/a^2
-  let B := (n:ℝ)/a-(∑ i, (a-x i)⁻¹)
-  let m := ((Finset.univ : Finset (Fin n)).filter (fun i ↦ 1-x i<d)).card
-  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn0
-  have ha0 : 1/2 ≤ a := by linarith [(abs_le.mp ha).1,min_le_right δ₀ (d/2)]
-  have ha' : 0 < a := by linarith
-  have hβlo : k ≤ β-1 := by
-    have hh : |β-α| ≤ k := hβ.trans (min_le_left _ _)
-    dsimp [k] at hh ⊢
-    linarith [(abs_le.mp hh).1]
-  have hβhi : β ≤ M := by dsimp [M]; linarith [(abs_le.mp hβ).2,min_le_right k (1:ℝ)]
-  have hβpos : 0 < β := by linarith
-  have hQ0 : 0 ≤ Q := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hQ : L*(n:ℝ) ≤ Q := by
-    have hh := hn a a (ha.trans (min_le_left _ _)) (ha.trans (min_le_left _ _)) hfa hfa
-    apply hh.trans
-    apply Finset.sum_le_sum
-    intro i _
-    rw [pow_two,← mul_inv_rev,← one_div]
-    exact div_le_div_of_nonneg_right (hx i).2.le
-      (mul_nonneg (sub_nonneg.mpr (hfa i).le) (sub_nonneg.mpr (hfa i).le))
-  have hna : β*(n:ℝ)/a^2 ≤ 4*M*n := by
-    apply (div_le_iff₀ (sq_pos_of_ne_zero ha'.ne')).mpr
-    have h1 := mul_le_mul_of_nonneg_right hβhi hnR.le
-    have h2 : (1/2:ℝ)^2 ≤ a^2 := pow_le_pow_left₀ (by norm_num) ha0 2
-    nlinarith [mul_le_mul_of_nonneg_left h2 (show 0 ≤ 4*M*n from by positivity)]
-  have hAlo : k*Q-4*M*n ≤ A := by
-    dsimp [A]
-    linarith [mul_le_mul_of_nonneg_right hβlo hQ0]
-  have hQ' : 2*(4*M+H)/k*(n:ℝ) ≤ Q :=
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) hnR.le).trans hQ
-  have hQ'' : 2*(4*M+2*(8+16/d^2)/η)/k*(n:ℝ) ≤ Q :=
-    (mul_le_mul_of_nonneg_right (le_max_right _ _) hnR.le).trans hQ
-  have hQH : 2*(4*M+H)*(n:ℝ) ≤ k*Q := by
-    calc _ = k*(2*(4*M+H)/k*(n:ℝ)) := by field_simp [hk.ne']
-         _ ≤ _ := mul_le_mul_of_nonneg_left hQ' hk.le
-  have hQF : 2*(4*M+2*(8+16/d^2)/η)*(n:ℝ) ≤ k*Q := by
-    calc _ = k*(2*(4*M+2*(8+16/d^2)/η)/k*(n:ℝ)) := by
-           field_simp [hk.ne',hη.ne',hd.ne']
-         _ ≤ _ := mul_le_mul_of_nonneg_left hQ'' hk.le
-  have hAhalf : k/2*Q ≤ A := by nlinarith
-  have hAH : H*(n:ℝ) ≤ A := by
-    have hh : 0 ≤ 4*M*(n:ℝ)+H*n := by positivity
-    nlinarith
-  have hAfar : 2*(8+16/d^2)/η*(n:ℝ) ≤ A := by
-    have hh : 0 ≤ 4*M*(n:ℝ)+2*(8+16/d^2)/η*n := by positivity
-    linarith
-  have hmc : (m:ℝ) ≤ (η*k/16)*(n:ℝ) := by
-    have he : empiricalMean s f n ω = (n:ℝ)⁻¹*(m:ℝ) := by
-      unfold empiricalMean
-      rw [smul_eq_mul,← Fin.sum_univ_eq_sum_range]
-      congr 1
-      dsimp [m]
-      have hh : (∑ i : Fin n, f (s.obs i ω)) = ∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ 1-x i<d), (1:ℝ) := by
-        rw [Finset.sum_filter]
-        apply Finset.sum_congr rfl
-        intro i _
-        by_cases h : 1-x i<d <;> simp [f,S,x,h]
-      rw [hh]
-      simp
-    change empiricalMean s f n ω < η*k/16 at hcnt
-    rw [he,← div_eq_inv_mul] at hcnt
-    exact (div_lt_iff₀ hnR).mp hcnt |>.le
-  refine ⟨hAH,?_⟩
-  have hsplit := cross_hessian_split x hd (ha.trans (min_le_right _ _)) ha0 hfa
-  change B^2 ≤ 4*(m:ℝ)*Q+(8+16/d^2)*(n:ℝ)^2 at hsplit
-  have hnear : 4*(m:ℝ)*Q ≤ η/2*(n:ℝ)*A := by
-    have h1 := mul_le_mul_of_nonneg_right hmc (show 0 ≤ 4*Q from by positivity)
-    have h2 := mul_le_mul_of_nonneg_left hAhalf (show 0 ≤ η/2*(n:ℝ) from by positivity)
-    nlinarith
-  have hfar : (8+16/d^2)*(n:ℝ)^2 ≤ η/2*(n:ℝ)*A := by
-    calc _ = (η/2*(n:ℝ))*(2*(8+16/d^2)/η*(n:ℝ))  := by field_simp [hη.ne',hd.ne']
-         _ ≤ _ := mul_le_mul_of_nonneg_left hAfar (by positivity)
-  exact hsplit.trans (by linarith)
-
-/-- The negative joint Hessian is uniformly positive definite on a
-fixed small feasible box with probability tending to one (indeed
-almost surely eventually). -/
-theorem uniform_hessian_positive {α : ℝ} (hα : 1 < α) (hα2 : α < 2)
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    (s : IIDSample P (powerBetaLaw α)) :
-    ∃ δ > 0, ∃ ρ > 0, ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ a β : ℝ,
-      |a-1| ≤ δ → |β-α| ≤ ρ → (∀ i : Fin n, s.obs i ω < a) →
-      ∀ u v : ℝ, u ≠ 0 ∨ v ≠ 0 →
-      let A := (β-1)*(∑ i : Fin n, ((a-s.obs i ω)⁻¹)^2)-β*(n:ℝ)/a^2
-      let B := (n:ℝ)/a-(∑ i : Fin n, (a-s.obs i ω)⁻¹)
-      0 < A*u^2+2*B*u*v+((n:ℝ)/β^2)*v^2 := by
-  let M := α+1
-  have hM : 0 < M := by dsimp [M]; linarith
-  let η := 1/(2*M^2)
-  have hη : 0 < η := by dsimp [η]; positivity
-  obtain ⟨δ,hδ,ρ,hρ,h⟩ := uniform_hessian_schur hα hα2 s (H:=1) (η:=η) one_pos hη
-  let ρ' := min ρ (min 1 ((α-1)/2))
-  have hρ' : 0 < ρ' := lt_min hρ (lt_min one_pos (by linarith))
-  refine ⟨δ,hδ,ρ',hρ',?_⟩
-  filter_upwards [h] with ω hw
-  filter_upwards [hw,eventually_gt_atTop (0:ℕ)] with n hn hn0
-  intro a β ha hβ hf u v huv
-  obtain ⟨hA,hB⟩ := hn a β ha (hβ.trans (min_le_left _ _)) hf
-  let A := (β-1)*(∑ i : Fin n, ((a-s.obs i ω)⁻¹)^2)-β*(n:ℝ)/a^2
-  let B := (n:ℝ)/a-(∑ i : Fin n, (a-s.obs i ω)⁻¹)
-  have hA' : 0 < A := (by positivity : 0 < 1*(n:ℝ)).trans_le hA
-  have hβlo : 1 < β := by
-    have hh : |β-α| ≤ (α-1)/2 := hβ.trans ((min_le_right _ _).trans (min_le_right _ _))
-    linarith [(abs_le.mp hh).1]
-  have hβhi : β ≤ M := by
-    have hh : |β-α| ≤ 1 := hβ.trans ((min_le_right _ _).trans (min_le_left _ _))
-    dsimp [M]; linarith [(abs_le.mp hh).2]
-  have hβsq : β^2 ≤ M^2 := pow_le_pow_left₀ (by linarith) hβhi 2
-  have hηsmall : η < (β^2)⁻¹ := by
-    have hb := (inv_le_inv₀ (sq_pos_of_ne_zero hM.ne') (sq_pos_of_ne_zero (by linarith : β≠0))).mpr hβsq
-    apply lt_of_lt_of_le _ hb
-    dsimp [η]
-    rw [← one_div]
-    exact div_lt_div_of_pos_left one_pos (sq_pos_of_ne_zero hM.ne') (by nlinarith [sq_pos_of_ne_zero hM.ne'])
-  have hdet : B^2 < A*((n:ℝ)/β^2) := by
-    apply lt_of_le_of_lt hB
-    have hh := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hηsmall (Nat.cast_pos.mpr hn0)) hA'
-    convert hh using 1 <;> ring
-  exact schur_positive hA' hdet huv
-
 /-- The fixed interior band has strictly positive truth probability. -/
 theorem truth_band_mass {α : ℝ} (hα : 0 < α) :
     (powerBetaLaw α).real (Ioi (1/2:ℝ)) = (1/2:ℝ)^α := by
@@ -2562,22 +2289,6 @@ theorem endpointOracle_root (hα : 1 < α) (s : IIDSample P (powerBetaLaw α))
   rw [he']
   exact fit_root hn hα _ hp
 
-/-- An almost-sure eventual event with null-measurable membership
-has failure probability tending to zero. -/
-theorem failure_tendsto_of_ae_eventually {G : ℕ → Set Ω}
-    (hG : ∀ n, NullMeasurableSet (G n) P)
-    (h : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ G n) :
-    Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) := by
-  have hb := tendsto_measure_compl_of_ae_eventually (P := P)
-    (G := fun n ↦ (toMeasurable P (G n)ᶜ)ᶜ)
-    (fun n ↦ (measurableSet_toMeasurable P (G n)ᶜ).compl) (by
-      have hEq : ∀ᵐ ω ∂P, ∀ n, (ω ∈ toMeasurable P (G n)ᶜ) ↔ ω ∈ (G n)ᶜ :=
-        ae_all_iff.mpr fun n ↦ (hG n).compl.toMeasurable_ae_eq
-      filter_upwards [h,hEq] with ω hh heq
-      filter_upwards [hh] with n hn
-      exact fun hbad ↦ (heq n).mp hbad hn)
-  simpa only [compl_compl,measure_toMeasurable] using hb
-
 /-- Uniform cross-gap lower bound with a measurable good-event witness. -/
 theorem uniform_cross_gap_good (hα : 1 < α) (hα2 : α < 2)
     (s : IIDSample P (powerBetaLaw α)) (B : ℝ) :
@@ -2595,7 +2306,7 @@ theorem uniform_cross_gap_good (hα : 1 < α) (hα2 : α < 2)
     apply ((s.law i).ae_iff (p:=fun x : ℝ ↦ 0 < x ∧ x < 1) (by fun_prop)).mpr
     exact powerBetaLaw_support (by linarith)
   have hG : Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) := by
-    apply failure_tendsto_of_ae_eventually
+    apply nullEvent_failure
     · intro n
       have hq : AEMeasurable (q n) P := Finset.aemeasurable_fun_sum _ fun i _ ↦
         (s.law i).aemeasurable.div
@@ -2935,7 +2646,7 @@ theorem global_consistency_one_le (hα : 1 ≤ α)
     · exact ae_of_all _ fun ω h ↦ (hn h).elim
   let G (n : ℕ) : Set Ω := {ω | m.estimate n ω ∈ Metric.ball (unchart 1 α) ε}
   have hG : Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) := by
-    apply failure_tendsto_of_ae_eventually
+    apply nullEvent_failure
     · intro n
       exact ((m.measurable_estimate n) Metric.isOpen_ball.measurableSet).nullMeasurableSet
     · filter_upwards [hcont,hall,hsupp,hmax] with ω hSω hω hx hmax'

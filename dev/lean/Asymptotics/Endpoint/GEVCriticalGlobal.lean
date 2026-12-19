@@ -74,6 +74,14 @@ theorem critical_oracle_coord_bounds {a : ℝ}
   · simpa [E,criticalOracleError,nuisance,Real.norm_eq_abs,abs_mul,abs_of_nonneg (Real.sqrt_nonneg _)] using h10
   · simpa [E,criticalOracleError,nuisance,Real.norm_eq_abs,abs_mul,abs_of_nonneg (Real.sqrt_nonneg _)] using h11
 
+/-- Mixed-rate oracle equivalence in the logscale chart at the critical shape.
+This parallels `log_oracle_transfer` but is kept separate: the endpoint rate
+(`criticalRate` against `Edge.scale`), the oracle error, the oracle tightness
+input and the localization event all differ. Here the event is clearance
+plus the critical square law of large numbers at a fixed radius; there it is
+a tight scaled sample minimum, whose radius depends on the probability level.
+A shared statement would need all of these as hypotheses. The two proofs share the curvature, cross, residual and
+localization lemmas. -/
 theorem critical_log_oracle_transfer {a : ℝ} (ha : 0 < a)
     (s : IIDSample P (distanceLaw a 2)) (m : EstimatorSequence Ω Param)
     (hm : GlobalFits s m) (b : EstimatorSequence Ω ℝ)
@@ -94,11 +102,9 @@ theorem critical_log_oracle_transfer {a : ℝ} (ha : 0 < a)
   have hNInf : Tendsto N atTop atTop := Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   have hratio : Tendsto (fun n ↦ N n/r n) atTop (𝓝 0) := GPDJoint.critical_sqrt_ratio
   have hO : BoundedInProbability P O := critical_oracles_tight ha s b v hb hv
-  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := by
-    have hh := consistent_map (consistency_above_one ha h1 s m hm) (logChart_continuousAt_truth ha h1)
-    rwa [logChart_truth ha h1] at hh
+  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha h1 s m hm
   obtain ⟨δ1,hδ1,hδ1',c,hc,hcurv⟩ := critical_uniform_lineCurvature_mixed ha s
-  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := critical_uniform_smooth_cross ha s
+  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha (by norm_num) (by norm_num) s
   let γ := ((2:ℝ)-1)/2
   have hγ : 0 < γ := by dsimp [γ]; linarith
   let δ := min δ1 (min δ2 (min γ ((1/2:ℝ))))
@@ -286,7 +292,7 @@ theorem critical_log_oracle_transfer {a : ℝ} (ha : 0 < a)
       hsm q ((show dist q t < δ from hq.1).le.trans hδb) hq.2
     have hscore (p : Param) : |∑ i ∈ Finset.range n,lineScore (s.obs i ω) (e,w,β) p 0| ≤
         (4*L*K*(N n/r n))*mixedNorm (r n) (N n) p := by
-      have hh := hybrid_residual_bound_below_three (fun i ↦ s.obs i ω) Kbox hKbox hγ hC.le hC0.le hKfeas hS
+      have hh := hybrid_residual_bound (fun i ↦ s.obs i ω) Kbox hKbox hγ hC.le hC0.le hKfeas hS
         e (Real.log a) 2 w β hKb hKv hKh hV hE hNzero p
       exact hh.trans (scaled_hybrid_bound hn0 hr hL.le hK.le e (w-Real.log a) (β-2) p
         (heR.trans hKR) hwR hβK)
@@ -308,7 +314,7 @@ theorem critical_log_oracle_transfer {a : ℝ} (ha : 0 < a)
     rw [Real.norm_of_nonneg hY0] at hF
     exact (not_lt_of_ge hF) hloc
   have hJlim : Tendsto (fun n ↦ P (J n)) atTop (𝓝 0) := by
-    have h := GPDJoint.failure_tendsto_of_ae_eventually (G:=fun n ↦ (J n)ᶜ)
+    have h := nullEvent_failure (G:=fun n ↦ (J n)ᶜ)
       (fun n ↦ (hJ n).compl) hJev
     simpa only [compl_compl] using h
   filter_upwards [hA.eventually (Iio_mem_nhds hquarter),hOt,hDlim.eventually (Iio_mem_nhds hquarter),hJlim.eventually (Iio_mem_nhds hquarter)] with n hAt hOt' hDt hJt
@@ -349,10 +355,7 @@ theorem critical_oracle_transfer {a : ℝ} (ha : 0 < a)
   let Y (n : ℕ) (ω : Ω) := mixedNorm (r n) (N n) (X n ω-H n ω)
   let t : Param := (0,Real.log a,2)
   have hY : TendstoInMeasure P Y atTop (fun _ ↦ 0) := critical_log_oracle_transfer ha s m hm b v hb hv
-  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := by
-    have hh := consistent_map (consistency_above_one ha (by norm_num : (1:ℝ)<2) s m hm)
-      (logChart_continuousAt_truth ha (by norm_num : (1:ℝ)<2))
-    rwa [logChart_truth ha (by norm_num : (1:ℝ)<2)] at hh
+  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha (by norm_num) s m hm
   let δ := min 1 (1/2:ℝ)
   have hδ : 0 < δ := lt_min one_pos (by linarith)
   let W := Real.log a+2

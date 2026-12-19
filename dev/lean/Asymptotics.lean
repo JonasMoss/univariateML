@@ -219,7 +219,6 @@ public import Asymptotics.Endpoint.GEVCross
 public import Asymptotics.Endpoint.GEVStationary
 public import Asymptotics.Endpoint.GEVOracle
 public import Asymptotics.Endpoint.GEVRates
-public import Asymptotics.Endpoint.GEVTransfer
 public import Asymptotics.Endpoint.GEVLimit
 public import Asymptotics.Endpoint.GEVGlobalLimit
 public import Asymptotics.Endpoint.GEVReported

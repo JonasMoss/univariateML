@@ -845,7 +845,7 @@ theorem heldScale_centered_oracle_transfer {α : ℝ} (hα : 1<α)
       rw [smul_eq_mul,← div_eq_inv_mul,← Fin.sum_univ_eq_sum_range] at hn
       exact ((div_lt_iff₀ hN).mp hn).le
     rw [show (fun n ↦ P (Bad n))=(fun n ↦ P (Bad n)ᶜᶜ) by simp]
-    apply failure_tendsto_of_ae_eventually (G:=fun n ↦ (Bad n)ᶜ)
+    apply nullEvent_failure (G:=fun n ↦ (Bad n)ᶜ)
     · intro n
       have hmin := aemeasurable_sampleMin s n
       have hmax : AEMeasurable (sampleMax s n) P :=

@@ -404,7 +404,7 @@ private theorem truthInverse_bound (hα : 1<α) (s : IIDSample P (powerBetaLaw �
     Tendsto (fun (n : ℕ) ↦ P {ω | C*(n:ℝ)<∑ i : Fin n,(1-s.obs i ω)⁻¹}) atTop (𝓝 0) := by
   let G (n : ℕ) := {ω | (∑ i : Fin n,(1-s.obs i ω)⁻¹)≤C*(n:ℝ)}
   have h : Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) := by
-    apply failure_tendsto_of_ae_eventually (P:=P) (G:=G)
+    apply nullEvent_failure (P:=P) (G:=G)
     · intro n
       exact nullMeasurableSet_le (Finset.aemeasurable_fun_sum _ fun i : Fin n ↦ fun _ ↦
         (aemeasurable_const.sub (s.law i).aemeasurable).inv) aemeasurable_const

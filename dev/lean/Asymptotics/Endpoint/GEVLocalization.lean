@@ -55,21 +55,23 @@ theorem mixedNorm_coords {r N : ℝ} (p : Param) :
     r*|p.1| ≤ mixedNorm r N p ∧ N*|p.2.1| ≤ mixedNorm r N p ∧ N*|p.2.2| ≤ mixedNorm r N p :=
   ⟨le_max_left _ _,(le_max_left _ _).trans (le_max_right _ _),(le_max_right _ _).trans (le_max_right _ _)⟩
 
-/-- Mixed-rate localization around a feasible hybrid oracle. The hypotheses
-are deterministic bounds on the sample likelihood, not asymptotic axioms.
-The small residual is measured on the reciprocal-edge/root-n scales. -/
-theorem hybrid_localization {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ) (K : Set Param)
+/-- Mixed-rate localization around a feasible hybrid oracle, given a lower
+bound `r^2/L` on the endpoint curvature mass at every feasible point within
+`ε/r` of the oracle endpoint. The hypotheses are deterministic bounds on the
+sample likelihood, not asymptotic axioms. The small residual is measured on
+the reciprocal-edge/root-n scales. -/
+theorem hybrid_localization_of {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ) (K : Set Param)
     (hK : Convex ℝ K) (hfeas : ∀ q ∈ K, 0 < q.2.2 ∧ ∀ i < n, 0 < q.1+d i)
-    {r c R ε η : ℝ} (hr : 0 < r) (hc : 0 < c) (hR : 0 < R) (hε : 0 < ε)
+    {r c ε η L : ℝ} (hr : 0 < r) (hc : 0 < c) (hε : 0 < ε) (hL1 : 1 ≤ L)
     (h η0 : Param) (hh : h ∈ K) (hm : η0 ∈ K)
     (hmax : (∑ i ∈ Finset.range n,localLog (d i) h) ≤ ∑ i ∈ Finset.range n,localLog (d i) η0)
     (hcurv : ∀ q ∈ K, ∀ p : Param,
       c*((∑ i ∈ Finset.range n,((q.1+d i)⁻¹)^2)*p.1^2+(n:ℝ)*(p.2.1^2+p.2.2^2)) ≤
         ∑ i ∈ Finset.range n,lineCurvature (d i) q p)
-    (hmin : ∃ j < n, r*(h.1+d j) ≤ R)
+    (hmass : ∀ q ∈ K, r*(q.1-h.1) ≤ ε → r^2/L ≤ ∑ i ∈ Finset.range n,((q.1+d i)⁻¹)^2)
     (hscore : ∀ p : Param, |∑ i ∈ Finset.range n,lineScore (d i) h p 0| ≤
       η*mixedNorm r (Real.sqrt n) p)
-    (hsmall : η*ε < c*ε^2/(2*max 1 ((R+ε)^2))) :
+    (hsmall : η*ε < c*ε^2/(2*L)) :
     mixedNorm r (Real.sqrt n) (η0-h) < ε := by
   let N := Real.sqrt (n:ℝ)
   let D := mixedNorm r N (η0-h)
@@ -95,35 +97,22 @@ theorem hybrid_localization {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ) (K : Set Pa
       module
     rw [he]
     exact hK hh hm (sub_nonneg.mpr hut1) hut (by ring)
-  let L := max 1 ((R+ε)^2)
-  have hL : 0 < L := zero_lt_one.trans_le (le_max_left _ _)
-  have hL1 : 1 ≤ L := le_max_left _ _
-  have hLE : (R+ε)^2 ≤ L := le_max_right _ _
+  have hL : 0 < L := zero_lt_one.trans_le hL1
   let κ := c*ε^2/L
-  obtain ⟨j,hj,hjR⟩ := hmin
   have hbound (u : ℝ) (hu : u ∈ Icc (0:ℝ) 1) :
       κ ≤ ∑ i ∈ Finset.range n,lineCurvature (d i) (h+u • p) p := by
     let q := h+u • p
     let Q := ∑ i ∈ Finset.range n,((q.1+d i)⁻¹)^2
     have hq := hsegment u hu
-    have hjpos : 0 < q.1+d j := (hfeas q hq).2 j hj
-    have hgap : r*(q.1+d j) ≤ R+ε := by
+    have hQ : r^2/L ≤ Q := by
+      apply hmass q hq
       have hu' : u*p.1 ≤ |p.1| := by
         calc
           _ ≤ u*|p.1| := mul_le_mul_of_nonneg_left (le_abs_self _) hu.1
           _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_right hu.2 (abs_nonneg p.1)]
       have hmul := mul_le_mul_of_nonneg_left hu' hr.le
-      change r*(h.1+u*p.1+d j) ≤ _
-      nlinarith only [hjR,hcoords.1,hmul]
-    have hInv : r/(R+ε) ≤ (q.1+d j)⁻¹ := by
-      rw [← one_div]
-      exact (div_le_div_iff₀ (by positivity : 0 < R+ε) hjpos).mpr (by simpa using hgap)
-    have hQ : r^2/L ≤ Q := by
-      have hQj : ((q.1+d j)⁻¹)^2 ≤ Q :=
-        Finset.single_le_sum (f:=fun i ↦ ((q.1+d i)⁻¹)^2) (fun i _ ↦ sq_nonneg _) (Finset.mem_range.mpr hj)
-      have hh := pow_le_pow_left₀ (show 0 ≤ r/(R+ε) by positivity) hInv 2
-      rw [div_pow] at hh
-      exact (div_le_div_of_nonneg_left (sq_nonneg r) (by positivity) hLE).trans (hh.trans hQj)
+      change r*(h.1+u*p.1-h.1) ≤ ε
+      nlinarith only [hcoords.1,hmul]
     have hQ0 : 0 ≤ Q := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
     have hnorm2 : ε^2 ≤ r^2*p.1^2+(n:ℝ)*(p.2.1^2+p.2.2^2) := by
       unfold mixedNorm at hp
@@ -189,6 +178,36 @@ theorem hybrid_localization {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ) (K : Set Pa
     ≤ ∑ i ∈ Finset.range n,localLog (d i) (h+p) at hle
   have hh' := mul_le_mul_of_nonneg_left hmax ht.le
   linarith only [hle,hdrop,hh']
+
+/-- Mixed-rate localization around a feasible hybrid oracle when some
+observation lies within `R/r` of the oracle endpoint. -/
+theorem hybrid_localization {n : ℕ} (hn : 0 < n) (d : ℕ → ℝ) (K : Set Param)
+    (hK : Convex ℝ K) (hfeas : ∀ q ∈ K, 0 < q.2.2 ∧ ∀ i < n, 0 < q.1+d i)
+    {r c R ε η : ℝ} (hr : 0 < r) (hc : 0 < c) (hR : 0 < R) (hε : 0 < ε)
+    (h η0 : Param) (hh : h ∈ K) (hm : η0 ∈ K)
+    (hmax : (∑ i ∈ Finset.range n,localLog (d i) h) ≤ ∑ i ∈ Finset.range n,localLog (d i) η0)
+    (hcurv : ∀ q ∈ K, ∀ p : Param,
+      c*((∑ i ∈ Finset.range n,((q.1+d i)⁻¹)^2)*p.1^2+(n:ℝ)*(p.2.1^2+p.2.2^2)) ≤
+        ∑ i ∈ Finset.range n,lineCurvature (d i) q p)
+    (hmin : ∃ j < n, r*(h.1+d j) ≤ R)
+    (hscore : ∀ p : Param, |∑ i ∈ Finset.range n,lineScore (d i) h p 0| ≤
+      η*mixedNorm r (Real.sqrt n) p)
+    (hsmall : η*ε < c*ε^2/(2*max 1 ((R+ε)^2))) :
+    mixedNorm r (Real.sqrt n) (η0-h) < ε := by
+  obtain ⟨j,hj,hjR⟩ := hmin
+  refine hybrid_localization_of hn d K hK hfeas (L := max 1 ((R+ε)^2)) hr hc hε (le_max_left _ _)
+    h η0 hh hm hmax hcurv ?_ hscore hsmall
+  intro q hq hq1
+  have hjpos : 0 < q.1+d j := (hfeas q hq).2 j hj
+  have hgap : r*(q.1+d j) ≤ R+ε := by nlinarith only [hjR,hq1]
+  have hInv : r/(R+ε) ≤ (q.1+d j)⁻¹ := by
+    rw [← one_div]
+    exact (div_le_div_iff₀ (by positivity : 0 < R+ε) hjpos).mpr (by simpa using hgap)
+  have hQj : ((q.1+d j)⁻¹)^2 ≤ ∑ i ∈ Finset.range n,((q.1+d i)⁻¹)^2 :=
+    Finset.single_le_sum (f:=fun i ↦ ((q.1+d i)⁻¹)^2) (fun i _ ↦ sq_nonneg _) (Finset.mem_range.mpr hj)
+  have hh := pow_le_pow_left₀ (show 0 ≤ r/(R+ε) by positivity) hInv 2
+  rw [div_pow] at hh
+  exact (div_le_div_of_nonneg_left (sq_nonneg r) (by positivity) (le_max_right _ _)).trans (hh.trans hQj)
 
 /-- Algebra of the scaled hybrid residual. -/
 theorem scaled_hybrid_bound {n : ℕ} (hn : 0 < n) {r L K : ℝ}

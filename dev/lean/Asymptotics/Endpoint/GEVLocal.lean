@@ -368,20 +368,20 @@ theorem localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) :
   unfold coefficient
   exact mul_inv_cancel₀ (Real.rpow_pos_of_pos (inv_pos.mpr ha) α).ne'
 
-theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
+theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 3)
     (s : IIDSample P (distanceLaw a α)) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ∀ q : Param,
       dist q (0,Real.log a,α) ≤ δ →
       |empiricalMean s (fun d ↦ localPower d q) n ω-1| < ε := by
   let t : Param := (0,Real.log a,α)
-  let ρ := min 1 (min ((α-1)/2) ((2-α)/2))
+  let ρ := min 1 (min ((α-1)/2) ((3-α)/2))
   have hρ : 0 < ρ := lt_min one_pos (lt_min (by linarith) (by linarith))
   let K := Metric.closedBall t ρ
   have hK : IsCompact K := isCompact_closedBall _ _
   letI : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let tK : K := ⟨t,Metric.mem_closedBall_self hρ.le⟩
   letI : Nonempty K := ⟨tK⟩
-  have hcoord (q : K) : |q.val.1| ≤ 1 ∧ |q.val.2.1-Real.log a| ≤ 1 ∧ 1 ≤ q.val.2.2 ∧ q.val.2.2 ≤ 2 := by
+  have hcoord (q : K) : |q.val.1| ≤ 1 ∧ |q.val.2.1-Real.log a| ≤ 1 ∧ 1 ≤ q.val.2.2 ∧ q.val.2.2 ≤ 3 := by
     have h := q.prop
     change dist q.val t ≤ ρ at h
     rw [Prod.dist_eq,Prod.dist_eq] at h
@@ -395,7 +395,7 @@ theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α
     rw [Real.dist_eq] at h₁ h₂
     have hρ0 : ρ ≤ 1 := min_le_left _ _
     have hρ1 : ρ ≤ (α-1)/2 := (min_le_right _ _).trans (min_le_left _ _)
-    have hρ2 : ρ ≤ (2-α)/2 := (min_le_right _ _).trans (min_le_right _ _)
+    have hρ2 : ρ ≤ (3-α)/2 := (min_le_right _ _).trans (min_le_right _ _)
     exact ⟨h₀.trans hρ0,h₁.trans hρ0,by linarith [(abs_le.mp h₂).1],by linarith [(abs_le.mp h₂).2]⟩
   have hcont (d : ℝ) : Continuous (fun q : K ↦ localPower d q.val) := by
     unfold localPower
@@ -404,17 +404,25 @@ theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α
     intro q
     exact Or.inr (lt_of_lt_of_le zero_lt_one (hcoord q).2.2.1)
   have hm (q : K) : Measurable (fun d ↦ localPower d q.val) := by unfold localPower; fun_prop
-  let C := Real.exp (2*(|Real.log a|+1))
-  let E (d : ℝ) := C*(1+(|d|+1)^2)
+  let C := Real.exp (3*(|Real.log a|+1))
+  let E (d : ℝ) := C*(1+(|d|+1)^3)
   have hE : Integrable E (distanceLaw a α) := by
     let := distanceLaw_probability (α := α) ha
     have hi1 := distance_power_integrable (β := 1) ha h1 (by linarith)
     have hi2 := distance_power_integrable (β := 2) ha h1 (by linarith)
     rw [show (fun d : ℝ ↦ d^(1:ℝ)) = id by funext d; simp] at hi1
     have hi2' : Integrable (fun d : ℝ ↦ d^2) (distanceLaw a α) := by simpa only [Real.rpow_two] using hi2
-    have hh := ((integrable_const (2:ℝ)).add ((hi1.abs).const_mul 2)).add hi2'
+    have hi3 := distance_power_integrable (β := 3) ha h1 (by linarith)
+    have hi3' : Integrable (fun d : ℝ ↦ d^3) (distanceLaw a α) := by
+      simpa only [show (3:ℝ)=(3:ℕ) by norm_num, Real.rpow_natCast] using hi3
+    have hh := (((integrable_const (2:ℝ)).add (hi1.abs.const_mul 3)).add
+      (hi2'.const_mul 3)).add hi3'.abs
     apply (hh.const_mul C).congr
-    exact ae_of_all _ fun d ↦ by unfold E; simp only [Pi.add_apply,id_eq]; congr 1; nlinarith [sq_abs d]
+    exact ae_of_all _ fun d ↦ by
+      unfold E
+      simp only [Pi.add_apply,id_eq,abs_pow]
+      congr 1
+      nlinarith only [sq_abs d,congrArg (fun z : ℝ ↦ z*|d|) (sq_abs d)]
   have hbound (d : ℝ) (q : K) : ‖localPower d q.val‖ ≤ E d := by
     obtain ⟨he,hw,hαl,hαu⟩ := hcoord q
     have hw' : |q.val.2.1| ≤ |Real.log a|+1 := by
@@ -423,19 +431,19 @@ theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α
       linarith
     have hC : Real.exp (-q.val.2.2*q.val.2.1) ≤ C := by
       apply Real.exp_le_exp.mpr
-      have hh := mul_le_mul hαu hw' (abs_nonneg _) (by norm_num : 0 ≤ (2:ℝ))
+      have hh := mul_le_mul hαu hw' (abs_nonneg _) (by norm_num : 0 ≤ (3:ℝ))
       have h := mul_le_mul_of_nonneg_left (neg_le_abs q.val.2.1) (show 0 ≤ q.val.2.2 by linarith)
       nlinarith
     have hD : max (q.val.1+d) 0 ≤ |d|+1 := by
       apply max_le
       · linarith [le_abs_self d,le_abs_self q.val.1]
       · positivity
-    have hpow : (max (q.val.1+d) 0)^q.val.2.2 ≤ 1+(|d|+1)^2 := by
+    have hpow : (max (q.val.1+d) 0)^q.val.2.2 ≤ 1+(|d|+1)^3 := by
       by_cases h : max (q.val.1+d) 0 ≤ 1
-      · exact (Real.rpow_le_one (le_max_right _ _) h (by linarith)).trans (by linarith [sq_nonneg (|d|+1)])
+      · exact (Real.rpow_le_one (le_max_right _ _) h (by linarith)).trans (by linarith [show 0≤(|d|+1)^3 by positivity])
       · have hh := Real.rpow_le_rpow_of_exponent_le (le_of_not_ge h) hαu
-        rw [Real.rpow_two] at hh
-        exact hh.trans ((pow_le_pow_left₀ (le_max_right _ _) hD 2).trans (by linarith))
+        rw [show (3:ℝ)=(3:ℕ) by norm_num, Real.rpow_natCast] at hh
+        exact hh.trans ((pow_le_pow_left₀ (le_max_right _ _) hD 3).trans (by linarith))
     unfold localPower E
     rw [Real.norm_of_nonneg (by positivity)]
     exact mul_le_mul hC hpow (Real.rpow_nonneg (le_max_right _ _) _) (Real.exp_pos _).le
@@ -473,20 +481,20 @@ theorem uniform_localPower_mean {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α
   linarith
 
 /-- Bounds on the nuisance directions from a fixed interior distance band. -/
-theorem band_nuisance_bound {β : ℝ} (hβ : 1 ≤ β) (hβ2 : β ≤ 2)
+theorem band_nuisance_bound {β : ℝ} (hβ : 1 ≤ β) (hβ2 : β ≤ 3)
     {n : ℕ} (T A : ℕ → ℝ) (S : Finset ℕ) (hS : S ⊆ Finset.range n)
     {k M : ℝ} (hk : 0 < k) (hM : 0 ≤ M) (hT : ∀ i < n, 0 ≤ T i)
     (hband : ∀ i ∈ S, k ≤ T i ∧ |A i| ≤ M)
     (hcount : (n:ℝ)/4 ≤ S.card) (y z : ℝ) :
-    let lam0 := min (k/8) (1/(8*M^2+4))
+    let lam0 := min (k/8) (1/(18*M^2+9))
     lam0*(n:ℝ)*(y^2+z^2) ≤
       (n:ℝ)*z^2/β^2+∑ i ∈ Finset.range n,T i*(-β*y+z*A i)^2 := by
-  let lam0 := min (k/8) (1/(8*M^2+4))
+  let lam0 := min (k/8) (1/(18*M^2+9))
   have hLam : 0 < lam0 := lt_min (by linarith) (by positivity)
   have hLamk : lam0 ≤ k/8 := min_le_left _ _
-  have hLamM : lam0*(2*M^2+1) ≤ 1/4 := by
-    have hh := min_le_right (k/8) (1/(8*M^2+4))
-    have h := (le_div_iff₀ (by positivity : 0 < 8*M^2+4)).mp hh
+  have hLamM : lam0*(2*M^2+1) ≤ 1/9 := by
+    have hh := min_le_right (k/8) (1/(18*M^2+9))
+    have h := (le_div_iff₀ (by positivity : 0 < 18*M^2+9)).mp hh
     linarith
   let R := ∑ i ∈ Finset.range n,T i*(-β*y+z*A i)^2
   have hR : 0 ≤ R := Finset.sum_nonneg fun i hi ↦ mul_nonneg (hT i (Finset.mem_range.mp hi)) (sq_nonneg _)
@@ -510,7 +518,7 @@ theorem band_nuisance_bound {β : ℝ} (hβ : 1 ≤ β) (hβ2 : β ≤ 2)
   have hcard0 : 0 ≤ (S.card:ℝ) := by positivity
   have hcard : (n:ℝ)/4 ≤ S.card := hcount
   have hβ' : 0 < β := by linarith
-  have hbase : (n:ℝ)*z^2/4 ≤ (n:ℝ)*z^2/β^2 :=
+  have hbase : (n:ℝ)*z^2/9 ≤ (n:ℝ)*z^2/β^2 :=
     div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos hβ') (by nlinarith)
   -- Multiply the band inequality by lam0/k, keeping the band count in the nuisance bound.
   have hband' : (S.card:ℝ)*y^2 ≤ 2*R/k+2*(S.card:ℝ)*M^2*z^2 := by
@@ -540,14 +548,14 @@ theorem band_nuisance_bound {β : ℝ} (hβ : 1 ≤ β) (hβ2 : β ≤ 2)
 
 /-- Smooth endpoint/nuisance cross terms have an integrable polynomial envelope. -/
 theorem smooth_cross_envelope {D β w γ W L : ℝ}
-    (hD : 0 < D) (hγ : 0 < γ) (hβ : 1+γ ≤ β) (hβ2 : β ≤ 2)
+    (hD : 0 < D) (hγ : 0 < γ) (hβ : 1+γ ≤ β) (hβ2 : β ≤ 3)
     (hw : |w| ≤ W) (hL : 1 ≤ L) (hDL : D ≤ L) :
     let T := Real.exp (β*(Real.log D-w))
-    T/D ≤ Real.exp (2*W)*L ∧
-    T/D*|Real.log D-w| ≤ Real.exp (2*W)*(1/γ+L^2+W*L) := by
+    T/D ≤ Real.exp (3*W)*L^2 ∧
+    T/D*|Real.log D-w| ≤ Real.exp (3*W)*(1/γ+L^3+W*L^2) := by
   have hW : 0 ≤ W := (abs_nonneg _).trans hw
   have hb : 0 ≤ β := by linarith
-  have hE : Real.exp (-β*w) ≤ Real.exp (2*W) := by
+  have hE : Real.exp (-β*w) ≤ Real.exp (3*W) := by
     apply Real.exp_le_exp.mpr
     have h := mul_le_mul_of_nonneg_left ((neg_le_abs w).trans hw) hb
     have h' := mul_le_mul_of_nonneg_right hβ2 hW
@@ -555,22 +563,22 @@ theorem smooth_cross_envelope {D β w γ W L : ℝ}
   have hT : Real.exp (β*(Real.log D-w))/D =
       Real.exp (-β*w)*D^(β-1) := by
     rw [show β*(Real.log D-w) = -β*w+Real.log D*β by ring, Real.exp_add, ← Real.rpow_def_of_pos hD, mul_div_assoc, ← Real.rpow_sub_one hD.ne']
-  have hpow : D^(β-1) ≤ L := by
+  have hpow : D^(β-1) ≤ L^2 := by
     by_cases h : D ≤ 1
-    · exact (Real.rpow_le_one hD.le h (by linarith)).trans hL
-    · exact (Real.rpow_le_rpow_of_exponent_le (le_of_not_ge h) (show β-1 ≤ 1 by linarith)).trans
-        (by simpa using hDL)
-  have hlog : D^(β-1)*|Real.log D| ≤ 1/γ+L^2 := by
+    · exact (Real.rpow_le_one hD.le h (by linarith)).trans (by nlinarith)
+    · exact (Real.rpow_le_rpow_of_exponent_le (le_of_not_ge h) (show β-1 ≤ 2 by linarith)).trans
+        (by rw [Real.rpow_two]; exact pow_le_pow_left₀ hD.le hDL 2)
+  have hlog : D^(β-1)*|Real.log D| ≤ 1/γ+L^3 := by
     by_cases h : D ≤ 1
     · have hh := Real.abs_log_mul_self_rpow_lt D γ hD h hγ
       rw [abs_mul,abs_of_pos (Real.rpow_pos_of_pos hD γ),mul_comm] at hh
       have hp := mul_le_mul_of_nonneg_right
         (Real.rpow_le_rpow_of_exponent_ge hD h (show γ ≤ β-1 by linarith)) (abs_nonneg (Real.log D))
-      linarith [sq_nonneg L]
+      linarith [show 0≤L^3 by positivity]
     · have hl : |Real.log D| ≤ L := by
         rw [abs_of_nonneg (Real.log_nonneg (le_of_not_ge h))]
         linarith [Real.log_le_sub_one_of_pos hD]
-      have hh := mul_le_mul hpow hl (abs_nonneg _) (show 0 ≤ L by linarith)
+      have hh := mul_le_mul hpow hl (abs_nonneg _) (sq_nonneg L)
       nlinarith [div_pos one_pos hγ]
   dsimp only
   rw [hT]
@@ -579,13 +587,13 @@ theorem smooth_cross_envelope {D β w γ W L : ℝ}
     (abs_sub _ _).trans (by linarith)
   have hpw := mul_le_mul_of_nonneg_right hpow hW
   have hh := mul_le_mul_of_nonneg_left hA (Real.rpow_nonneg hD.le (β-1))
-  have hbound : D^(β-1)*|Real.log D-w| ≤ 1/γ+L^2+W*L := by nlinarith
+  have hbound : D^(β-1)*|Real.log D-w| ≤ 1/γ+L^3+W*L^2 := by nlinarith
   rw [mul_assoc]
   exact mul_le_mul hE hbound (by positivity) (Real.exp_pos _).le
 
 /-- Deterministic curvature criterion, retaining a positive nuisance-scale margin. -/
 theorem curvature_of_blocks {n : ℕ} (D T A : ℕ → ℝ) {β γ lam C : ℝ}
-    (hn : 0 < n) (hγ : 0 < γ) (hβ : 1+γ ≤ β) (hβ2 : β ≤ 2)
+    (hn : 0 < n) (hγ : 0 < γ) (hβ : 1+γ ≤ β) (hβ2 : β ≤ 3)
     (hlam : 0 < lam) (hC : 0 ≤ C)
     (hD : ∀ i < n, 0 < D i) (hT : ∀ i < n, 0 ≤ T i)
     (hblock : ∀ y z : ℝ, lam*(n:ℝ)*(y^2+z^2) ≤
@@ -593,7 +601,7 @@ theorem curvature_of_blocks {n : ℕ} (D T A : ℕ → ℝ) {β γ lam C : ℝ}
     (hmean : |(n:ℝ)-∑ i ∈ Finset.range n,T i| ≤ lam*(n:ℝ)/2)
     (hS : ∑ i ∈ Finset.range n,T i/D i ≤ C*(n:ℝ))
     (hSA : ∑ i ∈ Finset.range n,T i/D i*|A i| ≤ C*(n:ℝ))
-    (hQ : (68*C^2+1)*(n:ℝ) ≤ γ*lam/16*∑ i ∈ Finset.range n,(D i)⁻¹^2)
+    (hQ : (228*C^2+1)*(n:ℝ) ≤ γ*lam/16*∑ i ∈ Finset.range n,(D i)⁻¹^2)
     (hV : (∑ i ∈ Finset.range n,(D i)⁻¹)^2 ≤
         γ*lam/32*(n:ℝ)*∑ i ∈ Finset.range n,(D i)⁻¹^2)
     (x y z : ℝ) (hnz : x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) :
@@ -617,15 +625,15 @@ theorem curvature_of_blocks {n : ℕ} (D T A : ℕ → ℝ) {β γ lam C : ℝ}
     apply Finset.sum_congr rfl
     intro i hi
     rw [abs_mul,abs_of_nonneg (div_nonneg (hT i (Finset.mem_range.mp hi)) (hD i (Finset.mem_range.mp hi)).le)]
-  have hB : |B| ≤ 4*C*(n:ℝ) := by
+  have hB : |B| ≤ 9*C*(n:ℝ) := by
     unfold B
     rw [abs_mul,abs_neg,abs_of_nonneg (sq_nonneg β),abs_of_nonneg hs0]
-    have h := mul_le_mul (show β^2 ≤ 4 by nlinarith) hS hs0 (by norm_num : 0 ≤ (4:ℝ))
+    have h := mul_le_mul (show β^2 ≤ 9 by nlinarith) hS hs0 (by norm_num : 0 ≤ (9:ℝ))
     linarith
-  have hF0 : |β*R+S| ≤ 3*C*(n:ℝ) := by
+  have hF0 : |β*R+S| ≤ 4*C*(n:ℝ) := by
     have h := abs_add_le (β*R) S
     rw [abs_mul,abs_of_nonneg hb,abs_of_nonneg hs0] at h
-    have hh := mul_le_mul hβ2 hR (abs_nonneg R) (by norm_num : 0 ≤ (2:ℝ))
+    have hh := mul_le_mul hβ2 hR (abs_nonneg R) (by norm_num : 0 ≤ (3:ℝ))
     linarith
   have hB2 := pow_le_pow_left₀ (abs_nonneg B) hB 2
   have hF2 := pow_le_pow_left₀ (abs_nonneg (β*R+S)) hF0 2
@@ -662,8 +670,8 @@ theorem curvature_of_blocks {n : ℕ} (D T A : ℕ → ℝ) {β γ lam C : ℝ}
       exact mul_nonneg (mul_nonneg hb (by linarith)) (hT i (Finset.mem_range.mp hi))
     linarith
   have hQpos : 0 < γ*Q := by
-    change (68*C^2+1)*(n:ℝ) ≤ γ*lam/16*Q at hQ
-    have hh : 0 < (68*C^2+1)*(n:ℝ) := by positivity
+    change (228*C^2+1)*(n:ℝ) ≤ γ*lam/16*Q at hQ
+    have hh : 0 < (228*C^2+1)*(n:ℝ) := by positivity
     by_contra! h
     have hh' := mul_nonpos_of_nonpos_of_nonneg h (show 0 ≤ lam/16 by positivity)
     nlinarith
@@ -688,7 +696,6 @@ theorem curvature_of_blocks {n : ℕ} (D T A : ℕ → ℝ) {β γ lam C : ℝ}
     ring
   rw [heq]
   linarith
-
 
 end Asymptotics.Endpoint.GEV
 

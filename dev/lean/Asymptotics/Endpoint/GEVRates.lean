@@ -93,10 +93,10 @@ theorem logChart_continuousAt_truth {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) :
     h2'.log (by rw [hscale]; exact ha.ne')
   exact h1'.prodMk (hh.prodMk h3')
 
-theorem logChart_consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
+theorem logChart_consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param) (hm : GlobalFits s m) :
     TendstoInMeasure P (fun n ω ↦ logChart (m.estimate n ω)) atTop (fun _ ↦ (0,Real.log a,α)) := by
-  have hh := consistent_map (consistency ha h1 h2 s m hm) (logChart_continuousAt_truth ha h1)
+  have hh := consistent_map (consistency ha h1 s m hm) (logChart_continuousAt_truth ha h1)
   rwa [logChart_truth ha h1] at hh
 
 theorem log_lipschitz_near {a v : ℝ} (ha : 0 < a) (hv : |v-a| ≤ a/2) :

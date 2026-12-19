@@ -164,7 +164,7 @@ values are controlled separately, so no uniform bound at the support
 boundary is smuggled into this estimate. -/
 theorem hybrid_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Param)
     (hK : Convex ℝ K) {γ C C0 : ℝ} (hγ : 0 < γ) (hC : 0 ≤ C) (hC0 : 0 ≤ C0)
-    (hfeas : ∀ q ∈ K, (1+γ ≤ q.2.2 ∧ q.2.2 ≤ 2) ∧ ∀ i < n, 0 < q.1+d i)
+    (hfeas : ∀ q ∈ K, (1+γ ≤ q.2.2 ∧ q.2.2 ≤ 3) ∧ ∀ i < n, 0 < q.1+d i)
     (hS : ∀ q ∈ K,
       (∑ i ∈ Finset.range n,Real.exp (q.2.2*(Real.log (q.1+d i)-q.2.1))/(q.1+d i)) ≤ C*(n:ℝ) ∧
       (∑ i ∈ Finset.range n,Real.exp (q.2.2*(Real.log (q.1+d i)-q.2.1))/(q.1+d i)*
@@ -176,16 +176,16 @@ theorem hybrid_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Param)
     (hN : ∀ y z : ℝ, ∑ i ∈ Finset.range n,nuisanceScoreLog (d i) (0,wv,βv) y z = 0)
     (p : Param) :
     |∑ i ∈ Finset.range n,lineScore (d i) (b,wv,βv) p 0| ≤
-      (C0+2*C/γ+7*C)*(n:ℝ)*
+      (C0+3*C/γ+13*C)*(n:ℝ)*
       (|p.1| *(|wv-w0|+|βv-β0|)+|b| *(|p.2.1|+|p.2.2|)) := by
-  let L := C0+2*C/γ+7*C
+  let L := C0+3*C/γ+13*C
   have hL : 0 ≤ L := by dsimp [L]; positivity
   have hVb := reciprocal_sum_at_stationary d (b,w0,β0) hγ (hfeas _ hb).1.1 (hfeas _ hb).1.2 hC
     (hfeas _ hb).2 (hS _ hb).1 hE
   have hbfeas : ∀ i < n, 0 < b+d i := (hfeas _ hb).2
   have h0feas : ∀ i < n, 0 < d i := fun i hi ↦ by simpa using (hfeas _ hv).2 i hi
   have hV (e : ℝ) (he : min 0 b ≤ e) :
-      ∑ i ∈ Finset.range n,(e+d i)⁻¹ ≤ (C0+2*C/γ)*(n:ℝ) := by
+      ∑ i ∈ Finset.range n,(e+d i)⁻¹ ≤ (C0+3*C/γ)*(n:ℝ) := by
     have he' : 0 ≤ e ∨ b ≤ e := by
       rcases min_cases (0:ℝ) b with h|h
       · left; linarith only [he,h.1]
@@ -196,7 +196,7 @@ theorem hybrid_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Param)
         intro i hi
         have hd := h0feas i (Finset.mem_range.mp hi)
         exact (inv_le_inv₀ (add_pos_of_nonneg_of_pos he' hd) hd).mpr (by linarith only [he'])
-      have hx := mul_nonneg (show 0 ≤ 2*C/γ by positivity) (Nat.cast_nonneg n : 0 ≤ (n:ℝ))
+      have hx := mul_nonneg (show 0 ≤ 3*C/γ by positivity) (Nat.cast_nonneg n : 0 ≤ (n:ℝ))
       linarith only [hle,hV0,hx]
     · have hle : ∑ i ∈ Finset.range n,(e+d i)⁻¹ ≤ ∑ i ∈ Finset.range n,(b+d i)⁻¹ := by
         apply Finset.sum_le_sum

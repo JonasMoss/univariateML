@@ -92,9 +92,9 @@ theorem held_consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (hm : ∀ n > 1, ∀ᵐ ω ∂P, m.estimate n ω ∈ S ∧
       IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) S (m.estimate n ω)) :
     Consistent P m.estimate (unchart (0,a,α)) := by
-  obtain ⟨K,hK,hdom,hconf⟩ := confinement_above_one ha h1 s
+  obtain ⟨K,hK,hdom,hconf⟩ := confinement ha h1 s
   exact consistent_of_positive_excludes m hconf
-    (compact_separation_above_one ha h1 s K hK hdom)
+    (compact_separation ha h1 s K hK hdom)
     (tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
       (ae_of_all _ fun _ ↦ tendsto_const_nhds)) (held_competitive ha h1 s m S hS htruth hm)
 

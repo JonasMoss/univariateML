@@ -20,8 +20,8 @@ theorem negative_full_domain_excludes {a α : ℝ} (ha : 0<a) (hα : 1<α)
     (s : IIDSample P (distanceLaw a α)) (ε : ℝ) (hε : 0<ε) :
     ∃ δ>0, Excludes P (gap s)
       (fitDomain ∩ {p | ε≤dist p (unchart (0,a,α))}) δ := by
-  obtain ⟨K,hK,hdom,δ,hδ,hE⟩ := confinement_above_one ha hα s
-  obtain ⟨η,hη,hS⟩ := compact_separation_above_one ha hα s K hK hdom ε hε
+  obtain ⟨K,hK,hdom,δ,hδ,hE⟩ := confinement ha hα s
+  obtain ⟨η,hη,hS⟩ := compact_separation ha hα s K hK hdom ε hε
   refine ⟨min δ η,lt_min hδ hη, (hE.union hS).mono ?_ le_rfl⟩
   intro p hp
   by_cases hk : p∈K
@@ -38,9 +38,9 @@ theorem negative_consistent_of_competitive {a α : ℝ} (ha : 0<a) (hα : 1<α)
     (hm : Tendsto (fun n ↦ P {w | ¬ (m.estimate n w∈fitDomain ∧
       gap s n w (m.estimate n w)≤slack n w)}) atTop (𝓝 0)) :
     Consistent P m.estimate (unchart (0,a,α)) := by
-  obtain ⟨K,hK,hdom,hE⟩ := confinement_above_one ha hα s
+  obtain ⟨K,hK,hdom,hE⟩ := confinement ha hα s
   exact consistent_of_positive_excludes m hE
-    (compact_separation_above_one ha hα s K hK hdom) hs hm
+    (compact_separation ha hα s K hK hdom) hs hm
 
 /-- In particular the regular negative-shape truth admits full-domain
 global-fit consistency, with no restrictions on competing shapes. -/

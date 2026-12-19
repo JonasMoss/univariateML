@@ -167,7 +167,7 @@ theorem heldShape_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Param)
       (|p.1| *(|wv-w0|+|βv-β0|)+|b| *(|p.2.1|+|p.2.2|)) := by
   let L := C0+3*C/γ+13*C
   have hL : 0 ≤ L := by dsimp [L]; positivity
-  have hVb := reciprocal_sum_at_stationary_below_three d (b,w0,β0) hγ (hfeas _ hb).1.1 (hfeas _ hb).1.2 hC
+  have hVb := reciprocal_sum_at_stationary d (b,w0,β0) hγ (hfeas _ hb).1.1 (hfeas _ hb).1.2 hC
     (hfeas _ hb).2 (hS _ hb).1 hE
   have hbfeas : ∀ i < n, 0 < b+d i := (hfeas _ hb).2
   have h0feas : ∀ i < n, 0 < d i := fun i hi ↦ by simpa using (hfeas _ hv).2 i hi
@@ -194,7 +194,7 @@ theorem heldShape_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Param)
       linarith only [hle,hVb,hx]
   have hcross (q : Param) (hq : q ∈ K) (he : min 0 b ≤ q.1) (y z : ℝ) :
       |∑ i ∈ Finset.range n,crossScoreLog (d i) q y z| ≤ L*(n:ℝ)*(|y|+|z|) := by
-    have hh := crossScore_sum_bound_below_three d q (by linarith [(hfeas q hq).1.1]) (hfeas q hq).1.2 (hfeas q hq).2 y z
+    have hh := crossScore_sum_bound d q (by linarith [(hfeas q hq).1.1]) (hfeas q hq).1.2 (hfeas q hq).2 y z
     dsimp only at hh
     refine hh.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     have hV := hV q.1 he
@@ -655,7 +655,7 @@ theorem heldShape_fractional_log_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α
   have hT : BoundedInProbability P T := minimum_scaled_tight ha h1 s
   have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := heldShape_consistency ha h1 s m hm
   obtain ⟨δ1,hδ1,hδ1',c,hc,hcurv⟩ := uniform_lineCurvature_mixed ha h1 h2 s
-  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha h1 h2 s
+  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha h1 (by linarith) s
   let γ := (α-1)/2
   have hγ : 0 < γ := by dsimp [γ]; linarith
   let δ := min δ1 (min δ2 (min γ ((2-α)/2)))
@@ -838,7 +838,7 @@ theorem heldShape_fractional_log_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α
     rw [Real.norm_of_nonneg hY0] at hF
     exact (not_lt_of_ge hF) hloc
   have hJlim : Tendsto (fun n ↦ P (J n)) atTop (𝓝 0) := by
-    have h := GPDJoint.failure_tendsto_of_ae_eventually (G:=fun n ↦ (J n)ᶜ)
+    have h := nullEvent_failure (G:=fun n ↦ (J n)ᶜ)
       (fun n ↦ (hJ n).compl) hJev
     simpa only [compl_compl] using h
   filter_upwards [hA.eventually (Iio_mem_nhds hquarter),hOt,hTt,hJlim.eventually (Iio_mem_nhds hquarter)] with n hAt hOt' hTt' hJt
@@ -884,7 +884,7 @@ theorem heldShape_critical_log_transfer {a : ℝ} (ha : 0 < a)
     (boundedInProbability_of_limit (critical_endpoint_oracle_limit ha s b hb))
   have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := heldShape_consistency ha h1 s m hm
   obtain ⟨δ1,hδ1,hδ1',c,hc,hcurv⟩ := critical_uniform_lineCurvature_mixed ha s
-  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := critical_uniform_smooth_cross ha s
+  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha (by norm_num) (by norm_num) s
   let γ := ((2:ℝ)-1)/2
   have hγ : 0 < γ := by dsimp [γ]; linarith
   let δ := min δ1 (min δ2 (min γ ((1/2:ℝ))))
@@ -1084,7 +1084,7 @@ theorem heldShape_critical_log_transfer {a : ℝ} (ha : 0 < a)
     rw [Real.norm_of_nonneg hY0] at hF
     exact (not_lt_of_ge hF) hloc
   have hJlim : Tendsto (fun n ↦ P (J n)) atTop (𝓝 0) := by
-    have h := GPDJoint.failure_tendsto_of_ae_eventually (G:=fun n ↦ (J n)ᶜ)
+    have h := nullEvent_failure (G:=fun n ↦ (J n)ᶜ)
       (fun n ↦ (hJ n).compl) hJev
     simpa only [compl_compl] using h
   filter_upwards [hA.eventually (Iio_mem_nhds hquarter),hOt,hDlim.eventually (Iio_mem_nhds hquarter),hJlim.eventually (Iio_mem_nhds hquarter)] with n hAt hOt' hDt hJt

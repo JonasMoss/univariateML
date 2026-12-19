@@ -519,7 +519,7 @@ theorem strict_affinity {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) {p : Param}
   linarith
 
 /-- Small-scale, large-scale and escaping-location exclusion, on the full domain. -/
-theorem confinement {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
+theorem confinement {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) :
     ∃ K : Set Param, IsCompact K ∧ K ⊆ fitDomain ∧
       ∃ δ > 0, Excludes P (gap s) (fitDomain \ K) δ := by
@@ -761,7 +761,7 @@ theorem compact_sqrt_envelope {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     linarith
 
 /-- Compact Wald separation for the extended log likelihood (including contact). -/
-theorem compact_separation {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
+theorem compact_separation {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) (K : Set Param)
     (hK : IsCompact K) (hdom : K ⊆ fitDomain) (ε : ℝ) (hε : 0 < ε) :
     ∃ δ > 0, Excludes P (gap s)
@@ -854,13 +854,13 @@ theorem competitive {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     simpa using (EReal.coe_le_coe_iff.mpr hs)
   exact (ae_iff.mp hw).symm
 
-theorem consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
+theorem consistency {a α : ℝ} (ha : 0 < a) (h1 : 1 < α)
     (s : IIDSample P (distanceLaw a α)) (m : EstimatorSequence Ω Param)
     (hm : GlobalFits s m) :
     Consistent P m.estimate (unchart (0,a,α)) := by
-  obtain ⟨K,hK,hdom,hconf⟩ := confinement ha h1 h2 s
+  obtain ⟨K,hK,hdom,hconf⟩ := confinement ha h1 s
   exact consistent_of_positive_excludes m hconf
-    (compact_separation ha h1 h2 s K hK hdom)
+    (compact_separation ha h1 s K hK hdom)
     (tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
       (ae_of_all _ fun _ ↦ tendsto_const_nhds)) (competitive ha h1 s m hm)
 

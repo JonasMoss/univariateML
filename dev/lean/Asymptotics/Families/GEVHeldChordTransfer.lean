@@ -208,10 +208,7 @@ theorem heldChord_log_oracle_transfer {a α : ℝ} (ha : 0<a) (hα : 1<α) (hα2
       (∑ i∈Finset.range n,Real.exp (q.2.2*(Real.log (q.1+s.obs i ω)-q.2.1))/(q.1+s.obs i ω))≤C*(n:ℝ) ∧
       (∑ i∈Finset.range n,Real.exp (q.2.2*(Real.log (q.1+s.obs i ω)-q.2.1))/(q.1+s.obs i ω)*
         |Real.log (q.1+s.obs i ω)-q.2.1|)≤C*(n:ℝ) := by
-    rcases lt_or_eq_of_le hα2 with hlt|heq
-    · exact uniform_smooth_cross ha hα hlt s
-    · subst α
-      exact critical_uniform_smooth_cross ha s
+    exact uniform_smooth_cross ha hα (by linarith) s
   obtain ⟨δ1,hδ1,hδ1',c,hc,hcurv⟩ := hgeom
   obtain ⟨δ2,hδ2,C,hC,hsm⟩ := hsmooth
   let γ := (α-1)/2
@@ -448,7 +445,7 @@ theorem heldChord_log_oracle_transfer {a α : ℝ} (ha : 0<a) (hα : 1<α) (hα2
     rw [hH'] at hF'
     exact (not_lt_of_ge hF') hloc
   have hJlim : Tendsto (fun n ↦ P (J n)) atTop (𝓝 0) := by
-    have h := GPDJoint.failure_tendsto_of_ae_eventually (G:=fun n ↦ (J n)ᶜ)
+    have h := nullEvent_failure (G:=fun n ↦ (J n)ᶜ)
       (fun n ↦ (hJm n).compl) hJev
     simpa only [compl_compl] using h
   filter_upwards [hA.eventually (Iio_mem_nhds heighth),hCbad.eventually (Iio_mem_nhds heighth),

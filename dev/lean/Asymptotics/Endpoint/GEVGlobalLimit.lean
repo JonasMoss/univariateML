@@ -105,7 +105,7 @@ theorem oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2)
   let Y (n : ℕ) (ω : Ω) := mixedNorm (r n) (N n) (X n ω-H n ω)
   let t : Param := (0,Real.log a,α)
   have hY : TendstoInMeasure P Y atTop (fun _ ↦ 0) := log_oracle_transfer ha h1 h2 s m hm b v hb hv
-  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha h1 h2 s m hm
+  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha h1 s m hm
   let δ := min 1 ((α-1)/2)
   have hδ : 0 < δ := lt_min one_pos (by linarith)
   let W := Real.log a+2

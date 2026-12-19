@@ -71,9 +71,9 @@ theorem log_oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2
   have hratio : Tendsto (fun n ↦ N n/r n) atTop (𝓝 0) := sqrt_div_edge_scale ha h1 h2
   have hO : BoundedInProbability P O := boundedInProbability_of_limit (oracle_joint ha h1 h2 s b v hb hv)
   have hT : BoundedInProbability P T := minimum_scaled_tight ha h1 s
-  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha h1 h2 s m hm
+  have hX : TendstoInMeasure P X atTop (fun _ ↦ t) := logChart_consistency ha h1 s m hm
   obtain ⟨δ1,hδ1,hδ1',c,hc,hcurv⟩ := uniform_lineCurvature_mixed ha h1 h2 s
-  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha h1 h2 s
+  obtain ⟨δ2,hδ2,C,hC,hsmooth⟩ := uniform_smooth_cross ha h1 (by linarith) s
   let γ := (α-1)/2
   have hγ : 0 < γ := by dsimp [γ]; linarith
   let δ := min δ1 (min δ2 (min γ ((2-α)/2)))
@@ -82,7 +82,7 @@ theorem log_oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2
   have hδb : δ ≤ δ2 := (min_le_right _ _).trans (min_le_left _ _)
   have hδc : δ ≤ γ := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hδd : δ ≤ (2-α)/2 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hshape (q : Param) (hq : dist q t < δ) : 1+γ ≤ q.2.2 ∧ q.2.2 ≤ 2 := by
+  have hshape (q : Param) (hq : dist q t < δ) : 1+γ ≤ q.2.2 ∧ q.2.2 ≤ 3 := by
     have hh := (abs_lt.mp (logChart_coord_bound hq).2.2)
     have hγeq : γ = (α-1)/2 := rfl
     constructor <;> linarith only [hh.1,hh.2,hδc,hδd,hγeq,h2]
@@ -132,7 +132,7 @@ theorem log_oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2
   have hK : 0 < K := by dsimp [K]; positivity
   have hKR : R ≤ K := by dsimp [K]; nlinarith only [mul_nonneg (show 0 ≤ 2/a by positivity) hR.le]
   have hKlog : (2/a)*R ≤ K := by dsimp [K]; linarith
-  let L := C0+2*C/γ+7*C
+  let L := C0+3*C/γ+13*C
   have hL : 0 < L := by dsimp [L]; positivity
   have hs : Tendsto (fun n ↦ (4*L*K*(N n/r n))*ε) atTop (𝓝 0) := by
     simpa only [mul_zero,zero_mul] using (hratio.const_mul (4*L*K)).mul_const ε
@@ -229,7 +229,7 @@ theorem log_oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2
     have hβv : 1 < β := by linarith only [(hshape _ hKv.1).1,hγ]
     have hNzero : ∀ y z : ℝ, ∑ i ∈ Finset.range n,nuisanceScoreLog (s.obs i ω) (0,w,β) y z = 0 :=
       nuisance_oracle_stationary (fun i ↦ s.obs i ω) (fun i _ ↦ hwd i) hvfit.1.1 hβv hvfit.2
-    have hKfeas (q : Param) (hq : q ∈ Kbox) : (1+γ ≤ q.2.2 ∧ q.2.2 ≤ 2) ∧ ∀ i < n, 0 < q.1+s.obs i ω :=
+    have hKfeas (q : Param) (hq : q ∈ Kbox) : (1+γ ≤ q.2.2 ∧ q.2.2 ≤ 3) ∧ ∀ i < n, 0 < q.1+s.obs i ω :=
       ⟨hshape _ hq.1,hq.2⟩
     have hS (q : Param) (hq : q ∈ Kbox) :=
       hsm q ((show dist q t < δ from hq.1).le.trans hδb) hq.2
@@ -266,7 +266,7 @@ theorem log_oracle_transfer {a α : ℝ} (ha : 0 < a) (h1 : 1 < α) (h2 : α < 2
     rw [Real.norm_of_nonneg hY0] at hF
     exact (not_lt_of_ge hF) hloc
   have hJlim : Tendsto (fun n ↦ P (J n)) atTop (𝓝 0) := by
-    have h := GPDJoint.failure_tendsto_of_ae_eventually (G:=fun n ↦ (J n)ᶜ)
+    have h := nullEvent_failure (G:=fun n ↦ (J n)ᶜ)
       (fun n ↦ (hJ n).compl) hJev
     simpa only [compl_compl] using h
   filter_upwards [hA.eventually (Iio_mem_nhds hquarter),hOt,hTt,hJlim.eventually (Iio_mem_nhds hquarter)] with n hAt hOt' hTt' hJt

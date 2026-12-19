@@ -446,7 +446,7 @@ theorem heldChord_cross_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Para
       (|p.1| *(|wv-w0| +|βv-β0|)+|b| *(|p.2.1| +|p.2.2|)) := by
   let L := C0+3*C/γ+13*C
   have hL : 0 ≤ L := by dsimp [L]; positivity
-  have hVb := reciprocal_sum_at_stationary_below_three d (b,w0,β0) hγ (hfeas _ hb).1.1 (hfeas _ hb).1.2 hC
+  have hVb := reciprocal_sum_at_stationary d (b,w0,β0) hγ (hfeas _ hb).1.1 (hfeas _ hb).1.2 hC
     (hfeas _ hb).2 (hS _ hb).1 hE
   have hbfeas : ∀ i < n, 0 < b+d i := (hfeas _ hb).2
   have h0feas : ∀ i < n, 0 < d i := fun i hi ↦ by simpa using (hfeas _ hv).2 i hi
@@ -473,7 +473,7 @@ theorem heldChord_cross_residual_bound {n : ℕ} (d : ℕ → ℝ) (K : Set Para
       linarith only [hle,hVb,hx]
   have hcross (q : Param) (hq : q ∈ K) (he : min 0 b ≤ q.1) (y z : ℝ) :
       |∑ i ∈ Finset.range n,crossScoreLog (d i) q y z| ≤ L*(n:ℝ)*(|y| +|z|) := by
-    have hh := crossScore_sum_bound_below_three d q (by linarith [(hfeas q hq).1.1]) (hfeas q hq).1.2 (hfeas q hq).2 y z
+    have hh := crossScore_sum_bound d q (by linarith [(hfeas q hq).1.1]) (hfeas q hq).1.2 (hfeas q hq).2 y z
     dsimp only at hh
     refine hh.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     have hV := hV q.1 he
