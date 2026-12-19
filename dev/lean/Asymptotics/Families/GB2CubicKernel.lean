@@ -6,7 +6,7 @@ set_option linter.style.header false
 
 /-! # Width increments at a double Pareto join
 
-The smoothing profile is zero at the sharp join. Its width increments
+The smoothing profile is zero at zero width. Its width increments
 are bounded by an exponential envelope at the largest width under
 consideration. The square of this envelope has integral proportional
 to that width. This gives a quadratic modulus on the cube-root scale.

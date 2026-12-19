@@ -1,8 +1,8 @@
 family,held,free,point,route,source,lean_start
 genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
 genbeta,scale+shape2,shape1+shape3,lgamma [atlas limit 2],gamma,../evaluations/2026-12-13-genbeta-gamma.md,GenBetaGammaFaceChart
-fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,GB2CubicPositive
-gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,GB2CubicPositive
+fpareto,min,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,GB2CubicJointFit
+gb2,all free,scale+shape1+shape2+shape3,dblpareto [atlas limit 9],gaussian-process,../evaluations/2026-12-13-gb2-edges.md,GB2CubicJointFit
 huber,all free,epsilon+mu+sigma,norm [atlas limit 2],gaussian-process,../evaluations/2026-12-14-huber-global.md,HuberNormalTailWindow
 huber,all free,epsilon+mu+sigma,laplace [atlas limit 3],gaussian-process,../evaluations/2026-12-14-huber-global.md,HuberLaplaceWindow
 genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],log-edge,../evaluations/2026-12-13-genbeta-power.md,LeftGammaJointFit

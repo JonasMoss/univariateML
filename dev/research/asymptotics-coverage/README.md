@@ -363,9 +363,9 @@ On finite selection the estimator maximizes the likelihood on the original
 sample over every positive tuple.
 
 At double Pareto truth the reciprocal power has a cube-root rate.
-Lean gives the [Gaussian process and maximizing width](../evaluations/2026-12-13-gb2-edges.md#lean-evidence-for-the-double-pareto-width-experiment)
-on compact rescaled intervals with the join and tail rates fixed.
-The two global laws with those parameters fitted remain written.
+Lean gives the [profiled width, likelihood gain and independent regular score](../evaluations/2026-12-13-gb2-edges.md#refitting-the-join-and-both-rates-in-lean)
+on compact rescaled width intervals while refitting the join and tail
+rates locally. The two unrestricted global laws remain written.
 
 ## Normal inverse Gaussian
 
