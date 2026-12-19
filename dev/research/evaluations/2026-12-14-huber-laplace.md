@@ -3,8 +3,20 @@
 Written proof, 14 December 2026. This uses
 [global consistency](2026-12-14-huber-global.md) and adapts the
 [double Pareto argument](2026-12-13-gb2-edges.md#double-pareto-truth)
-to a compactly supported change in log density. The new limits have
-not been formalized in Lean.
+to a compactly supported change in log density.
+
+**Lean status.** With $m=s=0$ and $0\le u=n^{1/3}h\le T$ for fixed
+$T>0$, [HuberCore.likelihood_limit](../../lean/Asymptotics/Families/HuberCoreLikelihood.lean)
+proves convergence in the uniform topology to the Gaussian law in (1),
+specified by its mean and covariance. In
+[HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean),
+`fit_limit` covers every measurable choice maximizing on the window
+with probability tending to one. The reported pair in `tuning_limit`
+is $(n^{1/6}\widehat\epsilon,\text{gain})$ for a measurable maximizer.
+The comparison in `beat_truth` is against the specified Laplace density.
+The joint refit, global localization and comparison with the best
+Laplace fit remain written results. See the
+[verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 **Result.** With probability tending to one the exact global maximum
 is unique and finite. The fitted Gaussian core has halfwidth of order

@@ -58,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 2 | Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
+| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), extend the normal limit to a continuous curve, profile both nuisance parameters and localize both maximizers. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -69,6 +69,41 @@ The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
+
+## Huber likelihood windows
+
+Both Huber rows ask for the **global fit with all three parameters free**.
+The following Lean results hold with the two nuisance parameters fixed.
+
+* At [Laplace truth](../evaluations/2026-12-14-huber-laplace.md),
+  [HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean)
+  gives the joint limit of the fitted cutoff and gain over truth on
+  $0\le n^{1/3}\epsilon^2\le T$. The limit has a unique maximizer and
+  a strictly positive maximum for each fixed $T>0$.
+* At [normal truth](../evaluations/2026-12-14-huber-normal.md),
+  [HuberTailVector](../../lean/Asymptotics/Families/HuberTailVector.lean)
+  gives the joint log likelihood gains at any fixed finite set of shifts
+  $t=b_n(\epsilon-b_n)$. The covariance is derived by integrating the
+  product of two tail contributions. A limit for the maximizing shift
+  still needs uniform control between trial shifts and in both tails.
+
+[HuberGaussianWindow](../../lean/Asymptotics/Families/HuberGaussianWindow.lean)
+isolates the compact maximization step. For a continuous centered Gaussian
+process with variance $ju^3$, strict increase of covariance with the
+right endpoint gives uniqueness under continuous drift. Decorrelation
+along a sequence approaching zero gives positive excursions arbitrarily
+near zero under drift $-ju^3/2$. The Laplace application verifies these
+conditions with $j=1/20$. The normal substitution $u=e^{-t/3}$ gives
+the same variance form with $j=12$. Verifying the remaining conditions
+and convergence of that curve is a next step.
+
+Run the following from the repository root to check the Lean modules.
+
+```bash
+LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.Huber{CoreKernel,CoreProcess,CoreLikelihood,CoreCovariance,GaussianWindow,CoreFit} \
+  Asymptotics.Families.Huber{TailProduct,TailCovariance,TailCLT,TailFDD,TailVector}
+```
 
 ## Smoothing, minima and knots in Lean
 

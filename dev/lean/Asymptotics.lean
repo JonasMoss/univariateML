@@ -2357,6 +2357,17 @@ public import Asymptotics.Families.CMBHeldProbabilityBinary
 public import Asymptotics.Families.FoldnormSymmetryExpansion
 public import Asymptotics.Families.GenBetaGammaFaceChart
 public import Asymptotics.Families.HuberLaplaceWindow
+public import Asymptotics.Families.HuberCoreCovariance
+public import Asymptotics.Families.HuberCoreFit
+public import Asymptotics.Families.HuberCoreKernel
+public import Asymptotics.Families.HuberCoreLikelihood
+public import Asymptotics.Families.HuberCoreProcess
+public import Asymptotics.Families.HuberGaussianWindow
+public import Asymptotics.Families.HuberTailCLT
+public import Asymptotics.Families.HuberTailCovariance
+public import Asymptotics.Families.HuberTailFDD
+public import Asymptotics.Families.HuberTailProduct
+public import Asymptotics.Families.HuberTailVector
 public import Asymptotics.Families.NIGNormalConeChart
 public import Asymptotics.Families.SkewTHalfAgreement
 public import Asymptotics.Families.SkewTHalfApprox

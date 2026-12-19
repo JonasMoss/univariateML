@@ -7,8 +7,19 @@ Consider the exact likelihood with location, scale and cutoff all
 free. The true observations are $X_i=\mu_0+\sigma_0 Z_i$ for iid
 standard normals $Z_i$. Write $\phi,\bar\Phi$ for the standard
 normal density and survival function. This proof uses global
-confinement and consistency from the linked argument. It has not
-been formalized in Lean.
+confinement and consistency from the linked argument.
+
+**Lean status.** With standard normal truth and location and scale
+fixed, [HuberTail.finite_vector](../../lean/Asymptotics/Families/HuberTailVector.lean)
+proves joint convergence of log likelihood gains to the values of
+$H$ in (1) at any fixed finite collection of shifts. It assumes
+$b_n\to\infty$ and $n\phi(b_n)/b_n^5\to1$. The cutoff is
+$\max(1,b_n+t/b_n)$, eventually $b_n+t/b_n$ at each fixed shift.
+[HuberTail.sample_covariance](../../lean/Asymptotics/Families/HuberTailCovariance.lean)
+derives the kernel below, including the effect of centering.
+Convergence over a continuum of shifts, maximization and joint
+refitting remain written results. See the
+[verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result
 
