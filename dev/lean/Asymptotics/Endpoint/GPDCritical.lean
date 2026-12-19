@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Endpoint.GPDJointLimit
 import all Asymptotics.Endpoint.GPDJointLimit
 public import Asymptotics.Confine.GPD
@@ -115,7 +116,7 @@ theorem critical_localization_point {d : ℕ → ℝ} {n : ℕ}
     (hcrit : 2*((4*C+4)*(n:ℝ)+r^2/8)≤∑ i ∈ Finset.range n,(d i)⁻¹^2)
     (hlarge : 5*R<K/8) :
     r* |a-1|<K := by
-  have hsec := Triang.two_scale_inverse_change hd hf hδ
+  have hsec := Edge.Gaussian.two_scale_inverse_change hd hf hδ
     (show 0≤4*C+4 by linarith) (show 0≤r^2/8 by positivity)
     (div_pos hK hr) hnear hclear hfixed hcrit
   have hbound := critical_stationary_remainder ha hβ
@@ -215,7 +216,7 @@ theorem critical_endpoint_tight
   obtain ⟨C,hC,G,hG,hbound⟩ := local_shape_oracle_bound (by norm_num : (1:ℝ)<2) s m hm hc
   have hed := Edge.powerBeta_edge (by norm_num : (1:ℝ)<2)
   have hden := Edge.powerBeta_density (by norm_num : (1:ℝ)<2)
-  obtain ⟨δ,hδ,hfixed⟩ := Triang.fixed_curvature_cutoff hed hden S (4*C+4) (by positivity)
+  obtain ⟨δ,hδ,hfixed⟩ := Edge.Gaussian.fixed_curvature_cutoff hed hden S (4*C+4) (by positivity)
   let ρ := min δ (1/2:ℝ)
   have hρ : 0<ρ := lt_min hδ (by norm_num)
   let E n := {ω | ρ≤|A n ω-1|}
@@ -606,7 +607,7 @@ theorem critical_endpoint_linearization
       rw [← heq] at hh
       exact ((div_lt_iff₀ ht).mp hh).le.trans_eq (mul_comm _ _)
     have hQ1 : |Q n ω-1|≤t := (lt_of_not_ge hgood.2.2.2.1).le
-    have hsec := Triang.secant_square_bound hr ht.le htHalf hd hClear'
+    have hsec := Edge.Gaussian.secant_square_bound hr ht.le htHalf hd hClear'
     have hcoef : |(∑ i∈Finset.range n,(d i ω*(d i ω+(A n ω-1)))⁻¹)/(r n)^2-1|≤4*t := by
       have hh := abs_sub_le ((∑ i∈Finset.range n,(d i ω*(d i ω+(A n ω-1)))⁻¹)/(r n)^2) (Q n ω) 1
       change _ ≤ 2*t*Q n ω at hsec
@@ -635,7 +636,7 @@ theorem critical_endpoint_linearization
       nlinarith only [mul_le_mul_of_nonneg_left hrem hn0.le,
         mul_le_mul_of_nonneg_left htri hn0.le,ht1,ht2,
         mul_le_mul_of_nonneg_left ht1 hC.le]
-    have hlin := Triang.inverse_linearization_point hr (by norm_num : (0:ℝ)<1)
+    have hlin := Edge.Gaussian.inverse_linearization_point hr (by norm_num : (0:ℝ)<1)
       (z:=A n ω-1) (S:=L n ω) (R0:=2*n)
       (R1:=B n ω*n/((B n ω-1)*A n ω)) hd hf' hfit'.symm
     have hzero : (2*(n:ℝ)-(∑ i∈Finset.range n,(d i ω)⁻¹))/r n+L n ω=0 := by rw [he]; ring

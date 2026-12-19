@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TukeyCriticalPair
 public import Asymptotics.Edge.CriticalExpansion
 public import Asymptotics.Families.TukeyCriticalShapeJoint
@@ -259,8 +260,8 @@ theorem criticalPair_shape_joint (s : IIDSample P (law (subuniformParam (1 / 2))
     exact hm.fst.prodMk (hm.snd.prodMk (hj.forall_aemeasurable n).snd.snd)
   · have hmL : Measurable (pairRemL (0,0)) := by unfold pairRemL pairRadicand; fun_prop
     have hmR : Measurable (pairRemR (0,0)) := by unfold pairRemR pairRadicand; fun_prop
-    have h := pair_zero_of_coords (Triang.remainder_sum_negligible s hmL pairRemL_memLp)
-      (Triang.remainder_sum_negligible s hmR pairRemR_memLp)
+    have h := pair_zero_of_coords (Edge.Gaussian.remainder_sum_negligible s hmL pairRemL_memLp)
+      (Edge.Gaussian.remainder_sum_negligible s hmR pairRemR_memLp)
     rw [tendstoInMeasure_iff_norm] at h ⊢
     intro ε hε
     refine (h ε hε).congr fun n ↦ ?_

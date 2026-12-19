@@ -1,4 +1,5 @@
 module
+public import Asymptotics.Edge.CriticalCurvature
 
 public import Asymptotics.Endpoint.TriangFit
 public import Asymptotics.Endpoint.TriangFaceMixed
@@ -11,6 +12,8 @@ public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 namespace Asymptotics.Endpoint.Triang
+
+open Edge.Gaussian (remainder_sum_negligible)
 
 /-- Multiplication by the right half-width preserves the score's sign
 and gives a strictly decreasing crossing for the held-a,c fit. -/
@@ -163,6 +166,7 @@ theorem rightHeldShiftScore_limit (ha : a<c) (hb : c<b)
     let W (n : ℕ) (ω : Ω) := ((∑ i∈Finset.range n,rightRem (a,b,c) (s.obs i ω))-
       (n:ℝ)*(∫ x,rightRem (a,b,c) x ∂law (a,b,c)))/rate n
     have hW := remainder_sum_negligible s (rightRem_measurable (a,b,c)) (rightRem_memLp ha hb)
+    rw [show (criticalRate : ℕ → ℝ) = rate from rfl] at hW
     have hv : Tendsto (fun n ↦ v/rate n) atTop (𝓝 0) := by
       simpa [div_eq_mul_inv,rate,criticalRate] using criticalRate_atTop.inv_tendsto_atTop.const_mul v
     have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).inv_tendsto_atTop

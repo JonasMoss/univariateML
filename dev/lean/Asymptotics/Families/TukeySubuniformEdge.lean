@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TukeyBoundedCap
 public import Asymptotics.Families.TukeyHeldScaleSelection
 public import Asymptotics.Edge.SupportCommon
@@ -722,7 +723,7 @@ theorem criticalRadius_score_limit
     rw [neg_mul] at h
     exact h
   have hmeas : Measurable (criticalRadiusRem 1) := by unfold criticalRadiusRem; fun_prop
-  have hRem := Triang.remainder_sum_negligible R hmeas criticalRadius_rem_memLp
+  have hRem := Edge.Gaussian.remainder_sum_negligible R hmeas criticalRadius_rem_memLp
   have hRem' : TendstoInMeasure P (fun n ω ↦
     ((∑ i∈Finset.range n,criticalRadiusRem 1 (R.obs i ω))-
       (n:ℝ)*(∫ d,criticalRadiusRem 1 d ∂ν))/r n) atTop (fun _ ↦ 0) := by

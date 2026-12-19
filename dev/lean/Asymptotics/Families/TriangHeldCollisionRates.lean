@@ -1,4 +1,5 @@
 module
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TriangHeldFaceLeftRates
 import all Asymptotics.Families.TriangHeldInterior
 import all Asymptotics.Endpoint.TriangFaceRates
@@ -10,6 +11,8 @@ public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal
 namespace Asymptotics.Endpoint.Triang
+
+open Edge.Gaussian (fixed_curvature_cutoff two_scale_inverse_change secant_square_bound inverse_linearization_point)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
 def HeldCollisionFits {a b : ℝ} (s : IIDSample P (law (a,b,b))) (m : EstimatorSequence Ω Param) :=

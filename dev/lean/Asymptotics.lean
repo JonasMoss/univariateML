@@ -2621,6 +2621,7 @@ public import Asymptotics.Edge.Arrivals
 public import Asymptotics.Edge.Poisson
 public import Asymptotics.Edge.PoissonWindow
 public import Asymptotics.Edge.GaussianRates
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Edge.RareWindow
 public import Asymptotics.Edge.General
 public import Asymptotics.Edge.WindowMixed

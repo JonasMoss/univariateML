@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Families.TukeySubuniformEdge
 import all Asymptotics.Families.TukeyBoundedCap
@@ -242,7 +243,7 @@ theorem criticalLoc_truth_score (s : IIDSample P (law (subuniformParam (1/2)))) 
     unfold criticalLocScore criticalLocSmooth
     have hi i := (s.law i).aemeasurable
     fun_prop
-  · have hR := Triang.remainder_sum_negligible s criticalLocRem_measurable criticalLocRem_memLp
+  · have hR := Edge.Gaussian.remainder_sum_negligible s criticalLocRem_measurable criticalLocRem_memLp
     rw [criticalLocRem_mean] at hR
     apply hR.congr_left
     intro n

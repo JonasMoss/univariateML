@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Endpoint.GEVLocalUniform
 import all Asymptotics.Edge.General
 public import Asymptotics.Endpoint.TriangFit
@@ -60,7 +61,7 @@ theorem critical_uniform_inverse_square {a : ℝ} (ha : 0<a)
     ((lt_div_iff₀ hn').mp (by simpa [div_eq_mul_inv,mul_comm] using hn :
       4*B' < (∑ i ∈ Finset.range n,g (s.obs i ω))/(n:ℝ))).le
   intro e he hf
-  have hh := Triang.fixed_curvature_point (d:=fun i ↦ s.obs i ω) hδ
+  have hh := Edge.Gaussian.fixed_curvature_point (d:=fun i ↦ s.obs i ω) hδ
     (fun i _ ↦ hpos i) hfixed ⟨abs_nonneg _,he⟩ ⟨abs_nonneg _,he⟩
   apply (mul_le_mul_of_nonneg_right (le_max_left B 1) hn'.le).trans (hh.trans ?_)
   apply Finset.sum_le_sum

@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.GPDHeldScale
 public import Asymptotics.Endpoint.GPDCritical
 import all Asymptotics.Endpoint.GPDJoint
@@ -846,7 +847,7 @@ private theorem critical_fixed_cross_good (s : IIDSample P (powerBetaLaw 2))
   let := distanceLaw_probability (by norm_num : (0:ℝ)<2)
   let B := 4*K+C+1
   have hB : 0<B := by dsimp [B]; linarith
-  obtain ⟨δ,hδ,hcut⟩ := Triang.fixed_curvature_cutoff
+  obtain ⟨δ,hδ,hcut⟩ := Edge.Gaussian.fixed_curvature_cutoff
     (Edge.powerBeta_edge (by norm_num : (1:ℝ)<2))
     (Edge.powerBeta_density (by norm_num : (1:ℝ)<2)) (distanceSample s) B hB
   let A (n : ℕ) := {ω | (∑ i : Fin n,(tailInverse δ (1-s.obs i ω))^2)<4*B*(n:ℝ)}

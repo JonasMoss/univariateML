@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TriangHeldModeEndpoints
 import all Asymptotics.Families.TriangHeldModeEndpoints
 import all Asymptotics.Endpoint.TriangFit
@@ -12,6 +13,8 @@ public section
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal BigOperators
 namespace Asymptotics.Endpoint.Triang
+
+open Edge.Gaussian (fixed_curvature_cutoff two_scale_inverse_change secant_square_bound inverse_linearization_point)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {p : Param}
 

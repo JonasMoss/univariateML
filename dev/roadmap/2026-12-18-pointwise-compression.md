@@ -149,7 +149,7 @@ are a literal pair. *Checked.* Both are now replaced by
 
 | Finding | Lines | Evidence |
 |---|---:|---|
-| The endpoint template is repeated in GEV, GPD, PowerBeta and the triangular critical files: confine, curvature, mixed localization, oracle, product law | 15–18k | estimate |
+| Endpoint-plus-nuisance laws are proved by two designs (see the step 5 survey). The GEV critical files copy the fractional ones, and the GPD and GEV oracle machinery could give way to the GB2-clan design | ~1.5k copies; 5–8k for the migration | checked names; migration estimated |
 | `Endpoint/PowerBeta` restates the window lemmas of `Edge/General` (`window_count_mass_limit`, `window_count_event_limit`, `bounded_window_sum_limit`, `fixed_window_crossing_limit`), and `Edge/General` imports `PowerBeta` | ~2.3k | checked names and import |
 | Regime clones in Pareto, Twopiece, Sged, Gen and Tukey | 10–15% of those clusters | partly diffed |
 | Poisson arrivals from exponential spacings are defined at least nine times, and the hard-edge versus positive-width winner argument is rebuilt about eight times | 5–10k | estimate |
@@ -175,7 +175,8 @@ imports a Families file.
 `Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
 (*checked*). The [Lean README](../lean/Asymptotics/README.md) still
 recommends `MonotoneClosure`. Per the sweep, `Endpoint/Complementarity`,
-`BranchParity`, `ArrivalSums` and `GEVTransfer` have no importer either.
+`BranchParity` and `ArrivalSums` have no importer either; `GEVTransfer`
+had none and is deleted.
 
 **The README routes do not match use.** The README lists the Concave,
 WaldLocal and Reparam routes. The families mostly use
@@ -206,16 +207,107 @@ formulas, KL gaps, signs of inward scores, and race and Poisson calculations.
    the projected argmax. Keep three remainder providers: Hessian envelope,
    concavity and chaining. Add one restriction step that carries each
    certificate to an isometric slice.
-5. **Add an `EndpointNuisanceModel` parametrized by $\alpha$.** Its fields are
-   `EdgeLaw`, an inverse-distance plus smooth score decomposition, an $L^2$
-   nuisance score, uniform curvature on a box and consistency. It gives
-   one `global_joint_limit` per regime. State the limit experiments before
-   restriction so that held regimes become instances.
+5. **Add an `EndpointNuisanceModel`.** Revised after the
+   [survey](#step-5-survey): delete the copies inside the GEV and GPD
+   pipelines and move the shared critical toolkit to `Edge/`. A
+   cross-family structure would close no open row.
 
-Step 5 carries most of the savings and the observation useful for the
-[paper](2026-11-02-ml-difficulties-paper.md). A general argmax theorem for
-point processes is hard to formalize. Stating the experiment one regime
-at a time is the cheaper route.
+### Step 5 survey
+
+Read-only survey of 19 December 2026 of the GEV, GPD, PowerBeta, Unit and
+triangular files and of the GB2 clan. Theorem names were checked by
+`grep`.
+
+**The original premise was wrong in three places.**
+
+* PowerBeta has no nuisance. It is the scalar endpoint model and the
+  instance of `Edge/General` that the others reuse.
+* The triangular mode has no first-order condition: the likelihood is
+  kinked in $c$ and the fitted mode is an observation. The proof
+  replaces score and curvature by a CDF equation (`mode_count_bracket`,
+  `mode_cdf_taylor`). The face regime, about 4.2k lines, is a
+  two-dimensional Poisson argmax and not a product of an endpoint and a
+  nuisance law. The triangular model is not an instance.
+* The endpoint-plus-nuisance pipelines are GPD (4.4k lines), GEV (9.9k),
+  their held variants (GEV held shape and chord 4.0k, GPD held scale and
+  shape 6.8k) and the GB2 clan (Pareto, GenBeta, NSBeta, ParetoClan,
+  about 16k).
+
+**One log density.** In an endpoint chart, with $y=e-x$,
+
+$$
+\log f(x;e,\theta)=(\kappa(\theta)-1)\log y+c(\theta,e)+g(\theta,y).
+$$
+
+| Family | $\kappa$ | $c(\theta,e)$ | $g(\theta,y)$ |
+|---|---|---|---|
+| GPD | $\alpha$ | $\log\alpha-\alpha\log e$ | $0$ |
+| GEV | $\alpha$ | $\log\alpha-\alpha\log a$ | $-(y/a)^\alpha$ |
+| GB2 clan | $p_0p_1$ | | $-(p_1+q)\log(1+(y/s)^{p_0})$ |
+
+The term $g$ is smooth in $y^\kappa$, not in $y$. For GEV
+$\partial_y^2g\asymp y^{\alpha-2}$ is unbounded at the edge when
+$\alpha<2$, with a favourable sign. So the model must assume a curvature
+bound, not smoothness of $g$. When $\kappa$ depends on $\theta$, the cross
+block carries $\kappa'(\theta)\sum_i y_i^{-1}$, which endpoint stationarity
+controls.
+
+**Two designs.**
+
+* **A. Oracle plus hybrid localization (GPD, GEV).** An endpoint oracle
+  with $\theta$ known and a nuisance oracle with $e$ known have a joint
+  limit. A deterministic theorem (`GEV.hybrid_localization`,
+  `GPDJoint.deterministic_mixed_endpoint_bound`) bounds the mixed-norm
+  distance between the joint fit and the hybrid point. It uses box
+  curvature $c(\sum_i y_i^{-2}p_1^2+n\lVert p_\theta\rVert^2)\le-\nabla^2\ell_n$,
+  a hybrid score bound of order $\sqrt n/r_n$ and one near observation.
+  It needs $\sqrt n/r_n\to0$ and so covers $1<\alpha\le2$ only, with a
+  separate transfer per regime.
+* **B. Concavity on a fixed ball plus a local root (GB2 clan).**
+  `Edge/OneSidedCurvature` gives strict concavity on a deterministic ball
+  with probability tending to one, because the endpoint curvature has
+  mean $-\infty$. `Edge/CurvatureSelection.agreement` identifies the
+  global fit with the local root, and `transfer` carries the local
+  root's limit. The family supplies `ParetoJointGlobal.Inputs` (exterior
+  box, envelope, sign of the nuisance curvature) and the local root
+  limit. The global step is the same for every $\alpha>1$.
+
+Design B is the template: the regime enters only through the local
+experiment.
+
+**Revised plan.**
+
+1. *Done.* Delete what design A copies. The GEV critical lemmas
+   (`*_below_three`, `*_above_one`, `critical_uniform_smooth_cross`) are
+   gone: the originals now take the weaker shape bound $\beta\le3$, and
+   `uniform_lineCurvature_mixed_of` and `hybrid_localization_of` hold the
+   shared proofs with thin fractional and critical wrappers. The unused
+   GPD Hessian lemmas, `GPDJoint.failure_tendsto_of_ae_eventually` (a copy
+   of `Confine.nullEvent_failure`) and `Endpoint/GEVTransfer` are deleted.
+   `critical_log_oracle_transfer` stays separate from
+   `log_oracle_transfer`: the localization events differ (clearance plus a
+   square law at a fixed radius, against a tight scaled minimum), and a
+   shared statement would need about ten regime hypotheses.
+2. *Done.* The $\alpha=2$ toolkit moved from `Endpoint/TriangFit` to
+   [Edge/CriticalCurvature](../lean/Asymptotics/Edge/CriticalCurvature.lean)
+   (namespace `Edge.Gaussian`): `fixed_curvature_cutoff`,
+   `fixed_curvature_point`, `inverse_change`, `two_scale_inverse_change`,
+   `secant_square_bound`, `inverse_linearization_point` and
+   `remainder_sum_negligible`, the last now stated at `criticalRate`.
+   `Triang.rowSum` is already an export of `Edge.Joint.rowSum`.
+3. *Dropped.* A cross-family `EndpointNuisanceModel` in `Edge/` would
+   close no row. All 88 `lean-local` rows of the
+   [global map](../research/asymptotics-coverage/global.csv) have verdict
+   `unbounded`: a free lower exponent permits a spike (54), a moving
+   endpoint has its own shape free (27), and four more collapse. No global
+   MLE exists there, and the local fit is the final statement. GPD and GEV
+   avoid the spike by restricting $\xi\ge-1$. The global step of the GB2
+   clan is already short (`ParetoJointGlobal.Inputs`, two instances), so
+   lifting it compresses little.
+4. *Optional.* Moving GPD and GEV from design A to design B would remove
+   the oracle machinery (estimate 5–8k lines) but rewrites proved files.
+   GEV already proves concavity on a fixed ball
+   (`uniform_lineCurvature_mixed`), which is design B's input.
 
 ## Progress
 
@@ -347,7 +439,9 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `profiled_lr_of_expansions` now lives in `Face/Hessian`, where
   `profiled_lr` is its corollary. `PrenticeNormalFace.local_joint_event`
   is now one application of `Face/Hessian.local_joint_event`.
-* Step 5 (the `EndpointNuisanceModel`) is not started.
+* Step 5: the [survey](#step-5-survey) revised the plan. Items 1 and 2
+  are done (`ebc90080` and the following commit), net about 1.3k lines;
+  item 3 is dropped.
 
 ## Trigger to revisit
 

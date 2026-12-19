@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Endpoint.GEVReported
 import all Asymptotics.Endpoint.GEVConfine
 import Asymptotics.Endpoint.TriangFit
@@ -42,7 +43,7 @@ theorem critical_remainder {a : ℝ} (ha : 0<a)
   have hl : MemLp (powerScore a 2) 2 (distanceLaw a 2) :=
     (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).mpr
       (powerScore_square_integrable ha (by norm_num : (1:ℝ)<2))
-  exact Triang.remainder_sum_negligible s hm hl
+  exact Edge.Gaussian.remainder_sum_negligible s hm hl
 
 /-- The full known-nuisance endpoint score at the truth has the same
 Gaussian limit as its singular inverse-distance component. -/
@@ -374,7 +375,7 @@ theorem critical_endpoint_oracle_linearization {a : ℝ} (ha : 0<a)
       rw [← div_right_comm K (r n) t] at hh
       exact ((div_lt_iff₀ ht).mp hh).le.trans_eq (mul_comm _ _)
     have hQ1 : |Q n ω-k|≤t := (lt_of_not_ge hgood.1).le
-    have hsec := Triang.secant_square_bound hr ht.le htHalf (fun i _ ↦ hd i) hClear'
+    have hsec := Edge.Gaussian.secant_square_bound hr ht.le htHalf (fun i _ ↦ hd i) hClear'
     have hcoef : |(∑ i∈Finset.range n,(s.obs i ω*(s.obs i ω+b.estimate n ω))⁻¹)/(r n)^2-k|≤M*t := by
       have hh := abs_sub_le ((∑ i∈Finset.range n,(s.obs i ω*(s.obs i ω+b.estimate n ω))⁻¹)/(r n)^2) (Q n ω) k
       change _≤2*t*Q n ω at hsec
@@ -398,7 +399,7 @@ theorem critical_endpoint_oracle_linearization {a : ℝ} (ha : 0<a)
         have h := mul_le_mul_of_nonneg_left hB (show 0≤2*k*(n:ℝ) by positivity)
         convert h using 1 <;> field_simp [hr.ne'] <;> ring
       linarith only [hh,hR0,hR1]
-    have hlin := Triang.inverse_linearization_point hr hk (z:=b.estimate n ω)
+    have hlin := Edge.Gaussian.inverse_linearization_point hr hk (z:=b.estimate n ω)
       (S:=S n ω) (R0:=R0 n) (R1:=R1 n ω) (fun i _ ↦ hd i)
       (fun i hi ↦ by linarith only [hf i (Finset.mem_range.mp hi)]) hfit
     have hzero : (R0 n-(∑ i∈Finset.range n,(s.obs i ω)⁻¹))/r n+S n ω=0 := by

@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Edge.CriticalCurvature
 public import Asymptotics.Families.TukeyCriticalLocation
 import all Asymptotics.Families.TukeyCriticalLocation
 import all Asymptotics.Families.TukeySubuniformEdge
@@ -671,8 +672,8 @@ theorem pairTruthScore_limit (s : IIDSample P (law (subuniformParam (1/2)))) :
     fun_prop
   · have hmL : Measurable (pairRemL (0,0)) := by unfold pairRemL pairRadicand; fun_prop
     have hmR : Measurable (pairRemR (0,0)) := by unfold pairRemR pairRadicand; fun_prop
-    have hL := Triang.remainder_sum_negligible s hmL pairRemL_memLp
-    have hR := Triang.remainder_sum_negligible s hmR pairRemR_memLp
+    have hL := Edge.Gaussian.remainder_sum_negligible s hmL pairRemL_memLp
+    have hR := Edge.Gaussian.remainder_sum_negligible s hmR pairRemR_memLp
     have h := pair_zero_of_coords hL hR
     apply h.congr_left
     intro n
