@@ -58,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), localize the unrestricted fits and extend the cutoff windows. |
+| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), exclude large transformed widths and pass to the global law. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -73,7 +73,50 @@ control of an infinite tail of marks.
 ## Huber likelihood windows
 
 Both Huber rows ask for the **global fit with all three parameters free**.
-The fixed-nuisance results in Lean specify the two cutoff windows.
+[HuberWindowFit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+allows all locations and all positive scales on each fixed cutoff window.
+In standardized coordinates the two versions of `window_fit` give the
+joint law of the fitted cutoff, gain over the best unrestricted face,
+and fitted nuisance errors. Write $u$ for the width coordinate and
+$(U_T,M_T)$ for the maximizing width and maximum of the limiting
+drifted Gaussian curve on $[0,T]$. The third column gives the limit
+of the first two reported quantities. The last column gives the
+independent limit of the root-$n$ location and scale errors.
+
+| Truth | Width $u$ | Cutoff statistic and gain | Nuisance estimates |
+|---|---|---|---|
+| Laplace | $n^{1/3}\epsilon^2$ | $(\sqrt{U_T},M_T)$ for $n^{1/6}\hat\epsilon$ and gain | $N(0,I_2)$ using effective scale $\sigma/\epsilon$ |
+| Normal | $e^{-t/3}$, $t=b_n(\epsilon-b_n)$ | $(-3\log U_T,M_T)$ for fitted shift and gain | $N(0,\operatorname{diag}(1,1/2))$ using ordinary scale |
+
+[HuberWindowLaw](../../lean/Asymptotics/Families/HuberWindowLaw.lean)
+gives existence of a measurable choice maximizing with probability
+tending to one, and the limit for **every** such choice. The continuous
+profile agrees with the unrestricted profile at all cutoffs simultaneously
+with probability tending to one. On exceptional samples the construction
+uses the rectangle $[-1,1]\times[1/2,3/2]$. At the exact normal decision
+the reported shift is set to zero.
+
+The reason refitting works uniformly is that subtracting the likelihood
+at the true location and scale **at the same cutoff** removes the whole
+cutoff term from the local expansion. At each cutoff the standardized
+loss is convex. [HuberWindowBarrier](../../lean/Asymptotics/Families/HuberWindowBarrier.lean)
+therefore applies one root-$n$ bound to all competitive nuisance pairs,
+using the inverse-scale argument below.
+[HuberWindowRefit](../../lean/Asymptotics/Families/HuberWindowRefit.lean)
+then compares every maximizing pair with the feasible quadratic optimum
+$I^{-1}Z_n$. The quadratic loss from moving away is at least half the
+squared distance, giving uniform $o_P(1)$ error on the root-$n$ scale.
+
+[HuberWindowGap](../../lean/Asymptotics/Families/HuberWindowGap.lean)
+also rules out near-maximizers at the true face. For every $T>0$ and
+failure probability $\eta>0$, some $\delta>0$ works for all sufficiently
+large $n$. The outer probability that **any** trial with $u\le\delta$
+comes within $\delta$ log likelihood units of the window optimum is
+below $\eta$. This includes the exact face and arbitrary nuisance
+parameters. In the normal chart this excludes the large positive
+shift tail. The remaining escape direction for both laws is $u\to\infty$.
+
+### Fixed nuisance benchmarks
 
 * At [Laplace truth](../evaluations/2026-12-14-huber-laplace.md),
   [HuberCoreFit](../../lean/Asymptotics/Families/HuberCoreFit.lean)
@@ -175,8 +218,8 @@ near zero under drift $-ju^3/2$. The Laplace application verifies these
 conditions with $j=1/20$. The
 [normal application](../../lean/Asymptotics/Families/HuberTailGeometry.lean)
 verifies the same conditions with $j=12$. Both global proofs still
-require localization of the Huber maximizers in the nuisance coordinates
-and as the upper limit in $u$ grows.
+require exclusion of large $u$ with unrestricted nuisance parameters
+and transfer of the window laws as $T$ grows.
 
 Run the following from the repository root to check the Lean modules.
 
@@ -189,7 +232,9 @@ LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.Huber{CoreRefitMoment,CoreRefitShift,CoreRefit,CorePlug,TailRefit} \
   Asymptotics.Families.Huber{NormalLAN,LaplaceLAN,JointExpansion} \
   Asymptotics.Families.Huber{Profile,CoreProfile,TailProfile,ProfileLimit,ProfileFit} \
-  Asymptotics.Families.Huber{FaceBarrier,BeatFace}
+  Asymptotics.Families.Huber{FaceBarrier,BeatFace} \
+  Asymptotics.Families.Huber{CoreSlice,TailSlice,NuisanceArgmax} \
+  Asymptotics.Families.HuberWindow{Barrier,Refit,Select,Choice,Law,Gap,Fit}
 ```
 
 ## Smoothing, minima and knots in Lean

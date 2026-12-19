@@ -26,8 +26,16 @@ any root-$n$ tight plug-in.
 [HuberCore.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
 proves that a finite trial in the window strictly beats the best
 Laplace fit over **all** locations and positive scales with probability
-tending to one. Localization and the law of the unrestricted Huber
-fit remain open in Lean. See the
+tending to one.
+
+[HuberCore.window_fit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+allows all locations and all positive effective scales on $0\le u\le T$.
+It gives the joint limit of $n^{1/6}\hat\epsilon$, gain over the best
+Laplace fit and the two root-$n$ nuisance errors, using $\hat b-1$
+at standardized truth. The nuisance limit is $N(0,I_2)$, independent
+of the limiting cutoff process. The theorem `near_face_gap` also excludes
+uniformly near-optimal trials with $u$ close to zero. Large $u$, transfer
+as $T$ grows and finite-sample uniqueness remain open in Lean. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 **Result.** With probability tending to one the exact global maximum

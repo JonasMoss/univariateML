@@ -2399,6 +2399,16 @@ public import Asymptotics.Families.HuberTailProfile
 public import Asymptotics.Families.HuberTailRefit
 public import Asymptotics.Families.HuberFaceBarrier
 public import Asymptotics.Families.HuberBeatFace
+public import Asymptotics.Families.HuberCoreSlice
+public import Asymptotics.Families.HuberTailSlice
+public import Asymptotics.Families.HuberNuisanceArgmax
+public import Asymptotics.Families.HuberWindowBarrier
+public import Asymptotics.Families.HuberWindowRefit
+public import Asymptotics.Families.HuberWindowSelect
+public import Asymptotics.Families.HuberWindowChoice
+public import Asymptotics.Families.HuberWindowLaw
+public import Asymptotics.Families.HuberWindowGap
+public import Asymptotics.Families.HuberWindowFit
 public import Asymptotics.Families.NIGNormalConeChart
 public import Asymptotics.Families.SkewTHalfAgreement
 public import Asymptotics.Families.SkewTHalfApprox

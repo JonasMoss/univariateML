@@ -40,8 +40,18 @@ any root-$n$ tight plug-in.
 [HuberTail.beat_fitted_face](../../lean/Asymptotics/Families/HuberBeatFace.lean)
 proves that a finite trial in the window strictly beats the best
 normal fit over **all** locations and positive scales with probability
-tending to one. The global Huber argument still needs control outside
-the nuisance box and as $A\to-\infty$. See the
+tending to one.
+
+[HuberTail.window_fit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
+gives the first-order joint limit (2) on $[A,\infty]$ with all
+locations and positive scales allowed. It uses $\sqrt n(\hat\sigma-1)$
+at standardized truth. The nuisance limit is $(A_0,B_0/2)$ for independent
+$A_0\sim N(0,1)$ and $B_0\sim N(0,2)$, independent of the limiting
+cutoff process. The theorem `near_face_gap` excludes uniformly near-optimal
+trials as $t\to+\infty$, including the exact normal. The remaining
+first-order step is exclusion of large negative shifts and transfer as
+$A\to-\infty$. Finite-sample uniqueness and the finer corrections in (3)
+remain separate written arguments. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result
