@@ -64,6 +64,7 @@ public import Asymptotics.Convex.Expansion
 public import Asymptotics.Convex.Likelihood
 public import Asymptotics.Convex.Quadratic
 public import Asymptotics.Convex.Gaussian
+public import Asymptotics.Convex.BallGlobal
 public import Asymptotics.Families.Gamma
 public import Asymptotics.Local.Gaussian
 public import Asymptotics.Local.Near

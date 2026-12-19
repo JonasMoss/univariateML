@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.NSBetaConditionalJoint
+public import Asymptotics.Convex.BallGlobal
 import all Asymptotics.Families.Beta
 
 set_option linter.style.header false
@@ -154,29 +155,7 @@ theorem exists_joint_conditional_fit {p : V} (ha : 0<p 0) (hb : 0<p 1) (ha1 : p 
   exact hw ⟨(half_pos ha).trans_le (hN (m n w) h' 0),(half_pos hb).trans_le (hN (m n w) h' 1)⟩
 
 
-/-- On a convex slice a local maximum of a concave criterion is a
-global maximum on that slice. -/
-theorem local_max_global {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {D : Set E} {f : E→ℝ} (hc : ConcaveOn ℝ D f) {x : E}
-    (hx : x∈D) (hm : IsLocalMax f x) : IsMaxOn f D x := by
-  intro y hy
-  by_contra! h
-  let g (t : ℝ) := (1-t)•x+t•y
-  have hg : Tendsto g (𝓝[>] 0) (𝓝 x) := by
-    have hc' : Continuous g := by unfold g; fun_prop
-    have H := hc'.continuousAt (x:=0)
-    rw [ContinuousAt,show g 0=x by simp [g]] at H
-    exact H.mono_left nhdsWithin_le_nhds
-  have hlocal : ∀ᶠ t : ℝ in 𝓝[>] 0,f (g t)≤f x := hg.eventually hm
-  have hlow : ∀ᶠ t : ℝ in 𝓝[>] 0,0<t := self_mem_nhdsWithin
-  have hhigh : ∀ᶠ t : ℝ in 𝓝[>] 0,t<1 := mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num))
-  have hsmall := hlow.and hhigh
-  obtain ⟨t,ht,ht'⟩ := (hsmall.and hlocal).exists
-  have H := hc.2 hx hy (show 0≤1-t by linarith [ht.2]) ht.1.le
-    (show 1-t+t=1 by ring)
-  change (1-t)*f x+t*f y≤f (g t) at H
-  change ¬ f y≤f x at h
-  nlinarith [mul_pos ht.1 (sub_pos.mpr (lt_of_not_ge h))]
+alias local_max_global := BallGlobal.local_max_global
 
 def domain (p : V) (e : Fin k ↪ Fin 2) (n : ℕ) : Set F :=
   {v | 0<nuisance p e n v 0 ∧ 0<nuisance p e n v 1}
