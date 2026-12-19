@@ -81,6 +81,24 @@ theorem NearMaximizes.meanGap_le_inv {sample : IIDSample P ν} {ℓ : X → E �
     (n : ℝ)⁻¹ * sampleLogLikelihood sample ℓ n w (m.estimate n w) ≤ (n : ℝ)⁻¹
   linarith only [hmul]
 
+/-- Consistency when every ball complement in the domain is excluded: the
+confinement step of `consistent_of_positive_excludes` is vacuous for
+`K = domain`. -/
+theorem _root_.Asymptotics.consistent_of_ball_excludes {Θ : Type*} [NormedAddCommGroup Θ]
+    [NormedSpace ℝ Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    {C : ℕ → Ω → Θ → ℝ} {domain : Set Θ} {truth : Θ}
+    (m : EstimatorSequence Ω Θ) {slack : ℕ → Ω → ℝ}
+    (hE : ∀ r > (0 : ℝ), ∃ δ > 0, Excludes P C (domain \ Metric.ball truth r) δ)
+    (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hfit : Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ domain ∧
+      C n ω (m.estimate n ω) ≤ slack n ω)}) atTop (𝓝 0)) :
+    Consistent P m.estimate truth := by
+  refine consistent_of_positive_excludes m (K := domain)
+    ⟨1, one_pos, fun _ ↦ univ, by simp, by simp⟩ (fun ε hε ↦ ?_) hs hfit
+  obtain ⟨δ, hδ, h⟩ := hE ε hε
+  exact ⟨δ, hδ, h.mono (fun q hq ↦ ⟨hq.1, fun hh ↦ not_lt_of_ge hq.2 (Metric.mem_ball.mp hh)⟩)
+    le_rfl⟩
+
 /-- The empirical gradient at a near-maximizer is small after root-N
 normalization, when the mean Hessian is bounded on a fixed neighborhood. -/
 theorem normalized_fit_score_small {p : InteriorPoint E} {ℓ : X → E → ℝ}

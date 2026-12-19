@@ -483,12 +483,8 @@ theorem consistent_near {p : V} (hp : p∈chartDomain)
     {slack : ℕ → Ω → ℝ} (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
     (hfit : Tendsto (fun n ↦ P {w | ¬ (m.estimate n w ∈ chartDomain ∧
       meanGap sample chartLog p n w (m.estimate n w) ≤ slack n w)}) atTop (𝓝 0)) :
-    Consistent P m.estimate p := by
-  apply consistent_of_positive_excludes m (K := chartDomain) _ _ hs hfit
-  · refine ⟨1,one_pos,fun _ ↦ univ,?_,?_⟩ <;> simp
-  · intro ε hε
-    obtain ⟨δ,hδ,h⟩ := excludes_outside_ball hp sample hε
-    exact ⟨δ,hδ,h.mono (fun q hq ↦ ⟨hq.1,fun hh ↦ not_lt_of_ge hq.2 (Metric.mem_ball.mp hh)⟩) le_rfl⟩
+    Consistent P m.estimate p :=
+  consistent_of_ball_excludes m (fun _ hr ↦ excludes_outside_ball hp sample hr) hs hfit
 
 theorem consistent {p : V} (hp : p∈chartDomain)
     {D : Set V} (hD : D⊆chartDomain) (ht : p∈D)
