@@ -140,16 +140,13 @@ theorem joint_integral_logDensity_lt {p w : Parameter} (hp : p ∈ domain)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem fixed_consistent_near {p : Parameter} (hp : p∈domain)
-    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω Parameter)
-    {slack : ℕ → Ω → ℝ} (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
-    (hfit : Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ fixedDomain p.1 ∧
-      meanGap sample logDensity p n ω (m.estimate n ω) ≤ slack n ω)}) atTop (𝓝 0)) :
-    Consistent P m.estimate p := by
+/-- Uniform Wald separation on any compact fixed-shape search. -/
+theorem fixed_compact_excludes {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) {K : Set Parameter} (hK : IsCompact K)
+    (hKD : K ⊆ fixedDomain p.1) (ε : ℝ) (hε : 0 < ε) :
+    ∃ δ > 0, Excludes P (meanGap sample logDensity p)
+      (K ∩ {θ | ε ≤ dist θ p}) δ := by
   let := probability hp
-  obtain ⟨K,hK,hKD,hE⟩ := fixed_confines hp sample
-  apply consistent_of_positive_excludes m hE _ hs hfit
-  intro ε hε
   let A := K ∩ {θ : Parameter | ε ≤ dist θ p}
   have hA : IsCompact A := hK.inter_right
     (isClosed_le continuous_const (continuous_id.dist continuous_const))
@@ -179,6 +176,30 @@ theorem fixed_consistent_near {p : Parameter} (hp : p∈domain)
     have hpeak := fixed_peak hp (hKD hu.1) ha (show a≤width u from hu.2.le)
     unfold logDensity
     linarith [loss_nonneg (hKD hu.1).1 x]
+
+/-- The separation holds simultaneously over the entire fixed-shape model. -/
+theorem fixed_excludes_away {p : Parameter} (hp : p ∈ domain)
+    (sample : IIDSample P (law p)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ δ > 0, Excludes P (meanGap sample logDensity p)
+      (fixedDomain p.1 ∩ {θ | ε ≤ dist θ p}) δ := by
+  obtain ⟨K,hK,hKD,a,ha,hE⟩ := fixed_confines hp sample
+  obtain ⟨b,hb,h⟩ := fixed_compact_excludes hp sample hK hKD ε hε
+  refine ⟨min a b,lt_min ha hb,(hE.union h).mono ?_ le_rfl⟩
+  rintro q ⟨hq,he⟩
+  by_cases hq' : q ∈ K
+  · exact Or.inr ⟨hq',he⟩
+  · exact Or.inl ⟨hq,hq'⟩
+
+theorem fixed_consistent_near {p : Parameter} (hp : p∈domain)
+    (sample : IIDSample P (law p)) (m : EstimatorSequence Ω Parameter)
+    {slack : ℕ → Ω → ℝ} (hs : TendstoInMeasure P slack atTop (fun _ ↦ 0))
+    (hfit : Tendsto (fun n ↦ P {ω | ¬ (m.estimate n ω ∈ fixedDomain p.1 ∧
+      meanGap sample logDensity p n ω (m.estimate n ω) ≤ slack n ω)}) atTop (𝓝 0)) :
+    Consistent P m.estimate p := by
+  let := probability hp
+  obtain ⟨K,hK,hKD,hE⟩ := fixed_confines hp sample
+  apply consistent_of_positive_excludes m hE _ hs hfit
+  exact fixed_compact_excludes hp sample hK hKD
 
 theorem fixed_consistent {p : Parameter} (hp : p∈domain)
     (sample : IIDSample P (law p)) {D : Set Parameter} (hD : D⊆fixedDomain p.1)

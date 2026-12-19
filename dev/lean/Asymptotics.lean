@@ -167,6 +167,8 @@ public import Asymptotics.Chaining.FourthMoment
 public import Asymptotics.Chaining.Equicontinuity
 public import Asymptotics.Chaining.SumModulus
 public import Asymptotics.Chaining.SumExpansion
+public import Asymptotics.Chaining.EnergyPeeling
+public import Asymptotics.Chaining.EnergySharp
 public import Asymptotics.Chaining.SumProjection
 public import Asymptotics.Chaining.Local
 public import Asymptotics.Chaining.NormalLocation
@@ -1821,6 +1823,11 @@ public import Asymptotics.Families.GB2CubicImprove
 public import Asymptotics.Families.GB2CubicSharp
 public import Asymptotics.Families.GB2CubicJoint
 public import Asymptotics.Families.GB2CubicJointFit
+public import Asymptotics.Families.GB2CubicLoss
+public import Asymptotics.Families.GB2CubicShell
+public import Asymptotics.Families.GB2CubicLocal
+public import Asymptotics.Families.GB2CubicRates
+public import Asymptotics.Families.GB2CubicSharpGlobal
 public import Asymptotics.Families.RateupJointContrast
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupMarkedArgmax

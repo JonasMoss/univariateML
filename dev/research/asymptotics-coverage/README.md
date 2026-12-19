@@ -365,7 +365,10 @@ sample over every positive tuple.
 At double Pareto truth the reciprocal power has a cube-root rate.
 Lean gives the [profiled width, likelihood gain and independent regular score](../evaluations/2026-12-13-gb2-edges.md#refitting-the-join-and-both-rates-in-lean)
 on compact rescaled width intervals while refitting the join and tail
-rates locally. The two unrestricted global laws remain written.
+rates locally. The [joint rate bound and sharp comparison](../evaluations/2026-12-13-gb2-edges.md#localization-and-exclusion-of-the-sharp-face-in-lean)
+cover a fixed neighborhood for smooth trials and the entire sharp
+family. A finite trial beats the unrestricted sharp maximum with
+probability tending to one. The two global estimator laws remain written.
 
 ## Normal inverse Gaussian
 
