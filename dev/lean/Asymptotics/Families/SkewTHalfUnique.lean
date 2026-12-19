@@ -32,41 +32,32 @@ open SkewTHalfPenalty SkewTHalfWindow
 
 variable {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
 
-include ht in
-theorem exists_winner :
-    ∃ a : Path → Point, Measurable a ∧ ∀ x, a x ∈ insert 0 smooth ∧
-      (x ∈ good → IsMaxOn (limit t x) (insert 0 smooth) (a x)) :=
-  SmoothingPoissonWinner.exists_winner (loss_kernel ht) (fun _ hx ↦ attained ht hx)
+/-- The measurable winner of `SmoothingPoissonWinner` for the Student loss. -/
+noncomputable def choice : SmoothingWinner.Winner (fun _ ↦ insert (0 : Point) smooth) good (limit t) :=
+  (SmoothingPoissonWinner.exists_winner (loss_kernel ht) fun _ hx ↦ attained ht hx).some
 
-noncomputable def winner : Path → Point := (exists_winner ht).choose
+noncomputable def winner : Path → Point := (choice ht).pick
 
-theorem measurable_winner : Measurable (winner ht) := (exists_winner ht).choose_spec.1
+theorem measurable_winner : Measurable (winner ht) := (choice ht).measurable
 
 noncomputable def value (x : Path) : ℝ := limit t x (winner ht x)
 
 theorem measurable_value : Measurable (value ht) :=
-  (SmoothingPoissonWinner.measurable_contrast (loss_kernel ht)).comp
-    (measurable_id.prodMk (measurable_winner ht))
+  (choice ht).measurable_value (SmoothingPoissonWinner.measurable_contrast (loss_kernel ht))
 
 theorem winner_spec (x : Path) (hx : x ∈ good) :
     winner ht x ∈ insert 0 smooth ∧ IsMaxOn (limit t x) (insert 0 smooth) (winner ht x) :=
-  ⟨((exists_winner ht).choose_spec.2 x).1, ((exists_winner ht).choose_spec.2 x).2 hx⟩
+  (choice ht).spec hx
 
 include ht in
 theorem unique : ∀ᵐ x ∂stdExpSpace, {p | p ∈ insert (0 : Point) smooth ∧
-    IsMaxOn (limit t x) (insert 0 smooth) p}.Subsingleton := by
-  refine SmoothingPoissonWinner.unique (loss_kernel ht) (SkewTHalfKernel.kernel ht.1)
-    (funext (SkewTHalfKernel.kernel_loss ht.1)) (measurable_value ht) ?_
-  intro x hx
-  obtain ⟨hp, hm⟩ := winner_spec ht x hx
-  exact hm.isLUB hp
+    IsMaxOn (limit t x) (insert 0 smooth) p}.Subsingleton :=
+  SmoothingPoissonWinner.unique (loss_kernel ht) (SkewTHalfKernel.kernel ht.1)
+    (funext (SkewTHalfKernel.kernel_loss ht.1)) (measurable_value ht) fun _ hx ↦ (choice ht).isLUB hx
 
 theorem unique_winner : ∀ᵐ x ∂stdExpSpace, ∀ p : Point,
-    (p ∈ insert 0 smooth ∧ IsMaxOn (limit t x) (insert 0 smooth) p) ↔ p = winner ht x := by
-  filter_upwards [good_ae gap_upper_ae, unique ht] with x hx hi
-  have hw := winner_spec ht x hx
-  intro p
-  exact ⟨fun hp ↦ hi hp hw, fun he ↦ he.symm ▸ hw⟩
+    (p ∈ insert 0 smooth ∧ IsMaxOn (limit t x) (insert 0 smooth) p) ↔ p = winner ht x :=
+  (choice ht).unique_winner (good_ae gap_upper_ae) (unique ht)
 
 theorem limit_zero (x : Path) : limit 0 x = LeftEMGEdgeWindow.limit x := by
   ext p

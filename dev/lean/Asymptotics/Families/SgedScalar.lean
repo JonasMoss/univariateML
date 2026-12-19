@@ -28,8 +28,7 @@ open SgedThin (thinned)
 open BhattSigns (idx)
 open Twopiece4GedPathLaw (headTail)
 open Twopiece4GedGlobalPoisson
-
-noncomputable def times (x : ℕ → ℝ) (i : ℕ) := ∑ j ∈ Finset.range (i + 1), x j
+open OrderedArrivals (times)
 
 noncomputable def diff (x : ℕ → ℝ) : ℕ → ℝ
   | 0 => x 0

@@ -8,9 +8,9 @@ set_option linter.style.header false
 /-! # A measurable and almost surely unique winner for Poisson smoothing
 
 A gap at zero precedes the rate-one arrivals. A continuous decreasing
-integrable loss gives summable penalties on all good paths. The infimum
-of finite contrasts is an upper semicontinuous envelope on positive widths,
-which supplies a measurable selector. Varying adjacent spacings in opposite
+integrable loss gives summable penalties on all good paths, so the contrast
+is a series criterion and `SmoothingWinner.series_winner` supplies a
+measurable selector. Varying adjacent spacings in opposite
 directions then identifies every active trial by its far-mark scores.
 
 ## Deviations
@@ -62,47 +62,23 @@ private theorem summable (hψ : SmoothingPenalty.Kernel ψ) {x : ℕ → ℝ} (h
   obtain ⟨_,h⟩ := LeftEMGEdgePenalty.gap_bound hx.1 hx.2.1
   exact hψ.summable (by norm_num : (0 : ℝ) < 1 / 2) h p.1 hp
 
-private noncomputable def finite (ψ : ℝ → ℝ) (n : ℕ) (x : ℕ → ℝ) (p : Point) :=
-  p.1 - ψ (-p.1 / p.2) - ∑ i ∈ Finset.range n, ψ ((gap x i - p.1) / p.2)
-
-private noncomputable def envelope (ψ : ℝ → ℝ) (x : ℕ → ℝ) (p : Point) : EReal :=
-  ⨅ n : ℕ, (finite ψ n x p : EReal)
-
-private theorem envelope_usc (hψ : SmoothingPenalty.Kernel ψ) :
-    UpperSemicontinuousOn (Function.uncurry (envelope ψ)) (univ ×ˢ smooth) := by
-  apply upperSemicontinuousOn_iInf (f := fun n (z : (ℕ → ℝ) × Point) ↦ (finite ψ n z.1 z.2 : EReal))
-  intro n
-  apply ContinuousOn.upperSemicontinuousOn
-  apply continuous_coe_real_ereal.comp_continuousOn
-  have hl := hψ.cont
-  intro z hz
-  have hp : 0 < z.2.2 := hz.2
-  apply ContinuousAt.continuousWithinAt
-  unfold finite gap
-  fun_prop (disch := exact hp.ne')
-
-private theorem envelope_eq (hψ : SmoothingPenalty.Kernel ψ) {x : ℕ → ℝ} (hx : x ∈ good)
-    (p : Point) (hp : p ∈ smooth) : envelope ψ x p = contrast ψ x p := by
-  have ht : 0 < p.2 := hp
-  rw [contrast, ite_eq_left ht, ← sub_sub]
-  apply iInf_eq_of_tendsto
-  · intro a b hab
-    apply EReal.coe_le_coe
-    apply sub_le_sub_left
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hab)
-      (fun _ _ _ ↦ hψ.nonneg _)
-  · exact (continuous_coe_real_ereal.tendsto _).comp
-      ((summable hψ hx p hp).hasSum.tendsto_sum_nat.const_sub _)
-
+/-- A measurable winner on all good paths where the maximum is attained. -/
 theorem exists_winner (hψ : SmoothingPenalty.Kernel ψ)
     (ha : ∀ x ∈ good, ∃ p ∈ insert (0 : Point) smooth,
       IsMaxOn (contrast ψ x) (insert 0 smooth) p) :
-    ∃ a : (ℕ → ℝ) → Point, Measurable a ∧ ∀ x, a x ∈ insert 0 smooth ∧
-      (x ∈ good → IsMaxOn (contrast ψ x) (insert 0 smooth) (a x)) := by
-  obtain ⟨a, hm, hw⟩ := SmoothingWinner.selector (0 : Point) smooth_sigma
-    ⟨(0,1), (zero_lt_one : (0 : ℝ) < 1)⟩ (measurable_contrast hψ) (envelope_usc hψ)
-  exact ⟨a, hm, fun x ↦ ⟨(hw x).1, fun hx ↦
-    ((hw x).2 (envelope_eq hψ hx) (ha x hx)).1⟩⟩
+    Nonempty (SmoothingWinner.Winner (fun _ ↦ insert (0 : Point) smooth) good (contrast ψ)) := by
+  have hl := hψ.cont
+  refine SmoothingWinner.series_winner (0 : Point) smooth_sigma ⟨(0, 1), (zero_lt_one : (0 : ℝ) < 1)⟩
+    (measurable_contrast hψ) (b := fun p ↦ p.1 - ψ (-p.1 / p.2)) (fun p (hp : 0 < p.2) ↦ ?_)
+    (t := fun x p i ↦ ψ ((gap x i - p.1) / p.2)) (fun i z hz ↦ ?_) (fun _ _ _ ↦ hψ.nonneg _)
+    fun x hx ↦ ⟨fun p (hp : 0 < p.2) ↦ ⟨summable hψ hx p hp, ?_⟩, ha x hx⟩
+  · apply ContinuousAt.continuousWithinAt
+    fun_prop (disch := exact hp.ne')
+  · have hp : 0 < z.2.2 := hz.2
+    apply ContinuousAt.continuousWithinAt
+    unfold gap
+    fun_prop (disch := exact hp.ne')
+  · simp only [contrast, if_pos hp, sub_sub]
 
 private theorem contrast_move (hψ : SmoothingPenalty.Kernel ψ) {x : ℕ → ℝ} (hx : x ∈ good)
     {p : Point} (hp : p ∈ smooth) (n : ℕ) (u : ℝ) (hy : move (n + 2) (n + 3) x u ∈ good) :

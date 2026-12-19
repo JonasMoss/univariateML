@@ -59,20 +59,39 @@ theorem arrivals_sum (n : ℕ) (r : ℝ) (x : Fin n→ℝ) (i : Fin n) :
       intro j _
       rw [show n+1-(j.val+1)=n-j.val by omega]
 
+/-- The race is the canonical cumulative harmonic spacing divided by the rate. -/
+theorem arrivals_apply (n : ℕ) (r : ℝ) (x : Fin n→ℝ) (k : Fin n) :
+    arrivals n r x k=expSpacingVector n x k/r := by
+  rw [arrivals_sum,expSpacingVector_apply,Finset.sum_div,← Finset.sum_filter]
+  apply Finset.sum_congr (by ext; simp)
+  intro j _
+  rw [div_div]
+
 /-- Exact finite-sample equality in law for every symmetric observable
 of iid exponential marks and the decreasing-rate race. -/
 theorem arrivals_lintegral (n : ℕ) {r : ℝ} (hr : 0<r)
     (F : (Fin n→ℝ)→ℝ≥0∞) (hF : Measurable F)
     (hsym : ∀ (e : Equiv.Perm (Fin n)) x,F (x ∘ e)=F x) :
     (∫⁻ x,F (arrivals n r x) ∂product n 1)=∫⁻ x,F x ∂product n r := by
-  have he (x : Fin n→ℝ) : arrivals n r x=fun k ↦ expSpacingVector n x k/r := by
-    funext k
-    rw [arrivals_sum,expSpacingVector_apply,Finset.sum_div,← Finset.sum_filter]
-    apply Finset.sum_congr (by ext; simp)
-    intro j _
-    rw [div_div]
-  simp_rw [he]
+  simp_rw [show arrivals n r=fun x k ↦ expSpacingVector n x k/r from
+    funext fun x ↦ funext (arrivals_apply n r x)]
   exact Arrivals.race_lintegral n hr F hF hsym
+
+/-- Map form: a measurable permutation-invariant statistic has the same
+law under the race as under iid rate-`r` clocks. -/
+theorem arrivals_map {E : Type*} [MeasurableSpace E] (n : ℕ) {r : ℝ} (hr : 0<r)
+    {f : (Fin n→ℝ)→E} (hf : Measurable f) (hs : ∀ (e : Equiv.Perm (Fin n)) x,f (x ∘ e)=f x) :
+    (product n 1).map (f ∘ arrivals n r)=(product n r).map f := by
+  have ha := hf.comp (arrivals_measurable n r)
+  ext A hA
+  rw [Measure.map_apply ha hA,Measure.map_apply hf hA,← lintegral_indicator_one (ha hA),
+    ← lintegral_indicator_one (hf hA)]
+  exact arrivals_lintegral n hr ((f ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞))
+    (measurable_const.indicator (hf hA)) fun e x ↦ by
+    have hm : x ∘ e∈f ⁻¹' A ↔ x∈f ⁻¹' A := by rw [Set.mem_preimage,Set.mem_preimage,hs]
+    by_cases hx : x∈f ⁻¹' A
+    · rw [indicator_of_mem hx,indicator_of_mem (hm.mpr hx)]; rfl
+    · rw [indicator_of_notMem hx,indicator_of_notMem (mt hm.mp hx)]
 
 #print axioms arrivals_sum
 #print axioms arrivals_lintegral

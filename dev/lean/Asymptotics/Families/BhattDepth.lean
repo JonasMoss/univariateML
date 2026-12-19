@@ -51,16 +51,12 @@ theorem arrival_mono (hx : x ∈ good) : Monotone (arrival x) :=
 private theorem denom (hi : i < n) : 0 < (n : ℝ) - i :=
   sub_pos.mpr (by exact_mod_cast hi)
 
-private theorem clock_eq (hi : i < n) : clock n i x = OrderedArrivals.coupled x n i := by
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
-  rw [Nat.cast_sub ((Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans hi.le), mul_div_assoc]
-
 private theorem two_arrival (x : ℕ → ℝ) (i : ℕ) : 2 * arrival x i = OrderedArrivals.times x i :=
   mul_div_cancel₀ _ (by norm_num)
 
 theorem arrival_le_clock (hx : x ∈ good) (hi : i < n) :
     2 * arrival x i ≤ clock n i x := by
-  rw [two_arrival, clock_eq hi]
+  rw [two_arrival, BhattRace.clock_coupled hi x]
   exact OrderedArrivals.times_le_coupled hx.1 hi
 
 theorem clock_pos (hx : x ∈ good) (hi : i < n) : 0 < clock n i x :=
@@ -130,7 +126,7 @@ theorem clock_limit (x : ℕ → ℝ) (i : ℕ) :
     Tendsto (fun n ↦ clock n i x) atTop (𝓝 (2 * arrival x i)) := by
   rw [two_arrival]
   exact (OrderedArrivals.coupled_tendsto x i).congr'
-    ((eventually_gt_atTop i).mono fun _ hn ↦ (clock_eq hn).symm)
+    ((eventually_gt_atTop i).mono fun _ hn ↦ (BhattRace.clock_coupled hn x).symm)
 
 theorem depth_limit (hx : x ∈ good) (i : ℕ) :
     Tendsto (fun n ↦ depth n i x) atTop (𝓝 (arrival x i)) := by

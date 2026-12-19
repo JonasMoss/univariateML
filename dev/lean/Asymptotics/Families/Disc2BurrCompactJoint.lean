@@ -53,58 +53,9 @@ theorem target_meas (R : ℝ) (hR : 0<R) : Measurable (target R hR) :=
 
 theorem splice_joint {R : ℝ} (hR : 0<R) :
     TendstoInDistribution (fun n w ↦ (raceMarked R n (splice n w),bulk n (splice n w)))
-      atTop (target R hR) (fun _ ↦ stdExpSpace) jointLaw := by
-  let A (w : ℕ→ℝ) := limitMarked R hR (even w)
-  let B (n : ℕ) (w : ℕ→ℝ) := bulk n (odd w)
-  have hA : Measurable A := (limitMarked_meas R hR).comp even_meas
-  have hB (n : ℕ) : Measurable (B n) := (bulk_meas n).comp odd_meas
-  have hAlaw : stdExpSpace.map A=stdExpSpace.map (limitMarked R hR) := by
-    unfold A
-    change stdExpSpace.map (limitMarked R hR ∘ even)=_
-    rw [← Measure.map_map (limitMarked_meas R hR) even_meas,
-      even_law]
-  have hBlaw (n : ℕ) : stdExpSpace.map (B n)=stdExpSpace.map (bulk n) := by
-    change stdExpSpace.map (bulk n ∘ odd)=_
-    rw [← Measure.map_map (bulk_meas n) odd_meas,odd_law]
-  have hAB (n : ℕ) : stdExpSpace.map (fun w ↦ (A w,B n w))=
-      (stdExpSpace.map (limitMarked R hR)).prod (stdExpSpace.map (bulk n)) := by
-    let f := limitMarked R hR
-    have hf : Measurable f := limitMarked_meas R hR
-    change stdExpSpace.map ((Prod.map f (bulk n)) ∘ (fun w ↦ (even w,odd w)))=_
-    rw [← Measure.map_map (hf.prodMap (bulk_meas n)) (even_meas.prodMk odd_meas),
-      even_odd_law,← Measure.map_prod_map _ _ hf (bulk_meas n)]
-  have hT : jointLaw.map (target R hR)=(stdExpSpace.map (limitMarked R hR)).prod (gaussianReal 0 1) := by
-    unfold jointLaw target
-    change (stdExpSpace.prod (gaussianReal 0 1)).map (Prod.map (limitMarked R hR) id)=_
-    rw [← Measure.map_prod_map _ _ (limitMarked_meas R hR) measurable_id,Measure.map_id]
-  have hlim : TendstoInDistribution (fun n w ↦ (A w,B n w)) atTop (target R hR)
-      (fun _ ↦ stdExpSpace) jointLaw := by
-    refine ⟨fun n ↦ (hA.prodMk (hB n)).aemeasurable,(target_meas R hR).aemeasurable,?_⟩
-    let Q : ProbabilityMeasure (C(K R,ℝ)×ℝ) :=
-      ⟨stdExpSpace.map (limitMarked R hR),(Measure.isProbabilityMeasure_map_iff (limitMarked_meas R hR).aemeasurable).mpr inferInstance⟩
-    have H := ProbabilityMeasure.continuous_prod.continuousAt.tendsto.comp
-      ((tendsto_const_nhds (x:=Q) (f:=atTop)).prodMk_nhds bulk_clt.tendsto)
-    have hEq : (⟨jointLaw.map (target R hR),inferInstance⟩ : ProbabilityMeasure ((C(K R,ℝ)×ℝ)×ℝ))=
-        ProbabilityMeasure.prod Q (⟨(gaussianReal 0 1).map id,inferInstance⟩ : ProbabilityMeasure ℝ) := by
-      apply Subtype.ext
-      change jointLaw.map (target R hR)=(stdExpSpace.map (limitMarked R hR)).prod ((gaussianReal 0 1).map id)
-      rw [hT,Measure.map_id]
-    rw [hEq]
-    apply H.congr
-    intro n
-    apply Subtype.ext
-    exact (hAB n).symm
-  have hma (n : ℕ) : Measurable (fun w ↦ (raceMarked R n (splice n w),bulk n (splice n w))) :=
-    ((raceMarked_meas R n).comp (splice_meas n)).prodMk ((bulk_meas n).comp (splice_meas n))
-  apply limit_of_sub_tendstoInMeasure hlim (fun n ↦ (hma n).aemeasurable)
-  apply tendstoInMeasure_of_tendsto_ae
-  · exact fun n ↦ ((hma n).sub (hA.prodMk (hB n))).aestronglyMeasurable
-  filter_upwards [splice_marked_limit hR,splice_bulk_ae] with w hw hb
-  have h : Tendsto (fun n ↦ raceMarked R n (splice n w)-A w) atTop (𝓝 (0:(C(K R,ℝ)×ℝ))) := by
-    have H := hw.sub (tendsto_const_nhds (x:=A w) (f:=atTop))
-    change Tendsto _ _ (𝓝 (A w-A w)) at H
-    simpa only [sub_self] using H
-  exact h.prodMk_nhds hb
+      atTop (target R hR) (fun _ ↦ stdExpSpace) jointLaw :=
+  split_joint splice_meas (raceMarked_meas R) (limitMarked_meas R hR) bulk_meas
+    bulk_clt splice_bulk_ae (splice_marked_limit hR)
 
 noncomputable def markJoint (R : ℝ) (n : ℕ) (x : Fin n→ℝ) :=
   ((finitePath R n x,firstMark n x),markBulk x)
@@ -115,34 +66,11 @@ theorem markJoint_meas (R : ℝ) (n : ℕ) : Measurable (markJoint R n) :=
 theorem race_joint_law (R : ℝ) {n : ℕ} (hn : 0<n) :
     stdExpSpace.map (fun w ↦ (raceMarked R n w,bulk n w))=
       (product n (1/(n:ℝ))).map (markJoint R n) := by
-  let f (x : Fin n→ℝ) := markJoint R n (arrivals n (1/(n:ℝ)) x)
-  have hf : Measurable f := (markJoint_meas R n).comp (arrivals_measurable n _)
-  have hp : Measurable (fun x : ℕ→ℝ ↦ fun i : Fin n ↦ x i.val) :=
-    Measurable.of_eval fun i ↦ measurable_pi_apply i.val
-  have he : (fun w ↦ (raceMarked R n w,bulk n w))=f ∘ (fun w i ↦ w i.val) := by
-    funext w
-    exact Prod.ext rfl (markBulk_arrival hn w).symm
-  rw [he,← Measure.map_map hf hp,prefix_law]
-  ext A hA
-  rw [Measure.map_apply hf hA,Measure.map_apply (markJoint_meas R n) hA]
-  let F (x : Fin n→ℝ) := ((markJoint R n) ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) x
-  have hF : Measurable F := measurable_const.indicator ((markJoint_meas R n) hA)
-  have hsym (e : Equiv.Perm (Fin n)) (x : Fin n→ℝ) : F (x ∘ e)=F x := by
-    have he : markJoint R n (x ∘ e)=markJoint R n x :=
-      Prod.ext (Prod.ext (finitePath_perm R n e x) (firstMark_perm n e x)) (markBulk_perm e x)
-    have hmem : (x ∘ e)∈markJoint R n ⁻¹' A ↔ x∈markJoint R n ⁻¹' A := by
-      change markJoint R n (x ∘ e)∈A ↔ markJoint R n x∈A
-      rw [he]
-    by_cases hx : x∈markJoint R n ⁻¹' A
-    · unfold F; rw [indicator_of_mem hx,indicator_of_mem (hmem.mpr hx)]; rfl
-    · unfold F; rw [indicator_of_notMem hx,indicator_of_notMem (fun h ↦ hx (hmem.mp h))]
-  have H := arrivals_lintegral n (show 0<1/(n:ℝ) by positivity) F hF hsym
-  have he : (fun x ↦ F (arrivals n (1/(n:ℝ)) x))=
-      (f ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) := by funext x; rfl
-  rw [he,lintegral_indicator_one (hf hA)] at H
-  rw [show F=(markJoint R n ⁻¹' A).indicator (1 : (Fin n→ℝ)→ℝ≥0∞) by rfl,
-    lintegral_indicator_one ((markJoint_meas R n) hA)] at H
-  exact H
+  rw [← prefix_race_law (show 0<1/(n:ℝ) by positivity) (markJoint_meas R n) fun e x ↦
+    Prod.ext (Prod.ext (finitePath_perm R n e x) (firstMark_perm n e x)) (markBulk_perm e x)]
+  congr 1
+  funext w
+  exact Prod.ext rfl (markBulk_arrival hn w).symm
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {a : ℝ}
 

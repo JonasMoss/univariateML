@@ -5,6 +5,7 @@ import Mathlib.MeasureTheory.Group.Prod
 import Mathlib.Probability.Distributions.Exponential
 public import PaperLib.Probability.FunctionalLimit.PoissonLimit
 import TauCeti.Probability.Distributions.Exponential.Basic
+import Asymptotics.Edge.Arrivals
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
@@ -416,17 +417,9 @@ theorem goodTail_measurable : MeasurableSet goodTail := by
 
 theorem offset_average_ae :
     ∀ᵐ w ∂stdExpSpace,Tendsto (fun i : ℕ ↦ offset w i/(i:ℝ)) atTop (𝓝 1) := by
-  let X (j : ℕ) (w : ℕ→ℝ) := (stdPoissonInterarrival j w:ℝ)
-  have hL := strong_law_ae_real X
-    ((hasLaw_stdPoissonInterarrival 0).integrable
-      (by change Integrable (fun x : ℝ ↦ x) (expMeasure 1); simpa using TauCeti.Probability.integrable_pow_expMeasure (r:=1) one_pos 1))
-    (fun i j hij ↦ (iIndepFun_stdPoissonInterarrival.indepFun hij).comp
-      measurable_coe_nnreal_real measurable_coe_nnreal_real)
-    (fun j ↦ (hasLaw_stdPoissonInterarrival j).identDistrib (hasLaw_stdPoissonInterarrival 0))
-  have hm : (∫ w,X 0 w ∂stdExpSpace)=1 := by
-    rw [(hasLaw_stdPoissonInterarrival 0).integral_eq,TauCeti.Probability.integral_id_expMeasure one_pos,inv_one]
-  rw [hm] at hL
-  exact hL
+  filter_upwards [Arrivals.positive,Arrivals.mean] with w hw hm
+  refine hm.congr fun i ↦ ?_
+  simp [offset,stdPoissonInterarrival_def,hw,fun j ↦ Real.coe_toNNReal _ (hw j).le,div_eq_inv_mul]
 
 theorem goodTail_ae : ∀ᵐ w ∂stdExpSpace,w∈goodTail := by
   filter_upwards [offset_average_ae] with w hw
