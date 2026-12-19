@@ -80,7 +80,7 @@ theorem consistent_of_separated (sample : IIDSample P ν) {L : X → F → ℝ} 
 
 /-- A fit over any chart set mapped isometrically into a domain is consistent
 when the mean gap excludes the domain outside every ball around the truth. -/
-theorem consistent_of_ball_excludes (sample : IIDSample P ν)
+theorem chart_consistent_of_ball_excludes (sample : IIDSample P ν)
     {L : X → E → ℝ} {domain : Set E} {D : Set F} {truth : F} {f : F → E}
     (hf : Isometry f) (hD : ∀ t ∈ D, f t ∈ domain) (ht : truth ∈ D)
     (hsep : ∀ ε > (0 : ℝ), ∃ δ > 0, Excludes P (meanGap sample L (f truth))

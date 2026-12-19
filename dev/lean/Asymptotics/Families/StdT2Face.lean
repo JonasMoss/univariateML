@@ -114,7 +114,7 @@ theorem consistent {p : V} (hp : p 2=1/2)
     (s : IIDSample P (law p)) (m : EstimatorSequence Ω U)
     (hm : MaximizesInProbability s (L p) D m) :
     Consistent P m.estimate (t p) :=
-  Held.consistent_of_ball_excludes s (L := logDensity) (chart_isometry p)
+  Held.chart_consistent_of_ball_excludes s (L := logDensity) (chart_isometry p)
     (fun _ hq ↦ chart_mem (hD hq)) ht (fun ε hε ↦ by rw [chart_truth]; exact StudentHeavy.excludes_outside_ball (heavy_truth hp) s hε) m hm
 
 theorem sample_measurable {p : V} (s : IIDSample P (law p)) (f : Ω → U)
