@@ -116,38 +116,18 @@ This argument establishes selection without identifying the winning sign.
   $n/b_n=o(\ell)$. The wider range and sharper order in the written
   sparse argument remain separate.
 
-## Next parallel tasks
+## Gumbel height and next steps
 
-The target is the [marked scan theorem](../evaluations/2026-12-13-genbeta-scan.md#statement).
+The [extreme-value proof](extremes.md) now gives a standard Gumbel limit
+for the full scan $M_n$ and for the log gain $D_*$ after subtracting
+$\log(L\kappa/\pi)$, where $\kappa^2=\zeta(2)/\zeta(3)-5/4$.
+It uses finite signed Gaussian comparisons and local cosine bounds.
+
+The remaining target is the [marked scan theorem](../evaluations/2026-12-13-genbeta-scan.md#statement).
 It must cover points within $o_P(1)$ of the peak in **value**, since this
-is what maximum likelihood supplies. The following finite-grid route is a
-proposal. It avoids relying on a strong empirical-process coupling.
+is what maximum likelihood supplies. See the [joint limit plan](extremes.md#remaining-work).
 
-1. Construct smooth inner and outer tests for rectangles at width $\ell^{-2}$.
-   The [general Lindeberg comparison](../../lean/Asymptotics/Basic/LindebergReplace.lean)
-   already bounds the expectation error by
-   $M d^2\sum_i\delta_i+C d^3\sum_i\rho_i$ for $d$ coordinates, matched
-   means, entrywise second-moment errors $\delta_i$ and coordinate third
-   moment bounds $\rho_i$. Target $M=O(\ell^4)$ and $C=O(\ell^6)$.
-2. Construct independent Gaussian rows for the stationary grid and independent
-   bulk. Show $\sum_i\delta_i,\sum_i\rho_i=O(L^{-5})$ using the central
-   cutoffs and the kernel moments. The checked mesh has $d=O(L^{3/2})$,
-   so both comparison costs should vanish. Verify interpolation for the
-   Gaussian grid as well.
-3. Use the [stationary kernel](../../lean/Asymptotics/Families/GenBetaRidgeStationary.lean)
-   and its [derivative](../../lean/Asymptotics/Families/GenBetaRidgeDerivative.lean).
-   The kernel has unit squared norm, correlation strictly below one in
-   absolute value off zero and tending to zero at infinity, and derivative
-   energy $\kappa^2=\zeta(2)/\zeta(3)-5/4>0$. Prove the local correlation
-   expansion, decay rate and the [one-block excursion estimates](../evaluations/2026-12-13-genbeta-scan.md#3-high-excursions-on-one-block).
-4. Combine sign-specific maxima on finitely many macroscopic intervals.
-   The target centering in half-square units is $\log(L\kappa/\pi)$.
-   Separate the winning cell and sign, refine the partition, and transfer
-   the joint Gumbel, uniform, fair sign and Gaussian law through selection.
-   Check the stronger shrinking diameter statement and almost sure
-   uniqueness separately.
-
-## Verification
+## Verification of selection and the product rate
 
 The following 63 modules were checked with their imports. The axiom audit
 of their 211 public theorems and lemmas reported only `propext`,

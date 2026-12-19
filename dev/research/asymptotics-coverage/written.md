@@ -57,7 +57,7 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Selection and the product-rate CLT are proved. The marked extreme-value limit remains. |
+| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Selection, the product-rate CLT and the marginal Gumbel height are proved. The joint marked limit remains. |
 
 Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
 At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
@@ -65,8 +65,8 @@ describes a fit restricted to the ridge. Freeing the upper shape adds a
 score indexed by the log power. Lean proves [finite selection](../../lean/Asymptotics/Families/GenBetaRidgeSelection.lean)
 with probability tending to one, strict comparison with both boundary
 families and a [Gaussian product rate](../../lean/Asymptotics/Families/GenBetaRidgeProduct.lean).
-The [ridge proof map](ridge.md) gives the second-moment proof of a large
-central excursion and the remaining steps toward the
+The [ridge proof map](ridge.md) links selection to the
+[Gumbel limit for the maximized log gain](extremes.md) and the remaining
 [marked scan law](../evaluations/2026-12-13-genbeta-scan.md).
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its

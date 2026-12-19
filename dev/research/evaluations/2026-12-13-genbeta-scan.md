@@ -7,8 +7,9 @@ the optimizing power, its sign of departure in $q$, and the joint
 regular score. The [ridge theorem](2026-12-13-genbeta-ridge.md)
 uses this result after reducing the profile and excluding the outer
 power ranges. Lean verifies [the scan bounds needed for selection](../asymptotics-coverage/ridge.md),
-finite-grid interpolation and the stationary kernel constants. The
-simultaneous Gaussian approximation and marked law remain written.
+the stationary kernel constants and the [full-window Gumbel height](../asymptotics-coverage/extremes.md).
+The Lean proof uses finite signed comparisons and local cosine bounds.
+The strong coupling below and the joint marked law remain written.
 
 ## Statement
 

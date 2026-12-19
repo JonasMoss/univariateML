@@ -82,8 +82,8 @@ choice with probability tending to one, including exact face selection.
 Among the 842 law rows, **840** now point directly
 to Lean-labelled evidence and **2** have written evidence. The
 [two remaining rows](written.md) share the generalized beta ridge at unit upper shape.
-The [ridge proof map](ridge.md) separates the proved selection and product
-rate from the remaining joint extreme-value law. See the
+Lean proves [selection and the product rate](ridge.md) and the
+[Gumbel height](extremes.md). The joint law with location and sign remains open in Lean. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
