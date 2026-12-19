@@ -1699,8 +1699,8 @@ estimation error. For every $\epsilon>0$, with probability tending to one,
 $$
  \|g_n-(Z_n-Jx_n)\|\le\epsilon\|x_n\|.
 $$
-The [general score theorems](../../lean/Asymptotics/Local/ScoreLimit.lean)
-use this expansion at the fitted point. They require no fixed neighborhood
+The general score theorems ([interior](../../lean/Asymptotics/Local/ScoreLimit.lean),
+[one bound](../../lean/Asymptotics/Local/OneBound.lean)) use this expansion at the fitted point. They require no fixed neighborhood
 of common support. In the interior $g_n=0$ with high probability. At the
 bound, [the score signs](../../lean/Asymptotics/Families/TukeyFittedSigns.lean)
 give a variational inequality for every feasible halfspace direction.
