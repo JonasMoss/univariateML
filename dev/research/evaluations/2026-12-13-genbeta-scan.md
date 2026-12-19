@@ -9,7 +9,9 @@ uses this result after reducing the profile and excluding the outer
 power ranges. Lean verifies [the scan bounds needed for selection](../asymptotics-coverage/ridge.md),
 the stationary kernel constants and the [full-window Gumbel height](../asymptotics-coverage/extremes.md).
 The Lean proof uses finite signed comparisons and local cosine bounds.
-The strong coupling below and the joint marked law remain written.
+The [joint estimator law](../asymptotics-coverage/marks.md) is now
+proved directly in Lean. The strong coupling and the full claim about
+all near-maximizers in this note remain written results.
 
 ## Statement
 

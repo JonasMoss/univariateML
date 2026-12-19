@@ -212,9 +212,11 @@ For a held generalized beta endpoint, [GenBetaGammaGlobal](Families/GenBetaGamma
 and [GenBetaGammaSelected](Families/GenBetaGammaSelected.lean) cover gamma truth
 at nonunit upper shape. At unit upper shape with all shapes free,
 [GenBetaRidgeSelection](Families/GenBetaRidgeSelection.lean) proves finite
-selection over both faces with high probability. See the
-[ridge proof map](../../research/asymptotics-coverage/ridge.md) for the
-product-rate limit and the open extreme-value law.
+selection over both faces with high probability.
+[GenBetaRidgeJoint](Families/GenBetaRidgeJoint.lean) proves the joint
+law of the gain, power exponent, sign and product rate.
+[GenBetaRidgeExponents](Families/GenBetaRidgeExponents.lean) supplies the
+two other logarithmic exponents. See the [proof guide](../../research/asymptotics-coverage/marks.md).
 At a power law ending strictly below that endpoint,
 start with [GenBetaSoftResult](Families/GenBetaSoftResult.lean). The
 [proof guide](../../research/asymptotics-coverage/written.md#smaller-endpoint)

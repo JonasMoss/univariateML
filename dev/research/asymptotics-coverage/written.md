@@ -1,12 +1,13 @@
-# The remaining written pointwise laws
+# Proof guide for the pointwise estimator laws
 
 19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 840 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The two remaining rows describe the same generalized beta ridge at upper shape one.
-A row describes a truth and a fitting mask. Several rows can share one
-experiment, and one row can contain exceptional truths. The index assigns
-each row one primary proof route so that the counts add up.
+All 842 global law rows now have Lean-labelled evidence under the
+hypotheses of the cited results. The [written inventory](written.csv)
+has no outstanding rows. The last two entries shared the same generalized
+beta ridge at unit upper shape. A row describes a truth and a fitting
+mask. Several rows can share one experiment, and one row can contain
+exceptional truths.
 
 The [two-endpoint results](two-endpoints.md) include the fractional
 Tukey location estimator, the [three joint critical fits](two-endpoints.md#critical-tukey-global-laws),
@@ -48,16 +49,9 @@ have a joint mixed-rate law and total gain over truth.
 
 ## Where to start
 
-Each [index entry](written.csv) gives a written source relative to this
-directory and one starting module under
-[Asymptotics/Families](../../lean/Asymptotics/Families/). A starting
-module can supply a chart, bounds, a related limit, or an argument to
-adapt. Read the full evidence cell for companion proofs. The last column
-below gives a target for assembly or further proof.
-
-| Route | Rows | Shared argument and remaining decision |
-|---|---:|---|
-| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Selection, the product-rate CLT and the marginal Gumbel height are proved. The joint marked limit remains. |
+The [full map](coverage.csv) lists the proofs for each truth and mask.
+The notes below collect the arguments for families that previously
+had written evidence only.
 
 Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
 At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
@@ -65,9 +59,9 @@ describes a fit restricted to the ridge. Freeing the upper shape adds a
 score indexed by the log power. Lean proves [finite selection](../../lean/Asymptotics/Families/GenBetaRidgeSelection.lean)
 with probability tending to one, strict comparison with both boundary
 families and a [Gaussian product rate](../../lean/Asymptotics/Families/GenBetaRidgeProduct.lean).
-The [ridge proof map](ridge.md) links selection to the
-[Gumbel limit for the maximized log gain](extremes.md) and the remaining
-[marked scan law](../evaluations/2026-12-13-genbeta-scan.md).
+The [joint estimator theorem](marks.md) proves independence of the
+Gumbel gain, uniform log-power exponent, fair sign and Gaussian product
+limit for any measurable maximizing choice.
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.
@@ -123,7 +117,7 @@ At $q_0=1$ the squared-power score vanishes. With $q$ held,
 is identified and its root-$n$ error tends to $N(0,r_0^2)$.
 This completes the held row. With $q$ free, this truth is exactly the
 [exponential ridge](../evaluations/2026-12-13-genbeta-ridge.md) in the
-separate `shape2=1` row. One proof would finish both rows.
+separate `shape2=1` row. The [joint proof](marks.md) covers both rows.
 
 ### Smaller endpoint
 

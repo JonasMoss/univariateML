@@ -97,17 +97,13 @@ an extra power of $u$.
    each cost at most $1/\ell$ in scan value with probability tending to
    one. A fixed change of $x$ absorbs both errors.
 
-## Remaining work
+## From height to location and sign
 
-The two ridge rows still require a joint limit. The next target is a
-vector of maxima with separate thresholds for each sign and each of
-finitely many macroscopic intervals, jointly with the bulk score.
-The finite comparisons allow unequal thresholds. The independent-block
-calculation needs the joint no-excursion probabilities with those
-thresholds. Separate the winning cell and sign before refining the
-partition so that the argument covers every near-winner allowed by
-the likelihood reduction. The stronger shrinking diameter claim and
-almost sure uniqueness need separate arguments.
+The [joint law](marks.md) uses two thresholds. One controls a chosen
+sign up to a chosen location. The other controls all remaining signed
+grid points. The resulting distribution gives the marks of any
+measurable maximizing choice. The stronger shrinking diameter claim
+for all near-maximizers and almost sure uniqueness remain separate.
 
 ## Verification
 

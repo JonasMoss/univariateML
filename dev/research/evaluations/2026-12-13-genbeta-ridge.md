@@ -14,7 +14,9 @@ The [Lean proof map](../asymptotics-coverage/ridge.md) covers finite selection,
 the marginal product CLT, the [Gumbel log gain](../asymptotics-coverage/extremes.md)
 and both identities in (2). A second-moment
 argument proves selection independently of the extreme-value law.
-The joint law in (1) and almost sure uniqueness remain written here.
+Lean also proves the [joint law in (1)](../asymptotics-coverage/marks.md)
+as convergence of signed rectangle probabilities, with the exponent
+approximations below. Almost sure uniqueness remains a written result.
 
 ## Theorem
 

@@ -3,7 +3,7 @@
 [Coverage](README.md) · [Written likelihood proof](../evaluations/2026-12-13-genbeta-ridge.md) ·
 [Scan](../evaluations/2026-12-13-genbeta-scan.md) · [Sparse end](../evaluations/2026-12-13-genbeta-sparse.md)
 
-Both [remaining rows](written.csv) have the same truth. Hold the endpoint $b$
+The [two ridge entries](marks.md) share the same exponential truth at upper shape one. Hold the endpoint $b$
 fixed, let $Y=\lambda_0\log(b/X)$ be standard exponential and write $a$ for
 the power divided by $\lambda_0$. The other two parameters are the product
 rate $\lambda=pa$ and the upper shape $q$. At $q=1$ the likelihood depends
@@ -58,8 +58,8 @@ $\hat\lambda$ here is the fitted product divided by the true product.
 
 The proof works in standardized log distances. It neither needs a
 uniqueness assertion nor constructs a measurable maximizing selection.
-Both rows retain written status pending the **joint** limit for the
-centered height, location, sign and product rate.
+The [joint limit](marks.md) gives the centered height, location, sign
+and product rate for every measurable maximizing choice.
 
 ## Why a central power wins
 
@@ -116,16 +116,17 @@ This argument establishes selection without identifying the winning sign.
   $n/b_n=o(\ell)$. The wider range and sharper order in the written
   sparse argument remain separate.
 
-## Gumbel height and next steps
+## Gumbel height and joint law
 
 The [extreme-value proof](extremes.md) now gives a standard Gumbel limit
 for the full scan $M_n$ and for the log gain $D_*$ after subtracting
 $\log(L\kappa/\pi)$, where $\kappa^2=\zeta(2)/\zeta(3)-5/4$.
 It uses finite signed Gaussian comparisons and local cosine bounds.
 
-The remaining target is the [marked scan theorem](../evaluations/2026-12-13-genbeta-scan.md#statement).
-It must cover points within $o_P(1)$ of the peak in **value**, since this
-is what maximum likelihood supplies. See the [joint limit plan](extremes.md#remaining-work).
+The [joint estimator proof](marks.md) compares one sign on an initial
+portion of the grid with its complement. It controls the sign and location
+of a maximizing fit through the likelihood comparison even when its scan
+value falls slightly below the maximum.
 
 ## Verification of selection and the product rate
 

@@ -54,7 +54,7 @@ $q\ne1$ exponential case is additional. As of 15 December, the
 have global Lean proofs. The [gamma face in Lean](../asymptotics-coverage/written.md#generalized-beta-at-gamma-truth)
 covers both masks for $q_0\ne1$ and the product at held $q=1$. The [smaller-endpoint law](../asymptotics-coverage/written.md#smaller-endpoint)
 also has a global Lean proof, including both branches and the conditional finite shapes.
-The free ridge at one remains open in Lean.
+The [joint law at the free ridge](../asymptotics-coverage/marks.md) also has a Lean proof.
 
 ## Three different selection mechanisms
 

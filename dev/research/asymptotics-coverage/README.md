@@ -79,12 +79,14 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **840** now point directly
-to Lean-labelled evidence and **2** have written evidence. The
-[two remaining rows](written.md) share the generalized beta ridge at unit upper shape.
-Lean proves [selection and the product rate](ridge.md) and the
-[Gumbel height](extremes.md). The joint law with location and sign remains open in Lean. See the
-[row-level qualifications](qualifications.csv) for the hypotheses,
+
+**All 842 global estimator-law rows now have Lean-labelled evidence**
+under the cited hypotheses. The last two rows share the generalized beta
+ridge at unit upper shape. The [joint limit](marks.md) combines the
+[selection proof](ridge.md) with the [Gumbel height](extremes.md).
+The other 207 rows classify unboundedness, incompatibility or nonattainment.
+The 34 written local results all concern fits with unbounded global likelihood.
+See the [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
 The review retained earlier nonlocal results under their stated hypotheses,
@@ -92,7 +94,7 @@ including any assumptions on measurable maximizing sequences. It did not
 reprove all inherited results. The [generator](global_map.py) checks the
 key set, exact holds and free coordinates against the existence atlas,
 the local counts, the qualified rows and their theorem references, and
-the [written inventory](written.csv) against the route table and source files. Run
+the [written inventory](written.csv) against the [proof guide](written.md) and source files. Run
 `python3 dev/research/asymptotics-coverage/global_map.py --check` from
 the repository root, or omit `--check` to regenerate the table.
 These checks concern the inventory. Mathematical validation requires reading the proofs.
@@ -149,10 +151,10 @@ The table counts truth strata as of 2026-12-19. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 922 |
+| lean | 927 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 5 |
+| written | 0 |
 | written-local | 34 |
 | none | 0 |
 
@@ -194,7 +196,8 @@ distance from the fitted endpoint to the minimum.
 The [beta endpoint theorem](../evaluations/2026-12-13-beta-edges.md)
 covers the remaining 11 unit rows and 8 mixed critical or fractional
 rows. Three fixed-shape rows give global fits and sixteen have local
-results. All nineteen have written proofs awaiting formalization.
+results. The [fixed-shape global laws](two-endpoints.md#nonstandard-beta-with-two-free-endpoints)
+have Lean evidence. The sixteen local laws retain written status.
 At uniform truth, fitting both shapes and both endpoints gives a nearby
 maximum with limiting probability 0.36156. Depending on the two shape
 scores, one or three saddles accompany it.
@@ -288,8 +291,7 @@ of the limiting comparisons at positive-density edges.
 
 The [Tukey guide and likelihood plots](../evaluations/2026-12-13-tukey-guide.md)
 cover all 30 mapped rows and the additional shape-only fit outside
-the count. Of these rows 28 have Lean classifications, including
-three incompatible cases, and two have written global limits. The
+the count. The
 [regular estimator theorems](pointwise-tools.md#tukey-estimator-laws)
 cover every compatible truth below one half. The Gaussian law applies
 through the logistic shape. At $-1$ projection occurs only when both
@@ -406,7 +408,7 @@ include the joint estimator limits in both cases.
 
 The [generalized beta guide](../evaluations/2026-12-13-genbeta-guide.md)
 covers four boundary and singular rows. With all shapes free at
-second shape one, the [joint estimator law](../evaluations/2026-12-13-genbeta-ridge.md)
+second shape one, the [joint estimator law in Lean](marks.md)
 gives a uniform limit for log fitted power divided by log sample size
 and a Gumbel limit for the centered log gain. The
 [gamma face](../evaluations/2026-12-13-genbeta-gamma.md) away from one
@@ -483,8 +485,8 @@ half-family decision and logarithmic refinement remain written.
 All **63 rows** originally labelled local Lean with a global law now
 have a global Lean proof. In all **122 remaining local rows**, the
 unrestricted likelihood on the stated slice is unbounded. Their local
-limits describe other estimators. The separate written rows and the
-scope of individual Lean results still matter for global coverage.
+limits describe other estimators. The individual Lean results retain
+their stated hypotheses and coordinate restrictions.
 
 | Family | Local Lean | Local written | Global law | Unbounded |
 |---|---:|---:|---:|---:|
