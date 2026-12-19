@@ -115,16 +115,14 @@ end Selector
 
 open Selector
 
-theorem choose :
-    ∃ g : Path → Pt, Measurable g ∧ ∀ w, g w ∈ space w ∧
-      (Good w → (∃ x ∈ space w, IsMaxOn (criterion w) (space w) x) →
-        IsMaxOn (criterion w) (space w) (g w)) := by
+theorem choose : Nonempty (SmoothingWinner.Winner space
+    {w | Good w ∧ ∃ x ∈ space w, IsMaxOn (criterion w) (space w) x} criterion) := by
   obtain ⟨f, hf, hm⟩ := exists_measurable_argmax_when_attained (F := target)
     chart_sigma chart_nonempty (fun _ h _ _ ↦ target_usc.mono (prod_mono_right h))
-  refine ⟨fun w ↦ decode (encode w) (f (encode w)),
+  refine ⟨⟨fun w ↦ decode (encode w) (f (encode w)),
     decode_measurable.comp (encode_measurable.prodMk (hf.comp encode_measurable)),
-    fun w ↦ ⟨decode_mem _ _, ?_⟩⟩
-  rintro hw ⟨x,hx,hmax⟩
+    fun w ↦ decode_mem _ _, ?_⟩⟩
+  rintro w ⟨hw, x, hx, hmax⟩
   obtain ⟨y,hy,he⟩ := onto hx
   have ht : IsMaxOn (target (encode w)) chart y := by
     apply isMaxOn_iff.mpr
@@ -138,16 +136,18 @@ theorem choose :
     (hm _).2 ⟨y,hy,ht⟩ hu
   rwa [target_eq hw, target_eq hw, EReal.coe_le_coe_iff] at hle
 
-noncomputable def winner := choose.choose
+noncomputable def choice := choose.some
 
-theorem measurable_winner : Measurable winner := choose.choose_spec.1
+noncomputable def winner := choice.pick
 
-theorem winner_mem (w : Path) : winner w ∈ space w := (choose.choose_spec.2 w).1
+theorem measurable_winner : Measurable winner := choice.measurable
+
+theorem winner_mem (w : Path) : winner w ∈ space w := choice.mem w
 
 theorem spec {w : Path} (hw : Good w)
     (hex : ∃ x ∈ space w, IsMaxOn (criterion w) (space w) x) :
     winner w ∈ space w ∧ IsMaxOn (criterion w) (space w) (winner w) :=
-  ⟨winner_mem w, (choose.choose_spec.2 w).2 hw hex⟩
+  choice.spec ⟨hw, hex⟩
 
 theorem measurable_fraction : Measurable (Function.uncurry fraction) := by
   unfold Function.uncurry fraction
@@ -174,14 +174,11 @@ theorem measurable_criterion : Measurable (Function.uncurry criterion) := by
 
 noncomputable def value (w : Path) := criterion w (winner w)
 
-theorem measurable_value : Measurable value :=
-  measurable_criterion.comp (measurable_id.prodMk measurable_winner)
+theorem measurable_value : Measurable value := choice.measurable_value measurable_criterion
 
 theorem value_isLUB {w : Path} (hw : Good w)
     (hex : ∃ x ∈ space w, IsMaxOn (criterion w) (space w) x) :
-    IsLUB (criterion w '' space w) (value w) := by
-  refine IsGreatest.isLUB ⟨mem_image_of_mem _ (winner_mem w), ?_⟩
-  rintro _ ⟨x,hx,rfl⟩
-  exact (spec hw hex).2 hx
+    IsLUB (criterion w '' space w) (value w) :=
+  choice.isLUB ⟨hw, hex⟩
 
 end Asymptotics.SgedMean
