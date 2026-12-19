@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.EdgeJoint
 public import Asymptotics.Families.EdgeRaceLimit
+import all Asymptotics.Edge.PoissonWindow
 
 set_option linter.style.header false
 
