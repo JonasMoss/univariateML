@@ -1,9 +1,9 @@
 # The remaining written pointwise laws
 
-18 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
+19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 833 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other nine have written evidence.
+Of 842 global law rows, 835 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other seven have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -43,6 +43,8 @@ completes the five GED and SGED estimator laws at uniform truth.
 
 The four [one-sided GB2 and Feller–Pareto laws](#gb2-and-fellerpareto-at-pareto-or-power-truth)
 now have Lean proofs, including conditional limits of the original parameters.
+The two [double Pareto fits](#gb2-and-fellerpareto-at-double-pareto-truth)
+have a joint mixed-rate law and total gain over truth.
 
 ## Where to start
 
@@ -56,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 4 | [GB2 and Feller–Pareto at double Pareto truth](#gb2-and-fellerpareto-at-double-pareto-truth) need the half-line argmax and the joint estimator law. Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
+| `gaussian-process` | 2 | Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -624,8 +626,13 @@ tending to one, [a measurable choice attains the closed maximum](../../lean/Asym
 and every winning density is finite GB2. The [half-line argmax](../../lean/Asymptotics/Families/GB2CubicHalfLine.lean)
 is unique and strictly positive almost surely. The [global width law](../../lean/Asymptotics/Families/GB2CubicWidthLaw.lean)
 keeps the gain over the unrestricted sharp fit and the independent
-regular score. Both rows still need the fitted regular vector, total
-gain over truth and physical parameters.
+regular score. The [quadratic comparison](../../lean/Asymptotics/Families/GB2CubicTransfer.lean)
+at the fitted width and at zero gives the [joint law](../../lean/Asymptotics/Families/GB2CubicJointLaw.lean)
+for the regular vector, width and total gain. The [original-data result](../../lean/Asymptotics/Families/GB2CubicResult.lean)
+covers both rows with the same measurable estimator. It gives the
+[log rate law](../../lean/Asymptotics/Families/GB2CubicLogRates.lean),
+the [physical parameter law](../../lean/Asymptotics/Families/GB2CubicPhysical.lean)
+and comparison with every positive tuple with probability tending to one.
 
 ### GB2 and Feller–Pareto at Pareto or power truth
 

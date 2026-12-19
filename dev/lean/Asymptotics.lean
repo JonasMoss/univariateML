@@ -301,6 +301,7 @@ public import Asymptotics.Families.BetaPrimeCommon
 public import Asymptotics.Families.BetaPrimeChart
 public import Asymptotics.Families.BetaPrimeLocal
 public import Asymptotics.Families.GB2LogLaw
+public import Asymptotics.Families.GB2Physical
 public import Asymptotics.Families.KumarProfile
 public import Asymptotics.Families.GammaRatioSeam
 public import Asymptotics.Families.GammaFaceScore
@@ -1840,6 +1841,13 @@ public import Asymptotics.Families.GB2CubicHalfLine
 public import Asymptotics.Families.GB2CubicSectionLimit
 public import Asymptotics.Families.GB2CubicSearchBox
 public import Asymptotics.Families.GB2CubicWidthLaw
+public import Asymptotics.Families.GB2CubicQuadratic
+public import Asymptotics.Families.GB2CubicTransfer
+public import Asymptotics.Families.GB2CubicJointLaw
+public import Asymptotics.Families.GB2CubicLogRates
+public import Asymptotics.Families.GB2CubicPhysical
+public import Asymptotics.Families.GB2CubicOriginal
+public import Asymptotics.Families.GB2CubicResult
 public import Asymptotics.Families.RateupJointContrast
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupMarkedArgmax

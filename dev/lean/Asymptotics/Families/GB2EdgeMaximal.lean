@@ -23,9 +23,6 @@ open Real Set MeasureTheory ProbabilityTheory
 namespace Asymptotics.GB2Edge
 noncomputable section
 
-def positivePhysical (v : Physical) : Prop :=
-  0 < v.1 ∧ 0 < v.2.1 ∧ 0 < v.2.2.1 ∧ 0 < v.2.2.2
-
 variable {rev : Bool} {e R μ : ℝ} {n : ℕ}
 
 private theorem trial_of_widths (m D : ℝ) {U K r : ℝ}

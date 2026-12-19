@@ -1,6 +1,6 @@
 # Pointwise MLE asymptotics coverage
 
-Global selection review · 2026-12-18 · original inventory TASK-635
+Global selection review · 2026-12-19 · original inventory TASK-635
 
 [Global verdicts](global.csv) · [Evidence map](coverage.csv) · [Existence atlas](../existence-atlas/atlas.csv) ·
 [Pointwise programme](../../roadmap/2026-11-30-pointwise-asymptotics.md) ·
@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **833** now point directly
-to Lean-labelled evidence and **9** have written evidence. The
-[remaining proof routes](written.md) group those nine rows by shared mathematics. See the
+Among the 842 law rows, **835** now point directly
+to Lean-labelled evidence and **7** have written evidence. The
+[remaining proof routes](written.md) group those seven rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -143,14 +143,14 @@ distribution of the estimate under the deterministic truth.
 
 ## Counts
 
-The table counts truth strata as of 2026-12-18. A theorem can cover several strata.
+The table counts truth strata as of 2026-12-19. A theorem can cover several strata.
 
 | Status | Rows |
 |---|---:|
-| lean | 918 |
+| lean | 920 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 9 |
+| written | 7 |
 | written-local | 34 |
 | none | 0 |
 
@@ -368,8 +368,11 @@ The limiting width is the unique positive maximizer of a Gaussian
 process with cubic drift. The [global attainment and rate theorems](../evaluations/2026-12-13-gb2-edges.md#global-attainment-at-double-pareto-truth-in-lean)
 give a measurable choice. With probability tending to one it maximizes
 over the closure and every winning density is finite GB2, allowing ties.
-The fitted regular coordinates, total gain and physical parameters
-remain to be formalized for both rows.
+The [joint law on the original data](../evaluations/2026-12-13-gb2-edges.md#joint-estimator-and-gain-in-lean)
+recovers the root-n join and rates, all four physical parameters and
+the total gain over truth. The selector uses only the sample and the
+held minimum. All eight GB2 and held-minimum Feller–Pareto rows at
+lognormal, Pareto, power and double Pareto truth now have Lean evidence.
 
 ## Normal inverse Gaussian
 

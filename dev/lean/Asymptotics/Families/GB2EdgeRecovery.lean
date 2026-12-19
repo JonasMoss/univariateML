@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GB2EdgeInterior
+public import Asymptotics.Families.GB2Physical
 import all UnivariateML.Family.GBTGB2
 
 set_option linter.style.header false
@@ -22,9 +23,6 @@ The endpoint e is in original log units in both orientations.
 open Real Filter Topology MeasureTheory ProbabilityTheory
 namespace Asymptotics.GB2Edge
 noncomputable section
-
-/-- Power a, shapes p and q, and scale b. -/
-abbrev Physical := ℝ × ℝ × ℝ × ℝ
 
 def signed (rev : Bool) (x : ℝ) := if rev then -x else x
 
@@ -56,9 +54,6 @@ theorem rescale_recover (rev : Bool) (e : ℝ) {R : ℝ} (hR : 0 < R)
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
   cases rev <;> simp [rescale,physicalFit,scaled,signed,orient] <;>
     field_simp <;> trivial
-
-def logExcessDensity (p : Physical) (μ x : ℝ) :=
-  GB2LogLaw.logDensity (log p.2.2.2) p.1 p.2.1 p.2.2.1 (log (x-μ)) - log (x-μ)
 
 def distance (rev : Bool) (e R μ x : ℝ) := R * signed rev (log (x-μ) - e)
 
