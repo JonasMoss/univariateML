@@ -62,13 +62,13 @@ below gives a target for assembly or further proof.
 Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
 At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
 describes a fit restricted to the ridge. Freeing the upper shape adds a
-score indexed by the log power. A first reusable step is a uniform
-quadratic profile bound at each power, with explicit errors over the
-growing central range. The [stationary scan](../evaluations/2026-12-13-genbeta-scan.md)
-then needs the height, location and sign of a near-maximum together
-with the bulk score. The [sparse end](../evaluations/2026-12-13-genbeta-sparse.md)
-needs its own bound, since the positive-shift argument below uses
-$a e^{-ac}\to0$ and fails at $c=0$.
+score indexed by the log power. The [Lean reduction](../../lean/Asymptotics/Families/GenBetaRidgeResult.lean)
+now compares every ordinary maximizer to the squared score, conditional on
+two scan bounds and one outer likelihood bound. It also removes the sparse
+tail above $n/(\log\log n)^{3/4}$ unconditionally under iid exponential
+sampling. The [proof map and parallel tasks](ridge.md) track those three
+estimates, the [stationary scan](../evaluations/2026-12-13-genbeta-scan.md)
+and comparison with the closure.
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.

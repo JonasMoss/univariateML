@@ -10,6 +10,10 @@ the same law. The likelihood with **all three** shapes free behaves quite
 differently from estimation restricted to that ridge. The maximizer searches
 over a growing interval of log powers. Even its polynomial order is random.
 
+The [Lean proof map](../asymptotics-coverage/ridge.md) distinguishes the
+conditional reduction for all ordinary maximizers from the full written
+law below. It uses a different split of the outer powers.
+
 ## Theorem
 
 Take iid data with $\lambda_0\log(b/X)\sim\mathrm{Exp}(1)$,

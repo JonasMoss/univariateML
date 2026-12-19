@@ -81,7 +81,8 @@ and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
 Among the 842 law rows, **840** now point directly
 to Lean-labelled evidence and **2** have written evidence. The
-[two remaining rows](written.md) share the generalized beta ridge at unit upper shape. See the
+[two remaining rows](written.md) share the generalized beta ridge at unit upper shape.
+The [ridge proof map](ridge.md) tracks the partial Lean results. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
