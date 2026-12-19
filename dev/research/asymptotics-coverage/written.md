@@ -56,7 +56,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 4 | [GB2 and Feller–Pareto at double Pareto truth](#gb2-and-fellerpareto-at-double-pareto-truth) need global separation for smooth fits and the half-line argmax. Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
+| `gaussian-process` | 4 | [GB2 and Feller–Pareto at double Pareto truth](#gb2-and-fellerpareto-at-double-pareto-truth) need the half-line argmax and the joint estimator law. Huber has a shrinking central region at Laplace truth and moves into the tails at normal truth. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -618,13 +618,12 @@ width interval, [the maximizing width and gain over the best sharp fit](../../le
 have the same limits after local profiling. The full regular score
 vector has an independent Gaussian limit. The nuisance search can be
 any deterministic nonempty compact set within $o(n^{-1/3})$ of truth.
-The [joint bound](../../lean/Asymptotics/Families/GB2CubicRates.lean)
-gives both rates for every competitive trial in a fixed neighborhood.
-With probability tending to one a finite trial
-[beats the unrestricted double Pareto maximum](../../lean/Asymptotics/Families/GB2CubicSharpGlobal.lean).
-Both global laws still need separation outside that neighborhood for
-smooth fits and the other closure faces, global attainment, the half-line
-argmax and transfer to the fitted regular and physical parameters.
+The [global bounds and attainment proof](../../lean/Asymptotics/Families/GB2CubicGlobal.lean)
+give both rates for every competitive chart trial. With probability
+tending to one, [a measurable choice attains the closed maximum](../../lean/Asymptotics/Families/GB2CubicSelect.lean)
+and every winning density is finite GB2. Both global laws still need
+the half-line argmax and the joint limit for the fitted regular vector,
+total gain and physical parameters.
 
 ### GB2 and Feller–Pareto at Pareto or power truth
 

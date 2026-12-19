@@ -1828,6 +1828,12 @@ public import Asymptotics.Families.GB2CubicShell
 public import Asymptotics.Families.GB2CubicLocal
 public import Asymptotics.Families.GB2CubicRates
 public import Asymptotics.Families.GB2CubicSharpGlobal
+public import Asymptotics.Families.GB2CubicSigmoid
+public import Asymptotics.Families.GB2CubicIdentify
+public import Asymptotics.Families.GB2CubicFaces
+public import Asymptotics.Families.GB2CubicSeparation
+public import Asymptotics.Families.GB2CubicGlobal
+public import Asymptotics.Families.GB2CubicSelect
 public import Asymptotics.Families.RateupJointContrast
 public import Asymptotics.Families.RateupJointFunctional
 public import Asymptotics.Families.RateupMarkedArgmax
