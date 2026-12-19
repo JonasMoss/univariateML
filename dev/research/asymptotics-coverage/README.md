@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **835** now point directly
-to Lean-labelled evidence and **7** have written evidence. The
-[remaining proof routes](written.md) group those seven rows by shared mathematics. See the
+Among the 842 law rows, **837** now point directly
+to Lean-labelled evidence and **5** have written evidence. The
+[remaining proof routes](written.md) group those five rows by shared mathematics. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -147,10 +147,10 @@ The table counts truth strata as of 2026-12-19. A theorem can cover several stra
 
 | Status | Rows |
 |---|---:|
-| lean | 920 |
+| lean | 922 |
 | lean-local | 88 |
 | lean-rate | 0 |
-| written | 7 |
+| written | 5 |
 | written-local | 34 |
 | none | 0 |
 
@@ -439,7 +439,9 @@ attainment when scale is free.
 
 The [guide and checks](../evaluations/2026-12-14-asymptotics-guide.md)
 cover the last five rows previously labelled `none`. At both Huber
-limits a finite fit wins with probability tending to one. At any
+limits [Lean proves the global law](written.md#huber-likelihood-windows)
+for the cutoff, gain over the best fitted face and nuisance estimates
+at standardized truth. A finite fit wins with probability tending to one. At any
 finite-slant skew-normal truth the skew-t fit selects the skew-normal
 with limiting probability one half. The transformed gamma power face
 and inverse transformed gamma Pareto face share a Poisson likelihood

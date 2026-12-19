@@ -34,8 +34,16 @@ It gives the joint limit of $n^{1/6}\hat\epsilon$, gain over the best
 Laplace fit and the two root-$n$ nuisance errors, using $\hat b-1$
 at standardized truth. The nuisance limit is $N(0,I_2)$, independent
 of the limiting cutoff process. The theorem `near_face_gap` also excludes
-uniformly near-optimal trials with $u$ close to zero. Large $u$, transfer
-as $T$ grows and finite-sample uniqueness remain open in Lean. See the
+uniformly near-optimal trials with $u$ close to zero.
+
+[HuberCore.global_rates](../../lean/Asymptotics/Families/HuberCoreEscape.lean)
+excludes large widths uniformly over all competitive triples.
+[HuberCore.result](../../lean/Asymptotics/Families/HuberCoreResult.lean)
+gives the global law at standardized truth.
+[HuberCore.physical_result](../../lean/Asymptotics/Families/HuberCorePhysical.lean)
+includes the reported scale and cutoff, which share the same sixth-root
+limit. With probability tending to one every global winner is interior.
+Finite-sample uniqueness remains a written argument. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 **Result.** With probability tending to one the exact global maximum

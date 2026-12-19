@@ -48,10 +48,16 @@ locations and positive scales allowed. It uses $\sqrt n(\hat\sigma-1)$
 at standardized truth. The nuisance limit is $(A_0,B_0/2)$ for independent
 $A_0\sim N(0,1)$ and $B_0\sim N(0,2)$, independent of the limiting
 cutoff process. The theorem `near_face_gap` excludes uniformly near-optimal
-trials as $t\to+\infty$, including the exact normal. The remaining
-first-order step is exclusion of large negative shifts and transfer as
-$A\to-\infty$. Finite-sample uniqueness and the finer corrections in (3)
-remain separate written arguments. See the
+trials as $t\to+\infty$, including the exact normal.
+
+[HuberTail.global_rates](../../lean/Asymptotics/Families/HuberTailGlobalRates.lean)
+excludes large negative shifts uniformly over all competitive triples.
+[HuberTail.result](../../lean/Asymptotics/Families/HuberTailResult.lean)
+gives the unrestricted first-order joint law at standardized truth.
+With probability tending to one every global winner is interior and
+the chart statistics agree with the reported cutoff shift and scale
+(`physical_eq`). Finite-sample uniqueness and the finer corrections
+in (3) remain separate written arguments. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result

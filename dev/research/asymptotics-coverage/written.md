@@ -2,8 +2,8 @@
 
 19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 835 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other seven have written evidence.
+Of 842 global law rows, 837 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other five have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -58,7 +58,6 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gaussian-process` | 2 | For [Huber](#huber-likelihood-windows), exclude large transformed widths and pass to the global law. |
 | `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
@@ -72,7 +71,53 @@ control of an infinite tail of marks.
 
 ## Huber likelihood windows
 
-Both Huber rows ask for the **global fit with all three parameters free**.
+Both **global fits with all three parameters free** have Lean proofs.
+For a standardized sample, let $(U,M)$ be the unique maximizing width
+and the maximum of the drifted Gaussian curve on $[0,\infty)$. Both
+are strictly positive almost surely. The table below applies to global
+fits with $(U,M)$ in place of $(U_T,M_T)$. Gain is the total log
+likelihood difference from the best fit on the true face.
+
+* At Laplace truth, [HuberCore.result](../../lean/Asymptotics/Families/HuberCoreResult.lean)
+  gives the squared cutoff law. [HuberCore.physical_result](../../lean/Asymptotics/Families/HuberCorePhysical.lean)
+  gives the same $\sqrt U$ limit for both $n^{1/6}\hat\epsilon$ and
+  $n^{1/6}\hat\sigma$, jointly with gain and the nuisance errors.
+* At normal truth, [HuberTail.result](../../lean/Asymptotics/Families/HuberTailResult.lean)
+  gives the fitted shift $-3\log U$, gain and nuisance errors. The
+  [reference sequence](../../lean/Asymptotics/Families/HuberTailBase.lean)
+  solves $n\phi(b_n)=b_n^5$ with $b_n>0$ for $n>0$.
+
+Both proofs construct measurable choices and apply to every such choice
+winning on the closed chart with probability tending to one. With
+probability tending to one every winner is interior and the original
+likelihood attains its maximum (`physical_winners`, `physical_attained`).
+Finite-sample uniqueness and the finer normal corrections remain written.
+
+### From fixed windows to the global maximum
+
+A trial within any fixed total log likelihood loss of truth must stay
+in a bounded width window with arbitrarily high probability. The
+bounds apply simultaneously to all location and scale refits.
+
+* [HuberCore.global_rates](../../lean/Asymptotics/Families/HuberCoreEscape.lean)
+  controls $n(m^2+(s-1)^2+\epsilon^6)$, where $s$ is effective scale.
+  The deterministic loss absorbs the empirical fluctuations on successive
+  ranges of this quantity.
+* [HuberTail.global_rates](../../lean/Asymptotics/Families/HuberTailGlobalRates.lean)
+  bounds the shift from below. The loss for a large cutoff $a$ is of
+  order $n\phi(a)/a^5$. This grows as the shift moves left. The
+  [mixed term bound](../../lean/Asymptotics/Families/HuberTailMixedBound.lean)
+  pays for the effect of nuisance refitting with part of that loss and
+  the quadratic loss in the normal likelihood.
+
+[HuberHalfLine](../../lean/Asymptotics/Families/HuberHalfLine.lean)
+combines consistent window laws and proves that the limiting maximizer
+is finite, positive and unique. [HuberHalfStability](../../lean/Asymptotics/Families/HuberHalfStability.lean)
+then transfers the maximizing width and gain jointly with an independent
+Gaussian vector. The same transfer handles both endpoints.
+
+### Fixed cutoff windows
+
 [HuberWindowFit](../../lean/Asymptotics/Families/HuberWindowFit.lean)
 allows all locations and all positive scales on each fixed cutoff window.
 In standardized coordinates the two versions of `window_fit` give the
@@ -114,7 +159,7 @@ large $n$. The outer probability that **any** trial with $u\le\delta$
 comes within $\delta$ log likelihood units of the window optimum is
 below $\eta$. This includes the exact face and arbitrary nuisance
 parameters. In the normal chart this excludes the large positive
-shift tail. The remaining escape direction for both laws is $u\to\infty$.
+shift tail. The global bounds above control the other end.
 
 ### Fixed nuisance benchmarks
 
@@ -217,9 +262,7 @@ along a sequence approaching zero gives positive excursions arbitrarily
 near zero under drift $-ju^3/2$. The Laplace application verifies these
 conditions with $j=1/20$. The
 [normal application](../../lean/Asymptotics/Families/HuberTailGeometry.lean)
-verifies the same conditions with $j=12$. Both global proofs still
-require exclusion of large $u$ with unrestricted nuisance parameters
-and transfer of the window laws as $T$ grows.
+verifies the same conditions with $j=12$.
 
 Run the following from the repository root to check the Lean modules.
 
@@ -235,6 +278,14 @@ LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.Huber{FaceBarrier,BeatFace} \
   Asymptotics.Families.Huber{CoreSlice,TailSlice,NuisanceArgmax} \
   Asymptotics.Families.HuberWindow{Barrier,Refit,Select,Choice,Law,Gap,Fit}
+
+LEAN_NUM_THREADS=1 nice -n 10 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.Huber{CoreBalance,CoreChoice,CoreEnvelope,CoreEscape,CoreGlobalFit} \
+  Asymptotics.Families.Huber{CoreHalfLine,CoreMatch,CoreNested,CorePhysical,CoreResult} \
+  Asymptotics.Families.Huber{CoreShell,CoreShellChart,CoreShellMean,HalfLine,HalfStability} \
+  Asymptotics.Families.Huber{SharpBound,TailChart,TailChoice,TailEscape,TailGlobalFit} \
+  Asymptotics.Families.Huber{TailGlobalRates,TailHalfLine,TailMatch,TailMixed,TailMixedBound} \
+  Asymptotics.Families.Huber{TailNested,TailResult,TailShell,TailShellDrift,TailShellMoment}
 ```
 
 ## Smoothing, minima and knots in Lean
