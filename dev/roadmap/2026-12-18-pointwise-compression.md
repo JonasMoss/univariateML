@@ -166,11 +166,12 @@ and `Endpoint/GPDJoint`. *Fixed:* the Poisson objects now live in
 [Edge/PoissonWindow](../lean/Asymptotics/Edge/PoissonWindow.lean), the rates
 in [Edge/GaussianRates](../lean/Asymptotics/Edge/GaussianRates.lean), and
 `Endpoint/PowerBeta` is an instance of `Edge/General`. No `Edge/` module
-imports `Endpoint/PowerBeta` or a GPD file. `Edge/General` still imports
-the family-free `Endpoint/RareWindowMixed`; `Edge/Joint` imports
-`Endpoint/TriangCharacteristic` and `Edge/EndpointCurvature` imports
-`Families/GB2LocalDerivatives`. `Endpoint/UnitSpacing` imports
-`Families/SupportEdgeSpacing`. `Confine/Slice` imports Families files.
+imports `Endpoint/PowerBeta` or a GPD file. As of 19 December 2026
+(*checked*, `grep` of imports), `Edge/EndpointCurvature` still imports
+`Families/GB2LocalDerivatives`, `Edge/Arrivals` imports
+`Endpoint/ArrivalSums`, and `Endpoint/UnitSpacing` imports
+`Families/SupportEdgeSpacing`; the imports from `Edge/General`,
+`Edge/Joint` and `Confine/Slice` named here earlier are gone.
 
 **Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and
 `Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
@@ -315,11 +316,20 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `LocalRootDensityRatio` (`Local/RootExtended`, `Local/RootDensityRatio`).
   `PairClosureInstances` stays: each theorem is one family's closure
   instance, and the generic part is already `Lattice/TwoPoint`. The
-  Poisson limit objects are not moved yet.
-* `BNBinomSeamLocal.mean_second_order_convex` is a verbatim copy of
-  `Local/FeasibleTaylor.mean_second_order` (*checked*, `diff`), and
-  `PrenticeNormalFace.local_joint_event` reproves
-  `Face/Hessian.local_joint_event` for its model instead of applying it.
+  Poisson limit objects were already in `Edge/Poisson`, below
+  `Edge/General`. The remaining upward imports from `Edge/` are
+  `Edge/EndpointCurvature` → `Families/GB2LocalDerivatives` and
+  `Edge/Arrivals` → `Endpoint/ArrivalSums`. The first needs the digamma
+  `TrGamma.psi` (`Families/TrGammaLocal`) and `BetaPrime.logBeta_eq`
+  (`Families/BetaPrimeLocal`) moved to `Special/`, after which
+  `pareto_eq` can move to the Pareto family files that use it.
+* *Done:* the `SeamCompact` block of `BNBinomSeamLocal` (about 220
+  lines) is gone. Its `mean_second_order_convex` was a verbatim copy of
+  `Local/FeasibleTaylor.mean_second_order`, its `uniform_near_compact` is
+  `FeasibleTaylor.uniform_near` at radius one, and its
+  `profiled_lr_of_expansions` now lives in `Face/Hessian`, where
+  `profiled_lr` is its corollary. `PrenticeNormalFace.local_joint_event`
+  is now one application of `Face/Hessian.local_joint_event`.
 * Step 5 (the `EndpointNuisanceModel`) is not started.
 
 ## Trigger to revisit

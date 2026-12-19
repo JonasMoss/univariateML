@@ -213,6 +213,59 @@ instance : IsProbabilityMeasure chiBarLaw := by
   rw [← gaussian_positive_square]
   exact Measure.isProbabilityMeasure_map_iff (by fun_prop) |>.mpr inferInstance
 
+/-- The chi-bar likelihood-ratio limit from the two uniform expansions,
+for a half-space fit against its boundary face. -/
+theorem profiled_lr_of_expansions [IsProbabilityMeasure P] {p : E}
+    {ℓ : X → E → ℝ} {g : X → E → E}
+    {M : Matrix (Fin d) (Fin d) ℝ}
+    (S : ScoreMoments ν (fun x ↦ g x p) M)
+    (sample : IIDSample P ν) {D F : Set E}
+    (hd : Convex ℝ D) (hf : Convex ℝ F) (hp : p ∈ D) (hq : p ∈ F)
+    {v : E} (hv : v ≠ 0)
+    (hhalf : tangent D p = {h | 0 ≤ ⟪v,h⟫_ℝ})
+    (hnull : tangent F p = {h | ⟪v,h⟫_ℝ = 0})
+    (heD : UniformExpansion P (localDomain D p) (contrast sample ℓ p) (op M)
+      (normalizedScore sample (fun x ↦ g x p)))
+    (heF : UniformExpansion P (localDomain F p) (contrast sample ℓ p) (op M)
+      (normalizedScore sample (fun x ↦ g x p)))
+    (m f : EstimatorSequence Ω E)
+    (hm : MaximizesInProbability sample ℓ D m) (hfm : MaximizesInProbability sample ℓ F f)
+    (htD : BoundedInProbability P (rootNError m.estimate p))
+    (htF : BoundedInProbability P (rootNError f.estimate p))
+    (hmeas : ∀ n, AEMeasurable (fun ω ↦ sampleLogLikelihood sample ℓ n ω (m.estimate n ω) -
+      sampleLogLikelihood sample ℓ n ω (f.estimate n ω)) P) :
+    TendstoInDistribution
+      (fun n ω ↦ 2*(sampleLogLikelihood sample ℓ n ω (m.estimate n ω) -
+        sampleLogLikelihood sample ℓ n ω (f.estimate n ω)))
+      atTop id (fun _ ↦ P) chiBarLaw := by
+  let I := matrixInformation S.posDef
+  have hl := Face.likelihood_ratio_limit hd hf hp hq I
+    (score_clt S sample) heD heF m f hm hfm htD htF hmeas
+  let w := op M⁻¹ v
+  have hmid (x : E) : op M (op M⁻¹ x) = x := by
+    rw [← mul_apply_eq_comp, ← map_mul,
+      Matrix.mul_nonsing_inv M ((Matrix.isUnit_iff_isUnit_det _).mp S.posDef.isUnit),
+      map_one]
+    rfl
+  have hpos : 0 < ⟪v,w⟫_ℝ := by
+    change 0 < ⟪v,op M⁻¹ v⟫_ℝ
+    rw [inner_toEuclideanCLM]
+    simpa using (Matrix.posDef_inv_iff.mpr S.posDef).dotProduct_mulVec_pos
+      (show WithLp.ofLp v ≠ 0 from fun h ↦ hv (WithLp.ofLp_injective 2 h))
+  have hN := gaussian_standardized_coordinate (Matrix.posDef_inv_iff.mpr S.posDef).posSemidef hpos
+  have hLaw := halfspace_argmax_lr_law isClosed_closure isClosed_closure
+    (tangent_convex _ _ hd hp) (tangent_convex _ _ hf hq)
+    (zero_mem_tangent _ _ hp) (zero_mem_tangent _ _ hq)
+    I hhalf hnull (fun z : E ↦ (rfl : op M z = op M z)) (hmid v) hpos hN
+  refine ⟨hl.forall_aemeasurable,aemeasurable_id,?_⟩
+  have he : (multivariateGaussian (0:E) M⁻¹).map
+      (fun z ↦ 2 * (criterion (op M) (op M z)
+        (argmax (C:=tangent F p) isClosed_closure (zero_mem_tangent _ _ hq) I (op M z)) -
+        criterion (op M) (op M z)
+        (argmax (C:=tangent D p) isClosed_closure (zero_mem_tangent _ _ hp) I (op M z)))) = chiBarLaw :=
+    hLaw.map_eq
+  simpa only [Measure.map_id,he] using hl.tendsto
+
 theorem profiled_lr [IsProbabilityMeasure P] {p : InteriorPoint E}
     {ℓ : X → E → ℝ} {g : X → E → E} {Hess : X → E → E →L[ℝ] E}
     (H : LocalLikelihood (ν:=ν) p ℓ g Hess)
@@ -235,34 +288,9 @@ theorem profiled_lr [IsProbabilityMeasure P] {p : InteriorPoint E}
         sampleLogLikelihood sample ℓ n ω (f.estimate n ω)))
       atTop id (fun _ ↦ P) chiBarLaw := by
   let I := matrixInformation S.posDef
-  have heD := joint_expansions H hmean I sample (D:=D)
-  have heF := joint_expansions H hmean I sample (D:=F)
-  have hl := Face.likelihood_ratio_limit hd hf hp hq I
-    (score_clt S sample) heD.1 heF.1 m f hm hfm htD htF hmeas
-  let w := op M⁻¹ v
-  have hmid (x : E) : op M (op M⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.mul_nonsing_inv M ((Matrix.isUnit_iff_isUnit_det _).mp S.posDef.isUnit),
-      map_one]
-    rfl
-  have hpos : 0 < ⟪v,w⟫_ℝ := by
-    change 0 < ⟪v,op M⁻¹ v⟫_ℝ
-    rw [inner_toEuclideanCLM]
-    simpa using (Matrix.posDef_inv_iff.mpr S.posDef).dotProduct_mulVec_pos
-      (show WithLp.ofLp v ≠ 0 from fun h ↦ hv (WithLp.ofLp_injective 2 h))
-  have hN := gaussian_standardized_coordinate (Matrix.posDef_inv_iff.mpr S.posDef).posSemidef hpos
-  have hLaw := halfspace_argmax_lr_law isClosed_closure isClosed_closure
-    (tangent_convex _ _ hd hp) (tangent_convex _ _ hf hq)
-    (zero_mem_tangent _ _ hp) (zero_mem_tangent _ _ hq)
-    I hhalf hnull (fun z : E ↦ (rfl : op M z = op M z)) (hmid v) hpos hN
-  refine ⟨hl.forall_aemeasurable,aemeasurable_id,?_⟩
-  have he : (multivariateGaussian (0:E) M⁻¹).map
-      (fun z ↦ 2 * (criterion (op M) (op M z)
-        (argmax (C:=tangent F p.truth) isClosed_closure (zero_mem_tangent _ _ hq) I (op M z)) -
-        criterion (op M) (op M z)
-        (argmax (C:=tangent D p.truth) isClosed_closure (zero_mem_tangent _ _ hp) I (op M z)))) = chiBarLaw :=
-    hLaw.map_eq
-  simpa only [Measure.map_id,he] using hl.tendsto
+  exact profiled_lr_of_expansions S sample hd hf hp hq hv hhalf hnull
+    (joint_expansions H hmean I sample (D:=D)).1 (joint_expansions H hmean I sample (D:=F)).1
+    m f hm hfm htD htF hmeas
 
 @[expose] def coordinateDomain (i : Fin d) : Set E := {q | 0 ≤ q i}
 @[expose] def coordinateNull (i : Fin d) : Set E := {q | q i = 0}

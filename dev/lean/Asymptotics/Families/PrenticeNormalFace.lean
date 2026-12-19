@@ -41,21 +41,8 @@ theorem local_joint_event [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ d
         ⟪empiricalMean sample (fun y ↦ score y p) n ω,w-p⟫_ℝ+
         ⟪op (information p) (w-p),w-p⟫_ℝ/2| ≤ ε*‖w-p‖^2 := by
   obtain ⟨H⟩ := localLikelihood_exists hp
-  obtain ⟨r,hr,hrH,G,hG,hb⟩ := EmpiricalTaylor.uniform_near sample H.radius_pos
-    H.continuous_hessian H.measurable_hessian H.integrable_envelope H.bound hε
-  refine ⟨r,hr,G,hG,?_⟩
-  intro n ω hω w hw hnear
-  have hsub : Metric.closedBall p r ⊆ Metric.closedBall p H.radius :=
-    Metric.closedBall_subset_closedBall hrH
-  have hmem : w ∈ Metric.closedBall p r := by simpa [Metric.mem_closedBall,dist_eq_norm] using hnear
-  have hB (q : Parameter) (hq : q ∈ Metric.closedBall p r) :
-      ‖empiricalMean sample (fun x ↦ hessian x q) n ω - (-op (information p))‖ ≤ ε := by
-    rw [← mean_hessian hp]
-    exact (hb n ω hω).2 q (Metric.mem_closedBall.mp hq)
-  have h := EmpiricalTaylor.mean_second_order sample hr.le hε.le hmem
-    (fun x q hq ↦ H.deriv_log x q (hsub hq))
-    (fun x q hq ↦ H.deriv_gradient x q (hsub hq)) n ω (-op (information p)) hB
-  simpa only [neg_apply,inner_neg_left,neg_div,sub_neg_eq_add] using h
+  obtain ⟨r,hr,G,hG,hb⟩ := FaceHessianCommon.local_joint_event H (mean_hessian hp) sample hε
+  exact ⟨r,hr,G,hG,fun n ω hω w _ hnear ↦ hb n ω hω w hnear⟩
 
 theorem normalizedScore_mean {p : Parameter} (sample : IIDSample P (law p))
     {n : ℕ} (hn : 0 < n) (ω : Ω) :

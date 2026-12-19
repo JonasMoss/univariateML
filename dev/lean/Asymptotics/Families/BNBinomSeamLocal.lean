@@ -7,6 +7,7 @@ public import Asymptotics.Families.BNBinomLocal
 public import Asymptotics.Held.Consistency
 public import Asymptotics.Held.CoordinateGeneral
 public import Asymptotics.Face.Hessian
+public import Asymptotics.Local.FeasibleTaylor
 import all Asymptotics.Face.Hessian
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.PSeries
@@ -24,228 +25,6 @@ open Real Set Filter Topology RealInnerProductSpace InnerProductSpace MeasureThe
 open scoped ENNReal NNReal BigOperators
 open scoped InnerProductSpace
 open scoped ContDiff
-
-namespace Asymptotics.SeamCompact
-noncomputable section
-open scoped InnerProductSpace
-section Uniform
-
-variable {Ω X E F : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-  [SecondCountableTopology F] [MeasurableSpace F] [BorelSpace F]
-  {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X}
-
-theorem uniform_near_compact (sample : IIDSample P ν) {p : E} {K : Set E} (hK : IsCompact K) (hp : p∈K)
-    {f : X → E → F}
-    (hc : ∀ x, ContinuousOn (f x) K)
-    (hm : ∀ q ∈ K, Measurable (fun x ↦ f x q))
-    {B : X → ℝ} (hBi : Integrable B ν)
-    (hb : ∀ x q, q ∈ K → ‖f x q‖ ≤ B x)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ ρ > 0, ∃ G : ℕ → Set Ω,
-      Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧
-      ∀ n om, om ∈ G n → 0 < n ∧
-        ∀ q∈K, dist q p ≤ ρ → ‖empiricalMean sample (fun x ↦ f x q) n om-
-          ∫ x, f x p ∂ν‖ ≤ ε := by
-  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
-  let : Nonempty K := ⟨⟨p,hp⟩⟩
-  let t : K := ⟨p,hp⟩
-  let g (x : X) (q : K) := f x q
-  let M (q : K) := ∫ x, g x q ∂ν
-  let v (x : X) : C(K,F) := ⟨g x,(hc x).domRestrict⟩
-  have hMc : Continuous M := continuous_of_dominated (bound := B)
-    (fun q ↦ (hm q q.prop).aestronglyMeasurable)
-    (fun q ↦ ae_of_all _ fun x ↦ hb x q q.prop) hBi
-    (ae_of_all _ fun x ↦ (hc x).domRestrict)
-  have hv : Measurable v := ContinuousMap.measurable_iff_eval.mpr fun q ↦ hm q q.prop
-  have hvi : Integrable v ν := hBi.mono' hv.aestronglyMeasurable
-    (ae_of_all _ fun x ↦ (ContinuousMap.norm_le (v x) ((norm_nonneg _).trans (hb x p t.prop))).mpr fun q ↦ hb x q q.prop)
-  let w : C(K,F) := ⟨M,hMc⟩
-  have he (q : K) : (∫ x, v x ∂ν) q = w q := by
-    let ev : C(K,F) →L[ℝ] F := ContinuousMap.evalCLM ℝ q
-    exact (ev.integral_comp_comm hvi).symm
-  have heq : (∫ x, v x ∂ν) = w := ContinuousMap.ext he
-  have hLLN := sample.empiricalMean_tendsto_ae hv hvi
-  obtain ⟨ρ,hρ,hnear⟩ := Metric.continuousAt_iff.mp (hMc.continuousAt (x := t)) (ε/2) (half_pos hε)
-  let R := ρ/2
-  let G (n : ℕ) : Set Ω := {om | 0 < n ∧ ‖empiricalMean sample v n om-w‖ < ε/2}
-  refine ⟨R,half_pos hρ,G,?_,?_⟩
-  · apply nullEvent_failure
-    · intro n
-      by_cases hn : 0 < n
-      · have hh : AEMeasurable (fun om ↦ ‖empiricalMean sample v n om-w‖) P := by
-          exact (((Finset.aemeasurable_fun_sum _ fun i _ ↦ hv.comp_aemeasurable
-            (sample.law i).aemeasurable).const_smul (n:ℝ)⁻¹).sub_const w).norm
-        simpa [G,hn] using (nullMeasurableSet_lt hh (aemeasurable_const (b := ε/2)))
-      · simp [G,hn]
-    · filter_upwards [hLLN] with om hom
-      rw [heq] at hom
-      filter_upwards [eventually_gt_atTop (0:ℕ),Metric.tendsto_nhds.mp hom _ (half_pos hε)]
-        with n hn ht
-      exact ⟨hn,by simpa [dist_eq_norm] using ht⟩
-  · intro n om hw
-    refine ⟨hw.1,?_⟩
-    intro q hqK hq
-    let q' : K := ⟨q,hqK⟩
-    have hq' : dist q' t < ρ := hq.trans_lt (half_lt_self hρ)
-    have hpop : ‖M q'-M t‖ < ε/2 := by simpa [dist_eq_norm] using hnear hq' 
-    have hmean : ‖empiricalMean sample (fun x ↦ f x q) n om-M q'‖ < ε/2 := by
-      let ev : C(K,F) →L[ℝ] F := ContinuousMap.evalCLM ℝ q'
-      have heval : ev (empiricalMean sample v n om-w) =
-          empiricalMean sample (fun x ↦ f x q) n om-M q' := by
-        unfold empiricalMean
-        simp only [map_sub,map_smul,map_sum]
-        rfl
-      rw [← heval]
-      exact (ContinuousMap.norm_coe_le_norm _ q').trans_lt hw.2
-    change ‖empiricalMean sample (fun x ↦ f x q) n om-M t‖ ≤ ε
-    have hsplit : empiricalMean sample (fun x ↦ f x q) n om-M t =
-        (empiricalMean sample (fun x ↦ f x q) n om-M q')+(M q'-M t) := by abel
-    rw [hsplit]
-    exact (norm_add_le _ _).trans (by linarith)
-
-end Uniform
-
-section Taylor
-variable {Ω X E : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
-  [NormedAddCommGroup E] [InnerProductSpace ℝ E] {P : Measure Ω} {ν : Measure X}
-theorem mean_second_order_convex (sample : IIDSample P ν) {L : X → E → ℝ}
-    {g : X → E → E} {H : X → E → E →L[ℝ] E} {p q : E} {K : Set E} {ε : ℝ}
-    (hK : Convex ℝ K) (hp : p∈K) (hε : 0 ≤ ε) (hq : q ∈ K)
-    (hd : ∀ x w, w ∈ K →
-      HasFDerivAt (L x) (innerSL ℝ (g x w)) w)
-    (hg : ∀ x w, w ∈ K → HasFDerivAt (g x) (H x w) w)
-    (n : ℕ) (om : Ω) (J : E →L[ℝ] E)
-    (hb : ∀ w ∈ K,
-      ‖empiricalMean sample (fun x ↦ H x w) n om-J‖ ≤ ε) :
-    |empiricalMean sample (fun x ↦ L x q) n om-
-      empiricalMean sample (fun x ↦ L x p) n om-
-      ⟪empiricalMean sample (fun x ↦ g x p) n om,q-p⟫_ℝ-
-      ⟪J (q-p),q-p⟫_ℝ/2| ≤ ε*‖q-p‖^2 := by
-  let d := q-p
-  let A := empiricalMean sample (fun x ↦ g x p) n om
-  let F (w : E) := empiricalMean sample (fun x ↦ g x w) n om-J w
-  have hD (w : E) (hw : w ∈ K) :
-      HasFDerivWithinAt F (empiricalMean sample (fun x ↦ H x w) n om-J)
-        (K) w :=
-    ((EmpiricalTaylor.mean_gradient_derivative sample hg n om hw).sub J.hasFDerivAt).hasFDerivWithinAt
-  have hgrad (w : E) (hw : w ∈ K) :
-      ‖empiricalMean sample (fun x ↦ g x w) n om-A-J (w-p)‖ ≤ ε*‖w-p‖ := by
-    have h := Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hD hb
-      hK hp hw
-    have he : F w-F p =
-        empiricalMean sample (fun x ↦ g x w) n om-A-J (w-p) := by
-      simp only [F,A,map_sub]
-      abel
-    rwa [he] at h
-  let line (t : ℝ) := p+t • d
-  have hline (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : line t ∈ K := by
-    have he : line t = (1-t) • p+t • q := by
-      dsimp [line,d]
-      rw [smul_sub,sub_smul,one_smul]
-      abel
-    rw [he]
-    exact hK hp hq
-      (sub_nonneg.mpr ht.2) ht.1 (by ring)
-  let l (t : ℝ) := empiricalMean sample (fun x ↦ L x (line t)) n om-
-    t*⟪A,d⟫_ℝ-t^2*⟪J d,d⟫_ℝ/2
-  have hd' (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) :
-      HasDerivWithinAt l
-        (⟪empiricalMean sample (fun x ↦ g x (line t)) n om-A-J (line t-p),d⟫_ℝ)
-        (Icc 0 1) t := by
-    have hl : HasDerivAt line d t := by
-      exact ((hasDerivAt_id t).smul_const d).const_add p |>.congr_deriv (by simp)
-    have h := (EmpiricalTaylor.mean_derivative sample hd n om (hline t ht)).comp_hasDerivAt t hl
-    have h' := (h.sub ((hasDerivAt_id t).mul_const ⟪A,d⟫_ℝ)).sub
-      ((((hasDerivAt_id t).pow 2).mul_const ⟪J d,d⟫_ℝ).div_const 2)
-    apply h'.hasDerivWithinAt.congr_deriv
-    simp only [line,add_sub_cancel_left,map_smul,inner_sub_left,real_inner_smul_left,
-      one_mul,id_eq, Nat.cast_ofNat,pow_one,innerSL_apply_apply]
-    ring
-  have hb' (t : ℝ) (ht : t ∈ Ico (0:ℝ) 1) :
-      ‖⟪empiricalMean sample (fun x ↦ g x (line t)) n om-A-J (line t-p),d⟫_ℝ‖ ≤
-        ε*‖q-p‖^2 := by
-    have hh := hgrad (line t) (hline t ⟨ht.1,ht.2.le⟩)
-    have hnorm : ‖line t-p‖ ≤ ‖d‖ := by
-      change ‖p+t • d-p‖ ≤ ‖d‖
-      rw [add_sub_cancel_left,norm_smul,Real.norm_of_nonneg ht.1]
-      exact mul_le_of_le_one_left (norm_nonneg _) ht.2.le
-    calc
-      _ ≤ ‖empiricalMean sample (fun x ↦ g x (line t)) n om-A-J (line t-p)‖*‖d‖ :=
-        norm_inner_le_norm _ _
-      _ ≤ ε*‖d‖*‖d‖ := mul_le_mul_of_nonneg_right
-        (hh.trans (mul_le_mul_of_nonneg_left hnorm hε)) (norm_nonneg _)
-      _ = _ := by unfold d; ring
-  have h := norm_image_sub_le_of_norm_deriv_le_segment_01' hd' hb'
-  have he1 : line 1 = q := by simp [line,d,add_comm p q]
-  have he0 : line 0 = p := by simp [line]
-  rw [Real.norm_eq_abs] at h
-  simpa [l,he1,he0,d,A,sub_eq_add_neg,add_assoc,add_comm,add_left_comm] using h
-
-end Taylor
-end
-
-section Gaussian
-open Face FaceHessianCommon Matrix
-variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
-  {P : Measure Ω} {ν : Measure X} {d : ℕ}
-local notation "E" => EuclideanSpace ℝ (Fin d)
-local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
-theorem profiled_lr_of_expansions [IsProbabilityMeasure P] {p : E}
-    {ℓ : X → E → ℝ} {g : X → E → E}
-    {M : Matrix (Fin d) (Fin d) ℝ}
-    (S : ScoreMoments ν (fun x ↦ g x p) M)
-    (sample : IIDSample P ν) {D F : Set E}
-    (hd : Convex ℝ D) (hf : Convex ℝ F) (hp : p ∈ D) (hq : p ∈ F)
-    {v : E} (hv : v ≠ 0)
-    (hhalf : tangent D p = {h | 0 ≤ ⟪v,h⟫_ℝ})
-    (hnull : tangent F p = {h | ⟪v,h⟫_ℝ = 0})
-    (heD : UniformExpansion P (localDomain D p) (contrast sample ℓ p) (op M)
-      (normalizedScore sample (fun x ↦ g x p)))
-    (heF : UniformExpansion P (localDomain F p) (contrast sample ℓ p) (op M)
-      (normalizedScore sample (fun x ↦ g x p)))
-    (m f : EstimatorSequence Ω E)
-    (hm : MaximizesInProbability sample ℓ D m) (hfm : MaximizesInProbability sample ℓ F f)
-    (htD : BoundedInProbability P (rootNError m.estimate p))
-    (htF : BoundedInProbability P (rootNError f.estimate p))
-    (hmeas : ∀ n, AEMeasurable (fun om ↦ sampleLogLikelihood sample ℓ n om (m.estimate n om) -
-      sampleLogLikelihood sample ℓ n om (f.estimate n om)) P) :
-    TendstoInDistribution
-      (fun n om ↦ 2*(sampleLogLikelihood sample ℓ n om (m.estimate n om) -
-        sampleLogLikelihood sample ℓ n om (f.estimate n om)))
-      atTop id (fun _ ↦ P) chiBarLaw := by
-  let I := matrixInformation S.posDef
-  have hl := Face.likelihood_ratio_limit hd hf hp hq I
-    (score_clt S sample) heD heF m f hm hfm htD htF hmeas
-  let w := op M⁻¹ v
-  have hmid (x : E) : op M (op M⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.mul_nonsing_inv M ((Matrix.isUnit_iff_isUnit_det _).mp S.posDef.isUnit),
-      map_one]
-    rfl
-  have hpos : 0 < ⟪v,w⟫_ℝ := by
-    change 0 < ⟪v,op M⁻¹ v⟫_ℝ
-    rw [inner_toEuclideanCLM]
-    simpa using (Matrix.posDef_inv_iff.mpr S.posDef).dotProduct_mulVec_pos
-      (show WithLp.ofLp v ≠ 0 from fun h ↦ hv (WithLp.ofLp_injective 2 h))
-  have hN := gaussian_standardized_coordinate (Matrix.posDef_inv_iff.mpr S.posDef).posSemidef hpos
-  have hLaw := halfspace_argmax_lr_law isClosed_closure isClosed_closure
-    (tangent_convex _ _ hd hp) (tangent_convex _ _ hf hq)
-    (zero_mem_tangent _ _ hp) (zero_mem_tangent _ _ hq)
-    I hhalf hnull (fun z : E ↦ (rfl : op M z = op M z)) (hmid v) hpos hN
-  refine ⟨hl.forall_aemeasurable,aemeasurable_id,?_⟩
-  have he : (multivariateGaussian (0:E) M⁻¹).map
-      (fun z ↦ 2 * (criterion (op M) (op M z)
-        (argmax (C:=tangent F p) isClosed_closure (zero_mem_tangent _ _ hq) I (op M z)) -
-        criterion (op M) (op M z)
-        (argmax (C:=tangent D p) isClosed_closure (zero_mem_tangent _ _ hp) I (op M z)))) = chiBarLaw :=
-    hLaw.map_eq
-  simpa only [Measure.map_id,he] using hl.tendsto
-
-end Gaussian
-
-end Asymptotics.SeamCompact
 
 namespace Asymptotics.BNBinomNegativeBinomialFace
 noncomputable section
@@ -286,7 +65,7 @@ theorem local_joint_event {r q : ℝ} (hr : 0<r) (hq : 0<q)
     have hd1 : d≤q/2 := (min_le_right _ _).trans (min_le_right _ _)
     exact ⟨by linarith [neg_le_of_abs_le hh0],by linarith [neg_le_of_abs_le hh1],hz.2⟩
   have hKc : Convex ℝ K := (convex_closedBall p d).inter (coordinateDomain_convex 2)
-  obtain ⟨ρ,hρ,G,hG,hgood⟩ := SeamCompact.uniform_near_compact s hK hpK
+  obtain ⟨ρ,hρ,-,G,hG,hgood⟩ := LeftFeasibleTaylor.uniform_near s one_pos hK hpK
     (f:=hessian)
     (fun k z hz ↦ (hessian_continuousAt (hKd hz) k).continuousWithinAt)
     (fun _ _ ↦ Measurable.of_discrete)
@@ -301,7 +80,7 @@ theorem local_joint_event {r q : ℝ} (hr : 0<r) (hq : 0<q)
   have hK'sub : K'⊆K := fun z hz ↦ ⟨Metric.closedBall_subset_closedBall (min_le_left _ _) hz.1,hz.2⟩
   have hpK' : p∈K' := ⟨Metric.mem_closedBall_self (lt_min hd hρ).le,by change (0:ℝ)≤0; exact le_rfl⟩
   have hzK' : z∈K' := ⟨by simpa [Metric.mem_closedBall,dist_eq_norm] using hz',hz.2.2⟩
-  have h := SeamCompact.mean_second_order_convex (L:=extLog) (g:=score) (H:=hessian) s hK'c hpK' hε.le hzK'
+  have h := LeftFeasibleTaylor.mean_second_order (L:=extLog) (g:=score) (H:=hessian) s hK'c hpK' hε.le hzK'
     (fun k z hz ↦ score_deriv (hKd (hK'sub hz)) k)
     (fun k z hz ↦ ((score_contDiffAt (hKd (hK'sub hz)) k).differentiableAt (by norm_num)).hasFDerivAt)
     n w (-op (information p)) (by
@@ -609,7 +388,7 @@ theorem profile_lr_ordered {r q : ℝ} (hr : 0<r) (hq : 0<q)
     intro he
     have hh := congrArg (fun z : V ↦ z 2) he
     simp [EuclideanSpace.basisFun_apply] at hh
-  exact SeamCompact.profiled_lr_of_expansions (g:=score) (scoreMoments hr hq) s
+  exact FaceHessianCommon.profiled_lr_of_expansions (g:=score) (scoreMoments hr hq) s
     (localFit_convex r q d) (localNull_convex r q d) (localFit_truth hd) (localNull_truth hd)
     hv (localFit_tangent hd) (localNull_tangent hd)
     (joint_expansions hr hq s hD').1 (joint_expansions hr hq s hF').1 m f hm' hf'
@@ -914,7 +693,7 @@ theorem profile_lr {r q : ℝ} (hr : 0<r) (hq : 0<q)
     intro he
     have hh := congrArg (fun z : U ↦ z 1) he
     simp [EuclideanSpace.basisFun_apply] at hh
-  exact SeamCompact.profiled_lr_of_expansions (g:=fun k (_:U) ↦ G r q k) (scoreMoments hr hq) s
+  exact FaceHessianCommon.profiled_lr_of_expansions (g:=fun k (_:U) ↦ G r q k) (scoreMoments hr hq) s
     (fit_convex r q) (null_convex r q) (fit_truth hr hq) (null_truth hr hq) hv
     (fit_tangent hr hq) (null_tangent hr hq)
     (chart_expansions hr hq s Subset.rfl).1 (chart_expansions hr hq s (null_subset r q)).1 m f hm hf
