@@ -158,6 +158,8 @@ public import Asymptotics.Face.BoundContact
 public import Asymptotics.Face.BoundMajorant
 public import Asymptotics.Face.BoundReport
 public import Asymptotics.Face.ExactSelection
+public import Asymptotics.Face.SelectionStep
+public import Asymptotics.Face.SelectionChord
 public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
@@ -2444,6 +2446,13 @@ public import Asymptotics.Families.SkewTHalfAgreement
 public import Asymptotics.Families.SkewTHalfApprox
 public import Asymptotics.Families.SkewTHalfArgLip
 public import Asymptotics.Families.SkewTHalfAttainment
+public import Asymptotics.Families.SkewTFaceChart
+public import Asymptotics.Families.SkewTFaceSeparation
+public import Asymptotics.Families.SkewTFaceConfine
+public import Asymptotics.Families.SkewTFaceFit
+public import Asymptotics.Families.SkewTFaceDirect
+public import Asymptotics.Families.SkewTFaceJoint
+public import Asymptotics.Families.SkewTFaceDecision
 public import Asymptotics.Families.SkewTHalfBulk
 public import Asymptotics.Families.SkewTHalfBulkLaw
 public import Asymptotics.Families.SkewTHalfBulkLip
@@ -2534,6 +2543,7 @@ public import Asymptotics.Families.TwoPieceSupportMass
 public import Asymptotics.Families.DoubleParetoJointLimit
 public import Asymptotics.Families.EmpiricalLinear
 public import Asymptotics.Families.FacePeeling
+public import Asymptotics.Families.FacePeelingJoint
 public import Asymptotics.Families.FaceShellFields
 public import Asymptotics.Families.FaceShellLimit
 public import Asymptotics.Families.GedCuspScalarTail
@@ -2926,6 +2936,7 @@ public import Asymptotics.Equivariance.PowerBeta
 public import Asymptotics.Confine.Basic
 public import Asymptotics.Confine.SupportGap
 public import Asymptotics.Confine.Joint
+public import Asymptotics.Confine.PositiveTruth
 public import Asymptotics.Confine.Restriction
 public import Asymptotics.Confine.AffinityWindow
 public import Asymptotics.Confine.LocalDensity

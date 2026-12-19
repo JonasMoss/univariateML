@@ -58,7 +58,7 @@ below gives a target for assembly or further proof.
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
 | `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `smooth-face` | 1 | For skew-t at skew-normal truth, identify the first nonzero score after fitting nuisance parameters and prove exact selection. |
+| `smooth-face` | 1 | For [skew-t](#skew-t-at-skew-normal-truth), verify directional curvature at nonzero slant and finish the centered cubic argument at symmetry. |
 | `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
 | `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
 
@@ -68,6 +68,79 @@ The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
+
+## Skew-t at skew-normal truth
+
+Write $t=1/\nu\in[0,1]$. The restricted fit sets $t=0$ and re-estimates
+location, scale and slant. Both fits include infinite slants in the closure.
+For every finite true slant, including zero, and every positive scale,
+[SkewTFaceFit](../../lean/Asymptotics/Families/SkewTFaceFit.lean)
+constructs measurable global maximizers almost surely for each $n\ge3$.
+[SkewTFaceConfine.localize](../../lean/Asymptotics/Families/SkewTFaceConfine.lean)
+puts all winners in any fixed neighborhood of the truth with probability
+tending to one. It even allows a sufficiently small positive shortfall
+per observation from the log likelihood at truth. The compact separation
+step uses [square roots of likelihood ratios](../../lean/Asymptotics/Confine/PositiveTruth.lean)
+so that a competing density can vanish.
+
+**Nonzero true slant.** [SkewTFace.joint_law](../../lean/Asymptotics/Families/SkewTFaceJoint.lean)
+gives the joint limit of the normalized score, both root-$n$ parameter
+errors and both negative log gains over truth. The two estimators project
+the same Gaussian vector in the information metric onto the half-space
+and its boundary. The general [Face.peeling_nested](../../lean/Asymptotics/Families/FacePeelingJoint.lean)
+theorem uses a single likelihood expansion for both fits. In particular,
+for the optimized total log likelihoods, `lr_law` gives
+$$
+  2(\ell_{\rm full}-\ell_{\rm face})\ \Rightarrow\
+  (\max\{0,Z\})^2,\qquad Z\sim N(0,1).
+$$
+Thus the limiting law has mass $1/2$ at zero. By the closed-set inequality,
+`face_upper` bounds the limsup of the probability that **any** full
+winner lies on the face by $1/2$, including ties. Positive gains shrinking
+to zero could also contribute to the atom.
+
+**What remains.** [SkewTFace.decision](../../lean/Asymptotics/Families/SkewTFaceDecision.lean)
+proves the exact sign rule and limiting probability $1/2$ under the
+explicit hypothesis `Curvature p`. Write $w=I^{-1}e_4$ for the inward
+direction and $\ell_x$ for the one-observation log density. A sufficient
+bound for nearby $q$ with $t>0$ and small feasible steps $u$ of either sign is
+$$
+  \ell_x(q)-\ell_x(q+uw)\le g(x,q)u+B(x)u^2/2,
+  \qquad B\ge0,\quad E B(X)<\infty .
+$$
+The [chord argument](../../lean/Asymptotics/Face/SelectionChord.lean)
+cancels the slope. At a maximum the loss for an arbitrarily short outward
+step is nonnegative. This bounds the loss for a fixed inward step of size
+$c/\sqrt n$ by a constant times $c^2$ with high probability. The
+[sign test](../../lean/Asymptotics/Face/SelectionStep.lean) then rules out
+positive depth when the efficient score is sufficiently negative.
+Verifying this bound for the [skew-t density](../evaluations/2026-12-14-st-global.md)
+remains open in Lean. At zero slant the [centered cubic chart](../evaluations/2026-12-14-st-normal.md)
+still needs the joint local likelihood and selection proof. Neither
+argument here requires uniqueness of the sample maximum.
+
+### Skew-t verification
+
+The 14 targets below passed. The audit of 62 theorem declarations
+found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Confine.PositiveTruth \
+  Asymptotics.Families.SkewTFaceChart \
+  Asymptotics.Families.SkewTFaceSeparation \
+  Asymptotics.Families.SkewTFaceConfine \
+  Asymptotics.Families.NonsmoothFaceLimit \
+  Asymptotics.Families.Supp3STDirectLip \
+  Asymptotics.Families.FacePeelingJoint \
+  Asymptotics.Families.SkewTFaceFit \
+  Asymptotics.Families.SkewTFaceDirect \
+  Asymptotics.Families.SkewTFaceJoint \
+  Asymptotics.Families.Supp3STSymmetric \
+  Asymptotics.Face.SelectionStep \
+  Asymptotics.Face.SelectionChord \
+  Asymptotics.Families.SkewTFaceDecision
+```
 
 ## Huber likelihood windows
 

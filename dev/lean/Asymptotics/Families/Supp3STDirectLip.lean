@@ -559,22 +559,18 @@ theorem density_ratio {p : N} (hp : p∈Singular.SkewNormal.directDomain) {q : V
     SkewStudentCDF.chartLog,exp_log (SkewStudentCDF.chartDensity_pos x (show chart q∈SkewStudentCDF.chartDomain 1 from hq.2)),
     Twopiece2NormalConfine.truth_density hp,exp_log (Singular.SkewNormal.density_pos x hp)]
 
-/-- Global closure-fit limit at the nonsymmetric skew-normal member,
-in direct location, ordinary scale, slant and reciprocal-df coordinates. -/
-theorem mle_limit_nonsymmetric {p : N} (hp : p∈Singular.SkewNormal.directDomain) (ha : p 2≠0)
-    (sample : IIDSample P (SkewNormalInterior.law p)) (m : EstimatorSequence Ω V)
-    (hm : MaximizesInProbability sample ell Twopiece3NormalDirect.domain m) :
-    Consistent P m.estimate (truth p) ∧
+/-- Uniform relative likelihood expansion before either the full fit or
+the skew-normal restriction is maximized. -/
+theorem expansion_nonsymmetric {p : N} (hp : p ∈ Singular.SkewNormal.directDomain)
+    (ha : p 2 ≠ 0) (sample : IIDSample P (SkewNormalInterior.law p)) :
     let I := SkewStudentNormalInformation.information p
-    let b := Face.argmax (C:=Face.tangent Twopiece3NormalDirect.domain (truth p))
-      isClosed_closure (Face.zero_mem_tangent _ _ (truth_mem hp))
-      (Chaining.faceInformation (SkewStudentNormalInformation.scoreMoments hp ha).posDef)
-    TendstoInDistribution (rootNError m.estimate (truth p)) atTop
-      (fun z : V ↦ b (Matrix.toEuclideanCLM (𝕜:=ℝ) I z)) (fun _ ↦ P)
+    let u := normalizedScore sample (SkewStudentNormalInformation.score p)
+    let J := Matrix.toEuclideanCLM (𝕜 := ℝ) I
+    Face.RelativePeeling P (Face.localDomain Twopiece3NormalDirect.domain (truth p))
+      (Face.contrast sample ell (truth p)) J u ∧
+    TendstoInDistribution u atTop (fun z : V ↦ J z) (fun _ ↦ P)
       (multivariateGaussian 0 I⁻¹) := by
   let := SkewNormalInterior.probability hp
-  have hcons := direct_consistent hp sample m hm
-  refine ⟨hcons,?_⟩
   let I := SkewStudentNormalInformation.information p
   let g := SkewStudentNormalInformation.score p
   have hA : 1≤localBound p := by unfold localBound; linarith [abs_nonneg (p 0),abs_nonneg (p 1),abs_nonneg (p 2)]
@@ -623,18 +619,39 @@ theorem mle_limit_nonsymmetric {p : N} (hp : p∈Singular.SkewNormal.directDomai
     have hnon : 0≤R x := by dsimp [R]; positivity
     dsimp [E]
     nlinarith only [hBnd,hnon]
+  exact Chaining.nonsmooth_face_expansion (truth p) Twopiece3NormalDirect.domain 3
+    (truth_mem hp) (fun q hq ↦ hq.2.1) ell g I (SkewStudentNormalInformation.scoreMoments hp ha)
+    (radius_pos hp) (fun q hq ht ↦ local_feasible hp hq ht) ell_measurable
+    (ae_of_all _ fun x ↦ ⟨ell_C1 hp x,direct_derivative hp x⟩) B E hB hBLp hEi
+    (fun x ↦ score_norm_bound hp x (hB x) (hlip x)) hlip hEnv
+    (fun q hq _ ↦ ratio_normalized hp hq) (by norm_num) (by norm_num) sample
+
+/-- Global closure-fit limit at the nonsymmetric skew-normal member,
+in direct location, ordinary scale, slant and reciprocal-df coordinates. -/
+theorem mle_limit_nonsymmetric {p : N} (hp : p∈Singular.SkewNormal.directDomain) (ha : p 2≠0)
+    (sample : IIDSample P (SkewNormalInterior.law p)) (m : EstimatorSequence Ω V)
+    (hm : MaximizesInProbability sample ell Twopiece3NormalDirect.domain m) :
+    Consistent P m.estimate (truth p) ∧
+    let I := SkewStudentNormalInformation.information p
+    let b := Face.argmax (C:=Face.tangent Twopiece3NormalDirect.domain (truth p))
+      isClosed_closure (Face.zero_mem_tangent _ _ (truth_mem hp))
+      (Chaining.faceInformation (SkewStudentNormalInformation.scoreMoments hp ha).posDef)
+    TendstoInDistribution (rootNError m.estimate (truth p)) atTop
+      (fun z : V ↦ b (Matrix.toEuclideanCLM (𝕜:=ℝ) I z)) (fun _ ↦ P)
+      (multivariateGaussian 0 I⁻¹) := by
+  let := SkewNormalInterior.probability hp
+  have hcons := direct_consistent hp sample m hm
+  refine ⟨hcons,?_⟩
   have hmeas (n : ℕ) : AEMeasurable (fun w ↦ sampleLogLikelihood sample ell n w (m.estimate n w)-
       sampleLogLikelihood sample ell n w (truth p)) P := by
     unfold sampleLogLikelihood
     exact (Finset.aemeasurable_fun_sum _ fun i _ ↦ ell_joint_measurable.comp_aemeasurable
       ((sample.law i).aemeasurable.prodMk (m.measurable_estimate n).aemeasurable)).sub
       (Finset.aemeasurable_fun_sum _ fun i _ ↦ (ell_measurable _).comp_aemeasurable (sample.law i).aemeasurable)
-  exact Chaining.nonsmooth_face_mle_limit (truth p) Twopiece3NormalDirect.domain 3 domain_convex
-    (truth_mem hp) (fun q hq ↦ hq.2.1) ell g I (SkewStudentNormalInformation.scoreMoments hp ha)
-    (radius_pos hp) (fun q hq ht ↦ local_feasible hp hq ht) ell_measurable
-    (ae_of_all _ fun x ↦ ⟨ell_C1 hp x,direct_derivative hp x⟩) B E hB hBLp hEi
-    (fun x ↦ score_norm_bound hp x (hB x) (hlip x)) hlip hEnv
-    (fun q hq _ ↦ ratio_normalized hp hq) (by norm_num) (by norm_num) sample m hcons hm hmeas
+  obtain ⟨hPeel,hU⟩ := expansion_nonsymmetric hp ha sample
+  exact (Face.peeling_mle_limit domain_convex (truth_mem hp)
+    (Chaining.faceInformation (SkewStudentNormalInformation.scoreMoments hp ha).posDef)
+    hU hPeel m hm hcons hmeas).1
 
 theorem tangent_halfspace {p : N} (hp : p∈Singular.SkewNormal.directDomain) :
     Face.tangent Twopiece3NormalDirect.domain (truth p)={v : V | 0≤v 3} := by

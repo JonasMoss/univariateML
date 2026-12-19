@@ -21,8 +21,10 @@ noncomputable def faceInformation {I : Matrix (Fin d) (Fin d) ℝ} (hI : I.PosDe
   let h := exists_quadratic_lower_bound (op I) hpos
   exact ⟨fun x y ↦ (information_inner_comm hI.isHermitian x y).trans (real_inner_comm _ _),h.choose,h.choose_spec.1,h.choose_spec.2⟩
 
-theorem nonsmooth_face_mle_limit
-    (θ : V) (D : Set V) (i : Fin d) (hd : Convex ℝ D) (hθ : θ∈D)
+/-- The relative expansion and score limit before choosing an estimator.
+The same expansion can be restricted to a nested null model. -/
+theorem nonsmooth_face_expansion
+    (θ : V) (D : Set V) (i : Fin d) (hθ : θ∈D)
     (hhalf : ∀ q∈D, θ i≤q i)
     (ℓ : X → V → ℝ) (score : X → V) (I : Matrix (Fin d) (Fin d) ℝ)
     (moments : ScoreMoments ν score I)
@@ -38,15 +40,11 @@ theorem nonsmooth_face_mle_limit
       ((1+Real.exp (ℓ x q-ℓ x θ))/2)*(B x)^2+(B x)^2/2≤E x)
     (hNorm : ∀ q∈D, ‖q-θ‖≤ρ → (∫ x,Real.exp (ℓ x q-ℓ x θ) ∂ν)=1)
     (hd0 : 0<d) (hd6 : d<6)
-    (sample : IIDSample P ν) (m : EstimatorSequence Ω V)
-    (hcons : Consistent P m.estimate θ)
-    (hmax : MaximizesInProbability sample ℓ D m)
-    (hℓm : ∀ n, AEMeasurable (fun w ↦ sampleLogLikelihood sample ℓ n w (m.estimate n w) -
-      sampleLogLikelihood sample ℓ n w θ) P) :
-    let b := Face.argmax (C := Face.tangent D θ) isClosed_closure (Face.zero_mem_tangent D θ hθ)
-      (faceInformation moments.posDef)
-    TendstoInDistribution (rootNError m.estimate θ) atTop (fun z : V ↦ b (op I z)) (fun _ ↦ P)
-      (multivariateGaussian 0 I⁻¹) := by
+    (sample : IIDSample P ν) :
+    Face.RelativePeeling P (Face.localDomain D θ) (Face.contrast sample ℓ θ) (op I)
+      (normalizedScore sample score) ∧
+    TendstoInDistribution (normalizedScore sample score) atTop (fun z : V ↦ op I z)
+      (fun _ ↦ P) (multivariateGaussian 0 I⁻¹) := by
   let ℓ' := clampedCriterion θ i ℓ score
   have hEq : ∀ x q, q∈D → ℓ' x q=ℓ x q := fun x q hq ↦ clampedCriterion_eq θ i ℓ score x (hhalf q hq)
   have hMeas (q : V) : Measurable (fun x ↦ ℓ' x q) :=
@@ -113,6 +111,36 @@ theorem nonsmooth_face_mle_limit
       rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp moments.posDef.isUnit),map_one]
       rfl
     simpa [Function.comp_def,he] using hh
+  exact ⟨hPeel,hU⟩
+
+theorem nonsmooth_face_mle_limit
+    (θ : V) (D : Set V) (i : Fin d) (hd : Convex ℝ D) (hθ : θ∈D)
+    (hhalf : ∀ q∈D, θ i≤q i)
+    (ℓ : X → V → ℝ) (score : X → V) (I : Matrix (Fin d) (Fin d) ℝ)
+    (moments : ScoreMoments ν score I)
+    {ρ : ℝ} (hρ : 0<ρ)
+    (hball : ∀ q∈Metric.closedBall θ ρ, θ i≤q i → q∈D)
+    (hℓ : ∀ q, Measurable (fun x ↦ ℓ x q))
+    (hC1 : ∀ᵐ x ∂ν, ContDiffAt ℝ 1 (ℓ x) θ ∧ HasFDerivAt (ℓ x) (innerSL ℝ (score x)) θ)
+    (B E : X → ℝ) (hB : ∀ x, 0≤B x) (hBLp : MemLp B 6 ν)
+    (hE : Integrable E ν) (hS : ∀ x, ‖score x‖≤B x)
+    (hlip : ∀ x q q', q∈Metric.closedBall θ ρ → q'∈Metric.closedBall θ ρ →
+      q∈D → q'∈D → |ℓ x q-ℓ x q'|≤B x*‖q-q'‖)
+    (hEnv : ∀ q∈D, ‖q-θ‖≤ρ → ∀ x,
+      ((1+Real.exp (ℓ x q-ℓ x θ))/2)*(B x)^2+(B x)^2/2≤E x)
+    (hNorm : ∀ q∈D, ‖q-θ‖≤ρ → (∫ x,Real.exp (ℓ x q-ℓ x θ) ∂ν)=1)
+    (hd0 : 0<d) (hd6 : d<6)
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω V)
+    (hcons : Consistent P m.estimate θ)
+    (hmax : MaximizesInProbability sample ℓ D m)
+    (hℓm : ∀ n, AEMeasurable (fun w ↦ sampleLogLikelihood sample ℓ n w (m.estimate n w) -
+      sampleLogLikelihood sample ℓ n w θ) P) :
+    let b := Face.argmax (C := Face.tangent D θ) isClosed_closure (Face.zero_mem_tangent D θ hθ)
+      (faceInformation moments.posDef)
+    TendstoInDistribution (rootNError m.estimate θ) atTop (fun z : V ↦ b (op I z)) (fun _ ↦ P)
+      (multivariateGaussian 0 I⁻¹) := by
+  obtain ⟨hPeel,hU⟩ := nonsmooth_face_expansion θ D i hθ hhalf ℓ score I moments hρ
+    hball hℓ hC1 B E hB hBLp hE hS hlip hEnv hNorm hd0 hd6 sample
   exact (Face.peeling_mle_limit hd hθ (faceInformation moments.posDef) hU hPeel m hmax hcons hℓm).1
 end Asymptotics.Chaining
 end
