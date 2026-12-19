@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Chaining.Equicontinuity
+import Mathlib.Topology.Order.IntermediateValue
 
 set_option linter.style.header false
 public section
@@ -123,22 +124,22 @@ theorem scalar_power_shell_tail {q : ℝ} (hq : 1 < q) (sample : IIDSample P ν)
       meas_ge_le_lintegral_div hmB (by simp [ha]) (by finiteness)
     _ ≤ _ := by rw [mul_comm (constL c 1 2 q β)]; exact ENNReal.div_le_div hi le_rfl
 
-/-- Countable shell peeling for the power-rate criterion. The moment
-control is stated for the unnormalized centered likelihood contrast, so
-the conclusion n |error|^q = O_P(1) is exactly the desired power rate.
-The shell estimate is supplied by the scalar power chaining theorem. -/
-theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
+/-- Peeling for any continuous, increasing local contrast scale, including
+the logarithmically corrected critical cusp scale. -/
+theorem monotone_rate_of_shell_tail {c B δ θ : ℝ} (hc : 0<c) (φ : ℝ→ℝ)
+    (hφ0 : φ 0=0) (hφc : ContinuousOn φ (Icc 0 δ)) (hφm : StrictMonoOn φ (Icc 0 δ))
     (hB : 0≤B) (hδ : 0<δ) (sample : IIDSample P ν) (ℓ : X → ℝ → ℝ)
     (m : EstimatorSequence Ω ℝ) (hcons : Consistent P m.estimate θ)
     (hfit : MaximizesInProbability sample ℓ univ m)
     (hdrift : ∀ t, |t-θ|≤δ →
-      (∫ x, ℓ x t-ℓ x θ ∂ν) ≤ -c*|t-θ|^q)
-    (htail : ∀ r>0, ∀ n : ℕ, ∀ a>0,
+      (∫ x, ℓ x t-ℓ x θ ∂ν) ≤ -c*φ |t-θ|)
+    (htail : ∀ r>0, r≤δ → ∀ n : ℕ, ∀ a>0,
       P {w | ∃ t : ℝ, |t-θ|≤r ∧
         a ≤ ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
-          ∫ x, ℓ x t-ℓ x θ ∂ν)} ≤ ENNReal.ofReal (B*(n:ℝ)*r^q/a^2)) :
+          ∫ x, ℓ x t-ℓ x θ ∂ν)} ≤ ENNReal.ofReal (B*(n:ℝ)*φ r/a^2)) :
     ∀ η : ℝ≥0∞, 0<η → ∃ M>0, ∀ᶠ n : ℕ in atTop,
-      P {w | M < (n:ℝ)*|m.estimate n w-θ|^q} < η := by
+      P {w | M < (n:ℝ)*φ |m.estimate n w-θ|} < η := by
   intro η hη
   obtain ⟨ζ,hζ,hζη⟩ : ∃ ζ : ℝ, 0<ζ ∧ ENNReal.ofReal ζ*4 < η := by
     have ht : Tendsto (fun t : ℝ ↦ ENNReal.ofReal t*4) (𝓝[>] 0) (𝓝 0) := by
@@ -162,19 +163,35 @@ theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
   refine ⟨M,hM,?_⟩
   filter_upwards [eventually_gt_atTop (0:ℕ),hcons',hfit'] with n hn hcn hfn
   have hn0 : 0<(n:ℝ) := by exact_mod_cast hn
-  let r (j : ℕ) := (M*2^(j+1)/(n:ℝ))^q⁻¹
+  have hφδ : 0<φ δ := by
+    rw [← hφ0]
+    exact hφm ⟨le_rfl,hδ.le⟩ ⟨hδ.le,le_rfl⟩ hδ
+  have hex (j : ℕ) : ∃ r∈Icc 0 δ, φ r=min (φ δ) (M*2^(j+1)/(n:ℝ)) := by
+    apply intermediate_value_Icc hδ.le hφc
+    rw [hφ0]
+    exact ⟨le_min hφδ.le (by positivity),min_le_left _ _⟩
+  choose r hrI hrpow using hex
   let a (j : ℕ) := c*M*2^j
-  have hr (j : ℕ) : 0<r j := by dsimp [r]; positivity
+  have hr (j : ℕ) : 0<r j := by
+    by_contra! h
+    have h0 : r j=0 := le_antisymm h (hrI j).1
+    have hh := hrpow j
+    rw [h0,hφ0] at hh
+    have hmin : 0<min (φ δ) (M*2^(j+1)/(n:ℝ)) := lt_min hφδ (by positivity)
+    linarith
   have ha (j : ℕ) : 0<a j := by dsimp [a]; positivity
-  have hrpow (j : ℕ) : (r j)^q=M*2^(j+1)/(n:ℝ) :=
-    rpow_inv_rpow (by positivity) (by linarith)
   let Bad (j : ℕ) : Set Ω := {w | ∃ t : ℝ, |t-θ|≤r j ∧ a j ≤
     ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
       ∫ x,ℓ x t-ℓ x θ ∂ν)}
   have hBad (j : ℕ) : P (Bad j) ≤ ENNReal.ofReal ζ * (2⁻¹:ℝ≥0∞)^j := by
-    have hh := htail (r j) (hr j) n (a j) (ha j)
+    have hh := htail (r j) (hr j) (hrI j).2 n (a j) (ha j)
     change P (Bad j) ≤ _ at hh
-    rw [hrpow] at hh
+    have hrad := (hrpow j).le.trans (min_le_right _ _)
+    have hh2 : ENNReal.ofReal (B*(n:ℝ)*φ (r j)/(a j)^2) ≤
+        ENNReal.ofReal (B*(n:ℝ)*(M*2^(j+1)/(n:ℝ))/(a j)^2) := by
+      apply ENNReal.ofReal_le_ofReal
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hrad (by positivity)) (sq_nonneg _)
+    have hh := hh.trans hh2
     have he : B*(n:ℝ)*(M*2^(j+1)/(n:ℝ))/(a j)^2 =
         (2*B/(c^2*M))*(2⁻¹:ℝ)^j := by
       dsimp [a]
@@ -194,7 +211,7 @@ theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
   let BadC := {w | δ≤dist (m.estimate n w) θ}
   let BadF := {w | ¬ (m.estimate n w ∈ (univ:Set ℝ) ∧
     IsMaxOn (sampleLogLikelihood sample ℓ n w) univ (m.estimate n w))}
-  have hsub : {w | M<(n:ℝ)*|m.estimate n w-θ|^q} ⊆
+  have hsub : {w | M<(n:ℝ)*φ |m.estimate n w-θ|} ⊆
       BadC ∪ BadF ∪ ⋃ j, Bad j := by
     intro w hw
     by_contra hh
@@ -205,19 +222,24 @@ theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
     have hmax : IsMaxOn (sampleLogLikelihood sample ℓ n w) univ (m.estimate n w) := by
       simpa [BadF] using hF
     let t := m.estimate n w
-    have hhw : M<(n:ℝ)*|t-θ|^q := hw
-    obtain ⟨j,hj,hj'⟩ := exists_nat_pow_near (show 1≤(n:ℝ)*|t-θ|^q/M from
+    have hhw : M<(n:ℝ)*φ |t-θ| := hw
+    obtain ⟨j,hj,hj'⟩ := exists_nat_pow_near (show 1≤(n:ℝ)*φ |t-θ|/M from
       (le_div_iff₀ hM).mpr (by linarith)) (by norm_num : (1:ℝ)<2)
-    have hlo : M*2^j≤(n:ℝ)*|t-θ|^q := by
+    have hlo : M*2^j≤(n:ℝ)*φ |t-θ| := by
       have h := (le_div_iff₀ hM).mp hj
       linarith only [h]
-    have hhi : (n:ℝ)*|t-θ|^q≤M*2^(j+1) := by
+    have hhi : (n:ℝ)*φ |t-θ|≤M*2^(j+1) := by
       have h := (div_lt_iff₀ hM).mp hj'
       linarith only [h]
     have htr : |t-θ|≤r j := by
-      apply (rpow_le_rpow_iff (abs_nonneg _) (hr j).le (by linarith : 0<q)).mp
-      rw [hrpow]
-      exact (le_div_iff₀ hn0).mpr (by linarith only [hhi])
+      by_contra! hh
+      have htI : |t-θ|∈Icc 0 δ := ⟨abs_nonneg _,hC.le⟩
+      have hφlt := hφm (hrI j) htI hh
+      have hφle : φ |t-θ| ≤ φ (r j) := by
+        rw [hrpow]
+        exact le_min (hφm.monotoneOn htI ⟨hδ.le,le_rfl⟩ hC.le)
+          ((le_div_iff₀ hn0).mpr (by linarith only [hhi]))
+      exact not_lt_of_ge hφle hφlt
     have hcmp := hmax (mem_univ θ)
     change sampleLogLikelihood sample ℓ n w θ ≤ sampleLogLikelihood sample ℓ n w t at hcmp
     have hmean := hdrift t hC.le
@@ -239,13 +261,35 @@ theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
     _ = ENNReal.ofReal ζ*4 := by ring
     _ < η := hζη
 
+/-- Countable shell peeling for the power-rate criterion
+`φ r = r^q`: n |error|^q = O_P(1). -/
+theorem power_rate_of_shell_tail {q c B δ θ : ℝ} (hq : 1<q) (hc : 0<c)
+    (hB : 0≤B) (hδ : 0<δ) (sample : IIDSample P ν) (ℓ : X → ℝ → ℝ)
+    (m : EstimatorSequence Ω ℝ) (hcons : Consistent P m.estimate θ)
+    (hfit : MaximizesInProbability sample ℓ univ m)
+    (hdrift : ∀ t, |t-θ|≤δ →
+      (∫ x, ℓ x t-ℓ x θ ∂ν) ≤ -c*|t-θ|^q)
+    (htail : ∀ r>0, ∀ n : ℕ, ∀ a>0,
+      P {w | ∃ t : ℝ, |t-θ|≤r ∧
+        a ≤ ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
+          ∫ x, ℓ x t-ℓ x θ ∂ν)} ≤ ENNReal.ofReal (B*(n:ℝ)*r^q/a^2)) :
+    ∀ η : ℝ≥0∞, 0<η → ∃ M>0, ∀ᶠ n : ℕ in atTop,
+      P {w | M < (n:ℝ)*|m.estimate n w-θ|^q} < η :=
+  monotone_rate_of_shell_tail hc (fun r ↦ r^q) (zero_rpow (by linarith))
+    (continuous_id.rpow_const fun _ ↦ Or.inr (by linarith)).continuousOn
+    (fun _ hx _ _ hxy ↦ rpow_lt_rpow hx.1 hxy (by linarith)) hB hδ sample ℓ m hcons hfit hdrift
+    fun r hr _ ↦ htail r hr
+
 omit [IsProbabilityMeasure P] in
-theorem power_mean_continuous {q θ : ℝ} (hq : 0<q) (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
+/-- A mean contrast whose `L²` increments have a continuous modulus `ψ`
+with `ψ 0 = 0` is continuous. -/
+theorem mean_continuous_of_modulus {θ : ℝ} (ψ : ℝ → ℝ) (hψ : Continuous ψ) (hψ0 : ψ 0=0)
+    (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
     (hLp : ∀ t, MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν)
-    (hinc : ∀ s t, (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*|s-t|^q) :
+    (hinc : ∀ s t, |s-t|≤1 → (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*ψ |s-t|) :
     Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν) := by
   let F := fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν
-  have hbound (s t : ℝ) : |F s-F t| ≤ sqrt ((L:ℝ)*|s-t|^q) := by
+  have hbound (s t : ℝ) (hst : |s-t|≤1) : |F s-F t| ≤ sqrt ((L:ℝ)*ψ |s-t|) := by
     let u := fun x ↦ ℓ x s-ℓ x t
     have he : u = (fun x ↦ ℓ x s-ℓ x θ) - (fun x ↦ ℓ x t-ℓ x θ) := by
       ext x; simp only [u,Pi.sub_apply]; ring
@@ -255,7 +299,7 @@ theorem power_mean_continuous {q θ : ℝ} (hq : 0<q) (ℓ : X → ℝ → ℝ) 
         (show Even (2 : ℕ) by decide).convexOn_pow).map_integral_le
         (continuous_pow 2).continuousOn isClosed_univ (by simp)
         (hu.integrable (by norm_num)) (hu.integrable_sq)
-    have h := hj.trans (hinc s t)
+    have h := hj.trans (hinc s t hst)
     have hF : F s-F t=∫ x,u x ∂ν := by
       rw [he]
       unfold F
@@ -267,15 +311,129 @@ theorem power_mean_continuous {q θ : ℝ} (hq : 0<q) (ℓ : X → ℝ → ℝ) 
   intro t
   apply Metric.continuousAt_iff.mpr
   intro ε hε
-  have ht : Tendsto (fun s : ℝ ↦ sqrt ((L:ℝ)*|s-t|^q)) (𝓝 t) (𝓝 0) := by
-    have hc : Continuous (fun s : ℝ ↦ sqrt ((L:ℝ)*|s-t|^q)) :=
-      continuous_sqrt.comp (((continuous_rpow_const hq.le).comp
-        (continuous_id.sub continuous_const).abs).const_mul _)
-    simpa [zero_rpow hq.ne'] using (hc.continuousAt (x:=t)).tendsto
+  have ht : Tendsto (fun s : ℝ ↦ sqrt ((L:ℝ)*ψ |s-t|)) (𝓝 t) (𝓝 0) := by
+    have hc : Continuous (fun s : ℝ ↦ sqrt ((L:ℝ)*ψ |s-t|)) :=
+      continuous_sqrt.comp ((hψ.comp (continuous_id.sub continuous_const).abs).const_mul _)
+    simpa [hψ0] using (hc.continuousAt (x:=t)).tendsto
   obtain ⟨δ,hδ,hδb⟩ := Metric.mem_nhds_iff.mp (ht.eventually (Iio_mem_nhds hε))
-  refine ⟨δ,hδ,fun s hs ↦ ?_⟩
+  refine ⟨min δ 1,lt_min hδ zero_lt_one,fun s hs ↦ ?_⟩
   rw [Real.dist_eq]
-  exact (hbound s t).trans_lt (hδb hs)
+  exact (hbound s t (by rw [← Real.dist_eq]; exact (hs.trans_le (min_le_right δ 1)).le)).trans_lt
+    (hδb (hs.trans_le (min_le_left _ _)))
+
+omit [IsProbabilityMeasure P] in
+theorem power_mean_continuous {q θ : ℝ} (hq : 0<q) (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
+    (hLp : ∀ t, MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν)
+    (hinc : ∀ s t, (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*|s-t|^q) :
+    Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν) :=
+  mean_continuous_of_modulus (fun r ↦ r^q) (continuous_id.rpow_const fun _ ↦ Or.inr hq.le)
+    (zero_rpow hq.ne') ℓ L hLp fun s t _ ↦ hinc s t
+
+/-- Chaining shell bound for the normalized centered contrast on the
+window `|t-θ| ≤ r`, from a Hölder modulus `M` of the rescaled increments. -/
+theorem window_shell {q : ℝ} (hq : 1<q) (sample : IIDSample P ν) :
+    ∃ C : ℝ≥0∞, C<∞ ∧ ∀ (ℓ : X → ℝ → ℝ) (θ r : ℝ) (M : ℝ≥0), 0<r →
+      (∀ t, Measurable (fun x ↦ ℓ x t)) → (∀ t, MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν) →
+      (∀ x, Continuous (ℓ x)) → Continuous (fun t ↦ ∫ x,ℓ x t-ℓ x θ ∂ν) →
+      (∀ s t : Metric.closedBall (0:ℝ) 1,
+        (∫ x, (ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)))^2 ∂ν) ≤ (M:ℝ)*dist s t^q) →
+      ∀ n : ℕ, ∀ a>0, P {w | ∃ t : ℝ, |t-θ|≤r ∧
+        a ≤ |empiricalProcess sample (fun (_ : Unit) x ↦ ℓ x t-ℓ x θ) n () w|} ≤
+        ENNReal.ofReal (C.toReal*M/a^2) := by
+  obtain ⟨C,hC,hbound⟩ := scalar_power_shell_tail hq sample
+  refine ⟨C,hC,fun ℓ θ r M hr hm hLp hobs hmean hinc n a ha ↦ ?_⟩
+  let f : Metric.closedBall (0:ℝ) 1 → X → ℝ := fun t x ↦ ℓ x (θ+r*(t:ℝ))-ℓ x θ
+  have hi (s t : Metric.closedBall (0:ℝ) 1) : (∫ x, (f s x-f t x)^2 ∂ν) ≤ (M:ℝ)*dist s t^q := by
+    have he (x : X) : f s x-f t x=ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)) := by dsimp [f]; ring
+    simp_rw [he]
+    exact hinc s t
+  have hcont (n : ℕ) (w : Ω) : Continuous (fun t ↦ empiricalProcess sample f n t w) := by
+    unfold empiricalProcess normalizedScore
+    simp only [smul_eq_mul]
+    apply Continuous.mul continuous_const
+    apply continuous_finsetSum
+    intro i _
+    let g : Metric.closedBall (0:ℝ) 1 → ℝ := fun t ↦ θ+r*(t:ℝ)
+    have hg : Continuous g := continuous_const.add (continuous_subtype_val.const_mul r)
+    exact (((hobs (sample.obs i w)).comp hg).sub continuous_const).sub (hmean.comp hg)
+  have ht := hbound f M (fun _ ↦ (hm _).sub (hm _)) (fun _ ↦ hLp _) hi hcont
+    (fun x ↦ by simp [f]) n a ha
+  refine (measure_mono ?_).trans (ht.trans ?_)
+  · intro w hw
+    obtain ⟨t,htr,hwt⟩ := hw
+    let u : Metric.closedBall (0:ℝ) 1 := ⟨(t-θ)/r,by
+      rw [Metric.mem_closedBall,Real.dist_eq,sub_zero,abs_div,abs_of_pos hr]
+      exact (div_le_one hr).mpr htr⟩
+    have hu : θ+r*(u:ℝ)=t := by dsimp [u]; field_simp; ring
+    intro hbad
+    have hh := hbad u
+    have he : empiricalProcess sample f n u w =
+        empiricalProcess sample (fun (_ : Unit) x ↦ ℓ x t-ℓ x θ) n () w := by
+      simp [empiricalProcess,f,hu]
+    rw [he] at hh
+    exact (not_lt_of_ge hwt) hh
+  · rw [← ENNReal.ofReal_coe_nnreal,← ENNReal.ofReal_toReal hC.ne,
+      ← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
+      ← ENNReal.ofReal_pow ha.le,← ENNReal.ofReal_div_of_pos (sq_pos_of_pos ha)]
+    apply ENNReal.ofReal_le_ofReal
+    rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
+
+omit [IsProbabilityMeasure ν] in
+/-- A normalized shell bound gives the shell bound for the raw sum. -/
+theorem raw_shell {ℓ : X → ℝ → ℝ} {θ r B ρ : ℝ} (sample : IIDSample P ν) (n : ℕ)
+    (h : ∀ a>0, P {w | ∃ t : ℝ, |t-θ|≤r ∧
+      a ≤ |empiricalProcess sample (fun (_ : Unit) x ↦ ℓ x t-ℓ x θ) n () w|} ≤
+        ENNReal.ofReal (B*ρ/a^2))
+    {a : ℝ} (ha : 0<a) :
+    P {w | ∃ t : ℝ, |t-θ|≤r ∧ a ≤ ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
+      ∫ x, ℓ x t-ℓ x θ ∂ν)} ≤ ENNReal.ofReal (B*(n:ℝ)*ρ/a^2) := by
+  by_cases hn : n=0
+  · subst n
+    simp [ha.not_ge]
+  have hn0 : 0<(n:ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  refine (measure_mono ?_).trans ((h (a/sqrt (n:ℝ)) (by positivity)).trans_eq ?_)
+  · intro w hw
+    obtain ⟨t,htr,hwt⟩ := hw
+    refine ⟨t,htr,?_⟩
+    have he : empiricalProcess sample (fun (_ : Unit) x ↦ ℓ x t-ℓ x θ) n () w =
+        (sqrt (n:ℝ))⁻¹*∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
+          ∫ x, ℓ x t-ℓ x θ ∂ν) := by
+      simp [empiricalProcess,normalizedScore,smul_eq_mul]
+    rw [he,div_eq_inv_mul]
+    exact (mul_le_mul_of_nonneg_left hwt (inv_nonneg.mpr (sqrt_nonneg _))).trans (le_abs_self _)
+  · congr 1
+    rw [div_pow,sq_sqrt hn0.le]
+    field_simp
+
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
+theorem power_window_modulus {q θ r : ℝ} (hr : 0<r) {ℓ : X → ℝ → ℝ} {L : ℝ≥0}
+    (hinc : ∀ s t, (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*|s-t|^q) (s t : Metric.closedBall (0:ℝ) 1) :
+    (∫ x, (ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)))^2 ∂ν) ≤ (L:ℝ)*r^q*dist s t^q := by
+  have h := hinc (θ+r*(s:ℝ)) (θ+r*(t:ℝ))
+  rw [show θ+r*(s:ℝ)-(θ+r*(t:ℝ))=r*((s:ℝ)-(t:ℝ)) by ring,abs_mul,
+    abs_of_pos hr,mul_rpow hr.le (abs_nonneg _)] at h
+  change _ ≤ (L:ℝ)*r^q*dist (s:ℝ) (t:ℝ)^q
+  rw [Real.dist_eq]
+  simpa [mul_assoc] using h
+
+/-- The normalized shell bound for a power increment modulus. -/
+theorem power_window_shell {q θ : ℝ} (hq : 1<q)
+    (sample : IIDSample P ν) (ℓ : X → ℝ → ℝ) (L : ℝ≥0)
+    (hm : ∀ t, Measurable (fun x ↦ ℓ x t))
+    (hLp : ∀ t, MemLp (fun x ↦ ℓ x t-ℓ x θ) 2 ν)
+    (hinc : ∀ s t, (∫ x, (ℓ x s-ℓ x t)^2 ∂ν) ≤ (L:ℝ)*|s-t|^q)
+    (hobs : ∀ x, Continuous (ℓ x)) :
+    ∃ B ≥ (0:ℝ), ∀ r>0, ∀ n : ℕ, ∀ a>0,
+      P {w | ∃ t : ℝ, |t-θ|≤r ∧
+        a ≤ |empiricalProcess sample (fun (_ : Unit) x ↦ ℓ x t-ℓ x θ) n () w|} ≤
+          ENNReal.ofReal (B*r^q/a^2) := by
+  obtain ⟨C,-,h⟩ := window_shell hq sample
+  refine ⟨C.toReal*L,by positivity,fun r hr n a ha ↦ ?_⟩
+  have H := h ℓ θ r ⟨L*r^q,by positivity⟩ hr hm hLp hobs
+    (power_mean_continuous (by linarith) ℓ L hLp hinc) (power_window_modulus hr hinc) n a ha
+  refine H.trans_eq (congrArg ENNReal.ofReal ?_)
+  change C.toReal*((L:ℝ)*r^q)/a^2=_
+  ring
 
 /-- Convert the scalar chaining bound into the raw likelihood shell
 tail needed by the power-rate peeling theorem. -/
@@ -289,69 +447,8 @@ theorem power_shell_tail_of_increment {q θ : ℝ} (hq : 1<q)
       P {w | ∃ t : ℝ, |t-θ|≤r ∧
         a ≤ ∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
           ∫ x, ℓ x t-ℓ x θ ∂ν)} ≤ ENNReal.ofReal (B*(n:ℝ)*r^q/a^2) := by
-  have hmean := power_mean_continuous (ν:=ν) (by linarith : 0<q) ℓ L hLp hinc
-  obtain ⟨C,hC,hbound⟩ := scalar_power_shell_tail hq sample
-  refine ⟨C.toReal*L,by positivity,?_⟩
-  intro r hr n a ha
-  by_cases hn : n=0
-  · subst n
-    simp [ha.not_ge]
-  have hn0 : 0<(n:ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-  let f : Metric.closedBall (0:ℝ) 1 → X → ℝ :=
-    fun t x ↦ ℓ x (θ+r*(t:ℝ))-ℓ x θ
-  let M : ℝ≥0 := ⟨L*r^q,by positivity⟩
-  have hf (t : Metric.closedBall (0:ℝ) 1) : Measurable (f t) := (hm _).sub (hm _)
-  have hF (t : Metric.closedBall (0:ℝ) 1) : MemLp (f t) 2 ν := hLp _
-  have hi (s t : Metric.closedBall (0:ℝ) 1) :
-      (∫ x, (f s x-f t x)^2 ∂ν) ≤ (M:ℝ)*dist s t^q := by
-    have he (x : X) : f s x-f t x=ℓ x (θ+r*(s:ℝ))-ℓ x (θ+r*(t:ℝ)) := by dsimp [f]; ring
-    simp_rw [he]
-    have h := hinc (θ+r*(s:ℝ)) (θ+r*(t:ℝ))
-    rw [show θ+r*(s:ℝ)-(θ+r*(t:ℝ))=r*((s:ℝ)-(t:ℝ)) by ring,abs_mul,
-      abs_of_pos hr,mul_rpow hr.le (abs_nonneg _)] at h
-    change _ ≤ (L:ℝ)*r^q*dist (s:ℝ) (t:ℝ)^q
-    rw [Real.dist_eq]
-    simpa [mul_assoc] using h
-  have hcont (n : ℕ) (w : Ω) : Continuous (fun t ↦ empiricalProcess sample f n t w) := by
-    unfold empiricalProcess normalizedScore
-    simp only [smul_eq_mul]
-    apply Continuous.mul continuous_const
-    apply continuous_finsetSum
-    intro i _
-    let g : Metric.closedBall (0:ℝ) 1 → ℝ := fun t ↦ θ+r*(t:ℝ)
-    have hg : Continuous g := continuous_const.add (continuous_subtype_val.const_mul r)
-    exact (((hobs (sample.obs i w)).comp hg).sub continuous_const).sub (hmean.comp hg)
-  have hz (x : X) : f ⟨0,Metric.mem_closedBall_self zero_le_one⟩ x=0 := by simp [f]
-  have ht := hbound f M hf hF hi hcont hz n (a/sqrt (n:ℝ)) (by positivity)
-  refine (measure_mono ?_).trans (ht.trans ?_)
-  · intro w hw
-    obtain ⟨t,htr,hwt⟩ := hw
-    let u : Metric.closedBall (0:ℝ) 1 := ⟨(t-θ)/r,by
-      rw [Metric.mem_closedBall,Real.dist_eq,sub_zero,abs_div,abs_of_pos hr]
-      exact (div_le_one hr).mpr htr⟩
-    have hu : θ+r*(u:ℝ)=t := by dsimp [u]; field_simp; ring
-    intro hbad
-    have hh := hbad u
-    have he : empiricalProcess sample f n u w =
-        (sqrt (n:ℝ))⁻¹*∑ i ∈ Finset.range n, (ℓ (sample.obs i w) t-ℓ (sample.obs i w) θ -
-          ∫ x, ℓ x t-ℓ x θ ∂ν) := by
-      simp [empiricalProcess,normalizedScore,f,hu,smul_eq_mul]
-    rw [he] at hh
-    have he' := (mul_le_mul_of_nonneg_left hwt (inv_nonneg.mpr (sqrt_nonneg (n:ℝ)))).trans
-      (le_abs_self _)
-    rw [div_eq_inv_mul] at hh
-    exact (not_lt_of_ge he') hh
-  · have hM : (M:ℝ≥0∞)=ENNReal.ofReal ((L:ℝ)*r^q) := by
-      rw [← ENNReal.ofReal_coe_nnreal]
-      rfl
-    rw [hM,← ENNReal.ofReal_toReal hC.ne,← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
-      ← ENNReal.ofReal_pow (by positivity : 0≤a/sqrt (n:ℝ)),
-      ← ENNReal.ofReal_div_of_pos (by positivity : 0<(a/sqrt (n:ℝ))^2)]
-    apply ENNReal.ofReal_le_ofReal
-    rw [div_pow,sq_sqrt hn0.le]
-    rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
-    field_simp [ha.ne',hn0.ne']
-    <;> try rfl <;> ring
+  obtain ⟨B,hB,h⟩ := power_window_shell hq sample ℓ L hm hLp hinc hobs
+  exact ⟨B,hB,fun r hr n _ ha ↦ raw_shell sample n (h r hr n) ha⟩
 
 end Scalar
 end Asymptotics.Chaining
