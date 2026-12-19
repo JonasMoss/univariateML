@@ -93,31 +93,11 @@ theorem critical_joint_mle_power {p : Parameter} (hp : p∈domain) (hv : p.2.2=1
   have ha := RateupGedLinearization.location_critical_mle_linearization hp hv sample a
     (joint_location_maximizes hp sample m hm)
   have hb := RateupGedLinearization.joint_width_power_linearization hp hv.le sample m hm
-  let T (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
-    WithLp.toLp 2 ![z 0/locationCriticalI p 1,z 1]
-  have hT : Continuous T := by
-    apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp
-    apply continuous_pi
-    intro i
-    fin_cases i
-    · exact (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0).div_const _
-    · exact PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1
-  have H := (critical_joint_score hp hv sample).continuous_comp hT
-  apply limit_of_sub_tendstoInMeasure H
-  · intro n
-    apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).measurable.comp_aemeasurable
-    apply Measurable.aemeasurable
-    apply measurable_pi_lambda
-    intro i
-    fin_cases i
-    · exact (((m.measurable_estimate n).fst.sub_const _).const_mul _)
-    · have hpow : Measurable (fun x : ℝ ↦ x^p.2.2) := by fun_prop
-      exact ((((hpow.comp (m.measurable_estimate n).snd).div_const _).sub_const _).const_mul _)
-  · have h := RateupMixedCLT.pair_error_small _ _ ha hb
-    convert h using 1
-    funext n w
-    ext i
-    fin_cases i <;> simp [T,a,centeredUnitContrast]
+  have hpow : Measurable (fun x : ℝ ↦ x^p.2.2) := by fun_prop
+  refine RateupMixedCLT.pair_limit (critical_joint_score hp hv sample)
+    (fun n ↦ ((m.measurable_estimate n).fst.sub_const _).const_mul _)
+    (fun n ↦ ((((hpow.comp (m.measurable_estimate n).snd).div_const _).sub_const _).const_mul _)) ?_ hb
+  simpa [a,centeredUnitContrast] using ha
 
 end Asymptotics.RateupGedJoint
 end

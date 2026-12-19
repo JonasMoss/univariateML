@@ -276,5 +276,34 @@ theorem pair_error_small (a b : ℕ → Ω → ℝ)
   have h2 := pow_lt_pow_left₀ hn.2 (abs_nonneg (b n w)) (by decide : (2:ℕ) ≠ 0)
   nlinarith
 
+/-- A score pair limit transfers to estimators linearized by its
+coordinates, the first divided by its limiting variance `J`. -/
+theorem pair_limit {Q : Measure V} [IsProbabilityMeasure Q] {U W x y : ℕ → Ω → ℝ} {J : ℝ}
+    (H : TendstoInDistribution (fun n w ↦ (WithLp.toLp 2 ![U n w,W n w] : V)) atTop id
+      (fun _ ↦ P) Q)
+    (hx : ∀ n, Measurable (x n)) (hy : ∀ n, Measurable (y n))
+    (ha : TendstoInMeasure P (fun n w ↦ x n w-U n w/J) atTop (fun _ ↦ 0))
+    (hb : TendstoInMeasure P (fun n w ↦ y n w-W n w) atTop (fun _ ↦ 0)) :
+    TendstoInDistribution (fun n w ↦ (WithLp.toLp 2 ![x n w,y n w] : V)) atTop
+      (fun z : V ↦ WithLp.toLp 2 ![z 0/J,z 1]) (fun _ ↦ P) Q := by
+  let T (z : V) : V := WithLp.toLp 2 ![z 0/J,z 1]
+  have hT : Continuous T := by
+    refine (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
+    fin_cases i
+    · exact (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0).div_const _
+    · exact PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1
+  refine limit_of_sub_tendstoInMeasure (H.continuous_comp (g := T) hT) (fun n ↦ ?_) ?_
+  · apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ)).measurable.comp_aemeasurable
+    apply Measurable.aemeasurable
+    apply measurable_pi_lambda
+    intro i
+    fin_cases i
+    · exact hx n
+    · exact hy n
+  · convert pair_error_small _ _ ha hb using 1
+    funext n w
+    ext i
+    fin_cases i <;> simp [T]
+
 end Asymptotics.RateupMixedCLT
 end
