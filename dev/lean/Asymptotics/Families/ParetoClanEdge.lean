@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Edge.SupportCommon
 public import Asymptotics.Families.ParetoClanMovingLaw
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 

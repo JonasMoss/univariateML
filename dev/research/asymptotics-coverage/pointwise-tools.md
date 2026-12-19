@@ -323,7 +323,7 @@ python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.GEVFitAttainment Asymptotics.Families.GPDHeldNonnegativeJoint \
   Asymptotics.Threshold.JumpJoint Asymptotics.Local.OneBound \
   UnivariateML.Family.GEV Asymptotics.Endpoint.GPDJointLimit \
-  Asymptotics.Families.SupportEdgeSpacing
+  Asymptotics.Edge.SupportSpacing
 ```
 
 ### GEV with scale held

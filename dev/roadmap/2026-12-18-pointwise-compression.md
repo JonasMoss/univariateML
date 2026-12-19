@@ -168,8 +168,8 @@ in [Edge/GaussianRates](../lean/Asymptotics/Edge/GaussianRates.lean), and
 `Endpoint/PowerBeta` is an instance of `Edge/General`. No `Edge/` module
 imports `Endpoint/PowerBeta` or a GPD file. As of 19 December 2026
 (*checked*, `grep` of imports), no `Edge/` module imports `Endpoint/`
-or `Families/`, and `Confine/Slice` imports no Families file.
-`Endpoint/UnitSpacing` still imports `Families/SupportEdgeSpacing`.
+or `Families/`, and neither `Endpoint/UnitSpacing` nor `Confine/Slice`
+imports a Families file.
 
 **Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and
 `Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
@@ -323,7 +323,12 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `GB2LogLaw`, so `Edge/EndpointCurvature` no longer imports a family
   file. `OrderedArrivals` and `ArrivalSums` then moved from `Endpoint/`
   to `Edge/`, so no `Edge/` module imports `Endpoint/` or `Families/`
-  (*checked*, `grep` of imports). Mathlib's `digamma` is complex-valued
+  (*checked*, `grep` of imports). The family-free support-edge files
+  `SupportEdgeCommon`, `SupportEdgeSpacing` and
+  `SupportFractionalInverseMoment` moved to `Edge/SupportCommon`,
+  `Edge/SupportSpacing` and `Edge/InverseMoment` after dropping two
+  unused `Endpoint/` imports, so `Endpoint/UnitSpacing` no longer imports
+  a Families file. Mathlib's `digamma` is complex-valued
   (`logDeriv Complex.Gamma`), so `Special.psi` stays.
 * *Done:* the `SeamCompact` block of `BNBinomSeamLocal` (about 220
   lines) is gone. Its `mean_second_order_convex` was a verbatim copy of

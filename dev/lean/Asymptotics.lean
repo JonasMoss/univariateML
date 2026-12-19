@@ -1473,8 +1473,8 @@ public import Asymptotics.Families.NSBetaTwoEdgeInteraction
 public import Asymptotics.Families.SupportConditionalFar
 public import Asymptotics.Families.SupportConditionalLog
 public import Asymptotics.Families.SupportDeletedExtreme
-public import Asymptotics.Families.SupportEdgeSpacing
-public import Asymptotics.Families.SupportFractionalInverseMoment
+public import Asymptotics.Edge.SupportSpacing
+public import Asymptotics.Edge.InverseMoment
 public import Asymptotics.Families.SupportTwoCritical
 public import Asymptotics.Families.Disc2BBinomBinary
 public import Asymptotics.Families.Disc2BBinomPoissonExpansion
@@ -1749,7 +1749,7 @@ public import Asymptotics.Families.ParetoClanEdgeScore
 public import Asymptotics.Families.ParetoClanFractionalFit
 public import Asymptotics.Families.ParetoClanFractionalResidual
 public import Asymptotics.Families.ParetoClanFractionalScore
-public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Edge.SupportCommon
 public import Asymptotics.Families.SupportEdgeTruncation
 public import Asymptotics.Families.ExpWeibullLayer
 public import Asymptotics.Families.GB2LayerCommon

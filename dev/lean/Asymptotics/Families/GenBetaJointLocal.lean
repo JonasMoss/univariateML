@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaMovingConsistency
-public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Edge.SupportCommon
 public import Asymptotics.Families.GenBetaFreeCriticalFit
 public import Asymptotics.Families.GenBetaFreeFractionalFit
 

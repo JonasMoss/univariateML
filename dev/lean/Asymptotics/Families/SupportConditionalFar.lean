@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SupportExtremePlugIn
-public import Asymptotics.Families.SupportFractionalInverseMoment
+public import Asymptotics.Edge.InverseMoment
 public import Asymptotics.Families.SupportDeletedExtreme
 import all UnivariateML.Family.Endpoint
 

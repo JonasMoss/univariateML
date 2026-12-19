@@ -1,7 +1,7 @@
 module
 
-public import Asymptotics.Families.SupportEdgeSpacing
-public import Asymptotics.Families.SupportFractionalInverseMoment
+public import Asymptotics.Edge.SupportSpacing
+public import Asymptotics.Edge.InverseMoment
 public import Asymptotics.Threshold.Contact
 public import Asymptotics.Endpoint.UnitLimit
 import all UnivariateML.Family.Endpoint

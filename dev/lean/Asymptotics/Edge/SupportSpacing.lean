@@ -1,9 +1,7 @@
 module
 
 public import Asymptotics.Edge.General
-public import Asymptotics.Endpoint.GPDJointLimit
-public import Asymptotics.Endpoint.PowerBetaGaussian
-public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Edge.SupportCommon
 import all UnivariateML.Family.Endpoint
 
 set_option linter.style.header false

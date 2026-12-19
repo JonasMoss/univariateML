@@ -1,8 +1,6 @@
 module
 
 public import Asymptotics.Edge.General
-public import Asymptotics.Endpoint.GPDJointLimit
-public import Asymptotics.Endpoint.PowerBetaGaussian
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 set_option linter.style.header false

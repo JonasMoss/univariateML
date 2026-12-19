@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.TukeyBoundedCap
 public import Asymptotics.Families.TukeyHeldScaleSelection
-public import Asymptotics.Families.SupportEdgeCommon
+public import Asymptotics.Edge.SupportCommon
 public import Asymptotics.ExpFamily.DataTransform
 public import Asymptotics.Endpoint.TriangFit
 public import Asymptotics.Monotone.Crossings

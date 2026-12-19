@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.SupportConditionalFar
-public import Asymptotics.Families.SupportEdgeSpacing
+public import Asymptotics.Edge.SupportSpacing
 public import Asymptotics.Families.NSBetaMixedUniform
 import all UnivariateML.Family.Endpoint
 
