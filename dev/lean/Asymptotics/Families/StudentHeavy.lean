@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.StudentRegular
 public import Asymptotics.Families.StudentHeavyConsistency
 public import Asymptotics.Basic.ScoreCovariance
+import Asymptotics.Local.Near
 import all Asymptotics.Families.StudentRegular
 import all Asymptotics.Families.StudentCommon
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -593,24 +594,8 @@ theorem mle_limit_chart {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (hmax : MaximizesInProbability sample logDensity D m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   let := law_isProbabilityMeasure (hD (hreg hp))
-  have hcons : Consistent P m.estimate p := by
-    apply consistent_heavy_near hp sample m (slack := fun _ _ ↦ 0) (by
-      rw [tendstoInMeasure_iff_dist]
-      intro ε hε
-      simp [not_le.mpr hε])
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw h
-    apply hw
-    refine ⟨hD h.1,?_⟩
-    have hh := h.2 (hreg hp)
-    change sampleLogLikelihood sample logDensity n w p ≤
-      sampleLogLikelihood sample logDensity n w (m.estimate n w) at hh
-    apply sub_nonpos.mpr
-    exact mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ (n:ℝ)⁻¹)
+  have hcons : Consistent P m.estimate p := consistent_heavy_near hp sample m
+    NearLocal.inv_natCast_slack (hmax.near.meanGap_le_inv (hreg hp) hD)
   have hmax' : Tendsto (fun n ↦ P {w | ¬ IsMaxOn
       (sampleLogLikelihood sample logDensity n w) heavyDomain (m.estimate n w)})
       atTop (𝓝 0) := by

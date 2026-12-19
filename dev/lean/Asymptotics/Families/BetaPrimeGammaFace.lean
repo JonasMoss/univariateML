@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.GammaFaceLimit
 public import UnivariateML.Family.Transfers
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -520,19 +521,7 @@ theorem completed_beta_consistent [IsProbabilityMeasure P] {k m : ℝ} (hk : 0 <
     Consistent P est.estimate (0,k,m) := by
   apply BetaPrime.Face.consistent_near_left hk sample est (slack := fun _ _ ↦ 0)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [hε.not_ge])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-    (Eventually.of_forall fun _ ↦ bot_le)
-  apply Eventually.of_forall
-  intro n
-  apply measure_mono
-  intro ω hw hf
-  apply hw
-  refine ⟨hf.1,?_⟩
-  have h := hf.2 (BetaPrime.Face.left_mem (m := m) hk)
-  unfold sampleLogLikelihood at h
-  unfold meanGap empiricalMean
-  simpa [smul_eq_mul,sub_nonpos] using
-    mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ (n:ℝ)⁻¹)
+  exact hm.meanGap_le_slack (BetaPrime.Face.left_mem (m := m) hk) fun _ _ ↦ le_rfl
 
 def gammaSample {k m : ℝ} (hk : 0 < k) (sample : IIDSample P (BetaPrime.Face.law (0,k,m))) :
     IIDSample P (TrGamma.law (BetaPrime.faceParam k m)) :=

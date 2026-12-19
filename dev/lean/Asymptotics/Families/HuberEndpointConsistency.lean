@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.HuberClosure
+import Asymptotics.Confine.MeanGapSlack
 import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false
@@ -398,11 +399,7 @@ theorem endpoint_consistent {p : V} (hp : p∈chartDomain) (hface : p 2=0∨p 2=
   · rw [tendstoInMeasure_iff_norm]
     intro ε hε
     simp [hε.not_ge]
-  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw hf
-    apply hw
-    exact ⟨hf.1,sub_nonpos.mpr (mul_le_mul_of_nonneg_left (hf.2 hp) (by positivity))⟩
+  · exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 end Asymptotics.HuberEndpointConsistency
 end

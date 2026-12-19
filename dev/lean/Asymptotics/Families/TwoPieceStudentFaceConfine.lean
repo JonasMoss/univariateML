@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.TwoPieceStudentConfine
+import Asymptotics.Local.Near
 import Mathlib.MeasureTheory.Measure.OpenPos
 
 set_option linter.style.header false
@@ -493,19 +494,7 @@ theorem consistent {p : V} (hp : p∈chartDomain)
     {D : Set V} (hD : D⊆chartDomain) (ht : p∈D)
     (sample : IIDSample P (law p)) (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability sample chartLog D m) :
-    Consistent P m.estimate p := by
-  apply consistent_near hp sample m (slack := fun _ _ ↦ 0)
-  · rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    simpa [not_le.mpr hε] using (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ (0:ℝ≥0∞)) atTop (𝓝 0))
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
-    intro w hw h
-    apply hw
-    refine ⟨hD h.1,?_⟩
-    unfold meanGap empiricalMean
-    change (n:ℝ)⁻¹ * sampleLogLikelihood sample chartLog n w p -
-      (n:ℝ)⁻¹ * sampleLogLikelihood sample chartLog n w (m.estimate n w) ≤ 0
-    linarith only [mul_le_mul_of_nonneg_left (h.2 ht) (show 0≤(n:ℝ)⁻¹ by positivity)]
+    Consistent P m.estimate p :=
+  consistent_near hp sample m NearLocal.inv_natCast_slack (hm.near.meanGap_le_inv ht hD)
 
 end Asymptotics.TwoPieceStudentFace

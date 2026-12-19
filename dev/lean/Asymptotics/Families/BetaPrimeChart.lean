@@ -4,6 +4,7 @@ public import Asymptotics.Families.GB2LogLaw
 public import Asymptotics.Families.BetaPrimeCommon
 public import Asymptotics.Families.InvTrGamma
 public import UnivariateML.Family.BPJoint
+import Asymptotics.Confine.MeanGapSlack
 
 set_option linter.style.header false
 
@@ -899,19 +900,7 @@ theorem consistent [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
     (hmax : MaximizesInProbability sample logDensity domain m) : Consistent P m.estimate p := by
   apply consistent_near hp sample m (slack := fun _ _ ↦ 0)
     (by rw [tendstoInMeasure_iff_dist]; intro ε hε; simp [hε.not_ge])
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
-    (Eventually.of_forall fun _ ↦ bot_le)
-  apply Eventually.of_forall
-  intro n
-  apply measure_mono
-  intro ω hw hf
-  apply hw
-  refine ⟨hf.1,?_⟩
-  have h := hf.2 hp
-  unfold sampleLogLikelihood at h
-  unfold meanGap empiricalMean
-  simpa [smul_eq_mul,sub_nonpos] using
-    mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ (n:ℝ)⁻¹)
+  exact hmax.meanGap_le_slack hp fun _ _ ↦ le_rfl
 
 end
 end Asymptotics.BetaPrime
