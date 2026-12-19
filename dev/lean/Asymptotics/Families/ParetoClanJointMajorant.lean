@@ -135,12 +135,6 @@ theorem upperScore_zero (t y : ℝ) (z : W) :
 theorem upperScore_succ (t y : ℝ) (z : W) (i : Fin 4) :
     upperScore t y z i.succ=GB2.score (obs t y z) (tail z) i := rfl
 
-private theorem logGamma_deriv {a : ℝ} (ha : 0<a) :
-    HasDerivAt (log ∘ Real.Gamma) (TrGamma.psi a) a := by
-  have h := Real.hasDerivAt_Gamma_of_pos ha
-  rw [TrGamma.psi,h.deriv]
-  exact h.log (Gamma_pos_of_pos ha).ne'
-
 theorem upper_deriv {z : W} (hz : z∈domain) (t y : ℝ) :
     HasFDerivAt (upper t y) (innerSL ℝ (upperScore t y z)) z := by
   have hp := hz.1
@@ -149,9 +143,9 @@ theorem upper_deriv {z : W} (hz : z∈domain) (t y : ℝ) :
   have h2 := (pr 3).hasFDerivAt (x:=z)
   have h3 := (pr 4).hasFDerivAt (x:=z)
   have ho := obs_deriv t y z
-  have hG1 := (logGamma_deriv hp.2.1).comp_hasFDerivAt z h1
-  have hG2 := (logGamma_deriv hp.2.2.1).comp_hasFDerivAt z h2
-  have hGs := (logGamma_deriv (add_pos hp.2.1 hp.2.2.1)).comp_hasFDerivAt z (h1.add h2)
+  have hG1 := (Special.hasDerivAt_logGamma hp.2.1).comp_hasFDerivAt z h1
+  have hG2 := (Special.hasDerivAt_logGamma hp.2.2.1).comp_hasFDerivAt z h2
+  have hGs := (Special.hasDerivAt_logGamma (add_pos hp.2.1 hp.2.2.1)).comp_hasFDerivAt z (h1.add h2)
   have hZ := ho.sub (h3.log hp.2.2.2.ne')
   have hu := (hasDerivAt_sigmoid ((tail z) 0*(obs t y z-log ((tail z) 3)))).comp_hasFDerivAt z
     (h0.mul hZ)
@@ -165,7 +159,7 @@ theorem upper_deriv {z : W} (hz : z∈domain) (t y : ℝ) :
     q 3*log (1-sigmoid (q 1*(obs t y q-log (q 4))))-obs t y q) := by
     filter_upwards [isOpen_domain.mem_nhds hz] with q hq
     unfold upper GB2.logDensity GB2LogLaw.logDensity UnivariateML.GBTGB2.logDensity
-    rw [BetaPrime.logBeta_eq hq.1.2.1 hq.1.2.2.1]
+    rw [Special.logBeta_eq hq.1.2.1 hq.1.2.2.1]
     rfl
   refine (H.congr_of_eventuallyEq he).congr_fderiv ?_
   ext v
@@ -208,9 +202,9 @@ theorem upperScore_deriv {z : W} (hz : z∈domain) (t y : ℝ) :
   have h3 := (pr 4).hasFDerivAt (x:=z)
   have ho := obs_deriv t y z
   have hr := ratio_deriv t y z
-  have g1 := ((TrGamma.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z h1
-  have g2 := ((TrGamma.analyticAt_psi hp.2.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z h2
-  have gs := ((TrGamma.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).differentiableAt.hasDerivAt).comp_hasFDerivAt z
+  have g1 := ((Special.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z h1
+  have g2 := ((Special.analyticAt_psi hp.2.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z h2
+  have gs := ((Special.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).differentiableAt.hasDerivAt).comp_hasFDerivAt z
     (h1.add h2)
   have hZ := ho.sub (h3.log hp.2.2.2.ne')
   have hu := (hasDerivAt_sigmoid ((tail z) 0*(obs t y z-log ((tail z) 3)))).comp_hasFDerivAt z

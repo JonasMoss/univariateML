@@ -2,6 +2,7 @@ module
 
 public import UnivariateML.Family.GBTGB2
 public import Asymptotics.Families.TrGammaLocal
+public import Asymptotics.Edge.EndpointCurvature
 public import Mathlib.Probability.Distributions.Beta
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 
@@ -185,6 +186,14 @@ theorem integrable_inverse_root (v : ℝ) {a p q : ℝ}
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
     density_normalized v ha (half_pos hp) (half_pos hq),mul_one]
   exact ENNReal.ofReal_ne_top
+
+/-- The physical Pareto log kernel of `Edge/EndpointCurvature` is the GB2
+log-observation density, shifted by the Jacobian. -/
+theorem pareto_eq {y s q g p : ℝ} (hp : 0 < p) (hq : 0 < q) :
+    EndpointCurvature.pareto g p y s q = logDensity (log s) g p q (log y) - log y := by
+  rw [EndpointCurvature.pareto,logDensity_eq,Special.logBeta_eq hq hp,Special.logBeta_eq hp hq,
+    add_comm q p]
+  ring
 
 end
 end Asymptotics.GB2LogLaw

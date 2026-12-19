@@ -20,7 +20,7 @@ noncomputable section
 
 local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ)
 local notation "pr" => PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 ↦ ℝ)
-local notation "ψ" => TrGamma.psi
+local notation "ψ" => Special.psi
 
 def score (y : ℝ) (p : Parameter) : Parameter :=
   let z := y-log (p 3)
@@ -48,21 +48,15 @@ theorem isOpen_domain : IsOpen domain := by
     isOpen_lt continuous_const (PiLp.continuous_apply 2 _ i)
   exact (h 0).inter ((h 1).inter ((h 2).inter (h 3)))
 
-private theorem hasDerivAt_logGamma {a : ℝ} (ha : 0 < a) :
-    HasDerivAt (log ∘ Real.Gamma) (ψ a) a := by
-  have h := Real.hasDerivAt_Gamma_of_pos ha
-  rw [TrGamma.psi,h.deriv]
-  exact h.log (Gamma_pos_of_pos ha).ne'
-
 theorem hasFDerivAt_logDensity {p : Parameter} (hp : p ∈ domain) (y : ℝ) :
     HasFDerivAt (logDensity y) (innerSL ℝ (score y p)) p := by
   have h0 := (pr 0).hasFDerivAt (x := p)
   have h1 := (pr 1).hasFDerivAt (x := p)
   have h2 := (pr 2).hasFDerivAt (x := p)
   have h3 := (pr 3).hasFDerivAt (x := p)
-  have hG1 := (hasDerivAt_logGamma hp.2.1).comp_hasFDerivAt p h1
-  have hG2 := (hasDerivAt_logGamma hp.2.2.1).comp_hasFDerivAt p h2
-  have hGs := (hasDerivAt_logGamma (add_pos hp.2.1 hp.2.2.1)).comp_hasFDerivAt p (h1.add h2)
+  have hG1 := (Special.hasDerivAt_logGamma hp.2.1).comp_hasFDerivAt p h1
+  have hG2 := (Special.hasDerivAt_logGamma hp.2.2.1).comp_hasFDerivAt p h2
+  have hGs := (Special.hasDerivAt_logGamma (add_pos hp.2.1 hp.2.2.1)).comp_hasFDerivAt p (h1.add h2)
   have hz := (h3.log hp.2.2.2.ne').const_sub y
   have hu := (hasDerivAt_sigmoid (p 0*(y-log (p 3)))).comp_hasFDerivAt p (h0.mul hz)
   have hu0 := hu.log (sigmoid_pos _).ne'
@@ -73,7 +67,7 @@ theorem hasFDerivAt_logDensity {p : Parameter} (hp : p ∈ domain) (y : ℝ) :
       q 1*log (sigmoid (q 0*(y-log (q 3))))+q 2*log (1-sigmoid (q 0*(y-log (q 3))))) := by
     filter_upwards [isOpen_domain.mem_nhds hp] with q hq
     unfold logDensity GB2LogLaw.logDensity UnivariateML.GBTGB2.logDensity
-    rw [BetaPrime.logBeta_eq hq.2.1 hq.2.2.1]
+    rw [Special.logBeta_eq hq.2.1 hq.2.2.1]
   refine (h.congr_of_eventuallyEq he).congr_fderiv ?_
   ext v
   simp [score,PiLp.inner_apply,Fin.sum_univ_four,sub_apply,smul_apply]
@@ -88,9 +82,9 @@ theorem hasFDerivAt_score {p : Parameter} (hp : p ∈ domain) (y : ℝ) :
   have h1 := (pr 1).hasFDerivAt (x := p)
   have h2 := (pr 2).hasFDerivAt (x := p)
   have h3 := (pr 3).hasFDerivAt (x := p)
-  have g1 := ((TrGamma.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt p h1
-  have g2 := ((TrGamma.analyticAt_psi hp.2.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt p h2
-  have gs := ((TrGamma.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).differentiableAt.hasDerivAt).comp_hasFDerivAt p
+  have g1 := ((Special.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt p h1
+  have g2 := ((Special.analyticAt_psi hp.2.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt p h2
+  have gs := ((Special.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).differentiableAt.hasDerivAt).comp_hasFDerivAt p
     (h1.add h2)
   have hz := (h3.log hp.2.2.2.ne').const_sub y
   have hu := (hasDerivAt_sigmoid (p 0*(y-log (p 3)))).comp_hasFDerivAt p (h0.mul hz)
@@ -192,11 +186,11 @@ theorem continuousOn_hessian (y : ℝ) : ContinuousOn (hessian y) domain := by
   have hψ (i : Fin 4) : ContinuousOn (fun p : Parameter ↦ deriv ψ (p i)) domain := by
     intro p hp
     have hpos : 0 < p i := by fin_cases i <;> first | exact hp.1 | exact hp.2.1 | exact hp.2.2.1 | exact hp.2.2.2
-    exact ((TrGamma.analyticAt_psi hpos).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi hpos).deriv.continuousAt.comp
       (f := fun q : Parameter ↦ q i) (hc i).continuousAt).continuousWithinAt
   have hψs : ContinuousOn (fun p : Parameter ↦ deriv ψ (p 1+p 2)) domain := by
     intro p hp
-    exact ((TrGamma.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi (add_pos hp.2.1 hp.2.2.1)).deriv.continuousAt.comp
       (f := fun q : Parameter ↦ q 1+q 2) ((hc 1).add (hc 2)).continuousAt).continuousWithinAt
   have h00 := ((h0.pow 2).inv₀ (fun p hp ↦ pow_ne_zero _ (h0ne p hp))).neg.sub ((hz.pow 2).mul hk)
   have h01 := hz.mul hv
@@ -445,23 +439,23 @@ theorem score_hessian_growth {S : Set Parameter} (hS : IsCompact S) (hSD : S ⊆
     apply Growth.coeff hS
     intro p hp
     have hpos : 0 < p i := by fin_cases i <;> first | exact (hSD hp).1 | exact (hSD hp).2.1 | exact (hSD hp).2.2.1 | exact (hSD hp).2.2.2
-    exact ((TrGamma.analyticAt_psi hpos).continuousAt.comp
+    exact ((Special.analyticAt_psi hpos).continuousAt.comp
       (f := fun q : Parameter ↦ q i) (hc i).continuousAt).continuousWithinAt
   have gdψ (i : Fin 4) : Growth S 0 (fun _ p ↦ deriv ψ (p i)) := by
     apply Growth.coeff hS
     intro p hp
     have hpos : 0 < p i := by fin_cases i <;> first | exact (hSD hp).1 | exact (hSD hp).2.1 | exact (hSD hp).2.2.1 | exact (hSD hp).2.2.2
-    exact ((TrGamma.analyticAt_psi hpos).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi hpos).deriv.continuousAt.comp
       (f := fun q : Parameter ↦ q i) (hc i).continuousAt).continuousWithinAt
   have gψs : Growth S 0 (fun _ p ↦ ψ (p 1+p 2)) := by
     apply Growth.coeff hS
     intro p hp
-    exact ((TrGamma.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2.1)).continuousAt.comp
+    exact ((Special.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2.1)).continuousAt.comp
       (f := fun q : Parameter ↦ q 1+q 2) ((hc 1).add (hc 2)).continuousAt).continuousWithinAt
   have gdψs : Growth S 0 (fun _ p ↦ deriv ψ (p 1+p 2)) := by
     apply Growth.coeff hS
     intro p hp
-    exact ((TrGamma.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2.1)).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2.1)).deriv.continuousAt.comp
       (f := fun q : Parameter ↦ q 1+q 2) ((hc 1).add (hc 2)).continuousAt).continuousWithinAt
   have gs (i : Fin 4) : Growth S 0 (fun y p ↦ score y p i) := by
     fin_cases i

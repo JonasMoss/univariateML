@@ -167,11 +167,11 @@ and `Endpoint/GPDJoint`. *Fixed:* the Poisson objects now live in
 in [Edge/GaussianRates](../lean/Asymptotics/Edge/GaussianRates.lean), and
 `Endpoint/PowerBeta` is an instance of `Edge/General`. No `Edge/` module
 imports `Endpoint/PowerBeta` or a GPD file. As of 19 December 2026
-(*checked*, `grep` of imports), `Edge/EndpointCurvature` still imports
-`Families/GB2LocalDerivatives`, `Edge/Arrivals` imports
+(*checked*, `grep` of imports), `Edge/Arrivals` imports
 `Endpoint/ArrivalSums`, and `Endpoint/UnitSpacing` imports
 `Families/SupportEdgeSpacing`; the imports from `Edge/General`,
-`Edge/Joint` and `Confine/Slice` named here earlier are gone.
+`Edge/Joint`, `Edge/EndpointCurvature` and `Confine/Slice` named here
+earlier are gone.
 
 **Unused modules.** `Geometry/MonotoneClosure`, `Monotone/JumpScale` and
 `Basic/IIDMixingSum` are imported only by the root `Asymptotics.lean`
@@ -317,12 +317,15 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `PairClosureInstances` stays: each theorem is one family's closure
   instance, and the generic part is already `Lattice/TwoPoint`. The
   Poisson limit objects were already in `Edge/Poisson`, below
-  `Edge/General`. The remaining upward imports from `Edge/` are
-  `Edge/EndpointCurvature` → `Families/GB2LocalDerivatives` and
-  `Edge/Arrivals` → `Endpoint/ArrivalSums`. The first needs the digamma
-  `TrGamma.psi` (`Families/TrGammaLocal`) and `BetaPrime.logBeta_eq`
-  (`Families/BetaPrimeLocal`) moved to `Special/`, after which
-  `pareto_eq` can move to the Pareto family files that use it.
+  `Edge/General`. A third pass moved the real digamma `psi`,
+  `analyticAt_Gamma`, `analyticAt_psi` and `logBeta_eq` from
+  `TrGammaLocal` and `BetaPrimeLocal` to `Special/Digamma` (namespace
+  `Special`), with a public `hasDerivAt_logGamma` replacing six private
+  copies of $\frac{d}{da}\log\Gamma(a)=\psi(a)$. `pareto_eq` moved to
+  `GB2LogLaw`, so `Edge/EndpointCurvature` no longer imports a family
+  file. The only upward import left in `Edge/` is `Edge/Arrivals` →
+  `Endpoint/ArrivalSums`. Mathlib's `digamma` is complex-valued
+  (`logDeriv Complex.Gamma`), so `Special.psi` stays.
 * *Done:* the `SeamCompact` block of `BNBinomSeamLocal` (about 220
   lines) is gone. Its `mean_second_order_convex` was a verbatim copy of
   `Local/FeasibleTaylor.mean_second_order`, its `uniform_near_compact` is

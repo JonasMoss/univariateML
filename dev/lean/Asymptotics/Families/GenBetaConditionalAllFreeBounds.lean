@@ -56,7 +56,7 @@ theorem logDensity_uniform_subunit :
   have hratio := logGamma_ratio hb hc0 hc
   have hG := hC c hc0 hc
   have hB : -UnivariateML.Beta.logBeta (b,c)≤c*log b+log c+C := by
-    rw [BetaPrime.logBeta_eq hb hc0]
+    rw [Special.logBeta_eq hb hc0]
     linarith
   have hgap := (abs_le.mp (gap_ratio_bound ha z)).1
   have hm := mul_le_mul_of_nonpos_left hgap (show c-1≤0 by linarith)
@@ -168,7 +168,7 @@ theorem logBeta_lower_one {b c : ℝ} (hb : 0<b) (hc : 0<c) (hc1 : c≤1) :
   have HH := log_le_log (inv_pos.mpr hb) H
   rw [log_inv] at HH
   have he : log (beta b c)=UnivariateML.Beta.logBeta (b,c) := by
-    rw [BetaPrime.logBeta_eq hb hc]
+    rw [Special.logBeta_eq hb hc]
     unfold beta
     rw [log_div (mul_pos (Gamma_pos_of_pos hb) (Gamma_pos_of_pos hc)).ne'
       (Gamma_pos_of_pos (add_pos hb hc)).ne',log_mul (Gamma_pos_of_pos hb).ne' (Gamma_pos_of_pos hc).ne']
@@ -199,7 +199,7 @@ theorem gamma_majorant {p : V} (hp : p∈positiveDomain) (hc : p 2≤1) (z : ℝ
   have hlog := log_le_sub_one_of_pos (show 0<1+p 0*exp z by positivity [hp.1])
   have hE : log (p 0)+z-log (Kumar.base (p 0) z)≤p 0*exp z := by linarith
   unfold logDensity gammaFace tailRate
-  rw [log_mul hp.1.ne' hp.2.1.ne',BetaPrime.logBeta_eq hp.2.1 hp.2.2]
+  rw [log_mul hp.1.ne' hp.2.1.ne',Special.logBeta_eq hp.2.1 hp.2.2]
   nlinarith [mul_le_mul_of_nonneg_left hE (sub_nonneg.mpr hc)]
 
 end Asymptotics.GenBetaConditionalAllFreeBounds

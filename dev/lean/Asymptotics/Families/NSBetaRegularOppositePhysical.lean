@@ -44,7 +44,7 @@ theorem upper_density_eq (y : ℝ) (q : W) (hpow : q 1=1)
     Beta.logPartition (q 3,q 2)-(-q 0)=
     GenBetaPowerLocal.logDensity (log d) (tail q)-log d+exp y
   rw [Beta.logPartition_eq (show (q 3,q 2)∈UnivariateML.Beta.domain from ⟨ha,hb⟩),
-    ← BetaPrime.logBeta_eq ha hb,NSBetaOneEdge.logBeta_swap ha hb]
+    ← Special.logBeta_eq ha hb,NSBetaOneEdge.logBeta_swap ha hb]
   simp only [GenBetaPowerLocal.logDensity,tail,WithLp.ofLp_toLp,Fin.succ_zero_eq_one,
     show (1:Fin 3).succ=2 from rfl,show (2:Fin 3).succ=3 from rfl,hpow,log_one,
     zero_sub,one_mul,exp_log hd,Kumar.base]

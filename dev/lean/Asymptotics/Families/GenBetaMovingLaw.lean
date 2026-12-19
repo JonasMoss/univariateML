@@ -587,12 +587,12 @@ theorem obsScore_deriv {p : V} (hp : p∈positiveDomain) (z : ℝ) (i : Fin 3) :
     convert H using 1
     · rfl
     · simp [obsScore] <;> ring
-  · have H := (he.const_mul (p 0)).const_sub (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 1))
+  · have H := (he.const_mul (p 0)).const_sub (Special.psi (p 1+p 2)-Special.psi (p 1))
     convert H using 1
     · rfl
     · simp [obsScore] <;> ring
   · have hb := (((he.const_mul (p 0)).neg.exp).const_sub 1).log (base_pos hp.1 z).ne'
-    have H := hb.const_add (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 2))
+    have H := hb.const_add (Special.psi (p 1+p 2)-Special.psi (p 2))
     convert H using 1
     · funext y; simp [score,base] <;> ring
     · simp [obsScore,r,base]; ring
@@ -825,12 +825,6 @@ theorem upperScore_succ (t y : ℝ) (z : W) (i : Fin 3) :
 
 
 
-private theorem logGamma_deriv {a : ℝ} (ha : 0<a) :
-    HasDerivAt (log ∘ Real.Gamma) (TrGamma.psi a) a := by
-  have h := Real.hasDerivAt_Gamma_of_pos ha
-  rw [TrGamma.psi,h.deriv]
-  exact h.log (Gamma_pos_of_pos ha).ne'
-
 theorem upper_deriv {z : W} (hz : z∈jointDomain) (t y : ℝ) :
     HasFDerivAt (upper t y) (innerSL ℝ (upperScore t y z)) z := by
   have hp := hz.1
@@ -842,9 +836,9 @@ theorem upper_deriv {z : W} (hz : z∈jointDomain) (t y : ℝ) :
   have hn := (ha.mul he).neg.exp
   have hbase := hn.const_sub 1
   have hlog := hbase.log (base_pos hp.1 _).ne'
-  have hG1 := (logGamma_deriv hp.2.1).comp_hasFDerivAt z hb
-  have hG2 := (logGamma_deriv hp.2.2).comp_hasFDerivAt z hc
-  have hGs := (logGamma_deriv (add_pos hp.2.1 hp.2.2)).comp_hasFDerivAt z (hb.add hc)
+  have hG1 := (Special.hasDerivAt_logGamma hp.2.1).comp_hasFDerivAt z hb
+  have hG2 := (Special.hasDerivAt_logGamma hp.2.2).comp_hasFDerivAt z hc
+  have hGs := (Special.hasDerivAt_logGamma (add_pos hp.2.1 hp.2.2)).comp_hasFDerivAt z (hb.add hc)
   have H := (((ha.log hp.1.ne').sub ((hG1.add hG2).sub hGs)).sub
     ((ha.mul hb).mul he)).add ((hc.sub_const 1).mul hlog)
   have heq : upper t y =ᶠ[𝓝 z] (fun q : W ↦ log (q 1)-
@@ -852,7 +846,7 @@ theorem upper_deriv {z : W} (hz : z∈jointDomain) (t y : ℝ) :
     q 1*q 2*exp (obs t y q)+(q 3-1)*log (base (q 1) (obs t y q))) := by
     filter_upwards [isOpen_jointDomain.mem_nhds hz] with q hq
     unfold upper GenBetaPowerLocal.logDensity
-    rw [BetaPrime.logBeta_eq hq.1.2.1 hq.1.2.2]
+    rw [Special.logBeta_eq hq.1.2.1 hq.1.2.2]
     simp [tail]
   refine (H.congr_of_eventuallyEq heq).congr_fderiv ?_
   ext v
@@ -901,9 +895,9 @@ theorem upperScore_deriv {z : W} (hz : z∈jointDomain) (t y : ℝ) :
   have hlog := hbase.log hb0
   have hR := (he.mul hn).mul ((hasDerivAt_inv hb0).comp_hasFDerivAt z hbase)
   have hIa := (hasDerivAt_inv hp.1.ne').comp_hasFDerivAt z ha
-  have g1 := ((TrGamma.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z hb
-  have g2 := ((TrGamma.analyticAt_psi hp.2.2).differentiableAt.hasDerivAt).comp_hasFDerivAt z hc
-  have gs := ((TrGamma.analyticAt_psi (add_pos hp.2.1 hp.2.2)).differentiableAt.hasDerivAt).comp_hasFDerivAt z (hb.add hc)
+  have g1 := ((Special.analyticAt_psi hp.2.1).differentiableAt.hasDerivAt).comp_hasFDerivAt z hb
+  have g2 := ((Special.analyticAt_psi hp.2.2).differentiableAt.hasDerivAt).comp_hasFDerivAt z hc
+  have gs := ((Special.analyticAt_psi (add_pos hp.2.1 hp.2.2)).differentiableAt.hasDerivAt).comp_hasFDerivAt z (hb.add hc)
   have hA := (((ha.mul hb).mul he).const_sub 1).add (((hc.sub_const 1).mul ha).mul hR)
   rw [← hasFDerivWithinAt_univ,hasFDerivWithinAt_piLp]
   intro i

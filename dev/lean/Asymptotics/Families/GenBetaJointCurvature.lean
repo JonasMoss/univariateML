@@ -83,8 +83,8 @@ private theorem cont (hp : p ∈ positiveDomain) (x : ℝ) (z : V × V) (hz : z.
   have hb : 0 < z.1 2 := hz.2.2
   have he := (sub_pos.mpr (one_lt_exp_iff.mpr (mul_pos ha (sub_pos.mpr hz.1)))).ne'
   have hn : ContinuousAt (fun u : V × V ↦ normal (u.1 2) (p 2)) z := by
-    have h1 := (TrGamma.analyticAt_psi (add_pos hb hp.2.2)).deriv.continuousAt
-    have h2 := (TrGamma.analyticAt_psi hb).deriv.continuousAt
+    have h1 := (Special.analyticAt_psi (add_pos hb hp.2.2)).deriv.continuousAt
+    have h2 := (Special.analyticAt_psi hb).deriv.continuousAt
     exact (h1.comp (f := fun u : V × V ↦ u.1 2 + p 2) (by fun_prop)).sub
       (h2.comp (f := fun u : V × V ↦ u.1 2) (by fun_prop))
   have ha' := ha.ne'

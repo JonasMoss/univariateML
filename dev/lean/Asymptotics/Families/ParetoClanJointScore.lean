@@ -182,10 +182,10 @@ theorem obsScore_coord_deriv {p : V} (hp : p∈GB2.domain) (y : ℝ) (i : Fin 4)
   · convert (hz.mul hw).const_add (p 0)⁻¹ using 1
     · funext x; simp [GB2.score,sub_eq_add_neg] <;> ring <;> simp
     · simp [obsScore]; ring
-  · convert hu0.const_add (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 1)) using 1
+  · convert hu0.const_add (Special.psi (p 1+p 2)-Special.psi (p 1)) using 1
     · rfl
     · simp [obsScore]; field_simp [(sigmoid_pos (p 0*(y-log (p 3)))).ne']
-  · convert hu1.const_add (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 2)) using 1
+  · convert hu1.const_add (Special.psi (p 1+p 2)-Special.psi (p 2)) using 1
     · rfl
     · simp [obsScore]; field_simp [(sub_pos.mpr (sigmoid_lt_one (p 0*(y-log (p 3))))).ne']
   · convert (hw.const_mul (-(p 0))).div_const (p 3) using 1

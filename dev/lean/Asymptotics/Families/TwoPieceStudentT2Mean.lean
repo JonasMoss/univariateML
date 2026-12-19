@@ -27,10 +27,10 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ) (n := Fin 4)
 theorem halfMoment_smooth : ContDiffOn ℝ 3 halfMoment (Ioi (1:ℝ)) := by
   intro v hv
   have h1 : AnalyticAt ℝ (fun v : ℝ ↦ Gamma ((v-1)/2)) v :=
-    (TrGamma.analyticAt_Gamma (by linarith [show 1<v from hv])).comp
+    (Special.analyticAt_Gamma (by linarith [show 1<v from hv])).comp
       ((analyticAt_id.sub analyticAt_const).div_const (c:=2))
   have h2 : AnalyticAt ℝ (fun v : ℝ ↦ sqrt π*Gamma (v/2)) v :=
-    analyticAt_const.mul ((TrGamma.analyticAt_Gamma (by linarith [show 1<v from hv])).comp
+    analyticAt_const.mul ((Special.analyticAt_Gamma (by linarith [show 1<v from hv])).comp
       (analyticAt_id.div_const (c:=2)))
   exact (h1.div h2 (mul_ne_zero (sqrt_pos.2 pi_pos).ne'
     (Gamma_pos_of_pos (by linarith [show 1<v from hv])).ne')).contDiffAt.contDiffWithinAt

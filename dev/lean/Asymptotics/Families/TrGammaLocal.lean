@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.TrGammaSmallPower
 public import Asymptotics.Held.ProjectionCLT
+public import Asymptotics.Special.Digamma
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -18,26 +19,9 @@ open scoped ENNReal NNReal InnerProductSpace Matrix
 
 namespace Asymptotics.TrGamma
 
+open Special (psi analyticAt_psi analyticAt_Gamma)
+
 noncomputable section
-
-def psi (k : ℝ) : ℝ := deriv Real.Gamma k / Real.Gamma k
-
-private theorem analyticAt_Gamma {k : ℝ} (hk : 0 < k) : AnalyticAt ℝ Real.Gamma k := by
-  have h : AnalyticAt ℂ Complex.Gamma (k : ℂ) := by
-    apply Complex.analyticAt_iff_eventually_differentiableAt.mpr
-    filter_upwards [Complex.continuous_re.continuousAt (Ioi_mem_nhds
-      (show 0 < (k : ℂ).re from hk))] with z hz
-    apply Complex.differentiableAt_Gamma
-    intro i hi
-    have he := congrArg Complex.re hi
-    simp only [Complex.neg_re, Complex.natCast_re] at he
-    have hz' : 0 < z.re := hz
-    linarith [Nat.cast_nonneg (α := ℝ) i]
-  exact h.re_ofReal
-
-theorem analyticAt_psi {k : ℝ} (hk : 0 < k) : AnalyticAt ℝ psi k := by
-  exact (analyticAt_Gamma hk).deriv.div (analyticAt_Gamma hk)
-    (Real.Gamma_pos_of_pos hk).ne'
 
 def hessianMatrix (y : ℝ) (q : Parameter) : Matrix (Fin 3) (Fin 3) ℝ :=
   let z := y-Real.log (q 2)

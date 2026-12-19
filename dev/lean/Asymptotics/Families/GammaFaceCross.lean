@@ -30,12 +30,12 @@ theorem logPower_integrable {p : Nuisance} (hp : p ∈ TrGamma.domain) (n : ℕ)
   (poweredObs_memLp hp n).integrable_mul (logObs_memLp hp)
 
 theorem log_moment_zero {p : Nuisance} (hp : p ∈ TrGamma.domain) :
-    (∫ y, logObs y p ∂TrGamma.law p) = TrGamma.psi (p 0) := by
+    (∫ y, logObs y p ∂TrGamma.law p) = Special.psi (p 0) := by
   simpa [logObs,Gamma_pos_of_pos hp.1 |>.ne'] using log_power_moment hp 0
 
 theorem log_moment_one {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, poweredObs y p*logObs y p ∂TrGamma.law p) =
-      p 0*TrGamma.psi (p 0)+1 := by
+      p 0*Special.psi (p 0)+1 := by
   have he := log_power_moment hp 1
   simp only [Nat.cast_one,pow_one] at he
   change (∫ y, poweredObs y p*logObs y p ∂TrGamma.law p) = _ at he
@@ -45,10 +45,10 @@ theorem log_moment_one {p : Nuisance} (hp : p ∈ TrGamma.domain) :
 
 theorem log_moment_two {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, poweredObs y p^2*logObs y p ∂TrGamma.law p) =
-      p 0*(p 0+1)*TrGamma.psi (p 0)+2*p 0+1 := by
+      p 0*(p 0+1)*Special.psi (p 0)+2*p 0+1 := by
   have he := log_power_moment hp 2
   change (∫ y, poweredObs y p^2*logObs y p ∂TrGamma.law p) =
-    Gamma (p 0+2)/Gamma (p 0)*TrGamma.psi (p 0+2) at he
+    Gamma (p 0+2)/Gamma (p 0)*Special.psi (p 0+2) at he
   rw [he,show p 0+2=p 0+1+1 by ring,Gamma_add_one (by linarith [hp.1] : p 0+1 ≠ 0),
     Gamma_add_one hp.1.ne',psi_add_one (by linarith [hp.1] : 0 < p 0+1),psi_add_one hp.1]
   field_simp [hp.1.ne',Gamma_pos_of_pos hp.1 |>.ne',show p 0+1 ≠ 0 by linarith [hp.1]]
@@ -56,10 +56,10 @@ theorem log_moment_two {p : Nuisance} (hp : p ∈ TrGamma.domain) :
 
 theorem log_moment_three {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, poweredObs y p^3*logObs y p ∂TrGamma.law p) =
-      p 0*(p 0+1)*(p 0+2)*TrGamma.psi (p 0)+3*p 0^2+6*p 0+2 := by
+      p 0*(p 0+1)*(p 0+2)*Special.psi (p 0)+3*p 0^2+6*p 0+2 := by
   have he := log_power_moment hp 3
   change (∫ y, poweredObs y p^3*logObs y p ∂TrGamma.law p) =
-    Gamma (p 0+3)/Gamma (p 0)*TrGamma.psi (p 0+3) at he
+    Gamma (p 0+3)/Gamma (p 0)*Special.psi (p 0+3) at he
   rw [he,show p 0+3=p 0+2+1 by ring,Gamma_add_one (by linarith [hp.1] : p 0+2 ≠ 0),
     psi_add_one (by linarith [hp.1] : 0 < p 0+2),
     show p 0+2=p 0+1+1 by ring,Gamma_add_one (by linarith [hp.1] : p 0+1 ≠ 0),
@@ -117,7 +117,7 @@ theorem transverse_power_moment {p : Nuisance} (hp : p ∈ TrGamma.domain) :
 
 theorem transverse_power_log_moment {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, transverseScore y p*poweredObs y p*logObs y p ∂TrGamma.law p) =
-      p 0*TrGamma.psi (p 0)+3*p 0/2+1 := by
+      p 0*Special.psi (p 0)+3*p 0/2+1 := by
   let := TrGamma.law_isProbabilityMeasure hp
   let k := p 0
   let C := k*(k-1)/2
@@ -168,7 +168,7 @@ theorem transverse_hasFDerivAt {p : Nuisance} (hp : p ∈ TrGamma.domain) (y : �
 theorem mixed_mean {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, mixedScore y p 0 ∂TrGamma.law p) = -1/2 ∧
     (∫ y, mixedScore y p 1 ∂TrGamma.law p) =
-        (p 0*TrGamma.psi (p 0)+p 0+1)/p 1 ∧
+        (p 0*Special.psi (p 0)+p 0+1)/p 1 ∧
     (∫ y, mixedScore y p 2 ∂TrGamma.law p) = -(p 1*p 0/p 2) := by
   let := TrGamma.law_isProbabilityMeasure hp
   have h1 := (poweredObs_memLp hp 1).integrable (by norm_num)
@@ -208,7 +208,7 @@ theorem mixed_mean {p : Nuisance} (hp : p ∈ TrGamma.domain) :
 theorem cross_score_product {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     (∫ y, transverseScore y p*TrGamma.score y p 0 ∂TrGamma.law p) = 1/2 ∧
     (∫ y, transverseScore y p*TrGamma.score y p 1 ∂TrGamma.law p) =
-        -(p 0*TrGamma.psi (p 0)+p 0+1)/p 1 ∧
+        -(p 0*Special.psi (p 0)+p 0+1)/p 1 ∧
     (∫ y, transverseScore y p*TrGamma.score y p 2 ∂TrGamma.law p) = p 1*p 0/p 2 := by
   let := TrGamma.law_isProbabilityMeasure hp
   let T := fun y ↦ transverseScore y p
@@ -233,14 +233,14 @@ theorem cross_score_product {p : Nuisance} (hp : p ∈ TrGamma.domain) :
     exact (((logPower_integrable hp 3).const_mul _).sub
       ((logPower_integrable hp 2).const_mul _)).add (h1.const_mul _)
   refine ⟨?_,?_,?_⟩
-  · have he (y : ℝ) : T y*TrGamma.score y p 0 = T y*W y-TrGamma.psi (p 0)*T y := by
-      change T y*(W y-TrGamma.psi (p 0)) = _
+  · have he (y : ℝ) : T y*TrGamma.score y p 0 = T y*W y-Special.psi (p 0)*T y := by
+      change T y*(W y-Special.psi (p 0)) = _
       ring
     change (∫ y, T y*TrGamma.score y p 0 ∂TrGamma.law p) = _
     simp_rw [he]
     rw [integral_sub hTW (hT.const_mul _),integral_const_mul]
     change (∫ y, transverseScore y p*logObs y p ∂TrGamma.law p)-
-      TrGamma.psi (p 0)*(∫ y, transverseScore y p ∂TrGamma.law p) = _
+      Special.psi (p 0)*(∫ y, transverseScore y p ∂TrGamma.law p) = _
     rw [transverse_log_moment hp,transverse_mean hp]
     ring
   · have he (y : ℝ) : T y*TrGamma.score y p 1 =

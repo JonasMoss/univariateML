@@ -15,7 +15,7 @@ namespace Asymptotics.NSBetaJoint
 
 local notation "W" => EuclideanSpace ℝ (Fin 4)
 local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
-local notation "ψ" => TrGamma.psi
+local notation "ψ" => Special.psi
 
 def betaParam (a b : ℝ) : GB2.Parameter := WithLp.toLp 2 ![1,a,b,1]
 

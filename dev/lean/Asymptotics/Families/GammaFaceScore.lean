@@ -440,7 +440,7 @@ theorem transverse_information_identity {p : TrGamma.Parameter} (hp : p ∈ TrGa
 
 theorem log_power_moment {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) (n : ℕ) :
     (∫ y, poweredObs y p^n*(p 1*(y-log (p 2))) ∂TrGamma.law p) =
-      Gamma (p 0+(n:ℝ))/Gamma (p 0)*TrGamma.psi (p 0+(n:ℝ)) := by
+      Gamma (p 0+(n:ℝ))/Gamma (p 0)*Special.psi (p 0+(n:ℝ)) := by
   let q : TrGamma.Parameter := WithLp.toLp 2 ![p 0+(n:ℝ),p 1,p 2]
   have hq : q ∈ TrGamma.domain := ⟨by change 0 < p 0+(n:ℝ); positivity [hp.1],hp.2.1,hp.2.2⟩
   let W (y : ℝ) := p 1*(y-log (p 2))
@@ -459,9 +459,9 @@ theorem log_power_moment {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) (n 
     have h := integrable_of_mem_interior_integrableExpSet
       (TrGamma.expSet_interior hq (t := 0) (by simpa using hq.1))
     exact (h.sub (integrable_const (log (p 2)))).const_mul _
-  have hm : (∫ y, W y ∂TrGamma.law q) = TrGamma.psi (p 0+(n:ℝ)) := by
+  have hm : (∫ y, W y ∂TrGamma.law q) = Special.psi (p 0+(n:ℝ)) := by
     have h := TrGamma.score_coord_mean hq 0
-    change (∫ y, W y-TrGamma.psi (p 0+(n:ℝ)) ∂TrGamma.law q) = 0 at h
+    change (∫ y, W y-Special.psi (p 0+(n:ℝ)) ∂TrGamma.law q) = 0 at h
     rw [integral_sub hi (integrable_const _),integral_const,probReal_univ,one_smul] at h
     linarith
   rw [TrGamma.integral_ratio hp hq W] at hm
@@ -472,11 +472,11 @@ theorem log_power_moment {p : TrGamma.Parameter} (hp : p ∈ TrGamma.domain) (n 
     div_pos (Gamma_pos_of_pos hp.1) (Gamma_pos_of_pos hq.1)
   have he := (eq_div_iff hpos.ne').mpr (by linarith only [hm] :
     (∫ y, poweredObs y p^n*W y ∂TrGamma.law p)*
-      (Gamma (p 0)/Gamma (p 0+(n:ℝ))) = TrGamma.psi (p 0+(n:ℝ)))
+      (Gamma (p 0)/Gamma (p 0+(n:ℝ))) = Special.psi (p 0+(n:ℝ)))
   rw [he]
   field_simp [Gamma_pos_of_pos hp.1 |>.ne',Gamma_pos_of_pos hq.1 |>.ne']
 
-theorem psi_add_one {k : ℝ} (hk : 0 < k) : TrGamma.psi (k+1) = TrGamma.psi k + k⁻¹ := by
+theorem psi_add_one {k : ℝ} (hk : 0 < k) : Special.psi (k+1) = Special.psi k + k⁻¹ := by
   have hg := Real.hasDerivAt_Gamma_of_pos hk
   have h2 := (hasDerivAt_id k).mul (hg.congr_deriv hg.deriv.symm)
   have he : (fun k : ℝ ↦ Gamma (k+1)) =ᶠ[𝓝 k] fun k ↦ k*Gamma k := by
@@ -488,7 +488,7 @@ theorem psi_add_one {k : ℝ} (hk : 0 < k) : TrGamma.psi (k+1) = TrGamma.psi k +
     simpa only [hh.deriv,one_mul,mul_one,Function.comp_def,id_eq] using h
   have h := (h1'.congr_of_eventuallyEq he.symm).unique h2
   simp only [id_eq,one_mul] at h
-  unfold TrGamma.psi
+  unfold Special.psi
   rw [Gamma_add_one hk.ne',h]
   field_simp [hk.ne',Gamma_pos_of_pos hk |>.ne']
   ring

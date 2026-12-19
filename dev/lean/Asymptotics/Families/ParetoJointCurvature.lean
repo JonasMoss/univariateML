@@ -101,7 +101,7 @@ private theorem lines (hp : p ∈ GB2.domain) :
     have hu' : -(z + u • w).1 < x := by
       change 0 < x + (z + u • w).1 at hu
       linarith
-    rw [term, density, ite_eq_left hu', log_exp, sub_neg_eq_add, pareto_eq hp.2.1 hqu]
+    rw [term, density, ite_eq_left hu', log_exp, sub_neg_eq_add, GB2LogLaw.pareto_eq hp.2.1 hqu]
   simp only [slope_eq, curv_hom j p x _ w hw]
   have hd := hj.first.congr_of_eventuallyEq he
   exact ⟨hd.differentiableAt.hasDerivAt, hj.second.congr_of_eventuallyEq he.deriv⟩
@@ -190,8 +190,8 @@ private theorem negative (hp : p ∈ GB2.domain) (ha : 1 < p 0 * p 1)
     · have hs : p 3 ≠ 0 := hp.2.2.2.ne'
       have hq : 0 < z.1.2 := hz.1.1.2
       have hn : ContinuousAt (fun u : Z × Z ↦ normal u.1.2 (p 1)) z := by
-        have h1 := (TrGamma.analyticAt_psi (add_pos hq hp.2.1)).deriv.continuousAt
-        have h2 := (TrGamma.analyticAt_psi hq).deriv.continuousAt
+        have h1 := (Special.analyticAt_psi (add_pos hq hp.2.1)).deriv.continuousAt
+        have h2 := (Special.analyticAt_psi hq).deriv.continuousAt
         exact (h1.comp (f := fun u : Z × Z ↦ u.1.2 + p 1) (by fun_prop)).sub
           (h2.comp (f := fun u : Z × Z ↦ u.1.2) (by fun_prop))
       simp only [curv, paretoH, Free.pick]

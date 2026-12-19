@@ -162,23 +162,23 @@ theorem coefficients_uniform {S : Set V} (hS : IsCompact S) (hSD : S⊆positiveD
     ∃ B≥0, ∀ p∈S, |p 2-1|≤B ∧ p 0*p 1≤B ∧ p 0+p 1≤B ∧
       3*|p 2-1| *(p 0)⁻¹+1≤B ∧ (p 0)⁻¹^2+|p 2-1| *(2*(p 0)⁻¹^2)≤B ∧
       (p 0)⁻¹≤B ∧
-      |deriv TrGamma.psi (p 1+p 2)|+|deriv TrGamma.psi (p 1)|+|deriv TrGamma.psi (p 2)|≤B := by
+      |deriv Special.psi (p 1+p 2)|+|deriv Special.psi (p 1)|+|deriv Special.psi (p 2)|≤B := by
   have hc (i : Fin 3) : Continuous (fun p : V ↦ p i) := PiLp.continuous_apply 2 _ i
   have hi : ContinuousOn (fun p : V ↦ (p 0)⁻¹) S :=
     (hc 0).continuousOn.inv₀ (fun p hp ↦ (hSD hp).1.ne')
   have hq : ContinuousOn (fun p : V ↦ |p 2-1|) S := ((hc 2).sub continuous_const).abs.continuousOn
-  have hd (i : Fin 3) : ContinuousOn (fun p : V ↦ deriv TrGamma.psi (p i)) S := by
+  have hd (i : Fin 3) : ContinuousOn (fun p : V ↦ deriv Special.psi (p i)) S := by
     intro p hp
     have hpos : 0<p i := by fin_cases i <;> first | exact (hSD hp).1 | exact (hSD hp).2.1 | exact (hSD hp).2.2
-    exact ((TrGamma.analyticAt_psi hpos).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi hpos).deriv.continuousAt.comp
       (f:=fun p : V ↦ p i) (hc i).continuousAt).continuousWithinAt
-  have hs : ContinuousOn (fun p : V ↦ deriv TrGamma.psi (p 1+p 2)) S := by
+  have hs : ContinuousOn (fun p : V ↦ deriv Special.psi (p 1+p 2)) S := by
     intro p hp
-    exact ((TrGamma.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2)).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi (add_pos (hSD hp).2.1 (hSD hp).2.2)).deriv.continuousAt.comp
       (f:=fun p : V ↦ p 1+p 2) ((hc 1).add (hc 2)).continuousAt).continuousWithinAt
   let f (p : V) := |p 2-1|+p 0*p 1+(p 0+p 1)+(3*|p 2-1| *(p 0)⁻¹+1)+
     ((p 0)⁻¹^2+|p 2-1| *(2*(p 0)⁻¹^2))+(p 0)⁻¹+
-    (|deriv TrGamma.psi (p 1+p 2)|+|deriv TrGamma.psi (p 1)|+|deriv TrGamma.psi (p 2)|)
+    (|deriv Special.psi (p 1+p 2)|+|deriv Special.psi (p 1)|+|deriv Special.psi (p 2)|)
   have hf : ContinuousOn f S := by
     unfold f
     exact ((((((hq.add (((hc 0).mul (hc 1)).continuousOn)).add (((hc 0).add (hc 1)).continuousOn)).add
@@ -195,8 +195,8 @@ theorem coefficients_uniform {S : Set V} (hS : IsCompact S) (hSD : S⊆positiveD
   have h2 : 0≤(p 0)⁻¹^2+|p 2-1| *(2*(p 0)⁻¹^2) := by positivity
   dsimp [f] at H
   refine ⟨?_,?_,?_,?_,?_,?_,?_⟩ <;>
-    linarith [abs_nonneg (p 2-1),mul_nonneg ha.le hb.le,abs_nonneg (deriv TrGamma.psi (p 1+p 2)),
-      abs_nonneg (deriv TrGamma.psi (p 1)),abs_nonneg (deriv TrGamma.psi (p 2))]
+    linarith [abs_nonneg (p 2-1),mul_nonneg ha.le hb.le,abs_nonneg (deriv Special.psi (p 1+p 2)),
+      abs_nonneg (deriv Special.psi (p 1)),abs_nonneg (deriv Special.psi (p 2))]
 
 theorem envelope {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
     {S : Set V} (hS : IsCompact S) (hSD : S⊆positiveDomain) (t : ℝ) :
@@ -293,8 +293,8 @@ theorem envelope {p : V} (hp : p∈positiveDomain) (hreg : 2<p 2)
     all_goals
       first
       | rw [abs_of_nonneg hrn]; linarith
-      | exact (abs_sub _ _).trans (by linarith [abs_nonneg (deriv TrGamma.psi (q 1)),abs_nonneg (deriv TrGamma.psi (q 2))])
-      | linarith [abs_nonneg (deriv TrGamma.psi (q 1)),abs_nonneg (deriv TrGamma.psi (q 2))]
+      | exact (abs_sub _ _).trans (by linarith [abs_nonneg (deriv Special.psi (q 1)),abs_nonneg (deriv Special.psi (q 2))])
+      | linarith [abs_nonneg (deriv Special.psi (q 1)),abs_nonneg (deriv Special.psi (q 2))]
   change ‖op (upperHessianMatrix t y z)‖≤16*C*edgeProfile y
   rw [mul_assoc]
   apply matrix_norm_bound _ (mul_nonneg hC hP)

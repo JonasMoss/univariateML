@@ -39,7 +39,7 @@ noncomputable def dossierLog (h t y : ℝ) (reflect : Bool) (z : W) : EReal :=
 
 theorem logBeta_swap {a b : ℝ} (ha : 0<a) (hb : 0<b) :
     UnivariateML.Beta.logBeta (a,b)=UnivariateML.Beta.logBeta (b,a) := by
-  rw [BetaPrime.logBeta_eq ha hb,BetaPrime.logBeta_eq hb ha]
+  rw [Special.logBeta_eq ha hb,Special.logBeta_eq hb ha]
   rw [add_comm a b]
   ring
 

@@ -110,7 +110,7 @@ theorem gamma_error {c : ℝ} (hc : 0<c) (hc1 : c<1) {p : V}
     rw [abs_of_nonpos (sub_nonpos.mpr hu)]
     linarith [log_le_sub_one_of_pos (show 0<1+p 0*exp z by positivity)]
   unfold logDensity gammaFace tailRate
-  rw [hpc,log_mul hp.1.ne' hp.2.1.ne',BetaPrime.logBeta_eq hp.2.1 hc]
+  rw [hpc,log_mul hp.1.ne' hp.2.1.ne',Special.logBeta_eq hp.2.1 hc]
   have he : log (p 0)-(log (Gamma (p 1))+log (Gamma c)-log (Gamma (p 1+c)))-
       p 0*p 1*exp z+(c-1)*log (Kumar.base (p 0) z)+z-
       (c*(log (p 0)+log (p 1))-log (Gamma c)-p 0*p 1*exp z+c*z) =
@@ -129,7 +129,7 @@ theorem exponential_error {c : ℝ} (hc : 0<c) (hc1 : c<1) {p : V}
       |log (Gamma (c+p 1))-log (Gamma (p 1))-log (p 1)-log (Gamma c)|+
       (1-c)*(-log (Kumar.base (p 0) z)) := by
   unfold logDensity exponentialFace tailRate
-  rw [hpc,log_mul hp.1.ne' hp.2.1.ne',BetaPrime.logBeta_eq hp.2.1 hc,add_comm (p 1) c]
+  rw [hpc,log_mul hp.1.ne' hp.2.1.ne',Special.logBeta_eq hp.2.1 hc,add_comm (p 1) c]
   have he : log (p 0)-(log (Gamma (p 1))+log (Gamma c)-log (Gamma (c+p 1)))-
       p 0*p 1*exp z+(c-1)*log (Kumar.base (p 0) z)+z-
       (log (p 0)+log (p 1)-p 0*p 1*exp z+z) =

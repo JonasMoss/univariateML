@@ -134,11 +134,11 @@ theorem score_integrable_shifted {p : V} (hp : p∈positiveDomain)
     filter_upwards [hsupport] with y hy
     simp [nuisanceScore,score,exp_log (distance_pos hp.1 hy),mul_comm]
   have h1 : Integrable (fun y ↦ nuisanceScore p (distance (p 0) y) 1) ν := by
-    apply ((integrable_const (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 1))).sub (hDist.const_mul (p 0))).congr
+    apply ((integrable_const (Special.psi (p 1+p 2)-Special.psi (p 1))).sub (hDist.const_mul (p 0))).congr
     filter_upwards [hsupport] with y hy
     simp [nuisanceScore,score,exp_log (distance_pos hp.1 hy),mul_comm]
   have h2 : Integrable (fun y ↦ nuisanceScore p (distance (p 0) y) 2) ν := by
-    apply ((integrable_const (TrGamma.psi (p 1+p 2)-TrGamma.psi (p 2))).add hlog).congr
+    apply ((integrable_const (Special.psi (p 1+p 2)-Special.psi (p 2))).add hlog).congr
     filter_upwards [hsupport] with y hy
     have hd : 0<distance (p 0) y := distance_pos hp.1 hy
     have he : Kumar.base (p 0) (log (distance (p 0) y))=y := by

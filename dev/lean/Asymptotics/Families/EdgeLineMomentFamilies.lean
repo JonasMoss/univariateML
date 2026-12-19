@@ -35,7 +35,7 @@ private theorem power_raw_smooth (hv : 0 < v) {a : ℝ} (ha : 0 < a) :
     filter_upwards [lt_mem_nhds hv] with u hu
     exact (exp_log (powerScale_pos hu)).symm
   have hg : ContDiffAt ℝ 2 Gamma (a / v) :=
-    (TrGamma.analyticAt_Gamma (div_pos ha hv)).contDiffAt
+    (Special.analyticAt_Gamma (div_pos ha hv)).contDiffAt
   have hc : ContDiffAt ℝ 2 (fun u : ℝ ↦ Gamma (a / u)) v :=
     hg.comp v (f := fun u ↦ a / u) (by fun_prop (disch := exact hv.ne'))
   exact hs.mul (ContDiffAt.mul (by fun_prop (disch := exact hv.ne')) hc)

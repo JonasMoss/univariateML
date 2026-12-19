@@ -160,6 +160,7 @@ public import Asymptotics.Face.NBinom
 public import Asymptotics.Face.NBinomUnconditional
 public import Asymptotics.Vendor.BinetReal
 public import Asymptotics.Special.Binet
+public import Asymptotics.Special.Digamma
 public import Asymptotics.Vendor.KolmogorovChentsov
 public import Asymptotics.Chaining.Moments
 public import Asymptotics.Chaining.Equicontinuity

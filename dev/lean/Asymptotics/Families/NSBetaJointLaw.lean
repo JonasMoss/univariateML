@@ -277,9 +277,9 @@ theorem truthLog_integrable {a b : ℝ} (ha : 2<a) (hb : 2<b) :
     have hI : Integrable (fun y ↦ shapeScore a b y 0) (law a b) := by
       apply (hs.integrable (by norm_num)).congr
       exact ae_of_all _ fun y ↦ by simp [shapeScore,PiLp.inner_apply,Real.inner_apply,PiLp.ofLp_single,Pi.single_apply]
-    refine (hI.sub (integrable_const (TrGamma.psi (a+b)-TrGamma.psi a))).congr ?_
+    refine (hI.sub (integrable_const (Special.psi (a+b)-Special.psi a))).congr ?_
     exact ae_of_all _ fun y ↦ by
-      change shapeScore a b y 0-(TrGamma.psi (a+b)-TrGamma.psi a)=_
+      change shapeScore a b y 0-(Special.psi (a+b)-Special.psi a)=_
       rw [shapeScore_zero]; ring
   have hU : Integrable (fun y ↦ log (1-sigmoid y)) (law a b) := by
     have hs := (GB2.scoreMoments hp).square_integrable (EuclideanSpace.single (2:Fin 4) 1)
@@ -287,9 +287,9 @@ theorem truthLog_integrable {a b : ℝ} (ha : 2<a) (hb : 2<b) :
     have hI : Integrable (fun y ↦ shapeScore a b y 1) (law a b) := by
       apply (hs.integrable (by norm_num)).congr
       exact ae_of_all _ fun y ↦ by simp [shapeScore,PiLp.inner_apply,Real.inner_apply,PiLp.ofLp_single,Pi.single_apply]
-    refine (hI.sub (integrable_const (TrGamma.psi (a+b)-TrGamma.psi b))).congr ?_
+    refine (hI.sub (integrable_const (Special.psi (a+b)-Special.psi b))).congr ?_
     exact ae_of_all _ fun y ↦ by
-      change shapeScore a b y 1-(TrGamma.psi (a+b)-TrGamma.psi b)=_
+      change shapeScore a b y 1-(Special.psi (a+b)-Special.psi b)=_
       rw [shapeScore_one]; ring
   refine ((hi.sub hL).sub hU).congr ?_
   exact ae_of_all _ fun y ↦ by

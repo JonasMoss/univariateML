@@ -29,7 +29,7 @@ theorem power_log_smooth (hv : 0 < v) :
   have hi : ContDiffAt ℝ 2 (fun u : ℝ ↦ 1 + 1 / u) v := by
     fun_prop (disch := exact hv.ne')
   have hg : ContDiffAt ℝ 2 Gamma (1 + 1 / v) :=
-    (TrGamma.analyticAt_Gamma (by positivity)).contDiffAt
+    (Special.analyticAt_Gamma (by positivity)).contDiffAt
   have h : ContDiffAt ℝ 2 (fun u : ℝ ↦ Gamma (1 + 1 / u)) v :=
     hg.comp v (f := fun u ↦ 1 + 1 / u) hi
   exact (h.inv (Gamma_pos_of_pos (by positivity)).ne').log (powerScale_pos hv).ne'
@@ -37,7 +37,7 @@ theorem power_log_smooth (hv : 0 < v) :
 theorem student_log_smooth (hv : 0 < v) :
     ContDiffAt ℝ 2 (fun u ↦ log (studentScale u)) v := by
   have hg (x : ℝ) (hx : 0 < x) : ContDiffAt ℝ 2 Gamma x :=
-    (TrGamma.analyticAt_Gamma hx).contDiffAt
+    (Special.analyticAt_Gamma hx).contDiffAt
   have hn : ContDiffAt ℝ 2 (fun u : ℝ ↦ Gamma ((u + 1) / 2)) v :=
     (hg _ (by positivity)).comp v (f := fun u ↦ (u + 1) / 2) (by fun_prop)
   have hd : ContDiffAt ℝ 2 (fun u : ℝ ↦ Gamma (u / 2)) v :=

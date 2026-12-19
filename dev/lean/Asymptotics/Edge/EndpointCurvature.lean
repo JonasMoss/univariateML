@@ -1,6 +1,7 @@
 module
 
-public import Asymptotics.Families.GB2LocalDerivatives
+public import Asymptotics.Special.Digamma
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import UnivariateML.Family.Endpoint2GeneralizedBeta
 
 set_option linter.style.header false
@@ -29,7 +30,7 @@ namespace Asymptotics.EndpointCurvature
 
 noncomputable section
 
-local notation "ψ" => TrGamma.psi
+local notation "ψ" => Special.psi
 
 /-- First and second derivatives at a point, with first differentiability
 on a neighborhood so the product and composition rules can be iterated. -/
@@ -108,10 +109,8 @@ def normal (a b : ℝ) := deriv ψ (a + b) - deriv ψ a
 
 theorem betaNorm {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Jet (fun x ↦ -UnivariateML.Beta.logBeta (x,b)) a (ψ (a + b) - ψ a) (normal a b) := by
-  have hlog {x : ℝ} (hx : 0 < x) : HasDerivAt (Real.log ∘ Gamma) (ψ x) x := by
-    have h := Real.hasDerivAt_Gamma_of_pos hx
-    rw [TrGamma.psi,h.deriv]
-    exact h.log (Gamma_pos_of_pos hx).ne'
+  have hlog {x : ℝ} (hx : 0 < x) : HasDerivAt (Real.log ∘ Gamma) (ψ x) x :=
+    Special.hasDerivAt_logGamma hx
   have hder {x : ℝ} (hx : 0 < x) :
       HasDerivAt (fun x ↦ -UnivariateML.Beta.logBeta (x,b)) (ψ (x+b) - ψ x) x := by
     have H := ((hlog (add_pos hx hb)).comp x ((hasDerivAt_id' x).add_const b)).sub
@@ -119,11 +118,11 @@ theorem betaNorm {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     rw [mul_one] at H
     apply H.congr_of_eventuallyEq
     filter_upwards [lt_mem_nhds hx] with y hy
-    simp only [Pi.sub_apply,Function.comp_apply,BetaPrime.logBeta_eq hy hb]
+    simp only [Pi.sub_apply,Function.comp_apply,Special.logBeta_eq hy hb]
     ring
   refine ⟨hder ha,?_,(lt_mem_nhds ha).mono fun x hx ↦ (hder hx).differentiableAt⟩
-  have H := (((TrGamma.analyticAt_psi (add_pos ha hb)).differentiableAt.hasDerivAt).comp
-    a ((hasDerivAt_id' a).add_const b)).sub (TrGamma.analyticAt_psi ha).differentiableAt.hasDerivAt
+  have H := (((Special.analyticAt_psi (add_pos ha hb)).differentiableAt.hasDerivAt).comp
+    a ((hasDerivAt_id' a).add_const b)).sub (Special.analyticAt_psi ha).differentiableAt.hasDerivAt
   rw [mul_one] at H
   apply H.congr_of_eventuallyEq
   filter_upwards [lt_mem_nhds ha] with y hy using (hder hy).deriv
@@ -161,12 +160,6 @@ the second is the held lower beta shape. -/
 def pareto (g p y s q : ℝ) :=
   log g + -UnivariateML.Beta.logBeta (q,p) - g * p * log s +
     (g * p - 1) * log y - (p + q) * log (1 + exp (g * (log y - log s)))
-
-theorem pareto_eq {y s q g p : ℝ} (hp : 0 < p) (hq : 0 < q) :
-    pareto g p y s q = GB2LogLaw.logDensity (log s) g p q (log y) - log y := by
-  rw [pareto,GB2LogLaw.logDensity_eq,BetaPrime.logBeta_eq hq hp,BetaPrime.logBeta_eq hp hq,
-    add_comm q p]
-  ring
 
 /-- u, v, w vary the excess, scale and upper shape respectively.
 The reported threshold varies at rate -u. -/
@@ -262,8 +255,8 @@ theorem normal_bound {l b : ℝ} (hl : 0 < l) (hb : 0 < b) (B : ℝ) :
   have h : ContinuousOn (fun a ↦ normal a b) (Icc l B) := by
     intro a ha
     have hp := hl.trans_le ha.1
-    have h1 := (TrGamma.analyticAt_psi (add_pos hp hb)).deriv.continuousAt
-    have h2 := (TrGamma.analyticAt_psi hp).deriv.continuousAt
+    have h1 := (Special.analyticAt_psi (add_pos hp hb)).deriv.continuousAt
+    have h2 := (Special.analyticAt_psi hp).deriv.continuousAt
     exact ((h1.comp (f:=fun x ↦ x+b) (continuousAt_id.add_const b)).sub h2).continuousWithinAt
   obtain ⟨M,hM⟩ := isCompact_Icc.exists_bound_of_continuousOn h
   refine ⟨M,fun a ha w hw ↦ ?_⟩

@@ -17,7 +17,7 @@ namespace Asymptotics.NSBetaJoint
 local notation "W" => EuclideanSpace ℝ (Fin 4)
 local notation "op" => Matrix.toEuclideanCLM (𝕜:=ℝ)
 local notation "pr" => PiLp.proj (𝕜:=ℝ) 2 (fun _ : Fin 4 ↦ ℝ)
-local notation "ψ" => TrGamma.psi
+local notation "ψ" => Special.psi
 
 def domain : Set W := {z | z 0<z 1 ∧ 2<z 2 ∧ 2<z 3}
 
@@ -115,12 +115,6 @@ theorem UR_deriv (y : ℝ) (z : W) :
   field_simp [(U0_pos y z).ne']
   ring <;> simp
 
-private theorem logGamma_deriv {a : ℝ} (ha : 0<a) :
-    HasDerivAt (log ∘ Real.Gamma) (ψ a) a := by
-  have h := Real.hasDerivAt_Gamma_of_pos ha
-  rw [TrGamma.psi,h.deriv]
-  exact h.log (Gamma_pos_of_pos ha).ne'
-
 theorem upper_deriv {z : W} (hz : z∈domain) (y : ℝ) :
     HasFDerivAt (upper y) (innerSL ℝ (upperScore y z)) z := by
   have ha : 0<z 2 := by linarith [hz.2.1]
@@ -129,9 +123,9 @@ theorem upper_deriv {z : W} (hz : z∈domain) (y : ℝ) :
   have h₂ := (pr 2).hasFDerivAt (x:=z)
   have h₃ := (pr 3).hasFDerivAt (x:=z)
   have hW := ((pr 1).hasFDerivAt (x:=z)).sub ((pr 0).hasFDerivAt (x:=z))
-  have hG1 := (logGamma_deriv ha).comp_hasFDerivAt z h₂
-  have hG2 := (logGamma_deriv hb).comp_hasFDerivAt z h₃
-  have hGs := (logGamma_deriv (add_pos ha hb)).comp_hasFDerivAt z (h₂.add h₃)
+  have hG1 := (Special.hasDerivAt_logGamma ha).comp_hasFDerivAt z h₂
+  have hG2 := (Special.hasDerivAt_logGamma hb).comp_hasFDerivAt z h₃
+  have hGs := (Special.hasDerivAt_logGamma (add_pos ha hb)).comp_hasFDerivAt z (h₂.add h₃)
   have H := ((((hG1.add hG2).sub hGs).neg.sub (((h₂.add h₃).sub_const 1).mul (hW.log hw.ne'))).add
     ((h₂.sub_const 1).mul (logL_deriv y z))).add ((h₃.sub_const 1).mul (logU_deriv y z))
   have he : upper y =ᶠ[𝓝 z] (fun q : W ↦
@@ -139,7 +133,7 @@ theorem upper_deriv {z : W} (hz : z∈domain) (y : ℝ) :
     (q 2+q 3-1)*log (q 1-q 0)+(q 2-1)*log (L0 y q)+(q 3-1)*log (U0 y q)) := by
     filter_upwards [isOpen_domain.mem_nhds hz] with q hq
     unfold upper
-    rw [BetaPrime.logBeta_eq (by linarith [hq.2.1]) (by linarith [hq.2.2])]
+    rw [Special.logBeta_eq (by linarith [hq.2.1]) (by linarith [hq.2.2])]
   refine (H.congr_of_eventuallyEq he).congr_fderiv ?_
   ext v
   simp [upperScore,PiLp.inner_apply,Fin.sum_univ_four,sub_apply,smul_apply]
@@ -154,9 +148,9 @@ theorem upperScore_deriv {z : W} (hz : z∈domain) (y : ℝ) :
   have h₃ := (pr 3).hasFDerivAt (x:=z)
   have hW := ((pr 1).hasFDerivAt (x:=z)).sub ((pr 0).hasFDerivAt (x:=z))
   have hI := (hasDerivAt_inv hw.ne').comp_hasFDerivAt z hW
-  have g1 := ((TrGamma.analyticAt_psi ha).differentiableAt.hasDerivAt).comp_hasFDerivAt z h₂
-  have g2 := ((TrGamma.analyticAt_psi hb).differentiableAt.hasDerivAt).comp_hasFDerivAt z h₃
-  have gs := ((TrGamma.analyticAt_psi (add_pos ha hb)).differentiableAt.hasDerivAt).comp_hasFDerivAt z (h₂.add h₃)
+  have g1 := ((Special.analyticAt_psi ha).differentiableAt.hasDerivAt).comp_hasFDerivAt z h₂
+  have g2 := ((Special.analyticAt_psi hb).differentiableAt.hasDerivAt).comp_hasFDerivAt z h₃
+  have gs := ((Special.analyticAt_psi (add_pos ha hb)).differentiableAt.hasDerivAt).comp_hasFDerivAt z (h₂.add h₃)
   have hC := (h₂.add h₃).sub_const 1
   have hop (v : W) (i : Fin 4) : (upperHessian y z v) i=(upperHessianMatrix y z *ᵥ v.ofLp) i :=
     congrFun (Matrix.ofLp_toEuclideanCLM _ _) _
@@ -396,14 +390,14 @@ theorem coefficients_uniform {K : Set W} (hK : IsCompact K) (hKD : K⊆domain) :
   have hb : ContinuousOn (fun z : W ↦ z 3-1) K := ((hc 3).sub continuous_const).continuousOn
   have hd (i : Fin 4) (h : ∀ z∈K,0<z i) : ContinuousOn (fun z : W ↦ deriv ψ (z i)) K := by
     intro z hz
-    exact ((TrGamma.analyticAt_psi (h z hz)).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi (h z hz)).deriv.continuousAt.comp
       (f:=fun z : W ↦ z i) (hc i).continuousAt).continuousWithinAt
   have hda := hd 2 (fun z hz ↦ by linarith [(hKD hz).2.1])
   have hdb := hd 3 (fun z hz ↦ by linarith [(hKD hz).2.2])
   have hds : ContinuousOn (fun z : W ↦ deriv ψ (z 2+z 3)) K := by
     intro z hz
     have h : 0<z 2+z 3 := by linarith [(hKD hz).2.1,(hKD hz).2.2]
-    exact ((TrGamma.analyticAt_psi h).deriv.continuousAt.comp
+    exact ((Special.analyticAt_psi h).deriv.continuousAt.comp
       (f:=fun z : W ↦ z 2+z 3) ((hc 2).add (hc 3)).continuousAt).continuousWithinAt
   let f (z : W) := |(z 2+z 3-1)*(z 1-z 0)⁻¹^2| +|(z 1-z 0)⁻¹| + |z 2-1| + |z 3-1| +
     (|deriv ψ (z 2+z 3)| +|deriv ψ (z 2)| +|deriv ψ (z 3)|)

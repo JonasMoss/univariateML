@@ -33,7 +33,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 /-- The upper-shape information is a difference of trigammas. -/
 theorem shape_information (hp : p ∈ GB2.domain) :
-    GB2.information p 2 2 = deriv TrGamma.psi (p 2) - deriv TrGamma.psi (p 1 + p 2) := by
+    GB2.information p 2 2 = deriv Special.psi (p 2) - deriv Special.psi (p 1 + p 2) := by
   let := GB2.law_isProbabilityMeasure hp
   have h := ParetoClanJoint.nuisance_entry_mean hp 2 2
   simp [GB2.hessianMatrix] at h
@@ -41,7 +41,7 @@ theorem shape_information (hp : p ∈ GB2.domain) :
 
 /-- The variance for upper shape in either mixed-rate experiment. -/
 @[expose] noncomputable def shapeVariance (p : GB2.Parameter) :=
-  (deriv TrGamma.psi (p 2) - deriv TrGamma.psi (p 1 + p 2))⁻¹
+  (deriv Special.psi (p 2) - deriv Special.psi (p 1 + p 2))⁻¹
 
 theorem shape_variance (hp : p ∈ GB2.domain) :
     (freeInformation p (ParetoJointTransfer.Free.embedding .shape))⁻¹ 0 0 = shapeVariance p := by
@@ -54,13 +54,13 @@ theorem shape_variance (hp : p ∈ GB2.domain) :
 theorem paretoIV_variance (hp : p ∈ GB2.domain) (ho : p 1 = 1) :
     shapeVariance p = p 2 ^ 2 := by
   have hq : 0 < p 2 := hp.2.2.1
-  have he : (fun x : ℝ ↦ TrGamma.psi (x + 1)) =ᶠ[𝓝 (p 2)]
-      (fun x ↦ TrGamma.psi x + x⁻¹) := by
+  have he : (fun x : ℝ ↦ Special.psi (x + 1)) =ᶠ[𝓝 (p 2)]
+      (fun x ↦ Special.psi x + x⁻¹) := by
     filter_upwards [lt_mem_nhds hq] with x hx
     exact GammaFace.psi_add_one hx
-  have hl := (TrGamma.analyticAt_psi (add_pos hq zero_lt_one)).differentiableAt.hasDerivAt.comp
+  have hl := (Special.analyticAt_psi (add_pos hq zero_lt_one)).differentiableAt.hasDerivAt.comp
     (p 2) ((hasDerivAt_id' (p 2)).add_const 1)
-  have hr := ((TrGamma.analyticAt_psi hq).differentiableAt.hasDerivAt.add
+  have hr := ((Special.analyticAt_psi hq).differentiableAt.hasDerivAt.add
     (hasDerivAt_inv hq.ne')).congr_of_eventuallyEq he
   have h := hl.unique hr
   rw [mul_one] at h

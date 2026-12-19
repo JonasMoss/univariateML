@@ -112,7 +112,7 @@ theorem logDensity_continuous_comp {T : Type*} [TopologicalSpace T]
       (hG.comp_continuous (hb.add hc) (fun x ↦ add_pos (hpos x).2.1 (hpos x).2.2))
     convert H using 1
     funext x
-    exact BetaPrime.logBeta_eq (hpos x).2.1 (hpos x).2.2
+    exact Special.logBeta_eq (hpos x).2.1 (hpos x).2.2
   have hbase : Continuous (fun x ↦ Kumar.base (q x 0) (z x)) := by
     unfold Kumar.base
     exact (continuous_const.sub (continuous_exp.comp (ha.mul (continuous_exp.comp hz)).neg))

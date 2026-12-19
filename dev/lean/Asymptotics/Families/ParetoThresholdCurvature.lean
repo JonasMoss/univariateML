@@ -145,7 +145,7 @@ private theorem pareto_log_jet {p : GB2.Parameter} (hp : p ∈ GB2.domain)
       =ᶠ[𝓝 v] (fun z ↦ pareto (p 0) (p 1) (x + z) (p 3) (p 2)) := by
     filter_upwards [lt_mem_nhds (show -x < v by linarith)] with z hz
     have hx : -z < x := by linarith
-    rw [ParetoClanMoving.density,ite_eq_left hx,log_exp,sub_neg_eq_add,pareto_eq hp.2.1 hp.2.2.1]
+    rw [ParetoClanMoving.density,ite_eq_left hx,log_exp,sub_neg_eq_add,GB2LogLaw.pareto_eq hp.2.1 hp.2.2.1]
   refine ⟨d,hj.first.congr_of_eventuallyEq he,hj.second.congr_of_eventuallyEq he.deriv,?_⟩
   filter_upwards [hj.near,eventually_eventually_nhds.mpr he] with z hz hze
   exact hz.congr_of_eventuallyEq hze

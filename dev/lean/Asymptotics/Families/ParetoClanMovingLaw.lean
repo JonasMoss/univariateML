@@ -232,7 +232,7 @@ theorem continuousOn_logBeta :
       (hG (h 2) (fun w hw ↦ hw.1.2.2.1))).sub
       (hG ((h 1).add (h 2)) (fun w hw ↦ add_pos hw.1.2.1 hw.1.2.2.1))
   · intro w hw
-    exact (BetaPrime.logBeta_eq hw.1.2.1 hw.1.2.2.1)
+    exact (Special.logBeta_eq hw.1.2.1 hw.1.2.2.1)
 
 theorem continuousOn_parameter (x : ℝ) : ContinuousOn (D x) domain := by
   have h (i : Fin 4) : Continuous (fun w : Param ↦ w.2 i) :=

@@ -9,7 +9,7 @@ open Set Filter Topology Real RealInnerProductSpace
 open scoped InnerProductSpace
 namespace Asymptotics.ParetoClanUnitNegativeScore
 local notation "V" => GB2.Parameter
-local notation "ψ" => TrGamma.psi
+local notation "ψ" => Special.psi
 
 def BoundedLeft (K : Set V) (f : ℝ→V→ℝ) : Prop :=
   ∃ C≥0,∀ y≤(0:ℝ),∀ q∈K,|f y q|≤C
@@ -64,11 +64,11 @@ theorem left_score_remainder {K : Set V} (hK : IsCompact K) (hKD : K⊆GB2.domai
     apply BoundedLeft.coeff hK
     intro q hqK
     have hp : 0<q i := by fin_cases i <;> first | exact (hKD hqK).1 | exact (hKD hqK).2.1 | exact (hKD hqK).2.2.1 | exact (hKD hqK).2.2.2
-    exact ((TrGamma.analyticAt_psi hp).continuousAt.comp (f:=fun q : V ↦ q i) (hq i).continuousAt).continuousWithinAt
+    exact ((Special.analyticAt_psi hp).continuousAt.comp (f:=fun q : V ↦ q i) (hq i).continuousAt).continuousWithinAt
   have bψs : BoundedLeft K (fun _ q ↦ ψ (q 1+q 2)) := by
     apply BoundedLeft.coeff hK
     intro q hqK
-    exact ((TrGamma.analyticAt_psi (add_pos (hKD hqK).2.1 (hKD hqK).2.2.1)).continuousAt.comp
+    exact ((Special.analyticAt_psi (add_pos (hKD hqK).2.1 (hKD hqK).2.2.1)).continuousAt.comp
       (f:=fun q : V ↦ q 1+q 2) ((hq 1).add (hq 2)).continuousAt).continuousWithinAt
   let z (y : ℝ) (q : V) := y-log (q 3)
   let x (y : ℝ) (q : V) := q 0*z y q
