@@ -309,6 +309,24 @@ theorem near_restrict {ℓ : X → E → ℝ} {D A : Set E} {p : E}
   simp only [mem_union,mem_ofPred_eq,not_or,not_le,not_not] at h
   exact hw ⟨hball (Metric.mem_ball.mpr h.1),fun q hq ↦ h.2.2 q (hsub hq)⟩
 
+/-- The exact-maximizer version of `near_restrict`. -/
+theorem _root_.Asymptotics.MaximizesInProbability.restrict {Θ : Type*} [NormedAddCommGroup Θ]
+    [NormedSpace ℝ Θ] [MeasurableSpace Θ] {ℓ : X → Θ → ℝ} {D A : Set Θ} {p : Θ}
+    {sample : IIDSample P ν} {m : EstimatorSequence Ω Θ}
+    (hfit : MaximizesInProbability sample ℓ D m) (hA : IsOpen A) (hp : p ∈ A) (hsub : A ⊆ D)
+    (hcons : Consistent P m.estimate p) : MaximizesInProbability sample ℓ A m := by
+  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (hA.mem_nhds hp)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (by simpa only [add_zero] using ((tendstoInMeasure_iff_dist.mp hcons) r hr).add hfit)
+    (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ ?_)
+  refine (measure_mono (t := {w | r ≤ dist (m.estimate n w) p} ∪ {w | ¬ (m.estimate n w ∈ D ∧
+    IsMaxOn (sampleLogLikelihood sample ℓ n w) D (m.estimate n w))}) ?_).trans
+      (measure_union_le _ _)
+  intro w hw
+  by_contra h
+  simp only [mem_union,mem_ofPred_eq,not_or,not_le,not_not] at h
+  exact hw ⟨hball (Metric.mem_ball.mpr h.1), h.2.2.on_subset hsub⟩
+
 end Asymptotics.NearLocal
 
 -- Former namespace of `NearMaximizes`, still used by `Confine.Slice`.

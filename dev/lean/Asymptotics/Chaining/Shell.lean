@@ -224,7 +224,7 @@ theorem PeelingLocalLikelihood.mle_limit {Ω' : Type*} [MeasurableSpace Ω']
       J.symm (normalizedScore sample score n w)) atTop (fun _ ↦ 0) ∧
     Consistent P m.estimate p.truth ∧
     TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q :=
-  H.near_mle_limit sample hTail m hcons (LocalLaw.nearMaximizes_of_maximizes hmax) hCLT
+  H.near_mle_limit sample hTail m hcons hmax.near hCLT
 
 /-- Gaussian efficiency in the library's common vocabulary. The score
 moments supply the inverse-information CLT, and the global consistency

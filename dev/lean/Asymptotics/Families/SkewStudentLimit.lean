@@ -4,6 +4,7 @@ public import Asymptotics.Families.SkewStudentMoments
 public import Asymptotics.Local.Near
 import all Asymptotics.Local.Near
 public import Asymptotics.Held.CoordinateGeneral
+import Asymptotics.Families.C1Held
 
 set_option linter.style.header false
 
@@ -106,45 +107,13 @@ theorem slice_limit {p : V} {D O : Set V} (ho : IsOpen O) (hp : p∈O) (hpD : p�
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) := by
   let t := Held.freeTruth e p
   let f := slice e p
-  let K := D ∩ Metric.ball p 1
-  have hcons : Consistent P m.estimate t := by
-    have ht : f t ∈ D := by change slice e p (Held.freeTruth e p) ∈ D; rw [slice_truth]; exact hpD
-    apply Held.consistent_of_excludes (L := fun x q ↦ logDensity x q)
-      (domain := D) (K := K) (f := f) (truth := t) sample (slice_isometry e p) ht ?_ ?_ m hmax
-    · change ∃ δ > (0:ℝ), Excludes P (meanGap sample (fun x q ↦ logDensity x q) (slice e p (Held.freeTruth e p))) (D \ K) δ
-      rw [slice_truth]
-      obtain ⟨δ,hδ,h⟩ := hE 1 one_pos
-      refine ⟨δ,hδ,h.mono ?_ le_rfl⟩
-      intro q hq
-      exact ⟨hq.1,fun h' ↦ hq.2 ⟨hq.1,h'⟩⟩
-    · intro ε hε
-      change ∃ δ > (0:ℝ), Excludes P (meanGap sample (fun x q ↦ logDensity x q) (slice e p (Held.freeTruth e p))) (K ∩ {θ | ε ≤ dist θ (slice e p (Held.freeTruth e p))}) δ
-      rw [slice_truth]
-      obtain ⟨δ,hδ,h⟩ := hE ε hε
-      exact ⟨δ,hδ,h.mono (fun q hq ↦ ⟨hq.1.1,fun hh ↦ not_lt_of_ge hq.2 (Metric.mem_ball.mp hh)⟩) le_rfl⟩
+  have hcons : Consistent P m.estimate t :=
+    Held.near_consistent_of_excludes (L := logDensity) (f := slice e p) (truth := Held.freeTruth e p)
+      sample (slice_isometry e p) (by rw [slice_truth]; exact hpD) (by rw [slice_truth]; exact hE)
+      m hmax.near
   have htO : t ∈ f ⁻¹' O := by change slice e p (Held.freeTruth e p) ∈ O; rw [slice_truth]; exact hp
-  have hopen : IsOpen (f ⁻¹' O) := ho.preimage (slice_isometry e p).continuous
-  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (hopen.mem_nhds htO)
-  have hbad := (tendstoInMeasure_iff_dist.mp hcons) r hr
-  have hmax' : MaximizesInProbability sample (fun x z ↦ logDensity x (f z))
-      (f ⁻¹' O) m := by
-    have htend : Tendsto (fun n ↦ P {w | r ≤ dist (m.estimate n w) t} +
-      P {w | ¬ (m.estimate n w ∈ f ⁻¹' D ∧ IsMaxOn
-        (sampleLogLikelihood sample (fun x z ↦ logDensity x (f z)) n w)
-        (f ⁻¹' D) (m.estimate n w))}) atTop (𝓝 0) := by
-      simpa using hbad.add hmax
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    refine (measure_mono (t := {w | r ≤ dist (m.estimate n w) t} ∪
-      {w | ¬ (m.estimate n w ∈ f ⁻¹' D ∧ IsMaxOn
-        (sampleLogLikelihood sample (fun x z ↦ logDensity x (f z)) n w)
-        (f ⁻¹' D) (m.estimate n w))}) ?_).trans (measure_union_le _ _)
-    intro w hw
-    by_contra hh
-    simp only [mem_union,mem_ofPred_eq,not_or,not_le,not_not] at hh
-    exact hw ⟨hball (Metric.mem_ball.mpr hh.1), hh.2.2.on_subset hOD⟩
+  have hmax' := hmax.restrict (ho.preimage (slice_isometry e p).continuous) htO
+    hOD hcons
   have hfin := Held.mle_limit_of_consistent hl hmean hmoment
     (Held.includeCoordinates e) (Held.includeCoordinates_isometry e) t m hcons hmax'
   rw [Held.includeCoordinates_information] at hfin
