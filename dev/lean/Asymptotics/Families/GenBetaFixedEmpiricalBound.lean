@@ -63,7 +63,7 @@ theorem excludes_envelope (s : IIDSample P ν) {f A : ℝ → ℝ}
         IntegrableOn (fun x ↦ exp ((g x - f x) / 2)) (Ioi 0) ν →
         (∫ x in Ioi 0, exp ((g x - f x) / 2) ∂ν) ≤ 1 - η →
         (∑ i : Fin n, g (s.obs i ω)) ≤ (∑ i : Fin n, f (s.obs i ω)) - n * δ := by
-  obtain ⟨B,_,W,hiW,hW,hWb⟩ := small_tail (measurable_const.sub hAm)
+  obtain ⟨B,_,W,hiW,hW,hWb⟩ := LogConcaveFit.small_tail (measurable_const.sub hAm)
     ((integrable_const (2 : ℝ)).sub hAi) (show 0 < η / 2 by positivity)
   let R (x : ℝ) := max 0 (A x - B)
   have hmR : Measurable R := measurable_const.max (hAm.sub_const B)

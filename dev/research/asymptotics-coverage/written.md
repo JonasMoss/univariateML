@@ -2,8 +2,8 @@
 
 19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 838 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other four all concern generalized beta and have written evidence.
+Of 842 global law rows, 839 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The other three all concern generalized beta and have written evidence.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -57,9 +57,8 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 1 | For generalized beta below its held endpoint, control the residual profile and recover the physical parameters. |
-| `gamma` | 2 | Generalized beta at the log-gamma limit. Use the squared power coordinate for upper shape different from one. With upper shape held at one only the product is identified. |
-| `ridge` | 1 | Generalized beta at upper shape one with all shapes free. Control the expanding scan in log power and both ends of the scan. |
+| `log-edge` | 1 | For generalized beta below its held endpoint, localize globally and transfer the joint law and exact width decision. |
+| `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Control the expanding scan in log power and both ends of the scan. |
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.
@@ -67,6 +66,127 @@ The [smoothing theorem](../evaluations/2026-12-13-smoothing.md)
 and the [two-piece half proof](../evaluations/2026-12-13-twopiece-half.md)
 share the problem of exact support selection. Smoothing also requires
 control of an infinite tail of marks.
+
+## Generalized beta at gamma truth
+
+Hold the endpoint $b$ fixed and observe iid $Y=\log(b/X)$ with gamma
+shape $q_0>0$ and rate $r_0>0$. Write $a$ for power and $p$ for
+lower shape. For $q_0\ne1$ the same Lean proof covers upper shape $q$
+held at truth or estimated. The [global theorem](../../lean/Asymptotics/Families/GenBetaGammaGlobal.lean)
+constructs measurable choices maximizing with probability tending to one.
+It excludes distant finite and gamma fits and all feasible shifted
+exponentials. The joint law applies to any measurable maximizing choices
+with that probability, for both the full and gamma-restricted fit.
+
+The coordinates are $r=pa+(q-1)a/2$, $q$ and $u=a^2$. Center
+$(-Y,\log Y,(q_0-1)Y^2/24)$ to obtain the
+[score](../../lean/Asymptotics/Families/GenBetaGammaScore.lean), let $J$ be its
+covariance and take $Z\sim N(0,J)$. The root-$n$ limit maximizes
+$Z^T h-h^T J h/2$ over $h_u\ge0$, with $h_q=0$ if held. Let $B$
+be the restricted maximizer at $h_u=0$. The
+[efficient direction](../../lean/Asymptotics/Families/GenBetaGammaAxis.lean)
+$w$ has $w_u=1$, respects the hold and is $J$-orthogonal to the
+restricted subspace. Write $d=w^TJw>0$ and $U=(Z^Tw)_+/d$.
+Then the full limit is $B+Uw$. In the original coordinates,
+
+$$
+ n^{1/4}(\widehat a,\widehat{pa}-r_0)
+ \Rightarrow (\sqrt U,-(q_0-1)\sqrt U/2).
+$$
+
+At zero power the product denotes the fitted gamma rate.
+[Twice the gain](../../lean/Asymptotics/Families/GenBetaGammaGain.lean)
+over the gamma fit tends to $dU^2$, a half point mass at zero and
+half $\chi^2_1$. A [separate decision proof](../../lean/Asymptotics/Families/GenBetaGammaSelected.lean)
+shows that the exact gamma flag agrees with the nonpositive efficient
+sample score with probability tending to one. It converges jointly
+with the estimates and gains to $1_{\{Z^Tw\le0\}}$. Thus each branch
+has limiting probability $1/2$. On the finite branch the
+[conditional law](../../lean/Asymptotics/Families/GenBetaGammaConditional.lean)
+of $\widehat p/n^{1/4}$ tends to that of $r_0/\sqrt U$ given $U>0$.
+The [profile score identity](../../lean/Asymptotics/Families/GenBetaGammaScoreFormula.lean)
+gives the coefficient-of-variation comparison at rate $q/\bar Y$.
+The full argument using fitted nuisance parameters and the uniqueness
+claims are in the [written proof](../evaluations/2026-12-13-genbeta-gamma.md).
+
+At $q_0=1$ the squared-power score vanishes. With $q$ held,
+[only the product](../../lean/Asymptotics/Families/GenBetaUnitShapeLimit.lean)
+is identified and its root-$n$ error tends to $N(0,r_0^2)$.
+This completes the held row. With $q$ free, this truth is exactly the
+[exponential ridge](../evaluations/2026-12-13-genbeta-ridge.md) in the
+separate `shape2=1` row. One proof would finish both rows.
+
+### Smaller endpoint
+
+For the [shifted power law](../evaluations/2026-12-13-genbeta-power.md)
+write $Y_i=c+X_i$, $c>0$, with exponential excesses of rate $r_0$.
+For $0<p\le1$ and $e^{-ac}\le1/2$, the
+[profile bounds](../../lean/Asymptotics/Families/GenBetaSoftProfile.lean)
+compare the exact likelihood with the profiled left-gamma likelihood.
+The explicit trial $q_*=np/\sum_i e^{-aY_i}$ loses at most
+$3ne^{-ac}$ relative to the proxy, and no positive $q$ beats the proxy
+by more than $2ne^{-ac}$. The error is
+[uniformly](../../lean/Asymptotics/Families/GenBetaSoftWindow.lean)
+$o(\tau)$ on bounded positive windows of $pa$ and $\tau=nr_0/a$.
+
+For sufficiently large $a$ and $r_0/2\le pa\le1.01r_0$, the
+[width bound](../../lean/Asymptotics/Families/GenBetaSoftWidths.lean)
+puts the probability of any finite trial matching or beating the sharp
+fit at the same rate with $\tau\notin(1,r_0M]$ at most $8400/(r_0M)$.
+[Shape recovery](../../lean/Asymptotics/Families/GenBetaSoftRecovery.lean)
+gives $q/q_*\to1$ for trials doing at least as well as $q_*$ as power
+diverges with $p\le1$ and product bounded below. The remaining work
+is to localize the global fit, transfer the joint rate and maximizing
+width law, and prove exact selection between zero and positive width.
+
+### Generalized beta verification
+
+All 40 targeted modules passed together. The axiom check of 172 public
+theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 1-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GenBetaFixedEmpiricalBound \
+  Asymptotics.Families.NormalizedFaceMean \
+  Asymptotics.Families.CenteredLogNormalizer \
+  Asymptotics.Families.GenBetaGammaAffinity \
+  Asymptotics.Families.GenBetaGammaAxis \
+  Asymptotics.Families.GenBetaGammaChange \
+  Asymptotics.Families.GenBetaGammaChord \
+  Asymptotics.Families.GenBetaGammaChordEnvelope \
+  Asymptotics.Families.GenBetaGammaChordRaw \
+  Asymptotics.Families.GenBetaGammaConditional \
+  Asymptotics.Families.GenBetaGammaDensity \
+  Asymptotics.Families.GenBetaGammaEmpirical \
+  Asymptotics.Families.GenBetaGammaEnvelope \
+  Asymptotics.Families.GenBetaGammaExclude \
+  Asymptotics.Families.GenBetaGammaExist \
+  Asymptotics.Families.GenBetaGammaExpansion \
+  Asymptotics.Families.GenBetaGammaFaceApprox \
+  Asymptotics.Families.GenBetaGammaGain \
+  Asymptotics.Families.GenBetaGammaGap \
+  Asymptotics.Families.GenBetaGammaGaussian \
+  Asymptotics.Families.GenBetaGammaGlobal \
+  Asymptotics.Families.GenBetaGammaJoint \
+  Asymptotics.Families.GenBetaGammaLogChord \
+  Asymptotics.Families.GenBetaGammaMean \
+  Asymptotics.Families.GenBetaGammaRecover \
+  Asymptotics.Families.GenBetaGammaReport \
+  Asymptotics.Families.GenBetaGammaResidual \
+  Asymptotics.Families.GenBetaGammaScore \
+  Asymptotics.Families.GenBetaGammaScoreFormula \
+  Asymptotics.Families.GenBetaGammaSelected \
+  Asymptotics.Families.GenBetaGammaShift \
+  Asymptotics.Families.GenBetaGammaSteps \
+  Asymptotics.Families.GenBetaGammaTilt \
+  Asymptotics.Families.GenBetaGammaWindow \
+  Asymptotics.Families.GenBetaSinh \
+  Asymptotics.Families.GenBetaSinhChord \
+  Asymptotics.Families.GenBetaSoftProfile \
+  Asymptotics.Families.GenBetaSoftRecovery \
+  Asymptotics.Families.GenBetaSoftWidths \
+  Asymptotics.Families.GenBetaSoftWindow
+```
 
 ## Skew-t at skew-normal truth
 

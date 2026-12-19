@@ -15,8 +15,12 @@ tending to one. For $q$ held at one every positive power can attain
 the same maximum, as detailed below. Estimating $q$ at truth one
 is a different problem and is outside this result.
 
-The new estimator arguments are written proofs. Earlier Lean results
-give the [kernel identity](../../lean/Asymptotics/Families/GenBetaGammaFaceChart.lean)
+The [joint Lean law](../asymptotics-coverage/written.md#generalized-beta-at-gamma-truth)
+covers both masks for $q_0\ne1$ on iid log distances. It includes global
+maximization with probability tending to one, the exact decision via the
+efficient score, twice the gain over gamma and the conditional lower shape.
+The fitted sample comparison and uniqueness arguments below remain written.
+Earlier Lean results give the [kernel identity](../../lean/Asymptotics/Families/GenBetaGammaFaceChart.lean)
 and the [held-unit product limit](../../lean/Asymptotics/Families/GenBetaUnitShapeLimit.lean).
 
 ## Decision and joint law for $q_0\ne1$

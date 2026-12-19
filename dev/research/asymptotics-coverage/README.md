@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **838** now point directly
-to Lean-labelled evidence and **4** have written evidence. The
-[remaining proof routes](written.md) group those four generalized beta rows by shared mathematics. See the
+Among the 842 law rows, **839** now point directly
+to Lean-labelled evidence and **3** have written evidence. The
+[remaining proof routes](written.md) group those three generalized beta rows into two problems. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -408,9 +408,14 @@ second shape one, the [joint estimator law](../evaluations/2026-12-13-genbeta-ri
 gives a uniform limit for log fitted power divided by log sample size
 and a Gumbel limit for the centered log gain. The
 [gamma face](../evaluations/2026-12-13-genbeta-gamma.md) away from one
-wins with probability tending to one half. At a
+wins with probability tending to one half. The
+[joint Lean law](written.md#generalized-beta-at-gamma-truth)
+covers both choices of hold away from one. The product limit at held
+shape one completes the held row. The remaining free-shape case at one
+coincides with the ridge. At a
 [power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
 Poisson spacings decide between a smaller endpoint and a finite fit.
+The [profile and width bounds](written.md#smaller-endpoint) are formalized.
 The [global proof](../evaluations/2026-12-13-genbeta-global.md)
 covers three regular interiors. The [Lean transfers](pointwise-tools.md#regular-coordinate-fits)
 give the global laws, including second shape one with the first shape held. The
