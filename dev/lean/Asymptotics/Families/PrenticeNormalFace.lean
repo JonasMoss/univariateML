@@ -6,6 +6,7 @@ public import Asymptotics.Families.GammaFaceGrowth
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Local
 public import Asymptotics.Inference.Wilks
+import Asymptotics.Families.FaceHessianCommon
 
 set_option linter.style.header false
 
@@ -169,15 +170,8 @@ theorem score_clt [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
     (sample : IIDSample P (law p)) :
     TendstoInDistribution (normalizedScore sample (fun y ↦ score y p)) atTop
       (op (information p) : Parameter → Parameter) (fun _ ↦ P)
-      (multivariateGaussian 0 (information p)⁻¹) := by
-  let J := information p
-  have hmid (x : Parameter) : op J (op J⁻¹ x) = x := by
-    rw [← mul_apply_eq_comp,← map_mul,
-      Matrix.mul_nonsing_inv J ((Matrix.isUnit_iff_isUnit_det _).mp (information_posDef hp).isUnit),
-      map_one]
-    rfl
-  have hc := ((scoreMoments hp).inverse_information_clt sample).continuous_comp (op J).continuous
-  exact hc.congr (fun n ↦ ae_of_all P fun ω ↦ hmid _) (ae_of_all _ fun _ ↦ rfl)
+      (multivariateGaussian 0 (information p)⁻¹) :=
+  FaceHessianCommon.score_clt (g := score) (scoreMoments hp) sample
 
 
 theorem consistent_restricted [IsProbabilityMeasure P] {p : Parameter} (hp : p ∈ domain)
