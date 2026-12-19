@@ -24,7 +24,7 @@ open scoped ENNReal NNReal BigOperators
 namespace Asymptotics.Endpoint
 
 /-- The iid sequence on an infinite product of a fixed real law. -/
-private noncomputable def productSample (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+noncomputable def productSample (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     IIDSample (Measure.infinitePi (fun _ : ℕ ↦ ν)) ν where
   obs i ω := ω i
   independent := by

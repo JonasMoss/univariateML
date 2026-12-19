@@ -28,16 +28,6 @@ open Twopiece4ExponentialRace HalfFacePathLaw HalfPoissonFiniteLaw
 
 variable {T : Type*} [MetricSpace T] [CompactSpace T] {g : ℝ → C(T, ℝ)} {c R : ℝ}
 
-private noncomputable def expSample (c : ℝ) [IsProbabilityMeasure (expMeasure c)] :
-    IIDSample (Measure.infinitePi (fun _ : ℕ ↦ expMeasure c)) (expMeasure c) where
-  obs i ω := ω i
-  independent := by
-    rw [iIndepFun_iff_map_fun_eq_infinitePi_map (by fun_prop)]
-    change (Measure.infinitePi (fun _ : ℕ ↦ expMeasure c)).map id = _
-    rw [Measure.map_id]
-    simp_rw [Measure.infinitePi_map_eval]
-  law i := (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ expMeasure c) i).hasLaw
-
 private theorem exp_prefix (c : ℝ) [IsProbabilityMeasure (expMeasure c)] (n : ℕ) :
     (Measure.infinitePi (fun _ : ℕ ↦ expMeasure c)).map
       (fun w ↦ fun i : Fin n ↦ w i.val) = product n c := by
@@ -55,7 +45,7 @@ theorem raceMarks_measurable (c : ℝ) (hg : Measurable g) (n : ℕ) :
 private theorem raceMarks_map [IsProbabilityMeasure (expMeasure c)] (hc : 0 < c)
     (hg : Measurable g) (n : ℕ) :
     spacingLaw.map (raceMarks c g n) =
-      (Measure.infinitePi (fun _ : ℕ ↦ expMeasure c)).map (markPath (expSample c) g n) := by
+      (Measure.infinitePi (fun _ : ℕ ↦ expMeasure c)).map (markPath (Endpoint.productSample (expMeasure c)) g n) := by
   let _ := isProbabilityMeasure_expMeasure (r := 1) one_pos
   let f := fun x : Fin n → ℝ ↦ ∑ i, g (n * x i)
   have hf : Measurable f := Finset.measurable_fun_sum _ fun i _ ↦
@@ -87,7 +77,7 @@ private theorem raceMarks_weak (hc : 0 < c) (hR : 0 < R) (hg : Continuous g)
   have hb (x : ℝ) (hx : 0 < x) : p x ≤ c :=
     mul_le_of_le_one_right hc.le (exp_le_one_iff.mpr (neg_nonpos.mpr (mul_pos hc hx).le))
   obtain ⟨Q, hQ, hchar⟩ := marked_path_limit (p := p) (by unfold p; fun_prop)
-    (fun _ ↦ by unfold p; positivity) hc (by simp [p]) hb hR he (expSample c) g
+    (fun _ ↦ by unfold p; positivity) hc (by simp [p]) hb hR he (Endpoint.productSample (expMeasure c)) g
     hg.measurable hg.continuousOn hz
   have heq : (Q : Measure C(T, ℝ)) = compound c R g := ext_projection _ _ fun I a ↦
     (hchar I a).trans (compound_char hc hR hg.measurable I a).symm
