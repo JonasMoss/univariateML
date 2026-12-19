@@ -176,7 +176,6 @@ public import Asymptotics.Endpoint.Complementarity
 public import Asymptotics.Endpoint.PowerBeta
 public import Asymptotics.Endpoint.PowerBetaGaussian
 public import Asymptotics.Endpoint.GPDJoint
-public import Asymptotics.Endpoint.RareWindowMixed
 public import Asymptotics.Endpoint.OrderedArrivals
 public import Asymptotics.Endpoint.ArrivalSums
 public import Asymptotics.Endpoint.Triang
@@ -2619,6 +2618,7 @@ public import Asymptotics.Edge.Arrivals
 public import Asymptotics.Edge.Poisson
 public import Asymptotics.Edge.PoissonWindow
 public import Asymptotics.Edge.GaussianRates
+public import Asymptotics.Edge.RareWindow
 public import Asymptotics.Edge.General
 public import Asymptotics.Edge.OneSidedCurvature
 public import Asymptotics.Edge.AffineCurvature

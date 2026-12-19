@@ -10,17 +10,7 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSp
 open scoped ENNReal InnerProductSpace
 namespace Asymptotics.PowerLayerMixedTransform
 
-noncomputable def scoreChar (u : ℝ) (S : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℂ :=
-  Complex.exp ((↑((sqrt (n:ℝ))⁻¹*⟪S x,u⟫_ℝ):ℂ)*Complex.I)
-
-theorem scoreChar_measurable (u : ℝ) {S : ℝ → ℝ} (hS : Measurable S) (n : ℕ) :
-    Measurable (scoreChar u S n) := by unfold scoreChar; fun_prop
-
-theorem scoreChar_norm (u : ℝ) (S : ℝ → ℝ) (n : ℕ) (x : ℝ) :
-    ‖scoreChar u S n x‖=1 := by simp [scoreChar,Complex.norm_exp]
-
-theorem sqrt_inv_tendsto : Tendsto (fun n : ℕ ↦ (sqrt (n:ℝ))⁻¹) atTop (𝓝 0) :=
-  (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).inv_tendsto_atTop
+open Threshold (scoreChar)
 
 /-- A rare-window tilt and a regular continuous-at-contact score
 decorrelate at the scale needed for the product of n transforms. -/
@@ -35,14 +25,14 @@ theorem cross_vanish {a : ℝ} (ha : 0<a) (h : ℝ → ℝ) (hh : Measurable h)
     have ht := tendsto_integral_of_dominated_convergence (μ:=volume)
       (fun z ↦ 2*‖(Ici (0:ℝ)).indicator h z‖) (F:=F)
       (fun n ↦ by unfold F; exact (((hh.indicator measurableSet_Ici).mul
-        ((((scoreChar_measurable u hS n).comp (by fun_prop)).sub_const 1).norm)).mul
+        ((((Threshold.scoreChar_measurable u hS n).comp (by fun_prop)).sub_const 1).norm)).mul
         (by fun_prop)).aestronglyMeasurable)
       (hhI.norm.const_mul 2)
       (fun n ↦ ae_of_all _ fun z ↦ by
         by_cases hz : 0≤z
         · unfold F
           have hf : ‖scoreChar u S n (z/(n:ℝ))-1‖≤2 := by
-            exact (norm_sub_le _ _).trans (by rw [scoreChar_norm,norm_one]; norm_num)
+            exact (norm_sub_le _ _).trans (by rw [Threshold.scoreChar_norm,norm_one]; norm_num)
           have he : exp (-a*z/(n:ℝ))≤1 := exp_le_one_iff.mpr
             (div_nonpos_of_nonpos_of_nonneg (by nlinarith) (Nat.cast_nonneg _))
           rw [norm_mul,norm_mul,Real.norm_eq_abs (exp _),abs_of_pos (exp_pos _),
@@ -57,7 +47,7 @@ theorem cross_vanish {a : ℝ} (ha : 0<a) (h : ℝ → ℝ) (hh : Measurable h)
           tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
         have hs := hSc.tendsto.comp hz
         have harg : Tendsto (fun n : ℕ ↦ (sqrt (n:ℝ))⁻¹*⟪S (z/(n:ℝ)),u⟫_ℝ) atTop (𝓝 0) := by
-          have H := sqrt_inv_tendsto.mul (hs.inner (tendsto_const_nhds (x:=u)))
+          have H := Threshold.sqrt_inv_tendsto.mul (hs.inner (tendsto_const_nhds (x:=u)))
           simpa [Function.comp_def] using H
         have hc : Tendsto (fun n : ℕ ↦ scoreChar u S n (z/(n:ℝ))) atTop (𝓝 1) := by
           have H := Complex.continuous_exp.continuousAt.tendsto.comp
@@ -90,14 +80,6 @@ theorem cross_vanish {a : ℝ} (ha : 0<a) (h : ℝ → ℝ) (hh : Measurable h)
 
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
-theorem scoreChar_prod {ν : Measure ℝ} (s : IIDSample P ν) (u : ℝ) (S : ℝ→ℝ)
-    (n : ℕ) (ω : Ω) :
-    (∏ i : Fin n,scoreChar u S n (s.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore s S n ω,u⟫_ℝ:ℂ)*Complex.I) := by
-  rw [normalizedScore_eq_fin,finNormalizedScore,real_inner_smul_left,sum_inner]
-  simp only [scoreChar,← Complex.exp_sum,Finset.mul_sum,Complex.ofReal_sum,
-    Complex.ofReal_mul,Finset.sum_mul]
 
 theorem bounded_integrable {ν : Measure ℝ} [IsProbabilityMeasure ν] {f : ℝ→ℂ}
     (hf : Measurable f) (hb : ∀ x,‖f x‖≤1) : Integrable f ν :=
@@ -142,12 +124,12 @@ theorem mixed_laplace_fourier {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure 
   let Z (n : ℕ) := ∫ x,f n x*c n x ∂ν
   let h (z : ℝ) := 1-exp (-g z)
   have hf (n : ℕ) : Measurable (f n) := by unfold f; fun_prop
-  have hc (n : ℕ) : Measurable (c n) := scoreChar_measurable u hS n
+  have hc (n : ℕ) : Measurable (c n) := Threshold.scoreChar_measurable u hS n
   have hfB (n : ℕ) (x : ℝ) : ‖f n x‖≤1 := by
     unfold f
     rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos (exp_pos _)]
     exact exp_le_one_iff.mpr (neg_nonpos.mpr (hg0 _))
-  have hcB (n : ℕ) (x : ℝ) : ‖c n x‖≤1 := (scoreChar_norm _ _ _ _).le
+  have hcB (n : ℕ) (x : ℝ) : ‖c n x‖≤1 := (Threshold.scoreChar_norm _ _ _ _).le
   have hfcB (n : ℕ) (x : ℝ) : ‖f n x*c n x‖≤1 := by
     rw [norm_mul]
     exact (mul_le_of_le_one_right (norm_nonneg _) (hcB n x)).trans (hfB n x)
@@ -167,16 +149,7 @@ theorem mixed_laplace_fourier {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure 
       · simp [indicator_of_notMem (show z∉Ici (0:ℝ) from hz)])
   have hscaled := PowerLayerExperiment.scaled_integral_limit ha h hh hhI
   have hCross := cross_vanish ha h hh hh0 hhI S hS hSc u
-  have hC : Tendsto C atTop (𝓝 1) := by
-    have H := tendsto_integral_of_dominated_convergence (μ:=ν)
-      (fun _ : ℝ ↦ (1:ℝ)) (fun n ↦ (hc n).aestronglyMeasurable)
-      (integrable_const _) (fun n ↦ ae_of_all _ (hcB n))
-      (f:=fun _ : ℝ ↦ (1:ℂ)) (ae_of_all _ fun x ↦ by
-        have ht := (sqrt_inv_tendsto.mul_const ⟪S x,u⟫_ℝ)
-        have H := Complex.continuous_exp.continuousAt.tendsto.comp
-          ((Complex.continuous_ofReal.continuousAt.tendsto.comp ht).mul_const Complex.I)
-        simpa [c,scoreChar,Function.comp_def] using H)
-    simpa [C] using H
+  have hC : Tendsto C atTop (𝓝 1) := Threshold.scoreChar_mean_tendsto u hS
   have hFdiff (n : ℕ) : F n-1= -(↑(∫ x,h ((n:ℝ)*x) ∂ν):ℂ) := by
     have hhi : Integrable (fun x ↦ h ((n:ℝ)*x)) ν := by
       apply Integrable.mono' (integrable_const (1:ℝ))
@@ -254,7 +227,7 @@ theorem mixed_laplace_fourier {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure 
     apply integral_congr_ae
     apply ae_of_all
     intro ω
-    exact (scoreChar_prod s u S n ω).symm
+    exact (Threshold.scoreChar_prod s u S n ω).symm
   have hMain := hFpow.mul hCpow
   have hErr : Tendsto (fun n ↦ (Z n)^n-(F n*C n)^n) atTop (𝓝 0) :=
     tendsto_zero_iff_norm_tendsto_zero.mpr hP
@@ -268,7 +241,7 @@ theorem mixed_laplace_fourier {a : ℝ} (ha : 0<a) (s : IIDSample P (expMeasure 
   intro ω
   change (∏ i : Fin n,f n (s.obs i ω)*c n (s.obs i ω))=_
   rw [Finset.prod_mul_distrib,show (∏ i : Fin n,c n (s.obs i ω))=
-    Complex.exp ((↑⟪normalizedScore s S n ω,u⟫_ℝ:ℂ)*Complex.I) from scoreChar_prod s u S n ω]
+    Complex.exp ((↑⟪normalizedScore s S n ω,u⟫_ℝ:ℂ)*Complex.I) from Threshold.scoreChar_prod s u S n ω]
   unfold f
   simp [← Complex.exp_sum,Finset.sum_neg_distrib]
 

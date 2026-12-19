@@ -141,7 +141,7 @@ theorem face_rare_char {a b : ℝ} (hab : a<b) (M : ℝ) (hM : 0<M) (u : ℝ) :
 
 /-- Factorization for every measurable finite upper-window mark threshold
 whose marginal probability converges. Uses the actual critical score
-and RareWindowMixed, so it is not an ordinary-score approximation. -/
+and Edge/RareWindow, so it is not an ordinary-score approximation. -/
 theorem face_window_mixed_limit {a b : ℝ} (hab : a<b)
     (s : IIDSample P (law (a,b,b))) (M : ℝ) (hM : 0<M)
     (w : ℕ → ℝ → ℝ) (hw : ∀ n, Measurable (w n))

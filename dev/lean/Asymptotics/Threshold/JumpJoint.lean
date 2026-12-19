@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Threshold.JumpReduction
 import all Asymptotics.Threshold.JumpReduction
+public import Asymptotics.Edge.RareWindow
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -27,49 +28,6 @@ namespace Asymptotics.Threshold
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {ν : Measure ℝ}
 
-omit [IsProbabilityMeasure P] in
-/-- Exact finite-sample factorization for a multiplicative test on the
-event that all observations exceed the threshold. The test may depend on
-sample size (for instance a normalized score characteristic function). -/
-theorem jump_restricted_product (sample : IIDSample P ν) {n : ℕ} (hn : 0 < n)
-    (a : ℝ) (g : ℝ → ℂ) (hg : Measurable g) :
-    (∫ ω in {ω | a < sampleMin sample n ω},
-       ∏ i : Fin n, g (sample.obs i ω) ∂P) =
-      (∫ x in Ioi a, g x ∂ν) ^ n := by
-  let f : ℝ → ℂ := (Ioi a).indicator g
-  have hf : Measurable f := hg.indicator measurableSet_Ioi
-  have hi : iIndepFun (fun i : Fin n ↦ sample.obs i) P :=
-    sample.independent.precomp Fin.val_injective
-  have he : (fun ω ↦ ∏ i : Fin n, f (sample.obs i ω)) =
-      {ω | a < sampleMin sample n ω}.indicator
-        (fun ω ↦ ∏ i : Fin n, g (sample.obs i ω)) := by
-    funext ω
-    by_cases h : a < sampleMin sample n ω
-    · rw [indicator_of_mem h]
-      apply Finset.prod_congr rfl
-      intro i _
-      exact indicator_of_mem ((lt_sampleMin_iff sample hn ω a).mp h i i.isLt) _
-    · rw [indicator_of_notMem h]
-      have hh : ∃ i : ℕ, i < n ∧ ¬ a < sample.obs i ω := by
-        by_contra! hh
-        exact h ((lt_sampleMin_iff sample hn ω a).mpr hh)
-      obtain ⟨i, hi, hbad⟩ := hh
-      apply Finset.prod_eq_zero (Finset.mem_univ (⟨i, hi⟩ : Fin n))
-      exact indicator_of_notMem hbad _
-  have hm : AEMeasurable (sampleMin sample n) P := aemeasurable_sampleMin sample n
-  have hme : NullMeasurableSet {ω | a < sampleMin sample n ω} P :=
-    hm.nullMeasurable measurableSet_Ioi
-  rw [← integral_indicator₀ hme, ← he]
-  rw [hi.integral_fun_prod_comp (fun i ↦ (sample.law i).aemeasurable)
-    (fun _ ↦ hf.aestronglyMeasurable)]
-  have hh (i : Fin n) : (∫ ω, f (sample.obs i ω) ∂P) = ∫ x in Ioi a, g x ∂ν := by
-    change (∫ ω, (f ∘ sample.obs i) ω ∂P) = _
-    rw [(sample.law i).integral_comp hf.aestronglyMeasurable]
-    -- The law integral is exactly the indicator integral.
-    rw [← integral_indicator measurableSet_Ioi]
-  simp_rw [hh]
-  simp
-
 /-- Powers on the closed unit disk have Lipschitz constant at most the exponent. -/
 theorem jump_pow_difference (z w : ℂ) (hz : ‖z‖ ≤ 1) (hw : ‖w‖ ≤ 1) (n : ℕ) :
     ‖z ^ n - w ^ n‖ ≤ (n : ℝ) * ‖z - w‖ := by
@@ -85,65 +43,6 @@ theorem jump_pow_difference (z w : ℂ) (hz : ‖z‖ ≤ 1) (hw : ‖w‖ ≤ 1
         · exact mul_le_of_le_one_right (norm_nonneg _) hz
         · exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hw)
       _ ≤ _ := by push_cast; linarith
-
-/-- The one-observation characteristic-function discrepancy caused by
-truncation. The subtraction of the unrestricted mean cancels the leading
-rare-event probability, leaving only the oscillation of the test about one. -/
-theorem jump_truncation_difference [IsProbabilityMeasure ν] (a : ℝ)
-    (g : ℝ → ℂ) (hg : Integrable g ν) :
-    ‖(∫ x in Ioi a, g x ∂ν) -
-      ((ν.real (Ioi a) : ℂ) * ∫ x, g x ∂ν)‖ ≤
-      (∫ x in Iic a, ‖g x - 1‖ ∂ν) +
-        ν.real (Iic a) * ‖(∫ x, g x ∂ν) - 1‖ := by
-  have hsum := integral_add_compl (measurableSet_Iic (a := a)) hg
-  rw [compl_Iic] at hsum
-  have hc : ν.real (Ioi a) = 1 - ν.real (Iic a) := by
-    rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic]
-  have he : (∫ x in Ioi a, g x ∂ν) -
-      ((ν.real (Ioi a) : ℂ) * ∫ x, g x ∂ν) =
-      -(∫ x in Iic a, (g x - 1) ∂ν) +
-        (ν.real (Iic a) : ℂ) * ((∫ x, g x ∂ν) - 1) := by
-    rw [hc, Complex.ofReal_sub, Complex.ofReal_one,
-      integral_sub hg.integrableOn (integrable_const 1), setIntegral_const]
-    rw [← hsum]
-    rw [Complex.real_smul, mul_one]
-    ring
-  rw [he]
-  calc
-    _ ≤ ‖-(∫ x in Iic a, (g x - 1) ∂ν)‖ +
-        ‖(ν.real (Iic a) : ℂ) * ((∫ x, g x ∂ν)-1)‖ := norm_add_le _ _
-    _ ≤ _ := by
-      rw [norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg measureReal_nonneg]
-      exact add_le_add_left (norm_integral_le_integral_norm _) _
-
-omit [IsProbabilityMeasure P] in
-/-- Finite-sample decorrelation bound for a multiplicative test of modulus
-at most one. It applies without assuming independence of the minimum and
-the score sum. -/
-theorem jump_restricted_product_bound [IsProbabilityMeasure ν]
-    (sample : IIDSample P ν) {n : ℕ} (hn : 0 < n)
-    (a : ℝ) (g : ℝ → ℂ) (hg : Measurable g) (hgI : Integrable g ν)
-    (hbound : ∀ x, ‖g x‖ ≤ 1) :
-    ‖(∫ ω in {ω | a < sampleMin sample n ω},
-      ∏ i : Fin n, g (sample.obs i ω) ∂P) -
-      (ν.real (Ioi a) : ℂ)^n * (∫ x, g x ∂ν)^n‖ ≤
-      (n : ℝ) * ((∫ x in Iic a, ‖g x-1‖ ∂ν) +
-        ν.real (Iic a) * ‖(∫ x, g x ∂ν)-1‖) := by
-  rw [jump_restricted_product sample hn a g hg, ← mul_pow]
-  have h₁ : ‖∫ x in Ioi a, g x ∂ν‖ ≤ 1 := by
-    calc
-      _ ≤ 1 * (ν.real (Ioi a)) := by
-        simpa [measureReal_def, Measure.restrict_apply_univ] using
-          (norm_integral_le_of_norm_le_const (μ := ν.restrict (Ioi a)) (C := 1)
-            (ae_of_all _ hbound))
-      _ ≤ _ := by simp
-  have h₂ : ‖∫ x, g x ∂ν‖ ≤ 1 := by
-    simpa using (norm_integral_le_of_norm_le_const (μ := ν) (C := 1) (ae_of_all _ hbound))
-  have h₃ : ‖(ν.real (Ioi a) : ℂ) * ∫ x, g x ∂ν‖ ≤ 1 := by
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg measureReal_nonneg]
-    exact (mul_le_of_le_one_right measureReal_nonneg h₂).trans measureReal_le_one
-  exact (jump_pow_difference _ _ h₁ h₃ n).trans
-    (mul_le_mul_of_nonneg_left (jump_truncation_difference a g hgI) (Nat.cast_nonneg _))
 
 omit [IsProbabilityMeasure P] in
 /-- The centered empirical mean on the root-n scale is a normalized score. -/
@@ -273,146 +172,6 @@ section Mixed
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-@[expose] noncomputable def scoreChar (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) : ℂ :=
-  Complex.exp ((↑((Real.sqrt (n : ℝ))⁻¹ * ⟪s x, u⟫) : ℂ) * Complex.I)
-
-private theorem scoreChar_measurable (u : E) {s : ℝ → E} (hs : Measurable s) (n : ℕ) :
-    Measurable (scoreChar u s n) := by unfold scoreChar; fun_prop
-
-private theorem scoreChar_norm (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) :
-    ‖scoreChar u s n x‖ = 1 := by
-  simp [scoreChar, Complex.norm_exp]
-
-private theorem scoreChar_bound (u : E) (s : ℝ → E) (n : ℕ) (x : ℝ) :
-    ‖scoreChar u s n x - 1‖ ≤ (Real.sqrt (n : ℝ))⁻¹ * ‖u‖ * ‖s x‖ := by
-  unfold scoreChar
-  rw [mul_comm _ Complex.I]
-  refine (Real.norm_exp_I_mul_ofReal_sub_one_le).trans ?_
-  rw [norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
-  calc
-    _ ≤ (Real.sqrt (n : ℝ))⁻¹ * (‖s x‖ * ‖u‖) :=
-      mul_le_mul_of_nonneg_left (norm_inner_le_norm _ _) (by positivity)
-    _ = _ := by ring
-
-private theorem scoreChar_prod (sample : IIDSample P ν) (u : E) (s : ℝ → E)
-    (n : ℕ) (ω : Ω) :
-    (∏ i : Fin n, scoreChar u s n (sample.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ) * Complex.I) := by
-  rw [normalizedScore_eq_fin, finNormalizedScore, real_inner_smul_left, sum_inner]
-  simp only [scoreChar, ← Complex.exp_sum, Finset.mul_sum, Complex.ofReal_sum,
-    Complex.ofReal_mul, Finset.sum_mul]
-
-private theorem scoreChar_integrable [IsProbabilityMeasure ν] (u : E) {s : ℝ → E}
-    (hs : Measurable s) (n : ℕ) : Integrable (scoreChar u s n) ν :=
-  ⟨(scoreChar_measurable u hs n).aestronglyMeasurable,
-    HasFiniteIntegral.of_bounded (ae_of_all _ fun x ↦ (scoreChar_norm u s n x).le)⟩
-
-private theorem scoreChar_unrestricted (sample : IIDSample P ν) (u : E) {s : ℝ → E}
-    (hs : Measurable s) (n : ℕ) :
-    (∫ x, scoreChar u s n x ∂ν)^n =
-      ∫ ω, Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ)*Complex.I) ∂P := by
-  simp_rw [← scoreChar_prod]
-  rw [(sample.independent.precomp Fin.val_injective).integral_fun_prod_comp
-    (fun i : Fin n ↦ (sample.law i).aemeasurable)
-    (fun _ ↦ (scoreChar_measurable u hs n).aestronglyMeasurable)]
-  have he (i : Fin n) : (∫ ω, scoreChar u s n (sample.obs i ω) ∂P) =
-      ∫ x, scoreChar u s n x ∂ν :=
-    (sample.law i).integral_comp (scoreChar_measurable u hs n).aestronglyMeasurable
-  simp_rw [he]
-  simp
-
-private theorem sqrt_inv_tendsto : Tendsto (fun n : ℕ ↦ (Real.sqrt (n : ℝ))⁻¹) atTop (𝓝 0) := by
-  apply Tendsto.inv_tendsto_atTop
-  exact Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
-
-private theorem scoreChar_mean_tendsto [IsProbabilityMeasure ν] (u : E) {s : ℝ → E}
-    (hs : Measurable s) : Tendsto (fun n ↦ ∫ x, scoreChar u s n x ∂ν) atTop (𝓝 1) := by
-  have h : Tendsto (fun n ↦ ∫ x, scoreChar u s n x ∂ν) atTop
-      (𝓝 (∫ _ : ℝ, (1 : ℂ) ∂ν)) := by
-    apply tendsto_integral_filter_of_norm_le_const
-    · exact Eventually.of_forall fun n ↦ (scoreChar_measurable u hs n).aestronglyMeasurable
-    · exact ⟨1, Eventually.of_forall fun n ↦ ae_of_all _ fun x ↦ (scoreChar_norm u s n x).le⟩
-    · apply ae_of_all
-      intro x
-      have h' := (sqrt_inv_tendsto.mul_const ⟪s x, u⟫)
-      rw [zero_mul] at h'
-      have hc := (Complex.continuous_ofReal.continuousAt.tendsto.comp h').mul_const Complex.I
-      have he := Complex.continuous_exp.continuousAt.tendsto.comp hc
-      simpa [scoreChar, Function.comp_def] using he
-  simpa using h
-
-/-- Restricted Cauchy–Schwarz, in the real-valued integral form. -/
-private theorem jump_restrict_cs [IsProbabilityMeasure ν] {s : ℝ → E}
-    (h2 : MemLp s 2 ν) (a : ℝ) :
-    (∫ x in Iic a, ‖s x‖ ∂ν) ≤ Real.sqrt (ν.real (Iic a)) *
-      Real.sqrt (∫ x in Iic a, ‖s x‖^2 ∂ν) := by
-  have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := ν.restrict (Iic a))
-    (p := 2) (q := 2) (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun x ↦ ‖s x‖)
-    (by norm_num [Real.holderConjugate_iff])
-    (ae_of_all _ fun _ ↦ zero_le_one) (ae_of_all _ fun _ ↦ norm_nonneg _)
-    (memLp_const _) (by simpa using (h2.restrict (Iic a)).norm)
-  simpa [Real.sqrt_eq_rpow, Real.rpow_natCast, measureReal_def, Measure.restrict_apply_univ]
-    using h
-
-private theorem jump_rare_integral [IsProbabilityMeasure ν] {s : ℝ → E}
-    (h2 : MemLp s 2 ν) {a : ℕ → ℝ}
-    (ha : ∀ᵐ x ∂ν, ∀ᶠ n in atTop, a n < x) :
-    Tendsto (fun n ↦ ∫ x in Iic (a n), ‖s x‖^2 ∂ν) atTop (𝓝 0) := by
-  simp_rw [← integral_indicator measurableSet_Iic]
-  have hi : Integrable (fun x ↦ ‖s x‖^2) ν := h2.integrable_norm_pow (by decide)
-  have h : Tendsto (fun n ↦ ∫ x, (Iic (a n)).indicator (fun x ↦ ‖s x‖^2) x ∂ν)
-      atTop (𝓝 (∫ _ : ℝ, (0 : ℝ) ∂ν)) := by
-    apply tendsto_integral_filter_of_dominated_convergence (fun x ↦ ‖s x‖^2)
-    · exact Eventually.of_forall fun n ↦ (hi.indicator measurableSet_Iic).aestronglyMeasurable
-    · exact Eventually.of_forall fun n ↦ ae_of_all _ fun x ↦ by
-        by_cases hx : x ∈ Iic (a n) <;> simp [hx, abs_of_nonneg (sq_nonneg ‖s x‖)]
-    · exact hi
-    · filter_upwards [ha] with x hx
-      apply tendsto_const_nhds.congr'
-      filter_upwards [hx] with n hn
-      exact (indicator_of_notMem (not_le.mpr hn) _).symm
-  simpa using h
-
-private theorem scoreChar_rare_tendsto [IsProbabilityMeasure ν] (u : E) {s : ℝ → E}
-    (hs : Measurable s) (h2 : MemLp s 2 ν) {a : ℕ → ℝ} {k : ℝ}
-    (ha : ∀ᵐ x ∂ν, ∀ᶠ n in atTop, a n < x)
-    (hp : Tendsto (fun (n : ℕ) ↦ (n : ℝ) * ν.real (Iic (a n))) atTop (𝓝 k)) :
-    Tendsto (fun (n : ℕ) ↦ (n : ℝ) * ∫ x in Iic (a n), ‖scoreChar u s n x - 1‖ ∂ν)
-      atTop (𝓝 0) := by
-  have hR := jump_rare_integral h2 ha
-  have hlim := ((Real.continuous_sqrt.continuousAt.tendsto.comp hp).mul_const ‖u‖).mul
-      (Real.continuous_sqrt.continuousAt.tendsto.comp hR)
-  simp only [Function.comp_apply, Real.sqrt_zero, mul_zero] at hlim
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-  · exact Eventually.of_forall fun n ↦ mul_nonneg (Nat.cast_nonneg _) (integral_nonneg fun _ ↦ norm_nonneg _)
-  · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have hsqrt := Real.sqrt_pos.mpr hn'
-    have hb : (∫ x in Iic (a n), ‖scoreChar u s n x-1‖ ∂ν) ≤
-        (Real.sqrt (n : ℝ))⁻¹ * ‖u‖ * (∫ x in Iic (a n), ‖s x‖ ∂ν) := by
-      rw [← integral_const_mul]
-      apply integral_mono
-      · exact ((scoreChar_integrable u hs n).sub (integrable_const 1)).norm.integrableOn
-      · exact ((h2.integrable (by norm_num)).norm.const_mul _).integrableOn
-      · exact scoreChar_bound u s n
-    calc
-      _ ≤ (n : ℝ) * ((Real.sqrt (n : ℝ))⁻¹ * ‖u‖ *
-          (∫ x in Iic (a n), ‖s x‖ ∂ν)) :=
-        mul_le_mul_of_nonneg_left hb hn'.le
-      _ ≤ (n : ℝ) * ((Real.sqrt (n : ℝ))⁻¹ * ‖u‖ *
-          (Real.sqrt (ν.real (Iic (a n))) * Real.sqrt (∫ x in Iic (a n), ‖s x‖^2 ∂ν))) := by
-        gcongr
-        exact jump_restrict_cs h2 _
-      _ = _ := by
-        rw [Real.sqrt_mul hn'.le]
-        have he : (n : ℝ) * (Real.sqrt (n : ℝ))⁻¹ = Real.sqrt (n : ℝ) := by
-          field_simp
-          exact (Real.sq_sqrt hn'.le).symm
-        calc
-          _ = ((n : ℝ) * (Real.sqrt (n : ℝ))⁻¹) * Real.sqrt (ν.real (Iic (a n))) *
-              ‖u‖ * Real.sqrt (∫ x in Iic (a n), ‖s x‖^2 ∂ν) := by ring
-          _ = _ := by rw [he]
-
 private theorem jump_cdf_zero [IsProbabilityMeasure ν] {θ f : ℝ}
     (h : Tendsto (fun s : ℝ ↦ cdf ν (θ+s)/s) (𝓝[>] 0) (𝓝 f)) :
     ν (Iic θ) = 0 := by
@@ -453,93 +212,6 @@ private theorem jump_threshold_mass [IsProbabilityMeasure ν] {θ f : ℝ}
       Iic_subset_Iic.mpr (by linarith [div_nonpos_of_nonpos_of_nonneg (le_of_not_gt ht) (Nat.cast_nonneg n)])
     have hz := measure_mono_null h (jump_cdf_zero hslope)
     simp [measureReal_def, hz]
-
-private theorem jump_threshold_ae [IsProbabilityMeasure ν] {θ f : ℝ}
-    (hslope : Tendsto (fun s : ℝ ↦ cdf ν (θ+s)/s) (𝓝[>] 0) (𝓝 f)) (t : ℝ) :
-    ∀ᵐ x ∂ν, ∀ᶠ n : ℕ in atTop, θ+t/(n : ℝ) < x := by
-  have h : ∀ᵐ x ∂ν, θ < x := by
-    rw [ae_iff]
-    rw [show {x : ℝ | ¬θ < x} = Iic θ by ext x; simp]
-    exact jump_cdf_zero hslope
-  filter_upwards [h] with x hx
-  have ht : Tendsto (fun n : ℕ ↦ θ+t/(n : ℝ)) atTop (𝓝 θ) := by
-    have hh := ((tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).const_mul t).const_add θ
-    simpa [div_eq_mul_inv] using hh
-  exact ht.eventually (Iio_mem_nhds hx)
-
-private theorem jump_mixed_char [IsProbabilityMeasure ν] (sample : IIDSample P ν)
-    {θ f : ℝ} (hf : 0 < f)
-    (hslope : Tendsto (fun s : ℝ ↦ cdf ν (θ+s)/s) (𝓝[>] 0) (𝓝 f))
-    (s : ℝ → E) (hs : Measurable s) (h2 : MemLp s 2 ν)
-    {Q : Measure E} [IsProbabilityMeasure Q]
-    (hc : TendstoInDistribution (normalizedScore sample s) atTop id (fun _ ↦ P) Q)
-    (t : ℝ) (u : E) :
-    Tendsto (fun n : ℕ ↦ ∫ ω in {ω | t < (n : ℝ)*(sampleMin sample n ω-θ)},
-      Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ)*Complex.I) ∂P)
-      atTop (𝓝 (((expMeasure f).real (Ioi t) : ℂ) * charFun Q u)) := by
-  let := isProbabilityMeasure_expMeasure hf
-  let a : ℕ → ℝ := fun n ↦ θ+t/(n : ℝ)
-  let g := scoreChar u s
-  have hp := jump_threshold_mass hslope t
-  have hr := scoreChar_rare_tendsto u hs h2 (jump_threshold_ae hslope t) hp
-  have hm := scoreChar_mean_tendsto (ν := ν) u hs
-  have hnorm := (hm.sub (tendsto_const_nhds (x := (1 : ℂ)))).norm
-  rw [sub_self, norm_zero] at hnorm
-  have hbound := hr.add (hp.mul hnorm)
-  rw [mul_zero, add_zero] at hbound
-  have hclt := hc.tendsto_charFun u
-  rw [Measure.map_id] at hclt
-  have hclt' : Tendsto (fun n ↦ (∫ x, g n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hclt.congr fun n ↦ ?_
-    rw [charFun_apply, integral_map (hc.forall_aemeasurable n) (by fun_prop)]
-    exact (scoreChar_unrestricted sample u hs n).symm
-  have htail : Tendsto (fun n : ℕ ↦ (ν.real (Ioi (a n)))^n) atTop
-      (𝓝 ((expMeasure f).real (Ioi t))) := by
-    have hh := Real.tendsto_one_add_pow_exp_of_tendsto
-      (show Tendsto (fun n : ℕ ↦ (n : ℝ) * -ν.real (Iic (a n))) atTop
-        (𝓝 (-(f * max t 0))) by simpa only [mul_neg] using hp.neg)
-    have he : Real.exp (-(f*max t 0)) = (expMeasure f).real (Ioi t) := by
-      rw [exp_tail hf]
-      by_cases ht : 0 ≤ t
-      · simp [ht, max_eq_left ht]
-      · simp [ht, max_eq_right (le_of_not_ge ht)]
-    rw [he] at hh
-    refine hh.congr fun n ↦ ?_
-    rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, sub_eq_add_neg]
-  have htail' : Tendsto (fun n : ℕ ↦ (ν.real (Ioi (a n)) : ℂ)^n) atTop
-      (𝓝 ((expMeasure f).real (Ioi t) : ℂ)) := by
-    refine (Complex.continuous_ofReal.continuousAt.tendsto.comp htail).congr fun n ↦ ?_
-    rw [Function.comp_apply, Complex.ofReal_pow]
-  have hmain := htail'.mul hclt'
-  apply (tendsto_iff_norm_sub_tendsto_zero).2
-  have hdiff := (hmain.sub (tendsto_const_nhds (x := ((expMeasure f).real (Ioi t) : ℂ) * charFun Q u))).norm
-  rw [sub_self, norm_zero] at hdiff
-  have hsum := hbound.add hdiff
-  rw [add_zero] at hsum
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
-    (Eventually.of_forall fun _ ↦ norm_nonneg _)
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  have he : {ω | t < (n : ℝ)*(sampleMin sample n ω-θ)} =
-      {ω | a n < sampleMin sample n ω} := by
-    ext ω
-    simp only [mem_setOf_eq]
-    rw [← div_lt_iff₀' (Nat.cast_pos.mpr hn), lt_sub_iff_add_lt, add_comm]
-  let z := (ν.real (Ioi (a n)) : ℂ)^n * (∫ x, g n x ∂ν)^n
-  let y := ∫ ω in {ω | a n < sampleMin sample n ω},
-      Complex.exp ((↑⟪normalizedScore sample s n ω, u⟫ : ℂ)*Complex.I) ∂P
-  let w := ((expMeasure f).real (Ioi t) : ℂ)*charFun Q u
-  rw [he]
-  change ‖y-w‖ ≤ _
-  calc
-    _ ≤ ‖y-z‖ + ‖z-w‖ := by rw [show y-w = (y-z)+(z-w) by ring]; exact norm_add_le _ _
-    _ ≤ _ := by
-      apply add_le_add_left
-      have hh := jump_restricted_product_bound sample hn (a n) (g n)
-        (scoreChar_measurable u hs n) (scoreChar_integrable u hs n)
-        (fun x ↦ (scoreChar_norm u s n x).le)
-      dsimp [y,z,g] at *
-      simp_rw [← scoreChar_prod]
-      convert hh using 1 <;> ring
 
 /-- Mixed characteristic limits on endpoint tails give product limits on
 the tail crossed with every continuity set of the nuisance law. -/
@@ -707,7 +379,7 @@ theorem jump_score_joint {E : Type*} [NormedAddCommGroup E]
     [IsProbabilityMeasure ν] (sample : IIDSample P ν) {θ f : ℝ} (hf : 0 < f)
     (hslope : Tendsto (fun s : ℝ ↦ cdf ν (θ + s) / s) (𝓝[>] 0) (𝓝 f))
     (score : ℝ → E) (hscore : Measurable score)
-    (h2 : MemLp score 2 ν) (hmean : ∫ x, score x ∂ν = 0)
+    (h2 : MemLp score 2 ν) (_hmean : ∫ x, score x ∂ν = 0)
     {Q : Measure E} [IsProbabilityMeasure Q]
     (hclt : TendstoInDistribution (normalizedScore sample score) atTop id (fun _ ↦ P) Q) :
     let := isProbabilityMeasure_expMeasure hf
@@ -715,9 +387,50 @@ theorem jump_score_joint {E : Type*} [NormedAddCommGroup E]
       (fun (n : ℕ) ω ↦ ((n : ℝ) * (sampleMin sample n ω - θ), normalizedScore sample score n ω))
       atTop id (fun _ ↦ P) ((expMeasure f).prod Q) := by
   let := isProbabilityMeasure_expMeasure hf
-  exact joint_of_mixed_char
+  refine joint_of_mixed_char
     (fun n ↦ ((aemeasurable_sampleMin sample n).sub_const θ).const_mul _)
-    hclt.forall_aemeasurable (jump_mixed_char sample hf hslope score hscore h2 hclt)
+    hclt.forall_aemeasurable fun t u ↦ ?_
+  -- The tail event is the rare-window event that no observation lies below `θ+t/n`.
+  let w (n : ℕ) (x : ℝ) : ℝ := -(Iic (θ+t/(n:ℝ))).indicator 1 x
+  have hev : ∀ᶠ n : ℕ in atTop, {ω | t < (n:ℝ)*(sampleMin sample n ω-θ)} =
+      {ω | (-1/2:ℝ) < ∑ i ∈ Finset.range n, w n (sample.obs i ω)} := by
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    ext ω
+    simp only [mem_setOf_eq, w, Finset.sum_neg_distrib]
+    rw [← div_lt_iff₀' (Nat.cast_pos.mpr hn), lt_sub_iff_add_lt, add_comm,
+      lt_sampleMin_iff sample hn]
+    constructor
+    · intro h
+      rw [Finset.sum_eq_zero fun i hi ↦
+        indicator_of_notMem (not_le.mpr (h i (Finset.mem_range.mp hi))) _]
+      norm_num
+    · intro h i hi
+      by_contra hx
+      have h1 := Finset.single_le_sum
+        (f := fun i ↦ (Iic (θ+t/(n:ℝ))).indicator (1 : ℝ → ℝ) (sample.obs i ω))
+        (fun j _ ↦ indicator_nonneg (fun _ _ ↦ zero_le_one) _) (Finset.mem_range.mpr hi)
+      simp only [indicator_of_mem (show sample.obs i ω ∈ Iic (θ+t/(n:ℝ)) from not_lt.mp hx),
+        Pi.one_apply] at h1
+      linarith
+  have htail : Tendsto (fun n : ℕ ↦ P.real {ω | t < (n:ℝ)*(sampleMin sample n ω-θ)}) atTop
+      (𝓝 ((expMeasure f).real (Ioi t))) := by
+    have h := sampleMin_tail_limit sample θ t (f*max t 0) (r := fun n : ℕ ↦ (n:ℝ))
+      ((eventually_gt_atTop 0).mono fun n hn ↦ Nat.cast_pos.mpr hn)
+      (by simpa only [cdf_eq_real] using jump_threshold_mass hslope t)
+    convert h using 2
+    rw [exp_tail hf]
+    by_cases ht : 0 ≤ t
+    · simp [ht, max_eq_left ht]
+    · simp [ht, max_eq_right (le_of_not_ge ht)]
+  have h := Endpoint.score_window_mixed sample hscore h2 hclt (fun _ ↦ measurableSet_Iic)
+    (jump_threshold_mass hslope t) (w := w)
+    (fun n ↦ (measurable_one.indicator measurableSet_Iic).neg)
+    (Eventually.of_forall fun n x hx ↦ by simp [w, hx]) (fun _ ↦ -1/2)
+    (htail.congr' (hev.mono fun n hn ↦ by rw [hn])) u
+  refine h.congr' ?_
+  filter_upwards [hev] with n hn
+  rw [← hn]
+  rfl
 
 /-- The half-normal joint law, for its closed-form
 global MLE. The variance is in the reported scale coordinate. -/

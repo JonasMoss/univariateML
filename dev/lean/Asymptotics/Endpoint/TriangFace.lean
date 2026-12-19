@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Endpoint.TriangFit
-public import Asymptotics.Endpoint.RareWindowMixed
+public import Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Endpoint.TriangLimit
 import all Asymptotics.Endpoint.TriangFit
 import all Asymptotics.Edge.General

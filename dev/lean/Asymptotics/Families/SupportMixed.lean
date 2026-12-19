@@ -5,7 +5,6 @@ public import PaperLib.Probability.FunctionalLimit.ContinuousMapping
 import all Asymptotics.Endpoint.TriangCharacteristic
 import all Asymptotics.Threshold.JumpJoint
 import all Asymptotics.Edge.General
-import all Asymptotics.Endpoint.RareWindowMixed
 public import Asymptotics.Endpoint.GPDJointLimit
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 
@@ -22,204 +21,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Mixed critical/ordinary independent score limit, for an arbitrary
 finite dimensional regular block. -/
-theorem critical_mixed_rows {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (s : IIDSample P ν) {f : ℝ → ℝ} {G : ℝ → E}
-    (hf : Measurable f) (hG : Measurable G)
-    (hfi : Integrable f ν) (hGi : Integrable G ν)
-    (hcross : ∀ v : E, Integrable (fun d ↦ |f d| * |⟪G d,v⟫|) ν)
-    (u : ℕ → ℝ)
-    (hu : Tendsto (fun n : ℕ ↦ (n:ℝ)*(|u n| * |(Real.sqrt (n:ℝ))⁻¹|)) atTop (𝓝 0))
-    {Q : Measure ℝ} [IsProbabilityMeasure Q] {R : Measure E} [IsProbabilityMeasure R]
-    (hF : TendstoInDistribution (Triang.rowSum s f u) atTop id (fun _ ↦ P) Q)
-    (hN : TendstoInDistribution (normalizedScore s G) atTop id (fun _ ↦ P) R) :
-    TendstoInDistribution (fun n ω ↦ (Triang.rowSum s f u n ω,normalizedScore s G n ω))
-      atTop id (fun _ ↦ P) (Q.prod R) := by
-  let pack : ℝ × E → WithLp 2 (ℝ × E) := WithLp.toLp 2
-  let unpack : WithLp 2 (ℝ × E) → ℝ × E := WithLp.ofLp
-  have hp : Continuous pack := WithLp.prod_continuous_toLp 2 ℝ E
-  have hU : Continuous unpack := WithLp.prod_continuous_ofLp 2 ℝ E
-  have hpu (x : ℝ × E) : unpack (pack x) = x := rfl
-  let J n ω := (Triang.rowSum s f u n ω,normalizedScore s G n ω)
-  have hm n : AEMeasurable (J n) P :=
-    (hF.forall_aemeasurable n).prodMk (hN.forall_aemeasurable n)
-  have hpack : TendstoInDistribution (fun n ω ↦ pack (J n ω)) atTop pack
-      (fun _ ↦ P) (Q.prod R) := by
-    apply TendstoInDistribution.of_tendsto_charFun
-      (fun n ↦ hp.measurable.comp_aemeasurable (hm n)) hp.measurable.aemeasurable
-    intro t
-    let w : E := (WithLp.ofLp t).2
-    let g : ℝ → ℝ := fun d ↦ ⟪G d,w⟫
-    let v (n : ℕ) := (Real.sqrt (n:ℝ))⁻¹
-    have hg : Measurable g := continuous_inner.measurable.comp (hG.prodMk measurable_const)
-    have hgi : Integrable g ν := hGi.inner_const w
-    have hinner (x : ℝ × E) : ⟪pack x,t⟫ = (WithLp.ofLp t).1*x.1+⟪x.2,w⟫ := by
-      rw [WithLp.prod_inner_apply]
-      simp [pack,w,real_inner_comm]
-    have htarget : charFun ((Q.prod R).map pack) t = charFun Q ((WithLp.ofLp t).1)*charFun R w := by
-      rw [charFun_apply,integral_map hp.measurable.aemeasurable (by fun_prop)]
-      have he : (fun x : ℝ × E ↦ Complex.exp ((↑⟪pack x,t⟫:ℂ)*Complex.I)) =
-          fun x ↦ Triang.phase ((WithLp.ofLp t).1*x.1)*Triang.phase ⟪x.2,w⟫ := by
-        funext x
-        rw [hinner,← Triang.phase_add]
-        unfold Triang.phase
-        rw [mul_comm]
-      rw [he,integral_prod_mul (fun x : ℝ ↦ Triang.phase ((WithLp.ofLp t).1*x)) (fun z : E ↦ Triang.phase ⟪z,w⟫)]
-      rw [charFun_apply_real,charFun_apply]
-      congr 1 <;> apply integral_congr_ae <;> exact ae_of_all _ fun x ↦ by
-        unfold Triang.phase
-        push_cast
-        ring_nf
-    rw [htarget]
-    let A n := ∫ d,Triang.phase (((WithLp.ofLp t).1*u n)*f d) ∂ν
-    let B n := ∫ d,Triang.phase (v n*g d) ∂ν
-    let D n := ∫ d,Triang.phase (((WithLp.ofLp t).1*u n)*f d+v n*g d) ∂ν
-    have hF' := hF.tendsto_charFun ((WithLp.ofLp t).1)
-    rw [Measure.map_id] at hF'
-    simp_rw [Triang.rowSum_char s hf u] at hF'
-    have hN' := hN.tendsto_charFun w
-    rw [Measure.map_id] at hN'
-    have hnchar (n : ℕ) : charFun (P.map (normalizedScore s G n)) w = B n^n := by
-      rw [charFun_apply,integral_map (hN.forall_aemeasurable n) (by fun_prop)]
-      rw [← Triang.iid_phase_power s (hg.const_mul (v n)) n]
-      apply integral_congr_ae
-      exact ae_of_all _ fun ω ↦ by
-        unfold normalizedScore Triang.phase g v
-        dsimp only
-        rw [real_inner_smul_left, sum_inner, ← Finset.mul_sum]
-        push_cast
-        ring_nf
-    simp_rw [hnchar] at hN'
-    have hjchar (n : ℕ) : charFun (P.map (fun ω ↦ pack (J n ω))) t = D n^n := by
-      rw [charFun_apply,integral_map (show AEMeasurable (fun ω ↦ pack (J n ω)) P from hp.measurable.comp_aemeasurable (hm n)) (by fun_prop)]
-      unfold D
-      have hpw := Triang.iid_phase_power s (k:=fun d ↦ ((WithLp.ofLp t).1*u n)*f d+v n*g d)
-        ((hf.const_mul ((WithLp.ofLp t).1*u n)).add (hg.const_mul (v n))) n
-      rw [← hpw]
-      apply integral_congr_ae
-      exact ae_of_all _ fun ω ↦ by
-        dsimp only
-        rw [hinner]
-        unfold J Triang.rowSum normalizedScore Triang.phase g v
-        rw [real_inner_smul_left,sum_inner,Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum]
-        push_cast
-        ring_nf
-    have hProd : Tendsto (fun n ↦ A n^n*B n^n) atTop (𝓝 (charFun Q ((WithLp.ofLp t).1)*charFun R w)) := hF'.mul hN'
-    have he : Tendsto (fun n ↦ ‖D n^n-A n^n*B n^n‖) atTop (𝓝 0) := by
-      let C := (∫ d,|f d| * |g d| ∂ν)+(∫ d,|f d| ∂ν)*(∫ d,|g d| ∂ν)
-      have hlim := hu.const_mul (|(WithLp.ofLp t).1| * C)
-      rw [mul_zero] at hlim
-      apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ norm_nonneg _)
-      intro n
-      have ha : ‖A n‖≤1 := Triang.phase_mean_norm_le (hf.const_mul _)
-      have hb : ‖B n‖≤1 := Triang.phase_mean_norm_le (hg.const_mul _)
-      have hd : ‖D n‖≤1 := Triang.phase_mean_norm_le ((hf.const_mul _).add (hg.const_mul _))
-      have hab : ‖A n*B n‖≤1 := by
-        rw [norm_mul]
-        nlinarith only [mul_le_mul ha hb (norm_nonneg _) zero_le_one]
-      have hh := Triang.phase_cov_bound hf hg hfi hgi (hcross w) ((WithLp.ofLp t).1*u n) (v n)
-      change ‖D n-A n*B n‖≤_ at hh
-      have hpow := Triang.pow_close (D n) (A n*B n) hd hab n
-      rw [mul_pow] at hpow
-      refine hpow.trans ((mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg n)).trans_eq ?_)
-      simp only [abs_mul]
-      change _ = |(WithLp.ofLp t).1| * C * ((n:ℝ)*(|u n| * |v n|))
-      ring
-    have he' : Tendsto (fun n ↦ D n^n-A n^n*B n^n) atTop (𝓝 0) := by
-      apply (tendsto_iff_norm_sub_tendsto_zero).mpr
-      simpa only [sub_zero] using he
-    have hh := he'.add hProd
-    simp only [zero_add] at hh
-    refine hh.congr fun n ↦ ?_
-    change _ = charFun (P.map (fun ω ↦ pack (J n ω))) t
-    rw [hjchar]
-    ring
-  exact (hpack.continuous_comp hU).congr
-    (fun n ↦ ae_of_all _ fun ω ↦ hpu (J n ω)) (ae_of_all _ hpu)
+alias critical_mixed_rows := Edge.Joint.rowSum_score
 
-
-theorem joint_of_mixed_char_any_tail {X : ℕ → Ω → ℝ} {Y : ℕ → Ω → E}
-    (hX : ∀ n, AEMeasurable (X n) P) (hY : ∀ n, AEMeasurable (Y n) P)
-    {F : Measure ℝ} [IsProbabilityMeasure F] {Q : Measure E} [IsProbabilityMeasure Q]
-    (hmix : ∀ (t : ℝ) (u : E), Tendsto
-      (fun n ↦ ∫ ω in (X n ⁻¹' Ioi t),
-        Complex.exp ((↑⟪Y n ω,u⟫ : ℂ)*Complex.I) ∂P)
-      atTop (𝓝 ((F.real (Ioi t) : ℂ)*charFun Q u))) :
-    TendstoInDistribution (fun n ω ↦ (X n ω,Y n ω)) atTop id (fun _ ↦ P) (F.prod Q) := by
-  have hrect (t : ℝ) (B : Set E) (hB : MeasurableSet B) (hnull : Q (frontier B)=0) :
-      Tendsto (fun n ↦ P.real ((X n ⁻¹' Ioi t) ∩ (Y n ⁻¹' B)))
-        atTop (𝓝 (F.real (Ioi t)*Q.real B)) := by
-    by_cases hp : 0 < F.real (Ioi t)
-    · exact Threshold.mixed_char_rectangle hX hY t _ hp (hmix t) B hB hnull
-    · have hz : F.real (Ioi t)=0 := le_antisymm (le_of_not_gt hp) measureReal_nonneg
-      have ht := Complex.continuous_re.continuousAt.tendsto.comp (hmix t 0)
-      rw [hz,Complex.ofReal_zero,zero_mul] at ht
-      have htail : Tendsto (fun n ↦ P.real (X n ⁻¹' Ioi t)) atTop (𝓝 0) := by
-        refine ht.congr ?_
-        intro n
-        simp only [Function.comp_apply,inner_zero_right,Complex.ofReal_zero,zero_mul,
-          Complex.exp_zero,setIntegral_const,Complex.real_smul,mul_one,
-          Complex.ofReal_re,Complex.zero_re]
-      rw [hz,zero_mul]
-      apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htail
-      · exact fun _ ↦ measureReal_nonneg
-      · exact fun _ ↦ measureReal_mono inter_subset_left
-  let S := {s : Set ℝ | ∃ a b : ℝ, a < b ∧ Ioc a b = s}
-  let T := {s : Set E | MeasurableSet s ∧ Q (frontier s) = 0}
-  have hS : IsPiSystem S := isPiSystem_Ioc (id : ℝ → ℝ) id
-  have hT : IsPiSystem T := by
-    intro a ha b hb _
-    refine ⟨ha.1.inter hb.1, measure_mono_null (frontier_inter_subset a b) ?_⟩
-    exact measure_union_null (measure_mono_null inter_subset_left ha.2)
-      (measure_mono_null inter_subset_right hb.2)
-  have hXY n := (hX n).prodMk (hY n)
-  refine ⟨hXY, measurable_id.aemeasurable, ?_⟩
-  let μ (n : ℕ) : ProbabilityMeasure (ℝ × E) :=
-    ⟨P.map (fun ω ↦ (X n ω,Y n ω)), inferInstance⟩
-  let q : ProbabilityMeasure (ℝ × E) := ⟨F.prod Q, inferInstance⟩
-  have hq : (⟨(F.prod Q).map id, inferInstance⟩ : ProbabilityMeasure (ℝ × E)) = q :=
-    Subtype.ext Measure.map_id
-  rw [hq]
-  change Tendsto μ atTop (𝓝 q)
-  apply (hS.prod hT).tendsto_probabilityMeasure_of_tendsto_of_mem
-  · rintro _ ⟨_, ⟨a,b,_,rfl⟩, _, ⟨hB,_⟩, rfl⟩
-    exact measurableSet_Ioc.prod hB
-  · intro U hU x hx
-    obtain ⟨v,hv,w,hw,hsub⟩ := mem_nhds_prod_iff.mp (hU.mem_nhds hx)
-    obtain ⟨⟨a,b⟩,hab,hvsub⟩ := (nhds_basis_Ioo x.1).mem_iff.mp hv
-    obtain ⟨d,hxd,hdb⟩ := exists_between hab.2
-    obtain ⟨r,hr,hrsub⟩ := Metric.mem_nhds_iff.mp hw
-    obtain ⟨r',hr',hnull⟩ := exists_null_frontier_thickening Q {x.2} hr
-    rw [Metric.thickening_singleton] at hnull
-    refine ⟨Ioc a d ×ˢ Metric.ball x.2 r',
-      ⟨_, ⟨a,d,hab.1.trans hxd,rfl⟩, _, ⟨Metric.isOpen_ball.measurableSet,hnull⟩,rfl⟩,
-      mem_nhds_prod_iff.mpr ⟨_,mem_of_superset (Ioo_mem_nhds hab.1 hxd) Ioo_subset_Ioc_self,
-        _,Metric.ball_mem_nhds _ hr'.1,subset_rfl⟩, ?_⟩
-    have hleft : Ioc a d ⊆ v := fun y hy ↦ hvsub ⟨hy.1,hy.2.trans_lt hdb⟩
-    exact (prod_mono hleft ((Metric.ball_subset_ball hr'.2.le).trans hrsub)).trans hsub
-  · rintro _ ⟨_, ⟨a,b,hab,rfl⟩, B, ⟨hB,hnull⟩, rfl⟩
-    have hh (t : ℝ) : Tendsto (fun n ↦ (μ n : Measure (ℝ × E)).real (Ioi t ×ˢ B))
-        atTop (𝓝 (F.real (Ioi t) * Q.real B)) := by
-      refine (hrect t B hB hnull).congr fun n ↦ ?_
-      exact (congrArg ENNReal.toReal (Measure.map_apply_of_aemeasurable (hXY n)
-          (measurableSet_Ioi.prod hB))).symm
-    have he (M : Measure (ℝ × E)) [IsProbabilityMeasure M] :
-        M.real (Ioc a b ×ˢ B) = M.real (Ioi a ×ˢ B) - M.real (Ioi b ×ˢ B) := by
-      rw [← Ioi_sdiff_Ioi]
-      have hset : (Ioi a \ Ioi b) ×ˢ B = (Ioi a ×ˢ B) \ (Ioi b ×ˢ B) := by
-        rw [prod_sdiff_prod, sdiff_self, prod_empty, empty_union]
-      rw [hset, measureReal_sdiff (prod_mono_left (Ioi_subset_Ioi hab.le))
-        (measurableSet_Ioi.prod hB)]
-    have htarget : (F.prod Q).real (Ioc a b ×ˢ B) =
-        F.real (Ioi a)*Q.real B-F.real (Ioi b)*Q.real B := by
-      rw [he, measureReal_prod_prod, measureReal_prod_prod]
-    have ht : Tendsto (fun n ↦ (μ n : Measure (ℝ × E)).real (Ioc a b ×ˢ B))
-        atTop (𝓝 ((q : Measure (ℝ × E)).real (Ioc a b ×ˢ B))) := by
-      change Tendsto _ _ (𝓝 ((F.prod Q).real (Ioc a b ×ˢ B)))
-      rw [htarget]
-      exact ((hh a).sub (hh b)).congr fun n ↦ (he (μ n)).symm
-    have hc := tendsto_real_toNNReal ht
-    simpa only [ProbabilityMeasure.toNNReal_measureReal_eq_coeFn] using hc
-
+alias joint_of_mixed_char_any_tail := Threshold.joint_of_mixed_char
 
 theorem cut_crossing_as_mark_sum {ν : Measure ℝ} {c α : ℝ} (hα : 1 < α) (s : IIDSample P ν)
     (n M : ℕ) (v t : ℝ) {C : ℕ}
@@ -269,10 +73,6 @@ theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
     Tendsto (fun n ↦ ∫ ω in Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t,
       Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P)
       atTop (𝓝 (((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u)) := by
-  let score : ℝ → ℝ := fun x ↦ ⟪G x,u⟫
-  let g := Threshold.scoreChar 1 score
-  let a (n : ℕ) := ∫ x,g n x ∂ν
-  let B (n : ℕ) := Iic ((M:ℝ)/Edge.scale c α n)
   let H := (α*(M:ℝ)^(α-1)+t)/(α-1)
   have hH : 0 < H := div_pos ht (sub_pos.mpr hα)
   obtain ⟨C,hC⟩ := exists_nat_gt H
@@ -280,64 +80,17 @@ theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (Edge.scale c α n*d)
   have hw (n : ℕ) : Measurable (w n) :=
     ((measurable_cappedInverse C v).indicator measurableSet_Ioc).comp (by fun_prop)
-  have hS : Measurable score := continuous_inner.measurable.comp (hG.prodMk measurable_const)
-  have hS2 : MemLp score 2 ν := hG2.inner_const u
-  have hg (n : ℕ) : Measurable (g n) := Threshold.scoreChar_measurable 1 hS n
-  have hg1 (n : ℕ) (x : ℝ) : ‖g n x‖ ≤ 1 := (Threshold.scoreChar_norm 1 score n x).le
-  have hrare := Edge.rare_score_char h M (Nat.cast_pos.mpr hM) 1 score hS hS2
-  have hproj (n : ℕ) (ω : Ω) : ⟪normalizedScore s G n ω,u⟫ = normalizedScore s score n ω := by
-    unfold normalizedScore score
-    rw [real_inner_smul_left,sum_inner]
-    rfl
-  have hcf := hclt.tendsto_charFun u
-  rw [Measure.map_id] at hcf
-  have hpow : Tendsto (fun n ↦ (a n)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hcf.congr fun n ↦ ?_
-    rw [charFun_apply,integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
-    simp_rw [hproj]
-    have hh := (Threshold.scoreChar_unrestricted s 1 hS n).symm
-    simpa [real_inner_comm] using hh
-  have hev := Edge.Window.fixed_window_crossing_limit h hp hα s M v t ht
-  have hprob : Tendsto (fun n ↦ (P.real (Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t):ℂ)) atTop
-      (𝓝 ((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)) :=
-    Complex.continuous_ofReal.continuousAt.tendsto.comp hev
-  have hmain := hprob.mul hpow
-  let z := ((poissonLaw α).real (poissonCutCrossing α M v t):ℂ)*charFun Q u
-  have hdiff := (hmain.sub (tendsto_const_nhds (x:=z))).norm
-  rw [sub_self,norm_zero] at hdiff
-  have hsum := hrare.add hdiff
-  rw [zero_add] at hsum
-  apply (tendsto_iff_norm_sub_tendsto_zero).2
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
-    (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  have hr : 0 < Edge.scale c α n := Edge.scale_pos h hn
-  have hzero (d : ℝ) (hd : d ∉ B n) : w n d=0 := by
-    unfold w
-    apply indicator_of_notMem
-    intro h
-    have hh : Edge.scale c α n*d ≤ M := h.2
-    apply hd
-    exact (le_div_iff₀ hr).mpr (by linarith)
-  have hb := rare_window_mixed_bound s (w n) (g n) (hw n) (hg n) (hg1 n)
-    (B n) measurableSet_Iic hzero n H
-  have hE : Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t =
-      {ω | H < ∑ i ∈ Finset.range n,w n (s.obs i ω)} :=
-    cut_crossing_as_mark_sum (c:=c) hα s n M v t hH hC
-  rw [← hE] at hb
-  have hprod (ω : Ω) : (∏ i ∈ Finset.range n,g n (s.obs i ω)) =
-      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) := by
-    rw [← Fin.prod_univ_eq_prod_range]
-    rw [hproj]
-    simpa [real_inner_comm] using Threshold.scoreChar_prod s 1 score n ω
-  simp_rw [hprod] at hb
-  let y := ∫ ω in Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t,
-      Complex.exp ((↑⟪normalizedScore s G n ω,u⟫ : ℂ)*Complex.I) ∂P
-  let x := (P.real (Edge.Window.sampleCutCrossing (c:=c) (α:=α) s n M v t):ℂ)*(a n)^n
-  change ‖y-z‖ ≤ _
-  calc
-    _ ≤ ‖y-x‖+‖x-z‖ := by rw [show y-z=(y-x)+(x-z) by ring]; exact norm_add_le _ _
-    _ ≤ _ := add_le_add hb le_rfl
+  have hzero : ∀ᶠ n in atTop, ∀ d ∉ Iic ((M:ℝ)/Edge.scale c α n), w n d = 0 := by
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn d hd
+    have hr : 0 < Edge.scale c α n := Edge.scale_pos h hn
+    refine indicator_of_notMem (fun h' ↦ hd ((le_div_iff₀ hr).mpr ?_)) _
+    have hh : Edge.scale c α n*d ≤ M := h'.2
+    linarith
+  have hE (n : ℕ) := cut_crossing_as_mark_sum (c:=c) hα s n M v t hH hC
+  have hq := Edge.Window.fixed_window_crossing_limit h hp hα s M v t ht
+  simp_rw [hE] at hq ⊢
+  exact score_window_mixed s hG hG2 hclt (fun _ ↦ measurableSet_Iic)
+    (Edge.scaled_tail h M (Nat.cast_pos.mpr hM)) hw hzero (fun _ ↦ H) hq u
 
 
 open Edge Edge.Window
