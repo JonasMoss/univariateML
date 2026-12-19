@@ -583,129 +583,16 @@ theorem heldScale_bv_contact_tails {l : ℝ} (hl : 2<l)
     (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
     (hm : HeldScaleLocationFits s m) {t : ℝ} (ht : 0≤t) :
     Tendsto (fun (n : ℕ) ↦ P.real {ω | t<(n:ℝ)*m.estimate n ω}) atTop (𝓝 (Real.exp (-t)/2)) ∧
-    Tendsto (fun (n : ℕ) ↦ P.real {ω | (n:ℝ)*m.estimate n ω≤ -t}) atTop (𝓝 (Real.exp (-t)/2)) := by
-  let hL : 0<l := by linarith
-  let g := jumpLocationScore hL
-  let Z := normalizedScore s g
-  let A (n : ℕ) ω := (n:ℝ)*(1/l-sampleMax s n ω)
-  let B (n : ℕ) ω := (n:ℝ)*(sampleMin s n ω+1/l)
-  let H n := {ω | m.estimate n ω≠ if 0<Z n ω then sampleMin s n ω+1/l else sampleMax s n ω-1/l}
-  let v := Var[g;boundedQuantileLaw 0 1 l].toNNReal
-  have hv : v≠0 := (Real.toNNReal_pos.mpr (jumpLocationScore_moments (show 2<l by linarith)).2.2.2).ne'
-  let := isProbabilityMeasure_expMeasure (show (0:ℝ)<1 by norm_num)
-  let := nullSingletonClass_gaussianReal (μ:=0) hv
-  let := exp_nullSingleton (a:=1)
-  have hH : Tendsto (fun n ↦ P (H n)) atTop (𝓝 0) := heldScale_bv_contact_probability hl s m hm
-  have hsupp : ∀ᵐ ω ∂P,∀ i,s.obs i ω∈Ioo (-1/l) (1/l) := by
-    apply ae_all_iff.mpr
-    intro i
-    apply ((s.law i).ae_iff (p:=fun x ↦ x∈Ioo (-1/l) (1/l)) measurableSet_Ioo.mem).mpr
-    exact (bounded_support (m:=0) (s:=1) one_pos hL).mono fun x hx ↦ by
-      simpa [leftEdge,rightEdge,neg_div] using hx
-  have hAB : ∀ᶠ n in atTop,∀ᵐ ω ∂P,0<A n ω ∧ 0<B n ω := by
-    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-    filter_upwards [hsupp] with ω hw
-    have ⟨i,hi⟩ := (UnivariateML.Endpoint.min_spec hn (fun j : Fin n ↦ s.obs j ω)).2
-    have ⟨j,hj⟩ := (UnivariateML.Endpoint.max_spec hn (fun j : Fin n ↦ s.obs j ω)).2
-    dsimp [A,B]
-    rw [sampleMin_eq_fin s hn ω,sampleMax_eq_fin s hn ω,←hi,←hj]
-    exact ⟨mul_pos (Nat.cast_pos.mpr hn) (sub_pos.mpr (hw j).2),
-      mul_pos (Nat.cast_pos.mpr hn) (by linarith only [(hw i).1,show -1/l= -(1/l) by ring])⟩
-  have hsel : ∀ (n : ℕ) ω,ω∉H n→
-      (n:ℝ)*m.estimate n ω=if 0<Z n ω then B n ω else -A n ω := by
-    intro n ω h
-    have hh : m.estimate n ω=if 0<Z n ω then sampleMin s n ω+1/l else sampleMax s n ω-1/l := not_not.mp h
-    rw [hh]
-    split_ifs <;> dsimp [A,B] <;> ring
-  have hLJ : TendstoInDistribution (fun n ω ↦ (B n ω,Z n ω)) atTop id (fun _ ↦ P)
-      ((expMeasure 1).prod (gaussianReal 0 v)) := jumpLocationScore_left_joint (by linarith) s
-  have hRJ : TendstoInDistribution (fun n ω ↦ (A n ω,-Z n ω)) atTop id (fun _ ↦ P)
-      ((expMeasure 1).prod (gaussianReal 0 v)) := jumpLocationScore_right_joint (by linarith) s
-  have hpos := jumpContact_rectangle hv hLJ (Ioi t) (Ioi 0) measurableSet_Ioi measurableSet_Ioi
-    (by rw [frontier_Ioi]; exact measure_singleton _) (by rw [frontier_Ioi]; exact measure_singleton _)
-  rw [exp_tail one_pos,if_pos ht,(gaussian_jump_half hv).1] at hpos
-  simp only [one_mul,mul_one_div] at hpos
-  have hneg := jumpContact_rectangle hv hRJ (Ici t) (Ici 0) measurableSet_Ici measurableSet_Ici
-    (by rw [frontier_Ici]; exact measure_singleton _) (by rw [frontier_Ici]; exact measure_singleton _)
-  have hex : (expMeasure 1).real (Ici t)=Real.exp (-t) := by
-    rw [show Ici t=Ioi t∪{t} by ext x; simp [le_iff_lt_or_eq]]
-    have heq : expMeasure 1 (Ioi t∪{t})=expMeasure 1 (Ioi t) := le_antisymm
-      (by simpa using (measure_union_le (μ:=expMeasure 1) (Ioi t) {t})) (measure_mono subset_union_left)
-    rw [measureReal_def,heq,←measureReal_def,exp_tail one_pos,if_pos ht,one_mul]
-  rw [hex,(gaussian_jump_half hv).2,mul_one_div] at hneg
-  constructor
-  · apply contact_tail_transfer (H:=H) _ _ hH hpos
-    · filter_upwards [hAB] with n hn
-      filter_upwards [hn] with ω hw
-      intro hh
-      by_cases h : ω∈H n
-      · exact Or.inr h
-      · left
-        change t<(n:ℝ)*m.estimate n ω at hh
-        rw [hsel n ω h] at hh
-        by_cases hz : 0<Z n ω
-        · exact ⟨by simpa [hz] using hh,hz⟩
-        · rw [if_neg hz] at hh
-          linarith [hw.1]
-    · filter_upwards [hAB] with n hn
-      filter_upwards [hn] with ω hw
-      rintro ⟨hb,hz⟩
-      change 0<Z n ω at hz
-      by_cases h : ω∈H n
-      · exact Or.inr h
-      · left
-        change t<(n:ℝ)*m.estimate n ω
-        rw [hsel n ω h,if_pos hz]
-        exact hb
-  · apply contact_tail_transfer (H:=H) _ _ hH hneg
-    · filter_upwards [hAB] with n hn
-      filter_upwards [hn] with ω hw
-      intro hh
-      by_cases h : ω∈H n
-      · exact Or.inr h
-      · left
-        change (n:ℝ)*m.estimate n ω≤ -t at hh
-        rw [hsel n ω h] at hh
-        by_cases hz : 0<Z n ω
-        · rw [if_pos hz] at hh
-          linarith [hw.2]
-        · rw [if_neg hz] at hh
-          exact ⟨show t≤A n ω from by linarith only [hh],show 0≤ -Z n ω from neg_nonneg.mpr (le_of_not_gt hz)⟩
-    · filter_upwards [hAB] with n hn
-      filter_upwards [hn] with ω hw
-      rintro ⟨ha,hz⟩
-      by_cases h : ω∈H n
-      · exact Or.inr h
-      · left
-        change (n:ℝ)*m.estimate n ω≤ -t
-        have hz' : ¬0<Z n ω := by change 0≤ -Z n ω at hz; linarith
-        rw [hsel n ω h,if_neg hz']
-        exact neg_le_neg ha
+    Tendsto (fun (n : ℕ) ↦ P.real {ω | (n:ℝ)*m.estimate n ω≤ -t}) atTop (𝓝 (Real.exp (-t)/2)) :=
+  contact_tails_of hl s m (heldScale_bv_contact_probability hl s m hm) ht
 
 /-- Actual held-scale location selection for every smooth non-uniform jump shape. -/
 theorem heldScale_bv_contact_limit {l : ℝ} (hl : 2<l)
     (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
     (hm : HeldScaleLocationFits s m) :
     TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P)
-      symmetricContactLaw := by
-  apply distribution_of_tails (fun n ↦ (m.measurable_estimate n).aemeasurable.const_mul _)
-  intro t
-  rw [symmetricContactLaw_tail]
-  by_cases ht : 0≤t
-  · rw [if_pos ht]
-    exact (heldScale_bv_contact_tails hl s m hm ht).1
-  · rw [if_neg ht]
-    have h := (heldScale_bv_contact_tails hl s m hm (t:= -t) (by linarith)).2
-    have he (n : ℕ) : {ω | t<(n:ℝ)*m.estimate n ω} =
-        {ω | (n:ℝ)*m.estimate n ω≤ t}ᶜ := by ext ω; simp [not_le]
-    have ht := (tendsto_const_nhds (x:= (1:ℝ))).sub h
-    rw [neg_neg] at ht
-    apply ht.congr
-    intro n
-    change 1-P.real {ω | (n:ℝ)*m.estimate n ω≤ t}=_
-    rw [show (fun ω ↦ (n:ℝ)*m.estimate n ω) ⁻¹' Ioi t={ω | t<(n:ℝ)*m.estimate n ω} by rfl,he,
-      probReal_compl_eq_one_sub]
-    exact (measurableSet_le ((m.measurable_estimate n).const_mul _) measurable_const)
+      symmetricContactLaw :=
+  contact_limit_of m fun _ ht ↦ heldScale_bv_contact_tails hl s m hm ht
 
 end Asymptotics.TukeyLambdaRegular
 end

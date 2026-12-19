@@ -376,9 +376,12 @@ theorem gaussian_jump_half {v : ℝ≥0} (hv : v≠0) :
 /-- Positive upper tail and negative lower tail of the actual location
 fit. Each is half the exponential tail; strictness of the latter is
 chosen to yield a full CDF result at every real threshold. -/
-theorem heldScale_smooth_contact_tails {l : ℝ} (hl : 3≤l)
+theorem contact_tails_of {l : ℝ} (hl : 2<l)
     (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
-    (hm : HeldScaleLocationFits s m) {t : ℝ} (ht : 0≤t) :
+    (hH : let g := jumpLocationScore (by linarith : 0<l)
+      Tendsto (fun n ↦ P {ω | m.estimate n ω ≠
+        if 0<normalizedScore s g n ω then sampleMin s n ω+1/l
+        else sampleMax s n ω-1/l}) atTop (𝓝 0)) {t : ℝ} (ht : 0≤t) :
     Tendsto (fun (n : ℕ) ↦ P.real {ω | t<(n:ℝ)*m.estimate n ω}) atTop (𝓝 (Real.exp (-t)/2)) ∧
     Tendsto (fun (n : ℕ) ↦ P.real {ω | (n:ℝ)*m.estimate n ω≤ -t}) atTop (𝓝 (Real.exp (-t)/2)) := by
   let hL : 0<l := by linarith
@@ -392,7 +395,7 @@ theorem heldScale_smooth_contact_tails {l : ℝ} (hl : 3≤l)
   let := isProbabilityMeasure_expMeasure (show (0:ℝ)<1 by norm_num)
   let := nullSingletonClass_gaussianReal (μ:=0) hv
   let := exp_nullSingleton (a:=1)
-  have hH : Tendsto (fun n ↦ P (H n)) atTop (𝓝 0) := heldScale_smooth_contact_probability hl s m hm
+  have hH : Tendsto (fun n ↦ P (H n)) atTop (𝓝 0) := hH
   have hsupp : ∀ᵐ ω ∂P,∀ i,s.obs i ω∈Ioo (-1/l) (1/l) := by
     apply ae_all_iff.mpr
     intro i
@@ -479,6 +482,12 @@ theorem heldScale_smooth_contact_tails {l : ℝ} (hl : 3≤l)
         rw [hsel n ω h,if_neg hz']
         exact neg_le_neg ha
 
+theorem heldScale_smooth_contact_tails {l : ℝ} (hl : 3≤l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleLocationFits s m) {t : ℝ} (ht : 0≤t) :
+    Tendsto (fun (n : ℕ) ↦ P.real {ω | t<(n:ℝ)*m.estimate n ω}) atTop (𝓝 (Real.exp (-t)/2)) ∧
+    Tendsto (fun (n : ℕ) ↦ P.real {ω | (n:ℝ)*m.estimate n ω≤ -t}) atTop (𝓝 (Real.exp (-t)/2)) :=
+  contact_tails_of (by linarith) s m (heldScale_smooth_contact_probability hl s m hm) ht
 
 /-- Symmetric double exponential law in standardized location units. -/
 noncomputable def symmetricContactLaw : Measure ℝ :=
@@ -526,11 +535,12 @@ theorem symmetricContactLaw_tail (t : ℝ) :
     norm_num [ENNReal.toReal_div]
     ring
 
-/-- The actual location estimator has a symmetric double-exponential
-limit on the smooth jump branch with lambda at least three. -/
-theorem heldScale_smooth_contact_limit {l : ℝ} (hl : 3≤l)
-    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
-    (hm : HeldScaleLocationFits s m) :
+/-- Half-exponential tails on both sides give the symmetric
+double-exponential limit. -/
+theorem contact_limit_of (m : EstimatorSequence Ω ℝ)
+    (htails : ∀ t : ℝ,0≤t →
+      Tendsto (fun (n : ℕ) ↦ P.real {ω | t<(n:ℝ)*m.estimate n ω}) atTop (𝓝 (Real.exp (-t)/2)) ∧
+      Tendsto (fun (n : ℕ) ↦ P.real {ω | (n:ℝ)*m.estimate n ω≤ -t}) atTop (𝓝 (Real.exp (-t)/2))) :
     TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P)
       symmetricContactLaw := by
   apply distribution_of_tails (fun n ↦ (m.measurable_estimate n).aemeasurable.const_mul _)
@@ -538,9 +548,9 @@ theorem heldScale_smooth_contact_limit {l : ℝ} (hl : 3≤l)
   rw [symmetricContactLaw_tail]
   by_cases ht : 0≤t
   · rw [if_pos ht]
-    exact (heldScale_smooth_contact_tails hl s m hm ht).1
+    exact (htails t ht).1
   · rw [if_neg ht]
-    have h := (heldScale_smooth_contact_tails hl s m hm (t:= -t) (by linarith)).2
+    have h := (htails (-t) (by linarith)).2
     have he (n : ℕ) : {ω | t<(n:ℝ)*m.estimate n ω} =
         {ω | (n:ℝ)*m.estimate n ω≤ t}ᶜ := by ext ω; simp [not_le]
     have ht := (tendsto_const_nhds (x:= (1:ℝ))).sub h
@@ -551,6 +561,15 @@ theorem heldScale_smooth_contact_limit {l : ℝ} (hl : 3≤l)
     rw [show (fun ω ↦ (n:ℝ)*m.estimate n ω) ⁻¹' Ioi t={ω | t<(n:ℝ)*m.estimate n ω} by rfl,he,
       probReal_compl_eq_one_sub]
     exact (measurableSet_le ((m.measurable_estimate n).const_mul _) measurable_const)
+
+/-- The actual location estimator has a symmetric double-exponential
+limit on the smooth jump branch with lambda at least three. -/
+theorem heldScale_smooth_contact_limit {l : ℝ} (hl : 3≤l)
+    (s : IIDSample P (boundedQuantileLaw 0 1 l)) (m : EstimatorSequence Ω ℝ)
+    (hm : HeldScaleLocationFits s m) :
+    TendstoInDistribution (fun (n : ℕ) ω ↦ (n:ℝ)*m.estimate n ω) atTop id (fun _ ↦ P)
+      symmetricContactLaw :=
+  contact_limit_of m fun _ ht ↦ heldScale_smooth_contact_tails hl s m hm ht
 
 end Asymptotics.TukeyLambdaRegular
 end
