@@ -2368,6 +2368,17 @@ public import Asymptotics.Families.HuberTailCovariance
 public import Asymptotics.Families.HuberTailFDD
 public import Asymptotics.Families.HuberTailProduct
 public import Asymptotics.Families.HuberTailVector
+public import Asymptotics.Families.HuberTailBase
+public import Asymptotics.Families.HuberTailWidth
+public import Asymptotics.Families.HuberTailIncrement
+public import Asymptotics.Families.HuberTailRow
+public import Asymptotics.Families.HuberTailFunctional
+public import Asymptotics.Families.HuberTailProcess
+public import Asymptotics.Families.HuberTailMoment
+public import Asymptotics.Families.HuberTailDrift
+public import Asymptotics.Families.HuberTailGeometry
+public import Asymptotics.Families.HuberTailLikelihood
+public import Asymptotics.Families.HuberTailFit
 public import Asymptotics.Families.NIGNormalConeChart
 public import Asymptotics.Families.SkewTHalfAgreement
 public import Asymptotics.Families.SkewTHalfApprox

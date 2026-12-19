@@ -9,16 +9,27 @@ standard normals $Z_i$. Write $\phi,\bar\Phi$ for the standard
 normal density and survival function. This proof uses global
 confinement and consistency from the linked argument.
 
-**Lean status.** With standard normal truth and location and scale
-fixed, [HuberTail.finite_vector](../../lean/Asymptotics/Families/HuberTailVector.lean)
-proves joint convergence of log likelihood gains to the values of
-$H$ in (1) at any fixed finite collection of shifts. It assumes
-$b_n\to\infty$ and $n\phi(b_n)/b_n^5\to1$. The cutoff is
-$\max(1,b_n+t/b_n)$, eventually $b_n+t/b_n$ at each fixed shift.
-[HuberTail.sample_covariance](../../lean/Asymptotics/Families/HuberTailCovariance.lean)
-derives the kernel below, including the effect of centering.
-Convergence over a continuum of shifts, maximization and joint
-refitting remain written results. See the
+**Lean status.** For standard normal truth with location and scale
+fixed, [HuberTail.likelihood_limit](../../lean/Asymptotics/Families/HuberTailLikelihood.lean)
+proves convergence of the log likelihood curve in the uniform topology
+on $t\in[A,\infty]$ for every fixed real $A$. Put $u=e^{-t/3}$ to make
+this the closed interval $[0,e^{-A/3}]$, with the normal density at
+$u=0$. The assumptions are $b_n\to\infty$ and $n\phi(b_n)/b_n^5\to1$.
+[HuberTail.reference_exists](../../lean/Asymptotics/Families/HuberTailBase.lean)
+verifies that the exact positive roots below satisfy these assumptions.
+For all sufficiently large $n$, the curve uses the ordinary cutoff
+$b_n+t/b_n$ at every finite shift in the interval.
+
+[HuberTailFit](../../lean/Asymptotics/Families/HuberTailFit.lean)
+proves joint convergence of the maximizing shift and gain to the
+maximizer and maximum of (1) **restricted to this interval**.
+Any measurable choice maximizing with probability tending to one is
+allowed. The limiting maximizer is unique and finite and the maximum
+is positive almost surely. The shift report assigns zero on the
+exceptional exact normal decision. The probability that no finite
+trial beats the specified truth tends to zero. The global argument
+still needs control as $A\to-\infty$ and the joint refit of location
+and scale to compare with the fitted normal. See the
 [verification commands](../asymptotics-coverage/written.md#huber-likelihood-windows).
 
 ## Result
@@ -34,6 +45,16 @@ centered Gaussian process on $\mathbb R$ with covariance
 $$
  K(s,t)=e^{-\max(s,t)}(12+6|s-t|+|s-t|^2).
 $$
+Dividing $G(t)$ by its standard deviation $\sqrt{12}e^{-t/2}$ yields
+stationary noise with correlation
+$$
+ e^{-|h|/2}(1+|h|/2+h^2/12)
+$$
+at lag $h$. This is the Matérn $5/2$ form with length scale $2\sqrt5$.
+[HuberTail.matern_correlation](../../lean/Asymptotics/Families/HuberTailBase.lean)
+checks the identity. [Issue #88](https://github.com/JonasMoss/univariateML/issues/88)
+tracks the state space interpretation and the comparison with Laplace truth.
+
 Define
 $$
  H(t)=G(t)-6e^{-t},\qquad
