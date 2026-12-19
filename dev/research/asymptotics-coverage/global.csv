@@ -382,7 +382,7 @@ genbeta,all free,scale+shape1+shape2+shape3,shape2=1,unbounded,beta.md,lean,Univ
 genbeta,scale,shape1+shape2+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint. True shape2 differs from one.
 genbeta,scale,shape1+shape2+shape3,shape2=1,law,coverage.csv,written,,
 genbeta,scale,shape1+shape2+shape3,lgamma [atlas limit 2],law,coverage.csv,written,,
-genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],law,coverage.csv,written,,
+genbeta,scale,shape1+shape2+shape3,power [atlas limit 3],law,coverage.csv,lean,,
 genbeta,scale+shape1,shape2+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint and lower shape. Includes shape2=1.
 genbeta,scale+shape1+shape3,shape2,interior (regular stratum),law,coverage.csv,lean,,
 genbeta,scale+shape2,shape1+shape3,interior (regular stratum),law,coverage.csv,lean,,Fixed endpoint. True shape2 differs from one.

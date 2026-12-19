@@ -79,9 +79,9 @@ The [translated exponential EMG law](written.md#emg-at-translated-exponential-tr
 [both Bhattacharjee fits at uniform truth](written.md#bhattacharjee-at-uniform-truth)
 and [three half-t laws](written.md#half-t) cover any measurable global
 choice with probability tending to one, including exact face selection.
-Among the 842 law rows, **839** now point directly
-to Lean-labelled evidence and **3** have written evidence. The
-[remaining proof routes](written.md) group those three generalized beta rows into two problems. See the
+Among the 842 law rows, **840** now point directly
+to Lean-labelled evidence and **2** have written evidence. The
+[two remaining rows](written.md) share the generalized beta ridge at unit upper shape. See the
 [row-level qualifications](qualifications.csv) for the hypotheses,
 especially the [corrected GEV sample-size condition](qualifications.md#correction-to-the-gev-fit-hypotheses).
 
@@ -415,7 +415,8 @@ shape one completes the held row. The remaining free-shape case at one
 coincides with the ridge. At a
 [power law ending below the held endpoint](../evaluations/2026-12-13-genbeta-power.md)
 Poisson spacings decide between a smaller endpoint and a finite fit.
-The [profile and width bounds](written.md#smaller-endpoint) are formalized.
+The [joint Lean law](written.md#smaller-endpoint) includes exact
+selection and the conditional distribution of all three finite shapes.
 The [global proof](../evaluations/2026-12-13-genbeta-global.md)
 covers three regular interiors. The [Lean transfers](pointwise-tools.md#regular-coordinate-fits)
 give the global laws, including second shape one with the first shape held. The

@@ -2,8 +2,8 @@
 
 19 December 2026 · [Full map](README.md) · [Row index](written.csv) · [Common proofs](pointwise-tools.md)
 
-Of 842 global law rows, 839 point to Lean-labelled evidence under the
-hypotheses of the cited theorems. The other three all concern generalized beta and have written evidence.
+Of 842 global law rows, 840 point to Lean-labelled evidence under the
+hypotheses of the cited theorems. The two remaining rows describe the same generalized beta ridge at upper shape one.
 A row describes a truth and a fitting mask. Several rows can share one
 experiment, and one row can contain exceptional truths. The index assigns
 each row one primary proof route so that the counts add up.
@@ -57,8 +57,18 @@ below gives a target for assembly or further proof.
 
 | Route | Rows | Shared argument and remaining decision |
 |---|---:|---|
-| `log-edge` | 1 | For generalized beta below its held endpoint, localize globally and transfer the joint law and exact width decision. |
 | `ridge` | 2 | The free-shape gamma row at upper shape one and the explicit ridge row share the same exponential truth. Control the expanding scan in log power and both ends of the scan. |
+
+Start with the [ridge likelihood](../evaluations/2026-12-13-genbeta-ridge.md).
+At upper shape one, [the existing quotient theorem](../../lean/Asymptotics/Families/GenBetaSingularRidge.lean)
+describes a fit restricted to the ridge. Freeing the upper shape adds a
+score indexed by the log power. A first reusable step is a uniform
+quadratic profile bound at each power, with explicit errors over the
+growing central range. The [stationary scan](../evaluations/2026-12-13-genbeta-scan.md)
+then needs the height, location and sign of a near-maximum together
+with the bulk score. The [sparse end](../evaluations/2026-12-13-genbeta-sparse.md)
+needs its own bound, since the positive-shift argument below uses
+$a e^{-ac}\to0$ and fails at $c=0$.
 
 The [NIG guide](../evaluations/2026-12-13-nig-guide.md) explains why its
 12 boundary rows require several arguments. All have Lean evidence.
@@ -135,11 +145,96 @@ puts the probability of any finite trial matching or beating the sharp
 fit at the same rate with $\tau\notin(1,r_0M]$ at most $8400/(r_0M)$.
 [Shape recovery](../../lean/Asymptotics/Families/GenBetaSoftRecovery.lean)
 gives $q/q_*\to1$ for trials doing at least as well as $q_*$ as power
-diverges with $p\le1$ and product bounded below. The remaining work
-is to localize the global fit, transfer the joint rate and maximizing
-width law, and prove exact selection between zero and positive width.
+diverges with $p\le1$ and product bounded below.
+
+The [global fit theorem](../../lean/Asymptotics/Families/GenBetaSoftResult.lean)
+now supplies the missing localization and decision law. Its
+[recovery lemma](../../lean/Asymptotics/Families/GenBetaSoftRecover.lean)
+uses the empty region below $c$. Convergence of the log density above
+$c$ pins down $pa$. Bounded power would then leave positive mass below
+$c$. An [affinity gap](../../lean/Asymptotics/Families/GenBetaSoftAffinity.lean)
+and [empirical comparison](../../lean/Asymptotics/Families/GenBetaSoftExclude.lean)
+give this localization simultaneously for all competitive finite trials.
+[Gamma competitors](../../lean/Asymptotics/Families/GenBetaSoftGamma.lean)
+lose uniformly. The width gap and upper-shape bound give a
+[compact search](../../lean/Asymptotics/Families/GenBetaSoftSearch.lean)
+in $a,p,q/q_*$. It yields [measurable maximizing choices](../../lean/Asymptotics/Families/GenBetaSoftExist.lean)
+with probability tending to one, with either tie preference.
+
+Write $A=pa$, $\tau=nr_0/a$ and $\widehat c=\log q/a$ on the finite
+branch. On the sharp branch use its fitted rate, zero width and
+$\widehat c=\min_i Y_i$. Let $U_0=0$ and let $U_j$ for $j\ge1$ be
+the successive arrivals of a unit-rate Poisson process. For $t>0$ put
+
+$$
+ B(t)=t\log\frac{t}{e^{1-\gamma}\sum_{j\ge0}e^{-U_j/t}},\qquad B(0)=0.
+$$
+
+Let $T$ maximize $B$, and take $E\sim\mathrm{Exp}(1)$ and $G\sim N(0,1)$
+independently of each other and the arrivals. The
+[joint estimator theorem](../../lean/Asymptotics/Families/GenBetaSoftLaw.lean)
+gives, for every measurable choice maximizing with probability tending to one,
+
+$$
+ (\widehat\tau,nr_0(\widehat c-c),\sqrt n(\widehat A-r_0),1_{\{\widehat\tau=0\}})
+ \Rightarrow (T,E+B(T)+(1-\gamma)T,-r_0 G,1_{\{T=0\}}).
+$$
+
+[Approximate maximization](../../lean/Asymptotics/Families/GenBetaSoftJoint.lean)
+suffices to transfer the left gamma race. The [bulk comparison](../../lean/Asymptotics/Families/GenBetaSoftBulk.lean)
+replaces the fitted inverse rate by the sample mean of excesses with
+error $o_P(n^{-1/2})$. The [transition proof](../../lean/Asymptotics/Families/GenBetaSoftTransition.lean)
+bounds the location error by the width times $|\log(q/q_*)|$.
+[Conditional on finite selection](../../lean/Asymptotics/Families/GenBetaSoftConditional.lean)
+the triple $(n\widehat p,\widehat a/n,\log\widehat q/n)$ tends to
+$(T,r_0/T,cr_0/T)$ given $T>0$.
+
+The [width law](../../lean/Asymptotics/Families/GenBetaSoftPositive.lean)
+coincides with the scalar SGED optimizer law, giving $0<P(T=0)<1$.
+[Opposite tie preferences](../../lean/Asymptotics/Families/GenBetaSoftProbability.lean)
+have the same limiting decision probability. With probability tending
+to one all winners therefore agree on the branch. The probability of
+ordinary finite attainment for the original observations $b e^{-Y_i}$
+tends to $1-P(T=0)$. When only the sharp branch wins, its value is
+the unattained supremum over finite triples. Uniqueness within the
+finite branch, the second-order rate correction, gain limits and the
+numerical probability bounds remain in the [written proof](../evaluations/2026-12-13-genbeta-power.md).
+
+### Smaller endpoint verification
+
+The 21 targets below passed together. The axiom check of 88 public
+theorems found only `propext`, `Classical.choice` and `Quot.sound`.
+The GPD module now reuses the shared boundedness lemma in
+[RelativeArgmax](../../lean/Asymptotics/Basic/RelativeArgmax.lean).
+
+```sh
+LEAN_NUM_THREADS=1 nice -n 10 taskset -c 1-3 python3 dev/tools/cloud-lean-check.py \
+  Asymptotics.Families.GPDUnitProfile \
+  Asymptotics.Families.GenBetaSoftAffinity \
+  Asymptotics.Families.GenBetaSoftBounded \
+  Asymptotics.Families.GenBetaSoftBox \
+  Asymptotics.Families.GenBetaSoftBulk \
+  Asymptotics.Families.GenBetaSoftConditional \
+  Asymptotics.Families.GenBetaSoftExclude \
+  Asymptotics.Families.GenBetaSoftExist \
+  Asymptotics.Families.GenBetaSoftFit \
+  Asymptotics.Families.GenBetaSoftGamma \
+  Asymptotics.Families.GenBetaSoftJoint \
+  Asymptotics.Families.GenBetaSoftLaw \
+  Asymptotics.Families.GenBetaSoftLocal \
+  Asymptotics.Families.GenBetaSoftPositive \
+  Asymptotics.Families.GenBetaSoftProbability \
+  Asymptotics.Families.GenBetaSoftRecover \
+  Asymptotics.Families.GenBetaSoftResult \
+  Asymptotics.Families.GenBetaSoftSearch \
+  Asymptotics.Families.GenBetaSoftSharp \
+  Asymptotics.Families.GenBetaSoftTransfer \
+  Asymptotics.Families.GenBetaSoftTransition
+```
 
 ### Generalized beta verification
+
+The following check covers the gamma face.
 
 All 40 targeted modules passed together. The axiom check of 172 public
 theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.

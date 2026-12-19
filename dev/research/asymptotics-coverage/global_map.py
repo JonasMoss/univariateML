@@ -229,7 +229,8 @@ def check_written(rows, evidence):
     table = re.findall(r"^\| `([a-z-]+)` \| (\d+) \|", text, re.MULTILINE)
     if sorted((name, int(n)) for name, n in table) != sorted(counts.items()):
         raise ValueError("Update the route table in written.md")
-    print("Written laws:", len(plan), "rows in", len(counts), "routes")
+    print("Written laws:", len(plan), "rows in", len(counts),
+          "route" if len(counts) == 1 else "routes")
 
 
 def generate():
