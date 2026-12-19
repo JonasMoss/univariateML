@@ -402,7 +402,6 @@ public import Asymptotics.Families.FrechetFixedLaw
 public import Asymptotics.Families.GEVRegularConfine
 public import Asymptotics.Families.GEVUniversalConfine
 public import Asymptotics.Families.GEVPositiveLimit
-public import Asymptotics.Families.MovingSupportSlack
 public import Asymptotics.Families.WeibullClanFiniteEscape
 public import Asymptotics.Families.GenGammaDefectBounds
 public import Asymptotics.Families.GenGammaJets

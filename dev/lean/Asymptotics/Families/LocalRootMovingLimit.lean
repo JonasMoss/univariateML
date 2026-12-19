@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.LocalRootExtended
 public import Asymptotics.Families.LocalRootObservedStep
-public import Asymptotics.Families.MovingSupportSlack
+public import Asymptotics.Local.MovingSupport
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false

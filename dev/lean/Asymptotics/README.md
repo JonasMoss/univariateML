@@ -272,7 +272,7 @@ The Hessian-envelope route instead solves the score equation
 
 File counts are the `Families/` files that mention the hypothesis
 structure, other than the route's own files (`C1*`, `RelativeScoreLLN`,
-`MovingSupportSlack`). They are `grep` counts from 18 December 2026.
+and the former `MovingSupportSlack`). They are `grep` counts from 18 December 2026.
 
 | Route | Hypotheses | Entry theorem | Families |
 | --- | --- | --- | ---: |

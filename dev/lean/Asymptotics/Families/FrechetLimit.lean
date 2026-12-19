@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.FrechetMajorantComparison
 public import Asymptotics.Basic.Gaussian
-public import Asymptotics.Families.MovingSupportSlack
+public import Asymptotics.Local.MovingSupport
 import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
