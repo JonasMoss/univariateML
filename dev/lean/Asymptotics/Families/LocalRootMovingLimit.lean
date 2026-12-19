@@ -63,11 +63,7 @@ theorem compact_limit_of_majorant (s : IIDSample P ν)
     simpa using mom.posDef.dotProduct_mulVec_pos
       (show WithLp.ofLp x≠0 from fun h ↦ hx (WithLp.ofLp_injective 2 h))
   obtain ⟨k,hk,hbound⟩ := exists_quadratic_lower_bound (op I) hpos
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp mom.posDef.isUnit
-  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := by
-    unfold b
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv I hunit,map_one]
-    rfl
+  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := Held.op_inv_right mom.posDef _
   let θb (n : ℕ) (w : Ω) := t+(Real.sqrt (n:ℝ))⁻¹ • b n w
   let A (n : ℕ) (w : Ω) (z : V) :=
     sampleLogLikelihood s U n w t-sampleLogLikelihood s U n w z

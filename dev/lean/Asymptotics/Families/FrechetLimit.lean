@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.FrechetMajorantComparison
 public import Asymptotics.Basic.Gaussian
 public import Asymptotics.Families.MovingSupportSlack
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -62,11 +63,7 @@ theorem slice_mle_limit_near {p : V} (hp : p∈vectorInterior)
     simpa using M.posDef.dotProduct_mulVec_pos
       (show WithLp.ofLp x≠0 from fun h ↦ hx (WithLp.ofLp_injective 2 h))
   obtain ⟨k,hk,hbound⟩ := exists_quadratic_lower_bound (op I) hpos
-  have hunit := (Matrix.isUnit_iff_isUnit_det I).mp M.posDef.isUnit
-  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := by
-    unfold b
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv I hunit,map_one]
-    rfl
+  have hmid (n : ℕ) (w : Ω) : op I (b n w)=u n w := Held.op_inv_right M.posDef _
   let θb (n : ℕ) (w : Ω) := t+(Real.sqrt (n:ℝ))⁻¹ • b n w
   let C (n : ℕ) (w : Ω) (z : F) :=
     sampleLogLikelihood s (VUpper p) n w p-sampleLogLikelihood s (VUpper p) n w (f z)

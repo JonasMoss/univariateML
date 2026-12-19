@@ -6,6 +6,7 @@ public import Asymptotics.Face.BoundComparison
 public import Asymptotics.Face.BoundProbability
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Local.WindowRule
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -147,10 +148,7 @@ theorem window_fit_limit {p : V} (hp : p ∈ vectorAmbient)
   let H := Face.matrixInformation hJ
   have hc : TendstoInDistribution b atTop id (fun _ ↦ P) (multivariateGaussian 0 I⁻¹) :=
     M.inverse_information_clt s
-  have hi (y : U) : op I (op I⁻¹ y) = y := by
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp hJ.isUnit), map_one]
-    rfl
+  have hi (y : U) : op I (op I⁻¹ y) = y := Held.op_inv_right hJ y
   have hT : ∀ᶠ nw in Face.highProbability P, ∀ i, p 1 < s.obs i nw.2 := by
     rw [Face.highProbability_iff]
     exact tendsto_const_nhds.congr (fun _ ↦ (ae_iff.mp (all_above_truth_ae p s)).symm)

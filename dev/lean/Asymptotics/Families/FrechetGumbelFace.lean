@@ -438,10 +438,8 @@ theorem profileQuadratic_law :
     have hh := congrArg (fun q : V ↦ q 2) h
     simp [v,EuclideanSpace.basisFun_apply] at hh
   let w := op seamInformation⁻¹ v
-  have hmid (x : V) : op seamInformation (op seamInformation⁻¹ x)=x := by
-    rw [← mul_apply_eq_comp,← map_mul,Matrix.mul_nonsing_inv seamInformation
-      ((Matrix.isUnit_iff_isUnit_det _).mp seam_information_posDef.isUnit),map_one]
-    rfl
+  have hmid (x : V) : op seamInformation (op seamInformation⁻¹ x)=x :=
+    Held.op_inv_right seam_information_posDef x
   have hpos : 0<⟪v,w⟫_ℝ := by
     change 0<⟪v,op seamInformation⁻¹ v⟫_ℝ
     rw [Matrix.inner_toEuclideanCLM]

@@ -3,6 +3,7 @@ module
 public import Asymptotics.Families.FrechetBoundWindow
 public import Asymptotics.Face.BoundMajorant
 public import Asymptotics.Local.OneBound
+import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
@@ -95,10 +96,7 @@ private theorem slice_comparison {p : V} (hp : p ∈ vectorDomain)
   have hclt : TendstoInDistribution b atTop id (fun _ ↦ P) (multivariateGaussian 0 I⁻¹) :=
     M.inverse_information_clt s
   have hproj := hclt.continuous_comp (Face.continuous_project v (op I⁻¹ v))
-  have hi (y : U) : op I (op I⁻¹ y) = y := by
-    rw [← mul_apply_eq_comp, ← map_mul,
-      Matrix.mul_nonsing_inv I ((Matrix.isUnit_iff_isUnit_det _).mp hJ.isUnit), map_one]
-    rfl
+  have hi (y : U) : op I (op I⁻¹ y) = y := Held.op_inv_right hJ y
   have hpos : v = 0 ∨ 0 < ⟪v, op I⁻¹ v⟫ :=
     or_iff_not_imp_left.mpr (inverse_information_pos hJ)
   obtain ⟨ε, hε, hcomp⟩ := Face.relative_comparison U H.positive (lt_min hδ one_pos)
