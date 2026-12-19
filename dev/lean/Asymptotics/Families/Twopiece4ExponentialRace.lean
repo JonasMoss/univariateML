@@ -59,19 +59,22 @@ theorem arrivals_sum (n : ℕ) (r : ℝ) (x : Fin n→ℝ) (i : Fin n) :
       intro j _
       rw [show n+1-(j.val+1)=n-j.val by omega]
 
+/-- The race is the canonical cumulative harmonic spacing divided by the rate. -/
+theorem arrivals_apply (n : ℕ) (r : ℝ) (x : Fin n→ℝ) (k : Fin n) :
+    arrivals n r x k=expSpacingVector n x k/r := by
+  rw [arrivals_sum,expSpacingVector_apply,Finset.sum_div,← Finset.sum_filter]
+  apply Finset.sum_congr (by ext; simp)
+  intro j _
+  rw [div_div]
+
 /-- Exact finite-sample equality in law for every symmetric observable
 of iid exponential marks and the decreasing-rate race. -/
 theorem arrivals_lintegral (n : ℕ) {r : ℝ} (hr : 0<r)
     (F : (Fin n→ℝ)→ℝ≥0∞) (hF : Measurable F)
     (hsym : ∀ (e : Equiv.Perm (Fin n)) x,F (x ∘ e)=F x) :
     (∫⁻ x,F (arrivals n r x) ∂product n 1)=∫⁻ x,F x ∂product n r := by
-  have he (x : Fin n→ℝ) : arrivals n r x=fun k ↦ expSpacingVector n x k/r := by
-    funext k
-    rw [arrivals_sum,expSpacingVector_apply,Finset.sum_div,← Finset.sum_filter]
-    apply Finset.sum_congr (by ext; simp)
-    intro j _
-    rw [div_div]
-  simp_rw [he]
+  simp_rw [show arrivals n r=fun x k ↦ expSpacingVector n x k/r from
+    funext fun x ↦ funext (arrivals_apply n r x)]
   exact Arrivals.race_lintegral n hr F hF hsym
 
 #print axioms arrivals_sum

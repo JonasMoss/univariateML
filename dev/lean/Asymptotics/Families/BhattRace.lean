@@ -59,22 +59,15 @@ theorem obs_measurable (m a : ℝ) (n : ℕ) : Measurable (obs m a n) := by
   apply Measurable.ite (measurableSet_eq_fun
     ((measurable_pi_apply i.val).comp measurable_fst) measurable_const) <;> fun_prop
 
+theorem clock_coupled {n i : ℕ} (hi : i < n) (x : ℕ → ℝ) :
+    clock n i x = OrderedArrivals.coupled x n i := by
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  rw [Nat.cast_sub ((Nat.le_of_lt_succ (Finset.mem_range.mp hj)).trans hi.le), mul_div_assoc]
+
 theorem clock_eq (n : ℕ) (i : Fin n) (x : ℕ → ℝ) :
     clock n i.val x = arrivals n (1 / (n : ℝ)) (fun j ↦ x j.val) i := by
-  rw [arrivals_sum, Finset.sum_fin_eq_sum_range, clock]
-  symm
-  rw [← Finset.sum_subset (Finset.range_subset_range.mpr i.isLt)]
-  · apply Finset.sum_congr rfl
-    intro j hj
-    have hji := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    have hjn := hji.trans_lt i.isLt
-    rw [dite_eq_left hjn, ite_eq_left (show (⟨j, hjn⟩ : Fin n) ≤ i from hji), Nat.cast_sub hjn.le]
-    dsimp
-    rw [div_mul_eq_div_div, one_div, div_inv_eq_mul, div_mul_eq_mul_div, mul_comm]
-  · intro j hj hnot
-    have hji := not_lt.mp (Finset.mem_range.not.mp hnot)
-    have hjn := Finset.mem_range.mp hj
-    rw [dite_eq_left hjn, ite_eq_right (show ¬(⟨j, hjn⟩ : Fin n) ≤ i from not_le.mpr hji)]
+  rw [clock_coupled i.isLt, arrivals_apply]
+  exact (Arrivals.expSpacing_eq_coupled i.isLt x).symm
 
 private abbrev Marks (n : ℕ) := (Fin n → Bool) × (Fin n → ℝ)
 

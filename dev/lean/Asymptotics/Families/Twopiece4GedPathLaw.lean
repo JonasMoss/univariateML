@@ -56,13 +56,7 @@ theorem headTail_law : stdExpSpace.map headTail=law := by
   rw [stdExpSpace_def,law,stdExpSpace_def]
   exact hh
 
-theorem raw_positive : ∀ᵐ x ∂stdExpSpace,∀ j,0<x j := by
-  let _ := isProbabilityMeasure_expMeasure (r:=1) one_pos
-  apply ae_all_iff.2
-  intro j
-  rw [stdExpSpace_def]
-  exact TauCeti.Probability.ae_pos_of_hasLaw_expMeasure
-    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ expMeasure 1) j).hasLaw
+theorem raw_positive : ∀ᵐ x ∂stdExpSpace,∀ j,0<x j := Arrivals.positive
 
 theorem tail_good : ∀ᵐ x ∂stdExpSpace,(headTail x).1∈goodTail := by
   let _ := isProbabilityMeasure_expMeasure (r:=1) one_pos

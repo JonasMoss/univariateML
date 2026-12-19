@@ -227,13 +227,7 @@ theorem arrival_total {n : ℕ} (hn : 0<n) (x : Fin n→ℝ) :
   field_simp [hnR.ne',hj.ne']
 
 theorem raw_mean_ae : ∀ᵐ x ∂stdExpSpace,
-    Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹*∑ i∈Finset.range n,x i) atTop (𝓝 1) := by
-  let _ := isProbabilityMeasure_expMeasure (r:=1) one_pos
-  have hi : Integrable (fun x : ℝ ↦ x) (expMeasure 1) := by
-    simpa [id] using TauCeti.Probability.integrable_pow_expMeasure (r:=1) one_pos 1
-  have H := TauCeti.Probability.strong_law_ae_infinitePi (expMeasure 1) hi
-  rw [TauCeti.Probability.integral_id_expMeasure one_pos,inv_one] at H
-  simpa only [stdExpSpace_def,id_eq,smul_eq_mul] using H
+    Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹*∑ i∈Finset.range n,x i) atTop (𝓝 1) := Arrivals.mean
 
 theorem splice_bulk_diff (n : ℕ) (w : ℕ→ℝ) :
     bulk n (splice n w)-bulk n (odd w)=

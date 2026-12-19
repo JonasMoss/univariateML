@@ -14,15 +14,9 @@ noncomputable def scaledArrival (n : ℕ) (x : ℕ→ℝ) (i : Fin n) :=
 
 theorem scaled_eq {n : ℕ} (hn : 0<n) (x : ℕ→ℝ) (i : Fin n) :
     scaledArrival n x i= ∑ j : Fin n, if j ≤ i then x j.val/((n-j.val:ℕ):ℝ) else 0 := by
-  unfold scaledArrival
-  rw [arrivals_sum,Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro j _
-  split_ifs
-  · have h : ((n-j.val:ℕ):ℝ)≠0 := by exact_mod_cast Nat.sub_ne_zero_of_lt j.isLt
-    have hn' : (n:ℝ)≠0 := by exact_mod_cast hn.ne'
-    field_simp [h,hn']
-  · simp
+  rw [scaledArrival,arrivals_apply,div_div,one_div_mul_cancel (show (n:ℝ)≠0 by exact_mod_cast hn.ne'),
+    div_one,expSpacingVector_apply,← Finset.sum_filter]
+  exact Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl
 
 theorem scaled_nonneg {n : ℕ} (hn : 0<n) {x : ℕ→ℝ} (hx : ∀ j,0≤x j) (i : Fin n) :
     0≤scaledArrival n x i := by
