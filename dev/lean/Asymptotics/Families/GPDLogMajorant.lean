@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.GPDPositiveJoint
 import all Asymptotics.Endpoint.GPDJointLimit
-public import Asymptotics.Families.MovingSupportSlack
+public import Asymptotics.Local.MovingSupport
 public import Asymptotics.Families.FrechetMajorantVector
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
