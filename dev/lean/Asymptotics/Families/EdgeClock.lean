@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.EdgeConfine
 public import Asymptotics.Families.EdgePrefix
 public import Asymptotics.Families.EdgeSpacings
-import TauCeti.Probability.StrongLaw
+import Asymptotics.Edge.Arrivals
 
 set_option linter.style.header false
 
@@ -24,12 +24,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 namespace Asymptotics.ThinEdge
 
 theorem clock_rate : ∀ᵐ w ∂spacingLaw, UnitRate (clock w) := by
-  let _ := isProbabilityMeasure_expMeasure (r := 1) one_pos
-  have hi : Integrable (fun x : ℝ ↦ x) (expMeasure 1) := by
-    simpa using TauCeti.Probability.integrable_pow_expMeasure (r := 1) one_pos 1
-  have h := TauCeti.Probability.strong_law_ae_infinitePi (expMeasure 1) hi
-  rw [TauCeti.Probability.integral_id_expMeasure one_pos, inv_one] at h
-  filter_upwards [h] with w hw
+  filter_upwards [stdExpSpace_def ▸ Arrivals.mean] with w hw
   simpa only [UnitRate, clock, smul_eq_mul, div_eq_inv_mul, Nat.cast_add,
     Nat.cast_one, Function.comp_def] using hw.comp (tendsto_add_atTop_nat 1)
 
