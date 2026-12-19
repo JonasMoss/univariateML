@@ -142,82 +142,40 @@ noncomputable def experiment (ha : ∀ b, 0 < a b) {V : Path → ℝ} (hm : Meas
     · ring
 
 
-open BhattSelector (Data encode encode_measurable smooth_sigma)
+open BhattSelector (encode encode_measurable)
 
-noncomputable def term (x : Data) (p : Point) (i : ℕ) :=
-  loss (((x i).1 - ((x i).2 * p.1.1 + (1 - (x i).2) * p.1.2)) *
-    ((x i).2 * (a true)⁻¹ + (1 - (x i).2) * (a false)⁻¹) / p.2)
+theorem loss_continuous : Continuous loss := by unfold loss; fun_prop
 
 theorem term_eq (w : Path) (p : Point) :
-    term a (encode held w) p = penalty a held w p := by
+    BhattSelector.term loss a (encode held w) p = penalty a held w p := by
   funext i
-  unfold term encode penalty side
+  unfold BhattSelector.term encode penalty side
   cases w.1 i <;> simp [div_eq_mul_inv] <;> congr 1 <;> ring
 
-noncomputable def F (x : Data) (p : Point) :=
-  if 0 < p.2 then total p.1 - ∑' i, term a x p i else 0
-
-theorem F_eq (w : Path) : F a (encode held w) = limit a held w := by
+theorem F_eq (w : Path) : BhattSelector.F loss a (encode held w) = limit a held w := by
   funext p
-  simp only [F, term_eq, limit]
+  simp only [BhattSelector.F, term_eq, limit]
 
-theorem measurable_F : Measurable (Function.uncurry (F a)) := by
-  unfold Function.uncurry F total
-  refine Measurable.ite (measurableSet_lt measurable_const measurable_snd.snd)
-    (Measurable.sub (by fun_prop) (Measurable.tsum fun i ↦ ?_)) measurable_const
-  unfold term loss
-  fun_prop
+theorem limit_usc (ha : ∀ b, 0 < a b) {w : Path} (hw : Good w) :
+    UpperSemicontinuousOn (limit a held w) (smooth held) :=
+  BhattSelector.limit_usc loss_continuous (fun _ ↦ (loss_pos _).le) held (F_eq a held)
+    fun p hp ↦ by rw [term_eq]; exact summable a held ha hw hp.1
 
-noncomputable def envelope (x : Data) (p : Point) : EReal :=
-  ⨅ n : ℕ, ((total p.1 - ∑ i ∈ Finset.range n, term a x p i : ℝ) : EReal)
+noncomputable def choice (ha : ∀ b, 0 < a b) :=
+  (BhattSelector.exists_winner loss_continuous (fun _ ↦ (loss_pos _).le) held (F_eq a held)
+    fun _ hw p hp ↦ by rw [term_eq]; exact summable a held ha hw hp.1).some
 
-theorem usc :
-    UpperSemicontinuousOn (Function.uncurry (envelope a)) (univ ×ˢ smooth held) := by
-  apply upperSemicontinuousOn_iInf (f := fun n (z : Data × Point) ↦
-    ((total z.2.1 - ∑ i ∈ Finset.range n, term a z.1 z.2 i : ℝ) : EReal))
-  intro n
-  apply ContinuousOn.upperSemicontinuousOn
-  apply continuous_coe_real_ereal.comp_continuousOn
-  intro z hz
-  have hp : 0 < z.2.2 := hz.2.1
-  apply ContinuousAt.continuousWithinAt
-  unfold total term loss
-  fun_prop (disch := exact hp.ne')
-
-theorem envelope_eq (ha : ∀ b, 0 < a b) {w : Path} (hw : Good w)
-    (p : Point) (hp : p ∈ smooth held) :
-    envelope a (encode held w) p = F a (encode held w) p := by
-  simp only [envelope, F, term_eq, ite_eq_left hp.1]
-  apply iInf_eq_of_tendsto
-  · intro j k hjk
-    apply EReal.coe_le_coe
-    apply sub_le_sub_left
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hjk)
-      (fun _ _ _ ↦ (loss_pos _).le)
-  · exact (continuous_coe_real_ereal.tendsto _).comp
-      ((summable a held ha hw hp.1).hasSum.tendsto_sum_nat.const_sub _)
-
-theorem choose (ha : ∀ b, 0 < a b) :
-    ∃ g : Path → Point, Measurable g ∧ ∀ w, g w ∈ insert 0 (smooth held) ∧
-      (Good w → (∃ p ∈ insert 0 (smooth held),
-        IsMaxOn (limit a held w) (insert 0 (smooth held)) p) →
-        IsMaxOn (limit a held w) (insert 0 (smooth held)) (g w)) := by
-  obtain ⟨g, hg, hw⟩ := SmoothingWinner.selector (0 : Point) (smooth_sigma held)
-    ⟨((0,0),1), one_pos, fun _ ↦ rfl⟩ (measurable_F a) (usc a held)
-  refine ⟨g ∘ encode held, hg.comp (encode_measurable held), fun w ↦ ⟨(hw _).1, ?_⟩⟩
-  rw [← F_eq]
-  exact fun h he ↦ ((hw _).2 (envelope_eq a held ha h) he).1
-
-noncomputable def winner (ha : ∀ b, 0 < a b) := (choose a held ha).choose
+noncomputable def winner (ha : ∀ b, 0 < a b) := (choice a held ha).pick
 
 theorem measurable_winner (ha : ∀ b, 0 < a b) : Measurable (winner a held ha) :=
-  (choose a held ha).choose_spec.1
+  (choice a held ha).measurable
 
 noncomputable def value (ha : ∀ b, 0 < a b) (w : Path) := limit a held w (winner a held ha w)
 
 theorem measurable_value (ha : ∀ b, 0 < a b) : Measurable (value a held ha) := by
   change Measurable (fun w ↦ limit a held w (winner a held ha w))
   simp only [← F_eq]
-  exact (measurable_F a).comp ((encode_measurable held).prodMk (measurable_winner a held ha))
+  exact (BhattSelector.measurable_F _ _ loss_continuous).comp
+    ((encode_measurable held).prodMk (measurable_winner a held ha))
 
 end Asymptotics.GedWinner

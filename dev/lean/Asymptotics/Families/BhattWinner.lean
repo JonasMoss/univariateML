@@ -30,8 +30,7 @@ theorem spec (hw : Good w) (held : Bool) :
     winner held w ∈ insert 0 (smooth held) ∧
       IsMaxOn (limit held w) (insert 0 (smooth held)) (winner held w) := by
   obtain ⟨_,W,hc⟩ := BhattLocalization.localization hw held
-  exact ⟨((choose held).choose_spec.2 w).1,
-    ((choose held).choose_spec.2 w).2 hw (W.exists_limit (W.attain hc))⟩
+  exact (choice held).spec ⟨hw, W.exists_limit (W.attain hc)⟩
 
 theorem unique (held : Bool) : ∀ᵐ w ∂law, {p | p ∈ insert (0 : Point) (smooth held) ∧
     IsMaxOn (limit held w) (insert 0 (smooth held)) p}.Subsingleton :=

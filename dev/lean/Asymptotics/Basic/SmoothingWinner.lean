@@ -203,6 +203,13 @@ theorem measurable_value (hL : Measurable (Function.uncurry L)) :
     Measurable fun x ↦ L x (W.pick x) :=
   hL.comp (measurable_id.prodMk W.measurable)
 
+/-- Pull back along a measurable map onto a good set where the criteria agree. -/
+def comp {E : Type*} [MeasurableSpace E] {e : E → D} (he : Measurable e) {G' : Set E}
+    {L' : E → A → ℝ} (hG : ∀ y ∈ G', e y ∈ G ∧ L (e y) = L' y) :
+    Winner (fun y ↦ T (e y)) G' L' :=
+  ⟨W.pick ∘ e, W.measurable.comp he, fun y ↦ W.mem (e y),
+    fun y hy ↦ (hG y hy).2 ▸ W.max (e y) (hG y hy).1⟩
+
 /-- Almost sure uniqueness identifies every maximizer with the chosen trial. -/
 theorem unique_winner {μ : MeasureTheory.Measure D} (hG : ∀ᵐ x ∂μ, x ∈ G)
     (hu : ∀ᵐ x ∂μ, {p | p ∈ T x ∧ IsMaxOn (L x) (T x) p}.Subsingleton) :
@@ -240,7 +247,7 @@ theorem envelope_eq {b : A → ℝ} {t : D → A → ℕ → ℝ} {x : D} {p : A
     ((continuous_coe_real_ereal.tendsto _).comp (hs.hasSum.tendsto_sum_nat.const_sub _))
 
 /-- On a slice where the criterion is the series, it is upper semicontinuous. -/
-theorem series_usc {S : Set A} {b : A → ℝ} {t : D → A → ℕ → ℝ} (hb : ContinuousOn b S)
+theorem series_usc {x : D} {S : Set A} {b : A → ℝ} {t : D → A → ℕ → ℝ} (hb : ContinuousOn b S)
     (ht : ∀ i, ContinuousOn (fun z : D × A ↦ t z.1 z.2 i) (univ ×ˢ S))
     (h0 : ∀ p i, 0 ≤ t x p i) {F : A → ℝ}
     (hF : ∀ p ∈ S, Summable (t x p) ∧ F p = b p - ∑' i, t x p i) :

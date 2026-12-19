@@ -196,42 +196,12 @@ theorem window (ha : ∀ b, 0 < a b) (hw : Good w) :
 theorem attain (ha : ∀ b, 0 < a b) (hw : Good w) :
     ∃ p ∈ insert 0 (smooth held), IsMaxOn (limit a held w) (insert 0 (smooth held)) p := by
   obtain ⟨K,hK,hs,hc⟩ := window a held ha hw
-  have h0 : limit a held w 0 = 0 := by simp [limit]
-  by_cases h : ∃ p ∈ smooth held, 0 ≤ limit a held w p
-  · obtain ⟨p,hp,hv⟩ := h
-    let x := BhattSelector.encode held w
-    obtain ⟨⟨y,q⟩,⟨hy,hq⟩,hm⟩ := UpperSemicontinuousOn.exists_isMaxOn
-      ((singleton_nonempty x).prod (show K.Nonempty from ⟨p, hc p hp hv⟩))
-      (isCompact_singleton.prod hK)
-      ((usc a held).mono (fun _ h ↦ ⟨trivial,hs h.2⟩))
-    change y = x at hy
-    subst y
-    have he (r : Point) (hr : r ∈ K) : limit a held w r ≤ limit a held w q := by
-      have hh : envelope a x r ≤ envelope a x q := hm (show (x,r) ∈ {x} ×ˢ K from ⟨rfl,hr⟩)
-      unfold x at hh
-      rw [envelope_eq a held ha hw _ (hs hr), envelope_eq a held ha hw _ (hs hq),
-        F_eq, EReal.coe_le_coe_iff] at hh
-      exact hh
-    have hq0 := hv.trans (he p (hc p hp hv))
-    refine ⟨q, Or.inr (hs hq), ?_⟩
-    intro r hr
-    rcases hr with rfl | hr
-    · exact h0.le.trans hq0
-    rcases le_total (limit a held w r) 0 with hl | hl
-    · exact hl.trans hq0
-    exact he r (hc r hr hl)
-  · push Not at h
-    refine ⟨0, Or.inl rfl, ?_⟩
-    intro r hr
-    rcases hr with rfl | hr
-    · exact le_rfl
-    exact (h r hr).le.trans h0.ge
+  exact SmoothingWinner.attain_of_usc hK hs (by simp [limit]) hc ((limit_usc a held ha hw).mono hs)
 
 theorem spec (ha : ∀ b, 0 < a b) (hw : Good w) :
     winner a held ha w ∈ insert 0 (smooth held) ∧
       IsMaxOn (limit a held w) (insert 0 (smooth held)) (winner a held ha w) :=
-  ⟨((choose a held ha).choose_spec.2 w).1,
-    ((choose a held ha).choose_spec.2 w).2 hw (attain a held ha hw)⟩
+  (choice a held ha).spec ⟨hw, attain a held ha hw⟩
 
 /-- For a fixed positive side ratio, the two-edge Poisson experiment has
 a unique maximizer almost surely, including in the held-mean chart. -/
