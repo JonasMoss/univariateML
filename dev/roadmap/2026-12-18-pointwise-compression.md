@@ -475,6 +475,16 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
   `Beta`, `Gamma` and `TrGamma` (a proof change). The
   `consistent_of_positive_excludes (K:=D)` follow-up above no longer
   matches any file.
+* Hidden `sorry` (fixed in `c81aa0cd`). A `variable` line in
+  `Local/RelativeScoreLLN` used the local notation `V`, and its `d`
+  elaborated to `sorry` without an error. Five theorems
+  (`LocalData.localExpansion`, `near_mle_limit`, and the
+  `TwoPieceStudent` and `TukeyLambda` held limits) depended on `sorryAx`.
+  Every full build since at least 18 December had printed 5 or 6
+  "declaration uses `sorry`" warnings, while source greps found nothing.
+  On 20 December the [audit](../lean/AsymptoticsAudit.lean) checked all
+  57,504 theorems in 3,195 modules and found no axiom beyond `propext`,
+  `Classical.choice` and `Quot.sound` (*checked*).
 
 ## Trigger to revisit
 
@@ -490,7 +500,9 @@ now also has to move the new `Edge/` imports of `Endpoint/PowerBeta`.
   and the written notes in the same commit.
 * `python3 dev/research/asymptotics-coverage/global_map.py --check` and
   `python3 dev/tools/check_links.py` pass.
-* The full Lean build passes. The transitive axiom check allows only
+* The full Lean build passes with no "declaration uses `sorry`" warning
+  in its log. The transitive axiom check
+  ([`AsymptoticsAudit.lean`](../lean/AsymptoticsAudit.lean)) allows only
   `propext`, `Classical.choice` and `Quot.sound`, as in the
   [formalization plan](2026-12-14-pointwise-lean.md#common-proofs-after-the-first-transfer).
 * Record the line and file counts before and after each step.
