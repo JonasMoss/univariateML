@@ -82,34 +82,33 @@ theorem sharp_rates (hA : 0 < A) (hB : 0 < B) (s : IIDSample P (law A B))
   · exact Or.inr ⟨q,hq,hb',hw⟩
   exact Or.inl ⟨q,hq,0,le_rfl,by simpa [energy],by simpa using hw,fun h ↦ hfar.not_ge h.1⟩
 
+theorem domain_ball {q : Triple} (hn : ‖q - center‖ ≤ 1 / 2) : q ∈ fixedRateDomain := by
+  have h (i) := (PiLp.norm_apply_le (q - center) i).trans hn
+  have h₁ : |q 1-1| ≤ 1 / 2 := by simpa [center] using h 1
+  have h₂ : |q 2-1| ≤ 1 / 2 := by simpa [center] using h 2
+  exact ⟨by linarith [(abs_le.mp h₁).1],by linarith [(abs_le.mp h₂).1]⟩
+
+/-- The regular parameters of a ball around the sharp fit, of radius at most one half. -/
+@[expose] noncomputable def box (hA : 0 < A) (hB : 0 < B) {r : ℝ} (hr : 0 ≤ r) : Search where
+  region := regular A B '' Metric.closedBall center (min r (1 / 2))
+  compact := (isCompact_closedBall _ _).image (by unfold regular; fun_prop)
+  ne := ⟨_,center,Metric.mem_closedBall_self (le_min hr (by norm_num)),rfl⟩
+  pos := by
+    rintro _ ⟨q,hq,rfl⟩
+    rw [Metric.mem_closedBall,dist_eq_norm,le_min_iff] at hq
+    exact ⟨mul_pos hA (domain_ball hq.2).1,mul_pos hB (domain_ball hq.2).2⟩
+
 private theorem sharp_maximum (hA : 0 < A) (hB : 0 < B) (n : ℕ) (x : ℕ → ℝ)
     (hloc : ∀ q ∈ fixedRateDomain, jointLog n x 0 (0, A, B) ≤ jointLog n x 0 (regular A B q) →
       ‖q - center‖ ≤ 1 / 2) :
     ∃ q ∈ fixedRateDomain, ∀ z ∈ fixedRateDomain,
       jointLog n x 0 (regular A B z) ≤ jointLog n x 0 (regular A B q) := by
-  let F := Metric.closedBall center (1/2)
-  have hc : center ∈ F := Metric.mem_closedBall_self (by norm_num)
-  have hf : F ⊆ fixedRateDomain := by
-    intro q hq
-    have hn : ‖q-center‖ ≤ 1/2 := by simpa [F,Metric.mem_closedBall,dist_eq_norm] using hq
-    have h (i) := (PiLp.norm_apply_le (q-center) i).trans hn
-    have h₁ : |q 1-1| ≤ 1/2 := by simpa [center] using h 1
-    have h₂ : |q 2-1| ≤ 1/2 := by simpa [center] using h 2
-    exact ⟨by linarith [(abs_le.mp h₁).1],by linarith [(abs_le.mp h₂).1]⟩
-  let K : Search :=
-    { region := regular A B '' F
-      compact := (isCompact_closedBall _ _).image (by unfold regular; fun_prop)
-      ne := ⟨_,center,hc,rfl⟩
-      pos := by
-        rintro _ ⟨q,hq,rfl⟩
-        exact ⟨mul_pos hA (hf hq).1,mul_pos hB (hf hq).2⟩ }
-  obtain ⟨_,⟨q,hq,rfl⟩,_,hmax⟩ := attained K n x (le_refl 0)
-  refine ⟨q,hf hq,?_⟩
+  obtain ⟨_,⟨q,hq,rfl⟩,_,hmax⟩ := attained (box hA hB (r := 1/2) (by norm_num)) n x le_rfl
+  refine ⟨q,domain_ball (by simpa [dist_eq_norm] using hq),?_⟩
   intro z hz
   by_cases h : jointLog n x 0 (0,A,B) ≤ jointLog n x 0 (regular A B z)
-  · have hz' : z ∈ F := Metric.mem_closedBall.mpr (by rw [dist_eq_norm]; exact hloc z hz h)
-    exact hmax _ ⟨z,hz',rfl⟩
-  · exact (lt_of_not_ge h).le.trans (hmax _ ⟨center,hc,regular_center A B⟩)
+  · exact hmax _ (mem_image_of_mem _ (by simpa [dist_eq_norm] using hloc z hz h))
+  · exact (lt_of_not_ge h).le.trans (hmax _ ⟨center,by simp,regular_center A B⟩)
 
 /-- One finite trial beats the unrestricted sharp maximum, even with
 any prescribed positive cap T on the rescaled width. -/

@@ -1,7 +1,9 @@
 module
 
-public import Asymptotics.Families.GB2CubicFit
-public import Asymptotics.Families.GB2CubicZoom
+public import Asymptotics.Families.GB2CubicWindow
+public import Asymptotics.Families.RateupArgmaxUnique
+public import Asymptotics.Families.RateupWindowArgmax
+public import Asymptotics.Basic.WindowWinner
 public import Asymptotics.Basic.Decorrelation
 import Asymptotics.Families.RateupGlobalWindows
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
@@ -13,7 +15,8 @@ set_option linter.style.header false
 Use a coordinate in which the variance is cubic. Regression on
 the terminal value gives uniqueness for any continuous drift.
 Decorrelation at shrinking scales gives positive gains arbitrarily
-close to the origin under the likelihood drift.
+close to the origin under the likelihood drift. A drift whose ratio to
+the cubed width converges is uniformly approximated on the window.
 
 ## Deviations
 
@@ -23,6 +26,103 @@ marginals. It concerns compact windows containing zero.
 
 @[expose] public section
 open Real Filter Topology MeasureTheory ProbabilityTheory Set
+namespace Asymptotics.GB2Cubic
+noncomputable section
+
+abbrev Paths := C(Window,ℝ)
+
+theorem width_strict {T : ℝ} (hT : 0 < T) : StrictMono (width T) := by
+  intro s t h
+  have hs : (s : ℝ) < (t : ℝ) := h
+  unfold width
+  gcongr
+
+def radius (n : ℕ) := 1/((n : ℝ)+1)
+
+theorem radius_pos (n : ℕ) : 0 < radius n := by unfold radius; positivity
+
+theorem radius_limit : Tendsto radius atTop (𝓝 0) :=
+  tendsto_one_div_add_atTop_nhds_zero_nat
+
+def near (n : ℕ) : Window := ⟨2 * radius n ^ 2 - 1,by
+  have hp := radius_pos n
+  have hl : radius n ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
+  rw [Metric.mem_closedBall,Real.dist_eq,sub_zero,abs_le]
+  constructor <;> nlinarith⟩
+
+theorem width_near (T : ℝ) (n : ℕ) : width T (near n) = T * radius n ^ 2 := by
+  unfold width near
+  dsimp
+  ring
+
+def best : Paths → Window := RateupWindowArgmax.compact_selector_exists.choose
+
+theorem best_measurable : Measurable best :=
+  RateupWindowArgmax.compact_selector_exists.choose_spec.1
+
+theorem best_max (f : Paths) : IsMaxOn f univ (best f) :=
+  RateupWindowArgmax.compact_selector_exists.choose_spec.2 f
+
+def outcome (T : ℝ) (f : Paths) (s : Window) := (width T s,f s)
+
+theorem outcome_continuous (T : ℝ) : Continuous (fun p : Paths × Window ↦ outcome T p.1 p.2) :=
+  ((width_continuous T).comp continuous_snd).prodMk continuous_eval
+
+/-- A window path whose deterministic part is `n g(step n * w)` converges to the
+cubic drift `c w³` when `g w / w³ → c` from the right. -/
+theorem drift_window {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {g : ℝ → ℝ} {c T : ℝ} (hT : 0 < T) {Q : Measure Paths} [IsProbabilityMeasure Q]
+    {X L : ℕ → Ω → Paths}
+    (hX : TendstoInDistribution X atTop id (fun _ ↦ P) Q)
+    (hg : Tendsto (fun w ↦ g w / w ^ 3) (𝓝[>] 0) (𝓝 c)) (h0 : g 0 = 0) {d : Paths}
+    (hd : ∀ s, d s = c * width T s ^ 3)
+    (hL : ∀ n ω s, L n ω s = X n ω s + n * g (step n * width T s)) :
+    TendstoInDistribution L atTop (fun f : Paths ↦ f + d) (fun _ ↦ P) Q := by
+  have hc (n : ℕ) : Continuous (fun s ↦ (n : ℝ) * g (step n * width T s)) := by
+    obtain ⟨ω,-⟩ := nonempty_of_measure_ne_zero (μ := P) (s := univ) (by simp)
+    exact ((L n ω).continuous.sub (X n ω).continuous).congr fun s ↦ by
+      change L n ω s - X n ω s = _
+      rw [hL]; ring
+  let M (n : ℕ) : Paths := ⟨_,hc n⟩
+  have hM : Tendsto M atTop (𝓝 d) := by
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    obtain ⟨δ,hδ,hd'⟩ := Metric.tendsto_nhdsWithin_nhds.mp hg (ε/2/T^3) (by positivity)
+    have ht : Tendsto (fun n ↦ step n*T) atTop (𝓝 0) := by
+      simpa using (tendsto_nhdsWithin_iff.mp step_limit).1.mul_const T
+    filter_upwards [eventually_gt_atTop 0,ht.eventually (gt_mem_nhds hδ)] with n hn hn'
+    apply (ContinuousMap.dist_le (half_pos hε).le).mpr ?_ |>.trans_lt (half_lt_self hε)
+    intro s
+    change dist ((n : ℝ) * g (step n * width T s)) (d s) ≤ ε/2
+    rw [hd]
+    obtain ⟨hs,hs'⟩ := width_bounds hT s
+    rcases hs.eq_or_lt with hz|hs
+    · simp [← hz,h0,(half_pos hε).le]
+    have hp := mul_pos (step_pos hn) hs
+    have hl := hd' (show step n*width T s ∈ Set.Ioi 0 from hp)
+      (by rw [Real.dist_eq,sub_zero,abs_of_pos hp]
+          exact (mul_le_mul_of_nonneg_left hs' (step_nonneg n)).trans_lt hn')
+    rw [Real.dist_eq] at hl ⊢
+    have he (a : ℝ) : (n : ℝ)*a = a/(step n*width T s)^3*width T s^3 := by
+      have hh : (n : ℝ) = 1 / step n ^ 3 :=
+        (eq_div_iff (pow_pos (step_pos hn) 3).ne').mpr (step_cube hn)
+      conv_lhs => lhs; rw [hh]
+      have := step_pos hn
+      field_simp
+    rw [he,← sub_mul,abs_mul,abs_of_pos (pow_pos hs 3)]
+    exact (mul_le_mul hl.le (pow_le_pow_left₀ hs.le hs' 3) (by positivity)
+      (by positivity)).trans_eq (div_mul_cancel₀ _ (by positivity))
+  have hm : TendstoInMeasure P (fun n (_ : Ω) ↦ M n) atTop (fun _ ↦ d) :=
+    tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const) (ae_of_all _ fun _ ↦ hM)
+  refine (hX.add_of_tendstoInMeasure_const hm (fun _ ↦ aemeasurable_const)).congr
+    (fun n ↦ ae_of_all _ fun ω ↦ ?_) EventuallyEq.rfl
+  ext s
+  rw [hL]
+  rfl
+
+end
+end Asymptotics.GB2Cubic
+
 namespace Asymptotics.CubicGaussian
 open RateupArgmaxUnique
 open GB2Cubic (Window Paths width lo hi width_bounds width_lo width_hi width_strict

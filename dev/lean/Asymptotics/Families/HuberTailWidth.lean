@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.HuberTailVector
-public import Asymptotics.Families.HuberGaussianWindow
+public import Asymptotics.Families.CubicGaussian
 
 set_option linter.style.header false
 

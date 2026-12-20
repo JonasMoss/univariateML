@@ -57,20 +57,12 @@ theorem width_law {hA : 0 < A} {hB : 0 < B} {s : IIDSample P (law A B)}
     (hwin : ∀ᶠ i in highProbability P, Global s i.1 i.2 (z i.1 i.2)) :
     TendstoInDistribution (observed hA hB s z) atTop (Prod.map report id)
       (fun _ ↦ P) (H.prod (normal A B)) := by
-  refine winner_of_windows (observed_meas hA hB s hz)
-    (report_meas.prodMap measurable_id).aemeasurable ?_
-  intro η hη F hF
+  refine HuberHalfLine.window_law (Z := normalizedScore s (score A B))
+    (observed_meas hA hB s hz) hh.coherent hs fun η hη ↦ ?_
   have hη' : 0 < η/2 := ENNReal.div_pos hη.ne' (by norm_num)
   obtain ⟨M,hM,hm⟩ := global_rates hA hB s (W := 0) le_rfl hη'
-  obtain ⟨j,hstab,hj⟩ := ((window_stability hh hA hB hs hη).and
-    (RateupGlobalWindows.radius_tendsto.eventually (eventually_ge_atTop M))).exists
-  have h := section_joint hw j (box_local hA hB hM (cap_pos j))
-  have hd := h.continuous_comp (g := fun z : Paths × Triple ↦ (z,z.1)) (by fun_prop)
-  let R (z : (Paths × Triple) × Window) := (outcome (cap j) z.1.1 z.2,z.1.2)
-  have hc : Continuous R := ((outcome_continuous _).comp
-    (continuous_fst.fst.prodMk continuous_snd)).prodMk continuous_fst.snd
-  refine compact_winner_bound (a := observed hA hB s z) (b := Prod.map report id)
-    hc hd ?_ hstab F hF
+  refine ⟨_,fun j ↦ section_joint hw j (box_local hA hB hM (cap_pos j)),?_⟩
+  filter_upwards [RateupGlobalWindows.radius_tendsto.eventually (eventually_ge_atTop M)] with j hj
   have hr : Tendsto (fun n : ℕ ↦ M / sqrt (n:ℝ)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
   filter_upwards [hr.eventually (ge_mem_nhds (show (0:ℝ) < 1/2 by norm_num)),hm,

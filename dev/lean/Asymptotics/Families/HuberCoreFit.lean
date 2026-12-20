@@ -1,7 +1,6 @@
 module
 
 public import Asymptotics.Families.HuberCoreCovariance
-public import Asymptotics.Families.HuberGaussianWindow
 
 set_option linter.style.header false
 

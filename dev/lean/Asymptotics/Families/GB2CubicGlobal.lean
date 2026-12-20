@@ -83,22 +83,7 @@ private theorem compact_winner (hA : 0 < A) (hB : 0 < B) (n : ℕ) (x : ℕ → 
     ∃ z : Triple × ℝ, z.1 ∈ fixedRateDomain ∧ 0 ≤ z.2 ∧
       ∀ q : Triple, ∀ t : ℝ, 0 ≤ t → energy q t ≤ 1/4 →
       jointLog n x t (regular A B q) ≤ jointLog n x z.2 (regular A B z.1) := by
-  let F := Metric.closedBall center (1/2)
-  have hc : center ∈ F := Metric.mem_closedBall_self (by norm_num)
-  have hf : F ⊆ fixedRateDomain := by
-    intro q hq
-    have hn : ‖q-center‖ ≤ 1/2 := by simpa [F,Metric.mem_closedBall,dist_eq_norm] using hq
-    have h (i) := (PiLp.norm_apply_le (q-center) i).trans hn
-    have h₁ : |q 1-1| ≤ 1/2 := by simpa [center] using h 1
-    have h₂ : |q 2-1| ≤ 1/2 := by simpa [center] using h 2
-    exact ⟨by linarith [(abs_le.mp h₁).1],by linarith [(abs_le.mp h₂).1]⟩
-  let K : Search :=
-    { region := regular A B '' F
-      compact := (isCompact_closedBall _ _).image (by unfold regular; fun_prop)
-      ne := ⟨_,center,hc,rfl⟩
-      pos := by
-        rintro _ ⟨q,hq,rfl⟩
-        exact ⟨mul_pos hA (hf hq).1,mul_pos hB (hf hq).2⟩ }
+  let K := box hA hB (r := 1/2) (by norm_num)
   let I := Icc (0:ℝ) 1
   have hn : I.Nonempty := ⟨0,le_rfl,zero_le_one⟩
   have hu : ContinuousOn (maximum K n x) I := by
@@ -107,11 +92,11 @@ private theorem compact_winner (hA : 0 < A) (hB : 0 < B) (n : ℕ) (x : ℕ → 
       (fun u ↦ u.property.1)
   obtain ⟨u,hu,hm⟩ := isCompact_Icc.exists_isMaxOn hn hu
   obtain ⟨_,⟨w,hw,rfl⟩,heq,_⟩ := attained K n x hu.1
-  refine ⟨(w,u),hf hw,hu.1,?_⟩
+  refine ⟨(w,u),domain_ball (by simpa [dist_eq_norm] using hw),hu.1,?_⟩
   intro q t ht he
   unfold energy at he
-  have hk : q ∈ F := by
-    rw [show F = Metric.closedBall center (1/2) from rfl,Metric.mem_closedBall,dist_eq_norm]
+  have hk : q ∈ Metric.closedBall center (min (1/2) (1/2)) := by
+    rw [min_self,Metric.mem_closedBall,dist_eq_norm]
     nlinarith only [he,pow_nonneg ht 3]
   have ht' : t ≤ 1 := by
     by_contra! hh

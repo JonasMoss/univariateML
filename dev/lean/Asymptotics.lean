@@ -1815,14 +1815,15 @@ public import Asymptotics.Families.GB2CubicKernel
 public import Asymptotics.Families.GB2CubicCovariance
 public import Asymptotics.Families.GB2CubicContrast
 public import Asymptotics.Families.GB2CubicWindow
+public import Asymptotics.Families.CubicGaussian
 public import Asymptotics.Families.GB2CubicProcess
 public import Asymptotics.Families.GB2CubicLikelihood
 public import Asymptotics.Families.GB2CubicUnique
 public import Asymptotics.Families.GB2CubicFit
-public import Asymptotics.Families.GB2CubicZoom
 public import Asymptotics.Families.GB2CubicPositive
 public import Asymptotics.Families.GB2CubicScore
 public import Asymptotics.Families.GB2CubicShift
+public import Asymptotics.Families.CubicMovingKernel
 public import Asymptotics.Families.GB2CubicShiftMoment
 public import Asymptotics.Families.GB2CubicShiftMean
 public import Asymptotics.Families.GB2CubicShiftTail
@@ -1836,7 +1837,6 @@ public import Asymptotics.Families.GB2CubicSharp
 public import Asymptotics.Families.GB2CubicJoint
 public import Asymptotics.Families.GB2CubicJointFit
 public import Asymptotics.Families.GB2CubicLoss
-public import Asymptotics.Families.GB2CubicShell
 public import Asymptotics.Families.GB2CubicLocal
 public import Asymptotics.Families.GB2CubicRates
 public import Asymptotics.Families.GB2CubicSharpGlobal
@@ -1847,7 +1847,6 @@ public import Asymptotics.Families.GB2CubicSeparation
 public import Asymptotics.Families.GB2CubicGlobal
 public import Asymptotics.Families.GB2CubicSelect
 public import Asymptotics.Families.GB2CubicNested
-public import Asymptotics.Families.GB2CubicCoercive
 public import Asymptotics.Families.GB2CubicHalfLine
 public import Asymptotics.Families.GB2CubicSectionLimit
 public import Asymptotics.Families.GB2CubicSearchBox
@@ -2416,7 +2415,6 @@ public import Asymptotics.Families.HuberCoreFit
 public import Asymptotics.Families.HuberCoreKernel
 public import Asymptotics.Families.HuberCoreLikelihood
 public import Asymptotics.Families.HuberCoreProcess
-public import Asymptotics.Families.HuberGaussianWindow
 public import Asymptotics.Families.HuberTailCLT
 public import Asymptotics.Families.HuberTailCovariance
 public import Asymptotics.Families.HuberTailFDD
@@ -2473,11 +2471,8 @@ public import Asymptotics.Families.HuberCoreMatch
 public import Asymptotics.Families.HuberCoreNested
 public import Asymptotics.Families.HuberCorePhysical
 public import Asymptotics.Families.HuberCoreResult
-public import Asymptotics.Families.HuberCoreShell
 public import Asymptotics.Families.HuberCoreShellChart
 public import Asymptotics.Families.HuberCoreShellMean
-public import Asymptotics.Families.HuberHalfLine
-public import Asymptotics.Families.HuberHalfStability
 public import Asymptotics.Families.HuberSharpBound
 public import Asymptotics.Families.HuberTailChart
 public import Asymptotics.Families.HuberTailChoice

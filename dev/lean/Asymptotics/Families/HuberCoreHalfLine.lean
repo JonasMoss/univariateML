@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.HuberCoreNested
 public import Asymptotics.Families.HuberCoreEscape
-public import Asymptotics.Families.HuberHalfLine
+public import Asymptotics.Families.GB2CubicHalfLine
 
 set_option linter.style.header false
 

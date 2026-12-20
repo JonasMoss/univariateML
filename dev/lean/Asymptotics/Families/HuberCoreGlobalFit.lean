@@ -1,7 +1,6 @@
 module
 
 public import Asymptotics.Families.HuberCoreMatch
-public import Asymptotics.Families.HuberHalfStability
 
 set_option linter.style.header false
 
@@ -106,19 +105,10 @@ theorem global_marked (hh : Limit (H : Measure Field)) (hw : Sections s H)
     (hq : Choice s q) (hv : Benchmark s v) :
     TendstoInDistribution (marked s q v) atTop (Prod.map GB2Cubic.report id)
       (fun _ ↦ P) ((H : Measure Field).prod (multivariateGaussian 0 laplaceInfo)) := by
-  refine winner_of_windows (marked_meas hq hv)
-    (GB2Cubic.report_meas.prodMap measurable_id).aemeasurable ?_
-  intro η hη F hF
+  refine HuberHalfLine.window_law (marked_meas hq hv) hh.1 hh.2.2
+    fun η hη ↦ ⟨_,section_profile hw,?_⟩
   have hη' := ENNReal.half_pos hη.ne'
-  obtain ⟨j,hstab,hj⟩ := ((HuberHalfLine.window_stability H
-    (multivariateGaussian 0 laplaceInfo) hh.1 hh.2.2 hη).and (caught hq hη')).exists
-  have h := section_profile hw j
-  have hd := h.continuous_comp (g := fun z : Paths × Y ↦ (z,z.1)) (by fun_prop)
-  let R (z : (Paths × Y) × Window) := (outcome (cap j) z.1.1 z.2,z.1.2)
-  have hc : Continuous R := ((GB2Cubic.outcome_continuous _).comp
-    (continuous_fst.fst.prodMk continuous_snd)).prodMk continuous_fst.snd
-  refine compact_winner_bound (a := marked s q v) (b := Prod.map GB2Cubic.report id)
-    hc hd ?_ hstab F hF
+  filter_upwards [caught hq hη'] with j hj
   have he := HuberWindow.exact_curve (fun n ↦ joint_cont (cap_pos j) n _)
     (unrestricted_refits (cap_pos j) s)
   have hg := hq.2.and (hv.2.and he)

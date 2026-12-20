@@ -2,7 +2,6 @@ module
 
 public import Asymptotics.Families.LeftHuberLaplaceFDD
 public import Asymptotics.Families.GB2CubicFit
-public import Asymptotics.Families.GB2CubicZoom
 
 set_option linter.style.header false
 

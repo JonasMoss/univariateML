@@ -1,7 +1,6 @@
 module
 
-public import Asymptotics.Families.GB2CubicWindow
-public import Asymptotics.Families.RateupArgmaxUnique
+public import Asymptotics.Families.CubicGaussian
 
 set_option linter.style.header false
 
@@ -25,13 +24,9 @@ namespace Asymptotics.GB2Cubic
 open LeftGB2DoubleParetoDrift GB2DoubleParetoEnvelope RateupCompactCusp
 noncomputable section
 
-abbrev Paths := C(Window,ℝ)
-
 def covariance (A B T : ℝ) (s t : Window) := covKernel A B (width T s) (width T t)
 
-def Marginals (A B T : ℝ) (Q : Measure Paths) :=
-  ∀ I : Finset Window, Q.map (fun f : Paths ↦ I.restrict (f : Window → ℝ)) =
-    RateupGaussianProcess.gaussianMarginal (covariance A B T) I
+abbrev Marginals (A B T : ℝ) := CubicGaussian.Marginals (covariance A B T)
 
 variable {A B T : ℝ}
 

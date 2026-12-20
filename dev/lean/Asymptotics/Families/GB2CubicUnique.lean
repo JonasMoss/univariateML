@@ -1,7 +1,6 @@
 module
 
 public import Asymptotics.Families.GB2CubicLikelihood
-import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 
 set_option linter.style.header false
 
@@ -11,6 +10,8 @@ Regress the continuous Gaussian path on its increment across the
 window. The regression coefficient is strictly increasing because
 every positive smoothing layer is pointwise strictly increasing in
 width. This also proves uniqueness with any continuous added drift.
+At widths T times the square of a shrinking scale the covariance with
+any fixed width is of fourth order in that scale.
 
 ## Deviations
 
@@ -25,12 +26,6 @@ open LeftGB2DoubleParetoDrift LeftGB2DoubleParetoExperiment RateupArgmaxUnique
 noncomputable section
 
 variable {A B T : ℝ}
-
-theorem width_strict (hT : 0 < T) : StrictMono (width T) := by
-  intro s t h
-  have hs : (s : ℝ) < (t : ℝ) := h
-  unfold width
-  gcongr
 
 theorem tilt_strict (hA : 0 < A) (hB : 0 < B) (hT : 0 < T) :
     StrictMono (fun s ↦ covariance A B T s hi) := by
@@ -55,31 +50,56 @@ theorem tilt_cont (hA : 0 < A) (hB : 0 < B) (hT : 0 < T) :
   · exact (bump_integrable hA hB hT.le).const_mul _
   · exact ae_of_all _ fun x ↦ ((bump_cont A B x).comp (width_continuous T)).mul continuous_const
 
+private theorem mass (A B : ℝ) {t : ℝ} (ht : 0 < t) :
+    (∫ x, bump A B t x) = t^2 * ∫ x, bump A B 1 x := by
+  have h := Measure.integral_comp_mul_left (bump A B t) t
+  have he (x : ℝ) : bump A B t (t*x) = t*bump A B 1 x := by
+    rw [bump_eq,bump_eq,layer,layer,mul_div_cancel_left₀ _ ht.ne',div_one]
+    ring
+  simp only [he, integral_const_mul,abs_of_pos (inv_pos.mpr ht),smul_eq_mul] at h
+  rw [← mul_inv_cancel_left₀ ht.ne' (∫ x, bump A B t x),← h]
+  ring
+
+private theorem cov_bound (hA : 0 < A) (hB : 0 < B) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 < t) :
+    covKernel A B s t ∈ Set.Icc 0
+      (peak A B * ((A+B)*s) * (t^2 * ∫ x, bump A B 1 x)) := by
+  have hp : 0 < peak A B := by unfold peak; positivity
+  unfold covKernel
+  constructor
+  · exact mul_nonneg hp.le (integral_nonneg fun x ↦
+      mul_nonneg (bump_bound hA hB hs x).1 (bump_pos hA hB ht x).le)
+  rw [← mass A B ht,mul_assoc (peak A B)]
+  apply mul_le_mul_of_nonneg_left _ hp.le
+  rw [← integral_const_mul]
+  apply integral_mono (product_integrable hA hB hs ht.le)
+    ((bump_integrable hA hB ht.le).const_mul _)
+  exact fun x ↦ mul_le_mul_of_nonneg_right (bump_bound hA hB hs x).2 (bump_pos hA hB ht x).le
+
+theorem cov_vanish (hA : 0 < A) (hB : 0 < B) (hT : 0 < T) (s : Window) :
+    Tendsto (fun n ↦ (radius n ^ 3)⁻¹ * covariance A B T s (near n)) atTop (𝓝 0) := by
+  let K := peak A B * ((A+B)*width T s) * (T^2 * ∫ x, bump A B 1 x)
+  have hh (n : ℕ) := cov_bound hA hB (width_bounds hT s).1
+    (mul_pos hT (pow_pos (radius_pos n) 2))
+  simp only [covariance,width_near]
+  have ht : Tendsto (fun n ↦ radius n*K) atTop (𝓝 0) := by simpa using radius_limit.mul_const K
+  refine squeeze_zero (fun n ↦ mul_nonneg (by positivity [radius_pos n]) (hh n).1) ?_ ht
+  intro n
+  have hr := radius_pos n
+  refine (mul_le_mul_of_nonneg_left (hh n).2 (inv_nonneg.mpr (pow_pos hr 3).le)).trans_eq ?_
+  unfold K
+  field_simp
+
+theorem conditions (hA : 0 < A) (hB : 0 < B) (hT : 0 < T) :
+    CubicGaussian.Conditions T (information A B) (covariance A B T) :=
+  ⟨cov_psd hA hB hT,by simp [covariance,covKernel],by simp [covariance,covKernel],
+    fun s ↦ cov_diag (width_bounds hT s).1,tilt_cont hA hB hT,tilt_strict hA hB hT,
+    cov_vanish hA hB hT⟩
+
 theorem Marginals.unique {Q : Measure Paths} [IsProbabilityMeasure Q]
     (hm : Marginals A B T Q) (hA : 0 < A) (hB : 0 < B) (hT : 0 < T) (d : Paths) :
     ∀ᵐ f ∂Q, ∀ s t : Window, IsMaxOn (f+d : Paths) univ s →
-      IsMaxOn (f+d : Paths) univ t → s=t := by
-  obtain ⟨hG,hC⟩ := gaussian_marginals_process Q _ (cov_psd hA hB hT) hm
-  let J := information A B * T^3
-  have hJ : 0 < J := mul_pos (information_pos hA hB) (pow_pos hT _)
-  have h0 (s) : covariance A B T s lo = 0 := by simp [covariance,covKernel]
-  have hv : Var[fun f : Paths ↦ f hi - f lo;Q] = J := by
-    rw [← covariance_self (by fun_prop : AEMeasurable (fun f : Paths ↦ f hi - f lo) Q)]
-    have hh := covariance_sub_sub (hG.hasGaussianLaw_eval hi).memLp_two
-      (hG.hasGaussianLaw_eval lo).memLp_two (hG.hasGaussianLaw_eval hi).memLp_two
-      (hG.hasGaussianLaw_eval lo).memLp_two
-    simp only [Pi.sub_def] at hh
-    rw [hh,hC,hC,hC,hC,h0,h0]
-    simp [covariance,width_hi,cov_diag hT.le,show covKernel A B 0 T = 0 by simp [covKernel],J]
-  let g : Paths := ⟨fun s ↦ covariance A B T s hi / J,(tilt_cont hA hB hT).div_const J⟩
-  have hg : StrictMono g := fun s t h ↦
-    (div_lt_div_iff_of_pos_right hJ).mpr (tilt_strict hA hB hT h)
-  apply gaussian_tilt_unique Q hG lo hi g d hg.injective (hv.symm ▸ hJ)
-  intro s
-  rw [covariance_fun_sub_right (hG.hasGaussianLaw_eval s).memLp_two
-    (hG.hasGaussianLaw_eval hi).memLp_two (hG.hasGaussianLaw_eval lo).memLp_two,
-    hC,hC,h0,sub_zero,hv]
-  exact (div_mul_cancel₀ _ hJ.ne').symm
+      IsMaxOn (f+d : Paths) univ t → s=t :=
+  CubicGaussian.unique (conditions hA hB hT) hm hT (information_pos hA hB) d
 
 end
 end Asymptotics.GB2Cubic

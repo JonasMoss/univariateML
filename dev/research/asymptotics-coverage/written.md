@@ -519,9 +519,9 @@ bounds apply simultaneously to all location and scale refits.
   pays for the effect of nuisance refitting with part of that loss and
   the quadratic loss in the normal likelihood.
 
-[HuberHalfLine](../../lean/Asymptotics/Families/HuberHalfLine.lean)
+[HuberHalfLine](../../lean/Asymptotics/Families/GB2CubicHalfLine.lean)
 combines consistent window laws and proves that the limiting maximizer
-is finite, positive and unique. [HuberHalfStability](../../lean/Asymptotics/Families/HuberHalfStability.lean)
+is finite, positive and unique. [HuberHalfLine.window_stability](../../lean/Asymptotics/Families/GB2CubicHalfLine.lean)
 then transfers the maximizing width and gain jointly with an independent
 Gaussian vector. The same transfer handles both endpoints.
 
@@ -663,7 +663,7 @@ tail bump. For $0\le u\le v/2$ the second moment at $v$ suffices. For
 $v/2<u\le v$ the cutoff difference is at most $6(v-u)/(vb_n)$, and
 the first moment of the bump at $v$ controls the squared increment.
 
-[HuberGaussianWindow](../../lean/Asymptotics/Families/HuberGaussianWindow.lean)
+[CubicGaussian](../../lean/Asymptotics/Families/CubicGaussian.lean)
 isolates the compact maximization step. For a continuous centered Gaussian
 process with variance $ju^3$, strict increase of covariance with the
 right endpoint gives uniqueness under continuous drift. Decorrelation

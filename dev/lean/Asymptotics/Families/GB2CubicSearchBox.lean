@@ -25,21 +25,6 @@ noncomputable section
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {A B M : ℝ}
 
-private theorem domain_ball {q : Triple} (hn : ‖q - center‖ ≤ 1 / 2) : q ∈ fixedRateDomain := by
-  have h (i) := (PiLp.norm_apply_le (q - center) i).trans hn
-  have h₁ : |q 1-1| ≤ 1 / 2 := by simpa [center] using h 1
-  have h₂ : |q 2-1| ≤ 1 / 2 := by simpa [center] using h 2
-  exact ⟨by linarith [(abs_le.mp h₁).1],by linarith [(abs_le.mp h₂).1]⟩
-
-def box (hA : 0 < A) (hB : 0 < B) {r : ℝ} (hr : 0 ≤ r) : Search where
-  region := regular A B '' Metric.closedBall center (min r (1 / 2))
-  compact := (isCompact_closedBall _ _).image (by unfold regular; fun_prop)
-  ne := ⟨_,center,Metric.mem_closedBall_self (le_min hr (by norm_num)),rfl⟩
-  pos := by
-    rintro _ ⟨q,hq,rfl⟩
-    rw [Metric.mem_closedBall,dist_eq_norm,le_min_iff] at hq
-    exact ⟨mul_pos hA (domain_ball hq.2).1,mul_pos hB (domain_ball hq.2).2⟩
-
 def boxes (hA : 0 < A) (hB : 0 < B) (hM : 0 < M) (n : ℕ) :=
   box hA hB (r := M / sqrt (n : ℝ)) (by positivity)
 

@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.HuberGaussianWindow
+public import Asymptotics.Families.CubicGaussian
 public import Asymptotics.Basic.Limit
 import PaperLib.Probability.FunctionalLimit.ContinuousMapping
 

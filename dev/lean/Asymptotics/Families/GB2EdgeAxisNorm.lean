@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.GB2EdgeLaw
+import Asymptotics.Special.Digamma
 
 set_option linter.style.header false
 
@@ -22,22 +23,9 @@ open Real Filter Topology Set
 namespace Asymptotics.GB2Edge
 
 private theorem strict_logGamma :
-    HasStrictDerivAt (log ∘ Gamma) (deriv (log ∘ Gamma) 1) 1 := by
-  have h : AnalyticAt ℂ Complex.Gamma ((1 : ℝ) : ℂ) := by
-    apply Complex.analyticAt_iff_eventually_differentiableAt.mpr
-    filter_upwards [Complex.continuous_re.continuousAt (Ioi_mem_nhds
-      (show 0 < ((1 : ℝ) : ℂ).re from one_pos))] with z hz
-    apply Complex.differentiableAt_Gamma
-    intro i hi
-    have he := congrArg Complex.re hi
-    simp only [Complex.neg_re, Complex.natCast_re] at he
-    have hz' : 0 < z.re := hz
-    linarith [Nat.cast_nonneg (α := ℝ) i]
-  have hc : ContDiffAt ℝ 1 Complex.Gamma ((1 : ℝ) : ℂ) := h.contDiffAt.restrict_scalars ℝ
-  have hg : ContDiffAt ℝ 1 Gamma 1 :=
-    Complex.reCLM.contDiff.contDiffAt.comp 1
-      (hc.comp 1 Complex.ofRealCLM.contDiff.contDiffAt)
-  exact (hg.log (Gamma_pos_of_pos one_pos).ne').hasStrictDerivAt_deriv one_ne_zero
+    HasStrictDerivAt (log ∘ Gamma) (deriv (log ∘ Gamma) 1) 1 :=
+  (((Special.analyticAt_Gamma one_pos).contDiffAt (n := 1)).log
+    (Gamma_pos_of_pos one_pos).ne').hasStrictDerivAt_deriv one_ne_zero
 
 private theorem increment {x d : ℕ → ℝ} (tx : Tendsto x atTop (𝓝 1))
     (td : Tendsto d atTop (𝓝 0)) (hd : ∀ n, 0 < d n) :

@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.HuberCoreShellChart
-public import Asymptotics.Families.HuberCoreShell
+public import Asymptotics.Families.HuberCoreRefitShift
 
 set_option linter.style.header false
 

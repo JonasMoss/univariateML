@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Chaining.EnergySharp
 public import Asymptotics.Families.GB2CubicLoss
-public import Asymptotics.Families.GB2CubicShell
+public import Asymptotics.Families.GB2CubicShiftTail
 
 set_option linter.style.header false
 
