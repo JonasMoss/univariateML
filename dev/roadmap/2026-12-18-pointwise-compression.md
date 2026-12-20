@@ -442,6 +442,39 @@ $\int_a^\delta x^{-1}\,dx=\log(\delta/a)$ is shared, about 30–40 lines.
 * Step 5: the [survey](#step-5-survey) revised the plan. Items 1 and 2
   are done (`ebc90080` and the following commit), net about 1.3k lines;
   item 3 is dropped.
+* Wave 5 (20 December 2026) scanned the 61k lines merged in `ce361964`
+  for duplication and removed about 2.1k Lean lines (126 files, +2073
+  -4164) in three commits:
+  * Chaining and generic tools: order 10 rejoins the one moment-order
+    chaining development (`TenthChaining`, `TenthMoment` and
+    `PowerModulus` are gone), `normalized_mean_expansion` is the
+    whole-space case of `normalized_mean_expansion_within`, `ReplaceLe`
+    folds into `LindebergReplace`, `pair_small`/`pair_tight` live in
+    `Basic/Limit`, `Face/SelectionChord.chord_bridge` is the $u=0$ case of
+    `oblique_chord_bridge`, and `multivariateGaussian_map_inner` serves
+    three vector-score files.
+  * GB2 cubic and Huber windows: the Huber pipeline copied the GB2
+    cube-root template. `CubicGaussian`, `CubicMovingKernel`,
+    `nested_sections`, `drift_window` and `HuberHalfLine.window_law` are
+    now shared by both.
+  * GenBeta and density helpers: the approximate-maximizer chain lives in
+    `LeftGammaJointFit` and `GenBetaSoftJoint` uses it, `Basic/Hellinger`
+    holds the affinity lemmas, `Basic/DensityInterval` replaces 13 copies
+    of the bounded-density interval bound, and
+    `RateupCompactCusp.centered_functional_limit_of_fdd` serves Huber and
+    Rateup.
+
+  GB2Edge, GB2Normal, the GenBeta ridge and the Skew, Student and NSBeta
+  files had no duplication worth removing. Remaining items, all layout only
+  unless noted: 31 `Basic/` files (about 3k lines) are used only by
+  `GenBetaRidge*` and several hold ridge constants, so they belong in
+  `Families/`; generic `Huber*` files (`HuberTail{CLT,Functional,Vector}`,
+  `HuberRare{Path,Score}`, `HuberProfileLimit`) and `HalfHolderModulus`
+  belong in `Basic/` or `Chaining/`; small one-declaration files can be
+  folded into their only importer; `strict_logGamma` is still copied in
+  `Beta`, `Gamma` and `TrGamma` (a proof change). The
+  `consistent_of_positive_excludes (K:=D)` follow-up above no longer
+  matches any file.
 
 ## Trigger to revisit
 
