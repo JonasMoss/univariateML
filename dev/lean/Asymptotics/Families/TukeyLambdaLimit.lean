@@ -181,6 +181,7 @@ theorem slice_near_mle_limit {p : V} (hp : p∈domain) (s : IIDSample P (law p))
   exact (H'.efficient_near_mle_limit J hmean
     (by intro v w; rw [hinner,hinner]; exact information_symmetric hp _ _)
     (by intro v hv; rw [hinner]; exact information_positive hp _ (fun h ↦ hv (ha.injective (h.trans (map_zero A).symm))))
-    s m (Held.information A (information p)) hS hJ hcons hfit).2
+    s m (Held.information A (information p))
+    (by convert hS using 3; simp [Held.chart, Held.point, parameter]) hJ hcons hfit).2
 
 end Asymptotics.TukeyLambdaRegular

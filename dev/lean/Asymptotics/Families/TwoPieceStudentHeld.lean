@@ -51,9 +51,9 @@ theorem held_near_mle_limit {p : V} (hp : p∈domain)
   have he := H'.efficient_near_mle_limit J hmean
     (by intro v w; rw [hinner,hinner]; exact information_symmetric hp _ _)
     (by intro v hv; rw [hinner]; exact information_positive hp _ (fun h ↦ hv (ha.injective (h.trans (map_zero A).symm))))
-    sample m I hs hJ hcons hfit
+    sample m I (by convert hs using 3; simp [Held.chart, Held.point, parameter]) hJ hcons hfit
   have hl := he.2
-  rw [show Held.information A (information p)=(information p).submatrix e e from Held.includeCoordinates_information e _] at hl
+  rw [show I=(information p).submatrix e e from Held.includeCoordinates_information e _] at hl
   exact hl
 
 theorem held_mle_limit {p : V} (hp : p∈domain)

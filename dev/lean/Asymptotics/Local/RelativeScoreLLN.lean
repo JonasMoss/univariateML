@@ -273,7 +273,9 @@ theorem sample_expansion {p : InteriorPoint V} {ℓ : X → V → ℝ}
   exact hb.trans (by ring_nf; exact le_rfl)
 
 section Limits
-variable {p : InteriorPoint V} {ℓ : X → V → ℝ} {g : X → V → V} {H : X → V →L[ℝ] V}
+variable {p : InteriorPoint (EuclideanSpace ℝ (Fin d))} {ℓ : X → EuclideanSpace ℝ (Fin d) → ℝ}
+  {g : X → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+  {H : X → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
 /-- The relative score envelope supplies the relative local expansion of `LocalLaw`. -/
 theorem LocalData.localExpansion (h : LocalData ν p ℓ g H) (J : V →L[ℝ] V)
     (hmean : (∫ x,H x ∂ν)=-J) (hsym : ∀ u v, ⟪J u,v⟫_ℝ=⟪J v,u⟫_ℝ)
@@ -307,8 +309,7 @@ theorem LocalData.near_mle_limit {Ω' : Type*} [MeasurableSpace Ω']
     Consistent P m.estimate p.truth ∧
     TendstoInDistribution (rootNError m.estimate p.truth) atTop Z (fun _ ↦ P) Q := by
   have hexp := h.localExpansion (J : V →L[ℝ] V) hmean hsym sample
-  have hm := LocalLaw.near_mle_limit (J := J) hsym hpos hexp
-  exact hm hcons hmax hCLT
+  exact LocalLaw.near_mle_limit (J := J) hsym hpos hexp hcons hmax hCLT
 
 /-- Gaussian efficiency in the library's common vocabulary. The score
 moments supply the inverse-information CLT, and the global consistency
