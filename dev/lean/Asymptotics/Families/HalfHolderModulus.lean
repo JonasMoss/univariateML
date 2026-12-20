@@ -1,7 +1,6 @@
 module
 
-public import Asymptotics.Chaining.PowerModulus
-public import Asymptotics.Chaining.TenthChaining
+public import Asymptotics.Chaining.Equicontinuity
 
 set_option linter.style.header false
 
@@ -36,11 +35,11 @@ theorem half_holder_moments {f : T → X → ℝ} {B : X → ℝ}
       (le_self_pow₀ (le_add_of_nonneg_right (abs_nonneg _)) (by norm_num)))
   refine ⟨L, fun s t ↦ ?_⟩
   have hi : Integrable (fun x ↦ (f s x - f t x) ^ 10) ν :=
-    integrable_pow_of_ten ((h10 s).sub (h10 t)) 10 le_rfl
+    integrable_pow_of_memLp ((h10 s).sub (h10 t)) 10 (by norm_num)
   refine le_trans ?_ (mul_le_mul_of_nonneg_right hm (pow_nonneg dist_nonneg 5))
   unfold m
   rw [← integral_mul_const]
-  apply integral_mono hi ((integrable_pow_of_ten hb 10 le_rfl).mul_const _)
+  apply integral_mono hi ((integrable_pow_of_memLp hb 10 (by norm_num)).mul_const _)
   intro x
   have h := pow_le_pow_left₀ (abs_nonneg _) (hl s t x) 10
   rw [Even.pow_abs (by decide : Even 10), mul_pow,
@@ -71,8 +70,10 @@ theorem half_holder_local {d : ℕ} (hd : 0 < d) (hd' : d < 5)
     simpa using (h.continuousAt (x := t)).tendsto
   apply local_oscillation (β := 1 / 20) hcov hc.ne (by positivity)
     (by norm_num : (0 : ℝ) < 10) (by exact_mod_cast hd' : (d : ℝ) < 5) (by norm_num) ?_
-    (empiricalProcess_kolmogorov_ten s f hf h10 L hlip)
-    (empiricalProcess_continuous_ten s f h10 L hlip hpath) t₀ ε hε η hη
+    (empiricalProcess_kolmogorov (p := 10) (by decide) s f hf h10 (L ^ 10) (q := 5)
+      (by norm_num) fun u t ↦ by simpa only [NNReal.coe_pow, Real.rpow_ofNat] using hlip u t)
+    (empiricalProcess_continuous_of_pow (by decide) (by decide) (by decide) s f h10 L hlip hpath)
+    t₀ ε hε η hη
   have h : (d : ℝ) ≤ 4 := by exact_mod_cast (show d ≤ 4 by omega)
   norm_num
   linarith

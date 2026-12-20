@@ -77,34 +77,7 @@ theorem product_of_projections
       let := (hG.forall_aemeasurable n).prodMk (hS.forall_aemeasurable n)
       infer_instance⟩
   let W : ProbabilityMeasure (E × V) := ⟨Q.prod N, inferInstance⟩
-  have htG : IsTightMeasureSet (range fun n ↦ P.map (G n)) := by
-    apply IsTightMeasureSet.subset
-      (isTightMeasureSet_of_isCompact_closure hG.tendsto.isCompact_insert_range.closure)
-    rintro m ⟨n, rfl⟩
-    exact ⟨_, Or.inr ⟨n, rfl⟩, rfl⟩
-  have htS : IsTightMeasureSet (range fun n ↦ P.map (S n)) := by
-    apply IsTightMeasureSet.subset
-      (isTightMeasureSet_of_isCompact_closure hS.tendsto.isCompact_insert_range.closure)
-    rintro m ⟨n, rfl⟩
-    exact ⟨_, Or.inr ⟨n, rfl⟩, rfl⟩
-  have ht : IsTightMeasureSet (range fun n ↦ (μ n : Measure (E × V))) := by
-    apply IsTightMeasureSet.prodMk
-    · apply htG.subset
-      rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
-      refine ⟨n, ?_⟩
-      symm
-      change (P.map _).map Prod.fst = _
-      rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable
-        ((hG.forall_aemeasurable n).prodMk (hS.forall_aemeasurable n))]
-      rfl
-    · apply htS.subset
-      rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
-      refine ⟨n, ?_⟩
-      symm
-      change (P.map _).map Prod.snd = _
-      rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable
-        ((hG.forall_aemeasurable n).prodMk (hS.forall_aemeasurable n))]
-      rfl
+  have ht : IsTightMeasureSet (range fun n ↦ (μ n : Measure (E × V))) := pair_tight hG hS
   let K := closure (range μ)
   have hK : IsCompact K := by
     apply isCompact_closure_of_isTightMeasureSet

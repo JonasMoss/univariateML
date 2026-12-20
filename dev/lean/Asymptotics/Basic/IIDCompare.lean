@@ -100,15 +100,12 @@ theorem iid_comparison :
   have hv : Measurable V := (signedSum_measurable n σ measurable_id).comp (by fun_prop)
   have hh := h (P := pairs ν μ) hu hv b r hr ε (fun _ ht ↦ hm.paired hn σ hσ ht)
   have hx : (pairs ν μ).real {w | ∀ j, U w j ≤ b j} = p := by
-    refine event_transfer s (A := {x | ∀ j, signedSum n σ f x j ≤ b j}) ?_ μ
-    simp only [ofPred_forall]
-    exact MeasurableSet.iInter (fun j ↦ measurableSet_le
-      ((measurable_pi_apply j).comp (signedSum_measurable n σ hm.measurable)) measurable_const)
+    exact event_transfer s (A := {x | ∀ j, signedSum n σ f x j ≤ b j})
+      ((orthant_measurable b).preimage (signedSum_measurable n σ hm.measurable)) μ
   have hy (c : J → ℝ) : (pairs ν μ).real {w | ∀ j, V w j ≤ c j} =
       μ.real {x | ∀ j, σ j * x j ≤ c j} := by
-    apply hμ.measureReal_eq (p := fun x ↦ ∀ j, σ j * x j ≤ c j)
-    simp only [ofPred_forall]
-    exact MeasurableSet.iInter (fun j ↦ measurableSet_le (by fun_prop) measurable_const)
+    exact hμ.measureReal_eq (p := fun x ↦ ∀ j, σ j * x j ≤ c j)
+      ((orthant_measurable c).preimage (f := fun (x : J → ℝ) j ↦ σ j * x j) (by fun_prop))
   rw [hx, hy (fun j ↦ b j - r), hy (fun j ↦ b j + r)] at hh
   exact hh
 

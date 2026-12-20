@@ -49,13 +49,7 @@ private theorem padding_tail (hu : Tendsto u atTop atTop) :
   have hc : Tendsto (fun n ↦ cos (1 / sqrt (u n))) atTop (𝓝 1) := by
     simpa [Function.comp_def] using
       (continuous_cos.tendsto 0).comp (tendsto_nhdsWithin_iff.mp hm).1
-  have hf := ((hc.pow 2).const_mul 2).inv₀ (by norm_num)
-  have ht := ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp hs).atTop_mul_pos
-    (by norm_num : (0 : ℝ) < (2 * 1 ^ 2)⁻¹) hf
-  refine (tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp ht)).congr' ?_
-  filter_upwards [hc.eventually (lt_mem_nhds one_pos)] with n hn
-  rw [tail_shift _ _ hn]
-  simp only [Function.comp_apply, div_eq_mul_inv, neg_mul]
+  exact ray_tail one_pos hc hs
 
 theorem block_upper (hu : Tendsto u atTop atTop) (hb : Tendsto B atTop atTop)
     (hd : 0 < d) (q : ℝ) :

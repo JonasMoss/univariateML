@@ -390,13 +390,13 @@ unbounded derivative at symmetry. The [remainder identity](../../lean/Asymptotic
 separates the skew-normal remainder from $t$ times a difference of
 likelihood slopes in the physical parameters. For that second term,
 continuity of the chart suffices. A [half-Hölder bound](../../lean/Asymptotics/Families/SkewTSymQuotient.lean)
-and [tenth moments](../../lean/Asymptotics/Chaining/TenthChaining.lean)
+and [tenth moments](../../lean/Asymptotics/Chaining/Equicontinuity.lean)
 give a fifth power of distance, enough for a four-dimensional index.
 Together with the [mean expansion](../../lean/Asymptotics/Families/SkewTSymMean.lean)
 this yields the [uniform local likelihood approximation](../../lean/Asymptotics/Families/SkewTSymExpansion.lean).
 
 A physical step in $t$ also changes adjusted scale. The
-[oblique chord argument](../../lean/Asymptotics/Families/SkewTSymSelectionStep.lean)
+[oblique chord argument](../../lean/Asymptotics/Face/SelectionChord.lean)
 uses orthogonality to control that extra component. It proves exact
 selection from the sign of the fourth Hermite score. This score equals
 $-45$ times the Bhattacharjee fourth-order score, so the same
@@ -407,13 +407,15 @@ continuous in the report and its limit gives zero probability to ties.
 
 ### Symmetric skew-t verification
 
-The 30 targeted modules passed together. The axiom check of 151 public
-theorem declarations found only `propext`, `Classical.choice` and `Quot.sound`.
+The 30 targeted modules passed together. Four of them were later folded
+into the generic chaining and selection modules in the command below.
+The axiom check of 151 public theorem
+declarations found only `propext`, `Classical.choice` and `Quot.sound`.
 
 ```sh
 LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.py \
   Asymptotics.Families.SkewTFaceSelection \
-  Asymptotics.Chaining.PowerModulus \
+  Asymptotics.Chaining.Equicontinuity \
   Asymptotics.Face.JointDecision \
   Asymptotics.Families.HalfHolderModulus \
   Asymptotics.Families.SkewTFaceTieRules \
@@ -433,15 +435,14 @@ LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.
   Asymptotics.Families.SkewTSymResult \
   Asymptotics.Families.SkewTSymSelected \
   Asymptotics.Families.SkewTSymSelection \
-  Asymptotics.Families.SkewTSymSelectionStep \
+  Asymptotics.Face.SelectionChord \
   Asymptotics.Families.SkewTSymSplit \
   Asymptotics.Families.SkewTSymStochastic \
   Asymptotics.Families.SkewTSymTaylor \
   Asymptotics.Families.SkewTSymTaylorEnvelope \
   Asymptotics.Families.SkewTSymTaylorIntegral \
   Asymptotics.Families.SkewTSymTaylorKernel \
-  Asymptotics.Chaining.TenthChaining \
-  Asymptotics.Chaining.TenthMoment
+  Asymptotics.Chaining.Moments
 ```
 
 ### Skew-t verification

@@ -56,24 +56,25 @@ private theorem translated_integrable (hf : Measurable F) (hb : ∀ x, |F x| ≤
     hf.comp (measurable_fst.add (hx.comp measurable_snd))
   exact (bounded_integrable (μ := (P.map Z).prod P) hg fun p ↦ hb _).integral_prod_left
 
-private theorem replace_one (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
+theorem replace_one_le (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
     (hz : Measurable Z) (hx : Measurable X) (hy : Measurable Y)
     (hi : IndepFun Z X P) (hj : IndepFun Z Y P) {e : ℝ}
-    (h : ∀ z, |(∫ ω, F (z + X ω) ∂P) - ∫ ω, F (z + Y ω) ∂P| ≤ e) :
-    |(∫ ω, F (Z ω + X ω) ∂P) - ∫ ω, F (Z ω + Y ω) ∂P| ≤ e := by
+    (h : ∀ z, (∫ ω, F (z + X ω) ∂P) - ∫ ω, F (z + Y ω) ∂P ≤ e) :
+    (∫ ω, F (Z ω + X ω) ∂P) - ∫ ω, F (Z ω + Y ω) ∂P ≤ e := by
   rw [condition_sum hf hb hz hx hi, condition_sum hf hb hz hy hj,
     ← integral_sub (translated_integrable hf hb hx) (translated_integrable hf hb hy)]
-  refine abs_integral_le_integral_abs.trans ?_
-  exact (integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ abs_nonneg _)
-    (integrable_const e) (Filter.Eventually.of_forall h)).trans (by simp)
+  have hZ : IsProbabilityMeasure (P.map Z) :=
+    (Measure.isProbabilityMeasure_map_iff hz.aemeasurable).mpr inferInstance
+  exact (integral_mono ((translated_integrable hf hb hx).sub (translated_integrable hf hb hy))
+    (integrable_const e) h).trans (by simp)
 
-/-- A comparison uniform over translations survives convolution with all the
-other summands. Both the number of rows and their distributions are arbitrary. -/
-theorem replace_sum [Fintype I] (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
+/-- A one-sided expectation bound uniform in the translation persists after
+replacing all rows. The accumulated error is the sum of the signed bounds. -/
+theorem replace_sum_le [Fintype I] (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
     {A B : I → Ω → E} (ha : ∀ i, Measurable (A i)) (hb' : ∀ i, Measurable (B i))
     (hi : iIndepFun (fun i ω ↦ (A i ω, B i ω)) P) {e : I → ℝ}
-    (h : ∀ i z, |(∫ ω, F (z + A i ω) ∂P) - ∫ ω, F (z + B i ω) ∂P| ≤ e i) :
-    |(∫ ω, F (∑ i, A i ω) ∂P) - ∫ ω, F (∑ i, B i ω) ∂P| ≤ ∑ i, e i := by
+    (h : ∀ i z, (∫ ω, F (z + A i ω) ∂P) - ∫ ω, F (z + B i ω) ∂P ≤ e i) :
+    (∫ ω, F (∑ i, A i ω) ∂P) - ∫ ω, F (∑ i, B i ω) ∂P ≤ ∑ i, e i := by
   classical
   let M (s : Finset I) (i : I) := if i ∈ s then A i else B i
   have hm (s : Finset I) (i : I) : Measurable (M s i) := by
@@ -92,7 +93,7 @@ theorem replace_sum [Fintype I] (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
     funext i ω
     by_cases h : i ∈ s <;> simp [M,g,h]
   let v (s : Finset I) := ∫ ω, F ((∑ j, M s j) ω) ∂P
-  have step (i : I) (s : Finset I) (his : i ∉ s) : |v (insert i s) - v s| ≤ e i := by
+  have step (i : I) (s : Finset I) (his : i ∉ s) : v (insert i s) - v s ≤ e i := by
     let t := Finset.univ.erase i
     have ht : i ∉ t := Finset.notMem_erase _ _
     have he : ∑ j ∈ t, M (insert i s) j = ∑ j ∈ t, M s j := by
@@ -112,14 +113,28 @@ theorem replace_sum [Fintype I] (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
     unfold v
     rw [← Finset.sum_erase_add Finset.univ (M (insert i s)) (Finset.mem_univ i),
       ← Finset.sum_erase_add Finset.univ (M s) (Finset.mem_univ i), hx, hy, he]
-    exact replace_one hf hb hz (ha i) (hb' i) h1 h2 (h i)
-  have many (s : Finset I) : |v s - v ∅| ≤ ∑ i ∈ s, e i := by
+    exact replace_one_le hf hb hz (ha i) (hb' i) h1 h2 (h i)
+  have many (s : Finset I) : v s - v ∅ ≤ ∑ i ∈ s, e i := by
     induction s using Finset.induction_on with
     | empty => simp
     | @insert i s his ih =>
       rw [Finset.sum_insert his]
-      exact (abs_sub_le _ (v s) _).trans (add_le_add (step i s his) ih)
+      rw [← sub_add_sub_cancel _ (v s)]
+      exact add_le_add (step i s his) ih
   simpa [v, M, Finset.sum_apply] using many Finset.univ
+
+/-- A comparison uniform over translations survives convolution with all the
+other summands. Both the number of rows and their distributions are arbitrary. -/
+theorem replace_sum [Fintype I] (hf : Measurable F) (hb : ∀ x, |F x| ≤ 1)
+    {A B : I → Ω → E} (ha : ∀ i, Measurable (A i)) (hb' : ∀ i, Measurable (B i))
+    (hi : iIndepFun (fun i ω ↦ (A i ω, B i ω)) P) {e : I → ℝ}
+    (h : ∀ i z, |(∫ ω, F (z + A i ω) ∂P) - ∫ ω, F (z + B i ω) ∂P| ≤ e i) :
+    |(∫ ω, F (∑ i, A i ω) ∂P) - ∫ ω, F (∑ i, B i ω) ∂P| ≤ ∑ i, e i := by
+  have hs : iIndepFun (fun i ω ↦ (B i ω, A i ω)) P :=
+    hi.comp (fun _ ↦ Prod.swap) (fun _ ↦ measurable_swap)
+  exact abs_sub_le_iff.mpr ⟨replace_sum_le hf hb ha hb' hi fun i z ↦ (le_abs_self _).trans (h i z),
+    replace_sum_le hf hb hb' ha hs fun i z ↦
+      (le_abs_self _).trans ((abs_sub_comm _ _).trans_le (h i z))⟩
 
 end Hybrid
 
@@ -241,6 +256,28 @@ theorem SmoothTest.replace [Fintype I] (hF : SmoothTest F M C)
   exact replace_sum hF.measurable hF.bounded ha hb hi fun i ↦
     hF.translated (ha i) (hb i) (hA i) (hB i) (h1 i) (h2 i) (h3 i)
 
+omit [Fintype J] in
+/-- An indicator below a bounded test bounds the event probability by its mean. -/
+theorem real_le_integral {E : Type*} [MeasurableSpace E] {Z : Ω → E} (hz : Measurable Z)
+    {v : Set E} (hv : MeasurableSet v) {f : E → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1)
+    (h : v.indicator 1 ≤ f) : P.real (Z ⁻¹' v) ≤ ∫ ω, f (Z ω) ∂P := by
+  rw [← integral_indicator_one (hv.preimage hz)]
+  apply integral_mono ((integrable_const _).indicator (hv.preimage hz))
+    (bounded_integrable (hf.comp hz) fun _ ↦ hb _)
+  intro ω
+  simpa [Set.indicator, Set.mem_preimage] using! h (Z ω)
+
+omit [Fintype J] in
+/-- A bounded test below an indicator bounds its mean by the event probability. -/
+theorem integral_le_real {E : Type*} [MeasurableSpace E] {Z : Ω → E} (hz : Measurable Z)
+    {v : Set E} (hv : MeasurableSet v) {f : E → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1)
+    (h : f ≤ v.indicator 1) : (∫ ω, f (Z ω) ∂P) ≤ P.real (Z ⁻¹' v) := by
+  rw [← integral_indicator_one (hv.preimage hz)]
+  apply integral_mono (bounded_integrable (hf.comp hz) fun _ ↦ hb _)
+    ((integrable_const _).indicator (hv.preimage hz))
+  intro ω
+  simpa [Set.indicator, Set.mem_preimage] using! h (Z ω)
+
 /-- Transfer a smooth comparison to an event and its inner and outer
 approximations. The only requirement on the two tests beyond smooth
 control is that they lie between the indicated pairs of indicators. -/
@@ -253,29 +290,13 @@ theorem probability_sandwich {X Y : Ω → J → ℝ} (hx : Measurable X) (hy : 
     (hc : ∀ F, SmoothTest F M C → |(∫ ω, F (X ω) ∂P) - ∫ ω, F (Y ω) ∂P| ≤ ε) :
     P.real (Y ⁻¹' s) - ε ≤ P.real (X ⁻¹' t) ∧
       P.real (X ⁻¹' t) ≤ P.real (Y ⁻¹' u) + ε := by
-  have hI {Z : Ω → J → ℝ} (hz : Measurable Z)
-      {f : (J → ℝ) → ℝ} (hf : SmoothTest f M C) :
-      Integrable (fun ω ↦ f (Z ω)) P :=
-    bounded_integrable (hf.measurable.comp hz) fun _ ↦ hf.bounded _
-  have lower {Z : Ω → J → ℝ} (hz : Measurable Z)
-      {v : Set (J → ℝ)} (hv : MeasurableSet v)
-      {f : (J → ℝ) → ℝ} (hf : SmoothTest f M C) (h : v.indicator 1 ≤ f) :
-      P.real (Z ⁻¹' v) ≤ ∫ ω, f (Z ω) ∂P := by
-    rw [← integral_indicator_one (hv.preimage hz)]
-    apply integral_mono ((integrable_const _).indicator (hv.preimage hz)) (hI hz hf)
-    intro ω
-    simpa [Set.indicator, Set.mem_preimage] using! h (Z ω)
-  have upper {Z : Ω → J → ℝ} (hz : Measurable Z)
-      {v : Set (J → ℝ)} (hv : MeasurableSet v)
-      {f : (J → ℝ) → ℝ} (hf : SmoothTest f M C) (h : f ≤ v.indicator 1) :
-      (∫ ω, f (Z ω) ∂P) ≤ P.real (Z ⁻¹' v) := by
-    rw [← integral_indicator_one (hv.preimage hz)]
-    apply integral_mono (hI hz hf) ((integrable_const _).indicator (hv.preimage hz))
-    intro ω
-    simpa [Set.indicator, Set.mem_preimage] using! h (Z ω)
   constructor
-  · linarith only [(abs_le.mp (hc L hl)).1, lower hy hs hl hl₁, upper hx ht hl hl₂]
-  linarith only [(abs_le.mp (hc U hr)).2, lower hx ht hr hr₁, upper hy hu hr hr₂]
+  · linarith only [(abs_le.mp (hc L hl)).1,
+      real_le_integral (P := P) hy hs hl.measurable hl.bounded hl₁,
+      integral_le_real (P := P) hx ht hl.measurable hl.bounded hl₂]
+  linarith only [(abs_le.mp (hc U hr)).2,
+    real_le_integral (P := P) hx ht hr.measurable hr.bounded hr₁,
+    integral_le_real (P := P) hy hu hr.measurable hr.bounded hr₂]
 
 end Smooth
 end

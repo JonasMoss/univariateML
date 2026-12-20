@@ -1,7 +1,7 @@
 module
 
 public import Asymptotics.Families.GenBetaGammaGlobal
-public import Asymptotics.Families.SkewTSymSelectionStep
+public import Asymptotics.Face.SelectionChord
 
 set_option linter.style.header false
 

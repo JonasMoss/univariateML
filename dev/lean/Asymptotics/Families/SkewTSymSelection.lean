@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.SkewTSymSelectionStep
+public import Asymptotics.Face.SelectionChord
 public import Asymptotics.Families.SkewTSymFit
 public import Asymptotics.Families.SkewTSymMeanChart
 public import Asymptotics.Families.SkewTFaceCurvature

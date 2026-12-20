@@ -62,9 +62,8 @@ theorem gaussian_comparison :
     have hb := normalized_gaussian_pi hy hn
       ((rightSample μ ν).independent.precomp Fin.val_injective)
       (fun i : Fin n ↦ (rightSample μ ν).law i)
-    have hmeas (c : J → ℝ) : MeasurableSet {x : J → ℝ | ∀ j, σ j * x j ≤ c j} := by
-      rw [ofPred_forall]
-      exact MeasurableSet.iInter (fun j ↦ measurableSet_le (by fun_prop) measurable_const)
+    have hmeas (c : J → ℝ) : MeasurableSet {x : J → ℝ | ∀ j, σ j * x j ≤ c j} :=
+      (orthant_measurable c).preimage (f := fun (x : J → ℝ) j ↦ σ j * x j) (by fun_prop)
     have hU : (pairs μ ν).real {w | ∀ j, U w j ≤ b j} = p :=
       ha.measureReal_eq (p := fun x ↦ ∀ j, σ j * x j ≤ b j) (hmeas b)
     have hV (c : J → ℝ) : (pairs μ ν).real {w | ∀ j, V w j ≤ c j} =

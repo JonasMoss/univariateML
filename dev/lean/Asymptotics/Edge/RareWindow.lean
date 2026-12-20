@@ -439,6 +439,37 @@ theorem scoreChar_oscillation {g : ℝ → E} (hg : Measurable g) (h2 : MemLp g 
   ring
 
 open RealInnerProductSpace in
+/-- Product limit of a rare-window event and a row-dependent score, given the
+oscillation of its characters on the rare sets. -/
+theorem score_window_rows (s : IIDSample P ν) {S : ℕ → ℝ → E} (hS : ∀ n, Measurable (S n))
+    {Q : Measure E} [IsProbabilityMeasure Q]
+    (hclt : TendstoInDistribution (fun n ↦ normalizedScore s (S n) n) atTop id (fun _ ↦ P) Q)
+    {B : ℕ → Set ℝ} (hB : ∀ n, MeasurableSet (B n)) (u : E)
+    (hosc : Tendsto (fun n : ℕ ↦ (n : ℝ) * ∫ x in B n, ‖Threshold.scoreChar u (S n) n x -
+      ∫ y, Threshold.scoreChar u (S n) n y ∂ν‖ ∂ν) atTop (𝓝 0))
+    {w : ℕ → ℝ → ℝ} (hw : ∀ n, Measurable (w n))
+    (hzero : ∀ᶠ n in atTop, ∀ x ∉ B n, w n x = 0) (t : ℕ → ℝ) {q : ℝ}
+    (hq : Tendsto (fun n ↦ P.real {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)})
+      atTop (𝓝 q)) :
+    Tendsto (fun n ↦ ∫ ω in {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)},
+      Complex.exp ((↑⟪normalizedScore s (S n) n ω, u⟫ : ℂ) * Complex.I) ∂P)
+      atTop (𝓝 ((q:ℂ) * charFun Q u)) := by
+  have hc := hclt.tendsto_charFun u
+  rw [Measure.map_id] at hc
+  have hpow : Tendsto (fun n ↦ (∫ x, Threshold.scoreChar u (S n) n x ∂ν)^n) atTop
+      (𝓝 (charFun Q u)) := by
+    refine hc.congr fun n ↦ ?_
+    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
+    exact (Threshold.scoreChar_unrestricted s u (hS n) n).symm
+  have h := rare_window_mixed_limit s hw (fun n ↦ Threshold.scoreChar_measurable u (hS n) n)
+    (fun n x ↦ (Threshold.scoreChar_norm u (S n) n x).le) hB hzero hosc hpow t hq
+  refine h.congr fun n ↦ setIntegral_congr_fun₀ ?_ fun ω _ ↦ ?_
+  · exact nullMeasurableSet_lt aemeasurable_const
+      (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hw n).comp_aemeasurable (s.law i).aemeasurable)
+  · rw [← Fin.prod_univ_eq_prod_range (fun i ↦ Threshold.scoreChar u (S n) n (s.obs i ω)),
+      Threshold.scoreChar_prod]
+
+open RealInnerProductSpace in
 /-- Product limit of a rare-window event and an L² score, given the
 convergence of the event probabilities and of the expected rare hits. -/
 theorem score_window_mixed (s : IIDSample P ν) {S : ℝ → E} (hS : Measurable S)
@@ -452,19 +483,9 @@ theorem score_window_mixed (s : IIDSample P ν) {S : ℝ → E} (hS : Measurable
       atTop (𝓝 q)) (u : E) :
     Tendsto (fun n ↦ ∫ ω in {ω | t n < ∑ i ∈ Finset.range n, w n (s.obs i ω)},
       Complex.exp ((↑⟪normalizedScore s S n ω, u⟫ : ℂ) * Complex.I) ∂P)
-      atTop (𝓝 ((q:ℂ) * charFun Q u)) := by
-  have hc := hclt.tendsto_charFun u
-  rw [Measure.map_id] at hc
-  have hpow : Tendsto (fun n ↦ (∫ x, Threshold.scoreChar u S n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hc.congr fun n ↦ ?_
-    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
-    exact (Threshold.scoreChar_unrestricted s u hS n).symm
-  have h := rare_window_mixed_limit s hw (Threshold.scoreChar_measurable u hS)
-    (fun n x ↦ (Threshold.scoreChar_norm u S n x).le) hB hzero (scoreChar_oscillation hS h2 hp u) hpow t hq
-  refine h.congr fun n ↦ setIntegral_congr_fun₀ ?_ fun ω _ ↦ ?_
-  · exact nullMeasurableSet_lt aemeasurable_const
-      (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hw n).comp_aemeasurable (s.law i).aemeasurable)
-  · rw [← Fin.prod_univ_eq_prod_range (fun i ↦ Threshold.scoreChar u S n (s.obs i ω)), Threshold.scoreChar_prod]
+      atTop (𝓝 ((q:ℂ) * charFun Q u)) :=
+  score_window_rows s (S := fun _ ↦ S) (fun _ ↦ hS) hclt hB u
+    (scoreChar_oscillation hS h2 hp u) hw hzero t hq
 
 end Score
 

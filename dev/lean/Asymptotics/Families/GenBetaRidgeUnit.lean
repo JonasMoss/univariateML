@@ -1,6 +1,5 @@
 module
 
-public import Asymptotics.Chaining.PowerModulus
 public import Asymptotics.Chaining.CuspChaining
 
 set_option linter.style.header false
@@ -127,7 +126,7 @@ theorem interval_increment_tail (hc : 0 < C) :
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg (hfd s t) _) hc.le
   have hgc (w : Ω) : Continuous (fun t ↦ G t w) :=
     (hcont w).comp_continuous hf hfmem
-  obtain ⟨H, hH, hb, ht⟩ := holder_of_power (by norm_num : (0:ℝ)<4) hcov (by norm_num)
+  obtain ⟨H, hH, hb, ht⟩ := continuous_process_holder hcov (by norm_num)
     (by norm_num : (1:ℝ)<4) (by norm_num [β] : 0 < β) hG hgc
   let z : Ball := ⟨0, mem_closedBall_self zero_le_one⟩
   have hs : {w | ∃ t ∈ Icc u v, R < |X t w - X u w|} ⊆

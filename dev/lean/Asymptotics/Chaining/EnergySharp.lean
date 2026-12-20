@@ -56,18 +56,7 @@ theorem PeelingLocalLikelihood.residual_bound
   refine (measure_mono ?_).trans ((tail r hr hr' n _ ha).trans ?_)
   · rintro ω ⟨h,hh,he⟩ hw
     have hhr : ‖h‖ ≤ r := le_sqrt_of_sq_le hh
-    let u : Metric.closedBall (0 : (EuclideanSpace ℝ (Fin d))) 1 := ⟨r⁻¹ • h, by
-      rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity),
-        ← div_eq_inv_mul]
-      exact (div_le_iff₀ hr).mpr (by simpa using hhr)⟩
-    have hu : r • (u : (EuclideanSpace ℝ (Fin d))) = h := by
-      change r • (r⁻¹ • h) = h
-      rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
-    have hscale : empiricalProcess s (shellClass ℓ score p.truth r) n u ω =
-        empiricalProcess s (shellResidual ℓ score p.truth) n h ω / r := by
-      simp only [empiricalProcess, shellClass, hu, integral_div, normalizedScore, smul_eq_mul,
-        ← sub_div, ← Finset.sum_div]
-      ring
+    obtain ⟨u, hscale⟩ := shell_rescale s hr hhr n ω
     have hg := hw u
     rw [hscale, abs_div, abs_of_pos hr] at hg
     have hd := mul_lt_mul_of_pos_left ((div_lt_iff₀ hr).mp hg) (sqrt_pos.mpr hn')

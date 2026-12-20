@@ -53,74 +53,26 @@ theorem sum_kolmogorov (sample : IIDSample P ν) (f : T → X → ℝ)
     (hw : ∀ s t, (∫ x, (f s x - f t x) ^ 4 ∂ν) ≤ W * dist s t ^ 4)
     (n : ℕ) : IsAEKolmogorovProcess (localEmpiricalSum sample f n) P 4 4
       (16 * n * W + 3 * (n : ℝ)^2 * V^2).toNNReal := by
-  let G := localEmpiricalSum sample f n
-  have hm (t : T) : AEMeasurable (G t) P := by
-    have h : Measurable (fun x ↦ f t x - ∫ y, f t y ∂ν) := (hf t).sub_const _
-    exact Finset.aemeasurable_fun_sum _ fun i _ ↦ h.comp_aemeasurable
-      (sample.law i).aemeasurable
-  let Y (t : T) := (hm t).mk (G t)
-  have hY (t : T) : G t =ᵐ[P] Y t := (hm t).ae_eq_mk
-  refine ⟨Y, IsKolmogorovProcess.mk_of_secondCountableTopology
-    (fun t ↦ (hm t).measurable_mk) ?_ (by norm_num) (by norm_num), hY⟩
-  intro s t
-  let u (x : X) := f s x - f t x
-  let v (x : X) := u x - ∫ y, u y ∂ν
-  have hu : MemLp u 4 ν := (h4 s).sub (h4 t)
-  have hv : MemLp v 4 ν := hu.sub (memLp_const _)
-  have hvm : Measurable v := ((hf s).sub (hf t)).sub_const _
-  have hzero : ∫ x, v x ∂ν = 0 := by
-    rw [show v = (fun x ↦ u x - ∫ y, u y ∂ν) from rfl,
-      integral_sub (hu.integrable (by norm_num)) (integrable_const _), integral_const]
-    simp
-  have heq (w : Ω) : G s w - G t w = ∑ i ∈ Finset.range n, v (sample.obs i w) := by
-    have hi := integral_sub ((h4 s).integrable (by norm_num)) ((h4 t).integrable (by norm_num))
-    simp only [G, localEmpiricalSum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    dsimp [v, u]
-    rw [hi]
-    ring
-  have hnorm : MemLp (fun w ↦ ∑ i ∈ Finset.range n, v (sample.obs i w)) 4 P := by
-    exact memLp_finsetSum (Finset.range n) (fun i _ ↦
-      (show MemLp v 4 (P.map (sample.obs i)) by rw [(sample.law i).map_eq]; exact hv).comp_of_map
-      (sample.law i).aemeasurable)
-  have hi := integrable_pow_of_memLp hnorm 4 (by norm_num)
-  have hlin : (∫⁻ w, edist (G s w) (G t w) ^ (4 : ℝ) ∂P) =
-      ENNReal.ofReal (∫ w, (∑ i ∈ Finset.range n, v (sample.obs i w))^4 ∂P) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun w ↦ by positivity)]
-    apply lintegral_congr
-    intro w
-    rw [edist_dist, dist_eq_norm, heq, ENNReal.rpow_ofNat,
-      ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, ← abs_pow]
-    norm_num [abs_of_nonneg (show 0 ≤ (∑ i ∈ Finset.range n, v (sample.obs i w)) ^ 4 by positivity)]
-  calc
-    _ = ∫⁻ w, edist (G s w) (G t w) ^ (4 : ℝ) ∂P := by
-      apply lintegral_congr_ae
-      filter_upwards [hY s, hY t] with w hs ht
-      rw [hs, ht]
-    _ = _ := hlin
-    _ ≤ ENNReal.ofReal ((16 * n * W + 3 * (n : ℝ)^2 * V^2) * dist s t ^ 4) := by
-      apply ENNReal.ofReal_le_ofReal
-      rw [fourth sample hvm hv hzero]
-      have hv2 : (∫ x, v x ^ 2 ∂ν) ≤ V * dist s t ^ 2 := by
-        rw [show (∫ x, v x ^ 2 ∂ν) = Var[u; ν] from
-          (variance_eq_integral hu.aemeasurable).symm]
-        exact (variance_le_expectation_sq hu.aestronglyMeasurable).trans (hvar s t)
-      have hv4 : (∫ x, v x ^ 4 ∂ν) ≤ 16 * (W * dist s t ^ 4) :=
-        by
-          have hc := centered_moment_le (p := 4) (by decide) (by simpa using hu : MemLp u ↑(4 : ℕ) ν)
-          norm_num [centerMomentConst] at hc
-          exact hc.trans (mul_le_mul_of_nonneg_left (hw s t) (by norm_num))
-      have h2 := pow_le_pow_left₀ (integral_nonneg fun _ ↦ sq_nonneg _) hv2 2
-      have h3 := mul_le_mul_of_nonneg_right (show 3 * n * (n - 1 : ℝ) ≤ 3 * (n : ℝ)^2 by
-        nlinarith [Nat.cast_nonneg (α := ℝ) n]) (sq_nonneg (∫ x, v x ^ 2 ∂ν))
-      exact (add_le_add (mul_le_mul_of_nonneg_left hv4 (Nat.cast_nonneg n))
-        (h3.trans (mul_le_mul_of_nonneg_left h2 (by positivity)))).trans_eq (by ring)
-    _ = _ := by
-      rw [edist_dist, ENNReal.rpow_ofNat, ← ENNReal.ofReal_pow dist_nonneg,
-        ENNReal.ofReal_mul (by positivity)]
-      rfl
-
+  refine sum_process_kolmogorov (by decide : Even 4) (by decide) sample f hf h4 1 n
+    (fun t w ↦ (one_mul _).symm) (by norm_num) fun s t u v hu' hv' hvm hu hv hzero ↦ ?_
+  have hv2 : (∫ x, v x ^ 2 ∂ν) ≤ V * dist s t ^ 2 := by
+    subst hu' hv'
+    exact (variance_eq_integral hu.aemeasurable).symm.trans_le
+      ((variance_le_expectation_sq hu.aestronglyMeasurable).trans (hvar s t))
+  have hv4 : (∫ x, v x ^ 4 ∂ν) ≤ 16 * (W * dist s t ^ 4) := by
+    subst hu' hv'
+    have hc := centered_moment_le (p := 4) (f := fun x ↦ f s x - f t x) (by decide)
+      (by simpa using hu)
+    norm_num [centerMomentConst] at hc
+    exact hc.trans (mul_le_mul_of_nonneg_left (hw s t) (by norm_num))
+  have h2 := pow_le_pow_left₀ (integral_nonneg fun _ ↦ sq_nonneg _) hv2 2
+  have h3 := mul_le_mul_of_nonneg_right (show 3 * n * (n - 1 : ℝ) ≤ 3 * (n : ℝ)^2 by
+    nlinarith [Nat.cast_nonneg (α := ℝ) n]) (sq_nonneg (∫ x, v x ^ 2 ∂ν))
+  rw [Real.coe_toNNReal _ (by positivity), Real.rpow_ofNat]
+  simp only [one_mul]
+  rw [fourth sample hvm hv hzero]
+  exact (add_le_add (mul_le_mul_of_nonneg_left hv4 (Nat.cast_nonneg n))
+    (h3.trans (mul_le_mul_of_nonneg_left h2 (by positivity)))).trans_eq (by ring)
 
 omit [IsProbabilityMeasure P] in
 /-- A uniform constant for all continuous processes on a fixed compact

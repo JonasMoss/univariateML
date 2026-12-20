@@ -23,15 +23,11 @@ public section
 open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
 open Asymptotics.Chaining
 open Asymptotics.Singular.SkewNormal
-  (expQuotient expQuotient_continuousAt expQuotient_bound expQuotient_identity)
+  (expQuotient expQuotient_continuousAt expQuotient_bound expQuotient_identity
+    expQuotient_measurable)
 open scoped ENNReal NNReal
 
 namespace Asymptotics.Chaining
-
-private theorem quotient_measurable : Measurable expQuotient := by
-  unfold expQuotient
-  exact Measurable.ite (measurableSet_singleton 0) measurable_const
-    (((continuous_exp.measurable.sub_const 1).sub measurable_id).div (measurable_id.pow_const 2))
 
 variable {d : ℕ} {T : Type*} [MeasurableSpace T] {ν : Measure T} [IsProbabilityMeasure ν]
 local notation "V" => EuclideanSpace ℝ (Fin d)
@@ -78,7 +74,7 @@ theorem exp_integral_expansion_within (C : Set V) (ℓ : T → V → ℝ)
   have hΔm (h : V) : Measurable (Δ h) := hℓ _
   have hXm (h : V) : Measurable (X h) := (hΔm h).div_const _
   have hYm (h : V) : Measurable (Y h) := (hscore.inner_const (𝕜 := ℝ)).div_const _
-  have hQm (h : V) : Measurable (Q h) := ((quotient_measurable.comp (hΔm h)).mul
+  have hQm (h : V) : Measurable (Q h) := ((expQuotient_measurable.comp (hΔm h)).mul
     ((hXm h).pow_const 2)).sub ((hYm h).pow_const 2 |>.div_const 2)
   have hevent : ∀ᶠ h : V in 𝓝[C] 0, ‖h‖ ≤ ρ := by
     apply nhdsWithin_le_nhds

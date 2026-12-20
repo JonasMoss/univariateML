@@ -222,23 +222,8 @@ theorem oracle_score_joint (hα : 1 < α) (hα2 : α < 2)
 theorem pair_error_negligible {a b : ℕ → Ω → ℝ}
     (ha : TendstoInMeasure P a atTop (fun _ ↦ 0))
     (hb : TendstoInMeasure P b atTop (fun _ ↦ 0)) :
-    TendstoInMeasure P (fun n ω ↦ (a n ω,b n ω)) atTop (fun _ ↦ (0,0)) := by
-  rw [tendstoInMeasure_iff_norm] at ha hb ⊢
-  intro ε hε
-  have ht := (ha ε hε).add (hb ε hε)
-  simp only [sub_zero,add_zero] at ht
-  have hz : ((0,0):ℝ × ℝ) = 0 := rfl
-  simp only [hz,sub_zero,Prod.norm_def]
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
-    (Eventually.of_forall fun _ ↦ bot_le)
-  apply Eventually.of_forall
-  intro n
-  have he : {ω | ε ≤ max ‖a n ω‖ ‖b n ω‖} =
-      {ω | ε ≤ ‖a n ω‖} ∪ {ω | ε ≤ ‖b n ω‖} := by
-    ext ω
-    simp [le_max_iff]
-  rw [he]
-  exact measure_union_le _ _
+    TendstoInMeasure P (fun n ω ↦ (a n ω,b n ω)) atTop (fun _ ↦ (0,0)) :=
+  pair_small ha hb
 
 /-- The two oracle estimators have the product limit, with the
 shape variance transformed to inverse information α². -/

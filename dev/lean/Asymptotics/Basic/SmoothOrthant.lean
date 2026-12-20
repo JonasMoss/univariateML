@@ -26,8 +26,9 @@ variable {J : Type*}
 
 private def orthant (b : J → ℝ) := {x : J → ℝ | ∀ j, x j ≤ b j}
 
-private theorem orthant_measurable [Countable J] (b : J → ℝ) : MeasurableSet (orthant b) := by
-  rw [orthant, ofPred_forall]
+theorem orthant_measurable [Countable J] (b : J → ℝ) :
+    MeasurableSet {x : J → ℝ | ∀ j, x j ≤ b j} := by
+  rw [ofPred_forall]
   exact MeasurableSet.iInter fun j ↦ measurableSet_le (measurable_pi_apply j) measurable_const
 
 variable [Fintype J]

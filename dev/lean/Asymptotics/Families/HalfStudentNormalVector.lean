@@ -2,6 +2,7 @@ module
 public import Asymptotics.Families.HalfNormalSelectionCoupling
 public import Asymptotics.Families.HalfVectorCoupling
 public import Asymptotics.Families.HalfStudentNormalEdgeExpansion
+import Asymptotics.Basic.Gaussian
 
 set_option linter.style.header false
 @[expose] public section
@@ -52,22 +53,12 @@ theorem vector_clt {b : ℝ} (hb : 0<b) (s : IIDSample P (Q b)) :
     unfold normalizedScore
     exact (Finset.aemeasurable_fun_sum _ fun i _ ↦ (score_measurable b).comp_aemeasurable (s.law i).aemeasurable).const_smul (sqrt (n:ℝ))⁻¹
   intro a
-  let L : E →L[ℝ] ℝ := innerSL ℝ a
-  have hL (x : E) : L x=⟪x,a⟫ := by change ⟪a,x⟫=⟪x,a⟫; exact real_inner_comm _ _
-  have hG : HasGaussianLaw (fun x : E ↦ ⟪x,a⟫) normal := by
-    rw [← funext hL]
-    exact (IsGaussian.hasGaussianLaw_id (μ:=normal)).map L
-  have hm : (∫ x : E, ⟪x,a⟫ ∂normal)=0 := by
-    have h := L.integral_comp_comm (IsGaussian.integrable_id (μ:=normal))
-    simpa [normal,hL,L] using h
-  have hv : Var[fun x : E ↦ ⟪x,a⟫;normal]=variance (a 0) (a 1) := by
-    rw [show (fun x : E ↦ ⟪x,a⟫)=(fun x : E ↦ ⟪a,x⟫) from funext fun x ↦ real_inner_comm _ _,
-      ← covarianceBilin_self (IsGaussian.memLp_id normal 2 (by norm_num)) a,
-      show normal=multivariateGaussian 0 cov by rfl,covarianceBilin_multivariateGaussian cov_pos]
-    simp [cov,HalfNormalSelectionCoupling.variance,PiLp.inner_apply,Matrix.mulVec,dotProduct,Fin.sum_univ_two]
+  have hmap : normal.map (fun x : E ↦ ⟪x,a⟫) =
+      gaussianReal 0 (HalfNormalSelectionCoupling.variance (a 0) (a 1)).toNNReal := by
+    rw [show normal=multivariateGaussian 0 cov by rfl, multivariateGaussian_map_inner cov_pos]
+    congr 2
+    simp [cov,HalfNormalSelectionCoupling.variance,Matrix.mulVec,dotProduct,Fin.sum_univ_two]
     ring
-  have hmap := hG.map_eq_gaussianReal
-  rw [hm,hv] at hmap
   have H := projection_clt hb s (a 0) (a 1)
   have he (n : ℕ) (ω : Ω) : ⟪normalizedScore s (score b) n ω,a⟫=
       normalizedScore s (scoreProjection b (a 0) (a 1)) n ω := by

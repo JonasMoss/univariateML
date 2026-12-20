@@ -231,26 +231,10 @@ theorem joint_of_dual {X : ℕ → Ω → E} {Y : ℕ → Ω → F}
       (fun n ↦ charFunDual (P.map (fun w ↦ (X n w, Y n w))) L)
       atTop (𝓝 (charFunDual (Q.prod R) L))) :
     TendstoInDistribution (fun n w ↦ (X n w, Y n w)) atTop id (fun _ ↦ P) (Q.prod R) := by
-  have hm n := (hX.forall_aemeasurable n).prodMk (hY.forall_aemeasurable n)
-  refine ⟨hm, aemeasurable_id, ?_⟩
+  refine ⟨fun n ↦ (hX.forall_aemeasurable n).prodMk (hY.forall_aemeasurable n),
+    aemeasurable_id, ?_⟩
   apply tendsto_of_tight_dual
-  · apply IsTightMeasureSet.prodMk
-    · apply IsTightMeasureSet.subset
-        (isTightMeasureSet_of_isCompact_closure hX.tendsto.isCompact_insert_range.closure)
-      rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
-      refine ⟨_, Or.inr ⟨n, rfl⟩, ?_⟩
-      symm
-      change (P.map (fun w ↦ (X n w, Y n w))).map Prod.fst = _
-      rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable (hm n)]
-      rfl
-    · apply IsTightMeasureSet.subset
-        (isTightMeasureSet_of_isCompact_closure hY.tendsto.isCompact_insert_range.closure)
-      rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
-      refine ⟨_, Or.inr ⟨n, rfl⟩, ?_⟩
-      symm
-      change (P.map (fun w ↦ (X n w, Y n w))).map Prod.snd = _
-      rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable (hm n)]
-      rfl
+  · exact pair_tight hX hY
   · intro L
     change Tendsto _ _ (𝓝 (charFunDual ((Q.prod R).map id) L))
     rw [Measure.map_id]

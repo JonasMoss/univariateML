@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Convex.Mul
 /-!
 # Even moments of root-n normalized iid sums
 
-For a centered iid sample and `p ∈ {2, 4, 6}`,
+For a centered iid sample and `p ∈ {2, 4, 6, 10}`,
 `E (n^{-1/2} S_n)^p ≤ sumMomentConst p · E f^p` uniformly in `n`, and centering
 costs at most `centerMomentConst p`. Their product `kolmogorovConst p` is the
 increment constant of the Kolmogorov condition in `Chaining.Equicontinuity`.
@@ -25,18 +25,20 @@ open scoped ENNReal NNReal
 
 namespace Asymptotics.Chaining
 
-/-- Constant in `E (n^{-1/2} S_n)^p ≤ sumMomentConst p · E f^p` (orders 2, 4, 6). -/
+/-- Constant in `E (n^{-1/2} S_n)^p ≤ sumMomentConst p · E f^p` (orders 2, 4, 6, 10). -/
 @[expose] def sumMomentConst : ℕ → ℝ≥0
   | 2 => 1
   | 4 => 3
   | 6 => 100
+  | 10 => 2 ^ 51
   | _ => 0
 
-/-- Constant in `E (f - E f)^p ≤ centerMomentConst p · E f^p` (orders 2, 4, 6). -/
+/-- Constant in `E (f - E f)^p ≤ centerMomentConst p · E f^p` (orders 2, 4, 6, 10). -/
 @[expose] def centerMomentConst : ℕ → ℝ≥0
   | 2 => 1
   | 4 => 16
   | 6 => 64
+  | 10 => 1024
   | _ => 0
 
 /-- Increment constant of the empirical-process Kolmogorov condition. -/
@@ -48,6 +50,8 @@ namespace Asymptotics.Chaining
 @[simp] theorem kolmogorovConst_four : kolmogorovConst 4 = 48 := by
   norm_num [kolmogorovConst, sumMomentConst, centerMomentConst]
 @[simp] theorem kolmogorovConst_six : kolmogorovConst 6 = 6400 := by
+  norm_num [kolmogorovConst, sumMomentConst, centerMomentConst]
+@[simp] theorem kolmogorovConst_ten : kolmogorovConst 10 = 2 ^ 61 := by
   norm_num [kolmogorovConst, sumMomentConst, centerMomentConst]
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -292,6 +296,95 @@ theorem sixthMoment_sum_le {Y : ℕ → Ω → ℝ} (hind : iIndepFun Y P)
     push_cast
     nlinarith [mul_nonneg hn hm60,mul_nonneg (sq_nonneg (n:ℝ)) hm60]
 
+private theorem tenth_remainder (x y : ℝ) :
+    (x + y) ^ 10 ≤ x ^ 10 + 10 * (x ^ 9 * y) +
+      1024 * (max |x| |y|) ^ 8 * y ^ 2 := by
+  let a := max |x| |y|
+  have ha : 0 ≤ a := (abs_nonneg _).trans (le_max_left _ _)
+  have h (i j : ℕ) (hij : i + j = 8) : x ^ i * y ^ j ≤ a ^ 8 := by
+    refine (le_abs_self _).trans ?_
+    rw [abs_mul, abs_pow, abs_pow, ← hij, pow_add]
+    exact mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (le_max_left _ _) _)
+      (pow_le_pow_left₀ (abs_nonneg _) (le_max_right _ _) _)
+      (by positivity) (by positivity)
+  have hp : 45 * x ^ 8 + 120 * (x ^ 7 * y) + 210 * (x ^ 6 * y ^ 2) +
+      252 * (x ^ 5 * y ^ 3) + 210 * (x ^ 4 * y ^ 4) + 120 * (x ^ 3 * y ^ 5) +
+      45 * (x ^ 2 * y ^ 6) + 10 * (x * y ^ 7) + y ^ 8 ≤ 1024 * a ^ 8 := by
+    linarith only [h 8 0 rfl, h 7 1 rfl, h 6 2 rfl, h 5 3 rfl, h 4 4 rfl,
+      h 3 5 rfl, h 2 6 rfl, h 1 7 rfl, h 0 8 rfl, show 0 ≤ a ^ 8 by positivity]
+  linarith only [mul_le_mul_of_nonneg_right hp (sq_nonneg y)]
+
+private theorem tenth_step {t : ℝ} (ht : 1 ≤ t) (x y : ℝ) :
+    t * (x + y) ^ 10 ≤ (t + 1) * x ^ 10 + 10 * t * (x ^ 9 * y) +
+      2 ^ 51 * t ^ 5 * y ^ 10 := by
+  have ht' : 0 ≤ t := zero_le_one.trans ht
+  have h := mul_le_mul_of_nonneg_left (tenth_remainder x y) ht'
+  have h₀ : y ^ 2 ≤ 1024 * t * y ^ 2 := le_mul_of_one_le_left (sq_nonneg _) (by linarith)
+  rcases le_total (x ^ 2) (1024 * t * y ^ 2) with h₁ | h₁
+  · have h₂ : (max |x| |y|) ^ 2 ≤ 1024 * t * y ^ 2 := by
+      rcases le_total |x| |y| with hx | hx
+      · rwa [max_eq_right hx, sq_abs]
+      rwa [max_eq_left hx, sq_abs]
+    have h₃ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _) h₂ 4)
+      (show 0 ≤ t * y ^ 2 by positivity)
+    linarith only [h, h₃, show 0 ≤ x ^ 10 by positivity, show 0 ≤ t ^ 5 * y ^ 10 by positivity]
+  have h₂ : |y| ≤ |x| := by
+    apply (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mp
+    rw [sq_abs, sq_abs]
+    exact h₀.trans h₁
+  rw [max_eq_left h₂, ← abs_pow, abs_of_nonneg (by positivity : 0 ≤ x ^ 8)] at h
+  linarith only [h, mul_le_mul_of_nonneg_right h₁ (by positivity : 0 ≤ x ^ 8),
+    show 0 ≤ t ^ 5 * y ^ 10 by positivity]
+
+/-- Centered independent sums with uniformly bounded tenth moments. -/
+theorem tenthMoment_sum_le {Y : ℕ → Ω → ℝ} (hind : iIndepFun Y P)
+    (h10 : ∀ i, MemLp (Y i) 10 P) (hm : ∀ i, ∫ w, Y i w ∂P = 0)
+    {m : ℝ} (ht : ∀ i, (∫ w, Y i w ^ 10 ∂P) ≤ m) (n : ℕ) :
+    (∫ w, (∑ i ∈ Finset.range n, Y i w) ^ 10 ∂P) ≤ 2 ^ 51 * (n : ℝ) ^ 5 * m := by
+  let S (n : ℕ) (w : Ω) := ∑ i ∈ Finset.range n, Y i w
+  have hs (n : ℕ) : MemLp (S n) 10 P :=
+    memLp_finsetSum _ (fun i _ ↦ h10 i)
+  have hi (n : ℕ) := integrable_pow_of_memLp (hs n) 10 (by norm_num)
+  have hm₀ : 0 ≤ m := (integral_nonneg (fun _ ↦ by positivity)).trans (ht 0)
+  change (∫ w, S n w ^ 10 ∂P) ≤ _
+  induction n with
+  | zero => simp [S]
+  | succ n ih =>
+    have h : IndepFun (S n) (Y n) P := by
+      convert hind.indepFun_sum_range_succ₀
+        (fun i ↦ (h10 i).aestronglyMeasurable.aemeasurable) n using 1
+      funext w
+      simp [S, Finset.sum_apply]
+    have hp : IndepFun (fun w ↦ S n w ^ 9) (Y n) P := by
+      exact h.comp (measurable_id.pow_const 9) measurable_id
+    have h₉ := integrable_pow_of_memLp (hs n) 9 (by norm_num)
+    have h₁ := (h10 n).integrable (by norm_num)
+    have hz : (∫ w, S n w ^ 9 * Y n w ∂P) = 0 := by
+      rw [hp.integral_fun_mul_eq_mul_integral h₉.aestronglyMeasurable h₁.aestronglyMeasurable,
+        hm, mul_zero]
+    let t := (n : ℝ) + 1
+    have ht₁ : 1 ≤ t := le_add_of_nonneg_left (Nat.cast_nonneg _)
+    have ht₀ : 0 < t := zero_lt_one.trans_le ht₁
+    have hA := (hi n).const_mul (t + 1)
+    have hB := (hp.integrable_mul h₉ h₁).const_mul (10 * t)
+    have hC := (integrable_pow_of_memLp (h10 n) 10 (by norm_num)).const_mul (2 ^ 51 * t ^ 5)
+    have hu : (∫ w, t * S (n + 1) w ^ 10 ∂P) ≤
+        ∫ w, (t + 1) * S n w ^ 10 + 10 * t * (S n w ^ 9 * Y n w) +
+          2 ^ 51 * t ^ 5 * Y n w ^ 10 ∂P := by
+      apply integral_mono ((hi (n + 1)).const_mul t) ((hA.add hB).add hC)
+      intro w
+      simpa only [S, Finset.sum_range_succ] using! tenth_step ht₁ (S n w) (Y n w)
+    erw [integral_const_mul, integral_add (hA.add hB) hC, integral_add hA hB,
+      integral_const_mul, integral_const_mul, integral_const_mul, hz, mul_zero, add_zero] at hu
+    rw [Nat.cast_succ]
+    apply le_of_mul_le_mul_left _ ht₀
+    refine hu.trans ((add_le_add (mul_le_mul_of_nonneg_left ih (by positivity))
+      (mul_le_mul_of_nonneg_left (ht n) (by positivity))).trans ?_)
+    apply sub_nonneg.mp
+    unfold t
+    ring_nf
+    positivity
+
 /-- A sum bound `E S_n^p ≤ C n^k` with `p = 2k` is a uniform bound for the
 root-n normalized sum, including the empty sum. -/
 theorem normalized_pow_le_of_sum_le {Y : ℕ → Ω → ℝ} {p k : ℕ} (hpk : p = 2 * k) (hk : k ≠ 0)
@@ -310,9 +403,9 @@ theorem normalized_pow_le_of_sum_le {Y : ℕ → Ω → ℝ} {p k : ℕ} (hpk : 
     rw [integral_const_mul, inv_pow, hs, inv_mul_le_iff₀ (pow_pos (Nat.cast_pos.mpr hn) k)]
     exact (h n).trans_eq (mul_comm _ _)
 
-/-- Uniform even-moment bound (orders 2, 4, 6) for the root-n normalized
+/-- Uniform even-moment bound (orders 2, 4, 6, 10) for the root-n normalized
 centered sum of an iid observation sample. -/
-theorem iid_normalized_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6)
+theorem iid_normalized_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6 ∨ p = 10)
     {X : Type*} [MeasurableSpace X] {ν : Measure X} (sample : IIDSample P ν) {f : X → ℝ}
     (hf : Measurable f) (hfp : MemLp f p ν) (hm : ∫ x, f x ∂ν = 0) (n : ℕ) :
     (∫ w, (normalizedScore sample f n w) ^ p ∂P) ≤ sumMomentConst p * ∫ x, f x ^ p ∂ν := by
@@ -326,7 +419,7 @@ theorem iid_normalized_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6)
     ((hy i).comp (measurable_id.pow_const k)).integral_eq
   have hYm (i : ℕ) : ∫ w, Y i w ∂P = 0 := (hy i).integral_eq.trans hm
   change (∫ w, ((Real.sqrt (n : ℝ))⁻¹ * ∑ i ∈ Finset.range n, Y i w) ^ p ∂P) ≤ _
-  rcases hp with rfl | rfl | rfl
+  rcases hp with rfl | rfl | rfl | rfl
   · have h2 : MemLp f 2 ν := by exact_mod_cast hfp
     exact (normalized_pow_le_of_sum_le (p := 2) (k := 1) rfl one_ne_zero (C := ∫ x, f x ^ 2 ∂ν)
       (fun n ↦ (secondMoment_sum hY (fun i ↦ (hy i).memLp_iff.mpr h2) hYm (fun i ↦ he i 2) n
@@ -339,6 +432,11 @@ theorem iid_normalized_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6)
     exact (normalized_pow_le_of_sum_le (p := 6) (k := 3) rfl three_ne_zero
       (sixthMoment_sum_le hY (fun i ↦ (hy i).memLp_iff.mpr h6) hYm (fun i ↦ he i 2)
         (fun i ↦ he i 4) (fun i ↦ he i 6)) n).trans_eq (by simp [sumMomentConst])
+  · have h10 : MemLp f 10 ν := by exact_mod_cast hfp
+    exact (normalized_pow_le_of_sum_le (p := 10) (k := 5) rfl (by decide)
+      (C := 2 ^ 51 * ∫ x, f x ^ 10 ∂ν) (fun n ↦ (tenthMoment_sum_le hY
+        (fun i ↦ (hy i).memLp_iff.mpr h10) hYm (fun i ↦ (he i 10).le) n).trans_eq (by ring))
+      n).trans_eq (by simp [sumMomentConst])
 
 /-- Centering costs `2C` when `(a-b)^p ≤ C (a^p + b^p)` pointwise. -/
 private theorem centered_pow_le {p : ℕ} (hp : Even p) (hp0 : p ≠ 0) {C : ℝ}
@@ -365,12 +463,12 @@ private theorem centered_pow_le {p : ℕ} (hp : Even p) (hp0 : p ≠ 0) {C : ℝ
       have := mul_le_mul_of_nonneg_left hj hC
       linarith
 
-/-- Centering multiplies an even moment (orders 2, 4, 6) by at most
+/-- Centering multiplies an even moment (orders 2, 4, 6, 10) by at most
 `centerMomentConst p`. -/
-theorem centered_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6) {f : Ω → ℝ}
+theorem centered_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6 ∨ p = 10) {f : Ω → ℝ}
     (hf : MemLp f p P) :
     (∫ w, (f w - ∫ x, f x ∂P) ^ p ∂P) ≤ centerMomentConst p * ∫ w, f w ^ p ∂P := by
-  rcases hp with rfl | rfl | rfl
+  rcases hp with rfl | rfl | rfl | rfl
   · rw [← variance_eq_integral hf.aemeasurable]
     exact (variance_le_expectation_sq hf.aestronglyMeasurable).trans_eq
       (by simp [centerMomentConst])
@@ -382,6 +480,13 @@ theorem centered_moment_le {p : ℕ} (hp : p = 2 ∨ p = 4 ∨ p = 6) {f : Ω �
       (by norm_num [centerMomentConst])
     have hh : 0 ≤ (a + b)^2 * (15*(a-b)^4+15*(a-b)^2*(a+b)^2+(a+b)^4) := by positivity
     nlinarith only [hh]
+  · refine (centered_pow_le (by decide) (by decide) (C := 512) (fun a b ↦ ?_) hf).trans_eq
+      (by norm_num [centerMomentConst])
+    have h := (show Even (10 : ℕ) by decide).convexOn_pow.2 (Set.mem_univ a)
+      (Set.mem_univ (-b)) (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+      (by norm_num)
+    simp only [smul_eq_mul] at h
+    linarith only [h]
 
 end Asymptotics.Chaining
 end

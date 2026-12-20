@@ -134,7 +134,7 @@ LEAN_NUM_THREADS=1 nice -n 10 taskset -c 0-3 python3 dev/tools/cloud-lean-check.
   Asymptotics.Basic.PositiveTest \
   Asymptotics.Basic.PositiveTranslated \
   Asymptotics.Basic.RarePower \
-  Asymptotics.Basic.ReplaceLe \
+  Asymptotics.Basic.LindebergReplace \
   Asymptotics.Basic.Slepian \
   Asymptotics.Basic.SmoothCutoff \
   Asymptotics.Basic.SmoothOrthant \

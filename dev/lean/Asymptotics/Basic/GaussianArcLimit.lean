@@ -51,17 +51,17 @@ theorem mesh_tail (hh : Tendsto h l (𝓝 0)) (hu : Tendsto (fun n ↦ u n * h n
   filter_upwards [hc.eventually (lt_mem_nhds one_pos)] with n hn
   exact (tail_shift _ _ hn).symm
 
-private theorem outside_tail (hu : Tendsto u l atTop) (hd : 0 < δ) (hd' : δ < π / 2) :
-    Tendsto (fun n ↦ exp (u n ^ 2 / 2) * exp (-((u n / cos δ) ^ 2) / 2)) l (𝓝 0) := by
-  have hc := cos_pos_of_mem_Ioo (show δ ∈ Ioo (-(π / 2)) (π / 2) from
-    ⟨by linarith [pi_pos], hd'⟩)
-  have hs := sin_pos_of_pos_of_lt_pi hd (by linarith)
-  have ht := (tendsto_pow_atTop (by decide : 2 ≠ 0)).comp (hu.atTop_mul_const hs)
-  have hl := tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
-    (ht.atTop_div_const (show 0 < 2 * cos δ ^ 2 by positivity)))
-  refine hl.congr fun n ↦ ?_
-  rw [tail_shift _ _ hc]
-  simp [neg_div]
+/-- The Gaussian tail beyond the ray at angle `b n` is negligible when
+`u n * sin (b n) → ∞` and `cos (b n)` has a positive limit. -/
+theorem ray_tail {b : α → ℝ} {c : ℝ} (hc : 0 < c) (hcos : Tendsto (fun n ↦ cos (b n)) l (𝓝 c))
+    (hs : Tendsto (fun n ↦ u n * sin (b n)) l atTop) :
+    Tendsto (fun n ↦ exp (u n ^ 2 / 2) * exp (-((u n / cos (b n)) ^ 2) / 2)) l (𝓝 0) := by
+  have ht := ((tendsto_pow_atTop (by decide : 2 ≠ 0)).comp hs).atTop_mul_pos
+    (by positivity : (0 : ℝ) < (2 * c ^ 2)⁻¹) (((hcos.pow 2).const_mul 2).inv₀ (by positivity))
+  refine (tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp ht)).congr' ?_
+  filter_upwards [hcos.eventually (lt_mem_nhds hc)] with n hn
+  rw [tail_shift _ _ hn]
+  simp only [Function.comp_apply, div_eq_mul_inv, neg_mul]
 
 theorem arc_limit (hu : Tendsto u l atTop) (hh : Tendsto h l (𝓝 0))
     (hm : Tendsto (fun n ↦ u n * h n) l (𝓝 0))
@@ -91,7 +91,10 @@ theorem arc_limit (hu : Tendsto u l atTop) (hh : Tendsto h l (𝓝 0))
       (Iio_mem_nhds (half_pos pi_pos))] with d hd hd'
     exact ⟨hd, hd'⟩
   obtain ⟨d, ⟨hd, hd'⟩, hd''⟩ := (hd₀.and (hc.eventually (gt_mem_nhds hb))).exists
-  have he := (outside_tail hu hd hd').const_add ((T + 2 * d) / (2 * π))
+  have hc := cos_pos_of_mem_Ioo (show d ∈ Ioo (-(π / 2)) (π / 2) from
+    ⟨by linarith [pi_pos], hd'⟩)
+  have he := (ray_tail (b := fun _ ↦ d) hc tendsto_const_nhds (hu.atTop_mul_const
+    (sin_pos_of_pos_of_lt_pi hd (by linarith)))).const_add ((T + 2 * d) / (2 * π))
   rw [add_zero] at he
   filter_upwards [hu.eventually (eventually_ge_atTop 0), hs, he.eventually (gt_mem_nhds hd'')]
     with n hn hS hb'

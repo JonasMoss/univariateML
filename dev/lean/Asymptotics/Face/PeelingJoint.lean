@@ -30,21 +30,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {ν : Measure X} {s : IIDSample P ν} {ℓ : X → E → ℝ} {D F : Set E} {p : E}
   {J : E →L[ℝ] E} {U : ℕ → Ω → E} {Z : Ω' → E}
 
-omit [IsProbabilityMeasure P] in
-private theorem pair_small {A B : Type*} [NormedAddCommGroup A] [NormedAddCommGroup B]
-    {a : ℕ → Ω → A} {b : ℕ → Ω → B}
-    (ha : TendstoInMeasure P a atTop (fun _ ↦ 0))
-    (hb : TendstoInMeasure P b atTop (fun _ ↦ 0)) :
-    TendstoInMeasure P (fun n ω ↦ (a n ω,b n ω)) atTop (fun _ ↦ 0) := by
-  rw [tendstoInMeasure_iff_norm] at ha hb ⊢
-  intro ε he
-  have h := (ha ε he).add (hb ε he)
-  simp only [sub_zero,zero_add] at h ⊢
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
-    (fun _ ↦ bot_le) (fun n ↦ ?_)
-  simp only [Prod.norm_def,le_max_iff,Set.ofPred_or]
-  exact measure_union_le _ _
-
 def fitPair (s : IIDSample P ν) (ℓ : X → E → ℝ) (p : E)
     (m : EstimatorSequence Ω E) (n : ℕ) (ω : Ω) :=
   (rootNError m.estimate p n ω,

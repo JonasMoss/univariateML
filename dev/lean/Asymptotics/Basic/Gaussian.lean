@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Basic.Limit
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 
@@ -117,6 +118,32 @@ theorem ScoreMoments.efficient_of_symm {score : X → E} {I : Matrix (Fin d) (Fi
     rfl
   obtain ⟨he, hc, hl⟩ := hlim (by simpa only [hInv] using moments.inverse_information_clt sample)
   exact ⟨by simpa only [hInv] using he, hc, moments.posDef, hl⟩
+
+/-- Inner products with a centered multivariate Gaussian vector are Gaussian
+with variance `a ⬝ᵥ S *ᵥ a`. -/
+theorem multivariateGaussian_map_inner {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (a : EuclideanSpace ℝ ι) :
+    (multivariateGaussian 0 S).map (fun x ↦ ⟪x, a⟫) =
+      gaussianReal 0 (WithLp.ofLp a ⬝ᵥ S *ᵥ WithLp.ofLp a).toNNReal := by
+  let Q := multivariateGaussian (0 : EuclideanSpace ℝ ι) S
+  let L : EuclideanSpace ℝ ι →L[ℝ] ℝ := innerSL ℝ a
+  have hL (x : EuclideanSpace ℝ ι) : L x = ⟪x, a⟫ := by
+    rw [show L x = ⟪a, x⟫ from rfl, real_inner_comm]
+  have hG : HasGaussianLaw (fun x ↦ ⟪x, a⟫) Q := by
+    rw [← funext hL]
+    exact (IsGaussian.hasGaussianLaw_id (μ := Q)).map L
+  have hmean : (∫ x, ⟪x, a⟫ ∂Q) = 0 := by
+    simp_rw [← hL]
+    have hh := L.integral_comp_comm (IsGaussian.integrable_id (μ := Q))
+    change (∫ x, L x ∂Q) = _ at hh
+    rw [hh]
+    simp [Q]
+  have hv : Var[fun x ↦ ⟪x, a⟫; Q] = WithLp.ofLp a ⬝ᵥ S *ᵥ WithLp.ofLp a := by
+    rw [show (fun x ↦ ⟪x, a⟫) = (fun x ↦ ⟪a, x⟫) from funext fun x ↦ real_inner_comm _ _,
+      ← covarianceBilin_self (IsGaussian.memLp_id Q 2 (by norm_num)) a,
+      covarianceBilin_multivariateGaussian hS]
+  change Q.map (fun x ↦ ⟪x, a⟫) = _
+  rw [hG.map_eq_gaussianReal, hmean, hv]
 
 end Asymptotics
 

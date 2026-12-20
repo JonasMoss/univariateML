@@ -2,7 +2,7 @@ module
 
 public import Asymptotics.Families.HuberTailFDD
 public import Asymptotics.Families.RateupFiniteVector
-import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Asymptotics.Basic.Gaussian
 
 set_option linter.style.header false
 
@@ -51,26 +51,9 @@ theorem vector_limit (sample : IIDSample P ν) (D : ℕ → ι → X → ℝ)
     apply Finset.sum_congr rfl
     intro t _
     ring
-  let L : V →L[ℝ] ℝ := innerSL ℝ a
-  have hL (x : V) : L x=⟪x,a⟫ := by rw [show L x=⟪a,x⟫ from rfl,real_inner_comm]
-  have hG : HasGaussianLaw (fun x : V ↦ ⟪x,a⟫) Q := by
-    have H : HasGaussianLaw id Q := IsGaussian.hasGaussianLaw_id
-    have he : (fun x : V ↦ ⟪x,a⟫)=L ∘ id := funext fun x ↦ (hL x).symm
-    rw [he]
-    exact H.map_of_measurable L L.continuous.measurable
   have hproj : Q.map (fun x : V ↦ ⟪x,a⟫)=gaussianReal 0 I.toNNReal := by
-    rw [hG.map_eq_gaussianReal]
-    have hmean : (∫ x : V, ⟪x,a⟫ ∂Q)=0 := by
-      simp_rw [← hL]
-      have hh := L.integral_comp_comm (IsGaussian.integrable_id (μ:=Q))
-      change (∫ x : V,L x ∂Q)=_ at hh
-      rw [hh]
-      simp [Q]
-    have hv : Var[fun x : V ↦ ⟪x,a⟫;Q]=I := by
-      rw [show (fun x : V ↦ ⟪x,a⟫)=(fun x : V ↦ ⟪a,x⟫) from funext fun x ↦ real_inner_comm _ _,
-        ← covarianceBilin_self (IsGaussian.memLp_id Q 2 (by norm_num)) a,
-        covarianceBilin_multivariateGaussian hC,hIeq]
-    rw [hmean,hv]
+    rw [← hIeq]
+    exact multivariateGaussian_map_inner hC a
   have H : TendstoInDistribution (fun n w ↦ ⟪F n w,a⟫) atTop id (fun _ ↦ P)
       (gaussianReal 0 I.toNNReal) := by
     refine (projection sample D h3 h2 h0 C hc (WithLp.ofLp a)).congr

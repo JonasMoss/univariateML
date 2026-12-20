@@ -256,6 +256,24 @@ theorem PeelingLocalLikelihood.efficient_near_mle_limit
     Efficient P m.estimate p.truth I :=
   moments.efficient_of_symm hI sample (H.near_mle_limit sample hTail m hcons hmax)
 
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure ν] in
+/-- A displacement within radius `r` is `r` times a direction of the shell class. -/
+theorem shell_rescale (sample : IIDSample P ν) {r : ℝ} (hr : 0 < r) {h : V} (hh : ‖h‖ ≤ r)
+    (n : ℕ) (w : Ω) : ∃ u : Metric.closedBall (0 : V) 1,
+      empiricalProcess sample (shellClass ℓ score θ r) n u w =
+        empiricalProcess sample (shellResidual ℓ score θ) n h w / r := by
+  let u : Metric.closedBall (0 : V) 1 := ⟨r⁻¹ • h, by
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity),
+      ← div_eq_inv_mul]
+    exact (div_le_iff₀ hr).mpr (by simpa using hh)⟩
+  have hu : r • (u : V) = h := by
+    change r • (r⁻¹ • h) = h
+    rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
+  refine ⟨u, ?_⟩
+  simp only [empiricalProcess, shellClass, hu, integral_div, normalizedScore, smul_eq_mul,
+    ← sub_div, ← Finset.sum_div]
+  ring
+
 /-- A single event controls all dyadic shells, including the innermost
 ball of radius one on the root-n scale. The constant term in the bound
 allows the innermost ball to be treated without dividing by its radius. -/
@@ -348,18 +366,7 @@ theorem ShellTailBound.peeling {sample : IIDSample P ν} {ρ : ℝ} {L : ℝ →
       linarith [hj.trans (le_max_right 1 v)]
   obtain ⟨j,hj,hj'⟩ := hj
   have hhr : ‖h‖ ≤ r j := le_min hh ((le_div_iff₀ hs).mpr (by simpa [v, mul_comm] using hj))
-  let u : Metric.closedBall (0 : V) 1 := ⟨(r j)⁻¹ • h, by
-    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity),
-      ← div_eq_inv_mul]
-    exact (div_le_iff₀ (hr j)).mpr (by simpa using hhr)⟩
-  have hu : r j • (u : V) = h := by
-    change r j • ((r j)⁻¹ • h) = h
-    rw [smul_smul, mul_inv_cancel₀ (hr j).ne', one_smul]
-  have hscale : empiricalProcess sample (shellClass ℓ score θ (r j)) n u w =
-      empiricalProcess sample (shellResidual ℓ score θ) n h w / r j := by
-    simp only [empiricalProcess, shellClass, hu, integral_div, normalizedScore, smul_eq_mul,
-      ← sub_div, ← Finset.sum_div]
-    ring
+  obtain ⟨u, hscale⟩ := shell_rescale sample (hr j) hhr n w
   have hg := hgood j u
   rw [hscale, abs_div, abs_of_pos (hr j)] at hg
   have hg' := (div_lt_iff₀ (hr j)).mp hg
@@ -429,7 +436,7 @@ theorem ShellFields.tailBound (H : ShellFields k ν θ ℓ score)
       change shellResidual ℓ score θ (r • (0 : V)) x / r = 0
       simp [shellResidual]
     simp [G, empiricalProcess, normalizedScore, hfz]
-  have hG := empiricalProcess_kolmogorov_pow H.order sample f
+  have hG := empiricalProcess_kolmogorov_pow (H.order.imp_right (Or.imp_right Or.inl)) sample f
     (H.measurable_shell r hr hrH) (H.lp_shell r hr hrH) (H.lipschitz r) (H.lip_shell r hr hrH) n
   have hcont := empiricalProcess_continuous hke hk0 sample f (H.lp_shell r hr hrH)
     (H.lipschitz r) (H.lip_shell r hr hrH) (H.continuous_shell r hr hrH) n

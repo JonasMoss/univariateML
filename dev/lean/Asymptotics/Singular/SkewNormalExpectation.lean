@@ -304,7 +304,7 @@ theorem expQuotient_identity (u : ℝ) : expQuotient u*u^2 = exp u-1-u := by
   · rw [expQuotient,ite_eq_right hu]
     field_simp [hu]
 
-private theorem expQuotient_measurable : Measurable expQuotient := by
+theorem expQuotient_measurable : Measurable expQuotient := by
   unfold expQuotient
   exact Measurable.ite (measurableSet_singleton 0) measurable_const
     (((continuous_exp.measurable.sub_const 1).sub measurable_id).div (measurable_id.pow_const 2))

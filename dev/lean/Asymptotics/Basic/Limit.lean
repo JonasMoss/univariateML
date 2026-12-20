@@ -5,6 +5,7 @@ public import Mathlib.MeasureTheory.Measure.Portmanteau
 public import Mathlib.Probability.CentralLimitTheorem
 public import Mathlib.Probability.CramerWold
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+public import Mathlib.MeasureTheory.Measure.Prokhorov
 
 set_option linter.style.header false
 
@@ -147,6 +148,50 @@ theorem iid_vector_clt {X : ℕ → Ω → E} {Z : Ω' → E}
   rw [hmean t] at hc
   refine hc.congr (fun n ↦ ae_of_all P fun ω ↦ ?_) (ae_of_all Q fun _ ↦ rfl)
   simp [inner_smul_left, sum_inner]
+
+/-- Coordinatewise vanishing errors give a vanishing pair error. -/
+theorem pair_small {Ω A B : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup A] [NormedAddCommGroup B] {a : ℕ → Ω → A} {b : ℕ → Ω → B}
+    (ha : TendstoInMeasure P a atTop (fun _ ↦ 0))
+    (hb : TendstoInMeasure P b atTop (fun _ ↦ 0)) :
+    TendstoInMeasure P (fun n ω ↦ (a n ω,b n ω)) atTop (fun _ ↦ 0) := by
+  rw [tendstoInMeasure_iff_norm] at ha hb ⊢
+  intro ε he
+  have h := (ha ε he).add (hb ε he)
+  simp only [sub_zero,zero_add] at h ⊢
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
+    (fun _ ↦ bot_le) (fun n ↦ ?_)
+  simp only [Prod.norm_def,le_max_iff,Set.ofPred_or]
+  exact measure_union_le _ _
+
+/-- Convergent marginal laws make the laws of the pairs tight. -/
+theorem pair_tight {Ω E F : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] [PseudoMetricSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+    [SecondCountableTopology E] [CompleteSpace E] [PseudoMetricSpace F] [MeasurableSpace F]
+    [OpensMeasurableSpace F] [SecondCountableTopology F] [CompleteSpace F]
+    {X : ℕ → Ω → E} {Y : ℕ → Ω → F} {Q : Measure E} {R : Measure F}
+    [IsProbabilityMeasure Q] [IsProbabilityMeasure R]
+    (hX : TendstoInDistribution X atTop id (fun _ ↦ P) Q)
+    (hY : TendstoInDistribution Y atTop id (fun _ ↦ P) R) :
+    IsTightMeasureSet (range fun n ↦ P.map (fun w ↦ (X n w, Y n w))) := by
+  have hm n := (hX.forall_aemeasurable n).prodMk (hY.forall_aemeasurable n)
+  apply IsTightMeasureSet.prodMk
+  · apply IsTightMeasureSet.subset
+      (isTightMeasureSet_of_isCompact_closure hX.tendsto.isCompact_insert_range.closure)
+    rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
+    refine ⟨_, Or.inr ⟨n, rfl⟩, ?_⟩
+    symm
+    change (P.map (fun w ↦ (X n w, Y n w))).map Prod.fst = _
+    rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable (hm n)]
+    rfl
+  · apply IsTightMeasureSet.subset
+      (isTightMeasureSet_of_isCompact_closure hY.tendsto.isCompact_insert_range.closure)
+    rintro m ⟨_, ⟨n, rfl⟩, rfl⟩
+    refine ⟨_, Or.inr ⟨n, rfl⟩, ?_⟩
+    symm
+    change (P.map (fun w ↦ (X n w, Y n w))).map Prod.snd = _
+    rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable (hm n)]
+    rfl
 
 end Asymptotics
 

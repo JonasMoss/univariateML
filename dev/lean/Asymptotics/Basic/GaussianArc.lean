@@ -27,14 +27,6 @@ def projection (p : ℝ × ℝ) (t : ℝ) := p.1 * cos t + p.2 * sin t
 
 def excursion (S : Set ℝ) (u : ℝ) := {p | ∃ t ∈ S, u < projection p t}
 
-theorem measurableSet_excursion (S : Set ℝ) (u : ℝ) : MeasurableSet (excursion S u) := by
-  have he : excursion S u = ⋃ t ∈ S, {p | u < projection p t} := by
-    ext p
-    simp [excursion]
-  rw [he]
-  exact (isOpen_biUnion fun t _ ↦
-    isOpen_lt continuous_const (by unfold projection; fun_prop)).measurableSet
-
 variable {S : Set ℝ} {u T h δ : ℝ}
 
 theorem projection_polar {p : ℝ × ℝ} (hp : p ∈ polarCoord.source) (t : ℝ) :

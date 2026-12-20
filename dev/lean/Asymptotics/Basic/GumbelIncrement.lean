@@ -44,11 +44,6 @@ theorem gum_atBot : Tendsto gumbelCDF atBot (𝓝 0) :=
   tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
     (tendsto_exp_atTop.comp tendsto_neg_atBot_atTop))
 
-theorem gum_atTop : Tendsto gumbelCDF atTop (𝓝 1) := by
-  unfold gumbelCDF
-  simpa only [Function.comp_def, neg_zero, exp_zero] using
-    (tendsto_exp_atBot.comp tendsto_neg_atTop_atBot).neg.rexp
-
 private theorem exp_diff_bound {u v : ℝ} :
     exp (-u) - exp (-v) ≤ exp (-u) * (v - u) := by
   have h := mul_le_mul_of_nonneg_left (add_one_le_exp (u - v)) (exp_pos (-u)).le

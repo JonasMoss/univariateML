@@ -25,17 +25,12 @@ namespace Asymptotics.LindebergReplace
 
 variable {J : Type*} {μ ν : Measure (J → ℝ)}
 
-private theorem cdf_measurable [Countable J] (b : J → ℝ) :
-    MeasurableSet {x : J → ℝ | ∀ j, x j ≤ b j} := by
-  rw [ofPred_forall]
-  exact MeasurableSet.iInter fun j ↦ measurableSet_le (measurable_pi_apply j) measurable_const
-
 private theorem cdf_limit [Countable J] [IsProbabilityMeasure ν] (b : J → ℝ) :
     Tendsto (fun h : ℝ ↦ ν.real {x | ∀ j, x j ≤ b j + h}) (𝓝[>] 0)
       (𝓝 (ν.real {x | ∀ j, x j ≤ b j})) := by
   let s (h : ℝ) := {x : J → ℝ | ∀ j, x j ≤ b j + h}
   have ht := tendsto_measure_biInter_gt (μ := ν) (s := s) (a := (0 : ℝ))
-    (fun h _ ↦ (cdf_measurable (fun j ↦ b j + h)).nullMeasurableSet)
+    (fun h _ ↦ (orthant_measurable (fun j ↦ b j + h)).nullMeasurableSet)
     (fun i j _ hij x hx k ↦ (hx k).trans (add_le_add le_rfl hij))
     ⟨1, one_pos, measure_ne_top _ _⟩
   have he : (⋂ h > 0, s h) = {x | ∀ j, x j ≤ b j} := by
@@ -64,7 +59,7 @@ theorem orthant_order [Fintype J] [IsProbabilityMeasure μ] [IsProbabilityMeasur
   change (μ.prod ν).real (Prod.fst ⁻¹' {x | ∀ j, x j ≤ b j}) ≤
     (μ.prod ν).real (Prod.snd ⁻¹' {x | ∀ j, x j ≤ b j + r}) + 0 at hstep
   rw [add_zero, measureReal_def, measureReal_def, ← Measure.map_apply measurable_fst
-    (cdf_measurable b), ← Measure.map_apply measurable_snd (cdf_measurable (fun j ↦ b j + r)),
+    (orthant_measurable b), ← Measure.map_apply measurable_snd (orthant_measurable (fun j ↦ b j + r)),
     Measure.map_fst_prod, Measure.map_snd_prod, measure_univ, measure_univ,
     one_smul, one_smul] at hstep
   exact hstep
@@ -89,7 +84,7 @@ theorem slepian_max
   have he : {x : J → ℝ | ∃ j, b j < x j} = {x : J → ℝ | ∀ j, x j ≤ b j}ᶜ := by
     ext x
     simp
-  rw [he, measureReal_compl (cdf_measurable b), measureReal_compl (cdf_measurable b),
+  rw [he, measureReal_compl (orthant_measurable b), measureReal_compl (orthant_measurable b),
     probReal_univ, probReal_univ]
   exact sub_le_sub_left (slepian hx hy hd hc b) _
 

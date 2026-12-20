@@ -31,7 +31,6 @@ public import Asymptotics.Basic.PairedSample
 public import Asymptotics.Basic.PositiveTest
 public import Asymptotics.Basic.PositiveTranslated
 public import Asymptotics.Basic.RarePower
-public import Asymptotics.Basic.ReplaceLe
 public import Asymptotics.Basic.Slepian
 public import Asymptotics.Basic.SmoothCutoff
 public import Asymptotics.Basic.SmoothOrthant
@@ -2512,7 +2511,6 @@ public import Asymptotics.Families.StudentCDFChord
 public import Asymptotics.Families.SkewTFaceLines
 public import Asymptotics.Families.SkewTFaceCurvature
 public import Asymptotics.Families.SkewTFaceSelection
-public import Asymptotics.Chaining.PowerModulus
 public import Asymptotics.Face.JointDecision
 public import Asymptotics.Families.HalfHolderModulus
 public import Asymptotics.Families.SkewTFaceTieRules
@@ -2532,15 +2530,12 @@ public import Asymptotics.Families.SkewTSymReport
 public import Asymptotics.Families.SkewTSymResult
 public import Asymptotics.Families.SkewTSymSelected
 public import Asymptotics.Families.SkewTSymSelection
-public import Asymptotics.Families.SkewTSymSelectionStep
 public import Asymptotics.Families.SkewTSymSplit
 public import Asymptotics.Families.SkewTSymStochastic
 public import Asymptotics.Families.SkewTSymTaylor
 public import Asymptotics.Families.SkewTSymTaylorEnvelope
 public import Asymptotics.Families.SkewTSymTaylorIntegral
 public import Asymptotics.Families.SkewTSymTaylorKernel
-public import Asymptotics.Chaining.TenthChaining
-public import Asymptotics.Chaining.TenthMoment
 public import Asymptotics.Families.SkewTHalfBulk
 public import Asymptotics.Families.SkewTHalfBulkLaw
 public import Asymptotics.Families.SkewTHalfBulkLip

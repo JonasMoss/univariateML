@@ -1,6 +1,5 @@
 module
 
-public import Asymptotics.Basic.ReplaceLe
 public import Asymptotics.Basic.PositiveTranslated
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp

@@ -146,20 +146,8 @@ theorem fixed_window_rows_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
   have hE (n : ℕ) := cut_crossing_as_mark_sum (c:=c) hα s n M v t hH hC
   have hq := Edge.Window.fixed_window_crossing_limit h hp hα s M v t ht
   simp_rw [hE] at hq ⊢
-  have hc := hclt.tendsto_charFun u
-  rw [Measure.map_id] at hc
-  have hpow : Tendsto (fun n ↦ (∫ x, Threshold.scoreChar u (G n) n x ∂ν)^n) atTop (𝓝 (charFun Q u)) := by
-    refine hc.congr fun n ↦ ?_
-    rw [charFun_apply, integral_map (hclt.forall_aemeasurable n) (by fun_prop)]
-    exact (Threshold.scoreChar_unrestricted s u (hG n) n).symm
-  have h := rare_window_mixed_limit s hw
-    (fun n ↦ Threshold.scoreChar_measurable u (hG n) n)
-    (fun n x ↦ (Threshold.scoreChar_norm u (G n) n x).le)
-    (fun _ ↦ measurableSet_Iic) hzero (hG2 M (Nat.cast_pos.mpr hM) u) hpow (fun _ ↦ H) hq
-  refine h.congr fun n ↦ setIntegral_congr_fun₀ ?_ fun ω _ ↦ ?_
-  · exact nullMeasurableSet_lt aemeasurable_const
-      (Finset.aemeasurable_fun_sum _ fun i _ ↦ (hw n).comp_aemeasurable (s.law i).aemeasurable)
-  · rw [← Fin.prod_univ_eq_prod_range (fun i ↦ Threshold.scoreChar u (G n) n (s.obs i ω)), Threshold.scoreChar_prod]
+  exact score_window_rows s hG hclt (B := fun n ↦ Iic ((M:ℝ) / Edge.scale c α n))
+    (fun _ ↦ measurableSet_Iic) u (hG2 M (Nat.cast_pos.mpr hM) u) hw hzero (fun _ ↦ H) hq
 
 theorem fixed_window_mixed_limit {ν : Measure ℝ} [IsProbabilityMeasure ν]
     {c α : ℝ} (h : Edge.EdgeLaw ν c α) {p : ℝ → ℝ}
