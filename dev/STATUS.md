@@ -25,8 +25,9 @@ Validation runs up to 2026-11-27, formerly listed here:
   [two slash fits](research/evaluations/2026-12-16-slash.md) and
   [three fixed-shape SGED fits](research/evaluations/2026-12-16-sged-joins.md).
   For 30 of those 106, [separate procedures](research/transcendence/exp-atlas.md)
-  can count maximizers on the stated arithmetic inputs, 24 conditional
-  on real Schanuel. See [the counting conventions](research/evaluations/2026-12-13-cardinality-audit.md)
+  can count maximizers on the stated arithmetic inputs. 24 of them use real
+  Schanuel, which is [now proved](research/transcendence/README.md) and is a
+  hypothesis in our Lean theorems. See [the counting conventions](research/evaluations/2026-12-13-cardinality-audit.md)
   and [#80](https://github.com/JonasMoss/univariateML/issues/80).
 
 - **Holds (Jonas).** C++ and fitter work is on hold since 2026-12-02. The Lean
