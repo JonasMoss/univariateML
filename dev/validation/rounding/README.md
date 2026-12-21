@@ -151,3 +151,6 @@ coefficient held in Gompertz, Lomax and Kumaraswamy.
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
 only `shape1` held.
+
+[Joint Lomax](../../research/lomax-rounding.md) enumerates stationary
+rates and compares all peaks with the optimized exponential limit.

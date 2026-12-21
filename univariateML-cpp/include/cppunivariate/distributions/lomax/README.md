@@ -259,3 +259,5 @@ With kappa held, writing the log-rate score as a count contribution plus signed 
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding either coefficient to fit the other.
+
+The [joint binary64 pilot](../../../../../dev/research/lomax-rounding.md) compares every peak with the exponential limit and tests adjacent inputs at two likelihood crossings.

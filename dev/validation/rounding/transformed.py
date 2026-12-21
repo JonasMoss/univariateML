@@ -10,6 +10,7 @@ from beta_transfers import REQUIRED as BETA_HOLDS, SHAPES
 import conditional_shapes
 import exponential_rates
 import joint_profiles
+import lomax_joint
 import power_gamma
 import score_models
 import transformed_endpoint
@@ -83,11 +84,11 @@ def verify(sample, family, *, held=None, candidate=None, precisions=None):
     if not h.keys() < set(names):
         raise ValueError("leave at least one free coefficient in "+str(names))
     engine = ENGINES[family]
-    if joint:
+    if family == "lomax" and not h:
+        engine = lomax_joint
+    elif joint:
         engine = joint_profiles
     elif family in RATE_HOLD:
-        if not h:
-            raise ValueError(f"{family} requires one held parameter")
         if RATE_HOLD[family] not in h:
             engine = conditional_shapes
     free = [k for k in names if k not in h]
@@ -117,6 +118,9 @@ def verify(sample, family, *, held=None, candidate=None, precisions=None):
         with ctx.workprec(precision):
             outcome, targets, detail = engine.targets(family,x,h)
             record.update(outcome=outcome, detail=detail, precision=precision)
+            if outcome == "unresolved":
+                record.pop("coefficients", None)
+                continue
             if outcome!="singleton":
                 return record
             if targets is None:

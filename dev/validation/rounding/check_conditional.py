@@ -123,7 +123,7 @@ def boundaries():
         for x in ([],[math.nan],[math.inf]):
             assert verify(x,f,held=h)["outcome"]=="invalid_input"
         unsupported = [dict(h,unknown=1.)]
-        if f not in ("gompertz", "kumar"):
+        if f not in ("gompertz", "kumar", "lomax"):
             unsupported.append({})
         for bad in unsupported:
             try:
