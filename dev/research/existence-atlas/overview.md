@@ -575,7 +575,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | tlambda | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | lambda | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | lambda+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
-| tlambda | mu | lean (iff) | lean (exact) | written (one-sided) |
+| tlambda | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | trgamma | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | trgamma | scale | lean (iff) | lean (exact) | lean (one-sided) |

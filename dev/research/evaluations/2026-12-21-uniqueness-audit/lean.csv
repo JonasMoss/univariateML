@@ -95,11 +95,11 @@ std,all free,yes,AE7Student.std_all_free,
 std,mean,yes,AE7Student.std_mean,
 std,mean+sd,yes,AE7Student.std_mean_sd,
 std,nu+sd,yes,AE7Student.std_nu_sd,
-tlambda,all free,no,,almost-everywhere uniqueness
+tlambda,all free,yes,AE17TukeyShape.all_free_ae_attains_iff_existsUnique,
 tlambda,lambda,no,,almost-everywhere uniqueness
 tlambda,lambda+sigma,part,AE10TukeyLambda.held_shape_scale,"winners touching the support when the held shape is above one, other than two"
-tlambda,mu,no,,almost-everywhere uniqueness
-tlambda,sigma,part,AE10TukeyLambda.held_scale_uniform,null ties when no uniform fits at the held scale
+tlambda,mu,yes,AE17TukeyShape.held_location_ae_existsUnique,
+tlambda,sigma,yes,AE17TukeyShape.held_scale_ae_solution,
 triang,a,yes,AE17Triangular.held_lower_counts_ae_unique,
 triang,a+b,yes,AE17Triangular.held_both_counts_ae_unique,
 triang,b,yes,AE17Triangular.held_upper_counts_ae_unique,

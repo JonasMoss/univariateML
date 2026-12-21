@@ -670,6 +670,7 @@ public import UnivariateML.Family.AE17SGEDLaplace
 public import UnivariateML.Family.AE17SGEDMixed
 public import UnivariateML.Family.AE17SGEDSubunit
 public import UnivariateML.Family.AE17Triangular
+public import UnivariateML.Family.AE17TukeyShape
 public import UnivariateML.Family.AE17TwoPieceNormal
 public import UnivariateML.Generic.AE16Laplace
 public import UnivariateML.Family.MC2Binomial
