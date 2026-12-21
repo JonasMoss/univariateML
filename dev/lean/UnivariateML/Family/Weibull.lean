@@ -390,10 +390,10 @@ theorem constant_unbounded (hn : 0 < n) {c : ℝ} (hc : 0 < c) :
   simp [logLik, logDensity, div_self hc.ne']
   ring
 
-private def heldScore (r : Fin n → ℝ) (k : ℝ) : ℝ :=
+def heldScore (r : Fin n → ℝ) (k : ℝ) : ℝ :=
   n * k⁻¹ + ∑ i, r i * (1 - exp (k * r i))
 
-private theorem hasDerivAt_held (x : Fin n → ℝ) (hx : ∀ i, 0 < x i)
+theorem hasDerivAt_held (x : Fin n → ℝ) (hx : ∀ i, 0 < x i)
     {lam k : ℝ} (hl : 0 < lam) (hk : 0 < k) :
     HasDerivAt (fun t ↦ logLik x t lam)
       (heldScore (fun i ↦ log (x i) - log lam) k) k := by
@@ -425,7 +425,7 @@ private theorem heldTerm_anti (r : ℝ) : Antitone (fun k : ℝ ↦ r * (1 - exp
   intro a b hab
   exact neg_le_neg_iff.mp (hm hab)
 
-private theorem heldScore_strictAnti (hn : 0 < n) (r : Fin n → ℝ) :
+theorem heldScore_strictAnti (hn : 0 < n) (r : Fin n → ℝ) :
     StrictAntiOn (heldScore r) (Ioi 0) := by
   intro a ha b hb hab
   have hN : (0 : ℝ) < n := by exact_mod_cast hn

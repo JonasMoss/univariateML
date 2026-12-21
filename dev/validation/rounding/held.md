@@ -157,3 +157,64 @@ additional 1001-point tests passed natively and were rechecked at the
 public cuts with Arb. The checks also cover invalid inputs, unbounded
 fits, exact ties, signed zero, rounded scale zero, overflow, budget
 exhaustion and replay. Counts describe this selected corpus.
+
+## Lean held replay
+
+[Held.check_correct](../../lean/UnivariateML/Family/HeldCheck.lean)
+covers both directions in each of the five rows above. Acceptance proves
+that the full conditional maximizing set is a singleton and the candidate
+is the nearest-even binary64 word of its member. The inputs are the
+original words, a family, the free coordinate, the held word and a
+threshold word (zero outside Fréchet). For Fréchet the subtraction
+precedes all rounding and the threshold remains fixed.
+
+The [score checker](../../lean/UnivariateML/Family/HeldScores.lean)
+works on the transformed observations below. It verifies supplied
+logarithm and exponential boxes using the [rational Taylor bounds](../../lean/UnivariateML/Generic/RationalExp.lean).
+Write $c$ for the transformed center and $k$ for shape or reciprocal
+spread. Let $r_i$ be transformed observation minus transformed center.
+The scores are $F=\sum f(kr_i)$ and $G=\sum(r_i f(kr_i)-1/k)$.
+In the table, E means $f(t)=\exp(t)-1$ and S means $f(t)=1-2/(1+\exp t)$.
+Each pair of signs is ordered by the lower and upper **public** cut.
+
+| Conditional proof | Observation | Center | Response | Free center, F | Free shape or spread, G |
+|---|---|---|---|---|---|
+| [Weibull](../../lean/UnivariateML/Family/WeibullHeld.lean) | $\log x$ | $\log a$ | E | +, − | −, + |
+| [Gumbel](../../lean/UnivariateML/Family/GumbelHeld.lean) | $-x$ | $-a$ | E | −, + | +, − |
+| [Fréchet](../../lean/UnivariateML/Family/FrechetHeld.lean) | $-\log(x-\mu)$ | $-\log a$ | E | −, + | −, + |
+| [Logistic](../../lean/UnivariateML/Family/LogisticHeld.lean) | $x$ | $a$ | S | +, − | +, − |
+| [Log-logistic](../../lean/UnivariateML/Family/LogLogisticHeld.lean) | $\log x$ | $\log a$ | S | +, − | −, + |
+
+The logistic response is odd. This lets the Lean checker reverse the
+predictor used in the earlier native description for the two S rows.
+With a free shape or spread, a positive G at one probe excludes the
+all-zero residual case. The strict test can defer on ties, overflow,
+nonpositive cuts of a positive parameter or insufficient precision.
+[Held.reflection_correct](../../lean/UnivariateML/Family/HeldReflection.lean)
+also accepts exact centers from a verified logistic reflection pairing
+with spread held, including ties and signed zero. A failed check is
+inconclusive. Neither theorem verifies compiled execution or guarantees
+that a witness can always be found.
+
+After the [Lean build](README.md), run from the repository root. Set
+`BOOST_INCLUDE` if the Boost headers are outside the system search path.
+
+```sh
+g++ -O3 -std=c++17 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
+  ${BOOST_INCLUDE:+-isystem "$BOOST_INCLUDE"} dev/validation/rounding/native/check_held.cpp -o /tmp/heldpair
+export LEAN_NUM_THREADS=1
+export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
+python3 dev/validation/rounding/check_held_pair.py /tmp/heldpair --reflection
+```
+
+The [driver](check_held_pair.py) supplies 90-digit Decimal proposals on
+a rational grid. Lean checks the bounds with reduction factor 6 and 34
+Taylor terms. All 30 native candidates passed, three per configuration.
+Samples include duplicates, constant data, negative locations and an
+exact Fréchet excess of $1+2^{-53}$. On all-ones samples the log interval
+$[0,0]$ also passed. The native pilot deferred all four additional
+symmetric logistic samples. Lean certified both midpoint parities,
+positive zero and a repeated symmetric sample using rational pairings.
+All 237 negative checks failed acceptance, including adjacent words,
+corrupted bounds, zero residuals for free shape or spread, invalid
+holds, nonfinite inputs and pairings that reuse a partner.

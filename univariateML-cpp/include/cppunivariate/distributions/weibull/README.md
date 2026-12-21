@@ -167,3 +167,8 @@ For positive nonconstant uncensored data the [Lean checker](../../../../../dev/l
 verifies both proposed binary64 words against the same global maximizer.
 The [replay](../../../../../dev/validation/rounding/profiles.md#lean-weibull-replay)
 uses rational witnesses and tests the native pilot on four samples.
+
+The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/WeibullHeld.lean)
+cover both single-free fits.
+The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)
+checks the free word at its public rounding cuts.

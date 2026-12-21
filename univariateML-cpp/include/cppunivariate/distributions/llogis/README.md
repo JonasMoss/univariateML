@@ -171,3 +171,8 @@ The [joint Lean checker](../../../../../dev/lean/UnivariateML/Family/LogLogistic
 verifies both binary64 words at the same global maximum on acceptance.
 The checker tests shape and the logarithms of the public scale cuts on positive data.
 See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
+
+The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/LogLogisticHeld.lean)
+cover both single-free fits.
+The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)
+checks the free word at its public rounding cuts.

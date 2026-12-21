@@ -80,6 +80,12 @@ pair products give exact symmetry after taking logs. The scale check uses
 strict bounds on the logs of the public cuts. Eventual separation of
 asymmetric log-logistic fits remains a separate question.
 
+The [ten held profile fits](../../validation/rounding/held.md#lean-held-replay)
+require no transcendence hypothesis on acceptance. The strict signs
+prove separation at the two public cuts for that input. At held logistic
+spread, an exact involution can instead certify the center even at a
+midpoint. General separation for other holds remains a separate question.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

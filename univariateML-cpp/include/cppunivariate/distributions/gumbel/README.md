@@ -136,3 +136,8 @@ The [Lean checker](../../../../../dev/lean/UnivariateML/Family/GumbelCheck.lean)
 proves both words round the same global maximizer on acceptance.
 The [native replay](../../../../../dev/validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
 tests four pairs for this family.
+
+The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/GumbelHeld.lean)
+cover both single-free fits.
+The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)
+checks the free word at its public rounding cuts.

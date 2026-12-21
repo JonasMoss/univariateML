@@ -25,7 +25,12 @@ share a bracket in shape and log scale. [Logistic and log-logistic](../validatio
 share a rectangle in location and precision. Each checker verifies both
 proposed words on acceptance. Failed checks remain inconclusive.
 
-The C++17 research API covers **29 fitting configurations across 15 families**.
+**All ten held profile fits have a [shared Lean checker](../validation/rounding/held.md#lean-held-replay).**
+Two strict score signs certify the single free word. A separate reflection
+test handles exact logistic centers when spread is held.
+
+This brings Lean coverage to **29 fitting configurations across 15 families**
+in the C++17 research API.
 Five families have a joint fit and two one-free-parameter fits each. Ten
 more families share 14 exact fits. The installed package retains its
 [existing accuracy contract](../design/accuracy-contract.md).

@@ -132,20 +132,27 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Generic.RationalExp UnivariateML.Family.WeibullCheck \
   UnivariateML.Family.GumbelCheck UnivariateML.Family.FrechetCheck \
   UnivariateML.Family.LogisticRoot UnivariateML.Family.LogisticBracket UnivariateML.Family.LogisticInterval \
-  UnivariateML.Family.LogisticSymmetry UnivariateML.Family.LogisticCheck UnivariateML.Family.LogLogisticCheck
+  UnivariateML.Family.LogisticSymmetry UnivariateML.Family.LogisticCheck UnivariateML.Family.LogLogisticCheck \
+  UnivariateML.Family.WeibullHeld UnivariateML.Family.LogisticHeld UnivariateML.Family.GumbelHeld \
+  UnivariateML.Family.FrechetHeld UnivariateML.Family.LogLogisticHeld UnivariateML.Family.HeldScores \
+  UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
+  UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 33 targets and their imports. The
+Lean 4.36.0 built these 44 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 126 audited theorems.
+`Classical.choice` and `Quot.sound` for the 163 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
 
 The [logistic and log-logistic replay](logistic.md#lean-rectangle-replay)
 checks a location and precision rectangle with optional exact symmetry.
+
+The [held replay](held.md#lean-held-replay) checks all ten conditional
+configurations and exact logistic reflection with spread held.
 
 ## Profile verification
 

@@ -25,7 +25,7 @@ variable {n m d : ℕ}
 
 def diff (a b : Box) : Box := ⟨a.lo - b.hi, a.hi - b.lo⟩
 
-private theorem diff_has {a b : Box} {x y : ℝ} (hx : a.Has x) (hy : b.Has y) :
+theorem diff_has {a b : Box} {x y : ℝ} (hx : a.Has x) (hy : b.Has y) :
     (diff a b).Has (x - y) := by
   unfold Box.Has diff
   push_cast
@@ -35,7 +35,7 @@ def product (a b : Box) : Box :=
   ⟨min (min (a.lo * b.lo) (a.hi * b.lo)) (min (a.lo * b.hi) (a.hi * b.hi)),
    max (max (a.lo * b.lo) (a.hi * b.lo)) (max (a.lo * b.hi) (a.hi * b.hi))⟩
 
-private theorem product_has {a b : Box} {x y : ℝ} (hx : a.Has x) (hy : b.Has y) :
+theorem product_has {a b : Box} {x y : ℝ} (hx : a.Has x) (hy : b.Has y) :
     (product a b).Has (x * y) := by
   have step (t : ℝ) :
       x * t ∈ Icc (min (a.lo * t) (a.hi * t)) (max (a.lo * t) (a.hi * t)) := by
@@ -77,7 +77,7 @@ private theorem response_has {w : Box} {t : ℝ} (hp : 0 < w.lo) (h : w.Has (exp
 
 def total (y : Fin n → Box) : Box := ⟨∑ i, (y i).lo, ∑ i, (y i).hi⟩
 
-private theorem total_has {z : Fin n → Box} {y : Fin n → ℝ} (h : ∀ i, (z i).Has (y i)) :
+theorem total_has {z : Fin n → Box} {y : Fin n → ℝ} (h : ∀ i, (z i).Has (y i)) :
     (total z).Has (∑ i, y i) := by
   simp only [Box.Has, total, Rat.cast_sum]
   exact ⟨Finset.sum_le_sum fun i _ ↦ (h i).1, Finset.sum_le_sum fun i _ ↦ (h i).2⟩

@@ -1,3 +1,4 @@
+import UnivariateML.Family.HeldCheck
 import UnivariateML.Family.LogLogisticCheck
 import UnivariateML.Family.GumbelCheck
 import UnivariateML.Family.FrechetCheck
@@ -161,3 +162,41 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Logistic.Check.fits_correct
 #print axioms UnivariateML.Logistic.Check.check_correct
 #print axioms UnivariateML.LogLogistic.Check.check_correct
+
+#print axioms UnivariateML.Weibull.hasDerivAt_held
+#print axioms UnivariateML.Weibull.heldScore_strictAnti
+#print axioms UnivariateML.Logistic.objective_eq
+#print axioms UnivariateML.Logistic.loc_deriv
+#print axioms UnivariateML.Logistic.precision_deriv
+#print axioms UnivariateML.Logistic.Bounds.diff_has
+#print axioms UnivariateML.Logistic.Bounds.product_has
+#print axioms UnivariateML.Logistic.Bounds.total_has
+#print axioms UnivariateML.Weibull.Held.center
+#print axioms UnivariateML.Weibull.Held.precision
+#print axioms UnivariateML.Weibull.Held.center_unique
+#print axioms UnivariateML.Weibull.Held.precision_unique
+#print axioms UnivariateML.Logistic.Held.center
+#print axioms UnivariateML.Logistic.Held.precision
+#print axioms UnivariateML.Logistic.Held.center_unique
+#print axioms UnivariateML.Logistic.Held.precision_unique
+#print axioms UnivariateML.Gumbel.Held.center
+#print axioms UnivariateML.Gumbel.Held.precision
+#print axioms UnivariateML.Gumbel.Held.center_unique
+#print axioms UnivariateML.Gumbel.Held.precision_unique
+#print axioms UnivariateML.Frechet.Held.center
+#print axioms UnivariateML.Frechet.Held.precision
+#print axioms UnivariateML.Frechet.Held.center_unique
+#print axioms UnivariateML.Frechet.Held.precision_unique
+#print axioms UnivariateML.LogLogistic.Held.center
+#print axioms UnivariateML.LogLogistic.Held.precision
+#print axioms UnivariateML.LogLogistic.Held.precision_unique
+#print axioms UnivariateML.Weibull.Held.differs
+#print axioms UnivariateML.Logistic.Held.center_zero
+#print axioms UnivariateML.LogLogistic.heldShape_unique
+#print axioms UnivariateML.Held.axis_has
+#print axioms UnivariateML.Held.score_has
+#print axioms UnivariateML.Held.test_correct
+#print axioms UnivariateML.Held.reflection_correct
+#print axioms UnivariateML.Held.localize
+#print axioms UnivariateML.Held.unique
+#print axioms UnivariateML.Held.check_correct

@@ -80,7 +80,7 @@ these entries and the [replay results](benchmarks.md) for observed outcomes.
 | Joint Weibull | Enclosures can defer. The general scale midpoint exclusion uses real Schanuel. | [Joint binary64 witness checker](../validation/rounding/profiles.md#lean-weibull-replay) |
 | Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | [Joint binary64 witness checkers](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay) |
 | Joint logistic and log-logistic | Pair sums settle logistic location ties. Pair products can certify log sample symmetry. | [Joint rectangle checkers](../validation/rounding/logistic.md#lean-rectangle-replay) |
-| Ten held profile fits | Check conditional score signs at cuts. A hold changes the equation. | Generic enclosure results |
+| Ten held profile fits | Strict signs at public cuts, plus exact reflection for logistic location | [All ten conditional checkers](../validation/rounding/held.md#lean-held-replay) |
 
 ## What a covered call guarantees
 

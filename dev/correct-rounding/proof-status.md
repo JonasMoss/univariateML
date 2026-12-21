@@ -4,8 +4,8 @@
 
 **All 14 exact configurations have executable Lean proofs.**
 The sample and any held parameter determine the outcome, the free
-coefficient words and the domain flag. For all five joint profile fits,
-Lean checks rational witnesses for both proposed binary64 words. The audit does not verify the execution of the C++ fitter.
+coefficient words and the domain flag. For the five joint and ten held profile
+fits, Lean checks rational witnesses for all free coefficient words. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
 
@@ -19,8 +19,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 126 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 33
+[Audit.lean](../validation/rounding/Audit.lean) lists 163 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 44
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -41,6 +41,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Logistic scores](../lean/UnivariateML/Family/LogisticRoot.lean) and [rectangle](../lean/UnivariateML/Family/LogisticBracket.lean) | `scores`, `bracket` | Signs along the four sides localize the maximizing location and precision. |
 | [Intervals](../lean/UnivariateML/Family/LogisticInterval.lean) and [pairings](../lean/UnivariateML/Family/LogisticSymmetry.lean) | `Bounds.correct`, `Sym.add_correct`, `Sym.mul_correct` | Rational enclosures verify both scores. Exact reflection can settle location at every precision. |
 | [Logistic](../lean/UnivariateML/Family/LogisticCheck.lean) and [log-logistic](../lean/UnivariateML/Family/LogLogisticCheck.lean) | `Check.check_correct` in each namespace | Both public words on acceptance, including logistic location ties and log-logistic product symmetry. |
+| [Held scores](../lean/UnivariateML/Family/HeldScores.lean) and [checker](../lean/UnivariateML/Family/HeldCheck.lean) | `Held.test_correct`, `localize`, `unique`, `check_correct` | Two strict signs at public cuts, a unique global maximizer on the full conditional domain and nearest-even rounding. |
+| [Held logistic reflection](../lean/UnivariateML/Family/HeldReflection.lean) | `Held.reflection_correct` | Exact center with a positive held spread, including midpoint ties. |
 | [RationalExp](../lean/UnivariateML/Generic/RationalExp.lean) | `bounds_correct`, `log_correct`, `power_correct` | Scaled Taylor bounds check log and power intervals with rational arithmetic. |
 | [Generic.Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) | `probe_bounds`, `loop_spec`, `run_spec`, `bracket_cell`, `sentinel_iff`, `overflow_iff`, `result_rounds` | At most 63 probes. An exact comparator decides overflow and the correct sign gives nearest-even finite output. |
 | [Generic.FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) | `carry_eq`, `addAt_length`, `addAt_valid`, `addAt_zero`, `addAt_no_overflow`, `addAt_exact`, `split_word`, `deposit_exact`, `compare_exact`, `subWord_exact`, `difference_exact` | Carry, word offsets, shifted deposits, comparison and subtraction under size and ordering bounds. |
@@ -103,8 +105,12 @@ A successful rigorous interval inclusion stands on its own.
 
 ### Held fits and exact controls
 
-* [Ten single-free profile fits](../validation/rounding/held.md) each
-  require their own score direction, domain and cut signs. The joint
+* [Ten single-free profile fits](../validation/rounding/held.md) share an
+  [executable checker](../validation/rounding/held.md#lean-held-replay).
+  The [Weibull and Fréchet](../lean/UnivariateML/Family/WeibullHeldUnique.lean),
+  [Gumbel](../lean/UnivariateML/Family/GumbelHeldUnique.lean) and
+  [logistic and log-logistic](../lean/UnivariateML/Family/LogisticHeldUnique.lean)
+  proofs establish global uniqueness separately from cut membership. The joint
   midpoint arguments above do not automatically transfer when a parameter
   is fixed.
 * [Exact formulas](../validation/rounding/exact.md) cover held normal,

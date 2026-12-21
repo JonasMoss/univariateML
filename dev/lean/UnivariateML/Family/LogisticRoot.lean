@@ -41,14 +41,14 @@ theorem psi_continuous : Continuous psi := by
   exact continuous_const.sub (continuous_const.div
     (continuous_const.add continuous_exp) (fun t ↦ by positivity))
 
-private def objective (x : Fin n → ℝ) (c k : ℝ) :=
+def objective (x : Fin n → ℝ) (c k : ℝ) :=
   ∑ i, (log k - logisticLoss (k * (x i - c)))
 
-private theorem objective_eq (x : Fin n → ℝ) (c k : ℝ) :
+theorem objective_eq (x : Fin n → ℝ) (c k : ℝ) :
     objective x c k = logLik logisticLoss x (c, k⁻¹) := by
   simp [objective, logLik, log_inv, mul_comm k]
 
-private theorem loc_deriv (x : Fin n → ℝ) (c k : ℝ) :
+theorem loc_deriv (x : Fin n → ℝ) (c k : ℝ) :
     HasDerivAt (fun t ↦ objective x t k) (k * loc x c k) c := by
   unfold loc objective
   rw [Finset.mul_sum]
@@ -58,7 +58,7 @@ private theorem loc_deriv (x : Fin n → ℝ) (c k : ℝ) :
     (((hasDerivAt_id c).const_sub (x i)).const_mul k)).const_sub (log k)
   simpa [Function.comp_def, psi, mul_comm] using h
 
-private theorem precision_deriv (x : Fin n → ℝ) (c : ℝ) {k : ℝ} (hk : 0 < k) :
+theorem precision_deriv (x : Fin n → ℝ) (c : ℝ) {k : ℝ} (hk : 0 < k) :
     HasDerivAt (objective x c) (-spread x c k) k := by
   unfold spread objective
   rw [← Finset.sum_neg_distrib]

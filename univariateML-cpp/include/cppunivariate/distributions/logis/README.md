@@ -120,3 +120,8 @@ The [joint Lean checker](../../../../../dev/lean/UnivariateML/Family/LogisticChe
 verifies both binary64 words at the same global maximum on acceptance.
 A verified pairing gives the exact center even when it lies on a rounding midpoint.
 See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
+
+The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/LogisticHeld.lean)
+cover both single-free fits.
+The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)
+checks the free word at its public rounding cuts.
