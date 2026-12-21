@@ -109,3 +109,8 @@ Lean 4.36.0 built these two targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
 `Classical.choice` and `Quot.sound` for each of the six theorems.
 The check did not rebuild the full root library.
+
+## Profile verification
+
+[The residual pilot](profiles.md) checks both public coefficients of
+Weibull, Gumbel, inverse Weibull and fixed-threshold Fréchet fits.

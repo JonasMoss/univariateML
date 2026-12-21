@@ -28,32 +28,33 @@ def reference(x, family, mu, pair):
         return tuple(map(float, result))
 
 
-rng = random.Random(47)
-tiny, huge = math.ulp(0.), sys.float_info.max
-count = 0
-for family in ('weibull', 'invweibull', 'frechet', 'gumbel'):
-    samples = [[1., 2., 3.], [1., math.nextafter(1., 2.)], [1.]*30+[10.],
-               [tiny, huge], [tiny, 2*tiny]]
-    samples += [[2**rng.uniform(-40, 40) for _ in range(rng.randint(2, 20))]
-                for _ in range(20)]
-    if family == 'gumbel':
-        samples += [[-huge, huge], [-3., 0., 1.]]
-    for x in samples:
-        mu = -0.125 if family == 'frechet' and min(x) > tiny else 0.
-        pair = fit(x, family, mu=mu)
-        assert pair == fit(reversed(x), family, mu=mu)
-        # Subnormal outputs can be too coarse for a Newton seed.
-        if min(map(abs, pair)) >= sys.float_info.min:
-            assert pair == reference(x, family, mu, pair), (x, family, pair)
-            count += 1
+if __name__ == "__main__":
+    rng = random.Random(47)
+    tiny, huge = math.ulp(0.), sys.float_info.max
+    count = 0
+    for family in ('weibull', 'invweibull', 'frechet', 'gumbel'):
+        samples = [[1., 2., 3.], [1., math.nextafter(1., 2.)], [1.]*30+[10.],
+                   [tiny, huge], [tiny, 2*tiny]]
+        samples += [[2**rng.uniform(-40, 40) for _ in range(rng.randint(2, 20))]
+                    for _ in range(20)]
+        if family == 'gumbel':
+            samples += [[-huge, huge], [-3., 0., 1.]]
+        for x in samples:
+            mu = -0.125 if family == 'frechet' and min(x) > tiny else 0.
+            pair = fit(x, family, mu=mu)
+            assert pair == fit(reversed(x), family, mu=mu)
+            # Subnormal outputs can be too coarse for a Newton seed.
+            if min(map(abs, pair)) >= sys.float_info.min:
+                assert pair == reference(x, family, mu, pair), (x, family, pair)
+                count += 1
 
-assert fit([1., 2., 3.], 'invweibull') == fit([2., 3., 4.], 'frechet', mu=1.)
-for sample, error, options in [([], ValueError, {}), ([0., 1.], ValueError, {}),
-                               ([2., 2.], ValueError, {}), ([math.inf], ValueError, {}),
-                               ([1., 2.], ArithmeticError, {'precisions': (32,)})]:
-    try:
-        fit(sample, **options)
-    except error:
-        continue
-    raise AssertionError(sample)
-print(count, 'joint score comparisons passed')
+    assert fit([1., 2., 3.], 'invweibull') == fit([2., 3., 4.], 'frechet', mu=1.)
+    for sample, error, options in [([], ValueError, {}), ([0., 1.], ValueError, {}),
+                                   ([2., 2.], ValueError, {}), ([math.inf], ValueError, {}),
+                                   ([1., 2.], ArithmeticError, {'precisions': (32,)})]:
+        try:
+            fit(sample, **options)
+        except error:
+            continue
+        raise AssertionError(sample)
+    print(count, 'joint score comparisons passed')
