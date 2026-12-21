@@ -1,0 +1,160 @@
+"""Canonical U1 line codec. Parsing checks syntax and request identity only."""
+from dataclasses import dataclass
+
+MAX_LINE = 65536
+MAX_N = 64
+GRID = 10**26
+WORD_MAX = 2**64 - 1
+GRID_MAX = 10**40 - 1
+
+
+@dataclass(frozen=True)
+class Request:
+    family: str
+    words: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class Box:
+    lo: int
+    hi: int
+
+
+@dataclass(frozen=True)
+class Probe:
+    k: int
+    weights: tuple[Box, ...]
+    cut_log: Box
+    cut_power: Box
+
+
+@dataclass(frozen=True)
+class Certificate:
+    request: Request
+    status: str
+    first: int | None = None
+    second: int | None = None
+    flag: int | None = None
+    z: tuple[Box, ...] = ()
+    a: Probe | None = None
+    b: Probe | None = None
+
+
+class _Reader:
+    def __init__(self, data: bytes):
+        if len(data) > MAX_LINE + 1 or not data.endswith(b"\n"):
+            raise ValueError("oversized or unterminated line")
+        self.tokens = iter(data[:-1].split(b" "))
+
+    def token(self):
+        token = next(self.tokens, None)
+        if not token:
+            raise ValueError("missing or empty field")
+        return token
+
+    def finish(self):
+        if next(self.tokens, None) is not None:
+            raise ValueError("extra fields")
+
+    def integer(self, lo=0, hi=WORD_MAX):
+        token = self.token()
+        digits = token.removeprefix(b"-")
+        if len(digits) > 40 or not digits.isdigit():
+            raise ValueError("invalid integer")
+        value = int(token)
+        if not lo <= value <= hi or str(value).encode() != token:
+            raise ValueError("out of range or noncanonical integer")
+        return value
+
+    def request(self):
+        if self.token() != b"U1":
+            raise ValueError("unknown version")
+        family = self.token().decode("ascii")
+        if family not in ("normal", "weibull"):
+            raise ValueError("unknown family")
+        n = self.integer(1, MAX_N)
+        return Request(family, tuple(self.integer() for _ in range(n)))
+
+    def box(self):
+        lo = self.integer(-GRID_MAX, GRID_MAX)
+        return Box(lo, self.integer(lo, GRID_MAX))
+
+    def probe(self, n):
+        k = self.integer(1, GRID_MAX)
+        weights = tuple(self.box() for _ in range(n))
+        return Probe(k, weights, self.box(), self.box())
+
+
+def decode_request(data: bytes) -> Request:
+    reader = _Reader(data)
+    request = reader.request()
+    reader.finish()
+    return request
+
+
+def decode_certificate(data: bytes, expected: Request) -> Certificate:
+    """Bind to an independently supplied request. Even 'ok' still needs replay."""
+    reader = _Reader(data)
+    request = reader.request()
+    if request != expected:
+        raise ValueError("request mismatch")
+    status = reader.token().decode("ascii")
+    if status == "defer":
+        result = Certificate(request, status)
+    elif request.family == "normal" and status in ("invalid", "unbounded", "overflow"):
+        result = Certificate(request, status)
+    elif status != "ok":
+        raise ValueError("unknown outcome")
+    elif request.family == "normal":
+        result = Certificate(request, status, reader.integer(), reader.integer(),
+                             reader.integer(0, 1))
+    else:
+        n = len(request.words)
+        last = 0x7fefffffffffffff
+        result = Certificate(request, status, reader.integer(1, last),
+                             reader.integer(1, last), reader.integer(1, 1),
+                             tuple(reader.box() for _ in range(n)),
+                             reader.probe(n), reader.probe(n))
+    reader.finish()
+    return result
+
+
+def _number(value):
+    if type(value) is not int:
+        raise ValueError("expected an integer")
+    return str(value)
+
+
+def encode_request(request: Request) -> bytes:
+    fields = ["U1", request.family, str(len(request.words)), *map(_number, request.words)]
+    data = (" ".join(fields) + "\n").encode("ascii")
+    if decode_request(data) != request:
+        raise ValueError("invalid request")
+    return data
+
+
+def encode_certificate(certificate: Certificate) -> bytes:
+    # Decode again to enforce the same bounds, field counts and variants in both
+    # directions. Equality catches misplaced fields that would otherwise shift.
+    fields = [certificate.status]
+    for value in (certificate.first, certificate.second, certificate.flag):
+        if value is not None:
+            fields.append(_number(value))
+
+    def add_box(box):
+        fields.extend((_number(box.lo), _number(box.hi)))
+
+    for box in certificate.z:
+        add_box(box)
+    for probe in (certificate.a, certificate.b):
+        if probe is not None:
+            fields.append(_number(probe.k))
+            for box in probe.weights:
+                add_box(box)
+            add_box(probe.cut_log)
+            add_box(probe.cut_power)
+    prefix = encode_request(certificate.request)[:-1]
+    data = prefix + b" " + (" ".join(fields) + "\n").encode("ascii")
+    if decode_certificate(data, certificate.request) != certificate:
+        raise ValueError("invalid certificate")
+    return data

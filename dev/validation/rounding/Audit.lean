@@ -1,3 +1,6 @@
+import UnivariateML.Generic.NativeWord
+import UnivariateML.Family.ExactCapacity
+import UnivariateML.Family.Certificate
 import UnivariateML.Family.HeldCheck
 import UnivariateML.Family.LogLogisticCheck
 import UnivariateML.Family.GumbelCheck
@@ -200,3 +203,29 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Held.localize
 #print axioms UnivariateML.Held.unique
 #print axioms UnivariateML.Held.check_correct
+
+#print axioms UnivariateML.Generic.NativeWord.exponentBits_eq
+#print axioms UnivariateML.Generic.NativeWord.fraction_eq
+#print axioms UnivariateML.Generic.NativeWord.unpack_eq
+#print axioms UnivariateML.Generic.NativeWord.cut_eq
+#print axioms UnivariateML.Generic.NativeWord.midpoint
+#print axioms UnivariateML.Generic.NativeWord.tie_bit
+#print axioms UnivariateML.Generic.NativeWord.addStep_eq
+#print axioms UnivariateML.Generic.NativeWord.subStep_eq
+#print axioms UnivariateML.Generic.NativeWord.addStep_exact
+#print axioms UnivariateML.Generic.NativeWord.subStep_exact
+
+#print axioms UnivariateML.ExactCapacity.bucket_exact
+#print axioms UnivariateML.ExactCapacity.ratio_bounds
+#print axioms UnivariateML.ExactCapacity.count_bounds
+#print axioms UnivariateML.ExactCapacity.negative_binomial_bounds
+#print axioms UnivariateML.ExactCapacity.int64_distance
+#print axioms UnivariateML.ExactCapacity.discrete_laplace_bounds
+#print axioms UnivariateML.ExactCapacity.spread_bounds
+#print axioms UnivariateML.ExactCapacity.uncentered_bounds
+#print axioms UnivariateML.ExactCapacity.expansion_eq
+#print axioms UnivariateML.ExactCapacity.centered_bucket_bounds
+#print axioms UnivariateML.ExactCapacity.centered_bounds
+
+#print axioms UnivariateML.Certificate.normal_correct
+#print axioms UnivariateML.Certificate.weibull_correct

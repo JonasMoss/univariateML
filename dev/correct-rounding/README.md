@@ -4,6 +4,10 @@
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2) ·
 [Work plan](roadmap.md)
 
+The [portable certificate replay](../validation/rounding/certificates/README.md)
+checks joint normal and Weibull results from C++ in a separate Lean process.
+It takes the original sample words and adds no new fitting configurations.
+
 **The joint normal fit now runs from sample words alone in Lean.**
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) proves
 the outcome for every input. The algorithm rejects invalid data, detects

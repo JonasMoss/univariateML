@@ -9,6 +9,10 @@ held parameter leaves that count unchanged. All calls here belong to
 `certified64`. The installed C++ and R fitters retain their
 [existing accuracy contract](../design/accuracy-contract.md).
 
+The [portable certificate replay](../validation/rounding/certificates/README.md)
+checks joint normal and Weibull results from C++ in a separate Lean process.
+It takes the original sample words and adds no new fitting configurations.
+
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Enclosures or signs at cuts | 5 | 10 | 0 | 15 |

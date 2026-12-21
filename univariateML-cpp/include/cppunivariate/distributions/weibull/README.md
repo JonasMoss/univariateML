@@ -168,6 +168,9 @@ verifies both proposed binary64 words against the same global maximizer.
 The [replay](../../../../../dev/validation/rounding/profiles.md#lean-weibull-replay)
 uses rational witnesses and tests the native pilot on four samples.
 
+The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
+checks the C++ rational witness against the original sample. Acceptance certifies both joint coefficients without a midpoint exclusion assumption.
+
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/WeibullHeld.lean)
 cover both single-free fits.
 The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)

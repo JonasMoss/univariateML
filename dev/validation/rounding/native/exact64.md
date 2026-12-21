@@ -205,8 +205,11 @@ outcome, and account for the rounded parameter domain. An exact positive
 scale may round to zero. Unbounded likelihood, a rounded zero and overflow
 are three separate outcomes. The new scalar searches use mathematical
 integers. The fixed-width normal mean comparator is reused when sd is
-held. These results do not certify compiled operations or replace the
-written bounds for other native calls.
+held. [ExactCapacity](../../../lean/UnivariateML/Family/ExactCapacity.lean)
+bounds the scalar operands, including the final three configurations below.
+[NativeWord](../../../lean/UnivariateML/Generic/NativeWord.lean) models
+unsigned field extraction and single-limb steps. The correspondence between
+complete compiled loops and mathematical integers remains open.
 
 ## Final three configurations
 

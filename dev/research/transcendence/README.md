@@ -19,6 +19,12 @@ logistic, Gumbel, Weibull and negative binomial. Only the Weibull scale exclusio
 there assumes SC. The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
+The [portable replay](../../validation/rounding/certificates/README.md)
+uses no SC. The unsigned word identities and capacity bounds hold under
+their stated arithmetic hypotheses. For joint Weibull, acceptance of the
+typed witness implies unique optimality and correct rounding. This gives
+no guarantee that the producer can find such a witness on every sample.
+
 The [normal rounding proof](../../validation/rounding/native/exact64.md#lean-coverage)
 requires no transcendence assumption. Lean verifies the accumulator bounds
 and the ties-to-even comparison for consecutive grid points. Given decoded

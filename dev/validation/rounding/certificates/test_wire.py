@@ -1,0 +1,81 @@
+"""U1 syntax tests. Synthetic payloads deliberately carry no mathematical claim."""
+import unittest
+from dataclasses import replace
+
+if __package__:
+    from . import wire
+else:
+    import wire
+
+
+class Wire(unittest.TestCase):
+    def test_normal(self):
+        r = wire.Request("normal", (0, 2**63, 2**64 - 1))
+        prefix = b"U1 normal 3 0 9223372036854775808 18446744073709551615"
+        self.assertEqual(wire.encode_request(r), prefix + b"\n")
+        for status in ("invalid", "unbounded", "overflow", "defer"):
+            c = wire.Certificate(r, status)
+            data = prefix + b" " + status.encode() + b"\n"
+            self.assertEqual(wire.encode_certificate(c), data)
+            self.assertEqual(wire.decode_certificate(data, r), c)
+        for flag in (0, 1):
+            c = wire.Certificate(r, "ok", 1, 0, flag)
+            data = prefix + b" ok 1 0 " + str(flag).encode() + b"\n"
+            self.assertEqual(wire.encode_certificate(c), data)
+            self.assertEqual(wire.decode_certificate(data, r), c)
+
+    def test_weibull_order(self):
+        r = wire.Request("weibull", (1,))
+        box = wire.Box
+        c = wire.Certificate(r, "ok", 2, 3, 1, (box(-5, -4),),
+                             wire.Probe(6, (box(7, 8),), box(9, 10), box(11, 12)),
+                             wire.Probe(13, (box(14, 15),), box(16, 17), box(18, 19)))
+        data = (b"U1 weibull 1 1 ok 2 3 1 -5 -4 6 7 8 9 10 11 12 "
+                b"13 14 15 16 17 18 19\n")
+        self.assertEqual(wire.encode_certificate(c), data)
+        self.assertEqual(wire.decode_certificate(data, r), c)
+        self.assertEqual(wire.decode_certificate(b"U1 weibull 1 1 defer\n", r),
+                         wire.Certificate(r, "defer"))
+        for bad in (replace(c, first=0), replace(c, second=0x7ff0000000000000),
+                    replace(c, flag=0), replace(c, a=replace(c.a, k=0)),
+                    replace(c, b=replace(c.b, k=10**40)), replace(c, z=()),
+                    replace(c, z=(box(-10**40, 0),)), replace(c, z=(box(1, 0),)),
+                    wire.Certificate(r, "invalid")):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
+    def test_maximum_fields(self):
+        r = wire.Request("weibull", (wire.WORD_MAX,) * 64)
+        m = 10**40 - 1
+        box = wire.Box(-m, m)
+        probe = wire.Probe(m, (box,) * 64, box, box)
+        c = wire.Certificate(r, "ok", 1, 0x7fefffffffffffff, 1, (box,) * 64, probe, probe)
+        self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), r), c)
+        for n in (0, 65):
+            with self.assertRaises(ValueError):
+                wire.encode_request(wire.Request("normal", (1,) * n))
+
+    def test_canonical_bytes(self):
+        for field in (b"", b"00", b"+1", b"-0", b"-1", b"1.0", b"1e0", b"1_0",
+                      b"18446744073709551616", b"1 ", b" 1", b"1\r", b"\t1",
+                      b"1\x00", b"\xff", b"9" * 65536):
+            with self.assertRaises(ValueError):
+                wire.decode_request(b"U1 normal 1 " + field + b"\n")
+        for data in (b"U2 normal 1 1\n", b"U1 other 1 1\n", b"U1 normal 1 1",
+                     b"U1 normal 2 1\n", b"U1 normal 1 1 2\n", b"U1 normal 1 1\n\n"):
+            with self.assertRaises(ValueError):
+                wire.decode_request(data)
+
+    def test_binding_and_variants(self):
+        r = wire.Request("normal", (0, 1))
+        for suffix in (b"ok 1 2", b"ok 1 2 2", b"ok 1 2 1 0", b"invalid 1", b"error"):
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(b"U1 normal 2 0 1 " + suffix + b"\n", r)
+        for other in (replace(r, words=(1, 0)), replace(r, words=(2**63, 1)),
+                      replace(r, family="weibull")):
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(b"U1 normal 2 0 1 defer\n", other)
+
+
+if __name__ == "__main__":
+    unittest.main()

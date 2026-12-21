@@ -5,6 +5,10 @@
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
+The [portable certificate replay](certificates/README.md)
+checks joint normal and Weibull results from C++ in a separate Lean process.
+It takes the original sample words and adds no new fitting configurations.
+
 [Shared C++17 binary64 fits](native/certification64.md) return coefficients
 only when certified. Five joint and ten held profile configurations
 share the API with [14 exact fits](native/exact64.md) across ten more families.
@@ -136,14 +140,15 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.WeibullHeld UnivariateML.Family.LogisticHeld UnivariateML.Family.GumbelHeld \
   UnivariateML.Family.FrechetHeld UnivariateML.Family.LogLogisticHeld UnivariateML.Family.HeldScores \
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
-  UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck
+  UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
+  UnivariateML.Generic.NativeWord UnivariateML.Family.ExactCapacity UnivariateML.Family.Certificate
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 44 targets and their imports. The
+Lean 4.36.0 built these 47 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 163 audited theorems.
+`Classical.choice` and `Quot.sound` for the 186 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
