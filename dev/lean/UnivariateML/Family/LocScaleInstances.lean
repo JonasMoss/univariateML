@@ -46,7 +46,7 @@ private theorem negExp_deriv (t : ℝ) :
     HasDerivAt (fun z : ℝ ↦ exp (-z)) (-exp (-t)) t := by
   simpa using ((hasDerivAt_id t).neg.exp)
 
-private theorem logistic_deriv (t : ℝ) :
+theorem logistic_deriv (t : ℝ) :
     HasDerivAt logisticLoss (1 - 2 / (1 + exp t)) t := by
   have h := (hasDerivAt_id t).add
     ((((negExp_deriv t).const_add 1).log (by positivity)).const_mul 2)

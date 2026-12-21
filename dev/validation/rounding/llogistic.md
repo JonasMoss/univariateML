@@ -137,3 +137,11 @@ and fallback.
 | 10 | 3.57 | 6.19 | 3.45 | 9.73 |
 | 1000 | 234 | 394 | 258 | 848 |
 | 10000 | 3538 | 4641 | 2969 | 7499 |
+
+## Lean replay
+
+The [joint rectangle proof](logistic.md#lean-rectangle-replay) checks
+the logarithms of the original observations and public scale cuts.
+The optional symmetry test checks equal products with an involution
+on indices. Five native log-logistic pairs passed, including scale
+$\sqrt{6}$ on $(1,2,3,6)$.

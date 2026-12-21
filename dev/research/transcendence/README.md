@@ -73,6 +73,13 @@ as its Weibull log sample. Fréchet uses rational reciprocals
 of exact excesses. Each checker maps the public cuts back to the
 Weibull bracket before rounding.
 
+The [logistic and log-logistic rectangle checkers](../../validation/rounding/logistic.md#lean-rectangle-replay)
+also use no transcendence assumptions. A verified involution with constant
+pair sums gives an exact logistic center, including midpoint ties. Constant
+pair products give exact symmetry after taking logs. The scale check uses
+strict bounds on the logs of the public cuts. Eventual separation of
+asymmetric log-logistic fits remains a separate question.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

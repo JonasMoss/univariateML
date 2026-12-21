@@ -115,3 +115,8 @@ checks both free coefficients independently of the package fitter.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
+
+The [joint Lean checker](../../../../../dev/lean/UnivariateML/Family/LogisticCheck.lean)
+verifies both binary64 words at the same global maximum on acceptance.
+A verified pairing gives the exact center even when it lies on a rounding midpoint.
+See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).

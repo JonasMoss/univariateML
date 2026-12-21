@@ -18,11 +18,12 @@ and [three held fits](../validation/rounding/native/exact64.md#final-three-confi
 share the same nearest-even search. The [proof inventory](proof-status.md) separates
 model guarantees from native evidence.
 
-For **Weibull, Gumbel and fixed-threshold Fréchet**, Lean checks both
-proposed binary64 words against one global maximum. The
-[Weibull](../validation/rounding/profiles.md#lean-weibull-replay) and
-[transformed fits](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
-share a rational check of the shape bracket and log scale.
+**All five joint profile fits have executable Lean certificate checkers.**
+[Weibull](../validation/rounding/profiles.md#lean-weibull-replay),
+[Gumbel and fixed-threshold Fréchet](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
+share a bracket in shape and log scale. [Logistic and log-logistic](../validation/rounding/logistic.md#lean-rectangle-replay)
+share a rectangle in location and precision. Each checker verifies both
+proposed words on acceptance. Failed checks remain inconclusive.
 
 The C++17 research API covers **29 fitting configurations across 15 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten

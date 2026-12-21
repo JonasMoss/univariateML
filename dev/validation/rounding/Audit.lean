@@ -1,3 +1,4 @@
+import UnivariateML.Family.LogLogisticCheck
 import UnivariateML.Family.GumbelCheck
 import UnivariateML.Family.FrechetCheck
 import UnivariateML.Family.WeibullCheck
@@ -146,3 +147,17 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.DiscreteLaplace.WordFit.exact_cmp
 #print axioms UnivariateML.DiscreteLaplace.WordFit.fit_correct
 #print axioms UnivariateML.DiscreteLaplace.scale_spec
+
+#print axioms UnivariateML.LocScaleInstances.logistic_deriv
+#print axioms UnivariateML.Logistic.psi_strict
+#print axioms UnivariateML.Logistic.psi_continuous
+#print axioms UnivariateML.Logistic.scores
+#print axioms UnivariateML.Logistic.bracket
+#print axioms UnivariateML.Logistic.Bounds.correct
+#print axioms UnivariateML.Logistic.Sym.reflection
+#print axioms UnivariateML.Logistic.Sym.add_correct
+#print axioms UnivariateML.Logistic.Sym.mul_correct
+#print axioms UnivariateML.Logistic.Check.valid_correct
+#print axioms UnivariateML.Logistic.Check.fits_correct
+#print axioms UnivariateML.Logistic.Check.check_correct
+#print axioms UnivariateML.LogLogistic.Check.check_correct

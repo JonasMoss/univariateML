@@ -36,6 +36,12 @@ public import UnivariateML.Generic.RationalExp
 public import UnivariateML.Family.WeibullCheck
 public import UnivariateML.Family.GumbelCheck
 public import UnivariateML.Family.FrechetCheck
+public import UnivariateML.Family.LogisticRoot
+public import UnivariateML.Family.LogisticBracket
+public import UnivariateML.Family.LogisticInterval
+public import UnivariateML.Family.LogisticSymmetry
+public import UnivariateML.Family.LogisticCheck
+public import UnivariateML.Family.LogLogisticCheck
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace
 public import UnivariateML.Family.BetaBinomial

@@ -190,3 +190,68 @@ before any rounding. Equal rational products of opposite pairs prove
 exact multiplicative symmetry and give scale as the positive square root
 of that product. Compare squared cell cuts directly. The [log-logistic experiment](llogistic.md)
 implements these bounds and checks both reconstructed coefficients.
+
+## Lean rectangle replay
+
+The [logistic](../../lean/UnivariateML/Family/LogisticCheck.lean) and
+[log-logistic](../../lean/UnivariateML/Family/LogLogisticCheck.lean)
+checkers take original binary64 observations, two proposed coefficient
+words and rational witnesses. Both prove nearest-even rounding at the same
+unique global maximum on acceptance. Rejection is inconclusive. Neither
+checker proves native execution, witness generation or eventual acceptance.
+
+Write $c$ for location, $k=1/\sigma$ for precision and $y_i$ for the
+observation or its logarithm. With $\psi(t)=1-2/(1+\exp t)$, the
+[two scores](../../lean/UnivariateML/Family/LogisticRoot.lean) vanish at
+the global maximum.
+
+$$
+F(c,k)=\sum_i\psi(k(y_i-c)),\qquad
+G(c,k)=\sum_i((y_i-c)\psi(k(y_i-c))-1/k).
+$$
+
+The [rectangle theorem](../../lean/UnivariateML/Family/LogisticBracket.lean)
+uses $F\ge0$ on the left and $F\le0$ on the right, with $G\le0$ on
+the bottom and $G\ge0$ on the top. Each inequality covers a whole side.
+At fixed precision, $F$ decreases strictly in location. Along its zeros,
+$G$ increases strictly in precision. To see this, compare arguments $u_i$
+and $v_i$ at two such zeros. Sum the nonnegative products
+$(u_i-v_i)(\psi(u_i)-\psi(v_i))$. The location terms cancel because both
+location scores vanish. The reciprocal precision term gives strictness.
+Thus the horizontal sides bracket the maximizing precision, after which
+the vertical sides bracket its location.
+
+[Interval arithmetic](../../lean/UnivariateML/Family/LogisticInterval.lean)
+checks the supplied exponential bounds over each side with a scaled Taylor
+remainder. A [pairing](../../lean/UnivariateML/Family/LogisticSymmetry.lean)
+can replace the vertical tests. The checker requires the partner map to
+be its own inverse, so duplicates retain their multiplicities.
+
+* Constant pair sums give an exact logistic center. The checker tests
+  both midpoint ownership bits and assigns exact zero to positive zero.
+  Reciprocal precision endpoints bound the public scale in reverse order.
+* Constant positive pair products $q$ give log location $\log(q)/2$.
+  Lean verifies its enclosure and the observation logs. Public shape is
+  precision. Lean checks the log location against logarithms of the
+  original scale cuts, so the intermediate location is never rounded.
+
+After the [Lean build](README.md), run from the repository root with
+Boost headers available. Set `BOOST_INCLUDE` to their directory if needed.
+
+```sh
+g++ -O3 -std=c++17 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
+  ${BOOST_INCLUDE:+-isystem "$BOOST_INCLUDE"} dev/validation/rounding/native/bench_logistic.cpp -o /tmp/logpair
+export LEAN_NUM_THREADS=1
+export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
+python3 dev/validation/rounding/check_logistic_pair.py /tmp/logpair
+```
+
+The [driver](check_logistic_pair.py) proposes rectangles with four
+Newton steps at 90 decimal digits. Lean checks the witnesses with
+reduction factor 6 and 34 Taylor terms. Six logistic and five log-logistic
+native pairs passed. The logistic samples include the two adjacent pairs
+starting at 1 and its successor. Their exact centers are midpoints whose
+even neighbors lie on opposite sides. The log-logistic samples include
+$(1,2,3,6)$ with scale $\sqrt{6}$. All 111 negative checks failed
+acceptance, including neighboring words, negative zero for an exact zero,
+malformed pairings, invalid data and corrupted bounds.

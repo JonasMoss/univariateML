@@ -166,3 +166,8 @@ encloses both free coefficients using log ratios and exact multiplicative symmet
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
+
+The [joint Lean checker](../../../../../dev/lean/UnivariateML/Family/LogLogisticCheck.lean)
+verifies both binary64 words at the same global maximum on acceptance.
+The checker tests shape and the logarithms of the public scale cuts on positive data.
+See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
