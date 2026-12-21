@@ -61,11 +61,15 @@ private def probe (n : ℕ) (unit : Parser ℚ) : Parser (Probe n) := do
   let read := readBox unit
   return ⟨k, ← boxes n read, ← read, ← read, shift⟩
 
-private def settings : Parser (ℕ × ℕ × Parser ℚ) := do
+private def settings (scalar : Bool) : Parser (ℕ × ℕ × Parser ℚ) := do
   match (← get).head? with
   | some "fine" =>
     let _ ← token
     return (6, 40, grid 62 42)
+  | some "finewide" =>
+    guard scalar
+    let _ ← token
+    return (16, 44, grid 62 42)
   | some "wide" =>
     let _ ← token
     return (16, 34, grid 40 26)
@@ -115,7 +119,9 @@ private def check {n : ℕ} (family : String) (xs : Fin n → ℕ)
   guard ((← token) == "1" && 0 < v && v < stop)
   if family != "gumbel" && family != "logistic" then
     guard (0 < u && u < stop)
-  let (m, d, unit) ← if family == "logistic" then pure (6, 34, grid 40 26) else settings
+  let (m, d, unit) ←
+    if family == "logistic" then pure (6, 34, grid 40 26)
+    else settings (family != "loglogistic")
   let read := readBox unit
   match family with
   | "weibull" =>
