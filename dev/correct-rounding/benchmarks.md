@@ -10,6 +10,7 @@ The linked reports include reproduction commands. Counts below come from those r
 
 | Native check | Observations | How to interpret the result |
 |---|---|---|
+| [U1 campaign](../validation/rounding/certificates/campaign.md) | 4,161 of 4,175 proposals accepted on 5,568 requests, with 1,393 deferrals | Arb matched every available word on ordinary and stress profiles, including 14 rejected witnesses. The controlled strata include repeated and deliberately invalid cases. |
 | [Rounding cells](../validation/rounding/native/certification64.md#reproduce) | 81,870 interval decisions compared with exact rationals | Tests cell logic, including asymmetric gaps and signed zero. Each fitter must also justify its input enclosure. |
 | [13 additional fits](../validation/rounding/native/exact64.md#final-three-configurations) | 299 cases matched Lean, C++ and exact Python controls | 254 certified, 28 invalid, seven overflows, five unbounded, four multiple and one unattained. Of the certified results, 24 rounded outside the domain. |
 | [Joint normal replay](../validation/rounding/native/exact64.md#joint-normal-replay) | 86 samples matched across Lean, C++ and exact Python controls | 79 certified pairs, three unbounded and four invalid. Three certified pairs had zero rounded sd. The independent Lean theorem applies to the model. |

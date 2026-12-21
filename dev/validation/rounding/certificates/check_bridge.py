@@ -56,6 +56,14 @@ def produce(exe):
     bad = list(malformed())
     batch = b"".join(bad + lines + [lines[0][:-1]])
     output, elapsed = run([exe], batch)
+    diagnostic = subprocess.run([exe, "--diagnostics"], input=batch, capture_output=True, check=True)
+    deferrals = {"constant": b"unbounded", "zero": b"invalid"}
+    reasons = [b"error"] * len(bad)
+    reasons.extend(deferrals[name] if status == "defer" else b"proposal"
+                   for name, _, _, status in cases)
+    reasons.append(b"error")
+    if diagnostic.stdout != output or diagnostic.stderr.splitlines() != reasons:
+        raise AssertionError("producer diagnostic mismatch")
     rows = output.splitlines(keepends=True)
     if rows[:len(bad)] != [b"error\n"] * len(bad) or rows[-1:] != [b"error\n"]:
         raise AssertionError("producer failed malformed request checks")

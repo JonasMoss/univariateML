@@ -1,6 +1,6 @@
 # Checking a C++ fit independently in Lean
 
-[U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 Keep the original sample words. Send a copy to [produce.cpp](produce.cpp)
 and give [Verify.lean](Verify.lean) the original request followed by the

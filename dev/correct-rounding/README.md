@@ -47,6 +47,7 @@ more families share 14 exact fits. The installed package retains its
 | Which results are machine checked? | [Proof status and assumptions](proof-status.md) |
 | How do I call a fitter and interpret the result? | [Architecture](architecture.md) |
 | How do we decide a rounding tie? | [Arithmetic](arithmetic.md) |
+| How often did portable replay succeed? | [5,568-request campaign](../validation/rounding/certificates/campaign.md) |
 | What has been measured, and how do I reproduce it? | [Benchmarks](benchmarks.md) |
 | What can proceed in parallel? | [Roadmap and acceptance criteria](roadmap.md) |
 

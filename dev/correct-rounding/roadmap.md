@@ -21,9 +21,10 @@ Connecting the complete native loops and signed buckets to those models remains 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
 output against independently supplied requests for all 29 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
-threshold bound to the request. Next, measure how often the producer
-defers on a broader sample set and how often a proposed witness fails
-verification. Report the two rates separately by family and hold.
+threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
+separates producer deferrals from rejected witnesses by family and hold.
+Next, test centered exponentials and adaptive rectangle widths on a new
+seed. Keep the original replay as the baseline.
 
 ### A. Binary search
 

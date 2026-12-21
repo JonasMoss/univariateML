@@ -115,7 +115,18 @@ struct HeldModel {
   certified64::Free free;
 };
 
-std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, double threshold) {
+// Diagnostics describe production only. Lean independently decides acceptance.
+std::string_view native_reason(certified64::Status status) {
+  switch (status) {
+    case certified64::Status::Invalid: return "invalid";
+    case certified64::Status::Unbounded: return "unbounded";
+    case certified64::Status::Unresolved: return "unresolved";
+    default: return "other";
+  }
+}
+
+std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, double threshold,
+                       std::string_view& reason) {
   using certified64::Family;
   const bool center = model.free == certified64::Free::Center;
   if (center && model.family == Family::Logistic) {
@@ -125,6 +136,7 @@ std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, do
   }
 
   const auto result = certified64::fit_held(xs, model.family, model.free, fixed, threshold);
+  reason = native_reason(result.status);
   if (result.status != certified64::Status::Certified || !result.coefficients ||
       !result.in_domain) return "defer";
   const double value = result.coefficients->front();
@@ -132,14 +144,16 @@ std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, do
   if (!std::isfinite(value) || (!location && value <= 0)) return "defer";
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(value) << " 1 cuts";
+  reason = "witness";
   if (!held_cuts(out, xs, model.family, center, fixed, threshold, value)) return "defer";
   return out.str();
 }
 
 std::string profile_reply(cppunivariate::span xs, certified64::Family family,
-                          double threshold) {
+                          double threshold, std::string_view& reason) {
   using certified64::Family;
   const auto result = certified64::fit(xs, family, threshold);
+  reason = native_reason(result.status);
   if (result.status != certified64::Status::Certified || !result.coefficients ||
       !result.in_domain) return "defer";
   const auto [first, second] = *result.coefficients;
@@ -149,6 +163,7 @@ std::string profile_reply(cppunivariate::span xs, certified64::Family family,
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(first) << ' '
       << certified64::exact::bits(second) << " 1";
+  reason = "witness";
   bool ready = false;
   switch (family) {
     case Family::Weibull:
@@ -178,7 +193,7 @@ bool number(std::string_view& rest, Word& value) {
   return parsed.ec == std::errc{} && parsed.ptr == end;
 }
 
-std::string reply(const std::string& line) {
+std::string reply(const std::string& line, std::string_view& reason) {
   using certified64::Family;
   std::string_view rest(line);
   if (rest.substr(0, 3) != "U1 ") return "error";
@@ -212,7 +227,7 @@ std::string reply(const std::string& line) {
     std::vector<double> xs;
     for (const auto word : words) xs.push_back(word_double(word));
     return line + " " + held_reply({xs.data(), xs.size()}, model,
-                                   word_double(fixed), word_double(threshold));
+                                   word_double(fixed), word_double(threshold), reason);
   }
   if (name == "frechet" || name == "normal_mean" || name == "normal_sd" ||
       name == "halfnormal_center" || name == "halfnormal_spread" ||
@@ -228,27 +243,40 @@ std::string reply(const std::string& line) {
   else if (name == "logistic") family = Family::Logistic;
   else if (name == "loglogistic") family = Family::LogLogistic;
   else {
+    reason = "unresolved";  // Exact fits only defer on an unresolved native result.
     const auto result = exact_reply(name, words, fixed);
     return result == "error" ? "error" : line + " " + result;
   }
   std::vector<double> xs;
   for (const auto word : words) xs.push_back(word_double(word));
-  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed));
+  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed), reason);
 }
 }  // namespace
 
-int main() {
+int main(int argc, char* argv[]) {
+  const bool diagnostics = argc == 2 && std::string_view(argv[1]) == "--diagnostics";
+  if (argc != 1 && !diagnostics) return 2;
   constexpr std::size_t max_line = 65536;
   std::string line;
+  auto emit = [&](bool complete) {
+    std::string_view reason = "other";
+    const auto record = complete && line.size() <= max_line ? reply(line, reason) : "error";
+    std::cout << record << '\n';
+    if (diagnostics) {
+      if (record == "error") reason = "error";
+      else if (record != line + " defer") reason = "proposal";
+      std::cerr << reason << '\n';
+    }
+  };
   char c;
   while (std::cin.get(c)) {
     if (c == '\n') {
-      std::cout << (line.size() > max_line ? "error" : reply(line)) << '\n';
+      emit(true);
       line.clear();
     } else if (line.size() <= max_line) {
       line.push_back(c);
     }
   }
-  if (!line.empty()) std::cout << "error\n";
-  return std::cin.bad() || !std::cout ? 1 : 0;
+  if (!line.empty()) emit(false);
+  return std::cin.bad() || !std::cout || (diagnostics && !std::cerr) ? 1 : 0;
 }
