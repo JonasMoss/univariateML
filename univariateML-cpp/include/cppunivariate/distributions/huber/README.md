@@ -143,6 +143,13 @@ likelihood unless $\mu$ is held at a different value or $\sigma$ is held.
 
 ## Certificate
 
+The [fixed-cutoff joint rounding study](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/huber-joint.md)
+provides an independent Python check of nearest-even binary64 location and
+scale, retaining both exact endpoints when the location is nonunique.
+Lean proves joint optimality from the two clipped scores in
+`UnivariateML.Huber.joint_of_scores`. The C++ fitter below retains its
+existing tolerance and midpoint conventions.
+
 For fixed $c=\epsilon$, the nuisance likelihood is concave in inverse scale
 and scaled location. At a candidate, put $z_i=(x_i-\mu)/\sigma$,
 $G=\sum z_i\psi_c(z_i)$ and $H=\sum\psi_c(z_i)$. A free location is
