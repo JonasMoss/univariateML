@@ -103,20 +103,21 @@ the scale reconstruction and the Python code remain outside this proof.
 
 The [normal certificate](native/exact64.md#lean-coverage) connects the
 integer moment tests to both coordinates of the unique joint MLE.
-It also covers midpoint ties between consecutive grid points.
+It constructs cells from binary64 words and proves nearest-even rounding
+against all competing magnitudes, including the virtual overflow point.
 
 From the repository root with the [cloud setup](../../lean/README.md)
 and its default private root, run
 
 ```sh
 python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML.Family.WeibullRounding \
-  UnivariateML.Generic.ExactAccumulator UnivariateML.Family.NormalRounding
+  UnivariateML.Generic.ExactAccumulator UnivariateML.Generic.Binary64 UnivariateML.Family.NormalRounding
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 ```
 
-Lean 4.36.0 built these four targets and their imports. The
+Lean 4.36.0 built these five targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 14 audited theorems.
+`Classical.choice` and `Quot.sound` for the 23 audited theorems.
 The check did not rebuild the full root library.
 
 ## Profile verification

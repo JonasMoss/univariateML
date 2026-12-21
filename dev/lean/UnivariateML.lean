@@ -11,6 +11,7 @@ public import UnivariateML.Family.Lomax
 public import UnivariateML.Family.Weibull
 public import UnivariateML.Generic.Rounding
 public import UnivariateML.Generic.ExactAccumulator
+public import UnivariateML.Generic.Binary64
 public import UnivariateML.Family.NormalRounding
 public import UnivariateML.Family.WeibullRounding
 public import UnivariateML.Family.GPD

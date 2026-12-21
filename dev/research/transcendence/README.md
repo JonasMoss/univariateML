@@ -24,7 +24,11 @@ requires no transcendence assumption. Lean verifies the accumulator bounds
 and the ties-to-even comparison for consecutive grid points. Given decoded
 grid coordinates and successful integer tests with supplied endpoint flags,
 `Normal.joint_cells` locates both coordinates of the unique joint MLE.
-Exact ties are allowed.
+Exact ties are allowed. [Binary64](../../lean/UnivariateML/Generic/Binary64.lean)
+proves the word and cell identities unconditionally and derives nearest-even
+selection from cell membership. For nonconstant finite binary64 data,
+`Normal.joint_binary64` derives both rounded coefficients from successful
+integer tests on finite candidate words. No external cell data are needed.
 
 ## Pointwise uniqueness and exact decisions
 

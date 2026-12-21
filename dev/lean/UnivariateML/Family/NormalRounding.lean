@@ -1,6 +1,7 @@
 module
 
 public import UnivariateML.Generic.ExactAccumulator
+public import UnivariateML.Generic.Binary64
 public import UnivariateML.Family.ClosedForm
 import Mathlib.Tactic
 
@@ -10,9 +11,9 @@ set_option linter.style.header false
 # Normal MLE certificates from fixed-width moments
 
 ## Deviations
-The hypotheses supply the exact signed grid coordinates, positive half-step,
-integer cell endpoints and ownership flags. The conclusions concern the
-real global maximizer. C++ decoding, word search and execution are separate.
+The general theorem takes grid coordinates, endpoints and ownership flags.
+The binary64 theorem constructs these from finite words. Both require
+successful integer comparisons. The C++ search and execution are separate.
 -/
 
 @[expose] public section
@@ -66,5 +67,27 @@ theorem joint_cells (hn : 0 < n) (hn64 : n < 2 ^ 64)
     push_cast
     rw [scaled_sd hn, sum, sqsum]
     ring
+
+open UnivariateML.Generic.Binary64
+
+/-- Finite input and candidate words. The only numerical checks left to the
+caller are integer comparisons. The sd candidate has a clear sign bit. -/
+theorem joint_binary64 (hn : 0 < n) (hn64 : n < 2 ^ 64)
+    (data : Fin n → ℕ) (hf : ∀ i, finite (data i))
+    (hx : ∃ i j, decode (data i) ≠ decode (data j))
+    {m s : ℕ} (fm : finite m) (fs : finite s) (sign : s < 2 ^ 63)
+    (hm : accepts (2 * signed (coord ∘ data)) (left m * n) (right m * n)
+      (mag m % 2 = 0) (ownsRight m))
+    (hs : accepts (4 * (n * squares (coord ∘ data) - signed (coord ∘ data) ^ 2))
+      (left s ^ 2 * (n : ℤ) ^ 2) (right s ^ 2 * (n : ℤ) ^ 2)
+      (mag s % 2 = 0) (ownsRight s)) :
+    ∃ p : ℝ × ℝ, (∀ q, q ∈ domain ∧
+      IsMaxOn (fun r : ℝ × ℝ ↦ logLik (decode ∘ data) r.1 r.2) domain q ↔ q = p) ∧
+      rounds p.1 m ∧ rounds p.2 s := by
+  have hl : 0 ≤ left s := by rw [left, ite_eq_left sign]; positivity
+  have hr : 0 ≤ right s := by rw [right, ite_eq_left sign]; positivity
+  obtain ⟨p, hp, hmean, hsd⟩ := joint_cells hn hn64 (x := decode ∘ data) hx
+    (coord ∘ data) (fun i ↦ coord_bound (hf i)) unit_pos (fun _ ↦ rfl) hl hr hm hs
+  exact ⟨p, hp, signed_cell fm hmean, signed_cell fs hsd⟩
 
 end UnivariateML.Normal

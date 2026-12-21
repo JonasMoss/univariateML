@@ -267,6 +267,7 @@ The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact6
 records supported holds and exact integer rounding checks for this family.
 
 For the joint fit, the [Lean certificate](../../../../../dev/lean/UnivariateML/Family/NormalRounding.lean)
-proves that successful integer tests place the unique real MLE in the
-supplied rounding cells. The [proof scope](../../../../../dev/validation/rounding/native/exact64.md#lean-coverage)
+constructs cells from finite binary64 words. `Normal.joint_binary64` proves
+that candidates passing both integer tests (with a clear sd sign bit)
+round the unique real MLE to nearest, ties to even. The [proof scope](../../../../../dev/validation/rounding/native/exact64.md#lean-coverage)
 details which C++ operations still need verification.

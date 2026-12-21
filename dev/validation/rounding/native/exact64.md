@@ -102,10 +102,23 @@ cells. For each signed mean cut $K$, compare $2S$ with $nK$. For each
 nonnegative sd cut $K$, compare $4(nQ-S^2)$ with $n^2K^2$. The sd test
 therefore uses the exact mean even when the returned mean rounds away from it.
 
-The theorem takes decoded inputs, endpoints and tie ownership as hypotheses.
-The remaining capacity estimates above are written bounds. The proof does
-not verify C++ multiplication, decoding, signed zero handling or the search
-that selects the adjacent words. See the [audit instructions](../README.md).
+[Binary64](../../../lean/UnivariateML/Generic/Binary64.lean) derives the
+exponent, fraction and parity from natural-number words using the same
+masks as the native pilot. The successor identity covers subnormals and
+changes of binade. At the infinity sentinel it gives the virtual magnitude
+$2^{1024}$. The two neighboring cuts suffice to prove minimum squared
+distance among all magnitudes through that sentinel, with even parity
+required at a tie. The sign follows the real target. Exact zero belongs
+to positive zero and a negative target can underflow to negative zero.
+
+`Normal.joint_binary64` takes finite sample words with distinct decoded
+values, finite candidate words with a clear sd sign bit, and the two
+integer interval checks. It derives the coordinates, bounds, cuts and
+ownership flags internally and proves both candidates round the unique
+MLE correctly. It does not establish that the native search always finds
+such candidates. C++ object representation, machine operations, search
+and status handling remain outside the proof. The postprocessing capacity
+estimates above remain written bounds. See the [audit instructions](../README.md).
 
 ## Reproduction
 
