@@ -9,6 +9,12 @@ held parameter leaves that count unchanged. All calls here belong to
 `certified64`. The installed C++ and R fitters retain their
 [existing accuracy contract](../design/accuracy-contract.md).
 
+The [portable certificate replay](../validation/rounding/certificates/README.md)
+covers **all 29 C++ configurations** in a separate Lean process.
+For the 14 exact, five joint profile and ten held profile fits, replay
+uses the original words, including any hold and Fréchet threshold.
+The producer can still defer on individual samples.
+
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Enclosures or signs at cuts | 5 | 10 | 0 | 15 |

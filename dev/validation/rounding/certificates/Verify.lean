@@ -1,0 +1,213 @@
+import UnivariateML.Family.PortableExact
+import UnivariateML.Family.GumbelCheck
+import UnivariateML.Family.FrechetCheck
+import UnivariateML.Family.LogLogisticCheck
+import UnivariateML.Family.Certificate
+import UnivariateML.Family.HeldCheck
+
+/-!
+Standalone U1 verifier. Each independently supplied request is followed by
+its certificate. The wire format and this decoder are outside the theorems
+about the typed checkers. Input is only ever read as data.
+-/
+
+namespace Wire
+
+open UnivariateML.Certificate
+open UnivariateML.Generic.RationalExp (Box)
+open UnivariateML.Weibull.Check (Probe)
+
+private def word (s : String) : Option ℕ := do
+  guard (s.utf8ByteSize ≤ 20)
+  let x ← s.toNat?
+  guard (x < 2 ^ 64 && toString x == s)
+  return x
+
+private abbrev Parser := StateT (List String) Option
+
+private def token : Parser String := do
+  let t :: ts ← get | failure
+  set ts
+  return t
+
+private def grid (digits places : ℕ) : Parser ℚ := do
+  let s ← token
+  guard (s.utf8ByteSize ≤ digits + 1)
+  let some x := s.toInt? | failure
+  guard (x.natAbs < 10 ^ digits && toString x == s)
+  return (x : ℚ) / 10 ^ places
+
+private def readBox (endpoint : Parser ℚ) : Parser Box := do
+  let lo ← endpoint
+  let hi ← endpoint
+  guard (lo ≤ hi)
+  return ⟨lo, hi⟩
+
+private def box := readBox (grid 40 26)
+
+private def boxes (n : ℕ) : Parser (Fin n → Box) := do
+  let v ← Vector.ofFnM (n := n) fun _ ↦ box
+  return v.get
+
+private def probe (n : ℕ) : Parser (Probe n) := do
+  let k ← grid 40 26
+  guard (0 < k)
+  return ⟨k, ← boxes n, ← box, ← box⟩
+
+private def outputWord : Parser ℕ := do
+  let some x := word (← token) | failure
+  return x
+
+private def outcome : Parser UnivariateML.Normal.WordFit.Outcome := do
+  match ← token with
+  | "invalid" => return .invalid
+  | "unbounded" => return .unbounded
+  | "overflow" => return .overflow
+  | "ok" =>
+    let m ← outputWord
+    let s ← outputWord
+    let f ← token
+    guard (f == "0" || f == "1")
+    return .certified m s (f == "1")
+  | _ => failure
+
+open UnivariateML
+open UnivariateML.Generic.Binary64 (stop)
+open UnivariateML.Weibull.Check (rational)
+
+private def rectangle (n : ℕ) :
+    Parser (Logistic.Check.Witness n × Option (Fin n → Fin n)) := do
+  let bit ← token
+  guard (bit == "0" || bit == "1")
+  let c ← readBox (grid 80 60)
+  let k ← readBox (grid 80 60)
+  let w := Logistic.Check.Witness.mk c k (← boxes n) (← boxes n) (← boxes n) (← boxes n)
+  return (w, if bit == "1" then some Fin.rev else none)
+
+private def check {n : ℕ} (family : String) (xs : Fin n → ℕ)
+    (fixed : Option ℕ) : Parser Bool := do
+  guard (fixed.isSome == (family == "frechet"))
+  if family == "normal" then
+    let out ← outcome
+    guard (← get).isEmpty
+    return normal xs out
+  guard ((← token) == "ok")
+  let u ← outputWord
+  let v ← outputWord
+  guard ((← token) == "1" && 0 < v && v < stop)
+  if family != "gumbel" && family != "logistic" then
+    guard (0 < u && u < stop)
+  match family with
+  | "weibull" =>
+    let z ← boxes n
+    let a ← probe n
+    let b ← probe n
+    return weibull xs u v z a b
+  | "frechet" =>
+    let some mu := fixed | failure
+    let z ← boxes n
+    let a ← probe n
+    let b ← probe n
+    return Frechet.Check.check 6 34 xs mu z a b u v
+  | "gumbel" =>
+    let a ← probe n
+    let b ← probe n
+    return Gumbel.Check.check 6 34 xs a b u v
+  | "logistic" =>
+    let (w, pair) ← rectangle n
+    return Logistic.Check.check 6 34 xs w pair u v
+  | "loglogistic" =>
+    let z ← boxes n
+    let l ← box
+    let h ← box
+    let (w, pair) ← rectangle n
+    if hn : 0 < n then
+      let i : Fin n := ⟨0, hn⟩
+      let q := rational (xs i) * rational (xs i.rev)
+      return LogLogistic.Check.check 6 34 xs z w l h (pair.map fun r ↦ (r, q)) u v
+    else failure
+  | _ => failure
+
+/-- The boolean says whether the free word is the center on the model axis. -/
+private def heldFamily : String → Option (Held.Family × Bool)
+  | "weibull_scale" => some (.weibull, true)
+  | "weibull_shape" => some (.weibull, false)
+  | "frechet_scale" => some (.frechet, true)
+  | "frechet_shape" => some (.frechet, false)
+  | "gumbel_location" => some (.gumbel, true)
+  | "gumbel_scale" => some (.gumbel, false)
+  | "logistic_location" => some (.logistic, true)
+  | "logistic_scale" => some (.logistic, false)
+  | "loglogistic_scale" => some (.loglogistic, true)
+  | "loglogistic_shape" => some (.loglogistic, false)
+  | _ => none
+
+private def checkHeld {n : ℕ} (f : Held.Family) (center : Bool) (xs : Fin n → ℕ)
+    (fixed mu : ℕ) : Parser Bool := do
+  guard ((← token) == "ok")
+  let v ← outputWord
+  guard ((← token) == "1")
+  if f.logged || !center then guard (0 < v && v < stop)
+  match ← token with
+  | "reflect" =>
+    guard (f == .logistic && center)
+    return Held.reflection xs fixed Fin.rev v
+  | "cuts" =>
+    -- For real-axis families, Held.axisBox constructs exact point boxes
+    -- from the original words. The log witnesses are unused.
+    let dummy : Box := ⟨0, 0⟩
+    let z ← if f.logged then boxes n else pure (fun _ ↦ dummy)
+    let lower ← if f.logged then box else pure dummy
+    let upper ← if f.logged then box else pure dummy
+    let w : Held.Witness n := ⟨z, lower, upper, ← boxes n, ← boxes n⟩
+    return Held.check 6 34 f center xs fixed mu w v
+  | _ => failure
+
+private def verify (request certificate : String) : Option Bool := do
+  let "U1" :: family :: count :: data := request.splitOn " " | none
+  let n ← word count
+  guard (1 ≤ n && n ≤ 64 && n ≤ data.length && data.length ≤ n + 2)
+  let words ← data.mapM word
+  let xs := (words.take n).toArray
+  let sample := fun i : Fin xs.size ↦ xs[i]
+  let suffix ← certificate.dropPrefix? (request ++ " ")
+  if let some (f, center) := heldFamily family then
+    let fixed ← words[n]?
+    let mu := words[n + 1]?
+    guard (mu.isSome == (f == .frechet))
+    let parser := checkHeld f center sample fixed (mu.getD 0)
+    let (ok, []) ← parser.run (suffix.copy.splitOn " ") | none
+    return ok
+  guard (data.length ≤ n + 1)
+  let fixed := words[n]?
+  if let some expected := PortableExact.run family sample fixed then
+    return suffix.copy == expected
+  let (ok, []) ← (check family sample fixed).run (suffix.copy.splitOn " ") | none
+  return ok
+
+/-- Keep one extra byte to mark an overlong line. An invalid request still
+consumes the next line, so it cannot shift the pairing of later records. -/
+def run (input output : IO.FS.Stream) : IO Unit := do
+  let mut line := ByteArray.empty
+  let mut pending : Option String := none
+  repeat
+    let chunk ← input.read 4096
+    if chunk.isEmpty then break
+    for b in chunk do
+      if b == 10 then
+        let s := if line.size ≤ 65536 then (String.fromUTF8? line).getD "" else ""
+        line := ByteArray.empty
+        match pending with
+        | none => pending := some s
+        | some request =>
+          let ok := (verify request s).getD false
+          output.putStrLn (if ok then "accept" else "reject")
+          pending := none
+      else if line.size ≤ 65536 then
+        line := line.push b
+  if pending.isSome || !line.isEmpty then output.putStrLn "reject"
+
+end Wire
+
+def main : IO Unit := do
+  Wire.run (← IO.getStdin) (← IO.getStdout)

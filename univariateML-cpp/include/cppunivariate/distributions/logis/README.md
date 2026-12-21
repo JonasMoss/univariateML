@@ -113,6 +113,10 @@ Holding location leaves a unique scale maximum unless every observation equals t
 The [binary64 verification experiment](../../../../../dev/validation/rounding/logistic.md)
 checks both free coefficients independently of the package fitter.
 
+The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
+checks C++ rectangle witnesses, including both midpoint parities for the location.
+With scale fixed, exact reflection also handles a location halfway between two words.
+
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
 

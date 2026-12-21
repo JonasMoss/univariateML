@@ -11,8 +11,19 @@ and [cross-language replay](../validation/rounding/native/exact64.md#joint-norma
 Proving correspondence to compiled C++ remains separate. [Ten further configurations](https://github.com/JonasMoss/univariateML/issues/102)
 now have executable proofs. The [final three proofs](../validation/rounding/native/exact64.md#final-three-configurations) cover fixed-location
 Laplace, fixed-location discrete Laplace and fixed-size negative binomial.
-The new scalar comparisons use exact natural numbers. Extending the
-fixed-width proofs to these operations remains a separate task.
+[ExactCapacity](../lean/UnivariateML/Family/ExactCapacity.lean) bounds the
+scalar comparison operands in 72 limbs. [NativeWord](../lean/UnivariateML/Generic/NativeWord.lean)
+proves field extraction, midpoint construction, parity and single-limb steps.
+Connecting the complete native loops and signed buckets to those models remains open.
+
+## Portable replay
+
+The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
+output against independently supplied requests for all 29 configurations.
+This includes ten single-free profile fits with the hold and any Fréchet
+threshold bound to the request. Next, measure how often the producer
+defers on a broader sample set and how often a proposed witness fails
+verification. Report the two rates separately by family and hold.
 
 ### A. Binary search
 

@@ -263,6 +263,9 @@ a finite fit.
 The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
 checks rounding of the free coefficients for each nonempty free subset.
 
+The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
+recomputes the joint outcome in Lean from the original sample words, including the domain flag for rounded sd.
+
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
 

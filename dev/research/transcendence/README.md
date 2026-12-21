@@ -19,6 +19,14 @@ logistic, Gumbel, Weibull and negative binomial. Only the Weibull scale exclusio
 there assumes SC. The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
+The [portable replay](../../validation/rounding/certificates/README.md)
+uses no SC. The unsigned word identities and capacity bounds hold under
+their stated arithmetic hypotheses. [Signed decoding](../../lean/UnivariateML/Family/PortableExact.lean)
+is unconditional for words below 2⁶⁴. For all five joint profiles, acceptance
+of the typed witness implies global optimality and correct rounding of both
+coordinates. This gives no guarantee that the producer can find such a
+witness on every sample.
+
 The [normal rounding proof](../../validation/rounding/native/exact64.md#lean-coverage)
 requires no transcendence assumption. Lean verifies the accumulator bounds
 and the ties-to-even comparison for consecutive grid points. Given decoded
@@ -84,7 +92,9 @@ The [ten held profile fits](../../validation/rounding/held.md#lean-held-replay)
 require no transcendence hypothesis on acceptance. The strict signs
 prove separation at the two public cuts for that input. At held logistic
 spread, an exact involution can instead certify the center even at a
-midpoint. General separation for other holds remains a separate question.
+midpoint. The [portable replay](../../validation/rounding/certificates/README.md)
+uses reversal as this involution and checks the word directly in Lean.
+General separation for other holds remains a separate question.
 
 ## Pointwise uniqueness and exact decisions
 

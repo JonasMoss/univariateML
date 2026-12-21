@@ -1,0 +1,194 @@
+# U1 portable fit certificates
+
+U1 covers 14 exact fits, five joint profile fits and ten profile fits
+with a held parameter. Each certificate is plain ASCII data.
+A verifier needs the **original request supplied independently**. After
+acceptance, use the outcome, words and domain flag from the verified record.
+Acceptance says nothing about a result carried separately.
+
+## Framing
+
+One line ends with a mandatory LF, including the last line. Allow at most
+65,536 bytes before LF. Use exactly one ASCII space between fields, with
+no surrounding whitespace. Literals are case sensitive. All integers are
+decimal, with no leading zeros except for `0` itself. Only negative box
+endpoints take a minus sign. Reject `-0`, plus signs and extra fields.
+
+A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
+the fixed words after the sample in the order shown. For single-free
+Fréchet fits, the threshold always follows the held shape or scale,
+including when the threshold is zero.
+Each word is an unsigned integer in [0, 2⁶⁴ − 1]. Unless marked int64 it
+represents IEEE binary64 bits with the sign in bit 63. Preserve order,
+signed zeros and all nonfinite encodings. Never convert a word through a
+decimal floating-point value. For int64 fields, subtract 2⁶⁴ from words
+at least 2⁶³ to recover the signed integer.
+
+| Family token | Observations | Fixed words in order | Returned words in order |
+|---|---|---|---|
+| `normal` | binary64 | — | mean, sd |
+| `normal_mean` | binary64 | sd | mean |
+| `normal_sd` | binary64 | mean | sd |
+| `halfnormal` | binary64 | — | center, spread |
+| `halfnormal_center` | binary64 | spread | center |
+| `halfnormal_spread` | binary64 | center | spread |
+| `laplace` | binary64 | location | scale |
+| `exponential` | binary64 | — | rate |
+| `rayleigh` | binary64 | — | scale |
+| `poisson` | int64 | — | mean |
+| `geometric` | int64 | — | probability |
+| `binomial` | int64 | size (int64) | probability |
+| `negbinomial` | int64 | size (binary64) | probability |
+| `discrete_laplace` | int64 | location (int64) | scale |
+| `weibull` | binary64 | — | shape, scale |
+| `frechet` | binary64 | threshold | shape, scale |
+| `gumbel` | binary64 | — | location, scale |
+| `logistic` | binary64 | — | location, scale |
+| `loglogistic` | binary64 | — | shape, scale |
+| `weibull_scale` | binary64 | shape | scale |
+| `weibull_shape` | binary64 | scale | shape |
+| `gumbel_location` | binary64 | scale | location |
+| `gumbel_scale` | binary64 | location | scale |
+| `frechet_scale` | binary64 | shape, threshold | scale |
+| `frechet_shape` | binary64 | scale, threshold | shape |
+| `logistic_location` | binary64 | scale | location |
+| `logistic_scale` | binary64 | location | scale |
+| `loglogistic_scale` | binary64 | shape | scale |
+| `loglogistic_shape` | binary64 | scale | shape |
+
+The producer reads one request per line. It echoes the entire request
+byte for byte up to LF, appends one space and a payload, then writes LF.
+Malformed requests produce the single line `error`. A valid request can
+receive `defer` as its payload when no certificate is available.
+
+The verifier reads alternating request and certificate lines. It checks
+the exact echo and the mathematical claim. It writes one `accept` or
+`reject` line per pair. Malformed or incomplete pairs, `error` and `defer`
+always lead to rejection. An empty stream produces no output. Check process
+exit and exact answer count before using any results.
+
+For example, this verifier input claims an unbounded normal likelihood
+for two observations equal to 1.
+
+```text
+U1 normal 2 4607182418800017408 4607182418800017408
+U1 normal 2 4607182418800017408 4607182418800017408 unbounded
+```
+
+## Payloads
+
+The prefix `ok` introduces one or two correctly rounded binary64 words
+(nearest, ties to even) in the table order, followed by a domain flag.
+Brackets and field names in the grammar are notation only.
+
+### Exact outcomes
+
+The first 14 rows use `ok first flag` or `ok first second flag`.
+A flag of `1` means the rounded parameters lie in the domain. A flag of
+`0` records a domain failure, for example a positive sd rounding to zero.
+Lean recomputes each outcome from the request. The codec also allows
+these single-token alternatives, subject to that same recomputation.
+
+| Token | Families |
+|---|---|
+| `invalid` | All exact fits |
+| `unbounded`, `overflow` | `normal`, `halfnormal`, `normal_sd`, `halfnormal_spread`, `laplace`, `exponential` |
+| `multiple` | `rayleigh`, `binomial`, `negbinomial` |
+| `unattained` | `discrete_laplace` |
+
+### Profile witnesses
+
+The five joint profile fits require `ok first second 1` and a witness for the
+checker with `m = 6` and `d = 34`. Both words must encode finite values,
+strictly positive except for a location. Each box expands to two integers
+`lo hi` with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶
+to obtain a closed interval. Only the two rectangle coordinates below
+have a different grid.
+
+#### Weibull, Fréchet and Gumbel
+
+Append `z[0] ... z[n-1] a b` for Weibull and Fréchet, or just `a b` for
+Gumbel. Each `z[i]` encloses the transformed observation yᵢ. Each probe
+`a` and `b` expands in place to
+
+```text
+k weight[0] ... weight[n-1] cutLog cutPower
+```
+
+The probe value is κ = k / 10²⁶ with integer 0 < k < 10⁴⁰. Each weight
+is a box for exp(κ yᵢ). For the cut value t specified below, `cutLog`
+and `cutPower` enclose t and exp(κ t). L and U denote the exact lower
+and upper cuts of the **scale** word for Weibull and Fréchet, and the
+**location** word for Gumbel.
+
+| Family | yᵢ | t for a | t for b |
+|---|---|---|---|
+| Weibull | log(xᵢ) | log(L) | log(U) |
+| Fréchet | log(1 / (xᵢ − threshold)) | log(1 / U) | log(1 / L) |
+| Gumbel | −xᵢ (exact) | −U | −L |
+
+#### Logistic and log-logistic
+
+For log-logistic only, append `z[0] ... z[n-1] lower upper` enclosing
+the logged observations and the logs of the lower and upper scale cuts.
+Both families then append
+
+```text
+pair cBox kBox left[0] ... left[n-1] right[0] ... right[n-1] bottom[0] ... bottom[n-1] top[0] ... top[n-1]
+```
+
+Use denominator 10⁶⁰ and absolute numerators below 10⁸⁰ for `cBox` and
+`kBox`. Their coordinates c and k are location and reciprocal scale for
+logistic, log scale and shape for log-logistic. The remaining fields use
+the ordinary box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
+per observation, where yᵢ is xᵢ or log(xᵢ) respectively. Fix c at its
+lower and upper endpoints for left and right, then k at its lower and
+upper endpoints for bottom and top.
+
+Use `pair = 0` for the four score inequalities. With `pair = 1`, the
+verifier checks symmetry under reversal of the sample. Paired values
+must have a common sum for logistic or a common product for log-logistic.
+The verifier derives the product exactly from the first and last values.
+Symmetry replaces the left and right checks, but both arrays remain
+present in the record.
+
+#### Profile fits with one free parameter
+
+The last ten family tokens name the free parameter. Use `ok word 1 cuts`
+followed by the fields below. The result must be finite and, except for
+location, strictly positive. Use the ordinary 10²⁶ box denominator and
+the same `m = 6` and `d = 34` as for joint fits.
+
+```text
+[z[0] ... z[n-1] lower upper] eLower[0] ... eLower[n-1] eUpper[0] ... eUpper[n-1]
+```
+
+For Weibull, Fréchet and log-logistic the bracketed fields are required.
+Each `z[i]` encloses the log observation yᵢ, using log(xᵢ − threshold)
+for Fréchet. The `lower` and `upper` boxes enclose the log scale c at the
+two rounding cuts. When shape is free they both enclose the log of the
+fixed scale. Set k to the shape.
+
+For Gumbel and logistic omit the bracketed fields. The verifier uses
+exact yᵢ = xᵢ and location c. Set k to the reciprocal scale.
+
+At the exact lower and upper cuts of the **free** parameter, keep the
+other parameter fixed. The corresponding `eLower` and `eUpper` boxes
+enclose exp(k(yᵢ − c)) for Weibull, logistic and log-logistic, or
+exp(k(c − yᵢ)) for Fréchet and Gumbel.
+
+Only `logistic_location` also permits `ok word 1 reflect` with no further
+fields. The verifier checks that reversed pairs have a common sum, that
+the fixed scale is positive and finite, and that half the sum rounds to
+the claimed location, including nearest-even midpoint ties.
+
+## Reference codec
+
+[wire.py](wire.py) checks syntax and request identity. It can decode
+`defer` for reporting. Decoding alone never verifies a claim. The byte
+codec and the verifier's input handling are outside the mathematical
+proofs. Run the standalone codec tests from the repository root with
+
+```sh
+python3 dev/validation/rounding/certificates/test_wire.py
+```

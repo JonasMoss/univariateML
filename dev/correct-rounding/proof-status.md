@@ -5,7 +5,9 @@
 **All 14 exact configurations have executable Lean proofs.**
 The sample and any held parameter determine the outcome, the free
 coefficient words and the domain flag. For the five joint and ten held profile
-fits, Lean checks rational witnesses for all free coefficient words. The audit does not verify the execution of the C++ fitter.
+fits, Lean checks rational witnesses for all free coefficient words. [Portable replay](../validation/rounding/certificates/README.md)
+exercises all 29 configurations, including exact reflection for logistic
+location with fixed scale. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
 
@@ -19,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 163 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 44
+[Audit.lean](../validation/rounding/Audit.lean) lists 187 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 48
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -28,6 +30,10 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 
 | Source under `UnivariateML` | Audited declarations | Scope |
 |---|---|---|
+| [NativeWord](../lean/UnivariateML/Generic/NativeWord.lean) | `exponentBits_eq`, `fraction_eq`, `unpack_eq`, `cut_eq`, `midpoint`, `tie_bit`, `addStep_eq`, `subStep_eq`, `addStep_exact`, `subStep_exact` | Unsigned field extraction, midpoint, parity and one limb of carry or borrow. |
+| [ExactCapacity](../lean/UnivariateML/Family/ExactCapacity.lean) | `bucket_exact`, `ratio_bounds`, `count_bounds`, `negative_binomial_bounds`, `int64_distance`, `discrete_laplace_bounds`, `spread_bounds`, `uncentered_bounds`, `expansion_eq`, `centered_bucket_bounds`, `centered_bounds` | Bounds for the scalar comparisons and sign buckets under the native input limits. |
+| [PortableExact](../lean/UnivariateML/Family/PortableExact.lean) | `signedWord_correct` | Unique signed int64 representative of each input word. The dispatcher uses the typed exact fits below. Parsing and rendering are outside this theorem. |
+| [Certificate](../lean/UnivariateML/Family/Certificate.lean) | `normal_correct`, `weibull_correct` | Acceptance of typed data implies the joint normal outcome or the unique joint Weibull MLE with both words correctly rounded and in domain. [Portable replay](../validation/rounding/certificates/README.md) tests decoding separately. |
 | [Generic.Rounding](../lean/UnivariateML/Generic/Rounding.lean) | `bracket`, `residual`, `increasing`, `decreasing`, `in_cell` | Localize a known root by strict decrease and signs or a positive derivative lower bound. Propagate enclosures through monotone maps and supplied cells. |
 | [Generic.ExactAccumulator](../lean/UnivariateML/Generic/ExactAccumulator.lean) | `add_exact`, `accumulate_exact`, `total_exact`, `moments` | Carry model and signed sum and sum of squares on 72 base-2⁶⁴ digits per magnitude, for fewer than 2⁶⁴ observations with grid magnitudes below 2²⁰⁹⁸. |
 | [Generic.ExactAccumulator](../lean/UnivariateML/Generic/ExactAccumulator.lean) | `prefer_upper`, `linear_cell`, `square_cell` | Nearest-even decision between consecutive grid points. Clear positive denominators and square nonnegative cuts for nonnegative targets. |

@@ -5,6 +5,12 @@
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
+The [portable certificate replay](certificates/README.md)
+covers **all 29 C++ configurations** in a separate Lean process.
+For the 14 exact, five joint profile and ten held profile fits, replay
+uses the original words, including any hold and Fréchet threshold.
+The producer can still defer on individual samples.
+
 [Shared C++17 binary64 fits](native/certification64.md) return coefficients
 only when certified. Five joint and ten held profile configurations
 share the API with [14 exact fits](native/exact64.md) across ten more families.
@@ -136,14 +142,15 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.WeibullHeld UnivariateML.Family.LogisticHeld UnivariateML.Family.GumbelHeld \
   UnivariateML.Family.FrechetHeld UnivariateML.Family.LogLogisticHeld UnivariateML.Family.HeldScores \
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
-  UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck
+  UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
+  UnivariateML.Generic.NativeWord UnivariateML.Family.ExactCapacity UnivariateML.Family.Certificate UnivariateML.Family.PortableExact
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 44 targets and their imports. The
+Lean 4.36.0 built these 48 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 163 audited theorems.
+`Classical.choice` and `Quot.sound` for the 187 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
