@@ -21,6 +21,17 @@ class Precision(unittest.TestCase):
         self.assertEqual(coarsen(c, 26), c)
         encode_certificate(result)
 
+    def test_fine_and_wide(self):
+        z = Box(-3, 7)
+        p = Probe(17, (z,), z, z)
+        c = Certificate(Request("weibull", (1,)), "ok", 2, 3, 1, (z,), p, p, mode="fine")
+        for mode, places in (("fine", 42), ("wide", 26)):
+            trial = replace(c, mode=mode)
+            q = coarsen(trial, places - 1)
+            self.assertEqual(q.a.weights, (Box(-10, 10),))
+            self.assertEqual(coarsen(trial, places), trial)
+            encode_certificate(q)
+
     def test_rectangle(self):
         z = Box(-1, 2)
         c = Certificate(Request("loglogistic", (1,)), "ok", 2, 3, 1, (z,),

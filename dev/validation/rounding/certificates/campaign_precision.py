@@ -9,9 +9,9 @@ It gives no lower bound on the precision needed by a fresh producer.
 from dataclasses import replace
 
 if __package__:
-    from .wire import Box, Certificate, GRID, RECT_GRID
+    from .wire import Box, Certificate, FINE_GRID, GRID, RECT_GRID
 else:
-    from wire import Box, Certificate, GRID, RECT_GRID
+    from wire import Box, Certificate, FINE_GRID, GRID, RECT_GRID
 
 
 def coarsen(c: Certificate, digits: int) -> Certificate:
@@ -23,7 +23,8 @@ def coarsen(c: Certificate, digits: int) -> Certificate:
     if type(digits) is not int or not 0 <= digits <= 60:
         raise ValueError("expected an integer from 0 to 60")
     scale = 10**digits
-    step = max(1, GRID // scale)
+    grid = FINE_GRID if c.mode == "fine" else GRID
+    step = max(1, grid // scale)
     rect_step = RECT_GRID // scale
 
     def widen(b, unit=step):
