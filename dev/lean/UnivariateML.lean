@@ -660,6 +660,7 @@ public import UnivariateML.Family.AE16Half
 public import UnivariateML.Family.AE16Skew
 public import UnivariateML.Family.AE16Slash
 public import UnivariateML.Family.AE16Tukey
+public import UnivariateML.Family.AE17DoublePareto
 public import UnivariateML.Family.AE17HalfT
 public import UnivariateML.Family.AE17NIG
 public import UnivariateML.Family.AE17PGW
