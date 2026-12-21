@@ -16,6 +16,59 @@ inline Result<N> finish(profile32::Status status, std::array<double,N> values) {
     default: return {Status::Unresolved};
   }
 }
+
+// A power-of-two translation preserves both adjacent gaps and parity in
+// the normal interior. Refuse the transition to the subnormal grid.
+inline bool shift_cell(double& value, int shift) {
+  if (!(std::abs(value)>std::numeric_limits<double>::min()) || !std::isfinite(value))
+    return false;
+  const int e = std::ilogb(value)+shift;
+  if (e < -1022 || e > 1023) return false;
+  value = std::ldexp(value,shift);
+  return std::abs(value)>std::numeric_limits<double>::min();
+}
+
+// Called after the original verifier has checked domain and degeneracy.
+// See wide64.md for the perturbation budget on real-line samples.
+inline Result<2> extended(cppunivariate::span x, Family family) {
+  constexpr auto certified = profile32::Status::Certified;
+  const bool real = family==Family::Logistic || family==Family::Gumbel;
+  profile64::Result r{profile32::Status::Unresolved};
+  if (real) {
+    double largest = 0;
+    for (double v : x) largest = std::max(largest,std::abs(v));
+    const int shift = std::ilogb(largest);
+    std::vector<double> y;
+    y.reserve(x.size());
+    bool clipped = false;
+    for (double v : x) {
+      if (v!=0 && std::ilogb(v)<shift-200) {
+        clipped = true;
+        y.push_back(0);
+      } else {
+        y.push_back(std::ldexp(v,-shift));
+      }
+    }
+    const cppunivariate::span normalized{y.data(),y.size()};
+    r = family==Family::Logistic ? logistic64::fit(normalized) :
+        profile64::fit(normalized,profile32::Family::Gumbel);
+    // Exact reflection of a clipped sample need not hold before clipping.
+    if (r.status!=certified) return {Status::Unresolved};
+    if (clipped && (r.first_radius==0 || r.second.hi<0x1p-60 ||
+                    !inside(r.first,2*r.first_radius) || !inside(r.second,2*r.second_radius)))
+      return {Status::Unresolved};
+    if (!shift_cell(r.first.hi,shift)) return {Status::Unresolved};
+    r.second_shift = shift;
+  } else if (family==Family::LogLogistic) {
+    r = logistic64::fit_impl<true,true>(x,true);
+  } else {
+    r = profile64::fit_impl<false,true>(x,family==Family::Weibull ?
+        profile32::Family::Weibull : profile32::Family::Frechet,0,true);
+  }
+  if (r.status!=certified || !shift_cell(r.second.hi,r.second_shift))
+    return {Status::Unresolved};
+  return finish<2>(r.status,{r.first.hi,r.second.hi});
+}
 }  // namespace detail
 
 // Location, scale for real families. Shape, scale for positive families.
@@ -35,6 +88,9 @@ inline Result<N> finish(profile32::Status status, std::array<double,N> values) {
     case Family::LogLogistic: r = logistic64::fit_llogis(x); break;
     default: return {Status::Invalid};
   }
+  if (r.status==profile32::Status::Unresolved && threshold==0 && x.size()<=(1u<<24) &&
+      std::any_of(x.begin(),x.end(),[](double v){return !profile64::detail::supported(v);}))
+    return detail::extended(x,family);
   return detail::finish<2>(r.status,{r.first.hi,r.second.hi});
 }
 
