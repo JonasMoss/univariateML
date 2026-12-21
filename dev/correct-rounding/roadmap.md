@@ -1,0 +1,83 @@
+# Work plan for correctly rounded MLEs
+
+[Handbook](README.md) · [GitHub umbrella #90](https://github.com/JonasMoss/univariateML/issues/90) ·
+[Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2)
+
+## Next milestone for the joint normal fit
+
+**Done so far.** The [word model](../lean/UnivariateML/Generic/Binary64.lean)
+constructs rounding cells. The [normal theorem](../lean/UnivariateML/Family/NormalRounding.lean)
+accepts finite candidates that pass both integer interval tests. It does
+not run a search. A complete model should take the sample alone and
+return the correct outcome with no candidate or interval hypotheses.
+
+**Parallel work.** Search and integer arithmetic can start independently.
+They meet at the exact comparator in the joint normal fit. Keep the
+[portable C++ implementation](../validation/rounding/native/exact64.hpp)
+as the reference for the algorithm. The [audit](../validation/rounding/Audit.lean)
+should cover every new public conclusion.
+
+### A. Binary search
+
+Model `exact::nearest` over magnitude words. Assume the comparator gives
+the exact sign of the target magnitude minus each probed cut.
+
+- Prove that the answer remains between the inclusive bounds. A positive
+  sign advances the lower bound, as does equality at an odd lower word.
+- Prove termination in at most 63 comparisons for the binary64 interval.
+  Bound the midpoint arithmetic and exclude a probe of the sentinel.
+- Derive nearest-even rounding or the overflow sentinel. Cover both
+  parities, binade transitions, signed underflow and positive exact zero.
+
+### B. Fixed-width operations
+
+Relate [the word operations](../../univariateML-cpp/include/cppunivariate/core/fixed_uint.hpp)
+to [the accumulator model](../lean/UnivariateML/Generic/ExactAccumulator.lean).
+State each operation's capacity and ordering preconditions independently.
+
+- Prove shifted deposits, carries, comparison and subtraction with borrow.
+- Derive the two-word product from four half-word products. Prove that
+  summing shifted partial products gives the full product when it fits.
+- Discharge the [written bounds](../validation/rounding/native/exact64.md#bound-on-every-integer)
+  for every normal intermediate, including both sides of squared cut tests.
+  Check cancellation and a carry across the top occupied word.
+
+### C. Compose the normal fit
+
+Use A and B to derive correct signs from integer operations for both mean
+and sd. Keep the unrounded sum in the variance. Classify invalid samples
+and constant data separately. For finite nonconstant samples of length
+below 2⁶⁴, prove the resulting words round the same unique global maximum
+and the domain flag reports whether the rounded sd is positive. Prove
+that neither coefficient overflows on this domain.
+
+Replay the native path against exact controls on subnormal, midpoint,
+mixed-sign and near-maximum samples. Record any gap between the Lean
+algorithm and compiled C++ separately. Agreement on fixtures cannot
+establish source or machine-code equivalence.
+
+## Beyond the normal fit
+
+These are proposed stages. Existing pilots can supply evidence for later
+stages while the arithmetic proofs are in progress.
+
+| Stage | First work | Evidence needed to finish |
+| --- | --- | --- |
+| 1. Arithmetic foundations | A and B, then C above | Audited sample-to-result theorem and documented implementation assumptions |
+| 2. Exact families | Reuse ratio and square-root comparisons for held normal, exponential, Rayleigh and counts. Handle discrete Laplace separately. | Each of the [14 exact calls](coverage.md) has a statistical argument, capacity proof, rounding proof and outcome tests |
+| 3. Transcendental arithmetic | Audit log, exp and related enclosures, including input transformations. Plan refinement from original bits. | Reproducible error bounds under stated arithmetic assumptions and an explicit unresolved outcome when the budget ends |
+| 4. Nonlinear fits | Complete both coordinates of Weibull and Gumbel, then logistic, log-logistic, Fréchet and holds. Compare count models in #96. | Justify global optimality and every public transformation. Separate per-sample certification from [general termination claims](../research/transcendence/rounding.md). |
+| 5. Competing maxima | Use [Lomax](../research/lomax-rounding.md) to exercise multiple stationary points and a limiting model. Coordinate with [#80](https://github.com/JonasMoss/univariateML/issues/80) and [#84](https://github.com/JonasMoss/univariateML/issues/84). | Preserve each joint solution, distinguish unattained limits and document all conditional comparisons |
+| 6. Package adoption | Review correctness, fallback and costs per family and held mask | Publish the #97 comparison and decide which calls can default to certification. A false acceptance blocks adoption. Package changes require a separate decision. |
+
+## How this maps to GitHub
+
+| Issue | Evidence here and remaining decision |
+| --- | --- |
+| [#91](https://github.com/JonasMoss/univariateML/issues/91) | [Contract and exact controls](../validation/rounding/README.md). Keep input bits, holds and statistical outcomes in every replay. |
+| [#92](https://github.com/JonasMoss/univariateML/issues/92) | [Midpoint arguments](../research/transcendence/rounding.md). Keep conditional results explicit, particularly Weibull scale. |
+| [#93](https://github.com/JonasMoss/univariateML/issues/93) | [Lean evidence](proof-status.md). A–C extend the original enclosure work. |
+| [#94](https://github.com/JonasMoss/univariateML/issues/94) and [#95](https://github.com/JonasMoss/univariateML/issues/95) | [Scalar](../validation/rounding/profiles.md) and [joint](../validation/rounding/logistic.md) pilots exist. Audit native error bounds and unresolved cases by mask. |
+| [#96](https://github.com/JonasMoss/univariateML/issues/96) | Compare Poisson–inverse Gaussian and free-size negative binomial on identical counts. The native negative-binomial fit holds size fixed. |
+| [#97](https://github.com/JonasMoss/univariateML/issues/97) | [Benchmark evidence](benchmarks.md). Finish paired comparisons and publish adoption decisions. |
+| [#98](https://github.com/JonasMoss/univariateML/issues/98) | Defer faster accumulation until measurements justify it. Preserve exact comparisons and all outcomes. |

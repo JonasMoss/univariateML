@@ -1,0 +1,97 @@
+# What the rounding proofs establish
+
+[Handbook](README.md) · [Configurations](coverage.md) · [Midpoint evidence](../research/transcendence/rounding.md) · [Lean tracker #93](https://github.com/JonasMoss/univariateML/issues/93)
+
+**Joint normal is the first fit with a Lean theorem from finite input and
+candidate words to nearest-even rounding of every free coefficient.**
+The theorem requires successful integer tests. For joint Weibull, Lean
+places shape in a supplied real cell given score signs. Neither theorem
+verifies the execution of the C++ fitter.
+
+Three questions need separate evidence for each family and held mask.
+
+1. Which parameters globally maximize the likelihood? A supremum at an
+   excluded limit leaves no finite MLE to round.
+2. Do the proposed words round the coordinates of the same maximizer?
+   Exact integer tests or rigorous enclosures can settle one sample.
+3. Will the procedure always reach a decision? Even a proof excluding
+   exact midpoints gives no uniform precision budget. A tie between
+   likelihood heights raises a separate [global comparison problem](../research/transcendence/README.md).
+
+## Lean certificate audit
+
+[Audit.lean](../validation/rounding/Audit.lean) lists 23 declarations.
+The [reproduction commands](../validation/rounding/README.md) build five
+targets and their imports and print axiom dependencies. The recorded
+audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
+This check concerns those declarations. Read the hypotheses as well as
+the axiom list. An explicit assumption can appear as a theorem argument.
+
+| Source under `UnivariateML` | Audited declarations | Scope |
+|---|---|---|
+| [Generic.Rounding](../lean/UnivariateML/Generic/Rounding.lean) | `bracket`, `residual`, `increasing`, `decreasing`, `in_cell` | Localize a known root by strict decrease and signs or a positive derivative lower bound. Propagate enclosures through monotone maps and supplied cells. |
+| [Generic.ExactAccumulator](../lean/UnivariateML/Generic/ExactAccumulator.lean) | `add_exact`, `accumulate_exact`, `total_exact`, `moments` | Carry model and signed sum and sum of squares on 72 base-2⁶⁴ digits per magnitude, for fewer than 2⁶⁴ observations with grid magnitudes below 2²⁰⁹⁸. |
+| [Generic.ExactAccumulator](../lean/UnivariateML/Generic/ExactAccumulator.lean) | `prefer_upper`, `linear_cell`, `square_cell` | Nearest-even decision between consecutive grid points. Clear positive denominators and square nonnegative cuts for nonnegative targets. |
+| [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `unpack`, `parity`, `successor`, `midpoint`, `overflow`, `coord_bound` | Fields, spacing, cuts and input bounds for natural-number words. The infinity sentinel represents the virtual successor of the largest finite magnitude. |
+| [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `cell_nearest`, `signed_cell` | Cell membership implies nearest-even selection among competing magnitudes, with the sign of the exact target and positive zero for exact zero. |
+| [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The second theorem constructs cells from words. |
+| [Weibull](../lean/UnivariateML/Family/WeibullRounding.lean) | `shape_certificate` | Positive nonconstant data, two positive probes in one supplied cell, nonnegative score at the first and nonpositive at the second. |
+
+### What the normal caller must show
+
+Take a nonconstant finite binary64 sample with $0<n<2^{64}$. Write
+$x_i=2^{-1074}z_i$, $S=\sum z_i$ and $Q=\sum z_i^2$. For finite
+candidate words with a clear sign bit on sd, check both neighboring cuts
+$K2^{-1075}$ for each coefficient, respecting endpoint ownership.
+
+| Free coordinate | Integer comparison at each cut |
+|---|---|
+| Mean | $2S$ against $nK$ |
+| Standard deviation | $4(nQ-S^2)$ against $n^2K^2$ |
+
+This uses the exact mean in the variance. A positive true sd can still
+round to zero. Check the rounded domain separately. The [native design](../validation/rounding/native/exact64.md)
+gives written bounds for subsequent products. Proving the search finds
+the words, verifying the low-level arithmetic and relating the implementation
+to the mathematical model remain open.
+
+## Family evidence beyond the word theorem
+
+The following are joint fits unless a hold is named. **SC** denotes
+[real Schanuel](../research/transcendence/README.md), an explicit hypothesis.
+The [midpoint arguments](../research/transcendence/rounding.md) below are
+written results. Their role is to explain possible failures of refinement.
+A successful rigorous interval inclusion stands on its own.
+
+| Family and public coordinates | Statistical evidence | Midpoint evidence and remaining work |
+|---|---|---|
+| Weibull shape and scale | [Weibull.jointMLE](../lean/UnivariateML/Family/Weibull.lean) for positive nonconstant data | On algebraic inputs shape is irrational. Scale is transcendental under SC. The shape certificate uses no SC. Score evaluation and scale reconstruction still need proofs. |
+| Gumbel location and scale | [LocScaleInstances.gumbel_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | Both coordinates are irrational for rational observations. The [profile bounds](../validation/rounding/profiles.md) require a numerical proof for each reconstruction. |
+| Fréchet shape and scale with fixed threshold, including inverse Weibull at zero | [Positive excesses and reciprocal transformation](../validation/rounding/profiles.md), [Weibull.Inverse.jointMLE](../lean/UnivariateML/Family/Weibull.lean) | Reciprocal excesses preserve algebraicity. The shape transfers unchanged and the reciprocal scale preserves transcendence under SC. Rounding a reciprocal of a rounded scale can fail. Enclose the public scale directly. |
+| Logistic location and scale | [LocScaleInstances.logistic_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | On rational data scale is transcendental. Location is rational exactly for reflection symmetry, where the exact center can tie. The [joint enclosure](../validation/rounding/logistic.md) still needs formal verification. |
+| Log-logistic shape and scale | [LogLogistic.jointMLE](../lean/UnivariateML/Family/LogLogistic.lean) for positive nonconstant data | [Equal opposite-pair products](../validation/rounding/llogistic.md) give scale equal to their square root, excluding scale ties on binary64 data. Asymmetric scale and general shape ties remain open here. Log inputs need not be rational. |
+| Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
+| Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. General midpoint exclusion and formal numerical verification remain open here. |
+| Lomax shape and scale | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
+
+### Held fits and exact controls
+
+* [Ten single-free profile fits](../validation/rounding/held.md) each
+  require their own score direction, domain and cut signs. The joint
+  midpoint arguments above do not automatically transfer when a parameter
+  is fixed.
+* [Exact formulas](../validation/rounding/exact.md) cover held normal,
+  translated half-normal, exponential, Rayleigh, Poisson, geometric and
+  fixed-size binomial and negative binomial, among others. [Fixed-location
+  Laplace](../validation/rounding/conditional.md) uses an absolute-deviation
+  sum. Discrete Laplace uses a quadratic sign test. Exact comparisons
+  can decide equality directly. Each mask still needs its own link from
+  the statistical theorem to the binary64 tests.
+* The [native arithmetic assumptions](../validation/rounding/native/certification64.md)
+  and family error budgets matter for every floating-point certificate.
+  A successful replay tests the chosen inputs. It cannot establish the
+  bounds for all inputs or guarantee termination of arbitrary refinement.
+
+When adding a result, record the free coordinates, support, holds, exact
+statement and remaining hypotheses. Add new rounding declarations to the
+audit and update the evidence count after replay.

@@ -1,0 +1,109 @@
+# Native binary64 coverage
+
+[Handbook](README.md) · [Roadmap](roadmap.md)
+
+The [C++17 research pilot](../validation/rounding/native/fit64.hpp) exposes
+**29 fitting configurations across 15 families**. Each configuration fixes
+a family and the set of coefficients to estimate. Changing the value of a
+held parameter leaves that count unchanged. All calls here belong to
+`certified64`. The installed C++ and R fitters retain their
+[existing accuracy contract](../design/accuracy-contract.md).
+
+| Method | Two free | One free, another held | Single-parameter family | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Enclosures or signs at cuts | 5 | 10 | 0 | 15 |
+| Fixed-width integer comparisons | 2 | 8 | 4 | 14 |
+| **Total** | **7** | **18** | **4** | **29** |
+
+## Calls using family and free-parameter selectors
+
+Read each populated cell as one call. The pair column gives output order for
+`fit(x, Family::F)`. For `fit_held(x, Family::F, Free::P, fixed)`, the column
+names the **free** selector P. Each entry gives the returned coefficient
+followed by the parameter whose value is passed in `fixed`. A dash means
+the API has no such fit.
+
+| Family F | Pair | Center | Spread | Shape |
+| --- | --- | --- | --- | --- |
+| [Weibull](../validation/rounding/profiles.md) | shape, scale | scale given shape | — | shape given scale |
+| [Gumbel](../validation/rounding/profiles.md) | mu, sigma | mu given sigma | sigma given mu | — |
+| [Frechet](../validation/rounding/profiles.md) | lambda, sigma | sigma given lambda | — | lambda given sigma |
+| [Logistic](../validation/rounding/logistic.md) | location, scale | location given scale | scale given location | — |
+| [LogLogistic](../validation/rounding/llogistic.md) | shape, scale | scale given shape | — | shape given scale |
+| [Normal](../validation/rounding/exact.md) | mean, sd | mean given sd | sd given mean | — |
+| [HalfNormal](../validation/rounding/exact.md) | mu, sigma | mu given sigma | sigma given mu | — |
+| [Laplace](../validation/rounding/conditional.md#fixed-locations) | — | — | sigma given mu | — |
+
+Fréchet always holds the threshold mu fixed. Append it as the last argument
+to either call. The default zero gives inverse Weibull, already counted in
+the Fréchet row. Here lambda means shape and sigma means scale. For the
+translated half-normal, mu is the lower endpoint. No call estimates a
+Fréchet threshold or a Laplace location.
+
+The first five rows use [joint enclosures](../validation/rounding/native/certification64.md)
+and [held-fit signs](../validation/rounding/held.md). The last three rows
+use [integer comparisons](../validation/rounding/native/exact64.md), as do
+all seven calls below.
+
+## Dedicated calls
+
+Real samples `x` and real holds use finite binary64 values. A count sample
+`k` uses `Counts`, a span of signed 64-bit integers. Preserve the integers
+even above the consecutive integer range of binary64.
+
+| Call | Returned | Held |
+| --- | --- | --- |
+| `fit_exponential(x)` | rate | — |
+| `fit_rayleigh(x)` | sigma | — |
+| `fit_counts(k, CountFamily::Poisson)` | lambda | — |
+| `fit_counts(k, CountFamily::Geometric)` | probability | — |
+| `fit_binomial(k, size)` | probability | integer size |
+| `fit_negative_binomial(k, size)` | probability | binary64 size, possibly fractional |
+| `fit_discrete_laplace(k, location)` | scale | integer location |
+
+The [implementation](../validation/rounding/native/exact64.hpp) accepts
+signed discrete Laplace observations. All other count samples must be
+nonnegative. Neither binomial family supports free size here.
+
+## Evidence by configuration
+
+Use the [proof inventory](proof-status.md) for the hypotheses behind
+these entries and the [replay results](benchmarks.md) for observed outcomes.
+
+| Native scope | How equality at a cut is handled | Lean rounding coverage |
+| --- | --- | --- |
+| Joint normal | Integer comparisons settle equality | Both words given successful integer tests |
+| Other 13 exact configurations | Exact comparisons or selection of an observed value | Shared arithmetic lemmas. Family-specific word certificates remain open. |
+| Joint Weibull | Enclosures can defer. The general scale midpoint exclusion uses real Schanuel. | Shape given score signs in a supplied cell |
+| Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | Generic enclosure results |
+| Joint logistic and log-logistic | The native logistic path checks reflection symmetry when needed. The log-logistic product test is in the Python verifier. | Generic enclosure results |
+| Ten held profile fits | Check conditional score signs at cuts. A hold changes the equation. | Generic enclosure results |
+
+## What a covered call guarantees
+
+Only [`Certified`](../validation/rounding/native/result64.hpp) carries
+coefficients. The [pilot contract](../validation/rounding/README.md#decision-order)
+requires nearest-even rounding of every free coordinate of the same global
+fit. Check `in_domain` separately. A positive sd can round to zero.
+An unsupported environment or inconclusive enclosure can give `Unresolved`.
+The [exact-fit outcomes](../validation/rounding/native/exact64.md) also
+distinguish ties, unattained limits and overflow. For example, a zero in
+an otherwise positive Rayleigh sample gives `Multiple`.
+
+Coverage records implemented calls. The [joint normal Lean certificate](../validation/rounding/native/exact64.md#lean-coverage)
+proves a conditional result about integer tests on candidate words.
+The C++ execution, a guarantee of certification for every input and the
+rounding of log likelihoods or inference outputs are outside that result.
+[Additional Python verifiers](../validation/rounding/README.md#profile-verification)
+include inverse Gaussian, gamma, beta, Kumaraswamy and Lomax. They do not
+add configurations to this native inventory.
+
+## Checking the inventory
+
+When adding a mask, update the selector table or dedicated calls and the
+totals above. Match the [profile dispatch tests](../validation/rounding/native/check_certification64.cpp)
+and [exact test driver](../validation/rounding/native/check_exact64.cpp)
+to the public calls. The latter uses IDs 0–13 for fits and ID 14 for
+accumulator diagnostics. Replay the [profile checks](../validation/rounding/native/certification64.md#reproduce)
+and [integer checks](../validation/rounding/native/exact64.md#reproduction)
+under their stated compiler and arithmetic assumptions.

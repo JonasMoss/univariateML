@@ -1,0 +1,48 @@
+# Benchmark evidence and adoption criteria
+
+[Handbook](README.md) · [Roadmap](roadmap.md)
+
+[Evaluation issue #97](https://github.com/JonasMoss/univariateML/issues/97) asks which methods warrant integration. The existing experiments support further testing. They cover different samples, baselines and fallback policies, so they do not establish a package-wide speed or certification rate. A single false acceptance blocks adoption of the affected method.
+
+## What the checks established
+
+The linked reports include reproduction commands. Counts below come from those reports. A native deferral means the C++ pilot returned no coefficients. Where available, the Python driver can retry with Arb on the original inputs. A proved overflow is a resolved outcome.
+
+| Native check | Observations | How to interpret the result |
+|---|---|---|
+| [Rounding cells](../validation/rounding/native/certification64.md#reproduce) | 81,870 interval decisions compared with exact rationals | Tests cell logic, including asymmetric gaps and signed zero. Each fitter must also justify its input enclosure. |
+| [14 exact configurations](../validation/rounding/native/exact64.md#reproduction) | Both optimized and UBSan builds matched 83 moment triples and 1,156 fit cases against their references | 1,015 certified, 81 invalid, 42 unbounded, 12 overflows, five ties and one unattained limit. Of the certified results, 93 fell outside the model domain after rounding. |
+| [Weibull, Gumbel and fixed-threshold Fréchet](../validation/rounding/native/binary64.md#replay-and-performance) | 1,397 of 1,473 pairs certified natively. Arb certified 74 more and found two Fréchet overflows. | All 1,397 pairs matched both Arb words and enclosed both reference intervals. The two paths share the mathematical profile argument. |
+| [Logistic](../validation/rounding/logistic.md#evidence-and-reproduction) | 1,052 of 1,114 runs certified natively. All 62 retries agreed with the profile oracle. | Counts include forward and reverse orders per build. |
+| [Log-logistic](../validation/rounding/llogistic.md#reproduction-and-observations) | 1,064 of 1,136 runs certified natively. All 72 retries matched the profile. | As for logistic, the scalar and vector builds reuse samples. |
+| [Ten held configurations](../validation/rounding/held.md#reproduction) | 374 of 446 runs certified natively. Arb resolved 72. | Ten additional 1,001-point cases passed natively and were checked at the public cuts. |
+
+Hard cases should remain in the evaluation even if most ordinary fits certify on the first attempt. Of the 76 deferrals in the three-family profile experiment, 75 exceeded the native input bounds and one involved cancellation near zero. A [logistic](../validation/rounding/logistic.md#evidence-and-reproduction) location with symmetry broken by a least subnormal required 1,536 bits. A cap of 96 bits left it inconclusive. The [profile witnesses](../validation/rounding/profiles.jsonl) also include deliberate budget exhaustion, excluded candidates and overflow. Keep these outcomes separate in every summary.
+
+## What the timings measure
+
+The table gives median microseconds per fit on the recorded hosts. Compare within rows. The profile and logistic rows exclude Python retries and use one repeated sample per size. The normal rows use 64 standard normal samples per size.
+
+| Experiment | n | Baseline | Certified fit |
+|---|---:|---:|---:|
+| [Normal](../validation/rounding/native/normal64.md) | 10 | Package 0.092 | Exact search 44.04, checked proposal 2.95 |
+| [Normal](../validation/rounding/native/normal64.md) | 100,000 | Package 1,395 | Exact search 4,685, checked proposal 4,482 |
+| [Weibull](../validation/rounding/native/speed64.md#results) | 1,000 | Newton 99.506 | Scalar 453.056, AVX-512 134.100 |
+| [Gumbel](../validation/rounding/native/speed64.md#results) | 1,000 | Newton 105.702 | Scalar 301.877, AVX-512 123.345 |
+| [Fixed-threshold Fréchet](../validation/rounding/native/speed64.md#results) | 1,000 | Newton 155.370 | Scalar 489.994, AVX-512 199.012 |
+| [Logistic](../validation/rounding/logistic.md#evidence-and-reproduction) | 1,000 | AVX proposal 230 | AVX full 313 |
+| [Log-logistic](../validation/rounding/llogistic.md#reproduction-and-observations) | 1,000 | AVX proposal 234 | AVX full 394 |
+
+The normal proposal is a benchmark experiment. It must pass exact midpoint checks or fall back to exact search. Both words matched exact search on all 640 standard and offset samples, with a separate Python check of all 1,280 words. The package baseline includes log likelihood and targets its own tolerance. A difference of one binary64 step alone says little about that contract. The [raw CSV](../validation/rounding/native/normal64.csv) records batch summaries. Its separately timed accumulation diagnostic cannot be subtracted reliably from total time. [Faster accumulation #98](https://github.com/JonasMoss/univariateML/issues/98) remains low priority.
+
+## Reproduction and remaining work
+
+Start with the [exact fixture replay](../validation/rounding/README.md#replay) from the repository root. For each experiment, use the working directory and strict compiler flags in its report. The [vector comparison](../validation/rounding/native/speed64.md#reproduce) requires AVX-512F. The [scalar driver](../validation/rounding/native/binary64.md#replay-and-performance) can save deferrals on standard error. The [normal benchmark](../validation/rounding/native/normal64.md#reproduction) uses seed 97, but standard libraries can generate different normal draws from that seed.
+
+To complete [#97](https://github.com/JonasMoss/univariateML/issues/97) for each family and held mask, use the following checks.
+
+1. Freeze exact input and held words, integer counts and wrong proposals alongside seeds. Include boundary cases and small, medium and large ordinary samples. Record the revision, compiler, flags, CPU, floating-point mode and reference versions.
+2. Run paired package, proposal, verification, complete fit and retry measurements on identical inputs. Report sample passes, retries, precision reached, median and tail times, including end-to-end fallback cost. State explicitly whether each path computes log likelihood.
+3. Count certified fits, excluded proposals, unresolved cases and overflows separately. Retain every false acceptance as a blocking regression. Record invalid samples, nonattainment, unbounded likelihoods, multiple maximizers and rounded domain failures independently.
+4. Complete the [paired overdispersed count study #96](https://github.com/JonasMoss/univariateML/issues/96). The existing [held-size negative binomial](../validation/rounding/native/exact64.md) leaves the joint size and probability problem open. Compare against Poisson–inverse Gaussian on the same samples near equidispersion and at high maximum counts.
+5. Publish recommendations in [#90](https://github.com/JonasMoss/univariateML/issues/90) distinguishing methods suitable for integration, reference oracles and open mathematical questions. Attach the proof assumptions and remaining implementation checks to each recommendation.

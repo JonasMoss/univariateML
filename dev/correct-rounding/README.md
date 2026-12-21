@@ -1,0 +1,55 @@
+# Correctly rounded maximum likelihood estimates
+
+[Project issue #90](https://github.com/JonasMoss/univariateML/issues/90) ·
+[Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2) ·
+[Work plan](roadmap.md)
+
+**The next goal is a complete normal fit in Lean.** Given the observation
+words, prove what the algorithm returns, including exceptional outcomes.
+Today, [`Normal.joint_binary64`](../lean/UnivariateML/Family/NormalRounding.lean)
+proves that a proposed pair passing the integer checks rounds the unique
+global maximum correctly. We still need to prove that the search produces
+that pair and the fixed-width operations implement those checks.
+
+The C++17 research API covers **29 fitting configurations across 15 families**.
+Five families have a joint fit and two one-free-parameter fits each. Ten
+more families share 14 exact fits. The installed package retains its
+[existing accuracy contract](../design/accuracy-contract.md).
+
+| Question | Start here |
+| --- | --- |
+| Which parameters can I hold fixed? | [Coverage by family and free parameter](coverage.md) |
+| Which results are machine checked? | [Proof status and assumptions](proof-status.md) |
+| How do I call a fitter and interpret the result? | [Architecture](architecture.md) |
+| How do we decide a rounding tie? | [Arithmetic](arithmetic.md) |
+| What has been measured, and how do I reproduce it? | [Benchmarks](benchmarks.md) |
+| What can proceed in parallel? | [Roadmap and acceptance criteria](roadmap.md) |
+
+## What a certificate promises
+
+Treat the input words and held parameters as exact. Preserve integer counts.
+First determine the global maximizing set in the stated domain. Then round
+each free coefficient of the same solution, in its public parameterization,
+to binary64 with ties to even. Only a certified result carries coefficients.
+A precision budget can run out. A statistical boundary can rule out a
+finite fit. Those outcomes require different explanations.
+
+For example, take two observations, zero and the smallest positive subnormal
+δ = 2⁻¹⁰⁷⁴. Both the exact normal mean and the maximum likelihood standard
+deviation equal δ/2. Both round to +0 by ties to even. The exact fit exists,
+and the two rounded coefficients are correct, yet the rounded standard
+deviation is outside the model domain. Check `in_domain` before using them.
+
+The [verifier contract](../validation/rounding/README.md) covers coefficients.
+Log likelihood values, inference and distribution functions require separate
+error analyses. The [existence atlas](../research/existence-atlas/overview.md)
+and [likelihood tie inventory](../research/transcendence/README.md) address
+the statistical questions that come before rounding.
+
+## Keeping the record current
+
+When a fit changes, update its coverage row and link its replay command.
+When a proof changes, name the declaration, input restrictions and remaining
+assumptions. Keep measured results tied to fixtures, build flags and sample
+sizes. Track scheduled work on GitHub and close it after the evidence lands.
+The source files and linked reports carry the detailed arguments.

@@ -1,5 +1,6 @@
 # A verifier for binary64 MLE candidates
 
+[Project handbook](../../correct-rounding/README.md) ·
 [Issue 91](https://github.com/JonasMoss/univariateML/issues/91) ·
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)

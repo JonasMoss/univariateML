@@ -33,6 +33,7 @@ directory.
 
 ## Research and development
 
+- [Correctly rounded MLEs](correct-rounding/README.md) · [Coverage](correct-rounding/coverage.md) · [Work plan](correct-rounding/roadmap.md)
 - [Two binomial peaks](research/why-univariateML.md) · [The NIG shape triangle](research/nig-asymptotics.md) · [Project vision](research/2026-12-12-working-vision.md)
 - [Existence and uniqueness](research/existence-atlas/overview.md) · [Asymptotics](research/asymptotics-coverage/README.md) · [Inference](research/geometry/README.md)
 - [Lean setup](lean/README.md) · [Validation](validation/README.md) · [Engineering guide](../AGENTS.md)
