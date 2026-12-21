@@ -112,14 +112,19 @@ and its default private root, run
 
 ```sh
 python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML.Family.WeibullRounding \
-  UnivariateML.Generic.ExactAccumulator UnivariateML.Generic.Binary64 UnivariateML.Family.NormalRounding
+  UnivariateML.Generic.ExactAccumulator UnivariateML.Generic.Binary64 UnivariateML.Family.NormalRounding \
+  UnivariateML.Generic.Binary64Search UnivariateML.Generic.FixedMagnitude \
+  UnivariateML.Generic.FixedProduct UnivariateML.Family.NormalCapacity
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these five targets and their imports. The
+Lean 4.36.0 built these nine targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 23 audited theorems.
+`Classical.choice` and `Quot.sound` for the 51 audited theorems.
 The check did not rebuild the full root library.
+[Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
+overflow, carries, borrows and full-width products independently of the audit.
 
 ## Profile verification
 

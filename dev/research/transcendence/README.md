@@ -30,6 +30,15 @@ selection from cell membership. For nonconstant finite binary64 data,
 `Normal.joint_binary64` derives both rounded coefficients from successful
 integer tests on finite candidate words. No external cell data are needed.
 
+The [search model](../../lean/UnivariateML/Generic/Binary64Search.lean)
+uses at most 63 comparisons unconditionally. Correct overflow decisions
+require exact comparisons, and finite rounding also requires the correct
+sign. The [normal capacity proof](../../lean/UnivariateML/Family/NormalCapacity.lean)
+uses only finite input and probe bounds and a sample size below 2⁶⁴.
+The [word arithmetic proofs](../../correct-rounding/proof-status.md)
+assume valid digits and the stated size and order conditions. None of
+these results uses SC.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

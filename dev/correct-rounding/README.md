@@ -9,7 +9,9 @@ words, prove what the algorithm returns, including exceptional outcomes.
 Today, [`Normal.joint_binary64`](../lean/UnivariateML/Family/NormalRounding.lean)
 proves that a proposed pair passing the integer checks rounds the unique
 global maximum correctly. We still need to prove that the search produces
-that pair and the fixed-width operations implement those checks.
+that pair for the actual normal comparators. The [search and arithmetic
+proofs](proof-status.md) now establish separate results for an exact
+comparator, bounded word operations and the normal operands.
 
 The C++17 research API covers **29 fitting configurations across 15 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten

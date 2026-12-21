@@ -11,13 +11,14 @@ accepts finite candidates that pass both integer interval tests. It does
 not run a search. A complete model should take the sample alone and
 return the correct outcome with no candidate or interval hypotheses.
 
-**Parallel work.** Search and integer arithmetic can start independently.
-They meet at the exact comparator in the joint normal fit. Keep the
-[portable C++ implementation](../validation/rounding/native/exact64.hpp)
-as the reference for the algorithm. The [audit](../validation/rounding/Audit.lean)
-should cover every new public conclusion.
+**Current status.** The [audit](../validation/rounding/Audit.lean)
+covers the separate proofs for A and B. C is the next dependency to
+resolve. The [C++ reference](../validation/rounding/native/exact64.hpp)
+and the Lean algorithm still need an explicit correspondence argument.
 
 ### A. Binary search
+
+[Search proof #99](https://github.com/JonasMoss/univariateML/issues/99)
 
 Model `exact::nearest` over magnitude words. Assume the comparator gives
 the exact sign of the target magnitude minus each probed cut.
@@ -31,6 +32,8 @@ the exact sign of the target magnitude minus each probed cut.
 
 ### B. Fixed-width operations
 
+[Arithmetic proofs #100](https://github.com/JonasMoss/univariateML/issues/100)
+
 Relate [the word operations](../../univariateML-cpp/include/cppunivariate/core/fixed_uint.hpp)
 to [the accumulator model](../lean/UnivariateML/Generic/ExactAccumulator.lean).
 State each operation's capacity and ordering preconditions independently.
@@ -43,6 +46,8 @@ State each operation's capacity and ordering preconditions independently.
   Check cancellation and a carry across the top occupied word.
 
 ### C. Compose the normal fit
+
+[Next step #101](https://github.com/JonasMoss/univariateML/issues/101)
 
 Use A and B to derive correct signs from integer operations for both mean
 and sd. Keep the unrounded sum in the variance. Classify invalid samples

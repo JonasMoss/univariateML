@@ -93,9 +93,15 @@ uses successful integer tests to certify both finite candidate words for
 a nonconstant finite sample. The [axiom audit](../validation/rounding/Audit.lean)
 lists the declarations checked.
 
-The next proof obligations are to show that the search terminates with
-the correct word or overflow, and to connect bounded multiplication,
-deposits, subtraction and comparison to exact integer operations. The
+[Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) proves
+a bound of 63 comparisons. With exact comparisons it characterizes
+overflow, and with the right sign it proves nearest-even finite results.
+[FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) and
+[FixedProduct](../lean/UnivariateML/Generic/FixedProduct.lean) prove the
+modeled integer operations under their capacity conditions.
+[NormalCapacity](../lean/UnivariateML/Family/NormalCapacity.lean) bounds the
+joint normal operands. The next step is to derive the exact comparator
+and sign hypotheses from the computed sample moments. The
 profile kernels still rely on written bounds and tests. A proof of cell
 membership for a given input and a proof that refinement will succeed
 on every input are separate results.

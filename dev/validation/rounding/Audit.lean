@@ -1,3 +1,7 @@
+import UnivariateML.Family.NormalCapacity
+import UnivariateML.Generic.FixedProduct
+import UnivariateML.Generic.FixedMagnitude
+import UnivariateML.Generic.Binary64Search
 import UnivariateML.Family.WeibullRounding
 import UnivariateML.Family.NormalRounding
 
@@ -24,3 +28,35 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Generic.Binary64.cell_nearest
 #print axioms UnivariateML.Generic.Binary64.signed_cell
 #print axioms UnivariateML.Normal.joint_binary64
+
+#print axioms UnivariateML.Generic.Binary64.Search.probe_bounds
+#print axioms UnivariateML.Generic.Binary64.Search.loop_spec
+#print axioms UnivariateML.Generic.Binary64.Search.run_spec
+#print axioms UnivariateML.Generic.Binary64.Search.bracket_cell
+#print axioms UnivariateML.Generic.Binary64.Search.sentinel_iff
+#print axioms UnivariateML.Generic.Binary64.Search.overflow_iff
+#print axioms UnivariateML.Generic.Binary64.Search.result_rounds
+
+#print axioms UnivariateML.Generic.FixedMagnitude.carry_eq
+#print axioms UnivariateML.Generic.FixedMagnitude.addAt_length
+#print axioms UnivariateML.Generic.FixedMagnitude.addAt_valid
+#print axioms UnivariateML.Generic.FixedMagnitude.addAt_zero
+#print axioms UnivariateML.Generic.FixedMagnitude.addAt_no_overflow
+#print axioms UnivariateML.Generic.FixedMagnitude.addAt_exact
+#print axioms UnivariateML.Generic.FixedMagnitude.split_word
+#print axioms UnivariateML.Generic.FixedMagnitude.deposit_exact
+#print axioms UnivariateML.Generic.FixedMagnitude.compare_exact
+#print axioms UnivariateML.Generic.FixedMagnitude.subWord_exact
+#print axioms UnivariateML.Generic.FixedMagnitude.difference_exact
+
+#print axioms UnivariateML.Generic.FixedProduct.cross_exact
+#print axioms UnivariateML.Generic.FixedProduct.half_product
+#print axioms UnivariateML.Generic.FixedProduct.product_exact
+#print axioms UnivariateML.Generic.FixedProduct.partial_bounds
+#print axioms UnivariateML.Generic.FixedProduct.terms_exact
+#print axioms UnivariateML.Generic.FixedProduct.multiply_exact
+
+#print axioms UnivariateML.Normal.Capacity.unpack_bounds
+#print axioms UnivariateML.Normal.Capacity.cut_bound
+#print axioms UnivariateML.Normal.Capacity.variance_order
+#print axioms UnivariateML.Normal.Capacity.normal_bounds

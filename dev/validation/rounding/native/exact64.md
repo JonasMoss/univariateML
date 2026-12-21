@@ -115,10 +115,29 @@ to positive zero and a negative target can underflow to negative zero.
 values, finite candidate words with a clear sd sign bit, and the two
 integer interval checks. It derives the coordinates, bounds, cuts and
 ownership flags internally and proves both candidates round the unique
-MLE correctly. It does not establish that the native search always finds
-such candidates. C++ object representation, machine operations, search
-and status handling remain outside the proof. The postprocessing capacity
-estimates above remain written bounds. See the [audit instructions](../README.md).
+MLE correctly.
+
+[Binary64Search](../../../lean/UnivariateML/Generic/Binary64Search.lean)
+bounds the number of probes by 63 independently of the comparator.
+With exact cut comparisons, the result is absent exactly at or above
+the last midpoint. A finite result rounds correctly when supplied
+the true sign, including negative underflow.
+
+[FixedMagnitude](../../../lean/UnivariateML/Generic/FixedMagnitude.lean)
+models bounded words, carries, bit deposits, comparison and subtraction.
+[FixedProduct](../../../lean/UnivariateML/Generic/FixedProduct.lean)
+builds the two-word product from four half-word products and sums
+shifted terms with indexed addition. The full product must fit.
+[NormalCapacity](../../../lean/UnivariateML/Family/NormalCapacity.lean)
+bounds the joint normal operands for every finite probe and proves
+$S^2 \le nQ$, so the variance subtraction is nonnegative.
+
+[Composition](https://github.com/JonasMoss/univariateML/issues/101)
+still needs to derive exact comparator signs from these operations and
+establish all normal outcomes. The proofs concern mathematical models.
+They leave C++ representation, indexing and execution unchecked.
+Other families retain their written capacity arguments.
+See the [audit instructions](../README.md).
 
 ## Reproduction
 

@@ -20,8 +20,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 23 declarations.
-The [reproduction commands](../validation/rounding/README.md) build five
+[Audit.lean](../validation/rounding/Audit.lean) lists 51 declarations.
+The [reproduction commands](../validation/rounding/README.md) build nine
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -36,6 +36,10 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `cell_nearest`, `signed_cell` | Cell membership implies nearest-even selection among competing magnitudes, with the sign of the exact target and positive zero for exact zero. |
 | [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The second theorem constructs cells from words. |
 | [Weibull](../lean/UnivariateML/Family/WeibullRounding.lean) | `shape_certificate` | Positive nonconstant data, two positive probes in one supplied cell, nonnegative score at the first and nonpositive at the second. |
+| [Generic.Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) | `probe_bounds`, `loop_spec`, `run_spec`, `bracket_cell`, `sentinel_iff`, `overflow_iff`, `result_rounds` | At most 63 probes. An exact comparator decides overflow and the correct sign gives nearest-even finite output. |
+| [Generic.FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) | `carry_eq`, `addAt_length`, `addAt_valid`, `addAt_zero`, `addAt_no_overflow`, `addAt_exact`, `split_word`, `deposit_exact`, `compare_exact`, `subWord_exact`, `difference_exact` | Carry, word offsets, shifted deposits, comparison and subtraction under size and ordering bounds. |
+| [Generic.FixedProduct](../lean/UnivariateML/Generic/FixedProduct.lean) | `cross_exact`, `half_product`, `product_exact`, `partial_bounds`, `terms_exact`, `multiply_exact` | Four half-word products, cross terms and a fixed-width schoolbook product when the result fits. |
+| [Family.NormalCapacity](../lean/UnivariateML/Family/NormalCapacity.lean) | `unpack_bounds`, `cut_bound`, `variance_order`, `normal_bounds` | Cut and input sizes, variance subtraction order and 72-word bounds for both normal comparisons. |
 
 ### What the normal caller must show
 
@@ -51,9 +55,10 @@ $K2^{-1075}$ for each coefficient, respecting endpoint ownership.
 
 This uses the exact mean in the variance. A positive true sd can still
 round to zero. Check the rounded domain separately. The [native design](../validation/rounding/native/exact64.md)
-gives written bounds for subsequent products. Proving the search finds
-the words, verifying the low-level arithmetic and relating the implementation
-to the mathematical model remain open.
+specifies the operands. The capacity theorem bounds them, and the search
+theorem assumes exact signs. [Composition](roadmap.md) must still establish
+those signs from the modeled operations and handle all statistical outcomes.
+Correspondence to compiled C++ is a separate obligation.
 
 ## Family evidence beyond the word theorem
 

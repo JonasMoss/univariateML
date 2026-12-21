@@ -271,3 +271,9 @@ constructs cells from finite binary64 words. `Normal.joint_binary64` proves
 that candidates passing both integer tests (with a clear sd sign bit)
 round the unique real MLE to nearest, ties to even. The [proof scope](../../../../../dev/validation/rounding/native/exact64.md#lean-coverage)
 details which C++ operations still need verification.
+
+[NormalCapacity](../../../../../dev/lean/UnivariateML/Family/NormalCapacity.lean)
+bounds both joint comparisons in 72 words and proves the variance
+subtraction is nonnegative. The [search theorem](../../../../../dev/lean/UnivariateML/Generic/Binary64Search.lean)
+assumes an exact comparison at each cut. Connecting these results for
+the full normal fit is tracked in [#101](https://github.com/JonasMoss/univariateML/issues/101).

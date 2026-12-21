@@ -12,6 +12,10 @@ public import UnivariateML.Family.Weibull
 public import UnivariateML.Generic.Rounding
 public import UnivariateML.Generic.ExactAccumulator
 public import UnivariateML.Generic.Binary64
+public import UnivariateML.Generic.Binary64Search
+public import UnivariateML.Generic.FixedMagnitude
+public import UnivariateML.Generic.FixedProduct
+public import UnivariateML.Family.NormalCapacity
 public import UnivariateML.Family.NormalRounding
 public import UnivariateML.Family.WeibullRounding
 public import UnivariateML.Family.GPD
