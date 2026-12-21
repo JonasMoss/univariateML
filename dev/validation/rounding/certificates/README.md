@@ -24,7 +24,14 @@ separate original words in the order given in the [format](FORMAT.md).
   producer centers the exponents of both weights and cut powers.
   Lean verifies the common positive multiplier leaves the tests valid.
   If a residual bound crosses zero, the producer tries wider shape
-  brackets inside the same rounding cell.
+  brackets inside the same rounding cell. Large shape values magnify
+  log errors, while small values can leave little room inside a cell.
+  The producer switches to 42 decimal places for a transformed shape
+  bracket above 10⁶ or below 10⁻⁴. Logs of magnitude 6 or larger can
+  use a reduction factor of 16. A Fréchet threshold can require both
+  settings when the scale cuts are far apart relative to the excesses.
+  The [grid checks](check_scalar_grids.py) include two adjacent data
+  words whose exact excesses round to the same binary64 value.
 * For logistic and log-logistic, [four Newton steps](rectangle.hpp) propose
   a rectangle in location and precision. Lean checks the face signs or
   uses exact symmetry to establish the center. The finer coordinate grid
@@ -61,6 +68,7 @@ g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
   -isystem /workspace/.univariateML-env/library/BH/include "$dir/produce.cpp" -o /tmp/u-produce
 python3 "$dir/test_wire.py"
 python3 "$dir/check_bridge.py" /tmp/u-produce
+python3 "$dir/check_scalar_grids.py" /tmp/u-produce
 python3 "$dir/check_extended.py" /tmp/u-produce
 python3 "$dir/check_held_bridge.py" /tmp/u-produce
 ```
