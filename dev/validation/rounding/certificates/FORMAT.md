@@ -1,6 +1,6 @@
 # U1 portable fit certificates
 
-U1 covers joint normal and joint Weibull fits. Each certificate is plain ASCII
+U1 covers 14 exact and five profile fits. Each certificate is plain ASCII
 data. A verifier needs the **original request supplied independently**. After
 acceptance, use the outcome, words and domain flag from the verified record.
 Acceptance says nothing about a result carried separately.
@@ -13,11 +13,35 @@ no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Only negative box
 endpoints take a minus sign. Reject `-0`, plus signs and extra fields.
 
-A request is `U1 family n x[0] ... x[n-1]`. The family is `normal` or
-`weibull`, and `1 ≤ n ≤ 64`. Each observation is a word, the unsigned
-integer in [0, 2⁶⁴ − 1] representing the IEEE binary64 bits with sign in bit
-63. Preserve order, signed zeros and all nonfinite encodings. Never convert
-the word through a decimal floating-point value.
+A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append one
+word after the sample exactly when the table specifies a fixed parameter.
+Each word is an unsigned integer in [0, 2⁶⁴ − 1]. Unless marked int64 it
+represents IEEE binary64 bits with the sign in bit 63. Preserve order,
+signed zeros and all nonfinite encodings. Never convert a word through a
+decimal floating-point value. For int64 fields, subtract 2⁶⁴ from words
+at least 2⁶³ to recover the signed integer.
+
+| Family token | Observations | Fixed word | Returned words in order |
+|---|---|---|---|
+| `normal` | binary64 | — | mean, sd |
+| `normal_mean` | binary64 | sd | mean |
+| `normal_sd` | binary64 | mean | sd |
+| `halfnormal` | binary64 | — | center, spread |
+| `halfnormal_center` | binary64 | spread | center |
+| `halfnormal_spread` | binary64 | center | spread |
+| `laplace` | binary64 | location | scale |
+| `exponential` | binary64 | — | rate |
+| `rayleigh` | binary64 | — | scale |
+| `poisson` | int64 | — | mean |
+| `geometric` | int64 | — | probability |
+| `binomial` | int64 | size (int64) | probability |
+| `negbinomial` | int64 | size (binary64) | probability |
+| `discrete_laplace` | int64 | location (int64) | scale |
+| `weibull` | binary64 | — | shape, scale |
+| `frechet` | binary64 | threshold | shape, scale |
+| `gumbel` | binary64 | — | location, scale |
+| `logistic` | binary64 | — | location, scale |
+| `loglogistic` | binary64 | — | shape, scale |
 
 The producer reads one request per line. It echoes the entire request
 byte for byte up to LF, appends one space and a payload, then writes LF.
@@ -40,31 +64,80 @@ U1 normal 2 4607182418800017408 4607182418800017408 unbounded
 
 ## Payloads
 
-An `ok` claim gives two correctly rounded binary64 words (nearest, ties to
-even) followed by a flag stating whether the rounded pair lies in the
-parameter domain.
+The prefix `ok` introduces one or two correctly rounded binary64 words
+(nearest, ties to even) in the table order, followed by a domain flag.
+Brackets and field names in the grammar are notation only.
 
-* Normal uses `ok meanWord sdWord flag`, with flag `0` or `1`. A positive
-  exact standard deviation can round to zero. The other verifiable normal
-  payloads are the single tokens `invalid`, `unbounded` and `overflow`.
-  Replay recomputes the fit directly from the observations.
-* Weibull uses `ok shapeWord scaleWord 1 z[0] ... z[n-1] a b`. Both output
-  words must encode strictly positive finite values. The remaining fields
-  give rational witnesses for the checker with fixed `m = 6` and `d = 34`.
+### Exact outcomes
 
-Each `z[i]` is a box for log(xᵢ). A box expands to two integers `lo hi`
-with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶ to
-obtain the closed interval. Each probe `a` and `b` expands in place to
+The first 14 rows use `ok first flag` or `ok first second flag`.
+A flag of `1` means the rounded parameters lie in the domain. A flag of
+`0` records a domain failure, for example a positive sd rounding to zero.
+Lean recomputes each outcome from the request. The codec also allows
+these single-token alternatives, subject to that same recomputation.
+
+| Token | Families |
+|---|---|
+| `invalid` | All exact fits |
+| `unbounded`, `overflow` | `normal`, `halfnormal`, `normal_sd`, `halfnormal_spread`, `laplace`, `exponential` |
+| `multiple` | `rayleigh`, `binomial`, `negbinomial` |
+| `unattained` | `discrete_laplace` |
+
+### Profile witnesses
+
+The final five rows require `ok first second 1` and a witness for the
+checker with `m = 6` and `d = 34`. Both words must encode finite values,
+strictly positive except for a location. Each box expands to two integers
+`lo hi` with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶
+to obtain a closed interval. Only the two rectangle coordinates below
+have a different grid.
+
+#### Weibull, Fréchet and Gumbel
+
+Append `z[0] ... z[n-1] a b` for Weibull and Fréchet, or just `a b` for
+Gumbel. Each `z[i]` encloses the transformed observation yᵢ. Each probe
+`a` and `b` expands in place to
 
 ```text
 k weight[0] ... weight[n-1] cutLog cutPower
 ```
 
-The shape probe is κ = k / 10²⁶ with integer 0 < k < 10⁴⁰. Each weight
-is a box for xᵢ^κ. Probe `a` uses the lower rounding cut of the scale word
-and `b` uses the upper cut. For that cut c, `cutLog` and `cutPower` are
-boxes for log(c) and c^κ. Brackets and field names in the grammar are
-notation only.
+The probe value is κ = k / 10²⁶ with integer 0 < k < 10⁴⁰. Each weight
+is a box for exp(κ yᵢ). For the cut value t specified below, `cutLog`
+and `cutPower` enclose t and exp(κ t). L and U denote the exact lower
+and upper cuts of the **scale** word for Weibull and Fréchet, and the
+**location** word for Gumbel.
+
+| Family | yᵢ | t for a | t for b |
+|---|---|---|---|
+| Weibull | log(xᵢ) | log(L) | log(U) |
+| Fréchet | log(1 / (xᵢ − threshold)) | log(1 / U) | log(1 / L) |
+| Gumbel | −xᵢ (exact) | −U | −L |
+
+#### Logistic and log-logistic
+
+For log-logistic only, append `z[0] ... z[n-1] lower upper` enclosing
+the logged observations and the logs of the lower and upper scale cuts.
+Both families then append
+
+```text
+pair cBox kBox left[0] ... left[n-1] right[0] ... right[n-1] bottom[0] ... bottom[n-1] top[0] ... top[n-1]
+```
+
+Use denominator 10⁶⁰ and absolute numerators below 10⁸⁰ for `cBox` and
+`kBox`. Their coordinates c and k are location and reciprocal scale for
+logistic, log scale and shape for log-logistic. The remaining fields use
+the ordinary box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
+per observation, where yᵢ is xᵢ or log(xᵢ) respectively. Fix c at its
+lower and upper endpoints for left and right, then k at its lower and
+upper endpoints for bottom and top.
+
+Use `pair = 0` for the four score inequalities. With `pair = 1`, the
+verifier checks symmetry under reversal of the sample. Paired values
+must have a common sum for logistic or a common product for log-logistic.
+The verifier derives the product exactly from the first and last values.
+Symmetry replaces the left and right checks, but both arrays remain
+present in the record.
 
 ## Reference codec
 

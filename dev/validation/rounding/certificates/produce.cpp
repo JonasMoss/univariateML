@@ -64,6 +64,22 @@ Real midpoint(double x, double toward) {
   return (Real(x) + Real(std::nextafter(x, toward))) / 2;
 }
 
+bool refine(const std::vector<Real>& logs, Real mean, Real& lo, Real& hi) {
+  for (int i = 0; i < 84; ++i) {
+    const Real k = (lo + hi) / 2;
+    Real sum = 0, weighted = 0;
+    for (const auto& z : logs) {
+      if (abs(k * z) > 7) return false;
+      const Real w = exp(k * z);
+      sum += w;
+      weighted += w * z;
+    }
+    if (1 / k + mean > weighted / sum) lo = k;
+    else hi = k;
+  }
+  return true;
+}
+
 bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
   if (!(shape > 0 && shape < 1e14 && scale > 0.002 && scale < 404)) return false;
   std::vector<Real> logs;
@@ -82,42 +98,44 @@ bool witness(std::ostream& out, cppunivariate::span xs, double shape, double sca
   // At shape < 10^14 the cell width is at most 1/64, so 84 steps
   // leave less than one grid unit. Widen as in check_weibull.py.
   Real lo = midpoint(shape, 0), hi = midpoint(shape, INFINITY);
-  for (int i = 0; i < 84; ++i) {
-    const Real k = (lo + hi) / 2;
-    Real sum = 0, weighted = 0;
-    for (const auto& z : logs) {
-      if (abs(k * z) > 7) return false;
-      const Real w = exp(k * z);
-      sum += w;
-      weighted += w * z;
-    }
-    if (1 / k + mean > weighted / sum) lo = k;
-    else hi = k;
-  }
+  if (!refine(logs, mean, lo, hi)) return false;
   return probe(out, scaled_floor(lo) - 10000, zs, midpoint(scale, 0)) &&
          probe(out, scaled_floor(hi) + 10000, zs, midpoint(scale, INFINITY));
 }
 
-std::string produce(cppunivariate::span xs, certified64::Family family) {
-  const auto result = certified64::fit(xs, family);
-  if (result.status != certified64::Status::Certified || !result.coefficients) {
-    if (family == certified64::Family::Normal) {
-      switch (result.status) {
-        case certified64::Status::Invalid: return "invalid";
-        case certified64::Status::Unbounded: return "unbounded";
-        case certified64::Status::OutOfRange: return "overflow";
-        default: break;
-      }
-    }
-    return "defer";
-  }
+#include "exact.hpp"
+#include "inverse.hpp"
+#include "rectangle.hpp"
+
+std::string profile_reply(cppunivariate::span xs, certified64::Family family,
+                          double threshold) {
+  using certified64::Family;
+  const auto result = certified64::fit(xs, family, threshold);
+  if (result.status != certified64::Status::Certified || !result.coefficients ||
+      !result.in_domain) return "defer";
   const auto [first, second] = *result.coefficients;
+  if (!std::isfinite(first) || !std::isfinite(second) || second <= 0 ||
+      (family != Family::Gumbel && family != Family::Logistic && first <= 0))
+    return "defer";
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(first) << ' '
-      << certified64::exact::bits(second) << ' ' << result.in_domain;
-  if (family == certified64::Family::Weibull &&
-      (!result.in_domain || !witness(out, xs, first, second))) return "defer";
-  return out.str();
+      << certified64::exact::bits(second) << " 1";
+  bool ready = false;
+  switch (family) {
+    case Family::Weibull:
+      ready = witness(out, xs, first, second);
+      break;
+    case Family::Frechet:
+    case Family::Gumbel:
+      ready = inverse_witness(out, xs, first, second, family == Family::Frechet, threshold);
+      break;
+    case Family::Logistic:
+    case Family::LogLogistic:
+      ready = rectangle(out, xs, first, second, family == Family::LogLogistic);
+      break;
+    default: break;
+  }
+  return ready ? out.str() : "defer";
 }
 
 bool number(std::string_view& rest, Word& value) {
@@ -132,25 +150,37 @@ bool number(std::string_view& rest, Word& value) {
 }
 
 std::string reply(const std::string& line) {
+  using certified64::Family;
   std::string_view rest(line);
-  certified64::Family family;
-  if (rest.substr(0, 9) == "U1 normal") {
-    family = certified64::Family::Normal;
-    rest.remove_prefix(9);
-  } else if (rest.substr(0, 10) == "U1 weibull") {
-    family = certified64::Family::Weibull;
-    rest.remove_prefix(10);
-  } else return "error";
-  Word n;
+  if (rest.substr(0, 3) != "U1 ") return "error";
+  rest.remove_prefix(3);
+  const auto name = rest.substr(0, rest.find(' '));
+  rest.remove_prefix(name.size());
+  Word n, fixed = 0;
   if (!number(rest, n) || n == 0 || n > 64) return "error";
-  std::vector<double> xs(n);
-  for (double& x : xs) {
-    Word word;
+  std::vector<Word> words(n);
+  for (auto& word : words)
     if (!number(rest, word)) return "error";
-    std::memcpy(&x, &word, sizeof x);
+  if (name == "frechet" || name == "normal_mean" || name == "normal_sd" ||
+      name == "halfnormal_center" || name == "halfnormal_spread" ||
+      name == "laplace" || name == "binomial" || name == "negbinomial" ||
+      name == "discrete_laplace") {
+    if (!number(rest, fixed)) return "error";
   }
   if (!rest.empty()) return "error";
-  return line + " " + produce({xs.data(), xs.size()}, family);
+  Family family;
+  if (name == "weibull") family = Family::Weibull;
+  else if (name == "gumbel") family = Family::Gumbel;
+  else if (name == "frechet") family = Family::Frechet;
+  else if (name == "logistic") family = Family::Logistic;
+  else if (name == "loglogistic") family = Family::LogLogistic;
+  else {
+    const auto result = exact_reply(name, words, fixed);
+    return result == "error" ? "error" : line + " " + result;
+  }
+  std::vector<double> xs;
+  for (const auto word : words) xs.push_back(word_double(word));
+  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed));
 }
 }  // namespace
 

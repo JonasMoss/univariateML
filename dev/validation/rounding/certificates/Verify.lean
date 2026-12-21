@@ -1,3 +1,7 @@
+import UnivariateML.Family.PortableExact
+import UnivariateML.Family.GumbelCheck
+import UnivariateML.Family.FrechetCheck
+import UnivariateML.Family.LogLogisticCheck
 import UnivariateML.Family.Certificate
 
 /-!
@@ -25,25 +29,27 @@ private def token : Parser String := do
   set ts
   return t
 
-private def grid : Parser ℚ := do
+private def grid (digits places : ℕ) : Parser ℚ := do
   let s ← token
-  guard (s.utf8ByteSize ≤ 41)
+  guard (s.utf8ByteSize ≤ digits + 1)
   let some x := s.toInt? | failure
-  guard (x.natAbs < 10 ^ 40 && toString x == s)
-  return (x : ℚ) / 10 ^ 26
+  guard (x.natAbs < 10 ^ digits && toString x == s)
+  return (x : ℚ) / 10 ^ places
 
-private def box : Parser Box := do
-  let lo ← grid
-  let hi ← grid
+private def readBox (endpoint : Parser ℚ) : Parser Box := do
+  let lo ← endpoint
+  let hi ← endpoint
   guard (lo ≤ hi)
   return ⟨lo, hi⟩
+
+private def box := readBox (grid 40 26)
 
 private def boxes (n : ℕ) : Parser (Fin n → Box) := do
   let v ← Vector.ofFnM (n := n) fun _ ↦ box
   return v.get
 
 private def probe (n : ℕ) : Parser (Probe n) := do
-  let k ← grid
+  let k ← grid 40 26
   guard (0 < k)
   return ⟨k, ← boxes n, ← box, ← box⟩
 
@@ -64,31 +70,75 @@ private def outcome : Parser UnivariateML.Normal.WordFit.Outcome := do
     return .certified m s (f == "1")
   | _ => failure
 
-private def check {n : ℕ} (family : String) (xs : Fin n → ℕ) : Parser Bool := do
-  match family with
-  | "normal" =>
+open UnivariateML
+open UnivariateML.Generic.Binary64 (stop)
+open UnivariateML.Weibull.Check (rational)
+
+private def rectangle (n : ℕ) :
+    Parser (Logistic.Check.Witness n × Option (Fin n → Fin n)) := do
+  let bit ← token
+  guard (bit == "0" || bit == "1")
+  let c ← readBox (grid 80 60)
+  let k ← readBox (grid 80 60)
+  let w := Logistic.Check.Witness.mk c k (← boxes n) (← boxes n) (← boxes n) (← boxes n)
+  return (w, if bit == "1" then some Fin.rev else none)
+
+private def check {n : ℕ} (family : String) (xs : Fin n → ℕ)
+    (fixed : Option ℕ) : Parser Bool := do
+  guard (fixed.isSome == (family == "frechet"))
+  if family == "normal" then
     let out ← outcome
     guard (← get).isEmpty
     return normal xs out
+  guard ((← token) == "ok")
+  let u ← outputWord
+  let v ← outputWord
+  guard ((← token) == "1" && 0 < v && v < stop)
+  if family != "gumbel" && family != "logistic" then
+    guard (0 < u && u < stop)
+  match family with
   | "weibull" =>
-    guard ((← token) == "ok")
-    let shape ← outputWord
-    let scale ← outputWord
-    guard ((← token) == "1")
     let z ← boxes n
     let a ← probe n
     let b ← probe n
-    guard (← get).isEmpty
-    return weibull xs shape scale z a b
+    return weibull xs u v z a b
+  | "frechet" =>
+    let some mu := fixed | failure
+    let z ← boxes n
+    let a ← probe n
+    let b ← probe n
+    return Frechet.Check.check 6 34 xs mu z a b u v
+  | "gumbel" =>
+    let a ← probe n
+    let b ← probe n
+    return Gumbel.Check.check 6 34 xs a b u v
+  | "logistic" =>
+    let (w, pair) ← rectangle n
+    return Logistic.Check.check 6 34 xs w pair u v
+  | "loglogistic" =>
+    let z ← boxes n
+    let l ← box
+    let h ← box
+    let (w, pair) ← rectangle n
+    if hn : 0 < n then
+      let i : Fin n := ⟨0, hn⟩
+      let q := rational (xs i) * rational (xs i.rev)
+      return LogLogistic.Check.check 6 34 xs z w l h (pair.map fun r ↦ (r, q)) u v
+    else failure
   | _ => failure
 
 private def verify (request certificate : String) : Option Bool := do
   let "U1" :: family :: count :: data := request.splitOn " " | none
   let n ← word count
-  guard (1 ≤ n && n ≤ 64 && n == data.length)
-  let xs := (← data.mapM word).toArray
+  guard (1 ≤ n && n ≤ 64 && (n == data.length || n + 1 == data.length))
+  let words ← data.mapM word
+  let xs := (words.take n).toArray
+  let sample := fun i : Fin xs.size ↦ xs[i]
+  let fixed := words[n]?
   let suffix ← certificate.dropPrefix? (request ++ " ")
-  let (ok, _) ← (check (n := xs.size) family fun i ↦ xs[i]).run (suffix.copy.splitOn " ")
+  if let some expected := PortableExact.run family sample fixed then
+    return suffix.copy == expected
+  let (ok, []) ← (check family sample fixed).run (suffix.copy.splitOn " ") | none
   return ok
 
 /-- Keep one extra byte to mark an overlong line. An invalid request still

@@ -5,8 +5,9 @@
 [Work plan](roadmap.md)
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-checks joint normal and Weibull results from C++ in a separate Lean process.
-It takes the original sample words and adds no new fitting configurations.
+checks 19 of the 29 C++ configurations in a separate Lean process.
+All 14 exact fits and all five joint profile fits use the original sample
+and any fixed parameter. The ten single-free profile fits still use separate replay.
 
 **The joint normal fit now runs from sample words alone in Lean.**
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) proves

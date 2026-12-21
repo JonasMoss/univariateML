@@ -44,6 +44,77 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_fixed(self):
+        for family in ("frechet", "normal_mean", "normal_sd", "halfnormal_center",
+                       "halfnormal_spread", "laplace", "binomial", "negbinomial",
+                       "discrete_laplace"):
+            r = wire.Request(family, (1, 2**63), wire.WORD_MAX)
+            prefix = f"U1 {family} 2 1 9223372036854775808".encode()
+            data = prefix + b" 18446744073709551615\n"
+            self.assertEqual(wire.encode_request(r), data)
+            self.assertEqual(wire.decode_request(data), r)
+            for suffix in (b"", b" -1", b" 2 3"):
+                with self.assertRaises(ValueError):
+                    wire.decode_request(prefix + suffix + b"\n")
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(data[:-1] + b" defer\n", replace(r, fixed=0))
+
+    def test_exact(self):
+        for family in ("normal_mean", "normal_sd", "halfnormal_center", "halfnormal_spread",
+                       "laplace", "exponential", "rayleigh", "poisson", "geometric",
+                       "binomial", "negbinomial", "discrete_laplace"):
+            r = wire.Request(family, (1,), 0 if family in wire.FIXED else None)
+            c = wire.Certificate(r, "ok", 2, flag=1)
+            raw = wire.encode_request(r)[:-1] + b" ok 2 1\n"
+            self.assertEqual(wire.encode_certificate(c), raw)
+            self.assertEqual(wire.decode_certificate(raw, r), c)
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(replace(c, second=2))
+        for family, status in (("halfnormal", "overflow"), ("normal_sd", "unbounded"),
+                               ("discrete_laplace", "unattained"), ("rayleigh", "multiple"),
+                               ("binomial", "multiple"), ("negbinomial", "multiple")):
+            r = wire.Request(family, (0,), 0 if family in wire.FIXED else None)
+            c = wire.Certificate(r, status)
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), r), c)
+        r = wire.Request("halfnormal", (0, 1))
+        c = wire.Certificate(r, "ok", 2, 3, 0)
+        self.assertEqual(wire.encode_certificate(c), b"U1 halfnormal 2 0 1 ok 2 3 0\n")
+        for status in ("multiple", "unattained"):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(wire.Certificate(r, status))
+
+    def test_inverse(self):
+        box = wire.Box(0, 1)
+        p = wire.Probe(1, (box,), box, box)
+        for family in ("gumbel", "frechet"):
+            r = wire.Request(family, (2,), 0 if family == "frechet" else None)
+            z = (box,) if family == "frechet" else ()
+            c = wire.Certificate(r, "ok", 1 if z else 2**63 + 1, 2, 1, z, p, p)
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), r), c)
+            for bad in (replace(c, z=() if z else (box,)), replace(c, first=0xfff0000000000000)):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+
+    def test_rectangle(self):
+        box = wire.Box
+        r = wire.Request("loglogistic", (1,))
+        faces = tuple(box(i, i + 1) for i in (12, 14, 16, 18))
+        c = wire.Certificate(r, "ok", 2, 3, 1, (box(-1, 0),), lower=box(4, 5),
+                             upper=box(6, 7), pair=1, c=box(8, 9), k=box(10, 11), faces=faces)
+        data = (b"U1 loglogistic 1 1 ok 2 3 1 -1 0 4 5 6 7 1 8 9 10 11 "
+                b"12 13 14 15 16 17 18 19\n")
+        self.assertEqual(wire.encode_certificate(c), data)
+        self.assertEqual(wire.decode_certificate(data, r), c)
+        for bad in (replace(c, lower=None), replace(c, pair=2), replace(c, k=box(1, 10**80)),
+                    replace(c, c=box(-10**80, 0)), replace(c, faces=faces[:-1]),
+                    replace(c, faces=(box(0, 10**40),) * 4)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+        r = wire.Request("logistic", (0,) * 64)
+        c = wire.Certificate(r, "ok", 0, 1, 1, pair=0, c=box(1 - 10**80, 10**80 - 1),
+                             k=box(1, 10**80 - 1), faces=(box(0, 1),) * 256)
+        self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), r), c)
+
     def test_maximum_fields(self):
         r = wire.Request("weibull", (wire.WORD_MAX,) * 64)
         m = 10**40 - 1

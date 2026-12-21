@@ -56,6 +56,7 @@ public import UnivariateML.Family.HeldCheck
 public import UnivariateML.Generic.NativeWord
 public import UnivariateML.Family.ExactCapacity
 public import UnivariateML.Family.Certificate
+public import UnivariateML.Family.PortableExact
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace
 public import UnivariateML.Family.BetaBinomial

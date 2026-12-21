@@ -463,6 +463,9 @@ $\lambda/(e\sigma)$. Rounding the subtraction to the held scale is not a
 proof of that equality. Distinct original observations remain distinct under
 translation even if their binary64 excesses coincide.
 
+The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
+checks the original words and fixed threshold, including a case where rounding the excess first moves the shape by one word.
+
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding with a fixed threshold and either shape or scale free.
 

@@ -164,6 +164,9 @@ and the TASK-132 cases in `test.cpp` for the validation scope.
 The [binary64 verification experiment](../../../../../dev/validation/rounding/llogistic.md)
 encloses both free coefficients using log ratios and exact multiplicative symmetry.
 
+The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
+checks the logged scale cuts and derives any symmetry product from the original words.
+
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
 

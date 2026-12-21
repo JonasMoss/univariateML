@@ -19,9 +19,10 @@ Connecting the complete native loops and signed buckets to those models remains 
 ## Portable replay
 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
-output against an independently supplied request for joint normal and Weibull.
-Extend replay to other configurations and track deferrals separately from
-rejected mathematical claims.
+output against an independently supplied request for all 14 exact fits
+and five joint profile fits. Next, extend the format to the ten single-free
+profile fits, preserving both the hold and any Fréchet threshold. Track
+deferrals separately from rejected mathematical claims.
 
 ### A. Binary search
 

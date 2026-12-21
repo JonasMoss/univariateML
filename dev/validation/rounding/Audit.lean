@@ -1,3 +1,4 @@
+import UnivariateML.Family.PortableExact
 import UnivariateML.Generic.NativeWord
 import UnivariateML.Family.ExactCapacity
 import UnivariateML.Family.Certificate
@@ -229,3 +230,5 @@ import UnivariateML.Family.NormalRounding
 
 #print axioms UnivariateML.Certificate.normal_correct
 #print axioms UnivariateML.Certificate.weibull_correct
+
+#print axioms UnivariateML.PortableExact.signedWord_correct

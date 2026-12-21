@@ -6,12 +6,31 @@ MAX_N = 64
 GRID = 10**26
 WORD_MAX = 2**64 - 1
 GRID_MAX = 10**40 - 1
+RECT_GRID = 10**60
+RECT_MAX = 10**80 - 1
+
+FIXED = {"frechet", "normal_mean", "normal_sd", "halfnormal_center",
+         "halfnormal_spread", "laplace", "binomial", "negbinomial", "discrete_laplace"}
+PAIR_EXACT = {"normal", "halfnormal"}
+EXACT = PAIR_EXACT | {"normal_mean", "normal_sd", "halfnormal_center",
+                      "halfnormal_spread", "laplace", "exponential", "rayleigh",
+                      "poisson", "geometric", "binomial", "negbinomial", "discrete_laplace"}
+PROFILE = {"gumbel", "frechet", "weibull", "logistic", "loglogistic"}
+UNBOUNDED_FITS = PAIR_EXACT | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
+STATUS_FAMILIES = {
+    "invalid": EXACT,
+    "unbounded": UNBOUNDED_FITS,
+    "overflow": UNBOUNDED_FITS,
+    "multiple": {"rayleigh", "binomial", "negbinomial"},
+    "unattained": {"discrete_laplace"},
+}
 
 
 @dataclass(frozen=True)
 class Request:
     family: str
     words: tuple[int, ...]
+    fixed: int | None = None
 
 
 @dataclass(frozen=True)
@@ -38,6 +57,12 @@ class Certificate:
     z: tuple[Box, ...] = ()
     a: Probe | None = None
     b: Probe | None = None
+    lower: Box | None = None
+    upper: Box | None = None
+    pair: int | None = None
+    c: Box | None = None
+    k: Box | None = None
+    faces: tuple[Box, ...] = ()
 
 
 class _Reader:
@@ -59,7 +84,7 @@ class _Reader:
     def integer(self, lo=0, hi=WORD_MAX):
         token = self.token()
         digits = token.removeprefix(b"-")
-        if len(digits) > 40 or not digits.isdigit():
+        if len(digits) > 80 or not digits.isdigit():
             raise ValueError("invalid integer")
         value = int(token)
         if not lo <= value <= hi or str(value).encode() != token:
@@ -70,14 +95,16 @@ class _Reader:
         if self.token() != b"U1":
             raise ValueError("unknown version")
         family = self.token().decode("ascii")
-        if family not in ("normal", "weibull"):
+        if family not in EXACT and family not in PROFILE:
             raise ValueError("unknown family")
         n = self.integer(1, MAX_N)
-        return Request(family, tuple(self.integer() for _ in range(n)))
+        words = tuple(self.integer() for _ in range(n))
+        fixed = self.integer() if family in FIXED else None
+        return Request(family, words, fixed)
 
-    def box(self):
-        lo = self.integer(-GRID_MAX, GRID_MAX)
-        return Box(lo, self.integer(lo, GRID_MAX))
+    def box(self, limit=GRID_MAX):
+        lo = self.integer(-limit, limit)
+        return Box(lo, self.integer(lo, limit))
 
     def probe(self, n):
         k = self.integer(1, GRID_MAX)
@@ -99,24 +126,42 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
     if request != expected:
         raise ValueError("request mismatch")
     status = reader.token().decode("ascii")
-    if status == "defer":
-        result = Certificate(request, status)
-    elif request.family == "normal" and status in ("invalid", "unbounded", "overflow"):
+    family = request.family
+    if status == "defer" or family in STATUS_FAMILIES.get(status, ()):
         result = Certificate(request, status)
     elif status != "ok":
         raise ValueError("unknown outcome")
-    elif request.family == "normal":
-        result = Certificate(request, status, reader.integer(), reader.integer(),
-                             reader.integer(0, 1))
+    elif family in EXACT:
+        first = reader.integer()
+        second = reader.integer() if family in PAIR_EXACT else None
+        result = Certificate(request, status, first, second, reader.integer(0, 1))
     else:
-        n = len(request.words)
-        last = 0x7fefffffffffffff
-        result = Certificate(request, status, reader.integer(1, last),
-                             reader.integer(1, last), reader.integer(1, 1),
-                             tuple(reader.box() for _ in range(n)),
-                             reader.probe(n), reader.probe(n))
+        result = _profile(reader, request)
     reader.finish()
     return result
+
+
+def _profile(reader, request):
+    family = request.family
+    n = len(request.words)
+    last = 0x7fefffffffffffff
+    if family in ("gumbel", "logistic"):
+        first = reader.integer()
+        if first % 2**63 > last:
+            raise ValueError("nonfinite location")
+    else:
+        first = reader.integer(1, last)
+    second = reader.integer(1, last)
+    flag = reader.integer(1, 1)
+    z = () if family in ("gumbel", "logistic") else tuple(reader.box() for _ in range(n))
+    if family in ("weibull", "frechet", "gumbel"):
+        return Certificate(request, "ok", first, second, flag, z, reader.probe(n), reader.probe(n))
+    lower = upper = None
+    if family == "loglogistic":
+        lower, upper = reader.box(), reader.box()
+    return Certificate(request, "ok", first, second, flag, z, lower=lower, upper=upper,
+                       pair=reader.integer(0, 1), c=reader.box(RECT_MAX), k=reader.box(RECT_MAX),
+                       faces=tuple(reader.box() for _ in range(4 * n)))
 
 
 def _number(value):
@@ -127,6 +172,8 @@ def _number(value):
 
 def encode_request(request: Request) -> bytes:
     fields = ["U1", request.family, str(len(request.words)), *map(_number, request.words)]
+    if request.fixed is not None:
+        fields.append(_number(request.fixed))
     data = (" ".join(fields) + "\n").encode("ascii")
     if decode_request(data) != request:
         raise ValueError("invalid request")
@@ -153,6 +200,16 @@ def encode_certificate(certificate: Certificate) -> bytes:
                 add_box(box)
             add_box(probe.cut_log)
             add_box(probe.cut_power)
+    for box in (certificate.lower, certificate.upper):
+        if box is not None:
+            add_box(box)
+    if certificate.pair is not None:
+        fields.append(_number(certificate.pair))
+    for box in (certificate.c, certificate.k):
+        if box is not None:
+            add_box(box)
+    for box in certificate.faces:
+        add_box(box)
     prefix = encode_request(certificate.request)[:-1]
     data = prefix + b" " + (" ".join(fields) + "\n").encode("ascii")
     if decode_certificate(data, certificate.request) != certificate:

@@ -10,8 +10,9 @@ held parameter leaves that count unchanged. All calls here belong to
 [existing accuracy contract](../design/accuracy-contract.md).
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-checks joint normal and Weibull results from C++ in a separate Lean process.
-It takes the original sample words and adds no new fitting configurations.
+checks 19 of the 29 C++ configurations in a separate Lean process.
+All 14 exact fits and all five joint profile fits use the original sample
+and any fixed parameter. The ten single-free profile fits still use separate replay.
 
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |
