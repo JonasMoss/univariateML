@@ -1,0 +1,75 @@
+# A verifier for binary64 MLE candidates
+
+[Issue 91](https://github.com/JonasMoss/univariateML/issues/91) ·
+[Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
+[Existing accuracy contract](../../design/accuracy-contract.md)
+
+The research verifier accepts a proposed result from any solver. A claim
+covers only the named free coefficients on the specified family, fitting
+domain and held mask. Treat input bits as exact. Keep integer parameters
+exact. The fitted likelihood, inference and downstream distribution
+functions are outside this contract. This adds no package status or default.
+
+## Decision order
+
+1. Classify the global maximizing set. Invalid data, unbounded likelihood,
+   an unattained supremum and a named limit have no finite MLE to round.
+   Retain the reason and evidence. A missing global argument leaves the
+   result inconclusive. A local score zero alone is insufficient.
+2. For multiple maxima retain the full set. Give each isolated solution
+   its own joint identifier and verify its coordinates together. Never
+   mix coordinates from different solutions. For a continuum, certify its
+   defining data and endpoint inclusion rather than rounding a representative.
+3. For each real free coordinate compare its exact value or a rigorous
+   closed enclosure with the proposed finite binary64 rounding cell.
+   **Certified** means containment. **Excluded** means disjointness.
+   **Inconclusive** means the enclosure overlaps but is not contained,
+   or a proof or work budget ran out. **Out of range** means the true
+   answer provably rounds to infinity. Record it separately. Reject NaN
+   and infinite proposals before checking a finite cell.
+4. Report joint certification only if the statistical claim and all free
+   coordinates are certified. Check the rounded parameter domain separately.
+   For example, on [0, 2⁻¹⁰⁷⁴] the real normal MLE has positive standard
+   deviation 2⁻¹⁰⁷⁵. Its correctly rounded scale is +0, unusable as a
+   positive model parameter. Preserve the evidence and flag the domain
+   failure. Do not move it to the smallest positive float.
+
+## Exact cuts
+
+Use the rational halfway points to each immediate neighbour, allowing
+unequal spacings across powers of two. An even trailing significand bit
+owns both ties. An odd bit owns neither. At the finite extremes use virtual
+neighbours ±2¹⁰²⁴. Magnitudes at or above 2¹⁰²⁴ − 2⁹⁷⁰ round to infinity.
+Exact zero maps to +0. The cells for −0 and +0 are respectively
+[−2⁻¹⁰⁷⁵, 0) and [0, 2⁻¹⁰⁷⁵]. These conventions assume gradual underflow
+and round-to-nearest, ties-to-even. A future finite-precision verifier
+must enclose all input transforms, evaluation error and inverse transforms.
+
+## Replay
+
+Run from the repository root with standard CPython binary64 floats.
+
+```sh
+python3 -m unittest discover -s dev/validation/rounding -v
+```
+
+[verifier.py](verifier.py) implements exact cuts, a closed-interval decision
+and the all-free [normal](../../../univariateML-cpp/include/cppunivariate/distributions/norm/README.md)
+control. For nonconstant finite input, compute the rational mean and sum
+of squared deviations divided by n. Compare the standard deviation against
+a nonnegative cut by squaring the cut. Every negative cut is strictly below
+the root. This needs no approximate square root.
+
+Each [fixture](normal.jsonl) retains big-endian binary64 words, the held
+mask, arithmetic and rounding assumptions, and outcome. Each active
+coordinate stores the proposed bits, rational value or radicand, signs
+of target minus lower and upper cuts, and decision. The replay recomputes
+all fields from the inputs and proposals. Future interval witnesses should
+also include precision, outward bounds, method version, work limit and
+the reason for any unresolved comparison.
+
+The tests replay six singleton samples and a constant, reject changed
+witnesses and check every finite adjacent proposal. They also compare
+1,000 seeded rational targets with CPython conversion and check signed
+zero, subnormal transitions, exponent changes, overflow and tie parity.
+These are regression checks. No implementation-level formal proof is claimed.
