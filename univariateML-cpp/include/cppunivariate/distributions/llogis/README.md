@@ -181,6 +181,9 @@ verifies both binary64 words at the same global maximum on acceptance.
 The checker tests shape and the logarithms of the public scale cuts on positive data.
 See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
 
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/LogLogisticHeld.lean)
 cover both single-free fits.
 The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)

@@ -1,6 +1,6 @@
 # Paired trial of joint fit certificates
 
-[Baseline campaign](campaign.md) · [Wire format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Joint audit](joint-audit.md) · [Baseline campaign](campaign.md) · [Wire format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 ## Final results
 
@@ -151,15 +151,15 @@ full third-seed replay.
 ## Reproduce
 
 Start at the repository root with the [current build](README.md#reproduce),
-including LEAN_PATH, the revised producer at /tmp/u-produce and
-python-flint 0.9.0 available. The following builds the two prior producers from the
+including LEAN_PATH and
+python-flint 0.9.0 available. The following builds the three historical producers from the
 archived sources without changing the working tree. Use fewer jobs if
 memory is limited.
 
 ```sh
 dir=dev/validation/rounding/certificates
 out=$(mktemp -d)
-for rev in 0506a2852 89d7b753a; do
+for rev in 0506a2852 89d7b753a d26caf31f; do
   mkdir "$out/$rev"
   git archive "$rev" dev/validation/rounding univariateML-cpp/include | tar -x -C "$out/$rev"
   g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -I"$out/$rev/univariateML-cpp/include" \
@@ -171,7 +171,7 @@ for stratum in ordinary stress; do
     "$out/89d7b753a/produce" "$out/$stratum.csv" --jobs 4 --arb --stratum "$stratum" || exit 1
   diff -u "$dir/$stratum.csv" "$out/$stratum.csv" || exit 1
 done
-nice -n 10 python3 "$dir/check_padding.py" "$out/89d7b753a/produce" /tmp/u-produce \
+nice -n 10 python3 "$dir/check_padding.py" "$out/89d7b753a/produce" "$out/d26caf31f/produce" \
   "$out/padding.csv" --jobs 4
 diff -u "$dir/padding.csv" "$out/padding.csv"
 ```

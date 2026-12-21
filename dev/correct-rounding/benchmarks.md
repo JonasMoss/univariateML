@@ -10,7 +10,8 @@ The linked reports include reproduction commands. Counts below come from those r
 
 | Native check | Observations | How to interpret the result |
 |---|---|---|
-| [Paired joint trial](../validation/rounding/certificates/improvements.md) | The final producer passed 960/960 ordinary and 381/640 stress requests across five joint fits | The last 320 ordinary fits were held out for the adaptive probe follow-up. Nearly constant inputs can still defeat the fixed grids. |
+| [Joint audit](../validation/rounding/certificates/joint-audit.md) | Native words matched Arb on all 960 ordinary and 640 stress fits. Lean accepted 960 ordinary and 560 stress pairs. | The 80 extreme samples still lack a portable certificate. |
+| [Paired joint trial](../validation/rounding/certificates/improvements.md) | The adaptive probe producer passed 960/960 ordinary and 381/640 stress requests across five joint fits | The last 320 ordinary fits were held out for the adaptive probe follow-up. Nearly constant inputs can still defeat the fixed grids. |
 | [U1 campaign](../validation/rounding/certificates/campaign.md) | 4,161 of 4,175 proposals accepted on 5,568 requests, with 1,393 deferrals | Arb matched every available word on ordinary and stress profiles, including 14 rejected witnesses. The controlled strata include repeated and deliberately invalid cases. |
 | [Rounding cells](../validation/rounding/native/certification64.md#reproduce) | 81,870 interval decisions compared with exact rationals | Tests cell logic, including asymmetric gaps and signed zero. Each fitter must also justify its input enclosure. |
 | [13 additional fits](../validation/rounding/native/exact64.md#final-three-configurations) | 299 cases matched Lean, C++ and exact Python controls | 254 certified, 28 invalid, seven overflows, five unbounded, four multiple and one unattained. Of the certified results, 24 rounded outside the domain. |

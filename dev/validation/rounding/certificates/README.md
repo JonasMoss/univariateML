@@ -1,6 +1,6 @@
 # Checking a C++ fit independently in Lean
 
-[Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Joint audit](joint-audit.md) · [Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 Keep the original sample words. Send a copy to [produce.cpp](produce.cpp)
 and give [Verify.lean](Verify.lean) the original request followed by the
@@ -44,6 +44,11 @@ separate original words in the order given in the [format](FORMAT.md).
   takes priority. If reversed pairs have a common sum, half that sum gives
   the center even at a rounding tie. Lean rechecks the pairing and rounding.
 
+For nearly coincident observations or large logarithms, the producer
+can request [additional precision or range](FORMAT.md) for a joint fit.
+The verifier allows a fixed set of settings and checks the same public
+rounding cuts in each case.
+
 For each profile the [typed checkers](../../../correct-rounding/proof-status.md)
 verify the free words against the same global maximizer with rational
 arithmetic. The fixed grids, exponential range and native fitter can limit
@@ -69,6 +74,7 @@ g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
 python3 "$dir/test_wire.py"
 python3 "$dir/check_bridge.py" /tmp/u-produce
 python3 "$dir/check_scalar_grids.py" /tmp/u-produce
+python3 "$dir/check_rectangle_modes.py" /tmp/u-produce
 python3 "$dir/check_extended.py" /tmp/u-produce
 python3 "$dir/check_held_bridge.py" /tmp/u-produce
 ```

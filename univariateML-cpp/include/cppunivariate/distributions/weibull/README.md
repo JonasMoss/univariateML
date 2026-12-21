@@ -174,6 +174,9 @@ The held variants check scale or shape at both public rounding cuts.
 A [paired trial](../../../../../dev/validation/rounding/certificates/improvements.md)
 checks centered exponentials for the joint fit on a second sample set.
 
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/WeibullHeld.lean)
 cover both single-free fits.
 The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)

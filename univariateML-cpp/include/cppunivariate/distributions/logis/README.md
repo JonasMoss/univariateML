@@ -127,6 +127,9 @@ verifies both binary64 words at the same global maximum on acceptance.
 A verified pairing gives the exact center even when it lies on a rounding midpoint.
 See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
 
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/LogisticHeld.lean)
 cover both single-free fits.
 The [held replay](../../../../../dev/validation/rounding/held.md#lean-held-replay)

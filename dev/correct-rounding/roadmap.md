@@ -25,7 +25,11 @@ threshold bound to the request. The [first campaign](../validation/rounding/cert
 separates producer deferrals from rejected witnesses by family and hold.
 The [paired trial](../validation/rounding/certificates/improvements.md)
 tests centered exponentials and adaptive rectangles on a second seed.
-The next precision issue is separation when observations nearly coincide.
+The [joint audit](../validation/rounding/certificates/joint-audit.md)
+separates native failures from missing witnesses and rejected records.
+The next range issue is replay on samples spanning hundreds of binades.
+A rescaled certificate must relate each transformed cut to its original
+binary64 rounding cell.
 
 ### A. Binary search
 
