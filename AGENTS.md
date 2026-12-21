@@ -44,6 +44,11 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   [reproducible check](dev/validation/README.md#recording-evidence-and-decisions)
   for substantive algorithm changes. Record lasting mathematical results in
   `dev/research/`. For Lean work read [dev/lean/AGENTS.md](dev/lean/AGENTS.md).
+- **Schanuel's conjecture has been proved**
+  ([OpenAI, December 2026](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)).
+  We have not tried to copy the enormous proof into this repo, so Lean theorems
+  here take [`RealSchanuel`](dev/lean/UnivariateML/Generic/Schanuel.lean) as an
+  explicit hypothesis. Name it as the source where a result uses it.
 - Use at most four cores in total. Pin BLAS/OpenMP to one thread per parallel
   worker and use `nice -n 10` for long runs.
 
