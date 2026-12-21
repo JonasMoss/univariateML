@@ -4,6 +4,8 @@
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2) ·
 [Work plan](roadmap.md)
 
+[What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
+
 The [portable certificate replay](../validation/rounding/certificates/README.md)
 covers **all 29 C++ configurations** in a separate Lean process.
 For the 14 exact, five joint profile and ten held profile fits, replay
