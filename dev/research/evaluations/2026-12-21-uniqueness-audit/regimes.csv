@@ -215,7 +215,7 @@ hnorm,all free,exact,,yes,871f1ee3898d
 hnorm,mu,exact,,yes,871f1ee3898d
 hnorm,mu+sigma,exact,,yes,fce0b0123463
 hnorm,sigma,exact,,yes,2135c42ff030
-ht,all free,proved here,2026-12-21-uniqueness-audit.md#half-student,no,7c5cee3234a3
+ht,all free,proved here,2026-12-21-uniqueness-audit.md#half-student,yes,7c5cee3234a3
 ht,mu,null,,yes,f0b1c6465446
 ht,mu+nu,exact,,yes,e5545aa11097
 ht,mu+nu+sigma,exact,,yes,fce0b0123463
@@ -331,8 +331,8 @@ nhyper,m,exact,,yes,0c03fa1ca738
 nhyper,m+r,exact,,yes,0f8e0a054134
 nhyper,r,exact,,yes,21a00541f12b
 nig,all free,null,,yes,403015bf7e19
-nig,beta+mu,null,,no,4191ae652083
-nig,mu,null,,no,05b3663cc518
+nig,beta+mu,null,,yes,4191ae652083
+nig,mu,null,,yes,05b3663cc518
 norm,all free,exact,,yes,871f1ee3898d
 norm,mean,exact,,yes,871f1ee3898d
 norm,sd,exact,,yes,5db52d29fd92
@@ -392,7 +392,7 @@ pareto4,scale+shape2,null,,yes,8a234d823cd3
 pareto4,shape1,exact,,yes,061ba804d429
 pareto4,shape1+shape2,exact,,yes,90089e3f83e9
 pareto4,shape2,exact,,yes,061ba804d429
-pgw,all free,proved here,2026-12-21-uniqueness-audit.md#power-generalized-weibull,no,c3359bf8b526
+pgw,all free,proved here,2026-12-21-uniqueness-audit.md#power-generalized-weibull,yes,c3359bf8b526
 pgw,exponent,exact,,yes,871f1ee3898d
 pgw,exponent+scale,exact,,yes,871f1ee3898d
 pgw,exponent+scale+shape,exact,,yes,fce0b0123463
@@ -447,12 +447,12 @@ sn,alpha+xi,exact,,yes,871f1ee3898d
 sn,omega,null,,yes,2c68ec84c76e
 sn,omega+xi,exact,,yes,1346ecc8dde4
 sn,xi,exact,,yes,ab63bd275fff
-snorm,all free,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,no,07004aada61d
-snorm,mean,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,no,4cca19188a24
-snorm,mean+sd,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,no,3626f9e943e8
+snorm,all free,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,yes,07004aada61d
+snorm,mean,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,yes,4cca19188a24
+snorm,mean+sd,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,yes,3626f9e943e8
 snorm,mean+sd+xi,exact,,yes,fce0b0123463
 snorm,mean+xi,exact,,yes,0837c45dcc57
-snorm,sd,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,no,afac054e7b33
+snorm,sd,proved here,2026-12-21-uniqueness-audit.md#two-piece-normal,yes,afac054e7b33
 snorm,sd+xi,exact,,yes,2c2f95345310
 snorm,xi,exact,,yes,871f1ee3898d
 sstd,all free,null,,yes,975d57a2fd78

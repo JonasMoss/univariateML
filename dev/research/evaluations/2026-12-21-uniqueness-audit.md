@@ -6,8 +6,9 @@ exact criterion, behaviour on a null set only a proof that it is null, and for c
 procedure is enough. Data are real numbers here. Nothing below concerns binary64.
 
 **Result.** Under that rule the mathematics is finished for all 523 regimes. The atlas claims alone settle 500. Six more
-follow from earlier written proofs, and seventeen from the proofs below, which are written and not in Lean. For 480 regimes
-[the part that the rule needs is in Lean](#what-lean-already-covers). A separate
+follow from earlier written proofs, and seventeen from the proofs below, which were not in Lean at the time. For 480 regimes
+[the part that the rule needs was already in Lean](#what-lean-already-covers), and the
+[list of later proofs](#proved-since-the-audit) is kept there. A separate
 automated review rederived those seventeen and found no false step. It asked for the chart with skew held and for some
 of the caveats at the end, which are now included. The reading of the rule used here is stated
 [at the end](#what-this-audit-takes-as-enough).
@@ -234,6 +235,23 @@ The comparison theorems are [AE3WeightedChart](../../lean/UnivariateML/Generic/A
 are only continuous, and [AE5Weighted](../../lean/UnivariateML/Generic/AE5Weighted.lean).
 [MC2Triangular](../../lean/UnivariateML/Family/MC2Triangular.lean) already proves that knot ties are null for the all-free
 triangular fit, which is the closest model for the second job.
+
+### Proved since the audit
+
+The table and jobs above describe the audit as it was made. [lean.csv](2026-12-21-uniqueness-audit/lean.csv) is kept
+current: 488 regimes now have the part that the rule needs in Lean, and 35 are left. The new theorems below were compiled, and
+each uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. The number is the distinct levels at which
+almost every attained fit is unique. For `nig`, observations equal to the held location do not count towards it.
+
+| Regimes | Levels | Module |
+|---|---:|---|
+| `snorm` all free and held `mean`, `mean+sd`, `sd` | 3 | [AE17TwoPieceNormal](../../lean/UnivariateML/Family/AE17TwoPieceNormal.lean) |
+| `ht` all free | 3 | [AE17HalfT](../../lean/UnivariateML/Family/AE17HalfT.lean) |
+| `pgw` all free | 7 | [AE17PGW](../../lean/UnivariateML/Family/AE17PGW.lean) |
+| `nig` held `mu` | 7 | [AE17NIG](../../lean/UnivariateML/Family/AE17NIG.lean) |
+| `nig` held `beta+mu` | 5 | [AE17NIG](../../lean/UnivariateML/Family/AE17NIG.lean) |
+
+Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
 
 ## Checks
 

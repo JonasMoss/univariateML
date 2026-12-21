@@ -39,7 +39,7 @@ gengamma,all free,yes,AE14GenGamma.all_free_ordinary_and_strata,
 gengamma,mu,yes,AE8GenGamma.held_mu,
 gev,all free,yes,AE10GEV.all_free,
 gpd,mu,yes,J3GPD.held_threshold,
-ht,all free,no,Student2Half.all_free_maximizing_candidates,null ties between the listed candidates
+ht,all free,yes,AE17HalfT.all_free_ae_unique,
 huber,all free,yes,AE13Huber.all_free,
 huber,mu,yes,AE13Huber.held_mu,
 huber,mu+sigma,yes,AE13Huber.held_mu_sigma,
@@ -50,13 +50,13 @@ invparalogis,scale,yes,J3Paralogistic.inverse_held_scale,
 invpareto,all free,yes,AE2Lomax.invpareto_ae_unique,
 lomax,all free,yes,AE2Lomax.lomax_ae_unique,
 lst,df+sigma,yes,AE7Student.lst_df_sigma,
-nig,beta+mu,no,,almost-everywhere uniqueness
-nig,mu,no,,almost-everywhere uniqueness
+nig,beta+mu,yes,AE17NIG.beta_mu_ae_existsUnique,
+nig,mu,yes,AE17NIG.mu_ae_existsUnique,
 paralogis,all free,yes,J4Paralogistic.paralogis,
 paralogis,scale,yes,J3Paralogistic.held_scale,
 pareto2,min,yes,AE2Lomax.pareto2_held_min_ae_unique,
 pareto4,min+shape2,yes,AE9Burr.pareto4_held_power,
-pgw,all free,no,PGWJointProfile.all_free_criterion_and_uniqueness,null ties between the listed candidates
+pgw,all free,yes,AE17PGW.all_free_density_ae_unique,
 sged,all free,part,AE13SGED.all_free_superunit,ties between two shape-one winners
 sged,mean,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
 sged,mean+nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
@@ -74,10 +74,10 @@ sged,sd+xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one 
 sged,xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
 slash,all free,yes,AE11Slash.all_free,
 slash,sigma,yes,AE11Slash.held_scale,
-snorm,all free,no,TwoPiece2Normal.allFree_maximizers,null ties between the listed candidates
-snorm,mean,no,TP3NormalMean.criterion_maximizers,null ties between the listed candidates
-snorm,mean+sd,no,TP3NormalMoments.maximizers,null ties between the listed candidates
-snorm,sd,no,TP3NormalSd.criterion_maximizers,null ties between the listed candidates
+snorm,all free,yes,AE17TwoPieceNormal.allFree_ae_unique,
+snorm,mean,yes,AE17TwoPieceNormal.heldMean_ae_unique,
+snorm,mean+sd,yes,AE17TwoPieceNormal.heldMeanSd_ae_unique,
+snorm,sd,yes,AE17TwoPieceNormal.heldSd_ae_unique,
 sstd,all free,yes,AE12SSTD.allFree,
 sstd,mean,yes,AE12SSTD.heldMean,
 sstd,mean+nu,yes,AE12SSTD.heldMeanShape,

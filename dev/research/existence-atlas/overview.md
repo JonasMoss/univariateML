@@ -533,8 +533,8 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | lst | sigma | lean (iff) | lean (exact) | lean (one-sided) |
 | nhyper | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | nig | all free | lean (iff) | lean (exact) | lean (one-sided) |
-| nig | beta+mu | lean (iff) | lean (exact) | written (one-sided) |
-| nig | mu | lean (iff) | lean (exact) | written (one-sided) |
+| nig | beta+mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| nig | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | pareto4 | min | lean (iff) | lean (exact) | lean (one-sided) |
 | pareto4 | scale+shape2 | lean (iff) | lean (exact) | lean (one-sided) |
 | pgw | scale | lean (iff) | lean (exact) | lean (one-sided) |
