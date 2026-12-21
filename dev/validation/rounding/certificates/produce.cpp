@@ -219,7 +219,8 @@ std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, do
 }
 
 std::string profile_reply(cppunivariate::span xs, certified64::Family family,
-                          double threshold, std::string_view& reason) {
+                          double threshold, std::string_view& reason,
+                          std::string& joint_words) {
   using certified64::Family;
   const auto result = certified64::fit(xs, family, threshold);
   reason = native_reason(result.status);
@@ -232,6 +233,9 @@ std::string profile_reply(cppunivariate::span xs, certified64::Family family,
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(first) << ' '
       << certified64::exact::bits(second) << " 1";
+  // Keep diagnostic words off the wire even when no witness can be built.
+  joint_words = " " + std::to_string(certified64::exact::bits(first)) +
+                " " + std::to_string(certified64::exact::bits(second));
   reason = "witness";
   bool ready = false;
   switch (family) {
@@ -262,7 +266,7 @@ bool number(std::string_view& rest, Word& value) {
   return parsed.ec == std::errc{} && parsed.ptr == end;
 }
 
-std::string reply(const std::string& line, std::string_view& reason) {
+std::string reply(const std::string& line, std::string_view& reason, std::string& joint_words) {
   using certified64::Family;
   std::string_view rest(line);
   if (rest.substr(0, 3) != "U1 ") return "error";
@@ -318,23 +322,25 @@ std::string reply(const std::string& line, std::string_view& reason) {
   }
   std::vector<double> xs;
   for (const auto word : words) xs.push_back(word_double(word));
-  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed), reason);
+  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed), reason, joint_words);
 }
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  const bool diagnostics = argc == 2 && std::string_view(argv[1]) == "--diagnostics";
+  const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit-joint";
+  const bool diagnostics = audit || (argc == 2 && std::string_view(argv[1]) == "--diagnostics");
   if (argc != 1 && !diagnostics) return 2;
   constexpr std::size_t max_line = 65536;
   std::string line;
   auto emit = [&](bool complete) {
     std::string_view reason = "other";
-    const auto record = complete && line.size() <= max_line ? reply(line, reason) : "error";
+    std::string joint_words;
+    const auto record = complete && line.size() <= max_line ? reply(line, reason, joint_words) : "error";
     std::cout << record << '\n';
     if (diagnostics) {
       if (record == "error") reason = "error";
       else if (record != line + " defer") reason = "proposal";
-      std::cerr << reason << '\n';
+      std::cerr << reason << (audit ? joint_words : "") << '\n';
     }
   };
   char c;
