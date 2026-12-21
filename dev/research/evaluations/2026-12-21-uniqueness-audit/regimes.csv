@@ -412,20 +412,20 @@ power,alpha+beta,exact,,yes,fce0b0123463
 power,beta,exact,,yes,48b86e8efa59
 rayleigh,all free,exact,,yes,c230328f90cf
 rayleigh,sigma,exact,,yes,fce0b0123463
-sged,all free,null,,part,a491940bf84c
-sged,mean,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,part,ceef0b52d232
-sged,mean+nu,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,part,beabf359ad18
-sged,mean+nu+sd,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,part,9c46e60d0bcd
+sged,all free,null,,yes,a491940bf84c
+sged,mean,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,yes,ceef0b52d232
+sged,mean+nu,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,yes,beabf359ad18
+sged,mean+nu+sd,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,yes,9c46e60d0bcd
 sged,mean+nu+sd+xi,exact,,yes,fce0b0123463
 sged,mean+nu+xi,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,yes,90a41bc013f4
-sged,mean+sd,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,part,3b9df5ab2fcb
+sged,mean+sd,proved here,2026-12-21-uniqueness-audit.md#skewed-ged-with-the-mean-held,yes,3b9df5ab2fcb
 sged,mean+sd+xi,null,,yes,559743073f28
 sged,mean+xi,null,,yes,79fb57bc3191
-sged,nu,exact,,part,cd73dad3fe08
-sged,nu+sd,exact,,part,e7fe1eca2caf
+sged,nu,exact,,yes,cd73dad3fe08
+sged,nu+sd,exact,,yes,e7fe1eca2caf
 sged,nu+sd+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nusdxi,yes,f25ad999c3fb
 sged,nu+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nuxi,yes,eb0f72b9d01b
-sged,sd,null,,part,546837052ccb
+sged,sd,null,,yes,546837052ccb
 sged,sd+xi,null,,yes,57d70c05c9d7
 sged,xi,null,,yes,2ebf71cbbe91
 sgomp,all free,null,,yes,855c63051e37

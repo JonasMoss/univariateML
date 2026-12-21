@@ -665,6 +665,8 @@ public import UnivariateML.Family.AE17GEDKnots
 public import UnivariateML.Family.AE17HalfT
 public import UnivariateML.Family.AE17NIG
 public import UnivariateML.Family.AE17PGW
+public import UnivariateML.Family.AE17SGED
+public import UnivariateML.Family.AE17SGEDLaplace
 public import UnivariateML.Family.AE17SGEDMixed
 public import UnivariateML.Family.AE17SGEDSubunit
 public import UnivariateML.Family.AE17Triangular

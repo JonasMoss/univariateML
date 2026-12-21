@@ -57,19 +57,19 @@ paralogis,scale,yes,J3Paralogistic.held_scale,
 pareto2,min,yes,AE2Lomax.pareto2_held_min_ae_unique,
 pareto4,min+shape2,yes,AE9Burr.pareto4_held_power,
 pgw,all free,yes,AE17PGW.all_free_density_ae_unique,
-sged,all free,part,AE13SGED.all_free_superunit,ties between two shape-one winners
-sged,mean,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
-sged,mean+nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
-sged,mean+nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,all free,yes,AE17SGED.skew_free_ae_unique,
+sged,mean,yes,AE17SGED.skew_free_ae_unique,
+sged,mean+nu,yes,AE17SGED.held_shape_skew_free_ae_unique,
+sged,mean+nu+sd,yes,AE17SGED.held_shape_skew_free_ae_unique,
 sged,mean+nu+xi,yes,AE17SGEDSubunit.heldMeanSkew_subunit_ae_unique,
-sged,mean+sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
+sged,mean+sd,yes,AE17SGED.skew_free_ae_unique,
 sged,mean+sd+xi,yes,AE17SGEDMixed.held_mean_skew_ae_unique,
 sged,mean+xi,yes,AE17SGEDMixed.held_mean_skew_ae_unique,
-sged,nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
-sged,nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,nu,yes,AE17SGED.held_shape_skew_free_ae_unique,
+sged,nu+sd,yes,AE17SGED.held_shape_skew_free_ae_unique,
 sged,nu+sd+xi,yes,AE17GEDKnots.sged_heldWidth_ae_unique,
 sged,nu+xi,yes,AE17GEDKnots.sged_heldShapeSkew_ae_unique,
-sged,sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
+sged,sd,yes,AE17SGED.skew_free_ae_unique,
 sged,sd+xi,yes,AE17SGEDMixed.held_skew_ae_class,
 sged,xi,yes,AE17SGEDMixed.held_skew_ae_class,
 slash,all free,yes,AE11Slash.all_free,
