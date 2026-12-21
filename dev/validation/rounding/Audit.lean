@@ -1,3 +1,4 @@
+import UnivariateML.Family.NormalFit
 import UnivariateML.Family.NormalCapacity
 import UnivariateML.Generic.FixedProduct
 import UnivariateML.Generic.FixedMagnitude
@@ -60,3 +61,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Normal.Capacity.cut_bound
 #print axioms UnivariateML.Normal.Capacity.variance_order
 #print axioms UnivariateML.Normal.Capacity.normal_bounds
+
+#print axioms UnivariateML.Normal.scaled_sd
+#print axioms UnivariateML.Normal.WordFit.range_bounds
+#print axioms UnivariateML.Normal.WordFit.positive_iff
+#print axioms UnivariateML.Normal.WordFit.encode_exact
+#print axioms UnivariateML.Normal.WordFit.sparseMultiply_eq
+#print axioms UnivariateML.Normal.WordFit.wordCmp_exact
+#print axioms UnivariateML.Normal.WordFit.comparisons
+#print axioms UnivariateML.Normal.WordFit.signs
+#print axioms UnivariateML.Normal.WordFit.solve_correct
+#print axioms UnivariateML.Normal.WordFit.exact_comparators
+#print axioms UnivariateML.Normal.WordFit.fit_correct

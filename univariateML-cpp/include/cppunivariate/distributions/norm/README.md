@@ -275,5 +275,7 @@ details which C++ operations still need verification.
 [NormalCapacity](../../../../../dev/lean/UnivariateML/Family/NormalCapacity.lean)
 bounds both joint comparisons in 72 words and proves the variance
 subtraction is nonnegative. The [search theorem](../../../../../dev/lean/UnivariateML/Generic/Binary64Search.lean)
-assumes an exact comparison at each cut. Connecting these results for
-the full normal fit is tracked in [#101](https://github.com/JonasMoss/univariateML/issues/101).
+assumes an exact comparison at each cut. [WordFit.fit_correct](../../../../../dev/lean/UnivariateML/Family/NormalFit.lean)
+supplies the comparisons and proves the joint outcome from the input
+words. [Replay against the native fitter](../../../../../dev/validation/rounding/native/exact64.md#joint-normal-replay)
+checks selected inputs. The compiled code remains outside the theorem.

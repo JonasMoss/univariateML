@@ -3,18 +3,13 @@
 [Handbook](README.md) · [GitHub umbrella #90](https://github.com/JonasMoss/univariateML/issues/90) ·
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2)
 
-## Next milestone for the joint normal fit
+## Joint normal milestone
 
-**Done so far.** The [word model](../lean/UnivariateML/Generic/Binary64.lean)
-constructs rounding cells. The [normal theorem](../lean/UnivariateML/Family/NormalRounding.lean)
-accepts finite candidates that pass both integer interval tests. It does
-not run a search. A complete model should take the sample alone and
-return the correct outcome with no candidate or interval hypotheses.
-
-**Current status.** The [audit](../validation/rounding/Audit.lean)
-covers the separate proofs for A and B. C is the next dependency to
-resolve. The [C++ reference](../validation/rounding/native/exact64.hpp)
-and the Lean algorithm still need an explicit correspondence argument.
+[WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now
+composes A–C. Its only argument is the sample. See the [audit](../validation/rounding/Audit.lean)
+and [cross-language replay](../validation/rounding/native/exact64.md#joint-normal-replay).
+Proving correspondence to compiled C++ remains separate. The next family
+work can reuse the comparison and range arguments for held normal fits.
 
 ### A. Binary search
 
@@ -47,7 +42,7 @@ State each operation's capacity and ordering preconditions independently.
 
 ### C. Compose the normal fit
 
-[Next step #101](https://github.com/JonasMoss/univariateML/issues/101)
+[Composition #101](https://github.com/JonasMoss/univariateML/issues/101)
 
 Use A and B to derive correct signs from integer operations for both mean
 and sd. Keep the unrounded sum in the variance. Classify invalid samples

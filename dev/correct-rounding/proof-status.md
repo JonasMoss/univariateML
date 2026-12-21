@@ -2,9 +2,8 @@
 
 [Handbook](README.md) · [Configurations](coverage.md) · [Midpoint evidence](../research/transcendence/rounding.md) · [Lean tracker #93](https://github.com/JonasMoss/univariateML/issues/93)
 
-**Joint normal is the first fit with a Lean theorem from finite input and
-candidate words to nearest-even rounding of every free coefficient.**
-The theorem requires successful integer tests. For joint Weibull, Lean
+**Joint normal has a verified executable Lean fit.** The sample determines
+the outcome, both rounded coefficients and the domain flag. For joint Weibull, Lean
 places shape in a supplied real cell given score signs. Neither theorem
 verifies the execution of the C++ fitter.
 
@@ -20,8 +19,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 51 declarations.
-The [reproduction commands](../validation/rounding/README.md) build nine
+[Audit.lean](../validation/rounding/Audit.lean) lists 62 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 14
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -34,14 +33,19 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Generic.ExactAccumulator](../lean/UnivariateML/Generic/ExactAccumulator.lean) | `prefer_upper`, `linear_cell`, `square_cell` | Nearest-even decision between consecutive grid points. Clear positive denominators and square nonnegative cuts for nonnegative targets. |
 | [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `unpack`, `parity`, `successor`, `midpoint`, `overflow`, `coord_bound` | Fields, spacing, cuts and input bounds for natural-number words. The infinity sentinel represents the virtual successor of the largest finite magnitude. |
 | [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `cell_nearest`, `signed_cell` | Cell membership implies nearest-even selection among competing magnitudes, with the sign of the exact target and positive zero for exact zero. |
-| [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The second theorem constructs cells from words. |
+| [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `scaled_sd`, `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The last theorem constructs cells from words. |
 | [Weibull](../lean/UnivariateML/Family/WeibullRounding.lean) | `shape_certificate` | Positive nonconstant data, two positive probes in one supplied cell, nonnegative score at the first and nonpositive at the second. |
 | [Generic.Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) | `probe_bounds`, `loop_spec`, `run_spec`, `bracket_cell`, `sentinel_iff`, `overflow_iff`, `result_rounds` | At most 63 probes. An exact comparator decides overflow and the correct sign gives nearest-even finite output. |
 | [Generic.FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) | `carry_eq`, `addAt_length`, `addAt_valid`, `addAt_zero`, `addAt_no_overflow`, `addAt_exact`, `split_word`, `deposit_exact`, `compare_exact`, `subWord_exact`, `difference_exact` | Carry, word offsets, shifted deposits, comparison and subtraction under size and ordering bounds. |
 | [Generic.FixedProduct](../lean/UnivariateML/Generic/FixedProduct.lean) | `cross_exact`, `half_product`, `product_exact`, `partial_bounds`, `terms_exact`, `multiply_exact` | Four half-word products, cross terms and a fixed-width schoolbook product when the result fits. |
 | [Family.NormalCapacity](../lean/UnivariateML/Family/NormalCapacity.lean) | `unpack_bounds`, `cut_bound`, `variance_order`, `normal_bounds` | Cut and input sizes, variance subtraction order and 72-word bounds for both normal comparisons. |
+| [NormalRange](../lean/UnivariateML/Family/NormalRange.lean) | `range_bounds`, `positive_iff` | Neither real coefficient reaches the overflow cut. A nonnegative target rounds to a positive value exactly when the output word is nonzero. |
+| [NormalSigns](../lean/UnivariateML/Family/NormalSigns.lean) | `signs` | Derive cut signs, mean sign and the zero-variance criterion from the sample. |
+| [NormalCompare](../lean/UnivariateML/Family/NormalCompare.lean) | `encode_exact`, `sparseMultiply_eq`, `wordCmp_exact`, `comparisons` | Encode 72-word operands and prove sparse products and comparisons exact. |
+| [NormalOutcome](../lean/UnivariateML/Family/NormalOutcome.lean) | `solve_correct` | Return both coefficients of one unique global maximizer given valid nonconstant data and exact signs. |
+| [NormalFit](../lean/UnivariateML/Family/NormalFit.lean) | `exact_comparators`, `fit_correct` | Supply all comparison hypotheses and prove the full outcome contract for every sample. |
 
-### What the normal caller must show
+### How the normal fit supplies its comparisons
 
 Take a nonconstant finite binary64 sample with $0<n<2^{64}$. Write
 $x_i=2^{-1074}z_i$, $S=\sum z_i$ and $Q=\sum z_i^2$. For finite
@@ -56,8 +60,10 @@ $K2^{-1075}$ for each coefficient, respecting endpoint ownership.
 This uses the exact mean in the variance. A positive true sd can still
 round to zero. Check the rounded domain separately. The [native design](../validation/rounding/native/exact64.md)
 specifies the operands. The capacity theorem bounds them, and the search
-theorem assumes exact signs. [Composition](roadmap.md) must still establish
-those signs from the modeled operations and handle all statistical outcomes.
+theorem assumes exact signs. The [composition](../lean/UnivariateML/Family/NormalFit.lean)
+proves those hypotheses. Its [contract](../lean/UnivariateML/Family/NormalOutcome.lean)
+rules out overflow, requires invalidity for a rejected sample, and requires
+both constant data and unbounded likelihood for an unbounded result.
 Correspondence to compiled C++ is a separate obligation.
 
 ## Family evidence beyond the word theorem

@@ -132,12 +132,53 @@ shifted terms with indexed addition. The full product must fit.
 bounds the joint normal operands for every finite probe and proves
 $S^2 \le nQ$, so the variance subtraction is nonnegative.
 
-[Composition](https://github.com/JonasMoss/univariateML/issues/101)
-still needs to derive exact comparator signs from these operations and
-establish all normal outcomes. The proofs concern mathematical models.
-They leave C++ representation, indexing and execution unchecked.
-Other families retain their written capacity arguments.
-See the [audit instructions](../README.md).
+[WordFit.fit_correct](../../../lean/UnivariateML/Family/NormalFit.lean)
+composes the proofs for [#101](https://github.com/JonasMoss/univariateML/issues/101).
+The input is a function from a finite index set to natural-number words.
+The [outcome contract](../../../lean/UnivariateML/Family/NormalOutcome.lean)
+classifies empty samples, sizes of at least 2⁶⁴ and nonfinite or oversized
+words as invalid. A valid constant sample gives unbounded likelihood.
+All other valid samples produce both nearest-even words of the same unique
+global maximum and a flag equivalent to positivity of the decoded sd.
+
+[NormalSigns](../../../lean/UnivariateML/Family/NormalSigns.lean) derives
+the comparison signs and identifies constant data by zero variance.
+[NormalCompare](../../../lean/UnivariateML/Family/NormalCompare.lean)
+implements the tests with 72-word arithmetic and proves that skipping
+zero products preserves every digit. [NormalRange](../../../lean/UnivariateML/Family/NormalRange.lean)
+rules out overflow. The mean and sd are each bounded in magnitude by the
+root mean square of the observations, strictly below the overflow cut.
+
+The model uses mathematical integers to decode words, form grid terms,
+combine sign sums and test for zero variance. It uses the bounded carry
+model for accumulation and re-encodes the operands before each comparison.
+It multiplies by two or four where C++ shifts. The proof leaves C++ object
+representation, indexing, machine execution and available resources
+unchecked. See the [audit instructions](../README.md).
+
+## Joint normal replay
+
+From the repository root after the [Lean build](../README.md), with the
+pinned toolchain on PATH and the default cloud dependency setup, run
+
+```sh
+g++ -std=c++17 -O3 -DNDEBUG -fno-fast-math -ffp-contract=off \
+  -IunivariateML-cpp/include dev/validation/rounding/native/check_exact64.cpp -o /tmp/nfit-exact
+export LEAN_NUM_THREADS=1
+export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
+python3 dev/validation/rounding/check_normal_fit.py /tmp/nfit-exact --extra 64
+```
+
+The [driver](../check_normal_fit.py) compares the [Lean program](../NormalReplay.lean),
+native C++ and exact Python rational controls. It checks the status,
+both words and the domain flag. Cases include a negative mean rounding
+to negative zero, midpoint ties of both parities, adjacent values near
+the finite maximum and signed zeros. The optional extra samples draw
+finite words with seed 101. The default 22 cases and 64 extra cases
+agreed on all fields. Of 79 certified pairs, three had sd rounding to
+zero. Three samples gave unbounded likelihood and four were invalid.
+These results check implementation agreement on the replay inputs.
+Allow several minutes for the extended run under the Lean interpreter.
 
 ## Reproduction
 

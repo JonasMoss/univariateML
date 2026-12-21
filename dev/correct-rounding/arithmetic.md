@@ -100,8 +100,8 @@ overflow, and with the right sign it proves nearest-even finite results.
 [FixedProduct](../lean/UnivariateML/Generic/FixedProduct.lean) prove the
 modeled integer operations under their capacity conditions.
 [NormalCapacity](../lean/UnivariateML/Family/NormalCapacity.lean) bounds the
-joint normal operands. The next step is to derive the exact comparator
-and sign hypotheses from the computed sample moments. The
-profile kernels still rely on written bounds and tests. A proof of cell
+joint normal operands. [NormalFit](../lean/UnivariateML/Family/NormalFit.lean)
+derives the exact comparison and sign hypotheses from the moments.
+The profile kernels still rely on written bounds and tests. A proof of cell
 membership for a given input and a proof that refinement will succeed
 on every input are separate results.

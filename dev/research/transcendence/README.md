@@ -39,6 +39,13 @@ The [word arithmetic proofs](../../correct-rounding/proof-status.md)
 assume valid digits and the stated size and order conditions. None of
 these results uses SC.
 
+[Normal.WordFit.fit_correct](../../lean/UnivariateML/Family/NormalFit.lean)
+is unconditional for the executable model. It supplies the comparison
+hypotheses from the input words, including exact midpoint equalities.
+Its [outcome contract](../../lean/UnivariateML/Family/NormalOutcome.lean)
+classifies invalid, constant and nonconstant samples. No separation
+assumption, proposed coefficients or externally supplied signs are needed.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

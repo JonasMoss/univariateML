@@ -24,7 +24,7 @@ open UnivariateML.Generic.ExactAccumulator UnivariateML.Generic.Rounding
 
 variable {n : ℕ}
 
-private theorem scaled_sd (hn : 0 < n) (x : Fin n → ℝ) :
+theorem scaled_sd (hn : 0 < n) (x : Fin n → ℝ) :
     sd x (mean x) ^ 2 * (n : ℝ) ^ 2 = n * (∑ i, x i ^ 2) - (∑ i, x i) ^ 2 := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hr : 0 ≤ residual x (mean x) := Finset.sum_nonneg fun i _ ↦ sq_nonneg _

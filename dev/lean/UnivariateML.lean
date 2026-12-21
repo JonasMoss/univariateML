@@ -17,6 +17,11 @@ public import UnivariateML.Generic.FixedMagnitude
 public import UnivariateML.Generic.FixedProduct
 public import UnivariateML.Family.NormalCapacity
 public import UnivariateML.Family.NormalRounding
+public import UnivariateML.Family.NormalRange
+public import UnivariateML.Family.NormalCompare
+public import UnivariateML.Family.NormalSigns
+public import UnivariateML.Family.NormalOutcome
+public import UnivariateML.Family.NormalFit
 public import UnivariateML.Family.WeibullRounding
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace

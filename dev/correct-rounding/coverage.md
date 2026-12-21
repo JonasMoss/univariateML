@@ -72,7 +72,7 @@ these entries and the [replay results](benchmarks.md) for observed outcomes.
 
 | Native scope | How equality at a cut is handled | Lean rounding coverage |
 | --- | --- | --- |
-| Joint normal | Integer comparisons settle equality | Both words given successful integer tests |
+| Joint normal | Integer comparisons settle equality | Both words and outcome from the sample alone |
 | Other 13 exact configurations | Exact comparisons or selection of an observed value | Shared arithmetic lemmas. Family-specific word certificates remain open. |
 | Joint Weibull | Enclosures can defer. The general scale midpoint exclusion uses real Schanuel. | Shape given score signs in a supplied cell |
 | Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | Generic enclosure results |
@@ -91,9 +91,9 @@ distinguish ties, unattained limits and overflow. For example, a zero in
 an otherwise positive Rayleigh sample gives `Multiple`.
 
 Coverage records implemented calls. The [joint normal Lean certificate](../validation/rounding/native/exact64.md#lean-coverage)
-proves a conditional result about integer tests on candidate words.
-The C++ execution, a guarantee of certification for every input and the
-rounding of log likelihoods or inference outputs are outside that result.
+covers the executable model, including the outcome and domain flag.
+The theorem leaves compiled C++ execution, log likelihood rounding and
+inference outside its scope.
 [Additional Python verifiers](../validation/rounding/README.md#profile-verification)
 include inverse Gaussian, gamma, beta, Kumaraswamy and Lomax. They do not
 add configurations to this native inventory.

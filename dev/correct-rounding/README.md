@@ -4,14 +4,13 @@
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2) ·
 [Work plan](roadmap.md)
 
-**The next goal is a complete normal fit in Lean.** Given the observation
-words, prove what the algorithm returns, including exceptional outcomes.
-Today, [`Normal.joint_binary64`](../lean/UnivariateML/Family/NormalRounding.lean)
-proves that a proposed pair passing the integer checks rounds the unique
-global maximum correctly. We still need to prove that the search produces
-that pair for the actual normal comparators. The [search and arithmetic
-proofs](proof-status.md) now establish separate results for an exact
-comparator, bounded word operations and the normal operands.
+**The joint normal fit now runs from sample words alone in Lean.**
+[WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) proves
+the outcome for every input. The algorithm rejects invalid data, detects
+an unbounded likelihood on constant samples and otherwise computes both
+nearest-even words of the unique global MLE. It also reports whether the
+rounded sd is positive. The [replay](../validation/rounding/native/exact64.md#joint-normal-replay)
+compares this executable model with C++ and exact rational controls.
 
 The C++17 research API covers **29 fitting configurations across 15 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten
