@@ -3,6 +3,13 @@
 [Handbook](README.md) · [GitHub umbrella #90](https://github.com/JonasMoss/univariateML/issues/90) ·
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2)
 
+## Beyond exponential families
+
+The [six-route study](../research/evaluations/2026-12-21-rounding-frontier/README.md)
+starts with rational Student scale scores and exact joint Birnbaum–Saunders
+cuts. It includes Cauchy and Huber experiments, endpoint models, transformed
+logistic scores and boundary profiles. These are proposed extensions.
+
 ## Joint normal milestone
 
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now
