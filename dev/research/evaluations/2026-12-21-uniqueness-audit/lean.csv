@@ -1,6 +1,6 @@
 family,held,rule_in_lean,theorem,missing
 bbinom,all free,yes,AE17BBinomFree.finite_winning_sizes,
-bbinom,alpha,part,D7BBinom.held_alpha_elementary_maximizers,finite size comparison for nonconstant data with a count above one
+bbinom,alpha,yes,AE17BBinomAlpha.held_alpha_classification,
 bbinom,size,part,D8BBinomSize.size_two_maximizers,uniqueness of the shape pair at sizes above two
 betapr,all free,yes,AE9BetaPrime.all_free,
 bhatt,mu+sigma,yes,AE9Bhatt.held_mu_sigma,
