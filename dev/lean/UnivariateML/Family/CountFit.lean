@@ -73,17 +73,17 @@ def Correct (f : Family) (x : Fin n → ℤ) (r : Result) : Prop :=
       else Unique ll (Icc 0 1) (a / m.toNat) true r
   else r = .invalid
 
-private theorem unique_of_mem {ll : ℝ → ℝ} {s : Set ℝ} {v : ℝ} (hv : v ∈ s)
+theorem unique_of_mem {ll : ℝ → ℝ} {s : Set ℝ} {v : ℝ} (hv : v ∈ s)
     (h : ∀ p ∈ s, IsMaxOn ll s p ↔ p = v) :
     ∀ p, p ∈ s ∧ IsMaxOn ll s p ↔ p = v := by
   intro p
   exact ⟨fun hp ↦ (h p hp.1).mp hp.2, by rintro rfl; exact ⟨hv, (h _ hv).mpr rfl⟩⟩
 
-private theorem below_overflow : (2 : ℝ) ^ 63 < (cut (stop - 1) : ℝ) * unit := by
+theorem below_overflow : (2 : ℝ) ^ 63 < (cut (stop - 1) : ℝ) * unit := by
   rw [unit, ← div_eq_mul_inv, lt_div_iff₀ (by positivity), ← pow_add]
   exact_mod_cast (show 2 ^ (63+1075) < cut (stop - 1) by decide)
 
-private theorem round_ratio {a d : ℕ} {v : ℝ} (ok : Bool)
+theorem round_ratio {a d : ℕ} {v : ℝ} (ok : Bool)
     (hd : 0 < d) (hv : 0 ≤ v) (he : v * d = a)
     (hb : v ≤ 2 ^ 63) :
     Rounded v ok (ratio (a * 2 ^ 1075) d ok) ∧ ratio (a * 2 ^ 1075) d ok ≠ .overflow := by
@@ -142,17 +142,27 @@ theorem fit_correct (f : Family) (x : Fin n → ℤ) : Correct f x (fit f x) := 
   · rw [ite_eq_right h, ite_eq_right h]
 
 
-private theorem rounded_nonneg {w : ℕ} {v : ℝ} (hv : 0 ≤ v) (hr : rounds v w) :
+theorem rounded_nonneg {w : ℕ} {v : ℝ} (hv : 0 ≤ v) (hr : rounds v w) :
     0 ≤ decode w := by
   rw [decode, coord, ite_eq_left (hr.2.1.mpr hv), Int.cast_natCast]
   have := unit_pos
   positivity
 
-private theorem one_point : point unit (1023 * 2 ^ 52) = 1 := by
+theorem one_point : point unit (1023 * 2 ^ 52) = 1 := by
   rw [point, show grid (1023 * 2 ^ 52) = 2 ^ 1074 by decide, Nat.cast_pow, Nat.cast_ofNat,
     unit, ← mul_assoc, ← pow_succ, mul_inv_cancel₀ (by positivity)]
 
-private theorem rounded_le_one {w : ℕ} {v : ℝ} (hv : 0 ≤ v) (hb : v ≤ 1)
+/-- For nonnegative targets, the open probability domain has a word test. -/
+theorem open_unit_iff {v : ℝ} {w : ℕ} (hv : 0 ≤ v) (hr : rounds v w) :
+    (0 < w ∧ w < 1023 * 2 ^ 52) ↔ decode w ∈ Ioo (0 : ℝ) 1 := by
+  have hs := hr.2.1.mpr hv
+  have he : decode w = point unit w := by
+    rw [decode, coord, ite_eq_left hs, Int.cast_natCast, mag, Nat.mod_eq_of_lt hs, point]
+  change _ ↔ 0 < decode w ∧ decode w < 1
+  rw [← positive_word hv hr, Nat.pos_iff_ne_zero, he, ← one_point]
+  exact and_congr_right fun _ ↦ (point_strict unit_pos).lt_iff_lt.symm
+
+theorem rounded_le_one {w : ℕ} {v : ℝ} (hv : 0 ≤ v) (hb : v ≤ 1)
     (hr : rounds v w) : decode w ≤ 1 := by
   have hw : decode w = point unit (mag w) := by
     rw [decode, coord, ite_eq_left (hr.2.1.mpr hv), Int.cast_natCast, point]

@@ -1,3 +1,6 @@
+import UnivariateML.Family.DiscreteLaplaceFit
+import UnivariateML.Family.NegBinomialFit
+import UnivariateML.Family.LaplaceFit
 import UnivariateML.Family.CountFit
 import UnivariateML.Family.PositiveFit
 import UnivariateML.Family.HalfNormalFit
@@ -105,3 +108,22 @@ import UnivariateML.Family.NormalRounding
 
 #print axioms UnivariateML.CountFit.fit_correct
 #print axioms UnivariateML.CountFit.domain_flag
+
+#print axioms UnivariateML.CountFit.unique_of_mem
+#print axioms UnivariateML.CountFit.below_overflow
+#print axioms UnivariateML.CountFit.round_ratio
+#print axioms UnivariateML.CountFit.rounded_nonneg
+#print axioms UnivariateML.CountFit.one_point
+#print axioms UnivariateML.CountFit.open_unit_iff
+#print axioms UnivariateML.CountFit.rounded_le_one
+
+#print axioms UnivariateML.Laplace.WordFit.distance_exact
+#print axioms UnivariateML.Laplace.WordFit.scale_eq
+#print axioms UnivariateML.Laplace.WordFit.fit_correct
+
+#print axioms UnivariateML.NegBinomial.WordFit.fit_correct
+#print axioms UnivariateML.NegBinomial.WordFit.domain_flag
+
+#print axioms UnivariateML.DiscreteLaplace.WordFit.exact_cmp
+#print axioms UnivariateML.DiscreteLaplace.WordFit.fit_correct
+#print axioms UnivariateML.DiscreteLaplace.scale_spec

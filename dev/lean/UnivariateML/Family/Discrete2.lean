@@ -238,7 +238,7 @@ def logLik (d b : ℝ) : ℝ := log (1 - b) - log (1 + b) + d * log b
 /-- Closed-form scale at positive deviation. -/
 def scale (d : ℝ) : ℝ := d / (sqrt (1 + d ^ 2) + 1)
 
-private def numerator (d b : ℝ) : ℝ := d * (1 - b ^ 2) - 2 * b
+def numerator (d b : ℝ) : ℝ := d * (1 - b ^ 2) - 2 * b
 
 private theorem hasDerivAt_logLik (d : ℝ) {b : ℝ} (hb : b ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (logLik d) (numerator d b / (b * (1 - b ^ 2))) b := by
@@ -256,7 +256,7 @@ private theorem hasDerivAt_logLik (d : ℝ) {b : ℝ} (hb : b ∈ Ioo (0 : ℝ) 
   field_simp [hb0.ne', h₁, h₂, h₃]
   ring
 
-private theorem scale_spec {d : ℝ} (hd : 0 < d) :
+theorem scale_spec {d : ℝ} (hd : 0 < d) :
     scale d ∈ Ioo (0 : ℝ) 1 ∧ numerator d (scale d) = 0 := by
   have hs := sq_sqrt (show 0 ≤ 1 + d ^ 2 by positivity)
   have hpos : 0 < sqrt (1 + d ^ 2) + 1 := by positivity

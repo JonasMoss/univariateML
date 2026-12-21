@@ -528,3 +528,9 @@ checks the free probability at fixed size.
 
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
+
+With binary64 size held, a probability rounded to one remains admissible.
+The [Lean model](../../../../../dev/lean/UnivariateML/Family/NegBinomialFit.lean)
+proves the outcome and nearest-even rounding for unique fits.
+The [replay](../../../../../dev/validation/rounding/native/exact64.md#final-three-configurations)
+checks agreement with C++ on selected inputs.

@@ -122,3 +122,9 @@ covers holding the location to fit the scale.
 
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
+
+With location held, zero total distance gives unbounded likelihood.
+The [Lean model](../../../../../dev/lean/UnivariateML/Family/LaplaceFit.lean)
+proves the outcome and nearest-even rounding for unique fits.
+The [replay](../../../../../dev/validation/rounding/native/exact64.md#final-three-configurations)
+checks agreement with C++ on selected inputs.

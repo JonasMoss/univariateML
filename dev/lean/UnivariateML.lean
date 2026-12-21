@@ -28,6 +28,9 @@ public import UnivariateML.Family.NormalHeldFit
 public import UnivariateML.Family.HalfNormalFit
 public import UnivariateML.Family.PositiveFit
 public import UnivariateML.Family.CountFit
+public import UnivariateML.Family.LaplaceFit
+public import UnivariateML.Family.DiscreteLaplaceFit
+public import UnivariateML.Family.NegBinomialFit
 public import UnivariateML.Family.WeibullRounding
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace

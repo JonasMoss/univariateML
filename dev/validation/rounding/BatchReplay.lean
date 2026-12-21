@@ -1,3 +1,6 @@
+import UnivariateML.Family.LaplaceFit
+import UnivariateML.Family.DiscreteLaplaceFit
+import UnivariateML.Family.NegBinomialFit
 import UnivariateML.Family.NormalHeldFit
 import UnivariateML.Family.HalfNormalFit
 import UnivariateML.Family.PositiveFit
@@ -9,6 +12,12 @@ private def scalar : Generic.ScalarFit.Result → String
   | .invalid => "invalid"
   | .multiple => "multiple"
   | .unbounded => "unbounded"
+  | .overflow => "overflow"
+  | .certified w ok => s!"{w} {if ok then 1 else 0}"
+
+private def discrete : DiscreteLaplace.WordFit.Result → String
+  | .invalid => "invalid"
+  | .unattained => "unattained"
   | .overflow => "overflow"
   | .certified w ok => s!"{w} {if ok then 1 else 0}"
 
@@ -28,6 +37,7 @@ private def realFit (id hold : ℕ) (xs : Array ℕ) : Option String :=
   | 5 => some (scalar (HalfNormal.WordFit.heldCenter d hold))
   | 6 => some (scalar (PositiveFit.exponential d))
   | 7 => some (scalar (PositiveFit.rayleigh d))
+  | 8 => some (scalar (Laplace.WordFit.fit d hold))
   | _ => none
 
 private def replay (parts : List String) : Option String := do
@@ -38,12 +48,14 @@ private def replay (parts : List String) : Option String := do
   else
     let m ← held.toInt?
     let xs := (← samples.mapM String.toInt?).toArray
-    let f ← match id with
-      | 9 => some CountFit.Family.poisson
-      | 10 => some CountFit.Family.geometric
-      | 11 => some (CountFit.Family.binomial m)
-      | _ => none
-    return scalar (CountFit.fit (n := xs.size) f (fun i ↦ xs[i]))
+    let x : Fin xs.size → ℤ := fun i ↦ xs[i]
+    match id with
+    | 9 => return scalar (CountFit.fit .poisson x)
+    | 10 => return scalar (CountFit.fit .geometric x)
+    | 11 => return scalar (CountFit.fit (.binomial m) x)
+    | 12 => return scalar (NegBinomial.WordFit.fit x (← held.toNat?))
+    | 13 => return discrete (DiscreteLaplace.WordFit.fit x m)
+    | _ => none
 
 /-- Read the native driver identifier, hold and samples as decimal integers.
 Real fields are unsigned binary64 words, count fields are signed integers. -/

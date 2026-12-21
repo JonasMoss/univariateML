@@ -2,11 +2,10 @@
 
 [Handbook](README.md) · [Configurations](coverage.md) · [Midpoint evidence](../research/transcendence/rounding.md) · [Lean tracker #93](https://github.com/JonasMoss/univariateML/issues/93)
 
-**Eleven of the 14 exact configurations have executable Lean proofs.**
+**All 14 exact configurations have executable Lean proofs.**
 The sample and any held parameter determine the outcome, the free
 coefficient words and the domain flag. For joint Weibull, Lean
-places shape in a supplied real cell given score signs. Neither theorem
-verifies the execution of the C++ fitter.
+places shape in a supplied real cell given score signs. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
 
@@ -20,8 +19,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 82 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 20
+[Audit.lean](../validation/rounding/Audit.lean) lists 97 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 23
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -51,6 +50,9 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [HalfNormalFit](../lean/UnivariateML/Family/HalfNormalFit.lean) | `heldSpread_correct`, `heldCenter_correct`, `fit_correct` | Translated endpoint and scale, jointly and with either held. Includes support checks and canonical positive zero. |
 | [PositiveFit](../lean/UnivariateML/Family/PositiveFit.lean) | `valid_iff`, `exponential_correct`, `rayleigh_correct`, `rayleigh_no_overflow` | Exponential rate and Rayleigh scale on nonnegative samples. Rayleigh cannot overflow. |
 | [CountFit](../lean/UnivariateML/Family/CountFit.lean) | `fit_correct`, `domain_flag` | Poisson, geometric and fixed-size binomial with signed integer validation, maximizing sets and rounded domain flags. |
+| [LaplaceFit](../lean/UnivariateML/Family/LaplaceFit.lean) | `distance_exact`, `scale_eq`, `fit_correct` | Held location, exact absolute deviations and scale rounding including overflow. |
+| [DiscreteLaplaceFit](../lean/UnivariateML/Family/DiscreteLaplaceFit.lean) | `exact_cmp`, `fit_correct` | Held integer location, unattained boundary or unique scale with quadratic cut comparison. |
+| [NegBinomialFit](../lean/UnivariateML/Family/NegBinomialFit.lean) | `fit_correct`, `domain_flag` | Held binary64 size, including zero size and the closed probability endpoint at one. |
 
 ### How the normal fit supplies its comparisons
 
@@ -103,9 +105,7 @@ A successful rigorous interval inclusion stands on its own.
   fixed-size binomial and negative binomial, among others. [Fixed-location
   Laplace](../validation/rounding/conditional.md) uses an absolute-deviation
   sum. Discrete Laplace uses a quadratic sign test. Exact comparisons
-  can decide equality directly. The remaining word-level
-  proofs are fixed-location Laplace, fixed-location discrete Laplace
-  and negative binomial with size held. See the [replay and proof scope](../validation/rounding/native/exact64.md#ten-additional-configurations).
+  can decide equality directly. See the [three held fits and replay](../validation/rounding/native/exact64.md#final-three-configurations).
 * The [native arithmetic assumptions](../validation/rounding/native/certification64.md)
   and family error budgets matter for every floating-point certificate.
   A successful replay tests the chosen inputs. It cannot establish the

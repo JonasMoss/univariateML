@@ -208,22 +208,46 @@ integers. The fixed-width normal mean comparator is reused when sd is
 held. These results do not certify compiled operations or replace the
 written bounds for other native calls.
 
-After the [Lean build](../README.md), use the compiler and environment
-commands in [joint normal replay](#joint-normal-replay) from the repository
-root, then run
+## Final three configurations
+
+These three proofs bring the total to 14 exact configurations. Each
+uses mathematical integers. The proofs leave the native limb operations
+and compiled execution outside their scope.
+
+* [Laplace](../../../lean/UnivariateML/Family/LaplaceFit.lean) takes
+  binary64 data and a held binary64 location. The scale is the mean
+  absolute deviation. Zero total distance gives unbounded likelihood.
+  A positive scale may round to zero or overflow.
+* [Discrete Laplace](../../../lean/UnivariateML/Family/DiscreteLaplaceFit.lean)
+  takes signed 64-bit data and location. With zero distance the supremum
+  is unattained. For positive total distance $D$, the unique scale $b$
+  satisfies $D(1-b^2)=2nb$. At a cut $k/e$ below one, compare $De^2$
+  with $k(Dk+2ne)$. The right side increases strictly with nonnegative
+  $k$, so the sign orders the root and the cut. A rounded one lies
+  outside the open scale domain.
+* [Negative binomial](../../../lean/UnivariateML/Family/NegBinomialFit.lean)
+  takes nonnegative signed 64-bit counts and a held binary64 size $r$.
+  At size zero, all-zero data admit every probability in $(0,1]$ and
+  a positive count is invalid. For positive size the unique probability
+  is $nr/(nr+\sum x_i)$. A rounded one is admissible. A rounded zero
+  is outside the domain.
+
+After the [Lean build](../README.md), follow the compiler and environment
+commands in [joint normal replay](#joint-normal-replay), then run
 
 ```sh
 python3 dev/validation/rounding/check_fit_batch.py /tmp/nfit-exact --full
 ```
 
-The [test driver](../check_fit_batch.py) passes original inputs to
-[Lean](../BatchReplay.lean) and C++ and compares outcomes, coefficient
-words and domain flags against exact Python controls. The 60 base cases
-include both sides of the overflow cut, exact ties, signed zero, invalid
-holds and counts above $2^{53}$. The full run adds 16 samples per call
-with seed 9100. All 220 cases agreed, with 190 certified, 18 invalid,
-five overflows, four unbounded likelihoods and three multiple maxima.
-Two certified results were outside the rounded parameter domain.
+The [driver](../check_fit_batch.py) sends original inputs for all 13
+configurations beyond joint normal to [Lean](../BatchReplay.lean) and C++.
+It checks outcomes, coefficient words and domain flags against exact
+Python controls. The 91 base cases exercise ties, overflow, signed zero,
+invalid holds and counts above $2^{53}$. The full run adds 16 samples
+per configuration with seed 9100. All 299 cases agreed. There were 254
+certified results, 28 invalid inputs, seven overflows, five unbounded
+likelihoods, four multiple maxima and one unattained supremum. Of the
+certified results, 24 rounded outside the parameter domain.
 
 ## Reproduction
 

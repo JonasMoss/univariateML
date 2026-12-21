@@ -54,6 +54,13 @@ mean. They require no conjecture or external certificate. Their arithmetic
 model uses mathematical integers, with fixed-width operations for the
 signed mean comparator. Exact equalities are decided by parity.
 
+The [final three held fits](../../validation/rounding/native/exact64.md#final-three-configurations)
+also require no transcendence hypothesis. A binary64 location gives a
+rational Laplace mean absolute deviation. A positive binary64 size gives
+a rational negative binomial probability. The discrete Laplace scale
+can be irrational, but its defining polynomial is strictly decreasing
+on the positive axis, so evaluation at a rational cut settles even equality.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

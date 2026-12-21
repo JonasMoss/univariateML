@@ -76,7 +76,7 @@ these entries and the [replay results](benchmarks.md) for observed outcomes.
 | Two held normal fits and three translated half-normal fits | Signed mean, observed minimum or squared cuts | Sample and holds determine the full outcome |
 | Exponential and Rayleigh | Ratio and squared cuts | Unique fits, invalid inputs, exponential escape to infinite rate and Rayleigh ties |
 | Poisson, geometric and held-size binomial | Ratios from integer counts | Full outcome including zero-size multiplicity and probability domain flags |
-| Held-location Laplace, discrete Laplace and held-size negative binomial | Integer comparisons | Family-specific executable word proofs remain open |
+| Held-location Laplace, discrete Laplace and held-size negative binomial | Integer comparisons | [Executable Lean proofs and replay](../validation/rounding/native/exact64.md#final-three-configurations) |
 | Joint Weibull | Enclosures can defer. The general scale midpoint exclusion uses real Schanuel. | Shape given score signs in a supplied cell |
 | Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | Generic enclosure results |
 | Joint logistic and log-logistic | The native logistic path checks reflection symmetry when needed. The log-logistic product test is in the Python verifier. | Generic enclosure results |
