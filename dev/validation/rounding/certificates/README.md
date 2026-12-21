@@ -23,6 +23,8 @@ separate original words in the order given in the [format](FORMAT.md).
   the original observation and threshold words. Where needed, the
   producer centers the exponents of both weights and cut powers.
   Lean verifies the common positive multiplier leaves the tests valid.
+  If a residual bound crosses zero, the producer tries wider shape
+  brackets inside the same rounding cell.
 * For logistic and log-logistic, [four Newton steps](rectangle.hpp) propose
   a rectangle in location and precision. Lean checks the face signs or
   uses exact symmetry to establish the center. The finer coordinate grid

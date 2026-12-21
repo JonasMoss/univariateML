@@ -37,11 +37,29 @@ Box log_box(const Real& z) {
   return {i - 1, i + 2};
 }
 
+// Screen the residual bound on the proposed grid. Multiplication by
+// n*k*grid (k is the positive integer numerator) clears the denominators
+// of 1/shape + mean(z) - z[i]. The weight denominator is common too.
+// Gumbel uses padded observation boxes here and exact points in Lean.
+bool separated(const Integer& k, const std::vector<Box>& zs,
+               const std::vector<Box>& weights, bool lower) {
+  const Integer n = zs.size();
+  Integer sum = 0, residual = 0;
+  for (const auto& z : zs) sum += lower ? z.lo : z.hi;
+  const Integer common = n * grid * grid + sum * k;
+  for (std::size_t i = 0; i < zs.size(); ++i) {
+    const Integer term = common - n * k * (lower ? zs[i].hi : zs[i].lo);
+    const auto& w = weights[i];
+    residual += term * ((lower == (term >= 0)) ? w.lo : w.hi);
+  }
+  return lower ? residual >= 0 : residual <= 0;
+}
+
 // Only the exponential arguments move. Keep the original log boxes for
 // the data, score residual and public cut checks. Apply the same multiplier
 // exp(-k * shift) to every weight and the cut power within this probe.
 bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
-           const Real& log_cut, bool logged = true) {
+           const Real& log_cut, bool logged, bool lower, bool& clear) {
   if (k <= 0 || k >= limit) return false;
   const Box cut_log = log_box(log_cut);
   Integer low = cut_log.lo, high = cut_log.hi;
@@ -63,14 +81,45 @@ bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
   }
   const Real factor = Real(k) / Real(g2);
   auto power = [&](const Box& z) {
-    out << Box{scaled_floor(exp(factor * Real(z.lo - shift))) - 1,
+    return Box{scaled_floor(exp(factor * Real(z.lo - shift))) - 1,
                scaled_floor(exp(factor * Real(z.hi - shift))) + 2};
   };
   out << ' ' << k;
-  for (const auto& z : zs) power(z);
-  out << cut_log;
-  power(cut_log);
+  std::vector<Box> weights;
+  weights.reserve(zs.size());
+  for (const auto& z : zs) {
+    weights.push_back(power(z));
+    out << weights.back();
+  }
+  out << cut_log << power(cut_log);
+  clear = separated(k, zs, weights, lower);
   return true;
+}
+
+// Move a probe farther from the root only when its residual sign is
+// inconclusive. Never change the proposed public words. The verifier
+// still checks both shape cuts, both residual signs and both scale cuts.
+bool padded_probe(std::ostream& out, const Real& root, const Real& edge,
+                  const std::vector<Box>& zs, const Real& log_cut, bool logged, bool lower) {
+  const Integer base = scaled_floor(root);
+  std::string original;
+  for (Integer pad = 10000; pad < limit; pad *= 16) {
+    Integer k = base;
+    if (lower) k -= pad;
+    else k += pad;
+    if (!original.empty() && (lower ? Real(k) <= edge * Real(grid) : Real(k) >= edge * Real(grid)))
+      break;
+    std::ostringstream trial;
+    bool clear = false;
+    if (!probe(trial, k, zs, log_cut, logged, lower, clear)) break;
+    if (clear) {
+      out << trial.str();
+      return true;
+    }
+    if (original.empty()) original = trial.str();
+  }
+  out << original;
+  return !original.empty();
 }
 
 Real midpoint(double x, double toward) {
@@ -117,9 +166,10 @@ bool witness(std::ostream& out, cppunivariate::span xs, double shape, double sca
   // At shape < 10^14 the cell width is at most 1/64, so 84 steps
   // leave less than one grid unit. Widen as in check_weibull.py.
   Real lo = midpoint(shape, 0), hi = midpoint(shape, INFINITY);
+  const Real left = lo, right = hi;
   if (!refine(logs, mean, lo, hi)) return false;
-  return probe(out, scaled_floor(lo) - 10000, zs, log(midpoint(scale, 0))) &&
-         probe(out, scaled_floor(hi) + 10000, zs, log(midpoint(scale, INFINITY)));
+  return padded_probe(out, lo, left, zs, log(midpoint(scale, 0)), true, true) &&
+         padded_probe(out, hi, right, zs, log(midpoint(scale, INFINITY)), true, false);
 }
 
 #include "exact.hpp"

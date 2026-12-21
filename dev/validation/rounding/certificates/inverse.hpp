@@ -28,12 +28,13 @@ bool inverse_witness(std::ostream& out, cppunivariate::span xs,
   // The Gumbel shape coordinate in the transformed problem is 1 / scale.
   Real lo = frechet ? midpoint(first, 0) : 1 / midpoint(second, INFINITY);
   Real hi = frechet ? midpoint(first, INFINITY) : 1 / midpoint(second, 0);
+  const Real left = lo, right = hi;
   if (!refine(logs, mean / xs.size(), lo, hi)) return false;
 
   // Both transformed scales decrease in the original coordinate. Reverse
   // the cuts before comparing to the transformed power means.
   const Real lower = frechet ? -log(midpoint(second, INFINITY)) : -midpoint(first, INFINITY);
   const Real upper = frechet ? -log(midpoint(second, 0)) : -midpoint(first, -INFINITY);
-  return probe(out, scaled_floor(lo) - 10000, zs, lower, frechet) &&
-         probe(out, scaled_floor(hi) + 10000, zs, upper, frechet);
+  return padded_probe(out, lo, left, zs, lower, frechet, true) &&
+         padded_probe(out, hi, right, zs, upper, frechet, false);
 }
