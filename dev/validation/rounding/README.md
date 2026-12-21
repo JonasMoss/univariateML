@@ -100,7 +100,9 @@ conditional scale theorem give a profile maximum. Its derivative vanishes,
 and `score_strictAnti` turns the supplied signs into a bracket. Both positive
 probes must belong to the supplied real cell. The [joint checker](../../lean/UnivariateML/Family/WeibullCheck.lean)
 also verifies the score bounds, scale reconstruction and binary64 cells
-using rational witnesses. See the [Weibull replay](profiles.md#lean-weibull-replay).
+using rational witnesses. See the [Weibull replay](profiles.md#lean-weibull-replay)
+and the [Gumbel and fixed-threshold Fréchet replay](profiles.md#lean-gumbel-and-frechet-replay)
+for the shared bracket and the public parameter transformations.
 
 The [normal certificate](native/exact64.md#lean-coverage) connects the
 integer moment tests to both coordinates of the unique joint MLE.
@@ -127,14 +129,15 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Generic.ScalarFit UnivariateML.Family.NormalDistance UnivariateML.Family.NormalHeldFit \
   UnivariateML.Family.HalfNormalFit UnivariateML.Family.PositiveFit UnivariateML.Family.CountFit \
   UnivariateML.Family.LaplaceFit UnivariateML.Family.DiscreteLaplaceFit UnivariateML.Family.NegBinomialFit \
-  UnivariateML.Generic.RationalExp UnivariateML.Family.WeibullCheck
+  UnivariateML.Generic.RationalExp UnivariateML.Family.WeibullCheck \
+  UnivariateML.Family.GumbelCheck UnivariateML.Family.FrechetCheck
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 25 targets and their imports. The
+Lean 4.36.0 built these 27 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 104 audited theorems.
+`Classical.choice` and `Quot.sound` for the 113 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

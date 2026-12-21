@@ -18,9 +18,11 @@ and [three held fits](../validation/rounding/native/exact64.md#final-three-confi
 share the same nearest-even search. The [proof inventory](proof-status.md) separates
 model guarantees from native evidence.
 
-For **joint Weibull**, Lean can now verify a proposed pair of binary64
-words using rational witnesses. The [replay](../validation/rounding/profiles.md#lean-weibull-replay)
-covers both the score signs and the scale enclosure.
+For **Weibull, Gumbel and fixed-threshold Fréchet**, Lean checks both
+proposed binary64 words against one global maximum. The
+[Weibull](../validation/rounding/profiles.md#lean-weibull-replay) and
+[transformed fits](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
+share a rational check of the shape bracket and log scale.
 
 The C++17 research API covers **29 fitting configurations across 15 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten

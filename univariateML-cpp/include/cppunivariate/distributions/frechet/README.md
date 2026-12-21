@@ -465,3 +465,9 @@ translation even if their binary64 excesses coincide.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding with a fixed threshold and either shape or scale free.
+
+With the threshold fixed, the joint fit checks shape and scale using exact reciprocal excesses.
+The [Lean checker](../../../../../dev/lean/UnivariateML/Family/FrechetCheck.lean)
+proves both words round the same global maximizer on acceptance.
+The [native replay](../../../../../dev/validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
+tests four pairs for this family.

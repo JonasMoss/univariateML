@@ -1,3 +1,5 @@
+import UnivariateML.Family.GumbelCheck
+import UnivariateML.Family.FrechetCheck
 import UnivariateML.Family.WeibullCheck
 import UnivariateML.Family.DiscreteLaplaceFit
 import UnivariateML.Family.NegBinomialFit
@@ -29,6 +31,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Generic.RationalExp.power_correct
 #print axioms UnivariateML.Weibull.Check.accept_correct
 #print axioms UnivariateML.Weibull.Check.check_correct
+#print axioms UnivariateML.Weibull.at_maximum
+#print axioms UnivariateML.Weibull.Check.interior
+#print axioms UnivariateML.Weibull.Check.cast_rational
+#print axioms UnivariateML.Weibull.Check.data_rational
+#print axioms UnivariateML.Weibull.Check.bracket_correct
+#print axioms UnivariateML.Gumbel.logLik_weibull
+#print axioms UnivariateML.Gumbel.jointMLE
+#print axioms UnivariateML.Gumbel.Check.check_correct
+#print axioms UnivariateML.Frechet.Check.check_correct
 #print axioms UnivariateML.Generic.ExactAccumulator.add_exact
 #print axioms UnivariateML.Generic.ExactAccumulator.accumulate_exact
 #print axioms UnivariateML.Generic.ExactAccumulator.total_exact

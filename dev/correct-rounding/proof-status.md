@@ -4,8 +4,8 @@
 
 **All 14 exact configurations have executable Lean proofs.**
 The sample and any held parameter determine the outcome, the free
-coefficient words and the domain flag. For joint Weibull, Lean
-checks rational witnesses for both proposed binary64 words. The audit does not verify the execution of the C++ fitter.
+coefficient words and the domain flag. For joint Weibull, Gumbel and fixed-threshold
+Fréchet, Lean checks rational witnesses for both proposed binary64 words. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
 
@@ -19,8 +19,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 104 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 25
+[Audit.lean](../validation/rounding/Audit.lean) lists 113 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 27
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -36,6 +36,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `scaled_sd`, `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The last theorem constructs cells from words. |
 | [Weibull](../lean/UnivariateML/Family/WeibullRounding.lean) | `shape_certificate` | Positive nonconstant data, two positive probes in one supplied cell, nonnegative score at the first and nonpositive at the second. |
 | [Weibull pair](../lean/UnivariateML/Family/WeibullCheck.lean) | `scale_mono`, `joint_certificate`, `accept_correct`, `check_correct` | One bracket encloses the global shape and its power mean scale. Accepted witnesses certify both words from the original sample. |
+| [Gumbel](../lean/UnivariateML/Family/GumbelCheck.lean) | `logLik_weibull`, `jointMLE`, `Check.check_correct` | Exact negative observations give the transformed log sample. Negated location cuts and reciprocal shape probes certify both words. |
+| [Fixed-threshold Fréchet](../lean/UnivariateML/Family/FrechetCheck.lean) | `Check.check_correct` | Exact reciprocal excesses and reversed reciprocal scale cuts certify shape and scale, including threshold zero. |
 | [RationalExp](../lean/UnivariateML/Generic/RationalExp.lean) | `bounds_correct`, `log_correct`, `power_correct` | Scaled Taylor bounds check log and power intervals with rational arithmetic. |
 | [Generic.Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) | `probe_bounds`, `loop_spec`, `run_spec`, `bracket_cell`, `sentinel_iff`, `overflow_iff`, `result_rounds` | At most 63 probes. An exact comparator decides overflow and the correct sign gives nearest-even finite output. |
 | [Generic.FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) | `carry_eq`, `addAt_length`, `addAt_valid`, `addAt_zero`, `addAt_no_overflow`, `addAt_exact`, `split_word`, `deposit_exact`, `compare_exact`, `subWord_exact`, `difference_exact` | Carry, word offsets, shifted deposits, comparison and subtraction under size and ordering bounds. |
@@ -88,8 +90,8 @@ A successful rigorous interval inclusion stands on its own.
 | Family and public coordinates | Statistical evidence | Midpoint evidence and remaining work |
 |---|---|---|
 | Weibull shape and scale | [Weibull.jointMLE](../lean/UnivariateML/Family/Weibull.lean) for positive nonconstant data | On algebraic inputs shape is irrational. Scale is transcendental under SC. The joint witness checker uses no SC. A universal scale midpoint exclusion and a terminating native algorithm remain separate questions. |
-| Gumbel location and scale | [LocScaleInstances.gumbel_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | Both coordinates are irrational for rational observations. The [profile bounds](../validation/rounding/profiles.md) require a numerical proof for each reconstruction. |
-| Fréchet shape and scale with fixed threshold, including inverse Weibull at zero | [Positive excesses and reciprocal transformation](../validation/rounding/profiles.md), [Weibull.Inverse.jointMLE](../lean/UnivariateML/Family/Weibull.lean) | Reciprocal excesses preserve algebraicity. The shape transfers unchanged and the reciprocal scale preserves transcendence under SC. Rounding a reciprocal of a rounded scale can fail. Enclose the public scale directly. |
+| Gumbel location and scale | [LocScaleInstances.gumbel_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | Both coordinates are irrational for rational observations. The [joint replay](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay) checks both reconstructions with rational witnesses. |
+| Fréchet shape and scale with fixed threshold, including inverse Weibull at zero | [Positive excesses and reciprocal transformation](../validation/rounding/profiles.md), [Weibull.Inverse.jointMLE](../lean/UnivariateML/Family/Weibull.lean) | Reciprocal excesses preserve algebraicity. The shape transfers unchanged and the reciprocal scale preserves transcendence under SC. Rounding a reciprocal of a rounded scale can fail. The checker encloses the public scale directly. |
 | Logistic location and scale | [LocScaleInstances.logistic_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | On rational data scale is transcendental. Location is rational exactly for reflection symmetry, where the exact center can tie. The [joint enclosure](../validation/rounding/logistic.md) still needs formal verification. |
 | Log-logistic shape and scale | [LogLogistic.jointMLE](../lean/UnivariateML/Family/LogLogistic.lean) for positive nonconstant data | [Equal opposite-pair products](../validation/rounding/llogistic.md) give scale equal to their square root, excluding scale ties on binary64 data. Asymmetric scale and general shape ties remain open here. Log inputs need not be rational. |
 | Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |

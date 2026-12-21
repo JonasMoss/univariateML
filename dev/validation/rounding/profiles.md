@@ -176,3 +176,48 @@ C++ pairs passed, including repeated observations and values below one.
 All 28 negative checks failed acceptance as expected. Each sample tests
 the four single-coordinate neighbors, corrupted logs, swapped probes and
 corrupted weights. These executable checks are separate from the theorem audit.
+
+## Lean Gumbel and Frechet replay
+
+[Weibull.Check.bracket_correct](../../lean/UnivariateML/Family/WeibullCheck.lean)
+checks the score signs and bounds the shape and log scale of a single
+global Weibull maximizer. Write its parameters as $(k,s)$ and the shape
+bracket as $[a,b]$. Both transformations below reverse the order of at
+least one pair of cuts.
+
+* [Gumbel](../../lean/UnivariateML/Family/GumbelCheck.lean) uses the
+  maximum convention. With transformed data $y_i=\exp(-x_i)$, the
+  log likelihood is the Weibull log likelihood minus $\sum_i x_i$.
+  Lean uses the exact log observations $-x_i$. For location cuts $L,U$
+  it checks $-U < \log s < -L$. The public location is $-\log s$.
+  The public scale $1/k$ lies in $[1/b,1/a]$.
+* [Fréchet](../../lean/UnivariateML/Family/FrechetCheck.lean) holds
+  the threshold $\mu$ fixed. It forms $y_i=1/(x_i-\mu)$ in rational
+  arithmetic and requires every excess to be positive. The public
+  shape is $k$. For positive public scale cuts $L,U$ the checker proves
+  $\log(1/U)<\log s<\log(1/L)$, so $1/s$ lies in the public cell.
+  Threshold zero covers inverse Weibull.
+
+Both implications use strict cut tests and require no transcendence
+hypothesis. A failed check is inconclusive. The proofs cover the
+mathematical checker and leave native execution and termination open.
+
+After the [Lean build](README.md), use the same native build and
+`LEAN_PATH` as in the [Weibull replay](#lean-weibull-replay), then run
+
+```sh
+python3 dev/validation/rounding/check_gumbel_frechet.py /tmp/profile64
+```
+
+The [driver](check_gumbel_frechet.py) passed four native pairs for
+each family to Lean. All eight passed, including negative Gumbel
+locations. All 72 negative tests failed acceptance. Each case tests
+four neighboring words, reversed probes, zeroed weights, a constant
+sample, a nonfinite observation and either a corrupted location cut
+or a threshold at the sample minimum.
+
+One Fréchet regression uses $x=(2^{-53},1,2)$ and $\mu=-1$. Its first
+excess is exactly $1+2^{-53}$. Rounding that excess to nearest-even
+would give the sample $(1,2,3)$ at threshold zero. Lean verified shape
+`0x1.2d069c12d6672p+1` for the original inputs and
+`0x1.2d069c12d6671p+1` for the rounded excesses, one binary64 step apart.

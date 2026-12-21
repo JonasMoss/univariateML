@@ -23,7 +23,7 @@ namespace UnivariateML.Weibull
 
 open UnivariateML.Generic.Rounding
 
-private theorem at_maximum {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
+theorem at_maximum {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) {p : ℝ × ℝ}
     (hp : p ∈ domain ∧ IsMaxOn (fun q ↦ logLik x q.1 q.2) domain p) :
     score x p.1 = 0 ∧ p.2 = scale x p.1 := by

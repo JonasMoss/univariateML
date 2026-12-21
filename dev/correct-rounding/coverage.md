@@ -78,7 +78,7 @@ these entries and the [replay results](benchmarks.md) for observed outcomes.
 | Poisson, geometric and held-size binomial | Ratios from integer counts | Full outcome including zero-size multiplicity and probability domain flags |
 | Held-location Laplace, discrete Laplace and held-size negative binomial | Integer comparisons | [Executable Lean proofs and replay](../validation/rounding/native/exact64.md#final-three-configurations) |
 | Joint Weibull | Enclosures can defer. The general scale midpoint exclusion uses real Schanuel. | [Joint binary64 witness checker](../validation/rounding/profiles.md#lean-weibull-replay) |
-| Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | Generic enclosure results |
+| Joint Gumbel and fixed-threshold Fréchet | Enclose both coordinates. An inconclusive cut can require refinement. | [Joint binary64 witness checkers](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay) |
 | Joint logistic and log-logistic | The native logistic path checks reflection symmetry when needed. The log-logistic product test is in the Python verifier. | Generic enclosure results |
 | Ten held profile fits | Check conditional score signs at cuts. A hold changes the equation. | Generic enclosure results |
 

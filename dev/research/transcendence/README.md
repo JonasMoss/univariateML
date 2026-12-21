@@ -67,6 +67,12 @@ accepted input. The proof combines two score signs with Jensen’s inequality
 for the conditional power mean. A general exclusion of scale midpoints
 would address a different question about eventual separation from the cuts.
 
+The [Gumbel and fixed-threshold Fréchet checkers](../../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
+inherit this unconditional implication. Gumbel uses the negated observations
+as its Weibull log sample. Fréchet uses rational reciprocals
+of exact excesses. Each checker maps the public cuts back to the
+Weibull bracket before rounding.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

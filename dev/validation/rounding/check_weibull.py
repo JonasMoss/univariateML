@@ -45,11 +45,9 @@ def probe(k, logs, cut):
     return f"⟨{int(k * GRID)} / grid, {ws}, {box(z)}, {box(powerbox(k, z))}⟩"
 
 
-def witness(index, sample, shape, scale):
-    logs = [logbox(D(x)) for x in sample]
+def bracket(zs):
     # Independent bisection for the probes. No C++ error estimate is trusted.
     lo, hi = D(0), D(32)
-    zs = [D(x).ln() for x in sample]
     for _ in range(100):
         k = (lo + hi) / 2
         weights = [(k * z).exp() for z in zs]
@@ -59,8 +57,14 @@ def witness(index, sample, shape, scale):
             lo = k
         else:
             hi = k
-    a = probe(floor(lo) - 10000, logs, cell(scale).lower)
-    b = probe(floor(hi) + 10000, logs, cell(scale).upper)
+    return floor(lo) - 10000, floor(hi) + 10000
+
+
+def witness(index, sample, shape, scale):
+    logs = [logbox(D(x)) for x in sample]
+    ka, kb = bracket([D(x).ln() for x in sample])
+    a = probe(ka, logs, cell(scale).lower)
+    b = probe(kb, logs, cell(scale).upper)
     w, v = int(bits(shape), 16), int(bits(scale), 16)
     n = len(sample)
     return f"""

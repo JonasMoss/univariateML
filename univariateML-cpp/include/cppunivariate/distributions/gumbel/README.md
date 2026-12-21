@@ -130,3 +130,9 @@ With scale held, the explicit location uses compensated exponential weights and 
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
+
+The joint fit checks signed location and positive scale using exact negated observations.
+The [Lean checker](../../../../../dev/lean/UnivariateML/Family/GumbelCheck.lean)
+proves both words round the same global maximizer on acceptance.
+The [native replay](../../../../../dev/validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
+tests four pairs for this family.
