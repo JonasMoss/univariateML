@@ -117,3 +117,6 @@ Weibull, Gumbel, inverse Weibull and fixed-threshold Fréchet fits.
 
 The [binary32 C++ pilot](native/README.md) measures the cost of checking
 both coefficients after a Newton proposal and reports fallback cases.
+
+The [native binary64 pilot](native/binary64.md) uses double-double
+weighted moments to correct the proposal and check both rounding cells.

@@ -1,4 +1,4 @@
-#include "profile32.hpp"
+#include "profile64.hpp"
 #include "cppunivariate/distributions/frechet/mle.hpp"
 #include "cppunivariate/distributions/weibull/mle.hpp"
 #include <array>
@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <random>
+#include <string>
 
 namespace {
 volatile double sink = 0;
@@ -23,18 +24,27 @@ double time_us(int loops, F call) {
   return times[3];
 }
 
-void benchmark() {
+void benchmark(bool binary64) {
   std::mt19937 rng(94);
   std::puts("family n proposal_us native_us package_us");
   for (int n : {10,1000,10000}) {
     std::vector<float> x(n);
     for (auto& v : x) v = 0.125f + 3.875f*(rng()>>8)*0x1p-24f;
-    const std::vector<double> y(x.begin(),x.end());
+    std::vector<double> y(x.begin(),x.end());
+    if (binary64) {
+      for (double& v : y) v = 0.125 + 3.875*std::generate_canonical<double,53>(rng);
+    }
     const cppunivariate::span data{y.data(),y.size()};
     for (auto f : {profile32::Family::Weibull, profile32::Family::Gumbel,
                    profile32::Family::Frechet}) {
       const float mu = f==profile32::Family::Frechet ? .0625f : 0.f;
       auto run = [&](bool cert) {
+        if (binary64) {
+          auto r = profile64::fit(data,f,mu,cert);
+          if (r.status != (cert ? profile32::Status::Certified : profile32::Status::Proposal))
+            std::abort();
+          return r.first.hi+r.second.hi;
+        }
         auto r = profile32::fit({x.data(),x.size()},f,mu,cert);
         if (r.status != (cert ? profile32::Status::Certified : profile32::Status::Proposal))
           std::abort();
@@ -65,15 +75,36 @@ void benchmark() {
 }
 }  // namespace
 
-int main(int argc, char**) {
-  if (argc>1) {
-    benchmark();
+int main(int argc, char** argv) {
+  if (argc==2 && std::string(argv[1])=="kernels64") {
+    double gap, base, exponent;
+    while (std::cin >> gap >> base >> exponent) {
+      if (!(gap>=0 && base>0 && std::isfinite(gap/base) && std::abs(exponent)<=300))
+        return 2;
+      const auto l = profile64::detail::log_increment(gap,base);
+      const auto e = profile64::detail::exponential(exponent);
+      std::printf("%a %a %a %a\n",l.hi,l.lo,e.hi,e.lo);
+    }
+    return 0;
+  }
+  const bool binary64 = argc>1 && std::string(argv[1])=="binary64";
+  if (argc>(binary64 ? 2 : 1)) {
+    benchmark(binary64);
     return 0;
   }
   int family;
   double mu;
   std::size_t n;
   while (std::cin >> family >> mu >> n) {
+    if (binary64) {
+      if (family < 0 || family > 2 || n > (1u<<24)) return 2;
+      std::vector<double> x(n);
+      for (double& v : x) if (!(std::cin >> v)) return 2;
+      const auto r = profile64::fit({x.data(),x.size()},static_cast<profile32::Family>(family),mu);
+      std::printf("%d %a %a %a %a %a %a\n",int(r.status),r.first.hi,r.second.hi,
+                  r.first.lo,r.first_radius,r.second.lo,r.second_radius);
+      continue;
+    }
     if (family < 0 || family > 2 || n > (1u<<24) ||
         std::abs(mu) > std::numeric_limits<float>::max()) return 2;
     std::vector<float> x(n);
