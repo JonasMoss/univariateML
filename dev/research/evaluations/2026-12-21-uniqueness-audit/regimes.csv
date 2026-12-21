@@ -1,4 +1,4 @@
-family,held,met_by,extra_evidence,rule_fully_lean,claim_sha256
+family,held,met_by,extra_evidence,lean_grade_suffices,claim_sha256
 bbinom,all free,procedure,,no,87d5280ed7f7
 bbinom,alpha,procedure,,no,ebc87791dddc
 bbinom,alpha+size,exact,,yes,e59ee23c434b

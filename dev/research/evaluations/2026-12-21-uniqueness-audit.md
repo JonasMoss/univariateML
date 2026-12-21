@@ -197,8 +197,12 @@ The known reflected ties lie in the null sets.
 * **Terse claims.** The claims for `cmb` held `prob`, `nu+prob` and `size`, `nhyper` held `r`, and `hyper` held `N+k` and
   `N+m` do not repeat that their searches are finite or give the full criterion. Their criterion and failure claims or
   the cited Lean theorems do.
-* **Written proofs.** The rule does not ask for Lean. For 419 regimes everything the rule needs is graded Lean. For the other
-  104 at least part of it is a written proof, including all 23 listed above.
+* **Written proofs.** The rule does not ask for Lean. For 419 regimes the whole atlas claim is graded Lean and is enough
+  for the rule. That grade does not settle the other 104. In many of them only extra detail is unformalized: the Lomax
+  claim is graded written for its peak ordering, while
+  [Lean has the almost-everywhere uniqueness](../../lean/UnivariateML/Family/AE2Lomax.lean) the rule needs. 69 of the 104
+  have an almost-everywhere Lean theorem attached, though some cover only part of the case. The other 35 have none,
+  including 14 of the 17 regimes proved in this note. The 104 have not been sorted by what the rule still lacks in Lean.
 * **Scope.** Truncation and the zero modifiers are outside the 523 regimes.
 
 ## Checks

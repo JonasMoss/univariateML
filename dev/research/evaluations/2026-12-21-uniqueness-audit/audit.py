@@ -68,7 +68,7 @@ assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys()
 
 out = io.StringIO()
 writer = csv.writer(out, lineterminator='\n')
-writer.writerow(['family', 'held', 'met_by', 'extra_evidence', 'rule_fully_lean', 'claim_sha256'])
+writer.writerow(['family', 'held', 'met_by', 'extra_evidence', 'lean_grade_suffices', 'claim_sha256'])
 tally, lean = collections.Counter(), collections.Counter()
 for row in atlas:
     how, evidence = verdict(row)
@@ -87,4 +87,4 @@ else:
 for how, label in LABELS.items():
     print(f'| {label} | {tally[how]} |')
 print(f'| **Total** | **{len(atlas)}** |')
-print(f'fully Lean: {sum(lean.values())}; by verdict: {dict(lean)}')
+print(f'Lean grade suffices: {sum(lean.values())}; by verdict: {dict(lean)}')
