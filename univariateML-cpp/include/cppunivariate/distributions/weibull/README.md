@@ -170,6 +170,7 @@ uses rational witnesses and tests the native pilot on four samples.
 
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the C++ rational witness against the original sample. Acceptance certifies both joint coefficients without a midpoint exclusion assumption.
+The held variants check scale or shape at both public rounding cuts.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/WeibullHeld.lean)
 cover both single-free fits.

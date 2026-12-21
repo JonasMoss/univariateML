@@ -106,6 +106,35 @@ bool witness(std::ostream& out, cppunivariate::span xs, double shape, double sca
 #include "exact.hpp"
 #include "inverse.hpp"
 #include "rectangle.hpp"
+#include "held_cuts.hpp"
+#include "held_reflect.hpp"
+
+struct HeldModel {
+  std::string_view name;
+  certified64::Family family;
+  certified64::Free free;
+};
+
+std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, double threshold) {
+  using certified64::Family;
+  const bool center = model.free == certified64::Free::Center;
+  if (center && model.family == Family::Logistic) {
+    Word word;
+    if (held_reflect(xs, fixed, word))
+      return "ok " + std::to_string(word) + " 1 reflect";
+  }
+
+  const auto result = certified64::fit_held(xs, model.family, model.free, fixed, threshold);
+  if (result.status != certified64::Status::Certified || !result.coefficients ||
+      !result.in_domain) return "defer";
+  const double value = result.coefficients->front();
+  const bool location = center && (model.family == Family::Logistic || model.family == Family::Gumbel);
+  if (!std::isfinite(value) || (!location && value <= 0)) return "defer";
+  std::ostringstream out;
+  out << "ok " << certified64::exact::bits(value) << " 1 cuts";
+  if (!held_cuts(out, xs, model.family, center, fixed, threshold, value)) return "defer";
+  return out.str();
+}
 
 std::string profile_reply(cppunivariate::span xs, certified64::Family family,
                           double threshold) {
@@ -161,6 +190,30 @@ std::string reply(const std::string& line) {
   std::vector<Word> words(n);
   for (auto& word : words)
     if (!number(rest, word)) return "error";
+  using certified64::Free;
+  static constexpr HeldModel held[] = {
+    {"weibull_scale", Family::Weibull, Free::Center},
+    {"weibull_shape", Family::Weibull, Free::Shape},
+    {"frechet_scale", Family::Frechet, Free::Center},
+    {"frechet_shape", Family::Frechet, Free::Shape},
+    {"gumbel_location", Family::Gumbel, Free::Center},
+    {"gumbel_scale", Family::Gumbel, Free::Spread},
+    {"logistic_location", Family::Logistic, Free::Center},
+    {"logistic_scale", Family::Logistic, Free::Spread},
+    {"loglogistic_scale", Family::LogLogistic, Free::Center},
+    {"loglogistic_shape", Family::LogLogistic, Free::Shape},
+  };
+  for (const auto& model : held) {
+    if (name != model.name) continue;
+    Word threshold = 0;
+    if (!number(rest, fixed) ||
+        (model.family == Family::Frechet && !number(rest, threshold)) ||
+        !rest.empty()) return "error";
+    std::vector<double> xs;
+    for (const auto word : words) xs.push_back(word_double(word));
+    return line + " " + held_reply({xs.data(), xs.size()}, model,
+                                   word_double(fixed), word_double(threshold));
+  }
   if (name == "frechet" || name == "normal_mean" || name == "normal_sd" ||
       name == "halfnormal_center" || name == "halfnormal_spread" ||
       name == "laplace" || name == "binomial" || name == "negbinomial" ||

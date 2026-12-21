@@ -115,6 +115,55 @@ class Wire(unittest.TestCase):
                              k=box(1, 10**80 - 1), faces=(box(0, 1),) * 256)
         self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), r), c)
 
+    def test_held_cuts(self):
+        box = wire.Box
+        for family in ("weibull_scale", "weibull_shape", "frechet_scale", "frechet_shape",
+                       "loglogistic_scale", "loglogistic_shape", "logistic_location",
+                       "gumbel_location", "logistic_scale", "gumbel_scale"):
+            logged = family.startswith(("weibull_", "frechet_", "loglogistic_"))
+            location = family.endswith("_location")
+            threshold = 0 if family.startswith("frechet_") else None
+            r = wire.Request(family, (1, 2), 3, threshold)
+            prefix = f"U1 {family} 2 1 2 3".encode() + (b" 0" if threshold is not None else b"")
+            self.assertEqual(wire.encode_request(r), prefix + b"\n")
+            c = wire.Certificate(r, "ok", 0 if location else 4, flag=1, mode="cuts",
+                                 e_lower=(box(5, 6), box(7, 8)), e_upper=(box(9, 10), box(11, 12)))
+            data = prefix + (b" ok 0" if location else b" ok 4") + b" 1 cuts"
+            if logged:
+                c = replace(c, z=(box(-8, -7), box(-6, -5)), lower=box(-4, -3), upper=box(-2, -1))
+                data += b" -8 -7 -6 -5 -4 -3 -2 -1"
+            data += b" 5 6 7 8 9 10 11 12\n"
+            self.assertEqual(wire.encode_certificate(c), data)
+            self.assertEqual(wire.decode_certificate(data, r), c)
+            self.assertEqual(wire.decode_certificate(prefix + b" defer\n", r), wire.Certificate(r, "defer"))
+            for bad in (replace(c, mode=None), replace(c, flag=0), replace(c, second=1),
+                        replace(c, first=0x7ff0000000000000 if location else 0),
+                        replace(c, e_lower=()), replace(c, e_upper=(box(1, 10**40),) * 2),
+                        replace(c, z=() if logged else (box(0, 1),) * 2),
+                        wire.Certificate(r, "invalid")):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+            for bad in (replace(r, fixed=None), replace(r, threshold=1 if threshold is None else None)):
+                with self.assertRaises(ValueError):
+                    wire.encode_request(bad)
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(data, replace(r, fixed=4))
+            if threshold is not None:
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(data, replace(r, threshold=2**63))
+
+    def test_held_reflect(self):
+        r = wire.Request("logistic_location", (0, 1), 2)
+        c = wire.Certificate(r, "ok", 2**63 + 1, flag=1, mode="reflect")
+        data = b"U1 logistic_location 2 0 1 2 ok 9223372036854775809 1 reflect\n"
+        self.assertEqual(wire.encode_certificate(c), data)
+        self.assertEqual(wire.decode_certificate(data, r), c)
+        for bad in (replace(c, request=replace(r, family="gumbel_location")),
+                    replace(c, mode="cuts"), replace(c, mode="pair"), replace(c, pair=1),
+                    replace(c, first=0xfff0000000000000)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_maximum_fields(self):
         r = wire.Request("weibull", (wire.WORD_MAX,) * 64)
         m = 10**40 - 1

@@ -10,9 +10,10 @@ held parameter leaves that count unchanged. All calls here belong to
 [existing accuracy contract](../design/accuracy-contract.md).
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-checks 19 of the 29 C++ configurations in a separate Lean process.
-All 14 exact fits and all five joint profile fits use the original sample
-and any fixed parameter. The ten single-free profile fits still use separate replay.
+covers **all 29 C++ configurations** in a separate Lean process.
+For the 14 exact, five joint profile and ten held profile fits, replay
+uses the original words, including any hold and Fréchet threshold.
+The producer can still defer on individual samples.
 
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |

@@ -465,6 +465,7 @@ translation even if their binary64 excesses coincide.
 
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the original words and fixed threshold, including a case where rounding the excess first moves the shape by one word.
+For a single free coefficient the request carries the other coefficient and the threshold as separate words.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding with a fixed threshold and either shape or scale free.

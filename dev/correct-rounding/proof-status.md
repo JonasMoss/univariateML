@@ -5,7 +5,9 @@
 **All 14 exact configurations have executable Lean proofs.**
 The sample and any held parameter determine the outcome, the free
 coefficient words and the domain flag. For the five joint and ten held profile
-fits, Lean checks rational witnesses for all free coefficient words. The audit does not verify the execution of the C++ fitter.
+fits, Lean checks rational witnesses for all free coefficient words. [Portable replay](../validation/rounding/certificates/README.md)
+exercises all 29 configurations, including exact reflection for logistic
+location with fixed scale. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
 

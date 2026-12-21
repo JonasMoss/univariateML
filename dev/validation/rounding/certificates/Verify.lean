@@ -3,6 +3,7 @@ import UnivariateML.Family.GumbelCheck
 import UnivariateML.Family.FrechetCheck
 import UnivariateML.Family.LogLogisticCheck
 import UnivariateML.Family.Certificate
+import UnivariateML.Family.HeldCheck
 
 /-!
 Standalone U1 verifier. Each independently supplied request is followed by
@@ -127,15 +128,58 @@ private def check {n : ℕ} (family : String) (xs : Fin n → ℕ)
     else failure
   | _ => failure
 
+/-- The boolean says whether the free word is the center on the model axis. -/
+private def heldFamily : String → Option (Held.Family × Bool)
+  | "weibull_scale" => some (.weibull, true)
+  | "weibull_shape" => some (.weibull, false)
+  | "frechet_scale" => some (.frechet, true)
+  | "frechet_shape" => some (.frechet, false)
+  | "gumbel_location" => some (.gumbel, true)
+  | "gumbel_scale" => some (.gumbel, false)
+  | "logistic_location" => some (.logistic, true)
+  | "logistic_scale" => some (.logistic, false)
+  | "loglogistic_scale" => some (.loglogistic, true)
+  | "loglogistic_shape" => some (.loglogistic, false)
+  | _ => none
+
+private def checkHeld {n : ℕ} (f : Held.Family) (center : Bool) (xs : Fin n → ℕ)
+    (fixed mu : ℕ) : Parser Bool := do
+  guard ((← token) == "ok")
+  let v ← outputWord
+  guard ((← token) == "1")
+  if f.logged || !center then guard (0 < v && v < stop)
+  match ← token with
+  | "reflect" =>
+    guard (f == .logistic && center)
+    return Held.reflection xs fixed Fin.rev v
+  | "cuts" =>
+    -- For real-axis families, Held.axisBox constructs exact point boxes
+    -- from the original words. The log witnesses are unused.
+    let dummy : Box := ⟨0, 0⟩
+    let z ← if f.logged then boxes n else pure (fun _ ↦ dummy)
+    let lower ← if f.logged then box else pure dummy
+    let upper ← if f.logged then box else pure dummy
+    let w : Held.Witness n := ⟨z, lower, upper, ← boxes n, ← boxes n⟩
+    return Held.check 6 34 f center xs fixed mu w v
+  | _ => failure
+
 private def verify (request certificate : String) : Option Bool := do
   let "U1" :: family :: count :: data := request.splitOn " " | none
   let n ← word count
-  guard (1 ≤ n && n ≤ 64 && (n == data.length || n + 1 == data.length))
+  guard (1 ≤ n && n ≤ 64 && n ≤ data.length && data.length ≤ n + 2)
   let words ← data.mapM word
   let xs := (words.take n).toArray
   let sample := fun i : Fin xs.size ↦ xs[i]
-  let fixed := words[n]?
   let suffix ← certificate.dropPrefix? (request ++ " ")
+  if let some (f, center) := heldFamily family then
+    let fixed ← words[n]?
+    let mu := words[n + 1]?
+    guard (mu.isSome == (f == .frechet))
+    let parser := checkHeld f center sample fixed (mu.getD 0)
+    let (ok, []) ← parser.run (suffix.copy.splitOn " ") | none
+    return ok
+  guard (data.length ≤ n + 1)
+  let fixed := words[n]?
   if let some expected := PortableExact.run family sample fixed then
     return suffix.copy == expected
   let (ok, []) ← (check family sample fixed).run (suffix.copy.splitOn " ") | none

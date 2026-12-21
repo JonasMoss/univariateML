@@ -1,7 +1,8 @@
 # U1 portable fit certificates
 
-U1 covers 14 exact and five profile fits. Each certificate is plain ASCII
-data. A verifier needs the **original request supplied independently**. After
+U1 covers 14 exact fits, five joint profile fits and ten profile fits
+with a held parameter. Each certificate is plain ASCII data.
+A verifier needs the **original request supplied independently**. After
 acceptance, use the outcome, words and domain flag from the verified record.
 Acceptance says nothing about a result carried separately.
 
@@ -13,15 +14,17 @@ no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Only negative box
 endpoints take a minus sign. Reject `-0`, plus signs and extra fields.
 
-A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append one
-word after the sample exactly when the table specifies a fixed parameter.
+A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
+the fixed words after the sample in the order shown. For single-free
+Fréchet fits, the threshold always follows the held shape or scale,
+including when the threshold is zero.
 Each word is an unsigned integer in [0, 2⁶⁴ − 1]. Unless marked int64 it
 represents IEEE binary64 bits with the sign in bit 63. Preserve order,
 signed zeros and all nonfinite encodings. Never convert a word through a
 decimal floating-point value. For int64 fields, subtract 2⁶⁴ from words
 at least 2⁶³ to recover the signed integer.
 
-| Family token | Observations | Fixed word | Returned words in order |
+| Family token | Observations | Fixed words in order | Returned words in order |
 |---|---|---|---|
 | `normal` | binary64 | — | mean, sd |
 | `normal_mean` | binary64 | sd | mean |
@@ -42,6 +45,16 @@ at least 2⁶³ to recover the signed integer.
 | `gumbel` | binary64 | — | location, scale |
 | `logistic` | binary64 | — | location, scale |
 | `loglogistic` | binary64 | — | shape, scale |
+| `weibull_scale` | binary64 | shape | scale |
+| `weibull_shape` | binary64 | scale | shape |
+| `gumbel_location` | binary64 | scale | location |
+| `gumbel_scale` | binary64 | location | scale |
+| `frechet_scale` | binary64 | shape, threshold | scale |
+| `frechet_shape` | binary64 | scale, threshold | shape |
+| `logistic_location` | binary64 | scale | location |
+| `logistic_scale` | binary64 | location | scale |
+| `loglogistic_scale` | binary64 | shape | scale |
+| `loglogistic_shape` | binary64 | scale | shape |
 
 The producer reads one request per line. It echoes the entire request
 byte for byte up to LF, appends one space and a payload, then writes LF.
@@ -85,7 +98,7 @@ these single-token alternatives, subject to that same recomputation.
 
 ### Profile witnesses
 
-The final five rows require `ok first second 1` and a witness for the
+The five joint profile fits require `ok first second 1` and a witness for the
 checker with `m = 6` and `d = 34`. Both words must encode finite values,
 strictly positive except for a location. Each box expands to two integers
 `lo hi` with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶
@@ -138,6 +151,36 @@ must have a common sum for logistic or a common product for log-logistic.
 The verifier derives the product exactly from the first and last values.
 Symmetry replaces the left and right checks, but both arrays remain
 present in the record.
+
+#### Profile fits with one free parameter
+
+The last ten family tokens name the free parameter. Use `ok word 1 cuts`
+followed by the fields below. The result must be finite and, except for
+location, strictly positive. Use the ordinary 10²⁶ box denominator and
+the same `m = 6` and `d = 34` as for joint fits.
+
+```text
+[z[0] ... z[n-1] lower upper] eLower[0] ... eLower[n-1] eUpper[0] ... eUpper[n-1]
+```
+
+For Weibull, Fréchet and log-logistic the bracketed fields are required.
+Each `z[i]` encloses the log observation yᵢ, using log(xᵢ − threshold)
+for Fréchet. The `lower` and `upper` boxes enclose the log scale c at the
+two rounding cuts. When shape is free they both enclose the log of the
+fixed scale. Set k to the shape.
+
+For Gumbel and logistic omit the bracketed fields. The verifier uses
+exact yᵢ = xᵢ and location c. Set k to the reciprocal scale.
+
+At the exact lower and upper cuts of the **free** parameter, keep the
+other parameter fixed. The corresponding `eLower` and `eUpper` boxes
+enclose exp(k(yᵢ − c)) for Weibull, logistic and log-logistic, or
+exp(k(c − yᵢ)) for Fréchet and Gumbel.
+
+Only `logistic_location` also permits `ok word 1 reflect` with no further
+fields. The verifier checks that reversed pairs have a common sum, that
+the fixed scale is positive and finite, and that half the sum rounds to
+the claimed location, including nearest-even midpoint ties.
 
 ## Reference codec
 

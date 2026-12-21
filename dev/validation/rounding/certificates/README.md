@@ -7,8 +7,9 @@ and give [Verify.lean](Verify.lean) the original request followed by the
 producer's response. Only use the outcome in the accepted record. The
 verifier reads data from stdin and never evaluates generated source.
 
-U1 covers **19 of 29** native configurations with samples of 1 to 64
-observations. The ten single-free profile fits have [separate checks](../held.md).
+U1 covers **all 29** native configurations with samples of 1 to 64
+observations. Supply the held parameter and any Fréchet threshold as
+separate original words in the order given in the [format](FORMAT.md).
 
 * For all 14 exact configurations Lean recomputes the full outcome,
   including any held parameter. [PortableExact](../../../lean/UnivariateML/Family/PortableExact.lean)
@@ -24,9 +25,15 @@ observations. The ten single-free profile fits have [separate checks](../held.md
   a rectangle in location and precision. Lean checks the face signs or
   uses exact symmetry to establish the center. The finer coordinate grid
   allows an exact midpoint between adjacent binary64 values near one.
+* For the ten [held profile fits](../held.md#lean-held-replay),
+  [the producer](held_cuts.hpp) proposes enclosures at both public cuts
+  of the free word. Lean checks both signs with the same fixed parameter.
+  For logistic location with scale fixed, [exact reflection](held_reflect.hpp)
+  takes priority. If reversed pairs have a common sum, half that sum gives
+  the center even at a rounding tie. Lean rechecks the pairing and rounding.
 
 For each profile the [typed checkers](../../../correct-rounding/proof-status.md)
-verify both public words against the same global maximizer with rational
+verify the free words against the same global maximizer with rational
 arithmetic. The fixed grids, exponential range and native fitter can limit
 coverage. A deferred or rejected record leaves the result unverified.
 The theorems exclude byte parsing, dispatch, rendering, IO, compilation and
@@ -42,7 +49,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
   UnivariateML.Family.PortableExact UnivariateML.Family.GumbelCheck \
-  UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck
+  UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
 dir=dev/validation/rounding/certificates
 g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
@@ -50,6 +57,7 @@ g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
 python3 "$dir/test_wire.py"
 python3 "$dir/check_bridge.py" /tmp/u-produce
 python3 "$dir/check_extended.py" /tmp/u-produce
+python3 "$dir/check_held_bridge.py" /tmp/u-produce
 ```
 
 For a single Weibull fit on 1, 2 and 3, the following prints `accept`.
@@ -66,14 +74,21 @@ exit. [check_bridge.py](check_bridge.py) implements these checks.
 
 ## Recorded replay
 
-The two drivers checked 81 valid records, 146 negative cases and one
-post-error recovery pair. Both producers and verifiers ran in batches.
-All 21 malformed producer requests returned `error`.
+The three drivers checked 120 valid records, 386 negative cases and one
+post-error recovery pair. The producer and verifier ran in batches.
+All 105 malformed producer requests returned `error`.
 
 | Driver | Accepted records | Negative cases | Production | Valid replay | Negative replay |
 |---|---|---:|---:|---:|---:|
-| [Original](check_bridge.py) | 21 normal, 4 Weibull | 46 plus recovery | 0.088 s | 11.046 s | 10.843 s |
-| [Extension](check_extended.py) | 37 exact, 19 profile | 100 | 0.331 s | 9.659 s | 5.193 s |
+| [Original](check_bridge.py) | 21 normal, 4 Weibull | 46 plus recovery | 0.155 s | 29.207 s | 22.241 s |
+| [Extension](check_extended.py) | 37 exact, 19 profile | 100 | 0.251 s | 22.493 s | 19.671 s |
+| [Held profiles](check_held_bridge.py) | 28 cut witnesses, 11 reflections | 240 | 0.048 s | 9.217 s | 8.127 s |
+
+Each of the ten held configurations has an accepted cut witness.
+Reflection also handles both midpoint parities, signed underflow and sums
+above binary64 range. Lean rejected a false symmetry whose unequal pair
+sums round to the same binary64 value. The held negatives include three
+producer deferrals for invalid or unbounded fits.
 
 The extension includes signed integer endpoints, substituted holds, wrong
 coefficient words, damaged probes and rectangle faces. Both logistic midpoint

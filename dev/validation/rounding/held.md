@@ -160,6 +160,12 @@ exhaustion and replay. Counts describe this selected corpus.
 
 ## Lean held replay
 
+The [portable verifier](certificates/README.md) reads the original sample,
+held word and any Fréchet threshold independently of the C++ response.
+The [wire format](certificates/FORMAT.md) names each fit by its free
+coordinate. For logistic location the producer first tries exact pairing
+in reverse order. This also works when the ordinary strict signs defer.
+
 [Held.check_correct](../../lean/UnivariateML/Family/HeldCheck.lean)
 covers both directions in each of the five rows above. Acceptance proves
 that the full conditional maximizing set is a singleton and the candidate

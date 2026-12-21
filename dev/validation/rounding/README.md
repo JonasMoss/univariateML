@@ -6,9 +6,10 @@
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
 The [portable certificate replay](certificates/README.md)
-checks 19 of the 29 C++ configurations in a separate Lean process.
-All 14 exact fits and all five joint profile fits use the original sample
-and any fixed parameter. The ten single-free profile fits still use separate replay.
+covers **all 29 C++ configurations** in a separate Lean process.
+For the 14 exact, five joint profile and ten held profile fits, replay
+uses the original words, including any hold and Fréchet threshold.
+The producer can still defer on individual samples.
 
 [Shared C++17 binary64 fits](native/certification64.md) return coefficients
 only when certified. Five joint and ten held profile configurations
