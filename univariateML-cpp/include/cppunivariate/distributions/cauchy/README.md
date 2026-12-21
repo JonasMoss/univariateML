@@ -340,3 +340,11 @@ is $\sigma^2=(\mu-a)(b-\mu)$, $a<\mu<b$; `maximizer_support` retains
 $(a,b)$ to specify this continuum. With scale held below
 $(b-a)/2$, the two location maxima are
 $(a+b)/2 \pm\sqrt{(b-a)^2/4-\sigma^2}$.
+
+## Joint rounding pilot
+
+The [disk certificate](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
+verifies stationary points and binary64 rounding in a separate Python checker.
+For three levels with each count strictly below half the sample size, it
+computes the exact location and squared scale. More levels can use a
+rational disk around a proposed fit. The C++ stopping rule above is unchanged.
