@@ -162,3 +162,8 @@ When every positive right-censoring time is strictly below a held scale, shape t
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
+
+For positive nonconstant uncensored data the [Lean checker](../../../../../dev/lean/UnivariateML/Family/WeibullCheck.lean)
+verifies both proposed binary64 words against the same global maximizer.
+The [replay](../../../../../dev/validation/rounding/profiles.md#lean-weibull-replay)
+uses rational witnesses and tests the native pilot on four samples.

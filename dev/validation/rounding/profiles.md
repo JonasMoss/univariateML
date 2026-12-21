@@ -122,3 +122,57 @@ sensitive to shared CPU load. Production comparisons belong to #97.
 | Weibull | 10,000 | 1470.85 | 62.75 | 23.4× |
 | Gumbel | 10,000 | 1351.84 | 38.53 | 35.1× |
 | Fréchet | 10,000 | 1238.95 | 56.86 | 21.8× |
+
+## Lean Weibull replay
+
+[Weibull.Check.check_correct](../../lean/UnivariateML/Family/WeibullCheck.lean)
+takes an accepted Boolean check on original binary64 words to the
+nearest-even shape and scale words of the same unique global maximum.
+It checks finite, strictly positive and nonconstant data. A failed check
+is inconclusive. The witness generator and native fitter can be wrong
+without invalidating the implication.
+
+For each proposed log interval, bound the exponential of each endpoint
+and compare to the original rational input. The [rational kernel](../../lean/UnivariateML/Generic/RationalExp.lean)
+uses a Taylor sum with a proved remainder after division by a positive
+integer. It raises the resulting bounds back to that integer power.
+For each positive shape probe $k$, repeat this procedure on
+$k\log x_i$ to bound $w_i=x_i^k$. The sign test encloses
+
+$$
+\sum_i w_i(1/k + \overline{\log x} - \log x_i).
+$$
+
+This is the score times a positive weight sum. Check a nonnegative
+lower bound at $a$ and a nonpositive upper bound at $b$, both inside
+the candidate shape cell. By [power mean monotonicity](../../lean/UnivariateML/Family/WeibullRounding.lean),
+the fitted scale lies between the two conditional scales. With positive
+scale cell cuts $L,U$, it suffices to prove
+
+$$
+nL^a < \sum_i x_i^a, \qquad \sum_i x_i^b < nU^b.
+$$
+
+These strict comparisons avoid any claim about scale midpoint exclusion.
+The checker can defer at ties, zero lower cuts, overflow or insufficient
+precision. It does not prove the native implementation or a uniform
+termination bound.
+
+After the [Lean build](README.md), from the repository root with Boost
+headers available, run the following. Set `BOOST_INCLUDE` to the directory
+containing `boost/` if needed.
+
+```sh
+sh dev/validation/rounding/native/build.sh /tmp/profile64
+export LEAN_NUM_THREADS=1
+export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
+python3 dev/validation/rounding/check_weibull.py /tmp/profile64
+```
+
+The [driver](check_weibull.py) uses Decimal bisection on $(0,32)$ to
+propose two probes and rational boxes on a grid of $10^{-26}$. Lean
+checks them with reduction factor 6 and 34 Taylor terms. All four
+C++ pairs passed, including repeated observations and values below one.
+All 28 negative checks failed acceptance as expected. Each sample tests
+the four single-coordinate neighbors, corrupted logs, swapped probes and
+corrupted weights. These executable checks are separate from the theorem audit.

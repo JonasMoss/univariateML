@@ -1,3 +1,4 @@
+import UnivariateML.Family.WeibullCheck
 import UnivariateML.Family.DiscreteLaplaceFit
 import UnivariateML.Family.NegBinomialFit
 import UnivariateML.Family.LaplaceFit
@@ -21,6 +22,13 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Generic.Rounding.decreasing
 #print axioms UnivariateML.Generic.Rounding.in_cell
 #print axioms UnivariateML.Weibull.shape_certificate
+#print axioms UnivariateML.Weibull.scale_mono
+#print axioms UnivariateML.Weibull.joint_certificate
+#print axioms UnivariateML.Generic.RationalExp.bounds_correct
+#print axioms UnivariateML.Generic.RationalExp.log_correct
+#print axioms UnivariateML.Generic.RationalExp.power_correct
+#print axioms UnivariateML.Weibull.Check.accept_correct
+#print axioms UnivariateML.Weibull.Check.check_correct
 #print axioms UnivariateML.Generic.ExactAccumulator.add_exact
 #print axioms UnivariateML.Generic.ExactAccumulator.accumulate_exact
 #print axioms UnivariateML.Generic.ExactAccumulator.total_exact

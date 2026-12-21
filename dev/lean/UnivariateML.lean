@@ -32,6 +32,8 @@ public import UnivariateML.Family.LaplaceFit
 public import UnivariateML.Family.DiscreteLaplaceFit
 public import UnivariateML.Family.NegBinomialFit
 public import UnivariateML.Family.WeibullRounding
+public import UnivariateML.Generic.RationalExp
+public import UnivariateML.Family.WeibullCheck
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace
 public import UnivariateML.Family.BetaBinomial

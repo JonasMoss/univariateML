@@ -61,6 +61,12 @@ a rational negative binomial probability. The discrete Laplace scale
 can be irrational, but its defining polynomial is strictly decreasing
 on the positive axis, so evaluation at a rational cut settles even equality.
 
+The [joint Weibull checker](../../validation/rounding/profiles.md#lean-weibull-replay)
+uses no Schanuel hypothesis. Strict rational enclosures suffice on each
+accepted input. The proof combines two score signs with Jensen’s inequality
+for the conditional power mean. A general exclusion of scale midpoints
+would address a different question about eventual separation from the cuts.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified
