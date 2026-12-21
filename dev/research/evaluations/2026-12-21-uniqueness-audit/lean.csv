@@ -1,7 +1,7 @@
 family,held,rule_in_lean,theorem,missing
 bbinom,all free,yes,AE17BBinomFree.finite_winning_sizes,
 bbinom,alpha,yes,AE17BBinomAlpha.held_alpha_classification,
-bbinom,size,part,D8BBinomSize.size_two_maximizers,uniqueness of the shape pair at sizes above two
+bbinom,size,part,AE17BBinomSize.attained_iff_existsUnique_of_curvature,the curvature inequality at stationary points for sizes above two
 betapr,all free,yes,AE9BetaPrime.all_free,
 bhatt,mu+sigma,yes,AE9Bhatt.held_mu_sigma,
 bhatt,sigma,yes,AE9Bhatt.held_sigma,

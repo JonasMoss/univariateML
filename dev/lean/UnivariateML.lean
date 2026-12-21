@@ -662,6 +662,8 @@ public import UnivariateML.Family.AE16Slash
 public import UnivariateML.Family.AE16Tukey
 public import UnivariateML.Family.AE17BBinomAlpha
 public import UnivariateML.Family.AE17BBinomFree
+public import UnivariateML.Family.AE17BBinomInterp
+public import UnivariateML.Family.AE17BBinomSize
 public import UnivariateML.Family.AE17BNBinom
 public import UnivariateML.Family.AE17BNBinomAlpha
 public import UnivariateML.Family.AE17DGamma
