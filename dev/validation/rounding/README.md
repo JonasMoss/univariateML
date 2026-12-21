@@ -147,3 +147,7 @@ held and either or both beta shapes free.
 [Conditional fits](conditional.md) cover fixed-location Laplace models,
 fixed-power transformed gamma models, Burr and inverse Burr, and either
 coefficient held in Gompertz, Lomax and Kumaraswamy.
+
+[Joint profiles](../../research/joint-profiles.md) cover Gompertz with
+both coefficients free and transformed gamma in either direction with
+only `shape1` held.

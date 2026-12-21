@@ -122,7 +122,10 @@ def boundaries():
     for f,h in MODELS:
         for x in ([],[math.nan],[math.inf]):
             assert verify(x,f,held=h)["outcome"]=="invalid_input"
-        for bad in ({},dict(h,unknown=1.)):
+        unsupported = [dict(h,unknown=1.)]
+        if f != "gompertz":
+            unsupported.append({})
+        for bad in unsupported:
             try:
                 verify([.25,.5],f,held=bad)
             except ValueError:

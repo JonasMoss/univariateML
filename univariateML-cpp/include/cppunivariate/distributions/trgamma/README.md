@@ -264,3 +264,5 @@ displacement until the physical scale is applied.
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding `shape2` and fitting either or both remaining parameters.
+
+See the [joint profile derivation and binary64 checks](../../../../../dev/research/joint-profiles.md).

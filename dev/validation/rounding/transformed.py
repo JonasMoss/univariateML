@@ -9,6 +9,7 @@ import absolute_distance
 from beta_transfers import REQUIRED as BETA_HOLDS, SHAPES
 import conditional_shapes
 import exponential_rates
+import joint_profiles
 import power_gamma
 import score_models
 import transformed_endpoint
@@ -74,13 +75,17 @@ def verify(sample, family, *, held=None, candidate=None, precisions=None):
     h = dict(held or {})
     if family!="dlaplace":
         h = {k:float(v) for k,v in h.items()}
+    joint = (family == "gompertz" and not h) or (
+        family in ("trgamma", "invtrgamma") and set(h) == {"shape1"})
     missing = set(REQUIRED.get(family, ())) - h.keys()
-    if missing:
+    if missing and not joint:
         raise ValueError(f"{family} requires held transform parameters {sorted(missing)}")
     if not h.keys() < set(names):
         raise ValueError("leave at least one free coefficient in "+str(names))
     engine = ENGINES[family]
-    if family in RATE_HOLD:
+    if joint:
+        engine = joint_profiles
+    elif family in RATE_HOLD:
         if not h:
             raise ValueError(f"{family} requires one held parameter")
         if RATE_HOLD[family] not in h:

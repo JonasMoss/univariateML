@@ -150,3 +150,5 @@ With $a$ held and positive sample sum, the strictly decreasing $b$ score is eval
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding either coefficient to fit the other.
+
+See the [joint profile derivation and binary64 checks](../../../../../dev/research/joint-profiles.md).
