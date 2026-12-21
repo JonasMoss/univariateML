@@ -19,6 +19,13 @@ logistic, Gumbel, Weibull and negative binomial. Only the Weibull scale exclusio
 there assumes SC. The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
+The [normal rounding proof](../../validation/rounding/native/exact64.md#lean-coverage)
+requires no transcendence assumption. Lean verifies the accumulator bounds
+and the ties-to-even comparison for consecutive grid points. Given decoded
+grid coordinates and successful integer tests with supplied endpoint flags,
+`Normal.joint_cells` locates both coordinates of the unique joint MLE.
+Exact ties are allowed.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

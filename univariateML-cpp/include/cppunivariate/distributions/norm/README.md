@@ -265,3 +265,8 @@ checks rounding of the free coefficients for each nonempty free subset.
 
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
+
+For the joint fit, the [Lean certificate](../../../../../dev/lean/UnivariateML/Family/NormalRounding.lean)
+proves that successful integer tests place the unique real MLE in the
+supplied rounding cells. The [proof scope](../../../../../dev/validation/rounding/native/exact64.md#lean-coverage)
+details which C++ operations still need verification.

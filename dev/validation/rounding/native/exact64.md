@@ -86,6 +86,27 @@ The generic primitives require the caller to establish capacity and
 nonnegative subtraction. Debug assertions check final carry and borrow.
 Reciprocal sums with growing odd denominators are outside this design.
 
+## Lean coverage
+
+[ExactAccumulator](../../../lean/UnivariateML/Generic/ExactAccumulator.lean)
+models carry propagation by division and remainder. Under the input bounds
+above, Lean proves that 72 words suffice for the positive and negative
+sums and the sum of squares. Its half-step is $2^{-1075}$, half the $h$
+used above. For consecutive grid points $m2^s h$ and $(m+1)2^s h$,
+`prefer_upper` proves that crossing the cut, or hitting it with odd $m$,
+is equivalent to choosing the closer point with ties to even.
+
+For a nonconstant sample, [Normal.joint_cells](../../../lean/UnivariateML/Family/NormalRounding.lean)
+uses the exact $S$ and $Q$ to locate the unique real MLE in two supplied
+cells. For each signed mean cut $K$, compare $2S$ with $nK$. For each
+nonnegative sd cut $K$, compare $4(nQ-S^2)$ with $n^2K^2$. The sd test
+therefore uses the exact mean even when the returned mean rounds away from it.
+
+The theorem takes decoded inputs, endpoints and tie ownership as hypotheses.
+The remaining capacity estimates above are written bounds. The proof does
+not verify C++ multiplication, decoding, signed zero handling or the search
+that selects the adjacent words. See the [audit instructions](../README.md).
+
 ## Reproduction
 
 From this directory, with python-flint available for the Laplace driver,

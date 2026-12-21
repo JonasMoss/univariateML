@@ -101,17 +101,22 @@ probes must belong to the supplied real cell. This proves a statement about
 shape only. Binary64 decoding, ownership bits, score evaluation bounds,
 the scale reconstruction and the Python code remain outside this proof.
 
+The [normal certificate](native/exact64.md#lean-coverage) connects the
+integer moment tests to both coordinates of the unique joint MLE.
+It also covers midpoint ties between consecutive grid points.
+
 From the repository root with the [cloud setup](../../lean/README.md)
 and its default private root, run
 
 ```sh
-python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML.Family.WeibullRounding
+python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML.Family.WeibullRounding \
+  UnivariateML.Generic.ExactAccumulator UnivariateML.Family.NormalRounding
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 ```
 
-Lean 4.36.0 built these two targets and their imports. The
+Lean 4.36.0 built these four targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for each of the six theorems.
+`Classical.choice` and `Quot.sound` for the 14 audited theorems.
 The check did not rebuild the full root library.
 
 ## Profile verification
