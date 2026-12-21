@@ -112,3 +112,6 @@ The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-2
 ## R notes
 
 The endpoint estimate is exactly `max(x)`.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
+checks both free coefficients and each one-held fit.

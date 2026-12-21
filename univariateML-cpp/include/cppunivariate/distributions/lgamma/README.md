@@ -123,3 +123,6 @@ For constant $x_0>1$, put $y_0=\log x_0$ and rate $=k/y_0$. Stirling's formula g
 Held rate is returned unchanged. Shape estimation brackets the monotone gamma score; exhaustion preserves iteration failure.
 
 The 2026-10-31 diagnostic audit checks invalid and empty samples, including delegate paths. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the TASK-132 cases in the family C++ tests.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
+checks both free coefficients and each one-held fit.

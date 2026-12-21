@@ -139,3 +139,6 @@ With the second moment held, the shape radius adds rounding of the squared-data 
 ## Decision history
 
 2026-10-31 (diagnostic contract): Empty or invalid input carries a non-success status. Degeneracy depends on which coefficients are free, and delegate failures survive transformations. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the TASK-132 cases in `test.cpp` for the validation scope.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
+checks both free coefficients and each one-held fit.

@@ -140,3 +140,6 @@ Fitting uses the gamma sufficient statistics of $1/X$, retaining the Jacobian in
 ## Decision history
 
 2026-10-31 (TASK-132): failures survive the reciprocal transformation. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the appended cases in `test.cpp` for the validation scope.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
+checks both free coefficients and each one-held fit.

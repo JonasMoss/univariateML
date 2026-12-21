@@ -132,3 +132,7 @@ across those five families, with the Fréchet threshold fixed.
 
 [Exact closed-form certificates](exact.md) cover ten families in sixteen
 configurations, including fixed-size counts and translated half-normal fits.
+
+[Transformed families and gamma scores](transformed.md) cover log-normal,
+logit-normal, Pareto, power, gamma, inverse gamma, log-gamma and Nakagami
+with both coefficients free or either held.

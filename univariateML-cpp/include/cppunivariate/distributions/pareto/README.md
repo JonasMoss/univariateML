@@ -132,3 +132,6 @@ The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-2
 2026-11-01 (range portability): The log support ratio uses `log1p((x-b)/b)` near the endpoint and `log(x)-log(b)` when the ratio would overflow. The R concentration and `1e-300` to `1e300` tests cover both regimes. This rearranges the closed-form likelihood without changing its maximizer.
 
 With endpoint b held, a right-censoring bound at or below b contributes survival probability one. An entirely right-censored sample of such bounds leaves shape a unidentified.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
+checks both free coefficients and each one-held fit.

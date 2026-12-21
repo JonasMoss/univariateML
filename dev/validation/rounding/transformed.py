@@ -1,0 +1,99 @@
+"""Binary64 verification for eight transformed families, using python-flint."""
+import math
+import sys
+from fractions import Fraction
+
+from flint import ctx
+
+import transformed_endpoint
+import transformed_gamma
+import transformed_normal
+from exact import nearest
+from held import score_witness
+from profiles import PRECISIONS, witness
+from verifier import bits, check_exact, decode
+
+PARAMS = {
+    "lnorm": ("meanlog", "sdlog"), "logitnorm": ("mu", "sigma"),
+    "pareto": ("a", "b"), "power": ("alpha", "beta"),
+    "gamma": ("shape", "scale"), "invgamma": ("alpha", "beta"),
+    "lgamma": ("shapelog", "ratelog"), "naka": ("shape", "scale"),
+}
+ENGINES = {
+    **dict.fromkeys(("lnorm", "logitnorm"), transformed_normal),
+    **dict.fromkeys(("pareto", "power"), transformed_endpoint),
+    **dict.fromkeys(("gamma", "invgamma", "lgamma", "naka"), transformed_gamma),
+}
+SIGNED = ("meanlog", "mu")
+
+
+def certify(target, proposal):
+    if isinstance(target, Fraction):
+        z = nearest(target) if proposal is None else proposal
+        if not math.isfinite(z):
+            z = math.copysign(sys.float_info.max, z)
+        return check_exact(z, target, hex_ratio=True)
+    if callable(target):
+        # Only positive gamma parameters use score comparisons.
+        def sign(cut):
+            return 1 if cut <= 0 else target(cut)
+        return score_witness(sign, proposal)
+    return witness(target, proposal)
+
+
+def verify(sample, family, *, held=None, candidate=None, precisions=PRECISIONS):
+    """Fit or check a dictionary containing precisely the free coefficients."""
+    if family not in PARAMS:
+        raise ValueError("unsupported transformed family")
+    names = PARAMS[family]
+    h = {k:float(v) for k,v in (held or {}).items()}
+    if not h.keys() < set(names):
+        raise ValueError("hold at most one of "+str(names))
+    free = [k for k in names if k not in h]
+    x = list(map(float, sample))
+    p = None if candidate is None else {k:float(v) for k,v in candidate.items()}
+    if p is not None and (set(p)!=set(free) or not all(map(math.isfinite,p.values()))):
+        raise ValueError("propose finite values for exactly the free coefficients")
+    record = dict(family=family, inputs=list(map(bits,x)), held={k:bits(v) for k,v in h.items()},
+                  proposed=None if p is None else {k:bits(v) for k,v in p.items()},
+                  precisions=list(precisions))
+    if not record["precisions"] or any(type(t)!=int or t<64 for t in record["precisions"]):
+        raise ValueError("use a nonempty precision schedule of at least 64 bits")
+    if (not x or not all(map(math.isfinite,x)) or
+            any(not math.isfinite(v) or (k not in SIGNED and v<=0) for k,v in h.items())):
+        return dict(record,outcome="invalid_input")
+    x.sort()
+    overflow = None
+    for precision in record["precisions"]:
+        with ctx.workprec(precision):
+            outcome, targets, detail = ENGINES[family].targets(family,x,h)
+            record.update(outcome=outcome, detail=detail, precision=precision)
+            if outcome!="singleton":
+                return record
+            if targets.keys()!=set(free):
+                raise RuntimeError("incomplete coefficient set")
+            checks = {k:certify(targets[k], None if p is None else p[k]) for k in free}
+            record["coefficients"] = checks
+            decisions = {c["decision"] for c in checks.values()}
+            if "out_of_range" in decisions:
+                overflow = dict(record,decision="out_of_range")
+            if "inconclusive" in decisions:
+                continue
+            if overflow is not None:
+                return overflow
+            if "excluded" in decisions:
+                return dict(record,decision="excluded")
+            valid = all(k in SIGNED or decode(c["candidate"])>0 for k,c in checks.items())
+            return dict(record,decision="certified",candidate_in_domain=valid)
+    return overflow or dict(record,decision="inconclusive",reason="precision budget exhausted")
+
+
+def replay(record):
+    proposal = record["proposed"]
+    actual = verify(map(decode,record["inputs"]),record["family"],
+                    held={k:decode(v) for k,v in record["held"].items()},
+                    candidate=None if proposal is None else
+                    {k:decode(v) for k,v in proposal.items()},
+                    precisions=record["precisions"])
+    if actual!=record:
+        raise ValueError("transformed witness mismatch")

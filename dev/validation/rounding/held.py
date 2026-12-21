@@ -162,9 +162,16 @@ def verify(sample, family, *, held, candidate=None, precisions=PRECISIONS):
                 return d
         return None
 
-    # A center on the real axis is inside the data range. All other
-    # coordinates are positive, potentially above the overflow cut.
-    signed = free in ("mu","location")
+    return score_witness(sign, candidate, signed=free in ("mu","location"), record=r)
+
+
+def score_witness(sign, candidate, *, signed=False, record=None):
+    """Find or check a word given the sign of target minus each rational cut.
+
+    Signed targets must be finite and inside the range of binary64 data.
+    Positive targets are also checked against the overflow cut.
+    """
+    r = dict(decision="inconclusive") if record is None else record
     if not signed:
         outside = sign(OVERFLOW)
         if outside is None:
