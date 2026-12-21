@@ -253,7 +253,8 @@ almost every attained fit is unique. For `nig`, observations equal to the held l
 | `dblpareto` all free and held `left_rate`, `right_rate` | any | [AE17DoublePareto](../../lean/UnivariateML/Family/AE17DoublePareto.lean) |
 | `triang` held `a`, `b`, `a+b` | any | [AE17Triangular](../../lean/UnivariateML/Family/AE17Triangular.lean) |
 | `ged` held `nu`, `nu+sd` and `sged` held `nu+xi`, `nu+sd+xi`, for shape below one | 3 | [AE17GEDKnots](../../lean/UnivariateML/Family/AE17GEDKnots.lean) |
-| `sged` held `xi`, `sd+xi`, `mean+xi`, `mean+sd+xi` | 4 | [AE17SGEDMixed](../../lean/UnivariateML/Family/AE17SGEDMixed.lean) |
+| `sged` held `mean+xi`, `mean+sd+xi` | 4 | [AE17SGEDMixed](../../lean/UnivariateML/Family/AE17SGEDMixed.lean) |
+| `sged` held `xi`, `sd+xi`: one fit, or at shape one exactly the weighted medians with one pair of widths | 4 | [AE17SGEDMixed](../../lean/UnivariateML/Family/AE17SGEDMixed.lean) |
 | `sged` held `mean+nu+xi`, for shape below one | 5 | [AE17SGEDSubunit](../../lean/UnivariateML/Family/AE17SGEDSubunit.lean) |
 
 Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
