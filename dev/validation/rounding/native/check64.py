@@ -119,8 +119,30 @@ def check_kernels(exe):
     print(len(rows), "paired kernel checks")
 
 
+def check_boundaries(exe):
+    """Exercise all tail masks, small log increments and reduction splits."""
+    rng = random.Random(9477)
+    cases = []
+    for family in FAMILIES:
+        mu = -1. if family == "frechet" else 0.
+        for n in (*range(7, 25), *range(121, 138), 255, 256, 257, 513, 1025):
+            # Put different log branches in the same eight-wide group.
+            x = [rng.choice([1., math.nextafter(1., 2.), 1.003, 2., 2.001,
+                             rng.uniform(1., 2.)]) + mu for _ in range(n)]
+            x[0], x[-1] = 1.+mu, 2.001+mu
+            cases.append((family, mu, x))
+    for case, (status, pair, bounds) in zip(cases, batch(exe, cases)):
+        expected, ref, intervals = reference(case)
+        assert status == expected == "certified", case
+        assert tuple(map(bits, pair)) == tuple(map(bits, ref)), case
+        for (lo, hi), (l, r) in zip(bounds, intervals):
+            assert lo <= l <= r <= hi, case
+    print(len(cases), "lane and reduction boundary checks")
+
+
 def check(exe):
     check_kernels(exe)
+    check_boundaries(exe)
     groups, cases = zip(*corpus())
     results = Counter()
     neighbours = 0

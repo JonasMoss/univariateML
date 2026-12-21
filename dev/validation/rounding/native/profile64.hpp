@@ -114,8 +114,18 @@ inline bool supported(double v) {
 }
 }  // namespace detail
 
-inline Result fit(cppunivariate::span x, profile32::Family family,
-                  double mu = 0, bool certify = true) {
+}  // namespace profile64
+
+#if defined(__AVX512F__) && (defined(__GNUC__) || defined(__clang__)) && !defined(PROFILE64_SCALAR)
+#define PROFILE64_LANES
+#include "lanes64.hpp"
+#endif
+
+namespace profile64 {
+// The explicit scalar specialization is retained for paired comparisons.
+template<bool EnableLanes>
+inline Result fit_impl(cppunivariate::span x, profile32::Family family,
+                       double mu, bool certify) {
   constexpr auto unresolved = profile32::Status::Unresolved;
   constexpr auto invalid = profile32::Status::Invalid;
   const bool gumbel = family == profile32::Family::Gumbel;
@@ -142,9 +152,21 @@ inline Result fit(cppunivariate::span x, profile32::Family family,
   const detail::DD anchor = weibull ? detail::DD(high) : detail::two_sum(low,-mu);
   const double n = static_cast<double>(x.size());
   std::vector<double> approx(x.size());
-  std::vector<detail::DD> d(certify ? x.size() : 0);
+#ifdef PROFILE64_LANES
+  const bool wide = EnableLanes && certify && x.size() >= 8;
+  std::vector<double> correction_parts(wide ? x.size() : 0);
+  if (wide) detail::lanes::transform(x,low,high,anchor,family,approx,correction_parts);
+#else
+  constexpr bool wide = false;
+#endif
+  std::vector<detail::DD> d(certify && !wide ? x.size() : 0);
   double total=0, width=0;
   for (std::size_t i=0; i<x.size(); ++i) {
+    if (wide) {
+      total += approx[i];
+      width = std::max(width,approx[i]);
+      continue;
+    }
     const double v = x[i];
     const auto gap = weibull ? detail::two_sum(high,-v) : detail::two_sum(v,-low);
     const auto base = weibull ? detail::DD(v) : anchor;
@@ -168,7 +190,12 @@ inline Result fit(cppunivariate::span x, profile32::Family family,
   }
 
   // Use dimensionless scale u = true scale / s, evaluated at u = 1.
-  const auto m = detail::moments({d.data(),d.size()},detail::DD(1)/s);
+  const auto inverse = detail::DD(1)/s;
+  const auto m =
+#ifdef PROFILE64_LANES
+      wide ? detail::lanes::reduce({approx.data(),x.size()},{correction_parts.data(),x.size()},inverse) :
+#endif
+      detail::moments({d.data(),d.size()},inverse);
   const auto e = m.wt/m.w;
   const auto f = (1-m.t/n)+e;
   const auto slope = 1+(m.wt2/m.w-e*e);
@@ -199,5 +226,10 @@ inline Result fit(cppunivariate::span x, profile32::Family family,
   if (detail::inside(out.first,out.first_radius) && detail::inside(out.second,out.second_radius))
     out.status = profile32::Status::Certified;
   return out;
+}
+
+inline Result fit(cppunivariate::span x, profile32::Family family,
+                  double mu = 0, bool certify = true) {
+  return fit_impl<true>(x,family,mu,certify);
 }
 }  // namespace profile64

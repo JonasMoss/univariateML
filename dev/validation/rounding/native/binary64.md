@@ -1,5 +1,7 @@
 # Binary64 residual certificates
 
+[AVX-512 optimization and paired timings](speed64.md) follow this scalar pilot.
+
 [Native header](profile64.hpp) · [Checks and fallback](check64.py) ·
 [Profile mathematics](../profiles.md) · [Rounding contract](../README.md)
 
@@ -150,7 +152,7 @@ hardware FMA. The executable also accepts the original binary32 commands.
 
 ```sh
 python3 tables64.py
-sh build.sh /tmp/cr64 -march=native
+sh build.sh /tmp/cr64 -march=native -DPROFILE64_SCALAR
 python3 check64.py /tmp/cr64 2> /tmp/deferred64.jsonl
 taskset -c 1 nice -n 10 /tmp/cr64 binary64 bench
 ```

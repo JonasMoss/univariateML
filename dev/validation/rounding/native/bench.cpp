@@ -83,6 +83,14 @@ int main(int argc, char** argv) {
         return 2;
       const auto l = profile64::detail::log_increment(gap,base);
       const auto e = profile64::detail::exponential(exponent);
+#ifdef PROFILE64_LANES
+      namespace lane = profile64::detail::lanes;
+      const auto vl = lane::logarithm(lane::Pair(gap),lane::Pair(base));
+      const auto ve = lane::exponential8(lane::Pair(exponent));
+      if (_mm512_cvtsd_f64(vl.hi)!=l.hi || _mm512_cvtsd_f64(vl.lo)!=l.lo ||
+          _mm512_cvtsd_f64(ve.hi)!=e.hi || _mm512_cvtsd_f64(ve.lo)!=e.lo)
+        return 3;
+#endif
       std::printf("%a %a %a %a\n",l.hi,l.lo,e.hi,e.lo);
     }
     return 0;
