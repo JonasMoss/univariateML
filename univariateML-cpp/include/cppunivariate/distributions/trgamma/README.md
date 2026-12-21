@@ -261,3 +261,6 @@ For large gamma shape, density and cumulative probability use the
 centered argument $b\log(x/s)-\log(a)$ while the original binary64 ratio
 operands are still available. Quantile inversion retains the centered
 displacement until the physical scale is applied.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding `shape2` and fitting either or both remaining parameters.

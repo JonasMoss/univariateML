@@ -307,3 +307,6 @@ $r=(s/x_{\min})^c$. Its relative error contributes $1/c$ times as much to
 the public scale error. The original log ratios retain the input spacings
 before this map; a rounded reciprocal sample can otherwise perturb the
 weak shape direction while preserving the parent's numerical convergence.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding `shape2` and `scale` to fit `shape1`.

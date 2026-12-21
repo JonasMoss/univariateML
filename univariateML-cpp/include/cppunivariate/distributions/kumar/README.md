@@ -170,3 +170,6 @@ evaluation budget produce `IterationFailure`, never an unchecked fit.
 No finite limit model accompanies the constant-sample unbounded stop.
 
 The final profile enclosure bounds both a and b, including the sensitivity d log(b)/d log(a). Secant interpolation selects a point inside this signed box; likelihood rounding and a small residual alone do not establish coefficient accuracy. Refinement evaluations share the global profile-point ledger, allowing the certificate to finish a one-step proposal when the remaining budget suffices.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding either coefficient to fit the other.

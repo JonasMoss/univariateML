@@ -437,3 +437,6 @@ For concentrated samples, the held-shape likelihood must retain the small
 log ratio of each observation to the fitted scale: subtracting separately
 rounded logarithms can alter the reported value appreciably when the power
 is large. Final values use the public coefficients and close-ratio arithmetic.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding `shape2` and `scale` to fit `shape1`.

@@ -256,3 +256,6 @@ non-existence even when a finite MLE wins by less than the declared margin.
 The flag does not weaken the global certificate in `fit.certified`.
 
 With kappa held, writing the log-rate score as a count contribution plus signed logistic tails avoids cancellation when probabilities round to one. The count contribution is evaluated by fused multiply-add, so a held kappa near a ratio of integer counts is retained. The remaining terms share a logarithmic scale and use compensated summation. The derivative magnitude at a root is at least half the sum of the unsigned tail terms; this controls the error after scaling. Signs use a practical margin of eight machine epsilons times the logarithmic magnitudes and unsigned sum. An independently signed log-rate enclosure remains valid while a final raw-sign polish selects a point inside it. The physical rate is checked after exponentiation and normalization.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding either coefficient to fit the other.

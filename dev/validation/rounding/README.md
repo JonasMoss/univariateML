@@ -143,3 +143,7 @@ either one held, and two positive-count fits that preserve exact integers.
 [Fixed beta transformations](beta_transfers.md) cover beta prime,
 nonstandard beta, generalized beta, GB2 and F-Pareto with the transform
 held and either or both beta shapes free.
+
+[Conditional fits](conditional.md) cover fixed-location Laplace models,
+fixed-power transformed gamma models, Burr and inverse Burr, and either
+coefficient held in Gompertz, Lomax and Kumaraswamy.

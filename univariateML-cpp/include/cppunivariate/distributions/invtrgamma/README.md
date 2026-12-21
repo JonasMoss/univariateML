@@ -244,3 +244,6 @@ nonexistence, rather than invalid data.
 At large gamma shape, evaluation centers $b\log(s/x)-\log(a)$ using the
 original $s$ and $x$. Forming a rounded reciprocal first could lose a
 material fraction of the distribution's width.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding `shape2` and fitting either or both remaining parameters.

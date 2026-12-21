@@ -114,3 +114,6 @@ Constant data escape to a point mass only when location is free or held at that 
 The fit warns when the median interval contains multiple integers. Supplying `location` holds an integer centre, and supplying `scale` holds the geometric probability.
 
 The historical reference random generator permits a noninteger location by translating the integer lattice, while its density does not enforce that lattice. Such locations are outside this fitter's model.
+
+The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
+covers holding the location to fit the scale.
