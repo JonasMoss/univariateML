@@ -354,3 +354,11 @@ For held $\nu=1$, $\mu=0$ and observations $(0,d,2d)$, the scale
 maximizer is $d\sqrt{(\sqrt{73}-5)/6}$. At the smallest positive
 double $d$, rounding this scale cannot satisfy the coefficient contract;
 the fitter reports a numerical accuracy failure.
+
+## Exact rounding pilot
+
+For held $ν>0$, check support and use the held threshold or the sample minimum as location. Set $B=ν$.
+The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
+classifies the collapse exponent and proves nearest-even rounding for
+positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
+exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.

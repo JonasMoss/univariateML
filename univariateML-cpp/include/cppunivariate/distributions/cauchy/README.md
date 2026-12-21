@@ -340,3 +340,11 @@ is $\sigma^2=(\mu-a)(b-\mu)$, $a<\mu<b$; `maximizer_support` retains
 $(a,b)$ to specify this continuum. With scale held below
 $(b-a)/2$, the two location maxima are
 $(a+b)/2 \pm\sqrt{(b-a)^2/4-\sigma^2}$.
+
+## Exact rounding pilot
+
+With location held, set $ν=B=1$. This reduction does not apply to the free-location problem.
+The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
+classifies the collapse exponent and proves nearest-even rounding for
+positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
+exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.

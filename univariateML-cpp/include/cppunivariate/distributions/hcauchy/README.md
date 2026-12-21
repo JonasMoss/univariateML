@@ -134,3 +134,11 @@ Let $k$ count observations at the estimated or held endpoint. A finite positive 
 ## R notes
 
 Supply `mu` explicitly. Setting `mu = 0` gives the ordinary half-Cauchy model, while `mu = NULL` estimates the translated endpoint. Supplying `sigma` holds scale. Evaluation uses the internal density, distribution, quantile and random-generation functions.
+
+## Exact rounding pilot
+
+Check support, then use the held threshold or the sample minimum as location and set $ν=B=1$.
+The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
+classifies the collapse exponent and proves nearest-even rounding for
+positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
+exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.

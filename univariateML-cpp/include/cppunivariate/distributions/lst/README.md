@@ -391,3 +391,11 @@ At a held location equal to the exact center of sample reflection, the unique fi
 With ordinary scale held and an interior shape proposal, a joint interval cover can exclude other location and shape branches. The finite witness must beat both eligible shape tails, and contraction must enclose the root at the requested coefficient accuracy. An unclosed cover leaves the checked search flagged uncertified.
 
 For other held-location interior nominations with a separated positive normal-face coefficient, the monotone scale score encloses the full conditional scale tube at each shape. A finite certificate needs the entire shape cover and a joint root inclusion in the two free coordinates.
+
+## Exact rounding pilot
+
+Hold location and $ν>0$, and set $B=ν$.
+The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
+classifies the collapse exponent and proves nearest-even rounding for
+positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
+exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.
