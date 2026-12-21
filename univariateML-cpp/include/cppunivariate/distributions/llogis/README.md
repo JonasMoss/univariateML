@@ -167,6 +167,8 @@ encloses both free coefficients using log ratios and exact multiplicative symmet
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the logged scale cuts and derives any symmetry product from the original words.
 With one coefficient held, the verifier checks both public cuts of the free scale or shape.
+A [paired trial](../../../../../dev/validation/rounding/certificates/improvements.md)
+checks adaptive center widths for the joint fit on a second sample set.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.

@@ -26,6 +26,9 @@ is unconditional for words below 2⁶⁴. For all five joint profiles, acceptanc
 of the typed witness implies global optimality and correct rounding of both
 coordinates. This gives no guarantee that the producer can find such a
 witness on every sample.
+[Centered exponentials](../../validation/rounding/certificates/improvements.md)
+preserve the score and scale comparisons by cancellation of a positive
+factor. The proof requires no new midpoint exclusion assumption.
 
 The [normal rounding proof](../../validation/rounding/native/exact64.md#lean-coverage)
 requires no transcendence assumption. Lean verifies the accumulator bounds

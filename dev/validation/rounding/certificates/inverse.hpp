@@ -5,7 +5,7 @@ bool inverse_witness(std::ostream& out, cppunivariate::span xs,
   if (xs.empty() || !(second > 0) || !std::isfinite(second)) return false;
   if (frechet) {
     if (!(first > 0 && first < 1e14 && second > 0.002 && second < 404)) return false;
-  } else if (!(std::abs(first) < 6 && second > 1e-14)) return false;
+  } else if (!(std::abs(first) < 1e14 && second > 1e-14)) return false;
 
   std::vector<Real> logs;
   std::vector<Box> zs;
@@ -16,7 +16,7 @@ bool inverse_witness(std::ostream& out, cppunivariate::span xs,
       if (!(excess > 0.002 && excess < 404)) return false;
       logs.push_back(-log(excess));
     } else {
-      if (!(std::abs(x) < 6)) return false;
+      if (!(std::abs(x) < 1e14)) return false;
       logs.push_back(-Real(x));
     }
     mean += logs.back();
@@ -32,8 +32,8 @@ bool inverse_witness(std::ostream& out, cppunivariate::span xs,
 
   // Both transformed scales decrease in the original coordinate. Reverse
   // the cuts before comparing to the transformed power means.
-  const Real lower = frechet ? 1 / midpoint(second, INFINITY) : exp(-midpoint(first, INFINITY));
-  const Real upper = frechet ? 1 / midpoint(second, 0) : exp(-midpoint(first, -INFINITY));
-  return probe(out, scaled_floor(lo) - 10000, zs, lower) &&
-         probe(out, scaled_floor(hi) + 10000, zs, upper);
+  const Real lower = frechet ? -log(midpoint(second, INFINITY)) : -midpoint(first, INFINITY);
+  const Real upper = frechet ? -log(midpoint(second, 0)) : -midpoint(first, -INFINITY);
+  return probe(out, scaled_floor(lo) - 10000, zs, lower, frechet) &&
+         probe(out, scaled_floor(hi) + 10000, zs, upper, frechet);
 }

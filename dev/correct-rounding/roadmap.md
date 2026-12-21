@@ -23,8 +23,9 @@ output against independently supplied requests for all 29 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
 threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
 separates producer deferrals from rejected witnesses by family and hold.
-Next, test centered exponentials and adaptive rectangle widths on a new
-seed. Keep the original replay as the baseline.
+The [paired trial](../validation/rounding/certificates/improvements.md)
+tests centered exponentials and adaptive rectangles on a second seed.
+The next precision issue is separation when observations nearly coincide.
 
 ### A. Binary search
 

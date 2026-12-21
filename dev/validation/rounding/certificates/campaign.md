@@ -143,6 +143,11 @@ The Arb control took 86.45 seconds including a second C++ production run.
 
 ## Reproduce
 
+These baseline measurements used the producer at commit `0506a2852`.
+The [paired trial](improvements.md#reproduce) shows how to build that
+executable separately. Use it for all the baseline producer invocations
+below. The current producer can yield different witnesses and totals.
+
 Use the [producer build and Lean setup](README.md#reproduce) from the
 repository root. The original run used Python 3.12.14, GCC 14.2.0,
 Lean 4.36.0 and python-flint 0.9.0. Only the independent control needs

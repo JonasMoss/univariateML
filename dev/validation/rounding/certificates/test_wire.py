@@ -44,6 +44,30 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_shifted_probes(self):
+        box = wire.Box(0, 1)
+        p = wire.Probe(2, (box,), box, box)
+        for family in ("weibull", "frechet", "gumbel"):
+            req = wire.Request(family, (1,), 0 if family == "frechet" else None)
+            z = () if family == "gumbel" else (box,)
+            c = wire.Certificate(req, "ok", 1, 1, 1, z, p, p)
+            for a, b in ((0, -2), (3, 0), (-wire.GRID_MAX, wire.GRID_MAX)):
+                shifted = replace(c, a=replace(p, shift=a), b=replace(p, shift=b))
+                raw = wire.encode_certificate(shifted)
+                self.assertEqual(raw.count(b" shift "), int(a != 0) + int(b != 0))
+                self.assertEqual(wire.decode_certificate(raw, req), shifted)
+        req = wire.Request("gumbel", (1,))
+        c = wire.Certificate(req, "ok", 1, 1, 1, a=p, b=p)
+        raw = b"U1 gumbel 1 1 ok 1 1 1 shift -3 2 0 1 0 1 0 1 2 0 1 0 1 0 1\n"
+        self.assertEqual(wire.encode_certificate(replace(c, a=replace(p, shift=-3))), raw)
+        for bad in (b"0", b"-0", b"03", b"-03", b"+3", b"", b"shift 3",
+                    str(10**40).encode(), str(-10**40).encode()):
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(raw.replace(b"-3", bad), req)
+        for bad in (False, 0., 10**40, -10**40):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(replace(c, b=replace(p, shift=bad)))
+
     def test_fixed(self):
         for family in ("frechet", "normal_mean", "normal_sd", "halfnormal_center",
                        "halfnormal_spread", "laplace", "binomial", "negbinomial",

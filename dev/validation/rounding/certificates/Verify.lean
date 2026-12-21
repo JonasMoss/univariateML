@@ -50,9 +50,15 @@ private def boxes (n : ℕ) : Parser (Fin n → Box) := do
   return v.get
 
 private def probe (n : ℕ) : Parser (Probe n) := do
+  let shift ← if (← get).head? == some "shift" then do
+    let _ ← token
+    let s ← grid 40 26
+    guard (s != 0)
+    pure s
+  else pure 0
   let k ← grid 40 26
   guard (0 < k)
-  return ⟨k, ← boxes n, ← box, ← box⟩
+  return ⟨k, ← boxes n, ← box, ← box, shift⟩
 
 private def outputWord : Parser ℕ := do
   let some x := word (← token) | failure

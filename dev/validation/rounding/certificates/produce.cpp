@@ -2,6 +2,7 @@
 // its record against the original request with the independent Lean verifier.
 #include "../native/fit64.hpp"
 #include <boost/multiprecision/cpp_bin_float.hpp>
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -36,27 +37,40 @@ Box log_box(const Real& z) {
   return {i - 1, i + 2};
 }
 
-// Covers 6 34 requires both log endpoints and both power arguments
-// within [-6,6]. This also keeps the emitted numerators well below 10^40.
-bool power(std::ostream& out, const Integer& k, const Box& z) {
-  const Integer g2 = grid * grid;
-  if (z.lo < -6 * grid || z.hi > 6 * grid ||
-      k * z.lo < -6 * g2 || k * z.hi > 6 * g2) return false;
-  const Real factor = Real(k) / Real(g2);
-  out << Box{scaled_floor(exp(factor * Real(z.lo))) - 1,
-             scaled_floor(exp(factor * Real(z.hi))) + 2};
-  return true;
-}
-
+// Only the exponential arguments move. Keep the original log boxes for
+// the data, score residual and public cut checks. Apply the same multiplier
+// exp(-k * shift) to every weight and the cut power within this probe.
 bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
-           const Real& cut) {
+           const Real& log_cut, bool logged = true) {
   if (k <= 0 || k >= limit) return false;
+  const Box cut_log = log_box(log_cut);
+  Integer low = cut_log.lo, high = cut_log.hi;
+  for (const auto& z : zs) {
+    low = std::min(low, z.lo);
+    high = std::max(high, z.hi);
+  }
+  // LogCheck on Weibull and Fréchet still uses the original endpoints.
+  // Gumbel uses exact observations and negative location cuts directly.
+  if (logged && (low < -6 * grid || high > 6 * grid)) return false;
+  if (low <= -limit || high >= limit) return false;
+  const Integer g2 = grid * grid;
+  const Integer radius = 6 * g2;
+  Integer shift = 0;
+  if (k * low < -radius || k * high > radius) {
+    shift = (low + high) / 2;
+    if (k * (low - shift) < -radius || k * (high - shift) > radius) return false;
+    out << " shift " << shift;
+  }
+  const Real factor = Real(k) / Real(g2);
+  auto power = [&](const Box& z) {
+    out << Box{scaled_floor(exp(factor * Real(z.lo - shift))) - 1,
+               scaled_floor(exp(factor * Real(z.hi - shift))) + 2};
+  };
   out << ' ' << k;
-  for (const auto& z : zs)
-    if (!power(out, k, z)) return false;
-  const auto cut_log = log_box(log(cut));
+  for (const auto& z : zs) power(z);
   out << cut_log;
-  return power(out, k, cut_log);
+  power(cut_log);
+  return true;
 }
 
 Real midpoint(double x, double toward) {
@@ -65,12 +79,17 @@ Real midpoint(double x, double toward) {
 }
 
 bool refine(const std::vector<Real>& logs, Real mean, Real& lo, Real& hi) {
+  const auto range = std::minmax_element(logs.begin(), logs.end());
+  const Real mid = (*range.first + *range.second) / 2;
+  // Keep the original bisection on already supported samples.
+  const Real shift = hi * std::max(abs(*range.first), abs(*range.second)) > 6 ? mid : Real(0);
   for (int i = 0; i < 84; ++i) {
     const Real k = (lo + hi) / 2;
     Real sum = 0, weighted = 0;
     for (const auto& z : logs) {
-      if (abs(k * z) > 7) return false;
-      const Real w = exp(k * z);
+      const Real t = k * (z - shift);
+      if (abs(t) > 7) return false;
+      const Real w = exp(t);
       sum += w;
       weighted += w * z;
     }
@@ -99,8 +118,8 @@ bool witness(std::ostream& out, cppunivariate::span xs, double shape, double sca
   // leave less than one grid unit. Widen as in check_weibull.py.
   Real lo = midpoint(shape, 0), hi = midpoint(shape, INFINITY);
   if (!refine(logs, mean, lo, hi)) return false;
-  return probe(out, scaled_floor(lo) - 10000, zs, midpoint(scale, 0)) &&
-         probe(out, scaled_floor(hi) + 10000, zs, midpoint(scale, INFINITY));
+  return probe(out, scaled_floor(lo) - 10000, zs, log(midpoint(scale, 0))) &&
+         probe(out, scaled_floor(hi) + 10000, zs, log(midpoint(scale, INFINITY)));
 }
 
 #include "exact.hpp"

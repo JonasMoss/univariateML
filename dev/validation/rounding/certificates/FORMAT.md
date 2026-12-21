@@ -12,7 +12,8 @@ One line ends with a mandatory LF, including the last line. Allow at most
 65,536 bytes before LF. Use exactly one ASCII space between fields, with
 no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Only negative box
-endpoints take a minus sign. Reject `-0`, plus signs and extra fields.
+endpoints and negative probe shifts take a minus sign. Reject `-0`, plus
+signs and extra fields.
 
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
 the fixed words after the sample in the order shown. For single-free
@@ -112,14 +113,22 @@ Gumbel. Each `z[i]` encloses the transformed observation yᵢ. Each probe
 `a` and `b` expands in place to
 
 ```text
-k weight[0] ... weight[n-1] cutLog cutPower
+[shift S] k weight[0] ... weight[n-1] cutLog cutPower
 ```
 
-The probe value is κ = k / 10²⁶ with integer 0 < k < 10⁴⁰. Each weight
-is a box for exp(κ yᵢ). For the cut value t specified below, `cutLog`
-and `cutPower` enclose t and exp(κ t). L and U denote the exact lower
-and upper cuts of the **scale** word for Weibull and Fréchet, and the
-**location** word for Gumbel.
+The optional literal `shift` and signed integer S specify s = S / 10²⁶,
+with 0 < |S| < 10⁴⁰. Omit both fields for s = 0. The two probes can
+choose different shifts. The probe value is κ = k / 10²⁶ with integer
+0 < k < 10⁴⁰.
+
+Each weight encloses exp(κ(yᵢ − s)). For the cut value t specified below,
+`cutLog` encloses t and `cutPower` encloses exp(κ(t − s)). The shift
+multiplies every weight and the cut power by the same positive factor,
+preserving the score sign and the cut comparison. The `z` and `cutLog`
+boxes always refer to the original unshifted values.
+
+L and U denote the exact lower and upper cuts of the **scale** word
+for Weibull and Fréchet, and the **location** word for Gumbel.
 
 | Family | yᵢ | t for a | t for b |
 |---|---|---|---|

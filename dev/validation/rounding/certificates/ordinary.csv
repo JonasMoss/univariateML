@@ -1,0 +1,11 @@
+seed,family,requests,baseline_accepted,baseline_deferred,baseline_rejected,new_accepted,new_deferred,new_rejected,gained,retained,lost,became_deferred,became_rejected,word_changes
+2901,weibull,64,56,8,0,64,0,0,8,56,0,0,0,0
+2901,gumbel,64,62,2,0,64,0,0,2,62,0,0,0,0
+2901,frechet,64,55,9,0,64,0,0,9,55,0,0,0,0
+2901,logistic,64,61,0,3,64,0,0,3,61,0,0,0,0
+2901,loglogistic,64,61,0,3,64,0,0,3,61,0,0,0,0
+7319,weibull,64,53,11,0,61,0,3,8,53,0,0,3,0
+7319,gumbel,64,62,2,0,64,0,0,2,62,0,0,0,0
+7319,frechet,64,55,9,0,64,0,0,9,55,0,0,0,0
+7319,logistic,64,61,0,3,64,0,0,3,61,0,0,0,0
+7319,loglogistic,64,62,0,2,64,0,0,2,62,0,0,0,0

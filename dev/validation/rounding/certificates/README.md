@@ -1,6 +1,6 @@
 # Checking a C++ fit independently in Lean
 
-[Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 Keep the original sample words. Send a copy to [produce.cpp](produce.cpp)
 and give [Verify.lean](Verify.lean) the original request followed by the
@@ -20,11 +20,14 @@ separate original words in the order given in the [format](FORMAT.md).
   Boost.Multiprecision to bisect a transformed score for 84 steps and
   propose bounds on logarithms and powers. [The transformations](inverse.hpp)
   reverse the appropriate cuts. Lean reconstructs Fréchet excesses from
-  the original observation and threshold words.
+  the original observation and threshold words. Where needed, the
+  producer centers the exponents of both weights and cut powers.
+  Lean verifies the common positive multiplier leaves the tests valid.
 * For logistic and log-logistic, [four Newton steps](rectangle.hpp) propose
   a rectangle in location and precision. Lean checks the face signs or
   uses exact symmetry to establish the center. The finer coordinate grid
   allows an exact midpoint between adjacent binary64 values near one.
+  For unpaired data the producer can retry with a different center width.
 * For the ten [held profile fits](../held.md#lean-held-replay),
   [the producer](held_cuts.hpp) proposes enclosures at both public cuts
   of the free word. Lean checks both signs with the same fixed parameter.

@@ -50,6 +50,7 @@ class Probe:
     weights: tuple[Box, ...]
     cut_log: Box
     cut_power: Box
+    shift: int = 0
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,10 @@ class _Reader:
             raise ValueError("extra fields")
 
     def integer(self, lo=0, hi=WORD_MAX):
-        token = self.token()
+        return self.parse_integer(self.token(), lo, hi)
+
+    @staticmethod
+    def parse_integer(token, lo, hi):
         digits = token.removeprefix(b"-")
         if len(digits) > 80 or not digits.isdigit():
             raise ValueError("invalid integer")
@@ -116,9 +120,16 @@ class _Reader:
         return Box(lo, self.integer(lo, limit))
 
     def probe(self, n):
-        k = self.integer(1, GRID_MAX)
+        first = self.token()
+        shift = 0
+        if first == b"shift":
+            shift = self.integer(-GRID_MAX, GRID_MAX)
+            if shift == 0:
+                raise ValueError("omit a zero shift")
+            first = self.token()
+        k = self.parse_integer(first, 1, GRID_MAX)
         weights = tuple(self.box() for _ in range(n))
-        return Probe(k, weights, self.box(), self.box())
+        return Probe(k, weights, self.box(), self.box(), shift)
 
 
 def decode_request(data: bytes) -> Request:
@@ -228,6 +239,9 @@ def encode_certificate(certificate: Certificate) -> bytes:
         add_box(box)
     for probe in (certificate.a, certificate.b):
         if probe is not None:
+            shift = _number(probe.shift)
+            if shift != "0":
+                fields.extend(("shift", shift))
             fields.append(_number(probe.k))
             for box in probe.weights:
                 add_box(box)
