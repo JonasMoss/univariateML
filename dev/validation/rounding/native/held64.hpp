@@ -3,9 +3,9 @@
 #include "profile64.hpp"
 
 namespace held64 {
-enum class Family { Weibull, Gumbel, Frechet, Logistic, LogLogistic };
+typedef certified64::Family Family;
 // Center means location on the real axis or scale on the positive axis.
-enum class Free { Center, Spread, Shape };
+typedef certified64::Free Free;
 struct Result {
   profile32::Status status;
   double value = 0;
@@ -54,9 +54,9 @@ inline DD term(double obs, Model m, DD cut, bool& dominates) {
   const DD b = m.center() ? DD(m.fixed) : cut;
   DD t;
   if (m.real()) {
-    t = (profile64::detail::two_sum(a.hi,-obs)+a.lo)/b;
+    t = (certified64::two_sum(a.hi,-obs)+a.lo)/b;
   } else {
-    const DD y = profile64::detail::two_sum(obs,-m.mu);
+    const DD y = certified64::two_sum(obs,-m.mu);
     const bool above = a.hi>y.hi || (a.hi==y.hi && a.lo>=y.lo);
     const DD gap = above ? a-y : y-a;
     t = b*profile64::detail::log_increment(gap,above ? y : a);
@@ -94,14 +94,15 @@ inline Sum reduce(cppunivariate::span x, Model m, DD cut, bool& dominates) {
   return result;
 }
 
-// Sign of target minus cut. Zero denotes insufficient separation.
-inline int sign(cppunivariate::span x, Model m, double v, double direction) {
-  const DD cut = profile64::detail::two_sum(v,(std::nextafter(v,direction)-v)/2);
+// Sign of target minus cut. Unknown denotes insufficient separation.
+inline certified64::Sign sign(cppunivariate::span x, Model m, double v, bool upper) {
+  const DD cut = certified64::two_sum(v,certified64::cell(v).gap(upper)/2);
   bool dominates = false;
   const auto sum = reduce(x,m,cut,dominates);
-  if (dominates) return m.direction();
-  if (!(std::abs(sum.value.hi)>1e-20*(x.size()+sum.magnitude))) return 0;
-  return sum.value.hi>0 ? m.direction() : -m.direction();
+  if (!dominates && !(std::abs(sum.value.hi)>1e-20*(x.size()+sum.magnitude)))
+    return certified64::Sign::Unknown;
+  const int direction = dominates || sum.value.hi>0 ? m.direction() : -m.direction();
+  return direction>0 ? certified64::Sign::Above : certified64::Sign::Below;
 }
 }  // namespace detail
 
@@ -109,10 +110,7 @@ inline Result fit(cppunivariate::span x, Family family, Free free, double fixed,
                   double mu=0.) {
   constexpr Result invalid{profile32::Status::Invalid};
   constexpr Result retry{profile32::Status::Unresolved};
-#if defined(__SSE__)
-  if ((_mm_getcsr() & 0xe040u)!=0) return retry;
-#endif
-  if (std::fegetround()!=FE_TONEAREST || x.size()>(1u<<24)) return retry;
+  if (!certified64::supported_environment() || x.size()>(1u<<24)) return retry;
   const detail::Model m{family,free,fixed,mu};
   if (family<Family::Weibull || family>Family::LogLogistic ||
       x.empty() || !std::isfinite(fixed) || !std::isfinite(mu) ||
@@ -126,7 +124,7 @@ inline Result fit(cppunivariate::span x, Family family, Free free, double fixed,
     if (!std::isfinite(v) || (!m.real() && v<=mu)) return invalid;
     safe = safe && std::abs(v)<=0x1p16 && (m.real() || v-mu>=0x1p-16);
     if (collapsed && safe) {
-      const auto y = profile64::detail::two_sum(v,-mu);
+      const auto y = certified64::two_sum(v,-mu);
       collapsed = y.hi==fixed && y.lo==0;
     }
   }
@@ -135,11 +133,11 @@ inline Result fit(cppunivariate::span x, Family family, Free free, double fixed,
   double v = detail::propose(x,m);
   for (int i=0; i<64; ++i) {
     if (!(std::abs(v)>=0x1p-16 && std::abs(v)<=0x1p16)) return retry;
-    const int lower = detail::sign(x,m,v,-INFINITY);
-    const int upper = detail::sign(x,m,v,INFINITY);
-    if (lower>0 && upper<0) return {profile32::Status::Certified,v};
-    if (lower==0 || upper==0) return retry;
-    v = std::nextafter(v,lower<0 ? -INFINITY : INFINITY);
+    const auto lower = detail::sign(x,m,v,false);
+    const auto upper = detail::sign(x,m,v,true);
+    if (certified64::cell(v).contains(lower,upper)) return {profile32::Status::Certified,v};
+    if (lower==certified64::Sign::Unknown || upper==certified64::Sign::Unknown) return retry;
+    v = std::nextafter(v,lower==certified64::Sign::Below ? -INFINITY : INFINITY);
   }
   return retry;
 }

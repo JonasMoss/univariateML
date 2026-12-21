@@ -42,7 +42,7 @@ struct Scores { DD g, h, p, q, r; };
 // Signed log(origin/value), preserving differences of adjacent floats.
 inline DD log_distance(double origin, double value) {
   const double base = std::min(origin,value);
-  const DD gap = profile64::detail::two_sum(std::max(origin,value),-base);
+  const DD gap = certified64::two_sum(std::max(origin,value),-base);
   const DD d = profile64::detail::log_increment(gap,base);
   return value>origin ? -d : d;
 }
@@ -97,7 +97,7 @@ inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
 #endif
   Scores out;
   for (double v : x) {
-    const DD distance = Log ? log_distance(origin,v) : profile64::detail::two_sum(origin,-v);
+    const DD distance = Log ? log_distance(origin,v) : certified64::two_sum(origin,-v);
     const DD z = a+distance*inv;
     const DD e = profile64::detail::exponential(z);
     const DD t = (e-1)/(e+1), w = .5*(1-t*t);
@@ -114,9 +114,9 @@ inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
 // are guarded, so halving is exact and TwoSum keeps the exact midpoint.
 inline bool symmetry(std::vector<double>& sorted, DD& center) {
   std::sort(sorted.begin(),sorted.end());
-  const auto sum = profile64::detail::two_sum(sorted.front(),sorted.back());
+  const auto sum = certified64::two_sum(sorted.front(),sorted.back());
   for (std::size_t i=1; i<(sorted.size()+1)/2; ++i) {
-    const auto other = profile64::detail::two_sum(sorted[i],sorted[sorted.size()-1-i]);
+    const auto other = certified64::two_sum(sorted[i],sorted[sorted.size()-1-i]);
     if (sum.hi!=other.hi || sum.lo!=other.lo) return false;
   }
   center = {sum.hi==0 ? 0. : .5*sum.hi, .5*sum.lo};
@@ -125,13 +125,10 @@ inline bool symmetry(std::vector<double>& sorted, DD& center) {
 }  // namespace detail
 
 template<bool Log>
-inline profile64::Result fit_impl(cppunivariate::span x, bool certify=true) {
+inline profile64::Result fit_impl(cppunivariate::span x, bool certify) {
   constexpr auto unknown = profile32::Status::Unresolved;
-#if defined(__SSE__)
-  if ((_mm_getcsr() & 0xe040u)!=0) return {unknown};
-#endif
+  if (!certified64::supported_environment() || x.size()>(1u<<24)) return {unknown};
   if (x.empty()) return {profile32::Status::Invalid};
-  if (std::fegetround()!=FE_TONEAREST || x.size()>(1u<<24)) return {unknown};
   double low=x[0], high=x[0];
   bool safe = true;
   for (double v : x) {
@@ -195,8 +192,8 @@ inline profile64::Result fit_impl(cppunivariate::span x, bool certify=true) {
     out.second = origin*profile64::detail::exponential(offset);
     out.first_radius = 1.1*error/s;
     out.second_radius = out.second.hi*(1.2*s*error+1e-25);
-    if (profile64::detail::inside(out.first,out.first_radius) &&
-        profile64::detail::inside(out.second,out.second_radius))
+    if (certified64::inside(out.first,out.first_radius) &&
+        certified64::inside(out.second,out.second_radius))
       out.status = profile32::Status::Certified;
     return out;
   }
@@ -204,21 +201,22 @@ inline profile64::Result fit_impl(cppunivariate::span x, bool certify=true) {
   out.second = s/(1+db);
   out.first_radius = 1.1*s*error + 1e-26*std::abs(origin);
   out.second_radius = 1.1*s*error;
-  if (!profile64::detail::inside(out.second,out.second_radius)) return out;
-  if (!profile64::detail::inside(out.first,out.first_radius)) {
+  if (!certified64::inside(out.second,out.second_radius)) return out;
+  if (!certified64::inside(out.first,out.first_radius)) {
     y.assign(x.begin(),x.end());
     if (!detail::symmetry(y,out.first)) return out;
     out.first_radius = 0;
+    if (!certified64::inside(out.first,0)) return out;
   }
   out.status = profile32::Status::Certified;
   return out;
 }
 
-inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
-  return fit_impl<false>(x,certify);
+inline profile64::Result fit(cppunivariate::span x) {
+  return fit_impl<false>(x,true);
 }
 
-inline profile64::Result fit_llogis(cppunivariate::span x, bool certify=true) {
-  return fit_impl<true>(x,certify);
+inline profile64::Result fit_llogis(cppunivariate::span x) {
+  return fit_impl<true>(x,true);
 }
 }  // namespace logistic64

@@ -4,6 +4,9 @@
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
+[Shared C++17 binary64 fits](native/certification64.md) return coefficients
+only when certified, across five joint and ten held configurations.
+
 The research verifier accepts a proposed result from any solver. A claim
 covers only the named free coefficients on the specified family, fitting
 domain and held mask. Treat input bits as exact. Keep integer parameters

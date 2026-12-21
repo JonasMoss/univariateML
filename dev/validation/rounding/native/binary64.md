@@ -136,12 +136,10 @@ The header rejects fast math, non-nearest rounding, and SSE flush modes.
   errors through reciprocal and exponential with factor 1.1 when both
   errors are below 0.01 and the absolute exponent is below 299. Add
   1e−25 relative for exponential evaluation and product.
-* **Rounding.** Require each high magnitude in [2⁻⁸⁰⁰, 2⁸⁰⁰]. Half
-  gaps to the adjacent binary64 values are then exact. Compare the low
-  part plus and minus the radius directly against these signed cuts.
-  Both comparisons must be strict. Rounding an endpoint onto an exactly
-  representable cut can cause a deferral, never a strict crossing.
-  No deduction about exact midpoint impossibility is needed.
+* **Rounding.** The [shared rounding check](certification64.md) compares
+  both exact residual endpoints to their respective signed half-gaps.
+  Exact equality passes only at a cut owned by the proposed word.
+  The profile input and reconstruction guards still apply.
 
 ## Replay and performance
 

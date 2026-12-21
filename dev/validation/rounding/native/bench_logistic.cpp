@@ -12,7 +12,7 @@ int main(int argc, char** argv) {
     while (std::scanf("%zu",&n)==1) {
       std::vector<double> x(n);
       for (double& v : x) if (std::scanf("%lf",&v)!=1) return 1;
-      const auto r = fit({x.data(),n},true);
+      const auto r = fit({x.data(),n});
       std::printf("%d %a %a %a %a %a %a\n",int(r.status),r.first.hi,r.second.hi,
                   r.first.lo,r.first_radius,r.second.lo,r.second_radius);
     }
@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
       const int mode = (j+j/2)%2;
       const auto start = std::chrono::steady_clock::now();
       for (int k=0; k<repeats; ++k) {
-        const auto r = fit(sample, mode);
+        const auto r = log_model ? logistic64::fit_impl<true>(sample,mode) : logistic64::fit_impl<false>(sample,mode);
         if (mode && r.status!=profile32::Status::Certified) return 2;
         sink += r.first.hi+r.second.hi;
       }

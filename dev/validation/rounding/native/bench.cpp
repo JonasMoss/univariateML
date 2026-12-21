@@ -40,7 +40,7 @@ void benchmark(bool binary64) {
       const float mu = f==profile32::Family::Frechet ? .0625f : 0.f;
       auto run = [&](bool cert) {
         if (binary64) {
-          auto r = profile64::fit(data,f,mu,cert);
+          auto r = profile64::fit_impl<true>(data,f,mu,cert);
           if (r.status != (cert ? profile32::Status::Certified : profile32::Status::Proposal))
             std::abort();
           return r.first.hi+r.second.hi;

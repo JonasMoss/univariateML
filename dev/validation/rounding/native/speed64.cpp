@@ -14,7 +14,7 @@ volatile double sink;
 double run(cppunivariate::span x, profile32::Family f, int method) {
   const double mu = f==profile32::Family::Frechet ? 0.0625 : 0.;
   const auto r = method==1 ? profile64::fit_impl<false>(x,f,mu,true)
-                           : profile64::fit(x,f,mu,method==2);
+                           : profile64::fit_impl<true>(x,f,mu,method==2);
   if (r.status!=(method==0 ? profile32::Status::Proposal : profile32::Status::Certified))
     std::abort();
   return r.first.hi+r.second.hi;

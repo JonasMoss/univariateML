@@ -122,8 +122,8 @@ FMA. Both scalar and eight-lane paths use the same error budget.
 * Map back by $(O+S(a+A/B),S/B)$ at the corrected point. The row norms
   divided by S are below 1.001 on the box. Allow $1.1SE$ each plus
   $10^{-26}|O|$ for location. The extra margin covers reconstruction
-  with $|a|\le128$ and rounding the bounds. Check strict half gaps on
-  both sides of each high part. If only location fails, try exact
+  with $|a|\le128$ and rounding the bounds. Apply the [shared rounding check](native/certification64.md)
+  to both public coefficients. If only location fails, try exact
   TwoSum reflection. Halving the two components is exact under the
   exponent guards and the high part retains ties-to-even ownership.
   Only Certified returns a usable native pair. The [driver](native/check_logistic64.py)

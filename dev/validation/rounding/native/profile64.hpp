@@ -2,41 +2,10 @@
 #pragma once
 #include "profile32.hpp"
 
+#include "certification64.hpp"
+
 namespace profile64::detail {
-struct DD {
-  double hi, lo;
-  constexpr DD(double h = 0, double l = 0) : hi(h), lo(l) {}
-};
-
-inline DD two_sum(double a, double b) {
-  const double s = a+b, z = s-a;
-  return {s,(a-(s-z))+(b-z)};
-}
-
-inline DD operator-(DD a) { return {-a.hi,-a.lo}; }
-
-inline DD operator+(DD a, DD b) {
-  const DD s = two_sum(a.hi,b.hi);
-  return two_sum(s.hi,s.lo+(a.lo+b.lo));
-}
-
-inline DD operator-(DD a, DD b) { return a+(-b); }
-
-inline DD operator*(DD a, DD b) {
-  const double p = a.hi*b.hi;
-  const double e = std::fma(a.hi,b.hi,-p);
-  return two_sum(p,e+(a.hi*b.lo+a.lo*b.hi));
-}
-
-inline DD operator/(DD a, DD b) {
-  const double q = a.hi/b.hi;
-  const double rem = std::fma(-q,b.hi,a.hi)+(a.lo-q*b.lo);
-  return two_sum(q,rem/b.hi);
-}
-
-inline DD scale(DD a, int k) {
-  return {std::ldexp(a.hi,k),std::ldexp(a.lo,k)};
-}
+typedef certified64::DD DD;
 }  // namespace profile64::detail
 
 #include "tables64.hpp"
@@ -99,16 +68,6 @@ inline Sums moments(cppunivariate::basic_span<DD> d, DD inverse) {
   return m;
 }
 
-// The exact residual from center.hi is center.lo plus an unknown error.
-// Stay strictly inside both half-gaps, including at powers of two.
-inline bool inside(DD center, double radius) {
-  const double v = center.hi;
-  if (!(std::abs(v) >= 0x1p-800 && std::abs(v) <= 0x1p800)) return false;
-  const double down = (v-std::nextafter(v,-INFINITY))*0.5;
-  const double up = (std::nextafter(v,INFINITY)-v)*0.5;
-  return center.lo-radius > -down && center.lo+radius < up;
-}
-
 inline bool supported(double v) {
   return v == 0 || (std::abs(v) >= 0x1p-200 && std::abs(v) <= 0x1p200);
 }
@@ -131,12 +90,9 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
   const bool gumbel = family == profile32::Family::Gumbel;
   const bool weibull = family == profile32::Family::Weibull;
   const bool frechet = family == profile32::Family::Frechet;
-#if defined(__SSE__)
-  if ((_mm_getcsr() & 0xe040u) != 0) return {unresolved};
-#endif
+  if (!certified64::supported_environment() || x.size()>(1u<<24)) return {unresolved};
   if (x.empty() || !std::isfinite(mu) || (!frechet && mu!=0) ||
       !(gumbel || weibull || frechet)) return {invalid};
-  if (std::fegetround()!=FE_TONEAREST || x.size()>(1u<<24)) return {unresolved};
   double low=x[0], high=x[0];
   bool safe = detail::supported(mu);
   for (double v : x) {
@@ -149,7 +105,7 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
   if (low==high) return {profile32::Status::Unbounded};
   if (!safe) return {unresolved};
 
-  const detail::DD anchor = weibull ? detail::DD(high) : detail::two_sum(low,-mu);
+  const detail::DD anchor = weibull ? detail::DD(high) : certified64::two_sum(low,-mu);
   const double n = static_cast<double>(x.size());
   std::vector<double> approx(x.size());
 #ifdef PROFILE64_LANES
@@ -168,7 +124,7 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
       continue;
     }
     const double v = x[i];
-    const auto gap = weibull ? detail::two_sum(high,-v) : detail::two_sum(v,-low);
+    const auto gap = weibull ? certified64::two_sum(high,-v) : certified64::two_sum(v,-low);
     const auto base = weibull ? detail::DD(v) : anchor;
     if (certify) {
       d[i] = gumbel ? gap : detail::log_increment(gap,base);
@@ -223,13 +179,13 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
     out.second = anchor*detail::exponential(weibull ? -location : location);
     out.second_radius = (1.1*dl+1e-25)*out.second.hi;
   }
-  if (detail::inside(out.first,out.first_radius) && detail::inside(out.second,out.second_radius))
+  if (certified64::inside(out.first,out.first_radius) && certified64::inside(out.second,out.second_radius))
     out.status = profile32::Status::Certified;
   return out;
 }
 
 inline Result fit(cppunivariate::span x, profile32::Family family,
-                  double mu = 0, bool certify = true) {
-  return fit_impl<true>(x,family,mu,certify);
+                  double mu = 0) {
+  return fit_impl<true>(x,family,mu,true);
 }
 }  // namespace profile64
