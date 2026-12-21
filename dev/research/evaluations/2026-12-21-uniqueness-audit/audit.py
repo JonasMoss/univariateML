@@ -4,6 +4,10 @@
 Writes regimes.csv. With --check, fail if the file no longer matches the atlas.
 Claims graded exact were read by hand on 2026-12-21. claim_sha256 pins the text
 that was read, so a changed claim shows up as a difference and needs a new look.
+
+lean.csv is maintained by hand. It covers the regimes whose atlas grade does not
+settle whether the part needed by the rule is in Lean, and names a theorem for each
+one where there is one. For rule_in_lean=no it is the closest result, not a proof.
 """
 import collections
 import csv
@@ -66,16 +70,29 @@ with ATLAS.open(newline='', encoding='utf-8') as stream:
 keys = {(row['family'], row['held']) for row in atlas}
 assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys()
 
+with (HERE / 'lean.csv').open(newline='', encoding='utf-8') as stream:
+    sorted_by_hand = {(row['family'], row['held']): row for row in csv.DictReader(stream)}
+assert sorted_by_hand.keys() <= keys
+sources = '\n'.join(path.read_text(encoding='utf-8') for path in (HERE.parents[2] / 'lean/UnivariateML').rglob('*.lean'))
+declared = set(re.findall(r'^(?:theorem|lemma) ([\w.]+)', sources, re.M))
+for key, row in sorted_by_hand.items():
+    assert row['rule_in_lean'] in ('yes', 'part', 'no') and bool(row['missing']) == (row['rule_in_lean'] != 'yes'), key
+    assert row['theorem'] or row['rule_in_lean'] == 'no', key
+    assert not row['theorem'] or row['theorem'].rpartition('.')[2] in declared, row['theorem']
+
 out = io.StringIO()
 writer = csv.writer(out, lineterminator='\n')
-writer.writerow(['family', 'held', 'met_by', 'extra_evidence', 'lean_grade_suffices', 'claim_sha256'])
+writer.writerow(['family', 'held', 'met_by', 'extra_evidence', 'rule_in_lean', 'claim_sha256'])
 tally, lean = collections.Counter(), collections.Counter()
 for row in atlas:
     how, evidence = verdict(row)
-    full = row['uniqueness_status'] == 'lean' and not evidence
+    key = row['family'], row['held']
+    graded = row['uniqueness_status'] == 'lean' and not evidence
+    assert graded != (key in sorted_by_hand), key
+    in_lean = 'yes' if graded else sorted_by_hand[key]['rule_in_lean']
     tally[how] += 1
-    lean[how] += full
-    writer.writerow([row['family'], row['held'], how, evidence, 'yes' if full else 'no',
+    lean[in_lean] += 1
+    writer.writerow([row['family'], row['held'], how, evidence, in_lean,
                      hashlib.sha256(row['uniqueness_claim'].encode()).hexdigest()[:12]])
 
 target = HERE / 'regimes.csv'
@@ -87,4 +104,4 @@ else:
 for how, label in LABELS.items():
     print(f'| {label} | {tally[how]} |')
 print(f'| **Total** | **{len(atlas)}** |')
-print(f'Lean grade suffices: {sum(lean.values())}; by verdict: {dict(lean)}')
+print('rule in Lean:', dict(lean))

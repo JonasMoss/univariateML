@@ -6,7 +6,8 @@ exact criterion, behaviour on a null set only a proof that it is null, and for c
 procedure is enough. Data are real numbers here. Nothing below concerns binary64.
 
 **Result.** Under that rule the mathematics is finished for all 523 regimes. The atlas claims alone settle 500. Six more
-follow from earlier written proofs, and seventeen from the proofs below, which are written and not in Lean. A separate
+follow from earlier written proofs, and seventeen from the proofs below, which are written and not in Lean. For 480 regimes
+[the part that the rule needs is in Lean](#what-lean-already-covers). A separate
 automated review rederived those seventeen and found no false step. It asked for the chart with skew held and for some
 of the caveats at the end, which are now included. The reading of the rule used here is stated
 [at the end](#what-this-audit-takes-as-enough).
@@ -197,13 +198,42 @@ The known reflected ties lie in the null sets.
 * **Terse claims.** The claims for `cmb` held `prob`, `nu+prob` and `size`, `nhyper` held `r`, and `hyper` held `N+k` and
   `N+m` do not repeat that their searches are finite or give the full criterion. Their criterion and failure claims or
   the cited Lean theorems do.
-* **Written proofs.** The rule does not ask for Lean. For 419 regimes the whole atlas claim is graded Lean and is enough
-  for the rule. That grade does not settle the other 104. In many of them only extra detail is unformalized: the Lomax
-  claim is graded written for its peak ordering, while
-  [Lean has the almost-everywhere uniqueness](../../lean/UnivariateML/Family/AE2Lomax.lean) the rule needs. 69 of the 104
-  have an almost-everywhere Lean theorem attached, though some cover only part of the case. The other 35 have none,
-  including 14 of the 17 regimes proved in this note. The 104 have not been sorted by what the rule still lacks in Lean.
+* **Written proofs.** The rule does not ask for Lean. How much of it is in Lean anyway is sorted
+  [below](#what-lean-already-covers).
 * **Scope.** Truncation and the zero modifiers are outside the 523 regimes.
+
+## What Lean already covers
+
+An atlas claim is graded on everything it says, so a written grade can mean that only extra detail is missing from Lean.
+Here only the part needed by the stopping rule counts.
+
+| Is that part in Lean? | Regimes |
+|---|---:|
+| Yes, the whole atlas claim is graded Lean | 419 |
+| Yes, although the atlas claim says more than Lean proves | 61 |
+| For some samples or held values | 23 |
+| No | 20 |
+| **Total** | **523** |
+
+The 61 were sorted by reading the Lean statements: domain, holds, level cutoff and conclusion.
+They were not recompiled and their axioms were not audited for this note.
+[lean.csv](2026-12-21-uniqueness-audit/lean.csv) names a theorem for each of the 104 regimes in the last three groups where
+there is one, and says what is missing.
+
+The 43 that remain fall into five jobs.
+
+| Job | Regimes | What is missing |
+|---|---:|---|
+| Smooth scores | 8 | `snorm` (4), `ht` and `pgw` all free, `nig` held `mu` and `beta+mu`. Show that distinct parameters give distinct scores, then apply the existing comparison theorems. |
+| Knots and endpoints | 10 | `dblpareto` (3), `triang` (3), and held shape below one with skew fixed: `ged` (2), `sged` (2). The candidate lists are in Lean. The null statement for ties between them is not. |
+| Skewed GED | 13 | Free shape (8): ties that involve a shape-one winner. Held shape (5): shape one and below, or only below one when skew is also held. |
+| Tukey lambda | 5 | All free and held `lambda`, `lambda+sigma`, `mu`, `sigma`. Contacts with the support need their own charts. |
+| Counts | 7 | `dgamma` all free and `bbinom` held `size`: uniqueness. `bbinom` (2) and `bnbinom` (3): the finite list of candidates for all samples. |
+
+The comparison theorems are [AE3WeightedChart](../../lean/UnivariateML/Generic/AE3WeightedChart.lean), for scores that
+are only continuous, and [AE5Weighted](../../lean/UnivariateML/Generic/AE5Weighted.lean).
+[MC2Triangular](../../lean/UnivariateML/Family/MC2Triangular.lean) already proves that knot ties are null for the all-free
+triangular fit, which is the closest model for the second job.
 
 ## Checks
 

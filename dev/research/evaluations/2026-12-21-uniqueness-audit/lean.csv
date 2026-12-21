@@ -1,0 +1,105 @@
+family,held,rule_in_lean,theorem,missing
+bbinom,all free,part,D7BBinom.underdispersed_maximizers,"finite size comparison at and above equidispersion, and one shape pair per size"
+bbinom,alpha,part,D7BBinom.held_alpha_elementary_maximizers,finite size comparison for nonconstant data with a count above one
+bbinom,size,part,D8BBinomSize.size_two_maximizers,uniqueness of the shape pair at sizes above two
+betapr,all free,yes,AE9BetaPrime.all_free,
+bhatt,mu+sigma,yes,AE9Bhatt.held_mu_sigma,
+bhatt,sigma,yes,AE9Bhatt.held_sigma,
+binom,all free,yes,BinomialSize.mleCount_correct,
+bnbinom,alpha,part,D8BNBinomAlpha.binary_maximizers,finite candidate list for data with a count above one
+bnbinom,beta,no,,finite candidate list
+bnbinom,size,no,,finite candidate list
+burr,shape2,yes,AE9Burr.burr_held_power,
+cauchy,scale,yes,Cauchy.j5_heldScale_argmax,
+dblpareto,all free,no,DoublePareto.joint_maximizers,null ties between the listed candidates
+dblpareto,left_rate,no,LocScaleDoublePareto.held_left_maximizers,null ties between the listed candidates
+dblpareto,right_rate,no,LocScaleDoublePareto.held_right_maximizers,null ties between the listed candidates
+dgamma,all free,no,,uniqueness of the stationary point
+emg,all free,yes,AE6EMG.all_free,
+emg,mu,yes,AE15EMGConstant.held_mu,
+emg,mu+sigma,yes,AE14EMG.held_mu_sigma,
+emg,sigma,yes,AE6EMG.held_sigma,
+expweibull,all free,yes,AE6ExpWeibull.all_free,
+fatigue,alpha,yes,AE15FatigueAlpha.held_alpha,
+fatigue,alpha+beta,yes,AE9Fatigue.held_alpha_beta,
+fatigue,alpha+mu,yes,AE9Fatigue.held_alpha_mu,
+fatigue,beta,yes,AE15Fatigue.held_beta,
+fpareto,min,yes,AE8GB2.fpareto_held_min,
+fpareto,min+shape1,yes,AE8GB2.fpareto_held_min_shape1,
+fpareto,min+shape3,yes,AE8GB2.fpareto_held_min_shape3,
+frechet,all free,yes,AE6Frechet.all_free,
+ged,all free,yes,AE13GED.all_free,
+ged,mean,yes,AE13GED.held_mean,
+ged,mean+sd,yes,AE13GED.held_mean_sd,
+ged,nu,part,TwoPiece2GED.heldShape_maximizers,null ties between knots for held shape below one
+ged,nu+sd,part,TwoPiece2GED.heldSd_maximizers,null ties between knots for held shape below one
+ged,sd,yes,AE13GED.held_sd,
+genbeta,scale,yes,AE8GenBeta.held_scale,
+gengamma,all free,yes,AE14GenGamma.all_free_ordinary_and_strata,
+gengamma,mu,yes,AE8GenGamma.held_mu,
+gev,all free,yes,AE10GEV.all_free,
+gpd,mu,yes,J3GPD.held_threshold,
+ht,all free,no,Student2Half.all_free_maximizing_candidates,null ties between the listed candidates
+huber,all free,yes,AE13Huber.all_free,
+huber,mu,yes,AE13Huber.held_mu,
+huber,mu+sigma,yes,AE13Huber.held_mu_sigma,
+huber,sigma,yes,AE13Huber.held_sigma,
+invburr,shape2,yes,AE9Burr.invburr_held_power,
+invparalogis,all free,yes,J4Paralogistic.invparalogis,
+invparalogis,scale,yes,J3Paralogistic.inverse_held_scale,
+invpareto,all free,yes,AE2Lomax.invpareto_ae_unique,
+lomax,all free,yes,AE2Lomax.lomax_ae_unique,
+lst,df+sigma,yes,AE7Student.lst_df_sigma,
+nig,beta+mu,no,,almost-everywhere uniqueness
+nig,mu,no,,almost-everywhere uniqueness
+paralogis,all free,yes,J4Paralogistic.paralogis,
+paralogis,scale,yes,J3Paralogistic.held_scale,
+pareto2,min,yes,AE2Lomax.pareto2_held_min_ae_unique,
+pareto4,min+shape2,yes,AE9Burr.pareto4_held_power,
+pgw,all free,no,PGWJointProfile.all_free_criterion_and_uniqueness,null ties between the listed candidates
+sged,all free,part,AE13SGED.all_free_superunit,ties between two shape-one winners
+sged,mean,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
+sged,mean+nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,mean+nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,mean+nu+xi,part,SG3MeanShapeSkew.unique_when_attained_and_subunit_tie,null ties for held shape below one
+sged,mean+sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
+sged,mean+sd+xi,part,AE1SGED.held_mean_sd_unit_skew_ae_unique,"ties between a shape-one winner and one above it, at nonunit skew"
+sged,mean+xi,part,AE1SGED.held_mean_unit_skew_ae_unique,"ties between a shape-one winner and one above it, at nonunit skew"
+sged,nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
+sged,nu+sd+xi,part,TwoPiece2SGED.heldWidth_maximizers,null ties between knots for held shape below one
+sged,nu+xi,part,J4SGED.held_shape_skew,null ties between knots for held shape below one
+sged,sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
+sged,sd+xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
+sged,xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
+slash,all free,yes,AE11Slash.all_free,
+slash,sigma,yes,AE11Slash.held_scale,
+snorm,all free,no,TwoPiece2Normal.allFree_maximizers,null ties between the listed candidates
+snorm,mean,no,TP3NormalMean.criterion_maximizers,null ties between the listed candidates
+snorm,mean+sd,no,TP3NormalMoments.maximizers,null ties between the listed candidates
+snorm,sd,no,TP3NormalSd.criterion_maximizers,null ties between the listed candidates
+sstd,all free,yes,AE12SSTD.allFree,
+sstd,mean,yes,AE12SSTD.heldMean,
+sstd,mean+nu,yes,AE12SSTD.heldMeanShape,
+sstd,mean+nu+sd,yes,AE12SSTD.heldMeanShapeSd,
+sstd,mean+nu+xi,yes,AE12SSTD.heldMeanShapeSkew,
+sstd,mean+sd,yes,AE12SSTD.heldMeanSd,
+sstd,nu,yes,AE12SSTD.heldShape,
+sstd,nu+sd,yes,AE12SSTD.heldShapeSd,
+sstd,nu+xi,yes,AE12SSTD.heldShapeSkew,
+sstd,sd,yes,AE12SSTD.heldSd,
+st,alpha,yes,AE11Skew.held_alpha,
+st,alpha+xi,yes,AE11Skew.held_alpha_xi,
+st,xi,yes,AE11Skew.held_xi,
+std,all free,yes,AE7Student.std_all_free,
+std,mean,yes,AE7Student.std_mean,
+std,mean+sd,yes,AE7Student.std_mean_sd,
+std,nu+sd,yes,AE7Student.std_nu_sd,
+tlambda,all free,no,,almost-everywhere uniqueness
+tlambda,lambda,no,,almost-everywhere uniqueness
+tlambda,lambda+sigma,part,AE10TukeyLambda.held_shape_scale,"winners touching the support when the held shape is above one, other than two"
+tlambda,mu,no,,almost-everywhere uniqueness
+tlambda,sigma,part,AE10TukeyLambda.held_scale_uniform,null ties when no uniform fits at the held scale
+triang,a,no,J4Triangular.held_lower,null ties between the listed candidates
+triang,a+b,no,Triangular.j6_heldEndpoints_maximizers,null ties between the listed candidates
+triang,b,no,J4Triangular.held_upper,null ties between the listed candidates
