@@ -193,3 +193,6 @@ $10^{-200}$, near one, at $0.3\pm10^{-8}$, U-shaped data and $n=2$
 (`dev/validation/beta-free-fit-check.py`). The beta, nsbeta and betapr
 fixed-scale golden estimates were updated in place (data unchanged) to values
 that agree with mpmath; the old ones were $10^{-11}$ to $2\times10^{-9}$ off.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/scores.md)
+checks both shapes jointly and each conditional fit.

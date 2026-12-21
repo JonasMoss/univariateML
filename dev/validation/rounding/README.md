@@ -136,3 +136,6 @@ configurations, including fixed-size counts and translated half-normal fits.
 [Transformed families and gamma scores](transformed.md) cover log-normal,
 logit-normal, Pareto, power, gamma, inverse gamma, log-gamma and Nakagami
 with both coefficients free or either held.
+
+[Beta, logarithmic series and Zeta](scores.md) covers both beta shapes,
+either one held, and two positive-count fits that preserve exact integers.

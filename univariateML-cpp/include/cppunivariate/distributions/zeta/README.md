@@ -127,3 +127,6 @@ For negative exponents, the finite sums are scaled at the upper endpoint.
 Geometric tails control concentrated laws; Euler--Maclaurin with a checked
 remainder controls broad laws on large supports. Both the normalizer and the
 centered log-count moment are bounded before a score comparison is accepted.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/scores.md)
+checks the free coefficient using exact integer counts and interval score signs.
