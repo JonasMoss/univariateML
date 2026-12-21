@@ -107,7 +107,7 @@ def profile(y, record, *, max_radius=None):
                 return
             offset = -g/p
             new_m = (m+s*offset).mid()
-            if new_m == m or offset.abs_upper() < n*arb(2)**(8-ctx.prec):
+            if new_m == m or offset.contains(0) or offset.abs_upper() < n*arb(2)**(8-ctx.prec):
                 break
             m = new_m
         else:

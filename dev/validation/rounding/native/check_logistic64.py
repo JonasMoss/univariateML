@@ -15,9 +15,9 @@ from profiles import rational
 from verifier import bits, cell, decode, logistic_center
 
 
-def batch(exe, samples):
+def batch(exe, samples, *args):
     lines = [" ".join(map(str, (len(x), *x))) for x in samples]
-    rows = subprocess.run([exe], input="\n".join(lines)+"\n", text=True,
+    rows = subprocess.run([exe, *args], input="\n".join(lines)+"\n", text=True,
                           capture_output=True, check=True).stdout.splitlines()
     for row, _ in zip(rows, lines, strict=True):
         status, *fields = row.split()

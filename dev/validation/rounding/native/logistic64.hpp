@@ -1,4 +1,4 @@
-// Research only. See ../logistic.md for the score and arithmetic bounds.
+// Research only. See ../logistic.md and ../llogistic.md for the score and arithmetic bounds.
 #pragma once
 #include "profile64.hpp"
 
@@ -39,6 +39,15 @@ inline Proposal propose(cppunivariate::span y, double width, double abs_sum) {
 
 struct Scores { DD g, h, p, q, r; };
 
+// Signed log(origin/value), preserving differences of adjacent floats.
+inline DD log_distance(double origin, double value) {
+  const double base = std::min(origin,value);
+  const DD gap = profile64::detail::two_sum(std::max(origin,value),-base);
+  const DD d = profile64::detail::log_increment(gap,base);
+  return value>origin ? -d : d;
+}
+
+template<bool Log>
 inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
 #ifdef PROFILE64_LANES
   constexpr std::size_t block = 128;
@@ -47,8 +56,8 @@ inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
 #endif
   if (x.size()>block) {
     const auto n = x.size()/2;
-    const auto l = scores({x.data(),n},origin,inv,a);
-    const auto r = scores({x.data()+n,x.size()-n},origin,inv,a);
+    const auto l = scores<Log>({x.data(),n},origin,inv,a);
+    const auto r = scores<Log>({x.data()+n,x.size()-n},origin,inv,a);
     return {l.g+r.g,l.h+r.h,l.p+r.p,l.q+r.q,l.r+r.r};
   }
 #ifdef PROFILE64_LANES
@@ -60,7 +69,17 @@ inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
     for (std::size_t i=0; i<x.size(); i+=8) {
       const __mmask8 mask = (1u<<std::min<std::size_t>(8,x.size()-i))-1;
       const auto values = _mm512_mask_loadu_pd(lanes::splat(origin),mask,x.data()+i);
-      const auto z = Pair(a)+lanes::sum(lanes::splat(origin),-values)*Pair(inv);
+      const auto o = lanes::splat(origin);
+      Pair distance = lanes::sum(o,-values);
+      if constexpr (Log) {
+        const auto base = _mm512_min_pd(o,values);
+        const auto gap = lanes::sum(_mm512_max_pd(o,values),-base);
+        const auto d = lanes::logarithm(gap,Pair(base));
+        const auto neg = _mm512_cmp_pd_mask(o,values,_CMP_LT_OQ);
+        distance = Pair(_mm512_mask_mov_pd(d.hi,neg,-d.hi),
+                        _mm512_mask_mov_pd(d.lo,neg,-d.lo));
+      }
+      const auto z = Pair(a)+distance*Pair(inv);
       const auto e = lanes::exponential8(z);
       const auto raw = (e-one)/(e+one);
       const Pair t(_mm512_maskz_mov_pd(mask,raw.hi),_mm512_maskz_mov_pd(mask,raw.lo));
@@ -78,7 +97,8 @@ inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
 #endif
   Scores out;
   for (double v : x) {
-    const DD z = a+profile64::detail::two_sum(origin,-v)*inv;
+    const DD distance = Log ? log_distance(origin,v) : profile64::detail::two_sum(origin,-v);
+    const DD z = a+distance*inv;
     const DD e = profile64::detail::exponential(z);
     const DD t = (e-1)/(e+1), w = .5*(1-t*t);
     out.g = out.g+t;
@@ -104,7 +124,8 @@ inline bool symmetry(std::vector<double>& sorted, DD& center) {
 }
 }  // namespace detail
 
-inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
+template<bool Log>
+inline profile64::Result fit_impl(cppunivariate::span x, bool certify=true) {
   constexpr auto unknown = profile32::Status::Unresolved;
 #if defined(__SSE__)
   if ((_mm_getcsr() & 0xe040u)!=0) return {unknown};
@@ -119,27 +140,35 @@ inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
     high = std::max(high,v);
     safe = safe && profile64::detail::supported(v);
   }
+  if (Log && low<=0) return {profile32::Status::Invalid};
   if (low==high) return {profile32::Status::Unbounded};
   if (!safe) return {unknown};
 
   std::vector<double> y(x.begin(),x.end());
   const auto median = y.begin()+y.size()/2;
   std::nth_element(y.begin(),median,y.end());
-  const double origin = *median, width = high-low;
+  const double origin = *median;
+  const double width = Log ? detail::log_distance(high,low).hi : high-low;
   double abs_sum = 0;
   for (double& v : y) {
-    v = (v-origin)/width;
+    if constexpr (Log) {
+      const double d = std::log1p(std::abs(v-origin)/std::min(v,origin));
+      v = (v<origin ? -d : d)/width;
+    } else {
+      v = (v-origin)/width;
+    }
     abs_sum += std::abs(v);
   }
   const auto proposal = detail::propose({y.data(),y.size()},width,abs_sum);
   const double a=proposal.a, s=proposal.scale;
+  if (Log && !certify) return {profile32::Status::Proposal,1/s,origin*std::exp(s*a)};
   if (!certify) return {profile32::Status::Proposal,origin+s*a,s};
   if (!(s>=0x1p-260 && s<=0x1p210 && std::abs(a)<=128 && width<=128*s))
     return {unknown};
 
   // Coordinates (A,B) with standardized residual A+B*z, evaluated at (0,1).
   typedef profile64::detail::DD DD;
-  const auto m = detail::scores(x,origin,DD(1)/s,a);
+  const auto m = detail::scores<Log>(x,origin,DD(1)/s,a);
   const double n = static_cast<double>(x.size());
   const DD g=m.g/n, h=m.h/n-1, p=m.p/n, q=m.q/n, r=m.r/n+1;
   const double det = p.hi*r.hi-q.hi*q.hi;
@@ -148,7 +177,7 @@ inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
   const double norm = 1.01*(std::max(std::abs(u),std::abs(w))+std::abs(v));
   if (!(norm<=64)) return {unknown};
   const DD da=-(u*g+v*h), db=-(v*g+w*h);
-  const double noise = (1+norm)*1e-22;
+  const double noise = (1+norm)*(Log ? 1e-21 : 1e-22);
   const double radius = 2.1*(std::max(std::abs(da.hi),std::abs(db.hi))+noise);
   if (!(radius<1e-8)) return {unknown};
   const double row1 = std::abs((1-u*p-v*q).hi)+std::abs((u*q+v*r).hi);
@@ -159,6 +188,18 @@ inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
   if (!(contraction<0.25)) return {unknown};
   const double error = 1.1*(noise+contraction*radius);
   profile64::Result out{unknown};
+  if constexpr (Log) {
+    const DD offset = s*(a+da/(1+db));
+    if (!(std::abs(offset.hi)<290 && s<=300)) return out;
+    out.first = (1+db)/s;
+    out.second = origin*profile64::detail::exponential(offset);
+    out.first_radius = 1.1*error/s;
+    out.second_radius = out.second.hi*(1.2*s*error+1e-25);
+    if (profile64::detail::inside(out.first,out.first_radius) &&
+        profile64::detail::inside(out.second,out.second_radius))
+      out.status = profile32::Status::Certified;
+    return out;
+  }
   out.first = origin+s*(a+da/(1+db));
   out.second = s/(1+db);
   out.first_radius = 1.1*s*error + 1e-26*std::abs(origin);
@@ -171,5 +212,13 @@ inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
   }
   out.status = profile32::Status::Certified;
   return out;
+}
+
+inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
+  return fit_impl<false>(x,certify);
+}
+
+inline profile64::Result fit_llogis(cppunivariate::span x, bool certify=true) {
+  return fit_impl<true>(x,certify);
 }
 }  // namespace logistic64

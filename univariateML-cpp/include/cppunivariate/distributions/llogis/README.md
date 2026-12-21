@@ -160,3 +160,6 @@ The diagnostic contract recorded on 2026-10-31 rejects empty or invalid input,
 distinguishes degenerate samples by the free coefficients and preserves delegate
 failures through transformations. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md)
 and the TASK-132 cases in `test.cpp` for the validation scope.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/llogistic.md)
+encloses both free coefficients using log ratios and exact multiplicative symmetry.

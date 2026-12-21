@@ -2,14 +2,17 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <string_view>
 
-int main(int argc, char**) {
-  if (argc == 1) {
+int main(int argc, char** argv) {
+  const bool log_model = argc>1 && std::string_view(argv[1])=="llogis";
+  const auto fit = log_model ? logistic64::fit_llogis : logistic64::fit;
+  if (argc == 1+int(log_model)) {
     std::size_t n;
     while (std::scanf("%zu",&n)==1) {
       std::vector<double> x(n);
       for (double& v : x) if (std::scanf("%lf",&v)!=1) return 1;
-      const auto r = logistic64::fit({x.data(),n});
+      const auto r = fit({x.data(),n},true);
       std::printf("%d %a %a %a %a %a %a\n",int(r.status),r.first.hi,r.second.hi,
                   r.first.lo,r.first_radius,r.second.lo,r.second_radius);
     }
@@ -20,7 +23,7 @@ int main(int argc, char**) {
   volatile double sink = 0;
   for (int n : {10,1000,10000}) {
     std::vector<double> x(n);
-    for (double& v : x) v = normal(rng);
+    for (double& v : x) v = log_model ? std::exp(normal(rng)) : normal(rng);
     const cppunivariate::span sample{x.data(),x.size()};
     const int repeats = 100000/n;
     std::vector<double> times[2];
@@ -28,7 +31,7 @@ int main(int argc, char**) {
       const int mode = (j+j/2)%2;
       const auto start = std::chrono::steady_clock::now();
       for (int k=0; k<repeats; ++k) {
-        const auto r = logistic64::fit(sample, mode);
+        const auto r = fit(sample, mode);
         if (mode && r.status!=profile32::Status::Certified) return 2;
         sink += r.first.hi+r.second.hi;
       }

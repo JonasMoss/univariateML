@@ -123,3 +123,6 @@ weighted moments to correct the proposal and check both rounding cells.
 
 [Logistic location and scale](logistic.md) uses a joint Krawczyk test,
 an independent scalar profile enclosure and a native binary64 pilot.
+
+[Log-logistic shape and scale](llogistic.md) transfers the joint test
+through log ratios and checks multiplicative symmetry on the input bits.

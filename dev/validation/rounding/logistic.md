@@ -188,7 +188,5 @@ log ratio from the original dyadic inputs, preserving adjacent values.
 Map the joint enclosure to shape $1/\sigma$ and scale $\exp(\mu)$
 before any rounding. Equal rational products of opposite pairs prove
 exact multiplicative symmetry and give scale as the positive square root
-of that product. Compare squared cell cuts directly. This extension
-still needs bounds for log differences and public reconstruction,
-range checks and its own fixtures. No general tie decision for the
-transcendental parameters is assumed.
+of that product. Compare squared cell cuts directly. The [log-logistic experiment](llogistic.md)
+implements these bounds and checks both reconstructed coefficients.
