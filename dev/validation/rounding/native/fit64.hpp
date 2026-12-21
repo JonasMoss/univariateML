@@ -2,18 +2,9 @@
 #pragma once
 #include "held64.hpp"
 #include "logistic64.hpp"
-#include <array>
-#include <optional>
+#include "exact64.hpp"
 
 namespace certified64 {
-enum class Status { Certified, Unresolved, Invalid, Unbounded };
-
-template<std::size_t N>
-struct Result {
-  Status status;
-  std::optional<std::array<double,N>> coefficients = std::nullopt;
-};
-
 namespace detail {
 // Legacy diagnostics (including benchmark proposals) must never leak values.
 template<std::size_t N>
@@ -35,6 +26,8 @@ inline Result<N> finish(profile32::Status status, std::array<double,N> values) {
   if (family != Family::Frechet && threshold != 0.) return {Status::Invalid};
   profile64::Result r{profile32::Status::Unresolved};
   switch (family) {
+    case Family::Normal: return exact::normal(x,false);
+    case Family::HalfNormal: return exact::normal(x,true);
     case Family::Weibull: r = profile64::fit(x,profile32::Family::Weibull); break;
     case Family::Gumbel: r = profile64::fit(x,profile32::Family::Gumbel); break;
     case Family::Frechet: r = profile64::fit(x,profile32::Family::Frechet,threshold); break;
@@ -49,6 +42,11 @@ inline Result<N> finish(profile32::Status status, std::array<double,N> values) {
 // The other parameter is Spread on the real line and Shape otherwise.
 [[nodiscard]] inline Result<1> fit_held(cppunivariate::span x, Family family,
                                         Free free, double fixed, double threshold = 0.) {
+  if (family==Family::Normal || family==Family::HalfNormal || family==Family::Laplace) {
+    if (!supported_environment()) return {Status::Unresolved};
+    if (threshold!=0) return {Status::Invalid};
+    return exact::held(x,family,free,fixed);
+  }
   const auto r = held64::fit(x,family,free,fixed,threshold);
   return detail::finish<1>(r.status,{r.value});
 }

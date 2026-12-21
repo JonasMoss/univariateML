@@ -18,7 +18,7 @@ static_assert(std::numeric_limits<double>::is_iec559 &&
               std::numeric_limits<double>::digits == 53 &&
               sizeof(double) == sizeof(std::uint64_t), "binary64 required");
 
-enum class Family { Weibull, Gumbel, Frechet, Logistic, LogLogistic };
+enum class Family { Weibull, Gumbel, Frechet, Logistic, LogLogistic, Normal, HalfNormal, Laplace };
 enum class Free { Center, Spread, Shape };
 
 inline bool supported_environment() {

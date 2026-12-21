@@ -525,3 +525,6 @@ With positives, [varying held inflation](../../../../../dev/research/evaluations
 
 The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
 checks the free probability at fixed size.
+
+The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
+records supported holds and exact integer rounding checks for this family.

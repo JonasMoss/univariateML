@@ -117,3 +117,6 @@ The historical reference random generator permits a noninteger location by trans
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding the location to fit the scale.
+
+The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
+records supported holds and exact integer rounding checks for this family.

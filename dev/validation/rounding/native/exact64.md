@@ -1,0 +1,107 @@
+# Fixed-width exact binary64 fits
+
+[Entry points](fit64.hpp) · [Dyadic accumulator and solver](exact64.hpp) ·
+[Shared integer operations](../../../../univariateML-cpp/include/cppunivariate/core/fixed_uint.hpp) ·
+[Exact Python controls](../exact.md) · [Absolute deviations](../conditional.md#fixed-locations)
+
+This C++17 pilot adds 14 fits to the [native certification API](certification64.md).
+The accumulator and midpoint search use only fixed-size storage and the
+standard library. No division of large integers or numerical root extraction
+is required. The package's Bhattacharyya fitter also uses the extracted
+integer primitives. Its statistical and rounding contract is unchanged.
+
+```cpp
+#include "fit64.hpp"
+
+const double data[] = {1., 2., 3.};
+const cppunivariate::span x{data, 3};
+const auto normal = certified64::fit(x, certified64::Family::Normal);
+const auto rate = certified64::fit_exponential(x);
+const std::int64_t counts[] = {0, 2, 4};
+const auto binomial = certified64::fit_binomial({counts, 3}, 4);
+```
+
+Use the following calls in namespace `certified64`. Real observations are
+finite binary64 values. For counts use `Counts`, a span of signed 64-bit
+integers. This preserves integer values beyond the exact consecutive
+integer range of a double. The Python oracle supports larger integers.
+
+| Calls | Parameters returned in order |
+| --- | --- |
+| `fit(x, Family::Normal)` | mean, sd |
+| `fit(x, Family::HalfNormal)` | minimum, sigma |
+| `fit_held(x, family, Free::Center, scale)` for either above | mean or minimum |
+| `fit_held(x, family, Free::Spread, location)` for either above | sd or sigma |
+| `fit_held(x, Family::Laplace, Free::Spread, mu)` | sigma |
+| `fit_exponential(x)`, `fit_rayleigh(x)` | rate or sigma |
+| `fit_counts(k, CountFamily::Poisson)`, `fit_counts(k, CountFamily::Geometric)` | lambda or probability |
+| `fit_binomial(k, size)`, `fit_negative_binomial(k, size)` | probability for held int64 or binary64 size respectively |
+| `fit_discrete_laplace(k, location)` | scale at held int64 location |
+
+Only Certified returns coefficients. Also inspect `in_domain` before
+evaluating a distribution. A positive scale can round to zero and a
+discrete Laplace scale can round to one. OutOfRange indicates overflow
+of at least one rounded coefficient. Unbounded covers zero residual with
+free continuous scale and the all-zero exponential sample. Unattained
+covers all observations at the held discrete Laplace location. Multiple
+means all admissible free coefficients tie, either for Rayleigh with at
+least one zero or for compatible size-zero binomial families. Invalid
+covers empty inputs, inadmissible holds and support violations. An
+unsupported floating-point environment gives Unresolved. These numerical
+tests and hand bounds have no Lean proof of the C++ implementation.
+
+## Bound on every integer
+
+For $h=2^{-1074}$, each finite input is $Xh$ with $|X|<2^{2098}$.
+Use $n<2^{64}$. The accumulator deposits a significand at its binary
+offset, or a pair of 64-bit words for a product, splitting signs before
+cancellation. The magnitudes of $S=\sum X_i$ and $Q=\sum X_i^2$ need
+at most 2162 and 4260 bits. The exact normal variance is
+$(nQ-S^2)h^2/n^2$. Both operands fit in 4324 bits. The held-center
+expansion and its separate sign sums are bounded by $4n\max(|X_i|,|C|)^2$
+with the maximum taken over all observations and the center. This needs
+at most 4262 bits. The Bhattacharyya code retains its own grid and widths.
+
+The upper cut of a positive word, including zero, is $K 2^{-1075}$,
+where $K=(2m+1)2^s$ for significand m and shift s on the h grid.
+The same formula at the largest word uses the virtual successor
+$2^{1024}$. Thus K needs at most 2100 bits. Search the ordered words
+up to the infinity sentinel with at most 63 midpoint comparisons.
+An exact tie goes to the even word. Apply the sign at the end, preserving
+negative underflow and mapping exact zero to positive zero.
+
+* For a ratio $A 2^{-e}/B$ compare $A 2^{1075-e}$ with $BK$.
+  The largest denominator among these fits needs at most 2163 bits
+  (including negative binomial mass plus total on the h grid).
+  The left side needs at most 3238 bits even before exploiting scale.
+* For square roots compare $A 2^{2150-e}$ with $BK^2$. Here e is 2148
+  and B needs at most 128 bits. The left and right sides need at most
+  4326 and 4328 bits respectively.
+* For discrete Laplace, $D=\sum |x_i-\mu|<2^{128}$. For cuts below
+  one compare $D 2^{2150}$ with $K(DK+2n 2^{1075})$. Both sides
+  fit within 2280 bits. Larger cuts exceed the target.
+
+All fit within 72 unsigned 64-bit words per magnitude (576 bytes).
+The generic primitives require the caller to establish capacity and
+nonnegative subtraction. Debug assertions check final carry and borrow.
+Reciprocal sums with growing odd denominators are outside this design.
+
+## Reproduction
+
+From this directory, with python-flint available for the Laplace driver,
+
+```sh
+flags="-std=c++17 -fno-fast-math -ffp-contract=off -I../../../../univariateML-cpp/include"
+g++ $flags -O3 -DNDEBUG check_exact64.cpp -o /tmp/exact64
+python3 check_exact64.py /tmp/exact64
+g++ $flags -O1 -fsanitize=undefined -fno-sanitize-recover=all check_exact64.cpp -o /tmp/exact64-ubsan
+python3 check_exact64.py /tmp/exact64-ubsan
+```
+
+The [driver](check_exact64.cpp) and [cross-check](check_exact64.py) compare
+83 raw triples (sum, sum of squares, squared sum) with Python integers.
+The 1,156 fits include signed underflow, halfway cases, adjacent overflow
+inputs, reversed exponent ladders and both int64 extremes. They returned
+1,015 certified results (93 outside the model domain), 81 invalid inputs,
+42 unbounded likelihoods, 12 overflows, five ties and one unattained limit.
+Both builds matched every reference status, domain flag and coefficient word.

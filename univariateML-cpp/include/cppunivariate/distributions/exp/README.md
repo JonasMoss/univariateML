@@ -150,3 +150,6 @@ A nonpositive right-censoring bound contributes survival probability one, wherea
 
 The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
 checks rounding of the free coefficients for each nonempty free subset.
+
+The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
+records supported holds and exact integer rounding checks for this family.

@@ -19,6 +19,10 @@ const auto held = certified64::fit_held(x, certified64::Family::Weibull,
                                         certified64::Free::Shape, 1.25);
 ```
 
+For ten additional families see the [fixed-width exact fits](exact64.md).
+Those calls also distinguish multiple maximizers, unattained limits and
+overflow. Check `in_domain` before using rounded parameters.
+
 Read `joint.coefficients` or `held.coefficients` only when present. Each is
 an optional array, with two entries for a joint call and one for a held
 call. The held example fits shape with scale fixed at 1.25.

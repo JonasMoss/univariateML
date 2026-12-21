@@ -5,7 +5,8 @@
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
 [Shared C++17 binary64 fits](native/certification64.md) return coefficients
-only when certified, across five joint and ten held configurations.
+only when certified. Five joint and ten held profile configurations
+share the API with [14 exact fits](native/exact64.md) across ten more families.
 
 The research verifier accepts a proposed result from any solver. A claim
 covers only the named free coefficients on the specified family, fitting

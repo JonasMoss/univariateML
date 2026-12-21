@@ -344,3 +344,6 @@ this starting width for its coordinate scale. The held sigma remains literal.
 `mlunif` fits unrestricted endpoints and does not preserve held `mu` or `a`.
 Normal-member comparisons retain held `mu` and `sigma`. A proved normal
 winner is returned with `a = 0`; an unresolved comparison retains a successful search result with `certified=0`.
+
+The normal-member arithmetic shares its fixed-width integer operations with
+the [exact binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md).
