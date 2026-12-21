@@ -60,12 +60,12 @@ cmp,all free,exact,,yes,12629aaca3ac
 cmp,lambda,exact,,yes,a08a5a50ba06
 cmp,lambda+nu,exact,,yes,fce0b0123463
 cmp,nu,exact,,yes,089e64439623
-dblpareto,all free,proved here,2026-12-21-uniqueness-audit.md#double-pareto,no,6dc2f52d17aa
-dblpareto,left_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,no,13777f1f2c47
+dblpareto,all free,proved here,2026-12-21-uniqueness-audit.md#double-pareto,yes,6dc2f52d17aa
+dblpareto,left_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,yes,13777f1f2c47
 dblpareto,left_rate+right_rate,exact,,yes,66af78f0960b
 dblpareto,left_rate+right_rate+scale,exact,,yes,fce0b0123463
 dblpareto,left_rate+scale,exact,,yes,ec0328036004
-dblpareto,right_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,no,42236e21c507
+dblpareto,right_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,yes,42236e21c507
 dblpareto,right_rate+scale,exact,,yes,ec0328036004
 dblpareto,scale,exact,,yes,778bf1033be3
 dgamma,all free,exact,,no,4c43ce81082e
@@ -161,8 +161,8 @@ ged,mean,null,,yes,81fdee9d89f8
 ged,mean+nu,exact,,yes,871f1ee3898d
 ged,mean+nu+sd,exact,,yes,fce0b0123463
 ged,mean+sd,null,,yes,04a5e9647ebd
-ged,nu,earlier proof,2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts,part,6992edceebae
-ged,nu+sd,earlier proof,2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts,part,1abe24d5827a
+ged,nu,earlier proof,2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts,yes,6992edceebae
+ged,nu+sd,earlier proof,2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts,yes,1abe24d5827a
 ged,sd,null,,yes,9d02c90732c7
 genbeta,all free,exact,,yes,061ba804d429
 genbeta,scale,null,,yes,25e6a867be1d
@@ -423,8 +423,8 @@ sged,mean+sd+xi,null,,part,559743073f28
 sged,mean+xi,null,,part,79fb57bc3191
 sged,nu,exact,,part,cd73dad3fe08
 sged,nu+sd,exact,,part,e7fe1eca2caf
-sged,nu+sd+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nusdxi,part,f25ad999c3fb
-sged,nu+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nuxi,part,eb0f72b9d01b
+sged,nu+sd+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nusdxi,yes,f25ad999c3fb
+sged,nu+xi,earlier proof,2026-11-27-uniq-skew2-math-report.md#sged-held-nuxi,yes,eb0f72b9d01b
 sged,sd,null,,part,546837052ccb
 sged,sd+xi,null,,part,57d70c05c9d7
 sged,xi,null,,part,2ebf71cbbe91
@@ -503,11 +503,11 @@ trgamma,shape1,exact,,yes,871f1ee3898d
 trgamma,shape1+shape2,exact,,yes,0837c45dcc57
 trgamma,shape2,exact,,yes,871f1ee3898d
 triang,all free,exact,,yes,348bd14a74b9
-triang,a,proved here,2026-12-21-uniqueness-audit.md#triangular,no,f53e919ae798
-triang,a+b,proved here,2026-12-21-uniqueness-audit.md#triangular,no,c4cedc314d4a
+triang,a,proved here,2026-12-21-uniqueness-audit.md#triangular,yes,f53e919ae798
+triang,a+b,proved here,2026-12-21-uniqueness-audit.md#triangular,yes,c4cedc314d4a
 triang,a+b+c,exact,,yes,fce0b0123463
 triang,a+c,exact,,yes,5995859ccacc
-triang,b,proved here,2026-12-21-uniqueness-audit.md#triangular,no,1a6cd9c12067
+triang,b,proved here,2026-12-21-uniqueness-audit.md#triangular,yes,1a6cd9c12067
 triang,b+c,exact,,yes,80599671713e
 triang,c,exact,,yes,585dde25ff94
 unif,all free,exact,,yes,b5a3c8a6cee7

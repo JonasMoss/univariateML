@@ -239,7 +239,7 @@ triangular fit, which is the closest model for the second job.
 ### Proved since the audit
 
 The table and jobs above describe the audit as it was made. [lean.csv](2026-12-21-uniqueness-audit/lean.csv) is kept
-current: 488 regimes now have the part that the rule needs in Lean, and 35 are left. The new theorems below were compiled, and
+current: 498 regimes now have the part that the rule needs in Lean, and 25 are left. The new theorems below were compiled, and
 each uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. The number is the distinct levels at which
 almost every attained fit is unique. For `nig`, observations equal to the held location do not count towards it.
 
@@ -250,6 +250,9 @@ almost every attained fit is unique. For `nig`, observations equal to the held l
 | `pgw` all free | 7 | [AE17PGW](../../lean/UnivariateML/Family/AE17PGW.lean) |
 | `nig` held `mu` | 7 | [AE17NIG](../../lean/UnivariateML/Family/AE17NIG.lean) |
 | `nig` held `beta+mu` | 5 | [AE17NIG](../../lean/UnivariateML/Family/AE17NIG.lean) |
+| `dblpareto` all free and held `left_rate`, `right_rate` | any | [AE17DoublePareto](../../lean/UnivariateML/Family/AE17DoublePareto.lean) |
+| `triang` held `a`, `b`, `a+b` | any | [AE17Triangular](../../lean/UnivariateML/Family/AE17Triangular.lean) |
+| `ged` held `nu`, `nu+sd` and `sged` held `nu+xi`, `nu+sd+xi`, for shape below one | 3 | [AE17GEDKnots](../../lean/UnivariateML/Family/AE17GEDKnots.lean) |
 
 Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
 

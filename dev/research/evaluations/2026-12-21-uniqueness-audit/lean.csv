@@ -11,9 +11,9 @@ bnbinom,beta,no,,finite candidate list
 bnbinom,size,no,,finite candidate list
 burr,shape2,yes,AE9Burr.burr_held_power,
 cauchy,scale,yes,Cauchy.j5_heldScale_argmax,
-dblpareto,all free,no,DoublePareto.joint_maximizers,null ties between the listed candidates
-dblpareto,left_rate,no,LocScaleDoublePareto.held_left_maximizers,null ties between the listed candidates
-dblpareto,right_rate,no,LocScaleDoublePareto.held_right_maximizers,null ties between the listed candidates
+dblpareto,all free,yes,AE17DoublePareto.ae_unique_all_free_sample,
+dblpareto,left_rate,yes,AE17DoublePareto.ae_unique_held_left_sample,
+dblpareto,right_rate,yes,AE17DoublePareto.ae_unique_held_right_sample,
 dgamma,all free,no,,uniqueness of the stationary point
 emg,all free,yes,AE6EMG.all_free,
 emg,mu,yes,AE15EMGConstant.held_mu,
@@ -31,8 +31,8 @@ frechet,all free,yes,AE6Frechet.all_free,
 ged,all free,yes,AE13GED.all_free,
 ged,mean,yes,AE13GED.held_mean,
 ged,mean+sd,yes,AE13GED.held_mean_sd,
-ged,nu,part,TwoPiece2GED.heldShape_maximizers,null ties between knots for held shape below one
-ged,nu+sd,part,TwoPiece2GED.heldSd_maximizers,null ties between knots for held shape below one
+ged,nu,yes,AE17GEDKnots.ged_heldShape_ae_unique,
+ged,nu+sd,yes,AE17GEDKnots.ged_heldSd_ae_unique,
 ged,sd,yes,AE13GED.held_sd,
 genbeta,scale,yes,AE8GenBeta.held_scale,
 gengamma,all free,yes,AE14GenGamma.all_free_ordinary_and_strata,
@@ -67,8 +67,8 @@ sged,mean+sd+xi,part,AE1SGED.held_mean_sd_unit_skew_ae_unique,"ties between a sh
 sged,mean+xi,part,AE1SGED.held_mean_unit_skew_ae_unique,"ties between a shape-one winner and one above it, at nonunit skew"
 sged,nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
 sged,nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
-sged,nu+sd+xi,part,TwoPiece2SGED.heldWidth_maximizers,null ties between knots for held shape below one
-sged,nu+xi,part,J4SGED.held_shape_skew,null ties between knots for held shape below one
+sged,nu+sd+xi,yes,AE17GEDKnots.sged_heldWidth_ae_unique,
+sged,nu+xi,yes,AE17GEDKnots.sged_heldShapeSkew_ae_unique,
 sged,sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
 sged,sd+xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
 sged,xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
@@ -100,6 +100,6 @@ tlambda,lambda,no,,almost-everywhere uniqueness
 tlambda,lambda+sigma,part,AE10TukeyLambda.held_shape_scale,"winners touching the support when the held shape is above one, other than two"
 tlambda,mu,no,,almost-everywhere uniqueness
 tlambda,sigma,part,AE10TukeyLambda.held_scale_uniform,null ties when no uniform fits at the held scale
-triang,a,no,J4Triangular.held_lower,null ties between the listed candidates
-triang,a+b,no,Triangular.j6_heldEndpoints_maximizers,null ties between the listed candidates
-triang,b,no,J4Triangular.held_upper,null ties between the listed candidates
+triang,a,yes,AE17Triangular.held_lower_counts_ae_unique,
+triang,a+b,yes,AE17Triangular.held_both_counts_ae_unique,
+triang,b,yes,AE17Triangular.held_upper_counts_ae_unique,
