@@ -61,17 +61,17 @@ sged,all free,part,AE13SGED.all_free_superunit,ties between two shape-one winner
 sged,mean,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
 sged,mean+nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
 sged,mean+nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
-sged,mean+nu+xi,part,SG3MeanShapeSkew.unique_when_attained_and_subunit_tie,null ties for held shape below one
+sged,mean+nu+xi,yes,AE17SGEDSubunit.heldMeanSkew_subunit_ae_unique,
 sged,mean+sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
-sged,mean+sd+xi,part,AE1SGED.held_mean_sd_unit_skew_ae_unique,"ties between a shape-one winner and one above it, at nonunit skew"
-sged,mean+xi,part,AE1SGED.held_mean_unit_skew_ae_unique,"ties between a shape-one winner and one above it, at nonunit skew"
+sged,mean+sd+xi,yes,AE17SGEDMixed.held_mean_skew_ae_unique,
+sged,mean+xi,yes,AE17SGEDMixed.held_mean_skew_ae_unique,
 sged,nu,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
 sged,nu+sd,part,AE4SGED.held_nu_superunit_ae_unique_with_holds,null ties for held shape one and below
 sged,nu+sd+xi,yes,AE17GEDKnots.sged_heldWidth_ae_unique,
 sged,nu+xi,yes,AE17GEDKnots.sged_heldShapeSkew_ae_unique,
 sged,sd,part,AE4SGED.superunit_ae_unique_with_holds,"ties between a shape-one winner and one above it, and between two shape-one winners"
-sged,sd+xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
-sged,xi,part,AE4SGED.superunit_ae_unique_with_holds,ties between a shape-one winner and one above it
+sged,sd+xi,yes,AE17SGEDMixed.held_skew_ae_class,
+sged,xi,yes,AE17SGEDMixed.held_skew_ae_class,
 slash,all free,yes,AE11Slash.all_free,
 slash,sigma,yes,AE11Slash.held_scale,
 snorm,all free,yes,AE17TwoPieceNormal.allFree_ae_unique,
