@@ -2,24 +2,26 @@
 
 Every one of the 523 base regimes is compared with the
 [stopping rule of 2026-12-21](../../roadmap/decisions.md#2026-12-21): behaviour on an open set of samples needs an
-exact criterion, behaviour on a null set only a proof that it is null, and for counts an exact criterion or a finite
-procedure is enough. Data are real numbers here. Nothing below concerns binary64.
+exact criterion, behaviour on a null set only a proof that it is null. Counts need a proof of uniqueness, or an explicit
+tie together with a finite procedure that finds every maximizer. Data are real numbers here. Nothing below concerns binary64.
 
-**Result.** Under that rule the mathematics is finished for all 523 regimes. The atlas claims alone settle 500. Six more
-follow from earlier written proofs, and seventeen from the proofs below, which were not in Lean at the time. For 480 regimes
-[the part that the rule needs was already in Lean](#what-lean-already-covers), and the
-[list of later proofs](#proved-since-the-audit) is kept there. A separate
-automated review rederived those seventeen and found no false step. It asked for the chart with skew held and for some
-of the caveats at the end, which are now included. The reading of the rule used here is stated
-[at the end](#what-this-audit-takes-as-enough).
+**Result.** Under that rule the mathematics is finished for 518 of the 523 regimes. The other five are
+[count families with everything free](#open-count-regimes), where nobody has found a tie or ruled one out. A first
+version of the rule accepted a finite procedure alone and closed all 523. The atlas claims settle 485, and ten count
+regimes are closed by [a tie](#ties-between-count-fits). Six more follow from earlier written proofs, and seventeen from
+the proofs below, which were not in Lean at the time. What Lean covers is sorted [below](#what-lean-already-covers), and
+the [list of later proofs](#proved-since-the-audit) is kept there. A separate automated review rederived those seventeen
+and found no false step. It asked for the chart with skew held and for some of the caveats at the end, which are now
+included. The reading of the rule used here is stated [at the end](#what-this-audit-takes-as-enough).
 
 | How the rule is met | Regimes |
 |---|---:|
-| Exact claim in the atlas | 396 |
+| Exact claim in the atlas | 395 |
 | Unique for almost every sample above a stated number of levels, with any flat pieces named | 90 |
-| Counts: finite procedure or finite candidate comparison | 14 |
+| Counts: explicit tie between different fits, and a finite procedure | 10 |
 | Earlier written proof, not reflected in the atlas claim | 6 |
 | Proved in this note | 17 |
+| Open. Counts: finite procedure, but no proof of uniqueness and no known tie | 5 |
 | **Total** | **523** |
 
 [Verdict for each regime](2026-12-21-uniqueness-audit/regimes.csv), written by
@@ -184,6 +186,63 @@ For the first row, two shape-one winners of the free-shape problem also win the 
 ties are null. In the last row, held skew leaves one free coordinate and the earlier score count applies unchanged.
 The known reflected ties lie in the null sets.
 
+## Ties between count fits
+
+Constants and zero-one samples have maximizing sets that are listed exactly, so they are not used as examples. Label
+swaps with the same law count as one fit. In the last column, **exact** means equality of rational likelihoods with every
+other fit excluded, and **crossing** means that the tie occurs at some real held value found by continuity.
+
+| Regime | Sample | Different global fits | Evidence |
+|---|---|---|---|
+| `hyper` all free, $(N,m,k)$ | $(2,2,4)$ | $(13,5,7)$ and $(15,5,8)$, with swaps. No others | exact, [ties.py](2026-12-21-uniqueness-audit/ties.py) |
+| `hyper` held $m=5$, or $k=5$ by the swap | $(2,2,4)$ | the same two | follows |
+| `hyper` held $N=7$ | $(0,3)$ | $(7,3,3)$ and $(7,3,4)$, with the swap | exact, ties.py |
+| `nhyper` all free, $(N,m,r)$ | $(2,4,5)$ | $(5,2,2)$ and $(6,3,2)$. No others | exact, ties.py |
+| `nhyper` held $r=2$ | $(2,4,5)$ | the same two | follows |
+| `nhyper` held $m=5$ | $(2,5)$ | $(9,5,2)$ and $(10,5,2)$ | exact, ties.py |
+| `nhyper` held $N=5$ | $(1,4)$ | $(5,1,1)$ and $(5,2,1)$ | exact, ties.py |
+| `cmb` held `nu` | $(7,8,13)$ | size 13 and a larger size | crossing, [report](2026-11-27-uniq-discrete-math-report.md) |
+| `cmb` held `prob` | $(0,1,2)$ | two sizes | crossing, below |
+| `bbinom` held `alpha` | $(0,0,0,2)$ | sizes $N$ and $N+1$, for every large $N$ | crossing, [tails](2026-12-13-bbinom-tails.md) |
+| `bbinom` held `beta` | $(7,8,13)$ | sizes 13 and 14 | crossing, [report](2026-12-14-bbinom-beta.md) |
+| `bnbinom` held `alpha`, `beta` or `size` | large histograms in the atlas | two laws | crossing, [report](2026-11-27-uniq-discrete-math-report.md) |
+
+The partly held `nhyper` fits, `cmb` held `prob` and `bbinom` held `beta` were already closed by exact claims. They are
+listed to have the ties in one place.
+
+**Cutoff for the urns.** At fixed $m$ the hypergeometric probability is at most the binomial probability at $k/N$ times
+$N^m/(N)_m$, which decreases to one in $N$. The same holds for `nhyper` against the negative binomial with factor
+$N^x/(N)_x$. A finite fit that strictly beats the optimized limit model therefore gives a last population to check. For
+`hyper` with everything free also take $m\le k$ by the swap and put $\lambda=mk/N$. If $m\ge Q$ then
+$$
+\Pr(x)\le\frac{N^x}{(N)_x}\,\frac{\lambda^x}{x!}\,e^{-(k-x)(m-x)/(N-x)},\qquad
+\frac{(k-x)(m-x)}{N-x}\ge\lambda-\frac{2x\lambda}{Q-M},
+$$
+with $M$ the sample maximum, since $m/N$ and $k/N$ are at most $\lambda/Q$ and $N\ge Q$. At $Q=100$ the maximum of the
+product over $\lambda$ has log $-4.1796$ on $(2,2,4)$, below the attained $-4.0526$. The remaining $m<100$ are finite.
+Floating point discards fits only at a margin of $10^{-8}$ or more in log likelihood. The survivors are compared exactly.
+
+**`cmb` with `prob` held.** Take $(0,1,2)$ and put $\rho=p/(1-p)$. Every size from 2 to the cap attains,
+since the sample has three distinct counts and large $|\nu|$ keeps at most two, and each profiled height is continuous in
+$p$. At $p=1/2$ size 2 fits probabilities $1/3$ each, so it reaches the saturated bound and wins alone, as larger sizes
+put mass on 3. As $p\downarrow0$ the height at size 2 is at most $4\rho^2/27$. At size 3 the choice $3^\nu\rho=2$ gives
+height asymptotic to $4\rho/27$, which is larger. So the winning size changes. If the winner were always a single size,
+the finitely many closed sets of $p$ where each size wins would be disjoint and cover an interval, so only one could be
+nonempty. Hence some $p$ has two winning sizes.
+
+## Open count regimes
+
+| All free | Known | Open |
+|---|---|---|
+| `binom` | At most four winning sizes, in at most two runs. Unimodal up to 20 observations | Whether two sizes can tie on nonconstant data, [issue 77](https://github.com/JonasMoss/univariateML/issues/77) |
+| `bbinom` | One shape pair per size, and [finitely many winning sizes](../../lean/UnivariateML/Family/AE17BBinomFree.lean), in Lean without Schanuel | Whether two sizes can tie outside constant and zero-one data |
+| `bnbinom` | Finitely many stationary triples | Whether two laws, beyond the label swap, can tie on an integer sample. They can for real weights |
+| `cmb` | One fit per size, and unique when a saturation test passes | Whether two sizes can tie outside constant and zero-one data |
+| `skellam` | Finitely many candidates, and unique in several sample classes | Whether an integer sample can tie. Real weights can |
+
+There is no real parameter to tune here: the samples are integers and nothing is held. So the crossing argument does
+not apply, and a tie would be an arithmetic coincidence.
+
 ## What this audit takes as enough
 
 * **Level cutoffs.** Ties below the stated number of levels are left open.
@@ -193,9 +252,10 @@ The known reflected ties lie in the null sets.
   balance, $K_j/(n-K_j)=a/b$ for some $j$, with $K_j$
   the number of observations up to level $j$. The first compares the best height at shape one with the best at other
   shapes. It is an exact criterion, but not a closed formula in the data.
-* **Counts.** For `bnbinom`, `skellam`, and `cmb` all free and held `nu`, the procedure is a finite list of candidates whose
+* **Counts.** For `bnbinom`, for `skellam` all free, and for `cmb` all free and held `nu`, the procedure is a finite list of candidates whose
   exact real heights are compared. It is finite as mathematics, and is not claimed to be decidable by a computer in every
-  case. Free-size `bbinom` uses real Schanuel, now proved, for its decision procedure.
+  case. The written decision procedure for free-size `bbinom` uses real Schanuel, now proved.
+  The later Lean proof that its list is finite does not.
 * **Terse claims.** The claims for `cmb` held `prob`, `nu+prob` and `size`, `nhyper` held `r`, and `hyper` held `N+k` and
   `N+m` do not repeat that their searches are finite or give the full criterion. Their criterion and failure claims or
   the cited Lean theorems do.
@@ -238,8 +298,11 @@ triangular fit, which is the closest model for the second job.
 
 ### Proved since the audit
 
-The table and jobs above describe the audit as it was made. [lean.csv](2026-12-21-uniqueness-audit/lean.csv) is kept
-current: 517 regimes now have the part that the rule needs in Lean, and 6 are left. The new theorems below were compiled, and
+The table and jobs above describe the audit as it was first made, with the weaker rule for counts.
+[lean.csv](2026-12-21-uniqueness-audit/lean.csv) and the Lean column of
+[regimes.csv](2026-12-21-uniqueness-audit/regimes.csv) are kept current. Five regimes are open as mathematics. Of the
+other 518, 512 have the part that the rule needs in Lean and 6 are left. For counts with a known tie that part is
+the finite procedure, not the tie. The new theorems below were compiled, and
 each uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. The number is the distinct levels at which
 almost every attained fit is unique. For `nig`, observations equal to the held location do not count towards it.
 
@@ -264,10 +327,16 @@ almost every attained fit is unique. For `nig`, observations equal to the held l
 | `tlambda` held `lambda` | 5 | [AE17TukeyHeldShape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean) |
 | `tlambda` held `lambda+sigma`, for shapes other than 1 and 2, where the location interval is already exact | 3 | [AE17TukeyHeldShape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean) |
 | `dgamma` all free: a finite candidate list with every maximizer. Uniqueness still rests on the computer-assisted written proof | none | [AE17DGamma](../../lean/UnivariateML/Family/AE17DGamma.lean) |
+| `bbinom` all free: finitely many winning sizes for every sample. Whether two can tie is open | none | [AE17BBinomFree](../../lean/UnivariateML/Family/AE17BBinomFree.lean) |
 
 Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
 
 ## Checks
+
+[ties.py](2026-12-21-uniqueness-audit/ties.py) proves the urn ties, in about 15 seconds.
+
+[ties.py](2026-12-21-uniqueness-audit/ties.py) proves the urn ties, in about 15 seconds.
+
 
 [check.py](2026-12-21-uniqueness-audit/check.py) checks the gradient formulas by finite differences, the two
 eliminations symbolically, and the triangular heights against direct optimization. It also confirms on the known
@@ -276,4 +345,5 @@ eight-observation SGED tie that the two winners have different gradients. These 
 ```sh
 python3 dev/research/evaluations/2026-12-21-uniqueness-audit/check.py
 python3 dev/research/evaluations/2026-12-21-uniqueness-audit/audit.py --check
+python3 dev/research/evaluations/2026-12-21-uniqueness-audit/ties.py
 ```

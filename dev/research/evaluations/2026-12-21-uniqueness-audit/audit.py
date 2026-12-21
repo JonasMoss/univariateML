@@ -8,6 +8,8 @@ that was read, so a changed claim shows up as a difference and needs a new look.
 lean.csv is maintained by hand. It covers the regimes whose atlas grade does not
 settle whether the part needed by the rule is in Lean, and names a theorem for each
 one where there is one. For rule_in_lean=no it is the closest result, not a proof.
+For counts with a known tie, the Lean part is the finite procedure, not the tie.
+Regimes whose mathematics is open are marked open whatever lean.csv says.
 """
 import collections
 import csv
@@ -40,18 +42,35 @@ NEW = {(family, held): NOTE + anchor for family, anchor, helds in (
     ('triang', 'triangular', ('a', 'b', 'a+b')),
     ('sged', 'skewed-ged-with-the-mean-held',
      ('mean', 'mean+sd', 'mean+nu', 'mean+nu+sd', 'mean+nu+xi'))) for held in helds}
+# Counts whose claim is a finite procedure. Closed by an explicit tie between different fits.
+TIES = {
+    ('bbinom', 'alpha'): '2026-12-13-bbinom-tails.md',
+    ('bnbinom', 'alpha'): '2026-11-27-uniq-discrete-math-report.md',
+    ('bnbinom', 'beta'): '2026-11-27-uniq-discrete-math-report.md',
+    ('bnbinom', 'size'): '2026-11-27-uniq-discrete-math-report.md',
+    ('cmb', 'nu'): '2026-11-27-uniq-discrete-math-report.md',
+    **{(family, held): NOTE + 'ties-between-count-fits' for family, helds in (
+        ('hyper', ('all free', 'N', 'k', 'm')), ('nhyper', ('all free',))) for held in helds},
+}
+# Neither a proof of uniqueness nor a tie is known. binom has an exact claim, but it does not settle this.
+OPEN = {(family, 'all free') for family in ('bbinom', 'binom', 'bnbinom', 'cmb', 'skellam')}
 NULL = re.compile(r'almost (every|all)|\bnull\b', re.I)
 LABELS = {
     'exact': 'Exact claim in the atlas',
     'null': 'Unique for almost every sample above a stated number of levels, with any flat pieces named',
-    'procedure': 'Counts: finite procedure or finite candidate comparison',
+    'tie': 'Counts: explicit tie between different fits, and a finite procedure',
     'earlier proof': 'Earlier written proof, not reflected in the atlas claim',
     'proved here': 'Proved in this note',
+    'open': 'Open. Counts: finite procedure, but no proof of uniqueness and no known tie',
 }
 
 
 def verdict(row):
     key = row['family'], row['held']
+    if key in OPEN:
+        return 'open', ''
+    if key in TIES:
+        return 'tie', TIES[key]
     if key in NEW:
         return 'proved here', NEW[key]
     if key in EARLIER:
@@ -59,8 +78,7 @@ def verdict(row):
     if row['uniqueness_direction'] == 'exact':
         return 'exact', ''
     assert row['uniqueness_direction'] == 'one-sided', key
-    if row['family'] in COUNTS:
-        return 'procedure', ''
+    assert row['family'] not in COUNTS, f'counts need uniqueness or a tie: {key}'
     assert NULL.search(row['uniqueness_claim']), f'no almost-everywhere statement: {key}'
     return 'null', ''
 
@@ -68,7 +86,7 @@ def verdict(row):
 with ATLAS.open(newline='', encoding='utf-8') as stream:
     atlas = list(csv.DictReader(stream))
 keys = {(row['family'], row['held']) for row in atlas}
-assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys()
+assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys() | TIES.keys() | OPEN
 
 with (HERE / 'lean.csv').open(newline='', encoding='utf-8') as stream:
     sorted_by_hand = {(row['family'], row['held']): row for row in csv.DictReader(stream)}
@@ -87,9 +105,9 @@ tally, lean = collections.Counter(), collections.Counter()
 for row in atlas:
     how, evidence = verdict(row)
     key = row['family'], row['held']
-    graded = row['uniqueness_status'] == 'lean' and not evidence
+    graded = row['uniqueness_status'] == 'lean' and (how == 'tie' or not evidence)
     assert graded != (key in sorted_by_hand), key
-    in_lean = 'yes' if graded else sorted_by_hand[key]['rule_in_lean']
+    in_lean = 'open' if how == 'open' else 'yes' if graded else sorted_by_hand[key]['rule_in_lean']
     tally[how] += 1
     lean[in_lean] += 1
     writer.writerow([row['family'], row['held'], how, evidence, in_lean,

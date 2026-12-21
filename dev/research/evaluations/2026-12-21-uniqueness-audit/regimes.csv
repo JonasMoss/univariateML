@@ -1,6 +1,6 @@
 family,held,met_by,extra_evidence,rule_in_lean,claim_sha256
-bbinom,all free,procedure,,part,87d5280ed7f7
-bbinom,alpha,procedure,,part,ebc87791dddc
+bbinom,all free,open,,open,87d5280ed7f7
+bbinom,alpha,tie,2026-12-13-bbinom-tails.md,part,ebc87791dddc
 bbinom,alpha+size,exact,,yes,e59ee23c434b
 bbinom,beta,exact,,yes,f4db838b4b45
 bbinom,beta+size,exact,,yes,b900e8c5ccd8
@@ -24,18 +24,18 @@ bhatt,a+sigma,exact,,yes,848cdb19efb8
 bhatt,mu,null,,yes,f080f4481f9f
 bhatt,mu+sigma,exact,,yes,78951daff646
 bhatt,sigma,exact,,yes,db8cccfe85bb
-binom,all free,exact,,yes,8d1082925742
+binom,all free,open,,open,8d1082925742
 binom,prob,exact,,yes,c5955af47b7f
 binom,prob+size,exact,,yes,fce0b0123463
 binom,size,exact,,yes,4232216697d5
-bnbinom,all free,procedure,,yes,6d90cded54f3
-bnbinom,alpha,procedure,,part,7ded700fc926
+bnbinom,all free,open,,open,6d90cded54f3
+bnbinom,alpha,tie,2026-11-27-uniq-discrete-math-report.md,part,7ded700fc926
 bnbinom,alpha+beta,exact,,yes,871f1ee3898d
 bnbinom,alpha+beta+size,exact,,yes,fce0b0123463
 bnbinom,alpha+size,exact,,yes,871f1ee3898d
-bnbinom,beta,procedure,,no,87cfbbd1ccbe
+bnbinom,beta,tie,2026-11-27-uniq-discrete-math-report.md,no,87cfbbd1ccbe
 bnbinom,beta+size,exact,,yes,871f1ee3898d
-bnbinom,size,procedure,,no,5e372b1b0307
+bnbinom,size,tie,2026-11-27-uniq-discrete-math-report.md,no,5e372b1b0307
 burr,all free,null,,yes,2a6af73760d4
 burr,scale,exact,,yes,871f1ee3898d
 burr,scale+shape1,exact,,yes,6c9db6754616
@@ -48,8 +48,8 @@ cauchy,all free,exact,,yes,6d61620a4678
 cauchy,location,exact,,yes,ab63bd275fff
 cauchy,location+scale,exact,,yes,fce0b0123463
 cauchy,scale,exact,,yes,4f25f36ff61b
-cmb,all free,procedure,,yes,095f71eb89c0
-cmb,nu,procedure,,yes,54d76383f81d
+cmb,all free,open,,open,095f71eb89c0
+cmb,nu,tie,2026-11-27-uniq-discrete-math-report.md,yes,54d76383f81d
 cmb,nu+prob,exact,,yes,dfbeb17aa5d3
 cmb,nu+prob+size,exact,,yes,fce0b0123463
 cmb,nu+size,exact,,yes,ecd5d9e38b57
@@ -68,7 +68,7 @@ dblpareto,left_rate+scale,exact,,yes,ec0328036004
 dblpareto,right_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,yes,42236e21c507
 dblpareto,right_rate+scale,exact,,yes,ec0328036004
 dblpareto,scale,exact,,yes,778bf1033be3
-dgamma,all free,exact,,yes,4c43ce81082e
+dgamma,all free,exact,,part,4c43ce81082e
 dgamma,rate,exact,,yes,68206bac8591
 dgamma,rate+shape,exact,,yes,fce0b0123463
 dgamma,shape,exact,,yes,68206bac8591
@@ -230,13 +230,13 @@ huber,epsilon+sigma,exact,,yes,8086e1cfd638
 huber,mu,exact,,yes,953a2422d6ce
 huber,mu+sigma,exact,,yes,45f4703a8124
 huber,sigma,exact,,yes,04d7e04952cf
-hyper,all free,procedure,,yes,fcc6aef4e60b
-hyper,N,procedure,,yes,3f61a4944eac
+hyper,all free,tie,2026-12-21-uniqueness-audit.md#ties-between-count-fits,yes,fcc6aef4e60b
+hyper,N,tie,2026-12-21-uniqueness-audit.md#ties-between-count-fits,yes,3f61a4944eac
 hyper,N+k,exact,,yes,8eccb5a58290
 hyper,N+m,exact,,yes,83d7792cb7f9
-hyper,k,procedure,,yes,d672de472050
+hyper,k,tie,2026-12-21-uniqueness-audit.md#ties-between-count-fits,yes,d672de472050
 hyper,k+m,exact,,yes,6dbf5304666b
-hyper,m,procedure,,yes,91457ec9f479
+hyper,m,tie,2026-12-21-uniqueness-audit.md#ties-between-count-fits,yes,91457ec9f479
 invburr,all free,null,,yes,5e684102fa54
 invburr,scale,exact,,yes,871f1ee3898d
 invburr,scale+shape1,exact,,yes,6c9db6754616
@@ -323,7 +323,7 @@ nbinom,all free,exact,,yes,1e9f2f7c6894
 nbinom,prob,exact,,yes,6f9bb4254da8
 nbinom,prob+size,exact,,yes,fce0b0123463
 nbinom,size,exact,,yes,c6df0ff40e17
-nhyper,all free,procedure,,yes,7fc2f9fcfdea
+nhyper,all free,tie,2026-12-21-uniqueness-audit.md#ties-between-count-fits,yes,7fc2f9fcfdea
 nhyper,N,exact,,yes,aeff1d4db160
 nhyper,N+m,exact,,yes,db1059750dd6
 nhyper,N+r,exact,,yes,c800217d9e8d
@@ -432,7 +432,7 @@ sgomp,all free,null,,yes,855c63051e37
 sgomp,b,exact,,yes,c76e19f08eda
 sgomp,b+eta,exact,,yes,fce0b0123463
 sgomp,eta,exact,,yes,871f1ee3898d
-skellam,all free,procedure,,yes,41b485a6c0b6
+skellam,all free,open,,open,41b485a6c0b6
 skellam,mu1,exact,,yes,871f1ee3898d
 skellam,mu1+mu2,exact,,yes,fce0b0123463
 skellam,mu2,exact,,yes,871f1ee3898d
