@@ -105,3 +105,5 @@ inputs, reversed exponent ladders and both int64 extremes. They returned
 1,015 certified results (93 outside the model domain), 81 invalid inputs,
 42 unbounded likelihoods, 12 overflows, five ties and one unattained limit.
 Both builds matched every reference status, domain flag and coefficient word.
+
+[Paired normal benchmarks](normal64.md) compare exact rounding with two ordinary algorithms and the package fitter.
