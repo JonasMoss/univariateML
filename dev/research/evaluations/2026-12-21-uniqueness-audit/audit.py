@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Compare every base regime with the uniqueness stopping rule.
+
+Writes regimes.csv. With --check, fail if the file no longer matches the atlas.
+Claims graded exact were read by hand on 2026-12-21. claim_sha256 pins the text
+that was read, so a changed claim shows up as a difference and needs a new look.
+"""
+import collections
+import csv
+import hashlib
+import io
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ATLAS = HERE.parents[1] / 'existence-atlas/atlas.csv'
+COUNTS = {'bbinom', 'binom', 'bnbinom', 'cmb', 'cmp', 'dgamma', 'dlaplace', 'dunif', 'dweibull',
+          'geom', 'hyper', 'logser', 'nbinom', 'nhyper', 'pig', 'pois', 'skellam', 'zeta', 'zipf'}
+GENERIC = '2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts'
+SHAPE = '2026-11-27-uniq-shape-math-report.md#'
+SKEW = '2026-11-27-uniq-skew2-math-report.md#'
+NOTE = '2026-12-21-uniqueness-audit.md#'
+EARLIER = {
+    ('fatigue', 'alpha'): SHAPE + 'fatigue-held-alpha',
+    ('fatigue', 'alpha+mu'): SHAPE + 'fatigue-held-alphamu',
+    ('ged', 'nu'): GENERIC, ('ged', 'nu+sd'): GENERIC,
+    ('sged', 'nu+xi'): SKEW + 'sged-held-nuxi',
+    ('sged', 'nu+sd+xi'): SKEW + 'sged-held-nusdxi',
+}
+NEW = {(family, held): NOTE + anchor for family, anchor, helds in (
+    ('snorm', 'two-piece-normal', ('all free', 'mean', 'mean+sd', 'sd')),
+    ('ht', 'half-student', ('all free',)),
+    ('pgw', 'power-generalized-weibull', ('all free',)),
+    ('dblpareto', 'double-pareto', ('all free', 'left_rate', 'right_rate')),
+    ('triang', 'triangular', ('a', 'b', 'a+b')),
+    ('sged', 'skewed-ged-with-the-mean-held',
+     ('mean', 'mean+sd', 'mean+nu', 'mean+nu+sd', 'mean+nu+xi'))) for held in helds}
+NULL = re.compile(r'almost (every|all)|\bnull\b', re.I)
+LABELS = {
+    'exact': 'Exact claim in the atlas',
+    'null': 'Unique for almost every sample above a stated number of levels, with any flat pieces named',
+    'procedure': 'Counts: finite procedure or finite candidate comparison',
+    'earlier proof': 'Earlier written proof, not reflected in the atlas claim',
+    'proved here': 'Proved in this note',
+}
+
+
+def verdict(row):
+    key = row['family'], row['held']
+    if key in NEW:
+        return 'proved here', NEW[key]
+    if key in EARLIER:
+        return 'earlier proof', EARLIER[key]
+    if row['uniqueness_direction'] == 'exact':
+        return 'exact', ''
+    assert row['uniqueness_direction'] == 'one-sided', key
+    if row['family'] in COUNTS:
+        return 'procedure', ''
+    assert NULL.search(row['uniqueness_claim']), f'no almost-everywhere statement: {key}'
+    return 'null', ''
+
+
+with ATLAS.open(newline='', encoding='utf-8') as stream:
+    atlas = list(csv.DictReader(stream))
+keys = {(row['family'], row['held']) for row in atlas}
+assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys()
+
+out = io.StringIO()
+writer = csv.writer(out, lineterminator='\n')
+writer.writerow(['family', 'held', 'met_by', 'extra_evidence', 'rule_fully_lean', 'claim_sha256'])
+tally, lean = collections.Counter(), collections.Counter()
+for row in atlas:
+    how, evidence = verdict(row)
+    full = row['uniqueness_status'] == 'lean' and not evidence
+    tally[how] += 1
+    lean[how] += full
+    writer.writerow([row['family'], row['held'], how, evidence, 'yes' if full else 'no',
+                     hashlib.sha256(row['uniqueness_claim'].encode()).hexdigest()[:12]])
+
+target = HERE / 'regimes.csv'
+if '--check' in sys.argv:
+    if target.read_text(encoding='utf-8') != out.getvalue():
+        sys.exit('regimes.csv does not match the atlas: reread the changed claims, then rerun')
+else:
+    target.write_text(out.getvalue(), encoding='utf-8')
+for how, label in LABELS.items():
+    print(f'| {label} | {tally[how]} |')
+print(f'| **Total** | **{len(atlas)}** |')
+print(f'fully Lean: {sum(lean.values())}; by verdict: {dict(lean)}')

@@ -16,14 +16,16 @@ Validation runs up to 2026-11-27, formerly listed here:
 
 - **Existence and uniqueness.** [Lean covers attainment and failure modes](research/evaluations/2026-12-13-held-failures-report.md)
   for all 523 base regimes. The [atlas](research/existence-atlas/overview.md)
-  grades 413 as complete on all three questions and 110 as one-sided on
-  uniqueness. The latest written classifications cover
+  grades 417 as complete on all three questions and 106 as one-sided on
+  uniqueness. The [uniqueness audit](research/evaluations/2026-12-21-uniqueness-audit.md)
+  compares each regime with the [stopping rule](roadmap/decisions.md#2026-12-21).
+  The latest written classifications cover
   [seven Pareto and Burr regimes](research/evaluations/2026-12-16-pareto-peaks.md),
   [all four free-cutoff Huber regimes](research/evaluations/2026-12-16-huber.md),
   [two slash fits](research/evaluations/2026-12-16-slash.md) and
   [three fixed-shape SGED fits](research/evaluations/2026-12-16-sged-joins.md).
-  For 34 of those 110, [separate procedures](research/transcendence/exp-atlas.md)
-  can count maximizers on the stated arithmetic inputs, 28 conditional
+  For 30 of those 106, [separate procedures](research/transcendence/exp-atlas.md)
+  can count maximizers on the stated arithmetic inputs, 24 conditional
   on real Schanuel. See [the counting conventions](research/evaluations/2026-12-13-cardinality-audit.md)
   and [#80](https://github.com/JonasMoss/univariateML/issues/80).
 
