@@ -106,3 +106,14 @@ def replay(record):
                   for k in ("mean", "sd")]
     if normal(x, *candidates) != record:
         raise ValueError("rounding witness mismatch")
+
+
+def logistic_center(sample):
+    """Exact symmetry center, or None for a nonconstant asymmetric sample."""
+    x = sorted(map(float, sample))
+    if not x or not all(map(math.isfinite, x)) or x[0] == x[-1]:
+        raise ValueError("expected nonconstant finite observations")
+    twice = Q(x[0]) + Q(x[-1])
+    if all(Q(a) + Q(b) == twice for a, b in zip(x, reversed(x))):
+        return twice / 2
+    return None

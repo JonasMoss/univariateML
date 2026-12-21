@@ -12,6 +12,13 @@ degree at least the size of the family over $\mathbb Q$. The
 claims the complex statement. Until a checked specialization is available, pass the real
 statement explicitly to each dependent theorem.
 
+## Coefficient rounding
+
+[Midpoint evidence by coordinate](rounding.md) records the written arguments for
+logistic, Gumbel, Weibull and negative binomial. Only the Weibull scale exclusion
+there assumes SC. The inequalities for a particular rounding certificate are
+separate from these termination questions.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified
