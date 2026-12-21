@@ -398,3 +398,11 @@ With mean held at the exact center of reflection of the sample, the unique fixed
 With standard deviation held and an interior shape proposal, a joint interval cover can exclude other location and shape branches. The finite witness must beat both eligible shape tails, and contraction must enclose the root at the requested coefficient accuracy. An unclosed cover leaves the checked search flagged uncertified.
 
 For other held-mean interior nominations with a separated positive normal-face coefficient, the monotone scale score encloses the full conditional scale tube at each shape. A finite certificate needs the entire shape cover and a joint root inclusion in the two free coordinates.
+
+## Exact rounding pilot
+
+Hold the mean and $ν>2$. Setting $B=ν-2$ compares the public standard deviation directly, avoiding a rounded intermediate scale.
+The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
+classifies the collapse exponent and proves nearest-even rounding for
+positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
+exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.
