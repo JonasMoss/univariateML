@@ -152,3 +152,8 @@ The [conditional binary64 experiment](../../../../../dev/validation/rounding/con
 covers holding either coefficient to fit the other.
 
 See the [joint profile derivation and binary64 checks](../../../../../dev/research/joint-profiles.md).
+
+The [joint research checker](../../../../../dev/research/joint-profiles.md#joint-gompertz-replay-without-arb)
+replays the dispersion decision and both binary64 coefficients using
+rational interval bounds. This experiment leaves the native fitter and
+its tolerance checks unchanged.

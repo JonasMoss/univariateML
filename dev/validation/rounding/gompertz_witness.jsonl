@@ -1,0 +1,16 @@
+{"family": "gompertz", "inputs": [], "outcome": "invalid_input"}
+{"family": "gompertz", "inputs": ["bff0000000000000", "4000000000000000"], "outcome": "invalid_input"}
+{"family": "gompertz", "inputs": ["0000000000000000", "7ff0000000000000"], "outcome": "invalid_input"}
+{"family": "gompertz", "inputs": ["0000000000000000", "0000000000000000"], "outcome": "unbounded"}
+{"family": "gompertz", "inputs": ["3ff0000000000000"], "outcome": "unbounded"}
+{"family": "gompertz", "inputs": ["0000000000000000", "3ff0000000000000"], "outcome": "unattained"}
+{"family": "gompertz", "inputs": ["0000000000000000", "0000000000000000", "3ff0000000000000"], "outcome": "unattained"}
+{"family": "gompertz", "inputs": ["0000000000000000", "3ff0000000000000", "3ff0000000000000", "4010000000000001"], "outcome": "unattained"}
+{"family": "gompertz", "inputs": ["0000000000000000", "3ff0000000000000", "3ff0000000000000", "4010000000000000"], "outcome": "unattained"}
+{"b_bracket": [[74567682366366450077524679877, -150], [74567682366366450077524680009, -150]], "coefficients": {"a": "3fe5555555555555", "b": "3c8e1e1e1e1e1e20"}, "family": "gompertz", "inputs": ["0000000000000000", "3ff0000000000000", "3ff0000000000000", "400fffffffffffff"], "outcome": "singleton", "precision": 319}
+{"b_bracket": [[41208160953876304743193082367, -96], [41208160953876304743193082497, -96]], "coefficients": {"a": "3fe3e04eb9de2a1a", "b": "3fe0a4d2f0308521"}, "family": "gompertz", "inputs": ["0000000000000000", "3ff0000000000000", "4000000000000000"], "outcome": "singleton", "precision": 160}
+{"b_bracket": [[74256511152524464674839774685, -88], [74256511152524464674839774703, -88]], "coefficients": {"a": "2aa1f1f632de2abe", "b": "406dfdf17bf46af4"}, "family": "gompertz", "inputs": ["3ff0000000000000", "3ff028f5c28f5c29"], "outcome": "singleton", "precision": 2360}
+{"b_bracket": [[23762083568807849800918560825, -41], [23762083568807849800918560831, -41]], "coefficients": {"a": "0000000000000000", "b": "434331e23ad9de11"}, "family": "gompertz", "inputs": ["3ff0000000000000", "3ff0000000000001"], "outcome": "singleton", "precision": 2360}
+{"b_bracket": [[59421121885698253195157962719, -1166], [59421121885698253195157962785, -1166]], "coefficients": {"a": "4000000000000000", "b": "000000000000000c"}, "family": "gompertz", "inputs": ["0000000000000001", "3ff0000000000000"], "outcome": "singleton", "precision": 3373}
+{"b_bracket": [[29710560942849133194648748015, -3213], [29710560942849133194648748049, -3213]], "coefficients": {"a": "0008000000000000", "b": "0000000000000000"}, "family": "gompertz", "inputs": ["0000000000000001", "7fefffffffffffff"], "outcome": "singleton", "precision": 6445}
+{"b_bracket": [[44634511320200438751595368623, 980], [44634511320200438751595368633, 980]], "coefficients": {"a": "out_of_range", "b": "out_of_range"}, "family": "gompertz", "inputs": ["0000000000000001", "0000000000000002"], "outcome": "singleton", "precision": 160}
