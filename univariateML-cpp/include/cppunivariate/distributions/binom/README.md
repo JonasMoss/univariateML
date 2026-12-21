@@ -531,3 +531,8 @@ checks the free probability at fixed size.
 
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
+
+The [executable Lean model](../../../../../dev/lean/UnivariateML/Family/CountFit.lean)
+covers the binomial probability at held integer size. See the
+[rounding proof scope and native replay](../../../../../dev/validation/rounding/native/exact64.md#ten-additional-configurations)
+for domain flags, arithmetic assumptions and test cases.

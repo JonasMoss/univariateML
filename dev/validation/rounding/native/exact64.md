@@ -180,6 +180,51 @@ zero. Three samples gave unbounded likelihood and four were invalid.
 These results check implementation agreement on the replay inputs.
 Allow several minutes for the extended run under the Lean interpreter.
 
+## Ten additional configurations
+
+[Issue 102](https://github.com/JonasMoss/univariateML/issues/102) extends
+the [search proof](../../../lean/UnivariateML/Generic/Binary64Search.lean)
+to ten more calls. The inputs are the sample and any held parameter.
+No candidate words or comparison signs are supplied.
+
+[ScalarFit](../../../lean/UnivariateML/Generic/ScalarFit.lean) uses the
+half-step $u=2^{-1075}$. If $vd=au$ for a nonnegative target and a positive
+denominator, compare $a$ to $dK$. If $v^2d=au^2$, compare $a$ to $dK^2$.
+In either case equality goes to the even neighbor. The sign of a held-sd
+normal mean is handled by the existing signed search.
+
+| Lean model | Statistical decisions |
+| --- | --- |
+| [NormalHeldFit](../../../lean/UnivariateML/Family/NormalHeldFit.lean) | At positive held sd the free mean exists even on constant samples. At a held mean, zero residual gives unbounded likelihood. |
+| [HalfNormalFit](../../../lean/UnivariateML/Family/HalfNormalFit.lean) | The free endpoint is the sample minimum, with zero canonicalized to +0. A held endpoint above any observation is invalid. A free scale uses the same [residual RMS](../../../lean/UnivariateML/Family/NormalDistance.lean) as normal. |
+| [PositiveFit](../../../lean/UnivariateML/Family/PositiveFit.lean) | All zeros give an unbounded exponential likelihood. For a valid Rayleigh sample containing zero, every positive scale maximizes the likelihood. Rayleigh scale cannot overflow. |
+| [CountFit](../../../lean/UnivariateML/Family/CountFit.lean) | Counts and held binomial size retain their signed 64-bit input range. For valid size zero every probability in $[0,1]$ maximizes. The Poisson, geometric and fixed-size binomial estimates cannot overflow. |
+
+The proofs classify the input, identify the global maximizer or exceptional
+outcome, and account for the rounded parameter domain. An exact positive
+scale may round to zero. Unbounded likelihood, a rounded zero and overflow
+are three separate outcomes. The new scalar searches use mathematical
+integers. The fixed-width normal mean comparator is reused when sd is
+held. These results do not certify compiled operations or replace the
+written bounds for other native calls.
+
+After the [Lean build](../README.md), use the compiler and environment
+commands in [joint normal replay](#joint-normal-replay) from the repository
+root, then run
+
+```sh
+python3 dev/validation/rounding/check_fit_batch.py /tmp/nfit-exact --full
+```
+
+The [test driver](../check_fit_batch.py) passes original inputs to
+[Lean](../BatchReplay.lean) and C++ and compares outcomes, coefficient
+words and domain flags against exact Python controls. The 60 base cases
+include both sides of the overflow cut, exact ties, signed zero, invalid
+holds and counts above $2^{53}$. The full run adds 16 samples per call
+with seed 9100. All 220 cases agreed, with 190 certified, 18 invalid,
+five overflows, four unbounded likelihoods and three multiple maxima.
+Two certified results were outside the rounded parameter domain.
+
 ## Reproduction
 
 From this directory, with python-flint available for the Laplace driver,

@@ -99,3 +99,8 @@ checks rounding of the free coefficients for each nonempty free subset.
 
 The [native binary64 pilot](../../../../../dev/validation/rounding/native/exact64.md)
 records supported holds and exact integer rounding checks for this family.
+
+The [executable Lean model](../../../../../dev/lean/UnivariateML/Family/PositiveFit.lean)
+covers Rayleigh scale, including ties when a valid sample contains zero. See the
+[rounding proof scope and native replay](../../../../../dev/validation/rounding/native/exact64.md#ten-additional-configurations)
+for domain flags, arithmetic assumptions and test cases.

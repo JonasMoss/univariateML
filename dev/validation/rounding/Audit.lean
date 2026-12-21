@@ -1,3 +1,9 @@
+import UnivariateML.Family.CountFit
+import UnivariateML.Family.PositiveFit
+import UnivariateML.Family.HalfNormalFit
+import UnivariateML.Family.NormalHeldFit
+import UnivariateML.Family.NormalDistance
+import UnivariateML.Generic.ScalarFit
 import UnivariateML.Family.NormalFit
 import UnivariateML.Family.NormalCapacity
 import UnivariateML.Generic.FixedProduct
@@ -73,3 +79,29 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Normal.WordFit.solve_correct
 #print axioms UnivariateML.Normal.WordFit.exact_comparators
 #print axioms UnivariateML.Normal.WordFit.fit_correct
+
+#print axioms UnivariateML.Generic.ScalarFit.positive_word
+#print axioms UnivariateML.Generic.ScalarFit.scaled_cmp
+#print axioms UnivariateML.Generic.ScalarFit.search_correct
+#print axioms UnivariateML.Generic.ScalarFit.ratio_correct
+#print axioms UnivariateML.Generic.ScalarFit.root_correct
+
+#print axioms UnivariateML.Normal.HeldFit.dist2_zero
+#print axioms UnivariateML.Normal.HeldFit.rms_eq
+#print axioms UnivariateML.Normal.HeldFit.coord_pos
+#print axioms UnivariateML.Normal.HeldFit.rms_correct
+
+#print axioms UnivariateML.Normal.HeldFit.fitMean_correct
+#print axioms UnivariateML.Normal.HeldFit.fitSd_correct
+
+#print axioms UnivariateML.HalfNormal.WordFit.heldSpread_correct
+#print axioms UnivariateML.HalfNormal.WordFit.heldCenter_correct
+#print axioms UnivariateML.HalfNormal.WordFit.fit_correct
+
+#print axioms UnivariateML.PositiveFit.valid_iff
+#print axioms UnivariateML.PositiveFit.exponential_correct
+#print axioms UnivariateML.PositiveFit.rayleigh_correct
+#print axioms UnivariateML.PositiveFit.rayleigh_no_overflow
+
+#print axioms UnivariateML.CountFit.fit_correct
+#print axioms UnivariateML.CountFit.domain_flag

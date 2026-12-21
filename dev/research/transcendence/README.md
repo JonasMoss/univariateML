@@ -46,6 +46,14 @@ Its [outcome contract](../../lean/UnivariateML/Family/NormalOutcome.lean)
 classifies invalid, constant and nonconstant samples. No separation
 assumption, proposed coefficients or externally supplied signs are needed.
 
+[ScalarFit](../../lean/UnivariateML/Generic/ScalarFit.lean) proves
+nonnegative ratio and square-root searches under exact scaling identities.
+The [ten additional fit contracts](../../validation/rounding/native/exact64.md#ten-additional-configurations)
+derive these identities or select an exact observed endpoint or signed
+mean. They require no conjecture or external certificate. Their arithmetic
+model uses mathematical integers, with fixed-width operations for the
+signed mean comparator. Exact equalities are decided by parity.
+
 ## Pointwise uniqueness and exact decisions
 
 Nine base regimes have written uniqueness theorems under SC on specified

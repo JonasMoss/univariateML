@@ -2,8 +2,9 @@
 
 [Handbook](README.md) · [Configurations](coverage.md) · [Midpoint evidence](../research/transcendence/rounding.md) · [Lean tracker #93](https://github.com/JonasMoss/univariateML/issues/93)
 
-**Joint normal has a verified executable Lean fit.** The sample determines
-the outcome, both rounded coefficients and the domain flag. For joint Weibull, Lean
+**Eleven of the 14 exact configurations have executable Lean proofs.**
+The sample and any held parameter determine the outcome, the free
+coefficient words and the domain flag. For joint Weibull, Lean
 places shape in a supplied real cell given score signs. Neither theorem
 verifies the execution of the C++ fitter.
 
@@ -19,8 +20,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 62 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 14
+[Audit.lean](../validation/rounding/Audit.lean) lists 82 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 20
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -44,6 +45,12 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [NormalCompare](../lean/UnivariateML/Family/NormalCompare.lean) | `encode_exact`, `sparseMultiply_eq`, `wordCmp_exact`, `comparisons` | Encode 72-word operands and prove sparse products and comparisons exact. |
 | [NormalOutcome](../lean/UnivariateML/Family/NormalOutcome.lean) | `solve_correct` | Return both coefficients of one unique global maximizer given valid nonconstant data and exact signs. |
 | [NormalFit](../lean/UnivariateML/Family/NormalFit.lean) | `exact_comparators`, `fit_correct` | Supply all comparison hypotheses and prove the full outcome contract for every sample. |
+| [ScalarFit](../lean/UnivariateML/Generic/ScalarFit.lean) | `positive_word`, `scaled_cmp`, `search_correct`, `ratio_correct`, `root_correct` | Exact nonnegative ratio and root decisions, including zero ownership and overflow. Requires the scaling identity and a positive denominator. |
+| [NormalDistance](../lean/UnivariateML/Family/NormalDistance.lean) | `dist2_zero`, `rms_eq`, `coord_pos`, `rms_correct` | The squared grid distance vanishes exactly at a constant sample equal to the supplied center. Otherwise its RMS rounds correctly or overflows. |
+| [NormalHeldFit](../lean/UnivariateML/Family/NormalHeldFit.lean) | `fitMean_correct`, `fitSd_correct` | Both one-free-parameter normal fits, including invalid holds and zero residual. |
+| [HalfNormalFit](../lean/UnivariateML/Family/HalfNormalFit.lean) | `heldSpread_correct`, `heldCenter_correct`, `fit_correct` | Translated endpoint and scale, jointly and with either held. Includes support checks and canonical positive zero. |
+| [PositiveFit](../lean/UnivariateML/Family/PositiveFit.lean) | `valid_iff`, `exponential_correct`, `rayleigh_correct`, `rayleigh_no_overflow` | Exponential rate and Rayleigh scale on nonnegative samples. Rayleigh cannot overflow. |
+| [CountFit](../lean/UnivariateML/Family/CountFit.lean) | `fit_correct`, `domain_flag` | Poisson, geometric and fixed-size binomial with signed integer validation, maximizing sets and rounded domain flags. |
 
 ### How the normal fit supplies its comparisons
 
@@ -96,8 +103,9 @@ A successful rigorous interval inclusion stands on its own.
   fixed-size binomial and negative binomial, among others. [Fixed-location
   Laplace](../validation/rounding/conditional.md) uses an absolute-deviation
   sum. Discrete Laplace uses a quadratic sign test. Exact comparisons
-  can decide equality directly. Each mask still needs its own link from
-  the statistical theorem to the binary64 tests.
+  can decide equality directly. The remaining word-level
+  proofs are fixed-location Laplace, fixed-location discrete Laplace
+  and negative binomial with size held. See the [replay and proof scope](../validation/rounding/native/exact64.md#ten-additional-configurations).
 * The [native arithmetic assumptions](../validation/rounding/native/certification64.md)
   and family error budgets matter for every floating-point certificate.
   A successful replay tests the chosen inputs. It cannot establish the

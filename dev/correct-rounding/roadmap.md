@@ -8,8 +8,11 @@
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now
 composes A–C. Its only argument is the sample. See the [audit](../validation/rounding/Audit.lean)
 and [cross-language replay](../validation/rounding/native/exact64.md#joint-normal-replay).
-Proving correspondence to compiled C++ remains separate. The next family
-work can reuse the comparison and range arguments for held normal fits.
+Proving correspondence to compiled C++ remains separate. [Ten further configurations](https://github.com/JonasMoss/univariateML/issues/102)
+now have executable proofs. The remaining exact calls are fixed-location
+Laplace, fixed-location discrete Laplace and fixed-size negative binomial.
+The new scalar comparisons use exact natural numbers. Extending the
+fixed-width proofs to these operations remains a separate task.
 
 ### A. Binary search
 

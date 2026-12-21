@@ -279,3 +279,8 @@ assumes an exact comparison at each cut. [WordFit.fit_correct](../../../../../de
 supplies the comparisons and proves the joint outcome from the input
 words. [Replay against the native fitter](../../../../../dev/validation/rounding/native/exact64.md#joint-normal-replay)
 checks selected inputs. The compiled code remains outside the theorem.
+
+The [executable Lean model](../../../../../dev/lean/UnivariateML/Family/NormalHeldFit.lean)
+covers both one-free-parameter normal fits. See the
+[rounding proof scope and native replay](../../../../../dev/validation/rounding/native/exact64.md#ten-additional-configurations)
+for domain flags, arithmetic assumptions and test cases.

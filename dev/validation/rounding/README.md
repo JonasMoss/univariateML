@@ -109,6 +109,8 @@ against all competing magnitudes, including the virtual overflow point.
 [WordFit.fit_correct](../../lean/UnivariateML/Family/NormalFit.lean) now
 proves the complete outcome from the sample alone. The [joint replay](native/exact64.md#joint-normal-replay)
 compares both words, status and domain flag with C++ and Python.
+[Ten more configurations](native/exact64.md#ten-additional-configurations)
+cover real samples with holds, positive-support fits and integer counts.
 
 From the repository root with the [cloud setup](../../lean/README.md)
 and its default private root, run
@@ -119,14 +121,16 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Generic.Binary64Search UnivariateML.Generic.FixedMagnitude \
   UnivariateML.Generic.FixedProduct UnivariateML.Family.NormalCapacity \
   UnivariateML.Family.NormalRange UnivariateML.Family.NormalOutcome UnivariateML.Family.NormalSigns \
-  UnivariateML.Family.NormalCompare UnivariateML.Family.NormalFit
+  UnivariateML.Family.NormalCompare UnivariateML.Family.NormalFit \
+  UnivariateML.Generic.ScalarFit UnivariateML.Family.NormalDistance UnivariateML.Family.NormalHeldFit \
+  UnivariateML.Family.HalfNormalFit UnivariateML.Family.PositiveFit UnivariateML.Family.CountFit
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 14 targets and their imports. The
+Lean 4.36.0 built these 20 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 62 audited theorems.
+`Classical.choice` and `Quot.sound` for the 82 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

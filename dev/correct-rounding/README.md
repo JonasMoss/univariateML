@@ -12,6 +12,13 @@ nearest-even words of the unique global MLE. It also reports whether the
 rounded sd is positive. The [replay](../validation/rounding/native/exact64.md#joint-normal-replay)
 compares this executable model with C++ and exact rational controls.
 
+[Ten further fits](../validation/rounding/native/exact64.md#ten-additional-configurations)
+bring executable Lean coverage to **11 of the 14 exact configurations**.
+These include both normal holds, translated half-normal with either or
+both parameters free, exponential, Rayleigh, Poisson, geometric and
+fixed-size binomial. The [proof inventory](proof-status.md) separates
+model guarantees from native evidence.
+
 The C++17 research API covers **29 fitting configurations across 15 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten
 more families share 14 exact fits. The installed package retains its

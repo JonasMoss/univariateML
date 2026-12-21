@@ -1,6 +1,6 @@
 module
 
-public import UnivariateML.Generic.Binary64
+public import UnivariateML.Generic.ScalarFit
 public import UnivariateML.Family.ClosedForm
 import Mathlib.Tactic
 
@@ -69,17 +69,7 @@ theorem range_bounds {n : ℕ} (hn : 0 < n) (d : Fin n → ℕ) (hf : ∀ i, fin
 /-- A nonnegative target rounds to a positive decoded value exactly when
 the returned word is nonzero. This includes positive targets rounding to +0. -/
 theorem positive_iff {v : ℝ} {w : ℕ} (hv : 0 ≤ v) (hr : rounds v w) :
-    w ≠ 0 ↔ 0 < decode w := by
-  have hs := hr.2.1.mpr hv
-  have hp := unit_pos
-  rw [decode, coord, ite_eq_left hs, mag, Nat.mod_eq_of_lt hs, Int.cast_natCast]
-  constructor
-  · intro hz
-    have hgrid : 0 < grid w := (Nat.zero_le _).trans_lt (grid_strict (Nat.pos_of_ne_zero hz))
-    positivity
-  · intro h hz
-    subst w
-    rw [show grid 0 = 0 by decide, Nat.cast_zero, zero_mul] at h
-    exact lt_irrefl _ h
+    w ≠ 0 ↔ 0 < decode w :=
+  Generic.ScalarFit.positive_word hv hr
 
 end UnivariateML.Normal.WordFit

@@ -13,6 +13,7 @@ public import UnivariateML.Generic.Rounding
 public import UnivariateML.Generic.ExactAccumulator
 public import UnivariateML.Generic.Binary64
 public import UnivariateML.Generic.Binary64Search
+public import UnivariateML.Generic.ScalarFit
 public import UnivariateML.Generic.FixedMagnitude
 public import UnivariateML.Generic.FixedProduct
 public import UnivariateML.Family.NormalCapacity
@@ -22,6 +23,11 @@ public import UnivariateML.Family.NormalCompare
 public import UnivariateML.Family.NormalSigns
 public import UnivariateML.Family.NormalOutcome
 public import UnivariateML.Family.NormalFit
+public import UnivariateML.Family.NormalDistance
+public import UnivariateML.Family.NormalHeldFit
+public import UnivariateML.Family.HalfNormalFit
+public import UnivariateML.Family.PositiveFit
+public import UnivariateML.Family.CountFit
 public import UnivariateML.Family.WeibullRounding
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace

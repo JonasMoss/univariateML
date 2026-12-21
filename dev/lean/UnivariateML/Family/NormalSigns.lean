@@ -1,6 +1,6 @@
 module
 
-public import UnivariateML.Generic.Binary64Search
+public import UnivariateML.Generic.ScalarFit
 public import UnivariateML.Family.NormalRounding
 import Mathlib.Tactic
 
@@ -21,17 +21,6 @@ namespace UnivariateML.Normal.WordFit
 open UnivariateML.Generic.Binary64 UnivariateML.Generic.ExactAccumulator
 
 variable {n : ℕ}
-
-private theorem scaled_cmp {v h : ℝ} {a d : ℕ} (hh : 0 < h) (hd : 0 < d)
-    (eq : v * d = a * h) (k : ℕ) :
-    (compare a (d * k) = .gt ↔ (k : ℝ) * h < v) ∧
-    (compare a (d * k) = .eq ↔ (k : ℝ) * h = v) := by
-  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  rw [Nat.compare_eq_gt, compare_eq_iff_eq, eq_comm (a := a),
-    ← mul_lt_mul_iff_left₀ hd', ← mul_left_inj' hd'.ne', eq,
-    mul_right_comm (k : ℝ) h, mul_lt_mul_iff_left₀ hh, mul_left_inj' hh.ne',
-    mul_comm d k]
-  exact_mod_cast And.intro Iff.rfl Iff.rfl
 
 private theorem sd_zero (hn : 0 < n) (x : Fin n → ℝ) :
     sd x (mean x) = 0 ↔ ∀ i j, x i = x j := by
@@ -102,9 +91,9 @@ theorem signs (hn : 0 < n) (hn64 : n < 2 ^ 64) (d : Fin n → ℕ)
       rw [abs_mul, abs_of_pos hp, abs_mul, abs_of_pos (by positivity : 0 < 2 * unit)] at e
       rw [e, Nat.cast_mul, hs, Nat.cast_ofNat]
       ring
-    exact fun w _ ↦ scaled_cmp hu hn me (cut w)
+    exact fun w _ ↦ Generic.ScalarFit.scaled_cmp hu hn me (cut w)
   · intro w _
-    have e := scaled_cmp (pow_pos hu 2) (pow_pos hn 2) eq (cut w ^ 2)
+    have e := Generic.ScalarFit.scaled_cmp (pow_pos hu 2) (pow_pos hn 2) eq (cut w ^ 2)
     have hc : 0 ≤ (cut w : ℝ) * unit := by positivity
     rw [Nat.cast_pow, ← mul_pow (cut w : ℝ) unit, sq_lt_sq₀ hc (abs_nonneg _),
       sq_eq_sq₀ hc (abs_nonneg _)] at e
