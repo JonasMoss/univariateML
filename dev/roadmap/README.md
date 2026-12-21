@@ -22,6 +22,11 @@ the queue.
 
 ## Index
 
+- [2026-12-21 — Log-periodic location family](2026-12-21-oscillation-family.md)
+  *(banked; not scheduled)*: a rate without a limit law. The normalized
+  minimum has a circle of limits indexed by the phase of $\log n$; needs a
+  new asymptotics-map status and the step-1 decision on likelihood poles.
+
 - [2026-12-18 — Compressing the pointwise asymptotics library](2026-12-18-pointwise-compression.md)
   *(proposal)*: one four-step shape for every pointwise law, the Hellinger
   exponent as a single dial for edges and cusps, Lévy–Itô independence of
