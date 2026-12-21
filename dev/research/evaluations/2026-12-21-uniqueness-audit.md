@@ -235,7 +235,7 @@ nonempty. Hence some $p$ has two winning sizes.
 | All free | Known | Open |
 |---|---|---|
 | `binom` | At most four winning sizes, in at most two runs. Unimodal up to 20 observations. [Unique](2026-12-21-size-ties/README.md) when the mean is an integer, and no two sizes up to 120 tie on any sample | Whether two sizes can tie on nonconstant data, [issue 77](https://github.com/JonasMoss/univariateML/issues/77) |
-| `bbinom` | One shape pair per size, and [finitely many winning sizes](../../lean/UnivariateML/Family/AE17BBinomFree.lean), in Lean without Schanuel | Whether two sizes can tie outside constant and zero-one data |
+| `bbinom` | One shape pair per size, and [finitely many winning sizes](../../lean/UnivariateML/Family/AE17BBinomFree.lean), in Lean without Schanuel | Whether two sizes can tie outside constant and zero-one data. A [search over rational shapes](2026-12-21-beta-mixture-ties/README.md) found none |
 | `bnbinom` | Finitely many stationary triples | Whether two laws, beyond the label swap, can tie on an integer sample. They can for real weights |
 | `cmb` | One fit per size, and unique when a saturation test passes. [No tie](2026-12-21-size-ties/README.md) in a grid of 12,584 rational laws | Whether two sizes can tie outside constant and zero-one data |
 | `skellam` | Finitely many candidates. [Unique](2026-12-21-skellam-ties/README.md) without zeros when $\bar x^2\le\min x_i^2-1/4$, and at mean zero when all counts are at most 15 in size | Whether an integer sample can tie. Real weights can. No known independence theorem for Bessel values at transcendental points decides it |
