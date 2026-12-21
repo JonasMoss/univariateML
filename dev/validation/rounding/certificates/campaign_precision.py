@@ -23,7 +23,7 @@ def coarsen(c: Certificate, digits: int) -> Certificate:
     if type(digits) is not int or not 0 <= digits <= 60:
         raise ValueError("expected an integer from 0 to 60")
     scale = 10**digits
-    grid = FINE_GRID if c.mode == "fine" else GRID
+    grid = FINE_GRID if c.mode in ("fine", "finewide") else GRID
     step = max(1, grid // scale)
     rect_step = RECT_GRID // scale
 
