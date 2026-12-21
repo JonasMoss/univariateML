@@ -68,6 +68,28 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(replace(c, b=replace(p, shift=bad)))
 
+    def test_joint_settings(self):
+        box = wire.Box(-wire.FINE_MAX, wire.FINE_MAX)
+        probe = wire.Probe(wire.FINE_MAX, (box,), box, box, -wire.FINE_MAX)
+        for family in ("weibull", "frechet", "gumbel", "loglogistic"):
+            req = wire.Request(family, (1,), 0 if family == "frechet" else None)
+            z = () if family == "gumbel" else (box,)
+            c = wire.Certificate(req, "ok", 1, 1, 1, z, mode="fine")
+            if family == "loglogistic":
+                c = replace(c, lower=box, upper=box, c=box, k=box, pair=1, faces=(box,) * 4)
+            else:
+                c = replace(c, a=probe, b=probe)
+            raw = wire.encode_certificate(c)
+            self.assertEqual(wire.decode_certificate(raw, req), c)
+            for tag in (b"wide", b"fine wide", b"fine fine", b"other"):
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw.replace(b"fine", tag), req)
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(raw.replace(str(wire.FINE_MAX).encode(),
+                                                   str(wire.FINE_MAX + 1).encode()), req)
+            small = raw.replace(str(wire.FINE_MAX).encode(), b"2").replace(b"fine", b"wide")
+            self.assertEqual(wire.encode_certificate(wire.decode_certificate(small, req)), small)
+
     def test_fixed(self):
         for family in ("frechet", "normal_mean", "normal_sd", "halfnormal_center",
                        "halfnormal_spread", "laplace", "binomial", "negbinomial",
