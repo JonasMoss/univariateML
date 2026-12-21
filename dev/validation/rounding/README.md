@@ -73,3 +73,39 @@ witnesses and check every finite adjacent proposal. They also compare
 1,000 seeded rational targets with CPython conversion and check signed
 zero, subnormal transitions, exponent changes, overflow and tie parity.
 These are regression checks. No implementation-level formal proof is claimed.
+
+## Mathematical evidence
+
+The [midpoint inventory](../../research/transcendence/rounding.md) covers
+the written arguments and the exact logistic symmetry check for issue 92.
+The [Lean pilot](https://github.com/JonasMoss/univariateML/issues/93)
+proves real implications under the following hypotheses.
+
+| Declaration in [Generic.Rounding](../../lean/UnivariateML/Generic/Rounding.lean) | Hypotheses and conclusion |
+|---|---|
+| `bracket` | Strictly decreasing score on the domain, a root and two weak endpoint signs imply a closed enclosure. Negate an increasing score to use this lemma. |
+| `residual` | Continuous on a convex real domain, differentiable on its interior with derivative at least m > 0. The root lies between a and a − f(a)/m. |
+| `increasing`, `decreasing` | A monotone or antitone reconstruction on a closed interval sends every enclosed point between the appropriate endpoint values. |
+| `in_cell` | A closed enclosure lies inside the supplied cell when both endpoints belong, with either boundary independently owned or excluded. |
+
+[Weibull.shape_certificate](../../lean/UnivariateML/Family/WeibullRounding.lean)
+uses `Weibull.jointMLE` for existence and global uniqueness on nonconstant
+strictly positive samples. Optimality at the maximizing shape and the
+conditional scale theorem give a profile maximum. Its derivative vanishes,
+and `score_strictAnti` turns the supplied signs into a bracket. Both positive
+probes must belong to the supplied real cell. This proves a statement about
+shape only. Binary64 decoding, ownership bits, score evaluation bounds,
+the scale reconstruction and the Python code remain outside this proof.
+
+From the repository root with the [cloud setup](../../lean/README.md)
+and its default private root, run
+
+```sh
+python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML.Family.WeibullRounding
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
+```
+
+Lean 4.36.0 built these two targets and their imports. The
+[declaration audit](Audit.lean) reported only `propext`,
+`Classical.choice` and `Quot.sound` for each of the six theorems.
+The check did not rebuild the full root library.
