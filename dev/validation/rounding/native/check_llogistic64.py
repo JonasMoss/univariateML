@@ -3,6 +3,7 @@ import math
 import random
 import sys
 from collections import Counter
+from fractions import Fraction
 
 from check_logistic64 import batch
 from check_llogistic import KEYS, UP, cases, pair
@@ -73,7 +74,19 @@ def check(exe):
         assert fit64(x,exe)["outcome"]=="invalid_input"
     assert fit64([1.,1.],exe)["outcome"]=="unbounded"
     assert fit64([1.,2.,4.],exe)["source"]=="native"
-    assert fit64([UP,math.nextafter(UP,2.)],exe)["source"]=="arb"
+    assert fit64([UP,math.nextafter(UP,2.)],exe)["source"]=="native"
+    # Check both parities and a binade transition at every supported exponent.
+    pairs = []
+    for k in range(-200,200):
+        for base in (1., UP, math.nextafter(2.,1.)):
+            low = math.ldexp(base,k)
+            pairs.append([low,math.nextafter(low,math.inf)])
+    for (a,b),(outcome,values,bounds) in zip(pairs,batch(exe,pairs,"llogis"),strict=True):
+        assert outcome=="certified" and values[1]==a
+        lo,hi = bounds[1]
+        a,b = Fraction(a),Fraction(b)
+        assert a < lo < hi < (a+b)/2
+        assert lo**2 < a*b < hi**2
     for group in ("ordinary","large","blocks","narrow","wide"):
         assert counts[group,"inconclusive"] == 0
     print(exe,counts)

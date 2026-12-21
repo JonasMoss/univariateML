@@ -163,6 +163,9 @@ and the TASK-132 cases in `test.cpp` for the validation scope.
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/llogistic.md)
 encloses both free coefficients using log ratios and exact multiplicative symmetry.
+For two adjacent observations in $[2^{-200},2^{200}]$, the native experiment
+bounds the geometric mean strictly below the arithmetic midpoint and checks
+shape separately.
 
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the logged scale cuts and derives any symmetry product from the original words.

@@ -63,6 +63,21 @@ For two adjacent observations the geometric mean is strictly below
 the arithmetic midpoint, so the lower word always wins. This argument
 does not settle general asymmetric scale ties or shape ties.
 
+For two adjacent inputs $a<b$ in $[2^{-200},2^{200}]$, the native
+verifier also encloses the unrounded scale. Write $h=(b-a)/2$, $M=a+h$
+and $G=\sqrt{ab}$. The binary64 spacing gives
+$2^{53}h\le a<b\le 2^{54}h$, even when $b$ begins a new binade. Thus
+
+$$
+ h2^{-55}< M-G=\frac{h^2}{M+G}<h2^{-54}.
+$$
+
+Since $h$ is a power of two, its predecessor is $h-h2^{-53}$.
+Use $a$ plus that predecessor as the two-component center and
+$(7/8)h2^{-53}$ as the radius. These components are exactly representable
+under the exponent guard. The enclosure contains $G$ strictly and ends
+below $M$. Shape still requires the usual contraction and cell checks.
+
 ## Native error budget
 
 Call `logistic64::fit_llogis` with a span. Only Certified supplies the
@@ -95,7 +110,9 @@ Arb implementations have numerical evidence and no formal verification.
   below $1.001S$. Exponentiating the perturbation costs less than
   $1.2SE$ relative since $E<10^{-8}$. Allow another $10^{-25}$ relative
   for reconstruction, including the exponential kernel, double-double
-  operations on the bounded offset and final product. Both radii
+  operations on the bounded offset and final product. For adjacent pairs
+  in the range above, substitute the geometric mean enclosure for the
+  reconstructed scale and its radius. Both radii
   must fit strictly between the corresponding half gaps.
 
 ## Reproduction and observations
@@ -120,12 +137,20 @@ and excluded 648 neighbouring pairs. All joint checks used one interval
 pass at 96 bits. The independent 256-bit profile also checked symmetric
 scale words with the exact shortcut disabled.
 
-Each native build certified 1064 of 1136 runs directly, counting forward
+Before the adjacent-pair change, each native build certified 1064 of
+1136 runs directly, counting forward
 and reverse orders. These include all 1042 lognormal runs and 12 narrow
 or wide stress runs. The 256-bit profile enclosures fit inside the native
 bounds. All 72 retries matched the profile, including adjacent values
 and exponents outside the native guard. These selected tests give no
 population fallback estimate.
+
+With the geometric mean enclosure each build certified 1068 of the same
+1136 runs. A separate check swept both lower-word parities and a binade
+transition for each exponent from $-200$ through $199$. All 1200 pairs
+per build certified. Squaring the enclosure endpoints using exact
+fractions brackets the product and the interval stays strictly below
+the arithmetic midpoint.
 
 Single-core median microseconds per fit on the AVX-512 host, GCC 14.2.
 The [benchmark](native/bench_logistic.cpp) alternates nine batches per
