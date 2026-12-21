@@ -488,10 +488,10 @@ std,nu,exact,,yes,bd3a30bd60a7
 std,nu+sd,exact,,yes,9de0627329da
 std,sd,null,,yes,8a80ccde4b5c
 tlambda,all free,null,,yes,b0f57673c8ac
-tlambda,lambda,null,,no,fe4a76d0b504
+tlambda,lambda,null,,yes,fe4a76d0b504
 tlambda,lambda+mu,exact,,yes,eb0dd2054c14
 tlambda,lambda+mu+sigma,exact,,yes,fce0b0123463
-tlambda,lambda+sigma,null,,part,5618f925b6e4
+tlambda,lambda+sigma,null,,yes,5618f925b6e4
 tlambda,mu,null,,yes,3965f8899b5e
 tlambda,sigma,null,,yes,490c0a613584
 trgamma,all free,null,,yes,9be7335cbdf8

@@ -96,8 +96,8 @@ std,mean,yes,AE7Student.std_mean,
 std,mean+sd,yes,AE7Student.std_mean_sd,
 std,nu+sd,yes,AE7Student.std_nu_sd,
 tlambda,all free,yes,AE17TukeyShape.all_free_ae_attains_iff_existsUnique,
-tlambda,lambda,no,,almost-everywhere uniqueness
-tlambda,lambda+sigma,part,AE10TukeyLambda.held_shape_scale,"winners touching the support when the held shape is above one, other than two"
+tlambda,lambda,yes,AE17TukeyHeldShape.held_shape_attains_iff,
+tlambda,lambda+sigma,yes,AE17TukeyHeldShape.held_shape_scale_attains_iff,
 tlambda,mu,yes,AE17TukeyShape.held_location_ae_existsUnique,
 tlambda,sigma,yes,AE17TukeyShape.held_scale_ae_solution,
 triang,a,yes,AE17Triangular.held_lower_counts_ae_unique,

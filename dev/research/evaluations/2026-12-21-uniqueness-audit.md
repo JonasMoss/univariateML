@@ -239,7 +239,7 @@ triangular fit, which is the closest model for the second job.
 ### Proved since the audit
 
 The table and jobs above describe the audit as it was made. [lean.csv](2026-12-21-uniqueness-audit/lean.csv) is kept
-current: 514 regimes now have the part that the rule needs in Lean, and 9 are left. The new theorems below were compiled, and
+current: 516 regimes now have the part that the rule needs in Lean, and 7 are left. The new theorems below were compiled, and
 each uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. The number is the distinct levels at which
 almost every attained fit is unique. For `nig`, observations equal to the held location do not count towards it.
 
@@ -261,6 +261,8 @@ almost every attained fit is unique. For `nig`, observations equal to the held l
 | `tlambda` all free | 7 | [AE17TukeyShape](../../lean/UnivariateML/Family/AE17TukeyShape.lean) |
 | `tlambda` held `mu` | 5 | [AE17TukeyShape](../../lean/UnivariateML/Family/AE17TukeyShape.lean) |
 | `tlambda` held `sigma`: exactly the feasible uniforms, or one fit when none is feasible | 5 | [AE17TukeyShape](../../lean/UnivariateML/Family/AE17TukeyShape.lean) |
+| `tlambda` held `lambda` | 5 | [AE17TukeyHeldShape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean) |
+| `tlambda` held `lambda+sigma`, for shapes other than 1 and 2, where the location interval is already exact | 3 | [AE17TukeyHeldShape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean) |
 
 Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
 
