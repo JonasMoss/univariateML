@@ -68,7 +68,7 @@ dblpareto,left_rate+scale,exact,,yes,ec0328036004
 dblpareto,right_rate,proved here,2026-12-21-uniqueness-audit.md#double-pareto,yes,42236e21c507
 dblpareto,right_rate+scale,exact,,yes,ec0328036004
 dblpareto,scale,exact,,yes,778bf1033be3
-dgamma,all free,exact,,no,4c43ce81082e
+dgamma,all free,exact,,yes,4c43ce81082e
 dgamma,rate,exact,,yes,68206bac8591
 dgamma,rate+shape,exact,,yes,fce0b0123463
 dgamma,shape,exact,,yes,68206bac8591

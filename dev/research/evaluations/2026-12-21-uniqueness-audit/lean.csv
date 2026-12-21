@@ -14,7 +14,7 @@ cauchy,scale,yes,Cauchy.j5_heldScale_argmax,
 dblpareto,all free,yes,AE17DoublePareto.ae_unique_all_free_sample,
 dblpareto,left_rate,yes,AE17DoublePareto.ae_unique_held_left_sample,
 dblpareto,right_rate,yes,AE17DoublePareto.ae_unique_held_right_sample,
-dgamma,all free,no,,uniqueness of the stationary point
+dgamma,all free,yes,AE17DGamma.finite_procedure,
 emg,all free,yes,AE6EMG.all_free,
 emg,mu,yes,AE15EMGConstant.held_mu,
 emg,mu+sigma,yes,AE14EMG.held_mu_sigma,
