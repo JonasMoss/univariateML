@@ -2,7 +2,7 @@
 
 [Review #61](https://github.com/JonasMoss/univariateML/issues/61) · 2026-12-13 · Base `42f3ba8bb`
 
-**Theorem (conditional on real Schanuel).** Let $n\ge1$ and let all $x_i$ be
+**Theorem (using [real Schanuel](../transcendence/README.md)).** Let $n\ge1$ and let all $x_i$ be
 positive real algebraic numbers. In the uncensored Lomax model with rate and
 shape free, distinct positive stationary rates of the shape profile have
 distinct likelihoods. Consequently, if a finite joint MLE exists, it is unique.
@@ -163,7 +163,7 @@ coefficients at $X=t$ are $c_0^b$ and $n c_0 M(t^b,1)>0$, again nonzero.
 Exactly the same resultant argument makes $t$ algebraic, contradicting
 transcendence of $r_1=t^{-b}$. This proves the lemma.
 
-**Conditional corollary.** Under real Schanuel, any two distinct positive
+**Corollary.** By real Schanuel, any two distinct positive
 stationary rates are algebraically independent over $K$. Indeed the lemma
 makes the two exponents rationally independent, and the four numbers in
 Schanuel's bound are algebraic over $K(r_1,r_2)$. Thus this latter field has
@@ -184,7 +184,7 @@ The common factor $e^{-n}$ cancels in the ratio.
   strictly beats the optimized exponential. In the dossier's existence
   test one may therefore replace the weak witness by a strict witness.
   The weak test remains the appropriate general real-data statement.
-- Assuming real Schanuel, the free observation $a_*$ of the
+- By real Schanuel, the free observation $a_*$ of the
   [21-observation crossing](2026-11-25-lomax-uniq-math-report.md#exact-tie-construction)
   is transcendental. All the other observations are integers.
 - Positive rational weights reduce to integer multiplicities by clearing

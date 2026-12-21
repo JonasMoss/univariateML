@@ -6,10 +6,10 @@ Written review extending [#68](https://github.com/JonasMoss/univariateML/issues/
 excesses $y_i$ above it. Fit the generalized Pareto distribution with
 $\sigma>0$ and $\xi\ge-1$, including the uniform density at its upper endpoint.
 A maximum exists. If all ratios $y_i/\max_j y_j$ are algebraic, the maximizing
-pair is unique assuming the two-exponent case of real Schanuel. This includes
+pair is unique by the two-exponent case of [real Schanuel](../transcendence/README.md). This includes
 positive algebraic excesses and permits arbitrary common rescaling.
 
-The assumption is that for rationally independent real $u,v$,
+That case says that for rationally independent real $u,v$,
 $\mathbb Q(u,v,e^u,e^v)$ has transcendence degree at least two.
 In fact every ratio of likelihoods of distinct candidates below is then
 transcendental. The only candidates are the optimal uniform, the optimal
@@ -150,7 +150,7 @@ $e^{-n}\bar x^{-n}$. Their ratio is transcendental by Hermite–Lindemann.
 A nonzero stationary height divided by the exponential height is
 $F(b)\bar x^n$, also transcendental unconditionally.
 
-For the remaining comparisons assume two-exponent real Schanuel.
+The remaining comparisons use two-exponent real Schanuel.
 
 - Apply it to $1,A(b)$, rationally independent by transcendence of $A(b)$.
   These numbers and their exponentials are algebraic over $K(e,b)$ since

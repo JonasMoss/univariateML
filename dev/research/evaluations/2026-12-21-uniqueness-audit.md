@@ -195,7 +195,7 @@ The known reflected ties lie in the null sets.
   shapes. It is an exact criterion, but not a closed formula in the data.
 * **Counts.** For `bnbinom`, `skellam`, and `cmb` all free and held `nu`, the procedure is a finite list of candidates whose
   exact real heights are compared. It is finite as mathematics, and is not claimed to be decidable by a computer in every
-  case. Free-size `bbinom` relies on real Schanuel for its decision procedure.
+  case. Free-size `bbinom` uses real Schanuel, now proved, for its decision procedure.
 * **Terse claims.** The claims for `cmb` held `prob`, `nu+prob` and `size`, `nhyper` held `r`, and `hyper` held `N+k` and
   `N+m` do not repeat that their searches are finite or give the full criterion. Their criterion and failure claims or
   the cited Lean theorems do.

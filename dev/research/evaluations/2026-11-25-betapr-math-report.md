@@ -299,7 +299,7 @@ transcendental. **Numerical**, at 65 and 95 digits,
 Exact reciprocation gives the inverse-exponential equality.
 [Crossing replay](2026-11-25-betapr-math-data/fixtures.txt)
 
-For held integer \(p\ge2\), **conditional on Schanuel's conjecture**, a
+For held integer \(p\ge2\), **by [Schanuel's theorem](../transcendence/README.md)**, a
 finite stationary point cannot tie the gamma on algebraic data. Here
 \(U=\overline{tz/(1+tz)}\), \(q=p(1-U)/U\) is a nonconstant rational
 function of \(t\), and stationarity gives

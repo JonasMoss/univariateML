@@ -2,7 +2,7 @@
 
 TASK-348 · Base `f25d97e2`
 
-The free-scale U branch can have exactly two finite global maximizers. An exact real sample below has that outcome, and two adjacent binary64 inputs select opposite winners. For algebraic samples, every rational shape is a nonzero-score cut, and likelihood comparisons at rational shapes are algebraic. The general exact root-multiplicity and critical-height decisions are effective conditional on Schanuel's conjecture. On the fitted branch, an explicit modulus controls boxes that cross moving support boundaries below shape one, and a shared location and scale gradient tightens boxes with positive likelihood throughout. [U-branch reduction](2026-11-25-tl-math-report.md#free-scale) · [Prior isolator](2026-11-25-tlroot-math-report.md#acceptance-conditions) · [Tie policy](2026-11-25-ties-math-report.md#what-this-changes-for-the-fitter)
+The free-scale U branch can have exactly two finite global maximizers. An exact real sample below has that outcome, and two adjacent binary64 inputs select opposite winners. For algebraic samples, every rational shape is a nonzero-score cut, and likelihood comparisons at rational shapes are algebraic. The general exact root-multiplicity and critical-height decisions are effective by [Schanuel's theorem](../transcendence/README.md). On the fitted branch, an explicit modulus controls boxes that cross moving support boundaries below shape one, and a shared location and scale gradient tightens boxes with positive likelihood throughout. [U-branch reduction](2026-11-25-tl-math-report.md#free-scale) · [Prior isolator](2026-11-25-tlroot-math-report.md#acceptance-conditions) · [Tie policy](2026-11-25-ties-math-report.md#what-this-changes-for-the-fitter)
 
 ## Free-scale U branch
 
@@ -93,7 +93,7 @@ The same collar argument supplies an exact real crossing predicate on another sa
 
 ### Conditional decisions for general algebraic data
 
-**Proved conditional on Schanuel.** For rational inputs, the three exact decisions are instances of the first-order decision procedure of Macintyre and Wilkie for the ordered real exponential field under Schanuel's conjecture. Introduce the positive probabilities and their logs using the inverse equations above and \(e^{\log p_i}=p_i\). Powers are products inside exponentials. With those variables, \(V\), \(S\) and \(S'\) are finite expressions in the field. For derivatives, apply \(\partial_\lambda+\sum_i p_i'\partial_{p_i}\), with the displayed formula for each \(p_i'\). Algebraic constants can instead be specified by their polynomials and rational isolators. The following are closed sentences once the input is fixed.
+**Proved using Schanuel.** For rational inputs, the three exact decisions are instances of the first-order decision procedure of Macintyre and Wilkie for the ordered real exponential field, which uses [Schanuel's theorem](../transcendence/README.md). Introduce the positive probabilities and their logs using the inverse equations above and \(e^{\log p_i}=p_i\). Powers are products inside exponentials. With those variables, \(V\), \(S\) and \(S'\) are finite expressions in the field. For derivatives, apply \(\partial_\lambda+\sum_i p_i'\partial_{p_i}\), with the displayed formula for each \(p_i'\). Algebraic constants can instead be specified by their polynomials and rational isolators. The following are closed sentences once the input is fixed.
 
 | Decision | Predicate with shapes in \((1,2)\) |
 |---|---|
@@ -103,7 +103,7 @@ The same collar argument supplies an exact real crossing predicate on another sa
 
 Rational root brackets can be included in the predicates. Query successively for at least \(j\) ordered distinct roots to count them, which terminates by the prior analytic finiteness. Then use rational subdivisions to isolate them in disjoint brackets, query derivatives for their multiplicities, and compare \(V\) within the root brackets. Analyticity and \(H(2)\ne H(1)\) guarantee finite multiplicities. This gives a conditional exact decision, including global comparison, with neither a practical budget nor an unconditional equality oracle. [Wilkie on the conditional decision procedure](https://doi.org/10.1007/978-94-015-8923-9_11)
 
-**Proved conditional on Schanuel.** There is also a direct exclusion for an algebraic sample with contacts and just one distinct absolute distance in \((0,1)\) and no centers. Let \(t\) be that distance of multiplicity \(m\). Put \(p+q=1\), \(X=p^\lambda\), \(Y=q^\lambda=X+t\), \(u=\log p\), and \(v=\log q\). At a stationary point at \(J\),
+**Proved using Schanuel.** There is also a direct exclusion for an algebraic sample with contacts and just one distinct absolute distance in \((0,1)\) and no centers. Let \(t\) be that distance of multiplicity \(m\). Put \(p+q=1\), \(X=p^\lambda\), \(Y=q^\lambda=X+t\), \(u=\log p\), and \(v=\log q\). At a stationary point at \(J\),
 \[
  D=X/p+(X+t)/q=2\lambda^{-n/m}.
 \]

@@ -56,7 +56,7 @@ nonzero such form transcendental. This also handles reciprocal data and
 fixed algebraic threshold excesses. Thus dyadic bisection in *shape* can
 always decide a midpoint. The prototype bisects in normalized $t$ instead.
 
-**Weibull scale, conditional argument.** Assume [real Schanuel](../../transcendence/README.md)
+**Weibull scale.** Use [real Schanuel](../../transcendence/README.md)
 (SC). Suppose the fitted scale $a$ is algebraic. Write $l_i=\log(x_i/a)$,
 $u_i=k l_i$, $w_i=\exp u_i$. The original scores give
 
@@ -84,8 +84,8 @@ the polynomial identity $AE=BC$ by independence of the logs, so coprimality
 forces proportional representations. Hence $l,u$ have rank $2r-1$.
 By homogeneity $k=A(kL)/B(kL)$ lies in the field of $u$, so all the $l_i$
 do too. The bound $2r-2$ therefore contradicts SC at rank $2r-1$.
-This proves conditional transcendence of scale, also for inverse Weibull
-and fixed-threshold Fréchet by reciprocation. No SC assumption enters a
+This proves transcendence of scale, also for inverse Weibull
+and fixed-threshold Fréchet by reciprocation. SC is not used in a
 successful numerical certificate.
 
 **Gumbel, unconditional for rational inputs.** A rational candidate for

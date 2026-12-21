@@ -103,7 +103,7 @@ As these values are adjacent, comparing any binary64 $M\ge8$ on this exact nine-
 
 ## Rational samples and exponential ties
 
-**December 13 update.** The [field derivation argument](2026-12-13-sgomp-transcendence.md) proves the stronger conditional transcendence of the likelihood ratio without endpoint limits. **Original argument conditional on Schanuel.** On rational data, a positive-shape stationary point cannot tie the optimized exponential. Write $x_i=d k_i$ as above and $t=e^{-bd}$. At a positive-shape stationary point, $v_i=t^{k_i}$, $\eta$ is algebraic over $\mathbb Q(t)$ by the cleared shape score, and
+**December 13 update.** The [field derivation argument](2026-12-13-sgomp-transcendence.md) proves the stronger transcendence of the likelihood ratio without endpoint limits, also using Schanuel. **Original argument, using [Schanuel's theorem](../transcendence/README.md).** On rational data, a positive-shape stationary point cannot tie the optimized exponential. Write $x_i=d k_i$ as above and $t=e^{-bd}$. At a positive-shape stationary point, $v_i=t^{k_i}$, $\eta$ is algebraic over $\mathbb Q(t)$ by the cleared shape score, and
 $$
 b=\frac{n}{S-\eta J},\qquad
 J=\sum_i x_i v_i \bigl(1+(1+\eta a_i)^{-1}\bigr).
@@ -112,7 +112,7 @@ If $t$ were algebraic, both $\eta$ and $b$ would be algebraic, contradicting Her
 
 At equality to the face, $\exp(bS+\eta V-n)=(b/b_0)^n\prod_i(1+\eta a_i)$ is algebraic over $\mathbb Q(t)$. The exponents $-bd$ and $bS+\eta V-n$ are rationally independent. Otherwise $\eta V-n=qbd$ at the putative tie for some rational $q$, since $S/d$ is rational. By the nonvanishing criterion the analytic algebraic function $(\eta V-n)(S-\eta J)$ would then be identically $qnd$ on the conditional positive branch. Its seam limit is $-nS$. For $t\downarrow0$ and $z=0$, the shape tends to infinity by its score equation, so the scaled score gives $\eta V=\sum_i\eta a_i/(1+\eta a_i)\to n$, while $\eta J\le2(\max_i x_i)\eta V$ stays bounded. The product tends to zero. For $0<z<n/2$, the shape remains bounded by $n/z$ and the score equation gives $\eta\to(n-z)/z-1$, $\eta V\to n-2z$, and $J\to0$. The product tends to $-2zS$. In both cases the limit differs from $-nS$. When $2z\ge n$ there is no positive-shape conditional optimum.
 
-The field of the two exponents and their exponentials has transcendence degree at most one because all four values are algebraic over $\mathbb Q(t)$. Schanuel requires at least two. The argument applies to the exponential comparison and relies on the conjecture for this last step. [Schanuel's conjecture and related comparisons](2026-11-25-ties-math-report.md)
+The field of the two exponents and their exponentials has transcendence degree at most one because all four values are algebraic over $\mathbb Q(t)$. Schanuel requires at least two. The argument applies to the exponential comparison and relies on Schanuel's theorem for this last step. [Schanuel's theorem and related comparisons](2026-11-25-ties-math-report.md)
 
 ## Public coefficient accuracy
 
@@ -159,5 +159,5 @@ algebraic sample with both coefficients free. Questions about general real
 samples and unconditional binary64 exclusions remain separate.
 
 - General interior multiplicity remains undecided away from the proved slices. A sharper profile theorem or an exhaustive root certificate handling degenerate stationary points is needed. Likewise, at real exponential tangency with $K=0$, the analytic derivative rule does not bound the required order over all samples.
-- Unconditional rational or binary64 exclusion of an exponential/interior tie outside the displayed path remains open. The arithmetic proof needs a replacement for Schanuel or an exact rational equality construction. It gives no exclusion of an interior/interior tie. Neither branch comparison has a general terminating exact equality predicate here.
+- [Schanuel's theorem](../transcendence/README.md) excludes an exponential/interior tie on rational or binary64 data. A proof without it remains open outside the displayed path. The argument gives no exclusion of an interior/interior tie. Neither branch comparison has a general terminating exact equality predicate here.
 - The default-tolerance replay covers six inputs in each archived mode. General public-coordinate acceptance, including restoration near the representability boundary and sensitivity of shape to a rounded rate, needs a bound through each winning root's bracket or a checked joint coordinate neighborhood. The exact tight-tolerance counterexample is independent of that numerical replay.

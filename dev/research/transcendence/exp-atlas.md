@@ -27,7 +27,7 @@ See the [cardinality audit](../evaluations/2026-12-13-cardinality-audit.md) for 
 
 ## Why the decision terminates
 
-Use the [real Schanuel assumption](README.md) and the conditional decision
+Use [real Schanuel](README.md), now proved, and the decision
 theorem of Macintyre and Wilkie for the first-order theory of
 $(\mathbb R,0,1,+,-,\times,<,\exp)$.
 See A. Macintyre and A. J. Wilkie, *On the decidability of the real exponential

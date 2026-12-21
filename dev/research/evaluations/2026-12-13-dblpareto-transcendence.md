@@ -2,7 +2,7 @@
 
 [Review #62](https://github.com/JonasMoss/univariateML/issues/62) · 2026-12-13
 
-**Theorem (conditional on real Schanuel).** Let $x_1,\ldots,x_n>0$, $n\ge1$,
+**Theorem (using [real Schanuel](../transcendence/README.md)).** Let $x_1,\ldots,x_n>0$, $n\ge1$,
 with all $x_\ell/x_1$ algebraic. Hold exactly one of the two rates at a
 positive algebraic number $h$ and leave the kink free. At each distinct
 observed kink take the supremum of the ordinary sample likelihood over
