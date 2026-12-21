@@ -462,3 +462,6 @@ only when $x-\mu=\sigma$ as an exact real equality: the density there is
 $\lambda/(e\sigma)$. Rounding the subtraction to the held scale is not a
 proof of that equality. Distinct original observations remain distinct under
 translation even if their binary64 excesses coincide.
+
+The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
+checks binary64 rounding with a fixed threshold and either shape or scale free.

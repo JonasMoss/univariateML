@@ -127,3 +127,6 @@ Supplying `mu` or `sigma` holds that coefficient. The free joint fit bisects the
 The conversion back from centered, scaled data checks both reconstructed coefficients; an unrepresentable positive scale is a numerical-accuracy failure.
 
 With scale held, the explicit location uses compensated exponential weights and checks restoration from its dimensionless log-sum. This detects an unrepresentable free location even when the supplied positive scale itself is representable. The inverse-scale score with location held uses compensated accumulation of its signed terms.
+
+The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
+checks binary64 rounding when only one coefficient is free.

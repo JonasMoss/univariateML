@@ -126,3 +126,6 @@ an independent scalar profile enclosure and a native binary64 pilot.
 
 [Log-logistic shape and scale](llogistic.md) transfers the joint test
 through log ratios and checks multiplicative symmetry on the input bits.
+
+[One-free-parameter certificates](held.md) cover ten conditional fits
+across those five families, with the Fréchet threshold fixed.

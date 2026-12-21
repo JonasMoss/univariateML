@@ -112,3 +112,6 @@ Holding location leaves a unique scale maximum unless every observation equals t
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/logistic.md)
 checks both free coefficients independently of the package fitter.
+
+The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
+checks binary64 rounding when only one coefficient is free.
