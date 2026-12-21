@@ -1,0 +1,175 @@
+// Research only. See ../logistic.md for the score and arithmetic bounds.
+#pragma once
+#include "profile64.hpp"
+
+namespace logistic64 {
+namespace detail {
+typedef profile64::detail::DD DD;
+
+struct Proposal { double a, scale; };
+
+// Ordinary damped Newton in location/scale and range/scale coordinates.
+// No step or libm accuracy assumption is needed by the subsequent test.
+inline Proposal propose(cppunivariate::span y, double width, double abs_sum) {
+  const double n = static_cast<double>(y.size());
+  double a = 0, b = n/abs_sum;
+  for (int j=0; j<24; ++j) {
+    double g=0, h=0, p=0, q=0, r=0;
+    for (double v : y) {
+      const double t = std::tanh((a-b*v)/2);
+      const double w = (1-t*t)/2;
+      g += t;
+      h -= v*t;
+      p += w;
+      q -= v*w;
+      r += v*v*w;
+    }
+    r += n/(b*b);
+    h -= n/b;
+    const double det = p*r-q*q;
+    if (!(det>0)) break;
+    const double da = (q*h-r*g)/det, db = (q*g-p*h)/det;
+    const double step = 1/std::max({1.,std::abs(da)/2,2*std::abs(db)/b});
+    a += step*da;
+    b += step*db;
+    if (std::max(std::abs(da),std::abs(db)/b)<2e-14) break;
+  }
+  return {a,width/b};
+}
+
+struct Scores { DD g, h, p, q, r; };
+
+inline Scores scores(cppunivariate::span x, double origin, DD inv, double a) {
+#ifdef PROFILE64_LANES
+  constexpr std::size_t block = 128;
+#else
+  constexpr std::size_t block = 16;
+#endif
+  if (x.size()>block) {
+    const auto n = x.size()/2;
+    const auto l = scores({x.data(),n},origin,inv,a);
+    const auto r = scores({x.data()+n,x.size()-n},origin,inv,a);
+    return {l.g+r.g,l.h+r.h,l.p+r.p,l.q+r.q,l.r+r.r};
+  }
+#ifdef PROFILE64_LANES
+  if (x.size()>=8) {
+    namespace lanes = profile64::detail::lanes;
+    typedef lanes::Pair Pair;
+    Pair g(0.), h(0.), p(0.), q(0.), r(0.);
+    const Pair one(1.);
+    for (std::size_t i=0; i<x.size(); i+=8) {
+      const __mmask8 mask = (1u<<std::min<std::size_t>(8,x.size()-i))-1;
+      const auto values = _mm512_mask_loadu_pd(lanes::splat(origin),mask,x.data()+i);
+      const auto z = Pair(a)+lanes::sum(lanes::splat(origin),-values)*Pair(inv);
+      const auto e = lanes::exponential8(z);
+      const auto raw = (e-one)/(e+one);
+      const Pair t(_mm512_maskz_mov_pd(mask,raw.hi),_mm512_maskz_mov_pd(mask,raw.lo));
+      const Pair half(_mm512_maskz_mov_pd(mask,lanes::splat(.5)));
+      const auto w = half*(one-t*t);
+      g = g+t;
+      h = h+z*t;
+      p = p+w;
+      q = q+z*w;
+      r = r+(z*w)*z;
+    }
+    return {lanes::horizontal(g),lanes::horizontal(h),lanes::horizontal(p),
+            lanes::horizontal(q),lanes::horizontal(r)};
+  }
+#endif
+  Scores out;
+  for (double v : x) {
+    const DD z = a+profile64::detail::two_sum(origin,-v)*inv;
+    const DD e = profile64::detail::exponential(z);
+    const DD t = (e-1)/(e+1), w = .5*(1-t*t);
+    out.g = out.g+t;
+    out.h = out.h+z*t;
+    out.p = out.p+w;
+    out.q = out.q+z*w;
+    out.r = out.r+(z*w)*z;
+  }
+  return out;
+}
+
+// Called only if interval rounding of location failed. All input exponents
+// are guarded, so halving is exact and TwoSum keeps the exact midpoint.
+inline bool symmetry(std::vector<double>& sorted, DD& center) {
+  std::sort(sorted.begin(),sorted.end());
+  const auto sum = profile64::detail::two_sum(sorted.front(),sorted.back());
+  for (std::size_t i=1; i<(sorted.size()+1)/2; ++i) {
+    const auto other = profile64::detail::two_sum(sorted[i],sorted[sorted.size()-1-i]);
+    if (sum.hi!=other.hi || sum.lo!=other.lo) return false;
+  }
+  center = {sum.hi==0 ? 0. : .5*sum.hi, .5*sum.lo};
+  return true;
+}
+}  // namespace detail
+
+inline profile64::Result fit(cppunivariate::span x, bool certify=true) {
+  constexpr auto unknown = profile32::Status::Unresolved;
+#if defined(__SSE__)
+  if ((_mm_getcsr() & 0xe040u)!=0) return {unknown};
+#endif
+  if (x.empty()) return {profile32::Status::Invalid};
+  if (std::fegetround()!=FE_TONEAREST || x.size()>(1u<<24)) return {unknown};
+  double low=x[0], high=x[0];
+  bool safe = true;
+  for (double v : x) {
+    if (!std::isfinite(v)) return {profile32::Status::Invalid};
+    low = std::min(low,v);
+    high = std::max(high,v);
+    safe = safe && profile64::detail::supported(v);
+  }
+  if (low==high) return {profile32::Status::Unbounded};
+  if (!safe) return {unknown};
+
+  std::vector<double> y(x.begin(),x.end());
+  const auto median = y.begin()+y.size()/2;
+  std::nth_element(y.begin(),median,y.end());
+  const double origin = *median, width = high-low;
+  double abs_sum = 0;
+  for (double& v : y) {
+    v = (v-origin)/width;
+    abs_sum += std::abs(v);
+  }
+  const auto proposal = detail::propose({y.data(),y.size()},width,abs_sum);
+  const double a=proposal.a, s=proposal.scale;
+  if (!certify) return {profile32::Status::Proposal,origin+s*a,s};
+  if (!(s>=0x1p-260 && s<=0x1p210 && std::abs(a)<=128 && width<=128*s))
+    return {unknown};
+
+  // Coordinates (A,B) with standardized residual A+B*z, evaluated at (0,1).
+  typedef profile64::detail::DD DD;
+  const auto m = detail::scores(x,origin,DD(1)/s,a);
+  const double n = static_cast<double>(x.size());
+  const DD g=m.g/n, h=m.h/n-1, p=m.p/n, q=m.q/n, r=m.r/n+1;
+  const double det = p.hi*r.hi-q.hi*q.hi;
+  if (!(det>0)) return {unknown};
+  const double u=r.hi/det, v=-q.hi/det, w=p.hi/det;
+  const double norm = 1.01*(std::max(std::abs(u),std::abs(w))+std::abs(v));
+  if (!(norm<=64)) return {unknown};
+  const DD da=-(u*g+v*h), db=-(v*g+w*h);
+  const double noise = (1+norm)*1e-22;
+  const double radius = 2.1*(std::max(std::abs(da.hi),std::abs(db.hi))+noise);
+  if (!(radius<1e-8)) return {unknown};
+  const double row1 = std::abs((1-u*p-v*q).hi)+std::abs((u*q+v*r).hi);
+  const double row2 = std::abs((v*p+w*q).hi)+std::abs((1-v*q-w*r).hi);
+  const double z = 1.01*(1+std::abs(a)+width/s);
+  const double contraction = 1.01*std::max(row1,row2)+1e-15+
+                             norm*(z*z*z/4+4)*radius;
+  if (!(contraction<0.25)) return {unknown};
+  const double error = 1.1*(noise+contraction*radius);
+  profile64::Result out{unknown};
+  out.first = origin+s*(a+da/(1+db));
+  out.second = s/(1+db);
+  out.first_radius = 1.1*s*error + 1e-26*std::abs(origin);
+  out.second_radius = 1.1*s*error;
+  if (!profile64::detail::inside(out.second,out.second_radius)) return out;
+  if (!profile64::detail::inside(out.first,out.first_radius)) {
+    y.assign(x.begin(),x.end());
+    if (!detail::symmetry(y,out.first)) return out;
+    out.first_radius = 0;
+  }
+  out.status = profile32::Status::Certified;
+  return out;
+}
+}  // namespace logistic64

@@ -120,3 +120,6 @@ both coefficients after a Newton proposal and reports fallback cases.
 
 The [native binary64 pilot](native/binary64.md) uses double-double
 weighted moments to correct the proposal and check both rounding cells.
+
+[Logistic location and scale](logistic.md) uses a joint Krawczyk test,
+an independent scalar profile enclosure and a native binary64 pilot.
