@@ -301,7 +301,7 @@ triangular fit, which is the closest model for the second job.
 The table and jobs above describe the audit as it was first made, with the weaker rule for counts.
 [lean.csv](2026-12-21-uniqueness-audit/lean.csv) and the Lean column of
 [regimes.csv](2026-12-21-uniqueness-audit/regimes.csv) are kept current. Five regimes are open as mathematics. Of the
-other 518, 512 have the part that the rule needs in Lean and 6 are left. For counts with a known tie that part is
+other 518, 515 have the part that the rule needs in Lean and 3 are left. For counts with a known tie that part is
 the finite procedure, not the tie. The new theorems below were compiled, and
 each uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. The number is the distinct levels at which
 almost every attained fit is unique. For `nig`, observations equal to the held location do not count towards it.
@@ -328,6 +328,7 @@ almost every attained fit is unique. For `nig`, observations equal to the held l
 | `tlambda` held `lambda+sigma`, for shapes other than 1 and 2, where the location interval is already exact | 3 | [AE17TukeyHeldShape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean) |
 | `dgamma` all free: a finite candidate list with every maximizer. Uniqueness still rests on the computer-assisted written proof | none | [AE17DGamma](../../lean/UnivariateML/Family/AE17DGamma.lean) |
 | `bbinom` all free: finitely many winning sizes for every sample. Whether two can tie is open | none | [AE17BBinomFree](../../lean/UnivariateML/Family/AE17BBinomFree.lean) |
+| `bnbinom` held `alpha`, `beta`, `size`: the stationary list is finite and contains every maximizer. Ties exist | none | [AE17BNBinom](../../lean/UnivariateML/Family/AE17BNBinom.lean), [AE17BNBinomAlpha](../../lean/UnivariateML/Family/AE17BNBinomAlpha.lean) |
 
 Work on the rest is tracked in [issue 111](https://github.com/JonasMoss/univariateML/issues/111).
 

@@ -6,9 +6,9 @@ betapr,all free,yes,AE9BetaPrime.all_free,
 bhatt,mu+sigma,yes,AE9Bhatt.held_mu_sigma,
 bhatt,sigma,yes,AE9Bhatt.held_sigma,
 binom,all free,yes,BinomialSize.mleCount_correct,
-bnbinom,alpha,part,D8BNBinomAlpha.binary_maximizers,finite candidate list for data with a count above one
-bnbinom,beta,no,,finite candidate list
-bnbinom,size,no,,finite candidate list
+bnbinom,alpha,yes,AE17BNBinomAlpha.held_alpha_finite_list,
+bnbinom,beta,yes,AE17BNBinom.held_beta_finite_list,
+bnbinom,size,yes,AE17BNBinom.held_size_finite_list,
 burr,shape2,yes,AE9Burr.burr_held_power,
 cauchy,scale,yes,Cauchy.j5_heldScale_argmax,
 dblpareto,all free,yes,AE17DoublePareto.ae_unique_all_free_sample,

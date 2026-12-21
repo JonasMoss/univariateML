@@ -29,13 +29,13 @@ binom,prob,exact,,yes,c5955af47b7f
 binom,prob+size,exact,,yes,fce0b0123463
 binom,size,exact,,yes,4232216697d5
 bnbinom,all free,open,,open,6d90cded54f3
-bnbinom,alpha,tie,2026-11-27-uniq-discrete-math-report.md,part,7ded700fc926
+bnbinom,alpha,tie,2026-11-27-uniq-discrete-math-report.md,yes,7ded700fc926
 bnbinom,alpha+beta,exact,,yes,871f1ee3898d
 bnbinom,alpha+beta+size,exact,,yes,fce0b0123463
 bnbinom,alpha+size,exact,,yes,871f1ee3898d
-bnbinom,beta,tie,2026-11-27-uniq-discrete-math-report.md,no,87cfbbd1ccbe
+bnbinom,beta,tie,2026-11-27-uniq-discrete-math-report.md,yes,87cfbbd1ccbe
 bnbinom,beta+size,exact,,yes,871f1ee3898d
-bnbinom,size,tie,2026-11-27-uniq-discrete-math-report.md,no,5e372b1b0307
+bnbinom,size,tie,2026-11-27-uniq-discrete-math-report.md,yes,5e372b1b0307
 burr,all free,null,,yes,2a6af73760d4
 burr,scale,exact,,yes,871f1ee3898d
 burr,scale+shape1,exact,,yes,6c9db6754616
