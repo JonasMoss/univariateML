@@ -81,6 +81,12 @@ class Wire(unittest.TestCase):
                 c = replace(c, a=probe, b=probe)
             raw = wire.encode_certificate(c)
             self.assertEqual(wire.decode_certificate(raw, req), c)
+            both = raw.replace(b"fine", b"finewide")
+            if family == "loglogistic":
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(both, req)
+            else:
+                self.assertEqual(wire.decode_certificate(both, req), replace(c, mode="finewide"))
             for tag in (b"wide", b"fine wide", b"fine fine", b"other"):
                 with self.assertRaises(ValueError):
                     wire.decode_certificate(raw.replace(b"fine", tag), req)

@@ -179,9 +179,10 @@ def _profile(reader, request):
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
     mode = None
-    if family != "logistic" and reader.peek in (b"wide", b"fine"):
+    if (family != "logistic" and reader.peek in (b"wide", b"fine") or
+            family in ("weibull", "frechet", "gumbel") and reader.peek == b"finewide"):
         mode = reader.token().decode("ascii")
-    limit = FINE_MAX if mode == "fine" else GRID_MAX
+    limit = FINE_MAX if mode in ("fine", "finewide") else GRID_MAX
     z = () if family in ("gumbel", "logistic") else tuple(reader.box(limit) for _ in range(n))
     if family in ("weibull", "frechet", "gumbel"):
         return Certificate(request, "ok", first, second, flag, z,

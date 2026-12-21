@@ -87,7 +87,7 @@ bool probe(std::ostream& out, const ProbeGrid& cfg, const Integer& k,
   if (k * low < -radius || k * high > radius) {
     shift = (low + high) / 2;
     if (k * (low - shift) < -radius || k * (high - shift) > radius) return false;
-    out << " shift " << shift;
+    if (shift != 0) out << " shift " << shift;
   }
   const Real factor = Real(k) / Real(g2);
   auto power = [&](const Box& z) {
@@ -170,10 +170,20 @@ bool scalar_witness(std::ostream& out, const std::vector<Real>& logs,
                     Real lo, Real hi, const Real& lower, const Real& upper, bool logged) {
   bool wide = logged && (abs(lower) >= 6 || abs(upper) >= 6);
   for (const auto& z : logs) wide = wide || (logged && abs(z) >= 6);
-  const bool fine = !wide && (hi > 1e6 || lo < 1e-4);
+  const bool fine = hi > 1e6 || lo < 1e-4;
+  if (fine) {
+    // A Fréchet threshold can leave adjacent input words much closer
+    // together than the scale cuts. Each probe has its own shift, so
+    // test the span including just its own cut before widening the range.
+    const auto ends = std::minmax_element(logs.begin(), logs.end());
+    auto span = [&](const Real& cut) {
+      return std::max(*ends.second, cut) - std::min(*ends.first, cut);
+    };
+    wide = wide || hi * std::max(span(lower), span(upper)) > 12;
+  }
   const ProbeGrid cfg{fine ? fine_grid : grid, fine ? fine_limit : limit, wide ? 16 : 6};
-  if (wide) out << " wide";
-  if (fine) out << " fine";
+  if (fine) out << (wide ? " finewide" : " fine");
+  else if (wide) out << " wide";
   std::vector<Box> zs;
   Real mean = 0;
   for (const auto& z : logs) {

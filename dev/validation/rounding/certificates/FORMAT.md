@@ -102,7 +102,8 @@ these single-token alternatives, subject to that same recomputation.
 The five joint profile fits require `ok first second 1` and a witness.
 Both words must encode finite values, strictly positive except for a
 location. For Weibull, Gumbel, Fréchet and log-logistic the witness can
-begin with one optional token, `fine` or `wide`. Logistic uses the default.
+begin with one optional token, `fine` or `wide`. The first three families
+also accept `finewide` to combine the two. Logistic uses the default.
 Each setting selects the rational exponential checker's reduction factor
 m and series length d, plus a grid for the entire witness except the two
 rectangle coordinates. The coefficient words remain unchanged.
@@ -112,6 +113,7 @@ rectangle coordinates. The coefficient words remain unchanged.
 | omitted | 6 | 34 | 10²⁶ | 10⁴⁰ |
 | `fine` | 6 | 40 | 10⁴² | 10⁶² |
 | `wide` | 16 | 34 | 10²⁶ | 10⁴⁰ |
+| `finewide` | 16 | 44 | 10⁴² | 10⁶² |
 
 Each box expands to two integers `lo hi` with `lo ≤ hi` and absolute
 values below B. Divide both by D to obtain a closed interval.
