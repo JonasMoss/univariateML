@@ -525,3 +525,6 @@ With at least one positive count and both probability and inflation held, [at mo
 ### Fixed inflation with both parent parameters free
 
 With positives, a [finite size cutoff](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#binomial-with-held-inflation) covers every fit even at equality with the ZIP limit. The mathematical comparison terminates for algebraic inflation. As inflation increases, winning sizes decrease weakly. One [33-count sample](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#infinitely-many-binomial-switches) visits every sufficiently large size with infinitely many exact ties between neighbors. The numerical fitter retains its existing search budget.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks the free probability at fixed size.

@@ -259,3 +259,6 @@ integrated score series in rescaled window coordinates. A lower information
 bound encloses the root and checks its distance from zero quadratic tilt. With scale held, the model mean increases from the lower endpoint to the
 upper endpoint as the linear tilt varies, so an interior sample mean gives
 a finite fit.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

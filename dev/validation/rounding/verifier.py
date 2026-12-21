@@ -62,7 +62,7 @@ def cell(z):
     return Cell(cut(-math.inf), cut(math.inf), even, even)
 
 
-def check_exact(z, value, *, sqrt=False):
+def check_exact(z, value, *, sqrt=False, hex_ratio=False):
     """Return a replayable witness for a rational or its nonnegative square root."""
     c = cell(z)
     if sqrt and value < 0:
@@ -80,7 +80,8 @@ def check_exact(z, value, *, sqrt=False):
     else:
         decision = "certified" if c.compare(*signs) else "excluded"
     return dict(candidate=bits(z), target="sqrt" if sqrt else "rational",
-                value=str(value), signs=signs, decision=decision)
+                value=([hex(value.numerator), hex(value.denominator)] if hex_ratio
+                       else str(value)), signs=signs, decision=decision)
 
 
 def normal(sample, mean, sd):

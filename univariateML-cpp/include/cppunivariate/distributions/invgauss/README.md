@@ -138,3 +138,6 @@ shape instead maximizes the likelihood at that exact supplied value.
 ## Decision history
 
 2026-10-31 (TASK-132): invalid and empty samples carry failure statuses, including delegate paths. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the appended cases in `test.cpp` for the validation scope.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

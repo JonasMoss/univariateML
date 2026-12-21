@@ -522,3 +522,6 @@ With positives and $0<p<1$ fixed, the [inflated size likelihood](../../../../../
 ### Zero inflation with both parent parameters free
 
 With positives, [varying held inflation](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#negative-binomial-with-held-inflation) gives a finite sequence of switches between winning branches. On [$(0,6,14)$](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#two-finite-global-fits-on-three-observations) exactly one inflation gives two finite fits. With inflation free, a [histogram-based rule](../../../../../dev/research/evaluations/2026-12-16-inflated-joint.md#negative-binomial-with-free-inflation) counts winners using monotone equations and exact real comparisons. Universal uniqueness with positives remains open. These results do not change the numerical certificate.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks the free probability at fixed size.

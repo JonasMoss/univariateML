@@ -119,3 +119,6 @@ Supply `mu = 0` for the ordinary half-normal, or `mu = NULL` to estimate the tra
 ## Decision history
 
 On 2026-10-30 the adapter began returning the core held-scale log likelihood directly. The removed duplicate used the same sum order and formula. Support and finite-likelihood checks remain in the core fitter.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

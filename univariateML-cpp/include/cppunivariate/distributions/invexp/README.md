@@ -97,3 +97,6 @@ Supplying `scale` holds it. Reciprocals that cannot be represented finitely prod
 ## Decision history
 
 2026-10-31 (diagnostic status contract): Empty or invalid input carries a non-success status. Delegate failures survive the reciprocal transformation. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the appended TASK-132 cases in `test.cpp` for the validation scope.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

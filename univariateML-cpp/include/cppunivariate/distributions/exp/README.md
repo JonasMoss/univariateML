@@ -147,3 +147,6 @@ The R extreme-value test and appended C++ held-rate case use two
 observations of `1e308`.
 
 A nonpositive right-censoring bound contributes survival probability one, whereas a negative exact observation lies outside the exponential support.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

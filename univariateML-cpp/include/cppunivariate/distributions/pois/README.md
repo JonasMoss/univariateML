@@ -229,3 +229,6 @@ In a Poisson hurdle, an empty positive part leaves a free lambda unidentified; h
 ### Fixed zero inflation
 
 For mixed samples with overall mean $a$ and positive mean $b$, hold inflation $\pi<1$. The [uniqueness criterion](../../../../../dev/research/evaluations/2026-12-16-inflated-counts.md) gives one fit for every such hold unless $b-a>4$. In that case exactly one inflation probability gives two global fits and every other one gives a unique fit.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

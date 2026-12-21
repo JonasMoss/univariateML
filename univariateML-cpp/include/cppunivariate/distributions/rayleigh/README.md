@@ -93,3 +93,6 @@ An observation at zero makes the likelihood identically zero for every scale. Th
 ## R notes
 
 `sigma = NULL` estimates the scale. A supplied positive finite `sigma` is held fixed. Any zero observation stops with an error, including when `sigma` is held.
+
+The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
+checks rounding of the free coefficients for each nonempty free subset.

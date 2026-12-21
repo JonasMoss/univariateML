@@ -129,3 +129,6 @@ through log ratios and checks multiplicative symmetry on the input bits.
 
 [One-free-parameter certificates](held.md) cover ten conditional fits
 across those five families, with the Fréchet threshold fixed.
+
+[Exact closed-form certificates](exact.md) cover ten families in sixteen
+configurations, including fixed-size counts and translated half-normal fits.
