@@ -661,6 +661,9 @@ public import UnivariateML.Family.AE16Skew
 public import UnivariateML.Family.AE16Slash
 public import UnivariateML.Family.AE16Tukey
 public import UnivariateML.Family.AE17HalfT
+public import UnivariateML.Family.AE17NIG
+public import UnivariateML.Family.AE17PGW
+public import UnivariateML.Family.AE17TwoPieceNormal
 public import UnivariateML.Generic.AE16Laplace
 public import UnivariateML.Family.MC2Binomial
 public import UnivariateML.Family.MC2GeneralizedBeta
