@@ -238,7 +238,7 @@ nonempty. Hence some $p$ has two winning sizes.
 | `bbinom` | One shape pair per size, and [finitely many winning sizes](../../lean/UnivariateML/Family/AE17BBinomFree.lean), in Lean without Schanuel | Whether two sizes can tie outside constant and zero-one data |
 | `bnbinom` | Finitely many stationary triples | Whether two laws, beyond the label swap, can tie on an integer sample. They can for real weights |
 | `cmb` | One fit per size, and unique when a saturation test passes | Whether two sizes can tie outside constant and zero-one data |
-| `skellam` | Finitely many candidates, and unique in several sample classes | Whether an integer sample can tie. Real weights can |
+| `skellam` | Finitely many candidates. [Unique](2026-12-21-skellam-ties/README.md) without zeros when $\bar x^2\le\min x_i^2-1/4$, and at mean zero when all counts are at most 15 in size | Whether an integer sample can tie. Real weights can. No known independence theorem for Bessel values at transcendental points decides it |
 
 There is no real parameter to tune here: the samples are integers and nothing is held. So the crossing argument does
 not apply, and a tie would be an arithmetic coincidence.
