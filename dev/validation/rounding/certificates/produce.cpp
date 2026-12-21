@@ -20,6 +20,9 @@ typedef std::uint64_t Word;
 const Integer grid("100000000000000000000000000");
 const Integer limit("10000000000000000000000000000000000000000");
 
+const Integer fine_grid = pow(Integer(10), 42);
+const Integer fine_limit = pow(Integer(10), 62);
+
 struct Box {
   Integer lo, hi;
 };
@@ -28,25 +31,31 @@ std::ostream& operator<<(std::ostream& out, const Box& box) {
   return out << ' ' << box.lo << ' ' << box.hi;
 }
 
-Integer scaled_floor(const Real& x) {
-  return floor(x * Real(grid)).convert_to<Integer>();
+Integer scaled_floor(const Real& x, const Integer& unit = grid) {
+  return floor(x * Real(unit)).convert_to<Integer>();
 }
 
-Box log_box(const Real& z) {
-  const auto i = scaled_floor(z);
+Box log_box(const Real& z, const Integer& unit = grid) {
+  const auto i = scaled_floor(z, unit);
   return {i - 1, i + 2};
 }
+
+struct ProbeGrid {
+  const Integer& unit;
+  const Integer& bound;
+  int radius;
+};
 
 // Screen the residual bound on the proposed grid. Multiplication by
 // n*k*grid (k is the positive integer numerator) clears the denominators
 // of 1/shape + mean(z) - z[i]. The weight denominator is common too.
 // Gumbel uses padded observation boxes here and exact points in Lean.
-bool separated(const Integer& k, const std::vector<Box>& zs,
+bool separated(const Integer& unit, const Integer& k, const std::vector<Box>& zs,
                const std::vector<Box>& weights, bool lower) {
   const Integer n = zs.size();
   Integer sum = 0, residual = 0;
   for (const auto& z : zs) sum += lower ? z.lo : z.hi;
-  const Integer common = n * grid * grid + sum * k;
+  const Integer common = n * unit * unit + sum * k;
   for (std::size_t i = 0; i < zs.size(); ++i) {
     const Integer term = common - n * k * (lower ? zs[i].hi : zs[i].lo);
     const auto& w = weights[i];
@@ -58,10 +67,11 @@ bool separated(const Integer& k, const std::vector<Box>& zs,
 // Only the exponential arguments move. Keep the original log boxes for
 // the data, score residual and public cut checks. Apply the same multiplier
 // exp(-k * shift) to every weight and the cut power within this probe.
-bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
+bool probe(std::ostream& out, const ProbeGrid& cfg, const Integer& k,
+           const std::vector<Box>& zs,
            const Real& log_cut, bool logged, bool lower, bool& clear) {
-  if (k <= 0 || k >= limit) return false;
-  const Box cut_log = log_box(log_cut);
+  if (k <= 0 || k >= cfg.bound) return false;
+  const Box cut_log = log_box(log_cut, cfg.unit);
   Integer low = cut_log.lo, high = cut_log.hi;
   for (const auto& z : zs) {
     low = std::min(low, z.lo);
@@ -69,10 +79,10 @@ bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
   }
   // LogCheck on Weibull and Fréchet still uses the original endpoints.
   // Gumbel uses exact observations and negative location cuts directly.
-  if (logged && (low < -6 * grid || high > 6 * grid)) return false;
-  if (low <= -limit || high >= limit) return false;
-  const Integer g2 = grid * grid;
-  const Integer radius = 6 * g2;
+  if (logged && (low < -cfg.radius * cfg.unit || high > cfg.radius * cfg.unit)) return false;
+  if (low <= -cfg.bound || high >= cfg.bound) return false;
+  const Integer g2 = cfg.unit * cfg.unit;
+  const Integer radius = cfg.radius * g2;
   Integer shift = 0;
   if (k * low < -radius || k * high > radius) {
     shift = (low + high) / 2;
@@ -81,8 +91,8 @@ bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
   }
   const Real factor = Real(k) / Real(g2);
   auto power = [&](const Box& z) {
-    return Box{scaled_floor(exp(factor * Real(z.lo - shift))) - 1,
-               scaled_floor(exp(factor * Real(z.hi - shift))) + 2};
+    return Box{scaled_floor(exp(factor * Real(z.lo - shift)), cfg.unit) - 1,
+               scaled_floor(exp(factor * Real(z.hi - shift)), cfg.unit) + 2};
   };
   out << ' ' << k;
   std::vector<Box> weights;
@@ -92,26 +102,31 @@ bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
     out << weights.back();
   }
   out << cut_log << power(cut_log);
-  clear = separated(k, zs, weights, lower);
+  clear = separated(cfg.unit, k, zs, weights, lower);
   return true;
 }
 
 // Move a probe farther from the root only when its residual sign is
 // inconclusive. Never change the proposed public words. The verifier
 // still checks both shape cuts, both residual signs and both scale cuts.
-bool padded_probe(std::ostream& out, const Real& root, const Real& edge,
+bool padded_probe(std::ostream& out, const ProbeGrid& cfg, const Real& root, const Real& edge,
                   const std::vector<Box>& zs, const Real& log_cut, bool logged, bool lower) {
-  const Integer base = scaled_floor(root);
+  const Integer base = scaled_floor(root, cfg.unit);
+  // For close observations the residual uncertainty from the transformed
+  // sample is amplified by k² in the inferred root. Start on that scale.
+  Integer initial = 10000;
+  if (cfg.unit == fine_grid && root > 1)
+    initial *= ceil(root * root).convert_to<Integer>();
   std::string original;
-  for (Integer pad = 10000; pad < limit; pad *= 16) {
+  for (Integer pad = initial; pad < cfg.bound; pad *= 16) {
     Integer k = base;
     if (lower) k -= pad;
     else k += pad;
-    if (!original.empty() && (lower ? Real(k) <= edge * Real(grid) : Real(k) >= edge * Real(grid)))
+    if (!original.empty() && (lower ? Real(k) <= edge * Real(cfg.unit) : Real(k) >= edge * Real(cfg.unit)))
       break;
     std::ostringstream trial;
     bool clear = false;
-    if (!probe(trial, k, zs, log_cut, logged, lower, clear)) break;
+    if (!probe(trial, cfg, k, zs, log_cut, logged, lower, clear)) break;
     if (clear) {
       out << trial.str();
       return true;
@@ -148,28 +163,39 @@ bool refine(const std::vector<Real>& logs, Real mean, Real& lo, Real& hi) {
   return true;
 }
 
-bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
-  if (!(shape > 0 && shape < 1e14 && scale > 0.002 && scale < 404)) return false;
-  std::vector<Real> logs;
+// Ordinary records retain their compact grid. Large k magnifies input
+// uncertainty, small k can leave less than the initial pad inside its cell.
+// Wide logged samples instead need a larger reduction factor in LogCheck.
+bool scalar_witness(std::ostream& out, const std::vector<Real>& logs,
+                    Real lo, Real hi, const Real& lower, const Real& upper, bool logged) {
+  bool wide = logged && (abs(lower) >= 6 || abs(upper) >= 6);
+  for (const auto& z : logs) wide = wide || (logged && abs(z) >= 6);
+  const bool fine = !wide && (hi > 1e6 || lo < 1e-4);
+  const ProbeGrid cfg{fine ? fine_grid : grid, fine ? fine_limit : limit, wide ? 16 : 6};
+  if (wide) out << " wide";
+  if (fine) out << " fine";
   std::vector<Box> zs;
   Real mean = 0;
-  for (double x : xs) {
-    if (!(x > 0.002 && x < 404)) return false;
-    logs.push_back(log(Real(x)));
-    mean += logs.back();
-    zs.push_back(log_box(logs.back()));
-    out << zs.back();
+  for (const auto& z : logs) {
+    mean += z;
+    zs.push_back(log_box(z, cfg.unit));
+    if (logged) out << zs.back();
   }
-  mean /= xs.size();
-
-  // Bisect the decreasing profile score inside the proposed shape cell.
-  // At shape < 10^14 the cell width is at most 1/64, so 84 steps
-  // leave less than one grid unit. Widen as in check_weibull.py.
-  Real lo = midpoint(shape, 0), hi = midpoint(shape, INFINITY);
   const Real left = lo, right = hi;
-  if (!refine(logs, mean, lo, hi)) return false;
-  return padded_probe(out, lo, left, zs, log(midpoint(scale, 0)), true, true) &&
-         padded_probe(out, hi, right, zs, log(midpoint(scale, INFINITY)), true, false);
+  if (!refine(logs, mean / logs.size(), lo, hi)) return false;
+  return padded_probe(out, cfg, lo, left, zs, lower, logged, true) &&
+         padded_probe(out, cfg, hi, right, zs, upper, logged, false);
+}
+
+bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
+  if (!(shape > 0 && shape < 1e20 && scale > 1e-7 && scale < 1e7)) return false;
+  std::vector<Real> logs;
+  for (double x : xs) {
+    if (!(x > 1e-7 && x < 1e7)) return false;
+    logs.push_back(log(Real(x)));
+  }
+  return scalar_witness(out, logs, midpoint(shape, 0), midpoint(shape, INFINITY),
+                        log(midpoint(scale, 0)), log(midpoint(scale, INFINITY)), true);
 }
 
 #include "exact.hpp"

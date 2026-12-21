@@ -99,12 +99,22 @@ these single-token alternatives, subject to that same recomputation.
 
 ### Profile witnesses
 
-The five joint profile fits require `ok first second 1` and a witness for the
-checker with `m = 6` and `d = 34`. Both words must encode finite values,
-strictly positive except for a location. Each box expands to two integers
-`lo hi` with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶
-to obtain a closed interval. Only the two rectangle coordinates below
-have a different grid.
+The five joint profile fits require `ok first second 1` and a witness.
+Both words must encode finite values, strictly positive except for a
+location. For Weibull, Gumbel, Fréchet and log-logistic the witness can
+begin with one optional token, `fine` or `wide`. Logistic uses the default.
+Each setting selects the rational exponential checker's reduction factor
+m and series length d, plus a grid for the entire witness except the two
+rectangle coordinates. The coefficient words remain unchanged.
+
+| Token | m | d | Grid denominator D | Exclusive absolute limit B |
+|---|---:|---:|---:|---:|
+| omitted | 6 | 34 | 10²⁶ | 10⁴⁰ |
+| `fine` | 6 | 40 | 10⁴² | 10⁶² |
+| `wide` | 16 | 34 | 10²⁶ | 10⁴⁰ |
+
+Each box expands to two integers `lo hi` with `lo ≤ hi` and absolute
+values below B. Divide both by D to obtain a closed interval.
 
 #### Weibull, Fréchet and Gumbel
 
@@ -116,10 +126,10 @@ Gumbel. Each `z[i]` encloses the transformed observation yᵢ. Each probe
 [shift S] k weight[0] ... weight[n-1] cutLog cutPower
 ```
 
-The optional literal `shift` and signed integer S specify s = S / 10²⁶,
-with 0 < |S| < 10⁴⁰. Omit both fields for s = 0. The two probes can
-choose different shifts. The probe value is κ = k / 10²⁶ with integer
-0 < k < 10⁴⁰.
+The optional literal `shift` and signed integer S specify s = S / D,
+with 0 < |S| < B. Omit both fields for s = 0. The two probes can
+choose different shifts. The probe value is κ = k / D with integer
+0 < k < B.
 
 Each weight encloses exp(κ(yᵢ − s)). For the cut value t specified below,
 `cutLog` encloses t and `cutPower` encloses exp(κ(t − s)). The shift
@@ -149,7 +159,7 @@ pair cBox kBox left[0] ... left[n-1] right[0] ... right[n-1] bottom[0] ... botto
 Use denominator 10⁶⁰ and absolute numerators below 10⁸⁰ for `cBox` and
 `kBox`. Their coordinates c and k are location and reciprocal scale for
 logistic, log scale and shape for log-logistic. The remaining fields use
-the ordinary box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
+the selected box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
 per observation, where yᵢ is xᵢ or log(xᵢ) respectively. Fix c at its
 lower and upper endpoints for left and right, then k at its lower and
 upper endpoints for bottom and top.
