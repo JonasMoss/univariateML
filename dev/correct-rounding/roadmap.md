@@ -5,10 +5,12 @@
 
 ## Beyond exponential families
 
-The [six-route study](../research/evaluations/2026-12-21-rounding-frontier/README.md)
-starts with rational Student scale scores and exact joint Birnbaum–Saunders
-cuts. It includes Cauchy and Huber experiments, endpoint models, transformed
-logistic scores and boundary profiles. These are proposed extensions.
+The [six pilot results](../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
+include two executable Lean searches. Next, connect Student scale and joint
+Birnbaum–Saunders to binary64 inputs and outcomes. Both use rational
+comparisons, including exact ties. In parallel, formalize the Cauchy
+disk test and Huber interval endpoints. The asymmetric logistic and
+Gompertz pilots still need verified numerical enclosures.
 
 ## Joint normal milestone
 

@@ -73,15 +73,11 @@ private theorem exact {S : ℝ → ℝ} {s : ℝ} (hs : 0 < s) (hz : S s = 0)
     rw [← Rat.cast_eq_zero (α := ℝ), hc, ← hz]
     exact ha.injOn.eq_iff hp hs
   rw [← hg, ← he]
-  unfold cmp
-  change ((if 0 < score x μ ν B t then Ordering.gt else
-    if score x μ ν B t = 0 then .eq else .lt) = _ ↔ _) ∧ _
-  by_cases h : 0 < score x μ ν B t
-  · simp [t] at h
-    simp [t, h, h.ne']
-  · simp [t] at h
-    simp [t, h.not_gt]
-    split <;> decide
+  have signs (z : ℚ) :
+      ((if 0 < z then Ordering.gt else if z = 0 then .eq else .lt) = .gt ↔ 0 < z) ∧
+      ((if 0 < z then Ordering.gt else if z = 0 then .eq else .lt) = .eq ↔ z = 0) := by
+    split_ifs <;> grind
+  exact signs (score x μ ν B t)
 
 private theorem correct {s : ℝ} (hs : 0 < s) (he : 0 < boundary x μ ν)
     (hc : ExactCmp (cmp x μ ν B) s) : Correct (fit x μ ν B) s := by

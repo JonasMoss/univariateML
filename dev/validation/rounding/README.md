@@ -143,14 +143,17 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.FrechetHeld UnivariateML.Family.LogLogisticHeld UnivariateML.Family.HeldScores \
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
+  UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
+  UnivariateML.Family.Huber UnivariateML.Generic.ScoreBracket UnivariateML.Family.AsymmetricLogisticBracket \
   UnivariateML.Generic.NativeWord UnivariateML.Family.ExactCapacity UnivariateML.Family.Certificate UnivariateML.Family.PortableExact
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/StudentScaleChecks.lean)
 ```
 
-Lean 4.36.0 built these 49 targets and their imports. The
+Lean 4.36.0 built these 55 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 190 audited theorems.
+`Classical.choice` and `Quot.sound` for the 200 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -160,6 +163,22 @@ checks a location and precision rectangle with optional exact symmetry.
 
 The [held replay](held.md#lean-held-replay) checks all ten conditional
 configurations and exact logistic reflection with spread held.
+
+## Research pilots
+
+The [six pilot results](../../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
+extend the research checks beyond the native inventory. The Lean commands
+above include the [Student scale checks](StudentScaleChecks.lean) and
+two joint Birnbaum–Saunders examples in [WordChecks](WordChecks.lean).
+Run the Python checks from the repository root.
+
+```sh
+cd dev/validation/rounding
+python3 -m unittest test_fatigue test_huber test_cauchy
+python3 check_gompertz_witness.py
+# Optional proposal comparison with python-flint
+python3 check_gompertz_witness.py --produce
+```
 
 ## Profile verification
 

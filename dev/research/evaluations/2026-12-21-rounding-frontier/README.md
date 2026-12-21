@@ -10,9 +10,21 @@ comparisons the likelihood permits**, including masks that become much
 easier once a threshold or shape is fixed. All observations and holds
 below are finite binary words interpreted exactly. Counts are integers.
 
-These are research leads and Python experiments. The linked Lean results
-supply statistical arguments. The new rounding reductions below are
-written arguments awaiting formalization.
+## What the six pilots establish
+
+These pilots leave native coverage unchanged. The
+[proof inventory](../../../correct-rounding/proof-status.md) records which
+statements Lean checks. Run the [validation commands](../../../validation/rounding/README.md#research-pilots)
+to reproduce the tests.
+
+| Fit | Result | Remaining work |
+|---|---|---|
+| [Student scale](../../../lean/UnivariateML/Family/StudentScaleCheck.lean) | Lean proves nearest-even scale or public SD for positive collapse exponent. Fourteen executable checks exercise seven configurations. | Connect input words, support and half-law endpoint choices to the shared search. |
+| [Birnbaum–Saunders](../../../lean/UnivariateML/Family/FatigueSearch.lean) | Lean proves both rounded words from positive nonconstant rational excesses. The [Python checker](../../../validation/rounding/fatigue.py) can also replay two candidates directly. | Decode the words, subtract the threshold exactly and classify invalid or constant samples in Lean. |
+| [Fixed-cutoff Huber](huber-joint.md) | Exact active sets and interval endpoints in Python. Lean proves that joint score zeros maximize the likelihood. | Verify the split, endpoints and rounding in Lean. |
+| [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. The hand proof uses a logarithm chord and Brouwer's theorem. | Formalize the global comparison and disk test. A failed disk test is inconclusive. |
+| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean proves uniqueness and localization for positive held shapes on transformed data. | Verify each public parametrization, bound the scores over all four sides and check output cells. |
+| [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Python rechecks the exact boundary, both score signs and both cells without Arb. | Prove the numerical bounds in Lean and retain deferral when the precision budget runs out. |
 
 ## 1. Rational scores across scale families
 
@@ -190,12 +202,12 @@ $$
 This is the derivative of $(A+B)\log(1+e^t)-Bt$. It is strictly
 increasing, with opposite signs at the two tails. The log likelihood
 in precision and intercept is strictly concave for nonconstant data.
-A generalization of the [logistic rectangle](../../../lean/UnivariateML/Family/LogisticBracket.lean)
-could check the location and spread scores without evaluating gamma
+The [general rectangle theorem](../../../lean/UnivariateML/Generic/ScoreBracket.lean)
+uses the location and spread scores without evaluating gamma
 normalizers. In GB2 and F-Pareto use (shape1, shape3), in Burr and
 Pareto IV use (shape1, 1), and in inverse Burr use (1, shape1).
 Hold those shapes and any threshold. The reflection shortcut requires
-equal A and B. The reusable rectangle theorem remains to be proved.
+equal A and B.
 
 ## 6. Boundary and competing-peak profiles
 

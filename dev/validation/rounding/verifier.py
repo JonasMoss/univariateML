@@ -62,6 +62,25 @@ def cell(z):
     return Cell(cut(-math.inf), cut(math.inf), even, even)
 
 
+def nearest_cut(compare, *, positive=False):
+    """Round using the sign of target minus each exact rational cut.
+
+    Set positive for a known positive target whose score may be undefined
+    at zero. The final sentinel decodes to signed infinity on overflow.
+    """
+    negative = not positive and compare(Q(0)) < 0
+    lo, hi = 0, 0x7ff0000000000000
+    while lo < hi:
+        mid = (lo + hi)//2
+        cut = cell(decode(f"{mid:016x}")).upper
+        c = -compare(-cut) if negative else compare(cut)
+        if c > 0 or (c == 0 and mid % 2):
+            lo = mid + 1
+        else:
+            hi = mid
+    return decode(f"{lo | (negative << 63):016x}")
+
+
 def check_exact(z, value, *, sqrt=False, hex_ratio=False):
     """Return a replayable witness for a rational or its nonnegative square root."""
     c = cell(z)

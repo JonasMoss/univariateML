@@ -148,7 +148,10 @@ by its positive reciprocal sum. The square roots cancel, and the sign of
 the product decides the comparison, including equality.
 See the [rational formula](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/README.md#birnbaumsaunders-with-threshold-held)
 and [Lean proof](../../../../../dev/lean/UnivariateML/Family/FatigueCuts.lean).
-This result concerns the exact maximizer. The fitter uses the endpoint
+[Lean search](../../../../../dev/lean/UnivariateML/Family/FatigueSearch.lean)
+proves nearest-even rounding of both coordinates for exact rational excesses,
+including independent overflow outcomes. The [Python pilot](../../../../../dev/validation/rounding/fatigue.py)
+subtracts the held threshold exactly. The C++ fitter still uses the endpoint
 enclosures described above.
 
 With alpha held, each individual score in $u=\log(b/t_i)$ is

@@ -4,7 +4,7 @@ from fractions import Fraction as Q
 from itertools import accumulate
 import math
 
-from verifier import bits, cell, decode
+from verifier import bits, cell, decode, nearest_cut
 
 
 def sign(x):
@@ -30,26 +30,11 @@ class Scale:
         return sign(q) if z <= 0 else sign(q)*sign(self.constant + z*(self.linear-z))
 
 
-def nearest(compare):
-    """Search ordered magnitude words using the sign of target minus cut."""
-    negative = compare(Q(0)) < 0
-    lo, hi = 0, 0x7ff0000000000000
-    while lo < hi:
-        mid = (lo + hi)//2
-        cut = cell(decode(f"{mid:016x}")).upper
-        c = -compare(-cut) if negative else compare(cut)
-        if c > 0 or (c == 0 and mid % 2):
-            lo = mid + 1
-        else:
-            hi = mid
-    return decode(f"{lo | (negative << 63):016x}")
-
-
 def coefficient(root, p, q, candidate):
     def compare(cut):
         return root.compare(p-cut, q)
 
-    z = nearest(compare) if candidate is None else float(candidate)
+    z = nearest_cut(compare) if candidate is None else float(candidate)
     if not math.isfinite(z):
         raise ValueError("expected a finite candidate")
     c = cell(z)

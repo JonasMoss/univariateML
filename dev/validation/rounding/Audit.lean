@@ -1,3 +1,7 @@
+import UnivariateML.Family.AsymmetricLogisticBracket
+import UnivariateML.Family.StudentScaleCheck
+import UnivariateML.Family.FatigueSearch
+import UnivariateML.Family.Huber
 import UnivariateML.Family.ScaledCheck
 import UnivariateML.Family.PortableExact
 import UnivariateML.Generic.NativeWord
@@ -236,3 +240,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Certificate.weibull_correct
 
 #print axioms UnivariateML.PortableExact.signedWord_correct
+
+#print axioms UnivariateML.Huber.joint_of_scores
+#print axioms UnivariateML.Fatigue.joint_score_sign
+#print axioms UnivariateML.Fatigue.joint_shape_cut_rat
+#print axioms UnivariateML.Fatigue.Search.fit_correct
+#print axioms UnivariateML.LocationScale.Score.bracket
+#print axioms UnivariateML.AsymmetricLogistic.existsUnique_mle
+#print axioms UnivariateML.AsymmetricLogistic.bracket
+#print axioms UnivariateML.TDist.Check.ordinary
+#print axioms UnivariateML.TDist.Check.standardized
+#print axioms UnivariateML.TDist.Check.boundary_cases

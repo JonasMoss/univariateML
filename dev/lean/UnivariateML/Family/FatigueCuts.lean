@@ -77,14 +77,14 @@ theorem joint_score_sign (hn : 0 < n) (ht : ∀ i, 0 < t i)
       (div_mul_cancel₀ _ (sub_ne_zero.mpr h'.ne)).symm⟩
 
 private theorem conjugate_sum (ht : ∀ i, 0 < t i) {m w : ℝ} (hr : 0 < m + w)
-    (hl : 0 < m - w) (hw : w^2 = m^2 - A t * H t) :
+    (hl : 0 < m - w) (hw : w ^ 2 = m ^ 2 - A t * H t) :
     (∑ i, (t i + (m + w))⁻¹) =
-      (∑ i, (t i + m) / (t i ^ 2 + 2*m*t i + A t * H t)) -
-      w * ∑ i, 1 / (t i ^ 2 + 2*m*t i + A t * H t) := by
+      (∑ i, (t i + m) / (t i ^ 2 + 2 * m * t i + A t * H t)) -
+      w * ∑ i, 1 / (t i ^ 2 + 2 * m * t i + A t * H t) := by
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  have hd : t i ^ 2 + 2*m*t i + A t * H t =
+  have hd : t i ^ 2 + 2 * m * t i + A t * H t =
       (t i + (m + w)) * (t i + (m - w)) := by linear_combination hw
   rw [hd]
   have hp := add_pos (ht i) hr
@@ -94,10 +94,10 @@ private theorem conjugate_sum (ht : ∀ i, 0 < t i) {m w : ℝ} (hr : 0 < m + w)
 
 private theorem conjugate_score (hn : 0 < n) (ht : ∀ i, 0 < t i)
     (hs : ∀ r > 0, ∃ k > (0 : ℝ), F t r = k * (b - r))
-    {c m w D P V : ℝ} (hm : m = H t * (2 + c^2) / 2) (hD : D = m^2 - A t * H t)
-    (hP : P = ∑ i, (t i + m) / (t i ^ 2 + 2*m*t i + A t * H t))
-    (hV : V = ∑ i, 1 / (t i ^ 2 + 2*m*t i + A t * H t))
-    (hr : 0 < m + w) (hl : 0 < m - w) (hw : w^2 = D) :
+    {c m w D P V : ℝ} (hm : m = H t * (2 + c ^ 2) / 2) (hD : D = m ^ 2 - A t * H t)
+    (hP : P = ∑ i, (t i + m) / (t i ^ 2 + 2 * m * t i + A t * H t))
+    (hV : V = ∑ i, 1 / (t i ^ 2 + 2 * m * t i + A t * H t))
+    (hr : 0 < m + w) (hl : 0 < m - w) (hw : w ^ 2 = D) :
     ∃ k > (0 : ℝ), H t*c^2*(m*P-D*V) + n*(H t-m) + w*(H t*c^2*(P-m*V)-n) =
       k * (b - (m + w)) := by
   let S := ∑ i, (t i + (m + w))⁻¹
