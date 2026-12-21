@@ -43,6 +43,8 @@ sign at most once, from negative to positive, which orders the first moments.
 * **Conditional.** `stationaryCurvature` and `attained_iff_existsUnique` take
   `AE17BBinomInterp.ConcaveHalf` as an explicit hypothesis, and no other.
 * `0 < n` is needed: `not_stationaryCurvature_empty`.
+
+The hypothesis is discharged in `AE17BBinomSizeUnique`, which states the unconditional result.
 -/
 
 @[expose] public section

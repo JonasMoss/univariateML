@@ -1,7 +1,7 @@
 family,held,rule_in_lean,theorem,missing
 bbinom,all free,yes,AE17BBinomFree.finite_winning_sizes,
 bbinom,alpha,yes,AE17BBinomAlpha.held_alpha_classification,
-bbinom,size,part,AE17BBinomMono.attained_iff_existsUnique,the concavity half of the interpolation lemma (ConcaveHalf)
+bbinom,size,yes,AE17BBinomSizeUnique.attained_iff_existsUnique,
 betapr,all free,yes,AE9BetaPrime.all_free,
 bhatt,mu+sigma,yes,AE9Bhatt.held_mu_sigma,
 bhatt,sigma,yes,AE9Bhatt.held_sigma,
@@ -14,7 +14,7 @@ cauchy,scale,yes,Cauchy.j5_heldScale_argmax,
 dblpareto,all free,yes,AE17DoublePareto.ae_unique_all_free_sample,
 dblpareto,left_rate,yes,AE17DoublePareto.ae_unique_held_left_sample,
 dblpareto,right_rate,yes,AE17DoublePareto.ae_unique_held_right_sample,
-dgamma,all free,part,AE17DGamma.finite_procedure,uniqueness of the stationary point
+dgamma,all free,part,AE17DGammaUnique.unique_maximizer_of_pivotInequality,the pointwise inequality for gamma intervals (PivotInequality)
 emg,all free,yes,AE6EMG.all_free,
 emg,mu,yes,AE15EMGConstant.held_mu,
 emg,mu+sigma,yes,AE14EMG.held_mu_sigma,

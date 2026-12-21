@@ -4,7 +4,7 @@ bbinom,alpha,tie,2026-12-13-bbinom-tails.md,yes,ebc87791dddc
 bbinom,alpha+size,exact,,yes,e59ee23c434b
 bbinom,beta,exact,,yes,f4db838b4b45
 bbinom,beta+size,exact,,yes,b900e8c5ccd8
-bbinom,size,exact,,part,94eeafad0397
+bbinom,size,exact,,yes,94eeafad0397
 beta,all free,exact,,yes,ab63bd275fff
 beta,shape1,exact,,yes,871f1ee3898d
 beta,shape2,exact,,yes,871f1ee3898d

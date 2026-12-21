@@ -36,6 +36,8 @@ curvature hypothesis then makes it a strict local maximum, which contradicts the
   for every `N ≥ 2` through its interpolation lemma for `F_a(z) = H_a(x) / (a J_a(x))`. That
   lemma is not formalized here, so uniqueness at a general held size is not proved
   unconditionally in Lean. Size two is unconditional in `D8BBinomSize.size_two_maximizers`.
+
+The hypothesis is discharged in `AE17BBinomSizeUnique`, which states the unconditional result.
 -/
 
 @[expose] public section

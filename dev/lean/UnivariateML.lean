@@ -661,13 +661,16 @@ public import UnivariateML.Family.AE16Skew
 public import UnivariateML.Family.AE16Slash
 public import UnivariateML.Family.AE16Tukey
 public import UnivariateML.Family.AE17BBinomAlpha
+public import UnivariateML.Family.AE17BBinomConcave
 public import UnivariateML.Family.AE17BBinomFree
 public import UnivariateML.Family.AE17BBinomInterp
 public import UnivariateML.Family.AE17BBinomMono
 public import UnivariateML.Family.AE17BBinomSize
+public import UnivariateML.Family.AE17BBinomSizeUnique
 public import UnivariateML.Family.AE17BNBinom
 public import UnivariateML.Family.AE17BNBinomAlpha
 public import UnivariateML.Family.AE17DGamma
+public import UnivariateML.Family.AE17DGammaUnique
 public import UnivariateML.Family.AE17DoublePareto
 public import UnivariateML.Family.AE17GEDKnots
 public import UnivariateML.Family.AE17HalfT
