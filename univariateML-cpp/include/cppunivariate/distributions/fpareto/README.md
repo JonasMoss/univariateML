@@ -420,3 +420,6 @@ let power increase. The density there is power times a fixed positive
 beta-log-odds density divided by the common excess. With both beta shapes
 free, concentration also occurs at fixed positive power and scale by
 increasing the shapes together at their prescribed log-odds ratio.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
+checks the beta shapes when the observation transformation is fixed.

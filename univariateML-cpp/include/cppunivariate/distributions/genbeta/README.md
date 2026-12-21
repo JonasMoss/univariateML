@@ -401,3 +401,6 @@ Large beta shapes amplify rounding in the powered log ratio even when the
 conditional solve has converged. The final likelihood retains that nonlinear
 coordinate through the beta deviance calculation instead of subtracting large
 log-beta and sufficient-statistic terms.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
+checks the beta shapes when the observation transformation is fixed.

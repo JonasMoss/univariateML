@@ -139,3 +139,7 @@ with both coefficients free or either held.
 
 [Beta, logarithmic series and Zeta](scores.md) covers both beta shapes,
 either one held, and two positive-count fits that preserve exact integers.
+
+[Fixed beta transformations](beta_transfers.md) cover beta prime,
+nonstandard beta, generalized beta, GB2 and F-Pareto with the transform
+held and either or both beta shapes free.

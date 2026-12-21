@@ -5,6 +5,7 @@ from fractions import Fraction
 
 from flint import ctx
 
+from beta_transfers import REQUIRED, SHAPES
 import score_models
 import transformed_endpoint
 import transformed_gamma
@@ -20,9 +21,10 @@ PARAMS = {
     "gamma": ("shape", "scale"), "invgamma": ("alpha", "beta"),
     "lgamma": ("shapelog", "ratelog"), "naka": ("shape", "scale"),
 }
-ALL_PARAMS = {**PARAMS, "beta": ("shape1", "shape2"), "lgser": ("theta",), "zeta": ("s",)}
+ALL_PARAMS = {**PARAMS, "lgser": ("theta",), "zeta": ("s",),
+              **{f:names+REQUIRED[f] for f,names in SHAPES.items()}}
 ENGINES = {
-    **dict.fromkeys(("beta", "lgser", "zeta"), score_models),
+    **dict.fromkeys((*SHAPES, *score_models.COUNTS), score_models),
     **dict.fromkeys(("lnorm", "logitnorm"), transformed_normal),
     **dict.fromkeys(("pareto", "power"), transformed_endpoint),
     **dict.fromkeys(("gamma", "invgamma", "lgamma", "naka"), transformed_gamma),
@@ -44,12 +46,17 @@ def certify(target, proposal):
     return witness(target, proposal)
 
 
-def verify(sample, family, *, held=None, candidate=None, precisions=PRECISIONS):
+def verify(sample, family, *, held=None, candidate=None, precisions=None):
     """Fit or check a dictionary containing precisely the free coefficients."""
     if family not in ALL_PARAMS:
         raise ValueError("unsupported transformed family")
     names = ALL_PARAMS[family]
+    if precisions is None:
+        precisions = PRECISIONS + ((6144,) if REQUIRED.get(family) else ())
     h = {k:float(v) for k,v in (held or {}).items()}
+    missing = set(REQUIRED.get(family, ())) - h.keys()
+    if missing:
+        raise ValueError(f"{family} requires held transform parameters {sorted(missing)}")
     if not h.keys() < set(names):
         raise ValueError("leave at least one free coefficient in "+str(names))
     free = [k for k in names if k not in h]
@@ -68,7 +75,7 @@ def verify(sample, family, *, held=None, candidate=None, precisions=PRECISIONS):
             return dict(record,outcome="invalid_input")
         x = list(map(int,x))
     if (not x or (not counts and not all(map(math.isfinite,x))) or
-            any(not math.isfinite(v) or (k not in SIGNED and v<=0) for k,v in h.items())):
+            any(not math.isfinite(v) or (k not in (*SIGNED, "min", "max") and v<=0) for k,v in h.items())):
         return dict(record,outcome="invalid_input")
     x.sort()
     overflow = None

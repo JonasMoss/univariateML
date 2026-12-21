@@ -178,3 +178,6 @@ Supply each endpoint as a finite held value or pass NULL to estimate it. With mi
 Invalid and empty samples carry non-success statuses, including delegate paths.
 See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md)
 and the appended TASK-132 cases in `test.cpp`.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
+checks the beta shapes when the observation transformation is fixed.

@@ -609,3 +609,6 @@ its physical scale is recovered directly. This avoids overflowing a Lomax
 rate whose reciprocal beta-prime scale is representable. A finite face
 value still supplies a lower bound when its coefficients cannot be encoded;
 only representable face coefficients enter the witness list.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
+checks the beta shapes when the observation transformation is fixed.

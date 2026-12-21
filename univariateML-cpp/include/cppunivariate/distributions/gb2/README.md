@@ -514,3 +514,6 @@ and log concentration enclose the two shape scores. The centered
 representation also evaluates the likelihood at the rounded public
 shapes when their odds differ from the ideal odds. The reduction requires
 the likelihood at the rounded shapes to meet the likelihood accuracy target.
+
+The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
+checks the beta shapes when the observation transformation is fixed.

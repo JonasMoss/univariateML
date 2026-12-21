@@ -56,12 +56,25 @@ def enclose(x):
         return None
     u = sum(arb(t).log() for t in x)/len(x)
     v = sum((-arb(t)).log1p() for t in x)/len(x)
-    # Inverting the leading Stirling approximation only proposes a start.
-    gx, gy = u.exp(), v.exp()
-    gap = 1-gx-gy
-    if not gap > 0:
+    return enclose_logs(u,v)
+
+
+def enclose_logs(u,v):
+    """Joint test given enclosing mean log statistics of nonconstant beta data."""
+    if not (u < 0 and v < 0):
         return None
-    a, b = ((1+gx/gap)/2).mid(), ((1+gy/gap)/2).mid()
+    if u < -1 and v < -1:
+        # The pole terms of digamma give a useful start when both
+        # fitted shapes are small (e.g. widely separated log odds).
+        cross = (u*v).sqrt()
+        a, b = (1/(cross-u)).mid(), (1/(cross-v)).mid()
+    else:
+        # Inverting the leading Stirling approximation only proposes a start.
+        gx, gy = u.exp(), v.exp()
+        gap = 1-gx-gy
+        if not gap > 0:
+            return None
+        a, b = ((1+gx/gap)/2).mid(), ((1+gy/gap)/2).mid()
     best = None
     best_bits = -1
     for _ in range(96):
