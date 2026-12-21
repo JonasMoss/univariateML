@@ -192,6 +192,15 @@ inline profile64::Result fit_impl(cppunivariate::span x, bool certify) {
     out.second = origin*profile64::detail::exponential(offset);
     out.first_radius = 1.1*error/s;
     out.second_radius = out.second.hi*(1.2*s*error+1e-25);
+    if (x.size()==2 && low>=0x1p-200 && high<=0x1p200 &&
+        std::nextafter(low,high)==high) {
+      // Reflection gives G=sqrt(low*high). For half-gap h, midpoint M,
+      // M-G=h²/(M+G) lies between h*2^-55 and h*2^-54. Center on the
+      // predecessor of h relative to low and retain a strict upper cut.
+      const double h = (high-low)/2;
+      out.second = {low,std::nextafter(h,0.)};
+      out.second_radius = h*0x1.cp-54;
+    }
     if (certified64::inside(out.first,out.first_radius) &&
         certified64::inside(out.second,out.second_radius))
       out.status = profile32::Status::Certified;
