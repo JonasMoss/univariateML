@@ -1,0 +1,12 @@
+identity: prime expansion of the tie difference agrees on 40 random histograms
+validation: pruned search equals brute force on relaxed ranges (32 relaxed candidates)
+binomial: no size pair N < N' <= 120 with 2 <= N < 60 admits a tie (5191 pairs, 467888 nodes, 13 s)
+identity: prime expansion of the tie difference agrees on 40 random histograms
+validation: pruned search equals brute force on relaxed ranges (32 relaxed candidates)
+binomial: no size pair N < N' <= 120 with 60 <= N < 90 admits a tie (1365 pairs, 1219890 nodes, 53 s)
+identity: prime expansion of the tie difference agrees on 40 random histograms
+validation: pruned search equals brute force on relaxed ranges (32 relaxed candidates)
+binomial: no size pair N < N' <= 120 with 90 <= N < 105 admits a tie (345 pairs, 1390603 nodes, 83 s)
+identity: prime expansion of the tie difference agrees on 40 random histograms
+validation: pruned search equals brute force on relaxed ranges (32 relaxed candidates)
+binomial: no size pair N < N' <= 120 with 105 <= N < 120 admits a tie (120 pairs, 1410598 nodes, 95 s)
