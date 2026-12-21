@@ -75,7 +75,7 @@ def verify(sample, family, *, held=None, candidate=None, precisions=None):
     h = dict(held or {})
     if family!="dlaplace":
         h = {k:float(v) for k,v in h.items()}
-    joint = (family == "gompertz" and not h) or (
+    joint = (family in ("gompertz", "kumar") and not h) or (
         family in ("trgamma", "invtrgamma") and set(h) == {"shape1"})
     missing = set(REQUIRED.get(family, ())) - h.keys()
     if missing and not joint:

@@ -1,4 +1,4 @@
-"""Joint Gompertz and fixed-shape generalized Weibull rounding enclosures."""
+"""Joint Gompertz, Kumaraswamy and fixed-shape generalized Weibull rounding enclosures."""
 from fractions import Fraction as Q
 
 from flint import arb, ctx
@@ -108,11 +108,63 @@ def generalized_weibull(x, inverse, k):
     return "singleton", {"shape2":z/width, "scale":scale}, "generalized Weibull profile"
 
 
+def kumar(x):
+    """Use z = -a log(max x) and factor exp(-z) out of both sums."""
+    n = len(x)
+    top = arb(x[-1])
+    minimum = -top.log()
+    gaps = [((top-v)/arb(v)).log1p()/minimum for v in x]
+    total = n + sum(gaps)
+
+    def scaled(z):
+        g = derivative = arb(0)
+        for gap in gaps:
+            t = z*(1+gap)
+            weight = (-z*gap).exp()
+            denom = -(-t).expm1()
+            # L(q) = -log(1-q)/q lies between 1 and 1/(1-q).
+            # Avoid division by a vanishing q when t is enormous.
+            if t > ctx.prec:
+                ratio = arb(1).union(1/denom)
+            elif t < 1:
+                ratio = -denom.log()*t.exp()
+            else:
+                q = (-t).exp()
+                ratio = -(-q).log1p()/q
+            g += weight*ratio
+            derivative += weight*t/denom
+        return g, derivative
+
+    def score(z):
+        g, derivative = scaled(z)
+        return _sign(n-z*total + (n/g-(-z).exp())*derivative)
+
+    bounds = bracket(score)
+    if bounds is None:
+        return "singleton", None, "unresolved Kumaraswamy bracket"
+    lo, hi = bounds
+
+    def log_b(z):
+        return z + (n/scaled(z)[0]).log()
+
+    # b increases with a. Compare the endpoint enclosure in log space.
+    level = log_b(lo).union(log_b(hi))
+
+    def compare(cut):
+        return _sign(level-_ball(cut).log())
+
+    return "singleton", {"a":lo.union(hi)/minimum, "b":compare}, "Kumaraswamy profile"
+
+
 def targets(family, sample, held):
     if sample[0] < 0 or (family != "gompertz" and sample[0] == 0):
         return "invalid_input", {}, "outside observation support"
+    if family == "kumar" and sample[-1] >= 1:
+        return "invalid_input", {}, "outside open unit interval"
     if sample[0] == sample[-1]:
         return "unbounded", {}, "constant sample"
     if family == "gompertz":
         return gompertz(sample)
+    if family == "kumar":
+        return kumar(sample)
     return generalized_weibull(sample, family == "invtrgamma", arb(held["shape1"]))

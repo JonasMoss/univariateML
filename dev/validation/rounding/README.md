@@ -148,6 +148,6 @@ held and either or both beta shapes free.
 fixed-power transformed gamma models, Burr and inverse Burr, and either
 coefficient held in Gompertz, Lomax and Kumaraswamy.
 
-[Joint profiles](../../research/joint-profiles.md) cover Gompertz with
+[Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
 only `shape1` held.

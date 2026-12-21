@@ -103,3 +103,53 @@ rejects 192 adjacent incorrect proposals and replays
 rounding to (a,b) = (2,12h). The tests include both directions of the
 Weibull reduction. This is Python/Arb evidence for the research verifier.
 The package fitter and Lean proofs are unchanged.
+
+## Kumaraswamy
+
+The [Lean proof](../lean/UnivariateML/Family/Kumaraswamy.lean) establishes
+strict profile concavity, a unique joint fit on every nonconstant sample
+in (0,1), and an unbounded likelihood on constant samples. The rounding
+experiment uses those results with the [profile in the dossier](../../univariateML-cpp/include/cppunivariate/distributions/kumar/README.md#scalar-certificate-and-uniqueness-proof-2026-11-05).
+
+Write $t_i=-\log x_i$, $m=\min t_i$, $G(a)=-\sum\log(1-x_i^a)$.
+The second shape $b=n/G(a)$ increases with $a$. For almost constant
+samples, $G$ can be extremely small. Factor out the largest power by
+setting $z=am$, $d_i=\log(\max(x)/x_i)/m$, $u_i=z(1+d_i)$,
+$q_i=\exp(-u_i)$ and $w_i=\exp(-zd_i)$. The two scaled sums are
+
+$$
+S=e^zG=\sum_i w_i\frac{-\log(1-q_i)}{q_i},\qquad
+D=-e^zaG'=\sum_i\frac{w_i u_i}{1-q_i}.
+$$
+
+Evaluate the fraction in S using log1p or expm1. For very large $u_i$
+bound it between 1 and $1/(1-q_i)$ by integrating $1/(1-t)$ from 0
+to $q_i$. Bracket the zero of the profile score multiplied by $a$,
+
+$$
+n-\sum_i u_i+(n/S-e^{-z})D.
+$$
+
+Only its sign is needed. Strict concavity applies to the unscaled profile
+as a function of $a$. Divide the bracket by $m$ to enclose $a$ and use
+$\log b=z+\log(n/S)$ at its endpoints to compare $b$ to rounding cuts.
+
+Run [check_kumar.py](../validation/rounding/check_kumar.py) from the
+rounding directory. It checks 32 ordinary fits and six edge cases against
+a 240-bit calculation in the original coordinates, excludes 140 incorrect
+neighbours and replays [11 records](../validation/rounding/kumar.jsonl).
+The following adjacent binary64 observations straddle overflow.
+
+```python
+import math
+from transformed import verify
+
+x = float.fromhex("0x1.feccfad838426p-2")
+verify([x, .5], "kumar")                          # certified
+verify([math.nextafter(x, 1.), .5], "kumar")      # b out of range
+```
+
+Both real maximizers exist and are unique. In the first sample the rounded
+second shape has bits `7fefffffffff95f1`. In the second it exceeds the
+round-to-nearest overflow threshold. The interval calculations are part of
+the Python pilot and have no Lean verification of their own.

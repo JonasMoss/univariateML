@@ -173,3 +173,5 @@ The final profile enclosure bounds both a and b, including the sensitivity d log
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding either coefficient to fit the other.
+
+See the [joint binary64 experiment](../../../../../dev/research/joint-profiles.md#kumaraswamy) for the scaled score and adjacent overflow examples.
