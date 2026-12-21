@@ -42,6 +42,7 @@ public import UnivariateML.Family.LogisticInterval
 public import UnivariateML.Family.LogisticSymmetry
 public import UnivariateML.Family.LogisticCheck
 public import UnivariateML.Family.LogLogisticCheck
+public import UnivariateML.Family.ScaledCheck
 public import UnivariateML.Family.WeibullHeld
 public import UnivariateML.Family.LogisticHeld
 public import UnivariateML.Family.GumbelHeld

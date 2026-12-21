@@ -1,6 +1,6 @@
 # Native rounding and portable verification for five joint fits
 
-[Issue 90](https://github.com/JonasMoss/univariateML/issues/90) · [Results by family](joint-audit.csv) · [Earlier trial](improvements.md)
+[Rescaling follow-up](rescaling.md) · [Issue 90](https://github.com/JonasMoss/univariateML/issues/90) · [Results by family](joint-audit.csv) · [Earlier trial](improvements.md)
 
 A native answer and a portable proof are separate milestones. The
 [driver](check_joint_audit.py) reads the two proposed coefficient words
@@ -61,20 +61,25 @@ certificate. Lean accepted 11 controls and rejected 33 altered records.
 Use the [producer build and Lean environment](README.md#reproduce) from
 the repository root, Python 3.11 or later and python-flint 0.9.0.
 The baseline revision adds the diagnostic channel to the producer from
-the earlier trial. The revised producer is at `/tmp/u-produce`.
+the earlier trial. Use the historical producer at `8ab3443f2` for the revised side.
 The script shares a Lean verdict only for byte-identical request and
 response pairs.
 
 ```sh
 dir=dev/validation/rounding/certificates
 out=$(mktemp -d)
+mkdir "$out/revised"
+git archive 8ab3443f2 dev/validation/rounding univariateML-cpp/include | tar -x -C "$out/revised"
+g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -I"$out/revised/univariateML-cpp/include" \
+  -isystem /workspace/.univariateML-env/library/BH/include \
+  "$out/revised/$dir/produce.cpp" -o "$out/after"
 git archive ba2cf7a9c dev/validation/rounding univariateML-cpp/include | tar -x -C "$out"
 g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -I"$out/univariateML-cpp/include" \
   -isystem /workspace/.univariateML-env/library/BH/include \
   "$out/$dir/produce.cpp" -o "$out/before"
-nice -n 10 python3 "$dir/check_joint_audit.py" "$out/before" /tmp/u-produce \
+nice -n 10 python3 "$dir/check_joint_audit.py" "$out/before" "$out/after" \
   "$out/results.csv" --jobs 4
 diff -u "$dir/joint-audit.csv" "$out/results.csv"
-nice -n 10 python3 "$dir/check_scalar_grids.py" /tmp/u-produce
-nice -n 10 python3 "$dir/check_rectangle_modes.py" /tmp/u-produce
+nice -n 10 python3 "$dir/check_scalar_grids.py" "$out/after"
+nice -n 10 python3 "$dir/check_rectangle_modes.py" "$out/after"
 ```

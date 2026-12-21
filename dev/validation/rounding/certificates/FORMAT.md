@@ -103,7 +103,8 @@ The five joint profile fits require `ok first second 1` and a witness.
 Both words must encode finite values, strictly positive except for a
 location. For Weibull, Gumbel, Fréchet and log-logistic the witness can
 begin with one optional token, `fine` or `wide`. The first three families
-also accept `finewide` to combine the two. Logistic uses the default.
+also accept `finewide` to combine the two. Gumbel and logistic also
+accept `scaled` alone. This uses the default grids in normalized units.
 Each setting selects the rational exponential checker's reduction factor
 m and series length d, plus a grid for the entire witness except the two
 rectangle coordinates. The coefficient words remain unchanged.
@@ -117,6 +118,30 @@ rectangle coordinates. The coefficient words remain unchanged.
 
 Each box expands to two integers `lo hi` with `lo ≤ hi` and absolute
 values below B. Divide both by D to obtain a closed interval.
+
+For `wide` and `finewide`, a log box extending outside [−16,16] uses
+[verified log reduction](../../../lean/UnivariateML/Generic/RationalExp.lean).
+Lean extracts an integer exponent from the rational argument, checks a
+bound on log 2, and checks the reduced log with m = 2 and the selected d.
+The exponential arguments in power and face checks still use the table.
+
+#### Scaled Gumbel and logistic coordinates
+
+For `scaled`, the second word v must encode a positive normal spread.
+Clear its 52 fraction bits and decode the resulting power of two s exactly.
+The producer works in units of s. [Lean](../../../lean/UnivariateML/Family/ScaledCheck.lean)
+restores the following fields after dividing the transmitted integers by
+their usual grid denominators.
+
+| Family | Multiply by s | Divide by s |
+|---|---|---|
+| Gumbel | Both cutLog endpoints and any shift | Each probe k |
+| Logistic | Both center endpoints | Both precision endpoints |
+
+Dimensionless exponential boxes stay unchanged. The checker then uses
+the original observations and original output words. The token must
+precede the first probe or pairing bit and cannot combine with any other
+setting. There is no user-supplied exponent or normalized sample.
 
 #### Weibull, Fréchet and Gumbel
 

@@ -1,6 +1,6 @@
 # Checking a C++ fit independently in Lean
 
-[Joint audit](joint-audit.md) · [Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Rescaling](rescaling.md) · [Joint audit](joint-audit.md) · [Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 Keep the original sample words. Send a copy to [produce.cpp](produce.cpp)
 and give [Verify.lean](Verify.lean) the original request followed by the
@@ -46,6 +46,8 @@ separate original words in the order given in the [format](FORMAT.md).
 
 For nearly coincident observations or large logarithms, the producer
 can request [additional precision or range](FORMAT.md) for a joint fit.
+For extreme exponents it can also propose [scaled coordinates](rescaling.md)
+or use a verified reduction of large logarithms.
 The verifier allows a fixed set of settings and checks the same public
 rounding cuts in each case.
 
@@ -65,7 +67,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.PortableExact UnivariateML.Family.GumbelCheck \
+  UnivariateML.Family.PortableExact UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
 dir=dev/validation/rounding/certificates

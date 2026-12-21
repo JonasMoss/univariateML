@@ -243,7 +243,7 @@ run are a different group from the original 98. All 98 acquired proofs,
 as did all 65 rejected cases and the 16 adjacent log-logistic cases.
 The [exponent extension](../validation/rounding/native/wide64.md) brought
 80 previously unresolved extreme inputs into the native solver's range.
-They now have answers matching Arb and still await portable proofs.
+Their answers matched Arb. At this stage none had a portable proof.
 
 Across the five families, all 960 ordinary requests passed in both
 versions. In the revised run all 3,200 coefficient words across both
@@ -283,9 +283,18 @@ parameter or an enclosure while leaving the other fields intact.
    and 4,685 microseconds. The attractive optimization depends on where
    the work goes. Both paths still have to decide the same cuts.
 
-The [next problem](roadmap.md) is to make rescaling independently
-checkable. For the 80 extreme samples we already know which words we
-expect. A portable proof must relate the rescaled observations and
-bounds back to the original likelihood and rounding cells, including
-any information lost in normalization. That is the same lesson as the
-two observations we began with. A tiny difference can decide the answer.
+## Returning to the original units
+
+The [rescaling follow-up](../validation/rounding/certificates/rescaling.md)
+recovered all 80 extreme cases. For positive data Lean split each large
+logarithm into a checked multiple of log 2 and a small residual. For the
+two real-line models we changed the units of the witness. Lean restored
+the coordinates in exact rational arithmetic and tested them against
+the original observations. The smallest observation could disappear
+entirely in a binary64 normalization and still be present in the proof.
+
+There was a useful warning in the first trial. With two adjacent numbers
+near one, expressing location in units of the tiny spread made the
+location too large for our Gumbel certificate. We kept the original
+units for that case. The two observations we started with now serve
+as a regression test for a method designed for the opposite extreme.

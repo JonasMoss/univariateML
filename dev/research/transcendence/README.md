@@ -72,6 +72,15 @@ a rational negative binomial probability. The discrete Laplace scale
 can be irrational, but its defining polynomial is strictly decreasing
 on the positive axis, so evaluation at a rational cut settles even equality.
 
+[Logarithm reduction](../../validation/rounding/certificates/rescaling.md)
+also uses unconditional inequalities. For any integer e and positive
+rational x, the checker can enclose log x by checking log 2 and
+the logarithm of the exact rational $x/2^e$. The
+[Lean proof](../../lean/UnivariateML/Generic/RationalExp.lean) checks
+the offset in both directions, including negative e. This extends
+the range of the comparison without a lower bound on the distance
+to a rounding cut.
+
 The [joint Weibull checker](../../validation/rounding/profiles.md#lean-weibull-replay)
 uses no Schanuel hypothesis. Strict rational enclosures suffice on each
 accepted input. The proof combines two score signs with Jensen’s inequality

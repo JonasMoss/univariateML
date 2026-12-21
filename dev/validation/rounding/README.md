@@ -136,7 +136,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.HalfNormalFit UnivariateML.Family.PositiveFit UnivariateML.Family.CountFit \
   UnivariateML.Family.LaplaceFit UnivariateML.Family.DiscreteLaplaceFit UnivariateML.Family.NegBinomialFit \
   UnivariateML.Generic.RationalExp UnivariateML.Family.WeibullCheck \
-  UnivariateML.Family.GumbelCheck UnivariateML.Family.FrechetCheck \
+  UnivariateML.Family.GumbelCheck UnivariateML.Family.FrechetCheck UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.LogisticRoot UnivariateML.Family.LogisticBracket UnivariateML.Family.LogisticInterval \
   UnivariateML.Family.LogisticSymmetry UnivariateML.Family.LogisticCheck UnivariateML.Family.LogLogisticCheck \
   UnivariateML.Family.WeibullHeld UnivariateML.Family.LogisticHeld UnivariateML.Family.GumbelHeld \
@@ -148,9 +148,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/WordChecks.lean)
 ```
 
-Lean 4.36.0 built these 48 targets and their imports. The
+Lean 4.36.0 built these 49 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 187 audited theorems.
+`Classical.choice` and `Quot.sound` for the 190 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

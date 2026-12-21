@@ -145,6 +145,8 @@ tests four pairs for this family.
 
 The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
 compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+restores the two probes and location cuts before checking the original observations.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/GumbelHeld.lean)
 cover both single-free fits.

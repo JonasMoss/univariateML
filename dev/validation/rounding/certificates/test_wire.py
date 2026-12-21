@@ -96,6 +96,25 @@ class Wire(unittest.TestCase):
             small = raw.replace(str(wire.FINE_MAX).encode(), b"2").replace(b"fine", b"wide")
             self.assertEqual(wire.encode_certificate(wire.decode_certificate(small, req)), small)
 
+    def test_scaled(self):
+        z = wire.Box(1, 2)
+        p = wire.Probe(3, (z,), z, z)
+        for family in ("gumbel", "logistic"):
+            req = wire.Request(family, (1,))
+            c = wire.Certificate(req, "ok", 0, 1, 1, mode="scaled")
+            if family == "gumbel":
+                c = replace(c, a=p, b=p)
+            else:
+                c = replace(c, c=z, k=z, pair=0, faces=(z,) * 4)
+            raw = wire.encode_certificate(c)
+            self.assertEqual(wire.decode_certificate(raw, req), c)
+            for tag in (b"scaled scaled", b"scaled fine", b"wide scaled"):
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw.replace(b"scaled", tag), req)
+        req = wire.Request("weibull", (1,))
+        with self.assertRaises(ValueError):
+            wire.encode_certificate(wire.Certificate(req, "ok", 1, 1, 1, (z,), p, p, mode="scaled"))
+
     def test_fixed(self):
         for family in ("frechet", "normal_mean", "normal_sd", "halfnormal_center",
                        "halfnormal_spread", "laplace", "binomial", "negbinomial",

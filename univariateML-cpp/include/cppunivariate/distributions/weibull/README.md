@@ -176,6 +176,8 @@ checks centered exponentials for the joint fit on a second sample set.
 
 The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
 compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+reduces logarithms at the observations and both public scale cuts.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/WeibullHeld.lean)
 cover both single-free fits.

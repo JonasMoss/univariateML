@@ -79,7 +79,7 @@ bool probe(std::ostream& out, const ProbeGrid& cfg, const Integer& k,
   }
   // LogCheck on Weibull and Fréchet still uses the original endpoints.
   // Gumbel uses exact observations and negative location cuts directly.
-  if (logged && (low < -cfg.radius * cfg.unit || high > cfg.radius * cfg.unit)) return false;
+  if (logged && cfg.radius == 6 && (low < -6 * cfg.unit || high > 6 * cfg.unit)) return false;
   if (low <= -cfg.bound || high >= cfg.bound) return false;
   const Integer g2 = cfg.unit * cfg.unit;
   const Integer radius = cfg.radius * g2;
@@ -114,7 +114,9 @@ bool padded_probe(std::ostream& out, const ProbeGrid& cfg, const Real& root, con
   const Integer base = scaled_floor(root, cfg.unit);
   // For close observations the residual uncertainty from the transformed
   // sample is amplified by k² in the inferred root. Start on that scale.
-  Integer initial = 10000;
+  // At small shape a small absolute change in k can move the log
+  // power mean across a public cut. Start closer and retain sign retries.
+  Integer initial = cfg.radius == 16 && root < 0.01 ? 100 : 10000;
   if (cfg.unit == fine_grid && root > 1)
     initial *= ceil(root * root).convert_to<Integer>();
   std::string original;
@@ -198,10 +200,11 @@ bool scalar_witness(std::ostream& out, const std::vector<Real>& logs,
 }
 
 bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
-  if (!(shape > 0 && shape < 1e20 && scale > 1e-7 && scale < 1e7)) return false;
+  if (!(shape > 0 && shape < 1e20 && scale > 0 &&
+        std::isfinite(std::nextafter(scale, INFINITY)))) return false;
   std::vector<Real> logs;
   for (double x : xs) {
-    if (!(x > 1e-7 && x < 1e7)) return false;
+    if (!(x > 0)) return false;
     logs.push_back(log(Real(x)));
   }
   return scalar_witness(out, logs, midpoint(shape, 0), midpoint(shape, INFINITY),
@@ -209,6 +212,17 @@ bool witness(std::ostream& out, cppunivariate::span xs, double shape, double sca
 }
 
 #include "exact.hpp"
+// For real-line families, express a large or small spread in its own
+// binade. The decoder obtains this exact power of two from the spread word.
+double witness_unit(std::ostream& out, double location, double spread) {
+  if (std::isnormal(spread) && (spread > 0x1p40 ||
+      (spread < 0x1p-40 && std::abs(location) < 0x1p-40))) {
+    out << " scaled";
+    return std::ldexp(1., std::ilogb(spread));
+  }
+  return 1.;
+}
+
 #include "inverse.hpp"
 #include "rectangle.hpp"
 #include "held_cuts.hpp"

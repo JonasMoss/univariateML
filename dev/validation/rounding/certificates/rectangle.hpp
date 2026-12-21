@@ -109,7 +109,8 @@ bool signs(const std::vector<Box>& boxes, const std::vector<Interval>& data,
 
 bool propose_rectangle(std::ostream& out, cppunivariate::span xs, double first,
                        double second, bool logged, ProbeGrid mode) {
-  const Integer cap = mode.radius * mode.unit;
+  const Integer cap = (mode.radius == 16 ? 1500 : 6) * mode.unit;
+  const double unit = logged ? 1. : witness_unit(out, first, second);
   if (xs.empty() || !(second > 0)) return false;
   std::vector<Real> ys;
   std::vector<rect::Interval> data;
@@ -122,24 +123,24 @@ bool propose_rectangle(std::ostream& out, cppunivariate::span xs, double first,
       out << z;
       data.push_back({rect::Rat(z.lo) / mode.unit, rect::Rat(z.hi) / mode.unit});
     } else {
-      ys.emplace_back(x);
-      data.push_back({x, x});
+      ys.push_back(Real(x) / unit);
+      const rect::Rat t = rect::Rat(x) / unit;
+      data.push_back({t, t});
     }
   }
   if (logged) {
-    // Guard the midpoints beyond the widest supported log range.
-    if (!(second > 1e-7 && second < 1e7)) return false;
+    if (!std::isfinite(std::nextafter(second, INFINITY))) return false;
     const Box lower = log_box(log(midpoint(second, 0)), mode.unit);
     const Box upper = log_box(log(midpoint(second, INFINITY)), mode.unit);
     if (lower.lo < -cap || upper.hi > cap) return false;
     out << lower << upper;
   }
 
-  Real c = logged ? log(Real(second)) : Real(first);
-  Real k = logged ? Real(first) : 1 / Real(second);
+  Real c = logged ? log(Real(second)) : Real(first) / unit;
+  Real k = logged ? Real(first) : Real(unit) / second;
   auto opposite = [&](std::size_t i) -> Real {
     const Real a(xs[i]), b(xs[xs.size() - i - 1]);
-    return logged ? a * b : a + b;
+    return logged ? a * b : (a + b) / unit;
   };
   const Real pair = opposite(0);
   bool paired = true;
@@ -163,7 +164,9 @@ bool propose_rectangle(std::ostream& out, cppunivariate::span xs, double first,
     }
   }
   if (!rect::refine(ys, c, k, mode.radius)) return false;
-  const Real radius("1e-21");
+  // The center radius grows as 1/k. Tighten both coordinates together
+  // for broad log samples, retaining headroom above the face grid.
+  const Real radius(logged && mode.radius == 16 && k < 0.01 ? "1e-23" : "1e-21");
   if (!paired) cb = rect::around(c, Real("1.4") * radius / k);
   const Box kb = rect::around(k, radius * k);
   if (cb.lo <= -rect::bound || cb.hi >= rect::bound ||

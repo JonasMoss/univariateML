@@ -179,7 +179,8 @@ def _profile(reader, request):
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
     mode = None
-    if (family != "logistic" and reader.peek in (b"wide", b"fine") or
+    if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
+            family != "logistic" and reader.peek in (b"wide", b"fine") or
             family in ("weibull", "frechet", "gumbel") and reader.peek == b"finewide"):
         mode = reader.token().decode("ascii")
     limit = FINE_MAX if mode in ("fine", "finewide") else GRID_MAX

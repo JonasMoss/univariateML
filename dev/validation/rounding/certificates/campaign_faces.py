@@ -22,6 +22,9 @@ def observations(cert):
         data = [(Q(b.lo, grid), Q(b.hi, grid)) for b in cert.z]
     else:
         points = [Q(struct.unpack(">d", w.to_bytes(8, "big"))[0]) for w in cert.request.words]
+        if cert.mode == "scaled":
+            exponent = (cert.second >> 52) - 1023
+            points = [x / (Q(2) ** exponent) for x in points]
         data = [(x, x) for x in points]
     return data
 

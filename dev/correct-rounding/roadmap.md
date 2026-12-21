@@ -27,9 +27,10 @@ The [paired trial](../validation/rounding/certificates/improvements.md)
 tests centered exponentials and adaptive rectangles on a second seed.
 The [joint audit](../validation/rounding/certificates/joint-audit.md)
 separates native failures from missing witnesses and rejected records.
-The next range issue is replay on samples spanning hundreds of binades.
-A rescaled certificate must relate each transformed cut to its original
-binary64 rounding cell.
+[Verified rescaling](../validation/rounding/certificates/rescaling.md) covers
+the 80 remaining extreme samples in that trial. Broader coverage still
+needs tests of shifted Fréchet excesses, near-zero locations and scales
+at the normal-to-subnormal transition.
 
 ### A. Binary search
 

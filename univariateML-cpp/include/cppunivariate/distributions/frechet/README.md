@@ -480,6 +480,8 @@ tests four pairs for this family.
 
 The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
 compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+reduces the logarithms of exact reciprocal excesses and reciprocal scale cuts.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/FrechetHeld.lean)
 cover both single-free fits, with the threshold fixed throughout.

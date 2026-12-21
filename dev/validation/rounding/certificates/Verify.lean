@@ -1,3 +1,4 @@
+import UnivariateML.Family.ScaledCheck
 import UnivariateML.Family.PortableExact
 import UnivariateML.Family.GumbelCheck
 import UnivariateML.Family.FrechetCheck
@@ -119,6 +120,15 @@ private def check {n : ℕ} (family : String) (xs : Fin n → ℕ)
   guard ((← token) == "1" && 0 < v && v < stop)
   if family != "gumbel" && family != "logistic" then
     guard (0 < u && u < stop)
+  if (← get).head? == some "scaled" then
+    let _ ← token
+    if family == "gumbel" then
+      let a ← probe n (grid 40 26)
+      let b ← probe n (grid 40 26)
+      return ScaledCheck.gumbel xs a b u v
+    guard (family == "logistic")
+    let (w, pair) ← rectangle n
+    return ScaledCheck.logistic xs w pair u v
   let (m, d, unit) ←
     if family == "logistic" then pure (6, 34, grid 40 26)
     else settings (family != "loglogistic")
