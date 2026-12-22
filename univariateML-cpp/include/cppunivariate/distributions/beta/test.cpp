@@ -276,3 +276,49 @@ TEST_CASE("beta invalid held shapes are input failures rather than solver failur
   const auto r=cppunivariate::beta_mle(mltest::as_span(x),1e-10,100,0,NAN);
   CHECK(r.status==cppunivariate::BetaStatus::InvalidInput);
 }
+
+TEST_CASE("beta: two large shapes keep their tails and quantiles") {
+  namespace d=cppunivariate::distributions;
+  // a, b, p, nearest double x to the quantile, and log P at that x:
+  // dev/validation/beta-large/references.py. NAN marks no reference.
+  struct Row {double a,b,p,x,log_tail;};
+  const std::vector<Row> rows{{
+      {100000,100000,1e-300,0.45865099456722,-690.7755278982146},
+      {100000,100000,1e-10,0.4928881555116435,-23.02585092994058},
+      {100000,100000,0.3,0.49941370187173967,-1.2039728043259272},
+      {150000,4e+08,1e-300,0.0003401413773210683,-690.7755278982132},
+      {150000,4e+08,1e-10,0.00036873636271828893,-23.025850929940393},
+      {150000,4e+08,0.3,0.0003743513617167716,-1.2039728043259192},
+      {1e+10,1e+10,1e-300,0.4998690187371627,-690.7755278984705},
+      {1e+10,1e+10,1e-10,0.49997750926356344,-23.02585092996559},
+      {1e+10,1e+10,0.3,0.499998145964207,-1.2039728043319795},
+      {3e+12,1e+12,1e-300,0.7499919790112224,-690.7755278929261},
+      {3e+12,1e+12,1e-10,0.7499986227276496,-23.025850931271034},
+      {3e+12,1e+12,0.3,0.7499998864639887,-1.2039728044704943},
+      {1e+18,1e+18,1e-300,0.49999998690187347,-690.775529949117},
+      {1e+18,1e+18,1e-10,0.49999999775092635,-23.02585101790276},
+      {1e+18,1e+18,0.3,0.4999999998145964,-1.2039728111431598},
+      {1e+20,1e+10,1e-300,0.9999999998999629,-692.1871265675567},
+      {1e+20,1e+10,1e-10,0.9999999998999937,-22.863911056147053},
+      {1e+20,1e+10,0.3,0.9999999998999994,-1.249730539359252},
+      {1e+20,3e+20,1e-300,0.24999999919790683,-690.7755397815863},
+      {1e+20,3e+20,1e-10,0.24999999986227292,-23.02585368697835},
+      {1e+20,3e+20,0.3,0.2499999999886464,-1.203973251320397},
+      {1e+14,1e+20,1e-300,9.999952953014988e-07,-690.7755278831374},
+      {1e+14,1e+20,1e-10,9.999983638679956e-07,-23.025850925487923},
+      {1e+14,1e+20,0.3,9.99998947561025e-07,-1.203972804996999}}};
+  for (const Row &r:rows) {
+    INFO(r.a << " " << r.b << " " << r.p);
+    CHECK(std::abs(d::qbeta(r.p,r.a,r.b,true,false)/r.x-1)<=4e-16);
+    CHECK(std::abs(d::pbeta(r.x,r.a,r.b,true,true)/r.log_tail-1)<=1e-13);
+    CHECK(std::abs(d::pbeta(r.x,r.a,r.b,true,false)/std::exp(r.log_tail)-1)<=1e-12);
+    const double upper=d::pbeta(r.x,r.a,r.b,false,true);
+    CHECK(std::abs(upper-std::log1p(-std::exp(r.log_tail)))<=1e-14);
+  }
+  // The center of a symmetric law, where the fraction returned 0.007 at 1e20.
+  for (double a:{1e5,1e12,1e20,1e60,1e300}) CHECK(std::abs(d::pbeta(.5,a,a,true,false)-.5)<=1e-15);
+  CHECK(d::qbeta(.3,1e300,1e300,true,false)==.5);
+  CHECK(d::pbeta(.3,1e5,1e300,true,false)==1);
+  // Shapes whose sum overflows refuse, without a long loop.
+  CHECK(std::isnan(d::qbeta(.3,1.7e308,1.7e308,true,false)));
+}

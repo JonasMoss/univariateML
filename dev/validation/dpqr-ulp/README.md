@@ -59,24 +59,24 @@ Cumulative share of values within $k$ ulps of the stored truth, before → after
 |---|---|---|---|---|---|
 | log density, continuous | 40,956 | 54.0 → 55.4% | 86.0 → 87.2% | 98.8 → 98.9% | 99.6 → 99.6% |
 | log density, discrete | 30,167 | 56.5 → 65.1% | 81.0 → 87.9% | 99.9 → 99.9% | 100 → 100% |
-| log probability, $\lvert v\rvert\ge1$, continuous | 38,127 | 62.8 → 71.6% | 89.2 → 93.9% | 99.5 → 99.7% | 100 → 100% |
+| log probability, $\lvert v\rvert\ge1$, continuous | 38,127 | 62.8 → 71.7% | 89.2 → 94.0% | 99.5 → 99.7% | 100 → 100% |
 | log probability, $\lvert v\rvert\ge1$, discrete | 28,764 | 59.5 → 80.2% | 80.1 → 93.7% | 97.7 → 100% | 100 → 100% |
-| log probability, mid, continuous | 11,610 | 48.1 → 56.7% | 72.6 → 82.5% | 99.3 → 99.8% | 100 → 100% |
+| log probability, mid, continuous | 11,610 | 48.1 → 56.7% | 72.6 → 82.6% | 99.3 → 99.8% | 100 → 100% |
 | log probability, mid, discrete | 7,380 | 30.8 → 49.3% | 56.1 → 84.6% | 90.8 → 98.7% | 100 → 100% |
-| log probability, near 0, continuous | 32,175 | 24.8 → 33.1% | 27.4 → 38.6% | 74.1 → 80.9% | 99.5 → 100% |
+| log probability, near 0, continuous | 32,175 | 24.8 → 33.1% | 27.4 → 38.7% | 74.1 → 80.9% | 99.5 → 100% |
 | log probability, near 0, discrete | 24,190 | 36.1 → 55.9% | 39.1 → 65.5% | 75.5 → 90.5% | 95.6 → 100% |
-| quantile, continuous | 51,944 | 61.1 → 89.0% | 72.1 → 97.5% | 94.4 → 99.9% | 100 → 100% |
+| quantile, continuous | 51,944 | 61.1 → 89.0% | 72.1 → 97.6% | 94.4 → 99.9% | 100 → 100% |
 | quantile, discrete | 8,738 | 97.7 → 98.4% | 97.8 → 98.6% | 98.3 → 99.4% | 100 → 100% |
 
 After round 1 alone, 67.1% of continuous quantiles were correctly rounded and
 79.6% were within 1 ulp. Tables whose worst quantile is more than 64 ulps off
-fell from 69 of 104 to 15 over both rounds.
+fell from 69 of 104 to 13 over both rounds.
 
-Of 274,051 values, 49,888 moved closer to the truth over both rounds and 2,864
-moved away, 224 of those by more than 4 ulps. The largest quantile among these
-224 went from 18 to 150 ulps ($3\times10^{-14}$ relative, `bnbinom` at
-$p=10^{-300}$). In round 2 alone 27,176 moved closer and 49 moved away by more
-than 4 ulps. Eight of those 49 are quantiles, the worst at 22 ulps; the others
+Of 274,051 values, 49,901 moved closer to the truth over both rounds and 2,869
+moved away, 223 of those by more than 4 ulps. The largest quantile among these
+223 went from 18 to 150 ulps ($3\times10^{-14}$ relative, `bnbinom` at
+$p=10^{-300}$). In round 2 alone 27,189 moved closer and 48 moved away by more
+than 4 ulps. Eight of those 48 are quantiles, the worst at 22 ulps; the others
 are log probabilities, mostly near 0.
 
 ## What was wrong, and what changed
@@ -116,6 +116,12 @@ Round 2 took the quantiles one group at a time.
 9. **Discrete tails.** The `skellam` log probabilities near 0 with no correct
    digits took the log of a probability already rounded to 1. `zeta` stopped its
    Euler–Maclaurin series early, and `lgser` summed the wrong tail.
+10. **Two large beta shapes.** Boost's incomplete beta loses accuracy as
+    $\sqrt{\text{shape}}$ grows: past the contract near $10^{10}$, and 0.007
+    instead of 0.5 at $x=1/2$ with both shapes $10^{20}$, with no error signal.
+    With both shapes at least $10^5$ the tail is now a direct integral in log odds
+    (`special/beta_large.hpp`). The truth tables have few such shapes, so this gain
+    hardly shows above; see the [references](../beta-large/references.py).
 
 Three groups also became much faster: gamma quantiles went from about 12 ms to
 5 µs per call, `sn` from 1.1 ms to 4 µs, and `zeta` from 4.4 to 0.2 ms.
@@ -166,14 +172,13 @@ skipped.
   keep a small absolute error, up to 354 ulps in one `sged` row.
 - **A few closed forms at extreme log inputs**, such as `rayleigh` at
   $\log p=-800$ (423 ulps), still go through one-word logs.
-- **Slow quantiles, as before.** `qbeta` with both shapes near $10^{20}$ runs for
-  minutes instead of refusing. `qst` with $10^6$ to $10^8$ degrees of freedom at
+- **Slow quantiles, as before.** `qst` with $10^6$ to $10^8$ degrees of freedom at
   extreme $p$ takes up to 0.9 s to refuse, and `qpig` with extreme parameters
   can take several seconds.
 
 ## What this says about correct rounding
 
-Most continuous quantiles are now close to faithful: 97.5% of the tabulated ones
+Most continuous quantiles are now close to faithful: 97.6% of the tabulated ones
 are within 1 ulp, and in the simplest families, such as `exp`, all log
 probabilities are too. Correct rounding itself still needs a rounding test and a fallback, as in the
 [MLE work](../../correct-rounding/README.md): rigorous enclosures for log

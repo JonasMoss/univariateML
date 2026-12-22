@@ -8,6 +8,7 @@ namespace cppunivariate { namespace betapr_detail {
 // with the beta log-tail continuation, keeping both odds coordinates accurate.
 inline double beta_logit_quantile(double lp, double a, double b, bool lower) {
   if (lp == special::kNegInf) return lower ? special::kNegInf : special::kPosInf;
+  if (special::beta_large::applies(a,b)) return missing_detail::beta_logit_q(lp,a,b,lower);
   const auto value = [=](double z) {
     return missing_detail::beta_log(-special::softplus(-z),
         -special::softplus(z), a, b, lower);
