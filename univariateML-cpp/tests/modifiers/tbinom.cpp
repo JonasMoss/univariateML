@@ -492,3 +492,29 @@ TEST_CASE("tbinom: one-sided and whole modifier windows round trip") {
       [=](double x,const std::vector<double>& p,bool l,bool g) {return cppunivariate::distributions::ptbinom(x,p[1],window.first,window.second,p[0],l,g);},
       [=](double x,const std::vector<double>& p,bool l,bool g) {return cppunivariate::distributions::qtbinom(x,p[1],window.first,window.second,p[0],l,g);},false,2);
 }
+
+// References: dev/validation/dpqr-ulp/count_references.py, at two precisions.
+TEST_CASE("tbinom: windows near counts of 1e14 and beyond") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,p,a,b,n,mass,lower,upper;};
+  const std::vector<Row> rows{
+    {50000001000000.0,0.5,49999990000000.0,50000020000000.0,100000000000000.0, -16.340841679697243801,-0.5630255137172451852,-0.8427695695649958374},
+    {99999970000000.0,0.1,99999910000000.0,100000010000000.0,1000000000000000.0, -21.826623520938214326,-6.9950291717692046144,-0.0009168462338552257},
+    {25000090000000.0,0.25,25000080000000.0,100000000000000.0,100000000000000.0, -57.69505009587421245,-1.8243862450346510945e-20,-45.450458233499963584}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);CAPTURE(t.a);
+    CHECK(d::dtbinom(t.x,t.p,t.a,t.b,t.n,true)==doctest::Approx(t.mass).epsilon(1e-12).scale(1));
+    for(bool lower:{true,false}) {
+      const double reference=lower?t.lower:t.upper;
+      CHECK(std::abs(d::ptbinom(t.x,t.p,t.a,t.b,t.n,lower,true)/reference-1)<=2e-12);
+      const double p=d::ptbinom(t.x,t.p,t.a,t.b,t.n,lower,false);
+      CHECK(std::abs(p/std::exp(reference)-1)<=2e-12);
+      if(t.lower<t.upper) CHECK(d::qtbinom(p,t.p,t.a,t.b,t.n,lower,false)<=t.x);
+    }
+    // One cell moves these probabilities by more than the quantile's tie band.
+    if(t.x<1e15 && std::max(t.lower,t.upper)<-1e-3) {
+      const double p=d::ptbinom(t.x,t.p,t.a,t.b,t.n,true,false);
+      CHECK(std::abs(d::qtbinom(p,t.p,t.a,t.b,t.n,true,false)-t.x)<=1);
+    }
+  }
+}
