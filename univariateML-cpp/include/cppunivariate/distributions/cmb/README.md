@@ -533,9 +533,17 @@ finite-size maximum.
 
 ## d/p/q/r
 
-Finite log normalization is reused for tables; the binomial is the nu = 1 member. The size cap is 1e7.
+The binomial is the nu = 1 member. The size cap is 1e7. Up to size 1000, d/p/q fill a table of all log weights. Above that they sum outward from the peaks, at a cost that hardly depends on the size.
 
-For positive dispersion the log weight is $\nu$ times a binomial log mass with logit $\eta/\nu$, evaluated as a binomial deviance ([table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md)). The terms of size $n\nu$ then cancel exactly instead of in rounding. Otherwise both parts of the weight fall from the better end and are added directly.
+**Sums without a table.** From a cell $x$ with $y=N-x$, the log weight at $x+t$ relative to $x$ is
+
+$$
+t\{\eta+\nu\log(y/x)\}+\nu\left\{\log\frac{x!\,x^t}{(x+t)!}+\log\frac{y!\,y^{-t}}{(y-t)!}\right\} .
+$$
+
+The first factor is formed in two words and the braces by Stirling remainders and deviances, so nothing of size $N$ cancels. For $\nu>0$ the weights are log-concave. Sums run away from the mode, and the ratio $h$ at the last cell bounds the rest by $h/(1-h)$. For $\nu<0$ they are log-convex with a peak at each end. Sums run from each end down to the valley; the weights fall all the way, so the number of remaining cells times the last weight bounds the rest. A sum stops when its bound is below $10^{-17}$ of the total. Where the weights stay flat over thousands of cells, as for $\nu$ near zero, no early stop is possible, but they are smooth, and the quadrature with Euler–Maclaurin ends of the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md) replaces the cells. The stopping bounds are proved; the quadrature error is controlled by comparing nested rules. Quantiles take Newton steps inside a bracket.
+
+**Tables.** For positive dispersion the log weight is $\nu$ times a binomial log mass with logit $\eta/\nu$, evaluated as a binomial deviance ([table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md)). The terms of size $n\nu$ then cancel exactly instead of in rounding. Otherwise both parts of the weight fall from the better end and are added directly.
 
 ### Exact dpqr submodels (TASK-134)
 
@@ -543,9 +551,8 @@ At size zero or probability zero/one, d/p/q evaluate the atom directly without
 constructing the enumeration table. Quantile endpoint queries retain the
 nominal design interval `[0, size]`. At `nu = 1`, d/p/q delegate to the binomial
 implementation: the binomial theorem supplies its normalizer. Apart from
-these and the geometric submodel below, members retain finite enumeration; no new complexity guarantee is made at the size cap
-for nondegenerate, non-binomial members. Seeded sampling retains its existing
-inverse-transform path and atomic shortcuts.
+these and the geometric submodel below, members use the table or the sums
+above. Seeded sampling inverts the same distribution function.
 
 At `nu = 0`, weights are proportional to `exp(k*eta)` with
 `eta = log(prob)-log1p(-prob)`. The normalizer is the finite geometric
@@ -639,7 +646,7 @@ statistic terms loses digits.
 
 For the symmetric overdispersed law, each interior binomial coefficient is at least N. Thus its total interior probability is bounded by (N-1) N^nu / 2. This bound can distinguish a log-probability input from the exact half even when all computed interior masses underflow; exact half inputs use symmetry.
 
-The inverse sampler retains the original enumerated transform, including its rounding, so the public quantile correction does not change seeded draws.
+The inverse sampler omits the tie band of the public quantile. Up to size 1000 it inverts the enumerated table, so seeded draws there are unchanged.
 
 The log weights are concave for positive dispersion and convex for
 nonpositive dispersion. A modal interval, or two endpoint intervals in the

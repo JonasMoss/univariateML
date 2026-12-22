@@ -93,6 +93,18 @@ inline double cell_deviance(double c,double row,double share,double d) {
   return c*(std::isnormal(e) && std::isnormal(c/e) ? std::log(c/e)
       : std::log(c)-std::log(row)-std::log(share))-d;
 }
+// log z!/(z+t)! + t*log(z), and just -log t! for z=0. It is a sum of terms of
+// one sign for large z, relatively accurate also when it is tiny.
+inline double factorial_bend(double z,double t) {
+  if(t==0) return 0;
+  const double to=std::max(0.,z+t);
+  const auto remainder=[](double c) {
+    return c<16 && c==std::floor(c) ? small_stirling_remainder(static_cast<int>(c)) : density_stirling_remainder(c);
+  };
+  if(z==0) return t-(t+0.5)*std::log(t)-kHalfLogTwoPi-remainder(t);
+  if(to==0) return t+0.5*std::log(z)+kHalfLogTwoPi+remainder(z);
+  return -cell_deviance(to,z,1,t)-0.5*std::log1p(t/z)+(remainder(z)-remainder(to));
+}
 // G for cells (a,b;c,d) with margins and the two-word determinant ad-bc.
 inline double table_deviance(double a,double b,double c,double d,double r1,double r2,
                              double c1,double c2,double total,Number determinant) {

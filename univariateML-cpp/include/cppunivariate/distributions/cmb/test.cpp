@@ -892,3 +892,49 @@ TEST_CASE("cmb: a huge nu does not multiply the rounding of the weights") {
   CHECK(d::dcmb(2312820,4625641.0,0.0262131042176057,34281885.5925483,true)==doctest::Approx(-0.0265627921142900911).epsilon(1e-13));
   CHECK(d::dcmb(818,1635.0,0.2233766744667516,65704209.51703287,true)==doctest::Approx(-1.49889580931686813).epsilon(1e-13));
 }
+
+// References: dev/validation/dpqr-ulp/count_references.py, at two precisions.
+TEST_CASE("cmb: sums from the peaks at large sizes") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,n,p,nu,mass,lower,upper;};
+  const std::vector<Row> rows{
+    {4999000.0,10000000.0,0.5,3.0, -8.3355330194565018262,-1.9893756858128569969,-0.1470866143407387739},
+    {9980000.0,10000000.0,0.999,1.1, -52.98259018556902872,-50.3376418565631042,-1.3760680445999564128e-22},
+    {2312340.0,4625641.0,0.3,2000.0, -4.1755080724504160079,-0.4156370889878369554,-1.0785735691430352567},
+    {1.0,1000000.0,0.5000001,-0.5, -7.8217710467624507682,-0.9130166670476294931,-0.5130143041343770755},
+    {999999.0,1000000.0,0.49999995,-0.5, -7.7068948638713791041,-0.5973201343077732712,-0.7991397848892419468},
+    {12000.0,20000.0,0.5,0.001, -9.0211675026938596697,-0.2003275596035553521,-1.7062936623307526668},
+    {300.0,5000.0,0.49,1e-07, -15.240179887491588732,-5.8944635983366903236e-6,-12.041499967993941744},
+    {4000.0,5000.0,0.5,-0.0001, -8.522135113130537272,-0.2485807171030600967,-1.5137046697165709628},
+    {12.0,10000000.0,1e-09,1.3, -24.365882679462668713,-1.2243410172110303247e-12,-27.428618361810718409}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);CAPTURE(t.n);CAPTURE(t.nu);
+    CHECK(std::abs(d::dcmb(t.x,t.n,t.p,t.nu,true)/t.mass-1)<=2e-13);
+    for(bool lower:{true,false}) {
+      const double reference=lower?t.lower:t.upper;
+      CHECK(std::abs(d::pcmb(t.x,t.n,t.p,t.nu,lower,true)/reference-1)<=2e-12);
+      const double p=d::pcmb(t.x,t.n,t.p,t.nu,lower,false);
+      CHECK(std::abs(p/std::exp(reference)-1)<=2e-12);
+      const double q=d::qcmb(p,t.n,t.p,t.nu,lower,false);
+      CHECK(q<=t.x);
+      if(q>0) CHECK(cppunivariate::special::discrete_reached(d::pcmb(q-1,t.n,t.p,t.nu,lower,false),p,lower,false)==0);
+    }
+  }
+}
+TEST_CASE("cmb: the sums agree with the table where they take over") {
+  using namespace cppunivariate::cmb_detail;
+  for(double n:{1.,2.,3.,40.,999.}) for(double p:{1e-9,.02,.5,.7,1-1e-9})
+    for(double nu:{-1e8,-300.,-1.,-1e-3,-1e-9,1e-9,1e-3,.4,1.7,40.,3e4,1e8}) {
+      CAPTURE(n);CAPTURE(p);CAPTURE(nu);
+      const Peaks sums(n,p,nu);
+      const Table all=table(static_cast<int>(n),p,nu);
+      for(double x:{0.,1.,std::floor(.3*n),std::floor(n/2),n-1}) {
+        const double mass=all.density(x,true),got=sums.log_mass(x);
+        if(mass>-1e8) CHECK(got==doctest::Approx(mass).epsilon(1e-10).scale(1));
+        for(bool lower:{true,false}) {
+          const double f=all.cdf(x,lower,true);
+          if(f>-1e8) CHECK(cppunivariate::special::tail_probability(sums.tails(x),lower,true)==doctest::Approx(f).epsilon(1e-10).scale(1));
+        }
+      }
+    }
+}

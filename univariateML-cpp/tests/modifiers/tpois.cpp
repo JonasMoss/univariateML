@@ -106,3 +106,33 @@ TEST_CASE("tpois: one-sided and whole modifier windows round trip") {
       [=](double x,const std::vector<double>& p,bool l,bool g) {return cppunivariate::distributions::ptpois(x,p[0],window.first,window.second,l,g);},
       [=](double x,const std::vector<double>& p,bool l,bool g) {return cppunivariate::distributions::qtpois(x,p[0],window.first,window.second,l,g);},false,2);
 }
+
+// References: dev/validation/dpqr-ulp/count_references.py, at two precisions.
+TEST_CASE("tpois: windows near counts of 1e14 and beyond") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,p,a,b,mass,lower,upper;};
+  const std::vector<Row> rows{
+    {100000003000000.0,100000000000000.0,99999980000000.0,100000030000000.0, -17.057639010779664759,-0.4945276044430106201,-0.9412468973371292526},
+    {100000210000000.0,100000000000000.0,100000200000000.0,100000400000000.0, -33.619857841464612512,-1.1909202696525308239e-9,-20.548539493446058307},
+    {299999990000000.0,300000000000000.1,-1.0,300000005000000.0, -17.264570534359250163,-0.7779387041353909667,-0.6149866669676739349},
+    {100000000004096.0,100000000000000.0,99999999950000.0,INFINITY, -16.347868504131457187,-5.44935674833605631,-0.0043083367536763903},
+    {1.000000003e+17,1e+17,1e+17,INFINITY, -20.247764642462027396,-0.4197390643767753689,-1.0706614458017503129},
+    {1.0000000000000006e+17,1e+17,1e+17,1.0000000000000051e+17, -6.2383246250390891148,-2.0794415416794036083,-0.1335313926245843831},
+    {10000500000.0,10000000000.0,9999100000.0,10000700000.0, -24.931680669431818168,-2.8670237107104174153e-7,-15.064821337226067649}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);CAPTURE(t.a);
+    CHECK(d::dtpois(t.x,t.p,t.a,t.b,true)==doctest::Approx(t.mass).epsilon(1e-12).scale(1));
+    for(bool lower:{true,false}) {
+      const double reference=lower?t.lower:t.upper;
+      CHECK(std::abs(d::ptpois(t.x,t.p,t.a,t.b,lower,true)/reference-1)<=2e-12);
+      const double p=d::ptpois(t.x,t.p,t.a,t.b,lower,false);
+      CHECK(std::abs(p/std::exp(reference)-1)<=2e-12);
+      if(t.lower<t.upper) CHECK(d::qtpois(p,t.p,t.a,t.b,lower,false)<=t.x);
+    }
+    // One cell moves these probabilities by more than the quantile's tie band.
+    if(t.x<1e15 && std::max(t.lower,t.upper)<-1e-3) {
+      const double p=d::ptpois(t.x,t.p,t.a,t.b,true,false);
+      CHECK(std::abs(d::qtpois(p,t.p,t.a,t.b,true,false)-t.x)<=1);
+    }
+  }
+}
