@@ -312,3 +312,12 @@ TEST_CASE("skellam: tails at any rates match independent mixtures") {
     CHECK(cppunivariate::distributions::pskellam(q-1,rate,5.2e-9,true,false)<.5);
   }
 }
+
+// Contour integrals at 60 and 90 digits.
+TEST_CASE("skellam: log masses at large rates keep their digits in double arithmetic") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::dskellam(-296595016632297.0,7146.157415138683,296594997130675.3,true)==doctest::Approx(-18.222235120555345).epsilon(2e-14));
+  CHECK(d::dskellam(159926640191324.0,159929993259324.06,3313671982.733604,true)==doctest::Approx(-22.1239946683959148).epsilon(2e-14));
+  CHECK(d::dskellam(3000001.0,1000000.0,2000000.5,true)==doctest::Approx(-2687494.4385988641).epsilon(2e-14));
+  CHECK(d::dskellam(0.0,10000000000000.0,10000000000000.0,true)==doctest::Approx(-16.2323152279459361).epsilon(2e-14));
+}

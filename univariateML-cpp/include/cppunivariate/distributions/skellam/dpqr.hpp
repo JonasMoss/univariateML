@@ -26,8 +26,27 @@ inline double poisson_log(double k,double rate) {
   const CPPUNIV_EXTENDED_REAL correction=inv/12-inv*inv*inv/360+std::pow(inv,5)/1260-std::pow(inv,7)/1680;
   return static_cast<double>(dev-CPPUNIV_EXTENDED_LITERAL(0.5,0.5L)*std::log(CPPUNIV_EXTENDED_LITERAL(6.283185307179586476925286766559,6.283185307179586476925286766559L)*n)-correction);
 }
-// Positive Bessel series centered at its largest term; uniform Debye
-// expansion for large hypot(order,argument), regular also at order zero.
+// Uniform Debye expansion for k>=0 and large r=2*half=hypot(k,2*sqrt(a*b)),
+// regular also at k=0. The exponent is taken at the saddle of
+// poisson_difference_tail, where nothing large cancels at any rates.
+inline double saddle_logmass(double k,double a,double b,double half) {
+  namespace two=special::compensated_log;
+  const two::Number offset=two::add({k,0},two::negative(two::sum(a,-b)));
+  const double excess=offset.high+offset.low;
+  const double A=.5*k+half,B=(a/A)*b;  // tilted rates, A-B=k
+  const double c=.5*k<=a ? std::log1p(excess/((a-.5*k)+half)) : special::log_positive_ratio(A,a);
+  // rate*(exp(v)-1-v), with tilted=rate*exp(v)
+  const auto part=[](double rate,double tilted,double v) {
+    return std::abs(v)<1 ? ((rate*v)*special::gamma_centered::expm1_remainder_ratio(v))*v : (tilted-rate)-rate*v;
+  };
+  const double exponent=(part(a,A,c)+part(b,B,-c))-c*excess;
+  const double t=.5*k/half,t2=t*t,inverse=.5/half;
+  const double u1=inverse*(3-5*t2)/24;
+  const double u2=inverse*inverse*(81-462*t2+385*t2*t2)/1152;
+  const double u3=inverse*inverse*inverse*(30375-369603*t2+765765*t2*t2-425425*t2*t2*t2)/414720;
+  return exponent-.5*(std::log(12.566370614359172954)+std::log(half))+std::log1p(u1+u2+u3);
+}
+// Positive Bessel series centered at its largest term, or the expansion above.
 inline double logmass(double k,double a,double b) {
   if (k<0) {k=-k;std::swap(a,b);}
   if (b==0) return poisson_log(k,a);
@@ -44,29 +63,10 @@ inline double logmass(double k,double a,double b) {
     }
     return special::kNaN;
   }
+  const double half=std::hypot(.5*k,std::sqrt(a)*std::sqrt(b));
+  if(half>5000) return saddle_logmass(k,a,b,half);
   const CPPUNIV_EXTENDED_REAL n=k,aa=a,bb=b,z=2*std::sqrt(aa)*std::sqrt(bb);
   const CPPUNIV_EXTENDED_REAL r=std::hypot(n,z);
-  if (r>10000) {
-    const CPPUNIV_EXTENDED_REAL t2=(n/r)*(n/r);
-    const CPPUNIV_EXTENDED_REAL u1=(3-5*t2)/(24*r);
-    const CPPUNIV_EXTENDED_REAL u2=(81-462*t2+385*t2*t2)/(1152*r*r);
-    const CPPUNIV_EXTENDED_REAL u3=(30375-369603*t2+765765*t2*t2-425425*t2*t2*t2)/(414720*r*r*r);
-    CPPUNIV_EXTENDED_REAL exponent=((n-(aa-bb))/r)*(n+(aa-bb))/(1+(aa+bb)/r)
-        +n*(std::asinh((aa-bb)/z)-(std::isfinite(n/z) ? std::asinh(n/z) : std::log(n)-std::log(z)+std::log(static_cast<CPPUNIV_EXTENDED_REAL>(2))));
-    const CPPUNIV_EXTENDED_REAL d=n-(aa-bb), scale=aa+bb;
-    if(std::abs(d)<scale*.01) {
-      // Taylor's integral form: exponent=-d^2 int_0^1 (1-t)/r(m+td) dt.
-      // Composite Simpson, 256 panels. On |d|/scale<.01, the
-      // fourth derivative bound gives relative error < 2e-15.
-      CPPUNIV_EXTENDED_REAL integral=0;
-      for(int j=0;j<=256;++j) {
-        const CPPUNIV_EXTENDED_REAL t=static_cast<CPPUNIV_EXTENDED_REAL>(j)/256;
-        integral+=(j==0||j==256?1:(j%2?4:2))*(1-t)/std::hypot(aa-bb+t*d,z);
-      }
-      exponent=-d*d*integral/(3*256);
-    }
-    return static_cast<double>(exponent-CPPUNIV_EXTENDED_LITERAL(0.5,0.5L)*(std::log(CPPUNIV_EXTENDED_LITERAL(6.283185307179586476925286766559,6.283185307179586476925286766559L))+std::log(r))+std::log1p(u1+u2+u3));
-  }
   const CPPUNIV_EXTENDED_REAL product=aa*bb;
   const CPPUNIV_EXTENDED_REAL j=std::floor((z*z)/(2*(r+n)));
   const CPPUNIV_EXTENDED_REAL lp=-aa-bb+(j+n)*std::log(aa)+j*std::log(bb)
