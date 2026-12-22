@@ -1,6 +1,6 @@
 # U1 portable fit certificates
 
-U1 covers 14 exact fits, five joint profile fits and ten profile fits
+U1 covers 14 fixed-width fits, eight rational searches, five joint profile fits and ten profile fits
 with a held parameter. Each certificate is plain ASCII data.
 A verifier needs the **original request supplied independently**. After
 acceptance, use the outcome, words and domain flag from the verified record.
@@ -18,7 +18,9 @@ signs and extra fields.
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
 the fixed words after the sample in the order shown. For single-free
 Fréchet fits, the threshold always follows the held shape or scale,
-including when the threshold is zero.
+including when the threshold is zero. For Student fits with two holds,
+the degrees of freedom follow the center or threshold. The Python codec
+stores that second hold in the existing `Request.threshold` slot.
 Each word is an unsigned integer in [0, 2⁶⁴ − 1]. Unless marked int64 it
 represents IEEE binary64 bits with the sign in bit 63. Preserve order,
 signed zeros and all nonfinite encodings. Never convert a word through a
@@ -41,6 +43,14 @@ at least 2⁶³ to recover the signed integer.
 | `binomial` | int64 | size (int64) | probability |
 | `negbinomial` | int64 | size (binary64) | probability |
 | `discrete_laplace` | int64 | location (int64) | scale |
+| `cauchy_scale` | binary64 | location | scale |
+| `hcauchy_scale` | binary64 | threshold | scale |
+| `hcauchy` | binary64 | — | threshold, scale |
+| `lst_scale` | binary64 | location, df | scale |
+| `std_sd` | binary64 | mean, df | sd |
+| `ht_scale` | binary64 | threshold, df | scale |
+| `ht` | binary64 | df | threshold, scale |
+| `fatigue` | binary64 | threshold | shape, scale |
 | `weibull` | binary64 | — | shape, scale |
 | `frechet` | binary64 | threshold | shape, scale |
 | `gumbel` | binary64 | — | location, scale |
@@ -84,7 +94,7 @@ Brackets and field names in the grammar are notation only.
 
 ### Exact outcomes
 
-The first 14 rows use `ok first flag` or `ok first second flag`.
+The first 22 rows use `ok first flag` or `ok first second flag`.
 A flag of `1` means the rounded parameters lie in the domain. A flag of
 `0` records a domain failure, for example a positive sd rounding to zero.
 Lean recomputes each outcome from the request. The codec also allows
@@ -93,9 +103,16 @@ these single-token alternatives, subject to that same recomputation.
 | Token | Families |
 |---|---|
 | `invalid` | All exact fits |
-| `unbounded`, `overflow` | `normal`, `halfnormal`, `normal_sd`, `halfnormal_spread`, `laplace`, `exponential` |
+| `unbounded`, `overflow` | `normal`, `halfnormal`, `normal_sd`, `halfnormal_spread`, `laplace`, `exponential`, all eight rational searches |
 | `multiple` | `rayleigh`, `binomial`, `negbinomial` |
-| `unattained` | `discrete_laplace` |
+| `unattained` | `discrete_laplace`, the seven Student and Cauchy scale searches |
+
+The [rational searches](../native/rational64.md) use the exact binary64
+holds. Cauchy fixes df at 1. A free half-law threshold returns the sample
+minimum with either zero encoded as positive zero. The original request
+still preserves all zero signs. An overflow in either output applies to the
+whole pair. The native work limit can produce `defer` even for a legal
+request.
 
 ### Profile witnesses
 

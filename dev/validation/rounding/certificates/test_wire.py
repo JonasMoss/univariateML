@@ -154,6 +154,35 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(wire.Certificate(r, status))
 
+    def test_rational(self):
+        for family, count, pair in (("cauchy_scale", 1, False), ("hcauchy_scale", 1, False),
+                                    ("hcauchy", 0, True), ("lst_scale", 2, False),
+                                    ("std_sd", 2, False), ("ht_scale", 2, False),
+                                    ("ht", 1, True), ("fatigue", 1, True)):
+            req = wire.Request(family, (7,), *[8, 9][:count])
+            prefix = f"U1 {family} 1 7".encode() + b" 8 9"[:2*count]
+            self.assertEqual(wire.encode_request(req), prefix + b"\n")
+            cert = wire.Certificate(req, "ok", 5, 6 if pair else None, 0)
+            raw = prefix + (b" ok 5 6 0\n" if pair else b" ok 5 0\n")
+            self.assertEqual(wire.encode_certificate(cert), raw)
+            self.assertEqual(wire.decode_certificate(raw, req), cert)
+            for status in ("invalid", "unbounded", "overflow", "defer", "unattained"):
+                c = wire.Certificate(req, status)
+                if family == "fatigue" and status == "unattained":
+                    with self.assertRaises(ValueError):
+                        wire.encode_certificate(c)
+                else:
+                    self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), req), c)
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(replace(cert, second=None if pair else 6))
+            with self.assertRaises(ValueError):
+                wire.decode_request(prefix + b" 1\n")
+            with self.assertRaises(ValueError):
+                wire.decode_request(prefix[:-2] + b"\n")
+            if count == 2:
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw, replace(req, threshold=8))
+
     def test_inverse(self):
         box = wire.Box(0, 1)
         p = wire.Probe(1, (box,), box, box)

@@ -15,20 +15,30 @@ HELD_FRECHET = {"frechet_scale", "frechet_shape"}
 HELD_LOGGED = HELD_FRECHET | {"weibull_scale", "weibull_shape",
                               "loglogistic_scale", "loglogistic_shape"}
 HELD = HELD_LOGGED | {"gumbel_location", "gumbel_scale", "logistic_location", "logistic_scale"}
-FIXED = HELD | {"frechet", "normal_mean", "normal_sd", "halfnormal_center",
-                "halfnormal_spread", "laplace", "binomial", "negbinomial", "discrete_laplace"}
+# EXACT is the original fixed-width campaign population. Keep it stable for
+# the archived strata and distinguish the new rational score searches.
+CENTER_DF = {"lst_scale", "std_sd", "ht_scale"}
+PAIR_RATIONAL = {"hcauchy", "ht", "fatigue"}
+RATIONAL = CENTER_DF | PAIR_RATIONAL | {"cauchy_scale", "hcauchy_scale"}
+TWO_FIXED = HELD_FRECHET | CENTER_DF
+FIXED = HELD | (RATIONAL - {"hcauchy"}) | {
+    "frechet", "normal_mean", "normal_sd", "halfnormal_center", "halfnormal_spread",
+    "laplace", "binomial", "negbinomial", "discrete_laplace",
+}
 PAIR_EXACT = {"normal", "halfnormal"}
 EXACT = PAIR_EXACT | {"normal_mean", "normal_sd", "halfnormal_center",
                       "halfnormal_spread", "laplace", "exponential", "rayleigh",
                       "poisson", "geometric", "binomial", "negbinomial", "discrete_laplace"}
 PROFILE = {"gumbel", "frechet", "weibull", "logistic", "loglogistic"}
-UNBOUNDED_FITS = PAIR_EXACT | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
+COMPACT = EXACT | RATIONAL
+PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
+UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
-    "invalid": EXACT,
+    "invalid": COMPACT,
     "unbounded": UNBOUNDED_FITS,
     "overflow": UNBOUNDED_FITS,
     "multiple": {"rayleigh", "binomial", "negbinomial"},
-    "unattained": {"discrete_laplace"},
+    "unattained": {"discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
 
 
@@ -37,7 +47,7 @@ class Request:
     family: str
     words: tuple[int, ...]
     fixed: int | None = None
-    threshold: int | None = None
+    threshold: int | None = None  # Second hold, Fréchet threshold or Student df.
 
 
 @dataclass(frozen=True)
@@ -110,12 +120,12 @@ class _Reader:
         if self.token() != b"U1":
             raise ValueError("unknown version")
         family = self.token().decode("ascii")
-        if family not in EXACT and family not in PROFILE and family not in HELD:
+        if family not in COMPACT and family not in PROFILE and family not in HELD:
             raise ValueError("unknown family")
         n = self.integer(1, MAX_N)
         words = tuple(self.integer() for _ in range(n))
         fixed = self.integer() if family in FIXED else None
-        threshold = self.integer() if family in HELD_FRECHET else None
+        threshold = self.integer() if family in TWO_FIXED else None
         return Request(family, words, fixed, threshold)
 
     def box(self, limit=GRID_MAX):
@@ -154,9 +164,9 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = Certificate(request, status)
     elif status != "ok":
         raise ValueError("unknown outcome")
-    elif family in EXACT:
+    elif family in COMPACT:
         first = reader.integer()
-        second = reader.integer() if family in PAIR_EXACT else None
+        second = reader.integer() if family in PAIR_COMPACT else None
         result = Certificate(request, status, first, second, reader.integer(0, 1))
     else:
         result = _profile(reader, request)

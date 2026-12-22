@@ -328,6 +328,28 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
   std::vector<Word> words(n);
   for (auto& word : words)
     if (!number(rest, word)) return "error";
+  // Rational searches have the same compact outcome payload as exact fits.
+  const bool two_holds = name == "lst_scale" || name == "std_sd" || name == "ht_scale";
+  if (two_holds || name == "ht" || name == "hcauchy" || name == "fatigue" ||
+      name == "cauchy_scale" || name == "hcauchy_scale") {
+    Word shape = 0;
+    if ((name != "hcauchy" && !number(rest, fixed)) ||
+        (two_holds && !number(rest, shape)) || !rest.empty()) return "error";
+    std::vector<double> xs;
+    for (const auto word : words) xs.push_back(word_double(word));
+    const cppunivariate::span x{xs.data(), xs.size()};
+    const auto hold = word_double(fixed);
+    reason = "unresolved";
+    if (name == "fatigue")
+      return line + " " + exact_payload(certified64::fatigue(x, hold));
+    if (name == "ht" || name == "hcauchy")
+      return line + " " + exact_payload(certified64::half_student(x, name == "ht" ? hold : 1.));
+    const auto law = name == "std_sd" ? certified64::StudentLaw::Standardized :
+                     name == "ht_scale" || name == "hcauchy_scale" ?
+                       certified64::StudentLaw::Half : certified64::StudentLaw::Ordinary;
+    const double nu = two_holds ? word_double(shape) : 1.;
+    return line + " " + exact_payload(certified64::student_scale(x, hold, nu, law));
+  }
   using certified64::Free;
   static constexpr HeldModel held[] = {
     {"weibull_scale", Family::Weibull, Free::Center},
