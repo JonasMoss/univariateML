@@ -4,8 +4,11 @@
 [three-level formula](README.md#cauchy-with-exactly-three-distinct-levels) ·
 [Lean existence and uniqueness](../../../lean/UnivariateML/Family/Cauchy.lean)
 
-The disk test and the implication from stationarity to global optimality
-below are hand proofs. The standard-library checker is a validation pilot.
+[CauchyChord](../../../lean/UnivariateML/Family/CauchyChord.lean)
+proves that the two score equations suffice for global optimality on
+any sample. For strict half-mass, `joint_of_moment_zero` proves uniqueness
+from the two rational first-moment equalities with positive squared scale.
+The standard-library checker is a validation pilot.
 It leaves the C++ fitter unchanged. It applies to joint fits only.
 
 ## Why a stationary point suffices
@@ -58,8 +61,39 @@ With rational $m,q,r$ both squared moduli are rational. For $X=|U|^2$,
 $Y=r^2|V|^2$ and nonnegative right side $H$, the test reduces to
 $G=H^2-X-Y\ge0$ and $G^2\ge4XY$. The checker compares both bounds for
 each coefficient against its nearest-even cell, squaring only nonnegative
-distances or cuts. At radius zero this verifies the three-level formula
+distances or cuts. Lean's `disk_gap_iff` proves the two squaring steps.
+The cell comparison and Python implementation remain outside Lean.
+At radius zero this verifies the three-level formula
 by substitution into both scores, even when the scale is irrational.
+
+## A radial proof without a fixed point theorem
+
+The [Lean radial bound](../../../lean/UnivariateML/Family/CauchyChord.lean)
+handles the following scalar step. The reduction to its hypotheses,
+including the disk geometry, is a hand argument.
+
+Under strict half-mass, take the attained maximum and write its disk
+coordinate as $w=d e^{iθ}$, with $0≤d<1$. For each sample point set
+$h_i=\Re(e^{-iθ}u_i)$. Then $\sum h_i≤|U|$ and
+$2\sum(1-h_i^2)≥n-|V|$ by taking real parts of the rotated moments.
+The zero scores at the maximum give $F(w)=0$. Taking the real part
+after rotation by $-θ$ yields
+
+$$
+\sum h_i = \sum \frac{2d(1-h_i^2)}{1+d^2-2d h_i}.
+$$
+
+If $d>r>0$, bound the denominators above by $(1+d)^2$ and use the
+increase of $d/(1+d)^2$ on $[0,1)$. This implies
+
+$$
+|U| ≥ \frac{r(n-|V|)}{(1+r)^2}
+≥ (r-2r^2)(n-|V|)
+> r(n-|V|)-\frac{2nr^2}{1-r},
+$$
+
+contradicting the certificate. Thus $d≤r$. Radius zero needs no radial
+argument, since the two rational scores then vanish exactly.
 
 ## Reproduce
 
