@@ -6,15 +6,16 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Overflow of the power for a minimum-subnormal held shape
+# Overflow of the power for tiny held shapes or narrow samples
 
 Subtracting a multiple of the location score bounds the reciprocal power
-by the log range times the smaller shape. The whole finite binary64
-excess range is narrow enough to force overflow for this shape.
+by the log range times the smaller shape. A minimum-subnormal shape
+suffices across the entire finite binary64 excess range. For narrow
+samples we use log(x/y) ≤ (x-y)/y to certify larger shapes as well.
 
 ## Deviations
 This sufficient test requires nonconstant observations, positive excesses
-in the stated range and a minimum shape of exactly 2⁻¹⁰⁷⁴. The test gives
+in the stated range and a sufficiently small positive shape. The test gives
 no scale word and makes no claim when it fails.
 -/
 
@@ -30,7 +31,10 @@ variable {n : ℕ}
 def Overflow (f : Model) (xs : Fin n → ℕ) :=
   (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
   (∀ i, rational (xs i) - f.threshold ∈ Set.Icc ((2 ^ 1074 : ℚ)⁻¹) (2 ^ 1025)) ∧
-  min f.upper f.lower = (2 ^ 1074 : ℚ)⁻¹
+  0 < min f.upper f.lower ∧
+  (min f.upper f.lower = (2 ^ 1074 : ℚ)⁻¹ ∨
+    ∀ i j, (rational (xs i) - rational (xs j)) * min f.upper f.lower * 2 ^ 1024 ≤
+      rational (xs j) - f.threshold)
 
 instance (f : Model) (xs : Fin n → ℕ) : Decidable (Overflow f xs) := by
   unfold Overflow finite
@@ -38,12 +42,12 @@ instance (f : Model) (xs : Fin n → ℕ) : Decidable (Overflow f xs) := by
 
 /-- The location score permits an arbitrary reference point in the spread score.
 Choose the end of the log interval corresponding to the smaller shape. -/
-private theorem reciprocal_bound {A B c k : ℝ} {y : Fin n → ℝ}
+private theorem reciprocal_bound {A B c k w : ℝ} {y : Fin n → ℝ}
     (hn : Nonempty (Fin n)) (ha : 0 < A) (hb : 0 < B)
-    (hy : ∀ i, y i ∈ Set.Icc (-2048 : ℝ) 2048)
+    (hy : ∀ i j, (y i - y j) * min A B ≤ w)
     (hc : LocationScale.Score.loc (psi A B) y c k = 0)
     (hs : LocationScale.Score.spread (psi A B) y c k = 0) :
-    k⁻¹ ≤ 4096 * min A B := by
+    k⁻¹ ≤ w := by
   let r (i : Fin n) := psi A B (k * (y i - c))
   have shift (d : ℝ) : ∑ i, ((y i - d) * r i - k⁻¹) = 0 := by
     calc
@@ -58,27 +62,39 @@ private theorem reciprocal_bound {A B c k : ℝ} {y : Fin n → ℝ}
   have hr (i : Fin n) : -B < r i ∧ r i < A := by
     have h := psi_log_odds ha hb (show psi A B (k * (y i - c)) = r i from rfl)
     exact ⟨h.1, h.2.1⟩
-  obtain ⟨d, bound⟩ : ∃ d : ℝ, ∀ i, (y i - d) * r i ≤ 4096 * min A B := by
+  obtain ⟨d, bound⟩ : ∃ d : ℝ, ∀ i, (y i - d) * r i ≤ w := by
     rcases le_total A B with hab | hba
-    · refine ⟨-2048, fun i ↦ ?_⟩
-      rw [min_eq_left hab]
-      exact (mul_le_mul_of_nonneg_left (hr i).2.le (sub_nonneg.mpr (hy i).1)).trans
-        (mul_le_mul_of_nonneg_right (by linarith [(hy i).2]) ha.le)
-    · refine ⟨2048, fun i ↦ ?_⟩
-      rw [min_eq_right hba, ← neg_mul_neg, neg_sub]
+    · obtain ⟨j, _, hj⟩ := Finset.exists_min_image Finset.univ y Finset.univ_nonempty
+      refine ⟨y j, fun i ↦ ?_⟩
+      simp only [min_eq_left hab] at hy
+      exact (mul_le_mul_of_nonneg_left (hr i).2.le (sub_nonneg.mpr (hj i (Finset.mem_univ _)))).trans
+        (hy i j)
+    · obtain ⟨j, _, hj⟩ := Finset.exists_max_image Finset.univ y Finset.univ_nonempty
+      refine ⟨y j, fun i ↦ ?_⟩
+      simp only [min_eq_right hba] at hy
+      rw [← neg_mul_neg, neg_sub]
       exact (mul_le_mul_of_nonneg_left (neg_le.mp (hr i).1.le)
-        (sub_nonneg.mpr (hy i).2)).trans
-        (mul_le_mul_of_nonneg_right (by linarith [(hy i).1]) hb.le)
+        (sub_nonneg.mpr (hj i (Finset.mem_univ _)))).trans
+        (hy j i)
   by_contra! h
   have bad : ∑ i, ((y i - d) * r i - k⁻¹) < 0 :=
     Finset.sum_neg (fun i _ ↦ sub_neg.mpr ((bound i).trans_lt h)) Finset.univ_nonempty
   exact (shift d).not_lt bad
 
+private theorem narrow {x y m : ℝ} (hx : 0 < x) (hy : 0 < y) (hm : 0 < m)
+    (h : (x - y) * m * 2 ^ 1024 ≤ y) :
+    (log x - log y) * m ≤ (2 ^ 1024 : ℝ)⁻¹ := by
+  rw [← log_div hx.ne' hy.ne']
+  apply (mul_le_mul_of_nonneg_right (log_le_sub_one_of_pos (div_pos hx hy)) hm.le).trans
+  rw [div_sub_one hy.ne', div_mul_eq_mul_div, div_le_iff₀ hy, inv_mul_eq_div]
+  exact (le_div_iff₀ (by positivity)).mpr h
+
 set_option exponentiation.threshold 5000 in
 private theorem cut_small :
-    (cut (stop - 1) : ℝ) * unit * (4096 * (2 ^ 1074 : ℝ)⁻¹) < 1 := by
+    (cut (stop - 1) : ℝ) * unit * (2 ^ 1024 : ℝ)⁻¹ < 1 := by
   norm_num [cut, stop, mantissa, shift, exponent, unit]
 
+set_option exponentiation.threshold 5000 in
 /-- The real maximum exists uniquely, but its first public coordinate is
 strictly above the last finite binary64 rounding cut. -/
 theorem overflow {f : Model} {xs : Fin n → ℕ} (h : Overflow f xs) :
@@ -86,8 +102,7 @@ theorem overflow {f : Model} {xs : Fin n → ℕ} (h : Overflow f xs) :
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
       (cut (stop - 1) : ℝ) * unit < p.1 := by
-  obtain ⟨fin, ⟨i, j, hij⟩, ranges, shape⟩ := h
-  have hm : 0 < min f.upper f.lower := by rw [shape]; positivity
+  obtain ⟨fin, ⟨i, j, hij⟩, ranges, hm, shape⟩ := h
   obtain ⟨ha, hb⟩ := lt_min_iff.mp hm
   have bounds (l : Fin n) : (decode ∘ xs) l - (f.threshold : ℝ) ∈
       Set.Icc ((2 ^ 1074 : ℝ)⁻¹) (2 ^ 1025) := by
@@ -120,9 +135,22 @@ theorem overflow {f : Model} {xs : Fin n → ℕ} (h : Overflow f xs) :
   unfold objective at ht
   obtain ⟨hc, hs⟩ := LocationScale.Score.scores (loss_deriv _ _) ht
   simp only [transform, inv_inv] at hc hs
-  have bound := reciprocal_bound ⟨i⟩ (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hy hc hs
-  rw [← Rat.cast_min, shape] at bound
-  push_cast at bound
+  have range (a b : Fin n) :
+      (logs f (decode ∘ xs) a - logs f (decode ∘ xs) b) *
+        min (f.upper : ℝ) (f.lower : ℝ) ≤ (2 ^ 1024 : ℝ)⁻¹ := by
+    rw [← Rat.cast_min]
+    rcases shape with tiny | close
+    · rw [tiny]
+      push_cast
+      apply (mul_le_mul_of_nonneg_right (show
+        logs f (decode ∘ xs) a - logs f (decode ∘ xs) b ≤ 4096 by
+        linarith [(hy a).2, (hy b).1]) (by positivity : 0 ≤ (2 ^ 1074 : ℝ)⁻¹)).trans
+      norm_num
+    · apply narrow (sub_pos.mpr (hx a)) (sub_pos.mpr (hx b)) (Rat.cast_pos.mpr hm)
+      rw [sub_sub_sub_cancel_right, Function.comp_apply, Function.comp_apply,
+        ← cast_rational, ← cast_rational]
+      exact_mod_cast close a b
+  have bound := reciprocal_bound ⟨i⟩ (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) range hc hs
   have hcut : 0 ≤ (cut (stop - 1) : ℝ) * unit := mul_nonneg (Nat.cast_nonneg _) unit_pos.le
   apply (div_lt_one (show 0 < p.1 from hp.1)).mp
   rw [div_eq_mul_inv]
