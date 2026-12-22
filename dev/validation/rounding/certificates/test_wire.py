@@ -129,6 +129,50 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
 
+    def test_asymmetric_balanced(self):
+        q = wire.Request("gb2", (1, 2), 3, 3)
+        z = wire.Box(0, 10**80 - 1)
+        c = wire.Certificate(q, "ok", 1, 2, 1, (z, z), mode="asymbalanced", exponent=-1074,
+                             c=z, k=wire.Box(1, 10**240 - 1), scale_box=wire.Box(1, 10**45 - 1))
+        for record in (c, replace(c, exponent=1023)):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
+        for bad in (replace(c, exponent=1024), replace(c, exponent=-1075), replace(c, z=(z,)),
+                    replace(c, c=wire.Box(1, 10**80)), replace(c, k=wire.Box(1, 10**240)),
+                    replace(c, scale_box=z), replace(c, scale_box=None), replace(c, flag=0)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
+    def test_asymmetric_tail(self):
+        q = wire.Request("burr", (1, 2), 3)
+        box = wire.Box(0, 1)
+        sat = wire.Box(0, 0)
+        shifts = ((-4097, sat), (4097, sat), (-4096, box), (4096, box)) * 2
+        c = wire.Certificate(q, "ok", 1, 2, 1, (box, box), mode="asymtail", exponent=1023,
+                             pivot=1, c=box, k=box, locations=(box, box), shifted=shifts,
+                             scale_box=box)
+        data = (b"U1 burr 2 1 2 3 ok 1 2 1 asymtail 1023 1" + b" 0 1" * 6
+                + b" -4097 0 0 4097 0 0 -4096 0 1 4096 0 1" * 2 + b" 0 1\n")
+        self.assertEqual(wire.encode_certificate(c), data)
+        edge = wire.Box(0, 10**380 - 1)
+        limit = replace(c, status="scalezero", mode="tailboundary", second=None, flag=None,
+                        exponent=None, scale_box=None, pivot=0, k=wire.Box(1, 10**370 - 1),
+                        locations=(edge, edge))
+        for record in (c, limit, replace(limit, status="scaleoverflow")):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
+            for bad in (replace(record, pivot=-1), replace(record, pivot=2),
+                        replace(record, k=edge), replace(record, c=wire.Box(0, 10**70)),
+                        replace(record, locations=(box, wire.Box(0, 10**380))),
+                        replace(record, shifted=shifts[:-1]),
+                        replace(record, shifted=((-4098, sat), *shifts[1:])),
+                        replace(record, shifted=((4098, sat), *shifts[1:])),
+                        replace(record, shifted=((1, wire.Box(0, 10**45)), *shifts[1:]))):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+        for bad in (replace(c, exponent=-1075), replace(c, scale_box=None),
+                    replace(limit, exponent=1), replace(limit, scale_box=box)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))
