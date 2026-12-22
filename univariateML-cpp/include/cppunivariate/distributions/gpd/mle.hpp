@@ -6,6 +6,7 @@
 #include "../../core/precision.hpp"
 #include "../../core/span.hpp"
 #include "../../core/stop_detail.hpp"
+#include "../../special/tails.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -44,6 +45,18 @@ inline double gpd_loglik(span y, double sigma, double xi) {
     ll -= (1+xi)*gpd_log_ratio(v/sigma, xi);
   }
   return ll;
+}
+// Whether dgpd supports the observation x on its closed uniform member.
+inline bool gpd_uniform_covers(double x, double mu, double sigma) {
+  return x==mu+sigma || special::support_residual(x,mu,sigma,-1)>=0;
+}
+// The uniform scale is the exact excess of the largest observation. When
+// the subtraction rounds down past it, the next double is the smallest
+// scale whose density covers the sample.
+inline double gpd_uniform_scale(double largest, double mu) {
+  const double sigma=largest-mu;
+  return gpd_uniform_covers(largest,mu,sigma) ? sigma
+      : std::nextafter(sigma,std::numeric_limits<double>::infinity());
 }
 // For fixed xi > -1 the scale score is strictly decreasing in sigma
 // after multiplication by sigma: (1+xi)*mean(y/(sigma+xi*y))-1.
@@ -130,9 +143,8 @@ inline GpdResult gpd_scale(span y, double mu, double xi, double tol, int maxit) 
 } // namespace cppunivariate
 #include "certificate.hpp"
 namespace cppunivariate {
-inline GpdResult gpd_mle_impl(span x, double tol=1e-10, int maxit=200,
-                         double mu=0, double xi=std::numeric_limits<double>::quiet_NaN(),
-                         double sigma=std::numeric_limits<double>::quiet_NaN()) {
+inline GpdResult gpd_excess_fit(span x, double tol, int maxit,
+                         double mu, double xi, double sigma) {
   maxit = static_cast<int>(solver_budget(maxit));
   GpdResult bad{mu,0,xi,0,0,GpdStatus::InvalidData};
   if (x.size()==0 || !std::isfinite(mu) || !(tol>0) || !std::isfinite(tol) || maxit<1) return bad;
@@ -174,6 +186,39 @@ inline GpdResult gpd_mle_impl(span x, double tol=1e-10, int maxit=200,
     return gpd_scale(ys,mu,xi,tol,maxit);
   }
   return gpd_cert_detail::fit(ys,mu,tol,maxit);
+}
+
+// The excess fit works on rounded excesses. Restore the closed endpoint of
+// its uniform member against the original observations.
+inline GpdResult gpd_mle_impl(span x, double tol=1e-10, int maxit=200,
+                         double mu=0, double xi=std::numeric_limits<double>::quiet_NaN(),
+                         double sigma=std::numeric_limits<double>::quiet_NaN()) {
+  auto r=gpd_excess_fit(x,tol,maxit,mu,xi,sigma);
+  if(x.empty() || !std::isfinite(mu))return r;
+  const double largest=*std::max_element(x.begin(),x.end()), n=static_cast<double>(x.size());
+  const double smallest=gpd_uniform_scale(largest,mu);
+  if(!(smallest>0) || !std::isfinite(smallest))return r;
+  const auto restore=[&](double& scale,double& shape) {
+    if(shape!=kGpdXiLower || gpd_uniform_covers(largest,mu,scale))return false;
+    if(std::isnan(sigma))scale=smallest;
+    else if(std::isnan(xi)) {
+      // The held scale is short of the excess by less than one spacing.
+      // The nearest shapes above -1 move the endpoint past it.
+      for(int j=0;j<4 && !(special::support_residual(largest,mu,scale,shape)>0);++j)
+        shape=std::nextafter(shape,0.);
+    }
+    return true;
+  };
+  if(r.status==GpdStatus::Ok && restore(r.sigma,r.xi)) {
+    r.logLik=-n*std::log(r.sigma);
+    if(!std::isnan(sigma) && !std::isnan(xi)) {
+      r.logLik=-std::numeric_limits<double>::infinity();
+      r.status=GpdStatus::InvalidData;
+    }
+  }
+  for(auto& c:r.stop_detail.candidates)
+    if(c.model==StopModel::None && c.coef.size()==3)restore(c.coef[1],c.coef[2]);
+  return r;
 }
 
 inline GpdResult gpd_mle(span x,double tol=1e-10,int maxit=200,double mu=0,double xi=std::numeric_limits<double>::quiet_NaN(),double sigma=std::numeric_limits<double>::quiet_NaN()) {
