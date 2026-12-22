@@ -1,7 +1,8 @@
 # U1 portable fit certificates
 
-U1 covers 14 fixed-width fits, eight rational searches, five joint profile fits and ten profile fits
-with a held parameter. Each certificate is plain ASCII data.
+U1 covers 14 fixed-width fits, eight rational searches, five joint profile
+fits, a joint Cauchy disk, five held-shape rectangles and ten profile fits
+with a single free parameter. Each certificate is plain ASCII data.
 A verifier needs the **original request supplied independently**. After
 acceptance, use the outcome, words and domain flag from the verified record.
 Acceptance says nothing about a result carried separately.
@@ -11,16 +12,18 @@ Acceptance says nothing about a result carried separately.
 One line ends with a mandatory LF, including the last line. Allow at most
 65,536 bytes before LF. Use exactly one ASCII space between fields, with
 no surrounding whitespace. Literals are case sensitive. All integers are
-decimal, with no leading zeros except for `0` itself. Only negative box
-endpoints and negative probe shifts take a minus sign. Reject `-0`, plus
+decimal, with no leading zeros except for `0` itself. Negative box
+endpoints, probe shifts and Cauchy disk locations take a minus sign. Reject `-0`, plus
 signs and extra fields.
 
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
 the fixed words after the sample in the order shown. For single-free
 Fréchet fits, the threshold always follows the held shape or scale,
 including when the threshold is zero. For Student fits with two holds,
-the degrees of freedom follow the center or threshold. The Python codec
-stores that second hold in the existing `Request.threshold` slot.
+the degrees of freedom follow the center or threshold. For F-Pareto,
+the minimum follows the two held shapes. The Python codec stores the
+holds in wire order as `Request.fixed`, `Request.threshold` and `Request.third`.
+The second slot can represent a threshold, degrees of freedom or shape3.
 Each word is an unsigned integer in [0, 2⁶⁴ − 1]. Unless marked int64 it
 represents IEEE binary64 bits with the sign in bit 63. Preserve order,
 signed zeros and all nonfinite encodings. Never convert a word through a
@@ -56,6 +59,12 @@ at least 2⁶³ to recover the signed integer.
 | `gumbel` | binary64 | — | location, scale |
 | `logistic` | binary64 | — | location, scale |
 | `loglogistic` | binary64 | — | shape, scale |
+| `cauchy` | binary64 | — | location, scale |
+| `gb2` | binary64 | shape1, shape3 | shape2, scale |
+| `fpareto` | binary64 | shape1, shape3, minimum | shape2, scale |
+| `burr` | binary64 | shape1 | shape2, scale |
+| `pareto4` | binary64 | shape1, minimum | shape2, scale |
+| `invburr` | binary64 | shape1 | shape2, scale |
 | `weibull_scale` | binary64 | shape | scale |
 | `weibull_shape` | binary64 | scale | shape |
 | `gumbel_location` | binary64 | scale | location |
@@ -113,6 +122,47 @@ minimum with either zero encoded as positive zero. The original request
 still preserves all zero signs. An overflow in either output applies to the
 whole pair. The native work limit can produce `defer` even for a legal
 request.
+
+### Joint Cauchy
+
+```text
+ok location scale 1 disk m s r U V
+```
+
+Both output words must be finite and scale must be strictly positive.
+The last five fields are integers of absolute value below 10⁸⁰. Divide
+them by 10⁵⁰ to obtain the disk center (m,s) with s positive, radius r
+strictly between 0 and 1, and nonnegative upper bounds U and V on the
+first and second moment lengths. The [disk test](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
+requires strictly less than half the sample at each distinct value.
+For reflection about zero, m and the location word are both zero.
+Lean rechecks reflection on the original data. Other location words
+require the entire location enclosure to lie in the rounding cell.
+
+### Held-shape asymmetric rectangles
+
+For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use
+
+```text
+ok shape2 scale 1 asym z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
+```
+
+Both returned words must be positive and finite. Each field after
+`asym` is a box or, where marked `[n]`, exactly n boxes in input order.
+Each box consists of integers `lo hi` with lo ≤ hi, both of absolute
+value below 10⁵⁰. Divide each endpoint by 10³⁰. The exponential checker
+uses reduction factor 16 and series length 32.
+
+Each z encloses the log excess over the minimum, which defaults to zero
+for the three unshifted models. The boxes c and k enclose log scale and
+shape2. For each observation the face boxes enclose exp(k(z − c)) over
+the entire face. Fix c at its lower and upper endpoints for left and
+right, then k at its lower and upper endpoints for bottom and top.
+`scaleBox` encloses exp(c). The [public model checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+uses the held shapes in the score and checks both output cells.
+
+These six producers can return `defer` on unsupported data, nonunique
+maxima or inconclusive bounds. This conveys no statistical outcome.
 
 ### Profile witnesses
 

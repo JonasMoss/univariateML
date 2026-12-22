@@ -10,6 +10,10 @@ FINE_GRID = 10**42
 FINE_MAX = 10**62 - 1
 RECT_GRID = 10**60
 RECT_MAX = 10**80 - 1
+DISK_GRID = 10**50
+DISK_MAX = 10**80 - 1
+ASYM_GRID = 10**30
+ASYM_MAX = 10**50 - 1
 
 HELD_FRECHET = {"frechet_scale", "frechet_shape"}
 HELD_LOGGED = HELD_FRECHET | {"weibull_scale", "weibull_shape",
@@ -20,8 +24,9 @@ HELD = HELD_LOGGED | {"gumbel_location", "gumbel_scale", "logistic_location", "l
 CENTER_DF = {"lst_scale", "std_sd", "ht_scale"}
 PAIR_RATIONAL = {"hcauchy", "ht", "fatigue"}
 RATIONAL = CENTER_DF | PAIR_RATIONAL | {"cauchy_scale", "hcauchy_scale"}
-TWO_FIXED = HELD_FRECHET | CENTER_DF
-FIXED = HELD | (RATIONAL - {"hcauchy"}) | {
+ASYM = {"gb2", "fpareto", "burr", "pareto4", "invburr"}
+TWO_FIXED = HELD_FRECHET | CENTER_DF | {"gb2", "fpareto", "pareto4"}
+FIXED = ASYM | HELD | (RATIONAL - {"hcauchy"}) | {
     "frechet", "normal_mean", "normal_sd", "halfnormal_center", "halfnormal_spread",
     "laplace", "binomial", "negbinomial", "discrete_laplace",
 }
@@ -32,6 +37,7 @@ EXACT = PAIR_EXACT | {"normal_mean", "normal_sd", "halfnormal_center",
 PROFILE = {"gumbel", "frechet", "weibull", "logistic", "loglogistic"}
 COMPACT = EXACT | RATIONAL
 PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
+FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy"}
 UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
     "invalid": COMPACT,
@@ -47,7 +53,8 @@ class Request:
     family: str
     words: tuple[int, ...]
     fixed: int | None = None
-    threshold: int | None = None  # Second hold, Fréchet threshold or Student df.
+    threshold: int | None = None  # Second hold in wire order.
+    third: int | None = None  # F-Pareto minimum.
 
 
 @dataclass(frozen=True)
@@ -84,6 +91,8 @@ class Certificate:
     mode: str | None = None
     e_lower: tuple[Box, ...] = ()
     e_upper: tuple[Box, ...] = ()
+    disk: tuple[int, ...] = ()
+    scale_box: Box | None = None
 
 
 class _Reader:
@@ -120,13 +129,14 @@ class _Reader:
         if self.token() != b"U1":
             raise ValueError("unknown version")
         family = self.token().decode("ascii")
-        if family not in COMPACT and family not in PROFILE and family not in HELD:
+        if family not in FAMILIES:
             raise ValueError("unknown family")
         n = self.integer(1, MAX_N)
         words = tuple(self.integer() for _ in range(n))
         fixed = self.integer() if family in FIXED else None
         threshold = self.integer() if family in TWO_FIXED else None
-        return Request(family, words, fixed, threshold)
+        third = self.integer() if family == "fpareto" else None
+        return Request(family, words, fixed, threshold, third)
 
     def box(self, limit=GRID_MAX):
         lo = self.integer(-limit, limit)
@@ -178,7 +188,7 @@ def _profile(reader, request):
     family = request.family
     n = len(request.words)
     last = 0x7fefffffffffffff
-    if family in ("gumbel", "logistic", "gumbel_location", "logistic_location"):
+    if family in ("cauchy", "gumbel", "logistic", "gumbel_location", "logistic_location"):
         first = reader.integer()
         if first % 2**63 > last:
             raise ValueError("nonfinite location")
@@ -188,6 +198,21 @@ def _profile(reader, request):
         return _held(reader, request, first)
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
+    if family == "cauchy":
+        if reader.token() != b"disk":
+            raise ValueError("missing disk")
+        disk = (reader.integer(-DISK_MAX, DISK_MAX), reader.integer(1, DISK_MAX),
+                reader.integer(1, DISK_MAX), reader.integer(0, DISK_MAX),
+                reader.integer(0, DISK_MAX))
+        return Certificate(request, "ok", first, second, flag, mode="disk", disk=disk)
+    if family in ASYM:
+        if reader.token() != b"asym":
+            raise ValueError("missing asymmetric rectangle")
+        z = tuple(reader.box(ASYM_MAX) for _ in range(n))
+        c, k = reader.box(ASYM_MAX), reader.box(ASYM_MAX)
+        faces = tuple(reader.box(ASYM_MAX) for _ in range(4 * n))
+        return Certificate(request, "ok", first, second, flag, z, c=c, k=k, faces=faces,
+                           mode="asym", scale_box=reader.box(ASYM_MAX))
     mode = None
     if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
             family != "logistic" and reader.peek in (b"wide", b"fine") or
@@ -236,6 +261,8 @@ def encode_request(request: Request) -> bytes:
         fields.append(_number(request.fixed))
     if request.threshold is not None:
         fields.append(_number(request.threshold))
+    if request.third is not None:
+        fields.append(_number(request.third))
     data = (" ".join(fields) + "\n").encode("ascii")
     if decode_request(data) != request:
         raise ValueError("invalid request")
@@ -255,6 +282,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
 
     if certificate.mode is not None:
         fields.append(certificate.mode)
+    fields.extend(map(_number, certificate.disk))
     for box in certificate.z:
         add_box(box)
     for probe in (certificate.a, certificate.b):
@@ -277,6 +305,8 @@ def encode_certificate(certificate: Certificate) -> bytes:
             add_box(box)
     for box in (*certificate.faces, *certificate.e_lower, *certificate.e_upper):
         add_box(box)
+    if certificate.scale_box is not None:
+        add_box(certificate.scale_box)
     prefix = encode_request(certificate.request)[:-1]
     data = prefix + b" " + (" ".join(fields) + "\n").encode("ascii")
     if decode_certificate(data, certificate.request) != certificate:
