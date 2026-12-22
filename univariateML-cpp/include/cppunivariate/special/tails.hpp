@@ -114,12 +114,15 @@ inline double log_product(double a, double b) {
 //
 // (a/b)^k for positive finite a, b and finite k.
 inline double ratio_power(double a, double b, double k) {
+  // An exact rescaling keeps the quotient's residual above the subnormals.
+  if (a < 0x1p-900 && b < 0x1p-900) { a *= 0x1p200; b *= 0x1p200; }
   const double ratio = a / b;
   if (std::isnormal(ratio)) {
     const double low = std::fma(-ratio, b, a) / b / ratio;
     const double value = std::pow(ratio, k);
     const double result = std::fma(value, std::expm1(k * low), value);
-    if (std::isnormal(result)) return result;
+    // A large correction would cancel against value; the logs do not.
+    if (std::abs(k * low) < 0.5 && std::isnormal(value) && std::isnormal(result)) return result;
   }
   return std::exp(k * log_positive_ratio(a, b));
 }
@@ -154,8 +157,9 @@ inline double root_excess(double E, double log_E, bool natural, double k) {
 // (1+u)^(-k) for positive finite u, with the rounding of 1+u restored.
 inline double power_tail_exp(double u, double k) {
   const double s = 1 + u, low = u > 1 ? 1 - (s - u) : u - (s - 1);
-  const double value = std::pow(s, -k);
-  return std::fma(value, std::expm1(-k * low / s), value);
+  const double value = std::pow(s, -k), correction = -k * low / s;
+  if (!(std::abs(correction) < 0.5) || !std::isnormal(value)) return std::exp(-k * std::log1p(u));
+  return std::fma(value, std::expm1(correction), value);
 }
 // Low part of an addition (FastTwoSum with magnitude ordering).
 inline double addition_residual(double a, double b, double sum) {

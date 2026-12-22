@@ -314,7 +314,8 @@ inline void check_dpqr_truth(const std::string &id, D density, P probability,
       const bool lower=tail==0;
       const double expected=row[3+tail];
       const double p=evaluate([&] {return probability(row[1],theta,lower,true);});
-      check(lower?"log_lower":"log_upper",point,row[1],p,expected,truth_close(p,expected,log_tolerance));
+      check(lower?"log_lower":"log_upper",point,row[1],p,expected,
+            !(p>0) && truth_close(p,expected,log_tolerance));
       record("log_p",point,row[1],lower,true,p,expected);
       const double natural=std::exp(expected);
       if (natural>=std::numeric_limits<double>::min()) {  // below the smallest normal the contract exempts the natural scale

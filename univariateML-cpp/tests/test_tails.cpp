@@ -228,3 +228,21 @@ TEST_CASE("tail helpers: natural normal, power and scaled tails") {
   near(root_excess(0.3,std::log(0.3),true,7.0),0.18767321898011996);
   CHECK(smaller_probability(0.75,false,true,false)==0.25);
 }
+
+// Inputs where a large first-order correction, a subnormal residual or a
+// squared ratio used to break the natural-scale route.
+TEST_CASE("tail helpers: powers survive huge exponents and subnormal ratios") {
+  using namespace cppunivariate::special;
+  const auto near=[](double got,double want) {
+    CAPTURE(got); CAPTURE(want);
+    CHECK(std::abs(got-want)<=1e-11*std::abs(want));
+  };
+  near(power_tail_exp(1.2e-16,5e+18),2.650396553004374e-261);
+  near(power_tail_exp(8.419014269893759e-17,4.3727832370050406e+17),1.0272003723123175e-16);
+  CHECK(power_tail_exp(1.2e-16,1e19)==0);
+  CHECK(power_tail_exp(1e-3,1e300)==0);
+  near(ratio_power(4.704674781783368e-20,4.7046747817833696e-20,6.084795774277217e+17),3.824723538988824e-102);
+  near(ratio_power(1e-307,1.0000001e-307,10000000.0),0.36787945903343133);
+  near(ratio_power(1.4570384586205125e-308,1.457038778684635e-308,81900000.0),1.5371150825401083e-08);
+  near(ratio_power(5e-324,1e-323,3.0),0.125);
+}

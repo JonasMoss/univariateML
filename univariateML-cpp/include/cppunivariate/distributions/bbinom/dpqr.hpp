@@ -8,6 +8,7 @@
 #pragma once
 
 #include "../../special/special.hpp"
+#include "../../special/tails.hpp"
 #include "../beta/dpqr.hpp"
 #include "../binom/dpqr.hpp"
 
@@ -70,6 +71,14 @@ inline double bbinom_log_sum(const std::vector<double> &lf, int from, int to) {
   return m + std::log(acc);
 }
 
+// log P(X <= k) and log P(X > k) for 0 <= k < size. The larger sum rounds to
+// 1, so take its log from the smaller one. The CDF and quantile share this.
+inline special::LogTails bbinom_log_tails(const std::vector<double> &lf, int k) {
+  const double lower = bbinom_log_sum(lf, 0, k);
+  const double upper = bbinom_log_sum(lf, k + 1, static_cast<int>(lf.size()) - 1);
+  return special::tails_from_log(std::min({lower, upper, 0.0}), lower < upper);
+}
+
 inline double dbbinom(double x, double size, double alpha, double beta, bool log) {
   if (!bbinom_valid(size, alpha, beta) || std::isnan(x))
     return std::numeric_limits<double>::quiet_NaN();
@@ -95,8 +104,9 @@ inline double pbbinom(double q, double size, double alpha, double beta, bool low
   } else {
     const int k = static_cast<int>(std::floor(q));
     const std::vector<double> lf = bbinom_log_pmf_all(N, alpha, beta);
-    lower_log = bbinom_log_sum(lf, 0, k);
-    upper_log = bbinom_log_sum(lf, k + 1, N);
+    const auto tails = bbinom_log_tails(lf, k);
+    lower_log = tails.lower;
+    upper_log = tails.upper;
   }
   const double l = lower_tail ? lower_log : upper_log;
   return log_p ? l : std::exp(l);
@@ -116,7 +126,8 @@ inline double qbbinom(double p, double size, double alpha, double beta, bool low
   int lo = -1, hi = N;
   while (hi - lo > 1) {
     const int mid = lo + (hi - lo) / 2;
-    const double tail = lower_tail ? bbinom_log_sum(lf, 0, mid) : bbinom_log_sum(lf, mid + 1, N);
+    const auto tails = bbinom_log_tails(lf, mid);
+    const double tail = lower_tail ? tails.lower : tails.upper;
     if (std::isnan(tail)) return std::numeric_limits<double>::quiet_NaN();
     const bool hit = special::discrete_reached(log_p ? tail : std::exp(tail),p,lower_tail,log_p)==1;
     if (hit) hi = mid; else lo = mid;

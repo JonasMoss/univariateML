@@ -45,7 +45,7 @@ inline double qcauchy(double p, double location, double scale, bool lower_tail,
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
-  if (std::fabs(offset)<1e-8) return std::fma(scale,std::tan(cppunivariate::pi*offset),location);
+  if (std::fabs(offset)<1e-3) return std::fma(scale,std::tan(cppunivariate::pi*offset),location);
 
   const double lp=std::min(t.lower,t.upper);
   const double sign=t.lower<t.upper ? -1.0 : 1.0;
