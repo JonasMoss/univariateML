@@ -19,6 +19,12 @@ from mpmath import mp, mpf
 DIGITS = 50
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 TARGET = ROOT / 'univariateML-cpp/tests/fit_regression_reference.inc'
+TALL = [2, 4, 0, 1, 4, 0, 1, 2, 1, 4, 3, 3, 0, 1, 0, 0]
+LARGE = [1000000, 1000001, 1000003, 1000008, 1000011]
+REMOTE = [9392571.27868359, -557518653.7759775, -0.008409514540374379, -4.840389417537837e-06,
+          0.003019329670436972, 1.2488850058007859]
+OUTLIER = [4.272969014346637, 0.08543790745198777, 148291.48893512337, 4.292863771906657,
+           4.2635992788520065]
 WIDE = [1.0] * 10 + [10000.0] * 10 + [1e-6] * 2
 
 
@@ -109,6 +115,63 @@ def binomial(x, size):
     return [sum(choose(mpf(size), v) + v * mp.log(p) + (size - v) * mp.log1p(-p) for v in x)]
 
 
+def negative_binomial(x, size, shift=0):
+    """Limit height of beta-binomial sizes, or of growing urns after a shift."""
+    m = mpf(sum(x)) / len(x) - shift
+    p = size / (size + m)
+    return [sum(choose(mpf(v) - shift + size - 1, v - shift) + size * mp.log(p) +
+                (v - shift) * mp.log1p(-p) for v in x)]
+
+
+def bbinom_profile(x, size, alpha=None, beta=None):
+    """Free shape and log likelihood at a size with the other shape held."""
+    held, free_alpha = mpf(beta if alpha is None else alpha), alpha is None
+    counts = x if free_alpha else [size - v for v in x]
+
+    def log_mass(v, a, b):
+        return (choose(mpf(size), v) + mp.loggamma(v + a) + mp.loggamma(size - v + b)
+                - mp.loggamma(size + a + b) - mp.loggamma(a) - mp.loggamma(b) + mp.loggamma(a + b))
+
+    def value(t):
+        return sum(log_mass(v, mp.exp(t), held) for v in counts)
+
+    def score(t):
+        c = mp.exp(t)
+        return sum(mp.psi(0, v + c) - mp.psi(0, size + c + held) for v in counts) + len(x) * (
+            mp.psi(0, c + held) - mp.psi(0, c))
+
+    t = best_peak(value, score, [mpf(j) / 2 for j in range(-20, 50)])
+    return [mp.exp(t), value(t)]
+
+
+def bbinom_size(x, size, alpha):
+    """The same, checking that the size beats its neighbours."""
+    best = bbinom_profile(x, size, alpha)
+    assert all(bbinom_profile(x, size + d, alpha)[1] < best[1] for d in (-50, -1, 1, 50))
+    return best
+
+
+def nhyper(x, m, N, r):
+    m, N, r = mpf(m), mpf(N), mpf(r)
+    return [sum(choose(mpf(v) - 1, r - 1) + choose(N - v, m - r) - choose(N, m) for v in x)]
+
+
+def skew_cauchy(x, xi, omega, alpha):
+    """Newton on the skew-t score at nu = 1; T_2 has a closed form."""
+    def value(m, s, a):
+        s, out = mp.exp(s), mpf(0)
+        for v in x:
+            z = (mpf(v) - m) / s
+            t = a * z * mp.sqrt(2 / (1 + z * z))
+            out += mp.log((1 + t / mp.sqrt(2 + t * t)) / (mp.pi * (1 + z * z))) - mp.log(s)
+        return out
+
+    start = (mpf(xi), mp.log(mpf(omega)), mpf(alpha))
+    root = mp.findroot(lambda *q: [mp.diff(value, q, d) for d in ((1, 0, 0), (0, 1, 0), (0, 0, 1))],
+                       start, tol=mpf(10) ** (-mp.dps))
+    return [root[0], mp.exp(root[1]), root[2], value(*root)]
+
+
 def dgamma(x, shape, rate):
     """Newton from a rounded start; the stationary point is unique (dossier)."""
     counts = {v: x.count(v) for v in set(x)}
@@ -158,6 +221,17 @@ def references():
         'hyper_dispersed': poisson([421, 266, 1474, 409, 285, 129, 315, 88, 268]),
         'hyper_held': hyper(counts, 8399, 20000, 8557),
         'hyper_binomial': binomial(ridge, 240),
+        'bbinom_limit_wide': negative_binomial([0, 3000, 0, 0], mpf(1.36)),
+        'bbinom_limit_pairs': negative_binomial([18, 18, 17, 17, 21, 21, 80, 80], mpf(2.01)),
+        'bbinom_limit_three': negative_binomial([0, 14, 3], mpf(2.61)),
+        'bbinom_large_size': bbinom_size([107, 93, 134, 116, 57, 77, 236, 117], 1556, 5),
+        'bbinom_last_size': bbinom_profile(TALL, 10 ** 7, beta=1e9),
+        'nhyper_limit': negative_binomial([5, 9, 2, 10, 5, 6, 5000], 1, 1),
+        'nhyper_limit_large': negative_binomial(LARGE, 999988, 999988),
+        'nhyper_urn': nhyper([293, 208, 240, 164, 240, 210], 51, 617, 19),
+        'nhyper_held_population': nhyper([1, 2], 6666667, 10 ** 7, 1),
+        'st_wide': skew_cauchy(REMOTE, -0.0201626, 0.0700055, 0.713005),
+        'st_outlier': skew_cauchy(OUTLIER, 4.27399, 0.0254307, 0.071175),
         'dgamma_twenty': dgamma([20, 19, 19, 20, 21, 18, 18, 21], 343.178839575, 17.1588424278),
         'dgamma_ninety': dgamma([94, 92, 92, 94, 93, 93, 93, 93], 21277.2297249, 227.563915142),
     }

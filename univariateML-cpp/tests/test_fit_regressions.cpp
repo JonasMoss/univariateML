@@ -4,6 +4,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 
+#include "cppunivariate/distributions/bbinom/mle.hpp"
 #include "cppunivariate/distributions/betapr/mle.hpp"
 #include "cppunivariate/distributions/burr/mle.hpp"
 #include "cppunivariate/distributions/dgamma/mle.hpp"
@@ -16,9 +17,11 @@
 #include "cppunivariate/distributions/invpareto/mle.hpp"
 #include "cppunivariate/distributions/logitnorm/mle.hpp"
 #include "cppunivariate/distributions/lomax/mle.hpp"
+#include "cppunivariate/distributions/nhyper/mle.hpp"
 #include "cppunivariate/distributions/pareto2/mle.hpp"
 #include "cppunivariate/distributions/pareto4/mle.hpp"
 #include "cppunivariate/distributions/slash/mle.hpp"
+#include "cppunivariate/distributions/st/mle.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -262,6 +265,70 @@ TEST_CASE("hyper: an unfinished search names the better limit or a sensible urn"
   REQUIRE(h.status == um::HyperStatus::Ok);
   CHECK_FALSE(um::outcome(h).certified);
   CHECK(h.logLik >= ref_hyper_held[0] - 1e-8);
+}
+
+TEST_CASE("bbinom: an unfinished size search names the better limit or a far size") {
+  // The old searches stopped at sizes 3000, 579 and 462, below larger sizes
+  // that in turn stay below the negative binomial limit.
+  const auto losing = [](const std::vector<int>& x, double alpha, double limit) {
+    const auto r = um::bbinom_mle({x.data(), x.size()}, NAN, 1e-10, 500, alpha, NAN);
+    CHECK(um::outcome(r).kind == um::OutcomeKind::Budget);
+    CHECK(r.stop_detail.limit_model == um::StopModel::Nbinom);
+    close(r.stop_detail.limit_loglik, limit);
+    CHECK(r.logLik < r.stop_detail.limit_loglik);
+  };
+  losing({0, 3000, 0, 0}, 1.36, ref_bbinom_limit_wide[0]);
+  losing({18, 18, 17, 17, 21, 21, 80, 80}, 2.01, ref_bbinom_limit_pairs[0]);
+  losing({0, 14, 3}, 2.61, ref_bbinom_limit_three[0]);
+
+  const std::vector<int> x{107, 93, 134, 116, 57, 77, 236, 117};
+  const auto r = um::bbinom_mle({x.data(), x.size()}, NAN, 1e-10, 500, 5, NAN);
+  REQUIRE(r.status == um::BbinomStatus::Ok);
+  CHECK_FALSE(um::outcome(r).certified);
+  CHECK(r.size == 1556);
+  relative(r.beta, ref_bbinom_large_size[0]);
+  close(r.logLik, ref_bbinom_large_size[1]);
+  CHECK(r.logLik > r.stop_detail.limit_loglik);
+}
+
+TEST_CASE("nhyper: an unfinished urn search names the better limit or a far urn") {
+  const std::vector<double> remote{5, 9, 2, 10, 5, 6, 5000};
+  const auto r = um::nhyper_mle(view(remote), NAN, NAN, NAN);
+  CHECK(um::outcome(r).kind == um::OutcomeKind::Budget);
+  CHECK(r.stop_detail.limit_model == um::StopModel::ShiftedNbinom);
+  close(r.stop_detail.limit_loglik, ref_nhyper_limit[0]);
+  CHECK(r.logLik < r.stop_detail.limit_loglik);
+
+  const std::vector<double> x{293, 208, 240, 164, 240, 210};
+  const auto urn = um::nhyper_mle(view(x), NAN, NAN, NAN);
+  REQUIRE(urn.status == um::NhyperStatus::Ok);
+  CHECK_FALSE(um::outcome(urn).certified);
+  CHECK(urn.logLik >= ref_nhyper_urn[0] - 1e-9);
+
+  const std::vector<double> pair{1, 2};
+  const auto held = um::nhyper_mle(view(pair), NAN, 1e7, NAN);
+  REQUIRE(held.status == um::NhyperStatus::Ok);
+  CHECK(held.m == 6666667);
+  close(held.logLik, ref_nhyper_held_population[0]);
+}
+
+TEST_CASE("st: remote observations do not hide the peak at the others") {
+  const auto check = [](std::vector<double> x, const double* reference) {
+    for (const double sign : {1., -1.}) {
+      const auto r = um::st_mle(view(x));
+      REQUIRE(r.status == um::StStatus::Ok);
+      relative(r.xi, sign * reference[0], 1e-9);
+      relative(r.omega, reference[1], 1e-9);
+      relative(r.alpha, sign * reference[2], 1e-9);
+      CHECK(r.nu == 1);
+      close(r.logLik, reference[3]);
+      for (double& v : x) v = -v;
+    }
+  };
+  check({9392571.27868359, -557518653.7759775, -0.008409514540374379, -4.840389417537837e-06,
+         0.003019329670436972, 1.2488850058007859}, ref_st_wide);
+  check({4.272969014346637, 0.08543790745198777, 148291.48893512337, 4.292863771906657,
+         4.2635992788520065}, ref_st_outlier);
 }
 
 TEST_CASE("dgamma: concentrated samples are certified by score signs") {
