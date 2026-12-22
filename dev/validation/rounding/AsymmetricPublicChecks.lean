@@ -1,0 +1,38 @@
+import UnivariateML.Family.AsymmetricLogisticPublic
+
+open UnivariateML Generic.RationalExp Logistic.Bounds Logistic.Check AsymmetricLogistic.Public
+
+-- The two excesses 1/2 and 2, with positive and negative log locations.
+private def pair : Fin 2 → ℕ := ![0x3fe0000000000000, 0x4000000000000000]
+private def shifted : Fin 2 → ℕ := ![0x3ff8000000000000, 0x4008000000000000]
+
+private def box (a b : ℚ) : Box := ⟨(a - b)/10^22, (a + b)/10^22⟩
+
+private def z : Fin 2 → Box :=
+  ![box (-6931471805599453094172) 1, box 6931471805599453094172 1]
+
+private def powerBox (t : Box) : Box :=
+  ⟨(bounds 4 24 t.lo).lo, (bounds 4 24 t.hi).hi⟩
+
+private def face (c k : Box) (i : Fin 2) := powerBox (product k (diff (z i) c))
+
+private def rect (rev : Bool) : Witness 2 :=
+  let a : ℚ := 5250855150996819003559
+  let c := box (if rev then -a else a) 1000
+  let k := box 19425137226720594678930 3000
+  ⟨c, k, face (pointBox c.lo) k, face (pointBox c.hi) k,
+    face c (pointBox k.lo), face c (pointBox k.hi)⟩
+
+private def test (f : Model) (xs : Fin 2 → ℕ) (rev := false)
+    (power := 0x3fff148944ee85fa) (scale := 0x3ffb0cb62a6ff95e) : Bool :=
+  decide (Accept 4 24 f xs z (rect rev) (powerBox (rect rev).c) power scale)
+
+#guard test (.gb2 2 1) pair
+#guard test (.fpareto 2 1 1) shifted
+#guard test (.burr 2) pair
+#guard test (.pareto4 2 1) shifted
+#guard test (.invburr 2) pair true (scale := 0x3fe2ed9b6e7bcd9f)
+#guard !(test (.gb2 1 2) pair)
+#guard !(test (.fpareto 2 1 0) shifted)
+#guard !(test (.burr 2) pair (power := 0x3fff148944ee85fb))
+#guard !(test (.burr 2) pair (scale := 0x3ffb0cb62a6ff95d))
