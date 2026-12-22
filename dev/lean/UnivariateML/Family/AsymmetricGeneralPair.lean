@@ -26,7 +26,7 @@ open Weibull.Check (rational cast_rational)
 
 def half (x : Box) := product x (pointBox (1 / 2))
 
-private theorem half_has {x : Box} {v : ℝ} (h : x.Has v) : (half x).Has (v / 2) := by
+theorem half_has {x : Box} {v : ℝ} (h : x.Has v) : (half x).Has (v / 2) := by
   simpa [half, div_eq_mul_inv] using product_has h (pt (1 / 2))
 
 def power (H l r : Box) := product H (inverse (half (diff r l)))
@@ -187,18 +187,12 @@ private theorem rounds_positive_zero {x : ℝ} (hx : 0 < x) (hu : x ≤ unit) : 
   · exact Or.inr ⟨h, by unfold ownsRight; decide⟩
   · exact Or.inl h
 
-theorem extreme_certified {f : Model} {xs : Fin 2 → ℕ} {H t l r : Box} {a : ℕ} {high : Bool}
-    (h : Extreme f xs H t l r a high) :
-    (∀ i, finite (xs i)) ∧
-    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
-      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
-      rounds p.1 a ∧ (if high then (cut (stop - 1) : ℝ) * unit < p.2 else rounds p.2 0) := by
-  obtain ⟨h, test⟩ := h
-  obtain ⟨fin, log2, p, hp, hm, hu, ha, bc⟩ := enclosed h
-  refine ⟨fin, p, hp, hm, hu, ha, ?_⟩
+theorem scale_limit {s : ℝ} {c : Box} {high : Bool}
+    (hs : 0 < s) (bc : c.Has (log s)) (log2 : DirectLog 6 48 2 logTwoBox)
+    (test : if high then 1024 * logTwoBox.hi ≤ c.lo else c.hi ≤ -1075 * logTwoBox.hi) :
+    if high then (cut (stop - 1) : ℝ) * unit < s else rounds s 0 := by
   have hl : logTwoBox.Has (log 2) := by
     simpa using direct_correct (by norm_num : (0 : ℚ) < 2) log2
-  have hs : 0 < p.2 := hp.2
   split_ifs at test ⊢
   · apply cut_lt.trans_le
     apply (log_le_log_iff (by positivity) hs).mp
@@ -214,5 +208,16 @@ theorem extreme_certified {f : Model} {xs : Fin 2 → ℕ} {H t l r : Box} {a : 
     have h := (Rat.cast_le (K := ℝ)).mpr test
     push_cast at h ⊢
     linarith [hl.2]
+
+theorem extreme_certified {f : Model} {xs : Fin 2 → ℕ} {H t l r : Box} {a : ℕ} {high : Bool}
+    (h : Extreme f xs H t l r a high) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      rounds p.1 a ∧ (if high then (cut (stop - 1) : ℝ) * unit < p.2 else rounds p.2 0) := by
+  obtain ⟨h, test⟩ := h
+  obtain ⟨fin, log2, p, hp, hm, hu, ha, bc⟩ := enclosed h
+  refine ⟨fin, p, hp, hm, hu, ha, ?_⟩
+  exact scale_limit hp.2 bc log2 test
 
 end UnivariateML.AsymmetricLogistic.Pair

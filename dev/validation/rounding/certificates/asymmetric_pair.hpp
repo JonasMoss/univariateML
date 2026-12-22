@@ -18,16 +18,47 @@ Real solve(const Real& x, const Real& y) {
   return (lo+hi)/2;
 }
 
+// A,D scale the high response and C,B the low response. Since AB=CD,
+// taking tanh of the log-odds gap cancels the quadratic numerator term.
+Real weighted_root(const Real& A, const Real& B, const Real& C, const Real& D) {
+  Real lo = 1/std::min(A,B);
+  if (lo > 100) return lo;
+  const Real sum = A+B+C+D;
+  // tanh(h) >= h/(1+h). At hi, AB h² >= sum and AB h >= 2(A+B).
+  Real hi = std::max(4*lo, sqrt(sum/(A*B)));
+  for (int step = 0; step < 200; ++step) {
+    const Real h = (lo+hi)/2;
+    const Real t = h > 100 ? Real(1) : h < Real("1e-40") ? h : tanh(h);
+    if ((2*A*B*h*h + (C+D-A-B)*h + 2)*t < sum*h) lo = h;
+    else hi = h;
+  }
+  return (lo+hi)/2;
+}
+
 std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
                     double a, double b, double mu) {
-  if (xs.size() != 2) return "defer";
+  const bool levels = xs.size() > 2;
+  const auto ends = std::minmax_element(xs.begin(), xs.end(), [](Word x, Word y) {
+    return word_double(x) < word_double(y);
+  });
+  const Word x = *ends.first, y = *ends.second;
+  size_t low = 0;
+  for (Word w : xs) {
+    if (word_double(w) == word_double(x)) ++low;
+    else if (word_double(w) != word_double(y)) return "defer";
+  }
+  if (!low || low == xs.size()) return "defer";
   using rect::Rat;
   // Preserve the shorter original certificate for the ordered reciprocal pair.
-  const bool reciprocal = Rat(word_double(xs[0])) - Rat(mu) == Rat(1, 2) &&
+  const bool reciprocal = !levels && Rat(word_double(xs[0])) - Rat(mu) == Rat(1, 2) &&
                           Rat(word_double(xs[1])) - Rat(mu) == 2;
-  const Real A(a), B(b), log2 = log(Real(2));
-  const Real left = reciprocal ? -log2 : std::min(logs[0], logs[1]);
-  const Real right = reciprocal ? log2 : std::max(logs[0], logs[1]);
+  const Real P = Real(2*(xs.size()-low))/xs.size(), Q = Real(2*low)/xs.size();
+  const Real A = P*a, B = Q*b, C = Q*a, D = P*b, log2 = log(Real(2));
+  // Compare before division by sample size so exact ties survive.
+  const bool use_left = levels ? Real(a)*(xs.size()-low) <= Real(b)*low : A < B;
+  const bool symmetric = !levels && A == B;
+  const Real left = reciprocal ? -log2 : *std::min_element(logs.begin(), logs.end());
+  const Real right = reciprocal ? log2 : *std::max_element(logs.begin(), logs.end());
   // At adjacent levels k can be nearly halfway between two words.
   // Small logs admit a tight Taylor bound without binade reduction.
   const Integer logUnit = pow(Integer(10), 60);
@@ -39,16 +70,18 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   if (zr.lo <= zl.hi) return "defer";
   const Real divisor = 2*Real(logUnit);
   const Real dLo = Real(zr.lo-zl.hi)/divisor, dHi = Real(zr.hi-zl.lo)/divisor;
-  const Real h = solve(1/A, 1/B), k = h/((right-left)/2);
+  const Real h = levels ? weighted_root(A, B, C, D) : solve(1/A, 1/B);
+  const Real k = h/((right-left)/2);
   // Recover location from the observation whose inverse score stays
   // nonsingular as h approaches its lower limit.
   Real c = (left+right)/2, t = 0;
-  if (A < B) {
-    t = log((B-1/h)/(A+1/h));
+  if (use_left) {
+    if (B*h <= 1) return "defer";
+    t = log((B-1/h)/(C+1/h));
     c = left - t/k;
   }
-  if (A > B) {
-    t = log((B+1/h)/(A-1/h));
+  if (!use_left && !symmetric) {
+    t = log((D+1/h)/(A-1/h));
     c = right - t/k;
   }
   const double power = double(k);
@@ -63,12 +96,13 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   if (limit >= 32 && (reciprocal || h >= 64 || h <= limit*(1 + Real("1e-33")))) {
     // Use exact rational division at the singular endpoint, even if the
     // lower limit has hundreds of decimal digits.
-    const Rat scaled = Rat(unit) / Rat(std::min(a, b));
+    const Rat upper = Rat(a) * (2*(xs.size()-low)), lower = Rat(b) * (2*low);
+    const Rat scaled = Rat(unit) * xs.size() / std::min(upper, lower);
     root.lo = numerator(scaled) / denominator(scaled);
     root.hi = scaled_floor(limit*(1 + Real(deep ? "1e-38" : "1e-24")), unit) + 1;
     const Real hi = Real(root.hi)/Real(unit);
     const Real cap = deep ? 256 : hi >= 64 ? 128 : 64;
-    capped = (A*hi-1)*(B*hi-1)*exp(cap) > (A*hi+1)*(B*hi+1);
+    capped = (A*hi-1)*(B*hi-1)*exp(cap) > (C*hi+1)*(D*hi+1);
   }
   if (!capped) {
     // Intermediate h can require evaluation at both endpoints, even
@@ -90,7 +124,9 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   std::ostringstream out;
   if (c < -1075*log2 || c > 1024*log2) {
     out << (c < 0 ? "scalezero " : "scaleoverflow ")
-        << certified64::exact::bits(power) << " asymboundary" << root << score << zl << zr;
+        << certified64::exact::bits(power) << (levels ? " levelsboundary" : " asymboundary");
+    if (levels) out << ' ' << x << ' ' << y;
+    out << root << score << zl << zr;
     return out.str();
   }
   const double scale = double(exp(c));
@@ -102,13 +138,13 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   Real ds(reciprocal ? "1e-23" : "1e-37");
   // Screen both ends of the log odds and all interval products t/k.
   // The two log boxes also affect k, especially for adjacent observations.
-  if (A != B) {
-    if (A < B ? B*lo <= 1 : A*lo <= 1) return "defer";
+  if (!symmetric) {
+    if (use_left ? B*lo <= 1 : A*lo <= 1) return "defer";
     for (const Real& u : {lo, hi}) {
-      const Real v = A < B ? (B-1/u)/(A+1/u) : (B+1/u)/(A-1/u);
+      const Real v = use_left ? (B-1/u)/(C+1/u) : (D+1/u)/(A-1/u);
       if (!(v > 0 && abs(log(v)-t) < dt)) return "defer";
     }
-    const Real endpoint = A < B ? left : right;
+    const Real endpoint = use_left ? left : right;
     for (const Real& w : {Real(score.lo)/Real(fine), Real(score.hi)/Real(fine)}) {
       for (const Real& r : {dLo/hi, dHi/lo}) {
         const Real delta = endpoint - w*r - c;
@@ -123,8 +159,10 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
         Real(result.hi)/Real(fine) < ldexp(midpoint(scale, INFINITY), -exponent)))
     return "defer";
   out << "ok " << certified64::exact::bits(power) << ' '
-      << certified64::exact::bits(scale) << (reciprocal ? " 1 asympair " : " 1 asymgeneral ")
-      << exponent << root << score << result;
+      << certified64::exact::bits(scale) << " 1 ";
+  if (levels) out << "asymlevels " << x << ' ' << y << ' ';
+  else out << (reciprocal ? "asympair " : "asymgeneral ");
+  out << exponent << root << score << result;
   if (!reciprocal) out << zl << zr;
   return out.str();
 }

@@ -249,6 +249,25 @@ inequality over all ordered pairs of excesses.
 The producer checks domain violations and constant
 samples before this outcome. See the [proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean).
 
+### Repeated excess levels
+
+For the same five models with 3 to 64 observations, use
+
+```text
+ok shape2 scale 1 asymlevels x y e H t scaleBox zLo zHi
+scalezero shape2 levelsboundary x y H t zLo zHi
+scaleoverflow shape2 levelsboundary x y H t zLo zHi
+```
+
+The two new fields x and y are original observation words ordered by
+increasing value. Each must occur in the request. Every observation must
+have one of these two values. The checker counts the values itself,
+including equal values with different zero signs. Subtract the threshold
+before taking logs. The fields from e or H onward use the same grids as
+the general pair. The inverse score t uses the weighted shapes given in
+the [derivation](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#two-levels-with-multiplicities).
+No counts are trusted from the producer.
+
 ### Held-shape asymmetric rectangles
 
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use

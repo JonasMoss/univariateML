@@ -100,6 +100,7 @@ class Certificate:
     growth: tuple[int, ...] = ()
     exponent: int | None = None
     pair_logs: tuple[Box, ...] = ()
+    levels: tuple[int, ...] = ()
 
 
 class _Reader:
@@ -179,14 +180,17 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
     family = request.family
     if status == "defer" or family in STATUS_FAMILIES.get(status, ()):
         result = Certificate(request, status)
-    elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) == 2:
+    elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) >= 2:
         first = reader.integer(1, 0x7fefffffffffffff)
-        if reader.token() != b"asymboundary":
+        many = len(request.words) > 2
+        mode = "levelsboundary" if many else "asymboundary"
+        if reader.token() != mode.encode():
             raise ValueError("missing asymmetric boundary witness")
+        levels = (reader.integer(), reader.integer()) if many else ()
         h = reader.box(10**520 - 1)
         t = reader.box(10**45 - 1)
         logs = tuple(reader.box(10**80 - 1) for _ in range(2))
-        result = Certificate(request, status, first, z=(h, t), mode="asymboundary", pair_logs=logs)
+        result = Certificate(request, status, first, z=(h, t), mode=mode, pair_logs=logs, levels=levels)
     elif status != "ok":
         raise ValueError("unknown outcome")
     elif family in COMPACT:
@@ -237,14 +241,15 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if mode in ("asympair", "asymgeneral") and n == 2:
+        if (mode in ("asympair", "asymgeneral") and n == 2) or (mode == "asymlevels" and n > 2):
+            levels = (reader.integer(), reader.integer()) if n > 2 else ()
             exponent = reader.integer(-1074, 1023)
             h = reader.box(10**520 - 1)
             t = reader.box(10**45 - 1)
             scale = reader.box(10**45 - 1)
-            logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode == "asymgeneral" else ()
+            logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode != "asympair" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
-                               scale_box=scale, exponent=exponent, pair_logs=logs)
+                               scale_box=scale, exponent=exponent, pair_logs=logs, levels=levels)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
             raise ValueError("missing asymmetric rectangle")
         exponent = reader.integer(-1074, 1023) if mode in ("asym2", "asym2fine") else None
@@ -323,6 +328,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
 
     if certificate.mode is not None:
         fields.append(certificate.mode)
+    fields.extend(map(_number, certificate.levels))
     if certificate.exponent is not None:
         fields.append(_number(certificate.exponent))
     fields.extend(map(_number, certificate.tags + certificate.growth + certificate.disk))

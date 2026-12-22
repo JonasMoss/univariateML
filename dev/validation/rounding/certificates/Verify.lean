@@ -1,6 +1,6 @@
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
-import UnivariateML.Family.AsymmetricGeneralPair
+import UnivariateML.Family.AsymmetricLevels
 import UnivariateML.Family.AsymmetricPairOverflow
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
@@ -245,11 +245,23 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     Parser Bool := do
   let status ← token
   if status == "scaleoverflow" || status == "scalezero" then
+    let a ← outputWord
+    guard (0 < a && a < stop)
+    let mode ← token
+    if mode == "levelsboundary" then
+      guard (n > 2)
+      let x ← outputWord
+      let y ← outputWord
+      let h ← readBox (grid 520 200)
+      let t ← readBox (grid 45 40)
+      let l ← readBox (grid 80 60)
+      let r ← readBox (grid 80 60)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Pair.Levels.Accept f xs x y h t l r a
+        (.limit (status == "scaleoverflow")))
+    guard (mode == "asymboundary")
     if hn : n = 2 then
       let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
-      let a ← outputWord
-      guard (0 < a && a < stop)
-      guard ((← token) == "asymboundary")
       let h ← readBox (grid 520 200)
       let t ← readBox (grid 45 40)
       let l ← readBox (grid 80 60)
@@ -263,6 +275,18 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (0 < a && a < stop && 0 < b && b < stop)
   guard ((← token) == "1")
   let mode ← token
+  if mode == "asymlevels" then
+    guard (n > 2)
+    let x ← outputWord
+    let y ← outputWord
+    let e ← binaryExponent
+    let h ← readBox (grid 520 200)
+    let t ← readBox (grid 45 40)
+    let s ← readBox (grid 45 40)
+    let l ← readBox (grid 80 60)
+    let r ← readBox (grid 80 60)
+    guard (← get).isEmpty
+    return decide (AsymmetricLogistic.Pair.Levels.Accept f xs x y h t l r a (.word s e b))
   if mode == "asympair" || mode == "asymgeneral" then
     if hn : n = 2 then
       let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)

@@ -31,7 +31,10 @@ The [general sweep](../validation/rounding/certificates/stress_shapes.md#general
 adds 212 finite positive pairs, 56 power overflows, 18 scale overflows
 and eight scales rounding to +0. The power test uses the relative range
 of the excesses and applies beyond pairs. Both scale boundary checks
-also certify the rounded power.
+also certify the rounded power. The [weighted checker](../lean/UnivariateML/Family/AsymmetricLevels.lean)
+extends the scalar proof to arbitrary multiplicities at two levels.
+The [repeated-level sweep](../validation/rounding/certificates/stress_shapes.md#repeated-levels)
+includes counts as unequal as 63 and 1.
 
 ## Joint normal milestone
 

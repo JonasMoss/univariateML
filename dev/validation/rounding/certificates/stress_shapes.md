@@ -161,3 +161,36 @@ these sweeps cover 469 requests with no deferrals. This is coverage of
 the specified generators. Other samples can still exhaust the witness
 precision or fall between the last finite cut and the sufficient
 overflow bound.
+
+## Repeated levels
+
+Run the [two-level generator](stress_levels.py) in the same environment.
+
+```sh
+nice -n 10 python3 stress_levels.py /tmp/u-produce
+```
+
+Each of the five families uses lower and upper counts (1,2), (2,1),
+(3,5), (1,63) and (63,1). The generator puts one upper observation
+first, then the lower observations, then the remaining upper observations.
+The five shape and excess settings include adjacent levels at one,
+a held shape of 2⁻³², and a sample spanning the binary64 range.
+The independent control bisects the difference of log odds at 110
+decimal digits. It uses the actual binary64 observations and holds.
+
+| Weighted result | Count |
+|---|---:|
+| Positive finite pair | 80 |
+| Scale overflow and finite power | 24 |
+| Scale rounding to +0 and finite power | 21 |
+
+For one certificate per family and outcome the script reverses the
+level words, flips the power word, changes one upper observation to
+the lower level, inserts a third level, and flips the scale word or
+swaps the boundary outcome. It rebinds modified requests so the
+checker has to evaluate the new sample.
+
+Lean accepted all 125 weighted certificates and rejected all 75
+alterations. All returned words and scale classifications agreed with
+the independent calculation. The original 469 cases and these 125
+exercise the validation producer. The installed fitter is unchanged.

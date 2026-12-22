@@ -97,6 +97,21 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
 
+    def test_two_levels(self):
+        q = wire.Request("burr", (2, 1, 2), 3)
+        box = wire.Box(0, 1)
+        finite = wire.Certificate(q, "ok", 1, 2, 1, (box, box), mode="asymlevels",
+                                  levels=(1, 2), exponent=0, scale_box=box, pair_logs=(box, box))
+        limit = wire.Certificate(q, "scalezero", 1, z=(box, box), mode="levelsboundary",
+                                 levels=(1, 2), pair_logs=(box, box))
+        for c in (finite, limit, replace(limit, status="scaleoverflow")):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), q), c)
+            for bad in (replace(c, levels=(1,)), replace(c, levels=(1, 2**64)),
+                        replace(c, request=replace(q, words=(1, 2))),
+                        replace(c, mode="asymgeneral"), replace(c, pair_logs=(box,))):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))

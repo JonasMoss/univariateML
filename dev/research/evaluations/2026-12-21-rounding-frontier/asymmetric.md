@@ -313,6 +313,38 @@ with $m=2^{-1000}$ even though the global bound fails there.
 Either test certifies overflow at a unique maximum without a
 scale estimate. See the [campaign](../../../validation/rounding/certificates/stress_shapes.md).
 
+### Two levels with multiplicities
+
+Let $u<v$ be the log excesses with counts $m,n$ respectively.
+Write $P=2n/(m+n)$ and $Q=2m/(m+n)$. For $h=k(v-u)/2$, eliminating
+the location score from the spread score gives
+
+$$
+P\psi_{A,B}(k(v-c))=1/h,\qquad Q\psi_{A,B}(k(u-c))=-1/h.
+$$
+
+Multiplying a response by a positive number scales both of its shapes.
+Write $a=PA$, $b=QB$, $d=PB$, $e=QA$. Subtract the two inverse log odds
+to eliminate $c$. On $h>\max(1/a,1/b)$ the equation becomes
+
+$$
+\frac{ah-1}{eh+1}\frac{bh-1}{dh+1}\exp(2h)=1.
+$$
+
+Both fractions are positive and strictly increasing there. The
+[bracket](../../../lean/UnivariateML/Family/AsymmetricPairBracket.lean)
+therefore needs just two endpoint comparisons. The C++ bisection uses
+the equivalent tanh equation and $ab=de$ to avoid subtracting two large
+quadratic terms. For $a\le b$ use $t=\log((b-1/h)/(e+1/h))$ and
+$c=u-t/k$. Otherwise use $t=\log((d+1/h)/(a-1/h))$ and $c=v-t/k$.
+
+The [checker](../../../lean/UnivariateML/Family/AsymmetricLevels.lean)
+derives both counts from the original sample. It proves uniqueness and
+checks the power word along with the scale word or a scale boundary.
+The scalar proof allows any positive multiplicities. The portable
+format limits total sample size to 64. Insufficient precision near a
+singular endpoint can still prevent a certificate.
+
 ### Constant samples
 
 For common positive excess $y$, choose scale $s=y$. Each log density

@@ -135,11 +135,12 @@ def alterations(records):
     for c in records:
         r = c.request
         if c.exponent is not None:
-            yield "wrong scale exponent", pair(replace(c, exponent=0))
+            yield "wrong scale exponent", pair(replace(c, exponent=0 if c.exponent else 1))
             yield "altered scale word", pair(replace(c, second=c.second ^ 2))
-            marker = f" {c.mode} {c.exponent} ".encode()
+            prefix = " ".join(map(str, (c.mode, *c.levels)))
+            marker = f" {prefix} {c.exponent} ".encode()
             for bad in ("-1075", "1024", "-0", "01"):
-                yield "invalid exponent", pair(c).replace(marker, f" {c.mode} {bad} ".encode())
+                yield "invalid exponent", pair(c).replace(marker, f" {prefix} {bad} ".encode())
         if r.family == "cauchy":
             for status in ("unbounded", "multiple", "unattained"):
                 if status != c.status:

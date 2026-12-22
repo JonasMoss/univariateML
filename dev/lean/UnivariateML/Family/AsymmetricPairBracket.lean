@@ -1,6 +1,7 @@
 module
 
 public import UnivariateML.Family.AsymmetricLogisticPublic
+import UnivariateML.Family.AsymmetricPairScore
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -43,33 +44,36 @@ theorem score_eqs (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
     rw [← hv']
     positivity
 
-private theorem factor_lt {x y a : ℝ} (ha : 0 < a) (hx : 0 < x) (h : x < y) :
-    (a * x - 1) / (a * x + 1) < (a * y - 1) / (a * y + 1) := by
+variable {C D : ℝ}
+
+private theorem factor_lt {x y a c : ℝ} (ha : 0 < a) (hc : 0 < c) (hx : 0 < x) (h : x < y) :
+    (a * x - 1) / (c * x + 1) < (a * y - 1) / (c * y + 1) := by
   have hy := hx.trans h
   apply (div_lt_div_iff₀ (by positivity) (by positivity)).mpr
-  linarith only [mul_lt_mul_of_pos_left h ha]
+  linarith only [mul_lt_mul_of_pos_left h ha, mul_lt_mul_of_pos_left h hc]
 
 private theorem ordered {x y : ℝ} (ha : 0 < A) (hb : 0 < B)
+    (hc : 0 < C) (hd : 0 < D)
     (hax : 1 < A * x) (hbx : 1 < B * x)
-    (hx : (B * x + 1) * (A * x + 1) ≤ (A * x - 1) * (B * x - 1) * exp (2 * x))
-    (hy : (A * y - 1) * (B * y - 1) * exp (2 * y) ≤ (B * y + 1) * (A * y + 1)) :
+    (hx : (D * x + 1) * (C * x + 1) ≤ (A * x - 1) * (B * x - 1) * exp (2 * x))
+    (hy : (A * y - 1) * (B * y - 1) * exp (2 * y) ≤ (D * y + 1) * (C * y + 1)) :
     y ≤ x := by
   by_contra! h
   have px : 0 < x := pos_of_mul_pos_right (zero_lt_one.trans hax) ha.le
   have py := px.trans h
   have ay := hax.trans (mul_lt_mul_of_pos_left h ha)
   have by' := hbx.trans (mul_lt_mul_of_pos_left h hb)
-  have lt := mul_lt_mul_of_pos_right (factor_lt ha px h)
-      (div_pos (sub_pos.mpr hbx) (by positivity : 0 < B * x + 1))
-  have lt' := lt.trans (mul_lt_mul_of_pos_left (factor_lt hb px h)
-      (div_pos (sub_pos.mpr ay) (by positivity : 0 < A * y + 1)))
+  have lt := mul_lt_mul_of_pos_right (factor_lt ha hc px h)
+      (div_pos (sub_pos.mpr hbx) (by positivity : 0 < D * x + 1))
+  have lt' := lt.trans (mul_lt_mul_of_pos_left (factor_lt hb hd px h)
+      (div_pos (sub_pos.mpr ay) (by positivity : 0 < C * y + 1)))
   have lt'' := (mul_lt_mul_of_pos_right lt' (exp_pos (2 * x))).trans
     (mul_lt_mul_of_pos_left (exp_lt_exp.mpr (show 2 * x < 2 * y by linarith))
-      (mul_pos (div_pos (sub_pos.mpr ay) (by positivity : 0 < A * y + 1))
-        (div_pos (sub_pos.mpr by') (by positivity : 0 < B * y + 1))))
+      (mul_pos (div_pos (sub_pos.mpr ay) (by positivity : 0 < C * y + 1))
+        (div_pos (sub_pos.mpr by') (by positivity : 0 < D * y + 1))))
   rw [div_mul_div_comm, div_mul_eq_mul_div, div_mul_div_comm, div_mul_eq_mul_div] at lt''
-  rw [mul_comm (B * x + 1)] at hx
-  rw [mul_comm (B * y + 1)] at hy
+  rw [mul_comm (D * x + 1)] at hx
+  rw [mul_comm (D * y + 1)] at hy
   exact (not_lt_of_ge ((div_le_one (by positivity)).mpr hy |>.trans
     ((one_le_div (by positivity)).mpr hx))) lt''
 
@@ -81,6 +85,32 @@ theorem upper_neg
   exact (div_le_iff₀ (exp_pos _)).mp hr
 
 /-- Bracket the scalar root using only endpoint comparisons. -/
+private theorem weightedBracket (ha : 0 < A) (hb : 0 < B)
+    (hc : 0 < C) (hd : 0 < D) (hh : 0 < h)
+    (hu : psi A D u = h⁻¹) (hv : psi C B v = -h⁻¹) (gap : u - v = 2 * h)
+    (hl : A * lo ≤ 1 ∨ B * lo ≤ 1 ∨
+      (A * lo - 1) * (B * lo - 1) * exp (2 * lo) ≤ (D * lo + 1) * (C * lo + 1))
+    (ha' : 1 < A * hi) (hb' : 1 < B * hi)
+    (hr : (D * hi + 1) * (C * hi + 1) ≤ (A * hi - 1) * (B * hi - 1) * exp (2 * hi)) :
+    lo ≤ h ∧ h ≤ hi := by
+  have up := (psi_log_odds ha hd hu)
+  have down := (psi_log_odds hc hb hv)
+  have ah : 1 < A * h := (div_lt_iff₀ hh).mp (by simpa using up.2.1)
+  have bh : 1 < B * h := (div_lt_iff₀ hh).mp (by simpa using neg_lt_neg down.1)
+  rw [psi_eq] at hu hv
+  field_simp at hu hv
+  have eq₁ : (A * h - 1) * exp u = D * h + 1 := by linarith only [hu]
+  have eq₂ : (C * h + 1) * exp v = B * h - 1 := by linarith only [hv]
+  have eq : (A * h - 1) * (B * h - 1) * exp (2 * h) = (D * h + 1) * (C * h + 1) := by
+    rw [← gap, exp_sub, ← eq₁, ← eq₂]
+    field_simp
+  refine ⟨?_, ordered ha hb hc hd ha' hb' hr eq.le⟩
+  rcases hl with l | l | l
+  · exact (lt_of_mul_lt_mul_left (l.trans_lt ah) ha.le).le
+  · exact (lt_of_mul_lt_mul_left (l.trans_lt bh) hb.le).le
+  · exact ordered ha hb hc hd ah bh eq.ge l
+
+/-- Bracket the scalar root using only endpoint comparisons. -/
 theorem bracket (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
     (hu : psi A B u = h⁻¹) (hv : psi A B v = -h⁻¹) (hd : u - v = 2 * h)
     (hl : A * lo ≤ 1 ∨ B * lo ≤ 1 ∨
@@ -88,15 +118,7 @@ theorem bracket (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
     (ha' : 1 < A * hi) (hb' : 1 < B * hi)
     (hr : (B * hi + 1) * (A * hi + 1) ≤ (A * hi - 1) * (B * hi - 1) * exp (2 * hi)) :
     lo ≤ h ∧ h ≤ hi := by
-  obtain ⟨ah, bh, eq₁, eq₂⟩ := score_eqs ha hb hh hu hv
-  have eq : (A * h - 1) * (B * h - 1) * exp (2 * h) = (B * h + 1) * (A * h + 1) := by
-    rw [← hd, exp_sub, ← eq₁, ← eq₂]
-    field_simp
-  refine ⟨?_, ordered ha hb ha' hb' hr eq.le⟩
-  rcases hl with l | l | l
-  · exact (lt_of_mul_lt_mul_left (l.trans_lt ah) ha.le).le
-  · exact (lt_of_mul_lt_mul_left (l.trans_lt bh) hb.le).le
-  · exact ordered ha hb ah bh eq.ge l
+  exact weightedBracket ha hb ha hb hh hu hv hd hl ha' hb' hr
 
 /-- Capping the argument of the increasing exponential preserves a lower
 bound, without asking for arithmetic on exponentially many bits. -/
@@ -107,26 +129,28 @@ def upperArg (H : Box) : ℚ :=
 def reduction (arg : ℚ) : ℕ :=
   if arg ≤ 4 then 4 else if arg ≤ 64 then 64 else if arg ≤ 128 then 128 else 256
 
-def Check (A B : ℚ) (H : Box) : Prop :=
+def WeightedCheck (A B C D : ℚ) (H : Box) : Prop :=
   (A * H.lo ≤ 1 ∨ B * H.lo ≤ 1 ∨
     (Covers (reduction (2 * H.lo)) 48 (2 * H.lo) ∧
       (A * H.lo - 1) * (B * H.lo - 1) * (bounds (reduction (2 * H.lo)) 48 (2 * H.lo)).hi ≤
-        (B * H.lo + 1) * (A * H.lo + 1))) ∧
+        (D * H.lo + 1) * (C * H.lo + 1))) ∧
   1 < A * H.hi ∧ 1 < B * H.hi ∧ Covers (reduction (upperArg H)) 48 (upperArg H) ∧
-    (B * H.hi + 1) * (A * H.hi + 1) ≤
+    (D * H.hi + 1) * (C * H.hi + 1) ≤
       (A * H.hi - 1) * (B * H.hi - 1) * (bounds (reduction (upperArg H)) 48 (upperArg H)).lo
 
-instance (A B : ℚ) (H : Box) : Decidable (Check A B H) := by
-  unfold Check
+instance (A B C D : ℚ) (H : Box) : Decidable (WeightedCheck A B C D H) := by
+  unfold WeightedCheck
   infer_instance
 
-theorem checked {A B : ℚ} {H : Box} (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
-    (hu : psi A B u = h⁻¹) (hv : psi A B v = -h⁻¹) (hd : u - v = 2 * h)
-    (hc : Check A B H) : H.Has h := by
-  obtain ⟨hl, ha', hb', hr, htop⟩ := hc
+theorem weighted_checked {A B C D : ℚ} {H : Box} (ha : 0 < A) (hb : 0 < B)
+    (hc : 0 < C) (hd : 0 < D) (hh : 0 < h)
+    (hu : psi A D u = h⁻¹) (hv : psi C B v = -h⁻¹) (gap : u - v = 2 * h)
+    (test : WeightedCheck A B C D H) : H.Has h := by
+  obtain ⟨hl, ha', hb', hr, htop⟩ := test
   have a : 1 < (A : ℝ) * H.hi := by exact_mod_cast ha'
   have b : 1 < (B : ℝ) * H.hi := by exact_mod_cast hb'
-  apply bracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hh hu hv hd _ a b
+  apply weightedBracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb)
+    (Rat.cast_pos.mpr hc) (Rat.cast_pos.mpr hd) hh hu hv gap _ a b
   · have arg : upperArg H ≤ 2 * H.hi := by
       unfold upperArg
       split_ifs <;> linarith
@@ -145,5 +169,12 @@ theorem checked {A B : ℚ} {H : Box} (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
     have lb : 1 < (B : ℝ) * H.lo := by exact_mod_cast lt_of_not_ge bl
     exact Or.inr (Or.inr (le_trans (mul_le_mul_of_nonneg_left lower
       (mul_nonneg (sub_nonneg.mpr la.le) (sub_nonneg.mpr lb.le))) (by exact_mod_cast bot)))
+
+abbrev Check (A B : ℚ) := WeightedCheck A B A B
+
+theorem checked {A B : ℚ} {H : Box} (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
+    (hu : psi A B u = h⁻¹) (hv : psi A B v = -h⁻¹) (hd : u - v = 2 * h)
+    (hc : Check A B H) : H.Has h := by
+  exact weighted_checked ha hb ha hb hh hu hv hd hc
 
 end UnivariateML.AsymmetricLogistic.Pair

@@ -228,9 +228,17 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (abs(logs.back()) >= asym::fine.reduction) reduced = true;
     if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;
   }
+  if (xs.size() > 2) {
+    auto proposal = asym_pair::propose(xs, logs, a, b, mu);
+    if (proposal != "defer") return proposal;
+  }
+  // Larger samples have already tried the scalar path above.
+  auto fallback = [&]() -> std::string {
+    return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
+  };
   Real c, k, regular, reflected;
   if (!asym::solve(logs, a, b, c, k, regular, reflected))
-    return asym_pair::propose(xs, logs, a, b, mu);
+    return fallback();
   // A log error delta shifts the standardized argument by k * delta.
   // For nearly constant data this can swamp the width of a score rectangle.
   // The center can also lie outside the ordinary exp range, even when
@@ -245,13 +253,13 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   bool fine = steep || (wide && !reduced) || k < Real("1e-7");
   for (const Real& z : logs) {
     const Real t = abs(k*(z-c));
-    if (t >= 16 && reduced) return asym_pair::propose(xs, logs, a, b, mu);
+    if (t >= 16 && reduced) return fallback();
     if (t > 10) fine = true;
   }
   const auto& grid = fine ? asym::fine : asym::ordinary;
   const double power = double(k), scale = double(exp(c));
   if (!(power > 0 && scale > 0) || !std::isfinite(scale))
-    return asym_pair::propose(xs, logs, a, b, mu);
+    return fallback();
   const int exponent = reduced ? std::ilogb(scale) : 0;
   const Real offset = exponent * log(Real(2));
   std::vector<Box> z;
@@ -298,5 +306,5 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       return out.str();
     }
   }
-  return asym_pair::propose(xs, logs, a, b, mu);
+  return fallback();
 }
