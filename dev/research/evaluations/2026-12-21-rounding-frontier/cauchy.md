@@ -194,13 +194,29 @@ $$
 \big(R(nD-V_0)-U_0 D\big)(D-R) \ge 2nR^2 D.
 $$
 
-The producer requires strict inclusion of both coordinate boxes in
-their proposed rounding cells, with one special case. If each sorted
-observation equals the negative of its reversed partner, reflection
-preserves the likelihood. Uniqueness forces the location to zero.
-The producer sets the center to zero, emits the positive zero word
-and still checks the disk and the scale cell. Examples include
-$[-1,0,1]$ and $[2,-2,1,-1]$.
+### Exact reflection and midpoint ties
+
+The producer requires strict inclusion of the scale box in its proposed
+rounding cell. For location it accepts either strict inclusion or a
+reflection identity. For sorted observations, C++ checks by exact
+rational arithmetic that each reversed pair has sum $x_1+x_n$.
+It proposes the correctly rounded midpoint of the two extremes using
+the integer mean routine.
+
+Lean independently computes the rational sample mean $c$ and checks
+that reflecting every observation about $c$ preserves the multiset.
+Consequently $L(l,t)=L(2c-l,t)$. Uniqueness forces the maximizing
+location to equal $c$, so Lean can check the singleton $[c,c]$ against
+the proposed rounding cell. This gives positive zero for $[-1,0,1]$
+and handles a location exactly halfway between two floating-point
+numbers even when the disk itself straddles the rounding cut.
+
+For example, four equally spaced levels $a,a+d,a+2d,a+3d$ with one
+observation each have location $a+3d/2$. The centered distances are
+$d/2$ and $3d/2$. The scale equation reduces to
+$s^4=(d/2)^2(3d/2)^2$, giving $s=\sqrt 3\,d/2$. For $d=2^{-1074}$,
+the location rounds down to $2d$ when $a=d$ and up to $4d$ when
+$a=2d$. In both cases the scale rounds to $d$.
 
 ### Rescaling the center grid
 
