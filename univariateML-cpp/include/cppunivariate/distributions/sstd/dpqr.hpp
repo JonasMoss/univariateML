@@ -199,7 +199,9 @@ inline double qsstd(double p, double mean, double sd, double nu, double xi, bool
   if (xi==1) return qstd(p,mean,sd,nu,lower_tail,log_p);
   double mu = 0.0;
   const double sigma = fs::sstd_sigma(nu, xi, mu);
-  const double z = sstd_skew_quantile(p,nu,xi,lower_tail,log_p);
+  // The two-word route needs a representable xi^2.
+  const double z = xi*xi>1e-290 && xi*xi<1e290 ? sstd_skew_quantile(p,nu,xi,lower_tail,log_p)
+    : fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return qstd(v, 0.0, 1.0, nu, true, true); });
   return mean + sd*(z-mu)/sigma;
 }
 template <typename Rng>

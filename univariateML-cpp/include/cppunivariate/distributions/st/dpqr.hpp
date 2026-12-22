@@ -22,11 +22,19 @@ inline double log_t_density(double logabs,double nu) {
 // ratio scaled by the value at the edge theta=atan(1/a), and that edge value
 // (1+t^2*(1+a^2)/nu)^(-nu/2) is kept as a two-word log. The logarithmic route
 // in wedge.hpp loses about |log P| units instead.
+// The ratio is 1+excess with excess=square*(cot(angle)^2-a^2)/edge, and the
+// difference of cotangents is formed from the difference of the angles, so
+// rounding the edge is not multiplied by nu/2.
 struct Wedge {
- double theta,unit,square,edge,half,power;
+ double theta,a,square,edge,half,power;
  double operator()(double u) const {
-  const double s=std::sin(theta*std::pow(u,power));
-  return s>0?std::pow(edge/(unit+square/s/s),half)*power*std::pow(u,power-1):0;
+  // power is one from nu=8 on.
+  const double left=power==1?1-u:-std::expm1(power*std::log(u)),w=power==1?u:1-left<.5?std::pow(u,power):1-left;
+  const double sine=std::sin(theta*w);
+  if(!(sine>0)) return 0;
+  const double difference=std::sin(theta*left)/sine/std::sin(theta);
+  const double excess=square*difference/edge*(std::cos(theta*w)/sine+a);
+  return std::exp(-half*std::log1p(excess))*power*(w/u);
  }
  double panel(double l,double r) const {
   const double mid=(l+r)*.5,width=(r-l)*.5;
@@ -50,7 +58,7 @@ inline missing_detail::BetaTail thin_tail(double t,double a,double nu) {
  const bool far=t>1e100;
  const auto square=far?missing_detail::Number{1,0}:cl::divide(cl::multiply({t,0},{t,0}),{nu,0});
  const auto edge=cl::add({far?0.0:1.0,0},cl::multiply(square,cl::add({1,0},cl::multiply({a,0},{a,0}))));
- const Wedge f{std::atan2(1.,a),far?0.0:1.0,square.high,edge.high,.5*nu,std::max(1.,8/nu)};
+ const Wedge f{std::atan2(1.,a),a,square.high,edge.high,.5*nu,std::max(1.,8/nu)};
  const double whole=f.panel(0,1),value=whole>0?f.adaptive(0,1,whole,1e-13*whole,10):0;
  if(!(value>0) || !std::isfinite(value)) return failed;
  const double factor=value*f.theta/cppunivariate::pi;
@@ -70,7 +78,7 @@ inline missing_detail::BetaTail upper_tail(double z,double a,double nu,double lo
  double ratio;
  if(!wide.in_log && !thin.in_log && !std::isnan(thin.natural)) ratio=thin.natural/wide.natural;
  else {
-  const auto lt=thin.in_log?thin.log:missing_detail::Number{log_thin,0};
+  const auto lt=thin.in_log?thin.log:thin.natural>0?cl::logarithm(thin.natural):missing_detail::Number{log_thin,0};
   const auto difference=cl::add(lt,cl::negative(wide.in_log?wide.log:cl::logarithm(wide.natural)));
   ratio=std::exp(difference.high);
  }
@@ -186,14 +194,23 @@ inline double qst(double p,double xi,double omega,double alpha,double nu,bool lo
  if(lp==0)return lower_tail?special::kPosInf:special::kNegInf;
  if(lp>-std::log(2.)){lp=special::fs_log1mexp(lp);lower_tail=!lower_tail;}
  double lo=-1,hi=1;
- for(int k=0;k<1024;++k){double q=pst(lo,0,1,alpha,nu,lower_tail,true);if(std::isnan(q))return q;if(lower_tail?q<=lp:q>=lp)break;lo*=2;if(!std::isfinite(lo))return special::kNegInf;}
- for(int k=0;k<1024;++k){double q=pst(hi,0,1,alpha,nu,lower_tail,true);if(std::isnan(q))return q;if(lower_tail?q>=lp:q<=lp)break;hi*=2;if(!std::isfinite(hi))return special::kPosInf;}
+ // The log tail falls by at most nu per unit of log|t|, so an endpoint may move
+ // by half of exp((q-lp)/nu) at once. The largest double is tested as well.
+ const double largest=std::numeric_limits<double>::max();
+ const auto farther=[&](double t,double q) {
+  const double next=t*std::max(2.,.5*std::exp(std::min(700.,(q-lp)/nu)));
+  return std::isfinite(next)?next:std::copysign(largest,t);
+ };
+ for(int k=0;k<1024;++k){double q=pst(lo,0,1,alpha,nu,lower_tail,true);if(std::isnan(q))return q;if(lower_tail?q<=lp:q>=lp)break;if(lo==-largest)return special::kNegInf;lo=farther(lo,q);}
+ for(int k=0;k<1024;++k){double q=pst(hi,0,1,alpha,nu,lower_tail,true);if(std::isnan(q))return q;if(lower_tail?q>=lp:q<=lp)break;if(hi==largest)return special::kPosInf;hi=farther(hi,q);}
  // Newton steps on the log tail inside the bracket. Bisection finishes what
  // they leave, so every failure still ends in a checked bracket or a NaN.
+ // A failed tail restores the bracket, since bisection may not need it.
+ const double first=lo,last=hi;
  double t0=lo/2+hi/2;
  for(int k=0;k<24;++k) {
   const double v=pst(t0,0,1,alpha,nu,lower_tail,true);
-  if(std::isnan(v))return v;
+  if(std::isnan(v)){lo=first;hi=last;break;}
   if(lower_tail?v<lp:v>lp)lo=t0;else hi=t0;
   const double step=(lower_tail?lp-v:v-lp)*std::exp(v-dst(t0,0,1,alpha,nu,true));
   const double next=t0+step;
@@ -212,7 +229,8 @@ inline double qst(double p,double xi,double omega,double alpha,double nu,bool lo
   if(t>0 && !tail.in_log && std::isnan(tail.natural)) tail=st_detail::upper_tail(t,a,nu,a>=1e6?special::skew_t_angular::thin_log(t,a,nu,ok,error):st_wedge_detail::thin_log(t,a,nu,ok));
   const double ld=dst(t,0,1,a,nu,true);
   double step=special::kNaN;
-  if(ok && !tail.in_log && target.small>=1e-290) step=(tail.natural-target.small)*std::exp(-ld);
+  if(ok && !tail.in_log && target.small>=1e-290)
+   step=(tail.natural-target.small)/tail.natural*std::exp(std::log(tail.natural)-ld);
   else if(ok && tail.in_log) {
    const auto difference=special::compensated_log::add(tail.log,special::compensated_log::negative(target.log_tail(target.small_lower)));
    step=(difference.high+difference.low)*std::exp(tail.log.high-ld);

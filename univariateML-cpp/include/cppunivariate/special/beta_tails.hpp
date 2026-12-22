@@ -187,15 +187,17 @@ inline bool symmetric_beta_logit_quantile(double input,double a,double b,
  return false;
 }
 // Newton steps inside a sign bracket [lo,hi] of the log tail. True once a step
-// is within rounding of t, or with a NaN answer once a tail is NaN; false
-// leaves the tightened bracket to bisection.
+// is within rounding of t. False leaves the tightened bracket to bisection. If
+// a tail fails the original bracket is restored, since bisection may not need
+// that point, and refuses if it does.
 template <typename Value>
 inline bool beta_logit_newton(double &lo,double &hi,double lp,double a,double b,
                               bool lower,Value value,double &answer) {
+ const double first=lo,last=hi;
  double t=lo*.5+hi*.5;
  for(int i=0;i<20;++i) {
   const double v=value(t);
-  if(std::isnan(v)) {answer=v;return true;}
+  if(std::isnan(v)) {lo=first;hi=last;return false;}
   if(lower ? v<lp : v>lp) lo=t; else hi=t;
   const double step=(lower?lp-v:v-lp)*std::exp(v-beta_logit_density(t,a,b,0));
   const double next=t+step;
