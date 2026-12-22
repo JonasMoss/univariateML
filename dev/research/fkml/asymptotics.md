@@ -1,0 +1,455 @@
+# Estimator limits below the FKML contact edges
+
+[Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
+Written proof, extending the ordinary Tukey
+[regular argument](../evaluations/2026-12-13-tukey-regular.md) and
+[two-endpoint experiment](../evaluations/2026-12-13-tukey-joint.md).
+Use the iid model, conventions, fitted square and strong consistency in
+[theory.md](theory.md). Truth is fixed. Both true shapes are **strictly
+below one**. The log likelihood here is the sum. First we prove the
+result when fast endpoints move freely. The last section handles every
+remaining nonempty subset of the four FKML coordinates.
+
+## Coordinates and scope
+
+Call a side fast if its true shape $t$ is at least $1/2$. On each fast
+side put $d=\sigma_0/t$ (a **fixed** normalizer) and let $h$ be the
+outward endpoint displacement divided by $d$. Thus a left endpoint
+moves from $L_0$ to $L_0-d_Lh_L$ and a right endpoint from $R_0$ to
+$R_0+d_Rh_R$. Use these local charts.
+
+* With no fast sides allow any nonempty subset of free FKML coordinates
+  and take $w$ to be those coordinates.
+* With one fast side and both location and scale free, replace location
+  by $h$. Take $w$ to be scale and the free shapes.
+* With two fast sides and both location and scale free, replace location
+  and scale by $(h_L,h_R)$. Take $w$ to be the free shapes. For endpoints
+  $L,R$, recover $\sigma=ab(R-L)/(a+b)$ and $\mu=(aL+bR)/(a+b)$.
+
+Shapes held at truth can be omitted in all three cases. The charts
+are smooth with nonsingular Jacobians near truth. Empty blocks below
+contribute zero. For $w$ use the cone $C$ requiring nonnegative increments
+of every free shape at $-1$, with all other increments unrestricted.
+Let $S$ be the $w$ score at fixed fast endpoints and $I=E_0 SS^T$.
+For quantile velocity $V$ the score at $Q(u)$ is $-(V/Q')'(u)$.
+Write $Z\sim N(0,I)$ and
+$v=\arg\max_{c\in C}(Z^Tc-c^TIc/2)$.
+
+## Result
+
+A global maximizer exists almost surely eventually and is unique with
+probability tending to one. For any measurable global choice the joint limit is
+
+$$
+\left(\sqrt n(\hat w-w_0), (r_j\hat h_j)_j,
+  2(\ell_{\max}-\ell_0)\right)
+\Rightarrow
+\left(v,(H_j)_j,v^TIv+2\sum_j F_j(H_j)\right).
+$$
+
+Here $j$ ranges over fast sides, $H_j$ maximizes $F_j$, and the processes
+and $Z$ are mutually independent.
+
+* At $t=1/2$, $r=\sqrt{n\log n}$ and $F(z)=Gz-z^2/2$ for
+  $G\sim N(0,1)$, so $H=G$.
+* At $1/2<t<1$, $r=n^t$, $\alpha=1/t$, $\beta=\alpha-1$.
+  Take a Poisson process $P$ on $(0,\infty)$ with intensity
+  $\nu(dy)=\alpha y^{\alpha-1}dy$, $A=\min P$, and
+  $D_*=\int y^{-1}(P-\nu)(dy)$, compensated in $L^1$ at zero
+  and $L^2$ at infinity. For $z>-A$ use
+  $$
+  F(z)=\beta\left(zD_*+\sum_{y\in P}
+           [\log(1+z/y)-z/y]\right).
+  $$
+  Elsewhere $F=-\infty$. The sum converges locally uniformly with
+  two derivatives since $\sum_{y>1}y^{-2}<\infty$ almost surely.
+  The derivative of $F$ decreases from positive infinity to negative infinity,
+  using $\sum_{y>1}1/y=\infty$ by compensation. Thus $H$ is unique.
+
+For example at $(a,b)=(0.6,0.9)$ the physical endpoint errors have
+different rates $n^{0.6},n^{0.9}$ and the two free shapes retain a
+joint root-$n$ Gaussian law.
+
+## Proof
+
+### Local bounds
+
+Work on a small fixed chart box around truth, allowing smooth extension
+through $-1$. Constants are uniform after shrinking the box.
+
+Call a side slow when its true shape is below $1/2$. On a slow side let $p$ be the corresponding tail probability and $t'$
+the trial shape. Choose $0<B<1/2$ above its positive part. At fixed
+interior data, through order $k=1,2$, derivatives of $\log p$ and
+$\log f$ are bounded by
+
+$$
+ C(1+|\log p|)^K p^{-kB}.
+$$
+
+Indeed in $s=\log p$ the absolute quantile derivative is comparable
+to $p^{t'}$, its next derivative is $O(p^{t'})$, and its parameter
+derivatives cost only logarithms. The quantile itself and its first
+two parameter derivatives are bounded by a log polynomial times
+$\max(1,p^{t'})$ by integrating the powers. Implicit differentiation
+twice gives the bound for $s$. Apply the chain rule to $-\log(\sigma D)$,
+whose derivatives at fixed $s$ and in $s$ cost only log polynomials.
+On compact interior intervals use smoothness.
+
+On a fast side let $y$ be the inward distance from the true endpoint in
+units $d$, and $x=y+h$. Near this edge the single-observation log density
+has the exact form
+
+$$
+ l=\beta(t')\log x + B_0(\theta)+R(x,\theta),\qquad
+ \beta(t')=1/t'-1,
+ \quad |\partial_x^k\partial_\theta^m R|\le C x^{\eta-k},
+ \quad k+m\le2,
+$$
+
+for some $\eta>0$ and smooth $B_0$, where parameter derivatives on
+the right keep $x$ fixed. Indeed
+$d\,x=(\sigma/t')p^{t'}[1+p^{1-t'}J(p,\theta)]$
+where the left side is the physical distance to the fitted endpoint.
+The opposite Box–Cox term divided by $p$ is smooth at zero, so $J$
+is smooth. Likewise $Q'=\sigma p^{t'-1}[1+p^{1-t'}K_0(p,\theta)]$
+with smooth $K_0$. Taking logs, the corrections and their first two
+derivatives in $(\log p,\theta)$ are $O(p^{1-t'}(1+|\log p|^2))$.
+Since $\partial\log x/\partial\log p$ is bounded away from zero,
+implicit differentiation in $(\log x,\theta)$ costs at most further
+log powers. Substitution into $-\log Q'$ proves the assertion with
+any sufficiently small $0<\eta<\inf\beta(t')$. At truth
+$P_0(y\le s)\sim s^{1/t}$ and its density is asymptotic to
+$t^{-1}s^{1/t-1}$.
+
+These bounds justify mean zero for all scores and $E_0 l_{ww}=-I$.
+In detail, interior density derivatives in the required directions
+are integrable uniformly in probability tails, by the slow bound
+with $2B<1$ and by $x^{\beta(t')}$ times log powers for $w$ derivatives
+at fast edges. A first $h$ derivative costs at most one extra inverse
+distance, still integrable. Hence the extended derivatives are continuous
+in $L^1$ by truncation to interior probability intervals. Integrate
+along coordinate segments and apply Fubini. At boundary crossings the
+density vanishes, as do first $w$ derivatives at moving slow edges
+since $1-t'-B>0$. Fast edges stay fixed in $w$ directions. Endpoint
+formulas are rational along segments, so crossings are finite unless
+identical. Differentiating the unit integral gives the identities.
+
+No nonzero full score direction vanishes identically. Otherwise
+$V/Q'$ is constant and tends to zero at the edges by the quantile
+bounds and $t'<1$. Differentiating $V=0$ gives
+$0=(\dot\sigma/\sigma)D+\dot a u^{a-1}\log u+
+\dot b(1-u)^{b-1}\log(1-u)$. Divide by $u^{a-1}$ at zero to
+recover $\dot a=\dot\sigma=0$, then $\dot b=\dot\mu=0$.
+Thus $I$ is positive definite and the full score outer product has
+positive definite integral on a sufficiently large compact interior interval.
+
+### Preliminary localization and concavity
+
+By [theory.md](theory.md), eventually the superlevel set of truth is
+confined to a compact box and shrinks to truth. The fitted parameter
+restrictions are relatively closed, so upper semicontinuity gives
+attainment there. To sharpen the confinement, the density extended by
+zero is locally Hölder in parameters with integrable envelope
+$g(x)$ and some exponent $\gamma>0$. On fast edges this follows from
+$f=O(x^{\beta(t')})$, $\|\nabla f\|=O(x^{\beta(t')-1})$
+by splitting distances at twice the displacement size, with
+$0<\gamma<\min(1,\inf\beta(t'))$. On slow edges use the first
+derivative bound $Cp^{1-t'-B}$ times log powers. For positive slow
+truth this is bounded on a bounded tail region. For nonpositive truth
+shrink the box so $\max(0,-\inf t')<A<1-\sup t'-B$.
+Then the absolute observation is at most $Cp^{-A}$ and the derivative
+is bounded by an integrable power of absolute distance. Zero extension
+preserves the bound by continuity at crossings.
+
+On the compact interior interval above, Taylor expansion of the density
+root gives a squared Hellinger lower bound $c\|\theta-\theta_0\|^2$.
+Cover the local box by polynomially many balls of radius $n^{-4/\gamma}$.
+The envelope $f_{\rm centre}+Cn^{-4}g$ in a ball has affinity with
+truth at most $1-c'\|\theta_{\rm centre}-\theta_0\|^2+O(n^{-2})$
+by Cauchy–Schwarz. Markov on the square root likelihood ratio raises
+this bound to power $n$. A union bound thus confines all maximizers to
+a ball of radius $M\sqrt{\log n/n}$ with high probability for large $M$.
+
+On this ball the slow tails remain interior with high probability.
+Both true probability tails of every observation exceed $1/(n\log n)$ with high probability.
+Before any slow tail changes by a factor two, the derivative bound on
+its logarithm limits the change in log probability to
+$O(\sqrt{\log n/n}(n\log n)^B(1+\log n)^K)=o(1)$.
+Thus slow-side Hessians have an integrable true envelope on the ball.
+The remaining support restrictions are linear $y_i+h>0$ at fast edges.
+
+The summed Hessian is strictly negative definite uniformly on this
+convex feasible neighborhood with high probability. To see this, first
+omit fast tails $y<\epsilon$. For fixed $\epsilon$, the average
+remaining Hessian converges uniformly to its truncated true expectation
+by interior continuity and slow-tail domination. As $\epsilon$ decreases,
+its $ww$ block tends to $-I$, cross blocks stay bounded (at worst
+$O(1/y)$), and each fast diagonal tends to $-\infty$ by the
+$-\beta/y^2$ leading term. On the omitted tails the **upper** Hessian
+bound is a constant times the identity, uniformly even arbitrarily
+close to contact. Indeed the own $hh$ entry is at most $-c/x^2$,
+its mixed entries are $O(1/x)$, and the remaining block is bounded
+above since $\beta''(t')\log x\le0$ and shape is a coordinate.
+Complete the square. The omitted fraction tends to zero as
+$\epsilon\downarrow0$, proving strict negativity by choosing a small
+fixed cutoff. This also proves high-probability uniqueness.
+
+### Local experiment
+
+Write $z_j=r_jh_j$, $c=\sqrt n(w-w_0)$. We show joint convergence
+of the log likelihood increments to
+$Z^Tc-c^TIc/2+\sum_jF_j(z_j)$, locally uniformly on the strict
+limiting domain. For fractional sides this means bounded sets staying
+a positive distance from the random boundary, with convergence jointly
+with the scaled sample gaps. The details below also give the independence
+in the theorem.
+
+First consider the linear score terms. Use $Y=ry$ for each fast side.
+For a fractional side, the points $Y_i$ have a Poisson limit with
+intensity $\nu$ by the multinomial rare-event limit on bounded
+intervals. The two tails are disjoint there, so the limits are independent.
+The score at truth is $\beta/y+O(1+y^{-1+\eta})$ close to this
+edge, with finite second moment away from it (at another fast edge
+only the smooth coefficients vary). Center each part. On $Y\le T$
+the normalized residual tends to zero in $L^1$ for fixed $T$, by
+integrating the displayed bound against the tail density. The contribution
+of $Y<\delta$ to the normalized leading term is bounded in $L^1$ by
+$C\delta^{\alpha-1}$. On $Y>T$ the centered normalized score sum has
+variance at most $CT^{\alpha-2}+O(n/r^2)$ by integration up to fixed
+small physical distance and the second moment on the rest. Thus the
+normalized score tends to $\beta D_*$ jointly with the point process
+and its minimum.
+
+At a critical side the leading score is $1/y$. Restrict that pole to
+a fixed small neighborhood and $y\ge1/r$. The omitted smaller region
+has probability $O(n/r^2)$ of any hit and normalized expected pole
+sum of that same order. The centered residual is negligible in $L^2$
+by the positive exponent $\eta$. The truncated centered pole sum divided
+by $r$ has variance asymptotic to $2n\log r/r^2\to1$. The contribution
+to the variance from $1/r\le y\le C/r$ vanishes for each fixed $C$,
+giving Lindeberg. Cross covariances between critical terms vanish
+by disjoint truncation neighborhoods and finite first moments.
+Cross covariances with the ordinary normalized $w$ score vanish since
+$S=O(1+|\log y|)$ there. The vector CLT therefore gives independent
+critical normals and $Z$. For independence from the fractional point
+processes, include counts in finitely many bounded fractional intervals
+in the characteristic function. On their union (probability $O(1/n)$)
+a single normalized summand of the central limit theorem tends to zero in the sense that
+$n$ times its expected absolute size there is $o(1)$, by Cauchy–Schwarz
+and integrability of $\|S\|^2$, with the critical poles absent there.
+Thus in the single-draw characteristic function the mixed product of
+the two exponential increments is $o(1/n)$. Taking the $n$th power
+gives independence. Truncation as above completes the joint score limit.
+
+For the second-order increments work on bounded scaled boxes.
+On a fractional side require $\min_i Y_i+z\ge\delta>0$.
+On a critical side $\min_i Y_i\to\infty$ in probability since
+$n/r^2\to0$. Thus throughout the segments from truth the ratios
+$(y_i+h)/y_i$ are bounded below by a positive constant, and above
+by a tight random constant (the fractional minimum has positive limit
+almost surely). The $ww$ Hessian divided by $n$ converges uniformly
+to $-I$ by truncation and the integrable log envelope at fast edges.
+Every mixed term involving a fast coordinate vanishes after scaling,
+by the integrable $1/y$ bound on its own side and $\sqrt n/r\to0$.
+This includes mixed derivatives between the two fast coordinates.
+
+On each fast side subtract the exact pole curvature
+$-\beta(t')/(y+h)^2$ in a fixed small neighborhood. The remaining
+own curvature divided by $r^2$ and summed is negligible uniformly:
+away from that edge use the integrable envelope, and near it bound by
+$C(1+y^{-2+\eta})$ with a tight multiplier. On $y\ge\epsilon/r$
+the expected normalized sum of this bound is at most
+$$
+ C\frac n{r^2}\left(1+\int_{\epsilon/r}^{1}y^{\alpha-3+\eta}dy\right)
+ \longrightarrow0
+$$
+for each fixed $\epsilon>0$, and the chance of any smaller gap has
+limsup at most $C\epsilon^\alpha$. Here $\alpha=2$ at criticality.
+
+For the critical pole, $\sum_i Y_i^{-2}\to1$ in probability:
+truncation at $Y=1$ has expectation asymptotic to $2n\log r/r^2$
+and variance $O(n/r^2)$, with negligible probability of discarded
+points. Bounded translations of $Y$ preserve this limit uniformly
+since the minimum diverges. For the fractional pole,
+$\sum_i(Y_i+z)^{-2}$ converges to $\sum_{y\in P}(y+z)^{-2}$
+uniformly with the stated clearance. Above $T>2\sup|z|$ the expected
+tail is bounded by $CT^{\alpha-2}+O(n/r^2)$, and below $T$ this
+follows by point convergence and convergence of the minimum. The
+poles outside the chosen physical neighborhoods are negligible by
+$n/r^2\to0$. Coefficients $\beta(t')$ converge uniformly to their
+true values. Integrating these Hessians twice along the segments
+now gives exactly the claimed processes.
+
+### From the local maximum to the global fit
+
+For precision, couple the joint scores, fractional point measures
+and minima, and the local uniform error bounds along a subsequence
+with almost sure convergence by the Skorokhod representation theorem.
+One may take countably many integer box sizes and positive rational
+clearances (including smaller clearances for the segment to zero),
+extending the translated pole sums continuously by replacing
+denominators $Y+z$ by $\max(Y+z,\delta)$ for each clearance.
+The preceding estimates give convergence in the corresponding spaces
+of continuous functions on compact boxes. Include the indicators of
+successful confinement and concavity, which tend to one. If needed,
+one can recover the samples, hence the measurable maximizing choices,
+via conditional sampling given these statistics.
+
+For each limiting realization the unique maximizing point has strict
+fractional clearance. Take an arbitrarily small closed ball about it
+intersected with the fixed cone, remaining inside the strict support
+domain. Eventually this lies in the feasible preliminary neighborhood
+in scaled coordinates. On its spherical boundary the limiting value
+is strictly smaller than at the center by compactness and uniqueness.
+Uniform convergence preserves the gap. A global maximizer outside the
+ball would contradict that gap by concavity along the line segment
+from the center to the maximizer. Thus the maximizing choices converge
+to the stated point, and local uniform convergence gives the value
+limit. The quadratic part at its maximum equals $v^TIv/2$ by optimizing
+on the ray through $v$. This proves the theorem.
+
+## Extension to arbitrary FKML holds
+
+Allow any nonempty subset of free coordinates, holding the rest at truth.
+The distinction between FKML coordinates and median–IQR coordinates
+matters here. Assume at least one fast side, since the regular case is
+already covered.
+
+### Recipe for the joint law
+
+Take the local variables
+$P=\sigma_0/\sigma$, $B=(\mu-\mu_0)/\sigma$, reciprocal trial
+shapes $u_j=1/t'_j$ on fast sides and original trial shapes on slow
+sides. Holds simply fix variables. Fast endpoint movements obey
+
+$$
+ k_L=P h_L=t_L(u_L-B)-P,\qquad
+ k_R=P h_R=t_R(u_R+B)-P
+$$
+
+where each formula is used only on fast sides. These are linear forms
+in the free increments from truth. Take a basis of the nonzero rows,
+choosing rows in order of **decreasing rate** $r_j$ and skipping
+dependent ones. Write $s_i=k_i$ for the selected rows and
+$k_j=\sum_i M_{ji}s_i$ for all fast rows. Complete to linear coordinates
+$(s,w')$ with any independent remaining variables, always retaining the
+slow shapes when free. Here $w'$ denotes increments, so truth is zero.
+For $z_i=r_i s_i$ define
+
+$$
+ b_j(z)=\sum_{i:r_i=r_j}M_{ji}z_i.
+$$
+
+Then under the same assumptions the preceding theorem holds with the
+following replacements.
+
+1. Use $\sqrt n\,w'$ for the regular block. Compute the information
+   and cone projection for variations of $w'$ at fixed $s=0$.
+2. The vector $(r_i\hat s_i)_i$ converges jointly to the unique maximizer
+   $z_*$ of $\sum_j F_j(b_j(z))$. Each physical normalized displacement
+   $r_j\hat h_j$ converges to $b_j(z_*)$. If this is zero because a
+   slower row is linked to a faster one, use the exact row identity
+   $P h_j=M_{ji}s_i$ for its faster rate. A zero row fixes the endpoint.
+3. The contribution to twice the gain from fast endpoints is
+   $2\sum_j F_j(b_j(z_*))$. Existence and uniqueness conclusions persist.
+
+The objective is strictly concave on its finite domain since every
+basis row occurs separately. Each univariate term is bounded above,
+goes to negative infinity at a finite infeasible boundary and is
+coercive at infinity on its domain. Thus the joint maximum exists with
+strict clearance. For no basis rows use zero displacements and zero
+endpoint gain.
+
+For instance, with only location free and two unequal fast shapes,
+the larger shape sets the rate for location. The slower edge makes no
+first-order contribution to the likelihood gain. At equal fast shapes
+the two row signs are opposite and the criterion becomes
+$F_L(z)+F_R(-z)$ when the left row is selected.
+
+### Proof
+
+Confinement to the preliminary neighborhood, including the slow-side
+interior assertion, transfers by the smooth chart change from the
+all-free model. The common superlevel bound in that proof applies to
+all points beating truth. Use a new ball enlarged by a fixed factor
+as necessary. In these coordinates support requires only affine
+inequalities $P y+k_j>0$ at fast edges. The slow restrictions
+are inactive there with high probability apart from the parameter
+cone at $-1$.
+
+Concavity needs a separate check because of the chart change. In the
+full space use $k_j$ and complementary linear coordinates. Each fast
+edge expansion becomes
+
+$$
+ (u_j-1)\log(P y+k_j)+\widetilde B_0+
+ R((P y+k_j)/P,\theta),
+$$
+
+with smooth $\widetilde B_0$. Write $q=P y+k_j$ and let $e$ be a
+unit direction. Twice differentiating the first term gives
+$-(u_j-1)(q_e/q)^2+2(u_j)_e q_e/q$. The absolute second derivative
+of the remainder is bounded by
+$C q^\eta[1+(q_e/q)^2]$ by the previous derivative bounds, since
+$P$ is bounded away from zero and $P,q$ are affine. Hence the
+directional curvature is bounded **above** by a uniform constant
+even near contact, by completing the square. At truth the $k_j$
+diagonal still has leading term $-\beta/y^2$, its mixed terms
+are $O(1/y)$, and the complementary block has the information
+identity since it fixes all fast endpoints at $k=0$. This follows
+also by transforming the old fixed-endpoint block and using its
+mean-zero score. Thus the same truncation proof gives strict
+concavity on the full feasible ball, hence on every affine restriction.
+
+Finally for bounded $z$ and $c=\sqrt n\, w'$ the full original
+scaled chart coordinates satisfy uniformly
+
+$$
+ r_jh_j=P^{-1}\sum_i M_{ji}(r_j/r_i)z_i=b_j(z)+o(1),\qquad
+ \sqrt n(w-w_0)=Jc+o(1).
+$$
+
+Indeed every nonzero coefficient uses a row of at least the same
+rate by the basis order. All $s_i$ are $o(n^{-1/2})$. Here $J$ is
+the Jacobian of the old full regular coordinates with respect to $w'$
+at zero, of full column rank by chart invertibility and zero fast
+movement for $s=0$. Thus the regular score limit is $J^TZ$ with
+information $J^TIJ$, independent of the fast processes. Every bounded
+box with strict limiting clearance maps inside the full domain with
+positive clearance eventually under the previous coupling. The local
+uniform convergence therefore gives the stated restricted criterion.
+The small-ball concavity argument now applies in the new **linear**
+coordinates, proving the extension.
+
+## Selection at the lower bounds
+
+In either chart the vector of exact lower-bound indicators for the
+free shapes whose truths equal $-1$ converges jointly with the theorem
+to the indicators $1_{\{v_j=0\}}$ of their projected Gaussian solution
+(using the corresponding regular block). In particular one such constraint
+alone binds with limiting probability one half. With two constraints the
+joint weights depend on the information matrix.
+
+Indeed fix the projected active set. The solution on the other coordinates
+is their inverse principal information matrix times the corresponding
+score. At each active coordinate the residual gradient is a nonzero
+linear functional of the Gaussian score (its own coefficient is one).
+Outside a finite union of null hyperplanes all active residuals are
+therefore strictly negative. Under the preceding coupling, positive
+limiting coordinates force eventual slack. For a zero coordinate the
+derivative at the fitted point in the scaled positive coordinate direction
+must eventually be negative. To see this, take a sufficiently short
+backward difference in the smooth extension beyond $-1$.
+The limiting backward slope is strictly negative, uniform convergence
+preserves this, and concavity bounds the derivative from above by that
+slope. The local estimates and concavity proof apply on the enlarged ball
+without the lower constraint. A slack optimum would have zero derivative,
+proving eventual binding.
+
+## Remaining cases
+
+An endpoint shape exactly one changes the boundary density and invalidates
+the uniform positive lower bound on $\beta$. Contact edges and the uniform
+corner require a separate argument. This result concerns exact global
+optimization. It does not certify a search algorithm or give finite-sample
+almost-everywhere uniqueness. No formal verification is claimed.
