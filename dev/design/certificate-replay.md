@@ -1,4 +1,4 @@
-# Certificate replay (consolidation step 8)
+# Certificate replay
 
 Design, 2026-11-14 (job `cert-replay`, TASK-214.26), against master
 `7f12c88d`. Prototype: [`cert-replay.py`](../validation/cert-replay.py)
