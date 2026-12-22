@@ -95,7 +95,7 @@ struct Poll {
     if (!fkml_detail::valid(p.mu,p.sigma,p.a,p.b)) return;
     long double value=0;
     for (double y : x) {
-      const double ld=distributions::dfkml(y,p.mu,p.sigma,p.a,p.b,true);
+      const double ld=fit_detail::trial_log_density(y,p.mu,p.sigma,p.a,p.b);
       if (!std::isfinite(ld)) return;
       value+=ld;
     }
@@ -200,12 +200,24 @@ inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int max
     return std::vector<double>{1,-1,NAN};
   };
   for (double a : faces(h.a)) for (double b : faces(h.b)) {
-    const auto p=poll.solve(a,b,tol);
+    auto p=poll.solve(a,b,tol);
     if (poll.stopped) {
       FitResult error{FitStatus::budget};
       error.evaluations=poll.used;
       return error;
     }
+    if (!std::isfinite(p.ll)) continue;
+    if (poll.used>=maxit) {
+      FitResult error{FitStatus::budget};
+      error.evaluations=poll.used;
+      return error;
+    }
+    ++poll.used;
+    long double replay=0;
+    for (double y : x)
+      replay+=distributions::dfkml(y,p.mu,p.sigma,p.a,p.b,true);
+    p.ll=static_cast<double>(replay);
+    if (!std::isfinite(p.ll)) return {FitStatus::failed};
     if (p.ll>best.ll) best=p;
   }
   if (!std::isfinite(best.ll) ||

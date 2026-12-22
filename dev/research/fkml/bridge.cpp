@@ -45,7 +45,7 @@ Rcpp::List fkml_search(Rcpp::NumericVector x, double tol, int iterlim, double a,
     out["mu_interval"]=Rcpp::NumericVector::create(fit.mu_lower,fit.mu_upper);
     out["mu_interval_error"]=Rcpp::NumericVector::create(fit.mu_lower_error,fit.mu_upper_error);
   }
-  if (fit.status==fk::FitStatus::uniform_interval ||
+  if (fit.status==fk::FitStatus::certified || fit.status==fk::FitStatus::uniform_interval ||
       fit.status==fk::FitStatus::uncertified || fit.status==fk::FitStatus::exact_uniform) {
     out["coefficients"]=Rcpp::NumericVector::create(
         Rcpp::Named("mu")=fit.mu, Rcpp::Named("sigma")=fit.sigma,

@@ -1,6 +1,7 @@
 #pragma once
 #include <cppunivariate/distributions/fkml/dpqr.hpp>
 #include "holds.hpp"
+#include "trial.hpp"
 #include <cppunivariate/core/outcome.hpp>
 
 #include <array>
@@ -10,7 +11,7 @@ namespace cppunivariate {
 namespace fkml {
 
 enum class FitStatus { invalid, unbounded, unresolved, exact_uniform, uncertified, budget, failed,
-                       infeasible, uniform_interval };
+                       infeasible, uniform_interval, certified };
 
 inline std::string status_name(FitStatus status) {
   switch (status) {
@@ -19,6 +20,7 @@ inline std::string status_name(FitStatus status) {
     case FitStatus::invalid: return "invalid";
     case FitStatus::unbounded: return "unbounded";
     case FitStatus::unresolved: return "unresolved";
+    case FitStatus::certified: return "certified";
     case FitStatus::exact_uniform: return "exact_uniform";
     case FitStatus::uncertified: return "uncertified";
     case FitStatus::budget: return "budget";
@@ -42,6 +44,7 @@ inline FitOutcome outcome(const FitResult &fit) {
     case FitStatus::invalid: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case FitStatus::unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
     case FitStatus::unresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
+    case FitStatus::certified: return FitOutcome::singleton(true);
     case FitStatus::exact_uniform: return FitOutcome::singleton(true);
     case FitStatus::uncertified: return FitOutcome::undetermined();
     case FitStatus::budget: return FitOutcome::budget();
@@ -101,7 +104,7 @@ struct Search {
     }
     long double value = 0;
     for (double y : x) {
-      const double ld = distributions::dfkml(y,p.mu,p.sigma,a,b,true);
+      const double ld = trial_log_density(y,p.mu,p.sigma,a,b);
       if (!std::isfinite(ld)) return;
       value += ld;
     }
@@ -222,12 +225,23 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
   };
   fit_detail::Point best;
   for (double i : faces(uniform ? 1 : a)) for (double j : faces(uniform ? 1 : b)) {
-    const auto p=search.solve(i,j,tol);
+    auto p=search.solve(i,j,tol);
     if (search.stopped || !std::isfinite(p.value)) {
       FitResult error{search.stopped ? FitStatus::budget : FitStatus::failed};
       error.evaluations=search.used;
       return error;
     }
+    if (search.used>=maxit) {
+      FitResult error{FitStatus::budget};
+      error.evaluations=search.used;
+      return error;
+    }
+    ++search.used;
+    long double replay=0;
+    for (double y : x)
+      replay+=distributions::dfkml(y,p.mu,p.sigma,p.z[2],p.z[3],true);
+    p.value=static_cast<double>(replay);
+    if (!std::isfinite(p.value)) return {FitStatus::failed};
     if (p.value>best.value) best=p;
   }
   if (!holds_detail::within(s.minimum,best.mu,best.sigma,best.z[2]) ||

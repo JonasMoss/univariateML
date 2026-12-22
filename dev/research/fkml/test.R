@@ -28,7 +28,7 @@ params <- list(mu=0, sigma=1, a=0, b=0)
 for (mask in 0:14) {
   fixed <- params[as.logical(intToBits(mask)[1:4])]
   result <- suppressWarnings(do.call(mlfkml, c(list(x=seq(-2,2,length.out=9)), fixed)))
-  stopifnot(result$status %in% c("uncertified","exact_uniform","uniform_interval"),
+  stopifnot(result$status %in% c("uncertified","certified","exact_uniform","uniform_interval"),
             all(result$coefficients[names(fixed)]==unlist(fixed)))
 }
 cat("All 15 hold patterns passed\n")
