@@ -2,7 +2,7 @@
 
 ## Purpose
 
-univariateML studies **solid maximum likelihood** across about a hundred univariate
+univariateML studies **solid maximum likelihood** across 88 univariate
 families. Every fit must verify an estimate, flag an unverified one, or explain
 precisely why there is no estimate. Study the model closure in this order.
 
