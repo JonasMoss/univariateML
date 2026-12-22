@@ -243,6 +243,9 @@ gives independence. Truncation as above completes the joint score limit.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
+When integrating along the segment from zero use clearance
+$\min(\min_i Y_i,\delta)$, or a smaller positive rational clearance
+on each limiting realization once the minima converge.
 On a critical side $\min_i Y_i\to\infty$ in probability since
 $n/r^2\to0$. Thus throughout the segments from truth the ratios
 $(y_i+h)/y_i$ are bounded below by a positive constant, and above
