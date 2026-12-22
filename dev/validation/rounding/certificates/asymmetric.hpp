@@ -47,7 +47,9 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
   if (!(span > 0)) return false;
   Real intercept = log(B / A);
   Real slope = 1;
-  if (abs(intercept) > 32) return false;
+  if (abs(intercept) > 46) return false;
+  // Start close to the quadratic limit for large balanced shapes.
+  if (A == B && A > 1) slope = sqrt(2 / A);
   for (int step = 0; step < 96; ++step) {
     Real f = 0, g = -Real(logs.size()) / slope;
     Real h = 0, j = 0, l = -g / slope;
@@ -86,6 +88,10 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       Real floor = q / h;
       if (floor >= cap && A != B) floor = (q + abs(signed_q)) / (2*h);
       aspect = floor < cap ? (floor + cap) / 2 : Real(0);
+      // On a horizontal face, subdividing c recovers cancellation
+      // between observations. The limiting derivative is signed_q.
+      if (aspect == 0 && A != B && abs(signed_q) > 0 && floor*abs(signed_q) < v)
+        aspect = (floor + v / abs(signed_q)) / 2;
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
       return precision < Real("1e20") && abs(center) < 746;
@@ -124,10 +130,36 @@ bool split_face(const Grid& grid, const std::vector<Box>& out,
   return lower ? low >= 0 && high >= 0 : low <= 0 && high <= 0;
 }
 
+// Bound the spread score on a fixed-precision face. Restricting the
+// location by delta tightens the exponential via exp(k*delta) >= 1+k*delta.
+bool spread_part(const Grid& grid, const std::vector<Box>& out,
+                 const std::vector<Box>& logs, const Box& c, const Integer& k,
+                 const rect::Rat& A, const rect::Rat& B, bool lower,
+                 const rect::Rat& left, const rect::Rat& right, int depth) {
+  using rect::Rat;
+  const auto& unit = grid.unit;
+  const Rat step = Rat(k) / (unit*unit);
+  const Rat up = 1 + step*(c.hi - right), down = 1 + step*(left - c.lo);
+  Rat score = -Rat(logs.size())*unit/k;
+  auto response = [&](const Rat& u) -> Rat { return (A*u - B*unit)/(unit + u); };
+  for (std::size_t i = 0; i < logs.size(); ++i) {
+    const auto& e = out[out.size()-logs.size()+i];
+    const Rat a = logs[i].lo - right, b = logs[i].hi - left;
+    const Rat l = response(e.lo*up), h = response(e.hi/down);
+    const Rat al = a*l, ah = a*h, bl = b*l, bh = b*h;
+    score += (lower ? std::min({al, ah, bl, bh}) : std::max({al, ah, bl, bh})) / unit;
+  }
+  if (lower ? score >= 0 : score <= 0) return true;
+  if (!depth) return false;
+  const Rat mid = (left+right)/2;
+  return spread_part(grid, out, logs, c, k, A, B, lower, left, mid, depth-1) &&
+         spread_part(grid, out, logs, c, k, A, B, lower, mid, right, depth-1);
+}
+
 // Check the worst score bound on one full face. All affine, product and
 // response bounds below use the transmitted grid, including the log errors.
 bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
-          const rect::Rat& A, const rect::Rat& B, int side, bool reflected) {
+          const rect::Rat& A, const rect::Rat& B, int side, bool reflected, int reduction) {
   const Integer& unit = grid.unit;
   const bool vertical = side < 2;
   const bool lower = side == 0 || side == 3;
@@ -136,7 +168,6 @@ bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs,
   if (side == 2) k.hi = k.lo;
   if (side == 3) k.lo = k.hi;
   rect::Rat score = 0;
-  if (!vertical) score = -rect::Rat(logs.size()) * unit / k.lo;
   auto response = [&](const Integer& e) -> rect::Rat {
     return (A * e - B * unit) / (unit + e);
   };
@@ -144,19 +175,16 @@ bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs,
     const Integer a = z.lo - c.hi, b = z.hi - c.lo;
     const Real lo = Real(a * (a < 0 ? k.hi : k.lo)) / Real(unit * unit);
     const Real hi = Real(b * (b < 0 ? k.lo : k.hi)) / Real(unit * unit);
-    if (lo <= -16 || hi >= 16) return false;
+    if (lo <= -reduction || hi >= reduction) return false;
     const Box e = powers(grid, lo, hi);
+    if (e.lo <= 0 || e.hi >= grid.bound) return false;
     out.push_back(e);
-    if (vertical && reflected) continue;
-    if (vertical) score += response(lower ? e.lo : e.hi);
-    else {
-      const rect::Rat l = response(e.lo), h = response(e.hi);
-      const rect::Rat al = a*l, ah = a*h, bl = b*l, bh = b*h;
-      score += (lower ? std::min({al, ah, bl, bh}) : std::max({al, ah, bl, bh})) / unit;
-    }
+    if (vertical && !reflected) score += response(lower ? e.lo : e.hi);
   }
+  if (!vertical)
+    return spread_part(grid, out, logs, c, k.lo, A, B, lower, c.lo, c.hi, 6);
   if (lower ? score >= 0 : score <= 0) return true;
-  return vertical && split_face(grid, out, logs, c, k, A, B, lower);
+  return split_face(grid, out, logs, c, k, A, B, lower);
 }
 
 bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
@@ -200,7 +228,12 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   if (abs(c) >= asym::fine.reduction || (abs(c) > 40 && !steep)) reduced = true;
   // A binary scale offset restores range, but does not reduce k times
   // the log enclosure error. Use the fine grid for steep fits even then.
-  const bool fine = steep || (wide && !reduced);
+  bool fine = steep || (wide && !reduced) || k < Real("1e-7");
+  for (const Real& z : logs) {
+    const Real t = abs(k*(z-c));
+    if (t >= 16 && reduced) return "defer";
+    if (t > 10) fine = true;
+  }
   const auto& grid = fine ? asym::fine : asym::ordinary;
   const double power = double(k), scale = double(exp(c));
   if (!(power > 0 && scale > 0) || !std::isfinite(scale)) return "defer";
@@ -231,8 +264,12 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       if (!asym::fits(grid, result, scale, exponent)) continue;
       std::vector<Box> faces;
       bool good = true;
+      const int reduction = reduced ? 16 : grid.reduction;
       for (int side = 0; side < 4; ++side)
-        if (!asym::face(grid, faces, z, center, precision, A, B, side, pairing)) { good = false; break; }
+        if (!asym::face(grid, faces, z, center, precision, A, B, side, pairing, reduction)) {
+          good = false;
+          break;
+        }
       if (!good) continue;
       std::ostringstream out;
       out << "ok " << certified64::exact::bits(power) << ' '

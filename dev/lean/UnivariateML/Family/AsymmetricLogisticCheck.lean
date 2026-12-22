@@ -183,6 +183,46 @@ def Split (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   HalfSigns A B z w ⟨w.k.lo, midpoint w.k⟩ ∧
   HalfSigns A B z w ⟨midpoint w.k, w.k.hi⟩
 
+/-- Cover a closed interval with at most 2^depth subintervals, stopping
+as soon as the supplied sign test succeeds. -/
+def cover (test : Box → Bool) : ℕ → Box → Bool
+  | 0, c => test c
+  | d+1, c => test c ||
+      (cover test d ⟨c.lo, midpoint c⟩ && cover test d ⟨midpoint c, c.hi⟩)
+
+private theorem cover_has {test : Box → Bool} {depth : ℕ} {c : Box} {t : ℝ}
+    (h : cover test depth c) (ht : c.Has t) : ∃ part, test part ∧ part.Has t := by
+  induction depth generalizing c with
+  | zero => exact ⟨c, by simpa [cover] using h, ht⟩
+  | succ d ih =>
+    rw [cover, Bool.or_eq_true, Bool.and_eq_true] at h
+    rcases h with h | ⟨l, r⟩
+    · exact ⟨c, h, ht⟩
+    rcases le_total t (midpoint c : ℝ) with hl | hr
+    · exact ih l ⟨ht.1, hl⟩
+    · exact ih r ⟨hr, ht.2⟩
+
+/-- Reuse the full-face exponentials on a smaller location interval. -/
+def partWidth (A B : ℚ) (z : Fin n → Box) (c k : Box) (e : Fin n → Box) (part : Box) :=
+  width A B z part k fun i ↦
+    tighten (product k (diff (z i) c)) (product k (diff (z i) part)) (e i)
+
+private theorem partWidth_has (ha : 0 < A) (hb : 0 < B) {z e : Fin n → Box}
+    {c k part : Box} {x : Fin n → ℝ} {t s : ℝ}
+    (h : Logistic.Bounds.Valid m d z c k e) (hx : ∀ i, (z i).Has (x i))
+    (hc : c.Has t) (hk : k.Has s) (hp : part.Has t) :
+    (partWidth A B z c k e part).Has (spread (psi A B) x t s) := by
+  apply total_has
+  intro i
+  refine diff_has (product_has (diff_has (hx i) hp) ?_) (inverse_has h.1 hk)
+  have hi := (h.2 i).1
+  apply resp_has ha hb
+  · unfold tighten
+    dsimp
+    positivity
+  · exact tighten_has (h.2 i).2 (product_has hk (diff_has (hx i) hc))
+      (product_has hk (diff_has (hx i) hp))
+
 def Accept (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   0 < A ∧ 0 < B ∧ w.c.lo ≤ w.c.hi ∧ 0 < w.k.lo ∧ w.k.lo ≤ w.k.hi ∧
   Logistic.Bounds.Valid m d z (pointBox w.c.lo) w.k w.left ∧
@@ -191,8 +231,8 @@ def Accept (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   Logistic.Bounds.Valid m d z w.c (pointBox w.k.hi) w.top ∧
   ((0 ≤ (center A B w.left).lo ∧ (center A B w.right).hi ≤ 0) ∨
     (A = B ∧ paired z w.c) ∨ Split A B z w) ∧
-  (width A B z w.c (pointBox w.k.lo) w.bottom).hi ≤ 0 ∧
-  0 ≤ (width A B z w.c (pointBox w.k.hi) w.top).lo
+  cover (fun p ↦ decide ((partWidth A B z w.c (pointBox w.k.lo) w.bottom p).hi ≤ 0)) 6 w.c ∧
+  cover (fun p ↦ decide (0 ≤ (partWidth A B z w.c (pointBox w.k.hi) w.top p).lo)) 6 w.c
 
 instance (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :
     Decidable (Accept m d A B z w) := by
@@ -221,8 +261,14 @@ theorem correct {z : Fin n → Box} {w : Witness n} {x : Fin n → ℝ}
   exact bracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hne
     (Rat.cast_le.mpr hc) (Rat.cast_pos.mpr hk) (Rat.cast_le.mpr hu)
     (fun s f ↦ (hs s f).1) (fun s f ↦ (hs s f).2)
-    (fun _ f ↦ (bounds ha hb b hx f (pt _)).2.2.trans (Rat.cast_nonpos.mpr hbot))
-    (fun _ f ↦ (Rat.cast_nonneg.mpr htop).trans (bounds ha hb t hx f (pt _)).2.1) hp
+    (fun _ f ↦ by
+      obtain ⟨part, sign, hpart⟩ := cover_has hbot f
+      exact (partWidth_has ha hb b hx f (pt _) hpart).2.trans
+        (Rat.cast_nonpos.mpr (of_decide_eq_true sign)))
+    (fun _ f ↦ by
+      obtain ⟨part, sign, hpart⟩ := cover_has htop f
+      exact (Rat.cast_nonneg.mpr (of_decide_eq_true sign)).trans
+        (partWidth_has ha hb t hx f (pt _) hpart).1) hp
 
 open Generic.Binary64
 

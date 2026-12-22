@@ -228,6 +228,8 @@ signs by pairing log boxes in opposite sorted order. The left and right
 exponential enclosures are still required and checked. Lean may also
 bisect the precision interval and bound each location score separately
 on the two closed halves using the same exponential enclosures.
+On the fixed-precision faces it can bisect the location interval to
+depth six. Every part must pass the spread sign check.
 
 For all five rectangles the single token `invalid` certifies a violation
 of the strict fitting domain. Holds and data must be finite, shapes
