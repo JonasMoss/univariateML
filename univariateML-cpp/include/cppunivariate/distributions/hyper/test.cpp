@@ -501,8 +501,10 @@ TEST_CASE("hyper: fully free search, faces and work limit") {
   CHECK(s.tie == 0);
   CHECK(s.stop_detail.limit_model == cppunivariate::StopModel::Pois);
   const std::vector<double> large{0,100001};
-  CHECK(cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN).certified);
+  // Every urn visited loses to the Poisson limit by 200,000 log units.
+  const auto unfinished=cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN);
+  CHECK(cppunivariate::outcome(unfinished).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK(unfinished.stop_detail.limit_model == cppunivariate::StopModel::Pois);
   const std::vector<double> invalid{1,1.5}, empty;
   CHECK(cppunivariate::hyper_mle(as_span(invalid),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::InvalidInput);
   CHECK(cppunivariate::hyper_mle(as_span(empty),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::InvalidInput);
@@ -557,7 +559,7 @@ TEST_CASE("hyper: zero-count escape has a point-mass witness") {
 TEST_CASE("hyper: explicit exploratory-work preflight has an empty budget payload") {
   const std::vector<double> x{0,100001};
   const auto r=cppunivariate::hyper_mle({x.data(),x.size()},NAN,NAN,NAN);
-  CHECK(r.status==cppunivariate::HyperStatus::Ok);
+  CHECK(r.status==cppunivariate::HyperStatus::Refuted);
   CHECK_FALSE(r.certified);
   CHECK(r.stop_detail.budget_exhausted);
   CHECK_FALSE(r.stop_detail.candidates.empty());
@@ -974,18 +976,19 @@ TEST_CASE("hyper: a held-design point mass has structurally certified likelihood
   }
 }
 
-TEST_CASE("hyper: large-count exploration replaces a refuted seed") {
+TEST_CASE("hyper: large-count exploration never returns an urn below its limit") {
   const std::vector<double> x{0, 100001};
-  const auto exploratory = cppunivariate::hyper_mle_search(as_span(x), kNaN, kNaN, kNaN);
-  REQUIRE(exploratory.stop_detail.candidates.size() == 1);
   const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, kNaN, kNaN);
-  CHECK(fit.status == cppunivariate::HyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::outcome(fit).certified);
+  CHECK(cppunivariate::outcome(fit).kind == cppunivariate::OutcomeKind::Budget);
   CHECK(fit.stop_detail.budget_exhausted);
-  REQUIRE(fit.stop_detail.candidates.size() == 1);
-  const auto& retained = fit.stop_detail.candidates.front();
-  CHECK(retained.coef != exploratory.stop_detail.candidates.front().coef);
-  CHECK(retained.loglik_lower == fit.logLik);
+  CHECK(fit.stop_detail.limit_model == cppunivariate::StopModel::Pois);
+  bool urn = false;
+  for (const auto& c : fit.stop_detail.candidates)
+    if (c.model == cppunivariate::StopModel::None) {
+      urn = true;
+      CHECK(c.loglik_lower < fit.stop_detail.limit_loglik);
+    }
+  CHECK(urn);
 }
 
 // References: dev/validation/silent-failures/counts-a.py, at two precisions.

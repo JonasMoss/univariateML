@@ -185,6 +185,11 @@ foreach(name closed_tails_tests closed_tails_double_tests)
 endforeach()
 target_compile_definitions(closed_tails_double_tests PRIVATE BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS)
 
+cppuniv_test(fit_regression_tests test_fit_regressions.cpp)
+add_test(NAME fit_regression_tests COMMAND fit_regression_tests
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(fit_regression_tests PROPERTIES LABELS "cran;dev;full")
+
 set_tests_properties(bfgs_tests sample_tests no_throw_tests cmp_tests tails_tests comparison_tests maximizer_set_tests
   PROPERTIES LABELS "cran;dev;full")
 
