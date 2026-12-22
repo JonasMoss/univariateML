@@ -1,0 +1,52 @@
+#pragma once
+
+#include <cmath>
+#include <optional>
+
+namespace cppunivariate {
+namespace fkml {
+
+// Both coordinate systems share a and b. Scale multiplies the FKML quantile.
+struct LocationScale { double mu, sigma; };
+struct MedianIQR { double median, iqr; };
+
+namespace coordinates_detail {
+struct Standard { long double median, iqr; };
+
+inline Standard standard(double a, double b) {
+  // Integral of u^(t-1) from l to r, continuous at t = 0.
+  const auto integral = [](long double l, long double r, long double t) {
+    const long double w = std::log(r / l);
+    return t == 0 ? w : std::exp(t * std::log(l)) * std::expm1(t * w) / t;
+  };
+  return {integral(.5L, 1, b) - integral(.5L, 1, a),
+          integral(.25L, .75L, a) + integral(.25L, .75L, b)};
+}
+
+inline bool valid(double x, double s, double a, double b) {
+  return std::isfinite(x) && std::isfinite(s) && s > 0 &&
+         std::abs(a) <= 1 && std::abs(b) <= 1;
+}
+}
+
+inline std::optional<LocationScale> from_median_iqr(MedianIQR input, double a, double b) {
+  if (!coordinates_detail::valid(input.median, input.iqr, a, b)) return std::nullopt;
+  const auto q = coordinates_detail::standard(a, b);
+  const long double scale = input.iqr / q.iqr;
+  const LocationScale out{static_cast<double>(std::fma(-scale, q.median, input.median)),
+                          static_cast<double>(scale)};
+  if (!coordinates_detail::valid(out.mu, out.sigma, a, b)) return std::nullopt;
+  return out;
+}
+
+inline std::optional<MedianIQR> to_median_iqr(LocationScale input, double a, double b) {
+  if (!coordinates_detail::valid(input.mu, input.sigma, a, b)) return std::nullopt;
+  const auto q = coordinates_detail::standard(a, b);
+  const MedianIQR out{static_cast<double>(std::fma(q.median, input.sigma, input.mu)),
+                      static_cast<double>(input.sigma * q.iqr)};
+  if (!coordinates_detail::valid(out.median, out.iqr, a, b)) return std::nullopt;
+  return out;
+}
+
+}
+}
