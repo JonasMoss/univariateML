@@ -28,13 +28,14 @@ def limit (A B : ℚ) (b : Box) := if 0 < b.lo then A else -B
 def credit (b c : Box) : ℚ := if b.lo ≤ 0 ∧ c.lo ≤ b.lo then 1 else 0
 
 -- Unequal endpoint counts can move the nearest argument to either
--- side of the reference distance. Keep the signed gap in that case.
-def close (v g : ℚ) := 100 ≤ v ∧ 1/10 ≤ |g| ∧ |g| ≤ 1
+-- side of the reference distance. Reduction by two includes the log
+-- count correction for a 3:1 split, which exceeds one.
+def close (v g : ℚ) := 100 ≤ v ∧ 1/10 ≤ |g| ∧ |g| ≤ 2
 
 instance (v g : ℚ) : Decidable (close v g) := by unfold close; infer_instance
 
 def factor (v g : ℚ) :=
-  if close v g then (1 + 1/10^26) * (bounds 1 28 (-g)).hi
+  if close v g then (1 + 1/10^26) * (bounds 2 28 (-g)).hi
   else 2 / (1 + (1 + g / 4)^4)
 
 def cost (b c : Box) : ℚ :=
@@ -86,10 +87,13 @@ private theorem factor_bound {v g : ℚ} {u a : ℝ} (hv : 0 ≤ (v : ℝ))
         _ ≤ _ := by
           rw [← Real.exp_nat_mul, exp_le_exp, mul_one]
           exact_mod_cast h.1
-    have cover : Covers 1 28 (-g) := ⟨by decide, by decide, by simpa using h.2.2⟩
+    have cover : Covers 2 28 (-g) := by
+      refine ⟨by decide, by decide, ?_⟩
+      norm_num [abs_div]
+      linarith [h.2.2]
     have he := (bounds_correct cover).2
     rw [Rat.cast_neg] at he
-    have axis : exp v ≤ exp u * ((bounds 1 28 (-g)).hi : ℝ) := by
+    have axis : exp v ≤ exp u * ((bounds 2 28 (-g)).hi : ℝ) := by
       refine le_trans ?_ (mul_le_mul_of_nonneg_left he (exp_pos u).le)
       rw [← exp_add, exp_le_exp]
       linarith
@@ -98,7 +102,7 @@ private theorem factor_bound {v g : ℚ} {u a : ℝ} (hv : 0 ≤ (v : ℝ))
     push_cast
     rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
     calc
-      _ ≤ a * ((1 + 1/(10:ℝ)^26) * ((1 + exp u) * (bounds 1 28 (-g)).hi)) :=
+      _ ≤ a * ((1 + 1/(10:ℝ)^26) * ((1 + exp u) * (bounds 2 28 (-g)).hi)) :=
         mul_le_mul_of_nonneg_left (margin.trans (mul_le_mul_of_nonneg_left
           (axis.trans (mul_le_mul_of_nonneg_right (by linarith) pos)) (by positivity))) ha.le
       _ = _ := by ring

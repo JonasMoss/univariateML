@@ -68,7 +68,7 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
         const Real distance = side*(x-mid);
         if (distance <= 0) continue;
         const Real gap = k*(distance-(right-left)/2+Real("2e-29")*span) - 2*side*offset;
-        if (abs(gap) >= Real("0.1") && abs(gap) <= 1)
+        if (abs(gap) >= Real("0.1") && abs(gap) <= 2)
           cost += (1+Real("1e-26"))*exp(-gap);
         else if (gap >= 0)
           cost += 2/(1+pow(1+gap/4,4));
