@@ -14,6 +14,20 @@ SC in the tables below names a result that uses this theorem, not an open
 assumption. The proof is not copied into this repository, so each dependent
 Lean theorem takes the real statement as an explicit hypothesis.
 
+## FKML support and critical ties
+
+[UnivariateML.FKML](../../lean/UnivariateML/Family/FKML.lean) proves the
+rational support comparisons for held and free location, the fixed-scale
+uniform interval and the unique narrowest uniform on a nonconstant sample
+given its extreme levels. On occupied negative-shape sides, `collapse_signs`
+proves the sign reduction. On the fitted square, `subhalf`, `critical_half`
+and `two_candidates` justify pruning by multiplicity. These arithmetic
+results require no SC. Given exact inputs on a common positive grid and
+the stated size bounds, `scale_comparison` and `capacity` justify the signs
+and 67-word capacity in [holds.hpp](../fkml/holds.hpp). Decoder correctness,
+machine arithmetic and the [likelihood implications](../fkml/subsets.md)
+remain outside this proof.
+
 ## Coefficient rounding
 
 [Midpoint evidence by coordinate](rounding.md) records the written arguments for
