@@ -1,7 +1,29 @@
 # FKML research prototype
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
-This directory is standalone. It registers no family or R functions.
+This is a standalone C++17 and R research interface. It is separate from
+the generated package and catalogue.
+
+## Try it in R
+
+From the repository root, with Rcpp installed, run
+
+```r
+source("dev/research/fkml/fkml.R")
+z <- fkml_coordinates(median=0, iqr=2, a=-.5, b=.5)
+set.seed(114)
+x <- rfkml(15, z[1], z[2], a=-.5, b=.5)
+mlfkml(x)                         # all four free
+mlfkml(x, a=-.5, b=.5)           # hold the two shapes
+mlfkml(c(-1,0,1), sigma=2)       # interval of maximizing locations
+```
+
+The functions `dfkml`, `pfkml`, `qfkml` and `rfkml` use scalar parameters
+in the order mu, sigma, a, b. In `mlfkml` each NULL means free.
+Leave at least one parameter free. The [C++ entry point](restricted.hpp)
+is `cppunivariate::fkml::fit_restricted`.
+
+## Coordinates and support
 
 The shape pair lies in [−1, 1]². In [the quantile formula](theory.md),
 sigma multiplies the standardized quantile. For the atlas, pass
@@ -12,8 +34,8 @@ scale. The conversion routines return an empty optional for invalid or
 out-of-range results.
 
 [Distribution functions](dpqr.hpp) invert the smaller tail in log probability
-by bisection. The prototype uses extended-range long double. Its behaviour at
-extreme arguments on systems where long double equals double remains untested.
+by bisection. Separate extreme-input checks run natively and with emulated binary64
+intermediates. This does not certify all rounding cases or platform math libraries.
 [Sample decisions](sample.hpp) apply when all four parameters are free.
 Only a balanced two-level sample returns a solved fit, represented by its
 uniform endpoints. For other half ties the sufficient spacing check compares
@@ -21,15 +43,45 @@ the sample-span uniform with the [collapse ceiling](../evaluations/2026-11-25-gl
 A failed check leaves the comparison open. Neither existence nor population
 identification guarantees a unique finite-sample optimum.
 
+## Interpreting results
+
+[Held-coordinate decisions](holds.hpp) use integer arithmetic for support
+and collapse signs at binary64 inputs. [The fitter](mle.hpp) searches
+the shape interior, four edges and four corners when all shapes are free.
+It uses probability gaps beyond the two extremes to recover location and
+scale. With location or scale held, [restricted fits](restricted.hpp)
+search using feasible location or scale slack.
+
+* `exact_uniform` and `uniform_interval` are analytic solutions. For the
+  interval each exact endpoint is the real sum of the corresponding
+  entries of `mu_interval` and `mu_interval_error`.
+* `uncertified` supplies one numerical candidate. Its likelihood,
+  uniqueness and proximity to a global solution require separate checks.
+  The tolerance controls a local mesh or simplex diameter. A competing
+  mode can be missed. The evaluation budget applies across the whole fit.
+* `infeasible` and `unbounded` describe mathematical obstructions.
+  `unresolved` includes undecided collapse comparisons and exceptional
+  sets of maximizers. No coefficients are returned on these exits or on
+  `invalid`, `budget` or `failed`.
+
+## Mathematical results
+
+* [Identification, consistency and joint sample extremes](theory.md)
+* [All 15 free subsets, collapse and generic uniqueness](subsets.md)
+* [Estimator and likelihood-gain laws below shape one](asymptotics.md)
+* [Contact edges and the uniform corner](contact.md)
+
+These are written proofs. The [Lean module](../../lean/UnivariateML/Family/FKMLSpacing.lean)
+checks the exact integer spacing implication only. None of the asymptotic
+laws certifies the output of the numerical search.
+
 ## Reproduce from the repository root
 
-Use C++17 with Boost.Math on the include path and Python with mpmath.
-
-```sh
-python3 dev/research/fkml/check.py
-c++ -std=c++17 -O2 -Wall -Wextra -Werror -IunivariateML-cpp/include dev/research/fkml/sample_test.cpp -o /tmp/fkml-sample-test
-/tmp/fkml-sample-test
-```
+Use C++17 with Boost.Math on the include path, Python with mpmath, SciPy
+and NumPy, R with Rcpp, and Lean 4.36. Run `bash dev/research/fkml/verify.sh`.
+The script includes [independent likelihood challenges](mle_check.py)
+and [uniform score simulations](corner_check.py). The latter check the
+Gaussian quadrant prediction without fitting a model.
 
 The numerical check compares 514 cases with 80-digit calculations. It
 re-inverts at the rounded observation before checking probabilities and
@@ -37,6 +89,4 @@ densities, and uses a fixed uniform draw for sampling. It checks the Tukey
 diagonal, reflection, zero and near-zero shapes, both tails, endpoint
 rounding and two log probabilities of −1000. Relative tolerance is 2e−12
 with absolute tolerance 2e−13 except for ordinary probabilities and densities,
-which use relative tolerance alone. These are regression checks, not error
-certificates. The [written proofs](theory.md) cover identification,
-consistency and sample extremes. Mixed-rate estimator laws remain open.
+which use relative tolerance alone. The checks provide regression evidence only.

@@ -1,6 +1,6 @@
 #pragma once
 #include "dpqr.hpp"
-#include "sample.hpp"
+#include "holds.hpp"
 #include <cppunivariate/core/outcome.hpp>
 
 #include <array>
@@ -205,9 +205,15 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
   if (s.minimum==s.maximum || (free_pair && s.kind==SampleCase::unbounded))
     return {FitStatus::unbounded};
   const bool uniform=(a==1 && b==1) || (free_pair && s.kind==SampleCase::balanced_uniform);
-  if (!uniform && (s.kind==SampleCase::needs_comparison ||
-                   (!free_pair && s.kind!=SampleCase::attained_subhalf)))
-    return {FitStatus::unresolved};
+  if (!free_pair && !uniform && s.kind!=SampleCase::attained_subhalf) {
+    Holds h;
+    if (!std::isnan(a)) h.a=a;
+    if (!std::isnan(b)) h.b=b;
+    const auto kind=classify_holds(x,h).kind;
+    if (kind==HoldCase::unbounded) return {FitStatus::unbounded};
+    if (kind!=HoldCase::attained) return {FitStatus::unresolved};
+  }
+  if (free_pair && s.kind==SampleCase::needs_comparison) return {FitStatus::unresolved};
 
   fit_detail::Search search{x,s.minimum,s.maximum,maxit};
   const auto faces=[](double shape) {
@@ -223,6 +229,12 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
       return error;
     }
     if (p.value>best.value) best=p;
+  }
+  if (!holds_detail::within(s.minimum,best.mu,best.sigma,best.z[2]) ||
+      !holds_detail::within(-s.maximum,-best.mu,best.sigma,best.z[3])) {
+    FitResult error{FitStatus::failed};
+    error.evaluations=search.used;
+    return error;
   }
   const bool exact=uniform && fit_detail::exact_sum(best.mu,-best.sigma,s.minimum)
                            && fit_detail::exact_sum(best.mu,best.sigma,s.maximum);

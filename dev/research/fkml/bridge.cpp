@@ -1,5 +1,5 @@
 // [[Rcpp::plugins(cpp17)]]
-#include "mle.hpp"
+#include "restricted.hpp"
 #include <Rcpp.h>
 
 namespace fd = cppunivariate::distributions;
@@ -29,13 +29,24 @@ Rcpp::NumericVector fkml_coordinates(double median, double iqr, double a, double
 }
 
 // [[Rcpp::export]]
-Rcpp::List fkml_search(Rcpp::NumericVector x, double tol, int iterlim, double a, double b) {
-  const auto fit=fk::fit({x.begin(),static_cast<std::size_t>(x.size())},tol,iterlim,a,b);
+Rcpp::List fkml_search(Rcpp::NumericVector x, double tol, int iterlim, double a, double b,
+                       double mu, double sigma) {
+  fk::Holds holds;
+  if (!std::isnan(mu)) holds.mu=mu;
+  if (!std::isnan(sigma)) holds.sigma=sigma;
+  if (!std::isnan(a)) holds.a=a;
+  if (!std::isnan(b)) holds.b=b;
+  const auto fit=fk::fit_restricted({x.begin(),static_cast<std::size_t>(x.size())},holds,tol,iterlim);
   Rcpp::List out=Rcpp::List::create(
       Rcpp::Named("status")=fk::status_name(fit.status),
       Rcpp::Named("certified")=fk::outcome(fit).certified,
       Rcpp::Named("evaluations")=fit.evaluations);
-  if (fit.status==fk::FitStatus::uncertified || fit.status==fk::FitStatus::exact_uniform) {
+  if (fit.status==fk::FitStatus::uniform_interval) {
+    out["mu_interval"]=Rcpp::NumericVector::create(fit.mu_lower,fit.mu_upper);
+    out["mu_interval_error"]=Rcpp::NumericVector::create(fit.mu_lower_error,fit.mu_upper_error);
+  }
+  if (fit.status==fk::FitStatus::uniform_interval ||
+      fit.status==fk::FitStatus::uncertified || fit.status==fk::FitStatus::exact_uniform) {
     out["coefficients"]=Rcpp::NumericVector::create(
         Rcpp::Named("mu")=fit.mu, Rcpp::Named("sigma")=fit.sigma,
         Rcpp::Named("a")=fit.a, Rcpp::Named("b")=fit.b);

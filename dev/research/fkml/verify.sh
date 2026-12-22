@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run from the repository root. Use one CPU per numerical library.
+set -euo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LEAN_NUM_THREADS=1
+dir=dev/research/fkml
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/{sample,holds,mle,restricted}; rmdir "$tmp"' EXIT
+for name in sample holds mle restricted; do
+    c++ -std=c++17 -IunivariateML-cpp/include -O2 -Wall -Wextra -Werror \
+        "$dir/${name}_test.cpp" -o "$tmp/$name"
+    "$tmp/$name"
+    echo "$name tests passed"
+done
+python3 "$dir/check.py"
+python3 "$dir/mle_check.py"
+python3 "$dir/corner_check.py"
+Rscript "$dir/test.R"
+lean dev/lean/UnivariateML/Family/FKMLSpacing.lean
+echo "FKML verification passed"

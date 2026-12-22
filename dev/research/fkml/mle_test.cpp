@@ -15,7 +15,9 @@ int main() {
   if (run({1,1,2}).status!=Status::unbounded ||
       run({2},.5,.5).status!=Status::unbounded) return 2;
   if (run({0,0,1,3}).status!=Status::unresolved ||
-      run({1,1,2},-1).status!=Status::unresolved) return 3;
+      run({1,1,2},-1).status!=Status::unbounded ||
+      run({1,1,2},0,0).status!=Status::uncertified ||
+      run({1,1,2},0,-.5).status!=Status::unresolved) return 3;
   const auto pair=run({1,3,1,3});
   if (pair.status!=Status::exact_uniform || pair.mu!=2 || pair.sigma!=1 ||
       pair.a!=1 || pair.b!=1 || !outcome(pair).certified) return 4;
@@ -60,5 +62,10 @@ int main() {
   const auto modes=run({-1.0001,-.9999,.9999,1.0001},-1,-1);
   if (modes.status!=Status::uncertified || std::abs(modes.mu)<.9 ||
       outcome(modes).uniqueness_known) return 13;
+  // A separated cluster can exhaust the work cap. Never return a stale fit.
+  const auto stress=run({-1.,0.,1e-6,2e-6,3e-6,1.});
+  if (stress.status==Status::budget) {
+    if (stress.evaluations!=5000 || !std::isnan(stress.loglik)) return 15;
+  } else if (stress.status!=Status::uncertified || !std::isfinite(stress.loglik)) return 16;
   return 0;
 }

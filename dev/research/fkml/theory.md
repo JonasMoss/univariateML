@@ -113,10 +113,9 @@ $$
 The factor two at shape one agrees with the endpoint density $1/(2\sigma)$.
 At $(a,b)=(0.6,0.9)$ the sample gaps therefore shrink at different rates.
 
-## Scope
+## Further results
 
-Population identification leaves finite-sample almost-everywhere uniqueness
-open. Consistency does not give a rate or certify a numerical profile search.
-The sample gaps bound possible inward motion of fitted endpoints at positive
-likelihood. Obtaining the distribution of the fitted endpoints still requires
-a local likelihood analysis, including interactions with held coordinates.
+The [held-parameter analysis](subsets.md) treats finite-sample uniqueness.
+For fitted endpoints see the [mixed-rate argument](asymptotics.md) and
+[contact laws](contact.md). These concern the mathematical global optimum.
+A numerical candidate may fail to reach that optimum.

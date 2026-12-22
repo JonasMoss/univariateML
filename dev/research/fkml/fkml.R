@@ -16,15 +16,15 @@ qfkml <- function(p, mu=0, sigma=1, a=0, b=0, lower.tail=TRUE, log.p=FALSE)
 rfkml <- function(n, mu=0, sigma=1, a=0, b=0)
   qfkml(stats::runif(n), mu, sigma, a, b)
 
-mlfkml <- function(x, a=NULL, b=NULL, tol=1e-6, iterlim=5000L) {
-  held <- function(z) {
+mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=5000L) {
+  held <- function(z, shape=FALSE) {
     if (is.null(z)) return(NaN)
-    stopifnot(is.numeric(z), length(z)==1, is.finite(z), abs(z)<=1)
+    stopifnot(is.numeric(z), length(z)==1, is.finite(z), !shape || abs(z)<=1)
     z
   }
   stopifnot(is.numeric(x), is.numeric(iterlim), length(iterlim)==1,
             iterlim >= 1, iterlim <= .Machine$integer.max, iterlim == floor(iterlim))
-  result <- fkml_search(x, tol, iterlim, held(a), held(b))
+  result <- fkml_search(x, tol, iterlim, held(a, TRUE), held(b, TRUE), held(mu), held(sigma))
   if (result$status == "uncertified")
     warning("FKML candidate is uncertified. Global optimality and coefficient accuracy are unknown.")
   result

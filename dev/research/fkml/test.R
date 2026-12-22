@@ -21,3 +21,14 @@ stopifnot(f$status=="uncertified", !f$certified,
           mlfkml(c(0,1))$certified,
           mlfkml(1:3, iterlim=1)$status=="budget")
 cat("R checks passed\n")
+plateau <- mlfkml(c(-1,0,1), sigma=2)
+stopifnot(plateau$status=="uniform_interval", identical(plateau$mu_interval,c(-1,1)),
+          mlfkml(c(-1,1), sigma=.5,a=1,b=1)$status=="infeasible")
+params <- list(mu=0, sigma=1, a=0, b=0)
+for (mask in 0:14) {
+  fixed <- params[as.logical(intToBits(mask)[1:4])]
+  result <- suppressWarnings(do.call(mlfkml, c(list(x=seq(-2,2,length.out=9)), fixed)))
+  stopifnot(result$status %in% c("uncertified","exact_uniform","uniform_interval"),
+            all(result$coefficients[names(fixed)]==unlist(fixed)))
+}
+cat("All 15 hold patterns passed\n")
