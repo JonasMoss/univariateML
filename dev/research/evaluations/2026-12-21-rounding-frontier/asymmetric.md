@@ -460,6 +460,37 @@ exponentially small factor. The usual location, spread, transport and
 rounding checks still apply. For reflected data a separate pairing
 test can establish the two location signs by monotonicity alone.
 
+At an exact split with unequal shapes the same proof uses limiting
+responses $-B$ and $A$, and $D(v)=(A+B)/(1+e^v)$. Negating the
+arguments also exchanges the shapes since $\psi_{B,A}(-t)=-\psi_{A,B}(t)$.
+Use a common upper bound $v$ for the absolute arguments of any
+selected nonpositive terms. Each contributes at least $D(v)$ above
+its limiting response, so the sum of rational bounds may now be as
+large as the number of selected terms. This is essential when both
+edges of a gap are repeated. All comparisons use the endpoints of
+the transmitted boxes, including the exact rational shape balance.
+
+### Two enormous unequal shapes
+
+Write $d=\log(B/A)$, the exact response zero. The
+[shifted checker](../../../lean/UnivariateML/Family/AsymmetricHuge.lean)
+works in the location $y=c+d/k$ and uses
+$\phi(t)=\psi_{A,B}(t+d)$. The arguments satisfy
+$k(z_i-y)+d=k(z_i-c)$. The new spread score is the old one minus
+$d/k$ times the location score. Consequently both equations still
+vanish at the maximum, and strict monotonicity of the translated
+response gives the same rectangle argument.
+
+The derivative at zero is $S=AB/(A+B)$. For empirical log variance
+$m_2$, C++ proposes $y=\bar z$ and $k=1/\sqrt{S m_2}$. These
+linearized values only seed the search. On each face Lean encloses
+$\exp(t)$ by rational bounds and multiplies by the exact rational
+$B/A$ before applying the original response. It checks the log shift
+separately and recovers $c=y-d/k$ by interval arithmetic. A tiny
+power can make $|c|$ enormous even when the log observations are
+ordinary. Comparing $c$ with binary64 log limits avoids computing
+the scale in that regime.
+
 ### Constant samples
 
 For common positive excess $y$, choose scale $s=y$. Each log density

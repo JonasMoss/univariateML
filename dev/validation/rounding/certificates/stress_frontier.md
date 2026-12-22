@@ -7,7 +7,7 @@ with mpmath available and the Lean modules built. From this directory use
 nice -n 10 python3 stress_frontier.py --jobs 4 /tmp/u-produce
 ```
 
-The script pins the three request digests, requires canonical U1
+The script pins the six request digests, requires canonical U1
 round-trips and checks the proposed words against numerical solutions
 at 100 and 180 decimal digits. Lean replay checks each proposal against
 the original request. The optional `--producer-only` skips replay.
@@ -17,15 +17,19 @@ the original request. The optional `--producer-only` skips replay.
 | [Unequal shapes](stress_unequal.py) | 8 | 0 | 4 | 4 |
 | [Even samples](stress_even.py) | 18 | 0 | 0 | 0 |
 | [Imbalanced counts](stress_imbalance.py) | 6 | 2 | 0 | 0 |
-| Total | 32 | 2 | 4 | 4 |
+| [Exact quantile splits](stress_split.py) | 8 | 0 | 0 | 0 |
+| [Repeated middle observations](stress_repeated.py) | 8 | 0 | 0 | 0 |
+| [Two enormous shapes](stress_huge.py) | 0 | 0 | 4 | 4 |
+| Total | 48 | 2 | 8 | 8 |
 
-Lean accepted all 42 proposals and rejected the displaced location
-interval described below. Both numerical controls agreed on every
+Lean accepted all 66 proposals. It rejected the displaced location
+interval, a missing log shift and a reversed scale limit.
+Both numerical controls agreed on every
 reported word and boundary.
 
 A scale boundary also certifies the finite power. A power overflow
 makes no scale claim. The [previous 252 requests](stress_extreme.md)
-gave byte-identical output with the revised producer.
+and the first 42 cases here gave byte-identical output with the revised producer.
 
 ## Both shapes vary
 
@@ -72,6 +76,31 @@ The eight cases span all five families with shapes from the smallest
 positive subnormal to 2⁵⁰⁰. The existing profile, balanced and overflow
 checks suffice. Each occurrence contributes separately.
 
-The evidence covers these finite cohorts. General samples may still
-need other witnesses, especially at an exact unequal-shape quantile
-split or with several equally close corrections on each side.
+## Exact splits and ties
+
+Use GB2 and F-Pareto, with the latter shifted by −0.5. For the
+three excesses 8, 1, 2, the two shapes are in the ratio 1 to 2 or
+2 to 1. The smaller is 2⁻³² or 2⁻⁵⁰⁰. This puts the quantile exactly
+in a gap after one or two observations. The normalized spread uses
+the lower shape as the weight below the split and the upper shape above.
+
+The repeated samples use equal shapes at the same two magnitudes.
+Sorted excesses are 1, 2, 2, 2, 4, 16 or 1, 2, 2, 4, 4, 16.
+The first has a tied median and an interior pivot response. The
+second requires a gap certificate that counts both repeated endpoints.
+The [ratio bound](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#small-unequal-shapes-and-the-median-gap)
+handles both orientations of the exact split and the repeated gap.
+
+## Two enormous shapes
+
+On excesses 1, 2, 4 the smaller shape is 2⁵⁰⁰ and the larger is
+2⁵⁰¹ or 2¹⁰⁰⁰. Test both orientations in both families.
+The [producer](asymmetric_huge.hpp) shifts the location by the
+response zero divided by the power. The checker restores the original
+log scale and proves overflow or rounding to zero. All eight power
+words are positive and finite. The negative controls replace the
+log shift with zero or swap the claimed boundary in the first GB2 case.
+
+These finite campaigns leave open other configurations, including
+gaps with unequal counts at their edges and simultaneous large
+holds outside the producer's current search range.

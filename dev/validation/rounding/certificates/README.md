@@ -78,7 +78,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricBalanced UnivariateML.Family.AsymmetricPairOverflow \
+  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
@@ -148,7 +148,7 @@ mpmath environment. The [profile sweep](stress_profile.md) covers
 106 samples with three or more levels. The [extreme shape sweep](stress_extreme.md)
 covers 252 general samples, including 98 pivoted profiles and 16
 equal-shape rectangles. It also checks rejection of five altered records.
-The [42-case extension](stress_frontier.md) tests simultaneous extreme
+The [66-case extension](stress_frontier.md) tests simultaneous extreme
 holds, even samples and three-level multiplicities of 62, 1 and 1.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and

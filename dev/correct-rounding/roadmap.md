@@ -41,10 +41,12 @@ rectangle checker remains available as a fallback.
 The [extreme shape sweep](../validation/rounding/certificates/stress_extreme.md)
 now covers all 252 requests. Pivoted profiles bound saturated responses
 and equal-shape rectangles use rational exponential bounds near the
-quadratic limit. The [next 42 cases](../validation/rounding/certificates/stress_frontier.md)
+quadratic limit. The [next 66 cases](../validation/rounding/certificates/stress_frontier.md)
 vary both unequal shapes together, include even samples with two distinct
 middle log excesses and test 62 repeated values with two singletons.
-An exact split at an unequal-shape quantile remains an open extension.
+This includes exact unequal quantile splits, repeated middle values
+and simultaneous enormous holds. Unequal counts at the two edges of
+a gap can require moving the proposed midpoint.
 
 ## Joint normal milestone
 

@@ -14,6 +14,9 @@ import stress_even
 import stress_extreme
 import stress_imbalance
 import stress_unequal
+import stress_split
+import stress_repeated
+import stress_huge
 from wire import Box, decode_certificate, encode_certificate, encode_request
 
 
@@ -21,6 +24,9 @@ COHORTS = (
     (stress_even, "fc9067d75ad86388971b61ed37c5a349df86ce1f011c442435394ee1c8a6ae32"),
     (stress_unequal, "2e4ecbbe9628d5bb3f095f532b104c36c089c88a189c55ea87b05c1dafcdd744"),
     (stress_imbalance, "001402b5c05b057d4b177fe292195b0725ea18611ece649f8f0ff4617a62cbef"),
+    (stress_split, "84247fc6ef65e0a2871c555fd002c64564660dc8d74af76401da8794ebcf2e6b"),
+    (stress_repeated, "8c959472698b1b6a74f966233af70905107d12c016bc3664ef93f48c67943904"),
+    (stress_huge, "9257726d3d858d14497a1a05ecad7a1763d3861bc96eff08190d956b6c14b66a"),
 )
 
 
@@ -30,7 +36,7 @@ def check(exe, module, digest):
     if sha256(batch).hexdigest() != digest:
         raise AssertionError(("changed cohort", module.__name__))
     result = subprocess.run([exe], input=batch, stdout=subprocess.PIPE, check=True)
-    reference = stress_even.reference if module is stress_even else stress_extreme.reference
+    reference = getattr(module, "reference", stress_extreme.reference)
     counts = Counter()
     for (label, q, args), raw in zip(rows, result.stdout.splitlines(keepends=True), strict=True):
         c = decode_certificate(raw, q)
@@ -55,13 +61,19 @@ def check(exe, module, digest):
             moved = Box(b.lo + 2*width, b.hi + 2*width)
             bad = replace(c, locations=(moved, t))
             yield "displaced location", encode_request(q)+encode_certificate(bad), False
+        if module is stress_huge and label == (501, True, "gb2"):
+            bad = replace(c, shift_box=Box(0, 0))
+            yield "missing log shift", encode_request(q)+encode_certificate(bad), False
+            bad = replace(c, status="scaleoverflow")
+            yield "reversed boundary", encode_request(q)+encode_certificate(bad), False
     print(module.__name__, counts, flush=True)
 
 
 def main(exe, jobs, producer_only):
     records = [r for module, digest in COHORTS for r in check(exe, module, digest)]
-    if sum(not ok for _, _, ok in records) != 1:
-        raise AssertionError("missing adverse location check")
+    negatives = sum(not ok for _, _, ok in records)
+    if negatives != 3:
+        raise AssertionError("missing corruption check")
     if producer_only:
         return
     with ThreadPoolExecutor(max_workers=jobs) as pool:
@@ -71,7 +83,7 @@ def main(exe, jobs, producer_only):
             for (label, pair, expected), answer in zip(group, answers, strict=True):
                 if answer != expected:
                     raise AssertionError((label, pair.splitlines()[0], answer))
-    print("Lean accepted", len(records)-1, "and rejected the displaced location")
+    print("Lean accepted", len(records)-negatives, "and rejected", negatives, "alterations")
 
 
 if __name__ == "__main__":
