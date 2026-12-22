@@ -41,5 +41,46 @@ They also test changed holds and one-ulp changes to both words.
 
 The checker requires strictly positive excesses. Endpoint observations
 and constant samples need separate classifications. The proof assumes
-rational holds supplied directly. Connecting held input words, generating
-witnesses and adding native or portable fit routes remain open.
+rational holds supplied directly. U1 decodes those from the fixed words.
+
+## Producing a rectangle
+
+The [C++ proposal](../../../validation/rounding/certificates/asymmetric.hpp)
+uses the log excesses centered at their midrange and divided by their
+half-range. With these normalized observations $w_i$, write
+$t_i=a+bw_i$ for intercept $a$ and positive slope $b$.
+Set $p_i=(A e^{t_i}-B)/(1+e^{t_i})$ and $d_i=(A+B)e^{t_i}/(1+e^{t_i})^2$.
+The negative log likelihood has gradient
+$(\sum p_i,\sum w_i p_i-n/b)$ and Hessian
+
+$$
+\sum_i d_i
+\begin{pmatrix}1&w_i\\w_i&w_i^2\end{pmatrix}
++\begin{pmatrix}0&0\\0&n/b^2\end{pmatrix}.
+$$
+
+Damped Newton steps keep $b$ positive and limit each change in $t_i$.
+The producer converts the result to location $c=\log s$ and precision
+$k$. To choose half-widths $\delta_c,\delta_k$ it uses the first-order
+interval constraints
+
+$$
+\frac{\sum |t_i|d_i}{\sum d_i} <
+\frac{k^2\delta_c}{\delta_k} <
+\frac{n+\sum t_i^2d_i}{\sum (|p_i|+|t_i|d_i)}.
+$$
+
+The left inequality reserves room for precision uncertainty on the
+vertical faces. The right reserves room for location uncertainty in
+both factors of the spread score on the horizontal faces. This width
+rule guides the search only. The producer checks the four actual score
+signs with rational interval arithmetic. Lean independently verifies
+the logarithms, exponentials, score bounds and both rounding cells.
+
+The producer can defer even with a unique maximum. For example, with
+$A=B=1$ and equal counts at two levels the width inequalities meet
+at a single ratio. Other limits include 96 Newton iterations, the
+fixed decimal grid and the bound of 16 on the magnitudes of log excesses,
+standardized arguments and center endpoints. See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
+for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)
+for verification. This research producer leaves installed fitters unchanged.

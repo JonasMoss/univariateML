@@ -1,0 +1,156 @@
+// Included in produce.cpp. The proposal uses high precision to find the
+// rectangle. Only independent Lean replay can accept either output word.
+#pragma once
+
+namespace asym {
+const Integer unit = pow(Integer(10), 30);
+const Integer bound = pow(Integer(10), 50);
+
+Box around(const Real& x, const Real& radius) {
+  return {scaled_floor(x - radius, unit), scaled_floor(x + radius, unit) + 1};
+}
+
+// Allow for the Taylor remainder in the verifier at reduction factor 16.
+Box powers(const Real& lo, const Real& hi) {
+  const Real a = exp(lo), b = exp(hi);
+  const Real padding = (1 + b) * Real("3.2e-29");
+  return {scaled_floor(a - padding, unit), scaled_floor(b + padding, unit) + 1};
+}
+
+// Let y be a centered, range-normalized log excess. Solve the two scores
+// in t = intercept + slope*y. The Hessian of the negative log likelihood
+// is the weighted design Gram matrix plus n/slope² in the slope entry.
+bool solve(const std::vector<Real>& logs, Real A, Real B,
+           Real& center, Real& precision, Real& aspect) {
+  const auto range = std::minmax_element(logs.begin(), logs.end());
+  const Real origin = (*range.second + *range.first) / 2;
+  const Real span = (*range.second - *range.first) / 2;
+  if (!(span > 0)) return false;
+  Real intercept = log(B / A);
+  Real slope = 1;
+  if (abs(intercept) > 32) return false;
+  for (int step = 0; step < 96; ++step) {
+    Real f = 0, g = -Real(logs.size()) / slope;
+    Real h = 0, j = 0, l = -g / slope;
+    Real p = 0, q = 0, v = logs.size();
+    for (const Real& z : logs) {
+      const Real y = (z - origin) / span;
+      const Real t = intercept + slope * y;
+      if (abs(t) > 64) return false;
+      const Real e = exp(t);
+      const Real psi = (A * e - B) / (1 + e);
+      const Real d = (A + B) * e / ((1 + e) * (1 + e));
+      f += psi;
+      g += y * psi;
+      h += d;
+      j += y * d;
+      l += y * y * d;
+      p += abs(psi);
+      q += abs(t) * d;
+      v += t * t * d;
+    }
+    const Real det = h * l - j * j;
+    if (!(det > 0)) return false;
+    const Real da = (l * f - j * g) / det;
+    const Real dk = (h * g - j * f) / det;
+    const Real move = std::max(abs(da) + abs(dk), 2 * abs(dk) / slope);
+    if (move < Real("1e-50")) {
+      precision = slope / span;
+      center = origin - intercept / precision;
+      // First-order interval constraints on precision * center half-width
+      // divided by relative precision half-width. Check actual boxes below.
+      if (!(p + q > 0) || !(q / h < v / (p + q))) return false;
+      aspect = (q / h + v / (p + q)) / 2;
+      return precision < Real("1e20") && abs(center) < 16;
+    }
+    // Damping keeps the slope positive and each standardized step bounded.
+    const Real divisor = std::max(Real(1), move);
+    intercept -= da / divisor;
+    slope -= dk / divisor;
+  }
+  return false;
+}
+
+// Check the worst score bound on one full face. All affine, product and
+// response bounds below use the transmitted grid, including the log errors.
+bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
+          const rect::Rat& A, const rect::Rat& B, int side) {
+  const bool vertical = side < 2;
+  const bool lower = side == 0 || side == 3;
+  if (side == 0) c.hi = c.lo;
+  if (side == 1) c.lo = c.hi;
+  if (side == 2) k.hi = k.lo;
+  if (side == 3) k.lo = k.hi;
+  rect::Rat score = 0;
+  if (!vertical) score = -rect::Rat(logs.size()) * unit / k.lo;
+  auto response = [&](const Integer& e) -> rect::Rat {
+    return (A * e - B * unit) / (unit + e);
+  };
+  for (const auto& z : logs) {
+    const Integer a = z.lo - c.hi, b = z.hi - c.lo;
+    const Real lo = Real(a * (a < 0 ? k.hi : k.lo)) / Real(unit * unit);
+    const Real hi = Real(b * (b < 0 ? k.lo : k.hi)) / Real(unit * unit);
+    if (lo <= -16 || hi >= 16) return false;
+    const Box e = powers(lo, hi);
+    out.push_back(e);
+    if (vertical) score += response(lower ? e.lo : e.hi);
+    else {
+      const rect::Rat l = response(e.lo), h = response(e.hi);
+      const rect::Rat al = a*l, ah = a*h, bl = b*l, bh = b*h;
+      score += (lower ? std::min({al, ah, bl, bh}) : std::max({al, ah, bl, bh})) / unit;
+    }
+  }
+  return lower ? score >= 0 : score <= 0;
+}
+
+bool fits(const Box& box, double x) {
+  return box.lo > 0 && box.hi < bound &&
+         midpoint(x, 0) * Real(unit) < Real(box.lo) &&
+         Real(box.hi) < midpoint(x, INFINITY) * Real(unit);
+}
+}  // namespace asym
+
+std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
+                               Word threshold) {
+  const double a = word_double(upper), b = word_double(lower), mu = word_double(threshold);
+  if (!(a > 0 && b > 0) || !std::isfinite(a) || !std::isfinite(b) ||
+      !std::isfinite(mu) || xs.size() < 2) return "defer";
+  std::vector<Real> logs;
+  std::vector<Box> z;
+  for (Word w : xs) {
+    const double x = word_double(w);
+    if (!std::isfinite(x) || !(x > mu)) return "defer";
+    logs.push_back(log(Real(x) - Real(mu)));
+    if (abs(logs.back()) >= 16) return "defer";
+    z.push_back(asym::around(logs.back(), Real("3.2e-29")));
+  }
+  Real c, k, aspect;
+  if (!asym::solve(logs, a, b, c, k, aspect)) return "defer";
+  const double power = double(k), scale = double(exp(c));
+  const rect::Rat A(a), B(b);
+  for (int digits : {20, 22, 18, 24, 26}) {
+    const Real epsilon = pow(Real(10), -digits);
+    const Box center = asym::around(c, epsilon * aspect / k);
+    const Box precision = asym::around(k, epsilon * k);
+    if (!asym::fits(precision, power)) continue;
+    const Real lo = Real(center.lo) / Real(asym::unit);
+    const Real hi = Real(center.hi) / Real(asym::unit);
+    if (lo <= -16 || hi >= 16) continue;
+    const Box result = asym::powers(lo, hi);
+    if (!asym::fits(result, scale)) continue;
+    std::vector<Box> faces;
+    bool good = true;
+    for (int side = 0; side < 4; ++side)
+      if (!asym::face(faces, z, center, precision, A, B, side)) { good = false; break; }
+    if (!good) continue;
+    std::ostringstream out;
+    out << "ok " << certified64::exact::bits(power) << ' '
+        << certified64::exact::bits(scale) << " 1 asym";
+    for (const auto& value : z) out << value;
+    out << center << precision;
+    for (const auto& value : faces) out << value;
+    out << result;
+    return out.str();
+  }
+  return "defer";
+}

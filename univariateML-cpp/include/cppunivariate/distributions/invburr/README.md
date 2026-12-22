@@ -310,3 +310,11 @@ weak shape direction while preserving the parent's numerical convergence.
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding `shape2` and `scale` to fit `shape1`.
+
+### Held-shape rounding pilot
+
+With shape1 held, the
+[asymmetric logistic pilot](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
+proposes both shape2 and scale in C++ for nonconstant data strictly above
+the threshold. Use the words only after Lean accepts their U1 certificate.
+The installed fitter keeps its existing accuracy contract.
