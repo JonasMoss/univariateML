@@ -259,7 +259,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   // Larger samples have already tried the scalar path above.
   auto fallback = [&]() -> std::string {
     if (xs.size() > 2 && a == b && a >= 0x1p64) return asym_balanced::propose(logs, a);
-    if (xs.size() > 2 && a != b && std::min(a,b) >= 0x1p300)
+    if (xs.size() > 2 && a != b && std::min(a,b) > 0x1p32)
       return asym_huge::propose(logs, a, b);
     // Cap the smaller shape so the reduced exponential grid can still
     // resolve the local location probes near the response zero.

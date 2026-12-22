@@ -302,7 +302,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
       let k ← readBox (grid 240 200)
       let d ← readBox (grid 80 60)
       guard (← get).isEmpty
-      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (status == "scaleoverflow"))
+      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (.limit (status == "scaleoverflow")))
     if mode == "tailboundary" then return ← tailFit xs f a status
     if mode == "profileboundary" then return ← profileFit xs f a status
     if mode == "levelsboundary" then
@@ -359,11 +359,16 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
       guard (← get).isEmpty
       return decide (AsymmetricLogistic.Pair.Accept f ys h t s e a b)
     else failure
-  if mode == "asymbalanced" then
+  if mode == "asymbalanced" || mode == "asymshift" then
     let e ← binaryExponent
     let z ← boxes n (readBox (grid 80 60))
     let c ← readBox (grid 80 60)
     let k ← readBox (grid 240 200)
+    if mode == "asymshift" then
+      let d ← readBox (grid 80 60)
+      let s ← readBox (grid 45 40)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (.word s e b))
     let s ← readBox (grid 45 40)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Balanced.Accept f xs z c k s e a b)

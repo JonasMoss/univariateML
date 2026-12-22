@@ -142,6 +142,17 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_shifted_finite(self):
+        q = wire.Request("gb2", (1, 2, 3), 4, 5)
+        z = wire.Box(0, 1)
+        c = wire.Certificate(q, "ok", 1, 2, 1, (z,)*3, mode="asymshift", exponent=-12,
+                             c=z, k=z, shift_box=wire.Box(-3, -2), scale_box=z)
+        self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), q), c)
+        for bad in (replace(c, shift_box=None), replace(c, shift_box=wire.Box(0, 10**80)),
+                    replace(c, scale_box=None), replace(c, exponent=1024), replace(c, flag=0)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_asymmetric_balanced(self):
         q = wire.Request("gb2", (1, 2), 3, 3)
         z = wire.Box(0, 10**80 - 1)

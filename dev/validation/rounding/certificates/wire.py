@@ -296,11 +296,12 @@ def _profile(reader, request):
             logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode != "asympair" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
                                scale_box=scale, exponent=exponent, pair_logs=logs, levels=levels)
-        if mode == "asymbalanced":
+        if mode in ("asymbalanced", "asymshift"):
             exponent = reader.integer(-1074, 1023)
             z = tuple(reader.box(RECT_MAX) for _ in range(n))
             return Certificate(request, "ok", first, second, flag, z, mode=mode, exponent=exponent,
                                c=reader.box(RECT_MAX), k=reader.box(10**240 - 1),
+                               shift_box=reader.box(RECT_MAX) if mode == "asymshift" else None,
                                scale_box=reader.box(10**45 - 1))
         if mode == "asymtail":
             return _asymmetric_tail(reader, request, "ok", first, second)

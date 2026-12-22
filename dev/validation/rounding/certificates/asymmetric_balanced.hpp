@@ -8,7 +8,8 @@ const asym::Grid slope{pow(Integer(10),200), pow(Integer(10),240), 0, 0, ""};
 
 // Screen the rectangle using the transmitted endpoints. At |t| < 1e-8
 // the omitted terms of tanh(t/2) are much smaller than the screening margin.
-bool face(const std::vector<Box>& logs, Box c, Box k, const Real& A, int side) {
+bool face(const std::vector<Box>& logs, Box c, Box k, const Real& A, int side,
+          const Real& skew = 0) {
   if (side == 0) c.hi = c.lo;
   if (side == 1) c.lo = c.hi;
   if (side == 2) k.hi = k.lo;
@@ -17,12 +18,17 @@ bool face(const std::vector<Box>& logs, Box c, Box k, const Real& A, int side) {
   const bool lower = side == 0 || side == 3;
   const Real target = side < 2 ? Real(0) : logs.size()/kl;
   Real sum = -target, magnitude = target;
-  auto response = [&](const Real& t) -> Real { return A*t/2*(1-t*t/12); };
+  auto response = [&](const Real& t) -> Real {
+    if (skew == 0) return A*t/2*(1-t*t/12);
+    const Real w = expm1(t);
+    return A/2*w/(1+skew*w);
+  };
+  const Real limit = skew == 0 ? Real("1e-8") : Real("1e-3");
   for (const auto& z : logs) {
     const Real a = Real(z.lo-c.hi)/Real(asym::log_grid.unit);
     const Real b = Real(z.hi-c.lo)/Real(asym::log_grid.unit);
     const Real l = a*(a < 0 ? kh : kl), h = b*(b < 0 ? kl : kh);
-    if (l <= -Real("1e-8") || h >= Real("1e-8")) return false;
+    if (l <= -limit || h >= limit) return false;
     const Real p = response(l), q = response(h);
     Real term = lower ? p : q;
     if (side >= 2) {

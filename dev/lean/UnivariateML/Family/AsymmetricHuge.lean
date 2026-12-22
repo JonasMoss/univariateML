@@ -14,7 +14,7 @@ before applying the original response map. The spread score changes
 by a multiple of the location score and so has the same joint zeros.
 
 ## Deviations
-The certificate requires a finite power and proves a scale boundary.
+The certificate requires a finite power and proves a scale word or boundary.
 -/
 
 @[expose] public section
@@ -27,11 +27,17 @@ open Weibull.Check (rational cast_rational)
 
 variable {n : ℕ} {A B : ℚ}
 
+-- The shifted rectangle also covers intermediate shapes, where the
+-- residuals can be much larger than in the equal-shape limit.
+def powers (z : Fin n → Box) (c k : Box) (i : Fin n) : Box :=
+  let t := product k (diff (z i) c)
+  ⟨(bounds 1 10 t.lo).lo, (bounds 1 10 t.hi).hi⟩
+
 def face (A B : ℚ) (z : Fin n → Box) (c k : Box) (i : Fin n) :=
-  product (pointBox (B/A)) (Balanced.powers z c k i)
+  product (pointBox (B/A)) (powers z c k i)
 
 def Valid (A B : ℚ) (z : Fin n → Box) (c k : Box) :=
-  Logistic.Bounds.Valid 1 6 z c k (Balanced.powers z c k) ∧
+  Logistic.Bounds.Valid 1 10 z c k (powers z c k) ∧
     ∀ i, 0 < (face A B z c k i).lo
 
 instance (A B : ℚ) (z : Fin n → Box) (c k : Box) : Decidable (Valid A B z c k) := by
@@ -136,26 +142,25 @@ private theorem rectangle {z : Fin n → Box} {x : Fin n → ℝ} {c k : Box} {t
 def original (c k d : Box) := diff c (product d (inverse k))
 
 def Accept (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
-    (c k d : Box) (a : ℕ) (high : Bool) :=
+    (c k d : Box) (a : ℕ) (out : Pair.Levels.Scale) :=
   (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
   (∀ i, 0 < rational (xs i) - f.threshold ∧
     LogCheck 16 48 (rational (xs i) - f.threshold) (z i)) ∧
   Rect f.upper f.lower z c k ∧ finite a ∧ Fits k a ∧
   DirectLog 6 48 2 logTwoBox ∧ LogCheck 16 48 (f.lower / f.upper) d ∧
-  (if high then 1024 * logTwoBox.hi ≤ (original c k d).lo
-   else (original c k d).hi ≤ -1075 * logTwoBox.hi)
+  Pair.Levels.Scale.Check (original c k d) out
 
 instance (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
-    (c k d : Box) (a : ℕ) (high : Bool) : Decidable (Accept f xs z c k d a high) := by
+    (c k d : Box) (a : ℕ) (out : Pair.Levels.Scale) : Decidable (Accept f xs z c k d a out) := by
   unfold Accept finite
   infer_instance
 
 theorem certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
-    {c k d : Box} {a : ℕ} {high : Bool} (h : Accept f xs z c k d a high) :
+    {c k d : Box} {a : ℕ} {out : Pair.Levels.Scale} (h : Accept f xs z c k d a out) :
     (∀ i, finite (xs i)) ∧
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
-      rounds p.1 a ∧ Pair.Levels.Scale.Result p.2 (.limit high) := by
+      rounds p.1 a ∧ Pair.Levels.Scale.Result p.2 out := by
   obtain ⟨hfin, ⟨i, j, hij⟩, hz, hw, ha, fa, hl, hd, test⟩ := h
   have hx (i : Fin n) : f.threshold < (decode ∘ xs) i := by
     rw [Function.comp_apply, ← cast_rational]
@@ -176,7 +181,11 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
   have recover : (original c k d).Has (log p.2) := by
     simpa only [original, Rat.cast_div, ← div_eq_mul_inv, add_sub_cancel_right] using
       diff_has hc (product_has shift (inverse_has hw.2.2.2.1 hk))
-  exact ⟨hfin, p, hp, hm, hu, fits_correct ha fa hk,
-    Pair.scale_limit (high := high) hp.2 recover hl test⟩
+  refine ⟨hfin, p, hp, hm, hu, fits_correct ha fa hk, ?_⟩
+  cases out with
+  | word s e b =>
+    obtain ⟨hs, fb, fs⟩ := test
+    exact fits_correct fb fs (restored hp.2 recover hl hs)
+  | limit high => exact Pair.scale_limit (high := high) hp.2 recover hl test
 
 end UnivariateML.AsymmetricLogistic.Huge
