@@ -4,9 +4,7 @@
 #pragma once
 
 namespace asym_balanced {
-const asym::Grid coord{pow(Integer(10),60), pow(Integer(10),80), 0, 0, ""};
 const asym::Grid slope{pow(Integer(10),200), pow(Integer(10),240), 0, 0, ""};
-const asym::Grid scale_grid{pow(Integer(10),40), pow(Integer(10),45), Real("1e-37"), 0, ""};
 
 // Screen the rectangle using the transmitted endpoints. At |t| < 1e-8
 // the omitted terms of tanh(t/2) are much smaller than the screening margin.
@@ -21,7 +19,8 @@ bool face(const std::vector<Box>& logs, Box c, Box k, const Real& A, int side) {
   Real sum = -target, magnitude = target;
   auto response = [&](const Real& t) -> Real { return A*t/2*(1-t*t/12); };
   for (const auto& z : logs) {
-    const Real a = Real(z.lo-c.hi)/Real(coord.unit), b = Real(z.hi-c.lo)/Real(coord.unit);
+    const Real a = Real(z.lo-c.hi)/Real(asym::log_grid.unit);
+    const Real b = Real(z.hi-c.lo)/Real(asym::log_grid.unit);
     const Real l = a*(a < 0 ? kh : kl), h = b*(b < 0 ? kl : kh);
     if (l <= -Real("1e-8") || h >= Real("1e-8")) return false;
     const Real p = response(l), q = response(h);
@@ -48,7 +47,7 @@ std::string propose(const std::vector<Real>& logs, const Real& A) {
     m2 += d*d/n;
     m3 += d*d*d/n;
     m4 += d*d*d*d/n;
-    z.push_back(asym::around(coord, x, abs(x) <= 2 ? Real("1e-55") : Real("3.2e-47")));
+    z.push_back(asym::log_interval(x));
   }
   if (!(m2 > 0 && mad > 0)) return "defer";
   // Solve the linear response first, then insert the cubic term once
@@ -66,13 +65,13 @@ std::string propose(const std::vector<Real>& logs, const Real& A) {
   const Real aspect = (mad+m2/mad)/2;
   for (int digits : {24, 21, 27, 19}) {
     const Real epsilon = pow(Real(10), -digits);
-    const Box center = asym::around(coord, c, epsilon*aspect);
+    const Box center = asym::around(asym::log_grid, c, epsilon*aspect);
     const Box precision = asym::around(slope, k, epsilon*k);
     if (!asym::fits(slope, precision, power)) continue;
-    const Real lo = Real(center.lo)/Real(coord.unit)-offset;
-    const Real hi = Real(center.hi)/Real(coord.unit)-offset;
-    const Box result = asym::powers(scale_grid, lo, hi);
-    if (!asym::fits(scale_grid, result, scale, exponent)) continue;
+    const Real lo = Real(center.lo)/Real(asym::log_grid.unit)-offset;
+    const Real hi = Real(center.hi)/Real(asym::log_grid.unit)-offset;
+    const Box result = asym::powers(asym::scale_grid, lo, hi);
+    if (!asym::fits(asym::scale_grid, result, scale, exponent)) continue;
     int side = 0;
     while (side < 4 && face(z, center, precision, A, side)) ++side;
     if (side != 4) continue;

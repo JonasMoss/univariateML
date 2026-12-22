@@ -1,0 +1,153 @@
+// Included by asymmetric.hpp. Propose profile brackets in coordinates
+// relative to an observed log excess. Lean checks every response bound.
+#pragma once
+
+namespace asym_tail {
+const asym::Grid slope{pow(Integer(10),48), pow(Integer(10),370), 0, 0, ""};
+const asym::Grid local{pow(Integer(10),350), pow(Integer(10),380), 0, 0, ""};
+
+// The pivot intercept is d = k*(pivot-c). Normalizing the response by
+// m = min(A,B) and using lambda = k*m*span keeps the spread score finite
+// even when every nonpivot observation is deep in a saturated tail.
+struct Problem {
+  Real A, B, m, span;
+  std::vector<Real> y;
+
+  struct Scores {
+    Real f, g, fd, fl, gd, gl;
+  };
+
+  Scores scores(const Real& d, const Real& lambda) const {
+    const Real n = y.size();
+    Scores s{0, -n/lambda, 0, 0, 0, n/(lambda*lambda)};
+    for (const auto& x : y) {
+      const Real t = d+lambda*x/m;
+      const Real e = abs(t) > 1500 ? Real(0) : exp(-abs(t));
+      const Real r = (t >= 0 ? A-B*e : A*e-B)/((1+e)*m);
+      const Real u = (A+B)*e/((1+e)*(1+e)*m);
+      s.f += r;
+      s.g += x*r;
+      s.fd += u;
+      s.fl += u*x/m;
+      s.gd += x*u;
+      s.gl += x*x*u/m;
+    }
+    return s;
+  }
+
+  bool solve(Real& d, Real& lambda) const {
+    d = log(B/A);
+    lambda = 1;
+    if (m < 1) {
+      // Start with all nonpivot responses at their limiting values.
+      Real mass = 0, balance = 0, ties = 0;
+      for (const auto& x : y) {
+        mass += abs(x);
+        if (x < 0) balance += B;
+        else if (x > 0) balance -= A;
+        else ++ties;
+      }
+      const Real r = balance/ties;
+      if (!(r > -B && r < A)) return false;
+      d = log((B+r)/(A-r));
+      lambda = y.size()/mass;
+    }
+    for (int i = 0; i < 64; ++i) {
+      const auto s = scores(d, lambda);
+      if (abs(s.f) + abs(s.g)*lambda < Real("1e-55")) return true;
+      const Real det = s.fd*s.gl-s.fl*s.gd;
+      if (!(det > 0)) return false;
+      const Real dd = (s.f*s.gl-s.g*s.fl)/det;
+      const Real dl = (s.g*s.fd-s.f*s.gd)/det;
+      const Real damp = std::max({Real(1), abs(dd), 2*abs(dl)/lambda});
+      d -= dd/damp;
+      lambda -= dl/damp;
+    }
+    return false;
+  }
+
+  // At fixed power the intercept score is monotone. Restore each
+  // exponential separately or send a one-sided saturation witness.
+  bool probe(const Integer& power, Real d, Box& offset, std::ostream& out) const {
+    const Real k = Real(power)/Real(slope.unit);
+    for (int i = 0; i < 6; ++i) {
+      const auto s = scores(d, k*m*span);
+      if (!(s.fd > 0)) return false;
+      d -= s.f/s.fd;
+      if (abs(s.f) < s.fd*Real("1e-40")) break;
+    }
+    const auto residual = scores(d, k*m*span);
+    if (!(abs(residual.f) < residual.fd*Real("1e-32"))) return false;
+    offset = asym::around(local, -d/k, Real("1e-29")/k);
+    if (offset.lo <= -local.bound || offset.hi >= local.bound) return false;
+    const Real log2 = log(Real(2));
+    for (const auto& end : {offset.lo, offset.hi}) {
+      const Real delta = Real(end)/Real(local.unit);
+      for (const auto& x : y) {
+        const Real t = k*(x*span-delta);
+        if (abs(t) > 1500) {
+          out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
+        } else {
+          const int e = int(floor(t/log2));
+          out << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
+        }
+      }
+    }
+    return true;
+  }
+};
+
+std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B) {
+  auto sorted = logs;
+  std::sort(sorted.begin(), sorted.end());
+  const Real pivot = A < B ? sorted.front() : A > B ? sorted.back() : sorted[sorted.size()/2];
+  const auto index = std::find(logs.begin(), logs.end(), pivot)-logs.begin();
+  Problem problem{A, B, std::min(A,B), sorted.back()-sorted.front(), {}};
+  if (!(problem.span > 0)) return "defer";
+  std::vector<Box> z;
+  for (const auto& x : logs) {
+    problem.y.push_back((x-pivot)/problem.span);
+    z.push_back(asym::log_interval(x));
+  }
+  Real d, lambda;
+  if (!problem.solve(d, lambda)) return "defer";
+  const Real k = lambda/(problem.m*problem.span), delta = -d/k, c = pivot+delta;
+  const double power = double(k);
+  if (!(power > 0) || !std::isfinite(power)) return "defer";
+  const Real eps("1e-24");
+  const Box precision = asym::around(slope, k, eps*k);
+  if (!asym::fits(slope, precision, power)) return "defer";
+  const Real radius = 8*eps*(problem.span+abs(delta)) + Real("1e-44");
+  const Box center = asym::around(asym::fine, delta, radius);
+  if (center.lo <= -asym::fine.bound || center.hi >= asym::fine.bound) return "defer";
+  const Real lo = Real(z[index].lo)/Real(asym::log_grid.unit)
+                  + Real(center.lo)/Real(asym::fine.unit);
+  const Real hi = Real(z[index].hi)/Real(asym::log_grid.unit)
+                  + Real(center.hi)/Real(asym::fine.unit);
+  const Real log2 = log(Real(2));
+  const bool boundary = lo > 1024*log2 || hi < -1075*log2;
+  std::ostringstream out;
+  Box result;
+  if (boundary) {
+    out << (c > 0 ? "scaleoverflow " : "scalezero ") << certified64::exact::bits(power)
+        << " tailboundary ";
+  } else {
+    const double scale = double(exp(c));
+    if (!(scale > 0) || !std::isfinite(scale)) return "defer";
+    const int exponent = std::ilogb(scale);
+    result = asym::powers(asym::scale_grid, lo-exponent*log2, hi-exponent*log2);
+    if (!asym::fits(asym::scale_grid, result, scale, exponent)) return "defer";
+    out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
+        << " 1 asymtail " << exponent << ' ';
+  }
+  Box bottom, top;
+  std::ostringstream faces;
+  if (!problem.probe(precision.lo, d, bottom, faces) ||
+      !problem.probe(precision.hi, d, top, faces)) return "defer";
+  out << index;
+  for (const auto& x : z) out << x;
+  out << center << precision << bottom << top << faces.str();
+  if (!boundary) out << result;
+  return out.str();
+}
+}  // namespace asym_tail
