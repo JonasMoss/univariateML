@@ -347,7 +347,7 @@ def heldScore (x : Fin n → ℝ) (a b : ℝ) : ℝ := sampleSum x - a * moment 
 def profileScore (x : Fin n → ℝ) (b : ℝ) : ℝ :=
   sampleSum x - (n : ℝ) * (moment x 1 b / integrated x b)
 
-private theorem moment_deriv (x : Fin n → ℝ) (k : ℕ) (b : ℝ) :
+theorem moment_deriv (x : Fin n → ℝ) (k : ℕ) (b : ℝ) :
     HasDerivAt (moment x k) (moment x (k + 1) b) b := by
   have D (t u : ℝ) : HasDerivAt (fun v ↦ t ^ k * exp (v * t))
       (exp (u * t) * t * t ^ k) u := by
@@ -389,7 +389,7 @@ private theorem sampleSum_pos_iff (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) :
   · rintro ⟨j, hj⟩
     exact Finset.sum_pos' (fun i _ ↦ hx i) ⟨j, Finset.mem_univ _, hj⟩
 
-private theorem moment_pos (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : 0 < sampleSum x)
+theorem moment_pos (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : 0 < sampleSum x)
     (k : ℕ) (b : ℝ) : 0 < moment x k b := by
   obtain ⟨j, hj⟩ := (sampleSum_pos_iff x hx).mp hs
   have H (i : Fin n) : Continuous (fun t : ℝ ↦ t ^ k * exp (b * t)) := by fun_prop
@@ -399,7 +399,7 @@ private theorem moment_pos (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : 0 <
   · exact intervalIntegral_pos_of_pos_on ((H j).intervalIntegrable _ _)
       (fun t ht ↦ mul_pos (pow_pos ht.1 _) (exp_pos _)) hj
 
-private theorem integrated_pos (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
+theorem integrated_pos (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hs : 0 < sampleSum x) (b : ℝ) : 0 < integrated x b := moment_pos x hx hs 0 b
 
 theorem integrated_zero (x : Fin n → ℝ) : integrated x 0 = sampleSum x := by
@@ -516,7 +516,7 @@ private theorem held_deriv (x : Fin n → ℝ) (a b : ℝ) :
     (((hasDerivAt_id b).mul_const (sampleSum x)).const_add ((n : ℝ) * log a)).sub
       ((moment_deriv x 0 b).const_mul a)
 
-private theorem profile_deriv (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
+theorem profile_deriv (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hs : 0 < sampleSum x) (b : ℝ) :
     HasDerivAt (profile x) (profileScore x b) b := by
   unfold profile profileScore integrated

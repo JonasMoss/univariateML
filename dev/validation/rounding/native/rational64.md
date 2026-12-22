@@ -113,3 +113,17 @@ scale ties, exact threshold subtraction, subnormals, overflow,
 invalid and degenerate inputs, and budget exhaustion. The [Python
 Birnbaum–Saunders control](../fatigue.py) evaluates the original
 rational expressions with denominators intact.
+
+## Cross-language checks
+
+The [driver](compare_rational64.cpp) returns raw words. The [Python control](compare_rational64.py)
+uses rational division for Student scores and the independent conjugate formula for
+Birnbaum–Saunders. All 206 requests agreed, including 195 certified results,
+four unattained suprema, three unbounded cases, two invalid inputs and two
+overflows. The comparison includes domain flags for every returned vector.
+Run from this directory with a C++17 compiler and Python 3.11.
+
+```sh
+g++ -std=c++17 -O2 -ffp-contract=off -I../../../../univariateML-cpp/include compare_rational64.cpp -o /tmp/compare-rational64
+python3 compare_rational64.py /tmp/compare-rational64
+```

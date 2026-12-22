@@ -4,15 +4,15 @@
 
 The [rescaling trial](../../../validation/rounding/certificates/rescaling.md)
 completed a specific set of 1,600 requests across five joint fits. The
-[native inventory](../../../correct-rounding/coverage.md) remains 29
-configurations across 15 families. This follow-up looks at **which
+[native inventory](../../../correct-rounding/coverage.md) now covers 37
+configurations across 21 families. This follow-up looks at **which
 comparisons the likelihood permits**, including masks that become much
 easier once a threshold or shape is fixed. All observations and holds
 below are finite binary words interpreted exactly. Counts are integers.
 
 ## What the six pilots establish
 
-These pilots leave native coverage unchanged. The
+The [eight C++ searches](../../../validation/rounding/native/rational64.md) matched Python on 206 requests. The
 [proof inventory](../../../correct-rounding/proof-status.md) records which
 statements Lean checks. Run the [validation commands](../../../validation/rounding/README.md#research-pilots)
 to reproduce the tests.
@@ -21,10 +21,10 @@ to reproduce the tests.
 |---|---|---|
 | [Student scale](../../../lean/UnivariateML/Family/StudentScaleCheck.lean) | Lean proves nearest-even scale or public SD for positive collapse exponent. Fourteen executable checks exercise seven configurations. | Connect input words, support and half-law endpoint choices to the shared search. |
 | [Birnbaum–Saunders](../../../lean/UnivariateML/Family/FatigueSearch.lean) | Lean proves both rounded words from positive nonconstant rational excesses. The [Python checker](../../../validation/rounding/fatigue.py) can also replay two candidates directly. | Decode the words, subtract the threshold exactly and classify invalid or constant samples in Lean. |
-| [Fixed-cutoff Huber](huber-joint.md) | Exact active sets and interval endpoints in Python. Lean proves that joint score zeros maximize the likelihood. | Verify the split, endpoints and rounding in Lean. |
-| [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. The hand proof uses a logarithm chord and Brouwer's theorem. | Formalize the global comparison and disk test. A failed disk test is inconclusive. |
-| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean proves uniqueness and localization for positive held shapes on transformed data. | Verify each public parametrization, bound the scores over all four sides and check output cells. |
-| [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Python rechecks the exact boundary, both score signs and both cells without Arb. | Prove the numerical bounds in Lean and retain deferral when the precision budget runs out. |
+| [Fixed-cutoff Huber](huber-joint.md) | Lean verifies sufficient conditions on a split, all-tail endpoints and signed nearest-even rounding given the quadratic coefficients. | Construct witnesses from the input and prove the split search complete. |
+| [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. Lean verifies global score sufficiency and the zero-radius argument. | Connect the radial bound to the disk geometry and output cells. A failed disk test is inconclusive. |
+| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean verifies the four full faces and output cells for exponential location and precision. | Verify each public parametrization and generate tight witnesses. |
+| [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Lean verifies an interior test, two score signs and both cells using direct exponentials. | Connect the scaled Python bounds for extreme inputs to Lean. |
 
 ## 1. Rational scores across scale families
 
@@ -222,6 +222,28 @@ and needs portable bounds on nested logarithms and exponentials.
 Joint Lomax needs a comparison of all stationary candidates and the
 limiting model. A single local certificate cannot resolve
 [issue 103](https://github.com/JonasMoss/univariateML/issues/103).
+
+## New numerical checks in Lean
+
+[ProfilePilotChecks](../../../validation/rounding/ProfilePilotChecks.lean)
+exercises two distinct arguments.
+
+* For the asymmetric logistic loss with shapes 2 and 1 on transformed data
+  −1 and 1, the [checker](../../../lean/UnivariateML/Family/AsymmetricLogisticCheck.lean)
+  encloses the location in [0.75, 0.765] and the precision in [1.33, 1.36].
+  Swapping the shapes fails the same test. A separate theorem converts a
+  sufficiently narrow rectangle into output words.
+* For Gompertz, write $I$ for integrated exposure and $D=bI$.
+  Differentiating $D$ gives the numerator
+  $(b\sum x_i+n)D-nb\sum x_i e^{b x_i}$, equal to the profile
+  score times $bD>0$. The [checker](../../../lean/UnivariateML/Family/GompertzCheck.lean)
+  bounds the numerator at both endpoints using Taylor enclosures.
+  The score decreases strictly and the initial hazard $n/I$ decreases,
+  so one growth bracket controls both coefficients. On [1, 2] the
+  nearest-even pair in hazard, growth order is
+  `3fa781ce52e1adc1`, `40020719ad61e77d`. Changing either word by
+  one ulp fails the check. The boundary sample [0, 1, 1, 4] fails the
+  strict interior test.
 
 ## Reproduce the small experiments
 

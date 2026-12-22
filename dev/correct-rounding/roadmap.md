@@ -6,11 +6,15 @@
 ## Beyond exponential families
 
 The [six pilot results](../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
-include two executable Lean searches. Next, connect Student scale and joint
-Birnbaum–Saunders to binary64 inputs and outcomes. Both use rational
-comparisons, including exact ties. In parallel, formalize the Cauchy
-disk test and Huber interval endpoints. The asymmetric logistic and
-Gompertz pilots still need verified numerical enclosures.
+now include [eight native searches](../validation/rounding/native/rational64.md).
+The next step is to extend portable replay from 29 to 37 configurations.
+Start with held-center Student and exact input conversion. Add half-law
+support and endpoint reduction, then exact threshold subtraction for
+Birnbaum–Saunders. Keep work-budget deferral separate from statistical outcomes.
+
+In parallel, close the Cauchy disk geometry and Huber split construction.
+Connect the asymmetric rectangle to each public parametrization and the
+Gompertz checker to scaled witnesses for extreme inputs.
 
 ## Joint normal milestone
 
@@ -28,7 +32,7 @@ Connecting the complete native loops and signed buckets to those models remains 
 ## Portable replay
 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
-output against independently supplied requests for all 29 configurations.
+output against independently supplied requests for 29 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
 threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
 separates producer deferrals from rejected witnesses by family and hold.

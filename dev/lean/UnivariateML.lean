@@ -39,6 +39,7 @@ public import UnivariateML.Family.FrechetCheck
 public import UnivariateML.Family.LogisticRoot
 public import UnivariateML.Family.LogisticBracket
 public import UnivariateML.Family.AsymmetricLogisticBracket
+public import UnivariateML.Family.AsymmetricLogisticCheck
 public import UnivariateML.Family.LogisticInterval
 public import UnivariateML.Family.LogisticSymmetry
 public import UnivariateML.Family.LogisticCheck
@@ -76,6 +77,7 @@ public import UnivariateML.Family.LomaxSharp
 public import UnivariateML.Family.ClosedForm
 public import UnivariateML.Family.Beta
 public import UnivariateML.Family.Cauchy
+public import UnivariateML.Family.CauchyChord
 public import UnivariateML.Family.NegBinomial
 public import UnivariateML.Family.TranscendenceNegBinomial
 public import UnivariateML.Family.Discrete
@@ -97,6 +99,7 @@ public import UnivariateML.Family.Misc
 public import UnivariateML.Generic.ExpFamily
 public import UnivariateML.Family.CMP
 public import UnivariateML.Family.Huber
+public import UnivariateML.Family.HuberActive
 public import UnivariateML.Family.Paralogistic
 public import UnivariateML.Family.Ged
 public import UnivariateML.Family.TransformedGamma
@@ -551,6 +554,7 @@ public import UnivariateML.Family.J5GEV
 public import UnivariateML.Family.J5Gamma
 public import UnivariateML.Family.J5Ged
 public import UnivariateML.Family.J5Gompertz
+public import UnivariateML.Family.GompertzCheck
 public import UnivariateML.Family.J4BBinom
 public import UnivariateML.Family.J4BNBinom
 public import UnivariateML.Family.J4CMP

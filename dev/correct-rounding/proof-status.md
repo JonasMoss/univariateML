@@ -6,7 +6,7 @@
 The sample and any held parameter determine the outcome, the free
 coefficient words and the domain flag. For the five joint and ten held profile
 fits, Lean checks rational witnesses for all free coefficient words. [Portable replay](../validation/rounding/certificates/README.md)
-exercises all 29 configurations, including exact reflection for logistic
+exercises 29 of the 37 native configurations, including exact reflection for logistic
 location with fixed scale. The audit does not verify the execution of the C++ fitter.
 
 Three questions need separate evidence for each family and held mask.
@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 200 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 55
+[Audit.lean](../validation/rounding/Audit.lean) lists 217 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 59
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -31,9 +31,13 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | Source under `UnivariateML` | Audited declarations | Scope |
 |---|---|---|
 | [StudentScaleCheck](../lean/UnivariateML/Family/StudentScaleCheck.lean) | `ordinary`, `standardized`, `boundary_cases` | Exact rational inputs with legal held shape and fixed center. Positive exponent gives a unique maximizer and its rounded scale or SD. Other branches classify the exponent. Half-law support and threshold reduction are external. |
-| [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. No binary64 result yet. |
+| [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. The numerical checker below uses these real inequalities. |
 | [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
-| [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. Active-set enumeration, interval endpoints and rounding remain outside Lean. |
+| [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
+| [HuberActive](../lean/UnivariateML/Family/HuberActive.lean) | `joint_all_tail`, `joint_active`, `joint_active_singleton`, `quadratic_cut`, `Active.test_correct`, `Active.word_correct` | Maximizing intervals, sufficient split conditions and nearest-even signed affine comparisons given the quadratic root. Split construction remains external. |
+| [CauchyChord](../lean/UnivariateML/Family/CauchyChord.lean) | `joint_of_scores`, `joint_of_moment_zero`, `radial_bound`, `disk_gap_iff` | Score sufficiency, strict half-mass exact center, radial bound and radical elimination. The general disk-to-cell argument remains incomplete. |
+| [AsymmetricLogisticCheck](../lean/UnivariateML/Family/AsymmetricLogisticCheck.lean) | `bounds`, `correct`, `words` | Bounds over all four faces and nearest-even checks for exponential location and precision given transformed observations in boxes. |
+| [GompertzCheck](../lean/UnivariateML/Family/GompertzCheck.lean) | `endpoint`, `bracket`, `correct`, `certified` | For rational interior samples, direct Taylor bounds at both growth endpoints certify the unique maximum and both finite words. |
 | [NativeWord](../lean/UnivariateML/Generic/NativeWord.lean) | `exponentBits_eq`, `fraction_eq`, `unpack_eq`, `cut_eq`, `midpoint`, `tie_bit`, `addStep_eq`, `subStep_eq`, `addStep_exact`, `subStep_exact` | Unsigned field extraction, midpoint, parity and one limb of carry or borrow. |
 | [ExactCapacity](../lean/UnivariateML/Family/ExactCapacity.lean) | `bucket_exact`, `ratio_bounds`, `count_bounds`, `negative_binomial_bounds`, `int64_distance`, `discrete_laplace_bounds`, `spread_bounds`, `uncentered_bounds`, `expansion_eq`, `centered_bucket_bounds`, `centered_bounds` | Bounds for the scalar comparisons and sign buckets under the native input limits. |
 | [PortableExact](../lean/UnivariateML/Family/PortableExact.lean) | `signedWord_correct` | Unique signed int64 representative of each input word. The dispatcher uses the typed exact fits below. Parsing and rendering are outside this theorem. |

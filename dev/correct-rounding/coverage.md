@@ -3,23 +3,30 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 The [C++17 research pilot](../validation/rounding/native/fit64.hpp) exposes
-**29 fitting configurations across 15 families**. Each configuration fixes
+**37 fitting configurations across 21 families**. Each configuration fixes
 a family and the set of coefficients to estimate. Changing the value of a
 held parameter leaves that count unchanged. All calls here belong to
 `certified64`. The installed C++ and R fitters retain their
 [existing accuracy contract](../design/accuracy-contract.md).
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **all 29 C++ configurations** in a separate Lean process.
+covers **29 of 37 C++ configurations** in a separate Lean process.
 For the 14 exact, five joint profile and ten held profile fits, replay
 uses the original words, including any hold and Fréchet threshold.
 The producer can still defer on individual samples.
+The [eight rational searches](../validation/rounding/native/rational64.md) have separate C++ and Lean tests.
+They still need portable replay from the original input words.
 
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Enclosures or signs at cuts | 5 | 10 | 0 | 15 |
 | Fixed-width integer comparisons | 2 | 8 | 4 | 14 |
-| **Total** | **7** | **18** | **4** | **29** |
+| [Rational score cuts](../validation/rounding/native/rational64.md) | 3 | 5 | 0 | 8 |
+| **Total** | **10** | **23** | **4** | **37** |
+
+The new calls cover Cauchy, half-Cauchy, location-scale Student, standardized
+Student, half-Student and Birnbaum–Saunders. Their exact arithmetic has
+explicit work limits. A budget failure returns no coefficients.
 
 ## Calls using family and free-parameter selectors
 

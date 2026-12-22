@@ -7,7 +7,7 @@ and give [Verify.lean](Verify.lean) the original request followed by the
 producer's response. Only use the outcome in the accepted record. The
 verifier reads data from stdin and never evaluates generated source.
 
-U1 covers **all 29** native configurations with samples of 1 to 64
+U1 covers **29 of 37** native configurations with samples of 1 to 64
 observations. Supply the held parameter and any Fréchet threshold as
 separate original words in the order given in the [format](FORMAT.md).
 
