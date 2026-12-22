@@ -504,6 +504,10 @@ does not control a free shape or free skew profile, close its infinite
 tails, or settle the moment-constrained uniform endpoint rates.
 See the [certification evidence and open cases](../../../../../dev/research/evaluations/2026-11-06-sged-cert-report.md).
 
+### Quantile arithmetic (2026-12-22)
+
+The log base tail of the quantile is formed in two words before the gamma-power inverse. The inverse, the centering moment and its scale remain single-word, so a quantile near zero keeps an absolute error near one ulp of the centering shift.
+
 ## R notes
 
 Estimated coefficients on an applicable `fit_domain` bound carry `restricted`

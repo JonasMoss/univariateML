@@ -145,6 +145,22 @@ inline double probability(double x,double mean,double sd,double xi,bool lower,bo
   if(std::isfinite(selected) && selected!=0 && (log || (selected+margin>=log_smallest_normal && selected<-.01)) && margin>allowance) return special::kNaN;
   return special::tail_probability(tails,lower,log);
 }
+// Side of the mode holding the quantile, and the log of the symmetric base
+// tail beyond it: F = 2*Phi(xi*z)/(1+xi^2) on the left, and
+// S = 2*xi^2*(1-Phi(z/xi))/(1+xi^2) on the right.
+struct SkewSide { bool left; special::two_word::Number log_base; };
+inline SkewSide skew_side(double p,double xi,bool lower,bool log_p) {
+  namespace tw=special::two_word;
+  const auto lx=tw::log(xi);
+  const tw::Number square{2*lx.high,2*lx.low};
+  const auto total=lx.high>0 ? tw::add(square,tw::log1p(tw::exp(tw::negative(square))))
+                             : tw::log1p(tw::exp(square));
+  const double lp=log_p ? p : std::log(p);
+  const bool left=lower ? lp<=-total.high : lp>=tw::add(square,tw::negative(total)).high;
+  auto base=tw::add(tw::log_probability(p,left!=lower,log_p),tw::add(total,tw::negative(tw::log_two())));
+  if(!left) base=tw::add(base,tw::negative(square));
+  return {left,base};
+}
 }
 
 inline double dsnorm(double x, double mean, double sd, double xi, bool log) {
@@ -157,12 +173,25 @@ inline double psnorm(double q, double mean, double sd, double xi, bool lower_tai
 }
 inline double qsnorm(double p, double mean, double sd, double xi, bool lower_tail=true, bool log_p=false) {
   if (!(fs::valid(mean, sd, 1.0, xi))) return cppunivariate::special::kNaN;
-  // Exact symmetric member avoids rounded log-tail splitting at the median.
-  if (xi==1) return mean+sd*special::normal_quantile(p,lower_tail,log_p);
-  double mu = 0.0;
-  const double sigma = cppunivariate::dens::snorm_sigma(xi, mu);
-  const double z = fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return cppunivariate::special::fs_normal_q(v, true); });
-  return mean + sd*(z-mu)/sigma;
+  if (std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
+  namespace tw=special::two_word;
+  // Exact symmetric member avoids splitting at the median.
+  if (xi==1) return tw::affine(mean,sd,tw::normal_quantile(p,lower_tail,log_p));
+  if (p==(log_p ? special::kNegInf : 0)) return lower_tail ? special::kNegInf : special::kPosInf;
+  if (p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : special::kNegInf;
+  const auto side=snorm_detail::skew_side(p,xi,lower_tail,log_p);
+  const auto y=tw::normal_upper_quantile(side.log_base);
+  // Every length is multiplied by t=min(xi,1/xi), so nothing overflows.
+  const auto t=xi<=1 ? tw::Number{xi,0} : tw::divide({1,0},{xi,0});
+  const auto t2=tw::multiply(t,t);
+  const tw::Number moment{.7978845608028654,-4.98465440455546e-17};
+  const auto m2=tw::multiply(moment,moment);
+  const auto magnitude=(xi<=1)==side.left ? y : tw::multiply(t2,y);
+  const auto center=tw::multiply(moment,xi<=1 ? tw::add(t2,{-1,0}) : tw::add({1,0},tw::negative(t2)));
+  const auto variance=tw::add(tw::multiply(tw::add({1,0},tw::negative(m2)),tw::add({1,0},tw::multiply(t2,t2))),
+      tw::multiply(tw::add({2*m2.high,2*m2.low},{-1,0}),t2));
+  const auto offset=tw::add(side.left ? tw::negative(magnitude) : magnitude,tw::negative(center));
+  return tw::affine(mean,sd,tw::divide(offset,tw::root(variance)));
 }
 template <typename Rng>
 inline double rsnorm(Rng &rng, double mean, double sd, double xi) {

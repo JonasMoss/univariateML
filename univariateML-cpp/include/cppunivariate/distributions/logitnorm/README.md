@@ -117,7 +117,7 @@ Held `mu` and `sigma` apply on the logit scale. Both-held fits evaluate the like
 
 ## Decision history
 
-On 2026-10-30 (TASK-125), normal log tails began using the shared normal-tail helper, including its Mills expansion before subnormal loss. Quantile inversion uses the same calculation and checks a monotone bracket until adjacent floating-point endpoints are reached, otherwise returning NaN. Truth rows and extreme round trips validate selected tails.
+On 2026-10-30 (TASK-125), normal log tails began using the shared normal-tail helper, including its Mills expansion before subnormal loss. Since 2026-12-22 the normal quantile takes Newton steps on that tail and finishes in two words, and the quantile keeps both words of mu + sigma*z through the logistic transform. Truth rows and extreme round trips validate selected tails.
 
 The 2026-10-31 diagnostic audit checks that empty or invalid input has a non-success status and that delegate failures survive transformations. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the TASK-132 cases in the family C++ tests.
 

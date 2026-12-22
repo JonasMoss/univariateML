@@ -50,8 +50,10 @@ inline double qlnorm(double p, double meanlog, double sdlog, bool lower_tail,
   if (!(sdlog > 0.0) || !std::isfinite(meanlog)) {
     return kNaN;
   }
-  return std::exp(cppunivariate::distributions::qnorm(p, meanlog, sdlog, lower_tail,
-                                                log_p));
+  // Two-word exponent: its rounding would be multiplied by the exponential.
+  const auto z = special::two_word::normal_quantile(p, lower_tail, log_p);
+  return special::two_word::shifted_power(0, 1, special::two_word::add({meanlog, 0},
+      special::two_word::multiply({sdlog, 0}, z)), 1);
 }
 
 template <typename Rng>
