@@ -131,11 +131,14 @@ proposals against the [exact Python Huber solver](../huber.py) and
 
 ## Six additional joint fits
 
-[Known-answer tests](check_six.py) covered 24 coefficient pairs, including
-six paired log samples and ten fine-grid fits. The producer rejected six
-malformed requests. Lean accepted 24 expected pairs, 12 classifications and
-one recovery pair. It rejected five deferrals and 88 altered or malformed
-pairs, including incorrect classifications.
+[Known-answer tests](check_six.py) covered 30 coefficient pairs, including
+six paired log samples, ten fine-grid fits and five rescaled fits. The producer rejected six
+malformed requests. Lean accepted 30 expected pairs, 12 classifications and
+one recovery pair. It rejected five deferrals and 124 altered or malformed
+pairs, including incorrect classifications and corrupted exponents.
+
+The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
+1,176 classifications across 2,592 requests with no deferrals.
 
 [The trial](trial_six.py) uses seed 6973 and eight inputs per family.
 The first four are dyadic samples of sizes 3, 5, 8 and 12. The others

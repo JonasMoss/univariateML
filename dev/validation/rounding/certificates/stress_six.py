@@ -1,4 +1,6 @@
 """Generate and independently replay the six-family stress cases in stress_six.md."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter, defaultdict
 from hashlib import sha256
 import math
@@ -83,7 +85,7 @@ def rectangles(family, rng):
         yield "reflection", sample(xs, 1., 1.), None
 
 
-def main(exe):
+def main(exe, jobs=1):
     rng = random.Random(4516973)
     cases = list(cauchy(rng))
     for family in sorted(ASYM):
@@ -104,7 +106,12 @@ def main(exe):
     for key, counts in sorted(tally.items()):
         print(*key, dict(counts))
     print("producer", Counter(statuses), flush=True)
-    answers, _ = replay(pairs)
+    # Interleave families so that expensive rectangle checks are shared.
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        shards = pool.map(replay, (pairs[i::jobs] for i in range(jobs)))
+        answers = [None]*len(pairs)
+        for i, (verdicts, _) in enumerate(shards):
+            answers[i::jobs] = verdicts
     failures = 0
     for data, status, accepted in zip(pairs, statuses, answers, strict=True):
         if accepted != (status != "defer"):
@@ -116,4 +123,8 @@ def main(exe):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("producer", type=Path)
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
+    args = parser.parse_args()
+    main(args.producer.resolve(), args.jobs)

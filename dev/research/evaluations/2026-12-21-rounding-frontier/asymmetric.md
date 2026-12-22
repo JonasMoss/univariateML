@@ -136,9 +136,9 @@ word check. Lean verifies the actual certificates.
 An error $\delta$ in a log box moves the standardized argument by
 $k\delta$. With adjacent observations near one, $k$ is of order
 $10^{16}$. Even a log error of $10^{-29}$ can then obscure a score
-sign. For $k>10^8$ the producer switches from 30 to 48 decimal places.
-The same grid applies if a log excess or the fitted log scale reaches
-16 in magnitude. The existing Lean checker then uses 48 Taylor terms
+sign. For $k>10^8$ outside the binary range reduction mode, the producer switches from 30 to 48 decimal places.
+The same grid applies to moderately wide inputs, subject to the
+range reduction below. The existing Lean checker then uses 48 Taylor terms
 and reduction factor 64, including for the final scale. This matters
 for inverse Burr, where the wide example has scale near $5.32\times10^{-15}$.
 
@@ -160,12 +160,35 @@ Two independent calculations supplied the regression words.
 
 These checks cover $(A,B)=(2,1)$ and $(1,2)$. Lean replay establishes
 rounding independently of these numerical calculations. The producer
-still limits log excesses and log scale to magnitudes below 64,
-standardized face arguments to magnitudes below 16 and precision to
+still limits standardized face arguments to magnitudes below 16 and precision to
 values below $10^{20}$. Newton iteration stops after 96 steps.
 See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)
 for verification. This research producer leaves installed fitters unchanged.
+
+### Binary range reduction
+
+For large log excesses, write $y=2^j u$. The existing
+[log checker](../../../lean/UnivariateML/Generic/RationalExp.lean)
+verifies the enclosure using $\log u+j\log 2$ with rational bounds on
+$\log 2$. Each observation keeps its original log coordinates for
+the score checks. No subtraction of binary64 threshold words is rounded
+in the Lean verifier.
+
+For the fitted log scale $c$, the producer chooses the binary exponent
+$e$ of its scale proposal. Lean verifies an enclosure of
+$\exp(c-e\log 2)$ then rescales both endpoints by the exact factor
+$2^e$. The [proof](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+allows any integer exponent that passes the checks. The wire restricts
+it to the finite binary64 range. C++ uses this route for log excesses
+or log scales of magnitude at least 64 and for log scales above 40 in
+magnitude when $k\le10^8$. The standard 30-place grid can still be too
+coarse for simultaneously extreme and nearly constant observations.
+
+The [regressions](../../../validation/rounding/certificates/check_six.py)
+include $(2^{-1000},1,2^{1000})$ and a shifted version with minimum
+$-2^{-1000}$. Independent 100-digit root solves start at
+$(c,k)=(410(A-B),0.0024)$ for the corresponding two score equations.
 
 ### Constant samples
 

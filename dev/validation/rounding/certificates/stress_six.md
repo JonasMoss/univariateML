@@ -16,10 +16,10 @@ From the repository root run
 
 ```sh
 export LEAN_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-nice -n 10 python3 dev/validation/rounding/certificates/stress_six.py /tmp/u-produce
+nice -n 10 python3 dev/validation/rounding/certificates/stress_six.py --jobs 4 /tmp/u-produce
 ```
 
-The baseline used revision `67865cb85`. Both runs used CPython 3.12.14 and seed 4516973.
+The baseline used revision `67865cb85`. All runs used CPython 3.12.14 and seed 4516973.
 SHA-256 of the concatenated U1 requests, including LF terminators, was
 `c2cdd234a2ec69ac693a638cdee5211e3b44ac6189f2f0fdffe96169e5703884`.
 There were 2,592 requests and 2,591 distinct request lines. The Pareto IV
@@ -29,17 +29,17 @@ adjacent-word group drew the same request twice. Both occurrences count.
 
 | Family | Rounded pairs | Other outcomes | Deferred | Proposals rejected |
 |---|---:|---:|---:|---:|
-| Cauchy | 148 | 216 | 68 | 0 |
-| GB2 | 52 | 192 | 188 | 0 |
-| F-Pareto | 53 | 192 | 187 | 0 |
-| Burr | 53 | 192 | 187 | 0 |
-| Inverse Burr | 53 | 192 | 187 | 0 |
-| Pareto IV | 53 | 192 | 187 | 0 |
-| **Total** | **412** | **1,176** | **1,004** | **0** |
+| Cauchy | 216 | 216 | 0 | 0 |
+| GB2 | 240 | 192 | 0 | 0 |
+| F-Pareto | 240 | 192 | 0 | 0 |
+| Burr | 240 | 192 | 0 | 0 |
+| Inverse Burr | 240 | 192 | 0 | 0 |
+| Pareto IV | 240 | 192 | 0 | 0 |
+| **Total** | **1,416** | **1,176** | **0** | **0** |
 
-Lean accepted 1,588 proposals, up from 1,348 on the baseline. Each accepted pair certifies nearest-even
-rounding of both coordinates. Each of the 1,004 deferrals was rejected
-as required. A deferral supplies no statistical classification.
+Lean accepted all 2,592 responses with the producer and proofs at
+`da1f86238`. Each accepted pair certifies nearest-even rounding of both
+coordinates. The other responses classify the likelihood or input domain.
 
 * Cauchy used shuffled signed zeros and adjacent positive words across
   many binades. All 72 strict majorities, 72 balanced pairs of atoms and
@@ -50,35 +50,38 @@ as required. A deferral supplies no statistical classification.
   on or below the minimum. These probe the strict fitting contract. All
   60 near-constant samples with adjacent words and all 60 two-level
   samples symmetric in log coordinates gave rounded pairs.
-* Of the 120 ordinary held-shape samples, 119 gave rounded pairs. The
-  remaining GB2 example is below.
+* All 120 ordinary held-shape samples gave rounded pairs.
 
-**The second run resolved 240 constant samples.** At common positive
+## Changes across runs
+
+Lean accepted 1,348 responses at `67865cb85` and 1,588 at `7b897b23c`.
+The second run resolved 240 constant samples. At common positive
 excess $y$, fix scale $s=y$ and take power $k$ to infinity. Each
 log density is $\log k$ plus a constant. The
 [Lean proof](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
 constructs a power exceeding any proposed log-likelihood bound.
 The input digest remained unchanged.
 
-## Remaining cases
+The third run resolved the remaining 1,004 requests in three groups.
 
-**Extreme ranges account for 1,003 deferrals.** Cauchy used three levels
-$a,\operatorname{nextUp}(a),2a$ with random $a>0$ across binades.
-Four of 72 gave rounded pairs. For each held-shape model the 192 range
-probes used a large observation $2^e$ and a small observation of
-$2^{-e}$ or $2^{-e-51}$. When shifted, the minimum was the negative of
-the small observation, keeping the smallest excess positive. Only five
-per family fit the producer's log magnitude limit of 64. All five
-gave rounded pairs. The other 187 per family hit the range guard.
+* **68 Cauchy samples.** The 72 range tests use three levels
+  $a,\operatorname{nextUp}(a),2a$ with random $a>0$ across binades.
+  Four already passed. The [disk producer](cauchy.hpp) now scales the
+  center and scale grid by a power of two. Lean checks the decoded
+  rationals against the original observations.
+* **935 held-shape samples.** Each model has 192 range probes with a large
+  observation $2^e$ and a small observation $2^{-e}$ or $2^{-e-51}$.
+  When shifted, the minimum is the negative of the small observation.
+  Five per family already passed. The other 187 per family exceeded the
+  previous log magnitude limit of 64. [Binary range reduction](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#binary-range-reduction)
+  bounds the input logs and restores the fitted scale before rounding.
+* **One ordinary GB2 sample.** For $5.625,6.5625,0.375$ with held shapes
+  $A=2,B=3$, the [first-order width rule](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#producing-a-rectangle)
+  asks for a ratio above 1.020132 and below 1.011568. Bisecting the
+  precision interval lowers the first-order lower bound to about 0.710207.
+  Lean verifies the score sign on each half of both vertical faces using
+  the same transmitted exponential bounds.
 
-**One ordinary GB2 request missed the rectangle.** The observations were
-$5.625,6.5625,0.375$ with shapes $A=2,B=3$. A numerical check of the
-two scores gave $c\approx0.239082538$ and $k\approx0.708414568$.
-The [first-order width rule](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#producing-a-rectangle)
-asks for a ratio above 1.020132 and below 1.011568. The producer skips
-this empty interval and the equal-shape pairing test does not apply.
-This diagnoses the search rule only. Splitting the precision interval
-on each vertical face at its midpoint could reduce the lower requirement
-to about 0.710207 at first order, by taking the larger of the positive
-and negative contributions instead of their sum. That suggestion still
-needs verified face bounds.
+The grid precision and iteration limits remain finite. In particular,
+separate tests of adjacent words and extreme ranges leave open how often
+the producer succeeds on nearly constant samples at extreme exponents.

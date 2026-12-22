@@ -37,6 +37,21 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_binary_exponent(self):
+        box = wire.Box(1, 2)
+        disk = wire.Certificate(wire.Request("cauchy", (1,)), "ok", 1, 1, 1,
+                                mode="disk2", disk=(1, 1, 1, 1, 1))
+        rect = wire.Certificate(wire.Request("burr", (1,), 2), "ok", 1, 1, 1, (box,),
+                                mode="asym2", c=box, k=box, faces=(box,)*4, scale_box=box)
+        for c in (disk, rect):
+            for e in (-1074, 0, 1023):
+                scaled = replace(c, exponent=e)
+                data = wire.encode_certificate(scaled)
+                self.assertEqual(wire.decode_certificate(data, c.request), scaled)
+            for e in (-1075, None, 1024):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(replace(c, exponent=e))
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))

@@ -17,9 +17,10 @@ now verifies 45 rounded pairs, one unbounded Cauchy likelihood and two
 violations of the strict fitting domain. The Cauchy checker also handles
 the two exact-half outcomes in separate regression tests.
 [Fixed-cutoff Huber and scaled Gompertz](../validation/rounding/certificates/README.md#huber-and-gompertz)
-now have standalone C++ producers and Lean replay. Next, test wider
-exponent ranges and the ordinary GB2 case identified in the
-[stress report](../validation/rounding/certificates/stress_six.md).
+now have standalone C++ producers and Lean replay. Lean verified all 2,592 requests in the
+[six-family stress campaign](../validation/rounding/certificates/stress_six.md)
+after binary rescaling and bisection of the GB2 score bounds. Next,
+combine adjacent observations with extreme exponents in one sample.
 
 ## Joint normal milestone
 

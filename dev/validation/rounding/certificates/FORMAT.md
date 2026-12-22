@@ -13,7 +13,7 @@ One line ends with a mandatory LF, including the last line. Allow at most
 65,536 bytes before LF. Use exactly one ASCII space between fields, with
 no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Negative box
-endpoints, probe shifts, growth exponents and Cauchy disk locations take a minus sign. Reject `-0`, plus
+endpoints, probe shifts, binary exponents and Cauchy disk locations take a minus sign. Reject `-0`, plus
 signs and extra fields.
 
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
@@ -170,7 +170,13 @@ Otherwise a proposed fit uses the disk format.
 
 ```text
 ok location scale 1 disk m s r U V
+ok location scale 1 disk2 e m s r U V
 ```
+
+In `disk2`, e is a canonical signed integer from −1074 through 1023.
+After decoding the decimal grid below, multiply only m and s by 2ᵉ.
+The radius and both moment bounds are dimensionless. Lean applies
+the original disk test to the restored center and original sample.
 
 Both output words must be finite and scale must be strictly positive.
 The last five fields are integers of absolute value below 10⁸⁰. Divide
@@ -191,7 +197,7 @@ ok shape2 scale 1 mode z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
 ```
 
 Both returned words must be positive and finite. Each field after
-the mode is a box or, where marked `[n]`, exactly n boxes in input order.
+the mode (including its exponent when present) is a box or, where marked `[n]`, exactly n boxes in input order.
 Each box contains integers `lo hi` with lo ≤ hi. Divide both endpoints
 by the indicated divisor. The mode fixes all four settings for the record.
 
@@ -199,17 +205,27 @@ by the indicated divisor. The mode fixes all four settings for the record.
 |---|---:|---:|---:|---:|
 | `asym` | 10⁵⁰ | 10³⁰ | 16 | 32 |
 | `asymfine` | 10⁷⁰ | 10⁴⁸ | 64 | 48 |
+| `asym2 e` | 10⁵⁰ | 10³⁰ | 16 | 32 |
+
+In `asym2`, e has the same limits as in `disk2`. For log excesses
+outside [−16,16], Lean checks the log of a normalized mantissa and
+adds a verified multiple of log 2. For the final scale only, Lean
+uses reduction factor 2 and series length 32. It checks that `scaleBox`
+encloses exp(c − e log 2) and that multiplying the entire box by 2ᵉ
+places it within the public scale word's rounding cell.
 
 Each z encloses the log excess over the minimum, which defaults to zero
 for the three unshifted models. The boxes c and k enclose log scale and
 shape2. For each observation the face boxes enclose exp(k(z − c)) over
 the entire face. Fix c at its lower and upper endpoints for left and
 right, then k at its lower and upper endpoints for bottom and top.
-`scaleBox` encloses exp(c). The [public model checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+In the two unscaled modes `scaleBox` encloses exp(c). The [public model checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
 uses the held shapes in the score and checks both output cells.
 For equal transformed shapes, Lean can also establish both location
 signs by pairing log boxes in opposite sorted order. The left and right
-exponential enclosures are still required and checked.
+exponential enclosures are still required and checked. Lean may also
+bisect the precision interval and bound each location score separately
+on the two closed halves using the same exponential enclosures.
 
 For all five rectangles the single token `invalid` certifies a violation
 of the strict fitting domain. Holds and data must be finite, shapes
