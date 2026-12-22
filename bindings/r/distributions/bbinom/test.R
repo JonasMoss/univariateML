@@ -160,7 +160,8 @@ test_that("held alpha free-size certificates and stopping outcomes", {
   expect_equal(as.numeric(logLik(zero)),0)
   expect_error(mlbbinom(c(3,3),size=NULL,alpha=1), "point mass")
   expect_identical(attr(mlbbinom(c(0,1001),size=NULL,alpha=1), "certified"), FALSE)
-  expect_identical(attr(mlbbinom(c(0,0,0,10),size=NULL,alpha=1), "certified"), FALSE)
+  # Every size visited loses to the negative binomial limit.
+  expect_error(mlbbinom(c(0,0,0,10),size=NULL,alpha=1), class="univariateML_budget")
 })
 
 test_that("signed zero-score face and small finite gains are distinguished", {
@@ -226,8 +227,9 @@ test_that("unattainable coefficient accuracy stops with a finite witness", {
 test_that("uncertified bbinom coefficients meet the local accuracy contract", {
   f <- mlbbinom(c(2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0),size=NULL,beta=1000000000.0)
   expect_identical(attr(f,"certified"),FALSE)
-  expect_equal(unname(f["size"]),503.0,tolerance=0)
-  expect_lte(abs(unname(f["alpha"])-(3241086.8209925364)),1e-10*3241086.8209925364)
+  # The profile still rises at the largest supported size.
+  expect_equal(unname(f["size"]),1e7,tolerance=0)
+  expect_lte(abs(unname(f["alpha"])-162.31774723343676),1e-10*162.31774723343676)
   expect_equal(unname(f["beta"]),1000000000.0,tolerance=0)
 })
 

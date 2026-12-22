@@ -204,7 +204,8 @@ test_that("seeded joint nhyper fits match population grids", {
       expect_equal(as.numeric(logLik(f)),best,tolerance=1e-8)
     }
   }
-  expect_identical(attr(mlnhyper(c(1,1,1,1,1,30),r=1,N=NULL,m=NULL), "certified"), FALSE)
+  # Every urn visited loses to the growing-urn limit.
+  expect_error(mlnhyper(c(1,1,1,1,1,30),r=1,N=NULL,m=NULL), "growing-urn limit")
 })
 
 test_that("nhyper finds the attained constant law at the representation boundary", {
