@@ -104,9 +104,10 @@ inline double qlgser(double p,double theta,bool lower_tail,bool log_p) {
   if(theta==0) return 1;
   if(p==(log_p ? special::kNegInf : 0)) return lower_tail ? 1 : special::kPosInf;
   if(p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : 1;
-  return special::discrete_search(1,special::kPosInf,[&](double x) {
+  const double found=special::discrete_search(1,special::kPosInf,[&](double x) {
     return special::discrete_reached(plgser(x,theta,lower_tail,log_p),p,lower_tail,log_p);
   });
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return plgser(x,theta,lower_tail,log_p);});
 }
 
 template <typename Rng>

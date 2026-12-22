@@ -34,7 +34,7 @@ inline double zib_quantile(double p,double size,double prob,double pi,bool lower
   if(std::isinf(ls))return size;
   if(size==0||prob==0||pi==1)return 0;
   if(prob==1 && pi==0)return size;
-  return special::discrete_search(0,size,[&](double x) {
+  const double found=special::discrete_search(0,size,[&](double x) {
     if(fuzz)return special::discrete_reached(pzib(x,size,prob,pi,lower_tail,log_p),p,lower_tail,log_p);
     if (x>9007199254740992.0) {
       const double f=pzib(x,size,prob,pi,lower_tail,log_p);
@@ -43,6 +43,8 @@ inline double zib_quantile(double p,double size,double prob,double pi,bool lower
     const double f=pzib(x,size,prob,pi,false,true);
     return std::isnan(f) ? -1 : int(f<=ls);
   });
+  if(!fuzz) return found;
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pzib(x,size,prob,pi,lower_tail,log_p);});
 }
 inline double qzib(double p,double size,double prob,double pi,bool lower_tail=true,bool log_p=false) {
   return zib_quantile(p,size,prob,pi,lower_tail,log_p,true);

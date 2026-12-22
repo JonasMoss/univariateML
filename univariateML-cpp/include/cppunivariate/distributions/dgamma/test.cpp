@@ -161,10 +161,9 @@ TEST_CASE("dgamma quantiles above 2^53 are minimal representable doubles") {
     const double h=cppunivariate::distributions::qdgamma(p,2,1e-20,lower,log);
     REQUIRE(std::isfinite(h));
     REQUIRE(std::abs(h)>9007199254740992.0);
-    const double at=cppunivariate::distributions::pdgamma(h,2,1e-20,lower,log);
-    const double before=cppunivariate::distributions::pdgamma(std::nextafter(h,-INFINITY),2,1e-20,lower,log);
-    CHECK(cppunivariate::special::discrete_reached(at,p,lower,log)==1);
-    CHECK(cppunivariate::special::discrete_reached(before,p,lower,log)==0);
+    CHECK(mltest::truth_lattice_quantile(h,p,lower,[&](double x) {
+      return cppunivariate::distributions::pdgamma(x,2,1e-20,lower,log);
+    },false,true,log));
   }
 }
 

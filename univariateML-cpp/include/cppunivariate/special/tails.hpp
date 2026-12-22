@@ -6,8 +6,8 @@
 // exponentiate them. Handle p=0/1 (log p=-Inf/0) at support endpoints.
 // Discrete quantiles use discrete_reached below for left-continuity fuzz.
 // They return the first adjusted crossing on the integer lattice while
-// k <= 2^53; beyond, the smallest representable double crossing
-// (relative lattice spacing <= 2^-52; the fuzz can cross multiple points).
+// k <= 2^53; beyond, the exact crossing on the representable doubles, or the
+// double just before it where the fuzz allows (discrete_nearest).
 // NaN only for invalid input or a failed CDF evaluation.
 // Preserve logarithms of underflowed intermediates analytically when needed.
 // Double only: guard range with log-space algebra; CPPUNIV_EXTENDED_REAL equals
@@ -620,6 +620,7 @@ inline double discrete_signed_search(double centre, double step, Reached reached
 // with a uniform 64-epsilon factor (R 4.6 uses 8 linear / 2 log).
 // A band larger than a jump may select earlier support points, however
 // many the first adjusted crossing requires; never clamp it to one jump.
+// That holds up to 2^53; for larger crossings see discrete_nearest.
 // Subnormal linear multiplication can round back to p; log inputs retain
 // their range without exponentiation. NaN CDF evaluations remain failures.
 inline int discrete_reached(double value, double p, bool lower, bool log, bool fuzz=true) {
@@ -635,6 +636,52 @@ inline int discrete_reached(double value, double p, bool lower, bool log, bool f
   else if (1-p>4*e) target=p*(1+e);
   return int(lower ? value>=target : value<=target);
 }
+// The adjusted crossing q is the answer while the exact (unadjusted) crossing
+// is at most 2^53 in magnitude. Beyond, one adjustment can span thousands of
+// doubles, so the answer is the exact crossing, or the double just before it
+// when that one is inside the band and its probability is nearer to p. This
+// still absorbs a rounded p at a jump. value(x) is the supplied tail and scale.
+// The adjustment only moves answers down, so the search runs up from q in
+// doubling steps, then bisects: at most 2*max_exponent+12 evaluations, normally
+// one or two. On a flat or locally non-monotone CDF it ends at a computed
+// crossing (missed at the previous double, reached here), the first one the
+// doubling steps enclose. Crossings above DBL_MAX give Inf if that is reached.
+// A failed evaluation gives NaN.
+template <typename Value>
+inline double discrete_nearest(double q, double p, bool lower, bool log, Value value) {
+  constexpr double edge=9007199254740992.0;
+  const double largest=std::numeric_limits<double>::max();
+  if (!std::isfinite(q)) return q;
+  const auto raw=[&](double x) {return discrete_reached(value(x),p,lower,log,false);};
+  const int first=raw(q);
+  if (first<0) return kNaN;
+  if (first) return q;
+  // Up to this point the exact crossing still belongs to the q rule: 2^53, or
+  // the last double below -2^53 when q starts there.
+  const bool negative=q<-edge;
+  const double stop=negative ? -edge-2 : edge;
+  double lo=q, hi=q, step=std::max(1.0,std::nextafter(std::abs(q),kPosInf)-std::abs(q));
+  for (int i=0; i<std::numeric_limits<double>::max_exponent+3; ++i) {
+    if (lo==largest) {
+      const int end=raw(kPosInf);
+      return end==1 ? kPosInf : kNaN;
+    }
+    if (negative && lo==stop) return q;
+    hi=std::min(largest,lo+step);
+    if (!(hi>lo)) hi=std::nextafter(lo,largest);
+    if (lo<stop) hi=std::min(hi,stop);
+    const int hit=raw(hi);
+    if (hit<0) return kNaN;
+    if (hit) break;
+    lo=hi;step=step>=largest/2 ? largest : step*2;
+  }
+  if (!negative && hi<=edge) return q;
+  const double x=discrete_bisect(lo,hi,raw);
+  if (!std::isfinite(x)) return x;
+  const double previous=x-1<x ? x-1 : std::nextafter(x,-largest);
+  const double at=value(x), before=value(previous);
+  return discrete_reached(before,p,lower,log)==1 && std::abs(before-p)<std::abs(at-p) ? previous : x;
+}
 // First adjusted crossing on the integer / representable-double lattice.
 template <typename Tails>
 inline double discrete_quantile(const LogTails &target, double minimum,
@@ -647,7 +694,7 @@ inline double discrete_quantile(const LogTails &target, double minimum,
   const bool lower=supplied && fuzz ? input_lower : target.lower<target.upper;
   const bool log=supplied && fuzz ? input_log : true;
   const double goal=supplied && fuzz ? p : (lower ? target.lower : target.upper);
-  return discrete_search(minimum,maximum,[&](double x) {
+  const double found=discrete_search(minimum,maximum,[&](double x) {
     const LogTails t=tails(x);
     if (!t.valid || std::isnan(t.lower) || std::isnan(t.upper)) return -1;
     // Samplers retain the original smaller-log-tail comparison below 2^53
@@ -656,6 +703,8 @@ inline double discrete_quantile(const LogTails &target, double minimum,
       return discrete_reached(tail_probability(t,input_lower,input_log),p,input_lower,input_log,false);
     return discrete_reached(tail_probability(t,lower,log),goal,lower,log,fuzz);
   });
+  if (!(supplied && fuzz)) return found;
+  return discrete_nearest(found,p,lower,log,[&](double x) {return tail_probability(tails(x),lower,log);});
 }
 
 // Standard normal smaller log tail. Mills' continued fraction remains in

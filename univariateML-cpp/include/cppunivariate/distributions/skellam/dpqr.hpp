@@ -192,9 +192,10 @@ inline double qskellam(double p,double mu1,double mu2,bool lower_tail=true,bool 
   if(!skellam_detail::valid(mu1,mu2) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
   if((log_p && p==-INFINITY) || (!log_p && p==0)) return lower_tail ? (mu2==0?0:-INFINITY) : (mu1==0?0:INFINITY);
   if((log_p && p==0) || (!log_p && p==1)) return lower_tail ? (mu1==0?0:INFINITY) : (mu2==0?0:-INFINITY);
-  return special::discrete_signed_search(mu1-mu2,std::max(1.0,std::hypot(std::sqrt(mu1),std::sqrt(mu2))),[&](double k) {
+  const double found=special::discrete_signed_search(mu1-mu2,std::max(1.0,std::hypot(std::sqrt(mu1),std::sqrt(mu2))),[&](double k) {
     return special::discrete_reached(pskellam(k,mu1,mu2,lower_tail,log_p),p,lower_tail,log_p);
   });
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pskellam(x,mu1,mu2,lower_tail,log_p);});
 }
 template<class RNG> inline double rskellam(RNG& rng,double mu1,double mu2) {
   if(!skellam_detail::valid(mu1,mu2)) return special::kNaN;

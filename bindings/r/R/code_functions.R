@@ -20,7 +20,9 @@
 #' @details
 #' For discrete models, `qml` and `rml` return exact integers up to 2^53
 #' (about 9.0e15); beyond that, the smallest double whose distribution
-#' function reaches `p`. `NaN` means the evaluation failed.
+#' function reaches `p`. There `qml` may return the double just before it when
+#' its probability differs from `p` only by rounding. `NaN` means the
+#' evaluation failed.
 #'
 #' @param x,q vector of quantiles.
 #' @param p vector of probabilities.

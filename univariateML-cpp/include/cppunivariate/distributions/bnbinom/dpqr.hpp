@@ -247,9 +247,10 @@ inline double qbnbinom(double p,double size,double alpha,double beta,bool lower_
   if(!bnbinom_detail::valid(size,alpha,beta) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
   if(p==(log_p ? special::kNegInf : 0)) return lower_tail ? 0 : special::kPosInf;
   if(p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : 0;
-  return special::discrete_search(0,special::kPosInf,[&](double x) {
+  const double found=special::discrete_search(0,special::kPosInf,[&](double x) {
     return special::discrete_reached(pbnbinom(x,size,alpha,beta,lower_tail,log_p),p,lower_tail,log_p);
   });
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pbnbinom(x,size,alpha,beta,lower_tail,log_p);});
 }
 template <typename Rng>
 inline double rbnbinom(Rng &rng, double size, double alpha, double beta) {

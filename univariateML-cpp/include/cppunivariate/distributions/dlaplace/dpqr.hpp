@@ -32,9 +32,10 @@ inline double qdlaplace(double p,double location,double scale,bool lower_tail=tr
  double lp=log_p?p:std::log(p);
  if(std::isnan(lp)||lp>0||(!log_p&&p<0)||!(scale>0&&scale<1)||!std::isfinite(location)||location!=std::floor(location))return std::numeric_limits<double>::quiet_NaN();
  if(lp==-INFINITY)return lower_tail?-INFINITY:INFINITY;if(lp==0)return lower_tail?INFINITY:-INFINITY;
- return special::discrete_signed_search(location,1,[&](double q) {
+ const double found=special::discrete_signed_search(location,1,[&](double q) {
     return special::discrete_reached(pdlaplace(q,location,scale,lower_tail,log_p),p,lower_tail,log_p);
  });
+ return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pdlaplace(x,location,scale,lower_tail,log_p);});
 }
 // Preserve the established inverse-sampler stream, independently of quantile fuzz.
 inline double dlaplace_sampling_quantile(double p,double location,double scale,bool lower_tail=true,bool log_p=false){

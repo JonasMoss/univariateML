@@ -114,7 +114,7 @@ inline double quantile(double p,double parameter,double a,double b,double size,b
   if(!lower)target=-target;
   // Expand from the retained lower bound; a remote finite design endpoint
   // need not force likelihood-ratio walks far from the conditional mass.
-  return special::discrete_search(lo,special::kPosInf,[&](double q) {
+  const double found=special::discrete_search(lo,special::kPosInf,[&](double q) {
     if(fuzz) {
       if(q>=hi)return 1;
       return special::discrete_reached(evaluate(true,q,parameter,a,b,size,lower,logp),p,lower,logp);
@@ -126,6 +126,10 @@ inline double quantile(double p,double parameter,double a,double b,double size,b
     if(!below.ok || !above.ok)return -1;
     const double odds=probability_log_weight(below.mode,above.mode,parameter,size)+below.logsum-above.logsum;
     return std::isnan(odds)?-1:int(odds>=target);
+  });
+  if(!fuzz) return found;
+  return special::discrete_nearest(found,p,lower,logp,[&](double x) {
+    return x>=hi?(lower?(logp?0.:1.):(logp?-INFINITY:0.)):evaluate(true,x,parameter,a,b,size,lower,logp);
   });
 }
 } }

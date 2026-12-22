@@ -84,10 +84,12 @@ inline double zeta_quantile(double p,double s,bool lower_tail,bool log_p,bool fu
   if (!zeta_detail::valid(s) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
   if (p==(log_p ? special::kNegInf : 0)) return lower_tail ? 1 : special::kPosInf;
   if (p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : 1;
-  return special::discrete_search(1,special::kPosInf,[&](double k) {
+  const double found=special::discrete_search(1,special::kPosInf,[&](double k) {
     const double f=pzeta(k,s,lower_tail,log_p);
     return special::discrete_reached(f,p,lower_tail,log_p,fuzz);
   });
+  if(!fuzz) return found;
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pzeta(x,s,lower_tail,log_p);});
 }
 inline double qzeta(double p,double s,bool lower_tail=true,bool log_p=false) {
   return zeta_quantile(p,s,lower_tail,log_p,true);
