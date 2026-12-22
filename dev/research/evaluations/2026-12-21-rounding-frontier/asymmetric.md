@@ -77,6 +77,37 @@ rule guides the search only. The producer checks the four actual score
 signs with rational interval arithmetic. Lean independently verifies
 the logarithms, exponentials, score bounds and both rounding cells.
 
+### Splitting the vertical faces
+
+All terms on a vertical face share one precision. When the first-order
+width interval is empty for unequal shapes, bisect the precision range.
+The half with the larger uncertainty now needs a first-order lower
+bound of
+
+$$
+\frac{\sum_i |t_i|d_i+|\sum_i t_i d_i|}{2\sum_i d_i}.
+$$
+
+This is the larger of the positive and negative weighted contributions
+divided by the total derivative. For example, the
+[GB2 stress case](../../../validation/rounding/certificates/stress_six.md)
+with held shapes 2 and 3 and observations 5.625, 6.5625 and 0.375 has
+full-face lower bound 1.02013 and upper bound 1.01157. Bisection drops
+the lower bound to about 0.71021.
+
+Both halves use the same transmitted exponential boxes. Suppose the full
+argument interval is $[a,b]$, the half-face interval is $[c,d]$ and
+the exponential enclosure is $[L,U]$. For an argument in both intervals,
+$e^v\ge 1+v$ implies the enclosure
+
+$$
+\left[L(1+\max(0,c-a)),\; U/(1+\max(0,b-d))\right].
+$$
+
+The checker uses these bounds to verify both location signs on each
+closed half. Their union covers every admissible precision. The spread
+checks on the two horizontal faces are unchanged.
+
 ### Pairing log boxes
 
 For $A=B$ and equal counts at two levels, the width inequalities above

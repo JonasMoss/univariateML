@@ -122,6 +122,67 @@ theorem paired_signs {z : Fin n → Box} {x : Fin n → ℝ} {c : Box} {k : ℝ}
     rw [mul_neg, odd] at t
     exact sub_nonneg.mpr t |>.trans_eq (sub_eq_add_neg _ _)
 
+/-- Tighten a full-face exponential witness on a subinterval of its argument.
+The supporting line to exp at zero gives both improvements, with no new
+Taylor evaluation or transmitted boxes. -/
+def tighten (full part e : Box) : Box :=
+  ⟨e.lo * (max 0 (part.lo - full.lo) + 1), e.hi / (max 0 (full.hi - part.hi) + 1)⟩
+
+private theorem tighten_has {full part e : Box} {t : ℝ}
+    (he : PowerCheck m d 1 full e) (hf : full.Has t) (hs : part.Has t) :
+    (tighten full part e).Has (Real.exp t) := by
+  have h := hf.1.trans hf.2
+  have ends {u : ℝ} (hu : full.Has u) : e.Has (Real.exp u) := by
+    simpa only [Rat.cast_one, one_mul] using
+      power_correct (by norm_num : (0 : ℚ) < 1) hu he
+  have hl := (ends (u := full.lo) ⟨le_rfl, h⟩).1
+  have hr := (ends (u := full.hi) ⟨h, le_rfl⟩).2
+  unfold Box.Has tighten
+  push_cast
+  constructor
+  · have hδ := max_le (sub_nonneg.mpr hf.1) (sub_le_sub_right hs.1 (full.lo : ℝ))
+    calc
+      _ ≤ Real.exp (full.lo : ℝ) * Real.exp (t - full.lo) := by
+        apply mul_le_mul hl _ (by positivity) (Real.exp_pos _).le
+        exact (add_le_add_left hδ _).trans (Real.add_one_le_exp _)
+      _ = _ := by rw [← Real.exp_add]; ring_nf
+  · apply (le_div_iff₀ (by positivity)).mpr
+    calc
+      _ ≤ Real.exp t * Real.exp ((full.hi : ℝ) - t) := by
+        apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+        have hδ := max_le (sub_nonneg.mpr hf.2) (sub_le_sub_left hs.2 (full.hi : ℝ))
+        exact (add_le_add_left hδ _).trans (Real.add_one_le_exp _)
+      _ ≤ _ := by rw [← Real.exp_add, add_sub_cancel]; exact hr
+
+def subface (z : Fin n → Box) (c k part : Box) (e : Fin n → Box) (i : Fin n) : Box :=
+  let y := diff (z i) c
+  tighten (product k y) (product part y) (e i)
+
+private theorem subface_has (ha : 0 < A) (hb : 0 < B) {z e : Fin n → Box}
+    {c k part : Box} {x : Fin n → ℝ} {t s : ℝ}
+    (h : Logistic.Bounds.Valid m d z c k e) (hx : ∀ i, (z i).Has (x i))
+    (hc : c.Has t) (hk : k.Has s) (hp : part.Has s) :
+    (center A B (subface z c k part e)).Has (loc (psi A B) x t s) := by
+  apply total_has
+  intro i
+  have hi := (h.2 i).1
+  apply resp_has ha hb
+  · unfold subface tighten
+    dsimp
+    positivity
+  · exact tighten_has (h.2 i).2 (product_has hk (diff_has (hx i) hc))
+      (product_has hp (diff_has (hx i) hc))
+
+def HalfSigns (A B : ℚ) (z : Fin n → Box) (w : Witness n) (part : Box) :=
+  0 ≤ (center A B (subface z (pointBox w.c.lo) w.k part w.left)).lo ∧
+  (center A B (subface z (pointBox w.c.hi) w.k part w.right)).hi ≤ 0
+
+def midpoint (k : Box) := (k.lo + k.hi) / 2
+
+def Split (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
+  HalfSigns A B z w ⟨w.k.lo, midpoint w.k⟩ ∧
+  HalfSigns A B z w ⟨midpoint w.k, w.k.hi⟩
+
 def Accept (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   0 < A ∧ 0 < B ∧ w.c.lo ≤ w.c.hi ∧ 0 < w.k.lo ∧ w.k.lo ≤ w.k.hi ∧
   Logistic.Bounds.Valid m d z (pointBox w.c.lo) w.k w.left ∧
@@ -129,13 +190,13 @@ def Accept (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   Logistic.Bounds.Valid m d z w.c (pointBox w.k.lo) w.bottom ∧
   Logistic.Bounds.Valid m d z w.c (pointBox w.k.hi) w.top ∧
   ((0 ≤ (center A B w.left).lo ∧ (center A B w.right).hi ≤ 0) ∨
-    (A = B ∧ paired z w.c)) ∧
+    (A = B ∧ paired z w.c) ∨ Split A B z w) ∧
   (width A B z w.c (pointBox w.k.lo) w.bottom).hi ≤ 0 ∧
   0 ≤ (width A B z w.c (pointBox w.k.hi) w.top).lo
 
 instance (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :
     Decidable (Accept m d A B z w) := by
-  unfold Accept
+  unfold Accept Split HalfSigns
   infer_instance
 
 theorem correct {z : Fin n → Box} {w : Witness n} {x : Fin n → ℝ}
@@ -146,10 +207,17 @@ theorem correct {z : Fin n → Box} {w : Witness n} {x : Fin n → ℝ}
   have pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
   have hs (s : ℝ) (f : w.k.Has s) :
       0 ≤ loc (psi A B) x w.c.lo s ∧ loc (psi A B) x w.c.hi s ≤ 0 := by
-    rcases signs with ⟨hl, hr⟩ | ⟨rfl, h⟩
+    rcases signs with ⟨hl, hr⟩ | ⟨rfl, h⟩ | ⟨low, high⟩
     · exact ⟨(Rat.cast_nonneg.mpr hl).trans (bounds ha hb l hx (pt _) f).1.1,
         (bounds ha hb r hx (pt _) f).1.2.trans (Rat.cast_nonpos.mpr hr)⟩
     · exact paired_signs ha hx ((Rat.cast_pos.mpr hk).trans_le f.1) h
+    · have sub (part : Box) (h : HalfSigns A B z w part) (hf : part.Has s) :
+          0 ≤ loc (psi A B) x w.c.lo s ∧ loc (psi A B) x w.c.hi s ≤ 0 :=
+        ⟨(Rat.cast_nonneg.mpr h.1).trans (subface_has ha hb l hx (pt _) f hf).1,
+          (subface_has ha hb r hx (pt _) f hf).2.trans (Rat.cast_nonpos.mpr h.2)⟩
+      rcases le_total s (midpoint w.k : ℝ) with h | h
+      · exact sub _ low ⟨f.1, h⟩
+      · exact sub _ high ⟨h, f.2⟩
   exact bracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hne
     (Rat.cast_le.mpr hc) (Rat.cast_pos.mpr hk) (Rat.cast_le.mpr hu)
     (fun s f ↦ (hs s f).1) (fun s f ↦ (hs s f).2)
