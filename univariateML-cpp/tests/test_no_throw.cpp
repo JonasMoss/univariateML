@@ -1,6 +1,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 #include "cppunivariate/special/special.hpp"
+#include <cerrno>
 #include <cmath>
 #include <limits>
 
@@ -45,6 +46,68 @@ TEST_CASE("distribution errors return NaN without exceptions") {
   CHECK_NAN(cppunivariate::special::negative_binomial_quantile(2, 1, 0.5, true));
   CHECK_NAN(cppunivariate::special::inverse_gaussian_cdf(1, -1, 1, true));
   CHECK_NAN(cppunivariate::special::inverse_gaussian_quantile(2, 1, 1, true));
+}
+
+TEST_CASE("an exhausted series or root search returns NaN, not its last value") {
+  using cppunivariate::special::checked;
+  using cppunivariate::special::NoThrowPolicy;
+  namespace bmp = boost::math::policies;
+  // Force the cap at ordinary arguments, where the full budget converges.
+  typedef bmp::normalise<NoThrowPolicy,bmp::max_series_iterations<3>>::type Short;
+  double forced = 0, full = 0;
+  CHECK_NOTHROW(forced = checked([]{ return boost::math::gamma_p(30.0,28.0,Short{}); }));
+  CHECK_NOTHROW(full = checked([]{ return boost::math::gamma_p(30.0,28.0,NoThrowPolicy{}); }));
+  CHECK(std::isnan(forced));
+  CHECK(full == doctest::Approx(0.37738969431439764).epsilon(1e-13));
+  // The value alone gives no sign of the failure.
+  const double silent = boost::math::gamma_p(30.0,28.0,Short{});
+  CHECK(std::isfinite(silent));
+  CHECK(std::abs(silent-full) > 1e-6);
+  // Real caps: P(a,a) and its noncentral analogue are 1/2 to 1e-6 here, but
+  // the capped sums gave 0.96 and 0.62.
+  CHECK_NAN(cppunivariate::special::gamma_p(1e14,1e14));
+  CHECK_NAN(cppunivariate::special::gamma_q(1e14,1e14));
+  CHECK_NAN(cppunivariate::special::pnchisq(2e12,2,2e12,true));
+  // The inverse stopped elsewhere or threw.
+  CHECK_NAN(cppunivariate::special::ibeta_inv(4,2,1e-120));
+  CHECK_NAN(cppunivariate::special::ibeta_inv(6,2,1e-250));
+  CHECK_NAN(cppunivariate::special::ibetac_inv(4,2,1e-120));
+}
+
+TEST_CASE("backend calls leave errno alone") {
+  for (int before : {0,EDOM,ERANGE}) {
+    errno = before;
+    CHECK(cppunivariate::special::gamma_p(2,1) > 0);
+    CHECK(errno == before);
+    CHECK(std::isnan(cppunivariate::special::gamma_p(1e14,1e14)));
+    CHECK(errno == before);
+  }
+  errno = 0;
+}
+
+TEST_CASE("two large beta shapes do not reach the backend fraction") {
+  using namespace cppunivariate::special;
+  // It returned 0.007 at 1e20 with extended and 125 with double arithmetic.
+  for (double a : {1e5,1e8,1e12,1e16,1e20,1e200}) {
+    CHECK(ibeta(a,a,.5) == doctest::Approx(.5).epsilon(1e-14));
+    CHECK(ibetac(a,a,.5) == doctest::Approx(.5).epsilon(1e-14));
+    CHECK(beta_cdf(.5,a,a,true) == doctest::Approx(.5).epsilon(1e-14));
+    CHECK(binomial_cdf(a,2*a,.5,false) == doctest::Approx(.5-.28209479177387814/std::sqrt(a)).epsilon(1e-8));
+    CHECK(negative_binomial_cdf(a-1,a,.5,true) == doctest::Approx(.5).epsilon(1e-14));
+  }
+  // An overwhelming tail is zero, not NaN.
+  CHECK(negative_binomial_cdf(1e300,1e8,.5,false) == 0);
+  CHECK(negative_binomial_cdf(1e300,1e8,.5,true) == 1);
+}
+
+TEST_CASE("logs of backend tails below the normal range") {
+  using namespace cppunivariate::special;
+  // log Q(38.4) and log Q(40), 50-digit erfc.
+  CHECK(pnorm(38.4,0,1,false,true) == doctest::Approx(-741.84767301524831).epsilon(1e-13));
+  CHECK(pnorm(-40,0,1,true,true) == doctest::Approx(-804.60844201375379).epsilon(1e-13));
+  CHECK(pnorm(-std::numeric_limits<double>::infinity(),0,1,true,true) == -std::numeric_limits<double>::infinity());
+  CHECK_NAN(pgamma(740,1,1,false,true));
+  CHECK_NAN(pt(1e40,9,false,true));
 }
 
 TEST_CASE("overflow and endpoint errors return infinity") {
