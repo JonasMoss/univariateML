@@ -488,10 +488,12 @@ TEST_CASE("frechet: held-scale local refinement is independent of global coverag
 TEST_CASE("frechet: uncertified near-Gumbel coefficients meet the local accuracy contract") {
   // Independent 70-digit roots on these exact binary64 quantile samples:
   // combination-seam-reference-{native,double}.jsonl in TASK-174 evidence.
+  // The formula is spelled out because one-ulp changes in the data move the
+  // root by 3e-9 here; qgev itself has since become more accurate.
   for(const auto pair:{std::pair<double,double>{.0041309589552387081,1440050.7584512701},
                       std::pair<double,double>{.0041302801977122581,1440049688.4791629}}) {
     std::vector<double> x;
-    for(int j=0;j<80;++j)x.push_back(cppunivariate::distributions::qgev((j+.5)/80,0,1,pair.first,true,false));
+    for(int j=0;j<80;++j)x.push_back(std::expm1(pair.first*-std::log(-std::log((j+.5)/80)))/pair.first);
     const auto fit=cppunivariate::frechet_mle(mltest::as_span(x),1e-10,100);
     REQUIRE(fit.status==cppunivariate::FrechetStatus::Ok);CHECK_FALSE(fit.certified);
     CHECK(std::abs(fit.lambda/pair.second-1)<1e-10);
