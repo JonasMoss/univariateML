@@ -407,6 +407,15 @@ fixed-shape and held-nuisance fits; it adds no global certificate to their searc
 
 With $h=-\log F$, the quantile is $\mu+\sigma(h^{-\xi}-1)/\xi$. The value $\log h$ is formed in two words, from the distance to $e^{-1}$ when $h$ is near one, and so are the `expm1` and the final sum.
 
+### Density and tail arithmetic (2026-12-22)
+
+The support residual $1+\xi(x-\mu)/\sigma$ is formed by the shared helper in
+`special/tails.hpp`. It rescales the three factors by powers of two when a
+product such as $\xi(x-\mu)$ leaves the double range, so an overflow there
+no longer reads as an infinitely distant point. The public likelihood of
+the fitter uses the same helper.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## R notes
 
 Estimated coefficients on a `fit_domain` bound carry `restricted` and emit a warning of class `univariateML_restricted`; held coefficients are not flagged. Failed optimizers return a failure status unless the score norm in fitting coordinates is below `1e-3`; unresolved scalar searches stop.
