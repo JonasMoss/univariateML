@@ -1,6 +1,7 @@
 #pragma once
 #include "holds.hpp"
 #include "mle.hpp"
+#include "scalar_certificate.hpp"
 
 namespace cppunivariate {
 namespace fkml {
@@ -215,7 +216,10 @@ inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int max
     error.evaluations=poll.used;
     return error;
   }
-  return {FitStatus::uncertified,best.mu,best.sigma,best.a,best.b,best.ll,poll.used};
+  const FitResult result{FitStatus::uncertified,best.mu,best.sigma,best.a,best.b,best.ll,poll.used};
+  if (h.a && h.b && (!h.mu || !h.sigma))
+    return scalar_certificate::check(x,left,right,result,!h.sigma,tol,maxit);
+  return result;
 }
 
 }  // namespace fkml
