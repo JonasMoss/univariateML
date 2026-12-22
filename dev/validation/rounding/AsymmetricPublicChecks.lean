@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricGap
 import UnivariateML.Family.AsymmetricLogisticPublic
 
 open UnivariateML Generic.RationalExp Logistic.Bounds Logistic.Check AsymmetricLogistic.Public
@@ -51,3 +52,18 @@ open UnivariateML.AsymmetricLogistic.Check in
 #guard decide (InvalidExcess (.pareto4 2 (3/2)) shifted)
 #guard !(decide (InvalidExcess (.pareto4 2 1) shifted))
 #guard !(decide (InvalidExcess (.pareto4 0 2) shifted))
+
+-- Retain the old saturated range and strengthen both tails beyond it.
+open UnivariateML.AsymmetricLogistic
+#guard Tail.cutoff ⟨1500, 1700⟩ == 2048
+#guard Tail.cutoff ⟨-1700, -1600⟩ == 2304
+#guard decide (Tail.Valid ⟨1500, 1700⟩ ⟨4097, ⟨0, 0⟩⟩)
+#guard decide (Tail.Valid ⟨-1700, -1600⟩ ⟨-4097, ⟨0, 0⟩⟩)
+#guard !(decide (Tail.Valid ⟨1400, 1700⟩ ⟨4097, ⟨0, 0⟩⟩))
+
+-- One correction covers a near tie plus a distant term. Two near ties
+-- exceed the same budget, even though every argument is saturated.
+private def gap (outer : ℚ) : Fin 4 → Box :=
+  ![pointBox (-4000), pointBox (-2000), pointBox (2000 + 1/10^18), pointBox outer]
+#guard decide (Gap.Test (gap (10^9)))
+#guard !(decide (Gap.Test (gap 2001)))

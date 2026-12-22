@@ -1,7 +1,7 @@
 module
 
 public import UnivariateML.Family.AsymmetricProfile
-public import UnivariateML.Family.AsymmetricTail
+public import UnivariateML.Family.AsymmetricGap
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -34,18 +34,24 @@ structure Probe (n : ℕ) where
   right : Fin n → Tail.Witness
 
 
-def envelope (A B : ℚ) (p : Probe n) (i : Fin n) : Box :=
-  ⟨(Tail.resp A B (p.right i)).lo, (Tail.resp A B (p.left i)).hi⟩
+def envelope (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) (i : Fin n) : Box :=
+  ⟨(Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.hi) (p.right i)).lo,
+    (Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.lo) (p.left i)).hi⟩
 
 def width (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) :=
-  total fun i ↦ diff (product (diff (z i) p.c) (envelope A B p i)) (inverse (pointBox k))
+  total fun i ↦ diff (product (diff (z i) p.c) (envelope A B z k p i)) (inverse (pointBox k))
 
 def Test (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) :=
   0 < k ∧ p.c.lo ≤ p.c.hi ∧
   (∀ i, Tail.Valid (Profile.arg (z i) (pointBox k) p.c.lo) (p.left i)) ∧
   (∀ i, Tail.Valid (Profile.arg (z i) (pointBox k) p.c.hi) (p.right i)) ∧
-  0 ≤ (total fun i ↦ Tail.resp A B (p.left i)).lo ∧
-  (total fun i ↦ Tail.resp A B (p.right i)).hi ≤ 0
+  ((0 ≤ (total fun i ↦
+       Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.lo) (p.left i)).lo ∧
+    (total fun i ↦
+       Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.hi) (p.right i)).hi ≤ 0) ∨
+    (A = B ∧ (Check.paired z p.c ∨
+      (Gap.Test (fun i ↦ Profile.arg (z i) (pointBox k) p.c.lo) ∧
+       Gap.Test (fun i ↦ Pair.negBox (Profile.arg (z i) (pointBox k) p.c.hi))))))
 
 instance (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) :
     Decidable (Test A B z k p) := by unfold Test; infer_instance
@@ -57,15 +63,24 @@ private theorem probe {z : Fin n → Box} {k : ℚ} {p : Probe n} {y : Fin n →
     (hz : ∀ i, (z i).Has (y i)) (h : Test A B z k p) :
     ∃ t, p.c.Has t ∧ loc (psi A B) y t k = 0 ∧
       (width A B z k p).Has (spread (psi A B) y t k) := by
-  obtain ⟨pos, ord, left, right, hl, hr⟩ := h
+  obtain ⟨pos, ord, left, right, signs⟩ := h
   have pl (i : Fin n) := Tail.resp_has ha hb h2 (left i)
     (product_has (pt k) (diff_has (hz i) (pt p.c.lo)))
   have pr (i : Fin n) := Tail.resp_has ha hb h2 (right i)
     (product_has (pt k) (diff_has (hz i) (pt p.c.hi)))
   have hk : 0 < (k : ℝ) := Rat.cast_pos.mpr pos
-  obtain ⟨t, ht, eq⟩ := loc_zero (psi_continuous A B) (Rat.cast_le.mpr ord)
-    ((Rat.cast_nonneg.mpr hl).trans (total_has pl).1)
-    ((total_has pr).2.trans (Rat.cast_nonpos.mpr hr))
+  have hs : 0 ≤ loc (psi A B) y p.c.lo k ∧ loc (psi A B) y p.c.hi k ≤ 0 := by
+    rcases signs with ⟨hl, hr⟩ | ⟨rfl, paired | ⟨hl, hr⟩⟩
+    · exact ⟨(Rat.cast_nonneg.mpr hl).trans (total_has pl).1,
+        (total_has pr).2.trans (Rat.cast_nonpos.mpr hr)⟩
+    · exact Check.paired_signs ha hz hk paired
+    · constructor
+      · exact Gap.nonneg (Rat.cast_pos.mpr ha)
+          (fun i ↦ product_has (pt k) (diff_has (hz i) (pt p.c.lo))) hl
+      · have h := Gap.nonneg (Rat.cast_pos.mpr ha)
+          (fun i ↦ Pair.neg_has (product_has (pt k) (diff_has (hz i) (pt p.c.hi)))) hr
+        simpa only [loc, Gap.odd, Finset.sum_neg_distrib, neg_nonneg] using h
+  obtain ⟨t, ht, eq⟩ := loc_zero (psi_continuous A B) (Rat.cast_le.mpr ord) hs.1 hs.2
   have mono := (psi_strict (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb)).monotone
   refine ⟨t, ht, eq, total_has fun i ↦ diff_has (product_has (diff_has (hz i) ht)
     ?_) (inverse_has pos (pt k))⟩

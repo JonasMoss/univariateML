@@ -34,12 +34,20 @@ std::string propose(const std::vector<Real>& logs, const Real& a) {
     }
     k = lambda/(a*span);
     center_log = left-d/k;
-  } else if (k*(right-left)/2 > 1600 && k*span*Real("1e-29") <= logs.size()) {
-    // Saturated probes lose both location signs. Without enough
-    // separation for a dominance check, require reflected pairs.
-    for (std::size_t i = 0; i < half; ++i)
-      if (abs(sorted[i]+sorted[logs.size()-1-i]-2*mid) > Real("1e-29")*span)
-        return "defer";
+  }
+  // Compare normalized tail corrections without forming tiny exponentials.
+  // Lean checks the same sufficient inequality on the transmitted intervals.
+  if (k*(right-left)/2 > 1600) {
+    for (int side : {-1, 1}) {
+      Real cost = 0;
+      for (const auto& x : logs) {
+        const Real distance = side*(x-mid);
+        if (distance <= 0) continue;
+        const Real gap = k*(distance-(right-left)/2+Real("2e-29")*span);
+        cost += 2/(1+pow(1+gap/4,4));
+      }
+      if (cost > 1) return "defer";
+    }
   }
   const double power = double(k), scale = double(exp(center_log));
   if (!(power > 0 && scale > 0) || !std::isfinite(power) || !std::isfinite(scale))
