@@ -119,6 +119,10 @@ The coefficient $\mu$ is the mean of the logarithms and $\sigma$ is their standa
 
 Holding $\mu$ makes the scale estimate the root mean square log residual about that supplied mean. If every log residual is zero, shrinking $\sigma$ makes the likelihood unbounded. Holding a positive $\sigma$ removes this collapse and permits constant data.
 
+### Quantile arithmetic (2026-12-22)
+
+The normal quantile and the exponent $\mu+\sigma z$ are carried in two words, because the exponential multiplies an absolute rounding error of its argument.
+
 ## R notes
 
 `meanlog = NULL` and `sdlog = NULL` estimate the corresponding coefficients. Supplied coefficients are held fixed. Both held coefficients evaluate the likelihood without estimation. Invalid or empty data and unbounded likelihoods stop with an error. Numerical failures from the normal fit are preserved.

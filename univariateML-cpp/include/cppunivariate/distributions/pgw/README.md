@@ -74,6 +74,10 @@ $1-2^c$ for integer
 $c\le53$ return the exact scale. The inverse sampler inherits unresolved
 quantile failures.
 
+### Quantile arithmetic (2026-12-22)
+
+With $h=-\log S$ and $v=\log(1+h)/c$, the quantile is $a(e^v-1)^{1/b}$. The logarithm of the power is formed in two words. The refusal region above is unchanged.
+
 ## Boundary laws
 
 The power-transformed Gompertz boundary at $b=1$ has Gompertz rate and

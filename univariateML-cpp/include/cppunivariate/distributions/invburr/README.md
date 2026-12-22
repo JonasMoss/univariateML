@@ -300,7 +300,7 @@ certificate. The reported likelihood still evaluates the returned coefficients.
 
 ### Extreme d/p/q arithmetic
 
-The shape1 = 1 inverse uses the centered log-logistic inverse. At the origin, a fused product-minus-one determines the endpoint exponent: a rounded shape product equal to one need not have an exact product equal to one.
+The inverse forms $-\log(e^{h/k}-1)/c$, with $h=-\log F$, in two words before one exponential. The shape1 = 1 inverse uses centered log odds. At the origin, a fused product-minus-one determines the endpoint exponent: a rounded shape product equal to one need not have an exact product equal to one.
 
 For held power, the normalized inverse rate is
 $r=(s/x_{\min})^c$. Its relative error contributes $1/c$ times as much to

@@ -29,13 +29,17 @@ inline double qhnorm(double p, double mu, double sigma, bool lower_tail, bool lo
   if (!std::isfinite(mu) || !std::isfinite(sigma) || !(sigma>0)) return special::kNaN;
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
-  if (t.lower < -6.0) {
-    const double y=std::exp(t.lower+0.22579135264472743236), y2=y*y;
-    const double lz=t.lower+0.22579135264472743236+std::log1p(y2*(1.0/6.0+y2*7.0/120.0));
-    return mu+special::scaled_exp(sigma,lz);
+  if (t.lower==special::kNegInf) return mu;
+  if (t.upper==special::kNegInf) return special::kPosInf;
+  // log(sqrt(pi/2)): the lower tail is z*sqrt(2/pi) to double precision here.
+  if (t.lower < -80) return special::two_word::shifted_power(mu,sigma,special::two_word::add(
+      special::two_word::log_probability(p,!lower_tail,log_p),{0.22579135264472744,-6.4622584878775846e-18}),1);
+  if (t.lower < -0.6931471805599453) {
+    const auto half=special::two_word::scaled(special::two_word::probability(p,!lower_tail,log_p),-1);
+    return special::two_word::affine(mu,sigma,special::two_word::normal_central_quantile(half));
   }
-  if (t.lower == special::kNegInf) return mu;
-  return std::fma(sigma,special::normal_quantile(t.upper-std::log(2.0),false,true),mu);
+  return special::two_word::affine(mu,sigma,special::two_word::normal_upper_quantile(special::two_word::add(
+      special::two_word::log_probability(p,lower_tail,log_p),special::two_word::negative(special::two_word::log_two()))));
 }
 template <typename Rng>
 inline double rhnorm(Rng &rng, double mu, double sigma) {

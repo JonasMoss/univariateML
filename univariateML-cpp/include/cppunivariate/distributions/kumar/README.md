@@ -125,6 +125,10 @@ Every nonconstant interior sample has a finite maximum because the likelihood, a
 
 With $a$ held, $\hat b=-n/\sum_i\log(1-x_i^a)$. With $b$ held, the strictly decreasing score for $a$ has a unique positive root, found by bracketing. These conditional fits exist even for constant interior data. Holding both evaluates the likelihood.
 
+### Quantile arithmetic (2026-12-22)
+
+With $v=-\log(S)/b$, the quantile is $\exp\{\log(1-e^{-v})/a\}$, formed in two words up to the last exponential.
+
 ## Scalar certificate and uniqueness proof (2026-11-05)
 
 Write $t_i=-\log x_i>0$, $T=\sum_i t_i$ and

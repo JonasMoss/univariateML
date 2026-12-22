@@ -43,10 +43,14 @@ inline double qgompertz(double p, double a, double b, bool lower_tail,
   if (!(a>0 && b>0 && std::isfinite(a) && std::isfinite(b))) return special::kNaN;
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
-  const double lh=t.lower < -0.6931471805599453 ? special::log_neg_log1mexp(t.lower) : std::log(-t.upper);
-  const double lv=lh+std::log(b)-std::log(a);
-  if (lv < -36) return std::exp(lh-std::log(a));
-  return (lv>36 ? lv+std::log1p(std::exp(-lv)) : std::log1p(std::exp(lv)))/b;
+  if (t.lower==special::kNegInf) return 0;
+  if (t.upper==special::kNegInf) return special::kPosInf;
+  // x = log(1+r)/b with r = h*b/a and h = -log(upper).
+  const auto ha=special::two_word::quotient(special::two_word::hazard(p,lower_tail,log_p),a);
+  const auto r=special::two_word::product(ha,b);
+  if (r.log.high < -80) return ha.value.high;
+  const auto l=r.log.high>80 ? r.log : special::two_word::log1p(r.value);
+  return special::two_word::divide(l,{b,0}).high;
 }
 
 template <typename Rng>

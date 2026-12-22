@@ -403,6 +403,10 @@ check. The restoration comparison allows the larger of $10^{-7}n$ and a
 256-double-epsilon margin on the likelihood operands. Held coefficients remain exact. This restoration check also applies to
 fixed-shape and held-nuisance fits; it adds no global certificate to their search.
 
+### Quantile arithmetic (2026-12-22)
+
+With $h=-\log F$, the quantile is $\mu+\sigma(h^{-\xi}-1)/\xi$. The value $\log h$ is formed in two words, from the distance to $e^{-1}$ when $h$ is near one, and so are the `expm1` and the final sum.
+
 ## R notes
 
 Estimated coefficients on a `fit_domain` bound carry `restricted` and emit a warning of class `univariateML_restricted`; held coefficients are not flagged. Failed optimizers return a failure status unless the score norm in fitting coordinates is below `1e-3`; unresolved scalar searches stop.

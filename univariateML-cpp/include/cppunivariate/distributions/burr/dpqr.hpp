@@ -35,24 +35,14 @@ inline double pburr(double q, double shape1, double shape2, double scale, bool l
 }
 inline double qburr(double p, double shape1, double shape2, double scale, bool lower_tail, bool log_p) {
   if (!(shape1 > 0.0 && std::isfinite(shape1) && shape2 > 0.0 && std::isfinite(shape2) && scale > 0.0 && std::isfinite(scale))) return special::kNaN;
-  if(shape1==1) return qllogis(p,shape2,scale,lower_tail,log_p);
   const auto t = special::quantile_log_tails(p, lower_tail, log_p);
   if (!t.valid) return special::kNaN;
   if (t.lower == special::kNegInf) return 0.0;
   if (t.upper == special::kNegInf) return special::kPosInf;
-  if (std::isnormal(t.upper)) {
-    const double u = special::root_excess(p, t.upper, !lower_tail && !log_p, shape1);
-    // Near u=1 a small shape2 amplifies the rounding of u; logs keep it.
-    if (std::isnormal(u) && (shape2 >= 1 || std::abs(std::log(u)) > 0.5)) {
-      const double w = special::root_power(u, shape2);
-      if (std::isnormal(w) && std::isnormal(scale * w)) return scale * w;
-    }
-  }
-  const double lv = (t.lower < -0.6931471805599453 ? special::log_neg_log1mexp(t.lower) : std::log(-t.upper)) - std::log(shape1);
-  // Above v=36, log(expm1(v)) rounds to v; divide before v can overflow.
-  const double displacement = lv > std::log(36.0)
-      ? std::exp(lv - std::log(shape2)) : special::log_expm1_from_log(lv) / shape2;
-  return special::scaled_exp(scale, displacement);
+  if (shape1 == 1) return special::two_word::shifted_power(0, scale, special::two_word::log_odds(p, lower_tail, log_p), shape2);
+  // x = scale*(exp(h/shape1)-1)^(1/shape2) with h = -log(upper).
+  const auto v = special::two_word::quotient(special::two_word::hazard(p, lower_tail, log_p), shape1);
+  return special::two_word::shifted_expm1_power(0, scale, v, shape2);
 }
 template <typename Rng>
 inline double rburr(Rng &rng, double shape1, double shape2, double scale) {

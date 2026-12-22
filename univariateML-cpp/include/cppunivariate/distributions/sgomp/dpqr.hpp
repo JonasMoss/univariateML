@@ -30,6 +30,27 @@ inline double logsurv_z(double z,double logz,double eta) {
   // S = v + (1-v)*(1-exp(-eta*v)); neither tail is subtracted.
   return logadd(-z,log_event(logz)+log_event(std::log(eta)-z));
 }
+// Two-word log tail at z=exp(m) with its slope in m.
+struct LogTail { special::two_word::Number value; double slope; };
+inline LogTail log_tail(double m,double eta,bool lower) {
+  namespace tw=special::two_word;
+  const auto z=tw::exp({m,0});
+  const auto decay=tw::negative(z);
+  const auto w=tw::exp(tw::add(tw::log(eta),decay));
+  const double u=std::exp(-z.high), v=-std::expm1(-z.high);
+  if (lower) {
+    const auto event=m < -80 ? tw::Number{m,0} : tw::log1mexp(decay);
+    const double hazard=m < -36 ? 1 : z.high*u/v;
+    return {tw::add(event,tw::negative(w)),hazard+z.high*w.high};
+  }
+  // S = exp(-z)*(1+eta*(1-exp(-z))*(1-exp(-w))/w), w=eta*exp(-z).
+  const auto ratio=w.high<1e-40 ? tw::Number{1,0}
+      : tw::divide(tw::negative(tw::expm1(tw::negative(w))),w);
+  const auto factor=tw::add({1,0},tw::multiply(tw::multiply({eta,0},ratio),
+      tw::negative(tw::expm1(decay))));
+  return {tw::add(decay,tw::log(factor)),
+          -z.high*std::exp(-w.high)*((1+eta*v)/factor.high)};
+}
 }
 namespace distributions {
 inline double dsgomp(double x,double b,double eta,bool log=false) {
@@ -61,25 +82,46 @@ inline double qsgomp(double p,double b,double eta,bool lower_tail=true,bool log_
   double lp=log_p ? p : std::log(p);
   if (lp==-sgomp_detail::inf()) return lower_tail ? 0 : sgomp_detail::inf();
   if (lp==0) return lower_tail ? sgomp_detail::inf() : 0;
+  if (eta==0) return special::two_word::quotient(
+      special::two_word::hazard(p,lower_tail,log_p),b).value.high;
   // Invert the smaller tail, retaining log probabilities throughout.
-  if (lp > -0.6931471805599453) { lp=std::log(-std::expm1(lp)); lower_tail=!lower_tail; }
-  if (eta==0) {
-    if (lower_tail && lp < -36) return std::exp(lp-std::log(b));
-    const double z=lower_tail ? -std::log1p(-std::exp(lp)) : -lp;
-    return z/b;
-  }
+  const bool flipped=lp > -0.6931471805599453;
+  if (flipped) { lp=log_p ? std::log(-std::expm1(lp)) : std::log1p(-p); lower_tail=!lower_tail; }
   // A bracket in log(b*x) also resolves probabilities below DBL_MIN.
   // b and a representable x can each be as small as exp(-745).
   // A fixed lower bracket avoids enormous intervals when log(p) and eta
   // are both huge but their quantile is ordinary.
   double lo=-1500,hi=std::log(std::numeric_limits<double>::max());
-  for (int i=0;i<220;++i) {
-    const double m=(lo+hi)/2,z=std::exp(m);
-    const double value=lower_tail ? sgomp_detail::logcdf_z(z,m,eta) : sgomp_detail::logsurv_z(z,m,eta);
-    if ((value<lp)==lower_tail) lo=m; else hi=m;
+  const auto bisect=[&](double width) {
+    for (int i=0;i<220 && hi-lo>=width;++i) {
+      const double m=(lo+hi)/2,z=std::exp(m);
+      if (m==lo || m==hi) break;
+      const double value=lower_tail ? sgomp_detail::logcdf_z(z,m,eta) : sgomp_detail::logsurv_z(z,m,eta);
+      if ((value<lp)==lower_tail) lo=m; else hi=m;
+    }
+  };
+  bisect(1e-7);
+  // Below exp(-1499) even the smallest rate leaves x under the subnormals.
+  if (hi < -1499) return 0;
+  // Newton steps in log(z) on a two-word log tail.
+  namespace tw=special::two_word;
+  const auto target=tw::log_probability(p,flipped,log_p);
+  tw::Number m{(lo+hi)/2,0};
+  bool settled=false;
+  for (int i=0;i<12 && !settled;++i) {
+    const auto v=sgomp_detail::log_tail(m.high,eta,lower_tail);
+    const double step=-tw::add(v.value,tw::negative(target)).high/v.slope;
+    if (!(std::abs(step)<=1e-5)) break;
+    m=tw::sum(m.high,step);
+    // The log tail bends on the scale of z itself, so its size enters here.
+    settled=std::abs(step)*(1+std::exp(m.high))<1e-9;
+    if (!settled) m.low=0;
   }
-  const double z=std::exp((lo+hi)/2);
-  return std::isnormal(z) && std::isnormal(z/b) ? z/b : std::exp((lo+hi)/2-std::log(b));
+  if (!settled) {
+    bisect(0);
+    m={(lo+hi)/2,0};
+  }
+  return tw::quotient({tw::exp(m),m},b).value.high;
 }
 template <typename Rng>
 inline double rsgomp(Rng &rng,double b,double eta) {

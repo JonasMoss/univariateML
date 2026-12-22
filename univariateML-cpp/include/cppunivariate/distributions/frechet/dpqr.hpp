@@ -53,26 +53,12 @@ inline double pfrechet(double q,double lambda,double mu,double sigma,bool lower_
 }
 inline double qfrechet(double p,double lambda,double mu,double sigma,bool lower_tail,bool log_p) {
  if(!(std::isfinite(mu) && lambda>0 && std::isfinite(lambda) && sigma>0 && std::isfinite(sigma))) return special::kNaN;
- if(mu==0) return qinvweibull(p,lambda,sigma,lower_tail,log_p);
  const auto t=special::quantile_log_tails(p,lower_tail,log_p);
  if(!t.valid) return special::kNaN;
  if(t.lower==special::kNegInf) return mu;
  if(t.upper==special::kNegInf) return special::kPosInf;
- const double lh=invweibull_dpqr_detail::quantile_log_hazard(p,lower_tail,log_p,t);
- const double v=-lh/lambda;
- if(frechet_dpqr_detail::exact_center(mu,sigma) && std::abs(v)<0.5) {
-   if(lh==0) return mu+sigma;
-   // Division can underflow although sigma*v is representable. Here the
-   // expm1 remainder is far below relative binary64 precision.
-   if(std::abs(v)<std::numeric_limits<double>::min())
-     return std::fma(-lh,sigma/lambda,mu+sigma);
-   return std::fma(sigma,std::expm1(v),mu+sigma);
- }
- const double w=std::exp(v);
- if(std::isnormal(w)) return std::fma(sigma,w,mu);
- // Rescue both overflowing and subnormal multipliers before applying scale.
- const double quarter=std::exp(v*0.25);
- return std::fma(((sigma*quarter)*quarter)*quarter,quarter,mu);
+ // x = mu + sigma*h^(-1/lambda) with h = -log(lower).
+ return special::two_word::shifted_power(mu,sigma,special::two_word::hazard(p,!lower_tail,log_p).log,-lambda);
 }
 template <typename Rng> inline double rfrechet(Rng &rng,double lambda,double mu,double sigma) {
  if(!(std::isfinite(mu) && lambda>0 && std::isfinite(lambda) && sigma>0 && std::isfinite(sigma))) return special::kNaN;

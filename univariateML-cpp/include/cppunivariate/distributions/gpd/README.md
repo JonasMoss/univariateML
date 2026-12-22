@@ -277,6 +277,10 @@ maximum exists. Nonconstant samples and nonuniform fixed shapes with free
 threshold remain unsupported. For example, the held-scale exponential has a finite
 maximum at the sample minimum.
 
+### Quantile arithmetic (2026-12-22)
+
+With $h=-\log S$, the quantile is $\mu+\sigma(e^{\xi h}-1)/\xi$. The hazard, `expm1` and the final sum are carried in two words. A hazard below the normal range stays logarithmic until the scale rescues it.
+
 ## R notes
 
 Supply `mu` explicitly. With shape and scale free, choose it strictly below the data to avoid threshold collapse. All three coefficients may be held; incompatible support is rejected. Estimated coefficients on an applicable `fit_domain` bound carry `restricted` and emit `univariateML_restricted` warnings. Held coefficients are not flagged. A successful fit requires the global certificate; a small optimizer score alone never overrides certificate failure. Structured outcomes distinguish budget, numerical failure, unresolved comparison and threshold collapse.

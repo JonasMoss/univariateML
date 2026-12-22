@@ -112,6 +112,10 @@ Holding the endpoint requires every observation to be at least that value. With 
 
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-halfthreshold.md) gives the boundary arguments.
 
+### Quantile arithmetic (2026-12-22)
+
+The quantile inverts the normal central probability $F/2$ or the normal upper tail $S/2$ by Newton steps that finish in two words, then adds the location to the unrounded product.
+
 ## R notes
 
 Supply `mu = 0` for the ordinary half-normal, or `mu = NULL` to estimate the translated endpoint. The internal translated half-normal functions provide evaluation, including the endpoint density `sqrt(2/pi)/sigma`. For data with a sharp maximum, fit `mlhnorm(-x, mu = NULL)` and reflect the fitted distribution.
