@@ -13,7 +13,8 @@ equations keep the original sample order.
 
 ## Deviations
 This is a sufficient check for two finite observations. It requires
-separated log intervals and finite public rounding cells.
+separated log intervals and a finite power word. For scale overflow we
+use the sufficient threshold 2¹⁰²⁴, above the last finite rounding cut.
 -/
 
 @[expose] public section
@@ -49,15 +50,24 @@ private theorem ordered_logs {a b : ℚ} {l r : Box} (h : Ordered a b l r) :
   rw [min_eq_left hle, max_eq_right hle]
   exact ⟨ha, hb, hab.ne, log_correct ha hl, log_correct hb hr⟩
 
-def General (f : Model) (xs : Fin 2 → ℕ) (H t s l r : Box) (e : ℤ) (a b : ℕ) :=
+def Enclose (f : Model) (xs : Fin 2 → ℕ) (H t l r : Box) (a : ℕ) :=
   let x := rational (xs 0) - f.threshold
   let y := rational (xs 1) - f.threshold
   let K := power H l r
   (∀ i, finite (xs i)) ∧ (Ordered x y l r ∨ Ordered y x l r) ∧
   0 < f.upper ∧ 0 < f.lower ∧ 0 < H.lo ∧ Check f.upper f.lower H ∧
   DirectLog 6 48 2 logTwoBox ∧ 0 < (half (diff r l)).lo ∧ 0 < K.lo ∧
-  Odds f.upper f.lower H t ∧ PowerCheck 2 48 1 (reduced (center f.upper f.lower K t l r) e) s ∧
-  finite a ∧ Fits K a ∧ finite b ∧ Fits (restore s e) b
+  Odds f.upper f.lower H t ∧ finite a ∧ Fits K a
+
+instance (f : Model) (xs : Fin 2 → ℕ) (H t l r : Box) (a : ℕ) :
+    Decidable (Enclose f xs H t l r a) := by
+  unfold Enclose finite
+  infer_instance
+
+def General (f : Model) (xs : Fin 2 → ℕ) (H t s l r : Box) (e : ℤ) (a b : ℕ) :=
+  Enclose f xs H t l r a ∧
+  PowerCheck 2 48 1 (reduced (center f.upper f.lower (power H l r) t l r) e) s ∧
+  finite b ∧ Fits (restore s e) b
 
 instance (f : Model) (xs : Fin 2 → ℕ) (H t s l r : Box) (e : ℤ) (a b : ℕ) :
     Decidable (General f xs H t s l r e a b) := by
@@ -99,13 +109,13 @@ private theorem sorted_logs {a b : ℚ} {l r : Box}
   rw [min_comm, max_comm]
   exact ⟨ha, hb, hn.symm, hl, hr⟩
 
-theorem general_certified {f : Model} {xs : Fin 2 → ℕ} {H t s l r : Box} {e : ℤ} {a b : ℕ}
-    (h : General f xs H t s l r e a b) :
-    (∀ i, finite (xs i)) ∧
+private theorem enclosed {f : Model} {xs : Fin 2 → ℕ} {H t l r : Box} {a : ℕ}
+    (h : Enclose f xs H t l r a) :
+    (∀ i, finite (xs i)) ∧ DirectLog 6 48 2 logTwoBox ∧
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
-      rounds p.1 a ∧ rounds p.2 b := by
-  obtain ⟨fin, ord, ha, hb, ph, chk, log2, pd, pk, odds, hs, fa, fp, fb, fs⟩ := h
+      rounds p.1 a ∧ (center f.upper f.lower (power H l r) t l r).Has (log p.2) := by
+  obtain ⟨fin, ord, ha, hb, ph, chk, log2, pd, pk, odds, fa, fp⟩ := h
   obtain ⟨x0, x1, diffx, hl, hr⟩ := sorted_logs ord
   have hx (i : Fin 2) : (f.threshold : ℝ) < (decode ∘ xs) i := by
     rw [Function.comp_apply, ← cast_rational]
@@ -138,7 +148,71 @@ theorem general_certified {f : Model} {xs : Fin 2 → ℕ} {H t s l r : Box} {e 
     have m := product_has bh (inverse_has pd d)
     rwa [mul_inv_cancel_right₀ pos.ne'] at m
   have bc := center_has bh bk lo hi ph pk odds hc
+  exact ⟨fin, log2, p, hp, hm, hu, fits_correct fa fp bk, bc⟩
+
+theorem general_certified {f : Model} {xs : Fin 2 → ℕ} {H t s l r : Box} {e : ℤ} {a b : ℕ}
+    (h : General f xs H t s l r e a b) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      rounds p.1 a ∧ rounds p.2 b := by
+  obtain ⟨h, hs, fb, fs⟩ := h
+  obtain ⟨fin, log2, p, hp, hm, hu, ha, bc⟩ := enclosed h
   have bs := restored (show 0 < p.2 from hp.2) bc log2 hs
-  exact ⟨fin, p, hp, hm, hu, fits_correct fa fp bk, fits_correct fb fs bs⟩
+  exact ⟨fin, p, hp, hm, hu, ha, fits_correct fb fs bs⟩
+
+/-- Compare the scale in log space to avoid exponentiating a potentially
+enormous center. The low endpoint includes the tie owned by positive zero. -/
+def Extreme (f : Model) (xs : Fin 2 → ℕ) (H t l r : Box) (a : ℕ) (high : Bool) :=
+  let c := center f.upper f.lower (power H l r) t l r
+  Enclose f xs H t l r a ∧
+    (if high then 1024 * logTwoBox.hi ≤ c.lo else c.hi ≤ -1075 * logTwoBox.hi)
+
+instance (f : Model) (xs : Fin 2 → ℕ) (H t l r : Box) (a : ℕ) (high : Bool) :
+    Decidable (Extreme f xs H t l r a high) := by
+  unfold Extreme
+  infer_instance
+
+set_option exponentiation.threshold 5000 in
+private theorem cut_lt :
+    (cut (stop - 1) : ℝ) * unit < 2 ^ 1024 := by
+  norm_num [cut, stop, mantissa, shift, exponent, unit]
+
+private theorem rounds_positive_zero {x : ℝ} (hx : 0 < x) (hu : x ≤ unit) : rounds x 0 := by
+  apply signed_cell (by unfold finite; decide)
+  rw [show left 0 = 0 by decide, show right 0 = 1 by decide, Int.cast_zero, zero_mul,
+    Int.cast_one, one_mul]
+  refine ⟨Or.inl hx, ?_⟩
+  rcases hu.eq_or_lt with h | h
+  · exact Or.inr ⟨h, by unfold ownsRight; decide⟩
+  · exact Or.inl h
+
+theorem extreme_certified {f : Model} {xs : Fin 2 → ℕ} {H t l r : Box} {a : ℕ} {high : Bool}
+    (h : Extreme f xs H t l r a high) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      rounds p.1 a ∧ (if high then (cut (stop - 1) : ℝ) * unit < p.2 else rounds p.2 0) := by
+  obtain ⟨h, test⟩ := h
+  obtain ⟨fin, log2, p, hp, hm, hu, ha, bc⟩ := enclosed h
+  refine ⟨fin, p, hp, hm, hu, ha, ?_⟩
+  have hl : logTwoBox.Has (log 2) := by
+    simpa using direct_correct (by norm_num : (0 : ℚ) < 2) log2
+  have hs : 0 < p.2 := hp.2
+  split_ifs at test ⊢
+  · apply cut_lt.trans_le
+    apply (log_le_log_iff (by positivity) hs).mp
+    rw [log_pow]
+    apply le_trans _ bc.1
+    have h := (Rat.cast_le (K := ℝ)).mpr test
+    push_cast at h ⊢
+    linarith [hl.2]
+  · apply rounds_positive_zero hs
+    apply (log_le_log_iff hs unit_pos).mp
+    rw [unit, log_inv, log_pow]
+    apply le_trans bc.2
+    have h := (Rat.cast_le (K := ℝ)).mpr test
+    push_cast at h ⊢
+    linarith [hl.2]
 
 end UnivariateML.AsymmetricLogistic.Pair
