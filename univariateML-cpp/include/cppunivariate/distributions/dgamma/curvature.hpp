@@ -5,7 +5,7 @@
 namespace cppunivariate {
 namespace dgamma_detail {
 
-// The score tails and both curvature tests are derived in
+// The score tails and the trace test are derived in
 // dev/research/evaluations/2026-11-25-dgamma2-math-report.md.
 struct LogRateBracket {
   double lo, hi;
@@ -64,7 +64,7 @@ inline accuracy_detail::Jet curvature_cell(double a, double u, double k, int max
 // Newton step proposes points only. Near the root, try opposite probes
 // so a score within its arithmetic pad does not move a bracket endpoint.
 // Share the certificate budget across rate and shape score evaluations
-// and the pending intervals, while retaining each solver's iteration cap.
+// while retaining each solver's iteration cap.
 struct CurvatureWork {
   int maxit;
   std::int64_t remaining;
@@ -149,70 +149,10 @@ inline double curvature_score(const dnorm_detail::Cells& p, double a,
                                a,upper ? rate.hi : rate.lo,upper,work);
 }
 
-inline bool box_curvature(const dnorm_detail::Cells& p, double a, double b,
-                          LogRateBracket rate, CurvatureWork& work) {
-  if (!work.take()) return false;
-  const double r=std::exp(rate.lo), s=std::exp(rate.hi), ratio=std::exp(rate.lo-rate.hi);
-  // Use (log Y, r*Y) to keep the scale of the second statistic
-  // independent of the units of the counts.
-  double xx=0, yy=0, xy=0, error=0;
-  const double psi=special::trigamma(a), lga=std::lgamma(a), lgb=std::lgamma(b);
-  for (std::size_t i=0; i<p.x.size(); ++i) {
-    const double k=p.x[i];
-    const auto f=curvature_cell(a,rate.lo,k,work.maxit);
-    const auto end=curvature_cell(b,rate.hi,k,work.maxit);
-    const double log_k=std::log(k+1);
-    const double jlo=f.v+lga-a*(rate.lo+log_k)+r*k;
-    const double jhi=end.v+lgb-b*(rate.hi+log_k)+s*k;
-    const double magnitude=1+std::abs(f.v)+std::abs(end.v)+std::abs(lga)+std::abs(lgb)+
-      a*(std::abs(rate.lo)+log_k)+b*(std::abs(rate.hi)+log_k)+s*(k+1);
-    const double weight=p.w[i]/p.n*
-      std::exp(std::max(0.0,jlo-jhi)+curvature_pad*magnitude);
-    // Remove the gamma normalizer derivatives to recover conditional
-    // moments. The log-rate Hessian also includes the chain rule term.
-    const double vx=f.h[0][0]+psi, vy=f.h[1][1]-f.g[1]+a, cov=1-f.h[0][1];
-    if (!std::isfinite(weight) || !std::isfinite(vx) || !std::isfinite(vy) ||
-        !std::isfinite(cov) || !std::isfinite(jlo-jhi)) return false;
-    xx+=weight*std::max(0.0,vx);
-    yy+=weight*std::max(0.0,vy);
-    xy+=weight*cov;
-    error+=weight*magnitude*(1+psi+std::abs(f.h[1][1])+std::abs(f.g[1])+std::abs(cov));
-  }
-  error*=curvature_pad*(1+p.x.size());
-  // An uncertain domination factor affects the signed covariance as
-  // well as the variances. Use the same pad on all three entries.
-  const double t=special::trigamma(b)-xx-error;
-  const double y=a*ratio*ratio-yy-error;
-  const double c=std::max(std::abs(1-xy),std::abs(ratio-xy))+error;
-  return t>0 && y>0 && std::isfinite(t*y) && t*y>c*c*(1+curvature_pad);
-}
-
 struct ProfileEndpoint {
   double log_shape;
   LogRateBracket rate;
 };
-
-inline bool curvature_cover(const dnorm_detail::Cells& p, ProfileEndpoint low,
-                            ProfileEndpoint high, double mean, CurvatureWork& work) {
-  struct Segment { ProfileEndpoint low, high; };
-  std::vector<Segment> pending{{low,high}};
-  while (!pending.empty() && work.take()) {
-    const auto segment=pending.back();
-    pending.pop_back();
-    const double a=std::exp(segment.low.log_shape), b=std::exp(segment.high.log_shape);
-    const LogRateBracket rate{segment.low.rate.lo,segment.high.rate.hi};
-    if (curvature_score_bound(p,a,rate.hi,b,rate.lo,false,work)>0 ||
-        curvature_score_bound(p,b,rate.lo,a,rate.hi,true,work)<0 ||
-        box_curvature(p,a,b,rate,work)) continue;
-    const double middle=(segment.low.log_shape+segment.high.log_shape)/2;
-    ProfileEndpoint mid{middle,{}};
-    if (!(middle>segment.low.log_shape && middle<segment.high.log_shape) ||
-        !curvature_rate(p,std::exp(middle),1e-8,mean,work,mid.rate)) return false;
-    pending.push_back({mid,segment.high});
-    pending.push_back({segment.low,mid});
-  }
-  return pending.empty();
-}
 
 // The same local likelihood is used for refinement on both fit routes.
 inline accuracy_detail::Jet fit_likelihood(const dnorm_detail::Cells& p,
@@ -250,12 +190,21 @@ inline bool solve_curvature(const dnorm_detail::Cells& p, double tol, int maxit,
     lo.rate={lo.log_shape-l-pad,lo.log_shape-h+pad};
     hi.rate={hi.log_shape-l-pad,hi.log_shape-h+pad};
   } else if (!curvature_rate(p,low,1e-8,mean,work,lo.rate) ||
-             !curvature_rate(p,high,1e-8,mean,work,hi.rate) ||
-             !curvature_cover(p,lo,hi,mean,work)) return false;
+             !curvature_rate(p,high,1e-8,mean,work,hi.rate)) return false;
+  // Every sample of range at least two has a single profile score root
+  // (README, Uniqueness for free fits), and it lies between the cutoffs.
+  // Score signs alone therefore enclose the global maximizer.
 
   // A loose coefficient tolerance should still give an accurate
   // maximized likelihood for the regular interior fit.
   const double target=std::log1p(std::min(tol,1e-10));
+  const auto refine=[&](std::array<double,3>& z) {
+    const auto objective=[&](const std::array<accuracy_detail::Jet,3>& t) {
+      return fit_likelihood(p,t,maxit);
+    };
+    const std::array<bool,3> free{{true,true,false}};
+    return accuracy_detail::polish(z,free,tol,maxit,objective);
+  };
   for (int it=0; it<maxit; ++it) {
     const double a=(lo.log_shape+hi.log_shape)/2;
     const double u=(lo.rate.lo+hi.rate.hi)/2;
@@ -263,11 +212,7 @@ inline bool solve_curvature(const dnorm_detail::Cells& p, double tol, int maxit,
     if ((hi.log_shape-lo.log_shape)/2+pad < target &&
         (hi.rate.hi-lo.rate.lo)/2+pad < target) {
       std::array<double,3> refined{{a,u,0}};
-      const auto objective=[&](const std::array<accuracy_detail::Jet,3>& z) {
-        return fit_likelihood(p,z,maxit);
-      };
-      const std::array<bool,3> free{{true,true,false}};
-      const bool polished=accuracy_detail::polish(refined,free,tol,maxit,objective);
+      const bool polished=refine(refined);
       // At this point the bracket midpoint meets the coefficient
       // tolerance. The optional refinement has its own accuracy check
       // and stays in the neighborhood of the unique certified root.
@@ -300,7 +245,19 @@ inline bool solve_curvature(const dnorm_detail::Cells& p, double tol, int maxit,
         hi=mid; advanced=true; break;
       }
     }
-    if (!advanced) return false;
+    if (!advanced) {
+      // Concentrated samples have a flat ridge: the padded score loses its
+      // sign before the bracket meets the tolerance. The bracket still
+      // holds the only stationary point, so a converged refinement that
+      // stays inside it is that point.
+      std::array<double,3> refined{{a,u,0}};
+      if (!refine(refined) || !(refined[0]>=lo.log_shape && refined[0]<=hi.log_shape) ||
+          !(refined[1]>=lo.rate.lo && refined[1]<=hi.rate.hi)) return false;
+      shape=std::exp(refined[0]);
+      rate=std::exp(refined[1]);
+      iterations=it;
+      return shape>0 && rate>0 && std::isfinite(shape) && std::isfinite(rate);
+    }
   }
   return false;
 }

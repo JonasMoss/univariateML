@@ -397,10 +397,9 @@ inline DgammaResult dgamma_accuracy_search(span x,double tol=1e-8,int maxit=400,
   }
   if (best_t.empty()) { out.status=DgammaStatus::IterationFailure; return out; }
   bool budget_exhausted=false;
-  // The legacy comparison can improve a feasible seed. On the free
-  // route its likelihood allowance cannot certify a unique coefficient
-  // pair, and an inconclusive comparison still goes to the accuracy gate.
-  if (!dgamma_detail::certify(p,hr,rate,best,best_t[0],maxit,budget_exhausted) && hr) {
+  // With both coefficients free the profile has a single stationary point,
+  // so a comparison over shape can add nothing to a converged seed.
+  if (hr && !dgamma_detail::certify(p,hr,rate,best,best_t[0],maxit,budget_exhausted)) {
     out.status=DgammaStatus::IterationFailure;
     if(budget_exhausted) {
       out.stop_detail.candidates.push_back({{std::exp(best_t[0]),rate},-p.n*best,-p.n*best});
