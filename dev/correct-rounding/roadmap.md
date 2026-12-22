@@ -34,7 +34,10 @@ of the excesses and applies beyond pairs. Both scale boundary checks
 also certify the rounded power. The [weighted checker](../lean/UnivariateML/Family/AsymmetricLevels.lean)
 extends the scalar proof to arbitrary multiplicities at two levels.
 The [repeated-level sweep](../validation/rounding/certificates/stress_shapes.md#repeated-levels)
-includes counts as unequal as 63 and 1.
+includes counts as unequal as 63 and 1. For three or more levels the
+[profile sweep](../validation/rounding/certificates/stress_profile.md)
+uses separate location intervals at two candidate powers. The original
+rectangle checker remains available as a fallback.
 
 ## Joint normal milestone
 

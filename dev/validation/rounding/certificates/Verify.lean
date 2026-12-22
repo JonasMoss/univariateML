@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricProfile
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.AsymmetricLevels
@@ -241,6 +242,24 @@ private def model (family : String) (holds : List ℕ) :
   | "invburr", [a] => return .invburr (rational a)
   | _, _ => none
 
+private def profileFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model)
+    (a : ℕ) (status : String) (b : ℕ := 0) : Parser Bool := do
+  let e ← if status == "ok" then binaryExponent else pure 0
+  let read := readBox (grid 70 48)
+  let z ← boxes n read
+  let c ← read
+  let k ← read
+  let bottom ← read
+  let top ← read
+  let powers := boxes n (readBox (grid 76 48))
+  let l := AsymmetricLogistic.Profile.Probe.mk bottom (← powers) (← powers)
+  let r := AsymmetricLogistic.Profile.Probe.mk top (← powers) (← powers)
+  let result : AsymmetricLogistic.Pair.Levels.Scale ←
+    if status == "ok" then do pure (.word (← read) e b)
+    else pure (.limit (status == "scaleoverflow"))
+  guard (← get).isEmpty
+  return decide (AsymmetricLogistic.Profile.Accept f xs z c k l r a result)
+
 private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
     Parser Bool := do
   let status ← token
@@ -248,6 +267,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let a ← outputWord
     guard (0 < a && a < stop)
     let mode ← token
+    if mode == "profileboundary" then return ← profileFit xs f a status
     if mode == "levelsboundary" then
       guard (n > 2)
       let x ← outputWord
@@ -302,6 +322,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
       guard (← get).isEmpty
       return decide (AsymmetricLogistic.Pair.Accept f ys h t s e a b)
     else failure
+  if mode == "asymprofile" then return ← profileFit xs f a status b
   let wide := mode == "asym2" || mode == "asym2fine"
   guard (mode == "asym" || mode == "asymfine" || wide)
   let e ← if wide then binaryExponent else pure 0

@@ -78,7 +78,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricLevels UnivariateML.Family.AsymmetricPairOverflow \
+  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricProfile UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
@@ -134,7 +134,7 @@ proposals against the [exact Python Huber solver](../huber.py) and
 [Known-answer tests](check_six.py) covered 34 coefficient pairs, including
 six paired log samples and eight rescaled fits. The producer rejected six
 malformed requests. Lean accepted 34 expected pairs, 12 classifications and
-one recovery pair. It rejected five deferrals and 185 altered or malformed
+one recovery pair. It rejected five deferrals and 224 altered or malformed
 pairs, including incorrect classifications and corrupted exponents.
 
 The [held-shape campaign](stress_shapes.md) covers 175 two-level fits
@@ -144,7 +144,8 @@ overflows. The [general pair sweep](stress_pairs.py) changes both the
 excesses and their order. Its 294 cases include power overflow and
 both scale boundaries. The [weighted sweep](stress_shapes.md#repeated-levels)
 adds 125 two-level samples with unequal counts. Run both using the same
-mpmath environment.
+mpmath environment. The [profile sweep](stress_profile.md) covers
+106 samples with three or more levels.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

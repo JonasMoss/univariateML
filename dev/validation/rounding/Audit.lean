@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricProfile
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.CauchyDiskCheck
@@ -326,3 +327,4 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.Pair.weighted_checked
 #print axioms UnivariateML.AsymmetricLogistic.Pair.Levels.scores
 #print axioms UnivariateML.AsymmetricLogistic.Pair.Levels.certified
+#print axioms UnivariateML.AsymmetricLogistic.Profile.certified

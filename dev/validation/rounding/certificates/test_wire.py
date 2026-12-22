@@ -112,6 +112,23 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
 
+    def test_profile(self):
+        q = wire.Request("burr", (1, 2, 3), 4)
+        box = wire.Box(0, 1)
+        faces = (wire.Box(1, 10**76-1),) * 12
+        c = wire.Certificate(q, "ok", 1, 2, 1, (box,)*3, mode="asymprofile", c=box, k=box,
+                             exponent=0, scale_box=box, locations=(box, box), faces=faces)
+        limit = replace(c, status="scalezero", mode="profileboundary", second=None, flag=None,
+                        exponent=None, scale_box=None)
+        for record in (c, limit, replace(limit, status="scaleoverflow")):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
+            for bad in (replace(record, locations=(box,)), replace(record, faces=faces[:-1]),
+                        replace(record, faces=(wire.Box(1, 10**76), *faces[1:])),
+                        replace(record, locations=(box, faces[0])),
+                        replace(record, request=replace(q, words=(1, 2)))):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))

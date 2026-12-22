@@ -345,6 +345,47 @@ The scalar proof allows any positive multiplicities. The portable
 format limits total sample size to 64. Insufficient precision near a
 singular endpoint can still prevent a certificate.
 
+### Profiling out location for general samples
+
+The [profile checker](../../../lean/UnivariateML/Family/AsymmetricProfile.lean)
+works for any number of distinct levels above one. Write $z_i$ for log
+excess, $c$ for log scale, $k$ for power, and $r_i=\psi(k(z_i-c))$.
+Use the location and spread scores
+
+$$
+L(c,k)=\sum_i r_i,\qquad S(c,k)=\sum_i ((z_i-c)r_i-1/k).
+$$
+
+For positive $k$, $L$ decreases strictly in $c$. At two proposed powers
+$a,b$ enclose a zero of $L$ in a separate interval for each power.
+Each response decreases with location, so the endpoint exponential
+bounds give a response interval at the unknown zero. The checker
+evaluates $S$ on that narrow interval. It requires a nonpositive
+spread at $a$ and a nonnegative spread at $b$.
+
+The key [score lemma](../../../lean/UnivariateML/Generic/ScoreBracket.lean)
+is `spread_lt`. Along location zeros, $S$ increases strictly in $k$.
+The proof sums products of argument and response differences. Both
+location sums cancel, and the reciprocal term gives strictness.
+Comparing each probe with the unique maximum therefore brackets its
+power. No derivative of the implicit location is needed.
+
+To recover location, let $[l,u]$ enclose the location zero at $a$.
+For each observation the checker verifies, over $k\in[a,b]$,
+
+$$
+k(z_i-c_{\rm lo})\ge a(z_i-l),\qquad
+k(z_i-c_{\rm hi})\le a(z_i-u).
+$$
+
+Monotonicity transfers the location signs to the fitted power. This
+gives a public scale enclosure even when the endpoint location boxes
+are disjoint. The final step checks a binary64 cell or a scale limit.
+The existence and uniqueness proof still uses the original public
+likelihood. C++ uses joint Newton to propose the powers and scalar
+Newton to refine the two locations. Neither iteration is trusted.
+See the [replay sweep](../../../validation/rounding/certificates/stress_profile.md).
+
 ### Constant samples
 
 For common positive excess $y$, choose scale $s=y$. Each log density

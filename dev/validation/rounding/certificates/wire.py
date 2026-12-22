@@ -101,6 +101,7 @@ class Certificate:
     exponent: int | None = None
     pair_logs: tuple[Box, ...] = ()
     levels: tuple[int, ...] = ()
+    locations: tuple[Box, ...] = ()
 
 
 class _Reader:
@@ -182,15 +183,19 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = Certificate(request, status)
     elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) >= 2:
         first = reader.integer(1, 0x7fefffffffffffff)
-        many = len(request.words) > 2
-        mode = "levelsboundary" if many else "asymboundary"
-        if reader.token() != mode.encode():
-            raise ValueError("missing asymmetric boundary witness")
-        levels = (reader.integer(), reader.integer()) if many else ()
-        h = reader.box(10**520 - 1)
-        t = reader.box(10**45 - 1)
-        logs = tuple(reader.box(10**80 - 1) for _ in range(2))
-        result = Certificate(request, status, first, z=(h, t), mode=mode, pair_logs=logs, levels=levels)
+        if reader.peek == b"profileboundary":
+            reader.token()
+            result = _asymmetric_profile(reader, request, status, first)
+        else:
+            many = len(request.words) > 2
+            mode = "levelsboundary" if many else "asymboundary"
+            if reader.token() != mode.encode():
+                raise ValueError("missing asymmetric boundary witness")
+            levels = (reader.integer(), reader.integer()) if many else ()
+            h = reader.box(10**520 - 1)
+            t = reader.box(10**45 - 1)
+            logs = tuple(reader.box(10**80 - 1) for _ in range(2))
+            result = Certificate(request, status, first, z=(h, t), mode=mode, pair_logs=logs, levels=levels)
     elif status != "ok":
         raise ValueError("unknown outcome")
     elif family in COMPACT:
@@ -201,6 +206,19 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = _profile(reader, request)
     reader.finish()
     return result
+
+
+def _asymmetric_profile(reader, request, status, first, second=None):
+    n = len(request.words)
+    finite = status == "ok"
+    exponent = reader.integer(-1074, 1023) if finite else None
+    z = tuple(reader.box(ASYM_FINE_MAX) for _ in range(n))
+    c, k, bottom, top = (reader.box(ASYM_FINE_MAX) for _ in range(4))
+    faces = tuple(reader.box(10**76 - 1) for _ in range(4*n))
+    scale = reader.box(ASYM_FINE_MAX) if finite else None
+    return Certificate(request, status, first, second, 1 if finite else None, z, c=c, k=k,
+                       faces=faces, mode="asymprofile" if finite else "profileboundary",
+                       scale_box=scale, exponent=exponent, locations=(bottom, top))
 
 
 def _profile(reader, request):
@@ -250,6 +268,8 @@ def _profile(reader, request):
             logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode != "asympair" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
                                scale_box=scale, exponent=exponent, pair_logs=logs, levels=levels)
+        if mode == "asymprofile":
+            return _asymmetric_profile(reader, request, "ok", first, second)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
             raise ValueError("missing asymmetric rectangle")
         exponent = reader.integer(-1074, 1023) if mode in ("asym2", "asym2fine") else None
@@ -352,7 +372,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
     for box in (certificate.c, certificate.k):
         if box is not None:
             add_box(box)
-    for box in (*certificate.faces, *certificate.e_lower, *certificate.e_upper):
+    for box in (*certificate.locations, *certificate.faces, *certificate.e_lower, *certificate.e_upper):
         add_box(box)
     if certificate.scale_box is not None:
         add_box(certificate.scale_box)

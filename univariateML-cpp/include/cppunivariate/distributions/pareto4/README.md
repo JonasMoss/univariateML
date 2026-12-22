@@ -332,7 +332,10 @@ also exercises subdivision of the location interval at fixed precision.
 For two distinct positive excesses in either order, a scalar score
 bracket can certify the same two coefficients. With repeated levels the
 checker counts the observations at each level and weights the two score
-responses by twice their empirical frequencies. Comparing log scale with
+responses by twice their empirical frequencies. For general samples
+the profile checker brackets log scale separately at each endpoint of
+the proposed power interval. Opposite spread signs at the two location
+roots bracket the fitted power. Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently
 small held shape or narrow relative excess range can prove power

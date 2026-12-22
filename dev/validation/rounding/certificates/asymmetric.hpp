@@ -94,7 +94,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
         aspect = (floor + v / abs(signed_q)) / 2;
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
-      return precision < Real("1e20") && abs(center) < 746;
+      return precision < Real("1e20") && abs(center) < Real("1e20");
     }
     // Damping keeps the slope positive and each standardized step bounded.
     const Real divisor = std::max(Real(1), move);
@@ -196,6 +196,7 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 }  // namespace asym
 
 #include "asymmetric_pair.hpp"
+#include "asymmetric_profile.hpp"
 
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
                                Word threshold) {
@@ -239,6 +240,11 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   Real c, k, regular, reflected;
   if (!asym::solve(logs, a, b, c, k, regular, reflected))
     return fallback();
+  if (xs.size() > 2) {
+    auto proposal = asym::profile(logs, a, b, c, k);
+    if (proposal != "defer") return proposal;
+  }
+  if (abs(c) >= 746) return fallback();
   // A log error delta shifts the standardized argument by k * delta.
   // For nearly constant data this can swamp the width of a score rectangle.
   // The center can also lie outside the ordinary exp range, even when

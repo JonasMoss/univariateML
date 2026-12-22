@@ -94,14 +94,14 @@ variable (hm : StrictMono psi) (hcont : Continuous psi)
 variable {x : Fin n → ℝ} {a b c d : ℝ}
 
 include hm in
-private theorem loc_strict (hn : 0 < n) (hk : 0 < a) :
+theorem loc_strict (hn : 0 < n) (hk : 0 < a) :
     StrictAnti (fun t ↦ loc psi x t a) := by
   intro l u h
   exact Finset.sum_lt_sum_of_nonempty ⟨⟨0, hn⟩, Finset.mem_univ _⟩
     fun _ _ ↦ hm (mul_lt_mul_of_pos_left (sub_lt_sub_left h _) hk)
 
 include hcont in
-private theorem loc_zero (hcd : c ≤ d) (hl : 0 ≤ loc psi x c a) (hu : loc psi x d a ≤ 0) :
+theorem loc_zero (hcd : c ≤ d) (hl : 0 ≤ loc psi x c a) (hu : loc psi x d a ≤ 0) :
     ∃ t ∈ Icc c d, loc psi x t a = 0 := by
   have hc : Continuous (fun t ↦ loc psi x t a) := by
     unfold loc
@@ -119,7 +119,7 @@ private theorem psi_prod (u v : ℝ) : 0 ≤ (u - v) * (psi u - psi v) := by
 
 /-- Summing the product of the differences cancels both location scores.
 The reciprocal term gives strictness even on constant data. -/
-private theorem spread_lt (hn : 0 < n) (ha : 0 < a) (hab : a < b)
+theorem spread_lt (hn : 0 < n) (ha : 0 < a) (hab : a < b)
     (hc : loc psi x c a = 0) (hd : loc psi x d b = 0) :
     spread psi x c a < spread psi x d b := by
   let f (t k : ℝ) (i : Fin n) := psi (k * (x i - t))

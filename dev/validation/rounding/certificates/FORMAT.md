@@ -268,6 +268,29 @@ the general pair. The inverse score t uses the weighted shapes given in
 the [derivation](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#two-levels-with-multiplicities).
 No counts are trusted from the producer.
 
+### Profile probes for general samples
+
+The five held-shape models also accept the following forms.
+
+```text
+ok shape2 scale 1 asymprofile e z[n] c k bottom top bl[n] br[n] tl[n] tr[n] scaleBox
+scalezero shape2 profileboundary z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
+scaleoverflow shape2 profileboundary z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
+```
+
+Use the same log excess and output conventions as `asym2fine` below.
+All boxes use divisor 10⁴⁸. The four exponential arrays have exclusive
+absolute bound 10⁷⁶ to cover exp(64). All other boxes use 10⁷⁰.
+The two local log-scale intervals bottom and top correspond to the
+lower and upper endpoints of k. For each, supply the exponentials of
+the standardized residuals at its left and right endpoints, in input
+order. Each array uses 48 terms with reduction 16 when all its boxes
+lie in [10⁻⁶,10⁶] and 64 otherwise. The checker tests the two location
+signs at each power, brackets the profile root, and verifies the global
+log-scale enclosure c by comparison with bottom. The boundary forms
+check the same limits as `asymboundary`. See the
+[proof](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#profiling-out-location-for-general-samples).
+
 ### Held-shape asymmetric rectangles
 
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use
