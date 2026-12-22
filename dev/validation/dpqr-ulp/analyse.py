@@ -8,16 +8,22 @@ jump, where the truth table accepts two lattice points) are counted apart.
 Log probabilities are banded by |truth|: the contract's absolute floor
 max(1, |v|) lets values near 0 lose all relative accuracy.
 
-Truth tables store the nearest binary64 to an 80-digit value, so distance 0 means the function returned the correctly rounded result, and a
-distance of k means the error is between k - 1/2 and k + 1/2 ulps.
+A truth table is meant to store the nearest binary64 to a high-precision
+value. Where it does, distance 0 means the function returned the correctly
+rounded result, and a distance of k means the error is between k - 1/2 and
+k + 1/2 ulps. A defective stored value reads as an error of the function.
 
-Usage: analyse.py DUMP_DIR OUT_DIR
+--truth-from OTHER_DUMP scores the outputs in DUMP_DIR against the truths of
+another dump of the same points: use it to compare an old library version
+after the tables have been corrected.
+
+Usage: analyse.py [--truth-from OTHER_DUMP] DUMP_DIR OUT_DIR
 """
+import argparse
 import csv
 import math
 import pathlib
 import struct
-import sys
 from collections import Counter, defaultdict
 
 DIST = pathlib.Path(__file__).resolve().parents[3] / "univariateML-cpp/include/cppunivariate/distributions"
@@ -58,7 +64,19 @@ def discrete(family):
     return readme.exists() and "type: integer" in readme.read_text()
 
 
-def main(dump, out):
+def rows(path, other):
+    """Dump rows, with the truth column taken from `other` when given."""
+    mine = csv.reader(path.open())
+    if other is None:
+        yield from mine
+        return
+    for a, b in zip(mine, csv.reader((other / path.name).open()), strict=True):
+        if a[:5] != b[:5]:
+            raise SystemExit(f"{path.name}: the dumps hold different points")
+        yield a[:6] + b[6:]
+
+
+def main(dump, out, other=None):
     out.mkdir(parents=True, exist_ok=True)
     per = defaultdict(Counter)       # (family, kind) -> bins
     worst = {}                       # (family, kind) -> (ulps, row)
@@ -67,7 +85,7 @@ def main(dump, out):
     for path in sorted(dump.glob("*.csv")):
         fam = path.stem
         group_suffix = "/discrete" if discrete(fam) else "/continuous"
-        for kind, point, at, lower, log, ours, truth, ambiguous in csv.reader(path.open()):
+        for kind, point, at, lower, log, ours, truth, ambiguous in rows(path, other):
             o, t = float(ours), float(truth)
             if kind == "q" and math.isnan(t):
                 continue  # no defined quantile at this input
@@ -118,4 +136,9 @@ def main(dump, out):
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--truth-from", type=pathlib.Path)
+    parser.add_argument("dump", type=pathlib.Path)
+    parser.add_argument("out", type=pathlib.Path)
+    options = parser.parse_args()
+    main(options.dump, options.out, options.truth_from)
