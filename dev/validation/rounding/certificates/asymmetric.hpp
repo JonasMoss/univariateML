@@ -207,6 +207,7 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 
 #include "asymmetric_pair.hpp"
 #include "asymmetric_profile.hpp"
+#include "asymmetric_balanced.hpp"
 
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
                                Word threshold, std::string* audit) {
@@ -245,6 +246,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   }
   // Larger samples have already tried the scalar path above.
   auto fallback = [&]() -> std::string {
+    if (xs.size() > 2 && a == b && a >= 0x1p64) return asym_balanced::propose(logs, a);
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };
   Real c, k, regular, reflected;
