@@ -57,11 +57,11 @@ Integer length(const Integer& a, const Integer& b, const Integer& den) {
 
 // Recompute both moments with exact integers, sharing the denominator
 // across real and imaginary parts. No floating point error budget enters.
-bool moments(const std::vector<double>& x, const Integer& m, const Integer& s,
+bool moments(const std::vector<double>& x, const Rat& factor, const Integer& m, const Integer& s,
              Integer& radius, Integer& first, Integer& second) {
   Integer a = 0, b = 0, c = 0, d = 0, den = 1;
   for (double y : x) {
-    const Rat value(y);
+    const Rat value = Rat(y)/factor;
     const Integer t = numerator(value)*unit - m*denominator(value);
     const Integer h = s*denominator(value);
     const Integer u = t*t - h*h, v = -2*h*t, z = t*t + h*h;
@@ -83,9 +83,35 @@ bool moments(const std::vector<double>& x, const Integer& m, const Integer& s,
 // Strict inclusion suffices here. Defer on any endpoint tie.
 bool inside(double y, const Rat& lo, const Rat& hi) {
   const double inf = std::numeric_limits<double>::infinity();
-  return std::isfinite(y) && y != 0 &&
-         Rat(std::nextafter(y, -inf)) + Rat(y) < 2*lo &&
-         2*hi < Rat(y) + Rat(std::nextafter(y, inf));
+  if (!std::isfinite(y) || y == 0) return false;
+  // The neighbours beyond the finite words have magnitudes 2^1024.
+  const double a = std::nextafter(y, -inf), b = std::nextafter(y, inf);
+  const Rat left = std::isfinite(a) ? Rat(a) : Rat(-(Integer(1) << 1024));
+  const Rat right = std::isfinite(b) ? Rat(b) : Rat(Integer(1) << 1024);
+  return left + Rat(y) < 2*lo && 2*hi < Rat(y) + right;
+}
+
+// A common dilation preserves the disk moments and dimensionless radius.
+// Check the output cells in the original units, without rescaling words.
+std::string certificate(const std::vector<double>& x, const Real& m, const Real& s,
+                        bool reflected, int e) {
+  const Integer M = scaled_floor(ldexp(m, -e), unit), S = scaled_floor(ldexp(s, -e), unit);
+  if (abs(M) >= bound || S <= 0 || S >= bound) return "defer";
+  const Rat factor = e < 0 ? Rat(1, Integer(1) << -e) : Rat(Integer(1) << e);
+  Integer R, U, V;
+  if (!moments(x, factor, M, S, R, U, V)) return "defer";
+  const Rat center = M*factor/unit, scale = S*factor/unit;
+  const Rat width = 2*scale*R/(unit-R);
+  const double mu = static_cast<double>(m), sigma = static_cast<double>(s);
+  if ((!reflected && !inside(mu, center-width, center+width)) ||
+      !inside(sigma, scale*(unit-R)/(unit+R), scale*(unit+R)/(unit-R))) return "defer";
+  std::ostringstream out;
+  out << "ok " << certified64::exact::bits(mu) << ' ' << certified64::exact::bits(sigma)
+      << " 1 ";
+  if (e == 0) out << "disk ";
+  else out << "disk2 " << e << ' ';
+  out << M << ' ' << S << ' ' << R << ' ' << U << ' ' << V;
+  return out.str();
 }
 
 std::string propose(const std::vector<Word>& xs) {
@@ -121,19 +147,14 @@ std::string propose(const std::vector<Word>& xs) {
   Real s = distances[mid];
   if (!(s > 0) || !refine(x, m, s)) return "defer";
   if (reflected) m = 0;
-  const Integer M = scaled_floor(m, unit), S = scaled_floor(s, unit);
-  if (abs(M) >= bound || S <= 0 || S >= bound) return "defer";
-  Integer R, U, V;
-  if (!moments(x, M, S, R, U, V)) return "defer";
-  const Rat center = Rat(M)/unit, scale = Rat(S)/unit;
-  const Rat width = 2*scale*R/(unit-R);
-  const double mu = static_cast<double>(m), sigma = static_cast<double>(s);
-  if ((!reflected && !inside(mu, center-width, center+width)) ||
-      !inside(sigma, scale*(unit-R)/(unit+R), scale*(unit+R)/(unit-R))) return "defer";
-  std::ostringstream out;
-  out << "ok " << certified64::exact::bits(mu) << ' ' << certified64::exact::bits(sigma)
-      << " 1 disk " << M << ' ' << S << ' ' << R << ' ' << U << ' ' << V;
-  return out.str();
+  auto record = certificate(x, m, s, reflected, 0);
+  if (record != "defer") return record;
+  // Normalize the grid around the larger fitted coordinate. The moment
+  // test uses the original inputs divided exactly by the same power of two.
+  int exponent;
+  frexp(std::max(abs(m), s), &exponent);
+  const int e = std::clamp(exponent-1, -1074, 1023);
+  return e == 0 ? "defer" : certificate(x, m, s, reflected, e);
 }
 }  // namespace cauchy_disk
 

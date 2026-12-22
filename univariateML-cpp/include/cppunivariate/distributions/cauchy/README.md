@@ -361,6 +361,8 @@ rational disk around a proposed fit. The C++ stopping rule above is unchanged.
 
 The [U1 disk producer](../../../../../dev/validation/rounding/certificates/cauchy.hpp)
 proposes a rational center and verifies moment bounds in integer arithmetic.
+It can scale the center grid by an exact power of two. Lean checks the
+disk and both coefficient cells in the original units.
 Strict half-mass and reflection about zero allow an exact zero location.
 For a strict majority the pilot certifies divergence. At exactly half,
 it distinguishes a balanced pair of levels with multiple maximizers

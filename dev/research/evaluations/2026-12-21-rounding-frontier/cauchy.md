@@ -173,9 +173,9 @@ as the number of distinct observations grows.
 ## C++ disk producer
 
 The [U1 producer](../../../validation/rounding/certificates/cauchy.hpp)
-requires every atom to have strictly less than half the mass. Starting
-from the median and upper median absolute deviation, it solves the
-linearized disk equation $nw-V\bar w=U$ and takes the tangent step
+classifies atoms of at least half the mass first. For the other samples
+it starts from the median and upper median absolute deviation, solves the
+linearized disk equation $nw-V\bar w=U$, and takes the tangent step
 $2isw$. It limits the sum of absolute coordinate changes to half the
 current scale and backtracks on likelihood ratios for large steps.
 The iteration and stopping rule only supply a center.
@@ -201,6 +201,34 @@ preserves the likelihood. Uniqueness forces the location to zero.
 The producer sets the center to zero, emits the positive zero word
 and still checks the disk and the scale cell. Examples include
 $[-1,0,1]$ and $[2,-2,1,-1]$.
+
+### Rescaling the center grid
+
+If the ordinary grid fails, the producer selects a power of two
+$F=2^e$ near $\max(|m|,s)$ from the Newton proposal, with
+$-1074\le e\le 1023$. The `disk2` record represents the center by
+$m=FM/D$ and $s=FS/D$ with signed integer $M$ and positive integer $S$.
+For example, the default grid can erase a scale near $2^{-1000}$.
+The rescaled grid preserves small distances between adjacent observations
+near that binade.
+
+The producer divides the original dyadic observations by $F$ in rational
+arithmetic. With $t=x-m$, replacing $(t,s)$ by $(t/F,s/F)$ leaves
+$(t-is)/(t+is)$ unchanged. Consequently the moment bounds and disk
+radius retain the original denominator $D$. Lean reconstructs $m,s$ in
+the original units before applying the same disk test to the original
+sample. Both output words must pass their own rounding cuts there,
+including when the scale is subnormal.
+
+The [stress generator](../../../validation/rounding/certificates/stress_six.py)
+uses 72 Cauchy triples $a,\operatorname{nextUp}(a),2a$. The original
+grid succeeded on four. The fallback supplied the other 68. All 72
+word pairs matched the independent three-level formula in
+[cauchy.py](../../../validation/rounding/cauchy.py). Two examples at
+the exponent limits use $[0,d,2d]$ with $d=2^{-1074}$, giving both
+words equal to 1, and $[-b,0,b]$ with $b$ the largest finite binary64
+value, giving positive zero and `7fe279a74590331c`. Their exact scales
+are $d/\sqrt 3$ and $b/\sqrt 3$, respectively.
 
 Grid limits, an unresolved cell, a failed refinement or a failed disk
 test give `defer`. Only accept the result after independent
