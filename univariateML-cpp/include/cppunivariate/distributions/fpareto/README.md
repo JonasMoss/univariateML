@@ -440,7 +440,10 @@ the profile checker brackets log scale separately at each endpoint of
 the proposed power interval. Opposite spread signs at the two location
 roots bracket the fitted power. The
 [extreme shape sweep](../../../../../dev/validation/rounding/certificates/stress_extreme.md)
-tests the initial intercept and residual limits separately.
+covers all 252 requests across five families. Subtracting an observed
+log excess preserves exact zeros at repeated pivots. The checker
+bounds saturated responses by monotonicity. For very large equal
+shapes it computes rational exponential bounds on the rectangle faces.
 Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently

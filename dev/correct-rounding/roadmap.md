@@ -39,9 +39,10 @@ includes counts as unequal as 63 and 1. For three or more levels the
 uses separate location intervals at two candidate powers. The original
 rectangle checker remains available as a fallback.
 The [extreme shape sweep](../validation/rounding/certificates/stress_extreme.md)
-identifies two remaining numerical problems. Bound saturated responses
-for arguments outside [−64,64] and rescale the balanced large-shape
-scores and power intervals near the quadratic limit.
+now covers all 252 requests. Pivoted profiles bound saturated responses
+and equal-shape rectangles use rational exponential bounds near the
+quadratic limit. A broader test would vary both unequal shapes together
+and include even samples with two distinct middle log excesses.
 
 ## Joint normal milestone
 

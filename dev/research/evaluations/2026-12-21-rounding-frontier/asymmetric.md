@@ -387,8 +387,44 @@ Newton to refine the two locations. Neither iteration is trusted.
 See the [replay sweep](../../../validation/rounding/certificates/stress_profile.md).
 The [extreme shape study](../../../validation/rounding/certificates/stress_extreme.md)
 uses a separate numerical control centered at the response zero.
-It shows that for 98 deferrals the fitted argument itself exceeds
-the profile checker's exponential range.
+In 98 cases a fitted argument exceeds the original profile range.
+
+### Extreme held shapes
+
+The [pivoted proof](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
+subtracts one observed log excess $z_j$ from every $z_i$ and from
+$c$. Both scores are invariant. When observations coincide the
+difference is exactly zero. This matters because the power can be
+of order $10^{300}$, making even a tiny independent log enclosure
+useless. Add $z_j$ back only after bracketing the fitted offset.
+
+The [response bound](../../../lean/UnivariateML/Family/AsymmetricTail.lean)
+uses monotonicity of $\psi(t)=A-(A+B)/(1+e^t)$. At $t\ge 2048\log 2$
+the response lies in $[A-(A+B)/(1+2^{2048}),A]$. The corresponding
+negative interval is $[-B,A-(A+B)/(1+2^{-2048})]$. This bounds the
+error even for the largest held shape. For other arguments, verify a
+reduced exponential and restore an integer power of two. Taking the
+lower response at the right location endpoint and the upper response
+at the left encloses each response at the location root. The previous
+spread comparison and transport proof then apply unchanged.
+
+For equal shapes, $\psi(t)=A\tanh(t/2)$. Let $m_j$ denote empirical
+central moments of the logs and $u=2/(A m_2)$. The linear term gives
+$c=\bar z$ and $k^2=u$. Inserting the cubic correction once suggests
+
+$$
+c=\bar z-u m_3/12,\qquad k=\sqrt{u}\,(1+u m_4/(24m_2)).
+$$
+
+These expressions only seed a rectangle. For relative power radius
+$\epsilon$, linearizing the interval scores suggests a location radius
+between $\epsilon D$ and $\epsilon m_2/D$, where $D$ is the mean absolute
+deviation about the mean. C++ tries their midpoint at several precisions.
+The [balanced checker](../../../lean/UnivariateML/Family/AsymmetricBalanced.lean)
+uses rational exponential enclosures for the original scores. Computing
+them directly preserves the difference from one even for tiny arguments.
+Acceptance requires bounds that check all faces and both binary64 cells.
+These are sufficient tests and can still fail on other samples.
 
 ### Constant samples
 
