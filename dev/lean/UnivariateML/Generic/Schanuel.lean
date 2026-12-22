@@ -157,7 +157,7 @@ private theorem isAlgebraic_generator (z : ι → ℝ) (i : ι) :
 
 /-- The generators of a ring of full transcendence degree are independent.
 Lift to the generated ring to apply the finite transcendence basis criterion. -/
-private theorem independent_of_le_trdeg [Finite ι] (z : ι → ℝ)
+theorem independent_of_le_trdeg [Finite ι] (z : ι → ℝ)
     (h : Cardinal.mk ι ≤ Algebra.trdeg ℚ (adjoin ℚ (Set.range z))) :
     AlgebraicIndependent ℚ z := by
   rw [trdeg_adjoin_eq] at h
