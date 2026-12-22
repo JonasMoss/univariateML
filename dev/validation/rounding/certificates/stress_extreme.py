@@ -48,8 +48,12 @@ def reference(a, b, data, mu, digits=100):
         z = sorted(mp.log(mp.mpf(x)-mu) for x in data)
         n, span = len(z), z[-1]-z[0]
         pivot = z[0] if a < b else z[-1] if a > b else z[n//2]
-        y = [(x-pivot)/span for x in z]
         m = min(a, b)
+        if m < 1:
+            # In the saturated limit the balance crosses zero at this
+            # quantile. Compare products to avoid rounding a/(a+b) to one.
+            pivot = z[sum(i*b <= (n-i)*a for i in range(1, n))]
+        y = [(x-pivot)/span for x in z]
         unit = min(m, mp.sqrt(m))
         center_unit = min(1, 1/unit)
         shift = mp.log(b/a)
@@ -71,10 +75,11 @@ def reference(a, b, data, mu, digits=100):
             return sum(r), h*sum(v*w for v, w in zip(y, r))-n
 
         if m < 1:
-            h0 = n/sum(map(abs, y))
+            h0 = n/sum(abs(v)*(b if v < 0 else a)/m for v in y)
             # In the saturated limit only observations at the pivot
             # contribute an interior response.
-            d0 = mp.log(mp.mpf(y.count(0))/n) * mp.sign(b-a)
+            r = (b*sum(v < 0 for v in y)-a*sum(v > 0 for v in y))/y.count(0)
+            d0 = mp.log1p(r/b)-mp.log1p(-r/a) if -b < r < a else 0
         else:
             mean = sum(y)/n
             h0 = mp.sqrt(n*unit**2*(1/a+1/b)/sum((v-mean)**2 for v in y))
