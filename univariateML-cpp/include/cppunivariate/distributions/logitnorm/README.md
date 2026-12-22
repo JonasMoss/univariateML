@@ -123,7 +123,7 @@ On 2026-10-30 (TASK-125), normal log tails began using the shared normal-tail he
 
 The 2026-10-31 diagnostic audit checks that empty or invalid input has a non-success status and that delegate failures survive transformations. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the TASK-132 cases in the family C++ tests.
 
-Centered logits use the difference of two log1p terms, retaining raw proportion spacings and their complements. Two-component absolute logit sums retain a fitted mean close to zero. The reported likelihood uses the returned mean and scale with the logit Jacobian; a finite fit whose rounded logit mean loses the likelihood certificate carries an explicit uncertified flag.
+Centered logits add a log ratio of proportions and a log ratio of their complements. The two terms have the same sign, and each uses log1p only for a small relative change, so neither end of the unit interval nor the order of the data costs digits. Two-component absolute logit sums retain a fitted mean close to zero. The reported likelihood uses the returned mean and scale with the logit Jacobian; a finite fit whose rounded logit mean loses the likelihood certificate carries an explicit uncertified flag.
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
 checks both free coefficients and each one-held fit.

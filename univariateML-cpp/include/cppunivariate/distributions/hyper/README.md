@@ -242,6 +242,22 @@ the exploratory choice. The large-count search can instead seed an
 unvisited design when the certificate has excluded its first choice.
 [Proofs and replay](../../../../../dev/research/evaluations/2026-11-30-hyper-cert-report.md)
 
+## Exploring past the exact grids
+
+When the exact grid or the certificate cannot finish, `explore.hpp` proposes
+an urn. A good urn has fitted mean $mk/N$ near the sample mean, so the
+search follows that ridge. It takes geometrically spaced populations up to
+$10^{12}$, places the smaller design on the ridge, profiles the larger one by
+its unimodal likelihood ratio and climbs from the separate local peaks. The
+number of cell evaluations is bounded by a fixed limit. The same pass
+evaluates the Poisson limit and the binomial limits along the ridge.
+
+An urn from this pass is never certified. It is returned as an uncertified
+estimate only when it beats the best limit visited or equals it to a relative
+$10^{-9}$ in likelihood, with the limit listed beside it. If a limit is higher,
+the fit stops with that limit and the urn as evidence, and an exhausted
+certificate is reported as a budget stop.
+
 ## Stop details
 
 Certified escapes carry the named face and its fitted coefficients. If the

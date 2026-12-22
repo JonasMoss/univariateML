@@ -119,6 +119,29 @@ counts all global fits, including finite winners tied with collapse.
 With both parameters free a balanced pair wins uniquely at its midpoint.
 At fixed scale any positive number of global maxima can occur.
 
+## Uniqueness of a returned fit
+
+With location held the scale score is strictly monotone and the fit is
+unique. With location free the fitter settles the count for each sample.
+It looks for a location interval around the fit on which the likelihood
+(or its profile over scale) is strictly concave, then repeats the cover on
+the rest of the sample range with the fitted height, less an allowance for
+evaluation error, as a strict bound. If both succeed the fit is the only
+maximizer.
+
+Concavity uses the Hessian in location and log scale. Each observation's
+second derivatives are evaluated at the middle of its standardized range
+and widened by a slope bound. With $h$ the standardized log density, the
+derivatives in $z$ of $h''$, $h'+zh''$ and $zh'+z^2h''$ stay below 0.334,
+1.001 and 1.346 on a fine grid of $|z|\le15$. The code uses 0.75, 2.9 and 9.2,
+and closed-form tail bounds from $|z|=6$.
+
+An exactly symmetric sample repeats an off-center maximum at its mirror
+image. When the cover excludes everything outside the two mirrored
+intervals, both maximizers are returned and `unique` is false. Other cases,
+including peaks closer in height than the allowance, leave the count
+undetermined.
+
 The all-free location uses the fitted scale as its accuracy floor. Final joint
 location/log-scale refinement differentiates the slash log density analytically, with
 a power series at zero; this avoids resolving a shallow location maximum by

@@ -178,7 +178,7 @@ bound exceeds the padded tangent upper bound over the old root's signed
 bracket. The old point value alone cannot exclude the old bracket.
 A narrow signed bracket of width below $7\times10^{-7}$
 in $z$ encloses both coefficients to that relative accuracy, since
-$d\log A/dz=B/A\le1$. Newton refines the returned center using the analytic profile score and curvature. The relative rate correction and the induced log-kappa correction must both be below one quarter of the requested tolerance, with contraction across the last corrections or corrections at rounding level. A signed local bracket can instead establish both coefficient bounds when arithmetic noise prevents observable contraction. The local refinement runs after selection of the globally certified basin.
+$d\log A/dz=B/A\le1$. Newton refines the returned center using the analytic profile score and curvature. The relative rate correction and the induced log-kappa correction must both be below one quarter of the requested tolerance, with contraction across the last corrections or corrections at rounding level. A signed local bracket can instead establish both coefficient bounds when arithmetic noise prevents observable contraction. The local refinement runs after selection of the globally certified basin and starts from the certified point, at any rate. The refined point is accepted only if it still agrees with that point. Otherwise the certified point is returned when a signed local bracket encloses it to the requested tolerance, and the fit fails when it does not.
 Thus positive subnormal rates are accepted only when their relative
 precision is adequate. A new winner must strictly
 dominate any previously isolated winner; otherwise subdivision stops with

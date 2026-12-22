@@ -92,7 +92,8 @@ inline bool local_enclosure(span x,double rate,double tol,const Profile& center)
 }  // namespace lomax_detail
 
 // lambda0: optional start for lambda; NaN (the default) or a non-positive
-// value means the method-of-moments start.
+// value means the method-of-moments start. A given start is always used:
+// the profile can have several peaks, so replacing it could change the peak.
 inline LomaxResult lomax_newton_candidate(
     span x, double tol, int maxit,
     double lambda0 = std::numeric_limits<double>::quiet_NaN()) {
@@ -142,9 +143,6 @@ inline LomaxResult lomax_newton_candidate(
   double lambda = (std::isfinite(lambda0) && lambda0 > 0.0)
                       ? lambda0
                       : 1.0 / (m * (alpha0 - 1.0));
-  if (std::isfinite(lambda0) && lambda0>0.0 &&
-      (lambda0*m < 1e-8 || lambda0*m > 1e8))
-    return lomax_newton_candidate(x,tol,maxit); // A starting hint outside resolvable score arithmetic.
   if (lambda <= 0.0 || !std::isfinite(lambda)) {
     return {kNaN, kNaN, kNaN, 0, LomaxStatus::InvalidStart};
   }
@@ -217,9 +215,20 @@ inline LomaxResult lomax_mle(span x, double tol, int maxit) {
   maxit = static_cast<int>(solver_budget(maxit));
   auto r=lomax_cert_detail::fit(x,tol,maxit);
   if(r.status!=LomaxStatus::Ok)return r;
-  const auto polished=lomax_newton_candidate(x,tol,maxit,r.lambda);
-  if(polished.status!=LomaxStatus::Ok)return polished;
-  auto out=polished;out.iterations+=r.iterations;return out;
+  auto out=lomax_newton_candidate(x,tol,maxit,r.lambda);
+  // The certified root enclosure is under 1e-6 wide in log(lambda), and
+  // log(kappa) moves less. A polish that ends elsewhere climbed another peak.
+  const auto at_peak=[&](const LomaxResult& p) {
+    return p.lambda>0 && p.kappa>0 && std::isfinite(p.logLik) &&
+      std::abs(std::log(p.lambda/r.lambda))<2e-6 && std::abs(std::log(p.kappa/r.kappa))<2e-6;
+  };
+  if(!at_peak(out)) {
+    const double accuracy=std::min(tol,1e-10);
+    if(lomax_detail::local_enclosure(x,r.lambda,accuracy,lomax_detail::profile(x,r.lambda)))return r;
+    r.status=out.status==LomaxStatus::Ok?LomaxStatus::IterationFailure:out.status;
+    return r;
+  }
+  out.iterations+=r.iterations;return out;
 }
 
 inline LomaxResult lomax_mle(span x,double tol,int maxit,double lambda,double kappa) {

@@ -297,7 +297,7 @@ TEST_CASE("dgamma: smooth narrow cells retain their likelihood derivatives") {
   CHECK(free.rate==approx(3.25051624549745014e-7));
 }
 
-TEST_CASE("dgamma: sample trace, interval cover and uncertified fallback") {
+TEST_CASE("dgamma: sample trace and score-sign certificates") {
   // Cell-integral reference at 70 and 100 decimal digits, agreeing to
   // 55 digits in 2026-11-26-dgamma-curv-data/references.json.
   struct Fixture {
@@ -308,7 +308,7 @@ TEST_CASE("dgamma: sample trace, interval cover and uncertified fallback") {
   const Fixture fixtures[]{
     {{0, 1000}, true, true, 0.10960112723365823, 0.00021907110238480158, -10.320485285814486},
     {{0, 2}, false, true, 1.4602615018243366, 0.98777443934235178, -2.7473039618812719},
-    {{6, 7, 8}, false, false, 97.099210667563159, 12.945326740553260, -3.6448028515761808}
+    {{6, 7, 8}, false, true, 97.099210667563159, 12.945326740553260, -3.6448028515761808}
   };
   for (const auto& fixture : fixtures) {
     CAPTURE(fixture.data.back());
