@@ -25,9 +25,10 @@ combine adjacent observations with extreme exponents. All passed.
 
 The [extreme held-shape sweep](../validation/rounding/certificates/stress_shapes.md)
 certified all 168 finite pairs using 99 rectangles and 69 scalar
-brackets. The scalar fallback assumes exact excesses 1/2 then 2.
-Seven powers exceed finite binary64. Next, generalize the bracket to
-arbitrary distinct positive excesses and certify overflow explicitly.
+brackets. Lean also certified the seven power overflows. The scalar
+proof now handles any two distinct positive excesses in either order.
+The overflow proof works beyond pairs when the smaller shape is the
+minimum subnormal and the exact excesses meet the verified bounds.
 
 ## Joint normal milestone
 

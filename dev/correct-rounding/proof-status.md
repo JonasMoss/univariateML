@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 254 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 258 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 65
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -44,6 +44,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [CauchyDisk](../lean/UnivariateML/Family/CauchyDisk.lean) and [CauchyDiskCheck](../lean/UnivariateML/Family/CauchyDiskCheck.lean) | `scores`, `localized`, `box`, `Check.mass`, `Check.reflection`, `Check.certified`, `Check.unbounded`, `Check.multiple`, `Check.unattained` | Positive-radius rational center, rational bounds on both moment lengths and strict half-mass imply localization and nearest-even rounding on acceptance. Reflection certifies the exact rational mean as location, including midpoint ties. Atom counts classify all cases at or above half mass. |
 | [AsymmetricLogisticPublic](../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean) | `density_eq`, `likelihood_eq`, `logs_vary`, `maximum`, `certified`, `wide_certified`, `invalid_excess`, `unbounded` | Unique public maximum and both words for five models with rational holds and positive nonconstant excesses. The wide check restores the public scale by an exact power of two. A nonpositive excess violates the fitting contract. Constant positive excesses give an unbounded likelihood. |
 | [AsymmetricPairScore](../lean/UnivariateML/Family/AsymmetricPairScore.lean), [AsymmetricPairBracket](../lean/UnivariateML/Family/AsymmetricPairBracket.lean) and [AsymmetricPair](../lean/UnivariateML/Family/AsymmetricPair.lean) | `pair_scores`, `pair_location`, `Pair.checked`, `Pair.certified` | For exact ordered excesses 1/2 and 2, a scalar bracket and inverse response give both rounded public coefficients at the unique maximum. |
+| [AsymmetricGeneralPair](../lean/UnivariateML/Family/AsymmetricGeneralPair.lean) | `general_pair_scores`, `general_pair_location`, `Pair.general_certified` | Two distinct positive excesses in either order. Sorted log enclosures and a scalar bracket certify both coordinates. |
+| [AsymmetricPairOverflow](../lean/UnivariateML/Family/AsymmetricPairOverflow.lean) | `Pair.overflow` | Any nonconstant sample satisfying the excess bounds with minimum held shape 2⁻¹⁰⁷⁴ has a unique maximum whose power exceeds the final finite rounding cut. |
 | [NativeWord](../lean/UnivariateML/Generic/NativeWord.lean) | `exponentBits_eq`, `fraction_eq`, `unpack_eq`, `cut_eq`, `midpoint`, `tie_bit`, `addStep_eq`, `subStep_eq`, `addStep_exact`, `subStep_exact` | Unsigned field extraction, midpoint, parity and one limb of carry or borrow. |
 | [ExactCapacity](../lean/UnivariateML/Family/ExactCapacity.lean) | `bucket_exact`, `ratio_bounds`, `count_bounds`, `negative_binomial_bounds`, `int64_distance`, `discrete_laplace_bounds`, `spread_bounds`, `uncentered_bounds`, `expansion_eq`, `centered_bucket_bounds`, `centered_bounds` | Bounds for the scalar comparisons and sign buckets under the native input limits. |
 | [PortableExact](../lean/UnivariateML/Family/PortableExact.lean) | `signedWord_correct` | Unique signed int64 representative of each input word. The dispatcher uses the typed exact fits below. Parsing and rendering are outside this theorem. |

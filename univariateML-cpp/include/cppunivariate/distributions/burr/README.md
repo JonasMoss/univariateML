@@ -449,8 +449,10 @@ proposes both shape2 and scale in C++ for nonconstant data strictly above
 the threshold. For equal transformed shapes, the checker can pair log
 excesses to certify symmetric two-level samples. The [held-shape stress test](../../../../../dev/validation/rounding/certificates/stress_shapes.md)
 also exercises subdivision of the location interval at fixed precision.
-If the solver fails for two exact excesses 1/2 then 2, a scalar score
-bracket can certify the same two coefficients.
+For two distinct positive excesses in either order, a scalar score
+bracket can certify the same two coefficients. For nonconstant samples
+in the verified domain with minimum transformed shape 2⁻¹⁰⁷⁴, Lean
+certifies power overflow at the unique maximum.
 A finer grid covers
 adjacent observations even at extreme exponents. The checker can reduce
 the input logs and restore the scale enclosure by an exact power of two

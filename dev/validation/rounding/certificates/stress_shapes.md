@@ -29,12 +29,12 @@ For a baseline comparison, run the same script with the producer from
 for regressions at every previously recovered shape. It also changes
 one word at a time and corrupts the horizontal face bounds on three
 GB2 certificates. For three scalar certificates it changes both words individually, each
-of the three boxes, the scale exponent and the observation order. All 30
+of the three boxes, the scale exponent and the observation order. For the seven power overflows it changes the held shapes. All 37
 alterations must fail replay.
 
 ## Results
 
-| Family | Requests | Baseline proposals | Rectangles | Scalar pairs | Deferred |
+| Family | Requests | Baseline proposals | Rectangles | Scalar pairs | Power overflow |
 |---|---:|---:|---:|---:|---:|
 | GB2 | 50 | 14 | 30 | 18 | 2 |
 | F-Pareto | 50 | 14 | 30 | 18 | 2 |
@@ -43,8 +43,9 @@ alterations must fail replay.
 | Inverse Burr | 25 | 2 | 13 | 11 | 1 |
 | **Total** | **175** | **34** | **99** | **69** | **7** |
 
-At `a8fae8dd9` all 168 finite proposals agreed with the numerical controls and passed
-Lean replay. Each certifies the global maximum and nearest-even rounding
+At `f60a79e98` Lean accepted all 175 outcomes and rejected all 37
+alterations. The 168 finite proposals were byte-identical to those
+at `b93442683` and agreed with the numerical controls. Each certifies the global maximum and nearest-even rounding
 of both public coefficients. The rectangle producer at `ee29312c5`
 covered all sampled unequal shapes from 2⁻⁴ through 2⁶⁴ and all sampled
 equal shapes from 2⁻⁵ through 2¹²⁸.
@@ -74,8 +75,9 @@ Only accepted Lean witnesses establish the two rounded words.
 
 ## Scalar fallback for the other 69 finite pairs
 
-The [C++ fallback](asymmetric_pair.hpp) runs only when the rectangle
-solver fails and the excesses are exactly 1/2 then 2. Setting $x=1/A$
+The [C++ fallback](asymmetric_pair.hpp) retains its compact certificate
+for the exact excesses 1/2 then 2. The general form accepts distinct
+positive excesses in either order. Setting $x=1/A$
 and $y=1/B$ and taking hyperbolic tangents gives a bounded-function
 equation
 
@@ -110,5 +112,46 @@ proposed fit.
 For all seven requests at the minimum subnormal held shape,
 $k>L/\log 2=2^{1074}/\log 2$. The rounded power overflows, outside
 the finite-word contract. These seven are included in the counts above.
-The seven overflow cases still defer. The inequality above is a
-mathematical explanation. The verifier issues no overflow certificate.
+The [overflow theorem](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean)
+now verifies all seven. It also applies beyond two observations. A
+`poweroverflow` result certifies existence and uniqueness and gives no
+scale word. See the [proof outline](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#arbitrary-pairs-and-the-overflow-cut).
+
+## General pair sweep
+
+The [second generator](stress_pairs.py) selects six settings from each
+of the seven sweeps. It uses held exponents −1074, −1000, −32, −5, 80
+and the maximum finite shape. For each setting it varies the sample
+across seven pairs, including both orders of (0.75, 5.25), adjacent
+values at one, and the two extremes of positive binary64. It subtracts
+the minimum from the actual binary64 observations in the reference
+calculation. The 294 requests have SHA-256
+`0dc4cbc05cc3078d6db9a0777de0f001a8e7c8ca87370bceafea0ea39ceb3041`.
+
+```sh
+nice -n 10 python3 stress_pairs.py --jobs 2 /tmp/u-produce
+```
+
+| Result | Count |
+|---|---:|
+| General scalar certificate | 192 |
+| Rectangle certificate | 20 |
+| Certified power overflow | 49 |
+| Deferred with numerical power overflow | 7 |
+| Deferred with numerical scale overflow | 18 |
+| Deferred with numerical scale rounding to zero | 8 |
+
+Lean accepted all 261 proposals on the general sweep. All 212 pairs
+matched the independent scalar calculation. The 33 deferrals are classified here by the high-precision numerical
+control only. They supply no Lean certificate. In the seven additional
+power cases the held shape exceeds the minimum subnormal and the
+observations are adjacent. The current overflow theorem uses a bound
+on the log range across all samples. A tighter bound using the observed
+log range could handle such cases.
+
+The script also exercises five separate controls for a three-level
+overflow, a constant sample, an invalid excess, a nonfinite input and
+an ordinary pair. It corrupts the sorted logs, the output words and
+the data in one general certificate per family, and tests four false
+overflow claims. Lean accepted the four valid controls, rejected the nonfinite
+deferral and rejected all 34 alterations. These are outside the table.

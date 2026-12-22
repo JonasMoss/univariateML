@@ -78,7 +78,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricPair \
+  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricGeneralPair UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
@@ -139,8 +139,9 @@ pairs, including incorrect classifications and corrupted exponents.
 
 The [held-shape campaign](stress_shapes.md) covers 175 two-level fits
 from the smallest subnormal held shape to the largest finite value.
-Lean accepted 99 rectangles and 69 scalar pairs. Seven powers overflow
-and remain deferred.
+Lean accepted 99 rectangles, 69 scalar pairs and seven verified power
+overflows. The [general pair sweep](stress_pairs.py) changes both the
+excesses and their order. Run it using the same mpmath environment.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

@@ -237,8 +237,8 @@ domain. The [bracket checker](../../../lean/UnivariateML/Family/AsymmetricPairBr
 bounds the root by clearing the denominators and comparing at two
 rational endpoints. A lower endpoint at or below either singularity
 needs no exponential. At the upper endpoint $u$, the checker can use
-$e^{64}$ for $32\le u<64$ and $e^{128}$ for $u\ge64$ as lower bounds
-on $e^{2u}$. This avoids evaluating exponentials with enormous results.
+$e^{64}$ when the interval straddles 32, $e^{128}$ for $u\ge64$ and
+$e^{256}$ for $u\ge128$ as lower bounds on $e^{2u}$. This avoids evaluating exponentials with enormous results.
 For endpoints near zero the exact rational Taylor bounds retain small
 differences from one. The separate 200-place grid for $h$ resolves
 powers far below the previous absolute grid.
@@ -252,6 +252,47 @@ Equal shapes force $c=0$. The scale check then uses the same exact
 binary restoration as the wide rectangles. The
 [held-shape campaign](../../../validation/rounding/certificates/stress_shapes.md)
 reports replay and numerical comparisons for this particular pair.
+
+### Arbitrary pairs and the overflow cut
+
+For two distinct positive excesses, let $u<v$ be their ordered logs.
+Set $d=(v-u)/2$ and $h=kd$. The two scores again imply opposite
+responses of magnitude $1/h$. The scalar equation and its monotonicity
+are independent of $u,v$. Only the map back to public parameters changes.
+Lean checks $k=h/d$ and recovers the log scale as
+
+$$
+c=\begin{cases}
+(u+v)/2 & A=B,\\
+u-\log((B-1/h)/(A+1/h))/k & A<B,\\
+v-\log((B+1/h)/(A-1/h))/k & A>B.
+\end{cases}
+$$
+
+The [general checker](../../../lean/UnivariateML/Family/AsymmetricGeneralPair.lean)
+tests both possible input orders. It checks the sorted log boxes against
+the exact rational differences between observations and the threshold.
+For adjacent levels the log gap can be small enough that a tiny change
+in its enclosure moves the power across a rounding cut. The producer
+therefore uses 60 decimal places for log endpoints. When the smaller
+shape is at most $1/128$, the general proposal can use a relative upper
+margin of $10^{-38}$ above the singular endpoint. The capped comparison
+still has to prove the upper inequality.
+
+For any nonconstant sample, the location score vanishes at the maximum.
+Writing $p_i=\psi(k(z_i-c))$ gives, for every real $w$,
+
+$$
+1/k=\frac{1}{n}\sum_i (z_i-w)p_i.
+$$
+
+The [overflow proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean)
+checks exact excesses in $[2^{-1074},2^{1025}]$, hence $|z_i|\le2048$.
+Use $w=-2048$ if $A\le B$ and $w=2048$ otherwise. Since $-B<p_i<A$,
+each summand is at most $4096\min(A,B)$. At $\min(A,B)=2^{-1074}$
+the reciprocal bound puts $k$ strictly above the final finite
+rounding cut. This certifies overflow at a unique maximum without a
+scale estimate. See the [campaign](../../../validation/rounding/certificates/stress_shapes.md).
 
 ### Constant samples
 

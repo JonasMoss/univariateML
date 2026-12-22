@@ -35,9 +35,8 @@ def cases():
 
 
 @lru_cache(None)
-def reference(a, b):
-    # h = k log 2. The scalar score decreases strictly from +inf to -inf.
-    # Use the nonsaturated endpoint for c when h is close to its lower bound.
+def root(a, b):
+    # h = k times half the log range. The scalar score is strictly decreasing.
     with mp.workdps(100):
         a, b = mp.mpf(a), mp.mpf(b)
         lo = max(1/a, 1/b)
@@ -48,13 +47,21 @@ def reference(a, b):
                 lo = h
             else:
                 hi = h
-        k = h / mp.log(2)
+        return h
+
+
+def reference(a, b, x=.5, y=2., minimum=0.):
+    with mp.workdps(100):
+        h = root(a, b)
+        a, b = mp.mpf(a), mp.mpf(b)
+        u, v = sorted(mp.log(mp.mpf(z) - minimum) for z in (x, y))
+        k = 2*h/(v-u)
         if a == b:
-            c = 0
+            c = (u+v)/2
         elif a < b:
-            c = -mp.log(2) - mp.log((b-1/h)/(a+1/h))/k
+            c = u - mp.log((b-1/h)/(a+1/h))/k
         else:
-            c = mp.log(2) - mp.log((b+1/h)/(a-1/h))/k
+            c = v - mp.log((b+1/h)/(a-1/h))/k
         return word(float(k)), word(float(mp.exp(c)))
 
 
@@ -69,7 +76,7 @@ def main(exe, jobs, producer_only, baseline):
     counts = Counter()
     for (label, a, b, q), line, raw in zip(samples, lines, out.splitlines(keepends=True), strict=True):
         cert = decode_certificate(raw, q)
-        if encode_certificate(cert) != raw or cert.status not in {"ok", "defer"}:
+        if encode_certificate(cert) != raw or cert.status not in {"ok", "poweroverflow", "defer"}:
             raise AssertionError((label, q, raw))
         expected = reference(a, b)
         if cert.status == "ok" and (cert.first, cert.second) != expected:
@@ -77,6 +84,14 @@ def main(exe, jobs, producer_only, baseline):
         if cert.status == "defer":
             print("defer", q.family, label, "reference words", *expected)
         e, _ = label
+        if cert.status == "poweroverflow" and e != -1074:
+            raise AssertionError((q, "unexpected overflow"))
+        if not baseline and e == -1074:
+            if cert.status != "poweroverflow":
+                missing.append((label, q.family))
+            changed = replace(q, fixed=word(1.), threshold=word(1.) if q.family in
+                              {"gb2", "fpareto"} else q.threshold)
+            altered.append(pair(replace(cert, request=changed)))
         if not baseline and e != -1074:
             if cert.status != "ok":
                 missing.append((label, q.family))
@@ -96,9 +111,10 @@ def main(exe, jobs, producer_only, baseline):
                                 pair(replace(cert, request=replace(q, words=q.words[::-1])))])
         counts[q.family, cert.status] += 1
         pairs.append(line + raw)
-        proposed.append(cert.status == "ok")
+        proposed.append(cert.status != "defer")
     print(counts)
-    print(sum(proposed), "proposals matching numerical controls", flush=True)
+    print(sum(v for (_, status), v in counts.items() if status == "ok"),
+          "pairs matching numerical controls", flush=True)
     if missing:
         raise AssertionError(("lost coverage", missing))
     if producer_only:
