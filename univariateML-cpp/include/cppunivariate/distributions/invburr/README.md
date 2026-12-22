@@ -331,6 +331,8 @@ covers all 252 requests across five families. Subtracting an observed
 log excess preserves exact zeros at repeated pivots. The checker
 bounds saturated responses by monotonicity. For very large equal
 shapes it computes rational exponential bounds on the rectangle faces.
+The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
+separates numerical disagreements, deferrals and Lean rejections.
 The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
 tests three distinct levels with one observation repeated 62 times.
 Comparing log scale with

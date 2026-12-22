@@ -40,7 +40,7 @@ def samples():
 
 
 @lru_cache(None)
-def reference(a, b, data, mu, digits=100):
+def reference(a, b, data, mu, digits=100, *, quadratic_start=False):
     # Work relative to the zero of the response. This keeps both score
     # equations scaled even for equal shapes near the largest finite word.
     with mp.workdps(digits):
@@ -74,7 +74,7 @@ def reference(a, b, data, mu, digits=100):
             r = [response(d*center_unit+h*v/unit) for v in y]
             return sum(r), h*sum(v*w for v, w in zip(y, r))-n
 
-        if m < 1:
+        if m < 1 and not quadratic_start:
             h0 = n/sum(abs(v)*(b if v < 0 else a)/m for v in y)
             # In the saturated limit only observations at the pivot
             # contribute an interior response.

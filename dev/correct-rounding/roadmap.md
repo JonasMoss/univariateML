@@ -48,6 +48,10 @@ This includes exact unequal quantile splits, repeated middle values
 and simultaneous enormous holds. Unequal counts at opposite edges of
 a gap now use a log count correction. Shifted rectangles cover
 intermediate unequal holds and can verify finite scales too.
+The [randomized sweep](../validation/rounding/certificates/stress_random.md)
+records 184 Lean acceptances in 192 requests, seven rejected proposals
+and one deferral. An exact F-Pareto split exposed an incorrect scale
+proposal that Lean rejected.
 
 ## Joint normal milestone
 

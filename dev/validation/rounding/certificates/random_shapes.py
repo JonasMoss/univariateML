@@ -3,7 +3,7 @@ from math import ldexp
 from random import Random
 
 from check_six import request
-from stress_extreme import reference
+from random_gaps import reference
 
 __all__ = ["samples", "reference"]
 

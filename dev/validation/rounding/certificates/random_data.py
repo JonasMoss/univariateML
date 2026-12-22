@@ -53,4 +53,8 @@ def reference(a, b, data, mu, digits=100):
     # from this pivot's log only by O(m log(m) * log-span). Preserve that
     # correction even when both nominal precisions would round it away.
     guard = max(0, math.ceil(-math.log10(min(a, b)))) if mu else 0
-    return _reference(a, b, data, mu, digits=digits + guard)
+    try:
+        return _reference(a, b, data, mu, digits=digits + guard)
+    except (ArithmeticError, ValueError):
+        # A saturated start can converge to a negative power for moderate shapes.
+        return _reference(a, b, data, mu, digits=digits + guard, quadratic_start=True)

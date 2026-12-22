@@ -12,15 +12,25 @@ from check_six import request, word
 BANDS = ((-1074, -1023), (-1022, -12), (-11, 5), (6, 1020))
 
 
-def samples(seed=5902, count=48):
+def samples(seed=5902, count=48, *, edges=False):
     rng = Random(seed)
     for i in range((count+2)//3):
         # j*b = (n-j)*a. Integer products stay exact even at subnormal
         # exponents. Keep headroom to step a up or down by one word.
         j, r = rng.sample(range(2, 6), 2)
-        exponent = rng.randint(*BANDS[i % len(BANDS)])
-        bits = min(48, exponent+1074)
-        unit = math.ldexp(rng.randrange(2**bits, 2**(bits+1)), exponent-bits)
+        band = BANDS[i % len(BANDS)]
+        if edges:
+            # Reproduce the exploratory run, including its extra draw
+            # when the significand must be redrawn for a subnormal.
+            exponent = rng.choice(band)
+            unit = math.ldexp(rng.randrange(2**48, 2**49), exponent-48)
+            if exponent < -1022:
+                bits = exponent+1074
+                unit = math.ldexp(rng.randrange(2**bits, 2**(bits+1)), -1074)
+        else:
+            exponent = rng.randint(*band)
+            bits = min(48, exponent+1074)
+            unit = math.ldexp(rng.randrange(2**bits, 2**(bits+1)), exponent-bits)
         a, b = j*unit, r*unit
         family = rng.choice(("gb2", "fpareto"))
         mu = -0.5 if family == "fpareto" else 0.

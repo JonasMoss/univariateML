@@ -150,6 +150,10 @@ covers 252 general samples, including 98 pivoted profiles and 16
 equal-shape rectangles. It also checks rejection of five altered records.
 The [126-case extension](stress_frontier.md) tests simultaneous extreme
 holds, even samples and three-level multiplicities of 62, 1 and 1.
+The [randomized sweep](stress_random.md)
+records 184 Lean acceptances in 192 requests, seven rejected proposals
+and one deferral. An exact F-Pareto split exposed an incorrect scale
+proposal that Lean rejected.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The
