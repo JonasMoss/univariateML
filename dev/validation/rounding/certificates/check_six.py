@@ -1,10 +1,11 @@
 """Replay the joint Cauchy disk and five held-shape rectangle producers.
 
 Use the same Lean environment and producer executable as check_bridge.py.
-The expected words come from CauchyDiskChecks.lean and
-AsymmetricPublicChecks.lean, independently of the C++ proposal.
+Expected words use CauchyDiskChecks.lean, AsymmetricPublicChecks.lean
+and independent high-precision calculations described below.
 """
 import argparse
+from collections import Counter
 from dataclasses import replace
 import math
 from pathlib import Path
@@ -43,14 +44,43 @@ def fixtures():
     yield request("invburr", y, 1.), sym
     yield request("gb2", [4., 1., 4., 1.], 2., 2.), (0x3ff8171516e3e39f, word(2.))
 
+    # Independent 90-digit scores, see the asymmetric research note.
+    near = [1., math.nextafter(1., 2.), 1.]
+    wide = [2.**-80, 1., 2.**80]
+    for family in ("gb2", "fpareto", "burr", "pareto4", "invburr"):
+        inv = family == "invburr"
+        holds = (2., 1.) if family in ("gb2", "fpareto") else (2.,)
+        has_shift = family in ("fpareto", "pareto4")
+        near_words = ((0x434a99f47b6be54e, word(1.)) if inv else
+                      (0x43454aad0d4b9b34, word(math.nextafter(1., 2.))))
+        wide_words = (0x3f9eda6575e7b34e, 0x3cf7f1b3d239453b if inv else 0x42e562126a1679bf)
+        if has_shift:
+            yield request(family, [y - .25 for y in near], *holds, -.25), near_words
+            # Preserve a representable gap, then check the original trial
+            # where the first observation rounds to the minimum.
+            mu = -2.**-81
+            yield request(family, [y + mu for y in wide], *holds, mu), wide_words
+            yield request(family, [y - .25 for y in wide], *holds, -.25), "invalid"
+        else:
+            yield request(family, near, *holds), near_words
+            yield request(family, wide, *holds), wide_words
+
+    yield request("cauchy", [0., -0., 1., 2.]), "unattained"
+    yield request("cauchy", [2., 1., 3., 2.]), "unattained"
+    yield request("cauchy", [2., 1., 2., 1.]), "multiple"
+    yield request("cauchy", [0., 1.]), "multiple"
+    yield request("cauchy", [0., -0., 1.]), "unbounded"
+    yield request("cauchy", [3.]), "unbounded"
+    yield request("burr", [-1., 2.], 2.), "invalid"
+    yield request("pareto4", shifted, 2., 1.5), "invalid"
+
     # A deferral carries no likelihood classification.
-    yield request("cauchy", [0., -0., 1., 2.]), None
-    yield request("cauchy", [1., 2., math.inf]), None
-    yield request("gb2", y, -1., 1.), None
-    yield request("fpareto", shifted, 2., 1., math.nan), None
-    yield request("burr", [1., 1.], 2.), None
-    yield request("pareto4", shifted, 2., 1.5), None
-    yield request("invburr", y, 0.), None
+    yield request("cauchy", [1., 2., math.inf]), "defer"
+    yield request("gb2", y, -1., 1.), "defer"
+    yield request("fpareto", shifted, 2., 1., math.nan), "defer"
+    yield request("burr", [1., 1.], 2.), "defer"
+    yield request("pareto4", [0., math.inf], 2., 1.5), "defer"
+    yield request("invburr", y, 0.), "defer"
 
 
 BAD = [b"U1 gb2 1 0 1", b"U1 fpareto 1 0 1 2", b"U1 fpareto 1 0 1 2 3 4",
@@ -65,14 +95,13 @@ def produce(exe):
     if lines[:len(BAD)] != [b"error\n"] * len(BAD):
         raise AssertionError("producer accepted malformed request")
     records = []
-    for (req, words), line in zip(cases, lines[len(BAD):], strict=True):
+    for (req, expected), line in zip(cases, lines[len(BAD):], strict=True):
         c = decode_certificate(line, req)
-        found = (c.first, c.second) if c.status == "ok" else None
-        if words != found or encode_certificate(c) != line:
-            raise AssertionError((req, words, line))
+        found = (c.first, c.second) if c.status == "ok" else c.status
+        if expected != found or encode_certificate(c) != line:
+            raise AssertionError((req, expected, line))
         records.append(c)
-    count = sum(c.status == "ok" for c in records)
-    print(f"producer: {count} known pairs, {len(records)-count} deferrals, {len(BAD)} malformed")
+    print("producer", Counter(c.status for c in records), "malformed", len(BAD))
     return records
 
 
@@ -80,10 +109,22 @@ def alterations(records):
     seen = set()
     for c in records:
         r = c.request
+        if r.family == "cauchy":
+            for status in ("unbounded", "multiple", "unattained"):
+                if status != c.status:
+                    raw = encode_request(r)
+                    yield "wrong mass outcome", raw + raw[:-1] + b" " + status.encode() + b"\n"
+        if c.status == "invalid":
+            good = replace(r, words=(word(2.), word(3.)))
+            yield "positive excess", pair(replace(c, request=good))
+            yield "extra token", pair(c)[:-1] + b" 0\n"
         if c.mode == "disk" and c.first == 0:
             yield "negative zero center", pair(replace(c, first=word(-0.)))
             wrong = replace(r, words=(word(3.), *r.words[1:]))
             yield "broken reflection", pair(replace(c, request=wrong))
+        if c.mode == "asymfine" and r.family == "burr":
+            yield "wrong grid", pair(c).replace(b" asymfine ", b" asym ")
+            yield "altered power", pair(replace(c, first=c.first ^ 1))
         if c.status != "ok" or r.family in seen:
             continue
         seen.add(r.family)
@@ -123,7 +164,7 @@ def main():
     args = parser.parse_args()
     records = produce(args.producer.resolve())
     if not args.producer_only:
-        rows = [(c.request.family, pair(c), b"accept\n" if c.status == "ok" else b"reject\n")
+        rows = [(c.request.family, pair(c), b"accept\n" if c.status != "defer" else b"reject\n")
                 for c in records]
         rows.extend((name, data, b"reject\n") for name, data in alterations(records))
         rows.append(("recovery", pair(records[0]), b"accept\n"))

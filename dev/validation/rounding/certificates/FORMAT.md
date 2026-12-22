@@ -125,6 +125,18 @@ request.
 
 ### Joint Cauchy
 
+For finite data, Lean counts exact numerical equalities in the original
+sample, treating both zero encodings alike. The following single-token
+outcomes have no output words.
+
+| Token | Condition | Conclusion |
+|---|---|---|
+| `unbounded` | One atom has more than half the observations | Log likelihood tends to infinity as scale collapses there |
+| `multiple` | Two distinct atoms each have half | Several joint maximizers exist |
+| `unattained` | One atom has half and at least two other distinct values occur | The supremum is finite and no maximizer exists |
+
+Otherwise a proposed fit uses the disk format.
+
 ```text
 ok location scale 1 disk m s r U V
 ```
@@ -144,14 +156,18 @@ require the entire location enclosure to lie in the rounding cell.
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use
 
 ```text
-ok shape2 scale 1 asym z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
+ok shape2 scale 1 mode z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
 ```
 
 Both returned words must be positive and finite. Each field after
-`asym` is a box or, where marked `[n]`, exactly n boxes in input order.
-Each box consists of integers `lo hi` with lo ≤ hi, both of absolute
-value below 10⁵⁰. Divide each endpoint by 10³⁰. The exponential checker
-uses reduction factor 16 and series length 32.
+the mode is a box or, where marked `[n]`, exactly n boxes in input order.
+Each box contains integers `lo hi` with lo ≤ hi. Divide both endpoints
+by the indicated divisor. The mode fixes all four settings for the record.
+
+| Mode | Absolute integer bound (exclusive) | Divisor | Reduction factor | Series length |
+|---|---:|---:|---:|---:|
+| `asym` | 10⁵⁰ | 10³⁰ | 16 | 32 |
+| `asymfine` | 10⁷⁰ | 10⁴⁸ | 64 | 48 |
 
 Each z encloses the log excess over the minimum, which defaults to zero
 for the three unshifted models. The boxes c and k enclose log scale and
@@ -164,8 +180,13 @@ For equal transformed shapes, Lean can also establish both location
 signs by pairing log boxes in opposite sorted order. The left and right
 exponential enclosures are still required and checked.
 
-These six producers can return `defer` on unsupported data, nonunique
-maxima or inconclusive bounds. This conveys no statistical outcome.
+For all five rectangles the single token `invalid` certifies a violation
+of the strict fitting domain. Holds and data must be finite, shapes
+positive and at least one observation at or below the minimum. This
+makes no claim about an alternative likelihood defined at the endpoint.
+
+All six producers can return `defer` on unsupported data or inconclusive
+bounds. This conveys no statistical outcome.
 
 ### Profile witnesses
 

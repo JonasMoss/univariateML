@@ -297,3 +297,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Cauchy.Disk.Check.mass
 #print axioms UnivariateML.Cauchy.Disk.Check.certified
 #print axioms UnivariateML.Cauchy.Disk.Check.reflection
+#print axioms UnivariateML.Cauchy.Disk.Check.unbounded
+#print axioms UnivariateML.Cauchy.Disk.Check.multiple
+#print axioms UnivariateML.Cauchy.Disk.Check.unattained
+#print axioms UnivariateML.AsymmetricLogistic.Public.invalid_excess

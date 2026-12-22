@@ -51,7 +51,10 @@ class Wire(unittest.TestCase):
             self.assertEqual(wire.encode_certificate(c), data)
             self.assertEqual(wire.decode_certificate(data, r), c)
             self.assertEqual(wire.encode_certificate(wire.Certificate(r, "defer")), prefix + b" defer\n")
-            for bad in (replace(c, first=0), replace(c, mode="wide"), replace(c, z=()),
+            fine = replace(c, mode="asymfine", k=box(10**65, 10**70 - 1))
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(fine), r), fine)
+            for bad in (replace(fine, k=box(0, 10**70)), replace(fine, mode="asym"),
+                        replace(c, first=0), replace(c, mode="wide"), replace(c, z=()),
                         replace(c, c=box(0, 10**50)), replace(c, scale_box=box(5, 2)),
                         replace(c, faces=c.faces[:-1]), replace(c, scale_box=None),
                         replace(c, request=replace(r, fixed=None))):

@@ -29,3 +29,11 @@ private def reflected (a : ℕ) : Bool :=
 
 #guard reflected 0
 #guard !(reflected 0x8000000000000000)
+
+-- Signed zeros coincide, while the smallest subnormals are distinct.
+#guard decide (Majority ![0, 2^63, 1])
+#guard decide (Balanced ![1, 0, 2^63, 1])
+#guard decide (Split ![0, 1, 2^63, 2])
+#guard !(decide (Balanced ![0, 1, 2^63, 2]))
+#guard !(decide (Split ![0, 1, 2^63, 1]))
+#guard !(decide (Majority ![0, 2^63, 0x7ff0000000000000]))

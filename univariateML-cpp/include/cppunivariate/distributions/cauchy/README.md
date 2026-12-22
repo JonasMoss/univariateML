@@ -362,5 +362,8 @@ rational disk around a proposed fit. The C++ stopping rule above is unchanged.
 The [U1 disk producer](../../../../../dev/validation/rounding/certificates/cauchy.hpp)
 proposes a rational center and verifies moment bounds in integer arithmetic.
 Strict half-mass and reflection about zero allow an exact zero location.
+For a strict majority the pilot certifies divergence. At exactly half,
+it distinguishes a balanced pair of levels with multiple maximizers
+from a finite unattained supremum with three or more levels.
 Use the proposed words only after [independent replay](../../../../../dev/validation/rounding/certificates/README.md).
 The validation pilot leaves the installed fitter unchanged.

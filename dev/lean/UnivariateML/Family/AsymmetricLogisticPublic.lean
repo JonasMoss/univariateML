@@ -15,7 +15,8 @@ two held shapes in the transformed objective.
 
 ## Deviations
 The checker uses binary64 observations and rational holds. Every observation
-must strictly exceed the fixed threshold. Endpoint observations, constant
+must strictly exceed the fixed threshold for an estimate. InvalidExcess
+checks violations of this fitting contract. Constant
 samples, decoding binary64 holds and generation of witnesses are separate.
 -/
 
@@ -141,6 +142,23 @@ theorem maximum {f : Model} {x : Fin n → ℝ} (hx : ∀ i, f.threshold < x i)
 end
 
 open Weibull.Check (rational cast_rational)
+
+/-- The fitting domain requires strictly positive excesses even for
+models with a closed distributional support. -/
+def InvalidExcess (f : Model) (xs : Fin n → ℕ) :=
+  0 < f.upper ∧ 0 < f.lower ∧ (∀ i, finite (xs i)) ∧ ∃ i, rational (xs i) ≤ f.threshold
+
+instance (f : Model) (xs : Fin n → ℕ) : Decidable (InvalidExcess f xs) := by
+  unfold InvalidExcess finite
+  infer_instance
+
+theorem invalid_excess {f : Model} {xs : Fin n → ℕ} (h : InvalidExcess f xs) :
+    ¬ ∀ i, (f.threshold : ℝ) < decode (xs i) := by
+  obtain ⟨_, _, _, i, hi⟩ := h
+  intro hx
+  have ht := hx i
+  rw [← cast_rational] at ht
+  exact (not_lt_of_ge (Rat.cast_le.mpr hi)) ht
 
 /-- Witnesses refer to the logs of the exact excesses. Public output order is
 shape2, scale, the reverse of the order in the transformed rectangle. -/

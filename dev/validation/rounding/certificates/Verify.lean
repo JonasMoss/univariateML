@@ -233,8 +233,11 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   let a ← outputWord
   let b ← outputWord
   guard (0 < a && a < stop && 0 < b && b < stop)
-  guard ((← token) == "1" && (← token) == "asym")
-  let read := readBox (grid 50 30)
+  guard ((← token) == "1")
+  let mode ← token
+  guard (mode == "asym" || mode == "asymfine")
+  let fine := mode == "asymfine"
+  let read := readBox (if fine then grid 70 48 else grid 50 30)
   let z ← boxes n read
   let c ← read
   let k ← read
@@ -242,7 +245,8 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     (← boxes n read) (← boxes n read)
   let s ← read
   guard (← get).isEmpty
-  return decide (AsymmetricLogistic.Public.Accept 16 32 f xs z w s a b)
+  let (m, d) := if fine then (64, 48) else (16, 32)
+  return decide (AsymmetricLogistic.Public.Accept m d f xs z w s a b)
 
 private def verify (request certificate : String) : Option Bool := do
   let "U1" :: family :: count :: data := request.splitOn " " | none
@@ -254,9 +258,14 @@ private def verify (request certificate : String) : Option Bool := do
   let suffix ← certificate.dropPrefix? (request ++ " ")
   if family == "cauchy" then
     guard (data.length == n)
+    if suffix.copy == "unbounded" then return decide (Cauchy.Disk.Check.Majority sample)
+    if suffix.copy == "multiple" then return decide (Cauchy.Disk.Check.Balanced sample)
+    if suffix.copy == "unattained" then return decide (Cauchy.Disk.Check.Split sample)
     let (ok, []) ← (disk sample).run (suffix.copy.splitOn " ") | none
     return ok
   if let some f := model family (words.drop n) then
+    if suffix.copy == "invalid" then
+      return decide (AsymmetricLogistic.Public.InvalidExcess f sample)
     let (ok, []) ← (asymmetric sample f).run (suffix.copy.splitOn " ") | none
     return ok
   guard (data.length ≤ n + 2)

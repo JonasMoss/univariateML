@@ -111,32 +111,37 @@ exit. [check_bridge.py](check_bridge.py) implements these checks.
 
 ## Six additional joint fits
 
-[Known-answer tests](check_six.py) covered 14 coefficient pairs, including
-an unsorted sample symmetric about zero and six paired log samples. The producer deferred seven
-requests and rejected six malformed ones. Lean accepted the 14 expected
-pairs and a recovery pair, and rejected the seven deferrals and 50 altered
-or malformed pairs.
+[Known-answer tests](check_six.py) covered 24 coefficient pairs, including
+six paired log samples and ten fine-grid fits. The producer rejected six
+malformed requests. Lean accepted 24 expected pairs, ten classifications and
+one recovery pair. It rejected six deferrals and 86 altered or malformed
+pairs, including incorrect classifications.
 
 [The trial](trial_six.py) uses seed 6973 and eight inputs per family.
 The first four are dyadic samples of sizes 3, 5, 8 and 12. The others
 exercise symmetry, a five-level fit, nearly constant data and wide
 exponents. These are targeted checks, not a population success estimate.
 
-| Family | Requests | Accepted by Lean | Producer deferred | Proposals rejected by Lean |
-|---|---:|---:|---:|---:|
-| Cauchy | 8 | 7 | 1 | 0 |
-| GB2 | 8 | 6 | 2 | 0 |
-| F-Pareto | 8 | 6 | 2 | 0 |
-| Burr | 8 | 6 | 2 | 0 |
-| Pareto IV | 8 | 6 | 2 | 0 |
-| Inverse Burr | 8 | 6 | 2 | 0 |
-| **Total** | **48** | **37** | **11** | **0** |
+| Family | Requests | Rounded pairs | Unbounded | Invalid input | Accepted by Lean |
+|---|---:|---:|---:|---:|---:|
+| Cauchy | 8 | 7 | 1 | 0 | 8 |
+| GB2 | 8 | 8 | 0 | 0 | 8 |
+| F-Pareto | 8 | 7 | 0 | 1 | 8 |
+| Burr | 8 | 8 | 0 | 0 | 8 |
+| Pareto IV | 8 | 7 | 0 | 1 | 8 |
+| Inverse Burr | 8 | 8 | 0 | 0 | 8 |
+| **Total** | **48** | **45** | **1** | **2** | **48** |
 
-Cauchy deferred when a repeated value carried a majority. The five
-rectangle producers now certify the symmetric two-level case by pairing
-log boxes, bringing the total from 32 to 37. Each still deferred on the
-near-constant sample and the wide-exponent sample. A deferral gives
-no likelihood classification. The [disk argument](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
+Pairing log boxes raised the number of rounded pairs from 32 to 37.
+The finer grid recovered five near-constant samples and three wide
+samples. The remaining three requests now have verified classifications.
+The Cauchy sample has a strict majority at one. In F-Pareto and Pareto IV,
+binary64 rounds 2⁻⁸⁰ − ¼ to −¼, violating the positive-excess rule. Both
+requests remain in the trial. Two separate controls with minimum −2⁻⁸¹
+passed replay in the known-answer tests. A deferral gives no likelihood
+classification.
+
+The [disk argument](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
 and [rectangle argument](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
 explain the different sufficient conditions.
 

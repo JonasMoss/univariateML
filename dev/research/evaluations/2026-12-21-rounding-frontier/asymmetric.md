@@ -100,8 +100,38 @@ equation reduces to $At\tanh(t/2)=1$ with $t=k\log 2$. The
 use 90-digit decimal bisection on $[0,4]$ for $A=1,2$ as an independent
 word check. Lean verifies the actual certificates.
 
-The producer can defer even with a unique maximum. Limits include 96 Newton iterations, the
-fixed decimal grid and the bound of 16 on the magnitudes of log excesses,
-standardized arguments and center endpoints. See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
+### Near-constant and wide data
+
+An error $\delta$ in a log box moves the standardized argument by
+$k\delta$. With adjacent observations near one, $k$ is of order
+$10^{16}$. Even a log error of $10^{-29}$ can then obscure a score
+sign. For $k>10^8$ the producer switches from 30 to 48 decimal places.
+The same grid applies if a log excess or the fitted log scale reaches
+16 in magnitude. The existing Lean checker then uses 48 Taylor terms
+and reduction factor 64, including for the final scale. This matters
+for inverse Burr, where the wide example has scale near $5.32\times10^{-15}$.
+
+Two independent calculations supplied the regression words.
+
+* For excesses $1,1,1+2^{-52}$, set $d=k\log(1+2^{-52})$ and
+  $t(v)=\log((B+v)/(A-v))$. The location and spread scores require
+  responses $-3/(2d)$ at each low observation and $3/d$ at the high one.
+  Bisect $t(3/d)-t(-3/(2d))=d$ between $\max(3/A,3/(2B))$ and 100
+  at 90 decimal digits. The log scale is $-t(-3/(2d))/k$.
+* For $2^{-80},1,2^{80}$, solve the two public log-scale and precision
+  scores with 90-digit arithmetic from $(33(A-B),0.04)$. For the two
+  shifted controls, first round each shifted observation to binary64,
+  then subtract the held minimum $-2^{-81}$ in high precision. With
+  minimum $-1/4$ the smallest observation rounds to the threshold. The U1 checker proves
+  `invalid` by comparing the original finite words as rationals. The
+  fit requires a positive excess even when the density is defined at
+  the endpoint.
+
+These checks cover $(A,B)=(2,1)$ and $(1,2)$. Lean replay establishes
+rounding independently of these numerical calculations. The producer
+still limits log excesses and log scale to magnitudes below 64,
+standardized face arguments to magnitudes below 16 and precision to
+values below $10^{20}$. Newton iteration stops after 96 steps.
+See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)
 for verification. This research producer leaves installed fitters unchanged.

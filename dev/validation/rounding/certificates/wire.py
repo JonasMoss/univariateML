@@ -14,6 +14,8 @@ DISK_GRID = 10**50
 DISK_MAX = 10**80 - 1
 ASYM_GRID = 10**30
 ASYM_MAX = 10**50 - 1
+ASYM_FINE_GRID = 10**48
+ASYM_FINE_MAX = 10**70 - 1
 
 HELD_FRECHET = {"frechet_scale", "frechet_shape"}
 HELD_LOGGED = HELD_FRECHET | {"weibull_scale", "weibull_shape",
@@ -40,11 +42,11 @@ PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
 FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy"}
 UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
-    "invalid": COMPACT,
-    "unbounded": UNBOUNDED_FITS,
+    "invalid": COMPACT | ASYM,
+    "unbounded": UNBOUNDED_FITS | {"cauchy"},
     "overflow": UNBOUNDED_FITS,
-    "multiple": {"rayleigh", "binomial", "negbinomial"},
-    "unattained": {"discrete_laplace"} | (RATIONAL - {"fatigue"}),
+    "multiple": {"cauchy", "rayleigh", "binomial", "negbinomial"},
+    "unattained": {"cauchy", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
 
 
@@ -206,13 +208,15 @@ def _profile(reader, request):
                 reader.integer(0, DISK_MAX))
         return Certificate(request, "ok", first, second, flag, mode="disk", disk=disk)
     if family in ASYM:
-        if reader.token() != b"asym":
+        mode = reader.token().decode("ascii")
+        if mode not in ("asym", "asymfine"):
             raise ValueError("missing asymmetric rectangle")
-        z = tuple(reader.box(ASYM_MAX) for _ in range(n))
-        c, k = reader.box(ASYM_MAX), reader.box(ASYM_MAX)
-        faces = tuple(reader.box(ASYM_MAX) for _ in range(4 * n))
+        limit = ASYM_FINE_MAX if mode == "asymfine" else ASYM_MAX
+        z = tuple(reader.box(limit) for _ in range(n))
+        c, k = reader.box(limit), reader.box(limit)
+        faces = tuple(reader.box(limit) for _ in range(4 * n))
         return Certificate(request, "ok", first, second, flag, z, c=c, k=k, faces=faces,
-                           mode="asym", scale_box=reader.box(ASYM_MAX))
+                           mode=mode, scale_box=reader.box(limit))
     mode = None
     if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
             family != "logistic" and reader.peek in (b"wide", b"fine") or

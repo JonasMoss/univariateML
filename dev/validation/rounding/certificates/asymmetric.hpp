@@ -3,17 +3,27 @@
 #pragma once
 
 namespace asym {
-const Integer unit = pow(Integer(10), 30);
-const Integer bound = pow(Integer(10), 50);
+struct Grid {
+  Integer unit, bound;
+  Real padding;
+  int reduction;
+  const char* tag;
+};
 
-Box around(const Real& x, const Real& radius) {
+// The finer grid uses 48 Taylor terms on replay instead of 32.
+const Grid ordinary{pow(Integer(10), 30), pow(Integer(10), 50), Real("3.2e-29"), 16, "asym"};
+const Grid fine{pow(Integer(10), 48), pow(Integer(10), 70), Real("3.2e-47"), 64, "asymfine"};
+
+Box around(const Grid& grid, const Real& x, const Real& radius) {
+  const Integer& unit = grid.unit;
   return {scaled_floor(x - radius, unit), scaled_floor(x + radius, unit) + 1};
 }
 
-// Allow for the Taylor remainder in the verifier at reduction factor 16.
-Box powers(const Real& lo, const Real& hi) {
+// Allow for the Taylor remainder at the selected verifier precision.
+Box powers(const Grid& grid, const Real& lo, const Real& hi) {
+  const Integer& unit = grid.unit;
   const Real a = exp(lo), b = exp(hi);
-  const Real padding = (1 + b) * Real("3.2e-29");
+  const Real padding = (1 + b) * grid.padding;
   return {scaled_floor(a - padding, unit), scaled_floor(b + padding, unit) + 1};
 }
 
@@ -73,7 +83,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       aspect = q / h < cap ? (q / h + cap) / 2 : Real(0);
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
-      return precision < Real("1e20") && abs(center) < 16;
+      return precision < Real("1e20") && abs(center) < fine.reduction;
     }
     // Damping keeps the slope positive and each standardized step bounded.
     const Real divisor = std::max(Real(1), move);
@@ -85,8 +95,9 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
 
 // Check the worst score bound on one full face. All affine, product and
 // response bounds below use the transmitted grid, including the log errors.
-bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
+bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
           const rect::Rat& A, const rect::Rat& B, int side, bool reflected) {
+  const Integer& unit = grid.unit;
   const bool vertical = side < 2;
   const bool lower = side == 0 || side == 3;
   if (side == 0) c.hi = c.lo;
@@ -103,7 +114,7 @@ bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
     const Real lo = Real(a * (a < 0 ? k.hi : k.lo)) / Real(unit * unit);
     const Real hi = Real(b * (b < 0 ? k.lo : k.hi)) / Real(unit * unit);
     if (lo <= -16 || hi >= 16) return false;
-    const Box e = powers(lo, hi);
+    const Box e = powers(grid, lo, hi);
     out.push_back(e);
     if (vertical && reflected) continue;
     if (vertical) score += response(lower ? e.lo : e.hi);
@@ -116,8 +127,9 @@ bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
   return lower ? score >= 0 : score <= 0;
 }
 
-bool fits(const Box& box, double x) {
-  return box.lo > 0 && box.hi < bound &&
+bool fits(const Grid& grid, const Box& box, double x) {
+  const Integer& unit = grid.unit;
+  return box.lo > 0 && box.hi < grid.bound &&
          midpoint(x, 0) * Real(unit) < Real(box.lo) &&
          Real(box.hi) < midpoint(x, INFINITY) * Real(unit);
 }
@@ -127,18 +139,35 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
                                Word threshold) {
   const double a = word_double(upper), b = word_double(lower), mu = word_double(threshold);
   if (!(a > 0 && b > 0) || !std::isfinite(a) || !std::isfinite(b) ||
-      !std::isfinite(mu) || xs.size() < 2) return "defer";
+      !std::isfinite(mu)) return "defer";
+  for (Word w : xs)
+    if (!std::isfinite(word_double(w))) return "defer";
+  for (Word w : xs)
+    if (word_double(w) <= mu) return "invalid";
+  if (xs.size() < 2) return "defer";
   std::vector<Real> logs;
-  std::vector<Box> z;
+  bool wide = false;
   for (Word w : xs) {
     const double x = word_double(w);
-    if (!std::isfinite(x) || !(x > mu)) return "defer";
     logs.push_back(log(Real(x) - Real(mu)));
-    if (abs(logs.back()) >= 16) return "defer";
-    z.push_back(asym::around(logs.back(), Real("3.2e-29")));
+    if (abs(logs.back()) >= asym::fine.reduction) return "defer";
+    if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;
   }
   Real c, k, regular, reflected;
   if (!asym::solve(logs, a, b, c, k, regular, reflected)) return "defer";
+  // A log error delta shifts the standardized argument by k * delta.
+  // For nearly constant data this can swamp the width of a score rectangle.
+  // The center can also lie outside the ordinary exp range, even when
+  // each standardized argument on a face is small.
+  if (abs(c) >= asym::ordinary.reduction) wide = true;
+  const auto& grid = wide || k > Real("1e8") ? asym::fine : asym::ordinary;
+  std::vector<Box> z;
+  for (const Real& t : logs) {
+    const Box log_box = asym::around(grid, t, grid.padding);
+    if (log_box.lo < -grid.reduction * grid.unit || log_box.hi > grid.reduction * grid.unit)
+      return "defer";
+    z.push_back(log_box);
+  }
   const double power = double(k), scale = double(exp(c));
   const rect::Rat A(a), B(b);
   for (bool pairing : {false, true}) {
@@ -146,23 +175,23 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (aspect == 0) continue;
     for (int digits : {20, 22, 18, 24, 26}) {
       const Real epsilon = pow(Real(10), -digits);
-      const Box center = asym::around(c, epsilon * aspect / k);
+      const Box center = asym::around(grid, c, epsilon * aspect / k);
       if (pairing && !asym::paired(z, center)) continue;
-      const Box precision = asym::around(k, epsilon * k);
-      if (!asym::fits(precision, power)) continue;
-      const Real lo = Real(center.lo) / Real(asym::unit);
-      const Real hi = Real(center.hi) / Real(asym::unit);
-      if (lo <= -16 || hi >= 16) continue;
-      const Box result = asym::powers(lo, hi);
-      if (!asym::fits(result, scale)) continue;
+      const Box precision = asym::around(grid, k, epsilon * k);
+      if (!asym::fits(grid, precision, power)) continue;
+      const Real lo = Real(center.lo) / Real(grid.unit);
+      const Real hi = Real(center.hi) / Real(grid.unit);
+      if (lo <= -grid.reduction || hi >= grid.reduction) continue;
+      const Box result = asym::powers(grid, lo, hi);
+      if (!asym::fits(grid, result, scale)) continue;
       std::vector<Box> faces;
       bool good = true;
       for (int side = 0; side < 4; ++side)
-        if (!asym::face(faces, z, center, precision, A, B, side, pairing)) { good = false; break; }
+        if (!asym::face(grid, faces, z, center, precision, A, B, side, pairing)) { good = false; break; }
       if (!good) continue;
       std::ostringstream out;
       out << "ok " << certified64::exact::bits(power) << ' '
-          << certified64::exact::bits(scale) << " 1 asym";
+          << certified64::exact::bits(scale) << " 1 " << grid.tag;
       for (const auto& value : z) out << value;
       out << center << precision;
       for (const auto& value : faces) out << value;

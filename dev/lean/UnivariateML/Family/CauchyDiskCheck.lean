@@ -11,7 +11,8 @@ set_option linter.style.header false
 
 ## Deviations
 The center scale and the two moment bounds are supplied as rational
-numbers. This checks a positive radius only. Search and wire handling
+numbers. Disk witnesses require positive radius. The three other outcomes
+use only finite sample words. Search and wire handling
 are external.
 -/
 
@@ -43,6 +44,78 @@ theorem reflection {xs : Fin n → ℕ} (h : Reflected (rational ∘ xs)) (l t :
   unfold logDensity
   simp only [Function.comp_apply, sub_neg_eq_add, neg_sub_left]
   ring_nf
+
+/-- The non-disk outcomes are recomputed from exact rational observations.
+In particular the two encodings of zero belong to the same atom. -/
+def twice (xs : Fin n → ℕ) (j : Fin n) :=
+  2 * (Finset.univ.filter fun i ↦ rational (xs i) = rational (xs j)).card
+
+private theorem twice_eq (xs : Fin n → ℕ) (j : Fin n) :
+    twice xs j = 2 * multiplicity (decode ∘ xs) (decode (xs j)) := by
+  simp only [twice, multiplicity, Function.comp_apply, ← cast_rational, Rat.cast_inj]
+
+def Majority (xs : Fin n → ℕ) :=
+  (∀ i, finite (xs i)) ∧ ∃ j, n < twice xs j
+
+def Balanced (xs : Fin n → ℕ) :=
+  (∀ i, finite (xs i)) ∧ ∃ j, twice xs j = n ∧ ∃ i,
+    rational (xs j) ≠ rational (xs i) ∧
+    ∀ l, rational (xs l) = rational (xs j) ∨ rational (xs l) = rational (xs i)
+
+def Split (xs : Fin n → ℕ) :=
+  (∀ i, finite (xs i)) ∧ ∃ j, twice xs j = n ∧ ∃ i l,
+    rational (xs i) ≠ rational (xs j) ∧ rational (xs l) ≠ rational (xs j) ∧
+    rational (xs i) ≠ rational (xs l)
+
+instance (xs : Fin n → ℕ) : Decidable (Majority xs) := by
+  unfold Majority finite
+  infer_instance
+
+instance (xs : Fin n → ℕ) : Decidable (Balanced xs) := by
+  unfold Balanced finite
+  infer_instance
+
+instance (xs : Fin n → ℕ) : Decidable (Split xs) := by
+  unfold Split finite
+  infer_instance
+
+open Filter Topology
+
+theorem unbounded {xs : Fin n → ℕ} (h : Majority xs) :
+    ∃ a, Tendsto (fun s ↦ logLik (decode ∘ xs) a s) (𝓝[>] 0) atTop := by
+  obtain ⟨_, j, hj⟩ := h
+  rw [twice_eq] at hj
+  exact ⟨_, majority_collapse _ hj⟩
+
+theorem multiple {xs : Fin n → ℕ} (h : Balanced xs) :
+    let L := fun p : ℝ × ℝ ↦ logLik (decode ∘ xs) p.1 p.2
+    (∃ p ∈ domain, IsMaxOn L domain p) ∧ ¬ ∃! p, p ∈ domain ∧ IsMaxOn L domain p := by
+  intro L
+  obtain ⟨_, j, hj, i, hi, hl⟩ := h
+  rw [twice_eq] at hj
+  have hn : 0 < n := Nat.zero_lt_of_lt j.isLt
+  constructor
+  · apply (joint_exists_iff hn (decode ∘ xs)).2
+    refine Or.inr ⟨decode (xs j), decode (xs i), ?_, hj, ?_⟩
+    · simpa only [ne_eq, ← cast_rational, Rat.cast_inj] using hi
+    · simpa only [Function.comp_apply, ← cast_rational, Rat.cast_inj] using hl
+  · intro hu
+    exact (Nat.ne_of_lt ((jointMLE_iff hn _).1 hu (decode (xs j)))) hj
+
+theorem unattained {xs : Fin n → ℕ} (h : Split xs) :
+    let L := fun p : ℝ × ℝ ↦ logLik (decode ∘ xs) p.1 p.2
+    BddAbove (L '' domain) ∧ ¬ ∃ p ∈ domain, IsMaxOn L domain p := by
+  intro L
+  obtain ⟨_, j, hj, i, l, hi, hl, hil⟩ := h
+  rw [twice_eq] at hj
+  constructor
+  · refine ⟨collapseValue (decode ∘ xs) (decode (xs j)), ?_⟩
+    rintro _ ⟨p, hp, rfl⟩
+    exact (half_bound (decode ∘ xs) (m := p.1) (s := p.2) hp.2 hj).1
+  · apply half_no_jointMLE (decode ∘ xs) hj (i := i) (j := l)
+    all_goals
+      simp only [ne_eq, Function.comp_apply, ← cast_rational, Rat.cast_inj]
+      assumption
 
 def Accept (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :=
   let x := rational ∘ xs

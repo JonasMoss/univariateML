@@ -13,9 +13,10 @@ rational searches passed 206 cross-language comparisons.
 The C++ producer now also proposes [five held-shape rectangles](../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
 and a [joint Cauchy disk](../research/evaluations/2026-12-21-rounding-frontier/cauchy.md).
 The [48-request trial](../validation/rounding/certificates/README.md#six-additional-joint-fits)
-separates producer deferrals from rejected certificates. Pairing log boxes now covers
-the symmetric two-level cases. Next, extend log and
-precision ranges. Huber split construction and the scaled Gompertz
+now verifies 45 rounded pairs, one unbounded Cauchy likelihood and two
+violations of the strict fitting domain. The Cauchy checker also handles
+the two exact-half outcomes in separate regression tests.
+Huber split construction and the scaled Gompertz
 witness remain open.
 
 ## Joint normal milestone
