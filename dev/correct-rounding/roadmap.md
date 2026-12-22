@@ -19,8 +19,9 @@ the two exact-half outcomes in separate regression tests.
 [Fixed-cutoff Huber and scaled Gompertz](../validation/rounding/certificates/README.md#huber-and-gompertz)
 now have standalone C++ producers and Lean replay. Lean verified all 2,592 requests in the
 [six-family stress campaign](../validation/rounding/certificates/stress_six.md)
-after binary rescaling and bisection of the GB2 score bounds. Next,
-combine adjacent observations with extreme exponents in one sample.
+after binary rescaling and bisection of the GB2 score bounds. A further
+[72 fits](../validation/rounding/certificates/stress_six.md#adjacent-words-at-extreme-exponents)
+combine adjacent observations with extreme exponents. All passed.
 
 ## Joint normal milestone
 

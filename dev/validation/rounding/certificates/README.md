@@ -131,14 +131,24 @@ proposals against the [exact Python Huber solver](../huber.py) and
 
 ## Six additional joint fits
 
-[Known-answer tests](check_six.py) covered 30 coefficient pairs, including
-six paired log samples, ten fine-grid fits and five rescaled fits. The producer rejected six
-malformed requests. Lean accepted 30 expected pairs, 12 classifications and
-one recovery pair. It rejected five deferrals and 124 altered or malformed
+[Known-answer tests](check_six.py) covered 34 coefficient pairs, including
+six paired log samples and eight rescaled fits. The producer rejected six
+malformed requests. Lean accepted 34 expected pairs, 12 classifications and
+one recovery pair. It rejected five deferrals and 151 altered or malformed
 pairs, including incorrect classifications and corrupted exponents.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
-1,176 classifications across 2,592 requests with no deferrals.
+1,176 classifications across 2,592 requests with no deferrals. The
+[follow-up](stress_six.md#adjacent-words-at-extreme-exponents) verified
+72 pairs on nearly identical data at extreme exponents.
+[Exact reflection tests](check_cauchy_ties.py) verified 64 Cauchy fits
+and rejected all eight odd neighbors at exact ties. Run both from
+this directory with the same producer and Lean environment.
+
+```sh
+nice -n 10 python3 stress_adjacent.py --jobs 4 --require-all /tmp/u-produce
+nice -n 10 python3 check_cauchy_ties.py /tmp/u-produce
+```
 
 [The trial](trial_six.py) uses seed 6973 and eight inputs per family.
 The first four are dyadic samples of sizes 3, 5, 8 and 12. The others

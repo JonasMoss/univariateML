@@ -136,9 +136,9 @@ word check. Lean verifies the actual certificates.
 An error $\delta$ in a log box moves the standardized argument by
 $k\delta$. With adjacent observations near one, $k$ is of order
 $10^{16}$. Even a log error of $10^{-29}$ can then obscure a score
-sign. For $k>10^8$ outside the binary range reduction mode, the producer switches from 30 to 48 decimal places.
+sign. For $k>10^8$ the producer switches from 30 to 48 decimal places.
 The same grid applies to moderately wide inputs, subject to the
-range reduction below. The existing Lean checker then uses 48 Taylor terms
+range reduction below. Without binary reduction Lean uses 48 Taylor terms
 and reduction factor 64, including for the final scale. This matters
 for inverse Burr, where the wide example has scale near $5.32\times10^{-15}$.
 
@@ -182,8 +182,11 @@ $2^e$. The [proof](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.le
 allows any integer exponent that passes the checks. The wire restricts
 it to the finite binary64 range. C++ uses this route for log excesses
 or log scales of magnitude at least 64 and for log scales above 40 in
-magnitude when $k\le10^8$. The standard 30-place grid can still be too
-coarse for simultaneously extreme and nearly constant observations.
+magnitude when $k\le10^8$. At large exponents with $k>10^8$, the producer combines
+binary reduction with the 48-place grid. Multiplication by $k$ amplifies
+log enclosure errors even when the public scale is restored exactly.
+In this mode Lean uses 48 series terms, with reduction factor 16 on
+the score faces and 2 on the reduced scale.
 
 The [regressions](../../../validation/rounding/certificates/check_six.py)
 include $(2^{-1000},1,2^{1000})$ and a shifted version with minimum

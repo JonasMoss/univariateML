@@ -82,6 +82,35 @@ The third run resolved the remaining 1,004 requests in three groups.
   Lean verifies the score sign on each half of both vertical faces using
   the same transmitted exponential bounds.
 
-The grid precision and iteration limits remain finite. In particular,
-separate tests of adjacent words and extreme ranges leave open how often
-the producer succeeds on nearly constant samples at extreme exponents.
+## Adjacent words at extreme exponents
+
+The [follow-up generator](stress_adjacent.py) combines the two conditions.
+Run it in the same environment after rebuilding the producer.
+
+```sh
+nice -n 10 python3 dev/validation/rounding/certificates/stress_adjacent.py --jobs 4 --require-all /tmp/u-produce
+```
+
+The 72 distinct LF-terminated requests have SHA-256
+`9956641e388b62673f91c409228dffc4bcb0a8800421dd912f30d9634f846132`.
+Each family gets the same 12 samples of three to five observations, with
+gaps of at most four ulps across a sample. The first sample crosses the
+normal/subnormal boundary and the last reaches the largest finite value.
+The two shifted families alternate the sign of their held minimum.
+
+At `728e0a660` C++ proposed 12 Cauchy pairs and deferred all 60
+held-shape fits. Combining the 48-place grid with binary range reduction
+gave 72 proposals at `cfe647283`. Lean accepted both words of every pair. The finite
+precision and iteration limits still allow deferrals on other inputs.
+
+### Why rounding order matters
+
+For inverse Burr with held shape 2, take the smallest normal number and
+its two neighbors. Lean verifies that the fitted scale rounds to the
+largest subnormal. Multiplying the sample by 2¹⁰²³ instead gives a fitted
+scale that rounds to the predecessor of 2. Restoring that rounded word
+by multiplication by 2⁻¹⁰²³ lands exactly halfway between the largest
+subnormal and smallest normal, which rounds to the latter. The checker
+restores the rational enclosure before testing the public rounding cell.
+[Known-answer tests](check_six.py) keep both samples and two separate
+[Cauchy midpoint ties](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md#exact-reflection-and-midpoint-ties).
