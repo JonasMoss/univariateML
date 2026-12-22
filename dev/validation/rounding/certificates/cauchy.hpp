@@ -1,0 +1,134 @@
+// Included inside produce.cpp's private namespace. Only the U1 verifier
+// authorizes a result. See Cauchy.Disk.Check.Accept for the rational tests.
+#pragma once
+
+namespace cauchy_disk {
+typedef boost::multiprecision::cpp_rational Rat;
+const Integer unit = pow(Integer(10), 50);
+const Integer bound = pow(Integer(10), 80);
+
+// Newton in the disk at m+is. For z=(x-m-is)/(x-m+is), solve
+// n*w - sum(z^2)*conj(w) = sum(z), then take the tangent step 2is*w.
+// Clamp and backtrack on the likelihood until the step is small.
+bool refine(const std::vector<double>& x, Real& m, Real& s) {
+  const Real n = x.size();
+  for (int iter = 0; iter < 96; ++iter) {
+    Real a = 0, b = 0, c = 0, d = 0;
+    for (double y : x) {
+      const Real t = y - m, den = t*t + s*s;
+      const Real u = (t*t - s*s)/den, v = -2*s*t/den;
+      a += u;
+      b += v;
+      c += u*u - v*v;
+      d += 2*u*v;
+    }
+    const Real det = n*n - c*c - d*d;
+    if (!(det > 0)) return false;
+    const Real dm = -2*((n-c)*b + d*a)/det;
+    const Real ds = 2*((n+c)*a + d*b)/det;
+    const Real norm = abs(dm) + abs(ds);
+    if (norm < Real("1e-70")) return true;
+    Real step = norm > 0.5 ? Real(0.5)/norm : Real(1);
+    for (int trial = 0; ; ++trial, step /= 2) {
+      if (trial == 24) return false;
+      const Real l = m + s*step*dm, t = s*(1 + step*ds);
+      Real ratio = 1;
+      if (norm > Real("1e-35")) {
+        for (double y : x)
+          ratio *= (s*((y-l)*(y-l) + t*t))/(t*((y-m)*(y-m) + s*s));
+      }
+      if (ratio <= 1) {
+        m = l;
+        s = t;
+        break;
+      }
+    }
+  }
+  return false;
+}
+
+// Round the length of (a,b)/den up to a whole number of grid units.
+Integer length(const Integer& a, const Integer& b, const Integer& den) {
+  const Integer square = (a*a + b*b)*unit*unit;
+  Integer k = sqrt(square) / den;
+  if (k*k*den*den < square) ++k;
+  return k;
+}
+
+// Recompute both moments with exact integers, sharing the denominator
+// across real and imaginary parts. No floating point error budget enters.
+bool moments(const std::vector<double>& x, const Integer& m, const Integer& s,
+             Integer& radius, Integer& first, Integer& second) {
+  Integer a = 0, b = 0, c = 0, d = 0, den = 1;
+  for (double y : x) {
+    const Rat value(y);
+    const Integer t = numerator(value)*unit - m*denominator(value);
+    const Integer h = s*denominator(value);
+    const Integer u = t*t - h*h, v = -2*h*t, z = t*t + h*h;
+    a = z*a + u*den;
+    b = z*b + v*den;
+    c = z*z*c + (u*u - v*v)*den*den;
+    d = z*z*d + 2*u*v*den*den;
+    den *= z;
+  }
+  first = length(a, b, den);
+  second = length(c, d, den*den);
+  const Integer n = x.size(), gap = n*unit - second;
+  if (gap <= 0) return false;
+  // Leave half the linear margin for the second-order remainder.
+  radius = 1 + (2*first*unit)/gap;
+  return radius < unit && (radius*gap - first*unit)*(unit-radius) >= 2*n*radius*radius*unit;
+}
+
+// Strict inclusion suffices here. Defer on any endpoint tie.
+bool inside(double y, const Rat& lo, const Rat& hi) {
+  const double inf = std::numeric_limits<double>::infinity();
+  return std::isfinite(y) && y != 0 &&
+         Rat(std::nextafter(y, -inf)) + Rat(y) < 2*lo &&
+         2*hi < Rat(y) + Rat(std::nextafter(y, inf));
+}
+
+std::string propose(const std::vector<Word>& xs) {
+  std::vector<double> x;
+  for (Word w : xs) {
+    const double y = word_double(w);
+    if (!std::isfinite(y)) return "defer";
+    x.push_back(y);
+  }
+  if (x.size() < 3) return "defer";
+  std::sort(x.begin(), x.end());
+  const auto mid = x.size()/2;
+  const auto gap = (x.size()-1)/2;
+  for (std::size_t i = gap; i < x.size(); ++i)
+    if (x[i] == x[i-gap]) return "defer";
+  // A positive disk straddles zero. Reflection and uniqueness fix the
+  // exact center independently of the disk width, as checked in Lean.
+  bool reflected = true;
+  for (std::size_t i = 0; i <= mid; ++i)
+    if (x[i] != -x[x.size()-1-i]) reflected = false;
+  Real m = (Real(x[mid]) + x[(x.size()-1)/2])/2;
+  std::vector<Real> distances;
+  for (double y : x) distances.push_back(abs(y - m));
+  std::sort(distances.begin(), distances.end());
+  Real s = distances[mid];
+  if (!(s > 0) || !refine(x, m, s)) return "defer";
+  if (reflected) m = 0;
+  const Integer M = scaled_floor(m, unit), S = scaled_floor(s, unit);
+  if (abs(M) >= bound || S <= 0 || S >= bound) return "defer";
+  Integer R, U, V;
+  if (!moments(x, M, S, R, U, V)) return "defer";
+  const Rat center = Rat(M)/unit, scale = Rat(S)/unit;
+  const Rat width = 2*scale*R/(unit-R);
+  const double mu = static_cast<double>(m), sigma = static_cast<double>(s);
+  if ((!reflected && !inside(mu, center-width, center+width)) ||
+      !inside(sigma, scale*(unit-R)/(unit+R), scale*(unit+R)/(unit-R))) return "defer";
+  std::ostringstream out;
+  out << "ok " << certified64::exact::bits(mu) << ' ' << certified64::exact::bits(sigma)
+      << " 1 disk " << M << ' ' << S << ' ' << R << ' ' << U << ' ' << V;
+  return out.str();
+}
+}  // namespace cauchy_disk
+
+std::string cauchy_payload(const std::vector<Word>& xs) {
+  return cauchy_disk::propose(xs);
+}

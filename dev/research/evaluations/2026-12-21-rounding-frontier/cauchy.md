@@ -153,3 +153,39 @@ words. The seed may fail or the disk may be too broad for a rounding cell,
 especially near exact zero or a midpoint. The checker returns
 `inconclusive` on a failed bound. Rational sums can have large denominators
 as the number of distinct observations grows.
+
+## C++ disk producer
+
+The [U1 producer](../../../validation/rounding/certificates/cauchy.hpp)
+requires every atom to have strictly less than half the mass. Starting
+from the median and upper median absolute deviation, it solves the
+linearized disk equation $nw-V\bar w=U$ and takes the tangent step
+$2isw$. It limits the sum of absolute coordinate changes to half the
+current scale and backtracks on likelihood ratios for large steps.
+The iteration and stopping rule only supply a center.
+
+The producer quantizes $m,s$ to a grid with denominator $D=10^{50}$
+and recomputes the moments from the original binary64 values and the
+quantized center. Integer arithmetic accumulates the first moment over
+a common denominator and the second over its square. The integer square
+root gives each Euclidean length rounded up in units of $1/D$ after
+checking the squared inequality. Call the resulting integer bounds
+$U_0,V_0$. The radius numerator is
+$R=1+\lfloor 2U_0 D/(nD-V_0)\rfloor$ for a strictly positive denominator.
+The producer checks $0<R<D$ and the exact disk inequality
+
+$$
+\big(R(nD-V_0)-U_0 D\big)(D-R) \ge 2nR^2 D.
+$$
+
+The producer requires strict inclusion of both coordinate boxes in
+their proposed rounding cells, with one special case. If each sorted
+observation equals the negative of its reversed partner, reflection
+preserves the likelihood. Uniqueness forces the location to zero.
+The producer sets the center to zero, emits the positive zero word
+and still checks the disk and the scale cell. Examples include
+$[-1,0,1]$ and $[2,-2,1,-1]$.
+
+Grid limits, an unresolved cell, a failed refinement or a failed disk
+test give `defer`. Only accept the result after independent
+[U1 replay](../../../validation/rounding/certificates/README.md).
