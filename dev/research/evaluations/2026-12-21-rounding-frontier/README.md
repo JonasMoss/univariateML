@@ -19,11 +19,11 @@ to reproduce the tests.
 
 | Fit | Result | Remaining work |
 |---|---|---|
-| [Student scale](../../../lean/UnivariateML/Family/StudentScaleCheck.lean) | Lean proves nearest-even scale or public SD for positive collapse exponent. Fourteen executable checks exercise seven configurations. | Connect input words, support and half-law endpoint choices to the shared search. |
-| [Birnbaum–Saunders](../../../lean/UnivariateML/Family/FatigueSearch.lean) | Lean proves both rounded words from positive nonconstant rational excesses. The [Python checker](../../../validation/rounding/fatigue.py) can also replay two candidates directly. | Decode the words, subtract the threshold exactly and classify invalid or constant samples in Lean. |
+| [Student scale](../../../lean/UnivariateML/Family/StudentScaleCheck.lean) | Lean proves nearest-even scale or public SD for positive collapse exponent. Fourteen executable checks exercise seven configurations. | The [word dispatcher](../../../lean/UnivariateML/Family/PortableRational.lean) now handles support and free endpoints. Prove the native arithmetic correspondence. |
+| [Birnbaum–Saunders](../../../lean/UnivariateML/Family/FatigueSearch.lean) | Lean proves both rounded words from positive nonconstant rational excesses. The [Python checker](../../../validation/rounding/fatigue.py) can also replay two candidates directly. | U1 replay handles exact threshold subtraction and degenerate samples. Verify the native cleared-denominator arithmetic. |
 | [Fixed-cutoff Huber](huber-joint.md) | Lean verifies sufficient conditions on a split, all-tail endpoints and signed nearest-even rounding given the quadratic coefficients. | Construct witnesses from the input and prove the split search complete. |
-| [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. Lean verifies global score sufficiency and the zero-radius argument. | Connect the radial bound to the disk geometry and output cells. A failed disk test is inconclusive. |
-| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean verifies the four full faces and output cells for exponential location and precision. | Verify each public parametrization and generate tight witnesses. |
+| [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. Lean verifies global score sufficiency and both output cells for positive-radius disks with rational center and moment bounds. | Generate witnesses in C++ and cover exact roots in the same word interface. |
+| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean verifies the four full faces and both public words for [five held-shape models](asymmetric.md). | Generate tight witnesses and add native and U1 routes. |
 | [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Lean verifies an interior test, two score signs and both cells using direct exponentials. | Connect the scaled Python bounds for extreme inputs to Lean. |
 
 ## 1. Rational scores across scale families

@@ -96,10 +96,10 @@ private theorem project {a b c d S : ℝ}
   nlinarith
 
 private theorem projection {a b U V : ℝ} {f g : Fin n → ℝ}
-    (hab : a ^ 2 + b ^ 2 = 1) (h : ∀ i, (f i)^2 + (g i)^2 = 1)
+    (hab : a ^ 2 + b ^ 2 = 1) (h : ∀ i, (f i) ^ 2 + (g i) ^ 2 = 1)
     (hu : 0 ≤ U) (hv : 0 ≤ V)
-    (hU : (∑ i, f i)^2 + (∑ i, g i)^2 ≤ U^2)
-    (hV : (∑ i, ((f i)^2 - (g i)^2))^2 + (∑ i, 2 * f i * g i)^2 ≤ V^2) :
+    (hU : (∑ i, f i) ^ 2 + (∑ i, g i) ^ 2 ≤ U ^ 2)
+    (hV : (∑ i, ((f i) ^ 2 - (g i) ^ 2)) ^ 2 + (∑ i, 2 * f i * g i) ^ 2 ≤ V ^ 2) :
     let w := fun i ↦ a * f i + b * g i
     (∀ i, (w i)^2 ≤ 1) ∧ (∑ i, w i) ≤ U ∧ (n : ℝ) - V ≤ ∑ i, 2 * (1 - (w i)^2) := by
   intro w
@@ -123,7 +123,7 @@ private theorem projection {a b U V : ℝ} {f g : Fin n → ℝ}
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
     exact sub_le_sub_left (project hh hv hV) _
 
-private theorem step {w d : ℝ} (hd : 0 < d) (hd' : d < 1) (hw : w^2 ≤ 1) :
+private theorem step {w d : ℝ} (hd : 0 < d) (hd' : d < 1) (hw : w ^ 2 ≤ 1) :
     w - 2*d*(1-w^2)/(1+d^2-2*d*w) =
       (((1+d^2)/(1-d^2) - 2*d/(1-d^2)*w)⁻¹ - (1+d^2)/(1-d^2)) /
       (2*d/(1-d^2)) := by
@@ -139,11 +139,11 @@ private theorem step {w d : ℝ} (hd : 0 < d) (hd' : d < 1) (hw : w^2 ≤ 1) :
 theorem localized {r U V : ℝ} (hn : 0 < n) (hs : 0 < s) (ht : 0 < t)
     (h : IsMaxOn (fun p ↦ logLik x p.1 p.2) domain (l, t))
     (hr : 0 < r) (hu : 0 ≤ U) (hv : 0 ≤ V) (hv' : V ≤ n)
-    (hU : (∑ i, u m s (x i))^2 + (∑ i, v m s (x i))^2 ≤ U^2)
-    (hV : (∑ i, ((u m s (x i))^2 - (v m s (x i))^2))^2 +
-        (∑ i, 2 * u m s (x i) * v m s (x i))^2 ≤ V^2)
+    (hU : (∑ i, u m s (x i)) ^ 2 + (∑ i, v m s (x i)) ^ 2 ≤ U ^ 2)
+    (hV : (∑ i, ((u m s (x i)) ^ 2 - (v m s (x i)) ^ 2)) ^ 2 +
+        (∑ i, 2 * u m s (x i) * v m s (x i)) ^ 2 ≤ V ^ 2)
     (hc : U + r * V ≤ n * r - 2 * n * r ^ 2 / (1 - r)) :
-    (l-m)^2 + (t-s)^2 ≤ r^2 * ((l-m)^2 + (t+s)^2) := by
+    (l-m) ^ 2 + (t-s) ^ 2 ≤ r ^ 2 * ((l-m) ^ 2 + (t+s) ^ 2) := by
   let a := A m s l t
   let b := B m s l t
   let c := C m s l t
@@ -201,8 +201,8 @@ theorem localized {r U V : ℝ} (hn : 0 < n) (hs : 0 < s) (ht : 0 < t)
 
 /-- Convert the disk inequality to both coordinate intervals used in replay. -/
 theorem box {r : ℝ} (hs : 0 < s) (ht : 0 < t) (hr : 0 ≤ r) (hr' : r < 1)
-    (h : (l-m)^2 + (t-s)^2 ≤ r^2 * ((l-m)^2 + (t+s)^2)) :
-    |l-m| ≤ 2*s*r/(1-r) ∧ t ∈ Icc (s*(1-r)/(1+r)) (s*(1+r)/(1-r)) := by
+    (h : (l - m) ^ 2 + (t - s) ^ 2 ≤ r ^ 2 * ((l - m) ^ 2 + (t + s) ^ 2)) :
+    |l - m| ≤ 2 * s * r / (1 - r) ∧ t ∈ Icc (s * (1 - r) / (1 + r)) (s * (1 + r) / (1 - r)) := by
   have h1 : 0 < 1-r := by linarith
   have h2 : 0 < 1+r := by positivity
   have h3 : 0 ≤ 1-r^2 := by nlinarith

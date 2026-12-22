@@ -7,15 +7,22 @@ and give [Verify.lean](Verify.lean) the original request followed by the
 producer's response. Only use the outcome in the accepted record. The
 verifier reads data from stdin and never evaluates generated source.
 
-U1 covers **29 of 37** native configurations with samples of 1 to 64
+U1 covers **all 37** native configurations with samples of 1 to 64
 observations. Supply the held parameter and any Fréchet threshold as
 separate original words in the order given in the [format](FORMAT.md).
 
-* For all 14 exact configurations Lean recomputes the full outcome,
+* For all 14 fixed-width configurations Lean recomputes the full outcome,
   including any held parameter. [PortableExact](../../../lean/UnivariateML/Family/PortableExact.lean)
   handles 13 configurations alongside the original [normal checker](../../../lean/UnivariateML/Family/Certificate.lean).
   Inspect the status and domain flag. An accepted record may report an
   unbounded likelihood or a positive scale that rounds to zero.
+* For [eight rational searches](../native/rational64.md),
+  [PortableRational](../../../lean/UnivariateML/Family/PortableRational.lean)
+  recomputes the outcome from the sample and holds. The half-law threshold
+  is either held or the exact sample minimum. Birnbaum–Saunders subtracts
+  the threshold in rational arithmetic. The typed proofs cover the searches
+  on admissible samples. The status and domain flag are compared as part
+  of the exact payload. A native deferral has no usable coefficients.
 * For Weibull, Gumbel and fixed-threshold Fréchet, the producer uses
   Boost.Multiprecision to bisect a transformed score for 84 steps and
   propose bounds on logarithms and powers. [The transformations](inverse.hpp)
@@ -67,13 +74,15 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.PortableExact UnivariateML.Family.ScaledCheck \
+  UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
 dir=dev/validation/rounding/certificates
 g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
   -isystem /workspace/.univariateML-env/library/BH/include "$dir/produce.cpp" -o /tmp/u-produce
 python3 "$dir/test_wire.py"
+python3 "$dir/check_rational.py" /tmp/u-produce
+python3 "$dir/compare_rational.py" /tmp/u-produce
 python3 "$dir/check_bridge.py" /tmp/u-produce
 python3 "$dir/check_scalar_grids.py" /tmp/u-produce
 python3 "$dir/check_rectangle_modes.py" /tmp/u-produce
@@ -95,7 +104,15 @@ exit. [check_bridge.py](check_bridge.py) implements these checks.
 
 ## Recorded replay
 
-The three drivers checked 120 valid records, 386 negative cases and one
+[The rational fixtures](check_rational.py) gave 31 accepted outcomes,
+one rejected deferral, 72 rejected alterations or malformed pairs and one
+accepted recovery pair. The producer also rejected six malformed requests.
+[The larger comparison](compare_rational.py) checked 206 additional
+requests against Python fractions and Lean. All agreed, including 195 fits,
+four unattained suprema, three unbounded cases, two overflows and two invalid
+inputs. These counts describe separate test runs and can overlap.
+
+The three original drivers checked 120 valid records, 386 negative cases and one
 post-error recovery pair. The producer and verifier ran in batches.
 All 105 malformed producer requests returned `error`.
 

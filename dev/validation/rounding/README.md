@@ -6,12 +6,11 @@
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
 The [portable certificate replay](certificates/README.md)
-covers **29 of 37 C++ configurations** in a separate Lean process.
-For the 14 exact, five joint profile and ten held profile fits, replay
+covers **all 37 C++ configurations** in a separate Lean process.
+For 14 fixed-width, eight rational, five joint profile and ten held profile fits, replay
 uses the original words, including any hold and Fréchet threshold.
 The producer can still defer on individual samples.
-The [eight rational searches](native/rational64.md) have separate C++ and Lean tests.
-They still need portable replay from the original input words.
+The [eight rational searches](native/rational64.md) matched independent Python arithmetic and Lean replay on 206 requests.
 
 [Shared C++17 binary64 fits](native/certification64.md) return coefficients
 only when certified. Five joint and ten held profile configurations
@@ -145,6 +144,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.FrechetHeld UnivariateML.Family.LogLogisticHeld UnivariateML.Family.HeldScores \
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
+  UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricLogisticPublic \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
   UnivariateML.Family.AsymmetricLogisticCheck UnivariateML.Family.GompertzCheck \
   UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
@@ -155,11 +155,13 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/StudentScaleChecks.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/HuberActiveChecks.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/ProfilePilotChecks.lean)
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/AsymmetricPublicChecks.lean)
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/CauchyDiskChecks.lean)
 ```
 
-Lean 4.36.0 built these 59 targets and their imports. The
+Lean 4.36.0 built these 63 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 217 audited theorems.
+`Classical.choice` and `Quot.sound` for the 235 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

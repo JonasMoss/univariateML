@@ -73,9 +73,14 @@ handles the scalar step below. [CauchyDisk](../../../lean/UnivariateML/Family/Ca
 now proves the reduction for every attained joint maximum using real
 coordinates. The hypotheses are bounds $U,V$ on the two moment lengths,
 $0\le U$, $0\le V\le n$, and the displayed disk test for a positive radius.
-The theorem accepts these as real inequalities. Converting the Python
-rational sums into those inputs and checking the final binary64 cells
-remain separate obligations.
+[CauchyDiskCheck](../../../lean/UnivariateML/Family/CauchyDiskCheck.lean)
+checks these inequalities using original binary64 sample words, a rational
+center $(m,s)$, rational radius $0<r<1$ and rational bounds $U,V$.
+It also checks strict half-mass and both signed rounding cells. Its
+`certified` theorem establishes the unique maximum and nearest-even
+rounding of both coordinates. The Python checker allows a rational
+squared scale even when its square root is irrational. That more general
+representation remains outside the Lean word checker.
 
 Under strict half-mass, take the attained maximum and write its disk
 coordinate as $w=d e^{iθ}$, with $0≤d<1$. For each sample point set
@@ -116,6 +121,15 @@ Cauchy–Schwarz inequality to the unit direction and its double angle.
 Thus `Disk.localized` gives
 $(l-m)^2+(t-s)^2\le r^2((l-m)^2+(t+s)^2)$, also immediate for $L=0$.
 For $r<1$, `Disk.box` deduces both coordinate bounds used by the checker.
+
+## Executable Lean example
+
+[The five-level check](../../../validation/rounding/CauchyDiskChecks.lean)
+uses observations −2, −1, 1, 2 and 3. It takes the center from the
+Python proposal below, radius $2^{-122}$ and moment bounds $U=r,V=2$.
+The location and scale words are `3ff274e89e587db4` and `3ff5bc029c33a365`.
+A one-ulp change to either word or reducing the first moment bound to
+zero causes rejection. No numerical optimizer runs inside the proof.
 
 ## Reproduce
 

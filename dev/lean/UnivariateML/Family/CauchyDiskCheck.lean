@@ -1,0 +1,93 @@
+module
+
+public import UnivariateML.Family.CauchyDisk
+public import UnivariateML.Family.LogisticCheck
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Joint Cauchy word checks for rational disks
+
+## Deviations
+The center scale and the two moment bounds are supplied as rational
+numbers. This checks a positive radius only. Search and wire handling
+are external.
+-/
+
+@[expose] public section
+
+namespace UnivariateML.Cauchy.Disk.Check
+
+open Generic.Binary64 Generic.RationalExp Logistic.Check
+open Weibull.Check (rational cast_rational)
+
+variable {n : ℕ}
+
+def first (m s y : ℚ) := 2 * s * (y - m) / ((m - y) ^ 2 + s ^ 2)
+def second (m s y : ℚ) := ((m - y) ^ 2 - s ^ 2) / ((m - y) ^ 2 + s ^ 2)
+
+def Small (x : Fin n → ℚ) :=
+  ∀ j, 2 * (Finset.univ.filter fun i ↦ x i = x j).card < n
+
+def Accept (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :=
+  let x := rational ∘ xs
+  let f := first m s ∘ x
+  let g := second m s ∘ x
+  let d := 2 * s * r / (1 - r)
+  0 < n ∧ (∀ i, finite (xs i)) ∧ Small x ∧
+  0 < s ∧ 0 < r ∧ r < 1 ∧ 0 ≤ U ∧ 0 ≤ V ∧ V ≤ n ∧
+  (∑ i, f i) ^ 2 + (∑ i, g i) ^ 2 ≤ U ^ 2 ∧
+  (∑ i, ((f i) ^ 2 - (g i) ^ 2)) ^ 2 + (∑ i, 2 * f i * g i) ^ 2 ≤ V ^ 2 ∧
+  U + r * V ≤ n * r - 2 * n * r ^ 2 / (1 - r) ∧
+  finite a ∧ finite b ∧ Fits ⟨m - d, m + d⟩ a ∧
+  Fits ⟨s * (1 - r) / (1 + r), s * (1 + r) / (1 - r)⟩ b
+
+instance (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :
+    Decidable (Accept xs m s r U V a b) := by
+  unfold Accept Small finite
+  infer_instance
+
+theorem mass {xs : Fin n → ℕ} (hn : 0 < n) (h : Small (rational ∘ xs)) :
+    ∀ z, 2 * multiplicity (decode ∘ xs) z < n := by
+  intro z
+  by_cases hz : ∃ j, decode (xs j) = z
+  · obtain ⟨j, rfl⟩ := hz
+    have he (i : Fin n) : decode (xs i) = decode (xs j) ↔ rational (xs i) = rational (xs j) := by
+      rw [← cast_rational, ← cast_rational, Rat.cast_inj]
+    simpa only [multiplicity, Function.comp_apply, he] using h j
+  · push Not at hz
+    simpa [multiplicity, hz] using hn
+
+theorem certified {xs : Fin n → ℕ} {m s r U V : ℚ} {a b : ℕ}
+    (h : Accept xs m s r U V a b) :
+    let L := fun p : ℝ × ℝ ↦ logLik (decode ∘ xs) p.1 p.2
+    ∃ p ∈ domain, IsMaxOn L domain p ∧
+      (∀ q ∈ domain, IsMaxOn L domain q → q = p) ∧ rounds p.1 a ∧ rounds p.2 b := by
+  intro L
+  obtain ⟨hn, _, hx, hs, hr, h1, hu, hv, hv', hU, hV, hc, ha, hb, fa, fb⟩ := h
+  obtain ⟨⟨l, t⟩, ⟨hp, hm⟩, huniq⟩ := jointMLE hn _ (mass hn hx)
+  have hs' : 0 < (s : ℝ) := Rat.cast_pos.mpr hs
+  have hr' : 0 < (r : ℝ) := Rat.cast_pos.mpr hr
+  have ht : 0 < t := hp.2
+  have hd := localized (m := (m : ℝ)) (U := (U : ℝ)) (V := (V : ℝ))
+    hn hs' ht hm hr' (Rat.cast_nonneg.mpr hu) (Rat.cast_nonneg.mpr hv)
+    (by exact_mod_cast hv')
+  have h₂ := Rat.cast_le (K := ℝ) |>.mpr hU
+  have h₃ := Rat.cast_le (K := ℝ) |>.mpr hV
+  simp only [Function.comp_apply, first, second, Rat.cast_add, Rat.cast_sum,
+    Rat.cast_pow, Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat, cast_rational] at h₂ h₃
+  have h₄ := Rat.cast_le (K := ℝ) |>.mpr hc
+  push_cast at h₄
+  obtain ⟨hl, ht'⟩ := box hs' ht hr'.le (by exact_mod_cast h1) (hd h₂ h₃ h₄)
+  refine ⟨(l, t), hp, hm, fun q hq hq' ↦ huniq q ⟨hq, hq'⟩,
+    fits_correct ha fa ?_, fits_correct hb fb ?_⟩
+  · unfold Box.Has
+    push_cast
+    obtain ⟨hl₁, hl₂⟩ := abs_le.mp hl
+    exact ⟨by linarith, by linarith⟩
+  · unfold Box.Has
+    push_cast
+    exact ht'
+
+end UnivariateML.Cauchy.Disk.Check

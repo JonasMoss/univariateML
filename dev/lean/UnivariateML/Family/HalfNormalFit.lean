@@ -85,7 +85,7 @@ private theorem canonical_spec {w : ℕ} (hw : finite w) :
 def minimum (hn : 0 < n) (d : Fin n → ℕ) : ℕ :=
   canonical ((List.ofFn d).minOn coord (by simp [hn.ne']))
 
-private theorem minimum_spec (hn : 0 < n) (d : Fin n → ℕ) (hf : ∀ i, finite (d i)) :
+theorem minimum_spec (hn : 0 < n) (d : Fin n → ℕ) (hf : ∀ i, finite (d i)) :
     let c := minimum hn d
     (∀ i, decode c ≤ decode (d i)) ∧ (∃ i, decode (d i) = decode c) ∧
     rounds (decode c) c := by

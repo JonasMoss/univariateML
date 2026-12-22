@@ -1,3 +1,4 @@
+import UnivariateML.Family.PortableRational
 import UnivariateML.Family.ScaledCheck
 import UnivariateML.Family.PortableExact
 import UnivariateML.Family.GumbelCheck
@@ -214,6 +215,9 @@ private def verify (request certificate : String) : Option Bool := do
     let parser := checkHeld f center sample fixed (mu.getD 0)
     let (ok, []) ← parser.run (suffix.copy.splitOn " ") | none
     return ok
+  if suffix.copy == "defer" then return false
+  if let some expected := PortableRational.run family sample (words.drop n) then
+    return suffix.copy == expected
   guard (data.length ≤ n + 1)
   let fixed := words[n]?
   if let some expected := PortableExact.run family sample fixed then

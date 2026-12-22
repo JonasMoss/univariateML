@@ -10,12 +10,11 @@ held parameter leaves that count unchanged. All calls here belong to
 [existing accuracy contract](../design/accuracy-contract.md).
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **29 of 37 C++ configurations** in a separate Lean process.
-For the 14 exact, five joint profile and ten held profile fits, replay
+covers **all 37 C++ configurations** in a separate Lean process.
+For 14 fixed-width, eight rational, five joint profile and ten held profile fits, replay
 uses the original words, including any hold and Fréchet threshold.
 The producer can still defer on individual samples.
-The [eight rational searches](../validation/rounding/native/rational64.md) have separate C++ and Lean tests.
-They still need portable replay from the original input words.
+The [eight rational searches](../validation/rounding/native/rational64.md) matched independent Python arithmetic and Lean replay on 206 requests.
 
 | Method | Two free | One free, another held | Single-parameter family | Total |
 | --- | ---: | ---: | ---: | ---: |
