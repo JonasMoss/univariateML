@@ -196,8 +196,12 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   if (abs(c) >= asym::ordinary.reduction) wide = true;
   // Recover scale from a mantissa and an exact power of two.
   // Keep the original log coordinates on the score faces.
-  if (abs(c) >= asym::fine.reduction || (abs(c) > 40 && k <= Real("1e8"))) reduced = true;
-  const auto& grid = !reduced && (wide || k > Real("1e8")) ? asym::fine : asym::ordinary;
+  const bool steep = k > Real("1e8");
+  if (abs(c) >= asym::fine.reduction || (abs(c) > 40 && !steep)) reduced = true;
+  // A binary scale offset restores range, but does not reduce k times
+  // the log enclosure error. Use the fine grid for steep fits even then.
+  const bool fine = steep || (wide && !reduced);
+  const auto& grid = fine ? asym::fine : asym::ordinary;
   const double power = double(k), scale = double(exp(c));
   if (!(power > 0 && scale > 0) || !std::isfinite(scale)) return "defer";
   const int exponent = reduced ? std::ilogb(scale) : 0;
@@ -233,7 +237,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       std::ostringstream out;
       out << "ok " << certified64::exact::bits(power) << ' '
           << certified64::exact::bits(scale) << " 1 ";
-      if (reduced) out << "asym2 " << exponent;
+      if (reduced) out << (fine ? "asym2fine " : "asym2 ") << exponent;
       else out << grid.tag;
       for (const auto& value : z) out << value;
       out << center << precision;
