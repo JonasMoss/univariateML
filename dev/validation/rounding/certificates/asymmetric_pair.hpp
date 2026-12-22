@@ -28,10 +28,16 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   const Real A(a), B(b), log2 = log(Real(2));
   const Real left = reciprocal ? -log2 : std::min(logs[0], logs[1]);
   const Real right = reciprocal ? log2 : std::max(logs[0], logs[1]);
-  const Box zl = asym::around(asym::fine, left, asym::fine.padding);
-  const Box zr = asym::around(asym::fine, right, asym::fine.padding);
+  // At adjacent levels k can be nearly halfway between two words.
+  // Small logs admit a tight Taylor bound without binade reduction.
+  const Integer logUnit = pow(Integer(10), 60);
+  auto logBox = [&](const Real& z) -> Box {
+    const Real pad = abs(z) <= 2 ? Real("1e-55") : Real("3.2e-47");
+    return {scaled_floor(z-pad, logUnit), scaled_floor(z+pad, logUnit)+1};
+  };
+  const Box zl = logBox(left), zr = logBox(right);
   if (zr.lo <= zl.hi) return "defer";
-  const Real divisor = 2*Real(asym::fine.unit);
+  const Real divisor = 2*Real(logUnit);
   const Real dLo = Real(zr.lo-zl.hi)/divisor, dHi = Real(zr.hi-zl.lo)/divisor;
   const Real h = solve(1/A, 1/B), k = h/((right-left)/2);
   // Recover location from the observation whose inverse score stays
@@ -53,29 +59,38 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   const Integer unit = pow(Integer(10), 200), fine = pow(Integer(10), 40);
   const Real limit = 1/std::min(A, B);
   Box root;
-  if (limit >= 32) {
+  bool capped = false;
+  const bool deep = !reciprocal && limit >= 128;
+  // A direct bracket is tighter when the lower root is separated from
+  // the singular endpoint. Otherwise use a capped exponential bound.
+  if (limit >= 32 && (reciprocal || h >= 64 || h <= limit*(1 + Real("1e-33")))) {
     // Use exact rational division at the singular endpoint, even if the
     // lower limit has hundreds of decimal digits.
     const Rat scaled = Rat(unit) / Rat(std::min(a, b));
     root.lo = numerator(scaled) / denominator(scaled);
-    root.hi = scaled_floor(limit*(1 + Real("1e-24")), unit) + 1;
-  } else {
-    const Real radius = h * Real("1e-34");
-    root = {scaled_floor(h-radius, unit), scaled_floor(h+radius, unit)+1};
+    root.hi = scaled_floor(limit*(1 + Real(deep ? "1e-38" : "1e-24")), unit) + 1;
+    const Real hi = Real(root.hi)/Real(unit);
+    const Real cap = deep ? 256 : hi >= 64 ? 128 : 64;
+    capped = (A*hi-1)*(B*hi-1)*exp(cap) > (A*hi+1)*(B*hi+1);
   }
-  // Screen the lower-limit branch with the same capped argument as
-  // the verifier. Away from the singularity replay covers 2*h ≤ 4.
+  if (!capped) {
+    // Intermediate h can require evaluation at both endpoints, even
+    // for small equal shapes. Keep the exact Taylor inputs compact.
+    const Real radius = h * Real("1e-34");
+    const Integer& grid = h > 2 ? fine : unit;
+    const Integer factor = unit/grid;
+    root = {scaled_floor(h-radius, grid)*factor, (scaled_floor(h+radius, grid)+1)*factor};
+  }
   const Real lo = Real(root.lo)/Real(unit), hi = Real(root.hi)/Real(unit);
-  if (limit >= 32) {
-    const Real cap = hi >= 64 ? 128 : 64;
-    if ((A*hi-1)*(B*hi-1)*exp(cap) <= (A*hi+1)*(B*hi+1)) return "defer";
-  } else if (hi > 2) return "defer";
+  if (!capped && (hi > 64 || (hi >= 32 && lo <= limit))) return "defer";
   if (!(midpoint(power, 0) < lo/dHi && hi/dLo < midpoint(power, INFINITY)))
     return "defer";
-  const Real dt = limit >= 32 ? Real("1e-23") : Real("1e-30");
+  const Real dt = capped ? Real("1e-23") : Real("1e-30");
   const Box score{scaled_floor(t-dt, fine), scaled_floor(t+dt, fine)+1};
   const Real s = exp(c-exponent*log2);
-  Real ds("1e-23");
+  // A geometric mean of adjacent levels can be within O(ulp²) of a
+  // rounding cut. Start narrow and expand below for the t/k uncertainty.
+  Real ds(reciprocal ? "1e-23" : "1e-37");
   // Screen both ends of the log odds and all interval products t/k.
   // The two log boxes also affect k, especially for adjacent observations.
   if (A != B) {
