@@ -122,7 +122,10 @@ Two independent calculations supplied the regression words.
   scores with 90-digit arithmetic from $(33(A-B),0.04)$. For the two
   shifted controls, first round each shifted observation to binary64,
   then subtract the held minimum $-2^{-81}$ in high precision. With
-  minimum $-1/4$ the smallest observation rounds to the threshold.
+  minimum $-1/4$ the smallest observation rounds to the threshold. The U1 checker proves
+  `invalid` by comparing the original finite words as rationals. The
+  fit requires a positive excess even when the density is defined at
+  the endpoint.
 
 These checks cover $(A,B)=(2,1)$ and $(1,2)$. Lean replay establishes
 rounding independently of these numerical calculations. The producer

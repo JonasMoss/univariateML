@@ -46,3 +46,8 @@ open UnivariateML.AsymmetricLogistic.Check in
 #guard !(paired z (box (-1) 1))
 open UnivariateML.AsymmetricLogistic.Check in
 #guard !(paired ![z 0, z 0, z 1] (box 0 1))
+
+#guard decide (InvalidExcess (.fpareto 2 1 (3/2)) shifted)
+#guard decide (InvalidExcess (.pareto4 2 (3/2)) shifted)
+#guard !(decide (InvalidExcess (.pareto4 2 1) shifted))
+#guard !(decide (InvalidExcess (.pareto4 0 2) shifted))

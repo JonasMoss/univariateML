@@ -40,10 +40,15 @@ def main(exe):
     records = [decode_certificate(row, q) for row, (_, _, q) in
                zip(out.splitlines(keepends=True), samples, strict=True)]
     print("producer", Counter(c.status for c in records), flush=True)
+    expected = {("cauchy", 6): "unbounded", ("fpareto", 7): "invalid",
+                ("pareto4", 7): "invalid"}
+    for (family, i, _), c in zip(samples, records, strict=True):
+        if c.status != expected.get((family, i), "ok"):
+            raise AssertionError((family, i, c.status))
     results, _ = replay([pair(c) for c in records])
     for (family, i, _), c, accepted in zip(samples, records, results, strict=True):
         print(family, i, c.status, "accept" if accepted else "reject")
-    if any(accepted != (c.status == "ok") for c, accepted in zip(records, results)):
+    if not all(results):
         raise AssertionError("unexpected replay verdict")
     print("accepted", Counter(c.request.family for c, ok in zip(records, results) if ok))
 

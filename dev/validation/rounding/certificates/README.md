@@ -113,28 +113,30 @@ exit. [check_bridge.py](check_bridge.py) implements these checks.
 
 [Known-answer tests](check_six.py) covered 24 coefficient pairs, including
 six paired log samples and ten fine-grid fits. The producer rejected six
-malformed requests. Lean accepted the 24 expected pairs and one recovery
-pair. It rejected nine deferrals and 54 altered or malformed pairs.
+malformed requests. Lean accepted 24 expected pairs, ten classifications and
+one recovery pair. It rejected six deferrals and 86 altered or malformed
+pairs, including incorrect classifications.
 
 [The trial](trial_six.py) uses seed 6973 and eight inputs per family.
 The first four are dyadic samples of sizes 3, 5, 8 and 12. The others
 exercise symmetry, a five-level fit, nearly constant data and wide
 exponents. These are targeted checks, not a population success estimate.
 
-| Family | Requests | Accepted by Lean | Producer deferred | Proposals rejected by Lean |
-|---|---:|---:|---:|---:|
-| Cauchy | 8 | 7 | 1 | 0 |
-| GB2 | 8 | 8 | 0 | 0 |
-| F-Pareto | 8 | 7 | 1 | 0 |
-| Burr | 8 | 8 | 0 | 0 |
-| Pareto IV | 8 | 7 | 1 | 0 |
-| Inverse Burr | 8 | 8 | 0 | 0 |
-| **Total** | **48** | **45** | **3** | **0** |
+| Family | Requests | Rounded pairs | Unbounded | Invalid input | Accepted by Lean |
+|---|---:|---:|---:|---:|---:|
+| Cauchy | 8 | 7 | 1 | 0 | 8 |
+| GB2 | 8 | 8 | 0 | 0 | 8 |
+| F-Pareto | 8 | 7 | 0 | 1 | 8 |
+| Burr | 8 | 8 | 0 | 0 | 8 |
+| Pareto IV | 8 | 7 | 0 | 1 | 8 |
+| Inverse Burr | 8 | 8 | 0 | 0 | 8 |
+| **Total** | **48** | **45** | **1** | **2** | **48** |
 
-Pairing log boxes raised the count from 32 to 37. The finer grid recovered
-all five near-constant samples and three wide samples. Cauchy deferred
-when a repeated value carried a majority. In F-Pareto and Pareto IV,
-binary64 rounds 2⁻⁸⁰ − ¼ to −¼, exactly the excluded minimum. Both
+Pairing log boxes raised the number of rounded pairs from 32 to 37.
+The finer grid recovered five near-constant samples and three wide
+samples. The remaining three requests now have verified classifications.
+The Cauchy sample has a strict majority at one. In F-Pareto and Pareto IV,
+binary64 rounds 2⁻⁸⁰ − ¼ to −¼, violating the positive-excess rule. Both
 requests remain in the trial. Two separate controls with minimum −2⁻⁸¹
 passed replay in the known-answer tests. A deferral gives no likelihood
 classification.

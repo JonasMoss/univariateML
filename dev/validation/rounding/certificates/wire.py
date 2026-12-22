@@ -42,11 +42,11 @@ PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
 FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy"}
 UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
-    "invalid": COMPACT,
-    "unbounded": UNBOUNDED_FITS,
+    "invalid": COMPACT | ASYM,
+    "unbounded": UNBOUNDED_FITS | {"cauchy"},
     "overflow": UNBOUNDED_FITS,
-    "multiple": {"rayleigh", "binomial", "negbinomial"},
-    "unattained": {"discrete_laplace"} | (RATIONAL - {"fatigue"}),
+    "multiple": {"cauchy", "rayleigh", "binomial", "negbinomial"},
+    "unattained": {"cauchy", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
 
 

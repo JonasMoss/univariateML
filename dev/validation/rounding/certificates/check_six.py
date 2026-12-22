@@ -5,6 +5,7 @@ Expected words use CauchyDiskChecks.lean, AsymmetricPublicChecks.lean
 and independent high-precision calculations described below.
 """
 import argparse
+from collections import Counter
 from dataclasses import replace
 import math
 from pathlib import Path
@@ -59,19 +60,27 @@ def fixtures():
             # where the first observation rounds to the minimum.
             mu = -2.**-81
             yield request(family, [y + mu for y in wide], *holds, mu), wide_words
-            yield request(family, [y - .25 for y in wide], *holds, -.25), None
+            yield request(family, [y - .25 for y in wide], *holds, -.25), "invalid"
         else:
             yield request(family, near, *holds), near_words
             yield request(family, wide, *holds), wide_words
 
+    yield request("cauchy", [0., -0., 1., 2.]), "unattained"
+    yield request("cauchy", [2., 1., 3., 2.]), "unattained"
+    yield request("cauchy", [2., 1., 2., 1.]), "multiple"
+    yield request("cauchy", [0., 1.]), "multiple"
+    yield request("cauchy", [0., -0., 1.]), "unbounded"
+    yield request("cauchy", [3.]), "unbounded"
+    yield request("burr", [-1., 2.], 2.), "invalid"
+    yield request("pareto4", shifted, 2., 1.5), "invalid"
+
     # A deferral carries no likelihood classification.
-    yield request("cauchy", [0., -0., 1., 2.]), None
-    yield request("cauchy", [1., 2., math.inf]), None
-    yield request("gb2", y, -1., 1.), None
-    yield request("fpareto", shifted, 2., 1., math.nan), None
-    yield request("burr", [1., 1.], 2.), None
-    yield request("pareto4", shifted, 2., 1.5), None
-    yield request("invburr", y, 0.), None
+    yield request("cauchy", [1., 2., math.inf]), "defer"
+    yield request("gb2", y, -1., 1.), "defer"
+    yield request("fpareto", shifted, 2., 1., math.nan), "defer"
+    yield request("burr", [1., 1.], 2.), "defer"
+    yield request("pareto4", [0., math.inf], 2., 1.5), "defer"
+    yield request("invburr", y, 0.), "defer"
 
 
 BAD = [b"U1 gb2 1 0 1", b"U1 fpareto 1 0 1 2", b"U1 fpareto 1 0 1 2 3 4",
@@ -86,14 +95,13 @@ def produce(exe):
     if lines[:len(BAD)] != [b"error\n"] * len(BAD):
         raise AssertionError("producer accepted malformed request")
     records = []
-    for (req, words), line in zip(cases, lines[len(BAD):], strict=True):
+    for (req, expected), line in zip(cases, lines[len(BAD):], strict=True):
         c = decode_certificate(line, req)
-        found = (c.first, c.second) if c.status == "ok" else None
-        if words != found or encode_certificate(c) != line:
-            raise AssertionError((req, words, line))
+        found = (c.first, c.second) if c.status == "ok" else c.status
+        if expected != found or encode_certificate(c) != line:
+            raise AssertionError((req, expected, line))
         records.append(c)
-    count = sum(c.status == "ok" for c in records)
-    print(f"producer: {count} known pairs, {len(records)-count} deferrals, {len(BAD)} malformed")
+    print("producer", Counter(c.status for c in records), "malformed", len(BAD))
     return records
 
 
@@ -101,6 +109,15 @@ def alterations(records):
     seen = set()
     for c in records:
         r = c.request
+        if r.family == "cauchy":
+            for status in ("unbounded", "multiple", "unattained"):
+                if status != c.status:
+                    raw = encode_request(r)
+                    yield "wrong mass outcome", raw + raw[:-1] + b" " + status.encode() + b"\n"
+        if c.status == "invalid":
+            good = replace(r, words=(word(2.), word(3.)))
+            yield "positive excess", pair(replace(c, request=good))
+            yield "extra token", pair(c)[:-1] + b" 0\n"
         if c.mode == "disk" and c.first == 0:
             yield "negative zero center", pair(replace(c, first=word(-0.)))
             wrong = replace(r, words=(word(3.), *r.words[1:]))
@@ -147,7 +164,7 @@ def main():
     args = parser.parse_args()
     records = produce(args.producer.resolve())
     if not args.producer_only:
-        rows = [(c.request.family, pair(c), b"accept\n" if c.status == "ok" else b"reject\n")
+        rows = [(c.request.family, pair(c), b"accept\n" if c.status != "defer" else b"reject\n")
                 for c in records]
         rows.extend((name, data, b"reject\n") for name, data in alterations(records))
         rows.append(("recovery", pair(records[0]), b"accept\n"))

@@ -139,12 +139,16 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
                                Word threshold) {
   const double a = word_double(upper), b = word_double(lower), mu = word_double(threshold);
   if (!(a > 0 && b > 0) || !std::isfinite(a) || !std::isfinite(b) ||
-      !std::isfinite(mu) || xs.size() < 2) return "defer";
+      !std::isfinite(mu)) return "defer";
+  for (Word w : xs)
+    if (!std::isfinite(word_double(w))) return "defer";
+  for (Word w : xs)
+    if (word_double(w) <= mu) return "invalid";
+  if (xs.size() < 2) return "defer";
   std::vector<Real> logs;
   bool wide = false;
   for (Word w : xs) {
     const double x = word_double(w);
-    if (!std::isfinite(x) || !(x > mu)) return "defer";
     logs.push_back(log(Real(x) - Real(mu)));
     if (abs(logs.back()) >= asym::fine.reduction) return "defer";
     if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;

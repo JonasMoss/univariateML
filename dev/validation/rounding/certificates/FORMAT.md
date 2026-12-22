@@ -125,6 +125,18 @@ request.
 
 ### Joint Cauchy
 
+For finite data, Lean counts exact numerical equalities in the original
+sample, treating both zero encodings alike. The following single-token
+outcomes have no output words.
+
+| Token | Condition | Conclusion |
+|---|---|---|
+| `unbounded` | One atom has more than half the observations | Log likelihood tends to infinity as scale collapses there |
+| `multiple` | Two distinct atoms each have half | Several joint maximizers exist |
+| `unattained` | One atom has half and at least two other distinct values occur | The supremum is finite and no maximizer exists |
+
+Otherwise a proposed fit uses the disk format.
+
 ```text
 ok location scale 1 disk m s r U V
 ```
@@ -168,8 +180,13 @@ For equal transformed shapes, Lean can also establish both location
 signs by pairing log boxes in opposite sorted order. The left and right
 exponential enclosures are still required and checked.
 
-These six producers can return `defer` on unsupported data, nonunique
-maxima or inconclusive bounds. This conveys no statistical outcome.
+For all five rectangles the single token `invalid` certifies a violation
+of the strict fitting domain. Holds and data must be finite, shapes
+positive and at least one observation at or below the minimum. This
+makes no claim about an alternative likelihood defined at the endpoint.
+
+All six producers can return `defer` on unsupported data or inconclusive
+bounds. This conveys no statistical outcome.
 
 ### Profile witnesses
 

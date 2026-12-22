@@ -258,9 +258,14 @@ private def verify (request certificate : String) : Option Bool := do
   let suffix ← certificate.dropPrefix? (request ++ " ")
   if family == "cauchy" then
     guard (data.length == n)
+    if suffix.copy == "unbounded" then return decide (Cauchy.Disk.Check.Majority sample)
+    if suffix.copy == "multiple" then return decide (Cauchy.Disk.Check.Balanced sample)
+    if suffix.copy == "unattained" then return decide (Cauchy.Disk.Check.Split sample)
     let (ok, []) ← (disk sample).run (suffix.copy.splitOn " ") | none
     return ok
   if let some f := model family (words.drop n) then
+    if suffix.copy == "invalid" then
+      return decide (AsymmetricLogistic.Public.InvalidExcess f sample)
     let (ok, []) ← (asymmetric sample f).run (suffix.copy.splitOn " ") | none
     return ok
   guard (data.length ≤ n + 2)

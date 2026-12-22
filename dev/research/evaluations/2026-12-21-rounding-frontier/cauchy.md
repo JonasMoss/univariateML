@@ -11,6 +11,22 @@ from the two rational first-moment equalities with positive squared scale.
 The standard-library checker is a validation pilot.
 It leaves the C++ fitter unchanged. It applies to joint fits only.
 
+## When an atom has at least half the mass
+
+Before searching for a disk, count occurrences of each value, combining
+both signs of zero. At location $a$ with count $m$, the log likelihood
+as scale $s$ tends to zero is $(n-2m)\log s+O(1)$. A strict majority
+therefore proves divergence.
+
+For $2m=n$, the collapse value is a finite upper bound. By
+`half_supremum` in [Cauchy](../../../lean/UnivariateML/Family/Cauchy.lean),
+a maximizer $(u,s)$ must satisfy $(u-a)(u-b)+s^2=0$ for every observed
+$b\ne a$. A single other level gives a semicircle of maximizers.
+Two distinct other levels force $u=a$ and hence $s=0$, outside the
+domain. The [word checks](../../../lean/UnivariateML/Family/CauchyDiskCheck.lean)
+transfer rational equalities to decoded observations and prove the
+three classifications without selecting coefficients.
+
 ## Why a stationary point suffices
 
 Suppose there are at least three distinct observations. At a stationary

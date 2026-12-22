@@ -95,12 +95,20 @@ std::string propose(const std::vector<Word>& xs) {
     if (!std::isfinite(y)) return "defer";
     x.push_back(y);
   }
-  if (x.size() < 3) return "defer";
+  if (x.empty()) return "defer";
   std::sort(x.begin(), x.end());
+  // Equal finite values, including signed zeros, form one atom.
+  std::size_t largest = 0, levels = 0;
+  for (std::size_t i = 0; i < x.size();) {
+    std::size_t end = i + 1;
+    while (end < x.size() && x[end] == x[i]) ++end;
+    largest = std::max(largest, end - i);
+    ++levels;
+    i = end;
+  }
+  if (2*largest > x.size()) return "unbounded";
+  if (2*largest == x.size()) return levels == 2 ? "multiple" : "unattained";
   const auto mid = x.size()/2;
-  const auto gap = (x.size()-1)/2;
-  for (std::size_t i = gap; i < x.size(); ++i)
-    if (x[i] == x[i-gap]) return "defer";
   // A positive disk straddles zero. Reflection and uniqueness fix the
   // exact center independently of the disk width, as checked in Lean.
   bool reflected = true;
