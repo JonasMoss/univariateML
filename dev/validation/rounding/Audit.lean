@@ -312,3 +312,4 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Gompertz.ScaledCheck.unattained
 #print axioms UnivariateML.Gompertz.ScaledCheck.certified
 #print axioms UnivariateML.AsymmetricLogistic.Public.unbounded
+#print axioms UnivariateML.AsymmetricLogistic.Public.wide_certified

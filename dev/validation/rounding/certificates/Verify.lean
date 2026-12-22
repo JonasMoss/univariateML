@@ -204,19 +204,30 @@ private def checkHeld {n : ℕ} (f : Held.Family) (center : Bool) (xs : Fin n �
     return Held.check 6 34 f center xs fixed mu w v
   | _ => failure
 
+private def binaryExponent : Parser ℤ := do
+  let s ← token
+  guard (s.utf8ByteSize ≤ 5)
+  let some e := s.toInt? | failure
+  guard (-1074 ≤ e && e ≤ 1023 && toString e == s)
+  return e
+
 private def disk {n : ℕ} (xs : Fin n → ℕ) : Parser Bool := do
   guard ((← token) == "ok")
   let a ← outputWord
   let b ← outputWord
   guard (Generic.Binary64.mag a < stop && 0 < b && b < stop)
-  guard ((← token) == "1" && (← token) == "disk")
+  guard ((← token) == "1")
+  let mode ← token
+  guard (mode == "disk" || mode == "disk2")
+  let e ← if mode == "disk2" then binaryExponent else pure 0
+  let factor := (2 : ℚ) ^ e
   let m ← grid 80 50
   let s ← grid 80 50
   let r ← grid 80 50
   let u ← grid 80 50
   let v ← grid 80 50
   guard (← get).isEmpty
-  return decide (Cauchy.Disk.Check.Accept xs m s r u v a b)
+  return decide (Cauchy.Disk.Check.Accept xs (m*factor) (s*factor) r u v a b)
 
 private def model (family : String) (holds : List ℕ) :
     Option AsymmetricLogistic.Public.Model := do
@@ -237,7 +248,8 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (0 < a && a < stop && 0 < b && b < stop)
   guard ((← token) == "1")
   let mode ← token
-  guard (mode == "asym" || mode == "asymfine")
+  guard (mode == "asym" || mode == "asymfine" || mode == "asym2")
+  let e ← if mode == "asym2" then binaryExponent else pure 0
   let fine := mode == "asymfine"
   let read := readBox (if fine then grid 70 48 else grid 50 30)
   let z ← boxes n read
@@ -247,6 +259,8 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     (← boxes n read) (← boxes n read)
   let s ← read
   guard (← get).isEmpty
+  if mode == "asym2" then
+    return decide (AsymmetricLogistic.Public.WideAccept f xs z w s e a b)
   let (m, d) := if fine then (64, 48) else (16, 32)
   return decide (AsymmetricLogistic.Public.Accept m d f xs z w s a b)
 

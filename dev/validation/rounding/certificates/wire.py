@@ -97,6 +97,7 @@ class Certificate:
     scale_box: Box | None = None
     tags: tuple[int, ...] = ()
     growth: tuple[int, ...] = ()
+    exponent: int | None = None
 
 
 class _Reader:
@@ -216,22 +217,25 @@ def _profile(reader, request):
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
     if family == "cauchy":
-        if reader.token() != b"disk":
+        mode = reader.token().decode("ascii")
+        if mode not in ("disk", "disk2"):
             raise ValueError("missing disk")
+        exponent = reader.integer(-1074, 1023) if mode == "disk2" else None
         disk = (reader.integer(-DISK_MAX, DISK_MAX), reader.integer(1, DISK_MAX),
                 reader.integer(1, DISK_MAX), reader.integer(0, DISK_MAX),
                 reader.integer(0, DISK_MAX))
-        return Certificate(request, "ok", first, second, flag, mode="disk", disk=disk)
+        return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if mode not in ("asym", "asymfine"):
+        if mode not in ("asym", "asymfine", "asym2"):
             raise ValueError("missing asymmetric rectangle")
+        exponent = reader.integer(-1074, 1023) if mode == "asym2" else None
         limit = ASYM_FINE_MAX if mode == "asymfine" else ASYM_MAX
         z = tuple(reader.box(limit) for _ in range(n))
         c, k = reader.box(limit), reader.box(limit)
         faces = tuple(reader.box(limit) for _ in range(4 * n))
         return Certificate(request, "ok", first, second, flag, z, c=c, k=k, faces=faces,
-                           mode=mode, scale_box=reader.box(limit))
+                           mode=mode, scale_box=reader.box(limit), exponent=exponent)
     mode = None
     if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
             family != "logistic" and reader.peek in (b"wide", b"fine") or
@@ -301,6 +305,8 @@ def encode_certificate(certificate: Certificate) -> bytes:
 
     if certificate.mode is not None:
         fields.append(certificate.mode)
+    if certificate.exponent is not None:
+        fields.append(_number(certificate.exponent))
     fields.extend(map(_number, certificate.tags + certificate.growth + certificate.disk))
     for box in certificate.z:
         add_box(box)
