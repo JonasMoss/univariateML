@@ -264,9 +264,11 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     // Cap the smaller shape so the reduced exponential grid can still
     // resolve the local location probes near the response zero.
     if (xs.size() > 2 && std::min(a,b) <= 0x1p32) {
-      auto proposal = asym_tail::propose(logs, a, b);
+      // An exact split can cancel the saturated score to working
+      // precision even at a wrong location. Try the gap first.
+      auto proposal = asym_even::propose(logs, a, b);
       if (proposal != "defer") return proposal;
-      return asym_even::propose(logs, a, b);
+      return asym_tail::propose(logs, a, b);
     }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };
