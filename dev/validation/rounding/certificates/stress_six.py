@@ -56,7 +56,7 @@ def rectangles(family, rng):
 
     for i in range(48):
         x = rng.randint(1, 2**20)/1024
-        yield "constant", sample([x]*(2 + i % 5), 2., 1.), None
+        yield "constant", sample([x]*(2 + i % 5), 2., 1.), "unbounded"
 
     for i in range(192):
         # First 12 cases straddle the extended log bound 64, then span

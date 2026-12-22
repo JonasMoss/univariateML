@@ -24,6 +24,19 @@ class Wire(unittest.TestCase):
             self.assertEqual(wire.encode_certificate(c), data)
             self.assertEqual(wire.decode_certificate(data, r), c)
 
+    def test_joint(self):
+        h = wire.Certificate(wire.Request("huber", (1, 2), 3), "ok", 2**63, 0, 0,
+                             mode="core", tags=(1, 2))
+        g = wire.Certificate(wire.Request("gompertz", (1, 2)), "ok", 0, 2, 0,
+                             mode="growth", growth=(2**107, -1280))
+        for c in (h, g):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), c.request), c)
+        for bad in (replace(h, tags=(1,)), replace(h, tags=(1, 3)), replace(h, flag=1),
+                    replace(g, growth=(2**108, 1)), replace(g, growth=(2**107, -1281)),
+                    replace(g, flag=1), replace(g, first=2**63)):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))

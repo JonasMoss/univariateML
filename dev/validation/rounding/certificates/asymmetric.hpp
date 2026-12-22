@@ -144,7 +144,9 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (!std::isfinite(word_double(w))) return "defer";
   for (Word w : xs)
     if (word_double(w) <= mu) return "invalid";
-  if (xs.size() < 2) return "defer";
+  if (std::all_of(xs.begin(), xs.end(), [&](Word w) {
+        return word_double(w) == word_double(xs.front());
+      })) return "unbounded";
   std::vector<Real> logs;
   bool wide = false;
   for (Word w : xs) {

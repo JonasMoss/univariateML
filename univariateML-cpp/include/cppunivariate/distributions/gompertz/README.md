@@ -157,3 +157,8 @@ The [joint research checker](../../../../../dev/research/joint-profiles.md#joint
 replays the dispersion decision and both binary64 coefficients using
 rational interval bounds. This experiment leaves the native fitter and
 its tolerance checks unchanged.
+
+The [U1 proposal](../../../../../dev/validation/rounding/certificates/gompertz.hpp)
+requires independent [Lean replay](../../../../../dev/lean/UnivariateML/Family/GompertzScaledCheck.lean)
+of the scaled growth bracket and both rounding cells. A positive hazard
+can round to zero. Check the domain flag before using the returned pair.

@@ -135,3 +135,11 @@ values below $10^{20}$. Newton iteration stops after 96 steps.
 See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)
 for verification. This research producer leaves installed fitters unchanged.
+
+### Constant samples
+
+For common positive excess $y$, choose scale $s=y$. Each log density
+then equals $\log k$ plus a fixed constant. The
+[typed checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+constructs a positive power exceeding any proposed log-likelihood bound
+and proves `unbounded` on exact equality of the observations.

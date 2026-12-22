@@ -98,6 +98,24 @@ both sides of the exact face at $(0,1,1,4)$ and the full binary64
 exponent span. The second also generates fresh witnesses for these and
 16 seeded samples and compares with the Arb pilot.
 
+### Standalone U1 Gompertz replay
+
+The [C++ producer](../validation/rounding/certificates/gompertz.hpp)
+uses the exact dispersion comparison, then bisects in $t=bM$ with
+$M=\max x_i$. It encodes a narrow dyadic bracket for $b$ using a
+108-bit mantissa. The proposal can defer, for example if the normalized
+root is below $2^{-44}$, the bracket straddles a rounding cut or an
+output overflows.
+
+[GompertzScaledCheck](../lean/UnivariateML/Family/GompertzScaledCheck.lean)
+uses the same scaled identity as the Python pilot. For each $e^{-v}$,
+it starts with a 56-term Taylor enclosure at $-\min(v,2048)/4096$,
+then squares 12 times, rounding outwards on a $2^{-2560}$ grid.
+For $v>2048$ the lower bound becomes zero. This preserves a rigorous
+upper bound even when the hazard rounds to zero. Both output words
+require successful Lean replay. The checker separately certifies
+negative data, constant samples and an unattained exponential limit.
+
 ## Transformed gamma with shape1 held
 
 Let k = shape1 > 0, p = shape2 > 0, c = scale > 0.

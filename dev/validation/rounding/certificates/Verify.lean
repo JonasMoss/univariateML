@@ -1,3 +1,5 @@
+import UnivariateML.Family.HuberCheck
+import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.AsymmetricLogisticPublic
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
@@ -248,6 +250,44 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   let (m, d) := if fine then (64, 48) else (16, 32)
   return decide (AsymmetricLogistic.Public.Accept m d f xs z w s a b)
 
+private def huber {n : ℕ} (xs : Fin n → ℕ) (cutoff : ℕ) : Parser Bool := do
+  match ← token with
+  | "multiple" => return decide (Huber.Check.Multiple xs cutoff)
+  | "unbounded" => return decide (Huber.Check.Unbounded xs cutoff)
+  | "ok" =>
+    let u ← outputWord
+    let v ← outputWord
+    guard (Generic.Binary64.mag u < stop && v < stop)
+    guard ((← token) == (if v == 0 then "0" else "1"))
+    guard ((← token) == "core")
+    let tags ← Vector.ofFnM (n := n) fun _ ↦ outputWord
+    return decide (Huber.Check.Accept xs cutoff tags.get u v)
+  | _ => failure
+
+private def gompertz {n : ℕ} (xs : Fin n → ℕ) : Parser Bool := do
+  guard ((List.ofFn xs).all PortableRational.ok)
+  let x := rational ∘ xs
+  match ← token with
+  | "invalid" => return decide (Gompertz.ScaledCheck.Invalid x)
+  | "unbounded" => return decide (Gompertz.ScaledCheck.Unbounded x)
+  | "unattained" => return decide (Gompertz.ScaledCheck.Unattained x)
+  | "ok" =>
+    let a ← outputWord
+    let b ← outputWord
+    guard (a < stop && b < stop)
+    guard ((← token) == (if a == 0 || b == 0 then "0" else "1"))
+    guard ((← token) == "growth")
+    let m ← grid 33 0
+    guard (2^107 ≤ m ∧ m < 2^108)
+    let s ← token
+    guard (s.utf8ByteSize ≤ 5)
+    let some k := s.toInt? | failure
+    guard (-1280 ≤ k && k ≤ 1024 && toString k == s)
+    let scale := (2 : ℚ) ^ k
+    let M := (List.ofFn x).foldl max 0
+    return decide (Gompertz.ScaledCheck.Accept x M ((m-1)*scale) ((m+2)*scale) a b)
+  | _ => failure
+
 private def verify (request certificate : String) : Option Bool := do
   let "U1" :: family :: count :: data := request.splitOn " " | none
   let n ← word count
@@ -256,6 +296,15 @@ private def verify (request certificate : String) : Option Bool := do
   let xs := (words.take n).toArray
   let sample := fun i : Fin xs.size ↦ xs[i]
   let suffix ← certificate.dropPrefix? (request ++ " ")
+  if family == "huber" then
+    guard (data.length == n + 1)
+    let some cutoff := words[n]? | none
+    let (ok, []) ← (huber sample cutoff).run (suffix.copy.splitOn " ") | none
+    return ok
+  if family == "gompertz" then
+    guard (data.length == n)
+    let (ok, []) ← (gompertz sample).run (suffix.copy.splitOn " ") | none
+    return ok
   if family == "cauchy" then
     guard (data.length == n)
     if suffix.copy == "unbounded" then return decide (Cauchy.Disk.Check.Majority sample)
@@ -264,6 +313,8 @@ private def verify (request certificate : String) : Option Bool := do
     let (ok, []) ← (disk sample).run (suffix.copy.splitOn " ") | none
     return ok
   if let some f := model family (words.drop n) then
+    if suffix.copy == "unbounded" then
+      return decide (AsymmetricLogistic.Public.Constant f sample)
     if suffix.copy == "invalid" then
       return decide (AsymmetricLogistic.Public.InvalidExcess f sample)
     let (ok, []) ← (asymmetric sample f).run (suffix.copy.splitOn " ") | none

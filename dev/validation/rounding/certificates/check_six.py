@@ -74,11 +74,13 @@ def fixtures():
     yield request("burr", [-1., 2.], 2.), "invalid"
     yield request("pareto4", shifted, 2., 1.5), "invalid"
 
+    yield request("burr", [1., 1.], 2.), "unbounded"
+    yield request("pareto4", [-0., 0.], 2., -1.), "unbounded"
+
     # A deferral carries no likelihood classification.
     yield request("cauchy", [1., 2., math.inf]), "defer"
     yield request("gb2", y, -1., 1.), "defer"
     yield request("fpareto", shifted, 2., 1., math.nan), "defer"
-    yield request("burr", [1., 1.], 2.), "defer"
     yield request("pareto4", [0., math.inf], 2., 1.5), "defer"
     yield request("invburr", y, 0.), "defer"
 
@@ -114,6 +116,9 @@ def alterations(records):
                 if status != c.status:
                     raw = encode_request(r)
                     yield "wrong mass outcome", raw + raw[:-1] + b" " + status.encode() + b"\n"
+        if c.status == "unbounded" and r.family != "cauchy":
+            varied = replace(r, words=(word(1.), word(math.nextafter(1., 2.))))
+            yield "varying data", pair(replace(c, request=varied))
         if c.status == "invalid":
             good = replace(r, words=(word(2.), word(3.)))
             yield "positive excess", pair(replace(c, request=good))

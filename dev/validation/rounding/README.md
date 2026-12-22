@@ -6,9 +6,10 @@
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
 The [portable certificate replay](certificates/README.md)
-covers **43 configurations** in a separate Lean process. These include
+covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
-producer adds joint Cauchy and five models with held shapes. These six
+producer adds joint Cauchy, fixed-cutoff Huber, joint Gompertz and five
+models with held shapes. These eight
 routes require Lean acceptance before either word can be used.
 Replay uses the original sample and held words.
 The producer can still defer on individual samples.
@@ -147,6 +148,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricLogisticPublic \
+  UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
   UnivariateML.Family.AsymmetricLogisticCheck UnivariateML.Family.GompertzCheck \
   UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
@@ -161,9 +163,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/CauchyDiskChecks.lean)
 ```
 
-Lean 4.36.0 built these 63 targets and their imports. The
+The reproduction commands list 65 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 240 audited theorems.
+`Classical.choice` and `Quot.sound` for the 249 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

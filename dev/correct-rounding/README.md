@@ -7,9 +7,10 @@
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **43 configurations** in a separate Lean process. These include
+covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
-producer adds joint Cauchy and five models with held shapes. These six
+producer adds joint Cauchy, fixed-cutoff Huber, joint Gompertz and five
+models with held shapes. These eight
 routes require Lean acceptance before either word can be used.
 Replay uses the original sample and held words.
 The producer can still defer on individual samples.

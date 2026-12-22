@@ -7,14 +7,14 @@ and give [Verify.lean](Verify.lean) the original request followed by the
 producer's response. Only use the outcome in the accepted record. The
 verifier reads data from stdin and never evaluates generated source.
 
-U1 covers **43 configurations** with samples of 1 to 64
+U1 covers **45 configurations** with samples of 1 to 64
 observations. Supply the held parameter and any Fréchet threshold as
 separate original words in the order given in the [format](FORMAT.md).
 
 * The [Cauchy disk](cauchy.hpp) and [asymmetric rectangles](asymmetric.hpp)
-  are standalone C++ proposals. Their six routes are additional to the
+  together with [Huber](huber.hpp) and [Gompertz](gompertz.hpp) add eight routes to the
   37 header-only fits. Only Lean replay certifies the two output words.
-  See the [trial](#six-additional-joint-fits) below.
+  See the [trial](#six-additional-joint-fits) and [stress report](stress_six.md).
 * For all 14 fixed-width configurations Lean recomputes the full outcome,
   including any held parameter. [PortableExact](../../../lean/UnivariateML/Family/PortableExact.lean)
   handles 13 configurations alongside the original [normal checker](../../../lean/UnivariateML/Family/Certificate.lean).
@@ -79,6 +79,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
   UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricLogisticPublic \
+  UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
@@ -86,6 +87,8 @@ dir=dev/validation/rounding/certificates
 g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
   -isystem /workspace/.univariateML-env/library/BH/include "$dir/produce.cpp" -o /tmp/u-produce
 python3 "$dir/test_wire.py"
+# check_joint.py uses python-flint for the independent Gompertz reference.
+python3 "$dir/check_joint.py" /tmp/u-produce
 python3 "$dir/check_six.py" /tmp/u-produce
 python3 "$dir/trial_six.py" /tmp/u-produce
 python3 "$dir/check_rational.py" /tmp/u-produce
@@ -109,12 +112,29 @@ For batches, alternate the original request and response for each sample,
 close stdin and require exactly one verdict per pair and successful process
 exit. [check_bridge.py](check_bridge.py) implements these checks.
 
+## Huber and Gompertz
+
+[Joint checks](check_joint.py) compare the original input words and C++
+proposals against the [exact Python Huber solver](../huber.py) and
+[Gompertz reference](../gompertz_witness.py) before independent Lean replay.
+
+* Huber gave 1,600 rounded pairs, 129 nontrivial maximizing intervals
+  and two unbounded outcomes. The 1,724-case grid includes all-tail
+  equalities. Further samples cover signed zeros, subnormals and extreme
+  finite exponents. The split search runs outside Lean.
+* Gompertz gave seven rounded pairs, two exponential boundary suprema,
+  two unbounded likelihoods and one invalid sample. The tests include
+  rescaling by powers of two, adjacent inputs and a hazard that rounds
+  to zero. A zero domain flag rules out using the pair in a density.
+* Lean also checked the rejection of 16 altered claims, including
+  adjacent output words, incorrect witnesses and malformed fields.
+
 ## Six additional joint fits
 
 [Known-answer tests](check_six.py) covered 24 coefficient pairs, including
 six paired log samples and ten fine-grid fits. The producer rejected six
-malformed requests. Lean accepted 24 expected pairs, ten classifications and
-one recovery pair. It rejected six deferrals and 86 altered or malformed
+malformed requests. Lean accepted 24 expected pairs, 12 classifications and
+one recovery pair. It rejected five deferrals and 88 altered or malformed
 pairs, including incorrect classifications.
 
 [The trial](trial_six.py) uses seed 6973 and eight inputs per family.

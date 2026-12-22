@@ -1,7 +1,7 @@
 # U1 portable fit certificates
 
 U1 covers 14 fixed-width fits, eight rational searches, five joint profile
-fits, a joint Cauchy disk, five held-shape rectangles and ten profile fits
+fits, joint Cauchy, Huber and Gompertz, five held-shape rectangles and ten profile fits
 with a single free parameter. Each certificate is plain ASCII data.
 A verifier needs the **original request supplied independently**. After
 acceptance, use the outcome, words and domain flag from the verified record.
@@ -13,7 +13,7 @@ One line ends with a mandatory LF, including the last line. Allow at most
 65,536 bytes before LF. Use exactly one ASCII space between fields, with
 no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Negative box
-endpoints, probe shifts and Cauchy disk locations take a minus sign. Reject `-0`, plus
+endpoints, probe shifts, growth exponents and Cauchy disk locations take a minus sign. Reject `-0`, plus
 signs and extra fields.
 
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
@@ -60,6 +60,8 @@ at least 2⁶³ to recover the signed integer.
 | `logistic` | binary64 | — | location, scale |
 | `loglogistic` | binary64 | — | shape, scale |
 | `cauchy` | binary64 | — | location, scale |
+| `huber` | binary64 | cutoff | location, scale |
+| `gompertz` | binary64 | — | initial hazard, growth |
 | `gb2` | binary64 | shape1, shape3 | shape2, scale |
 | `fpareto` | binary64 | shape1, shape3, minimum | shape2, scale |
 | `burr` | binary64 | shape1 | shape2, scale |
@@ -123,6 +125,35 @@ still preserves all zero signs. An overflow in either output applies to the
 whole pair. The native work limit can produce `defer` even for a legal
 request.
 
+### Fixed-cutoff Huber
+
+```text
+ok location scale flag core tag[n]
+```
+
+The cutoff must be positive and finite. Tags in original input order
+denote core (0), left tail (1) and right tail (2). Knots can have more
+than one valid label. Lean recomputes the scale equation, checks the
+pieces and uniqueness, and rounds both affine expressions. The location
+is signed, the scale nonnegative. The flag is 1 exactly when the scale
+word is positive. Constant samples give `unbounded`. A nontrivial
+maximizing location interval gives `multiple` without coefficient words.
+
+### Joint Gompertz
+
+```text
+ok hazard growth flag growth m k
+```
+
+The second `growth` is literal. The two words must be nonnegative
+and finite. The flag is 1 exactly when both are positive. The integers
+satisfy 2¹⁰⁷ ≤ m < 2¹⁰⁸ and −1280 ≤ k ≤ 1024. The growth bracket is
+[(m−1) 2ᵏ, (m+2) 2ᵏ]. Lean recomputes the sample maximum and uses
+it to scale the exponential bounds at both endpoints. A finite sample
+with a negative observation gives `invalid`. A nonnegative constant
+sample gives `unbounded`. For nonnegative varying data, n Σx² ≥ 2(Σx)²
+gives `unattained` at the exponential boundary.
+
 ### Joint Cauchy
 
 For finite data, Lean counts exact numerical equalities in the original
@@ -185,7 +216,10 @@ of the strict fitting domain. Holds and data must be finite, shapes
 positive and at least one observation at or below the minimum. This
 makes no claim about an alternative likelihood defined at the endpoint.
 
-All six producers can return `defer` on unsupported data or inconclusive
+Constant positive excesses give `unbounded` because the power can
+diverge at scale equal to the common excess.
+
+All eight standalone producers can return `defer` on unsupported data or inconclusive
 bounds. This conveys no statistical outcome.
 
 ### Profile witnesses

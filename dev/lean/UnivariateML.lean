@@ -104,6 +104,7 @@ public import UnivariateML.Generic.ExpFamily
 public import UnivariateML.Family.CMP
 public import UnivariateML.Family.Huber
 public import UnivariateML.Family.HuberActive
+public import UnivariateML.Family.HuberCheck
 public import UnivariateML.Family.Paralogistic
 public import UnivariateML.Family.Ged
 public import UnivariateML.Family.TransformedGamma
@@ -559,6 +560,7 @@ public import UnivariateML.Family.J5Gamma
 public import UnivariateML.Family.J5Ged
 public import UnivariateML.Family.J5Gompertz
 public import UnivariateML.Family.GompertzCheck
+public import UnivariateML.Family.GompertzScaledCheck
 public import UnivariateML.Family.J4BBinom
 public import UnivariateML.Family.J4BNBinom
 public import UnivariateML.Family.J4CMP

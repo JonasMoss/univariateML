@@ -19,7 +19,7 @@ export LEAN_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 nice -n 10 python3 dev/validation/rounding/certificates/stress_six.py /tmp/u-produce
 ```
 
-The run used revision `67865cb85`, CPython 3.12.14 and seed 4516973.
+The baseline used revision `67865cb85`. Both runs used CPython 3.12.14 and seed 4516973.
 SHA-256 of the concatenated U1 requests, including LF terminators, was
 `c2cdd234a2ec69ac693a638cdee5211e3b44ac6189f2f0fdffe96169e5703884`.
 There were 2,592 requests and 2,591 distinct request lines. The Pareto IV
@@ -30,15 +30,15 @@ adjacent-word group drew the same request twice. Both occurrences count.
 | Family | Rounded pairs | Other outcomes | Deferred | Proposals rejected |
 |---|---:|---:|---:|---:|
 | Cauchy | 148 | 216 | 68 | 0 |
-| GB2 | 52 | 144 | 236 | 0 |
-| F-Pareto | 53 | 144 | 235 | 0 |
-| Burr | 53 | 144 | 235 | 0 |
-| Inverse Burr | 53 | 144 | 235 | 0 |
-| Pareto IV | 53 | 144 | 235 | 0 |
-| **Total** | **412** | **936** | **1,244** | **0** |
+| GB2 | 52 | 192 | 188 | 0 |
+| F-Pareto | 53 | 192 | 187 | 0 |
+| Burr | 53 | 192 | 187 | 0 |
+| Inverse Burr | 53 | 192 | 187 | 0 |
+| Pareto IV | 53 | 192 | 187 | 0 |
+| **Total** | **412** | **1,176** | **1,004** | **0** |
 
-Lean accepted 1,348 proposals. Each accepted pair certifies nearest-even
-rounding of both coordinates. Each of the 1,244 deferrals was rejected
+Lean accepted 1,588 proposals, up from 1,348 on the baseline. Each accepted pair certifies nearest-even
+rounding of both coordinates. Each of the 1,004 deferrals was rejected
 as required. A deferral supplies no statistical classification.
 
 * Cauchy used shuffled signed zeros and adjacent positive words across
@@ -53,6 +53,13 @@ as required. A deferral supplies no statistical classification.
 * Of the 120 ordinary held-shape samples, 119 gave rounded pairs. The
   remaining GB2 example is below.
 
+**The second run resolved 240 constant samples.** At common positive
+excess $y$, fix scale $s=y$ and take power $k$ to infinity. Each
+log density is $\log k$ plus a constant. The
+[Lean proof](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+constructs a power exceeding any proposed log-likelihood bound.
+The input digest remained unchanged.
+
 ## Remaining cases
 
 **Extreme ranges account for 1,003 deferrals.** Cauchy used three levels
@@ -63,13 +70,6 @@ $2^{-e}$ or $2^{-e-51}$. When shifted, the minimum was the negative of
 the small observation, keeping the smallest excess positive. Only five
 per family fit the producer's log magnitude limit of 64. All five
 gave rounded pairs. The other 187 per family hit the range guard.
-
-**Constant excesses account for 240 deferrals.** The log data have zero
-span, so the [rectangle search](asymmetric.hpp) stops. At common
-positive excess $y$, fix scale $s=y$ and take power $k$ to infinity.
-Then $t=k(\log y-\log s)=0$, so the [log density](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
-is $\log k$ plus a constant. This gives a direct route to a future
-`unbounded` certificate. The current run counted these as deferrals.
 
 **One ordinary GB2 request missed the rectangle.** The observations were
 $5.625,6.5625,0.375$ with shapes $A=2,B=3$. A numerical check of the

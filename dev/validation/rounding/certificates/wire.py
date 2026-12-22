@@ -28,7 +28,7 @@ PAIR_RATIONAL = {"hcauchy", "ht", "fatigue"}
 RATIONAL = CENTER_DF | PAIR_RATIONAL | {"cauchy_scale", "hcauchy_scale"}
 ASYM = {"gb2", "fpareto", "burr", "pareto4", "invburr"}
 TWO_FIXED = HELD_FRECHET | CENTER_DF | {"gb2", "fpareto", "pareto4"}
-FIXED = ASYM | HELD | (RATIONAL - {"hcauchy"}) | {
+FIXED = {"huber"} | ASYM | HELD | (RATIONAL - {"hcauchy"}) | {
     "frechet", "normal_mean", "normal_sd", "halfnormal_center", "halfnormal_spread",
     "laplace", "binomial", "negbinomial", "discrete_laplace",
 }
@@ -39,14 +39,14 @@ EXACT = PAIR_EXACT | {"normal_mean", "normal_sd", "halfnormal_center",
 PROFILE = {"gumbel", "frechet", "weibull", "logistic", "loglogistic"}
 COMPACT = EXACT | RATIONAL
 PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
-FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy"}
+FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy", "huber", "gompertz"}
 UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
-    "invalid": COMPACT | ASYM,
-    "unbounded": UNBOUNDED_FITS | {"cauchy"},
+    "invalid": COMPACT | ASYM | {"gompertz"},
+    "unbounded": UNBOUNDED_FITS | ASYM | {"cauchy", "huber", "gompertz"},
     "overflow": UNBOUNDED_FITS,
-    "multiple": {"cauchy", "rayleigh", "binomial", "negbinomial"},
-    "unattained": {"cauchy", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
+    "multiple": {"cauchy", "huber", "rayleigh", "binomial", "negbinomial"},
+    "unattained": {"cauchy", "gompertz", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
 
 
@@ -95,6 +95,8 @@ class Certificate:
     e_upper: tuple[Box, ...] = ()
     disk: tuple[int, ...] = ()
     scale_box: Box | None = None
+    tags: tuple[int, ...] = ()
+    growth: tuple[int, ...] = ()
 
 
 class _Reader:
@@ -190,6 +192,19 @@ def _profile(reader, request):
     family = request.family
     n = len(request.words)
     last = 0x7fefffffffffffff
+    if family in ("huber", "gompertz"):
+        first = reader.integer()
+        second = reader.integer(0, last)
+        flag = reader.integer(0, 1)
+        mode = reader.token().decode("ascii")
+        if family == "huber" and mode == "core" and first % 2**63 <= last and flag == bool(second):
+            return Certificate(request, "ok", first, second, flag, mode=mode,
+                               tags=tuple(reader.integer(0, 2) for _ in range(n)))
+        if (family == "gompertz" and mode == "growth" and first <= last
+                and flag == bool(first and second)):
+            growth = (reader.integer(2**107, 2**108-1), reader.integer(-1280, 1024))
+            return Certificate(request, "ok", first, second, flag, mode=mode, growth=growth)
+        raise ValueError("invalid joint certificate")
     if family in ("cauchy", "gumbel", "logistic", "gumbel_location", "logistic_location"):
         first = reader.integer()
         if first % 2**63 > last:
@@ -286,7 +301,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
 
     if certificate.mode is not None:
         fields.append(certificate.mode)
-    fields.extend(map(_number, certificate.disk))
+    fields.extend(map(_number, certificate.tags + certificate.growth + certificate.disk))
     for box in certificate.z:
         add_box(box)
     for probe in (certificate.a, certificate.b):

@@ -16,8 +16,8 @@ two held shapes in the transformed objective.
 ## Deviations
 The checker uses binary64 observations and rational holds. Every observation
 must strictly exceed the fixed threshold for an estimate. InvalidExcess
-checks violations of this fitting contract. Constant
-samples, decoding binary64 holds and generation of witnesses are separate.
+checks violations of this fitting contract. Decoding binary64 holds and
+generation of witnesses are separate.
 -/
 
 @[expose] public section
@@ -159,6 +159,39 @@ theorem invalid_excess {f : Model} {xs : Fin n → ℕ} (h : InvalidExcess f xs)
   have ht := hx i
   rw [← cast_rational] at ht
   exact (not_lt_of_ge (Rat.cast_le.mpr hi)) ht
+
+/-- A common positive excess is an exact scale at which the power
+can diverge while every standardized log excess remains zero. -/
+def Constant (f : Model) (xs : Fin n → ℕ) :=
+  0 < f.upper ∧ 0 < f.lower ∧ (∀ i, finite (xs i)) ∧
+  ∃ j, f.threshold < rational (xs j) ∧ ∀ i, rational (xs i) = rational (xs j)
+
+instance (f : Model) (xs : Fin n → ℕ) : Decidable (Constant f xs) := by
+  unfold Constant finite
+  infer_instance
+
+theorem unbounded {f : Model} {xs : Fin n → ℕ} (h : Constant f xs) :
+    ¬ BddAbove (likelihood f (decode ∘ xs) '' positive) := by
+  obtain ⟨_, _, _, j, hj, he⟩ := h
+  let y := decode (xs j) - (f.threshold : ℝ)
+  have hy : 0 < y := by
+    unfold y
+    rw [← cast_rational]
+    exact sub_pos.mpr (Rat.cast_lt.mpr hj)
+  have hx (i : Fin n) : decode (xs i) - (f.threshold : ℝ) = y := by
+    simp only [y, ← cast_rational, he i]
+  rintro ⟨M, hM⟩
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.zero_lt_of_lt j.isLt).ne'
+  let t := (M+1)/n + loss f.upper f.lower 0 - (normalizer f - log y)
+  have hk : (exp t, y) ∈ positive := ⟨exp_pos _, hy⟩
+  have hv : likelihood f (decode ∘ xs) (exp t, y) = M+1 := by
+    simp only [likelihood, Function.comp_apply, hx, density_eq f hy hy,
+      sub_self, mul_zero, log_exp, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+    unfold t
+    field_simp
+    ring
+  exact (not_le_of_gt (lt_add_one M)) (hv ▸ hM ⟨_, hk, rfl⟩)
 
 /-- Witnesses refer to the logs of the exact excesses. Public output order is
 shape2, scale, the reverse of the order in the transformed rectangle. -/

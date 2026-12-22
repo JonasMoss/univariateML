@@ -451,5 +451,6 @@ excesses to certify symmetric two-level samples. A finer grid covers
 adjacent observations and increases the log range to 64. Use the words
 only after Lean accepts their U1 certificate. With finite data and
 valid holds, a nonpositive excess gives a verified `invalid` outcome
-under the strict fitting contract.
+under the strict fitting contract. Constant positive excesses give
+a verified `unbounded` outcome.
 The installed fitter keeps its existing accuracy contract.
