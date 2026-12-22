@@ -268,7 +268,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       // precision even at a wrong location. Try the gap first.
       auto proposal = asym_even::propose(logs, a, b);
       if (proposal != "defer") return proposal;
-      return asym_tail::propose(logs, a, b, low-rect::Rat(mu));
+      return asym_tail::propose(logs, a, b, low-rect::Rat(mu), high-rect::Rat(mu));
     }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };

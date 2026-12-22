@@ -122,7 +122,8 @@ struct Problem {
 };
 
 std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
-                    const rect::Rat& minimum) {
+                    const rect::Rat& minimum, const rect::Rat& maximum,
+                    bool narrow = false) {
   auto sorted = logs;
   std::sort(sorted.begin(), sorted.end());
   // At saturation the observations below the pivot contribute -B,
@@ -148,7 +149,7 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
   // For large unequal shapes, location uncertainty is multiplied by
   // both the response derivative and the offset from the response zero.
   // Widen the power bracket while still checking the rounding cell.
-  const Real eps = small > 1 ? Real("1e-18") : Real("1e-24");
+  const Real eps = small > 1 && !narrow ? Real("1e-18") : Real("1e-24");
   const Box precision = asym::around(slope, k, eps*k);
   if (!asym::fits(slope, precision, power)) return "defer";
   const Real radius = 8*eps*(problem.span+abs(delta)) + Real("1e-44");
@@ -175,17 +176,33 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
       out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
           << " 1 asymtail " << exponent << ' ';
     } else {
-      // The scale is strictly below the minimum excess. At a midpoint
-      // choose the word on its left, regardless of significand parity.
+      // A large log shape ratio can make the transported scale box
+      // straddle a rounding cut. Retry the narrower power bracket
+      // before resorting to a one-sided scale check.
+      if (small > 1 && !narrow) return propose(logs, A, B, minimum, maximum, true);
+
+      // At a pivot midpoint the location score determines which
+      // neighbour owns the fit, regardless of significand parity.
       using rect::Rat;
-      if (pivot != sorted.front() || !(2*logs.size()*A < B)) return "defer";
-      double w = double(minimum);
+      const bool above = pivot == sorted.back() && 2*logs.size()*B < A;
+      if (!above && !(pivot == sorted.front() && 2*logs.size()*A < B)) return "defer";
+      const Rat& excess = above ? maximum : minimum;
+      double w = double(excess);
       if (!(w > 0) || !std::isfinite(w)) return "defer";
-      if (2*minimum <= Rat(w)+Rat(std::nextafter(w, 0.))) w = std::nextafter(w, 0.);
+      const double toward = std::nextafter(w, above ? INFINITY : 0.);
+      if (!std::isfinite(toward)) return "defer";
+      const Rat edge = Rat(w)+Rat(toward);
+      if (above ? 2*excess >= edge : 2*excess <= edge) w = toward;
       const double next = std::nextafter(w, INFINITY);
-      if (!(w > 0) || !std::isfinite(next) || 2*minimum > Rat(w)+Rat(next) ||
-          2*minimum*(1+Rat(center.lo)/asym::fine.unit) <= Rat(w)+Rat(std::nextafter(w, 0.)))
+      if (!(w > 0) || !std::isfinite(next)) return "defer";
+      const Rat left = Rat(w)+Rat(std::nextafter(w, 0.)), right = Rat(w)+Rat(next);
+      if (above) {
+        // M < scale <= M/(1-center.hi) from exp(-d) >= 1-d.
+        if (2*excess < left || 2*excess >= right*(1-Rat(center.hi)/asym::fine.unit))
+          return "defer";
+      } else if (2*excess > right || 2*excess*(1+Rat(center.lo)/asym::fine.unit) <= left) {
         return "defer";
+      }
       pivot_scale = true;
       out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(w)
           << " 1 asympivot ";
