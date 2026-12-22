@@ -4,9 +4,6 @@
 #include "../bnbinom/dpqr.hpp"
 namespace cppunivariate {
 namespace yulesimon_detail {
-inline double log_complement(double lp) {
-  return lp < -.6931471805599453 ? std::log1p(-std::exp(lp)) : std::log(-std::expm1(lp));
-}
 inline bool valid(double rho) { return rho>0 && std::isfinite(rho); }
 // log P(X>k) = log Gamma(k+1) Gamma(rho+1)/Gamma(k+rho+1).
 inline double logtail(double k,double rho) {
@@ -26,6 +23,21 @@ inline double logtail(double k,double rho) {
     bnbinom_detail::increment(1+b,a);
   return static_cast<double>((a<=CPPUNIV_EXTENDED_LITERAL(1e-7,1e-7L) ? -CPPUNIV_EXTENDED_LITERAL(0.5772156649015328606,0.5772156649015328606L)*a+CPPUNIV_EXTENDED_LITERAL(0.8224670334241132182,0.8224670334241132182L)*a*a : std::lgamma(1+a))-increment);
 }
+// P(X>k) without a logarithm, or 0 where a factor leaves the normal range or
+// the shape is not small beside k. The caller then uses logtail.
+inline double tail(double k,double rho) {
+  const double z=k+1, t=rho/z;
+  const bool expand=rho<=100 && t<=.1;
+  if (k<=32 || (k<=1000 && !expand)) return bnbinom_detail::unit_tail_product(static_cast<int>(k),1,rho);
+  if (!expand) return 0;
+  // Gamma(z)/Gamma(z+rho)=z^-rho*exp(-excess), with excess about rho^2/(2z).
+  double power=t,series=0;
+  for (int j=2;j<=20 && power!=0;++j) {series+=(j%2 ? 1.0 : -1.0)*power/j;power*=t;}
+  const double excess=rho*series+(rho-.5)*std::log1p(t)+
+      special::density_stirling_remainder(z+rho)-special::density_stirling_remainder(z);
+  const double scale=std::pow(z,-rho), out=scale*(std::tgamma(1+rho)*std::exp(-excess));
+  return std::isnormal(scale) && std::isnormal(out) ? out : 0;
+}
 }
 namespace distributions {
 inline double dyulesimon(double x,double rho,bool log=false) {
@@ -38,14 +50,12 @@ inline double dyulesimon(double x,double rho,bool log=false) {
 }
 inline double pyulesimon(double q,double rho,bool lower_tail=true,bool log_p=false) {
   if (!yulesimon_detail::valid(rho) || std::isnan(q)) return special::kNaN;
-  double lp;
-  if (q<1) lp=lower_tail ? special::kNegInf : 0;
-  else if (!std::isfinite(q)) lp=lower_tail ? 0 : special::kNegInf;
-  else {
-    const double above=yulesimon_detail::logtail(std::floor(q),rho);
-    lp=lower_tail ? yulesimon_detail::log_complement(above) : above;
-  }
-  return log_p ? lp : std::exp(lp);
+  if (q<1) return lower_tail ? (log_p ? special::kNegInf : 0) : (log_p ? 0 : 1);
+  if (!std::isfinite(q)) return lower_tail ? (log_p ? 0 : 1) : (log_p ? special::kNegInf : 0);
+  const double k=std::floor(q), upper=yulesimon_detail::tail(k,rho);
+  // Above one half the lower tail needs the complement's own small logarithm.
+  if (upper>0 && upper<=.5) return special::small_tail_probability(upper,false,lower_tail,log_p);
+  return special::tail_probability(special::tails_from_log(yulesimon_detail::logtail(k,rho),false),lower_tail,log_p);
 }
 inline double yulesimon_quantile(double p,double rho,bool lower_tail,bool log_p,bool fuzz) {
   if (!yulesimon_detail::valid(rho) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;

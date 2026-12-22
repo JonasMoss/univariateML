@@ -143,8 +143,12 @@ inline double skellam_probability_uncached(double q,double mu1,double mu2,bool l
       mu1==0 ? special::poisson_cdf(-k-1,mu2,false) : k>=0 ? special::pnchisq(2*mu1,2*(k+1),2*mu2,false)
                         : special::pnchisq(2*mu2,-2*k,2*mu1,true);
   if(!log_p) return prob;
-  if(prob>1e-280 && prob<1) return std::log(prob);
-  if(prob==1) return std::log1p(-pskellam(k,mu1,mu2,false,false));
+  if(prob>1e-280 && prob<=.5) return std::log(prob);
+  // Near one, log(prob) keeps no digits of the complement: evaluate that tail.
+  if(prob>.5) {
+    const double other=pskellam(-k-1,mu2,mu1,true,false);
+    return other<=.5 ? std::log1p(-other) : std::log(prob);
+  }
   double total=-INFINITY;
   double v=k;
   int count=0;

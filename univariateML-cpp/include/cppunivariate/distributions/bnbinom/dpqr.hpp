@@ -79,6 +79,21 @@ inline double unit_log_hazard(int cells,double r,double a) {
   }
   return anchor+std::log(sum);
 }
+// The same product on its natural scale, for a count or shape r>0 and a>0.
+// Rounding of each factor and product is collected to first order. Returns 0
+// once the product leaves the normal range, where the hazard takes over.
+inline double unit_tail_product(int cells,double r,double a) {
+  double out=1,low=0;
+  for(int j=0;j<cells;++j) {
+    const double top=r+j,top_low=special::addition_residual(r,j,top);
+    const double bottom=top+a,bottom_low=special::addition_residual(top,a,bottom)+top_low;
+    const double f=top/bottom,next=out*f;
+    if(!std::isnormal(f) || !(next>=0x1p-1000) || !std::isfinite(bottom)) return 0;
+    low+=(std::fma(-f,bottom,top)-f*bottom_low+top_low)/top+std::fma(out,f,-next)/next;
+    out=next;
+  }
+  return std::fma(out,low,out);
+}
 inline double log_mass(double x,double r,double a,double b) {
   // The two count-shape coordinates are interchangeable.
   if(r==1) std::swap(r,b);
@@ -222,12 +237,19 @@ inline double dbnbinom(double x,double size,double alpha,double beta,bool log) {
 }
 inline double pbnbinom(double q,double size,double alpha,double beta,bool lower_tail,bool log_p) {
   if(!bnbinom_detail::valid(size,alpha,beta) || std::isnan(q)) return special::kNaN;
+  if((size==1 || beta==1) && q>=1 && q<100000) {
+    const double upper=bnbinom_detail::unit_tail_product(static_cast<int>(std::floor(q))+1,beta==1?size:beta,alpha);
+    if(upper>0 && upper<=.5) return special::small_tail_probability(upper,false,lower_tail,log_p);
+  }
   return special::tail_probability(bnbinom_detail::tails(q,size,alpha,beta),lower_tail,log_p);
 }
 inline double qbnbinom(double p,double size,double alpha,double beta,bool lower_tail,bool log_p) {
-  if(!bnbinom_detail::valid(size,alpha,beta)) return special::kNaN;
-  return special::discrete_quantile(special::discrete_log_tails(p,lower_tail,log_p),0,special::kPosInf,
-    [&](double x) {return bnbinom_detail::tails(x,size,alpha,beta);},p,lower_tail,log_p);
+  if(!bnbinom_detail::valid(size,alpha,beta) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
+  if(p==(log_p ? special::kNegInf : 0)) return lower_tail ? 0 : special::kPosInf;
+  if(p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : 0;
+  return special::discrete_search(0,special::kPosInf,[&](double x) {
+    return special::discrete_reached(pbnbinom(x,size,alpha,beta,lower_tail,log_p),p,lower_tail,log_p);
+  });
 }
 template <typename Rng>
 inline double rbnbinom(Rng &rng, double size, double alpha, double beta) {

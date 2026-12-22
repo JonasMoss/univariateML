@@ -103,6 +103,9 @@ For opposite extreme lattice points and locations, the distance can overflow
 although its product with $\log b$ is finite. Density and CDF evaluation retain
 that finite logarithm by multiplying the half-distance before doubling.
 
+The smaller CDF tail is the power $b^m$ over $1+b$, evaluated without a
+logarithm while it is a normal number. The other tail is its complement.
+
 ## Details
 
 Every integer in the sample median interval minimizes the sum of absolute deviations. These are exactly the maximizing locations, whether scale is free or held. The fit returns the smallest integer median. For positive mean absolute deviation $d$, the unique scale estimate is $d/(\sqrt{1+d^2}+1)$.

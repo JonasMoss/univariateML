@@ -21,7 +21,12 @@ inline double pdlaplace(double q,double location,double scale,bool lower_tail=tr
    const double tail=((q*0.5-location*0.5)*std::log(scale))*2;
    l=-tail-std::log1p(scale);u=tail-std::log1p(scale);
  }
- double v=lower_tail?(z<0?l:special::log1mexp(u)):(z>=0?u:special::log1mexp(l));return log_p?v:std::exp(v);
+ // The smaller tail is a power over 1+scale. Its logarithm is needed only
+ // once that power leaves the normal range.
+ const bool small_lower=z<0;
+ const double small=std::isfinite(z)?std::pow(scale,small_lower?-z:z+1)/(1+scale):0;
+ if(std::isnormal(small))return special::small_tail_probability(small,small_lower,lower_tail,log_p);
+ return special::tail_probability(special::tails_from_log(small_lower?l:u,small_lower),lower_tail,log_p);
 }
 inline double qdlaplace(double p,double location,double scale,bool lower_tail=true,bool log_p=false){
  double lp=log_p?p:std::log(p);
