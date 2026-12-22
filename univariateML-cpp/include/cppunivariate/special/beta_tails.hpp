@@ -1,6 +1,7 @@
 #pragma once
 #include "special.hpp"
 #include "tails.hpp"
+#include "beta_large.hpp"
 #include "compensated_log.hpp"
 #include <cmath>
 #include <limits>
@@ -38,6 +39,20 @@ inline double beta_small(double lx,double ly,double a,double b,double p) {
  }
  return prefix+std::log(cppunivariate::special::fs_beta_fraction(a,b,x)/a);
 }
+// Two large shapes from rounded log coordinates. The tail multiplies their
+// rounding error by its slope, so refuse where that can exceed the contract.
+inline double beta_large_log(double lx,double ly,double a,double b,bool lower) {
+ namespace bl=special::beta_large;
+ if(a==b && lx==ly) return -.6931471805599453;
+ if(!std::isfinite(a+b)) return special::kNaN;
+ const double mode=special::log_positive_ratio(a,b);
+ const auto at=bl::from_offset((lx-ly)-mode,a,b);
+ const bool small_lower=at.slope<=0;
+ const auto t=bl::tail(at,a,b,small_lower);
+ const double error=4*std::numeric_limits<double>::epsilon()*(std::abs(lx)+std::abs(ly)+std::abs(mode));
+ if(!(error/t.mills<=2.5e-11*std::max(1.0,std::abs(t.log)))) return special::kNaN;
+ return lower==small_lower?t.log:special::fs_log1mexp(t.log);
+}
 inline double beta_log(double lx,double ly,double a,double b,bool lower) {
  // Exact unit/two-shape antiderivatives bypass backend normalizers that
  // lose relative tail accuracy when long-double promotion is unavailable.
@@ -64,6 +79,7 @@ inline double beta_log(double lx,double ly,double a,double b,bool lower) {
   return lower?tails.lower:tails.upper;
  }
  if(a==2) return beta_log(ly,lx,b,a,!lower);
+ if(special::beta_large::applies(a,b)) return beta_large_log(lx,ly,a,b,lower);
  const double p=lx<-.6931471805599453 ? cppunivariate::special::ibeta(a,b,std::exp(lx)) : cppunivariate::special::ibetac(b,a,std::exp(ly));
  const double q=ly<-.6931471805599453 ? cppunivariate::special::ibeta(b,a,std::exp(ly)) : cppunivariate::special::ibetac(a,b,std::exp(lx));
  if(p<=q) {
@@ -212,6 +228,8 @@ inline double beta_logit_q(double lp,double a,double b,bool lower) {
  if(std::isnan(lp)) return lp;
  if(lp>-.6931471805599453) return beta_logit_q(cppunivariate::special::fs_log1mexp(lp),a,b,!lower);
  if(lp==-std::numeric_limits<double>::infinity()) return lower ? lp : -lp;
+ if(special::beta_large::applies(a,b))
+  return special::log_positive_ratio(a,b)+special::beta_large::quantile_offset({lp,0},lower,a,b).high;
  double lo=-1,hi=1;
  auto value=[&](double t) {return beta_log(-softplus(-t),-softplus(t),a,b,lower);};
  for(int i=0;i<1024 && (lower ? value(lo)>lp : value(lo)<lp);++i) lo*=2;
@@ -366,11 +384,23 @@ inline double beta_series_excess(double x,double A,double B) {
  }
  return r;
 }
+// The quantile for two large shapes, from its offset to log(a/b).
+inline BetaPoint beta_large_point(const BetaTarget &target,double a,double b) {
+ namespace cl=special::compensated_log;
+ namespace bl=special::beta_large;
+ const Number d=bl::quantile_offset(target.log_tail(target.small_lower),target.small_lower,a,b);
+ const auto at=bl::fine_from_offset(d,a,b);
+ const bool lower=at.x.high<=at.y.high;
+ const Number value=lower?at.x:at.y;
+ if(value.high>=1e-305) return {value,{0,0},lower,true};
+ return {{0,0},cl::add(cl::add(cl::logarithm(a),cl::negative(cl::logarithm(b))),d),lower,false};
+}
 inline BetaPoint beta_polish(double t,const BetaTarget &target,double a,double b) {
  namespace cl=special::compensated_log;
  const bool side=t<0; // s is the lower coordinate
  const BetaPoint plain{{0,0},{t,0},side,false};
  if(!std::isfinite(t)) return plain;
+ if(special::beta_large::applies(a,b)) return beta_large_point(target,a,b);
  const double A=side?a:b,B=side?b:a;
  double s=std::exp(-softplus(std::abs(t)));
  const bool same=side==target.small_lower;
@@ -538,6 +568,16 @@ inline BetaTail beta_tail(Number s,bool s_lower,double a,double b) {
  namespace cl=special::compensated_log;
  const double A=s_lower?a:b,B=s_lower?b:a;
  if(A<=beta_small_shape && s.high*(1+B)<=.25) return beta_leading_tail(cl::logarithm(s),s_lower,A,B);
+ if(special::beta_large::applies(a,b)) {
+  // The coordinate is good to about 1e-31, which the slope multiplies.
+  const Number rest=cl::add({1,0},cl::negative(s));
+  const auto at=special::beta_large::from_coordinate(s_lower?s:rest,s_lower?rest:s,a,b);
+  const bool lower=at.slope<=0;
+  const auto t=special::beta_large::tail(at,a,b,lower);
+  if(!(1e-31/t.mills<=1e-11*std::max(1.0,std::abs(t.log)))) return {special::kNaN,{special::kNaN,0},lower,true};
+  if(t.natural>1e-290) return {t.natural,{0,0},lower,false};
+  return {special::kNaN,{t.log,0},lower,true};
+ }
  double tail=special::ibeta(A,B,s.high);
  const bool same=tail<=.5;
  if(!same) tail=special::ibetac(A,B,s.high);
@@ -553,7 +593,6 @@ inline BetaTail beta_tail(Number s,bool s_lower,double a,double b) {
 // anything unresolved, stay with the logarithmic bridge.
 inline double beta_odds_probability(Number odds,Number logit,double a,double b,bool lower_tail,bool log_p,double fallback_logit) {
  namespace cl=special::compensated_log;
- if(a==b && beta_center_unresolved(fallback_logit,a)) return special::kNaN;
  if(odds.high>1e-290 && odds.high<1e290) {
   const bool lower=odds.high<=1;
   const Number total=cl::add({1,0},odds);

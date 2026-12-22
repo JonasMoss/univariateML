@@ -135,8 +135,19 @@ shape is an integer, use a continued fraction with two-word powers: the
 backend loses relative accuracy there.
 
 Probabilities also use two-word coordinates. The log odds route remains the
-fallback. Both searches can take seconds when both shapes exceed about 1e20,
-because the backend tail itself is slow there.
+fallback.
+
+### Two large shapes
+
+The backend's continued fraction needs about sqrt(shape) terms. Its relative
+error passes 1e-10 near shape 1e10, and past its iteration cap it returned wrong
+values without a signal: 0.007 for P(X<=1/2) at both shapes 1e20. When both
+shapes are at least 1e5, `special/beta_large.hpp` integrates the density outward
+from the point in log odds, where it is log-concave. The offset n*x-a is formed
+in two words, so it does not cancel. The quantile solves for the offset of the
+log odds from log(a/b) by Newton steps on that tail. Cost and accuracy do not
+depend on the shapes. Independent references:
+`dev/validation/beta-large/references.py`.
 
 ## Details
 
