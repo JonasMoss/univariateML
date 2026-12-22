@@ -144,14 +144,18 @@ require the entire location enclosure to lie in the rounding cell.
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use
 
 ```text
-ok shape2 scale 1 asym z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
+ok shape2 scale 1 mode z[n] c k left[n] right[n] bottom[n] top[n] scaleBox
 ```
 
 Both returned words must be positive and finite. Each field after
-`asym` is a box or, where marked `[n]`, exactly n boxes in input order.
-Each box consists of integers `lo hi` with lo ≤ hi, both of absolute
-value below 10⁵⁰. Divide each endpoint by 10³⁰. The exponential checker
-uses reduction factor 16 and series length 32.
+the mode is a box or, where marked `[n]`, exactly n boxes in input order.
+Each box contains integers `lo hi` with lo ≤ hi. Divide both endpoints
+by the indicated divisor. The mode fixes all four settings for the record.
+
+| Mode | Absolute integer bound (exclusive) | Divisor | Reduction factor | Series length |
+|---|---:|---:|---:|---:|
+| `asym` | 10⁵⁰ | 10³⁰ | 16 | 32 |
+| `asymfine` | 10⁷⁰ | 10⁴⁸ | 64 | 48 |
 
 Each z encloses the log excess over the minimum, which defaults to zero
 for the three unshifted models. The boxes c and k enclose log scale and

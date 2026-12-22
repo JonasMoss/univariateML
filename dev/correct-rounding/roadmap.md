@@ -14,8 +14,9 @@ The C++ producer now also proposes [five held-shape rectangles](../research/eval
 and a [joint Cauchy disk](../research/evaluations/2026-12-21-rounding-frontier/cauchy.md).
 The [48-request trial](../validation/rounding/certificates/README.md#six-additional-joint-fits)
 separates producer deferrals from rejected certificates. Pairing log boxes now covers
-the symmetric two-level cases. Next, extend log and
-precision ranges. Huber split construction and the scaled Gompertz
+the symmetric two-level cases. The fine grid adds five near-constant and
+three wide fits. Two wide inputs hit the excluded minimum after rounding.
+Huber split construction and the scaled Gompertz
 witness remain open.
 
 ## Joint normal milestone

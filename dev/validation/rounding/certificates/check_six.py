@@ -1,8 +1,8 @@
 """Replay the joint Cauchy disk and five held-shape rectangle producers.
 
 Use the same Lean environment and producer executable as check_bridge.py.
-The expected words come from CauchyDiskChecks.lean and
-AsymmetricPublicChecks.lean, independently of the C++ proposal.
+Expected words use CauchyDiskChecks.lean, AsymmetricPublicChecks.lean
+and independent high-precision calculations described below.
 """
 import argparse
 from dataclasses import replace
@@ -42,6 +42,27 @@ def fixtures():
     yield request("pareto4", shifted, 1., 1.), sym
     yield request("invburr", y, 1.), sym
     yield request("gb2", [4., 1., 4., 1.], 2., 2.), (0x3ff8171516e3e39f, word(2.))
+
+    # Independent 90-digit scores, see the asymmetric research note.
+    near = [1., math.nextafter(1., 2.), 1.]
+    wide = [2.**-80, 1., 2.**80]
+    for family in ("gb2", "fpareto", "burr", "pareto4", "invburr"):
+        inv = family == "invburr"
+        holds = (2., 1.) if family in ("gb2", "fpareto") else (2.,)
+        has_shift = family in ("fpareto", "pareto4")
+        near_words = ((0x434a99f47b6be54e, word(1.)) if inv else
+                      (0x43454aad0d4b9b34, word(math.nextafter(1., 2.))))
+        wide_words = (0x3f9eda6575e7b34e, 0x3cf7f1b3d239453b if inv else 0x42e562126a1679bf)
+        if has_shift:
+            yield request(family, [y - .25 for y in near], *holds, -.25), near_words
+            # Preserve a representable gap, then check the original trial
+            # where the first observation rounds to the minimum.
+            mu = -2.**-81
+            yield request(family, [y + mu for y in wide], *holds, mu), wide_words
+            yield request(family, [y - .25 for y in wide], *holds, -.25), None
+        else:
+            yield request(family, near, *holds), near_words
+            yield request(family, wide, *holds), wide_words
 
     # A deferral carries no likelihood classification.
     yield request("cauchy", [0., -0., 1., 2.]), None
@@ -84,6 +105,9 @@ def alterations(records):
             yield "negative zero center", pair(replace(c, first=word(-0.)))
             wrong = replace(r, words=(word(3.), *r.words[1:]))
             yield "broken reflection", pair(replace(c, request=wrong))
+        if c.mode == "asymfine" and r.family == "burr":
+            yield "wrong grid", pair(c).replace(b" asymfine ", b" asym ")
+            yield "altered power", pair(replace(c, first=c.first ^ 1))
         if c.status != "ok" or r.family in seen:
             continue
         seen.add(r.family)
