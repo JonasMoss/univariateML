@@ -46,8 +46,9 @@ filtered run.
 
 ## Test tiers
 
-`just test`, `just test-full`, `just cpp-test` and `just check-standalone`
-each use four workers by default, so run one at a time on a small machine. Set
+`just test` and `just test-full` start four testthat workers.
+`CMAKE_BUILD_PARALLEL_LEVEL` sets the jobs for compiling and for ctest, one by
+default. Set
 `JUST_TEMPDIR="$PWD/build/tmp"` as well as the temporary variables above.
 `just regen` and `just test` disable pkgbuild's debug compiler flags;
 regeneration recreates the generated source tree, preventing reuse of an old
