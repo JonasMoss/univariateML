@@ -23,7 +23,7 @@ struct Problem {
     Scores s{0, -n/lambda, 0, 0, 0, n/(lambda*lambda)};
     for (const auto& x : y) {
       const Real t = d+lambda*x/m;
-      const Real e = abs(t) > 1500 ? Real(0) : exp(-abs(t));
+      const Real e = abs(t) > 1600 ? Real(0) : exp(-abs(t));
       const Real r = (t >= 0 ? A-B*e : A*e-B)/((1+e)*m);
       const Real u = (A+B)*e/((1+e)*(1+e)*m);
       s.f += r;
@@ -88,7 +88,7 @@ struct Problem {
       const Real delta = Real(end)/Real(local.unit);
       for (const auto& x : y) {
         const Real t = k*(x*span-delta);
-        if (abs(t) > 1500) {
+        if (abs(t) > 1600) {
           out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
         } else {
           const int e = int(floor(t/log2));
