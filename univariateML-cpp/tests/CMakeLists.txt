@@ -199,6 +199,16 @@ foreach(name closed_tails_tests closed_tails_double_tests)
 endforeach()
 target_compile_definitions(closed_tails_double_tests PRIVATE BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS)
 
+# Opt-in correctly rounded d/p/q: as built, and with portable 64-bit products
+# next to double-only package functions.
+foreach(name correct_rounding_tests correct_rounding_portable_tests)
+  cppuniv_test(${name} test_correct_rounding.cpp)
+  add_test(NAME ${name} COMMAND ${name} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+  set_tests_properties(${name} PROPERTIES LABELS "cran;dev;full")
+endforeach()
+target_compile_definitions(correct_rounding_portable_tests PRIVATE
+  CPPUNIV_NO_INT128 BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS)
+
 cppuniv_test(fit_regression_tests test_fit_regressions.cpp)
 add_test(NAME fit_regression_tests COMMAND fit_regression_tests
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
