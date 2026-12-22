@@ -13,10 +13,68 @@ inline double logdensity_log(double logabsx,double df) {
       : 0.5*(df+1)*softplus(t);
   return logmode(df)-kernel;
 }
+// P(|T|<=x)/2 for df>=1e8 and x<=.7 by the density series; NaN if it has not
+// converged. Subtracting a tail from 1/2 would lose the small central mass.
+inline double central_half(double x,double df);
+// Upper tail for df>=1e8 at z>=0, front*exp(-penalty), and its ratio to the
+// density of z. square replaces df in the odds z^2/df, so z is the variable
+// T*sqrt(square/df). The beta coordinate 1/(1+z^2/df) rounds to one here, and
+// the tail raises it to the power df/2. Instead the tail over the density is
+//   int_0^inf exp(-(df+1)/2*log1p(((z+s)^2-z^2)/(square+z^2))) ds,
+// whose integrand has no cancellation. In units of the larger of its slope at
+// zero and sqrt(df+1) the exponent grows linearly or quadratically with about
+// unit rate, so ten points on panels of width 3/2 reach rounding error.
+struct LargeTail {double front;missing_detail::Number penalty;double mills;};
+inline LargeTail large_tail(missing_detail::Number z,double df,double square) {
+  namespace cl=special::compensated_log;
+  namespace gi=special::gamma_inverse;
+  const LargeTail failed{special::kNaN,{special::kNaN,0},special::kNaN};
+  if(!(z.high>=0 && std::isfinite(z.high))) return failed;
+  const double h=std::hypot(std::sqrt(square),z.high),a=z.high/h;
+  const double rate=std::sqrt(df+1)*std::max(a*std::sqrt(df+1),1.0);
+  if(!std::isfinite(h) || !std::isfinite(rate)) return failed;
+  const auto exponent=[&](double y) {
+    const double u=y/rate,v=2*a+u,q=u*v;
+    return .5*(((df+1)*u)*v)*(q<1e-8?1-.5*q:std::log1p(q)/q);
+  };
+  double sum=0,y=0;
+  for(;y<150 && exponent(y)<41;y+=1.5)
+    sum+=special::gauss10([&](double v) {return std::exp(-exponent(v));},y,y+1.5);
+  if(!(y<150)) return failed;
+  const double mills=h*(sum/rate);
+  const double front=.3989422804014326779*std::exp(special::log_half_gamma_correction(df))
+      *(square==df?mills:std::sqrt(df/square)*mills);
+  // penalty=(df+1)/2*log1p(r), r=z^2/square. A power of two keeps z^2 in range.
+  const auto power=cl::multiply(cl::sum(df,1),{.5,0});
+  int e=0;std::frexp(z.high,&e);
+  const missing_detail::Number scaled{std::scalbn(z.high,-e),std::scalbn(z.low,-e)};
+  const auto odds=cl::divide(cl::multiply(scaled,scaled),{square,0});
+  const double r=std::scalbn(odds.high,2*e);
+  missing_detail::Number penalty;
+  if(r<1e-17) {
+    // log1p(r)=r*(1-r/2), and r itself may leave the normal range.
+    const auto product=cl::multiply(cl::multiply(power,odds),{1,-.5*r});
+    penalty={std::scalbn(product.high,2*e),std::scalbn(product.low,2*e)};
+  } else if(r<1e280)
+    penalty=cl::multiply(power,gi::log1p({r,std::scalbn(odds.low,2*e)}));
+  else penalty=cl::multiply(power,cl::add(gi::natural_log(odds),cl::multiply(cl::log_two(),{2.0*e,0})));
+  return {front,penalty,mills};
+}
+inline missing_detail::BetaTail large_upper(missing_detail::Number z,double df,double square) {
+  namespace cl=special::compensated_log;
+  const auto t=large_tail(z,df,square);
+  const double e=std::exp(-t.penalty.high);
+  if(e>1e-280) return {t.front*std::fma(e,-t.penalty.low,e),{0,0},false,false};
+  return {special::kNaN,cl::add(special::gamma_inverse::natural_log({t.front,0}),cl::negative(t.penalty)),false,true};
+}
 inline double probability_log(double logabsx,bool negative,double df,bool lower,bool logp) {
   if(std::isnan(logabsx)) return special::kNaN;
   if(logabsx==special::kNegInf) return logp ? -std::log(2.0) : 0.5;
-  if(df>=1e8 && logabsx<=std::log(std::numeric_limits<double>::max())) return special::fs_t_p(std::exp(logabsx)*(negative?-1:1),df,lower,logp);
+  if(df>=1e8 && logabsx<=std::log(std::numeric_limits<double>::max())) {
+    auto tail=large_upper({std::exp(logabsx),0},df,df);
+    tail.lower=negative;
+    return tail.probability(lower,logp);
+  }
   const double t=2*logabsx-std::log(df);
   const double lp=-std::log(2.0)+missing_detail::beta_log(
       -softplus(t),-softplus(-t),df/2,0.5,true);
@@ -27,8 +85,16 @@ inline double probability_log(double logabsx,bool negative,double df,bool lower,
 inline missing_detail::BetaTail two_sided(missing_detail::Number z,double df,double square) {
   namespace cl=special::compensated_log;
   const missing_detail::BetaTail failed{special::kNaN,{0,0},false,false};
-  if(!(df<1e12) || !(std::abs(z.high)>1e-305 && std::isfinite(z.high))) return failed;
+  if(!(std::abs(z.high)>1e-305 && std::isfinite(z.high))) return failed;
   if(z.high<0) z=cl::negative(z);
+  if(df>=1e8) {
+    const double x=square==df?z.high:z.high*std::sqrt(df/square);
+    if(x<=.67) return {2*central_half(x,df),{0,0},true,false};
+    auto tail=large_upper(z,df,square);
+    tail.natural*=2;
+    tail.log=cl::add(tail.log,cl::log_two());
+    return tail;
+  }
   // z^2/df=(z/m)^2*(m^2/df) with a power of two m keeps the square in range.
   int exponent=0;std::frexp(z.high,&exponent);
   const missing_detail::Number scaled{std::scalbn(z.high,-exponent),std::scalbn(z.low,-exponent)};
@@ -67,8 +133,6 @@ inline double probability(double x,double location,double scale,double df,double
   return probability_log(special::log_abs_difference(x,location)-std::log(scale)
       +(square==df?0:0.5*(std::log(df)-std::log(square))),negative,df,lower,logp);
 }
-// P(|T|<=x)/2 for df>=1e8 and x<=.7 by the density series; NaN if it has not
-// converged. Subtracting a tail from 1/2 would lose the small central mass.
 inline double central_half(double x,double df) {
   const double x2=x*x;
   double term=1,sum=1;
@@ -84,6 +148,7 @@ inline double central_half(double x,double df) {
 // odds T^2/df with shapes 1/2 and df/2, so the multiplier of those odds is
 // passed exactly instead of through log(df).
 inline double radius(const missing_detail::BetaTarget &target,double df,double scale,double square) {
+  namespace cl=special::compensated_log;
   if(target.small==0 && !target.log_p) return target.small_lower?0:special::kPosInf;
   if(df<1e8) {
     const auto lp=target.log_tail(target.small_lower);
@@ -94,8 +159,8 @@ inline double radius(const missing_detail::BetaTarget &target,double df,double s
     if(std::isnan(t)) return t;
     return missing_detail::scaled_root_odds(scale,square,missing_detail::beta_polish(t,target,.5,df/2));
   }
-  const double unit=square==df?scale:scale*std::sqrt(square/df);
   if(target.small_lower && target.small<=.5) {
+    const double unit=square==df?scale:scale*std::sqrt(square/df);
     const double half=target.small/2;
     double x=target.small*1.2533141373155002512;
     for(int i=0;i<40;++i) {
@@ -108,17 +173,27 @@ inline double radius(const missing_detail::BetaTarget &target,double df,double s
     }
     return unit*x;
   }
+  // Solve for the upper tail of T. Its logarithm is concave in log(x), so
+  // Newton is monotone after at most one step. The start has the normal
+  // penalty at the normal quantile z: (df/2)*log1p(x^2/square)=z^2/2.
   const auto lp=target.log_tail(false);
   if(lp.high==special::kNegInf) return special::kPosInf;
-  const double wanted=lp.high-.69314718055994530942;
-  double x=-special::fs_t_q(wanted,df,true);
-  if(!std::isfinite(x)) return special::kNaN;
-  const double check=special::fs_t_p(x,df,false,true);
-  if(!std::isfinite(check) || std::abs(check-wanted)>2e-12*std::max(1.0,std::abs(wanted)))
-    return special::kNaN;
-  const double step=(check-wanted)*std::exp(check-logdensity_log(std::log(x),df));
-  if(std::abs(step)<=1e-9*x) x+=step;
-  return unit*x;
+  const auto wanted=cl::add(lp,cl::negative(cl::log_two()));
+  const double z=special::normal_upper_start(wanted.high),growth=std::expm1(z*z/df);
+  double x=std::isfinite(growth)?std::sqrt(square)*std::sqrt(growth):std::sqrt(square)*std::exp(.5*z*z/df);
+  if(!(x>.1*std::sqrt(square/df))) x=.1*std::sqrt(square/df);
+  if(std::isinf(x)) return special::kPosInf;
+  for(int i=0;i<60;++i) {
+    const auto t=large_tail({x,0},df,square);
+    const auto gap=cl::add({std::log(t.front),0},cl::negative(cl::add(t.penalty,wanted)));
+    const double step=(gap.high+gap.low)*(t.mills/x);
+    if(std::isnan(step)) return special::kNaN;
+    // The neglected second-order term is about df*step^2/2 in log(x).
+    if(std::abs(step)<1e-9 && std::abs(gap.high)<1e-6) return std::fma(scale*x,step,scale*x);
+    x*=std::exp(step);
+    if(!std::isfinite(x)) return x;
+  }
+  return special::kNaN;
 }
 inline double quantile(double p,double df,bool lower,bool logp,double scale=1,double square=0) {
   if(std::isnan(p) || (logp?p>0:(p<0||p>1))) return special::kNaN;
