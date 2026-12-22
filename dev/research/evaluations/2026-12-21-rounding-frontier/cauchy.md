@@ -69,8 +69,13 @@ by substitution into both scores, even when the scale is irrational.
 ## A radial proof without a fixed point theorem
 
 The [Lean radial bound](../../../lean/UnivariateML/Family/CauchyChord.lean)
-handles the following scalar step. The reduction to its hypotheses,
-including the disk geometry, is a hand argument.
+handles the scalar step below. [CauchyDisk](../../../lean/UnivariateML/Family/CauchyDisk.lean)
+now proves the reduction for every attained joint maximum using real
+coordinates. The hypotheses are bounds $U,V$ on the two moment lengths,
+$0\le U$, $0\le V\le n$, and the displayed disk test for a positive radius.
+The theorem accepts these as real inequalities. Converting the Python
+rational sums into those inputs and checking the final binary64 cells
+remain separate obligations.
 
 Under strict half-mass, take the attained maximum and write its disk
 coordinate as $w=d e^{iθ}$, with $0≤d<1$. For each sample point set
@@ -94,6 +99,23 @@ $$
 
 contradicting the certificate. Thus $d≤r$. Radius zero needs no radial
 argument, since the two rational scores then vanish exactly.
+
+In the real-coordinate proof take the proposed center $(m,s)$ and
+the maximum $(l,t)$. With $a=(l-m)/s$, $b=t/s$ and the chord notation
+above, let $D_i=A+B\cdot p_i$. Reversing the roles gives the same
+constant $A$ and a new linear part. By the score equations at the
+maximum, $\sum_i(D_i^{-1}-A)=0$. For $L=|B|>0$, set
+$h_i=-B\cdot p_i/L$ and $d=L/(A+1)$. Substitution gives
+
+$$
+\frac{D_i^{-1}-A}{L}=h_i-\frac{2d(1-h_i^2)}{1+d^2-2dh_i}.
+$$
+
+The projected moment bounds follow by applying the two-dimensional
+Cauchy–Schwarz inequality to the unit direction and its double angle.
+Thus `Disk.localized` gives
+$(l-m)^2+(t-s)^2\le r^2((l-m)^2+(t+s)^2)$, also immediate for $L=0$.
+For $r<1$, `Disk.box` deduces both coordinate bounds used by the checker.
 
 ## Reproduce
 
