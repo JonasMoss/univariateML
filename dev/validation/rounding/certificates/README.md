@@ -137,6 +137,10 @@ malformed requests. Lean accepted 34 expected pairs, 12 classifications and
 one recovery pair. It rejected five deferrals and 151 altered or malformed
 pairs, including incorrect classifications and corrupted exponents.
 
+The [held-shape campaign](stress_shapes.md) covers 175 two-level fits
+from the smallest subnormal held shape to the largest finite value.
+Lean accepted 99 pairs. The other 76 stopped in the numerical solver.
+
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The
 [follow-up](stress_six.md#adjacent-words-at-extreme-exponents) verified

@@ -105,8 +105,34 @@ $$
 $$
 
 The checker uses these bounds to verify both location signs on each
-closed half. Their union covers every admissible precision. The spread
-checks on the two horizontal faces are unchanged.
+closed half. Their union covers every admissible precision.
+
+### Splitting the horizontal faces
+
+Large ratios of held shapes can leave the width interval empty even
+after vertical bisection. At fixed precision the spread score is
+
+$$
+S(c,k)=\sum_i (z_i-c)p_i-n/k,\qquad
+\partial_c S=-\sum_i p_i-\sum_i t_i d_i.
+$$
+
+At the solution the first sum vanishes. Evaluating both factors of
+each product independently loses this cancellation. For a nonzero
+signed derivative sum, the producer can try the limiting upper bound
+
+$$
+\frac{n+\sum_i t_i^2d_i}{|\sum_i t_i d_i|}.
+$$
+
+This is a width heuristic. For each fixed precision endpoint the
+producer checks the spread sign across the entire location interval.
+If the interval test fails, it bisects the interval and checks both
+closed halves, to depth six. Each part reuses the full-face exponential
+witness with the same supporting-line bounds as above. Lean proves
+that every location belongs to a passing part and bounds the spread
+there. No split decisions are transmitted. See the
+[held-shape campaign](../../../validation/rounding/certificates/stress_shapes.md).
 
 ### Pairing log boxes
 
@@ -136,7 +162,8 @@ word check. Lean verifies the actual certificates.
 An error $\delta$ in a log box moves the standardized argument by
 $k\delta$. With adjacent observations near one, $k$ is of order
 $10^{16}$. Even a log error of $10^{-29}$ can then obscure a score
-sign. For $k>10^8$ the producer switches from 30 to 48 decimal places.
+sign. For $k>10^8$, $k<10^{-7}$ or a fitted $|t_i|>10$, the producer
+switches from 30 to 48 decimal places.
 The same grid applies to moderately wide inputs, subject to the
 range reduction below. Without binary reduction Lean uses 48 Taylor terms
 and reduction factor 64, including for the final scale. This matters
@@ -160,7 +187,8 @@ Two independent calculations supplied the regression words.
 
 These checks cover $(A,B)=(2,1)$ and $(1,2)$. Lean replay establishes
 rounding independently of these numerical calculations. The producer
-still limits standardized face arguments to magnitudes below 16 and precision to
+limits standardized face arguments to magnitudes below 16 (64 for
+`asymfine`), and precision to
 values below $10^{20}$. Newton iteration stops after 96 steps.
 See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)

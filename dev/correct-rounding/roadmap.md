@@ -23,6 +23,12 @@ after binary rescaling and bisection of the GB2 score bounds. A further
 [72 fits](../validation/rounding/certificates/stress_six.md#adjacent-words-at-extreme-exponents)
 combine adjacent observations with extreme exponents. All passed.
 
+The [extreme held-shape sweep](../validation/rounding/certificates/stress_shapes.md)
+certified 99 of 175 fits. Of the 76 solver deferrals, seven require
+overflow handling. The remaining controls gave finite coefficients.
+Next, address the solver's intercept and standardized argument limits
+and represent tiny powers on a relative grid.
+
 ## Joint normal milestone
 
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now
