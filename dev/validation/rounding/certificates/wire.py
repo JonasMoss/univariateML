@@ -287,12 +287,12 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if (mode in ("asympair", "asymgeneral") and n == 2) or (mode == "asymlevels" and n > 2):
+        if (mode in ("asympair", "asymgeneral", "asymtie") and n == 2) or (mode == "asymlevels" and n > 2):
             levels = (reader.integer(), reader.integer()) if n > 2 else ()
-            exponent = reader.integer(-1074, 1023)
+            exponent = None if mode == "asymtie" else reader.integer(-1074, 1023)
             h = reader.box(10**520 - 1)
             t = reader.box(10**45 - 1)
-            scale = reader.box(10**45 - 1)
+            scale = None if mode == "asymtie" else reader.box(10**45 - 1)
             logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode != "asympair" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
                                scale_box=scale, exponent=exponent, pair_logs=logs, levels=levels)

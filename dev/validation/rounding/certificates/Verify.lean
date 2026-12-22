@@ -345,9 +345,16 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let r ← readBox (grid 80 60)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Pair.Levels.Accept f xs x y h t l r a (.word s e b))
-  if mode == "asympair" || mode == "asymgeneral" then
+  if mode == "asympair" || mode == "asymgeneral" || mode == "asymtie" then
     if hn : n = 2 then
       let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
+      if mode == "asymtie" then
+        let h ← readBox (grid 520 200)
+        let t ← readBox (grid 45 40)
+        let l ← readBox (grid 80 60)
+        let r ← readBox (grid 80 60)
+        guard (← get).isEmpty
+        return decide (AsymmetricLogistic.Pair.Tie f ys h t l r a b)
       let e ← binaryExponent
       let h ← readBox (grid 520 200)
       let t ← readBox (grid 45 40)

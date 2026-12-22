@@ -19,6 +19,8 @@ follows from these results. No numerical margin follows either.
 | Weibull, nonconstant positive algebraic data | shape | Irrational | [Baker argument](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
 | Same | scale | Transcendental under real Schanuel (SC). So no midpoint occurs. A proof without SC remains open here. | [Rank argument](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
 | Negative binomial, counts with positive mean and variance (divisor n) above mean | size and probability | Both transcendental | [Size equation](../evaluations/2026-12-21-rounding-survey.md#midpoint-tests-for-elementary-transcendental-fits) |
+| Held-shape GB2, F-Pareto, Burr, inverse Burr, Pareto IV and log-logistic, positive nonconstant algebraic excesses and positive algebraic shapes | Power | Irrational | [Baker argument](asymmetric-rounding.md#the-scores) |
+| Same | Scale | Algebraic iff shapes agree and sorted opposite products are constant, under SC. Sufficiency is unconditional. | [Rank argument](asymmetric-rounding.md) and [Lean pair check](../../lean/UnivariateML/Family/AsymmetricGeneralPair.lean) |
 
 ## Checks on the arguments
 

@@ -57,6 +57,18 @@ fresh requests. A weighted reciprocal-power bound, a reflected midpoint
 check, tighter power brackets and an extended signed gap test resolved
 15 deferrals across those two sweeps. All nine altered records were rejected.
 
+### Completeness of the held-shape checks
+
+The [midpoint analysis](../research/transcendence/asymmetric-rounding.md)
+excludes power ties by Baker's theorem. Under real Schanuel, algebraic
+scale requires equal shapes and multiplicative symmetry. For two
+observations [Lean](../lean/UnivariateML/Family/AsymmetricGeneralPair.lean)
+certifies exact scale ties by a product comparison without either assumption.
+The [probes](../validation/rounding/certificates/check_asymmetric_completeness.py)
+also exhibit two finite, untied Pareto IV fits that still defer. Next,
+certify scaled log ratios directly from exact excess differences and
+extend exact product checks to larger symmetric samples.
+
 ## Joint normal milestone
 
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now

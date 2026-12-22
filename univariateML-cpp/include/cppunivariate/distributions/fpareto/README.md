@@ -444,6 +444,11 @@ covers all 252 requests across five families. Subtracting an observed
 log excess preserves exact zeros at repeated pivots. The checker
 bounds saturated responses by monotonicity. For very large equal
 shapes it computes rational exponential bounds on the rectangle faces.
+For two distinct observations and equal upper and lower shapes, the
+validation checker handles an [exact scale midpoint](../../../../../dev/research/transcendence/asymmetric-rounding.md)
+by comparing the exact excess product with the squared cut and requiring
+the even word. The power still needs a separate verified enclosure.
+
 The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
 separates numerical disagreements, deferrals and Lean rejections.
 At an exact quantile split, a nearby observation can change the rounded

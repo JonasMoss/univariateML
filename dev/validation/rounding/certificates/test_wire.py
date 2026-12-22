@@ -73,11 +73,13 @@ class Wire(unittest.TestCase):
         c = wire.Certificate(q, "ok", 1, 1, 1, (box, box), mode="asymgeneral",
                              exponent=0, scale_box=box, pair_logs=logs)
         overflow = wire.Certificate(q, "poweroverflow")
-        for record in (c, overflow):
+        tie = replace(c, mode="asymtie", exponent=None, scale_box=None)
+        for record in (c, tie, overflow):
             self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
         for bad in (replace(c, pair_logs=(box,)), replace(c, mode="asympair"),
                     replace(c, pair_logs=(box, wire.Box(0, 10**80))),
                     replace(c, request=replace(q, words=(1, 2, 3))),
+                    replace(tie, exponent=0), replace(tie, scale_box=box),
                     replace(overflow, first=1),
                     replace(overflow, request=wire.Request("cauchy", (1, 2)))):
             with self.assertRaises(ValueError):

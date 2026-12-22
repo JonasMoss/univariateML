@@ -325,6 +325,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.general_pair_scores
 #print axioms UnivariateML.AsymmetricLogistic.general_pair_location
 #print axioms UnivariateML.AsymmetricLogistic.Pair.general_certified
+#print axioms UnivariateML.AsymmetricLogistic.Pair.tie_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.extreme_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.overflow
 #print axioms UnivariateML.AsymmetricLogistic.Pair.weighted_checked

@@ -131,6 +131,21 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   }
   const double scale = double(exp(c));
   if (!(scale > 0) || !std::isfinite(scale)) return "defer";
+  // For equal shapes the scale is the geometric mean. Compare
+  // squared cuts with the exact product before rounding either excess.
+  if (symmetric) {
+    const Rat product = (Rat(word_double(x))-Rat(mu)) * (Rat(word_double(y))-Rat(mu));
+    for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
+      if (!std::isfinite(other)) continue;
+      const Rat sum = Rat(scale)+Rat(other);
+      if (sum*sum != 4*product) continue;
+      Word w = certified64::exact::bits(scale);
+      if (w % 2) w = certified64::exact::bits(other);
+      out << "ok " << certified64::exact::bits(power) << ' ' << w
+          << " 1 asymtie" << root << score << zl << zr;
+      return out.str();
+    }
+  }
   const int exponent = std::ilogb(scale);
   const Real s = exp(c-exponent*log2);
   // A geometric mean of adjacent levels can be within O(ulp²) of a

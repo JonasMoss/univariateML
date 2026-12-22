@@ -159,6 +159,13 @@ fresh requests. A weighted reciprocal-power bound, a reflected midpoint
 check, tighter power brackets and an extended signed gap test resolved
 15 deferrals across those two sweeps. All nine altered records were rejected.
 
+The [completeness probes](check_asymmetric_completeness.py) cover
+12 exact scale midpoints and two finite fits that still defer. Run
+`nice -n 10 python3 check_asymmetric_completeness.py /tmp/u-produce`
+from this directory. Lean accepted all 12 ties and rejected 36 alterations
+and both deferrals. The [analysis](../../../research/transcendence/asymmetric-rounding.md)
+distinguishes exact ties from insufficient log resolution.
+
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The
 [follow-up](stress_six.md#adjacent-words-at-extreme-exponents) verified

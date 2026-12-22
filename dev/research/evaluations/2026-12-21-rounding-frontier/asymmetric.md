@@ -279,6 +279,13 @@ shape is at most $1/128$, the general proposal can use a relative upper
 margin of $10^{-38}$ above the singular endpoint. The capped comparison
 still has to prove the upper inequality.
 
+For equal shapes, $s^2$ equals the exact product of the two excesses.
+The `asymtie` checker compares this product with the square of a positive
+cut owned by the proposed word. The same scalar witness certifies the
+power. See the [midpoint classification](../../../research/transcendence/asymmetric-rounding.md)
+for shifted examples of both parities and the separate general argument
+using real Schanuel.
+
 The same enclosure of $c$ verifies scale boundaries without computing
 $\exp(c)$. If $c\le -1075\log 2$, the positive scale rounds to +0,
 including the midpoint by ties-to-even. If $c\ge1024\log 2$, the scale

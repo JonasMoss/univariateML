@@ -215,15 +215,22 @@ For two distinct positive excesses in either order, the same models also accept
 
 ```text
 ok shape2 scale 1 asymgeneral e H t scaleBox zLo zHi
+ok shape2 scale 1 asymtie H t zLo zHi
 ```
 
-The fields through scaleBox have the same bounds and divisors as
+In `asymgeneral` the fields through scaleBox have the same bounds and divisors as
 `asympair`. The last two boxes enclose the logs of the smaller and larger
 exact excesses, respectively. Their absolute integer bound is 10⁸⁰
 exclusive and the divisor is 10⁶⁰. The log boxes must be separated.
 H now encloses shape2 times half the log range. Equal shapes use the
 midpoint of the two logs for log scale. Otherwise the choice of t uses
 the same smaller or larger observation as before.
+
+The `asymtie` mode uses the same H, t and sorted log boxes. Equal
+shapes are required. Lean verifies the usual power enclosure and checks
+that the exact product of the excesses equals the square of a positive
+rounding cut owned by the proposed scale word. It needs neither a binary
+exponent nor a scale enclosure. See the [tie argument](../../../research/transcendence/asymmetric-rounding.md).
 
 For two distinct positive excesses the boundary forms use the same H,
 t and sorted log boxes as `asymgeneral`.

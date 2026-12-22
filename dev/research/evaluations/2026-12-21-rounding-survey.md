@@ -157,6 +157,8 @@ linear form in logs of algebraic numbers with algebraic coefficients,
 contrary to Baker's theorem. Scale is a separate question. Multiplicative
 symmetry (paired products constant) gives the geometric center exactly.
 The rational-grid proof for logistic does not carry over to arbitrary logs.
+The [held-shape argument](../transcendence/asymmetric-rounding.md)
+establishes necessity under real Schanuel.
 
 ## Other useful verifier designs
 
