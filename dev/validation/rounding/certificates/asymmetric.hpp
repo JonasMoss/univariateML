@@ -40,20 +40,26 @@ bool paired(std::vector<Box> z, const Box& c) {
 // in t = intercept + slope*y. The Hessian of the negative log likelihood
 // is the weighted design Gram matrix plus n/slope² in the slope entry.
 bool solve(const std::vector<Real>& logs, Real A, Real B,
-           Real& center, Real& precision, Real& aspect, Real& paired_aspect) {
+           Real& center, Real& precision, Real& aspect, Real& paired_aspect,
+           std::string_view& stage) {
   const auto range = std::minmax_element(logs.begin(), logs.end());
   const Real origin = (*range.second + *range.first) / 2;
   const Real span = (*range.second - *range.first) / 2;
+  stage = "log-span";
   if (!(span > 0)) return false;
   Real intercept = log(B / A);
   Real slope = 1;
-  if (abs(intercept) > 46) return false;
+  stage = "initial-intercept";
+  // Keep the pair fallback at the old rectangle cutoff. Profile probes
+  // support |t| up to 64 and the starting normalized slope is one.
+  if (abs(intercept) > (logs.size() == 2 ? 46 : 63)) return false;
   // Start close to the quadratic limit for large balanced shapes.
   if (A == B && A > 1) slope = sqrt(2 / A);
   for (int step = 0; step < 96; ++step) {
     Real f = 0, g = -Real(logs.size()) / slope;
     Real h = 0, j = 0, l = -g / slope;
     Real p = 0, q = 0, signed_q = 0, v = logs.size();
+    stage = "newton-argument";
     for (const Real& z : logs) {
       const Real y = (z - origin) / span;
       const Real t = intercept + slope * y;
@@ -72,6 +78,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       v += t * t * d;
     }
     const Real det = h * l - j * j;
+    stage = "newton-curvature";
     if (!(det > 0)) return false;
     const Real da = (l * f - j * g) / det;
     const Real dk = (h * g - j * f) / det;
@@ -81,6 +88,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       center = origin - intercept / precision;
       // First-order interval constraints on precision * center half-width
       // divided by relative precision half-width. Check actual boxes below.
+      stage = "aspect";
       if (!(p + q > 0)) return false;
       const Real cap = v / (p + q);
       // If a full-face box has no room, try the larger one-sided
@@ -94,6 +102,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
         aspect = (floor + v / abs(signed_q)) / 2;
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
+      stage = "range";
       return precision < Real("1e20") && abs(center) < Real("1e20");
     }
     // Damping keeps the slope positive and each standardized step bounded.
@@ -101,6 +110,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
     intercept -= da / divisor;
     slope -= dk / divisor;
   }
+  stage = "iteration-limit";
   return false;
 }
 
@@ -199,7 +209,7 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 #include "asymmetric_profile.hpp"
 
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
-                               Word threshold) {
+                               Word threshold, std::string* audit) {
   const double a = word_double(upper), b = word_double(lower), mu = word_double(threshold);
   if (!(a > 0 && b > 0) || !std::isfinite(a) || !std::isfinite(b) ||
       !std::isfinite(mu)) return "defer";
@@ -238,8 +248,18 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };
   Real c, k, regular, reflected;
-  if (!asym::solve(logs, a, b, c, k, regular, reflected))
-    return fallback();
+  std::string_view stage;
+  const bool solved = asym::solve(logs, a, b, c, k, regular, reflected, stage);
+  if (audit) {
+    // These are unverified Newton candidates, never certificate words.
+    *audit = solved ? "witness" : stage;
+    if (solved || stage == "range") {
+      const double scale = c > 746 ? INFINITY : c < -746 ? 0. : double(exp(c));
+      *audit += " " + std::to_string(certified64::exact::bits(double(k))) +
+                " " + std::to_string(certified64::exact::bits(scale));
+    }
+  }
+  if (!solved) return fallback();
   if (xs.size() > 2) {
     auto proposal = asym::profile(logs, a, b, c, k);
     if (proposal != "defer") return proposal;

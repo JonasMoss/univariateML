@@ -145,7 +145,9 @@ excesses and their order. Its 294 cases include power overflow and
 both scale boundaries. The [weighted sweep](stress_shapes.md#repeated-levels)
 adds 125 two-level samples with unequal counts. Run both using the same
 mpmath environment. The [profile sweep](stress_profile.md) covers
-106 samples with three or more levels.
+106 samples with three or more levels. The [extreme shape sweep](stress_extreme.md)
+varies the holds on 252 general samples and separates Newton stops,
+missing witnesses and replay failures.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

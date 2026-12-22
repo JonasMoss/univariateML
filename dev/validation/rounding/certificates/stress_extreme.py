@@ -1,0 +1,169 @@
+"""Stress general held-shape profiles and distinguish proposal and replay failures."""
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from hashlib import sha256
+import math
+from pathlib import Path
+import subprocess
+
+from mpmath import mp
+
+from campaign import replay
+from check_six import request, word
+from stress_shapes import cases
+from wire import decode_certificate, encode_certificate, encode_request
+
+EXPONENTS = (-1074, -1000, -32, -8, -5, -4, 8, 32, 64, 80, 500, 1024)
+
+
+def samples():
+    step = math.ulp(1.)
+    for (e, equal), a, b, q in cases():
+        if e not in EXPONENTS:
+            continue
+        for design, xs in [
+            ("ordinary", [1., 2., 4.]),
+            ("close", [1., 1.+step, 1., 1.+4*step, 1.+2*step]),
+            ("wide", [2.**-500, 1., 1., 2.**500, 2.**400]),
+        ]:
+            f = q.family
+            holds = [a, b] if f in ("gb2", "fpareto") else [b if f == "invburr" else a]
+            mu = 0.
+            if f in ("fpareto", "pareto4"):
+                mu = -min(xs)/2
+                holds.append(mu)
+            data = tuple(x+mu for x in xs)
+            yield (e, equal, design), request(f, data, *holds), (a, b, data, mu)
+
+
+@lru_cache(None)
+def reference(a, b, data, mu, digits=100):
+    # Work relative to the zero of the response. This keeps both score
+    # equations scaled even for equal shapes near the largest finite word.
+    with mp.workdps(digits):
+        a, b = mp.mpf(a), mp.mpf(b)
+        z = sorted(mp.log(mp.mpf(x)-mu) for x in data)
+        n, span = len(z), z[-1]-z[0]
+        pivot = z[0] if a < b else z[-1] if a > b else z[n//2]
+        y = [(x-pivot)/span for x in z]
+        m = min(a, b)
+        unit = min(m, mp.sqrt(m))
+        center_unit = min(1, 1/unit)
+        shift = mp.log(b/a)
+
+        def response(w):
+            # Reciprocal forms avoid exponentiating a huge positive argument.
+            # At |w| > 2000 the relative correction is below 10^-540
+            # even at the largest shape ratio in this sweep.
+            if w > 2000:
+                return a/unit
+            if w < -2000:
+                return -b/unit
+            if w >= 0:
+                return -mp.expm1(-w)/(1/a+mp.exp(-w)/b)/unit
+            return mp.expm1(w)/(mp.exp(w)/a+1/b)/unit
+
+        def scores(d, h):
+            r = [response(d*center_unit+h*v/unit) for v in y]
+            return sum(r), h*sum(v*w for v, w in zip(y, r))-n
+
+        if m < 1:
+            h0 = n/sum(map(abs, y))
+            # In the saturated limit only observations at the pivot
+            # contribute an interior response.
+            d0 = mp.log(mp.mpf(y.count(0))/n) * mp.sign(b-a)
+        else:
+            mean = sum(y)/n
+            h0 = mp.sqrt(n*unit**2*(1/a+1/b)/sum((v-mean)**2 for v in y))
+            d0 = -h0*mean
+        d, h = mp.findroot(scores, (d0, h0), tol=mp.power(10, 20-digits), maxsteps=50)
+        if h <= 0 or max(map(abs, scores(d, h))) > mp.power(10, 12-digits//2):
+            raise ArithmeticError("unresolved reference")
+        k = h/(unit*span)
+        c = pivot-(shift+d*center_unit)/k
+        scale = math.inf if c > 746 else 0. if c < -746 else float(mp.exp(c))
+        peak = max(abs(shift+d*center_unit+h*v/unit) for v in y)
+        return (word(float(k)), word(scale)), peak >= 64
+
+
+def covered(label, family):
+    """Require each previously certified case while allowing new recoveries."""
+    e, equal, design = label
+    if e == -1000:
+        return design == "close"
+    if e == -5:
+        if equal:
+            return design != "close"
+        return design == ("close" if family == "invburr" else "wide")
+    if e in (64, 80):
+        return not equal or design != "close"
+    return e in (-1074, -4, 8, 32)
+
+
+def check(rows, output, diagnostics):
+    stages, outcomes, designs = Counter(), Counter(), Counter()
+    pairs, expected = [], []
+    for (label, q, args), raw, diag in zip(rows, output.splitlines(keepends=True),
+                                         diagnostics.decode("ascii").splitlines(), strict=True):
+        c = decode_certificate(raw, q)
+        if encode_certificate(c) != raw:
+            raise AssertionError(("noncanonical", q))
+        result = reference(*args)
+        if result != reference(*args, digits=180):
+            raise ArithmeticError(("unstable control", label, q))
+        (k, s), outside = result
+        kind = ("poweroverflow" if k == word(math.inf) else "scaleoverflow" if s == word(math.inf)
+                else "scalezero" if s == 0 else "ok")
+        reason, *candidate = diag.split()
+        proposed = c.status != "defer"
+        if not proposed and covered(label, q.family):
+            raise AssertionError(("lost coverage", label, q))
+        if proposed:
+            if reason != "proposal" or candidate or c.status != kind:
+                raise AssertionError((label, q, kind, c.status, diag))
+            if (kind != "poweroverflow" and c.first != k) or (kind == "ok" and c.second != s):
+                raise AssertionError((label, q, (k, s), c.first, c.second))
+        elif reason in ("witness", "range"):
+            if tuple(map(int, candidate)) != (k, s):
+                raise AssertionError(("candidate mismatch", label, q, (k, s), diag))
+        elif candidate or reason not in {"initial-intercept", "newton-argument", "iteration-limit",
+                                         "log-span", "newton-curvature", "aspect"}:
+            raise AssertionError(("unknown deferral", label, q, diag))
+        stages[reason, outside] += 1
+        outcomes[proposed, kind] += 1
+        designs[label[2], proposed] += 1
+        pairs.append(encode_request(q)+raw)
+        expected.append(proposed)
+    print("stages and |argument| >= 64", stages)
+    print("proposal and reference outcome", outcomes)
+    print("design and proposal", designs, flush=True)
+    return pairs, expected
+
+
+def main(exe, jobs, producer_only):
+    rows = list(samples())
+    batch = b"".join(encode_request(q) for _, q, _ in rows)
+    print(len(rows), sha256(batch).hexdigest(), flush=True)
+    p = subprocess.run([exe, "--audit-asymmetric"], input=batch, capture_output=True, check=True)
+    pairs, expected = check(rows, p.stdout, p.stderr)
+    if producer_only:
+        return
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        answers = [None]*len(pairs)
+        for i, (verdicts, _) in enumerate(pool.map(replay, (pairs[i::jobs] for i in range(jobs)))):
+            answers[i::jobs] = verdicts
+    failures = [i for i, (a, b) in enumerate(zip(answers, expected, strict=True)) if a != b]
+    print("Lean accepted", sum(answers), "unexpected verdicts", failures)
+    if failures:
+        raise AssertionError(failures)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("producer", type=Path)
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
+    parser.add_argument("--producer-only", action="store_true")
+    args = parser.parse_args()
+    main(args.producer.resolve(), args.jobs, args.producer_only)

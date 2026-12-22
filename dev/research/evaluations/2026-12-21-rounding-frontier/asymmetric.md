@@ -385,6 +385,10 @@ The existence and uniqueness proof still uses the original public
 likelihood. C++ uses joint Newton to propose the powers and scalar
 Newton to refine the two locations. Neither iteration is trusted.
 See the [replay sweep](../../../validation/rounding/certificates/stress_profile.md).
+The [extreme shape study](../../../validation/rounding/certificates/stress_extreme.md)
+uses a separate numerical control centered at the response zero.
+It shows that for 98 deferrals the fitted argument itself exceeds
+the profile checker's exponential range.
 
 ### Constant samples
 

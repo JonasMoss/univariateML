@@ -320,7 +320,8 @@ bool number(std::string_view& rest, Word& value) {
   return parsed.ec == std::errc{} && parsed.ptr == end;
 }
 
-std::string reply(const std::string& line, std::string_view& reason, std::string& joint_words) {
+std::string reply(const std::string& line, std::string_view& reason, std::string& joint_words,
+                  std::string* asymmetric_audit) {
   using certified64::Family;
   std::string_view rest(line);
   if (rest.substr(0, 3) != "U1 ") return "error";
@@ -357,7 +358,7 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
     if (!rest.empty()) return "error";
     if (name == "invburr") std::swap(a, b);
     reason = "unresolved";
-    return line + " " + asymmetric_payload(words, a, b, threshold);
+    return line + " " + asymmetric_payload(words, a, b, threshold, asymmetric_audit);
   }
   // Rational searches have the same compact outcome payload as exact fits.
   const bool two_holds = name == "lst_scale" || name == "std_sd" || name == "ht_scale";
@@ -431,18 +432,22 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
 
 int main(int argc, char* argv[]) {
   const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit-joint";
-  const bool diagnostics = audit || (argc == 2 && std::string_view(argv[1]) == "--diagnostics");
+  const bool shapes = argc == 2 && std::string_view(argv[1]) == "--audit-asymmetric";
+  const bool diagnostics = audit || shapes || (argc == 2 && std::string_view(argv[1]) == "--diagnostics");
   if (argc != 1 && !diagnostics) return 2;
   constexpr std::size_t max_line = 65536;
   std::string line;
   auto emit = [&](bool complete) {
     std::string_view reason = "other";
     std::string joint_words;
-    const auto record = complete && line.size() <= max_line ? reply(line, reason, joint_words) : "error";
+    std::string stage;
+    const auto record = complete && line.size() <= max_line
+        ? reply(line, reason, joint_words, shapes ? &stage : nullptr) : "error";
     std::cout << record << '\n';
     if (diagnostics) {
       if (record == "error") reason = "error";
       else if (record != line + " defer") reason = "proposal";
+      else if (!stage.empty()) reason = stage;
       std::cerr << reason << (audit ? joint_words : "") << '\n';
     }
   };

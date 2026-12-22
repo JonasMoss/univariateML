@@ -67,12 +67,15 @@ std::string profile(const std::vector<Real>& logs, double a, double b,
     if (k*span >= 64) return "defer";
     z.push_back(around(fine, y, fine.padding));
   }
+  // Far from balanced shapes, small fixed-grid exponentials can have
+  // larger relative error. Separate the two location signs accordingly.
+  const Real separation = abs(log(Real(b)/Real(a))) > 46 ? Real("1e-3") : Real("1e-5");
   for (int digits : {22, 25, 19, 28}) {
     const Real eps = pow(Real(10), -digits);
     const Box precision = around(fine, k, eps*k);
     if (precision.lo <= 0 || precision.hi >= fine.bound || !fits(fine, precision, power))
       continue;
-    const Real radius = eps*Real("1e-5")/k + 16*fine.padding;
+    const Real radius = eps*separation/k + 16*fine.padding;
     const Box center = around(fine, c, 5*eps*span + 4*radius);
     Box result;
     if (boundary) {
