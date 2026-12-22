@@ -321,3 +321,13 @@ TEST_CASE("skellam: log masses at large rates keep their digits in double arithm
   CHECK(d::dskellam(3000001.0,1000000.0,2000000.5,true)==doctest::Approx(-2687494.4385988641).epsilon(2e-14));
   CHECK(d::dskellam(0.0,10000000000000.0,10000000000000.0,true)==doctest::Approx(-16.2323152279459361).epsilon(2e-14));
 }
+
+// The exponents at 700 digits.
+TEST_CASE("skellam: rates next to the largest double neither overflow nor hang") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::dskellam(1e308,1.7e308,1e307,true)==doctest::Approx(-1.11309425839492e307).epsilon(1e-13));
+  CHECK(d::pskellam(1e308,1.7e308,1e307,true,true)==doctest::Approx(-1.11309425839492e307).epsilon(1e-13));
+  CHECK(d::dskellam(-1.7e308,1.7e308,1.7e308,true)==doctest::Approx(-4.16744540851683e307).epsilon(1e-13));
+  // The variance overflows.
+  CHECK(std::isnan(d::pskellam(0,1.7e308,1.7e308,true,false)));
+}

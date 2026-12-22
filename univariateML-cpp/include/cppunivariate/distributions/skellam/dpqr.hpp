@@ -29,8 +29,14 @@ inline double poisson_log(double k,double rate) {
 // Uniform Debye expansion for k>=0 and large r=2*half=hypot(k,2*sqrt(a*b)),
 // regular also at k=0. The exponent is taken at the saddle of
 // poisson_difference_tail, where nothing large cancels at any rates.
-inline double saddle_logmass(double k,double a,double b,double half) {
+inline double saddle_logmass(double k,double a,double b) {
   namespace two=special::compensated_log;
+  // The exponent scales with (k,a,b). Quarter them where a sum could overflow.
+  const double unit=std::max(k,std::max(a,b))>0x1p1000 ? 4 : 1;
+  k/=unit;a/=unit;b/=unit;
+  const double half=std::hypot(.5*k,std::sqrt(a)*std::sqrt(b));
+  const double order=.5*k/half,inverse=.5/half/unit;
+  const double prefactor=-.5*(std::log(12.566370614359172954*unit)+std::log(half));
   const two::Number offset=two::add({k,0},two::negative(two::sum(a,-b)));
   const double excess=offset.high+offset.low;
   const double A=.5*k+half,B=(a/A)*b;  // tilted rates, A-B=k
@@ -39,12 +45,12 @@ inline double saddle_logmass(double k,double a,double b,double half) {
   const auto part=[](double rate,double tilted,double v) {
     return std::abs(v)<1 ? ((rate*v)*special::gamma_centered::expm1_remainder_ratio(v))*v : (tilted-rate)-rate*v;
   };
-  const double exponent=(part(a,A,c)+part(b,B,-c))-c*excess;
-  const double t=.5*k/half,t2=t*t,inverse=.5/half;
+  const double exponent=unit*((part(a,A,c)+part(b,B,-c))-c*excess);
+  const double t2=order*order;
   const double u1=inverse*(3-5*t2)/24;
   const double u2=inverse*inverse*(81-462*t2+385*t2*t2)/1152;
   const double u3=inverse*inverse*inverse*(30375-369603*t2+765765*t2*t2-425425*t2*t2*t2)/414720;
-  return exponent-.5*(std::log(12.566370614359172954)+std::log(half))+std::log1p(u1+u2+u3);
+  return exponent+prefactor+std::log1p(u1+u2+u3);
 }
 // Positive Bessel series centered at its largest term, or the expansion above.
 inline double logmass(double k,double a,double b) {
@@ -63,8 +69,7 @@ inline double logmass(double k,double a,double b) {
     }
     return special::kNaN;
   }
-  const double half=std::hypot(.5*k,std::sqrt(a)*std::sqrt(b));
-  if(half>5000) return saddle_logmass(k,a,b,half);
+  if(std::hypot(.5*k,std::sqrt(a)*std::sqrt(b))>5000) return saddle_logmass(k,a,b);
   const CPPUNIV_EXTENDED_REAL n=k,aa=a,bb=b,z=2*std::sqrt(aa)*std::sqrt(bb);
   const CPPUNIV_EXTENDED_REAL r=std::hypot(n,z);
   const CPPUNIV_EXTENDED_REAL product=aa*bb;

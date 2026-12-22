@@ -37,7 +37,9 @@ inline DifferenceTail poisson_difference_tail(double m,compensated_log::Number e
   if(!std::isfinite(r)) return {kNaN,kNaN};
   double A=m>=0 ? .5*m+.5*r : (a/(.5*r-.5*m))*b, B=m>=0 ? (a/A)*b : .5*r-.5*m;
   // e^c-1=2*x/(2*a-m+r) cancels only for m>2*a, where A/a is far from one.
-  double c=.5*m<=a ? std::log1p(2*x/((2*a-m)+r)) : log_positive_ratio(A,a);
+  // The sum is halved where it could overflow.
+  double c=.5*m>a ? log_positive_ratio(A,a) : r<0x1p1020 && a<0x1p1020 ? std::log1p(2*x/((2*a-m)+r))
+      : std::log1p(.5*x/((.5*a-.25*m)+.25*r));
   double drift=0; // A-B-m
   // Keep the pole at s=0 at least 1.5 standard deviations away, or 1.5 when
   // the counts are few. That costs a factor exp(1.5^2/2) in the terms.
@@ -60,7 +62,7 @@ inline DifferenceTail poisson_difference_tail(double m,compensated_log::Number e
   double sum=.5/gap,size=sum;
   for(double j=1;j<=.5*points;++j) {
     const double t=j*step,half=std::sin(.5*t),sine=std::sin(t),square=2*half*half;
-    if(variance*square>45) break;
+    if(!(variance*square<=45)) break; // also at NaN
     // sin(t)-t, in relative accuracy at small angles.
     const double t2=t*t;
     const double bend=t<.5 ? -t*t2/6*(1-t2/20*(1-t2/42*(1-t2/72*(1-t2/110*(1-t2/156))))) : sine-t;
