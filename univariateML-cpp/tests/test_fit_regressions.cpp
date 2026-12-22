@@ -169,6 +169,24 @@ TEST_CASE("gpd: a held scale just short of the excess is not a uniform fit") {
     CHECK(std::isfinite(um::distributions::dgpd(v, -0.423, short_scale, free_shape.xi, true)));
 }
 
+TEST_CASE("gpd: all-held likelihoods follow the density at a finite endpoint") {
+  const std::vector<double> x{0.041, -0.28, 0.559, 0.654};
+  double sigma = 0.9 * (0.654 + 0.542);
+  for (int j = 0; j < 4; ++j) sigma = std::nextafter(sigma, 0.0);
+  int supported = 0;
+  for (int j = 0; j < 9; ++j, sigma = std::nextafter(sigma, 9.0)) {
+    CAPTURE(j);
+    double ll = 0;
+    for (double v : x) ll += um::distributions::dgpd(v, -0.542, sigma, -0.9, true);
+    const auto r = um::gpd_mle(view(x), 1e-10, 200, -0.542, -0.9, sigma);
+    const bool estimate = um::outcome(r).kind == um::OutcomeKind::Estimate;
+    CHECK(estimate == std::isfinite(ll));
+    if (estimate) { ++supported; CHECK(r.logLik == ll); }
+  }
+  CHECK(supported > 0);
+  CHECK(supported < 9);
+}
+
 TEST_CASE("logitnorm: log odds keep their digits at both ends") {
   const double one = 1 - std::ldexp(1.0, -53);
   const auto check = [](std::vector<double> x, const double* reference) {

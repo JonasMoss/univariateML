@@ -13,6 +13,9 @@
 #include <vector>
 
 namespace cppunivariate {
+namespace distributions {
+inline double dgpd(double x, double mu, double sigma, double xi, bool log); // dpqr.hpp
+}
 inline constexpr double kGpdXiLower = -1.0;
 
 enum class GpdStatus { Ok, InvalidData, InvalidShape, IterationFailure, FreeThreshold, Unbounded };
@@ -195,13 +198,24 @@ inline GpdResult gpd_mle_impl(span x, double tol=1e-10, int maxit=200,
                          double sigma=std::numeric_limits<double>::quiet_NaN()) {
   auto r=gpd_excess_fit(x,tol,maxit,mu,xi,sigma);
   if(x.empty() || !std::isfinite(mu))return r;
+  if(!std::isnan(sigma) && !std::isnan(xi)) {
+    // Nothing is fitted. Rounded excesses can misplace an observation near a
+    // finite endpoint, so evaluate the density itself.
+    if(r.status!=GpdStatus::Ok && r.status!=GpdStatus::InvalidData)return r;
+    if(!(sigma>0) || !std::isfinite(sigma) || !(tol>0) || !std::isfinite(tol) || maxit<1)return r;
+    double ll=0;
+    for(double v:x)ll+=distributions::dgpd(v,mu,sigma,xi,true);
+    r.sigma=sigma;r.logLik=ll;
+    r.status=std::isfinite(ll) ? GpdStatus::Ok : GpdStatus::InvalidData;
+    return r;
+  }
   const double largest=*std::max_element(x.begin(),x.end()), n=static_cast<double>(x.size());
   const double smallest=gpd_uniform_scale(largest,mu);
   if(!(smallest>0) || !std::isfinite(smallest))return r;
   const auto restore=[&](double& scale,double& shape) {
     if(shape!=kGpdXiLower || gpd_uniform_covers(largest,mu,scale))return false;
     if(std::isnan(sigma))scale=smallest;
-    else if(std::isnan(xi)) {
+    else {
       // The held scale is short of the excess by less than one spacing.
       // The nearest shapes above -1 move the endpoint past it.
       for(int j=0;j<4 && !(special::support_residual(largest,mu,scale,shape)>0);++j)
@@ -209,13 +223,8 @@ inline GpdResult gpd_mle_impl(span x, double tol=1e-10, int maxit=200,
     }
     return true;
   };
-  if(r.status==GpdStatus::Ok && restore(r.sigma,r.xi)) {
+  if(r.status==GpdStatus::Ok && restore(r.sigma,r.xi))
     r.logLik=-n*std::log(r.sigma);
-    if(!std::isnan(sigma) && !std::isnan(xi)) {
-      r.logLik=-std::numeric_limits<double>::infinity();
-      r.status=GpdStatus::InvalidData;
-    }
-  }
   for(auto& c:r.stop_detail.candidates)
     if(c.model==StopModel::None && c.coef.size()==3)restore(c.coef[1],c.coef[2]);
   return r;
@@ -321,3 +330,4 @@ inline FitOutcome outcome(const GpdResult& r) {
   return {};
 }
 } // namespace cppunivariate
+#include "dpqr.hpp"
