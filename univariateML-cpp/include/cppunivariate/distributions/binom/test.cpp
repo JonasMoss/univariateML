@@ -221,7 +221,9 @@ TEST_CASE("binom: structured stop payloads") {
 TEST_CASE("binom: quantile search guards and representability") {
   CHECK(mltest::truth_lattice_quantile(cppunivariate::special::binomial_quantile(.5,1e308,.9,true),.5,true,
       [](double x) {return cppunivariate::special::binomial_cdf(x,1e308,.9,true);}));
-  CHECK(std::isnan(cppunivariate::distributions::qbinom(.5,1e308,.9,true,false)));
+  // The mean lies between this double and the one below, each more than 1e137
+  // standard deviations away, so the median is this one.
+  CHECK(cppunivariate::distributions::qbinom(.5,1e308,.9,true,false)==9.0000000000000005e307);
 }
 
 TEST_CASE("binom: exact-input density from likelihood seam replay") {
@@ -1236,4 +1238,40 @@ TEST_CASE("binom: the joint fit certifies one zero and a million copies of a mil
   CHECK(claim.certified);
   CHECK(claim.uniqueness_known);
   CHECK(claim.unique);
+}
+
+#include "cppunivariate/distributions/binom/dpqr.hpp"
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("binom: tails at large sizes match independent integrals") {
+  struct {double x,a,b,lower,upper;} const cases[]={
+    {4999998418861.0,10000000000000.0,0.5, -1.8410213266165933, -0.17275383906385514},
+    {9900249739.0,33000000000.0,0.3, -0.001350857836527168, -6.607690806754453},
+    {30,1e+18,1e-17, -7.9837949786161e-08, -16.343266924222938},
+    {20,1000000000000.0,1e-11, -0.0015895232848230514, -6.4451157849393335},
+    {5,1000000000.0,1e-12, -1.3876989125691119e-21, -48.026640036101455},
+    {2400000000000000.0,5000000000000000.0,0.48, -0.6931471671105353, -0.6931471940093555},
+    {4.999999996e+17,1e+18,0.5, -1.5518513178203743, -0.23807370199088948},
+    // size-count loses several standard deviations here.
+    {2.4631332224017707e+34,8.22315780066614e+40,2.995361735855583e-07, -7.6142799027757295, -0.0004934775585719187},
+    {5.679207864026345e+34,3.4533770804107186e+35,0.1644537428664148, -2.530358871730405e-09, -19.794904698997673},
+    {1.0557311613447138e+33,4.858384268224674e+33,0.21730087680579735, -2.363745734272624, -0.09879016077560654}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.a);CAPTURE(c.b);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::pbinom(c.x,c.a,c.b,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::pbinom(c.x,c.a,c.b,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+  // An odd size at one half has an exact tie at the lower middle count.
+  for(double size:{1000001.,10000000000001.,1000000000000001.})
+    CHECK(cppunivariate::distributions::qbinom(.5,size,.5,true,false)==(size-1)/2);
+  for(double size:{1e13,1e15}) for(double p:{1e-6,.1,.9}) {
+    const double q=cppunivariate::distributions::qbinom(p,size,.5,true,false);
+    CHECK(cppunivariate::distributions::pbinom(q,size,.5,true,false)>=p*(1-1e-12));
+    CHECK(cppunivariate::distributions::pbinom(q-1,size,.5,true,false)<p);
+  }
+  // One shape beyond the range of the beta continued fraction.
+  CHECK(cppunivariate::distributions::pbinom(3,1e200,.3,true,true)==doctest::Approx(1e200*std::log1p(-.3)).epsilon(1e-13));
 }
