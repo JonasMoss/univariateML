@@ -195,6 +195,8 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 }
 }  // namespace asym
 
+#include "asymmetric_pair.hpp"
+
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
                                Word threshold) {
   const double a = word_double(upper), b = word_double(lower), mu = word_double(threshold);
@@ -216,7 +218,8 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;
   }
   Real c, k, regular, reflected;
-  if (!asym::solve(logs, a, b, c, k, regular, reflected)) return "defer";
+  if (!asym::solve(logs, a, b, c, k, regular, reflected))
+    return asym_pair::propose(xs, a, b, mu);
   // A log error delta shifts the standardized argument by k * delta.
   // For nearly constant data this can swamp the width of a score rectangle.
   // The center can also lie outside the ordinary exp range, even when
