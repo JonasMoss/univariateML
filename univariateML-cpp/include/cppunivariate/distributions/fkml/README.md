@@ -89,5 +89,6 @@ can diverge. The [research prototype](../../../../../dev/research/fkml/README.md
 includes [global uniform certificates](../../../../../dev/research/fkml/global_uniform.md)
 and a [nonuniform corner theorem](../../../../../dev/research/fkml/global_corner.md)
 for the fitted square. The [shape cover](../../../../../dev/research/fkml/shape_cover.md)
-excludes regions using quantile spacings. This dossier provides distribution functions
+excludes regions using quantile spacings. A [local curvature check](../../../../../dev/research/fkml/interior.md)
+isolates one interior maximum for the symmetric example. This dossier provides distribution functions
 only.

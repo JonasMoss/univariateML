@@ -96,7 +96,11 @@ the ranks of distinct observations, then tests common scale across
 quantile spacings. Run `python3 dev/research/fkml/shape_cover.py`.
 For one dyadic sample, every global fit lies strictly inside the square.
 For a second, only the interior and the left contact edge remain possible.
-This independent check does not determine unique coefficients.
+For the first sample the [endpoint and Hessian checks](interior.md)
+refine both global shape bounds to [965/2048, 1084/2048] and verify a
+strict local maximum in four dimensions. The remaining global region
+extends outside the local uniqueness box. These independent checks
+do not certify global uniqueness.
 
 ## Mathematical results
 

@@ -20,8 +20,8 @@ def benchmark(x, edge):
     return isqrt((4*S*S-x*x)**2 // (16*(8*S*S-x*x)))
 
 
-def rank_check(x, delta, edge):
-    """Prove every CDF rank within delta for distinct sorted integer ticks."""
+def rank_check(x, delta, edge, endpoint_factor=1):
+    """Check the KL budget given a proved W*sqrt(f_min*f_max) upper bound."""
     if len(x) < 3 or not 0 < delta < 1 or not all(type(t) is int for t in x):
         raise ValueError("expected at least three integer ticks and 0 < delta < 1")
     m = len(x)-1
@@ -35,7 +35,7 @@ def rank_check(x, delta, edge):
             raise ValueError("expected distinct sorted observations")
         p = p*benchmark(a, edge)*(b-a)*m//(S*S)
         p = p*factor.numerator//factor.denominator
-    return p >= U
+    return p >= U*endpoint_factor
 
 
 @lru_cache(maxsize=4096)
