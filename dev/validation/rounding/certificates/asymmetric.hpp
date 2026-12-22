@@ -233,17 +233,40 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   if (std::all_of(xs.begin(), xs.end(), [&](Word w) {
         return word_double(w) == word_double(xs.front());
       })) return "unbounded";
-  // Once support and variation are checked, either smallest positive
-  // shape forces the fitted power past the binary64 overflow threshold.
-  if (std::min(upper, lower) == 1) return "poweroverflow";
-  // Bound log(max excess / min excess) by range / min excess.
-  // The threshold cancels from the range. Keep both differences exact.
+  // At the maximum, reciprocal power is bounded by the log range
+  // times the smaller shape. Try cheap rational range bounds first.
+  using rect::Rat;
+  const Integer K = Integer(1) << 1024;
+  const Rat mK = Rat(std::min(a, b))*K;
+  if (4096*mK <= 1) return "poweroverflow";
   const auto extrema = std::minmax_element(xs.begin(), xs.end(), [](Word x, Word y) {
     return word_double(x) < word_double(y);
   });
-  const rect::Rat low(word_double(*extrema.first)), high(word_double(*extrema.second));
-  if (rect::Rat(std::min(a, b)) * (high-low) * (Integer(1) << 1024) <= low-rect::Rat(mu))
-    return "poweroverflow";
+  const Rat low(word_double(*extrema.first)), high(word_double(*extrema.second));
+  const Rat L = low-Rat(mu), H = high-Rat(mu);
+  if ((6*mK <= 1 && H <= 64*L) || mK*(high-low) <= L) return "poweroverflow";
+
+  // At least one endpoint is half the range from any pivot. The
+  // symmetric log bound dominates that distance divided by H.
+  if (mK*(high-low) <= 2*xs.size()*H) {
+    // The empirical A/(A+B) quantile minimizes the analogous weighted
+    // absolute log distances. Only the exact sum below authorizes a claim.
+    const Rat A(a), B(b);
+    std::size_t j = 0;
+    while (j+1 < xs.size() && (j+1)*B < (xs.size()-j-1)*A) ++j;
+    auto ordered = xs;
+    std::nth_element(ordered.begin(), ordered.begin()+j, ordered.end(), [](Word x, Word y) {
+      return word_double(x) < word_double(y);
+    });
+    const Rat p = Rat(word_double(ordered[j]))-Rat(mu);
+    Rat cost = 0;
+    for (Word w : xs) {
+      const Rat x = Rat(word_double(w))-Rat(mu);
+      cost += (x >= p ? A : B)*abs(x/p-p/x)/2;
+      if (cost*K > xs.size()) break;
+    }
+    if (cost*K <= xs.size()) return "poweroverflow";
+  }
   std::vector<Real> logs;
   bool wide = false, reduced = false;
   for (Word w : xs) {

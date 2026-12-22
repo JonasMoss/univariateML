@@ -91,14 +91,15 @@ private theorem probe {z : Fin n → Box} {k : ℚ} {p : Probe n} {y : Fin n →
 def offsets (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (i : Fin n) :=
   if rational (xs i) = rational (xs pivot) then pointBox 0 else diff (z i) (z pivot)
 
-/-- The fitted scale lies strictly below an exact pivot, even when
+/-- The fitted scale lies strictly on one side of an exact pivot, even when
 the absolute log enclosure straddles a rounding midpoint. -/
 def ScaleTest (f : Model) (n : ℕ) (m : ℚ) (c z : Box) (pivotScale : Bool)
     (out : Pair.Levels.Scale) : Prop :=
   if pivotScale then
     match out with
-    | .word _ _ b => 2 * n * f.upper < f.lower ∧ finite b ∧
-        lowerCut b < m * (1 + c.lo) ∧ m ≤ upperCut b
+    | .word _ _ b => finite b ∧
+        ((2 * n * f.upper < f.lower ∧ lowerCut b < m * (1 + c.lo) ∧ m ≤ upperCut b) ∨
+         (2 * n * f.lower < f.upper ∧ lowerCut b ≤ m ∧ c.hi < 1 ∧ m < upperCut b * (1 - c.hi)))
     | .limit _ => False
   else Pair.Levels.Scale.Check (diff c (Pair.negBox z)) out
 
@@ -122,6 +123,27 @@ private theorem pivot_rounds {m : ℚ} {s : ℝ} {c : Box} {b : ℕ}
     rw [mul_comm]
     exact (le_div_iff₀ pos).mp h
   have hi := hu.trans_le (Rat.cast_le.mpr hr)
+  unfold lowerCut at lo
+  unfold upperCut at hi
+  push_cast at lo hi
+  exact signed_cell fb ⟨.inl lo, .inl hi⟩
+
+private theorem above_rounds {m : ℚ} {s : ℝ} {c : Box} {b : ℕ}
+    (hm : 0 < m) (hs : 0 < s) (hu : (m : ℝ) < s) (hc : c.Has (log s - log m))
+    (fb : finite b) (hl : lowerCut b ≤ m) (hd : c.hi < 1)
+    (hr : m < upperCut b * (1 - c.hi)) : rounds s b := by
+  have pos : 0 < (m : ℝ) := Rat.cast_pos.mpr hm
+  have h : 1 - (c.hi : ℝ) ≤ m / s := by
+    have he := Real.add_one_le_exp (log m - log s)
+    rw [exp_sub, exp_log pos, exp_log hs] at he
+    exact le_trans (by linarith [hc.2]) he
+  have lo := (Rat.cast_le.mpr hl).trans_lt hu
+  have hi : s < (upperCut b : ℝ) := by
+    apply lt_of_mul_lt_mul_right _ (show 0 ≤ 1 - (c.hi : ℝ) by
+      exact sub_nonneg.mpr (by exact_mod_cast hd.le))
+    rw [mul_comm s]
+    refine ((le_div_iff₀ hs).mp h).trans_lt ?_
+    exact_mod_cast hr
   unfold lowerCut at lo
   unfold upperCut at hi
   push_cast at lo hi
@@ -195,12 +217,17 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {pivot : Fin n} {z : Fin n �
   · cases out with
     | limit _ => exact False.elim result
     | word s e b =>
-      obtain ⟨small, fb, hl, hr⟩ := result
-      have below := Midpoint.below_scale (y := fun i ↦ (decode ∘ xs) i - f.threshold)
-        pivot ha hb small hp.1 hp.2 (sub_pos.mpr (hx pivot)) hc
-      refine pivot_rounds (hz pivot).1 hp.2 ?_ ?_ fb hl hr
-      · simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using below
-      · simpa only [Rat.cast_sub, cast_rational, Function.comp_apply, x, logs] using offset
+      have dist : c.Has (log p.2 - log ((rational (xs pivot) - f.threshold : ℚ) : ℝ)) := by
+        simpa only [Rat.cast_sub, cast_rational, Function.comp_apply, x, logs] using offset
+      rcases result with ⟨fb, (⟨small, hl, hr⟩ | ⟨small, hl, hd, hr⟩)⟩
+      · have below := Midpoint.below_scale (y := fun i ↦ (decode ∘ xs) i - f.threshold)
+          pivot ha hb small hp.1 hp.2 (sub_pos.mpr (hx pivot)) hc
+        refine pivot_rounds (hz pivot).1 hp.2 ?_ dist fb hl hr
+        simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using below
+      · have above := Midpoint.above_scale (y := fun i ↦ (decode ∘ xs) i - f.threshold)
+          pivot ha hb small hp.1 hp.2 (sub_pos.mpr (hx pivot)) hc
+        refine above_rounds (hz pivot).1 hp.2 ?_ dist fb hl hd hr
+        simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using above
   cases out with
   | word s e b =>
     obtain ⟨hs, fb, fs⟩ := result

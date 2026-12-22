@@ -154,8 +154,10 @@ The [randomized sweep](stress_random.md)
 now certifies all 192 requests. Exact gap centering corrected a
 343-step F-Pareto scale error. Adaptive exponential boxes and a
 one-sided midpoint check resolved the inverse Burr and Pareto IV cases.
-Seven of 288 additional producer tests still defer, including five
-predicted power overflows and two finite F-Pareto fits.
+Lean also accepted all 288 requests from the second sweep and 720
+fresh requests. A weighted reciprocal-power bound, a reflected midpoint
+check, tighter power brackets and an extended signed gap test resolved
+15 deferrals across those two sweeps. All nine altered records were rejected.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

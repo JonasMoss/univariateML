@@ -1,12 +1,13 @@
 module
 
 public import UnivariateML.Family.AsymmetricLogisticBracket
+import UnivariateML.Family.AsymmetricGap
 import Mathlib.Tactic
 
 set_option linter.style.header false
 
 /-!
-# Strict scale bound for small upper shapes
+# Strict scale bounds for unequal shapes
 
 At a location zero the positive corrections to the upper response limit
 sum to n A. If one log excess lies at or below the fitted location then
@@ -14,7 +15,7 @@ its correction alone is at least (A + B) / 2. This excludes equality
 even when the exact excess is a rounding midpoint.
 
 ## Deviations
-This one-sided bound uses the sufficient condition 2 n A < B.
+The two directions use sufficient conditions 2 n A < B or 2 n B < A.
 It does not require a spread score or a nonconstant sample.
 -/
 
@@ -51,5 +52,15 @@ theorem below_scale {y : Fin n → ℝ} {s k : ℝ} (pivot : Fin n)
     (hk : 0 < k) (hs : 0 < s) (hp : 0 < y pivot)
     (hc : loc (psi A B) (fun i ↦ log (y i)) (log s) k = 0) : s < y pivot :=
   (log_lt_log_iff hs hp).mp (below pivot ha hb hsmall hk hc)
+
+/-- Swap the shapes and negate log excesses to reverse the strict bound. -/
+theorem above_scale {y : Fin n → ℝ} {s k : ℝ} (pivot : Fin n)
+    (ha : 0 < A) (hb : 0 < B) (hsmall : 2 * n * B < A)
+    (hk : 0 < k) (hs : 0 < s) (hp : 0 < y pivot)
+    (hc : loc (psi A B) (fun i ↦ log (y i)) (log s) k = 0) : y pivot < s := by
+  have reflected : loc (psi B A) (fun i ↦ -log (y i)) (-log s) k = 0 := by
+    have flip (v : ℝ) : k * (-v - -log s) = -(k * (v - log s)) := by ring
+    simpa only [loc, flip, Gap.reflect, Finset.sum_neg_distrib, neg_eq_zero] using hc
+  exact (log_lt_log_iff hp hs).mp (neg_lt_neg_iff.mp (below pivot hb ha hsmall hk reflected))
 
 end UnivariateML.AsymmetricLogistic.Midpoint

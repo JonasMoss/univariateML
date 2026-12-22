@@ -335,6 +335,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.Gap.nonneg
 #print axioms UnivariateML.AsymmetricLogistic.Midpoint.below
 #print axioms UnivariateML.AsymmetricLogistic.Midpoint.below_scale
+#print axioms UnivariateML.AsymmetricLogistic.Midpoint.above_scale
 #print axioms UnivariateML.AsymmetricLogistic.TailProfile.certified
 #print axioms UnivariateML.AsymmetricLogistic.Balanced.certified
 #print axioms UnivariateML.AsymmetricLogistic.Huge.certified

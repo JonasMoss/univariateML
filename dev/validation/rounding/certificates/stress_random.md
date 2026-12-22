@@ -7,15 +7,17 @@ with mpmath and the built Lean modules available.
 nice -n 10 python3 stress_random.py /tmp/u-produce --jobs 3 --jsonl /tmp/random.jsonl
 nice -n 10 python3 stress_random.py /tmp/u-produce --edges --jsonl /tmp/edges.jsonl
 nice -n 10 python3 check_random_tail.py /tmp/u-produce
-nice -n 10 python3 stress_random.py /tmp/u-produce --jobs 3 --seed 6001 --count 96 --producer-only
+nice -n 10 python3 stress_random.py /tmp/u-produce --jobs 3 --seed 6001 --count 96
+nice -n 10 python3 stress_random.py /tmp/u-produce --jobs 3 --seed 6101 --count 240
+nice -n 10 python3 check_random_limits.py /tmp/u-produce
 ```
 
 The [runner](stress_random.py) assigns consecutive seeds to three cohorts.
 Each JSON row records the original request, zero-based index, producer stage,
 proposed words, numerical control and optional Lean verdict. It checks
-canonical U1 encoding and pins the default request digests. It exits
+canonical U1 encoding and pins all ten request digests. It exits
 nonzero for disagreements, unresolved controls, unexpected Lean verdicts
-and any default deferral. A defer has no certificate and must be
+and any deferral in a pinned cohort. A defer has no certificate and must be
 rejected. The [third command](check_random_tail.py) checks three genuine
 records alongside four alterations. It restores the old inverse Burr
 radius, tries both adjacent Pareto IV words and substitutes the original
@@ -98,27 +100,54 @@ boxes grow to a radius of about 1.1 × 10⁻³¹. Four pivot boxes keep their
 original radius of 10⁻³⁴. Lean certifies the same power and scale words
 4827939802228429621 and 9034358596374780056 and rejects the old radius.
 
-## Additional producer sweep
+## Two larger sweeps
 
-The fourth command tests 288 further requests, without Lean replay.
-All 281 proposals agree with the controls. Seven deferred without
-candidate words. The stage names describe the ordinary solver, even
-when other proposal strategies were subsequently attempted.
+The next two campaigns use fresh seeds. Each index below is zero-based.
+The baseline is commit `00b9a9958`. Its 15 deferrals had no candidate
+words from the ordinary solver.
 
-| Seed | Proposals | Deferred indices | Stage |
-|---|---:|---|---|
-| 6001 | 95 | 81 | initial-intercept |
-| 6002 | 93 | 24, 25, 26 | newton-argument |
-| 6003 | 93 | 29, 54, 89 | initial-intercept |
+| Seed | Requests | Previously deferred indices | Finite pairs | Power overflow | Scale overflow | Scale to zero |
+|---|---:|---|---:|---:|---:|---:|
+| 6001 | 96 | 81 | 31 | 35 | 18 | 12 |
+| 6002 | 96 | 24, 25, 26 | 48 | 24 | 9 | 15 |
+| 6003 | 96 | 29, 54, 89 | 75 | 3 | 12 | 6 |
+| 6101 | 240 | 68, 215 | 71 | 92 | 42 | 35 |
+| 6102 | 240 | 36, 37, 38, 99 | 132 | 51 | 30 | 27 |
+| 6103 | 240 | 142, 203 | 176 | 3 | 35 | 26 |
 
-The new pivot check recovered seed 6003 rows 7, 9, 57 and 77. Separate
-Lean replay accepted these four proposals. To replay the whole additional
-sweep, omit `--producer-only`. Five remaining controls indicate power
-overflow (the split triple and rows 54 and 89 of seed 6003). The other
-two predict finite F-Pareto fits. These are numerical predictions only.
+Lean accepted all 288 and 720 requests. All 1,008 proposals agree with
+both numerical controls on the claims made. In the fresh sweep, 712
+records were byte-identical to the baseline. The other eight replaced
+deferrals. The fourth and fifth commands reproduce the two sweeps.
+Pass `--producer-only` to skip replay. The [sixth](check_random_limits.py) isolates
+all 15 prior deferrals. For each of the three finite fits it tests the two
+adjacent scale words and a false power overflow claim as negative controls.
+Lean accepted all 15 genuine records and rejected all nine alterations.
+These finite, deliberately biased draws do not estimate a population failure rate.
 
-Two additional controls needed different starts or coordinates. Seed 6001
-row 71 has equal minimum subnormal shapes and an even sample. Seed
-6003 row 36 needed the quadratic start for an inverse Burr fit on
-subnormal data. These finite, deliberately biased draws do not estimate
-a population failure rate.
+### Twelve power overflows
+
+For the smaller shape m, reciprocal power is bounded by m times the log
+range. The [proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean)
+now checks the global bound 4096m, a bound of 6m for ratios up to 64,
+and a weighted sum of rational bounds around a pivot. The latter accounts
+for multiplicities. For instance, seed 6102 row 36 has excesses 52,
+four copies of 68, three copies of 114 and 119. The full log range times
+m exceeds twice the target reciprocal. Choosing 68 as pivot brings the
+weighted bound below 0.82 times the target. The neighbouring shape words
+also pass. This certifies power overflow at the unique maximum and makes
+no scale claim. See the [derivation](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#arbitrary-pairs-and-the-overflow-cut).
+
+### Three finite F-Pareto fits
+
+- Seed 6001 row 81 has shapes near 3.94 and 7.88 × 10¹⁷². Transporting the
+  wider power bracket crosses a scale cut. The producer retries with relative
+  radius 10⁻²⁴. Both score checks and both rounding checks still apply.
+- Seed 6003 row 29 is the reflection of the earlier Pareto IV problem.
+  The largest exact excess M is the midpoint just below word
+  8899398192317633250. With 2nB < A the fitted scale s satisfies M < s.
+  The upper bound on log(s/M) then places s below the upper cut.
+- Seed 6102 row 99 has one observation at the left edge of the gap and
+  three at the right. The log count correction has magnitude log 3 > 1.
+  The [gap proof](../../../lean/UnivariateML/Family/AsymmetricGap.lean)
+  now covers signed gaps up to magnitude 2 using argument reduction.

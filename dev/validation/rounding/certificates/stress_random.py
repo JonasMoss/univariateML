@@ -16,11 +16,26 @@ import random_shapes
 from wire import decode_certificate, encode_certificate, encode_request
 
 
-COHORTS = (
-    (random_shapes, "840de4f064a66c8c717e5ad8c1e41516e2591c387edde660ddb67ea48c1ea495"),
-    (random_gaps, "31e70ea18c1217b35cb450b7b6f35ff7e89df2da1101af8d7e6b7ed48e2148d4"),
-    (random_data, "2e98bc930b7bc95ab2941f203d9dc4f8e57bd93ba0d03632b6eb5b678daf4a10"),
-)
+COHORTS = (random_shapes, random_gaps, random_data)
+# Pin the exact U1 inputs of each published cohort and require complete coverage.
+EDGE_DIGEST = "a9555383c06442f7ee0f13714e40cbf847cae2721c7cd9ecbb59e425e9907dd1"
+PINNED = {
+    (5901, 48): (
+        "840de4f064a66c8c717e5ad8c1e41516e2591c387edde660ddb67ea48c1ea495",
+        "31e70ea18c1217b35cb450b7b6f35ff7e89df2da1101af8d7e6b7ed48e2148d4",
+        "2e98bc930b7bc95ab2941f203d9dc4f8e57bd93ba0d03632b6eb5b678daf4a10",
+    ),
+    (6001, 96): (
+        "896deca27745236d7009203f7c0b8bd3553cf503602448870c838b7662e3777d",
+        "c0c8b58b0564bebc89c59e69ba7734bd0c4fbecd348f92c19156ea59d8c56766",
+        "97755b9d04cbbd193065adafccb6dbebc738753cf4e7653941bd3bea159f5ec8",
+    ),
+    (6101, 240): (
+        "57672a47892c7ed9316584a1d67b9da6011c07e84f3e1f37251d0779bb42437b",
+        "ed4c6d3a754907b5c07de1b8c1e70045f55a27f9875a5f9e2b681bb2f2c05a1d",
+        "bbb27895e3fe5dd1044fc9bf4567e02c8c3e661cbed15773e0c3d6350349eb65",
+    ),
+}
 
 
 def claim(k, s):
@@ -73,17 +88,19 @@ def check(module, rows, output, diagnostics, verdicts):
 
 def run(config):
     index, args = config
-    module, pinned = COHORTS[index]
+    module = COHORTS[index]
+    pinned = PINNED.get((args.seed, args.count))
     seed = args.seed + index
     if args.edges:
-        pinned = "a9555383c06442f7ee0f13714e40cbf847cae2721c7cd9ecbb59e425e9907dd1"
+        expected = EDGE_DIGEST if (seed, args.count) == (5902, 48) else None
         rows = list(random_gaps.samples(seed, args.count, edges=True))
     else:
+        expected = pinned[index] if pinned else None
         rows = list(module.samples(seed, args.count))
     requests = [encode_request(q) for _, q, _ in rows]
     batch = b"".join(requests)
     digest = sha256(batch).hexdigest()
-    if len(rows) != args.count or (args.seed == 5901 and args.count == 48 and digest != pinned):
+    if len(rows) != args.count or (expected and digest != expected):
         raise ValueError((module.__name__, len(rows), digest))
     p = subprocess.run([args.producer, "--audit-asymmetric"], input=batch,
                        capture_output=True, check=True)
@@ -94,7 +111,7 @@ def run(config):
     records = list(check(module, rows, p.stdout, p.stderr, verdicts))
     for record in records:
         record.update(cohort=module.__name__, seed=seed, edges=args.edges)
-        if args.seed == 5901 and args.count == 48 and record["status"] == "defer":
+        if expected and record["status"] == "defer":
             record["issues"].append("lost-coverage")
     return digest, records
 

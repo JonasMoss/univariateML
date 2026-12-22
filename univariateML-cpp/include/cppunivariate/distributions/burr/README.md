@@ -471,7 +471,9 @@ Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently
 small held shape or narrow relative excess range can prove power
-overflow at the unique maximum without a scale claim.
+overflow at the unique maximum without a scale claim. The checker
+also bounds reciprocal power by a weighted sum around a sample pivot.
+This can prove overflow when the full log range is too wide.
 A finer grid covers
 adjacent observations even at extreme exponents. The checker can reduce
 the input logs and restore the scale enclosure by an exact power of two

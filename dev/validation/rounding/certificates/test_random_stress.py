@@ -6,17 +6,43 @@ import unittest
 
 from check_six import word
 import random_data
-from stress_random import compare, COHORTS
+import random_gaps
+from stress_random import compare, COHORTS, EDGE_DIGEST, PINNED
 from wire import decode_request, encode_request
 
 
 class RandomStress(unittest.TestCase):
     def test_reproducible_prefix(self):
-        for module, _ in COHORTS:
+        for module in COHORTS:
             rows = list(module.samples())
             self.assertEqual(rows[:7], list(module.samples(count=7)))
             for _, q, _ in rows:
                 self.assertEqual(q, decode_request(encode_request(q)))
+
+    def test_pinned_inputs(self):
+        from hashlib import sha256
+        for (seed, count), digests in PINNED.items():
+            for i, (module, digest) in enumerate(zip(COHORTS, digests, strict=True)):
+                rows = list(module.samples(seed+i, count))
+                self.assertEqual(len(rows), count)
+                batch = b"".join(encode_request(q) for _, q, _ in rows)
+                self.assertEqual(sha256(batch).hexdigest(), digest)
+
+        edges = b"".join(encode_request(q) for _, q, _ in random_gaps.samples(edges=True))
+        self.assertEqual(sha256(edges).hexdigest(), EDGE_DIGEST)
+
+    def test_reflected_midpoint(self):
+        _, q, args = list(random_data.samples(6003, 96))[29]
+        self.assertEqual(q.family, "fpareto")
+        a, b, data, mu = args
+        m = Fraction(max(data)) - Fraction(mu)
+        hi = float(m)
+        lo = math.nextafter(hi, 0.)
+        self.assertEqual(2*m, Fraction(lo)+Fraction(hi))
+        self.assertLess(2*len(data)*b, a)
+        for digits in (100, 180):
+            (_, scale), _ = random_data.reference(*args, digits=digits)
+            self.assertEqual(scale, word(hi))
 
     def test_midpoint(self):
         _, q, args = list(random_data.samples())[17]
@@ -52,7 +78,6 @@ class RandomStress(unittest.TestCase):
         # Direct, unscaled score equations. Enough digits to retain the
         # location signal after cancellation of the saturated terms.
         from mpmath import mp
-        import random_gaps
         _, _, args = list(random_gaps.samples(edges=True))[3]
         a, b, data, mu = args
         with mp.workdps(1000):

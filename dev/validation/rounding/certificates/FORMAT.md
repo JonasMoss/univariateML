@@ -243,9 +243,16 @@ The single token `poweroverflow` certifies a unique maximum with shape2
 strictly above the last finite binary64 rounding cut. No scale word is
 claimed. For any permitted sample size Lean checks finite data, at least
 two distinct observations, exact excesses in [2⁻¹⁰⁷⁴, 2¹⁰²⁵] and
-positive m = min(A,B). Either m = 2⁻¹⁰⁷⁴ or the smallest and largest
-excesses L and U satisfy m (U − L) 2¹⁰²⁴ ≤ L. Lean tests the latter
-inequality over all ordered pairs of excesses.
+positive m = min(A,B). For K = 2¹⁰²⁴ and smallest and largest excesses
+L and U, any of these exact rational checks suffices.
+
+- 4096 m K ≤ 1.
+- U ≤ 64 L and 6 m K ≤ 1.
+- m (U − L) K ≤ L.
+- For some observed excess p, the sum over excesses x of
+  |x/p − p/x| / 2 times A for x ≥ p or B for x < p is at most n/K.
+  Lean searches the observations, so the wire needs no pivot index.
+
 The producer checks domain violations and constant
 samples before this outcome. See the [proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean).
 
@@ -326,7 +333,10 @@ are the upper and lower shapes. The [location score](../../../lean/UnivariateML/
 then forces scale < M. The lower bound M(1 + c.lo) follows from
 exp(t) ≥ 1 + t. Require this lower bound strictly above the lower
 rounding cut and M at or below the upper cut. No binary exponent or
-scale box is transmitted. The power and location checks are unchanged.
+scale box is transmitted. For 2nB < A the reflected proof gives
+M < scale. Require the lower cut at or below M, c.hi < 1, and M strictly
+below the upper cut times (1 − c.hi). This uses exp(−t) ≥ 1 − t.
+The power and location checks are unchanged.
 
 Each entry in the four arrays is a signed shift j and one box.
 For −4096 ≤ j ≤ 4096 verify the reduced exponential at t − j log 2

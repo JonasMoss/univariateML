@@ -296,22 +296,31 @@ $$
 The [overflow proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean)
 checks exact excesses in $[2^{-1074},2^{1025}]$, hence $|z_i|\le2048$.
 Use $w=\min_i z_i$ if $A\le B$ and $w=\max_i z_i$ otherwise. Since $-B<p_i<A$,
-each summand is at most $4096\min(A,B)$. At $\min(A,B)=2^{-1074}$
-the reciprocal bound puts $k$ strictly above the final finite
-rounding cut.
+each summand is at most $4096\min(A,B)$. Write $m=\min(A,B)$, $K=2^{1024}$ and let $L,U$ be the smallest
+and largest excesses. Thus $4096mK\le1$ suffices across the whole
+range. If $U\le64L$ replace 4096 by 6 since $\log 64\le6$.
+For narrow samples the sharper bound
+$1/k\le m\log(U/L)\le m(U-L)/L$ is often useful.
 
-For narrow samples with smallest and largest excesses $L,U$, the same
-argument gives a sharper bound with $m=\min(A,B)>0$,
+An interior pivot can improve on all three range tests. Choose any
+observed excess $p$ and subtract $\log p$ in the spread identity.
+For $t\ge1$, the inequality $u\le\sinh u$ at $u=\log t$ gives
+$\log t\le D(t)=(t-1/t)/2$. Using the upper shape on the right and
+the lower shape on the left gives
 
 $$
-1/k\le m\log(U/L)\le m(U-L)/L.
+\frac{n}{k}\le
+\sum_{x_i\ge p} A D(x_i/p)+\sum_{x_i<p} B D(p/x_i),
 $$
 
-Thus $2^{1024}m(U-L)\le L$ suffices to prove $k\ge 2^{1024}$.
-All inputs to this test are rational. It covers adjacent levels at one
-with $m=2^{-1000}$ even though the global bound fails there.
-Either test certifies overflow at a unique maximum without a
-scale estimate. See the [campaign](../../../validation/rounding/certificates/stress_shapes.md).
+where $x_i$ denotes an excess. The right side is rational. If it
+is at most $n/K$, then $k\ge K$, strictly above the last finite
+rounding cut. C++ tries the empirical $A/(A+B)$ quantile since it
+minimizes the corresponding weighted absolute log distances. Lean
+checks for a qualifying pivot directly. The test gives no scale
+word. The [randomized tests](../../../validation/rounding/certificates/stress_random.md)
+include subnormal shape pairs whose full log range is too wide
+but which pass at an interior pivot.
 
 ### Two levels with multiplicities
 
@@ -408,6 +417,13 @@ $\log s-\log M$ has lower endpoint $d$, then $M(1+d)\le s<M$
 by the exponential tangent inequality. The [tail checker](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
 can therefore verify a rounding cell whose upper midpoint equals $M$,
 even if that midpoint belongs to the next word.
+
+For $2nB<A$ reflect the location and the log excesses and interchange
+the shapes. This negates the location score and gives $M<s$ in the
+original coordinates. If $d$ now bounds $\log(s/M)$ from above and
+$d<1$, then $M/s\ge1-d$. Thus the checker accepts the rounding cell
+with cuts $l,r$ when $l\le M<r(1-d)$. Both inequalities place the
+fitted value strictly inside the cell, independent of tie ownership.
 
 For a nonpivot log difference the producer bounds its displacement
 from the proposed value using both transmitted log intervals. Multiply
@@ -511,14 +527,15 @@ includes a case where the edge counts alone lose hundreds of binary64
 steps in the fitted scale.
 
 The signed gap $g$ may
-now be negative. When $v\ge100$ and $1/10\le|g|\le1$, use
+now be negative. When $v\ge100$ and $1/10\le|g|\le2$, use
 
 $$
 \frac{D(u)}{D(v)}\le(1+e^{-v})e^{-g}\le(1+10^{-26})e^{-g}.
 $$
 
 Indeed $e^v\ge2^{100}>10^{26}$. Lean bounds the final exponential
-with a 28-term rational series. Outside this window the original
+by halving the argument, using a 28-term rational series and squaring.
+This includes the log count correction for a 3-to-1 split. Outside this window the original
 polynomial bound still applies for nonnegative gaps. A negative gap
 outside the window can therefore cause deferral. At a gap of one,
 the new comparison also proves that one negative correction covers
