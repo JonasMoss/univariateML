@@ -535,6 +535,8 @@ finite-size maximum.
 
 Finite log normalization is reused for tables; the binomial is the nu = 1 member. The size cap is 1e7.
 
+For positive dispersion the log weight is $\nu$ times a binomial log mass with logit $\eta/\nu$, evaluated as a binomial deviance ([table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md)). The terms of size $n\nu$ then cancel exactly instead of in rounding. Otherwise both parts of the weight fall from the better end and are added directly.
+
 ### Exact dpqr submodels (TASK-134)
 
 At size zero or probability zero/one, d/p/q evaluate the atom directly without

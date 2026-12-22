@@ -1,8 +1,8 @@
 // Exact finite enumeration for the Conway--Maxwell--binomial family.
 #pragma once
-#include "../../core/precision.hpp"
 #include "../binom/dpqr.hpp"
 #include "../../special/constants.hpp"
+#include "../../special/count_tails.hpp"
 #include "../../special/special.hpp"
 #include <algorithm>
 #include <cmath>
@@ -35,29 +35,56 @@ inline special::LogTails geometric_tails(double q,double size,double eta) {
   const double up=eta==0 ? std::log(size-q)-z : (q+1)*eta+special::log1mexp((size-q)*eta)-z;
   return lo<up ? special::tails_from_log(lo,true) : special::tails_from_log(up,false);
 }
-inline double logchoose(int N,int k) {
-  k=std::min(k,N-k);
-  return special::lgamma(N+1.0)-special::lgamma(N-k+1.0)-special::lgamma(k+1.0);
-}
+inline double logchoose(int N,int k) {return special::count_tails::log_choose(N,k);}
+// The log weight eta*k+nu*log choose(N,k), less `offset`. For nu>0 the weight
+// is choose(N,k)p^k(1-p)^(N-k) to the power nu, with logit(p)=eta/nu, so its
+// size-N terms cancel exactly in a binomial deviance. Otherwise the offset is
+// the weight at the better end, from which both parts fall together.
+struct Weights {
+  double N,eta,nu,offset,p=0,q=0,centre=0;
+  bool tilted,flipped;
+  special::count_tails::Corrections fixed;
+  Weights(double size,double e,double v) : N(size),eta(e),nu(v),offset(0),
+      tilted(v>0 && std::abs(e/v)<=30),flipped(e>0) {
+    fixed.factorial(N,1);
+    if(tilted) {
+      const double t=eta/nu;
+      p=1/(1+std::exp(-t));q=1/(1+std::exp(t));centre=0.5*N*std::tanh(0.5*t);
+      offset=nu*N*special::softplus(t);
+    } else if(flipped) offset=N*eta;
+  }
+  // Also returns log choose(N,k), which shares its corrections.
+  double at(double k,double &choose) const {
+    auto all=fixed;
+    all.factorial(k,-1);all.factorial(N-k,-1);
+    const double corrections=all.value();
+    choose=special::count_tails::choose_entropy(N,k)+corrections;
+    if(!tilted) return -std::abs(eta)*(flipped ? N-k : k)+nu*choose;
+    const double d=(k-0.5*N)-centre;
+    return nu*(corrections-special::count_tails::cell_deviance(k,N,p,d)
+        -special::count_tails::cell_deviance(N-k,N,q,-d));
+  }
+};
 struct Table {
   std::vector<double> h,lp,lc,uc;
   double logZ=0, mean=0, mh=0, vx=0, vh=0, cov=0;
-  Table(int N,double eta,double nu) : h(static_cast<std::size_t>(N)+1),lp(h.size()) {
-    CPPUNIV_EXTENDED_REAL peak=-std::numeric_limits<CPPUNIV_EXTENDED_REAL>::infinity();
+  // lp[k]=weights.at(k)-shift, and logZ=weights.offset+shift.
+  Weights weights;
+  double shift=0;
+  Table(int N,double eta,double nu) : h(static_cast<std::size_t>(N)+1),lp(h.size()),weights(N,eta,nu) {
+    double peak=special::kNegInf;
     for (int k=0;k<=N;++k) {
-      h[k]=logchoose(N,k);
-      const CPPUNIV_EXTENDED_REAL value=static_cast<CPPUNIV_EXTENDED_REAL>(eta)*k+static_cast<CPPUNIV_EXTENDED_REAL>(nu)*h[k];
-      peak=std::max(peak,value);
+      lp[k]=weights.at(k,h[k]);
+      peak=std::max(peak,lp[k]);
     }
     double rest=0; bool skipped=false;
     for (int k=0;k<=N;++k) {
-      const CPPUNIV_EXTENDED_REAL value=static_cast<CPPUNIV_EXTENDED_REAL>(eta)*k+static_cast<CPPUNIV_EXTENDED_REAL>(nu)*h[k];
-      lp[k]=static_cast<double>(value-peak);
+      lp[k]-=peak;
       if (!skipped && lp[k]==0) { skipped=true; continue; }
       rest+=std::exp(lp[k]);
     }
     const double logz=std::log1p(rest);
-    logZ=static_cast<double>(peak)+logz;
+    shift=peak+logz;logZ=weights.offset+shift;
     for (int k=0;k<=N;++k) {
       lp[k]=lp[k]-logz;
       const double w=std::exp(lp[k]); mean+=w*k; mh+=w*h[k];

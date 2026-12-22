@@ -3,6 +3,7 @@
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/work_budget.hpp"
+#include "../../core/precision.hpp"
 #include "../../core/discrete_stop.hpp"
 #include "dpqr.hpp"
 #include "../binom/mle.hpp"
@@ -114,26 +115,23 @@ inline Table fit_table(int N,double eta,double nu,ispan observed={}) {
   Table out(0,0,0);
   out.h.resize(static_cast<std::size_t>(N)+1);
   out.lp.assign(out.h.size(),-INFINITY);out.lc.clear();out.uc.clear();
-  CPPUNIV_EXTENDED_REAL peak=-INFINITY;
+  out.weights=Weights(N,eta,nu);
+  double peak=-INFINITY;
   for(int k:active) {
-    out.h[k]=logchoose(N,k);
-    peak=std::max(peak,static_cast<CPPUNIV_EXTENDED_REAL>(eta)*k+
-      static_cast<CPPUNIV_EXTENDED_REAL>(nu)*out.h[k]);
+    out.lp[k]=out.weights.at(k,out.h[k]);
+    peak=std::max(peak,out.lp[k]);
   }
   double rest=0;bool skipped=false;
   for(int k:active) {
-    out.lp[k]=static_cast<double>(static_cast<CPPUNIV_EXTENDED_REAL>(eta)*k+
-      static_cast<CPPUNIV_EXTENDED_REAL>(nu)*out.h[k]-peak);
+    out.lp[k]-=peak;
     if(!skipped && out.lp[k]==0){skipped=true;continue;}
     rest+=std::exp(out.lp[k]);
   }
-  const double logz=std::log1p(rest);out.logZ=static_cast<double>(peak)+logz;
+  const double logz=std::log1p(rest);out.shift=peak+logz;out.logZ=out.weights.offset+out.shift;
   // Observed counts outside the retained interval still need finite log
   // masses. Filling those is cheap and does not add them to the moments.
   if(!observed.empty())for(int k:observed)if(!std::isfinite(out.lp[k])) {
-    out.h[k]=logchoose(N,k);
-    out.lp[k]=static_cast<double>(static_cast<CPPUNIV_EXTENDED_REAL>(eta)*k+
-      static_cast<CPPUNIV_EXTENDED_REAL>(nu)*out.h[k]-peak)-logz;
+    out.lp[k]=out.weights.at(k,out.h[k])-out.shift;
   }
   out.mean=out.mh=out.vx=out.vh=out.cov=0;
   for(int k:active) {
@@ -165,7 +163,7 @@ struct TableWork {
     used+=cost;
     Table out=fit_table(N,eta,nu);
     for(const auto& kv:counts)if(!std::isfinite(out.lp[kv.first]))
-      out.lp[kv.first]=eta*kv.first+nu*logchoose(N,kv.first)-out.logZ;
+      out.lp[kv.first]=out.weights.at(kv.first,out.h[kv.first])-out.shift;
     double ll=0,n=0;for(const auto& kv:counts){ll+=kv.second*out.lp[kv.first];n+=kv.second;}
     const double prob=std::isnan(fixed_prob)?probability(eta):fixed_prob;
     if(prob>0 && prob<1 && std::isfinite(nu) && std::isfinite(ll)) {

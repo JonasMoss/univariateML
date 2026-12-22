@@ -870,3 +870,17 @@ TEST_CASE("cmb held probability uses both central indices for an odd size") {
           doctest::Approx(2 * std::log(observed == 2 ? .75 : .25)));
   }
 }
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("cmb: masses at large size and dispersion") {
+  struct Row {double x,n,p,nu,mass;};
+  const std::vector<Row> rows{
+      {300,1000,.3,1.5,-16.378327104376568182},{5,40,.6,-.3,-18.480324302100827042},
+      {520,1000,.5,20,-18.170557553705846542},{3,2000,.001,.7,-6.2232270914036885893},
+      {1000,2000,.4,-1e-3,-407.9325620047917193},{501000,1000000,.5,3,-12.584238903957857784},
+      {450000,1000000,.3,4.5,-91.789674343154120656}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);
+    CHECK(std::abs(cppunivariate::distributions::dcmb(t.x,t.n,t.p,t.nu,true)-t.mass)<=2e-11*std::abs(t.mass));
+  }
+}
