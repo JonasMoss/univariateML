@@ -7,15 +7,16 @@
 
 The [six pilot results](../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
 now include [eight native searches](../validation/rounding/native/rational64.md).
-All 37 configurations have portable replay. The additional eight
-passed 206 cross-language comparisons. A larger stress campaign should
-measure producer deferrals and verifier cost on these new searches.
+All 37 header-only configurations have portable replay. The eight
+rational searches passed 206 cross-language comparisons.
 
-[Five held-shape models](../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
-now have Lean checks in public coordinates. Next, generate their rectangle
-witnesses from original requests. The [joint Cauchy disk](../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
-also needs a native producer. Huber split construction and the scaled
-Gompertz witness remain open.
+The C++ producer now also proposes [five held-shape rectangles](../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
+and a [joint Cauchy disk](../research/evaluations/2026-12-21-rounding-frontier/cauchy.md).
+The [48-request trial](../validation/rounding/certificates/README.md#six-additional-joint-fits)
+separates producer deferrals from rejected certificates. Next, handle
+symmetric two-level rectangles by reflection, and extend log and
+precision ranges. Huber split construction and the scaled Gompertz
+witness remain open.
 
 ## Joint normal milestone
 
@@ -33,7 +34,7 @@ Connecting the complete native loops and signed buckets to those models remains 
 ## Portable replay
 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
-output against independently supplied requests for all 37 configurations.
+output against independently supplied requests for all 43 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
 threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
 separates producer deferrals from rejected witnesses by family and hold.

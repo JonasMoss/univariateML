@@ -1,3 +1,5 @@
+import UnivariateML.Family.AsymmetricLogisticPublic
+import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
 import UnivariateML.Family.ScaledCheck
 import UnivariateML.Family.PortableExact
@@ -200,14 +202,64 @@ private def checkHeld {n : ℕ} (f : Held.Family) (center : Bool) (xs : Fin n �
     return Held.check 6 34 f center xs fixed mu w v
   | _ => failure
 
+private def disk {n : ℕ} (xs : Fin n → ℕ) : Parser Bool := do
+  guard ((← token) == "ok")
+  let a ← outputWord
+  let b ← outputWord
+  guard (Generic.Binary64.mag a < stop && 0 < b && b < stop)
+  guard ((← token) == "1" && (← token) == "disk")
+  let m ← grid 80 50
+  let s ← grid 80 50
+  let r ← grid 80 50
+  let u ← grid 80 50
+  let v ← grid 80 50
+  guard (← get).isEmpty
+  return decide (Cauchy.Disk.Check.Accept xs m s r u v a b)
+
+private def model (family : String) (holds : List ℕ) :
+    Option AsymmetricLogistic.Public.Model := do
+  guard (holds.all PortableRational.ok)
+  match family, holds with
+  | "gb2", [a, b] => return .gb2 (rational a) (rational b)
+  | "fpareto", [a, b, t] => return .fpareto (rational a) (rational b) (rational t)
+  | "burr", [a] => return .burr (rational a)
+  | "pareto4", [a, t] => return .pareto4 (rational a) (rational t)
+  | "invburr", [a] => return .invburr (rational a)
+  | _, _ => none
+
+private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
+    Parser Bool := do
+  guard ((← token) == "ok")
+  let a ← outputWord
+  let b ← outputWord
+  guard (0 < a && a < stop && 0 < b && b < stop)
+  guard ((← token) == "1" && (← token) == "asym")
+  let read := readBox (grid 50 30)
+  let z ← boxes n read
+  let c ← read
+  let k ← read
+  let w := Logistic.Check.Witness.mk c k (← boxes n read) (← boxes n read)
+    (← boxes n read) (← boxes n read)
+  let s ← read
+  guard (← get).isEmpty
+  return decide (AsymmetricLogistic.Public.Accept 16 32 f xs z w s a b)
+
 private def verify (request certificate : String) : Option Bool := do
   let "U1" :: family :: count :: data := request.splitOn " " | none
   let n ← word count
-  guard (1 ≤ n && n ≤ 64 && n ≤ data.length && data.length ≤ n + 2)
+  guard (1 ≤ n && n ≤ 64 && n ≤ data.length && data.length ≤ n + 3)
   let words ← data.mapM word
   let xs := (words.take n).toArray
   let sample := fun i : Fin xs.size ↦ xs[i]
   let suffix ← certificate.dropPrefix? (request ++ " ")
+  if family == "cauchy" then
+    guard (data.length == n)
+    let (ok, []) ← (disk sample).run (suffix.copy.splitOn " ") | none
+    return ok
+  if let some f := model family (words.drop n) then
+    let (ok, []) ← (asymmetric sample f).run (suffix.copy.splitOn " ") | none
+    return ok
+  guard (data.length ≤ n + 2)
   if let some (f, center) := heldFamily family then
     let fixed ← words[n]?
     let mu := words[n + 1]?

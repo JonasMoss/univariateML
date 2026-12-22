@@ -18,3 +18,14 @@ private def check (a b : ℕ) (U : ℚ := r) : Bool :=
 #guard !(check 0x3ff274e89e587db5 0x3ff5bc029c33a365)
 #guard !(check 0x3ff274e89e587db4 0x3ff5bc029c33a364)
 #guard !(check 0x3ff274e89e587db4 0x3ff5bc029c33a365 0)
+
+-- An ordinary disk cannot isolate exact zero at this radius. Prove
+-- reflection from the unordered multiset, while retaining the scale test.
+private def reflected (a : ℕ) : Bool :=
+  decide (Accept ![0x4000000000000000, 0xc000000000000000, 0x3ff0000000000000, 0xbff0000000000000]
+    0 (141421356237309504880168872420969807856967187537694 / 10^50)
+    (7 / 10^50) (3 / 10^50) (311111111111111111111111111111111111111111111111112 / 10^50)
+    a 0x3ff6a09e667f3bcd)
+
+#guard reflected 0
+#guard !(reflected 0x8000000000000000)

@@ -7,10 +7,14 @@ and give [Verify.lean](Verify.lean) the original request followed by the
 producer's response. Only use the outcome in the accepted record. The
 verifier reads data from stdin and never evaluates generated source.
 
-U1 covers **all 37** native configurations with samples of 1 to 64
+U1 covers **43 configurations** with samples of 1 to 64
 observations. Supply the held parameter and any Fréchet threshold as
 separate original words in the order given in the [format](FORMAT.md).
 
+* The [Cauchy disk](cauchy.hpp) and [asymmetric rectangles](asymmetric.hpp)
+  are standalone C++ proposals. Their six routes are additional to the
+  37 header-only fits. Only Lean replay certifies the two output words.
+  See the [trial](#six-additional-joint-fits) below.
 * For all 14 fixed-width configurations Lean recomputes the full outcome,
   including any held parameter. [PortableExact](../../../lean/UnivariateML/Family/PortableExact.lean)
   handles 13 configurations alongside the original [normal checker](../../../lean/UnivariateML/Family/Certificate.lean).
@@ -74,6 +78,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
+  UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricLogisticPublic \
   UnivariateML.Family.PortableExact UnivariateML.Family.PortableRational UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
@@ -81,6 +86,8 @@ dir=dev/validation/rounding/certificates
 g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
   -isystem /workspace/.univariateML-env/library/BH/include "$dir/produce.cpp" -o /tmp/u-produce
 python3 "$dir/test_wire.py"
+python3 "$dir/check_six.py" /tmp/u-produce
+python3 "$dir/trial_six.py" /tmp/u-produce
 python3 "$dir/check_rational.py" /tmp/u-produce
 python3 "$dir/compare_rational.py" /tmp/u-produce
 python3 "$dir/check_bridge.py" /tmp/u-produce
@@ -101,6 +108,36 @@ request='U1 weibull 3 4607182418800017408 4611686018427387904 461393781824107315
 For batches, alternate the original request and response for each sample,
 close stdin and require exactly one verdict per pair and successful process
 exit. [check_bridge.py](check_bridge.py) implements these checks.
+
+## Six additional joint fits
+
+[Known-answer tests](check_six.py) covered eight coefficient pairs, including
+an unsorted sample symmetric about zero. The producer deferred seven
+requests and rejected six malformed ones. Lean accepted the eight expected
+pairs and a recovery pair, and rejected the seven deferrals and 50 altered
+or malformed pairs.
+
+[The trial](trial_six.py) uses seed 6973 and eight inputs per family.
+The first four are dyadic samples of sizes 3, 5, 8 and 12. The others
+exercise symmetry, a five-level fit, nearly constant data and wide
+exponents. These are targeted checks, not a population success estimate.
+
+| Family | Requests | Accepted by Lean | Producer deferred | Proposals rejected by Lean |
+|---|---:|---:|---:|---:|
+| Cauchy | 8 | 7 | 1 | 0 |
+| GB2 | 8 | 5 | 3 | 0 |
+| F-Pareto | 8 | 5 | 3 | 0 |
+| Burr | 8 | 5 | 3 | 0 |
+| Pareto IV | 8 | 5 | 3 | 0 |
+| Inverse Burr | 8 | 5 | 3 | 0 |
+| **Total** | **48** | **32** | **16** | **0** |
+
+Cauchy deferred when a repeated value carried a majority. The five
+rectangle producers deferred on the symmetric two-level case, the
+near-constant sample and the wide-exponent sample. A deferral gives
+no likelihood classification. The [disk argument](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
+and [rectangle argument](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
+explain the different sufficient conditions.
 
 ## Recorded replay
 

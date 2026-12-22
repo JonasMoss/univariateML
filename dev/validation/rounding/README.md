@@ -6,9 +6,11 @@
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
 The [portable certificate replay](certificates/README.md)
-covers **all 37 C++ configurations** in a separate Lean process.
-For 14 fixed-width, eight rational, five joint profile and ten held profile fits, replay
-uses the original words, including any hold and Fréchet threshold.
+covers **43 configurations** in a separate Lean process. These include
+all 37 configurations in the header-only fitter. The standalone C++
+producer adds joint Cauchy and five models with held shapes. These six
+routes require Lean acceptance before either word can be used.
+Replay uses the original sample and held words.
 The producer can still defer on individual samples.
 The [eight rational searches](native/rational64.md) matched independent Python arithmetic and Lean replay on 206 requests.
 
@@ -161,7 +163,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 
 Lean 4.36.0 built these 63 targets and their imports. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 235 audited theorems.
+`Classical.choice` and `Quot.sound` for the 236 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

@@ -30,6 +30,20 @@ def second (m s y : ℚ) := ((m - y) ^ 2 - s ^ 2) / ((m - y) ^ 2 + s ^ 2)
 def Small (x : Fin n → ℚ) :=
   ∀ j, 2 * (Finset.univ.filter fun i ↦ x i = x j).card < n
 
+/-- Compare multisets so input order and repeated observations do not matter. -/
+def Reflected (x : Fin n → ℚ) :=
+  (List.ofFn x).Perm (List.ofFn fun i ↦ -x i)
+
+theorem reflection {xs : Fin n → ℕ} (h : Reflected (rational ∘ xs)) (l t : ℝ) :
+    logLik (decode ∘ xs) l t = logLik (decode ∘ xs) (-l) t := by
+  have he := (List.Perm.map (fun q : ℚ ↦ logDensity l t q) h).sum_eq
+  simp only [List.map_ofFn, List.sum_ofFn, Function.comp_apply, Rat.cast_neg, cast_rational] at he
+  unfold logLik
+  refine he.trans (Finset.sum_congr rfl fun i _ ↦ ?_)
+  unfold logDensity
+  simp only [Function.comp_apply, sub_neg_eq_add, neg_sub_left]
+  ring_nf
+
 def Accept (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :=
   let x := rational ∘ xs
   let f := first m s ∘ x
@@ -40,12 +54,13 @@ def Accept (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :=
   (∑ i, f i) ^ 2 + (∑ i, g i) ^ 2 ≤ U ^ 2 ∧
   (∑ i, ((f i) ^ 2 - (g i) ^ 2)) ^ 2 + (∑ i, 2 * f i * g i) ^ 2 ≤ V ^ 2 ∧
   U + r * V ≤ n * r - 2 * n * r ^ 2 / (1 - r) ∧
-  finite a ∧ finite b ∧ Fits ⟨m - d, m + d⟩ a ∧
+  finite a ∧ finite b ∧
+  (Fits ⟨m - d, m + d⟩ a ∨ (a = 0 ∧ m = 0 ∧ Reflected x)) ∧
   Fits ⟨s * (1 - r) / (1 + r), s * (1 + r) / (1 - r)⟩ b
 
 instance (xs : Fin n → ℕ) (m s r U V : ℚ) (a b : ℕ) :
     Decidable (Accept xs m s r U V a b) := by
-  unfold Accept Small finite
+  unfold Accept Small finite Reflected
   infer_instance
 
 theorem mass {xs : Fin n → ℕ} (hn : 0 < n) (h : Small (rational ∘ xs)) :
@@ -81,11 +96,24 @@ theorem certified {xs : Fin n → ℕ} {m s r U V : ℚ} {a b : ℕ}
   push_cast at h₄
   obtain ⟨hl, ht'⟩ := box hs' ht hr'.le (by exact_mod_cast h1) (hd h₂ h₃ h₄)
   refine ⟨(l, t), hp, hm, fun q hq hq' ↦ huniq q ⟨hq, hq'⟩,
-    fits_correct ha fa ?_, fits_correct hb fb ?_⟩
-  · unfold Box.Has
-    push_cast
-    obtain ⟨hl₁, hl₂⟩ := abs_le.mp hl
-    exact ⟨by linarith, by linarith⟩
+    ?_, fits_correct hb fb ?_⟩
+  · rcases fa with fa | ⟨rfl, _, href⟩
+    · apply fits_correct ha fa
+      unfold Box.Has
+      push_cast
+      obtain ⟨hl₁, hl₂⟩ := abs_le.mp hl
+      exact ⟨by linarith, by linarith⟩
+    · have he : (-l, t) = (l, t) :=
+        huniq (-l, t) ⟨⟨Set.mem_univ _, ht⟩,
+          fun q hq ↦ (hm hq).trans (reflection href l t).le⟩
+      have hl0 : l = 0 := by
+        have he' : -l = l := congrArg Prod.fst he
+        linarith
+      rw [hl0]
+      apply signed_cell ha
+      rw [show left 0 = 0 by decide, show right 0 = 1 by decide,
+        Int.cast_zero, Int.cast_one, zero_mul, one_mul]
+      exact ⟨Or.inr ⟨rfl, by decide⟩, Or.inl unit_pos⟩
   · unfold Box.Has
     push_cast
     exact ht'

@@ -62,7 +62,7 @@ $Y=r^2|V|^2$ and nonnegative right side $H$, the test reduces to
 $G=H^2-X-Y\ge0$ and $G^2\ge4XY$. The checker compares both bounds for
 each coefficient against its nearest-even cell, squaring only nonnegative
 distances or cuts. Lean's `disk_gap_iff` proves the two squaring steps.
-The cell comparison and Python implementation remain outside Lean.
+The Python cell comparison for general rational squared scales remains outside Lean.
 At radius zero this verifies the three-level formula
 by substitution into both scores, even when the scale is irrational.
 

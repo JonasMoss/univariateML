@@ -227,6 +227,8 @@ double witness_unit(std::ostream& out, double location, double spread) {
 #include "rectangle.hpp"
 #include "held_cuts.hpp"
 #include "held_reflect.hpp"
+#include "cauchy.hpp"
+#include "asymmetric.hpp"
 
 struct HeldModel {
   std::string_view name;
@@ -328,6 +330,23 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
   std::vector<Word> words(n);
   for (auto& word : words)
     if (!number(rest, word)) return "error";
+  if (name == "cauchy") {
+    if (!rest.empty()) return "error";
+    reason = "unresolved";
+    return line + " " + cauchy_payload(words);
+  }
+  if (name == "gb2" || name == "fpareto" || name == "burr" ||
+      name == "pareto4" || name == "invburr") {
+    // Inverse Burr reverses the two shapes of the transformed objective.
+    Word a, b = certified64::exact::bits(1.), threshold = 0;
+    if (!number(rest, a)) return "error";
+    if ((name == "gb2" || name == "fpareto") && !number(rest, b)) return "error";
+    if ((name == "pareto4" || name == "fpareto") && !number(rest, threshold)) return "error";
+    if (!rest.empty()) return "error";
+    if (name == "invburr") std::swap(a, b);
+    reason = "unresolved";
+    return line + " " + asymmetric_payload(words, a, b, threshold);
+  }
   // Rational searches have the same compact outcome payload as exact fits.
   const bool two_holds = name == "lst_scale" || name == "std_sd" || name == "ht_scale";
   if (two_holds || name == "ht" || name == "hcauchy" || name == "fatigue" ||

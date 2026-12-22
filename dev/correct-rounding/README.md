@@ -7,9 +7,11 @@
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **all 37 C++ configurations** in a separate Lean process.
-For 14 fixed-width, eight rational, five joint profile and ten held profile fits, replay
-uses the original words, including any hold and Fréchet threshold.
+covers **43 configurations** in a separate Lean process. These include
+all 37 configurations in the header-only fitter. The standalone C++
+producer adds joint Cauchy and five models with held shapes. These six
+routes require Lean acceptance before either word can be used.
+Replay uses the original sample and held words.
 The producer can still defer on individual samples.
 The [eight rational searches](../validation/rounding/native/rational64.md) matched independent Python arithmetic and Lean replay on 206 requests.
 
