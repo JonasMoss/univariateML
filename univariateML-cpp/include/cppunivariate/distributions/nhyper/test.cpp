@@ -191,10 +191,12 @@ TEST_CASE("nhyper: certified joint population profiles and unresolved face") {
   const std::vector<double> tie{2,2};
   CHECK(cppunivariate::nhyper_mle(mltest::as_span(tie),2,nan,nan).status == cppunivariate::NhyperStatus::Ok);
   const std::vector<double> spread{1,1,1,1,1,30};
-  CHECK(cppunivariate::nhyper_mle(mltest::as_span(spread),1,nan,nan).status == cppunivariate::NhyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::nhyper_mle(mltest::as_span(spread),1,nan,nan).certified);
-  CHECK(cppunivariate::nhyper_mle(mltest::as_span(spread),nan,nan,nan).status == cppunivariate::NhyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::nhyper_mle(mltest::as_span(spread),nan,nan,nan).certified);
+  // Every urn visited loses to the growing-urn limit.
+  for (double rr : {1.0, nan}) {
+    const auto f = cppunivariate::nhyper_mle(mltest::as_span(spread),rr,nan,nan);
+    CHECK(f.status == cppunivariate::NhyperStatus::FaceUnresolved);
+    CHECK(cppunivariate::outcome(f).kind == cppunivariate::OutcomeKind::Budget);
+  }
   const std::vector<double> large{1,100001};
   CHECK(cppunivariate::nhyper_mle(mltest::as_span(large),1,nan,nan).status==cppunivariate::NhyperStatus::Ok);
   CHECK_FALSE(cppunivariate::nhyper_mle(mltest::as_span(large),1,nan,nan).certified);
@@ -225,12 +227,13 @@ TEST_CASE("nhyper: quantile search guards and representability") {
   CHECK(cppunivariate::distributions::qnhyper(.5,9007199254740991.,9007199254740991.,9007199254740990.,true,false)==9007199254740990.);
 }
 
-TEST_CASE("nhyper: uncertified growing-urn prefix has a valid finite likelihood") {
+TEST_CASE("nhyper: an unfinished urn search reports heights of the urns it names") {
   const std::vector<double> x{1,1,1,1,1,30};
   const auto f=cppunivariate::nhyper_mle({x.data(),x.size()},1,NAN,NAN);
-  REQUIRE(f.status==cppunivariate::NhyperStatus::Ok);CHECK_FALSE(f.certified);CHECK(f.r==1);
+  REQUIRE(f.status==cppunivariate::NhyperStatus::FaceUnresolved);CHECK_FALSE(f.certified);CHECK(f.r==1);
   double ll=0;for(double v:x)ll+=cppunivariate::nhyper_log_pmf(v,f.N-f.m,f.m,f.r);
   CHECK(f.logLik==doctest::Approx(ll).epsilon(1e-10));
+  CHECK(f.logLik<f.stop_detail.limit_loglik);
 }
 
 TEST_CASE("nhyper: the first representable free stopping count is feasible") {
@@ -292,8 +295,12 @@ TEST_CASE("nhyper: large waiting counts follow the population likelihood ratios"
   const auto held_m = cppunivariate::nhyper_mle(data, NAN, NAN, 20);
   const auto held_r = cppunivariate::nhyper_mle(data, 3, NAN, NAN);
   const auto free = cppunivariate::nhyper_mle(data, NAN, NAN, NAN);
-  for (const auto& f : {held_mr, held_m, held_r, free})
+  for (const auto& f : {held_mr, held_m, held_r})
     REQUIRE(f.status == cppunivariate::NhyperStatus::Ok);
+  // The best stopping count is close to the counts themselves, and every urn
+  // stays below the growing-urn limit. Reference: 60 digits (fits.py).
+  CHECK(cppunivariate::outcome(free).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK(free.stop_detail.limit_loglik == doctest::Approx(-14.20051494642565).epsilon(1e-10));
 
   CHECK(held_mr.N == 6666697);
   CHECK(held_m.N == 1000011);
