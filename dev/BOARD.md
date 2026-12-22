@@ -24,12 +24,12 @@ for almost every sample. For counts it means proved uniqueness or an explicit ti
 
 | | Fit | What we know | What is missing | Issue |
 |---|---|---|---|---|
-| ★★☆ | `dgamma`, all free | Unique. The [paper proof](research/evaluations/2026-12-13-dgamma-uniqueness.md) is computer-assisted | One inequality in Lean, `PivotInequality` | [#110](https://github.com/JonasMoss/univariateML/issues/110) |
+| ★★☆ | `dgamma`, all free | Unique. The [paper proof](research/evaluations/2026-12-13-dgamma-uniqueness.md) is computer-assisted | One inequality in Lean, `PivotInequality` | [#112](https://github.com/JonasMoss/univariateML/issues/112) |
 | ★☆☆ | `binom`, all free | [Unique](research/evaluations/2026-12-21-size-ties/README.md) when the mean is an integer. No ties between sizes up to 120 | Can two sizes tie when one is above 120? | [#77](https://github.com/JonasMoss/univariateML/issues/77) |
-| ★☆☆ | `bbinom`, all free | Finitely many winning sizes. [No tie found](research/evaluations/2026-12-21-beta-mixture-ties/README.md) | Can two sizes tie? | [#111](https://github.com/JonasMoss/univariateML/issues/111) |
-| ★☆☆ | `bnbinom`, all free | Finitely many candidates. Real weights can tie | Can two different laws tie on integer data? | [#111](https://github.com/JonasMoss/univariateML/issues/111) |
-| ★☆☆ | `cmb`, all free | One fit per size. [No tie](research/evaluations/2026-12-21-size-ties/README.md) in a grid of rational fits | Can two sizes tie? | [#111](https://github.com/JonasMoss/univariateML/issues/111) |
-| ★☆☆ | `skellam`, all free | [Unique in two classes of samples](research/evaluations/2026-12-21-skellam-ties/README.md). Real weights can tie | Can an integer sample tie? | [#111](https://github.com/JonasMoss/univariateML/issues/111) |
+| ★☆☆ | `bbinom`, all free | Finitely many winning sizes. [No tie found](research/evaluations/2026-12-21-beta-mixture-ties/README.md) | Can two sizes tie? | [#112](https://github.com/JonasMoss/univariateML/issues/112) |
+| ★☆☆ | `bnbinom`, all free | Finitely many candidates. Real weights can tie | Can two different laws tie on integer data? | [#112](https://github.com/JonasMoss/univariateML/issues/112) |
+| ★☆☆ | `cmb`, all free | One fit per size. [No tie](research/evaluations/2026-12-21-size-ties/README.md) in a grid of rational fits | Can two sizes tie? | [#112](https://github.com/JonasMoss/univariateML/issues/112) |
+| ★☆☆ | `skellam`, all free | [Unique in two classes of samples](research/evaluations/2026-12-21-skellam-ties/README.md). Real weights can tie | Can an integer sample tie? | [#112](https://github.com/JonasMoss/univariateML/issues/112) |
 
 ## All families
 

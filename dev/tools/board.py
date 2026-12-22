@@ -29,21 +29,21 @@ ANSWER = {'exact': 'exact condition known', 'null': 'unique for almost every sam
 UNFINISHED = {
     ('dgamma', 'all free'): (
         'Unique. The [paper proof](' + NOTES + '2026-12-13-dgamma-uniqueness.md) is computer-assisted',
-        'One inequality in Lean, `PivotInequality`', 110),
+        'One inequality in Lean, `PivotInequality`', 112),
     ('binom', 'all free'): (
         '[Unique](' + NOTES + '2026-12-21-size-ties/README.md) when the mean is an integer. No ties between '
         'sizes up to 120', 'Can two sizes tie when one is above 120?', 77),
     ('bbinom', 'all free'): (
         'Finitely many winning sizes. [No tie found](' + NOTES + '2026-12-21-beta-mixture-ties/README.md)',
-        'Can two sizes tie?', 111),
+        'Can two sizes tie?', 112),
     ('bnbinom', 'all free'): (
-        'Finitely many candidates. Real weights can tie', 'Can two different laws tie on integer data?', 111),
+        'Finitely many candidates. Real weights can tie', 'Can two different laws tie on integer data?', 112),
     ('cmb', 'all free'): (
         'One fit per size. [No tie](' + NOTES + '2026-12-21-size-ties/README.md) in a grid of rational fits',
-        'Can two sizes tie?', 111),
+        'Can two sizes tie?', 112),
     ('skellam', 'all free'): (
         '[Unique in two classes of samples](' + NOTES + '2026-12-21-skellam-ties/README.md). Real weights can tie',
-        'Can an integer sample tie?', 111),
+        'Can an integer sample tie?', 112),
 }
 
 
