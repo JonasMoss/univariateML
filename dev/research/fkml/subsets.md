@@ -55,8 +55,10 @@ least one fit.
 For each fixed distinct parameter pair under consideration, the possible
 levels satisfying these necessary conditions form a finite set by
 definability and isolation, including the at most four endpoints.
-The incidence set therefore has dimension at most $2d$ by finite fibers
-over parameter pairs. Projecting to samples cannot increase dimension.
+Restrict the incidence set of maximizing pairs and level vectors to
+the open differentiability cells above. It has dimension at most $2d$
+by finite fibers over parameter pairs. Its sample projection covers
+those cells and cannot have larger dimension.
 This rules out an open cell when $m>2d$ and proves the null-set claim.
 
 At fixed scale every nonuniform density is strictly below $1/(2\sigma)$
@@ -114,8 +116,8 @@ B_t=H_t^k\prod_{j=L,R}\prod_{x_i\text{ on side }j}
 $$
 
 Here $H_t$ is the maximum standardized density with occupied shapes at
-their minima. With center held evaluate at standardized zero and optimize
-any unoccupied free shape over its whole range. With movable center
+their minima. With center held evaluate at standardized zero and set any
+unoccupied free shape to one. With movable center
 set unoccupied free shapes to one and maximize over the closed probability
 interval, using one-sided limits. A finite maximum exists iff a finite
 feasible point reaches or exceeds the largest ceiling. Equality counts as
@@ -137,10 +139,15 @@ Thus only minimal occupied shapes can contribute to a positive critical
 limit. For tied factors use compactness of inverse probabilities and upper
 semicontinuity. At fixed probability increasing an unoccupied shape
 decreases the derivative, giving the movable-center maximum. With center
-held the inverse solves $q(u)=0$, an interior solution. All maxima defining
+held the inverse solves $q(u)=0$, an interior solution. If the left
+side is occupied and the right free and empty, increasing $b$ to one
+decreases $q$ pointwise and hence increases the root $u$. The first
+term $u^{a-1}$ of $D$ then decreases and the second term becomes its
+minimum one. Reflect for the opposite case. All maxima defining
 $H_t$ exist by compactness. Realize the bound with these fixed shapes
 and $\mu=t-\sigma q(u)$ at a maximizing probability (or $\mu=t$ when
-held). A positive-density endpoint has finite quantile. The same paths
+held). A positive-density endpoint has finite quantile, so this
+construction includes possible contact with the tied level. The same paths
 prove divergence for negative exponents. The remaining claim follows by
 compactness of maximizing sequences above the ceiling or by an explicit
 equality witness.
