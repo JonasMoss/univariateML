@@ -166,23 +166,44 @@ inline StResult st_mle_impl(span data,double tol=1e-10,int maxit=200,double xi=s
  const double proposal_tol=allfree?std::max(tol,1e-6):tol;
  const std::vector<double> as=std::isnan(alpha)?std::vector<double>{-8,-3,-1,0,1,3,8}:std::vector<double>{alpha};
  const std::vector<double> ns=std::isnan(nu)?std::vector<double>{1,1.5,3,8,30,200}:std::vector<double>{nu};
- for(double a:as)for(double d:ns) {
-  st_detail::Cost inner{sy,{fx,fw,a,d},{std::isnan(fx),std::isnan(fw),false,false}};
-  double start[4]={0,0.5,a,d};auto p=st_detail::optimize(inner,start,proposal_tol,maxit);if(!p.ok)continue;
-  if(p.ll>profile_best)profile_witness=p;
-  profile_best=std::max(profile_best,p.ll);
-  bool boundary=std::isnan(nu)&&d==1;
-  st_detail::Cost full{sy,{fx,fw,alpha,boundary?1.:nu},{std::isnan(fx),std::isnan(fw),std::isnan(alpha),std::isnan(nu)&&!boundary}};
-  auto q=st_detail::optimize(full,p.v,proposal_tol,maxit);
-  if(q.ok && std::isnan(nu) && q.v[3]<=1+1e-6) {
-   // A transformed interior iterate can round to the restriction. Check
-   // its untransformed score rather than accepting a vanishing Jacobian.
-   const double h=1e-4;double near=0;
-   for(double v:y)near+=st_detail::logdensity(v,q.v[0],q.v[1],q.v[2],q.v[3]+h);
-   const double score=(near-q.ll)/h;
-   if(!std::isfinite(score)||(q.v[3]==1 ? score>1e-3 : std::abs(score)>1e-3))q.ok=false;
+ // A few remote observations stretch the range far beyond the spread of the
+ // rest, and a fit to the rest is then a narrow peak that no search in units
+ // of the range can see. Search again in the units of every separate spread:
+ // distances from the median, from the closer half outwards.
+ std::vector<double> widths{1};
+ if(std::isnan(fw)) {
+  std::vector<double> distance;for(double v:y)distance.push_back(std::abs(v));
+  std::sort(distance.begin(),distance.end());
+  constexpr double separate=100;constexpr std::size_t retained=8;
+  double outer=1;
+  for(std::size_t j=n-1;j+1>=(n+1)/2 && widths.size()<retained;--j) {
+   if(distance[j]>0 && distance[j]*separate<outer)widths.push_back(outer=distance[j]);
+   if(j==0)break;
   }
-  if(q.ok&&q.ll>best.ll)best=q;
+ }
+ double best_width=1;
+ for(double width:widths) {
+  std::vector<double> u;for(double v:y)u.push_back(v/width);
+  const span su{u.data(),u.size()};
+  const double gx=fx/width,gw=fw/width;
+  for(double a:as)for(double d:ns) {
+   st_detail::Cost inner{su,{gx,gw,a,d},{std::isnan(gx),std::isnan(gw),false,false}};
+   double start[4]={0,0.5,a,d};auto p=st_detail::optimize(inner,start,proposal_tol,maxit);if(!p.ok)continue;
+   const double back=n*std::log(width);
+   if(p.ll-back>profile_best){profile_witness=p;profile_witness.v[0]*=width;profile_witness.v[1]*=width;profile_witness.ll-=back;profile_best=p.ll-back;}
+   bool boundary=std::isnan(nu)&&d==1;
+   st_detail::Cost full{su,{gx,gw,alpha,boundary?1.:nu},{std::isnan(gx),std::isnan(gw),std::isnan(alpha),std::isnan(nu)&&!boundary}};
+   auto q=st_detail::optimize(full,p.v,proposal_tol,maxit);
+   if(q.ok && std::isnan(nu) && q.v[3]<=1+1e-6) {
+    // A transformed interior iterate can round to the restriction. Check
+    // its untransformed score rather than accepting a vanishing Jacobian.
+    const double h=1e-4;double near=0;
+    for(double v:u)near+=st_detail::logdensity(v,q.v[0],q.v[1],q.v[2],q.v[3]+h);
+    const double score=(near-q.ll)/h;
+    if(!std::isfinite(score)||(q.v[3]==1 ? score>1e-3 : std::abs(score)>1e-3))q.ok=false;
+   }
+   if(q.ok&&q.ll-back>best.ll){best=q;best.v[0]*=width;best.v[1]*=width;best.ll-=back;best_width=width;}
+  }
  }
  if(!std::isfinite(profile_best)){bad.status=StStatus::NumericalFailure;bad.reason=1;return bad;}
  const double reference=std::max(best.ll,profile_best),tie=1e-8*n;
@@ -278,7 +299,8 @@ inline StResult st_mle_impl(span data,double tol=1e-10,int maxit=200,double xi=s
  if(std::abs(best.v[2])>1e5||best.v[3]>1e6){bad.status=StStatus::NumericalFailure;bad.reason=5;return bad;}
  {
   const bool edge=std::isnan(nu)&&best.v[3]<1.001;
-  const double accuracy_center=allfree?0:best.v[0],accuracy_scale=allfree?1:best.v[1];
+  const bool wide=allfree&&best_width==1;
+  const double accuracy_center=wide?0:best.v[0],accuracy_scale=wide?1:best.v[1];
   std::vector<double> accuracy_y;for(double v:y)accuracy_y.push_back((v-accuracy_center)/accuracy_scale);
   std::array<double,4> p{{(best.v[0]-accuracy_center)/accuracy_scale,std::log(best.v[1]/accuracy_scale),best.v[2],edge?best.v[3]:std::isnan(nu)&&best.v[3]>1?std::log(best.v[3]-1):0}};
   const auto objective=[&](const std::array<local_accuracy::Jet,4>& q){return st_accuracy::objective(accuracy_y,q,maxit,false,nu,edge);};
