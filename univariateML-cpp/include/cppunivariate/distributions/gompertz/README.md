@@ -138,6 +138,10 @@ Away from the face, the free fit runs on data divided by their mean, and $a$ and
 
 The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-positive.md) gives the boundary arguments and their held-parameter conditions.
 
+### Quantile arithmetic (2026-12-22)
+
+With $h=-\log S$, the quantile is $\log(1+hb/a)/b$, formed in two words. The ratio $hb/a$ falls back to its logarithm outside the normal range.
+
 ## R notes
 
 When the exponential face wins, fitting stops with advice to use `mlexp`. If `a` is held and all observations are zero, the fitter returns `b = 1` as one of the equally good values.

@@ -175,6 +175,7 @@ For `c = a`, write `z = (x-a)/(b-a)`. Then `F = z(2-z)`, so the
 lower inverse is `z = p/(1+sqrt(1-p))`. For `c = b` the reflected
 formula gives the distance from `b`. These identities avoid cancellation in
 the short distance; the other half of each inverse uses the direct square
-root. Public quantiles use log-tail inputs before exponentiating the required
-small probability. The historical sampling transform is retained for seeded
+root. Public quantiles form widths, tails and roots in two words, take the
+square roots factor by factor so that no product leaves the range, and halve a
+log input before exponentiating it. An overflowing width is quartered first. The historical sampling transform is retained for seeded
 sampling compatibility.

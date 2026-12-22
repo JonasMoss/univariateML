@@ -185,7 +185,7 @@ and the lower-tail power is $c$.
 
 ### Extreme d/p/q arithmetic
 
-The shape1 = 1 inverse is the log-logistic inverse. Its centered log-odds calculation retains the difference between the exact log-probability input and log(1/2), which a subsequent division by a tiny shape amplifies.
+The inverse forms $\log(e^{h/k_1}-1)/k_2$, with $h=-\log S$, in two words before one exponential, so its rounding is not multiplied by the size of the logarithm. The shape1 = 1 inverse uses the log odds. Their centered calculation retains the difference between the exact log-probability input and log(1/2), which a subsequent division by a tiny shape amplifies.
 
 ## Details
 

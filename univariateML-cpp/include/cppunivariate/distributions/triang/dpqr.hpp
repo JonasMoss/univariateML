@@ -39,21 +39,32 @@ inline double qtriang(double p,double a,double b,double c,bool lower_tail=true,b
   if (!t.valid) return special::kNaN;
   if (t.lower==special::kNegInf) return a;
   if (t.upper==special::kNegInf) return b;
-  // Rationalized endpoint-mode inverses avoid subtracting nearly equal widths.
-  const double lw=std::log(b-a);
-  if(c==a) return t.lower<=-0.6931471805599453
-      ? a+std::exp(lw+t.lower-std::log1p(std::exp(t.upper/2)))
-      : b-std::exp(lw+t.upper/2);
-  if(c==b) return t.upper<=-0.6931471805599453
-      ? b-std::exp(lw+t.upper-std::log1p(std::exp(t.lower/2)))
-      : a+std::exp(lw+t.lower/2);
-  if(t.lower<=std::log(c-a)-lw) return a+std::exp((t.lower+lw+std::log(c-a))/2);
-  if(t.lower < -0.6931471805599453) {
-    const double width=b-a, root=std::sqrt(std::exp(t.upper)*(b-c)/width);
-    // width^2 - S width (b-c) = width * ((c-a)+F*(b-c)).
-    return a+((c-a)+std::exp(t.lower)*(b-c))/(1+root);
+  // An overflowing width is quartered; the omitted bits are far below it.
+  if(!std::isfinite(b-a)) return 4*qtriang(p,a*0.25,b*0.25,c*0.25,lower_tail,log_p);
+  // Two-word widths and roots; the square roots are taken factor by factor so
+  // that no product leaves the range. root(tail) keeps half a log input.
+  namespace tw=special::two_word;
+  const bool small_lower=t.lower<t.upper;
+  const auto width=tw::sum(b,-a), left=tw::sum(c,-a), right=tw::sum(b,-c);
+  const auto root_tail=[&](bool lower) {
+    return lower==lower_tail && log_p ? tw::exp({p*0.5,0})
+        : tw::root(tw::probability(p,lower!=lower_tail,log_p));
+  };
+  // Distance from the endpoint on the side of the smaller tail.
+  const auto near=small_lower?left:right, far=small_lower?right:left;
+  const double log_tail=small_lower?t.lower:t.upper;
+  tw::Number distance;
+  if (near.high>0 && log_tail<=std::log(near.high)-std::log(width.high)) {
+    distance=tw::multiply(tw::multiply(root_tail(small_lower),tw::root(width)),tw::root(near));
+  } else {
+    // Rationalized: width*(1-sqrt(1-u)) with u=(near+tail*far)/width.
+    const auto tail=log_tail< -600
+        ? tw::exp(tw::add(tw::log_probability(p,small_lower!=lower_tail,log_p),tw::log(far)))
+        : tw::multiply(tw::probability(p,small_lower!=lower_tail,log_p),far);
+    const auto root=tw::multiply(root_tail(!small_lower),tw::root(tw::divide(far,width)));
+    distance=tw::divide(tw::add(near,tail),tw::add({1,0},root));
   }
-  return b-std::exp((t.upper+lw+std::log(b-c))/2);
+  return small_lower ? tw::affine(a,1,distance) : tw::affine(b,1,tw::negative(distance));
 }
 // Preserve the original inverse transform for seeded sampler draws.
 inline double triang_sampling_quantile(double p,double a,double b,double c,bool lower_tail=true,bool log_p=false) {

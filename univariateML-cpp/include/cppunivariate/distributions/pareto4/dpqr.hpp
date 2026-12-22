@@ -34,7 +34,8 @@ inline double qpareto4(double p,double shape1,double shape2,double scale,double 
  if(p==(log_p ? -std::numeric_limits<double>::infinity() : 0)) return lower_tail ? min : std::numeric_limits<double>::infinity();
  if(p==(log_p ? 0 : 1)) return lower_tail ? std::numeric_limits<double>::infinity() : min;
  if(shape1==1) return qpareto3(p,shape2,scale,min,lower_tail,log_p);
- return min+qburr(p,shape1,shape2,scale,lower_tail,log_p);
+ const auto v=special::two_word::quotient(special::two_word::hazard(p,lower_tail,log_p),shape1);
+ return special::two_word::shifted_expm1_power(min,scale,v,shape2);
 }
 template <typename Rng> inline double rpareto4(Rng &rng,double shape1,double shape2,double scale,double min) {
  if(!(std::isfinite(min) && shape1>0 && std::isfinite(shape1) && shape2>0 && std::isfinite(shape2) && scale>0 && std::isfinite(scale))) return std::numeric_limits<double>::quiet_NaN();

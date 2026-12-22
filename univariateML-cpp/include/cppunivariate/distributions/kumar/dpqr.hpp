@@ -61,17 +61,15 @@ inline double qkumar(double p, double a, double b, bool lower_tail,
   if (!t.valid) return special::kNaN;
   if (t.lower == special::kNegInf) return 0.0;
   if (t.upper == special::kNegInf) return 1.0;
-  const double lv = (t.lower < -36.0 ? special::log_neg_log1mexp(t.lower)
-                                    : std::log(-t.upper)) - std::log(b);
-  if (lv < -36.0) return std::exp(lv / a);
+  // x^a = 1-exp(-v) with v = -log(upper)/b.
+  const auto v = special::two_word::quotient(special::two_word::hazard(p, lower_tail, log_p), b);
+  if (v.log.high < -80) return special::two_word::shifted_power(0, 1, v.log, a);
   // v>1500 gives a quantile rounded to 1 even for the smallest positive a.
-  if (lv > std::log(1500.0)) return 1.0;
-  const double v = -t.upper >= std::numeric_limits<double>::min()
-      ? -t.upper / b : std::exp(lv);
-  // Keep the final shape transform in log space too: exp(-v) may underflow
-  // before division by a brings the log quantile back into range.
-  const double log_minus_lx = special::log_neg_log1mexp(-v) - std::log(a);
-  return std::exp(-std::exp(log_minus_lx));
+  if (v.value.high > 1500.0) return 1.0;
+  // exp(-v) may underflow before division by a brings the log quantile back.
+  if (v.value.high > 600.0) return std::exp(-special::two_word::exp(
+      special::two_word::negative(special::two_word::add(v.value, special::two_word::log(a)))).high);
+  return special::two_word::shifted_power(0, 1, special::two_word::log1mexp(special::two_word::negative(v.value)), a);
 }
 
 template <typename Rng>

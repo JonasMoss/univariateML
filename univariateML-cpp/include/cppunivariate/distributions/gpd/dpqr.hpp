@@ -49,11 +49,11 @@ inline double qgpd(double p, double mu, double sigma, double xi, bool lower_tail
   if (!gpd_valid(mu,sigma,xi) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1)))
     return std::numeric_limits<double>::quiet_NaN();
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
-  const double ls=tails.upper;
-  if (lower_tail && log_p && p < -36 && p+std::log(std::abs(xi)) < -36) return mu+std::exp(std::log(sigma)+p);
-  if (ls==0) return mu;
-  if (std::isinf(ls)) return xi<0 ? mu-sigma/xi : std::numeric_limits<double>::infinity();
-  return mu+sigma*(xi==0 ? -ls : std::expm1(-xi*ls)/xi);
+  if (tails.lower==special::kNegInf) return mu;
+  if (tails.upper==special::kNegInf) return xi<0 ? mu-sigma/xi : special::kPosInf;
+  // x = mu + sigma*expm1(xi*h)/xi with h = -log(upper).
+  const auto h=special::two_word::hazard(p,lower_tail,log_p);
+  return special::two_word::shifted_box_cox(mu,sigma,h.value,h.log,xi);
 }
 template <typename Rng>
 inline double rgpd(Rng &rng, double mu, double sigma, double xi) {
