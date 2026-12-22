@@ -361,4 +361,6 @@ For held $ν>0$, check support and use the held threshold or the sample minimum 
 The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
 classifies the collapse exponent and proves nearest-even rounding for
 positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
-exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.
+exercise the shared scale kernel. The [C++17 pilot](../../../../../dev/validation/rounding/native/rational64.md)
+implements these comparisons with a checked integer budget. The package
+fitter remains unchanged.

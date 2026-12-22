@@ -151,8 +151,9 @@ and [Lean proof](../../../../../dev/lean/UnivariateML/Family/FatigueCuts.lean).
 [Lean search](../../../../../dev/lean/UnivariateML/Family/FatigueSearch.lean)
 proves nearest-even rounding of both coordinates for exact rational excesses,
 including independent overflow outcomes. The [Python pilot](../../../../../dev/validation/rounding/fatigue.py)
-subtracts the held threshold exactly. The C++ fitter still uses the endpoint
-enclosures described above.
+subtracts the held threshold exactly. The [C++17 pilot](../../../../../dev/validation/rounding/native/rational64.md)
+clears denominators and checks the exact signs under a limb budget.
+The package fitter still uses the endpoint enclosures described above.
 
 With alpha held, each individual score in $u=\log(b/t_i)$ is
 $\tfrac12\tanh(u/2)-\sinh(u)/\alpha^2$; its exterior roots give

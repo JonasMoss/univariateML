@@ -405,4 +405,6 @@ Hold the mean and $ν>2$. Setting $B=ν-2$ compares the public standard deviatio
 The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
 classifies the collapse exponent and proves nearest-even rounding for
 positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
-exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.
+exercise the shared scale kernel. The [C++17 pilot](../../../../../dev/validation/rounding/native/rational64.md)
+implements these comparisons with a checked integer budget. The package
+fitter remains unchanged.

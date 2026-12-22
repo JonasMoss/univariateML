@@ -3,6 +3,7 @@
 #include "held64.hpp"
 #include "logistic64.hpp"
 #include "exact64.hpp"
+#include "rational64.hpp"
 
 namespace certified64 {
 namespace detail {
