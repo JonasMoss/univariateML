@@ -49,9 +49,9 @@ def Test (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) :=
        Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.lo) (p.left i)).lo ∧
     (total fun i ↦
        Tail.resp A B (Profile.arg (z i) (pointBox k) p.c.hi) (p.right i)).hi ≤ 0) ∨
-    (A = B ∧ (Check.paired z p.c ∨
-      (Gap.Test (fun i ↦ Profile.arg (z i) (pointBox k) p.c.lo) ∧
-       Gap.Test (fun i ↦ Pair.negBox (Profile.arg (z i) (pointBox k) p.c.hi))))))
+    (A = B ∧ Check.paired z p.c) ∨
+      (Gap.Test A B (fun i ↦ Profile.arg (z i) (pointBox k) p.c.lo) ∧
+       Gap.Test B A (fun i ↦ Pair.negBox (Profile.arg (z i) (pointBox k) p.c.hi))))
 
 instance (A B : ℚ) (z : Fin n → Box) (k : ℚ) (p : Probe n) :
     Decidable (Test A B z k p) := by unfold Test; infer_instance
@@ -70,16 +70,16 @@ private theorem probe {z : Fin n → Box} {k : ℚ} {p : Probe n} {y : Fin n →
     (product_has (pt k) (diff_has (hz i) (pt p.c.hi)))
   have hk : 0 < (k : ℝ) := Rat.cast_pos.mpr pos
   have hs : 0 ≤ loc (psi A B) y p.c.lo k ∧ loc (psi A B) y p.c.hi k ≤ 0 := by
-    rcases signs with ⟨hl, hr⟩ | ⟨rfl, paired | ⟨hl, hr⟩⟩
+    rcases signs with ⟨hl, hr⟩ | ⟨rfl, paired⟩ | ⟨hl, hr⟩
     · exact ⟨(Rat.cast_nonneg.mpr hl).trans (total_has pl).1,
         (total_has pr).2.trans (Rat.cast_nonpos.mpr hr)⟩
     · exact Check.paired_signs ha hz hk paired
     · constructor
-      · exact Gap.nonneg (Rat.cast_pos.mpr ha)
+      · exact Gap.nonneg ha hb
           (fun i ↦ product_has (pt k) (diff_has (hz i) (pt p.c.lo))) hl
-      · have h := Gap.nonneg (Rat.cast_pos.mpr ha)
+      · have h := Gap.nonneg hb ha
           (fun i ↦ Pair.neg_has (product_has (pt k) (diff_has (hz i) (pt p.c.hi)))) hr
-        simpa only [loc, Gap.odd, Finset.sum_neg_distrib, neg_nonneg] using h
+        simpa only [loc, Gap.reflect, Finset.sum_neg_distrib, neg_nonneg] using h
   obtain ⟨t, ht, eq⟩ := loc_zero (psi_continuous A B) (Rat.cast_le.mpr ord) hs.1 hs.2
   have mono := (psi_strict (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb)).monotone
   refine ⟨t, ht, eq, total_has fun i ↦ diff_has (product_has (diff_has (hz i) ht)

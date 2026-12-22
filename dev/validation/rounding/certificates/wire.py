@@ -104,6 +104,7 @@ class Certificate:
     locations: tuple[Box, ...] = ()
     pivot: int | None = None
     shifted: tuple[tuple[int, Box], ...] = ()
+    shift_box: Box | None = None
 
 
 class _Reader:
@@ -185,7 +186,13 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = Certificate(request, status)
     elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) >= 2:
         first = reader.integer(1, 0x7fefffffffffffff)
-        if reader.peek == b"tailboundary":
+        if reader.peek == b"hugeboundary":
+            reader.token()
+            z = tuple(reader.box(RECT_MAX) for _ in request.words)
+            result = Certificate(request, status, first, z=z, mode="hugeboundary",
+                                 c=reader.box(RECT_MAX), k=reader.box(10**240 - 1),
+                                 shift_box=reader.box(RECT_MAX))
+        elif reader.peek == b"tailboundary":
             reader.token()
             result = _asymmetric_tail(reader, request, status, first)
         elif reader.peek == b"profileboundary":
@@ -400,7 +407,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
             add_box(box)
     if certificate.pair is not None:
         fields.append(_number(certificate.pair))
-    for box in (certificate.c, certificate.k):
+    for box in (certificate.c, certificate.k, certificate.shift_box):
         if box is not None:
             add_box(box)
     for box in (*certificate.locations, *certificate.faces, *certificate.e_lower, *certificate.e_upper):

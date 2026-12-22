@@ -129,6 +129,19 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
 
+    def test_huge_boundary(self):
+        q = wire.Request("gb2", (1, 2, 3), 4, 5)
+        unit = wire.Box(0, 1)
+        c = wire.Certificate(q, "scalezero", 12, z=(unit,)*3, mode="hugeboundary",
+                             c=unit, k=wire.Box(1, 10**240-1), shift_box=wire.Box(-4, -3))
+        for record in (c, replace(c, status="scaleoverflow")):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
+        for bad in (replace(c, shift_box=None), replace(c, shift_box=wire.Box(0, 10**80)),
+                    replace(c, k=wire.Box(1, 10**240)), replace(c, first=0),
+                    replace(c, z=(unit,)*2), replace(c, status="ok")):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_asymmetric_balanced(self):
         q = wire.Request("gb2", (1, 2), 3, 3)
         z = wire.Box(0, 10**80 - 1)

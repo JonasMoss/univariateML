@@ -65,5 +65,17 @@ open UnivariateML.AsymmetricLogistic
 -- exceed the same budget, even though every argument is saturated.
 private def gap (outer : ℚ) : Fin 4 → Box :=
   ![pointBox (-4000), pointBox (-2000), pointBox (2000 + 1/10^18), pointBox outer]
-#guard decide (Gap.Test (gap (10^9)))
-#guard !(decide (Gap.Test (gap 2001)))
+#guard decide (Gap.Test 1 1 (gap (10^9)))
+#guard !(decide (Gap.Test 1 1 (gap 2001)))
+
+-- One negative and two positive terms balance at a 1:2 shape ratio.
+private def third : Fin 3 → Box :=
+  ![pointBox (-2000), pointBox 2001, pointBox 4000]
+#guard decide (Gap.Test 1 2 third)
+#guard !(decide (Gap.Test 2 1 third))
+
+-- With two near ties on the right both corrections on the left matter.
+private def repeated (other : ℚ) : Fin 4 → Box :=
+  ![pointBox (-2000), pointBox other, pointBox 2001, pointBox 2001]
+#guard decide (Gap.Test 1 1 (repeated (-2000)))
+#guard !(decide (Gap.Test 1 1 (repeated (-4000))))

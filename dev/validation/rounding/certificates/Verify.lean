@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricHuge
 import UnivariateML.Family.AsymmetricBalanced
 import UnivariateML.Family.AsymmetricTailProfile
 import UnivariateML.Family.HuberCheck
@@ -295,6 +296,13 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let a ← outputWord
     guard (0 < a && a < stop)
     let mode ← token
+    if mode == "hugeboundary" then
+      let z ← boxes n (readBox (grid 80 60))
+      let c ← readBox (grid 80 60)
+      let k ← readBox (grid 240 200)
+      let d ← readBox (grid 80 60)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (status == "scaleoverflow"))
     if mode == "tailboundary" then return ← tailFit xs f a status
     if mode == "profileboundary" then return ← profileFit xs f a status
     if mode == "levelsboundary" then

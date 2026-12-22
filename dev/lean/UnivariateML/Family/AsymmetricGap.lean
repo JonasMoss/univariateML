@@ -8,9 +8,8 @@ set_option linter.style.header false
 /-!
 # Comparing exponentially small corrections in the median gap
 
-For equal shapes, an even split cancels the limiting responses. One
-negative argument sufficiently closer to zero than every positive
-argument suffices to dominate all positive-side corrections together.
+At an exact quantile split the limiting responses cancel. Count all
+negative corrections near enough to cover the positive side.
 
 ## Deviations
 This sufficient condition uses a rational upper bound on ratios of tail corrections.
@@ -24,19 +23,21 @@ open Real Generic.RationalExp
 
 variable {n : ℕ}
 
-def sign (b : Box) : ℚ := if 0 < b.lo then 1 else -1
+def limit (A B : ℚ) (b : Box) := if 0 < b.lo then A else -B
+
+def credit (b c : Box) : ℚ := if b.lo ≤ 0 ∧ c.lo ≤ b.lo then 1 else 0
 
 def cost (b c : Box) : ℚ :=
   if 0 < b.lo then 2 / (1 + (1 + (b.lo + c.lo) / 4)^4) else 0
 
-def Test (z : Fin n → Box) :=
-  (∑ i, sign (z i)) = 0 ∧ ∃ j, (z j).hi ≤ 0 ∧
+def Test (A B : ℚ) (z : Fin n → Box) :=
+  (∑ i, limit A B (z i)) = 0 ∧ ∃ j, (z j).hi ≤ 0 ∧
     (∀ i, 0 < (z i).lo → 0 ≤ (z i).lo + (z j).lo) ∧
-    (∑ i, cost (z i) (z j)) ≤ 1
+    (∑ i, cost (z i) (z j)) ≤ ∑ i, credit (z i) (z j)
 
-instance (z : Fin n → Box) : Decidable (Test z) := by unfold Test; infer_instance
+instance (A B : ℚ) (z : Fin n → Box) : Decidable (Test A B z) := by unfold Test; infer_instance
 
-theorem odd (A t : ℝ) : psi A A (-t) = -psi A A t := by
+theorem reflect (A B t : ℝ) : psi B A (-t) = -psi A B t := by
   have ht := exp_pos t
   rw [psi, psi, exp_neg]
   field_simp
@@ -60,39 +61,42 @@ private theorem ratio {v u g a : ℝ} (hv : 0 ≤ v) (hg : 0 ≤ g) (hu : v + g 
   rw [mul_assoc a 2]
   exact mul_le_mul_of_nonneg_left hd ha.le
 
-theorem nonneg {A : ℝ} {z : Fin n → Box} {t : Fin n → ℝ}
-    (ha : 0 < A) (hz : ∀ i, (z i).Has (t i)) (h : Test z) :
-    0 ≤ ∑ i, psi A A (t i) := by
+theorem nonneg {A B : ℚ} {z : Fin n → Box} {t : Fin n → ℝ}
+    (ha : 0 < A) (hb : 0 < B) (hz : ∀ i, (z i).Has (t i)) (h : Test A B z) :
+    0 ≤ ∑ i, psi A B (t i) := by
   obtain ⟨balance, j, hj, gap, budget⟩ := h
-  have tj := (hz j).2.trans (Rat.cast_nonpos.mpr hj)
-  let d := (A + A) / (1 + exp (-t j))
+  have tj := (hz j).1.trans ((hz j).2.trans (Rat.cast_nonpos.mpr hj))
+  have pos := add_pos (Rat.cast_pos (K := ℝ) |>.mpr ha) (Rat.cast_pos.mpr hb)
+  let d := ((A : ℝ) + B) / (1 + exp (-((z j).lo : ℝ)))
   have hd : 0 ≤ d := by unfold d; positivity
   have bound (i : Fin n) :
-      A * (sign (z i) : ℝ) + (if i = j then d else 0) -
-        d * (cost (z i) (z j) : ℝ) ≤ psi A A (t i) := by
+      (limit A B (z i) : ℝ) + d * (credit (z i) (z j) : ℝ) -
+        d * (cost (z i) (z j) : ℝ) ≤ psi A B (t i) := by
     by_cases hi : 0 < (z i).lo
-    · have hi' := (Rat.cast_pos.mpr hi).trans_le (hz i).1
-      have ne : i ≠ j := by rintro rfl; exact hi'.not_ge tj
-      simp only [sign, cost, ite_eq_left hi, Rat.cast_one, mul_one, ite_eq_right ne,
-        add_zero, psi]
+    · simp only [limit, credit, cost, ite_eq_left hi, hi.not_ge, false_and,
+        ↓reduceIte, Rat.cast_zero, mul_zero, add_zero, psi]
       push_cast
       apply sub_le_sub_left
       exact ratio (neg_nonneg.mpr tj) (by exact_mod_cast gap i hi)
-        (by linarith [(hz i).1, (hz j).1]) (add_pos ha ha)
-    · simp only [sign, cost, ite_eq_right hi, Rat.cast_neg, Rat.cast_one, Rat.cast_zero]
-      rw [show psi A A (t i) = -psi A A (-t i) by rw [odd, neg_neg], psi]
+        (by linarith [(hz i).1]) pos
+    · simp only [limit, credit, cost, ite_eq_right hi, Rat.cast_neg, Rat.cast_zero]
+      rw [show psi A B (t i) = -psi B A (-t i) by rw [reflect, neg_neg], psi, add_comm (B : ℝ)]
       split
-      · rename_i eq
-        subst i
-        unfold d
+      · rename_i h
+        rw [Rat.cast_one, mul_one, mul_zero, sub_zero]
+        have ht := (Rat.cast_le.mpr h.2).trans (hz i).1
+        have he : d ≤ ((A : ℝ) + B) / (1 + exp (-t i)) :=
+          div_le_div_of_nonneg_left pos.le (by positivity)
+            (add_le_add_right (exp_le_exp.mpr (neg_le_neg ht)) _)
         linarith
-      · have hp : 0 ≤ (A + A) / (1 + exp (-t i)) := by positivity
+      · rw [Rat.cast_zero]
+        have hp : 0 ≤ ((A : ℝ) + B) / (1 + exp (-t i)) := by positivity
         linarith
-  have zero : (∑ i, (sign (z i) : ℝ)) = 0 := by exact_mod_cast balance
-  have lim : (∑ i, (cost (z i) (z j) : ℝ)) ≤ 1 := by exact_mod_cast budget
+  have zero : (∑ i, (limit A B (z i) : ℝ)) = 0 := by exact_mod_cast balance
+  have lim : (∑ i, (cost (z i) (z j) : ℝ)) ≤
+      ∑ i, (credit (z i) (z j) : ℝ) := by exact_mod_cast budget
   refine le_trans ?_ (Finset.sum_le_sum fun i _ ↦ bound i)
-  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, zero,
-    mul_zero, zero_add, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  linarith [mul_le_mul_of_nonneg_left lim hd]
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, zero, zero_add]
+  exact sub_nonneg.mpr (mul_le_mul_of_nonneg_left lim hd)
 
 end UnivariateML.AsymmetricLogistic.Gap
