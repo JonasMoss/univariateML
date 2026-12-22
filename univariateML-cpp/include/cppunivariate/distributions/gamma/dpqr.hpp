@@ -11,6 +11,7 @@
 #include "../../special/tails.hpp"
 
 #include <cmath>
+#include <limits>
 
 namespace cppunivariate {
 namespace distributions {
@@ -36,7 +37,12 @@ inline double pgamma(double q, double shape, double scale, bool lower_tail,
   if (!(shape>0 && std::isfinite(shape)) || std::isnan(q)) return special::kNaN;
   if(q<=0) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
   if(q==special::kPosInf) return special::tail_probability(special::tails_from_log(special::kNegInf,false),lower_tail,log_p);
-  if(shape==1) return special::tail_probability(special::tails_from_log_hazard(special::log_positive_ratio(q,scale),false),lower_tail,log_p);
+  if(shape==1) {
+    // exp(-h) amplifies the rounding of h=q/scale, so carry its residual.
+    const double h=q/scale, e=std::exp(-h);
+    const double E=e>0 ? std::fma(-e,std::fma(-h,scale,q)/scale,e) : e;
+    return special::hazard_probability(h,E,special::log_positive_ratio(q,scale),false,lower_tail,log_p);
+  }
   special::LogTails tails;
   if(special::gamma_laplace_tails(q,shape,scale,tails))
     return special::tail_probability(tails,lower_tail,log_p);
@@ -66,6 +72,7 @@ inline double qgamma(double p, double shape, double scale, bool lower_tail,
   if (!(scale > 0.0 && std::isfinite(scale))) return special::kNaN;
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
   if(!tails.valid || !(shape>0 && std::isfinite(shape))) return special::kNaN;
+  if(shape==1 && -tails.upper>=std::numeric_limits<double>::min()) return -tails.upper*scale;
   // Chernoff: both tails beyond a*(1+-epsilon) are at most
   // exp(-a*epsilon^2/(2*(1+epsilon))). Reserve a factor two in that bound.
   const double epsilon=1e-10;
@@ -74,7 +81,7 @@ inline double qgamma(double p, double shape, double scale, bool lower_tail,
     if(std::isfinite(mode) && mode<std::numeric_limits<double>::max()/(1+2*epsilon)) return mode;
     return special::kNaN;
   }
-  return std::exp(special::gamma_log_quantile(p,shape,lower_tail,log_p)+std::log(scale));
+  return special::scaled_exp(scale,special::gamma_log_quantile(p,shape,lower_tail,log_p));
 }
 
 template <typename Rng>

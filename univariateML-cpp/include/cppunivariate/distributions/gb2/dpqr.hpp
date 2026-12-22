@@ -47,7 +47,7 @@ inline double qgb2(double p,double shape1,double shape2,double shape3,double sca
  double t;
  if(!missing_detail::symmetric_beta_logit_quantile(p,shape3,shape1,lower_tail,log_p,t))
    t=missing_detail::beta_logit_q(lp,shape3,shape1,lower_tail);
- return std::exp(std::log(scale)+t/shape2);
+ return special::scaled_exp(scale,t/shape2);
 }
 template <typename Rng> inline double rgb2(Rng &rng,double shape1,double shape2,double shape3,double scale) {
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !std::isfinite(shape1+shape2+shape3+scale)) return std::numeric_limits<double>::quiet_NaN();

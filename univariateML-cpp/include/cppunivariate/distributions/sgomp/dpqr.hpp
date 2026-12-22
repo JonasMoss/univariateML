@@ -1,4 +1,5 @@
 #pragma once
+#include "../../special/tails.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -16,14 +17,16 @@ inline double logadd(double a,double b) {
 // log(1-exp(-exp(t))), including exp(t) underflow.
 inline double log_event(double t) {
   if (t < -36) return t;
-  if (t > 7) return 0;
-  return std::log(-std::expm1(-std::exp(t)));
+  return special::log1mexp(-std::exp(t));
 }
 inline double logcdf_z(double z,double logz,double eta) {
   return log_event(logz)-eta*std::exp(-z);
 }
 inline double logsurv_z(double z,double logz,double eta) {
   if (eta==0) return -z;
+  // Near the origin the sum below rounds to 1; use the small lower tail.
+  const double lower=logcdf_z(z,logz,eta);
+  if (lower < -0.6931471805599453) return special::log1mexp(lower);
   // S = v + (1-v)*(1-exp(-eta*v)); neither tail is subtracted.
   return logadd(-z,log_event(logz)+log_event(std::log(eta)-z));
 }
@@ -44,7 +47,11 @@ inline double psgomp(double q,double b,double eta,bool lower_tail=true,bool log_
   if (q<=0) lp=lower_tail ? -sgomp_detail::inf() : 0;
   else if (std::isinf(q)) lp=lower_tail ? 0 : -sgomp_detail::inf();
   else {
-    const double z=b*q, lz=std::log(b)+std::log(q);
+    const double z=b*q;
+    const double cdf=-std::expm1(-z)*std::exp(-eta*std::exp(-z));
+    if (std::isnormal(z) && std::isnormal(cdf) && cdf<=0.5)
+      return special::small_tail_probability(cdf,true,lower_tail,log_p);
+    const double lz=std::log(b)+std::log(q);
     lp=lower_tail ? sgomp_detail::logcdf_z(z,lz,eta) : sgomp_detail::logsurv_z(z,lz,eta);
   }
   return log_p ? lp : std::exp(lp);
@@ -71,7 +78,8 @@ inline double qsgomp(double p,double b,double eta,bool lower_tail=true,bool log_
     const double value=lower_tail ? sgomp_detail::logcdf_z(z,m,eta) : sgomp_detail::logsurv_z(z,m,eta);
     if ((value<lp)==lower_tail) lo=m; else hi=m;
   }
-  return std::exp((lo+hi)/2-std::log(b));
+  const double z=std::exp((lo+hi)/2);
+  return std::isnormal(z) && std::isnormal(z/b) ? z/b : std::exp((lo+hi)/2-std::log(b));
 }
 template <typename Rng>
 inline double rsgomp(Rng &rng,double b,double eta) {

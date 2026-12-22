@@ -28,9 +28,13 @@ inline double dpareto(double x, double a, double b, bool log) {
 
 inline double ppareto(double q, double a, double b, bool lower_tail, bool log_p) {
   if (!(a > 0.0 && std::isfinite(a) && b > 0.0 && std::isfinite(b)) || std::isnan(q)) return special::kNaN;
-  const double lh = q <= b ? special::kNegInf :
-      std::log(a) + std::log(special::log_positive_ratio(q, b));
-  return special::tail_probability(special::tails_from_log_hazard(lh, false), lower_tail, log_p);
+  if (q <= b) return special::tail_probability(
+      special::tails_from_log(special::kNegInf, true), lower_tail, log_p);
+  if (q == special::kPosInf) return special::tail_probability(
+      special::tails_from_log(special::kNegInf, false), lower_tail, log_p);
+  const double lr = special::log_positive_ratio(q, b);
+  return special::hazard_probability(a * lr, special::ratio_power(b, q, a),
+      std::log(a) + std::log(lr), false, lower_tail, log_p);
 }
 
 inline double qpareto(double p, double a, double b, bool lower_tail, bool log_p) {
@@ -39,6 +43,12 @@ inline double qpareto(double p, double a, double b, bool lower_tail, bool log_p)
   if (!t.valid) return special::kNaN;
   if (t.lower == special::kNegInf) return b;
   if (t.upper == special::kNegInf) return special::kPosInf;
+  // An upper probability on its own scale is a plain power of p.
+  if (std::isnormal(t.upper)) {
+    const double w = !lower_tail && !log_p ? special::root_power(p, -a)
+                                           : special::exp_quotient(-t.upper, a);
+    if (std::isfinite(w)) return b * w;
+  }
   const double lh = (t.lower < -0.6931471805599453
       ? special::log_neg_log1mexp(t.lower) : std::log(-t.upper)) - std::log(a);
   return std::exp(std::log(b) + std::exp(lh));

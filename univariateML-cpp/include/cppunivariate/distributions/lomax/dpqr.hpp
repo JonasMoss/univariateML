@@ -21,7 +21,7 @@ inline double dlomax(double x, double lambda, double kappa, bool log) {
   const double log_h = std::log(kappa) + special::log_log1p_product(lambda, x);
   const double h = lambda * x >= std::numeric_limits<double>::min()
       ? kappa * lp : std::exp(log_h);
-  const double ld = std::log(lambda) + std::log(kappa) - lp - h;
+  const double ld = special::log_product(lambda, kappa) - lp - h;
   return log ? ld : std::exp(ld);
 }
 
@@ -66,6 +66,11 @@ inline double qlomax(double p, double lambda, double kappa, bool lower_tail,
   // A subnormal complement has lost relative precision: use its log instead.
   const double v = -t.upper >= std::numeric_limits<double>::min()
       ? -t.upper / kappa : std::exp(lv);
+  if (v > 1.0 && std::isnormal(t.upper)) {
+    const double w = !lower_tail && !log_p ? special::root_power(p, -kappa)
+                                           : special::exp_quotient(-t.upper, kappa);
+    if (std::isfinite(w)) return (w - 1) / lambda;
+  }
   if (v > 36.0) return std::exp(v - std::log(lambda));
   return std::expm1(v) / lambda;
 }

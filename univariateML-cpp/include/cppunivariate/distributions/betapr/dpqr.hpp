@@ -44,9 +44,9 @@ inline double qbetapr(double p, double shape1, double shape2, double scale, bool
   if (!t.valid) return special::kNaN;
   double center;
   if (missing_detail::symmetric_beta_logit_quantile(p,shape1,shape2,lower_tail,log_p,center))
-    return std::exp(std::log(scale)+center);
+    return special::scaled_exp(scale,center);
   const bool lower = t.lower < t.upper;
-  return std::exp(std::log(scale) + betapr_detail::beta_logit_quantile(lower ? t.lower : t.upper, shape1, shape2, lower));
+  return special::scaled_exp(scale, betapr_detail::beta_logit_quantile(lower ? t.lower : t.upper, shape1, shape2, lower));
 }
 
 template <typename Rng>

@@ -34,7 +34,7 @@ inline double qinvtrgamma(double p, double shape1, double shape2, double scale,
   if (shape1>=trgamma_centered_shape_threshold)
     return trgamma_large_quantile(p,shape1,shape2,scale,!lower_tail,log_p,true);
   const double displacement=trgamma_power_logquantile(p,shape1,shape2,!lower_tail,log_p);
-  return std::exp(std::log(scale)-displacement);
+  return special::scaled_exp(scale,-displacement);
 }
 
 template <typename Rng>

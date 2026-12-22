@@ -90,10 +90,72 @@ inline double probability_minus_half(double p, bool lower_tail, bool log_p) {
   return lower_tail ? offset : -offset;
 }
 
-// Preserve relative differences near equal positive arguments.
+// Preserve relative differences near equal positive arguments. Elsewhere a
+// normal quotient avoids cancelling two large logarithms.
 inline double log_positive_ratio(double a, double b) {
-  return a > b * 0.5 && a * 0.5 < b
-      ? std::log1p((a-b)/b) : std::log(a)-std::log(b);
+  if (a > b * 0.5 && a * 0.5 < b) return std::log1p((a-b)/b);
+  const double ratio = a / b;
+  return std::isnormal(ratio) ? std::log(ratio) : std::log(a)-std::log(b);
+}
+// log(a*b) for positive finite factors, retaining the product's rounding
+// error where the logarithm itself nearly cancels.
+inline double log_product(double a, double b) {
+  const double product = a * b;
+  if (!std::isnormal(product)) return std::log(a) + std::log(b);
+  if (std::abs(product-1) < 0.5)
+    return std::log1p((product-1) + std::fma(a, b, -product));
+  return std::log(product);
+}
+
+// Powers and exponentials without the exp(sum of logs) detour, which turns
+// one ulp in a logarithm L into about |L| ulps of the result. Each helper
+// restores the first-order effect of rounding its quotient. A result outside
+// the normal range uses logarithms, so callers can still rescue it there.
+//
+// (a/b)^k for positive finite a, b and finite k.
+inline double ratio_power(double a, double b, double k) {
+  const double ratio = a / b;
+  if (std::isnormal(ratio)) {
+    const double low = std::fma(-ratio, b, a) / b / ratio;
+    const double value = std::pow(ratio, k);
+    const double result = std::fma(value, std::expm1(k * low), value);
+    if (std::isnormal(result)) return result;
+  }
+  return std::exp(k * log_positive_ratio(a, b));
+}
+// x^(1/k) for positive finite x and nonzero finite k.
+inline double root_power(double x, double k) {
+  const double inverse = 1 / k;
+  if (std::isnormal(inverse)) {
+    const double low = std::fma(-inverse, k, 1.0) / k;
+    const double value = std::pow(x, inverse);
+    const double result = std::fma(value, std::expm1(low * std::log(x)), value);
+    if (std::isnormal(result)) return result;
+  }
+  return std::exp(std::log(x) / k);
+}
+// exp(a/b) for finite a and nonzero finite b.
+inline double exp_quotient(double a, double b) {
+  const double v = a / b, value = std::exp(v);
+  if (!std::isnormal(value) || !std::isnormal(v)) return value;
+  return std::fma(value, std::fma(-v, b, a) / b, value);
+}
+// scale*exp(v), falling back to log(scale)+v outside the normal range.
+inline double scaled_exp(double scale, double v) {
+  const double w = std::exp(v), result = scale * w;
+  return std::isnormal(w) && std::isnormal(result) ? result : std::exp(std::log(scale) + v);
+}
+// E^(-1/k)-1 for a tail E supplied as log_E and, when natural, as E itself.
+inline double root_excess(double E, double log_E, bool natural, double k) {
+  const double v = -log_E / k;
+  if (v < 1) return std::expm1(v);
+  return (natural ? root_power(E, -k) : exp_quotient(-log_E, k)) - 1;
+}
+// (1+u)^(-k) for positive finite u, with the rounding of 1+u restored.
+inline double power_tail_exp(double u, double k) {
+  const double s = 1 + u, low = u > 1 ? 1 - (s - u) : u - (s - 1);
+  const double value = std::pow(s, -k);
+  return std::fma(value, std::expm1(-k * low / s), value);
 }
 // Low part of an addition (FastTwoSum with magnitude ordering).
 inline double addition_residual(double a, double b, double sum) {
@@ -204,12 +266,33 @@ inline LogTails tails_from_log_hazard(double log_h, bool exp_tail_lower) {
   return log_h < -36.0 ? tails_from_log(log_h, !exp_tail_lower)
                       : tails_from_log(-std::exp(log_h), exp_tail_lower);
 }
+// One tail is E=exp(-h), supplied with its hazard h. log_h is read only when
+// h itself is below the normal range.
+inline double hazard_probability(double h, double E, double log_h,
+                                 bool exp_tail_lower, bool lower_tail, bool log_p) {
+  if (lower_tail == exp_tail_lower) return log_p ? -h : E;
+  if (h < std::numeric_limits<double>::min()) return log_p ? log_h : std::exp(log_h);
+  if (h <= 0.69314718055994530942) return log_p ? std::log(-std::expm1(-h)) : -std::expm1(-h);
+  return log_p ? std::log1p(-E) : 1 - E;
+}
 // Supply both accurately computed logs, or construct them from the smaller
 // tail with tails_from_log. This function never subtracts probabilities.
 inline double tail_probability(const LogTails &tails, bool lower_tail, bool log_p) {
   if (!tails.valid) return kNaN;
   const double lp = lower_tail ? tails.lower : tails.upper;
   return log_p ? lp : std::exp(lp);
+}
+// The same choice from the smaller tail on its natural, normal scale.
+inline double small_tail_probability(double small, bool small_lower,
+                                     bool lower_tail, bool log_p) {
+  if (small_lower == lower_tail) return log_p ? std::log(small) : small;
+  return log_p ? std::log1p(-small) : 1 - small;
+}
+// Natural smaller tail of a quantile input, never by way of log(p). The
+// subtraction is exact because it is reached only for p>=1/2.
+inline double smaller_probability(double p, bool small_lower, bool lower_tail, bool log_p) {
+  if (small_lower == lower_tail) return log_p ? std::exp(p) : p;
+  return log_p ? -std::expm1(p) : 1 - p;
 }
 // No support/rounding semantics here: discrete callers still own flooring
 // and smallest-support-point inversion, continuous callers own endpoints.
@@ -581,6 +664,12 @@ inline double normal_log_upper(double z) {
   double r = 0.0;
   for (int k = 80; k >= 1; --k) r = k / (z + r);
   return -(0.5*z)*z - 0.91893853320467274178 - std::log(z+r);
+}
+// Natural upper normal tail for 0<=z<37.5, with z/sqrt(2)'s rounding restored.
+inline double normal_upper(double z) {
+  constexpr double root = 0.7071067811865476, root_low = -4.833646656726457e-17;
+  const double y = z * root, error = std::fma(z, root, -y) + z * root_low;
+  return 0.5 * std::erfc(y) - std::exp(-y * y) * error * 0.56418958354775628695;
 }
 // exp(log(p)) - 1/2 near the median, with the residual of binary64 log(2).
 // This preserves the nonzero quantile at log(p) = double(-log(2)).

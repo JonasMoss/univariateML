@@ -33,9 +33,11 @@ inline double dpower(double x, double alpha, double beta, bool log) {
 
 inline double ppower(double q, double alpha, double beta, bool lower_tail, bool log_p) {
   if (!(alpha > 0.0 && std::isfinite(alpha) && beta > 0.0 && std::isfinite(beta)) || std::isnan(q)) return special::kNaN;
-  const double lh = q <= 0.0 ? special::kPosInf : (q >= alpha ? special::kNegInf :
-      std::log(beta) + std::log(-special::log_positive_ratio(q, alpha)));
-  return special::tail_probability(special::tails_from_log_hazard(lh, true), lower_tail, log_p);
+  if (q <= 0.0 || q >= alpha) return special::tail_probability(
+      special::tails_from_log(special::kNegInf, q <= 0.0), lower_tail, log_p);
+  const double lr = -special::log_positive_ratio(q, alpha);
+  return special::hazard_probability(beta * lr, special::ratio_power(q, alpha, beta),
+      std::log(beta) + std::log(lr), true, lower_tail, log_p);
 }
 
 inline double qpower(double p, double alpha, double beta, bool lower_tail, bool log_p) {
@@ -44,6 +46,12 @@ inline double qpower(double p, double alpha, double beta, bool lower_tail, bool 
   if (!t.valid) return special::kNaN;
   if (t.lower == special::kNegInf) return 0.0;
   if (t.upper == special::kNegInf) return alpha;
+  // A lower probability on its own scale is a plain power of p.
+  if (std::isnormal(t.lower)) {
+    const double w = lower_tail && !log_p ? special::root_power(p, beta)
+                                          : special::exp_quotient(t.lower, beta);
+    if (std::isnormal(w)) return alpha * w;
+  }
   const double lh = (t.upper < -0.6931471805599453
       ? special::log_neg_log1mexp(t.upper) : std::log(-t.lower)) - std::log(beta);
   return std::exp(std::log(alpha) - std::exp(lh));

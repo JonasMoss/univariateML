@@ -90,7 +90,7 @@ inline double pnaka(double q,double shape,double scale,bool lower_tail=true,bool
     const double lx=2*std::log(q)+std::log(shape)-std::log(scale);
     if (lx < -700) {
       const double below=shape*lx-(shape<=1.0/32?special::lgamma1p(shape):special::lgamma(shape+1));
-      v=lower_tail ? below : std::log(-std::expm1(below));
+      v=lower_tail ? below : special::log1mexp(below);
     }
     else v=naka_logtail(std::exp(lx),shape,lower_tail);
   }

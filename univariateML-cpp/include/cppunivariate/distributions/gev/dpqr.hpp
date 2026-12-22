@@ -40,7 +40,7 @@ inline double pgev(double q,double mu,double sigma,double xi,bool lower_tail,boo
   const double a=std::exp(-L);
   if(lower_tail) return log_p ? -a : std::exp(-a);
   if(log_p && L>36) return -L;
-  return log_p ? std::log(-std::expm1(-a)) : -std::expm1(-a);
+  return log_p ? special::log1mexp(-a) : -std::expm1(-a);
 }
 inline double qgev(double p,double mu,double sigma,double xi,bool lower_tail,bool log_p) {
   if(!gev_valid(mu,sigma,xi) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return std::numeric_limits<double>::quiet_NaN();

@@ -37,6 +37,7 @@ inline double log_ratio(double x,double mu,double sigma) {
 inline double dfrechet(double x,double lambda,double mu,double sigma,bool log) {
  if(!(lambda>0) || !(sigma>0) || !std::isfinite(lambda) || !std::isfinite(mu) || !std::isfinite(sigma) || std::isnan(x)) return special::kNaN;
  if(x<=mu || std::isinf(x)) return log ? special::kNegInf : 0;
+ if(mu==0) return dinvweibull(x,lambda,sigma,log);
  const double z=frechet_dpqr_detail::log_ratio(x,mu,sigma);
  const double lh=-lambda*z, h=std::exp(lh);
  const double ll=std::isinf(h) ? special::kNegInf : invweibull_dpqr_detail::log_ratio(lambda,sigma)-z+lh-h;
@@ -46,11 +47,13 @@ inline double pfrechet(double q,double lambda,double mu,double sigma,bool lower_
  if(!(std::isfinite(mu) && lambda>0 && std::isfinite(lambda) && sigma>0 && std::isfinite(sigma)) || std::isnan(q)) return special::kNaN;
  if(q<=mu) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
  if(q==special::kPosInf) return special::tail_probability(special::tails_from_log(special::kNegInf,false),lower_tail,log_p);
+ if(mu==0) return pinvweibull(q,lambda,sigma,lower_tail,log_p);
  const double lh=-lambda*frechet_dpqr_detail::log_ratio(q,mu,sigma);
  return special::tail_probability(special::tails_from_log_hazard(lh,true),lower_tail,log_p);
 }
 inline double qfrechet(double p,double lambda,double mu,double sigma,bool lower_tail,bool log_p) {
  if(!(std::isfinite(mu) && lambda>0 && std::isfinite(lambda) && sigma>0 && std::isfinite(sigma))) return special::kNaN;
+ if(mu==0) return qinvweibull(p,lambda,sigma,lower_tail,log_p);
  const auto t=special::quantile_log_tails(p,lower_tail,log_p);
  if(!t.valid) return special::kNaN;
  if(t.lower==special::kNegInf) return mu;

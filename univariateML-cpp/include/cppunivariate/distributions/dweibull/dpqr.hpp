@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "../../special/tails.hpp"
 #include <cmath>
 #include <limits>
 
@@ -79,6 +80,9 @@ inline double pdweibull(double q, double shape1, double shape2, bool lower_tail,
   } else {
     // P(X > k) = exp(-H(k + 1)).
     const double log_h = std::log(-std::log(shape1)) + shape2 * std::log(k + 1);
+    const double power = std::pow(k + 1, shape2), h = -std::log(shape1) * power;
+    if (std::isnormal(h)) return special::hazard_probability(
+        h, std::pow(shape1, power), log_h, false, lower_tail, log_p);
     log_upper = -std::exp(log_h);
     log_lower = dweibull_dpqr_detail::log1mexp_log(log_h);
   }

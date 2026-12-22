@@ -102,7 +102,7 @@ struct Table {
     }
     const std::size_t j=static_cast<std::size_t>(k);
     const double own=lower ? lc[j] : uc[j],other=lower ? uc[j] : lc[j];
-    const double v=own<other ? own : std::log(-std::expm1(other));
+    const double v=own<other ? own : special::log1mexp(other);
     return log ? v : std::exp(v);
   }
   double quantile(double p,bool lower,bool log,bool fuzz=true) const {
