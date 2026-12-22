@@ -220,19 +220,19 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
     return result
 
 
-def _asymmetric_tail(reader, request, status, first, second=None):
+def _asymmetric_tail(reader, request, status, first, second=None, pivot_scale=False):
     n = len(request.words)
     finite = status == "ok"
-    exponent = reader.integer(-1074, 1023) if finite else None
+    exponent = reader.integer(-1074, 1023) if finite and not pivot_scale else None
     pivot = reader.integer(0, n - 1)
     z = tuple(reader.box(RECT_MAX) for _ in range(n))
     c = reader.box(ASYM_FINE_MAX)  # Offset from z[pivot].
     k = reader.box(10**370 - 1)
     locations = (reader.box(10**380 - 1), reader.box(10**380 - 1))
     shifted = tuple((reader.integer(-4097, 4097), reader.box(10**45 - 1)) for _ in range(4*n))
-    scale = reader.box(10**45 - 1) if finite else None
+    scale = reader.box(10**45 - 1) if finite and not pivot_scale else None
     return Certificate(request, status, first, second, 1 if finite else None, z, c=c, k=k,
-                       mode="asymtail" if finite else "tailboundary", scale_box=scale,
+                       mode="asympivot" if pivot_scale else "asymtail" if finite else "tailboundary", scale_box=scale,
                        exponent=exponent, locations=locations, pivot=pivot, shifted=shifted)
 
 
@@ -303,8 +303,8 @@ def _profile(reader, request):
                                c=reader.box(RECT_MAX), k=reader.box(10**240 - 1),
                                shift_box=reader.box(RECT_MAX) if mode == "asymshift" else None,
                                scale_box=reader.box(10**45 - 1))
-        if mode == "asymtail":
-            return _asymmetric_tail(reader, request, "ok", first, second)
+        if mode in ("asymtail", "asympivot"):
+            return _asymmetric_tail(reader, request, "ok", first, second, mode == "asympivot")
         if mode == "asymprofile":
             return _asymmetric_profile(reader, request, "ok", first, second)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):

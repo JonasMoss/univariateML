@@ -181,7 +181,8 @@ class Wire(unittest.TestCase):
         limit = replace(c, status="scalezero", mode="tailboundary", second=None, flag=None,
                         exponent=None, scale_box=None, pivot=0, k=wire.Box(1, 10**370 - 1),
                         locations=(edge, edge))
-        for record in (c, limit, replace(limit, status="scaleoverflow")):
+        pivot = replace(c, mode="asympivot", exponent=None, scale_box=None)
+        for record in (c, pivot, limit, replace(limit, status="scaleoverflow")):
             self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
             for bad in (replace(record, pivot=-1), replace(record, pivot=2),
                         replace(record, k=edge), replace(record, c=wire.Box(0, 10**70)),
@@ -193,6 +194,7 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
         for bad in (replace(c, exponent=-1075), replace(c, scale_box=None),
+                    replace(pivot, exponent=1), replace(pivot, scale_box=box),
                     replace(limit, exponent=1), replace(limit, scale_box=box)):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)

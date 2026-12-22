@@ -49,9 +49,11 @@ and simultaneous enormous holds. Unequal counts at opposite edges of
 a gap now use a log count correction. Shifted rectangles cover
 intermediate unequal holds and can verify finite scales too.
 The [randomized sweep](../validation/rounding/certificates/stress_random.md)
-records 184 Lean acceptances in 192 requests, seven rejected proposals
-and one deferral. An exact F-Pareto split exposed an incorrect scale
-proposal that Lean rejected.
+now certifies all 192 requests. Exact gap centering corrected a
+343-step F-Pareto scale error. Adaptive exponential boxes and a
+one-sided midpoint check resolved the inverse Burr and Pareto IV cases.
+Seven of 288 additional producer tests still defer, including five
+predicted power overflows and two finite F-Pareto fits.
 
 ## Joint normal milestone
 

@@ -121,7 +121,8 @@ struct Problem {
   }
 };
 
-std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B) {
+std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
+                    const rect::Rat& minimum) {
   auto sorted = logs;
   std::sort(sorted.begin(), sorted.end());
   // At saturation the observations below the pivot contribute -B,
@@ -161,6 +162,7 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B)
   const bool boundary = lo > 1024*log2 || hi < -1075*log2;
   std::ostringstream out;
   Box result;
+  bool pivot_scale = false;
   if (boundary) {
     out << (c > 0 ? "scaleoverflow " : "scalezero ") << certified64::exact::bits(power)
         << " tailboundary ";
@@ -169,9 +171,25 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B)
     if (!(scale > 0) || !std::isfinite(scale)) return "defer";
     const int exponent = std::ilogb(scale);
     result = asym::powers(asym::scale_grid, lo-exponent*log2, hi-exponent*log2);
-    if (!asym::fits(asym::scale_grid, result, scale, exponent)) return "defer";
-    out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
-        << " 1 asymtail " << exponent << ' ';
+    if (asym::fits(asym::scale_grid, result, scale, exponent)) {
+      out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
+          << " 1 asymtail " << exponent << ' ';
+    } else {
+      // The scale is strictly below the minimum excess. At a midpoint
+      // choose the word on its left, regardless of significand parity.
+      using rect::Rat;
+      if (pivot != sorted.front() || !(2*logs.size()*A < B)) return "defer";
+      double w = double(minimum);
+      if (!(w > 0) || !std::isfinite(w)) return "defer";
+      if (2*minimum <= Rat(w)+Rat(std::nextafter(w, 0.))) w = std::nextafter(w, 0.);
+      const double next = std::nextafter(w, INFINITY);
+      if (!(w > 0) || !std::isfinite(next) || 2*minimum > Rat(w)+Rat(next) ||
+          2*minimum*(1+Rat(center.lo)/asym::fine.unit) <= Rat(w)+Rat(std::nextafter(w, 0.)))
+        return "defer";
+      pivot_scale = true;
+      out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(w)
+          << " 1 asympivot ";
+    }
   }
   Box bottom, top;
   std::ostringstream faces;
@@ -180,7 +198,7 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B)
   out << index;
   for (const auto& x : z) out << x;
   out << center << precision << bottom << top << faces.str();
-  if (!boundary) out << result;
+  if (!boundary && !pivot_scale) out << result;
   return out.str();
 }
 }  // namespace asym_tail

@@ -15,9 +15,11 @@ Each JSON row records the original request, zero-based index, producer stage,
 proposed words, numerical control and optional Lean verdict. It checks
 canonical U1 encoding and pins the default request digests. It exits
 nonzero for disagreements, unresolved controls, unexpected Lean verdicts
-and new default deferrals. **The first two commands currently exit nonzero**
-because of the failures below. A defer has no certificate and must be
-rejected. The third command isolates one rejection without changing the producer.
+and any default deferral. A defer has no certificate and must be
+rejected. The [third command](check_random_tail.py) checks three genuine
+records alongside four alterations. It restores the old inverse Burr
+radius, tries both adjacent Pareto IV words and substitutes the original
+incorrect F-Pareto scale.
 
 ## Replay of the default seeds and the endpoint variant
 
@@ -25,12 +27,14 @@ rejected. The third command isolates one rejection without changing the producer
 |---|---:|---:|---:|---:|---:|---:|
 | 5901 [shape pairs](random_shapes.py) | 16 | 19 | 6 | 7 | 0 | 48 |
 | 5902 [quantile splits](random_gaps.py) | 27 | 9 | 6 | 6 | 0 | 48 |
-| 5903 [extreme data](random_data.py) | 36 | 0 | 4 | 7 | 1 | 46 |
-| 5902 splits with `--edges` | 27 | 12 | 0 | 9 | 0 | 42 |
+| 5903 [extreme data](random_data.py) | 37 | 0 | 4 | 7 | 0 | 48 |
+| 5902 splits with `--edges` | 27 | 12 | 0 | 9 | 0 | 48 |
 
 The four result columns count C++ proposals. Power overflow makes no
-scale claim. Of 191 proposals, 190 agree with the numerical controls.
-Lean accepted 184, all in agreement. The data cohort cycles through
+scale claim. Lean accepted all 192 proposals, and all agree with the
+numerical controls. Before the fixes, commit `a0e5c98b1` had 184
+acceptances, seven rejected proposals and one deferral. The data
+cohort cycles through
 Burr, inverse Burr, Pareto IV, GB2 and F-Pareto. The other cohorts use
 GB2 and F-Pareto. Shape exponents range from −1074 to 1023 in the
 generator, with extra weight on subnormals, the highest binades and
@@ -46,18 +50,21 @@ Only a successful Lean replay certifies a record.
 
 ## Exact splits
 
-Lean rejected endpoint rows 3, 6, 15, 18, 27 and 39. All six are exact
-splits using `asymtail`. The other five agree with the controls, but
-**F-Pareto row 3 has an incorrect proposed scale**. C++ returned word
+Before the fix, Lean rejected endpoint rows 3, 6, 15, 18, 27 and 39. All six are exact
+splits using `asymtail`. Five agreed with the controls, but
+**F-Pareto row 3 had an incorrect proposed scale**. C++ returned word
 4631749411791063142, 343 steps above 4631749411791062799. Both give
 power word 4650808327186235823. A [separate calculation](test_random_stress.py)
 solves the original, unscaled scores at 1,000 decimal digits and agrees
-with the factored calculation. In [the fallback](asymmetric.hpp) a tail
-proposal can preempt the exact gap method. Test that dispatch order next.
+with the factored calculation. The [fallback](asymmetric.hpp) now tries
+the exact gap before the ordinary tail solver. The [gap proposal](asymmetric_even.hpp)
+weights observations near each edge by their exponential corrections
+and recenters each face at its own power. Even a correction of order
+exp(−22) matters in row 3. The checker accepted all six corrected records.
 
 ## Two different failures on large, tightly clustered data
 
-**Pareto IV, seed 5903, row 17.** The producer deferred. The ordinary
+**Pareto IV, seed 5903, row 17.** The original producer deferred. The ordinary
 solver reported `initial-intercept` with no candidate. The smallest
 exact excess M occurs twice and is the midpoint between binary64 words
 8703520143847712261 and 8703520143847712262. At both 100 and 180 digits
@@ -74,22 +81,27 @@ Balance and the power score give
 5 = k ∑ log(y/M) ψ(t) ≤ 5k A log(1 + 12u/M).
 If s ≤ M − u, then every t ≥ k log(M/(M − u)) ≥ 1/(12A) > log(1/A).
 Every response would be positive. Thus M − u < s < M, strictly inside
-the lower cell. This argument has not been formalized in Lean.
-The [regression](test_random_stress.py) checks the midpoint with exact
-fractions and both guarded numerical solutions.
+the lower cell. The [regression](test_random_stress.py)
+checks the midpoint with exact fractions and both guarded numerical solutions.
+
+Lean verifies a more general sufficient condition. For 2nA < B the
+[location score](../../../lean/UnivariateML/Family/AsymmetricMidpoint.lean)
+alone implies s < M. The [pivoted profile](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
+already bounds log(s/M) below by d, so s ≥ M(1+d). These bounds
+certify the lower word without having to resolve a tiny correction in
+an absolute logarithm. See the [wire format](FORMAT.md#pivoted-profiles-and-large-equal-shapes).
 
 **Inverse Burr, seed 5903, row 21.** Lean rejected the original
-`asymtail` proposal. The [paired replay](check_random_tail.py) expands
-each of the 24 reduced exponential boxes by 10⁻³¹ on either side.
-Lean accepts the resulting record with the same power and scale words
-4827939802228429621 and 9034358596374780056. This isolates a witness
-problem. A general fix should propagate log enclosure widths through
-multiplication by k before bounding the reduced exponential.
+`asymtail` proposal. The [producer](asymmetric_tail.hpp) now propagates
+the log intervals through multiplication by the power. Twenty exponential
+boxes grow to a radius of about 1.1 × 10⁻³¹. Four pivot boxes keep their
+original radius of 10⁻³⁴. Lean certifies the same power and scale words
+4827939802228429621 and 9034358596374780056 and rejects the old radius.
 
 ## Additional producer sweep
 
 The fourth command tests 288 further requests, without Lean replay.
-All 277 proposals agree with the controls. Eleven deferred without
+All 281 proposals agree with the controls. Seven deferred without
 candidate words. The stage names describe the ordinary solver, even
 when other proposal strategies were subsequently attempted.
 
@@ -97,10 +109,15 @@ when other proposal strategies were subsequently attempted.
 |---|---:|---|---|
 | 6001 | 95 | 81 | initial-intercept |
 | 6002 | 93 | 24, 25, 26 | newton-argument |
-| 6003 | 89 | 7, 9, 29, 54, 57, 77, 89 | initial-intercept |
+| 6003 | 93 | 29, 54, 89 | initial-intercept |
 
-The entire deferred split triple has numerical power overflow. Two
-additional controls needed different starts or coordinates. Seed 6001
+The new pivot check recovered seed 6003 rows 7, 9, 57 and 77. Separate
+Lean replay accepted these four proposals. To replay the whole additional
+sweep, omit `--producer-only`. Five remaining controls indicate power
+overflow (the split triple and rows 54 and 89 of seed 6003). The other
+two predict finite F-Pareto fits. These are numerical predictions only.
+
+Two additional controls needed different starts or coordinates. Seed 6001
 row 71 has equal minimum subnormal shapes and an even sample. Seed
 6003 row 36 needed the quadratic start for an inverse Burr fit on
 subnormal data. These finite, deliberately biased draws do not estimate

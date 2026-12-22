@@ -343,6 +343,9 @@ bounds saturated responses by monotonicity. For very large equal
 shapes it computes rational exponential bounds on the rectangle faces.
 The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
 separates numerical disagreements, deferrals and Lean rejections.
+When twice the sample size times the upper shape is below one, the
+scale lies strictly below every excess. A one-sided check can certify
+a scale next to an exact binary64 midpoint after threshold subtraction.
 The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
 tests three distinct levels with one observation repeated 62 times.
 Comparing log scale with

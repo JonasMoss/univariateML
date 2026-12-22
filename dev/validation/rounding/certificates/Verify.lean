@@ -272,8 +272,8 @@ private def tailPowers (n : ℕ) : Parser (Fin n → AsymmetricLogistic.Tail.Wit
   return v.get
 
 private def tailFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model)
-    (a : ℕ) (status : String) (b : ℕ := 0) : Parser Bool := do
-  let e ← if status == "ok" then binaryExponent else pure 0
+    (a : ℕ) (status : String) (b : ℕ := 0) (pivotScale : Bool := false) : Parser Bool := do
+  let e ← if status == "ok" && !pivotScale then binaryExponent else pure 0
   let index ← outputWord
   let pivot ← if h : index < n then pure (⟨index, h⟩ : Fin n) else failure
   let z ← boxes n (readBox (grid 80 60))
@@ -284,10 +284,11 @@ private def tailFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Publi
   let l := AsymmetricLogistic.TailProfile.Probe.mk bottom (← tailPowers n) (← tailPowers n)
   let r := AsymmetricLogistic.TailProfile.Probe.mk top (← tailPowers n) (← tailPowers n)
   let result : AsymmetricLogistic.Pair.Levels.Scale ←
-    if status == "ok" then do pure (.word (← readBox (grid 45 40)) e b)
+    if pivotScale then pure (.word (Logistic.Check.pointBox 0) 0 b)
+    else if status == "ok" then do pure (.word (← readBox (grid 45 40)) e b)
     else pure (.limit (status == "scaleoverflow"))
   guard (← get).isEmpty
-  return decide (AsymmetricLogistic.TailProfile.Accept f xs pivot z c k l r a result)
+  return decide (AsymmetricLogistic.TailProfile.Accept f xs pivot z c k l r a result pivotScale)
 
 private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
     Parser Bool := do
@@ -372,6 +373,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let s ← readBox (grid 45 40)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Balanced.Accept f xs z c k s e a b)
+  if mode == "asympivot" then return ← tailFit xs f a status b true
   if mode == "asymtail" then return ← tailFit xs f a status b
   if mode == "asymprofile" then return ← profileFit xs f a status b
   let wide := mode == "asym2" || mode == "asym2fine"

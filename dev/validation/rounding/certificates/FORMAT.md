@@ -297,6 +297,7 @@ These modes use the same holds and output words as `asymprofile`.
 
 ```text
 ok shape2 scale 1 asymtail e pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n] scaleBox
+ok shape2 scale 1 asympivot pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 scalezero shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 scaleoverflow shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 ok shape2 scale 1 asymbalanced e z[n] c k scaleBox
@@ -317,7 +318,15 @@ In the tail modes pivot is a zero-based sample index. The boxes z
 enclose absolute log excesses. Subtract the pivot log from each, using
 exact zero at every observation equal to the pivot. The boxes c,
 bottom and top are offsets from that same log. Add the pivot log
-back to c for the scale check.
+back to c for the scale check except in `asympivot`.
+
+In `asympivot` the verifier computes the pivot excess M exactly from
+the observation and threshold words. It checks 2nA < B, where A and B
+are the upper and lower shapes. The [location score](../../../lean/UnivariateML/Family/AsymmetricMidpoint.lean)
+then forces scale < M. The lower bound M(1 + c.lo) follows from
+exp(t) ≥ 1 + t. Require this lower bound strictly above the lower
+rounding cut and M at or below the upper cut. No binary exponent or
+scale box is transmitted. The power and location checks are unchanged.
 
 Each entry in the four arrays is a signed shift j and one box.
 For −4096 ≤ j ≤ 4096 verify the reduced exponential at t − j log 2
@@ -332,7 +341,7 @@ location signs. At any exact quantile split the checker can apply the
 
 In `asymbalanced` c is absolute. Lean computes all four face arrays
 from the rectangle with exact rational exponential bounds (reduction
-1, order 6). Both finite modes use reduction 2 and order 48 for the
+1, order 6). The `asymbalanced` and `asymtail` modes use reduction 2 and order 48 for the
 scale mantissa and restore its binary exponent before checking the word.
 
 ### Shifted rectangles with a finite scale or boundary

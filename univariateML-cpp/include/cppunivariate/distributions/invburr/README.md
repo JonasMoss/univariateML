@@ -333,6 +333,8 @@ bounds saturated responses by monotonicity. For very large equal
 shapes it computes rational exponential bounds on the rectangle faces.
 The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
 separates numerical disagreements, deferrals and Lean rejections.
+For a tight cluster, the tail producer propagates log interval widths
+through multiplication by the power before bounding each exponential.
 The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
 tests three distinct levels with one observation repeated 62 times.
 Comparing log scale with

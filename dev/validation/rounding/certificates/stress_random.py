@@ -94,8 +94,7 @@ def run(config):
     records = list(check(module, rows, p.stdout, p.stderr, verdicts))
     for record in records:
         record.update(cohort=module.__name__, seed=seed, edges=args.edges)
-        if (args.seed == 5901 and args.count == 48 and record["status"] == "defer"
-                and (module, record["index"]) != (random_data, 17)):
+        if args.seed == 5901 and args.count == 48 and record["status"] == "defer":
             record["issues"].append("lost-coverage")
     return digest, records
 

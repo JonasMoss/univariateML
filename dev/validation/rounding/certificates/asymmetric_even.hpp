@@ -43,8 +43,8 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   center_log = location(k);
   asym_tail::Problem problem{a, b, m, span, {}};
   Real d = k*(left-center_log);
+  problem.set_logs(logs, left);
   if (refine) {
-    problem.set_logs(logs, left);
     Real lambda = k*m*span;
     for (int step = 0; ; ++step) {
       const auto s = problem.scores(d, lambda);
@@ -117,15 +117,8 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
                                    Real("1e-29")*span);
     out << local;
     for (const auto& c : {local.lo, local.hi}) {
-      for (const auto& x : logs) {
-        const Real t = power_at_face*(x-left-Real(c)/Real(asym_tail::local.unit));
-        if (abs(t) > 1600) {
-          faces << (t > 0 ? " 4097 0 0" : " -4097 0 0");
-        } else {
-          const int e = int(floor(t/log2));
-          faces << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
-        }
-      }
+      if (!problem.face(power_at_face, Real(c)/Real(asym_tail::local.unit), faces))
+        return "defer";
     }
   }
   out << faces.str() << result;

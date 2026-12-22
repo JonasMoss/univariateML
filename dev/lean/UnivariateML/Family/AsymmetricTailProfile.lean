@@ -1,6 +1,7 @@
 module
 
 public import UnivariateML.Family.AsymmetricProfile
+public import UnivariateML.Family.AsymmetricMidpoint
 public import UnivariateML.Family.AsymmetricGap
 import Mathlib.Tactic
 
@@ -24,7 +25,7 @@ namespace UnivariateML.AsymmetricLogistic.TailProfile
 
 open Real Generic.RationalExp Generic.Binary64 Logistic.Bounds Logistic.Check Public
 open LocationScale.Score
-open Weibull.Check (rational cast_rational)
+open Weibull.Check (rational cast_rational lowerCut upperCut)
 
 variable {n : ℕ} {A B : ℚ}
 
@@ -90,8 +91,44 @@ private theorem probe {z : Fin n → Box} {k : ℚ} {p : Probe n} {y : Fin n →
 def offsets (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (i : Fin n) :=
   if rational (xs i) = rational (xs pivot) then pointBox 0 else diff (z i) (z pivot)
 
+/-- The fitted scale lies strictly below an exact pivot, even when
+the absolute log enclosure straddles a rounding midpoint. -/
+def ScaleTest (f : Model) (n : ℕ) (m : ℚ) (c z : Box) (pivotScale : Bool)
+    (out : Pair.Levels.Scale) : Prop :=
+  if pivotScale then
+    match out with
+    | .word _ _ b => 2 * n * f.upper < f.lower ∧ finite b ∧
+        lowerCut b < m * (1 + c.lo) ∧ m ≤ upperCut b
+    | .limit _ => False
+  else Pair.Levels.Scale.Check (diff c (Pair.negBox z)) out
+
+instance (f : Model) (n : ℕ) (m : ℚ) (c z : Box) (flag : Bool) (out : Pair.Levels.Scale) :
+    Decidable (ScaleTest f n m c z flag out) := by
+  cases flag <;> cases out <;> simp only [ScaleTest, Bool.false_eq_true, ite_false, ite_true,
+    finite] <;> infer_instance
+
+private theorem pivot_rounds {m : ℚ} {s : ℝ} {c : Box} {b : ℕ}
+    (hm : 0 < m) (hs : 0 < s) (hu : s < m) (hc : c.Has (log s - log m))
+    (fb : finite b) (hl : lowerCut b < m * (1 + c.lo)) (hr : m ≤ upperCut b) :
+    rounds s b := by
+  have pos : 0 < (m : ℝ) := Rat.cast_pos.mpr hm
+  have h : 1 + (c.lo : ℝ) ≤ s / m := by
+    have he := Real.add_one_le_exp (log s - log m)
+    rw [exp_sub, exp_log hs, exp_log pos] at he
+    exact le_trans (by linarith [hc.1]) he
+  have lo : (lowerCut b : ℝ) < s := by
+    refine (Rat.cast_lt.mpr hl).trans_le ?_
+    push_cast
+    rw [mul_comm]
+    exact (le_div_iff₀ pos).mp h
+  have hi := hu.trans_le (Rat.cast_le.mpr hr)
+  unfold lowerCut at lo
+  unfold upperCut at hi
+  push_cast at lo hi
+  exact signed_cell fb ⟨.inl lo, .inl hi⟩
+
 def Accept (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (c k : Box)
-    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) :=
+    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool) :=
   (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
   (∀ i, 0 < rational (xs i) - f.threshold ∧
     LogCheck 16 48 (rational (xs i) - f.threshold) (z i)) ∧
@@ -101,17 +138,17 @@ def Accept (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) 
   (width f.upper f.lower y k.lo l).hi ≤ 0 ∧
   0 ≤ (width f.upper f.lower y k.hi r).lo ∧
   Profile.Transport y c k l.c ∧ finite a ∧ Fits k a ∧ DirectLog 6 48 2 logTwoBox ∧
-  Pair.Levels.Scale.Check (diff c (Pair.negBox (z pivot))) out
+  ScaleTest f n (rational (xs pivot) - f.threshold) c (z pivot) pivotScale out
 
 instance (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (c k : Box)
-    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) :
-    Decidable (Accept f xs pivot z c k l r a out) := by
+    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool) :
+    Decidable (Accept f xs pivot z c k l r a out pivotScale) := by
   unfold Accept finite
   infer_instance
 
 theorem certified {f : Model} {xs : Fin n → ℕ} {pivot : Fin n} {z : Fin n → Box} {c k : Box}
-    {l r : Probe n} {a : ℕ} {out : Pair.Levels.Scale}
-    (h : Accept f xs pivot z c k l r a out) :
+    {l r : Probe n} {a : ℕ} {out : Pair.Levels.Scale} {pivotScale : Bool}
+    (h : Accept f xs pivot z c k l r a out pivotScale) :
     (∀ i, finite (xs i)) ∧
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
@@ -153,6 +190,17 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {pivot : Fin n} {z : Fin n �
   refine ⟨fin, p, hp, hm, hu, fits_correct fa fp fit, ?_⟩
   have center : (diff c (Pair.negBox (z pivot))).Has (log p.2) := by
     simpa only [x, sub_neg_eq_add, sub_add_cancel] using diff_has offset (Pair.neg_has (hy pivot))
+  unfold ScaleTest at result
+  split at result
+  · cases out with
+    | limit _ => exact False.elim result
+    | word s e b =>
+      obtain ⟨small, fb, hl, hr⟩ := result
+      have below := Midpoint.below_scale (y := fun i ↦ (decode ∘ xs) i - f.threshold)
+        pivot ha hb small hp.1 hp.2 (sub_pos.mpr (hx pivot)) hc
+      refine pivot_rounds (hz pivot).1 hp.2 ?_ ?_ fb hl hr
+      · simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using below
+      · simpa only [Rat.cast_sub, cast_rational, Function.comp_apply, x, logs] using offset
   cases out with
   | word s e b =>
     obtain ⟨hs, fb, fs⟩ := result

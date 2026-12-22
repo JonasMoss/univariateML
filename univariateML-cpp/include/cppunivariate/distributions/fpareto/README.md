@@ -446,6 +446,9 @@ bounds saturated responses by monotonicity. For very large equal
 shapes it computes rational exponential bounds on the rectangle faces.
 The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
 separates numerical disagreements, deferrals and Lean rejections.
+At an exact quantile split, a nearby observation can change the rounded
+scale even after the leading terms cancel. The producer now retains its
+exponential correction when centering the gap probes.
 The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
 tests three distinct levels with one observation repeated 62 times.
 It also varies both held shapes together. For an even sample and

@@ -398,6 +398,25 @@ difference is exactly zero. This matters because the power can be
 of order $10^{300}$, making even a tiny independent log enclosure
 useless. Add $z_j$ back only after bracketing the fitted offset.
 
+One can sometimes avoid adding the pivot log back entirely. Let $M$
+be the exact pivot excess and $s$ the fitted scale. If $2nA<B$, balance
+gives $\sum_i (A-\psi(t_i))=nA$. All terms are positive. If $s\ge M$,
+the pivot alone contributes at least $(A+B)/2>nA$, a contradiction.
+This [strict upper bound](../../../lean/UnivariateML/Family/AsymmetricMidpoint.lean)
+uses only the location score. If the transported interval for
+$\log s-\log M$ has lower endpoint $d$, then $M(1+d)\le s<M$
+by the exponential tangent inequality. The [tail checker](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
+can therefore verify a rounding cell whose upper midpoint equals $M$,
+even if that midpoint belongs to the next word.
+
+For a nonpivot log difference the producer bounds its displacement
+from the proposed value using both transmitted log intervals. Multiply
+that radius by $k$ to obtain $u$. When $u\le 0.1$, the derivative of
+the reduced exponential is at most $2\exp(u)<3$ throughout the interval.
+The producer pads each exponential by at least $3u$ and only proposes
+saturation when the whole argument interval clears its cutoff. Lean
+checks the transmitted endpoints independently.
+
 The [response bound](../../../lean/UnivariateML/Family/AsymmetricTail.lean)
 uses monotonicity of $\psi(t)=A-(A+B)/(1+e^t)$. At $t\ge 2048\log 2$
 the response lies in $[A-(A+B)/(1+2^{2048}),A]$. The corresponding
@@ -480,7 +499,18 @@ $$
 c=\frac{l+r}{2}+\frac{\log(L/R)}{2k}.
 $$
 
-This approximation seeds the local boxes. The signed gap $g$ may
+This approximation seeds the local boxes. For standardized half gaps
+from 90 through 1600 the producer retains nearby observations by using
+$L(k)=\sum_{z_i\le l}\exp(k(z_i-l))$ and
+$R(k)=\sum_{z_i\ge r}\exp(k(r-z_i))$ in place of $L,R$.
+It drops terms with exponents below −1600 and recomputes both sums
+at each power endpoint. This approximation is only used for proposing
+a location. The checker verifies both score signs. The
+[randomized replay](../../../validation/rounding/certificates/stress_random.md)
+includes a case where the edge counts alone lose hundreds of binary64
+steps in the fitted scale.
+
+The signed gap $g$ may
 now be negative. When $v\ge100$ and $1/10\le|g|\le1$, use
 
 $$
