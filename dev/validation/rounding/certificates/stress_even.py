@@ -24,21 +24,25 @@ def samples():
 def reference(a, b, data, mu, digits=100):
     """Factor out the common exponentially small response correction."""
     with mp.workdps(digits):
-        if a != b or len(data) % 2:
-            raise ValueError("expected equal shapes and an even sample")
-        a = mp.mpf(a)
+        a, b = mp.mpf(a), mp.mpf(b)
+        m = min(a, b)
         z = sorted(mp.log(mp.mpf(x)-mu) for x in data)
         n = len(z)
-        left, right = z[n//2-1], z[n//2]
+        split = next((j for j in range(1, n) if j*b == (n-j)*a), None)
+        if split is None:
+            raise ValueError("expected an exact quantile split")
+        left, right = z[split-1], z[split]
         if left == right:
-            raise ValueError("middle logs coincide")
+            raise ValueError("quantile logs coincide")
         gap = (right-left)/2
-        sides = [(-1, left-x) for x in z[:n//2]] + [(1, x-right) for x in z[n//2:]]
+        sides = [(-1, left-x) for x in z[:split]] + [(1, x-right) for x in z[split:]]
 
         def scores(d, h):
-            # h = a*k, d = k*((left+right)/2-c). In the gap the saturated
-            # +/-1 terms cancel. Divide their corrections by exp(-k*gap).
-            k = h/a
+            # h = m*k, d = k*((left+right)/2-c). In the gap the saturated
+            # -b and +a terms cancel. Divide their corrections by
+            # (a+b)*exp(-k*gap). The spread uses the gap midpoint as
+            # origin since the location score vanishes at the root.
+            k = h/m
             f, g = 0, -n
             for sign, distance in sides:
                 u = k*distance + sign*d
@@ -48,14 +52,15 @@ def reference(a, b, data, mu, digits=100):
                 # Below 1e-868 even after removing the common factor.
                 e = 0 if v > 2000 else mp.exp(-v)
                 f += sign*(0 if u > 2000 else mp.exp(-u))/(1+e)
-                g += h*(gap+distance)*(1-e)/(1+e)
+                weight, other = (a, b) if sign > 0 else (b, a)
+                g += h*(gap+distance)*(weight-other*e)/(m*(1+e))
             return f, g
 
-        h0 = n/sum(gap+distance for _, distance in sides)
+        h0 = n*m/sum((gap+distance)*(a if sign > 0 else b) for sign, distance in sides)
         d, h = mp.findroot(scores, (0, h0), tol=mp.power(10, 20-digits))
         if h <= 0 or max(map(abs, scores(d, h))) > mp.power(10, 12-digits//2):
-            raise ArithmeticError("unresolved even reference")
-        k = h/a
+            raise ArithmeticError("unresolved split reference")
+        k = h/m
         c = (left+right)/2-d/k
         peak = max(abs(k*(x-c)) for x in z)
         return (word(float(k)), word(float(mp.exp(c)))), peak >= 64

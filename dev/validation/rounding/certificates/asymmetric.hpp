@@ -263,7 +263,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (xs.size() > 2 && std::min(a,b) <= 0x1p32) {
       auto proposal = asym_tail::propose(logs, a, b);
       if (proposal != "defer") return proposal;
-      if (a == b && logs.size()%2 == 0) return asym_even::propose(logs, a);
+      return asym_even::propose(logs, a, b);
     }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };

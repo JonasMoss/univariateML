@@ -1,27 +1,31 @@
-// Included by asymmetric.hpp after asymmetric_tail.hpp. For an even
-// sample and equal small shapes the limiting location lies in a gap.
+// Included by asymmetric.hpp after asymmetric_tail.hpp. An exact split at
+// the A/(A+B) quantile puts the limiting location in a gap. For equal
+// shapes this is the median gap of an even sample.
 #pragma once
 
 namespace asym_even {
-std::string propose(const std::vector<Real>& logs, const Real& a) {
+std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b) {
   auto sorted = logs;
   std::sort(sorted.begin(), sorted.end());
-  const auto half = sorted.size()/2;
-  if (half < 2 || logs.size()%2 || !(a > 0)) return "defer";
-  const Real left = sorted[half-1], right = sorted[half];
+  // The observations below this gap contribute -b and those above +a.
+  std::size_t split = 1;
+  while (split < sorted.size() && split*b != (sorted.size()-split)*a) ++split;
+  if (split >= sorted.size()) return "defer";
+  const Real left = sorted[split-1], right = sorted[split];
   const Real span = sorted.back()-sorted.front(), mid = (left+right)/2;
   if (!(left < right)) return "defer";
+  const Real m = std::min(a,b);
   Real mass = 0;
-  for (const auto& x : logs) mass += abs(x-mid);
-  // The limiting spread is constant over the middle gap. Where the
+  for (const auto& x : logs) mass += abs(x-mid)*((x < mid ? b : a)/m);
+  // The limiting spread is constant over the quantile gap. Where the
   // derivative is resolvable refine both location and power by Newton.
-  Real k = logs.size()/(a*mass), center_log = mid;
+  Real k = logs.size()/(m*mass), center_log = mid;
   const bool refine = k*(right-left)/2 < 90;
-  asym_tail::Problem problem{a, a, a, span, {}};
+  asym_tail::Problem problem{a, b, m, span, {}};
   Real d = k*(left-mid);
   if (refine) {
     for (const auto& x : logs) problem.y.push_back((x-left)/span);
-    Real lambda = k*a*span;
+    Real lambda = k*m*span;
     for (int step = 0; ; ++step) {
       const auto s = problem.scores(d, lambda);
       if (!(s.fd > 0) || step == 24) return "defer";
@@ -32,7 +36,7 @@ std::string propose(const std::vector<Real>& logs, const Real& a) {
       lambda -= (s.g*s.fd-s.f*s.gd)/det;
       if (!(lambda > 0)) return "defer";
     }
-    k = lambda/(a*span);
+    k = lambda/(m*span);
     center_log = left-d/k;
   }
   // Compare normalized tail corrections without forming tiny exponentials.
@@ -46,7 +50,9 @@ std::string propose(const std::vector<Real>& logs, const Real& a) {
         const Real gap = k*(distance-(right-left)/2+Real("2e-29")*span);
         cost += 2/(1+pow(1+gap/4,4));
       }
-      if (cost > 1) return "defer";
+      // Each occurrence at the opposite endpoint supplies a correction.
+      if (cost > std::count(logs.begin(), logs.end(), side > 0 ? left : right))
+        return "defer";
     }
   }
   const double power = double(k), scale = double(exp(center_log));
