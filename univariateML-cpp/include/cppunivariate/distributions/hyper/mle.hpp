@@ -1400,7 +1400,7 @@ inline void improve_exploration(const Attempt& attempt, HyperResult& out,
   out.stop_detail.loglik_upper = INFINITY;
   out.stop_detail.budget_exhausted = exhausted;
   out.certified = false;
-  if (level) {
+  if (level && out.status != HyperStatus::Refuted) {
     // Neither the urn nor the face is ahead by more than rounding: keep the
     // urn as a flagged fit and list the face beside it.
     out.m = mark; out.N = static_cast<double>(urn.N); out.k = draw; out.logLik = height;
