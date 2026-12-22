@@ -6,12 +6,13 @@ namespace asym {
 struct Grid {
   Integer unit, bound;
   Real padding;
+  int reduction;
   const char* tag;
 };
 
 // The finer grid uses 48 Taylor terms on replay instead of 32.
-const Grid ordinary{pow(Integer(10), 30), pow(Integer(10), 50), Real("3.2e-29"), "asym"};
-const Grid fine{pow(Integer(10), 48), pow(Integer(10), 70), Real("3.2e-47"), "asymfine"};
+const Grid ordinary{pow(Integer(10), 30), pow(Integer(10), 50), Real("3.2e-29"), 16, "asym"};
+const Grid fine{pow(Integer(10), 48), pow(Integer(10), 70), Real("3.2e-47"), 64, "asymfine"};
 
 Box around(const Grid& grid, const Real& x, const Real& radius) {
   const Integer& unit = grid.unit;
@@ -82,7 +83,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       aspect = q / h < cap ? (q / h + cap) / 2 : Real(0);
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
-      return precision < Real("1e20") && abs(center) < 16;
+      return precision < Real("1e20") && abs(center) < fine.reduction;
     }
     // Damping keeps the slope positive and each standardized step bounded.
     const Real divisor = std::max(Real(1), move);
@@ -140,19 +141,29 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   if (!(a > 0 && b > 0) || !std::isfinite(a) || !std::isfinite(b) ||
       !std::isfinite(mu) || xs.size() < 2) return "defer";
   std::vector<Real> logs;
+  bool wide = false;
   for (Word w : xs) {
     const double x = word_double(w);
     if (!std::isfinite(x) || !(x > mu)) return "defer";
     logs.push_back(log(Real(x) - Real(mu)));
-    if (abs(logs.back()) >= 16) return "defer";
+    if (abs(logs.back()) >= asym::fine.reduction) return "defer";
+    if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;
   }
   Real c, k, regular, reflected;
   if (!asym::solve(logs, a, b, c, k, regular, reflected)) return "defer";
   // A log error delta shifts the standardized argument by k * delta.
   // For nearly constant data this can swamp the width of a score rectangle.
-  const auto& grid = k > Real("1e8") ? asym::fine : asym::ordinary;
+  // The center can also lie outside the ordinary exp range, even when
+  // each standardized argument on a face is small.
+  if (abs(c) >= asym::ordinary.reduction) wide = true;
+  const auto& grid = wide || k > Real("1e8") ? asym::fine : asym::ordinary;
   std::vector<Box> z;
-  for (const Real& t : logs) z.push_back(asym::around(grid, t, grid.padding));
+  for (const Real& t : logs) {
+    const Box log_box = asym::around(grid, t, grid.padding);
+    if (log_box.lo < -grid.reduction * grid.unit || log_box.hi > grid.reduction * grid.unit)
+      return "defer";
+    z.push_back(log_box);
+  }
   const double power = double(k), scale = double(exp(c));
   const rect::Rat A(a), B(b);
   for (bool pairing : {false, true}) {
@@ -166,7 +177,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       if (!asym::fits(grid, precision, power)) continue;
       const Real lo = Real(center.lo) / Real(grid.unit);
       const Real hi = Real(center.hi) / Real(grid.unit);
-      if (lo <= -16 || hi >= 16) continue;
+      if (lo <= -grid.reduction || hi >= grid.reduction) continue;
       const Box result = asym::powers(grid, lo, hi);
       if (!asym::fits(grid, result, scale)) continue;
       std::vector<Box> faces;
