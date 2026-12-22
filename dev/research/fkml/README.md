@@ -33,7 +33,7 @@ median or IQR while changing shape generally changes the FKML location or
 scale. The conversion routines return an empty optional for invalid or
 out-of-range results.
 
-[Distribution functions](dpqr.hpp) invert the smaller tail in log probability
+[Distribution functions](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/dpqr.hpp) invert the smaller tail in log probability
 by bisection. Separate extreme-input checks run natively and with emulated binary64
 intermediates. This does not certify all rounding cases or platform math libraries.
 [Sample decisions](sample.hpp) apply when all four parameters are free.

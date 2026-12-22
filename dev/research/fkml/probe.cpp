@@ -1,6 +1,6 @@
 // Text interface for check.py. All input probabilities are log tails.
-#include "coordinates.hpp"
-#include "dpqr.hpp"
+#include <cppunivariate/distributions/fkml/coordinates.hpp>
+#include <cppunivariate/distributions/fkml/dpqr.hpp>
 #include <cppunivariate/special/special.hpp>
 #include <cppunivariate/distributions/tlambda/dpqr.hpp>
 #include <iomanip>

@@ -1,5 +1,5 @@
 #pragma once
-#include "dpqr.hpp"
+#include <cppunivariate/distributions/fkml/dpqr.hpp>
 #include "holds.hpp"
 #include <cppunivariate/core/outcome.hpp>
 

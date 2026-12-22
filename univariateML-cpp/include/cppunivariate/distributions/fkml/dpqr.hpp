@@ -128,35 +128,35 @@ inline Inverse inverse(long double x, long double mu, long double sigma,
 }  // namespace fkml_detail
 
 namespace distributions {
-inline double qfkml(double p, double mu = 0, double sigma = 1,
-                    double a = 0, double b = 0, bool lower = true, bool log = false) {
+inline double qfkml(double p, double mu=0, double sigma=1,
+                    double a=0, double b=0, bool lower_tail=true, bool log_p=false) {
   if (!fkml_detail::valid(mu, sigma, a, b) || std::isnan(p) ||
-      (log ? p > 0 : (p < 0 || p > 1)))
+      (log_p ? p > 0 : (p < 0 || p > 1)))
     return std::numeric_limits<double>::quiet_NaN();
-  if (!log && p == 0.5)
+  if (!log_p && p == 0.5)
     return std::fma(sigma, fkml::coordinates_detail::shift(a, b), mu);
   const long double prob = p;
-  const long double lu = log ? prob : std::log(prob);
-  const long double lv = log ? fkml_detail::complement(lu) : std::log1p(-prob);
+  const long double lu = log_p ? prob : std::log(prob);
+  const long double lv = log_p ? fkml_detail::complement(lu) : std::log1p(-prob);
   const bool small = lu <= lv;
   const long double ls = small ? lu : lv;
   const long double ll = small ? lv : lu;
-  return lower == small ? fkml_detail::quantile(ls, ll, mu, sigma, a, b)
+  return lower_tail == small ? fkml_detail::quantile(ls, ll, mu, sigma, a, b)
                         : -fkml_detail::quantile(ls, ll, -mu, sigma, b, a);
 }
 
-inline double pfkml(double x, double mu = 0, double sigma = 1,
-                    double a = 0, double b = 0, bool lower = true, bool log = false) {
-  if (!fkml_detail::valid(mu, sigma, a, b) || std::isnan(x))
+inline double pfkml(double q, double mu=0, double sigma=1,
+                    double a=0, double b=0, bool lower_tail=true, bool log_p=false) {
+  if (!fkml_detail::valid(mu, sigma, a, b) || std::isnan(q))
     return std::numeric_limits<double>::quiet_NaN();
-  const auto result = fkml_detail::inverse(x, mu, sigma, a, b);
+  const auto result = fkml_detail::inverse(q, mu, sigma, a, b);
   const long double lu = result.log_small;
-  if (lower == result.left) return log ? lu : std::exp(lu);
-  return log ? fkml_detail::complement(lu) : -std::expm1(lu);
+  if (lower_tail == result.left) return log_p ? lu : std::exp(lu);
+  return log_p ? fkml_detail::complement(lu) : -std::expm1(lu);
 }
 
-inline double dfkml(double x, double mu = 0, double sigma = 1,
-                    double a = 0, double b = 0, bool log = false) {
+inline double dfkml(double x, double mu=0, double sigma=1,
+                    double a=0, double b=0, bool log=false) {
   if (!fkml_detail::valid(mu, sigma, a, b) || std::isnan(x))
     return std::numeric_limits<double>::quiet_NaN();
   const auto ld = fkml_detail::inverse(x, mu, sigma, a, b).log_density;
@@ -164,8 +164,8 @@ inline double dfkml(double x, double mu = 0, double sigma = 1,
 }
 
 template<class RNG>
-inline double rfkml(RNG& rng, double mu = 0, double sigma = 1,
-                    double a = 0, double b = 0) {
+inline double rfkml(RNG& rng, double mu=0, double sigma=1,
+                    double a=0, double b=0) {
   if (!fkml_detail::valid(mu, sigma, a, b))
     return std::numeric_limits<double>::quiet_NaN();
   return qfkml(rng.runif(0.0, 1.0), mu, sigma, a, b);

@@ -48,7 +48,8 @@ def extremes(tmp):
     # that -mlong-double-64 would introduce on an x86 Linux host.
     for narrow in (False, True):
         for name in ('dpqr.hpp', 'coordinates.hpp', 'extremes.cpp'):
-            source = (HERE / name).read_text()
+            core = HERE.parents[2] / 'univariateML-cpp/include/cppunivariate/distributions/fkml'
+            source = ((HERE if name.endswith('.cpp') else core) / name).read_text()
             if narrow:
                 source = re.sub(r'(?<=\d)L\b', '', source.replace('long double', 'double'))
             (tmp / name).write_text(source)
