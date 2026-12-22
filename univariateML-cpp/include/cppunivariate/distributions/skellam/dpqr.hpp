@@ -102,8 +102,10 @@ inline double pskellam(double q,double mu1,double mu2,bool lower_tail=true,bool 
   if(!skellam_detail::valid(mu1,mu2) || std::isnan(q)) return special::kNaN;
   if(!std::isfinite(q)) {const bool one=(q>0)==lower_tail;return log_p ? (one?0:-INFINITY) : (one?1:0);}
   const double k=std::floor(q);
-  if(mu2==0) return ppois(k,mu1,lower_tail,log_p);
-  if(mu1==0) return ppois(-k-1,mu2,!lower_tail,log_p);
+  // One Poisson count. Beyond its first value the sum below is sharper
+  // than ppois, which keeps only the rounded log of a small tail.
+  if(mu2==0 && (k<1 || mu1==0)) return ppois(k,mu1,lower_tail,log_p);
+  if(mu1==0 && k>-2) return ppois(-k-1,mu2,!lower_tail,log_p);
   // Take the tail on the far side of the mean, so its saddle has c>0.
   namespace two=special::compensated_log;
   const two::Number offset=two::add({k,0},two::negative(two::sum(mu1,-mu2)));

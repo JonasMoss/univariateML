@@ -53,7 +53,27 @@ inline DifferenceTail poisson_difference_tail(double m,compensated_log::Number e
   const auto part=[](double rate,double tilted,double v) {
     return std::abs(v)<1 ? ((rate*v)*gamma_centered::expm1_remainder_ratio(v))*v : (tilted-rate)-rate*v;
   };
-  const double exponent=(part(a,A,c)+part(b,B,-c))-c*x;
+  double exponent=(part(a,A,c)+part(b,B,-c))-c*x,rest=0;
+  // One ulp of the exponent is |exponent| ulps of its exponential, so carry a
+  // second word. Any c near the saddle serves: take the
+  // one whose e^c is A/a (or b/B) for these very doubles, and evaluate
+  // (A-a)+(B-b)-m*c there. At larger counts the parts above cancel less, and a
+  // rounded rate moves the tail by more than the first word loses.
+  const auto ordinary=[](double rate) {return rate==0 || (rate>1e-100 && rate<1e15);};
+  if(ordinary(a) && ordinary(b) && ordinary(A) && ordinary(B) && std::abs(m)<1e15) {
+    namespace two=two_word;
+    const bool first=a>0;
+    const two::Number tilt=first ? two::divide({A,0},{a,0}) : two::divide({b,0},{B,0}), shift=two::log(tilt);
+    const two::Number other=first ? two::divide({b,0},tilt) : two::Number{0,0};
+    const two::Number rates=first ? two::add(two::sum(A,-a),two::add(other,{-b,0})) : two::sum(B,-b);
+    const two::Number total=two::add(rates,two::multiply(shift,{-m,0}));
+    c=shift.high;exponent=total.high;rest=total.low;
+    if(first) {
+      B=other.high;
+      const two::Number gap=two::add(two::sum(A,-m),two::negative(other));
+      drift=gap.high;
+    } else drift=-B-m;
+  }
   double points=15+9.4*std::sqrt(variance+2.5);
   if(c*variance<points) points=std::max(points,45/c+.5*c*variance);
   points=std::ceil(points);
@@ -77,6 +97,6 @@ inline DifferenceTail poisson_difference_tail(double m,compensated_log::Number e
   const double mean=2*sum/points;
   // The terms hardly cancel at such a c. Refuse rather than trust that.
   if(!(sum>1e-4*size) || std::isnan(exponent)) return {kNaN,kNaN};
-  return {std::min(0.0,exponent+std::log(mean)),std::min(1.0,std::exp(exponent)*mean)};
+  return {std::min(0.0,exponent+(rest+std::log(mean))),std::min(1.0,std::exp(exponent)*(mean+mean*rest))};
 }
 } }

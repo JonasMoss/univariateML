@@ -331,3 +331,28 @@ TEST_CASE("skellam: rates next to the largest double neither overflow nor hang")
   // The variance overflows.
   CHECK(std::isnan(d::pskellam(0,1.7e308,1.7e308,true,false)));
 }
+
+// References: dev/validation/dpqr-ulp/count_references.py, at two precisions.
+TEST_CASE("skellam: tails near 1e-300 keep their relative accuracy") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,a,b,lower,upper;};
+  const std::vector<Row> rows{
+    {-1279.0,361.3084,532.1532, -597.50414527041180341,-3.2154872712989663408e-260},
+    {8106.0,9591.254,5549.79, -5.0449010857159643796e-233,-534.88394862039849425},
+    {12560.0,16823.921875,0.0288, -597.08325113458170693,-4.8982257311976842695e-260},
+    {159.0,1.0,0.0, -7.8515439506713560496e-286,-656.47862640222785601},
+    {-86.0,0.0,1.0, -301.20938936026204041,-1.5361170280470292568e-131},
+    {-200.0,1.5,2.5, -683.94267110245851343,-9.2783767263417152416e-298},
+    {100140.0,100000.0,12.0, -0.3778720528824520039,-1.156193244430089706},
+    {300000.0,10000000000.0,10000000000.0, -0.0170925266009089613,-4.0776480421135987992}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);
+    for(bool lower:{true,false}) {
+      const double reference=lower?t.lower:t.upper;
+      CHECK(std::abs(d::pskellam(t.x,t.a,t.b,lower,true)/reference-1)<=2e-14);
+      CHECK(std::abs(d::pskellam(t.x,t.a,t.b,lower,false)/std::exp(reference)-1)<=2e-13);
+    }
+    // Close to zero the log of one tail is minus the other tail.
+    if(std::min(t.lower,t.upper)<-40) CHECK(d::pskellam(t.x,t.a,t.b,t.lower<t.upper,false)==-d::pskellam(t.x,t.a,t.b,t.lower>t.upper,true));
+  }
+}
