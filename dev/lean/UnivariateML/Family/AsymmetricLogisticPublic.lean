@@ -271,7 +271,7 @@ instance (d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
   unfold WideAccept finite
   infer_instance
 
-private theorem restored {d : ℕ} {c s : Box} {e : ℤ} {y : ℝ}
+theorem restored {d : ℕ} {c s : Box} {e : ℤ} {y : ℝ}
     (hy : 0 < y) (hc : c.Has (log y)) (ht : DirectLog 6 48 2 logTwoBox)
     (hs : PowerCheck 2 d 1 (reduced c e) s) : (restore s e).Has y := by
   have pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩

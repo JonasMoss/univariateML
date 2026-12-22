@@ -1,6 +1,6 @@
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
-import UnivariateML.Family.AsymmetricLogisticPublic
+import UnivariateML.Family.AsymmetricPair
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
 import UnivariateML.Family.ScaledCheck
@@ -248,6 +248,16 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (0 < a && a < stop && 0 < b && b < stop)
   guard ((← token) == "1")
   let mode ← token
+  if mode == "asympair" then
+    if hn : n = 2 then
+      let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
+      let e ← binaryExponent
+      let h ← readBox (grid 520 200)
+      let t ← readBox (grid 45 40)
+      let s ← readBox (grid 45 40)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Pair.Accept f ys h t s e a b)
+    else failure
   let wide := mode == "asym2" || mode == "asym2fine"
   guard (mode == "asym" || mode == "asymfine" || wide)
   let e ← if wide then binaryExponent else pure 0

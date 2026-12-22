@@ -41,6 +41,7 @@ public import UnivariateML.Family.LogisticBracket
 public import UnivariateML.Family.AsymmetricLogisticBracket
 public import UnivariateML.Family.AsymmetricLogisticCheck
 public import UnivariateML.Family.AsymmetricLogisticPublic
+public import UnivariateML.Family.AsymmetricPair
 public import UnivariateML.Family.LogisticInterval
 public import UnivariateML.Family.LogisticSymmetry
 public import UnivariateML.Family.LogisticCheck

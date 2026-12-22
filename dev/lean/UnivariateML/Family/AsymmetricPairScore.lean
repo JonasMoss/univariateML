@@ -24,8 +24,8 @@ spread equation determines their magnitude as the reciprocal of h. -/
 theorem pair_scores {A B : ℝ} {p : ℝ × ℝ}
     (hp : p ∈ domain ∧ IsMaxOn (logLik (loss A B) ![-log 2, log 2]) domain p) :
     let h := p.2⁻¹ * log 2
-    0 < h ∧ psi A B (h - p.2⁻¹ * p.1) = 1/h ∧
-      psi A B (-h - p.2⁻¹ * p.1) = -(1/h) := by
+    0 < h ∧ psi A B (h - p.2⁻¹ * p.1) = 1 / h ∧
+      psi A B (-h - p.2⁻¹ * p.1) = -(1 / h) := by
   have hk : 0 < p.2⁻¹ := inv_pos.mpr hp.1.2
   have hl : 0 < log 2 := log_pos (by norm_num)
   have hh := mul_pos hk hl
@@ -42,7 +42,7 @@ theorem pair_scores {A B : ℝ} {p : ℝ × ℝ}
 /-- At any finite argument the response is interior and recovers the
 argument via the logarithm of the odds. -/
 theorem psi_log_odds {A B t r : ℝ} (ha : 0 < A) (hb : 0 < B) (hr : psi A B t = r) :
-    -B < r ∧ r < A ∧ log ((B+r)/(A-r)) = t := by
+    -B < r ∧ r < A ∧ log ((B + r) / (A - r)) = t := by
   have hu : r < A := by
     rw [← hr, psi]
     exact sub_lt_self _ (by positivity)
@@ -57,16 +57,16 @@ theorem psi_log_odds {A B t r : ℝ} (ha : 0 < A) (hb : 0 < B) (hr : psi A B t =
 saturation. Equal shapes give location zero by exact symmetry. -/
 theorem pair_location {A B h k c : ℝ} (ha : 0 < A) (hb : 0 < B)
     (hk : 0 < k) (hh : h = k * log 2)
-    (hplus : psi A B (h-k*c) = 1/h) (hminus : psi A B (-h-k*c) = -(1/h)) :
-    if A = B then c = 0 else if A < B then c = -log 2 - log ((B-1/h)/(A+1/h))/k
-    else c = log 2 - log ((B+1/h)/(A-1/h))/k := by
+    (hplus : psi A B (h - k * c) = 1 / h) (hminus : psi A B (-h - k * c) = -(1 / h)) :
+    if A = B then c = 0 else if A < B then c = -log 2 - log ((B - 1 / h) / (A + 1 / h)) / k
+    else c = log 2 - log ((B + 1 / h) / (A - 1 / h)) / k := by
   have hp := (psi_log_odds ha hb hplus).2.2
   have hm := (psi_log_odds ha hb hminus).2.2
   rw [← sub_eq_add_neg, sub_neg_eq_add] at hm
   split_ifs with hs
   · subst B
     rw [← inv_div, log_inv, hp] at hm
-    exact (mul_eq_zero.mp (show k*c = 0 by linarith)).resolve_left hk.ne'
+    exact (mul_eq_zero.mp (show k * c = 0 by linarith)).resolve_left hk.ne'
   · rw [hm, hh]
     field_simp
     ring

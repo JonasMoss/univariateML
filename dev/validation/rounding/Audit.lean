@@ -3,7 +3,7 @@ import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
 import UnivariateML.Family.CauchyDisk
-import UnivariateML.Family.AsymmetricLogisticPublic
+import UnivariateML.Family.AsymmetricPair
 import UnivariateML.Family.CauchyChord
 import UnivariateML.Family.HuberActive
 import UnivariateML.Family.AsymmetricLogisticCheck
@@ -313,3 +313,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Gompertz.ScaledCheck.certified
 #print axioms UnivariateML.AsymmetricLogistic.Public.unbounded
 #print axioms UnivariateML.AsymmetricLogistic.Public.wide_certified
+#print axioms UnivariateML.AsymmetricLogistic.pair_scores
+#print axioms UnivariateML.AsymmetricLogistic.pair_location
+#print axioms UnivariateML.AsymmetricLogistic.Pair.checked
+#print axioms UnivariateML.AsymmetricLogistic.Pair.certified

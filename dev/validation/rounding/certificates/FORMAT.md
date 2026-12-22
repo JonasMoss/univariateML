@@ -189,6 +189,26 @@ Alternatively, it checks reflection of the original data about their
 exact rational mean and tests that singleton against the location cell.
 This includes exact ties. Both routes require the scale enclosure.
 
+### Held-shape scalar pair
+
+For exactly two observations with exact excesses 1/2 then 2, any of the
+five asymmetric models can instead use
+
+```text
+ok shape2 scale 1 asympair e H t scaleBox
+```
+
+The two words must be positive and finite. The signed exponent e is in
+[−1074,1023]. Each box consists of two ordered integer endpoints. For H
+the absolute integer bound is 10⁵²⁰ exclusive and the divisor is 10²⁰⁰.
+For t and scaleBox the bound is 10⁴⁵ exclusive and the divisor is 10⁴⁰.
+H encloses shape2 times log 2. The t box encloses the standardized
+argument at the smaller observation when A < B, at the larger when A > B,
+and contains zero when A = B. The latter case uses exact log scale zero.
+The scaleBox encloses the scale divided by 2ᵉ. Lean restores its entire
+interval before checking the scale word. See the
+[scalar test](stress_shapes.md#scalar-fallback-for-the-other-69-finite-pairs).
+
 ### Held-shape asymmetric rectangles
 
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use

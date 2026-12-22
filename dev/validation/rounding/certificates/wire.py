@@ -123,7 +123,7 @@ class _Reader:
     @staticmethod
     def parse_integer(token, lo, hi):
         digits = token.removeprefix(b"-")
-        if len(digits) > 80 or not digits.isdigit():
+        if len(digits) > (520 if hi > 10**80 else 80) or not digits.isdigit():
             raise ValueError("invalid integer")
         value = int(token)
         if not lo <= value <= hi or str(value).encode() != token:
@@ -227,6 +227,12 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
+        if mode == "asympair" and n == 2:
+            exponent = reader.integer(-1074, 1023)
+            h = reader.box(10**520 - 1)
+            t = reader.box(10**45 - 1)
+            return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
+                               scale_box=reader.box(10**45 - 1), exponent=exponent)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
             raise ValueError("missing asymmetric rectangle")
         exponent = reader.integer(-1074, 1023) if mode in ("asym2", "asym2fine") else None

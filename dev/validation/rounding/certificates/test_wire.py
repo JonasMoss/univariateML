@@ -52,6 +52,20 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(replace(c, exponent=e))
 
+    def test_scalar_pair(self):
+        q = wire.Request("gb2", (1, 2), 3, 4)
+        h = wire.Box(1, 10**520 - 1)
+        t = wire.Box(-10**45 + 1, 10**45 - 1)
+        c = wire.Certificate(q, "ok", 1, 1, 1, (h, t), mode="asympair",
+                             exponent=-1074, scale_box=t)
+        raw = wire.encode_certificate(c)
+        self.assertEqual(wire.decode_certificate(raw, q), c)
+        for bad in (replace(c, z=(wire.Box(1, 10**520), t)), replace(c, exponent=None),
+                    replace(c, z=(h, h)), replace(c, scale_box=h),
+                    replace(c, request=replace(q, words=(1,)))):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))
