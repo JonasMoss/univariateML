@@ -17,11 +17,11 @@ inline double dstd(double x, double mean, double sd, double nu, bool log) {
 }
 inline double pstd(double q, double mean, double sd, double nu, bool lower_tail, bool log_p) {
   if (!(fs::valid(mean, sd, nu, 1.0) && nu > 2.0) || std::isnan(q)) return cppunivariate::special::kNaN;
-  return student_detail::probability_log(special::log_abs_difference(q,mean)-std::log(sd)+0.5*(std::log(nu)-std::log(nu-2.0)),q<mean,nu,lower_tail,log_p);
+  return student_detail::probability(q,mean,sd,nu,nu-2.0,lower_tail,log_p);
 }
 inline double qstd(double p, double mean, double sd, double nu, bool lower_tail, bool log_p) {
   if (!(fs::valid(mean, sd, nu, 1.0) && nu > 2.0)) return cppunivariate::special::kNaN;
-  return mean + student_detail::quantile(p,nu,lower_tail,log_p,std::log(sd)+0.5*(std::log(nu-2.0)-std::log(nu)));
+  return mean + student_detail::quantile(p,nu,lower_tail,log_p,sd,nu-2.0);
 }
 template <typename Rng>
 inline double rstd(Rng &rng, double mean, double sd, double nu) {

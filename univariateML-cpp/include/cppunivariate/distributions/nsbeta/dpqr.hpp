@@ -36,6 +36,15 @@ inline double pnsbeta(double q,double shape1,double shape2,double min,double max
      return log_p?lp:std::exp(lp);
    }
  }
+ const double left=q-min,right=max-q;
+ if(std::isfinite(max-min) && std::isnormal(std::min(left,right))) {
+   namespace cl=special::compensated_log;
+   const auto small=cl::divide(left<=right?cl::sum(q,-min):cl::sum(max,-q),cl::sum(max,-min));
+   if(small.high>=1e-305) {
+     const double value=missing_detail::beta_tail(small,left<=right,shape1,shape2).probability(lower_tail,log_p);
+     if(!std::isnan(value)) return value;
+   }
+ }
  const auto coordinates=special::interval_log_coordinates(q,min,max);
  const double lp=missing_detail::beta_log(coordinates.lower,coordinates.upper,shape1,shape2,lower_tail);
  return log_p ? lp : std::exp(lp);
@@ -48,7 +57,14 @@ inline double qnsbeta(double p,double shape1,double shape2,double min,double max
  double t;
  if(missing_detail::symmetric_beta_logit_quantile(p,shape1,shape2,lower_tail,log_p,t))
    return special::centered_interval_quantile(min,max,0.5*std::tanh(t*0.5));
- return min+(max-min)*qbeta(p,shape1,shape2,lower_tail,log_p);
+ const auto point=missing_detail::beta_polish(
+   missing_detail::beta_logit_q(log_p?p:std::log(p),shape1,shape2,lower_tail),
+   missing_detail::beta_target(p,lower_tail,log_p),shape1,shape2);
+ // Measure from the nearer endpoint, and halve a width that overflows.
+ if(!point.natural || !std::isfinite(max-min))
+   return 2*(min*.5+(max*.5-min*.5)*missing_detail::beta_lower_coordinate(point));
+ const double offset=(max-min)*(point.small.high+point.small.low);
+ return point.small_lower?min+offset:max-offset;
 }
 template <typename Rng> inline double rnsbeta(Rng &rng,double shape1,double shape2,double min,double max) {
  if(!(std::isfinite(min) && std::isfinite(max) && max>min && shape1>0 && std::isfinite(shape1) && shape2>0 && std::isfinite(shape2))) return std::numeric_limits<double>::quiet_NaN();

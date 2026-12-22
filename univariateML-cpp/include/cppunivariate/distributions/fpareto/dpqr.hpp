@@ -37,8 +37,8 @@ inline double pfpareto(double q,double shape1,double shape2,double shape3,double
  if(q<=min) return log_p ? (lower_tail ? -std::numeric_limits<double>::infinity() : 0) : (lower_tail ? 0 : 1);
  if(q>=std::numeric_limits<double>::infinity()) return log_p ? (lower_tail ? 0 : -std::numeric_limits<double>::infinity()) : (lower_tail ? 1 : 0);
  const double t=shape2*special::log_shifted_positive_ratio(q,min,scale);
- const double lp=missing_detail::beta_log_from_logit(t,shape3,shape1,lower_tail);
- return log_p?lp:std::exp(lp);
+ return missing_detail::beta_power_probability(
+   special::compensated_log::sum(q,-min),scale,shape2,shape3,shape1,lower_tail,log_p,t);
 }
 inline double qfpareto(double p,double shape1,double shape2,double shape3,double scale,double min,bool lower_tail,bool log_p) {
  if(!(std::isfinite(min) && shape1>0 && std::isfinite(shape1) && shape2>0 && std::isfinite(shape2) && shape3>0 && std::isfinite(shape3) && scale>0 && std::isfinite(scale))) return std::numeric_limits<double>::quiet_NaN();
@@ -47,7 +47,9 @@ inline double qfpareto(double p,double shape1,double shape2,double shape3,double
  if(p==(log_p ? 0 : 1)) return lower_tail ? std::numeric_limits<double>::infinity() : min;
  double t;
  if(!missing_detail::symmetric_beta_logit_quantile(p,shape3,shape1,lower_tail,log_p,t))
-   t=missing_detail::beta_logit_q(missing_detail::logprob(p,log_p),shape3,shape1,lower_tail);
+   return missing_detail::shifted_odds_root(min,scale,missing_detail::beta_polish(
+     missing_detail::beta_logit_q(missing_detail::logprob(p,log_p),shape3,shape1,lower_tail),
+     missing_detail::beta_target(p,lower_tail,log_p),shape3,shape1),shape2);
  return special::shifted_scaled_power_quantile(min,scale,t,shape2);
 }
 template <typename Rng> inline double rfpareto(Rng &rng,double shape1,double shape2,double shape3,double scale,double min) {

@@ -167,6 +167,12 @@ When shape2 is one or two, the transformed beta coordinate admits an exact power
 
 The density normalizer is centered at the beta mean and combined with two nonnegative Bernoulli deviances. In the unit-power submodel, a compensated product expansion retains shape2 times the physical excess minus shape1 times scale before either ratio rounds; a rounded beta coordinate can lose the entire standardized displacement.
 
+### Quantile and probability coordinates
+
+The quantile is the odds x/(1-x) of a beta quantile. It uses the
+[beta quantile refinement](../beta/README.md#quantile-refinement) and forms the odds from both words, so it does not exponentiate a rounded
+log odds. The CDF forms the beta coordinate from x/scale in two words.
+
 ## Details
 
 Fitting requires a nonempty positive finite sample. The

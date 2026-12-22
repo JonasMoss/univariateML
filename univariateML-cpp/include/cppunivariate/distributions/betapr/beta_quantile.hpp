@@ -27,6 +27,8 @@ inline double beta_logit_quantile(double lp, double a, double b, bool lower) {
   if (std::isnan(left) || std::isnan(right)) return special::kNaN;
   if (lower ? left >= lp : left <= lp) return special::kNegInf;
   if (lower ? right <= lp : right >= lp) return special::kPosInf;
+  double answer = 0;
+  if (missing_detail::beta_logit_newton(lo, hi, lp, a, b, lower, value, answer)) return answer;
   for (int i=0; i<120; ++i) {
     const double mid = lo*0.5+hi*0.5;
     if (mid == lo || mid == hi) break;

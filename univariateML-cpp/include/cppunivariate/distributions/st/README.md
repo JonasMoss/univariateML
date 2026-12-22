@@ -143,7 +143,13 @@ On the positive broad side, the CDF is the sum of the central Student mass
 and the thin wedge. Using that sum for a small CDF avoids complement
 cancellation. Both previously archived large-skew/large-degree members now
 have active truth tables. Quantile bracketing uses the corrected CDF and
-retains its failed-evaluation checks.
+retains its failed-evaluation checks. Newton steps on the log tail run inside
+the bracket before bisection. One last Newton step compares the natural tail
+with the caller's own probability.
+
+For $0.05\le\nu\le100$ and $|\alpha|<10^{10}$ the thin wedge is integrated as
+a ratio to its edge value, and the edge value is kept as a two-word log. The
+logarithmic wedge loses about $|\log P|$ units and serves the other cases.
 The [subnormal rounding limit](../ged/README.md) also applies in this
 angular branch. Both endpoints of the wedge error are transformed into the
 requested tail before accepting a natural or logarithmic probability.

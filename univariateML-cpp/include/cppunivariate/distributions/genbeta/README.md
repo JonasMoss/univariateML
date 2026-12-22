@@ -177,6 +177,12 @@ At unit power the affine beta density retains the physical displacement through 
 
 If the ordinary log-odds margin fails, two-word logarithms recompute the centered coordinate before rounding. The beta mean is subtracted in the same arithmetic. The complement uses a direct expm1 series near zero, so forming one minus a rounded exponential cannot erase it. NaN remains confined to cases where this practical two-word margin also fails; the ordinary margin selects the recomputation rather than a refusal.
 
+### Quantile power
+
+The quantile applies the [beta quantile refinement](../beta/README.md#quantile-refinement) and takes the root 1/shape3 of the two-word beta
+coordinate. For small shape3 the root multiplies the relative error of that
+coordinate by 1/shape3; this conditioning is what remains.
+
 ## Details
 
 At $q=1$, with the endpoint held, the density depends on the product of the two remaining shape and power coordinates. A finite optimal product gives a curve of maximizing pairs. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).

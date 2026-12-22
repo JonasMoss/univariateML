@@ -391,6 +391,9 @@ shape remains finite.
 
 With held standard deviation, shape refinement differentiates the ordinary scale factor $\sqrt{(\nu-2)/\nu}$ as well as the Student kernel; treating that factor as constant solves a different likelihood.
 
+The CDF and quantile use the [Student tail and quantile coordinates](../lst/README.md#tail-and-quantile-coordinates)
+with the scale sqrt((shape-2)/shape) carried inside the ratio.
+
 ## Finite joint free-shape profiles
 
 With mean held at the exact center of reflection of the sample, the unique fixed-shape nuisance maximum shares that center under strict atom mass. A finite all-free global certificate then also covers the held-mean likelihood. The constrained refinement checks the returned standard deviation and degrees of freedom in public units.

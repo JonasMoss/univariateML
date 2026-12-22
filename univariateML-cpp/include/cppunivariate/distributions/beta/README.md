@@ -118,6 +118,26 @@ The identity `I_x(a,b)=x^a*(1-x)^b/(a*B(a,b)) * sum(c_n)` has `c_0=1` and `c_(n+
 
 A difference of three log-gamma values loses the beta normalizer when one shape is large. Probability code uses exact unit-shape identities and a shifted gamma ratio or a Stirling expression with an omitted term below 3e-17. Near the median of a symmetric beta, the log-odds density is proportional to cosh(t/2)^(-2a); log(cosh(t/2)) <= t^2/8 bounds the relative error of the local linear inverse. This preserves the offset of an exact binary64 logarithmic probability from one half.
 
+### Quantile refinement
+
+The quantile starts from a bracketed search in log odds: Newton steps, then
+bisection if they do not settle. The search returns NaN if it cannot bracket
+the answer or a tail evaluation fails. Exponentiating a rounded log odds
+multiplies its error by the size of the log, so one more Newton step is taken
+on the smaller of x and 1-x. It compares the tail there with the caller's own
+probability, on the natural scale where that is in range, and keeps the step
+as a second word.
+
+For a smaller shape of at most 1/32 the equation is divided by that shape,
+because nearly all of the probability is then a power of x. A shape equal to
+one has a closed form. Tails below 1e-290, and the far tail when the smaller
+shape is an integer, use a continued fraction with two-word powers: the
+backend loses relative accuracy there.
+
+Probabilities also use two-word coordinates. The log odds route remains the
+fallback. Both searches can take seconds when both shapes exceed about 1e20,
+because the backend tail itself is slow there.
+
 ## Details
 
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-bounded.md) derives these boundary conditions, including the relevant held parameters.

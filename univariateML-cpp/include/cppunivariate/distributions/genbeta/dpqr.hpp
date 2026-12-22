@@ -46,6 +46,23 @@ inline double dgenbeta(double x,double shape1,double shape2,double shape3,double
 namespace cppunivariate { namespace distributions {
 inline double pgenbeta(double q,double shape1,double shape2,double shape3,double scale,bool lower_tail,bool log_p) {
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !std::isfinite(shape1+shape2+shape3+scale) || std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();
+ if(q>0 && q<scale) {
+  namespace cl=special::compensated_log;
+  const auto ratio=cl::divide({q,0},{scale,0});
+  const auto lr=ratio.high>1e-290?cl::logarithm(ratio):cl::add(cl::logarithm(q),cl::negative(cl::logarithm(scale)));
+  const auto lx=cl::multiply(lr,{shape3,0});
+  const double e=std::exp(lx.high);
+  const auto rest=missing_detail::one_minus_exp(lx);
+  if(lx.high+std::log1p(shape2)<-40) {
+   const double value=missing_detail::beta_leading_tail(lx,true,shape1,shape2).probability(lower_tail,log_p);
+   if(value<=(log_p?0:1)) return value;
+  }
+  if(e>1e-290 && rest.high>1e-290) {
+   const auto small=e<=.5?cl::sum(e,e*(lx.low-cl::add(cl::logarithm(e),cl::negative({lx.high,0})).high)):rest;
+   const double value=missing_detail::beta_tail(small,e<=.5,shape1,shape2).probability(lower_tail,log_p);
+   if(!std::isnan(value)) return value;
+  }
+ }
  const double lx=q<=0 ? -std::numeric_limits<double>::infinity() : (q>=scale ? 0 : shape3*(q>scale*.5 ? std::log1p((q-scale)/scale) : std::log(q)-std::log(scale)));
  const double ly=cppunivariate::special::fs_log1mexp(lx);
  const double lp=missing_detail::beta_log(lx,ly,shape1,shape2,lower_tail);
@@ -56,7 +73,12 @@ inline double qgenbeta(double p,double shape1,double shape2,double shape3,double
  const double lp=missing_detail::logprob(p,log_p);
  const double t=missing_detail::beta_logit_q(lp,shape1,shape2,lower_tail);
  if(t==std::numeric_limits<double>::infinity()) return scale;
- return special::scaled_exp(scale,-missing_detail::softplus(-t)/shape3);
+ const auto point=missing_detail::beta_polish(t,missing_detail::beta_target(p,lower_tail,log_p),shape1,shape2);
+ if(!point.natural) return point.logit.high<-40
+   ? missing_detail::scaled_exp_root(scale,point.logit,shape3)
+   : special::scaled_exp(scale,-missing_detail::softplus(-point.logit.high)/shape3);
+ return missing_detail::scaled_root(scale,point.small_lower?point.small
+   : special::compensated_log::add({1,0},special::compensated_log::negative(point.small)),shape3);
 }
 template <typename Rng> inline double rgenbeta(Rng &rng,double shape1,double shape2,double shape3,double scale) {
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !std::isfinite(shape1+shape2+shape3+scale)) return std::numeric_limits<double>::quiet_NaN();
