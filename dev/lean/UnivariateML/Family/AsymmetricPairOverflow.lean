@@ -1,0 +1,131 @@
+module
+
+public import UnivariateML.Family.AsymmetricPair
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Overflow of the power for a minimum-subnormal held shape
+
+Subtracting a multiple of the location score bounds the reciprocal power
+by the log range times the smaller shape. The whole finite binary64
+excess range is narrow enough to force overflow for this shape.
+
+## Deviations
+This sufficient test requires nonconstant observations, positive excesses
+in the stated range and a minimum shape of exactly 2⁻¹⁰⁷⁴. The test gives
+no scale word and makes no claim when it fails.
+-/
+
+@[expose] public section
+
+namespace UnivariateML.AsymmetricLogistic.Pair
+
+open Real Generic.Binary64 Public
+open Weibull.Check (rational cast_rational)
+
+variable {n : ℕ}
+
+def Overflow (f : Model) (xs : Fin n → ℕ) :=
+  (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
+  (∀ i, rational (xs i) - f.threshold ∈ Set.Icc ((2 ^ 1074 : ℚ)⁻¹) (2 ^ 1025)) ∧
+  min f.upper f.lower = (2 ^ 1074 : ℚ)⁻¹
+
+instance (f : Model) (xs : Fin n → ℕ) : Decidable (Overflow f xs) := by
+  unfold Overflow finite
+  infer_instance
+
+/-- The location score permits an arbitrary reference point in the spread score.
+Choose the end of the log interval corresponding to the smaller shape. -/
+private theorem reciprocal_bound {A B c k : ℝ} {y : Fin n → ℝ}
+    (hn : Nonempty (Fin n)) (ha : 0 < A) (hb : 0 < B)
+    (hy : ∀ i, y i ∈ Set.Icc (-2048 : ℝ) 2048)
+    (hc : LocationScale.Score.loc (psi A B) y c k = 0)
+    (hs : LocationScale.Score.spread (psi A B) y c k = 0) :
+    k⁻¹ ≤ 4096 * min A B := by
+  let r (i : Fin n) := psi A B (k * (y i - c))
+  have shift (d : ℝ) : ∑ i, ((y i - d) * r i - k⁻¹) = 0 := by
+    calc
+      _ = ∑ i, (((y i - c) * r i - k⁻¹) + (c - d) * r i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      _ = 0 := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+        exact (show LocationScale.Score.spread (psi A B) y c k +
+            (c - d) * LocationScale.Score.loc (psi A B) y c k = 0 by rw [hs, hc]; ring)
+  have hr (i : Fin n) : -B < r i ∧ r i < A := by
+    have h := psi_log_odds ha hb (show psi A B (k * (y i - c)) = r i from rfl)
+    exact ⟨h.1, h.2.1⟩
+  obtain ⟨d, bound⟩ : ∃ d : ℝ, ∀ i, (y i - d) * r i ≤ 4096 * min A B := by
+    rcases le_total A B with hab | hba
+    · refine ⟨-2048, fun i ↦ ?_⟩
+      rw [min_eq_left hab]
+      exact (mul_le_mul_of_nonneg_left (hr i).2.le (sub_nonneg.mpr (hy i).1)).trans
+        (mul_le_mul_of_nonneg_right (by linarith [(hy i).2]) ha.le)
+    · refine ⟨2048, fun i ↦ ?_⟩
+      rw [min_eq_right hba, ← neg_mul_neg, neg_sub]
+      exact (mul_le_mul_of_nonneg_left (neg_le.mp (hr i).1.le)
+        (sub_nonneg.mpr (hy i).2)).trans
+        (mul_le_mul_of_nonneg_right (by linarith [(hy i).1]) hb.le)
+  by_contra! h
+  have bad : ∑ i, ((y i - d) * r i - k⁻¹) < 0 :=
+    Finset.sum_neg (fun i _ ↦ sub_neg.mpr ((bound i).trans_lt h)) Finset.univ_nonempty
+  exact (shift d).not_lt bad
+
+set_option exponentiation.threshold 5000 in
+private theorem cut_small :
+    (cut (stop - 1) : ℝ) * unit * (4096 * (2 ^ 1074 : ℝ)⁻¹) < 1 := by
+  norm_num [cut, stop, mantissa, shift, exponent, unit]
+
+/-- The real maximum exists uniquely, but its first public coordinate is
+strictly above the last finite binary64 rounding cut. -/
+theorem overflow {f : Model} {xs : Fin n → ℕ} (h : Overflow f xs) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      (cut (stop - 1) : ℝ) * unit < p.1 := by
+  obtain ⟨fin, ⟨i, j, hij⟩, ranges, shape⟩ := h
+  have hm : 0 < min f.upper f.lower := by rw [shape]; positivity
+  obtain ⟨ha, hb⟩ := lt_min_iff.mp hm
+  have bounds (l : Fin n) : (decode ∘ xs) l - (f.threshold : ℝ) ∈
+      Set.Icc ((2 ^ 1074 : ℝ)⁻¹) (2 ^ 1025) := by
+    have hl := (ranges l).1
+    have hu := (ranges l).2
+    rw [Function.comp_apply, ← cast_rational]
+    constructor
+    · simpa only [Rat.cast_inv, Rat.cast_pow, Rat.cast_ofNat, Rat.cast_sub] using
+        (Rat.cast_le (K := ℝ)).mpr hl
+    · exact_mod_cast hu
+  have hx (l : Fin n) : (f.threshold : ℝ) < (decode ∘ xs) l :=
+    sub_pos.mp (lt_of_lt_of_le (by positivity) (bounds l).1)
+  have hne : LocationScale.Nonconstant (decode ∘ xs) := by
+    refine ⟨i, j, ?_⟩
+    rw [Function.comp_apply, Function.comp_apply, ← cast_rational, ← cast_rational]
+    exact_mod_cast hij
+  have hy (l : Fin n) : logs f (decode ∘ xs) l ∈ Set.Icc (-2048 : ℝ) 2048 := by
+    have ht : log 2 ≤ 1 := by linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    constructor
+    · apply le_trans _ (log_le_log (by positivity) (bounds l).1)
+      rw [log_inv, log_pow]
+      norm_num
+      linarith
+    · apply le_trans (log_le_log (sub_pos.mpr (hx l)) (bounds l).2)
+      rw [log_pow]
+      norm_num
+      linarith
+  obtain ⟨p, hp, win, hu, ht⟩ := maximum hx hne ha hb
+  refine ⟨fin, p, hp, win, hu, ?_⟩
+  unfold objective at ht
+  obtain ⟨hc, hs⟩ := LocationScale.Score.scores (loss_deriv _ _) ht
+  simp only [transform, inv_inv] at hc hs
+  have bound := reciprocal_bound ⟨i⟩ (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hy hc hs
+  rw [← Rat.cast_min, shape] at bound
+  push_cast at bound
+  have hcut : 0 ≤ (cut (stop - 1) : ℝ) * unit := mul_nonneg (Nat.cast_nonneg _) unit_pos.le
+  apply (div_lt_one (show 0 < p.1 from hp.1)).mp
+  rw [div_eq_mul_inv]
+  exact (mul_le_mul_of_nonneg_left bound hcut).trans_lt cut_small
+
+end UnivariateML.AsymmetricLogistic.Pair
