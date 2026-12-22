@@ -9,10 +9,13 @@
 namespace cppunivariate {
 namespace fkml {
 
-enum class FitStatus { invalid, unbounded, unresolved, exact_uniform, uncertified, budget, failed };
+enum class FitStatus { invalid, unbounded, unresolved, exact_uniform, uncertified, budget, failed,
+                       infeasible, uniform_interval };
 
 inline std::string status_name(FitStatus status) {
   switch (status) {
+    case FitStatus::infeasible: return "infeasible";
+    case FitStatus::uniform_interval: return "uniform_interval";
     case FitStatus::invalid: return "invalid";
     case FitStatus::unbounded: return "unbounded";
     case FitStatus::unresolved: return "unresolved";
@@ -27,10 +30,15 @@ struct FitResult {
   FitStatus status = FitStatus::failed;
   double mu = NAN, sigma = NAN, a = NAN, b = NAN, loglik = NAN;
   int evaluations = 0;
+  // The closed interval has endpoints mu_lower + mu_lower_error and
+  // mu_upper + mu_upper_error in exact arithmetic. Only for uniform_interval.
+  double mu_lower = NAN, mu_upper = NAN, mu_lower_error = NAN, mu_upper_error = NAN;
 };
 
 inline FitOutcome outcome(const FitResult &fit) {
   switch (fit.status) {
+    case FitStatus::infeasible: return FitOutcome::failure(OutcomeReason::InvalidInput);
+    case FitStatus::uniform_interval: return FitOutcome::estimate(true,false);
     case FitStatus::invalid: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case FitStatus::unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
     case FitStatus::unresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
