@@ -27,12 +27,23 @@ def limit (A B : ℚ) (b : Box) := if 0 < b.lo then A else -B
 
 def credit (b c : Box) : ℚ := if b.lo ≤ 0 ∧ c.lo ≤ b.lo then 1 else 0
 
+-- Unequal endpoint counts can move the nearest argument to either
+-- side of the reference distance. Keep the signed gap in that case.
+def close (v g : ℚ) := 100 ≤ v ∧ 1/10 ≤ |g| ∧ |g| ≤ 1
+
+instance (v g : ℚ) : Decidable (close v g) := by unfold close; infer_instance
+
+def factor (v g : ℚ) :=
+  if close v g then (1 + 1/10^26) * (bounds 1 28 (-g)).hi
+  else 2 / (1 + (1 + g / 4)^4)
+
 def cost (b c : Box) : ℚ :=
-  if 0 < b.lo then 2 / (1 + (1 + (b.lo + c.lo) / 4)^4) else 0
+  if 0 < b.lo then factor (-c.lo) (b.lo + c.lo) else 0
 
 def Test (A B : ℚ) (z : Fin n → Box) :=
   (∑ i, limit A B (z i)) = 0 ∧ ∃ j, (z j).hi ≤ 0 ∧
-    (∀ i, 0 < (z i).lo → 0 ≤ (z i).lo + (z j).lo) ∧
+    (∀ i, 0 < (z i).lo →
+      0 ≤ (z i).lo + (z j).lo ∨ close (-(z j).lo) ((z i).lo + (z j).lo)) ∧
     (∑ i, cost (z i) (z j)) ≤ ∑ i, credit (z i) (z j)
 
 instance (A B : ℚ) (z : Fin n → Box) : Decidable (Test A B z) := by unfold Test; infer_instance
@@ -61,6 +72,40 @@ private theorem ratio {v u g a : ℝ} (hv : 0 ≤ v) (hg : 0 ≤ g) (hu : v + g 
   rw [mul_assoc a 2]
   exact mul_le_mul_of_nonneg_left hd ha.le
 
+private theorem factor_bound {v g : ℚ} {u a : ℝ} (hv : 0 ≤ (v : ℝ))
+    (hg : 0 ≤ g ∨ close v g) (hu : (v : ℝ) + g ≤ u) (ha : 0 < a) :
+    a / (1 + exp u) ≤ a / (1 + exp v) * (factor v g : ℝ) := by
+  unfold factor
+  split
+  · rename_i h
+    have large : (10 : ℝ)^26 ≤ exp v := by
+      calc
+        _ ≤ (2 : ℝ)^100 := by norm_num
+        _ ≤ exp 1 ^ 100 := pow_le_pow_left₀ (by norm_num)
+          (by linarith [Real.add_one_le_exp 1]) _
+        _ ≤ _ := by
+          rw [← Real.exp_nat_mul, exp_le_exp, mul_one]
+          exact_mod_cast h.1
+    have cover : Covers 1 28 (-g) := ⟨by decide, by decide, by simpa using h.2.2⟩
+    have he := (bounds_correct cover).2
+    rw [Rat.cast_neg] at he
+    have axis : exp v ≤ exp u * ((bounds 1 28 (-g)).hi : ℝ) := by
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left he (exp_pos u).le)
+      rw [← exp_add, exp_le_exp]
+      linarith
+    have margin : 1 + exp v ≤ (1 + 1/(10:ℝ)^26) * exp v := by linarith
+    have pos := (exp_pos _).le.trans he
+    push_cast
+    rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    calc
+      _ ≤ a * ((1 + 1/(10:ℝ)^26) * ((1 + exp u) * (bounds 1 28 (-g)).hi)) :=
+        mul_le_mul_of_nonneg_left (margin.trans (mul_le_mul_of_nonneg_left
+          (axis.trans (mul_le_mul_of_nonneg_right (by linarith) pos)) (by positivity))) ha.le
+      _ = _ := by ring
+  · rename_i h
+    push_cast
+    exact ratio hv (Rat.cast_nonneg.mpr (hg.resolve_right h)) hu ha
+
 theorem nonneg {A B : ℚ} {z : Fin n → Box} {t : Fin n → ℝ}
     (ha : 0 < A) (hb : 0 < B) (hz : ∀ i, (z i).Has (t i)) (h : Test A B z) :
     0 ≤ ∑ i, psi A B (t i) := by
@@ -75,10 +120,10 @@ theorem nonneg {A B : ℚ} {z : Fin n → Box} {t : Fin n → ℝ}
     by_cases hi : 0 < (z i).lo
     · simp only [limit, credit, cost, ite_eq_left hi, hi.not_ge, false_and,
         ↓reduceIte, Rat.cast_zero, mul_zero, add_zero, psi]
-      push_cast
       apply sub_le_sub_left
-      exact ratio (neg_nonneg.mpr tj) (by exact_mod_cast gap i hi)
-        (by linarith [(hz i).1]) pos
+      have b := factor_bound (v := -(z j).lo) (u := t i)
+        (by simpa using tj) (gap i hi) (by push_cast; linarith [(hz i).1]) pos
+      simpa only [Rat.cast_neg] using b
     · simp only [limit, credit, cost, ite_eq_right hi, Rat.cast_neg, Rat.cast_zero]
       rw [show psi A B (t i) = -psi B A (-t i) by rw [reflect, neg_neg], psi, add_comm (B : ℝ)]
       split

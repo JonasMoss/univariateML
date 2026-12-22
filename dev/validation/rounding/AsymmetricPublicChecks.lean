@@ -75,7 +75,16 @@ private def third : Fin 3 → Box :=
 #guard !(decide (Gap.Test 2 1 third))
 
 -- With two near ties on the right both corrections on the left matter.
-private def repeated (other : ℚ) : Fin 4 → Box :=
-  ![pointBox (-2000), pointBox other, pointBox 2001, pointBox 2001]
-#guard decide (Gap.Test 1 1 (repeated (-2000)))
-#guard !(decide (Gap.Test 1 1 (repeated (-4000))))
+private def repeated (other gap : ℚ) : Fin 4 → Box :=
+  ![pointBox (-2000), pointBox other, pointBox (2000+gap), pointBox (2000+gap)]
+#guard decide (Gap.Test 1 1 (repeated (-2000) (1/2)))
+#guard !(decide (Gap.Test 1 1 (repeated (-4000) (1/2))))
+-- At gap one the sharper estimate proves that even one term suffices.
+#guard decide (Gap.Test 1 1 (repeated (-4000) 1))
+
+-- Two negative corrections can dominate one slightly larger positive
+-- correction up to the log 2 threshold, even when the gap is negative.
+private def uneven (g : ℚ) : Fin 4 → Box :=
+  ![pointBox (-2000), pointBox (-2000), pointBox (2000-g), pointBox (10^9)]
+#guard decide (Gap.Test 1 1 (uneven (69/100)))
+#guard !(decide (Gap.Test 1 1 (uneven (70/100))))

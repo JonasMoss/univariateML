@@ -20,9 +20,15 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   // The limiting spread is constant over the quantile gap. Where the
   // derivative is resolvable refine both location and power by Newton.
   Real k = logs.size()/(m*mass), center_log = mid;
+  // At the gap edges L and R copies contribute corrections proportional
+  // to L exp(-k(c-left)) and R exp(-k(right-c)). Balance their logs.
+  const auto L = std::count(logs.begin(), logs.end(), left);
+  const auto R = std::count(logs.begin(), logs.end(), right);
+  const Real offset = log(Real(L)/R)/2;
+  center_log += offset/k;
   const bool refine = k*(right-left)/2 < 90;
   asym_tail::Problem problem{a, b, m, span, {}};
-  Real d = k*(left-mid);
+  Real d = k*(left-center_log);
   if (refine) {
     for (const auto& x : logs) problem.y.push_back((x-left)/span);
     Real lambda = k*m*span;
@@ -47,11 +53,15 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
       for (const auto& x : logs) {
         const Real distance = side*(x-mid);
         if (distance <= 0) continue;
-        const Real gap = k*(distance-(right-left)/2+Real("2e-29")*span);
-        cost += 2/(1+pow(1+gap/4,4));
+        const Real gap = k*(distance-(right-left)/2+Real("2e-29")*span) - 2*side*offset;
+        if (abs(gap) >= Real("0.1") && abs(gap) <= 1)
+          cost += (1+Real("1e-26"))*exp(-gap);
+        else if (gap >= 0)
+          cost += 2/(1+pow(1+gap/4,4));
+        else return "defer";
       }
       // Each occurrence at the opposite endpoint supplies a correction.
-      if (cost > std::count(logs.begin(), logs.end(), side > 0 ? left : right))
+      if (cost > (side > 0 ? L : R))
         return "defer";
     }
   }
@@ -64,7 +74,7 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   if (!asym::fits(asym_tail::slope, precision, power)) return "defer";
   const auto index = std::find(logs.begin(), logs.end(), left)-logs.begin();
   const Box center = asym::around(asym::fine, center_log-left, Real("8e-24")*span);
-  const Box local = asym::around(asym_tail::local, mid-left, Real("1e-29")*span);
+  const Box local = asym::around(asym_tail::local, center_log-left, Real("1e-29")*span);
   const Box pivot = asym::log_interval(left);
   const Real lo = Real(pivot.lo)/Real(asym::log_grid.unit)
                   + Real(center.lo)/Real(asym::fine.unit);
