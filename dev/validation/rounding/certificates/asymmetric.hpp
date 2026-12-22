@@ -51,7 +51,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
   for (int step = 0; step < 96; ++step) {
     Real f = 0, g = -Real(logs.size()) / slope;
     Real h = 0, j = 0, l = -g / slope;
-    Real p = 0, q = 0, v = logs.size();
+    Real p = 0, q = 0, signed_q = 0, v = logs.size();
     for (const Real& z : logs) {
       const Real y = (z - origin) / span;
       const Real t = intercept + slope * y;
@@ -66,6 +66,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       l += y * y * d;
       p += abs(psi);
       q += abs(t) * d;
+      signed_q += t * d;
       v += t * t * d;
     }
     const Real det = h * l - j * j;
@@ -80,7 +81,11 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       // divided by relative precision half-width. Check actual boxes below.
       if (!(p + q > 0)) return false;
       const Real cap = v / (p + q);
-      aspect = q / h < cap ? (q / h + cap) / 2 : Real(0);
+      // If a full-face box has no room, try the larger one-sided
+      // derivative sum for a bisected face. Keep equal-shape pairing.
+      Real floor = q / h;
+      if (floor >= cap && A != B) floor = (q + abs(signed_q)) / (2*h);
+      aspect = floor < cap ? (floor + cap) / 2 : Real(0);
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
       return precision < Real("1e20") && abs(center) < 746;
@@ -91,6 +96,32 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
     slope -= dk / divisor;
   }
   return false;
+}
+
+// On either half of the precision interval, one sign of the residuals
+// retains its old worst endpoint. Tighten the others via exp(delta) >=
+// 1 + delta, using only the full-face exponential witnesses sent to Lean.
+bool split_face(const Grid& grid, const std::vector<Box>& out,
+                const std::vector<Box>& logs, const Box& c, const Box& k,
+                const rect::Rat& A, const rect::Rat& B, bool lower) {
+  using rect::Rat;
+  const Integer& unit = grid.unit;
+  const Rat step = Rat(k.hi-k.lo) / (2*unit*unit);
+  Rat low = 0, high = 0;
+  for (std::size_t i = 0; i < logs.size(); ++i) {
+    const auto& e = out[out.size()-logs.size()+i];
+    const Integer z = lower ? logs[i].lo-c.hi : logs[i].hi-c.lo;
+    const Rat factor = 1 + step*abs(Rat(z));
+    const Rat full = lower ? e.lo : e.hi;
+    const Rat tight = lower ? Rat(full*factor) : Rat(full/factor);
+    const auto response = [&](const Rat& u) -> Rat {
+      return (A*u - B*unit) / (unit + u);
+    };
+    const bool tighten_low = lower ? z < 0 : z > 0;
+    low += response(tighten_low ? tight : full);
+    high += response(tighten_low ? full : tight);
+  }
+  return lower ? low >= 0 && high >= 0 : low <= 0 && high <= 0;
 }
 
 // Check the worst score bound on one full face. All affine, product and
@@ -124,7 +155,8 @@ bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs,
       score += (lower ? std::min({al, ah, bl, bh}) : std::max({al, ah, bl, bh})) / unit;
     }
   }
-  return lower ? score >= 0 : score <= 0;
+  if (lower ? score >= 0 : score <= 0) return true;
+  return vertical && split_face(grid, out, logs, c, k, A, B, lower);
 }
 
 bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
