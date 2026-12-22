@@ -2,7 +2,7 @@
 
 [Issue #64](https://github.com/JonasMoss/univariateML/issues/64) · 2026-12-13 · Written analysis of uncensored base models
 
-**Six complete rows on the stated data class.** Assume real Schanuel for two rationally independent real exponents. On a nonempty sample of positive algebraic observations (positive algebraic excesses for shifted families), with any specified power held at a positive rational number, each row below has at most one attained finite maximum. This includes every finite positive binary64 sample and every positive finite binary64 power. For shifted models use finite binary64 observations strictly above a finite binary64 threshold. No restriction on the number of distinct observations is needed.
+**Six complete rows on the stated data class.** The proof uses [real Schanuel](../transcendence/README.md) for two rationally independent real exponents. On a nonempty sample of positive algebraic observations (positive algebraic excesses for shifted families), with any specified power held at a positive rational number, each row below has at most one attained finite maximum. This includes every finite positive binary64 sample and every positive finite binary64 power. For shifted models use finite binary64 observations strictly above a finite binary64 threshold. No restriction on the number of distinct observations is needed.
 
 The table uses the held sets in the [base atlas](../existence-atlas/atlas.csv) with one-sided uniqueness. The family links give the density and coefficient conventions. Write $u=x$ or $u=x-\text{min}$ when a threshold is held, and $s$ for scale. The exponent $d$ gives the transformed observation $y=u^d$. The last column names the optimized excluded face on the $u$ scale.
 

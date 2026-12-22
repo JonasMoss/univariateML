@@ -7,10 +7,12 @@ argument in a linked report. A Lean result requires a declaration for that preci
 
 **SC** means real Schanuel. For a finite family of real numbers linearly independent over
 $\mathbb Q$, the field they generate together with their exponentials has transcendence
-degree at least the size of the family over $\mathbb Q$. The
-[December 2026 preprint](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)
-claims the complex statement. Until a checked specialization is available, pass the real
-statement explicitly to each dependent theorem.
+degree at least the size of the family over $\mathbb Q$. It
+is the real case of Schanuel's conjecture, which has been proved
+([OpenAI, December 2026](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)).
+SC in the tables below names a result that uses this theorem, not an open
+assumption. The proof is not copied into this repository, so each dependent
+Lean theorem takes the real statement as an explicit hypothesis.
 
 ## Coefficient rounding
 

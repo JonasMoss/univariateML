@@ -2,7 +2,7 @@
 
 [Review #63](https://github.com/JonasMoss/univariateML/issues/63) · 2026-12-13 · Base `002d82707`
 
-**Theorem (conditional on real Schanuel).** For nonnegative rational observations
+**Theorem (using [real Schanuel](../transcendence/README.md)).** For nonnegative rational observations
 of positive total, at every joint stationary point with $b,\eta>0$, the ordinary
 likelihood divided by the optimized exponential likelihood is transcendental.
 In particular the two heights cannot tie. A [subsequent argument](2026-12-13-interior-comparisons.md) also separates
@@ -147,7 +147,7 @@ in the comparison. The field argument applies in the rescaled units.
   derivation on the rational function field transported by transcendental
   evaluation, extension across separable adjunctions, and the minimal-polynomial
   obstruction above. For the tie alone omit the adjunction of $R$. For the
-  conditional theorem, rank one of real Schanuel can supply the single-exponent
+  theorem above, rank one of real Schanuel can supply the single-exponent
   step if Hermite–Lindemann is unavailable.
 - Apply the pair case of real Schanuel as an explicit hypothesis. No
   parameterization of an algebraic branch, seam limit, or asymptotic estimate

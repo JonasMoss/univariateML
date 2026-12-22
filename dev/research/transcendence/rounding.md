@@ -17,7 +17,7 @@ follows from these results. No numerical margin follows either.
 | Same | location | Rational iff reflection symmetric | Same argument and exact check below |
 | Gumbel, nonconstant rational data | scale and location | Both irrational | [Exponential independence](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
 | Weibull, nonconstant positive algebraic data | shape | Irrational | [Baker argument](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
-| Same | scale | Transcendental under real Schanuel (SC). Unconditional midpoint exclusion remains open here. | [Rank argument](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
+| Same | scale | Transcendental under real Schanuel (SC). So no midpoint occurs. A proof without SC remains open here. | [Rank argument](../evaluations/2026-12-21-weibull-rounding/README.md#can-an-exact-rounding-tie-prevent-termination) |
 | Negative binomial, counts with positive mean and variance (divisor n) above mean | size and probability | Both transcendental | [Size equation](../evaluations/2026-12-21-rounding-survey.md#midpoint-tests-for-elementary-transcendental-fits) |
 
 ## Checks on the arguments

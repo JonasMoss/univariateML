@@ -6,6 +6,29 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives on the board (`~/boards/univariateML`), not here.
 
+## 2026-12-21
+
+- **When uniqueness is settled (Jonas)**. The mathematical uniqueness question for a base regime is closed when three
+  things hold, for real-valued data. Behaviour that occurs on an open set of samples has an exact criterion (iff).
+  Behaviour that occurs only on a null set has a proof that the set is null; which samples belong to it need not be
+  described, and an example is optional. For counts there is an iff or a finite procedure that finds every maximizer
+  (**this sentence is superseded by the next entry**).
+  A statement for almost every sample above an explicit number of distinct values is enough, and samples with fewer
+  need not be classified. Null means Lebesgue-null in the distinct values, with their multiplicities fixed. More detail
+  is welcome in the repo but never required: that Lomax can have up to $k-1$ maxima on $k$ distinct values is a bonus.
+  Why: there was no rule for when to stop, and nothing said why the exact set of Lomax samples with several maxima is
+  not pursued. The rule does not ask for Lean, and it says nothing about binary64, which is a separate question.
+  Rejected: describing every exceptional set. Status by regime:
+  [uniqueness audit](../research/evaluations/2026-12-21-uniqueness-audit.md).
+- **Counts need uniqueness or a tie (Jonas)**. Replaces the counts clause above. A count regime is closed when either
+  every attained fit is proved unique, or an explicit sample has two different global fits and a finite procedure finds
+  every maximizer. Simple samples whose maximizing sets are listed exactly, such as constants and zero-one data, are set
+  aside first and do not count as the tie. Fits that differ only by a label swap with the same law count as one.
+  A finite procedure alone leaves the regime open. Why: it also passed where uniqueness is true or unknown, and uniqueness
+  decides what an optimizer has to check. For discretized gamma it means that one verified sign change of the profile
+  score gives the global fit. The rule is about global fits. Whether there is a single stationary point is a stronger
+  property that optimizers also want. It should be tracked separately and is not required here.
+
 ## 2026-11-30
 
 - **NIG scheduled; coefficients `alpha, beta, delta, mu` (Jonas)**. Normal inverse Gaussian, id `nig`,

@@ -171,7 +171,7 @@ often on any bounded interval. On $(7,8,13)$ exactly sizes 13 and 14 win
 at the first switch. With both shapes free, the
 finite reduction includes the Poisson case even when the fourth-order
 term vanishes. The remaining exact comparison with a fitted negative
-binomial is conditional on real Schanuel. These results do not extend
+binomial uses [real Schanuel](../../../../../dev/research/transcendence/README.md), now proved. These results do not extend
 the implemented search or its budget.
 
 ## Signed binomial-face certificate
