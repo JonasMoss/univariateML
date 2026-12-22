@@ -77,6 +77,37 @@ rule guides the search only. The producer checks the four actual score
 signs with rational interval arithmetic. Lean independently verifies
 the logarithms, exponentials, score bounds and both rounding cells.
 
+### Splitting the vertical faces
+
+All terms on a vertical face share one precision. When the first-order
+width interval is empty for unequal shapes, bisect the precision range.
+The half with the larger uncertainty now needs a first-order lower
+bound of
+
+$$
+\frac{\sum_i |t_i|d_i+|\sum_i t_i d_i|}{2\sum_i d_i}.
+$$
+
+This is the larger of the positive and negative weighted contributions
+divided by the total derivative. For example, the
+[GB2 stress case](../../../validation/rounding/certificates/stress_six.md)
+with held shapes 2 and 3 and observations 5.625, 6.5625 and 0.375 has
+full-face lower bound 1.02013 and upper bound 1.01157. Bisection drops
+the lower bound to about 0.71021.
+
+Both halves use the same transmitted exponential boxes. Suppose the full
+argument interval is $[a,b]$, the half-face interval is $[c,d]$ and
+the exponential enclosure is $[L,U]$. For an argument in both intervals,
+$e^v\ge 1+v$ implies the enclosure
+
+$$
+\left[L(1+\max(0,c-a)),\; U/(1+\max(0,b-d))\right].
+$$
+
+The checker uses these bounds to verify both location signs on each
+closed half. Their union covers every admissible precision. The spread
+checks on the two horizontal faces are unchanged.
+
 ### Pairing log boxes
 
 For $A=B$ and equal counts at two levels, the width inequalities above
@@ -105,9 +136,9 @@ word check. Lean verifies the actual certificates.
 An error $\delta$ in a log box moves the standardized argument by
 $k\delta$. With adjacent observations near one, $k$ is of order
 $10^{16}$. Even a log error of $10^{-29}$ can then obscure a score
-sign. For $k>10^8$ the producer switches from 30 to 48 decimal places.
-The same grid applies if a log excess or the fitted log scale reaches
-16 in magnitude. The existing Lean checker then uses 48 Taylor terms
+sign. For $k>10^8$ outside the binary range reduction mode, the producer switches from 30 to 48 decimal places.
+The same grid applies to moderately wide inputs, subject to the
+range reduction below. The existing Lean checker then uses 48 Taylor terms
 and reduction factor 64, including for the final scale. This matters
 for inverse Burr, where the wide example has scale near $5.32\times10^{-15}$.
 
@@ -129,9 +160,40 @@ Two independent calculations supplied the regression words.
 
 These checks cover $(A,B)=(2,1)$ and $(1,2)$. Lean replay establishes
 rounding independently of these numerical calculations. The producer
-still limits log excesses and log scale to magnitudes below 64,
-standardized face arguments to magnitudes below 16 and precision to
+still limits standardized face arguments to magnitudes below 16 and precision to
 values below $10^{20}$. Newton iteration stops after 96 steps.
 See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)
 for verification. This research producer leaves installed fitters unchanged.
+
+### Binary range reduction
+
+For large log excesses, write $y=2^j u$. The existing
+[log checker](../../../lean/UnivariateML/Generic/RationalExp.lean)
+verifies the enclosure using $\log u+j\log 2$ with rational bounds on
+$\log 2$. Each observation keeps its original log coordinates for
+the score checks. No subtraction of binary64 threshold words is rounded
+in the Lean verifier.
+
+For the fitted log scale $c$, the producer chooses the binary exponent
+$e$ of its scale proposal. Lean verifies an enclosure of
+$\exp(c-e\log 2)$ then rescales both endpoints by the exact factor
+$2^e$. The [proof](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+allows any integer exponent that passes the checks. The wire restricts
+it to the finite binary64 range. C++ uses this route for log excesses
+or log scales of magnitude at least 64 and for log scales above 40 in
+magnitude when $k\le10^8$. The standard 30-place grid can still be too
+coarse for simultaneously extreme and nearly constant observations.
+
+The [regressions](../../../validation/rounding/certificates/check_six.py)
+include $(2^{-1000},1,2^{1000})$ and a shifted version with minimum
+$-2^{-1000}$. Independent 100-digit root solves start at
+$(c,k)=(410(A-B),0.0024)$ for the corresponding two score equations.
+
+### Constant samples
+
+For common positive excess $y$, choose scale $s=y$. Each log density
+then equals $\log k$ plus a fixed constant. The
+[typed checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
+constructs a positive power exceeding any proposed log-likelihood bound
+and proves `unbounded` on exact equality of the observations.

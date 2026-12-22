@@ -21,10 +21,10 @@ to reproduce the tests.
 |---|---|---|
 | [Student scale](../../../lean/UnivariateML/Family/StudentScaleCheck.lean) | Lean proves nearest-even scale or public SD for positive collapse exponent. Fourteen executable checks exercise seven configurations. | The [word dispatcher](../../../lean/UnivariateML/Family/PortableRational.lean) now handles support and free endpoints. Prove the native arithmetic correspondence. |
 | [Birnbaum–Saunders](../../../lean/UnivariateML/Family/FatigueSearch.lean) | Lean proves both rounded words from positive nonconstant rational excesses. The [Python checker](../../../validation/rounding/fatigue.py) can also replay two candidates directly. | U1 replay handles exact threshold subtraction and degenerate samples. Verify the native cleared-denominator arithmetic. |
-| [Fixed-cutoff Huber](huber-joint.md) | Lean verifies sufficient conditions on a split, all-tail endpoints and signed nearest-even rounding given the quadratic coefficients. | Construct witnesses from the input and prove the split search complete. |
+| [Fixed-cutoff Huber](huber-joint.md) | C++ constructs a split. Lean verifies its exact quadratic, both words, flat intervals and divergence. | Prove the split search complete. |
 | [Joint Cauchy](cauchy.md) | Exact three-level solution and rational disk test for larger supports. Lean verifies global score sufficiency and both output cells for positive-radius disks with rational center and moment bounds. | The C++ disk producer supports exact reflection at zero. Cover other exact roots in the same word interface. |
-| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean verifies the four full faces and both public words for [five held-shape models](asymmetric.md). | Test range reduction beyond log magnitudes of 64. |
-| [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Lean verifies an interior test, two score signs and both cells using direct exponentials. | Connect the scaled Python bounds for extreme inputs to Lean. |
+| [Asymmetric logistic](../../../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | Lean verifies the four full faces and both public words for [five held-shape models](asymmetric.md). | Test nearly constant observations at extreme exponents together, beyond the separate range and fine-grid checks. |
+| [Joint Gompertz](../../joint-profiles.md#joint-gompertz-replay-without-arb) | Lean verifies scaled bounds, both cells and boundary outcomes for the C++ producer. | Test more near-boundary growth brackets. |
 
 ## 1. Rational scores across scale families
 

@@ -1,3 +1,5 @@
+import UnivariateML.Family.HuberCheck
+import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
 import UnivariateML.Family.CauchyDisk
@@ -301,3 +303,13 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Cauchy.Disk.Check.multiple
 #print axioms UnivariateML.Cauchy.Disk.Check.unattained
 #print axioms UnivariateML.AsymmetricLogistic.Public.invalid_excess
+#print axioms UnivariateML.Huber.Check.unbounded
+#print axioms UnivariateML.Huber.Check.multiple
+#print axioms UnivariateML.Huber.Check.certified
+#print axioms UnivariateML.Gompertz.ScaledCheck.endpoint
+#print axioms UnivariateML.Gompertz.ScaledCheck.invalid
+#print axioms UnivariateML.Gompertz.ScaledCheck.unbounded
+#print axioms UnivariateML.Gompertz.ScaledCheck.unattained
+#print axioms UnivariateML.Gompertz.ScaledCheck.certified
+#print axioms UnivariateML.AsymmetricLogistic.Public.unbounded
+#print axioms UnivariateML.AsymmetricLogistic.Public.wide_certified

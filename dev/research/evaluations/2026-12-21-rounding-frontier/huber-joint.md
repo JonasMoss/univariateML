@@ -63,8 +63,13 @@ gap bound $x_{h}-x_{h-1}\le 2es$ for even samples (zero gap for odd),
 root of $s^2=Ls+C$. It proves nearest-even rounding of $p+qs$ and an exact
 overflow criterion. The [executable examples](../../../validation/rounding/HuberActiveChecks.lean)
 exercise signs, exact zero, midpoint parity, underflow and overflow.
-Constructing the witnesses from input words, proving completeness of
-the search and establishing Python correspondence remain separate.
+The [standalone producer](../../../validation/rounding/certificates/huber.hpp)
+searches the splits with exact rational arithmetic. It sends one label
+per observation in original order. [HuberCheck](../../../lean/UnivariateML/Family/HuberCheck.lean)
+recomputes the median gap, quadratic and rounded words from the labels.
+The checker certifies uniqueness on acceptance and a nontrivial
+interval for `multiple`. It proves divergence for constant samples.
+The split search itself has no formal completeness proof.
 
 ## Rounding and replay
 

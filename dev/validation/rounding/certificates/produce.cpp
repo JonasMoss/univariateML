@@ -229,6 +229,8 @@ double witness_unit(std::ostream& out, double location, double spread) {
 #include "held_reflect.hpp"
 #include "cauchy.hpp"
 #include "asymmetric.hpp"
+#include "huber.hpp"
+#include "gompertz.hpp"
 
 struct HeldModel {
   std::string_view name;
@@ -330,6 +332,16 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
   std::vector<Word> words(n);
   for (auto& word : words)
     if (!number(rest, word)) return "error";
+  if (name == "huber") {
+    if (!number(rest, fixed) || !rest.empty()) return "error";
+    reason = "unresolved";
+    return line + " " + huber_fit::propose(words, fixed);
+  }
+  if (name == "gompertz") {
+    if (!rest.empty()) return "error";
+    reason = "unresolved";
+    return line + " " + gompertz_fit::propose(words);
+  }
   if (name == "cauchy") {
     if (!rest.empty()) return "error";
     reason = "unresolved";

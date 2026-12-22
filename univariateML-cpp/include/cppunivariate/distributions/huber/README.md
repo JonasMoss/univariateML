@@ -256,3 +256,10 @@ estimate shape. Certified normal and Laplace faces stop with advice to use
 stops carry structured evidence through the shared R/JavaScript fit layer.
 
 Both Gaussian-face comparisons obtain their conditional location and residual scale from the normal fitter; physical residuals are never squared to obtain that face scale.
+
+## Fixed-cutoff rounding pilot
+
+The [standalone U1 search](../../../../../dev/validation/rounding/certificates/huber.hpp)
+uses exact active sets. [Lean replay](../../../../../dev/lean/UnivariateML/Family/HuberCheck.lean)
+checks the location and scale words or classifies a maximizing interval
+or unbounded likelihood. This does not change the installed fitter.

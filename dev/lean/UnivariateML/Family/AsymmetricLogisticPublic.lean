@@ -16,8 +16,8 @@ two held shapes in the transformed objective.
 ## Deviations
 The checker uses binary64 observations and rational holds. Every observation
 must strictly exceed the fixed threshold for an estimate. InvalidExcess
-checks violations of this fitting contract. Constant
-samples, decoding binary64 holds and generation of witnesses are separate.
+checks violations of this fitting contract. Decoding binary64 holds and
+generation of witnesses are separate.
 -/
 
 @[expose] public section
@@ -160,15 +160,80 @@ theorem invalid_excess {f : Model} {xs : Fin n → ℕ} (h : InvalidExcess f xs)
   rw [← cast_rational] at ht
   exact (not_lt_of_ge (Rat.cast_le.mpr hi)) ht
 
+/-- A common positive excess is an exact scale at which the power
+can diverge while every standardized log excess remains zero. -/
+def Constant (f : Model) (xs : Fin n → ℕ) :=
+  0 < f.upper ∧ 0 < f.lower ∧ (∀ i, finite (xs i)) ∧
+  ∃ j, f.threshold < rational (xs j) ∧ ∀ i, rational (xs i) = rational (xs j)
+
+instance (f : Model) (xs : Fin n → ℕ) : Decidable (Constant f xs) := by
+  unfold Constant finite
+  infer_instance
+
+theorem unbounded {f : Model} {xs : Fin n → ℕ} (h : Constant f xs) :
+    ¬ BddAbove (likelihood f (decode ∘ xs) '' positive) := by
+  obtain ⟨_, _, _, j, hj, he⟩ := h
+  let y := decode (xs j) - (f.threshold : ℝ)
+  have hy : 0 < y := by
+    unfold y
+    rw [← cast_rational]
+    exact sub_pos.mpr (Rat.cast_lt.mpr hj)
+  have hx (i : Fin n) : decode (xs i) - (f.threshold : ℝ) = y := by
+    simp only [y, ← cast_rational, he i]
+  rintro ⟨M, hM⟩
+  have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.zero_lt_of_lt j.isLt).ne'
+  let t := (M+1)/n + loss f.upper f.lower 0 - (normalizer f - log y)
+  have hk : (exp t, y) ∈ positive := ⟨exp_pos _, hy⟩
+  have hv : likelihood f (decode ∘ xs) (exp t, y) = M+1 := by
+    simp only [likelihood, Function.comp_apply, hx, density_eq f hy hy,
+      sub_self, mul_zero, log_exp, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+    unfold t
+    field_simp
+    ring
+  exact (not_le_of_gt (lt_add_one M)) (hv ▸ hM ⟨_, hk, rfl⟩)
+
+/-- Common checks before mapping log scale back to the public scale. -/
+def Rectangle (m d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+    (w : Witness n) (power : ℕ) :=
+  (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
+  (∀ i, 0 < rational (xs i) - f.threshold ∧
+    LogCheck m d (rational (xs i) - f.threshold) (z i)) ∧
+  Check.Accept m d f.upper f.lower z w ∧ finite power ∧ Fits w.k power
+
+instance (m d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+    (w : Witness n) (power : ℕ) : Decidable (Rectangle m d f xs z w power) := by
+  unfold Rectangle finite
+  infer_instance
+
+private theorem rectangle_correct {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
+    {w : Witness n} {power : ℕ} (h : Rectangle m d f xs z w power) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      rounds p.1 power ∧ w.c.Has (log p.2) := by
+  obtain ⟨hfin, ⟨i, j, hij⟩, hz, hw, ha, fa⟩ := h
+  have hx (i : Fin n) : f.threshold < (decode ∘ xs) i := by
+    rw [Function.comp_apply, ← cast_rational]
+    exact Rat.cast_lt.mpr (sub_pos.mp (hz i).1)
+  have hne : LocationScale.Nonconstant (decode ∘ xs) := by
+    refine ⟨i, j, ?_⟩
+    rw [Function.comp_apply, Function.comp_apply, ← cast_rational, ← cast_rational]
+    exact_mod_cast hij
+  have hy (i : Fin n) : (z i).Has (logs f (decode ∘ xs) i) := by
+    unfold logs
+    simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using
+      log_correct (hz i).1 (hz i).2
+  obtain ⟨p, hp, hm, hu, ht⟩ := maximum hx hne hw.1 hw.2.1
+  obtain ⟨hc, hk⟩ := Check.correct hw hy (logs_vary hx hne) ht
+  simp only [transform, inv_inv] at hk
+  exact ⟨hfin, p, hp, hm, hu, fits_correct ha fa hk, hc⟩
+
 /-- Witnesses refer to the logs of the exact excesses. Public output order is
 shape2, scale, the reverse of the order in the transformed rectangle. -/
 def Accept (m d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
     (w : Witness n) (s : Box) (power scale : ℕ) :=
-  (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
-  (∀ i, 0 < rational (xs i) - f.threshold ∧
-    LogCheck m d (rational (xs i) - f.threshold) (z i)) ∧
-  Check.Accept m d f.upper f.lower z w ∧ PowerCheck m d 1 w.c s ∧
-  finite power ∧ finite scale ∧ Fits w.k power ∧ Fits s scale
+  Rectangle m d f xs z w power ∧ PowerCheck m d 1 w.c s ∧ finite scale ∧ Fits s scale
 
 instance (m d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
     (w : Witness n) (s : Box) (power scale : ℕ) :
@@ -182,22 +247,52 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
       rounds p.1 power ∧ rounds p.2 scale := by
-  obtain ⟨hfin, ⟨i, j, hij⟩, hz, hw, hs, ha, hb, fa, fb⟩ := h
-  have hx (i : Fin n) : f.threshold < (decode ∘ xs) i := by
-    rw [Function.comp_apply, ← cast_rational]
-    exact Rat.cast_lt.mpr (sub_pos.mp (hz i).1)
-  have hne : LocationScale.Nonconstant (decode ∘ xs) := by
-    refine ⟨i, j, ?_⟩
-    rw [Function.comp_apply, Function.comp_apply, ← cast_rational, ← cast_rational]
-    exact_mod_cast hij
-  have hy (i : Fin n) : (z i).Has (logs f (decode ∘ xs) i) := by
-    unfold logs
-    simpa only [Rat.cast_sub, cast_rational, Function.comp_apply] using
-      log_correct (hz i).1 (hz i).2
-  obtain ⟨p, hp, hm, hu, ht⟩ := maximum hx hne hw.1 hw.2.1
-  have hr := Check.words hw hy (logs_vary hx hne) ht hs hb ha fb fa
-  have hscale : 0 < p.2 := hp.2
-  simp only [transform, exp_log hscale, inv_inv] at hr
-  exact ⟨hfin, p, hp, hm, hu, hr.2, hr.1⟩
+  obtain ⟨hfin, p, hp, hm, hu, ha, hc⟩ := rectangle_correct h.1
+  have hs := power_correct (by norm_num : (0 : ℚ) < 1) hc h.2.1
+  rw [Rat.cast_one, one_mul, exp_log (show 0 < p.2 from hp.2)] at hs
+  exact ⟨hfin, p, hp, hm, hu, ha, fits_correct h.2.2.1 h.2.2.2 hs⟩
+
+open Logistic.Bounds
+
+/-- Reduce the location before exponentiating. The entire interval for
+e log 2 is subtracted, so any integer exponent is sound. -/
+def reduced (c : Box) (e : ℤ) := diff c (product (pointBox e) logTwoBox)
+
+def restore (s : Box) (e : ℤ) := product s (pointBox (2 ^ e))
+
+def WideAccept (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+    (w : Witness n) (s : Box) (e : ℤ) (power scale : ℕ) :=
+  Rectangle 16 32 f xs z w power ∧ DirectLog 6 48 2 logTwoBox ∧
+    PowerCheck 2 32 1 (reduced w.c e) s ∧ finite scale ∧ Fits (restore s e) scale
+
+instance (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+    (w : Witness n) (s : Box) (e : ℤ) (power scale : ℕ) :
+    Decidable (WideAccept f xs z w s e power scale) := by
+  unfold WideAccept finite
+  infer_instance
+
+private theorem restored {c s : Box} {e : ℤ} {y : ℝ}
+    (hy : 0 < y) (hc : c.Has (log y)) (ht : DirectLog 6 48 2 logTwoBox)
+    (hs : PowerCheck 2 32 1 (reduced c e) s) : (restore s e).Has y := by
+  have pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
+  have hl := direct_correct (by norm_num : (0 : ℚ) < 2) ht
+  have hz := diff_has hc (product_has (pt (e : ℚ)) hl)
+  have hv := power_correct (by norm_num : (0 : ℚ) < 1) hz hs
+  have hr := product_has hv (pt ((2 : ℚ)^e))
+  push_cast at hr
+  rw [one_mul, ← Real.log_zpow, exp_sub, exp_log hy, exp_log (by positivity),
+    div_mul_cancel₀ _ (by positivity)] at hr
+  exact hr
+
+theorem wide_certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
+    {w : Witness n} {s : Box} {e : ℤ} {power scale : ℕ}
+    (h : WideAccept f xs z w s e power scale) :
+    (∀ i, finite (xs i)) ∧
+    ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
+      (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
+      rounds p.1 power ∧ rounds p.2 scale := by
+  obtain ⟨hfin, p, hp, hm, hu, ha, hc⟩ := rectangle_correct h.1
+  have hs := restored (show 0 < p.2 from hp.2) hc h.2.1 h.2.2.1
+  exact ⟨hfin, p, hp, hm, hu, ha, fits_correct h.2.2.2.1 h.2.2.2.2 hs⟩
 
 end UnivariateML.AsymmetricLogistic.Public

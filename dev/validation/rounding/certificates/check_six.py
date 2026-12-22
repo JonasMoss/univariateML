@@ -8,6 +8,7 @@ import argparse
 from collections import Counter
 from dataclasses import replace
 import math
+import sys
 from pathlib import Path
 
 from check_bridge import pair, run, verify
@@ -74,11 +75,25 @@ def fixtures():
     yield request("burr", [-1., 2.], 2.), "invalid"
     yield request("pareto4", shifted, 2., 1.5), "invalid"
 
+    yield request("burr", [1., 1.], 2.), "unbounded"
+    yield request("pareto4", [-0., 0.], 2., -1.), "unbounded"
+
+    # Symmetric three-level Cauchy scale equals spacing / sqrt(3).
+    tiny, big = math.ulp(0.), sys.float_info.max
+    yield request("cauchy", [0., tiny, 2*tiny]), (1, 1)
+    yield request("cauchy", [-big, 0., big]), (0, 0x7fe279a74590331c)
+
+    # Independent high-precision roots of the two scores.
+    spread = [2.**-1000, 1., 2.**1000]
+    yield request("gb2", spread, 2., 1.), (0x3f63bef9413820d6, 0x64fa89b5354947e2)
+    yield request("invburr", spread, 2.), (0x3f63bef9413820d6, 0x1ae34b0ba45fee70)
+    yield request("fpareto", spread, 2., 1., -spread[0]), (0x3f63c10e293d2cbd, 0x64faeeb9168237a3)
+    yield request("gb2", [5.625, 6.5625, .375], 2., 3.), (0x3fe6ab5507402f1d, 0x3ff45242ee8af8d7)
+
     # A deferral carries no likelihood classification.
     yield request("cauchy", [1., 2., math.inf]), "defer"
     yield request("gb2", y, -1., 1.), "defer"
     yield request("fpareto", shifted, 2., 1., math.nan), "defer"
-    yield request("burr", [1., 1.], 2.), "defer"
     yield request("pareto4", [0., math.inf], 2., 1.5), "defer"
     yield request("invburr", y, 0.), "defer"
 
@@ -109,11 +124,20 @@ def alterations(records):
     seen = set()
     for c in records:
         r = c.request
+        if c.exponent is not None:
+            yield "wrong scale exponent", pair(replace(c, exponent=0))
+            yield "altered scale word", pair(replace(c, second=c.second ^ 2))
+            marker = f" {c.mode} {c.exponent} ".encode()
+            for bad in ("-1075", "1024", "-0", "01"):
+                yield "invalid exponent", pair(c).replace(marker, f" {c.mode} {bad} ".encode())
         if r.family == "cauchy":
             for status in ("unbounded", "multiple", "unattained"):
                 if status != c.status:
                     raw = encode_request(r)
                     yield "wrong mass outcome", raw + raw[:-1] + b" " + status.encode() + b"\n"
+        if c.status == "unbounded" and r.family != "cauchy":
+            varied = replace(r, words=(word(1.), word(math.nextafter(1., 2.))))
+            yield "varying data", pair(replace(c, request=varied))
         if c.status == "invalid":
             good = replace(r, words=(word(2.), word(3.)))
             yield "positive excess", pair(replace(c, request=good))

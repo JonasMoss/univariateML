@@ -10,9 +10,10 @@ held parameter leaves that count unchanged. All header-only calls here belong to
 [existing accuracy contract](../design/accuracy-contract.md).
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **43 configurations** in a separate Lean process. These include
+covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
-producer adds joint Cauchy and five models with held shapes. These six
+producer adds joint Cauchy, fixed-cutoff Huber, joint Gompertz and five
+models with held shapes. These eight
 routes require Lean acceptance before either word can be used.
 Replay uses the original sample and held words.
 The producer can still defer on individual samples.
@@ -31,15 +32,17 @@ explicit work limits. A budget failure returns no coefficients.
 
 ## Additional standalone C++ certificate producers
 
-The [U1 protocol](../validation/rounding/certificates/FORMAT.md) has six
+The [U1 protocol](../validation/rounding/certificates/FORMAT.md) has eight
 further two-free-parameter configurations. Joint Cauchy adds a second
-configuration for an existing family. The other five are new families.
-This gives **43 U1 configurations across 26 families**. The table above
+configuration for an existing family. The other seven are new families.
+This gives **45 U1 configurations across 28 families**. The table above
 counts the header-only API separately.
 
 | Request | Fixed words in order | Free words in order |
 |---|---|---|
 | `cauchy` | None | location, scale |
+| `huber` | cutoff | location, scale |
+| `gompertz` | None | initial hazard, growth |
 | `gb2` | shape1, shape3 | shape2, scale |
 | `fpareto` | shape1, shape3, minimum | shape2, scale |
 | `burr`, `invburr` | shape1 | shape2, scale |

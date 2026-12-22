@@ -16,8 +16,11 @@ The [48-request trial](../validation/rounding/certificates/README.md#six-additio
 now verifies 45 rounded pairs, one unbounded Cauchy likelihood and two
 violations of the strict fitting domain. The Cauchy checker also handles
 the two exact-half outcomes in separate regression tests.
-Huber split construction and the scaled Gompertz
-witness remain open.
+[Fixed-cutoff Huber and scaled Gompertz](../validation/rounding/certificates/README.md#huber-and-gompertz)
+now have standalone C++ producers and Lean replay. Lean verified all 2,592 requests in the
+[six-family stress campaign](../validation/rounding/certificates/stress_six.md)
+after binary rescaling and bisection of the GB2 score bounds. Next,
+combine adjacent observations with extreme exponents in one sample.
 
 ## Joint normal milestone
 
@@ -35,7 +38,7 @@ Connecting the complete native loops and signed buckets to those models remains 
 ## Portable replay
 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
-output against independently supplied requests for all 43 configurations.
+output against independently supplied requests for all 45 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
 threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
 separates producer deferrals from rejected witnesses by family and hold.

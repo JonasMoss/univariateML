@@ -28,7 +28,7 @@ PAIR_RATIONAL = {"hcauchy", "ht", "fatigue"}
 RATIONAL = CENTER_DF | PAIR_RATIONAL | {"cauchy_scale", "hcauchy_scale"}
 ASYM = {"gb2", "fpareto", "burr", "pareto4", "invburr"}
 TWO_FIXED = HELD_FRECHET | CENTER_DF | {"gb2", "fpareto", "pareto4"}
-FIXED = ASYM | HELD | (RATIONAL - {"hcauchy"}) | {
+FIXED = {"huber"} | ASYM | HELD | (RATIONAL - {"hcauchy"}) | {
     "frechet", "normal_mean", "normal_sd", "halfnormal_center", "halfnormal_spread",
     "laplace", "binomial", "negbinomial", "discrete_laplace",
 }
@@ -39,14 +39,14 @@ EXACT = PAIR_EXACT | {"normal_mean", "normal_sd", "halfnormal_center",
 PROFILE = {"gumbel", "frechet", "weibull", "logistic", "loglogistic"}
 COMPACT = EXACT | RATIONAL
 PAIR_COMPACT = PAIR_EXACT | PAIR_RATIONAL
-FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy"}
+FAMILIES = COMPACT | PROFILE | HELD | ASYM | {"cauchy", "huber", "gompertz"}
 UNBOUNDED_FITS = PAIR_EXACT | RATIONAL | {"normal_sd", "halfnormal_spread", "laplace", "exponential"}
 STATUS_FAMILIES = {
-    "invalid": COMPACT | ASYM,
-    "unbounded": UNBOUNDED_FITS | {"cauchy"},
+    "invalid": COMPACT | ASYM | {"gompertz"},
+    "unbounded": UNBOUNDED_FITS | ASYM | {"cauchy", "huber", "gompertz"},
     "overflow": UNBOUNDED_FITS,
-    "multiple": {"cauchy", "rayleigh", "binomial", "negbinomial"},
-    "unattained": {"cauchy", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
+    "multiple": {"cauchy", "huber", "rayleigh", "binomial", "negbinomial"},
+    "unattained": {"cauchy", "gompertz", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
 
 
@@ -95,6 +95,9 @@ class Certificate:
     e_upper: tuple[Box, ...] = ()
     disk: tuple[int, ...] = ()
     scale_box: Box | None = None
+    tags: tuple[int, ...] = ()
+    growth: tuple[int, ...] = ()
+    exponent: int | None = None
 
 
 class _Reader:
@@ -190,6 +193,19 @@ def _profile(reader, request):
     family = request.family
     n = len(request.words)
     last = 0x7fefffffffffffff
+    if family in ("huber", "gompertz"):
+        first = reader.integer()
+        second = reader.integer(0, last)
+        flag = reader.integer(0, 1)
+        mode = reader.token().decode("ascii")
+        if family == "huber" and mode == "core" and first % 2**63 <= last and flag == bool(second):
+            return Certificate(request, "ok", first, second, flag, mode=mode,
+                               tags=tuple(reader.integer(0, 2) for _ in range(n)))
+        if (family == "gompertz" and mode == "growth" and first <= last
+                and flag == bool(first and second)):
+            growth = (reader.integer(2**107, 2**108-1), reader.integer(-1280, 1024))
+            return Certificate(request, "ok", first, second, flag, mode=mode, growth=growth)
+        raise ValueError("invalid joint certificate")
     if family in ("cauchy", "gumbel", "logistic", "gumbel_location", "logistic_location"):
         first = reader.integer()
         if first % 2**63 > last:
@@ -201,22 +217,25 @@ def _profile(reader, request):
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
     if family == "cauchy":
-        if reader.token() != b"disk":
+        mode = reader.token().decode("ascii")
+        if mode not in ("disk", "disk2"):
             raise ValueError("missing disk")
+        exponent = reader.integer(-1074, 1023) if mode == "disk2" else None
         disk = (reader.integer(-DISK_MAX, DISK_MAX), reader.integer(1, DISK_MAX),
                 reader.integer(1, DISK_MAX), reader.integer(0, DISK_MAX),
                 reader.integer(0, DISK_MAX))
-        return Certificate(request, "ok", first, second, flag, mode="disk", disk=disk)
+        return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if mode not in ("asym", "asymfine"):
+        if mode not in ("asym", "asymfine", "asym2"):
             raise ValueError("missing asymmetric rectangle")
+        exponent = reader.integer(-1074, 1023) if mode == "asym2" else None
         limit = ASYM_FINE_MAX if mode == "asymfine" else ASYM_MAX
         z = tuple(reader.box(limit) for _ in range(n))
         c, k = reader.box(limit), reader.box(limit)
         faces = tuple(reader.box(limit) for _ in range(4 * n))
         return Certificate(request, "ok", first, second, flag, z, c=c, k=k, faces=faces,
-                           mode=mode, scale_box=reader.box(limit))
+                           mode=mode, scale_box=reader.box(limit), exponent=exponent)
     mode = None
     if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
             family != "logistic" and reader.peek in (b"wide", b"fine") or
@@ -286,7 +305,9 @@ def encode_certificate(certificate: Certificate) -> bytes:
 
     if certificate.mode is not None:
         fields.append(certificate.mode)
-    fields.extend(map(_number, certificate.disk))
+    if certificate.exponent is not None:
+        fields.append(_number(certificate.exponent))
+    fields.extend(map(_number, certificate.tags + certificate.growth + certificate.disk))
     for box in certificate.z:
         add_box(box)
     for probe in (certificate.a, certificate.b):

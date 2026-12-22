@@ -51,7 +51,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
   for (int step = 0; step < 96; ++step) {
     Real f = 0, g = -Real(logs.size()) / slope;
     Real h = 0, j = 0, l = -g / slope;
-    Real p = 0, q = 0, v = logs.size();
+    Real p = 0, q = 0, signed_q = 0, v = logs.size();
     for (const Real& z : logs) {
       const Real y = (z - origin) / span;
       const Real t = intercept + slope * y;
@@ -66,6 +66,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       l += y * y * d;
       p += abs(psi);
       q += abs(t) * d;
+      signed_q += t * d;
       v += t * t * d;
     }
     const Real det = h * l - j * j;
@@ -80,10 +81,14 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       // divided by relative precision half-width. Check actual boxes below.
       if (!(p + q > 0)) return false;
       const Real cap = v / (p + q);
-      aspect = q / h < cap ? (q / h + cap) / 2 : Real(0);
+      // If a full-face box has no room, try the larger one-sided
+      // derivative sum for a bisected face. Keep equal-shape pairing.
+      Real floor = q / h;
+      if (floor >= cap && A != B) floor = (q + abs(signed_q)) / (2*h);
+      aspect = floor < cap ? (floor + cap) / 2 : Real(0);
       // Paired signs hold for every precision, so only the upper bound matters.
       paired_aspect = A == B ? cap / 2 : Real(0);
-      return precision < Real("1e20") && abs(center) < fine.reduction;
+      return precision < Real("1e20") && abs(center) < 746;
     }
     // Damping keeps the slope positive and each standardized step bounded.
     const Real divisor = std::max(Real(1), move);
@@ -91,6 +96,32 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
     slope -= dk / divisor;
   }
   return false;
+}
+
+// On either half of the precision interval, one sign of the residuals
+// retains its old worst endpoint. Tighten the others via exp(delta) >=
+// 1 + delta, using only the full-face exponential witnesses sent to Lean.
+bool split_face(const Grid& grid, const std::vector<Box>& out,
+                const std::vector<Box>& logs, const Box& c, const Box& k,
+                const rect::Rat& A, const rect::Rat& B, bool lower) {
+  using rect::Rat;
+  const Integer& unit = grid.unit;
+  const Rat step = Rat(k.hi-k.lo) / (2*unit*unit);
+  Rat low = 0, high = 0;
+  for (std::size_t i = 0; i < logs.size(); ++i) {
+    const auto& e = out[out.size()-logs.size()+i];
+    const Integer z = lower ? logs[i].lo-c.hi : logs[i].hi-c.lo;
+    const Rat factor = 1 + step*abs(Rat(z));
+    const Rat full = lower ? e.lo : e.hi;
+    const Rat tight = lower ? Rat(full*factor) : Rat(full/factor);
+    const auto response = [&](const Rat& u) -> Rat {
+      return (A*u - B*unit) / (unit + u);
+    };
+    const bool tighten_low = lower ? z < 0 : z > 0;
+    low += response(tighten_low ? tight : full);
+    high += response(tighten_low ? full : tight);
+  }
+  return lower ? low >= 0 && high >= 0 : low <= 0 && high <= 0;
 }
 
 // Check the worst score bound on one full face. All affine, product and
@@ -124,14 +155,15 @@ bool face(const Grid& grid, std::vector<Box>& out, const std::vector<Box>& logs,
       score += (lower ? std::min({al, ah, bl, bh}) : std::max({al, ah, bl, bh})) / unit;
     }
   }
-  return lower ? score >= 0 : score <= 0;
+  if (lower ? score >= 0 : score <= 0) return true;
+  return vertical && split_face(grid, out, logs, c, k, A, B, lower);
 }
 
-bool fits(const Grid& grid, const Box& box, double x) {
+bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
   const Integer& unit = grid.unit;
   return box.lo > 0 && box.hi < grid.bound &&
-         midpoint(x, 0) * Real(unit) < Real(box.lo) &&
-         Real(box.hi) < midpoint(x, INFINITY) * Real(unit);
+         ldexp(midpoint(x, 0), -exponent) * Real(unit) < Real(box.lo) &&
+         Real(box.hi) < ldexp(midpoint(x, INFINITY), -exponent) * Real(unit);
 }
 }  // namespace asym
 
@@ -144,13 +176,15 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (!std::isfinite(word_double(w))) return "defer";
   for (Word w : xs)
     if (word_double(w) <= mu) return "invalid";
-  if (xs.size() < 2) return "defer";
+  if (std::all_of(xs.begin(), xs.end(), [&](Word w) {
+        return word_double(w) == word_double(xs.front());
+      })) return "unbounded";
   std::vector<Real> logs;
-  bool wide = false;
+  bool wide = false, reduced = false;
   for (Word w : xs) {
     const double x = word_double(w);
     logs.push_back(log(Real(x) - Real(mu)));
-    if (abs(logs.back()) >= asym::fine.reduction) return "defer";
+    if (abs(logs.back()) >= asym::fine.reduction) reduced = true;
     if (abs(logs.back()) >= asym::ordinary.reduction) wide = true;
   }
   Real c, k, regular, reflected;
@@ -160,15 +194,22 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   // The center can also lie outside the ordinary exp range, even when
   // each standardized argument on a face is small.
   if (abs(c) >= asym::ordinary.reduction) wide = true;
-  const auto& grid = wide || k > Real("1e8") ? asym::fine : asym::ordinary;
+  // Recover scale from a mantissa and an exact power of two.
+  // Keep the original log coordinates on the score faces.
+  if (abs(c) >= asym::fine.reduction || (abs(c) > 40 && k <= Real("1e8"))) reduced = true;
+  const auto& grid = !reduced && (wide || k > Real("1e8")) ? asym::fine : asym::ordinary;
+  const double power = double(k), scale = double(exp(c));
+  if (!(power > 0 && scale > 0) || !std::isfinite(scale)) return "defer";
+  const int exponent = reduced ? std::ilogb(scale) : 0;
+  const Real offset = exponent * log(Real(2));
   std::vector<Box> z;
   for (const Real& t : logs) {
     const Box log_box = asym::around(grid, t, grid.padding);
-    if (log_box.lo < -grid.reduction * grid.unit || log_box.hi > grid.reduction * grid.unit)
+    if (!reduced && (log_box.lo < -grid.reduction * grid.unit ||
+                     log_box.hi > grid.reduction * grid.unit))
       return "defer";
     z.push_back(log_box);
   }
-  const double power = double(k), scale = double(exp(c));
   const rect::Rat A(a), B(b);
   for (bool pairing : {false, true}) {
     const Real aspect = pairing ? reflected : regular;
@@ -179,11 +220,11 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       if (pairing && !asym::paired(z, center)) continue;
       const Box precision = asym::around(grid, k, epsilon * k);
       if (!asym::fits(grid, precision, power)) continue;
-      const Real lo = Real(center.lo) / Real(grid.unit);
-      const Real hi = Real(center.hi) / Real(grid.unit);
+      const Real lo = Real(center.lo) / Real(grid.unit) - offset;
+      const Real hi = Real(center.hi) / Real(grid.unit) - offset;
       if (lo <= -grid.reduction || hi >= grid.reduction) continue;
       const Box result = asym::powers(grid, lo, hi);
-      if (!asym::fits(grid, result, scale)) continue;
+      if (!asym::fits(grid, result, scale, exponent)) continue;
       std::vector<Box> faces;
       bool good = true;
       for (int side = 0; side < 4; ++side)
@@ -191,7 +232,9 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       if (!good) continue;
       std::ostringstream out;
       out << "ok " << certified64::exact::bits(power) << ' '
-          << certified64::exact::bits(scale) << " 1 " << grid.tag;
+          << certified64::exact::bits(scale) << " 1 ";
+      if (reduced) out << "asym2 " << exponent;
+      else out << grid.tag;
       for (const auto& value : z) out << value;
       out << center << precision;
       for (const auto& value : faces) out << value;
