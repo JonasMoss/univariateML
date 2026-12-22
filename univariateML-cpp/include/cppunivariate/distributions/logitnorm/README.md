@@ -101,7 +101,9 @@ The normal inverse retains the offset of a log-probability input from exact log(
 
 ### Thin normal images
 
-A rounded logit can equal the supplied normal mean while their exact difference is nonzero. Dividing that lost residual by a tiny standard deviation changes both density and tails. When the ordinary coordinate margin is too large, a two-word atanh-series logarithm retains the residual before division. The only exact rational logit center, x=1/2, is handled directly. Density and tails return NaN when the stated practical two-word margin still cannot resolve the transformed coordinate; this is the remaining named precision region.
+A rounded logit can equal the supplied normal mean while their exact difference is nonzero. Dividing that lost residual by a tiny standard deviation changes both density and tails. The coordinate $(\operatorname{logit}x-\mu)/\sigma$ is therefore formed with one, then two, then three words, and the first whose error bound meets the accuracy contract is used. An overflowing coordinate is exact once the sign of its numerator is certain. The only exact rational logit center, x=1/2, is handled directly. Density and tails return NaN if three words cannot resolve the coordinate.
+
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
 
 ## Details
 
