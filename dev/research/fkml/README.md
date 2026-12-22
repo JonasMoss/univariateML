@@ -18,6 +18,7 @@ set.seed(114)
 x <- rfkml(15, z[1], z[2], a=-.5, b=.5)
 mlfkml(x)                         # all four free
 mlfkml(c(0,1e-14,1-1e-14,1))     # global uniform despite a secondary peak
+mlfkml(c((0:11)*2^-21, 1, 2^40+(0:11)), tol=1e-10) # nonuniform corner
 mlfkml(c(-2,-1,-.25,0,.5,1,3), a=.14, b=.5, tol=1e-10)
 mlfkml(x, a=-.5, b=.5)           # hold the two shapes
 mlfkml(c(-1,0,1), sigma=2)       # interval of maximizing locations
@@ -62,12 +63,17 @@ scores trial points with a fallback to the core density. The search rechecks
 each stratum winner with the core density before comparing candidates.
 
 * `certified` means the fit passed global coefficient and likelihood checks
-  for the specified fixed shapes. The standalone R wrapper and C++
+  under the documented floating-point assumptions. With shapes free,
+  the [nonuniform corner theorem](global_corner.md) applies to a narrow
+  class of separated samples. After shifting the minimum to zero and
+  scaling the middle observation to one, k observations must be within
+  2⁻¹⁶ of zero and k at or beyond 2⁴⁰, with 12 ≤ k ≤ 20. Reflection is
+  allowed. Both location and scale must be free. This gives the unique
+  maximum at shapes (1, −1) or their reflection over the full square.
+  For fixed shapes, the standalone R wrapper and C++
   `fit_restricted` attempt this for shapes in [0,1]² with either
   [one free coefficient](scalar_certificate.md) or
-  [both location and scale free](joint_certificate.md). The checks depend
-  on the documented floating-point assumptions. Shapes below zero and
-  searches over shapes are outside these certificates.
+  [both location and scale free](joint_certificate.md).
 
 * `exact_uniform` and `uniform_interval` are analytic solutions. For the
   full shape square the uniform tests require exact support reconstruction.

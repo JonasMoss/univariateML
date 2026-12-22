@@ -87,5 +87,6 @@ The [likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-gld
 explains the choice of the square, including why unrestricted likelihood
 can diverge. The [research prototype](../../../../../dev/research/fkml/README.md)
 includes [global uniform certificates](../../../../../dev/research/fkml/global_uniform.md)
+and a [nonuniform corner theorem](../../../../../dev/research/fkml/global_corner.md)
 for the fitted square. This dossier provides distribution functions
 only.

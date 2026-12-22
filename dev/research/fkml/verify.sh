@@ -12,7 +12,7 @@ for name in sample holds mle restricted; do
     echo "$name tests passed"
 done
 python3 "$dir/check.py"
-python3 "$dir/mle_check.py"
+python3 -B "$dir/mle_check.py"
 python3 "$dir/global_check.py"
 python3 "$dir/joint_check.py"
 python3 "$dir/corner_check.py"

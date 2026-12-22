@@ -109,6 +109,8 @@ def main():
                         '-I', HERE.parents[2] / 'univariateML-cpp/include',
                         HERE / 'mle_probe.cpp', '-o', exe], check=True)
         rows = subprocess.check_output([exe], input=data, text=True).splitlines()
+        from corner_replay import replay
+        replay(exe)
     assert len(rows) == len(cases)
     for (name, x), row in zip(cases, rows):
         status, *args = row.split()

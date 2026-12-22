@@ -1,4 +1,4 @@
-#include "mle.hpp"
+#include "restricted.hpp"
 
 #include <iomanip>
 #include <iostream>
@@ -12,7 +12,7 @@ int main() {
     std::vector<double> x(n);
     for (double &value : x)
       if (!(std::cin >> value)) return 1;
-    const auto result=cppunivariate::fkml::fit({x.data(),n});
+    const auto result=cppunivariate::fkml::fit_restricted({x.data(),n},{},1e-10);
     std::cout << cppunivariate::fkml::status_name(result.status) << ' '
               << result.mu << ' ' << result.sigma << ' ' << result.a << ' '
               << result.b << ' ' << result.loglik << ' ' << result.evaluations << '\n';

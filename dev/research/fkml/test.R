@@ -34,3 +34,8 @@ for (mask in 0:14) {
             all(result$coefficients[names(fixed)]==unlist(fixed)))
 }
 cat("All 15 hold patterns passed\n")
+if (.Machine$longdouble.digits >= 64) {
+  corner <- mlfkml(c((0:11)*2^-21, 1, 2^40+(0:11)), tol=1e-10)
+  stopifnot(corner$status=="certified", corner$certified,
+            all(corner$coefficients[c("a","b")]==c(1,-1)))
+}

@@ -90,5 +90,22 @@ int main() {
                5000000*std::log1p(2*nearly_half-1))>1e-14) return 77;
   if (!std::isfinite(fkml::fit_detail::uniform_loglik(
       2,std::numeric_limits<double>::max()))) return 78;
+  std::vector<double> y(25,0);
+  y[11]=0x1p-16; y[12]=1;
+  std::fill(y.begin()+13,y.end(),0x1p40);
+  const cppunivariate::span data{y.data(),y.size()};
+  if (!fkml::global_corner::separated(y)) return 79;
+  if (scalar_status==Status::certified) {
+    const auto f=fkml::fit_restricted(data,{{},{},1,{}},1e-10,59);
+    if (f.status!=Status::certified || f.evaluations!=59 || f.b!=-1 ||
+        !outcome(f).unique || f.mu!=f.sigma) return 80;
+    if (fkml::fit_restricted(data,{},1e-25,59).status!=Status::budget) return 81;
+  }
+  if (fkml::global_corner::check(data,{{},{},0,{}},1e-6,100) ||
+      fkml::global_corner::check(data,{},1e-6,58)) return 82;
+  y[11]=std::nextafter(y[11],1.);
+  if (fkml::global_corner::separated(y)) return 83;
+  y[11]=0; y[13]=std::nextafter(y[13],0.);
+  if (fkml::global_corner::separated(y)) return 84;
   return 0;
 }
