@@ -21,8 +21,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ATLAS = HERE.parents[1] / 'existence-atlas/atlas.csv'
-COUNTS = {'bbinom', 'binom', 'bnbinom', 'cmb', 'cmp', 'dgamma', 'dlaplace', 'dunif', 'dweibull',
-          'geom', 'hyper', 'logser', 'nbinom', 'nhyper', 'pig', 'pois', 'skellam', 'zeta', 'zipf'}
+DIST = HERE.parents[3] / 'univariateML-cpp/include/cppunivariate/distributions'
+COUNTS = {path.parent.name for path in DIST.glob('*/README.md')
+          if re.search(r'^support:.*\btype: *integer\b', path.read_text(encoding='utf-8'), re.M)}
+assert {'binom', 'pois', 'yulesimon'} <= COUNTS and 'norm' not in COUNTS
 GENERIC = '2026-11-27-uniq-generic-math-report.md#kinks-and-support-contacts'
 SHAPE = '2026-11-27-uniq-shape-math-report.md#'
 SKEW = '2026-11-27-uniq-skew2-math-report.md#'

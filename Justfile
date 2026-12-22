@@ -253,6 +253,10 @@ site-dev: site-data
 site-check: site-build
     python3 site/scripts/check.py
 
+# Rewrite dev/BOARD.md, the state of existence and uniqueness. `just board --check` verifies it.
+board *args:
+    python3 dev/tools/board.py {{args}}
+
 # Verify declared special cases and transforms against dossier densities/supports.
 relations:
     PYTHONPATH={{repo_root}}/dev/validation python3 -m quality.relations

@@ -18,9 +18,8 @@ Validation runs up to 2026-11-27, formerly listed here:
   for all 523 base regimes. The [atlas](research/existence-atlas/overview.md)
   grades 417 as complete on all three questions and 106 as one-sided on
   uniqueness. The [uniqueness audit](research/evaluations/2026-12-21-uniqueness-audit.md)
-  compares each regime with the [stopping rule](roadmap/decisions.md#2026-12-21). It
-  closes 518. The five open ones are `binom`, `bbinom`, `bnbinom`, `cmb` and `skellam` with everything free, where
-  no tie between different fits is known or excluded.
+  compares each regime with the [stopping rule](roadmap/decisions.md#2026-12-21). See
+  **[the board](BOARD.md)** for the current count and what is left.
   The latest written classifications cover
   [seven Pareto and Burr regimes](research/evaluations/2026-12-16-pareto-peaks.md),
   [all four free-cutoff Huber regimes](research/evaluations/2026-12-16-huber.md),
