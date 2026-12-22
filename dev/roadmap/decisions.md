@@ -6,6 +6,17 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives on the board (`~/boards/univariateML`), not here.
 
+## 2026-12-22
+
+- **Above $2^{53}$ the tie fuzz moves a discrete quantile by at most one double (Jonas: "Let's go")**. Amends the
+  `64 * DBL_EPSILON` rule of 2026-11-13 and keeps the smallest-representable-crossing rule of 2026-11-08. A crossing
+  above $2^{53}$ in magnitude is found exactly. The double just before it is returned instead when it is in the band and
+  its probability is nearer to `p`. At or below $2^{53}$ nothing changes. Why: neighbouring doubles there have nearly equal tail probabilities, so the band skipped back over
+  up to $1.2\times10^{5}$ of them (`yulesimon`, `bnbinom`) and missed more round trips than it saved: 1,424 of 2,482 resolvable
+  cases above $2^{53}$, against none under the new rule. The old answers met the
+  $10^{-9}$ contract; the gain is precision. Rejected: keeping the band at every size, and dropping it everywhere, which
+  would break exact ties and round trips. Evidence: [ulp distances](../validation/dpqr-ulp/README.md).
+
 ## 2026-12-21
 
 - **When uniqueness is settled (Jonas)**. The mathematical uniqueness question for a base regime is closed when three
