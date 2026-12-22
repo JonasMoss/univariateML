@@ -111,6 +111,23 @@ private theorem transport {z : Fin n → Box} {c k l : Box} {y : Fin n → ℝ} 
         ((bound i _ (pt k.lo)).1.trans
           (mul_le_mul_of_nonneg_left (sub_le_sub_left hv.2 _) pos.le))))
 
+/-- Localize any simultaneous score zero from a pair of profiled probes.
+This also applies after subtracting a common pivot from the log excesses. -/
+theorem localize {z : Fin n → Box} {c k l : Box} {y : Fin n → ℝ} {t s u v : ℝ}
+    (ha : 0 < A) (hb : 0 < B) (hn : 0 < n) (hz : ∀ i, (z i).Has (y i))
+    (hl : 0 < k.lo) (hr : 0 < k.hi) (hs : 0 < s)
+    (hc : loc (psi A B) y t s = 0) (hw : spread (psi A B) y t s = 0)
+    (bu : l.Has u) (eu : loc (psi A B) y u k.lo = 0) (ev : loc (psi A B) y v k.hi = 0)
+    (wu : spread (psi A B) y u k.lo ≤ 0) (wv : 0 ≤ spread (psi A B) y v k.hi)
+    (move : Transport z c k l) : c.Has t ∧ k.Has s := by
+  have mono := psi_strict (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb)
+  have fit : k.Has s := by
+    constructor
+    · exact le_of_not_gt fun h ↦ (spread_lt mono hn hs h hc eu).not_ge (wu.trans hw.ge)
+    · exact le_of_not_gt fun h ↦ (spread_lt mono hn (Rat.cast_pos.mpr hr) h ev hc).not_ge
+        (hw.le.trans wv)
+  exact ⟨transport (k := k) ha hb hn hz hl fit bu eu hc move, fit⟩
+
 def Accept (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box) (c k : Box)
     (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) :=
   (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
@@ -153,15 +170,9 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box} {c k : Bo
   simp only [transform, inv_inv] at hc hw
   obtain ⟨u, bu, eu, wu⟩ := probe ha hb hy tl
   obtain ⟨v, _, ev, wv⟩ := probe ha hb hy tr
-  have mono := psi_strict (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb)
-  have hn := Nat.zero_lt_of_lt i.isLt
-  have fit : k.Has p.1 := by
-    constructor
-    · exact le_of_not_gt fun h ↦ (spread_lt mono hn hp.1 h hc eu).not_ge
-        (wu.2.trans ((Rat.cast_nonpos.mpr low).trans hw.ge))
-    · exact le_of_not_gt fun h ↦ (spread_lt mono hn (Rat.cast_pos.mpr tr.2.1.1) h ev hc).not_ge
-        (hw.le.trans ((Rat.cast_nonneg.mpr high).trans wv.1))
-  have center := transport (k := k) ha hb hn hy tl.2.1.1 fit bu eu hc move
+  obtain ⟨center, fit⟩ := localize (k := k) ha hb (Nat.zero_lt_of_lt i.isLt) hy
+    tl.2.1.1 tr.2.1.1 hp.1 hc hw bu eu ev
+    (wu.2.trans (Rat.cast_nonpos.mpr low)) ((Rat.cast_nonneg.mpr high).trans wv.1) move
   refine ⟨fin, p, hp, hm, hu, fits_correct fa fp fit, ?_⟩
   cases out with
   | word s e b =>

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from functools import lru_cache
 from hashlib import sha256
 import math
@@ -39,7 +40,7 @@ def samples():
 
 
 @lru_cache(None)
-def reference(a, b, data, mu, digits=100):
+def reference(a, b, data, mu, digits=100, *, quadratic_start=False):
     # Work relative to the zero of the response. This keeps both score
     # equations scaled even for equal shapes near the largest finite word.
     with mp.workdps(digits):
@@ -47,8 +48,12 @@ def reference(a, b, data, mu, digits=100):
         z = sorted(mp.log(mp.mpf(x)-mu) for x in data)
         n, span = len(z), z[-1]-z[0]
         pivot = z[0] if a < b else z[-1] if a > b else z[n//2]
-        y = [(x-pivot)/span for x in z]
         m = min(a, b)
+        if m < 1:
+            # In the saturated limit the balance crosses zero at this
+            # quantile. Compare products to avoid rounding a/(a+b) to one.
+            pivot = z[sum(i*b <= (n-i)*a for i in range(1, n))]
+        y = [(x-pivot)/span for x in z]
         unit = min(m, mp.sqrt(m))
         center_unit = min(1, 1/unit)
         shift = mp.log(b/a)
@@ -69,11 +74,12 @@ def reference(a, b, data, mu, digits=100):
             r = [response(d*center_unit+h*v/unit) for v in y]
             return sum(r), h*sum(v*w for v, w in zip(y, r))-n
 
-        if m < 1:
-            h0 = n/sum(map(abs, y))
+        if m < 1 and not quadratic_start:
+            h0 = n/sum(abs(v)*(b if v < 0 else a)/m for v in y)
             # In the saturated limit only observations at the pivot
             # contribute an interior response.
-            d0 = mp.log(mp.mpf(y.count(0))/n) * mp.sign(b-a)
+            r = (b*sum(v < 0 for v in y)-a*sum(v > 0 for v in y))/y.count(0)
+            d0 = mp.log1p(r/b)-mp.log1p(-r/a) if -b < r < a else 0
         else:
             mean = sum(y)/n
             h0 = mp.sqrt(n*unit**2*(1/a+1/b)/sum((v-mean)**2 for v in y))
@@ -88,18 +94,32 @@ def reference(a, b, data, mu, digits=100):
         return (word(float(k)), word(scale)), peak >= 64
 
 
-def covered(label, family):
-    """Require each previously certified case while allowing new recoveries."""
-    e, equal, design = label
-    if e == -1000:
-        return design == "close"
-    if e == -5:
-        if equal:
-            return design != "close"
-        return design == ("close" if family == "invburr" else "wide")
-    if e in (64, 80):
-        return not equal or design != "close"
-    return e in (-1074, -4, 8, 32)
+def corruptions(rows, output):
+    """Canonical encodings with incorrect mathematical claims."""
+    examples = {}
+    for (_, q, _), raw in zip(rows, output.splitlines(keepends=True), strict=True):
+        c = decode_certificate(raw, q)
+        if c.mode == "asymbalanced":
+            examples.setdefault("balanced power", replace(c, first=c.first + 1))
+        if c.mode == "tailboundary":
+            opposite = "scalezero" if c.status == "scaleoverflow" else "scaleoverflow"
+            examples.setdefault("scale limit", replace(c, status=opposite))
+        if c.mode != "asymtail":
+            continue
+        for i, (e, w) in enumerate(c.shifted):
+            if abs(e) == 4097:
+                name, shift = f"saturation {e}", -e
+            else:
+                name, shift = "binary shift", e + 1
+            if name not in examples:
+                changed = c.shifted[:i] + ((shift, w),) + c.shifted[i+1:]
+                examples[name] = replace(c, shifted=changed)
+    if len(examples) != 5:
+        raise AssertionError(("missing corruption examples", examples.keys()))
+    for name, c in examples.items():
+        raw = encode_certificate(c)
+        assert decode_certificate(raw, c.request) == c
+        yield name, encode_request(c.request) + raw
 
 
 def check(rows, output, diagnostics):
@@ -118,19 +138,12 @@ def check(rows, output, diagnostics):
                 else "scalezero" if s == 0 else "ok")
         reason, *candidate = diag.split()
         proposed = c.status != "defer"
-        if not proposed and covered(label, q.family):
+        if not proposed:
             raise AssertionError(("lost coverage", label, q))
-        if proposed:
-            if reason != "proposal" or candidate or c.status != kind:
-                raise AssertionError((label, q, kind, c.status, diag))
-            if (kind != "poweroverflow" and c.first != k) or (kind == "ok" and c.second != s):
-                raise AssertionError((label, q, (k, s), c.first, c.second))
-        elif reason in ("witness", "range"):
-            if tuple(map(int, candidate)) != (k, s):
-                raise AssertionError(("candidate mismatch", label, q, (k, s), diag))
-        elif candidate or reason not in {"initial-intercept", "newton-argument", "iteration-limit",
-                                         "log-span", "newton-curvature", "aspect"}:
-            raise AssertionError(("unknown deferral", label, q, diag))
+        if reason != "proposal" or candidate or c.status != kind:
+            raise AssertionError((label, q, kind, c.status, diag))
+        if (kind != "poweroverflow" and c.first != k) or (kind == "ok" and c.second != s):
+            raise AssertionError((label, q, (k, s), c.first, c.second))
         stages[reason, outside] += 1
         outcomes[proposed, kind] += 1
         designs[label[2], proposed] += 1
@@ -145,17 +158,24 @@ def check(rows, output, diagnostics):
 def main(exe, jobs, producer_only):
     rows = list(samples())
     batch = b"".join(encode_request(q) for _, q, _ in rows)
-    print(len(rows), sha256(batch).hexdigest(), flush=True)
+    digest = sha256(batch).hexdigest()
+    if digest != "35900e7a02d2f8522268d25bd9864fb4d8b6c47fb69098a06f2b649d30fb7818":
+        raise AssertionError(("changed extreme-shape cohort", len(rows), digest))
+    print(len(rows), digest, flush=True)
     p = subprocess.run([exe, "--audit-asymmetric"], input=batch, capture_output=True, check=True)
     pairs, expected = check(rows, p.stdout, p.stderr)
+    bad = dict(corruptions(rows, p.stdout))
     if producer_only:
         return
+    pairs.extend(bad.values())
+    expected.extend([False]*len(bad))
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         answers = [None]*len(pairs)
         for i, (verdicts, _) in enumerate(pool.map(replay, (pairs[i::jobs] for i in range(jobs)))):
             answers[i::jobs] = verdicts
     failures = [i for i, (a, b) in enumerate(zip(answers, expected, strict=True)) if a != b]
-    print("Lean accepted", sum(answers), "unexpected verdicts", failures)
+    print("Lean accepted", sum(answers[:len(rows)]), "corruptions rejected",
+          len(bad)-sum(answers[len(rows):]), "unexpected verdicts", failures)
     if failures:
         raise AssertionError(failures)
 

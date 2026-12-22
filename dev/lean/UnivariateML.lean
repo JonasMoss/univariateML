@@ -44,6 +44,12 @@ public import UnivariateML.Family.AsymmetricLogisticPublic
 public import UnivariateML.Family.AsymmetricGeneralPair
 public import UnivariateML.Family.AsymmetricLevels
 public import UnivariateML.Family.AsymmetricProfile
+public import UnivariateML.Family.AsymmetricTail
+public import UnivariateML.Family.AsymmetricGap
+public import UnivariateML.Family.AsymmetricMidpoint
+public import UnivariateML.Family.AsymmetricTailProfile
+public import UnivariateML.Family.AsymmetricBalanced
+public import UnivariateML.Family.AsymmetricHuge
 public import UnivariateML.Family.AsymmetricPairOverflow
 public import UnivariateML.Family.LogisticInterval
 public import UnivariateML.Family.LogisticSymmetry

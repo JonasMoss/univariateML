@@ -291,6 +291,78 @@ log-scale enclosure c by comparison with bottom. The boundary forms
 check the same limits as `asymboundary`. See the
 [proof](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#profiling-out-location-for-general-samples).
 
+### Pivoted profiles and large equal shapes
+
+These modes use the same holds and output words as `asymprofile`.
+
+```text
+ok shape2 scale 1 asymtail e pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n] scaleBox
+ok shape2 scale 1 asympivot pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
+scalezero shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
+scaleoverflow shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
+ok shape2 scale 1 asymbalanced e z[n] c k scaleBox
+```
+
+The binary exponent e ranges from −1074 to 1023.
+
+| Field | Exclusive absolute integer bound | Divisor |
+|---|---:|---:|
+| z and balanced c | 10⁸⁰ | 10⁶⁰ |
+| Balanced k | 10²⁴⁰ | 10²⁰⁰ |
+| Tail c | 10⁷⁰ | 10⁴⁸ |
+| Tail k | 10³⁷⁰ | 10⁴⁸ |
+| bottom and top | 10³⁸⁰ | 10³⁵⁰ |
+| scaleBox and reduced exponentials | 10⁴⁵ | 10⁴⁰ |
+
+In the tail modes pivot is a zero-based sample index. The boxes z
+enclose absolute log excesses. Subtract the pivot log from each, using
+exact zero at every observation equal to the pivot. The boxes c,
+bottom and top are offsets from that same log. Add the pivot log
+back to c for the scale check except in `asympivot`.
+
+In `asympivot` the verifier computes the pivot excess M exactly from
+the observation and threshold words. It checks 2nA < B, where A and B
+are the upper and lower shapes. The [location score](../../../lean/UnivariateML/Family/AsymmetricMidpoint.lean)
+then forces scale < M. The lower bound M(1 + c.lo) follows from
+exp(t) ≥ 1 + t. Require this lower bound strictly above the lower
+rounding cut and M at or below the upper cut. No binary exponent or
+scale box is transmitted. The power and location checks are unchanged.
+
+Each entry in the four arrays is a signed shift j and one box.
+For −4096 ≤ j ≤ 4096 verify the reduced exponential at t − j log 2
+using reduction 2 and 48 terms, then restore the factor 2ʲ. Shift
+4097 requires the zero box and t ≥ 2048 log 2. Shift −4097 requires
+the zero box and t ≤ −2048 log 2. In those cases bound the response
+between its value at the cutoff and its limit. Use 2304 in place of
+2048 when the argument box proves the stronger cutoff. Array order
+follows `asymprofile`. For equal shapes reflected pairs can also prove
+location signs. At any exact quantile split the checker can apply the
+[median gap inequality](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#small-unequal-shapes-and-the-median-gap).
+
+In `asymbalanced` c is absolute. Lean computes all four face arrays
+from the rectangle with exact rational exponential bounds (reduction
+1, order 6). The `asymbalanced` and `asymtail` modes use reduction 2 and order 48 for the
+scale mantissa and restore its binary exponent before checking the word.
+
+### Shifted rectangles with a finite scale or boundary
+
+```text
+ok shape2 scale 1 asymshift e z[n] y k d scaleBox
+scalezero shape2 hugeboundary z[n] y k d
+scaleoverflow shape2 hugeboundary z[n] y k d
+```
+
+Use the same holds and finite power word as in `tailboundary`.
+The log excesses z, shifted location y and log ratio d use the
+balanced location grid above. The power k uses the balanced power
+grid. Check d against log(B/A). On each rectangle face multiply
+the order-ten exponential enclosure for k(z − y) by the rational
+B/A. Check the location and spread signs and the power rounding cell.
+Use y − d/k for the scale limit or the finite scale check. In
+`asymshift`, e and scaleBox use the same grids, binary restoration
+and rounding check as `asymbalanced`. See the
+[shifted score proof](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#two-enormous-unequal-shapes).
+
 ### Held-shape asymmetric rectangles
 
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use

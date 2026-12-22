@@ -39,9 +39,21 @@ includes counts as unequal as 63 and 1. For three or more levels the
 uses separate location intervals at two candidate powers. The original
 rectangle checker remains available as a fallback.
 The [extreme shape sweep](../validation/rounding/certificates/stress_extreme.md)
-identifies two remaining numerical problems. Bound saturated responses
-for arguments outside [−64,64] and rescale the balanced large-shape
-scores and power intervals near the quadratic limit.
+now covers all 252 requests. Pivoted profiles bound saturated responses
+and equal-shape rectangles use rational exponential bounds near the
+quadratic limit. The [next 126 cases](../validation/rounding/certificates/stress_frontier.md)
+vary both unequal shapes together, include even samples with two distinct
+middle log excesses and test 62 repeated values with two singletons.
+This includes exact unequal quantile splits, repeated middle values
+and simultaneous enormous holds. Unequal counts at opposite edges of
+a gap now use a log count correction. Shifted rectangles cover
+intermediate unequal holds and can verify finite scales too.
+The [randomized sweep](../validation/rounding/certificates/stress_random.md)
+now certifies all 192 requests. Exact gap centering corrected a
+343-step F-Pareto scale error. Adaptive exponential boxes and a
+one-sided midpoint check resolved the inverse Burr and Pareto IV cases.
+Seven of 288 additional producer tests still defer, including five
+predicted power overflows and two finite F-Pareto fits.
 
 ## Joint normal milestone
 

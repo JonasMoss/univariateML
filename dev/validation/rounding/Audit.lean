@@ -1,4 +1,7 @@
+import UnivariateML.Family.AsymmetricHuge
 import UnivariateML.Family.AsymmetricProfile
+import UnivariateML.Family.AsymmetricTailProfile
+import UnivariateML.Family.AsymmetricBalanced
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.CauchyDiskCheck
@@ -328,3 +331,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.Pair.Levels.scores
 #print axioms UnivariateML.AsymmetricLogistic.Pair.Levels.certified
 #print axioms UnivariateML.AsymmetricLogistic.Profile.certified
+#print axioms UnivariateML.AsymmetricLogistic.Tail.resp_has
+#print axioms UnivariateML.AsymmetricLogistic.Gap.nonneg
+#print axioms UnivariateML.AsymmetricLogistic.Midpoint.below
+#print axioms UnivariateML.AsymmetricLogistic.Midpoint.below_scale
+#print axioms UnivariateML.AsymmetricLogistic.TailProfile.certified
+#print axioms UnivariateML.AsymmetricLogistic.Balanced.certified
+#print axioms UnivariateML.AsymmetricLogistic.Huge.certified
