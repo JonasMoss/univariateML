@@ -20,12 +20,12 @@ namespace cppunivariate {
 namespace distributions {
 
 inline bool bbinom_valid(double size, double alpha, double beta) {
-  return std::isfinite(size) && size >= 0 && size == std::floor(size) && size <= 1e7 &&
+  return std::isfinite(size) && size >= 0 && size == std::floor(size) && size <= 0x1p53 &&
          std::isfinite(alpha) && alpha > 0 && std::isfinite(beta) && beta > 0;
 }
 
 // log f(x) for integer 0 <= x <= size.
-inline double bbinom_log_pmf(int x, int size, double alpha, double beta) {
+inline double bbinom_log_pmf(double x, double size, double alpha, double beta) {
   if (size == 0) return 0;
   return std::min(0.0, special::count_tails::BetaBinomial(x, size, alpha, beta).log_mass(0));
 }
@@ -52,7 +52,7 @@ inline double dbbinom(double x, double size, double alpha, double beta, bool log
     return std::numeric_limits<double>::quiet_NaN();
   if (x < 0 || x > size || x != std::floor(x))
     return log ? -std::numeric_limits<double>::infinity() : 0.0;
-  const double ll = bbinom_log_pmf(static_cast<int>(x), static_cast<int>(size), alpha, beta);
+  const double ll = bbinom_log_pmf(x, size, alpha, beta);
   return log ? ll : std::exp(ll);
 }
 
@@ -69,14 +69,13 @@ inline double qbbinom(double p, double size, double alpha, double beta, bool low
   if (!bbinom_valid(size, alpha, beta) || std::isnan(p) ||
       (log_p ? p > 0 : (p < 0 || p > 1)))
     return std::numeric_limits<double>::quiet_NaN();
-  const int N = static_cast<int>(size);
   if (p == (log_p ? -std::numeric_limits<double>::infinity() : 0.0))
-    return lower_tail ? 0 : N;
-  if (p == (log_p ? 0.0 : 1.0)) return lower_tail ? N : 0;
+    return lower_tail ? 0 : size;
+  if (p == (log_p ? 0.0 : 1.0)) return lower_tail ? size : 0;
   return special::count_tails::newton_quantile(
-      0, N, size / (1 + beta / alpha), p, lower_tail, log_p, true, false,
+      0, size, size / (1 + beta / alpha), p, lower_tail, log_p, true, false,
       [&](double q) { return bbinom_log_tails(q, size, alpha, beta); },
-      [&](double x) { return bbinom_log_pmf(static_cast<int>(x), N, alpha, beta); });
+      [&](double x) { return bbinom_log_pmf(x, size, alpha, beta); });
 }
 
 template <typename Rng>

@@ -737,3 +737,19 @@ TEST_CASE("bbinom: masses and tails at large sizes") {
     CHECK(dd::qbbinom(t.lower,t.n,t.a,t.b,true,true)==t.x);
   }
 }
+
+// Exact log gamma values at 60 and 90 digits. With beta = 1 the CDF is
+// Gamma(q+1+alpha) Gamma(size+1) / (Gamma(q+1) Gamma(size+1+alpha)).
+TEST_CASE("bbinom: sizes from 1e7 to 2^53") {
+  namespace d = cppunivariate::distributions;
+  CHECK(d::dbbinom(3000000000.0, 10000000000.0, 2.5, 4.0, true) == doctest::Approx(-22.3157152483947477).epsilon(1e-13));
+  CHECK(d::dbbinom(500000000000000.0, 1000000000000000.0, 1000000.0, 1000000.0, true) == doctest::Approx(-27.510239004293303).epsilon(1e-13));
+  CHECK(d::dbbinom(12.0, 9007199254740992.0, 0.3, 2.0, true) == doctest::Approx(-13.7108797993312206).epsilon(1e-13));
+  CHECK(d::pbbinom(7000000000.0, 10000000000.0, 3.5, 1, true, true) == doctest::Approx(-1.24836230344806333).epsilon(1e-12));
+  CHECK(std::abs(d::qbbinom(-1.24836230344806333, 10000000000.0, 3.5, 1, true, true) - 7000000000.0) <= 1e-12 * 7000000000.0);
+  CHECK(d::pbbinom(1000000000000000.0, 9000000000000000.0, 40.0, 1, true, true) == doctest::Approx(-87.8889830934480464).epsilon(1e-12));
+  CHECK(std::abs(d::qbbinom(-87.8889830934480464, 9000000000000000.0, 40.0, 1, true, true) - 1000000000000000.0) <= 1e-12 * 1000000000000000.0);
+  CHECK(d::pbbinom(1000.0, 9007199254740992.0, 0.25, 1, true, true) == doctest::Approx(-7.45710511172810284).epsilon(1e-12));
+  CHECK(std::abs(d::qbbinom(-7.45710511172810284, 9007199254740992.0, 0.25, 1, true, true) - 1000.0) <= 1e-12 * 1000.0);
+  CHECK(std::isnan(d::pbbinom(3, 0x1p54, 2, 3, true, false)));
+}
