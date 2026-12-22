@@ -209,6 +209,9 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   if (std::all_of(xs.begin(), xs.end(), [&](Word w) {
         return word_double(w) == word_double(xs.front());
       })) return "unbounded";
+  // Once support and variation are checked, either smallest positive
+  // shape forces the fitted power past the binary64 overflow threshold.
+  if (std::min(upper, lower) == 1) return "poweroverflow";
   std::vector<Real> logs;
   bool wide = false, reduced = false;
   for (Word w : xs) {
@@ -219,7 +222,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   }
   Real c, k, regular, reflected;
   if (!asym::solve(logs, a, b, c, k, regular, reflected))
-    return asym_pair::propose(xs, a, b, mu);
+    return asym_pair::propose(xs, logs, a, b, mu);
   // A log error delta shifts the standardized argument by k * delta.
   // For nearly constant data this can swamp the width of a score rectangle.
   // The center can also lie outside the ordinary exp range, even when
@@ -234,7 +237,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   bool fine = steep || (wide && !reduced) || k < Real("1e-7");
   for (const Real& z : logs) {
     const Real t = abs(k*(z-c));
-    if (t >= 16 && reduced) return "defer";
+    if (t >= 16 && reduced) return asym_pair::propose(xs, logs, a, b, mu);
     if (t > 10) fine = true;
   }
   const auto& grid = fine ? asym::fine : asym::ordinary;
@@ -286,5 +289,5 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       return out.str();
     }
   }
-  return "defer";
+  return asym_pair::propose(xs, logs, a, b, mu);
 }

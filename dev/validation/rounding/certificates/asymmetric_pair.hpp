@@ -2,7 +2,7 @@
 #pragma once
 
 namespace asym_pair {
-// For log excesses ±log 2, put h = precision * log 2 and x=1/A, y=1/B.
+// Let h be precision times half the log range and x=1/A, y=1/B.
 // At the maximum h = atanh(x/h) + atanh(y/h). Taking tanh gives a
 // bounded residual at both extremes, even if the root rounds to max(x,y).
 Real solve(const Real& x, const Real& y) {
@@ -18,23 +18,32 @@ Real solve(const Real& x, const Real& y) {
   return (lo+hi)/2;
 }
 
-std::string propose(const std::vector<Word>& xs, double a, double b, double mu) {
+std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
+                    double a, double b, double mu) {
   if (xs.size() != 2) return "defer";
   using rect::Rat;
-  if (Rat(word_double(xs[0])) - Rat(mu) != Rat(1, 2) ||
-      Rat(word_double(xs[1])) - Rat(mu) != 2) return "defer";
+  // Preserve the shorter original certificate for the ordered reciprocal pair.
+  const bool reciprocal = Rat(word_double(xs[0])) - Rat(mu) == Rat(1, 2) &&
+                          Rat(word_double(xs[1])) - Rat(mu) == 2;
   const Real A(a), B(b), log2 = log(Real(2));
-  const Real h = solve(1/A, 1/B), k = h/log2;
+  const Real left = reciprocal ? -log2 : std::min(logs[0], logs[1]);
+  const Real right = reciprocal ? log2 : std::max(logs[0], logs[1]);
+  const Box zl = asym::around(asym::fine, left, asym::fine.padding);
+  const Box zr = asym::around(asym::fine, right, asym::fine.padding);
+  if (zr.lo <= zl.hi) return "defer";
+  const Real divisor = 2*Real(asym::fine.unit);
+  const Real dLo = Real(zr.lo-zl.hi)/divisor, dHi = Real(zr.hi-zl.lo)/divisor;
+  const Real h = solve(1/A, 1/B), k = h/((right-left)/2);
   // Recover location from the observation whose inverse score stays
   // nonsingular as h approaches its lower limit.
-  Real c = 0, t = 0;
+  Real c = (left+right)/2, t = 0;
   if (A < B) {
     t = log((B-1/h)/(A+1/h));
-    c = -log2 - t/k;
+    c = left - t/k;
   }
   if (A > B) {
     t = log((B+1/h)/(A-1/h));
-    c = log2 - t/k;
+    c = right - t/k;
   }
   if (!(abs(c) <= 746)) return "defer";
   const double power = double(k), scale = double(exp(c));
@@ -61,30 +70,39 @@ std::string propose(const std::vector<Word>& xs, double a, double b, double mu) 
     const Real cap = hi >= 64 ? 128 : 64;
     if ((A*hi-1)*(B*hi-1)*exp(cap) <= (A*hi+1)*(B*hi+1)) return "defer";
   } else if (hi > 2) return "defer";
-  if (!(midpoint(power, 0) < lo/log2 && hi/log2 < midpoint(power, INFINITY)))
+  if (!(midpoint(power, 0) < lo/dHi && hi/dLo < midpoint(power, INFINITY)))
     return "defer";
   const Real dt = limit >= 32 ? Real("1e-23") : Real("1e-30");
   const Box score{scaled_floor(t-dt, fine), scaled_floor(t+dt, fine)+1};
-  const Real s = exp(c-exponent*log2), ds("1e-23");
-  const Box result{scaled_floor(s-ds, fine), scaled_floor(s+ds, fine)+1};
-  if (!(ldexp(midpoint(scale, 0), -exponent) < s-ds &&
-        s+ds < ldexp(midpoint(scale, INFINITY), -exponent))) return "defer";
-  // Unequal but nearly coincident shapes can still amplify error in
-  // the inverse response. Screen both ends and all products t/k.
+  const Real s = exp(c-exponent*log2);
+  Real ds("1e-23");
+  // Screen both ends of the log odds and all interval products t/k.
+  // The two log boxes also affect k, especially for adjacent observations.
   if (A != B) {
+    if (A < B ? B*lo <= 1 : A*lo <= 1) return "defer";
     for (const Real& u : {lo, hi}) {
       const Real v = A < B ? (B-1/u)/(A+1/u) : (B+1/u)/(A-1/u);
       if (!(v > 0 && abs(log(v)-t) < dt)) return "defer";
-      for (const Real& w : {t-dt, t+dt}) {
-        const Real z = (A < B ? -log2 : log2) - w*log2/u;
-        if (!(abs(exp(z - exponent*log2)-s) < ds)) return "defer";
+    }
+    const Real endpoint = A < B ? left : right;
+    for (const Real& w : {Real(score.lo)/Real(fine), Real(score.hi)/Real(fine)}) {
+      for (const Real& r : {dLo/hi, dHi/lo}) {
+        const Real delta = endpoint - w*r - c;
+        if (abs(delta) > Real("1e-15")) return "defer";
+        // Covers the location endpoint and log 2 uncertainties as well.
+        ds = std::max(ds, abs(s*(exp(delta)-1)) + Real("1e-35"));
       }
     }
   }
+  const Box result{scaled_floor(s-ds, fine), scaled_floor(s+ds, fine)+1};
+  if (!(ldexp(midpoint(scale, 0), -exponent) < Real(result.lo)/Real(fine) &&
+        Real(result.hi)/Real(fine) < ldexp(midpoint(scale, INFINITY), -exponent)))
+    return "defer";
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(power) << ' '
-      << certified64::exact::bits(scale) << " 1 asympair " << exponent
-      << root << score << result;
+      << certified64::exact::bits(scale) << (reciprocal ? " 1 asympair " : " 1 asymgeneral ")
+      << exponent << root << score << result;
+  if (!reciprocal) out << zl << zr;
   return out.str();
 }
 }  // namespace asym_pair
