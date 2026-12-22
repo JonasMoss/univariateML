@@ -48,7 +48,7 @@ univariateML-cpp/include/cppunivariate/distributions/cmb/mle.hpp,"FitOutcome::es
 univariateML-cpp/include/cppunivariate/distributions/cmp/mle.hpp,"FitOutcome::estimate(true, r.unique)",univariateML-cpp/include/cppunivariate/distributions/cmp/README.md
 univariateML-cpp/include/cppunivariate/distributions/cmp/mle.hpp,"FitOutcome::estimate(true, r.unique)",univariateML-cpp/include/cppunivariate/distributions/cmp/README.md
 univariateML-cpp/include/cppunivariate/distributions/dblpareto/mle.hpp,"FitOutcome::estimate(true, !r.maximizers.size)",univariateML-cpp/include/cppunivariate/distributions/dblpareto/README.md
-univariateML-cpp/include/cppunivariate/distributions/dgamma/mle.hpp,out.singleton_proved = true,dev/research/evaluations/2026-11-25-dgamma2-math-report.md
+univariateML-cpp/include/cppunivariate/distributions/dgamma/mle.hpp,out.singleton_proved = true,dev/research/evaluations/2026-12-13-dgamma-uniqueness.md; dev/research/evaluations/2026-11-25-dgamma2-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/dgamma/mle.hpp,r.singleton_proved=!std::isnan(shape) || !std::isnan(rate),univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/dgamma/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/dgamma/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md; dev/research/evaluations/2026-11-25-dgamma2-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/dlaplace/mle.hpp,"FitOutcome::estimate(true, !r.not_unique)",univariateML-cpp/include/cppunivariate/distributions/dlaplace/README.md
@@ -191,7 +191,8 @@ univariateML-cpp/include/cppunivariate/distributions/sged/mle.hpp,FitOutcome::si
 univariateML-cpp/include/cppunivariate/distributions/sgomp/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/sgomp/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/sgomp/mle.hpp,r.singleton_proved=!std::isnan(b) || !std::isnan(eta),univariateML-cpp/include/cppunivariate/distributions/sgomp/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/skellam/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/skellam/README.md
-univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,out.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
+univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,r.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
+univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,best.singleton_proved=multiplicity==slash_detail::Multiplicity::Single,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 univariateML-cpp/include/cppunivariate/distributions/sn/mle.hpp,"FitOutcome::estimate(true, r.maximizers.size == 0)","TASK-254 (temporary exemption, owned by the sn-ties worktree)"
 univariateML-cpp/include/cppunivariate/distributions/snorm/mle.hpp,"FitOutcome::estimate(true, r.maximizers.size == 0)","TASK-254 (temporary exemption; expression updated after the sn-ties merge a1b53b58)"
