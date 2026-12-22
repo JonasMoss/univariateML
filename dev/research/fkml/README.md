@@ -98,9 +98,12 @@ For one dyadic sample, every global fit lies strictly inside the square.
 For a second, only the interior and the left contact edge remain possible.
 For the first sample the [endpoint and Hessian checks](interior.md)
 refine both global shape bounds to [965/2048, 1084/2048] and verify a
-strict local maximum in four dimensions. The remaining global region
-extends outside the local uniqueness box. These independent checks
-do not certify global uniqueness.
+strict local maximum in four dimensions. The [global exclusion](exclusion.md)
+then confines every possible maximizer to that local box, proving
+uniqueness for this symmetric sample. The proof checks all four
+parameters and uses symmetry only to omit reflected duplicates.
+It is a standalone calculation. General numerical fits retain their
+existing certification status.
 
 ## Mathematical results
 

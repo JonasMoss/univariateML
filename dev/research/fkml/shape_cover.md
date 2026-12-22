@@ -74,7 +74,8 @@ $\delta=7/512$, eleven anchors, and 4096 closed cells.
 | Symmetric half shapes | 144 | [7/32, 25/32] | [7/32, 25/32] |
 | Left contact | 96 | [20/32, 1] | [7/32, 21/32] |
 
-The first calculation proves every maximum is interior. The second
+The first calculation proves every maximum is interior. The subsequent
+[stationary-point exclusion](exclusion.md) proves uniqueness for that sample. The second
 excludes three edges and all corners. It leaves open whether the
 maximum is on $a=1$ or inside. These are separate research checks.
 The C++ fitter does not upgrade a fit status on the basis of the cover.

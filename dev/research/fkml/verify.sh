@@ -4,7 +4,7 @@ set -euo pipefail
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LEAN_NUM_THREADS=1
 dir=dev/research/fkml
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp"/{sample,holds,mle,restricted,interior}; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp"/{sample,holds,mle,restricted,interior,exclude}; rmdir "$tmp"' EXIT
 for name in sample holds mle restricted; do
     c++ -std=c++17 -IunivariateML-cpp/include -O2 -Wall -Wextra -Werror \
         "$dir/${name}_test.cpp" -o "$tmp/$name"
@@ -19,6 +19,9 @@ python3 -B "$dir/endpoint_cover.py"
 c++ -std=c++17 -IunivariateML-cpp/include -O2 -Wall -Wextra -Werror \
     "$dir/interior.cpp" -o "$tmp/interior"
 (cd "$dir" && python3 -B -c "from shape_cover import example; print(*example())") | "$tmp/interior"
+c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
+    "$dir/exclude.cpp" -o "$tmp/exclude"
+(cd "$dir" && python3 -B -c "from shape_cover import example; print(*example())") | "$tmp/exclude"
 python3 "$dir/joint_check.py"
 python3 "$dir/corner_check.py"
 python3 "$dir/review.py"
