@@ -130,12 +130,18 @@ as a second word.
 
 For a smaller shape of at most 1/32 the equation is divided by that shape,
 because nearly all of the probability is then a power of x. A shape equal to
-one has a closed form. Tails below 1e-290, and the far tail when the smaller
+one has a closed form. Tails below 1e-290 (below 1e-240 where long double is
+double, because the backend's power prefix then underflows), and the far tail when the smaller
 shape is an integer, use a continued fraction with two-word powers: the
 backend loses relative accuracy there.
 
 Probabilities also use two-word coordinates. The log odds route remains the
-fallback.
+fallback. A log odds whose rounding moves the tail by more than its accuracy is
+rejected there. With one moderate and one huge shape every rounded log odds may
+fail that test, as for qbeta(0.2, 20283.2, 1e18). The search then evaluates the
+tail at the nearest binary64 coordinate instead, and the final step on that
+coordinate restores the accuracy. The rounding bound uses the curvature of the
+log density, which is at most about the smaller shape.
 
 ### Two large shapes
 

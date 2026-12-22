@@ -12,8 +12,6 @@ long double n(double x,bool b){return cppunivariate::special::normal_cdf_extende
 long double g(double x,double a,bool b){return cppunivariate::special::gamma_cdf_extended(x,a,b);}
 double np(double x,bool b,bool l){return cppunivariate::special::fs_normal_p(x,b,l);}
 double nq(double x,bool b){return cppunivariate::special::fs_normal_q(x,b);}
-double tp(double x,double a,bool b,bool l){return cppunivariate::special::fs_t_p(x,a,b,l);}
-double tq(double x,double a,bool b){return cppunivariate::special::fs_t_q(x,a,b);}
 double gp(double x,double a,bool b,bool l){return cppunivariate::special::fs_gamma_p(x,a,b,l);}
 double gq(double x,double a,bool b){return cppunivariate::special::fs_gamma_q(x,a,b);}
 CPP
@@ -22,5 +20,5 @@ for opt in O0 O2; do
  c++ -std=c++17 -"$opt" -Ibuild/scratch/baseline-include -I"$boost" -c build/scratch/seam-probe.cpp -o build/scratch/seam-before.o
  c++ -std=c++17 -"$opt" -IunivariateML-cpp/include -I"$boost" -c build/scratch/seam-probe.cpp -o build/scratch/seam-after.o
  cmp build/scratch/seam-before.o build/scratch/seam-after.o
- echo "$opt: identical native object bytes for all eight extended primitives"
+ echo "$opt: identical native object bytes for all six extended primitives"
 done

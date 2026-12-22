@@ -12,6 +12,7 @@
 
 #include "constants.hpp"
 #include "tails.hpp"
+#include "beta_large.hpp"
 #include <boost/math/distributions/gamma.hpp>
 #include <boost/math/distributions/non_central_chi_squared.hpp>
 #include <boost/math/distributions/logistic.hpp>
@@ -30,6 +31,7 @@
 #include <boost/math/distributions/poisson.hpp>
 #include <boost/math/policies/policy.hpp>
 #include <boost/math/special_functions/zeta.hpp>
+#include <cerrno>
 #include <cmath>
 #include <limits>
 #include <boost/math/special_functions/gamma.hpp>
@@ -37,55 +39,120 @@
 namespace cppunivariate {
 namespace special {
 
-// Ignore numeric errors: return NaN/infinity without exceptions or errno side
-// effects. Keep Boost's precision defaults; round discrete quantiles like R.
+// Return NaN/infinity for numeric errors, without exceptions. Keep Boost's
+// precision defaults; round discrete quantiles like R. An evaluation error
+// means that a series, fraction or root search ran out of iterations and holds
+// a wrong finite value. Boost discards what a handler returns for a capped
+// series, so only a side channel can report it. errno is one, per thread and
+// without a definition in Boost's namespace that another Boost user in the
+// same program could contradict. Every backend call goes through checked().
 typedef boost::math::policies::policy<
     boost::math::policies::domain_error<boost::math::policies::ignore_error>,
     boost::math::policies::pole_error<boost::math::policies::ignore_error>,
     boost::math::policies::overflow_error<boost::math::policies::ignore_error>,
     boost::math::policies::underflow_error<boost::math::policies::ignore_error>,
     boost::math::policies::denorm_error<boost::math::policies::ignore_error>,
-    boost::math::policies::evaluation_error<boost::math::policies::ignore_error>,
+    boost::math::policies::evaluation_error<boost::math::policies::errno_on_error>,
     boost::math::policies::rounding_error<boost::math::policies::ignore_error>,
     boost::math::policies::indeterminate_result_error<boost::math::policies::ignore_error>,
     boost::math::policies::discrete_quantile<
         boost::math::policies::integer_round_up>> NoThrowPolicy;
 
+// The value of a backend call, or NaN if Boost reported an evaluation error.
+// The caller's errno is left as it was.
+template <typename Call>
+inline auto checked(Call call) -> decltype(call()) {
+  const int before=errno;
+  errno=0;
+  const auto value=call();
+  const bool failed=errno==EDOM;
+  errno=before;
+  return failed?std::numeric_limits<decltype(call())>::quiet_NaN():value;
+}
+template <typename Law, typename Real>
+inline Real law_pdf(const Law &law, Real x) { return checked([&]{ return boost::math::pdf(law, x); }); }
+template <typename Law, typename Real>
+inline Real law_cdf(const Law &law, Real x, bool lower) {
+  return checked([&]{ return lower ? boost::math::cdf(law, x)
+                                   : boost::math::cdf(boost::math::complement(law, x)); });
+}
+template <typename Law, typename Real>
+inline Real law_quantile(const Law &law, Real p, bool lower) {
+  return checked([&]{ return lower ? boost::math::quantile(law, p)
+                                   : boost::math::quantile(boost::math::complement(law, p)); });
+}
+
 template <typename Real>
 inline Real bessel_k01_unscaled(int order, Real z) {
   // Real order selects Boost's dedicated K0/K1 kernels.
-  return boost::math::cyl_bessel_k(Real(order),z,NoThrowPolicy{});
+  return checked([&]{ return boost::math::cyl_bessel_k(Real(order),z,NoThrowPolicy{}); });
 }
 
-inline double ibeta(double a,double b,double x) { return boost::math::ibeta(a,b,x,NoThrowPolicy{}); }
-inline double ibetac(double a,double b,double x) { return boost::math::ibetac(a,b,x,NoThrowPolicy{}); }
-inline double ibeta_inv(double a,double b,double x) { return boost::math::ibeta_inv(a,b,x,NoThrowPolicy{}); }
-inline double ibetac_inv(double a,double b,double x) { return boost::math::ibetac_inv(a,b,x,NoThrowPolicy{}); }
+// The backend's continued fraction for two large shapes loses digits with
+// sqrt(shape) and settles on wrong values (0.007 for 1/2 at shapes 1e20)
+// without an error of any kind, so beta_large takes over there.
+inline double ibeta_side(double a,double b,double x,bool lower) {
+  if (beta_large::applies(a,b) && x>0 && x<1)
+    return beta_large::natural_tail(x,a,b,lower);
+  return checked([&]{ return lower ? boost::math::ibeta(a,b,x,NoThrowPolicy{})
+                                   : boost::math::ibetac(a,b,x,NoThrowPolicy{}); });
+}
+inline double ibeta(double a,double b,double x) { return ibeta_side(a,b,x,true); }
+inline double ibetac(double a,double b,double x) { return ibeta_side(a,b,x,false); }
+// Smallest value of ibeta that is known to be accurate. The backend builds a
+// tail up from a power term that is smaller by up to (650^39)/39!=1e63, so in
+// double arithmetic that term is already subnormal for tails near 1e-245.
+constexpr double ibeta_smallest=
+    std::numeric_limits<ExtendedReal>::min_exponent>-2000 ? 1e-240 : 1e-290;
+// Below about 1e-90 the backend's inverses start root searches that stop at
+// wrong points, or throw from an internal default policy. Refuse there; the
+// beta family's own quantile has no such limit.
+constexpr double ibeta_inv_smallest=1e-80;
+inline double ibeta_inv(double a,double b,double x) {
+  if (x>0 && x<ibeta_inv_smallest) return kNaN;
+  return checked([&]{ return boost::math::ibeta_inv(a,b,x,NoThrowPolicy{}); });
+}
+inline double ibetac_inv(double a,double b,double x) {
+  if (x>0 && x<ibeta_inv_smallest) return kNaN;
+  return checked([&]{ return boost::math::ibetac_inv(a,b,x,NoThrowPolicy{}); });
+}
 
-inline double gamma_p(double a, double x) { return boost::math::gamma_p(a,x,NoThrowPolicy{}); }
-inline double gamma_q(double a, double x) { return boost::math::gamma_q(a,x,NoThrowPolicy{}); }
+// The backend's gamma series run out near the mean from shapes around 1e10.
+// The centered integral has no such limit.
+inline double gamma_tail_after_failure(double a,double x,bool lower) {
+  if (!(a>=16 && x>0 && std::isfinite(a) && std::isfinite(x))) return kNaN;
+  return tail_probability(gamma_log_tails(std::log(x),a,x),lower,false);
+}
+inline double gamma_p(double a, double x) {
+  const double value=checked([&]{ return boost::math::gamma_p(a,x,NoThrowPolicy{}); });
+  return std::isnan(value)?gamma_tail_after_failure(a,x,true):value;
+}
+inline double gamma_q(double a, double x) {
+  const double value=checked([&]{ return boost::math::gamma_q(a,x,NoThrowPolicy{}); });
+  return std::isnan(value)?gamma_tail_after_failure(a,x,false):value;
+}
 
-inline double zeta(double s) { return boost::math::zeta(s, NoThrowPolicy{}); }
+inline double zeta(double s) { return checked([&]{ return boost::math::zeta(s, NoThrowPolicy{}); }); }
 
 inline double pnchisq(double x, double df, double ncp, bool lower) {
   const boost::math::non_central_chi_squared_distribution<double, NoThrowPolicy> dist(df,ncp);
-  return lower ? boost::math::cdf(dist,x) : boost::math::cdf(boost::math::complement(dist,x));
+  return law_cdf(dist, x, lower);
 }
 
 // --- log-gamma family ------------------------------------------------------
 
-inline double expint_e1(double x) { return boost::math::expint(1, x, NoThrowPolicy{}); }
+inline double expint_e1(double x) { return checked([&]{ return boost::math::expint(1, x, NoThrowPolicy{}); }); }
 
-inline double digamma(double x) { return boost::math::digamma(x, NoThrowPolicy{}); }
+inline double digamma(double x) { return checked([&]{ return boost::math::digamma(x, NoThrowPolicy{}); }); }
 
-inline double trigamma(double x) { return boost::math::trigamma(x, NoThrowPolicy{}); }
+inline double trigamma(double x) { return checked([&]{ return boost::math::trigamma(x, NoThrowPolicy{}); }); }
 
-inline double tetragamma(double x) { return boost::math::polygamma(2, x, NoThrowPolicy{}); }
+inline double tetragamma(double x) { return checked([&]{ return boost::math::polygamma(2, x, NoThrowPolicy{}); }); }
 
 inline double psigamma(double x, int deriv) {
-  if (deriv == 0) return boost::math::digamma(x, NoThrowPolicy{});
-  if (deriv == 1) return boost::math::trigamma(x, NoThrowPolicy{});
-  return boost::math::polygamma(deriv, x, NoThrowPolicy{});
+  if (deriv == 0) return checked([&]{ return boost::math::digamma(x, NoThrowPolicy{}); });
+  if (deriv == 1) return checked([&]{ return boost::math::trigamma(x, NoThrowPolicy{}); });
+  return checked([&]{ return boost::math::polygamma(deriv, x, NoThrowPolicy{}); });
 }
 
 inline double lgamma(double x) { return std::lgamma(x); }
@@ -110,7 +177,7 @@ inline double lgamma1p(double x) {
 
 // Gamma(x)/Gamma(x+delta), without subtracting logarithms.
 inline double gamma_delta_ratio(double x, double delta) {
-  return boost::math::tgamma_delta_ratio(x, delta, NoThrowPolicy{});
+  return checked([&]{ return boost::math::tgamma_delta_ratio(x, delta, NoThrowPolicy{}); });
 }
 
 // log Gamma(nu/2+1/2)/Gamma(nu/2) - log(nu/2)/2.
@@ -153,7 +220,7 @@ inline double lbeta(double a, double b) {
   return lgamma(a) + lgamma(b) - lgamma(a + b);
 }
 
-inline double owens_t(double h, double a) { return boost::math::owens_t(h, a, NoThrowPolicy{}); }
+inline double owens_t(double h, double a) { return checked([&]{ return boost::math::owens_t(h, a, NoThrowPolicy{}); }); }
 
 // --- normal density (kept inline; closed-form is fine) --------------------
 
@@ -223,15 +290,22 @@ inline double dnbinom(double x, double size, double prob, bool log) {
 inline double pnorm(double x, double mean, double sd, bool lower_tail,
                     bool log_p) {
   const boost::math::normal_distribution<double, NoThrowPolicy> d(mean, sd);
-  const double p = lower_tail ? boost::math::cdf(d, x) : boost::math::cdf(boost::math::complement(d, x));
-  return log_p ? std::log(p) : p;
+  const double p = law_cdf(d, x, lower_tail);
+  if (!log_p) return p;
+  if (p >= std::numeric_limits<double>::min() || !std::isfinite(x) || std::isnan(p)) return std::log(p);
+  return normal_log_upper(std::fabs((x-mean)/sd));
+}
+// Logarithm of a backend tail. Below the normal range the tail has lost its
+// digits, so refuse unless x is an end of the support.
+inline double backend_log(double p, bool support_end) {
+  return p >= std::numeric_limits<double>::min() || support_end ? std::log(p) : kNaN;
 }
 
 inline double qnorm(double p, double mean, double sd, bool lower_tail,
                     bool log_p) {
   const boost::math::normal_distribution<double, NoThrowPolicy> d(mean, sd);
   if (log_p) p = std::exp(p);
-  return lower_tail ? boost::math::quantile(d, p) : boost::math::quantile(boost::math::complement(d, p));
+  return law_quantile(d, p, lower_tail);
 }
 
 // --- logistic cdf / quantile -----------------------------------------------
@@ -239,15 +313,15 @@ inline double qnorm(double p, double mean, double sd, bool lower_tail,
 inline double plogis(double x, double location, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::logistic_distribution<double, NoThrowPolicy> d(location, scale);
-  const double p = lower_tail ? boost::math::cdf(d, x) : boost::math::cdf(boost::math::complement(d, x));
-  return log_p ? std::log(p) : p;
+  const double p = law_cdf(d, x, lower_tail);
+  return log_p ? backend_log(p, !std::isfinite(x)) : p;
 }
 
 inline double qlogis(double p, double location, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::logistic_distribution<double, NoThrowPolicy> d(location, scale);
   if (log_p) p = std::exp(p);
-  return lower_tail ? boost::math::quantile(d, p) : boost::math::quantile(boost::math::complement(d, p));
+  return law_quantile(d, p, lower_tail);
 }
 
 // --- gamma pdf / cdf / quantile -------------------------------------------
@@ -262,21 +336,21 @@ inline double dgamma(double x, double shape, double scale, bool log) {
     return -std::lgamma(shape) - shape * std::log(scale) +
            (shape - 1.0) * std::log(x) - x / scale;
   }
-  return boost::math::pdf(boost::math::gamma_distribution<double, NoThrowPolicy>(shape, scale), x);
+  return law_pdf(boost::math::gamma_distribution<double, NoThrowPolicy>(shape, scale), x);
 }
 
 inline double pgamma(double x, double shape, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::gamma_distribution<double, NoThrowPolicy> d(shape, scale);
-  const double p = lower_tail ? boost::math::cdf(d, x) : boost::math::cdf(boost::math::complement(d, x));
-  return log_p ? std::log(p) : p;
+  const double p = law_cdf(d, x, lower_tail);
+  return log_p ? backend_log(p, x == 0 || !std::isfinite(x)) : p;
 }
 
 inline double qgamma(double p, double shape, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::gamma_distribution<double, NoThrowPolicy> d(shape, scale);
   if (log_p) p = std::exp(p);
-  return lower_tail ? boost::math::quantile(d, p) : boost::math::quantile(boost::math::complement(d, p));
+  return law_quantile(d, p, lower_tail);
 }
 
 // --- student-t pdf / cdf / quantile ---------------------------------------
@@ -290,47 +364,47 @@ inline double dt(double x, double df, bool log) {
     return log_t_mode(df) -
            ((df + 1.0) / 2.0) * std::log1p(x * x / df);
   }
-  return boost::math::pdf(boost::math::students_t_distribution<double, NoThrowPolicy>(df), x);
+  return law_pdf(boost::math::students_t_distribution<double, NoThrowPolicy>(df), x);
 }
 
 inline double pt(double x, double df, bool lower_tail, bool log_p) {
   const boost::math::students_t_distribution<double, NoThrowPolicy> d(df);
-  const double p = lower_tail ? boost::math::cdf(d, x) : boost::math::cdf(boost::math::complement(d, x));
-  return log_p ? std::log(p) : p;
+  const double p = law_cdf(d, x, lower_tail);
+  return log_p ? backend_log(p, !std::isfinite(x)) : p;
 }
 
 inline double qt(double p, double df, bool lower_tail, bool log_p) {
   const boost::math::students_t_distribution<double, NoThrowPolicy> d(df);
   if (log_p) p = std::exp(p);
-  return lower_tail ? boost::math::quantile(d, p) : boost::math::quantile(boost::math::complement(d, p));
+  return law_quantile(d, p, lower_tail);
 }
 
 inline double beta_pdf(double x, double a, double b) {
   const boost::math::beta_distribution<double, NoThrowPolicy> d(a, b);
-  return boost::math::pdf(d, x);
+  return law_pdf(d, x);
 }
 
 inline double beta_cdf(double x, double a, double b, bool lower_tail) {
+  if (beta_large::applies(a,b)) return ibeta_side(a,b,x,lower_tail);
   const boost::math::beta_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::cdf(d, x)
-                    : boost::math::cdf(boost::math::complement(d, x));
+  return law_cdf(d, x, lower_tail);
 }
 
 inline double beta_quantile(double x, double a, double b, bool lower_tail) {
+  if (x>0 && x<ibeta_inv_smallest) return kNaN;
   const boost::math::beta_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::quantile(d, x)
-                    : boost::math::quantile(boost::math::complement(d, x));
+  return law_quantile(d, x, lower_tail);
 }
 
 inline double binomial_pdf(double x, double a, double b) {
   const boost::math::binomial_distribution<double, NoThrowPolicy> d(a, b);
-  return boost::math::pdf(d, x);
+  return law_pdf(d, x);
 }
 
 inline double binomial_cdf(double x, double a, double b, bool lower_tail) {
+  if (beta_large::applies(x+1,a-x) && b>0 && b<1) return ibeta_side(x+1,a-x,b,!lower_tail);
   const boost::math::binomial_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::cdf(d, x)
-                    : boost::math::cdf(boost::math::complement(d, x));
+  return law_cdf(d, x, lower_tail);
 }
 
 // Boost's discrete quantile rounding can keep advancing after a failed root
@@ -358,30 +432,28 @@ inline double binomial_quantile(double x, double a, double b, bool lower_tail) {
 
 inline double inverse_gaussian_pdf(double x, double a, double b) {
   const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return boost::math::pdf(d, x);
+  return law_pdf(d, x);
 }
 
 inline double inverse_gaussian_cdf(double x, double a, double b, bool lower_tail) {
   const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::cdf(d, x)
-                    : boost::math::cdf(boost::math::complement(d, x));
+  return law_cdf(d, x, lower_tail);
 }
 
 inline double inverse_gaussian_quantile(double x, double a, double b, bool lower_tail) {
   const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::quantile(d, x)
-                    : boost::math::quantile(boost::math::complement(d, x));
+  return law_quantile(d, x, lower_tail);
 }
 
 inline double negative_binomial_pdf(double x, double a, double b) {
   const boost::math::negative_binomial_distribution<double, NoThrowPolicy> d(a, b);
-  return boost::math::pdf(d, x);
+  return law_pdf(d, x);
 }
 
 inline double negative_binomial_cdf(double x, double a, double b, bool lower_tail) {
+  if (beta_large::applies(a,x+1) && b>0 && b<1) return ibeta_side(a,x+1,b,lower_tail);
   const boost::math::negative_binomial_distribution<double, NoThrowPolicy> d(a, b);
-  return lower_tail ? boost::math::cdf(d, x)
-                    : boost::math::cdf(boost::math::complement(d, x));
+  return law_cdf(d, x, lower_tail);
 }
 
 inline double negative_binomial_quantile(double x, double a, double b, bool lower_tail) {
@@ -395,13 +467,14 @@ inline double negative_binomial_quantile(double x, double a, double b, bool lowe
 
 inline double poisson_pdf(double x, double a) {
   const boost::math::poisson_distribution<double, NoThrowPolicy> d(a);
-  return boost::math::pdf(d, x);
+  return law_pdf(d, x);
 }
 
 inline double poisson_cdf(double x, double a, bool lower_tail) {
   const boost::math::poisson_distribution<double, NoThrowPolicy> d(a);
-  return lower_tail ? boost::math::cdf(d, x)
-                    : boost::math::cdf(boost::math::complement(d, x));
+  const double value=law_cdf(d, x, lower_tail);
+  // P(X<=x) is the upper gamma tail at shape x+1.
+  return std::isnan(value) && x>=0 ? gamma_tail_after_failure(std::floor(x)+1,a,!lower_tail) : value;
 }
 
 inline double poisson_quantile(double x, double a, bool lower_tail) {
@@ -415,8 +488,8 @@ inline double poisson_quantile(double x, double a, bool lower_tail) {
 
 
 // Extended precision tail primitives for the package-owned transformed laws.
-inline ExtendedReal normal_cdf_extended(double x, bool lower) { const boost::math::normal_distribution<ExtendedReal, NoThrowPolicy> d; return lower ? boost::math::cdf(d, static_cast<ExtendedReal>(x)) : boost::math::cdf(boost::math::complement(d, static_cast<ExtendedReal>(x))); }
-inline ExtendedReal gamma_cdf_extended(double x, double a, bool lower) { const boost::math::gamma_distribution<ExtendedReal, NoThrowPolicy> d(a); return lower ? boost::math::cdf(d, static_cast<ExtendedReal>(x)) : boost::math::cdf(boost::math::complement(d, static_cast<ExtendedReal>(x))); }
+inline ExtendedReal normal_cdf_extended(double x, bool lower) { const boost::math::normal_distribution<ExtendedReal, NoThrowPolicy> d; return law_cdf(d, static_cast<ExtendedReal>(x), lower); }
+inline ExtendedReal gamma_cdf_extended(double x, double a, bool lower) { const boost::math::gamma_distribution<ExtendedReal, NoThrowPolicy> d(a); return law_cdf(d, static_cast<ExtendedReal>(x), lower); }
 
 // Log-tail primitives for the package-owned Fernandez--Steel families.
 // Evaluate the smaller tail first, retaining complements with log1p/expm1.
@@ -426,7 +499,7 @@ inline double fs_log1mexp(double x) {
 inline double fs_normal_p(double x, bool lower, bool log_p) {
   const double a = std::fabs(x);
   const boost::math::normal_distribution<ExtendedReal, NoThrowPolicy> d;
-  const ExtendedReal tail = boost::math::cdf(boost::math::complement(d, (ExtendedReal)a));
+  const ExtendedReal tail = law_cdf(d, (ExtendedReal)a, false);
   double lp = (double)std::log(tail);
   if (tail < std::numeric_limits<ExtendedReal>::min() && std::isfinite(a)) {
     // Mills expansion: terms decrease rapidly in the underflow region.
@@ -467,71 +540,17 @@ inline double fs_normal_q(double lp, bool lower) {
   if (lp == kNegInf) return lower ? kNegInf : kPosInf;
   const boost::math::normal_distribution<ExtendedReal, NoThrowPolicy> d;
   const double q = lp < std::log(std::numeric_limits<ExtendedReal>::min()) + CPPUNIV_EXTENDED_LITERAL(2.0,2.0L) ? fs_log_quantile(lp, [](double x) { return fs_normal_p(x,false,true); })
-      : (double)boost::math::quantile(boost::math::complement(d, std::exp((ExtendedReal)lp)));
+      : (double)law_quantile(d, std::exp((ExtendedReal)lp), false);
   return lower ? -q : q;
 }
 
-// Continued fraction for the incomplete beta used only when the direct
-// Student tail underflows. The logarithmic prefactor is never exponentiated.
-inline double fs_beta_fraction(double a, double b, double x) {
-  const double tiny = 1e-300;
-  double c=1.0, d=1.0-(a+b)*x/(a+1.0);
-  if (std::fabs(d)<tiny) d=tiny;
-  d=1.0/d;
-  double h=d;
-  for (int m=1;m<=10000;++m) {
-    const double m2=2.0*m;
-    double aa=m*(b-m)*x/((a+m2-1.0)*(a+m2));
-    d=1.0+aa*d; if(std::fabs(d)<tiny) d=tiny;
-    c=1.0+aa/c; if(std::fabs(c)<tiny) c=tiny;
-    d=1.0/d; h*=d*c;
-    aa=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1.0));
-    d=1.0+aa*d; if(std::fabs(d)<tiny) d=tiny;
-    c=1.0+aa/c; if(std::fabs(c)<tiny) c=tiny;
-    d=1.0/d;
-    const double change=d*c; h*=change;
-    if(std::fabs(change-1.0)<4e-16) return h;
-  }
-  return kNaN;
-}
-inline double fs_t_p(double x, double nu, bool lower, bool log_p) {
-  const double a = std::fabs(x);
-  // In this range the first relative tail correction is bounded in size
-  // by O((1+x^2)^2/nu), below binary64 tail accuracy. Crucially, do not
-  // form x^2/nu first: it can underflow before multiplication by nu.
-  if (nu>=1e16 && 4*std::log1p(a)<std::log(nu)+std::log(1e-16))
-    return tail_probability(tails_from_log(normal_log_upper(a),x<0),lower,log_p);
-  const boost::math::students_t_distribution<ExtendedReal, NoThrowPolicy> d(nu);
-  const ExtendedReal tail = boost::math::cdf(boost::math::complement(d, (ExtendedReal)a));
-  double lp = (double)std::log(tail);
-  if (tail == CPPUNIV_EXTENDED_LITERAL(0.0,0.0L) && std::isfinite(a)) {
-    const double logz = -std::log1p(a/std::sqrt(nu)*(a/std::sqrt(nu)));
-    const double stable_logz = std::isfinite(logz) ? logz : std::log(nu)-2.0*std::log(a);
-    const double z = std::exp(stable_logz);
-    const double aa=nu/2.0;
-    if (z==1.0) return kNaN; // complementary beta argument was rounded away
-    // Gamma ratio from Boost avoids cancellation at large degrees of freedom.
-    const double logbeta = std::log(boost::math::tgamma_delta_ratio(aa,0.5,NoThrowPolicy{})) + 0.5*std::log(cppunivariate::pi);
-    lp = -std::log(2.0) + aa*stable_logz + 0.5*std::log1p(-z)
-        - logbeta + std::log(fs_beta_fraction(aa,0.5,z)/aa);
-  }
-  if (!(lp<=0)) return kNaN;
-  if ((x < 0.0) != lower) lp=fs_log1mexp(lp);
-  return log_p ? lp : std::exp(lp);
-}
-inline double fs_t_q(double lp, double nu, bool lower) {
-  if (lp > -std::log(2.0)) return fs_t_q(fs_log1mexp(lp), nu, !lower);
-  if (lp == kNegInf) return lower ? kNegInf : kPosInf;
-  const boost::math::students_t_distribution<ExtendedReal, NoThrowPolicy> d(nu);
-  const double q = lp < std::log(std::numeric_limits<ExtendedReal>::min()) + CPPUNIV_EXTENDED_LITERAL(2.0,2.0L) ? fs_log_quantile(lp, [&](double x) { return fs_t_p(x,nu,false,true); })
-      : (double)boost::math::quantile(boost::math::complement(d,std::exp((ExtendedReal)lp)));
-  return lower ? -q : q;
-}
 inline double fs_gamma_p(double x, double shape, bool lower, bool log_p) {
   if (x == kPosInf) return lower ? (log_p ? 0.0 : 1.0) : (log_p ? kNegInf : 0.0);
   const boost::math::gamma_distribution<ExtendedReal, NoThrowPolicy> d(shape);
-  const ExtendedReal p=boost::math::cdf(d,(ExtendedReal)x);
-  const ExtendedReal q=boost::math::cdf(boost::math::complement(d,(ExtendedReal)x));
+  const ExtendedReal p=law_cdf(d,(ExtendedReal)x,true);
+  const ExtendedReal q=law_cdf(d,(ExtendedReal)x,false);
+  if ((std::isnan(p) || std::isnan(q)) && shape>=16 && x>0)
+    return tail_probability(gamma_log_tails(std::log(x),shape,x),lower,log_p);
   double lp=(double)std::log(p), lq=(double)std::log(q);
   if(q<std::numeric_limits<ExtendedReal>::min() && std::isfinite(x)) {
     double sum=1.0, term=1.0;
@@ -562,8 +581,7 @@ inline double fs_gamma_q(double lp, double shape, bool lower) {
   if(!lower && lp < std::log(std::numeric_limits<ExtendedReal>::min()) + CPPUNIV_EXTENDED_LITERAL(2.0,2.0L))
     return fs_log_quantile(lp,[&](double x) { return fs_gamma_p(x,shape,false,true); });
   const ExtendedReal p=std::exp((ExtendedReal)lp);
-  return (double)(lower ? boost::math::quantile(d,p)
-      : boost::math::quantile(boost::math::complement(d,p)));
+  return (double)law_quantile(d,p,lower);
 }
 
 } // namespace special

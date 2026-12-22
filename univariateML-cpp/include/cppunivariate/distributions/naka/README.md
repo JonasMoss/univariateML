@@ -124,6 +124,11 @@ Near x^2=scale at large shape, rounding x^2 before centering can change the dens
 
 The large-shape CDF uses the same squared-radius residual to standardize a centered log-gamma integral. Forming a rounded gamma argument from 2*log(q)+log(shape)-log(scale) would lose that displacement before tail evaluation.
 
+The natural tail is used for a log only while it is a normal number. A subnormal
+one has lost digits, and its log was wrong by up to 0.5; a continued fraction in
+log coordinates takes over there. Its loops return NaN if
+they run out.
+
 The inverse halves the two-word sum of the log gamma quantile (see the [gamma dossier](../gamma/README.md)) and log(scale/shape), so squares never leave the binary64 range and the exponent is rounded once.
 
 ## Details
