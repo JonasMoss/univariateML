@@ -3,6 +3,7 @@ module
 public import UnivariateML.Family.AsymmetricProfile
 public import UnivariateML.Family.AsymmetricMidpoint
 public import UnivariateML.Family.AsymmetricGap
+public import UnivariateML.Family.AsymmetricSymmetry
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -14,6 +15,8 @@ Subtract an observed log excess from all observations and the fitted location.
 Repeats of the pivot then have exactly zero displacement, even when the power
 would magnify any uncertainty in an individual log beyond the working range.
 Bound responses directly at both ends of each location interval.
+At an exact scale tie a pairing of the sample indices can certify the
+scale independently of the precision of the log enclosures.
 ## Deviations
 The test is sufficient. It requires a finite positive power word and
 enough precision to separate the endpoint scores.
@@ -150,7 +153,8 @@ private theorem above_rounds {m : ℚ} {s : ℝ} {c : Box} {b : ℕ}
   exact signed_cell fb ⟨.inl lo, .inl hi⟩
 
 def Accept (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (c k : Box)
-    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool) :=
+    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool)
+    (mirror : Option (Fin n → Fin n)) :=
   (∀ i, finite (xs i)) ∧ (∃ i j, rational (xs i) ≠ rational (xs j)) ∧
   (∀ i, 0 < rational (xs i) - f.threshold ∧
     LogCheck 16 48 (rational (xs i) - f.threshold) (z i)) ∧
@@ -160,17 +164,23 @@ def Accept (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) 
   (width f.upper f.lower y k.lo l).hi ≤ 0 ∧
   0 ≤ (width f.upper f.lower y k.hi r).lo ∧
   Profile.Transport y c k l.c ∧ finite a ∧ Fits k a ∧ DirectLog 6 48 2 logTwoBox ∧
-  ScaleTest f n (rational (xs pivot) - f.threshold) c (z pivot) pivotScale out
+  match mirror with
+  | none => ScaleTest f n (rational (xs pivot) - f.threshold) c (z pivot) pivotScale out
+  | some σ =>
+    match out with
+    | .word _ _ b => pivotScale = false ∧ Symmetry.Check f xs σ b
+    | .limit _ => False
 
 instance (f : Model) (xs : Fin n → ℕ) (pivot : Fin n) (z : Fin n → Box) (c k : Box)
-    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool) :
-    Decidable (Accept f xs pivot z c k l r a out pivotScale) := by
-  unfold Accept finite
-  infer_instance
+    (l r : Probe n) (a : ℕ) (out : Pair.Levels.Scale) (pivotScale : Bool)
+    (mirror : Option (Fin n → Fin n)) :
+    Decidable (Accept f xs pivot z c k l r a out pivotScale mirror) := by
+  cases mirror <;> cases out <;> unfold Accept finite <;> infer_instance
 
 theorem certified {f : Model} {xs : Fin n → ℕ} {pivot : Fin n} {z : Fin n → Box} {c k : Box}
     {l r : Probe n} {a : ℕ} {out : Pair.Levels.Scale} {pivotScale : Bool}
-    (h : Accept f xs pivot z c k l r a out pivotScale) :
+    {mirror : Option (Fin n → Fin n)}
+    (h : Accept f xs pivot z c k l r a out pivotScale mirror) :
     (∀ i, finite (xs i)) ∧
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
@@ -210,8 +220,14 @@ theorem certified {f : Model} {xs : Fin n → ℕ} {pivot : Fin n} {z : Fin n �
     tl.1 tr.1 hp.1 hc' hw' bu eu ev
     (wu.2.trans (Rat.cast_nonpos.mpr low)) ((Rat.cast_nonneg.mpr high).trans wv.1) move
   refine ⟨fin, p, hp, hm, hu, fits_correct fa fp fit, ?_⟩
+  cases mirror
+  case some σ =>
+    cases out with
+    | limit _ => exact False.elim result
+    | word _ _ _ => exact Symmetry.certified (Nat.zero_lt_of_lt i.isLt) ha hx hp.1 hp.2 hc result.2
   have center : (diff c (Pair.negBox (z pivot))).Has (log p.2) := by
     simpa only [x, sub_neg_eq_add, sub_add_cancel] using diff_has offset (Pair.neg_has (hy pivot))
+  simp only at result
   unfold ScaleTest at result
   split at result
   · cases out with
