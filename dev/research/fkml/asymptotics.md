@@ -453,6 +453,8 @@ proving eventual binding.
 
 An endpoint shape exactly one changes the boundary density and invalidates
 the uniform positive lower bound on $\beta$. Contact edges and the uniform
-corner require a separate argument. This result concerns exact global
+corner are treated in [the contact analysis](contact.md).
+The leading edge expansion is only pointwise, as the
+[drifting shape example](review.md#estimator-laws) shows. This result concerns exact global
 optimization. It does not certify a search algorithm or give finite-sample
 almost-everywhere uniqueness. No formal verification is claimed.

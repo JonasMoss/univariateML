@@ -76,7 +76,10 @@ so $1+h_j=s(1+c_j)$.
   $n(\hat c_L-\hat c_R)\Rightarrow E_R-E_L$.
   In particular the probability of exact uniform tends to **zero**.
   Equal shapes would force equal endpoint displacements, and independent
-  exponential limits differ almost surely.
+  exponential limits differ almost surely. Both shapes are strictly
+  below one with limiting probability $1/2$. Each of the two ways
+  to have just one shape equal to one has limiting probability $1/4$,
+  by the derivative argument below.
 * If only shape $j$ is free, let $k$ be the held side. The limits of
   $(n\hat h_j,n\hat h_k)$ are $(-E_j,-\min(E_j,E_k))$.
   Thus $n\hat c_j\Rightarrow(E_k-E_j)_+$ and $n(\hat s-1)$
@@ -87,6 +90,61 @@ so $1+h_j=s(1+c_j)$.
 In all three cases the limit of twice the gain over truth is minus
 the sum of the two limiting displacements plus $JT^2$ in the first
 case only. All limits in each case are joint.
+
+### Direct test of uniform selection at held location
+
+There is a second proof that uses an explicit feasible competitor.
+It bypasses all localization, score-process and argmax arguments.
+It also gives the missing exact-uniform selection probability of
+**one half** when just one shape is free and the scale is free.
+
+Standardize to true location zero and scale one. With probability
+tending to one both sample extremes straddle zero. Orient the sample
+by reflection so that its longer required radius is on the left.
+Write $m$ for that side's gap to truth and $k$ for the other gap,
+so $0<m<k<1$. The best centered uniform has scale $1-m$.
+When the left shape is free, take the competitor
+
+$$
+ s=1-k,\qquad a=\frac{s}{1-m+n^{-2}},\qquad b=1.
+$$
+
+The shorter side touches its extreme at positive density while the
+longer side has clearance $n^{-2}$. Write $y_i$ for inward distance
+from the true left endpoint and $p_i$ for the competitor's fitted CDF.
+Then $(y_i-m+n^{-2})/s=p_i^a/a+p_i$, valid also at $p_i=1$.
+With $\delta=1-a=O_p(1/n)$ the log gain over the best centered uniform is
+
+$$
+ n\log((1-m)/s)-
+ \sum_i\log\big[(1+p_i^{-\delta})/2\big]
+ = n(k-m)/2+o_p(1).
+$$
+
+Indeed $m,k=O_p(1/n)$ by [the joint extreme law](theory.md).
+The inverse identity implies $\max_i|\log p_i|=O_p(\log n)$
+since $p_i^a/a+p_i\le (1+1/a)p_i^a$.
+Consequently the log of the ratio $(p_i^a/a+p_i)/(2p_i)$ is
+uniformly $O_p((\log n)/n)$. The average of $\log(y_i/2)$
+tends to $-1$ by the law of large numbers simultaneously for both
+orientations. Replacing $y_i$ by $y_i-m+n^{-2}$ changes this average
+by $o_p(1)$. On $m\le M/n$ the $O_p(1)$ observations below $2M/n$
+cost at most $O_p(\log n)$ each with high probability, since the
+true minimum exceeds $n^{-2}$ with high probability. Above $2M/n$
+the total change is bounded by $C_M n^{-1}\sum_i1/y_i=O_p(\log n)$
+by the truncated reciprocal bound in the proof below. Take $M$ large.
+Thus the average of $\log p_i$ tends to $-1$. Expanding
+$\log[(1+e^z)/2]=z/2+O(z^2)$ gives the displayed gain, since
+$n\delta=n(k-m)+o_p(1)$.
+
+The gain converges to $|E_L-E_R|/2$, strictly positive almost surely.
+With two free shapes the longer side is always available, proving
+asymptotic exclusion of the exact uniform. With one free shape it is
+available half the time by reflection. When the longer side is held,
+its required radius forces scale at least $1-m$ and the centered
+uniform achieves the density bound at every observation. Any other
+shape loses strictly on interior observations. This proves the
+one-half claim. With both shapes held the fit is always uniform.
 
 ## One contact side
 
@@ -132,7 +190,8 @@ contact shape impose $c=u_j-1\ge0$ as follows.
    optimum is zero. Otherwise any nonzero contact row optimizes at
    $-E$. For a held contact shape there is no additional inequality.
 
-Here a zero row gives no contribution. The limit of twice the gain relative to truth is twice the displayed
+Here a zero row gives no contribution. The limit of twice the gain
+relative to truth is twice the displayed
 optimum. This is joint with the limiting scaled sample gaps on contact
 and fractional sides. To see feasibility of the limiting restrictions,
 observe that only faster terms in $c$ disappear. Boundary points
@@ -336,7 +395,7 @@ such pair near zero is feasible subject to coverage. The componentwise
 smallest limiting displacements are precisely those in the statement.
 The same upper and lower argument proves the claims for held location.
 
-### Exact selection and clearance with both location and scale free
+### Exact selection and clearance at uniform truth
 
 We detail the finer uniform-truth assertions. With high probability
 the minimum, the gap from first to second on each side, and all
@@ -364,6 +423,22 @@ small clearance, and the opposite one is bounded (including when
 the opposite face is touched). Their original slice derivatives
 cost at most a log polynomial. This proves the upper bound.
 
+This derivative bound also applies in the ambient physical chart when
+location is held, because the proof only used the stochastic rates,
+spacing bounds and positive likelihood. With both shapes free, suppose
+both fitted deficits are strictly positive. Holding both endpoints
+fixed and replacing $1+c_j$ by $(1+c_j)e^q$ and $s$ by $se^{-q}$
+preserves location for both signs of small $q$. The derivative along
+this path at zero must vanish. Dividing by $\sqrt n$, its upper
+bound converges under the coupling to $Z_L+Z_R-JT$, strictly negative
+on $Z_L+Z_R<0$. Thus at least one shape then equals one eventually.
+Both cannot do so since $n(\hat c_L-\hat c_R)$ has a nonzero
+limit almost surely, and its sign selects the side with smaller
+deficit. The two signs have equal probability independently of the
+Gaussian score. On $Z_L+Z_R>0$ both deficits have strictly positive
+root-$n$ limits. This proves the stated held-location probabilities.
+
+Return to free location and scale.
 The projected Gaussian optimum has strictly negative residual on
 every inactive shape almost surely, by nonsingularity and the finite
 number of possible active sets. A positive fitted shape deficit there
@@ -389,8 +464,8 @@ yields $n^{3/2}x_*=\sqrt n\hat c_j+o_p(1)$, as claimed.
 ## Limits of the argument
 
 The contact proof does not establish general uniqueness of finite
-maximizers. The finer selection and clearance assertions above use
-uniform truth with both location and scale free. The leading joint
+maximizers. The finer clearance assertions above use uniform truth with both
+location and scale free. The leading joint
 laws for the other contact fits alone do not settle every exact
 active set or smaller clearance scale. Shapes outside the fitted
 square and holds in median–IQR coordinates are separate problems.
