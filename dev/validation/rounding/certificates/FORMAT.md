@@ -209,6 +209,29 @@ The scaleBox encloses the scale divided by 2ᵉ. Lean restores its entire
 interval before checking the scale word. See the
 [scalar test](stress_shapes.md#scalar-fallback-for-the-other-69-finite-pairs).
 
+### General pair and power overflow
+
+For two distinct positive excesses in either order, the same models also accept
+
+```text
+ok shape2 scale 1 asymgeneral e H t scaleBox zLo zHi
+```
+
+The fields through scaleBox have the same bounds and divisors as
+`asympair`. The last two boxes enclose the logs of the smaller and larger
+exact excesses, respectively. Their absolute integer bound is 10⁸⁰
+exclusive and the divisor is 10⁶⁰. The log boxes must be separated.
+H now encloses shape2 times half the log range. Equal shapes use the
+midpoint of the two logs for log scale. Otherwise the choice of t uses
+the same smaller or larger observation as before.
+
+The single token `poweroverflow` certifies a unique maximum with shape2
+strictly above the last finite binary64 rounding cut. No scale word is
+claimed. For any permitted sample size Lean checks finite data, at least
+two distinct observations, exact excesses in [2⁻¹⁰⁷⁴, 2¹⁰²⁵] and
+min(A,B) = 2⁻¹⁰⁷⁴. The producer checks domain violations and constant
+samples before this outcome. See the [proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean).
+
 ### Held-shape asymmetric rectangles
 
 For GB2, F-Pareto, Burr, Pareto IV and inverse Burr use

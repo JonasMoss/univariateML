@@ -45,6 +45,7 @@ STATUS_FAMILIES = {
     "invalid": COMPACT | ASYM | {"gompertz"},
     "unbounded": UNBOUNDED_FITS | ASYM | {"cauchy", "huber", "gompertz"},
     "overflow": UNBOUNDED_FITS,
+    "poweroverflow": ASYM,
     "multiple": {"cauchy", "huber", "rayleigh", "binomial", "negbinomial"},
     "unattained": {"cauchy", "gompertz", "discrete_laplace"} | (RATIONAL - {"fatigue"}),
 }
@@ -98,6 +99,7 @@ class Certificate:
     tags: tuple[int, ...] = ()
     growth: tuple[int, ...] = ()
     exponent: int | None = None
+    pair_logs: tuple[Box, ...] = ()
 
 
 class _Reader:
@@ -227,12 +229,14 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if mode == "asympair" and n == 2:
+        if mode in ("asympair", "asymgeneral") and n == 2:
             exponent = reader.integer(-1074, 1023)
             h = reader.box(10**520 - 1)
             t = reader.box(10**45 - 1)
+            scale = reader.box(10**45 - 1)
+            logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode == "asymgeneral" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
-                               scale_box=reader.box(10**45 - 1), exponent=exponent)
+                               scale_box=scale, exponent=exponent, pair_logs=logs)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
             raise ValueError("missing asymmetric rectangle")
         exponent = reader.integer(-1074, 1023) if mode in ("asym2", "asym2fine") else None
@@ -338,6 +342,8 @@ def encode_certificate(certificate: Certificate) -> bytes:
         add_box(box)
     if certificate.scale_box is not None:
         add_box(certificate.scale_box)
+    for box in certificate.pair_logs:
+        add_box(box)
     prefix = encode_request(certificate.request)[:-1]
     data = prefix + b" " + (" ".join(fields) + "\n").encode("ascii")
     if decode_certificate(data, certificate.request) != certificate:

@@ -100,18 +100,21 @@ theorem bracket (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
 
 /-- Capping the argument of the increasing exponential preserves a lower
 bound, without asking for arithmetic on exponentially many bits. -/
-def upperArg (hi : ℚ) : ℚ := if 64 ≤ hi then 128 else if 32 ≤ hi then 64 else 2 * hi
+def upperArg (H : Box) : ℚ :=
+  if 128 ≤ H.hi then 256 else if 64 ≤ H.hi then 128
+  else if H.lo ≤ 32 ∧ 32 ≤ H.hi then 64 else 2 * H.hi
 
-def reduction (hi : ℚ) : ℕ := if 64 ≤ hi then 128 else if 32 ≤ hi then 64 else 4
+def reduction (arg : ℚ) : ℕ :=
+  if arg ≤ 4 then 4 else if arg ≤ 64 then 64 else if arg ≤ 128 then 128 else 256
 
 def Check (A B : ℚ) (H : Box) : Prop :=
   (A * H.lo ≤ 1 ∨ B * H.lo ≤ 1 ∨
-    (Covers 4 48 (2 * H.lo) ∧
-      (A * H.lo - 1) * (B * H.lo - 1) * (bounds 4 48 (2 * H.lo)).hi ≤
+    (Covers (reduction (2 * H.lo)) 48 (2 * H.lo) ∧
+      (A * H.lo - 1) * (B * H.lo - 1) * (bounds (reduction (2 * H.lo)) 48 (2 * H.lo)).hi ≤
         (B * H.lo + 1) * (A * H.lo + 1))) ∧
-  1 < A * H.hi ∧ 1 < B * H.hi ∧ Covers (reduction H.hi) 48 (upperArg H.hi) ∧
+  1 < A * H.hi ∧ 1 < B * H.hi ∧ Covers (reduction (upperArg H)) 48 (upperArg H) ∧
     (B * H.hi + 1) * (A * H.hi + 1) ≤
-      (A * H.hi - 1) * (B * H.hi - 1) * (bounds (reduction H.hi) 48 (upperArg H.hi)).lo
+      (A * H.hi - 1) * (B * H.hi - 1) * (bounds (reduction (upperArg H)) 48 (upperArg H)).lo
 
 instance (A B : ℚ) (H : Box) : Decidable (Check A B H) := by
   unfold Check
@@ -124,11 +127,11 @@ theorem checked {A B : ℚ} {H : Box} (ha : 0 < A) (hb : 0 < B) (hh : 0 < h)
   have a : 1 < (A : ℝ) * H.hi := by exact_mod_cast ha'
   have b : 1 < (B : ℝ) * H.hi := by exact_mod_cast hb'
   apply bracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hh hu hv hd _ a b
-  · have arg : upperArg H.hi ≤ 2 * H.hi := by
+  · have arg : upperArg H ≤ 2 * H.hi := by
       unfold upperArg
       split_ifs <;> linarith
     have upper := (bounds_correct hr).1.trans (exp_le_exp.mpr
-      (show (upperArg H.hi : ℝ) ≤ 2 * H.hi by exact_mod_cast arg))
+      (show (upperArg H : ℝ) ≤ 2 * H.hi by exact_mod_cast arg))
     exact le_trans (by exact_mod_cast htop)
       (mul_le_mul_of_nonneg_left upper (mul_nonneg (sub_nonneg.mpr a.le) (sub_nonneg.mpr b.le)))
   · by_cases al : A * H.lo ≤ 1

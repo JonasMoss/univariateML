@@ -1,6 +1,7 @@
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
-import UnivariateML.Family.AsymmetricPair
+import UnivariateML.Family.AsymmetricGeneralPair
+import UnivariateML.Family.AsymmetricPairOverflow
 import UnivariateML.Family.CauchyDiskCheck
 import UnivariateML.Family.PortableRational
 import UnivariateML.Family.ScaledCheck
@@ -248,13 +249,18 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (0 < a && a < stop && 0 < b && b < stop)
   guard ((← token) == "1")
   let mode ← token
-  if mode == "asympair" then
+  if mode == "asympair" || mode == "asymgeneral" then
     if hn : n = 2 then
       let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
       let e ← binaryExponent
       let h ← readBox (grid 520 200)
       let t ← readBox (grid 45 40)
       let s ← readBox (grid 45 40)
+      if mode == "asymgeneral" then
+        let l ← readBox (grid 80 60)
+        let r ← readBox (grid 80 60)
+        guard (← get).isEmpty
+        return decide (AsymmetricLogistic.Pair.General f ys h t s l r e a b)
       guard (← get).isEmpty
       return decide (AsymmetricLogistic.Pair.Accept f ys h t s e a b)
     else failure
@@ -338,6 +344,8 @@ private def verify (request certificate : String) : Option Bool := do
     let (ok, []) ← (disk sample).run (suffix.copy.splitOn " ") | none
     return ok
   if let some f := model family (words.drop n) then
+    if suffix.copy == "poweroverflow" then
+      return decide (AsymmetricLogistic.Pair.Overflow f sample)
     if suffix.copy == "unbounded" then
       return decide (AsymmetricLogistic.Public.Constant f sample)
     if suffix.copy == "invalid" then

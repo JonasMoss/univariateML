@@ -31,7 +31,7 @@ instance (a b t : Box) : Decidable (Ratio a b t) := by
   unfold Ratio
   infer_instance
 
-private theorem ratio_has {a b t : Box} {x y : ℝ} (h : Ratio a b t)
+theorem ratio_has {a b t : Box} {x y : ℝ} (h : Ratio a b t)
     (ha : a.Has x) (hb : b.Has y) : t.Has (log (x / y)) := by
   obtain ⟨hd, hl, hu, l, u⟩ := h
   have hq := product_has ha (inverse_has hd hb)
@@ -54,9 +54,9 @@ def location (A B : ℚ) (H t : Box) :=
   if A = B then pointBox 0
   else diff (if A < B then negBox logTwoBox else logTwoBox) (product t (inverse (powerBox H)))
 
-private theorem pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
+theorem pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
 
-private theorem neg_has {x : Box} {r : ℝ} (h : x.Has r) : (negBox x).Has (-r) := by
+theorem neg_has {x : Box} {r : ℝ} (h : x.Has r) : (negBox x).Has (-r) := by
   simpa [negBox] using diff_has (pt 0) h
 
 private theorem loc_has {A B : ℚ} {H t : Box} {h k c : ℝ}

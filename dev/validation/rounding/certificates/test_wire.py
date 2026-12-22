@@ -66,6 +66,23 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_general_pair(self):
+        q = wire.Request("burr", (1, 2), 3)
+        box = wire.Box(0, 1)
+        logs = wire.Box(1, 10**80-1), wire.Box(-10**80+1, 0)
+        c = wire.Certificate(q, "ok", 1, 1, 1, (box, box), mode="asymgeneral",
+                             exponent=0, scale_box=box, pair_logs=logs)
+        overflow = wire.Certificate(q, "poweroverflow")
+        for record in (c, overflow):
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
+        for bad in (replace(c, pair_logs=(box,)), replace(c, mode="asympair"),
+                    replace(c, pair_logs=(box, wire.Box(0, 10**80))),
+                    replace(c, request=replace(q, words=(1, 2, 3))),
+                    replace(overflow, first=1),
+                    replace(overflow, request=wire.Request("cauchy", (1, 2)))):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))
