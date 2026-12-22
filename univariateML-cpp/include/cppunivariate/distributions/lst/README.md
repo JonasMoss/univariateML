@@ -384,6 +384,16 @@ cover the half-t, standardized-t and skew-t consumers as well.
 
 The symmetry proof's candidates are likelihood witnesses, not maximizers within `tol`, so the proved non-uniqueness stops as unresolved with both witnesses attached.
 
+### Tail and quantile coordinates
+
+The two-sided Student tail is a beta tail in z^2/(df+z^2). That coordinate is
+formed in two words, on the natural scale where it is in range. The quantile
+radius is the square root of the two-word odds from the
+[beta quantile refinement](../beta/README.md#quantile-refinement),
+and a probability near one half is inverted from the central mass. From
+df=1e8 the central mass uses a series, and other quantiles take one Newton
+step from the large-df start.
+
 ## Finite joint free-shape profiles
 
 At a held location equal to the exact center of sample reflection, the unique fixed-shape nuisance optimum for $\nu\ge1$ lies at that center under strict atom mass. The all-free finite certificate covers those shapes. A monotone scale tube and the uniform $B(\nu)\le\nu/2$ tail bound can exclude the additional held-location shapes below one before certifying the joint fit.

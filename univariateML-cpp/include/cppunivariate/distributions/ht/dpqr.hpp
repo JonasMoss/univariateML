@@ -17,10 +17,13 @@ inline double dht(double x,double mu,double nu,double sigma,bool log) {
 }
 inline double pht(double q,double mu,double nu,double sigma,bool lower_tail,bool log_p) {
   if(!std::isfinite(mu)||!ht_valid(nu,sigma)||std::isnan(q)) return cppunivariate::special::kNaN;
-  const double shifted=q-mu;
+  const double origin=q,shifted=q-mu;
   if(std::isfinite(q) && !std::isfinite(shifted)) return special::kNaN;
   q=shifted;
   if(q<=0) return lower_tail?(log_p?cppunivariate::special::kNegInf:0):(log_p?0:1);
+  const double direct=student_detail::two_sided(special::compensated_log::divide(
+      special::compensated_log::sum(origin,-mu),{sigma,0}),nu,nu).probability(lower_tail,log_p);
+  if(!std::isnan(direct)) return direct;
   const double logx=std::log(q)-std::log(sigma);
   if(nu<1e8) {
     const double t=2*logx-std::log(nu);
@@ -53,17 +56,7 @@ inline double qht(double p,double mu,double nu,double sigma,bool lower_tail,bool
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
   if(tails.lower==special::kNegInf) return mu;
   if(tails.upper==special::kNegInf) return special::kPosInf;
-  const double lp=log_p?p:std::log(p);
-  if(nu>=1e8 && tails.lower < -9) {
-    const double lx=tails.lower-std::log(2.0)-student_detail::logmode(nu);
-    const double correction=std::log1p((1+1/nu)*std::exp(2*lx)/6);
-    return mu+std::exp(std::log(sigma)+lx+correction);
-  }
-  if(lower_tail && lp < -18) return mu+std::exp(lp-std::log(2.0)-ht_detail::log_mode(nu)+std::log(sigma));
-  const double upper=lower_tail?cppunivariate::special::fs_log1mexp(lp):lp;
-  if(nu>=1e8) return mu-student_detail::quantile(upper-std::log(2.0),nu,true,true,std::log(sigma));
-  const double t=missing_detail::beta_logit_q(upper,nu/2,0.5,true);
-  return mu+std::exp(std::log(sigma)+0.5*(std::log(nu)-t));
+  return mu+student_detail::radius(missing_detail::beta_target(p,lower_tail,log_p),nu,sigma,nu);
 }
 template <typename Rng>
 inline double rht(Rng &rng,double mu,double nu,double sigma) {

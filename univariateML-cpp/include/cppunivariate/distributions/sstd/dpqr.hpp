@@ -158,13 +158,50 @@ inline double psstd(double q, double mean, double sd, double nu, double xi, bool
   }
   return fs::skew_p(z, xi, lower_tail, log_p, [&](double v) { return pstd(v, 0.0, 1.0, nu, true, true); });
 }
+// Quantile of the skewed base law before centering. The side of zero holding
+// the quantile has mass 1/w with w=1+xi^2 (left) or 1+xi^-2 (right), so |T|
+// beyond the quantile has probability w times the tail on that side.
+inline double sstd_skew_quantile(double p,double nu,double xi,bool lower_tail,bool log_p) {
+  namespace cl=special::compensated_log;
+  if(std::isnan(p) || (log_p?p>0:(p<0||p>1))) return special::kNaN;
+  const auto square=cl::multiply({xi,0},{xi,0});
+  if(!std::isfinite(square.high) || !(square.high>1e-290)) return special::kNaN;
+  const auto side_weight=[&](bool left) {
+    return left?cl::add({1,0},square):cl::add({1,0},cl::divide({1,0},square));
+  };
+  const auto side_tail=[&](bool left) {
+    if(left==lower_tail) return missing_detail::Number{log_p?std::exp(p):p,0};
+    return log_p?missing_detail::Number{-std::expm1(p),0}:cl::sum(1,-p);
+  };
+  const auto beyond_one=[](missing_detail::Number v) {return v.high>1 || (v.high==1 && v.low>0);};
+  bool left=!beyond_one(cl::multiply(side_tail(true),side_weight(true)));
+  // A left mass too close to one to separate from p leaves the right tail.
+  if(!left && beyond_one(cl::multiply(side_tail(false),side_weight(false)))) left=true;
+  const auto weight=side_weight(left);
+  missing_detail::BetaTarget target{cl::multiply(side_tail(left),weight),0,false,false,false};
+  target.small_lower=target.p.high>.5;
+  target.small=target.small_lower?cl::add({1,0},cl::negative(target.p)).high:target.p.high;
+  if(target.small<=0 && target.small_lower) return 0;
+  if(p==(log_p?(left==lower_tail?special::kNegInf:0.0):(left==lower_tail?0.0:1.0)))
+    return left?special::kNegInf:special::kPosInf;
+  // A subnormal product would round the caller's tail.
+  if(target.p.high<1e-290) {
+    const auto tail=log_p && left==lower_tail?missing_detail::Number{p,0}:cl::logarithm(side_tail(left));
+    target.p=cl::add(tail,cl::logarithm(weight));
+    target.log_p=true;
+  }
+  const double z=student_detail::radius(target,nu,left?1/xi:xi,nu-2);
+  return left?-z:z;
+}
 inline double qsstd(double p, double mean, double sd, double nu, double xi, bool lower_tail=true, bool log_p=false) {
   if (!(fs::valid(mean, sd, nu, xi) && nu > 2.0)) return cppunivariate::special::kNaN;
   // Exact symmetric member avoids rounded log-tail splitting at the median.
   if (xi==1) return qstd(p,mean,sd,nu,lower_tail,log_p);
   double mu = 0.0;
   const double sigma = fs::sstd_sigma(nu, xi, mu);
-  const double z = fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return qstd(v, 0.0, 1.0, nu, true, true); });
+  // The two-word route needs a representable xi^2.
+  const double z = xi*xi>1e-290 && xi*xi<1e290 ? sstd_skew_quantile(p,nu,xi,lower_tail,log_p)
+    : fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return qstd(v, 0.0, 1.0, nu, true, true); });
   return mean + sd*(z-mu)/sigma;
 }
 template <typename Rng>

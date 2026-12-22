@@ -38,6 +38,8 @@ namespace cppunivariate { namespace distributions {
 inline double pgb2(double q,double shape1,double shape2,double shape3,double scale,bool lower_tail,bool log_p) {
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !(std::isfinite(shape1)&&std::isfinite(shape2)&&std::isfinite(shape3)&&std::isfinite(scale)) || std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();
  const double t=q<=0 ? -std::numeric_limits<double>::infinity() : shape2*special::log_positive_ratio(q,scale);
+ if(q>0 && std::isfinite(q)) return missing_detail::beta_power_probability(
+   {q,0},scale,shape2,shape3,shape1,lower_tail,log_p,t);
  const double lp=missing_detail::beta_log_from_logit(t,shape3,shape1,lower_tail);
  return log_p ? lp : std::exp(lp);
 }
@@ -46,7 +48,9 @@ inline double qgb2(double p,double shape1,double shape2,double shape3,double sca
  const double lp=missing_detail::logprob(p,log_p);
  double t;
  if(!missing_detail::symmetric_beta_logit_quantile(p,shape3,shape1,lower_tail,log_p,t))
-   t=missing_detail::beta_logit_q(lp,shape3,shape1,lower_tail);
+   return missing_detail::scaled_odds_root(scale,missing_detail::beta_polish(
+     missing_detail::beta_logit_q(lp,shape3,shape1,lower_tail),
+     missing_detail::beta_target(p,lower_tail,log_p),shape3,shape1),shape2);
  return special::scaled_exp(scale,t/shape2);
 }
 template <typename Rng> inline double rgb2(Rng &rng,double shape1,double shape2,double shape3,double scale) {

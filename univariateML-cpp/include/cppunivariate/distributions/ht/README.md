@@ -128,6 +128,12 @@ existence:
 
 The half-t models nonnegative Student t magnitudes with an endpoint, translated from zero.
 
+## d/p/q/r
+
+The CDF and quantile use the [Student tail and quantile coordinates](../lst/README.md#tail-and-quantile-coordinates).
+The CDF is the central mass, so a small probability is inverted directly
+from that mass.
+
 ## Details
 
 The endpoint $\mu$ is the smallest possible observation. Scale $\sigma$ is the ordinary Student scale, and $\nu$ controls tail weight. Holding the endpoint fits magnitudes measured from a known threshold; estimating it fits a translation as well.
