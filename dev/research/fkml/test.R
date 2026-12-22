@@ -39,3 +39,20 @@ if (.Machine$longdouble.digits >= 64) {
   stopifnot(corner$status=="certified", corner$certified,
             all(corner$coefficients[c("a","b")]==c(1,-1)))
 }
+
+stopifnot(mlfkml_certified(1:3)$certified,
+          mlfkml_certified(c(1,1,2))$status=="unbounded",
+          !suppressWarnings(mlfkml_certified(x))$certified)
+set.seed(114)
+stopifnot(mlfkml_certified(rnorm(1200), iterlim=1)$exclusion$stage=="rank")
+u <- (1:18000)/18001
+y <- 3-2*(1+u-2*sqrt(1-u))
+fit <- mlfkml_certified(y, tol=1e-10)
+cat("Reflected contact", fit$exclusion$nodes, "nodes\n")
+stopifnot(fit$certified, fit$exclusion$stage=="unique",
+          fit$coefficients["b"]==1, is.finite(fit$logLik),
+          all(fit$bounds[,1]<=fit$coefficients & fit$coefficients<=fit$bounds[,2]))
+stopifnot(fit$logLik_supremum[1]<=fit$logLik, fit$logLik<=fit$logLik_supremum[2])
+tied <- mlfkml_certified(c(0,0,1,3))
+stopifnot(tied$status=="unresolved", tied$logLik_supremum[1]<=-4*log(3),
+          tied$logLik_supremum[2]>=-2*log(3))

@@ -61,3 +61,18 @@ def main():
 
 if __name__ == '__main__':
     main()
+    import mpmath as mp
+    from global_bound import log_supremum
+    mp.mp.dps = 100
+    assert log_supremum([0., 1., 1.]) is None
+    for sample in ([0., 0., 1., 3.], [0., 0., 1., 2., 2.], [1., 2., 3.],
+                   [-sys.float_info.max, 0., math.ulp(0.), sys.float_info.max],
+                   [math.ulp(0.), 2*math.ulp(0.)],
+                   [random.Random(i).gauss(0, 1) for i in range(1200)]):
+        low, high = log_supremum(sample)
+        exact = -len(sample)*mp.log(mp.mpf(max(sample))-min(sample))
+        paired = len(set(sample)) < len(sample)
+        bound = paired_bound_squared(sample) if paired else ratio_bound(sample)
+        sup_bound = exact+mp.log(mp.mpf(bound.numerator)/bound.denominator)/(2 if paired else 1)
+        assert low <= exact and sup_bound <= high
+    print('Log likelihood enclosures passed')

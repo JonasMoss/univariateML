@@ -29,6 +29,10 @@ in the order mu, sigma, a, b. In `mlfkml` each NULL means free.
 Leave at least one parameter free. The [C++ entry point](restricted.hpp)
 is `cppunivariate::fkml::fit_restricted`.
 
+For all four parameters free, [mlfkml_certified](certified.md) adds a
+sample-dependent interval search and global log likelihood bounds. Check
+`fit$certified` before using the coefficients as a verified fit.
+
 ## Coordinates and support
 
 The shape pair lies in [−1, 1]². In [the quantile formula](theory.md),

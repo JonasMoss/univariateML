@@ -16,6 +16,7 @@ python3 -B "$dir/mle_check.py"
 python3 "$dir/global_check.py"
 python3 "$dir/shape_cover.py"
 python3 -B "$dir/endpoint_cover.py"
+python3 -B "$dir/certify_test.py"
 c++ -std=c++17 -IunivariateML-cpp/include -O2 -Wall -Wextra -Werror \
     "$dir/interior.cpp" -o "$tmp/interior"
 (cd "$dir" && python3 -B -c "from shape_cover import example; print(*example())") | "$tmp/interior"

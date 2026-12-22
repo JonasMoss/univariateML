@@ -93,5 +93,6 @@ excludes regions using quantile spacings. A [local curvature check](../../../../
 and [stationary-point exclusion](../../../../../dev/research/fkml/exclusion.md)
 prove a unique interior global maximum for the symmetric example.
 The [asymmetric example](../../../../../dev/research/fkml/edge.md) has a unique
-global maximum on the left contact edge. This dossier provides distribution
-functions only.
+global maximum on the left contact edge. The [research fitter](../../../../../dev/research/fkml/certified.md)
+computes sample-specific bounds and attempts global exclusion for new data.
+This dossier provides distribution functions only.

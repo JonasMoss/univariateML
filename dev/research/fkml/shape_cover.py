@@ -64,6 +64,11 @@ def cover(x, delta, anchors, edge=False):
     delta = F(delta)
     if not rank_check(x, delta, edge):
         return None
+    return cells_from_ranks(x, delta, anchors)
+
+
+def cells_from_ranks(x, delta, anchors):
+    """Given a verified rank bound, cover shapes using exact sorted ticks."""
     anchors = sorted(set(anchors))
     if any(type(i) is not int or not 0 <= i < len(x) for i in anchors):
         raise ValueError("invalid anchor index")
