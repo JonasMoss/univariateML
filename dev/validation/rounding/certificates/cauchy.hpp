@@ -94,7 +94,7 @@ bool inside(double y, const Rat& lo, const Rat& hi) {
 // A common dilation preserves the disk moments and dimensionless radius.
 // Check the output cells in the original units, without rescaling words.
 std::string certificate(const std::vector<double>& x, const Real& m, const Real& s,
-                        bool reflected, int e) {
+                        bool reflected, double mu, int e) {
   const Integer M = scaled_floor(ldexp(m, -e), unit), S = scaled_floor(ldexp(s, -e), unit);
   if (abs(M) >= bound || S <= 0 || S >= bound) return "defer";
   const Rat factor = e < 0 ? Rat(1, Integer(1) << -e) : Rat(Integer(1) << e);
@@ -102,7 +102,7 @@ std::string certificate(const std::vector<double>& x, const Real& m, const Real&
   if (!moments(x, factor, M, S, R, U, V)) return "defer";
   const Rat center = M*factor/unit, scale = S*factor/unit;
   const Rat width = 2*scale*R/(unit-R);
-  const double mu = static_cast<double>(m), sigma = static_cast<double>(s);
+  const double sigma = static_cast<double>(s);
   if ((!reflected && !inside(mu, center-width, center+width)) ||
       !inside(sigma, scale*(unit-R)/(unit+R), scale*(unit+R)/(unit-R))) return "defer";
   std::ostringstream out;
@@ -135,26 +135,40 @@ std::string propose(const std::vector<Word>& xs) {
   if (2*largest > x.size()) return "unbounded";
   if (2*largest == x.size()) return levels == 2 ? "multiple" : "unattained";
   const auto mid = x.size()/2;
-  // A positive disk straddles zero. Reflection and uniqueness fix the
-  // exact center independently of the disk width, as checked in Lean.
+  // A positive disk cannot isolate a midpoint. Exact reflection about
+  // the mean fixes location, including when it lies on a rounding cut.
+  const Rat twice_center = Rat(x.front()) + Rat(x.back());
   bool reflected = true;
   for (std::size_t i = 0; i <= mid; ++i)
-    if (x[i] != -x[x.size()-1-i]) reflected = false;
+    if (Rat(x[i]) + Rat(x[x.size()-1-i]) != twice_center) {
+      reflected = false;
+      break;
+    }
   Real m = (Real(x[mid]) + x[(x.size()-1)/2])/2;
   std::vector<Real> distances;
   for (double y : x) distances.push_back(abs(y - m));
   std::sort(distances.begin(), distances.end());
   Real s = distances[mid];
   if (!(s > 0) || !refine(x, m, s)) return "defer";
-  if (reflected) m = 0;
-  auto record = certificate(x, m, s, reflected, 0);
+  double mu = static_cast<double>(m);
+  if (reflected) {
+    namespace exact = certified64::exact;
+    exact::Sum total;
+    total.add(x.front());
+    total.add(x.back());
+    const auto midpoint = exact::mean(total, exact::integer(2));
+    if (!midpoint.coefficients) return "defer";
+    mu = (*midpoint.coefficients)[0];
+    m = (Real(x.front()) + x.back())/2;
+  }
+  auto record = certificate(x, m, s, reflected, mu, 0);
   if (record != "defer") return record;
   // Normalize the grid around the larger fitted coordinate. The moment
   // test uses the original inputs divided exactly by the same power of two.
   int exponent;
   frexp(std::max(abs(m), s), &exponent);
   const int e = std::clamp(exponent-1, -1074, 1023);
-  return e == 0 ? "defer" : certificate(x, m, s, reflected, e);
+  return e == 0 ? "defer" : certificate(x, m, s, reflected, mu, e);
 }
 }  // namespace cauchy_disk
 

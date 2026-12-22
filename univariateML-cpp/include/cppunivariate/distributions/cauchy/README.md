@@ -363,7 +363,8 @@ The [U1 disk producer](../../../../../dev/validation/rounding/certificates/cauch
 proposes a rational center and verifies moment bounds in integer arithmetic.
 It can scale the center grid by an exact power of two. Lean checks the
 disk and both coefficient cells in the original units.
-Strict half-mass and reflection about zero allow an exact zero location.
+Under strict half-mass, reflection about the sample mean fixes location
+exactly, even at a rounding midpoint.
 For a strict majority the pilot certifies divergence. At exactly half,
 it distinguishes a balanced pair of levels with multiple maximizers
 from a finite unattained supremum with three or more levels.
