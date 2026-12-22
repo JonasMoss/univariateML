@@ -355,7 +355,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let e ← binaryExponent
     let z ← boxes n (readBox (grid 80 60))
     let c ← readBox (grid 80 60)
-    let k ← readBox (grid 520 200)
+    let k ← readBox (grid 240 200)
     let s ← readBox (grid 45 40)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Balanced.Accept f xs z c k s e a b)
