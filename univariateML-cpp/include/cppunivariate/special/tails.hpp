@@ -658,6 +658,231 @@ inline double discrete_quantile(const LogTails &target, double minimum,
   });
 }
 
+// Two-word arithmetic with elementary functions, for the coordinates that a
+// final exp or power amplifies. Sums, products and quotients carry about 100
+// bits. The elementary functions truncate their small series corrections to
+// one word, which leaves a relative error below 2^-57. A logarithm keeps that
+// relative accuracy beside its zero, and its large multiple of log(2) is exact
+// to two words. Much cheaper than compensated_log's full series.
+namespace two_word {
+struct Number { double high, low; };
+inline Number sum(double a, double b) {
+  const double s = a + b, t = s - a;
+  const double low = (a - (s - t)) + (b - t);
+  return {s, std::isfinite(low) ? low : 0.0};
+}
+inline Number renormalize(double high, double low) {
+  const double s = high + low;
+  return {s, std::isfinite(s) ? low - (s - high) : 0.0};
+}
+inline Number negative(Number a) { return {-a.high, -a.low}; }
+inline Number scaled(Number a, int exponent) {
+  return {std::ldexp(a.high, exponent), std::ldexp(a.low, exponent)};
+}
+inline Number add(Number a, Number b) {
+  const Number first = sum(a.high, b.high), last = sum(a.low, b.low);
+  const Number middle = renormalize(first.high, first.low + last.high);
+  return renormalize(middle.high, middle.low + last.low);
+}
+inline Number multiply(Number a, Number b) {
+  const double high = a.high * b.high;
+  if (!std::isfinite(high) || high == 0) return {high, 0};
+  return renormalize(high, std::fma(a.high, b.high, -high) + (a.high * b.low + a.low * b.high));
+}
+inline Number divide(Number a, Number b) {
+  const double high = a.high / b.high;
+  if (!std::isfinite(high) || high == 0) return {high, 0};
+  const double residual = std::fma(-high, b.high, a.high) + (a.low - high * b.low);
+  return renormalize(high, residual / b.high);
+}
+inline Number root(Number a) {
+  const double high = std::sqrt(a.high);
+  if (!std::isfinite(high) || high == 0) return {high, 0};
+  return renormalize(high, (std::fma(-high, high, a.high) + a.low) / (2 * high));
+}
+inline Number log_two() { return {0.69314718055994530942, 2.3190468138462995584e-17}; }
+// 2*atanh(z), |z| <= 0.172. The omitted terms are below 1e-20 relative.
+inline Number twice_atanh(Number z) {
+  const double t = z.high * z.high;
+  double c = 1.0 / 25;
+  for (const double d : {1.0/23, 1.0/21, 1.0/19, 1.0/17, 1.0/15, 1.0/13, 1.0/11,
+                         1.0/9, 1.0/7, 1.0/5, 1.0/3}) c = d + t * c;
+  return renormalize(2 * z.high, 2 * (z.low + z.high * t * c));
+}
+inline Number log(Number x) {
+  if (!(x.high > 0) || !std::isfinite(x.high)) return {std::log(x.high), 0};
+  int exponent = 0;
+  if (std::frexp(x.high, &exponent) < 0.70710678118654752) --exponent;
+  const Number m = scaled(x, -exponent);
+  const Number t = twice_atanh(divide(add(sum(m.high, -1), {m.low, 0}),
+                                      add(sum(m.high, 1), {m.low, 0})));
+  return exponent == 0 ? t : add(multiply(log_two(), {double(exponent), 0}), t);
+}
+inline Number log(double x) { return log(Number{x, 0}); }
+inline Number log1p(Number x) {
+  if (x.high > -0.29 && x.high < 0.41) return twice_atanh(divide(x, add({2, 0}, x)));
+  return log(add({1, 0}, x));
+}
+// exp(x)-1 as 2^exponent*(1+fraction) - 1; fraction itself when exponent is 0.
+struct Exponential { int exponent; Number fraction; };
+inline Exponential exponential(Number x) {
+  const double k = std::floor(x.high / 0.69314718055994530942 + 0.5);
+  Number r = k == 0 ? x : add(x, multiply(log_two(), {-k, 0}));
+  r = {r.high * 0.125, r.low * 0.125};
+  const double h = r.high;
+  double c = 1.0 / 39916800;
+  for (const double d : {1.0/3628800, 1.0/362880, 1.0/40320, 1.0/5040, 1.0/720,
+                         1.0/120, 1.0/24, 1.0/6}) c = d + h * c;
+  const Number square = multiply(r, r);
+  Number e = add(r, renormalize(0.5 * square.high, 0.5 * square.low + h * h * h * c));
+  for (int i = 0; i < 3; ++i) e = multiply(e, add({2, 0}, e));
+  return {static_cast<int>(k), e};
+}
+inline Number exp(Number x) {
+  if (!(std::abs(x.high) < 746)) return {std::exp(x.high), 0};
+  const Exponential e = exponential(x);
+  return scaled(add({1, 0}, e.fraction), e.exponent);
+}
+inline Number expm1(Number x) {
+  if (!(std::abs(x.high) < 746)) return {std::expm1(x.high), 0};
+  if (std::abs(x.high) < 1e-40) return x;
+  const Exponential e = exponential(x);
+  return e.exponent == 0 ? e.fraction
+      : add(scaled(add({1, 0}, e.fraction), e.exponent), {-1, 0});
+}
+// log(1-exp(x)) for x<0.
+inline Number log1mexp(Number x) {
+  return x.high > -0.69314718055994530942 ? log(negative(expm1(x)))
+                                          : log1p(negative(exp(x)));
+}
+// log of the supplied tail, or of its complement.
+inline Number log_probability(double p, bool complement, bool log_p) {
+  if (!complement) return log_p ? Number{p, 0} : log(p);
+  return log_p ? log1mexp({p, 0}) : log1p({-p, 0});
+}
+// The same tail on its natural scale.
+inline Number probability(double p, bool complement, bool log_p) {
+  if (!complement) return log_p ? exp(Number{p, 0}) : Number{p, 0};
+  return log_p ? negative(expm1({p, 0})) : sum(1, -p);
+}
+// A positive quantity with its logarithm, which survives when the value
+// itself leaves the normal range.
+struct Positive { Number value, log; };
+inline bool usable(Number x) { return x.high > 1e-280 && x.high < 1e300; }
+// -log of a tail strictly between zero and one.
+inline Positive hazard(double p, bool complement, bool log_p) {
+  if (complement) {
+    // -log(1-t) = t*(1+t/2+...) for a small supplied tail t.
+    const Number l = log_p ? Number{p, 0} : log(p);
+    if (l.high < -80) return {log_p ? exp(l) : Number{p, 0}, l};
+  }
+  const Number h = negative(log_probability(p, complement, log_p));
+  // Beside h=1, measure the tail from exp(-1) so that log(h) keeps its
+  // relative accuracy. A supplied log tail already does.
+  if (std::abs(h.high - 1) < 0.25 && (complement || !log_p)) {
+    const Number center{0.36787944117144233, -1.2428753672788363e-17};
+    const Number other{0.63212055882855767, 1.2428753672788363e-17};
+    Number offset;
+    if (!complement) offset = add({p, 0}, negative(center));
+    else if (!log_p) offset = add(other, {-p, 0});
+    else offset = negative(multiply(other,
+        expm1(add({p, 0}, {0.45867514538708189, 1.8138570925507325e-17}))));
+    return {h, log1p(negative(log1p(divide(offset, center))))};
+  }
+  return {h, log(h)};
+}
+inline Positive quotient(Positive a, double b) {
+  const Number l = add(a.log, negative(log(b)));
+  const Number v = divide(a.value, {b, 0});
+  return {usable(a.value) && usable(v) ? v : exp(l), l};
+}
+inline Positive product(Positive a, double b) {
+  const Number l = add(a.log, log(b)), v = multiply(a.value, {b, 0});
+  return {usable(a.value) && usable(v) ? v : exp(l), l};
+}
+// log(exp(v)-1).
+inline Number log_expm1(Positive v) {
+  if (v.log.high < -80) return v.log;
+  if (v.value.high > 80) return v.value;
+  return log(expm1(v.value));
+}
+// log(-log(1-exp(-v))).
+inline Number log_neg_log1mexp(Positive v) {
+  if (v.value.high > 80) return negative(v.value);
+  return log(negative(v.log.high < -80 ? v.log : log1mexp(negative(v.value))));
+}
+// Log odds, with relative accuracy at the median.
+inline Number log_odds(double p, bool lower, bool log_p) {
+  const Number mass = log_p ? expm1(add({p, 0}, log_two())) : sum(2 * p, -1);
+  Number odds;
+  if (std::abs(mass.high) < 0.25)
+    odds = log1p(divide({2 * mass.high, 2 * mass.low}, add({1, 0}, negative(mass))));
+  else
+    odds = add(log_probability(p, false, log_p), negative(log_probability(p, true, log_p)));
+  return lower ? odds : negative(odds);
+}
+// location+scale*x*2^exponent, for positive finite scale. The product is formed
+// from significands and the sum on a common shifted scale, so that neither an
+// overflowing product that the location cancels nor a subnormal result is
+// rounded more than once.
+inline double affine(double location, double scale, Number x, int exponent = 0) {
+  if (!std::isfinite(x.high) || x.high == 0) return location + x.high;
+  int scale_exponent = 0, x_exponent = 0;
+  const double m = std::frexp(scale, &scale_exponent);
+  std::frexp(x.high, &x_exponent);
+  const Number product = multiply({m, 0}, scaled(x, -x_exponent));
+  const int n = scale_exponent + x_exponent + exponent;
+  const int shift = n > 900 ? -8 : (n < -900 && std::abs(location) < 0x1p-800 ? 200 : 0);
+  const Number part = scaled(product, n + shift);
+  if (!std::isfinite(part.high)) return part.high;
+  const Number total = add({std::ldexp(location, shift), 0}, part);
+  return std::ldexp(total.high, -shift);
+}
+// location+scale*exp(log_power/power). The center location+scale is exact, so
+// a displacement survives when the two terms nearly cancel.
+inline double shifted_power(double location, double scale, Number log_power, double power) {
+  const Number v = divide(log_power, {power, 0});
+  if (std::isnan(v.high)) return kNaN;
+  if (std::abs(v.high) < 0.3 && scale > 0x1p-900) {
+    const Number center = sum(location, scale);
+    if (std::isfinite(center.high)) {
+      // A tiny quotient is rescaled before it can underflow.
+      const Number offset = std::abs(v.high) < 1e-280
+          ? multiply({std::ldexp(scale, -500), 0}, divide(scaled(log_power, 500), {power, 0}))
+          : multiply({scale, 0}, expm1(v));
+      return add(center, offset).high;
+    }
+  }
+  if (!(std::abs(v.high) < 2000)) return location + (v.high > 0 ? kPosInf : 0.0);
+  const Exponential e = exponential(v);
+  return affine(location, scale, add({1, 0}, e.fraction), e.exponent);
+}
+// location+scale*(exp(shape*y)-1)/shape, continued to location+scale*y at
+// shape=0. log_y serves a positive y below the normal range; -Inf if unused.
+inline double shifted_box_cox(double location, double scale, Number y, Number log_y, double shape) {
+  if (log_y.high > kNegInf && !usable(y)) {
+    const Number l = add(log_y, log(std::abs(shape)));
+    if (shape == 0 || l.high < -80) return shifted_power(location, scale, log_y, 1);
+    return affine(location, scale, divide(expm1(shape > 0 ? exp(l) : negative(exp(l))), {shape, 0}));
+  }
+  const Number v = multiply(y, {shape, 0});
+  if (std::abs(v.high) < 1e-40) return affine(location, scale, y);
+  if (v.high > 690) return shape > 0
+      ? shifted_power(location, 1, add(v, add(log(scale), negative(log(shape)))), 1)
+      : -shifted_power(-location, 1, add(v, add(log(scale), negative(log(-shape)))), 1);
+  return affine(location, scale, divide(expm1(v), {shape, 0}));
+}
+// location+scale*(exp(v)-1)^(1/power), for power of either sign.
+inline double shifted_expm1_power(double location, double scale, Positive v, double power) {
+  if (v.log.high > 600) {
+    // The power can bring v back into range before the exponential.
+    const Number exponent = quotient(v, std::abs(power)).value;
+    return shifted_power(location, scale, power > 0 ? exponent : negative(exponent), 1);
+  }
+  return shifted_power(location, scale, log_expm1(v), power);
+}
+} // namespace two_word
+
 // Standard normal smaller log tail. Mills' continued fraction remains in
 // range after erfc underflows; 80 levels converge to double precision at 8.
 inline double normal_log_upper(double z) {
@@ -681,26 +906,97 @@ inline double probability_offset(double p, bool log_p) {
   return log_p ? 0.5 * std::expm1((p + 0.69314718055994530942) +
                                  2.3190468138462996155e-17) : p - 0.5;
 }
+namespace two_word {
+inline Number log_root_two_pi() { return {0.9189385332046728, -3.8782941580672414e-17}; }
+inline Number root_two_pi() { return {2.5066282746310007, -1.8328579980459167e-16}; }
+// exp(-z^2/2)/sqrt(2*pi).
+inline Number normal_density(double z) {
+  const double square = 0.5 * z * z;
+  return divide(exp({-square, -std::fma(0.5 * z, z, -square)}), root_two_pi());
+}
+// Phi(z)-1/2 over the density for 0<=z<=3, by its positive series.
+inline Number normal_central_ratio(double z) {
+  const Number square = multiply({z, 0}, {z, 0});
+  Number term{z, 0}, total = term;
+  for (int k = 3; k < 160 && term.high > 1e-26 * total.high; k += 2) {
+    term = divide(multiply(term, square), {double(k), 0});
+    total = add(total, term);
+  }
+  return total;
+}
+// log(1-Phi(z)) and the hazard density/(1-Phi) for z>=0.
+struct NormalUpper { Number log; double hazard; };
+inline NormalUpper normal_upper_tail(double z) {
+  if (z < 3) {
+    const Number density = normal_density(z);
+    const Number q = add({0.5, 0}, negative(multiply(density, normal_central_ratio(z))));
+    return {log(q), density.high / q.high};
+  }
+  // Mills' continued fraction; the omitted levels are below 1e-20 relative.
+  double r = 0;
+  for (int k = 10 + static_cast<int>(650 / (z * z)); k >= 2; --k) r = k / (z + r);
+  const Number hazard = add({z, 0}, divide({1, 0}, sum(z, r)));
+  const double square = (0.5 * z) * z;
+  const Number exponent{-square, -std::fma(0.5 * z, z, -square)};
+  return {add(add(exponent, negative(log_root_two_pi())), negative(log(hazard))), hazard.high};
+}
+// z with Phi(z)-1/2 = d, 0<=d<=0.3, relatively accurate at zero.
+inline Number normal_central_quantile(Number d) {
+  const Number y = multiply(d, root_two_pi());
+  const double s = y.high * y.high;
+  double z = y.high * (1 + s * (1.0 / 6 + s * (7.0 / 120 + s * (127.0 / 5040 + s * 0.012))));
+  if (s < 1e-32) return y;
+  // Halley: the residual step u solves u*(1+z*u/2) = gap/density.
+  Number step{0, 0};
+  for (int i = 0; i < 2; ++i) {
+    z += step.high;
+    const Number density = normal_density(z);
+    const Number gap = add(divide(d, density), negative(normal_central_ratio(z)));
+    step = gap;
+    step.high *= 1 + 0.5 * z * gap.high;
+  }
+  return add({z, 0}, step);
+}
+// z>=0 with log(1-Phi(z)) = t, for t<=-log(2).
+inline Number normal_upper_quantile(Number t) {
+  if (!(t.high < 0)) return {kNaN, 0};
+  if (t.high == kNegInf) return {kPosInf, 0};
+  const double s = std::sqrt(-t.high) * 1.4142135623730951;
+  double z = s > 30 ? s - (0.9189385332046728 + std::log(s)) / s
+      : s - (2.515517 + s * (0.802853 + s * 0.010328)) /
+            (1 + s * (1.432788 + s * (0.189269 + s * 0.001308)));
+  // Newton on the concave log tail; its error squares at each step.
+  for (int i = 0; i < 6; ++i) {
+    if (!(z >= 0)) z = 0;
+    const NormalUpper v = normal_upper_tail(z);
+    const Number gap = add(v.log, negative(t));
+    const double step = gap.high / v.hazard;
+    // The curvature of the log tail is hazard*(hazard-z), at most one.
+    const double second = -0.5 * step * step * (v.hazard - z);
+    if (std::abs(step) < 1e-6 * (1 + z)) return add({z, 0}, renormalize(step, second));
+    z += step + second;
+  }
+  return {kNaN, 0};
+}
+inline Number normal_quantile(double p, bool lower, bool log_p) {
+  // Twice the signed distance of the probability from one half.
+  const Number mass = log_p ? expm1(add({p, 0}, log_two())) : sum(2 * p, -1);
+  if (std::abs(mass.high) < 0.5) {
+    const bool negative_side = (mass.high < 0) == lower;
+    const double sign = mass.high < 0 ? -0.5 : 0.5;
+    const Number z = normal_central_quantile({sign * mass.high, sign * mass.low});
+    return negative_side ? negative(z) : z;
+  }
+  const bool small = mass.high < 0;
+  const Number z = normal_upper_quantile(log_probability(p, !small, log_p));
+  return small == lower ? negative(z) : z;
+}
+} // namespace two_word
 inline double normal_quantile(double p, bool lower, bool log_p) {
-  const auto t = quantile_log_tails(p, lower, log_p);
-  if (!t.valid) return kNaN;
-  if (t.lower == kNegInf) return kNegInf;
-  if (t.upper == kNegInf) return kPosInf;
-  const double offset = probability_offset(p, log_p) * (lower ? 1.0 : -1.0);
-  if (std::abs(offset) < 1e-3) {
-    const double y=offset*2.5066282746310005024, y2=y*y;
-    return y*(1.0+y2*(1.0/6.0+y2*(7.0/120.0)));
-  }
-  const bool left = t.lower < t.upper;
-  const double target = left ? t.lower : t.upper;
-  double lo = 0.0, hi = std::sqrt(-target)*std::sqrt(2.0) + 1.0;
-  for (int i = 0; i < 100; ++i) {
-    const double mid = lo + (hi-lo)/2;
-    if (mid == lo || mid == hi) break;
-    if (normal_log_upper(mid) > target) lo = mid; else hi = mid;
-  }
-  const double z = lo + (hi-lo)/2;
-  return left ? -z : z;
+  if (!(log_p ? p <= 0 : p >= 0 && p <= 1)) return kNaN;
+  if (p == (log_p ? kNegInf : 0.0)) return lower ? kNegInf : kPosInf;
+  if (p == (log_p ? 0.0 : 1.0)) return lower ? kPosInf : kNegInf;
+  return two_word::normal_quantile(p, lower, log_p).high;
 }
 // Q(z)/phi(z) and 1-z*Q(z)/phi(z). The second quantity is also
 // -M'(z), needed by normal convolutions and inverse-Gaussian tails.
