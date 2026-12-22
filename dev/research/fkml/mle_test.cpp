@@ -31,7 +31,7 @@ int main() {
   const auto pair=run({1,3,1,3});
   if (pair.status!=Status::exact_uniform || pair.mu!=2 || pair.sigma!=1 ||
       pair.a!=1 || pair.b!=1 || !outcome(pair).certified) return 4;
-  const auto exhausted=run({0,1,2},NAN,NAN,2);
+  const auto exhausted=run({0,1,3},NAN,NAN,2);
   if (exhausted.status!=Status::budget || exhausted.evaluations!=2 ||
       !std::isnan(exhausted.loglik)) return 5;
   const auto rounded=run({1,std::nextafter(1.,2.)});
@@ -65,7 +65,7 @@ int main() {
   const auto separated={0.,1e-14,1-1e-14,1.};
   const auto corner=run(separated,1,-1);
   const auto global=run(separated);
-  if (corner.status!=Status::uncertified || global.status!=Status::uncertified ||
+  if (corner.status!=Status::uncertified || global.status!=Status::exact_uniform ||
       corner.loglik<std::log(.25)-1e-7 || global.loglik<0 ||
       global.loglik<=corner.loglik) return 12;
   // TASK-241's symmetric heavy-tailed sample has two reflected modes.
@@ -77,5 +77,12 @@ int main() {
   if (stress.status==Status::budget) {
     if (stress.evaluations!=5000 || !std::isnan(stress.loglik)) return 15;
   } else if (stress.status!=Status::uncertified || !std::isfinite(stress.loglik)) return 16;
+  const auto grid=run({2,1,3,0,4},NAN,NAN,2);
+  const auto skew=run({0,1,1,1,3,3},1);
+  const auto just_inside=run({0,1,64,64});
+  const auto outside=run({0,std::nextafter(1.,2.),64,64},NAN,NAN,2);
+  if (grid.status!=Status::exact_uniform || grid.mu!=2 || grid.sigma!=2 ||
+      skew.status!=Status::exact_uniform || just_inside.status!=Status::exact_uniform ||
+      outside.status!=Status::budget) return 17;
   return 0;
 }

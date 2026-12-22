@@ -112,7 +112,7 @@ def main():
     assert len(rows) == len(cases)
     for (name, x), row in zip(cases, rows):
         status, *args = row.split()
-        assert status == 'uncertified'
+        assert status == ('exact_uniform' if name in ('secondary','clumps') else 'uncertified')
         mu, sigma, a, b, ll, calls = map(float, args)
         # Check support exactly before accepting any nearly contacting replay.
         assert 0 < calls <= 5000 and sigma > 0 and max(abs(a), abs(b)) <= 1

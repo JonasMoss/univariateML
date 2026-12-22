@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert math.isnan(float(gain))
                     counts[status] += 1
                 else:
-                    assert status == 'uncertified' and float(gain) >= -1e-10
+                    assert status in ('uncertified','exact_uniform') and float(gain) >= -1e-10
                     counts['uniform' if float(a)==float(b)==1 else 'nonuniform'] += 1
             assert sum(counts.values()) == reps
             print(n, held, reps, counts['uniform'], counts['nonuniform'],

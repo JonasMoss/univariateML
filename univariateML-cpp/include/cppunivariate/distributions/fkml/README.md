@@ -86,5 +86,6 @@ explains how the two tails determine the shapes.
 The [likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-gld-math-report.md)
 explains the choice of the square, including why unrestricted likelihood
 can diverge. The [research prototype](../../../../../dev/research/fkml/README.md)
-covers fitting experiments. This dossier provides distribution functions
+includes [global uniform certificates](../../../../../dev/research/fkml/global_uniform.md)
+for the fitted square. This dossier provides distribution functions
 only.

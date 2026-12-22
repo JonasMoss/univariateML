@@ -19,7 +19,9 @@ stopifnot(f$status=="uncertified", !f$certified,
           mlfkml(c(1,1,2))$status=="unbounded",
           mlfkml(c(0,0,1,3))$status=="unresolved",
           mlfkml(c(0,1))$certified,
-          mlfkml(1:3, iterlim=1)$status=="budget")
+          mlfkml(1:3, iterlim=1)$status=="budget",
+          mlfkml(1:3)$status=="exact_uniform",
+          mlfkml(c(0,1e-14,1-1e-14,1))$certified)
 cat("R checks passed\n")
 plateau <- mlfkml(c(-1,0,1), sigma=2)
 stopifnot(plateau$status=="uniform_interval", identical(plateau$mu_interval,c(-1,1)),

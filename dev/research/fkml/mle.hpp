@@ -1,6 +1,6 @@
 #pragma once
 #include <cppunivariate/distributions/fkml/dpqr.hpp>
-#include "holds.hpp"
+#include "global_uniform.hpp"
 #include "trial.hpp"
 #include <cppunivariate/core/outcome.hpp>
 
@@ -216,7 +216,8 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
   const bool free_pair=std::isnan(a) && std::isnan(b);
   if (s.minimum==s.maximum || (free_pair && s.kind==SampleCase::unbounded))
     return {FitStatus::unbounded};
-  const bool uniform=(a==1 && b==1) || (free_pair && s.kind==SampleCase::balanced_uniform);
+  const bool allows_uniform=(std::isnan(a) || a==1) && (std::isnan(b) || b==1);
+  const bool uniform=(a==1 && b==1) || (allows_uniform && global_uniform::wins(x));
   if (!free_pair && !uniform && s.kind!=SampleCase::attained_subhalf) {
     Holds h;
     if (!std::isnan(a)) h.a=a;
@@ -225,7 +226,7 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
     if (kind==HoldCase::unbounded) return {FitStatus::unbounded};
     if (kind!=HoldCase::attained) return {FitStatus::unresolved};
   }
-  if (free_pair && s.kind==SampleCase::needs_comparison) return {FitStatus::unresolved};
+  if (free_pair && !uniform && s.kind==SampleCase::needs_comparison) return {FitStatus::unresolved};
 
   fit_detail::Search search{x,s.minimum,s.maximum,maxit};
   const auto faces=[](double shape) {

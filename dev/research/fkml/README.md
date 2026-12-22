@@ -17,6 +17,7 @@ z <- fkml_coordinates(median=0, iqr=2, a=-.5, b=.5)
 set.seed(114)
 x <- rfkml(15, z[1], z[2], a=-.5, b=.5)
 mlfkml(x)                         # all four free
+mlfkml(c(0,1e-14,1-1e-14,1))     # global uniform despite a secondary peak
 mlfkml(c(-2,-1,-.25,0,.5,1,3), a=.14, b=.5, tol=1e-10)
 mlfkml(x, a=-.5, b=.5)           # hold the two shapes
 mlfkml(c(-1,0,1), sigma=2)       # interval of maximizing locations
@@ -41,17 +42,19 @@ out-of-range results.
 by bisection. Separate extreme-input checks run natively and with emulated binary64
 intermediates. This does not certify all rounding cases or platform math libraries.
 [Sample decisions](sample.hpp) apply when all four parameters are free.
-Only a balanced two-level sample returns a solved fit, represented by its
-uniform endpoints. For other half ties the sufficient spacing check compares
+The classifier recognizes balanced two-level samples. The fitter also
+checks [global uniform certificates](global_uniform.md) for samples
+dominating the span uniform in convex order and for two tight clusters. For other half ties the sufficient spacing check compares
 the sample-span uniform with the [collapse ceiling](../evaluations/2026-11-25-gld2-math-report.md).
-A failed check leaves the comparison open. Neither existence nor population
+If neither the spacing nor global tests decide the case, it remains open. Neither existence nor population
 identification guarantees a unique finite-sample optimum.
 
 ## Interpreting results
 
 [Held-coordinate decisions](holds.hpp) use integer arithmetic for support
 and collapse signs at binary64 inputs. [The fitter](mle.hpp) searches
-the shape interior, four edges and four corners when all shapes are free.
+the shape interior, four edges and four corners when both shapes are free
+and the global uniform tests are inconclusive.
 It uses probability gaps beyond the two extremes to recover location and
 scale. With location or scale held, [restricted fits](restricted.hpp)
 search using feasible location or scale slack. The [Newton shortcut](trial.hpp)
@@ -67,7 +70,8 @@ each stratum winner with the core density before comparing candidates.
   searches over shapes are outside these certificates.
 
 * `exact_uniform` and `uniform_interval` are analytic solutions. For the
-  interval each exact endpoint is the real sum of the corresponding
+  full shape square the uniform tests require exact support reconstruction.
+  For the interval each exact endpoint is the real sum of the corresponding
   entries of `mu_interval` and `mu_interval_error`.
 * `uncertified` supplies one numerical candidate. Its likelihood,
   uniqueness and proximity to a global solution require separate checks.
@@ -84,7 +88,6 @@ each stratum winner with the core density before comparing candidates.
 * [All 15 free subsets, collapse and generic uniqueness](subsets.md)
 * [Estimator and likelihood-gain laws below shape one](asymptotics.md)
 * [Contact edges and the uniform corner](contact.md)
-
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
 

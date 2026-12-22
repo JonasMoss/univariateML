@@ -164,7 +164,8 @@ inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int max
   if (decision.kind==HoldCase::invalid) return {FitStatus::invalid};
   if (decision.kind==HoldCase::infeasible) return {FitStatus::infeasible};
   if (decision.kind==HoldCase::unbounded) return {FitStatus::unbounded};
-  if (decision.kind==HoldCase::needs_comparison) return {FitStatus::unresolved};
+  if (decision.kind==HoldCase::needs_comparison && (h.mu || h.sigma))
+    return {FitStatus::unresolved};  // Free location and scale are handled by fit below.
   if (!h.mu && !h.sigma) {
     const auto result=fit(x,tol,maxit,h.a.value_or(NAN),h.b.value_or(NAN));
     if (!h.a || !h.b) return result;
