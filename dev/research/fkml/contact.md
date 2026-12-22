@@ -1,0 +1,397 @@
+# FKML with a contact edge
+
+[Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
+Written arguments under the iid assumptions, fitted square and inclusive
+endpoint convention of [theory.md](theory.md). All holds are at truth in
+the original FKML coordinates. The true left or right shape, or both,
+equals one. A **contact side** here means a side with true shape one,
+whether or not its fitted endpoint actually touches an observation.
+Use total log likelihood. These are limits for every measurable global
+choice. Existence almost surely eventually and consistency follow as
+in [asymptotics.md](asymptotics.md).
+
+## Uniform truth with both location and scale free
+
+Write $t'_j$ for a fitted shape and $c_j=1/t'_j-1$ locally. The $c_j$
+are nonnegative and a held one is zero. Use the fixed true scale as
+distance unit. On each side write $y_{ij}$ for the inward distance of
+observation $i$ to the true endpoint and $h_j$ for the outward displacement
+of the fitted endpoint. Put $m_j=\min_i y_{ij}$. The clearances are
+$m_j+h_j$. For $U=(X-L_0)/(2\sigma_0)$ define
+
+$$
+ S(U)=\tfrac12(1+\log U,1+\log(1-U))^T,\qquad
+ I=\tfrac14\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix},
+ \qquad \rho=1-\pi^2/6.
+$$
+
+Take $Z\sim N(0,I)$ independent of $E_L,E_R$, independent exponentials
+of rate $1/2$. Let $V$ maximize $Z^Tv-v^TIv/2$ over the nonnegative
+quadrant with held coordinates fixed at zero. If $L_H$ is the log
+likelihood of the uniform on the sample span, jointly
+
+$$
+ (n m_j,n\hat h_j,\sqrt n\hat c_j,n^{3/2}(m_j+\hat h_j))_j
+ \Rightarrow (E_j,-E_j,V_j,V_j)_j,\qquad
+ 2(L_{\max}-L_H)\Rightarrow V^T I V.
+$$
+
+The indicators of exact shape one converge jointly to $1_{\{V_j=0\}}$.
+With probability tending to one each fitted endpoint touches the
+sample exactly when its shape equals one. Thus the exact uniform
+selection probability with two free shapes tends to
+
+$$
+ P(Z_L\le0,Z_R\le0)=\frac14+\frac{\arcsin(1-\pi^2/6)}{2\pi}.
+$$
+
+This is about 0.138. With only one free shape the limit is $1/2$.
+With both held it is one.
+
+To calculate $S$, hold the endpoints fixed so
+$\sigma=(R-L)/(2+c_L+c_R)$. At truth the spatial derivative of the
+uniform log density vanishes. Differentiating $-\log(\sigma D)$
+at fixed interior data therefore gives the displayed score, including
+the scale term. Integrating against the uniform law gives $I$, using
+$\int_0^1\log u\log(1-u)du=2-\pi^2/6$. The quadrant probability
+follows from the Gaussian angular measure. The rest follows below.
+
+## Uniform truth with holds
+
+**Held scale.** The exact maximizing set consists of the shapes $(1,1)$
+and all feasible locations (only the true one if held). Indeed
+$D\ge2$, strictly on the interior for a nonuniform candidate.
+Almost surely for $n\ge3$ at least one observation must be interior.
+For location free the set of $n(\mu-\mu_0)/\sigma_0$ is
+$[-n m_R,n m_L]$, converging to $[-E_R,E_L]$. A single-valued law
+requires a selection rule.
+
+**Held location and free scale.** Put $s=\sigma/\sigma_0$,
+so $1+h_j=s(1+c_j)$.
+
+* If both shapes are free, the scaled displacement limits are again
+  $(-E_L,-E_R)$, while both $\sqrt n\hat c_j$ tend jointly to
+  $T=(Z_L+Z_R)_+/J$, where $J=\mathbf1^TI\mathbf1$.
+  Also $\sqrt n(\hat s-1)\Rightarrow-T$ and
+  $n(\hat c_L-\hat c_R)\Rightarrow E_R-E_L$.
+  In particular the probability of exact uniform tends to **zero**.
+  Equal shapes would force equal endpoint displacements, and independent
+  exponential limits differ almost surely.
+* If only shape $j$ is free, let $k$ be the held side. The limits of
+  $(n\hat h_j,n\hat h_k)$ are $(-E_j,-\min(E_j,E_k))$.
+  Thus $n\hat c_j\Rightarrow(E_k-E_j)_+$ and $n(\hat s-1)$
+  has the held side's displacement limit.
+* If both shapes are held the tight centered uniform wins, with common
+  displacement $-\min(m_L,m_R)$.
+
+In all three cases the limit of twice the gain over truth is minus
+the sum of the two limiting displacements plus $JT^2$ in the first
+case only. All limits in each case are joint.
+
+## One contact side
+
+The following rule includes every nonempty subset of free coordinates.
+In this section only one true shape is one.
+Use the chart in [the previous result](asymptotics.md#extension-to-arbitrary-fkml-holds),
+including the contact side among fast sides with $t=1$ and rate $n$.
+To avoid ambiguity, put $P=\sigma_0/\sigma$, $B=(\mu-\mu_0)/\sigma$.
+For a fast side use $u_j=1/t'_j$ and
+
+$$
+ k_L=P h_L=t_L(u_L-B)-P,\qquad k_R=P h_R=t_R(u_R+B)-P.
+$$
+
+Distances on each fast side use its own fixed unit $\sigma_0/t_j$.
+The first row in the decreasing-rate construction is the contact
+row if nonzero. Denote its scaled variable $n k_j$ by $z_C$.
+A zero row has $z_C=0$. The other side, when fast, has the usual
+critical or fractional process $F$ at the limiting scaled row
+$b(z)$ from that construction. If dependent on the contact row,
+$b(z)=0$ and the faster displacement is recovered by the exact
+linear identity. If slow there is no $F$ term.
+
+Take $E$ exponential of rate $1/2$, independent of the other edge
+process and the Gaussian score of the regular coordinates. The
+joint limits of the scaled coordinates maximize
+
+$$
+ -z_C/2+F(b(z))+Z^Tv-v^TIv/2,\qquad z_C\ge-E.
+$$
+
+Here $v$ denotes the root-$n$ coordinates complementary to the selected
+rows. Compute $I$ and $Z$ as in the previous result, holding all fast
+endpoints fixed. Retain all slow lower bounds at $-1$. For a free
+contact shape impose $c=u_j-1\ge0$ as follows.
+
+1. Express $c$ linearly in the new increments. Retain only the terms
+   at its slowest nonzero rate, and impose nonnegativity on that
+   linear combination of scaled variables. In particular if $c$ has
+   a regular component this is a half-space on $v$.
+2. If only the contact row occurs in $c$, it equals $c$ itself (vary
+   $u_j$ alone to see the coefficient). Thus $z_C\ge0$ and the
+   optimum is zero. Otherwise any nonzero contact row optimizes at
+   $-E$. For a held contact shape there is no additional inequality.
+
+Here a zero row gives no contribution. The limit of twice the gain relative to truth is twice the displayed
+optimum. This is joint with the limiting scaled sample gaps on contact
+and fractional sides. To see feasibility of the limiting restrictions,
+observe that only faster terms in $c$ disappear. Boundary points
+are approximated by strict points by adding a small increment in the
+leading linear form. Free slow shapes can always be retained as separate
+coordinates, so their bounds do not obstruct this. If the form involves
+the second fast row alone, zero is interior to its support domain and
+one can perturb to the allowed side. The limiting criterion has a unique
+maximizer by strict concavity of each nontrivial Gaussian and Poisson
+block and the strictly negative contact slope. For both location and
+scale free, one can simply use physical endpoint coordinates and leave
+any free contact shape in the regular block.
+
+## Proof
+
+### Bounds near a contact
+
+Use the unrestricted physical chart $(h,w)$ of the preceding note,
+retaining each fast endpoint separately, with $c$ as contact shape
+coordinate. Restrictions will be imposed after localization. At a contact
+let $x=y+h$ be the distance from the trial endpoint, $p$ the tail
+probability, $t'=1/(1+c)$ and $\delta=1-t'$. Uniformly near this edge
+
+$$
+ x=(\sigma/\sigma_0)[p^{t'}/t'+pJ(p)],\qquad
+ l=-\log\sigma-\log[p^{-\delta}+K(p)],
+$$
+
+where $l$ is a single log density, $J(0)=K(0)=1$ and $J,K$ depend
+smoothly on the opposite shape and $p$ with bounded derivatives. These
+identities follow by integrating the quantile derivative. For small
+$c\ge0$, $p\asymp x^{1+c}$. At fixed $x$ the first two parameter
+derivatives of $l$ cost at most a polynomial in $1+|\log x|$.
+Indeed put $s=\log p$ and take logs in the first formula. The derivative
+of $\log x$ with respect to $s$ is bounded above and away from zero.
+All partial derivatives through order two in $s$ and the parameters
+are bounded by log polynomials after factoring out $p^{t'}$ and
+$p^{-\delta}$, respectively. Implicit differentiation proves the claim.
+
+More specifically, with $A=\partial\log x/\partial s$,
+
+$$
+ x l_x=\frac{\delta p^{-\delta}-pK'(p)}
+                  {A(p^{-\delta}+K(p))}.
+$$
+
+Thus $l_x$ is bounded below by a constant and above by $C(1+c/x)$.
+The first parameter derivatives at fixed $x$ other than the own $c$ derivative
+are bounded, since their implicit derivatives of $s$ are bounded.
+They extend at $x=0,c=0$ along that face. The own shape derivative
+has absolute value $O(1+|\log x|)$ and is bounded **above** for all
+small $x$. Indeed its explicit term at fixed $s$ is
+$\delta'(c)s p^{-\delta}/(p^{-\delta}+K)$, at most $-c_0|s|$ for
+some $c_0>0$, and the implicit term is $O((\delta+p)(1+|s|))$.
+In the joint limit $c,x\to0$ with $c|\log x|\to0$,
+$A\to1$, so $l_x=(1/2+o(1))c/x+O(1)$.
+
+### Preliminary localization
+
+The fixed-contact slice $h_C=0$ (all contact displacements zero)
+satisfies the previous note's information and rank arguments. Near
+these fixed ends the new log-polynomial bounds are integrable to
+every fixed power against a bounded density. Differentiation of the
+unit integral uses only one-sided derivatives at $c=0$ and no surface
+term there. The score identity still gives full rank for fixed contacts:
+$V$ vanishes at a fixed contact, hence $V/Q'\to0$. In the equation
+obtained by differentiating $V=0$, an exponent equal to one gives
+a diverging logarithm forcing its shape velocity to vanish, then
+a finite positive coefficient for the scale velocity. This works
+also with two contacts.
+
+In the full chart the interior score alone need not detect translation.
+For inward movement by $|h|$ the lost mass is bounded below by
+$C|h|$. For outward movement the new mass is bounded below by
+$C h^{1+c}$ by the tail formula. These are squared Hellinger lower
+bounds. Together with the interior Taylor bound on the fixed-contact
+slice they give a squared Hellinger lower bound proportional to
+the squared full parameter distance. Indeed if the contact displacement
+norm is a small enough fraction of the other displacements, the
+interior lower bound survives by smoothness. Otherwise the support
+bound suffices since $c<1$ locally.
+
+The polynomial net argument of the previous note still works.
+For a ball of radius $r$, on a strip of width $C\sqrt r$ around
+each center contact endpoint use the common density bound. Off the
+strip near that endpoint the derivative bounds above give a density
+variation $O(\sqrt r)$ on a bounded interval. Elsewhere use the
+previous Hölder envelope. The upper envelope therefore adds mass
+$O(r^\gamma)$ for some $\gamma>0$, which is all the net proof
+requires. This confines all points matching truth to
+$O_p(\sqrt{\log n/n})$. On this smaller ball $c=O(\sqrt{\log n/n})$,
+so $h^{1+c}\ge h/2$ for $h\ge1/n$ eventually. Repeating the net
+bound with the linear support loss confines every contact displacement
+to $O_p(\log n/n)$ (choose mesh also $o(n^{-2})$).
+
+### Separating the moving contacts
+
+Write $L(0,\xi)$ for the total log likelihood on the fixed-contact
+slice, with $\xi$ all remaining physical chart coordinates (including
+noncontact endpoint movements). Return contacts to truth **without**
+imposing holds for this comparison. Uniformly on the preliminary
+neighborhood at feasible trials,
+
+$$
+ L(h_C,\xi)\le L(0,\xi)-
+ \tfrac n2\sum_{j\text{ contact}}h_j+
+ o_p(1)\left(1+n\sum_{j\text{ contact}}|h_j|\right).                     \tag{1}
+$$
+
+For bounded $nh_j$ on contact sides equality holds up to $o_p(1)$ if every fitted
+contact clearance is at least $n^{-2}$. Here is a proof.
+
+The true interior derivative in an outward $h_j$ direction has expectation
+$-1/2$: differentiating the unit integral adds the surface term
+$\sigma_0 f_0(\text{edge})=1/2$. This follows by the ordinary
+Leibniz rule on the contact neighborhood at $c=0$, and the integrable
+derivative bounds elsewhere. To compare likelihoods integrate one
+contact direction at a time. At its own edge write the spatial
+derivative as a nonnegative term bounded by $Cc/x$ and a bounded
+remainder by the formula for $l_x$. Other parameter terms are bounded
+there. Away from its own edge all terms have a uniformly integrable
+empirical envelope as in the previous note: a different fast endpoint
+is fixed along this path, and its exponent is unchanged, so there is
+no singular pole or log coefficient. The bounded and dominated terms
+average uniformly to $-1/2+o_p(1)$ by truncation to the true interior.
+For inward movement the nonnegative term can only reduce the gain.
+For outward movement integrate it from truth using $x\ge y$ and
+$\sum_i1/y_i=O_p(n\log n)$ (truncate at $1/(n\log n)$).
+This is $o_p(n)$ in the derivative. For the matching lower bound
+with inward movement, integrated absolute loss is bounded by
+$Cc\sum_i |\log((y_i+h)/y_i)|$ on the edge. When $|nh|\le M$,
+the terms with $y_i>2M/n$ sum to $O_p(\log n)$ and the remaining
+$O_p(1)$ terms cost $O_p(\log n)$ each under the clearance condition.
+This proves (1). At a feasible exact contact $c=0$ take the continuous
+limit along the face.
+
+### The fixed-contact experiment and optimization
+
+On the slice $h_C=0$, the proof of the previous theorem gives the
+local quadratic and possible noncontact edge process with exactly the
+same normalizations. The changes are limited to fixed contact tails:
+use the integrable log-polynomial bounds above in the Hessian LLN and
+the information argument, and the one-sided cone $c\ge0$. Strict
+concavity on the preliminary neighborhood follows by the same omitted
+tail argument, omitting only a fractional or critical tail. The scaled
+contact gaps converge to independent rate-$1/2$ exponentials, independent
+of those processes. This follows by adjoining the contact counts to the
+multinomial argument there, since the fixed-contact scores are square
+integrable and any other extreme lies on the opposite side.
+
+The maximum gain on this slice in the preliminary neighborhood is
+$O_p(1)$ and even trials within $O_p(1)$ of it have tight scaled
+coordinates separated from fractional infeasibility in probability.
+For clarity, under the previous coupling the limiting criterion tends
+to minus infinity at infinity and at the fractional boundary. For a
+fixed allowed loss, surround zero by a large box clipped at a small
+positive fractional clearance so that the criterion on its outer
+faces lies below minus that loss. Intersect with the cone, treating
+the cone faces as allowed, not outer faces. The box size and clearance
+may be chosen per limiting realization using countable choices.
+Local uniform convergence transfers this gap. Concavity along rays
+from zero excludes all points beyond these faces. The argument also
+gives the upper bound on the maximum by uniform convergence inside.
+Since $h_j\ge-m_j$ and $nm_j$ is tight, (1) first forces
+$n h_C=O_p(1)$ for all competitive fits and then gives the stated
+tightness and clearance for their slice coordinates.
+
+It remains to optimize on the limiting constraints. For one contact
+the inverse chart gives $n h_C=n k_C/P$ with $P\to1$. All other
+scaled coordinates transform by the same limiting linear maps as
+in [the held-coordinate proof](asymptotics.md#extension-to-arbitrary-fkml-holds),
+because resetting a contact changes a physical chart coordinate by
+only $O_p(1/n)$. The linear score covariance on the reduced regular
+block is the pullback of the slice information. For upper bounds,
+take limits of feasible scaled sequences in the tight sets above.
+Their limits satisfy the stated inequalities, and (1) gives the
+limiting criterion as an upper bound. For lower bounds, approximate
+any maximizing point by points with strict support clearance and
+strict shape inequalities for free boundary shapes, as described in
+the recipe. The exact rescaled parameters then satisfy the restrictions
+eventually under the coupling, with clearances at least $n^{-2}$.
+A fixed contact row that vanishes identically already has positive
+limiting scaled clearance. Thus (1) gives the matching lower bound.
+Compact separation from the unique maximizing point gives joint
+convergence. Equivalently, from any subsequence one may take a
+further joint weak limit with the tight fitted coordinates and use
+the coupling there.
+
+For two contacts and free location and scale the physical chart
+already separates $h$ from $c$. Each endpoint minimizes its
+displacement independently at $-E_j$ on the scaled limit. Again
+approximate the optimum from positive clearance. The uniform on the
+sample span gains $-n\log(1-(m_L+m_R)/2)$ over truth, giving
+the stated subtraction. When location is held and both shapes are
+free the equality $1+h_j=s(1+c_j)$ forces a common root-$n$ shape
+limit. Conversely any strictly positive common scaled shape $v$ and
+any two displacements $z_j>-E_j$ are realized asymptotically by
+$s=1-v/\sqrt n$, $c_j=(1+z_j/n)/s-1$. Approximate zero by positive
+$v$. If only $c_j$ is free then $h_j\ge h_k$ exactly, and every
+such pair near zero is feasible subject to coverage. The componentwise
+smallest limiting displacements are precisely those in the statement.
+The same upper and lower argument proves the claims for held location.
+
+### Exact selection and clearance with both location and scale free
+
+We detail the finer uniform-truth assertions. With high probability
+the minimum, the gap from first to second on each side, and all
+true distances to the endpoints exceed $n^{-2}$. Also
+$\sum_{i:y_i>m}1/(y_i-m)=O_p(n\log n)$ on each side. Conditional
+on the minimum, the remaining unordered observations are uniform on
+$(m,2)$ in that side's units, so truncation at $n^{-2}$ and Markov
+give both spacing assertions.
+
+At a maximizing choice the scaled shape derivative for a free
+coordinate, if $\hat c_j>0$, satisfies the upper bound
+$$
+ n^{-1/2}\partial_{c_j}L(\hat h,\hat c)
+ \le Z_{n,j}-(I\sqrt n\hat c)_j+o_p(1),\qquad
+ Z_n=n^{-1/2}\sum_iS(U_i).
+$$
+Indeed at $h=0$ this is equality by the slice Hessian LLN.
+For the observations other than the two extremes, a mixed shape
+and spatial derivative near either edge is bounded by
+$C(1+|\log x|)^K/x$, by differentiating the log-coordinate formulas.
+Along the endpoint segments $x\ge y_i-m$ and $|h|=O_p(1/n)$,
+so their total change costs only a log polynomial in probability.
+The own minimum derivative is bounded above even at arbitrarily
+small clearance, and the opposite one is bounded (including when
+the opposite face is touched). Their original slice derivatives
+cost at most a log polynomial. This proves the upper bound.
+
+The projected Gaussian optimum has strictly negative residual on
+every inactive shape almost surely, by nonsingularity and the finite
+number of possible active sets. A positive fitted shape deficit there
+would require zero derivative, contradicting the upper bound under
+the joint coupling. Positive limiting deficits force positivity
+eventually. This proves the indicator law. When $c_j=0$, the
+outward derivative divided by $n$ tends to $-1/2$ uniformly in the
+localized region on that face: the nonnegative pole term vanishes
+and all remaining terms obey the bounded averages in (1). Hence the
+endpoint must be tight. Conversely $c_j>0$ forbids exact contact.
+
+On a positive limiting deficit branch put $x_*=m_j+\hat h_j>0$.
+At the fitted endpoint the outward derivative vanishes. Nonminimum
+pole terms divided by $n$ are $O_p(\hat c_j\log n)=o_p(1)$ by
+the spacing bound. The minimum must therefore supply $n(1/2+o_p(1))$
+through its spatial pole. The formula for $xl_x$ bounds its
+nonnegative term above and below by fixed positive multiples of
+$c_j/x$ for small $x,c_j$. Hence $x_*$ is comparable to
+$\hat c_j/n$ with high probability on this branch, giving
+$\hat c_j|\log x_*|=o_p(1)$. The refined coefficient $1/2$ then
+yields $n^{3/2}x_*=\sqrt n\hat c_j+o_p(1)$, as claimed.
+
+## Limits of the argument
+
+The contact proof does not establish general uniqueness of finite
+maximizers. The finer selection and clearance assertions above use
+uniform truth with both location and scale free. The leading joint
+laws for the other contact fits alone do not settle every exact
+active set or smaller clearance scale. Shapes outside the fitted
+square and holds in median–IQR coordinates are separate problems.
+These written arguments have not been formalized in Lean.
