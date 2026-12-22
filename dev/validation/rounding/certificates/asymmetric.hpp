@@ -17,11 +17,20 @@ Box powers(const Real& lo, const Real& hi) {
   return {scaled_floor(a - padding, unit), scaled_floor(b + padding, unit) + 1};
 }
 
+bool paired(std::vector<Box> z, const Box& c) {
+  std::sort(z.begin(), z.end(), [](const Box& a, const Box& b) { return a.lo < b.lo; });
+  for (std::size_t i = 0; i < z.size(); ++i) {
+    const Box& other = z[z.size() - 1 - i];
+    if (z[i].lo + other.lo < 2*c.lo || z[i].hi + other.hi > 2*c.hi) return false;
+  }
+  return true;
+}
+
 // Let y be a centered, range-normalized log excess. Solve the two scores
 // in t = intercept + slope*y. The Hessian of the negative log likelihood
 // is the weighted design Gram matrix plus n/slope² in the slope entry.
 bool solve(const std::vector<Real>& logs, Real A, Real B,
-           Real& center, Real& precision, Real& aspect) {
+           Real& center, Real& precision, Real& aspect, Real& paired_aspect) {
   const auto range = std::minmax_element(logs.begin(), logs.end());
   const Real origin = (*range.second + *range.first) / 2;
   const Real span = (*range.second - *range.first) / 2;
@@ -59,8 +68,11 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
       center = origin - intercept / precision;
       // First-order interval constraints on precision * center half-width
       // divided by relative precision half-width. Check actual boxes below.
-      if (!(p + q > 0) || !(q / h < v / (p + q))) return false;
-      aspect = (q / h + v / (p + q)) / 2;
+      if (!(p + q > 0)) return false;
+      const Real cap = v / (p + q);
+      aspect = q / h < cap ? (q / h + cap) / 2 : Real(0);
+      // Paired signs hold for every precision, so only the upper bound matters.
+      paired_aspect = A == B ? cap / 2 : Real(0);
       return precision < Real("1e20") && abs(center) < 16;
     }
     // Damping keeps the slope positive and each standardized step bounded.
@@ -74,7 +86,7 @@ bool solve(const std::vector<Real>& logs, Real A, Real B,
 // Check the worst score bound on one full face. All affine, product and
 // response bounds below use the transmitted grid, including the log errors.
 bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
-          const rect::Rat& A, const rect::Rat& B, int side) {
+          const rect::Rat& A, const rect::Rat& B, int side, bool reflected) {
   const bool vertical = side < 2;
   const bool lower = side == 0 || side == 3;
   if (side == 0) c.hi = c.lo;
@@ -93,6 +105,7 @@ bool face(std::vector<Box>& out, const std::vector<Box>& logs, Box c, Box k,
     if (lo <= -16 || hi >= 16) return false;
     const Box e = powers(lo, hi);
     out.push_back(e);
+    if (vertical && reflected) continue;
     if (vertical) score += response(lower ? e.lo : e.hi);
     else {
       const rect::Rat l = response(e.lo), h = response(e.hi);
@@ -124,33 +137,38 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (abs(logs.back()) >= 16) return "defer";
     z.push_back(asym::around(logs.back(), Real("3.2e-29")));
   }
-  Real c, k, aspect;
-  if (!asym::solve(logs, a, b, c, k, aspect)) return "defer";
+  Real c, k, regular, reflected;
+  if (!asym::solve(logs, a, b, c, k, regular, reflected)) return "defer";
   const double power = double(k), scale = double(exp(c));
   const rect::Rat A(a), B(b);
-  for (int digits : {20, 22, 18, 24, 26}) {
-    const Real epsilon = pow(Real(10), -digits);
-    const Box center = asym::around(c, epsilon * aspect / k);
-    const Box precision = asym::around(k, epsilon * k);
-    if (!asym::fits(precision, power)) continue;
-    const Real lo = Real(center.lo) / Real(asym::unit);
-    const Real hi = Real(center.hi) / Real(asym::unit);
-    if (lo <= -16 || hi >= 16) continue;
-    const Box result = asym::powers(lo, hi);
-    if (!asym::fits(result, scale)) continue;
-    std::vector<Box> faces;
-    bool good = true;
-    for (int side = 0; side < 4; ++side)
-      if (!asym::face(faces, z, center, precision, A, B, side)) { good = false; break; }
-    if (!good) continue;
-    std::ostringstream out;
-    out << "ok " << certified64::exact::bits(power) << ' '
-        << certified64::exact::bits(scale) << " 1 asym";
-    for (const auto& value : z) out << value;
-    out << center << precision;
-    for (const auto& value : faces) out << value;
-    out << result;
-    return out.str();
+  for (bool pairing : {false, true}) {
+    const Real aspect = pairing ? reflected : regular;
+    if (aspect == 0) continue;
+    for (int digits : {20, 22, 18, 24, 26}) {
+      const Real epsilon = pow(Real(10), -digits);
+      const Box center = asym::around(c, epsilon * aspect / k);
+      if (pairing && !asym::paired(z, center)) continue;
+      const Box precision = asym::around(k, epsilon * k);
+      if (!asym::fits(precision, power)) continue;
+      const Real lo = Real(center.lo) / Real(asym::unit);
+      const Real hi = Real(center.hi) / Real(asym::unit);
+      if (lo <= -16 || hi >= 16) continue;
+      const Box result = asym::powers(lo, hi);
+      if (!asym::fits(result, scale)) continue;
+      std::vector<Box> faces;
+      bool good = true;
+      for (int side = 0; side < 4; ++side)
+        if (!asym::face(faces, z, center, precision, A, B, side, pairing)) { good = false; break; }
+      if (!good) continue;
+      std::ostringstream out;
+      out << "ok " << certified64::exact::bits(power) << ' '
+          << certified64::exact::bits(scale) << " 1 asym";
+      for (const auto& value : z) out << value;
+      out << center << precision;
+      for (const auto& value : faces) out << value;
+      out << result;
+      return out.str();
+    }
   }
   return "defer";
 }

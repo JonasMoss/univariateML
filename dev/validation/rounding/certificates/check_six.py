@@ -33,6 +33,16 @@ def fixtures():
     yield request("pareto4", shifted, 2., 1.), (k, scale)
     yield request("invburr", y, 2.), (k, 0x3fe2ed9b6e7bcd9f)
 
+    # Equal counts at scale/2 and 2*scale give t = k log 2 and
+    # A*t*tanh(t/2) = 1. Words from 90-digit decimal bisection.
+    sym = (0x4001d03447ea04d2, word(1.))
+    yield request("gb2", y, 1., 1.), sym
+    yield request("fpareto", shifted, 1., 1., 1.), sym
+    yield request("burr", y[::-1], 1.), sym
+    yield request("pareto4", shifted, 1., 1.), sym
+    yield request("invburr", y, 1.), sym
+    yield request("gb2", [4., 1., 4., 1.], 2., 2.), (0x3ff8171516e3e39f, word(2.))
+
     # A deferral carries no likelihood classification.
     yield request("cauchy", [0., -0., 1., 2.]), None
     yield request("cauchy", [1., 2., math.inf]), None

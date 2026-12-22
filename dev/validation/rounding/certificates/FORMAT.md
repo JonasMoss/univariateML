@@ -160,6 +160,9 @@ the entire face. Fix c at its lower and upper endpoints for left and
 right, then k at its lower and upper endpoints for bottom and top.
 `scaleBox` encloses exp(c). The [public model checker](../../../lean/UnivariateML/Family/AsymmetricLogisticPublic.lean)
 uses the held shapes in the score and checks both output cells.
+For equal transformed shapes, Lean can also establish both location
+signs by pairing log boxes in opposite sorted order. The left and right
+exponential enclosures are still required and checked.
 
 These six producers can return `defer` on unsupported data, nonunique
 maxima or inconclusive bounds. This conveys no statistical outcome.

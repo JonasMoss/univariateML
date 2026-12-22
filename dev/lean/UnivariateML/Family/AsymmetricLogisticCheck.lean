@@ -57,13 +57,79 @@ theorem bounds (ha : 0 < A) (hb : 0 < B) {x e : Fin n → Box}
   exact ⟨total_has hw, total_has fun i ↦
     diff_has (product_has (diff_has (hx i) hc) (hw i)) (inverse_has h.1 hk)⟩
 
+/-- Pair the smallest log box with the largest, and so on. Only the
+permutation property of sorting is needed for soundness. -/
+def order (z : Fin n → Box) :=
+  (List.finRange n).mergeSort fun i j ↦ decide ((z i).lo ≤ (z j).lo)
+
+def paired (z : Fin n → Box) (c : Box) : Bool :=
+  let l := order z
+  (l.zip l.reverse).all fun (i, j) ↦ decide
+    (2 * c.lo ≤ (z i).lo + (z j).lo ∧ (z i).hi + (z j).hi ≤ 2 * c.hi)
+
+private theorem sum_pairs {α : Type} (f : α → ℝ) (l r : List α)
+    (he : l.length = r.length) (h : ∀ p ∈ l.zip r, 0 ≤ f p.1 + f p.2) :
+    0 ≤ (l.map f).sum + (r.map f).sum := by
+  induction l generalizing r with
+  | nil => cases r <;> simp_all
+  | cons i l ih =>
+    cases r with
+    | nil => simp at he
+    | cons j r =>
+      simp only [List.length_cons, Nat.succ.injEq] at he
+      simp only [List.zip_cons_cons, List.mem_cons, forall_eq_or_imp] at h
+      simp only [List.map_cons, List.sum_cons]
+      linarith [h.1, ih r he h.2]
+
+theorem paired_signs {z : Fin n → Box} {x : Fin n → ℝ} {c : Box} {k : ℝ}
+    (ha : 0 < A) (hx : ∀ i, (z i).Has (x i)) (hk : 0 < k) (h : paired z c) :
+    0 ≤ loc (psi A A) x c.lo k ∧ loc (psi A A) x c.hi k ≤ 0 := by
+  have hp : (order z).Perm (List.finRange n) := List.mergeSort_perm _ _
+  have twice (f : Fin n → ℝ)
+      (hf : ∀ p ∈ (order z).zip (order z).reverse, 0 ≤ f p.1 + f p.2) :
+      0 ≤ ∑ i, f i := by
+    have s := sum_pairs f _ _ (List.length_reverse.symm) hf
+    rw [((List.reverse_perm _).map f).sum_eq, (hp.map f).sum_eq,
+      ← List.ofFn_eq_map, List.sum_ofFn] at s
+    linarith
+  have pos : 0 < (A : ℝ) := Rat.cast_pos.mpr ha
+  have mono := (psi_strict pos pos).monotone
+  have odd (t : ℝ) : psi A A (-t) = -psi A A t := by
+    have ht := Real.exp_pos t
+    rw [psi, psi, Real.exp_neg]
+    field_simp
+    ring
+  have ends (i j : Fin n) (hm : (i,j) ∈ (order z).zip (order z).reverse) :
+      2 * (c.lo : ℝ) ≤ x i + x j ∧ x i + x j ≤ 2 * (c.hi : ℝ) := by
+    have hh := of_decide_eq_true (List.all_eq_true.mp h (i,j) hm)
+    obtain ⟨hl, hu⟩ := hh
+    constructor
+    · exact le_trans (by exact_mod_cast hl) (add_le_add (hx i).1 (hx j).1)
+    · exact le_trans (add_le_add (hx i).2 (hx j).2) (by exact_mod_cast hu)
+  unfold loc
+  constructor
+  · apply twice
+    rintro ⟨i,j⟩ hm
+    have t := mono (mul_le_mul_of_nonneg_left
+      (show -(x i - c.lo) ≤ x j - c.lo by linarith [(ends i j hm).1]) hk.le)
+    rw [mul_neg, odd] at t
+    simpa only [add_comm] using neg_le_iff_add_nonneg.mp t
+  · rw [← neg_nonneg, ← Finset.sum_neg_distrib]
+    apply twice
+    rintro ⟨i,j⟩ hm
+    have t := mono (mul_le_mul_of_nonneg_left
+      (show x j - c.hi ≤ -(x i - c.hi) by linarith [(ends i j hm).2]) hk.le)
+    rw [mul_neg, odd] at t
+    exact sub_nonneg.mpr t |>.trans_eq (sub_eq_add_neg _ _)
+
 def Accept (m d : ℕ) (A B : ℚ) (z : Fin n → Box) (w : Witness n) :=
   0 < A ∧ 0 < B ∧ w.c.lo ≤ w.c.hi ∧ 0 < w.k.lo ∧ w.k.lo ≤ w.k.hi ∧
   Logistic.Bounds.Valid m d z (pointBox w.c.lo) w.k w.left ∧
   Logistic.Bounds.Valid m d z (pointBox w.c.hi) w.k w.right ∧
   Logistic.Bounds.Valid m d z w.c (pointBox w.k.lo) w.bottom ∧
   Logistic.Bounds.Valid m d z w.c (pointBox w.k.hi) w.top ∧
-  0 ≤ (center A B w.left).lo ∧ (center A B w.right).hi ≤ 0 ∧
+  ((0 ≤ (center A B w.left).lo ∧ (center A B w.right).hi ≤ 0) ∨
+    (A = B ∧ paired z w.c)) ∧
   (width A B z w.c (pointBox w.k.lo) w.bottom).hi ≤ 0 ∧
   0 ≤ (width A B z w.c (pointBox w.k.hi) w.top).lo
 
@@ -76,12 +142,17 @@ theorem correct {z : Fin n → Box} {w : Witness n} {x : Fin n → ℝ}
     (h : Accept m d A B z w) (hx : ∀ i, (z i).Has (x i)) (hne : Nonconstant x)
     {p : ℝ × ℝ} (hp : p ∈ domain ∧ IsMaxOn (logLik (loss A B) x) domain p) :
     w.c.Has p.1 ∧ w.k.Has p.2⁻¹ := by
-  obtain ⟨ha, hb, hc, hk, hu, l, r, b, t, hl, hr, hbot, htop⟩ := h
+  obtain ⟨ha, hb, hc, hk, hu, l, r, b, t, signs, hbot, htop⟩ := h
   have pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
+  have hs (s : ℝ) (f : w.k.Has s) :
+      0 ≤ loc (psi A B) x w.c.lo s ∧ loc (psi A B) x w.c.hi s ≤ 0 := by
+    rcases signs with ⟨hl, hr⟩ | ⟨rfl, h⟩
+    · exact ⟨(Rat.cast_nonneg.mpr hl).trans (bounds ha hb l hx (pt _) f).1.1,
+        (bounds ha hb r hx (pt _) f).1.2.trans (Rat.cast_nonpos.mpr hr)⟩
+    · exact paired_signs ha hx ((Rat.cast_pos.mpr hk).trans_le f.1) h
   exact bracket (Rat.cast_pos.mpr ha) (Rat.cast_pos.mpr hb) hne
     (Rat.cast_le.mpr hc) (Rat.cast_pos.mpr hk) (Rat.cast_le.mpr hu)
-    (fun _ f ↦ (Rat.cast_nonneg.mpr hl).trans (bounds ha hb l hx (pt _) f).1.1)
-    (fun _ f ↦ (bounds ha hb r hx (pt _) f).1.2.trans (Rat.cast_nonpos.mpr hr))
+    (fun s f ↦ (hs s f).1) (fun s f ↦ (hs s f).2)
     (fun _ f ↦ (bounds ha hb b hx f (pt _)).2.2.trans (Rat.cast_nonpos.mpr hbot))
     (fun _ f ↦ (Rat.cast_nonneg.mpr htop).trans (bounds ha hb t hx f (pt _)).2.1) hp
 

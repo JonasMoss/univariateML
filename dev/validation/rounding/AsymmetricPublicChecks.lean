@@ -36,3 +36,13 @@ private def test (f : Model) (xs : Fin 2 → ℕ) (rev := false)
 #guard !(test (.fpareto 2 1 0) shifted)
 #guard !(test (.burr 2) pair (power := 0x3fff148944ee85fb))
 #guard !(test (.burr 2) pair (scale := 0x3ffb0cb62a6ff95d))
+
+-- Both endpoints of every paired sum must fit, including log uncertainty.
+open UnivariateML.AsymmetricLogistic.Check in
+#guard paired z (box 0 1)
+open UnivariateML.AsymmetricLogistic.Check in
+#guard !(paired z (box 1 1))
+open UnivariateML.AsymmetricLogistic.Check in
+#guard !(paired z (box (-1) 1))
+open UnivariateML.AsymmetricLogistic.Check in
+#guard !(paired ![z 0, z 0, z 1] (box 0 1))

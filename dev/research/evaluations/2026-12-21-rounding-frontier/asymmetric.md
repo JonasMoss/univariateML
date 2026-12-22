@@ -77,9 +77,30 @@ rule guides the search only. The producer checks the four actual score
 signs with rational interval arithmetic. Lean independently verifies
 the logarithms, exponentials, score bounds and both rounding cells.
 
-The producer can defer even with a unique maximum. For example, with
-$A=B=1$ and equal counts at two levels the width inequalities meet
-at a single ratio. Other limits include 96 Newton iterations, the
+### Pairing log boxes
+
+For $A=B$ and equal counts at two levels, the width inequalities above
+meet at a single ratio. Independent interval evaluation loses the shared
+precision on the two vertical faces. We can remove the lower bound on
+the width ratio by proving both location signs for every $k>0$.
+
+Sort log boxes by lower endpoint and pair the list with its reverse.
+For each pair require the entire sum interval to lie in $[2c_L,2c_U]$.
+Then $k(z_i-c_L)\ge -k(z_j-c_L)$ for the true log excesses.
+Since $\psi_{A,A}$ is odd and increasing, the two responses sum to
+a nonnegative value. The upper face gives the reverse inequality.
+Summing counts the score twice because both lists are permutations.
+This argument allows repeats and odd sample sizes. It needs no exact
+log equality. Lean's `paired_signs` proves these bounds. The producer
+uses half the upper width ratio and still checks both spread signs.
+
+For equal counts at $s/2$ and $2s$, the scale is $s$ and the spread
+equation reduces to $At\tanh(t/2)=1$ with $t=k\log 2$. The
+[regression cases](../../../validation/rounding/certificates/check_six.py)
+use 90-digit decimal bisection on $[0,4]$ for $A=1,2$ as an independent
+word check. Lean verifies the actual certificates.
+
+The producer can defer even with a unique maximum. Limits include 96 Newton iterations, the
 fixed decimal grid and the bound of 16 on the magnitudes of log excesses,
 standardized arguments and center endpoints. See the [wire format](../../../validation/rounding/certificates/FORMAT.md)
 for encoding and the [replay instructions](../../../validation/rounding/certificates/README.md)

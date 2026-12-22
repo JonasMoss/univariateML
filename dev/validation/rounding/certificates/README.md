@@ -111,9 +111,9 @@ exit. [check_bridge.py](check_bridge.py) implements these checks.
 
 ## Six additional joint fits
 
-[Known-answer tests](check_six.py) covered eight coefficient pairs, including
-an unsorted sample symmetric about zero. The producer deferred seven
-requests and rejected six malformed ones. Lean accepted the eight expected
+[Known-answer tests](check_six.py) covered 14 coefficient pairs, including
+an unsorted sample symmetric about zero and six paired log samples. The producer deferred seven
+requests and rejected six malformed ones. Lean accepted the 14 expected
 pairs and a recovery pair, and rejected the seven deferrals and 50 altered
 or malformed pairs.
 
@@ -125,15 +125,16 @@ exponents. These are targeted checks, not a population success estimate.
 | Family | Requests | Accepted by Lean | Producer deferred | Proposals rejected by Lean |
 |---|---:|---:|---:|---:|
 | Cauchy | 8 | 7 | 1 | 0 |
-| GB2 | 8 | 5 | 3 | 0 |
-| F-Pareto | 8 | 5 | 3 | 0 |
-| Burr | 8 | 5 | 3 | 0 |
-| Pareto IV | 8 | 5 | 3 | 0 |
-| Inverse Burr | 8 | 5 | 3 | 0 |
-| **Total** | **48** | **32** | **16** | **0** |
+| GB2 | 8 | 6 | 2 | 0 |
+| F-Pareto | 8 | 6 | 2 | 0 |
+| Burr | 8 | 6 | 2 | 0 |
+| Pareto IV | 8 | 6 | 2 | 0 |
+| Inverse Burr | 8 | 6 | 2 | 0 |
+| **Total** | **48** | **37** | **11** | **0** |
 
 Cauchy deferred when a repeated value carried a majority. The five
-rectangle producers deferred on the symmetric two-level case, the
+rectangle producers now certify the symmetric two-level case by pairing
+log boxes, bringing the total from 32 to 37. Each still deferred on the
 near-constant sample and the wide-exponent sample. A deferral gives
 no likelihood classification. The [disk argument](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
 and [rectangle argument](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)

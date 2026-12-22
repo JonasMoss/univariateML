@@ -446,5 +446,7 @@ covers holding `shape2` and `scale` to fit `shape1`.
 With shape1 held, the
 [asymmetric logistic pilot](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
 proposes both shape2 and scale in C++ for nonconstant data strictly above
-the threshold. Use the words only after Lean accepts their U1 certificate.
+the threshold. For equal transformed shapes, the checker can pair log
+excesses to certify symmetric two-level samples. Use the words only
+after Lean accepts their U1 certificate.
 The installed fitter keeps its existing accuracy contract.
