@@ -12,7 +12,8 @@ One line ends with a mandatory LF, including the last line. Allow at most
 65,536 bytes before LF. Use exactly one ASCII space between fields, with
 no surrounding whitespace. Literals are case sensitive. All integers are
 decimal, with no leading zeros except for `0` itself. Only negative box
-endpoints take a minus sign. Reject `-0`, plus signs and extra fields.
+endpoints and negative probe shifts take a minus sign. Reject `-0`, plus
+signs and extra fields.
 
 A request is `U1 family n x[0] ... x[n-1]`, with `1 ≤ n ≤ 64`. Append
 the fixed words after the sample in the order shown. For single-free
@@ -98,12 +99,49 @@ these single-token alternatives, subject to that same recomputation.
 
 ### Profile witnesses
 
-The five joint profile fits require `ok first second 1` and a witness for the
-checker with `m = 6` and `d = 34`. Both words must encode finite values,
-strictly positive except for a location. Each box expands to two integers
-`lo hi` with `lo ≤ hi` and absolute values below 10⁴⁰. Divide both by 10²⁶
-to obtain a closed interval. Only the two rectangle coordinates below
-have a different grid.
+The five joint profile fits require `ok first second 1` and a witness.
+Both words must encode finite values, strictly positive except for a
+location. For Weibull, Gumbel, Fréchet and log-logistic the witness can
+begin with one optional token, `fine` or `wide`. The first three families
+also accept `finewide` to combine the two. Gumbel and logistic also
+accept `scaled` alone. This uses the default grids in normalized units.
+Each setting selects the rational exponential checker's reduction factor
+m and series length d, plus a grid for the entire witness except the two
+rectangle coordinates. The coefficient words remain unchanged.
+
+| Token | m | d | Grid denominator D | Exclusive absolute limit B |
+|---|---:|---:|---:|---:|
+| omitted | 6 | 34 | 10²⁶ | 10⁴⁰ |
+| `fine` | 6 | 40 | 10⁴² | 10⁶² |
+| `wide` | 16 | 34 | 10²⁶ | 10⁴⁰ |
+| `finewide` | 16 | 44 | 10⁴² | 10⁶² |
+
+Each box expands to two integers `lo hi` with `lo ≤ hi` and absolute
+values below B. Divide both by D to obtain a closed interval.
+
+For `wide` and `finewide`, a log box extending outside [−16,16] uses
+[verified log reduction](../../../lean/UnivariateML/Generic/RationalExp.lean).
+Lean extracts an integer exponent from the rational argument, checks a
+bound on log 2, and checks the reduced log with m = 2 and the selected d.
+The exponential arguments in power and face checks still use the table.
+
+#### Scaled Gumbel and logistic coordinates
+
+For `scaled`, the second word v must encode a positive normal spread.
+Clear its 52 fraction bits and decode the resulting power of two s exactly.
+The producer works in units of s. [Lean](../../../lean/UnivariateML/Family/ScaledCheck.lean)
+restores the following fields after dividing the transmitted integers by
+their usual grid denominators.
+
+| Family | Multiply by s | Divide by s |
+|---|---|---|
+| Gumbel | Both cutLog endpoints and any shift | Each probe k |
+| Logistic | Both center endpoints | Both precision endpoints |
+
+Dimensionless exponential boxes stay unchanged. The checker then uses
+the original observations and original output words. The token must
+precede the first probe or pairing bit and cannot combine with any other
+setting. There is no user-supplied exponent or normalized sample.
 
 #### Weibull, Fréchet and Gumbel
 
@@ -112,14 +150,22 @@ Gumbel. Each `z[i]` encloses the transformed observation yᵢ. Each probe
 `a` and `b` expands in place to
 
 ```text
-k weight[0] ... weight[n-1] cutLog cutPower
+[shift S] k weight[0] ... weight[n-1] cutLog cutPower
 ```
 
-The probe value is κ = k / 10²⁶ with integer 0 < k < 10⁴⁰. Each weight
-is a box for exp(κ yᵢ). For the cut value t specified below, `cutLog`
-and `cutPower` enclose t and exp(κ t). L and U denote the exact lower
-and upper cuts of the **scale** word for Weibull and Fréchet, and the
-**location** word for Gumbel.
+The optional literal `shift` and signed integer S specify s = S / D,
+with 0 < |S| < B. Omit both fields for s = 0. The two probes can
+choose different shifts. The probe value is κ = k / D with integer
+0 < k < B.
+
+Each weight encloses exp(κ(yᵢ − s)). For the cut value t specified below,
+`cutLog` encloses t and `cutPower` encloses exp(κ(t − s)). The shift
+multiplies every weight and the cut power by the same positive factor,
+preserving the score sign and the cut comparison. The `z` and `cutLog`
+boxes always refer to the original unshifted values.
+
+L and U denote the exact lower and upper cuts of the **scale** word
+for Weibull and Fréchet, and the **location** word for Gumbel.
 
 | Family | yᵢ | t for a | t for b |
 |---|---|---|---|
@@ -140,7 +186,7 @@ pair cBox kBox left[0] ... left[n-1] right[0] ... right[n-1] bottom[0] ... botto
 Use denominator 10⁶⁰ and absolute numerators below 10⁸⁰ for `cBox` and
 `kBox`. Their coordinates c and k are location and reciprocal scale for
 logistic, log scale and shape for log-logistic. The remaining fields use
-the ordinary box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
+the selected box grid. Each face supplies one enclosure of exp(k(yᵢ − c))
 per observation, where yᵢ is xᵢ or log(xᵢ) respectively. Fix c at its
 lower and upper endpoints for left and right, then k at its lower and
 upper endpoints for bottom and top.

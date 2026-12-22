@@ -138,7 +138,23 @@ $F(b)=b^2-2Hb+HA+(H-b)\xi(b)$. For nonconstant data, $F(b)>0$ at or below $H$ an
 $F(b)/(b-H)$ is strictly decreasing above $H$. Since $\xi(b)> b+H$,
 the score is negative at $(H+A)/2$. The unique joint maximum is certified
 when signed endpoints and both coefficient enclosures pass.
-[Likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-fatigue-math-report.md#1-fixed-threshold-free-shape-and-scale) and [Lean proof](../../../../../dev/lean/UnivariateML/Family/Fatigue.lean). With alpha held, each individual score in $u=\log(b/t_i)$ is
+[Likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-fatigue-math-report.md#1-fixed-threshold-free-shape-and-scale) and [Lean proof](../../../../../dev/lean/UnivariateML/Family/Fatigue.lean).
+
+For rational positive nonconstant excesses the exact joint shape can be
+compared to any nonnegative rational cut $c$ without rounding the scale.
+Set $m=H(2+c^2)/2$ and $D=m^2-AH$. If $D<0$, the shape exceeds $c$.
+Otherwise multiply the values of $F$ at $m\pm\sqrt D$, each scaled
+by its positive reciprocal sum. The square roots cancel, and the sign of
+the product decides the comparison, including equality.
+See the [rational formula](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/README.md#birnbaumsaunders-with-threshold-held)
+and [Lean proof](../../../../../dev/lean/UnivariateML/Family/FatigueCuts.lean).
+[Lean search](../../../../../dev/lean/UnivariateML/Family/FatigueSearch.lean)
+proves nearest-even rounding of both coordinates for exact rational excesses,
+including independent overflow outcomes. The [Python pilot](../../../../../dev/validation/rounding/fatigue.py)
+subtracts the held threshold exactly. The C++ fitter still uses the endpoint
+enclosures described above.
+
+With alpha held, each individual score in $u=\log(b/t_i)$ is
 $\tfrac12\tanh(u/2)-\sinh(u)/\alpha^2$; its exterior roots give
 $[\min(t)r_-,\max(t)r_+]$, where $r_+=\{\alpha/2+\sqrt{\alpha^2/4-1}\}^2$
 and $r_-=1/r_+$ for alpha above two, and both are one otherwise.

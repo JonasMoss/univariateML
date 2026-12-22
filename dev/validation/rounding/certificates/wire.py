@@ -6,6 +6,8 @@ MAX_N = 64
 GRID = 10**26
 WORD_MAX = 2**64 - 1
 GRID_MAX = 10**40 - 1
+FINE_GRID = 10**42
+FINE_MAX = 10**62 - 1
 RECT_GRID = 10**60
 RECT_MAX = 10**80 - 1
 
@@ -50,6 +52,7 @@ class Probe:
     weights: tuple[Box, ...]
     cut_log: Box
     cut_power: Box
+    shift: int = 0
 
 
 @dataclass(frozen=True)
@@ -78,19 +81,23 @@ class _Reader:
         if len(data) > MAX_LINE + 1 or not data.endswith(b"\n"):
             raise ValueError("oversized or unterminated line")
         self.tokens = iter(data[:-1].split(b" "))
+        self.peek = next(self.tokens, None)
 
     def token(self):
-        token = next(self.tokens, None)
+        token, self.peek = self.peek, next(self.tokens, None)
         if not token:
             raise ValueError("missing or empty field")
         return token
 
     def finish(self):
-        if next(self.tokens, None) is not None:
+        if self.peek is not None:
             raise ValueError("extra fields")
 
     def integer(self, lo=0, hi=WORD_MAX):
-        token = self.token()
+        return self.parse_integer(self.token(), lo, hi)
+
+    @staticmethod
+    def parse_integer(token, lo, hi):
         digits = token.removeprefix(b"-")
         if len(digits) > 80 or not digits.isdigit():
             raise ValueError("invalid integer")
@@ -115,10 +122,17 @@ class _Reader:
         lo = self.integer(-limit, limit)
         return Box(lo, self.integer(lo, limit))
 
-    def probe(self, n):
-        k = self.integer(1, GRID_MAX)
-        weights = tuple(self.box() for _ in range(n))
-        return Probe(k, weights, self.box(), self.box())
+    def probe(self, n, limit):
+        first = self.token()
+        shift = 0
+        if first == b"shift":
+            shift = self.integer(-limit, limit)
+            if shift == 0:
+                raise ValueError("omit a zero shift")
+            first = self.token()
+        k = self.parse_integer(first, 1, limit)
+        weights = tuple(self.box(limit) for _ in range(n))
+        return Probe(k, weights, self.box(limit), self.box(limit), shift)
 
 
 def decode_request(data: bytes) -> Request:
@@ -164,15 +178,22 @@ def _profile(reader, request):
         return _held(reader, request, first)
     second = reader.integer(1, last)
     flag = reader.integer(1, 1)
-    z = () if family in ("gumbel", "logistic") else tuple(reader.box() for _ in range(n))
+    mode = None
+    if (family in ("gumbel", "logistic") and reader.peek == b"scaled" or
+            family != "logistic" and reader.peek in (b"wide", b"fine") or
+            family in ("weibull", "frechet", "gumbel") and reader.peek == b"finewide"):
+        mode = reader.token().decode("ascii")
+    limit = FINE_MAX if mode in ("fine", "finewide") else GRID_MAX
+    z = () if family in ("gumbel", "logistic") else tuple(reader.box(limit) for _ in range(n))
     if family in ("weibull", "frechet", "gumbel"):
-        return Certificate(request, "ok", first, second, flag, z, reader.probe(n), reader.probe(n))
+        return Certificate(request, "ok", first, second, flag, z,
+                           reader.probe(n, limit), reader.probe(n, limit), mode=mode)
     lower = upper = None
     if family == "loglogistic":
-        lower, upper = reader.box(), reader.box()
-    return Certificate(request, "ok", first, second, flag, z, lower=lower, upper=upper,
+        lower, upper = reader.box(limit), reader.box(limit)
+    return Certificate(request, "ok", first, second, flag, z, mode=mode, lower=lower, upper=upper,
                        pair=reader.integer(0, 1), c=reader.box(RECT_MAX), k=reader.box(RECT_MAX),
-                       faces=tuple(reader.box() for _ in range(4 * n)))
+                       faces=tuple(reader.box(limit) for _ in range(4 * n)))
 
 
 def _held(reader, request, first):
@@ -228,6 +249,9 @@ def encode_certificate(certificate: Certificate) -> bytes:
         add_box(box)
     for probe in (certificate.a, certificate.b):
         if probe is not None:
+            shift = _number(probe.shift)
+            if shift != "0":
+                fields.extend(("shift", shift))
             fields.append(_number(probe.k))
             for box in probe.weights:
                 add_box(box)

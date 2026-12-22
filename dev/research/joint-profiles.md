@@ -47,6 +47,57 @@ For z above 4096 + bit_length(n), a ≤ nz/(M expm1(z)) < 2⁻¹⁰⁷⁶
 using M ≥ 2⁻¹⁰⁷⁴, exp(z) > 2^(4z/3) and z < 2^(z/3).
 This avoids materializing extremely small rates.
 
+### Joint Gompertz replay without Arb
+
+The [research checker](../validation/rounding/gompertz_witness.py) accepts
+binary64 input words, a classification and, for a singleton, two dyadics
+bracketing $b$, a working precision and claims for both coefficients.
+The caller supplies the sample independently. The checker recomputes the
+dispersion comparison exactly, including equality. The underlying
+classification is [j5_joint_classification](../lean/UnivariateML/Family/J5Gompertz.lean).
+The numerical replay is Python, outside the Lean kernel. Only the bracket
+search uses the Arb pilot.
+
+At either endpoint let $E=e^{-bM}$, $E_i=e^{-b(M-x_i)}$ and
+$D=\sum_i E_i-nE$. The checker requires a positive lower bound on $D$.
+It evaluates the scaled score above, reversing interval endpoints for
+negative multipliers, and encloses $a=nbE/D$. A strictly positive score
+at the left and a strictly negative score at the right bracket the
+unique stationary point. The lower bound on $a$ comes from the right
+endpoint and the upper bound from the left. Each entire coefficient
+interval must fit in the claimed nearest-even cell or lie above the
+overflow cut (including equality). A positive coefficient rounding to
+zero still belongs to an interior solution in real arithmetic.
+
+For $e^{-t}$ on the grid $2^{-p}$, $t\ge p$ gives the enclosure
+$[0,2^{-p}]$. Otherwise halve $t$ until it lies in $[0,1/2]$. Compute
+the alternating Taylor sum with outward integer division at each
+term recurrence. Term magnitudes decrease, so once a term's upper
+bound is one grid unit, the omitted tail costs at most one unit on
+the side of the next term. Intersect with $[0,1]$ and square outwards
+once per halving. No evaluation of a positive exponential is needed.
+
+Near the face the scaled score is $z^2 e^{-z}(mH-H')$, and a relative
+bracket around a small simple root can lose three powers of $z$. Search
+therefore budgets roughly three extra bits per negative binary exponent
+of $z$. For large $z$ it reserves 2200 extra bits to resolve tiny rates.
+These are search heuristics. An unresolved sign or cell cannot certify
+a fit, and exhausted search returns `None`.
+
+Run from `dev/validation/rounding` with Python 3.10 or later.
+
+```sh
+python -S check_gompertz_witness.py
+python check_gompertz_witness.py --produce  # also needs python-flint 0.9.0
+```
+
+The first command checks 16 [frozen records](../validation/rounding/gompertz_witness.jsonl)
+and rejects altered claims, including a bracket in the correct rounding
+cell that misses the root. The cases include one-ulp perturbations on
+both sides of the exact face at $(0,1,1,4)$ and the full binary64
+exponent span. The second also generates fresh witnesses for these and
+16 seeded samples and compares with the Arb pilot.
+
 ## Transformed gamma with shape1 held
 
 Let k = shape1 > 0, p = shape2 > 0, c = scale > 0.

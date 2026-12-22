@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 187 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 48
+[Audit.lean](../validation/rounding/Audit.lean) lists 200 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 55
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -30,6 +30,10 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 
 | Source under `UnivariateML` | Audited declarations | Scope |
 |---|---|---|
+| [StudentScaleCheck](../lean/UnivariateML/Family/StudentScaleCheck.lean) | `ordinary`, `standardized`, `boundary_cases` | Exact rational inputs with legal held shape and fixed center. Positive exponent gives a unique maximizer and its rounded scale or SD. Other branches classify the exponent. Half-law support and threshold reduction are external. |
+| [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. No binary64 result yet. |
+| [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
+| [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. Active-set enumeration, interval endpoints and rounding remain outside Lean. |
 | [NativeWord](../lean/UnivariateML/Generic/NativeWord.lean) | `exponentBits_eq`, `fraction_eq`, `unpack_eq`, `cut_eq`, `midpoint`, `tie_bit`, `addStep_eq`, `subStep_eq`, `addStep_exact`, `subStep_exact` | Unsigned field extraction, midpoint, parity and one limb of carry or borrow. |
 | [ExactCapacity](../lean/UnivariateML/Family/ExactCapacity.lean) | `bucket_exact`, `ratio_bounds`, `count_bounds`, `negative_binomial_bounds`, `int64_distance`, `discrete_laplace_bounds`, `spread_bounds`, `uncentered_bounds`, `expansion_eq`, `centered_bucket_bounds`, `centered_bounds` | Bounds for the scalar comparisons and sign buckets under the native input limits. |
 | [PortableExact](../lean/UnivariateML/Family/PortableExact.lean) | `signedWord_correct` | Unique signed int64 representative of each input word. The dispatcher uses the typed exact fits below. Parsing and rendering are outside this theorem. |
@@ -41,7 +45,7 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Generic.Binary64](../lean/UnivariateML/Generic/Binary64.lean) | `cell_nearest`, `signed_cell` | Cell membership implies nearest-even selection among competing magnitudes, with the sign of the exact target and positive zero for exact zero. |
 | [Normal](../lean/UnivariateML/Family/NormalRounding.lean) | `scaled_sd`, `joint_cells`, `joint_binary64` | Both coordinates of the unique joint MLE. The last theorem constructs cells from words. |
 | [Weibull](../lean/UnivariateML/Family/WeibullRounding.lean) | `shape_certificate` | Positive nonconstant data, two positive probes in one supplied cell, nonnegative score at the first and nonpositive at the second. |
-| [Weibull pair](../lean/UnivariateML/Family/WeibullCheck.lean) | `scale_mono`, `joint_certificate`, `accept_correct`, `check_correct` | One bracket encloses the global shape and its power mean scale. Accepted witnesses certify both words from the original sample. |
+| [Weibull pair](../lean/UnivariateML/Family/WeibullCheck.lean) | `scale_mono`, `joint_certificate`, `bracket_correct`, `accept_correct`, `check_correct` | The bracket permits independent rational shifts in the two probes. One bracket encloses the global shape and its power mean scale. Accepted witnesses certify both words from the original sample. |
 | [Gumbel](../lean/UnivariateML/Family/GumbelCheck.lean) | `logLik_weibull`, `jointMLE`, `Check.check_correct` | Exact negative observations give the transformed log sample. Negated location cuts and reciprocal shape probes certify both words. |
 | [Fixed-threshold Fréchet](../lean/UnivariateML/Family/FrechetCheck.lean) | `Check.check_correct` | Exact reciprocal excesses and reversed reciprocal scale cuts certify shape and scale, including threshold zero. |
 | [Logistic scores](../lean/UnivariateML/Family/LogisticRoot.lean) and [rectangle](../lean/UnivariateML/Family/LogisticBracket.lean) | `scores`, `bracket` | Signs along the four sides localize the maximizing location and precision. |
@@ -49,7 +53,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Logistic](../lean/UnivariateML/Family/LogisticCheck.lean) and [log-logistic](../lean/UnivariateML/Family/LogLogisticCheck.lean) | `Check.check_correct` in each namespace | Both public words on acceptance, including logistic location ties and log-logistic product symmetry. |
 | [Held scores](../lean/UnivariateML/Family/HeldScores.lean) and [checker](../lean/UnivariateML/Family/HeldCheck.lean) | `Held.test_correct`, `localize`, `unique`, `check_correct` | Two strict signs at public cuts, a unique global maximizer on the full conditional domain and nearest-even rounding. |
 | [Held logistic reflection](../lean/UnivariateML/Family/HeldReflection.lean) | `Held.reflection_correct` | Exact center with a positive held spread, including midpoint ties. |
-| [RationalExp](../lean/UnivariateML/Generic/RationalExp.lean) | `bounds_correct`, `log_correct`, `power_correct` | Scaled Taylor bounds check log and power intervals with rational arithmetic. |
+| [ScaledCheck](../lean/UnivariateML/Family/ScaledCheck.lean) | `gumbel_correct`, `logistic_correct` | Restore rational coordinates and certify the original location and spread words at one global maximum. |
+| [RationalExp](../lean/UnivariateML/Generic/RationalExp.lean) | `bounds_correct`, `reduced_correct`, `log_correct`, `power_correct` | Scaled Taylor bounds check log and power intervals, including log reduction by any integer power of two. |
 | [Generic.Binary64Search](../lean/UnivariateML/Generic/Binary64Search.lean) | `probe_bounds`, `loop_spec`, `run_spec`, `bracket_cell`, `sentinel_iff`, `overflow_iff`, `result_rounds` | At most 63 probes. An exact comparator decides overflow and the correct sign gives nearest-even finite output. |
 | [Generic.FixedMagnitude](../lean/UnivariateML/Generic/FixedMagnitude.lean) | `carry_eq`, `addAt_length`, `addAt_valid`, `addAt_zero`, `addAt_no_overflow`, `addAt_exact`, `split_word`, `deposit_exact`, `compare_exact`, `subWord_exact`, `difference_exact` | Carry, word offsets, shifted deposits, comparison and subtraction under size and ordering bounds. |
 | [Generic.FixedProduct](../lean/UnivariateML/Generic/FixedProduct.lean) | `cross_exact`, `half_product`, `product_exact`, `partial_bounds`, `terms_exact`, `multiply_exact` | Four half-word products, cross terms and a fixed-width schoolbook product when the result fits. |

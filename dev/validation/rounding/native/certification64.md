@@ -37,6 +37,7 @@ zero. All other families require zero there.
 Only `Status::Certified` carries coefficients. `Invalid` and `Unbounded`
 describe the sample or model. `Unresolved` requests refinement on the
 original inputs. This includes unsupported arithmetic and range guards.
+See the [wide exponent retry](wide64.md) for joint fits.
 The native entry points do not call Python. The existing validation
 drivers can retry with Arb. An ordinary proposal only appears in benchmark
 internals. There is no tolerance or accuracy mode on the common API.

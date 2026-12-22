@@ -466,6 +466,8 @@ translation even if their binary64 excesses coincide.
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the original words and fixed threshold, including a case where rounding the excess first moves the shape by one word.
 For a single free coefficient the request carries the other coefficient and the threshold as separate words.
+A [paired trial](../../../../../dev/validation/rounding/certificates/improvements.md)
+checks centered exponentials for the joint fit on a second sample set.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding with a fixed threshold and either shape or scale free.
@@ -475,6 +477,11 @@ The [Lean checker](../../../../../dev/lean/UnivariateML/Family/FrechetCheck.lean
 proves both words round the same global maximizer on acceptance.
 The [native replay](../../../../../dev/validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
 tests four pairs for this family.
+
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+reduces the logarithms of exact reciprocal excesses and reciprocal scale cuts.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/FrechetHeld.lean)
 cover both single-free fits, with the threshold fixed throughout.

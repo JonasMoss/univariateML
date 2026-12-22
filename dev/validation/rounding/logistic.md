@@ -213,6 +213,12 @@ $$
 The [rectangle theorem](../../lean/UnivariateML/Family/LogisticBracket.lean)
 uses $F\ge0$ on the left and $F\le0$ on the right, with $G\le0$ on
 the bottom and $G\ge0$ on the top. Each inequality covers a whole side.
+The [portable producer](certificates/rectangle.hpp) evaluates these four
+signs on rational bounds. If an unpaired rectangle fails, it tries
+alternative center widths at fixed precision bounds and recomputes
+the exponential boxes. The [paired trial](certificates/improvements.md)
+checks the selected rectangles against the unchanged Lean predicates.
+
 At fixed precision, $F$ decreases strictly in location. Along its zeros,
 $G$ increases strictly in precision. To see this, compare arguments $u_i$
 and $v_i$ at two such zeros. Sum the nonnegative products

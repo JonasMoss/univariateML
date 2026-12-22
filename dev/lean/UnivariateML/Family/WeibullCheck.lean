@@ -9,6 +9,10 @@ set_option linter.style.header false
 /-!
 # Rational witness checker for both Weibull coefficients
 
+Each probe may subtract a rational shift from all log observations and
+its log cut before exponentiation. The common positive factor cancels in
+both sign tests. Log enclosures and residual differences stay unshifted.
+
 ## Deviations
 This checks a proposed pair on positive nonconstant rational data.
 Strict interior cuts suffice. Rejection is inconclusive, including
@@ -56,21 +60,22 @@ def residual (k : ℚ) (z w : Fin n → Box) : Box :=
   total fun i ↦ term (w i)
     ⟨k⁻¹ + s.lo / n - (z i).hi, k⁻¹ + s.hi / n - (z i).lo⟩
 
-private theorem residual_has {k : ℚ} {z w : Fin n → Box} {y : Fin n → ℝ}
+private theorem residual_has {k : ℚ} {factor : ℝ} (hf : 0 < factor)
+    {z w : Fin n → Box} {y : Fin n → ℝ}
     (hz : ∀ i, (z i).Has (logSample y i))
-    (hw : ∀ i, (w i).Has (exp (k * logSample y i))) (hn : 0 < n) :
-    (residual k z w).Has (weightSum (logSample y) k * score y k) := by
+    (hw : ∀ i, (w i).Has (factor * exp (k * logSample y i))) (hn : 0 < n) :
+    (residual k z w).Has (factor * weightSum (logSample y) k * score y k) := by
   have ht := total_has hz
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   have hW : 0 < weightSum (logSample y) k :=
     Finset.sum_pos (fun _ _ ↦ exp_pos _) (Finset.univ_nonempty_iff.mpr
       ⟨⟨0, hn⟩⟩)
-  rw [score, weightedMean, mul_sub, mul_div_cancel₀ _ hW.ne', weightSum, Finset.sum_mul,
-    ← Finset.sum_sub_distrib]
-  simp_rw [← mul_sub]
+  rw [mul_assoc, score, weightedMean, mul_sub, mul_div_cancel₀ _ hW.ne', weightSum, Finset.sum_mul,
+    ← Finset.sum_sub_distrib, Finset.mul_sum]
+  simp_rw [← mul_sub, ← mul_assoc]
   apply total_has
   intro i
-  apply term_has (hw i) _ (exp_pos _).le
+  apply term_has (hw i) _ (mul_pos hf (exp_pos _)).le
   simp only [Box.Has, avg]
   push_cast
   exact ⟨sub_le_sub (add_le_add_right (div_le_div_of_nonneg_right ht.1 hN.le) _) (hz i).2,
@@ -82,9 +87,21 @@ structure Probe (n : ℕ) where
   w : Fin n → Box
   cutLog : Box
   cutPower : Box
+  shift : ℚ
+
+def shifted (s : ℚ) (z : Box) : Box := ⟨z.lo - s, z.hi - s⟩
+
+private theorem shifted_power {s k : ℚ} {z w : Box} {v : ℝ} (hk : 0 < k)
+    (hz : z.Has v) (hp : PowerCheck m d k (shifted s z) w) :
+    w.Has (exp (-(k * (s : ℝ))) * exp (k * v)) := by
+  rw [← exp_add, show -(k * (s : ℝ)) + k * v = k * (v - s) by ring]
+  apply power_correct hk _ hp
+  simp only [Box.Has, shifted, Rat.cast_sub]
+  exact ⟨sub_le_sub hz.1 le_rfl, sub_le_sub hz.2 le_rfl⟩
 
 def Probe.Powers (p : Probe n) (m d : ℕ) (z : Fin n → Box) :=
-  PowerCheck m d p.k p.cutLog p.cutPower ∧ ∀ i, PowerCheck m d p.k (z i) (p.w i)
+  PowerCheck m d p.k (shifted p.shift p.cutLog) p.cutPower ∧
+  ∀ i, PowerCheck m d p.k (shifted p.shift (z i)) (p.w i)
 
 instance (p : Probe n) (m d : ℕ) (z : Fin n → Box) : Decidable (p.Powers m d z) := by
   unfold Probe.Powers
@@ -93,19 +110,21 @@ instance (p : Probe n) (m d : ℕ) (z : Fin n → Box) : Decidable (p.Powers m d
 private theorem probe_has {p : Probe n} {z : Fin n → Box} {c : ℝ} {y : Fin n → ℝ}
     (hn : 0 < n) (hy : ∀ i, 0 < y i) (hz : ∀ i, (z i).Has (logSample y i))
     (hk : 0 < p.k) (hl : p.cutLog.Has c) (h : p.Powers m d z) :
-    (residual p.k z p.w).Has (weightSum (logSample y) p.k * score y p.k) ∧
-    0 < weightSum (logSample y) p.k ∧
-    (total p.w).Has (exp (p.k * log (scale y p.k)) * n) ∧
-    p.cutPower.Has (exp (p.k * c)) := by
-  have hs := fun i ↦ power_correct hk (hz i) (h.2 i)
-  refine ⟨residual_has hz hs hn, Finset.sum_pos (fun _ _ ↦ exp_pos _)
-    (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩), ?_, power_correct hk hl h.1⟩
+    let factor := exp (-(p.k * (p.shift : ℝ)))
+    (residual p.k z p.w).Has (factor * weightSum (logSample y) p.k * score y p.k) ∧
+    0 < factor * weightSum (logSample y) p.k ∧
+    (total p.w).Has (factor * exp (p.k * log (scale y p.k)) * n) ∧
+    p.cutPower.Has (factor * exp (p.k * c)) := by
+  have hs := fun i ↦ shifted_power hk (hz i) (h.2 i)
+  refine ⟨residual_has (exp_pos _) hz hs hn, mul_pos (exp_pos _) (Finset.sum_pos
+    (fun _ _ ↦ exp_pos _) (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)), ?_,
+    shifted_power hk hl h.1⟩
   have he := heldShape hn hy (show (0 : ℝ) < p.k by exact_mod_cast hk)
-  rw [mul_comm (p.k : ℝ), ← Real.rpow_def_of_pos he.1, he.2.1, avg,
-    div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hn.ne')]
+  rw [mul_assoc, mul_comm (p.k : ℝ) (log _), ← Real.rpow_def_of_pos he.1, he.2.1, avg,
+    div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hn.ne'), Finset.mul_sum]
   apply total_has
   intro i
-  rw [Real.rpow_def_of_pos (hy i), mul_comm]
+  rw [Real.rpow_def_of_pos (hy i), mul_comm (log _) (p.k : ℝ)]
   exact hs i
 
 /-- Common tests in shape and log scale. The data and cut transforms
@@ -134,12 +153,14 @@ theorem bracket_correct {y : Fin n → ℝ} {z : Fin n → Box} {a b : Probe n} 
   have la : l < log (scale y a.k) := by
     apply (mul_lt_mul_iff_right₀ ka).mp
     apply exp_lt_exp.mp
+    apply (mul_lt_mul_iff_right₀ (exp_pos (-(a.k * (a.shift : ℝ))))).mp
     apply lt_of_mul_lt_mul_right _ hN.le
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right ca.2 hN.le)
       (lt_of_lt_of_le (by exact_mod_cast sa) wa.1)
   have ub : log (scale y b.k) < u := by
     apply (mul_lt_mul_iff_right₀ kb).mp
     apply exp_lt_exp.mp
+    apply (mul_lt_mul_iff_right₀ (exp_pos (-(b.k * (b.shift : ℝ))))).mp
     apply lt_of_mul_lt_mul_right _ hN.le
     exact lt_of_le_of_lt wb.2 (lt_of_lt_of_le (by exact_mod_cast sb)
       (mul_le_mul_of_nonneg_right cb.1 hN.le))

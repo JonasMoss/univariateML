@@ -1,3 +1,4 @@
+import UnivariateML.Family.FatigueSearch
 import UnivariateML.Generic.Binary64Search
 import UnivariateML.Generic.FixedMagnitude
 import UnivariateML.Generic.FixedProduct
@@ -33,3 +34,11 @@ open UnivariateML.Generic.FixedProduct
 -- All four half-word products contribute. The two-word square is (base² - 1)².
 #guard product (base - 1) (base - 1) == (1, base - 2)
 #guard multiply 4 [base - 1, base - 1] [base - 1, base - 1] == [1, 0, base - 2, base - 1]
+
+-- Equal counts at two levels give the geometric mean scale.
+#guard UnivariateML.Fatigue.Search.fit ![1, 16] ==
+  (some 0x3ff8000000000000, some 0x4010000000000000)
+
+-- Scale 3 * (1 + 2^-52) is exactly halfway, the larger word is even.
+#guard (UnivariateML.Fatigue.Search.fit ![1 + 1 / 2^52, 9 * (1 + 1 / 2^52)]).2 ==
+  some 0x4008000000000002

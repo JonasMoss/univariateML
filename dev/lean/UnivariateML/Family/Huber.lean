@@ -663,6 +663,39 @@ theorem heldLocation_unbounded (hn : 0 < n) {ε μ : ℝ} {x : Fin n → ℝ}
     div_mul_cancel₀ _ hN.ne', add_sub_cancel_right]
   linarith
 
+/-- At fixed positive cutoff, the two clipped score equations suffice for
+global optimality, including fits at clipping knots and on flat intervals. -/
+theorem joint_of_scores {ε μ σ : ℝ} (hε : 0 < ε) (hσ : 0 < σ) (x : Fin n → ℝ)
+    (hl : ∑ i, clip ε ((x i - μ) / σ) = 0)
+    (hs : ∑ i, clip ε ((x i - μ) / σ) * ((x i - μ) / σ) = (n : ℝ)) :
+    (μ, σ) ∈ jointMaximizers ε x := by
+  refine ⟨⟨mem_univ _, hσ⟩, ?_⟩
+  rintro ⟨ν, τ⟩ h
+  have ht : 0 < τ := h.2
+  have hlog := Real.log_le_sub_one_of_pos (div_pos hσ ht)
+  rw [Real.log_div hσ.ne' ht.ne'] at hlog
+  let z (i : Fin n) := (x i - μ) / σ
+  let c (i : Fin n) := clip ε (z i)
+  change ∑ i, c i = 0 at hl
+  change ∑ i, c i * z i = (n : ℝ) at hs
+  change ∑ i, (-log τ - rho ε ((x i - ν) / τ)) ≤ ∑ i, (-log σ - rho ε (z i))
+  calc
+    _ ≤ ∑ i, (-log σ - rho ε (z i) + (σ / τ - 1) * (1 - c i * z i) +
+        (ν - μ) / τ * c i) := by
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      have hc : c i ∈ Icc (-ε) ε := clip_bounds hε.le _
+      have hsup := support hε.le hc ((x i - ν) / τ)
+      rw [show rho ε (z i) = c i * z i - c i ^ 2 / 2 from rfl]
+      rw [show (x i - ν) / τ = σ / τ * z i - (ν - μ) / τ by
+        dsimp [z]
+        field_simp
+        ring] at hsup ⊢
+      linarith
+    _ = _ := by
+      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+        ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_sub_distrib, hl, hs]
+      simp
+
 end
 
 end UnivariateML.Huber

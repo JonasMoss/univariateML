@@ -34,7 +34,7 @@ def gumbel_probe(k, zs, cut):
 
     ws = vector(weight(y) for y in zs)
     c = f"(({cut.numerator} : ℚ) / {cut.denominator})"
-    return f"⟨{k} / grid, {ws}, ⟨{c}, {c}⟩, {weight(decimal(cut))}⟩"
+    return f"⟨{k} / grid, {ws}, ⟨{c}, {c}⟩, {weight(decimal(cut))}, 0⟩"
 
 
 def witness(index, family, mu, sample, first, second):

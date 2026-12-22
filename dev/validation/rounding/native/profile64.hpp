@@ -15,6 +15,7 @@ struct Result {
   profile32::Status status;
   detail::DD first{}, second{};
   double first_radius = 0, second_radius = 0;
+  int second_shift = 0;  // Wide log fits express scale in units of 2^second_shift.
 };
 
 namespace detail {
@@ -46,6 +47,25 @@ inline DD exponential(DD x) {
   constexpr DD sixth{0x1.5555555555555p-3,0x1.5555555555555p-57};
   const DD p = 1+r*(1+r*(0.5+r*(sixth+r*tail)));
   return scale(exp_grid[j]*p,(k-j)/128);
+}
+
+// Exact binade reduction avoids forming a potentially overflowing ratio.
+// Keep both log terms nonnegative, even across a binade boundary.
+inline DD log_ratio(double high, double low) {
+  const int i = std::ilogb(high), j = std::ilogb(low);
+  double a = std::ldexp(high,-i);
+  const double b = std::ldexp(low,-j);
+  int k = i-j;
+  if (a<b) { a *= 2; --k; }
+  return k*ln2+log_increment(certified64::two_sum(a,-b),b);
+}
+
+// Return the scaled significand, keeping the exponent out of the cell test.
+inline DD shifted_exp(double base, DD x, int& shift) {
+  const int i = std::ilogb(base);
+  const int k = static_cast<int>(std::nearbyint(x.hi/ln2.hi));
+  shift = i+k;
+  return std::ldexp(base,-i)*exponential(x-k*ln2);
 }
 
 struct Sums { DD t, w, wt, wt2; };
@@ -82,7 +102,7 @@ inline bool supported(double v) {
 
 namespace profile64 {
 // The explicit scalar specialization is retained for paired comparisons.
-template<bool EnableLanes>
+template<bool EnableLanes, bool WideLog=false>
 inline Result fit_impl(cppunivariate::span x, profile32::Family family,
                        double mu, bool certify) {
   constexpr auto unresolved = profile32::Status::Unresolved;
@@ -103,13 +123,15 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
   }
   if (!gumbel && low<=mu) return {invalid};
   if (low==high) return {profile32::Status::Unbounded};
-  if (!safe) return {unresolved};
+  if constexpr (WideLog) {
+    if (gumbel || mu!=0 || !certify) return {unresolved};
+  } else if (!safe) return {unresolved};
 
   const detail::DD anchor = weibull ? detail::DD(high) : certified64::two_sum(low,-mu);
   const double n = static_cast<double>(x.size());
   std::vector<double> approx(x.size());
 #ifdef PROFILE64_LANES
-  const bool wide = EnableLanes && certify && x.size() >= 8;
+  const bool wide = !WideLog && EnableLanes && certify && x.size() >= 8;
   std::vector<double> correction_parts(wide ? x.size() : 0);
   if (wide) detail::lanes::transform(x,low,high,anchor,family,approx,correction_parts);
 #else
@@ -124,13 +146,18 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
       continue;
     }
     const double v = x[i];
-    const auto gap = weibull ? certified64::two_sum(high,-v) : certified64::two_sum(v,-low);
-    const auto base = weibull ? detail::DD(v) : anchor;
-    if (certify) {
-      d[i] = gumbel ? gap : detail::log_increment(gap,base);
+    if constexpr (WideLog) {
+      d[i] = weibull ? detail::log_ratio(high,v) : detail::log_ratio(v,low);
       approx[i] = d[i].hi;
     } else {
-      approx[i] = gumbel ? gap.hi : std::log1p(gap.hi/base.hi);
+      const auto gap = weibull ? certified64::two_sum(high,-v) : certified64::two_sum(v,-low);
+      const auto base = weibull ? detail::DD(v) : anchor;
+      if (certify) {
+        d[i] = gumbel ? gap : detail::log_increment(gap,base);
+        approx[i] = d[i].hi;
+      } else {
+        approx[i] = gumbel ? gap.hi : std::log1p(gap.hi/base.hi);
+      }
     }
     total += approx[i];
     width = std::max(width,approx[i]);
@@ -173,10 +200,14 @@ inline Result fit_impl(cppunivariate::span x, profile32::Family family,
     out.second = scale;
     out.second_radius = s*du;
   } else {
-    if (!(std::abs(location.hi)<299 && dl<0.01 && du<0.01)) return out;
+    if (!(std::abs(location.hi)<(WideLog ? 1500 : 299) && dl<0.01 && du<0.01)) return out;
     out.first = 1/scale;
     out.first_radius = 1.1*du*out.first.hi;
-    out.second = anchor*detail::exponential(weibull ? -location : location);
+    const auto offset = weibull ? -location : location;
+    if constexpr (WideLog)
+      out.second = detail::shifted_exp(anchor.hi,offset,out.second_shift);
+    else
+      out.second = anchor*detail::exponential(offset);
     out.second_radius = (1.1*dl+1e-25)*out.second.hi;
   }
   if (certified64::inside(out.first,out.first_radius) && certified64::inside(out.second,out.second_radius))

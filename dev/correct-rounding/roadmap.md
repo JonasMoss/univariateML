@@ -3,6 +3,15 @@
 [Handbook](README.md) · [GitHub umbrella #90](https://github.com/JonasMoss/univariateML/issues/90) ·
 [Milestone 2](https://github.com/JonasMoss/univariateML/milestone/2)
 
+## Beyond exponential families
+
+The [six pilot results](../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
+include two executable Lean searches. Next, connect Student scale and joint
+Birnbaum–Saunders to binary64 inputs and outcomes. Both use rational
+comparisons, including exact ties. In parallel, formalize the Cauchy
+disk test and Huber interval endpoints. The asymmetric logistic and
+Gompertz pilots still need verified numerical enclosures.
+
 ## Joint normal milestone
 
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) now
@@ -21,9 +30,16 @@ Connecting the complete native loops and signed buckets to those models remains 
 The [U1 prototype](../validation/rounding/certificates/README.md) checks C++
 output against independently supplied requests for all 29 configurations.
 This includes ten single-free profile fits with the hold and any Fréchet
-threshold bound to the request. Next, measure how often the producer
-defers on a broader sample set and how often a proposed witness fails
-verification. Report the two rates separately by family and hold.
+threshold bound to the request. The [first campaign](../validation/rounding/certificates/campaign.md)
+separates producer deferrals from rejected witnesses by family and hold.
+The [paired trial](../validation/rounding/certificates/improvements.md)
+tests centered exponentials and adaptive rectangles on a second seed.
+The [joint audit](../validation/rounding/certificates/joint-audit.md)
+separates native failures from missing witnesses and rejected records.
+[Verified rescaling](../validation/rounding/certificates/rescaling.md) covers
+the 80 remaining extreme samples in that trial. Broader coverage still
+needs tests of shifted Fréchet excesses, near-zero locations and scales
+at the normal-to-subnormal transition.
 
 ### A. Binary search
 

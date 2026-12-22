@@ -3,37 +3,31 @@
 bool inverse_witness(std::ostream& out, cppunivariate::span xs,
                      double first, double second, bool frechet, double threshold) {
   if (xs.empty() || !(second > 0) || !std::isfinite(second)) return false;
+  if (!std::isfinite(std::nextafter(second, INFINITY))) return false;
+  const Real unit = frechet ? 1. : witness_unit(out, first, second);
   if (frechet) {
-    if (!(first > 0 && first < 1e14 && second > 0.002 && second < 404)) return false;
-  } else if (!(std::abs(first) < 6 && second > 1e-14)) return false;
+    if (!(first > 0 && first < 1e20)) return false;
+  } else if (!(abs(Real(first) / unit) < 1e14 && Real(second) / unit > 1e-20 &&
+               std::isfinite(std::nextafter(std::abs(first), INFINITY)))) return false;
 
   std::vector<Real> logs;
-  std::vector<Box> zs;
-  Real mean = 0;
   for (double x : xs) {
     if (frechet) {
       const Real excess = Real(x) - Real(threshold);
-      if (!(excess > 0.002 && excess < 404)) return false;
+      if (!(excess > 0)) return false;
       logs.push_back(-log(excess));
     } else {
-      if (!(std::abs(x) < 6)) return false;
-      logs.push_back(-Real(x));
+      if (!(abs(Real(x) / unit) < 1e14)) return false;
+      logs.push_back(-Real(x) / unit);
     }
-    mean += logs.back();
-    zs.push_back(log_box(logs.back()));
-    // For Gumbel, Lean constructs the point boxes for -x itself.
-    if (frechet) out << zs.back();
   }
 
   // The Gumbel shape coordinate in the transformed problem is 1 / scale.
-  Real lo = frechet ? midpoint(first, 0) : 1 / midpoint(second, INFINITY);
-  Real hi = frechet ? midpoint(first, INFINITY) : 1 / midpoint(second, 0);
-  if (!refine(logs, mean / xs.size(), lo, hi)) return false;
-
+  Real lo = frechet ? midpoint(first, 0) : unit / midpoint(second, INFINITY);
+  Real hi = frechet ? midpoint(first, INFINITY) : unit / midpoint(second, 0);
   // Both transformed scales decrease in the original coordinate. Reverse
   // the cuts before comparing to the transformed power means.
-  const Real lower = frechet ? 1 / midpoint(second, INFINITY) : exp(-midpoint(first, INFINITY));
-  const Real upper = frechet ? 1 / midpoint(second, 0) : exp(-midpoint(first, -INFINITY));
-  return probe(out, scaled_floor(lo) - 10000, zs, lower) &&
-         probe(out, scaled_floor(hi) + 10000, zs, upper);
+  const Real lower = frechet ? -log(midpoint(second, INFINITY)) : -midpoint(first, INFINITY) / unit;
+  const Real upper = frechet ? -log(midpoint(second, 0)) : -midpoint(first, -INFINITY) / unit;
+  return scalar_witness(out, logs, lo, hi, lower, upper, frechet);
 }

@@ -28,6 +28,9 @@ is unconditional for words below 2⁶⁴. For all five joint profiles, acceptanc
 of the typed witness implies global optimality and correct rounding of both
 coordinates. This gives no guarantee that the producer can find such a
 witness on every sample.
+[Centered exponentials](../../validation/rounding/certificates/improvements.md)
+preserve the score and scale comparisons by cancellation of a positive
+factor. The proof requires no new midpoint exclusion assumption.
 
 The [normal rounding proof](../../validation/rounding/native/exact64.md#lean-coverage)
 requires no transcendence assumption. Lean verifies the accumulator bounds
@@ -70,6 +73,15 @@ rational Laplace mean absolute deviation. A positive binary64 size gives
 a rational negative binomial probability. The discrete Laplace scale
 can be irrational, but its defining polynomial is strictly decreasing
 on the positive axis, so evaluation at a rational cut settles even equality.
+
+[Logarithm reduction](../../validation/rounding/certificates/rescaling.md)
+also uses unconditional inequalities. For any integer e and positive
+rational x, the checker can enclose log x by checking log 2 and
+the logarithm of the exact rational $x/2^e$. The
+[Lean proof](../../lean/UnivariateML/Generic/RationalExp.lean) checks
+the offset in both directions, including negative e. This extends
+the range of the comparison without a lower bound on the distance
+to a rounding cut.
 
 The [joint Weibull checker](../../validation/rounding/profiles.md#lean-weibull-replay)
 uses no Schanuel hypothesis. Strict rational enclosures suffice on each

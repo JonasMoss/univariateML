@@ -2,6 +2,7 @@
 // its record against the original request with the independent Lean verifier.
 #include "../native/fit64.hpp"
 #include <boost/multiprecision/cpp_bin_float.hpp>
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -19,6 +20,9 @@ typedef std::uint64_t Word;
 const Integer grid("100000000000000000000000000");
 const Integer limit("10000000000000000000000000000000000000000");
 
+const Integer fine_grid = pow(Integer(10), 42);
+const Integer fine_limit = pow(Integer(10), 62);
+
 struct Box {
   Integer lo, hi;
 };
@@ -27,36 +31,112 @@ std::ostream& operator<<(std::ostream& out, const Box& box) {
   return out << ' ' << box.lo << ' ' << box.hi;
 }
 
-Integer scaled_floor(const Real& x) {
-  return floor(x * Real(grid)).convert_to<Integer>();
+Integer scaled_floor(const Real& x, const Integer& unit = grid) {
+  return floor(x * Real(unit)).convert_to<Integer>();
 }
 
-Box log_box(const Real& z) {
-  const auto i = scaled_floor(z);
+Box log_box(const Real& z, const Integer& unit = grid) {
+  const auto i = scaled_floor(z, unit);
   return {i - 1, i + 2};
 }
 
-// Covers 6 34 requires both log endpoints and both power arguments
-// within [-6,6]. This also keeps the emitted numerators well below 10^40.
-bool power(std::ostream& out, const Integer& k, const Box& z) {
-  const Integer g2 = grid * grid;
-  if (z.lo < -6 * grid || z.hi > 6 * grid ||
-      k * z.lo < -6 * g2 || k * z.hi > 6 * g2) return false;
+struct ProbeGrid {
+  const Integer& unit;
+  const Integer& bound;
+  int radius;
+};
+
+// Screen the residual bound on the proposed grid. Multiplication by
+// n*k*grid (k is the positive integer numerator) clears the denominators
+// of 1/shape + mean(z) - z[i]. The weight denominator is common too.
+// Gumbel uses padded observation boxes here and exact points in Lean.
+bool separated(const Integer& unit, const Integer& k, const std::vector<Box>& zs,
+               const std::vector<Box>& weights, bool lower) {
+  const Integer n = zs.size();
+  Integer sum = 0, residual = 0;
+  for (const auto& z : zs) sum += lower ? z.lo : z.hi;
+  const Integer common = n * unit * unit + sum * k;
+  for (std::size_t i = 0; i < zs.size(); ++i) {
+    const Integer term = common - n * k * (lower ? zs[i].hi : zs[i].lo);
+    const auto& w = weights[i];
+    residual += term * ((lower == (term >= 0)) ? w.lo : w.hi);
+  }
+  return lower ? residual >= 0 : residual <= 0;
+}
+
+// Only the exponential arguments move. Keep the original log boxes for
+// the data, score residual and public cut checks. Apply the same multiplier
+// exp(-k * shift) to every weight and the cut power within this probe.
+bool probe(std::ostream& out, const ProbeGrid& cfg, const Integer& k,
+           const std::vector<Box>& zs,
+           const Real& log_cut, bool logged, bool lower, bool& clear) {
+  if (k <= 0 || k >= cfg.bound) return false;
+  const Box cut_log = log_box(log_cut, cfg.unit);
+  Integer low = cut_log.lo, high = cut_log.hi;
+  for (const auto& z : zs) {
+    low = std::min(low, z.lo);
+    high = std::max(high, z.hi);
+  }
+  // LogCheck on Weibull and Fréchet still uses the original endpoints.
+  // Gumbel uses exact observations and negative location cuts directly.
+  if (logged && cfg.radius == 6 && (low < -6 * cfg.unit || high > 6 * cfg.unit)) return false;
+  if (low <= -cfg.bound || high >= cfg.bound) return false;
+  const Integer g2 = cfg.unit * cfg.unit;
+  const Integer radius = cfg.radius * g2;
+  Integer shift = 0;
+  if (k * low < -radius || k * high > radius) {
+    shift = (low + high) / 2;
+    if (k * (low - shift) < -radius || k * (high - shift) > radius) return false;
+    if (shift != 0) out << " shift " << shift;
+  }
   const Real factor = Real(k) / Real(g2);
-  out << Box{scaled_floor(exp(factor * Real(z.lo))) - 1,
-             scaled_floor(exp(factor * Real(z.hi))) + 2};
+  auto power = [&](const Box& z) {
+    return Box{scaled_floor(exp(factor * Real(z.lo - shift)), cfg.unit) - 1,
+               scaled_floor(exp(factor * Real(z.hi - shift)), cfg.unit) + 2};
+  };
+  out << ' ' << k;
+  std::vector<Box> weights;
+  weights.reserve(zs.size());
+  for (const auto& z : zs) {
+    weights.push_back(power(z));
+    out << weights.back();
+  }
+  out << cut_log << power(cut_log);
+  clear = separated(cfg.unit, k, zs, weights, lower);
   return true;
 }
 
-bool probe(std::ostream& out, const Integer& k, const std::vector<Box>& zs,
-           const Real& cut) {
-  if (k <= 0 || k >= limit) return false;
-  out << ' ' << k;
-  for (const auto& z : zs)
-    if (!power(out, k, z)) return false;
-  const auto cut_log = log_box(log(cut));
-  out << cut_log;
-  return power(out, k, cut_log);
+// Move a probe farther from the root only when its residual sign is
+// inconclusive. Never change the proposed public words. The verifier
+// still checks both shape cuts, both residual signs and both scale cuts.
+bool padded_probe(std::ostream& out, const ProbeGrid& cfg, const Real& root, const Real& edge,
+                  const std::vector<Box>& zs, const Real& log_cut, bool logged, bool lower) {
+  const Integer base = scaled_floor(root, cfg.unit);
+  // For close observations the residual uncertainty from the transformed
+  // sample is amplified by k² in the inferred root. Start on that scale.
+  // At small shape a small absolute change in k can move the log
+  // power mean across a public cut. Start closer and retain sign retries.
+  Integer initial = cfg.radius == 16 && root < 0.01 ? 100 : 10000;
+  if (cfg.unit == fine_grid && root > 1)
+    initial *= ceil(root * root).convert_to<Integer>();
+  std::string original;
+  for (Integer pad = initial; pad < cfg.bound; pad *= 16) {
+    Integer k = base;
+    if (lower) k -= pad;
+    else k += pad;
+    if (!original.empty() && (lower ? Real(k) <= edge * Real(cfg.unit) : Real(k) >= edge * Real(cfg.unit)))
+      break;
+    std::ostringstream trial;
+    bool clear = false;
+    if (!probe(trial, cfg, k, zs, log_cut, logged, lower, clear)) break;
+    if (clear) {
+      out << trial.str();
+      return true;
+    }
+    if (original.empty()) original = trial.str();
+  }
+  out << original;
+  return !original.empty();
 }
 
 Real midpoint(double x, double toward) {
@@ -65,12 +145,17 @@ Real midpoint(double x, double toward) {
 }
 
 bool refine(const std::vector<Real>& logs, Real mean, Real& lo, Real& hi) {
+  const auto range = std::minmax_element(logs.begin(), logs.end());
+  const Real mid = (*range.first + *range.second) / 2;
+  // Keep the original bisection on already supported samples.
+  const Real shift = hi * std::max(abs(*range.first), abs(*range.second)) > 6 ? mid : Real(0);
   for (int i = 0; i < 84; ++i) {
     const Real k = (lo + hi) / 2;
     Real sum = 0, weighted = 0;
     for (const auto& z : logs) {
-      if (abs(k * z) > 7) return false;
-      const Real w = exp(k * z);
+      const Real t = k * (z - shift);
+      if (abs(t) > 7) return false;
+      const Real w = exp(t);
       sum += w;
       weighted += w * z;
     }
@@ -80,30 +165,64 @@ bool refine(const std::vector<Real>& logs, Real mean, Real& lo, Real& hi) {
   return true;
 }
 
-bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
-  if (!(shape > 0 && shape < 1e14 && scale > 0.002 && scale < 404)) return false;
-  std::vector<Real> logs;
+// Ordinary records retain their compact grid. Large k magnifies input
+// uncertainty, small k can leave less than the initial pad inside its cell.
+// Wide logged samples instead need a larger reduction factor in LogCheck.
+bool scalar_witness(std::ostream& out, const std::vector<Real>& logs,
+                    Real lo, Real hi, const Real& lower, const Real& upper, bool logged) {
+  bool wide = logged && (abs(lower) >= 6 || abs(upper) >= 6);
+  for (const auto& z : logs) wide = wide || (logged && abs(z) >= 6);
+  const bool fine = hi > 1e6 || lo < 1e-4;
+  if (fine) {
+    // A Fréchet threshold can leave adjacent input words much closer
+    // together than the scale cuts. Each probe has its own shift, so
+    // test the span including just its own cut before widening the range.
+    const auto ends = std::minmax_element(logs.begin(), logs.end());
+    auto span = [&](const Real& cut) {
+      return std::max(*ends.second, cut) - std::min(*ends.first, cut);
+    };
+    wide = wide || hi * std::max(span(lower), span(upper)) > 12;
+  }
+  const ProbeGrid cfg{fine ? fine_grid : grid, fine ? fine_limit : limit, wide ? 16 : 6};
+  if (fine) out << (wide ? " finewide" : " fine");
+  else if (wide) out << " wide";
   std::vector<Box> zs;
   Real mean = 0;
-  for (double x : xs) {
-    if (!(x > 0.002 && x < 404)) return false;
-    logs.push_back(log(Real(x)));
-    mean += logs.back();
-    zs.push_back(log_box(logs.back()));
-    out << zs.back();
+  for (const auto& z : logs) {
+    mean += z;
+    zs.push_back(log_box(z, cfg.unit));
+    if (logged) out << zs.back();
   }
-  mean /= xs.size();
+  const Real left = lo, right = hi;
+  if (!refine(logs, mean / logs.size(), lo, hi)) return false;
+  return padded_probe(out, cfg, lo, left, zs, lower, logged, true) &&
+         padded_probe(out, cfg, hi, right, zs, upper, logged, false);
+}
 
-  // Bisect the decreasing profile score inside the proposed shape cell.
-  // At shape < 10^14 the cell width is at most 1/64, so 84 steps
-  // leave less than one grid unit. Widen as in check_weibull.py.
-  Real lo = midpoint(shape, 0), hi = midpoint(shape, INFINITY);
-  if (!refine(logs, mean, lo, hi)) return false;
-  return probe(out, scaled_floor(lo) - 10000, zs, midpoint(scale, 0)) &&
-         probe(out, scaled_floor(hi) + 10000, zs, midpoint(scale, INFINITY));
+bool witness(std::ostream& out, cppunivariate::span xs, double shape, double scale) {
+  if (!(shape > 0 && shape < 1e20 && scale > 0 &&
+        std::isfinite(std::nextafter(scale, INFINITY)))) return false;
+  std::vector<Real> logs;
+  for (double x : xs) {
+    if (!(x > 0)) return false;
+    logs.push_back(log(Real(x)));
+  }
+  return scalar_witness(out, logs, midpoint(shape, 0), midpoint(shape, INFINITY),
+                        log(midpoint(scale, 0)), log(midpoint(scale, INFINITY)), true);
 }
 
 #include "exact.hpp"
+// For real-line families, express a large or small spread in its own
+// binade. The decoder obtains this exact power of two from the spread word.
+double witness_unit(std::ostream& out, double location, double spread) {
+  if (std::isnormal(spread) && (spread > 0x1p40 ||
+      (spread < 0x1p-40 && std::abs(location) < 0x1p-40))) {
+    out << " scaled";
+    return std::ldexp(1., std::ilogb(spread));
+  }
+  return 1.;
+}
+
 #include "inverse.hpp"
 #include "rectangle.hpp"
 #include "held_cuts.hpp"
@@ -115,7 +234,18 @@ struct HeldModel {
   certified64::Free free;
 };
 
-std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, double threshold) {
+// Diagnostics describe production only. Lean independently decides acceptance.
+std::string_view native_reason(certified64::Status status) {
+  switch (status) {
+    case certified64::Status::Invalid: return "invalid";
+    case certified64::Status::Unbounded: return "unbounded";
+    case certified64::Status::Unresolved: return "unresolved";
+    default: return "other";
+  }
+}
+
+std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, double threshold,
+                       std::string_view& reason) {
   using certified64::Family;
   const bool center = model.free == certified64::Free::Center;
   if (center && model.family == Family::Logistic) {
@@ -125,6 +255,7 @@ std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, do
   }
 
   const auto result = certified64::fit_held(xs, model.family, model.free, fixed, threshold);
+  reason = native_reason(result.status);
   if (result.status != certified64::Status::Certified || !result.coefficients ||
       !result.in_domain) return "defer";
   const double value = result.coefficients->front();
@@ -132,14 +263,17 @@ std::string held_reply(cppunivariate::span xs, HeldModel model, double fixed, do
   if (!std::isfinite(value) || (!location && value <= 0)) return "defer";
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(value) << " 1 cuts";
+  reason = "witness";
   if (!held_cuts(out, xs, model.family, center, fixed, threshold, value)) return "defer";
   return out.str();
 }
 
 std::string profile_reply(cppunivariate::span xs, certified64::Family family,
-                          double threshold) {
+                          double threshold, std::string_view& reason,
+                          std::string& joint_words) {
   using certified64::Family;
   const auto result = certified64::fit(xs, family, threshold);
+  reason = native_reason(result.status);
   if (result.status != certified64::Status::Certified || !result.coefficients ||
       !result.in_domain) return "defer";
   const auto [first, second] = *result.coefficients;
@@ -149,6 +283,10 @@ std::string profile_reply(cppunivariate::span xs, certified64::Family family,
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(first) << ' '
       << certified64::exact::bits(second) << " 1";
+  // Keep diagnostic words off the wire even when no witness can be built.
+  joint_words = " " + std::to_string(certified64::exact::bits(first)) +
+                " " + std::to_string(certified64::exact::bits(second));
+  reason = "witness";
   bool ready = false;
   switch (family) {
     case Family::Weibull:
@@ -178,7 +316,7 @@ bool number(std::string_view& rest, Word& value) {
   return parsed.ec == std::errc{} && parsed.ptr == end;
 }
 
-std::string reply(const std::string& line) {
+std::string reply(const std::string& line, std::string_view& reason, std::string& joint_words) {
   using certified64::Family;
   std::string_view rest(line);
   if (rest.substr(0, 3) != "U1 ") return "error";
@@ -212,7 +350,7 @@ std::string reply(const std::string& line) {
     std::vector<double> xs;
     for (const auto word : words) xs.push_back(word_double(word));
     return line + " " + held_reply({xs.data(), xs.size()}, model,
-                                   word_double(fixed), word_double(threshold));
+                                   word_double(fixed), word_double(threshold), reason);
   }
   if (name == "frechet" || name == "normal_mean" || name == "normal_sd" ||
       name == "halfnormal_center" || name == "halfnormal_spread" ||
@@ -228,27 +366,42 @@ std::string reply(const std::string& line) {
   else if (name == "logistic") family = Family::Logistic;
   else if (name == "loglogistic") family = Family::LogLogistic;
   else {
+    reason = "unresolved";  // Exact fits only defer on an unresolved native result.
     const auto result = exact_reply(name, words, fixed);
     return result == "error" ? "error" : line + " " + result;
   }
   std::vector<double> xs;
   for (const auto word : words) xs.push_back(word_double(word));
-  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed));
+  return line + " " + profile_reply({xs.data(), xs.size()}, family, word_double(fixed), reason, joint_words);
 }
 }  // namespace
 
-int main() {
+int main(int argc, char* argv[]) {
+  const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit-joint";
+  const bool diagnostics = audit || (argc == 2 && std::string_view(argv[1]) == "--diagnostics");
+  if (argc != 1 && !diagnostics) return 2;
   constexpr std::size_t max_line = 65536;
   std::string line;
+  auto emit = [&](bool complete) {
+    std::string_view reason = "other";
+    std::string joint_words;
+    const auto record = complete && line.size() <= max_line ? reply(line, reason, joint_words) : "error";
+    std::cout << record << '\n';
+    if (diagnostics) {
+      if (record == "error") reason = "error";
+      else if (record != line + " defer") reason = "proposal";
+      std::cerr << reason << (audit ? joint_words : "") << '\n';
+    }
+  };
   char c;
   while (std::cin.get(c)) {
     if (c == '\n') {
-      std::cout << (line.size() > max_line ? "error" : reply(line)) << '\n';
+      emit(true);
       line.clear();
     } else if (line.size() <= max_line) {
       line.push_back(c);
     }
   }
-  if (!line.empty()) std::cout << "error\n";
-  return std::cin.bad() || !std::cout ? 1 : 0;
+  if (!line.empty()) emit(false);
+  return std::cin.bad() || !std::cout || (diagnostics && !std::cerr) ? 1 : 0;
 }

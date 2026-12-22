@@ -153,6 +153,18 @@ $$
 nL^a < \sum_i x_i^a, \qquad \sum_i x_i^b < nU^b.
 $$
 
+The [portable producer](certificates/produce.cpp) can choose a separate
+rational shift $s$ for each probe. It bounds $\exp(k(\log x_i-s))$
+and $\exp(k(\log C-s))$ for that probe's cut $C$. Each weight and
+the cut power acquire the same positive factor $\exp(-ks)$.
+[The bracket proof](../../lean/UnivariateML/Family/WeibullCheck.lean)
+cancels it in the scale comparison and uses positivity to recover the
+original score sign. The residual still uses the original log intervals.
+The transformed Gumbel and Fréchet checks inherit the same result.
+The producer can also widen the gap between shape probes if the
+residual interval straddles zero. Lean checks every proposed probe
+against the original shape and scale cuts. See the [paired trial](certificates/improvements.md).
+
 These strict comparisons avoid any claim about scale midpoint exclusion.
 The checker can defer at ties, zero lower cuts, overflow or insufficient
 precision. It does not prove the native implementation or a uniform

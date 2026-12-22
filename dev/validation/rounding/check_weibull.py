@@ -42,7 +42,7 @@ def probe(k, logs, cut):
     k = D(k) / GRID
     z = logbox(D(cut.numerator) / cut.denominator)
     ws = vector(box(powerbox(k, t)) for t in logs)
-    return f"⟨{int(k * GRID)} / grid, {ws}, {box(z)}, {box(powerbox(k, z))}⟩"
+    return f"⟨{int(k * GRID)} / grid, {ws}, {box(z)}, {box(powerbox(k, z))}, 0⟩"
 
 
 def bracket(zs):

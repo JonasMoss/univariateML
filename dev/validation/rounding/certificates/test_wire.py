@@ -44,6 +44,77 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_shifted_probes(self):
+        box = wire.Box(0, 1)
+        p = wire.Probe(2, (box,), box, box)
+        for family in ("weibull", "frechet", "gumbel"):
+            req = wire.Request(family, (1,), 0 if family == "frechet" else None)
+            z = () if family == "gumbel" else (box,)
+            c = wire.Certificate(req, "ok", 1, 1, 1, z, p, p)
+            for a, b in ((0, -2), (3, 0), (-wire.GRID_MAX, wire.GRID_MAX)):
+                shifted = replace(c, a=replace(p, shift=a), b=replace(p, shift=b))
+                raw = wire.encode_certificate(shifted)
+                self.assertEqual(raw.count(b" shift "), int(a != 0) + int(b != 0))
+                self.assertEqual(wire.decode_certificate(raw, req), shifted)
+        req = wire.Request("gumbel", (1,))
+        c = wire.Certificate(req, "ok", 1, 1, 1, a=p, b=p)
+        raw = b"U1 gumbel 1 1 ok 1 1 1 shift -3 2 0 1 0 1 0 1 2 0 1 0 1 0 1\n"
+        self.assertEqual(wire.encode_certificate(replace(c, a=replace(p, shift=-3))), raw)
+        for bad in (b"0", b"-0", b"03", b"-03", b"+3", b"", b"shift 3",
+                    str(10**40).encode(), str(-10**40).encode()):
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(raw.replace(b"-3", bad), req)
+        for bad in (False, 0., 10**40, -10**40):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(replace(c, b=replace(p, shift=bad)))
+
+    def test_joint_settings(self):
+        box = wire.Box(-wire.FINE_MAX, wire.FINE_MAX)
+        probe = wire.Probe(wire.FINE_MAX, (box,), box, box, -wire.FINE_MAX)
+        for family in ("weibull", "frechet", "gumbel", "loglogistic"):
+            req = wire.Request(family, (1,), 0 if family == "frechet" else None)
+            z = () if family == "gumbel" else (box,)
+            c = wire.Certificate(req, "ok", 1, 1, 1, z, mode="fine")
+            if family == "loglogistic":
+                c = replace(c, lower=box, upper=box, c=box, k=box, pair=1, faces=(box,) * 4)
+            else:
+                c = replace(c, a=probe, b=probe)
+            raw = wire.encode_certificate(c)
+            self.assertEqual(wire.decode_certificate(raw, req), c)
+            both = raw.replace(b"fine", b"finewide")
+            if family == "loglogistic":
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(both, req)
+            else:
+                self.assertEqual(wire.decode_certificate(both, req), replace(c, mode="finewide"))
+            for tag in (b"wide", b"fine wide", b"fine fine", b"other"):
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw.replace(b"fine", tag), req)
+            with self.assertRaises(ValueError):
+                wire.decode_certificate(raw.replace(str(wire.FINE_MAX).encode(),
+                                                   str(wire.FINE_MAX + 1).encode()), req)
+            small = raw.replace(str(wire.FINE_MAX).encode(), b"2").replace(b"fine", b"wide")
+            self.assertEqual(wire.encode_certificate(wire.decode_certificate(small, req)), small)
+
+    def test_scaled(self):
+        z = wire.Box(1, 2)
+        p = wire.Probe(3, (z,), z, z)
+        for family in ("gumbel", "logistic"):
+            req = wire.Request(family, (1,))
+            c = wire.Certificate(req, "ok", 0, 1, 1, mode="scaled")
+            if family == "gumbel":
+                c = replace(c, a=p, b=p)
+            else:
+                c = replace(c, c=z, k=z, pair=0, faces=(z,) * 4)
+            raw = wire.encode_certificate(c)
+            self.assertEqual(wire.decode_certificate(raw, req), c)
+            for tag in (b"scaled scaled", b"scaled fine", b"wide scaled"):
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw.replace(b"scaled", tag), req)
+        req = wire.Request("weibull", (1,))
+        with self.assertRaises(ValueError):
+            wire.encode_certificate(wire.Certificate(req, "ok", 1, 1, 1, (z,), p, p, mode="scaled"))
+
     def test_fixed(self):
         for family in ("frechet", "normal_mean", "normal_sd", "halfnormal_center",
                        "halfnormal_spread", "laplace", "binomial", "negbinomial",

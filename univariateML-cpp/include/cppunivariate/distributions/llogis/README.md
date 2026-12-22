@@ -163,10 +163,15 @@ and the TASK-132 cases in `test.cpp` for the validation scope.
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/llogistic.md)
 encloses both free coefficients using log ratios and exact multiplicative symmetry.
+For two adjacent observations in $[2^{-200},2^{200}]$, the native experiment
+bounds the geometric mean strictly below the arithmetic midpoint and checks
+shape separately.
 
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the logged scale cuts and derives any symmetry product from the original words.
 With one coefficient held, the verifier checks both public cuts of the free scale or shape.
+A [paired trial](../../../../../dev/validation/rounding/certificates/improvements.md)
+checks adaptive center widths for the joint fit on a second sample set.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
@@ -175,6 +180,11 @@ The [joint Lean checker](../../../../../dev/lean/UnivariateML/Family/LogLogistic
 verifies both binary64 words at the same global maximum on acceptance.
 The checker tests shape and the logarithms of the public scale cuts on positive data.
 See the [rectangle replay](../../../../../dev/validation/rounding/logistic.md#lean-rectangle-replay).
+
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+checks extreme logarithms before verifying the four rectangle faces.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/LogLogisticHeld.lean)
 cover both single-free fits.

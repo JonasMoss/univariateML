@@ -30,8 +30,22 @@ int main() {
   assert(!certified64::fit_held(x,Family::Logistic,Free::Shape,1.).coefficients);
   assert(!certified64::detail::finish<1>(profile32::Status::Proposal,{1.}).coefficients);
   const double wide[] = {0x1p-700,1.};
-  const auto retry = certified64::fit({wide,2},Family::Weibull);
+  assert(certified64::fit({wide,2},Family::Weibull).coefficients);
+  for (double bad : {INFINITY,NAN}) {
+    const double invalid[] = {wide[0],bad};
+    assert(certified64::fit({invalid,2},Family::Weibull).status==Status::Invalid);
+  }
+  const auto retry = certified64::fit({wide,2},Family::Frechet,-1.);
   assert(retry.status == Status::Unresolved && !retry.coefficients);
+  // Even a certified normalized pair cannot be silently rounded again.
+  const double tiny[] = {0x1p-1074,0x1p-1073};
+  for (Family f : {Family::Weibull,Family::Frechet,Family::Gumbel,
+                   Family::Logistic,Family::LogLogistic}) {
+    const auto small = certified64::fit({tiny,2},f);
+    assert(small.status == Status::Unresolved && !small.coefficients);
+  }
+  const double clipped[] = {-0x1p900,1.,0x1p900};
+  assert(!certified64::fit({clipped,3},Family::Logistic).coefficients);
   assert(std::fesetround(FE_DOWNWARD) == 0);
   assert(!certified64::inside({1.,0.},0.));
   assert(!certified64::fit(x,Family::Logistic).coefficients);

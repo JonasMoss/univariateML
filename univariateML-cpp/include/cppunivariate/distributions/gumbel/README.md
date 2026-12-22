@@ -131,6 +131,8 @@ With scale held, the explicit location uses compensated exponential weights and 
 The [portable replay](../../../../../dev/validation/rounding/certificates/README.md)
 checks the negative observations and reversed location cuts against a C++ witness.
 With location or scale fixed, Lean reconstructs the real-axis coordinates from the input words.
+A [paired trial](../../../../../dev/validation/rounding/certificates/improvements.md)
+checks centered exponentials for the joint fit on a second sample set.
 
 The [conditional rounding experiment](../../../../../dev/validation/rounding/held.md)
 checks binary64 rounding when only one coefficient is free.
@@ -140,6 +142,11 @@ The [Lean checker](../../../../../dev/lean/UnivariateML/Family/GumbelCheck.lean)
 proves both words round the same global maximizer on acceptance.
 The [native replay](../../../../../dev/validation/rounding/profiles.md#lean-gumbel-and-frechet-replay)
 tests four pairs for this family.
+
+The [joint audit](../../../../../dev/validation/rounding/certificates/joint-audit.md)
+compares the native range extension with Arb and tracks Lean acceptance separately.
+The [rescaling follow-up](../../../../../dev/validation/rounding/certificates/rescaling.md)
+restores the two probes and location cuts before checking the original observations.
 
 The [conditional Lean proofs](../../../../../dev/lean/UnivariateML/Family/GumbelHeld.lean)
 cover both single-free fits.

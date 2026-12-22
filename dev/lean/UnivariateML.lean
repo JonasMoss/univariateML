@@ -38,10 +38,12 @@ public import UnivariateML.Family.GumbelCheck
 public import UnivariateML.Family.FrechetCheck
 public import UnivariateML.Family.LogisticRoot
 public import UnivariateML.Family.LogisticBracket
+public import UnivariateML.Family.AsymmetricLogisticBracket
 public import UnivariateML.Family.LogisticInterval
 public import UnivariateML.Family.LogisticSymmetry
 public import UnivariateML.Family.LogisticCheck
 public import UnivariateML.Family.LogLogisticCheck
+public import UnivariateML.Family.ScaledCheck
 public import UnivariateML.Family.WeibullHeld
 public import UnivariateML.Family.LogisticHeld
 public import UnivariateML.Family.GumbelHeld
@@ -65,6 +67,8 @@ public import UnivariateML.Family.Frechet
 public import UnivariateML.Family.Gamma
 public import UnivariateML.Family.Endpoint
 public import UnivariateML.Family.Fatigue
+public import UnivariateML.Family.FatigueCuts
+public import UnivariateML.Family.FatigueSearch
 public import UnivariateML.Family.LomaxTwoPoint
 public import UnivariateML.Family.LomaxPeaks
 public import UnivariateML.Family.LomaxEnumeration
@@ -77,6 +81,7 @@ public import UnivariateML.Family.TranscendenceNegBinomial
 public import UnivariateML.Family.Discrete
 public import UnivariateML.Family.Kumaraswamy
 public import UnivariateML.Generic.LocationScale
+public import UnivariateML.Generic.ScoreBracket
 public import UnivariateML.Family.LocScaleInstances
 public import UnivariateML.Outcome
 public import UnivariateML.Family.Transfers
@@ -100,6 +105,7 @@ public import UnivariateML.Family.DoublePareto
 public import UnivariateML.Family.Transfers3
 public import UnivariateML.Family.DiscreteWeibull
 public import UnivariateML.Family.TDist
+public import UnivariateML.Family.StudentScaleCheck
 public import UnivariateML.Family.BinomialSize
 public import UnivariateML.Family.BinomialRational
 public import UnivariateML.Family.BinomialCardinality

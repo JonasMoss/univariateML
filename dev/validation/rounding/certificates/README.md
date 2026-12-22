@@ -1,6 +1,6 @@
 # Checking a C++ fit independently in Lean
 
-[U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
+[Rescaling](rescaling.md) · [Joint audit](joint-audit.md) · [Paired trial](improvements.md) · [Certification campaign](campaign.md) · [U1 format](FORMAT.md) · [Proof inventory](../../../correct-rounding/proof-status.md)
 
 Keep the original sample words. Send a copy to [produce.cpp](produce.cpp)
 and give [Verify.lean](Verify.lean) the original request followed by the
@@ -20,17 +20,36 @@ separate original words in the order given in the [format](FORMAT.md).
   Boost.Multiprecision to bisect a transformed score for 84 steps and
   propose bounds on logarithms and powers. [The transformations](inverse.hpp)
   reverse the appropriate cuts. Lean reconstructs Fréchet excesses from
-  the original observation and threshold words.
+  the original observation and threshold words. Where needed, the
+  producer centers the exponents of both weights and cut powers.
+  Lean verifies the common positive multiplier leaves the tests valid.
+  If a residual bound crosses zero, the producer tries wider shape
+  brackets inside the same rounding cell. Large shape values magnify
+  log errors, while small values can leave little room inside a cell.
+  The producer switches to 42 decimal places for a transformed shape
+  bracket above 10⁶ or below 10⁻⁴. Logs of magnitude 6 or larger can
+  use a reduction factor of 16. A Fréchet threshold can require both
+  settings when the scale cuts are far apart relative to the excesses.
+  The [grid checks](check_scalar_grids.py) include two adjacent data
+  words whose exact excesses round to the same binary64 value.
 * For logistic and log-logistic, [four Newton steps](rectangle.hpp) propose
   a rectangle in location and precision. Lean checks the face signs or
   uses exact symmetry to establish the center. The finer coordinate grid
   allows an exact midpoint between adjacent binary64 values near one.
+  For unpaired data the producer can retry with a different center width.
 * For the ten [held profile fits](../held.md#lean-held-replay),
   [the producer](held_cuts.hpp) proposes enclosures at both public cuts
   of the free word. Lean checks both signs with the same fixed parameter.
   For logistic location with scale fixed, [exact reflection](held_reflect.hpp)
   takes priority. If reversed pairs have a common sum, half that sum gives
   the center even at a rounding tie. Lean rechecks the pairing and rounding.
+
+For nearly coincident observations or large logarithms, the producer
+can request [additional precision or range](FORMAT.md) for a joint fit.
+For extreme exponents it can also propose [scaled coordinates](rescaling.md)
+or use a verified reduction of large logarithms.
+The verifier allows a fixed set of settings and checks the same public
+rounding cuts in each case.
 
 For each profile the [typed checkers](../../../correct-rounding/proof-status.md)
 verify the free words against the same global maximizer with rational
@@ -48,7 +67,7 @@ use C++17, Boost headers, Python 3.10 or later and Lean 4.36.0.
 ```sh
 export LEAN_NUM_THREADS=1
 python3 dev/tools/cloud-lean-check.py UnivariateML.Family.Certificate \
-  UnivariateML.Family.PortableExact UnivariateML.Family.GumbelCheck \
+  UnivariateML.Family.PortableExact UnivariateML.Family.ScaledCheck \
   UnivariateML.Family.FrechetCheck UnivariateML.Family.LogLogisticCheck UnivariateML.Family.HeldCheck
 export LEAN_PATH="$(cd dev/lean && lake --packages=/workspace/lean-cloud/packages.json env printenv LEAN_PATH)"
 dir=dev/validation/rounding/certificates
@@ -56,6 +75,8 @@ g++ -std=c++17 -O2 -fno-fast-math -ffp-contract=off -IunivariateML-cpp/include \
   -isystem /workspace/.univariateML-env/library/BH/include "$dir/produce.cpp" -o /tmp/u-produce
 python3 "$dir/test_wire.py"
 python3 "$dir/check_bridge.py" /tmp/u-produce
+python3 "$dir/check_scalar_grids.py" /tmp/u-produce
+python3 "$dir/check_rectangle_modes.py" /tmp/u-produce
 python3 "$dir/check_extended.py" /tmp/u-produce
 python3 "$dir/check_held_bridge.py" /tmp/u-produce
 ```
