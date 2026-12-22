@@ -450,9 +450,11 @@ It also varies both held shapes together. For an even sample and
 equal shapes, a rational bound on the ratios of tail corrections
 can establish the location signs inside the median gap. The same
 comparison works at exact unequal quantile splits and counts repeated
-endpoints. For two enormous unequal shapes the validation checker
-shifts the location to center the response and restores the public
-log scale before testing either scale limit.
+endpoints. For unequal counts the producer adjusts the proposed
+midpoint by the log count ratio divided by twice the power.
+For large unequal shapes the validation checker shifts the location
+to center the response and restores the public log scale before
+testing a finite rounding cell or a scale limit.
 Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently

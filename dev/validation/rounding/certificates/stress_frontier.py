@@ -17,6 +17,7 @@ import stress_unequal
 import stress_split
 import stress_repeated
 import stress_huge
+import stress_limits
 from wire import Box, decode_certificate, encode_certificate, encode_request
 
 
@@ -27,6 +28,7 @@ COHORTS = (
     (stress_split, "84247fc6ef65e0a2871c555fd002c64564660dc8d74af76401da8794ebcf2e6b"),
     (stress_repeated, "8c959472698b1b6a74f966233af70905107d12c016bc3664ef93f48c67943904"),
     (stress_huge, "9257726d3d858d14497a1a05ecad7a1763d3861bc96eff08190d956b6c14b66a"),
+    (stress_limits, "f328d29823b432e8b2687477edfbf45d1982f1b4b5d699c375103f6af1cb8a14"),
 )
 
 
@@ -66,13 +68,22 @@ def check(exe, module, digest):
             yield "missing log shift", encode_request(q)+encode_certificate(bad), False
             bad = replace(c, status="scaleoverflow")
             yield "reversed boundary", encode_request(q)+encode_certificate(bad), False
+        if module is stress_limits and q.family == "gb2":
+            if label == ("finite", 64, True):
+                bad = replace(c, second=c.second+1)
+                yield "adjacent scale word", encode_request(q)+encode_certificate(bad), False
+            if label == ("edges", -32, True):
+                b, t = c.locations
+                width = b.hi - b.lo
+                bad = replace(c, locations=(Box(b.lo-2*width, b.hi-2*width), t))
+                yield "displaced unequal gap", encode_request(q)+encode_certificate(bad), False
     print(module.__name__, counts, flush=True)
 
 
 def main(exe, jobs, producer_only):
     records = [r for module, digest in COHORTS for r in check(exe, module, digest)]
     negatives = sum(not ok for _, _, ok in records)
-    if negatives != 3:
+    if negatives != 5:
         raise AssertionError("missing corruption check")
     if producer_only:
         return

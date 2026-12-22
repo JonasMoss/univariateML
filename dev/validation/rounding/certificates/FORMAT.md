@@ -335,9 +335,10 @@ from the rectangle with exact rational exponential bounds (reduction
 1, order 6). Both finite modes use reduction 2 and order 48 for the
 scale mantissa and restore its binary exponent before checking the word.
 
-### Shifted rectangles with a scale boundary
+### Shifted rectangles with a finite scale or boundary
 
 ```text
+ok shape2 scale 1 asymshift e z[n] y k d scaleBox
 scalezero shape2 hugeboundary z[n] y k d
 scaleoverflow shape2 hugeboundary z[n] y k d
 ```
@@ -346,9 +347,11 @@ Use the same holds and finite power word as in `tailboundary`.
 The log excesses z, shifted location y and log ratio d use the
 balanced location grid above. The power k uses the balanced power
 grid. Check d against log(B/A). On each rectangle face multiply
-the reduced exponential enclosure for k(z − y) by the rational
-B/A. Check the location and spread signs, the power rounding cell
-and the scale limit at y − d/k. See the
+the order-ten exponential enclosure for k(z − y) by the rational
+B/A. Check the location and spread signs and the power rounding cell.
+Use y − d/k for the scale limit or the finite scale check. In
+`asymshift`, e and scaleBox use the same grids, binary restoration
+and rounding check as `asymbalanced`. See the
 [shifted score proof](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#two-enormous-unequal-shapes).
 
 ### Held-shape asymmetric rectangles

@@ -7,7 +7,7 @@ with mpmath available and the Lean modules built. From this directory use
 nice -n 10 python3 stress_frontier.py --jobs 4 /tmp/u-produce
 ```
 
-The script pins the six request digests, requires canonical U1
+The script pins the seven request digests, requires canonical U1
 round-trips and checks the proposed words against numerical solutions
 at 100 and 180 decimal digits. Lean replay checks each proposal against
 the original request. The optional `--producer-only` skips replay.
@@ -20,16 +20,18 @@ the original request. The optional `--producer-only` skips replay.
 | [Exact quantile splits](stress_split.py) | 8 | 0 | 0 | 0 |
 | [Repeated middle observations](stress_repeated.py) | 8 | 0 | 0 | 0 |
 | [Two enormous shapes](stress_huge.py) | 0 | 0 | 4 | 4 |
-| Total | 48 | 2 | 8 | 8 |
+| [Unequal edges and large holds](stress_limits.py) | 32 | 0 | 14 | 14 |
+| Total | 80 | 2 | 22 | 22 |
 
-Lean accepted all 66 proposals. It rejected the displaced location
-interval, a missing log shift and a reversed scale limit.
+Lean accepted all 126 proposals. It rejected two displaced location
+intervals, a missing log shift, a reversed scale limit and an adjacent
+scale word.
 Both numerical controls agreed on every
 reported word and boundary.
 
 A scale boundary also certifies the finite power. A power overflow
 makes no scale claim. The [previous 252 requests](stress_extreme.md)
-and the first 42 cases here gave byte-identical output with the revised producer.
+and the first 66 cases here gave byte-identical output with the revised producer.
 
 ## Both shapes vary
 
@@ -101,6 +103,34 @@ log scale and proves overflow or rounding to zero. All eight power
 words are positive and finite. The negative controls replace the
 log shift with zero or swap the claimed boundary in the first GB2 case.
 
-These finite campaigns leave open other configurations, including
-gaps with unequal counts at their edges and simultaneous large
-holds outside the producer's current search range.
+## Unequal edges and large holds
+
+The final 60 requests cross GB2 and shifted F-Pareto with four designs.
+At `953c08e50` the producer proposed 16 records. In 32 cases the words
+were correct but lacked witnesses. Eight fits hit the
+iteration budget and four fits stopped at the argument guard.
+
+* Eight samples have the median gap between 2 and 4. Repeat either
+  edge twice and the other once. At equal shapes 2⁻³² the endpoint
+  counts move the rounded scale away from the geometric midpoint.
+  At 2⁻⁵⁰⁰ the scale rounds to the midpoint value. The
+  [signed gap comparison](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#unequal-counts-at-a-gap)
+  certifies both designs. One negative control shifts the local
+  interval while keeping every saturation tag.
+* Twelve samples use a shape of 2¹⁰⁰, 2⁵⁰⁰ or 2¹⁰⁰⁰ and the very
+  next binary64 value in either order. The first four scales are
+  finite. The other eight reach opposite boundaries on reversal.
+  The previous checker already covered all twelve.
+* Twenty samples use holds $2^e$ and $2^{e+1}$ in both orientations
+  at exponents 33, 64, 128, 200 and 299. The restored scale overflows
+  or rounds to zero. The [shifted Newton refinement](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#refinement-for-intermediate-shapes)
+  produces a rectangle when the quadratic starting point is insufficient.
+* Twenty more use $2^e$ and $2^e(1+2^{-r})$ with $(e,r)$ equal to
+  (48,16), (64,24), (80,32), (100,40) or (120,52). All scales are finite.
+  The `asymshift` record verifies both words. The negative control
+  increments the scale word by one.
+
+The last three designs use excesses 1, 2, 4. The shifted fallback
+tries unequal shapes with smaller hold above 2³². The signed gap
+test has a limited comparison window. These are finite regression
+cohorts and do not imply universal coverage.

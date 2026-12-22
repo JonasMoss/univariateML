@@ -470,6 +470,30 @@ large as the number of selected terms. This is essential when both
 edges of a gap are repeated. All comparisons use the endpoints of
 the transmitted boxes, including the exact rational shape balance.
 
+### Unequal counts at a gap
+
+Suppose the nearest observations on the left and right have counts
+$L$ and $R$ and log excesses $l<r$. Balancing their leading corrections
+$L e^{-k(c-l)}$ and $R e^{-k(r-c)}$ suggests
+
+$$
+c=\frac{l+r}{2}+\frac{\log(L/R)}{2k}.
+$$
+
+This approximation seeds the local boxes. The signed gap $g$ may
+now be negative. When $v\ge100$ and $1/10\le|g|\le1$, use
+
+$$
+\frac{D(u)}{D(v)}\le(1+e^{-v})e^{-g}\le(1+10^{-26})e^{-g}.
+$$
+
+Indeed $e^v\ge2^{100}>10^{26}$. Lean bounds the final exponential
+with a 28-term rational series. Outside this window the original
+polynomial bound still applies for nonnegative gaps. A negative gap
+outside the window can therefore cause deferral. At a gap of one,
+the new comparison also proves that one negative correction covers
+two positive corrections, since $2(1+10^{-26})/e<1$.
+
 ### Two enormous unequal shapes
 
 Write $d=\log(B/A)$, the exact response zero. The
@@ -490,6 +514,27 @@ separately and recovers $c=y-d/k$ by interval arithmetic. A tiny
 power can make $|c|$ enormous even when the log observations are
 ordinary. Comparing $c$ with binary64 log limits avoids computing
 the scale in that regime.
+
+### Refinement for intermediate shapes
+
+When the linearized starting values need refinement, divide $\phi$
+by $S$ and put $q=B/(A+B)$, $w=\operatorname{expm1}(t)$. The resulting
+response is $w/(1+qw)$ with derivative $(1+w)/(1+qw)^2$. For
+$u_i=z_i-\bar z$ write $t_i=b+k u_i$ with $b=k(\bar z-y)$. Solve
+the two normalized equations in $b,k$,
+
+$$
+\sum_i \phi(t_i)/S=0,\qquad
+\sum_i u_i\phi(t_i)/S=n/(Sk).
+$$
+
+The second equation uses the first to change the origin. Newton's
+Jacobian is symmetric in these coordinates. Neither convergence nor
+linearization enters the proof. Lean checks order-ten exponential
+enclosures on the original rectangle faces after the shift, recovers
+$c=y-d/k$, then verifies a scale rounding cell or a boundary. A
+one-word change in a large hold can matter because $d$ is divided by
+a very small power.
 
 ### Constant samples
 
