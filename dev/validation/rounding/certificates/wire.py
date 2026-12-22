@@ -227,10 +227,10 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
-        if mode not in ("asym", "asymfine", "asym2"):
+        if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
             raise ValueError("missing asymmetric rectangle")
-        exponent = reader.integer(-1074, 1023) if mode == "asym2" else None
-        limit = ASYM_FINE_MAX if mode == "asymfine" else ASYM_MAX
+        exponent = reader.integer(-1074, 1023) if mode in ("asym2", "asym2fine") else None
+        limit = ASYM_FINE_MAX if mode in ("asymfine", "asym2fine") else ASYM_MAX
         z = tuple(reader.box(limit) for _ in range(n))
         c, k = reader.box(limit), reader.box(limit)
         faces = tuple(reader.box(limit) for _ in range(4 * n))

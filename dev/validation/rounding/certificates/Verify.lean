@@ -248,9 +248,10 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (0 < a && a < stop && 0 < b && b < stop)
   guard ((← token) == "1")
   let mode ← token
-  guard (mode == "asym" || mode == "asymfine" || mode == "asym2")
-  let e ← if mode == "asym2" then binaryExponent else pure 0
-  let fine := mode == "asymfine"
+  let wide := mode == "asym2" || mode == "asym2fine"
+  guard (mode == "asym" || mode == "asymfine" || wide)
+  let e ← if wide then binaryExponent else pure 0
+  let fine := mode == "asymfine" || mode == "asym2fine"
   let read := readBox (if fine then grid 70 48 else grid 50 30)
   let z ← boxes n read
   let c ← read
@@ -259,8 +260,8 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     (← boxes n read) (← boxes n read)
   let s ← read
   guard (← get).isEmpty
-  if mode == "asym2" then
-    return decide (AsymmetricLogistic.Public.WideAccept f xs z w s e a b)
+  if wide then
+    return decide (AsymmetricLogistic.Public.WideAccept (if fine then 48 else 32) f xs z w s e a b)
   let (m, d) := if fine then (64, 48) else (16, 32)
   return decide (AsymmetricLogistic.Public.Accept m d f xs z w s a b)
 

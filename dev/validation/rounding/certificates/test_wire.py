@@ -43,7 +43,7 @@ class Wire(unittest.TestCase):
                                 mode="disk2", disk=(1, 1, 1, 1, 1))
         rect = wire.Certificate(wire.Request("burr", (1,), 2), "ok", 1, 1, 1, (box,),
                                 mode="asym2", c=box, k=box, faces=(box,)*4, scale_box=box)
-        for c in (disk, rect):
+        for c in (disk, rect, replace(rect, mode="asym2fine", k=wire.Box(10**60, 10**61))):
             for e in (-1074, 0, 1023):
                 scaled = replace(c, exponent=e)
                 data = wire.encode_certificate(scaled)

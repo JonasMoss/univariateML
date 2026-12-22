@@ -83,6 +83,16 @@ def fixtures():
     yield request("cauchy", [0., tiny, 2*tiny]), (1, 1)
     yield request("cauchy", [-big, 0., big]), (0, 0x7fe279a74590331c)
 
+    # Exact Cauchy midpoint ties in both directions. Scale is sqrt(3)/2 ulps.
+    for start, even in ((1, 2), (2, 4)):
+        yield request("cauchy", [(start+i)*tiny for i in range(4)]), (even, 1)
+
+    # Rounding the normalized scale first would give min normal on restoration.
+    boundary = [(2**52+j)*tiny for j in (-1, 0, 1)]
+    yield request("invburr", boundary, 2.), (4844390440477984686, 2**52-1)
+    yield request("invburr", [math.ldexp(x, 1023) for x in boundary], 2.), (
+        4844390440477984686, word(math.nextafter(2., 0.)))
+
     # Independent high-precision roots of the two scores.
     spread = [2.**-1000, 1., 2.**1000]
     yield request("gb2", spread, 2., 1.), (0x3f63bef9413820d6, 0x64fa89b5354947e2)
@@ -142,6 +152,10 @@ def alterations(records):
             good = replace(r, words=(word(2.), word(3.)))
             yield "positive excess", pair(replace(c, request=good))
             yield "extra token", pair(c)[:-1] + b" 0\n"
+        if c.mode == "asym2fine":
+            yield "wrong reduced grid", pair(c).replace(b" asym2fine ", b" asym2 ")
+        if r.family == "cauchy" and r.words in ((1, 2, 3, 4), (2, 3, 4, 5)):
+            yield "odd midpoint", pair(replace(c, first=3))
         if c.mode == "disk" and c.first == 0:
             yield "negative zero center", pair(replace(c, first=word(-0.)))
             wrong = replace(r, words=(word(3.), *r.words[1:]))

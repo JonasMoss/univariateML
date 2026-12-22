@@ -260,20 +260,20 @@ def reduced (c : Box) (e : ℤ) := diff c (product (pointBox e) logTwoBox)
 
 def restore (s : Box) (e : ℤ) := product s (pointBox (2 ^ e))
 
-def WideAccept (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+def WideAccept (d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
     (w : Witness n) (s : Box) (e : ℤ) (power scale : ℕ) :=
-  Rectangle 16 32 f xs z w power ∧ DirectLog 6 48 2 logTwoBox ∧
-    PowerCheck 2 32 1 (reduced w.c e) s ∧ finite scale ∧ Fits (restore s e) scale
+  Rectangle 16 d f xs z w power ∧ DirectLog 6 48 2 logTwoBox ∧
+    PowerCheck 2 d 1 (reduced w.c e) s ∧ finite scale ∧ Fits (restore s e) scale
 
-instance (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
+instance (d : ℕ) (f : Model) (xs : Fin n → ℕ) (z : Fin n → Box)
     (w : Witness n) (s : Box) (e : ℤ) (power scale : ℕ) :
-    Decidable (WideAccept f xs z w s e power scale) := by
+    Decidable (WideAccept d f xs z w s e power scale) := by
   unfold WideAccept finite
   infer_instance
 
-private theorem restored {c s : Box} {e : ℤ} {y : ℝ}
+private theorem restored {d : ℕ} {c s : Box} {e : ℤ} {y : ℝ}
     (hy : 0 < y) (hc : c.Has (log y)) (ht : DirectLog 6 48 2 logTwoBox)
-    (hs : PowerCheck 2 32 1 (reduced c e) s) : (restore s e).Has y := by
+    (hs : PowerCheck 2 d 1 (reduced c e) s) : (restore s e).Has y := by
   have pt (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
   have hl := direct_correct (by norm_num : (0 : ℚ) < 2) ht
   have hz := diff_has hc (product_has (pt (e : ℚ)) hl)
@@ -284,9 +284,9 @@ private theorem restored {c s : Box} {e : ℤ} {y : ℝ}
     div_mul_cancel₀ _ (by positivity)] at hr
   exact hr
 
-theorem wide_certified {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
+theorem wide_certified {d : ℕ} {f : Model} {xs : Fin n → ℕ} {z : Fin n → Box}
     {w : Witness n} {s : Box} {e : ℤ} {power scale : ℕ}
-    (h : WideAccept f xs z w s e power scale) :
+    (h : WideAccept d f xs z w s e power scale) :
     (∀ i, finite (xs i)) ∧
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧

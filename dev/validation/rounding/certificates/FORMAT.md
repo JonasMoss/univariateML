@@ -184,9 +184,10 @@ them by 10⁵⁰ to obtain the disk center (m,s) with s positive, radius r
 strictly between 0 and 1, and nonnegative upper bounds U and V on the
 first and second moment lengths. The [disk test](../../../research/evaluations/2026-12-21-rounding-frontier/cauchy.md)
 requires strictly less than half the sample at each distinct value.
-For reflection about zero, m and the location word are both zero.
-Lean rechecks reflection on the original data. Other location words
-require the entire location enclosure to lie in the rounding cell.
+Lean checks that the entire location enclosure lies in the rounding cell.
+Alternatively, it checks reflection of the original data about their
+exact rational mean and tests that singleton against the location cell.
+This includes exact ties. Both routes require the scale enclosure.
 
 ### Held-shape asymmetric rectangles
 
@@ -206,11 +207,12 @@ by the indicated divisor. The mode fixes all four settings for the record.
 | `asym` | 10⁵⁰ | 10³⁰ | 16 | 32 |
 | `asymfine` | 10⁷⁰ | 10⁴⁸ | 64 | 48 |
 | `asym2 e` | 10⁵⁰ | 10³⁰ | 16 | 32 |
+| `asym2fine e` | 10⁷⁰ | 10⁴⁸ | 16 | 48 |
 
-In `asym2`, e has the same limits as in `disk2`. For log excesses
+In `asym2` and `asym2fine`, e has the same limits as in `disk2`. For log excesses
 outside [−16,16], Lean checks the log of a normalized mantissa and
 adds a verified multiple of log 2. For the final scale only, Lean
-uses reduction factor 2 and series length 32. It checks that `scaleBox`
+uses reduction factor 2 with the same series length as in the table. It checks that `scaleBox`
 encloses exp(c − e log 2) and that multiplying the entire box by 2ᵉ
 places it within the public scale word's rounding cell.
 
