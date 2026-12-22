@@ -204,6 +204,7 @@ inline Golden load_distribution_golden(const std::string &id) {
 #include "cppunivariate/distributions/rng_std.hpp"
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -263,6 +264,17 @@ inline void check_dpqr_truth(const std::string &id, D density, P probability,
   REQUIRE_FALSE(values.empty());
   REQUIRE_FALSE(qs.empty());
   std::map<std::string, TruthFailure> failures;
+  // Opt-in raw dump for ulp studies (dev/validation/dpqr-ulp); off in ctest.
+  std::ofstream dump;
+  if (const char *dir=std::getenv("MLTEST_TRUTH_DUMP_DIR")) {
+    dump.open(std::string(dir)+"/"+id+".csv");
+    dump << std::setprecision(17);
+  }
+  const auto record=[&](const char *kind, std::size_t point, double at, bool lower, bool log,
+                        double actual, double expected, bool ambiguous=false) {
+    if (dump.is_open()) dump << kind << ',' << point << ',' << at << ',' << lower << ','
+                             << log << ',' << actual << ',' << expected << ',' << ambiguous << '\n';
+  };
   // The library contract forbids exceptions. A test-only guard records an
   // unexpected Boost exception and lets the rest of the audit run.
   const auto evaluate=[](const auto &call) {
@@ -297,11 +309,13 @@ inline void check_dpqr_truth(const std::string &id, D density, P probability,
     const auto &theta=params[point];
     const double d=evaluate([&] {return density(row[1],theta,true);});
     check("log_d",point,row[1],d,row[2],truth_close(d,row[2],log_tolerance));
+    record("log_d",point,row[1],false,true,d,row[2]);
     for (int tail=0;tail<2;++tail) {
       const bool lower=tail==0;
       const double expected=row[3+tail];
       const double p=evaluate([&] {return probability(row[1],theta,lower,true);});
       check(lower?"log_lower":"log_upper",point,row[1],p,expected,truth_close(p,expected,log_tolerance));
+      record("log_p",point,row[1],lower,true,p,expected);
       const double natural=std::exp(expected);
       if (natural>=std::numeric_limits<double>::min()) {  // below the smallest normal the contract exempts the natural scale
         const double got=evaluate([&] {return probability(row[1],theta,lower,false);});
@@ -316,6 +330,7 @@ inline void check_dpqr_truth(const std::string &id, D density, P probability,
     REQUIRE(point<params.size());
     const double got=evaluate([&] {return quantile(row[3],params[point],row[1]!=0,row[2]!=0);});
     const double expected=row[4];
+    record("q",point,row[3],row[1]!=0,row[2]!=0,got,expected,row[7]!=0);
     const bool relative = got==expected || (std::isfinite(got) && std::isfinite(expected) &&
         std::abs(got-expected)<=std::max(q_tolerance*std::abs(expected),row[8]));
     // The oracle supplies double brackets or two acceptable lattice points.
