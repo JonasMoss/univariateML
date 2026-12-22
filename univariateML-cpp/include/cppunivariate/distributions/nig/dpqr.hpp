@@ -490,6 +490,7 @@ inline double qnig(double p,double alpha,double beta,double delta,double mu,
     return left ? low<-margin && high>margin : low>margin && high<-margin;
   };
   double lo=special::kNegInf, hi=special::kPosInf, last=special::kPosInf;
+  int polished=0;
   for (int i=0;i<2200;++i) {
     const auto point=nig_detail::point(s,x,delta,mu);
     const auto tail=nig_detail::small_tail(s,point);
@@ -503,7 +504,9 @@ inline double qnig(double p,double alpha,double beta,double delta,double mu,
       return below ? special::kPosInf : special::kNegInf;
     }
     // Newton is quadratic in the log tail: from here one step reaches rounding.
-    const bool converged=std::abs(residual)<=1e-9;
+    // If three such steps cannot be verified, more of them will not be either:
+    // verification is the expensive part, so leave it to the narrow bracket.
+    const bool converged=std::abs(residual)<=1e-9 && polished++<3;
     if (converged || (std::isfinite(lo) && std::isfinite(hi))) {
       double mid=lo*.5+hi*.5;
       const double half_width=hi*.5-lo*.5;
