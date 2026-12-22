@@ -51,11 +51,8 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
     t = log((B+1/h)/(A-1/h));
     c = right - t/k;
   }
-  if (!(abs(c) <= 746)) return "defer";
-  const double power = double(k), scale = double(exp(c));
-  if (!(power > 0 && scale > 0) || !std::isfinite(power) || !std::isfinite(scale))
-    return "defer";
-  const int exponent = std::ilogb(scale);
+  const double power = double(k);
+  if (!(power > 0) || !std::isfinite(power)) return "defer";
   const Integer unit = pow(Integer(10), 200), fine = pow(Integer(10), 40);
   const Real limit = 1/std::min(A, B);
   Box root;
@@ -87,6 +84,18 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
     return "defer";
   const Real dt = capped ? Real("1e-23") : Real("1e-30");
   const Box score{scaled_floor(t-dt, fine), scaled_floor(t+dt, fine)+1};
+  // Work in log coordinates for boundary claims. In particular, a fitted
+  // log scale can be far outside the range where exp(c) is representable.
+  // Lean checks the location enclosure and the power word independently.
+  std::ostringstream out;
+  if (c < -1075*log2 || c > 1024*log2) {
+    out << (c < 0 ? "scalezero " : "scaleoverflow ")
+        << certified64::exact::bits(power) << " asymboundary" << root << score << zl << zr;
+    return out.str();
+  }
+  const double scale = double(exp(c));
+  if (!(scale > 0) || !std::isfinite(scale)) return "defer";
+  const int exponent = std::ilogb(scale);
   const Real s = exp(c-exponent*log2);
   // A geometric mean of adjacent levels can be within O(ulp²) of a
   // rounding cut. Start narrow and expand below for the t/k uncertainty.
@@ -113,7 +122,6 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   if (!(ldexp(midpoint(scale, 0), -exponent) < Real(result.lo)/Real(fine) &&
         Real(result.hi)/Real(fine) < ldexp(midpoint(scale, INFINITY), -exponent)))
     return "defer";
-  std::ostringstream out;
   out << "ok " << certified64::exact::bits(power) << ' '
       << certified64::exact::bits(scale) << (reciprocal ? " 1 asympair " : " 1 asymgeneral ")
       << exponent << root << score << result;
