@@ -99,6 +99,11 @@ def example(n=16384):
     return [2*(isqrt(S*S*i//n)-isqrt(S*S*(n-i)//n)) for i in range(1, n)]
 
 
+def edge_example(n=16384):
+    """Dyadic approximations of the left-contact quantiles."""
+    return [S+S*i//n-2*isqrt(S*S*(n-i)//n) for i in range(1, n)]
+
+
 if __name__ == "__main__":
     x = example()
     anchors = [i*512-1 for i in (1, 2, 4, 8, 12, 16, 20, 24, 28, 30, 31)]
@@ -114,8 +119,7 @@ if __name__ == "__main__":
             assert lower <= 1 <= upper
     assert cover(x, F(1, 512), anchors) is None
 
-    n = 16384
-    y = [S+S*i//n-2*isqrt(S*S*(n-i)//n) for i in range(1, n)]
+    y = edge_example()
     cells = cover(y, F(7, 512), anchors, edge=True)
     assert cells and all(cells[M-1, j][0] <= 1 <= cells[M-1, j][1] for j in (15, 16))
     bounds = [(min(p[i] for p in cells), max(p[i] for p in cells)+1) for i in range(2)]

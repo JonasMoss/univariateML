@@ -76,6 +76,6 @@ $\delta=7/512$, eleven anchors, and 4096 closed cells.
 
 The first calculation proves every maximum is interior. The subsequent
 [stationary-point exclusion](exclusion.md) proves uniqueness for that sample. The second
-excludes three edges and all corners. It leaves open whether the
-maximum is on $a=1$ or inside. These are separate research checks.
+excludes three edges and all corners. The [contact proof](edge.md)
+then excludes the interior and isolates a unique maximum on $a=1$. These are separate research checks.
 The C++ fitter does not upgrade a fit status on the basis of the cover.

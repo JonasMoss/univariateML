@@ -102,8 +102,11 @@ strict local maximum in four dimensions. The [global exclusion](exclusion.md)
 then confines every possible maximizer to that local box, proving
 uniqueness for this symmetric sample. The proof checks all four
 parameters and uses symmetry only to omit reflected duplicates.
-It is a standalone calculation. General numerical fits retain their
-existing certification status.
+For the asymmetric sample the [contact proof](edge.md) bounds the
+minimum observation separately and excludes all interior competitors.
+The unique global maximum has a = 1 and b within 1e−12 of 0.5021935451242.
+Both proofs are standalone calculations. General numerical fits retain
+their existing certification status.
 
 ## Mathematical results
 

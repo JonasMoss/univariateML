@@ -1,5 +1,5 @@
-// Global stationary-point exclusion for the symmetric dyadic example.
-// Run via verify.sh. See exclusion.md for the arithmetic and proof.
+// Global stationary-point exclusion for the two dyadic examples.
+// Run via verify.sh. See exclusion.md and edge.md for the arithmetic and proof.
 #include <algorithm>
 #include <array>
 #include <cfenv>
@@ -7,6 +7,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <vector>
 using namespace std;
 void check(bool ok) {
@@ -94,19 +95,26 @@ struct Group {
   int count;
   double seed;
 };
-vector<Group> groups;
-vector<I> ticks;
+// For asymmetric samples use the actual order statistics from both ends.
+vector<Group> groups[2];
+vector<I> ticks[2];
+bool asymmetric = false;
+// Both halves are oriented from their own extreme. The median belongs
+// to the left only. In edge mode the minimum is bounded analytically.
 void build(int size) {
-  groups.clear();
-  for (int i = 0; i < 8192;) {
-    int j = min(8192, i + 1 + i / size);
-    if (j == 8192 && i < 8191)
-      --j;
-    I mean;
-    for (int k = i; k < j; ++k)
-      mean = mean + ticks[k];
-    groups.push_back({{ticks[i].l, ticks[j - 1].h}, mean / (j - i), j - i, (i + 1.) / 16384});
-    i = j;
+  for (int side = 0; side < 2; ++side) {
+    groups[side].clear();
+    for (int i = (asymmetric && !side); i < 8192;) {
+      int j = min(8192, i + 1 + i / size);
+      if (j == 8192 && i < 8191)
+        --j;
+      I mean;
+      for (int k = i; k < j; ++k)
+        mean = mean + ticks[side][k];
+      groups[side].push_back(
+          {{ticks[side][i].l, ticks[side][j - 1].h}, mean / (j - i), j - i, (i + 1.) / 16384});
+      i = j;
+    }
   }
 }
 // derivatives of log D and the standardized quantile
@@ -190,7 +198,7 @@ void add(Sum &sum, V box, int flip) {
     swap(box[2], box[3]);
   }
   const Params c(center), b(box);
-  for (const auto &group : groups) {
+  for (const auto &group : groups[flip]) {
     if (flip && group.seed == .5)
       break;
     I t = group.t, mean = group.mean;
@@ -247,7 +255,7 @@ long long calls, inside, rejected, reflected;
 // Every score zero solves an interval linear system by the mean value
 // theorem. Keep the original rows as well as four linear combinations.
 
-bool contract(V &b, const Sum &s) {
+bool contract(V &b, const Sum &s, bool edge = false) {
   V center;
   for (int i = 0; i < 4; ++i)
     center[i] = b[i].mid();
@@ -258,6 +266,37 @@ bool contract(V &b, const Sum &s) {
     mat[i][4] = s.g[i];
     for (int j = 0; j < 5; ++j)
       mat[i + 4][j] = mat[i][j];
+  }
+  if (asymmetric) {
+    // The minimum contributes no r score beyond the common width term.
+    // On contact the B contribution also vanishes. In the interior
+    // bound it by .001 and retain two one-sided score conditions.
+    mat[3][4] = mat[3][4] + sym(edge ? 0 : .001 / 16383);
+    auto range = [&](int i) {
+      I value = mat[i][4];
+      for (int j = 0; j < 4; ++j)
+        value = value + mat[i][j] * (b[j] - center[j]);
+      return value;
+    };
+    if (!edge) {
+      I gap = range(0), shape = range(2);
+      if (shape.h < 0)
+        return false;
+      if (gap.h < 0) {
+        double high = (4 * (b[2] - 1) / (16383 * (0 - gap))).h;
+        if (high < b[0].l)
+          return false;
+        b[0].h = min(b[0].h, high);
+      }
+      mat[2][4] = mat[2][4] - I(0, shape.h);
+    }
+    for (int j = 0; j < 5; ++j) {
+      mat[0][j] = 0;
+      if (edge)
+        mat[2][j] = 0;
+      for (int i = 0; i < 4; ++i)
+        mat[4 + i][j] = mat[i][j];
+    }
   }
   for (int i = 4; i < 8; ++i) {
     double d = mat[i][i - 4].mid();
@@ -297,15 +336,20 @@ constexpr double split_weight = 4.5, resolution = 7;
 #else
 constexpr double split_weight = 4, resolution = 6;
 #endif
-void solve(V b, int depth) {
+void solve(V b, int depth, bool edge = false) {
   check(depth < 66);
   ++calls;
-  if (b[2].l > b[3].h) {
+  if (edge && (b[1] - .011158942144912).mag() < .000019 && (b[3] - 1.99126414449).mag() < .000099) {
+    ++inside;
+    return;
+  }
+  if (!asymmetric && b[2].l > b[3].h) {
     ++reflected;
     return;
   }
-  if ((b[0] - .01070245688743).mag() < .000019 && (b[1] - .01070245688743).mag() < .000019 &&
-      (b[2] - 1.98708224416).mag() < .000099 && (b[3] - 1.98708224416).mag() < .000099) {
+  if (!asymmetric && (b[0] - .01070245688743).mag() < .000019 &&
+      (b[1] - .01070245688743).mag() < .000019 && (b[2] - 1.98708224416).mag() < .000099 &&
+      (b[3] - 1.98708224416).mag() < .000099) {
     ++inside;
     return;
   }
@@ -314,19 +358,22 @@ void solve(V b, int depth) {
     int target = int(clamp(resolution / sqrt(size), 32., 8192.));
     build(target);
     auto s = evaluate(b);
-    if (!contract(b, s)) {
+    if (!contract(b, s, edge)) {
       ++rejected;
       return;
     }
     if (max({b[0].rad() * 5, b[1].rad() * 5, b[2].rad(), b[3].rad()}) < .6 * size) {
-      solve(b, depth + 1);
+      solve(b, depth + 1, edge);
       return;
     }
   }
   int axis = 0;
   double best = 0;
   for (int i = 0; i < 4; ++i) {
-    double w = b[i].rad() * (i < 2 ? split_weight + .012 / b[i].mid() : 1);
+    if (edge && (i == 0 || i == 2))
+      continue;
+    double weight = asymmetric && i == 0 ? 20 : (i < 2 ? split_weight + .012 / b[i].mid() : 1);
+    double w = b[i].rad() * weight;
     if (w > best) {
       axis = i;
       best = w;
@@ -334,26 +381,38 @@ void solve(V b, int depth) {
   }
   V right = b;
   b[axis].h = right[axis].l = b[axis].mid();
-  solve(right, depth + 1);
-  solve(b, depth + 1);
+  solve(right, depth + 1, edge);
+  solve(b, depth + 1, edge);
 }
-int main() try {
+int main(int argc, char **argv) try {
+  asymmetric = argc == 2 && string(argv[1]) == "edge";
+  check(argc == 1 || asymmetric);
   check(numeric_limits<double>::is_iec559 && numeric_limits<double>::digits == 53 &&
         fegetround() == FE_TONEAREST);
 #ifdef __FAST_MATH__
   check(false);
 #endif
-  // As in interior.cpp, the global prerequisites refer to the exact
-  // sample produced by shape_cover.example(), supplied by verify.sh.
+  // The global prerequisites refer to the exact dyadic samples
+  // from shape_cover.py, supplied by verify.sh.
   vector<long long> x(16383);
   for (auto &a : x)
     check(bool(cin >> a) && abs(double(a)) < 0x1p38);
   for (size_t i = 0; i < x.size(); ++i) {
-    check(x[i] == -x[x.size() - 1 - i] && (!i || x[i] > x[i - 1]));
-    ticks.push_back((I(x[i]) - x.front()) / (x.back() - x.front()));
+    check((asymmetric || x[i] == -x[x.size() - 1 - i]) && (!i || x[i] > x[i - 1]));
+    ticks[1].push_back((I(x.back()) - x[x.size() - 1 - i]) / (x.back() - x.front()));
+    ticks[0].push_back((I(x[i]) - x.front()) / (x.back() - x.front()));
   }
   const I gap = hull(.00001, .036), reciprocal = hull(1.889, 2.123);
-  solve({gap, gap, reciprocal, reciprocal}, 0);
+  if (asymmetric) {
+    I right = hull(.00001, .046), B = hull(1.906, 2.166);
+    solve({0, right, 1, B}, 0, true);
+    check(inside > 0);
+    cout << "Left contact: " << calls << " nodes, " << inside << " inside local box\n";
+    auto before = calls;
+    solve({I(0, .00073), right, I(1, 1.088), B}, 0);
+    cout << "Open square: " << calls - before << " nodes\n";
+  } else
+    solve({gap, gap, reciprocal, reciprocal}, 0);
   check(inside > 0 && rejected > 0);
   cout << "Stationary exclusion passed: " << calls << " nodes, " << rejected << " excluded, "
        << reflected << " reflected, " << inside << " inside local box\n";
