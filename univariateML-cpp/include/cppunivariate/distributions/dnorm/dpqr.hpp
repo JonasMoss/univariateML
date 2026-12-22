@@ -61,7 +61,10 @@ inline double qdnorm(double p, double mean, double sd, bool lower_tail = true, b
       return special::discrete_reached(f,p,lower_tail,log_p);
     });
   };
-  if (!std::isfinite(z) || std::abs(z)>=9007199254740992.0) return search();
+  const auto nearest=[&](double found) {
+    return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pdnorm(x,mean,sd,lower_tail,log_p);});
+  };
+  if (!std::isfinite(z) || std::abs(z)>=9007199254740992.0) return nearest(search());
   double q=std::ceil(z)-1;
   const auto hit=[&](double x) {
     return special::discrete_reached(pdnorm(x,mean,sd,lower_tail,log_p),p,lower_tail,log_p);
@@ -69,8 +72,8 @@ inline double qdnorm(double p, double mean, double sd, bool lower_tail = true, b
   for(int i=0;i<2 && hit(q)==0;++i) q+=1;
   for(int i=0;i<2 && hit(q-1)==1;++i) q-=1;
   if(hit(q)<0 || hit(q-1)<0) return std::numeric_limits<double>::quiet_NaN();
-  if(q-1==q || hit(q)!=1 || hit(q-1)!=0) return search();
-  return q;
+  if(q-1==q || hit(q)!=1 || hit(q-1)!=0) return nearest(search());
+  return nearest(q);
 }
 template <typename Rng> inline double rdnorm(Rng &rng, double mean, double sd) {
   if (!std::isfinite(mean) || !std::isfinite(sd) || !(sd>0)) return std::numeric_limits<double>::quiet_NaN();

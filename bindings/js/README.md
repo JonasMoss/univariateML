@@ -17,7 +17,9 @@ Coefficient order comes from dossier front matter. `d` accepts `{log}`;
 `p` and `q` accept `{lower, log}`. Results are owned `Float64Array`s.
 For discrete models, `q` and inverse-CDF sampling return exact integers up to
 2^53 (about 9.0e15); beyond that, the smallest double whose distribution
-function reaches `p`. `NaN` means the evaluation failed.
+function reaches `p`. There `q` may return the double just before it when
+its probability differs from `p` only by rounding. `NaN` means the
+evaluation failed.
 Sampling uses a binding-owned C++ `StdRng`, seeded explicitly per call;
 reproducibility is within a build, not across standard library implementations.
 

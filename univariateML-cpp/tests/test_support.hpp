@@ -232,6 +232,19 @@ inline bool truth_lattice_quantile(double actual, double p, bool lower, P probab
   if (!std::isfinite(actual) && !(allow_infinity && actual==INFINITY)) return false;
   const double at=probability(actual);
   const double before=probability(std::nextafter(actual,-INFINITY));
+  // With raw(x) the exact comparison and band(x) the one adjusted by 64
+  // epsilons, a crossing beyond 2^53 in magnitude accepts exactly
+  //   raw(actual) && !raw(before)                        the exact crossing, or
+  //   band(actual) && !raw(actual) && raw(after)         the double before it.
+  // Otherwise the adjusted rule applies: band(actual) && !band(before).
+  if (fuzz) {
+    const auto raw=[&](double v) {return cppunivariate::special::discrete_reached(v,p,lower,log,false)==1;};
+    constexpr double edge=9007199254740992.0;
+    const bool beyond=actual<-edge ? raw(probability(-edge-2)) : !raw(probability(edge));
+    if (beyond) return raw(at) ? !raw(before) :
+        cppunivariate::special::discrete_reached(at,p,lower,log)==1 &&
+        raw(probability(std::nextafter(actual,INFINITY)));
+  }
   if (fuzz) return cppunivariate::special::discrete_reached(at,p,lower,log)==1 &&
                    cppunivariate::special::discrete_reached(before,p,lower,log)==0;
   return lower ? at>=p && before<p : at<=p && before>p;

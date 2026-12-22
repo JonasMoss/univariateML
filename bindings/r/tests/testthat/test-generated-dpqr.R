@@ -20,6 +20,21 @@ discrete_quantile_reached <- function(f,p,lower,log) {
   if (lower) f>=target else f<=target
 }
 
+# Beyond 2^53 in magnitude the adjustment moves the exact crossing back by at
+# most one double. Accept exactly the exact crossing, or the double before it
+# when that one is inside the band; elsewhere the first adjusted crossing.
+# cdf(x) is the supplied tail and scale.
+discrete_quantile_lattice <- function(got,p,cdf,lower,log) {
+  edge <- 2^53
+  raw <- function(x) { f <- cdf(x); if (lower) f>=p else f<=p }
+  band <- function(x) discrete_quantile_reached(cdf(x),p,lower,log)
+  beyond <- ifelse(got < -edge, raw(rep(-edge-2,length(got))), !raw(rep(edge,length(got))))
+  at <- raw(got)
+  before <- previous_double(got)
+  after <- -previous_double(-got)
+  ifelse(beyond, ifelse(at, !raw(before), band(got) & raw(after)), band(got) & !band(before))
+}
+
 # Independent truth checks of the generated R shell, never the selected
 # reference. Per parameter point: five evenly spaced value rows;
 # three evenly spaced quantile rows in EACH tail/scale group; 32 RNG draws.
@@ -116,13 +131,10 @@ test_that("generated d/p/q/r agree with independent truth tables", {
             good[backward] <- is.finite(at) & abs(at-target) <= 1e-12 * scale
           }
           if (any(large)) {
-            at <- do.call(fun[[2]], c(list(got[large]), theta, list(lower.tail=lower, log.p=log_input)))
-            before <- do.call(fun[[2]], c(list(previous_double(got[large])), theta, list(lower.tail=lower, log.p=log_input)))
-            target <- q[large,4]
+            cdf <- function(x) do.call(fun[[2]], c(list(x), theta, list(lower.tail=lower, log.p=log_input)))
             good[large] <- good[large] &
               (is.finite(got[large]) | (expected[large]==Inf & got[large]==Inf)) &
-              discrete_quantile_reached(at,target,lower,log_input) &
-              !discrete_quantile_reached(before,target,lower,log_input)
+              discrete_quantile_lattice(got[large],q[large,4],cdf,lower,log_input)
           }
           good[is.na(good)] <- FALSE
           moved <- discrete & !good & interior & is.finite(got) & got<expected
