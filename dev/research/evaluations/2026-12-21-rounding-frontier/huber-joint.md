@@ -12,9 +12,9 @@ $$\sum c_i=0,\qquad \sum c_i z_i=n.$$
 proves global sufficiency by the supporting line to the loss and
 $\log(s/t)\le s/t-1$ for competing scale $t$. In that module,
 `joint_exists`, `joint_eq_product`, `joint_interval` and `joint_unique_iff`
-give existence, a common scale and the location geometry. The following
-active-set reduction and the Python rounding implementation have not been
-formalized.
+give existence, a common scale and the location geometry. [HuberActive](../../../lean/UnivariateML/Family/HuberActive.lean)
+checks a proposed active set over the reals and proves a separate
+rational binary64 search for the affine coefficients.
 
 ## Recovering the complete set
 
@@ -42,6 +42,29 @@ adjacent tails agree with the split. Knots may belong to either piece.
 An interior maximizer satisfies both scores by differentiability, so one
 of the enumerated cases must succeed. Prefix sums give quadratic search
 and a supplied split takes linear work after sorting.
+
+## Lean witnesses
+
+For the interval branch, `joint_all_tail` takes the scale as $e$ times the
+mean absolute deviation from the lower median. For even samples this is the
+half-sum difference above, since the two halves have the same size. The
+theorem concludes equality of sets, including a singleton at equality.
+
+For the core branch use $w_i=1$ on the core and zero outside. Set $d_i$
+to $-1$ on the left, $0$ on the core and $1$ on the right. The predicate
+`piece` checks membership including knots. The weighted centering identity,
+$b\sum w_i=e\sum d_i$ and the scale quadratic suffice for `joint_active`.
+The key identity is $s c_i=w_i(x_i-a-bs)+esd_i$. Multiply by $x_i-a$
+and sum to eliminate the displacement term. With the additional median
+gap bound $x_{h}-x_{h-1}\le 2es$ for even samples (zero gap for odd),
+`joint_active_singleton` identifies the complete maximizing set.
+
+`Active.word_correct` assumes rational $L,C,p,q$, $C\ge 0$, and a positive
+root of $s^2=Ls+C$. It proves nearest-even rounding of $p+qs$ and an exact
+overflow criterion. The [executable examples](../../../validation/rounding/HuberActiveChecks.lean)
+exercise signs, exact zero, midpoint parity, underflow and overflow.
+Constructing the witnesses from input words, proving completeness of
+the search and establishing Python correspondence remain separate.
 
 ## Rounding and replay
 
