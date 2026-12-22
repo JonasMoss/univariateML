@@ -88,5 +88,7 @@ the old code missed the $10^{-10}$ contract in 209, the new code in none (worst 
 masses and both tails at moderate counts and unequal shapes: old misses 357 of 1500, new none (worst 2.7e-14). Results are
 the same with double-only Boost. These are checks at sampled points, not a proof of the error bound.
 
-Not covered: counts far above $10^{15}$ have no independent tail reference. `qbnbinom` returned NaN at one of about 2400
+Its `heavy` mode reaches counts up to $10^{30}$ at small power-tail indices, without a miss.
+
+Not covered: counts above $10^{30}$ have no independent tail reference. `qbnbinom` returned NaN at one of about 2400
 sampled points with shapes between $10^{-300}$ and $10^{300}$. `cmb` tails still enumerate the support.

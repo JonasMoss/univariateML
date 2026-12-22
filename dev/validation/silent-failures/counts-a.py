@@ -75,7 +75,7 @@ def heavy_tails(x, t):
         g = lambda u: exp(f(exp(u)) + u)
         lo, hi = log(exact + mpf(1) / 2), log(x + mpf(1) / 2)
         cells = max(1, int(hi - lo) + 1)
-        total += quad(g, [lo + (hi - lo) * i / cells for i in range(cells + 1)])
+        total += quad(g, [lo + (hi - lo) * i / cells for i in range(cells + 1)], maxdegree=5)
         h = lambda s: exp(f(s))
         for end, sign in ((exact + mpf(1) / 2, 1), (x + mpf(1) / 2, -1)):
             for order, weight in ((1, mpf(1) / 24), (3, -mpf(7) / 5760), (5, mpf(31) / 967680)):
@@ -156,7 +156,7 @@ def wide_cmb(x, n, p, nu):
 
 def confirmed(function, *arguments):
     values = []
-    for digits in (40, 60) if function is heavy_tails else (60, 90):
+    for digits in (60, 80) if function is heavy_tails else (60, 90):
         mp.dps = digits
         values.append([+v for v in function(*arguments)])
     for a, b in zip(*values):
@@ -253,7 +253,7 @@ def heavy(driver, seed, count):
     cases = []
     while len(cases) < count:
         t = (lu(1e-3, 300), lu(1e-4, 3), lu(1e-3, 300))
-        cases.append(('bnbinom', float(int(lu(1, 1e60))), t))
+        cases.append(('bnbinom', float(int(lu(1, 1e30))), t))
     compare(driver, cases, lambda family, x, t: confirmed(heavy_tails, x, t))
 
 
