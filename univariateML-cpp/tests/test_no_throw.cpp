@@ -64,9 +64,13 @@ TEST_CASE("an exhausted series or root search returns NaN, not its last value") 
   CHECK(std::isfinite(silent));
   CHECK(std::abs(silent-full) > 1e-6);
   // Real caps: P(a,a) and its noncentral analogue are 1/2 to 1e-6 here, but
-  // the capped sums gave 0.96 and 0.62.
-  CHECK_NAN(cppunivariate::special::gamma_p(1e14,1e14));
-  CHECK_NAN(cppunivariate::special::gamma_q(1e14,1e14));
+  // the capped sums gave 0.96 and 0.62. The gamma tail has another route:
+  // P(a,a) = 1/2 + 1/(3 sqrt(2 pi a)) + O(a^(-3/2)).
+  CHECK(cppunivariate::special::gamma_p(1e14,1e14) == doctest::Approx(.5+1.3298076013381091e-8).epsilon(1e-12));
+  // Poisson: P(X<=m) = 1/2 + 2/(3 sqrt(2 pi m)) + O(m^(-3/2)).
+  CHECK(cppunivariate::special::poisson_cdf(1e14,1e14,true) == doctest::Approx(.5+2.6596152026762182e-8).epsilon(1e-12));
+  CHECK(cppunivariate::special::poisson_cdf(1e308,1e308,false) == doctest::Approx(.5).epsilon(1e-14));
+  CHECK(cppunivariate::special::gamma_q(1e14,1e14) == doctest::Approx(.5-1.3298076013381091e-8).epsilon(1e-12));
   CHECK_NAN(cppunivariate::special::pnchisq(2e12,2,2e12,true));
   // The inverse stopped elsewhere or threw.
   CHECK_NAN(cppunivariate::special::ibeta_inv(4,2,1e-120));
@@ -79,7 +83,7 @@ TEST_CASE("backend calls leave errno alone") {
     errno = before;
     CHECK(cppunivariate::special::gamma_p(2,1) > 0);
     CHECK(errno == before);
-    CHECK(std::isnan(cppunivariate::special::gamma_p(1e14,1e14)));
+    CHECK(std::isnan(cppunivariate::special::pnchisq(2e12,2,2e12,true)));
     CHECK(errno == before);
   }
   errno = 0;

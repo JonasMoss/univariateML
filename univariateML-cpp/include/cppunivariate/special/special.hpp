@@ -117,8 +117,20 @@ inline double ibetac_inv(double a,double b,double x) {
   return checked([&]{ return boost::math::ibetac_inv(a,b,x,NoThrowPolicy{}); });
 }
 
-inline double gamma_p(double a, double x) { return checked([&]{ return boost::math::gamma_p(a,x,NoThrowPolicy{}); }); }
-inline double gamma_q(double a, double x) { return checked([&]{ return boost::math::gamma_q(a,x,NoThrowPolicy{}); }); }
+// The backend's gamma series run out near the mean from shapes around 1e10.
+// The centered integral has no such limit.
+inline double gamma_tail_after_failure(double a,double x,bool lower) {
+  if (!(a>=16 && x>0 && std::isfinite(a) && std::isfinite(x))) return kNaN;
+  return tail_probability(gamma_log_tails(std::log(x),a,x),lower,false);
+}
+inline double gamma_p(double a, double x) {
+  const double value=checked([&]{ return boost::math::gamma_p(a,x,NoThrowPolicy{}); });
+  return std::isnan(value)?gamma_tail_after_failure(a,x,true):value;
+}
+inline double gamma_q(double a, double x) {
+  const double value=checked([&]{ return boost::math::gamma_q(a,x,NoThrowPolicy{}); });
+  return std::isnan(value)?gamma_tail_after_failure(a,x,false):value;
+}
 
 inline double zeta(double s) { return checked([&]{ return boost::math::zeta(s, NoThrowPolicy{}); }); }
 
@@ -460,7 +472,9 @@ inline double poisson_pdf(double x, double a) {
 
 inline double poisson_cdf(double x, double a, bool lower_tail) {
   const boost::math::poisson_distribution<double, NoThrowPolicy> d(a);
-  return law_cdf(d, x, lower_tail);
+  const double value=law_cdf(d, x, lower_tail);
+  // P(X<=x) is the upper gamma tail at shape x+1.
+  return std::isnan(value) && x>=0 ? gamma_tail_after_failure(std::floor(x)+1,a,!lower_tail) : value;
 }
 
 inline double poisson_quantile(double x, double a, bool lower_tail) {
@@ -535,6 +549,8 @@ inline double fs_gamma_p(double x, double shape, bool lower, bool log_p) {
   const boost::math::gamma_distribution<ExtendedReal, NoThrowPolicy> d(shape);
   const ExtendedReal p=law_cdf(d,(ExtendedReal)x,true);
   const ExtendedReal q=law_cdf(d,(ExtendedReal)x,false);
+  if ((std::isnan(p) || std::isnan(q)) && shape>=16 && x>0)
+    return tail_probability(gamma_log_tails(std::log(x),shape,x),lower,log_p);
   double lp=(double)std::log(p), lq=(double)std::log(q);
   if(q<std::numeric_limits<ExtendedReal>::min() && std::isfinite(x)) {
     double sum=1.0, term=1.0;
