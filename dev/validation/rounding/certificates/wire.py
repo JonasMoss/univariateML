@@ -105,6 +105,7 @@ class Certificate:
     pivot: int | None = None
     shifted: tuple[tuple[int, Box], ...] = ()
     shift_box: Box | None = None
+    mirror: tuple[int, ...] = ()
 
 
 class _Reader:
@@ -220,19 +221,20 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
     return result
 
 
-def _asymmetric_tail(reader, request, status, first, second=None, pivot_scale=False):
+def _asymmetric_tail(reader, request, status, first, second=None, mode="tailboundary"):
     n = len(request.words)
     finite = status == "ok"
-    exponent = reader.integer(-1074, 1023) if finite and not pivot_scale else None
+    exponent = reader.integer(-1074, 1023) if mode == "asymtail" else None
     pivot = reader.integer(0, n - 1)
     z = tuple(reader.box(RECT_MAX) for _ in range(n))
+    mirror = tuple(reader.integer(0, n-1) for _ in range(n)) if mode == "asymreflect" else ()
     c = reader.box(ASYM_FINE_MAX)  # Offset from z[pivot].
     k = reader.box(10**370 - 1)
     locations = (reader.box(10**380 - 1), reader.box(10**380 - 1))
     shifted = tuple((reader.integer(-4097, 4097), reader.box(10**45 - 1)) for _ in range(4*n))
-    scale = reader.box(10**45 - 1) if finite and not pivot_scale else None
+    scale = reader.box(10**45 - 1) if mode == "asymtail" else None
     return Certificate(request, status, first, second, 1 if finite else None, z, c=c, k=k,
-                       mode="asympivot" if pivot_scale else "asymtail" if finite else "tailboundary", scale_box=scale,
+                       mode=mode, mirror=mirror, scale_box=scale,
                        exponent=exponent, locations=locations, pivot=pivot, shifted=shifted)
 
 
@@ -287,6 +289,8 @@ def _profile(reader, request):
         return Certificate(request, "ok", first, second, flag, mode=mode, disk=disk, exponent=exponent)
     if family in ASYM:
         mode = reader.token().decode("ascii")
+        if mode == "asymscaled" and n == 2:
+            return Certificate(request, "ok", first, second, flag, (reader.box(10**520 - 1),), mode=mode)
         if (mode in ("asympair", "asymgeneral", "asymtie") and n == 2) or (mode == "asymlevels" and n > 2):
             levels = (reader.integer(), reader.integer()) if n > 2 else ()
             exponent = None if mode == "asymtie" else reader.integer(-1074, 1023)
@@ -303,8 +307,8 @@ def _profile(reader, request):
                                c=reader.box(RECT_MAX), k=reader.box(10**240 - 1),
                                shift_box=reader.box(RECT_MAX) if mode == "asymshift" else None,
                                scale_box=reader.box(10**45 - 1))
-        if mode in ("asymtail", "asympivot"):
-            return _asymmetric_tail(reader, request, "ok", first, second, mode == "asympivot")
+        if mode in ("asymtail", "asympivot", "asymreflect"):
+            return _asymmetric_tail(reader, request, "ok", first, second, mode)
         if mode == "asymprofile":
             return _asymmetric_profile(reader, request, "ok", first, second)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
@@ -406,6 +410,7 @@ def encode_certificate(certificate: Certificate) -> bytes:
     for box in (certificate.lower, certificate.upper):
         if box is not None:
             add_box(box)
+    fields.extend(_number(i) for i in certificate.mirror)
     if certificate.pair is not None:
         fields.append(_number(certificate.pair))
     for box in (certificate.c, certificate.k, certificate.shift_box):

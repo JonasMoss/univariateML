@@ -18,6 +18,52 @@ Real solve(const Real& x, const Real& y) {
   return (lo+hi)/2;
 }
 
+// Return the even neighbour only at an exact geometric-mean tie.
+Word midpoint_word(const rect::Rat& product, double scale) {
+  using rect::Rat;
+  for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
+    if (!std::isfinite(other)) continue;
+    const Rat sum = Rat(scale)+Rat(other);
+    if (sum*sum != 4*product) continue;
+    Word w = certified64::exact::bits(scale);
+    if (w % 2) w = certified64::exact::bits(other);
+    return w;
+  }
+  return 0;
+}
+
+// Keep the gap exact until after subtraction. Bound log(H/L)
+// between delta/(1+delta) and delta even if the two logs coincide.
+std::string scaled(const rect::Rat& L, const rect::Rat& H, double shape) {
+  using rect::Rat;
+  const Rat gap = (H-L)/L, product = L*H;
+  const Real delta(gap), h = solve(1/Real(shape), 1/Real(shape));
+  if (h >= 32) return "defer";
+  const Integer unit = pow(Integer(10), 200);
+  const Real radius = h*Real("1e-34");
+  const Box root{scaled_floor(h-radius, unit), scaled_floor(h+radius, unit)+1};
+  const double power = double(2*h/delta);
+  if (!(power > 0) || !std::isfinite(std::nextafter(power, INFINITY)) ||
+      !(midpoint(power, 0) < 2*Real(root.lo)/Real(unit)/delta &&
+        2*Real(root.hi)/Real(unit)*(1+delta)/delta < midpoint(power, INFINITY)))
+    return "defer";
+  double scale = double(sqrt(Real(product)));
+  if (!(scale > 0) || !std::isfinite(std::nextafter(scale, INFINITY))) return "defer";
+  for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
+    const Rat sum = Rat(scale)+Rat(other);
+    if (sum*sum == 4*product ? certified64::exact::bits(scale)%2 :
+        (other < scale ? sum*sum > 4*product : sum*sum < 4*product)) {
+      scale = other;
+      break;
+    }
+  }
+  if (!(scale > 0)) return "defer";
+  std::ostringstream out;
+  out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
+      << " 1 asymscaled" << root;
+  return out.str();
+}
+
 // A,D scale the high response and C,B the low response. Since AB=CD,
 // taking tanh of the log-odds gap cancels the quadratic numerator term.
 Real weighted_root(const Real& A, const Real& B, const Real& C, const Real& D) {
@@ -135,12 +181,7 @@ std::string propose(const std::vector<Word>& xs, const std::vector<Real>& logs,
   // squared cuts with the exact product before rounding either excess.
   if (symmetric) {
     const Rat product = (Rat(word_double(x))-Rat(mu)) * (Rat(word_double(y))-Rat(mu));
-    for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
-      if (!std::isfinite(other)) continue;
-      const Rat sum = Rat(scale)+Rat(other);
-      if (sum*sum != 4*product) continue;
-      Word w = certified64::exact::bits(scale);
-      if (w % 2) w = certified64::exact::bits(other);
+    if (Word w = midpoint_word(product, scale)) {
       out << "ok " << certified64::exact::bits(power) << ' ' << w
           << " 1 asymtie" << root << score << zl << zr;
       return out.str();

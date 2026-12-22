@@ -148,6 +148,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
+  UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricRank \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
   UnivariateML.Family.AsymmetricLogisticCheck UnivariateML.Family.GompertzCheck \
@@ -163,9 +164,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/CauchyDiskChecks.lean)
 ```
 
-The reproduction commands list 65 targets for Lean 4.36.0. The
+The reproduction commands list 68 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 272 audited theorems.
+`Classical.choice` and `Quot.sound` for the 278 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

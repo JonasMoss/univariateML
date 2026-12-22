@@ -20,7 +20,11 @@ Lean theorem takes the real statement as an explicit hypothesis.
 logistic, Gumbel, Weibull and negative binomial. The [held-shape classification](asymmetric-rounding.md)
 covers the five asymmetric families and ordinary log-logistic. Both
 the Weibull scale exclusion and the general necessity of multiplicative
-symmetry for algebraic scale use SC. The inequalities for a particular rounding certificate are
+symmetry for algebraic scale use SC.
+[AsymmetricRank](../../lean/UnivariateML/Family/AsymmetricRank.lean)
+uses `RealSchanuel` explicitly to derive equal shapes and a location identity
+for every power from the two scores and algebraic scale. The final step
+from that identity to equal multiplicities is a written proof. The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
 The [portable replay](../../validation/rounding/certificates/README.md)
@@ -103,7 +107,8 @@ pair sums gives an exact logistic center, including midpoint ties. Constant
 pair products give exact symmetry after taking logs. The scale check uses
 strict bounds on the logs of the public cuts. For asymmetric log-logistic
 samples the [rank argument](asymmetric-rounding.md) gives eventual
-scale separation under SC. The pair checker proves ties directly.
+scale separation under SC. [Lean](../../lean/UnivariateML/Family/AsymmetricSymmetry.lean)
+proves equal-shape ties directly from paired products for arbitrary sample sizes.
 
 The [ten held profile fits](../../validation/rounding/held.md#lean-held-replay)
 require no transcendence hypothesis on acceptance. The strict signs

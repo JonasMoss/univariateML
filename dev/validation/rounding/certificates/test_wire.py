@@ -74,11 +74,13 @@ class Wire(unittest.TestCase):
                              exponent=0, scale_box=box, pair_logs=logs)
         overflow = wire.Certificate(q, "poweroverflow")
         tie = replace(c, mode="asymtie", exponent=None, scale_box=None)
-        for record in (c, tie, overflow):
+        scaled = replace(tie, mode="asymscaled", z=(box,), pair_logs=())
+        for record in (c, tie, scaled, overflow):
             self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
         for bad in (replace(c, pair_logs=(box,)), replace(c, mode="asympair"),
                     replace(c, pair_logs=(box, wire.Box(0, 10**80))),
                     replace(c, request=replace(q, words=(1, 2, 3))),
+                    replace(scaled, z=(box, box)), replace(scaled, request=replace(q, words=(1, 2, 3))),
                     replace(tie, exponent=0), replace(tie, scale_box=box),
                     replace(overflow, first=1),
                     replace(overflow, request=wire.Request("cauchy", (1, 2)))):
@@ -184,7 +186,8 @@ class Wire(unittest.TestCase):
                         exponent=None, scale_box=None, pivot=0, k=wire.Box(1, 10**370 - 1),
                         locations=(edge, edge))
         pivot = replace(c, mode="asympivot", exponent=None, scale_box=None)
-        for record in (c, pivot, limit, replace(limit, status="scaleoverflow")):
+        reflected = replace(pivot, mode="asymreflect", mirror=(1, 0))
+        for record in (c, pivot, reflected, limit, replace(limit, status="scaleoverflow")):
             self.assertEqual(wire.decode_certificate(wire.encode_certificate(record), q), record)
             for bad in (replace(record, pivot=-1), replace(record, pivot=2),
                         replace(record, k=edge), replace(record, c=wire.Box(0, 10**70)),
@@ -196,6 +199,7 @@ class Wire(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     wire.encode_certificate(bad)
         for bad in (replace(c, exponent=-1075), replace(c, scale_box=None),
+                    replace(reflected, mirror=(2, 0)), replace(reflected, mirror=(1,)),
                     replace(pivot, exponent=1), replace(pivot, scale_box=box),
                     replace(limit, exponent=1), replace(limit, scale_box=box)):
             with self.assertRaises(ValueError):

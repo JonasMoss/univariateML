@@ -1,3 +1,5 @@
+import UnivariateML.Family.AsymmetricRank
+import UnivariateML.Family.AsymmetricScaledPair
 import UnivariateML.Family.AsymmetricHuge
 import UnivariateML.Family.AsymmetricProfile
 import UnivariateML.Family.AsymmetricTailProfile
@@ -326,6 +328,12 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.general_pair_location
 #print axioms UnivariateML.AsymmetricLogistic.Pair.general_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.tie_certified
+#print axioms UnivariateML.AsymmetricLogistic.spread_independent
+#print axioms UnivariateML.AsymmetricLogistic.location_identity
+#print axioms UnivariateML.AsymmetricLogistic.algebraic_scale_identity
+#print axioms UnivariateML.AsymmetricLogistic.Pair.scaled_certified
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.scale_eq
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.extreme_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.overflow
 #print axioms UnivariateML.AsymmetricLogistic.Pair.weighted_checked

@@ -267,6 +267,10 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     }
     if (cost*K <= xs.size()) return "poweroverflow";
   }
+  if (xs.size() == 2 && a == b && (H-L)*pow(Integer(10), 35) < L) {
+    auto proposal = asym_pair::scaled(L, H, a);
+    if (proposal != "defer") return proposal;
+  }
   std::vector<Real> logs;
   bool wide = false, reduced = false;
   for (Word w : xs) {
@@ -291,7 +295,7 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
       // precision even at a wrong location. Try the gap first.
       auto proposal = asym_even::propose(logs, a, b);
       if (proposal != "defer") return proposal;
-      return asym_tail::propose(logs, a, b, low-rect::Rat(mu), high-rect::Rat(mu));
+      return asym_tail::propose(logs, a, b, L, H, xs, mu);
     }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };

@@ -160,11 +160,15 @@ check, tighter power brackets and an extended signed gap test resolved
 15 deferrals across those two sweeps. All nine altered records were rejected.
 
 The [completeness probes](check_asymmetric_completeness.py) cover
-12 exact scale midpoints and two finite fits that still defer. Run
+12 pair midpoints, eight tiny shifted gaps and five larger symmetric
+samples. Run
 `nice -n 10 python3 check_asymmetric_completeness.py /tmp/u-produce`
-from this directory. Lean accepted all 12 ties and rejected 36 alterations
-and both deferrals. The [analysis](../../../research/transcendence/asymmetric-rounding.md)
-distinguishes exact ties from insufficient log resolution.
+from this directory. Lean accepted all 25 and rejected 85 alterations,
+including an involution with wrong products and a map that preserves
+products but reuses a partner. The five-level example uses a center
+$M=1+73\cdot 2^{-53}$ and pairs at ratios $5/3$ and $7/5$ from it.
+The [analysis](../../../research/transcendence/asymmetric-rounding.md)
+explains why exact differences recover the two earlier deferrals.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

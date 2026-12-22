@@ -47,10 +47,17 @@ def ties():
                 yield q, even, odd
 
 
-def power_control(digits, *, e=None, m=1, center=0):
-    # h is power times half the log range. Each of the 2m off-center
-    # observations contributes h*tanh(h/2), each center contributes zero.
+def power_control(digits, *, e=None, m=1, center=0, ratios=None):
     with mp.workdps(digits):
+        if ratios:
+            radii = [mp.log(mp.mpf(r.numerator)/r.denominator) for r in ratios]
+
+            def spread(k):
+                return sum(k*z*mp.tanh(k*z/2) for z in radii)-len(radii)-mp.mpf(center)/2
+
+            return word(float(mp.findroot(spread, (2, 5))))
+        # With one radius, h is power times half the log range. Each
+        # off-center observation contributes h*tanh(h/2).
         h = mp.findroot(lambda t: 2*m*t*mp.tanh(t/2)-(2*m+center), (1, 2))
         # log1p retains the gap even when adding it to 1 would lose it.
         gap = mp.log(4) if e is None else mp.log1p(mp.ldexp(1, -e))
@@ -90,6 +97,18 @@ def fixtures():
             q = (request("pareto4", data, 1., -1.) if m == 2 else
                  request("fpareto", data, 1., 1., -1.))
             yield q, "asymreflect", stable_power(m=m, center=center), even, odd
+
+    # 2^53+73 is divisible by 3, 5 and 7. Both ratios and their
+    # reciprocals therefore give binary64 observations after shifting.
+    ratios = (Fraction(5, 3), Fraction(7, 5), Fraction(5, 3))
+    mid = 1+Fraction(73, 2**53)
+    data = [float(mid*t-1) for r in ratios for t in (r, 1/r)] + [float(mid-1)]
+    rng.shuffle(data)
+    if reflected_product(data, -1.) != mid**2 or len(set(data)) != 5:
+        raise AssertionError(data)
+    _, even, odd = midpoint(1., 73)
+    power = stable_power(ratios=ratios, center=1)
+    yield request("pareto4", data, 1., -1.), "asymreflect", power, even, odd
 
 
 def alterations(c, wrong_scale):

@@ -286,6 +286,14 @@ power. See the [midpoint classification](../../../research/transcendence/asymmet
 for shifted examples of both parities and the separate general argument
 using real Schanuel.
 
+For gaps below $10^{-35}$ relative to the smaller excess, the equal-shape
+pair producer first tries `asymscaled`. The verifier computes a
+[log range enclosure](../../../lean/UnivariateML/Family/AsymmetricScaledPair.lean)
+from exact input differences and uses the squared scale cuts. For larger
+samples `asymreflect` combines the tail power probes with an involution
+pairing equal products. Strict monotonicity of the location score makes
+the common geometric center the unique scale at the fitted power.
+
 The same enclosure of $c$ verifies scale boundaries without computing
 $\exp(c)$. If $c\le -1075\log 2$, the positive scale rounds to +0,
 including the midpoint by ties-to-even. If $c\ge1024\log 2$, the scale

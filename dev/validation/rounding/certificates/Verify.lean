@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricScaledPair
 import UnivariateML.Family.AsymmetricHuge
 import UnivariateML.Family.AsymmetricBalanced
 import UnivariateML.Family.AsymmetricTailProfile
@@ -272,11 +273,18 @@ private def tailPowers (n : ℕ) : Parser (Fin n → AsymmetricLogistic.Tail.Wit
   return v.get
 
 private def tailFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model)
-    (a : ℕ) (status : String) (b : ℕ := 0) (pivotScale : Bool := false) : Parser Bool := do
-  let e ← if status == "ok" && !pivotScale then binaryExponent else pure 0
+    (a : ℕ) (status : String) (b : ℕ := 0) (pivotScale : Bool := false)
+    (reflect : Bool := false) : Parser Bool := do
+  let e ← if status == "ok" && !pivotScale && !reflect then binaryExponent else pure 0
   let index ← outputWord
   let pivot ← if h : index < n then pure (⟨index, h⟩ : Fin n) else failure
   let z ← boxes n (readBox (grid 80 60))
+  let mirror ← if reflect then do
+    let v ← Vector.ofFnM (n := n) fun _ ↦ do
+      let j ← outputWord
+      if h : j < n then pure (⟨j, h⟩ : Fin n) else failure
+    pure (some v.get)
+  else pure none
   let c ← readBox (grid 70 48)
   let k ← readBox (grid 370 48)
   let bottom ← readBox (grid 380 350)
@@ -284,11 +292,11 @@ private def tailFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Publi
   let l := AsymmetricLogistic.TailProfile.Probe.mk bottom (← tailPowers n) (← tailPowers n)
   let r := AsymmetricLogistic.TailProfile.Probe.mk top (← tailPowers n) (← tailPowers n)
   let result : AsymmetricLogistic.Pair.Levels.Scale ←
-    if pivotScale then pure (.word (Logistic.Check.pointBox 0) 0 b)
+    if pivotScale || reflect then pure (.word (Logistic.Check.pointBox 0) 0 b)
     else if status == "ok" then do pure (.word (← readBox (grid 45 40)) e b)
     else pure (.limit (status == "scaleoverflow"))
   guard (← get).isEmpty
-  return decide (AsymmetricLogistic.TailProfile.Accept f xs pivot z c k l r a result pivotScale)
+  return decide (AsymmetricLogistic.TailProfile.Accept f xs pivot z c k l r a result pivotScale mirror)
 
 private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
     Parser Bool := do
@@ -345,9 +353,13 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let r ← readBox (grid 80 60)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Pair.Levels.Accept f xs x y h t l r a (.word s e b))
-  if mode == "asympair" || mode == "asymgeneral" || mode == "asymtie" then
+  if mode == "asympair" || mode == "asymgeneral" || mode == "asymtie" || mode == "asymscaled" then
     if hn : n = 2 then
       let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
+      if mode == "asymscaled" then
+        let h ← readBox (grid 520 200)
+        guard (← get).isEmpty
+        return decide (AsymmetricLogistic.Pair.Scaled f ys h a b)
       if mode == "asymtie" then
         let h ← readBox (grid 520 200)
         let t ← readBox (grid 45 40)
@@ -380,6 +392,7 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let s ← readBox (grid 45 40)
     guard (← get).isEmpty
     return decide (AsymmetricLogistic.Balanced.Accept f xs z c k s e a b)
+  if mode == "asymreflect" then return ← tailFit xs f a status b false true
   if mode == "asympivot" then return ← tailFit xs f a status b true
   if mode == "asymtail" then return ← tailFit xs f a status b
   if mode == "asymprofile" then return ← profileFit xs f a status b

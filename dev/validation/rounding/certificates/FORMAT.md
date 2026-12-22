@@ -216,6 +216,7 @@ For two distinct positive excesses in either order, the same models also accept
 ```text
 ok shape2 scale 1 asymgeneral e H t scaleBox zLo zHi
 ok shape2 scale 1 asymtie H t zLo zHi
+ok shape2 scale 1 asymscaled H
 ```
 
 In `asymgeneral` the fields through scaleBox have the same bounds and divisors as
@@ -231,6 +232,13 @@ shapes are required. Lean verifies the usual power enclosure and checks
 that the exact product of the excesses equals the square of a positive
 rounding cut owned by the proposed scale word. It needs neither a binary
 exponent nor a scale enclosure. See the [tie argument](../../../research/transcendence/asymmetric-rounding.md).
+
+For `asymscaled`, equal shapes are required. H has the same format
+and meaning as in `asymgeneral`. From the two exact excesses L < R,
+the checker forms d = (R − L)/L. It bounds the log range between
+d/(1+d) and d, checks the power cell using twice H divided by this
+interval and compares L R with the squared scale cuts, including even
+ownership at equality. No individual log boxes are transmitted.
 
 For two distinct positive excesses the boundary forms use the same H,
 t and sorted log boxes as `asymgeneral`.
@@ -311,6 +319,7 @@ These modes use the same holds and output words as `asymprofile`.
 
 ```text
 ok shape2 scale 1 asymtail e pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n] scaleBox
+ok shape2 scale 1 asymreflect pivot z[n] mirror[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 ok shape2 scale 1 asympivot pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 scalezero shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
 scaleoverflow shape2 tailboundary pivot z[n] c k bottom top bl[n] br[n] tl[n] tr[n]
@@ -332,7 +341,13 @@ In the tail modes pivot is a zero-based sample index. The boxes z
 enclose absolute log excesses. Subtract the pivot log from each, using
 exact zero at every observation equal to the pivot. The boxes c,
 bottom and top are offsets from that same log. Add the pivot log
-back to c for the scale check except in `asympivot`.
+back to c for the scale check except in `asympivot` and `asymreflect`.
+
+In `asymreflect` the shapes must agree. Each mirror entry is a zero-based
+index in the original sample. Lean verifies mirror[mirror[i]] = i and
+checks that every paired excess product equals the square of the same
+positive scale cut owned by the proposed word. Fixed points are allowed.
+The usual tail probes still certify power.
 
 In `asympivot` the verifier computes the pivot excess M exactly from
 the observation and threshold words. It checks 2nA < B, where A and B

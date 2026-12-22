@@ -123,7 +123,7 @@ struct Problem {
 
 std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
                     const rect::Rat& minimum, const rect::Rat& maximum,
-                    bool narrow = false) {
+                    const std::vector<Word>& xs, double mu, bool narrow = false) {
   auto sorted = logs;
   std::sort(sorted.begin(), sorted.end());
   // At saturation the observations below the pivot contribute -B,
@@ -164,6 +164,7 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
   std::ostringstream out;
   Box result;
   bool pivot_scale = false;
+  std::vector<std::size_t> mirror;
   if (boundary) {
     out << (c > 0 ? "scaleoverflow " : "scalezero ") << certified64::exact::bits(power)
         << " tailboundary ";
@@ -175,11 +176,28 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
     if (asym::fits(asym::scale_grid, result, scale, exponent)) {
       out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
           << " 1 asymtail " << exponent << ' ';
+    } else if (const Word tie = A == B ? asym_pair::midpoint_word(minimum*maximum, scale) : 0) {
+      const rect::Rat product = minimum*maximum;
+      std::vector<std::size_t> order;
+      for (std::size_t i = 0; i < xs.size(); ++i) order.push_back(i);
+      std::sort(order.begin(), order.end(), [&](auto i, auto j) {
+        return word_double(xs[i]) < word_double(xs[j]);
+      });
+      mirror.resize(xs.size());
+      auto excess = [&](std::size_t i) -> rect::Rat {
+        return rect::Rat(word_double(xs[i]))-rect::Rat(mu);
+      };
+      for (std::size_t i = 0; i < xs.size(); ++i) {
+        const auto l = order[i], r = order[xs.size()-1-i];
+        if (excess(l)*excess(r) != product) return "defer";
+        mirror[l] = r;
+      }
+      out << "ok " << certified64::exact::bits(power) << ' ' << tie << " 1 asymreflect ";
     } else {
       // A large log shape ratio can make the transported scale box
       // straddle a rounding cut. Retry the narrower power bracket
       // before resorting to a one-sided scale check.
-      if (small > 1 && !narrow) return propose(logs, A, B, minimum, maximum, true);
+      if (small > 1 && !narrow) return propose(logs, A, B, minimum, maximum, xs, mu, true);
 
       // At a pivot midpoint the location score determines which
       // neighbour owns the fit, regardless of significand parity.
@@ -214,8 +232,9 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B,
       !problem.probe(precision.hi, d, top, faces)) return "defer";
   out << index;
   for (const auto& x : z) out << x;
+  for (auto i : mirror) out << ' ' << i;
   out << center << precision << bottom << top << faces.str();
-  if (!boundary && !pivot_scale) out << result;
+  if (!boundary && !pivot_scale && mirror.empty()) out << result;
   return out.str();
 }
 }  // namespace asym_tail

@@ -61,13 +61,18 @@ check, tighter power brackets and an extended signed gap test resolved
 
 The [midpoint analysis](../research/transcendence/asymmetric-rounding.md)
 excludes power ties by Baker's theorem. Under real Schanuel, algebraic
-scale requires equal shapes and multiplicative symmetry. For two
-observations [Lean](../lean/UnivariateML/Family/AsymmetricGeneralPair.lean)
-certifies exact scale ties by a product comparison without either assumption.
-The [probes](../validation/rounding/certificates/check_asymmetric_completeness.py)
-also exhibit two finite, untied Pareto IV fits that still defer. Next,
-certify scaled log ratios directly from exact excess differences and
-extend exact product checks to larger symmetric samples.
+scale requires equal shapes and multiplicative symmetry.
+[Lean](../lean/UnivariateML/Family/AsymmetricRank.lean) proves the
+conditional rank argument through the location identity for every power.
+Deriving matching counts from that identity remains a written proof. The
+[Lean symmetry proof](../lean/UnivariateML/Family/AsymmetricSymmetry.lean)
+handles arbitrary sample sizes at equal shapes. The
+[scaled pair checker](../lean/UnivariateML/Family/AsymmetricScaledPair.lean)
+uses exact excess differences to recover both earlier finite Pareto IV
+deferrals. Neither certificate depends on Schanuel or Baker.
+The [regression](../validation/rounding/certificates/check_asymmetric_completeness.py)
+also covers F-Pareto and a five-level midpoint. Next, extend the scaled
+log range to unequal shapes and control the resulting location correction.
 
 ## Joint normal milestone
 
