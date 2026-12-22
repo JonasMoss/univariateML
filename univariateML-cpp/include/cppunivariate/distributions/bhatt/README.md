@@ -121,6 +121,19 @@ physical value, rather than a dimensionless shape ratio.
 
 Near an edge of the uniform convolution, subtract its physical half-width before dividing by the Gaussian scale. Subtracting two separately standardized coordinates loses the edge distance when the Gaussian scale is small.
 
+With $b=a/\sigma$, $z=|x-\mu|/\sigma$ and $H(u)=\varphi(u)-u\,Q(u)$, where
+$Q$ is the upper normal tail, the smaller tail is
+$S(z)=[H(z-b)-H(z+b)]/(2b)$. The code evaluates $H/\varphi$ from a Chebyshev
+fit of $(1+u)^2H(u)/\varphi(u)$ in $(u-4)/(u+4)$ on $[0,\infty)$: 64-node
+interpolation at 60 digits in mpmath, cut at degree 26, where the dropped
+coefficients sum to $1.5\times10^{-17}$. For $b(1+z)\le1$ the difference
+cancels, and the Hermite expansion
+$S(z)=Q(z)+\varphi(z)\sum_{k\ge1}He_{2k-1}(z)\,b^{2k}/(2k+1)!$ replaces it.
+Quantiles use Halley steps on $\log S$, on the expansion of
+$S(0)-S(z)$ about the median when that is at most $1/4$, or on $H$ at the
+nearer edge when $b\ge18$. Accuracy was compared with the 80-digit truth table
+and with mpmath at random points; there is no rounding-error proof.
+
 ## Details
 
 With Gaussian scale fixed, [the width classification](../../../../../dev/research/evaluations/2026-12-16-bhatt-width.md)
