@@ -120,6 +120,10 @@ The Prentice generalized gamma family includes the lognormal at $Q=0$.
 
 With free $\mu$ and a relative spread $(\max x-\min x)/\min x$ below $10^{-6}$ (and not zero), the fit works on the relative logs $\log(x_i/x_1)$ and shifts $\mu$ and the log likelihood back by $\log x_1$ and $-n\log x_1$. Binary64 logs are too coarse for the spread there: their rounding error $8\epsilon\lvert\log x\rvert$ can exceed it.
 
+## Quantiles
+
+For $|Q|>10^{-2.5}$ the inverse uses the shared two-word log gamma quantile (see the [gamma dossier](../gamma/README.md)), with $a=1/Q^2$ itself in two words. For smaller $|Q|$, including zero, it solves for $w=(\log X-\mu)/\sigma$ on the centered integral and takes the last Newton residual with a two-word deviance. The exponent $\mu+\sigma w$ is rounded only by the final exponential. Shapes above $10^{10}$, and $\sigma/|Q|\ge10^8$, keep the one-word limits.
+
 ## Details
 
 At fixed finite $Q$, holding scale permits a unique location estimate even for

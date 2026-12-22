@@ -172,6 +172,8 @@ The product shape1*shape2 can remain finite while shape2*log(x/scale) overflows.
 At unit power, the distribution function uses the parent gamma physical
 coordinate; a log/exp round trip otherwise perturbs large-shape extreme tails.
 
+Quantiles divide the shared two-word log gamma quantile (see the [gamma dossier](../gamma/README.md)) by `shape2` before the one exponential, so a small `shape2` does not amplify its rounding.
+
 ## Details
 
 The lognormal limit is an interior member of the Prentice generalized gamma

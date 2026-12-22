@@ -125,6 +125,10 @@ The inverse-gamma log density equals the gamma log density at beta with scale x,
 
 The probability identity uses the opposite gamma tail at beta with scale q. Passing those original arguments preserves the scale-division residual instead of first rounding beta/q or its logarithm.
 
+### Quantiles
+
+The inverse exponentiates the negated two-word log gamma quantile described in the [gamma dossier](../gamma/README.md).
+
 ## Details
 
 The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-positive.md) gives the boundary arguments and their held-parameter conditions.

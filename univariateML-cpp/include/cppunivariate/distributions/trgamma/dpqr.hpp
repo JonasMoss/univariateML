@@ -5,6 +5,7 @@
 #pragma once
 #include "../gamma/dpqr.hpp"
 #include "../../special/fixed_log.hpp"
+#include "../../special/gamma_inverse.hpp"
 #include "../../special/three_word.hpp"
 
 #include "mle.hpp"
@@ -23,10 +24,6 @@ inline bool trgamma_valid(double shape1, double shape2, double scale) {
 // Shared unit-gamma helpers retain logarithmic arguments below underflow.
 inline double trgamma_gamma_logcdf(double logu, double a) {
   return special::gamma_log_tails(logu,a).lower;
-}
-
-inline double trgamma_gamma_logquantile(double p, double a, bool lower_tail, bool log_p) {
-  return special::gamma_log_quantile(p,a,lower_tail,log_p);
 }
 
 constexpr double trgamma_centered_shape_threshold = 1e5;
@@ -72,61 +69,19 @@ inline special::LogTails trgamma_power_tails(double num,double den,double a,doub
   }
   return special::gamma_log_tails(lu,a);
 }
-inline double trgamma_power_logquantile(double p,double a,double c,bool lower,bool log_p) {
-  const auto tails=special::quantile_log_tails(p,lower,log_p);
-  if(!tails.valid) return special::kNaN;
-  if(a<1 && std::isfinite(tails.lower)) {
-    const double numerator=tails.lower+special::lgamma1p(a);
-    // The unit-Gamma log quantile lies below -DBL_MAX. Its neglected
-    // exp(log u) remainder is smaller than every representable margin.
-    if(numerator < -std::numeric_limits<double>::max()*a)
-      return numerator/(a*c);
+// scale*G^(1/c), or scale*G^(-1/c) for the inverse family.
+inline double trgamma_power_quantile(double p,double a,double c,double scale,
+                                     bool lower,bool log_p,bool inverse) {
+  const auto target=special::gamma_inverse::target(p,lower,log_p);
+  const auto lg=special::gamma_inverse::log_quantile(target,{a,0},1/c);
+  special::compensated_log::Number v=special::compensated_log::divide(lg,{c,0});
+  if (lg.high==special::kNegInf && std::isfinite(target.lower.high)) {
+    // log G lies below -DBL_MAX, but its power need not. Both the series
+    // remainder exp(log G) and log Gamma(1+a)/a are then negligible.
+    const auto product=special::compensated_log::multiply({a,0},{c,0});
+    if (std::isnormal(product.high)) v=special::compensated_log::divide(target.lower,product);
   }
-  return trgamma_gamma_logquantile(p,a,lower,log_p)/c;
-}
-// Invert in standardized coordinates before rounding the physical quantile.
-inline double trgamma_large_quantile(double p, double a, double c, double scale,
-                                     bool lower, bool log_p, bool inverse) {
-  const auto target=special::quantile_log_tails(p,lower,log_p);
-  if (!target.valid) return special::kNaN;
-  if (target.lower==special::kNegInf) return inverse ? special::kPosInf : 0;
-  if (target.upper==special::kNegInf) return inverse ? 0 : special::kPosInf;
-  const bool left=target.lower<target.upper;
-  const double lp=left ? target.lower : target.upper;
-  const double shape=1/std::sqrt(a);
-  const double width=std::sqrt(-lp)*std::sqrt(2.0);
-  // For z >= 0 the deviance is at least z^2/2, and at least exp(z)/2
-  // for z >= 2. For z <= 0 it is at least z^2/(2*(1-z)).
-  // These bounds, with the gamma Chernoff inequalities, enclose the root.
-  const double upper=std::max(2.0,std::log(-lp)-std::log(a)+std::log(2.0));
-  double lo=left ? -(width+2*((-lp)*shape)+1) : -1;
-  double hi=left ? 1 : std::min(width+1,(upper+1)/shape);
-  // For the opposite side use one standard deviation past the center,
-  // checking the bracket directly before relying on that endpoint.
-  const double opposite=special::gamma_centered::log_tail(left ? hi : lo,shape);
-  if (!(opposite < -std::log(2.0))) return special::kNaN;
-  for (int i=0; i<160; ++i) {
-    const double mid=lo+(hi-lo)/2;
-    if (mid==lo || mid==hi || hi-lo<=1e-13*(1+std::abs(mid))) break;
-    const double logtail=special::gamma_centered::log_tail(mid,shape);
-    if (std::isnan(logtail)) return special::kNaN;
-    const double value=(mid<0)==left ? logtail : special::log1mexp(logtail);
-    if (left ? value<lp : value>lp) lo=mid;
-    else hi=mid;
-  }
-  namespace wide = special::three_word;
-  const double w=lo+(hi-lo)/2;
-  if (hi-lo>1e-13*(1+std::abs(w))) return special::kNaN;
-  const auto log_gamma=wide::add(wide::logarithm({a}),wide::multiply({w},{shape}));
-  const auto signed_log_gamma=inverse ? wide::negative(log_gamma) : log_gamma;
-  const double leading=signed_log_gamma.high/c;
-  if (std::abs(leading)>2048) return leading<0 ? 0 : special::kPosInf;
-  const auto displacement=wide::divide(signed_log_gamma,{c});
-  const auto logx=wide::add(wide::logarithm({scale}),displacement);
-  if (logx.high>710 || logx.high<-746) return std::exp(logx.high);
-  const int exponent=static_cast<int>(logx.high/wide::log_two().high);
-  const auto significand=wide::add(logx,wide::multiply({-double(exponent)},wide::log_two()));
-  return std::scalbn(std::exp(significand.high),exponent);
+  return special::gamma_inverse::scaled_exponential(scale,inverse?special::compensated_log::negative(v):v);
 }
 
 inline double trgamma_power_logdensity(double x,double num,double den,double a,double c) {
@@ -174,10 +129,7 @@ inline double ptrgamma(double q, double shape1, double shape2, double scale, boo
 inline double qtrgamma(double p, double shape1, double shape2, double scale, bool lower_tail,
                        bool log_p) {
   if (!trgamma_valid(shape1, shape2, scale)) return std::numeric_limits<double>::quiet_NaN();
-  if (shape1>=trgamma_centered_shape_threshold)
-    return trgamma_large_quantile(p,shape1,shape2,scale,lower_tail,log_p,false);
-  const double displacement=trgamma_power_logquantile(p,shape1,shape2,lower_tail,log_p);
-  return special::scaled_exp(scale,displacement);
+  return trgamma_power_quantile(p,shape1,shape2,scale,lower_tail,log_p,false);
 }
 
 template <typename Rng>

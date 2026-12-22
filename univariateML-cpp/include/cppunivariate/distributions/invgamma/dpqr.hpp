@@ -39,8 +39,9 @@ inline double qinvgamma(double p, double alpha, double beta, bool lower_tail,
   if (!(alpha>0 && std::isfinite(alpha) && beta > 0.0 && std::isfinite(beta))) return special::kNaN;
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
   if(!tails.valid) return special::kNaN;
-  if(special::gamma_mean_quantile_enclosed(alpha,tails)) return beta/alpha;
-  return special::scaled_exp(beta,-special::gamma_log_quantile(p,alpha,!lower_tail,log_p));
+  const auto target=special::gamma_inverse::target(p,!lower_tail,log_p);
+  return special::gamma_inverse::scaled_exponential(beta,special::compensated_log::negative(
+      special::gamma_inverse::log_quantile(target,{alpha,0})));
 }
 
 template <typename Rng>

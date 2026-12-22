@@ -106,6 +106,10 @@ existence:
 
 The inverse Gaussian (Wald) distribution models positive quantities, including first-passage times of Brownian motion with positive drift.
 
+## Tails and quantiles
+
+With $a=(x/m-1)\sqrt{\lambda/x}$, $b=(x/m+1)\sqrt{\lambda/x}$ and the Mills ratio $M$, the tails are $\phi(a)(M(-a)+M(b))$ and $\phi(a)(M(a)-M(b))$. Where the difference cancels it is integrated as $\int_0^\infty e^{-ay-y^2/2}(1-e^{-(b-a)y})\,dy$, whose integrand is positive. The inverse runs Newton's method in $\log x$ on the smaller tail, compared with the natural probability where both are normal numbers. $\log X$ has a log-concave density, so this is monotone after at most one step. Bisection on $\log x$ remains for scales outside the natural range.
+
 ## Details
 
 At fixed positive shape-to-mean ratio $\lambda/\mu$, the log-data likelihood is strictly log-concave in log mean, with a unique maximum for every positive sample. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).

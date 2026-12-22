@@ -259,8 +259,9 @@ when the corresponding reciprocal endpoint overflows.
 
 For large gamma shape, density and cumulative probability use the
 centered argument $b\log(x/s)-\log(a)$ while the original binary64 ratio
-operands are still available. Quantile inversion retains the centered
-displacement until the physical scale is applied.
+operands are still available. Quantiles divide the shared two-word log gamma
+quantile (see the [gamma dossier](../gamma/README.md)) by `shape2` before the
+one exponential, so a small `shape2` does not amplify its rounding.
 
 The [conditional binary64 experiment](../../../../../dev/validation/rounding/conditional.md)
 covers holding `shape2` and fitting either or both remaining parameters.

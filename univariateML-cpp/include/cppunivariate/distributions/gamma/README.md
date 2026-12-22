@@ -113,7 +113,13 @@ For large shape, a log-gamma subtraction can lose the entire finite density near
 
 For shape at least 16, probabilities integrate the centered log-gamma density with the bounded Simpson and log-concave tangent construction also used by the Prentice family. The exact binary64 scale-times-shape center is retained before standardization. The smaller-shape path passes a representable unit-scale argument directly to the gamma backend instead of exponentiating its logarithm. A small FMA division residual is transported through the density; the unresolved region where its relative tail correction exceeds 1e-7 returns NaN. Far from the mode, an explicit log-concave Laplace bound controls the tail remainder by 1e-12. Exhausted series or continued fractions also return NaN.
 
-The inverse can return the mean when Chernoff bounds put the requested quantile within relative 1e-10 of it; a factor-two exponent margin reserves floating-point error. This shortcut returns NaN if that bracket intersects the binary64 overflow boundary. It is confined to the gamma inverse, since further power or exponential transforms can amplify its relative allowance.
+The inverse solves for the logarithm of the unit-scale quantile and keeps it in two words, because exponentiating a one-word logarithm $L$ costs about $|L|/2$ ulps. The method depends on where the quantile $x$ lies.
+
+- $x\le8$: the alternating series for $P(a,x)$, solved for $\log x$ in a form that keeps relative accuracy as the shape tends to zero.
+- $x>8$ and shape below $10^5$: the positive series for $P$, or the continued fraction for $Q$.
+- Shape at least $10^5$: the centered log-gamma integral, on ten-point Gauss panels.
+
+Newton's method runs in double precision and is monotone after at most one step, because log G has a log-concave density. One last step evaluates the residual of the log tail with two-word logarithms and the caller's own probability. An unresolved solve returns NaN. The code is `special/gamma_inverse.hpp`; the inverse gamma, loggamma, transformed gamma, inverse transformed gamma, Nakagami and Prentice inverses share it.
 
 ## Details
 
