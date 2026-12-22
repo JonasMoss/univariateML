@@ -409,9 +409,7 @@ and machine, not implied by accuracy or convergence.
   found only quantile-endpoint evidence for, for example, fatigue and hnorm,
   and fitter-only closed forms for `mlpois(x, zero="inflated")` and `mlpois(x, zero="truncated")`. Those categories do not
   establish density closure at their boundaries.
-- Holds are generically exercised on golden data only. Unbounded size/design
-  searches and limit faces remain open in the [hold reports](../research/evaluations/2026-10-30-holds-cmb-report.md)
-  and [hyper report](../research/evaluations/2026-10-30-holds-hyper-report.md).
+- Holds are generically exercised on golden data only.
 - Sampler checks use two parameter points and selected body CDF thresholds;
   tail probabilities, dependence between draws and rare errors have weak or
   no coverage. R checks use only 32 draws per point for support/repeatability.
@@ -430,8 +428,8 @@ are historical evidence for their tested revisions, not live coverage claims.
 
 ## GitHub Actions CI
 
-All three workflows run on every branch push, pull request and manual dispatch.
-They have read-only repository permissions, cancel superseded runs of the same
+All three workflows run on manual dispatch only since 2026-11-06, because the
+Actions quota was spent. Validation runs locally. The workflows have read-only repository permissions, cancel superseded runs of the same
 workflow/ref, and publish no package or website. They do not compute coverage
 percentages or replace the independent numerical and inference audits above.
 
@@ -464,19 +462,15 @@ error across estimates and log likelihood, plus its assertion tolerance; zero
 references use absolute error, equal signed infinities count as zero, and
 nonfinite mismatches count as infinity. This metric differs from testthat's
 vector comparison and must not be read as its pass/fail criterion. These are
-finite-sample comparisons with independent references, not universal accuracy bounds. TASK-129 must inspect
-the first arm64/Windows artifacts before choosing any tolerance changes. Fit
+finite-sample comparisons with independent references, not universal accuracy bounds. Fit
 errors may leave a partial CSV; the reporting runner requires one row per golden.
 
 The portable scripts in [.github/scripts](../../.github/scripts/) are also local
 entry points: `Rscript .github/scripts/assemble.R`, then
 `Rscript .github/scripts/golden-drift.R` and `Rscript .github/scripts/r-check.R`.
-Use the CPU slot lock for local runs. Hosted package installation, cache restore,
-action execution and actual macOS/Windows results require the first push.
+Use the CPU slot lock for local runs.
 
 ## Recording evidence and decisions
-
-Moved from the agent instructions on 2026-11-07.
 
 For substantive algorithmic or numerical changes, update the canonical
 distribution dossier or shared algorithm note and leave a reproducible check,
