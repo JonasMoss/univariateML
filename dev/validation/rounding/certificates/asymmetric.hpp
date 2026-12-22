@@ -218,6 +218,7 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 #include "asymmetric_profile.hpp"
 #include "asymmetric_balanced.hpp"
 #include "asymmetric_tail.hpp"
+#include "asymmetric_even.hpp"
 
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
                                Word threshold, std::string* audit) {
@@ -259,7 +260,11 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     if (xs.size() > 2 && a == b && a >= 0x1p64) return asym_balanced::propose(logs, a);
     // Cap the smaller shape so the reduced exponential grid can still
     // resolve the local location probes near the response zero.
-    if (xs.size() > 2 && std::min(a,b) <= 0x1p32) return asym_tail::propose(logs, a, b);
+    if (xs.size() > 2 && std::min(a,b) <= 0x1p32) {
+      auto proposal = asym_tail::propose(logs, a, b);
+      if (proposal != "defer") return proposal;
+      if (a == b && logs.size()%2 == 0) return asym_even::propose(logs, a);
+    }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };
   Real c, k, regular, reflected;
