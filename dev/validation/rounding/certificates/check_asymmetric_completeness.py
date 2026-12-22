@@ -1,10 +1,11 @@
-"""Challenge exact scale ties and distinguish two fixed-precision failures."""
+"""Require certificates for exact scale ties and tiny shifted gaps."""
 import argparse
 from collections import Counter
 from dataclasses import replace
 from fractions import Fraction
 import math
 from pathlib import Path
+from random import Random
 import subprocess
 
 from mpmath import mp
@@ -24,75 +25,115 @@ def reflected_product(data, threshold):
     return product if all(x*y == product for x, y in zip(xs, reversed(xs))) else None
 
 
-def ties():
+def midpoint(unit, j):
     # The two excesses are M/2 and 2M. M is exactly an odd half-step
-    # above 1, hence k is independent of j and of the common rescaling.
+    # above unit, hence k is independent of j and of the common rescaling.
+    data = ((-.5+j*2.**-54)*unit, (1+j*2.**-52)*unit)
+    lo = word(unit)+(j-1)//2
+    even, odd = (lo, lo+1) if lo % 2 == 0 else (lo+1, lo)
+    return data, even, odd
+
+
+def ties():
     for exponent in (-500, 0, 500):
         unit = math.ldexp(1., exponent)
         for j in (1, 3):
-            data = ((-.5+j*2.**-54)*unit, (1+j*2.**-52)*unit)
+            data, even, odd = midpoint(unit, j)
             m = (1+Fraction(j, 2**53))*Fraction(unit)
             if reflected_product(data, -unit) != m*m:
                 raise AssertionError(data)
-            lo = word(unit)+(j-1)//2
-            even, odd = (lo, lo+1) if lo % 2 == 0 else (lo+1, lo)
             for q in (request("pareto4", data, 1., -unit),
                       request("fpareto", data[::-1], 1., 1., -unit)):
                 yield q, even, odd
 
 
-def close_power(e, digits):
-    # h*tanh(h/2) = 1, where h is power times half the log range.
-    # The input gap survives log1p even when adding it to 1 would lose it.
+def power_control(digits, *, e=None, m=1, center=0):
+    # h is power times half the log range. Each of the 2m off-center
+    # observations contributes h*tanh(h/2), each center contributes zero.
     with mp.workdps(digits):
-        h = mp.findroot(lambda t: t*mp.tanh(t/2)-1, (1, 2))
-        return word(float(2*h/mp.log1p(mp.ldexp(1, -e))))
+        h = mp.findroot(lambda t: 2*m*t*mp.tanh(t/2)-(2*m+center), (1, 2))
+        # log1p retains the gap even when adding it to 1 would lose it.
+        gap = mp.log(4) if e is None else mp.log1p(mp.ldexp(1, -e))
+        return word(float(2*h/gap))
+
+
+def stable_power(**kwargs):
+    power = power_control(100, **kwargs)
+    if power != power_control(180, **kwargs):
+        raise ArithmeticError("unstable power control")
+    return power
+
+
+def fixtures():
+    power = stable_power()
+    if power != 0x4001d03447ea04d2:
+        raise ArithmeticError("pair power disagrees with reference")
+    for q, even, odd in ties():
+        yield q, "asymtie", power, even, odd
+
+    for e in (200, 500, 1000, 1022):
+        data = (0., 2.**-e)
+        power = stable_power(e=e)
+        # sqrt(1+2^-e) lies strictly between 1 and its upper cut.
+        for q in (request("pareto4", data, 1., -1.),
+                  request("fpareto", data[::-1], 1., 1., -1.)):
+            yield q, "asymscaled", power, word(1.), word(1.)+1
+
+    rng = Random(90)
+    for m, j in ((2, 1), (3, 3)):
+        endpoints, even, odd = midpoint(1., j)
+        for center in (0, 1):
+            data = list(endpoints)*m + [j*2.**-53]*center
+            rng.shuffle(data)
+            if reflected_product(data, -1.) != (1+Fraction(j, 2**53))**2:
+                raise AssertionError(data)
+            q = (request("pareto4", data, 1., -1.) if m == 2 else
+                 request("fpareto", data, 1., 1., -1.))
+            yield q, "asymreflect", stable_power(m=m, center=center), even, odd
+
+
+def alterations(c, wrong_scale):
+    yield replace(c, second=wrong_scale)
+    yield replace(c, first=c.first+1)
+    yield replace(c, request=replace(c.request, fixed=word(2.)))
+    if c.mode == "asymreflect":
+        # Identity is an involution but fails the exact product test.
+        yield replace(c, mirror=tuple(range(len(c.mirror))))
+        # Reuse a partner of another copy. All products still agree,
+        # but the map no longer respects multiplicities.
+        i, j = next((i, j) for i, x in enumerate(c.request.words)
+                    for j, y in enumerate(c.request.words) if i < j and x == y)
+        yield replace(c, mirror=c.mirror[:i]+(c.mirror[j],)+c.mirror[i+1:])
 
 
 def check(exe, producer_only):
-    rows = list(ties())
-    # These are probes of current budgets. An improved producer may
-    # recover either case, but must then pass replay and numerical checks.
-    probes = [request("pareto4", (0., 2.**-e), 1., -1.) for e in (200, 500)]
-    requests = [q for q, _, _ in rows]+probes
-    batch = b"".join(map(encode_request, requests))
+    rows = list(fixtures())
+    batch = b"".join(encode_request(q) for q, *_ in rows)
     p = subprocess.run([exe, "--audit-asymmetric"], input=batch, capture_output=True, check=True)
-    records, labels, stages = [], [], Counter()
-    for i, (q, line, diagnostic) in enumerate(zip(requests, p.stdout.splitlines(keepends=True),
-                                                 p.stderr.decode().splitlines(), strict=True)):
+    records, labels, modes = [], [], Counter()
+    for row, line, diagnostic in zip(rows, p.stdout.splitlines(keepends=True),
+                                     p.stderr.decode().splitlines(), strict=True):
+        q, mode, power, scale, wrong_scale = row
         c = decode_certificate(line, q)
         if encode_certificate(c) != line:
             raise ValueError("noncanonical output")
-        stage = diagnostic.split()[0]
-        stages[stage] += 1
+        if diagnostic.split()[0] != "proposal" or (c.status, c.mode, c.first, c.second) != (
+                "ok", mode, power, scale):
+            raise AssertionError((row, diagnostic, c.status, c.mode, c.first, c.second))
+        modes[mode] += 1
         records.append(pair(c))
-        labels.append(c.status != "defer")
-        if i < len(rows):
-            _, even, odd = rows[i]
-            if (stage, c.mode, c.first, c.second) != ("proposal", "asymtie", 0x4001d03447ea04d2, even):
-                raise AssertionError((q, stage, c.mode, c.first, c.second))
-            for bad in (replace(c, second=odd), replace(c, first=c.first+1),
-                        replace(c, request=replace(q, fixed=word(2.)))):
-                records.append(pair(bad))
-                labels.append(False)
-        else:
-            e = (200, 500)[i-len(rows)]
-            expected = (close_power(e, 100), word(1.))
-            print("shifted gap", e, c.status, diagnostic, "control", expected)
-            if expected[0] != close_power(e, 180):
-                raise ArithmeticError("unstable power control")
-            if c.status != "defer" and (c.status, c.first, c.second) != ("ok", *expected):
-                raise AssertionError(q)
-            if stage in ("range", "witness") and tuple(map(int, diagnostic.split()[1:])) != expected:
-                raise AssertionError(("candidate disagreement", q))
-    print("Producer stages", stages, flush=True)
+        labels.append(True)
+        for bad in alterations(c, wrong_scale):
+            records.append(pair(bad))
+            labels.append(False)
+    print("Producer modes", modes, flush=True)
     if not producer_only:
         answers, _ = replay(records)
         for j, (result, expected) in enumerate(zip(answers, labels, strict=True)):
             if result != expected:
                 raise AssertionError((j, result, records[j].splitlines()[0]))
-        print("Lean accepted", sum(answers), "ties and rejected", len(records)-sum(answers),
-              "alterations or deferrals")
+        print("Lean accepted", sum(answers), "certificates and rejected", len(records)-sum(answers),
+              "alterations")
 
 
 if __name__ == "__main__":
