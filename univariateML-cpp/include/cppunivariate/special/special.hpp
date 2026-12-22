@@ -568,29 +568,5 @@ inline double fs_gamma_q(double lp, double shape, bool lower) {
   return (double)law_quantile(d,p,lower);
 }
 
-// Continued fraction for the incomplete beta used only when the direct
-// Student tail underflows. The logarithmic prefactor is never exponentiated.
-inline double fs_beta_fraction(double a, double b, double x) {
-  const double tiny = 1e-300;
-  double c=1.0, d=1.0-(a+b)*x/(a+1.0);
-  if (std::fabs(d)<tiny) d=tiny;
-  d=1.0/d;
-  double h=d;
-  for (int m=1;m<=10000;++m) {
-    const double m2=2.0*m;
-    double aa=m*(b-m)*x/((a+m2-1.0)*(a+m2));
-    d=1.0+aa*d; if(std::fabs(d)<tiny) d=tiny;
-    c=1.0+aa/c; if(std::fabs(c)<tiny) c=tiny;
-    d=1.0/d; h*=d*c;
-    aa=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1.0));
-    d=1.0+aa*d; if(std::fabs(d)<tiny) d=tiny;
-    c=1.0+aa/c; if(std::fabs(c)<tiny) c=tiny;
-    d=1.0/d;
-    const double change=d*c; h*=change;
-    if(std::fabs(change-1.0)<4e-16) return h;
-  }
-  return kNaN;
-}
-
 } // namespace special
 } // namespace cppunivariate

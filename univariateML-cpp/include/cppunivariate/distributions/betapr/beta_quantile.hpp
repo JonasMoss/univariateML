@@ -10,8 +10,7 @@ inline double beta_logit_quantile(double lp, double a, double b, bool lower) {
   if (lp == special::kNegInf) return lower ? special::kNegInf : special::kPosInf;
   if (special::beta_large::applies(a,b)) return missing_detail::beta_logit_q(lp,a,b,lower);
   const auto value = [=](double z) {
-    return missing_detail::beta_log(-special::softplus(-z),
-        -special::softplus(z), a, b, lower);
+    return missing_detail::beta_log_at_logit(z, a, b, lower);
   };
   // Deep-tail Boost inverses can throw from an internal default-policy root
   // solver even through the no-throw wrapper. Use continuation there directly.
