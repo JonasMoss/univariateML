@@ -158,11 +158,13 @@ TEST_CASE("skellam: slow reference discrete quantile round trips on every truth 
     [](double x,const std::vector<double>& t,bool l,bool g) {return cppunivariate::distributions::qskellam(x,t[0], t[1],l,g);});
 }
 
-TEST_CASE("skellam: cached CDF preserves uncached large-rate tail values") {
+TEST_CASE("skellam: repeated CDF calls agree at a large rate") {
+  // References: dev/validation/silent-failures/counts-b.py.
   for(bool lower:{false,true}) for(bool log:{false,true}) {
-    const double expected=cppunivariate::distributions::skellam_probability_uncached(999998,1e6,1,lower,log);
-    CHECK(cppunivariate::distributions::pskellam(999998,1e6,1,lower,log)==expected);
-    CHECK(cppunivariate::distributions::pskellam(999998,1e6,1,lower,log)==expected);
+    const double first=cppunivariate::distributions::pskellam(999998,1e6,1,lower,log);
+    CHECK(first==doctest::Approx(log?(lower?-0.6934131775887441:-0.6928812542667508):
+      std::exp(lower?-0.6934131775887441:-0.6928812542667508)).epsilon(1e-12));
+    CHECK(cppunivariate::distributions::pskellam(999998,1e6,1,lower,log)==first);
   }
 }
 
@@ -276,4 +278,37 @@ TEST_CASE("skellam: unresolved global comparison retains the search's face") {
   CHECK(fit.mu2==0);
   CHECK_FALSE(cppunivariate::outcome(fit).certified);
   CHECK_FALSE(cppunivariate::outcome(fit).uniqueness_known);
+}
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("skellam: tails at any rates match independent mixtures") {
+  struct {double x,a,b,lower,upper;} const cases[]={
+    {9899990465850.0,10000000000000.0,100000000000.0, -6.607727933993517, -0.0013508076499477752},
+    {1414213.0,1000000000000.0,1000000000000.0, -0.1727537917078675, -1.8410215777441246},
+    {296998348636.0,300000000000.0,3000000000.0, -6.607736561251199, -0.001350795988357927},
+    {269999480000.0,270000000000.0,5.2e-09, -1.84214970889811, -0.17254119869513224},
+    {999998,1000000.0,1, -0.6934131775887441, -0.6928812542667508},
+    {3,1,2, -0.0037441968304786585, -5.589419663795327},
+    {-1,1.21889324740167e-06,0.7279235155416044, -0.6595405328814282, -0.7279226282812842},
+    {-700000.0,1000000.0,1690000.0, -21.331590137427103, -5.442621252951834e-10},
+    {0,1000000000000000.0,1000000000000000.0, -0.6931471716393248, -0.693147189480566},
+    {100600,100000,12, -0.026831437128481732, -3.6315667735687733}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.a);CAPTURE(c.b);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::pskellam(c.x,c.a,c.b,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::pskellam(c.x,c.a,c.b,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+  // The symmetric law has median zero, and 0 is the least count reaching it.
+  for(double rate:{1e2,1e8,1e11,1e15}) CHECK(cppunivariate::distributions::qskellam(.5,rate,rate,true,false)==0);
+  // Medians next to a nearly pure Poisson count, bracketed on both sides.
+  for(double rate:{2.7e9,2.7e11,2.7e14}) {
+    const double q=cppunivariate::distributions::qskellam(.5,rate,5.2e-9,true,false);
+    CHECK(std::abs(q-rate)<=1);
+    CHECK(cppunivariate::distributions::pskellam(q,rate,5.2e-9,true,false)>=.5);
+    CHECK(cppunivariate::distributions::pskellam(q-1,rate,5.2e-9,true,false)<.5);
+  }
 }

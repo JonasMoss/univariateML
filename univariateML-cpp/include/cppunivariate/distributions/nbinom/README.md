@@ -278,9 +278,7 @@ The negative binomial distribution models nonnegative counts with overdispersion
 
 ## d/p/q/r
 
-At size one, the geometric survival identity remains available when a
-positive tail sum would exceed its work guard. This matters at probability
-$5\times10^{-9}$, where the opposite log tail can still be of order $10^{-300}$.
+$P(X\le q)=I_p(r,q+1)$ takes the same routes as `pbeta`. Boost's incomplete beta loses digits as the shapes grow and returned NaN at means beyond about $10^8$. A count $q+1$ above $2^{53}$ carries a second word. At size one the CDF is the geometric closed form.
 
 ## Details
 
@@ -496,7 +494,7 @@ claim is changed here.
 
 ### Probability evaluation near the Poisson limit
 
-At fixed mean and large size, subtracting `logGamma(size)` from `logGamma(size+x)` loses the finite rising-factorial correction. The PMF uses the shared shifted gamma-ratio expansion; the exact size and count enter before the nearly equal gamma terms are combined. Log-tail continuation starts from this PMF, so its relative error also controls the probability on the Poisson face.
+At fixed mean and large size, subtracting `logGamma(size)` from `logGamma(size+x)` loses the finite rising-factorial correction. The PMF uses the shared shifted gamma-ratio expansion; the exact size and count enter before the nearly equal gamma terms are combined.
 
 ### Concentrated count density
 

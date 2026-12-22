@@ -198,9 +198,13 @@ The Poisson distribution models counts of independent events over a fixed observ
 
 At large counts the log mass combines the Stirling remainder with the nonnegative Poisson deviance lambda-k-k*log(lambda/k). Sterbenz subtraction retains lambda-k near the mode. This avoids subtracting a factorial log from two terms of order k*log(k), whose errors can exceed the entire log-density tolerance at million-count fits.
 
-For exactly representable integer shapes of at least 16, the CDF uses the
-physical-coordinate gamma tail identity. This avoids large-rate tail errors
-from the generic incomplete-gamma evaluation in double precision.
+### Distribution function
+
+At ordinary counts Boost's incomplete gamma supplies the smaller tail. From a
+count or rate of $10^6$ on, the tail comes from the contour sum described in the
+[Skellam dossier](../skellam/README.md#dpqr) with one rate equal to zero. It
+takes the offset from the rate in two words, so it also separates a count above
+$2^{53}$ from the next integer, which is the same double.
 
 ## Details
 

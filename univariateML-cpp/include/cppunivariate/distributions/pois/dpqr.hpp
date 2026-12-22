@@ -7,6 +7,7 @@
 // q inverts that log tail to the smallest qualifying integer.
 
 #pragma once
+#include "../../special/poisson_difference.hpp"
 #include "../../special/tails.hpp"
 
 #include "../../special/constants.hpp"
@@ -39,16 +40,16 @@ inline special::LogTails pois_tails(double q,double lambda) {
   if (q<0) return special::tails_from_log(special::kNegInf,true);
   if (q==special::kPosInf || lambda==0) return special::tails_from_log(special::kNegInf,false);
   q=std::floor(q);
-  // F_Poisson(k;lambda)=Q_Gamma(k+1;lambda). Keep the physical
-  // argument when the integer shape is exact, as in the gamma API.
-  // Boost supplies the direct smaller tail at ordinary counts. The
-  // physical gamma chart is needed for large shapes, where rounding the
-  // standardized argument loses meaningful count offsets.
-  if (q>=15 && (q>=1e6 || lambda>=1e6) && q+1-q==1) {
-    special::LogTails gamma;
-    if (!special::gamma_laplace_tails(lambda,q+1,1,gamma))
-      gamma=special::gamma_centered_physical_tails(lambda,q+1,1);
-    return {gamma.upper,gamma.lower,gamma.valid};
+  // Boost supplies the direct smaller tail at ordinary counts. At large ones
+  // sum the generating function, which also separates a count above 2^53 from
+  // the next one.
+  if (q>=15 && (q>=1e6 || lambda>=1e6)) {
+    const auto offset=special::compensated_log::sum(q,-lambda);
+    const bool lower=offset.high+offset.low<-.5;
+    const double lp=lower
+        ? special::poisson_difference_tail(-q,special::compensated_log::negative(offset),0,lambda).log
+        : special::poisson_difference_tail(q+1,special::compensated_log::add(offset,{1,0}),lambda,0).log;
+    return special::tails_from_log(lp,lower);
   }
   const double lower=special::poisson_cdf(q,lambda,true);
   if (std::isnan(lower)) return {special::kNaN,special::kNaN,false};

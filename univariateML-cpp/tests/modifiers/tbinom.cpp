@@ -305,7 +305,8 @@ TEST_CASE("tbinom: second-order certificate refuses a positive coefficient") {
 
 #include "cppunivariate/distributions/binom/tbinom_dpqr.hpp"
 TEST_CASE("tbinom: quantile search guards and representability") {
-  CHECK(std::isnan(cppunivariate::distributions::qtbinom(.5,.9,-INFINITY,INFINITY,1e308)));
+  // The parent median; the reason is in the binom test of the same name.
+  CHECK(cppunivariate::distributions::qtbinom(.5,.9,-INFINITY,INFINITY,1e308)==9.0000000000000005e307);
 }
 
 TEST_CASE("tbinom: checked rational third-order cancellation and overflow") {

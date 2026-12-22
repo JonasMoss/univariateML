@@ -1,8 +1,8 @@
 #pragma once
-#include <map>
-#include <array>
 #include "../../core/precision.hpp"
 #include "../pois/dpqr.hpp"
+#include "../../special/compensated_log.hpp"
+#include "../../special/poisson_difference.hpp"
 #include "../../special/special.hpp"
 #include <algorithm>
 #include <cmath>
@@ -85,11 +85,6 @@ inline double logmass(double k,double a,double b) {
   if(!converged)return special::kNaN;
   return static_cast<double>(lp+std::log(total));
 }
-inline double logadd(double a,double b) {
-  if(a==-INFINITY) return b;
-  if(b==-INFINITY) return a;
-  return std::max(a,b)+std::log1p(std::exp(-std::abs(a-b)));
-}
 }
 namespace distributions {
 inline double dskellam(double x,double mu1,double mu2,bool log=false) {
@@ -98,94 +93,22 @@ inline double dskellam(double x,double mu1,double mu2,bool log=false) {
   const double lp=skellam_detail::logmass(x,mu1,mu2);
   return log ? lp : std::exp(lp);
 }
-inline double pskellam(double q,double mu1,double mu2,bool lower_tail=true,bool log_p=false);
-inline double skellam_probability_uncached(double q,double mu1,double mu2,bool lower_tail=true,bool log_p=false) {
+inline double pskellam(double q,double mu1,double mu2,bool lower_tail=true,bool log_p=false) {
   if(!skellam_detail::valid(mu1,mu2) || std::isnan(q)) return special::kNaN;
   if(!std::isfinite(q)) {const bool one=(q>0)==lower_tail;return log_p ? (one?0:-INFINITY) : (one?1:0);}
   const double k=std::floor(q);
   if(mu2==0) return ppois(k,mu1,lower_tail,log_p);
   if(mu1==0) return ppois(-k-1,mu2,!lower_tail,log_p);
-  if(!lower_tail) return pskellam(-k-1,mu2,mu1,true,log_p);
-  if(mu1==0 && mu2==0) return log_p ? (k>=0?0:-INFINITY) : (k>=0?1:0);
-  if(mu2==0 && k<0) return log_p ? -INFINITY : 0;
-  if(mu1==0 && k>=0) return log_p ? 0 : 1;
-  if(std::min(mu1,mu2)<=16 && std::max(mu1,mu2)>=1e6) {
-    // Evaluate the smaller tail by positive masses, avoiding the
-    // noncentral-chi-square mixture's large-rate cancellation.
-    if(k>mu1-mu2) {
-      const double other=pskellam(-k-1,mu2,mu1,true,true);
-      const double value=special::log1mexp(other);
-      return log_p?value:std::exp(value);
-    }
-    const double anchor=skellam_detail::logmass(k,mu1,mu2);
-    if(!std::isfinite(anchor)) return special::kNaN;
-    double sum=0,correction=0;
-    for(int j=0;j<1000000;++j) {
-      const double v=k-j, term=skellam_detail::logmass(v,mu1,mu2);
-      const double weight=std::exp(term-anchor),adjusted=weight-correction,next_sum=sum+adjusted;
-      correction=(next_sum-sum)-adjusted;sum=next_sum;
-      if(!std::isfinite(sum)) return special::kNaN;
-      const double total=anchor+std::log(sum);
-      if(v<=0) {
-        const double lr=std::log(mu2)-std::log1p(-v);
-        if(lr<0 && term-total+lr-special::log1mexp(lr)<std::log(2e-14))
-          return log_p?total:std::exp(total);
-      }
-      if(v-1==v) return special::kNaN;
-      const double next=skellam_detail::logmass(v-1,mu1,mu2);
-      const double lr=next-term;
-      if(lr<0 && next-total-special::log1mexp(lr)<std::log(2e-14))
-        return log_p?total:std::exp(total);
-    }
-    return special::kNaN;
-  }
-  const double prob=mu2==0 ? special::poisson_cdf(k,mu1,true) :
-      mu1==0 ? special::poisson_cdf(-k-1,mu2,false) : k>=0 ? special::pnchisq(2*mu1,2*(k+1),2*mu2,false)
-                        : special::pnchisq(2*mu2,-2*k,2*mu1,true);
-  if(!log_p) return prob;
-  if(prob>1e-280 && prob<=.5) return std::log(prob);
-  // Near one, log(prob) keeps no digits of the complement: evaluate that tail.
-  if(prob>.5) {
-    const double other=pskellam(-k-1,mu2,mu1,true,false);
-    return other<=.5 ? std::log1p(-other) : std::log(prob);
-  }
-  double total=-INFINITY;
-  double v=k;
-  int count=0;
-  for(;count<1000000;++count,--v) {
-    const double term=skellam_detail::logmass(v,mu1,mu2);
-    total=skellam_detail::logadd(total,term);
-    if(std::isnan(total)) return special::kNaN;
-    // Skellam masses are log-concave (convolution of Poisson sequences).
-    // Once descending, the next ratio bounds all remaining ratios.
-    // I_(n+1)(z)/I_n(z) <= z/(2(n+1)), termwise in the
-    // positive Bessel series. Thus negative-tail ratios are <= mu2/(1-v),
-    // also when the next integer is not representable in binary64.
-    if(v<=0) {
-      const double lr=std::log(mu2)-std::log1p(-v);
-      if(lr<0 && term-total+lr<=std::log(2e-16)+std::log1p(-std::exp(lr))) break;
-    }
-    if(v-1==v) return special::kNaN;
-    const double next=skellam_detail::logmass(v-1,mu1,mu2);
-    const double ratio=std::exp(next-term);
-    if(ratio<1 && next-total<=std::log(2e-16)+std::log1p(-ratio)) break;
-  }
-  return count==1000000 ? special::kNaN : total;
-}
-inline double pskellam(double q,double mu1,double mu2,bool lower_tail,bool log_p) {
- if(!skellam_detail::valid(mu1,mu2) || !std::isfinite(q) ||
-    !(std::min(mu1,mu2)<=16 && std::max(mu1,mu2)>=1e6))
-   return skellam_probability_uncached(q,mu1,mu2,lower_tail,log_p);
- // Large-rate tail sums are expensive; preserve their bits across the many
- // repeated nodes of scalar inversions in a vector quantile call.
- static thread_local std::map<std::array<double,4>,double> cached;
- const std::array<double,4> key{{std::floor(q),mu1,mu2,lower_tail?1.:0.}};
- const auto found=cached.find(key);
- if(found!=cached.end()) return log_p?found->second:std::exp(found->second);
- const double value=skellam_probability_uncached(q,mu1,mu2,lower_tail,true);
- if(cached.size()>=4096) cached.clear();
- if(!std::isnan(value)) cached.emplace(key,value);
- return log_p?value:std::exp(value);
+  // Take the tail on the far side of the mean, so its saddle has c>0.
+  namespace two=special::compensated_log;
+  const two::Number offset=two::add({k,0},two::negative(two::sum(mu1,-mu2)));
+  const bool lower=offset.high+offset.low<-.5;
+  const auto tail=lower ? special::poisson_difference_tail(-k,two::negative(offset),mu2,mu1)
+                        : special::poisson_difference_tail(k+1,two::add(offset,{1,0}),mu1,mu2);
+  if(std::isnan(tail.log)) return special::kNaN;
+  if(lower==lower_tail) return log_p ? tail.log : tail.natural;
+  if(tail.natural<=.5) return log_p ? std::log1p(-tail.natural) : 1-tail.natural;
+  return log_p ? special::log1mexp(tail.log) : -std::expm1(tail.log);
 }
 
 inline double qskellam(double p,double mu1,double mu2,bool lower_tail=true,bool log_p=false) {

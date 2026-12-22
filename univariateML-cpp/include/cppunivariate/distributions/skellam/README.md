@@ -140,24 +140,11 @@ unknown global cardinality.
 
 Zero rates include the signed Poisson limits; sampling subtracts two independent Poisson variates.
 
-### Boundary log tails (TASK-134)
+### Boundary log tails
 
 When one rate is zero, CDF evaluation delegates to the Poisson log-tail
 implementation, reflecting the count and reversing the tail for a negative
-Poisson law. With both rates positive, probabilities below `1e-280` are summed
-in log mass coordinates rather than taking a logarithm of a subnormal CDF.
-Skellam masses are log-concave (convolution of a Poisson sequence and a
-reflected Poisson sequence). In a descending tail, the next mass ratio thus
-bounds subsequent ratios, giving a geometric remainder bound. Summation stops
-when that bound is at most `2e-16` times the sum; inability to advance the count
-returns NaN. This is a numerical stopping certificate using computed masses,
-not a directed-rounding bound on the Bessel approximations.
-
-For a negative count `v`, the positive Bessel series also gives
-`I_(n+1)(z)/I_n(z) <= z/(2*(n+1))`, hence the next descending mass ratio
-is at most `mu2/(1-v)`. This analytic geometric bound can certify a
-single-term tail at enormous counts where the next integer is not
-representable. It avoids treating representational stagnation as convergence.
+Poisson law.
 
 The joint-rate cover counts curvature-bounded intervals, rather than local optimizer steps. On exhaustion it retains the best feasible pair of rates and a practical likelihood rounding margin; the global upper bound remains infinite.
 
@@ -174,4 +161,13 @@ $\mu_2=0$, including when the unnormalized integer sum exceeds $2^{53}$.
 
 The logarithm of a probability above one half is `log1p` of minus the opposite tail, which is evaluated directly. Taking the logarithm of a rounded probability near one would lose every digit of its distance from one.
 
-When one rate is at most 16 and the positive count exceeds $10^6$ with dominant rate/count below two, a positive Poisson convolution evaluates the mass without cancellation of large Debye exponents. Its successive term ratios decrease, giving a geometric remainder below $2\times10^{-16}$. Large-rate CDFs in this regime use a scaled, compensated positive sum for the smaller tail, using log concavity of the Skellam masses and a geometric remainder below $2\times10^{-14}$. A nonfinite seed log mass, or exhaustion of the million-cell guard without closing the bound, returns NaN. Near the mean, the Debye exponent also has the cancellation-free identity $-d^2\int_0^1(1-t)/\operatorname{hypot}(m+td,z)\,dt$, where $m=\mu_1-\mu_2$, $d=k-m$ and $z=2\sqrt{\mu_1\mu_2}$; a bounded Simpson rule evaluates it for $|d|/(\mu_1+\mu_2)<0.01$. Remainder certification is conditional on the computed floating-point comparisons.
+The CDF sums the generating function on a circle. For $c>0$ and $s=c+it$,
+
+$$
+P(X-Y\ge m)=\frac1{2\pi}\int_{-\pi}^{\pi}
+ \frac{\exp\{\mu_1(e^s-1)+\mu_2(e^{-s}-1)-ms\}}{1-e^{-s}}\,dt .
+$$
+
+At the saddle, $\mu_1e^c-\mu_2e^{-c}=m$, the integrand falls like a normal density with variance $\mu_1e^c+\mu_2e^{-c}$, so nothing large cancels. $c$ stays 1.5 standard deviations from the pole at zero. The equally spaced sum over $N$ points is exact except for aliased tails at $m+jN$; Bernstein's inequality for the tilted law bounds these and sets $N$. About fifty terms at most exceed $e^{-45}$, whatever the rates and however far the tail. The tail beyond the mean is the one evaluated, and the count's offset from the mean is carried in two words. The value is NaN if the terms cancel to below $10^{-4}$ of their absolute sum, or if $\mu_1+\mu_2$ overflows. The [reference script](../../../../../dev/validation/silent-failures/counts-b.py) supplies independent values at rates from $10^{-6}$ to $10^{15}$.
+
+When one rate is at most 16 and the positive count exceeds $10^6$ with dominant rate/count below two, a positive Poisson convolution evaluates the mass without cancellation of large Debye exponents. Its successive term ratios decrease, giving a geometric remainder below $2\times10^{-16}$. Near the mean, the Debye exponent also has the cancellation-free identity $-d^2\int_0^1(1-t)/\operatorname{hypot}(m+td,z)\,dt$, where $m=\mu_1-\mu_2$, $d=k-m$ and $z=2\sqrt{\mu_1\mu_2}$; a bounded Simpson rule evaluates it for $|d|/(\mu_1+\mu_2)<0.01$. Remainder certification is conditional on the computed floating-point comparisons.
