@@ -8,7 +8,8 @@ const asym::Grid local{pow(Integer(10),350), pow(Integer(10),380), 0, 0, ""};
 
 // The pivot intercept is d = k*(pivot-c). Normalizing the response by
 // m = min(A,B) and using lambda = k*m*span keeps the spread score finite
-// even when every nonpivot observation is deep in a saturated tail.
+// in the saturated regime. For large shapes use sqrt(min(A,B)) instead
+// since the derivative at the response zero is A*B/(A+B).
 struct Problem {
   Real A, B, m, span;
   std::vector<Real> y;
@@ -42,7 +43,7 @@ struct Problem {
       // Start with all nonpivot responses at their limiting values.
       Real mass = 0, balance = 0, ties = 0;
       for (const auto& x : y) {
-        mass += abs(x);
+        mass += abs(x)*(x < 0 ? B : A)/m;
         if (x < 0) balance += B;
         else if (x > 0) balance -= A;
         else ++ties;
@@ -78,7 +79,9 @@ struct Problem {
     }
     const auto residual = scores(d, k*m*span);
     if (!(abs(residual.f) < residual.fd*Real("1e-32"))) return false;
-    offset = asym::around(local, -d/k, Real("1e-29")/k);
+    // The typical standardized deviation shrinks with increasing shapes.
+    const Real radius = m > 1 ? Real("1e-31") : Real("1e-29");
+    offset = asym::around(local, -d/k, radius/k);
     if (offset.lo <= -local.bound || offset.hi >= local.bound) return false;
     const Real log2 = log(Real(2));
     for (const auto& end : {offset.lo, offset.hi}) {
@@ -100,9 +103,17 @@ struct Problem {
 std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B) {
   auto sorted = logs;
   std::sort(sorted.begin(), sorted.end());
-  const Real pivot = A < B ? sorted.front() : A > B ? sorted.back() : sorted[sorted.size()/2];
+  // At saturation the observations below the pivot contribute -B,
+  // those above contribute A. The A/(A+B) quantile can balance both.
+  const Real small = std::min(A,B);
+  std::size_t j = A < B ? 0 : A > B ? sorted.size()-1 : sorted.size()/2;
+  if (small < 1) {
+    j = 0;
+    while (j+1 < sorted.size() && (j+1)*B <= (sorted.size()-j-1)*A) ++j;
+  }
+  const Real pivot = sorted[j];
   const auto index = std::find(logs.begin(), logs.end(), pivot)-logs.begin();
-  Problem problem{A, B, std::min(A,B), sorted.back()-sorted.front(), {}};
+  Problem problem{A, B, small > 1 ? sqrt(small) : small, sorted.back()-sorted.front(), {}};
   if (!(problem.span > 0)) return "defer";
   std::vector<Box> z;
   for (const auto& x : logs) {
@@ -114,7 +125,10 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B)
   const Real k = lambda/(problem.m*problem.span), delta = -d/k, c = pivot+delta;
   const double power = double(k);
   if (!(power > 0) || !std::isfinite(power)) return "defer";
-  const Real eps("1e-24");
+  // For large unequal shapes, location uncertainty is multiplied by
+  // both the response derivative and the offset from the response zero.
+  // Widen the power bracket while still checking the rounding cell.
+  const Real eps = small > 1 ? Real("1e-18") : Real("1e-24");
   const Box precision = asym::around(slope, k, eps*k);
   if (!asym::fits(slope, precision, power)) return "defer";
   const Real radius = 8*eps*(problem.span+abs(delta)) + Real("1e-44");
