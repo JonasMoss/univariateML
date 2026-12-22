@@ -7,100 +7,42 @@
 #include <vector>
 #include "../../special/special.hpp"
 #include "../../special/compensated_log.hpp"
+#include "../invgauss/dpqr.hpp"
+#include "../pois/dpqr.hpp"
 namespace cppunivariate {
 namespace pig_detail {
-// Large-order K expansion: E[exp(-c/T)], T~Gamma(x-1/2).
-// Taylor remainder is bounded by the next absolute term, provided j<x-1/2.
-inline double asympt_series(double x,double c) {
-  double term=1,total=1;
-  for(int j=1;j<200;++j) {
-    term*=-(c/(x-.5-j))/j;
-    total+=term;
-    if(std::abs(term)<2e-16*std::abs(total)) break;
-  }
-  return total;
+// Counts beyond this use the closed forms below instead of the recurrence.
+constexpr int recurrence_limit=10000;
+// p_x is the integral over log(L) of Pois(x;L) times the inverse Gaussian
+// density of L=lambda. Its exponent (x-1/2)*log(L)-L*P-shape/(2*L), with
+// P=1+shape/(2*mean^2), has one saddle, of curvature r=hypot(x-1/2,z) for
+// z^2=2*shape+(shape/mean)^2.
+struct Saddle { double lambda,r; };
+inline Saddle mass_saddle(double x,double mean,double shape) {
+  const double order=x-.5, ratio=shape/mean, r=std::hypot(order,std::hypot(std::sqrt(2*shape),ratio));
+  const double half=.5*order+.5*r; // order+r can overflow
+  return {mean>1 ? half/(1+.5*ratio/mean) : mean*(half/(mean+.5*ratio)),r};
 }
-inline double log_a(double mean,double shape) {
-  return -special::log1p_product(shape/mean/2,1/mean);
+// log of the inverse Gaussian density of L times L.
+inline double log_mixing(double lambda,double mean,double shape) {
+  const double offset=std::isfinite(mean) ? (lambda-mean)/mean : -1;
+  return .5*(std::log(shape)-std::log(lambda))-.91893853320467274178-(((shape/lambda)*offset)*offset)*.5;
 }
-inline bool use_asympt(double x,double mean,double shape) {
-  const double c=shape*.5+(shape/mean)*(shape/mean)*.25;
-  return x>100000 && c<x*.25;
-}
-inline double asympt_mass(double x,double mean,double shape) {
-  const double la=log_a(mean,shape), c=shape*.5+(shape/mean)*(shape/mean)*.25;
-  return .5*(std::log(shape)-std::log(2*3.14159265358979323846))+shape/mean-.5*la
-    +x*la+special::log_gamma_ratio(x,-.5,1)+std::log(asympt_series(x,c));
-}
-// Sum the Bessel inverse-gamma Taylor expansion through Euler's beta
-// integral. The next absolute Taylor term bounds the integrated error.
-inline double integral_upper(double n,double mean,double shape) {
-  const double la=log_a(mean,shape), gap=-std::expm1(la), A=std::exp(la);
-  const double c=shape*.5+(shape/mean)*(shape/mean)*.25;
-  if(!(n>100000 && c<n*.25 && gap>0)) return special::kNaN;
-  std::vector<double> coefficients{1};double term=1,next=0;
-  for(int j=1;j<200;++j) {
-    next=-term*(c/(n-.5-j))/j;
-    if(std::abs(next)<2e-16) break;
-    coefficients.push_back(next);term=next;
-  }
-  if(std::abs(next)>=2e-16) return special::kNaN;
-  const double delta=n*gap/A;
-  if(!std::isfinite(delta)) return special::kNaN;
-  const double end=80+std::abs(std::log(std::min(delta,1.0))), last=std::log1p(end/delta);
-  const auto value=[&](double w) {
-    const double v=delta*std::expm1(w), h=gap/(gap-A*std::expm1(-v/n));
-    double polynomial=0;
-    for(auto it=coefficients.rbegin();it!=coefficients.rend();++it) polynomial=polynomial*h+*it;
-    return std::exp(w-v)*std::pow(h,1.5)*polynomial;
-  };
-  struct Panel {double a,b;int depth;};
-  std::vector<Panel> stack{{0,last,0}};
-  double integral=0,error=0;
-  int work=0;
-  while(!stack.empty() && work++<1000000) {
-    const auto p=stack.back();stack.pop_back();
-    const double width=p.b-p.a, va=delta*std::expm1(p.a), vb=delta*std::expm1(p.b);
-    const double H=gap-A*std::expm1(-va/n), hb=gap/(gap-A*std::expm1(-vb/n));
-    const double vp=delta*std::exp(p.b), u=vp/n, t=A*std::exp(-va/n)/H;
-    const double d1=t*u,d2=t*(u+u*u),d3=t*(u+3*u*u+u*u*u),d4=t*(u+7*u*u+6*u*u*u+u*u*u*u);
-    const double q1=d1,q2=d2+d1*d1,q3=d3+3*d2*d1+2*d1*d1*d1;
-    const double q4=d4+4*d3*d1+3*d2*d2+12*d2*d1*d1+6*std::pow(d1,4);
-    double fourth=0;
-    for(std::size_t j=0;j<coefficients.size();++j) {
-      const double power=j+1.5,g1=1+vp+power*q1,g2=vp+power*q2,g3=vp+power*q3,g4=vp+power*q4;
-      fourth+=std::abs(coefficients[j])*std::exp(p.b-va)*std::pow(gap/H,power)*
-        (std::pow(g1,4)+6*g1*g1*g2+3*g2*g2+4*g1*g3+g4);
-    }
-    const double bound=fourth*std::pow(width,5)/2880;
-    const double lower=std::exp(p.a-vb)*std::pow(hb,1.5)*(1-c/(n-1.5));
-    if(bound<=2e-13*width*lower) {
-      integral+=width*(value(p.a)+4*value((p.a+p.b)/2)+value(p.b))/6;error+=bound;
-    } else {
-      if(p.depth>=50) return special::kNaN;
-      stack.push_back({(p.a+p.b)/2,p.b,p.depth+1});stack.push_back({p.a,(p.a+p.b)/2,p.depth+1});
-    }
-  }
-  if(!stack.empty()) return special::kNaN;
-  const double value_integral=delta*integral;
-  // h<=1; the omitted v>end contribution is <=exp(-end)*sum|c_j|.
-  double absolute=0;for(double coefficient:coefficients) absolute+=std::abs(coefficient);
-  if((delta*error+std::exp(-end)*absolute)>value_integral*1e-11) return special::kNaN;
-  return .5*(std::log(shape)-std::log(2*3.14159265358979323846))+shape/mean-.5*la+n*la+
-    special::log_gamma_ratio(n,-.5,1)-std::log(gap)+std::log(value_integral);
-}
-inline double asympt_upper(double n,double mean,double shape) {
-  const double la=log_a(mean,shape), a=std::exp(la);
-  const double c=shape*.5+(shape/mean)*(shape/mean)*.25;
-  // When count spacing vanishes, the tail is geometric to relative
-  // O(1/(n*(1-A))); use it only below rounding error.
-  if(n*(-std::expm1(la))>1e16)
-    return asympt_mass(n,mean,shape)-special::log1mexp(la);
-  if(la>-.001) return integral_upper(n,mean,shape);
-  const double C=mean/std::sqrt(1+2*mean*mean/shape);
-  return special::log_series(asympt_mass(n,mean,shape),n,
-    [&](double k) {return a*((k-.5)/(k+1))*asympt_series(k+1,c)/asympt_series(k,c);},
-    [&](double k) {return a+std::max(C-1.5*a,0.0)/(k+1);});
+// The integrand at the saddle times Debye's expansion for K_(x-1/2)(z), whose
+// terms fall like 1/r uniformly in both arguments. The integrand is stationary
+// there, so rounding the saddle does not matter as long as Poisson and mixing
+// deviances are taken at the rounded value itself. For r>=1e4 the first
+// omitted term is below 1e-18.
+inline double saddle_log_mass(double x,double mean,double shape) {
+  const Saddle at=mass_saddle(x,mean,shape);
+  // The mixing law is then a point to binary64 precision.
+  if(!std::isfinite(at.r)) return distributions::dpois(x,mean,true);
+  const double t2=((x-.5)/at.r)*((x-.5)/at.r), v=1/at.r;
+  const double series=v*(-(3-5*t2)/24+v*((81+t2*(-462+t2*385))/1152
+      +v*(-(30375+t2*(-369603+t2*(765765-t2*425425)))/414720
+      +v*(4465125+t2*(-94121676+t2*(349922430+t2*(-446185740+t2*185910725))))/39813120)));
+  return distributions::dpois(x,at.lambda,true)+log_mixing(at.lambda,mean,shape)
+      +.91893853320467274178-.5*std::log(at.r)+std::log1p(series);
 }
 inline double logadd(double a, double b) {
   const double m = a > b ? a : b;
@@ -225,12 +167,10 @@ inline double dpig(double x, double mean, double shape, bool log) {
   // As shape tends to zero, all probability concentrates at zero.
   if (shape == 0) return x == 0 ? (log ? 0 : 1) :
       (log ? -std::numeric_limits<double>::infinity() : 0);
-  if(pig_detail::use_asympt(x,mean,shape)) {
-    const double v=pig_detail::asympt_mass(x,mean,shape);
+  if(x>pig_detail::recurrence_limit) {
+    const double v=pig_detail::saddle_log_mass(x,mean,shape);
     return log ? v : std::exp(v);
   }
-  // The recurrence covers the small-order region.
-  if (x >= std::numeric_limits<int>::max()) return std::numeric_limits<double>::quiet_NaN();
   pig_detail::MassStream s(mean,shape);
   while (s.k<x) s.next();
   if (log) return s.log_mass();
@@ -239,10 +179,7 @@ inline double dpig(double x, double mean, double shape, bool log) {
 }
 }
 
-#include "../../special/special.hpp"
-#include "../invgauss/dpqr.hpp"
 namespace cppunivariate { namespace pig_detail {
-constexpr int sum_limit=10000000;
 // One tail on both scales, always the smaller one except for the atom at zero.
 struct Tail {
  double log,natural;
@@ -282,28 +219,93 @@ struct MassSum {
   return l::add({1,0},{-std::scalbn(sum.high,by),-std::scalbn(sum.low,by)});
  }
 };
-// Upper tail from the state at count n; NaN if truncation is not controlled.
+// One tail at a large count n. X<=n exactly when L<G for G~Gamma(n+1), whose
+// density at g is Pois(n;g), so integrate that times the inverse Gaussian tail
+// at g. When the mixing law is the narrower factor, integrate its density times
+// the Poisson tail at n. In log g both factors are log-concave: the terms have
+// one peak and a geometric remainder on each side. The equally spaced sum is
+// taken over binary64 multiples of a power of two: rounded nodes would shift
+// the integrand by about sqrt(n) ulps. A spacing of 0.7 widths leaves an
+// error near exp(-2*pi^2/0.7^2)<1e-17.
+inline double large_log_tail(double n,double mean,double shape,bool lower) {
+ const Saddle at=mass_saddle(n,mean,shape);
+ const bool narrow=shape/mean>n;
+ const auto value=[&](double g) {
+  return narrow ? log_mixing(g,mean,shape)-std::log(g)+distributions::ppois(n,g,lower,true)
+                : distributions::dpois(n,g,true)+distributions::pinvgauss(g,mean,shape,lower,true);
+ };
+ // The peak lies between the peaks of the density alone and of the mass.
+ const double alone=narrow ? mean : n;
+ double lo=std::min(alone,at.lambda), hi=std::max(alone,at.lambda);
+ const double width=1/std::sqrt(at.r); // of the integrand in log g
+ if(!(lo>0) || !std::isfinite(2*hi) || !(width>0)) return special::kNaN;
+ lo=std::max(.5*lo,lo-lo*width);hi+=std::min(hi,hi*width);
+ for(int i=0;i<400 && hi-lo>width*lo;++i) {
+  const double third=hi<2*lo ? (hi-lo)/3 : 0, factor=third>0 ? 1 : std::cbrt(hi/lo);
+  const double a=lo*factor+third, b=hi/factor-third;
+  if(value(a)<value(b)) lo=a; else hi=b;
+ }
+ const double peak=.5*lo+.5*hi, top=value(peak);
+ // Rounding noise in the terms would swamp a sum this far out, where its
+ // saddle approximation is exact to a relative 1/|top|.
+ if(top<-1e12) return top+std::log(peak*width)+.91893853320467274178;
+ int exponent=0;std::frexp(.7*peak*width,&exponent);
+ const double step=std::scalbn(1.0,exponent-1), origin=std::floor(peak/step);
+ if(!(origin<4503599627370496.0)) return special::kNaN;
+ const double base=value(origin*step);
+ double sum=1;
+ for(const int direction:{-1,1}) {
+  double last=1;
+  for(int j=1;;++j) {
+   const double index=origin+direction*double(j);
+   if(index<=0) break;
+   const double term=std::exp(value(index*step)-base), ratio=term/last;
+   if(std::isnan(term) || j==1000000) return special::kNaN;
+   sum+=term;last=term;
+   if(term==0 || (ratio<1 && term*ratio<1e-17*sum*(1-ratio))) break;
+  }
+ }
+ return base+std::log(sum)+std::log(step);
+}
+inline Tail large_tail(double n,double mean,double shape) {
+ // Mass ratios tend to A. Where they agree with it, the upper tail is
+ // geometric to a relative 1/(n*(1-A)).
+ const double la=-special::log1p_product(shape/mean/2,1/mean), gap=-std::expm1(la);
+ const Saddle at=mass_saddle(n+1,mean,shape);
+ if(n*gap>1e16 && (at.r/n-1)*n<1e-3)
+  return tail_from_log(saddle_log_mass(n+1,mean,shape)-std::log(gap),false);
+ // A mixing law this narrow moves the Poisson log tail by a relative
+ // mean*max(n,mean)/shape.
+ const auto limit=[](double lower,double upper) {return lower<upper ? tail_from_log(lower,true) : tail_from_log(upper,false);};
+ if(std::max(n,mean)<1e-13*(shape/mean))
+  return limit(distributions::ppois(n,mean,true,true),distributions::ppois(n,mean,false,true));
+ // Conversely Poisson noise moves the mixing log tail by a relative shape/mean^2
+ // or shape/n^2. At such counts the sum below would run out of binary64 nodes.
+ if(n>1e29 && gap<1e-12 && shape/n/n<1e-12)
+  return limit(distributions::pinvgauss(n,mean,shape,true,true),distributions::pinvgauss(n,mean,shape,false,true));
+ // The law is skewed to the right, so its median lies below its mean.
+ if(n<mean) {
+  const double lower=large_log_tail(n,mean,shape,true);
+  if(!(lower>-.69314718055994530942)) return tail_from_log(lower,true);
+ }
+ return tail_from_log(large_log_tail(n,mean,shape,false),false);
+}
+// Upper tail from the state at count n.
 inline Tail upper_tail(MassStream& s,double mean,double shape) {
  s.next();
  MassSum sum(s);
- const auto finish=[&] {
-  const Scaled v=sum.value(s);
-  return Tail{v.log(),v.value(),false};
- };
- if(s.a>.999 && use_asympt(100001,mean,shape) && s.k<=100000) {
-   while(s.k<100000) {s.next();sum.add(s);}
-   const double rest=integral_upper(100001,mean,shape);
-   const Scaled v=sum.value(s);
-   return {logadd(v.log(),rest),v.value()+std::exp(rest),false};
- }
- while(s.k<sum_limit) {
+ while(s.k<=recurrence_limit) {
   const double bound=s.ratio_bound();
   if(bound<1 && std::scalbn(s.term.high,int(std::max(s.exponent-sum.exponent,-4000.)))*bound
-      <=1e-17*sum.total.high*(1-bound)) return finish();
+      <=1e-17*sum.total.high*(1-bound)) {
+   const Scaled v=sum.value(s);
+   return {v.log(),v.value(),false};
+  }
   s.next();sum.add(s);
  }
- // Do not silently return a truncated, uncertified tail.
- return {special::kNaN,special::kNaN,false};
+ const Scaled v=sum.value(s);
+ const double rest=large_tail(s.k,mean,shape).probability(false,true);
+ return {logadd(v.log(),rest),v.value()+std::exp(rest),false};
 }
 inline Tail body_tail(int n,double mean,double shape) {
  MassStream s(mean,shape);
@@ -322,9 +324,7 @@ inline Tail body_tail(int n,double mean,double shape) {
 }
 } namespace distributions {
 inline pig_detail::Tail pig_tail(double n,double mean,double shape) {
- if(pig_detail::use_asympt(n+1,mean,shape))
-  return pig_detail::tail_from_log(pig_detail::asympt_upper(n+1,mean,shape),false);
- if(n>=pig_detail::sum_limit) return {special::kNaN,special::kNaN,false};
+ if(n>pig_detail::recurrence_limit) return pig_detail::large_tail(n,mean,shape);
  return pig_detail::body_tail(static_cast<int>(n),mean,shape);
 }
 inline double pig_probability_uncached(double q,double mean,double shape,bool lower_tail,bool log_p) {
