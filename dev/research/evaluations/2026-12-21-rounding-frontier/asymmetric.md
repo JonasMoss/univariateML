@@ -279,6 +279,13 @@ shape is at most $1/128$, the general proposal can use a relative upper
 margin of $10^{-38}$ above the singular endpoint. The capped comparison
 still has to prove the upper inequality.
 
+The same enclosure of $c$ verifies scale boundaries without computing
+$\exp(c)$. If $c\le -1075\log 2$, the positive scale rounds to +0,
+including the midpoint by ties-to-even. If $c\ge1024\log 2$, the scale
+exceeds the final finite rounding cut. This upper test is sufficient
+and can miss values between the cut and $2^{1024}$. Both checks retain
+the rounding proof for $k$.
+
 For any nonconstant sample, the location score vanishes at the maximum.
 Writing $p_i=\psi(k(z_i-c))$ gives, for every real $w$,
 
@@ -288,10 +295,22 @@ $$
 
 The [overflow proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean)
 checks exact excesses in $[2^{-1074},2^{1025}]$, hence $|z_i|\le2048$.
-Use $w=-2048$ if $A\le B$ and $w=2048$ otherwise. Since $-B<p_i<A$,
+Use $w=\min_i z_i$ if $A\le B$ and $w=\max_i z_i$ otherwise. Since $-B<p_i<A$,
 each summand is at most $4096\min(A,B)$. At $\min(A,B)=2^{-1074}$
 the reciprocal bound puts $k$ strictly above the final finite
-rounding cut. This certifies overflow at a unique maximum without a
+rounding cut.
+
+For narrow samples with smallest and largest excesses $L,U$, the same
+argument gives a sharper bound with $m=\min(A,B)>0$,
+
+$$
+1/k\le m\log(U/L)\le m(U-L)/L.
+$$
+
+Thus $2^{1024}m(U-L)\le L$ suffices to prove $k\ge 2^{1024}$.
+All inputs to this test are rational. It covers adjacent levels at one
+with $m=2^{-1000}$ even though the global bound fails there.
+Either test certifies overflow at a unique maximum without a
 scale estimate. See the [campaign](../../../validation/rounding/certificates/stress_shapes.md).
 
 ### Constant samples

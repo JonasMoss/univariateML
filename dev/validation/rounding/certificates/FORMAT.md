@@ -225,11 +225,28 @@ H now encloses shape2 times half the log range. Equal shapes use the
 midpoint of the two logs for log scale. Otherwise the choice of t uses
 the same smaller or larger observation as before.
 
+For two distinct positive excesses the boundary forms use the same H,
+t and sorted log boxes as `asymgeneral`.
+
+```text
+scalezero shape2 asymboundary H t zLo zHi
+scaleoverflow shape2 asymboundary H t zLo zHi
+```
+
+Both verify a unique maximum and a correctly rounded positive finite
+shape2 word. The first certifies that the exact positive scale rounds
+to +0, including the tie at 2⁻¹⁰⁷⁵. The second certifies a scale above
+the last finite rounding cut using the sufficient bound scale ≥ 2¹⁰²⁴.
+Neither requires an exponential witness or a separate scale word.
+
 The single token `poweroverflow` certifies a unique maximum with shape2
 strictly above the last finite binary64 rounding cut. No scale word is
 claimed. For any permitted sample size Lean checks finite data, at least
 two distinct observations, exact excesses in [2⁻¹⁰⁷⁴, 2¹⁰²⁵] and
-min(A,B) = 2⁻¹⁰⁷⁴. The producer checks domain violations and constant
+positive m = min(A,B). Either m = 2⁻¹⁰⁷⁴ or the smallest and largest
+excesses L and U satisfy m (U − L) 2¹⁰²⁴ ≤ L. Lean tests the latter
+inequality over all ordered pairs of excesses.
+The producer checks domain violations and constant
 samples before this outcome. See the [proof](../../../lean/UnivariateML/Family/AsymmetricPairOverflow.lean).
 
 ### Held-shape asymmetric rectangles

@@ -531,9 +531,11 @@ producer can bisect both vertical faces and tighten the existing exponential
 boxes independently on each half. The [held-shape stress test](../../../../../dev/validation/rounding/certificates/stress_shapes.md)
 also exercises subdivision of the location interval at fixed precision.
 For two distinct positive excesses in either order, a scalar score
-bracket can certify the same two coefficients. For nonconstant samples
-in the verified domain with minimum transformed shape 2⁻¹⁰⁷⁴, Lean
-certifies power overflow at the unique maximum.
+bracket can certify the same two coefficients. Comparing log scale with
+binary64 limits can also certify scale overflow or rounding to +0
+alongside the rounded power. For nonconstant samples a sufficiently
+small held shape or narrow relative excess range can prove power
+overflow at the unique maximum without a scale claim.
 A finer grid covers
 adjacent observations even at extreme exponents. The checker can reduce
 the input logs and restore the scale enclosure by an exact power of two

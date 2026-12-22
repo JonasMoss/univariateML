@@ -27,8 +27,11 @@ The [extreme held-shape sweep](../validation/rounding/certificates/stress_shapes
 certified all 168 finite pairs using 99 rectangles and 69 scalar
 brackets. Lean also certified the seven power overflows. The scalar
 proof now handles any two distinct positive excesses in either order.
-The overflow proof works beyond pairs when the smaller shape is the
-minimum subnormal and the exact excesses meet the verified bounds.
+The [general sweep](../validation/rounding/certificates/stress_shapes.md#general-pair-sweep)
+adds 212 finite positive pairs, 56 power overflows, 18 scale overflows
+and eight scales rounding to +0. The power test uses the relative range
+of the excesses and applies beyond pairs. Both scale boundary checks
+also certify the rounded power.
 
 ## Joint normal milestone
 

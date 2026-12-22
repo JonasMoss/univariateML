@@ -67,8 +67,8 @@ private theorem reciprocal_bound {A B c k w : ℝ} {y : Fin n → ℝ}
     · obtain ⟨j, _, hj⟩ := Finset.exists_min_image Finset.univ y Finset.univ_nonempty
       refine ⟨y j, fun i ↦ ?_⟩
       simp only [min_eq_left hab] at hy
-      exact (mul_le_mul_of_nonneg_left (hr i).2.le (sub_nonneg.mpr (hj i (Finset.mem_univ _)))).trans
-        (hy i j)
+      exact (mul_le_mul_of_nonneg_left (hr i).2.le
+        (sub_nonneg.mpr (hj i (Finset.mem_univ _)))).trans (hy i j)
     · obtain ⟨j, _, hj⟩ := Finset.exists_max_image Finset.univ y Finset.univ_nonempty
       refine ⟨y j, fun i ↦ ?_⟩
       simp only [min_eq_right hba] at hy

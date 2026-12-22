@@ -136,22 +136,28 @@ nice -n 10 python3 stress_pairs.py --jobs 2 /tmp/u-produce
 |---|---:|
 | General scalar certificate | 192 |
 | Rectangle certificate | 20 |
-| Certified power overflow | 49 |
-| Deferred with numerical power overflow | 7 |
-| Deferred with numerical scale overflow | 18 |
-| Deferred with numerical scale rounding to zero | 8 |
+| Certified power overflow | 56 |
+| Certified scale overflow with finite power | 18 |
+| Certified scale rounding to +0 with finite power | 8 |
 
-Lean accepted all 261 proposals on the general sweep. All 212 pairs
-matched the independent scalar calculation. The 33 deferrals are classified here by the high-precision numerical
-control only. They supply no Lean certificate. In the seven additional
-power cases the held shape exceeds the minimum subnormal and the
-observations are adjacent. The current overflow theorem uses a bound
-on the log range across all samples. A tighter bound using the observed
-log range could handle such cases.
+The 212 positive finite pairs and the 26 finite powers at the scale
+boundaries match the independent scalar calculation. Seven power
+overflows involve adjacent observations and a held shape of 2⁻¹⁰⁰⁰.
+The [relative range test](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#arbitrary-pairs-and-the-overflow-cut)
+certifies these without requiring the minimum subnormal shape.
 
-The script also exercises five separate controls for a three-level
-overflow, a constant sample, an invalid excess, a nonfinite input and
-an ordinary pair. It corrupts the sorted logs, the output words and
-the data in one general certificate per family, and tests four false
-overflow claims. Lean accepted the four valid controls, rejected the nonfinite
-deferral and rejected all 34 alterations. These are outside the table.
+Six controls outside the table test a three-level overflow, equality
+in the relative range test, a constant sample, an invalid excess,
+a nonfinite input and an ordinary pair. The script also makes 93
+alterations. It corrupts logs, words and observations for one general
+certificate per family (30), tests four false overflow claims, widens
+the seven adjacent pairs, swaps each scale outcome (26) and flips
+each corresponding power word (26).
+
+Lean accepted all 294 campaign outcomes and the five positive controls.
+It rejected the nonfinite deferral and all 93 alterations. The original
+175 cases also passed again, with all 37 alterations rejected. Together
+these sweeps cover 469 requests with no deferrals. This is coverage of
+the specified generators. Other samples can still exhaust the witness
+precision or fall between the last finite cut and the sufficient
+overflow bound.

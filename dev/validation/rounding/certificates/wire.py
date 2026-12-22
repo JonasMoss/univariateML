@@ -179,6 +179,14 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
     family = request.family
     if status == "defer" or family in STATUS_FAMILIES.get(status, ()):
         result = Certificate(request, status)
+    elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) == 2:
+        first = reader.integer(1, 0x7fefffffffffffff)
+        if reader.token() != b"asymboundary":
+            raise ValueError("missing asymmetric boundary witness")
+        h = reader.box(10**520 - 1)
+        t = reader.box(10**45 - 1)
+        logs = tuple(reader.box(10**80 - 1) for _ in range(2))
+        result = Certificate(request, status, first, z=(h, t), mode="asymboundary", pair_logs=logs)
     elif status != "ok":
         raise ValueError("unknown outcome")
     elif family in COMPACT:

@@ -37,7 +37,7 @@ def main(exe, jobs, producer_only):
     print(len(rows), "requests", sha256(batch).hexdigest())
     out, _ = run([exe], batch)
     counts = Counter()
-    pairs, expected, altered, missing = [], [], [], []
+    pairs, expected, altered = [], [], []
     seen = set()
     for (q, words), line in zip(rows, out.splitlines(keepends=True), strict=True):
         c = decode_certificate(line, q)
@@ -61,24 +61,28 @@ def main(exe, jobs, producer_only):
             if words[0] != word(math.inf):
                 raise AssertionError((q, words))
             counts[c.status] += 1
-        elif c.status == "defer":
-            if words[0] == word(math.inf):
-                counts["defer: power overflow"] += 1
-            elif words[1] == word(math.inf):
-                counts["defer: scale overflow"] += 1
-            elif words[1] == 0:
-                counts["defer: zero scale"] += 1
-            else:
-                missing.append(q)
+            if q.fixed != word(math.ulp(0.)):
+                # Widen the adjacent pair. The same shape now gives a finite power.
+                wider = replace(q, words=(q.words[0], word(2.)))
+                altered.append(pair(replace(c, request=wider)))
+        elif c.status in ("scaleoverflow", "scalezero"):
+            high = c.status == "scaleoverflow"
+            if words != (c.first, word(math.inf) if high else 0):
+                raise AssertionError((q, words, c))
+            counts[c.status] += 1
+            opposite = "scalezero" if high else "scaleoverflow"
+            altered.extend([pair(replace(c, status=opposite)),
+                            pair(replace(c, first=c.first ^ 1))])
         else:
             raise AssertionError((q, c.status))
         pairs.append(pair(c))
-        expected.append(c.status != "defer")
-    if missing or counts["poweroverflow"] < 49:
-        raise AssertionError(("lost coverage", missing, counts))
+        expected.append(True)
+    if (counts["poweroverflow"], counts["scaleoverflow"], counts["scalezero"]) != (56, 18, 8):
+        raise AssertionError(("lost coverage", counts))
     # The overflow proof works beyond pairs. Check classification priority.
     tiny = math.ulp(0.)
     controls = [([tiny, 1., sys.float_info.max], tiny, "poweroverflow"),
+                ([1., math.nextafter(1., 2.)], 2.**-972, "poweroverflow"),
                 ([1., 1., 1.], tiny, "unbounded"), ([0., 2.], tiny, "invalid"),
                 ([1., math.inf], tiny, "defer"), ([.5, 2.], 1., "ok")]
     reqs = [request("burr", xs, hold) for xs, hold, _ in controls]

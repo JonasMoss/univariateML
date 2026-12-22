@@ -141,7 +141,8 @@ The [held-shape campaign](stress_shapes.md) covers 175 two-level fits
 from the smallest subnormal held shape to the largest finite value.
 Lean accepted 99 rectangles, 69 scalar pairs and seven verified power
 overflows. The [general pair sweep](stress_pairs.py) changes both the
-excesses and their order. Run it using the same mpmath environment.
+excesses and their order. Its 294 cases include power overflow and
+both scale boundaries. Run it using the same mpmath environment.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The

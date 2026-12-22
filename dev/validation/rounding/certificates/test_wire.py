@@ -83,6 +83,20 @@ class Wire(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(bad)
 
+    def test_scale_boundary(self):
+        q = wire.Request("gb2", (1, 2), 3, 4)
+        box = wire.Box(0, 1)
+        for status in ("scaleoverflow", "scalezero"):
+            c = wire.Certificate(q, status, 1, z=(box, box), mode="asymboundary",
+                                 pair_logs=(box, box))
+            self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), q), c)
+            for bad in (replace(c, first=0), replace(c, first=0x7ff0000000000000),
+                        replace(c, second=0), replace(c, mode="asymgeneral"),
+                        replace(c, pair_logs=(box,)), replace(c, request=replace(q, words=(1,))),
+                        replace(c, request=wire.Request("cauchy", (1, 2)))):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+
     def test_disk(self):
         r = wire.Request("cauchy", (1, 2))
         c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))

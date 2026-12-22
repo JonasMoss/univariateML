@@ -243,7 +243,21 @@ private def model (family : String) (holds : List ℕ) :
 
 private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
     Parser Bool := do
-  guard ((← token) == "ok")
+  let status ← token
+  if status == "scaleoverflow" || status == "scalezero" then
+    if hn : n = 2 then
+      let ys : Fin 2 → ℕ := fun i ↦ xs (Fin.cast hn.symm i)
+      let a ← outputWord
+      guard (0 < a && a < stop)
+      guard ((← token) == "asymboundary")
+      let h ← readBox (grid 520 200)
+      let t ← readBox (grid 45 40)
+      let l ← readBox (grid 80 60)
+      let r ← readBox (grid 80 60)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Pair.Extreme f ys h t l r a (status == "scaleoverflow"))
+    else failure
+  guard (status == "ok")
   let a ← outputWord
   let b ← outputWord
   guard (0 < a && a < stop && 0 < b && b < stop)
