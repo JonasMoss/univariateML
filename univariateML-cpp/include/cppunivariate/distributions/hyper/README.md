@@ -251,4 +251,6 @@ and the rejected urn. The global likelihood upper bound remains infinite.
 
 ### Extreme d/p/q arithmetic
 
-The quantile compares directly summed survival probabilities when the upper tail is requested, instead of rounding 1-p to one. Discrete bisection checks the selected probability scale and the first attained cell. The sampler retains its original cumulative transform and primitive RNG stream.
+The log mass is minus a sum of four nonnegative deviance terms with the common deviation $(xN-mk)/N$, plus half logs and Stirling remainders. Each tail is summed outward from the argument on its lighter side: exact mass ratios with a geometric bound, or Gauss quadrature with Euler-Maclaurin end corrections where the standard deviation is large. Cost no longer grows with the support, and tails far below the double range keep their logs. A symmetric law cut at its centre returns exactly one half. See the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md).
+
+The quantile takes safeguarded Newton steps on the supplied probability scale and returns the first attained cell. The sampler retains its cumulative transform and primitive RNG stream.

@@ -987,3 +987,25 @@ TEST_CASE("hyper: large-count exploration replaces a refuted seed") {
   CHECK(retained.coef != exploratory.stop_detail.candidates.front().coef);
   CHECK(retained.loglik_lower == fit.logLik);
 }
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("hyper: deep and wide tails at bounded cost") {
+  struct Row {double x,m,N,k,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {1500,5000,10000,5000,-826.79234641827026692,-826.58963015648625589,0},
+      {3000,9000,20000,6000,-47.571699236091146994,-6.4767726872342069146e-21,-46.48606460866842056},
+      {2001000,1e7,2e7,4e6,-8.3401219905010666408,-0.14116836998873831003,-2.0275559559149453216},
+      {1499999950000000,4e15,8e15,3e15,-20.47615054647792352,-4.5601329305067815427,-0.010515765673461519633}};
+  for (const auto& t : rows) {
+    CAPTURE(t.x);
+    CHECK(std::abs(dist::dhyper(t.x,t.m,t.N,t.k,true)-t.mass)<=1e-12*std::abs(t.mass));
+    CHECK(std::abs(dist::phyper(t.x,t.m,t.N,t.k,true,true)-t.lower)<=1e-12*std::max(1.,std::abs(t.lower)));
+    CHECK(std::abs(dist::phyper(t.x,t.m,t.N,t.k,false,true)-t.upper)<=1e-12*std::max(1.,std::abs(t.upper)));
+  }
+  CHECK(dist::qhyper(-2000,5000,10000,5000,true,true)==976);
+  CHECK(dist::qhyper(.5,1e7,2e7,4e6,true,false)==2000000);
+  CHECK(dist::qhyper(rows[3].lower,4e15,8e15,3e15,true,true)==rows[3].x);
+  // Symmetric laws have an exact tie at one half.
+  CHECK(dist::qhyper(.5,1e9,2e9,1e8+1,true,false)==5e7);
+  CHECK(dist::phyper(5e7,1e9,2e9,1e8+1,false,false)==.5);
+}

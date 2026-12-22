@@ -5,6 +5,7 @@
 #include "../../core/precision.hpp"
 #include "../../core/work_budget.hpp"
 
+#include "../../special/count_tails.hpp"
 #include "../hyper/mle.hpp"
 #include <cmath>
 #include <limits>
@@ -26,13 +27,13 @@ struct NhyperResult {
 };
 
 // Total draws until the r-th white ball. P(T=x) = r/x P(H_x=r).
-// The hypergeometric saddle-point kernel avoids large log-gamma differences.
+// The hypergeometric table deviance avoids large log-gamma differences.
 inline double nhyper_log_pmf(double x, double n, double m, double r) {
   const double neginf = -std::numeric_limits<double>::infinity();
   if (r == 0) return x == 0 ? 0 : neginf;
   if (!std::isfinite(x) || x != std::floor(x) || x < r || x > n + r)
     return neginf;
-  return hyper_log_pmf(r, n + m, m, x) + std::log(r / x);
+  return special::count_tails::hyper_log_mass(r, n + m, m, x) + std::log(r / x);
 }
 
 namespace nhyper_detail {

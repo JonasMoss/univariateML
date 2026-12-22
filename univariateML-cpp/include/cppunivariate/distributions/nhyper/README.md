@@ -242,6 +242,10 @@ in `t=1/N` is one half of the sum over observations of
 diagnostic, not a global search certificate; for free `r` it applies to
 each face separately.
 
+## d/p/q/r
+
+$T\le q$ exactly when $q$ ordinary draws contain at least $r$ marked items, so both tails are hypergeometric tails. They use the outward sums described in the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md), at a cost that does not grow with the urn.
+
 ## Stop details
 
 The growing-urn face is a negative binomial translated by r, since observations count total draws. Its payload explicitly records the shift and the absence of a corresponding package family.
@@ -250,5 +254,5 @@ With composition held, a constant draw count $c\le m$ attains likelihood one at 
 
 The finite-grid combination sums can cancel at large counts in double-only
 arithmetic. Once the grid selects a winner, its reported likelihood uses the
-hypergeometric saddle-point identity for the mass, retaining the search and
+hypergeometric table deviance for the mass, retaining the search and
 tie decisions from the grid.

@@ -379,3 +379,17 @@ TEST_CASE("nhyper: exact adjacent populations with composition and stopping coun
     CHECK(4*cppunivariate::nhyper_log_pmf(2,row.coef[1]-row.coef[0],row.coef[0],1)
           == doctest::Approx(result.logLik));
 }
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("nhyper: wide tails at bounded cost") {
+  struct Row {double x,m,N,r,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {9000,5000,20000,2200,-7.0908518147013914437,-0.049867618457221030749,-3.023213611151705632},
+      {799999960000000,1e15,8e15,1e14,-19.155759882296261829,-1.2497760423363899894,-0.33766950965367856591}};
+  for(const auto &t:rows) {
+    CHECK(std::abs(cppunivariate::distributions::dnhyper(t.x,t.m,t.N,t.r,true)-t.mass)<=1e-12*std::abs(t.mass));
+    CHECK(std::abs(cppunivariate::distributions::pnhyper(t.x,t.m,t.N,t.r,true,true)-t.lower)<=1e-12*std::max(1.,-t.lower));
+    CHECK(std::abs(cppunivariate::distributions::pnhyper(t.x,t.m,t.N,t.r,false,true)-t.upper)<=1e-12*std::max(1.,-t.upper));
+    CHECK(cppunivariate::distributions::qnhyper(t.lower,t.m,t.N,t.r,true,true)==t.x);
+  }
+}
