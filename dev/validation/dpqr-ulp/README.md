@@ -1,10 +1,8 @@
 # How far are d/p/q from correct rounding?
 
-Stage 1 of the d/p/q rounding question, 2026-12-22: measure how many ulps the
-functions miss by, then remove the avoidable error. The first pass changed no
-library code. Round 1 fixed the shared causes it found, and corrected defects in
-the truth tables that it had mistaken for library errors. Round 2 went through
-the remaining quantiles.
+How many ulps the d/p/q functions miss by, before and after the work that removed
+avoidable error. Measured 2026-12-22 at commit `2aad06b49`. "Before"
+is commit `1bcaae76`, the last one ahead of that work.
 
 ## Method
 
@@ -39,9 +37,9 @@ cd univariateML-cpp/tests && mkdir -p /tmp/ulp-dump && \
 cd ../.. && python3 dev/validation/dpqr-ulp/analyse.py /tmp/ulp-dump dev/validation/dpqr-ulp/results
 ```
 
-"Before" is commit `1bcaae76`, dumped the same way and scored against the
-corrected tables with `analyse.py --truth-from NEW_DUMP OLD_DUMP OUT_DIR`. Both
-runs used g++ 13, `-O2 -DNDEBUG` and Ubuntu's Boost 1.83 headers. The R package
+The "before" dump is scored against the corrected tables with
+`analyse.py --truth-from NEW_DUMP OLD_DUMP OUT_DIR`. Both runs used g++ 13,
+`-O2 -DNDEBUG`, 80-bit long double and Ubuntu's Boost 1.83 headers. The R package
 uses the BH headers, whose version may differ.
 
 Outputs: [summary.csv](results/summary.csv),
@@ -52,90 +50,95 @@ kind) and [max-ulps.csv](results/max-ulps.csv), with the earlier
 
 ## Results
 
-Cumulative share of values within $k$ ulps of the stored truth, before → after.
-"0" means correctly rounded.
+Cumulative share of values within $k$ ulps of the stored truth, before → now.
+"0" means correctly rounded. Modifier variants count as discrete, except `tnorm`.
 
 | kind | n | 0 | ≤1 | ≤64 | ≤2²⁰ |
 |---|---|---|---|---|---|
-| log density, continuous | 40,956 | 54.0 → 55.4% | 86.0 → 87.2% | 98.8 → 98.9% | 99.6 → 99.6% |
-| log density, discrete | 30,167 | 56.5 → 65.1% | 81.0 → 87.9% | 99.9 → 99.9% | 100 → 100% |
-| log probability, $\lvert v\rvert\ge1$, continuous | 38,127 | 62.8 → 71.7% | 89.2 → 94.0% | 99.5 → 99.7% | 100 → 100% |
-| log probability, $\lvert v\rvert\ge1$, discrete | 28,764 | 59.5 → 80.2% | 80.1 → 93.7% | 97.7 → 100% | 100 → 100% |
-| log probability, mid, continuous | 11,610 | 48.1 → 56.7% | 72.6 → 82.6% | 99.3 → 99.8% | 100 → 100% |
-| log probability, mid, discrete | 7,380 | 30.8 → 49.3% | 56.1 → 84.6% | 90.8 → 98.7% | 100 → 100% |
-| log probability, near 0, continuous | 32,175 | 24.8 → 33.1% | 27.4 → 38.7% | 74.1 → 80.9% | 99.5 → 100% |
-| log probability, near 0, discrete | 24,190 | 36.1 → 55.9% | 39.1 → 65.5% | 75.5 → 90.5% | 95.6 → 100% |
-| quantile, continuous | 51,944 | 61.1 → 89.0% | 72.1 → 97.6% | 94.4 → 99.9% | 100 → 100% |
-| quantile, discrete | 8,738 | 97.7 → 98.4% | 97.8 → 98.6% | 98.3 → 99.4% | 100 → 100% |
+| log density, continuous | 19,181 | 54.2 → 55.7% | 81.1 → 82.8% | 97.5 → 97.7% | 99.1 → 99.1% |
+| log density, discrete | 51,942 | 55.4 → 60.8% | 84.9 → 89.9% | 99.9 → 99.9% | 100 → 100% |
+| log probability, $\lvert v\rvert\ge1$, continuous | 18,147 | 55.2 → 74.1% | 80.3 → 90.7% | 98.9 → 99.4% | 100 → 100% |
+| log probability, $\lvert v\rvert\ge1$, discrete | 48,744 | 63.7 → 79.7% | 87.1 → 97.4% | 98.7 → 100% | 100 → 100% |
+| log probability, mid, continuous | 6,010 | 35.6 → 52.4% | 59.6 → 78.7% | 98.7 → 99.6% | 100 → 100% |
+| log probability, mid, discrete | 12,980 | 44.1 → 54.1% | 69.3 → 85.5% | 94.8 → 99.8% | 100 → 100% |
+| log probability, near 0, continuous | 14,205 | 35.8 → 54.9% | 37.2 → 63.6% | 68.4 → 84.4% | 99.0 → 100% |
+| log probability, near 0, discrete | 42,160 | 27.6 → 37.1% | 30.8 → 46.2% | 76.9 → 86.7% | 97.5 → 100% |
+| quantile, continuous | 44,190 | 54.3 → 87.3% | 67.2 → 97.1% | 93.4 → 99.9% | 100 → 100% |
+| quantile, discrete | 16,492 | 98.8 → 99.1% | 98.8 → 99.2% | 99.1 → 99.6% | 100 → 100% |
 
-After round 1 alone, 67.1% of continuous quantiles were correctly rounded and
-79.6% were within 1 ulp. Tables whose worst quantile is more than 64 ulps off
-fell from 69 of 104 to 13 over both rounds.
+Tables whose worst quantile is more than 64 ulps off fell from 69 of 104 to 13.
+Of 274,051 values, 57,710 are closer to the truth than before and 7,130 are
+further away, 960 of those by more than 4 ulps.
 
-Of 274,051 values, 49,901 moved closer to the truth over both rounds and 2,869
-moved away, 223 of those by more than 4 ulps. The largest quantile among these
-223 went from 18 to 150 ulps ($3\times10^{-14}$ relative, `bnbinom` at
-$p=10^{-300}$). In round 2 alone 27,189 moved closer and 48 moved away by more
-than 4 ulps. Eight of those 48 are quantiles, the worst at 22 ulps; the others
-are log probabilities, mostly near 0.
+### What got worse
 
-## What was wrong, and what changed
+The [silent-failure fixes](../silent-failures/README.md) removed wrong finite
+answers at extreme parameters and cost some digits at tabulated points. All of
+these stay inside the contract, whose floor on log values is absolute.
 
-1. **Exp of a sum of logs.** $\exp(\log a+\log b)$ multiplies the rounding error
-   by the size of the logs. `exp`, `gamma`, `weibull` and `unif` all missed the
-   lower quantile at $p=10^{-300}$ by the same 547 ulps for this reason. The
-   elementary families now use natural-scale quotients, powers and roots with an
-   `fma` residual correction, and go through logs only outside the normal range
-   (`special/tails.hpp`).
-2. **Solvers that stopped early.** The `slash`, `bhatt` and `nig` quantiles ended
-   a bisection at a bracket worth thousands of ulps. They now finish with Newton
-   or Halley steps. They are also several times faster.
-3. **Recurrences in logs.** `pig` accumulated $k$ rounded logs. It now runs the
-   ratio recurrence in two-word arithmetic.
-4. **Lost tails next to probability 1.** `dlaplace`, `gev`, `unif`, `cmb`,
-   `sgomp` and `naka` returned a log probability of exactly 0 at about 590 rows
-   whose truth is a tiny negative number. They now use the complementary tail.
-5. **Cancellation in products of parameters.** `lomax` with $\lambda=10^{-8}$,
-   $\kappa=10^{8}$ at $x=10^{-30}$ has log density $2.09\times10^{-17}$, because
-   the exact binary product $\lambda\kappa$ is $1+2.1\times10^{-17}$. The first
-   pass returned the wrong sign.
+- `pareto4` log densities that are nearly 0 lose relative accuracy. One row
+  returns $-1.0\times10^{-100}$ for $-2\times10^{-100}$; 17 rows are more than 64
+  ulps off.
+- `bnbinom` log densities near $-10^{-8}$ are off by up to $4\times10^{-8}$
+  relative, and its worst quantile went from 511 to 711 ulps (it was
+  120,627 before the first round).
+- `skellam` log densities went from at most 1 ulp to at most 12.
+- `nhyper` has 21 near-0 log probabilities beyond 64 ulps.
 
-Round 2 took the quantiles one group at a time.
+## What removed the error
 
-6. **One more Newton step, against the caller's own $p$.** Gamma, beta and
-   Student quantiles were solved in $\log x$ or the log odds from a rounded
-   $\log p$, then exponentiated. They now end with a Newton step whose residual
-   is formed from $p$ as supplied, and the step is kept as a second word until
-   the last rounding (`special/gamma_inverse.hpp`, `special/beta_tails.hpp`).
-7. **Closed forms in two words.** The extreme-value, Pareto, Burr and related
-   quantiles compute their exponents in two-word arithmetic
-   (`special::two_word`). They cost 3 to 5 times more, about a microsecond.
-8. **The tie fuzz on discrete quantiles.** Above $2^{53}$ the 64-epsilon band
-   spanned up to $1.2\times10^{5}$ neighbouring doubles. It now moves the answer
-   by at most one ([decision](../../roadmap/decisions.md), 2026-12-22).
-9. **Discrete tails.** The `skellam` log probabilities near 0 with no correct
-   digits took the log of a probability already rounded to 1. `zeta` stopped its
-   Euler–Maclaurin series early, and `lgser` summed the wrong tail.
-10. **Two large beta shapes.** Boost's incomplete beta loses accuracy as
-    $\sqrt{\text{shape}}$ grows: past the contract near $10^{10}$, and 0.007
-    instead of 0.5 at $x=1/2$ with both shapes $10^{20}$, with no error signal.
-    With both shapes at least $10^5$ the tail is now a direct integral in log odds
-    (`special/beta_large.hpp`). The truth tables have few such shapes, so this gain
-    hardly shows above; see the [references](../beta-large/references.py).
+1. **No exp of a sum of logs.** $\exp(\log a+\log b)$ multiplies the rounding error
+   by the size of the logs, 547 ulps at $p=10^{-300}$. The elementary families use
+   natural-scale quotients, powers and roots with an `fma` residual correction, and
+   go through logs only outside the normal range (`special/tails.hpp`).
+2. **Exponents in two words.** An error in an exponent of $-690$ is multiplied by
+   690. The extreme-value, Pareto and Burr quantiles, `nig` tails and `skellam`
+   tails carry a second word (`special::two_word`). For `skellam` that took the
+   near-0 values beyond 64 ulps from 755 of 2,447 to none; the worst is now 6.
+3. **A last Newton step against the caller's own $p$.** Gamma, beta and Student
+   quantiles end with a residual formed from $p$ as supplied
+   (`special/gamma_inverse.hpp`, `special/beta_tails.hpp`). `slash`, `bhatt` and
+   `nig` no longer stop at a bisection bracket.
+4. **The complementary tail.** Log probabilities whose truth is a tiny negative
+   number come from the other tail, not from a probability already rounded to 1.
+5. **Recurrences on ratios.** `pig` runs its recurrence in two-word arithmetic
+   instead of accumulating rounded logs.
+6. **Direct integration for two large beta shapes** (`special/beta_large.hpp`,
+   [references](../beta-large/references.py)). Boost's incomplete beta passes the
+   contract near shapes of $10^{10}$ with no error signal.
+7. **The tie fuzz on discrete quantiles** moves an answer by at most one above
+   $2^{53}$ ([decision](../../roadmap/decisions.md), 2026-12-22).
 
-Three groups also became much faster: gamma quantiles went from about 12 ms to
-5 µs per call, `sn` from 1.1 ms to 4 µs, and `zeta` from 4.4 to 0.2 ms.
+## Counts beyond the tables
 
-### Corrections to the first pass
+The truth tables hold few large counts, so these laws were also compared with
+independent mpmath sums at random parameters, old code against new (evidence class:
+independent numerical). "Old" is commit `a34204873`. Errors are relative; logs are
+measured against $\max(1,|v|)$, except in the `skellam` row, where they are relative
+too. The results were the same without 80-bit long double.
 
-The first version of this note blamed the near-0 losses on code that takes the
-log of a probability near 1. Mostly that was wrong. The shared code already used
-`log1mexp`, and many of the misses were **defects in the truth tables**: 4,327
-stored log probabilities were 0 although the exact value is a tiny negative
-number, and 588 more had lost digits. They lie in 24 tables and are now
-corrected. The test had not caught them because both values meet the contract's
-absolute floor. The truth check now also rejects a positive log probability.
+| law | draws | old | new |
+|---|---|---|---|
+| `skellam`, rates $10^{-3}$ to $10^{15}$, near-0 logs | 1,500 | median 49, worst 2,700 machine epsilons | median 0.7, worst 26 |
+| `tpois`, `tbinom`, counts $10^8$ to $10^{16}$ | 150 | NaN for 194 of 403 values, 110 ms per call | no NaN, worst $1.9\times10^{-13}$, 0.14 ms |
+| `tpois`, `tbinom`, counts 10 to $10^8$ | 200 | worst $7\times10^{-14}$, 1.3 ms | worst $1.1\times10^{-13}$, 0.2 ms |
+| `cmb`, sizes $10^3$ to $2\times10^4$ | 200 | worst $5.5\times10^{-12}$, 0.72 ms | worst $1.8\times10^{-13}$, 0.05 ms |
+| `cmb`, sizes $2\times10^4$ to $10^7$ | 80 | worst $1.35\times10^{-10}$, 259 ms | worst $2.1\times10^{-13}$, 0.1 ms |
 
+Truncated log probabilities at ordinary counts got slightly worse: the worst error
+went from $5.5\times10^{-16}$ to about $8\times10^{-14}$, because wide windows are now
+integrated instead of added cell by cell. The `cmb` tables are unchanged up to size
+1000. At $10^4$ a quantile of a nearly flat law ($\nu=10^{-3}$) takes 1.4 ms
+instead of 1.2. Every other case timed above that size limit was faster.
+
+[count_references.py](count_references.py) prints the mpmath values stored in the
+regression tests for these laws.
+
+## The truth tables
+
+The first pass found 4,327 stored log probabilities equal to 0 where the exact value
+is a tiny negative number, and 588 more with lost digits, in 24 tables. They are
+corrected, and the truth check now rejects a positive log probability.
 [refresh_tails.py](refresh_tails.py) recomputes stored log tails at a table's own
 points and reports or writes the differences:
 
@@ -146,39 +149,37 @@ python3 dev/validation/dpqr-ulp/refresh_tails.py --digits 250 pig binom
 Eighty digits are not always enough. Routes that sum to a point and subtract
 from 1 have an absolute error near $10^{-80}$, which already spoils tails around
 $10^{-70}$. `pig`, `binom`, `bbinom` and `tpois` needed 250 digits. Where one
-tail is exactly 0 the tool leaves it and sets the other to exactly 1; this
-removed three impossible positive log probabilities from `zmbinom`. Rows of
+tail is exactly 0 the tool leaves it and sets the other to exactly 1. Rows of
 `zipf`, `zib`, `zmbinom` and `ztbinom` that need a dossier density are otherwise
 skipped.
 
 ## What remains
 
-- **Near-0 log probabilities.** About a fifth of the continuous rows are still
-  more than 64 ulps off. These are values such as $-10^{-300}$, a natural-scale
-  tail in disguise: an error in its exponent is multiplied by about 690. Removing
-  it takes the exponent in two words, as `nig` now does.
+- **Near-0 log probabilities.** 16% of the continuous and 13% of the discrete rows
+  are more than 64 ulps off. These are values such as $-10^{-300}$, a natural-scale
+  tail in disguise, and need the exponent in two words. `pois`, `binom` and
+  `nbinom` still exponentiate a rounded log, and their modifier variants inherit it.
 - **Densities crossing zero on the log scale** (`betapr`, `gompertz`,
   `invburr` and others) cancel, which leaves a small absolute error
   ($2\times10^{-13}$ in the worst `invburr` row) on a value near 0. That is why
-  0.4% of continuous log densities exceed $2^{20}$ ulps.
+  0.9% of continuous log densities exceed $2^{20}$ ulps.
 - **Ill-conditioned quantiles.** `nig` quantiles near $10^{-9}$ beside a center of
   order 1 still miss by up to $3.9\times10^{8}$ ulps, with an absolute error near
   $10^{-16}$. Fixing them needs the CDF beyond double precision.
 - **Heavy-tailed discrete quantiles** (`zeta`, `yulesimon`, `bnbinom`) miss by up
-  to 541 ulps for log inputs. The computed log probability moves in steps of
+  to 711 ulps, mostly for log inputs. The computed log probability moves in steps of
   about $\varepsilon\lvert\log p\rvert$, which spans many doubles in $x$. The
   `bnbinom` CDF also still exponentiates logs unless one shape is 1.
 - **Quantiles beside a cancelling center** (`sged`, `emg`, `sn`, `st`, `sstd`)
   keep a small absolute error, up to 354 ulps in one `sged` row.
 - **A few closed forms at extreme log inputs**, such as `rayleigh` at
   $\log p=-800$ (423 ulps), still go through one-word logs.
-- **Slow quantiles, as before.** `qst` with $10^6$ to $10^8$ degrees of freedom at
-  extreme $p$ takes up to 0.9 s to refuse, and `qpig` with extreme parameters
-  can take several seconds.
+- **Wide windows and flat laws** are integrated to about $10^{-13}$ relative. That
+  is the floor for `tpois`, `tbinom` and large `cmb` sums.
 
 ## What this says about correct rounding
 
-Most continuous quantiles are now close to faithful: 97.6% of the tabulated ones
+Most continuous quantiles are now close to faithful: 97.1% of the tabulated ones
 are within 1 ulp, and in the simplest families, such as `exp`, all log
 probabilities are too. Correct rounding itself still needs a rounding test and a fallback, as in the
 [MLE work](../../correct-rounding/README.md): rigorous enclosures for log

@@ -59,9 +59,15 @@ def bin_of(d):
     return ">2^20"
 
 
-def discrete(family):
-    readme = DIST / family / "README.md"
-    return readme.exists() and "type: integer" in readme.read_text()
+def discrete(path):
+    """Whether a dump holds a count law. Modifier variants have no dossier of
+    their own: they count if every tabulated quantile is a whole number."""
+    readme = DIST / path.stem / "README.md"
+    if readme.exists():
+        return "type: integer" in readme.read_text()
+    with path.open() as f:
+        quantiles = [float(row[6]) for row in csv.reader(f) if row[0] == "q"]
+    return all(q.is_integer() for q in quantiles if math.isfinite(q))
 
 
 def rows(path, other):
@@ -84,7 +90,7 @@ def main(dump, out, other=None):
     skipped = Counter()              # family -> ambiguous quantile rows
     for path in sorted(dump.glob("*.csv")):
         fam = path.stem
-        group_suffix = "/discrete" if discrete(fam) else "/continuous"
+        group_suffix = "/discrete" if discrete(path) else "/continuous"
         for kind, point, at, lower, log, ours, truth, ambiguous in rows(path, other):
             o, t = float(ours), float(truth)
             if kind == "q" and math.isnan(t):

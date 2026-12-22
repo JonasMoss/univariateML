@@ -4,7 +4,7 @@
     python3 dev/validation/dpqr-ulp/count_references.py [skellam] [truncated] [cmb]
 
 Prints every value those tests store. Each is computed at two precisions and the
-run fails unless they agree to 1e-25. Needs mpmath only; about two minutes.
+run fails unless they agree to 1e-25. Needs mpmath only; about half a minute.
 
 Skellam, Poisson and binomial tails are the mean of the generating function over
 a circle, at 60 digits or more. The number of nodes is increased by a third as a
