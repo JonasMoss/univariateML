@@ -19,6 +19,7 @@ const auto held = certified64::fit_held(x, certified64::Family::Weibull,
                                         certified64::Free::Shape, 1.25);
 ```
 
+For seven Student scale configurations and joint Birnbaum–Saunders see the [rational searches](rational64.md).
 For ten additional families see the [fixed-width exact fits](exact64.md).
 Those calls also distinguish multiple maximizers, unattained limits and
 overflow. Check `in_domain` before using rounded parameters.

@@ -54,7 +54,7 @@ theorem product_has {a b : Box} {x y : ℝ} (hx : a.Has x) (hy : b.Has y) :
 
 def inverse (k : Box) : Box := ⟨k.hi⁻¹, k.lo⁻¹⟩
 
-private theorem inverse_has {k : Box} {u : ℝ} (hp : 0 < k.lo) (hk : k.Has u) :
+theorem inverse_has {k : Box} {u : ℝ} (hp : 0 < k.lo) (hk : k.Has u) :
     (inverse k).Has u⁻¹ := by
   have h : 0 < (k.lo : ℝ) := Rat.cast_pos.mpr hp
   unfold Box.Has inverse

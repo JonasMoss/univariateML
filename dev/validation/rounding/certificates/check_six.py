@@ -1,0 +1,134 @@
+"""Replay the joint Cauchy disk and five held-shape rectangle producers.
+
+Use the same Lean environment and producer executable as check_bridge.py.
+The expected words come from CauchyDiskChecks.lean and
+AsymmetricPublicChecks.lean, independently of the C++ proposal.
+"""
+import argparse
+from dataclasses import replace
+import math
+from pathlib import Path
+
+from check_bridge import pair, run, verify
+from check_rational import word
+from wire import Box, Request, decode_certificate, encode_certificate, encode_request
+
+
+def request(family, xs, *holds):
+    return Request(family, tuple(map(word, xs)), *map(word, holds))
+
+
+def fixtures():
+    x = [-2., -1., 1., 2., 3.]
+    m, s = 0x3ff274e89e587db4, 0x3ff5bc029c33a365
+    yield request("cauchy", x), (m, s)
+    yield request("cauchy", [-t for t in x]), (m + 2**63, s)
+    # Reflection fixes location at positive zero, and scale is sqrt(2).
+    yield request("cauchy", [2., -2., 1., -1.]), (0, 0x3ff6a09e667f3bcd)
+    y, shifted = [.5, 2.], [1.5, 3.]
+    k, scale = 0x3fff148944ee85fa, 0x3ffb0cb62a6ff95e
+    yield request("gb2", y, 2., 1.), (k, scale)
+    yield request("fpareto", shifted, 2., 1., 1.), (k, scale)
+    yield request("burr", y, 2.), (k, scale)
+    yield request("pareto4", shifted, 2., 1.), (k, scale)
+    yield request("invburr", y, 2.), (k, 0x3fe2ed9b6e7bcd9f)
+
+    # Equal counts at scale/2 and 2*scale give t = k log 2 and
+    # A*t*tanh(t/2) = 1. Words from 90-digit decimal bisection.
+    sym = (0x4001d03447ea04d2, word(1.))
+    yield request("gb2", y, 1., 1.), sym
+    yield request("fpareto", shifted, 1., 1., 1.), sym
+    yield request("burr", y[::-1], 1.), sym
+    yield request("pareto4", shifted, 1., 1.), sym
+    yield request("invburr", y, 1.), sym
+    yield request("gb2", [4., 1., 4., 1.], 2., 2.), (0x3ff8171516e3e39f, word(2.))
+
+    # A deferral carries no likelihood classification.
+    yield request("cauchy", [0., -0., 1., 2.]), None
+    yield request("cauchy", [1., 2., math.inf]), None
+    yield request("gb2", y, -1., 1.), None
+    yield request("fpareto", shifted, 2., 1., math.nan), None
+    yield request("burr", [1., 1.], 2.), None
+    yield request("pareto4", shifted, 2., 1.5), None
+    yield request("invburr", y, 0.), None
+
+
+BAD = [b"U1 gb2 1 0 1", b"U1 fpareto 1 0 1 2", b"U1 fpareto 1 0 1 2 3 4",
+       b"U1 pareto4 1 0 1", b"U1 burr 1 0 01", b"U1 cauchy 1 0 1"]
+
+
+def produce(exe):
+    cases = list(fixtures())
+    batch = b"".join(s + b"\n" for s in BAD) + b"".join(encode_request(r) for r, _ in cases)
+    out, _ = run([exe], batch)
+    lines = out.splitlines(keepends=True)
+    if lines[:len(BAD)] != [b"error\n"] * len(BAD):
+        raise AssertionError("producer accepted malformed request")
+    records = []
+    for (req, words), line in zip(cases, lines[len(BAD):], strict=True):
+        c = decode_certificate(line, req)
+        found = (c.first, c.second) if c.status == "ok" else None
+        if words != found or encode_certificate(c) != line:
+            raise AssertionError((req, words, line))
+        records.append(c)
+    count = sum(c.status == "ok" for c in records)
+    print(f"producer: {count} known pairs, {len(records)-count} deferrals, {len(BAD)} malformed")
+    return records
+
+
+def alterations(records):
+    seen = set()
+    for c in records:
+        r = c.request
+        if c.mode == "disk" and c.first == 0:
+            yield "negative zero center", pair(replace(c, first=word(-0.)))
+            wrong = replace(r, words=(word(3.), *r.words[1:]))
+            yield "broken reflection", pair(replace(c, request=wrong))
+        if c.status != "ok" or r.family in seen:
+            continue
+        seen.add(r.family)
+        for field in ("first", "second"):
+            yield field, pair(replace(c, **{field: getattr(c, field) ^ 1}))
+        for field in ("fixed", "threshold", "third"):
+            value = getattr(r, field)
+            if value is None:
+                continue
+            changed = replace(r, **{field: value ^ 1})
+            yield "stale hold", encode_request(changed) + encode_certificate(c)
+            bad = replace(r, **{field: word(math.inf)})
+            yield "nonfinite hold", pair(replace(c, request=bad))
+        if c.mode == "disk":
+            m, s, _, u, v = c.disk
+            yield "radius", pair(replace(c, disk=(m, s, 10**50, u, v)))
+            yield "moment", pair(replace(c, disk=(*c.disk[:4], 0)))
+            wrong = replace(r, words=(r.words[0],)*len(r.words))
+            yield "half mass", pair(replace(c, request=wrong))
+        elif r.family == "fpareto":
+            zero = Box(0, 0)
+            for field in ("scale_box", "c", "k"):
+                yield field, pair(replace(c, **{field: zero}))
+            yield "log excess", pair(replace(c, z=(zero, *c.z[1:])))
+            for i in range(0, len(c.faces), len(r.words)):
+                bad_faces = c.faces[:i] + (zero,) + c.faces[i+1:]
+                yield "face", pair(replace(c, faces=bad_faces))
+            yield "changed minimum", pair(replace(c, request=replace(r, third=word(0.))))
+    for raw in BAD:
+        yield "malformed", raw + b"\n" + raw + b" defer\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("producer", type=Path)
+    parser.add_argument("--producer-only", action="store_true")
+    args = parser.parse_args()
+    records = produce(args.producer.resolve())
+    if not args.producer_only:
+        rows = [(c.request.family, pair(c), b"accept\n" if c.status == "ok" else b"reject\n")
+                for c in records]
+        rows.extend((name, data, b"reject\n") for name, data in alterations(records))
+        rows.append(("recovery", pair(records[0]), b"accept\n"))
+        verify("Cauchy and asymmetric", rows)
+
+
+if __name__ == "__main__":
+    main()

@@ -7,10 +7,13 @@
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
-covers **all 29 C++ configurations** in a separate Lean process.
-For the 14 exact, five joint profile and ten held profile fits, replay
-uses the original words, including any hold and Fréchet threshold.
+covers **43 configurations** in a separate Lean process. These include
+all 37 configurations in the header-only fitter. The standalone C++
+producer adds joint Cauchy and five models with held shapes. These six
+routes require Lean acceptance before either word can be used.
+Replay uses the original sample and held words.
 The producer can still defer on individual samples.
+The [eight rational searches](../validation/rounding/native/rational64.md) matched independent Python arithmetic and Lean replay on 206 requests.
 
 **The joint normal fit now runs from sample words alone in Lean.**
 [WordFit.fit_correct](../lean/UnivariateML/Family/NormalFit.lean) proves
@@ -37,10 +40,9 @@ proposed words on acceptance. Failed checks remain inconclusive.
 Two strict score signs certify the single free word. A separate reflection
 test handles exact logistic centers when spread is held.
 
-This brings Lean coverage to **29 fitting configurations across 15 families**
-in the C++17 research API.
+The [native inventory](coverage.md) now covers **37 configurations across 21 families**.
 Five families have a joint fit and two one-free-parameter fits each. Ten
-more families share 14 exact fits. The installed package retains its
+more families share 14 fixed-width fits. Six families share eight rational searches. The installed package retains its
 [existing accuracy contract](../design/accuracy-contract.md).
 
 | Question | Start here |

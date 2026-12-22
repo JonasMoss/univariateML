@@ -4,8 +4,11 @@
 [three-level formula](README.md#cauchy-with-exactly-three-distinct-levels) ·
 [Lean existence and uniqueness](../../../lean/UnivariateML/Family/Cauchy.lean)
 
-The disk test and the implication from stationarity to global optimality
-below are hand proofs. The standard-library checker is a validation pilot.
+[CauchyChord](../../../lean/UnivariateML/Family/CauchyChord.lean)
+proves that the two score equations suffice for global optimality on
+any sample. For strict half-mass, `joint_of_moment_zero` proves uniqueness
+from the two rational first-moment equalities with positive squared scale.
+The standard-library checker is a validation pilot.
 It leaves the C++ fitter unchanged. It applies to joint fits only.
 
 ## Why a stationary point suffices
@@ -58,8 +61,75 @@ With rational $m,q,r$ both squared moduli are rational. For $X=|U|^2$,
 $Y=r^2|V|^2$ and nonnegative right side $H$, the test reduces to
 $G=H^2-X-Y\ge0$ and $G^2\ge4XY$. The checker compares both bounds for
 each coefficient against its nearest-even cell, squaring only nonnegative
-distances or cuts. At radius zero this verifies the three-level formula
+distances or cuts. Lean's `disk_gap_iff` proves the two squaring steps.
+The Python cell comparison for general rational squared scales remains outside Lean.
+At radius zero this verifies the three-level formula
 by substitution into both scores, even when the scale is irrational.
+
+## A radial proof without a fixed point theorem
+
+The [Lean radial bound](../../../lean/UnivariateML/Family/CauchyChord.lean)
+handles the scalar step below. [CauchyDisk](../../../lean/UnivariateML/Family/CauchyDisk.lean)
+now proves the reduction for every attained joint maximum using real
+coordinates. The hypotheses are bounds $U,V$ on the two moment lengths,
+$0\le U$, $0\le V\le n$, and the displayed disk test for a positive radius.
+[CauchyDiskCheck](../../../lean/UnivariateML/Family/CauchyDiskCheck.lean)
+checks these inequalities using original binary64 sample words, a rational
+center $(m,s)$, rational radius $0<r<1$ and rational bounds $U,V$.
+It also checks strict half-mass and both signed rounding cells. Its
+`certified` theorem establishes the unique maximum and nearest-even
+rounding of both coordinates. The Python checker allows a rational
+squared scale even when its square root is irrational. That more general
+representation remains outside the Lean word checker.
+
+Under strict half-mass, take the attained maximum and write its disk
+coordinate as $w=d e^{iθ}$, with $0≤d<1$. For each sample point set
+$h_i=\Re(e^{-iθ}u_i)$. Then $\sum h_i≤|U|$ and
+$2\sum(1-h_i^2)≥n-|V|$ by taking real parts of the rotated moments.
+The zero scores at the maximum give $F(w)=0$. Taking the real part
+after rotation by $-θ$ yields
+
+$$
+\sum h_i = \sum \frac{2d(1-h_i^2)}{1+d^2-2d h_i}.
+$$
+
+If $d>r>0$, bound the denominators above by $(1+d)^2$ and use the
+increase of $d/(1+d)^2$ on $[0,1)$. This implies
+
+$$
+|U| ≥ \frac{r(n-|V|)}{(1+r)^2}
+≥ (r-2r^2)(n-|V|)
+> r(n-|V|)-\frac{2nr^2}{1-r},
+$$
+
+contradicting the certificate. Thus $d≤r$. Radius zero needs no radial
+argument, since the two rational scores then vanish exactly.
+
+In the real-coordinate proof take the proposed center $(m,s)$ and
+the maximum $(l,t)$. With $a=(l-m)/s$, $b=t/s$ and the chord notation
+above, let $D_i=A+B\cdot p_i$. Reversing the roles gives the same
+constant $A$ and a new linear part. By the score equations at the
+maximum, $\sum_i(D_i^{-1}-A)=0$. For $L=|B|>0$, set
+$h_i=-B\cdot p_i/L$ and $d=L/(A+1)$. Substitution gives
+
+$$
+\frac{D_i^{-1}-A}{L}=h_i-\frac{2d(1-h_i^2)}{1+d^2-2dh_i}.
+$$
+
+The projected moment bounds follow by applying the two-dimensional
+Cauchy–Schwarz inequality to the unit direction and its double angle.
+Thus `Disk.localized` gives
+$(l-m)^2+(t-s)^2\le r^2((l-m)^2+(t+s)^2)$, also immediate for $L=0$.
+For $r<1$, `Disk.box` deduces both coordinate bounds used by the checker.
+
+## Executable Lean example
+
+[The five-level check](../../../validation/rounding/CauchyDiskChecks.lean)
+uses observations −2, −1, 1, 2 and 3. It takes the center from the
+Python proposal below, radius $2^{-122}$ and moment bounds $U=r,V=2$.
+The location and scale words are `3ff274e89e587db4` and `3ff5bc029c33a365`.
+A one-ulp change to either word or reducing the first moment bound to
+zero causes rejection. No numerical optimizer runs inside the proof.
 
 ## Reproduce
 
@@ -83,3 +153,39 @@ words. The seed may fail or the disk may be too broad for a rounding cell,
 especially near exact zero or a midpoint. The checker returns
 `inconclusive` on a failed bound. Rational sums can have large denominators
 as the number of distinct observations grows.
+
+## C++ disk producer
+
+The [U1 producer](../../../validation/rounding/certificates/cauchy.hpp)
+requires every atom to have strictly less than half the mass. Starting
+from the median and upper median absolute deviation, it solves the
+linearized disk equation $nw-V\bar w=U$ and takes the tangent step
+$2isw$. It limits the sum of absolute coordinate changes to half the
+current scale and backtracks on likelihood ratios for large steps.
+The iteration and stopping rule only supply a center.
+
+The producer quantizes $m,s$ to a grid with denominator $D=10^{50}$
+and recomputes the moments from the original binary64 values and the
+quantized center. Integer arithmetic accumulates the first moment over
+a common denominator and the second over its square. The integer square
+root gives each Euclidean length rounded up in units of $1/D$ after
+checking the squared inequality. Call the resulting integer bounds
+$U_0,V_0$. The radius numerator is
+$R=1+\lfloor 2U_0 D/(nD-V_0)\rfloor$ for a strictly positive denominator.
+The producer checks $0<R<D$ and the exact disk inequality
+
+$$
+\big(R(nD-V_0)-U_0 D\big)(D-R) \ge 2nR^2 D.
+$$
+
+The producer requires strict inclusion of both coordinate boxes in
+their proposed rounding cells, with one special case. If each sorted
+observation equals the negative of its reversed partner, reflection
+preserves the likelihood. Uniqueness forces the location to zero.
+The producer sets the center to zero, emits the positive zero word
+and still checks the disk and the scale cell. Examples include
+$[-1,0,1]$ and $[2,-2,1,-1]$.
+
+Grid limits, an unresolved cell, a failed refinement or a failed disk
+test give `defer`. Only accept the result after independent
+[U1 replay](../../../validation/rounding/certificates/README.md).

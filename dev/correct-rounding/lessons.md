@@ -10,7 +10,7 @@ models**, even though the two exact answers differ by far less than one
 floating-point step.
 
 This example explains much of what we learned in building correctly
-rounded estimators for [29 configurations across 15 families](coverage.md).
+rounded estimators for the first [29 configurations across 15 families](coverage.md).
 The work lives in a research implementation. The installed package retains
 its [existing accuracy contract](../design/accuracy-contract.md).
 

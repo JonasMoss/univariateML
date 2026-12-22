@@ -1,3 +1,11 @@
+import UnivariateML.Family.CauchyDiskCheck
+import UnivariateML.Family.PortableRational
+import UnivariateML.Family.CauchyDisk
+import UnivariateML.Family.AsymmetricLogisticPublic
+import UnivariateML.Family.CauchyChord
+import UnivariateML.Family.HuberActive
+import UnivariateML.Family.AsymmetricLogisticCheck
+import UnivariateML.Family.GompertzCheck
 import UnivariateML.Family.AsymmetricLogisticBracket
 import UnivariateML.Family.StudentScaleCheck
 import UnivariateML.Family.FatigueSearch
@@ -251,3 +259,41 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TDist.Check.ordinary
 #print axioms UnivariateML.TDist.Check.standardized
 #print axioms UnivariateML.TDist.Check.boundary_cases
+
+#print axioms UnivariateML.Cauchy.joint_of_scores
+#print axioms UnivariateML.Cauchy.joint_of_moment_zero
+#print axioms UnivariateML.Cauchy.radial_bound
+#print axioms UnivariateML.Cauchy.disk_gap_iff
+#print axioms UnivariateML.Huber.joint_all_tail
+#print axioms UnivariateML.Huber.joint_active
+#print axioms UnivariateML.Huber.joint_active_singleton
+#print axioms UnivariateML.Huber.quadratic_cut
+#print axioms UnivariateML.Huber.Active.test_correct
+#print axioms UnivariateML.Huber.Active.word_correct
+#print axioms UnivariateML.AsymmetricLogistic.Check.bounds
+#print axioms UnivariateML.AsymmetricLogistic.Check.correct
+#print axioms UnivariateML.Gompertz.Check.endpoint
+#print axioms UnivariateML.Gompertz.Check.bracket
+#print axioms UnivariateML.Gompertz.Check.correct
+#print axioms UnivariateML.Gompertz.Check.certified
+#print axioms UnivariateML.AsymmetricLogistic.Check.words
+
+#print axioms UnivariateML.PortableRational.excess_cast
+#print axioms UnivariateML.PortableRational.fatigue_correct
+#print axioms UnivariateML.PortableRational.ordinary
+#print axioms UnivariateML.PortableRational.standardized
+#print axioms UnivariateML.PortableRational.half_joint
+#print axioms UnivariateML.PortableRational.support
+#print axioms UnivariateML.PortableRational.boundary
+#print axioms UnivariateML.PortableRational.half_held
+#print axioms UnivariateML.Cauchy.Disk.scores
+#print axioms UnivariateML.Cauchy.Disk.localized
+#print axioms UnivariateML.Cauchy.Disk.box
+#print axioms UnivariateML.AsymmetricLogistic.Public.density_eq
+#print axioms UnivariateML.AsymmetricLogistic.Public.likelihood_eq
+#print axioms UnivariateML.AsymmetricLogistic.Public.logs_vary
+#print axioms UnivariateML.AsymmetricLogistic.Public.maximum
+#print axioms UnivariateML.AsymmetricLogistic.Public.certified
+#print axioms UnivariateML.Cauchy.Disk.Check.mass
+#print axioms UnivariateML.Cauchy.Disk.Check.certified
+#print axioms UnivariateML.Cauchy.Disk.Check.reflection

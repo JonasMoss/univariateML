@@ -347,7 +347,9 @@ With location held, set $ν=B=1$. This reduction does not apply to the free-loca
 The [Lean scale search](../../../../../dev/lean/UnivariateML/Family/StudentScaleCheck.lean)
 classifies the collapse exponent and proves nearest-even rounding for
 positive-exponent fits on rational inputs. The [regression checks](../../../../../dev/validation/rounding/StudentScaleChecks.lean)
-exercise the shared scale kernel. This research pilot leaves the C++ fitter unchanged.
+exercise the shared scale kernel. The [C++17 pilot](../../../../../dev/validation/rounding/native/rational64.md)
+implements these comparisons with a checked integer budget. The package
+fitter remains unchanged.
 
 ## Joint rounding pilot
 
@@ -356,3 +358,9 @@ verifies stationary points and binary64 rounding in a separate Python checker.
 For three levels with each count strictly below half the sample size, it
 computes the exact location and squared scale. More levels can use a
 rational disk around a proposed fit. The C++ stopping rule above is unchanged.
+
+The [U1 disk producer](../../../../../dev/validation/rounding/certificates/cauchy.hpp)
+proposes a rational center and verifies moment bounds in integer arithmetic.
+Strict half-mass and reflection about zero allow an exact zero location.
+Use the proposed words only after [independent replay](../../../../../dev/validation/rounding/certificates/README.md).
+The validation pilot leaves the installed fitter unchanged.

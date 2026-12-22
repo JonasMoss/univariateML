@@ -227,6 +227,8 @@ double witness_unit(std::ostream& out, double location, double spread) {
 #include "rectangle.hpp"
 #include "held_cuts.hpp"
 #include "held_reflect.hpp"
+#include "cauchy.hpp"
+#include "asymmetric.hpp"
 
 struct HeldModel {
   std::string_view name;
@@ -328,6 +330,45 @@ std::string reply(const std::string& line, std::string_view& reason, std::string
   std::vector<Word> words(n);
   for (auto& word : words)
     if (!number(rest, word)) return "error";
+  if (name == "cauchy") {
+    if (!rest.empty()) return "error";
+    reason = "unresolved";
+    return line + " " + cauchy_payload(words);
+  }
+  if (name == "gb2" || name == "fpareto" || name == "burr" ||
+      name == "pareto4" || name == "invburr") {
+    // Inverse Burr reverses the two shapes of the transformed objective.
+    Word a, b = certified64::exact::bits(1.), threshold = 0;
+    if (!number(rest, a)) return "error";
+    if ((name == "gb2" || name == "fpareto") && !number(rest, b)) return "error";
+    if ((name == "pareto4" || name == "fpareto") && !number(rest, threshold)) return "error";
+    if (!rest.empty()) return "error";
+    if (name == "invburr") std::swap(a, b);
+    reason = "unresolved";
+    return line + " " + asymmetric_payload(words, a, b, threshold);
+  }
+  // Rational searches have the same compact outcome payload as exact fits.
+  const bool two_holds = name == "lst_scale" || name == "std_sd" || name == "ht_scale";
+  if (two_holds || name == "ht" || name == "hcauchy" || name == "fatigue" ||
+      name == "cauchy_scale" || name == "hcauchy_scale") {
+    Word shape = 0;
+    if ((name != "hcauchy" && !number(rest, fixed)) ||
+        (two_holds && !number(rest, shape)) || !rest.empty()) return "error";
+    std::vector<double> xs;
+    for (const auto word : words) xs.push_back(word_double(word));
+    const cppunivariate::span x{xs.data(), xs.size()};
+    const auto hold = word_double(fixed);
+    reason = "unresolved";
+    if (name == "fatigue")
+      return line + " " + exact_payload(certified64::fatigue(x, hold));
+    if (name == "ht" || name == "hcauchy")
+      return line + " " + exact_payload(certified64::half_student(x, name == "ht" ? hold : 1.));
+    const auto law = name == "std_sd" ? certified64::StudentLaw::Standardized :
+                     name == "ht_scale" || name == "hcauchy_scale" ?
+                       certified64::StudentLaw::Half : certified64::StudentLaw::Ordinary;
+    const double nu = two_holds ? word_double(shape) : 1.;
+    return line + " " + exact_payload(certified64::student_scale(x, hold, nu, law));
+  }
   using certified64::Free;
   static constexpr HeldModel held[] = {
     {"weibull_scale", Family::Weibull, Free::Center},

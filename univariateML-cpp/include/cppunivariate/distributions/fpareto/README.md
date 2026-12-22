@@ -423,3 +423,13 @@ increasing the shapes together at their prescribed log-odds ratio.
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/beta_transfers.md)
 checks the beta shapes when the observation transformation is fixed.
+
+### Held-shape rounding pilot
+
+With shape1, shape3 and the minimum held, the
+[asymmetric logistic pilot](../../../../../dev/research/evaluations/2026-12-21-rounding-frontier/asymmetric.md)
+proposes both shape2 and scale in C++ for nonconstant data strictly above
+the threshold. For equal transformed shapes, the checker can pair log
+excesses to certify symmetric two-level samples. Use the words only
+after Lean accepts their U1 certificate.
+The installed fitter keeps its existing accuracy contract.

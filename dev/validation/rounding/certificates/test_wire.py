@@ -24,6 +24,43 @@ class Wire(unittest.TestCase):
             self.assertEqual(wire.encode_certificate(c), data)
             self.assertEqual(wire.decode_certificate(data, r), c)
 
+    def test_disk(self):
+        r = wire.Request("cauchy", (1, 2))
+        c = wire.Certificate(r, "ok", 2**63, 3, 1, mode="disk", disk=(-1, 2, 3, 0, 5))
+        data = b"U1 cauchy 2 1 2 ok 9223372036854775808 3 1 disk -1 2 3 0 5\n"
+        self.assertEqual(wire.decode_certificate(data, r), c)
+        self.assertEqual(wire.encode_certificate(c), data)
+        for bad in (replace(c, mode="asym"), replace(c, disk=c.disk[:4]), replace(c, flag=0),
+                    replace(c, second=0), replace(c, first=0xfff0000000000000),
+                    replace(c, disk=(0, 0, 1, 2, 3)), replace(c, disk=(0, 1, 0, 2, 3)),
+                    replace(c, disk=(0, 1, 1, -1, 2)), replace(c, disk=(10**80, 1, 1, 2, 3)),
+                    replace(c, request=replace(r, fixed=0))):
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(bad)
+
+    def test_asymmetric(self):
+        box = wire.Box
+        for family, holds in (("gb2", (2, 3)), ("fpareto", (2, 3, 4)), ("burr", (2,)),
+                              ("pareto4", (2, 4)), ("invburr", (2,))):
+            r = wire.Request(family, (1,), *holds)
+            c = wire.Certificate(r, "ok", 5, 6, 1, (box(-2, -1),), c=box(0, 1), k=box(2, 3),
+                                 mode="asym", faces=tuple(box(i, i+1) for i in range(4, 12, 2)),
+                                 scale_box=box(12, 13))
+            prefix = f"U1 {family} 1 1 ".encode() + b" ".join(str(h).encode() for h in holds)
+            data = prefix + b" ok 5 6 1 asym -2 -1 0 1 2 3 4 5 6 7 8 9 10 11 12 13\n"
+            self.assertEqual(wire.encode_certificate(c), data)
+            self.assertEqual(wire.decode_certificate(data, r), c)
+            self.assertEqual(wire.encode_certificate(wire.Certificate(r, "defer")), prefix + b" defer\n")
+            for bad in (replace(c, first=0), replace(c, mode="wide"), replace(c, z=()),
+                        replace(c, c=box(0, 10**50)), replace(c, scale_box=box(5, 2)),
+                        replace(c, faces=c.faces[:-1]), replace(c, scale_box=None),
+                        replace(c, request=replace(r, fixed=None))):
+                with self.assertRaises(ValueError):
+                    wire.encode_certificate(bad)
+            for field in ("fixed", "threshold", "third")[:len(holds)]:
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(data, replace(r, **{field: 7}))
+
     def test_weibull_order(self):
         r = wire.Request("weibull", (1,))
         box = wire.Box
@@ -153,6 +190,35 @@ class Wire(unittest.TestCase):
         for status in ("multiple", "unattained"):
             with self.assertRaises(ValueError):
                 wire.encode_certificate(wire.Certificate(r, status))
+
+    def test_rational(self):
+        for family, count, pair in (("cauchy_scale", 1, False), ("hcauchy_scale", 1, False),
+                                    ("hcauchy", 0, True), ("lst_scale", 2, False),
+                                    ("std_sd", 2, False), ("ht_scale", 2, False),
+                                    ("ht", 1, True), ("fatigue", 1, True)):
+            req = wire.Request(family, (7,), *[8, 9][:count])
+            prefix = f"U1 {family} 1 7".encode() + b" 8 9"[:2*count]
+            self.assertEqual(wire.encode_request(req), prefix + b"\n")
+            cert = wire.Certificate(req, "ok", 5, 6 if pair else None, 0)
+            raw = prefix + (b" ok 5 6 0\n" if pair else b" ok 5 0\n")
+            self.assertEqual(wire.encode_certificate(cert), raw)
+            self.assertEqual(wire.decode_certificate(raw, req), cert)
+            for status in ("invalid", "unbounded", "overflow", "defer", "unattained"):
+                c = wire.Certificate(req, status)
+                if family == "fatigue" and status == "unattained":
+                    with self.assertRaises(ValueError):
+                        wire.encode_certificate(c)
+                else:
+                    self.assertEqual(wire.decode_certificate(wire.encode_certificate(c), req), c)
+            with self.assertRaises(ValueError):
+                wire.encode_certificate(replace(cert, second=None if pair else 6))
+            with self.assertRaises(ValueError):
+                wire.decode_request(prefix + b" 1\n")
+            with self.assertRaises(ValueError):
+                wire.decode_request(prefix[:-2] + b"\n")
+            if count == 2:
+                with self.assertRaises(ValueError):
+                    wire.decode_certificate(raw, replace(req, threshold=8))
 
     def test_inverse(self):
         box = wire.Box(0, 1)
