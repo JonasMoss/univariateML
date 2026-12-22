@@ -1,5 +1,6 @@
 #pragma once
 #include "../../special/tails.hpp"
+#include "../../special/normal_mills.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/constants.hpp"
 #include <algorithm>
@@ -71,6 +72,44 @@ inline CPPUNIV_EXTENDED_REAL lowerlog(CPPUNIV_EXTENDED_REAL z,CPPUNIV_EXTENDED_R
   const CPPUNIV_EXTENDED_REAL l=logPhi(z), b=logterm(z,a);
   return l+log1mexp(std::min(CPPUNIV_EXTENDED_LITERAL(0.0,0.0L),b-l));
 }
+// The smaller tail in z=(x-mu)/sigma, a=lambda*sigma, on natural scales:
+// value (zero if it underflows), its logarithm, and tail over density.
+struct Tail { double value,log,ratio; };
+inline Tail lower_tail(double z,double a) {
+  if (z<=1) {
+    // phi(z)*(M(-z)-M(a-z)).
+    const double mass=special::normal_mills_difference(-z,a);
+    const double square=z*z,low=std::fma(z,z,-square),e=std::exp(-0.5*square);
+    const double value=0.39894228040143267794*mass*std::fma(e,-0.5*low,e);
+    return {std::isnormal(e) && std::isnormal(value)?value:0,
+        (std::log(mass)-0.91893853320467274178)-(0.5*z)*z,mass/(a*special::normal_mills(a-z))};
+  }
+  // The normal term is nearly one here, so integrate over the exponential
+  // displacement z+d instead of subtracting. The peak at d=0 has unit width.
+  double value=0;
+  const double from=-std::min(z,9.0),width=(9-from)/12;
+  for (int i=0;i<12;++i) value-=special::gauss10([&](double d) {
+    return std::exp(-0.5*d*d)*std::expm1(-a*(z+d)); },from+i*width,from+(i+1)*width);
+  value*=0.39894228040143267794;
+  const double density=a*std::exp(-a*(z-a/2))*(z>a?1-special::normal_upper(std::min(z-a,37.0))
+                                                  :special::normal_upper(std::min(a-z,37.0)));
+  return {value,std::log(value),value/density};
+}
+inline Tail upper_tail(double z,double a) {
+  if (z>a) {
+    // exp(-a*(z-a/2))*(Phi(z-a)+phi(z-a)*M(z)).
+    const double d=z-a,below=1-special::normal_upper(std::min(d,37.0));
+    const double mass=below+0.39894228040143267794*std::exp(-0.5*d*d)*special::normal_mills(z);
+    const double v=z-a/2,h=a*v,e=std::exp(-h),value=mass*std::fma(e,-std::fma(a,v,-h),e);
+    return {std::isnormal(e) && std::isnormal(value)?value:0,std::log(mass)-h,mass/(a*below)};
+  }
+  // phi(z)*(M(z)+M(a-z)).
+  const double shifted=special::normal_mills(a-z),mass=special::normal_mills(z)+shifted;
+  const double square=z*z,low=std::fma(z,z,-square),e=std::exp(-0.5*square);
+  const double value=0.39894228040143267794*mass*std::fma(e,-0.5*low,e);
+  return {std::isnormal(e) && std::isnormal(value)?value:0,
+      (std::log(mass)-0.91893853320467274178)-(0.5*z)*z,mass/(a*shifted)};
+}
 }
 namespace distributions {
 inline double demg(double x,double mu,double sigma,double lambda,bool log=false) {
@@ -94,16 +133,42 @@ inline double qemg(double p,double mu,double sigma,double lambda,bool lower_tail
   if(!emg_detail::valid(mu,sigma,lambda) || std::isnan(p) || (log_p?p>0:p<0||p>1)) return special::kNaN;
   if(p==(log_p?special::kNegInf:0)) return lower_tail?special::kNegInf:special::kPosInf;
   if(p==(log_p?0:1)) return lower_tail?special::kPosInf:special::kNegInf;
-  const double normal=special::normal_quantile(p,lower_tail,log_p);
-  const double exponential_mean=1/lambda, relative=exponential_mean/sigma;
-  if(std::abs(normal)<=.01 && relative<=.001 && std::isfinite(exponential_mean)) {
-    const double center=mu+exponential_mean;
-    const double candidate=std::fma(sigma,normal,center)+special::addition_residual(mu,exponential_mean,center);
-    // Taylor about the zero-mean exponential displacement. E delta=0,
-    // E delta^2=t^2, E |delta|^3<=16t^3; the central density is >.23/sigma.
-    const double error=8*(sigma*relative)*relative*(std::abs(normal)+relative);
-    if(std::isfinite(candidate) && error<=1e-11*std::abs(candidate)) return candidate;
+  const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
+  const bool left=tails.lower<tails.upper;
+  const double a=lambda*sigma,small=std::min(tails.lower,tails.upper);
+  const double goal=special::smaller_probability(p,left,lower_tail,log_p);
+  // Both log tails are concave in z because the density is log concave, so
+  // Newton is monotone after at most one step.
+  const double normal=special::normal_upper_start(small),waiting=-small/a+a/2;
+  // Taylor about the zero-mean exponential displacement. E delta=0,
+  // E delta^2=t^2, E |delta|^3<=16t^3; the central density is >.23/sigma.
+  // This keeps relative accuracy near z=0, where the tails lose it.
+  double candidate=special::kNaN,candidate_error=special::kPosInf;
+  const double exponential_mean=1/lambda,relative=exponential_mean/sigma;
+  if (relative<=.001 && std::isfinite(exponential_mean) && normal<=.02) {
+    const double central=special::normal_quantile(p,lower_tail,log_p),center=mu+exponential_mean;
+    if (std::abs(central)<=.01) {
+      candidate=std::fma(sigma,central,center)+special::addition_residual(mu,exponential_mean,center);
+      candidate_error=8*(sigma*relative)*relative*(std::abs(central)+relative);
+    }
   }
+  if (std::isfinite(candidate) && candidate_error<=2e-16*std::max(sigma,std::abs(candidate))) return candidate;
+  double z=left?(a<1?std::max(-normal,goal/a):-normal):waiting>a?waiting:normal;
+  if (std::isnormal(a) && std::isfinite(a*a)) for (int k=0;k<200;++k) {
+    const auto tail=left?emg_detail::lower_tail(z,a):emg_detail::upper_tail(z,a);
+    const double error=tail.value>0 && std::isnormal(goal)
+        ? special::log_positive_ratio(tail.value,goal) : tail.log-small;
+    const double step=left?-error*tail.ratio:error*tail.ratio;
+    if (!std::isfinite(step)) break;
+    // The slope 1/ratio of the log tail bounds its curvature up to |z|, so
+    // the next step is about error^2*ratio, against z and unit scale.
+    if (error*error<=1e-17*std::max(1.0,std::abs(z)/tail.ratio) || std::abs(step)<=4e-16*std::abs(z))
+      return special::location_scale_sum(mu,sigma,z,step);
+    z+=step;
+    if (!left) z=std::max(z,0.0);
+  }
+  if (std::isfinite(candidate) && candidate_error<=1e-11*std::abs(candidate)) return candidate;
+  // Extreme scales leave the natural range: solve on x with log tails.
   double target=log_p?p:std::log(p);
   // Always invert the smaller tail, including when p was supplied near one.
   if(target> -0.6931471805599453) {target=std::log(-std::expm1(target));lower_tail=!lower_tail;}

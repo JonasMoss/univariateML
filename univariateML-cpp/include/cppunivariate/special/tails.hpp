@@ -798,39 +798,6 @@ inline bool gamma_laplace_tails(double x,double a,double scale,LogTails &answer)
   answer=tails_from_log(lp,difference<0);
   return true;
 }
-inline bool gamma_mean_quantile_enclosed(double a,const LogTails &tails) {
-  const double epsilon=1e-10;
-  return tails.valid && a*(epsilon*epsilon/(4*(1+epsilon))) > -std::min(tails.lower,tails.upper);
-}
-inline double gamma_log_quantile(double p, double a, bool lower, bool log_p) {
-  const auto t = quantile_log_tails(p,lower,log_p);
-  if (!t.valid || !(a>0.0 && std::isfinite(a))) return kNaN;
-  if (t.lower == kNegInf) return kNegInf;
-  if (t.upper == kNegInf) return kPosInf;
-  const bool left=t.lower<t.upper;
-  const double target=left?t.lower:t.upper;
-  const double leading=(t.lower+(a<=1.0/32?lgamma1p(a):std::lgamma(a+1.0)))/a;
-  if (leading < -36.0) return leading;
-  if(!std::isfinite(leading)) return kNaN;
-  double lo=std::min(-1.0,leading-2.0), hi=std::max(1.0,std::log(a)+1.0);
-  bool valid=true;
-  auto before=[&](double z) {
-    const auto v=gamma_log_tails(z,a);
-    if(!v.valid || std::isnan(v.lower) || std::isnan(v.upper)) {valid=false;return false;}
-    return left ? v.lower<target : v.upper>target;
-  };
-  while (before(hi)) {if(!valid || !std::isfinite(hi)) return kNaN;hi=hi*2.0+1.0;}
-  if(!valid) return kNaN;
-  while (!before(lo)) {if(!valid || !std::isfinite(lo)) return kNaN;lo=lo*2.0-1.0;}
-  if(!valid || !std::isfinite(lo) || !std::isfinite(hi)) return kNaN;
-  for (int i=0; i<150; ++i) {
-    const double mid=lo+(hi-lo)/2;
-    if (mid==lo || mid==hi) break;
-    if (before(mid)) lo=mid; else hi=mid;
-    if(!valid) return kNaN;
-  }
-  return hi-lo<=1e-10?lo+(hi-lo)/2:kNaN;
-}
 
 } // namespace special
 } // namespace cppunivariate

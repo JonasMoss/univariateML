@@ -124,6 +124,8 @@ Near x^2=scale at large shape, rounding x^2 before centering can change the dens
 
 The large-shape CDF uses the same squared-radius residual to standardize a centered log-gamma integral. Forming a rounded gamma argument from 2*log(q)+log(shape)-log(scale) would lose that displacement before tail evaluation.
 
+The inverse halves the two-word sum of the log gamma quantile (see the [gamma dossier](../gamma/README.md)) and log(scale/shape), so squares never leave the binary64 range and the exponent is rounded once.
+
 ## Details
 
 The shape $m$ may be any positive value, including values below $1/2$. The shape controls concentration around the root mean squared amplitude. The scale $\Omega$ is the mean squared amplitude, rather than the scale of the gamma law of the squared amplitude. Sampling takes the square root of a gamma variable.

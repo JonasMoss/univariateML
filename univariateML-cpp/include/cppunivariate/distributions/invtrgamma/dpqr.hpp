@@ -31,10 +31,7 @@ inline double pinvtrgamma(double q, double shape1, double shape2, double scale,
 inline double qinvtrgamma(double p, double shape1, double shape2, double scale,
                           bool lower_tail, bool log_p) {
   if (!trgamma_valid(shape1, shape2, scale)) return std::numeric_limits<double>::quiet_NaN();
-  if (shape1>=trgamma_centered_shape_threshold)
-    return trgamma_large_quantile(p,shape1,shape2,scale,!lower_tail,log_p,true);
-  const double displacement=trgamma_power_logquantile(p,shape1,shape2,!lower_tail,log_p);
-  return special::scaled_exp(scale,-displacement);
+  return trgamma_power_quantile(p,shape1,shape2,scale,!lower_tail,log_p,true);
 }
 
 template <typename Rng>
