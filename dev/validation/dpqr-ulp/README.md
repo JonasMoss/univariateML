@@ -2,8 +2,9 @@
 
 Stage 1 of the d/p/q rounding question, 2026-12-22: measure how many ulps the
 functions miss by, then remove the avoidable error. The first pass changed no
-library code. The second fixed the shared causes it found, and corrected
-defects in the truth tables that it had mistaken for library errors.
+library code. Round 1 fixed the shared causes it found, and corrected defects in
+the truth tables that it had mistaken for library errors. Round 2 went through
+the remaining quantiles.
 
 ## Method
 
@@ -58,20 +59,25 @@ Cumulative share of values within $k$ ulps of the stored truth, before → after
 |---|---|---|---|---|---|
 | log density, continuous | 40,956 | 54.0 → 55.4% | 86.0 → 87.2% | 98.8 → 98.9% | 99.6 → 99.6% |
 | log density, discrete | 30,167 | 56.5 → 65.1% | 81.0 → 87.9% | 99.9 → 99.9% | 100 → 100% |
-| log probability, $\lvert v\rvert\ge1$, continuous | 38,127 | 62.8 → 67.4% | 89.2 → 91.7% | 99.5 → 99.6% | 100 → 100% |
-| log probability, $\lvert v\rvert\ge1$, discrete | 28,764 | 59.5 → 72.7% | 80.1 → 90.8% | 97.7 → 99.7% | 100 → 100% |
-| log probability, mid, continuous | 11,610 | 48.1 → 52.7% | 72.6 → 77.4% | 99.3 → 99.5% | 100 → 100% |
-| log probability, mid, discrete | 7,380 | 30.8 → 35.6% | 56.1 → 65.9% | 90.8 → 96.7% | 100 → 100% |
-| log probability, near 0, continuous | 32,175 | 24.8 → 29.3% | 27.4 → 33.4% | 74.1 → 77.7% | 99.5 → 100% |
-| log probability, near 0, discrete | 24,190 | 36.1 → 44.9% | 39.1 → 50.6% | 75.5 → 86.4% | 95.6 → 99.2% |
-| quantile, continuous | 51,944 | 61.1 → 67.1% | 72.1 → 79.6% | 94.4 → 96.6% | 100 → 100% |
-| quantile, discrete | 8,738 | 97.7 → 97.7% | 97.8 → 97.8% | 98.3 → 98.3% | 100 → 100% |
+| log probability, $\lvert v\rvert\ge1$, continuous | 38,127 | 62.8 → 71.6% | 89.2 → 93.9% | 99.5 → 99.7% | 100 → 100% |
+| log probability, $\lvert v\rvert\ge1$, discrete | 28,764 | 59.5 → 80.2% | 80.1 → 93.7% | 97.7 → 100% | 100 → 100% |
+| log probability, mid, continuous | 11,610 | 48.1 → 56.7% | 72.6 → 82.5% | 99.3 → 99.8% | 100 → 100% |
+| log probability, mid, discrete | 7,380 | 30.8 → 49.3% | 56.1 → 84.6% | 90.8 → 98.7% | 100 → 100% |
+| log probability, near 0, continuous | 32,175 | 24.8 → 33.1% | 27.4 → 38.6% | 74.1 → 80.9% | 99.5 → 100% |
+| log probability, near 0, discrete | 24,190 | 36.1 → 55.9% | 39.1 → 65.5% | 75.5 → 90.5% | 95.6 → 100% |
+| quantile, continuous | 51,944 | 61.1 → 89.0% | 72.1 → 97.5% | 94.4 → 99.9% | 100 → 100% |
+| quantile, discrete | 8,738 | 97.7 → 98.4% | 97.8 → 98.6% | 98.3 → 99.4% | 100 → 100% |
 
-Of 274,051 values, 26,089 moved closer to the truth and 2,738 moved away, 566 of
-those by more than 4 ulps. The largest error among these 566 is
-$1.0\times10^{-11}$ relative (a `bnbinom` quantile that was already 49,085 ulps
-off), so none comes near the contract. Many of the rest are power and gamma
-quantiles where both versions carry the same amplified error.
+After round 1 alone, 67.1% of continuous quantiles were correctly rounded and
+79.6% were within 1 ulp. Tables whose worst quantile is more than 64 ulps off
+fell from 69 of 104 to 15 over both rounds.
+
+Of 274,051 values, 49,888 moved closer to the truth over both rounds and 2,864
+moved away, 224 of those by more than 4 ulps. The largest quantile among these
+224 went from 18 to 150 ulps ($3\times10^{-14}$ relative, `bnbinom` at
+$p=10^{-300}$). In round 2 alone 27,176 moved closer and 49 moved away by more
+than 4 ulps. Eight of those 49 are quantiles, the worst at 22 ulps; the others
+are log probabilities, mostly near 0.
 
 ## What was wrong, and what changed
 
@@ -93,6 +99,26 @@ quantiles where both versions carry the same amplified error.
    $\kappa=10^{8}$ at $x=10^{-30}$ has log density $2.09\times10^{-17}$, because
    the exact binary product $\lambda\kappa$ is $1+2.1\times10^{-17}$. The first
    pass returned the wrong sign.
+
+Round 2 took the quantiles one group at a time.
+
+6. **One more Newton step, against the caller's own $p$.** Gamma, beta and
+   Student quantiles were solved in $\log x$ or the log odds from a rounded
+   $\log p$, then exponentiated. They now end with a Newton step whose residual
+   is formed from $p$ as supplied, and the step is kept as a second word until
+   the last rounding (`special/gamma_inverse.hpp`, `special/beta_tails.hpp`).
+7. **Closed forms in two words.** The extreme-value, Pareto, Burr and related
+   quantiles compute their exponents in two-word arithmetic
+   (`special::two_word`). They cost 3 to 5 times more, about a microsecond.
+8. **The tie fuzz on discrete quantiles.** Above $2^{53}$ the 64-epsilon band
+   spanned up to $1.2\times10^{5}$ neighbouring doubles. It now moves the answer
+   by at most one ([decision](../../roadmap/decisions.md), 2026-12-22).
+9. **Discrete tails.** The `skellam` log probabilities near 0 with no correct
+   digits took the log of a probability already rounded to 1. `zeta` stopped its
+   Euler–Maclaurin series early, and `lgser` summed the wrong tail.
+
+Three groups also became much faster: gamma quantiles went from about 12 ms to
+5 µs per call, `sn` from 1.1 ms to 4 µs, and `zeta` from 4.4 to 0.2 ms.
 
 ### Corrections to the first pass
 
@@ -125,9 +151,6 @@ skipped.
   more than 64 ulps off. These are values such as $-10^{-300}$, a natural-scale
   tail in disguise: an error in its exponent is multiplied by about 690. Removing
   it takes the exponent in two words, as `nig` now does.
-- **`skellam`** has 194 near-0 rows with no correct digits, for example
-  $-1.1\times10^{-16}$ against $-6\times10^{-17}$. This is inside the absolute
-  floor, but it is the largest gap left in the library.
 - **Densities crossing zero on the log scale** (`betapr`, `gompertz`,
   `invburr` and others) cancel, which leaves a small absolute error
   ($2\times10^{-13}$ in the worst `invburr` row) on a value near 0. That is why
@@ -135,15 +158,24 @@ skipped.
 - **Ill-conditioned quantiles.** `nig` quantiles near $10^{-9}$ beside a center of
   order 1 still miss by up to $3.9\times10^{8}$ ulps, with an absolute error near
   $10^{-16}$. Fixing them needs the CDF beyond double precision.
-- **Untouched solvers**: the quantiles of `ht`, `invgauss`, `sn`, `gpd`,
-  `yulesimon` and `bnbinom` miss by about $10^{4}$ to $4\times10^{5}$ ulps at
-  worst, inside the contract. Whether they share the early stopping of item 2
-  has not been checked.
+- **Heavy-tailed discrete quantiles** (`zeta`, `yulesimon`, `bnbinom`) miss by up
+  to 541 ulps for log inputs. The computed log probability moves in steps of
+  about $\varepsilon\lvert\log p\rvert$, which spans many doubles in $x$. The
+  `bnbinom` CDF also still exponentiates logs unless one shape is 1.
+- **Quantiles beside a cancelling center** (`sged`, `emg`, `sn`, `st`, `sstd`)
+  keep a small absolute error, up to 354 ulps in one `sged` row.
+- **A few closed forms at extreme log inputs**, such as `rayleigh` at
+  $\log p=-800$ (423 ulps), still go through one-word logs.
+- **Slow quantiles, as before.** `qbeta` with both shapes near $10^{20}$ runs for
+  minutes instead of refusing. `qst` with $10^6$ to $10^8$ degrees of freedom at
+  extreme $p$ takes up to 0.9 s to refuse, and `qpig` with extreme parameters
+  can take several seconds.
 
 ## What this says about correct rounding
 
-The simplest families are now close to faithful: every tabulated `exp` log
-probability and quantile is within 1 ulp. Correct rounding itself still needs a rounding test and a fallback, as in the
+Most continuous quantiles are now close to faithful: 97.5% of the tabulated ones
+are within 1 ulp, and in the simplest families, such as `exp`, all log
+probabilities are too. Correct rounding itself still needs a rounding test and a fallback, as in the
 [MLE work](../../correct-rounding/README.md): rigorous enclosures for log
 density and probability, and the two midpoint signs of $F-p$ for quantiles. The
 ill-conditioned quantiles show where that fallback will be expensive. Natural
