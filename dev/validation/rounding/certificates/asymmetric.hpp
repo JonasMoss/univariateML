@@ -212,6 +212,14 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   // Once support and variation are checked, either smallest positive
   // shape forces the fitted power past the binary64 overflow threshold.
   if (std::min(upper, lower) == 1) return "poweroverflow";
+  // Bound log(max excess / min excess) by range / min excess.
+  // The threshold cancels from the range. Keep both differences exact.
+  const auto extrema = std::minmax_element(xs.begin(), xs.end(), [](Word x, Word y) {
+    return word_double(x) < word_double(y);
+  });
+  const rect::Rat low(word_double(*extrema.first)), high(word_double(*extrema.second));
+  if (rect::Rat(std::min(a, b)) * (high-low) * (Integer(1) << 1024) <= low-rect::Rat(mu))
+    return "poweroverflow";
   std::vector<Real> logs;
   bool wide = false, reduced = false;
   for (Word w : xs) {
@@ -242,7 +250,8 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   }
   const auto& grid = fine ? asym::fine : asym::ordinary;
   const double power = double(k), scale = double(exp(c));
-  if (!(power > 0 && scale > 0) || !std::isfinite(scale)) return "defer";
+  if (!(power > 0 && scale > 0) || !std::isfinite(scale))
+    return asym_pair::propose(xs, logs, a, b, mu);
   const int exponent = reduced ? std::ilogb(scale) : 0;
   const Real offset = exponent * log(Real(2));
   std::vector<Box> z;
