@@ -240,3 +240,19 @@ TEST_CASE("exact values and boundaries match the package functions") {
             }
   CHECK(differ==0);
 }
+
+// The package functions against the oracle, in units of the last place.
+TEST_CASE("package exp densities and logistic quantiles stay within two units in the last place") {
+  namespace cr=cppunivariate::correct_rounding;
+  namespace d=cppunivariate::distributions;
+  const auto close=[](double value, double exact) {
+    return std::fabs(value-exact)<=2*(std::nextafter(std::fabs(exact),INFINITY)-std::fabs(exact));
+  };
+  for (int i=0; i<=300; ++i) {
+    const double offset=0.49*std::pow(10.0,-i/20.0);
+    for (double p : {0.5-offset,0.5+offset}) for (bool lower : {false,true})
+      CHECK(close(d::qlogis(p,0,1,lower,false),cr::qlogis(p,0,1,lower,false).value));
+    const double rate=std::pow(10.0,i/2.0-75), x=(0.37+i*1.9)/rate;
+    CHECK(close(d::dexp(x,rate,false),cr::dexp(x,rate,false).value));
+  }
+}

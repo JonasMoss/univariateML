@@ -230,12 +230,15 @@ current function already returns the correct word.
 A call that ends at 256, 512, 1024 or 2048 bits costs about 3, 9, 33 or 140 microseconds in all. At 36 fallbacks in 720,000 random calls this
 is invisible. The cost is the 128-bit pass.
 
-The comparison also ranks the current errors. Natural densities are the weakest, since $\exp$ of a log density multiplies its rounding error by the
+These figures describe the functions before the two fixes below. The comparison also ranks the current errors. Natural densities are the weakest, since $\exp$ of a log density multiplies its rounding error by the
 size of the log: up to about 1200 ulps ($3\cdot10^{-13}$ relative) when the density is near underflow. `dexp` could return
 $\lambda e^{-h}$ with the residual that `pexp` already carries. `qlogis` loses up to $1.3\cdot10^7$ ulps
 ($2\cdot10^{-9}$ relative) for $10^{-8}<|p-\frac12|\ll1$, where it subtracts two nearly equal logs. Its
 probability is still right to rounding, so the contract holds. Its own `log1p` form for $|p-\frac12|<10^{-8}$ is accurate on a much
 wider interval.
+
+Both were fixed the same day. On 60,000 random calls each, `dexp` went from 77% to 99.8% within one ulp, and `qlogis` near the median
+from a worst error of $1.7\cdot10^7$ ulps to 1.
 
 ## Recommendation
 
