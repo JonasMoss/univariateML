@@ -129,6 +129,11 @@ With $a$ held, $\hat b=-n/\sum_i\log(1-x_i^a)$. With $b$ held, the strictly decr
 
 With $v=-\log(S)/b$, the quantile is $\exp\{\log(1-e^{-v})/a\}$, formed in two words up to the last exponential.
 
+### Density and tail arithmetic (2026-12-22)
+
+A product $a\log x$ below the normal range has few digits. Its logarithm $\log a+\log(-\log x)$ keeps them, and $\log(1-x^a)$ is then that logarithm.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## Scalar certificate and uniqueness proof (2026-11-05)
 
 Write $t_i=-\log x_i>0$, $T=\sum_i t_i$ and

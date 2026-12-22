@@ -27,8 +27,8 @@ inline double dkumar(double x, double a, double b, bool log) {
   }
   const double lx = std::log(x);
   const double ax = a * lx;
-  // If a*log(x) underflows, log(1-x^a) ~ log(a)+log(-log(x)).
-  const double lc = ax == 0.0 ? std::log(a) + std::log(-lx)
+  // If a*log(x) leaves the normal range, log(1-x^a) ~ log(a)+log(-log(x)).
+  const double lc = -ax < std::numeric_limits<double>::min() ? std::log(a) + std::log(-lx)
                              : special::log1mexp(ax);
   const double ld = std::log(a) + std::log(b) + (a-1.0)*lx + (b-1.0)*lc;
   return log ? ld : std::exp(ld);
@@ -42,11 +42,10 @@ inline double pkumar(double q, double a, double b, bool lower_tail,
       special::tails_from_log(special::kNegInf, q <= 0.0), lower_tail, log_p);
   const double lx = std::log(q);
   const double ax = a * lx;
-  const double lc = ax == 0.0 ? std::log(a) + std::log(-lx)
+  const double lc = -ax < std::numeric_limits<double>::min() ? std::log(a) + std::log(-lx)
                              : special::log1mexp(ax);
   // log(-log upper) retains x^a even when that power underflows.
-  const double lv = std::log(b) + (ax == 0.0 ? std::log(-lc)
-                                            : special::log_neg_log1mexp(ax));
+  const double lv = std::log(b) + (ax < -36.0 ? ax : std::log(-lc));
   const double h = -lc >= std::numeric_limits<double>::min()
       ? -b * lc : std::exp(lv);
   const auto t = lv < -36.0 ? special::tails_from_log(lv, true)
