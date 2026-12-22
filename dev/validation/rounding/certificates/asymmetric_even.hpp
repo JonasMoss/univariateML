@@ -25,8 +25,22 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   const auto L = std::count(logs.begin(), logs.end(), left);
   const auto R = std::count(logs.begin(), logs.end(), right);
   const Real offset = log(Real(L)/R)/2;
-  center_log += offset/k;
-  const bool refine = k*(right-left)/2 < 90;
+  const Real half_gap = k*(right-left)/2;
+  const bool refine = half_gap < 90;
+  // In a deep gap the limiting responses cancel exactly. Divide the
+  // corrections by exp(-power*(right-left)/2), retaining contributions
+  // from observations near each edge as well as ties. The neglected
+  // logistic denominators differ from one by order exp(-half_gap).
+  auto location = [&](const Real& power) -> Real {
+    if (refine || half_gap > 1600) return mid + offset/power;
+    Real l = 0, r = 0;
+    for (const auto& x : logs) {
+      const Real distance = power*(x <= left ? left-x : x-right);
+      if (distance <= 1600) (x <= left ? l : r) += exp(-distance);
+    }
+    return mid + log(l/r)/(2*power);
+  };
+  center_log = location(k);
   asym_tail::Problem problem{a, b, m, span, {}};
   Real d = k*(left-center_log);
   if (refine) {
@@ -47,7 +61,7 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   }
   // Compare normalized tail corrections without forming tiny exponentials.
   // Lean checks the same sufficient inequality on the transmitted intervals.
-  if (k*(right-left)/2 > 1600) {
+  if (half_gap > 1600) {
     for (int side : {-1, 1}) {
       Real cost = 0;
       for (const auto& x : logs) {
@@ -74,7 +88,6 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   if (!asym::fits(asym_tail::slope, precision, power)) return "defer";
   const auto index = std::find(logs.begin(), logs.end(), left)-logs.begin();
   const Box center = asym::around(asym::fine, center_log-left, Real("8e-24")*span);
-  const Box local = asym::around(asym_tail::local, center_log-left, Real("1e-29")*span);
   const Box pivot = asym::log_interval(left);
   const Real lo = Real(pivot.lo)/Real(asym::log_grid.unit)
                   + Real(center.lo)/Real(asym::fine.unit);
@@ -94,22 +107,28 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
     out << center << precision << bottom << top << faces.str() << result;
     return out.str();
   }
-  out << center << precision << local << local;
+  // Unequal counts move the location with the power. Center each
+  // probe separately so its narrow interval still brackets the zero.
+  out << center << precision;
+  std::ostringstream faces;
   for (const auto& p : {precision.lo, precision.hi}) {
+    const Real power_at_face = Real(p)/Real(asym_tail::slope.unit);
+    const Box local = asym::around(asym_tail::local, location(power_at_face)-left,
+                                   Real("1e-29")*span);
+    out << local;
     for (const auto& c : {local.lo, local.hi}) {
       for (const auto& x : logs) {
-        const Real t = Real(p)/Real(asym_tail::slope.unit)
-                       *(x-left-Real(c)/Real(asym_tail::local.unit));
+        const Real t = power_at_face*(x-left-Real(c)/Real(asym_tail::local.unit));
         if (abs(t) > 1600) {
-          out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
+          faces << (t > 0 ? " 4097 0 0" : " -4097 0 0");
         } else {
           const int e = int(floor(t/log2));
-          out << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
+          faces << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
         }
       }
     }
   }
-  out << result;
+  out << faces.str() << result;
   return out.str();
 }
 }  // namespace asym_even
