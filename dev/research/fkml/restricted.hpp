@@ -1,7 +1,8 @@
 #pragma once
 #include "holds.hpp"
 #include "mle.hpp"
-#include "scalar_certificate.hpp"
+#include "joint_certificate.hpp"
+#include "contact_certificate.hpp"
 
 namespace cppunivariate {
 namespace fkml {
@@ -41,7 +42,7 @@ inline FitResult uniform_fit(span x, const Holds& h, double left, double right) 
   }
   if (!holds_detail::within(left,result.mu,*h.sigma,1) ||
       !holds_detail::within(-right,-result.mu,*h.sigma,1)) return {FitStatus::failed};
-  result.loglik=-static_cast<double>(x.size())*(std::log(2.)+std::log(*h.sigma));
+  result.loglik=fit_detail::uniform_loglik(x.size(),*h.sigma);
   return result;
 }
 
@@ -164,8 +165,12 @@ inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int max
   if (decision.kind==HoldCase::infeasible) return {FitStatus::infeasible};
   if (decision.kind==HoldCase::unbounded) return {FitStatus::unbounded};
   if (decision.kind==HoldCase::needs_comparison) return {FitStatus::unresolved};
-  if (!h.mu && !h.sigma)
-    return fit(x,tol,maxit,h.a.value_or(NAN),h.b.value_or(NAN));
+  if (!h.mu && !h.sigma) {
+    const auto result=fit(x,tol,maxit,h.a.value_or(NAN),h.b.value_or(NAN));
+    if (!h.a || !h.b) return result;
+    if (*h.a==1 || *h.b==1) return contact_certificate::check(x,result,tol,maxit);
+    return joint_certificate::check(x,result,tol,maxit);
+  }
 
   const auto extrema=std::minmax_element(x.begin(),x.end());
   const long double left=*extrema.first, right=*extrema.second;

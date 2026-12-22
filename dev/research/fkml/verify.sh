@@ -13,7 +13,10 @@ for name in sample holds mle restricted; do
 done
 python3 "$dir/check.py"
 python3 "$dir/mle_check.py"
+python3 "$dir/joint_check.py"
 python3 "$dir/corner_check.py"
+python3 "$dir/review.py"
 Rscript "$dir/test.R"
 lean dev/lean/UnivariateML/Family/FKMLSpacing.lean
+lean dev/lean/UnivariateML/Family/FKML.lean
 echo "FKML verification passed"

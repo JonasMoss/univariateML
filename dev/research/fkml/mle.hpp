@@ -54,6 +54,15 @@ inline FitOutcome outcome(const FitResult &fit) {
 
 namespace fit_detail {
 
+// Take the logarithm after forming the width to avoid cancellation at
+// sigma = 1/2. Split only when doubling the radius could overflow.
+inline double uniform_loglik(std::size_t n, double sigma) {
+  const long double s=sigma;
+  const auto width_log=s>std::numeric_limits<long double>::max()/2 ?
+      std::log(s)+std::log(2.L) : std::log(2*s);
+  return -static_cast<long double>(n)*width_log;
+}
+
 // Empty tails p = F(min), v = 1-F(max) and observed mass w = 1-p-v.
 // Use log(p/w), log(v/w). Given the two shapes, quantile interpolation
 // fixes location and scale. At a=1 the density decreases, so increasing
@@ -252,6 +261,7 @@ inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
   }
   const bool exact=uniform && fit_detail::exact_sum(best.mu,-best.sigma,s.minimum)
                            && fit_detail::exact_sum(best.mu,best.sigma,s.maximum);
+  if (exact) best.value=fit_detail::uniform_loglik(x.size(),best.sigma);
   return {exact ? FitStatus::exact_uniform : FitStatus::uncertified,
           best.mu,best.sigma,best.z[2],best.z[3],best.value,search.used};
 }

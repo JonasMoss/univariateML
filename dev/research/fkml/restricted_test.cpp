@@ -61,6 +61,20 @@ int main() {
           !std::isfinite(f.loglik) || f.evaluations>5000) return 70;
     }
   }
+  const auto joint={-2.,-1.,-.25,0.,.5,1.,3.};
+  for (double a : {0.,.14,.5,.75,1.}) for (double b : {0.,.14,.5,.75,1.}) {
+    if (a==1 && b==1) continue;
+    const auto f=fkml::fit_restricted({joint.begin(),joint.size()},{{},{},a,b},1e-10);
+    if (f.status!=scalar_status || f.evaluations>5000 || f.a!=a || f.b!=b ||
+        !std::isfinite(f.loglik)) return 74;
+    if (outcome(f).certified && (!outcome(f).unique ||
+        !fkml::holds_detail::within(-2,f.mu,f.sigma,a) ||
+        !fkml::holds_detail::within(-3,-f.mu,f.sigma,b))) return 75;
+  }
+  for (const auto& h : {fkml::Holds{{},{},0,0},fkml::Holds{{},{},1,.25}}) {
+    const auto too_precise=fkml::fit_restricted({joint.begin(),joint.size()},h,1e-20);
+    if (outcome(too_precise).certified) return 76;
+  }
   const auto narrow=fkml::fit_restricted({x.begin(),x.size()},{0.,{},0.,0.},1e-20);
   if (outcome(narrow).certified) return 71;
   if (scalar_status==Status::certified) {
@@ -71,5 +85,10 @@ int main() {
     };
     if (!(score(s-1e-10)<0 && score(s+1e-10)>0)) return 73;
   }
+  const double nearly_half=.500000005;
+  if (std::abs(fkml::fit_detail::uniform_loglik(5000000,nearly_half)+
+               5000000*std::log1p(2*nearly_half-1))>1e-14) return 77;
+  if (!std::isfinite(fkml::fit_detail::uniform_loglik(
+      2,std::numeric_limits<double>::max()))) return 78;
   return 0;
 }

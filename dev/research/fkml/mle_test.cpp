@@ -9,6 +9,16 @@ static fkml::FitResult run(std::initializer_list<double> x, double a=NAN, double
   return fkml::fit({x.begin(),x.size()},1e-6,budget,a,b);
 }
 int main() {
+  namespace dist = cppunivariate::distributions;
+  const double shapes[]={-1,-.5,-1e-320,0,1e-320,.14,.5,.99,1};
+  for (double a : shapes) for (double b : shapes)
+    for (double u : {1e-8,.01,.3,.5,.9,1-1e-9}) {
+      const double x=dist::qfkml(u,1,2,a,b);
+      const double ref=dist::dfkml(x,1,2,a,b,true);
+      const double trial=fkml::fit_detail::trial_log_density(x,1,2,a,b);
+      if (!std::isfinite(ref) ||
+          !(std::abs(trial-ref)<=5e-11*std::max(1.,std::abs(ref)))) return 100;
+    }
   typedef fkml::FitStatus Status;
   if (run({}).status!=Status::invalid || run({1,NAN}).status!=Status::invalid ||
       run({0,1},-2).status!=Status::invalid) return 1;

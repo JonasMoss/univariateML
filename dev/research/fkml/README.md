@@ -17,6 +17,7 @@ z <- fkml_coordinates(median=0, iqr=2, a=-.5, b=.5)
 set.seed(114)
 x <- rfkml(15, z[1], z[2], a=-.5, b=.5)
 mlfkml(x)                         # all four free
+mlfkml(c(-2,-1,-.25,0,.5,1,3), a=.14, b=.5, tol=1e-10)
 mlfkml(x, a=-.5, b=.5)           # hold the two shapes
 mlfkml(c(-1,0,1), sigma=2)       # interval of maximizing locations
 ```
@@ -53,7 +54,17 @@ and collapse signs at binary64 inputs. [The fitter](mle.hpp) searches
 the shape interior, four edges and four corners when all shapes are free.
 It uses probability gaps beyond the two extremes to recover location and
 scale. With location or scale held, [restricted fits](restricted.hpp)
-search using feasible location or scale slack.
+search using feasible location or scale slack. The [Newton shortcut](trial.hpp)
+scores trial points with a fallback to the core density. The search rechecks
+each stratum winner with the core density before comparing candidates.
+
+* `certified` means the fit passed global coefficient and likelihood checks
+  for the specified fixed shapes. The standalone R wrapper and C++
+  `fit_restricted` attempt this for shapes in [0,1]² with either
+  [one free coefficient](scalar_certificate.md) or
+  [both location and scale free](joint_certificate.md). The checks depend
+  on the documented floating-point assumptions. Shapes below zero and
+  searches over shapes are outside these certificates.
 
 * `exact_uniform` and `uniform_interval` are analytic solutions. For the
   interval each exact endpoint is the real sum of the corresponding
@@ -74,15 +85,20 @@ search using feasible location or scale slack.
 * [Estimator and likelihood-gain laws below shape one](asymptotics.md)
 * [Contact edges and the uniform corner](contact.md)
 
-These are written proofs. The [Lean module](../../lean/UnivariateML/Family/FKMLSpacing.lean)
-checks the exact integer spacing implication only. None of the asymptotic
+* [Adversarial checks and proof review](review.md)
+* [Actual uniform fits on paired samples](uniform_fit.md)
+
+The analytic results are written proofs. Lean checks the
+[integer spacing implication](../../lean/UnivariateML/Family/FKMLSpacing.lean)
+and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
+for support, collapse, capacity and the uniform plateau. None of the asymptotic
 laws certifies the output of the numerical search.
 
 ## Reproduce from the repository root
 
 Use C++17 with Boost.Math on the include path, Python with mpmath, SciPy
 and NumPy, R with Rcpp, and Lean 4.36. Run `bash dev/research/fkml/verify.sh`.
-The script includes [independent likelihood challenges](mle_check.py)
+The script includes [independent likelihood challenges](mle_check.py), [60-digit joint score checks](joint_check.py)
 and [uniform score simulations](corner_check.py). The latter check the
 Gaussian quadrant prediction without fitting a model.
 

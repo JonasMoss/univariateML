@@ -12,7 +12,7 @@ inline double trial_log_density(double x, double mu, double sigma, double a, dou
   const auto fallback = [=]() { return distributions::dfkml(x,mu,sigma,a,b,true); };
   double z=(x-mu)/sigma;
   if (!std::isfinite(z) || std::abs(z)>1e7) return fallback();
-  const auto box=[](double t,double lp) { return t==0 ? lp : std::expm1(t*lp)/t; };
+  const auto box=[](double t,double lp) { return std::abs(t*lp)<1e-30 ? lp : std::expm1(t*lp)/t; };
   const double half=std::log(2.);
   if (z>box(a,-half)-box(b,-half)) {
     z=-z;

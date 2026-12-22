@@ -137,7 +137,7 @@ inline FitResult check(span x, double left, double right, FitResult fit,
 #if defined(__FAST_MATH__)
   return fit;
 #endif
-  if (!std::numeric_limits<long double>::is_iec559 ||
+  if (fit.status!=FitStatus::uncertified || !std::numeric_limits<long double>::is_iec559 ||
       std::numeric_limits<long double>::digits<64 || std::fegetround()!=FE_TONEAREST ||
       fit.a<0 || fit.b<0 || (fit.a==1 && fit.b==1) || limit-fit.evaluations<50)
     return fit;
