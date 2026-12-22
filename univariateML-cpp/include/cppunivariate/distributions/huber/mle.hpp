@@ -873,12 +873,13 @@ inline HuberResult huber_global_search(span x,double tol=1e-10,int maxit=200,
     const double width=r.c-l.c;
     return Segment{l,r,std::max(l.hi,r.hi)+n*(1+2/(l.c*l.c))*width*width/8};
   };
+  // A heap on the bounds: a wide sample needs tens of thousands of segments.
+  const auto below=[](const Segment& a,const Segment& b){return a.bound<b.bound;};
   std::vector<Segment> pending{segment(point(lower),point(upper))};
   double global=INFINITY;
   while(!pending.empty()) {
-    const auto it=std::max_element(pending.begin(),pending.end(),
-        [](const Segment& a,const Segment& b){return a.bound<b.bound;});
-    const Segment current=*it;
+    std::pop_heap(pending.begin(),pending.end(),below);
+    const Segment current=std::move(pending.back());pending.pop_back();
     global=std::max({incumbent,tail,normal_upper,current.bound});
     auto unresolved=[&](bool budget) {
       for(const auto& p:{current.l,current.r})
@@ -918,10 +919,11 @@ inline HuberResult huber_global_search(span x,double tol=1e-10,int maxit=200,
     if(work+1>certificate_budget(maxit))return unresolved(true);
     const double mid=std::sqrt(current.l.c)*std::sqrt(current.r.c);
     if(!(mid>current.l.c && mid<current.r.c))return unresolved(false);
-    pending.erase(it);
     const Point m=point(mid);
     for(const auto& child:{segment(current.l,m),segment(m,current.r)})
-      if(child.bound>incumbent-margin)pending.push_back(child);
+      if(child.bound>incumbent-margin) {
+        pending.push_back(child);std::push_heap(pending.begin(),pending.end(),below);
+      }
   }
   if(incumbent>std::max(normal_upper,laplace_upper)+arithmetic && tail<=incumbent &&
       huber_free_score_gate(x,best,fm,fs,tol)) {
