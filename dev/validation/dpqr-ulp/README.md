@@ -113,9 +113,11 @@ python3 dev/validation/dpqr-ulp/refresh_tails.py --digits 250 pig binom
 
 Eighty digits are not always enough. Routes that sum to a point and subtract
 from 1 have an absolute error near $10^{-80}$, which already spoils tails around
-$10^{-70}$. `pig`, `binom`, `bbinom` and `tpois` needed 250 digits. Rows that
-store `-Inf` are left alone, and `zipf`, `zib`, `zmbinom` and `ztbinom` are
-skipped because their fixtures need a dossier density.
+$10^{-70}$. `pig`, `binom`, `bbinom` and `tpois` needed 250 digits. Where one
+tail is exactly 0 the tool leaves it and sets the other to exactly 1; this
+removed three impossible positive log probabilities from `zmbinom`. Rows of
+`zipf`, `zib`, `zmbinom` and `ztbinom` that need a dossier density are otherwise
+skipped.
 
 ## What remains
 
@@ -126,8 +128,6 @@ skipped because their fixtures need a dossier density.
 - **`skellam`** has 194 near-0 rows with no correct digits, for example
   $-1.1\times10^{-16}$ against $-6\times10^{-17}$. This is inside the absolute
   floor, but it is the largest gap left in the library.
-- **`zmbinom`** has three stored log probabilities of $+4\times10^{-81}$. The
-  library's 0 is not the error there; the table is.
 - **Densities crossing zero on the log scale** (`betapr`, `gompertz`,
   `invburr` and others) cancel, which leaves a small absolute error
   ($2\times10^{-13}$ in the worst `invburr` row) on a value near 0. That is why
