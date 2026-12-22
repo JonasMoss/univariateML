@@ -67,7 +67,8 @@ each stratum winner with the core density before comparing candidates.
   the [nonuniform corner theorem](global_corner.md) applies to a narrow
   class of separated samples. After shifting the minimum to zero and
   scaling the middle observation to one, k observations must be within
-  2⁻¹⁶ of zero and k at or beyond 2⁴⁰, with 12 ≤ k ≤ 20. Reflection is
+  1/512 of zero with sum at most 1/32. The jth far observation must
+  be at least 64 × 2ʲ for j from 1 through k, with k ≥ 10. Reflection is
   allowed. Both location and scale must be free. This gives the unique
   maximum at shapes (1, −1) or their reflection over the full square.
   For fixed shapes, the standalone R wrapper and C++
@@ -87,6 +88,15 @@ each stratum winner with the core density before comparing candidates.
   `unresolved` includes undecided collapse comparisons and exceptional
   sets of maximizers. No coefficients are returned on these exits or on
   `invalid`, `budget` or `failed`.
+
+## Locating all competing maxima
+
+The [shape cover](shape_cover.md) uses a feasible likelihood to bound
+the ranks of distinct observations, then tests common scale across
+quantile spacings. Run `python3 dev/research/fkml/shape_cover.py`.
+For one dyadic sample, every global fit lies strictly inside the square.
+For a second, only the interior and the left contact edge remain possible.
+This independent check does not determine unique coefficients.
 
 ## Mathematical results
 

@@ -88,5 +88,6 @@ explains the choice of the square, including why unrestricted likelihood
 can diverge. The [research prototype](../../../../../dev/research/fkml/README.md)
 includes [global uniform certificates](../../../../../dev/research/fkml/global_uniform.md)
 and a [nonuniform corner theorem](../../../../../dev/research/fkml/global_corner.md)
-for the fitted square. This dossier provides distribution functions
+for the fitted square. The [shape cover](../../../../../dev/research/fkml/shape_cover.md)
+excludes regions using quantile spacings. This dossier provides distribution functions
 only.

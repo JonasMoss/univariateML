@@ -9,12 +9,20 @@ using sc::Box;
 // Precondition: sorted finite observations in the proposed orientation.
 inline bool separated(const std::vector<double>& y) {
   const auto k=y.size()/2;
-  if (k<12 || k>20 || y.size()!=2*k+1 || y[k]<=y[0]) return false;
+  if (k<10 || y.size()!=2*k+1 || y[k]<=y[0]) return false;
   using global_uniform::distance;
   using global_uniform::times;
   const auto unit=distance(y[0],y[k]);
-  return fixed_uint::compare(times(distance(y[0],y[k-1]),65536),unit)<=0 &&
-      fixed_uint::compare(times(times(unit,1048576),1048576),distance(y[0],y[k+1]))<=0;
+  if (fixed_uint::compare(times(distance(y[0],y[k-1]),512),unit)>0) return false;
+  global_uniform::UInt total;
+  auto required=times(unit,128);
+  for (std::size_t i=0;i<k;++i) {
+    global_uniform::accumulate(total,distance(y[0],y[i]));
+    if (fixed_uint::compare(required,distance(y[0],y[k+1+i]))>0) return false;
+    // The preceding test bounds required by a binary64 span before doubling.
+    required=times(required,2);
+  }
+  return fixed_uint::compare(times(total,32),unit)<=0;
 }
 
 // For a distance z in scale units the survival probability v solves
@@ -46,7 +54,7 @@ inline std::optional<FitResult> check(span x, const Holds& h, double tol, int li
 #if defined(__FAST_MATH__)
   return {};
 #endif
-  if (x.size()<25 || x.size()>41 || x.size()%2==0 || h.mu || h.sigma ||
+  if (x.size()<21 || x.size()%2==0 || h.mu || h.sigma ||
       limit<59 || !std::numeric_limits<long double>::is_iec559 ||
       std::numeric_limits<long double>::digits<64 || std::fegetround()!=FE_TONEAREST)
     return {};

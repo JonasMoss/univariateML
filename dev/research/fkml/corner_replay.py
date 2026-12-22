@@ -12,6 +12,12 @@ def replay(exe):
             y += [2**40 if tied else 2**40+i**2 for i in range(k)]
             for sign in (-1, 1):
                 cases.append((sign, [sign*(v+0.125)*2.**(k-16) for v in y[::-1]]))
+    for k in (10, 11, 12, 20, 21, 25, 32):
+        for tied in (True, False):
+            y = [0 if tied else i*2.**-14 for i in range(k)] + [1.]
+            y += [2.**(k+6 if tied else 7+i) for i in range(k)]
+            for sign in (-1, 1):
+                cases.append((sign, [sign*v for v in y]))
     data = ''.join(f'{len(x)} ' + ' '.join(map(str, x))+'\n' for _, x in cases)
     rows = subprocess.check_output([exe], input=data, text=True).splitlines()
     assert len(rows) == len(cases)
