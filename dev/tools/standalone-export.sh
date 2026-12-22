@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set CMAKE_BUILD_PARALLEL_LEVEL to at most 4.
+# CMAKE_BUILD_PARALLEL_LEVEL sets the number of build jobs.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 export TMPDIR="$root/build/tmp"

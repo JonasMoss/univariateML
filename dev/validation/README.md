@@ -36,7 +36,7 @@ mkdir -p "$TMPDIR" build/scratch
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 ```
 
-Use at most four cores in total and prefix long jobs with `nice -n 10`.
+Fit the worker counts to the machine.
 The [Justfile](../../Justfile) defines the recipes; the
 [tier timing report](../research/evaluations/2026-10-31-test-tiers-report.md) records
 the paired workload, counts and measured limitations. Targeted examples below
@@ -47,7 +47,7 @@ filtered run.
 ## Test tiers
 
 `just test`, `just test-full`, `just cpp-test` and `just check-standalone`
-each use up to four cores, so run one at a time. Set
+each use four workers by default, so run one at a time on a small machine. Set
 `JUST_TEMPDIR="$PWD/build/tmp"` as well as the temporary variables above.
 `just regen` and `just test` disable pkgbuild's debug compiler flags;
 regeneration recreates the generated source tree, preventing reuse of an old

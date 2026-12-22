@@ -48,8 +48,8 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   We have not tried to copy the enormous proof into this repo, so Lean theorems
   here take [`RealSchanuel`](dev/lean/UnivariateML/Generic/Schanuel.lean) as an
   explicit hypothesis. Name it as the source where a result uses it.
-- Use at most four cores in total. Pin BLAS/OpenMP to one thread per parallel
-  worker and use `nice -n 10` for long runs.
+- Fit parallel work to the cores of the machine it runs on, counting all agents
+  together. Pin BLAS/OpenMP to one thread per parallel worker.
 
 ## Principles
 
