@@ -1,8 +1,11 @@
 # FKML research prototype
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
-This is a standalone C++17 and R research interface. It is separate from
-the generated package and catalogue.
+The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
+registers the distribution functions for internal R and JS generation.
+The C++17 and R maximum likelihood interface here is standalone. Its
+stopping rules control local search resolution. Public fitter registration
+requires the package's coefficient accuracy contract and regression checks.
 
 ## Try it in R
 
