@@ -28,8 +28,7 @@ are different kinds of evidence.
 | C++ export without R; assembly reproducibility | `dev/tools/` scripts | portability; reproducibility | extended |
 | Existence, uniqueness and limit results | dossier `## Details`, `ml-behaviour.tex`, reports | proof, where a proof is given | not a check |
 
-From the repository root, use the local CPU slot lock and keep temporary files in
-the worktree:
+From the repository root, keep temporary files in the worktree:
 
 ```sh
 export TMPDIR="$PWD/build/tmp" XDG_RUNTIME_DIR="$PWD/build/tmp" JUST_TEMPDIR="$PWD/build/tmp"
@@ -37,8 +36,7 @@ mkdir -p "$TMPDIR" build/scratch
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 ```
 
-Use `/tmp/umvl-cpu/run` for one thread and `/tmp/umvl-cpu/run4` for
-four-slot builds and full suites; prefix long jobs with `nice -n 10`.
+Use at most four cores in total and prefix long jobs with `nice -n 10`.
 The [Justfile](../../Justfile) defines the recipes; the
 [tier timing report](../research/evaluations/2026-10-31-test-tiers-report.md) records
 the paired workload, counts and measured limitations. Targeted examples below
@@ -48,13 +46,12 @@ filtered run.
 
 ## Test tiers
 
-Reserve all four slots with `/tmp/umvl-cpu/run4` for `just test`,
-`just test-full`, `just cpp-test` and `just check-standalone`. Set
+`just test`, `just test-full`, `just cpp-test` and `just check-standalone`
+each use up to four cores, so run one at a time. Set
 `JUST_TEMPDIR="$PWD/build/tmp"` as well as the temporary variables above.
 `just regen` and `just test` disable pkgbuild's debug compiler flags;
 regeneration recreates the generated source tree, preventing reuse of an old
 `-O0` DLL. The workstation R compiler flags supply `-O2`; ccache remains active.
-The test recipe uses the reserved build parallelism during regeneration.
 The local runner checks that the package DLL has been built before starting
 testthat workers, which inherit a single make job each.
 
@@ -106,10 +103,10 @@ with assertions enabled, without changing the default validation builds.
 Test optimization flags are
 private to the executables and do not affect header-only consumers.
 
-`/tmp/umvl-cpu/run4 nice -n 10 just cpp-test` builds the family/shared binaries and monorepo diagnostic sweep, and runs the selected ctest shards. For a family, run, for example:
+`nice -n 10 just cpp-test` builds the family/shared binaries and monorepo diagnostic sweep, and runs the selected ctest shards. For a family, run, for example:
 
 ```sh
-/tmp/umvl-cpu/run univariateML-cpp/build/tests/distribution_tests --test-case='exp*'
+univariateML-cpp/build/tests/distribution_tests --test-case='exp*'
 ```
 
 The [target list](../../univariateML-cpp/tests/CMakeLists.txt) globs all
@@ -166,16 +163,16 @@ cases, assertions, skips and any `may_fail` cases. Read the individual cases.
   submodels and high-precision fixtures, and tail arithmetic. Their test-local
   tolerances reflect the specific identity or numerical reference; absent a
   stated rationale, the original choice is unknown. Run one target with
-  `/tmp/umvl-cpu/run ctest --test-dir univariateML-cpp/build -R '^tails_tests$' --output-on-failure`.
+  `ctest --test-dir univariateML-cpp/build -R '^tails_tests$' --output-on-failure`.
   These are finite examples, not universal error bounds or distributional tests.
 
 ## R tests and assembly
 
-`/tmp/umvl-cpu/run4 nice -n 10 just test` regenerates the
+`nice -n 10 just test` regenerates the
 package and runs testthat. To run one assembled family file after generation:
 
 ```sh
-/tmp/umvl-cpu/run env NOT_CRAN=true UMVL_DISTRIBUTIONS_DIR="$PWD/univariateML-cpp/include/cppunivariate/distributions" PKG_BUILD_EXTRA_FLAGS=false Rscript -e 'options(pkg.build_extra_flags=FALSE); testthat::test_local("univariateML-r", filter="dist-exp", stop_on_failure=TRUE)'
+env NOT_CRAN=true UMVL_DISTRIBUTIONS_DIR="$PWD/univariateML-cpp/include/cppunivariate/distributions" PKG_BUILD_EXTRA_FLAGS=false Rscript -e 'options(pkg.build_extra_flags=FALSE); testthat::test_local("univariateML-r", filter="dist-exp", stop_on_failure=TRUE)'
 ```
 
 Use `filter="golden_regression"`, `"conformance"`, `"generated-dpqr"`,
@@ -226,7 +223,7 @@ a family selector. Testthat reports failures, warnings, skips and passes.
   signature compatibility does not establish numerical correctness. No
   family selector is provided.
 
-`/tmp/umvl-cpu/run4 nice -n 10 just check-standalone` builds an R source
+`nice -n 10 just check-standalone` builds an R source
 package and checks it with repository reads denied by Linux Landlock; see the
 [script](../tools/r-standalone-check.sh). It unsets `NOT_CRAN`, uses installed
 system and user R dependencies, and includes vignettes. `just check` instead
@@ -241,7 +238,7 @@ family in generated d/p/q/r tests; count coverage separately.
 
 ## Extended numerical audits
 
-- `/tmp/umvl-cpu/run nice -n 10 just quality exp` runs one family;
+- `nice -n 10 just quality exp` runs one family;
   omit `exp` for all. [check.py](quality/harness/check.py) reads one golden
   sample, dossier metadata and the symbolic density, preferring a local
   `spec.py` when present. It recomputes likelihood with mpmath, differentiates
@@ -256,7 +253,7 @@ family in generated d/p/q/r tests; count coverage separately.
   oracle checks for dunif, hyper, nhyper and unif, and derivatives for Laplace
   at its nonsmooth observation: see the [baseline](../research/evaluations/2026-10-30-migration-baseline.md).
   An observed Hessian here is not model Fisher information.
-- `/tmp/umvl-cpu/run nice -n 10 just dpqr-truth exp` regenerates the tracked
+- `nice -n 10 just dpqr-truth exp` regenerates the tracked
   `exp/truth.json` and its audit status JSON; omit the id for all. Inspect both
   diffs. [truth.py](quality/truth.py),
   [truth_reference.py](quality/truth_reference.py) and family `truth.py`
@@ -300,7 +297,7 @@ family in generated d/p/q/r tests; count coverage separately.
   formula error can pass both. Higher precision does not independently verify
   the model definition. Python dependencies, including optional mpmath, SciPy,
   SymPy, NumPy and PyYAML, are listed in [pyproject.toml](quality/pyproject.toml).
-  Run their own tests with `/tmp/umvl-cpu/run env PYTHONPATH=dev/validation python3 -m unittest discover -s dev/validation/quality -p 'test_*.py'`.
+  Run their own tests with `env PYTHONPATH=dev/validation python3 -m unittest discover -s dev/validation/quality -p 'test_*.py'`.
 - The historical [slow sweep](../research/ml-behaviour-sweep.R) fits seeded
   ordinary and edge datasets and compares selected R density likelihoods with
   six transformed-coordinate starts. It retains valid starts as candidates,
@@ -313,11 +310,11 @@ family in generated d/p/q/r tests; count coverage separately.
   space; restrictions can explain a discrepancy. A clean sweep cannot certify
   globality or existence. Use its dated results with [ml-behaviour.tex](../research/ml-behaviour.tex).
 
-For portability, `/tmp/umvl-cpu/run4 nice -n 10 bash dev/tools/standalone-export.sh`
+For portability, `nice -n 10 bash dev/tools/standalone-export.sh`
 exports the C++ tree, audits includes and builds/tests without R in PATH;
 it requires Boost headers and has no family selector. The script uses a
 private directory under the shared cache. `bash dev/tools/r-assembly-reproducibility.sh`
-under the slot lock generates twice and diffs source content, excluding compiler
+generates twice and diffs source content, excluding compiler
 products; it does not prove reproducible tarball metadata. `python3 dev/tools/check_links.py`
 checks local Markdown link targets, not remote links or mathematical claims.
 See the [C++ export](../research/evaluations/2026-10-30-cpp-standalone-report.md)
@@ -468,7 +465,6 @@ errors may leave a partial CSV; the reporting runner requires one row per golden
 The portable scripts in [.github/scripts](../../.github/scripts/) are also local
 entry points: `Rscript .github/scripts/assemble.R`, then
 `Rscript .github/scripts/golden-drift.R` and `Rscript .github/scripts/r-check.R`.
-Use the CPU slot lock for local runs.
 
 ## Recording evidence and decisions
 
@@ -502,7 +498,7 @@ insufficient.
 
 ## Changed-family checks
 
-`/tmp/umvl-cpu/run4 just test-changed [base]` defaults to `main` and includes
+`just test-changed [base]` defaults to `main` and includes
 committed changes since the merge base, working-tree changes and untracked files.
 `just test-changed main --dry-run` explains selection without building. Family
 folders in the core and common/R bindings select their family; reverse literal
@@ -542,9 +538,9 @@ Documented non-Lipschitz allowances require family-specific review of the saved
 records; a positive seam discrepancy alone does not establish a fitter defect.
 
 ```sh
-/tmp/umvl-cpu/run python3 dev/validation/seam-check.py \
+python3 dev/validation/seam-check.py \
   --output build/scratch/seam-check/all.jsonl
-/tmp/umvl-cpu/run python3 dev/validation/seam-check.py --family beta,binom \
+python3 dev/validation/seam-check.py --family beta,binom \
   --output build/scratch/seam-check/selected.jsonl
 ```
 
@@ -553,7 +549,7 @@ sets the audit guard, and `--no-long-double` builds the double-width variant.
 JSONL records retain data, holds, returned coefficients, density sums and
 independent attributions. Adjacent summary and provenance JSON record counts
 and source identity. Each invocation regenerates the requested output from
-computed and matching cached probes. `--jobs N` uses one reserved CPU slot
+computed and matching cached probes. `--jobs N` uses one core
 per worker, and `--no-cache` runs every probe again.
 The frozen input archive is
 `dev/research/evaluations/2026-11-07-fit-audit-data/cases.json.gz`.
@@ -586,7 +582,7 @@ likelihood, iterations and flags, or the stop's kind, model, bounds, candidates
 and message. Doubles are hexadecimal floats, so comparison is exact.
 
 ```sh
-/tmp/umvl-cpu/run4 nice -n 10 python3 dev/validation/fit-snapshot.py \
+nice -n 10 python3 dev/validation/fit-snapshot.py \
   --output build/snapshots/base --jobs 4
 python3 dev/validation/fit-snapshot.py --diff build/snapshots/base build/snapshots/new
 ```
@@ -731,7 +727,7 @@ recorded input hash.
   a reason. Unexpected reference exceptions are listed by precision mode,
   family and case, and fail the checker separately from the fitter failure
   ratchet. Refilling the cache is a separate, budgeted run using
-  `/tmp/umvl-cpu/run python3 dev/validation/fit-refine.py NATIVE DOUBLE --budget 450`.
+  `python3 dev/validation/fit-refine.py NATIVE DOUBLE --budget 450`.
   Use `run4` with `--jobs 4` for concurrent refinements of different families.
   Budget checks run before dispatch, so in-flight work can carry a parallel run
   past the global budget.
@@ -768,20 +764,19 @@ recorded input hash.
   again on the next invocation.
 
 ```sh
-/tmp/umvl-cpu/run4 just strict                        # four workers, both modes including routes
-/tmp/umvl-cpu/run4 just strict NATIVE DOUBLE           # comma-separated snapshot paths per mode
-/tmp/umvl-cpu/run just strict NATIVE none 1           # one worker, native only
+just strict                        # four workers, both modes including routes
+just strict NATIVE DOUBLE           # comma-separated snapshot paths per mode
+just strict NATIVE none 1           # one worker, native only
 ```
 
 `just strict` exits nonzero on any failure outside `strict-known.json`. Its
-third argument sets the worker count (default 4). Reserve one CPU slot per
-worker. Worker count only affects scheduling and the timing lines. To force
+third argument sets the worker count (default 4). Worker count only affects scheduling and the timing lines. To force
 both checks to recompute without reading or writing their caches, run them
 directly:
 
 ```sh
-/tmp/umvl-cpu/run4 python3 dev/validation/cert-replay.py NATIVE DOUBLE --jobs 4 --no-cache
-/tmp/umvl-cpu/run4 python3 dev/validation/strict-seam.py native double --jobs 4 --no-cache
+python3 dev/validation/cert-replay.py NATIVE DOUBLE --jobs 4 --no-cache
+python3 dev/validation/strict-seam.py native double --jobs 4 --no-cache
 ```
 
 The two SQLite files in `build/strict/` can be removed to reclaim their space.

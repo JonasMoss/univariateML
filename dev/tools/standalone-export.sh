@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run under /tmp/umvl-cpu/run (or run4 with CMAKE_BUILD_PARALLEL_LEVEL=4).
+# Set CMAKE_BUILD_PARALLEL_LEVEL to at most 4.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 export TMPDIR="$root/build/tmp"
