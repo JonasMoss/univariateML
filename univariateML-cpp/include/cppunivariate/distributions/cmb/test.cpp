@@ -884,3 +884,11 @@ TEST_CASE("cmb: masses at large size and dispersion") {
     CHECK(std::abs(cppunivariate::distributions::dcmb(t.x,t.n,t.p,t.nu,true)-t.mass)<=2e-11*std::abs(t.mass));
   }
 }
+
+// Direct sums at 60 and 90 digits.
+TEST_CASE("cmb: a huge nu does not multiply the rounding of the weights") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::dcmb(817,1635.0,0.2233766744667516,65704209.51703287,true)==doctest::Approx(-0.252799826682047682).epsilon(1e-13));
+  CHECK(d::dcmb(2312820,4625641.0,0.0262131042176057,34281885.5925483,true)==doctest::Approx(-0.0265627921142900911).epsilon(1e-13));
+  CHECK(d::dcmb(818,1635.0,0.2233766744667516,65704209.51703287,true)==doctest::Approx(-1.49889580931686813).epsilon(1e-13));
+}

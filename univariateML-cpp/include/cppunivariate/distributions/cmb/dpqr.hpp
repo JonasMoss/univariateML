@@ -77,9 +77,10 @@ struct Table {
       lp[k]=weights.at(k,h[k]);
       peak=std::max(peak,lp[k]);
     }
+    if (nu>1e4) peak+=step_out(N,eta,nu);
+    else for (double &value : lp) value-=peak;
     double rest=0; bool skipped=false;
     for (int k=0;k<=N;++k) {
-      lp[k]-=peak;
       if (!skipped && lp[k]==0) { skipped=true; continue; }
       rest+=std::exp(lp[k]);
     }
@@ -94,6 +95,26 @@ struct Table {
       vx+=w*dx*dx; vh+=w*dh*dh; cov+=w*dx*dh;
     }
     cumulative();
+  }
+  // A large nu multiplies the rounding of each weight. Refill the table from
+  // its largest entry by log ratios, whose errors are relative to the ratios.
+  // Returns how far the true peak lies above that entry.
+  double step_out(int N,double eta,double nu) {
+    const int top=static_cast<int>(std::max_element(lp.begin(),lp.end())-lp.begin());
+    const auto step=[&](int k) {  // log weight(k+1)/weight(k)
+      return eta+nu*special::log_positive_ratio(static_cast<double>(N)-k,k+1.0);
+    };
+    for (int direction : {1,-1}) {
+      double sum=0,lost=0;
+      lp[top]=0;
+      for (int k=top;direction>0 ? k<N : k>0;k+=direction) {
+        const double term=(direction>0 ? step(k) : -step(k-1))-lost,next=sum+term;
+        lost=(next-sum)-term;sum=next;lp[k+direction]=sum;
+      }
+    }
+    const double above=*std::max_element(lp.begin(),lp.end());
+    for (double &value : lp) value-=above;
+    return above;
   }
   static double logadd(double a,double b) {
     if (a==special::kNegInf) return b;
