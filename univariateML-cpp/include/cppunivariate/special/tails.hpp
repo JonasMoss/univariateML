@@ -717,15 +717,6 @@ inline double normal_log_mills_slope(double z) {
   const double h=1.0/(z+r);
   return std::log(h)-std::log(z+h);
 }
-// location + sign(z)*scale*expm1(abs(z)), retaining a finite affine
-// result even when the distance overflows. Used by slash and Bhattacharjee.
-inline double expm1_affine(double z, double location, double scale) {
-  const double t=std::abs(z), sign=z<0 ? -1.0 : 1.0;
-  if (t<700.0) return std::fma(sign*scale,std::expm1(t),location);
-  const double ld=std::log(scale)+t+log1mexp(-t);
-  const double half=std::exp(ld-std::log(2.0));
-  return std::fma(sign*2.0,half,location);
-}
 
 // Gamma helpers require special.hpp for these no-throw backend wrappers.
 inline double gamma_p(double a, double x);
