@@ -30,7 +30,7 @@ std::string propose(const std::vector<Real>& logs, const Real& a, const Real& b)
   asym_tail::Problem problem{a, b, m, span, {}};
   Real d = k*(left-center_log);
   if (refine) {
-    for (const auto& x : logs) problem.y.push_back((x-left)/span);
+    problem.set_logs(logs, left);
     Real lambda = k*m*span;
     for (int step = 0; ; ++step) {
       const auto s = problem.scores(d, lambda);

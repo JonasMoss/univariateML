@@ -13,6 +13,38 @@ const asym::Grid local{pow(Integer(10),350), pow(Integer(10),380), 0, 0, ""};
 struct Problem {
   Real A, B, m, span;
   std::vector<Real> y;
+  std::vector<Real> error{};
+
+  void set_logs(const std::vector<Real>& logs, const Real& pivot) {
+    const Box z = asym::log_interval(pivot);
+    for (const auto& x : logs) {
+      y.push_back((x-pivot)/span);
+      // TailProfile.offsets treats repeats as exact zeros. Otherwise
+      // the checker subtracts the two transmitted log intervals.
+      const Box w = asym::log_interval(x);
+      const Real lo = Real(w.lo-z.hi)/Real(asym::log_grid.unit);
+      const Real hi = Real(w.hi-z.lo)/Real(asym::log_grid.unit);
+      error.push_back(x == pivot ? Real(0) : std::max((x-pivot)-lo, hi-(x-pivot)));
+    }
+  }
+
+  bool face(const Real& k, const Real& delta, std::ostream& out) const {
+    const Real log2 = log(Real(2));
+    for (std::size_t i = 0; i < y.size(); ++i) {
+      const Real t = k*(y[i]*span-delta), u = k*error[i];
+      if (abs(t)-u > 1600) {
+        out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
+      } else {
+        // The reduced exponential has derivative at most 2 exp(u) < 3
+        // here. Keep padding for log 2 reduction and Taylor replay.
+        if (u > Real("0.1")) return false;
+        const int e = int(floor(t/log2));
+        const Real pad = std::max(Real("1e-34"), 3*u + 4*asym::scale_grid.padding);
+        out << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), pad);
+      }
+    }
+    return true;
+  }
 
   struct Scores {
     Real f, g, fd, fl, gd, gl;
@@ -83,19 +115,8 @@ struct Problem {
     const Real radius = m > 1 ? Real("1e-31") : Real("1e-29");
     offset = asym::around(local, -d/k, radius/k);
     if (offset.lo <= -local.bound || offset.hi >= local.bound) return false;
-    const Real log2 = log(Real(2));
-    for (const auto& end : {offset.lo, offset.hi}) {
-      const Real delta = Real(end)/Real(local.unit);
-      for (const auto& x : y) {
-        const Real t = k*(x*span-delta);
-        if (abs(t) > 1600) {
-          out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
-        } else {
-          const int e = int(floor(t/log2));
-          out << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
-        }
-      }
-    }
+    for (const auto& end : {offset.lo, offset.hi})
+      if (!face(k, Real(end)/Real(local.unit), out)) return false;
     return true;
   }
 };
@@ -115,11 +136,9 @@ std::string propose(const std::vector<Real>& logs, const Real& A, const Real& B)
   const auto index = std::find(logs.begin(), logs.end(), pivot)-logs.begin();
   Problem problem{A, B, small > 1 ? sqrt(small) : small, sorted.back()-sorted.front(), {}};
   if (!(problem.span > 0)) return "defer";
+  problem.set_logs(logs, pivot);
   std::vector<Box> z;
-  for (const auto& x : logs) {
-    problem.y.push_back((x-pivot)/problem.span);
-    z.push_back(asym::log_interval(x));
-  }
+  for (const auto& x : logs) z.push_back(asym::log_interval(x));
   Real d, lambda;
   if (!problem.solve(d, lambda)) return "defer";
   const Real k = lambda/(problem.m*problem.span), delta = -d/k, c = pivot+delta;
