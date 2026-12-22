@@ -6,6 +6,7 @@
 #include <limits>
 #include <vector>
 #include "../../special/special.hpp"
+#include "../../special/compensated_log.hpp"
 namespace cppunivariate {
 namespace pig_detail {
 // Large-order K expansion: E[exp(-c/T)], T~Gamma(x-1/2).
@@ -106,26 +107,112 @@ inline double logadd(double a, double b) {
   if (!std::isfinite(m)) return m;
   return m + std::log1p(std::exp((a > b ? b : a) - m));
 }
-// Ratio recurrence avoids both mass underflow and cancellation in p0.
+typedef special::compensated_log::Number Number;
+// Two-word steps for the recurrence and sums, with relative error O(2^-104).
+// Each result is renormalized: rounding drifts one way over long products,
+// and readers of the high word alone rely on a low word below one ulp.
+inline Number normalized(double high,double low) {
+  const double sum=high+low;
+  return {sum,low-(sum-high)};
+}
+inline Number product(Number a,Number b) {
+  const double high=a.high*b.high;
+  return normalized(high,std::fma(a.high,b.high,-high)+(a.high*b.low+a.low*b.high));
+}
+inline Number quotient(Number a,Number b) {
+  const double high=a.high/b.high;
+  return normalized(high,(std::fma(-high,b.high,a.high)+(a.low-high*b.low))/b.high);
+}
+inline Number total_of(Number a,Number b) {
+  const double high=a.high+b.high, shift=high-a.high;
+  return normalized(high,((a.high-(high-shift))+(b.high-shift))+(a.low+b.low));
+}
+// m*2^e, for masses far outside the binary64 range.
+struct Scaled {
+  double m,e;
+  double value() const {return std::abs(e)<4000 ? std::scalbn(m,int(e)) : e<0 ? 0 : special::kPosInf;}
+  double log() const {
+    const double v=value();
+    if(std::isnormal(v)) return std::log(v);
+    return std::log(m)+e*.69314718055994530942;
+  }
+};
+// Masses by the ratio recurrence p_k=p_{k-1}*C*g_k, g_1=1,
+//   g_k=((A/C)*(k-3/2)+1/((k-1)*g_{k-1}))/k,
+// with t=sqrt(shape/2)/mean, A=1/(1+t^2), C=sqrt(shape/2)/sqrt(1+t^2) and
+// log(p_0)=-2*sqrt(shape/2)/(t+sqrt(1+t^2)). Every term is positive. The
+// products run over k factors, so a one-word A or C would lose k/2 ulps:
+// carry two words. t=0 is the infinite-mean face.
+struct MassStream {
+  Number log_zero,rate,g{1,0},term{1,0};
+  double a,c,zero;            // A, C, and p_0*2^-zero_exponent
+  double zero_exponent;
+  Number factor;              // C*2^-factor_exponent
+  int factor_exponent=0;
+  double exponent=0;          // p_k=p_0*term*2^exponent
+  int k=0;
+  MassStream(double mean,double shape) {
+    namespace l=special::compensated_log;
+    const auto root=[](Number v) {
+      const double r=std::sqrt(v.high);
+      return l::sum(r,(std::fma(-r,r,v.high)+v.low)/(2*r));
+    };
+    // sqrt(shape/2); scaling keeps the low word of a tiny shape representable.
+    const Number one{1,0}, r0=root({shape<1 ? shape*0x1p401 : shape*.5,0});
+    const double back=shape<1 ? 0x1p-201 : 1;
+    const Number s{r0.high*back,r0.low*back};
+    const Number t=std::isinf(mean) ? Number{0,0} : l::divide(s,{mean,0});
+    Number C;
+    if(t.high<=1) {
+      const Number h=root(l::add(one,l::multiply(t,t)));
+      C=l::divide(s,h);
+      rate=l::divide(one,l::multiply(s,h));
+      log_zero=l::divide(l::multiply({-2,0},s),l::add(t,h));
+      a=1/(1+t.high*t.high);
+    } else {
+      const Number v=l::divide({mean,0},s), h=root(l::add(one,l::multiply(v,v)));
+      C=l::divide({mean,0},h);
+      rate=l::divide(v,l::multiply(s,h));
+      log_zero=l::divide({-2*mean,0},l::add(one,h));
+      a=v.high*v.high/(1+v.high*v.high);
+    }
+    c=C.high;
+    if(!(c>1e-100 && c<1e100)) std::frexp(c,&factor_exponent);
+    factor={std::scalbn(C.high,-factor_exponent),std::scalbn(C.low,-factor_exponent)};
+    if(!(log_zero.high>-1e15)) {
+      // Rounding of log(p_0) already exceeds every fractional exponent.
+      zero_exponent=log_zero.high/.69314718055994530942;
+      zero=1;
+      return;
+    }
+    zero_exponent=std::floor(log_zero.high/.69314718055994530942+.5);
+    const Number r=l::add(log_zero,l::negative(l::multiply(l::log_two(),{zero_exponent,0})));
+    zero=std::exp(r.high)*(1+r.low);
+  }
+  void next() {
+    ++k;
+    const double dk=k;
+    if(k>1) g=quotient(total_of(product(rate,{dk-1.5,0}),
+        quotient({1,0},product(g,{dk-1,0}))),{dk,0});
+    term=product(term,product(factor,g));
+    exponent+=factor_exponent;
+    // One factor can reach 2^540, so remove the whole exponent at once.
+    if(term.high>0x1p400 || term.high<0x1p-400) {
+      const int by=std::ilogb(term.high);
+      term={std::scalbn(term.high,-by),std::scalbn(term.low,-by)};
+      exponent+=by;
+    }
+  }
+  Scaled mass(double relative,double at) const {return {zero*relative,zero_exponent+at};}
+  double log_mass() const {return k==0 ? log_zero.high : mass(term.high,exponent).log();}
+  // p_{j+1}/p_j<=A+max(C-1.5*A,0)/(k+1) for every j>=k>=1.
+  double ratio_bound() const {return a+std::max(c-1.5*a,0.)/(k+1.);}
+};
 inline std::vector<double> log_masses(int maxk, double mean, double shape) {
   std::vector<double> out(static_cast<std::size_t>(maxk) + 1);
-  const double lm = std::log(mean), ls = std::log(shape), l2 = std::log(2.0);
-  double la, lb, lr;
-  if (std::isinf(mean)) {
-    out[0] = -std::sqrt(2.0 * shape);
-    la = 0; lb = ls-l2; lr = 0.5*lb;
-  } else {
-    const double lu = l2 + 2*lm-ls;
-    const double lv = logadd(0, lu);
-    out[0] = -std::exp(l2+lm-logadd(0, 0.5*lv));
-    la = lu-lv; lb = 2*lm-lv; lr = lm-0.5*lv;
-  }
-  if (maxk > 0) out[1] = out[0]+lr;
-  for (int k=2; k<=maxk; ++k) {
-    const double dk = static_cast<double>(k);
-    lr = logadd(la+std::log1p(-1.5/dk), lb-std::log(dk)-std::log(dk-1)-lr);
-    out[k] = out[k-1]+lr;
-  }
+  MassStream s(mean,shape);
+  out[0]=s.log_mass();
+  for (int k=1; k<=maxk; ++k) {s.next();out[k]=s.log_mass();}
   return out;
 }
 }
@@ -144,8 +231,10 @@ inline double dpig(double x, double mean, double shape, bool log) {
   }
   // The recurrence covers the small-order region.
   if (x >= std::numeric_limits<int>::max()) return std::numeric_limits<double>::quiet_NaN();
-  const double v = pig_detail::log_masses(static_cast<int>(x), mean, shape).back();
-  return log ? v : std::exp(v);
+  pig_detail::MassStream s(mean,shape);
+  while (s.k<x) s.next();
+  if (log) return s.log_mass();
+  return s.mass(s.term.high,s.exponent).value();
 }
 }
 }
@@ -153,100 +242,127 @@ inline double dpig(double x, double mean, double shape, bool log) {
 #include "../../special/special.hpp"
 #include "../invgauss/dpqr.hpp"
 namespace cppunivariate { namespace pig_detail {
-// Streaming version of log_masses: O(1) storage for CDFs and inversion.
-struct MassStream {
- double la,lb,lr,lmass;
- int k=0;
- MassStream(double mean,double shape) {
-  const double lm=std::log(mean),ls=std::log(shape);
-  const double lu=std::log(2.0)+2*lm-ls,lv=logadd(0,lu);
-  lmass=-std::exp(std::log(2.0)+lm-logadd(0,.5*lv));
-  la=lu-lv;lb=2*lm-lv;lr=lm-.5*lv;
- }
- void next() {
-  ++k;
-  if(k>1) lr=logadd(la+std::log1p(-1.5/k),lb-std::log(double(k))-std::log(double(k-1))-lr);
-  lmass+=lr;
- }
- // For j>=k+1, r_j <= A+B/((k+1)*k*A*(1-1.5/k)).
- // This follows from r_k>=A*(1-1.5/k), and decreases with k.
- double remainder_bound() const {
-  if(k<2) return std::numeric_limits<double>::infinity();
-  const double lrmax=logadd(la,lb-std::log(double(k+1))-std::log(double(k))-la-std::log1p(-1.5/k));
-  if(lrmax>=0) return std::numeric_limits<double>::infinity();
-  return lmass+lrmax-cppunivariate::special::fs_log1mexp(lrmax);
+constexpr int sum_limit=10000000;
+// One tail on both scales, always the smaller one except for the atom at zero.
+struct Tail {
+ double log,natural;
+ bool lower;
+ double probability(bool lower_tail,bool log_p) const {
+  if(lower_tail==lower) return log_p ? log : natural;
+  if(natural>.5) return log_p ? special::log1mexp(log) : -std::expm1(log);
+  return log_p ? std::log1p(-natural) : 1-natural;
  }
 };
-constexpr int sum_limit=10000000;
-inline double log_lower(int n,double mean,double shape) {
- MassStream s(mean,shape);
- double total=s.lmass;
- while(s.k<n) {s.next();total=logadd(total,s.lmass);}
- return total;
-}
-inline double log_upper(int n,double mean,double shape) {
- MassStream s(mean,shape);
- while(s.k<=n) s.next();
- double total=s.lmass;
- if(s.la>-.001 && use_asympt(100001,mean,shape) && n<100000) {
-   while(s.k<100000) {s.next();total=logadd(total,s.lmass);}
-   return logadd(total,integral_upper(100001,mean,shape));
+inline Tail tail_from_log(double value,bool lower) {return {value,std::exp(value),lower};}
+// Sum of consecutive masses relative to p_0*2^exponent.
+struct MassSum {
+ Number total;
+ double exponent;
+ explicit MassSum(const MassStream& s):total(s.term),exponent(s.exponent) {}
+ void add(const MassStream& s) {
+  auto term=s.term;
+  if(s.exponent>exponent) {
+   const int by=int(std::min(s.exponent-exponent,4000.));
+   total={std::scalbn(total.high,-by),std::scalbn(total.low,-by)};
+   exponent=s.exponent;
+  } else if(s.exponent<exponent) {
+   const int by=int(std::max(s.exponent-exponent,-4000.));
+   term={std::scalbn(term.high,by),std::scalbn(term.low,by)};
+  }
+  total=total_of(total,term);
+ }
+ Scaled value(const MassStream& s) const {return s.mass(total.high,exponent);}
+ // One minus the sum, which the caller knows to be of order one.
+ Number complement(const MassStream& s) const {
+  namespace l=special::compensated_log;
+  const double power=std::ceil(s.log_zero.high/.69314718055994530942);
+  const Number rest=l::add(s.log_zero,l::negative(l::multiply(l::log_two(),{power,0})));
+  const Number sum=l::multiply(l::exponential_negative(rest.high>0 ? Number{0,0} : rest),total);
+  const int by=int(power+exponent);
+  return l::add({1,0},{-std::scalbn(sum.high,by),-std::scalbn(sum.low,by)});
+ }
+};
+// Upper tail from the state at count n; NaN if truncation is not controlled.
+inline Tail upper_tail(MassStream& s,double mean,double shape) {
+ s.next();
+ MassSum sum(s);
+ const auto finish=[&] {
+  const Scaled v=sum.value(s);
+  return Tail{v.log(),v.value(),false};
+ };
+ if(s.a>.999 && use_asympt(100001,mean,shape) && s.k<=100000) {
+   while(s.k<100000) {s.next();sum.add(s);}
+   const double rest=integral_upper(100001,mean,shape);
+   const Scaled v=sum.value(s);
+   return {logadd(v.log(),rest),v.value()+std::exp(rest),false};
  }
  while(s.k<sum_limit) {
-  if(s.remainder_bound()<total+std::log(2e-16)) return total;
-  s.next();total=logadd(total,s.lmass);
+  const double bound=s.ratio_bound();
+  if(bound<1 && std::scalbn(s.term.high,int(std::max(s.exponent-sum.exponent,-4000.)))*bound
+      <=1e-17*sum.total.high*(1-bound)) return finish();
+  s.next();sum.add(s);
  }
  // Do not silently return a truncated, uncertified tail.
- return std::numeric_limits<double>::quiet_NaN();
+ return {special::kNaN,special::kNaN,false};
+}
+inline Tail body_tail(int n,double mean,double shape) {
+ MassStream s(mean,shape);
+ if(n==0) return {s.log_zero.high,s.mass(1,0).value(),true};
+ MassSum sum(s);
+ while(s.k<n) {s.next();sum.add(s);}
+ const Scaled lower=sum.value(s);
+ const double natural=lower.value();
+ if(natural<=.5) return {lower.log(),natural,true};
+ // A finite prefix has no truncation remainder. Two words per operation keep
+ // its absolute error below 1e-31 per term, so the complement of the two-word
+ // prefix is accurate until the opposite tail is small.
+ const Number complement=sum.complement(s);
+ if(complement.high>1e-8) return {std::log(complement.high),complement.high,false};
+ return upper_tail(s,mean,shape);
 }
 } namespace distributions {
+inline pig_detail::Tail pig_tail(double n,double mean,double shape) {
+ if(pig_detail::use_asympt(n+1,mean,shape))
+  return pig_detail::tail_from_log(pig_detail::asympt_upper(n+1,mean,shape),false);
+ if(n>=pig_detail::sum_limit) return {special::kNaN,special::kNaN,false};
+ return pig_detail::body_tail(static_cast<int>(n),mean,shape);
+}
 inline double pig_probability_uncached(double q,double mean,double shape,bool lower_tail,bool log_p) {
  if(!(mean>0 && shape>=0) || !std::isfinite(mean) || !std::isfinite(shape) || std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();
- const double inf=std::numeric_limits<double>::infinity();
- double lp;
- if(q<0) lp=lower_tail ? -inf : 0;
- else if(q==inf || shape==0) lp=lower_tail ? 0 : -inf;
- else {
-  if(pig_detail::use_asympt(std::floor(q)+1,mean,shape))
-    return special::tail_probability(special::tails_from_log(pig_detail::asympt_upper(std::floor(q)+1,mean,shape),false),lower_tail,log_p);
-  if(q>=pig_detail::sum_limit) return std::numeric_limits<double>::quiet_NaN();
-  const int n=static_cast<int>(std::floor(q));
-  if(n==0) return special::tail_probability(
-      special::tails_from_log(pig_detail::MassStream(mean,shape).lmass,true),lower_tail,log_p);
-  const double ll=pig_detail::log_lower(n,mean,shape);
-  // A finite prefix has no truncation remainder. Complement it only
-  // while its roundoff amplification is below the probability contract.
-  if(ll<-.6931471805599453 || (n<=200 && ll < -.1)) lp=lower_tail ? ll : cppunivariate::special::fs_log1mexp(ll);
-  else {
-   const double lu=pig_detail::log_upper(n,mean,shape);
-   lp=lower_tail ? cppunivariate::special::fs_log1mexp(lu) : lu;
-  }
+ if(q<0 || q==special::kPosInf || shape==0) {
+  const bool zero=(q<0)==lower_tail;
+  return log_p ? (zero ? special::kNegInf : 0.) : (zero ? 0. : 1.);
  }
- return log_p ? lp : std::exp(lp);
+ return pig_tail(std::floor(q),mean,shape).probability(lower_tail,log_p);
 }
 inline double ppig(double q,double mean,double shape,bool lower_tail,bool log_p) {
  if(!(mean>0 && shape>0) || !std::isfinite(mean) || !std::isfinite(shape) ||
     !std::isfinite(q) || q<0) return pig_probability_uncached(q,mean,shape,lower_tail,log_p);
- // Repeated inversion nodes share exactly the same log evaluator result.
+ // Repeated inversion nodes share exactly the same tail on both scales.
  // Bound memory independently of the number of calls; eviction affects speed only.
- static thread_local std::map<std::array<double,4>,double> cached;
- const std::array<double,4> key{{std::floor(q),mean,shape,lower_tail?1.:0.}};
- const auto found=cached.find(key);
- if(found!=cached.end()) return log_p?found->second:std::exp(found->second);
- const double value=pig_probability_uncached(q,mean,shape,lower_tail,true);
- if(cached.size()>=4096) cached.clear();
- if(!std::isnan(value)) cached.emplace(key,value);
- return log_p?value:std::exp(value);
+ static thread_local std::map<std::array<double,3>,pig_detail::Tail> cached;
+ const std::array<double,3> key{{std::floor(q),mean,shape}};
+ auto found=cached.find(key);
+ if(found==cached.end()) {
+  const auto tail=pig_tail(key[0],mean,shape);
+  if(std::isnan(tail.log)) return tail.log;
+  if(cached.size()>=4096) cached.clear();
+  found=cached.emplace(key,tail).first;
+ }
+ return found->second.probability(lower_tail,log_p);
 }
 
 inline double qpig(double p,double mean,double shape,bool lower_tail,bool log_p) {
  if(!(mean>0 && shape>=0) || !std::isfinite(mean) || !std::isfinite(shape) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return std::numeric_limits<double>::quiet_NaN();
- return special::discrete_quantile(special::discrete_log_tails(p,lower_tail,log_p),0,shape==0?0:special::kPosInf,
-   [&](double x) {
-     const double lower=ppig(x,mean,shape,true,true);
-     return lower<-.6931471805599453 ? special::tails_from_log(lower,true)
-       : special::tails_from_log(ppig(x,mean,shape,false,true),false);
-   },p,lower_tail,log_p);
+ if(shape==0) return 0;
+ const auto target=special::discrete_log_tails(p,lower_tail,log_p);
+ if(!target.valid) return special::kNaN;
+ if(target.lower==special::kNegInf) return 0;
+ if(target.upper==special::kNegInf) return special::kPosInf;
+ // Compare on the supplied tail and scale, where ppig is most accurate.
+ return special::discrete_search(0,special::kPosInf,[&](double x) {
+   return special::discrete_reached(ppig(x,mean,shape,lower_tail,log_p),p,lower_tail,log_p);
+ });
 }
 template <typename Rng> inline double rpig(Rng &rng,double mean,double shape) {
  if(!(mean>0 && shape>=0) || !std::isfinite(mean) || !std::isfinite(shape)) return std::numeric_limits<double>::quiet_NaN();

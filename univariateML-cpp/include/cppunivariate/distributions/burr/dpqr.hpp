@@ -26,6 +26,10 @@ inline double pburr(double q, double shape1, double shape2, double scale, bool l
   if (q <= 0.0) return special::tail_probability(special::tails_from_log(special::kNegInf, true), lower_tail, log_p);
   const double ratio = special::log_positive_ratio(q, scale);
   const double lh = std::log(shape1) + special::log_softplus_product(shape2, ratio);
+  const double u = q == special::kPosInf ? q : special::ratio_power(q, scale, shape2);
+  const double h = shape1 * std::log1p(u);
+  if (std::isnormal(u) && std::isnormal(h)) return special::hazard_probability(
+      h, special::power_tail_exp(u, shape1), lh, false, lower_tail, log_p);
   const auto t = special::tails_from_log_hazard(lh, false);
   return special::tail_probability(t, lower_tail, log_p);
 }
@@ -36,11 +40,19 @@ inline double qburr(double p, double shape1, double shape2, double scale, bool l
   if (!t.valid) return special::kNaN;
   if (t.lower == special::kNegInf) return 0.0;
   if (t.upper == special::kNegInf) return special::kPosInf;
+  if (std::isnormal(t.upper)) {
+    const double u = special::root_excess(p, t.upper, !lower_tail && !log_p, shape1);
+    // Near u=1 a small shape2 amplifies the rounding of u; logs keep it.
+    if (std::isnormal(u) && (shape2 >= 1 || std::abs(std::log(u)) > 0.5)) {
+      const double w = special::root_power(u, shape2);
+      if (std::isnormal(w) && std::isnormal(scale * w)) return scale * w;
+    }
+  }
   const double lv = (t.lower < -0.6931471805599453 ? special::log_neg_log1mexp(t.lower) : std::log(-t.upper)) - std::log(shape1);
   // Above v=36, log(expm1(v)) rounds to v; divide before v can overflow.
   const double displacement = lv > std::log(36.0)
       ? std::exp(lv - std::log(shape2)) : special::log_expm1_from_log(lv) / shape2;
-  return std::exp(std::log(scale) + displacement);
+  return special::scaled_exp(scale, displacement);
 }
 template <typename Rng>
 inline double rburr(Rng &rng, double shape1, double shape2, double scale) {

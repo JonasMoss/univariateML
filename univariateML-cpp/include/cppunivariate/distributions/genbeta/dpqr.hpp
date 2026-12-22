@@ -56,7 +56,7 @@ inline double qgenbeta(double p,double shape1,double shape2,double shape3,double
  const double lp=missing_detail::logprob(p,log_p);
  const double t=missing_detail::beta_logit_q(lp,shape1,shape2,lower_tail);
  if(t==std::numeric_limits<double>::infinity()) return scale;
- return std::exp(std::log(scale)-missing_detail::softplus(-t)/shape3);
+ return special::scaled_exp(scale,-missing_detail::softplus(-t)/shape3);
 }
 template <typename Rng> inline double rgenbeta(Rng &rng,double shape1,double shape2,double shape3,double scale) {
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !std::isfinite(shape1+shape2+shape3+scale)) return std::numeric_limits<double>::quiet_NaN();

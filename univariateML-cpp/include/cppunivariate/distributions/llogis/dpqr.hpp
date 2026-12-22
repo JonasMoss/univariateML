@@ -30,6 +30,14 @@ inline double pllogis(double q, double shape, double scale, bool lower_tail, boo
   if (!(shape > 0.0 && std::isfinite(shape)) || std::isnan(q)) return special::kNaN;
   if (q <= 0.0) return special::tail_probability(special::tails_from_log(special::kNegInf, true), lower_tail, log_p);
   const double z = shape * special::log_positive_ratio(q, scale);
+  // The smaller odds r give the tails r/(1+r) and 1/(1+r).
+  const bool small_lower = q <= scale;
+  const double r = small_lower ? special::ratio_power(q, scale, shape)
+                               : special::ratio_power(scale, q, shape);
+  if (std::isnormal(r)) {
+    if (small_lower != lower_tail) return log_p ? -std::log1p(r) : 1/(1+r);
+    if (!log_p) return r/(1+r);
+  }
   return special::tail_probability({-special::softplus(-z), -special::softplus(z), true}, lower_tail, log_p);
 }
 inline double qllogis(double p, double shape, double scale, bool lower_tail, bool log_p) {
@@ -39,6 +47,12 @@ inline double qllogis(double p, double shape, double scale, bool lower_tail, boo
   if (!(shape > 0.0 && std::isfinite(shape))) return special::kNaN;
   const auto t = special::quantile_log_tails(p, lower_tail, log_p);
   if (!t.valid) return special::kNaN;
+  const bool small_lower = t.lower < t.upper;
+  const double s = special::smaller_probability(p, small_lower, lower_tail, log_p);
+  if (s < 0.25 && std::isnormal(s)) {
+    const double w = special::root_power(s/(1-s), small_lower ? shape : -shape);
+    if (std::isnormal(w) && std::isnormal(scale*w)) return scale*w;
+  }
   return std::exp(llogis_detail::log_odds(p,lower_tail,log_p,t) / shape - log_rate);
 }
 template <typename Rng>

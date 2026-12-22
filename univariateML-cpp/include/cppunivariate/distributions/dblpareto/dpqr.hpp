@@ -69,7 +69,7 @@ inline double qdblpareto(double p, double scale, double left_rate, double right_
       offset = std::copysign(-std::log1p(-2 * std::abs(centered)), centered) / left_rate;
   }
   if (std::abs(offset) < 1) return std::fma(scale, std::expm1(offset), scale);
-  return std::exp(std::log(scale) + offset);
+  return special::scaled_exp(scale, offset);
 }
 
 template <class Rng>

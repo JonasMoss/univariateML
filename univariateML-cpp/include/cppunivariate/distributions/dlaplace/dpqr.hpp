@@ -21,7 +21,7 @@ inline double pdlaplace(double q,double location,double scale,bool lower_tail=tr
    const double tail=((q*0.5-location*0.5)*std::log(scale))*2;
    l=-tail-std::log1p(scale);u=tail-std::log1p(scale);
  }
- double v=lower_tail?(z<0?l:std::log(-std::expm1(u))):(z>=0?u:std::log(-std::expm1(l)));return log_p?v:std::exp(v);
+ double v=lower_tail?(z<0?l:special::log1mexp(u)):(z>=0?u:special::log1mexp(l));return log_p?v:std::exp(v);
 }
 inline double qdlaplace(double p,double location,double scale,bool lower_tail=true,bool log_p=false){
  double lp=log_p?p:std::log(p);

@@ -19,7 +19,8 @@ inline double dweibull(double x, double shape, double scale, bool log) {
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
   if (x==0) return shape<1 ? special::kPosInf : (shape>1 ? (log ? special::kNegInf : 0) : (log ? -std::log(scale) : 1/scale));
   const double lh=shape*special::log_positive_ratio(x,scale);
-  const double h=std::exp(lh);
+  // Near h=1 the density needs log(h)-h with cancelling errors: use one log.
+  const double h=std::abs(lh)<0.5 ? std::exp(lh) : special::ratio_power(x,scale,shape);
   const double ld=std::isinf(h) ? special::kNegInf : std::log(shape)-std::log(x)+lh-h;
   return log ? ld : std::exp(ld);
 }
@@ -30,8 +31,8 @@ inline double pweibull(double q, double shape, double scale, bool lower_tail,
   if (std::isnan(q)) return special::kNaN;
   if (q<=0) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
   const double lh = shape*special::log_positive_ratio(q,scale);
-  const auto t = lh < -36 ? special::tails_from_log(lh,true) : special::tails_from_log(-std::exp(lh),false);
-  return special::tail_probability(t,lower_tail,log_p);
+  const double h = q==special::kPosInf ? q : special::ratio_power(q,scale,shape);
+  return special::hazard_probability(h,std::exp(-h),lh,false,lower_tail,log_p);
 }
 
 namespace weibull_detail {
@@ -62,6 +63,12 @@ inline double qweibull(double p, double shape, double scale, bool lower_tail,
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
   const double lh=weibull_detail::quantile_log_hazard(p,lower_tail,log_p,t);
+  // Near h=1 a small shape amplifies the rounding of h; log(h) keeps it.
+  const double h=-t.upper;
+  if (std::isnormal(h) && (shape>=1 || std::abs(lh)>0.5)) {
+    const double w=special::root_power(h,shape);
+    if (std::isnormal(w)) return scale*w;
+  }
   return std::exp(std::log(scale)+lh/shape);
 }
 

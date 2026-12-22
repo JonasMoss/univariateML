@@ -149,6 +149,12 @@ Zero reciprocal sum is not sufficient for collapse: a sample of ten zeros, one $
 
 With mu held, only its tie multiplicity k matters: 2k<n gives a unique positive scale maximum; 2k>n is unbounded, and equality selects an unattained collapse supremum. Holding sigma removes collapse even for constant samples. The total log-scale score decreases strictly from $n-2k$ to $-n$, so under $2k<n$ its unique root is the global conditional maximum. Failed scale profiles are excluded from candidate selection, and a search in which every profile fails stops as a numerical failure.
 
+The standardized upper tail is $S(w)=Q(w)+w f(w)$ for $w\ge0$, a sum of
+positive terms, and equals $1/(w\sqrt{2\pi})$ to binary64 precision for
+$w\ge8.5$. Quantiles invert that power law directly in the tail. Elsewhere
+they take Halley steps on $S(w)$, or on the power series of $S(0)-S(w)$ when
+that is at most $1/4$, which keeps relative accuracy down to the median.
+
 ## Conditional search certificate
 
 This model has no free shape parameter: its outer search is over location

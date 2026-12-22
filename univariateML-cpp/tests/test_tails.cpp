@@ -170,3 +170,79 @@ TEST_CASE("tail helpers: guard softplus product overflow before multiplication")
   CHECK(cppunivariate::special::log_softplus_product(1e308,0) ==
         doctest::Approx(std::log(std::log(2.0))));
 }
+
+// Expected values: 60-digit mpmath at the exact binary64 arguments.
+TEST_CASE("tail helpers: powers and quotients avoid the exp of log sums") {
+  using namespace cppunivariate::special;
+  const auto near=[](double got,double want) {
+    CAPTURE(got); CAPTURE(want);
+    CHECK(std::abs(got-want)<=4*std::numeric_limits<double>::epsilon()*std::abs(want));
+  };
+  near(ratio_power(1e+300,3.0,1.0),3.3333333333333335e+299);
+  near(ratio_power(1e+100,0.7,3.0),2.915451895043732e+300);
+  near(ratio_power(1e-200,3.0,1.5),1.9245008972987523e-301);
+  near(ratio_power(1.1,1.3,1000.0),2.8140567496857013e-73);
+  near(ratio_power(7.0,3.0,-300.0),4.045427399753372e-111);
+  near(ratio_power(1.0000001,1.0,1000000000.0),2.6881038582144647e+43);
+  near(root_power(1e-300,3.0),1e-100);
+  near(root_power(1e-300,-7.0),7.19685673001152e+42);
+  near(root_power(1e-300,0.99),9.32603346883214e-304);
+  near(root_power(0.3,0.01),5.153775207320107e-53);
+  near(root_power(5.0,100000000.0),1.0000000160943792);
+  near(exp_quotient(-690.7755278982137,1.3),1.701254279852651e-231);
+  near(exp_quotient(690.7755278982137,3.0),9.99999999999992e+99);
+  near(exp_quotient(0.001,7.0),1.0001428673474246);
+  near(exp_quotient(-2000.0,3.0),2.9535572802661007e-290);
+  near(log_product(1e-08,100000000.0),2.0922560830128473e-17);
+  near(log_product(3.0,0.3333333333333333),-5.551115123125783e-17);
+  near(log_product(1e+200,1e-150),115.12925464970229);
+  near(log_product(1e-200,1e-200),-921.0340371976183);
+  near(log_product(1e+200,1e+200),921.0340371976183);
+  // Outside the normal range the logarithmic route still applies.
+  CHECK(ratio_power(1e-200,1e200,1)==0);
+  CHECK(std::isinf(ratio_power(1e200,1e-200,2)));
+  CHECK(ratio_power(1e200,1e-200,0.5)==doctest::Approx(1e200).epsilon(1e-12));
+}
+
+TEST_CASE("tail helpers: natural normal, power and scaled tails") {
+  using namespace cppunivariate::special;
+  const auto near=[](double got,double want) {
+    CAPTURE(got); CAPTURE(want);
+    CHECK(std::abs(got-want)<=8*std::numeric_limits<double>::epsilon()*std::abs(want));
+  };
+  near(normal_upper(0.0),0.5);
+  near(normal_upper(0.3),0.3820885778110474);
+  near(normal_upper(1.1),0.13566606094638264);
+  near(normal_upper(7.7),6.803311540773961e-15);
+  near(normal_upper(20.3),6.429244467698346e-92);
+  near(normal_upper(37.1),1.4047119663106221e-301);
+  near(power_tail_exp(1e-09,3.0),0.999999997);
+  near(power_tail_exp(0.7,300.0),7.333707535320771e-70);
+  near(power_tail_exp(1e+80,2.5),1e-200);
+  near(power_tail_exp(3000000000000000.0,7.0),4.572473708276167e-109);
+  near(scaled_exp(1e-300,3.0),2.008553692318767e-299);
+  near(scaled_exp(1e+200,-600.0),2.6503965530043108e-61);
+  near(scaled_exp(1e-200,600.0),3.77302030092994e+60);
+  near(root_excess(1e-300,std::log(1e-300),true,3.0),1e+100);
+  near(root_excess(0.999,std::log(0.999),true,2.0),0.0005003753127736843);
+  near(root_excess(0.3,std::log(0.3),true,7.0),0.18767321898011996);
+  CHECK(smaller_probability(0.75,false,true,false)==0.25);
+}
+
+// Inputs where a large first-order correction, a subnormal residual or a
+// squared ratio used to break the natural-scale route.
+TEST_CASE("tail helpers: powers survive huge exponents and subnormal ratios") {
+  using namespace cppunivariate::special;
+  const auto near=[](double got,double want) {
+    CAPTURE(got); CAPTURE(want);
+    CHECK(std::abs(got-want)<=1e-11*std::abs(want));
+  };
+  near(power_tail_exp(1.2e-16,5e+18),2.650396553004374e-261);
+  near(power_tail_exp(8.419014269893759e-17,4.3727832370050406e+17),1.0272003723123175e-16);
+  CHECK(power_tail_exp(1.2e-16,1e19)==0);
+  CHECK(power_tail_exp(1e-3,1e300)==0);
+  near(ratio_power(4.704674781783368e-20,4.7046747817833696e-20,6.084795774277217e+17),3.824723538988824e-102);
+  near(ratio_power(1e-307,1.0000001e-307,10000000.0),0.36787945903343133);
+  near(ratio_power(1.4570384586205125e-308,1.457038778684635e-308,81900000.0),1.5371150825401083e-08);
+  near(ratio_power(5e-324,1e-323,3.0),0.125);
+}

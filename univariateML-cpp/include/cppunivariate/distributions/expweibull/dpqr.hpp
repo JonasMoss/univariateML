@@ -70,7 +70,7 @@ inline double qexpweibull(double p, double scale, double shape, double exponent,
   // log(h) ~ -H for H>36. Divide in log space before exponentiating.
   const double coordinate=lH>std::log(36.0) ? -std::exp(lH-std::log(shape)) :
       (lH < -36 ? std::log(-lH) : special::log_neg_log1mexp(-std::exp(lH)))/shape;
-  return std::exp(std::log(scale)+coordinate);
+  return special::scaled_exp(scale,coordinate);
 }
 template <typename Rng>
 inline double rexpweibull(Rng &rng, double scale, double shape, double exponent) {

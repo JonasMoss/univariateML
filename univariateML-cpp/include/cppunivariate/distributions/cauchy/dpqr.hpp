@@ -33,7 +33,9 @@ inline double pcauchy(double q, double location, double scale, bool lower_tail,
                       bool log_p) {
   if (!(scale>0 && std::isfinite(scale) && std::isfinite(location))) return special::kNaN;
   const double z=special::scaled_difference(q,location,scale), a=std::fabs(z);
-  const double lp=a>1e16 ? -cauchy_log_abs_z(q,location,scale)-std::log(cppunivariate::pi) : std::log(std::atan2(1.0,a)/cppunivariate::pi);
+  const double small=std::atan2(1.0,a)/cppunivariate::pi;
+  if (a<=1e16) return special::small_tail_probability(small,z<=0,lower_tail,log_p);
+  const double lp=-cauchy_log_abs_z(q,location,scale)-std::log(cppunivariate::pi);
   return special::tail_probability(special::tails_from_log(lp,z<=0),lower_tail,log_p);
 }
 
@@ -43,7 +45,7 @@ inline double qcauchy(double p, double location, double scale, bool lower_tail,
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
-  if (std::fabs(offset)<1e-8) return std::fma(scale,std::tan(cppunivariate::pi*offset),location);
+  if (std::fabs(offset)<1e-3) return std::fma(scale,std::tan(cppunivariate::pi*offset),location);
 
   const double lp=std::min(t.lower,t.upper);
   const double sign=t.lower<t.upper ? -1.0 : 1.0;
@@ -58,6 +60,10 @@ inline double qcauchy(double p, double location, double scale, bool lower_tail,
     const double correction=-2*tangent/(1+tangent);
     return std::fma(sign*scale,1.0,location)+sign*scale*correction;
   }
+  const double small=special::smaller_probability(p,t.lower<t.upper,lower_tail,log_p);
+  if (std::isnormal(small) && lp!=-std::log(2.0))
+    return std::fma(sign*scale,lp < -36 ? 1/(cppunivariate::pi*small)
+                                        : 1/std::tan(cppunivariate::pi*small),location);
   if (lp < -36) return location+sign*std::exp(std::log(scale)-std::log(cppunivariate::pi)-lp);
   const double a=lp==-std::log(2.0) ? 0 : 1/std::tan(cppunivariate::pi*std::exp(lp));
   return std::fma(sign*scale,a,location);

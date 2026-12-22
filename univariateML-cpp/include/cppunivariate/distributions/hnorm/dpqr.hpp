@@ -32,7 +32,7 @@ inline double qhnorm(double p, double mu, double sigma, bool lower_tail, bool lo
   if (t.lower < -6.0) {
     const double y=std::exp(t.lower+0.22579135264472743236), y2=y*y;
     const double lz=t.lower+0.22579135264472743236+std::log1p(y2*(1.0/6.0+y2*7.0/120.0));
-    return mu+std::exp(std::log(sigma)+lz);
+    return mu+special::scaled_exp(sigma,lz);
   }
   if (t.lower == special::kNegInf) return mu;
   return std::fma(sigma,special::normal_quantile(t.upper-std::log(2.0),false,true),mu);

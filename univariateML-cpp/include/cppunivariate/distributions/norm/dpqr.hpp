@@ -24,6 +24,8 @@ inline double pnorm(double q, double mean, double sd, bool lower_tail,
                     bool log_p) {
   if (!(sd > 0.0 && std::isfinite(sd) && std::isfinite(mean))) return special::kNaN;
   const double z = special::scaled_difference(q,mean,sd);
+  const double small = std::abs(z)<37.5 ? special::normal_upper(std::abs(z)) : 0;
+  if (std::isnormal(small)) return special::small_tail_probability(small,z<=0.0,lower_tail,log_p);
   return special::tail_probability(special::tails_from_log(special::normal_log_upper(std::abs(z)),z <= 0.0),lower_tail,log_p);
 }
 

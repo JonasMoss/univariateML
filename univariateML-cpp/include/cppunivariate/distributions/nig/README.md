@@ -158,6 +158,21 @@ cover the corresponding regular faces and contact bounds.
 The [uniqueness analysis](../../../../../dev/research/evaluations/2026-11-30-nig-uniq-report.md)
 gives the reflected maximizers and the almost-everywhere result.
 
+## Accuracy of d/p/q
+
+With $h=\operatorname{asinh}((x-\mu)/\delta)$, the density is $e^{-E}$ times
+algebraic factors and $zK_1(z)e^z$, where $z=\alpha q$,
+$q=\sqrt{\delta^2+(x-\mu)^2}$ and, for a positive $\delta\gamma+\beta(x-\mu)$,
+
+$$E=\frac{(\gamma(x-\mu)-\beta\delta)^2}{z+\delta\gamma+\beta(x-\mu)}.$$
+
+$E$ is kept in two words, and the other factors are multiplied on their natural
+scale with a separate binary exponent, so one logarithm is taken of the finished
+value. Tail integrals use the same factors and the closed increments of $\cosh$.
+For $\beta=0$ and a probability within 0.25 of one half, the quantile solves for
+the mass between $\mu$ and $x$ instead of the tail. Other quantiles are polished
+by Newton steps against the supplied probability before the acceptance check.
+
 ## Quantiles near zero
 
 A quantile close to zero can be poorly conditioned on the observation scale.

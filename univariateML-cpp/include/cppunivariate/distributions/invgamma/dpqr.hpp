@@ -40,7 +40,7 @@ inline double qinvgamma(double p, double alpha, double beta, bool lower_tail,
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
   if(!tails.valid) return special::kNaN;
   if(special::gamma_mean_quantile_enclosed(alpha,tails)) return beta/alpha;
-  return std::exp(std::log(beta)-special::gamma_log_quantile(p,alpha,!lower_tail,log_p));
+  return special::scaled_exp(beta,-special::gamma_log_quantile(p,alpha,!lower_tail,log_p));
 }
 
 template <typename Rng>
