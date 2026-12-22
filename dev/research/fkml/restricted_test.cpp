@@ -39,13 +39,37 @@ int main() {
   const auto thin=run({.1,.5},{{},1.,1.,1.});
   if (thin.mu_upper_error==0 || thin.status!=Status::uniform_interval) return 64;
   if (run({0.,0.},{{},1.,{},{}}).status!=Status::unresolved) return 65;
+  const auto scalar_status=std::numeric_limits<long double>::is_iec559 &&
+      std::numeric_limits<long double>::digits>=64 ? Status::certified : Status::uncertified;
   const auto contact=run({.1,.5},{{},1.,1.,0.});
-  if (contact.status!=Status::uncertified || contact.mu!=std::nextafter(1.1,0.)) return 66;
+  if (contact.status!=scalar_status || contact.mu!=std::nextafter(1.1,0.)) return 66;
   const auto loc=run({-2.,-1.,0.,1.,2.},{{},1.,0.,0.});
-  if (loc.status!=Status::uncertified || std::abs(loc.mu)>1e-6) return 67;
+  if (loc.status!=scalar_status || std::abs(loc.mu)>1e-6) return 67;
   const auto scale=run({-2.,-1.,0.,1.,2.},{0.,{},0.,0.});
-  if (scale.status!=Status::uncertified || std::abs(scale.sigma-.8644)>.01) return 68;
+  if (scale.status!=scalar_status || std::abs(scale.sigma-.8644)>.01) return 68;
   const auto radius=run({-2.,3.},{1.,{},1.,1.});
   if (radius.status!=Status::exact_uniform || radius.sigma!=3) return 69;
+  const auto x={-2.,-1.,0.,1.,2.};
+  for (double a : {0.,.14,.5,.75,1.}) for (double b : {0.,.14,.5,.75,1.}) {
+    if (a==1 && b==1) continue;
+    for (bool free_scale : {true,false}) {
+      fkml::Holds h{{},{},a,b};
+      if (free_scale) h.mu=.1;
+      else h.sigma=2.1;
+      const auto f=fkml::fit_restricted({x.begin(),x.size()},h,1e-10);
+      if (f.status!=scalar_status || outcome(f).certified!=(scalar_status==Status::certified) ||
+          !std::isfinite(f.loglik) || f.evaluations>5000) return 70;
+    }
+  }
+  const auto narrow=fkml::fit_restricted({x.begin(),x.size()},{0.,{},0.,0.},1e-20);
+  if (outcome(narrow).certified) return 71;
+  if (scalar_status==Status::certified) {
+    if (std::abs(scale.sigma-.8645457843782644)>1e-10) return 72;
+    const double s=scale.sigma;
+    const auto score=[](double t) {
+      return 5-2*(std::tanh(.5/t)+2*std::tanh(1/t))/t;
+    };
+    if (!(score(s-1e-10)<0 && score(s+1e-10)>0)) return 73;
+  }
   return 0;
 }
