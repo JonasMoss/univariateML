@@ -2,6 +2,7 @@
 import itertools
 import math
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -42,6 +43,22 @@ def case(a, b, lp, lower):
         mp.exp(logd), draw, .75, 2.5, sign*value, -sign*value)
 
 
+def extremes(tmp):
+    # Source-level emulation avoids the long-double libm ABI mismatch
+    # that -mlong-double-64 would introduce on an x86 Linux host.
+    for narrow in (False, True):
+        for name in ('dpqr.hpp', 'coordinates.hpp', 'extremes.cpp'):
+            source = (HERE / name).read_text()
+            if narrow:
+                source = re.sub(r'(?<=\d)L\b', '', source.replace('long double', 'double'))
+            (tmp / name).write_text(source)
+        exe = tmp / 'extremes'
+        subprocess.run(['c++', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
+                        tmp / 'extremes.cpp', '-o', exe], check=True)
+        subprocess.run([exe], check=True)
+    print('Extreme and invalid inputs passed in native and emulated binary64 modes')
+
+
 def main():
     shapes = [-1, -.5, -1e-12, 0, 1e-12, .14, .5, 1]
     cases = [case(*args) for args in itertools.product(
@@ -49,6 +66,7 @@ def main():
     cases.extend(case(a, .5, -1000, True) for a in (0, -.25))
     data = ''.join(' '.join(map(str, args))+'\n' for args, _ in cases)
     with tempfile.TemporaryDirectory() as tmp:
+        extremes(Path(tmp))
         exe = Path(tmp) / 'probe'
         subprocess.run(['c++', '-std=c++17', '-O2', '-Wall', '-Wextra',
                         '-I', HERE.parents[2] / 'univariateML-cpp/include',

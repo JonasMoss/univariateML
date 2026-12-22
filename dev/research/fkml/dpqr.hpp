@@ -1,10 +1,11 @@
 #pragma once
+#include "coordinates.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
-// FKML fitted square. Scale multiplies the quantile. Extreme arguments
-// rely on long double having wider range than double.
+// FKML fitted square. Scale multiplies the quantile. Log-domain branches
+// also cover platforms with binary64 long double.
 namespace cppunivariate {
 namespace fkml_detail {
 inline bool valid(double mu, double sigma, double a, double b) {
@@ -13,7 +14,7 @@ inline bool valid(double mu, double sigma, double a, double b) {
 }
 
 inline long double transform(long double lu, long double a) {
-  return a == 0 ? lu : std::expm1(a * lu) / a;
+  return a == 0 || std::abs(a * lu) < 1e-30L ? lu : std::expm1(a * lu) / a;
 }
 
 inline long double complement(long double lu) {
@@ -23,8 +24,21 @@ inline long double complement(long double lu) {
 // Split off the finite endpoint before its correction vanishes in expm1.
 inline long double quantile(long double lu, long double lv, long double mu,
                             long double sigma, long double a, long double b) {
+  if (a < 0 && a * lu > 600) {
+    // A huge unscaled power can still be finite after multiplication.
+    const long double ld = std::log(sigma) + a * lu - std::log(-a);
+    return 2 * (mu / 2 - std::exp(ld - std::log(2.0L)));
+  }
+  if (a < 0 && lu < -1e30L && !std::isfinite(transform(lu, a))) {
+    const long double ld = std::log(sigma) + std::log(std::expm1(a * lu)) - std::log(-a);
+    return 2 * (mu / 2 - std::exp(ld - std::log(2.0L)));
+  }
   if (a > 0 && a * lu < -1) {
     const long double endpoint = std::fma(a, mu, -sigma) / a;
+    if (endpoint == 0 && a * lu < -600)
+      return std::exp(std::log(mu) + a * lu) + std::exp(std::log(sigma) + lu);
+    if (!std::isfinite(endpoint))
+      return std::fma(sigma, transform(lu, a) - transform(lv, b), mu);
     return std::fma(sigma, std::exp(a * lu) / a - transform(lv, b), endpoint);
   }
   return std::fma(sigma, transform(lu, a) - transform(lv, b), mu);
@@ -48,12 +62,37 @@ inline Inverse inverse(long double x, long double mu, long double sigma,
     mu = -mu;
     std::swap(a, b);
   }
+  if (!std::isfinite(x - mu) && sigma >= 2 * std::numeric_limits<long double>::min()) {
+    auto reduced = inverse(x / 2, mu / 2, sigma / 2, a, b);
+    reduced.log_density -= half;
+    return reduced;
+  }
   const long double delta = x - mu;
   const long double z = delta / sigma;
+  if (!std::isfinite(z) && a < 0) {
+    // q(exp(-t)) = -(exp(|a| t)-1)/|a| + O(exp(-t)).
+    // Here t exceeds 700, so the opposite tail term is negligible.
+    const long double log_abs = std::isfinite(delta) ? std::log(-delta)
+        : std::log(mu / 2 - x / 2) + half;
+    const long double w = std::log(-a) + log_abs - std::log(sigma);
+    const long double t = (w > 40 ? w : std::log1p(std::exp(w))) / -a;
+    return {left, -t, -std::log(sigma) - (1 - a) * t};
+  }
+  if (!std::isfinite(delta)) return {left, -inf, -inf};
   // Capture the low word of x-mu before testing the support boundary.
   const long double v = delta - x;
   const long double low = (x - (delta - v)) - (mu + v);
-  const long double gap = a > 0 ? (std::fma(a, delta, sigma) + a * low) / sigma : 1;
+  const long double residual = a > 0 ? std::fma(a, delta, sigma) + a * low : sigma;
+  const long double gap = residual / sigma;
+  if (residual > 0 && gap < std::numeric_limits<long double>::min()) {
+    // gap = exp(-a*t) + a*exp(-t)*(1+O(exp(-t))).
+    const long double target = std::log(sigma) - std::log(residual);
+    long double t = target / a;
+    for (int k = 0; k < 6; ++k)
+      t = (target + std::log1p(a * std::exp(-(1 - a) * t))) / a;
+    const long double l = (1 - a) * t;
+    return {left, -t, -std::log(sigma) - l - std::log1p(std::exp(-l))};
+  }
   if (gap <= 0)
     return {left, -inf, gap == 0 && a == 1 ? -half - std::log(sigma) : -inf};
 
@@ -67,8 +106,11 @@ inline Inverse inverse(long double x, long double mu, long double sigma,
   long double lo = half, hi = 1;
   while (above(hi)) {
     lo = hi;
-    if (hi >= std::numeric_limits<long double>::max() / 2)
-      return {left, -inf, -inf};
+    if (hi >= std::numeric_limits<long double>::max() / 2) {
+      hi = std::numeric_limits<long double>::max();
+      if (above(hi)) return {left, -inf, -inf};
+      break;
+    }
     hi *= 2;
   }
   for (int i = 0; i < std::numeric_limits<long double>::digits; ++i) {
@@ -91,6 +133,8 @@ inline double qfkml(double p, double mu = 0, double sigma = 1,
   if (!fkml_detail::valid(mu, sigma, a, b) || std::isnan(p) ||
       (log ? p > 0 : (p < 0 || p > 1)))
     return std::numeric_limits<double>::quiet_NaN();
+  if (!log && p == 0.5)
+    return std::fma(sigma, fkml::coordinates_detail::shift(a, b), mu);
   const long double prob = p;
   const long double lu = log ? prob : std::log(prob);
   const long double lv = log ? fkml_detail::complement(lu) : std::log1p(-prob);
