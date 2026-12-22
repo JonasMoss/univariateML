@@ -107,13 +107,16 @@ inline double qdweibull(double p, double shape1, double shape2, bool lower_tail,
   const double seed=dweibull_dpqr_detail::quantile_from_hazard(
       y, std::log(-std::log(shape1)), shape2);
   if (y==0 || std::isinf(y)) return seed;
+  const auto nearest=[&](double found) {
+    return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pdweibull(x,shape1,shape2,lower_tail,log_p);});
+  };
   if (seed<9007199254740992.0 &&
       special::discrete_reached(pdweibull(seed,shape1,shape2,lower_tail,log_p),p,lower_tail,log_p)==1 &&
-      (seed==0 || special::discrete_reached(pdweibull(seed-1,shape1,shape2,lower_tail,log_p),p,lower_tail,log_p)==0)) return seed;
-  return special::discrete_search(0,INFINITY,[&](double k) {
+      (seed==0 || special::discrete_reached(pdweibull(seed-1,shape1,shape2,lower_tail,log_p),p,lower_tail,log_p)==0)) return nearest(seed);
+  return nearest(special::discrete_search(0,INFINITY,[&](double k) {
     const double f=pdweibull(k,shape1,shape2,lower_tail,log_p);
     return special::discrete_reached(f,p,lower_tail,log_p);
-  });
+  }));
 }
 
 // Inversion: X = floor(scale * E^(1/beta)) with E ~ Exp(1).

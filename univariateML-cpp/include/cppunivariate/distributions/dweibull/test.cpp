@@ -338,10 +338,9 @@ TEST_CASE("dweibull quantiles above 2^53 are minimal representable doubles") {
     const double h=cppunivariate::distributions::qdweibull(p,.5,.01,lower,log);
     REQUIRE(std::isfinite(h));
     REQUIRE(std::abs(h)>9007199254740992.0);
-    const double at=cppunivariate::distributions::pdweibull(h,.5,.01,lower,log);
-    const double before=cppunivariate::distributions::pdweibull(std::nextafter(h,-INFINITY),.5,.01,lower,log);
-    CHECK(cppunivariate::special::discrete_reached(at,p,lower,log)==1);
-    CHECK(cppunivariate::special::discrete_reached(before,p,lower,log)==0);
+    CHECK(mltest::truth_lattice_quantile(h,p,lower,[&](double x) {
+      return cppunivariate::distributions::pdweibull(x,.5,.01,lower,log);
+    },false,true,log));
   }
 }
 
@@ -384,7 +383,9 @@ TEST_CASE("dweibull: large inverse samples retain the unfuzzed log crossing") {
   CHECK(draw>9007199254740992.);
   CHECK(cppunivariate::distributions::pdweibull(draw,.9,.05,false,true)<=target);
   CHECK(cppunivariate::distributions::pdweibull(std::nextafter(draw,-INFINITY),.9,.05,false,true)>target);
-  CHECK(draw>cppunivariate::distributions::qdweibull(target,.9,.05,false,true));
+  // Above 2^53 the quantile is this crossing or the double just before it.
+  const double quantile=cppunivariate::distributions::qdweibull(target,.9,.05,false,true);
+  CHECK((draw==quantile || draw==std::nextafter(quantile,INFINITY)));
 }
 
 TEST_CASE("dweibull: rounding shape1 preserves the joint shape2") {

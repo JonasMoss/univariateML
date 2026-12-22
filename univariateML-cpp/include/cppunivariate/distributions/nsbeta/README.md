@@ -142,7 +142,7 @@ the lower and upper endpoints, respectively.
 
 ### Translated quantiles and shape extremes
 
-A beta quantile rounded before affine transport can erase a nonzero result when the endpoints straddle zero. Central symmetric inversion retains the offset from one half through the compensated midpoint calculation. The probability normalizer also avoids subtraction of large log-gamma values when one shape diverges.
+A beta quantile rounded before affine transport can erase a nonzero result when the endpoints straddle zero. Central symmetric inversion retains the offset from one half through the compensated midpoint calculation. Other quantiles use the [beta quantile refinement](../beta/README.md#quantile-refinement) and carry its second word through the affine map. The probability normalizer also avoids subtraction of large log-gamma values when one shape diverges.
 
 The concentrating symmetric tail uses t=log((x-min)/(max-x)), with a=shape1=shape2. Rounding its two beta coordinates can erase a resolved displacement. This probability bridge returns NaN for sqrt(a)*E > 2.5e-11 and 0 < |t| < 2E/1e-10, where E is eight binary64 machine epsilons. At t=0 the exact symmetric half-probability remains available; the stated margin is practical floating-point evidence.
 

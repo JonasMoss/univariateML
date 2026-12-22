@@ -1,5 +1,6 @@
 #pragma once
 #include "../../special/tails.hpp"
+#include "../../special/gamma_inverse.hpp"
 
 namespace cppunivariate::distributions {
 
@@ -54,22 +55,25 @@ inline double pdblpareto(double q, double scale, double left_rate, double right_
 inline double qdblpareto(double p, double scale, double left_rate, double right_rate,
                         bool lower_tail, bool log_p) {
   if (!dblpareto_parameters(scale, left_rate, right_rate)) return special::kNaN;
-  const auto t = special::quantile_log_tails(p, lower_tail, log_p);
+  namespace two = special::compensated_log;
+  const auto t = special::gamma_inverse::target(p, lower_tail, log_p);
   if (!t.valid) return special::kNaN;
-  if (t.lower == special::kNegInf) return 0;
-  if (t.upper == special::kNegInf) return special::kPosInf;
-  const auto mass = dblpareto_masses(left_rate, right_rate);
+  if (t.lower.high == special::kNegInf) return 0;
+  if (t.upper.high == special::kNegInf) return special::kPosInf;
+  // The masses are right/(left+right) at or below scale, and left/(left+right)
+  // above it. Two words keep the distance from the split and the exponent.
+  const double large = std::max(left_rate, right_rate);
+  const two::Number ratio = two::divide({std::min(left_rate, right_rate), 0}, {large, 0});
+  const two::Number log_large = two::negative(special::gamma_inverse::log1p(ratio));
+  const two::Number log_small = two::add(log_large, std::isnormal(ratio.high)
+      ? special::gamma_inverse::natural_log(ratio)
+      : two::Number{special::log_positive_ratio(std::min(left_rate, right_rate), large), 0});
   const bool left_smaller = left_rate >= right_rate;
-  const bool left = left_smaller ? t.lower <= mass.lower : t.upper >= mass.upper;
-  double offset = left ? (t.lower - mass.lower) / left_rate
-                       : (mass.upper - t.upper) / right_rate;
-  if (left_rate == right_rate) {
-    const double centered = special::probability_minus_half(p, lower_tail, log_p);
-    if (std::abs(centered) < 1e-8)
-      offset = std::copysign(-std::log1p(-2 * std::abs(centered)), centered) / left_rate;
-  }
-  if (std::abs(offset) < 1) return std::fma(scale, std::expm1(offset), scale);
-  return special::scaled_exp(scale, offset);
+  const auto below = two::add(t.lower, two::negative(left_smaller ? log_small : log_large));
+  const auto above = two::add(left_smaller ? log_large : log_small, two::negative(t.upper));
+  const bool left = left_smaller ? below.high <= 0 : above.high < 0;
+  const auto offset = left ? two::divide(below, {left_rate, 0}) : two::divide(above, {right_rate, 0});
+  return special::gamma_inverse::scaled_exponential(scale, offset);
 }
 
 template <class Rng>

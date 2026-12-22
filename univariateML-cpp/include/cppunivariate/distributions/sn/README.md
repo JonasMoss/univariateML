@@ -310,7 +310,9 @@ for paired regression evidence, timings and remaining guarantees.
 
 ### Probability evaluation
 
-Probabilities use Owen’s T and quadrature in the direct skew-normal parameters.
+Take $\alpha>0$; negative $\alpha$ reflects. The thin tail is evaluated as the positive integral $F(-h)=\pi^{-1}\int_\alpha^\infty e^{-h^2(1+x^2)/2}/(1+x^2)\,dx$, not as $\Phi(-h)-2T(h,\alpha)$, whose terms cancel. For $\alpha h\le1/2$ a short central integral is subtracted instead, which loses less than one digit. The other tail is $2\Phi(-h)-F(-h)$.
+
+The inverse runs Newton's method on the smaller log tail, compared with the natural probability where both are normal numbers. The density is log concave, so this is monotone after at most one step. Near $z=0$ it inverts $\int_0^z f=p-F(0)$ instead. The remaining quantile error is absolute, about $10^{-16}$ in $z$, so it is large relative to a quantile that cancels against the location.
 
 ### Range portability
 

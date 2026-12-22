@@ -399,7 +399,9 @@ TEST_CASE("geom: large inverse samples retain the unfuzzed crossing") {
   CHECK(draw>9007199254740992.);
   CHECK(cppunivariate::distributions::pgeom(draw,prob,true,false)>=.5);
   CHECK(cppunivariate::distributions::pgeom(std::nextafter(draw,-INFINITY),prob,true,false)<.5);
-  CHECK(draw>cppunivariate::distributions::qgeom(.5,prob,true,false));
+  // Above 2^53 the quantile is this crossing or the double just before it.
+  const double quantile=cppunivariate::distributions::qgeom(.5,prob,true,false);
+  CHECK((draw==quantile || draw==std::nextafter(quantile,INFINITY)));
 }
 
 #include "cppunivariate/distributions/geom/truncation.hpp"

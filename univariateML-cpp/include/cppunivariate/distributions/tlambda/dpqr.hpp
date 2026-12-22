@@ -109,32 +109,31 @@ inline double qtlambda(double p,double mu=0,double sigma=1,double lambda=0,bool 
   double lp=log_p?p:std::log(p),lq=log_p?tlambda_detail::log1mexp(p):std::log1p(-p);
   if(!lower_tail) std::swap(lp,lq);
   if(!log_p && p==0.5) return mu;
-  const double h=log_p ? (p+std::log(2.0))+2.3190468138462995584e-17 : 0;
-  if((log_p && std::abs(h)<1e-8) || (!log_p && std::abs(p-0.5)<1e-8)) {
-    const double mass=log_p ? std::expm1(h) : 2*(p-0.5);
-    const double offset=std::exp(std::log(sigma)+(1-lambda)*std::log(2.0)+std::log(std::abs(mass)));
-    return mu+((mass>0)==lower_tail?offset:-offset);
-  }
-  if(lp==lq) return mu;
-  const bool left=lp<lq;
+  const auto odds=special::two_word::log_odds(p,lower_tail,log_p);
+  const bool left=odds.high<0;
   const double lu=std::min(lp,lq);
   if(lu==-INFINITY && lambda>0) {
     const double width=sigma/lambda;
     return std::isfinite(width)?mu+(left?-width:width):2*(mu/2+(left?-1.0:1.0)*((sigma/2)/lambda));
   }
-  const double lm=lu==-INFINITY ? (lambda>0 ? -std::log(lambda) : INFINITY) : tlambda_detail::logmag(lu,lambda);
-  const double mag=std::exp(lm);
-  if(mag>0 && std::isfinite(mag)) {
-    // Some Windows libm fma implementations overflow the product before
-    // cancellation. Scale only the overflowing path; retain ordinary results.
-    if(mag>1 && sigma>std::numeric_limits<double>::max()/mag)
-      return 2*(mu/2+(left?-sigma/2:sigma/2)*mag);
-    return std::fma(left?-sigma:sigma,mag,mu);
+  if(lu==-INFINITY) return left?-INFINITY:INFINITY;
+  // |Q| = v^lambda*(1-exp(-lambda*d))/lambda for the larger tail v and the
+  // absolute log odds d, which keeps its relative accuracy at the median.
+  namespace tw=special::two_word;
+  const auto d=left ? tw::negative(odds) : odds;
+  const auto power=tw::multiply({lambda,0},tw::log_probability(p,left==lower_tail,log_p));
+  const auto z=tw::multiply({-lambda,0},d);
+  double x;
+  if(z.high<600) {
+    const auto ratio=std::abs(z.high)<1e-40 ? d : tw::divide(tw::expm1(z),{-lambda,0});
+    const auto magnitude=tw::multiply(tw::exp(power),ratio);
+    x=std::isnormal(magnitude.high) ? tw::affine(left?-mu:mu,sigma,magnitude)
+        : tw::shifted_power(left?-mu:mu,sigma,tw::add(power,tw::log(ratio)),1);
+  } else {
+    x=tw::shifted_power(left?-mu:mu,sigma,
+        tw::add(tw::add(power,z),tw::negative(tw::log(-lambda))),1);
   }
-  const double size=std::log(sigma)+lm;
-  const double offset=std::exp(size);
-  if(std::isfinite(offset)) return mu+(left?-offset:offset);
-  return 2*(mu/2+(left?-1.0:1.0)*std::exp(size-std::log(2.0)));
+  return left?-x:x;
 }
 inline double ptlambda(double q,double mu=0,double sigma=1,double lambda=0,bool lower_tail=true,bool log_p=false) {
   if(!tlambda_detail::valid(mu,sigma,lambda) || std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();

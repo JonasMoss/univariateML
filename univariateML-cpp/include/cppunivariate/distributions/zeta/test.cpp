@@ -147,3 +147,42 @@ TEST_CASE("zeta: slow reference discrete quantile round trips on every truth poi
     [](double x,const std::vector<double>& t,bool l,bool g) {return cppunivariate::distributions::pzeta(x,t[0],l,g);},
     [](double x,const std::vector<double>& t,bool l,bool g) {return cppunivariate::distributions::qzeta(x,t[0],l,g);});
 }
+
+TEST_CASE("zeta: beyond 2^53 the fuzz moves a quantile by at most one double") {
+  namespace d=cppunivariate::distributions;
+  namespace sp=cppunivariate::special;
+  constexpr double edge=9007199254740992.0,eps=std::numeric_limits<double>::epsilon();
+  // At s=2 and log p=-300*log(10) the adjusted crossing lies about 80000 doubles low.
+  const double lp=-690.77552789821368,q=d::qzeta(lp,2,false,true);
+  CHECK(std::abs(q/6.0792710185401226e299-1)<1e3*eps);
+  CHECK(mltest::truth_lattice_quantile(q,lp,false,[](double x) {return d::pzeta(x,2,false,true);},false,true,true));
+  const double low=q*(1-1e-12);
+  CHECK(sp::discrete_reached(d::pzeta(low,2,false,true),lp,false,true)==1);
+  CHECK_FALSE(mltest::truth_lattice_quantile(low,lp,false,[](double x) {return d::pzeta(x,2,false,true);},false,true,true));
+  // A tail rising by eps/4 per integer and exact crossing c: the band is 128 wide.
+  const auto answer=[&](double c,double centre) {
+    const auto value=[=](double x) {return .5+(std::floor(x)-c)*(eps/4);};
+    const double found=sp::discrete_signed_search(centre,1,[&](double x) {return sp::discrete_reached(value(x),.5,true,false);});
+    const double got=sp::discrete_nearest(found,.5,true,false,value);
+    CHECK(mltest::truth_lattice_quantile(got,.5,true,value,false,true));
+    return std::pair<double,double>(found,got);
+  };
+  for (double c:{edge+2,edge+400,-edge-2,-edge-4000}) {
+    const auto r=answer(c,0);
+    INFO(c << " " << r.first << " " << r.second);
+    CHECK(r.first==c-128);
+    CHECK(r.second==c);
+  }
+  // At or below 2^53 in magnitude the adjusted crossing stays.
+  for (double c:{edge,edge-5,5.,-5.,-edge}) {
+    const auto r=answer(c,0);
+    CHECK(r.first==c-128);
+    CHECK(r.second==r.first);
+  }
+  // Failed evaluations stay failures; crossings above DBL_MAX are infinite.
+  const double big=std::numeric_limits<double>::max(),near=.5-eps;
+  CHECK(std::isnan(sp::discrete_nearest(edge*4,.5,true,false,[=](double x) {return x>edge*4 ? NAN : near;})));
+  CHECK(std::isnan(sp::discrete_nearest(edge*4,.5,true,false,[=](double) {return near;})));
+  CHECK(sp::discrete_nearest(edge*4,.5,true,false,[=](double x) {return x>big ? 1 : near;})==INFINITY);
+  CHECK(sp::discrete_nearest(INFINITY,.5,true,false,[=](double) {return near;})==INFINITY);
+}

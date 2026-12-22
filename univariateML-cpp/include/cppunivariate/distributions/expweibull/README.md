@@ -114,6 +114,10 @@ distinguishes the CDF power from the Weibull shape. The scalar C++ order is
 
 When an FMA verifies that x/scale is exactly representable, the probability kernel evaluates its power directly. This removes an intermediate rounded logarithm and product whose error in the Weibull hazard is amplified by a large CDF exponent.
 
+### Quantile arithmetic (2026-12-22)
+
+With $H=-\log(F)/c$, the quantile is $s\exp\{\log(-\log(1-e^{-H}))/b\}$. The exponent is formed in two words. A vanishing shape still multiplies its relative error near $2^{-57}$: shapes near $10^{-4}$ can lose tens of ulps.
+
 ## Details
 
 Writing $y=\log x$ and $t=\exp\{b(y-\log a)\}$ profiles the CDF

@@ -165,10 +165,9 @@ TEST_CASE("dnorm quantiles above 2^53 are minimal representable doubles") {
     const double h=cppunivariate::distributions::qdnorm(p,0,1e20,lower,log);
     REQUIRE(std::isfinite(h));
     REQUIRE(std::abs(h)>9007199254740992.0);
-    const double at=cppunivariate::distributions::pdnorm(h,0,1e20,lower,log);
-    const double before=cppunivariate::distributions::pdnorm(std::nextafter(h,-INFINITY),0,1e20,lower,log);
-    CHECK(cppunivariate::special::discrete_reached(at,p,lower,log)==1);
-    CHECK(cppunivariate::special::discrete_reached(before,p,lower,log)==0);
+    CHECK(mltest::truth_lattice_quantile(h,p,lower,[&](double x) {
+      return cppunivariate::distributions::pdnorm(x,0,1e20,lower,log);
+    },false,true,log));
   }
 }
 

@@ -115,28 +115,13 @@ inline double qpgw(double p, double scale, double shape, double exponent,
   // algebraic center even when a tiny b makes every rounding bit matter.
   if (!lower_tail && log_p && exponent<=53 && exponent==std::floor(exponent) &&
       p==1-std::ldexp(1.0,static_cast<int>(exponent))) return scale;
-  // w=log1p(H), v=w/c, log(t_power)=log(expm1(v)).
-  const double lh=t.lower < -0.6931471805599453 ?
-      special::log_neg_log1mexp(t.lower) : std::log(-t.upper);
-  const double w=std::log1p(-t.upper);
-  const double lv=special::log_softplus(lh)-std::log(exponent);
-  double v=w/exponent;
-  if (w<std::numeric_limits<double>::min() && log_p && lower_tail) {
-    // H and log1p(H) equal F up to relative O(F^2) here. Form F/c
-    // from the original log input and c's exact binary decomposition.
-    // FMA plus the low part of log(2) avoids cancellation of two large logs.
-    const int binary_exponent=std::ilogb(exponent)+1;
-    const double mantissa=std::scalbn(exponent,-binary_exponent);
-    const double reduced=std::fma(-static_cast<double>(binary_exponent),
-        0.69314718055994530942,t.lower)
-        -binary_exponent*2.3190468138462995584e-17;
-    v=std::exp(reduced)/mantissa;
-  }
-  if (lv>std::log(36.0)) {
-    const double coordinate=std::isfinite(v) ? v/shape : std::exp(lv-std::log(shape));
-    return special::shifted_scaled_exp(0,scale,coordinate);
-  }
-  const double lt=lv < -36 ? lv : std::log(std::expm1(v));
+  // w=log1p(H), v=w/c, t_power=expm1(v).
+  namespace tw=special::two_word;
+  const auto h=tw::hazard(p,lower_tail,log_p);
+  tw::Positive w{tw::log1p(h.value),h.log};
+  if(h.log.high>=-80) w.log=tw::log(w.value);
+  const auto v=tw::quotient(w,exponent);
+  const double lt=tw::log_expm1(v).high;
   // Near t_power=1, log(expm1(v)) subtracts nearly equal quantities.
   // Binary64 cannot resolve that displacement when a vanishing b amplifies
   // its rounding into a finite quantile; report the documented narrow region.
@@ -151,7 +136,7 @@ inline double qpgw(double p, double scale, double shape, double exponent,
       return 0;
     return special::kNaN;
   }
-  return special::shifted_scaled_power_quantile(0,scale,lt,shape);
+  return tw::shifted_expm1_power(0,scale,v,shape);
 }
 template <typename Rng>
 inline double rpgw(Rng &rng, double scale, double shape, double exponent) {

@@ -48,9 +48,9 @@ inline double qgev(double p,double mu,double sigma,double xi,bool lower_tail,boo
   if(tails.lower==special::kNegInf) return xi>0 ? mu-sigma/xi : special::kNegInf;
   if((lower_tail && p==(log_p?0:1)) || (!lower_tail && p==(log_p?special::kNegInf:0)))
     return xi<0 ? mu-sigma/xi : special::kPosInf;
-  const double y=lower_tail ? -std::log(-(log_p?p:std::log(p)))
-      : -special::log_neg_log1mexp(log_p?p:std::log(p));
-  return mu+sigma*(xi==0 ? y : std::expm1(xi*y)/xi);
+  // x = mu + sigma*(h^(-xi)-1)/xi with h = -log(lower).
+  const auto h=special::two_word::hazard(p,!lower_tail,log_p);
+  return special::two_word::shifted_box_cox(mu,sigma,special::two_word::negative(h.log),{special::kNegInf,0},xi);
 }
 template <typename Rng> inline double rgev(Rng &rng,double mu,double sigma,double xi) {
   return qgev(rng.runif(0,1),mu,sigma,xi,true,false);

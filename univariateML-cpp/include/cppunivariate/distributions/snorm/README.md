@@ -319,6 +319,10 @@ on the narrow side. The reflected bound uses distances from the
 maximum. When both bounds favor their faces, their common normalizer
 cancels and the factored difference of the residual sums decides the comparison.
 
+### Quantile arithmetic (2026-12-22)
+
+The side of the mode, the base normal tail, the unit quantile and the centering moments are carried in two words. All lengths are multiplied by $\min(\xi,1/\xi)$, so extreme skew no longer overflows the variance. The centering subtraction then costs no visible accuracy.
+
 ## R notes
 
 This is the two-piece normal family. `mlsn` fits the Azzalini skew-normal family. Any subset of `mean`, `sd`, and `xi` can be held. Evaluation uses the fGarch mean and standard deviation parameterization.

@@ -311,11 +311,17 @@ trials](../../../../../dev/research/evaluations/2026-10-31-fit-speed-report.md).
 
 ### Affine overflow portability (2026-11-01)
 
-Quantiles whose unscaled displacement overflows use
-`2 * (mu/2 + signed_displacement/2)`. At finite positive-shape endpoints,
-the half displacement is `(sigma/2)/lambda`; at interior probabilities it is
-`(sigma/2)*exp(logmag)`. This algebraic identity avoids relying on Windows
-`fma` to cancel an overflowing product. The ordinary finite-product path is
-unchanged. Symmetric binary64 regression cases use `sigma=1e308`,
+At finite positive-shape endpoints whose displacement overflows, quantiles use
+`2 * (mu/2 + signed_displacement/2)`, with half displacement
+`(sigma/2)/lambda`. At interior probabilities the product is formed from
+significands and added to the location on a reduced binary exponent. Neither
+relies on Windows `fma` to cancel an overflowing product. Symmetric binary64 regression cases use `sigma=1e308`,
 `mu=+/-1e308`, `lambda=.5`, endpoints and probabilities .001/.999;
 these are numerical checks, not general floating-point error bounds.
+
+### Quantile arithmetic (2026-12-22)
+
+With $v$ the larger tail and $d$ the absolute log odds, the displacement is
+$\sigma v^\lambda(1-e^{-\lambda d})/\lambda$. It is formed in two words, so
+the log odds keep their relative accuracy at the median and large powers do not
+multiply the rounding of a logarithm.

@@ -65,12 +65,14 @@ inline double qexpweibull(double p, double scale, double shape, double exponent,
   if (!t.valid) return special::kNaN;
   if (t.lower==special::kNegInf) return 0;
   if (t.upper==special::kNegInf) return special::kPosInf;
-  const double lH=(t.lower < -0.6931471805599453 ? std::log(-t.lower) :
-                  special::log_neg_log1mexp(t.upper))-std::log(exponent);
-  // log(h) ~ -H for H>36. Divide in log space before exponentiating.
-  const double coordinate=lH>std::log(36.0) ? -std::exp(lH-std::log(shape)) :
-      (lH < -36 ? std::log(-lH) : special::log_neg_log1mexp(-std::exp(lH)))/shape;
-  return special::scaled_exp(scale,coordinate);
+  // F = (1-exp(-h))^exponent with h = (x/scale)^shape.
+  const auto H=special::two_word::quotient(special::two_word::hazard(p,!lower_tail,log_p),exponent);
+  if (exponent==1) return special::two_word::shifted_power(0,scale,
+      special::two_word::hazard(p,lower_tail,log_p).log,shape);
+  // log(h) ~ -H for large H. Divide before H can overflow.
+  if (H.log.high>600) return special::two_word::shifted_power(0,scale,
+      special::two_word::negative(special::two_word::quotient(H,shape).value),1);
+  return special::two_word::shifted_power(0,scale,special::two_word::log_neg_log1mexp(H),shape);
 }
 template <typename Rng>
 inline double rexpweibull(Rng &rng, double scale, double shape, double exponent) {

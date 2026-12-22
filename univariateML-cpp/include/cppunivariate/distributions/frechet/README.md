@@ -204,8 +204,8 @@ $\log1p((x-b)/\sigma)$: for $x-b=O(\sigma/\lambda)$ its
 absolute error is $O(\epsilon/\lambda)$, so the log hazard has
 $O(\epsilon)$ error independent of shape. Outside this regime an
 error-free distance residual preserves the same small log ratio when the
-center is inexact. Quantiles use the exact center and an `expm1` displacement
-with fused multiplication and addition. Residuals of $\exp(-1)$ and
+center is inexact. Quantiles carry the log hazard and the center in two words
+and add an `expm1` displacement to the center. Residuals of $\exp(-1)$ and
 $\log(1-\exp(-1))$ preserve nonzero quantiles that an intermediate
 rounded $\log(p)=-1$ would erase. These arguments remove shape-dependent
 cancellation. A near-zero quantile with nonzero center can still have large

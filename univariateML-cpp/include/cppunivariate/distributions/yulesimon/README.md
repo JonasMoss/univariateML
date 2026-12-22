@@ -92,6 +92,17 @@ expansion of $\log\Gamma(1+\rho)$ has omitted magnitude at most
 $\zeta(3)\rho^3/3$. Together with the local digamma increment at counts above
 32, this leaves a relative CDF truncation margin below $2\times10^{-15}$.
 
+### Natural-scale upper tail
+
+An upper tail of at most one half is formed without a logarithm. Counts up to
+32, and up to 1000 when the shape is not small beside the count, use the finite
+product $\prod_j j/(j+\rho)$ with its rounding errors collected to first order.
+Other counts use $\Gamma(1+\rho)(k+1)^{-\rho}e^{-c}$, where $c$ is the small
+Stirling excess of the gamma ratio, for $\rho\le100$ and $\rho\le(k+1)/10$. The
+logarithmic route covers the rest, including tails outside the normal range.
+
+The shared discrete comparison moves a supplied probability by 64 epsilons on its own scale so that $q(p(k))=k$ survives rounding. In a power-law tail that shift is worth $64\varepsilon|\log p|/\rho$ relative in the quantile for a log input, often thousands of doubles. Beyond $2^{53}$ the answer is therefore the exact crossing of the computed tail, or the double just before it when that one lies inside the shift and is nearer. Its accuracy there is the resolution of the computed tail: for a log input, about one rounding of $\log p$ divided by the tail exponent.
+
 ## Details
 
 This is a beta negative binomial law with $r=1$, $\alpha=\rho$ and $\beta=1$, shifted upward by one. The score in log shape decreases strictly from the sample size to the sample size minus the sum of observations. It therefore has one finite root whenever any observation exceeds one. Other constant samples also have finite fits.

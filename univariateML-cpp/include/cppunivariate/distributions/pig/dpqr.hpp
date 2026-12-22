@@ -360,9 +360,10 @@ inline double qpig(double p,double mean,double shape,bool lower_tail,bool log_p)
  if(target.lower==special::kNegInf) return 0;
  if(target.upper==special::kNegInf) return special::kPosInf;
  // Compare on the supplied tail and scale, where ppig is most accurate.
- return special::discrete_search(0,special::kPosInf,[&](double x) {
+ const double found=special::discrete_search(0,special::kPosInf,[&](double x) {
    return special::discrete_reached(ppig(x,mean,shape,lower_tail,log_p),p,lower_tail,log_p);
  });
+ return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return ppig(x,mean,shape,lower_tail,log_p);});
 }
 template <typename Rng> inline double rpig(Rng &rng,double mean,double shape) {
  if(!(mean>0 && shape>=0) || !std::isfinite(mean) || !std::isfinite(shape)) return std::numeric_limits<double>::quiet_NaN();

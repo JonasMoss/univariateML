@@ -131,6 +131,10 @@ For every positive scale, increasing the endpoint towards the sample minimum inc
 
 Let $k$ count observations at the estimated or held endpoint. A finite positive scale exists uniquely when $2k<n$. At $2k=n$, the scale-zero supremum is finite and unattained. For $2k>n$, including data entirely at the endpoint, the likelihood is unbounded. These conditions apply only when scale is free. A held positive scale allows data entirely at the endpoint and still gives a unique free endpoint estimate.
 
+### Quantile arithmetic (2026-12-22)
+
+Away from the median the quantile is $\mu+\sigma\tan(\pi F/2)$ or $\mu+\sigma\cot(\pi S/2)$, from the smaller tail. Very small tails use $\log(\pi F/2)$ in two words. When the location cancels the displacement, the error of the single-word tangent remains, about one ulp of the displacement.
+
 ## R notes
 
 Supply `mu` explicitly. Setting `mu = 0` gives the ordinary half-Cauchy model, while `mu = NULL` estimates the translated endpoint. Supplying `sigma` holds scale. Evaluation uses the internal density, distribution, quantile and random-generation functions.

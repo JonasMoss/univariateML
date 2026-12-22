@@ -32,7 +32,10 @@ inline double pnorm(double q, double mean, double sd, bool lower_tail,
 inline double qnorm(double p, double mean, double sd, bool lower_tail,
                     bool log_p) {
   if (!(sd > 0.0 && std::isfinite(sd) && std::isfinite(mean))) return special::kNaN;
-  return std::fma(sd,special::normal_quantile(p,lower_tail,log_p),mean);
+  if (std::isnan(p) || (log_p ? p>=0 : (p<=0 || p>=1)) || p==special::kNegInf)
+    return special::normal_quantile(p,lower_tail,log_p);  // endpoints and invalid p
+  // The low word of z matters when the mean nearly cancels sd*z.
+  return special::two_word::affine(mean,sd,special::two_word::normal_quantile(p,lower_tail,log_p));
 }
 
 template <typename Rng>

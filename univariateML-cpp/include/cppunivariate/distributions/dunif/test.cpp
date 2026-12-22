@@ -229,5 +229,7 @@ TEST_CASE("dunif: large inverse samples retain the unfuzzed crossing") {
   CHECK(draw>9007199254740992.);
   CHECK(cppunivariate::distributions::pdunif(draw,0,maximum,true,false)>=.5);
   CHECK(cppunivariate::distributions::pdunif(std::nextafter(draw,-INFINITY),0,maximum,true,false)<.5);
-  CHECK(draw>cppunivariate::distributions::qdunif(.5,0,maximum,true,false));
+  // Above 2^53 the quantile is this crossing or the double just before it.
+  const double quantile=cppunivariate::distributions::qdunif(.5,0,maximum,true,false);
+  CHECK((draw==quantile || draw==std::nextafter(quantile,INFINITY)));
 }

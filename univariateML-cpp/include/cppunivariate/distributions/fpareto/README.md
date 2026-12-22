@@ -374,7 +374,7 @@ excess-data coordinates.
 
 ### Concentrating probability coordinates
 
-At large power, forming x-min first can erase the displacement from min+scale. Evaluation retains that center and its addition residual before forming the log ratio. The density groups the two beta-tail penalties separately, avoiding cancellation between the power term and their shared softplus. Inversion transports the log displacement through expm1 before adding the location; otherwise min=-scale can lose the entire quantile.
+At large power, forming x-min first can erase the displacement from min+scale. Evaluation retains that center and its addition residual before forming the log ratio. The density groups the two beta-tail penalties separately, avoiding cancellation between the power term and their shared softplus. Inversion forms scale*(odds^(1/shape2)) from the two-word odds of the [beta quantile refinement](../beta/README.md#quantile-refinement). When the location is nonzero the power minus one is formed before adding the location; otherwise min=-scale can lose the entire quantile.
 
 The concentrating symmetric tail uses t=shape2*log((x-min)/scale), with a=shape1=shape3. Rounding its two beta coordinates can erase a resolved displacement. This probability bridge returns NaN for sqrt(a)*E > 2.5e-11 and 0 < |t| < 2E/1e-10, where E is eight binary64 machine epsilons. At t=0 the exact symmetric half-probability remains available; the stated margin is practical floating-point evidence.
 

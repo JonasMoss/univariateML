@@ -286,7 +286,12 @@ inline double qsged(double p, double mean, double sd, double nu, double xi, bool
     return sged_central_quantile(p,mean,sd,nu,xi,lower_tail,log_p);
   double mu = 0.0;
   const double sigma = fs::sged_sigma(nu, xi, mu);
-  const double z = fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return qged(v, 0.0, 1.0, nu, true, true); });
+  if (std::isnan(fs::logprob(p,log_p))) return special::kNaN;
+  // The base tail is formed in two words: a rounded log weight would be
+  // amplified when the centering shift nearly cancels the unit quantile.
+  const auto skew=snorm_detail::skew_side(p,xi,lower_tail,log_p);
+  const double q = qged(std::min(skew.log_base.high,-0.69314718055994530942), 0.0, 1.0, nu, true, true);
+  const double z = skew.left ? q/xi : -xi*q;
   const double offset=sd*(z-mu)/sigma;
   if (!std::isfinite(sigma) || !std::isfinite(mu)) return mean+offset;
   if (std::isnormal(mu) && std::isfinite(z) && std::isfinite(offset) &&

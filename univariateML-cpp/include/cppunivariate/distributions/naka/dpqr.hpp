@@ -3,6 +3,7 @@
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
+#include "../../special/gamma_inverse.hpp"
 #include <cmath>
 namespace cppunivariate {
 namespace distributions {
@@ -100,33 +101,13 @@ inline double qnaka(double p,double shape,double scale,bool lower_tail=true,bool
   if (!naka_valid(shape,scale) || std::isnan(p) || (log_p ? p>0 : p<0 || p>1)) return special::kNaN;
   if (p==(log_p ? special::kNegInf : 0)) return lower_tail ? 0 : special::kPosInf;
   if (p==(log_p ? 0 : 1)) return lower_tail ? special::kPosInf : 0;
-  const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
-  if(special::gamma_mean_quantile_enclosed(shape,tails)) return std::sqrt(scale);
-  double lp=log_p ? p : std::log(p);
-  if (lp>-0.6931471805599453) { lp=std::log(-std::expm1(lp)); lower_tail=!lower_tail; }
-  // At tiny unit-gamma quantiles, its power-law leading term is accurate
-  // to better than double precision and avoids squared-value underflow.
-  const double lg=(lp+(shape<=1.0/32?special::lgamma1p(shape):special::lgamma(shape+1)))/shape;
-  if (lower_tail && lg < -36)
-    return std::exp(0.5*(lg+std::log(scale)-std::log(shape)));
-  if (lp > -700) {
-    const double g=special::qgamma(lp,shape,1,lower_tail,true);
-    if (g>0 && std::isfinite(g)) {
-      const double candidate=std::exp(0.5*(std::log(g)+std::log(scale)-std::log(shape)));
-      const double left=pnaka(candidate*(1-4e-10),shape,scale,lower_tail,true);
-      const double right=pnaka(candidate*(1+4e-10),shape,scale,lower_tail,true);
-      if(lower_tail?(left<lp && right>lp):(left>lp && right<lp)) return candidate;
-    }
-  }
-  // Invert in log_p amplitude: squared observations may underflow/overflow.
-  double lo=-745, hi=710;
-  for (int i=0;i<100;++i) {
-    const double mid=lo+(hi-lo)/2;
-    const double f=pnaka(std::exp(mid),shape,scale,lower_tail,true);
-    if(std::isnan(f)) return special::kNaN;
-    if (lower_tail ? f<lp : f>lp) lo=mid; else hi=mid;
-  }
-  return hi-lo<=1e-10?std::exp(lo+(hi-lo)/2):special::kNaN;
+  // X^2=G*scale/shape. Squares may leave the binary64 range, logs do not.
+  namespace two = special::compensated_log;
+  const auto lg=special::gamma_inverse::log_quantile(
+      special::gamma_inverse::target(p,lower_tail,log_p),{shape,0});
+  const auto square=two::add(lg,two::add(special::gamma_inverse::natural_log({scale,0}),
+      two::negative(special::gamma_inverse::natural_log({shape,0}))));
+  return special::gamma_inverse::scaled_exponential(1,{0.5*square.high,0.5*square.low});
 }
 template <typename Rng>
 inline double rnaka(Rng &rng,double shape,double scale) {

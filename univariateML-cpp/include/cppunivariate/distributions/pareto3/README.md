@@ -147,7 +147,7 @@ Pareto type III models sizes above a threshold $\mu$ with log-logistic excesses.
 
 ### Concentrating shifted probabilities
 
-When min=-scale, rounding an unshifted quantile and then adding min loses its leading displacement. The inverse uses the centered log odds and transports expm1(log-odds/shape) directly. Forward evaluation preserves the addition residual of min+scale before multiplying the log ratio by the shape.
+When min=-scale, rounding an unshifted quantile and then adding min loses its leading displacement. The inverse uses two-word centered log odds and transports expm1(log-odds/shape) directly. Forward evaluation preserves the addition residual of min+scale before multiplying the log ratio by the shape.
 
 ## Details
 

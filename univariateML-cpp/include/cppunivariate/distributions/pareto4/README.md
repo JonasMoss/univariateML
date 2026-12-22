@@ -307,7 +307,7 @@ coefficients on the original inputs.
 
 ### Extreme d/p/q arithmetic
 
-At shape1 one the inverse uses the compensated Pareto III inverse; centering before exponentiation preserves answers close to a cancelling location and scale.
+The inverse carries the log hazard, its division by shape1 and the final exponent in two words. At shape1 one it uses the Pareto III inverse; centering before exponentiation preserves answers close to a cancelling location and scale.
 
 For a rounded excess $y_i=\operatorname{fl}(x_i-\mu)$, the exact
 subtraction residual $e_i=(x_i-\mu)-y_i$ contributes

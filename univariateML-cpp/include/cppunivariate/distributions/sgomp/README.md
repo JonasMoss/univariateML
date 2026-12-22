@@ -147,6 +147,10 @@ and comparisons; it does not use outward-rounded interval arithmetic.
 
 The [positive-family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-positive.md) records the held-parameter and boundary arguments.
 
+### Quantile arithmetic (2026-12-22)
+
+The quantile brackets $\log(bx)$ by bisection on the smaller log tail and finishes with Newton steps on a two-word evaluation of that tail. If they do not settle, bisection continues to adjacent doubles. The upper tail is written as $e^{-z}\{1+\eta(1-e^{-z})(1-e^{-w})/w\}$ with $w=\eta e^{-z}$, which subtracts no probabilities.
+
 ## R notes
 
 The fitter compares candidates by directly subtracting the rate and shape contributions before adding their common log likelihood. To preserve ordinary-fit rounding on numerical plateaus, candidate differences within $8\epsilon n$ retain the historical ordering only when the full-likelihood floating-point spacing is also at most $8\epsilon n$, where $\epsilon$ is double precision machine epsilon. This tie margin stays absolute as the common likelihood grows. It prefers the attained `eta = 0` member only when its right shape score is nonpositive and its directly computed likelihood difference is at least $-10^{-8}n$. This absolute per-observation margin does not grow with the magnitude of the common log likelihood. Strict concavity proves the held-rate shape decision in exact arithmetic, conditional on the computed score comparison; floating-point comparisons use double precision. The compact profile subdivision checks joint search completeness using the bounds above. Constant samples with both coefficients free, and all-zero samples with `b` free, stop with an unbounded-likelihood error.

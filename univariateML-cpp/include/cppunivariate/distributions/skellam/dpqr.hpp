@@ -143,8 +143,12 @@ inline double skellam_probability_uncached(double q,double mu1,double mu2,bool l
       mu1==0 ? special::poisson_cdf(-k-1,mu2,false) : k>=0 ? special::pnchisq(2*mu1,2*(k+1),2*mu2,false)
                         : special::pnchisq(2*mu2,-2*k,2*mu1,true);
   if(!log_p) return prob;
-  if(prob>1e-280 && prob<1) return std::log(prob);
-  if(prob==1) return std::log1p(-pskellam(k,mu1,mu2,false,false));
+  if(prob>1e-280 && prob<=.5) return std::log(prob);
+  // Near one, log(prob) keeps no digits of the complement: evaluate that tail.
+  if(prob>.5) {
+    const double other=pskellam(-k-1,mu2,mu1,true,false);
+    return other<=.5 ? std::log1p(-other) : std::log(prob);
+  }
   double total=-INFINITY;
   double v=k;
   int count=0;
@@ -188,9 +192,10 @@ inline double qskellam(double p,double mu1,double mu2,bool lower_tail=true,bool 
   if(!skellam_detail::valid(mu1,mu2) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return special::kNaN;
   if((log_p && p==-INFINITY) || (!log_p && p==0)) return lower_tail ? (mu2==0?0:-INFINITY) : (mu1==0?0:INFINITY);
   if((log_p && p==0) || (!log_p && p==1)) return lower_tail ? (mu1==0?0:INFINITY) : (mu2==0?0:-INFINITY);
-  return special::discrete_signed_search(mu1-mu2,std::max(1.0,std::hypot(std::sqrt(mu1),std::sqrt(mu2))),[&](double k) {
+  const double found=special::discrete_signed_search(mu1-mu2,std::max(1.0,std::hypot(std::sqrt(mu1),std::sqrt(mu2))),[&](double k) {
     return special::discrete_reached(pskellam(k,mu1,mu2,lower_tail,log_p),p,lower_tail,log_p);
   });
+  return special::discrete_nearest(found,p,lower_tail,log_p,[&](double x) {return pskellam(x,mu1,mu2,lower_tail,log_p);});
 }
 template<class RNG> inline double rskellam(RNG& rng,double mu1,double mu2) {
   if(!skellam_detail::valid(mu1,mu2)) return special::kNaN;

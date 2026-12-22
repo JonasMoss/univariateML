@@ -91,6 +91,10 @@ examples: |
 
 The logarithm of a double Pareto variable is asymmetric Laplace. Double Pareto is a limiting law of GB2 and of Feller–Pareto on excesses over its threshold.
 
+## Quantiles
+
+The inverse is $s(p/m_L)^{1/\alpha}$ on the left and $s(m_R/q)^{1/\beta}$ on the right, with masses $m_L$ and $m_R$. Its exponent is formed in two-word arithmetic, which keeps both the distance from the kink and the digits that one exponential would lose for a long tail.
+
 ## Details
 
 The name `scale` matches the GB2 and Feller–Pareto scale and gives the kink in observation units. The names `left_rate` and `right_rate` identify the two exponential rates on the log scale and preserve the direction labels used in Feller–Pareto's limit payload. They become the shape of `mlpower` and `mlpareto`, respectively, on the one-sided limits.

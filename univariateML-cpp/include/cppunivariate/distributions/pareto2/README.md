@@ -147,7 +147,7 @@ Pareto type II models sizes above a lower endpoint $\mu$ with Lomax-distributed 
 
 ### Extreme d/p/q arithmetic
 
-At shape one the translated inverse uses the log-logistic member with a compensated location-plus-scale. A final addition to a rounded positive quantile loses a small answer when location and scale cancel.
+The quantile takes the hazard $h=-\log S$ in two words and adds the location to the unrounded product `scale*expm1(h/shape)`. A final addition to a rounded positive quantile loses a small answer when location and scale cancel. At shape one the log odds replace the log hazard.
 
 ## Details
 

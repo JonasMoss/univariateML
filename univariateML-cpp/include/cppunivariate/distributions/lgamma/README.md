@@ -106,6 +106,8 @@ The log-gamma distribution models observations above one whose logarithms follow
 
 At large shape `a`, the leading centered gamma penalty is `(r log(x)-a)^2/(2a)`, where `r` is the log-rate. Absolute error in the log transform is therefore amplified by `r/sqrt(a)` in the standardized coordinate.
 
+The inverse forms the unit gamma quantile $g$ in two words (see the [gamma dossier](../gamma/README.md)) and exponentiates $g/$`ratelog` once. A one-word $g$ would cost about half that exponent in ulps.
+
 ## Details
 
 The coefficients $k$ and $\lambda$ are the gamma shape and rate of the logarithms. This is the actuarial log-gamma convention. Fitting forms gamma sufficient statistics from centered log differences $\log1p((x_i-x_0)/x_0)$, without first rounding the absolute logarithms. The Jensen gap uses a local series for observations near the transformed mean and independently formed log ratios elsewhere. The gap stays finite when an observation near the lower endpoint has a centered relative deviation that rounds to $-1$. A two-component log anchor restores the rate, and the restoration check uses this gap. The likelihood is evaluated at the returned coefficients, including the Jacobian. A finite fit whose rounded public rate prevents transfer of the centered-statistic likelihood certificate is retained as uncertified. [Numerical derivation](../../../../../dev/research/evaluations/2026-11-25-lgamma-math-report.md#rare-observation-near-the-lower-endpoint)

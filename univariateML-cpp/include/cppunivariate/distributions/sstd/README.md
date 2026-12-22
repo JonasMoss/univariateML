@@ -461,7 +461,13 @@ log outputs), or
 when neither the radius nor its logarithm has a resolved centering sign.
 The [subnormal rounding limit](../ged/README.md) also applies to
 natural Student tails.
-The symmetric member delegates to std. Sampling and quantile arithmetic
-are unchanged.
+The symmetric member delegates to std. Sampling arithmetic is unchanged.
+
+The quantile picks the side of the join from the skew weights, rescales the
+caller's tail by the weight of that side, and inverts it with the
+[Student tail and quantile coordinates](../lst/README.md#tail-and-quantile-coordinates).
+The tail is rescaled in logs only when the product would be subnormal. The
+moment and variance are then applied in one step. Near the zero of the
+quantile the centering subtraction still cancels.
 
 With mean, shape and skew held at critical multiplicity, a single distinct off-mean value reduces the likelihood comparison to a piecewise quadratic. If the join moves toward that value as spread grows, its vertex gives the unique positive-spread maximum. Otherwise the supremum is at zero spread. For multiple off-mean values, the same cancellation leaves a piecewise rational score. Signed collars and a compact score cover compare the enclosed stationary values with the collapse value.

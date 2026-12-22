@@ -76,8 +76,11 @@ inline double qlogitnorm(double p,double mu,double sigma,bool lower_tail=true,bo
   if (!logitnorm_valid(mu,sigma) || std::isnan(p) || (log_p ? p>0 : p<0 || p>1)) return special::kNaN;
   if (p==(log_p ? special::kNegInf : 0)) return lower_tail ? 0 : 1;
   if (p==(log_p ? 0 : 1)) return lower_tail ? 1 : 0;
-  const double z=std::fma(sigma,special::normal_quantile(p,lower_tail,log_p),mu);
-  return z>=0 ? 1/(1+std::exp(-z)) : std::exp(z)/(1+std::exp(z));
+  const auto z=special::two_word::add({mu,0},special::two_word::multiply({sigma,0},special::two_word::normal_quantile(p,lower_tail,log_p)));
+  if(std::isnan(z.high)) return special::kNaN;
+  // The smaller odds r give the quantile as r/(1+r) or 1/(1+r).
+  const auto r=special::two_word::exp(z.high>=0 ? special::two_word::negative(z) : z);
+  return special::two_word::divide(z.high>=0 ? special::two_word::Number{1,0} : r,special::two_word::add({1,0},r)).high;
 }
 template <typename Rng>
 inline double rlogitnorm(Rng &rng,double mu,double sigma) {

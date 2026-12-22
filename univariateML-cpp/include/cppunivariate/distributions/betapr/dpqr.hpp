@@ -34,8 +34,7 @@ inline double pbetapr(double q, double shape1, double shape2, double scale, bool
   if (q == special::kPosInf) return special::tail_probability(special::tails_from_log(special::kNegInf, false), lower_tail, log_p);
   const double z = special::log_positive_ratio(q, scale);
   // GB2 continuation retains both beta coordinates beyond probability underflow.
-  const double lp = missing_detail::beta_log_from_logit(z,shape1,shape2,lower_tail);
-  return log_p ? lp : std::exp(lp);
+  return missing_detail::beta_power_probability({q,0},scale,1,shape1,shape2,lower_tail,log_p,z);
 }
 
 inline double qbetapr(double p, double shape1, double shape2, double scale, bool lower_tail, bool log_p) {
@@ -46,7 +45,9 @@ inline double qbetapr(double p, double shape1, double shape2, double scale, bool
   if (missing_detail::symmetric_beta_logit_quantile(p,shape1,shape2,lower_tail,log_p,center))
     return special::scaled_exp(scale,center);
   const bool lower = t.lower < t.upper;
-  return special::scaled_exp(scale, betapr_detail::beta_logit_quantile(lower ? t.lower : t.upper, shape1, shape2, lower));
+  return missing_detail::scaled_odds_root(scale, missing_detail::beta_polish(
+      betapr_detail::beta_logit_quantile(lower ? t.lower : t.upper, shape1, shape2, lower),
+      missing_detail::beta_target(p, lower_tail, log_p), shape1, shape2), 1);
 }
 
 template <typename Rng>

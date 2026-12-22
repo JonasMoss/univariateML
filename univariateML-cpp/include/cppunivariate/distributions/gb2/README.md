@@ -199,7 +199,9 @@ exercise the new branch; the prescribed small-sample comparison does not
 exercise subsampling. See the [paired evidence and rejected
 trials](../../../../../dev/research/evaluations/2026-10-31-fit-speed-report.md).
 
-2026-10-30 (TASK-125): the shared beta log-coordinate bridge uses the continued fraction when the backend input is subnormal or its result is below 1e-290, avoiding relative precision loss before taking logs. The existing independent truth rows measure the selected cases; this is not a uniform error bound. Logit quantile bisection returns NaN if it cannot bracket or reach adjacent floating-point endpoints.
+2026-10-30 (TASK-125): the shared beta log-coordinate bridge uses the continued fraction when the backend input is subnormal or its result is below 1e-290, avoiding relative precision loss before taking logs. The existing independent truth rows measure the selected cases; this is not a uniform error bound. The logit quantile search returns NaN if it cannot bracket or reach adjacent floating-point endpoints.
+
+The quantile applies the [beta quantile refinement](../beta/README.md#quantile-refinement), then takes the root 1/shape2 of the two-word odds. A power within the normal range is formed directly; logs are used only outside it. The CDF forms (x/scale)^shape2 in two words. When 1/shape2 is large, the root still multiplies the relative error of the odds by 1/shape2.
 
 On 2026-10-29 commit `470175d` introduced the profiled search and explicit
 face comparisons. The implementation report

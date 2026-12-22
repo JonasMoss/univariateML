@@ -31,8 +31,7 @@ inline double qpareto3(double p,double shape,double scale,double min,bool lower_
  if(std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return std::numeric_limits<double>::quiet_NaN();
  if(p==(log_p ? -std::numeric_limits<double>::infinity() : 0)) return lower_tail ? min : std::numeric_limits<double>::infinity();
  if(p==(log_p ? 0 : 1)) return lower_tail ? std::numeric_limits<double>::infinity() : min;
- const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
- return special::shifted_scaled_power_quantile(min,scale,llogis_detail::log_odds(p,lower_tail,log_p,tails),shape);
+ return special::two_word::shifted_power(min,scale,special::two_word::log_odds(p,lower_tail,log_p),shape);
 }
 template <typename Rng> inline double rpareto3(Rng &rng,double shape,double scale,double min) {
  if(!(std::isfinite(min) && shape>0 && std::isfinite(shape) && scale>0 && std::isfinite(scale))) return std::numeric_limits<double>::quiet_NaN();

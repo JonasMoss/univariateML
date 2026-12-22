@@ -45,7 +45,14 @@ inline double plgamma(double q, double shapelog, double ratelog,
 
 inline double qlgamma(double p, double shapelog, double ratelog,
                       bool lower_tail, bool log_p) {
-  return std::exp(cppunivariate::distributions::qgamma(p,shapelog,1.0/ratelog,lower_tail,log_p));
+  if (!(shapelog>0 && std::isfinite(shapelog) && std::isfinite(ratelog) && std::isfinite(1.0/ratelog))) return kNaN;
+  const auto target=special::gamma_inverse::target(p,lower_tail,log_p);
+  if (!target.valid) return kNaN;
+  // A one-word gamma quantile g would cost about g*ratelog/2 ulps here.
+  const auto lg=special::gamma_inverse::log_quantile(target,{shapelog,0},shapelog/ratelog);
+  if (std::isnan(lg.high)) return kNaN;
+  const auto g=special::gamma_inverse::exponential(lg);
+  return special::gamma_inverse::scaled_exponential(1,special::compensated_log::divide(g,{ratelog,0}));
 }
 
 template <typename Rng>

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../../special/special.hpp"
+#include "../../special/gamma_inverse.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -159,6 +160,13 @@ inline special::LogTails tails(double w,double shape) {
       [] (special::LogTails v) { return special::LogTails{v.upper,v.lower,v.valid}; }
       (gamma_tails(std::log(a)+shape*w,a));
 }
+// exp(mu+sigma*w) without rounding the exponent to one word.
+inline double location_exponential(double mu,double sigma,special::compensated_log::Number w) {
+  if (std::isnan(w.high)) return special::kNaN;
+  const auto shift=special::compensated_log::multiply({sigma,0},w);
+  if (!std::isfinite(shift.high)) return shift.high<0 ? 0 : special::kPosInf;
+  return special::gamma_inverse::scaled_exponential(1,special::compensated_log::add({mu,0},shift));
+}
 inline double large_ratio(double lx,double mu,double sigma,double shape) {
   const double product=sigma*std::abs(shape);
   const double ratio=std::isfinite(product) ? special::scaled_difference(lx,mu,product) :
@@ -222,7 +230,12 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
   if (!target.valid) return special::kNaN;
   if (target.lower==special::kNegInf) return 0;
   if (target.upper==special::kNegInf) return special::kPosInf;
-  if (Q==0) return std::exp(std::fma(sigma,special::normal_quantile(p,lower_tail,log_p),mu));
+  if (Q==0) {
+    const double z=special::normal_quantile(p,lower_tail,log_p);
+    const double low=std::abs(z)<0.5 ? 0 : special::gamma_inverse::centered_step(
+        special::gamma_inverse::target(p,lower_tail,log_p),z,0);
+    return gengamma_detail::location_exponential(mu,sigma,special::compensated_log::sum(z,low));
+  }
   if (std::abs(Q)>1e10) {
     const double logq=std::log(std::abs(Q)), loga=-2*logq;
     const double upper=Q>0 ? target.upper : target.lower;
@@ -250,6 +263,18 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
         if (e>wanted) lo=mid; else hi=mid;
       }
       return std::exp(std::fma(sigma/Q,lo+(hi-lo)/2-loga,mu));
+    }
+  }
+  // Solve for log G in two words, with a=1/Q^2 also in two words, while the
+  // factor sigma/Q cannot expose what that representation drops.
+  if (std::abs(Q)>1/std::sqrt(special::gamma_inverse::centered_shape) && sigma/std::abs(Q)<1e8) {
+    namespace two = special::compensated_log;
+    const two::Number a=two::divide({1,0},two::multiply({Q,0},{Q,0}));
+    const auto lg=special::gamma_inverse::log_quantile(
+        special::gamma_inverse::target(p,Q>0 ? lower_tail : !lower_tail,log_p),a,sigma/std::abs(Q));
+    if (std::isfinite(lg.high)) {
+      const auto w=two::divide(two::add(lg,two::negative(special::gamma_inverse::natural_log(a))),{Q,0});
+      return gengamma_detail::location_exponential(mu,sigma,w);
     }
   }
   if (std::abs(Q)>0.25) {
@@ -291,40 +316,10 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
     }
     return std::exp(std::fma(sigma,(lg-std::log(a))/Q,mu));
   }
-  const bool left=target.lower<target.upper;
-  const double wanted=left ? target.lower : target.upper;
-  const double initial=special::normal_quantile(p,lower_tail,log_p);
-  double step=std::max(1.0,std::abs(initial)*0.25);
-  double lo=initial-step, hi=initial+step;
-  const auto before=[&](double w) {
-    const auto t=gengamma_detail::tails(w,Q);
-    return left ? t.lower-wanted : wanted-t.upper;
-  };
-  double flo=before(lo), fhi=before(hi);
-  while (flo>=0) {
-    step*=2; lo=initial-step;
-    if (!std::isfinite(lo)) return special::kNaN;
-    flo=before(lo);
-  }
-  step=std::max(1.0,std::abs(initial)*0.25);
-  while (fhi<0) {
-    step*=2; hi=initial+step;
-    if (!std::isfinite(hi)) return special::kNaN;
-    fhi=before(hi);
-  }
-  if (!(flo<0 && fhi>=0)) return special::kNaN;
-  for (;;) {
-    const double mid=lo<0 && hi>0 ? lo/2+hi/2 : lo+(hi-lo)/2;
-    if (mid==lo || mid==hi) break;
-    const double fm=before(mid);
-    if (std::isnan(fm)) return special::kNaN;
-    if (fm<0) lo=mid; else hi=mid;
-  }
-  const double xl=std::exp(std::fma(sigma,lo,mu));
-  const double xh=std::exp(std::fma(sigma,hi,mu));
-  if (xl!=xh && !(std::isfinite(xl) && std::isfinite(xh) &&
-                   xh-xl<=1e-10*std::max(xl,xh))) return special::kNaN;
-  return std::exp(std::fma(sigma,lo+(hi-lo)/2,mu));
+  // Here w=(log X-mu)/sigma has its own density with a=1/Q^2>=16. Below the
+  // centered range the two-word gamma solve applied above, so a is larger.
+  return gengamma_detail::location_exponential(mu,sigma,special::gamma_inverse::centered_quantile(
+      special::gamma_inverse::target(p,lower_tail,log_p),Q));
 }
 
 template <typename Rng>

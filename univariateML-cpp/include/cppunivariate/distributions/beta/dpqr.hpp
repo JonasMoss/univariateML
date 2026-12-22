@@ -35,6 +35,17 @@ inline double pbeta(double q, double shape1, double shape2, bool lower_tail,
       !std::isfinite(shape2) || std::isnan(q)) return special::kNaN;
   if (q <= 0 || q >= 1) return special::tail_probability(
       special::tails_from_log(special::kNegInf,q <= 0),lower_tail,log_p);
+  const bool small_lower = q <= 0.5;
+  const auto small = small_lower ? missing_detail::Number{q,0} : special::compensated_log::sum(1,-q);
+  if (small.high >= 1e-305) {
+    const double value = missing_detail::beta_tail(small,small_lower,shape1,shape2).probability(lower_tail,log_p);
+    if (!std::isnan(value)) return value;
+  }
+  if (small_lower && std::log(q)+std::log1p(shape2) < -40) {
+    const double value = missing_detail::beta_leading_tail(special::compensated_log::logarithm(q),
+        true,shape1,shape2).probability(lower_tail,log_p);
+    if (value <= (log_p ? 0 : 1)) return value;
+  }
   const double lp = missing_detail::beta_log(std::log(q),std::log1p(-q),
                                             shape1,shape2,lower_tail);
   return log_p ? lp : std::exp(lp);
@@ -47,7 +58,9 @@ inline double qbeta(double p, double shape1, double shape2, bool lower_tail,
   if (!tails.valid) return special::kNaN;
   double t;
   if (!missing_detail::symmetric_beta_logit_quantile(p,shape1,shape2,lower_tail,log_p,t))
-    t=missing_detail::beta_logit_q(log_p ? p : std::log(p),shape1,shape2,lower_tail);
+    return missing_detail::beta_lower_coordinate(missing_detail::beta_polish(
+        missing_detail::beta_logit_q(log_p ? p : std::log(p),shape1,shape2,lower_tail),
+        missing_detail::beta_target(p,lower_tail,log_p),shape1,shape2));
   return std::exp(-missing_detail::softplus(-t));
 }
 

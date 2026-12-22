@@ -149,9 +149,10 @@ struct Law {
   if (lambda==0) return 0;
   if (p==(log ? special::kNegInf : 0)) return lower ? 0 : special::kPosInf;
   if (p==(log ? 0 : 1)) return lower ? special::kPosInf : 0;
-  return special::discrete_search(0,special::kPosInf,[&](double k) {
+  const double found=special::discrete_search(0,special::kPosInf,[&](double k) {
     return special::discrete_reached(cdf(k,lower,log),p,lower,log);
   });
+  return special::discrete_nearest(found,p,lower,log,[&](double x) {return cdf(x,lower,log);});
  }
  // Inversion stream retained on its original comparison scale.
  double sampling_quantile(double p,bool lower,bool log) const {

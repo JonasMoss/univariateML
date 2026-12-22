@@ -83,6 +83,16 @@ function discreteReached(f,p,lower,log) {
     : lower?p*(1-e):1-p>4*e?p*(1+e):p;
   return lower?f>=target:f<=target;
 }
+// Beyond 2^53 in magnitude accept exactly the exact crossing, or the double
+// before it when that one is inside the band. Elsewhere accept the first
+// adjusted crossing. cdf(x) is the supplied tail and scale. This is the
+// predicate of truth_lattice_quantile in univariateML-cpp/tests/test_support.hpp.
+function discreteLattice(a,p,cdf,lower,log) {
+  const raw=x=>lower?cdf(x)>=p:cdf(x)<=p,band=x=>discreteReached(cdf(x),p,lower,log),edge=2**53;
+  const beyond=a<-edge?raw(-edge-2):!raw(edge);
+  if(beyond) return raw(a)?!raw(previousDouble(a)):band(a)&&raw(-previousDouble(-a));
+  return band(a)&&!band(previousDouble(a));
+}
 const dpqrFamilies=JSON.parse(readFileSync(new URL('../../build/js/generated/families.json',import.meta.url),'utf8'));
 for(const f of dpqrFamilies.filter(selectedFamily)) test(`${f} generated truth and sampler`,()=>checkTruth(f));
 function checkTruth(f) {
@@ -103,8 +113,7 @@ function checkTruth(f) {
     ok=Number.isFinite(at)&&Math.abs(at-x)<=1e-12*(log?Math.max(1,Math.abs(x)):Math.abs(x));
    }
    const large=discrete&&Math.abs(b)>2**53&&(log?Number.isFinite(x)&&x<0:x>0&&x<1);
-   const at=large?call('p',a,t.parameters[i],!!lower,!!log):NaN;
-   const before=large?call('p',previousDouble(a),t.parameters[i],!!lower,!!log):NaN;
+   const lattice53=large&&discreteLattice(a,x,v=>call('p',v,t.parameters[i],!!lower,!!log),!!lower,!!log);
    let moved=false;
    if(discrete&&a<b&&Number.isFinite(a)) {
     const v=call('p',a,t.parameters[i],!!lower,!!log);
@@ -115,7 +124,7 @@ function checkTruth(f) {
     const plateau=v===x&&(oracle===v||lattice&&oracleBefore===v);
     moved=((lower?v<x:v>x)||plateau)&&discreteReached(v,x,!!lower,!!log)&&!discreteReached(vprev,x,!!lower,!!log);
    }
-   check('q',row,a,b,large ? (ok||moved)&&(Number.isFinite(a)||b===Infinity&&a===Infinity)&&discreteReached(at,x,!!lower,!!log)&&!discreteReached(before,x,!!lower,!!log) : ok||moved);
+   check('q',row,a,b,large ? (ok||moved)&&(Number.isFinite(a)||b===Infinity&&a===Infinity)&&lattice53 : ok||moved);
   }
   for(const [i] of t.sampler_points){const n=20000,seed=20261029+i,draw=m[`r${f}`](n,t.parameters[i],seed);assert.ok(draw instanceof Float64Array);assert.deepEqual(draw,m[`r${f}`](n,t.parameters[i],seed));assert.ok([...draw].every(x=>!Number.isNaN(x)));
    for(const row of t.values){if(row[0]!==i)continue;const p=Math.exp(row[3]);if(p<1e-3||p>1-1e-3)continue;const got=draw.reduce((s,x)=>s+(x<=row[1]),0)/n;check('r_cdf',row,got,p,Math.abs(got-p)<=5*Math.sqrt(p*(1-p)/n)+1/n);}
@@ -1543,8 +1552,7 @@ test('large geometric quantiles preserve the supplied probability scale',()=>{
       const u=lower?.999:.001,p=log?Math.log(u):u;
       const h=m[`q${family}`](new Float64Array([p]),parameters,lower,log)[0];
       assert.ok(Number.isFinite(h)&&h>2**53);
-      const f=m[`p${family}`](new Float64Array([h,previousDouble(h)]),parameters,lower,log);
-      assert.ok(discreteReached(f[0],p,lower,log)&&!discreteReached(f[1],p,lower,log));
+      assert.ok(discreteLattice(h,p,x=>m[`p${family}`](new Float64Array([x]),parameters,lower,log)[0],lower,log));
     }
   }
 });

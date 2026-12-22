@@ -3,12 +3,13 @@
 // Support: x >= 0.
 //
 // Regularized incomplete gamma tails, with logarithmic continuations
-// and inversion in log coordinates.
+// and inversion for a two-word log quantile.
 
 #pragma once
 
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
+#include "../../special/gamma_inverse.hpp"
 
 #include <cmath>
 #include <limits>
@@ -73,15 +74,8 @@ inline double qgamma(double p, double shape, double scale, bool lower_tail,
   const auto tails=special::quantile_log_tails(p,lower_tail,log_p);
   if(!tails.valid || !(shape>0 && std::isfinite(shape))) return special::kNaN;
   if(shape==1 && -tails.upper>=std::numeric_limits<double>::min()) return -tails.upper*scale;
-  // Chernoff: both tails beyond a*(1+-epsilon) are at most
-  // exp(-a*epsilon^2/(2*(1+epsilon))). Reserve a factor two in that bound.
-  const double epsilon=1e-10;
-  if(special::gamma_mean_quantile_enclosed(shape,tails)) {
-    const double mode=std::exp(std::log(scale)+std::log(shape));
-    if(std::isfinite(mode) && mode<std::numeric_limits<double>::max()/(1+2*epsilon)) return mode;
-    return special::kNaN;
-  }
-  return special::scaled_exp(scale,special::gamma_log_quantile(p,shape,lower_tail,log_p));
+  const auto target=special::gamma_inverse::target(p,lower_tail,log_p);
+  return special::gamma_inverse::scaled_exponential(scale,special::gamma_inverse::log_quantile(target,{shape,0}));
 }
 
 template <typename Rng>

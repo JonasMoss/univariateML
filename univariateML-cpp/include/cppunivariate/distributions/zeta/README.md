@@ -109,7 +109,11 @@ All-ones samples have an unattained point-mass supremum as $s\to\infty$. As $s\d
 
 A free-exponent fit to all-ones data stops. Supplying `s` holds the exponent.
 
-The probability functions evaluate upper tails directly and use bounded-memory integer inversion. Beyond $2^{53}$, quantiles use the representable double grid, which cannot distinguish every adjacent integer. Quantiles exceeding the largest finite double are returned as infinity. Support starts at one and has no finite upper endpoint.
+The upper tail is $(k+1)^{1-s}$ times an Euler--Maclaurin factor with corrections through $B_{12}$, used once the start is at least 64 and twenty times $s$. Smaller starts first add scaled powers up to such a point. Where the upper tail exceeds one half, the lower tail is summed directly, with the same expansion for counts above 64. Both are divided by $\zeta(s)$ on the natural scale, and logarithms are used only when the tail leaves the normal range.
+
+The shared discrete comparison moves a supplied probability by 64 epsilons on its own scale so that $q(p(k))=k$ survives rounding. In a power-law tail that shift is worth $64\varepsilon|\log p|/(s-1)$ relative in the quantile for a log input, often thousands of doubles. Beyond $2^{53}$ the answer is therefore the exact crossing of the computed tail, or the double just before it when that one lies inside the shift and is nearer. Its accuracy there is the resolution of the computed tail: for a log input, about one rounding of $\log p$ divided by the tail exponent.
+
+The probability functions use bounded-memory integer inversion. Beyond $2^{53}$, quantiles use the representable double grid, which cannot distinguish every adjacent integer. Quantiles exceeding the largest finite double are returned as infinity. Support starts at one and has no finite upper endpoint.
 
 At `truncate = c(1, 1)`, every exponent maximizes. For $N>1$, finite windows `truncate = c(1, N)` admit every real exponent, since the
 normalizer is a finite positive sum. The score is
