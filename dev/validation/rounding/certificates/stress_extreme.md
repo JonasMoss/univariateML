@@ -83,7 +83,7 @@ boundary includes the rounded finite power.
 
 The [tail producer](asymmetric_tail.hpp) recovered 98 cases. It solves
 for the intercept at an observed pivot and the power multiplied by
-the smaller shape and log range. Beyond absolute argument 1500 the
+the smaller shape and log range. Beyond absolute argument 1600 the
 numerical solver substitutes a limiting response. Lean checks a
 one-sided enclosure there. At moderate arguments it checks a separate
 binary shift for each response. Of these records 88 give finite pairs,

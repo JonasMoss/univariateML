@@ -324,8 +324,11 @@ For −4096 ≤ j ≤ 4096 verify the reduced exponential at t − j log 2
 using reduction 2 and 48 terms, then restore the factor 2ʲ. Shift
 4097 requires the zero box and t ≥ 2048 log 2. Shift −4097 requires
 the zero box and t ≤ −2048 log 2. In those cases bound the response
-between its value at the cutoff and its limit. Array order and
-profile sign checks follow `asymprofile`.
+between its value at the cutoff and its limit. Use 2304 in place of
+2048 when the argument box proves the stronger cutoff. Array order
+follows `asymprofile`. For equal shapes the checker also accepts
+location signs from reflected pairs or the
+[median gap inequality](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#small-unequal-shapes-and-the-median-gap).
 
 In `asymbalanced` c is absolute. Lean computes all four face arrays
 from the rectangle with exact rational exponential bounds (reduction

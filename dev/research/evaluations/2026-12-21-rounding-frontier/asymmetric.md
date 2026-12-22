@@ -401,8 +401,10 @@ useless. Add $z_j$ back only after bracketing the fitted offset.
 The [response bound](../../../lean/UnivariateML/Family/AsymmetricTail.lean)
 uses monotonicity of $\psi(t)=A-(A+B)/(1+e^t)$. At $t\ge 2048\log 2$
 the response lies in $[A-(A+B)/(1+2^{2048}),A]$. The corresponding
-negative interval is $[-B,A-(A+B)/(1+2^{-2048})]$. This bounds the
-error even for the largest held shape. For other arguments, verify a
+negative interval is $[-B,A-(A+B)/(1+2^{-2048})]$. If the argument reaches
+$2304\log 2$ in absolute value the checker uses 2304 in place of 2048.
+This matters when $B/A$ or $A/B$ approaches $2^{2024}$. The original
+bound then leaves only about 24 bits relative to the smaller shape. For other arguments, verify a
 reduced exponential and restore an integer power of two. Taking the
 lower response at the right location endpoint and the upper response
 at the left encloses each response at the location root. The previous
@@ -425,6 +427,38 @@ uses rational exponential enclosures for the original scores. Computing
 them directly preserves the difference from one even for tiny arguments.
 Acceptance requires bounds that check all faces and both binary64 cells.
 These are sufficient tests and can still fail on other samples.
+
+### Small unequal shapes and the median gap
+
+When the standardized arguments are large, responses below the pivot
+approach $-B$ and those above approach $A$. Balance therefore selects
+an empirical $A/(A+B)$ quantile. The producer compares $jB$ with
+$(n-j)A$ to avoid forming a ratio that may round to one. When the split
+falls strictly inside the mass at the pivot, those tied observations
+can supply the remaining response. At an exact split the limiting
+location equation is flat throughout a gap.
+
+For equal shapes and an even sample, let $t_i=k(z_i-c)$ and let
+$D(v)=2A/(1+e^v)$. A negative argument contributes $-A+D(-t_i)$,
+and a positive one contributes $A-D(t_i)$. With equal counts the
+constant terms cancel. Pick one negative argument $t_j=-v$. For
+each positive argument $u$, find a rational lower bound $g$ on
+$u-v$ with $g\ge0$. Since $v\ge0$,
+
+$$
+\frac{D(u)}{D(v)}\le\frac{1+e^v}{1+e^v e^g}
+\le\frac{2}{1+e^g}\le\frac{2}{1+(1+g/4)^4}.
+$$
+
+The last step applies the tangent bound to $e^{g/4}$ four times.
+When these rational bounds sum to at most one, the single correction
+$D(v)$ covers all subtractions. All other observations assigned to
+the negative side contribute at least $-A$. Negating the arguments
+gives the opposite sign by oddness. The [Lean proof](../../../lean/UnivariateML/Family/AsymmetricGap.lean)
+uses only argument boxes, so it never needs to evaluate the common
+exponentially small factor. The usual location, spread, transport and
+rounding checks still apply. For reflected data a separate pairing
+test can establish the two location signs by monotonicity alone.
 
 ### Constant samples
 

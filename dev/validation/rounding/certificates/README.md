@@ -148,6 +148,8 @@ mpmath environment. The [profile sweep](stress_profile.md) covers
 106 samples with three or more levels. The [extreme shape sweep](stress_extreme.md)
 covers 252 general samples, including 98 pivoted profiles and 16
 equal-shape rectangles. It also checks rejection of five altered records.
+The [42-case extension](stress_frontier.md) tests simultaneous extreme
+holds, even samples and three-level multiplicities of 62, 1 and 1.
 
 The [stress campaign](stress_six.md) verified 1,416 rounded pairs and
 1,176 classifications across 2,592 requests with no deferrals. The
