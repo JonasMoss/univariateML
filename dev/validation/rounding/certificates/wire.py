@@ -102,6 +102,8 @@ class Certificate:
     pair_logs: tuple[Box, ...] = ()
     levels: tuple[int, ...] = ()
     locations: tuple[Box, ...] = ()
+    pivot: int | None = None
+    shifted: tuple[tuple[int, Box], ...] = ()
 
 
 class _Reader:
@@ -183,7 +185,10 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = Certificate(request, status)
     elif status in ("scalezero", "scaleoverflow") and family in ASYM and len(request.words) >= 2:
         first = reader.integer(1, 0x7fefffffffffffff)
-        if reader.peek == b"profileboundary":
+        if reader.peek == b"tailboundary":
+            reader.token()
+            result = _asymmetric_tail(reader, request, status, first)
+        elif reader.peek == b"profileboundary":
             reader.token()
             result = _asymmetric_profile(reader, request, status, first)
         else:
@@ -206,6 +211,22 @@ def decode_certificate(data: bytes, expected: Request) -> Certificate:
         result = _profile(reader, request)
     reader.finish()
     return result
+
+
+def _asymmetric_tail(reader, request, status, first, second=None):
+    n = len(request.words)
+    finite = status == "ok"
+    exponent = reader.integer(-1074, 1023) if finite else None
+    pivot = reader.integer(0, n - 1)
+    z = tuple(reader.box(RECT_MAX) for _ in range(n))
+    c = reader.box(ASYM_FINE_MAX)  # Offset from z[pivot].
+    k = reader.box(10**370 - 1)
+    locations = (reader.box(10**380 - 1), reader.box(10**380 - 1))
+    shifted = tuple((reader.integer(-4097, 4097), reader.box(10**45 - 1)) for _ in range(4*n))
+    scale = reader.box(10**45 - 1) if finite else None
+    return Certificate(request, status, first, second, 1 if finite else None, z, c=c, k=k,
+                       mode="asymtail" if finite else "tailboundary", scale_box=scale,
+                       exponent=exponent, locations=locations, pivot=pivot, shifted=shifted)
 
 
 def _asymmetric_profile(reader, request, status, first, second=None):
@@ -268,6 +289,14 @@ def _profile(reader, request):
             logs = tuple(reader.box(10**80 - 1) for _ in range(2)) if mode != "asympair" else ()
             return Certificate(request, "ok", first, second, flag, (h, t), mode=mode,
                                scale_box=scale, exponent=exponent, pair_logs=logs, levels=levels)
+        if mode == "asymbalanced":
+            exponent = reader.integer(-1074, 1023)
+            z = tuple(reader.box(RECT_MAX) for _ in range(n))
+            return Certificate(request, "ok", first, second, flag, z, mode=mode, exponent=exponent,
+                               c=reader.box(RECT_MAX), k=reader.box(10**240 - 1),
+                               scale_box=reader.box(10**45 - 1))
+        if mode == "asymtail":
+            return _asymmetric_tail(reader, request, "ok", first, second)
         if mode == "asymprofile":
             return _asymmetric_profile(reader, request, "ok", first, second)
         if mode not in ("asym", "asymfine", "asym2", "asym2fine"):
@@ -351,6 +380,8 @@ def encode_certificate(certificate: Certificate) -> bytes:
     fields.extend(map(_number, certificate.levels))
     if certificate.exponent is not None:
         fields.append(_number(certificate.exponent))
+    if certificate.pivot is not None:
+        fields.append(_number(certificate.pivot))
     fields.extend(map(_number, certificate.tags + certificate.growth + certificate.disk))
     for box in certificate.z:
         add_box(box)
@@ -373,6 +404,9 @@ def encode_certificate(certificate: Certificate) -> bytes:
         if box is not None:
             add_box(box)
     for box in (*certificate.locations, *certificate.faces, *certificate.e_lower, *certificate.e_upper):
+        add_box(box)
+    for shift, box in certificate.shifted:
+        fields.append(_number(shift))
         add_box(box)
     if certificate.scale_box is not None:
         add_box(certificate.scale_box)
