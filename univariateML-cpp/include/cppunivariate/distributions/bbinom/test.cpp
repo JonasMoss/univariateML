@@ -715,3 +715,25 @@ TEST_CASE("bbinom fixed size certifies the binomial face at exact equality") {
   REQUIRE(result.stop_detail.limit_coef.size() == 2);
   CHECK(result.stop_detail.limit_coef[1] == doctest::Approx(1.0 / 3));
 }
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("bbinom: masses and tails at large sizes") {
+  namespace dd=cppunivariate::distributions;
+  struct Row {double x,n,a,b,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {9999,10000,.3,.2,-3.9748670363425996359,-0.098608273989454756199,-2.3654991263586136562},
+      {700,20000,1.5,30,-7.3788816799425837222,-0.77734760444740441844,-0.6154891588285910698},
+      {30084,1e5,10,10,-11.80792829364813036,-3.4054254149381605496,-0.033756075784469973979},
+      {300000,1e6,10,10,-14.125086780234583645,-3.4248184378104316046,-0.033096900919140673619},
+      {300000,1e6,2,5,-13.044989137326033027,-0.54502726804825336843,-0.86708630210001338142},
+      {4990000,1e7,1e7,1e7,-21.820915711979244724,-15.927115139924757417,-1.2104359349652952351e-7},
+      {132,9e6,4.2e6,3.5e11,-5.8497624201966662461,-0.01102812768812773996,-4.5128152037145031004}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);
+    CHECK(std::abs(dd::dbbinom(t.x,t.n,t.a,t.b,true)-t.mass)<=1e-12*std::abs(t.mass));
+    CHECK(std::abs(dd::pbbinom(t.x,t.n,t.a,t.b,true,true)-t.lower)<=1e-12*std::max(1.,-t.lower));
+    CHECK(std::abs(dd::pbbinom(t.x,t.n,t.a,t.b,false,true)-t.upper)<=1e-12*std::max(1.,-t.upper));
+    CHECK(dd::pbbinom(t.n-t.x-1,t.n,t.b,t.a,false,true)==doctest::Approx(t.lower).epsilon(1e-12).scale(1));
+    CHECK(dd::qbbinom(t.lower,t.n,t.a,t.b,true,true)==t.x);
+  }
+}

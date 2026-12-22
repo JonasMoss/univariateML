@@ -617,13 +617,10 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     for(int v:x) {
       if(v<0)return out;
       if(v>size){out.status=BbinomStatus::SizeTooSmall;return out;}
-      // For small shapes and large counts the gamma-ratio identity has
-      // O(log size) terms, avoiding a million cancelling log increments.
+      // For small shapes and large counts the closed form avoids a million
+      // cancelling log increments.
       if(size>1024 && alpha_fixed+beta_fixed<16) {
-        ll+=special::log_gamma_ratio(size,1,alpha_fixed+beta_fixed)
-          +(v==0?special::lgamma(alpha_fixed):special::log_gamma_ratio(v,alpha_fixed,1))
-          +(v==size?special::lgamma(beta_fixed):special::log_gamma_ratio(size-v,beta_fixed,1))
-          -special::log_beta_positive(alpha_fixed,beta_fixed);
+        ll+=distributions::bbinom_log_pmf(v,size,alpha_fixed,beta_fixed);
       } else {
         // Rising-factorial differences avoid cancellation of large shapes.
         double term=0,correction=0;
@@ -653,7 +650,6 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
   d.zeros = counts[0];
   d.tops = counts[N];
   d.interior = N >= 1 ? d.n - d.zeros - d.tops : 0;
-  const double lgN = special::lgamma(size + 1);
   long double reflected_squares=0, reflected_total=0;
   for (int v = 0; v <= N; ++v) {
     if (counts[v] == 0) continue;
@@ -664,7 +660,7 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     reflected_squares += static_cast<long double>(counts[v])*(N-v)*(N-v);
     reflected_total += static_cast<long double>(counts[v])*(N-v);
     if (v > 0 && v < N)
-      d.log_choose += counts[v] * (lgN - special::lgamma(v + 1.0) - special::lgamma(N - v + 1.0));
+      d.log_choose += counts[v] * special::count_tails::log_choose(N, v);
   }
   if (fix_a) out.alpha = alpha_fixed;
   if (fix_b) out.beta = beta_fixed;
@@ -927,7 +923,7 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
   if(stopped.status==BbinomStatus::TwoPointLimit) stopped.stop_detail=discrete_two_point(x,0,size);
   if(stopped.status==BbinomStatus::BinomialLimit) {
     double m=0;for(int v:x)m+=v;m/=x.size();const double p=m/size;double ll=0;
-    for(int v:x)ll+=special::lgamma(size+1)-special::lgamma(v+1.)-special::lgamma(size-v+1)+v*std::log(p)+(size-v)*std::log1p(-p);
+    for(int v:x)ll+=special::count_tails::log_choose(size,v)+v*std::log(p)+(size-v)*std::log1p(-p);
     stopped.stop_detail=discrete_face(StopModel::Binom,{size,p},ll);
   }
   if(stopped.status==BbinomStatus::Unidentified && !x.empty()) {
@@ -1035,7 +1031,7 @@ inline BbinomResult bbinom_mle(ispan x,double size,double tol=1e-10,int maxit=50
       const double total=out.alpha+out.beta;
       local_accuracy::JetSum ll(0);
       for(int v:x) {
-        double term=special::lgamma(out.size+1)-special::lgamma(v+1.)-special::lgamma(out.size-v+1);
+        double term=special::count_tails::log_choose(out.size,v);
         for(int j=0;j<v;++j)term+=-std::log1p(out.beta/out.alpha)+std::log1p(j/out.alpha)-std::log1p(j/total);
         for(int j=0;j<out.size-v;++j)term+=-std::log1p(out.alpha/out.beta)+std::log1p(j/out.beta)-std::log1p((j+v)/total);
         ll.add(local_accuracy::Jet(term));
