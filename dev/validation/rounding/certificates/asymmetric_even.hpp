@@ -1,0 +1,91 @@
+// Included by asymmetric.hpp after asymmetric_tail.hpp. For an even
+// sample and equal small shapes the limiting location lies in a gap.
+#pragma once
+
+namespace asym_even {
+std::string propose(const std::vector<Real>& logs, const Real& a) {
+  auto sorted = logs;
+  std::sort(sorted.begin(), sorted.end());
+  const auto half = sorted.size()/2;
+  if (half < 2 || logs.size()%2 || !(a > 0)) return "defer";
+  const Real left = sorted[half-1], right = sorted[half];
+  const Real span = sorted.back()-sorted.front(), mid = (left+right)/2;
+  if (!(left < right)) return "defer";
+  Real mass = 0;
+  for (const auto& x : logs) mass += abs(x-mid);
+  // The limiting spread is constant over the middle gap. Where the
+  // derivative is resolvable refine both location and power by Newton.
+  Real k = logs.size()/(a*mass), center_log = mid;
+  const bool refine = k*(right-left)/2 < 90;
+  asym_tail::Problem problem{a, a, a, span, {}};
+  Real d = k*(left-mid);
+  if (refine) {
+    for (const auto& x : logs) problem.y.push_back((x-left)/span);
+    Real lambda = k*a*span;
+    for (int step = 0; ; ++step) {
+      const auto s = problem.scores(d, lambda);
+      if (!(s.fd > 0) || step == 24) return "defer";
+      if (abs(s.f) < s.fd*Real("1e-40") && abs(s.g)*lambda < Real("1e-40")) break;
+      const Real det = s.fd*s.gl-s.fl*s.gd;
+      if (!(det > 0)) return "defer";
+      d -= (s.f*s.gl-s.g*s.fl)/det;
+      lambda -= (s.g*s.fd-s.f*s.gd)/det;
+      if (!(lambda > 0)) return "defer";
+    }
+    k = lambda/(a*span);
+    center_log = left-d/k;
+  } else if (k*(right-left)/2 > 1600 && k*span*Real("1e-29") <= logs.size()) {
+    // Saturated probes lose both location signs. Without enough
+    // separation for a dominance check, require reflected pairs.
+    for (std::size_t i = 0; i < half; ++i)
+      if (abs(sorted[i]+sorted[logs.size()-1-i]-2*mid) > Real("1e-29")*span)
+        return "defer";
+  }
+  const double power = double(k), scale = double(exp(center_log));
+  if (!(power > 0 && scale > 0) || !std::isfinite(power) || !std::isfinite(scale))
+    return "defer";
+  const int exponent = std::ilogb(scale);
+  const Real log2 = log(Real(2));
+  const Box precision = asym::around(asym_tail::slope, k, Real("1e-24")*k);
+  if (!asym::fits(asym_tail::slope, precision, power)) return "defer";
+  const auto index = std::find(logs.begin(), logs.end(), left)-logs.begin();
+  const Box center = asym::around(asym::fine, center_log-left, Real("8e-24")*span);
+  const Box local = asym::around(asym_tail::local, mid-left, Real("1e-29")*span);
+  const Box pivot = asym::log_interval(left);
+  const Real lo = Real(pivot.lo)/Real(asym::log_grid.unit)
+                  + Real(center.lo)/Real(asym::fine.unit);
+  const Real hi = Real(pivot.hi)/Real(asym::log_grid.unit)
+                  + Real(center.hi)/Real(asym::fine.unit);
+  const Box result = asym::powers(asym::scale_grid, lo-exponent*log2, hi-exponent*log2);
+  if (!asym::fits(asym::scale_grid, result, scale, exponent)) return "defer";
+  std::ostringstream out;
+  out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
+      << " 1 asymtail " << exponent << ' ' << index;
+  for (const auto& x : logs) out << asym::log_interval(x);
+  if (refine) {
+    Box bottom, top;
+    std::ostringstream faces;
+    if (!problem.probe(precision.lo, d, bottom, faces) ||
+        !problem.probe(precision.hi, d, top, faces)) return "defer";
+    out << center << precision << bottom << top << faces.str() << result;
+    return out.str();
+  }
+  out << center << precision << local << local;
+  for (const auto& p : {precision.lo, precision.hi}) {
+    for (const auto& c : {local.lo, local.hi}) {
+      for (const auto& x : logs) {
+        const Real t = Real(p)/Real(asym_tail::slope.unit)
+                       *(x-left-Real(c)/Real(asym_tail::local.unit));
+        if (abs(t) > 1600) {
+          out << (t > 0 ? " 4097 0 0" : " -4097 0 0");
+        } else {
+          const int e = int(floor(t/log2));
+          out << ' ' << e << asym::around(asym::scale_grid, exp(t-e*log2), Real("1e-34"));
+        }
+      }
+    }
+  }
+  out << result;
+  return out.str();
+}
+}  // namespace asym_even
