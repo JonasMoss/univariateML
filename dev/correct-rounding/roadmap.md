@@ -24,10 +24,10 @@ after binary rescaling and bisection of the GB2 score bounds. A further
 combine adjacent observations with extreme exponents. All passed.
 
 The [extreme held-shape sweep](../validation/rounding/certificates/stress_shapes.md)
-certified 99 of 175 fits. Of the 76 solver deferrals, seven require
-overflow handling. The remaining controls gave finite coefficients.
-Next, address the solver's intercept and standardized argument limits
-and represent tiny powers on a relative grid.
+certified all 168 finite pairs using 99 rectangles and 69 scalar
+brackets. The scalar fallback assumes exact excesses 1/2 then 2.
+Seven powers exceed finite binary64. Next, generalize the bracket to
+arbitrary distinct positive excesses and certify overflow explicitly.
 
 ## Joint normal milestone
 

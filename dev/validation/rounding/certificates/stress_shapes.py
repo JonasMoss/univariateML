@@ -13,7 +13,7 @@ from mpmath import mp
 from campaign import replay
 from check_bridge import pair, run
 from check_six import request, word
-from wire import ASYM, decode_certificate, encode_certificate, encode_request
+from wire import ASYM, Box, decode_certificate, encode_certificate, encode_request
 
 
 def cases():
@@ -76,14 +76,24 @@ def main(exe, jobs, producer_only, baseline):
             raise AssertionError((label, q, expected, cert.first, cert.second))
         if cert.status == "defer":
             print("defer", q.family, label, "reference words", *expected)
-        e, equal = label
-        if not baseline and ((-5 <= e <= 128) if equal else (-4 <= e <= 64)):
+        e, _ = label
+        if not baseline and e != -1074:
             if cert.status != "ok":
                 missing.append((label, q.family))
             elif q.family == "gb2" and label in ((8, False), (64, False), (128, True)):
                 altered.extend([pair(replace(cert, first=cert.first ^ 1)),
                                 pair(replace(cert, second=cert.second ^ 1)),
                                 pair(replace(cert, faces=cert.faces[:4] + (cert.faces[0],)*4))])
+            elif q.family == "gb2" and label in ((-1000, False), (80, False), (1024, True)):
+                h, t = cert.z
+                zero = Box(0, 0)
+                altered.extend([pair(replace(cert, first=cert.first ^ 1)),
+                                pair(replace(cert, second=cert.second ^ 1)),
+                                pair(replace(cert, z=(zero, t))),
+                                pair(replace(cert, z=(h, Box(1, 1)))),
+                                pair(replace(cert, scale_box=zero)),
+                                pair(replace(cert, exponent=cert.exponent + 1)),
+                                pair(replace(cert, request=replace(q, words=q.words[::-1])))])
         counts[q.family, cert.status] += 1
         pairs.append(line + raw)
         proposed.append(cert.status == "ok")

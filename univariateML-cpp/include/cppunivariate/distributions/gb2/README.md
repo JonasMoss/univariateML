@@ -530,6 +530,8 @@ excesses to certify symmetric two-level samples. For unequal shapes the
 producer can bisect both vertical faces and tighten the existing exponential
 boxes independently on each half. The [held-shape stress test](../../../../../dev/validation/rounding/certificates/stress_shapes.md)
 also exercises subdivision of the location interval at fixed precision.
+If the solver fails for two exact excesses 1/2 then 2, a scalar score
+bracket can certify the same two coefficients.
 A finer grid covers
 adjacent observations even at extreme exponents. The checker can reduce
 the input logs and restore the scale enclosure by an exact power of two

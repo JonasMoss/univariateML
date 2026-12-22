@@ -221,6 +221,38 @@ include $(2^{-1000},1,2^{1000})$ and a shifted version with minimum
 $-2^{-1000}$. Independent 100-digit root solves start at
 $(c,k)=(410(A-B),0.0024)$ for the corresponding two score equations.
 
+### Scalar bracket for reciprocal excesses
+
+For two excesses $1/2,2$ in that order write $h=k\log 2$.
+The [score equations](../../../lean/UnivariateML/Family/AsymmetricPairScore.lean)
+at the unique maximum force the responses at $t_\pm=\pm h-kc$
+to be $\pm 1/h$. Hence $Ah>1$, $Bh>1$ and
+
+$$
+\frac{Ah-1}{Ah+1}\frac{Bh-1}{Bh+1}e^{2h}=1.
+$$
+
+Every factor is strictly increasing and positive on the stated
+domain. The [bracket checker](../../../lean/UnivariateML/Family/AsymmetricPairBracket.lean)
+bounds the root by clearing the denominators and comparing at two
+rational endpoints. A lower endpoint at or below either singularity
+needs no exponential. At the upper endpoint $u$, the checker can use
+$e^{64}$ for $32\le u<64$ and $e^{128}$ for $u\ge64$ as lower bounds
+on $e^{2u}$. This avoids evaluating exponentials with enormous results.
+For endpoints near zero the exact rational Taylor bounds retain small
+differences from one. The separate 200-place grid for $h$ resolves
+powers far below the previous absolute grid.
+
+The [public checker](../../../lean/UnivariateML/Family/AsymmetricPair.lean)
+encloses $k=h/\log 2$. For $A<B$ it uses
+$t_-=\log((B-1/h)/(A+1/h))$ and $c=-\log 2-t_-/k$.
+For $A>B$ it uses $t_+=\log((B+1/h)/(A-1/h))$ and
+$c=\log 2-t_+/k$. This selects the response away from saturation.
+Equal shapes force $c=0$. The scale check then uses the same exact
+binary restoration as the wide rectangles. The
+[held-shape campaign](../../../validation/rounding/certificates/stress_shapes.md)
+reports replay and numerical comparisons for this particular pair.
+
 ### Constant samples
 
 For common positive excess $y$, choose scale $s=y$. Each log density
