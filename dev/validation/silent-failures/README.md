@@ -40,10 +40,6 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
 
 ## Still open
 
-- `tbinom` and `tpois` return NaN near counts of 1e14 with a wide window
-  (a limit of 2e6 terms).
-- `cmb` tables cost time linear in size: 0.3 s at 1e6, several seconds for
-  quantiles near the maximum 1e7.
 - A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
   rise there; the fit is then returned uncertified.
 - Some joint `nhyper` fits take 30 to 50 seconds.
