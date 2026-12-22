@@ -8,6 +8,7 @@ constexpr double ref_logitnorm_both_ends[] = {-218.0129091095122013, 334.6299134
 constexpr double ref_slash_pair[] = {39.685854670515861384, -11.291153317112481593};
 constexpr double ref_slash_four[] = {9.271503410767465184, -16.938105407780274925};
 constexpr double ref_hyper_poisson[] = {500.0, -77.544373070533566696};
+constexpr double ref_hyper_dispersed[] = {406.11111111111111111, -1264.694318076827968};
 constexpr double ref_hyper_held[] = {-39.857282426477814371};
 constexpr double ref_hyper_binomial[] = {-25.112092000075599002};
 constexpr double ref_dgamma_twenty[] = {343.17883957494875638, 17.158842427778436612, -12.241808808333396419};

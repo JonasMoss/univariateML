@@ -155,6 +155,7 @@ def references():
         'slash_pair': slash_held([-40.0, 40.0], 2.5),
         'slash_four': slash_held([-10.0, -9.0, 9.0, 10.0], 1.0),
         'hyper_poisson': poisson([600, 300, 600]),
+        'hyper_dispersed': poisson([421, 266, 1474, 409, 285, 129, 315, 88, 268]),
         'hyper_held': hyper(counts, 8399, 20000, 8557),
         'hyper_binomial': binomial(ridge, 240),
         'dgamma_twenty': dgamma([20, 19, 19, 20, 21, 18, 18, 21], 343.178839575, 17.1588424278),

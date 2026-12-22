@@ -1389,7 +1389,11 @@ inline void improve_exploration(const Attempt& attempt, HyperResult& out,
     out.certified = false;
     return;
   }
-  if (out.status == HyperStatus::Refuted) return; // already proved by the certificate
+  // The certificate may have refuted its urn against a lower face. Its stop
+  // stands only when no higher limit is known.
+  if (out.status == HyperStatus::Refuted &&
+      !(found.face > out.stop_detail.limit_loglik +
+          1e-9 * (1 + std::abs(found.face)))) return;
   const bool exhausted = out.stop_detail.budget_exhausted;
   out.stop_detail = face_detail(attempt.counts, attempt.sample, face);
   out.stop_detail.candidates.push_back({{mark, static_cast<double>(urn.N), draw}, height, height});

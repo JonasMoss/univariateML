@@ -232,6 +232,13 @@ TEST_CASE("hyper: an unfinished search names the better limit or a sensible urn"
   CHECK_FALSE(um::outcome(b).certified);
   CHECK(std::max(b.logLik, b.stop_detail.limit_loglik) >= ref_hyper_binomial[0] - 1e-8);
 
+  // The first urn loses to a binomial face, which itself loses to Poisson.
+  const std::vector<double> dispersed{421, 266, 1474, 409, 285, 129, 315, 88, 268};
+  const auto d = um::hyper_mle(view(dispersed), NAN, NAN, NAN);
+  CHECK(um::outcome(d).kind == um::OutcomeKind::Budget);
+  CHECK(d.stop_detail.limit_model == um::StopModel::Pois);
+  close(d.stop_detail.limit_loglik, ref_hyper_dispersed[1]);
+
   const std::vector<double> counts{3644, 3650, 3602, 3574, 3562, 3601, 3565, 3550};
   const auto h = um::hyper_mle(view(counts), NAN, 20000, NAN);
   REQUIRE(h.status == um::HyperStatus::Ok);
