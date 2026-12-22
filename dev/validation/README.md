@@ -15,6 +15,7 @@ are different kinds of evidence.
 | [d/p/q ulp distance to the truth tables](dpqr-ulp/README.md) (2026-12-22, before and after the accuracy pass) | see its README | independent numerical, tabulated points only | manual |
 | [Beta tails and quantiles with two large shapes](beta-large/references.py) | references: see the script; test: `just cpp-test` | independent numerical, 24 points | ordinary |
 | [Silent failures found and fixed in December 2026](silent-failures/README.md) | references: the scripts there; tests: `just cpp-test` | independent numerical, regression points and sweeps | ordinary |
+| [Correctly rounded d/p/q of exp, weibull and logis](../research/evaluations/2026-12-22-rounded-dpqr.md), usable as an oracle | `just cpp-test` | written proofs; independent numerical | ordinary |
 | C++ shared targets: BFGS, sampling, no-throw, CMP, tails | `just cpp-test` | internal identities, finite examples | ordinary |
 | R golden regression, conformance | `just test` | independent reference comparisons; interface contracts | ordinary, tarball check |
 | R generated d/p/q/r against truth tables | `just test` | independent numerical, given the README density | ordinary, tarball check |

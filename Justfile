@@ -40,7 +40,7 @@ assemble:
 # expects the headers there.
 sync-headers: assemble
 	mkdir -p univariateML-r/inst/include
-	rsync -a --delete --prune-empty-dirs --include='*/' --include='*.hpp' --exclude='*' \
+	rsync -a --delete --prune-empty-dirs --exclude='/cppunivariate/correct_rounding/' --include='*/' --include='*.hpp' --exclude='*' \
 	  univariateML-cpp/include/cppunivariate univariateML-r/inst/include/
 
 # Run Rcpp::compileAttributes() in package/ (RcppExports.{R,cpp} from the
