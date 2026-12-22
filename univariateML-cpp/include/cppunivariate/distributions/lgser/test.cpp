@@ -106,12 +106,21 @@ TEST_CASE("lgser: structured stop payloads") {
 
 #include "cppunivariate/distributions/lgser/dpqr.hpp"
 namespace {
-struct LgserQuantileGuardRng { double runif(double,double) {return .999;} };
+struct LgserFixedRng { double u; double runif(double,double) {return u;} };
 }
-TEST_CASE("lgser: inverse sampler stops when its recurrence cannot finish") {
-  LgserQuantileGuardRng rng;
-  CHECK(std::isnan(cppunivariate::distributions::rlgser(rng,std::nextafter(1.,0.))));
-  CHECK(cppunivariate::distributions::rlgser(rng,.1)==3);
+TEST_CASE("lgser: inverse sampler is the quantile for every theta") {
+  LgserFixedRng high{.999},middle{.5};
+  CHECK(cppunivariate::distributions::rlgser(high,.1)==3);
+  // log(1-theta) rounds to zero below 1e-16, where every draw is one.
+  for(double theta:{1e-300,1e-20,1e-17}) CHECK(cppunivariate::distributions::rlgser(high,theta)==1);
+  // Draws beyond the recurrence come from the distribution function.
+  for(double theta:{.9999999,.999999999999,std::nextafter(1.,0.)}) for(auto rng:{high,middle}) {
+    const double k=cppunivariate::distributions::rlgser(rng,theta);
+    CAPTURE(theta);CAPTURE(k);
+    CHECK(cppunivariate::distributions::plgser(k,theta,true,false)>=rng.u*(1-1e-12));
+    if(k<1e15) CHECK(cppunivariate::distributions::plgser(k-1,theta,true,false)<rng.u*(1+1e-12));
+    else CHECK(cppunivariate::distributions::plgser(k*(1-1e-9),theta,true,false)<rng.u);
+  }
 }
 
 TEST_CASE("lgser: extreme count-tail regression") {
@@ -171,4 +180,21 @@ TEST_CASE("lgser theta-zero evaluation is the point mass at one") {
     CHECK(cppunivariate::distributions::qlgser(p, 0, false, false) == 1);
   }
   CHECK(std::isnan(cppunivariate::distributions::qlgser(-.5, 0, true, false)));
+}
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("lgser: tails near theta one match independent sums") {
+  struct {double x,rest,lower,upper;} const cases[]={
+    {1,9.99999999995449e-06, -2.4434803577324518, -0.0908639097003146},
+    {1000000,9.99999999995449e-06, -3.610481105968759e-07, -14.834254797665828},
+    {5000000,9.999999994736442e-08, -0.03534691254583597, -3.360165628339677}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.rest);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::plgser(c.x,1-c.rest,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::plgser(c.x,1-c.rest,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
 }
