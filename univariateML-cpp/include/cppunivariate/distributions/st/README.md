@@ -149,9 +149,31 @@ and are then tested. Newton steps on the log tail run inside the bracket
 before bisection. One last Newton step compares the natural tail
 with the caller's own probability.
 
-For $0.05\le\nu\le100$ and $|\alpha|<10^{10}$ the thin wedge is integrated as
-a ratio to its edge value, and the edge value is kept as a two-word log. The
-logarithmic wedge loses about $|\log P|$ units and serves the other cases.
+For $|\alpha|<10^6$ the thin wedge is integrated as a ratio to its edge value,
+and the edge value is kept as a two-word log. A difference of two log
+integrands would carry about $|\log P|$ units of noise, under which adaptive
+quadrature does not converge. With $\theta=\arctan(1/|\alpha|)$,
+$\cot r=|\alpha|+s$ and $q=t^2/(\nu+t^2(1+\alpha^2))$ the ratio is
+$[1+qs(2|\alpha|+s)]^{-\nu/2}$, a product without cancellation. The variable is
+
+- $\theta-r$ for $\nu>100$, cut where $\nu q(|\alpha|s+s^2/2)=62$. The exponent
+  is then at least 40, and the omitted relative mass is below $62e^{-39}$;
+- $(r/\theta)^{1/\max(1,8/\nu)}$ for $0.05\le\nu\le100$;
+- $\log(\theta/r)$ for $\nu<0.05$, cut at 45, which omits less than $e^{-45}$ of
+  the interval at its smallest values.
+
+The adaptive rule has a budget of 4000 panels, and exhausting it gives NaN. The
+wedge is at most its edge value times $\theta/\pi$. Where that bound is below
+$e^{-45}$ of the two-sided Student tail, the integral is skipped.
+
+For $|z|\le0.1\min(1,\sqrt\nu)/(1+|\alpha|)$ the CDF is
+$\arctan(1/|\alpha|)/\pi$ plus a 16-point integral of the density from zero. The
+wedge holds that small difference in a layer at its vertex, which sampled
+nodes miss. A failed bracket evaluation in the quantile moves the endpoint on,
+at most eight times. The points in
+[closed.py](../../../../../dev/validation/silent-failures/closed.py) use the
+unscaled angular integral at 40 and 60 digits; there is no rounding-error proof.
+
 The [subnormal rounding limit](../ged/README.md) also applies in this
 angular branch. Both endpoints of the wedge error are transformed into the
 requested tail before accepting a natural or logarithmic probability.

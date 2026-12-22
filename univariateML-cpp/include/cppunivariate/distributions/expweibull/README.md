@@ -118,6 +118,11 @@ When an FMA verifies that x/scale is exactly representable, the probability kern
 
 With $H=-\log(F)/c$, the quantile is $s\exp\{\log(-\log(1-e^{-H}))/b\}$. The exponent is formed in two words. A vanishing shape still multiplies its relative error near $2^{-57}$: shapes near $10^{-4}$ can lose tens of ulps.
 
+### Density and tail arithmetic (2026-12-22)
+
+The exponent $b\log(x/s)$ takes the logarithm of a two-word ratio. A difference of two rounded logarithms loses their common size when both $x$ and $s$ are far from one, and a large $c$ multiplies that loss.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## Details
 
 Writing $y=\log x$ and $t=\exp\{b(y-\log a)\}$ profiles the CDF

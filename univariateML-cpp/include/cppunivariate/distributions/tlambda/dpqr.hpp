@@ -36,6 +36,11 @@ inline double logderiv_from_logs(double lu,double lv,double lambda) {
   if(lambda==1) return std::log(2.0);
   return logadd((lambda-1)*lu,(lambda-1)*lv);
 }
+// log(u*D) with D=u^(lambda-1)+v^(lambda-1). Adding log(u) to log(D) instead
+// would leave only rounding noise for a tail far below exp(-1e16).
+inline double logderiv_scaled(double lu,double lv,double lambda) {
+  return logadd(lambda*lu,lu+(lambda-1)*lv);
+}
 inline double logderiv(double lu,double lambda) {
   return logderiv_from_logs(lu,std::log1p(-std::exp(lu)),lambda);
 }
@@ -66,7 +71,7 @@ inline double logsmall_log(double target,double lambda,double logslack=std::nume
       const double d=logdeficit(-t,lambda),f=d-goal;
       if(std::abs(f)<2e-14) break;
       if(f>0)lo=t;else hi=t;
-      const double slope=std::exp(std::log(lambda)-t+logderiv(-t,lambda)-d);
+      const double slope=std::exp(std::log(lambda)+logderiv_scaled(-t,std::log1p(-std::exp(-t)),lambda)-d);
       double next=t+f/slope;
       if(!(next>lo && next<hi) || !std::isfinite(next)) next=lo+(hi-lo)/2;
       if(std::abs(next-t)<2e-14*(1+t)) {t=next;break;}
@@ -86,7 +91,7 @@ inline double logsmall_log(double target,double lambda,double logslack=std::nume
     const double f=magnitude-target;
     if(std::abs(f)<2e-14) break;
     if(f>0) hi=t; else lo=t;
-    const double slope=std::exp(logderiv_from_logs(-t,lv,lambda)-t-magnitude);
+    const double slope=std::exp(logderiv_scaled(-t,lv,lambda)-magnitude);
     double next=t-f/slope;
     if(!(next>lo && next<hi) || !std::isfinite(next)) next=lo+(hi-lo)/2;
     if(std::abs(next-t)<2e-14*(1+t)) {t=next;break;}
@@ -97,6 +102,16 @@ inline double logsmall_log(double target,double lambda,double logslack=std::nume
 inline double logsmall(double z,double lambda) {return logsmall_log(std::log(std::abs(z)),lambda);}
 inline double slack(double x,double mu,double sigma,double lambda) {
   return sigma*special::support_residual(x,mu,sigma,x>mu?-lambda:lambda);
+}
+// The deficit 1-lambda*|z| itself, and log(lambda*|z|) from it near the edge.
+inline double deficit(double x,double mu,double sigma,double lambda) {
+  return lambda>0 ? special::support_residual(x,mu,sigma,x>mu?-lambda:lambda) : 1;
+}
+inline double log_edge_share(double x,double mu,double sigma,double lambda,double gap) {
+  if(gap<.5) return std::log1p(-gap);
+  const double share=std::abs(special::support_offset(x,mu,sigma,lambda));
+  return std::isnormal(share) ? std::log(share)
+      : special::log_abs_difference(x,mu)-std::log(sigma)+std::log(lambda);
 }
 inline double logstandard(double x,double mu,double sigma) {
   const double delta=x-mu;
@@ -137,10 +152,10 @@ inline double qtlambda(double p,double mu=0,double sigma=1,double lambda=0,bool 
 }
 inline double ptlambda(double q,double mu=0,double sigma=1,double lambda=0,bool lower_tail=true,bool log_p=false) {
   if(!tlambda_detail::valid(mu,sigma,lambda) || std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();
-  const double z=(q-mu)/sigma;
-  const double gap=lambda>0?tlambda_detail::slack(q,mu,sigma,lambda):1;
-  const double lu=std::isinf(q) || gap<=0 ? -INFINITY : tlambda_detail::logsmall_log(tlambda_detail::logstandard(q,mu,sigma),lambda,lambda>0?std::log(gap)-std::log(sigma):std::numeric_limits<double>::quiet_NaN());
-  const bool small=(z<=0)==lower_tail;
+  const double gap=tlambda_detail::deficit(q,mu,sigma,lambda);
+  const double lu=std::isinf(q) || gap<=0 ? -INFINITY : tlambda_detail::logsmall_log(tlambda_detail::logstandard(q,mu,sigma),lambda,lambda>0?std::log(gap):std::numeric_limits<double>::quiet_NaN());
+  // The quotient can underflow to zero where a steep member is already in its tail.
+  const bool small=(q<=mu)==lower_tail;
   if(log_p) return small ? lu : std::log1p(-std::exp(lu));
   return small ? std::exp(lu) : -std::expm1(lu);
 }
@@ -156,13 +171,24 @@ inline double dtlambda(double x,double mu=0,double sigma=1,double lambda=0,bool 
       return log?ld:std::exp(ld);
     }
   }
-  const double gap=lambda>0?tlambda_detail::slack(x,mu,sigma,lambda):1;
+  const double gap=tlambda_detail::deficit(x,mu,sigma,lambda);
   const double lz=tlambda_detail::logstandard(x,mu,sigma);
   if(!std::isfinite(x) || (lambda>0 && gap<0)) return log?-INFINITY:0;
   double ld;
   if(lambda==1 || lambda==2) ld=-std::log(sigma)-(lambda==1?std::log(2.0):0);
   else if(lambda>0 && gap==0) ld=lambda<1?-INFINITY:-std::log(sigma);
-  else ld=-std::log(sigma)-tlambda_detail::logderiv(tlambda_detail::logsmall_log(lz,lambda,lambda>0?std::log(gap)-std::log(sigma):std::numeric_limits<double>::quiet_NaN()),lambda);
+  else {
+    const double lu=tlambda_detail::logsmall_log(lz,lambda,lambda>0?std::log(gap):std::numeric_limits<double>::quiet_NaN());
+    if(lambda>2) {
+      // Tails u<v: v^lambda=lambda*|z|+u^lambda, so u^(lambda-1)+v^(lambda-1)
+      // follows without (lambda-1)*log(v), where a large lambda would
+      // multiply the rounding of the inverted tail.
+      const double lv=std::log1p(-std::exp(lu));
+      const double lw=tlambda_detail::log_edge_share(x,mu,sigma,lambda,gap);
+      ld=-std::log(sigma)-(1-1/lambda)*tlambda_detail::logadd(lw,lambda*lu)
+          -std::log1p(std::exp((lambda-1)*(lu-lv)));
+    } else ld=-std::log(sigma)-tlambda_detail::logderiv(lu,lambda);
+  }
   return log?ld:std::exp(ld);
 }
 template<class RNG>

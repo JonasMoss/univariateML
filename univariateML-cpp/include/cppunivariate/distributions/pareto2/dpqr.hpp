@@ -6,26 +6,26 @@
 namespace cppunivariate { namespace distributions {
 inline double dpareto2(double x,double shape,double scale,double min,bool log) {
  const double inf=std::numeric_limits<double>::infinity();
- if(!(shape>0 && scale>0) || !std::isfinite(min) || !std::isfinite(scale) || !std::isfinite(1+1+shape) || std::isnan(x)) return std::numeric_limits<double>::quiet_NaN();
+ if(!(shape>0 && scale>0) || !std::isfinite(min) || !std::isfinite(scale) || !std::isfinite(shape) || std::isnan(x)) return std::numeric_limits<double>::quiet_NaN();
  if(x<min || x==inf) return log ? -inf : 0;
  const double c=std::log(shape)-std::log(scale);
- const double power=1*1-1;
- if(x==min) {const double ll=power<0 ? inf : (power>0 ? -inf : c); return log ? ll : std::exp(ll);}
- const double z=std::log(x-min)-std::log(scale),t=1*z;
- const double sp=std::fmax(t,0)+std::log1p(std::exp(-std::abs(t)));
- const double ll=c+power*z-(1+shape)*sp;
+ if(x==min) return log ? c : std::exp(c);
+ const double sp=special::softplus(special::log_shifted_positive_ratio(x,min,scale));
+ const double ll=c-(1+shape)*sp;
  return log ? ll : std::exp(ll);
 }
 } }
 
 #include "../lomax/dpqr.hpp"
+#include "../pareto4/dpqr.hpp"
 namespace cppunivariate { namespace distributions {
 inline double ppareto2(double q,double shape,double scale,double min,bool lower_tail,bool log_p) {
  if(!(std::isfinite(min) && shape>0 && std::isfinite(shape) && scale>0 && std::isfinite(scale))) return std::numeric_limits<double>::quiet_NaN();
  if(std::isnan(q)) return std::numeric_limits<double>::quiet_NaN();
  if(q<=min) return log_p ? (lower_tail ? -std::numeric_limits<double>::infinity() : 0) : (lower_tail ? 0 : 1);
  if(q>=std::numeric_limits<double>::infinity()) return log_p ? (lower_tail ? 0 : -std::numeric_limits<double>::infinity()) : (lower_tail ? 1 : 0);
- return plomax(q-min,1/scale,shape,lower_tail,log_p);
+ // The scale itself, since its reciprocal can overflow.
+ return ppareto4(q,shape,1,scale,min,lower_tail,log_p);
 }
 inline double qpareto2(double p,double shape,double scale,double min,bool lower_tail,bool log_p) {
  if(!(std::isfinite(min) && shape>0 && std::isfinite(shape) && scale>0 && std::isfinite(scale))) return std::numeric_limits<double>::quiet_NaN();

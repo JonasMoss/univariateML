@@ -9,10 +9,6 @@ inline bool expweibull_parameters(double scale, double shape, double exponent) {
   return scale>0 && std::isfinite(scale) && shape>0 && std::isfinite(shape) &&
          exponent>0 && std::isfinite(exponent);
 }
-inline double expweibull_log_ratio(double x, double scale) {
-  const double ratio=x/scale;
-  return ratio>=0.5 && ratio<=2 ? std::log1p((x-scale)/scale) : std::log(x)-std::log(scale);
-}
 inline double dexpweibull(double x, double scale, double shape, double exponent, bool log) {
   if (!expweibull_parameters(scale,shape,exponent) || std::isnan(x)) return special::kNaN;
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
@@ -22,8 +18,8 @@ inline double dexpweibull(double x, double scale, double shape, double exponent,
     if (power_minus_one>0) return log ? special::kNegInf : 0;
     return log ? -std::log(scale) : 1/scale;
   }
-  const double z=expweibull_log_ratio(x,scale), lh=shape*z;
-  const double h=std::exp(lh);
+  const double z=special::log_positive_ratio(x,scale), lh=shape*z;
+  const double h=special::ratio_power(x,scale,shape);
   double ld;
   if (lh < -36) {
     // log(1-exp(-h)) = log(h)-h/2+O(h^2). The omitted
@@ -40,7 +36,7 @@ inline double pexpweibull(double q, double scale, double shape, double exponent,
                          bool lower_tail, bool log_p) {
   if (!expweibull_parameters(scale,shape,exponent) || std::isnan(q)) return special::kNaN;
   if (q<=0) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
-  const double z=expweibull_log_ratio(q,scale), lh=shape*z;
+  const double z=special::log_positive_ratio(q,scale), lh=shape*z;
   if (lh < -36) {
     // Retain the logarithm of the product: c*lh can be subnormal even
     // when its log complement is accurately representable. If lh itself
@@ -50,11 +46,8 @@ inline double pexpweibull(double q, double scale, double shape, double exponent,
     return special::tail_probability(special::tails_from_log_hazard(lH,true),lower_tail,log_p);
   }
   // H=-log(F)=c*(-log(1-exp(-h))); retain log(H) when H underflows.
-  const double ratio=q/scale;
-  // A directly evaluated power avoids the extra log/product/exp rounding
-  // when the quotient is exactly representable (proved by the FMA).
-  const double h=ratio>=.5 && ratio<=2 && std::fma(-ratio,scale,q)==0
-      ? std::pow(ratio,shape) : std::exp(lh);
+  // exp(-h) amplifies the error of h, so h is a power, not exp(lh).
+  const double h=special::ratio_power(q,scale,shape);
   const double lH=std::log(exponent)+special::log_neg_log1mexp(-h);
   return special::tail_probability(special::tails_from_log_hazard(lH,true),lower_tail,log_p);
 }

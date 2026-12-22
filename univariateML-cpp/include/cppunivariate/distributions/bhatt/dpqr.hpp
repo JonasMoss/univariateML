@@ -27,44 +27,6 @@ inline CPPUNIV_EXTENDED_REAL logH_extended(CPPUNIV_EXTENDED_REAL z) {
   return std::log(std::exp(logphi_extended(z))-z*std::exp(logQ_extended(z)));
 }
 inline bool valid(double m,double s,double a){return std::isfinite(m)&&std::isfinite(s)&&s>0&&std::isfinite(a)&&a>=0;}
-// Eight-point Gauss-Legendre rule for a narrow normal convolution interval.
-inline double narrow(double z,double a) {
-  constexpr double nodes[4]={.18343464249564980494,.52553240991632898582,.79666647741362673959,.96028985649753623168};
-  constexpr double weights[4]={.36268378337836198297,.31370664587788728734,.22238103445337447054,.10122853629037625915};
-  const double anchor=logphi(z);double sum=0;
-  for(int i=0;i<4;++i)for(int sign:{-1,1}) {const double t=z+sign*a*nodes[i];sum+=weights[i]*std::exp(logphi(t)-anchor)/2;}
-  return anchor+std::log(sum);
-}
-inline CPPUNIV_EXTENDED_REAL narrow_extended(CPPUNIV_EXTENDED_REAL z,CPPUNIV_EXTENDED_REAL a,bool cdf) {
-  constexpr CPPUNIV_EXTENDED_REAL nodes[4]={CPPUNIV_EXTENDED_LITERAL(.18343464249564980494,.18343464249564980494L),CPPUNIV_EXTENDED_LITERAL(.52553240991632898582,.52553240991632898582L),CPPUNIV_EXTENDED_LITERAL(.79666647741362673959,.79666647741362673959L),CPPUNIV_EXTENDED_LITERAL(.96028985649753623168,.96028985649753623168L)};
-  constexpr CPPUNIV_EXTENDED_REAL weights[4]={CPPUNIV_EXTENDED_LITERAL(.36268378337836198297,.36268378337836198297L),CPPUNIV_EXTENDED_LITERAL(.31370664587788728734,.31370664587788728734L),CPPUNIV_EXTENDED_LITERAL(.22238103445337447054,.22238103445337447054L),CPPUNIV_EXTENDED_LITERAL(.10122853629037625915,.10122853629037625915L)};
-  const CPPUNIV_EXTENDED_REAL anchor=cdf?logQ_extended(z):logphi_extended(z);CPPUNIV_EXTENDED_REAL sum=0;
-  for(int i=0;i<4;++i)for(int sign:{-1,1}) {const CPPUNIV_EXTENDED_REAL t=z+sign*a*nodes[i];sum+=weights[i]*std::exp((cdf?logQ_extended(t):logphi_extended(t))-anchor)/2;}
-  return anchor+std::log(sum);
-}
-// Original central calculation: extended precision preserves fitter rounding
-// only. The public caller admits this branch only within double range.
-inline double central_density(double x,double mu=0,double sigma=1,double a=1,bool log=false) {
-  if(!bhatt_detail::valid(mu,sigma,a)||std::isnan(x))return special::kNaN;
-  if(!std::isfinite(x))return log?special::kNegInf:0;
-  const CPPUNIV_EXTENDED_REAL z=(static_cast<CPPUNIV_EXTENDED_REAL>(x)-mu)/sigma,b=static_cast<CPPUNIV_EXTENDED_REAL>(a)/sigma;
-  CPPUNIV_EXTENDED_REAL l;
-  if(b*(1+std::abs(z))<CPPUNIV_EXTENDED_LITERAL(1e-8,1e-8L))l=bhatt_detail::logphi_extended(z)-std::log(static_cast<CPPUNIV_EXTENDED_REAL>(sigma));
-  else if(b*(1+std::abs(z))<CPPUNIV_EXTENDED_LITERAL(.01,.01L))l=bhatt_detail::narrow_extended(z,b,false)-std::log(static_cast<CPPUNIV_EXTENDED_REAL>(sigma));
-  else {
-    const CPPUNIV_EXTENDED_REAL lo=(static_cast<CPPUNIV_EXTENDED_REAL>(x)-mu-a)/sigma,hi=(static_cast<CPPUNIV_EXTENDED_REAL>(x)-mu+a)/sigma;
-    if(lo==hi) {
-      // The interval is below long-double coordinate resolution. Its
-      // convolution correction is below double log-density precision.
-      l=bhatt_detail::logphi_extended(z)-std::log(static_cast<CPPUNIV_EXTENDED_REAL>(sigma));
-      return log?static_cast<double>(l):static_cast<double>(std::exp(l));
-    }
-    l=(lo< -12 && hi>12)?0:(lo>=0?bhatt_detail::logdiff_extended(bhatt_detail::logQ_extended(lo),bhatt_detail::logQ_extended(hi)):bhatt_detail::logdiff_extended(bhatt_detail::logQ_extended(-hi),bhatt_detail::logQ_extended(-lo)));
-    l-=std::log(2*static_cast<CPPUNIV_EXTENDED_REAL>(a));
-  }
-  return log?static_cast<double>(l):static_cast<double>(std::exp(l));
-}
-
 // Standardized CDF. With b=a/sigma and H(u)=phi(u)-u*Q(u), the upper tail at
 // z>=0 is S(z)=(H(z-b)-H(z+b))/(2b) and the density f=(Q(z-b)-Q(z+b))/(2b).
 //
@@ -154,6 +116,23 @@ inline Tail upper_tail(double z,double z_low,double lo,double lo_low,double b,do
   const double reduced=mills_ratio(z,reduced_loss(z))+extra;
   return scaled_tail(z,z_low,reduced,1,0,density/reduced,slope);
 }
+// The distance of x to mu and to the nearer edge as unevaluated sums. In the
+// uniform part the normal tail is below 1e-20 of the uniform one.
+struct Position { double d, d_low, edge, edge_low; bool left, uniform; };
+inline Position locate(double x,double mu,double sigma,double a) {
+  const double signed_d=x-mu, sign=signed_d<0?-1.0:1.0, d=std::abs(signed_d);
+  const double d_low=sign*special::addition_residual(x,-mu,signed_d);
+  const double raw=d-a, raw_low=special::addition_residual(d,-a,raw)+d_low;
+  const double edge=raw+raw_low;
+  return {d,d_low,edge,(raw-edge)+raw_low,signed_d<=0,edge/sigma<-9};
+}
+inline Tail located_tail(const Position &p,double sigma,double a) {
+  const double lo=p.edge/sigma, z=p.d/sigma;
+  const double lo_low=std::isfinite(lo)?(std::fma(-lo,sigma,p.edge)+p.edge_low)/sigma:0;
+  const double z_low=std::isfinite(z)?(std::fma(-z,sigma,p.d)+p.d_low)/sigma:0;
+  const double log_divisor=a>0?std::log(2.0)+std::log(a)-std::log(sigma):0;
+  return upper_tail(z,z_low,lo,lo_low,a/sigma,log_divisor);
+}
 // Root of a decreasing log-concave tail. Halley steps on its logarithm are
 // cubic, so the step from a log residual below 1e-5 is the last. The bracket
 // guards the start; the step test covers residuals dominated by rounding.
@@ -207,56 +186,37 @@ namespace distributions {
 inline double dbhatt(double x,double mu=0,double sigma=1,double a=1,bool log=false) {
   if(!bhatt_detail::valid(mu,sigma,a)||std::isnan(x))return special::kNaN;
   if(!std::isfinite(x))return log?special::kNegInf:0;
-  const double difference=x-mu, width=a/sigma, zz=difference/sigma;
-  if (std::isfinite(difference) && std::isfinite(difference-a) &&
-      std::isfinite(difference+a) && a<=std::numeric_limits<double>::max()/2 &&
-      std::isfinite(width) && width<1e4 && (a==0 || width>=1e-150) &&
-      std::abs(zz)<1e4 && (zz==0 || std::abs(zz)>=1e-150))
-    return bhatt_detail::central_density(x,mu,sigma,a,log);
-
-  const double z=std::abs(special::scaled_difference(x,mu,sigma)),b=static_cast<double>(a)/sigma;
   double l;
-  if(b*(1+std::abs(z))<1e-8)l=bhatt_detail::logphi(z)-std::log(static_cast<double>(sigma));
-  else if(b*(1+std::abs(z))<.01)l=bhatt_detail::narrow(z,b)-std::log(static_cast<double>(sigma));
-  else {
-    const double lo=(std::abs(x-mu)-a)/sigma,hi=z+b;
-    if(lo==hi) {
-      // The interval is below double coordinate resolution. Its
-      // convolution correction is below double log-density precision.
-      l=bhatt_detail::logphi(z)-std::log(static_cast<double>(sigma));
-      return log?static_cast<double>(l):static_cast<double>(std::exp(l));
-    }
-    l=(lo< -12 && hi>12)?0:(lo>=0?bhatt_detail::logdiff(bhatt_detail::logQ(lo),bhatt_detail::logQ(hi)):bhatt_detail::logdiff(bhatt_detail::logQ(-hi),bhatt_detail::logQ(-lo)));
-    l-=(std::log(2.0)+std::log(a));
+  if(!std::isfinite(x-mu)) {
+    l=dbhatt(x/4,mu/4,std::max(sigma/4,std::numeric_limits<double>::denorm_min()),a/4,true)-2*0.69314718055994530942;
+    return log?l:std::exp(l);
   }
-  return log?static_cast<double>(l):static_cast<double>(std::exp(l));
+  // The hazard times the tail that the CDF reports, so the two agree where the
+  // rounding of x-mu decides the side of an edge.
+  const auto position=bhatt_detail::locate(x,mu,sigma,a);
+  if (position.uniform) l=-std::log(2.0)-std::log(a);
+  else {
+    const auto t=bhatt_detail::located_tail(position,sigma,a);
+    l=t.log_value==special::kNegInf ? special::kNegInf : t.log_value+std::log(t.hazard)-std::log(sigma);
+  }
+  return log?l:std::exp(l);
 }
 inline double pbhatt(double q,double mu=0,double sigma=1,double a=1,bool lower_tail=true,bool log_p=false) {
   if(!bhatt_detail::valid(mu,sigma,a)||std::isnan(q))return special::kNaN;
   if(!std::isfinite(q)){const bool one=lower_tail?q>0:q<0;return log_p?(one?0:special::kNegInf):(one?1:0);}
   if(!std::isfinite(q-mu))
     return pbhatt(q/4,mu/4,std::max(sigma/4,std::numeric_limits<double>::denorm_min()),a/4,lower_tail,log_p);
-  // The distance to mu and to the nearer edge as unevaluated sums.
-  const double signed_d=q-mu, sign=signed_d<0?-1.0:1.0, d=std::abs(signed_d);
-  const double d_low=sign*special::addition_residual(q,-mu,signed_d);
-  const double raw=d-a, raw_low=special::addition_residual(d,-a,raw)+d_low;
-  const double edge=raw+raw_low, edge_low=(raw-edge)+raw_low;
-  const double lo=edge/sigma, z=d/sigma, b=a/sigma;
-  const bool left=signed_d<=0;
+  const auto position=bhatt_detail::locate(q,mu,sigma,a);
   double small,log_small;
-  if (lo<-9) {
-    // The normal part is below 1e-20 of the uniform one.
-    small=0.5*(-edge/a);
-    log_small=std::isnormal(small)?std::log(small):std::log(-edge)-std::log(a)-std::log(2.0);
+  if (position.uniform) {
+    small=0.5*(-position.edge/a);
+    log_small=std::isnormal(small)?std::log(small):std::log(-position.edge)-std::log(a)-std::log(2.0);
   } else {
-    const double lo_low=std::isfinite(lo)?(std::fma(-lo,sigma,edge)+edge_low)/sigma:0;
-    const double z_low=std::isfinite(z)?(std::fma(-z,sigma,d)+d_low)/sigma:0;
-    const double log_divisor=a>0?std::log(2.0)+std::log(a)-std::log(sigma):0;
-    const auto t=bhatt_detail::upper_tail(z,z_low,lo,lo_low,b,log_divisor);
+    const auto t=bhatt_detail::located_tail(position,sigma,a);
     small=t.value;log_small=t.log_value;
   }
-  if (std::isnormal(small)) return special::small_tail_probability(small,left,lower_tail,log_p);
-  return special::tail_probability(special::tails_from_log(log_small,left),lower_tail,log_p);
+  if (std::isnormal(small)) return special::small_tail_probability(small,position.left,lower_tail,log_p);
+  return special::tail_probability(special::tails_from_log(log_small,position.left),lower_tail,log_p);
 }
 inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_tail=true,bool log_p=false) {
   if(!bhatt_detail::valid(mu,sigma,a)||std::isnan(p)||(log_p?p>0:p<0||p>1))return special::kNaN;
@@ -274,7 +234,10 @@ inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_t
       log_target=log_small+std::log(2.0)+std::log(a)-std::log(sigma);
       target=std::exp(log_target);
     }
-    if (target>=9) return std::fma(2*offset,a,mu);
+    // Displacements from the edge mu+-a, which itself may round or cancel.
+    const double center=mu+sign*a, low=special::addition_residual(mu,sign*a,center);
+    if (target>=9) return small<0.25 && std::isfinite(center) ? center+std::fma(-sign*(2*small),a,low)
+                                                             : std::fma(2*offset,a,mu);
     const auto evaluate=[](double u) {
       return bhatt_detail::loss_tail(u,0,special::kPosInf,special::kPosInf,1,0);
     };
@@ -285,9 +248,8 @@ inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_t
       const double start=std::sqrt(2.0)*std::sqrt(std::max(0.0,excess-std::log1p(bound+excess)));
       u=bhatt_detail::tail_root(evaluate,start,0,bound+1e-3,target,log_target);
     }
-    const double distance=std::fma(sigma,u,a), x=std::fma(sign,distance,mu);
-    return std::isfinite(x) ? x+special::addition_residual(mu,sign*distance,x)
-                            : 2*std::fma(sign,std::fma(sigma/2,u,a/2),mu/2);
+    const double x=center+std::fma(sign*sigma,u,low);
+    return std::isfinite(x) ? x : 2*std::fma(sign,std::fma(sigma/2,u,a/2),mu/2);
   }
   double z;
   if (std::abs(offset)<=0.25) z=bhatt_detail::central_root(std::abs(offset),b);

@@ -114,6 +114,14 @@ The Huber density models symmetric measurements with a Gaussian core and exponen
 
 Within the Gaussian core, the survival numerator is evaluated as a log-domain difference of normal tails plus the exponential-tail mass. Materializing erfc first underflows at standardized arguments around 38, although its logarithm is finite; inversion of that zero previously saturated the quantile at the underflow point even when epsilon was much larger.
 
+The normalizer is used as a logarithm, because $2/\epsilon$ overflows for a
+subnormal $\epsilon$. The residual is scaled before the subtraction when
+$x-\mu$ overflows, and the linear loss multiplies $\epsilon$ and the residual
+before dividing by $\sigma$ where the standardized residual is out of range.
+The exponential branch of the quantile keeps its displacement factored for the
+same reason. A quantile beyond the largest double is infinite.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## Details
 
 With cutoff free, the [expanding core analysis](../../../../../dev/research/evaluations/2026-12-16-huber.md)

@@ -325,3 +325,15 @@ With $v$ the larger tail and $d$ the absolute log odds, the displacement is
 $\sigma v^\lambda(1-e^{-\lambda d})/\lambda$. It is formed in two words, so
 the log odds keep their relative accuracy at the median and large powers do not
 multiply the rounding of a logarithm.
+
+### Density and tail arithmetic (2026-12-22)
+
+With $u<v$ the two tails, the density divides by $u^{\lambda-1}+v^{\lambda-1}$.
+For $\lambda>2$ the larger power comes from the exact identity
+$v^\lambda=\lambda|z|+u^\lambda$, near an endpoint from the deficit
+$1-\lambda|z|$. The power $(\lambda-1)\log v$ of the inverted tail would
+multiply its rounding by $\lambda$. The Newton slope of the inversion adds
+$\log u$ inside the logarithm of the sum: for a tail below about
+$\exp(-10^{16})$, adding it outside leaves only rounding noise. The side of
+the centre is decided by $x\le\mu$, since $(x-\mu)/\sigma$ can underflow.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).

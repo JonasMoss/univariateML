@@ -149,6 +149,9 @@ Pareto type II models sizes above a lower endpoint $\mu$ with Lomax-distributed 
 
 The quantile takes the hazard $h=-\log S$ in two words and adds the location to the unrounded product `scale*expm1(h/shape)`. A final addition to a rounded positive quantile loses a small answer when location and scale cancel. At shape one the log odds replace the log hazard.
 
+The density and the CDF are those of Pareto IV at $\gamma=1$. They work with $\log((x-\mu)/\sigma)$, which stays finite where the reciprocal of a subnormal scale overflows.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## Details
 
 At fixed minimum, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)

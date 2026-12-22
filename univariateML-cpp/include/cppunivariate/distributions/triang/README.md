@@ -112,6 +112,9 @@ The triangular distribution describes bounded measurements between endpoints $a$
 
 On the right branch with a small lower probability, rationalizing the inverse gives a + ((c-a)+F(b-c))/(1+sqrt(S(b-c)/(b-a))). Its positive numerator avoids cancellation between a support width and its nearly equal square root.
 
+A width $b-a$ that overflows is formed from quarters of the endpoints in the density and the CDF.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## Details
 
 At fixed interior mode fraction the positive standardized density is strictly log-concave. The inverse-scale log likelihood gives a unique positive location–scale fit on a feasible, noncollapsing slice. A held physical endpoint gives an affine constraint in inverse scale and scaled location. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).
