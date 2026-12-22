@@ -322,6 +322,17 @@ half-t and half-normal faces. Half-t face profiling with a held endpoint
 retains the same df restriction. Face comparisons use numerical tolerance;
 these are multistart searches, not global certificates. Location-only, symmetric scale-only and one-sign alpha/scale subsets use the conditional certificates below; other subsets retain the free-coordinate search. No penalized likelihood is used.
 
+A few remote observations stretch the sample range far beyond the spread of
+the others, and the fit to those others is then a narrow peak that a search
+in units of the range misses. With scale free, the same starts are therefore
+repeated in the units of every separate spread: distances from the median,
+from the closer half of the sample outwards, that are at least 100 times
+smaller than the last unit, at most eight units in all. Samples without such
+a gap use the range alone. For the six observations in
+`dev/validation/silent-failures/fits.py` that span $5.7\cdot10^8$ the peak at
+$\omega=0.07$, $\nu=1$ has log likelihood $-79.416$; the search in units of the
+range reported the reflected half-t limit at $-110.016$.
+
 At held scale, the skew-normal face is bounded by the product of twice
 the symmetric Gaussian density at each observation. The two extreme
 observations contribute at least $(x_{\max}-x_{\min})^2/(4\omega^2)$
