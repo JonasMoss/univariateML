@@ -451,6 +451,10 @@ inline void mark_exact_ties(span x, double k, double N, double m, HyperResult& r
 }
 }  // namespace hyper_detail
 
+}  // namespace cppunivariate
+#include "explore.hpp"
+namespace cppunivariate {
+
 // NaN requests estimation: N held permits either or both m and k free.
 inline HyperResult hyper_mle(span x, double k, double N, double m);
 inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
@@ -728,7 +732,20 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
       return r;
     }
     const auto width = static_cast<CPPUNIV_EXTENDED_REAL>(population - minimum + 1);
-    const bool partial = width * (width + 1) > hyper_detail::kGridBudget;
+    if (width * (width + 1) > hyper_detail::kGridBudget) {
+      // The full grid does not fit in the budget. Profile one design instead.
+      const auto found = hyper_detail::Explorer(c, kNaN, N).run();
+      r.iterations = found.evaluations;
+      r.stop_detail = discrete_budget(r.stop_detail);
+      if (!std::isfinite(found.best.loglik)) return r;
+      const auto [low, high] = std::minmax(found.best.urn.m, found.best.urn.k);
+      r.m = static_cast<double>(low);
+      r.k = static_cast<double>(high);
+      r.logLik = found.best.loglik;
+      r.status = HyperStatus::Ok;
+      r.certified = false;
+      return r;
+    }
     CPPUNIV_EXTENDED_REAL best = -kInf;
     // The existing grid visits both orientations. Retain the two highest
     // unordered designs during its first pass to detect an unresolved orbit
@@ -738,24 +755,13 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
       CPPUNIV_EXTENDED_REAL loglik = -maxset_inf;
     };
     Orbit best_orbit, runner;
-    const bool compare_orbits = !partial && c.min != c.max;
+    const bool compare_orbits = c.min != c.max;
     for (int pass = 0; pass < 2; ++pass) {
       for (auto mm = smallest; mm <= population - smallest + lo; ++mm) {
         for (auto kk = smallest; kk <= population - mm + lo; ++kk) {
           const auto ll = hyper_detail::fit_loglik(c, {population, mm, kk});
           ++r.iterations;
-          if (!std::isfinite(ll)) {
-            if(partial && std::isfinite(r.logLik)){r.status=HyperStatus::Ok;r.certified=false;}
-            return r;
-          }
-          if(partial) {
-            if(ll>best) {
-              best=ll;r.m=mm;r.k=kk;r.logLik=static_cast<double>(best);
-            }
-            if(r.iterations>=hyper_detail::kGridBudget/2) {
-              r.status=HyperStatus::Ok;r.certified=false;r.stop_detail=discrete_budget(r.stop_detail);return r;
-            }
-          }
+          if (!std::isfinite(ll)) return r;
           if (pass == 0) {
             best = std::max(best, ll);
             if (compare_orbits && mm <= kk) {
@@ -1328,6 +1334,80 @@ inline HyperResult exploratory_fit(Attempt& attempt, double k, double N, double 
   return out;
 }
 
+// The seeded rectangles above start at the smallest designs and can stop far
+// from the maximum. Replace their choice by a better urn on the mean ridge,
+// and never return an urn that a reachable face beats beyond rounding.
+inline void improve_exploration(const Attempt& attempt, HyperResult& out,
+                                double k, double N, double m) {
+  if (!std::isnan(N) || (!std::isnan(k) && !std::isnan(m)) ||
+      !attempt.sample.exact_total || attempt.counts.min == attempt.counts.max) return;
+  if (out.status != HyperStatus::Ok && out.status != HyperStatus::Refuted &&
+      out.status != HyperStatus::FaceUnresolved && out.status != HyperStatus::FaceTie &&
+      out.status != HyperStatus::NumericalFailure) return;
+  const bool joint = std::isnan(k) && std::isnan(m);
+  const double held = joint ? NAN : std::isnan(k) ? m : k;
+  if (!joint && (held < attempt.counts.max || held < 2)) return;
+  auto found = Explorer(attempt.counts, held, NAN).run();
+  out.iterations += found.evaluations;
+  const bool current = out.status == HyperStatus::Ok &&
+      valid_witness(attempt.observations, out.N, out.m, out.k, out.logLik);
+  auto urn = found.best.urn;
+  double height = found.best.loglik;
+  if (current && !(height > out.logLik)) {
+    urn = {static_cast<std::uint64_t>(out.N), static_cast<std::uint64_t>(out.m),
+           static_cast<std::uint64_t>(out.k)};
+    height = out.logLik;
+  }
+  if (!std::isfinite(height)) return;
+  // Enclosed heights decide the comparison with the face.
+  hyper_cert::Scan scan(attempt.sample);
+  hyper_cert::Height finite{hyper_cert::Kind::Urn, urn, {}};
+  auto face = found.face_size > 0
+      ? hyper_cert::Height{hyper_cert::Kind::Binomial,
+                           {0, 0, static_cast<std::uint64_t>(found.face_size)}, {}}
+      : scan.poisson();
+  int sign = hyper_cert::undecided;
+  if ((face.kind == hyper_cert::Kind::Poisson || scan.height(face)) && scan.height(finite))
+    sign = hyper_cert::order(finite.log, face.log);
+  const double gap = height - found.face;
+  const bool level = std::abs(gap) <= 1e-9 * (1 + std::abs(height));
+  if (sign == hyper_cert::undecided && !level) sign = gap > 0 ? 1 : -1;
+  const double mark = static_cast<double>(!std::isnan(m) ? m : joint ? std::min(urn.m, urn.k)
+      : urn.k == held ? urn.m : urn.k);
+  const double draw = static_cast<double>(!std::isnan(k) ? k : joint ? std::max(urn.m, urn.k)
+      : urn.k == held ? urn.m : urn.k);
+  if (sign > 0 && sign != hyper_cert::undecided) {
+    if (current && out.logLik == height) return;
+    auto retained = std::move(out.stop_detail);
+    retained.candidates.erase(std::remove_if(retained.candidates.begin(), retained.candidates.end(),
+        [](const FitCandidate& c) { return c.model == StopModel::None; }), retained.candidates.end());
+    retained.candidates.push_back({{mark, static_cast<double>(urn.N), draw}, height, height});
+    out.stop_detail = std::move(retained);
+    out.m = mark; out.N = static_cast<double>(urn.N); out.k = draw; out.logLik = height;
+    out.tie = NAN;
+    out.status = HyperStatus::Ok;
+    out.certified = false;
+    return;
+  }
+  if (out.status == HyperStatus::Refuted) return; // already proved by the certificate
+  const bool exhausted = out.stop_detail.budget_exhausted;
+  out.stop_detail = face_detail(attempt.counts, attempt.sample, face);
+  out.stop_detail.candidates.push_back({{mark, static_cast<double>(urn.N), draw}, height, height});
+  out.stop_detail.loglik_upper = INFINITY;
+  out.stop_detail.budget_exhausted = exhausted;
+  out.certified = false;
+  if (level) {
+    // Neither the urn nor the face is ahead by more than rounding: keep the
+    // urn as a flagged fit and list the face beside it.
+    out.m = mark; out.N = static_cast<double>(urn.N); out.k = draw; out.logLik = height;
+    out.tie = NAN;
+    out.status = HyperStatus::Ok;
+    return;
+  }
+  out.tie = found.face_size;
+  out.status = HyperStatus::Refuted;
+}
+
 } // namespace hyper_detail
 
 inline HyperResult hyper_mle(span x, double k, double N, double m) {
@@ -1344,7 +1424,10 @@ inline HyperResult hyper_mle(span x, double k, double N, double m) {
     hyper_detail::Attempt attempt(x, counts, !std::isnan(N));
     proof = hyper_detail::exact_fit(attempt, k, N, m);
     out = proof ? *proof : hyper_detail::exploratory_fit(attempt, k, N, m);
-    if (!proof) hyper_detail::retain_comparisons(attempt, out, k, N, m);
+    if (!proof) {
+      hyper_detail::retain_comparisons(attempt, out, k, N, m);
+      hyper_detail::improve_exploration(attempt, out, k, N, m);
+    }
   } else {
     out = hyper_mle_search(x, k, N, m);
   }
