@@ -1,0 +1,55 @@
+# Silent failures, December 2026
+
+Four searches looked for finite wrong answers that carried no warning: in the
+Boost-backed functions, the other continuous families, the discrete families
+and the fitters. This page lists what was wrong and what is still open. Each
+script beside it regenerates the references behind the regression tests.
+
+## What was wrong
+
+| where | cause | example, before and after |
+|---|---|---|
+| `bnbinom` p, q | alternating series cancelled, at ordinary shapes | upper tail at 146 with (76.738, 61.437, 90.722): 0.204, now 0.1155 |
+| `hyper` p, q | log taken of an underflowed sum when the support exceeds 4096 | log p at 1500 with (5000, 10000, 5000): -Inf, now -826.59 |
+| `skellam` p, q | Boost stopped at its iteration cap and we ignored it | median at rates 1e11: 49, now 0 |
+| `binom`, `nbinom` p | Boost loses digits at large shapes and reports nothing | relative 1.5e-7 at size 1e13, now rounding level |
+| `bbinom`, `bnbinom`, `cmb` d | differences of large log gammas | log mass -769 against -239 at beta 1e17 |
+| `st` p, q | quadrature asked for more digits than its integrand had | median at alpha 30, nu 1000: NaN, now 0.6747 |
+| `gev`, `gpd`, `triang`, `huber` | an intermediate overflowed | `pgev` near its median: 1, now 0.500006 |
+| `pareto4` d | two large terms cancelled | log density -768, now -693.08 |
+| `lst`, `ht`, `std`, `naka` deep log tails | cancellation, or the log of a subnormal | up to 0.5 off in log p |
+| `lomax` fit and relatives | the polish left the certified peak (#103) | log likelihood -6.89, now 1.23 |
+| `gpd` fit, `mu` held | scale rounded down, largest observation outside the support | likelihood zero in 907 of 2998 samples |
+| `logitnorm` fit | log odds near one cancelled | sigma wrong in the sixth digit |
+| `slash` fit, `sigma` held | uniqueness claimed at an exact tie | both maxima are now returned |
+| `hyper`, `bbinom`, `nhyper` fits | a spent search budget returned the best point so far | stops and names the better limit |
+| `st` fit | starts in units of the range missed the peak beside an outlier | log likelihood -110.0, now -79.4 |
+
+Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
+
+## Rules this left behind
+
+- Boost's evaluation errors become NaN or a fallback, through
+  `special::checked()`. That does not catch lost digits that Boost does not
+  report, so large shapes use our own beta code.
+- A search that ends without a proof may return its best point only if that
+  point beats the limit models. Otherwise it stops and names the limit.
+- Shared kernels are also tested with double intermediates. That is the
+  arithmetic of WebAssembly and ARM Macs, where several of these errors were
+  far larger.
+
+## Still open
+
+- `tbinom` and `tpois` return NaN near counts of 1e14 with a wide window
+  (a limit of 2e6 terms).
+- `cmb` tables cost time linear in size: 0.3 s at 1e6, several seconds for
+  quantiles near the maximum 1e7.
+- A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
+  rise there; the fit is then returned uncertified.
+- Some joint `nhyper` fits take 30 to 50 seconds.
+- `st` with `alpha = 0` held can stop with a numerical failure on very wide
+  samples.
+- The derivative bounds behind the `slash` uniqueness flag were checked on a
+  grid with a factor of two to spare, not proved.
+- At `xi = -1`, `gev` and `gpd` keep their convention at the rounded upper
+  endpoint, which can differ from the exact formula one double away.
