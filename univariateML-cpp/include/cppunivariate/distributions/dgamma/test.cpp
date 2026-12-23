@@ -330,3 +330,19 @@ TEST_CASE("dgamma: sample trace and score-sign certificates") {
     CHECK(fit.logLik==doctest::Approx(fixture.logLik).epsilon(1e-10).scale(0));
   }
 }
+
+// References: the cell and the tail beyond it integrated by mpmath, 80 digits.
+// Replay the first with dpqr-sweep --case 801/dgamma/extreme/1.
+TEST_CASE("dgamma: cells and tails above 2^53 keep the rounding of x*rate") {
+  struct {double x,shape,rate,cell;bool lower;double tail;} const cases[]={
+    {1.206482071977897e+51,5.453793848177886e+27,4.520410186644691e-24,-2204.9926529426729,true,-2123.4821735979827},
+    {6.366563350710663e+26,2.9112657310436545e+24,0.004572742892326418,-43.252225600639875,false,-11.182592318864007},
+    {9.863408342028616e+21,4.1730171982067684e+23,42.308064854470985,-24.368009038532478,true,-0.69317950357817996},
+    {1.0491664330001583e+39,2.9634441085546125e+21,2.8245700732918564e-18,-66.0474335880299,false,-0.69314962978784959},
+    {8.73370073896266e+31,1.1331228909879342e+16,1.2974143777709975e-16,-55.98309614198359,false,-0.69314717667727276}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);
+    CHECK(cppunivariate::distributions::ddgamma(c.x,c.shape,c.rate,true)==doctest::Approx(c.cell).epsilon(1e-11).scale(0));
+    CHECK(cppunivariate::distributions::pdgamma(c.x,c.shape,c.rate,c.lower,true)==doctest::Approx(c.tail).epsilon(1e-11).scale(0));
+  }
+}

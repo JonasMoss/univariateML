@@ -91,8 +91,8 @@ settle a family.
 
 ## Triage of `a34204873`
 
-Seeds 11 and 21 to 24 on that commit, then 501 to 504, 601 to 604, 701 and 702
-during and after the fixes. Every confirmed class:
+Seeds 11 and 21 to 24 on that commit, then 501 to 504, 601 to 604, 701, 702 and
+801 to 803 during and after the fixes. Every confirmed class:
 
 | family | error | state |
 |---|---|---|
@@ -104,6 +104,12 @@ during and after the fixes. Every confirmed class:
 | `tlambda` | density at `mu` when the support is narrower than one ulp | fixed |
 | `betapr`, `gb2`, `fpareto`, `genbeta` | quantile wrong or 0 at tiny shapes, in `special/beta_tails.hpp` | fixed |
 | `bnbinom` | lower tail cut short at sizes above about 1e30, and tails 1 and 0 at the mean when `alpha` is below one ulp of `size`, in `special/count_tails.hpp` | fixed |
+| `dgamma` | p and d lose the rounding of `x*rate` at large shapes and counts above 2^53: density 0, infinite or off by any factor | fixed |
+| `lgser` | upper tail built from a subnormal power, relative error 1e-8 | fixed |
+
+The `dgamma` error covered about 40% of a grid with counts up to 1e60 and shapes
+up to 1e30, yet only the blind audit of seed 801 met it. Both builds and both
+tails shared the mistake, which is the first blind spot listed above.
 
 The regression tests are in the families' `test.cpp`. Not errors:
 

@@ -91,8 +91,10 @@ inline Tail tail(double q,const Law &at) {
     }
   }
   const double scaled=scaled_upper(k,at);
-  const double upper=at.power(k)*(scaled/at.normalizer);
-  if(std::isnormal(upper)) return {upper,0,false,false};
+  // The power itself must be normal: a tiny normalizer can lift a subnormal
+  // one, which has already lost digits, back into the normal range.
+  const double power=at.power(k), upper=power*(scaled/at.normalizer);
+  if(std::isnormal(power) && std::isnormal(upper)) return {upper,0,false,false};
   return {0,k*at.log_theta+std::log(scaled)-std::log(at.normalizer),false,true};
 }
 } }

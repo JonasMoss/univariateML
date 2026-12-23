@@ -1,5 +1,6 @@
 #pragma once
 #include "../gamma/dpqr.hpp"
+#include "../../special/count_tails.hpp"
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
 #include <algorithm>
@@ -41,24 +42,75 @@ inline bool dgamma_centered_cell(double x,double shape,double rate,double &lp) {
     -special::density_stirling_remainder(shape)-special::scaled_positive_deviance(shape,u)+std::log(sum);
   return true;
 }
+// x*rate, or (x+1)*rate with next, as t+low, and t+low-shape: rounding the
+// product alone moves the log tail by about shape*u*2^-53 at displacement u.
+struct DgammaPoint {
+  double t,displacement;
+};
+inline DgammaPoint dgamma_point(double x,double shape,double rate,bool next) {
+  const double t=x*rate;
+  if(!std::isfinite(t)) return {t,t};
+  const double low=std::fma(x,rate,-t);
+  return {t+(next?low+rate:low),(t-shape)+(next?low+rate:low)};
+}
+// shape*(u-log(t/shape)) for u=displacement/shape.
+inline double dgamma_penalty(const DgammaPoint &at,double shape) {
+  const double u=at.displacement/shape;
+  return u>-.5 ? special::scaled_positive_deviance(shape,u) : shape*(u-(std::log(at.t)-std::log(shape)));
+}
+// Log tail of the unit-rate gamma law. The routes and bounds for shape>=16 are
+// those of gamma_laplace_tails and gamma_centered_physical_tails.
+inline double dgamma_tail(const DgammaPoint &at,double shape,bool lower) {
+  if(shape<16 || !(at.t>0) || !std::isfinite(at.t)) return dgamma_logtail(at.t,shape,lower);
+  const double beyond=at.displacement+1;
+  special::LogTails tails;
+  if(beyond!=0 && std::log(4.0)+std::log(shape-1)-2*std::log(std::abs(beyond))<std::log(5e-13))
+    tails=special::tails_from_log(.5*std::log(shape)-.91893853320467274178
+      -special::density_stirling_remainder(shape)-dgamma_penalty(at,shape)-std::log(std::abs(beyond)),beyond<0);
+  else {
+    const double u=at.displacement/shape, root=std::sqrt(shape);
+    const double w=root*(u>-.5 ? std::log1p(u) : std::log(at.t)-std::log(shape));
+    tails=special::tails_from_log(special::gamma_centered::log_tail(w,1/root),w<0);
+  }
+  return special::tail_probability(tails,lower,true);
+}
+// log P(x<=Y<x+1) where the log density bends by at most one over the cell.
+// With s=(shape-1)/x-rate, f(x+z)/f(x)=exp(s*z-(shape-1)*(z/x-log1p(z/x))),
+// and s comes from the two-word displacement.
+inline bool dgamma_smooth_cell(double x,double shape,double rate,double &lp) {
+  if(!(x>=8 && std::abs(shape-1)/x<=x)) return false;
+  const auto at=dgamma_point(x,shape,rate,false);
+  const double slope=-(at.displacement+1)/x;
+  if(!(std::abs(slope)<=5)) return false;
+  const double cell=special::count_tails::gauss16([&](double z) {
+    return std::exp(slope*z-special::scaled_positive_deviance(shape-1,z/x));
+  },0,1);
+  const double at_x=shape>=16
+    ? .5*std::log(shape)-.91893853320467274178-special::density_stirling_remainder(shape)-dgamma_penalty(at,shape)
+    : shape*(std::log(x)+std::log(rate))-at.t-special::lgamma(shape);
+  lp=at_x-std::log(x)+std::log(cell);
+  return true;
+}
 inline double ddgamma(double x, double shape, double rate, bool log = false) {
   if (!(shape > 0 && rate > 0) || !std::isfinite(shape) || !std::isfinite(rate) || std::isnan(x))
     return std::numeric_limits<double>::quiet_NaN();
   double lp = -std::numeric_limits<double>::infinity();
   if (std::isfinite(x) && x >= 0 && x == std::floor(x)) {
-    const double a=x*rate, b=(x+1)*rate;
-    if (dgamma_centered_cell(x,shape,rate,lp)) {}
-    else if (x>1e16*std::max(1.0,shape))
-      lp=(shape-1)*(std::log(x)+std::log(rate))-x*rate-special::lgamma(shape)+special::log1mexp(-rate);
-    else if (x == 0) lp=dgamma_logtail(b,shape,true);
-    else {
-      const bool lower = special::fs_gamma_p(a,shape,true,false) < 0.5;
-      const double hi=dgamma_logtail(lower ? b : a,shape,lower);
-      const double lo=dgamma_logtail(lower ? a : b,shape,lower);
-      lp=hi+special::fs_log1mexp(lo-hi);
+    const auto a=dgamma_point(x,shape,rate,false), b=dgamma_point(x,shape,rate,true);
+    if (dgamma_centered_cell(x,shape,rate,lp) || dgamma_smooth_cell(x,shape,rate,lp)) {}
+    else if (x == 0) lp=dgamma_tail(b,shape,true);
+    else if (rate*(1+std::abs((shape-1)/a.t-1)) < 1e-6) {
       // Narrow intervals can lose their endpoint difference. Midpoint expansion.
-      if (rate*(1+std::abs((shape-1)/a-1)) < 1e-6)
-        lp=special::dgamma((x+0.5)*rate,shape,1,true)+std::log(rate);
+      lp=special::dgamma((x+0.5)*rate,shape,1,true)+std::log(rate);
+    } else {
+      const bool lower = special::fs_gamma_p(a.t,shape,true,false) < 0.5;
+      const double hi=dgamma_tail(lower ? b : a,shape,lower);
+      if(hi==lp) return log ? lp : 0;
+      double gap=dgamma_tail(lower ? a : b,shape,lower)-hi;
+      // Where the log density falls or rises by over 5 per unit the tails differ
+      // by far more than this; only huge logs can lose that difference.
+      if(x>=8 && std::abs(a.displacement+1)>5*x) gap=std::min(gap,-.25);
+      lp=hi+special::fs_log1mexp(gap);
     }
   }
   return log ? lp : std::exp(lp);
@@ -67,7 +119,8 @@ inline double pdgamma(double q,double shape,double rate,bool lower_tail=true,boo
   if (!(shape>0 && rate>0) || !std::isfinite(shape) || !std::isfinite(rate) || std::isnan(q))
     return std::numeric_limits<double>::quiet_NaN();
   if (q<0) return lower_tail ? (log_p ? -std::numeric_limits<double>::infinity() : 0) : (log_p ? 0 : 1);
-  const double lp=dgamma_logtail((std::floor(q)+1)*rate,shape,lower_tail);
+  if (std::isinf(q)) return lower_tail ? (log_p ? 0 : 1) : (log_p ? -std::numeric_limits<double>::infinity() : 0);
+  const double lp=dgamma_tail(dgamma_point(std::floor(q),shape,rate,true),shape,lower_tail);
   return log_p ? lp:std::exp(lp);
 }
 inline double qdgamma(double p,double shape,double rate,bool lower_tail=true,bool log_p=false) {

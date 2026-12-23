@@ -198,3 +198,10 @@ TEST_CASE("lgser: tails near theta one match independent sums") {
     }
   }
 }
+
+// Reference: the series summed by mpmath, 80 digits. theta^26 is subnormal, the
+// tail is not. Replay with dpqr-sweep --case 801/lgser/extreme/0.
+TEST_CASE("lgser: a subnormal power does not reach a normal tail") {
+  CHECK(cppunivariate::distributions::plgser(25,6.978833476537347e-13,false,false)==
+        doctest::Approx(4.7818675577139663e-306).epsilon(1e-11).scale(0));
+}

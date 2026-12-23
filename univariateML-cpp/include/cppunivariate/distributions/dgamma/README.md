@@ -123,6 +123,14 @@ amplified by subtraction over one count bin. The CDF and bin endpoints use
 the protected unit-gamma CDF; the independent bin integrals resolve the
 previous double-precision discrepancies without a midpoint approximation.
 
+Write $u=x\lambda/k-1$. Rounding $x\lambda$ moves a log tail or log cell by about
+$k|u|2^{-53}$, which is of order one at shapes near $10^{28}$. For $k\ge16$ both
+therefore use $x\lambda-k$ in two words; $(x+1)\lambda$ adds $\lambda$ to the low
+word because $x+1$ rounds above $2^{53}$. Beside the density at $x$, the cell is
+$\int_0^1\exp\{sz-(k-1)(z/x-\log(1+z/x))\}\,dz$ with $s=(k-1)/x-\lambda$. A
+sixteen-point Gauss rule evaluates it where $x\ge8$, $|s|\le5$ and
+$|k-1|\le x^2$. Steeper or more curved cells difference their tails.
+
 ## Details
 
 The [existence analysis](../../../../../dev/research/evaluations/2026-10-29-p0-discrete2.md) and the boundary argument in this dossier establish the existence conditions. Numerical face searches alone do not certify global optimality.
