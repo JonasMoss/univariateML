@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent seeded README differentiation/expectation checks of production C++.
-Run from repository root under the CPU slot lock. Requires existing SymPy,
+Run from repository root. Requires existing SymPy,
 mpmath and PyYAML. Writes only build/scratch/inference-2; installs nothing.
 """
 import hashlib

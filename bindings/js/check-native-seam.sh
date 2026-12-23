@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run under a CPU slot. Compare every extended primitive's native code
+# Compare every extended primitive's native code
 # against HEAD, without modifying a tracked header or Git state.
 set -euo pipefail
 cd "$(dirname "$0")/../.."

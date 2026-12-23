@@ -3,7 +3,7 @@
 
 The binomial check conditions on golden size; it does not validate a jointly
 estimated integer size. Scaled error is abs(actual-reference)/(1+abs(reference)).
-Run under a shared CPU slot; scratch output stays in the worktree.
+Scratch output stays in the worktree.
 """
 import json
 import os

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Caller reserves all four CPU slots. All commands remain in the foreground.
+# All commands remain in the foreground.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export TMPDIR="$PWD/build/tmp" JUST_TEMPDIR="$PWD/build/tmp" XDG_RUNTIME_DIR="$PWD/build/tmp"

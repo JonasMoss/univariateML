@@ -2,8 +2,8 @@
 
 `just js-build` generates embind d/p/q/r for every dossier, verifies the
 uniform positional signatures checked by R's `codegen_dpqr.R`, and compiles
-one ES module. No npm dependencies live here. Run builds through
-`/tmp/umvl-cpu/run4` and tests through `/tmp/umvl-cpu/run`.
+one ES module. No npm dependencies live here. Set
+`BOOST_INCLUDE_DIR` when R's BH package carries no headers (Debian, Ubuntu).
 
 ```js
 import create from './bindings/js/index.mjs';
