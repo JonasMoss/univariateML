@@ -325,3 +325,13 @@ TEST_CASE("dnorm: separated-cell location near zero resolves on the scale of sd"
     CHECK(cppunivariate::outcome(limited).reason==cppunivariate::OutcomeReason::Tolerance);
   }
 }
+
+// 80-digit references. Above 2^53 the sum x+1 loses the lattice unit.
+TEST_CASE("dnorm: the lattice unit survives at large locations") {
+  namespace d=cppunivariate::distributions;
+  const double far=-3.5889728793818477e17;
+  CHECK(d::pdnorm(far,far,.10752041698818898,false,true)==doctest::Approx(-46.410457626758421).epsilon(1e-12).scale(0));
+  CHECK(d::pdnorm(1e16,1e16,2,false,true)==doctest::Approx(-1.1759117615936186).epsilon(1e-12).scale(0));
+  CHECK(d::ddnorm(1e16,1e16,2,true)==doctest::Approx(-1.6530635142555676).epsilon(1e-12).scale(0));
+  CHECK(d::qdnorm(3.425799008093394e-09,far,.10752041698818898,false,false)==far);
+}
