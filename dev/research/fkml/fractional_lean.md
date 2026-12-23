@@ -169,6 +169,67 @@ Coverage is pointwise. The result gives no finite-sample guarantee or
 connectedness guarantee. It concerns global maxima, so a numerical
 profile still needs a reliable global search.
 
+## Fixed location and scale
+
+Keep both shapes free over the fitted square, with $1/2<t,r<1$ at truth.
+The holds below refer to the location and scale in the original FKML
+quantile. A fixed median or IQR would impose a different constraint.
+Lean uses the affine normalization $\mu_0=1$, $\sigma_0=t$.
+
+| Hold at truth | Direction $d$ of root-$n$ shape movement | Limit of twice the log likelihood difference | Approximate 95% cutoff |
+|---|---|---|---:|
+| Location | $(t,r)$ | $\chi^2_1$ | 3.841 |
+| Scale | $(t^2,-r^2)$ | $\chi^2_1$ | 3.841 |
+| Both | $(0,0)$ | $\chi^2_2$ | 5.991 |
+
+The [joint limit and Wilks theorem](../../lean/Asymptotics/Families/FKMLHeldWilks.lean)
+use the same independent endpoint roots $A_{1/t},B_{1/r}$ and projected
+shape limit $P_d Z$ as the shape profiles above. In particular, fixing
+location lets both shapes move together at first order. Fixing scale
+makes the shapes move in opposite directions. These directions follow
+by differentiating $L=\mu-\sigma/a$ and $R=\mu+\sigma/b$ at fixed
+endpoints, since both endpoint errors vanish on the root-$n$ scale.
+
+**When both are known**, the root-$n$ shape limit vanishes. The
+[faster joint limit](../../lean/Asymptotics/Families/FKMLHeldRates.lean)
+is
+
+$$
+\left(n^t(\widehat a-t),\ n^r(\widehat b-r)\right)
+\Rightarrow \left(-t A_{1/t},\ -r B_{1/r}\right).
+$$
+
+For example, at $(0.6,0.9)$ the right shape converges faster than the
+left. Each shape now determines its own endpoint. The two endpoint
+gains still cancel when comparing against the unrestricted fit.
+
+### Why the endpoint equations still work
+
+Moving an endpoint while respecting a hold may require changing a shape.
+The [constrained score equations](../../lean/Asymptotics/Families/FKMLHeldScores.lean)
+therefore contain terms proportional to the fitted shape score. Three
+steps show these are negligible on both endpoint scales.
+
+1. The restricted maximum beats the truth. This bounds the sum of
+   absolute log tail probabilities and gives a [linear bound](../../lean/Asymptotics/Families/FKMLHeldCoarse.lean)
+   on the total shape score with probability tending to one.
+2. The [pole comparison](../../lean/Asymptotics/Families/FKMLHeldWeights.lean)
+   then bounds both sums of reciprocal fitted gaps by constants times
+   $n$. Within the preliminary likelihood window this controls how much
+   the shape score changes when replacing the true endpoints by the fit.
+3. The [sharper bound](../../lean/Asymptotics/Families/FKMLHeldSharp.lean)
+   is $o_P(n^c)$ for every $c>1/2$. Taking $c=t$ and $c=r$ recovers
+   both Poisson roots. The [remaining score equation](../../lean/Asymptotics/Families/FKMLHeldTangent.lean)
+   uses the tangent at the fitted shapes. The [projection proof](../../lean/Asymptotics/Families/FKMLHeldLinear.lean)
+   allows that tangent to vary with the sample.
+
+[Measurable selection](../../lean/Asymptotics/Families/FKMLHeldSelection.lean)
+gives almost sure attainment for every $n\ge3$ and consistency in
+probability. [Inversion of the tests](../../lean/Asymptotics/Families/FKMLHeldCoverage.lean)
+gives pointwise limiting coverage $p$ for every $0<p<1$. For a single
+hold, the unused coordinate of a candidate pair is ignored. These
+statements require global fits and allow ties.
+
 ## What is optimized
 
 Write $t\in(1/2,1)$ for the shape on this side and $r\in[-1,1]$
@@ -379,5 +440,5 @@ A shape-one contact has density $1/(2\sigma)$.
 
 The Lean consistency result is in probability. The [strong consistency
 argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Profiles with location or scale held fixed,
-contact and moving-shape truths remain outside the shape profile theorem.
+average likelihood tolerances. Simultaneous physical and shape holds,
+contact and moving-shape truths remain outside these profile theorems.

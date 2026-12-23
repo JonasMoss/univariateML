@@ -82,6 +82,10 @@ fit to truth and includes the two independent optimized Poisson gains.
 In a [shape profile](fractional_lean.md#shape-profiles-and-confidence-sets)
 both fits optimize the endpoints, so these terms cancel. Lean verifies
 the resulting chi-square laws for affine shape restrictions through truth.
+With [location or scale held](fractional_lean.md#fixed-location-and-scale)
+and both shapes free, the same cancellation gives one degree of freedom
+for a single hold and two for both. Holding both accelerates the shape
+rates to $n^t$ and $n^r$ respectively.
 
 ## Proof
 

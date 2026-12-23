@@ -150,6 +150,9 @@ laws certifies the output of the numerical search.
 * [Shape profiles and confidence sets](fractional_lean.md#shape-profiles-and-confidence-sets)
   cover either shape, both shapes and equality of shapes with free location
   and scale. Lean verifies the chi-square laws and pointwise coverage.
+* [Fixed location and scale](fractional_lean.md#fixed-location-and-scale)
+  covers either or both physical coordinates held with both shapes free.
+  Lean verifies joint rates, Wilks laws and pointwise coverage.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
   scalar quadratic problems, conditional on the limit experiment.
@@ -157,13 +160,14 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Strong consistency, profiles holding location or scale fixed and exact contact
+Strong consistency, combined physical and shape holds and exact contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
+  Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
   Asymptotics.Families.FKMLFractionalDensity \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \

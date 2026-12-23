@@ -122,4 +122,7 @@ of size at least three. The selector maximizes
 almost surely for all such sizes, even when maximizers are nonunique.
 For [shape profiles](../../../../../dev/research/fkml/fractional_lean.md#shape-profiles-and-confidence-sets)
 with free location and scale, Lean verifies chi-square limits and pointwise
-coverage of the inverted tests. This dossier provides distribution functions only.
+coverage of the inverted tests. With both shapes free, the
+[physical profiles](../../../../../dev/research/fkml/fractional_lean.md#fixed-location-and-scale)
+also give chi-square limits and pointwise coverage for location, scale
+or both. This dossier provides distribution functions only.
