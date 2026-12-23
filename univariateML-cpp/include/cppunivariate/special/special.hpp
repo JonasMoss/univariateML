@@ -26,7 +26,6 @@
 #include <boost/math/special_functions/trigamma.hpp>
 #include <boost/math/distributions/beta.hpp>
 #include <boost/math/distributions/binomial.hpp>
-#include <boost/math/distributions/inverse_gaussian.hpp>
 #include <boost/math/distributions/negative_binomial.hpp>
 #include <boost/math/distributions/poisson.hpp>
 #include <boost/math/policies/policy.hpp>
@@ -428,21 +427,6 @@ inline double binomial_quantile(double x, double a, double b, bool lower_tail) {
   return discrete_cdf_quantile(x,a,lower_tail,[&](double q,bool lower) {
     return binomial_cdf(q,a,b,lower);
   });
-}
-
-inline double inverse_gaussian_pdf(double x, double a, double b) {
-  const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return law_pdf(d, x);
-}
-
-inline double inverse_gaussian_cdf(double x, double a, double b, bool lower_tail) {
-  const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return law_cdf(d, x, lower_tail);
-}
-
-inline double inverse_gaussian_quantile(double x, double a, double b, bool lower_tail) {
-  const boost::math::inverse_gaussian_distribution<double, NoThrowPolicy> d(a, b);
-  return law_quantile(d, x, lower_tail);
 }
 
 inline double negative_binomial_pdf(double x, double a, double b) {

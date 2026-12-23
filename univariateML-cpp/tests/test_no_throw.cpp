@@ -44,8 +44,6 @@ TEST_CASE("distribution errors return NaN without exceptions") {
   CHECK_NAN(cppunivariate::special::poisson_quantile(2, 1, true));
   CHECK_NAN(cppunivariate::special::negative_binomial_cdf(1, -1, 0.5, true));
   CHECK_NAN(cppunivariate::special::negative_binomial_quantile(2, 1, 0.5, true));
-  CHECK_NAN(cppunivariate::special::inverse_gaussian_cdf(1, -1, 1, true));
-  CHECK_NAN(cppunivariate::special::inverse_gaussian_quantile(2, 1, 1, true));
 }
 
 TEST_CASE("an exhausted series or root search returns NaN, not its last value") {
