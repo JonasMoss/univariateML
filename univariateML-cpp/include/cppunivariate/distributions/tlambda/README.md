@@ -319,6 +319,10 @@ relies on Windows `fma` to cancel an overflowing product. Symmetric binary64 reg
 `mu=+/-1e308`, `lambda=.5`, endpoints and probabilities .001/.999;
 these are numerical checks, not general floating-point error bounds.
 
+For $\lambda\ge1$ the density at a rounded endpoint is the one-sided limit. A
+support narrower than the spacing of the doubles at `mu` rounds both endpoints
+onto `mu`, whose density is the central one.
+
 ### Quantile arithmetic (2026-12-22)
 
 With $v$ the larger tail and $d$ the absolute log odds, the displacement is

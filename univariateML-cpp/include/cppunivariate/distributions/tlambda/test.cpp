@@ -444,3 +444,11 @@ TEST_CASE("tlambda: disjoint pairs shrink the compact half-tie scale range") {
   CHECK(width<12);
   CHECK(work<=cppunivariate::certificate_budget(200));
 }
+
+// 80-digit reference of the log density. The support is narrower than the spacing of the doubles
+// at mu, so both rounded endpoints equal mu; its density is the central one.
+TEST_CASE("tlambda: the density at mu is central when the support rounds onto it") {
+  const double mu=3.7409460507529624e21;
+  CHECK(cppunivariate::distributions::dtlambda(mu,mu,.02799851095309089,528093513.78164864,true)==
+        doctest::Approx(366046532.33905396302).epsilon(1e-12).scale(0));
+}
