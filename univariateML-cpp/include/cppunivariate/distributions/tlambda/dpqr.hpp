@@ -162,9 +162,11 @@ inline double ptlambda(double q,double mu=0,double sigma=1,double lambda=0,bool 
 inline double dtlambda(double x,double mu=0,double sigma=1,double lambda=0,bool log=false) {
   if(!tlambda_detail::valid(mu,sigma,lambda) || std::isnan(x)) return std::numeric_limits<double>::quiet_NaN();
   // Keep the established one-sided density at the rounded q(0/1) endpoints
-  // of finite-density members. Do not apply this alias to lambda<1: its
-  // near-endpoint log density must retain the exact affine residual.
-  if(lambda>=1 && std::isfinite(x)) {
+  // of finite-density members. A width below the spacing of the doubles near mu
+  // rounds both endpoints onto mu, whose density is central. Do not apply this
+  // alias to lambda<1 either: its near-endpoint log density must retain the
+  // exact affine residual.
+  if(lambda>=1 && std::isfinite(x) && x!=mu) {
     const double width=sigma/lambda;
     if(width>0 && (x==mu-width || x==mu+width)) {
       const double ld=-std::log(sigma)-(lambda==1?std::log(2.0):0);

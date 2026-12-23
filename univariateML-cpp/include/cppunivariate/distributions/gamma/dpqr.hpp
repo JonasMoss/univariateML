@@ -50,8 +50,10 @@ inline double pgamma(double q, double shape, double scale, bool lower_tail,
   if(shape>=16) return special::tail_probability(special::gamma_centered_physical_tails(q,shape,scale),lower_tail,log_p);
   const double x=q/scale;
   const double lx=special::log_positive_ratio(q,scale);
-  tails=special::gamma_log_tails(lx,shape,std::isfinite(x)&&x>0?x:special::kNaN);
-  if(std::isfinite(x) && x>0 && tails.valid) {
+  // A subnormal quotient has lost digits that its logarithm keeps.
+  const bool ordinary=std::isfinite(x) && x>=std::numeric_limits<double>::min();
+  tails=special::gamma_log_tails(lx,shape,ordinary?x:special::kNaN);
+  if(ordinary && tails.valid) {
     const double residual=std::fma(-x,scale,q)/scale;
     if(residual!=0) {
       const bool lower=tails.lower<=tails.upper;
@@ -60,8 +62,10 @@ inline double pgamma(double q, double shape, double scale, bool lower_tail,
         const double correction=std::copysign(std::exp(std::log(std::abs(residual))+
             special::gamma_log_density_positive(x,shape,1)-small),residual)*(lower?1:-1);
         // First-order transport has a negligible remainder at this margin.
-        if(!(std::abs(correction)<=1e-7)) return special::kNaN;
-        tails=special::tails_from_log(small+std::log1p(correction),lower);
+        if(std::abs(correction)<=1e-7) tails=special::tails_from_log(small+std::log1p(correction),lower);
+        // Beyond it x>1e8, and the hazard moves by at most 16/x^2 per unit of x.
+        else if(!lower && x>1e6) tails=special::tails_from_log(small+correction,false);
+        else return special::kNaN;
       }
     }
   }

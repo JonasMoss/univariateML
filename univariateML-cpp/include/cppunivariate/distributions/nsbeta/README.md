@@ -171,6 +171,8 @@ With either shape free, distances to the two supplied endpoints determine the lo
 
 Supply each endpoint as a finite held value or pass NULL to estimate it. With min = 0 and max = 1 this is the ordinary beta fit.
 
+The quantile is measured from the endpoint nearer to it. Measured from `min`, a quantile next to `max` would carry the rounding of `min`.
+
 ## Decision history
 
 ### Diagnostic status contract (2026-10-31)

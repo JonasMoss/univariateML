@@ -113,7 +113,8 @@ The discretized normal distribution is the floor of a continuous normal variable
 Opposite extreme lattice points and locations can have a difference outside
 binary64 range while their standardized difference is finite. Density and CDF
 evaluation halve those operands before scaling when direct subtraction
-overflows; quantile inversion uses the same CDF. At tiny scales, direct
+overflows, and add last the part of the lattice unit that `x+1` loses above
+$2^{53}$; quantile inversion uses the same CDF. At tiny scales, direct
 standardization of each edge preserves the half-cell mass when the location
 equals an edge, including at subnormal scale.
 
