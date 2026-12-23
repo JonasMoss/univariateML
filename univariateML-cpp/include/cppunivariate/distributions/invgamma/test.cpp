@@ -204,3 +204,13 @@ TEST_CASE("invgamma: compensated concentrating density") {
   CHECK(cppunivariate::distributions::dinvgamma(1.0,100000000.0,100000000.0,true)==
         doctest::Approx(8.291401837938176).epsilon(1e-10).scale(0));
 }
+
+// 80-digit references. The rounding of rate/x moves this tail by more than a
+// first-order correction covers.
+TEST_CASE("invgamma: lower tail at very small arguments") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pinvgamma(9.53245482719342e-13,.11316582565797174,.2259379943418374,true,true)
+        ==doctest::Approx(-237019737792.47860306).epsilon(1e-12).scale(0));
+  CHECK(d::pinvgamma(1.8426980326421832e-104,.7,1.3672767941650965e-91,true,true)
+        ==doctest::Approx(-7419972073266.3408982).epsilon(1e-12).scale(0));
+}

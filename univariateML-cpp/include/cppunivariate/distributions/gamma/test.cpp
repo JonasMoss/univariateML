@@ -342,3 +342,10 @@ TEST_CASE("gamma: concentrated shape is inside its reported radius") {
   CHECK(std::abs(fit.shape-expected)/fit.shape<fit.root_radius);
   CHECK(fit.root_radius<1e-10);
 }
+
+// 80-digit references. These quotients are subnormal, or so large that their
+// rounding moves the tail by more than a first-order correction covers.
+TEST_CASE("gamma: probabilities at subnormal and very large quotients") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pgamma(5e-324,4.4,1.6731472789477475,true,true)==doctest::Approx(-3281.5987328707119).epsilon(1e-12).scale(0));
+}
