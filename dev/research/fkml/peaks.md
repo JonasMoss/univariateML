@@ -1,0 +1,161 @@
+# Certifying an interior FKML maximum
+
+The [standalone fitter](certified.md) can certify that exactly one
+parameter vector maximizes likelihood over the entire shape square
+$[-1,1]^2$, all locations and all positive scales. Run from the root.
+
+```r
+source("dev/research/fkml/fkml.R")
+set.seed(114)
+fit <- mlfkml_certified(rnorm(30), nodes=2000000L)
+stopifnot(fit$certified, fit$peaks$excluded)
+print(fit$bounds, digits=14)
+fit$logLik_supremum
+fit$exclusion
+```
+
+The coefficient intervals enclose the unique MLE. Smaller local peaks
+may still exist. A partial search leaves the strict local certificate
+intact and reports the global fit as uncertified.
+
+## Coverage
+
+The [local and boundary proofs](local_fit.md) establish a strict local
+maximizer, attainment, exclusion of all four shape edges and a compact
+region containing every possible rival. Normalize observations $y$ to
+span $[0,1]$. The [search](peaks.hpp) starts over the **whole** square,
+$m\in[-1,2]$ and 23 dyadic scale intervals covering $[2^{-24},1/2]$.
+It compares upper bounds to a verified lower bound at the returned
+representative, both on this normalized scale.
+
+Closed bisections cover the parent. Reject infeasible support, boxes
+strictly below the threshold and boxes wholly inside the verified
+concavity region described below. In the coarse probability table a
+bin $[u,v]$ now covers
+$[Q(u,a_l,b_h), Q(v,a_h,b_l)]$ with
+$D\ge v^{a_h-1}+(1-u)^{b_h-1}$ by monotonicity. Subscripts $l,h$
+denote interval ends. As the boxes shrink, use the following sharper
+bound to keep the observations tied to the same parameters.
+
+## A tangent bound including heavy tails
+
+Write $z=(y-m)/s=Q(p,a,b)$ and $h(z)=-\log D$ with
+$D=p^{a-1}+(1-p)^{b-1}$. Set
+$L=\log p$, $R=\log(1-p)$, $w=p^{a-1}/D$, $v=1-w$,
+$X=p^{-a}$, $Y=(1-p)^{-b}$, $c=1-a$, $d=1-b$,
+$P=cw^2X$, $N=dv^2Y$ and $f=P/w+N/v$. Differentiating gives
+
+$$
+g=h'=P-N,\qquad
+h''=-acw^3X^2-bdv^3Y^2-2wv f^2.
+$$
+
+For $j=\max(0,-a_l,-b_l)$ and $k=j/(1+j)$,
+
+$$
+h''\le k(P^2/w+N^2/v)-2wv f^2
+     = k g^2-(2-k)wv f^2\le k g^2.
+$$
+
+Thus $e^{-kh}$ is convex for $k>0$. At any fixed trial probability,
+write $Q,g$ for the anchor values and $u=g(z-Q)$. Its supporting line
+gives, for $ku<1$,
+
+$$
+h(z)\le h(Q)-\log(1-ku)/k
+\le h(Q)+u+\frac{k u^2}{2(1-\max(ku,0))}.
+$$
+
+The second inequality follows by integrating the derivative of the
+logarithmic remainder. At $k=0$ use concavity directly. Bounds extend
+to supported endpoints by limits.
+
+An ordinary tangent also suffices when $a\ge0$ and the anchor has
+$g\ge0$. Wherever $P\ge N$, the only possible positive term of
+$h''$ is at most $N^2/(2v)\le wv f^2/2$, since $f\ge N/(wv)$.
+The sign of $g$ changes at most once from positive to negative because
+$D$ is convex in $p$. Past the mode the tangent is nondecreasing and
+the density nonincreasing. Reflect for $b\ge0$ and $g\le0$.
+
+## Summing before taking ranges
+
+The logit mesh chooses anchors heuristically. At fixed $p$, $h(Q)$
+is concave in shapes with gradient $(-wL,-vR)$. The derivatives of the
+anchor slope at fixed $p$ are
+
+$$
+g_a=-w^2X(1+cL)+2wv fL,\qquad
+g_b=v^2Y(1+dR)-2wv fR.
+$$
+
+Expand at the shape midpoint (subscript 0), with deviations $A,B$
+and radii $r_a,r_b$. Bound the slope change by
+$G=\sup|g_a|r_a+\sup|g_b|r_b$ and the quantile remainder by
+$E=(\sup|Q_{aa}|r_a^2+\sup|Q_{bb}|r_b^2)/2$.
+The quantile is separable. The primitive integral in the
+[local proof](local_fit.md) shows the largest second derivative
+magnitudes occur at the lower shapes. Hence
+
+$$
+u\le g_0(z-Q_0-Q_{a,0}A-Q_{b,0}B)+G|z-Q|+|g_0|E.
+$$
+
+Use intervals for the errors and quadratic correction. When the line
+is too loose or $ku$ may reach 0.75, the universal bound
+$h(z)\le-\log\max(2,1+z^2)$ is available independently.
+Sum the affine terms before ranging over $A,B,m$. With $r=1/s$
+the remaining scale terms have form
+$r(\sum g_i y_i-m\sum g_i)+n\log r$.
+A tangent to $\log r$ at any positive trial value gives an upper bound.
+
+## Finishing near the solution
+
+Use affine coordinates $t=(1/2-m)/s,r=1/s$ and
+$dz=dt+(y-1/2)dr$. Enlarge the verified root enclosure and shrink the
+added margins until the interval Hessian has strictly negative pivots
+under symmetric elimination. Corner inversions enclose $p$ and verify
+support throughout this rectangle by monotonicity. With
+$T=dz-Q_a\,da-Q_b\,db$, the second differential of each $h$ is
+
+$$
+h''T^2+2T(g_a\,da+g_b\,db)-wv(L\,da-R\,db)^2
+-g(Q_{aa}\,da^2+Q_{bb}\,db^2).
+$$
+
+This follows by differentiating along the quantile surface and using
+the fixed-probability shape Hessian of $-\log D$. Add
+$-n\,dr^2/r^2$ for scale. Strict concavity makes the verified score
+zero the sole maximum in this region. A tangent at the representative
+bounds the remaining likelihood gain over the root enclosure, using
+the equivalent affine coordinates of the local worker.
+
+The [arithmetic assumptions](exclusion.md) apply throughout.
+The fast primitive series uses degree 12 for $|aL|\le1/8$, with
+$e^{1/8}(1/8)^{13}/13!<10^{-20}$, and the integral recurrence elsewhere.
+Arithmetic failure, an unresolved box at shape depth 22 or an exhausted
+node budget prevents promotion.
+
+## Reproduction
+
+Run `Rscript dev/research/fkml/peaks_sweep.R` from the root.
+These are the normal and logistic draws from [the earlier sweep](local_fit.md),
+with seed 114 restarted at each size. All six gave a unique global
+maximum within two million nodes at coefficient tolerance $10^{-10}$.
+
+| Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
+|---:|:---|---:|---:|---:|---:|
+| 30 | Normal | 1,275,526 | 15 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 752,451 | 18 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 1,045,027 | 15 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 729,761 | 16 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 698,758 | 16 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 614,251 | 14 | −183.17860 | 1.25e−11 |
+
+The default 100,000 nodes are insufficient for these examples. The
+three half-shape draws at these sizes have edge candidates outside
+this procedure. These selected samples give no success-rate estimate.
+
+The [bound tests](peaks_test.cpp) check 64,000 long-double quantile
+points in 8,000 likelihood sums and compare 512 Hessians with the
+implicit derivatives. The [R regression](test.R) checks both budget
+exhaustion and successful certification on the same logistic sample.

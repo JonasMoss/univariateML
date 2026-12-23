@@ -10,16 +10,16 @@ inline I log_positive(double t) {
 }
 inline I log_interval(I t) { return {log_positive(t.l).l, log_positive(t.h).h}; }
 
-// One shape is fixed at an endpoint. Reflect the sample for the other two edges.
+// Probability bins cover a shape rectangle, including degenerate edge slices.
 struct Envelope {
   static constexpr int bins = 1024;
   array<double, bins> lower, upper, penalty;
   int peak;
 
-  Envelope(double a, I b) {
-    // Enclose Q at the probability grid, monotone in b. The outer ends
+  Envelope(I a, I b) {
+    // Enclose Q at the probability grid, increasing in a and decreasing in b. The outer ends
     // can be unbounded. In the contact case Q(0) is exactly -1.
-    lower[0] = a == 1 ? -1 : -numeric_limits<double>::infinity();
+    lower[0] = a.l > 0 ? -inv(a.l).h : -numeric_limits<double>::infinity();
     upper[bins - 1] = b.l > 0 ? inv(b.l).h : numeric_limits<double>::infinity();
     auto term = [](I L, double shape) {
       if (shape == 0)
@@ -29,16 +29,16 @@ struct Envelope {
     };
     for (int k = 1; k < bins; ++k) {
       double p = double(k) / bins;
-      I q = a == 1 ? I(p) - 1 : 1 - inv(p);
-      lower[k] = (q - term(logp(1 - p), b.h)).l;
-      upper[k - 1] = (q - term(logp(1 - p), b.l)).h;
+      I l = logp(p);
+      lower[k] = (term(l, a.l) - term(logp(1 - p), b.h)).l;
+      upper[k - 1] = (term(l, a.h) - term(logp(1 - p), b.l)).h;
     }
     for (int k = 1; k < bins; ++k)
       upper[k] = max(upper[k], upper[k - 1]);
     for (int k = bins - 2; k >= 0; --k)
       lower[k] = min(lower[k], lower[k + 1]);
     for (int k = 0; k < bins; ++k) {
-      I x = expi((a - 1) * logp(double(k + 1) / bins));
+      I x = expi((a.h - 1) * logp(double(k + 1) / bins));
       I y = expi((b.h - 1) * logp(double(bins - k) / bins));
       penalty[k] = log_interval(x + y).l;
     }

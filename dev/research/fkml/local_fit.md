@@ -26,9 +26,10 @@ The warning in this example is intentional.
   maximizer has both shapes strictly between −1 and 1. Failure or lack
   of budget leaves the local certificate intact. The boundary search
   uses the balance of `nodes` after the rank-based tree.
-* The global status remains `uncertified`. An interior competitor could
-  have higher likelihood or tie the local maximum. Only the separate
-  [global procedures](certified.md) set `certified` to true.
+* An interior competitor could still have higher likelihood or tie the
+  local maximum. The [interior search](peaks.md) uses the remaining
+  budget to exclude that possibility. Until it succeeds the status
+  remains `uncertified`.
 
 ## Verifying the stationary point
 
@@ -170,5 +171,5 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates remain unverified. The other twelve examples
-leave competition between interior maxima open. These selected inputs
+exhaust the default budget. See [larger budget results](peaks.md). These selected inputs
 share random streams across sizes and do not estimate success frequency.

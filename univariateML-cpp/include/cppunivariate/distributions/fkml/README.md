@@ -99,5 +99,7 @@ computes sample-specific bounds and attempts global exclusion for new data.
 the global likelihood and rank bounds for irregular spacings.
 [Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
 strict local maxima and can exclude all four shape edges on ordinary samples.
-Global competition between interior peaks remains open.
+A [four-parameter search](../../../../../dev/research/fkml/peaks.md)
+can then certify global uniqueness, including on normal and logistic
+samples of sizes 30, 50 and 100. Incomplete searches remain unverified.
 This dossier provides distribution functions only.

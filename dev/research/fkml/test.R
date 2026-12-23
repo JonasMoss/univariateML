@@ -75,3 +75,21 @@ stopifnot(!limited$certified, !limited$boundary$excluded, limited$boundary$nodes
 stopifnot(is.null(.fkml_local(small, c(0,1,1,0), 1e-10, 1)),
           is.null(.fkml_local(small, localfit$coefficients, 1e-18, 1)))
 cat("Interior maximum and boundary checks passed\n")
+
+# The same sample keeps its local proof on a short budget and upgrades
+# only after every possible competitor has been covered.
+set.seed(114)
+invisible(rnorm(30))
+invisible(rfkml(30, a=.5, b=.5))
+small <- rlogis(30)
+partial <- suppressWarnings(mlfkml_certified(small, nodes=100000))
+stopifnot(!partial$certified, partial$boundary$excluded, !partial$peaks$excluded,
+          partial$exclusion$stage=="budget", partial$exclusion$nodes==100000)
+winner <- mlfkml_certified(small, nodes=2000000)
+stopifnot(winner$certified, winner$status=="certified", winner$peaks$excluded,
+          winner$exclusion$stage=="unique", winner$exclusion$nodes<=2000000,
+          identical(winner$bounds, partial$local$bounds),
+          winner$logLik_supremum[1]<=winner$logLik,
+          winner$logLik_supremum[2]>=winner$logLik,
+          diff(winner$logLik_supremum)<1e-9)
+print(winner, digits=14)
