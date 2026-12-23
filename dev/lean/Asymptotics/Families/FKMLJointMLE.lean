@@ -78,6 +78,51 @@ theorem shape_tight (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : �
 
 def quadratic (t r : ℝ) (v : V) := ⟪op (info t r) v,v⟫ / 2
 
+omit [IsProbabilityMeasure P] in
+theorem shape_gain_of_control (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (hlim : Tendsto (fun i ↦ toChart t r (Q i.1 i.2)) (highProbability P) (𝓝 (truth t r)))
+    (hc : ∀ᶠ i in highProbability P, likelihood s t r i.1 i.2 (truth t r) ≤
+      likelihood s t r i.1 i.2 (toChart t r (Q i.1 i.2)))
+    (htight : BoundedInProbability P (fluctuation t r Q))
+    (hs : ∀ᶠ i in highProbability P,
+      ⟪vec (∑ j ∈ Finset.range i.1, fittedScore t r (toChart t r (Q i.1 i.2)) (s.obs j i.2)),
+        fluctuation t r Q i.1 i.2⟫ = 0)
+    (he : ScoreExpansion s t r Q) :
+    Tendsto (fun i ↦ shapeGain s t r i.1 i.2 (toChart t r (Q i.1 i.2)) -
+      quadratic t r (fluctuation t r Q i.1 i.2)) (highProbability P) (𝓝 0) := by
+  have ht0 : 0 < t := by linarith [ht.1]
+  have hr0 : 0 < r := by linarith [hr.1]
+  rw [Metric.tendsto_nhds]
+  intro δ hδ
+  apply highProbability_of_bounded htight
+  intro R hR
+  let ε := δ / (4 * (1 + R) * R)
+  have hε : 0 < ε := by unfold ε; positivity
+  filter_upwards [hc,he ε hε,hs,
+    hlim.eventually (localSet_mem ht hr),highProbability_atTop P (eventually_gt_atTop 0)]
+    with i hi hs ha hq hn hv
+  rw [Real.dist_eq,sub_zero]
+  have hf := supported ht0 hr0 s hi
+  let v := fluctuation t r Q i.1 i.2
+  let Z := normalizedScore s (central t r) i.1 i.2
+  let L := shapeGain s t r i.1 i.2 (toChart t r (Q i.1 i.2))
+  have h1 : |L - (⟪Z,v⟫ - quadratic t r v)| ≤ ε * (1 + ‖v‖) * ‖v‖ :=
+    shape_gain_taylor s ht0 hr0 hq hf hn hs
+  have hfit := hs 1 ⟨zero_le_one,le_rfl⟩
+  rw [shapePath_one,one_smul] at hfit
+  have h2 := (abs_real_inner_le_norm _ v).trans
+    (mul_le_mul_of_nonneg_right hfit (norm_nonneg _))
+  rw [inner_sub_left,real_inner_smul_left,ha,mul_zero,zero_sub,abs_neg,inner_sub_left] at h2
+  have h3 : ε * (1 + ‖v‖) * ‖v‖ ≤ ε * (1 + R) * R := by
+    change ‖v‖ ≤ R at hv
+    gcongr
+  have h4 : ε * (1 + R) * R = δ / 4 := by unfold ε; field_simp
+  change |L - quadratic t r v| < δ
+  unfold quadratic at h1 ⊢
+  rw [abs_lt]
+  constructor <;> linarith only [(abs_le.mp h1).1,(abs_le.mp h1).2,
+    (abs_le.mp h2).1,(abs_le.mp h2).2,h3,h4,hδ]
+
 theorem shape_gain_limit (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : Maximizes (leftGaps s t r) Q)
     (he : ScoreExpansion s t r Q) :
@@ -90,35 +135,12 @@ theorem shape_gain_limit (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2
       (𝓝 (truth t r)) := by
     rw [← toChart_true ht0 hr0]
     exact (continuousAt_toChart ht0 hr0).tendsto.comp (highProbability_tendsto hc)
-  rw [Metric.tendsto_nhds]
-  intro δ hδ
-  apply highProbability_of_bounded (shape_tight ht hr hm h he)
-  intro R hR
-  let ε := δ / (4 * (1 + R) * R)
-  have hε : 0 < ε := by unfold ε; positivity
-  filter_upwards [h,he ε hε,expansion_at_fit ht hr h he ε hε,
-    hlim.eventually (localSet_mem ht hr),highProbability_atTop P (eventually_gt_atTop 0)]
-    with i hi hs ha hq hn hv
-  rw [Real.dist_eq,sub_zero]
-  have hmax := isMaxOn_toChart s ht0 hr0 hq hi.2
-  have hf := supported ht0 hr0 s (hmax (mem_of_mem_nhds (localSet_mem ht hr)))
-  let v := fluctuation t r Q i.1 i.2
-  let Z := normalizedScore s (central t r) i.1 i.2
-  let L := shapeGain s t r i.1 i.2 (toChart t r (Q i.1 i.2))
-  have h1 : |L - (⟪Z,v⟫ - quadratic t r v)| ≤ ε * (1 + ‖v‖) * ‖v‖ :=
-    shape_gain_taylor s ht0 hr0 hq hf hn hs
-  have h2 := (abs_real_inner_le_norm (Z - op (info t r) v) v).trans
-    (mul_le_mul_of_nonneg_right ha (norm_nonneg _))
-  rw [inner_sub_left] at h2
-  have h3 : ε * (1 + ‖v‖) * ‖v‖ ≤ ε * (1 + R) * R := by
-    change ‖v‖ ≤ R at hv
-    gcongr
-  have h4 : ε * (1 + R) * R = δ / 4 := by unfold ε; field_simp
-  change |L - quadratic t r v| < δ
-  unfold quadratic at h1 ⊢
-  rw [abs_lt]
-  constructor <;> linarith only [(abs_le.mp h1).1,(abs_le.mp h1).2,
-    (abs_le.mp h2).1,(abs_le.mp h2).2,h3,h4,hδ]
+  refine shape_gain_of_control ht hr hlim ?_ (shape_tight ht hr hm h he) ?_ he
+  · filter_upwards [h,hlim.eventually (localSet_mem ht hr)] with i hi hq
+    exact isMaxOn_toChart s ht0 hr0 hq hi.2 (mem_of_mem_nhds (localSet_mem ht hr))
+  · filter_upwards [global_score_zero s ht hr h] with i hi
+    have hv : vec 0 = 0 := by ext j; fin_cases j <;> rfl
+    rw [hi,hv,inner_zero_left]
 
 /-- Total log likelihood gain in the endpoint chart, evaluated on the
 strict support event on which both logarithms are finite. -/

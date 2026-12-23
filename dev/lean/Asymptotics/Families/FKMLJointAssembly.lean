@@ -162,16 +162,16 @@ variable [IsProbabilityMeasure P]
 
 /-- The empirical shape-score expansion for all points of the fitted
 shape segment, with both endpoints at their fitted values. -/
-theorem expansion (s : IIDSample P unitLaw)
+theorem expansion_of_control (s : IIDSample P unitLaw)
     (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
-    {Q : ℕ → Ω → Chart} (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : Maximizes (leftGaps s t r) Q) (hb : MixedBound t r) (hH : HessianControl s t r) :
+    {Q : ℕ → Ω → Chart} (h : FitControl s t r Q)
+    (hb : MixedBound t r) (hH : HessianControl s t r) :
     ScoreExpansion s t r Q := by
   intro ε hε
   obtain ⟨δ,hδ,hcontrol⟩ := hH ε hε
   have ht0 : 0 < t := by linarith [ht.1]
   have hr0 : 0 < r := by linarith [hr.1]
-  have hc := consistent_of_maximizes ht hr _ h
+  have hc := h.consistent
   have hlim : Tendsto (fun i ↦ toChart t r (Q i.1 i.2)) (highProbability P)
       (𝓝 (truth t r)) := by
     rw [← toChart_true ht0 hr0]
@@ -186,7 +186,7 @@ theorem expansion (s : IIDSample P unitLaw)
     intro j
     exact ((s.law j).ae_iff (measurableSet_Ioo.mem : Measurable (fun x : ℝ ↦ x ∈ Ioo (0:ℝ) 1))).mpr
       (ae_restrict_mem measurableSet_Ioo)
-  filter_upwards [mixed_small s ht hr hm h hb ε hε,hcontrol,hp,
+  filter_upwards [mixed_small_of_control s ht hr h hb ε hε,hcontrol,hp,
     highProbability_atTop P (eventually_gt_atTop 0),
     hlim.eventually (Metric.ball_mem_nhds _ (lt_min hd hδ))] with i hmixed hH' hp' hn hq
   intro x hx
@@ -206,5 +206,12 @@ theorem expansion (s : IIDSample P unitLaw)
   rw [← dist_eq_norm,← dist_eq_norm] at hsum
   rw [← dist_eq_norm]
   exact (dist_triangle _ _ _).trans hsum
+
+theorem expansion (s : IIDSample P unitLaw)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    {Q : ℕ → Ω → Chart} (hm : ∀ n, AEMeasurable (Q n) P)
+    (h : Maximizes (leftGaps s t r) Q) (hb : MixedBound t r) (hH : HessianControl s t r) :
+    ScoreExpansion s t r Q :=
+  expansion_of_control s ht hr (fitControl s ht hr hm h) hb hH
 
 end Asymptotics.FKMLJoint

@@ -120,4 +120,6 @@ against truth. The Gaussian quadratic and two optimized Poisson gains
 are independent. A maximum exists for every pairwise distinct sample
 of size at least three. The selector maximizes
 almost surely for all such sizes, even when maximizers are nonunique.
-This dossier provides distribution functions only.
+For [shape profiles](../../../../../dev/research/fkml/fractional_lean.md#shape-profiles-and-confidence-sets)
+with free location and scale, Lean verifies chi-square limits and pointwise
+coverage of the inverted tests. This dossier provides distribution functions only.

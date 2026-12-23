@@ -119,6 +119,56 @@ restriction. This is why a simulation of the joint limit must reuse each
 Poisson realization for its root and gain, and the same Gaussian draw
 for the shape errors and the quadratic term.
 
+## Shape profiles and confidence sets
+
+Suppose $1/2<t,r<1$ and both location and scale are free. Fit once over
+the entire shape square and again under the proposed shape restriction.
+The [profile theorem](../../lean/Asymptotics/Families/FKMLProfileWilks.lean)
+gives the following null laws for twice the difference in optimized log
+likelihoods. Each row uses the same data for both fits.
+
+| Null hypothesis | Direction of free shape movement | Limit | Approximate 95% cutoff |
+|---|---|---|---:|
+| Left shape fixed at $t$ | $(0,1)$ | $\chi^2_1$ | 3.841 |
+| Right shape fixed at $r$ | $(1,0)$ | $\chi^2_1$ | 3.841 |
+| Equal shapes, with $t=r$ | $(1,1)$ | $\chi^2_1$ | 3.841 |
+| Both shapes fixed at $(t,r)$ | $(0,0)$ | $\chi^2_2$ | 5.991 |
+
+These results extend to the intersection of the square with any line
+through truth. For direction $d$, write $P_d$ for projection onto its
+span in the information inner product, with $P_0=0$. The restricted
+shape error converges to $P_d Z$. Each endpoint has the same Poisson
+root as in the unrestricted fit, up to an error vanishing in probability
+on its own scale. The [two gain expansions](../../lean/Asymptotics/Families/FKMLProfileLR.lean)
+contain the same sample power gains. They cancel in the difference, leaving
+
+$$
+2\{\ell_n(\widehat\theta)-\ell_n(\widehat\theta_{\rm null})\}
+\Rightarrow (Z-P_d Z)^\top I(Z-P_d Z).
+$$
+
+For $d\ne0$, the [contrast identity](../../lean/Asymptotics/Families/FKMLProfileContrast.lean)
+writes this as $(v^\top Z)^2/(v^\top I^{-1}v)$ for $v=(-d_2,d_1)$.
+This explains why ordinary chi-square cutoffs work here even though the
+likelihood ratio against a completely specified parameter includes two
+additional Poisson gains.
+
+[Measurable selection](../../lean/Asymptotics/Families/FKMLProfileSelection.lean)
+works for any closed shape set containing truth, with almost sure
+attainment for every $n\ge3$. The chi-square statement uses the line
+or point restriction. The proof allows nonunique finite-sample optima.
+
+To obtain a 95% confidence set for the left shape, retain each candidate
+whose restricted maximum falls within about $1.921$ log likelihood units
+of the unrestricted maximum. For the joint shape region use about $2.996$
+units. The [coverage theorem](../../lean/Asymptotics/Families/FKMLProfileCoverage.lean)
+uses the exact quantiles and proves limiting coverage $p$ for every
+$0<p<1$. It defines membership by existence of a competitive restricted
+fit and proves measurability in the completed sample law at truth.
+Coverage is pointwise. The result gives no finite-sample guarantee or
+connectedness guarantee. It concerns global maxima, so a numerical
+profile still needs a reliable global search.
+
 ## What is optimized
 
 Write $t\in(1/2,1)$ for the shape on this side and $r\in[-1,1]$
@@ -329,5 +379,5 @@ A shape-one contact has density $1/(2\sigma)$.
 
 The Lean consistency result is in probability. The [strong consistency
 argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Constrained likelihood ratios remain a separate
-formalization task. Contact and moving-shape truths are outside this theorem.
+average likelihood tolerances. Profiles with location or scale held fixed,
+contact and moving-shape truths remain outside the shape profile theorem.

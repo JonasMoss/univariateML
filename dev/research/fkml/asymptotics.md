@@ -79,6 +79,9 @@ and the [global four-coordinate law and gain expansion](fractional_lean.md#joint
 for both shapes strictly between one half and one. The [likelihood-ratio
 limit](fractional_lean.md#likelihood-ratio-limit) compares the global
 fit to truth and includes the two independent optimized Poisson gains.
+In a [shape profile](fractional_lean.md#shape-profiles-and-confidence-sets)
+both fits optimize the endpoints, so these terms cancel. Lean verifies
+the resulting chi-square laws for affine shape restrictions through truth.
 
 ## Proof
 

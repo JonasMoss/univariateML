@@ -188,28 +188,21 @@ theorem path_dist (t r : ℝ) (q : Chart) (hx : x ∈ Icc (0 : ℝ) 1) :
 
 end Mixed
 
-theorem mixed_small (s : IIDSample P unitLaw)
+/-- Inputs shared by unrestricted and shape-restricted fits. -/
+structure FitControl (s : IIDSample P unitLaw) (t r : ℝ) (Q : ℕ → Ω → Chart) : Prop where
+  consistent : Consistent P Q (trueParam t r)
+  left : LocalFits t r (orientedLeft s) (fun n w ↦ (report t r Q n w).1)
+  right : LocalFits r t (orientedRight s) (fun n w ↦ (report t r Q n w).2)
+  tight : BoundedInProbability P (report t r Q)
+
+theorem fitControl (s : IIDSample P unitLaw)
     (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     {Q : ℕ → Ω → Chart} (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : Maximizes (leftGaps s t r) Q) (hb : MixedBound t r) (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ i in highProbability P, ∀ x ∈ Icc (0:ℝ) 1,
-      let q := shapePath t r (toChart t r (Q i.1 i.2)) x
-      ‖(√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r q (s.obs j i.2)) -
-        (√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r ((0,0),q.2)
-          (s.obs j i.2))‖ ≤ ε := by
-  obtain ⟨C,hC,U,hU,hbound⟩ := hb
-  obtain ⟨a,ha,hsub⟩ := Metric.mem_nhds_iff.mp hU
+    (h : Maximizes (leftGaps s t r) Q) :
+    FitControl s t r Q := by
   let Z := fun n w ↦ toChart t r (Q n w)
-  have ht0 : 0 < t := by linarith [ht.1]
-  have hr0 : 0 < r := by linarith [hr.1]
-  have hc := consistent_of_maximizes ht hr _ h
-  have hlim : Tendsto (fun i ↦ Z i.1 i.2) (highProbability P) (𝓝 (truth t r)) := by
-    rw [← toChart_true ht0 hr0]
-    exact (continuousAt_toChart ht0 hr0).tendsto.comp (highProbability_tendsto hc)
   obtain ⟨S,hS,hmax⟩ := regular_max s ht hr h
   obtain ⟨hl,hu⟩ := mle_localFits s ht hr hS Z hmax
-  obtain ⟨K,hK,hk⟩ := Mixed.sum_control ht hr (orientedLeft s) (H:=fun n w ↦ (Z n w).1.1) hl
-  obtain ⟨L,hL,hl'⟩ := Mixed.sum_control hr ht (orientedRight s) (H:=fun n w ↦ (Z n w).1.2) hu
   let := poissonLaw_probability (1 / t)
   let := poissonLaw_probability (1 / r)
   let := (Measure.isProbabilityMeasure_map_iff
@@ -221,7 +214,29 @@ theorem mixed_small (s : IIDSample P unitLaw)
   have hm' (n : ℕ) : AEMeasurable (Z n) P :=
     (measurable_toChart t r).comp_aemeasurable (hm n)
   have htight := boundedInProbability_of_limit (mle_endpoints s ht hr hS Z hm' hmax)
-  apply highProbability_of_bounded htight
+  exact ⟨consistent_of_maximizes ht hr _ h,hl,hu,htight⟩
+
+theorem mixed_small_of_control (s : IIDSample P unitLaw)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    {Q : ℕ → Ω → Chart} (h : FitControl s t r Q)
+    (hb : MixedBound t r) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ i in highProbability P, ∀ x ∈ Icc (0:ℝ) 1,
+      let q := shapePath t r (toChart t r (Q i.1 i.2)) x
+      ‖(√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r q (s.obs j i.2)) -
+        (√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r ((0,0),q.2)
+          (s.obs j i.2))‖ ≤ ε := by
+  obtain ⟨C,hC,U,hU,hbound⟩ := hb
+  obtain ⟨a,ha,hsub⟩ := Metric.mem_nhds_iff.mp hU
+  let Z := fun n w ↦ toChart t r (Q n w)
+  have ht0 : 0 < t := by linarith [ht.1]
+  have hr0 : 0 < r := by linarith [hr.1]
+  have hc := h.consistent
+  have hlim : Tendsto (fun i ↦ Z i.1 i.2) (highProbability P) (𝓝 (truth t r)) := by
+    rw [← toChart_true ht0 hr0]
+    exact (continuousAt_toChart ht0 hr0).tendsto.comp (highProbability_tendsto hc)
+  obtain ⟨K,hK,hk⟩ := Mixed.sum_control ht hr (orientedLeft s) (H:=fun n w ↦ (Z n w).1.1) h.left
+  obtain ⟨L,hL,hl'⟩ := Mixed.sum_control hr ht (orientedRight s) (H:=fun n w ↦ (Z n w).1.2) h.right
+  apply highProbability_of_bounded h.tight
   intro R hR
   have he := ((Mixed.rate_zero ht.1 K L).add (Mixed.rate_zero hr.1 K L)).const_mul (C*R*(1+K+L))
   rw [zero_add,mul_zero] at he
@@ -244,5 +259,16 @@ theorem mixed_small (s : IIDSample P unitLaw)
     ht hr hK hL hC (Nat.cast_pos.mpr hn) h1 h2 hi.1 hj.1 hi.2 hj.2 hR'.1 hR'.2 ?_) hi'.le
   intro j hj'
   exact hbound _ hpath _ (hi.1 j hj').2 (hj.1 j hj').2
+
+theorem mixed_small (s : IIDSample P unitLaw)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    {Q : ℕ → Ω → Chart} (hm : ∀ n, AEMeasurable (Q n) P)
+    (h : Maximizes (leftGaps s t r) Q) (hb : MixedBound t r) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ i in highProbability P, ∀ x ∈ Icc (0:ℝ) 1,
+      let q := shapePath t r (toChart t r (Q i.1 i.2)) x
+      ‖(√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r q (s.obs j i.2)) -
+        (√(i.1:ℝ))⁻¹ • vec (∑ j ∈ Finset.range i.1, fittedScore t r ((0,0),q.2)
+          (s.obs j i.2))‖ ≤ ε :=
+  mixed_small_of_control s ht hr (fitControl s ht hr hm h) hb ε hε
 
 end Asymptotics.FKMLJoint

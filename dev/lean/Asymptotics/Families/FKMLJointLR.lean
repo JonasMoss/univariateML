@@ -80,7 +80,7 @@ theorem likelihood_ratio (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈
     (show Continuous (fun x : ℝ ↦ 2 * x) by fun_prop)
 
 omit [IsProbabilityMeasure P] in
-private theorem chart_sum (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
+theorem chart_sum (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
     {n : ℕ} {w : Ω} {q : Chart} (hq : toChart t r q ∈ localSet t r)
     (hc : likelihood s t r n w (truth t r) ≤ likelihood s t r n w (toChart t r q)) :
     extendedTotal (leftGaps s t r) logE n w q =

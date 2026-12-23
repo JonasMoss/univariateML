@@ -67,12 +67,12 @@ private theorem close_of_tests {X Y : ℕ → Ω → Pair}
   exact (dist_triangle_right _ _ x).trans_lt
     ((add_lt_add_of_le_of_lt (hi x hx hb') (Metric.mem_ball.mp hb')).trans_eq (add_halves δ))
 
-theorem report_close (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
-    {Q : ℕ → Ω → Chart} (h : Maximizes (leftGaps s t r) Q) :
+theorem report_close_of_local (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+    {Q : ℕ → Ω → Chart}
+    (hl : LocalFits t r (orientedLeft s) (fun n w ↦ (report t r Q n w).1))
+    (hu : LocalFits r t (orientedRight s) (fun n w ↦ (report t r Q n w).2)) :
     TendstoInMeasure P (fun n w ↦ report t r Q n w - roots s ht hr n w)
       atTop (fun _ ↦ 0) := by
-  obtain ⟨S,hS,hmax⟩ := regular_max s ht hr h
-  obtain ⟨hl,hu⟩ := mle_localFits s ht hr hS (fun n w ↦ toChart t r (Q n w)) hmax
   apply close_of_tests (roots_bound s ht hr)
   intro u v
   have hd := pair_disagreement s ht hr (report t r Q) (by
@@ -92,6 +92,14 @@ theorem report_close (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Fra
   ext w
   simp only [mem_union,Set.mem_sdiff,mem_inter_iff,mem_preimage,mem_prod,mem_Ioi,mem_ofPred,roots]
   tauto
+
+theorem report_close (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+    {Q : ℕ → Ω → Chart} (h : Maximizes (leftGaps s t r) Q) :
+    TendstoInMeasure P (fun n w ↦ report t r Q n w - roots s ht hr n w)
+      atTop (fun _ ↦ 0) := by
+  obtain ⟨S,hS,hmax⟩ := regular_max s ht hr h
+  obtain ⟨hl,hu⟩ := mle_localFits s ht hr hS (fun n w ↦ toChart t r (Q n w)) hmax
+  exact report_close_of_local s ht hr hl hu
 
 set_option maxHeartbeats 800000 in -- Compare the nested product reports under Slutsky.
 /-- The full fitted vector and the gain on a single limit probability space. -/
