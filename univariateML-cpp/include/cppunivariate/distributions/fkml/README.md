@@ -113,7 +113,10 @@ The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lea
 verify the centered power criterion and its limiting maximizer in Lean.
 For two strictly fractional true shapes Lean proves global consistency
 in probability, measurable selection and independent Poisson endpoint
-limits over the full fitted square. A maximum exists for every
+limits over the full fitted square. The two shape errors have a joint
+Gaussian limit after root-n scaling, independent of both endpoint roots.
+Lean also verifies the expansion of the optimized likelihood gain.
+A maximum exists for every
 pairwise distinct sample of size at least three. The selector maximizes
 almost surely for all such sizes, even when maximizers are nonunique.
 This dossier provides distribution functions only.

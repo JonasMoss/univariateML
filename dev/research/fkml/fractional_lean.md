@@ -1,4 +1,4 @@
-# Fractional FKML endpoints in Lean
+# Joint fractional FKML maximum likelihood in Lean
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) ·
 [Pointwise estimator laws](asymptotics.md) · [Contact edges](contact.md)
@@ -11,6 +11,70 @@ roots even though the fit estimates both shapes from the same sample.
 Lean proves [global consistency and measurable selection](#local-and-global-scope)
 with both shapes fitted over the full square $[-1,1]^2$. On a single
 probability-one event the selector maximizes globally for every $n\ge3$.
+
+## Joint law and likelihood gain
+
+The [joint theorem](../../lean/Asymptotics/Families/FKMLJointTheorem.lean)
+covers every measurable selection that maximizes globally with probability
+tending to one (`FKMLJoint.mle`). The theorem `FKMLJoint.exists_mle`
+also constructs such a selection. Write $t,r$ for the two true shapes,
+$L,R$ for the true endpoints and $I$ for the covariance of the
+[shape score at fixed endpoints](../../lean/Asymptotics/Families/FKMLJointScore.lean).
+For $1/2<t,r<1$ the limit is
+
+$$
+\left(
+\frac{t n^t}{\sigma_0}(L-\widehat L),
+\frac{r n^r}{\sigma_0}(\widehat R-R),
+\sqrt n\begin{pmatrix}\widehat t-t\\\widehat r-r\end{pmatrix}
+\right)
+\Rightarrow (A_{1/t},B_{1/r},Z),
+\qquad Z\sim N_2(0,I^{-1}).
+$$
+
+The three blocks are mutually independent. The two entries of $Z$ can
+be correlated. The Poisson roots $A$ and $B$ use separate point processes
+even when $t=r$. Lean uses true left gap units, with a conversion to
+right gap units for the second endpoint.
+
+The proof uses the following steps.
+
+1. [Window events and scores](../../lean/Asymptotics/Families/FKMLJointWindows.lean)
+   separate the rare observations near either endpoint from the normalized
+   score sum. [Threshold comparisons](../../lean/Asymptotics/Families/FKMLJointTransfer.lean)
+   transfer the independence to the fitted endpoints.
+2. [The population derivative](../../lean/Asymptotics/Families/FKMLJointPopulation.lean)
+   equals $-I$. A [uniform strong law](../../lean/Asymptotics/Families/FKMLJointUniform.lean)
+   controls the empirical derivative along the entire shape segment.
+   [Endpoint displacement bounds](../../lean/Asymptotics/Families/FKMLJointMovement.lean)
+   allow that segment to use the fitted endpoints.
+3. The [score expansion](../../lean/Asymptotics/Families/FKMLJointAssembly.lean)
+   has error $o_P(1+\|Z_n\|)$ for the scaled shape error $Z_n$.
+   [Linearization](../../lean/Asymptotics/Families/FKMLJointLinear.lean)
+   therefore gives tightness and the Gaussian limit without assuming a shape rate.
+
+More precisely, `FKMLJoint.asymptotic_linearity` gives the representation
+on the same uniform observations $U_i$ used to generate the sample.
+Writing $s$ for the fixed-endpoint shape score,
+
+$$
+Z_n=I^{-1}\frac{1}{\sqrt n}\sum_{i=1}^n s(U_i)+o_P(1).
+$$
+
+For the same fit, [the gain expansion](../../lean/Asymptotics/Families/FKMLJointMLE.lean)
+gives
+
+$$
+\ell_n(\widehat\theta)-\ell_n(\theta_0)
+=G_{L,n}+G_{R,n}+\tfrac12 Z_n^\top I Z_n+o_P(1).
+$$
+
+The two $G$ terms are [separately optimized centered power log likelihoods](../../lean/Asymptotics/Families/FKMLJointGainOracle.lean)
+on the original sample gaps. Lean evaluates the real log sums on the
+event of strict support, whose probability tends to one. Each power gain
+has a marginal limit. These suffice to prove tightness of the total gain
+(`FKMLJoint.mle_gain_tight`). Proving their joint convergence with the score is
+still needed for the distribution of the total gain.
 
 ## What is optimized
 
@@ -222,6 +286,6 @@ A shape-one contact has density $1/(2\sigma)$.
 
 The Lean consistency result is in probability. The [strong consistency
 argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. The joint Gaussian shape block, independence
-from the endpoints, full likelihood gain and constrained fits remain separate
-formalization tasks. Contact and moving-shape truths are outside this theorem.
+average likelihood tolerances. The joint limit of the optimized gains
+and constrained fits remain separate formalization tasks. Contact and
+moving-shape truths are outside this theorem.

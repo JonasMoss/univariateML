@@ -75,8 +75,9 @@ precise scope of the machine-checked fractional endpoint laws. The
 [score argument](fractional_lean.md#from-the-four-parameter-likelihood-to-independent-endpoint-limits)
 allows both shapes to vary and avoids a separate fitted clearance estimate.
 Lean now proves the [local chart conditions](fractional_lean.md#how-lean-discharges-regularchart)
-and the [local MLE endpoint law](fractional_lean.md#local-and-global-scope)
-for both shapes strictly between one half and one.
+and the [global four-coordinate law and gain expansion](fractional_lean.md#joint-law-and-likelihood-gain)
+for both shapes strictly between one half and one. The distribution of the
+full gain remains open in Lean.
 
 ## Proof
 

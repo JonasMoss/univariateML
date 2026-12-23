@@ -124,12 +124,22 @@ private theorem decompose (t r p h : ℝ) :
   simp only [add_zero, div_eq_mul_inv]
   ring
 
-theorem assembly {S : Set Chart} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+/-- Keep the normalization explicit for integrating scores along a likelihood path. -/
+def ScaledEstimate (t r : ℝ) (S : Set Chart) :=
+  ∃ C η : ℝ, 0 < C ∧ η ∈ Ioo (0 : ℝ) 1 ∧ ∃ G : ℝ → ℝ,
+    Measurable G ∧ Integrable G unitLaw ∧ (∀ x, 0 ≤ G x) ∧
+    ∀ q ∈ S, ∀ p ∈ Ioo (0 : ℝ) 1, ∀ u ∈ Ioo (0 : ℝ) 1,
+      gap q.2.1 q.2.2 u =
+        (1 + q.2.1 / q.2.2) * (gap t r p + q.1.1) / spanUnits t r q →
+      ScorePath t r C η ‖q - truth t r‖ (G p) p q.1.1 (endpointScore q.2.1 q.2.2 u *
+        ((1 / t - 1) / (spanUnits t r q * (1 / q.2.1 - 1))))
+
+theorem assembly_scaled {S : Set Chart} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ioo (1 / 2 : ℝ) 1) (hη : η ∈ Ioo (0 : ℝ) 1)
     (hS : ∀ q ∈ S, q.2.1 ∈ Ioo (1 / 2 : ℝ) 1 ∧ q.2.2 ∈ Ioo (1 / 2 : ℝ) 1 ∧
       η ≤ 1 / q.2.1 - 1 ∧ spanUnits t r q ∈ Icc (1 : ℝ) 4 ∧ ‖q - truth t r‖ ≤ 1 / 64)
     (hn : ∃ K > 0, Near t r η K)
-    (hf : ∃ K > 0, Far t r η K) : PathEstimate t r S := by
+    (hf : ∃ K > 0, Far t r η K) : ScaledEstimate t r S := by
   obtain ⟨N,hN,near⟩ := hn
   obtain ⟨F,hF,far⟩ := hf
   have ht0 : 0 < t := by linarith [ht.1]
@@ -167,7 +177,6 @@ theorem assembly {S : Set Chart} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   let D := ‖q-truth t r‖
   have hD0 : 0 ≤ D := norm_nonneg _
   have hh : |q.1.1| ≤ D := by simp [D,truth,Prod.norm_def,Real.norm_eq_abs]
-  refine ⟨a,?_⟩
   intro p hp u hu he
   let y := gap t r p
   let B := (1+|log p|)/y + (1+|log (1-p)|)/gap r t (1-p)
@@ -222,5 +231,15 @@ theorem assembly {S : Set Chart} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     exact add_le_add (hfar.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hF' hD0) hB)) ((far_step h hβ hh hD).trans
         (mul_le_mul_of_nonneg_right h512 hD0))
+
+theorem assembly {S : Set Chart} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ioo (1 / 2 : ℝ) 1) (hη : η ∈ Ioo (0 : ℝ) 1)
+    (hS : ∀ q ∈ S, q.2.1 ∈ Ioo (1 / 2 : ℝ) 1 ∧ q.2.2 ∈ Ioo (1 / 2 : ℝ) 1 ∧
+      η ≤ 1 / q.2.1 - 1 ∧ spanUnits t r q ∈ Icc (1 : ℝ) 4 ∧ ‖q - truth t r‖ ≤ 1 / 64)
+    (hn : ∃ K > 0, Near t r η K)
+    (hf : ∃ K > 0, Far t r η K) : PathEstimate t r S := by
+  obtain ⟨C, η', hC, hη', G, hm, hi, hg, he⟩ := assembly_scaled ht hr hη hS hn hf
+  exact ⟨C, η', hC, hη', G, hm, hi, hg, fun q hq ↦
+    ⟨(1 / t - 1) / (spanUnits t r q * (1 / q.2.1 - 1)), he q hq⟩⟩
 
 end Asymptotics.FKMLFractional.Path

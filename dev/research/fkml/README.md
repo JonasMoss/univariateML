@@ -142,7 +142,8 @@ laws certifies the output of the numerical search.
   moving sample-gap transfers for a convergent probability spacing.
 * [Fractional Poisson results](fractional_lean.md) cover the power likelihood,
   its maximizer and gain, independence of unequal endpoint roots and
-  the endpoint law for a [measurable global four-parameter MLE](../../lean/Asymptotics/Families/FKMLGlobalMLE.lean).
+  the [joint law of a measurable global four-parameter MLE](../../lean/Asymptotics/Families/FKMLJointTheorem.lean).
+  The Gaussian shape vector is independent of both endpoint roots.
   Lean proves consistency in probability over the fitted square for two fractional true shapes.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
@@ -151,14 +152,14 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Strong consistency, the joint shape and endpoint law and exact contact
+Strong consistency, the full gain distribution and exact contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
-  Asymptotics.Families.FKMLGlobalMLE Asymptotics.Families.FKMLFractionalCounts \
+  Asymptotics.Families.FKMLJointTheorem Asymptotics.Families.FKMLFractionalCounts \
   Asymptotics.Families.FKMLFractionalDensity \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact

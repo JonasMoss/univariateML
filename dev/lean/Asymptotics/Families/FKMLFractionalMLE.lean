@@ -243,25 +243,15 @@ structure RegularChart (t r : ℝ) (S : Set Chart) : Prop where
 def scaledReport (t r : ℝ) (Q : ℕ → Ω → Chart) (n : ℕ) (w : Ω) :=
   ((n : ℝ) ^ t * (Q n w).1.1, (n : ℝ) ^ r * (Q n w).1.2)
 
-/-- Endpoint law of a measurable four-parameter maximizing selection.
-It suffices to maximize on the indicated open set with high probability. -/
-theorem mle_endpoints [IsProbabilityMeasure P] (s : IIDSample P unitLaw)
+/-- Both sides of a maximizing fit satisfy the residual theorem hypotheses. -/
+theorem mle_localFits [IsProbabilityMeasure P] (s : IIDSample P unitLaw)
     (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     {S : Set Chart} (hS : RegularChart t r S)
-    (Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)
+    (Q : ℕ → Ω → Chart)
     (hmax : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ S ∧
       IsMaxOn (likelihood s t r i.1 i.2) S (Q i.1 i.2)) :
-    let := poissonLaw_probability (1 / t)
-    let := poissonLaw_probability (1 / r)
-    let := (Measure.isProbabilityMeasure_map_iff
-      (measurable_poissonRoot (1 / t)).aemeasurable).mpr
-        (inferInstance : IsProbabilityMeasure (poissonLaw (1 / t)))
-    let := (Measure.isProbabilityMeasure_map_iff
-      (measurable_poissonRoot (1 / r)).aemeasurable).mpr
-        (inferInstance : IsProbabilityMeasure (poissonLaw (1 / r)))
-    TendstoInDistribution (scaledReport t r Q) atTop id (fun _ ↦ P)
-      (((poissonLaw (1 / t)).map (poissonRoot (1 / t))).prod
-        ((poissonLaw (1 / r)).map (poissonRoot (1 / r)))) := by
+    LocalFits t r (orientedLeft s) (fun n w ↦ (scaledReport t r Q n w).1) ∧
+    LocalFits r t (orientedRight s) (fun n w ↦ (scaledReport t r Q n w).2) := by
   have ht' : 0 < t := by linarith [ht.1]
   have hr' : 0 < r := by linarith [hr.1]
   obtain ⟨R, hR, hb⟩ := hS.bounded
@@ -288,10 +278,7 @@ theorem mle_endpoints [IsProbabilityMeasure P] (s : IIDSample P unitLaw)
     refine ⟨hq, ?_, both_slices s ht' hr' hn h₁ h₂ hc' hm'⟩
     exact le_of_not_gt fun h ↦ ho ⟨_, hq, h.le,
       hc'.trans (le_add_of_nonneg_right zero_le_one)⟩
-  apply fitted_pair s ht hr (scaledReport t r Q)
-  · intro n
-    unfold scaledReport
-    fun_prop
+  constructor
   · exact local_transfer ht (orientedLeft s) (fun _ _ ↦ inside_mem _) hS.left Q hK
       (hfit.mono fun _ h ↦ ⟨h.1, h.2.1, h.2.2.1⟩)
   · refine local_transfer hr (orientedRight s) ?_ hS.right
@@ -303,5 +290,28 @@ theorem mle_endpoints [IsProbabilityMeasure P] (s : IIDSample P unitLaw)
     refine ⟨⟨_, hi.1, rfl⟩, ?_, hi.2.2.2⟩
     simpa only [flipSide, truth, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, Prod.fst_sub,
       Prod.snd_sub, max_comm, max_left_comm, max_assoc] using hi.2.1
+
+theorem mle_endpoints [IsProbabilityMeasure P] (s : IIDSample P unitLaw)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    {S : Set Chart} (hS : RegularChart t r S)
+    (Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)
+    (hmax : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ S ∧
+      IsMaxOn (likelihood s t r i.1 i.2) S (Q i.1 i.2)) :
+    let := poissonLaw_probability (1 / t)
+    let := poissonLaw_probability (1 / r)
+    let := (Measure.isProbabilityMeasure_map_iff
+      (measurable_poissonRoot (1 / t)).aemeasurable).mpr
+        (inferInstance : IsProbabilityMeasure (poissonLaw (1 / t)))
+    let := (Measure.isProbabilityMeasure_map_iff
+      (measurable_poissonRoot (1 / r)).aemeasurable).mpr
+        (inferInstance : IsProbabilityMeasure (poissonLaw (1 / r)))
+    TendstoInDistribution (scaledReport t r Q) atTop id (fun _ ↦ P)
+      (((poissonLaw (1 / t)).map (poissonRoot (1 / t))).prod
+        ((poissonLaw (1 / r)).map (poissonRoot (1 / r)))) := by
+  obtain ⟨hl,hr'⟩ := mle_localFits s ht hr hS Q hmax
+  apply fitted_pair s ht hr (scaledReport t r Q) _ hl hr'
+  intro n
+  unfold scaledReport
+  fun_prop
 
 end Asymptotics.FKMLFractional
