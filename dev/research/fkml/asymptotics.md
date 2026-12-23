@@ -71,7 +71,9 @@ different rates $n^{0.6},n^{0.9}$ and the two free shapes retain a
 joint root-$n$ Gaussian law.
 
 See the [Lean results and residual test](fractional_lean.md) for the
-precise scope of the machine-checked fractional endpoint laws.
+precise scope of the machine-checked fractional endpoint laws. The
+[score argument](fractional_lean.md#from-the-four-parameter-likelihood-to-independent-endpoint-limits)
+allows both shapes to vary and avoids a separate fitted clearance estimate.
 
 ## Proof
 

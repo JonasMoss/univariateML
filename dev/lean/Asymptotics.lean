@@ -1,18 +1,31 @@
 module
 
 public import Asymptotics.Families.FKMLWindows
+public import Asymptotics.Families.FKMLFractionalAbsorb
+public import Asymptotics.Families.FKMLFractionalCentered
+public import Asymptotics.Families.FKMLFractionalChange
 public import Asymptotics.Families.FKMLFractionalConcave
 public import Asymptotics.Families.FKMLFractionalCounts
+public import Asymptotics.Families.FKMLFractionalCover
 public import Asymptotics.Families.FKMLFractionalDensity
+public import Asymptotics.Families.FKMLFractionalDerivative
 public import Asymptotics.Families.FKMLFractionalEdge
+public import Asymptotics.Families.FKMLFractionalIntegrable
 public import Asymptotics.Families.FKMLFractionalLaw
+public import Asymptotics.Families.FKMLFractionalLocalization
+public import Asymptotics.Families.FKMLFractionalMLE
+public import Asymptotics.Families.FKMLFractionalMean
 public import Asymptotics.Families.FKMLFractionalMeasurable
+public import Asymptotics.Families.FKMLFractionalMoment
 public import Asymptotics.Families.FKMLFractionalOptimal
 public import Asymptotics.Families.FKMLFractionalOracle
 public import Asymptotics.Families.FKMLFractionalPair
+public import Asymptotics.Families.FKMLFractionalRemainder
+public import Asymptotics.Families.FKMLFractionalResidual
 public import Asymptotics.Families.FKMLFractionalRoot
 public import Asymptotics.Families.FKMLFractionalTail
 public import Asymptotics.Families.FKMLFractionalTransfer
+public import Asymptotics.Families.FKMLFractionalWindow
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic
