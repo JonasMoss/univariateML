@@ -6,7 +6,9 @@ mkdir -p "$TMPDIR" build/js
 source "${EMSDK:-$HOME/emsdk}/emsdk_env.sh" >/dev/null
 export EM_CACHE="$PWD/build/em-cache" EMCC_CORES="${EMCC_CORES:-4}"
 python3 bindings/js/generate.py ${JS_FAMILIES:+--families "$JS_FAMILIES"}
-boost=$(Rscript -e 'cat(system.file("include", package="BH"))')
+# Distribution packages of BH may ship no headers (Debian, Ubuntu).
+boost=${BOOST_INCLUDE_DIR:-$(Rscript -e 'cat(system.file("include", package="BH"))')}
+test -f "$boost/boost/version.hpp" || { echo "No Boost headers in '$boost'; set BOOST_INCLUDE_DIR" >&2; exit 1; }
 affinity=()
 if command -v taskset >/dev/null; then
   js_build_cpus=$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:4])))')

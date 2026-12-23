@@ -15,7 +15,9 @@ double nq(double x,bool b){return cppunivariate::special::fs_normal_q(x,b);}
 double gp(double x,double a,bool b,bool l){return cppunivariate::special::fs_gamma_p(x,a,b,l);}
 double gq(double x,double a,bool b){return cppunivariate::special::fs_gamma_q(x,a,b);}
 CPP
-boost=$(Rscript -e 'cat(system.file("include", package="BH"))')
+# Distribution packages of BH may ship no headers (Debian, Ubuntu).
+boost=${BOOST_INCLUDE_DIR:-$(Rscript -e 'cat(system.file("include", package="BH"))')}
+test -f "$boost/boost/version.hpp" || { echo "No Boost headers in '$boost'; set BOOST_INCLUDE_DIR" >&2; exit 1; }
 for opt in O0 O2; do
  c++ -std=c++17 -"$opt" -Ibuild/scratch/baseline-include -I"$boost" -c build/scratch/seam-probe.cpp -o build/scratch/seam-before.o
  c++ -std=c++17 -"$opt" -IunivariateML-cpp/include -I"$boost" -c build/scratch/seam-probe.cpp -o build/scratch/seam-after.o

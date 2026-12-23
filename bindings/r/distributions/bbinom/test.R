@@ -235,8 +235,11 @@ test_that("uncertified bbinom coefficients meet the local accuracy contract", {
 
 test_that("large-count beta-binomial logLik retains the exact-input reference", {
   x <- c(1000000,1000001,1000003,1000008,1000011)
-  fit <- mlbbinom(x,size=NULL,alpha=1.9337387365835597,beta=2.9406650178896676)
+  fit <- mlbbinom(x,size=1000019,alpha=1.9337387365835597,beta=2.9406650178896676)
   expect_equal(as.numeric(logLik(fit)),-164.81779817797852,tolerance=1e-10)
+  # Free size: the 60-digit profile peaks at size 2003591.
+  fit <- mlbbinom(x,size=NULL,alpha=1.9337387365835597,beta=2.9406650178896676)
+  expect_equal(as.numeric(logLik(fit)),-70.614524613750582,tolerance=1e-10)
 })
 
 test_that("beta-binomial size-zero maxima honor holds and return two shape witnesses", {
