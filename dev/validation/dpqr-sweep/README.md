@@ -92,7 +92,7 @@ settle a family.
 ## Triage of `a34204873`
 
 Seeds 11 and 21 to 24 on that commit, then 501 to 504, 601 to 604, 701, 702 and
-801 to 803 during and after the fixes. Every confirmed class:
+801 to 803 during and after the fixes, and 801 and 901 to 903 on `d1fde79d5`. Every confirmed class:
 
 | family | error | state |
 |---|---|---|
@@ -113,6 +113,9 @@ tails shared the mistake, which is the first blind spot listed above.
 
 The regression tests are in the families' `test.cpp`. Not errors:
 
+- `plgamma` at a shape of 1.3e15 (seed 903) is 3e-9 off, where one ulp of the
+  shape or the rate moves it by 1.5e-8.
+- `qbnbinom` takes about 1 s at some parameters near 1e-70 (seed 903).
 - `cmp` quantiles at `nu` near 0.1 took up to 4 s in the normal build, 0.3 s in the
   double-only one.
 - NaN margins of concentrated shapes (`betapr`, `gb2`, `genbeta`, `fpareto`,

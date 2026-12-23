@@ -15,6 +15,7 @@ are different kinds of evidence.
 | [d/p/q ulp distance to the truth tables](dpqr-ulp/README.md) (2026-12-22, before and after the accuracy pass) | see its README | independent numerical, tabulated points only | manual |
 | [Beta tails and quantiles with two large shapes](beta-large/references.py) | references: see the script; test: `just cpp-test` | independent numerical, 24 points | ordinary |
 | [Silent failures found and fixed in December 2026](silent-failures/README.md) | references: the scripts there; tests: `just cpp-test` | independent numerical, regression points and sweeps | ordinary |
+| [Random d/p/q sweep](dpqr-sweep/README.md) of every base family; a clean run is not proof of accuracy | `just dpqr-sweep [--seed S --budget SECONDS] [family ...]` | random contradictions judged by a high-precision referee | ordinary, five minutes on one core |
 | [Correctly rounded d/p/q of exp, weibull and logis](../research/evaluations/2026-12-22-rounded-dpqr.md), usable as an oracle | `just cpp-test` | written proofs; independent numerical | ordinary |
 | C++ shared targets: BFGS, sampling, no-throw, CMP, tails | `just cpp-test` | internal identities, finite examples | ordinary |
 | R golden regression, conformance | `just test` | independent reference comparisons; interface contracts | ordinary, tarball check |
@@ -424,6 +425,28 @@ tolerances and their code definitions; results including failures, permitted
 failures, skips and missing coverage. Record whether references and fixtures
 were regenerated and their diffs. Dated [evaluation reports](../research/evaluations/)
 are historical evidence for their tested revisions, not live coverage claims.
+
+## Platforms last checked
+
+On 2026-12-22 and 23, Linux x86-64 only (Ubuntu 24.04, g++ 13.3.0), issue 116:
+
+- **C++ with Boost 1.87.0:** the full ctest suite passes with 80-bit
+  intermediates and with `BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS`.
+- **R 4.3.3, Rcpp 1.0.12, BH 1.87.0-1:** `just regen` works and the full R tier
+  passes (68,697 passed, one skipped).
+- **WebAssembly, Emscripten 6.0.13, BH 1.93.0-1, Node 22.24.0:** 612 of 612 tests
+  pass. The 288,959 truth checks passed on `a34204873`.
+- **Exhausted series and roots:** with iteration caps forced down to 3 and 12,
+  Boost 1.87 reports every exhausted cap that 1.83 reports. Neither reports
+  `tgamma_small_upper_part`, which stops ten terms before the cap that is
+  checked. That should not matter at the default cap.
+
+The three suites used the sources of `d1fde79d5`. Not run: macOS,
+Windows, ARM, clang, `R CMD check`, and the site and browser checks.
+
+Ubuntu's `r-cran-bh` contains no headers, and R then falls back to the system
+Boost, so record the Boost version and not only BH's. Ubuntu's `just` 1.21 cannot
+parse the Justfile.
 
 ## GitHub Actions CI
 
