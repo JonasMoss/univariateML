@@ -8,6 +8,7 @@
 namespace cppunivariate { namespace missing_detail {
 // Shared beta log-coordinate bridge. Contract and numerical limitations:
 // dev/research/evaluations/2026-10-31-step7-routines.md (repository root).
+typedef special::compensated_log::Number Number;
 inline double softplus(double x) { return std::fmax(x,0)+std::log1p(std::exp(-std::abs(x))); }
 inline double logprob(double p,bool log_p) {
  if(std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return std::numeric_limits<double>::quiet_NaN();
@@ -78,6 +79,8 @@ inline double beta_large_log(double lx,double ly,double a,double b,bool lower) {
  if(!(error/t.mills<=2.5e-11*std::max(1.0,std::abs(t.log)))) return special::kNaN;
  return lower==small_lower?t.log:special::fs_log1mexp(t.log);
 }
+constexpr double beta_small_shape=1.0/32;
+inline Number log_beta_defect(double A,double B);
 inline double beta_log(double lx,double ly,double a,double b,bool lower) {
  // Exact unit/two-shape antiderivatives bypass backend normalizers that
  // lose relative tail accuracy when long-double promotion is unavailable.
@@ -105,6 +108,15 @@ inline double beta_log(double lx,double ly,double a,double b,bool lower) {
  }
  if(a==2) return beta_log(ly,lx,b,a,!lower);
  if(special::beta_large::applies(a,b)) return beta_large_log(lx,ly,a,b,lower);
+ // A coordinate below the normal range has no digits left, and a small shape
+ // keeps its tail visible: I_x(a,b)=x^a/(a*B(a,b)) up to relative a*b*x.
+ if(a<=beta_small_shape && lx<-690 && lx+std::log1p(b)<-40) {
+  const Number defect=log_beta_defect(a,b);
+  const auto tails=cppunivariate::special::tails_from_log_hazard(
+    std::log(a)+std::log((defect.high-lx)+defect.low),true);
+  return lower?tails.lower:tails.upper;
+ }
+ if(b<=beta_small_shape && ly<-690 && ly+std::log1p(a)<-40) return beta_log(ly,lx,b,a,!lower);
  const double p=lx<-.6931471805599453 ? cppunivariate::special::ibeta(a,b,std::exp(lx)) : cppunivariate::special::ibetac(b,a,std::exp(ly));
  const double q=ly<-.6931471805599453 ? cppunivariate::special::ibeta(b,a,std::exp(ly)) : cppunivariate::special::ibetac(a,b,std::exp(lx));
  if(p<=q) {
@@ -292,7 +304,6 @@ inline double beta_logit_q(double lp,double a,double b,bool lower) {
 // from the coordinate s<=1/2 nearest an endpoint on its natural scale and
 // compares the tail there with the caller's own probability. Newton's step is
 // kept as a second word, so odds, powers and roots of s round only once.
-typedef special::compensated_log::Number Number;
 // 1-exp(x) for x<0. expm1 alone would round a complement that a large shape
 // then magnifies.
 inline Number one_minus_exp(Number x) {
@@ -327,7 +338,6 @@ struct BetaPoint {
 // log(A*B(A,B))/A for 0<A<=1/32. Subtracting log gammas would leave an
 // absolute error of order epsilon/A. The midpoint series divides by A exactly
 // and omits less than 1e-15, and log1p(A/B)/A keeps a second word.
-constexpr double beta_small_shape=1.0/32;
 inline Number log_beta_defect(double A,double B) {
  namespace cl=special::compensated_log;
  const double w=1+B+.5*A,h=.5*A,h2=h*h;

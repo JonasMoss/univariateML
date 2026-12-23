@@ -920,3 +920,24 @@ TEST_CASE("bnbinom: unequal and huge shapes") {
   CHECK(d::dbnbinom(1202604,7.619640220510017,484477084.26611555,1.2202292007132e17,true)==
     doctest::Approx(-62.495485287084374581).epsilon(1e-13).scale(0));
 }
+
+// Past 2^53 cells the mass ratio below the mode rounds to one, and a sum once
+// stopped after its first panels: -2.973 for -0.633. 80-digit limits: as the
+// size grows, count/size is beta prime with shapes (beta, alpha).
+TEST_CASE("bnbinom: the lower tail at huge sizes sums to the end") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pbnbinom(2.1930418635736652e39,3.0967571395504773e40,.4193261403279561,.14969053896340118,true,true)
+        ==doctest::Approx(-.6329751043696132).epsilon(1e-12).scale(0));
+  CHECK(d::pbnbinom(8.004426120443674e84,1.169027578277658e87,39.53289638656787,70,true,false)
+        ==doctest::Approx(5.3614971390150978588e-123).epsilon(1e-11).scale(0));
+}
+
+// Here alpha is far below one ulp of size. The panels were once sized without
+// it, stepped over the peak, and gave tails 1 and 0 at the mean. Reference:
+// size and beta are so large that the count is their product over a gamma
+// variable of shape alpha, by Temme's expansion with its first correction.
+TEST_CASE("bnbinom: tails near the mean with alpha far below size") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pbnbinom(1.2210340715991953e80,1.771275930508083e30,128338902865.04106,8.847078561393045e60,false,true)
+        ==doctest::Approx(-.69314421090508302).epsilon(1e-12).scale(0));
+}

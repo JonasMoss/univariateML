@@ -774,3 +774,12 @@ TEST_CASE("GB2 Weibull outcomes inherit the delegate's comparison grade") {
     CHECK(cppunivariate::outcome(fit).certified);
   }
 }
+
+// 80-digit references. A log beta coordinate below -700 meets a tiny shape.
+TEST_CASE("gb2: quantiles with a tiny shape") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::qgb2(2.5480621939608576e-10,2.1408060428431196e-14,84.55644761167979,.008657390683512924,6.856657238684114e-05,true,false)
+        ==doctest::Approx(2.3722152894048345678e56).epsilon(1e-12).scale(0));
+  CHECK(d::qgb2(6.945840323612556e-11,5936964554995602.0,333414.9938323513,5.7589102212455785e-15,116.46974630622185,false,false)
+        ==doctest::Approx(112.31940591392920774).epsilon(1e-12).scale(0));
+}

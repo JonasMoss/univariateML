@@ -300,7 +300,10 @@ struct BetaNegativeBinomial {
   double step(double s) const {return Down ? 1/up(base.high-s-1) : up(at(s));}
   double scale(double s) const {
     const double x=at(s),t=head+x*unit;
-    const double curvature=((1-r)/(r+x))/(x+1)+((a*unit+r*unit)/t)/(b+x);
+    // (1-r)/((r+x)(x+1))+(a+r)/((a+r+b+x)(b+x)) with the parts of size r
+    // cancelled exactly: a may be far below one ulp of r.
+    const double curvature=1/(r+x)/(x+1)+(a*unit/t)/(b+x)
+        -((r/(x+1))*((b*unit-unit)/t))/(b+x)-((r/(r+x))*((a*unit+b*unit)/t))/(x+1);
     return smooth_scale((rounded(determinant(s))-t*unit)/(x*unit+unit)/t,curvature,x+1);
   }
   // Upwards, V(j)=mass(j)(j+a+r+b-1) telescopes with
@@ -311,8 +314,10 @@ struct BetaNegativeBinomial {
     const double x=at(s);
     if(Down) {
       if(x<1) return 0;
-      const double h=1/up(x-1);
-      return h<1 ? h/(1-h) : kPosInf;
+      // h/(1-h) with h=1/up(x-1). Past 2^53 cells the ratio rounds to one, so
+      // up(x-1)-1 comes from the determinant, as in scale().
+      const double t=head+(x-1)*unit,rise=(rounded(determinant(s+1))-t*unit)/(x*unit)/t;
+      return rise>0 ? 1/rise : kPosInf;
     }
     const double slack=a-std::max(0.,((r-1)/(x+2))*(b-1));
     return slack>0 ? ((r+x)/(x+1))*((b+x)/slack) : kPosInf;
