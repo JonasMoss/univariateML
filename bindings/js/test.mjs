@@ -1417,11 +1417,10 @@ test('binomial relatives retain certified Poisson limit witnesses', async () => 
   }
 });
 
-test('inflated binomial quantiles stop on extreme numerical failure',async()=>{
+test('inflated binomial quantiles reach the exact crossing at the largest sizes',async()=>{
  const {default:createApi}=await import('./index.mjs');
  const law=modifierRoute(await createApi(),'zib');
- const q=law.q(new Float64Array([.5]),[1e308,.9,0])[0];
- assert.ok(Number.isNaN(q));
+ assert.equal(law.q(new Float64Array([.5]),[1e308,.9,0])[0],9.0000000000000005e307);
  assert.equal(law.q(new Float64Array([.5]),[1e308,1,0])[0],1e308);
  assert.equal(law.q(new Float64Array([Math.log(.5)]),[10,1,.5],{log:true})[0],0);
 });
@@ -1567,11 +1566,8 @@ test('translated lattice normal and Laplace tails survive overflowing difference
       const p=log?Math.log(.01):.01,mean=lower?1e308:-1e308;
       const h=m.qdnorm(new Float64Array([p]),[mean,1e308],lower,log)[0];
       assert.ok(Number.isFinite(h));
-      const f=m.pdnorm(new Float64Array([h,previousDouble(h)]),[mean,1e308],lower,log);
-      assert.ok(discreteReached(f[0],p,lower,log)&&!discreteReached(f[1],p,lower,log));
-      const e=64*Number.EPSILON;
-      const adjusted=p*(log?(lower?1+e:1-e):(lower?1-e:1+e));
-      const z=m.qnorm(new Float64Array([adjusted]),[0,1],lower,log)[0];
+      assert.ok(discreteLattice(h,p,x=>m.pdnorm(new Float64Array([x]),[mean,1e308],lower,log)[0],lower,log));
+      const z=m.qnorm(new Float64Array([p]),[0,1],lower,log)[0];
       assert.ok(Math.abs(h/1e308-(mean/1e308+z))<2e-14);
     }
     assert.ok(Math.abs(m.ddnorm(x,[-sign*1e308,1e308],true,true)[0]+712.11514717537074343)<2e-13);

@@ -187,11 +187,10 @@ test('count fallback exposes per-fit certification',()=>{
  assert.match(limit.error,/Use mlbinom/);
  assert.ok(Number.isFinite(limit.limit_loglik));
  assert.equal(limit.estimates.size,5);
+ // Every urn visited loses to the Poisson limit.
  const r=m.fithyper(new Float64Array([0,100001]),{},{});
- assert.equal(r.status,'Ok');
- assert.equal(r.error,undefined);
- assert.equal(r.certified,false);
- assert.ok(Number.isFinite(r.logLik));
+ assert.equal(r.kind,'budget');
+ assert.match(r.error,/loses to the reachable Poisson face/);
  const f=m.fitModifier('binom',new Float64Array([1,2,2,3]),[],{size:5},'truncated',false,NaN,NaN,false,1e-10,200);
  assert.equal(f.status,'Ok');assert.equal(f.certified,true);
 });
