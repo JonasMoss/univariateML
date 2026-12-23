@@ -9,7 +9,7 @@ for (n in c(30, 50, 100, 250, 500)) {
         isTRUE(fit$boundary$excluded), "globally certified", fit$certified, "\n")
     stopifnot(!fit$certified, fit$status=="uncertified")
     if (family=="half" && n<=100) {
-      stopifnot(is.null(fit$local), any(fit$coefficients[3:4]==1))
+      stopifnot(!is.null(fit$local), !fit$boundary$excluded, any(fit$coefficients[3:4]==1))
     } else {
       stopifnot(!is.null(fit$local), isTRUE(fit$boundary$excluded),
                 fit$logLik_supremum[1]<=fit$logLik_supremum[2])

@@ -152,8 +152,8 @@ maximum within two million nodes at coefficient tolerance $10^{-10}$.
 | 100 | Logistic | 614,251 | 14 | −183.17860 | 1.25e−11 |
 
 The default 100,000 nodes are insufficient for these examples. The
-three half-shape draws at these sizes have edge candidates outside
-this procedure. These selected samples give no success-rate estimate.
+three half-shape draws at these sizes are certified by the separate
+[contact procedure](contact_fit.md). These selected samples give no success-rate estimate.
 
 The [bound tests](peaks_test.cpp) check 64,000 long-double quantile
 points in 8,000 likelihood sums and compare 512 Hessians with the

@@ -30,6 +30,11 @@ The following fields distinguish what has been proved.
   sets `peaks$excluded` to true and promotes this local fit to global.
   The default budget often stops after the boundary proof. Try
   `nodes=2000000L` for the normal and logistic examples.
+* For an ordinary [contact fit](contact_fit.md), `contact` identifies
+  the sample minimum or maximum and `boundary$excluded` is false.
+  The local certificate includes approaches from the open square.
+  The search checks all edges and the interior together. Only
+  `peaks$excluded == TRUE` promotes this fit to global.
 * `logLik_supremum` encloses the global supremum even if the coefficient
   search fails or attainment is unresolved. It compares the span uniform
   with logistic and affine benchmark witnesses. It tightens the [chord bounds](global_uniform.md) using

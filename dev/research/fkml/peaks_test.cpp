@@ -43,6 +43,33 @@ int main() {
     }
   }
 
+  // Normalized minimum at zero. Include exact contact and arbitrarily
+  // small positive gaps on either side of the shape-cell midpoint.
+  for (int j = 0; j < 2000; ++j) {
+    double h = ldexp(1., -8 - int(rng() % 16));
+    I aBox(1 - h, 1), bBox(.5, .5 + h);
+    Mesh mesh(aBox, bBox);
+    double a = pick(aBox), b = pick(bBox);
+    long double p = ldexpl(1.L, -8 - int(rng() % 48));
+    if (j % 4 == 0) {
+      a = 1;
+      p = 0;
+    }
+    long double s = .375L, m = p == 0 ? s : -s * (term(p, a) - term(1 - p, b));
+    BoundarySearch search;
+    Peaks tree(search);
+    tree.contact = true;
+    search.x = {0};
+    long double ll = -logl(s) - logl(p == 0 ? 2.L : powl(p, a - 1) + powl(1 - p, b - 1));
+    for (long double u : {.01L, .3L, .6L, .95L}) {
+      double y = m + s * (term(u, a) - term(1 - u, b));
+      search.x.push_back(hull(y, y));
+      ll -= logl(s) + logl(powl(u, a - 1) + powl(1 - u, b - 1));
+    }
+    check(tree.upper_bound_loglik(mesh, I(double(m)) + sym(h / 8), I(double(s)) + sym(h / 8)) >=
+          ll - 1e-10L);
+  }
+
   vector<I> data{-.4, -.1, .1, .3};
   for (double a : {-.9, 0., .1, .8})
     for (double b : {-.8, -.1, 0., .9}) {

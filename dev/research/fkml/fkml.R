@@ -35,7 +35,10 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
 .fkml_local <- local({
   worker <- NULL
   function(x, p, tol, nodes) {
-    if (length(x)<3 || length(x)>10000 || any(abs(p[3:4])>=1)) return(NULL)
+    if (length(x)<3 || length(x)>10000) return(NULL)
+    contact <- (p[3]==1 && p[4]>0 && p[4]<1) ||
+               (p[4]==1 && p[3]>0 && p[3]<1)
+    if (!contact && any(abs(p[3:4])>=1)) return(NULL)
     if (is.null(worker) || !file.exists(worker)) {
       exe <- tempfile(fileext=if (.Platform$OS.type=="windows") ".exe" else "")
       status <- system2("c++", c("-std=c++17", "-O3", "-ffp-contract=off",
@@ -52,7 +55,7 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
     if (status!=0) stop("FKML local proof worker failed")
     z <- readBin(output, "double", 20)
     stopifnot(length(z)==20, all(is.finite(z)))
-    list(interior=z[15]==1, nodes=z[16], unique=z[17]==1,
+    list(contact=contact, interior=z[15]==1, nodes=z[16], unique=z[17]==1,
          peak_nodes=z[18], depth=z[19], maximum=z[20],
          bounds=matrix(z[1:8], 4, 2, byrow=TRUE,
                        dimnames=list(names(p), c("lower","upper"))),
@@ -80,7 +83,9 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
         if (length(limits)) limits[1] <- max(limits[1], proof$logLik_bounds[1])
         fit$coefficients <- proof$coefficients
         fit$logLik <- mean(proof$logLik_bounds)
-        if (proof$interior) {
+        if (proof$interior || proof$contact) {
+          if (proof$contact)
+            fit$contact <- if (proof$coefficients[3]==1) "minimum" else "maximum"
           used <- used + proof$nodes + proof$peak_nodes
           fit$peaks <- list(nodes=proof$peak_nodes, depth=proof$depth,
                             excluded=proof$unique)

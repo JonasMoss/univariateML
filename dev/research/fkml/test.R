@@ -93,3 +93,22 @@ stopifnot(winner$certified, winner$status=="certified", winner$peaks$excluded,
           winner$logLik_supremum[2]>=winner$logLik,
           diff(winner$logLik_supremum)<1e-9)
 print(winner, digits=14)
+
+# A contact certificate must cover interior competitors too.
+set.seed(114)
+invisible(rnorm(30))
+half <- rfkml(30, a=.5, b=.5)
+partial <- suppressWarnings(mlfkml_certified(-half, nodes=1))
+stopifnot(!partial$certified, partial$contact=="maximum",
+          !partial$peaks$excluded, partial$exclusion$stage=="budget",
+          partial$exclusion$nodes==1)
+contact <- mlfkml_certified(half, nodes=2000000)
+stopifnot(contact$certified, contact$contact=="minimum",
+          contact$peaks$excluded, !contact$boundary$excluded,
+          contact$coefficients[3]==1, diff(contact$logLik_supremum)<1e-9)
+# Independently solved contact score equations at 50 decimal digits.
+ref <- c(-.35370974271017295, 1.07962930867219222, 1, .529419834142642816)
+stopifnot(all(contact$bounds[,1]<=ref & ref<=contact$bounds[,2]),
+          contact$logLik_supremum[1]<=-31.6408791436270671,
+          contact$logLik_supremum[2]>=-31.6408791436270671)
+cat("Global contact checks passed\n")

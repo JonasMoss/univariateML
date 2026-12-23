@@ -37,9 +37,16 @@ V multiply(M c, V x) {
   return y;
 }
 
-V certify(const vector<I> &data, V p) {
+V certify(const vector<I> &data, V p, bool contact = false) {
+  auto evaluate = [&](V v) {
+    if (contact) {
+      v[0] = -1;
+      v[2] = 1;
+    }
+    return derivatives(data, v, contact);
+  };
   for (int it = 0; it < 7; ++it) {
-    auto s = derivatives(data, p);
+    auto s = evaluate(p);
     auto step = multiply(precondition(s.H), s.g);
     double change = 0;
     for (int i = 0; i < 4; ++i) {
@@ -49,13 +56,13 @@ V certify(const vector<I> &data, V p) {
     if (change < 1e-13)
       break;
   }
-  auto center = derivatives(data, p);
+  auto center = evaluate(p);
   M c = precondition(center.H);
   auto step = multiply(c, center.g);
   V box;
   for (int i = 0; i < 4; ++i)
     box[i] = p[i] + sym(1e-8);
-  auto H = derivatives(data, box).H;
+  auto H = evaluate(box).H;
   // Strict concavity by interval Schur complements.
   M h = H;
   for (int i = 0; i < 4; ++i) {
@@ -87,7 +94,122 @@ V certify(const vector<I> &data, V p) {
     }
     box = next;
   }
+  if (contact) {
+    box[0] = -1;
+    box[2] = 1;
+  }
   return box;
+}
+// Smooth part excludes the minimum. Bound its gap and shape scores
+// over the path to the face, then check curvature on the face.
+V contact_region(const vector<I> &x, I r, I b) {
+  vector<I> rest(x.begin() + 1, x.end());
+  check(rest.front().l > 0);
+  for (double h = .005; h > 1e-9; h *= .5)
+    try {
+      I R = r + sym(h), B = b + sym(h), A(1 - h, 1);
+      check(B.l > 0 && B.h < 1);
+      I gap(0, h), T = gap - inv(A);
+      I gap_score, shape_score;
+      for (I y : rest) {
+        I z = T + R * y;
+        auto root = [](double z, double a, double b) {
+          return z > primitive(.5, a) - primitive(.5, b) ? 1 - probability(-z, b, a)
+                                                         : probability(z, a, b);
+        };
+        I p(root(z.l, A.h, B.l).l, root(z.h, A.l, B.h).h);
+        I L = ln(p), Q = ln(1 - p);
+        I w = inv(1 + expi((B - 1) * Q - (A - 1) * L));
+        I g = (1 - A) * sq(w) * expi((0 - A) * L) - (1 - B) * sq(1 - w) * expi((0 - B) * Q);
+        gap_score = gap_score + g;
+        I qa(Primitive(L.h, A.h).first.l, Primitive(L.l, A.l).first.h);
+        shape_score = shape_score - w * L + g * (inv(sq(A)) - qa);
+      }
+      if (gap_score.h >= 0 || shape_score.l <= .5 * logp(.5 * h).h)
+        continue;
+      // Verify curvature on a cover of the whole face rectangle.
+      // Splitting reduces interval widening in the Schur complement.
+      auto concave = [&](auto &&self, I u, I v, int depth) -> bool {
+        M H = neighborhood_hessian(rest, {-1, u, 1, v});
+        H[1][1] = H[1][1] - inv(sq(u));
+        if (H[1][1].h < 0 && (H[3][3] + sq(H[1][3]) / (0 - H[1][1])).h < 0)
+          return true;
+        if (!depth)
+          return false;
+        for (I t : {I(u.l, u.mid()), I(u.mid(), u.h)})
+          for (I w : {I(v.l, v.mid()), I(v.mid(), v.h)})
+            if (!self(self, t, w, depth - 1))
+              return false;
+        return true;
+      };
+      if (concave(concave, R, B, 3))
+        return {I(-1, h), R, A, B};
+    } catch (const runtime_error &) {
+    }
+  throw runtime_error("contact region");
+}
+
+void certify_contact(vector<double> raw, double s, double b, bool flip, double tol, int limit,
+                     ofstream &out) {
+  if (flip)
+    for (double &v : raw)
+      v = -v;
+  sort(raw.begin(), raw.end());
+  double low = raw.front();
+  I width = I(raw.back()) - low;
+  vector<I> rest;
+  for (size_t i = 1; i < raw.size(); ++i)
+    rest.push_back((I(raw[i]) - low) / width);
+  check(rest.front().l > 0);
+  V box = certify(rest, {-1, (width / s).mid(), 1, b}, true);
+  I scale = width / box[1];
+  V bounds{low + scale, scale, 1, box[3]};
+  double sigma = scale.mid(), mu = (I(low) + sigma).l;
+  V value{mu, sigma, 1, box[3].mid()};
+  for (int i = 0; i < 4; ++i)
+    check((bounds[i] - value[i]).mag() <=
+          (I(tol) * max(i < 2 ? scale.l : 1., max(bounds[i].l, -bounds[i].h))).l);
+
+  // Enclose the exact contact witness and the returned feasible
+  // representative, whose rounded location may leave a tiny gap.
+  int n = raw.size();
+  I r = width / sigma, shift = (I(low) - mu) / sigma;
+  I gap = 1 + shift;
+  check(gap.h < .5);
+  I constant = n * log_interval(width);
+  auto face = derivatives(rest, {-1, r, 1, value[3]}, true);
+  I witness = face.ll - constant;
+  I ll = derivatives(rest, {shift, r, 1, value[3]}, true).ll - constant;
+  ll = ll + logtwo - log_interval(1 + expi((value[3] - 1) * ln(I((1 - I(gap.h) * .5).l, 1))));
+  I maximum = witness + face.g[1] * (box[1] - r) + face.g[3] * (box[3] - value[3]);
+  BoundarySearch search;
+  search.prepare(raw, witness, limit);
+  Peaks tree(search);
+  tree.contact = true;
+  tree.region = contact_region(search.x, box[1], box[3]);
+  check(tree.region[1].l <= r.l && r.h <= tree.region[1].h);
+  double unique = 0;
+  try {
+    tree.cover();
+    unique = 1;
+  } catch (const runtime_error &) {
+    // Keep the strict local certificate on an incomplete search.
+  }
+  if (flip) {
+    bounds[0] = I(-bounds[0].h, -bounds[0].l);
+    value[0] = -mu;
+    swap(bounds[2], bounds[3]);
+    swap(value[2], value[3]);
+  }
+  for (I v : bounds)
+    for (double d : {v.l, v.h})
+      out.write(reinterpret_cast<char *>(&d), sizeof d);
+  for (I v : value)
+    out.write(reinterpret_cast<char *>(&v.l), sizeof v.l);
+  for (double d : {ll.l, ll.h, 0., 0., unique, double(limit - max(0, search.remaining)),
+                   double(tree.depth), max(maximum.h, ll.h)})
+    out.write(reinterpret_cast<char *>(&d), sizeof d);
+  check(bool(out));
 }
 } // namespace
 
@@ -115,6 +237,11 @@ int main(int argc, char **argv) try {
   for (int i = 0; i < count; ++i) {
     raw.push_back(read_value());
     data.push_back((I(raw.back()) - m) / s);
+  }
+  if (a == 1 || b == 1) {
+    ofstream out(argv[2], ios::binary);
+    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), out);
+    return 0;
   }
   auto box = certify(data, {0, 1, a, b});
   I scale = I(s) / box[1];

@@ -33,7 +33,9 @@ For all four parameters free, [mlfkml_certified](certified.md) adds a
 sample-dependent interval search and global log likelihood bounds.
 [Interior checks](local_fit.md) can verify a strict local maximum and
 exclude the shape boundary on ordinary samples. The [global search](peaks.md)
-can then certify uniqueness. Try `nodes=2000000L` for the examples. Check
+can then certify uniqueness. For a maximum at a sample endpoint,
+the [contact search](contact_fit.md) also checks competitors arbitrarily
+close to the edge. Try `nodes=2000000L` for the examples. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support

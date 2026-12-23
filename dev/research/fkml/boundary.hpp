@@ -118,7 +118,7 @@ struct BoundarySearch {
     return edge(a, I(b.l, b.mid()), level + 1, keep) && edge(a, I(b.mid(), b.h), level + 1, keep);
   }
 
-  bool run(vector<double> values, I ll, int budget_limit) {
+  void prepare(vector<double> values, I ll, int budget_limit) {
     precise = false;
     remaining = budget_limit;
     sort(values.begin(), values.end());
@@ -138,6 +138,10 @@ struct BoundarySearch {
     I tail = 4 * I(smallest) / sq(I(gap));
     check(tail.h < .5 / smallest);
     check(((count - k) * log_interval(tail) - k * log_positive(2 * smallest)).h < 0);
+  }
+
+  bool run(const vector<double> &values, I ll, int budget_limit) {
+    prepare(values, ll, budget_limit);
     vector<Box> boxes;
     for (double scale = .5; scale > smallest; scale *= .5)
       boxes.push_back({I(-1, 2), I(scale * .5, scale)});

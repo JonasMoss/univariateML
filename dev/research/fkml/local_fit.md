@@ -170,6 +170,7 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 250 | Yes | Yes | Yes |
 | 500 | Yes | Yes | Yes |
 
-The three edge candidates remain unverified. The other twelve examples
-exhaust the default budget. See [larger budget results](peaks.md). These selected inputs
+The three edge candidates now have [contact proofs](contact_fit.md).
+All fifteen examples exhaust the default budget. See also the
+[interior results with a larger budget](peaks.md). These selected inputs
 share random streams across sizes and do not estimate success frequency.

@@ -61,9 +61,9 @@ struct Result : Sum {
 };
 
 // Trial quantile equation Q(p,a,b)=t+r*z, where z=(x-m0)/s0.
-Result derivatives(const vector<I> &data, V theta) {
+Result derivatives(const vector<I> &data, V theta, bool contact = false) {
   auto [t, r, a, b] = theta;
-  check(r.l > 0 && a.mag() < 1 && b.mag() < 1);
+  check(r.l > 0 && (a.mag() < 1 || (contact && a.l == 1 && a.h == 1)) && b.mag() < 1);
   Result s{};
   for (I z : data) {
     I target = t + r * z;
@@ -103,5 +103,17 @@ Result derivatives(const vector<I> &data, V theta) {
   s.g[1] = s.g[1] + size / r;
   s.H[1][1] = s.H[1][1] - size / sq(r);
   s.ll = s.ll + size * log_interval(r);
+  if (contact) {
+    // Minimum contributes log r - log 2 on the contact face.
+    s.ll = s.ll + log_interval(r) - logtwo;
+    s.g[1] = s.g[1] + inv(r);
+    s.H[1][1] = s.H[1][1] - inv(sq(r));
+    // Pad the two-dimensional problem with independent negative squares.
+    for (int i : {0, 2}) {
+      s.g[i] = 0;
+      for (int j = 0; j < 4; ++j)
+        s.H[i][j] = s.H[j][i] = i == j ? -1 : 0;
+    }
+  }
   return s;
 }

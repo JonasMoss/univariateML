@@ -101,5 +101,9 @@ the global likelihood and rank bounds for irregular spacings.
 strict local maxima and can exclude all four shape edges on ordinary samples.
 A [four-parameter search](../../../../../dev/research/fkml/peaks.md)
 can then certify global uniqueness, including on normal and logistic
-samples of sizes 30, 50 and 100. Incomplete searches remain unverified.
+samples of sizes 30, 50 and 100. The
+[contact search](../../../../../dev/research/fkml/contact_fit.md)
+certifies the three symmetric half-shape samples at those sizes,
+including a right contact at size 50. Incomplete searches retain
+the global warning.
 This dossier provides distribution functions only.

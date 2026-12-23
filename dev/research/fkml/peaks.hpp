@@ -6,7 +6,7 @@
 M neighborhood_hessian(const vector<I> &x, V box) {
   // Coordinates z = t + r*x
   auto [t, r, a, b] = box;
-  check(r.l > 0 && a.mag() < 1 && b.mag() < 1);
+  check(r.l > 0 && a.mag() <= 1 && b.mag() < 1);
   M h{};
   for (auto y : x) {
     I z = t + r * y;
@@ -124,6 +124,7 @@ struct Peaks {
   BoundarySearch &search;
   vector<I> &x;
   int depth = 0;
+  bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
   bool reject(Mesh &mesh, I m, I s) {
@@ -132,7 +133,7 @@ struct Peaks {
 
     if (mesh.a.l >= region[2].l && mesh.a.h <= region[2].h && mesh.b.l >= region[3].l &&
         mesh.b.h <= region[3].h) {
-      I t = (.5 - m) / s, r = inv(s);
+      I t = contact ? inv(mesh.a) - m / s : (.5 - m) / s, r = inv(s);
       if (t.l >= region[0].l && t.h <= region[0].h && r.l >= region[1].l && r.h <= region[1].h)
         return true;
     }
@@ -147,7 +148,16 @@ struct Peaks {
   double upper_bound_loglik(Mesh &mesh, I m, I s) {
     I r = inv(s), da = mesh.a - mesh.a.mid(), db = mesh.b - mesh.b.mid();
     I C, G, H, A, B;
-    for (auto y : x) {
+    bool endpoint = contact && mesh.a.l >= .875 && (inv(mesh.a) - m * r).h < .05;
+    I gap;
+    if (endpoint) {
+      gap = inv(mesh.a) - m * r;
+      gap.l = max(0., gap.l);
+      if (gap.h < 0)
+        return -numeric_limits<double>::infinity();
+    }
+    for (size_t i = endpoint; i < x.size(); ++i) {
+      auto y = x[i];
       I z = (y - m) * r;
       double target = z.mid();
       const auto &initial = mesh.at(target);
@@ -187,6 +197,28 @@ struct Peaks {
     // same shapes, location and reciprocal scale.
     I base = C + A * da + B * db;
     I slope = H - G * m;
+    if (endpoint) {
+      // z = r*y + gap - 1/a. Keep the support constraint when
+      // optimizing the common location term.
+      // The gap is at least p + p^a/a. Bound p by gap / divisor,
+      // then use weighted AM-GM on D >= p^(a-1) + 1.
+      double cap = max(1e-30, gap.h * .5);
+      I divisor = 1 + expi((mesh.a.h - 1) * logp(cap)) / mesh.a.h;
+      double w = 1 / (1 + pow(cap, 1 - mesh.a.mid()));
+      I entropy = I(w) * logp(w) + (1 - I(w)) * ln(1 - I(w));
+      I gradient = A + G / (mesh.a.mid() * mesh.a);
+      // At fixed gap the remaining bound is affine in a. A tangent
+      // to log(gap) bounds its maximum at either shape endpoint.
+      auto bound = [&](double a) {
+        I d = I(w) * (1 - a);
+        double g0 = clamp(d.mid() / max(1e-30, -G.h), max(1e-30, gap.l), max(1e-30, gap.h));
+        return (gradient * (a - mesh.a.mid()) + d * (logp(g0) - log_interval(divisor) - 1) +
+                (G + d / g0) * gap)
+            .h;
+      };
+      base = C + entropy - G / mesh.a.mid() + max(bound(mesh.a.l), bound(mesh.a.h)) + B * db;
+      slope = H;
+    }
     double N = x.size();
     double r0 = clamp(-N / min(-1e-60, slope.h), r.l, r.h);
     I upper = base + N * log_positive(r0) - N + (slope + I(N) / r0) * r;
@@ -225,7 +257,7 @@ struct Peaks {
     }
     if (keep.empty())
       return;
-    check(level < 22);
+    check(level < (contact ? 26 : 22));
     for (auto u : {I(a.l, a.mid()), I(a.mid(), a.h)})
       for (auto v : {I(b.l, b.mid()), I(b.mid(), b.h)})
         cell(u, v, level + 1, keep);
@@ -251,6 +283,9 @@ struct Peaks {
       }
     }
     check(region[1].l > 0);
+    cover();
+  }
+  void cover() {
     vector<Box> boxes;
     for (double scale = .5; scale > search.smallest; scale *= .5)
       boxes.push_back({I(-1, 2), I(scale * .5, scale)});
