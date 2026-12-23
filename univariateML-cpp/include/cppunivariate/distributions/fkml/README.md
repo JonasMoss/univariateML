@@ -97,4 +97,7 @@ global maximum on the left contact edge. The [research fitter](../../../../../de
 computes sample-specific bounds and attempts global exclusion for new data.
 [Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
 the global likelihood and rank bounds for irregular spacings.
+[Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
+strict local maxima and can exclude all four shape edges on ordinary samples.
+Global competition between interior peaks remains open.
 This dossier provides distribution functions only.

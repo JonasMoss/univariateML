@@ -23,19 +23,23 @@ The following fields distinguish what has been proved.
   location is the sample minimum plus scale or the maximum minus scale.
   The returned floating-point representative rounds toward support.
   `logLik` evaluates that representative numerically.
+* On ordinary samples, [the interior checks](local_fit.md) can verify
+  a strict local maximum in `local$bounds` and rule out all four shape
+  edges in `boundary$excluded`. Even together these results leave
+  global uniqueness open. The global warning remains in force.
 * `logLik_supremum` encloses the global supremum even if the coefficient
   search fails or attainment is unresolved. It compares the span uniform
   with logistic and affine benchmark witnesses. It tightens the [chord bounds](global_uniform.md) using
   [adaptive blocks](block_bound.md) on distinct data. The interval can be wide.
   It gives no accuracy guarantee for an uncertified coefficient vector.
-* `nodes` limits the interval tree. On failure, `exclusion` records the
+* `nodes` limits the combined rank and boundary trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own
   `iterlim`, retaining its uniform and corner proofs, numerical warnings,
   and sample decisions. An exhausted tree does not disqualify a separate
   certificate. Compiler or subprocess errors stop the call.
 
 The likelihood enclosure covers finite samples of 2 through 10 million
-observations without a strict majority tie. The interval tree requires
+observations without a strict majority tie. The rank-based tree requires
 at least 1,000 distinct observations with no ties and a successful
 spacing test. The grouped rank test handles irregular spacings,
 but the resulting shape region can still be too wide for exclusion.

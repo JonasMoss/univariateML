@@ -30,6 +30,36 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
   result
 }
 
+# The local worker is compiled once per R session. It reads the numerical
+# candidate and the observations without decimal conversion.
+.fkml_local <- local({
+  worker <- NULL
+  function(x, p, tol, nodes) {
+    if (length(x)<3 || length(x)>10000 || any(abs(p[3:4])>=1)) return(NULL)
+    if (is.null(worker) || !file.exists(worker)) {
+      exe <- tempfile(fileext=if (.Platform$OS.type=="windows") ".exe" else "")
+      status <- system2("c++", c("-std=c++17", "-O3", "-ffp-contract=off",
+                               "dev/research/fkml/local_fit.cpp", "-o", shQuote(exe)))
+      if (status!=0) stop("FKML local proof worker compilation failed")
+      worker <<- exe
+    }
+    input <- tempfile()
+    output <- tempfile()
+    on.exit(unlink(c(input, output)))
+    writeBin(as.double(c(length(x), tol, p, nodes, x)), input)
+    status <- system2(worker, shQuote(c(input, output)))
+    if (status==1) return(NULL)
+    if (status!=0) stop("FKML local proof worker failed")
+    z <- readBin(output, "double", 16)
+    stopifnot(length(z)==16, all(is.finite(z)))
+    list(interior=z[15]==1, nodes=z[16],
+         bounds=matrix(z[1:8], 4, 2, byrow=TRUE,
+                       dimnames=list(names(p), c("lower","upper"))),
+         coefficients=setNames(z[9:12], names(p)),
+         logLik_bounds=setNames(z[13:14], c("lower","upper")))
+  }
+})
+
 # All four parameters free. The node budget applies only to interval exclusion.
 mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
   valid_limit <- function(k)
@@ -37,8 +67,22 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
       k<=.Machine$integer.max && k==floor(k)
   stopifnot(is.numeric(x), valid_limit(nodes), valid_limit(iterlim),
             is.numeric(tol), length(tol)==1, tol>0, tol<1)
-  fallback <- function(stage, used=0L) {
-    fit <- mlfkml(x, tol=tol, iterlim=iterlim)
+  fallback <- function(stage, used=0L, limits=NULL) {
+    fit <- fkml_search(x, tol, iterlim, NaN, NaN, NaN, NaN)
+    if (fit$status=="uncertified") {
+      proof <- .fkml_local(x, fit$coefficients, tol, nodes-used)
+      if (is.null(proof) || fit$logLik > proof$logLik_bounds[2]) {
+        warning("FKML candidate is uncertified. Global optimality and coefficient accuracy are unknown.")
+      } else {
+        fit$boundary <- list(excluded=proof$interior, nodes=proof$nodes)
+        fit$local <- proof[c("bounds","logLik_bounds")]
+        if (length(limits)) limits[1] <- max(limits[1], proof$logLik_bounds[1])
+        fit$coefficients <- proof$coefficients
+        fit$logLik <- mean(proof$logLik_bounds)
+        warning("Strict local FKML maximum verified. Global optimality remains uncertified.")
+      }
+    }
+    fit$logLik_supremum <- limits
     fit$exclusion <- list(stage=stage, nodes=used)
     fit
   }
@@ -55,22 +99,14 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
   used <- as.integer(info[2])
   data <- readBin(path, "double", 14, endian="little")
   limits <- if (length(data)) setNames(data[1:2], c("lower","upper"))
-  if (info[1]!="unique") {
-    fit <- fallback(info[1], used)
-    fit$logLik_supremum <- limits
-    return(fit)
-  }
+  if (info[1]!="unique") return(fallback(info[1], used, limits))
   z <- data[-(1:2)]
   stopifnot(length(z)==12, all(is.finite(z)))
   p <- setNames(z[1:4], c("mu","sigma","a","b"))
   bounds <- matrix(z[5:12], 4, 2, byrow=TRUE,
                    dimnames=list(names(p), c("lower","upper")))
   ll <- sum(dfkml(x, p[1], p[2], p[3], p[4], log=TRUE))
-  if (!is.finite(ll)) {
-    fit <- fallback("density", used)
-    fit$logLik_supremum <- limits
-    return(fit)
-  }
+  if (!is.finite(ll)) return(fallback("density", used, limits))
   list(status="certified", certified=TRUE, evaluations=1L, coefficients=p,
        logLik=ll, logLik_supremum=limits, bounds=bounds, exclusion=list(stage="unique", nodes=used))
 }

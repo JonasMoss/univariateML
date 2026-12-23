@@ -56,3 +56,22 @@ stopifnot(fit$logLik_supremum[1]<=fit$logLik, fit$logLik<=fit$logLik_supremum[2]
 tied <- mlfkml_certified(c(0,0,1,3))
 stopifnot(tied$status=="unresolved", tied$logLik_supremum[1]<=-4*log(3),
           tied$logLik_supremum[2]>=-2*log(3))
+
+# Keep the local proof distinct from global uniqueness. A tiny node
+# budget should disable edge exclusion without losing the score enclosure.
+set.seed(114)
+small <- rnorm(100)
+localfit <- suppressWarnings(mlfkml_certified(small))
+stopifnot(!localfit$certified, localfit$status=="uncertified",
+          isTRUE(localfit$boundary$excluded), localfit$boundary$nodes<=1e5,
+          all(localfit$local$bounds[,1]<=localfit$coefficients),
+          all(localfit$local$bounds[,2]>=localfit$coefficients),
+          localfit$local$logLik_bounds[1]<=localfit$logLik,
+          localfit$logLik<=localfit$local$logLik_bounds[2],
+          localfit$logLik_supremum[1]>=localfit$local$logLik_bounds[1])
+limited <- suppressWarnings(mlfkml_certified(small, nodes=1))
+stopifnot(!limited$certified, !limited$boundary$excluded, limited$boundary$nodes==1,
+          identical(limited$local, localfit$local))
+stopifnot(is.null(.fkml_local(small, c(0,1,1,0), 1e-10, 1)),
+          is.null(.fkml_local(small, localfit$coefficients, 1e-18, 1)))
+cat("Interior maximum and boundary checks passed\n")

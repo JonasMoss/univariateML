@@ -30,7 +30,9 @@ Leave at least one parameter free. The [C++ entry point](restricted.hpp)
 is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
-sample-dependent interval search and global log likelihood bounds. Check
+sample-dependent interval search and global log likelihood bounds.
+[Interior checks](local_fit.md) can verify a strict local maximum and
+exclude the shape boundary on ordinary samples. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support
