@@ -9,6 +9,9 @@ public import UnivariateML.Generic.Escape
 public import UnivariateML.Generic.Demo
 public import UnivariateML.Family.Lomax
 public import UnivariateML.Family.FKML
+public import UnivariateML.Family.FKMLContact
+public import UnivariateML.Family.FKMLExtremes
+public import UnivariateML.Family.FKMLGaussian
 public import UnivariateML.Family.Weibull
 public import UnivariateML.Generic.Rounding
 public import UnivariateML.Generic.ExactAccumulator

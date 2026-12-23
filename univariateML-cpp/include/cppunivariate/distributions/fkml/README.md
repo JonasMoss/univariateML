@@ -83,6 +83,9 @@ $$
 
 The [identification proof](../../../../../dev/research/fkml/theory.md#identification-on-the-fitted-square)
 explains how the two tails determine the shapes.
+The [moving-shape analysis](../../../../../dev/research/fkml/transitions.md)
+derives the critical and contact transitions for the all-free global
+MLE when each shape approaches one of these two thresholds.
 The [likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-gld-math-report.md)
 explains the choice of the square, including why unrestricted likelihood
 can diverge. The [research prototype](../../../../../dev/research/fkml/README.md)

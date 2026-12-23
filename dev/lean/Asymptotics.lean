@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLWindows
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic

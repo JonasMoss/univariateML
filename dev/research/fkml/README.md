@@ -123,6 +123,7 @@ their existing certification status.
 * [All 15 free subsets, collapse and generic uniqueness](subsets.md)
 * [Estimator and likelihood-gain laws below shape one](asymptotics.md)
 * [Contact edges and the uniform corner](contact.md)
+* [Moving shapes near one half and one](transitions.md)
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
 
@@ -131,6 +132,31 @@ The analytic results are written proofs. Lean checks the
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
 for support, collapse, capacity and the uniform plateau. None of the asymptotic
 laws certifies the output of the numerical search.
+
+## Lean coverage of estimator limits
+
+* [Extreme spacings](../../lean/UnivariateML/Family/FKMLExtremes.lean)
+  bounds the joint survival error and power-law gap correction.
+* [Uniform spacings and FKML gaps](../../lean/Asymptotics/Families/FKMLWindows.lean)
+  proves the independent exponential survival limit and the fixed and
+  moving sample-gap transfers for a convergent probability spacing.
+* [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
+  verifies projection, optimal gain and stability for the cone and
+  scalar quadratic problems, conditional on the limit experiment.
+* [Contact terms](../../lean/UnivariateML/Family/FKMLContact.lean)
+  verifies the one-sided optimum and the uniform quadrant selection
+  criterion, including deterministic held-location reductions.
+
+The stochastic estimator convergence, Poisson argmax and exact
+selection probabilities still require written arguments. The main
+verification script checks the Std modules. With the
+[Lean dependencies](../../lean/README.md) installed, check all four with
+
+```sh
+python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
+  UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
+  UnivariateML.Family.FKMLContact
+```
 
 ## Reproduce from the repository root
 
