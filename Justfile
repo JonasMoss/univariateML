@@ -156,6 +156,11 @@ quality *ids:
 dpqr-truth *ids:
 	PYTHONPATH={{repo_root}}/dev/validation python3 -m quality truth {{ids}}
 
+# Random d/p/q sweep of every base family, five minutes by default
+# (just dpqr-sweep --seed 7 --budget 60 gamma beta).
+dpqr-sweep *args:
+	python3 {{repo_root}}/dev/validation/dpqr-sweep/sweep.py {{args}}
+
 # Independent 50-digit reference MLEs for golden samples (report only;
 # add --write to update golden.json estimates and its reference block).
 golden-reference *args:
