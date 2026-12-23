@@ -848,3 +848,18 @@ TEST_CASE("sstd: held moments and skew compare a free-shape fit against critical
   CHECK_FALSE(r.certified);
   CHECK(r.nu>2);
 }
+
+// 80-digit references from truth.py.
+TEST_CASE("sstd: d/p/q where the standardized value overflows") {
+  namespace d=cppunivariate::distributions;
+  const double largest=std::numeric_limits<double>::max();
+  const auto close=[](double value,double expected) {return std::abs(value/expected-1)<=1e-12;};
+  CHECK(close(d::psstd(largest,0,.4963923610225098,2.7246215746177382,6.096869695591378,false,true),-1936.4709051161768));
+  CHECK(close(d::psstd(-largest,1,.07,2.072,.1429,true,true),-1479.5431374115454));
+  CHECK(close(d::psstd(largest,0,.4333,5,1.7,false,true),-3550.1975234776908));
+  CHECK(close(d::dsstd(largest,0,.4333,6.6,106.25,true),-5391.3558113248001));
+  CHECK(close(d::dsstd(-1e308,0,1e-5,5,.4,true),-4307.8019370143211));
+  // The skewed base quantile overflows, the scaled one does not.
+  CHECK(close(d::qsstd(-3109.7667296556338,.5031623610420388,4.126534824118611,2.7196510563960796,1.904676532126242e-96,false,true),
+              1.8502038083567604518e235));
+}

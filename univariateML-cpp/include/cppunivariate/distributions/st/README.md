@@ -162,6 +162,9 @@ $[1+qs(2|\alpha|+s)]^{-\nu/2}$, a product without cancellation. The variable is
 - $\log(\theta/r)$ for $\nu<0.05$, cut at 45, which omits less than $e^{-45}$ of
   the interval at its smallest values.
 
+Where the standardized value overflows, density and CDF continue from radius
+$10^{300}$ as powers of it, and the quantile inverts the same power.
+
 The adaptive rule has a budget of 4000 panels, and exhausting it gives NaN. The
 wedge is at most its edge value times $\theta/\pi$. Where that bound is below
 $e^{-45}$ of the two-sided Student tail, the integral is skipped.

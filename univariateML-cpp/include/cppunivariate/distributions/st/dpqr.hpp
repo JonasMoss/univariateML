@@ -172,8 +172,16 @@ inline double standardize(double x,double xi,double omega) {
  }
  return z;
 }
+// Where the standardized value overflows, both the density and the tail are
+// powers of it, with relative error near nu^2/1e600 from this radius on.
+constexpr double far_radius=1e300;
+inline double log_beyond(double x,double xi,double omega) {
+ return special::log_abs_difference(x,xi)-std::log(omega)-std::log(far_radius);
+}
 inline double logdensity(double x,double xi,double omega,double alpha,double nu) {
  const double z=standardize(x,xi,omega);
+ if(std::isinf(z)&&std::isfinite(x))
+  return logdensity(std::copysign(far_radius,z),0,1,alpha,nu)-std::log(omega)-(nu+1)*log_beyond(x,xi,omega);
  if(!std::isfinite(z))return special::kNegInf;
  const double logh=(alpha==0||z==0)?special::kNegInf:
    std::log(std::abs(alpha))+std::log(std::abs(z))
@@ -209,6 +217,10 @@ inline double pst(double q,double xi,double omega,double alpha,double nu,bool lo
  if(!st_detail::valid(xi,omega,alpha,nu)||std::isnan(q))return special::kNaN;
  if(alpha==0)return plst(q,xi,omega,nu,lower_tail,log_p);
  double z=st_detail::standardize(q,xi,omega),a=alpha;
+ if(std::isinf(z)&&std::isfinite(q)) {
+  const double tail=pst(std::copysign(st_detail::far_radius,z),0,1,alpha,nu,z<0,true)-nu*st_detail::log_beyond(q,xi,omega);
+  return std::isnan(tail)?tail:special::tail_probability(special::tails_from_log(tail,z<0),lower_tail,log_p);
+ }
  if(a<0){a=-a;z=-z;lower_tail=!lower_tail;}
  if(!std::isfinite(z)){double lp=((z>0)==lower_tail)?0:special::kNegInf;return log_p?lp:std::exp(lp);}
  const auto origin=st_detail::origin_tail(z,a,nu);
@@ -288,11 +300,19 @@ inline double qst(double p,double xi,double omega,double alpha,double nu,bool lo
   const double next=t*std::max(2.,.5*std::exp(std::min(700.,(q-lp)/nu)));
   return std::isfinite(next)?next:std::copysign(largest,t);
  };
+ // Beyond the largest standardized double the log of the tail on that side,
+ // which need not be the smaller one, is linear in log|t|.
+ const auto beyond=[&](double sign) {
+  const double goal=(sign<0)==lower_tail?lp:special::fs_log1mexp(lp);
+  const double tail=pst(sign*largest,0,1,alpha,nu,sign<0,true);
+  return xi+sign*std::exp(std::log(largest)+(tail-goal)/nu+std::log(omega));
+ };
  // A failed evaluation is no bracket. The next endpoint may still serve, but a
- // CDF that keeps failing ends the search.
+ // CDF that keeps failing ends the search. Doubling alone reaches the largest
+ // double, where each loop returns, after 1025 steps.
  int failures=0;
- for(int k=0;k<1024;++k){double q=pst(lo,0,1,alpha,nu,lower_tail,true);if(std::isnan(q)){if(++failures>8)return q;lo*=2;continue;}if(lower_tail?q<=lp:q>=lp)break;if(lo==-largest)return special::kNegInf;lo=farther(lo,q);}
- for(int k=0;k<1024;++k){double q=pst(hi,0,1,alpha,nu,lower_tail,true);if(std::isnan(q)){if(++failures>8)return q;hi*=2;continue;}if(lower_tail?q>=lp:q<=lp)break;if(hi==largest)return special::kPosInf;hi=farther(hi,q);}
+ for(int k=0;k<1100;++k){double q=pst(lo,0,1,alpha,nu,lower_tail,true);if(std::isnan(q)){if(++failures>8)return q;lo*=2;continue;}if(lower_tail?q<=lp:q>=lp)break;if(lo==-largest)return beyond(-1);lo=farther(lo,q);}
+ for(int k=0;k<1100;++k){double q=pst(hi,0,1,alpha,nu,lower_tail,true);if(std::isnan(q)){if(++failures>8)return q;hi*=2;continue;}if(lower_tail?q>=lp:q<=lp)break;if(hi==largest)return beyond(1);hi=farther(hi,q);}
  // Newton steps on the log tail inside the bracket. Bisection finishes what
  // they leave, so every failure still ends in a checked bracket or a NaN.
  // A failed tail restores the bracket, since bisection may not need it.
