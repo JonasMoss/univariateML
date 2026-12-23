@@ -140,6 +140,9 @@ laws certifies the output of the numerical search.
 * [Uniform spacings and FKML gaps](../../lean/Asymptotics/Families/FKMLWindows.lean)
   proves the independent exponential survival limit and the fixed and
   moving sample-gap transfers for a convergent probability spacing.
+* [Fractional Poisson results](fractional_lean.md) cover the power likelihood,
+  its maximizer and gain, independence of unequal endpoint roots and
+  transfer under vanishing score errors.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
   scalar quadratic problems, conditional on the limit experiment.
@@ -147,13 +150,15 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-The stochastic estimator convergence, Poisson argmax and exact
-selection probabilities still require written arguments. The main
+The full MLE convergence and exact contact selection probabilities
+still require written arguments. The main
 verification script checks the Std modules. With the
-[Lean dependencies](../../lean/README.md) installed, check all four with
+[Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
+  Asymptotics.Families.FKMLFractionalTransfer Asymptotics.Families.FKMLFractionalCounts \
+  Asymptotics.Families.FKMLFractionalDensity \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
 ```

@@ -1,6 +1,18 @@
 module
 
 public import Asymptotics.Families.FKMLWindows
+public import Asymptotics.Families.FKMLFractionalConcave
+public import Asymptotics.Families.FKMLFractionalCounts
+public import Asymptotics.Families.FKMLFractionalDensity
+public import Asymptotics.Families.FKMLFractionalEdge
+public import Asymptotics.Families.FKMLFractionalLaw
+public import Asymptotics.Families.FKMLFractionalMeasurable
+public import Asymptotics.Families.FKMLFractionalOptimal
+public import Asymptotics.Families.FKMLFractionalOracle
+public import Asymptotics.Families.FKMLFractionalPair
+public import Asymptotics.Families.FKMLFractionalRoot
+public import Asymptotics.Families.FKMLFractionalTail
+public import Asymptotics.Families.FKMLFractionalTransfer
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic

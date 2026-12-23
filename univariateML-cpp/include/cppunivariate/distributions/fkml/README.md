@@ -109,4 +109,7 @@ samples of sizes 30, 50 and 100. The
 certifies the three symmetric half-shape samples at those sizes,
 including a right contact at size 50. Incomplete searches retain
 the global warning.
+The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
+verify the centered power criterion and its limiting maximizer in Lean.
+Transfer to the full fit requires control of the fitted score residuals.
 This dossier provides distribution functions only.

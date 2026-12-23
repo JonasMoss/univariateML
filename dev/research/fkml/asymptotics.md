@@ -70,6 +70,9 @@ For example at $(a,b)=(0.6,0.9)$ the physical endpoint errors have
 different rates $n^{0.6},n^{0.9}$ and the two free shapes retain a
 joint root-$n$ Gaussian law.
 
+See the [Lean results and residual test](fractional_lean.md) for the
+precise scope of the machine-checked fractional endpoint laws.
+
 ## Proof
 
 ### Local bounds
