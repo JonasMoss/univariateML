@@ -102,21 +102,17 @@ during and after the fixes. Every confirmed class:
 | `dnorm` | lattice unit lost above 2^53: CDF 0.5 at the location | fixed |
 | `nsbeta` | quantile beside `max` carried the rounding of `min` | fixed |
 | `tlambda` | density at `mu` when the support is narrower than one ulp | fixed |
-| `betapr`, `gb2`, `fpareto`, `genbeta` | quantile wrong or 0 at tiny shapes, in `special/beta_tails.hpp` | reported (#115) |
-| `bnbinom` | lower tail cut short at sizes above about 1e30, and tails 1 and 0 at the mean when `alpha` is below one ulp of `size`, in `special/count_tails.hpp` | reported (#115) |
+| `betapr`, `gb2`, `fpareto`, `genbeta` | quantile wrong or 0 at tiny shapes, in `special/beta_tails.hpp` | fixed |
+| `bnbinom` | lower tail cut short at sizes above about 1e30, and tails 1 and 0 at the mean when `alpha` is below one ulp of `size`, in `special/count_tails.hpp` | fixed |
 
-The regression tests are in the families' `test.cpp`. A run on the current
-library therefore still ends with `ERROR` for the last two rows. Not errors:
+The regression tests are in the families' `test.cpp`. Not errors:
 
-- `cmb` quantiles take one to two seconds near size 1e7, a listed limit. `cmp`
-  quantiles at `nu` near 0.1 took up to 4 s in the normal build, 0.3 s in the
+- `cmp` quantiles at `nu` near 0.1 took up to 4 s in the normal build, 0.3 s in the
   double-only one.
 - NaN margins of concentrated shapes (`betapr`, `gb2`, `genbeta`, `fpareto`,
   `nsbeta`), skew centering (`snorm`, `sged`, `sstd`), `ged`, `nig` and the `cmp`
   work budget are described in those dossiers.
 - `gengamma` at a `sigma` far below one ulp of `mu`: the result belongs to a `mu`
   within one ulp, but the peak is narrower than the steps of the referee.
-- `nbinom` far in the lower tail above 300 counts: `truth_reference.py` takes the
-  complement of a series cut at 1e-45. The library is right there.
 - `ht` and `st` quantiles return NaN at degrees of freedom around 1e-27 and
   below. No dossier says so yet.
