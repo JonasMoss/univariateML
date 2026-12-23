@@ -70,11 +70,54 @@ $$
 $$
 
 The two $G$ terms are [separately optimized centered power log likelihoods](../../lean/Asymptotics/Families/FKMLJointGainOracle.lean)
-on the original sample gaps. Lean evaluates the real log sums on the
-event of strict support, whose probability tends to one. Each power gain
-has a marginal limit. These suffice to prove tightness of the total gain
-(`FKMLJoint.mle_gain_tight`). Proving their joint convergence with the score is
-still needed for the distribution of the total gain.
+on the original sample gaps. Lean evaluates real log sums in the endpoint
+chart. The theorem
+`FKMLJoint.gain_eq_global` verifies agreement with the extended global
+log likelihood on events with probability tending to one.
+
+## Likelihood-ratio limit
+
+The [likelihood-ratio theorem](../../lean/Asymptotics/Families/FKMLJointLR.lean)
+compares the unrestricted maximum with the likelihood at the true parameter.
+Let $F_{1/t}$ and $F_{1/r}$ denote the centered power log likelihoods
+from independent left and right Poisson processes. Their maximizing shifts
+are $A_{1/t}$ and $B_{1/r}$ respectively. Then
+
+$$
+2\{\ell_n(\widehat\theta)-\ell_n(\theta_0)\}
+\Rightarrow
+2 F_{1/t}(A_{1/t})+2 F_{1/r}(B_{1/r})+Z^\top I Z.
+$$
+
+The three summands are independent. The Gaussian term has the usual
+$\chi^2_2$ distribution because $Z\sim N_2(0,I^{-1})$. Lean states the
+limit as the quadratic form itself. The two additional terms depend on
+the true shapes, so a four-degree-of-freedom Wilks reference law does
+not follow from the number of fitted coordinates.
+
+* [Truncated likelihood records](../../lean/Asymptotics/Families/FKMLJointMarks.lean)
+  include support violations as well as log increments. The two windows
+  become disjoint, and the influence sum is asymptotically independent of
+  their marks. [Removing the truncation](../../lean/Asymptotics/Families/FKMLJointRecords.lean)
+  gives joint convergence for finite lists of trial shifts.
+* The [paired maximization theorem](../../lean/Asymptotics/Convex/RandomDomainPair.lean)
+  retains each optimizer together with its own gain and the common score
+  vector. Each gain depends on the same Poisson process as its optimizer.
+  [Applying it to the power criteria](../../lean/Asymptotics/Families/FKMLJointPeaks.lean)
+  preserves this dependence.
+* [Transferring the gains](../../lean/Asymptotics/Families/FKMLJointGainLaw.lean)
+  replaces the influence sum by the fitted shape error and uses the gain
+  expansion above. The public results are `FKMLJoint.power_joint`,
+  `FKMLJoint.mle_gain` and `FKMLJoint.likelihood_ratio`.
+
+The [joint report and gain theorem](../../lean/Asymptotics/Families/FKMLJointReportGain.lean)
+(`FKMLJoint.mle_report_gain`) proves convergence of all four scaled fitted
+coordinates together with the log gain. On a bounded set, agreement on a
+finite collection of upper quadrants forces the fitted endpoint shifts
+close to the two power maximizers. Tightness removes the bounded set
+restriction. This is why a simulation of the joint limit must reuse each
+Poisson realization for its root and gain, and the same Gaussian draw
+for the shape errors and the quadratic term.
 
 ## What is optimized
 
@@ -286,6 +329,5 @@ A shape-one contact has density $1/(2\sigma)$.
 
 The Lean consistency result is in probability. The [strong consistency
 argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. The joint limit of the optimized gains
-and constrained fits remain separate formalization tasks. Contact and
-moving-shape truths are outside this theorem.
+average likelihood tolerances. Constrained likelihood ratios remain a separate
+formalization task. Contact and moving-shape truths are outside this theorem.

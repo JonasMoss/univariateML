@@ -76,8 +76,9 @@ precise scope of the machine-checked fractional endpoint laws. The
 allows both shapes to vary and avoids a separate fitted clearance estimate.
 Lean now proves the [local chart conditions](fractional_lean.md#how-lean-discharges-regularchart)
 and the [global four-coordinate law and gain expansion](fractional_lean.md#joint-law-and-likelihood-gain)
-for both shapes strictly between one half and one. The distribution of the
-full gain remains open in Lean.
+for both shapes strictly between one half and one. The [likelihood-ratio
+limit](fractional_lean.md#likelihood-ratio-limit) compares the global
+fit to truth and includes the two independent optimized Poisson gains.
 
 ## Proof
 
