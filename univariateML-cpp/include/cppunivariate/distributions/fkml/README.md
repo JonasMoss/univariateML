@@ -125,4 +125,8 @@ with free location and scale, Lean verifies chi-square limits and pointwise
 coverage of the inverted tests. With both shapes free, the
 [physical profiles](../../../../../dev/research/fkml/fractional_lean.md#fixed-location-and-scale)
 also give chi-square limits and pointwise coverage for location, scale
-or both. This dossier provides distribution functions only.
+or both. The [combined holds](../../../../../dev/research/fkml/fractional_lean.md#combined-physical-and-shape-holds)
+complete the endpoint and likelihood-ratio laws for all 15 nonempty
+free subsets in the two-fractional regime. When only one coordinate
+is free the likelihood ratio retains a Poisson term.
+This dossier provides distribution functions only.

@@ -153,6 +153,10 @@ laws certifies the output of the numerical search.
 * [Fixed location and scale](fractional_lean.md#fixed-location-and-scale)
   covers either or both physical coordinates held with both shapes free.
   Lean verifies joint rates, Wilks laws and pointwise coverage.
+* [Combined physical and shape holds](fractional_lean.md#combined-physical-and-shape-holds)
+  complete the 15 nonempty free subsets for two fractional true shapes.
+  Lean verifies endpoint and likelihood-ratio laws for all eight additional
+  fits and pointwise coverage for the six with one free shape.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
   scalar quadratic problems, conditional on the limit experiment.
@@ -160,7 +164,7 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Strong consistency, combined physical and shape holds and exact contact
+Strong consistency, linked test inversion and exact contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with

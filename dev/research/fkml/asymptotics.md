@@ -85,7 +85,11 @@ the resulting chi-square laws for affine shape restrictions through truth.
 With [location or scale held](fractional_lean.md#fixed-location-and-scale)
 and both shapes free, the same cancellation gives one degree of freedom
 for a single hold and two for both. Holding both accelerates the shape
-rates to $n^t$ and $n^r$ respectively.
+rates to $n^t$ and $n^r$ respectively. With
+[combined holds](fractional_lean.md#combined-physical-and-shape-holds)
+the chi-square law survives when one physical coordinate and one shape
+are free. If only one coordinate is free, the restricted fit loses part
+of the endpoint gain and the likelihood ratio retains a Poisson term.
 
 ## Proof
 

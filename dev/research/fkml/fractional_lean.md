@@ -230,6 +230,61 @@ gives pointwise limiting coverage $p$ for every $0<p<1$. For a single
 hold, the unused coordinate of a candidate pair is ignored. These
 statements require global fits and allow ties.
 
+## Combined physical and shape holds
+
+For $1/2<t,r<1$ the preceding results and the eight cases here cover
+all 15 nonempty subsets of free FKML coordinates. Use the same normalized
+truth and measure each endpoint error in the units above, before multiplying
+by a power of $n$. The statistic compares the unrestricted fit to the
+restricted fit at the true held values.
+
+Write $F_L,F_R$ for the two independent Poisson log likelihoods,
+$A,B$ for their respective maximizers and $G_L,G_R$ for their maximum
+values. Let $W\sim\chi^2_2$ be independent of both paths. In these eight
+models the restricted fit has no root-$n$ shape movement, so the full
+Gaussian term $W$ appears in each likelihood ratio.
+
+| Free coordinates | Count | Endpoint limit | Twice log likelihood difference |
+|---|---:|---|---|
+| One physical coordinate and one shape | 4 | $(A,B)$ | $W$ |
+| Left shape alone | 1 | $(A,0)$ | $W+2G_R$ |
+| Right shape alone | 1 | $(0,B)$ | $W+2G_L$ |
+| Location alone or scale alone | 2 | Linked pair below | $W$ plus twice the lost endpoint gain |
+
+In the first three rows scale the endpoints by $n^t,n^r$ separately.
+For example, with location and left shape free, location fits the right
+endpoint and the shape adjusts the left endpoint. With only left shape
+free, the right endpoint cannot move. The [one-shape proofs](../../lean/Asymptotics/Families/FKMLCrossFit.lean)
+give the endpoint law and bound the full parameter error by
+$O_P(n^{-\min(t,r)})$. The [coverage proof](../../lean/Asymptotics/Families/FKMLCrossCoverage.lean)
+inverts all six tests. When only one shape is free, the reference law
+depends on the held shape.
+
+### Location alone or scale alone
+
+Scale **both** endpoint errors by $n^{\max(t,r)}$. Their coordinates
+$(x,y)$ obey $y=cx$ with $c=-r/t$ for location and $c=1$ for scale.
+
+* If $t>r$, the limit is $(A,cA)$ and the lost gain is $G_R$.
+* If $r>t$, the limit is $(B/c,B)$ and the lost gain is $G_L$.
+* If $t=r$, let $Z_c$ maximize $F_L(cz)+F_R(z)$ over the common feasible
+  interval. Then $c=\pm1$, the limit is $(cZ_c,Z_c)$ and the lost gain is
+  $G_L+G_R-F_L(cZ_c)-F_R(Z_c)$.
+
+For example, at $(0.6,0.9)$ the right endpoint determines the fit.
+The normalized shifts for location alone converge after scaling by
+$n^{0.9}$ to $(-2B/3,B)$. The [unequal-shape estimator](../../lean/Asymptotics/Families/FKMLLinkedLaw.lean)
+and [likelihood ratio](../../lean/Asymptotics/Families/FKMLLinkedLR.lean)
+use a comparison at the faster endpoint's optimum. At equality the
+[three maxima](../../lean/Asymptotics/Families/FKMLLinkedPeaks.lean)
+must use the same paths. The [equal-shape theorem](../../lean/Asymptotics/Families/FKMLLinkedEqual.lean)
+uses the [unique linked maximum](../../lean/Asymptotics/Families/FKMLLinkedLimit.lean),
+whose gain lies strictly between zero and $G_L+G_R$ almost surely.
+
+These are pointwise results. They do not justify switching between the
+two formulas uniformly as $t-r$ tends to zero. Test inversion for location
+alone and scale alone remains separate.
+
 ## What is optimized
 
 Write $t\in(1/2,1)$ for the shape on this side and $r\in[-1,1]$
@@ -440,5 +495,4 @@ A shape-one contact has density $1/(2\sigma)$.
 
 The Lean consistency result is in probability. The [strong consistency
 argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Simultaneous physical and shape holds,
-contact and moving-shape truths remain outside these profile theorems.
+average likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.
