@@ -111,8 +111,9 @@ including a right contact at size 50. Incomplete searches retain
 the global warning.
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
-For two fractional shapes Lean proves the local analytic bounds,
-measurable local MLE existence, consistency and the two independent
-endpoint limits. The global version assumes consistency and maximization
-with probability tending to one.
+For two strictly fractional true shapes Lean proves global consistency
+in probability, measurable selection and independent Poisson endpoint
+limits over the full fitted square. A maximum exists for every
+pairwise distinct sample of size at least three. The selector maximizes
+almost surely for all such sizes, even when maximizers are nonunique.
 This dossier provides distribution functions only.

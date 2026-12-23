@@ -5,12 +5,12 @@
 
 For shapes $(0.6,0.9)$ the two outward endpoint shifts have different
 scales. Multiply the left shift by $0.6 n^{0.6}/\sigma_0$ and the right
-by $0.9 n^{0.9}/\sigma_0$. The [local MLE theorem](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
+by $0.9 n^{0.9}/\sigma_0$. The [global MLE theorem](../../lean/Asymptotics/Families/FKMLGlobalMLE.lean)
 proves that these two scaled errors converge to independent Poisson
 roots even though the fit estimates both shapes from the same sample.
-All local analytic conditions are proved in Lean. The
-[global case](#local-and-global-scope) still requires consistency
-and maximization with probability tending to one.
+Lean proves [global consistency and measurable selection](#local-and-global-scope)
+with both shapes fitted over the full square $[-1,1]^2$. On a single
+probability-one event the selector maximizes globally for every $n\ge3$.
 
 ## What is optimized
 
@@ -74,16 +74,19 @@ $L=1+t/r+h_L+(t/r)h_R$ and $L/(1/a+1/b)$. The observation is a true
 quantile transformed to left units. The density is zero outside the
 open trial support. The sample criterion uses extended log likelihoods.
 
-The [chart theorems](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
-give three ways to obtain the endpoint law.
+The [global theorems](../../lean/Asymptotics/Families/FKMLGlobalMLE.lean)
+and the [local chart theorems](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
+give the following versions of the endpoint law.
 
 | Theorem | Scope |
 |---|---|
+| `exists_global_mle` | Constructs a measurable selector on the full fitted domain and proves attainment, consistency and the endpoint limit. |
+| `global_mle` | Gives consistency and the same law for every measurable sequence maximizing globally with probability tending to one. |
 | `exists_local_mle` | Constructs a measurable, consistent maximizing sequence on a closed ball around truth from the iid sample. |
 | `local_mle` | Applies to every measurable selection maximizing with high probability on any sufficiently small compact neighborhood. |
 | `mle_of_consistency` | Applies to a consistent, measurable sequence maximizing with high probability on a set containing a neighborhood of truth. |
 
-All three yield the same limit
+All versions yield the same limit
 
 $$
  (n^t\hat h_L,n^r\hat h_R)\Rightarrow(H_{1/t},H_{1/r}),
@@ -186,10 +189,39 @@ For any sufficiently small compact neighborhood of truth, localization
 then proves consistency of every measurable maximizing selection.
 The joint endpoint limit follows without assuming uniqueness.
 
-For a global maximizing sequence, [strong consistency](theory.md#strong-consistency-of-global-fits)
-is still a written argument. In Lean, `mle_of_consistency` takes
-consistency in probability and maximization with probability tending
-to one as inputs. The joint Gaussian shape block, independence from
-the endpoints, full likelihood gain and constrained fits remain separate
-formalization tasks. Contact and moving-shape regimes are outside this
-theorem.
+In [global coordinates](../../lean/Asymptotics/Families/FKMLGlobalBase.lean)
+the origin is the true left endpoint and the unit is $\sigma_0/t$.
+The truth is $((1,t),t,r)$. Competitors have arbitrary location, positive
+scale and shapes in $[-1,1]^2$. Shape zero uses the logarithmic limit.
+A shape-one contact has density $1/(2\sigma)$.
+
+1. [Normalization and identification](../../lean/Asymptotics/Families/FKMLGlobalMass.lean)
+   give [strict Hellinger separation](../../lean/Asymptotics/Families/FKMLGlobalAffinity.lean)
+   at each incorrect parameter.
+2. [Joint upper semicontinuity](../../lean/Asymptotics/Families/FKMLGlobalUSC.lean)
+   includes contacts. To take measurable local suprema of root ratios,
+   [compact exclusion](../../lean/Asymptotics/Families/FKMLGlobalCompact.lean)
+   uses the observation pair $(x,1/f_0(x))$. The true support is bounded.
+3. A [uniform radial density bound](../../lean/Asymptotics/Families/FKMLGlobalRadial.lean)
+   controls escaping locations and scales. For any open neighborhood of
+   truth, [global consistency](../../lean/Asymptotics/Families/FKMLGlobalConsistency.lean)
+   places **every** fit within one unit of the true total log likelihood
+   or better inside that neighborhood with probability tending to one.
+4. [Finite-sample attainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)
+   holds for any $n\ge3$ pairwise distinct observations. A uniform trial
+   has positive likelihood. As $\sigma\downarrow0$, all but at most one
+   factor are $O(\sigma)$, so the product is $O(\sigma^{n-2})$.
+   Positive likelihood levels therefore stay away from zero scale.
+   Large scale and escaping location also force the product to zero.
+5. [Absence of ties](../../lean/Asymptotics/Families/FKMLGlobalDistinct.lean)
+   holds almost surely for the entire iid observation sequence.
+   The [measurable rule](../../lean/Asymptotics/Families/FKMLGlobalSelector.lean)
+   selects a maximum whenever one exists. The [coordinate change](../../lean/Asymptotics/Families/FKMLGlobalBridge.lean)
+   preserves the likelihood near truth, including zero likelihoods. This
+   lets the global result use the local endpoint proof without uniqueness.
+
+The Lean consistency result is in probability. The [strong consistency
+argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
+average likelihood tolerances. The joint Gaussian shape block, independence
+from the endpoints, full likelihood gain and constrained fits remain separate
+formalization tasks. Contact and moving-shape truths are outside this theorem.

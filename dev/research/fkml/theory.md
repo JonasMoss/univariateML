@@ -34,6 +34,10 @@ This change of coordinates and its inverse are continuous since $D>0$.
 
 ## Strong consistency of global fits
 
+For two fractional true shapes, [Lean](fractional_lean.md#local-and-global-scope)
+proves consistency in probability and the global MLE endpoint limit.
+The almost sure result below has wider scope.
+
 Let $\ell_n$ denote **average** log likelihood and $\theta_0$ the truth.
 Almost surely every sequence with
 $\ell_n(\theta_n)\ge\ell_n(\theta_0)-o(1)$ converges to $\theta_0$.

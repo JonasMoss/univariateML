@@ -110,7 +110,7 @@ $$
 
 If one component of this derivative lies in $[m-r,m+r]$ throughout the
 group, the term $m(t-\bar t)$ cancels on averaging. It suffices to add
-$[-r,r](t-\bar t)$ to that score at the mean, using the group's interval
+$[-r,r]\,(t-\bar t)$ to that score at the mean, using the group's interval
 of positions. The radius bounds half the exact interval width. This step
 avoids an assumption about observations being evenly spaced.
 
