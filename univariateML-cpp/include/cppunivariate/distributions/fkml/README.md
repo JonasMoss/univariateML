@@ -95,4 +95,6 @@ prove a unique interior global maximum for the symmetric example.
 The [asymmetric example](../../../../../dev/research/fkml/edge.md) has a unique
 global maximum on the left contact edge. The [research fitter](../../../../../dev/research/fkml/certified.md)
 computes sample-specific bounds and attempts global exclusion for new data.
+[Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
+the global likelihood and rank bounds for irregular spacings.
 This dossier provides distribution functions only.

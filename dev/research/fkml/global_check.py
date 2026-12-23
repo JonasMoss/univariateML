@@ -69,7 +69,7 @@ if __name__ == '__main__':
                    [-sys.float_info.max, 0., math.ulp(0.), sys.float_info.max],
                    [math.ulp(0.), 2*math.ulp(0.)],
                    [random.Random(i).gauss(0, 1) for i in range(1200)]):
-        low, high = log_supremum(sample)
+        low, high = log_supremum(sample, grouped=False, witnesses=False)
         exact = -len(sample)*mp.log(mp.mpf(max(sample))-min(sample))
         paired = len(set(sample)) < len(sample)
         bound = paired_bound_squared(sample) if paired else ratio_bound(sample)

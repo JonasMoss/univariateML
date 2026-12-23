@@ -5,7 +5,7 @@
 // Proposals have no proof obligations. Use only the active coordinates.
 V propose() {
   V p = asymmetric ? V{0, .01, 1, 2} : V{.01, .01, 2, 2};
-  build(n);
+  build(min(n, 8192));
   for (int it = 0; it < 12; ++it) {
     auto s = evaluate(p);
     V d{};
@@ -93,6 +93,7 @@ int main() try {
     check(local_box[i].l > (i >= 2));
   }
   stage = "curvature";
+  build(n);
   precise = true;
   check(Params(local_box).C.l > 0);
   V root = local_box;

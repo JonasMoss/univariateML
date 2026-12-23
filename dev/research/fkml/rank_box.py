@@ -7,11 +7,14 @@ from fractions import Fraction as F
 from math import inf, isfinite, isqrt, nextafter
 
 from endpoint_cover import Q, refine
-from shape_cover import M, S, U, benchmark, cells_from_ranks
+from shape_cover import M, S, benchmark, cells_from_ranks
+from block_bound import rank_product
+
+U = 1 << 256
 
 
-def spacing_bound(x, edge):
-    """Lower bound U * B using an affine image of a benchmark law."""
+def witness_product(x, edge, *, spacings=False, cuts=None):
+    """Scaled lower product in tick units, optionally including chord factors."""
     # Map the observed range onto a rational subinterval of the support.
     # Approximate the outer quantiles, allowing exact left contact on the edge.
     n = len(x)
@@ -19,10 +22,15 @@ def spacing_bound(x, edge):
     left = -S if edge else -right
     width = right-left
     span = x[-1]-x[0]
-    # B = W*f_last * product((n-1)*gap_i*f_i). Keep the original
+    # For adjacent spacings B = W*f_last * product((n-1)*gap_i*f_i). Keep the original
     # spacings exact. Only density evaluation rounds to the benchmark grid,
     # always towards lower density (larger |y| or larger y on the edge).
     mantissa, exponent = U*width*benchmark(right, edge)//(S*S), 0
+    if not spacings or cuts is not None:
+        mantissa, exponent = rank_product(x, set(cuts)) if spacings else (1, 0)
+        mantissa *= U*width*benchmark(right, edge)
+        mantissa = (mantissa << span.bit_length())//(span*S*S)
+        exponent -= span.bit_length()
     denom = span*S*S
     for a, b in zip(x, x[1:]):
         y = span*left + (a-x[0])*width
@@ -30,10 +38,19 @@ def spacing_bound(x, edge):
         density = benchmark(tick, edge)
         # Renormalize down after multiplication, so an early run of large
         # spacings cannot grow an unbounded integer mantissa.
-        value = mantissa*width*density*(b-a)*(n-1)
+        value = mantissa*width*density
+        if spacings and cuts is None:
+            value *= (b-a)*(n-1)
         shift = value.bit_length()-denom.bit_length()-(U.bit_length()-1)
         mantissa = (value << max(0, -shift))//(denom << max(0, shift))
         exponent += shift
+    return mantissa, exponent-(U.bit_length()-1)
+
+
+def spacing_bound(x, edge, cuts=None):
+    """Lower bound U * B using an affine image of a benchmark law."""
+    mantissa, exponent = witness_product(x, edge, spacings=True, cuts=cuts)
+    exponent += U.bit_length()-1
     return (mantissa << exponent) if exponent >= 0 else (mantissa >> -exponent)
 
 
@@ -61,6 +78,13 @@ def rank_radius(bound, m, factor=F(1)):
     return F(hi, 2048)
 
 
+def orientation(ticks):
+    n = len(ticks)
+    skew = ticks[-1]+ticks[0]-ticks[n//2]-ticks[(n-1)//2]
+    edge = abs(skew)*20 > ticks[-1]-ticks[0]
+    return edge, edge and skew < 0
+
+
 def outer(x):
     """Return (contact possible, reflected, bounds on l,r,A,B) or None."""
     n = len(x)
@@ -71,22 +95,25 @@ def outer(x):
     ticks = [a*(unit//d) for a, d in ratios]
     # Choose orientation and benchmark heuristically. Neither decision
     # constrains the fitted model or assumes any symmetry of the sample.
-    skew = ticks[-1]+ticks[0]-ticks[n//2]-ticks[(n-1)//2]
-    edge = abs(skew)*20 > ticks[-1]-ticks[0]
-    flip = edge and skew < 0
+    edge, flip = orientation(ticks)
     if flip:
         ticks = [-a for a in reversed(ticks)]
     bound = spacing_bound(ticks, edge)
     delta = rank_radius(bound, n-1)
-    if delta is None:
-        return None
     anchors = [i*(n+1)//32-1 for i in (1, 2, 4, 8, 12, 16, 20, 24, 28, 30, 31)]
+    indices = [0] + [max(1, (n+1)//i-1) for i in (2, 8, 4, 32, 128, 512, 16)]
+    if delta is None:
+        # KL controls cumulative mass only at boundaries of verified blocks.
+        cuts = anchors + indices + [n-1-i for i in indices]
+        bound = spacing_bound(ticks, edge, cuts)
+        delta = rank_radius(bound, n-1)
+        if delta is None:
+            return None
     if F(anchors[0], n-1) <= delta or F(anchors[-1], n-1) >= 1-delta:
         return None
     cells = cells_from_ranks(ticks, delta, anchors)
     if not cells or min(map(min, cells)) <= 0:
         return None
-    indices = [0] + [max(1, (n+1)//i-1) for i in (2, 8, 4, 32, 128, 512, 16)]
     m = M
     while m < (1024 if edge else 2048):
         if len(cells) > 20000:

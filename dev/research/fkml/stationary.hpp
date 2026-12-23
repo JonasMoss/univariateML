@@ -108,6 +108,11 @@ V local_box;
 // Both halves are oriented from their own extreme. The median belongs
 // to the left only. In edge mode the minimum is bounded analytically.
 void build(int size) {
+  // A worker handles one immutable sample. Sibling nodes often reuse a resolution.
+  static int previous = -1;
+  if (size == previous)
+    return;
+  previous = size;
   for (int side = 0; side < 2; ++side) {
     groups[side].clear();
     int end = (n + 1 - side) / 2;
@@ -205,6 +210,10 @@ void add(Sum &sum, V box, int flip) {
     swap(box[2], box[3]);
   }
   const Params c(center), b(box);
+  // Reduce center scores in chunks to limit accumulated interval widening
+  // on large samples. Keep the small-sample replay order unchanged.
+  V chunk{};
+  int count = 0;
   for (const auto &group : groups[flip]) {
     I t = group.t, mean = group.mean;
     I p = inverse(c, mean, group.seed);
@@ -227,7 +236,7 @@ void add(Sum &sum, V box, int flip) {
         I slope = c.C * (z.G * P[i] - Z[i]) - dir[i] * z.F;
         grad[i] = grad[i] + sym(slope.rad()) * (t - mean);
       }
-      auto &g = sum.g[i ^ flip];
+      auto &g = (n >= 65536 ? chunk : sum.g)[i ^ flip];
       g = g + grad[i] * group.count;
       for (int j = 0; j <= i; ++j) {
         I H = (Z[i] - z.G * P[i]) * P[j] + Z[j] * P[i] - z.f * z.g * J[i] * J[j];
@@ -238,6 +247,12 @@ void add(Sum &sum, V box, int flip) {
         auto &w = sum.H[max(i ^ flip, j ^ flip)][min(i ^ flip, j ^ flip)];
         w = w + H * group.count;
       }
+    }
+    if (n >= 65536 && (++count == 512 || &group == &groups[flip].back())) {
+      for (int i = 0; i < 4; ++i)
+        sum.g[i] = sum.g[i] + chunk[i];
+      chunk = {};
+      count = 0;
     }
   }
 }

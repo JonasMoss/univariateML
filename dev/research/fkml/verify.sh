@@ -14,6 +14,7 @@ done
 python3 "$dir/check.py"
 python3 -B "$dir/mle_check.py"
 python3 "$dir/global_check.py"
+python3 -B "$dir/block_check.py"
 python3 "$dir/shape_cover.py"
 python3 -B "$dir/endpoint_cover.py"
 python3 -B "$dir/certify_test.py"

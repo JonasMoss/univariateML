@@ -24,10 +24,10 @@ The following fields distinguish what has been proved.
   The returned floating-point representative rounds toward support.
   `logLik` evaluates that representative numerically.
 * `logLik_supremum` encloses the global supremum even if the coefficient
-  search fails or attainment is unresolved. It uses the span uniform as
-  a lower bound and the [adjacent or cyclic chords](global_uniform.md)
-  as an upper bound. The interval can be wide. It gives no accuracy
-  guarantee for an uncertified coefficient vector.
+  search fails or attainment is unresolved. It compares the span uniform
+  with logistic and affine benchmark witnesses. It tightens the [chord bounds](global_uniform.md) using
+  [adaptive blocks](block_bound.md) on distinct data. The interval can be wide.
+  It gives no accuracy guarantee for an uncertified coefficient vector.
 * `nodes` limits the interval tree. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own
   `iterlim`, retaining its uniform and corner proofs, numerical warnings,
@@ -37,8 +37,9 @@ The following fields distinguish what has been proved.
 The likelihood enclosure covers finite samples of 2 through 10 million
 observations without a strict majority tie. The interval tree requires
 at least 1,000 distinct observations with no ties and a successful
-spacing test. Small or irregular adjacent spacings commonly defeat that
-test in iid data. Increasing the tree budget cannot fix a rank failure.
+spacing test. The grouped rank test handles irregular spacings,
+but the resulting shape region can still be too wide for exclusion.
+Increasing the tree budget cannot fix a rank failure.
 Inputs outside the size limits for the likelihood enclosure or with
 nonfinite values go directly to the existing fitter.
 
@@ -62,7 +63,9 @@ density arguments away from zero for the symmetric law or upward for
 the decreasing law. Both directions lower the witness density. Round
 the spacing product down and the reciprocal rank threshold up. Use
 the resulting rank bands for all shapes, refining positive cells in
-[endpoint coordinates](interior.md). The bounding rectangle includes
+[endpoint coordinates](interior.md). If adjacent spacings give no usable
+radius, retry with
+[one verified partition per rank](block_bound.md). The bounding rectangle includes
 every surviving cell. If too many cells remain or the bounds are too
 wide, stop without excluding any additional parameters.
 
