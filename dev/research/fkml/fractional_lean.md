@@ -5,10 +5,12 @@
 
 For shapes $(0.6,0.9)$ the two outward endpoint shifts have different
 scales. Multiply the left shift by $0.6 n^{0.6}/\sigma_0$ and the right
-by $0.9 n^{0.9}/\sigma_0$. Lean proves independent limiting roots for
-the **centered power scores** on the same sample. The theorem also
-applies to approximate fits under the residual test below. For the [four-parameter fit](#from-the-four-parameter-likelihood-to-independent-endpoint-limits),
-Lean derives the residual test under explicit local analytic assumptions.
+by $0.9 n^{0.9}/\sigma_0$. The [local MLE theorem](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
+proves that these two scaled errors converge to independent Poisson
+roots even though the fit estimates both shapes from the same sample.
+All local analytic conditions are proved in Lean. The
+[global case](#local-and-global-scope) still requires consistency
+and maximization with probability tending to one.
 
 ## What is optimized
 
@@ -72,9 +74,16 @@ $L=1+t/r+h_L+(t/r)h_R$ and $L/(1/a+1/b)$. The observation is a true
 quantile transformed to left units. The density is zero outside the
 open trial support. The sample criterion uses extended log likelihoods.
 
-Given a measurable selection maximizing on a fixed open neighborhood
-$S$ with probability tending to one and the deterministic conditions
-in `RegularChart`, Lean proves
+The [chart theorems](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
+give three ways to obtain the endpoint law.
+
+| Theorem | Scope |
+|---|---|
+| `exists_local_mle` | Constructs a measurable, consistent maximizing sequence on a closed ball around truth from the iid sample. |
+| `local_mle` | Applies to every measurable selection maximizing with high probability on any sufficiently small compact neighborhood. |
+| `mle_of_consistency` | Applies to a consistent, measurable sequence maximizing with high probability on a set containing a neighborhood of truth. |
+
+All three yield the same limit
 
 $$
  (n^t\hat h_L,n^r\hat h_R)\Rightarrow(H_{1/t},H_{1/r}),
@@ -82,9 +91,9 @@ $$
 $$
 
 The shapes can be fitted jointly. The conclusion covers the two endpoint
-coordinates. A global maximizer in $S$ automatically qualifies. Neither a
-prescribed convergence rate nor a lower bound on fitted clearance is an
-input. The proof applies to every such selection.
+coordinates. The local ball depends on the true parameters. The theorem
+requires neither a prescribed convergence rate nor a lower bound on
+fitted clearance. It does not assert uniqueness for each sample.
 
 ### What Lean discharges
 
@@ -114,55 +123,73 @@ input. The proof applies to every such selection.
    [residual](../../lean/Asymptotics/Families/FKMLFractionalResidual.lean)
    is $n^{-t}\sum A_i=o_P(1)$, as required on each side.
 
-### Analytic hypotheses still justified on paper
+### How Lean discharges RegularChart
 
-Take a sufficiently small open box with closure in the positive-span,
-fractional-shape region. [Strong consistency](theory.md#strong-consistency-of-global-fits)
-gives membership for global fits. The [local bounds](asymptotics.md#local-bounds)
-and [preliminary localization argument](asymptotics.md#preliminary-localization-and-concavity)
-give the quadratic affinity deficit on the box. For the root-ratio
-envelope, the density is uniformly Hölder on the bounded data range
-after extension by zero. Taking square roots halves its exponent.
-The resulting envelope is a constant times $1/\sqrt{f_0(X)}$, integrable
-because $\int\sqrt{f_0(x)}\,dx$ is finite on bounded support. Measurability
-follows from continuous inversion in the interior and zero extension.
+[regular_neighborhood](../../lean/Asymptotics/Families/FKMLFractionalChart.lean)
+works for every open set containing truth inside one sufficiently small
+ball. Its radius is existential. Each proof below uses both true shapes
+strictly between $1/2$ and $1$.
 
-Here is the remaining uniform `PathEstimate` argument. Work on one side
-and use $y$ for its true gap, $x=y+h$ for its fitted gap and $z$ for
-the true opposite gap in the same units. Normalize the fitted
-`endpointScore` by $\beta/[L(1/a-1)]$. This fixes the coefficient of
-$1/x$ at $\beta$ for every trial and preserves the zero score sum.
-At truth the multiplier is $1/(1+t/r)$.
+**Affinity.** For a fixed trial probability $u$ evaluate the true CDF
+at the trial quantile, obtaining $p$. Put $w=\sqrt{f_q/f_0}$ in true
+probability coordinates. A [change of variables](../../lean/Asymptotics/Families/FKMLFractionalMass.lean)
+gives $\int_0^p w^2\le u$, $\int_p^1 w^2\le 1-u$ and $\int_0^1 w^2\le1$.
+The inequalities allow trial mass outside the true interval. The
+[cutoff bound](../../lean/Asymptotics/Families/FKMLFractionalAffinity.lean)
+gives $(p-u)^2\le 8(1-\int_0^1 w)$.
 
-* For $y$ near zero choose the box small enough that the segment from
-  $y$ to $x$ stays in the near-edge range whenever $x>0$. Let $R(v)$ be
-  the normalized fitted score at gap $v$ minus $\beta/v$. The local
-  expansion, differentiated once more in the gap, gives
-  $|R'(v)|\le C v^{\eta-2}$ for $0<\eta<\inf(1/a-1)$.
-  At fixed $y$ its nuisance derivatives are $O(1/y)$ by the same
-  expansion with a smaller exponent to absorb logarithms. Hence its
-  change from truth there is $O(D/y)$. Lean checks the
-  [leading score and curvature estimates](../../lean/Asymptotics/Families/FKMLFractionalRemainder.lean)
-  in gap coordinates. The uniform nuisance derivative calculation is
-  still on paper.
-* Away from this edge take $R=0$ in `ScorePath`. On compact interior
-  intervals the normalized score and pole change by $O(D)$. At the
-  opposite edge varying this endpoint holds the opposite endpoint fixed.
-  The opposite log-gap singularity therefore contributes zero to this
-  derivative. The remaining score is bounded and its first derivatives
-  are $O(1+1/z)$ along segments where the opposite gap is at least $z/2$.
-  Otherwise $D\ge c z$ and boundedness alone gives the same
-  $O(D(1+1/z))$ comparison.
+The [quantile derivatives](../../lean/Asymptotics/Families/FKMLFractionalProbe.lean)
+detect every nonzero chart direction. At the left endpoint the singular
+part of a directional derivative is $u^t(B+D\log u)$. It can agree
+with a differentiable function at zero only when $B=D=0$. The
+reflected argument separates the other shape. Together these identities
+also force both endpoint displacements to vanish. If a quadratic
+affinity bound failed, normalize a violating sequence of displacements
+and pass to a convergent subsequence on the unit sphere. The cutoff
+bound forces every probe derivative to vanish in the limiting direction,
+contradicting its unit norm.
 
-Thus a sufficiently large multiple of $1+1/y+1/z$ works for $G$ on
-$(0,1)$, extended by zero elsewhere. Both inverse moments exist.
-Enlarge $C$ to absorb the fixed factors $\beta(1-\eta)$ in `ScorePath`.
-Reflection gives the other side. The
-[change inequality](../../lean/Asymptotics/Families/FKMLFractionalChange.lean)
-integrates the derivative estimate even for arbitrarily small positive
-fitted gaps.
+**Density envelope.** A uniform lower bound on quantile slope controls
+the inverse clamped to $[0,1]$ even across a moving support boundary.
+For $A=u^{1-a}$ and $B=(1-u)^{1-b}$ the density is $AB/(A+B)$ times
+inverse scale. The [uniform Hölder bound](../../lean/Asymptotics/Families/FKMLFractionalHolder.lean)
+therefore extends to the zero-density region. Taking square roots
+halves the exponent. The resulting [root-ratio envelope](../../lean/Asymptotics/Families/FKMLFractionalEnvelope.lean)
+is proportional to $1/\sqrt{f_0}$ and is integrable under truth.
 
-The joint Gaussian shape block, its independence from the endpoint
-limits, the full optimized gain and constrained fits remain separate
+**Fitted scores.** Write $y$ for the true gap and $v=y+h$ for the trial
+gap. Multiply the fitted endpoint score by $\beta/[L(1/a-1)]$ so the
+leading pole is $\beta/v$. The proof controls the product of gap and
+score using [bounded coordinates](../../lean/Asymptotics/Families/FKMLFractionalPathShape.lean).
+Changes in shape cost at most a constant times $D(1+|\log p|)$.
+Changes of a positive gap are compared using $|x-y|/\max(x,y)$,
+allowing arbitrarily different ratios.
+
+* [Near the active edge](../../lean/Asymptotics/Families/FKMLFractionalPathNear.lean)
+  compare the normalized scores at the original gap and integrate
+  the [power-corrected score derivative](../../lean/Asymptotics/Families/FKMLFractionalPathDerivative.lean)
+  along the gap segment. Its magnitude is bounded by
+  $(24000/\eta)v^{\eta-2}$ on $0<v\le1/8$ for the chosen $\eta$.
+* [Away from that edge](../../lean/Asymptotics/Families/FKMLFractionalPathFar.lean)
+  reflection handles observations arbitrarily close to the other endpoint.
+  The [integrable envelope](../../lean/Asymptotics/Families/FKMLFractionalPathAssembly.lean)
+  includes $(1+|\log p|)/y$ and its reflected counterpart. The
+  [paired estimate](../../lean/Asymptotics/Families/FKMLFractionalPath.lean)
+  takes a common radius for the two orientations.
+
+### Local and global scope
+
+[compact_selection](../../lean/Asymptotics/Families/FKMLFractionalSelection.lean)
+selects a maximizer of the continuous likelihood product on a compact
+neighborhood and transfers the ordering to extended log likelihoods.
+For any sufficiently small compact neighborhood of truth, localization
+then proves consistency of every measurable maximizing selection.
+The joint endpoint limit follows without assuming uniqueness.
+
+For a global maximizing sequence, [strong consistency](theory.md#strong-consistency-of-global-fits)
+is still a written argument. In Lean, `mle_of_consistency` takes
+consistency in probability and maximization with probability tending
+to one as inputs. The joint Gaussian shape block, independence from
+the endpoints, full likelihood gain and constrained fits remain separate
 formalization tasks. Contact and moving-shape regimes are outside this
 theorem.

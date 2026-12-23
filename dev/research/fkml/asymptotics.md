@@ -74,6 +74,9 @@ See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
 [score argument](fractional_lean.md#from-the-four-parameter-likelihood-to-independent-endpoint-limits)
 allows both shapes to vary and avoids a separate fitted clearance estimate.
+Lean now proves the [local chart conditions](fractional_lean.md#how-lean-discharges-regularchart)
+and the [local MLE endpoint law](fractional_lean.md#local-and-global-scope)
+for both shapes strictly between one half and one.
 
 ## Proof
 

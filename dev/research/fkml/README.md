@@ -142,7 +142,8 @@ laws certifies the output of the numerical search.
   moving sample-gap transfers for a convergent probability spacing.
 * [Fractional Poisson results](fractional_lean.md) cover the power likelihood,
   its maximizer and gain, independence of unequal endpoint roots and
-  the endpoint law for fitted four-parameter maxima under local analytic assumptions.
+  the endpoint law for a [measurable local four-parameter MLE](../../lean/Asymptotics/Families/FKMLFractionalChart.lean).
+  Lean discharges the local analytic assumptions for both fractional shapes.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
   scalar quadratic problems, conditional on the limit experiment.
@@ -150,14 +151,14 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-The full MLE convergence and exact contact selection probabilities
-still require written arguments. The main
+Global consistency, the joint shape and endpoint law and exact contact
+selection probabilities still require written arguments. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
-  Asymptotics.Families.FKMLFractionalMLE Asymptotics.Families.FKMLFractionalCounts \
+  Asymptotics.Families.FKMLFractionalChart Asymptotics.Families.FKMLFractionalCounts \
   Asymptotics.Families.FKMLFractionalDensity \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
