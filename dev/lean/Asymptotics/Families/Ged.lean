@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Confine.Pullback
 public import UnivariateML.Family.TwoPieceGED
 public import Asymptotics.Confine.Blocks
 import Mathlib.Topology.Order.Compact
@@ -1166,15 +1167,8 @@ theorem reported_confines {Ω : Type*} [MeasurableSpace Ω]
     (sample : IIDSample P (reportedLaw p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧
       ∃ δ > (0 : ℝ), Excludes P (meanGap sample reportedLogDensity p) (domain \ K) δ := by
-  obtain ⟨K,hK,hKD,d,hd,G,hG,hE⟩ := confines_at_truth (chart_mem hp) sample
-  refine ⟨report '' K,hK.image continuous_report,?_,d,hd,G,hG,?_⟩
-  · rintro q ⟨u,hu,rfl⟩
-    exact ⟨mul_pos (hKD hu).1 (reportFactor_pos _),(hKD hu).2⟩
-  · intro n ω hw q hq
-    have hqc : chart q ∈ domain \ K := by
-      refine ⟨chart_mem hq.1,?_⟩
-      intro hh
-      exact hq.2 ⟨chart q,hh,report_chart q⟩
-    exact hE n ω hw (chart q) hqc
+  exact compact_confinement_of_leftInvOn chart report (fun _ h ↦ chart_mem h)
+    (fun _ h ↦ ⟨mul_pos h.1 (reportFactor_pos _),h.2⟩) continuous_report.continuousOn
+    (fun q _ ↦ report_chart q) (fun _ _ _ _ ↦ le_rfl) (confines_at_truth (chart_mem hp) sample)
 
 end Asymptotics.Ged

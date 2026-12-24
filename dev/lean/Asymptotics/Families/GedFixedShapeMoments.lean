@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.GedCuspLocationLimit
+public import Asymptotics.Families.GedCuspCoordinates
 import all Asymptotics.Families.GedSubunitMoments
 import all Asymptotics.Families.GedCuspL2
 set_option linter.style.header false

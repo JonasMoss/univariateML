@@ -1,0 +1,423 @@
+row,family,held,free,point,comparison,certificate,proof,conditions,scope
+1,bbinom,alpha,beta+size,size=1 (design stratum),Within cell,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+2,bbinom,alpha+size,beta,interior,Interior candidate,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+3,bbinom,alpha+size,beta,size=1 (design stratum),Interior candidate,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+4,bbinom,beta,alpha+size,size=1 (design stratum),Within cell,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+5,bbinom,beta+size,alpha,interior,Interior candidate,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+6,bbinom,beta+size,alpha,size=1 (design stratum),Interior candidate,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+7,bbinom,size,alpha+beta,interior,Interior candidate,countable,C,At size one fit one shape only within cell. Otherwise size >= 2.,
+8,beta,all free,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+9,beta,shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+10,beta,shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+11,betapr,all free,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+12,betapr,scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+13,betapr,scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+14,betapr,scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+15,betapr,shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+16,betapr,shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+17,betapr,shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+18,bhatt,all free,a+mu+sigma,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+19,bhatt,a,mu+sigma,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+20,bhatt,a+mu,sigma,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+21,bhatt,a+sigma,mu,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+22,bhatt,mu,a+sigma,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+23,bhatt,mu+sigma,a,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+24,bhatt,sigma,a+mu,interior,Interior candidate,original,L,Positive smoothing SD and positive half-width.,
+25,binom,size,prob,interior,Interior candidate,countable,C,Fixed positive integer size.,
+26,bnbinom,all free,alpha+beta+size,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+27,bnbinom,alpha,beta+size,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+28,bnbinom,alpha+beta,size,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+29,bnbinom,alpha+size,beta,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+30,bnbinom,beta,alpha+size,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+31,bnbinom,beta+size,alpha,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+32,bnbinom,size,alpha+beta,interior (regular stratum),Interior candidate,countable,C,"Use identified labeling. If size and beta both free, exclude equality for inverse information.",
+33,burr,all free,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+34,burr,scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+35,burr,scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+36,burr,scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+37,burr,shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+38,burr,shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+39,burr,shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+40,cauchy,all free,location+scale,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+41,cauchy,location,scale,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+42,cauchy,scale,location,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+43,cmb,nu,prob+size,size=1 (design stratum),Within cell,countable,C,At size one fit probability only within cell. Otherwise size >= 2.,
+44,cmb,nu+size,prob,interior,Interior candidate,countable,C,At size one fit probability only within cell. Otherwise size >= 2.,
+45,cmb,nu+size,prob,size=1 (design stratum),Interior candidate,countable,C,At size one fit probability only within cell. Otherwise size >= 2.,
+46,cmb,prob+size,nu,interior,Interior candidate,countable,C,At size one fit probability only within cell. Otherwise size >= 2.,
+47,cmb,size,nu+prob,interior,Interior candidate,countable,C,At size one fit probability only within cell. Otherwise size >= 2.,
+48,cmp,all free,lambda+nu,interior,Interior candidate,countable,C,Positive dispersion and intensity.,
+49,cmp,lambda,nu,interior,Interior candidate,countable,C,Positive dispersion and intensity.,
+50,cmp,nu,lambda,interior,Interior candidate,countable,C,Positive dispersion and intensity.,
+51,dblpareto,all free,left_rate+right_rate+scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+52,dblpareto,left_rate,right_rate+scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+53,dblpareto,left_rate+right_rate,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+54,dblpareto,left_rate+scale,right_rate,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+55,dblpareto,right_rate,left_rate+scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+56,dblpareto,right_rate+scale,left_rate,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+57,dblpareto,scale,left_rate+right_rate,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+58,dgamma,all free,rate+shape,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+59,dgamma,rate,shape,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+60,dgamma,shape,rate,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+61,dlaplace,location,scale,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+62,dnorm,all free,mean+sd,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+63,dnorm,mean,sd,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+64,dnorm,sd,mean,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+65,dweibull,all free,shape1+shape2,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+66,dweibull,shape1,shape2,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+67,dweibull,shape2,shape1,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+68,emg,all free,lambda+mu+sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+69,emg,lambda,mu+sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+70,emg,lambda+mu,sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+71,emg,lambda+sigma,mu,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+72,emg,mu,lambda+sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+73,emg,mu+sigma,lambda,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+74,emg,sigma,lambda+mu,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+75,exp,all free,rate,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+76,expweibull,all free,exponent+scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+77,expweibull,exponent,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+78,expweibull,exponent+scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+79,expweibull,exponent+shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+80,expweibull,scale,exponent+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+81,expweibull,scale+shape,exponent,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+82,expweibull,shape,exponent+scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+83,fatigue,all free,alpha+beta+mu,interior,Local only,unbounded,X,Strict interior on the listed slice. See the stated family conditions.,Threshold collapse.
+84,fatigue,alpha,beta+mu,interior,Interior candidate,original,F,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+85,fatigue,alpha+beta,mu,interior,Interior candidate,original,F,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+86,fatigue,alpha+mu,beta,interior,Interior candidate,transformed,V,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+87,fatigue,beta,alpha+mu,interior,Interior candidate,original,F,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+88,fatigue,beta+mu,alpha,interior,Interior candidate,transformed,V,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+89,fatigue,mu,alpha+beta,interior,Interior candidate,transformed,V,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block.
+90,foldnorm,all free,mu+sigma,interior,Interior candidate,original,L,Nonzero location for its free derivative.,
+91,foldnorm,mu,sigma,interior,Interior candidate,original,L,Nonzero location for its free derivative.,
+92,foldnorm,sigma,mu,interior,Interior candidate,original,L,Nonzero location for its free derivative.,
+93,fpareto,all free,min+scale+shape1+shape2+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+94,fpareto,min,scale+shape1+shape2+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+95,fpareto,min+scale+shape2,shape1+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+96,fpareto,min+shape1,scale+shape2+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+97,fpareto,min+shape1+shape3,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+98,fpareto,min+shape3,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+99,fpareto,scale,min+shape1+shape2+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+100,fpareto,scale+shape1,min+shape2+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+101,fpareto,scale+shape1+shape2,min+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+102,fpareto,scale+shape1+shape2+shape3,min,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 * shape3 > 2.",Global fit with only one endpoint free and all shapes held.
+103,fpareto,scale+shape1+shape3,min+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+104,fpareto,scale+shape2,min+shape1+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+105,fpareto,scale+shape2+shape3,min+shape1,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 * shape3 > 2.",Global joint threshold and upper shape fit with scale held.
+106,fpareto,scale+shape3,min+shape1+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+107,fpareto,shape1,min+scale+shape2+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+108,fpareto,shape1+shape2,min+scale+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+109,fpareto,shape1+shape2+shape3,min+scale,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 * shape3 > 2.",Global joint threshold and scale fit with all shapes held.
+110,fpareto,shape1+shape3,min+scale+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+111,fpareto,shape2,min+scale+shape1+shape3,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+112,fpareto,shape2+shape3,min+scale+shape1,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",Simultaneous scale and upper-shape collapse.
+113,fpareto,shape3,min+scale+shape1+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 * shape3 > 2.",A free lower exponent permits a spike.
+114,frechet,all free,lambda+mu+sigma,interior,Interior and bound,original,Q,Strict interior on the listed slice. See the stated family conditions.,Gaussian for lambda>1. Joint projection and exact lower-bound selection at lambda=1.
+115,frechet,lambda,mu+sigma,interior,Interior candidate,original,Q,Strict interior on the listed slice. See the stated family conditions.,"Gaussian at every held lambda > 0, including lambda < 1."
+116,frechet,lambda+mu,sigma,interior,Interior candidate,original,Q,Strict interior on the listed slice. See the stated family conditions.,
+117,frechet,lambda+sigma,mu,interior,Interior candidate,original,Q,Strict interior on the listed slice. See the stated family conditions.,"Gaussian at every held lambda > 0, including lambda < 1."
+118,frechet,mu,lambda+sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+119,frechet,mu+sigma,lambda,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+120,frechet,sigma,lambda+mu,interior,Interior and bound,original,Q,Strict interior on the listed slice. See the stated family conditions.,Gaussian for lambda>1. Joint projection and exact lower-bound selection at lambda=1.
+121,gamma,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+122,gamma,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+123,gamma,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+124,gb2,all free,scale+shape1+shape2+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+125,gb2,scale+shape1+shape2,shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+126,gb2,scale+shape2,shape1+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+127,gb2,scale+shape2+shape3,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+128,gb2,shape1,scale+shape2+shape3,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+129,gb2,shape1+shape3,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+130,gb2,shape3,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,Gaussian on the free block after global restriction.
+131,ged,all free,mean+nu+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+132,ged,all free,mean+nu+sd,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+133,ged,mean,nu+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+134,ged,mean+nu,sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+135,ged,mean+sd,nu,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+136,ged,nu,mean+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+137,ged,nu,mean+sd,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+138,ged,nu+sd,mean,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+139,ged,nu+sd,mean,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+140,ged,sd,mean+nu,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+141,ged,sd,mean+nu,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+142,genbeta,all free,scale+shape1+shape2+shape3,edge exponent >2,Local only,unbounded,X,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,A moving endpoint has its own shape free.
+143,genbeta,scale,shape1+shape2+shape3,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Fixed endpoint. True shape2 differs from one.
+144,genbeta,scale+shape1,shape2+shape3,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Fixed endpoint and lower shape. Includes shape2=1.
+145,genbeta,scale+shape1+shape3,shape2,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,
+146,genbeta,scale+shape2,shape1+shape3,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Fixed endpoint. True shape2 differs from one.
+147,genbeta,scale+shape2+shape3,shape1,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,
+148,genbeta,scale+shape3,shape1+shape2,interior (regular stratum),Interior candidate,transformed,B,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,
+149,genbeta,shape1,scale+shape2+shape3,edge exponent >2,Local only,unbounded,X,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,A moving endpoint has its own shape free.
+150,genbeta,shape1+shape2,scale+shape3,edge exponent >2,Interior candidate,transformed,T,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Global joint scale and nuisance fit with upper shape held.
+151,genbeta,shape1+shape2+shape3,scale,edge exponent >2,Interior candidate,transformed,T,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Global fit with only one endpoint free and all shapes held.
+152,genbeta,shape1+shape3,scale+shape2,edge exponent >2,Local only,unbounded,X,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,A moving endpoint has its own shape free.
+153,genbeta,shape2,scale+shape1+shape3,edge exponent >2,Interior candidate,transformed,T,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Global joint scale and nuisance fit with upper shape held.
+154,genbeta,shape2+shape3,scale+shape1,edge exponent >2,Interior candidate,transformed,T,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,Global joint scale and nuisance fit with upper shape held.
+155,genbeta,shape3,scale+shape1+shape2,edge exponent >2,Local only,unbounded,X,Free scale requires shape2 > 2. Exclude shape2 = 1 for inverse information if shape1 and shape3 both free.,A moving endpoint has its own shape free.
+156,gengamma,all free,Q+mu+sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+157,gengamma,Q,mu+sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+158,gengamma,Q+mu,sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+159,gengamma,Q+sigma,mu,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+160,gengamma,mu,Q+sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+161,gengamma,mu+sigma,Q,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+162,gengamma,sigma,Q+mu,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+163,geom,all free,prob,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+164,gev,all free,mu+sigma+xi,interior (regular stratum),Interior and bound,original,Q,xi > -1/2. Keep any fitted upper bound.,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
+165,gev,mu,sigma+xi,interior (regular stratum),Interior and bound,original,Q,xi > -1/2. Keep any fitted upper bound.,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
+166,gev,sigma,mu+xi,interior (regular stratum),Interior and bound,original,Q,xi > -1/2. Keep any fitted upper bound.,Gaussian for -1/2<xi<1. Joint projection and exact upper-bound selection at xi=1.
+167,gev,xi,mu+sigma,interior (regular stratum),Interior candidate,original,Q,xi > -1/2. Keep any fitted upper bound.,"Gaussian for every held xi > -1/2, including xi >= 1."
+168,gompertz,all free,a+b,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+169,gompertz,a,b,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+170,gompertz,b,a,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+171,gpd,mu,sigma+xi,interior (regular stratum),Interior candidate,envelope,A,"Threshold held, xi > -1/2.",
+172,gpd,mu+sigma,xi,interior (regular stratum),Interior candidate,envelope,A,"Threshold held, xi > -1/2.",
+173,gpd,mu+xi,sigma,interior (regular stratum),Interior candidate,envelope,A,"Threshold held, xi > -1/2.",
+174,gumbel,all free,mu+sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+175,gumbel,mu,sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+176,gumbel,sigma,mu,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+177,hcauchy,mu,sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+178,hnorm,mu,sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+179,ht,mu,nu+sigma,interior,Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+180,ht,mu+nu,sigma,interior,Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+181,ht,mu+sigma,nu,interior,Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+182,huber,all free,epsilon+mu+sigma,interior,Interior candidate,original,L,Join finite and positive.,
+183,huber,epsilon,mu+sigma,interior,Interior candidate,original,L,Join finite and positive.,
+184,huber,epsilon+mu,sigma,interior,Interior candidate,original,L,Join finite and positive.,
+185,huber,epsilon+sigma,mu,interior,Interior candidate,original,L,Join finite and positive.,
+186,huber,mu,epsilon+sigma,interior,Interior candidate,original,L,Join finite and positive.,
+187,huber,mu+sigma,epsilon,interior,Interior candidate,original,L,Join finite and positive.,
+188,huber,sigma,epsilon+mu,interior,Interior candidate,original,L,Join finite and positive.,
+189,invburr,all free,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+190,invburr,scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+191,invburr,scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+192,invburr,scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+193,invburr,shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+194,invburr,shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+195,invburr,shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+196,invexp,all free,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+197,invgamma,all free,alpha+beta,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+198,invgamma,alpha,beta,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+199,invgamma,beta,alpha,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+200,invgauss,all free,mean+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+201,invgauss,mean,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+202,invgauss,shape,mean,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+203,invparalogis,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+204,invparalogis,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+205,invparalogis,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+206,invpareto,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+207,invpareto,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+208,invpareto,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+209,invtrgamma,all free,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+210,invtrgamma,scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+211,invtrgamma,scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+212,invtrgamma,scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+213,invtrgamma,shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+214,invtrgamma,shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+215,invtrgamma,shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+216,invweibull,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+217,invweibull,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+218,invweibull,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+219,kumar,all free,a+b,interior,Interior candidate,transformed,B,Strict interior on the listed slice. See the stated family conditions.,
+220,kumar,a,b,interior,Interior candidate,transformed,B,Strict interior on the listed slice. See the stated family conditions.,
+221,kumar,b,a,interior,Interior candidate,transformed,B,Strict interior on the listed slice. See the stated family conditions.,
+222,laplace,all free,mu+sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+223,laplace,mu,sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+224,laplace,sigma,mu,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+225,lgamma,all free,ratelog+shapelog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+226,lgamma,ratelog,shapelog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+227,lgamma,shapelog,ratelog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+228,lgser,all free,theta,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+229,llogis,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+230,llogis,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+231,llogis,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+232,lnorm,all free,meanlog+sdlog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+233,lnorm,meanlog,sdlog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+234,lnorm,sdlog,meanlog,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+235,logis,all free,location+scale,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+236,logis,location,scale,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+237,logis,scale,location,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+238,logitnorm,all free,mu+sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+239,logitnorm,mu,sigma,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+240,logitnorm,sigma,mu,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+241,lomax,all free,kappa+lambda,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+242,lomax,kappa,lambda,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+243,lomax,lambda,kappa,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+244,lst,all free,df+mu+sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+245,lst,df,mu+sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+246,lst,df+mu,sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+247,lst,df+sigma,mu,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+248,lst,mu,df+sigma,interior,Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+249,lst,mu,df+sigma,df=1 fitter restriction (Cauchy),Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+250,lst,sigma,df+mu,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+251,naka,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+252,naka,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+253,naka,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+254,nbinom,all free,prob+size,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+255,nbinom,prob,size,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+256,nbinom,size,prob,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+257,nig,all free,alpha+beta+delta+mu,interior,Interior candidate,original,N,"alpha > abs(beta), delta > 0.",
+258,nig,beta+mu,alpha+delta,interior,Interior candidate,original,N,"alpha > abs(beta), delta > 0.",
+259,nig,mu,alpha+beta+delta,interior,Interior candidate,original,N,"alpha > abs(beta), delta > 0.",
+260,norm,all free,mean+sd,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+261,norm,mean,sd,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+262,norm,sd,mean,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+263,nsbeta,all free,max+min+shape1+shape2,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+264,nsbeta,max,min+shape1+shape2,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+265,nsbeta,max+min,shape1+shape2,interior,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,
+266,nsbeta,max+min+shape1,shape2,interior,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,
+267,nsbeta,max+min+shape2,shape1,interior,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,
+268,nsbeta,max+shape1,min+shape2,edge exponent >2,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,Global joint fit of one endpoint and the opposite shape.
+269,nsbeta,max+shape1+shape2,min,edge exponent >2,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,Global fit with only one endpoint free and all shapes held.
+270,nsbeta,max+shape2,min+shape1,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+271,nsbeta,min,max+shape1+shape2,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+272,nsbeta,min+shape1,max+shape2,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+273,nsbeta,min+shape1+shape2,max,edge exponent >2,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,Global fit with only one endpoint free and all shapes held.
+274,nsbeta,min+shape2,max+shape1,edge exponent >2,Interior candidate,transformed,T,Require shape > 2 at each moving endpoint only. Other shapes positive.,Global joint fit of one endpoint and the opposite shape.
+275,nsbeta,shape1,max+min+shape2,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+276,nsbeta,shape1+shape2,max+min,edge exponent >2,Interior candidate,original,L,Require shape > 2 at each moving endpoint only. Other shapes positive.,Global fit of both endpoints with both shapes held above two.
+277,nsbeta,shape2,max+min+shape1,edge exponent >2,Local only,unbounded,X,Require shape > 2 at each moving endpoint only. Other shapes positive.,A moving endpoint has its own shape free.
+278,paralogis,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+279,paralogis,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+280,paralogis,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+281,pareto,b,a,interior,Interior candidate,envelope,A,Strict interior on the listed slice. See the stated family conditions.,
+282,pareto2,min,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+283,pareto2,min+scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+284,pareto2,min+shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+285,pareto3,all free,min+scale+shape,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape > 2.",A free lower exponent permits a spike.
+286,pareto3,min,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+287,pareto3,min+scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+288,pareto3,min+shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+289,pareto3,scale,min+shape,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape > 2.",A free lower exponent permits a spike.
+290,pareto3,scale+shape,min,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape > 2.",Global fit with only one endpoint free and all shapes held.
+291,pareto3,shape,min+scale,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape > 2.",Global joint threshold and scale fit with all shapes held.
+292,pareto4,all free,min+scale+shape1+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 > 2.",A free lower exponent permits a spike.
+293,pareto4,min,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+294,pareto4,min+scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+295,pareto4,min+scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+296,pareto4,min+scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+297,pareto4,min+shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+298,pareto4,min+shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+299,pareto4,min+shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+300,pareto4,scale,min+shape1+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 > 2.",A free lower exponent permits a spike.
+301,pareto4,scale+shape1,min+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 > 2.",A free lower exponent permits a spike.
+302,pareto4,scale+shape1+shape2,min,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 > 2.",Global fit with only one endpoint free and all shapes held.
+303,pareto4,scale+shape2,min+shape1,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 > 2.",Global joint threshold and upper shape fit with scale held.
+304,pareto4,shape1,min+scale+shape2,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 > 2.",A free lower exponent permits a spike.
+305,pareto4,shape1+shape2,min+scale,edge exponent >2,Interior candidate,original,P,"Free minimum, require shape2 > 2.",Global joint threshold and scale fit with all shapes held.
+306,pareto4,shape2,min+scale+shape1,edge exponent >2,Local only,unbounded,X,"Free minimum, require shape2 > 2.",Simultaneous scale and upper-shape collapse.
+307,pgw,all free,exponent+scale+shape,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+308,pgw,exponent,scale+shape,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+309,pgw,exponent+scale,shape,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+310,pgw,exponent+shape,scale,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+311,pgw,scale,exponent+shape,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+312,pgw,scale+shape,exponent,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+313,pgw,shape,exponent+scale,interior,Interior candidate,transformed,T,"Mathematical family, no fitter claim.",
+314,pig,all free,mean+shape,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+315,pig,mean,shape,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+316,pig,shape,mean,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+317,pois,all free,lambda,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+318,power,alpha,beta,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+319,rayleigh,all free,sigma,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+320,sged,all free,mean+nu+sd+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+321,sged,all free,mean+nu+sd+xi,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+322,sged,mean,nu+sd+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+323,sged,mean,nu+sd+xi,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+324,sged,mean+nu,sd+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+325,sged,mean+nu,sd+xi,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+326,sged,mean+nu+sd,xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+327,sged,mean+nu+sd,xi,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+328,sged,mean+nu+xi,sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+329,sged,mean+nu+xi,sd,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+330,sged,mean+sd,nu+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+331,sged,mean+sd,nu+xi,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+332,sged,mean+sd+xi,nu,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+333,sged,mean+xi,nu+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+334,sged,mean+xi,nu+sd,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+335,sged,nu,mean+sd+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+336,sged,nu,mean+sd+xi,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+337,sged,nu+sd,mean+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+338,sged,nu+sd,mean+xi,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+339,sged,nu+sd+xi,mean,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+340,sged,nu+sd+xi,mean,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+341,sged,nu+xi,mean+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+342,sged,nu+xi,mean+sd,1/2<nu<=1,Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+343,sged,sd,mean+nu+xi,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+344,sged,sd,mean+nu+xi,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+345,sged,sd+xi,mean+nu,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+346,sged,sd+xi,mean+nu,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+347,sged,xi,mean+nu+sd,interior (regular stratum),Interior candidate,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,
+348,sged,xi,mean+nu+sd,1/2<nu<=1,Bound only,original,S,nu > 1/2 in ambient moving-knot model. Preserve the fit restriction when nu is free.,Only nu=1 is compatible. Use the constrained law.
+349,sgomp,all free,b+eta,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+350,sgomp,b,eta,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+351,sgomp,eta,b,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+352,skellam,all free,mu1+mu2,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+353,skellam,mu1,mu2,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+354,skellam,mu2,mu1,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+355,slash,all free,mu+sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+356,slash,mu,sigma,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+357,slash,sigma,mu,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+358,sn,all free,alpha+omega+xi,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+359,sn,alpha,omega+xi,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+360,sn,alpha+omega,xi,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+361,sn,alpha+xi,omega,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+362,sn,omega,alpha+xi,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+363,sn,omega+xi,alpha,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+364,sn,omega+xi,alpha,alpha=0,Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+365,sn,xi,alpha+omega,interior (regular stratum),Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+366,sn,xi,alpha+omega,alpha=0,Interior candidate,original,L,At zero slant do not fit location and slant together in the regular chart.,
+367,snorm,all free,mean+sd+xi,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+368,snorm,mean,sd+xi,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+369,snorm,mean+sd,xi,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+370,snorm,mean+xi,sd,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+371,snorm,sd,mean+xi,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+372,snorm,sd+xi,mean,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+373,snorm,xi,mean+sd,interior,Interior candidate,original,L,Strict interior on the listed slice. See the stated family conditions.,
+374,sstd,all free,mean+nu+sd+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+375,sstd,mean,nu+sd+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+376,sstd,mean+nu,sd+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+377,sstd,mean+nu+sd,xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+378,sstd,mean+nu+xi,sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+379,sstd,mean+sd,nu+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+380,sstd,mean+sd+xi,nu,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+381,sstd,mean+xi,nu+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+382,sstd,nu,mean+sd+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+383,sstd,nu+sd,mean+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+384,sstd,nu+xi,mean+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+385,sstd,sd,mean+nu+xi,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+386,sstd,sd+xi,mean+nu,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+387,sstd,xi,mean+nu+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+388,st,all free,alpha+nu+omega+xi,interior,Interior and bound,original,S,Strict interior on the listed slice. See the stated family conditions.,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+389,st,alpha,nu+omega+xi,interior,Interior and bound,original,S,Strict interior on the listed slice. See the stated family conditions.,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+390,st,alpha+nu,omega+xi,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+391,st,alpha+nu+xi,omega,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+392,st,alpha+xi,nu+omega,interior,Interior and bound,original,S,Strict interior on the listed slice. See the stated family conditions.,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+393,st,nu,alpha+omega+xi,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+394,st,nu+xi,alpha+omega,interior,Interior candidate,original,S,Strict interior on the listed slice. See the stated family conditions.,
+395,st,omega,alpha+nu+xi,interior,Interior and bound,original,S,Strict interior on the listed slice. See the stated family conditions.,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+396,st,xi,alpha+nu+omega,interior,Interior and bound,original,S,Strict interior on the listed slice. See the stated family conditions.,Gaussian for nu>1. Joint projection and exact lower-bound selection for nu=1.
+397,std,all free,mean+nu+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+398,std,mean,nu+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+399,std,mean+nu,sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+400,std,mean+sd,nu,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+401,std,nu,mean+sd,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+402,std,nu+sd,mean,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+403,std,sd,mean+nu,interior,Interior candidate,original,S,nu > 2 in mean and SD coordinates.,
+404,tlambda,all free,lambda+mu+sigma,interior (regular stratum),Interior and bound,original,Q,lambda < 1/2. Keep any fitted lower bound.,Gaussian for -1<lambda<1/2. Joint projection and exact lower-bound selection at lambda=-1.
+405,tlambda,lambda,mu+sigma,interior (regular stratum),Interior candidate,original,Q,lambda < 1/2. Keep any fitted lower bound.,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
+406,tlambda,lambda+mu,sigma,interior (regular stratum),Interior candidate,original,Q,lambda < 1/2. Keep any fitted lower bound.,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
+407,tlambda,lambda+sigma,mu,interior (regular stratum),Interior candidate,original,Q,lambda < 1/2. Keep any fitted lower bound.,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
+408,tlambda,mu,lambda+sigma,interior (regular stratum),Interior candidate,envelope,A,lambda < 1/2. Keep any fitted lower bound.,"Gaussian at every compatible lambda<1/2, including lambda<=-1."
+409,tlambda,sigma,lambda+mu,interior (regular stratum),Interior and bound,original,Q,lambda < 1/2. Keep any fitted lower bound.,Gaussian for -1<lambda<1/2. Joint projection and exact lower-bound selection at lambda=-1.
+410,trgamma,all free,scale+shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+411,trgamma,scale,shape1+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+412,trgamma,scale+shape1,shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+413,trgamma,scale+shape2,shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+414,trgamma,shape1,scale+shape2,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+415,trgamma,shape1+shape2,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+416,trgamma,shape2,scale+shape1,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+417,triang,a+b,c,interior,Interior candidate,original,L,"Fixed endpoints, mode strictly inside.",
+418,weibull,all free,scale+shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+419,weibull,scale,shape,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+420,weibull,shape,scale,interior,Interior candidate,transformed,T,Strict interior on the listed slice. See the stated family conditions.,
+421,yulesimon,all free,rho,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,
+422,zeta,all free,s,interior,Interior candidate,countable,C,Strict interior on the listed slice. See the stated family conditions.,

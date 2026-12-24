@@ -1,0 +1,8 @@
+'Asymptotics.GedSubunit.tied_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.tied_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.tied_mle_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.location_mle_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.held_reported_mle_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.joint_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.joint_rate_mle_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.GedSubunit.held_shape_reported_mle_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

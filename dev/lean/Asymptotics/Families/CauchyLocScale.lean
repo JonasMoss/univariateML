@@ -29,7 +29,7 @@ abbrev Parameter := EuclideanSpace ℝ (Fin 2)
 @[expose] def compactify (p : Parameter) : EReal × EReal :=
   ((p 0 : ℝ), (p 1 : ℝ))
 
-def interior (p : Parameter) (hp : p ∈ domain) : InteriorPoint Parameter where
+@[expose] def interior (p : Parameter) (hp : p ∈ domain) : InteriorPoint Parameter where
   domain := domain
   isOpen_domain := isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 1)
   truth := p
@@ -137,7 +137,7 @@ local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 2)
   !![2 * (d^2 - s^2) / D^2, -4 * s * d / D^2;
      -4 * s * d / D^2, -(s^2)⁻¹ - 2 / D + 4 * s^2 / D^2]
 
-noncomputable def hessian (x : ℝ) (p : Parameter) : Parameter →L[ℝ] Parameter :=
+@[expose] noncomputable def hessian (x : ℝ) (p : Parameter) : Parameter →L[ℝ] Parameter :=
   op (hessianMatrix x p)
 
 private theorem op_apply (A : Matrix (Fin 2) (Fin 2) ℝ) (v : Parameter) (i : Fin 2) :
@@ -1028,6 +1028,12 @@ theorem score_variance (hp : p ∈ domain) (v : Parameter) :
   simp [PiLp.inner_apply, Fin.sum_univ_two, information, op_apply]
   ring
 
+/-- Joint score moments at the truth for the full model and its coordinate restrictions. -/
+theorem scoreMoments (hp : p ∈ domain) :
+    ScoreMoments (law p) (fun x ↦ score x p) (information p) :=
+  ⟨Matrix.posDef_diagonal_iff.mpr (fun _ ↦ by have hs := scale_pos hp; positivity),
+    score_measurable p, projection_memLp hp, projection_mean hp, score_variance hp⟩
+
 /-- Every measurable sequence that maximizes with probability tending to one
 is consistent and has the efficient Gaussian limit. -/
 theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1035,11 +1041,9 @@ theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabil
     (hmax : MaximizesInProbability sample logDensity domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p (information p) := by
   have hc := consistent hp sample m hmax
-  have hJ : (information p).PosDef := Matrix.posDef_diagonal_iff.mpr fun _ ↦ by
-    have hs := scale_pos hp
-    positivity
-  have h := (localLikelihood hp).efficient (sample := sample) m hJ (mean_hessian hp)
-    (score_measurable p) (projection_memLp hp) (projection_mean hp) (score_variance hp) hc
+  have hs := scoreMoments hp
+  have h := (localLikelihood hp).efficient (sample := sample) m hs.posDef (mean_hessian hp)
+    hs.measurable_score hs.square_integrable hs.centered hs.variance hc
     hmax.tendsto_failure_isMaxOn
   exact ⟨hc, h.2⟩
 

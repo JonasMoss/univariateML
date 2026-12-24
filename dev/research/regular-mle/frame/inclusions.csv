@@ -1,0 +1,29 @@
+child,parent,decision,restriction,proof_obligation,module,declaration
+ged,ged,implemented,Shape one with either free or fixed SD,Reduce the clamped report factor at one and simplify both information matrices,GedUnitShape,held_sd_mle_limit
+lomax,lomax,implemented,Fix either shape or rate,Use the joint local likelihood on the coordinate line and retain slice confinement,LomaxHeld,sliceLocal
+invpareto,lomax,implemented,Reciprocate the observations with either coordinate held,Reuse the original sample transform and retain the Jacobian comparison,LomaxHeld,inverseLaw
+ged,sged,shared,Equal side rates for fixed shape with 1/2 < shape ≤ 1,The joint and location fits already share the two-piece proof,GedFixedShapeJoint,tied_mle_limit
+ged,sged,shared,Skewness one with free shape at the lower bound,Preserve the cone law rather than treating this as an interior shape,GedUnitReportedLimit,held_unit_shape_mle_limit
+paralogis,burr,shared,Tie both shapes with no rescaling,The affine theorem already handles the tied coordinate,Paralogis,tie_apply
+invburr,burr,shared,Reciprocate the data and invert the scale,The domain and reported information already transfer,BurrTransfer,invert_mem
+invparalogis,paralogis,shared,Reciprocate the data and invert the scale,Already uses the tied Burr family and inversion,Paralogis,mle_limit_held
+pareto2,lomax,shared,Subtract a fixed threshold and invert the scale,Retain the actual fitted threshold constraint,ParetoIIHeld,mle_limit_held
+pareto3,llogis,shared,Subtract a fixed threshold,The transformed model already handles both holds,ParetoIIIHeld,mle_limit_held
+gb2,betapr,shared,Hold log scale and power then transform y to a(y-v),The order of the two free shapes is reversed,GB2HeldPowerScale,slice_mle_limit
+gpd,lomax,shared,Positive fixed shape with fixed threshold,The remaining scale fit already invokes the held Lomax theorem,GPDHeldShapeRegular,heldShape_positive_scale
+trgamma,gengamma,shared,Positive Prentice Q with transformed location and scale,Keep the reported holds under the nonlinear chart,TrGamma,chart_mem
+llogis,logis,shared,Log observations and reciprocate shape,The held proof already delegates to log-location-scale machinery,LogLogisticHeld,mle_limit
+weibull,gumbel,shared,Reflect log observations and transform the two parameters,The held proof already delegates to the Gumbel model,WeibullHeld,mle_limit
+gpd,lomax,implemented,Positive truth on any fitted subset containing it,Use consistency before comparing the positive candidates in Lomax coordinates,GPDPositiveJoint,positive_lomax_slice
+gpd,lomax,implemented,Positive shape at fixed scale and threshold,Project both score and expected Hessian along the Lomax curve,GPDHeldPositive,positive_held_scale_mle_limit
+ged,sged,implemented,Fix skewness at one at smooth truths,Identify the scores and every ordered information submatrix,GedUnitReportedLimit,symmetricInformation
+ged,ged,implemented,Smooth truth with arbitrary coordinate holds,Restrict after consistency while retaining shape-one competitors,GedRegularLimit,held_mle_limit_smooth
+sged,sged,implemented,Smooth truth with arbitrary coordinate holds,Apply the same isometric slice limit to the reported skew family,SgedRegularLimit,held_mle_limit_smooth
+sged,ged,implemented,Shared smooth score argument above shape two,Use the common dominated score theorem with SGED envelopes,SgedLocalMoments,scoreIdentities
+lomax,burr,implemented,Hold power at one and set log scale to minus log rate,Transfer confinement and compact separation on log observations,LomaxConfine,confines
+llogis,burr,keep,Fix the first Burr shape at one,Existing short log-logistic transfer already serves the held fits,LogLogistic,logDensity_eq
+lnorm,gengamma,keep,Set Prentice Q to zero,The independent normal proof already gives the physical lognormal limit,GenGammaLimit,physical_held_mle_limit
+weibull,expweibull,keep,Fix the extra CDF exponent at one,Recover the original data type and explicit information before replacing a short transfer,ExpWeibullGaussian,held_mle_limit_near
+weibull,pgw,keep,Set the outer power to one,The power and scale must still match the reported Weibull coordinates,PGWGaussian,held_mle_limit_near
+cauchy,lst,blocked,Fix Student degrees of freedom at one,The restricted theorem requires truth strictly above one even with that coordinate held,StudentHeld,lst_held_mle_limit_restricted
+burr,gb2,blocked,Fix the lower beta shape at one,The full-model MLE theorem alone does not apply to a restricted maximizer,GB2Regular,mle_limit

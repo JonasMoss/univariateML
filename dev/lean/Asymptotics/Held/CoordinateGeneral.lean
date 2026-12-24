@@ -2,8 +2,17 @@ module
 
 public import Asymptotics.Held.Affine
 public import Asymptotics.Held.Limit
+public import Asymptotics.Local.Near
 
 set_option linter.style.header false
+
+/-! # Coordinate restrictions of likelihoods
+
+## Deviations
+
+The ambient comparison need only control a mean gap of at most 1/n.
+The local limit uses exact fits and permits a larger global fit domain.
+-/
 
 public section
 
@@ -133,6 +142,45 @@ theorem chart_range (e : Fin k ↪ Fin d) (p : E) :
 
 variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure X}
+
+/-- A near fit on an isometric slice inherits consistency from comparison
+with the truth in the ambient model. It need never beat off-slice fits. -/
+theorem consistent_near_isometry {sample : IIDSample P ν} {L : X → E → ℝ}
+    {D : Set E} {p : E} {t : F} {f : F → E} (hf : Isometry f) (ht : f t = p) (hp : p ∈ D)
+    (hgap : ∀ u : EstimatorSequence Ω E,
+      Tendsto (fun n ↦ P {ω | ¬ (u.estimate n ω ∈ D ∧
+        meanGap sample L p n ω (u.estimate n ω) ≤ (n : ℝ)⁻¹)}) atTop (𝓝 0) →
+      Consistent P u.estimate p)
+    {m : EstimatorSequence Ω F}
+    (hm : NearLocal.NearMaximizes sample (fun x z ↦ L x (f z)) (f ⁻¹' D) m) :
+    Consistent P m.estimate t := by
+  subst p
+  let u : EstimatorSequence Ω E :=
+    ⟨fun n ω ↦ f (m.estimate n ω),fun n ↦ hf.continuous.measurable.comp (m.measurable_estimate n)⟩
+  have hc := hgap u (hm.meanGap_le_inv (show t ∈ f ⁻¹' D from hp) (Subset.refl _))
+  rw [Consistent,tendstoInMeasure_iff_dist] at hc ⊢
+  intro ε hε
+  simpa only [u,hf.dist_eq] using hc ε hε
+
+/-- The fit may include boundary competitors outside the open likelihood
+chart. Consistency allows restriction to that chart before projection. -/
+theorem coordinate_mle_limit_of_consistent {sample : IIDSample P ν} {p : InteriorPoint E}
+    {L : X → E → ℝ} {g : X → E → E} {H : X → E → E →L[ℝ] E}
+    (h : LocalLikelihood (ν := ν) p L g H)
+    {J : Matrix (Fin d) (Fin d) ℝ}
+    (hmean : (∫ x, H x p.truth ∂ν) = -op J)
+    (hs : ScoreMoments ν (fun x ↦ g x p.truth) J)
+    {D : Set E} (hsub : p.domain ⊆ D) (e : Fin k ↪ Fin d) {m : EstimatorSequence Ω F}
+    (hc : Consistent P m.estimate (freeTruth e p.truth))
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ L x (chart (includeCoordinates e) p.truth (freeTruth e p.truth) z))
+      (chart (includeCoordinates e) p.truth (freeTruth e p.truth) ⁻¹' D) m) :
+    Consistent P m.estimate (freeTruth e p.truth) ∧
+      Efficient P m.estimate (freeTruth e p.truth) (J.submatrix e e) := by
+  let q := point (includeCoordinates e) p (freeTruth e p.truth)
+  have hmax := hm.restrict q.isOpen_domain q.truth_mem (preimage_mono hsub) hc
+  have h' := mle_limit_of_consistent h hmean hs _ (includeCoordinates_isometry e) _ m hc hmax
+  rwa [includeCoordinates_information] at h'
 
 /-- Coordinate slice theorem: the asymptotic covariance is the inverse of
 the principal free-coordinate information submatrix. -/

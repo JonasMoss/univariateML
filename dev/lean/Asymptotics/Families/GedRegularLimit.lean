@@ -9,6 +9,14 @@ import Asymptotics.Held.ProjectionCLT
 
 set_option linter.style.header false
 
+/-! # Smooth GED limits in reported coordinates
+
+## Deviations
+
+Shape exceeds two at the truth. Competitors may reach shape one.
+Consistency on each held slice uses the full-model comparison with the truth.
+-/
+
 @[expose] public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
@@ -69,29 +77,8 @@ theorem near_consistent {p : V} (hp : p ∈ fullDomain) (sample : IIDSample P (l
     (m : EstimatorSequence Ω V)
     (hfit : NearLocal.NearMaximizes sample logDensity fullDomain m) :
     Consistent P m.estimate p := by
-  apply consistent_gap hp sample m (slack := fun n _ ↦ (n:ℝ)⁻¹)
-  · rw [tendstoInMeasure_iff_dist]
-    intro ε hε
-    have ht : Tendsto (fun n : ℕ ↦ (n:ℝ)⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
-    refine (tendsto_congr' (f₂ := fun _ ↦ (0:ℝ≥0∞)) ?_).mpr tendsto_const_nhds
-    filter_upwards [Metric.tendsto_nhds.mp ht ε hε] with n hn
-    have he : {x : Ω | ε ≤ dist ((n:ℝ)⁻¹) (0:ℝ)} = ∅ := by ext w; simpa using hn
-    rw [he,measure_empty]
-  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hfit 1 one_pos)
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw h
-    apply hw
-    refine ⟨h.1,?_⟩
-    have hh := h.2 p hp
-    unfold meanGap empiricalMean
-    change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w p -
-      (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n w (m.estimate n w) ≤ (n:ℝ)⁻¹
-    have hmul := mul_le_mul_of_nonneg_left hh (show 0 ≤ (n:ℝ)⁻¹ by positivity)
-    linarith only [hmul]
+  exact consistent_gap hp sample m NearLocal.inv_natCast_slack
+    (hfit.meanGap_le_inv hp (Subset.refl _))
 
 /-- Restrict exact maximization to an open neighborhood after consistency.
 The fit need not originally be constrained to that neighborhood. -/
@@ -102,23 +89,7 @@ theorem restrict_exact {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (sample : IIDSample P ν) (m : EstimatorSequence Ω E)
     (hcons : Consistent P m.estimate p) (hfit : MaximizesInProbability sample L D m) :
     MaximizesInProbability sample L U m := by
-  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds hp)
-  have hnear := (tendstoInMeasure_iff_dist.mp hcons) r hr
-  have ht : Tendsto (fun n ↦ P {w | r ≤ dist (m.estimate n w) p} +
-    P {w | ¬ (m.estimate n w ∈ D ∧
-      IsMaxOn (sampleLogLikelihood sample L n w) D (m.estimate n w))}) atTop (𝓝 0) := by
-    simpa using hnear.add hfit
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
-    (Eventually.of_forall fun _ ↦ bot_le)
-  apply Eventually.of_forall
-  intro n
-  refine (measure_mono (t := {w | r ≤ dist (m.estimate n w) p} ∪
-    {w | ¬ (m.estimate n w ∈ D ∧ IsMaxOn (sampleLogLikelihood sample L n w) D (m.estimate n w))}) ?_).trans
-      (measure_union_le _ _)
-  intro w hw
-  by_contra h
-  simp only [mem_union,mem_ofPred_eq,not_or,not_le,not_not] at h
-  exact hw ⟨hball (Metric.mem_ball.mpr h.1),fun q hq ↦ h.2.2 (hsub hq)⟩
+  exact hfit.restrict hU hp hsub hcons
 
 /-- Regular all-free efficiency in the actual reported coordinates:
 mean, standard deviation, shape. The feasible fit includes shape one. -/
@@ -153,23 +124,8 @@ theorem wald_local_witness {p : V} (hp : p ∈ domain) (hv : 2 < p 2)
   obtain ⟨hl⟩ := localLikelihood hp hv
   refine ⟨J,rfl,⟨⟨?_,gradient,hessian,rfl,hl,mean_hessian hp hv,?_⟩⟩⟩
   · intro m hm
-    apply consistent_gap (toFull hp) sample m (slack := fun _ _ ↦ 0) (by
-      rw [tendstoInMeasure_iff_dist]
-      intro ε hε
-      simp [not_le.mpr hε,tendsto_const_nhds])
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hw h
-    apply hw
-    refine ⟨toFull h.1,?_⟩
-    have hh := h.2 hp
-    change sampleLogLikelihood sample logDensity n w p ≤
-      sampleLogLikelihood sample logDensity n w (m.estimate n w) at hh
-    apply sub_nonpos.mpr
-    exact mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ (n:ℝ)⁻¹)
+    exact consistent_gap (toFull hp) sample m NearLocal.inv_natCast_slack
+      (hm.near.meanGap_le_inv hp (fun _ h ↦ toFull h))
   · exact (scoreMoments hp hv).inverse_information_clt sample
 
 open Asymptotics.Held
@@ -183,44 +139,10 @@ theorem held_consistent {p : V} (hp : p ∈ fullDomain)
       (fun x t ↦ logDensity x (chart (includeCoordinates e) p (freeTruth e p) t))
       (chart (includeCoordinates e) p (freeTruth e p) ⁻¹' fullDomain) m) :
     Consistent P m.estimate (freeTruth e p) := by
-  let t := freeTruth e p
-  let f := chart (includeCoordinates e) p t
-  have hf : Isometry f := chart_isometry _ (includeCoordinates_isometry e) _ _
-  have hfp : f t = p := by simp [f,chart]
-  let u : EstimatorSequence Ω V :=
-    ⟨fun n w ↦ f (m.estimate n w),fun n ↦ hf.continuous.measurable.comp (m.measurable_estimate n)⟩
-  have hc : Consistent P u.estimate p := by
-    apply consistent_gap hp sample u (slack := fun _ _ ↦ 0) (by
-      rw [tendstoInMeasure_iff_dist]
-      intro ε hε
-      simp [not_le.mpr hε,tendsto_const_nhds])
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hfit
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro ω hω h
-    apply hω
-    refine ⟨h.1,?_⟩
-    have hh := h.2 (show t ∈ f ⁻¹' fullDomain by
-      change f t ∈ fullDomain
-      rw [hfp]
-      exact hp)
-    change sampleLogLikelihood sample logDensity n ω (f t) ≤
-      sampleLogLikelihood sample logDensity n ω (u.estimate n ω) at hh
-    rw [hfp] at hh
-    change (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω p -
-      (n:ℝ)⁻¹ * sampleLogLikelihood sample logDensity n ω (u.estimate n ω) ≤ 0
-    exact sub_nonpos.mpr (mul_le_mul_of_nonneg_left hh (by positivity))
-  rw [Consistent,tendstoInMeasure_iff_dist] at hc ⊢
-  intro ε hε
-  have he (n : ℕ) : {w | ε ≤ dist (u.estimate n w) p} =
-      {w | ε ≤ dist (m.estimate n w) t} := by
-    ext w
-    change (ε ≤ dist (f (m.estimate n w)) p) ↔ _
-    rw [← hfp,hf.dist_eq]
-    rfl
-  simpa only [he] using hc ε hε
+  exact Held.consistent_near_isometry
+    (chart_isometry _ (includeCoordinates_isometry e) p (freeTruth e p))
+    (by simp [Held.chart]) hp
+    (fun u ↦ consistent_gap hp sample u NearLocal.inv_natCast_slack) hfit.near
 
 /-- All coordinate subsets in the smooth truth stratum, with the remaining
 reported coefficients held at truth. Competitors may reach shape one. -/
@@ -233,19 +155,9 @@ theorem held_mle_limit_smooth {p : V} (hp : p ∈ domain) (hv : 2 < p 2)
     Consistent P m.estimate (freeTruth e p) ∧
       Efficient P m.estimate (freeTruth e p) ((information p).submatrix e e) := by
   have hc := held_consistent (toFull hp) sample e m hfit
-  let A := includeCoordinates e
-  let t := freeTruth e p
-  let f := chart A p t
-  have hf : Isometry f := chart_isometry A (includeCoordinates_isometry e) p t
-  have hfp : f t = p := by simp [f,chart]
-  have hmax := restrict_exact (domain_open.preimage hf.continuous)
-    (show t ∈ f ⁻¹' domain by change f t ∈ domain; rw [hfp]; exact hp)
-    (show f ⁻¹' domain ⊆ f ⁻¹' fullDomain from preimage_mono (fun _ h ↦ toFull h))
-    sample m hc hfit
   obtain ⟨hl⟩ := localLikelihood hp hv
-  have h := Held.mle_limit_of_consistent hl (mean_hessian hp hv) (scoreMoments hp hv)
-    A (includeCoordinates_isometry e) t m hc hmax
-  rwa [includeCoordinates_information] at h
+  exact Held.coordinate_mle_limit_of_consistent hl (mean_hessian hp hv) (scoreMoments hp hv)
+    (fun _ h ↦ toFull h) e hc hfit
 
 end Asymptotics.GedRegular
 end

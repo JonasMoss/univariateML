@@ -1,0 +1,32 @@
+import Asymptotics.Families.GedRegularLimit
+
+#print axioms Asymptotics.dominatedScore
+#print axioms Asymptotics.GedRegular.density_deriv
+#print axioms Asymptotics.GedRegular.scoreIdentities
+#print axioms Asymptotics.GedRegular.scoreCoord_square_integrable
+#print axioms Asymptotics.GedRegular.scoreCoord_memLp
+#print axioms Asymptotics.GedRegular.centered_score
+#print axioms Asymptotics.GedRegular.rankOne_integrable
+#print axioms Asymptotics.GedRegular.hessian_integrable
+#print axioms Asymptotics.GedRegular.gradient_integrable
+#print axioms Asymptotics.GedRegular.mean_hessian_rankOne
+#print axioms Asymptotics.GedRegular.score_projection_memLp
+#print axioms Asymptotics.GedRegular.score_projection_mean
+#print axioms Asymptotics.GedRegular.scoreCoord_mean
+#print axioms Asymptotics.GedRegular.score_variance
+#print axioms Asymptotics.GedRegular.gradient_independent
+#print axioms Asymptotics.GedRegular.information_posDef
+#print axioms Asymptotics.GedRegular.scoreMoments
+#print axioms Asymptotics.GedRegular.information_entry
+#print axioms Asymptotics.GedRegular.integral_rankOne_eq
+#print axioms Asymptotics.GedRegular.mean_hessian
+#print axioms Asymptotics.GedRegular.untuple_tuple
+#print axioms Asymptotics.GedRegular.continuous_untuple
+#print axioms Asymptotics.GedRegular.consistent_gap
+#print axioms Asymptotics.GedRegular.near_consistent
+#print axioms Asymptotics.GedRegular.restrict_exact
+#print axioms Asymptotics.GedRegular.near_mle_limit_smooth
+#print axioms Asymptotics.GedRegular.mle_limit_smooth
+#print axioms Asymptotics.GedRegular.wald_local_witness
+#print axioms Asymptotics.GedRegular.held_consistent
+#print axioms Asymptotics.GedRegular.held_mle_limit_smooth

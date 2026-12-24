@@ -1,13 +1,17 @@
 module
 
 public import Asymptotics.Families.SkewStudentRank
-public import Asymptotics.Basic.ScoreCovariance
-import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Asymptotics.Basic.DominatedScore
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 
 set_option linter.style.header false
 
-/-! # Skew Student score moments and information identity -/
+/-! # Skew Student score moments and information identity
+
+## Deviations
+The common dominated score argument uses only the local physical domain.
+The fit restrictions enter later in the limit theorems.
+-/
 @[expose] public section
 
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
@@ -16,7 +20,7 @@ open Real
 
 namespace Asymptotics.SkewStudentCDF
 
-open StudentSmallDf (weight weight_one weight_continuous weighted_kernel_integrable)
+open StudentSmallDf (weight weight_one weighted_kernel_integrable)
 
 local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 4)
 
@@ -50,26 +54,6 @@ theorem localLikelihood {p : V} (hp : p ∈ physicalDomain) :
   letI := probability hp
   exact (weight_integrable_of_compact hp (Metric.mem_closedBall_self hr.le) hC.le hab hD).const_mul B
 
-theorem scoreCoord_square_integrable {p : V} (hp : p ∈ physicalDomain) (i : Fin 4) :
-    Integrable (fun x ↦ (scoreCoord x p i)^2) (law p) := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  have hpk : p ∈ Metric.closedBall p r := Metric.mem_closedBall_self hr.le
-  letI := probability hp
-  apply ((weight_integrable_of_compact hp hpk hC.le hab hD).const_mul B).mono'
-    ((scoreCoord_continuous hp i).pow 2).aestronglyMeasurable
-  filter_upwards [] with x
-  change ‖(scoreCoord x p i)^2‖ ≤ B*weight b x
-  rw [Real.norm_of_nonneg (sq_nonneg _)]
-  have hi := PiLp.norm_apply_le (gradient x p) i
-  change ‖scoreCoord x p i‖ ≤ ‖gradient x p‖ at hi
-  exact (by simpa [Real.norm_eq_abs,sq_abs] using pow_le_pow_left₀ (norm_nonneg _) hi 2 :
-    (scoreCoord x p i)^2 ≤ ‖gradient x p‖^2).trans (hE x p hpk).2
-
-theorem scoreCoord_memLp {p : V} (hp : p ∈ physicalDomain) (i : Fin 4) :
-    MemLp (fun x ↦ scoreCoord x p i) 2 (law p) :=
-  (memLp_two_iff_integrable_sq (scoreCoord_continuous hp i).aestronglyMeasurable).2
-    (scoreCoord_square_integrable hp i)
-
 theorem density_deriv (x : ℝ) {p : V} (hp : p ∈ physicalDomain) :
     HasFDerivAt (density x) (density x p • innerSL ℝ (gradient x p)) p := by
   have h := (log_deriv x hp).exp
@@ -78,203 +62,57 @@ theorem density_deriv (x : ℝ) {p : V} (hp : p ∈ physicalDomain) :
   filter_upwards [physicalDomain_open.mem_nhds hp] with q hq
   rw [logDensity,exp_log (density_pos x hq)]
 
-private noncomputable def scoreDensity (q : V) (x : ℝ) : V :=
-  density x q • gradient x q
+/-- The polynomial derivative weight costs b powers of the density envelope.
+The remaining exponent a-b exceeds the one-dimensional integrability threshold. -/
+theorem scoreIdentities {p : V} (hp : p ∈ physicalDomain) :
+    ScoreIdentities (law p) (fun x ↦ gradient x p) (fun x ↦ hessian x p) := by
+  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
+  let W (x : ℝ) := C*(1+B+B)*(weight b x*(1+x^2)^(-a))
+  have hw : Integrable W := (weighted_kernel_integrable hab).const_mul _
+  refine dominatedScore density gradient hessian (Metric.closedBall_mem_nhds p hr)
+    rfl (fun _ hq ↦ density_measurable (hball hq)) (fun _ hq ↦ gradient_measurable (hball hq))
+    (hessian_measurable hp) (fun _ hq ↦ density_integral (hball hq))
+    (fun x _ hq ↦ (density_pos x (hball hq)).le)
+    (fun x _ hq ↦ density_deriv x (hball hq)) (fun x _ hq ↦ gradient_deriv x (hball hq)) hw ?_
+  intro x q hq
+  obtain ⟨hh,hs⟩ := hE x q hq
+  calc
+    _ ≤ (C*(1+x^2)^(-a))*((1+B+B)*weight b x) :=
+      mul_le_mul (hD x q hq) (by linarith only [hh,hs,weight_one hb.le x])
+        (by positivity) (by positivity)
+    _ = _ := by unfold W; ring
 
-private noncomputable def scoreDensityDeriv (q : V) (x : ℝ) : V →L[ℝ] V :=
-  density x q • (hessian x q + (innerSL ℝ (gradient x q)).smulRight (gradient x q))
+theorem scoreCoord_square_integrable {p : V} (hp : p ∈ physicalDomain) (i : Fin 4) :
+    Integrable (fun x ↦ (scoreCoord x p i)^2) (law p) :=
+  (scoreIdentities hp).coord_sq i
 
-private theorem scoreDensity_deriv (x : ℝ) {p : V} (hp : p ∈ physicalDomain) :
-    HasFDerivAt (fun q ↦ scoreDensity q x) (scoreDensityDeriv p x) p := by
-  have h := (density_deriv x hp).smul (gradient_deriv x hp)
-  refine h.congr_fderiv ?_
-  ext v
-  simp [scoreDensityDeriv,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.smulRight_apply,smul_add,smul_smul,add_comm]
-
-private theorem scoreDensity_measurable {q : V} (hq : q ∈ physicalDomain) :
-    Measurable (scoreDensity q) :=
-  (density_measurable hq).smul (gradient_measurable hq)
-
-private theorem scoreDensityDeriv_measurable {q : V} (hq : q ∈ physicalDomain) :
-    Measurable (scoreDensityDeriv q) := by
-  have hg := gradient_measurable hq
-  have hh := hessian_measurable hq
-  have hinner : Measurable (fun x ↦ innerSL ℝ (gradient x q)) :=
-    (innerSL ℝ).continuous.measurable.comp hg
-  have hrank : Measurable (fun x ↦ (innerSL ℝ (gradient x q)).smulRight (gradient x q)) := by
-    have hc : Continuous (fun x ↦ gradient x q) :=
-      (PiLp.continuous_toLp 2 (fun _ : Fin 4 ↦ ℝ)).comp
-        (continuous_pi fun i ↦ scoreCoord_continuous hq i)
-    apply Continuous.measurable
-    exact ((ContinuousLinearMap.smulRightL ℝ V V).continuous.comp
-      ((innerSL ℝ).continuous.comp hc)).clm_apply hc
-  exact (density_measurable hq).smul (hh.add hrank)
+theorem scoreCoord_memLp {p : V} (hp : p ∈ physicalDomain) (i : Fin 4) :
+    MemLp (fun x ↦ scoreCoord x p i) 2 (law p) :=
+  (memLp_two_iff_integrable_sq (scoreCoord_continuous hp i).aestronglyMeasurable).2
+    (scoreCoord_square_integrable hp i)
 
 theorem centered_score {p : V} (hp : p ∈ physicalDomain) :
-    (∫ x, gradient x p ∂law p) = 0 := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  let K := Metric.closedBall p r
-  have hK : IsCompact K := isCompact_closedBall _ _
-  have hpK : p ∈ K := Metric.mem_closedBall_self hr.le
-  let F' (q : V) (x : ℝ) : V →L[ℝ] ℝ := density x q • innerSL ℝ (gradient x q)
-  have hfm : ∀ᶠ q in 𝓝 p, AEStronglyMeasurable (fun x ↦ density x q) volume := by
-    filter_upwards [Metric.closedBall_mem_nhds p hr] with q hq
-    exact (density_measurable (hball hq)).aestronglyMeasurable
-  have hfmi : AEStronglyMeasurable (F' p) volume :=
-    ((density_measurable hp).smul ((innerSL ℝ).continuous.measurable.comp
-      (gradient_measurable hp))).aestronglyMeasurable
-  let E (x : ℝ) := C*(1+B)*(weight b x*(1+x^2)^(-a))
-  have hEi : Integrable E := (weighted_kernel_integrable hab).const_mul _
-  have hbound (x : ℝ) (q : V) (hq : q ∈ K) : ‖F' q x‖ ≤ E x := by
-    have hnorm : ‖gradient x q‖ ≤ (1+B)*weight b x := by
-      have hh := (hE x q hq).2
-      have h := sq_nonneg (‖gradient x q‖-1)
-      nlinarith only [hh,h,weight_one hb.le x,norm_nonneg (gradient x q)]
-    have hinner : ‖innerSL ℝ (gradient x q)‖ = ‖gradient x q‖ := innerSL_apply_norm ℝ _
-    unfold F' E
-    rw [norm_smul,Real.norm_of_nonneg (show 0 ≤ density x q from (density_pos _ (hball hq)).le),hinner]
-    calc
-      _ ≤ (C*(1+x^2)^(-a))*((1+B)*weight b x) :=
-        mul_le_mul (hD x q hq) hnorm (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  have hF'i : Integrable (F' p) := hEi.mono' hfmi (ae_of_all _ fun x ↦ hbound x p hpK)
-  have hpD : p ∈ physicalDomain := hp
-  have hder := hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := fun q x ↦ density x q) (F' := F') (μ := volume) (x₀ := p) (s := K)
-    (Metric.closedBall_mem_nhds p hr)
-    hfm (density_integrable hpD)
-    hfmi (ae_of_all _ hbound) hEi
-    (ae_of_all _ fun x q hq ↦ density_deriv x (hball hq))
-  have heq : (fun q ↦ ∫ x, density x q) =ᶠ[𝓝 p] fun _ ↦ (1:ℝ) := by
-    filter_upwards [Metric.closedBall_mem_nhds p hr] with q hq
-    exact density_integral (hball hq)
-  have hz := (hder.congr_of_eventuallyEq heq.symm).unique (hasFDerivAt_const 1 p)
-  have hweighted : Integrable (scoreDensity p) := by
-    apply hEi.mono' (scoreDensity_measurable hp).aestronglyMeasurable
-    filter_upwards [] with x
-    have hh := hbound x p hpK
-    change ‖density x p • gradient x p‖ ≤ E x
-    rw [norm_smul]
-    simpa only [F',norm_smul,innerSL_apply_norm] using hh
-  rw [law,integral_withDensity_eq_integral_toReal_smul (density_measurable hp).ennreal_ofReal
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have hE' (x : ℝ) : (ENNReal.ofReal (density x p)).toReal = density x p :=
-    ENNReal.toReal_ofReal (density_pos _ hp).le
-  simp only [hE']
-  have hh := (innerSL ℝ).integral_comp_comm hweighted
-  simp only [scoreDensity,map_smul] at hh
-  change (∫ x,F' p x) = innerSL ℝ (∫ x,density x p • gradient x p) at hh
-  rw [hz] at hh
-  have hn := congrArg norm hh.symm
-  rw [innerSL_apply_norm,norm_zero] at hn
-  exact norm_eq_zero.mp hn
+    (∫ x, gradient x p ∂law p) = 0 :=
+  (scoreIdentities hp).centered
 
 noncomputable def rankOne (x : ℝ) (p : V) : V →L[ℝ] V :=
   (innerSL ℝ (gradient x p)).smulRight (gradient x p)
 
-private theorem rankOne_measurable {p : V} (hp : p∈physicalDomain) : Measurable (fun x ↦ rankOne x p) := by
-  have hc : Continuous (fun x ↦ gradient x p) :=
-    (PiLp.continuous_toLp 2 (fun _ : Fin 4 ↦ ℝ)).comp
-      (continuous_pi fun i ↦ scoreCoord_continuous hp i)
-  apply Continuous.measurable
-  exact ((ContinuousLinearMap.smulRightL ℝ V V).continuous.comp
-    ((innerSL ℝ).continuous.comp hc)).clm_apply hc
-
-private theorem norm_rankOne (x : ℝ) (p : V) :
-    ‖rankOne x p‖ = ‖gradient x p‖^2 := by
-  rw [rankOne,ContinuousLinearMap.norm_smulRight_apply,innerSL_apply_norm,pow_two]
-
 theorem rankOne_integrable {p : V} (hp : p ∈ physicalDomain) :
-    Integrable (fun x ↦ rankOne x p) (law p) := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  have hpk : p ∈ Metric.closedBall p r := Metric.mem_closedBall_self hr.le
-  letI := probability hp
-  apply ((weight_integrable_of_compact hp hpk hC.le hab hD).const_mul B).mono'
-    (rankOne_measurable hp).aestronglyMeasurable
-  filter_upwards [] with x
-  rw [norm_rankOne]
-  exact (hE x p hpk).2
+    Integrable (fun x ↦ rankOne x p) (law p) :=
+  (scoreIdentities hp).outer
 
 theorem hessian_integrable {p : V} (hp : p ∈ physicalDomain) :
-    Integrable (fun x ↦ hessian x p) (law p) := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  have hpk : p ∈ Metric.closedBall p r := Metric.mem_closedBall_self hr.le
-  letI := probability hp
-  apply ((weight_integrable_of_compact hp hpk hC.le hab hD).const_mul B).mono'
-    (hessian_measurable hp).aestronglyMeasurable
-  filter_upwards [] with x
-  exact (hE x p hpk).1
+    Integrable (fun x ↦ hessian x p) (law p) :=
+  (scoreIdentities hp).hessian
 
 theorem gradient_integrable {p : V} (hp : p ∈ physicalDomain) :
-    Integrable (fun x ↦ gradient x p) (law p) := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  have hpk : p ∈ Metric.closedBall p r := Metric.mem_closedBall_self hr.le
-  letI := probability hp
-  apply ((weight_integrable_of_compact hp hpk hC.le hab hD).const_mul (1+B)).mono'
-    (gradient_measurable hp).aestronglyMeasurable
-  filter_upwards [] with x
-  have hh := (hE x p hpk).2
-  change ‖gradient x p‖ ≤ (1+B)*weight b x
-  nlinarith only [hh,sq_nonneg (‖gradient x p‖-1),weight_one hb.le x]
+    Integrable (fun x ↦ gradient x p) (law p) :=
+  (scoreIdentities hp).integrable
 
-/-- The information identity from the derivative of the centered score.
-Both derivatives under the Lebesgue integral have a common integrable
-polynomially weighted Student kernel envelope. -/
 theorem mean_hessian_rankOne {p : V} (hp : p ∈ physicalDomain) :
-    (∫ x, hessian x p ∂law p) = -(∫ x, rankOne x p ∂law p) := by
-  obtain ⟨r,hr,hball,a,b,C,B,hb,hab,hC,hB,hD,hE⟩ := local_envelopes hp
-  let K := Metric.closedBall p r
-  have hK : IsCompact K := isCompact_closedBall _ _
-  have hpK : p ∈ K := Metric.mem_closedBall_self hr.le
-  let E (x : ℝ) := C*(B+B)*(weight b x*(1+x^2)^(-a))
-  have hEi : Integrable E := (weighted_kernel_integrable hab).const_mul _
-  have hbound (x : ℝ) (q : V) (hq : q ∈ K) : ‖scoreDensityDeriv q x‖ ≤ E x := by
-    unfold scoreDensityDeriv E
-    rw [norm_smul,Real.norm_of_nonneg (show 0 ≤ density x q from (density_pos _ (hball hq)).le)]
-    change density x q * ‖hessian x q+rankOne x q‖ ≤ _
-    have hsum : ‖hessian x q+rankOne x q‖ ≤ (B+B)*weight b x := by
-      refine (norm_add_le _ _).trans ?_
-      rw [norm_rankOne]
-      linarith only [(hE x q hq).1,(hE x q hq).2]
-    calc
-      _ ≤ (C*(1+x^2)^(-a))*((B+B)*weight b x) :=
-        mul_le_mul (hD x q hq) hsum (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  have hFint : Integrable (scoreDensity p) := by
-    have hh := gradient_integrable hp
-    rw [law,integrable_withDensity_iff_integrable_smul' (density_measurable hp).ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at hh
-    have he (x : ℝ) : (ENNReal.ofReal (density x p)).toReal = density x p :=
-      ENNReal.toReal_ofReal (density_pos _ hp).le
-    change Integrable (fun x ↦ density x p • gradient x p)
-    simpa only [he] using hh
-  have hFmeas : ∀ᶠ q in 𝓝 p, AEStronglyMeasurable (scoreDensity q) volume := by
-    filter_upwards [Metric.closedBall_mem_nhds p hr] with q hq
-    exact (scoreDensity_measurable (hball hq)).aestronglyMeasurable
-  have hder := hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := scoreDensity) (F' := scoreDensityDeriv) (μ := volume) (x₀ := p) (s := K)
-    (Metric.closedBall_mem_nhds p hr) hFmeas hFint
-    (scoreDensityDeriv_measurable hp).aestronglyMeasurable
-    (ae_of_all _ hbound) hEi
-    (ae_of_all _ fun x q hq ↦ scoreDensity_deriv x (hball hq))
-  have hEq : (fun q ↦ ∫ x, scoreDensity q x) =ᶠ[𝓝 p] fun _ ↦ (0:V) := by
-    filter_upwards [Metric.closedBall_mem_nhds p hr] with q hq
-    have hh := centered_score (hball hq)
-    rw [law,integral_withDensity_eq_integral_toReal_smul (density_measurable (hball hq)).ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at hh
-    have he (x : ℝ) : (ENNReal.ofReal (density x q)).toReal = density x q :=
-      ENNReal.toReal_ofReal (density_pos _ (hball hq)).le
-    simpa only [he,scoreDensity] using hh
-  have hz := (hder.congr_of_eventuallyEq hEq.symm).unique (hasFDerivAt_const 0 p)
-  have hh : (∫ x, hessian x p+rankOne x p ∂law p) = 0 := by
-    rw [law,integral_withDensity_eq_integral_toReal_smul (density_measurable hp).ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-    have he (x : ℝ) : (ENNReal.ofReal (density x p)).toReal = density x p :=
-      ENNReal.toReal_ofReal (density_pos _ hp).le
-    simpa only [he,scoreDensityDeriv,rankOne] using hz
-  rw [integral_add (hessian_integrable hp) (rankOne_integrable hp)] at hh
-  exact eq_neg_of_add_eq_zero_left hh
+    (∫ x, hessian x p ∂law p) = -(∫ x, rankOne x p ∂law p) :=
+  (scoreIdentities hp).mean
 
 noncomputable def information (p : V) : Matrix (Fin 4) (Fin 4) ℝ :=
   fun i j ↦ covariance (fun x ↦ scoreCoord x p i) (fun x ↦ scoreCoord x p j) (law p)
@@ -332,29 +170,8 @@ theorem information_entry {p : V} (hp : p ∈ physicalDomain) (i j : Fin 4) :
   rfl
 
 theorem integral_rankOne_eq {p : V} (hp : p ∈ physicalDomain) :
-    (∫ x, rankOne x p ∂law p) = op (information p) := by
-  ext v i
-  rw [ContinuousLinearMap.integral_apply (rankOne_integrable hp) v]
-  let pr := PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 4 ↦ ℝ) i
-  have hi := (ContinuousLinearMap.apply ℝ V v).integrable_comp (rankOne_integrable hp)
-  have he := pr.integral_comp_comm hi
-  change (∫ x, rankOne x p v i ∂law p) = (∫ x, rankOne x p v ∂law p) i at he
-  rw [← he]
-  have hright : (op (information p) v) i = ∑ j : Fin 4, information p i j*v j := by
-    rw [show (op (information p) v) i = ((information p)*ᵥ v.ofLp) i from
-      congrFun (Matrix.ofLp_toEuclideanCLM _ _) i]
-    rfl
-  rw [hright]
-  have hleft (x : ℝ) : rankOne x p v i =
-      ∑ j : Fin 4, (scoreCoord x p i*scoreCoord x p j)*v j := by
-    simp [rankOne,ContinuousLinearMap.smulRight_apply,PiLp.inner_apply,
-      Real.inner_apply,scoreCoord,smul_eq_mul,Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ ↦ by ring
-  simp_rw [hleft,information_entry hp]
-  rw [integral_finsetSum]
-  · exact Finset.sum_congr rfl fun j _ ↦ integral_mul_const _ _
-  · intro j _
-    exact ((scoreCoord_memLp hp i).integrable_mul (scoreCoord_memLp hp j)).mul_const _
+    (∫ x, rankOne x p ∂law p) = op (information p) :=
+  (scoreIdentities hp).matrix (information_entry hp)
 
 theorem mean_hessian {p : V} (hp : p ∈ physicalDomain) :
     (∫ x, hessian x p ∂law p) = -op (information p) := by

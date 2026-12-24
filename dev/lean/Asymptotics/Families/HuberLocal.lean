@@ -4,12 +4,13 @@ public import Asymptotics.Families.HuberClosure
 public import Asymptotics.Local.C1Remainder
 import all UnivariateML.Family.LocScaleHuber
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import Asymptotics.Intrinsic.Affinity
+import Asymptotics.Chaining.DominatedC1
 import Asymptotics.Basic.ScoreCovariance
 
 set_option linter.style.header false
 
-/-! # Joint C1 Huber score and moving-join envelopes -/
+/-! # Huber log derivative and moving-join envelopes -/
 @[expose] public section
 
 open Real Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix
@@ -122,59 +123,6 @@ theorem gradient_continuous (p : V) : Continuous (fun x ↦ gradient x p) :=
   (PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp (continuous_pi fun i ↦ scoreCoord_continuous p i)
 
 theorem gradient_measurable (p : V) : Measurable (fun x ↦ gradient x p) := (gradient_continuous p).measurable
-
-theorem scoreCoord_differentiableAt (x : ℝ) {p : V} (hp : p∈domain)
-    (hP : z x p-p 2≠0) (hM : -z x p-p 2≠0) (i : Fin 3) :
-    DifferentiableAt ℝ (fun q ↦ scoreCoord x q i) p := by
-  have hc := hp.2
-  have hs := hp.1
-  have hz := (z_deriv x hp).differentiableAt
-  have hc' (i : Fin 3) : DifferentiableAt ℝ (fun q : V ↦ q i) p := (pr i).differentiableAt (x:=p)
-  have hP' : DifferentiableAt ℝ (Ppart x) p := by
-    have h := hz.sub (hc' 2)
-    rcases lt_or_gt_of_ne hP with hn|hn
-    · apply (differentiableAt_const (0:ℝ)).congr_of_eventuallyEq
-      filter_upwards [h.continuousAt (Iio_mem_nhds hn)] with q hq
-      exact max_eq_right hq.le
-    · apply h.congr_of_eventuallyEq
-      filter_upwards [h.continuousAt (Ioi_mem_nhds hn)] with q hq
-      exact max_eq_left hq.le
-  have hM' : DifferentiableAt ℝ (Mpart x) p := by
-    have h := hz.neg.sub (hc' 2)
-    rcases lt_or_gt_of_ne hM with hn|hn
-    · apply (differentiableAt_const (0:ℝ)).congr_of_eventuallyEq
-      filter_upwards [h.continuousAt (Iio_mem_nhds hn)] with q hq
-      exact max_eq_right hq.le
-    · apply h.congr_of_eventuallyEq
-      filter_upwards [h.continuousAt (Ioi_mem_nhds hn)] with q hq
-      exact max_eq_left hq.le
-  have hG : DifferentiableAt ℝ (G x) p := (hz.sub hP').add hM'
-  have hN0 : DifferentiableAt ℝ Nscore (p 2) := (Nscore_smooth.differentiableOn (by norm_num) (p 2) hc).differentiableAt (Ioi_mem_nhds hc)
-  have hN := hN0.comp p (hc' 2)
-  fin_cases i
-  · change DifferentiableAt ℝ (fun q : V ↦ G x q/q 1) p
-    have hh := hG.mul ((hc' 1).inv hs.ne')
-    apply hh.congr_of_eventuallyEq
-    filter_upwards [] with q
-    exact div_eq_mul_inv _ _
-  · change DifferentiableAt ℝ (fun q : V ↦ (-1+z x q*G x q)/q 1) p
-    have hh := ((hz.mul hG).const_add (-1)).mul ((hc' 1).inv hs.ne')
-    apply hh.congr_of_eventuallyEq
-    filter_upwards [] with q
-    exact div_eq_mul_inv _ _
-  · change DifferentiableAt ℝ (fun q : V ↦ Nscore (q 2)-Ppart x q-Mpart x q) p
-    exact (hN.sub hP').sub hM'
-
-noncomputable def hessian (x : ℝ) (p : V) : V →L[ℝ] V := fderiv ℝ (gradient x) p
-
-theorem gradient_deriv (x : ℝ) {p : V} (hp : p∈domain)
-    (hP : z x p-p 2≠0) (hM : -z x p-p 2≠0) :
-    HasFDerivAt (gradient x) (hessian x p) p := by
-  have h : DifferentiableAt ℝ (gradient x) p := by
-    rw [← differentiableWithinAt_univ,differentiableWithinAt_piLp]
-    intro i
-    exact (scoreCoord_differentiableAt x hp hP hM i).differentiableWithinAt
-  exact h.hasFDerivAt
 
 /-- Pointwise polynomial envelope for a primitive and its parameter
 Lipschitz constant on a compact set. Closed under the operations in the
@@ -393,40 +341,6 @@ theorem local_score_envelopes {p : V} (hp : p∈domain) :
   obtain ⟨B,hB,hE,hL⟩ := score_envelopes (isCompact_closedBall p (r/2)) hsub
   exact ⟨r/2,half_pos hr,hsub,B,hB,hE,hL⟩
 
-noncomputable def rem (p q : V) (x : ℝ) :=
-  C1RemainderCommon.remainder (logDensity x) p (innerSL ℝ (gradient x p)) q
-
-theorem remainder_class {p : V} (hp : p∈domain) :
-    ∃ r > (0:ℝ), Metric.closedBall p r ⊆ domain ∧
-      (∀ x, Continuous (fun q : Metric.closedBall p r ↦ rem p q x)) ∧
-      (∀ q : Metric.closedBall p r, Measurable (rem p q)) ∧
-      (∀ q : Metric.closedBall p r, MemLp (rem p q) 4 (law p)) ∧
-      ∃ K : ℝ≥0, ∀ q t : Metric.closedBall p r,
-        (∫ x,(rem p q x-rem p t x)^4 ∂law p)≤(K:ℝ)^4*dist q t^4 := by
-  obtain ⟨r,hr,hsub,B,hB,hE,hL⟩ := local_score_envelopes hp
-  let L (x : ℝ) := B*(1+|x|)^2
-  have hn (x : ℝ) : 0≤L x := by unfold L; positivity
-  have hm : AEStronglyMeasurable L (law p) := by unfold L; fun_prop
-  have h4 : Integrable (fun x ↦ (L x)^4) (law p) := by
-    convert (weight_integrable hp 8).const_mul (B^4) using 1
-    funext x
-    unfold L
-    ring
-  have hLp : MemLp L 4 (law p) := by
-    apply (integrable_norm_rpow_iff hm (by norm_num : (4:ℝ≥0∞)≠0) (by norm_num : (4:ℝ≥0∞)≠∞)).mp
-    simpa [Real.norm_of_nonneg (hn _),Real.rpow_natCast] using h4
-  have h4' : Integrable (fun x ↦ (2*L x)^4) (law p) := by
-    convert h4.const_mul (2^4) using 1 <;> funext x <;> ring
-  refine ⟨r,hr,hsub,?_⟩
-  apply C1RemainderCommon.remainder_class hr logDensity
-    (fun x q ↦ innerSL ℝ (gradient x q)) L hn hLp h4'
-  · exact fun q _ ↦ (logDensity_continuous q).measurable
-  · exact fun v ↦ ((gradient_continuous p).inner continuous_const).measurable
-  · exact fun x q hq ↦ log_deriv x (hsub hq)
-  · intro x q hq
-    rw [← map_sub,innerSL_apply_norm]
-    exact hL x q p hq (Metric.mem_closedBall_self hr.le)
-
 theorem chart_continuousOn : ContinuousOn chart domain := by
   have h (i : Fin 3) : Continuous (fun p : V ↦ p i) := PiLp.continuous_apply 2 _ i
   have hw : Continuous (fun p : V ↦ width (p 2)) := continuous_const.min (h 2)
@@ -484,64 +398,18 @@ theorem density_deriv (x : ℝ) {p : V} (hp : p∈domain) :
     HasFDerivAt (density x) (density x p • innerSL ℝ (gradient x p)) p :=
   (log_deriv x hp).exp
 
-private noncomputable def scoreDensity (q : V) (x : ℝ) : V :=
-  density x q • gradient x q
-
-private theorem scoreDensity_measurable (q : V) : Measurable (scoreDensity q) :=
-  (density_continuous q).measurable.smul (gradient_measurable q)
-
 theorem centered_score {p : V} (hp : p ∈ domain) :
     (∫ x, gradient x p ∂law p) = 0 := by
   obtain ⟨r,hr,hball,B,hB,hE,hL⟩ := local_score_envelopes hp
   obtain ⟨C,a,hC,ha,hD⟩ := compact_density_envelope (isCompact_closedBall p r) hball
-  let K := Metric.closedBall p r
-  have hK : IsCompact K := isCompact_closedBall _ _
-  have hpK : p ∈ K := Metric.mem_closedBall_self hr.le
-  let F' (q : V) (x : ℝ) : V →L[ℝ] ℝ := density x q • innerSL ℝ (gradient x q)
-  have hfm (q : V) : Measurable (fun x ↦ density x q) := (density_continuous q).measurable
-  have hfmi : AEStronglyMeasurable (F' p) volume :=
-    (((density_continuous p).measurable).smul ((innerSL ℝ).continuous.measurable.comp
-      (gradient_measurable p))).aestronglyMeasurable
-  let E (x : ℝ) := C*B*((1+|x|)^2*exp (-a*|x|))
-  have hEi : Integrable E := (Asymptotics.Burr.integrable_tail_pow 2 ha).const_mul (C*B)
-  have hbound (x : ℝ) (q : V) (hq : q ∈ K) : ‖F' q x‖ ≤ E x := by
-    unfold F' E
-    rw [norm_smul,Real.norm_of_nonneg (density_pos x q).le,innerSL_apply_norm]
-    calc
-      _ ≤ (C*exp (-a*|x|))*(B*(1+|x|)^2) :=
-        mul_le_mul (hD x q hq) (hE x q hq) (norm_nonneg _) (by positivity)
-      _ = _ := by ring
-  have hF'i : Integrable (F' p) := hEi.mono' hfmi (ae_of_all _ fun x ↦ hbound x p hpK)
-  have hpD : p ∈ domain := hp
-  have hder := hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (F := fun q x ↦ density x q) (F' := F') (μ := volume) (x₀ := p) (s := K)
-    (Metric.closedBall_mem_nhds p hr)
-    (Eventually.of_forall fun q ↦ (hfm q).aestronglyMeasurable) (density_integrable hpD)
-    hfmi (ae_of_all _ hbound) hEi
-    (ae_of_all _ fun x q hq ↦ density_deriv x (hball hq))
-  have heq : (fun q ↦ ∫ x, density x q) =ᶠ[𝓝 p] fun _ ↦ (1:ℝ) := by
-    filter_upwards [Metric.closedBall_mem_nhds p hr] with q hq
-    exact density_integral (hball hq)
-  have hz := (hder.congr_of_eventuallyEq heq.symm).unique (hasFDerivAt_const 1 p)
-  have hweighted : Integrable (scoreDensity p) := by
-    apply hEi.mono' (scoreDensity_measurable p).aestronglyMeasurable
-    filter_upwards [] with x
-    have hh := hbound x p hpK
-    change ‖density x p • gradient x p‖ ≤ E x
-    rw [norm_smul]
-    simpa only [F',norm_smul,innerSL_apply_norm] using hh
-  rw [law,integral_withDensity_eq_integral_toReal_smul ((density_continuous p).measurable).ennreal_ofReal
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have hE' (x : ℝ) : (ENNReal.ofReal (density x p)).toReal = density x p :=
-    ENNReal.toReal_ofReal (density_pos _ p).le
-  simp only [hE']
-  have hh := (innerSL ℝ).integral_comp_comm hweighted
-  simp only [scoreDensity,map_smul] at hh
-  change (∫ x,F' p x) = innerSL ℝ (∫ x,density x p • gradient x p) at hh
-  rw [hz] at hh
-  have hn := congrArg norm hh.symm
-  rw [innerSL_apply_norm,norm_zero] at hn
-  exact norm_eq_zero.mp hn
+  obtain ⟨_,hi⟩ := Chaining.quadraticScoreEnvelope hB C (weight_integrable hp 8)
+    (Asymptotics.Burr.integrable_tail_pow 4 ha)
+  exact Intrinsic.centered_of_affinity density gradient (Metric.closedBall_mem_nhds p hr)
+    rfl (fun q _ ↦ (density_continuous q).measurable) (gradient_measurable p)
+    (gradient_integrable hp) (fun _ hq ↦ density_integral (hball hq)) (fun x q _ ↦ density_pos x q)
+    (fun x _ hq ↦ density_deriv x (hball hq)) hi fun x q hq ↦
+      mul_le_mul (hD x q hq) (pow_le_pow_left₀ (norm_nonneg _) (hE x q hq) 2)
+        (sq_nonneg _) (by positivity)
 
 noncomputable def information (p : V) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j ↦ covariance (fun x ↦ scoreCoord x p i) (fun x ↦ scoreCoord x p j) (law p)

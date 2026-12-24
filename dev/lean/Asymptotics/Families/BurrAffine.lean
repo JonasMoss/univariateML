@@ -89,16 +89,9 @@ theorem mle_limit_affine_log (hp : p ∈ reportedDomain) (sample : IIDSample P (
     apply consistent_of_positive_excludes_chart m (chart A p t) B
       (C := meanGap sample reportedLogDensity p) (K := K) (domain := reportedDomain)
       (slack := fun _ _ ↦ 0) ⟨δ,hδ,hconf⟩ ?_ ?_ ?_
-    · intro ε hε
-      let S := K ∩ {q | ε ≤ dist (B q) t}
-      have hS : IsCompact S := hK.inter_right
-        (isClosed_le continuous_const (hB.dist continuous_const))
-      apply reported_compact_separation hp sample hS (inter_subset_left.trans hKd)
-      intro hh
-      have h := hh.2
-      change ε ≤ dist (B p) t at h
-      rw [hBt,dist_self] at h
-      exact (not_le_of_gt hε) h
+    · have h := excludes_away_of_compact (p := p) hK hB
+        (fun hA hAK ↦ reported_compact_separation hp sample hA (hAK.trans hKd))
+      rwa [hBt] at h
     · exact tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
         (ae_of_all _ fun _ ↦ tendsto_const_nhds)
     · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm

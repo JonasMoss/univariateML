@@ -1,0 +1,1050 @@
+settings_record,group,family,held,point,branch,ur_application
+2,A1,beta,all free,interior,interior,unassessed
+3,A1,beta,shape1,interior,interior,unassessed
+4,A1,beta,shape2,interior,interior,unassessed
+5,A1,exp,all free,interior,interior,unassessed
+6,A1,gamma,all free,interior,interior,unassessed
+7,A1,gamma,scale,interior,interior,unassessed
+8,A1,gamma,shape,interior,interior,unassessed
+9,A1,invgauss,all free,interior,interior,unassessed
+10,A1,invgauss,mean,interior,interior,unassessed
+11,A1,invgauss,shape,interior,interior,unassessed
+12,A1,naka,all free,interior,interior,unassessed
+13,A1,naka,scale,interior,interior,unassessed
+14,A1,naka,shape,interior,interior,unassessed
+15,A1,norm,all free,interior,interior,unassessed
+16,A1,norm,mean,interior,interior,unassessed
+17,A1,norm,sd,interior,interior,unassessed
+18,A1,rayleigh,all free,interior,interior,unassessed
+19,A2,invexp,all free,interior,interior,unassessed
+20,A2,invgamma,all free,interior,interior,unassessed
+21,A2,invgamma,alpha,interior,interior,unassessed
+22,A2,invgamma,beta,interior,interior,unassessed
+23,A2,lgamma,all free,interior,interior,unassessed
+24,A2,lgamma,ratelog,interior,interior,unassessed
+25,A2,lgamma,shapelog,interior,interior,unassessed
+26,A2,lnorm,all free,interior,interior,unassessed
+27,A2,lnorm,meanlog,interior,interior,unassessed
+28,A2,lnorm,sdlog,interior,interior,unassessed
+29,A2,logitnorm,all free,interior,interior,unassessed
+30,A2,logitnorm,mu,interior,interior,unassessed
+31,A2,logitnorm,sigma,interior,interior,unassessed
+32,A3,cauchy,all free,interior,interior,unassessed
+33,A3,cauchy,location,interior,interior,unassessed
+34,A3,cauchy,scale,interior,interior,unassessed
+35,A3,gumbel,all free,interior,interior,unassessed
+36,A3,gumbel,mu,interior,interior,unassessed
+37,A3,gumbel,sigma,interior,interior,unassessed
+38,A3,laplace,all free,interior,interior,unassessed
+39,A3,laplace,mu,interior,interior,unassessed
+40,A3,laplace,sigma,interior,interior,unassessed
+41,A3,logis,all free,interior,interior,unassessed
+42,A3,logis,location,interior,interior,unassessed
+43,A3,logis,scale,interior,interior,unassessed
+44,A3,slash,all free,interior,interior,unassessed
+45,A3,slash,mu,interior,interior,unassessed
+46,A3,slash,sigma,interior,interior,unassessed
+47,A4,invweibull,all free,interior,interior,unassessed
+48,A4,invweibull,scale,interior,interior,unassessed
+49,A4,invweibull,shape,interior,interior,unassessed
+50,A4,llogis,all free,interior,interior,unassessed
+51,A4,llogis,scale,interior,interior,unassessed
+52,A4,llogis,shape,interior,interior,unassessed
+53,A4,weibull,all free,interior,interior,unassessed
+54,A4,weibull,scale,interior,interior,unassessed
+55,A4,weibull,shape,interior,interior,unassessed
+56,A5,betapr,all free,interior,interior,unassessed
+57,A5,betapr,scale,interior,interior,unassessed
+58,A5,betapr,scale+shape1,interior,interior,unassessed
+59,A5,betapr,scale+shape2,interior,interior,unassessed
+60,A5,betapr,shape1,interior,interior,unassessed
+61,A5,betapr,shape1+shape2,interior,interior,unassessed
+62,A5,betapr,shape2,interior,interior,unassessed
+63,A5,burr,all free,interior,interior,unassessed
+64,A5,burr,scale,interior,interior,unassessed
+65,A5,burr,scale+shape1,interior,interior,unassessed
+66,A5,burr,scale+shape2,interior,interior,unassessed
+67,A5,burr,shape1,interior,interior,unassessed
+68,A5,burr,shape1+shape2,interior,interior,unassessed
+69,A5,burr,shape2,interior,interior,unassessed
+70,A5,invburr,all free,interior,interior,unassessed
+71,A5,invburr,scale,interior,interior,unassessed
+72,A5,invburr,scale+shape1,interior,interior,unassessed
+73,A5,invburr,scale+shape2,interior,interior,unassessed
+74,A5,invburr,shape1,interior,interior,unassessed
+75,A5,invburr,shape1+shape2,interior,interior,unassessed
+76,A5,invburr,shape2,interior,interior,unassessed
+77,A5,invparalogis,all free,interior,interior,unassessed
+78,A5,invparalogis,scale,interior,interior,unassessed
+79,A5,invparalogis,shape,interior,interior,unassessed
+80,A5,invpareto,all free,interior,interior,unassessed
+81,A5,invpareto,scale,interior,interior,unassessed
+82,A5,invpareto,shape,interior,interior,unassessed
+83,A5,kumar,all free,interior,interior,unassessed
+84,A5,kumar,a,interior,interior,unassessed
+85,A5,kumar,b,interior,interior,unassessed
+86,A5,lomax,all free,interior,interior,unassessed
+87,A5,lomax,kappa,interior,interior,unassessed
+88,A5,lomax,lambda,interior,interior,unassessed
+89,A5,paralogis,all free,interior,interior,unassessed
+90,A5,paralogis,scale,interior,interior,unassessed
+91,A5,paralogis,shape,interior,interior,unassessed
+92,A5,pareto2,min,interior,interior,unassessed
+93,A5,pareto2,min+scale,interior,interior,unassessed
+94,A5,pareto2,min+shape,interior,interior,unassessed
+95,A6,hcauchy,mu,interior,interior,unassessed
+96,A6,hnorm,mu,interior,interior,unassessed
+97,A6,pareto,b,interior,interior,unassessed
+98,A6,power,alpha,interior,interior,unassessed
+99,B1,expweibull,all free,interior,interior,unassessed
+100,B1,expweibull,exponent,interior,interior,unassessed
+101,B1,expweibull,exponent+scale,interior,interior,unassessed
+102,B1,expweibull,exponent+shape,interior,interior,unassessed
+103,B1,expweibull,scale,interior,interior,unassessed
+104,B1,expweibull,scale+shape,interior,interior,unassessed
+105,B1,expweibull,shape,interior,interior,unassessed
+106,B1,gompertz,all free,interior,interior,unassessed
+107,B1,gompertz,a,interior,interior,unassessed
+108,B1,gompertz,b,interior,interior,unassessed
+109,B1,invtrgamma,all free,interior,interior,unassessed
+110,B1,invtrgamma,scale,interior,interior,unassessed
+111,B1,invtrgamma,scale+shape1,interior,interior,unassessed
+112,B1,invtrgamma,scale+shape2,interior,interior,unassessed
+113,B1,invtrgamma,shape1,interior,interior,unassessed
+114,B1,invtrgamma,shape1+shape2,interior,interior,unassessed
+115,B1,invtrgamma,shape2,interior,interior,unassessed
+116,B1,pgw,all free,interior,interior,unassessed
+117,B1,pgw,exponent,interior,interior,unassessed
+118,B1,pgw,exponent+scale,interior,interior,unassessed
+119,B1,pgw,exponent+shape,interior,interior,unassessed
+120,B1,pgw,scale,interior,interior,unassessed
+121,B1,pgw,scale+shape,interior,interior,unassessed
+122,B1,pgw,shape,interior,interior,unassessed
+123,B1,sgomp,all free,interior,interior,unassessed
+124,B1,sgomp,b,interior,interior,unassessed
+125,B1,sgomp,eta,interior,interior,unassessed
+126,B1,trgamma,all free,interior,interior,unassessed
+127,B1,trgamma,scale,interior,interior,unassessed
+128,B1,trgamma,scale+shape1,interior,interior,unassessed
+129,B1,trgamma,scale+shape2,interior,interior,unassessed
+130,B1,trgamma,shape1,interior,interior,unassessed
+131,B1,trgamma,shape1+shape2,interior,interior,unassessed
+132,B1,trgamma,shape2,interior,interior,unassessed
+133,B2,ht,mu,interior,interior,unassessed
+134,B2,ht,mu+nu,interior,interior,unassessed
+135,B2,ht,mu+sigma,interior,interior,unassessed
+136,B2,lst,all free,interior,interior,unassessed
+137,B2,lst,df,interior,interior,unassessed
+138,B2,lst,df+mu,interior,interior,unassessed
+139,B2,lst,df+sigma,interior,interior,unassessed
+140,B2,lst,mu,interior,interior,unassessed
+141,B2,lst,mu,df=1 fitter restriction (Cauchy),interior,unassessed
+142,B2,lst,sigma,interior,interior,unassessed
+143,B2,std,all free,interior,interior,unassessed
+144,B2,std,mean,interior,interior,unassessed
+145,B2,std,mean+nu,interior,interior,unassessed
+146,B2,std,mean+sd,interior,interior,unassessed
+147,B2,std,nu,interior,interior,unassessed
+148,B2,std,nu+sd,interior,interior,unassessed
+149,B2,std,sd,interior,interior,unassessed
+150,B3,bhatt,all free,interior,interior,unassessed
+151,B3,bhatt,a,interior,interior,unassessed
+152,B3,bhatt,a+mu,interior,interior,unassessed
+153,B3,bhatt,a+sigma,interior,interior,unassessed
+154,B3,bhatt,mu,interior,interior,unassessed
+155,B3,bhatt,mu+sigma,interior,interior,unassessed
+156,B3,bhatt,sigma,interior,interior,unassessed
+157,B3,emg,all free,interior,interior,unassessed
+158,B3,emg,lambda,interior,interior,unassessed
+159,B3,emg,lambda+mu,interior,interior,unassessed
+160,B3,emg,lambda+sigma,interior,interior,unassessed
+161,B3,emg,mu,interior,interior,unassessed
+162,B3,emg,mu+sigma,interior,interior,unassessed
+163,B3,emg,sigma,interior,interior,unassessed
+164,B3,nig,all free,interior,interior,unassessed
+165,B3,nig,beta+mu,interior,interior,unassessed
+166,B3,nig,mu,interior,interior,unassessed
+167,B4,gb2,all free,interior,interior,unassessed
+168,B4,gb2,scale+shape1+shape2,interior,interior,unassessed
+169,B4,gb2,scale+shape2,interior,interior,unassessed
+170,B4,gb2,scale+shape2+shape3,interior,interior,unassessed
+171,B4,gb2,shape1,interior,interior,unassessed
+172,B4,gb2,shape1+shape3,interior,interior,unassessed
+173,B4,gb2,shape3,interior,interior,unassessed
+174,B4,gengamma,all free,interior,interior,unassessed
+175,B4,gengamma,Q,interior,interior,unassessed
+176,B4,gengamma,Q+mu,interior,interior,unassessed
+177,B4,gengamma,Q+sigma,interior,interior,unassessed
+178,B4,gengamma,mu,interior,interior,unassessed
+179,B4,gengamma,mu+sigma,interior,interior,unassessed
+180,B4,gengamma,sigma,interior,interior,unassessed
+181,B5,foldnorm,all free,interior,interior,unassessed
+182,B5,foldnorm,mu,interior,interior,unassessed
+183,B5,foldnorm,sigma,interior,interior,unassessed
+184,B5,sn,all free,interior (regular stratum),interior,unassessed
+185,B5,sn,alpha,interior (regular stratum),interior,unassessed
+186,B5,sn,alpha+omega,interior (regular stratum),interior,unassessed
+187,B5,sn,alpha+xi,interior (regular stratum),interior,unassessed
+188,B5,sn,omega,interior (regular stratum),interior,unassessed
+189,B5,sn,omega+xi,interior (regular stratum),interior,unassessed
+190,B5,sn,omega+xi,alpha=0,interior,unassessed
+191,B5,sn,xi,interior (regular stratum),interior,unassessed
+192,B5,sn,xi,alpha=0,interior,unassessed
+193,B5,st,all free,interior,interior branch,unassessed
+194,B5,st,alpha,interior,interior branch,unassessed
+195,B5,st,alpha+nu,interior,interior,unassessed
+196,B5,st,alpha+nu+xi,interior,interior,unassessed
+197,B5,st,alpha+xi,interior,interior branch,unassessed
+198,B5,st,nu,interior,interior,unassessed
+199,B5,st,nu+xi,interior,interior,unassessed
+200,B5,st,omega,interior,interior branch,unassessed
+201,B5,st,xi,interior,interior branch,unassessed
+202,B6,huber,all free,interior,interior,unassessed
+203,B6,huber,epsilon,interior,interior,unassessed
+204,B6,huber,epsilon+mu,interior,interior,unassessed
+205,B6,huber,epsilon+sigma,interior,interior,unassessed
+206,B6,huber,mu,interior,interior,unassessed
+207,B6,huber,mu+sigma,interior,interior,unassessed
+208,B6,huber,sigma,interior,interior,unassessed
+209,B6,snorm,all free,interior,interior,unassessed
+210,B6,snorm,mean,interior,interior,unassessed
+211,B6,snorm,mean+sd,interior,interior,unassessed
+212,B6,snorm,mean+xi,interior,interior,unassessed
+213,B6,snorm,sd,interior,interior,unassessed
+214,B6,snorm,sd+xi,interior,interior,unassessed
+215,B6,snorm,xi,interior,interior,unassessed
+216,B6,sstd,all free,interior,interior,unassessed
+217,B6,sstd,mean,interior,interior,unassessed
+218,B6,sstd,mean+nu,interior,interior,unassessed
+219,B6,sstd,mean+nu+sd,interior,interior,unassessed
+220,B6,sstd,mean+nu+xi,interior,interior,unassessed
+221,B6,sstd,mean+sd,interior,interior,unassessed
+222,B6,sstd,mean+sd+xi,interior,interior,unassessed
+223,B6,sstd,mean+xi,interior,interior,unassessed
+224,B6,sstd,nu,interior,interior,unassessed
+225,B6,sstd,nu+sd,interior,interior,unassessed
+226,B6,sstd,nu+xi,interior,interior,unassessed
+227,B6,sstd,sd,interior,interior,unassessed
+228,B6,sstd,sd+xi,interior,interior,unassessed
+229,B6,sstd,xi,interior,interior,unassessed
+230,B7,dblpareto,all free,interior,interior,unassessed
+231,B7,dblpareto,left_rate,interior,interior,unassessed
+232,B7,dblpareto,left_rate+right_rate,interior,interior,unassessed
+233,B7,dblpareto,left_rate+scale,interior,interior,unassessed
+234,B7,dblpareto,right_rate,interior,interior,unassessed
+235,B7,dblpareto,right_rate+scale,interior,interior,unassessed
+236,B7,dblpareto,scale,interior,interior,unassessed
+237,B7,triang,a+b,interior,interior,unassessed
+238,B8,ged,all free,interior (regular stratum),interior,unassessed
+239,B8,ged,all free,1/2<nu<=1,cone,unassessed
+240,B8,ged,mean,interior (regular stratum),interior,unassessed
+241,B8,ged,mean+nu,interior (regular stratum),interior,unassessed
+242,B8,ged,mean+sd,interior (regular stratum),interior,unassessed
+243,B8,ged,nu,interior (regular stratum),interior,unassessed
+244,B8,ged,nu,1/2<nu<=1,interior,unassessed
+245,B8,ged,nu+sd,interior (regular stratum),interior,unassessed
+246,B8,ged,nu+sd,1/2<nu<=1,interior,unassessed
+247,B8,ged,sd,interior (regular stratum),interior,unassessed
+248,B8,ged,sd,1/2<nu<=1,cone,unassessed
+249,B8,sged,all free,interior (regular stratum),interior,unassessed
+250,B8,sged,all free,1/2<nu<=1,cone,unassessed
+251,B8,sged,mean,interior (regular stratum),interior,unassessed
+252,B8,sged,mean,1/2<nu<=1,cone,unassessed
+253,B8,sged,mean+nu,interior (regular stratum),interior,unassessed
+254,B8,sged,mean+nu,1/2<nu<=1,interior,unassessed
+255,B8,sged,mean+nu+sd,interior (regular stratum),interior,unassessed
+256,B8,sged,mean+nu+sd,1/2<nu<=1,interior,unassessed
+257,B8,sged,mean+nu+xi,interior (regular stratum),interior,unassessed
+258,B8,sged,mean+nu+xi,1/2<nu<=1,interior,unassessed
+259,B8,sged,mean+sd,interior (regular stratum),interior,unassessed
+260,B8,sged,mean+sd,1/2<nu<=1,cone,unassessed
+261,B8,sged,mean+sd+xi,interior (regular stratum),interior,unassessed
+262,B8,sged,mean+xi,interior (regular stratum),interior,unassessed
+263,B8,sged,mean+xi,1/2<nu<=1,cone,unassessed
+264,B8,sged,nu,interior (regular stratum),interior,unassessed
+265,B8,sged,nu,1/2<nu<=1,interior,unassessed
+266,B8,sged,nu+sd,interior (regular stratum),interior,unassessed
+267,B8,sged,nu+sd,1/2<nu<=1,interior,unassessed
+268,B8,sged,nu+sd+xi,interior (regular stratum),interior,unassessed
+269,B8,sged,nu+sd+xi,1/2<nu<=1,interior,unassessed
+270,B8,sged,nu+xi,interior (regular stratum),interior,unassessed
+271,B8,sged,nu+xi,1/2<nu<=1,interior,unassessed
+272,B8,sged,sd,interior (regular stratum),interior,unassessed
+273,B8,sged,sd,1/2<nu<=1,cone,unassessed
+274,B8,sged,sd+xi,interior (regular stratum),interior,unassessed
+275,B8,sged,sd+xi,1/2<nu<=1,cone,unassessed
+276,B8,sged,xi,interior (regular stratum),interior,unassessed
+277,B8,sged,xi,1/2<nu<=1,cone,unassessed
+278,C1,fatigue,all free,interior,unbounded,unassessed
+279,C1,fatigue,alpha,interior,interior,unassessed
+280,C1,fatigue,alpha+beta,interior,interior,unassessed
+281,C1,fatigue,alpha+mu,interior,interior,unassessed
+282,C1,fatigue,beta,interior,interior,unassessed
+283,C1,fatigue,beta+mu,interior,interior,unassessed
+284,C1,fatigue,mu,interior,interior,unassessed
+285,C1,frechet,all free,interior,interior branch,unassessed
+286,C1,frechet,lambda,interior,interior,unassessed
+287,C1,frechet,lambda+mu,interior,interior,unassessed
+288,C1,frechet,lambda+sigma,interior,interior,unassessed
+289,C1,frechet,mu,interior,interior,unassessed
+290,C1,frechet,mu+sigma,interior,interior,unassessed
+291,C1,frechet,sigma,interior,interior branch,unassessed
+292,C2,gev,all free,interior (regular stratum),interior branch,unassessed
+293,C2,gev,mu,interior (regular stratum),interior branch,unassessed
+294,C2,gev,sigma,interior (regular stratum),interior branch,unassessed
+295,C2,gev,xi,interior (regular stratum),interior,unassessed
+296,C2,gpd,mu,interior (regular stratum),interior,unassessed
+297,C2,gpd,mu+sigma,interior (regular stratum),interior,unassessed
+298,C2,gpd,mu+xi,interior (regular stratum),interior,unassessed
+299,C3,tlambda,all free,interior (regular stratum),interior branch,unassessed
+300,C3,tlambda,lambda,interior (regular stratum),interior,unassessed
+301,C3,tlambda,lambda+mu,interior (regular stratum),interior,unassessed
+302,C3,tlambda,lambda+sigma,interior (regular stratum),interior,unassessed
+303,C3,tlambda,mu,interior (regular stratum),interior,unassessed
+304,C3,tlambda,sigma,interior (regular stratum),interior branch,unassessed
+305,C4,genbeta,all free,edge exponent >2,unbounded,unassessed
+306,C4,genbeta,scale,interior (regular stratum),interior,unassessed
+307,C4,genbeta,scale+shape1,interior (regular stratum),interior,unassessed
+308,C4,genbeta,scale+shape1+shape3,interior (regular stratum),interior,unassessed
+309,C4,genbeta,scale+shape2,interior (regular stratum),interior,unassessed
+310,C4,genbeta,scale+shape2+shape3,interior (regular stratum),interior,unassessed
+311,C4,genbeta,scale+shape3,interior (regular stratum),interior,unassessed
+312,C4,genbeta,shape1,edge exponent >2,unbounded,unassessed
+313,C4,genbeta,shape1+shape2,edge exponent >2,interior,unassessed
+314,C4,genbeta,shape1+shape2+shape3,edge exponent >2,interior,unassessed
+315,C4,genbeta,shape1+shape3,edge exponent >2,unbounded,unassessed
+316,C4,genbeta,shape2,edge exponent >2,interior,unassessed
+317,C4,genbeta,shape2+shape3,edge exponent >2,interior,unassessed
+318,C4,genbeta,shape3,edge exponent >2,unbounded,unassessed
+319,C4,nsbeta,all free,edge exponent >2,unbounded,unassessed
+320,C4,nsbeta,max,edge exponent >2,unbounded,unassessed
+321,C4,nsbeta,max+min,interior,interior,unassessed
+322,C4,nsbeta,max+min+shape1,interior,interior,unassessed
+323,C4,nsbeta,max+min+shape2,interior,interior,unassessed
+324,C4,nsbeta,max+shape1,edge exponent >2,interior,unassessed
+325,C4,nsbeta,max+shape1+shape2,edge exponent >2,interior,unassessed
+326,C4,nsbeta,max+shape2,edge exponent >2,unbounded,unassessed
+327,C4,nsbeta,min,edge exponent >2,unbounded,unassessed
+328,C4,nsbeta,min+shape1,edge exponent >2,unbounded,unassessed
+329,C4,nsbeta,min+shape1+shape2,edge exponent >2,interior,unassessed
+330,C4,nsbeta,min+shape2,edge exponent >2,interior,unassessed
+331,C4,nsbeta,shape1,edge exponent >2,unbounded,unassessed
+332,C4,nsbeta,shape1+shape2,edge exponent >2,interior,unassessed
+333,C4,nsbeta,shape2,edge exponent >2,unbounded,unassessed
+334,C5,fpareto,all free,edge exponent >2,unbounded,unassessed
+335,C5,fpareto,min,interior,interior,unassessed
+336,C5,fpareto,min+scale+shape2,interior,interior,unassessed
+337,C5,fpareto,min+shape1,interior,interior,unassessed
+338,C5,fpareto,min+shape1+shape3,interior,interior,unassessed
+339,C5,fpareto,min+shape3,interior,interior,unassessed
+340,C5,fpareto,scale,edge exponent >2,unbounded,unassessed
+341,C5,fpareto,scale+shape1,edge exponent >2,unbounded,unassessed
+342,C5,fpareto,scale+shape1+shape2,edge exponent >2,unbounded,unassessed
+343,C5,fpareto,scale+shape1+shape2+shape3,edge exponent >2,interior,unassessed
+344,C5,fpareto,scale+shape1+shape3,edge exponent >2,unbounded,unassessed
+345,C5,fpareto,scale+shape2,edge exponent >2,unbounded,unassessed
+346,C5,fpareto,scale+shape2+shape3,edge exponent >2,interior,unassessed
+347,C5,fpareto,scale+shape3,edge exponent >2,unbounded,unassessed
+348,C5,fpareto,shape1,edge exponent >2,unbounded,unassessed
+349,C5,fpareto,shape1+shape2,edge exponent >2,unbounded,unassessed
+350,C5,fpareto,shape1+shape2+shape3,edge exponent >2,interior,unassessed
+351,C5,fpareto,shape1+shape3,edge exponent >2,unbounded,unassessed
+352,C5,fpareto,shape2,edge exponent >2,unbounded,unassessed
+353,C5,fpareto,shape2+shape3,edge exponent >2,unbounded,unassessed
+354,C5,fpareto,shape3,edge exponent >2,unbounded,unassessed
+355,C5,pareto3,all free,edge exponent >2,unbounded,unassessed
+356,C5,pareto3,min,interior,interior,unassessed
+357,C5,pareto3,min+scale,interior,interior,unassessed
+358,C5,pareto3,min+shape,interior,interior,unassessed
+359,C5,pareto3,scale,edge exponent >2,unbounded,unassessed
+360,C5,pareto3,scale+shape,edge exponent >2,interior,unassessed
+361,C5,pareto3,shape,edge exponent >2,interior,unassessed
+362,C5,pareto4,all free,edge exponent >2,unbounded,unassessed
+363,C5,pareto4,min,interior,interior,unassessed
+364,C5,pareto4,min+scale,interior,interior,unassessed
+365,C5,pareto4,min+scale+shape1,interior,interior,unassessed
+366,C5,pareto4,min+scale+shape2,interior,interior,unassessed
+367,C5,pareto4,min+shape1,interior,interior,unassessed
+368,C5,pareto4,min+shape1+shape2,interior,interior,unassessed
+369,C5,pareto4,min+shape2,interior,interior,unassessed
+370,C5,pareto4,scale,edge exponent >2,unbounded,unassessed
+371,C5,pareto4,scale+shape1,edge exponent >2,unbounded,unassessed
+372,C5,pareto4,scale+shape1+shape2,edge exponent >2,interior,unassessed
+373,C5,pareto4,scale+shape2,edge exponent >2,interior,unassessed
+374,C5,pareto4,shape1,edge exponent >2,unbounded,unassessed
+375,C5,pareto4,shape1+shape2,edge exponent >2,interior,unassessed
+376,C5,pareto4,shape2,edge exponent >2,unbounded,unassessed
+377,D1,binom,size,interior,interior,unassessed
+378,D1,cmp,all free,interior,interior,unassessed
+379,D1,cmp,lambda,interior,interior,unassessed
+380,D1,cmp,nu,interior,interior,unassessed
+381,D1,dgamma,all free,interior,interior,unassessed
+382,D1,dgamma,rate,interior,interior,unassessed
+383,D1,dgamma,shape,interior,interior,unassessed
+384,D1,dlaplace,location,interior,interior,unassessed
+385,D1,dnorm,all free,interior,interior,unassessed
+386,D1,dnorm,mean,interior,interior,unassessed
+387,D1,dnorm,sd,interior,interior,unassessed
+388,D1,geom,all free,interior,interior,unassessed
+389,D1,lgser,all free,interior,interior,unassessed
+390,D1,pois,all free,interior,interior,unassessed
+391,D1,zeta,all free,interior,interior,unassessed
+392,D2,bnbinom,all free,interior (regular stratum),interior,unassessed
+393,D2,bnbinom,alpha,interior (regular stratum),interior,unassessed
+394,D2,bnbinom,alpha+beta,interior (regular stratum),interior,unassessed
+395,D2,bnbinom,alpha+size,interior (regular stratum),interior,unassessed
+396,D2,bnbinom,beta,interior (regular stratum),interior,unassessed
+397,D2,bnbinom,beta+size,interior (regular stratum),interior,unassessed
+398,D2,bnbinom,size,interior (regular stratum),interior,unassessed
+399,D2,dweibull,all free,interior,interior,unassessed
+400,D2,dweibull,shape1,interior,interior,unassessed
+401,D2,dweibull,shape2,interior,interior,unassessed
+402,D2,nbinom,all free,interior,interior,unassessed
+403,D2,nbinom,prob,interior,interior,unassessed
+404,D2,nbinom,size,interior,interior,unassessed
+405,D2,pig,all free,interior,interior,unassessed
+406,D2,pig,mean,interior,interior,unassessed
+407,D2,pig,shape,interior,interior,unassessed
+408,D2,skellam,all free,interior,interior,unassessed
+409,D2,skellam,mu1,interior,interior,unassessed
+410,D2,skellam,mu2,interior,interior,unassessed
+411,D2,yulesimon,all free,interior,interior,unassessed
+412,D3,bbinom,alpha,size=1 (design stratum),recover cell,unassessed
+413,D3,bbinom,alpha+size,interior,interior,unassessed
+414,D3,bbinom,alpha+size,size=1 (design stratum),interior,unassessed
+415,D3,bbinom,beta,size=1 (design stratum),recover cell,unassessed
+416,D3,bbinom,beta+size,interior,interior,unassessed
+417,D3,bbinom,beta+size,size=1 (design stratum),interior,unassessed
+418,D3,bbinom,size,interior,interior,unassessed
+419,D3,cmb,nu,size=1 (design stratum),recover cell,unassessed
+420,D3,cmb,nu+size,interior,interior,unassessed
+421,D3,cmb,nu+size,size=1 (design stratum),interior,unassessed
+422,D3,cmb,prob+size,interior,interior,unassessed
+423,D3,cmb,size,interior,interior,unassessed
+424,X1,bbinom,all free,size=0 (design stratum),outside,unassessed
+425,X1,bbinom,all free,size=1 (design stratum),outside,unassessed
+426,X1,bbinom,alpha,size=0 (design stratum),outside,unassessed
+427,X1,bbinom,alpha+size,size=0 (design stratum),outside,unassessed
+428,X1,bbinom,beta,size=0 (design stratum),outside,unassessed
+429,X1,bbinom,beta+size,size=0 (design stratum),outside,unassessed
+430,X1,bbinom,size,size=0 (design stratum),outside,unassessed
+431,X1,bbinom,size,size=1 (design stratum),outside,unassessed
+432,X1,bhatt,all free,a=0 normal member,outside,unassessed
+433,X1,bhatt,mu,a=0 normal member,outside,unassessed
+434,X1,bhatt,mu+sigma,a=0 normal member,outside,unassessed
+435,X1,bhatt,sigma,a=0 normal member,outside,unassessed
+436,X1,binom,all free,size=0 (design stratum),outside,unassessed
+437,X1,binom,prob,size=0 (design stratum),outside,unassessed
+438,X1,binom,size,size=0 (design stratum),outside,unassessed
+439,X1,bnbinom,all free,size=beta,outside,unassessed
+440,X1,bnbinom,all free,pois [atlas limit 2],outside,unassessed
+441,X1,bnbinom,alpha,size=beta,outside,unassessed
+442,X1,cmb,all free,size=0 (design stratum),outside,unassessed
+443,X1,cmb,all free,size=1 (design stratum),outside,size one
+444,X1,cmb,nu,size=0 (design stratum),outside,unassessed
+445,X1,cmb,nu+prob,size=0 (design stratum),outside,unassessed
+446,X1,cmb,nu+prob,size=1 (design stratum),outside,unassessed
+447,X1,cmb,nu+size,size=0 (design stratum),outside,unassessed
+448,X1,cmb,prob,size=0 (design stratum),outside,unassessed
+449,X1,cmb,prob,size=1 (design stratum),outside,unassessed
+450,X1,cmb,prob+size,size=0 (design stratum),outside,unassessed
+451,X1,cmb,prob+size,size=1 (design stratum),outside,unassessed
+452,X1,cmb,size,size=0 (design stratum),outside,unassessed
+453,X1,cmb,size,size=1 (design stratum),outside,unassessed
+454,X1,emg,all free,norm [atlas limit 1],outside,unassessed
+455,X1,foldnorm,all free,mu=0 half-normal member,outside,unassessed
+456,X1,foldnorm,sigma,mu=0 half-normal member,outside,unassessed
+457,X1,genbeta,all free,shape2=1,outside,unassessed
+458,X1,genbeta,scale,shape2=1,outside,unassessed
+459,X1,genbeta,scale,lgamma [atlas limit 2],outside,unassessed
+460,X1,genbeta,scale+shape2,shape2=1,outside,unassessed
+461,X1,genbeta,scale+shape2,lgamma [atlas limit 2],outside,unassessed
+462,X1,genbeta,shape2,shape2=1,outside,unassessed
+463,X1,huber,all free,norm [atlas limit 2],outside,unassessed
+464,X1,huber,all free,laplace [atlas limit 3],outside,unassessed
+465,X1,nig,all free,norm [atlas limit 2],outside,unassessed
+466,X1,nig,beta+mu,normal with held tilt and location [atlas limit 5],outside,unassessed
+467,X1,nig,mu,norm [atlas limit 4],outside,unassessed
+468,X1,sn,all free,alpha=0,outside,unassessed
+469,X1,sn,omega,alpha=0,outside,unassessed
+470,X1,tlambda,all free,lambda=1 or 2 (uniform representations),outside,unassessed
+471,X1,tlambda,lambda,lambda=1 or 2 (uniform representations),outside,unassessed
+472,X1,tlambda,lambda+mu,lambda=1 or 2 (uniform representations),outside,unassessed
+473,X1,tlambda,lambda+sigma,lambda=1 or 2 (uniform representations),outside,unassessed
+474,X1,tlambda,mu,lambda=1 or 2 (uniform representations),outside,unassessed
+475,X1,tlambda,sigma,lambda=1 or 2 (uniform representations),outside,unassessed
+476,X2,bbinom,all free,endpoint atoms (compatible shape limits),outside,unassessed
+477,X2,bbinom,all free,two-point endpoint mixture at finite size>=2,outside,pair
+478,X2,bbinom,alpha,endpoint atoms (compatible shape limits),outside,unassessed
+479,X2,bbinom,alpha+size,endpoint atoms (compatible shape limits),outside,unassessed
+480,X2,bbinom,beta,endpoint atoms (compatible shape limits),outside,unassessed
+481,X2,bbinom,beta+size,endpoint atoms (compatible shape limits),outside,unassessed
+482,X2,bbinom,size,two-point law on 0 and n [atlas limit 2],outside,pair
+483,X2,bbinom,size,endpoint atoms at 0 or size [atlas limit 3],outside,unassessed
+484,X2,bbinom,size,endpoint atoms (compatible shape limits),outside,unassessed
+485,X2,bhatt,all free,unif [atlas limit 1],outside,unassessed
+486,X2,bhatt,a,unif [atlas limit 1],outside,unassessed
+487,X2,bhatt,a+mu,unif [atlas limit 1],outside,unassessed
+488,X2,bhatt,mu,unif [atlas limit 1],outside,unassessed
+489,X2,binom,all free,prob=0 (atom),outside,unassessed
+490,X2,binom,all free,prob=1 (atom),outside,unassessed
+491,X2,binom,size,prob=0 (atom),outside,unassessed
+492,X2,binom,size,prob=1 (atom),outside,unassessed
+493,X2,bnbinom,alpha,pois [atlas limit 3],outside,unassessed
+494,X2,bnbinom,alpha+beta,pois [atlas limit 3],outside,unassessed
+495,X2,bnbinom,alpha+size,pois [atlas limit 3],outside,unassessed
+496,X2,bnbinom,beta,pois [atlas limit 3],outside,unassessed
+497,X2,bnbinom,beta+size,pois [atlas limit 3],outside,unassessed
+498,X2,bnbinom,size,pois [atlas limit 3],outside,unassessed
+499,X2,burr,all free,pareto [atlas limit 4],outside,excluded - inward endpoint
+500,X2,burr,scale,pareto [atlas limit 5],outside,excluded - requires rho >= 1
+501,X2,cmb,all free,adjacent two-point law [atlas limit 3],outside,pair
+502,X2,cmb,all free,endpoint two-point law [atlas limit 4],outside,pair
+503,X2,cmb,all free,prob=0 (atom),outside,unassessed
+504,X2,cmb,all free,prob=1 (atom),outside,unassessed
+505,X2,cmb,nu,prob=0 (atom),outside,unassessed
+506,X2,cmb,nu,prob=1 (atom),outside,unassessed
+507,X2,cmb,nu+size,prob=0 (atom),outside,unassessed
+508,X2,cmb,nu+size,prob=1 (atom),outside,unassessed
+509,X2,cmb,prob,point mass [atlas limit 2],outside,unassessed
+510,X2,cmb,prob,adjacent two-point law [atlas limit 3],outside,unassessed
+511,X2,cmb,prob,endpoint two-point law [atlas limit 4],outside,unassessed
+512,X2,cmb,prob+size,point mass [atlas limit 2],outside,unassessed
+513,X2,cmb,prob+size,adjacent two-point law [atlas limit 3],outside,unassessed
+514,X2,cmb,prob+size,endpoint two-point law [atlas limit 4],outside,unassessed
+515,X2,cmb,size,point mass [atlas limit 2],outside,unassessed
+516,X2,cmb,size,adjacent two-point law [atlas limit 3],outside,pair
+517,X2,cmb,size,endpoint two-point law [atlas limit 4],outside,pair
+518,X2,cmb,size,prob=0 (atom),outside,unassessed
+519,X2,cmb,size,prob=1 (atom),outside,unassessed
+520,X2,cmp,all free,adjacent two-point law [atlas limit 1],outside,pair
+521,X2,cmp,all free,point mass [atlas limit 2],outside,unassessed
+522,X2,cmp,all free,lambda=0 (atom),outside,unassessed
+523,X2,cmp,lambda,adjacent two-point law [atlas limit 1],outside,unassessed
+524,X2,cmp,nu,lambda=0 (atom),outside,unassessed
+525,X2,dblpareto,all free,pareto [atlas limit 1],outside,excluded - inward endpoint
+526,X2,dblpareto,all free,power [atlas limit 2],outside,excluded - inward endpoint
+527,X2,dblpareto,left_rate,power [atlas limit 2],outside,excluded - inward endpoint
+528,X2,dblpareto,right_rate,pareto [atlas limit 1],outside,excluded - inward endpoint
+529,X2,dgamma,all free,point mass [atlas limit 1],outside,unassessed
+530,X2,dgamma,all free,"adjacent two-point law (binomial size 1, translated) [atlas limit 2]",outside,pair
+531,X2,dgamma,rate,point mass at zero [atlas limit 3],outside,unassessed
+532,X2,dgamma,shape,point mass at zero [atlas limit 3],outside,unassessed
+533,X2,dlaplace,all free,point mass at location [atlas limit 1],outside,unassessed
+534,X2,dlaplace,location,point mass at location [atlas limit 1],outside,unassessed
+535,X2,dnorm,all free,point mass [atlas limit 1],outside,unassessed
+536,X2,dnorm,all free,adjacent two-point law (translated Bernoulli) [atlas limit 2],outside,pair
+537,X2,dnorm,mean,zero-scale limit [atlas limit 3],outside,unassessed
+538,X2,dunif,all free,singleton interval,outside,unassessed
+539,X2,dunif,max,singleton interval,outside,unassessed
+540,X2,dunif,min,singleton interval,outside,unassessed
+541,X2,dweibull,all free,degenerate [atlas limit 1],outside,unassessed
+542,X2,dweibull,all free,adjacent two-point law [atlas limit 3],outside,pair
+543,X2,dweibull,all free,adjacent two-point [atlas limit 4],outside,pair
+544,X2,dweibull,shape1,Bernoulli(shape1) [atlas limit 5],outside,unassessed
+545,X2,dweibull,shape2,degenerate [atlas limit 2],outside,unassessed
+546,X2,emg,all free,translated exponential [atlas limit 2],outside,excluded - inward endpoint
+547,X2,expweibull,all free,power [atlas limit 5],outside,excluded - inward endpoint
+548,X2,expweibull,scale,power [atlas limit 2],outside,excluded - requires rho >= 1
+549,X2,fpareto,all free,edge exponent =2,outside,unassessed
+550,X2,fpareto,all free,0<edge exponent <1,outside,unassessed
+551,X2,fpareto,all free,edge exponent =1,outside,unassessed
+552,X2,fpareto,all free,1<edge exponent <2,outside,unassessed
+553,X2,fpareto,min,shifted pareto; subtract min before fitting [atlas limit 7],outside,unassessed
+554,X2,fpareto,min,shifted power; subtract min before fitting [atlas limit 8],outside,unassessed
+555,X2,fpareto,min,dblpareto [atlas limit 9],outside,unassessed
+556,X2,fpareto,scale,edge exponent =2,outside,unassessed
+557,X2,fpareto,scale,0<edge exponent <1,outside,unassessed
+558,X2,fpareto,scale,edge exponent =1,outside,unassessed
+559,X2,fpareto,scale,1<edge exponent <2,outside,unassessed
+560,X2,fpareto,scale+shape1,edge exponent =2,outside,unassessed
+561,X2,fpareto,scale+shape1,0<edge exponent <1,outside,unassessed
+562,X2,fpareto,scale+shape1,edge exponent =1,outside,unassessed
+563,X2,fpareto,scale+shape1,1<edge exponent <2,outside,unassessed
+564,X2,fpareto,scale+shape1+shape2,edge exponent =2,outside,unassessed
+565,X2,fpareto,scale+shape1+shape2,0<edge exponent <1,outside,unassessed
+566,X2,fpareto,scale+shape1+shape2,edge exponent =1,outside,unassessed
+567,X2,fpareto,scale+shape1+shape2,1<edge exponent <2,outside,unassessed
+568,X2,fpareto,scale+shape1+shape2+shape3,edge exponent =2,outside,unassessed
+569,X2,fpareto,scale+shape1+shape2+shape3,0<edge exponent <1,outside,unassessed
+570,X2,fpareto,scale+shape1+shape2+shape3,edge exponent =1,outside,unassessed
+571,X2,fpareto,scale+shape1+shape2+shape3,1<edge exponent <2,outside,unassessed
+572,X2,fpareto,scale+shape1+shape3,edge exponent =2,outside,unassessed
+573,X2,fpareto,scale+shape1+shape3,0<edge exponent <1,outside,unassessed
+574,X2,fpareto,scale+shape1+shape3,edge exponent =1,outside,unassessed
+575,X2,fpareto,scale+shape1+shape3,1<edge exponent <2,outside,unassessed
+576,X2,fpareto,scale+shape2,edge exponent =2,outside,unassessed
+577,X2,fpareto,scale+shape2,0<edge exponent <1,outside,unassessed
+578,X2,fpareto,scale+shape2,edge exponent =1,outside,unassessed
+579,X2,fpareto,scale+shape2,1<edge exponent <2,outside,unassessed
+580,X2,fpareto,scale+shape2+shape3,edge exponent =2,outside,unassessed
+581,X2,fpareto,scale+shape2+shape3,0<edge exponent <1,outside,unassessed
+582,X2,fpareto,scale+shape2+shape3,edge exponent =1,outside,unassessed
+583,X2,fpareto,scale+shape2+shape3,1<edge exponent <2,outside,unassessed
+584,X2,fpareto,scale+shape3,edge exponent =2,outside,unassessed
+585,X2,fpareto,scale+shape3,0<edge exponent <1,outside,unassessed
+586,X2,fpareto,scale+shape3,edge exponent =1,outside,unassessed
+587,X2,fpareto,scale+shape3,1<edge exponent <2,outside,unassessed
+588,X2,fpareto,shape1,edge exponent =2,outside,unassessed
+589,X2,fpareto,shape1,0<edge exponent <1,outside,unassessed
+590,X2,fpareto,shape1,edge exponent =1,outside,unassessed
+591,X2,fpareto,shape1,1<edge exponent <2,outside,unassessed
+592,X2,fpareto,shape1+shape2,edge exponent =2,outside,unassessed
+593,X2,fpareto,shape1+shape2,0<edge exponent <1,outside,unassessed
+594,X2,fpareto,shape1+shape2,edge exponent =1,outside,unassessed
+595,X2,fpareto,shape1+shape2,1<edge exponent <2,outside,unassessed
+596,X2,fpareto,shape1+shape2+shape3,edge exponent =2,outside,unassessed
+597,X2,fpareto,shape1+shape2+shape3,0<edge exponent <1,outside,unassessed
+598,X2,fpareto,shape1+shape2+shape3,edge exponent =1,outside,unassessed
+599,X2,fpareto,shape1+shape2+shape3,1<edge exponent <2,outside,unassessed
+600,X2,fpareto,shape1+shape3,edge exponent =2,outside,unassessed
+601,X2,fpareto,shape1+shape3,0<edge exponent <1,outside,unassessed
+602,X2,fpareto,shape1+shape3,edge exponent =1,outside,unassessed
+603,X2,fpareto,shape1+shape3,1<edge exponent <2,outside,unassessed
+604,X2,fpareto,shape2,edge exponent =2,outside,unassessed
+605,X2,fpareto,shape2,0<edge exponent <1,outside,unassessed
+606,X2,fpareto,shape2,edge exponent =1,outside,unassessed
+607,X2,fpareto,shape2,1<edge exponent <2,outside,unassessed
+608,X2,fpareto,shape2+shape3,edge exponent =2,outside,unassessed
+609,X2,fpareto,shape2+shape3,0<edge exponent <1,outside,unassessed
+610,X2,fpareto,shape2+shape3,edge exponent =1,outside,unassessed
+611,X2,fpareto,shape2+shape3,1<edge exponent <2,outside,unassessed
+612,X2,fpareto,shape3,edge exponent =2,outside,unassessed
+613,X2,fpareto,shape3,0<edge exponent <1,outside,unassessed
+614,X2,fpareto,shape3,edge exponent =1,outside,unassessed
+615,X2,fpareto,shape3,1<edge exponent <2,outside,unassessed
+616,X2,gb2,all free,pareto [atlas limit 7],outside,excluded - inward endpoint
+617,X2,gb2,all free,power [atlas limit 8],outside,excluded - inward endpoint
+618,X2,gb2,all free,dblpareto [atlas limit 9],outside,unassessed
+619,X2,ged,all free,nu=1/2,outside,unassessed
+620,X2,ged,all free,0<nu<1/2,outside,unassessed
+621,X2,ged,all free,unif [atlas limit 2],outside,unassessed
+622,X2,ged,mean,unif [atlas limit 2],outside,unassessed
+623,X2,ged,mean+sd,unif [atlas limit 2],outside,unassessed
+624,X2,ged,nu,nu=1/2,outside,unassessed
+625,X2,ged,nu,0<nu<1/2,outside,unassessed
+626,X2,ged,nu+sd,nu=1/2,outside,unassessed
+627,X2,ged,nu+sd,0<nu<1/2,outside,unassessed
+628,X2,ged,sd,nu=1/2,outside,unassessed
+629,X2,ged,sd,0<nu<1/2,outside,unassessed
+630,X2,ged,sd,unif [atlas limit 2],outside,unassessed
+631,X2,genbeta,all free,edge exponent =2,outside,unassessed
+632,X2,genbeta,all free,0<edge exponent <1,outside,unassessed
+633,X2,genbeta,all free,edge exponent =1,outside,unassessed
+634,X2,genbeta,all free,1<edge exponent <2,outside,unassessed
+635,X2,genbeta,scale,power [atlas limit 3],outside,unassessed
+636,X2,genbeta,shape1,edge exponent =2,outside,unassessed
+637,X2,genbeta,shape1,0<edge exponent <1,outside,unassessed
+638,X2,genbeta,shape1,edge exponent =1,outside,unassessed
+639,X2,genbeta,shape1,1<edge exponent <2,outside,unassessed
+640,X2,genbeta,shape1+shape2,edge exponent =2,outside,unassessed
+641,X2,genbeta,shape1+shape2,0<edge exponent <1,outside,unassessed
+642,X2,genbeta,shape1+shape2,edge exponent =1,outside,unassessed
+643,X2,genbeta,shape1+shape2,1<edge exponent <2,outside,unassessed
+644,X2,genbeta,shape1+shape2+shape3,edge exponent =2,outside,unassessed
+645,X2,genbeta,shape1+shape2+shape3,0<edge exponent <1,outside,unassessed
+646,X2,genbeta,shape1+shape2+shape3,edge exponent =1,outside,unassessed
+647,X2,genbeta,shape1+shape2+shape3,1<edge exponent <2,outside,unassessed
+648,X2,genbeta,shape1+shape3,edge exponent =2,outside,unassessed
+649,X2,genbeta,shape1+shape3,0<edge exponent <1,outside,unassessed
+650,X2,genbeta,shape1+shape3,edge exponent =1,outside,unassessed
+651,X2,genbeta,shape1+shape3,1<edge exponent <2,outside,unassessed
+652,X2,genbeta,shape2,edge exponent =2,outside,unassessed
+653,X2,genbeta,shape2,0<edge exponent <1,outside,unassessed
+654,X2,genbeta,shape2,edge exponent =1,outside,unassessed
+655,X2,genbeta,shape2,1<edge exponent <2,outside,unassessed
+656,X2,genbeta,shape2+shape3,edge exponent =2,outside,unassessed
+657,X2,genbeta,shape2+shape3,0<edge exponent <1,outside,unassessed
+658,X2,genbeta,shape2+shape3,edge exponent =1,outside,unassessed
+659,X2,genbeta,shape2+shape3,1<edge exponent <2,outside,unassessed
+660,X2,genbeta,shape3,edge exponent =2,outside,unassessed
+661,X2,genbeta,shape3,0<edge exponent <1,outside,unassessed
+662,X2,genbeta,shape3,edge exponent =1,outside,unassessed
+663,X2,genbeta,shape3,1<edge exponent <2,outside,unassessed
+664,X2,gengamma,all free,power [atlas limit 1],outside,excluded - inward endpoint
+665,X2,gengamma,all free,pareto [atlas limit 2],outside,excluded - inward endpoint
+666,X2,gengamma,mu,power [atlas limit 1],outside,held mu - rho zero
+667,X2,gengamma,mu,pareto [atlas limit 2],outside,held mu - rho zero
+668,X2,geom,all free,prob=1 (atom),outside,unassessed
+669,X2,gev,all free,xi=-1/2,outside,unassessed
+670,X2,gev,all free,xi<-1/2,outside,unassessed
+671,X2,gev,mu,xi=-1/2,outside,unassessed
+672,X2,gev,mu,xi<-1/2,outside,unassessed
+673,X2,gev,sigma,xi=-1/2,outside,unassessed
+674,X2,gev,sigma,xi<-1/2,outside,unassessed
+675,X2,gev,xi,xi=-1/2,outside,unassessed
+676,X2,gev,xi,xi<-1/2,outside,unassessed
+677,X2,gpd,all free,interior (regular stratum),outside,unassessed
+678,X2,gpd,all free,xi=-1/2,outside,unassessed
+679,X2,gpd,all free,xi<-1/2,outside,unassessed
+680,X2,gpd,mu,xi=-1/2,outside,unassessed
+681,X2,gpd,mu,xi<-1/2,outside,unassessed
+682,X2,gpd,mu+sigma,xi=-1/2,outside,unassessed
+683,X2,gpd,mu+sigma,xi<-1/2,outside,unassessed
+684,X2,gpd,mu+xi,xi=-1/2,outside,unassessed
+685,X2,gpd,mu+xi,xi<-1/2,outside,unassessed
+686,X2,gpd,sigma,interior (regular stratum),outside,unassessed
+687,X2,gpd,sigma,xi=-1/2,outside,unassessed
+688,X2,gpd,sigma,xi<-1/2,outside,unassessed
+689,X2,gpd,xi,interior (regular stratum),outside,unassessed
+690,X2,gpd,xi,xi=-1/2,outside,unassessed
+691,X2,gpd,xi,xi<-1/2,outside,unassessed
+692,X2,hcauchy,all free,interior,outside,excluded - inward endpoint
+693,X2,hcauchy,sigma,interior,outside,excluded - inward endpoint
+694,X2,hnorm,all free,interior,outside,excluded - inward endpoint
+695,X2,hnorm,sigma,interior,outside,excluded - inward endpoint
+696,X2,ht,all free,interior,outside,excluded - inward endpoint
+697,X2,ht,all free,hnorm [atlas limit 1],outside,excluded - inward endpoint
+698,X2,ht,nu,interior,outside,excluded - inward endpoint
+699,X2,ht,nu+sigma,interior,outside,excluded - inward endpoint
+700,X2,ht,sigma,interior,outside,excluded - inward endpoint
+701,X2,hyper,k+m,degenerate [atlas limit 1],outside,unassessed
+702,X2,invburr,all free,power [atlas limit 4],outside,excluded - inward endpoint
+703,X2,invburr,scale,power [atlas limit 5],outside,excluded - requires rho >= 1
+704,X2,invtrgamma,all free,pareto [atlas limit 4],outside,excluded - inward endpoint
+705,X2,invtrgamma,scale,fixed-endpoint Pareto face [atlas limit 1],outside,excluded - requires rho > 1
+706,X2,lgser,all free,theta down to 0 (atom at one),outside,unassessed
+707,X2,nbinom,all free,prob=1 (atom),outside,unassessed
+708,X2,nbinom,all free,size=0 (atom),outside,unassessed
+709,X2,nbinom,prob,size=0 (atom),outside,unassessed
+710,X2,nbinom,size,prob=1 (atom),outside,unassessed
+711,X2,nig,all free,Cauchy top edge,outside,unassessed
+712,X2,nig,all free,skew-Cauchy sides,outside,unassessed
+713,X2,nig,all free,oriented Levy rate-zero corner,outside,unassessed
+714,X2,nig,beta+mu,Cauchy top edge,outside,unassessed
+715,X2,nig,beta+mu,skew-Cauchy sides,outside,unassessed
+716,X2,nig,mu,Cauchy top edge,outside,unassessed
+717,X2,nig,mu,skew-Cauchy sides,outside,unassessed
+718,X2,nig,mu,oriented Levy rate-zero corner,outside,unassessed
+719,X2,nsbeta,all free,edge exponent =2,outside,unassessed
+720,X2,nsbeta,all free,0<edge exponent <1,outside,unassessed
+721,X2,nsbeta,all free,edge exponent =1,outside,unassessed
+722,X2,nsbeta,all free,1<edge exponent <2,outside,unassessed
+723,X2,nsbeta,max,edge exponent =2,outside,unassessed
+724,X2,nsbeta,max,0<edge exponent <1,outside,unassessed
+725,X2,nsbeta,max,edge exponent =1,outside,unassessed
+726,X2,nsbeta,max,1<edge exponent <2,outside,unassessed
+727,X2,nsbeta,max+shape1,edge exponent =2,outside,unassessed
+728,X2,nsbeta,max+shape1,0<edge exponent <1,outside,unassessed
+729,X2,nsbeta,max+shape1,edge exponent =1,outside,unassessed
+730,X2,nsbeta,max+shape1,1<edge exponent <2,outside,unassessed
+731,X2,nsbeta,max+shape1+shape2,edge exponent =2,outside,unassessed
+732,X2,nsbeta,max+shape1+shape2,0<edge exponent <1,outside,unassessed
+733,X2,nsbeta,max+shape1+shape2,edge exponent =1,outside,unassessed
+734,X2,nsbeta,max+shape1+shape2,1<edge exponent <2,outside,unassessed
+735,X2,nsbeta,max+shape2,edge exponent =2,outside,unassessed
+736,X2,nsbeta,max+shape2,0<edge exponent <1,outside,unassessed
+737,X2,nsbeta,max+shape2,edge exponent =1,outside,unassessed
+738,X2,nsbeta,max+shape2,1<edge exponent <2,outside,unassessed
+739,X2,nsbeta,min,edge exponent =2,outside,unassessed
+740,X2,nsbeta,min,0<edge exponent <1,outside,unassessed
+741,X2,nsbeta,min,edge exponent =1,outside,unassessed
+742,X2,nsbeta,min,1<edge exponent <2,outside,unassessed
+743,X2,nsbeta,min+shape1,edge exponent =2,outside,unassessed
+744,X2,nsbeta,min+shape1,0<edge exponent <1,outside,unassessed
+745,X2,nsbeta,min+shape1,edge exponent =1,outside,unassessed
+746,X2,nsbeta,min+shape1,1<edge exponent <2,outside,unassessed
+747,X2,nsbeta,min+shape1+shape2,edge exponent =2,outside,unassessed
+748,X2,nsbeta,min+shape1+shape2,0<edge exponent <1,outside,unassessed
+749,X2,nsbeta,min+shape1+shape2,edge exponent =1,outside,unassessed
+750,X2,nsbeta,min+shape1+shape2,1<edge exponent <2,outside,unassessed
+751,X2,nsbeta,min+shape2,edge exponent =2,outside,unassessed
+752,X2,nsbeta,min+shape2,0<edge exponent <1,outside,unassessed
+753,X2,nsbeta,min+shape2,edge exponent =1,outside,unassessed
+754,X2,nsbeta,min+shape2,1<edge exponent <2,outside,unassessed
+755,X2,nsbeta,shape1,edge exponent =2,outside,unassessed
+756,X2,nsbeta,shape1,0<edge exponent <1,outside,unassessed
+757,X2,nsbeta,shape1,edge exponent =1,outside,unassessed
+758,X2,nsbeta,shape1,1<edge exponent <2,outside,unassessed
+759,X2,nsbeta,shape1+shape2,edge exponent =2,outside,unassessed
+760,X2,nsbeta,shape1+shape2,0<edge exponent <1,outside,unassessed
+761,X2,nsbeta,shape1+shape2,edge exponent =1,outside,unassessed
+762,X2,nsbeta,shape1+shape2,1<edge exponent <2,outside,unassessed
+763,X2,nsbeta,shape2,edge exponent =2,outside,unassessed
+764,X2,nsbeta,shape2,0<edge exponent <1,outside,unassessed
+765,X2,nsbeta,shape2,edge exponent =1,outside,unassessed
+766,X2,nsbeta,shape2,1<edge exponent <2,outside,unassessed
+767,X2,pareto,all free,interior,outside,excluded - inward endpoint
+768,X2,pareto,a,interior,outside,excluded - inward endpoint
+769,X2,pareto2,all free,interior,outside,unassessed
+770,X2,pareto2,scale,interior,outside,unassessed
+771,X2,pareto2,scale+shape,interior,outside,unassessed
+772,X2,pareto2,shape,interior,outside,unassessed
+773,X2,pareto3,all free,edge exponent =2,outside,unassessed
+774,X2,pareto3,all free,0<edge exponent <1,outside,unassessed
+775,X2,pareto3,all free,edge exponent =1,outside,unassessed
+776,X2,pareto3,all free,1<edge exponent <2,outside,unassessed
+777,X2,pareto3,scale,edge exponent =2,outside,unassessed
+778,X2,pareto3,scale,0<edge exponent <1,outside,unassessed
+779,X2,pareto3,scale,edge exponent =1,outside,unassessed
+780,X2,pareto3,scale,1<edge exponent <2,outside,unassessed
+781,X2,pareto3,scale+shape,edge exponent =2,outside,unassessed
+782,X2,pareto3,scale+shape,0<edge exponent <1,outside,unassessed
+783,X2,pareto3,scale+shape,edge exponent =1,outside,unassessed
+784,X2,pareto3,scale+shape,1<edge exponent <2,outside,unassessed
+785,X2,pareto3,shape,edge exponent =2,outside,unassessed
+786,X2,pareto3,shape,0<edge exponent <1,outside,unassessed
+787,X2,pareto3,shape,edge exponent =1,outside,unassessed
+788,X2,pareto3,shape,1<edge exponent <2,outside,unassessed
+789,X2,pareto4,all free,edge exponent =2,outside,unassessed
+790,X2,pareto4,all free,0<edge exponent <1,outside,unassessed
+791,X2,pareto4,all free,edge exponent =1,outside,unassessed
+792,X2,pareto4,all free,1<edge exponent <2,outside,unassessed
+793,X2,pareto4,min,shifted pareto; subtract min before fitting [atlas limit 4],outside,unassessed
+794,X2,pareto4,min+scale,shifted pareto; subtract min before fitting [atlas limit 4],outside,unassessed
+795,X2,pareto4,min+scale,shifted Pareto with its endpoint held at min + scale [atlas limit 5],outside,unassessed
+796,X2,pareto4,scale,edge exponent =2,outside,unassessed
+797,X2,pareto4,scale,0<edge exponent <1,outside,unassessed
+798,X2,pareto4,scale,edge exponent =1,outside,unassessed
+799,X2,pareto4,scale,1<edge exponent <2,outside,unassessed
+800,X2,pareto4,scale+shape1,edge exponent =2,outside,unassessed
+801,X2,pareto4,scale+shape1,0<edge exponent <1,outside,unassessed
+802,X2,pareto4,scale+shape1,edge exponent =1,outside,unassessed
+803,X2,pareto4,scale+shape1,1<edge exponent <2,outside,unassessed
+804,X2,pareto4,scale+shape1+shape2,edge exponent =2,outside,unassessed
+805,X2,pareto4,scale+shape1+shape2,0<edge exponent <1,outside,unassessed
+806,X2,pareto4,scale+shape1+shape2,edge exponent =1,outside,unassessed
+807,X2,pareto4,scale+shape1+shape2,1<edge exponent <2,outside,unassessed
+808,X2,pareto4,scale+shape2,edge exponent =2,outside,unassessed
+809,X2,pareto4,scale+shape2,0<edge exponent <1,outside,unassessed
+810,X2,pareto4,scale+shape2,edge exponent =1,outside,unassessed
+811,X2,pareto4,scale+shape2,1<edge exponent <2,outside,unassessed
+812,X2,pareto4,shape1,edge exponent =2,outside,unassessed
+813,X2,pareto4,shape1,0<edge exponent <1,outside,unassessed
+814,X2,pareto4,shape1,edge exponent =1,outside,unassessed
+815,X2,pareto4,shape1,1<edge exponent <2,outside,unassessed
+816,X2,pareto4,shape1+shape2,edge exponent =2,outside,unassessed
+817,X2,pareto4,shape1+shape2,0<edge exponent <1,outside,unassessed
+818,X2,pareto4,shape1+shape2,edge exponent =1,outside,unassessed
+819,X2,pareto4,shape1+shape2,1<edge exponent <2,outside,unassessed
+820,X2,pareto4,shape2,edge exponent =2,outside,unassessed
+821,X2,pareto4,shape2,0<edge exponent <1,outside,unassessed
+822,X2,pareto4,shape2,edge exponent =1,outside,unassessed
+823,X2,pareto4,shape2,1<edge exponent <2,outside,unassessed
+824,X2,pgw,all free,power-transformed Gompertz [atlas limit 1],outside,unassessed
+825,X2,pgw,all free,lower-threshold conditional Weibull [atlas limit 2],outside,excluded - inward endpoint
+826,X2,pig,shape,pois [atlas limit 2],outside,unassessed
+827,X2,pois,all free,lambda=0 (atom),outside,unassessed
+828,X2,power,all free,interior,outside,excluded - inward endpoint
+829,X2,power,beta,interior,outside,excluded - inward endpoint
+830,X2,sged,all free,nu=1/2,outside,unassessed
+831,X2,sged,all free,0<nu<1/2,outside,unassessed
+832,X2,sged,all free,unif [atlas limit 25],outside,unassessed
+833,X2,sged,all free,right translated half-GED [atlas limit 26],outside,unassessed
+834,X2,sged,all free,left translated half-GED [atlas limit 27],outside,unassessed
+835,X2,sged,mean,nu=1/2,outside,unassessed
+836,X2,sged,mean,0<nu<1/2,outside,unassessed
+837,X2,sged,mean,unif [atlas limit 1],outside,unassessed
+838,X2,sged,mean,right translated half-family [atlas limit 2],outside,unassessed
+839,X2,sged,mean,left translated half-family [atlas limit 3],outside,unassessed
+840,X2,sged,mean+nu,nu=1/2,outside,unassessed
+841,X2,sged,mean+nu,0<nu<1/2,outside,unassessed
+842,X2,sged,mean+nu,right translated half-family [atlas limit 14],outside,unassessed
+843,X2,sged,mean+nu,left translated half-family [atlas limit 15],outside,unassessed
+844,X2,sged,mean+nu+sd,nu=1/2,outside,unassessed
+845,X2,sged,mean+nu+sd,0<nu<1/2,outside,unassessed
+846,X2,sged,mean+nu+sd,right translated half-family [atlas limit 22],outside,unassessed
+847,X2,sged,mean+nu+sd,left translated half-family [atlas limit 23],outside,unassessed
+848,X2,sged,mean+nu+xi,nu=1/2,outside,unassessed
+849,X2,sged,mean+nu+xi,0<nu<1/2,outside,unassessed
+850,X2,sged,mean+sd,nu=1/2,outside,unassessed
+851,X2,sged,mean+sd,0<nu<1/2,outside,unassessed
+852,X2,sged,mean+sd,right translated half-family [atlas limit 12],outside,unassessed
+853,X2,sged,mean+sd,left translated half-family [atlas limit 13],outside,unassessed
+854,X2,sged,mean+xi,nu=1/2,outside,unassessed
+855,X2,sged,mean+xi,0<nu<1/2,outside,unassessed
+856,X2,sged,mean+xi,unif [atlas limit 17],outside,unassessed
+857,X2,sged,nu,nu=1/2,outside,unassessed
+858,X2,sged,nu,0<nu<1/2,outside,unassessed
+859,X2,sged,nu,right translated half-family [atlas limit 7],outside,unassessed
+860,X2,sged,nu,left translated half-family [atlas limit 8],outside,unassessed
+861,X2,sged,nu+sd,nu=1/2,outside,unassessed
+862,X2,sged,nu+sd,0<nu<1/2,outside,unassessed
+863,X2,sged,nu+sd,right translated half-family [atlas limit 19],outside,unassessed
+864,X2,sged,nu+sd,left translated half-family [atlas limit 20],outside,unassessed
+865,X2,sged,nu+sd+xi,nu=1/2,outside,unassessed
+866,X2,sged,nu+sd+xi,0<nu<1/2,outside,unassessed
+867,X2,sged,nu+xi,nu=1/2,outside,unassessed
+868,X2,sged,nu+xi,0<nu<1/2,outside,unassessed
+869,X2,sged,sd,nu=1/2,outside,unassessed
+870,X2,sged,sd,0<nu<1/2,outside,unassessed
+871,X2,sged,sd,right translated half-family [atlas limit 5],outside,unassessed
+872,X2,sged,sd,left translated half-family [atlas limit 6],outside,unassessed
+873,X2,sged,sd+xi,nu=1/2,outside,unassessed
+874,X2,sged,sd+xi,0<nu<1/2,outside,unassessed
+875,X2,sged,xi,nu=1/2,outside,unassessed
+876,X2,sged,xi,0<nu<1/2,outside,unassessed
+877,X2,sged,xi,unif [atlas limit 10],outside,unassessed
+878,X2,skellam,all free,mu1=0 (boundary member),outside,one zero rate
+879,X2,skellam,all free,mu2=0 (boundary member),outside,one zero rate
+880,X2,skellam,mu1,mu2=0 (boundary member),outside,unassessed
+881,X2,skellam,mu2,mu1=0 (boundary member),outside,unassessed
+882,X2,sn,all free,hnorm [atlas limit 1],outside,excluded - inward endpoint
+883,X2,sn,all free,reflected translated half-normal [atlas limit 2],outside,excluded - inward endpoint
+884,X2,snorm,all free,hnorm [atlas limit 2],outside,excluded - inward endpoint
+885,X2,snorm,all free,reflected translated half-normal [atlas limit 3],outside,excluded - inward endpoint
+886,X2,sstd,all free,hnorm [atlas limit 56],outside,unassessed
+887,X2,sstd,all free,reflected translated half-normal [atlas limit 57],outside,unassessed
+888,X2,sstd,all free,translated half-t [atlas limit 58],outside,unassessed
+889,X2,sstd,all free,reflected translated half-t [atlas limit 59],outside,unassessed
+890,X2,sstd,mean,hnorm [atlas limit 1],outside,unassessed
+891,X2,sstd,mean,two-piece t with 2 degrees of freedom [atlas limit 10],outside,unassessed
+892,X2,sstd,mean,ht [atlas limit 11],outside,unassessed
+893,X2,sstd,mean+nu,ht [atlas limit 33],outside,unassessed
+894,X2,sstd,mean+nu+sd,ht [atlas limit 46],outside,unassessed
+895,X2,sstd,mean+sd,hnorm [atlas limit 5],outside,unassessed
+896,X2,sstd,mean+sd,ht [atlas limit 29],outside,unassessed
+897,X2,sstd,mean+xi,two-piece t with 2 degrees of freedom [atlas limit 38],outside,unassessed
+898,X2,sstd,nu,ht [atlas limit 20],outside,unassessed
+899,X2,sstd,nu+sd,ht [atlas limit 39],outside,unassessed
+900,X2,sstd,sd,hnorm [atlas limit 3],outside,unassessed
+901,X2,sstd,sd,ht [atlas limit 16],outside,unassessed
+902,X2,sstd,xi,two-piece t with 2 degrees of freedom [atlas limit 25],outside,unassessed
+903,X2,st,all free,ht [atlas limit 2],outside,unassessed
+904,X2,st,all free,reflected half-t [atlas limit 3],outside,unassessed
+905,X2,st,all free,hnorm [atlas limit 4],outside,unassessed
+906,X2,st,all free,reflected half-normal [atlas limit 5],outside,unassessed
+907,X2,std,all free,lst [atlas limit 6],outside,unassessed
+908,X2,tlambda,all free,lambda=1/2,outside,unassessed
+909,X2,tlambda,all free,1/2<lambda<1,outside,unassessed
+910,X2,tlambda,all free,lambda>=1 (away from uniform aliases),outside,unassessed
+911,X2,tlambda,lambda,lambda=1/2,outside,unassessed
+912,X2,tlambda,lambda,1/2<lambda<1,outside,unassessed
+913,X2,tlambda,lambda,lambda>=1 (away from uniform aliases),outside,unassessed
+914,X2,tlambda,lambda+mu,lambda=1/2,outside,unassessed
+915,X2,tlambda,lambda+mu,1/2<lambda<1,outside,unassessed
+916,X2,tlambda,lambda+mu,lambda>=1 (away from uniform aliases),outside,unassessed
+917,X2,tlambda,lambda+sigma,lambda=1/2,outside,unassessed
+918,X2,tlambda,lambda+sigma,1/2<lambda<1,outside,unassessed
+919,X2,tlambda,lambda+sigma,lambda>=1 (away from uniform aliases),outside,unassessed
+920,X2,tlambda,mu,lambda=1/2,outside,unassessed
+921,X2,tlambda,mu,1/2<lambda<1,outside,unassessed
+922,X2,tlambda,mu,lambda>=1 (away from uniform aliases),outside,unassessed
+923,X2,tlambda,sigma,lambda=1/2,outside,unassessed
+924,X2,tlambda,sigma,1/2<lambda<1,outside,unassessed
+925,X2,tlambda,sigma,lambda>=1 (away from uniform aliases),outside,unassessed
+926,X2,trgamma,all free,power [atlas limit 4],outside,excluded - inward endpoint
+927,X2,trgamma,scale,fixed-endpoint power face [atlas limit 1],outside,excluded - requires rho > 1
+928,X2,triang,all free,interior,outside,unassessed
+929,X2,triang,all free,c=a,outside,unassessed
+930,X2,triang,all free,c=b,outside,unassessed
+931,X2,triang,a,interior,outside,unassessed
+932,X2,triang,a,c=a,outside,unassessed
+933,X2,triang,a,c=b,outside,unassessed
+934,X2,triang,a+b,c=a,outside,unassessed
+935,X2,triang,a+b,c=b,outside,unassessed
+936,X2,triang,a+c,interior,outside,unassessed
+937,X2,triang,b,interior,outside,unassessed
+938,X2,triang,b,c=a,outside,unassessed
+939,X2,triang,b,c=b,outside,unassessed
+940,X2,triang,b+c,interior,outside,unassessed
+941,X2,triang,c,interior,outside,unassessed
+942,X2,unif,all free,interior,outside,excluded - inward endpoint
+943,X2,unif,max,interior,outside,excluded - inward endpoint
+944,X2,unif,min,interior,outside,excluded - inward endpoint
+945,X2,yulesimon,all free,point mass at one [atlas limit 1],outside,unassessed
+946,X2,zeta,all free,point mass at one [atlas limit 1],outside,unassessed
+947,X3,bbinom,all free,negative-binomial growing-size face,outside,unassessed
+948,X3,bbinom,all free,Poisson growing-size corner,outside,unassessed
+949,X3,bbinom,alpha,negative-binomial growing-size face,outside,unassessed
+950,X3,bbinom,size,binom [atlas limit 1],outside,unassessed
+951,X3,betapr,all free,gamma [atlas limit 6],outside,unassessed
+952,X3,betapr,all free,invgamma [atlas limit 7],outside,unassessed
+953,X3,betapr,shape1,exp [atlas limit 1],outside,unassessed
+954,X3,betapr,shape1,gamma [atlas limit 4],outside,unassessed
+955,X3,betapr,shape2,invexp [atlas limit 2],outside,unassessed
+956,X3,betapr,shape2,invgamma [atlas limit 5],outside,unassessed
+957,X3,binom,all free,pois [atlas limit 1],outside,unassessed
+958,X3,bnbinom,all free,nbinom [atlas limit 1],outside,unassessed
+959,X3,bnbinom,beta,nbinom [atlas limit 1],outside,unassessed
+960,X3,bnbinom,size,nbinom [atlas limit 1],outside,unassessed
+961,X3,burr,all free,weibull [atlas limit 3],outside,unassessed
+962,X3,burr,shape2,weibull [atlas limit 2],outside,unassessed
+963,X3,cmb,nu,cmp [atlas limit 1],outside,unassessed
+964,X3,cmp,all free,nu=0 (boundary member),outside,unassessed
+965,X3,cmp,lambda,nu=0 (boundary member),outside,unassessed
+966,X3,expweibull,all free,invweibull [atlas limit 4],outside,unassessed
+967,X3,fpareto,min,shifted trgamma; subtract min before fitting [atlas limit 4],outside,unassessed
+968,X3,fpareto,min,shifted invtrgamma; subtract min before fitting [atlas limit 5],outside,unassessed
+969,X3,fpareto,min,shifted lnorm; subtract min before fitting [atlas limit 6],outside,unassessed
+970,X3,fpareto,min+shape1,invweibull [atlas limit 2],outside,unassessed
+971,X3,fpareto,min+shape3,weibull [atlas limit 1],outside,unassessed
+972,X3,frechet,all free,gumbel [atlas limit 3],outside,unassessed
+973,X3,gb2,all free,trgamma [atlas limit 4],outside,unassessed
+974,X3,gb2,all free,invtrgamma [atlas limit 5],outside,unassessed
+975,X3,gb2,all free,lnorm [atlas limit 6],outside,unassessed
+976,X3,gb2,shape1,invweibull [atlas limit 2],outside,unassessed
+977,X3,gb2,shape3,weibull [atlas limit 1],outside,unassessed
+978,X3,gompertz,all free,exp [atlas limit 3],outside,unassessed
+979,X3,gompertz,a,exp [atlas limit 2],outside,unassessed
+980,X3,invburr,all free,invweibull [atlas limit 3],outside,unassessed
+981,X3,invburr,shape2,invweibull [atlas limit 2],outside,unassessed
+982,X3,invpareto,all free,invexp [atlas limit 1],outside,unassessed
+983,X3,invtrgamma,all free,lnorm [atlas limit 3],outside,unassessed
+984,X3,lomax,all free,exp [atlas limit 1],outside,unassessed
+985,X3,lst,all free,norm [atlas limit 4],outside,unassessed
+986,X3,lst,all free,df=1 fitter restriction (Cauchy),outside,unassessed
+987,X3,lst,sigma,df=1 fitter restriction (Cauchy),outside,unassessed
+988,X3,nbinom,all free,pois [atlas limit 1],outside,unassessed
+989,X3,nig,all free,translated or reflected inverse Gaussian [atlas limit 3],outside,unassessed
+990,X3,pareto2,min,shifted exp; subtract min before fitting [atlas limit 1],outside,unassessed
+991,X3,pareto4,min,shifted weibull; subtract min before fitting [atlas limit 3],outside,unassessed
+992,X3,pareto4,min+shape2,shifted weibull; subtract min before fitting [atlas limit 3],outside,unassessed
+993,X3,pig,all free,pois [atlas limit 1],outside,unassessed
+994,X3,pig,all free,shape=0 (boundary member),outside,unassessed
+995,X3,pig,mean,pois [atlas limit 1],outside,unassessed
+996,X3,pig,mean,shape=0 (boundary member),outside,unassessed
+997,X3,sgomp,all free,eta=0 (boundary member),outside,unassessed
+998,X3,sgomp,b,eta=0 (boundary member),outside,unassessed
+999,X3,sstd,all free,two-piece t2 in ordinary scale,outside,unassessed
+1000,X3,sstd,mean,snorm [atlas limit 9],outside,unassessed
+1001,X3,sstd,mean+sd,snorm [atlas limit 28],outside,unassessed
+1002,X3,sstd,mean+sd,two-piece t2 in ordinary scale,outside,unassessed
+1003,X3,sstd,mean+sd+xi,snorm [atlas limit 50],outside,unassessed
+1004,X3,sstd,mean+sd+xi,two-piece t2 in ordinary scale,outside,unassessed
+1005,X3,sstd,mean+xi,snorm [atlas limit 37],outside,unassessed
+1006,X3,sstd,sd,snorm [atlas limit 15],outside,unassessed
+1007,X3,sstd,sd,two-piece t2 in ordinary scale,outside,unassessed
+1008,X3,sstd,sd+xi,snorm [atlas limit 43],outside,unassessed
+1009,X3,sstd,sd+xi,two-piece t2 in ordinary scale,outside,unassessed
+1010,X3,sstd,xi,snorm [atlas limit 24],outside,unassessed
+1011,X3,st,all free,sn [atlas limit 1],outside,unassessed
+1012,X3,std,all free,norm [atlas limit 5],outside,unassessed
+1013,X3,std,mean,t2 in ordinary scale (nu down to 2),outside,unassessed
+1014,X3,trgamma,all free,lnorm [atlas limit 3],outside,unassessed
+1015,X4,bbinom,all free,interior,outside,unassessed
+1016,X4,bbinom,alpha,interior,outside,unassessed
+1017,X4,bbinom,beta,interior,outside,unassessed
+1018,X4,binom,all free,interior,outside,unassessed
+1019,X4,binom,prob,interior,outside,unassessed
+1020,X4,cmb,all free,interior,outside,unassessed
+1021,X4,cmb,nu,interior,outside,unassessed
+1022,X4,cmb,nu+prob,interior,outside,unassessed
+1023,X4,cmb,prob,interior,outside,unassessed
+1024,X4,dlaplace,all free,interior,outside,unassessed
+1025,X4,dlaplace,scale,interior,outside,unassessed
+1026,X4,dunif,all free,interior,outside,unassessed
+1027,X4,dunif,max,interior,outside,unassessed
+1028,X4,dunif,min,interior,outside,unassessed
+1029,X4,hyper,all free,interior,outside,unassessed
+1030,X4,hyper,N,interior,outside,unassessed
+1031,X4,hyper,N+k,interior,outside,unassessed
+1032,X4,hyper,N+m,interior,outside,unassessed
+1033,X4,hyper,k,interior,outside,unassessed
+1034,X4,hyper,k+m,interior,outside,unassessed
+1035,X4,hyper,m,interior,outside,unassessed
+1036,X4,nhyper,all free,interior,outside,unassessed
+1037,X4,nhyper,N,interior,outside,unassessed
+1038,X4,nhyper,N+m,interior,outside,unassessed
+1039,X4,nhyper,N+r,interior,outside,unassessed
+1040,X4,nhyper,m,interior,outside,unassessed
+1041,X4,nhyper,m+r,interior,outside,unassessed
+1042,X4,nhyper,r,interior,outside,unassessed
+1043,X5,hyper,all free,binomial large population face,outside,unassessed
+1044,X5,hyper,all free,Poisson jointly growing designs,outside,unassessed
+1045,X5,hyper,k,binomial large population face,outside,unassessed
+1046,X5,hyper,m,binomial large population face,outside,unassessed
+1047,X5,nhyper,all free,shifted negative-binomial large population face,outside,unassessed
+1048,X5,nhyper,r,shifted negative-binomial large population face,outside,unassessed
+1049,X6,gev,mu,held-minimum half tie [atlas limit 1],outside,unassessed
+1050,X6,nig,beta+mu,oriented Levy rate-zero corner,outside,unassessed

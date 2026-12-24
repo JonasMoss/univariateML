@@ -2,10 +2,18 @@ module
 
 public import Asymptotics.Families.GPDConfinement
 public import Asymptotics.Reparam.Delta
+import Asymptotics.Face.BoundProbability
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false
+
+/-! # Positive GPD fits in Lomax coordinates
+
+## Deviations
+
+Positivity is assumed at the truth. The original product fit can cross shape zero.
+-/
 
 @[expose] public section
 
@@ -151,84 +159,46 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 private noncomputable def etaEstimator (m : EstimatorSequence Ω (ℝ × ℝ)) : EstimatorSequence Ω V :=
   ⟨fun n ω ↦ toLomax (m.estimate n ω),fun n ↦ toLomax_measurable.comp (m.measurable_estimate n)⟩
 
-private theorem positive_event {p : ℝ × ℝ} (hp : p ∈ positiveDomain) (m : EstimatorSequence Ω (ℝ × ℝ))
-    (hc : Consistent P m.estimate p) :
-    Tendsto (fun n ↦ P {ω | m.estimate n ω ∉ positiveDomain}) atTop (𝓝 0) := by
-  obtain ⟨r,hr,hsub⟩ := Metric.mem_nhds_iff.mp (positiveDomain_open.mem_nhds hp)
-  have ht := (tendstoInMeasure_iff_dist.mp hc) r hr
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
-    (Eventually.of_forall fun _ ↦ bot_le)
-  exact Eventually.of_forall fun n ↦ measure_mono fun ω hω ↦ by
-    change r ≤ dist (m.estimate n ω) p
-    exact le_of_not_gt fun h ↦ hω (hsub h)
+open Asymptotics.Face
 
-private theorem fitted_positive_to_lomax {p : ℝ × ℝ} (hp : p ∈ positiveDomain)
-    (s : IIDSample P (fittedLaw p)) (m : EstimatorSequence Ω (ℝ × ℝ))
-    (hm : ProductFitsInProbability s fitDomain m) :
-    let s' : IIDSample P (Lomax.reportedLaw (toLomax p)) :=
-      ⟨s.obs,s.independent,fun i ↦ by
-        have he : Lomax.reportedLaw (toLomax p)=fittedLaw p := by
-          rw [toLomax,ite_eq_left hp,Lomax.reportedLaw,Lomax.toPair_report]
-          exact positiveLaw_density hp.1 hp.2
-        rw [he]
-        exact s.law i⟩
-    MaximizesInProbability s' Lomax.reportedLogDensity Lomax.reportedDomain (etaEstimator m) := by
+/-- Localize a product fit on any slice containing the positive truth.
+Only the comparison set is restricted to positive shapes after consistency. -/
+theorem positive_lomax_slice {p : ℝ × ℝ} (hp : p ∈ positiveDomain)
+    (s : IIDSample P (fittedLaw p)) {S : Set (ℝ × ℝ)} (hS : S ⊆ fitDomain) (hpS : p ∈ S)
+    (m : EstimatorSequence Ω (ℝ × ℝ)) (hm : ProductFitsInProbability s S m) :
+    MaximizesInProbability s (fun x q ↦ Lomax.reportedLogDensity x (toLomax q))
+      (S ∩ positiveDomain) m := by
   let hp' : p ∈ fitDomain := ⟨hp.1,by linarith [hp.2]⟩
-  have hcons := fitted_consistent hp' s m hm
-  have hpos := positive_event hp m hcons
-  have hsupp : ∀ᵐ ω ∂P, ∀ i, 0 < s.obs i ω := by
-    apply ae_all_iff.mpr
-    intro i
-    exact ((s.law i).ae_iff (p := fun x : ℝ ↦ 0<x) (by fun_prop)).mpr
-      ((fittedLaw_support hp').mono fun x hx ↦ hx.1)
-  let E : Set Ω := {ω | ∀ i, 0 < s.obs i ω}
-  have hE : P Eᶜ = 0 := mem_ae_iff.mp hsupp
-  dsimp only [MaximizesInProbability]
-  unfold ProductFitsInProbability at hm
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (by simpa only [add_zero,bot_eq_zero] using hm.add hpos) (Eventually.of_forall fun _ ↦ bot_le)
-  refine Eventually.of_forall fun n ↦ (measure_mono (t :=
-    ({ω | ¬ (m.estimate n ω ∈ fitDomain ∧ IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i ω)) fitDomain
-      (m.estimate n ω))} ∪ {ω | m.estimate n ω ∉ positiveDomain}) ∪ Eᶜ) ?_).trans
-    ((measure_union_le (μ := P) _ _).trans (by rw [hE,add_zero]; exact measure_union_le (μ := P) _ _))
-  intro ω hω
-  by_contra h
-  simp only [mem_union,mem_compl_iff,not_or,not_not,mem_ofPred_eq] at h
-  apply hω
+  have hcons := fitted_consistent_slice hp' s hS hpS m hm
+  have hpos := (highProbability_tendsto hcons).eventually (positiveDomain_open.mem_nhds hp)
+  have hsupp := s.highProbability_obs (p := fun x ↦ 0 < x) measurableSet_Ioi
+    ((fittedLaw_support hp').mono fun x hx ↦ hx.1)
+  change ∀ᶠ i in highProbability P, m.estimate i.1 i.2 ∈ S ∧
+    IsMaxOn (fitLikelihood (fun j : Fin i.1 ↦ s.obs j i.2)) S (m.estimate i.1 i.2) at hm
+  change ∀ᶠ i in highProbability P, m.estimate i.1 i.2 ∈ S ∩ positiveDomain ∧
+    IsMaxOn (sampleLogLikelihood s (fun x q ↦ Lomax.reportedLogDensity x (toLomax q)) i.1 i.2)
+      (S ∩ positiveDomain) (m.estimate i.1 i.2)
+  filter_upwards [hm,hpos,hsupp] with ⟨n,ω⟩ hfit hq hx
   let q := m.estimate n ω
-  have hq : q ∈ positiveDomain := h.1.2
-  have hfit := h.1.1.2
-  refine ⟨toLomax_mem hq,fun z hz ↦ ?_⟩
-  let r := Lomax.toPair (fromLomax z)
-  have hr : r ∈ positiveDomain := by
-    dsimp [r,fromLomax]
-    rw [ite_eq_left hz,Lomax.toPair_report]
-    exact ⟨one_div_pos.mpr (mul_pos hz.1 hz.2),one_div_pos.mpr hz.1⟩
-  have hh := hfit (show r ∈ fitDomain from ⟨hr.1,by linarith [hr.2]⟩)
-  change fitLikelihood _ r ≤ fitLikelihood _ q at hh
-  have hqpos (i : Fin n) := positive_density_pos hq.1 hq.2 (h.2 i)
-  have hrpos (i : Fin n) := positive_density_pos hr.1 hr.2 (h.2 i)
+  change q ∈ positiveDomain at hq
+  refine ⟨⟨hfit.1,hq⟩,fun r hmem ↦ ?_⟩
+  have hr : r ∈ positiveDomain := hmem.2
+  have hh : fitLikelihood (fun i : Fin n ↦ s.obs i ω) r ≤
+      fitLikelihood (fun i : Fin n ↦ s.obs i ω) q := hfit.2 hmem.1
+  have hqpos (i : Fin n) := positive_density_pos hq.1 hq.2 (hx i)
+  have hrpos (i : Fin n) := positive_density_pos hr.1 hr.2 (hx i)
   have hlog := log_le_log (Finset.prod_pos (fun i _ ↦ hrpos i)) hh
   change log (∏ i : Fin n, density (s.obs i ω) r.1 r.2) ≤
     log (∏ i : Fin n, density (s.obs i ω) q.1 q.2) at hlog
   rw [log_prod (fun i _ ↦ (hrpos i).ne'),log_prod (fun i _ ↦ (hqpos i).ne')] at hlog
   have he (i : Fin n) (t : ℝ × ℝ) (ht : t ∈ positiveDomain) :
       log (density (s.obs i ω) t.1 t.2)=Lomax.reportedLogDensity (s.obs i ω) (toLomax t) := by
-    rw [positive_logDensity_eq ht.1 ht.2 (h.2 i),toLomax,ite_eq_left ht,
-      Lomax.reportedLogDensity,Lomax.toPair_report,Lomax.safeLogDensity,Lomax.positiveObs,ite_eq_left (h.2 i)]
-  have hR : (∑ i : Fin n, log (density (s.obs i ω) r.1 r.2)) =
-      ∑ i : Fin n, Lomax.reportedLogDensity (s.obs i ω) z := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [he i r hr,show toLomax r = z from to_fromLomax hz]
-  have hQ : (∑ i : Fin n, log (density (s.obs i ω) q.1 q.2)) =
-      ∑ i : Fin n, Lomax.reportedLogDensity (s.obs i ω) (toLomax q) :=
-    Finset.sum_congr rfl fun i _ ↦ he i q hq
-  rw [hR,hQ] at hlog
-  change (∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) z) ≤
-    (∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) (toLomax q))
+    rw [positive_logDensity_eq ht.1 ht.2 (hx i),toLomax,ite_eq_left ht,
+      Lomax.reportedLogDensity,Lomax.toPair_report,Lomax.safeLogDensity,Lomax.positiveObs,ite_eq_left (hx i)]
+  change (∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) (toLomax r)) ≤
+    ∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) (toLomax q)
   rw [← Fin.sum_univ_eq_sum_range,← Fin.sum_univ_eq_sum_range]
-  exact hlog
+  simpa only [he _ r hr,he _ q hq] using hlog
 
 /-- Joint Gaussian limit at positive GPD shape, while the maximizing
 sequence is allowed the whole fitted domain including negative shapes. -/
@@ -246,8 +216,25 @@ theorem positive_joint_mle_limit {p : ℝ × ℝ} (hp : p ∈ positiveDomain)
     rw [ite_eq_left hp,Lomax.reportedLaw,Lomax.toPair_report]
     exact positiveLaw_density hp.1 hp.2
   let t : IIDSample P (Lomax.reportedLaw q) := ⟨s.obs,s.independent,fun i ↦ by rw [he]; exact s.law i⟩
-  have hfit : MaximizesInProbability t Lomax.reportedLogDensity Lomax.reportedDomain (etaEstimator m) :=
-    fitted_positive_to_lomax hp s m hm
+  have hfit : MaximizesInProbability t Lomax.reportedLogDensity Lomax.reportedDomain (etaEstimator m) := by
+    have H := positive_lomax_slice hp s (S := fitDomain) (fun _ h ↦ h)
+      ⟨hp.1,by linarith [hp.2]⟩ m hm
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds H
+      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+    intro ω hω h
+    apply hω
+    refine ⟨toLomax_mem h.1.2,fun z hz ↦ ?_⟩
+    let r := Lomax.toPair (fromLomax z)
+    have hr : r ∈ positiveDomain := by
+      dsimp [r,fromLomax]
+      rw [ite_eq_left hz,Lomax.toPair_report]
+      exact ⟨one_div_pos.mpr (mul_pos hz.1 hz.2),one_div_pos.mpr hz.1⟩
+    have hh := h.2 (show r ∈ fitDomain ∩ positiveDomain from ⟨⟨hr.1,by linarith [hr.2]⟩,hr⟩)
+    -- Compare the sums on the common observations.
+    change (∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) (toLomax r)) ≤
+      ∑ i ∈ Finset.range n, Lomax.reportedLogDensity (s.obs i ω) (toLomax (m.estimate n ω)) at hh
+    rw [show toLomax r = z from to_fromLomax hz] at hh
+    exact hh
   have h := Lomax.mle_limit hq t (etaEstimator m) hfit
   have hf := Reparam.efficient_map (fromLomax_deriv hq) fromLomax_measurable (gpdJacobian_unit hq) h.2
   refine ⟨hc,?_⟩

@@ -1,4 +1,5 @@
 module
+public import Asymptotics.ExpFamily.DataTransform
 
 public import Asymptotics.Families.BurrRegular
 public import Asymptotics.LogLocScale.Model
@@ -134,26 +135,11 @@ theorem transfer_inversion {X : Type*} [MeasurableSpace X] {ν : Measure X}
   let m' : EstimatorSequence Ω V := ⟨fun n w ↦ invert b (m.estimate n w),
     fun n ↦ (invert_measurable b).comp (m.measurable_estimate n)⟩
   have hmax : MaximizesInProbability s L D m' := by
-    unfold MaximizesInProbability at hm ⊢
-    convert hm using 2 with n
-    congr 1
-    ext w
-    change (¬ (invert b (m.estimate n w) ∈ D ∧
-      IsMaxOn (sampleLogLikelihood s L n w) D (invert b (m.estimate n w)))) ↔ _
-    apply not_congr
-    apply and_congr_right
-    intro hD
-    rw [isMaxOn_iff,isMaxOn_iff]
-    constructor
-    · intro h z hz
-      exact h (invert b z) hz
-    · intro h z hz
-      have h' : invert b z ∈ invert b ⁻¹' D := by
-        change invert b (invert b z) ∈ D
-        rwa [invert_involutive b z]
-      have hh := h (invert b z) h'
-      change sampleLogLikelihood s L n w (invert b (invert b z)) ≤ _ at hh
-      rwa [invert_involutive b z] at hh
+    refine (IIDSample.maximizes_pullback_iff (s := s) (t := s) (L := fun y z ↦ L y (invert b z))
+      (K := L) (E := D) (c := fun _ _ ↦ 0) (invert b)
+      (fun z _ ↦ (invert_involutive b).surjective z) ?_ (m := m) (r := m') (fun _ _ ↦ rfl)).mpr hm
+    intro i w z _
+    exact (add_zero _).symm
   have h := hsource m' hmax
   have he := Reparam.efficient_map (m := m') (invert_deriv b p hp)
     (invert_measurable b) (inversionJacobian_isUnit b p hp) h.2

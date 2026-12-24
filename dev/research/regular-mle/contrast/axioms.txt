@@ -1,0 +1,6 @@
+'Asymptotics.Contrast.marginal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Contrast.quadratic_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Contrast.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Contrast.secants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.StudentSmallDf.contrast_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Contrast.Laplace.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]

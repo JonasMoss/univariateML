@@ -34,47 +34,8 @@ theorem informationEquiv_operator {p : V} (hp : p∈domain) :
 
 theorem localLikelihood {p : V} (hp : p∈domain) :
     Nonempty (Chaining.C1LocalLikelihood (law p) (parameter p hp)
-      logDensity (fun x ↦ gradient x p) (informationEquiv hp)) := by
-  letI := probability hp
-  obtain ⟨r,hr,hsub,hc,hm,hlp,K,hLip⟩ := remainder_class hp
-  refine ⟨{
-    radius := r
-    radius_pos := hr
-    ball_subset := hsub
-    remainder := fun q x ↦ rem p q x
-    expansion := ?_
-    zero_remainder := ?_
-    continuous_remainder := hc
-    measurable_remainder := hm
-    lp_remainder := hlp
-    lipschitz := K
-    lip_remainder := hLip
-    mean_expansion := ?_
-    symmetric := ?_
-    positive := ?_ }⟩
-  · intro q x
-    exact C1RemainderCommon.expansion (logDensity x) p (innerSL ℝ (gradient x p)) q
-  · intro x
-    exact C1RemainderCommon.remainder_truth (logDensity x) p (innerSL ℝ (gradient x p))
-  · intro ε hε
-    obtain ⟨δ,hδ,hq⟩ := population_quadratic hp ε hε
-    refine ⟨δ,hδ,fun q hqn ↦ ?_⟩
-    change |‖(q:V)-p‖*(∫ x,rem p q x ∂law p)+
-      ⟪informationEquiv hp ((q:V)-p),(q:V)-p⟫_ℝ/2|≤ε*‖(q:V)-p‖^2
-    rw [mean_remainder_eq hp (hsub q.prop) ((hlp q).integrable (by norm_num))]
-    have he := informationEquiv_operator hp
-    change |expectedLog p q-expectedLog p p+
-      ⟪(informationEquiv hp : V →L[ℝ] V) ((q:V)-p),(q:V)-p⟫_ℝ/2|≤_
-    rw [he]
-    exact hq q hqn
-  · intro v w
-    change ⟪(informationEquiv hp : V →L[ℝ] V) v,w⟫_ℝ=⟪(informationEquiv hp : V →L[ℝ] V) w,v⟫_ℝ
-    rw [informationEquiv_operator hp]
-    exact information_symmetric hp v w
-  · intro v hv
-    change 0<⟪(informationEquiv hp : V →L[ℝ] V) v,v⟫_ℝ
-    rw [informationEquiv_operator hp]
-    exact information_positive hp v hv
+      logDensity (fun x ↦ gradient x p) (informationEquiv hp)) :=
+  normalizedLikelihood hp (informationEquiv hp) (informationEquiv_operator hp)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
