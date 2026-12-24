@@ -1,5 +1,7 @@
 # Slot pool: single-slot runs can stall a waiting four-slot run
 
+**Status:** obsolete since 2026-12-22, when the slot locks were dropped ([#119](https://github.com/JonasMoss/univariateML/issues/119)).
+
 Observed 2026-11-21 (jobs strict-par and tnorm-limit). `/tmp/umvl-cpu/run4` takes slots 0-3 in order with
 blocking locks; `/tmp/umvl-cpu/run` tries slots 5, 4, ... and falls back to the lower slots when the high ones
 are busy. tnorm-limit's `run4` held slots 0-2 for about 90 minutes while waiting for slot 3, which a 2.4-hour

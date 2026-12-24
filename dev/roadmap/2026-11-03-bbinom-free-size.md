@@ -1,5 +1,7 @@
 # bbinom with size and both shapes free (later; TASK-113)
 
+Tracked in [#124](https://github.com/JonasMoss/univariateML/issues/124).
+
 Parked 2026-11-03 after four research rounds; Jonas wants to return to it
 ("exactly the kind of problem we do want to solve"). The fitter stops as
 not-implemented for this subset; held-alpha and held-beta free-size fits are

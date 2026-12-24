@@ -1,5 +1,7 @@
 # Native conditional window evaluator (later)
 
+Tracked in [#132](https://github.com/JonasMoss/univariateML/issues/132).
+
 **Idea.** The finite truncation-window d/p/q for geom and nbinom is computed twice, in `bindings/r/R/modifiers.R`
 and `bindings/js/modifiers.mjs` (short-window, TASK-228, merge 8e34d86c), while Poisson, binomial and finite zeta
 already have native mode-relative evaluators (`pois/tpois_dpqr_core.hpp`, `zeta/truncation.hpp`). One C++ evaluator

@@ -30,12 +30,17 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 - After merging, remove temporary worktrees only when `git status --short`
   is clean. Delete merged job branches with `git branch -d`. Keep unmerged work
   until Jonas decides.
-- Use [GitHub Issues](https://github.com/JonasMoss/univariateML/issues) for scheduled
-  work. Check open issues and related pull requests for overlap before editing.
+- [GitHub Issues](https://github.com/JonasMoss/univariateML/issues) is the only
+  tracker. Open work, known defects, decisions that wait for Jonas and later ideas
+  each get an issue; label the ones not planned now `later`. Do not leave a `TODO`,
+  checklist or open-items list in code or documents without its issue number.
+  Check open issues and related pull requests for overlap before editing.
   Record scope, dependencies, acceptance criteria and evidence on the issue.
   Reference the issue in commits. Close it once the accepted work is on GitHub.
-  Keep unscheduled ideas in dated notes in [dev/roadmap](dev/roadmap/).
+  Longer background goes in a dated note in [dev/roadmap](dev/roadmap/) that the
+  issue links to. Settled choices go in the [decision log](dev/roadmap/decisions.md).
   Historical `TASK-…` references identify the former local board.
+- Start from the current `origin/main`: fetch and fast-forward before new work.
 
 ## Working rules
 

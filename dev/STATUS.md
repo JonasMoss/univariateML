@@ -1,8 +1,8 @@
 # Status
 
-What is true now and not said elsewhere. Scheduled work is in
-[GitHub Issues](https://github.com/JonasMoss/univariateML/issues), choices in
-the [decision log](roadmap/decisions.md) and unscheduled ideas in the
+What is true now and not said elsewhere. Open work and later
+ideas are in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues),
+choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
@@ -30,7 +30,8 @@ versions of this page are in its git history.
   are unchanged. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
   keeps the beta width question and other deferred work.
 - **Inference.** Percentile intervals for fitted endpoints (uniform, Pareto,
-  power) have zero coverage by construction
+  power) have zero coverage by construction. `confint` warns there and in the
+  other documented nonregular regimes
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.

@@ -1,5 +1,7 @@
 # Reverse dependencies and the 2.0 package name
 
+Tracked in [#128](https://github.com/JonasMoss/univariateML/issues/128).
+
 Not now: before the 2.0 release (TASK-150.3), decide whether the breaking tree ships as univariateML 2.0 or as a new
 package next to the CRAN 1.5.0 one. The deciding evidence is a reverse-dependency check, which has never been run on
 this tree (`bindings/r/cran-comments.md` still describes the 1.x release).

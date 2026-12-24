@@ -1,5 +1,7 @@
 # Sample-checkable existence conditions for the comparison-form criteria
 
+Tracked in [#134](https://github.com/JonasMoss/univariateML/issues/134).
+
 **Status:** not scheduled (recorded 2026-11-27).
 
 ## The idea

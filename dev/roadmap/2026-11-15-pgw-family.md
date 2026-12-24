@@ -1,5 +1,7 @@
 # pgw (power generalized Weibull) as a fitted family
 
+Tracked in [#130](https://github.com/JonasMoss/univariateML/issues/130).
+
 **Status:** banked 2026-11-15 (card TASK-183 archived in the board cleanup); not scheduled.
 
 Theory and d/p/q are done:

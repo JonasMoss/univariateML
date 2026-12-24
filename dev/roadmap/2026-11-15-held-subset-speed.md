@@ -1,5 +1,7 @@
 # Speed of slow held-subset fits
 
+Tracked in [#123](https://github.com/JonasMoss/univariateML/issues/123).
+
 **Status:** banked 2026-11-15 (card TASK-144 archived in the board cleanup); not scheduled.
 
 The census of 2026-11-06 ([report](../research/evaluations/2026-11-06-slow-held-report.md),

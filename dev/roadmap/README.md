@@ -1,9 +1,10 @@
 # Roadmap
 
-Deferred design ideas for univariateML — things worth doing later but
-not now. Each entry documents a specific change, why it isn't being
-made today, and the trigger that should bring it back to the top of
-the queue.
+Background notes for univariateML. What is open or planned is tracked in
+[GitHub Issues](https://github.com/JonasMoss/univariateML/issues) (label
+`later` for deferred ideas), not here. A note holds the reasoning that is
+too long for its issue. Older notes may have no issue; open one before
+working on them.
 
 ## Conventions
 
@@ -12,9 +13,7 @@ the queue.
 - Each entry has a **Status** line, the substance of the idea, a
   **Trigger to revisit** section, and a **Verification** sketch for
   when work resumes.
-- Entries are not in-flight work. In-flight work lives on a branch
-  with tasks; a roadmap entry is the opposite — paused, captured, and
-  out of head-state.
+- A new note names its issue, and the issue links to the note.
 - The directory is `.Rbuildignore`d so it does not ship to CRAN.
 - This is separate from `AGENTS.md`: that file documents rules for the
   *current* codebase; this directory documents intentions for the

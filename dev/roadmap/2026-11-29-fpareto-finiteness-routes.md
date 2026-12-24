@@ -1,5 +1,7 @@
 # Feller–Pareto: routes to finiteness of stationary components
 
+Tracked in [#133](https://github.com/JonasMoss/univariateML/issues/133).
+
 Three base-atlas claims for `fpareto` rest on their written proofs because one step is not in Lean: the
 stationary set of the log likelihood has finitely many connected components. The claims are the `min` existence
 criterion and the `min+shape1` and `min+shape3` uniqueness claims, all for almost every sample (see

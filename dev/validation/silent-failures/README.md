@@ -41,11 +41,15 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
 ## Still open
 
 - A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
-  rise there; the fit is then returned uncertified.
-- Some joint `nhyper` fits take 30 to 50 seconds.
+  rise there; the fit is then returned uncertified
+  ([#124](https://github.com/JonasMoss/univariateML/issues/124)).
+- Some joint `nhyper` fits take 30 to 50 seconds
+  ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
 - `st` with `alpha = 0` held can stop with a numerical failure on very wide
-  samples.
+  samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
 - The derivative bounds behind the `slash` uniqueness flag were checked on a
-  grid with a factor of two to spare, not proved.
+  grid with a factor of two to spare, not proved
+  ([#125](https://github.com/JonasMoss/univariateML/issues/125)).
 - At `xi = -1`, `gev` and `gpd` keep their convention at the rounded upper
-  endpoint, which can differ from the exact formula one double away.
+  endpoint, which can differ from the exact formula one double away
+  ([#126](https://github.com/JonasMoss/univariateML/issues/126)).

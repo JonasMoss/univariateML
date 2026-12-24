@@ -1,5 +1,7 @@
 # qgauss (symmetric q-Gaussian) d/p/q and fitter
 
+Tracked in [#131](https://github.com/JonasMoss/univariateML/issues/131).
+
 **Status:** banked 2026-11-15 (cards TASK-202, TASK-203 archived in the board cleanup); not scheduled.
 The skewed variant is a separate idea: [skewed q-Gaussian](2026-11-11-skewed-q-gaussian.md).
 

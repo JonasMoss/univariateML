@@ -1,5 +1,7 @@
 # Pre-generated constants for the tlambda inverse seed table
 
+Tracked in [#123](https://github.com/JonasMoss/univariateML/issues/123).
+
 **Status:** banked option, 2026-11-08 (Jonas): acceptable, not now.
 
 The fitter's inverse-quantile seed table over

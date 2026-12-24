@@ -1,5 +1,7 @@
 # Upstream defect reports for extraDistr, actuar, scipy and fBasics
 
+Tracked in [#129](https://github.com/JonasMoss/univariateML/issues/129).
+
 **Status:** banked 2026-11-15 (card TASK-108 archived in the board cleanup); Jonas decides whether
 and when. The R package no longer depends on either package (2026-10-30), so these reports
 matter only as courtesy to their maintainers.

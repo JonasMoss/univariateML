@@ -1,5 +1,7 @@
 # Censoring and truncation (2026-11-05)
 
+Tracked in [#135](https://github.com/JonasMoss/univariateML/issues/135).
+
 Status: idea, not scheduled. Natural next step once the current
 migration (TASK-101) and certification work are done. Jonas's interest
 is mainly the curiosities: how limit models and existence change, not
