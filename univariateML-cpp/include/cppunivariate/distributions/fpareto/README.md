@@ -5,6 +5,17 @@ inference_numeric:
     available: true
     condition: "finite shape1 > 0, shape2 > 0, shape3 > 0 and scale > 0; finite min held; any regular subset free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: min at a positive-density edge
+    when: "free(min) && shape2 * shape3 == 1"
+    affects: [min]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: min with edge exponent at most two
+    when: "free(min) && shape2 * shape3 <= 2 && shape2 * shape3 != 1"
+    affects: [min]
+    reason: "the density does not vanish fast enough at the free endpoint for a root-n normal estimate"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Feller-Pareto
 support: {type: real, lower: "min", upper: "inf", closed: [true, false], endpoint_log_density: {lower: "if (shape2*shape3 < 1) Inf else if (shape2*shape3 > 1) -Inf else log(shape2) - log(scale) - lbeta(shape1, shape3)"}}
 params:

@@ -9,6 +9,11 @@ inference_numeric:
     available: true
     condition: "finite mu > 0 and sigma > 0; either or both free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: half-normal member
+    when: "free(mu) && mu == 0"
+    reason: "the information is singular at mu = 0"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Folded Normal
 support: {type: real, lower: 0, upper: inf, closed: [true, false]}
 params:

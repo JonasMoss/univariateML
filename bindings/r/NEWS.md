@@ -55,6 +55,7 @@ apply to this wider domain. To reproduce the old data-free Zipf default use
 
 ## Bug fixes
 
+* `confint.univariateML()` now warns when standard regularity conditions fail at the fit, for instance for the endpoints of `mlunif()`, or are not established for it. The intervals are unchanged. See `?confint.univariateML`.
 * `confint.univariateML()` now honours `Nreps` for bootstrap draws; the named `reps` alias takes precedence if both are supplied.
 
 # univariateML 1.5.0

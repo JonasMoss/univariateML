@@ -8,6 +8,18 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-24
 
+- **`confint()` warns when regularity fails (Jonas)**. The interval is still the parametric bootstrap percentile
+  interval and its numbers do not change. A classed warning names the regime, the affected coefficients and the reason
+  when the standard conditions fail at the fit. A second class says that regularity is not established, which currently
+  means censored fits and geometric and negative binomial fits in a known window. Why a warning and not a refusal: the
+  refits are still informative, and good intervals in nonregular settings are left as research. This narrows issue #83
+  and replaces the refusal proposed in the
+  [interval report](../research/evaluations/2026-11-25-infer-math-report.md#what-this-changes-for-confintbootstrap).
+  The predicates are a `regularity` field in each dossier
+  ([schema](../../univariateML-cpp/include/cppunivariate/distributions/README_SCHEMA.md#regularity)). They are not
+  derived from `inference_numeric`, because `available: false` there also covers regular regimes without a covariance
+  implementation. The check sees only the estimate, so a truth near a boundary goes unnoticed.
+  Issue: [#83](https://github.com/JonasMoss/univariateML/issues/83).
 - **Which of several maximizers a fit returns (Jonas: "Let's go with your suggestions")**. One rule replaces the
   per-family habits. (1) If all maximizers are the same distribution, return the simplest member, named in the
   dossier. (2) If they differ and a symmetric choice exists, return it: the midpoint of an interval, or the middle

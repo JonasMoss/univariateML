@@ -10,6 +10,7 @@ inference_numeric:
     condition: "a parameter is zero or nonfinite"
     reason: "a gamma parameter is on a boundary or outside the finite model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Log-gamma
 support: {type: real, lower: 1, upper: inf, closed: [false, false]}
 params:

@@ -5,6 +5,12 @@ inference_numeric:
     available: true
     condition: "integer location known and held; 0 < scale < 1 free"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
+regularity:
+  - regime: integer coefficient
+    when: "free(location)"
+    affects: [location]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Discrete Laplace
 support: {type: integer, lower: -inf, upper: inf, closed: [false, false]}
 params:

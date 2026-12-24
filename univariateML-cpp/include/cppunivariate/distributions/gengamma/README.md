@@ -6,6 +6,7 @@ inference_numeric:
     condition: 'finite mu and Q, finite sigma > 0; any nonempty coordinate subset free'
     reason: 'The interior is regular, including Q=0, but a numerical inference adapter has not been implemented.'
     classification: 'dev/research/evaluations/2026-11-10-gg-theory-report.md#inference-regimes'
+regularity: []
 name: Prentice generalized gamma
 aliases: [generalized gamma]
 support: {type: real, lower: 0, upper: inf, closed: [false, false]}

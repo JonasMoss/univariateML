@@ -5,6 +5,27 @@ inference_numeric:
     available: true
     condition: "finite shape1 > 0 and shape2 > 0; finite min < max held; either shape free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: min at a positive-density edge
+    when: "free(min) && shape1 == 1"
+    affects: [min]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: min with edge exponent at most two
+    when: "free(min) && shape1 <= 2 && shape1 != 1"
+    affects: [min]
+    reason: "the density does not vanish fast enough at the free endpoint for a root-n normal estimate"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: max at a positive-density edge
+    when: "free(max) && shape2 == 1"
+    affects: [max]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: max with edge exponent at most two
+    when: "free(max) && shape2 <= 2 && shape2 != 1"
+    affects: [max]
+    reason: "the density does not vanish fast enough at the free endpoint for a root-n normal estimate"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Nonstandard beta
 support: {type: real, lower: "min", upper: "max", closed: [true, true], endpoint_log_density: {lower: "if (shape1 < 1) Inf else if (shape1 > 1) -Inf else log(shape2) - log(max-min)", upper: "if (shape2 < 1) Inf else if (shape2 > 1) -Inf else log(shape1) - log(max-min)"}}
 params:

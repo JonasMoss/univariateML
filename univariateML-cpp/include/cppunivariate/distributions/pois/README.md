@@ -10,6 +10,11 @@ inference_numeric:
     condition: "lambda = 0 or lambda nonfinite"
     reason: "zero rate is an attained boundary and infinite rate is not an interior model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity:
+  - regime: boundary of the parameter space
+    when: "free(lambda) && lambda == 0"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Poisson
 support: {type: integer, lower: 0, upper: inf, closed: [true, false]}
 params:
@@ -138,14 +143,25 @@ modifiers:
   zero:
     truncated:
       status: implemented
+      regularity: []
       certified: 'yes'
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
     modified:
       status: implemented
+      regularity:
+        - regime: zero probability at zero or one
+          when: "p0 == 1 || (free(p0) && p0 == 0)"
+          reason: "the zero probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       certified: 'yes'
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
     inflated:
       status: implemented
+      regularity:
+        - regime: inflation at zero or one
+          when: "pi == 1 || (free(pi) && pi == 0)"
+          reason: "the inflation probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       certified: 'yes'
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -166,6 +182,7 @@ modifiers:
         message: lambda positive
   truncate:
     status: implemented
+    regularity: []
     certified: 'yes'
     domain_bounded: parent parameter domain
     note: Concave conditional exponential family.

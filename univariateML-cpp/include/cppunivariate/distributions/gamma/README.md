@@ -10,6 +10,7 @@ inference_numeric:
     condition: "shape or scale at a boundary or limit"
     reason: "gamma boundary and limit models are outside the interior derivative regime"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Gamma
 support: {type: real, lower: 0, upper: inf, closed: [false, false]}
 params:

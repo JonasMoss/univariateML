@@ -19,6 +19,7 @@ inference_numeric:
     condition: Positive finite coefficients with any free subset.
     classification: "univariateML-cpp/include/cppunivariate/distributions/dblpareto/README.md#numerical-inference"
     reason: Fitted-Hessian validation is unavailable for this family.
+regularity: []
 log_density: log(left_rate*right_rate/(left_rate+right_rate)) - log(x) + Piecewise((left_rate*log(x/scale), x <= scale), (-right_rate*log(x/scale), True))
 limits:
   - model: pareto

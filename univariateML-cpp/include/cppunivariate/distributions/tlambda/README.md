@@ -21,6 +21,11 @@ inference_numeric:
     condition: "lambda > 1/2; any nonempty supported free subset; lambda > 1 must be held"
     reason: "endpoint directions have non-Gaussian Poisson limits, with an additional root-n endpoint-preserving shape direction when sigma and lambda are both free; lambda = 1 also constrains free shape"
     classification: "dev/research/evaluations/2026-11-04-infer-moving-report.md#tukey-lambda"
+regularity:
+  - regime: moving endpoints, lambda at least 1/2
+    when: "lambda >= 0.5"
+    reason: "the support endpoints move with the coefficients and their estimates are not root-n normal"
+    source: "dev/research/evaluations/2026-11-04-infer-moving-report.md#free-subsets-and-local-rates"
 name: Tukey lambda
 support: {type: real, lower: "if (lambda > 0) mu - sigma/lambda else -Inf", upper: "if (lambda > 0) mu + sigma/lambda else Inf", closed: [true, true], endpoint_log_density: {lower: "if (lambda < 1) -Inf else if (lambda == 1) -log(2*sigma) else -log(sigma)", upper: "if (lambda < 1) -Inf else if (lambda == 1) -log(2*sigma) else -log(sigma)"}}
 params:

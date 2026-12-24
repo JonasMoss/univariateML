@@ -10,6 +10,7 @@ inference_numeric:
     condition: "rate zero or nonfinite"
     reason: "rate is on a boundary or outside the proper finite model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Exponential
 support: {type: real, lower: 0.0, upper: inf, closed: [true, false]}
 params:

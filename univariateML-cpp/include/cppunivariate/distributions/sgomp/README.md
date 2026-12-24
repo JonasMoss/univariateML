@@ -9,6 +9,11 @@ inference_numeric:
     available: true
     condition: "finite b > 0 and eta > 0; either or both free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: boundary of the parameter space
+    when: "free(eta) && eta == 0"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Shifted Gompertz
 support: {type: real, lower: 0, upper: inf, closed: [true, false]}
 params:

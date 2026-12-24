@@ -5,6 +5,17 @@ inference_numeric:
     available: true
     condition: "finite shape > 0, scale > 0 and min; min held; shape and/or scale free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: min at a positive-density edge
+    when: "free(min) && shape == 1"
+    affects: [min]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: min with edge exponent at most two
+    when: "free(min) && shape <= 2 && shape != 1"
+    affects: [min]
+    reason: "the density does not vanish fast enough at the free endpoint for a root-n normal estimate"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Pareto type III
 support: {type: real, lower: "min", upper: "inf", closed: [true, false], endpoint_log_density: {lower: "if (shape < 1) Inf else if (shape > 1) -Inf else -log(scale)"}}
 params:

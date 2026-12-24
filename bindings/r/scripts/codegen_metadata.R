@@ -118,6 +118,7 @@ for (m in models) {
     line("  modifier_eligibility = ", paste(deparse(m$modifier_eligibility), collapse=" "), ","),
     line("  holds = ", paste(deparse(m$holds, width.cutoff=500L), collapse=" "), ","),
     line("  limits = ", paste(deparse(m$limits, width.cutoff=500L), collapse=" "), ","),
+    line("  regularity = ", paste(deparse(m$regularity, width.cutoff=500L), collapse=" "), ","),
     line("  fit_args = ", paste(deparse(m$fit_args, width.cutoff=500L), collapse=" ")),
     ")",
     ""

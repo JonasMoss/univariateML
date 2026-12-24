@@ -19,6 +19,16 @@ inference_numeric:
     available: true
     condition: "known integer size >= 2 held; finite alpha > 0 and beta > 0; either or both free"
     classification: "univariateML-cpp/include/cppunivariate/core/inference.md#finite-support-rank-and-known-design-submodels"
+regularity:
+  - regime: integer coefficient
+    when: "free(size)"
+    affects: [size]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: size zero or one
+    when: "size == 0 || (size == 1 && free(alpha) && free(beta))"
+    reason: "the free shapes are not identified"
+    source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
 name: Beta-binomial
 support: {type: integer, lower: "0", upper: "size", closed: [true, true]}
 params:

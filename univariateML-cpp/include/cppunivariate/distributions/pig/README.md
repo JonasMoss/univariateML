@@ -5,6 +5,11 @@ inference_numeric:
     available: true
     condition: "finite mean > 0 and finite shape > 0; any free subset; zero mass and Poisson faces excluded; analytic piecewise natural-coordinate derivatives; successful interior fit and nonsingular information required"
     classification: "dev/research/evaluations/2026-11-04-dqm-c-report.md#e-poisson-inverse-gaussian"
+regularity:
+  - regime: zero shape
+    when: "shape == 0"
+    reason: "the law is a point mass and the mean is not identified"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Poisson-inverse Gaussian
 support: {type: integer, lower: 0, upper: inf, closed: [true, false]}
 params:

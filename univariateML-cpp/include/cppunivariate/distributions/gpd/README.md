@@ -28,6 +28,11 @@ inference_numeric:
     condition: "mu free"
     reason: "the fitter does not estimate the threshold; known-threshold regularity does not justify this subset"
     classification: "dev/research/evaluations/2026-11-04-infer-moving-report.md#gpd-and-gev"
+regularity:
+  - regime: moving endpoint, xi at most -1/2
+    when: "xi <= -0.5"
+    reason: "the model is not differentiable in quadratic mean and the endpoint estimate is not root-n normal"
+    source: "dev/research/evaluations/2026-11-04-infer-moving-report.md#endpoint-charts-and-regime-partition"
 name: Generalized Pareto
 support: {type: real, lower: "mu", upper: "if (xi < 0) mu - sigma/xi else Inf", closed: [true, true], endpoint_log_density: {lower: "-log(sigma)", upper: "if (xi == -1) -log(sigma) else if (xi < -1) Inf else -Inf"}}
 params:

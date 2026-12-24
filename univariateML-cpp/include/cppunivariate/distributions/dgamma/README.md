@@ -5,6 +5,7 @@ inference_numeric:
     available: true
     condition: "finite shape > 0 and rate > 0; either or both free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity: []
 name: Discretized gamma
 support: {type: integer, lower: 0, upper: inf, closed: [true, false]}
 params:

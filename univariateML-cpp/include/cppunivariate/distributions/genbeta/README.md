@@ -10,6 +10,11 @@ inference_numeric:
     condition: "finite shape1 > 0, shape2 > 0, shape3 > 0 and scale > 0 held; shape2 = 1 with both shape1 and shape3 free"
     reason: "DQM holds but the free information has a null direction; ordinary observed or sandwich covariance is unavailable"
     classification: "dev/research/evaluations/2026-11-04-dqm-a-report.md#genbeta-an-interior-identification-ridge"
+regularity:
+  - regime: singular information
+    when: "free(shape1) && free(shape3) && shape2 == 1"
+    reason: "only the product shape1 * shape3 is identified at shape2 = 1"
+    source: "dev/research/evaluations/2026-11-04-dqm-a-report.md#genbeta-an-interior-identification-ridge"
 name: Generalized beta of the first kind
 support: {type: real, lower: "0", upper: "scale", closed: [false, true], endpoint_log_density: {upper: "if (shape2 < 1) Inf else if (shape2 > 1) -Inf else log(shape3) - log(scale) - lbeta(shape1, shape2)"}}
 params:

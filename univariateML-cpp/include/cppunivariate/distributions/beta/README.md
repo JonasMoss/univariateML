@@ -10,6 +10,7 @@ inference_numeric:
     condition: "a shape at zero or a nonfinite limit"
     reason: "beta boundary and limit models are outside the interior derivative regime"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Beta
 support: {type: real, lower: 0, upper: 1, closed: [false, false]}
 params:

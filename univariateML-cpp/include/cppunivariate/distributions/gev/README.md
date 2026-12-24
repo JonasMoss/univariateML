@@ -29,6 +29,11 @@ inference_numeric:
     condition: "xi < -1 held and at least one coefficient free"
     reason: "the mathematical endpoint experiment is nonregular; nontrivial accepted free-scale exceptions occur only when all observations are below held mu, an event of probability exp(-n) under this model"
     classification: "dev/research/evaluations/2026-11-04-infer-moving-report.md#gpd-and-gev"
+regularity:
+  - regime: moving endpoint, xi at most -1/2
+    when: "xi <= -0.5"
+    reason: "the model is not differentiable in quadratic mean and the endpoint estimate is not root-n normal"
+    source: "dev/research/evaluations/2026-11-04-infer-moving-report.md#endpoint-charts-and-regime-partition"
 name: Generalized extreme value
 support: {type: real, lower: "if (xi > 0) mu - sigma/xi else -Inf", upper: "if (xi < 0) mu - sigma/xi else Inf", closed: [true, true], endpoint_log_density: {lower: "-Inf", upper: "if (xi == -1) -log(sigma) else if (xi < -1) Inf else -Inf"}}
 params:

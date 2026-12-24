@@ -5,6 +5,11 @@ inference_numeric:
     available: true
     condition: "finite mu1 > 0 and mu2 > 0; either or both free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: boundary of the parameter space
+    when: "(free(mu1) && mu1 == 0) || (free(mu2) && mu2 == 0)"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Skellam
 support: {type: integer, lower: -inf, upper: inf, closed: [false, false]}
 params:

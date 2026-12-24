@@ -10,6 +10,12 @@ inference_numeric:
     condition: "threshold free"
     reason: "a free threshold changes support with positive endpoint density and is non-DQM"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#moving-support"
+regularity:
+  - regime: free endpoint
+    when: "free(mu)"
+    affects: [mu]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Half-t
 support: {type: real, lower: "mu", upper: inf, closed: [true, false], endpoint_log_density: {lower: "log(2) + lgamma((nu+1)/2) - lgamma(nu/2) - log(nu*pi)/2 - log(sigma)"}}
 params:

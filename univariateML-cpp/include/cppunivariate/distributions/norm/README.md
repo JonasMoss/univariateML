@@ -10,6 +10,7 @@ inference_numeric:
     condition: "sd = 0 or nonfinite coefficients"
     reason: "zero scale is outside the interior continuous model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Normal
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:
@@ -140,6 +141,7 @@ existence:
 modifiers:
   truncate:
     status: implemented
+    regularity: []
     certified: 'yes'
     domain_bounded: parent parameter domain
     note: Concave conditional exponential family.

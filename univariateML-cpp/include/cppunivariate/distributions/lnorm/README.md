@@ -10,6 +10,7 @@ inference_numeric:
     condition: "sdlog = 0 or nonfinite parameters"
     reason: "zero scale and infinite coefficients are outside the interior model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Lognormal
 support: {type: real, lower: 0.0, upper: inf, closed: [false, false]}
 params:

@@ -10,6 +10,7 @@ inference_numeric:
     condition: "finite mu and sigma > 0; location free"
     reason: "the log density has a moving absolute-value kink; the pointwise Hessian misses sensitivity"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#laplace"
+regularity: []
 name: Laplace
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

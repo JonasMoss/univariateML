@@ -5,6 +5,12 @@ inference_numeric:
     available: true
     condition: "finite shape > 0, scale > 0 and min; min held; shape and/or scale free"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#moving-support"
+regularity:
+  - regime: free endpoint
+    when: "free(min)"
+    affects: [min]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Pareto type II
 support: {type: real, lower: "min", upper: "inf", closed: [true, false], endpoint_log_density: {lower: "log(shape) - log(scale)"}}
 params:

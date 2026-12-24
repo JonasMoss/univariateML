@@ -6,6 +6,7 @@ inference_numeric:
     condition: "all parameter values and free subsets"
     reason: "Full DQM, information rank and numerical inference have not been reviewed."
     classification: "univariateML-cpp/include/cppunivariate/distributions/st/README.md#information-at-symmetry"
+regularity: []
 name: Azzalini skew-t
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

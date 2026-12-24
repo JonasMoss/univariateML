@@ -18,6 +18,11 @@ inference_numeric:
     condition: "joint cusp-moving regime with 0 < nu <= 2, excluding the stated symmetric held-parameter scopes"
     reason: "DQM and finite full-rank information hold for nu > 1/2, but moving-mode ordinary Hessians are invalid for nu <= 1; joint fitted cusp Hessians and numerical join handling in the remaining excluded subsets are not yet validated"
     classification: "dev/research/evaluations/2026-11-04-dqm-b-report.md#two-piece-models-snorm-sstd-and-sged"
+regularity:
+  - regime: moving cusp, nu at most 1/2
+    when: "nu <= 0.5 && (free(mean) || free(xi) || (free(sd) && xi != 1))"
+    reason: "the moving cusp has infinite Fisher information and is not root-n normal"
+    source: "dev/research/evaluations/2026-11-04-dqm-b-report.md#two-piece-models-snorm-sstd-and-sged"
 name: Skew Generalized Error
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:
