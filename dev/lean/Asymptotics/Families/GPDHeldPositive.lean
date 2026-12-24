@@ -9,6 +9,14 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
 
+/-! # Fixed-scale GPD at positive shape
+
+## Deviations
+
+The fit ranges over the original shape domain. Consistency localizes it to the
+positive Lomax curve. Its score and mean Hessian use the same tangent direction.
+-/
+
 @[expose] public section
 open Set Filter Topology Real MeasureTheory ProbabilityTheory RealInnerProductSpace
 open scoped ENNReal Matrix InnerProductSpace
@@ -59,7 +67,7 @@ theorem positiveHeldScore_deriv {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) (x : ℝ)
   · funext t; simp [positiveHeldScore,y,div_eq_mul_inv]
   · unfold positiveHeldSecond
     change -2*log (1+ξ*y)/ξ^3+2*y/(ξ^2*(1+ξ*y))+(1+1/ξ)*(y/(1+ξ*y))^2=_
-    simp only [id_eq,Pi.pow_apply,Pi.add_apply,Pi.inv_apply]
+    simp only [id_eq,Pi.pow_apply,Pi.inv_apply]
     field_simp [hξ.ne',hp.ne']
     ring
 
@@ -78,7 +86,7 @@ theorem positiveHeldDomain_open : IsOpen positiveHeldDomain :=
   isOpen_lt continuous_const (PiLp.continuous_apply 2 _ 0)
 
 private theorem scalar_inner (a : ℝ) (v : U) : ⟪Held.scalar a,v⟫_ℝ=a*v 0 := by
-  simp [Held.scalar,PiLp.inner_apply,Fin.sum_univ_one,mul_comm]
+  simp [Held.scalar,PiLp.inner_apply,mul_comm]
 
 theorem positiveHeldVLog_deriv {σ : ℝ} (hs : 0<σ) {z : U}
     (hz : z∈positiveHeldDomain) (x : ℝ) :
@@ -99,7 +107,7 @@ theorem positiveHeldGradient_deriv {σ : ℝ} (hs : 0<σ) {z : U}
   have h := (positiveHeldScore_deriv hs hz x).comp_hasFDerivAt z ((pr).hasFDerivAt (x:=z))
   apply h.congr_fderiv
   ext v
-  simp [positiveHeldHessian,PiLp.smul_apply,smul_eq_mul]
+  simp [positiveHeldHessian,smul_eq_mul]
 
 noncomputable def heldPositiveLomax (σ ξ : ℝ) : V := Lomax.report (1/ξ,ξ/σ)
 
@@ -119,6 +127,19 @@ noncomputable def heldPositiveInfo (ξ : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   !![2/((1+ξ)*(1+2*ξ))]
 
 noncomputable def heldPositiveDirection (σ ξ : ℝ) : V := Lomax.report (-1/ξ^2,1/σ)
+
+private theorem heldPositiveInformation {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
+    Held.information (Held.line (heldPositiveDirection σ ξ))
+      (Lomax.information (heldPositiveLomax σ ξ)) = heldPositiveInfo ξ := by
+    ext i j
+    fin_cases i; fin_cases j
+    change Held.information (Held.line (heldPositiveDirection σ ξ)) (Lomax.information (heldPositiveLomax σ ξ)) 0 0=heldPositiveInfo ξ 0 0
+    rw [Held.line_information]
+    simp [heldPositiveDirection,heldPositiveLomax,Lomax.report,Lomax.information,heldPositiveInfo,Matrix.mulVec,
+      dotProduct,Fin.sum_univ_two]
+    field_simp [hs.ne',hξ.ne',show ξ+1≠0 by positivity,show ξ*2+1≠0 by positivity,
+      show 1+ξ≠0 by positivity,show 1+2*ξ≠0 by positivity]
+    ring
 
 theorem heldPositiveScoreMoments {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
     ScoreMoments (Lomax.reportedLaw (heldPositiveLomax σ ξ))
@@ -148,17 +169,7 @@ theorem heldPositiveScoreMoments {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
       have hy := Lomax.positiveObs_pos x
       positivity]
     ring
-  have hi : Held.information (Held.line v) (Lomax.information p)=heldPositiveInfo ξ := by
-    ext i j
-    fin_cases i; fin_cases j
-    change Held.information (Held.line v) (Lomax.information p) 0 0=heldPositiveInfo ξ 0 0
-    rw [Held.line_information]
-    simp [v,p,heldPositiveDirection,heldPositiveLomax,Lomax.report,Lomax.information,heldPositiveInfo,Matrix.mulVec,
-      dotProduct,Fin.sum_univ_two]
-    field_simp [hs.ne',hξ.ne',show ξ+1≠0 by positivity,show ξ*2+1≠0 by positivity,
-      show 1+ξ≠0 by positivity,show 1+2*ξ≠0 by positivity]
-    ring
-  rw [← he,← hi]
+  rw [← he,← heldPositiveInformation hs hξ]
   exact M
 
 theorem positiveHeldSecond_bound {σ ξ a : ℝ} (hs : 0<σ) (hξ : 0<ξ)
@@ -216,12 +227,12 @@ theorem positiveHeldLogMoment {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
     (∫ x,log (1+ξ*(Lomax.positiveObs x/σ)) ∂Lomax.reportedLaw (heldPositiveLomax σ ξ))=ξ := by
   let p : ℝ×ℝ := (1/ξ,ξ/σ)
   have hp : p∈Lomax.domain := ⟨one_div_pos.mpr hξ,div_pos hξ hs⟩
-  letI := Lomax.law_isProbabilityMeasure hp
+  let := Lomax.law_isProbabilityMeasure hp
   obtain ⟨hL,hmean,_⟩ := Lomax.chart_moments hp
   have he : (fun x ↦ log (1+ξ*(Lomax.positiveObs x/σ))) =ᵐ[Lomax.law p] Lomax.chart p := by
     filter_upwards [Lomax.law_support p] with x hx
     unfold Lomax.chart Lomax.positiveObs
-    rw [if_pos hx]
+    rw [ite_eq_left hx]
     congr 1
     dsimp [p]; ring
   change Integrable _ (Lomax.law p) ∧ (∫ x,log (1+ξ*(Lomax.positiveObs x/σ)) ∂Lomax.law p)=ξ
@@ -274,58 +285,32 @@ noncomputable def positiveHeldLocal {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
 theorem positiveHeldMeanHessian {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ) :
     (∫ x,positiveHeldHessian σ x (Held.scalar ξ) ∂Lomax.reportedLaw (heldPositiveLomax σ ξ)) =
       -op (heldPositiveInfo ξ) := by
-  let p : ℝ×ℝ := (1/ξ,ξ/σ)
-  have hp : p∈Lomax.domain := ⟨one_div_pos.mpr hξ,div_pos hξ hs⟩
-  letI := Lomax.law_isProbabilityMeasure hp
-  let Q (x : ℝ) := (Lomax.positiveObs x/σ)/(1+ξ*(Lomax.positiveObs x/σ))
-  let L (x : ℝ) := log (1+ξ*(Lomax.positiveObs x/σ))
-  have hL := (positiveHeldLogMoment hs hξ).1
-  have hLm := (positiveHeldLogMoment hs hξ).2
-  change Integrable L (Lomax.law p) at hL
-  change (∫ x,L x ∂Lomax.law p)=ξ at hLm
-  have hQm : Measurable Q := by unfold Q; have hm := Lomax.measurable_positiveObs; fun_prop
-  have hQ : MemLp Q 2 (Lomax.law p) := by
-    refine (memLp_const ξ⁻¹).mono' hQm.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
-    have hy : 0<Lomax.positiveObs x/σ := div_pos (Lomax.positiveObs_pos x) hs
-    have hb : 0<1+ξ*(Lomax.positiveObs x/σ) := by positivity
-    rw [Real.norm_eq_abs,abs_of_nonneg (div_nonneg hy.le hb.le)]
-    apply (div_le_iff₀ hb).mpr
-    field_simp [hξ.ne']
-    linarith
-  have he : Q=ᵐ[Lomax.law p] fun x ↦ (1/σ)*(x/(1+p.2*x)) := by
-    filter_upwards [Lomax.law_support p] with x hx
-    unfold Q Lomax.positiveObs
-    rw [if_pos hx]
-    dsimp [p]
+  let p := heldPositiveLomax σ ξ
+  let v := heldPositiveDirection σ ξ
+  have hp := heldPositiveLomax_mem hs hξ
+  let : IsProbabilityMeasure (Lomax.reportedLaw p) :=
+    Lomax.law_isProbabilityMeasure (p := (1/ξ,ξ/σ)) hp
+  have hmean : (∫ x,positiveHeldSecond σ x ξ ∂Lomax.reportedLaw p) = -2/((1+ξ)*(1+2*ξ)) := by
+    rw [neg_div, show 2/((1+ξ)*(1+2*ξ)) = heldPositiveInfo ξ 0 0 from rfl,
+      ← heldPositiveInformation hs hξ, Held.line_information]
+    apply Held.mean_curve_second (Lomax.scoreMoments hp) (Lomax.integrable_hessian hp)
+      (Lomax.mean_hessian hp) v (Lomax.report (2/ξ^3,0))
+    intro x
+    rw [Lomax.hessian, Matrix.inner_toEuclideanCLM]
+    simp [positiveHeldSecond, v, heldPositiveDirection, heldPositiveLomax,
+      Lomax.hessianMatrix, Lomax.score, Lomax.shapeScore, Lomax.report, Lomax.toPair,
+      PiLp.inner_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    rw [show ξ * (Lomax.positiveObs x / σ) = ξ / σ * Lomax.positiveObs x by ring]
+    field_simp [hs.ne', hξ.ne']
     ring
-  obtain ⟨hq1,hq2⟩ := Lomax.ratio_moments hp
-  have hQ1 : (∫ x,Q x ∂Lomax.law p)=1/(1+ξ) := by
-    rw [integral_congr_ae he,integral_const_mul,hq1]
-    dsimp [p]
-    field_simp [hs.ne',hξ.ne']
-  have he2 := he.mono fun x hx ↦ congrArg (fun a : ℝ ↦ a^2) hx
-  have hQ2 : (∫ x,(Q x)^2 ∂Lomax.law p)=2/((1+ξ)*(1+2*ξ)) := by
-    rw [integral_congr_ae he2]
-    simp only [mul_pow,integral_const_mul,hq2]
-    dsimp [p]
-    field_simp [hs.ne',hξ.ne']
-  have hmean : (∫ x,positiveHeldSecond σ x ξ ∂Lomax.law p) = -2/((1+ξ)*(1+2*ξ)) := by
-    have he : (fun x ↦ positiveHeldSecond σ x ξ)=fun x ↦ (-2/ξ^3)*L x+(2/ξ^2)*Q x+(1+1/ξ)*(Q x)^2 := by
-      funext x; unfold positiveHeldSecond L Q; field_simp
-    rw [he,integral_add (show Integrable (fun x ↦ (-2/ξ^3)*L x+(2/ξ^2)*Q x) _
-        from (hL.const_mul _).add ((hQ.integrable (by norm_num)).const_mul _)) (hQ.integrable_sq.const_mul _),
-      integral_add (hL.const_mul _) ((hQ.integrable (by norm_num)).const_mul _),
-      integral_const_mul,integral_const_mul,integral_const_mul,hLm,hQ1,hQ2]
-    field_simp [hξ.ne']
-    ring
-  change (∫ x,positiveHeldSecond σ x ξ • ContinuousLinearMap.id ℝ U ∂Lomax.law p) = _
+  change (∫ x,positiveHeldSecond σ x ξ • ContinuousLinearMap.id ℝ U ∂Lomax.reportedLaw p) = _
   rw [integral_smul_const,hmean]
   ext v i
   fin_cases i
   change (-2/((1+ξ)*(1+2*ξ)))*v 0= - (op (heldPositiveInfo ξ) v) 0
   rw [show (op (heldPositiveInfo ξ) v) 0 = (heldPositiveInfo ξ *ᵥ v.ofLp) 0 from
     congrFun (Matrix.ofLp_toEuclideanCLM _ _) 0]
-  simp [heldPositiveInfo,Matrix.mulVec,dotProduct,Fin.sum_univ_one]
+  simp [heldPositiveInfo,Matrix.mulVec,dotProduct]
   ring
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -344,54 +329,27 @@ theorem positive_held_scale_mle_limit {σ ξ : ℝ} (hs : 0<σ) (hξ : 0<ξ)
   let z : EstimatorSequence Ω U := ⟨fun n w ↦ Held.scalar (m.estimate n w),
     fun n ↦ Held.measurable_scalar.comp (m.measurable_estimate n)⟩
   have hcz : Consistent P z.estimate (Held.scalar ξ) := scalar_consistent hc
-  have hpos : Tendsto (fun n ↦ P {w | ¬ 0<m.estimate n w}) atTop (𝓝 0) := by
-    have h := (tendstoInMeasure_iff_dist.mp hc) ξ hξ
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h
-      (Eventually.of_forall fun _ ↦ bot_le)
-    exact Eventually.of_forall fun n ↦ measure_mono fun w hw ↦ by
-      change ξ≤dist (m.estimate n w) ξ
-      rw [Real.dist_eq]
-      exact le_trans (by linarith [le_of_not_gt hw]) (neg_le_abs _)
-  have hsupp : ∀ᵐ w ∂P, ∀ i, 0<s.obs i w := by
-    apply ae_all_iff.mpr
-    intro i
-    exact ((s.law i).ae_iff (p:=fun x : ℝ ↦ 0<x) (by fun_prop)).mpr
-      ((fittedLaw_support (show (σ,ξ)∈fitDomain from ⟨hs,by linarith⟩)).mono fun x hx ↦ hx.1)
-  let E : Set Ω := {w | ∀ i,0<s.obs i w}
-  have hE : P Eᶜ=0 := mem_ae_iff.mp hsupp
   have hmax : Tendsto (fun n ↦ P {w | ¬ IsMaxOn
       (sampleLogLikelihood t (positiveHeldVLog σ) n w) positiveHeldDomain (z.estimate n w)})
       atTop (𝓝 0) := by
-    unfold ProductFitsInProbability at hm
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      (by simpa only [add_zero,bot_eq_zero] using hm.add hpos) (Eventually.of_forall fun _ ↦ bot_le)
-    refine Eventually.of_forall fun n ↦ (measure_mono (t :=
-      ({w | ¬ ((shapeOnlyPairEstimator σ m).estimate n w ∈ shapeOnlyDomain σ ∧
-        IsMaxOn (fitLikelihood (fun i : Fin n ↦ s.obs i w)) (shapeOnlyDomain σ)
-          ((shapeOnlyPairEstimator σ m).estimate n w))} ∪ {w | ¬ 0<m.estimate n w}) ∪ Eᶜ) ?_).trans
-      ((measure_union_le (μ:=P) _ _).trans (by rw [hE,add_zero]; exact measure_union_le (μ:=P) _ _))
-    intro w hw
-    by_contra hh
-    simp only [mem_union,mem_compl_iff,not_or,not_not,mem_ofPred_eq] at hh
+    have H := positive_lomax_slice (p := (σ,ξ)) ⟨hs,hξ⟩ s (S := shapeOnlyDomain σ)
+      (fun _ h ↦ h.1) ⟨⟨hs,by linarith⟩,rfl⟩ (shapeOnlyPairEstimator σ m) hm
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds H
+      (Eventually.of_forall fun _ ↦ bot_le) (Eventually.of_forall fun n ↦ measure_mono ?_)
+    intro w hw h
     apply hw
     intro q hq
-    have ha : 0<q 0 := hq
-    have hfit := hh.1.1.2 (show (σ,q 0)∈shapeOnlyDomain σ from ⟨⟨hs,by linarith⟩,rfl⟩)
-    change (∏ i : Fin n,density (s.obs i w) σ (q 0)) ≤
-      ∏ i : Fin n,density (s.obs i w) σ (m.estimate n w) at hfit
-    have hp (i : Fin n) := positive_density_pos hs ha (hh.2 i)
-    have hp' (i : Fin n) := positive_density_pos hs hh.1.2 (hh.2 i)
-    have hlog := log_le_log (Finset.prod_pos (fun i _ ↦ hp i)) hfit
-    rw [log_prod (fun i _ ↦ (hp i).ne'),log_prod (fun i _ ↦ (hp' i).ne')] at hlog
-    have hlogeq (a : ℝ) (ha : 0<a) (i : Fin n) :
-        log (density (s.obs i w) σ a)=positiveHeldLog σ (s.obs i w) a := by
-      rw [positiveHeldLog_eq_Lomax hs ha,positive_logDensity_eq hs ha (hh.2 i)]
-      simp [heldPositiveLomax,Lomax.reportedLogDensity,Lomax.toPair_report,Lomax.safeLogDensity,
-        Lomax.positiveObs,hh.2 i]
-    change (∑ i ∈ Finset.range n,positiveHeldLog σ (s.obs i w) (q 0)) ≤
-      ∑ i ∈ Finset.range n,positiveHeldLog σ (s.obs i w) (m.estimate n w)
-    rw [← Fin.sum_univ_eq_sum_range,← Fin.sum_univ_eq_sum_range]
-    simpa only [hlogeq _ ha,hlogeq _ hh.1.2] using hlog
+    have ha : 0 < q 0 := hq
+    have heq (a : ℝ) (ha : 0 < a) :
+        sampleLogLikelihood t (positiveHeldVLog σ) n w (Held.scalar a) =
+          sampleLogLikelihood s Lomax.reportedLogDensity n w (toLomax (σ,a)) := by
+      rw [toLomax,ite_eq_left (show (σ,a) ∈ positiveDomain from ⟨hs,ha⟩)]
+      exact Finset.sum_congr rfl fun i _ ↦ positiveHeldLog_eq_Lomax hs ha (s.obs i w)
+    change sampleLogLikelihood t (positiveHeldVLog σ) n w q ≤
+      sampleLogLikelihood t (positiveHeldVLog σ) n w (Held.scalar (m.estimate n w))
+    rw [← Held.scalar_coord q,heq _ ha,heq (m.estimate n w) h.1.2.2]
+    exact h.2 (show (σ,q 0) ∈ shapeOnlyDomain σ ∩ positiveDomain from
+      ⟨⟨⟨hs,by linarith⟩,rfl⟩,hs,ha⟩)
   let M := heldPositiveScoreMoments hs hξ
   let J : U ≃L[ℝ] U := ContinuousLinearEquiv.equivOfInverse
     (op (heldPositiveInfo ξ)) (op (heldPositiveInfo ξ)⁻¹)

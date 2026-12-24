@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pointwise MLE · Raw kernels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#142f36;font:15px/1.44 system-ui}
+header{padding:24px 3vw;background:#12363d;color:white}h1{font:32px Georgia;margin:0 0 8px}p{margin:4px 0}b{color:#a6ead3}
+main{padding:16px 3vw}section{display:flex;gap:8px;flex-wrap:wrap}input,select,button{font:inherit;padding:8px;border:1px solid #bacbc5;border-radius:5px;background:white;color:inherit}button{cursor:pointer;background:#145c58;color:white}
+output{display:block;margin:12px 0;font-weight:600}div{overflow:auto;max-height:62vh;background:white}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th{position:sticky;top:0;color:white;background:#29515a}td,th{padding:10px;vertical-align:top}td{border-bottom:1px solid #dee4de;min-width:105px}tr:hover{background:#f0faf3}td:nth-child(2){font-weight:bold;color:#12585a}td:nth-child(5),td:nth-child(7),td:last-child{min-width:220px}small{display:block;color:#516a70}summary{cursor:pointer}
+</style>
+<header><h1>Pointwise MLE · Raw kernels</h1>
+<p><b>403</b> selector arguments &nbsp; / &nbsp; <b>19</b> smooth envelopes &nbsp; / &nbsp; <b>627</b> outside this pass</p>
+<p>Written local proof assignments. Global verdicts and comparison restrictions apply separately.</p></header>
+<main><section><input type="search" placeholder="Family, hold or keyword" aria-label="Search"><button>Reset</button></section>
+<output></output><div><table><thead><tr><th>Setting</th><th>Family</th><th>Held</th><th>Free</th><th>Point / geometry</th><th>Proof</th><th>Argument</th><th>Recovery</th><th>Comparison</th><th>Consistency</th><th>Global</th><th>Guards / scope</th></tr></thead><tbody></tbody></table></div>
+<p>Recovery concerns compatible guarded truths in the specified family. Consistency refers to the fitted law. A global law may concern a closure or quotient. A dash indicates no assignment in this audit.</p></main>
+<script>
+const data=__ROWS__, find=s=>document.querySelector(s), query=find('input'), filters={}
+for(const [field,name] of Object.entries({group:'Settings',proof:'Proofs',recovery:'Recovery routes',dimension:'Dimensions',comparison:'Comparisons',global_verdict:'Global verdicts'})){
+ const sel=document.createElement('select');filters[field]=sel;sel.setAttribute('aria-label',name)
+ sel.add(new Option('All '+name.toLowerCase(),''));for(const val of [...new Set(data.map(x=>x[field]))].sort())if(val)sel.add(new Option(val,val))
+ find('section').insertBefore(sel,find('button'));sel.onchange=render
+}
+function render(){
+ const visible=data.filter(x=>Object.entries(filters).every(([k,s])=>!s.value||x[k]===s.value)&&Object.values(x).join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))
+ find('output').textContent=visible.length+' rows · '+new Set(visible.map(x=>x.family)).size+' families · '+visible.filter(x=>!['Outside','Envelope'].includes(x.proof)).length+' selector rows'
+ const body=find('tbody');body.replaceChildren()
+ for(const x of visible){
+ const tr=body.insertRow()
+ for(const [v,detail] of [[x.group,x.setting],[x.family],[x.held],[x.free,x.dimension?'dim '+x.dimension:''],[x.point,x.local_type],[x.proof],[x.argument],[x.recovery,x.chapter],[x.comparison],[x.law_certificate,x.window_proof],[x.global_verdict],[x.conditions||x.scope,x.conditions?x.scope:'']]){
+ const td=tr.insertCell();td.textContent=v||'—';if(detail){const sub=document.createElement('small');sub.textContent=detail;td.append(sub)}
+ }
+ }
+}
+query.oninput=render;find('button').onclick=()=>{query.value='';Object.values(filters).forEach(s=>s.value='');render()};render()
+</script></html>

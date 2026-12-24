@@ -2,10 +2,20 @@ module
 
 public import Asymptotics.Families.Ged
 public import Asymptotics.Families.LaplaceHeldScale
+public import Asymptotics.Families.GedFixedShapeReported
+import all Asymptotics.Families.GedCuspCoordinates
+import all Asymptotics.Families.GedCuspL2
 import Mathlib.Tactic.FinCases
 
 set_option linter.style.header false
 
+/-! # Unit shape in the reported GED family
+
+## Deviations
+
+Shape is fixed at one. The Laplace conversion identities are retained.
+Both MLE theorems use the fixed-shape GED chart with reported standard deviation.
+-/
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory Matrix Real
 open scoped Matrix
@@ -100,48 +110,41 @@ theorem A_unit : IsUnit A := by
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- At held shape one, the GED mean and standard deviation are jointly
-efficient, via the exact Laplace location-width reparameterization. -/
+private theorem chart_one (μ σ : ℝ) :
+    Ged.chart (μ,σ,1) = GedSubunit.heldReportedParam μ σ 1 := by
+  simp [Ged.chart,Ged.reportFactor,GedSubunit.heldReportedParam]
+
+private theorem info_one (μ σ : ℝ) :
+    GedSubunit.locationInformation (GedSubunit.heldReportedParam μ σ 1) = 2/σ^2 := by
+  have hf : UnivariateML.Ged.sdFactor 1 = sqrt 2 := by
+    norm_num [UnivariateML.Ged.sdFactor,Gamma_nat_eq_factorial]
+  unfold GedSubunit.locationInformation GedSubunit.heldReportedParam
+  norm_num [hf,div_pow,sq_sqrt]
+
+private theorem law_one (p : V) :
+    law p = GedSubunit.law (GedSubunit.heldReportedParam (p 0) (p 1) 1) :=
+  congrArg Ged.law (chart_one (p 0) (p 1))
+
+/-- Both reported parameters are free at fixed shape one. -/
 theorem mle_limit {p : V} (hp : p∈LocScale.domain) (sample : IIDSample P (law p))
     (m : EstimatorSequence Ω V)
     (hm : MaximizesInProbability sample logDensity LocScale.domain m) :
     Consistent P m.estimate p ∧ Efficient P m.estimate p
       (Matrix.diagonal ![2/(p 1)^2,1/(p 1)^2]) := by
-  let s : IIDSample P (LocScale.law lap (decode p)) :=
-    ⟨sample.obs,sample.independent,fun i ↦ law_eq hp ▸ sample.law i⟩
-  let ms : EstimatorSequence Ω V := ⟨fun n ↦ decode ∘ m.estimate n,
-    fun n ↦ (op B).continuous.measurable.comp (m.measurable_estimate n)⟩
-  have hms : MaximizesInProbability s
-      (fun x q ↦ UnivariateML.Laplace.logDensity (q 0) (q 1) x) LocScale.domain ms := by
-    unfold MaximizesInProbability at hm ⊢
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm
-      (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro ω hbad hfit
-    have hEq (q : V) (hq : q∈LocScale.domain) :
-        sampleLogLikelihood s (fun x q ↦ UnivariateML.Laplace.logDensity (q 0) (q 1) x) n ω (decode q) =
-        sampleLogLikelihood sample logDensity n ω q := by
-      apply Finset.sum_congr rfl
-      intro i _
-      change UnivariateML.Laplace.logDensity (decode q 0) (decode q 1) (sample.obs i ω) = _
-      exact (logDensity_eq hq _).symm
-    apply hbad
-    refine ⟨decode_domain hfit.1,?_⟩
-    intro q hq
-    change sampleLogLikelihood s (fun x q ↦ UnivariateML.Laplace.logDensity (q 0) (q 1) x) n ω q ≤
-      sampleLogLikelihood s (fun x q ↦ UnivariateML.Laplace.logDensity (q 0) (q 1) x) n ω (decode (m.estimate n ω))
-    rw [← decode_encode q,hEq _ (encode_domain hq),hEq _ hfit.1]
-    exact hfit.2 (encode_domain hq)
-  have h := (NonSmooth.Laplace.mle_limit (decode_domain hp) s ms hms).2
-  have hd : HasFDerivAt encode (op A) (decode p) := (op A).hasFDerivAt
-  have H := Reparam.efficient_map (m := ms) hd (op A).continuous.measurable A_unit h
-  have he : (fun n ↦ encode ∘ ms.estimate n)=m.estimate := by
-    funext n ω
-    exact encode_decode _
-  rw [he,encode_decode,information_eq hp] at H
-  exact ⟨consistent_of_rootN_limit H.2,H⟩
+  have he : logDensity = GedSubunit.reportedCriterion 1 := by
+    funext x u
+    unfold logDensity Ged.reportedLogDensity
+    rw [chart_one]
+    rfl
+  revert hm sample
+  rw [law_one,he]
+  intro sample hm
+  have h := GedSubunit.held_shape_reported_mle_limit (μ := p 0) (σ := p 1)
+    (v := 1) hp (by norm_num) le_rfl sample m hm
+  have ht : (WithLp.toLp 2 ![p 0,p 1] : V) = p := by
+    ext i
+    fin_cases i <;> rfl
+  simpa only [ht,info_one] using h
 
 /-- Shape and standard deviation held, with the reported mean free. -/
 theorem held_sd_mle_limit {p : V} (hp : p∈LocScale.domain)
@@ -149,36 +152,19 @@ theorem held_sd_mle_limit {p : V} (hp : p∈LocScale.domain)
     (hm : MaximizesInProbability sample (fun x z ↦ logDensity x (!₂[z 0,p 1])) univ m) :
     Consistent P m.estimate (Held.scalar (p 0)) ∧
       Efficient P m.estimate (Held.scalar (p 0)) (!![2/(p 1)^2]) := by
-  let s : IIDSample P (LocScale.law lap (decode p)) :=
-    ⟨sample.obs,sample.independent,fun i ↦ law_eq hp ▸ sample.law i⟩
-  have hms : MaximizesInProbability s
-      (fun x z ↦ UnivariateML.Laplace.logDensity (z 0) (decode p 1) x) univ m := by
-    apply hm.congr
-    intro n
-    congr 1
-    ext ω
-    have hEq (q : U) :
-        sampleLogLikelihood sample (fun x z ↦ logDensity x (!₂[z 0,p 1])) n ω q =
-        sampleLogLikelihood s (fun x z ↦ UnivariateML.Laplace.logDensity (z 0) (decode p 1) x) n ω q := by
-      apply Finset.sum_congr rfl
-      intro i _
-      change logDensity (sample.obs i ω) (!₂[q 0,p 1]) = _
-      rw [logDensity_eq (show (!₂[q 0,p 1] : V)∈LocScale.domain from hp),
-        (decode_coord _).1,(decode_coord _).2,(decode_coord p).2]
-      rfl
-    change (¬ (m.estimate n ω∈univ ∧ IsMaxOn _ univ _)) ↔
-      (¬ (m.estimate n ω∈univ ∧ IsMaxOn _ univ _))
-    have he := funext hEq
-    rw [he]
-  have h := NonSmooth.Laplace.heldScale_mle_limit (decode_domain hp) s m hms
-  rw [(decode_coord p).1] at h
-  have he : (NonSmooth.Laplace.information (decode p)).submatrix (fun _ : Fin 1 ↦ 0) (fun _ : Fin 1 ↦ 0) =
-      !![2/(p 1)^2] := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    simp [NonSmooth.Laplace.information,(decode_coord p).2,div_pow,Real.sq_sqrt (by norm_num : 0≤(2:ℝ))]
-  rwa [he] at h
+  have he : (fun x (z : U) ↦ logDensity x (!₂[z 0,p 1])) =
+      GedSubunit.criterion (GedSubunit.heldReportedParam (p 0) (p 1) 1) := by
+    funext x z
+    unfold logDensity Ged.reportedLogDensity
+    rw [chart_one]
+    rfl
+  revert hm sample
+  rw [law_one,he]
+  intro sample hm
+  have h := GedSubunit.held_reported_mle_limit (μ := p 0) (σ := p 1)
+    (v := 1) hp (by norm_num) le_rfl sample m hm
+  rw [← info_one (p 0) (p 1)]
+  exact h
 
 end Asymptotics.GedUnitShape
 end

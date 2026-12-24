@@ -1,0 +1,3 @@
+'Asymptotics.Intrinsic.doubledRootScore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.FirstChart.of_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.FirstChart.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]

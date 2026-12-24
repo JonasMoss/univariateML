@@ -1,0 +1,6 @@
+'Asymptotics.Intrinsic.PointwiseDense.square_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.PointwiseTangent.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.RootDense.observed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.PointwiseTangent.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.root_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.from_log_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

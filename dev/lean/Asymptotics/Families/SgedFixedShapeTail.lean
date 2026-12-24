@@ -2,7 +2,7 @@ module
 public import Asymptotics.Families.SgedFixedShapeMean
 public import Asymptotics.Chaining.EmpiricalLinear
 public import Asymptotics.Chaining.Shell
-public import Asymptotics.Families.GedCuspLocationLimit
+public import Asymptotics.Families.GedCuspCoordinates
 import all Asymptotics.Chaining.Shell
 set_option linter.style.header false
 @[expose] public section

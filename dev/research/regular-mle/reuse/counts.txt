@@ -1,0 +1,64 @@
+Separate intrinsic addition with import 58
+Pair replacement / baseline / current / saved
+Umbrella import 0 1 -1
+Chaining/DominatedC1 0 119 -119
+Families/HuberExpectation 392 46 346
+Families/HuberLimit 96 57 39
+Families/HuberLocal 535 410 125
+Families/TwoPieceNormalExpectation 372 24 348
+Families/TwoPieceNormalLimit 134 95 39
+Families/TwoPieceNormalLocal 491 357 134
+Net 2020 1109 911
+Smooth replacement / baseline / current / saved
+Umbrella import 0 1 -1
+Basic/DominatedScore 0 157 -157
+Families/GedRegularMoments 331 146 185
+Families/SkewNormalInteriorMoments 402 226 176
+Families/SkewStudentMoments 321 140 181
+Families/SlashMoments 368 184 184
+Families/StudentHeavy 570 420 150
+Families/StudentRegular 855 672 183
+Families/StudentSmallDf 503 355 148
+Net 3350 2301 1049
+Reuse and new proofs / baseline / current / saved
+Basic/LipschitzScore with import 0 97 -97
+Families/BhattMoments 311 207 104
+Families/CauchyHeld 488 98 390
+Families/CauchyLocScale 1099 1101 -2
+Families/DiscreteWeibullMoments 365 263 102
+Families/GumbelHeld 194 31 163
+Families/ShiftedGompertzMoments 457 353 104
+Intrinsic/Affinity with import 0 65 -65
+Intrinsic/Centering with import 0 66 -66
+LocScale/Gumbel 266 271 -5
+Combined 8550 5962 2588
+Increment since first parallel review 700
+Original source audit
+modules / physical / nonblank code
+all 3234 665695 574026
+legacy 3194 657139 566812
+Families 2774 545439 469823
+Intrinsic 40 8556 7214
+RawKernel intrinsic dependencies incl self 32 7038 5923
+legacy importing Intrinsic 0 0 0
+LocScale/Normal 1 97 76
+LogLocScale/Weibull 1 43 29
+ExpFamily/Families/Beta 1 141 116
+ExpFamily/Families/Gamma 1 141 116
+Families/Beta 1 776 685
+Families/Gamma 1 784 692
+Family name screen 143 671 [('mean_hessian', 59), ('localLikelihood', 46), ('hessian', 45), ('hessian_integrable', 28), ('score_deriv', 27)]
+Family screen code 10428
+Direct old importers of existing shared layers
+Local/Gaussian 25 2465
+Families/LocalDensity 7 861
+Convex/Gaussian 12 2530
+Held/CoordinateGeneral 37 2224
+Smooth 7 3555 3175 examined blocks 1186 repeated 134
+Join 9 3196 2856 examined blocks 886 repeated 415
+Student 3 2102 1928 examined blocks 506 repeated 161
+Laplace 1 978 890 examined blocks 394 repeated 0
+all selected 20 9831 8849 examined blocks 2972 repeated 710
+Huber runs in two-piece normal Counter({'Families/TwoPieceNormalExpectation': 237, 'Families/TwoPieceNormalLimit': 43, 'Families/TwoPieceNormalLocal': 32})
+Selected modules with downstream importers outside cohort 17
+Rows by comparison Counter({'Interior candidate': 366, 'Local only': 32, 'Interior and bound': 12, 'Bound only': 9, 'Within cell': 3})

@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Confine.Pullback
 public import Asymptotics.Families.BurrInformation
 public import Asymptotics.Held.CoordinateGeneral
 
@@ -35,14 +36,9 @@ theorem report_mem {q : Chart} (hq : q ∈ domain) : report q ∈ reportedDomain
 theorem reported_confines (hp : p ∈ reportedDomain) (s : IIDSample P (reportedLaw p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ reportedDomain ∧ ∃ δ > 0,
       Excludes P (meanGap s reportedLogDensity p) (reportedDomain \ K) δ := by
-  obtain ⟨K,hK,hKd,δ,hδ,hE⟩ := confines s (toChart_mem hp)
-  refine ⟨report '' K,hK.image continuous_report,?_,δ,hδ,(reported_excludes s hE).mono ?_ le_rfl⟩
-  · rintro q ⟨a,ha,rfl⟩
-    exact report_mem (hKd ha)
-  · intro q hq
-    refine ⟨toChart_mem hq.1,?_⟩
-    intro h
-    exact hq.2 ⟨toChart q,h,report_toChart hq.1⟩
+  exact compact_confinement_of_leftInvOn toChart report (fun _ h ↦ toChart_mem h)
+    (fun _ h ↦ report_mem h) continuous_report.continuousOn (fun _ h ↦ report_toChart h)
+    (fun _ _ _ _ ↦ le_rfl) (confines s (toChart_mem hp))
 
 theorem reported_compact_separation (hp : p ∈ reportedDomain)
     (s : IIDSample P (reportedLaw p)) {A : Set Parameter}
@@ -56,18 +52,10 @@ theorem reported_compact_separation (hp : p ∈ reportedDomain)
     have h₂ := PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 2
     exact ((h₀.continuousAt.prodMk (h₁.continuousAt.prodMk
       (h₂.continuousAt.log hs.ne')))).continuousWithinAt
-  have hCA : IsCompact (toChart '' A) := hA.image_of_continuousOn hC
-  have hCd : toChart '' A ⊆ domain := by
-    rintro _ ⟨q,hq,rfl⟩
-    exact toChart_mem (hAd hq)
-  have hpCA : toChart p ∉ toChart '' A := by
-    rintro ⟨q,hq,hEq⟩
-    apply hpA
-    have h := congrArg report hEq
-    rw [report_toChart (hAd hq),report_toChart hp] at h
-    exact h ▸ hq
-  obtain ⟨δ,hδ,hE⟩ := compact_separation s (toChart_mem hp) hCA hCd hpCA
-  exact ⟨δ,hδ,(reported_excludes s hE).mono (fun q hq ↦ ⟨q,hq,rfl⟩) le_rfl⟩
+  refine compact_separation_pullback toChart hA hC (fun _ h ↦ toChart_mem (hAd h)) hpA
+    ?_ (fun _ _ _ _ ↦ le_rfl) (compact_separation s (toChart_mem hp))
+  intro q hq he
+  simpa only [report_toChart (hAd hq),report_toChart hp] using congrArg report he
 
 theorem consistent (hp : p ∈ reportedDomain) (s : IIDSample P (reportedLaw p))
     (m : EstimatorSequence Ω Parameter)
@@ -77,17 +65,8 @@ theorem consistent (hp : p ∈ reportedDomain) (s : IIDSample P (reportedLaw p))
   apply consistent_of_positive_excludes m (K := K) (domain := reportedDomain)
     (C := meanGap s reportedLogDensity p) (slack := fun _ _ ↦ 0)
     ⟨δ,hδ,hconf⟩ ?_ ?_ ?_
-  · intro ε hε
-    let A := K ∩ {q | ε ≤ dist q p}
-    have hA : IsCompact A := hK.inter_right
-      (isClosed_le continuous_const (continuous_id.dist continuous_const))
-    have hpA : p ∉ A := by
-      intro h
-      have hh := h.2
-      change ε ≤ dist p p at hh
-      rw [dist_self] at hh
-      exact (not_le_of_gt hε) hh
-    exact reported_compact_separation hp s hA (inter_subset_left.trans hKd) hpA
+  · exact excludes_away_of_compact (p := p) hK continuous_id
+      (fun hA hAK ↦ reported_compact_separation hp s hA (hAK.trans hKd))
   · exact tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
       (ae_of_all _ fun _ ↦ tendsto_const_nhds)
   · exact hm.meanGap_le_slack hp fun _ _ ↦ le_rfl
@@ -120,17 +99,8 @@ theorem mle_limit_held_log {k : ℕ} (e : Fin k ↪ Fin 3)
     Consistent P m.estimate (Held.freeTruth e p) ∧
       Efficient P m.estimate (Held.freeTruth e p) ((information p).submatrix e e) := by
   obtain ⟨K,hK,hKd,δ,hδ,hconf⟩ := reported_confines hp sample
-  have hsep (ε : ℝ) (hε : 0 < ε) :
-      ∃ d > 0, Excludes P (meanGap sample reportedLogDensity p)
-        (K ∩ {q | ε ≤ dist q p}) d := by
-    apply reported_compact_separation hp sample
-      (hK.inter_right (isClosed_le continuous_const (continuous_id.dist continuous_const)))
-      (inter_subset_left.trans hKd)
-    intro h
-    have hh := h.2
-    change ε ≤ dist p p at hh
-    rw [dist_self] at hh
-    exact (not_le_of_gt hε) hh
+  have hsep := excludes_away_of_compact (p := p) hK continuous_id
+    (fun hA hAK ↦ reported_compact_separation hp sample hA (hAK.trans hKd))
   have h := Held.mle_limit_confined (localLikelihood hp) (mean_hessian hp) (scoreMoments hp)
     ⟨δ,hδ,hconf⟩ hsep (Held.includeCoordinates e) (Held.includeCoordinates_isometry e)
     (Held.freeTruth e p) m hm

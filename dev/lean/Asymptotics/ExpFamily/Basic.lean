@@ -1,4 +1,5 @@
 module
+public import Asymptotics.ExpFamily.DataTransform
 
 public import Asymptotics.Convex.Gaussian
 public import Mathlib.Probability.Moments.MGFAnalytic
@@ -43,23 +44,8 @@ theorem maximizesInProbability_iff_add {Θ : Type*} [MeasurableSpace Θ]
     (he : ∀ x θ, θ ∈ D → K x θ = L x θ + c x)
     (m : EstimatorSequence Ω Θ) :
     MaximizesInProbability sample K D m ↔ MaximizesInProbability sample L D m := by
-  have hL (n : ℕ) (ω : Ω) (θ : Θ) (hθ : θ ∈ D) :
-      sampleLogLikelihood sample K n ω θ =
-        sampleLogLikelihood sample L n ω θ + ∑ i ∈ Finset.range n, c (sample.obs i ω) := by
-    simp only [sampleLogLikelihood, he _ _ hθ, Finset.sum_add_distrib]
-  have hm (n : ℕ) (ω : Ω) : (m.estimate n ω ∈ D ∧
-        IsMaxOn (sampleLogLikelihood sample K n ω) D (m.estimate n ω)) ↔
-      (m.estimate n ω ∈ D ∧ IsMaxOn (sampleLogLikelihood sample L n ω) D (m.estimate n ω)) := by
-    apply and_congr_right
-    intro hθ
-    simp only [isMaxOn_iff]
-    apply forall_congr'
-    intro y
-    apply forall_congr'
-    intro hy
-    rw [hL n ω _ hy, hL n ω _ hθ, add_le_add_iff_right]
-  unfold MaximizesInProbability
-  simp only [hm]
+  exact IIDSample.maximizes_shift_iff (c := fun i w ↦ c (sample.obs i w))
+    (fun i w θ hθ ↦ he _ θ hθ) m
 
 namespace Model
 

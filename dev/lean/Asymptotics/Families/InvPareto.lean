@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Confine.Pullback
 public import Asymptotics.Families.LomaxRegular
 public import Asymptotics.ExpFamily.DataTransform
 public import UnivariateML.Family.Transfers
@@ -75,17 +76,10 @@ theorem maximizes_transfer {p : Parameter} (s : IIDSample P (law p))
     (m : EstimatorSequence Ω Parameter) :
     MaximizesInProbability s logDensity domain m ↔
       MaximizesInProbability (sourceSample s) Lomax.reportedLogDensity domain m := by
-  have hk (x : ℝ) (q : Parameter) (_ : q ∈ domain) :
-      Lomax.reportedLogDensity (reciprocal x) q = logDensity x q + 2*log ((reciprocal x)⁻¹) := by
-    unfold Lomax.reportedLogDensity logDensity pairLogDensity
-    change Lomax.safeLogDensity x⁻¹ (Lomax.toPair q) =
-      Lomax.safeLogDensity x⁻¹ (Lomax.toPair q)-2*log x+2*log ((x⁻¹)⁻¹)
-    rw [inv_inv]
-    ring
-  have h := s.maximizesInProbability_mapObservations_iff reciprocal
-    (L := logDensity) (K := Lomax.reportedLogDensity) (D := domain)
-    (c := fun y ↦ 2*log y⁻¹) hk m
-  exact h.symm
+  symm
+  refine IIDSample.maximizes_shift_iff (c := fun i w ↦ 2*log (s.obs i w)) ?_ m
+  intro i w z _
+  exact (sub_add_cancel _ _).symm
 
 /-- Confinement transfers with the likelihood gaps, before restricting to
 any particular held slice. -/
@@ -95,17 +89,11 @@ theorem confines {p : Parameter} (hp : p ∈ domain) (s : IIDSample P (law p)) :
         (Lomax.domain \ K) δ := by
   obtain ⟨K,hK,hKd,δ,hδ,hE⟩ := Lomax.confines (p := Lomax.toPair p) hp (sourceSample s)
   have hsafe := (Lomax.excludes_safe_iff (sourceSample s)).mpr hE
-  obtain ⟨G,hG,hb⟩ := hsafe
-  refine ⟨K,hK,hKd,δ,hδ,G,hG,?_⟩
-  intro n ω hω q hq
-  have h := hb n ω hω q hq
-  unfold meanGap empiricalMean at h ⊢
-  simp only [sourceSample,Function.comp_apply] at h
-  change δ < (n:ℝ)⁻¹ • (∑ i ∈ Finset.range n, Lomax.safeLogDensity (s.obs i ω)⁻¹ (Lomax.toPair p)) -
-    (n:ℝ)⁻¹ • (∑ i ∈ Finset.range n, Lomax.safeLogDensity (s.obs i ω)⁻¹ q) at h
-  unfold pairLogDensity
-  simp only [Finset.sum_sub_distrib,smul_eq_mul] at h ⊢
-  linarith
+  refine ⟨K,hK,hKd,δ,hδ,hsafe.pullback id (fun _ h ↦ h) ?_⟩
+  intro n ω q _
+  unfold meanGap empiricalMean pairLogDensity
+  simp only [sourceSample,Function.comp_apply,Finset.sum_sub_distrib,smul_eq_mul,id_eq]
+  exact le_of_eq (by ring_nf; rfl)
 
 /-- Same information in shape and scale as Lomax has in shape and rate:
 the reciprocal data map leaves the coefficient coordinates unchanged. -/

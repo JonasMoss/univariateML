@@ -61,6 +61,21 @@ theorem line_information (v : V) (J : Matrix (Fin 2) (Fin 2) ℝ) :
     inner_toEuclideanCLM, inner_toEuclideanCLM] at h
   simpa [line_apply, scalar, Matrix.mulVec, dotProduct, Fin.sum_univ_one] using h
 
+/-- Expected second derivative along a curve with velocity v and acceleration a.
+The chain rule contributes a score term, which vanishes after integration. -/
+theorem mean_curve_second {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν]
+    {d : ℕ} {s : X → EuclideanSpace ℝ (Fin d)} {J : Matrix (Fin d) (Fin d) ℝ}
+    {H : X → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)}
+    (hs : ScoreMoments ν s J) (hi : Integrable H ν) (hm : (∫ x, H x ∂ν) = -op J)
+    (v a : EuclideanSpace ℝ (Fin d)) {h : X → ℝ}
+    (chain : ∀ x, h x = ⟪v,H x v⟫ + ⟪s x,a⟫) :
+    (∫ x, h x ∂ν) = -(v.ofLp ⬝ᵥ (J *ᵥ v.ofLp)) := by
+  let ev := (innerSL ℝ v).comp (ContinuousLinearMap.apply ℝ (EuclideanSpace ℝ (Fin d)) v)
+  rw [show h = fun x ↦ ev (H x) + ⟪s x,a⟫ from funext chain,
+    integral_add (ev.integrable_comp hi) ((hs.square_integrable a).integrable (by norm_num)),
+    hs.centered, add_zero, ev.integral_comp_comm hi, hm, map_neg]
+  exact congrArg Neg.neg (inner_toEuclideanCLM J v v)
+
 theorem coordinate_information (i : Fin 2) (J : Matrix (Fin 2) (Fin 2) ℝ) :
     information (coordinate i) J = J.submatrix (fun _ : Fin 1 ↦ i) (fun _ : Fin 1 ↦ i) := by
   ext a b

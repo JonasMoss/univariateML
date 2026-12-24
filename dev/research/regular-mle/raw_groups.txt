@@ -1,0 +1,28 @@
+A1|Exponential families|beta exp gamma invgauss naka norm rayleigh
+A2|Fixed data transformations|invexp invgamma lgamma lnorm logitnorm
+A3|Location and scale|cauchy gumbel laplace logis slash
+A4|Log-location and scale|invweibull llogis weibull
+A5|Positive support and scales|betapr burr invburr invparalogis invpareto kumar lomax paralogis pareto2
+A6|One-sided and truncated support|hcauchy hnorm pareto power
+B1|Additional shape parameters|expweibull gompertz invtrgamma pgw sgomp trgamma
+B2|Heavy tails with free shape|ht lst std
+B3|Special functions and convolution|bhatt emg nig
+B4|Alternative shape charts|gb2 gengamma
+B5|Skew and folded laws|foldnorm sn st
+B6|Piecewise smooth densities|huber snorm sstd
+B7|Moving knots|dblpareto triang
+B8|Moving cusps|ged sged
+C1|Thin moving tails|fatigue frechet
+C2|Extreme-value charts|gev gpd
+C3|Quantile-defined families|tlambda
+C4|One or two beta endpoints|genbeta nsbeta
+C5|Pareto thresholds|fpareto pareto3 pareto4
+D1|Count exponential families|binom cmp dgamma dlaplace dnorm geom lgser pois zeta
+D2|Other count models|bnbinom dweibull nbinom pig skellam yulesimon
+D3|Finite designs|bbinom cmb
+X1|Singular|
+X2|Support change and other nonstandard cases|
+X3|Finite-information face|
+X4|Lattice cell|
+X5|Lattice face|
+X6|Incompatible|

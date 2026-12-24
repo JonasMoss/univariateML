@@ -1,6 +1,15 @@
 module
+public import Asymptotics.ExpFamily.DataTransform
 public import Asymptotics.Families.SgedUnitReportedLimit
 set_option linter.style.header false
+/-! # GED as the symmetric reported SGED slice
+
+## Deviations
+
+The likelihood comparison holds on the full reported fit domain.
+The smooth score and information identities require shape above two.
+The boundary result at shape one retains its cone limit.
+-/
 @[expose] public section
 open Set Filter Topology MeasureTheory ProbabilityTheory RealInnerProductSpace Matrix Real
 open scoped ENNReal NNReal Matrix
@@ -122,6 +131,66 @@ theorem symmetricSlice_eq (p : V) (e : Fin k ↪ Fin 3) :
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
+/-- At symmetry, the three GED scores are the first three SGED scores
+in the reported chart. The log likelihood identity holds on a neighborhood. -/
+theorem symmetricScore {p : V} (hp : p ∈ domain) (hv : 2 < p 2) (x : ℝ) (i : Fin 3) :
+    SgedRegular.scoreCoord x (symmetricPoint p) i.castSucc = scoreCoord x p i := by
+  let e : Fin 3 ↪ Fin 4 := Fin.castSuccEmb
+  let A := Held.includeCoordinates e
+  have hA : HasFDerivAt symmetricPoint A p := by
+    have he : symmetricPoint = fun z ↦ A z + EuclideanSpace.single 3 1 := by
+      funext z
+      ext j
+      refine Fin.lastCases ?_ (fun i ↦ ?_) j
+      · have hn : (3 : Fin 4) ∉ range e := by
+          rintro ⟨a,ha⟩
+          change a.castSucc = 3 at ha
+          fin_cases a <;> contradiction
+        change (1 : ℝ) = (Held.includeCoordinates e z) 3 + (EuclideanSpace.single 3 (1 : ℝ) : W) 3
+        rw [Held.includeCoordinates_held _ _ hn]
+        simp
+      · rw [PiLp.add_apply,show A z i.castSucc = z i from Held.includeCoordinates_free e z i]
+        fin_cases i <;> simp [symmetricPoint]
+    rw [he]
+    exact A.hasFDerivAt.add_const _
+  have hq : symmetricPoint p ∈ SgedRegular.smoothDomain := ⟨hp.1,hv,by change (0:ℝ)<1; norm_num⟩
+  have h := (SgedRegular.log_deriv x hq).comp p hA
+  have he : logDensity x =ᶠ[𝓝 p] SgedRegular.logDensity x ∘ symmetricPoint := by
+    filter_upwards [domain_open.mem_nhds hp] with q hq
+    exact (symmetricLogDensity (toFull hq) x).symm
+  have hd := (h.congr_of_eventuallyEq he).unique (log_deriv x hp)
+  have hi := DFunLike.congr_fun hd (EuclideanSpace.single i 1)
+  simp only [A,ContinuousLinearMap.comp_apply,Held.includeCoordinates_single,
+    innerSL_apply_apply,EuclideanSpace.inner_single_right,conj_trivial,one_mul] at hi
+  exact hi
+
+/-- Information for each reported GED fit is the corresponding principal
+submatrix at skewness one, in the same order as the free coordinates. -/
+theorem symmetricInformation {p : V} (hp : p ∈ domain) (hv : 2 < p 2) (e : Fin k ↪ Fin 3) :
+    (SgedRegular.information (symmetricPoint p)).submatrix (symmetricEmbedding e)
+      (symmetricEmbedding e) = (information p).submatrix e e := by
+  ext i j
+  simp only [Matrix.submatrix_apply,SgedRegular.information,information,symmetricEmbedding,
+    Function.Embedding.trans_apply,Fin.castSuccEmb_apply,symmetricLaw (toFull hp),symmetricScore hp hv]
+
+omit [IsProbabilityMeasure P] in
+/-- Transfer an exact fit without changing the observations or the free coordinates.
+This comparison applies both at the boundary and in the smooth interior. -/
+theorem symmetricMaximizes {p : V} (e : Fin k ↪ Fin 3) {ν : Measure ℝ}
+    (sample : IIDSample P ν) (m : EstimatorSequence Ω F)
+    (hm : MaximizesInProbability sample
+      (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z))
+      (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' fullDomain) m) :
+    MaximizesInProbability sample (unitReportedCriterion (symmetricPoint p) (symmetricEmbedding e))
+      (unitReportedSlice (symmetricPoint p) (symmetricEmbedding e)) m := by
+  rw [symmetricSlice_eq]
+  refine (IIDSample.maximizes_shift_iff (s := sample) (t := sample)
+    (c := fun _ _ ↦ 0) ?_ m).mpr hm
+  intro i w z hz
+  unfold unitReportedCriterion
+  rw [symmetricSlice_chart,add_zero]
+  exact symmetricLogDensity hz _
+
 /-- GED at the shape-one boundary, in the reported free coordinates.
 The skew parameter of the symmetric embedding is held at one. -/
 theorem held_unit_shape_mle_limit {p : V} (hp : p∈fullDomain) (hv : p 2=1)
@@ -144,37 +213,17 @@ theorem held_unit_shape_mle_limit {p : V} (hp : p∈fullDomain) (hv : p 2=1)
   have hq := symmetricPoint_mem hp
   have hν : q 2=1 := hv
   have hi' : f i=2 := by change (e i).castSucc=2; rw [hi];rfl
-  let s : IIDSample P (SgedRegular.law q) := ⟨sample.obs,sample.independent,fun j ↦ (symmetricLaw hp).symm ▸ sample.law j⟩
-  have hfit : MaximizesInProbability s (unitReportedCriterion q f) (unitReportedSlice q f) m := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm (Eventually.of_forall fun _ ↦ bot_le)
-    apply Eventually.of_forall
-    intro n
-    apply measure_mono
-    intro w hbad hgood
-    apply hbad
-    have he := symmetricSlice_eq p e
-    refine ⟨by rw [he]; exact hgood.1,?_⟩
-    intro z hz
-    have hEq (u : F) (hu : u∈Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) ⁻¹' fullDomain) :
-        sampleLogLikelihood s (unitReportedCriterion q f) n w u=
-          sampleLogLikelihood sample (fun x z ↦ logDensity x (Held.chart (Held.includeCoordinates e) p (Held.freeTruth e p) z)) n w u := by
-      apply Finset.sum_congr rfl
-      intro j _
-      unfold unitReportedCriterion
-      rw [symmetricSlice_chart]
-      exact symmetricLogDensity hu _
-    change sampleLogLikelihood s _ n w z≤sampleLogLikelihood s _ n w (m.estimate n w)
-    rw [hEq z (he ▸ hz),hEq _ hgood.1]
-    exact hgood.2 (he ▸ hz)
-  have h := held_unit_shape_reported_mle_limit hq hν f i hi' s m hfit
+  revert hm sample
+  rw [← symmetricLaw hp]
+  intro s hm
+  have h := held_unit_shape_reported_mle_limit hq hν f i hi' s m (symmetricMaximizes e s m hm)
   have ht : Held.freeTruth f q=Held.freeTruth e p := symmetricFreeTruth p e
   refine ⟨ht ▸ h.1,?_⟩
   have hh : rootNError m.estimate (Held.freeTruth f q)=rootNError m.estimate (Held.freeTruth e p) :=
     congrArg (rootNError m.estimate) (symmetricFreeTruth p e)
   have h' := h.2
   dsimp only at h' ⊢
-  rw [hh] at h'
-  exact h' 
+  rwa [hh] at h'
 
 end Asymptotics.GedRegular
 end

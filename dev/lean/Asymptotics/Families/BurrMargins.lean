@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Confine.Pullback
 public import Asymptotics.Families.Paralogis
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -33,20 +34,17 @@ theorem excludes_data {ν : Measure ℝ} (b : Bool)
     (h : Excludes P (meanGap (logSample b s) L p) S δ) :
     Excludes P (meanGap s (fun y q ↦ L ((dataEquiv b).symm y) q - Real.log (y:ℝ)) p)
       S δ := by
-  obtain ⟨G,hG,hb⟩ := h
-  refine ⟨G,hG,?_⟩
-  intro n w hw q hq
-  have hh := hb n w hw q hq
-  unfold meanGap empiricalMean at hh ⊢
-  simp only [logSample, Function.comp_apply, Finset.sum_sub_distrib,smul_eq_mul] at hh ⊢
-  linarith only [hh]
+  refine h.pullback id (fun _ hq ↦ hq) ?_
+  intro n w q _
+  unfold meanGap empiricalMean
+  simp only [logSample,Function.comp_apply,Finset.sum_sub_distrib,smul_eq_mul,id_eq]
+  exact le_of_eq (by ring)
 
 theorem excludes_map {X Θ Ψ : Type*} [MeasurableSpace X] {ν : Measure X}
     (s : IIDSample P ν) (f : Ψ → Θ) {L : X → Θ → ℝ} {p : Ψ} {S : Set Θ} {δ : ℝ}
     (h : Excludes P (meanGap s L (f p)) S δ) :
     Excludes P (meanGap s (fun x q ↦ L x (f q)) p) (f ⁻¹' S) δ := by
-  obtain ⟨G,hG,hb⟩ := h
-  exact ⟨G,hG,fun n w hw q hq ↦ hb n w hw (f q) hq⟩
+  exact h.pullback f (fun _ hq ↦ hq) (fun _ _ _ _ ↦ le_rfl)
 
 end Asymptotics.BurrTransfer
 
@@ -73,15 +71,9 @@ variable {p : Parameter}
 theorem log_confines (hp : p ∈ domain) (s : IIDSample P (logLaw p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧ ∃ δ > 0,
       Excludes P (meanGap s logCriterion p) (domain \ K) δ := by
-  obtain ⟨K,hK,hKd,δ,hδ,hE⟩ := Burr.reported_confines ((tie_mem p).mpr hp) s
-  refine ⟨untie '' K,hK.image continuous_untie,?_,δ,hδ,
-    (excludes_map s tie hE).mono ?_ le_rfl⟩
-  · rintro q ⟨a,ha,rfl⟩
-    exact ⟨(hKd ha).1,(hKd ha).2.2⟩
-  · intro q hq
-    refine ⟨(tie_mem q).mpr hq.1,?_⟩
-    intro h
-    exact hq.2 ⟨tie q,h,untie_tie q⟩
+  exact compact_confinement_of_leftInvOn tie untie (fun q h ↦ (tie_mem q).mpr h)
+    (fun _ h ↦ ⟨h.1,h.2.2⟩) continuous_untie.continuousOn (fun q _ ↦ untie_tie q)
+    (fun _ _ _ _ ↦ le_rfl) (Burr.reported_confines ((tie_mem p).mpr hp) s)
 
 theorem confines (hp : p ∈ domain) (s : IIDSample P (law p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧ ∃ δ > 0,
@@ -100,22 +92,14 @@ variable {p : Parameter}
 theorem confines (hp : p ∈ domain) (s : IIDSample P (law p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧ ∃ δ > 0,
       Excludes P (meanGap s logDensity p) (domain \ K) δ := by
-  let t := logSample true s
-  obtain ⟨K,hK,hKd,δ,hδ,hE⟩ := Burr.reported_confines ((invert_mem p).mpr hp) t
-  have hC : ContinuousOn (invert invertScale) K := by
-    intro q hq
-    have hn (i : Fin 3) (_ : invertScale i = true) : q i ≠ 0 := by
-      have h := hKd hq
-      fin_cases i <;> first | exact h.1.ne' | exact h.2.1.ne' | exact h.2.2.ne' | exact h.2.ne'
-    exact (invert_deriv invertScale q hn).continuousAt.continuousWithinAt
-  refine ⟨invert invertScale '' K,hK.image_of_continuousOn hC,?_,δ,hδ,?_⟩
-  · rintro q ⟨a,ha,rfl⟩
-    exact (invert_mem a).mpr (hKd ha)
-  · apply (excludes_data true s (excludes_map t (invert invertScale) hE)).mono _ le_rfl
-    intro q hq
-    refine ⟨(invert_mem q).mpr hq.1,?_⟩
-    intro h
-    exact hq.2 ⟨invert invertScale q,h,invert_involutive invertScale q⟩
+  obtain ⟨K,hK,hKd,d,hd,hE⟩ := Burr.reported_confines ((invert_mem p).mpr hp) (logSample true s)
+  have hm : MapsTo (invert invertScale) domain domain := fun q h ↦ (invert_mem q).mpr h
+  refine compact_confinement_of_leftInvOn _ _ hm hm ?_ (fun q _ ↦ invert_involutive invertScale q)
+    (fun _ _ _ _ ↦ le_rfl) ⟨K,hK,hKd,d,hd,excludes_data true s hE⟩
+  intro q hq
+  apply (invert_deriv invertScale q ?_).continuousAt.continuousWithinAt
+  intro i _
+  fin_cases i <;> first | exact hq.1.ne' | exact hq.2.1.ne' | exact hq.2.2.ne'
 
 end Asymptotics.InvBurr
 
@@ -128,22 +112,14 @@ variable {p : Parameter}
 theorem confines (hp : p ∈ domain) (s : IIDSample P (law p)) :
     ∃ K : Set Parameter, IsCompact K ∧ K ⊆ domain ∧ ∃ δ > 0,
       Excludes P (meanGap s logDensity p) (domain \ K) δ := by
-  let t := logSample true s
-  obtain ⟨K,hK,hKd,δ,hδ,hE⟩ := Paralogis.log_confines ((invert_mem p).mpr hp) t
-  have hC : ContinuousOn (invert invertScale) K := by
-    intro q hq
-    have hn (i : Fin 2) (_ : invertScale i = true) : q i ≠ 0 := by
-      have h := hKd hq
-      fin_cases i <;> first | exact h.1.ne' | exact h.2.1.ne' | exact h.2.2.ne' | exact h.2.ne'
-    exact (invert_deriv invertScale q hn).continuousAt.continuousWithinAt
-  refine ⟨invert invertScale '' K,hK.image_of_continuousOn hC,?_,δ,hδ,?_⟩
-  · rintro q ⟨a,ha,rfl⟩
-    exact (invert_mem a).mpr (hKd ha)
-  · apply (excludes_data true s (excludes_map t (invert invertScale) hE)).mono _ le_rfl
-    intro q hq
-    refine ⟨(invert_mem q).mpr hq.1,?_⟩
-    intro h
-    exact hq.2 ⟨invert invertScale q,h,invert_involutive invertScale q⟩
+  obtain ⟨K,hK,hKd,d,hd,hE⟩ := Paralogis.log_confines ((invert_mem p).mpr hp) (logSample true s)
+  have hm : MapsTo (invert invertScale) domain domain := fun q h ↦ (invert_mem q).mpr h
+  refine compact_confinement_of_leftInvOn _ _ hm hm ?_ (fun q _ ↦ invert_involutive invertScale q)
+    (fun _ _ _ _ ↦ le_rfl) ⟨K,hK,hKd,d,hd,excludes_data true s hE⟩
+  intro q hq
+  apply (invert_deriv invertScale q ?_).continuousAt.continuousWithinAt
+  intro i _
+  fin_cases i <;> first | exact hq.1.ne' | exact hq.2.ne'
 
 end Asymptotics.InvParalogis
 

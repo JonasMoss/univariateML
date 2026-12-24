@@ -276,20 +276,28 @@ private theorem envelope_memLp {p : V} (hp : p ∈ LocScale.domain) (v : V) :
         (mul_nonneg hd₀ (sq_nonneg _))
     _ = _ := by unfold C; ring
 
+/-- The same local curvature and score bounds apply before choosing
+which of location and scale to estimate. -/
+theorem sourceRegular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {p : V} (hp : p ∈ LocScale.domain) (sample : IIDSample P (LocScale.law loss p)) :
+    RegularConcaveLikelihood sample (LocScale.sourcePoint (LocScale.toSource p)
+      (LocScale.toSource_mapsTo hp)) (LocScale.sourceLogDensity loss)
+      (LocScale.sourceScore loss (LocScale.toSource p)) (LocScale.sourceInformation loss p) := by
+  let := isProbabilityMeasure_law hp
+  have h := LocScale.scoreMoments_and_curvature contDiff_loss hp integrable_score_weight
+    (fun z ↦ by rw [second_deriv]; exact (exp_pos _).le)
+    (by rw [second_deriv]; exact exp_pos _)
+  exact LocScale.regular_of_local_second_deriv hp contDiff_loss convex_loss sample h.1
+    (δ := radius p) (fun v ↦ by unfold radius; positivity) (envelope_memLp hp)
+    (segment_bound hp) h.2
+
 /-- The maximum Gumbel MLE in the dossier's `(mu, sigma)` coordinates. -/
 theorem mle_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {p : V} (hp : p ∈ LocScale.domain) (sample : IIDSample P (LocScale.law loss p))
     (m : EstimatorSequence Ω V)
     (hmax : MaximizesInProbability sample (LocScale.logDensity loss) LocScale.domain m) :
-    Consistent P m.estimate p ∧ Efficient P m.estimate p (LocScale.information loss p) := by
-  let := isProbabilityMeasure_law hp
-  have h := LocScale.scoreMoments_and_curvature contDiff_loss hp integrable_score_weight
-    (fun z ↦ by rw [second_deriv]; exact (exp_pos _).le)
-    (by rw [second_deriv]; exact exp_pos _)
-  apply LocScale.mle_limit_of_regular hp sample _ m hmax
-  exact LocScale.regular_of_local_second_deriv hp contDiff_loss convex_loss sample h.1
-    (δ := radius p) (fun v ↦ by unfold radius; positivity) (envelope_memLp hp)
-    (segment_bound hp) h.2
+    Consistent P m.estimate p ∧ Efficient P m.estimate p (LocScale.information loss p) :=
+  LocScale.mle_limit_of_regular hp sample (sourceRegular hp sample) m hmax
 
 end Asymptotics.Gumbel
 

@@ -1,0 +1,7 @@
+'Asymptotics.Intrinsic.zero_off_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.score_of_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.gram_of_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.frame_of_reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.factor_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.FirstChart.changeVersion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.FirstChart.gaussian_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]

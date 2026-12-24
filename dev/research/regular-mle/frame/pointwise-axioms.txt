@@ -1,0 +1,4 @@
+'Asymptotics.Intrinsic.direction_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.assemble_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.PointwiseChart.firstChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.PointwiseChart.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]

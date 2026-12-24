@@ -1,5 +1,5 @@
 module
-public import Asymptotics.Families.GedFixedShapeJoint
+public import Asymptotics.Families.GedCuspLocationLimit
 import all Asymptotics.Families.GedSubunitMoments
 import all Asymptotics.Families.GedCuspL2
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
