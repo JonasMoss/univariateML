@@ -174,6 +174,29 @@ print.univariateML <- function(x, ...) {
 #'    confidence intervals are parametric bootstrap percentile intervals
 #'    with limits `(1-level)/2` and `1 - (1-level)`.
 #'
+#' @section Regularity:
+#' Percentile intervals rely on standard regularity conditions: a model that
+#'    is differentiable in quadratic mean with positive finite information,
+#'    continuous coefficients in the interior of their range, and root-n
+#'    normal estimates. `confint` returns the interval and warns when these
+#'    conditions fail at the fitted coefficients, given which of them are
+#'    held. Examples are free support endpoints, `xi <= -1/2` in [mlgev()] and
+#'    [mlgpd()], integer coefficients, estimates on a boundary or a fitting
+#'    restriction, and singular information. For the endpoints of [mlunif()],
+#'    [mlpareto()] and [mlpower()] the percentile interval excludes the true
+#'    endpoint almost surely. The warning has class `univariateML_irregular`.
+#'    Its message names the affected coefficients, and it is omitted when
+#'    `parm` selects only unaffected ones.
+#'
+#' Some modified fits, such as censored ones, have no settled classification.
+#'    They warn with class `univariateML_regularity_open`, which claims
+#'    neither regularity nor its failure. Both warnings inherit from
+#'    `univariateML_regularity`.
+#'
+#' The check uses the fitted coefficients. It cannot detect a true parameter
+#'    on or near a boundary when the estimate falls elsewhere, so the
+#'    absence of a warning does not guarantee coverage.
+#'
 #' @param object An object of class `univariateML`.
 #' @param parm Vector of strings; the parameters to calculate a confidence
 #'    interval for. Each parameter must be a member of `names(object)`.
@@ -215,7 +238,69 @@ confint.univariateML <- function(
 
   probs <- c((1 - level) / 2, 1 - (1 - level) / 2)
 
-  bootstrapml(object, map = map, probs = probs, reps = reps, ...)
+  interval <- bootstrapml(object, map = map, probs = probs, reps = reps, ...)
+  ml_warn_regularity(object, parm)
+  interval
+}
+
+# Regularity failures at a fit that affect the free coefficients in `parm`,
+# from the README `regularity` records and the fit's own flags. `settled` is
+# FALSE when the applicable README entry has no `regularity` field.
+ml_regularity <- function(object, parm = names(object)) {
+  meta <- ml_law_metadata(univariateML_name(object))
+  free <- setdiff(names(object), univariateML_fixed(object))
+  zero <- attr(object, "zero")
+  variant <- attr(object, "modifier_variant")
+  modifiers <- meta[["modifiers"]]
+  modifier <- if (isTRUE(attr(object, "censored"))) {
+    list(modifiers[["censor"]][["right"]])
+  } else if (!is.null(variant) && startsWith(variant, "zt")) {
+    list(modifiers[["zero"]][["truncated"]])
+  } else if (!is.null(attr(object, "truncate"))) {
+    list(modifiers[["truncate"]])
+  } else if (!is.null(zero) && zero != "none") {
+    list(modifiers[["zero"]][[zero]])
+  }
+  sources <- lapply(c(list(meta), modifier), `[[`, "regularity")
+
+  env <- list2env(as.list(coef(object)), parent = baseenv())
+  env$free <- function(p) as.character(substitute(p)) %in% free
+  records <- Filter(function(r) isTRUE(eval(parse(text = r$when), env)),
+                    unlist(sources, recursive = FALSE))
+  restricted <- attr(object, "restricted")
+  if (length(restricted)) records <- c(records, list(list(
+    regime = paste(names(restricted), "at its", restricted, "fitting bound", collapse = ", "),
+    reason = "the estimate is constrained, so its limit is not normal")))
+  if (any(attr(object, "truncate_estimated"))) records <- c(records, list(list(
+    regime = "estimated truncation window",
+    reason = "the window bounds are sample extremes")))
+
+  records <- lapply(records, function(r) {
+    # `affects` is documented for the unmodified family only.
+    affected <- if (is.null(r$affects) || length(modifier)) free else intersect(unlist(r$affects), free)
+    list(regime = r$regime, reason = r$reason, coefficients = intersect(affected, parm))
+  })
+  list(failures = Filter(function(r) length(r$coefficients) > 0L, records),
+       settled = !length(intersect(free, parm)) || !any(vapply(sources, is.null, TRUE)))
+}
+
+ml_warn_regularity <- function(object, parm) {
+  check <- ml_regularity(object, parm)
+  name <- univariateML_name(object)
+  signal <- function(message, class) warning(structure(
+    list(message = message, call = NULL, model = name, failures = check$failures),
+    class = c(class, "univariateML_regularity", "warning", "condition")))
+  if (length(check$failures)) {
+    details <- vapply(check$failures, function(r) paste0(
+      r$regime, " (affects ", paste0("`", r$coefficients, "`", collapse = ", "), "): ", r$reason), "")
+    signal(paste0(name, ": standard regularity conditions do not hold, so the intervals may not ",
+                  "attain their level. ", paste(details, collapse = "; ")), "univariateML_irregular")
+  } else if (!check$settled) {
+    kind <- if (isTRUE(attr(object, "censored"))) "censored" else "modified"
+    signal(paste0(name, ": regularity is not established for this ", kind,
+                  " fit, so the coverage of the intervals is unknown"), "univariateML_regularity_open")
+  }
+  invisible(NULL)
 }
 
 #' @importFrom stats nobs

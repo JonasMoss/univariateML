@@ -24,6 +24,7 @@ inference_numeric:
   condition: 'Finite coefficients with alpha > abs(beta) and delta > 0.'
   reason: 'Fitted covariance has not been implemented or validated.'
   classification: 'dev/research/evaluations/2026-11-30-nig-math-report.md#holds-and-uniqueness'
+regularity: []
 classification: specialist
 classification_reason: A normal variance-mean mixture used for asymmetric return distributions with exponential tail tempering.
 group: normal convolutions

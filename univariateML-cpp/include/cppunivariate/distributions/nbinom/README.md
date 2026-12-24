@@ -5,6 +5,11 @@ inference_numeric:
     available: true
     condition: "finite size > 0 and 0 < prob < 1; either or both free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: boundary of the parameter space
+    when: "(free(size) && size == 0) || (free(prob) && prob == 1)"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Negative binomial
 support: {type: integer, lower: 0, upper: inf, closed: [true, false]}
 params:
@@ -195,6 +200,7 @@ modifiers:
   zero:
     truncated:
       status: implemented
+      regularity: []
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -209,6 +215,11 @@ modifiers:
         detect_firmness: proved
     modified:
       status: implemented
+      regularity:
+        - regime: zero probability at zero or one
+          when: "p0 == 1 || (free(p0) && p0 == 0)"
+          reason: "the zero probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -223,6 +234,11 @@ modifiers:
         detect_firmness: proved
     inflated:
       status: implemented
+      regularity:
+        - regime: inflation at zero or one
+          when: "pi == 1 || (free(pi) && pi == 0)"
+          reason: "the inflation probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:

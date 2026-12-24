@@ -38,6 +38,12 @@ inference_numeric:
     condition: "nu = 1 free, finite mean held or fitted, sd > 0"
     reason: "the regular underlying model has a constrained Gaussian shape tangent; moving-location ordinary Hessian inference additionally misses the cusp contribution"
     classification: "dev/research/evaluations/2026-11-04-infer-moving-report.md#ged"
+regularity:
+  - regime: location cusp, nu at most 1/2
+    when: "free(mean) && nu <= 0.5"
+    affects: [mean]
+    reason: "the location has infinite Fisher information and is not root-n normal"
+    source: "dev/research/evaluations/2026-11-04-infer-moving-report.md#model-experiment-and-supported-subsets"
 name: Generalized Error
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

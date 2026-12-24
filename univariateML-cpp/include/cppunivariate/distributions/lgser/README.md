@@ -10,6 +10,7 @@ inference_numeric:
     condition: "one or more coefficients at an excluded boundary or nonfinite limit"
     reason: "this scope requires the stated finite interior parameters; boundary behavior is separate"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity: []
 name: Logarithmic series
 support: {type: integer, lower: 1, upper: inf, closed: [true, false]}
 params:
@@ -118,7 +119,19 @@ key_references:
 modifiers:
   zero_exception: true
   zero:
-    modified: {status: implemented, certified: "yes", note: "Logarithmic positive law with theta = prob; attained theta = 0 hurdle extension."}
+    modified:
+      status: implemented
+      certified: "yes"
+      note: "Logarithmic positive law with theta = prob; attained theta = 0 hurdle extension."
+      regularity:
+        - regime: zero probability at zero or one
+          when: "p0 == 1 || (free(p0) && p0 == 0)"
+          reason: "the zero probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+        - regime: zero shape
+          when: "free(theta) && theta == 0"
+          reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+          source: "dev/research/evaluations/2026-12-16-zero-hurdles.md#logarithmic-series-with-free-shape"
 
 ---
 

@@ -11,6 +11,16 @@ inference_numeric:
     condition: "at least one endpoint free"
     reason: "moving endpoints have divergent squared scores and are not free inference coordinates"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#triangular"
+regularity:
+  - regime: free endpoint
+    when: "free(a) || free(b)"
+    affects: [a, b]
+    reason: "the Fisher information of a free endpoint is infinite and its estimate is not root-n normal"
+    source: "dev/research/evaluations/2026-11-25-infer2-math-report.md#triangular"
+  - regime: mode at an endpoint
+    when: "free(c) && (c == a || c == b)"
+    reason: "the mode estimate has no normal limit at an endpoint"
+    source: "dev/research/evaluations/2026-11-25-infer2-math-report.md#triangular"
 name: Triangular
 support: {type: real, lower: "a", upper: "b", closed: [true, true], endpoint_log_density: {lower: "if (c == a) log(2) - log(b-a) else -Inf", upper: "if (c == b) log(2) - log(b-a) else -Inf"}}
 params:

@@ -6,6 +6,12 @@ inference_numeric:
     condition: "integer endpoints free"
     reason: "integer endpoints are discrete and excluded from the free inference vector"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
+regularity:
+  - regime: integer coefficient
+    when: "free(min) || free(max)"
+    affects: [min, max]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
 name: Discrete uniform
 support: {type: integer, lower: "min", upper: "max", closed: [true, true]}
 params:

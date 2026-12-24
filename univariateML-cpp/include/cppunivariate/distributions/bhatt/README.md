@@ -9,6 +9,11 @@ inference_numeric:
     available: true
     condition: "finite mu, sigma > 0 and a > 0; any regular subset free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: normal member
+    when: "free(a) && a == 0"
+    reason: "the information is singular at a = 0"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Bhattacharjee
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

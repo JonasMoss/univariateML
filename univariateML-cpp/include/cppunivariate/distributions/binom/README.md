@@ -10,6 +10,20 @@ inference_numeric:
     condition: "size = 0, prob = 0 or prob = 1"
     reason: "the law is degenerate, so the probability information is zero; unknown size is discrete"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity:
+  - regime: integer coefficient
+    when: "free(size)"
+    affects: [size]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: size zero
+    when: "size == 0"
+    reason: "the probability is not identified"
+    source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
+  - regime: boundary of the parameter space
+    when: "free(prob) && (prob == 0 || prob == 1)"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Binomial
 support: {type: integer, lower: "0", upper: "size", closed: [true, true]}
 params:
@@ -213,6 +227,11 @@ modifiers:
   zero:
     truncated:
       status: implemented
+      regularity:
+        - regime: size one
+          when: "size == 1"
+          reason: "the free coefficients are not identified at size one"
+          source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -230,6 +249,15 @@ modifiers:
         detect_proof: ["dev/research/evaluations/2026-11-25-tbinom2-math-report.md#the-moment-envelope-for-pure-zero-truncation", "dev/research/evaluations/2026-11-25-tbinom-math-report.md#a-finite-decision-certificate"]
     modified:
       status: implemented
+      regularity:
+        - regime: zero probability at zero or one
+          when: "p0 == 1 || (free(p0) && p0 == 0)"
+          reason: "the zero probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+        - regime: size one
+          when: "size == 1 && free(prob)"
+          reason: "the free coefficients are not identified at size one"
+          source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -259,6 +287,15 @@ modifiers:
         detect_proof: ["dev/research/evaluations/2026-11-25-tbinom2-math-report.md#the-moment-envelope-for-pure-zero-truncation", "dev/research/evaluations/2026-11-25-tbinom-math-report.md#a-finite-decision-certificate"]
     inflated:
       status: implemented
+      regularity:
+        - regime: inflation at zero or one
+          when: "pi == 1 || (free(pi) && pi == 0)"
+          reason: "the inflation probability lies on the edge of its range"
+          source: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+        - regime: size one
+          when: "size == 1 && free(prob) && free(pi)"
+          reason: "the free coefficients are not identified at size one"
+          source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
       certified: partial
       note: Existing conditional/hurdle/mixture fitter; every hold is forwarded.
       limits:
@@ -298,6 +335,7 @@ modifiers:
         detect_firmness: proved
   truncate:
     status: implemented
+    regularity: []
     certified: 'partial'
     domain_bounded: parent parameter domain
     note: Fixed-size concavity and free-size Poisson-face certificates. For a lower-only positive window

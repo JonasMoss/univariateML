@@ -22,6 +22,7 @@ inference_numeric:
     condition: 'scale, shape, exponent finite and positive; any coordinate subset free'
     reason: 'Regular with full-rank information; no validated numerical inference adapter.'
     classification: 'dev/research/evaluations/2026-11-10-ew-theory-report.md#interior-regularity-and-inference'
+regularity: []
 holds: []
 limits:
   - kind: nonexistence

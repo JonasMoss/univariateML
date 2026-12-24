@@ -10,6 +10,7 @@ inference_numeric:
     condition: "sigma = 0 or nonfinite"
     reason: "zero scale and infinite scale are outside the interior model"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+regularity: []
 name: Rayleigh
 support: {type: real, lower: 0.0, upper: inf, closed: [true, false], endpoint_log_density: {lower: "-Inf"}}
 params:

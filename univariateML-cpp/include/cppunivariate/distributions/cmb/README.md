@@ -19,6 +19,20 @@ inference_numeric:
     available: true
     condition: "known integer size >= 2 held, 0 < prob < 1, finite nu; prob and/or nu free"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity:
+  - regime: integer coefficient
+    when: "free(size)"
+    affects: [size]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
+  - regime: size zero or one
+    when: "size == 0 || (size == 1 && free(nu))"
+    reason: "the dispersion is not identified, nor is the probability at size zero"
+    source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#exact-information-rank-exceptions"
+  - regime: boundary of the parameter space
+    when: "free(prob) && (prob == 0 || prob == 1)"
+    reason: "the estimate lies on the edge of the parameter space, where its limit is not normal"
+    source: "dev/research/asymptotics-coverage/coverage.csv"
 name: Conway--Maxwell--binomial
 support: {type: integer, lower: "0", upper: "size", closed: [true, true]}
 params:

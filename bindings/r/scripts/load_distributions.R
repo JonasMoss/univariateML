@@ -66,6 +66,26 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
   invisible(NULL)
 }
 
+# Regularity records are predicates evaluated on fitted coefficients by
+# confint(). An empty list claims regularity; an absent field claims nothing.
+.umvl_validate_regularity <- function(records, pn, id) {
+  fail <- function(why) stop("load_distributions: invalid regularity for ", id, ": ", why)
+  text <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+  if (!is.list(records)) fail("expected a list of records")
+  for (record in records) {
+    if (!is.list(record) || length(setdiff(names(record), c("regime", "when", "affects", "reason", "source"))) ||
+        !all(vapply(record[c("regime", "when", "reason", "source")], text, TRUE)))
+      fail("each record needs regime, when, reason and source")
+    if (length(setdiff(unlist(record$affects), pn))) fail("unknown coefficient in affects")
+    parsed <- tryCatch(parse(text = record$when), error = function(e) NULL)
+    allowed <- c("free", "(", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "+", "-", "*", "/")
+    if (length(parsed) != 1L || length(setdiff(all.vars(parsed), pn)) ||
+        length(setdiff(setdiff(all.names(parsed), pn), allowed)))
+      fail(paste("unusable predicate", record$when))
+  }
+  invisible(NULL)
+}
+
 # Split "---\n<yaml>\n---\n<body>" into list(front = <list>, body = <chr>).
 .umvl_read_front_matter <- function(path) {
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
@@ -155,6 +175,8 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
   if (any(taxonomy_keys %in% names(f))) {
     if (is.null(f$inference_numeric))
       stop("load_distributions: missing numeric inference scopes for ", id)
+    if (!identical(f$stage, "dpqr") && is.null(f$regularity))
+      stop("load_distributions: missing regularity for ", id)
     required_taxonomy <- if (identical(f$stage, "dpqr")) setdiff(taxonomy_keys, "fit") else taxonomy_keys
     absent <- setdiff(c(required_taxonomy, "classification", "classification_reason"), names(f))
     if (length(absent)) stop("load_distributions: incomplete taxonomy for ", id, ": ", paste(absent, collapse=", "))
@@ -316,6 +338,9 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
   symbols <- vapply(params, function(p) p$symbol %||% p$name, "")
   if (anyDuplicated(symbols)) stop("load_distributions: duplicate symbols for ", id)
   pn <- vapply(params, `[[`, "", "name")
+  if (!is.null(f$regularity)) .umvl_validate_regularity(f$regularity, pn, id)
+  for (variant in c(f$modifiers$zero, list(truncate = f$modifiers$truncate), f$modifiers$censor))
+    if (!is.null(variant$regularity)) .umvl_validate_regularity(variant$regularity, c(pn, "p0", "pi"), id)
   for (h in f$holds %||% list()) {
     if (!h$status %in% c("no-mle", "not-implemented") ||
         is.null(h$reason) || !nzchar(h$reason) || length(setdiff(unlist(h$held), pn)))
@@ -376,6 +401,7 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
     limits = f$limits %||% list(),
     existence = f$existence,
     inference_numeric = f$inference_numeric,
+    regularity = f$regularity,
     references = unlist(f$references %||% list()),
     examples = f$examples %||% NULL,
     sections = .umvl_body_sections(fm$body)

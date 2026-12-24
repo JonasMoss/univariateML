@@ -5,6 +5,7 @@ inference_numeric:
     available: true
     condition: "finite mu, sigma > 0 and finite epsilon > 0; any free subset; normal and Laplace limits excluded; analytic piecewise natural-coordinate derivatives; successful interior fit and nonsingular information required"
     classification: "dev/research/evaluations/2026-11-04-infer-moving-report.md#huber"
+regularity: []
 name: Huber
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

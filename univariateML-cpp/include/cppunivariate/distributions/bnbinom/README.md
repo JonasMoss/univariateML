@@ -10,6 +10,11 @@ inference_numeric:
     condition: "finite size > 0, alpha > 0 and beta > 0; size = beta with both size and beta free"
     reason: "DQM holds but the free information has a null direction; ordinary observed or sandwich covariance is unavailable"
     classification: "dev/research/evaluations/2026-11-04-dqm-c-report.md#b-beta-negative-binomial-exact-singular-set"
+regularity:
+  - regime: singular information
+    when: "free(size) && free(beta) && size == beta"
+    reason: "the information is singular where size = beta"
+    source: "dev/research/evaluations/2026-11-04-dqm-c-report.md#b-beta-negative-binomial-exact-singular-set"
 name: Beta negative binomial
 support: {type: integer, lower: 0, upper: inf, closed: [true, false]}
 params:

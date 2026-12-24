@@ -96,6 +96,36 @@ derivative or fitted-Hessian validation is recorded explicitly as unavailable.
 Availability does not assert a successful fit, root-n estimator limit or coverage. The loader
 permits omission for minimal fixtures without a presentation metadata block.
 
+## Regularity
+
+`regularity` lists the regimes where the standard conditions fail for an
+actual fit: differentiability in quadratic mean, positive finite information,
+continuous interior coordinates and a root-$n$ normal estimator. `confint()`
+evaluates it and warns. It is separate from `inference_numeric`, whose
+`available: false` also covers regular regimes without a covariance
+implementation. Every fitted family needs the field. `regularity: []` claims
+that every fit away from the listed limits is regular.
+
+Each record has these keys:
+
+- `regime`: a short name, shown in the warning;
+- `when`: an R expression in the fitted coefficients, with `free(name)` true
+  when that coefficient was estimated. Allowed operators are comparison,
+  `&&`, `||`, parentheses and arithmetic. At runtime the value is the
+  estimate, so an equality test catches only an exact boundary or singular fit;
+- `affects` (optional): the coefficients whose estimates are irregular. Give it
+  only when the source shows that the other free coefficients keep root-$n$
+  normal limits. Without it every free coefficient is affected;
+- `reason`: one clause, shown in the warning;
+- `source`: repository path, with an anchor for Markdown, of the supporting result.
+
+The same field can be given for each entry of `modifiers` (`zero`, `truncate`
+with a known window, `censor`), where `p0` and `pi` are also coefficients. Its
+records are added to those of the family. A modifier entry without the field is
+unsettled, and `confint()` then says that regularity is not established.
+Fits at a `fit_domain` bound and estimated truncation windows are detected
+from the fit and need no record.
+
 ## Prose
 
 Only what cannot be read off the code or the front matter:

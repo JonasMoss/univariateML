@@ -5,6 +5,12 @@ inference_numeric:
     available: true
     condition: "finite alpha > 0 held and beta > 0 free"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#moving-support"
+regularity:
+  - regime: free endpoint
+    when: "free(alpha)"
+    affects: [alpha]
+    reason: "refits never pass the observed extreme, so the percentile interval excludes the true endpoint almost surely"
+    source: "dev/research/evaluations/2026-11-25-infer-math-report.md#exact-endpoints"
 name: Power
 support: {type: real, lower: "0", upper: "alpha", closed: [false, true], endpoint_log_density: {upper: "log(beta) - log(alpha)"}}
 params:

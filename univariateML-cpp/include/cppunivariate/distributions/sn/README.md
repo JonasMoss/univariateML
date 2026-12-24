@@ -10,6 +10,11 @@ inference_numeric:
     condition: "finite xi, omega > 0 and finite alpha; alpha = 0 with both xi and alpha free"
     reason: "DQM holds but the free information has a null direction; ordinary observed or sandwich covariance is unavailable"
     classification: "dev/research/evaluations/2026-11-04-dqm-b-report.md#azzalini-sn-versus-st"
+regularity:
+  - regime: singular information
+    when: "free(xi) && free(alpha) && alpha == 0"
+    reason: "the information is singular at alpha = 0 and the estimates converge slower than root n"
+    source: "dev/research/evaluations/2026-11-25-infer-math-report.md#azzalini-skew-normal"
 name: Azzalini skew-normal
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:

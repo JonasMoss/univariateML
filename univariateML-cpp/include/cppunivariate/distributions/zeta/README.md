@@ -10,6 +10,7 @@ inference_numeric:
     condition: "one or more coefficients at an excluded boundary or nonfinite limit"
     reason: "this scope requires the stated finite interior parameters; boundary behavior is separate"
     classification: "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+regularity: []
 name: Zeta
 support: {type: integer, lower: 1, upper: inf, closed: [true, false]}
 params:
@@ -92,6 +93,7 @@ existence:
 modifiers:
   truncate:
     status: implemented
+    regularity: []
     certified: "yes"
     domain_bounded: "finite [1,N], integer N >= 1: every finite real s"
     note: "For N > 1 the finite-window log likelihood is strictly concave in s, with endpoint point-mass escapes. For N = 1 it is constant and s is unidentified."

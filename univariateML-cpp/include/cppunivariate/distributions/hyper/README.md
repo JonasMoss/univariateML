@@ -6,6 +6,12 @@ inference_numeric:
     condition: "composition or design free"
     reason: "all coefficients are integer valued; there is no continuous free inference coordinate"
     classification: "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
+regularity:
+  - regime: integer coefficient
+    when: "free(m) || free(N) || free(k)"
+    affects: [m, "N", k]
+    reason: "an integer coefficient has no root-n normal limit"
+    source: "dev/roadmap/2026-10-30-inference-and-dqm.md#discrete-coordinates"
 name: Hypergeometric
 support: {type: integer, lower: "max(0, k - (N - m))", upper: "min(k, m)", closed: [true, true]}
 params:
