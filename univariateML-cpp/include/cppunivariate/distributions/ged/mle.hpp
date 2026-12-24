@@ -580,17 +580,25 @@ inline void ged_tie_payload(GedResult& result, span x, double held_sd) {
                   fixed(first[1]),fixed(1)};
     piece.axes[1].range.lower_rounded = piece.axes[1].range.upper_rounded = std::isnan(held_sd);
     result.maximizers.dimension = 3;
-    result.maximizers.add_box(piece);
+    if (result.maximizers.add_box(piece) == MaxsetStatus::Ok) {
+      auto middle = result.stop_detail.candidates[0];
+      middle.coef[0] = interval_midpoint(sorted[(sorted.size()-1)/2],sorted[sorted.size()/2]);
+      result.stop_detail.candidates.insert(result.stop_detail.candidates.begin(),std::move(middle));
+    }
   } else if (first[2] < 1 && std::isfinite(held_sd) && sorted.front() < sorted.back() &&
       sorted.size()%2 == 0 && sorted[sorted.size()/2-1] == sorted.front() &&
       sorted[sorted.size()/2] == sorted.back()) {
     // For two equally frequent knots the power loss is strictly concave
     // between the knots and strictly increases away from them.
+    if (second[0] < first[0]) std::swap(result.stop_detail.candidates[0],result.stop_detail.candidates[1]);
     const std::array<Point,2> points{Point{{{first[0],held_sd,first[2]}},{}},
                                       Point{{{second[0],held_sd,second[2]}},{}}};
     result.maximizers.dimension = 3;
+    result.maximizers.arbitrary_choice = true;
     result.maximizers.add_points({points.data(),points.size()});
   }
+  // A set is published only where a proof excludes every other maximizer.
+  if (result.maximizers.size) result.certified = true;
   const std::size_t selected = result.maximizers.size ? 0 :
       better_candidate(result.stop_detail, [](const FitCandidate&) { return true; });
   const auto& c = result.stop_detail.candidates[selected].coef;

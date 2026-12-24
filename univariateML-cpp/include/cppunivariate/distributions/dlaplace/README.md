@@ -108,7 +108,7 @@ logarithm while it is a normal number. The other tail is its complement.
 
 ## Details
 
-Every integer in the sample median interval minimizes the sum of absolute deviations. These are exactly the maximizing locations, whether scale is free or held. The fit returns the smallest integer median. For positive mean absolute deviation $d$, the unique scale estimate is $d/(\sqrt{1+d^2}+1)$.
+Every integer in the sample median interval minimizes the sum of absolute deviations. These are exactly the maximizing locations, whether scale is free or held. The fit returns the middle integer median, the lower of two when their number is even. For positive mean absolute deviation $d$, the unique scale estimate is $d/(\sqrt{1+d^2}+1)$.
 
 Constant data escape to a point mass only when location is free or held at that constant and scale is free. With a different held location, the scale estimate is interior. Holding scale removes this escape. Scale zero is excluded from the declared parameter space, so the point mass is an unattained limit.
 

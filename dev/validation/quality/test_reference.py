@@ -30,7 +30,7 @@ class ReferenceTests(unittest.TestCase):
         with patch.object(tool,'DISTS',root):
             r=tool.reference('laplace')
             self.assertEqual(list(map(float,r['median_interval'])),[1.,3.])
-            self.assertEqual(float(r['estimates']['mu']),3.)
+            self.assertEqual(float(r['estimates']['mu']),2.)
             self.assertEqual(float(r['estimates']['sigma']),3.)
             tool.write('laplace',r)
         new=json.loads((root/'laplace/golden.json').read_text())

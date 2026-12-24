@@ -44,6 +44,24 @@ inline TlambdaResult uniform_fit(double lo,double hi,double n,double lambda,int 
   }
   return out;
 }
+// Every location whose closed uniform support covers [lo,hi] attains the peak at
+// each observation, so the maximizers fill [hi-width, lo+width] at held scale.
+inline MaxsetStatus add_uniform_set(TlambdaResult& out,double lo,double hi) {
+  const double width=out.sigma/out.lambda;
+  const auto rounded=[&](double base,double offset) {
+    const double endpoint=base+offset,back=endpoint-base;
+    return !std::isfinite(endpoint) || (base-(endpoint-back))+(offset-back)!=0 ||
+        std::fma(width,out.lambda,-out.sigma)!=0;
+  };
+  // A rounded endpoint must not exclude the returned location.
+  const double left=std::min(hi-width,out.mu),right=std::max(lo+width,out.mu);
+  Box piece;
+  piece.axes={interval(left,right,std::isfinite(left),std::isfinite(right)),fixed(out.sigma),fixed(out.lambda)};
+  piece.axes[0].range.lower_rounded=rounded(hi,-width);
+  piece.axes[0].range.upper_rounded=rounded(lo,width);
+  out.maximizers.dimension=3;
+  return out.maximizers.add_box(piece);
+}
 // A constant sample with held scale maximizes at translations of a uniform
 // member, or at both support contacts for a held shape strictly between 1 and 2.
 inline TlambdaResult constant_location(double value,std::size_t n,double sigma,double lambda,double tol) {
@@ -80,16 +98,11 @@ inline TlambdaResult constant_location(double value,std::size_t n,double sigma,d
     const double back = endpoint - value;
     const double residual = (value - (endpoint - back)) + (offset - back);
     return !std::isfinite(endpoint) || residual != 0 ||
-        std::fma(width, lambda, -sigma) != 0 ||
-        (lambda != 1 && width+width != sigma && lambda == 2);
+        std::fma(width, lambda, -sigma) != 0;
   };
   out.maximizers.dimension = 3;
   if (uniform) {
-    Box piece;
-    piece.axes = {interval(left, right, std::isfinite(left), std::isfinite(right)), fixed(sigma), fixed(lambda)};
-    piece.axes[0].range.lower_rounded = rounded(left, -width);
-    piece.axes[0].range.upper_rounded = rounded(right, width);
-    if (out.maximizers.add_box(piece) != MaxsetStatus::Ok) out.status = TlambdaStatus::CertificateFailure;
+    if (add_uniform_set(out, value, value) != MaxsetStatus::Ok) out.status = TlambdaStatus::CertificateFailure;
   } else {
     const auto point = [&](double endpoint, double offset) {
       Point result{{{endpoint, sigma, lambda}}, {}};
@@ -107,6 +120,7 @@ inline TlambdaResult constant_location(double value,std::size_t n,double sigma,d
       const double error = std::max(m-p.enclosure->lower.values[0], p.enclosure->upper.values[0]-m);
       if (!(error <= tol*std::abs(m))) out.status = TlambdaStatus::CertificateFailure;
     }
+    out.maximizers.arbitrary_choice = true;
     if (out.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok)
       out.status = TlambdaStatus::CertificateFailure;
   }
@@ -162,6 +176,25 @@ inline TlambdaResult tlambda_mle(span x,double tol,int maxit,double lambda,doubl
       auto stop=flat;
       stop.stop_detail.accuracy_stop=AccuracyStop::Conditioning;
       return stop;
+    }
+  }
+  // Convexity gives u^(l-1)+(1-u)^(l-1) >= 2^(2-l) > 2 for l < 1, so a uniform
+  // covering the sample beats every other fitted shape at each observation.
+  if(std::isnan(mu) && sigma>0 && std::isfinite(sigma) && (std::isnan(lambda) || lambda==1 || lambda==2)) {
+    const double shape=std::isnan(lambda)?kTlambdaLambdaUpper:lambda;
+    const auto ends=std::minmax_element(x.begin(),x.end());
+    const double lo=*ends.first,hi=*ends.second;
+    const double feasible=tlambda_cert_detail::width_slack(lo,hi,sigma,shape);
+    if(feasible>=0) {
+      auto uniform=tlambda_cert_detail::fit(x,tol,maxit,shape,mu,sigma);
+      if(uniform.status==TlambdaStatus::Ok && uniform.certified) {
+        if(std::isnan(lambda))uniform.restricted|=32u;
+        // An interval narrower than the location spacing keeps its cardinality open.
+        if(feasible>0 && std::min(hi-sigma/shape,uniform.mu)<std::max(lo+sigma/shape,uniform.mu) &&
+            tlambda_detail::add_uniform_set(uniform,lo,hi)!=MaxsetStatus::Ok)
+          uniform.maximizers={};
+        return uniform;
+      }
     }
   }
   auto r=tlambda_cert_detail::fit(x,tol,maxit,lambda,mu,sigma);

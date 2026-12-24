@@ -27,8 +27,9 @@ inline StResult skew_fit(span data,double xi,double omega,double nu,int maxit) {
  if(!std::isfinite(base))return out;
  const auto candidate=[&](double a,double ll,double error){return FitCandidate{{xi,omega,a,nu},ll-error,ll+error};};
  if(positive+negative==0) {
-  // At x=xi the skew CDF factor is exactly 1/2 for every alpha.
-  out.alpha=-1;
+  // At x=xi the skew CDF factor is exactly 1/2 for every alpha. Reflection
+  // about xi keeps the sample and fixes only alpha=0.
+  out.alpha=0;
   out.logLik=base;
   out.status=StStatus::Ok;
   out.certified=true;

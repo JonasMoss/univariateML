@@ -334,4 +334,4 @@ conditional location maximizer is $d/4$. If $d$ is the smallest positive
 double, no double location meets the scale-relative accuracy contract.
 This is a numerical accuracy failure, rather than nonexistence of the MLE.
 
-When shape is proved unidentified at the held location, `coef()` uses the first listed `(xi, omega, alpha)` representative and attaches both listed representatives as `maximizers`.
+When shape is proved unidentified at the held location, `coef()` uses the first listed `(xi, omega, alpha)` representative and attaches both listed representatives as `maximizers`. That representative is $\alpha=0$, the only shape fixed by reflection about the held location. For two reflected maximizers no choice is symmetric. The fit returns the one with the smaller location, or the smaller shape when the location is held, and says that the choice is arbitrary.

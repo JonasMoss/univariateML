@@ -129,7 +129,7 @@ cases, assertions, skips and any `may_fail` cases. Read the individual cases.
   score/curvature evidence, dossier uniqueness statements, and numerical
   eight-start oracle comparisons are recorded separately; numerical multistart
   agreement is not proof of global optimality. Laplace records the entire
-  median interval and stores its upper endpoint as a representative.
+  median interval and stores its midpoint, which is what the fitter returns.
   Shared [tolerances](../../univariateML-cpp/tests/test_support.hpp) measure
   default-fit coefficient error against these references, including native,
   double-intermediate and WASM observations. Wider allowances name the

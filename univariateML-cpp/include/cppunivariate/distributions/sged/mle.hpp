@@ -583,7 +583,8 @@ inline SgedResult centered_reciprocal(span x,double mean,double sd,double tol,in
       const double ll=x.size()*distributions::dsged(mean,mean,sd,nu,xi,true);
       const double reflected=x.size()*distributions::dsged(mean,mean,sd,nu,1/xi,true);
       if(!std::isfinite(ll) || !std::isfinite(reflected))break;
-      SgedResult out{mean,sd,nu,xi,ll,i,SgedStatus::Ok};
+      // Reflection exchanges xi and 1/xi. Return the smaller one.
+      SgedResult out{mean,sd,nu,1/xi,reflected,i,SgedStatus::Ok};
       out.certified=true;
       const double lower = skew(lo), upper = skew(hi);
       const auto point = [&](double estimate, double left, double right) {
@@ -592,9 +593,10 @@ inline SgedResult centered_reciprocal(span x,double mean,double sd,double tol,in
                      Enclosure{{{mean, sd, nu, left-roundoff}},
                                {{mean, sd, nu, right+roundoff}}}};
       };
-      const std::array<Point, 2> points{point(xi, lower, upper),
-                                      point(1/xi, 1/upper, 1/lower)};
+      const std::array<Point, 2> points{point(1/xi, 1/upper, 1/lower),
+                                      point(xi, lower, upper)};
       out.maximizers.dimension = 4;
+      out.maximizers.arbitrary_choice = true;
       if (out.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok)
         break;
       return out;

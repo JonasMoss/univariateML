@@ -323,3 +323,23 @@ test_that("Tukey lambda reports uniform translations and the two contacts", {
     expect_null(attr(fixed,"maximizers"))
   }
 })
+
+test_that("a held scale that lets a uniform cover the sample is settled at any free shape", {
+  x <- c(0,.4,1)
+  for (shape in list(NULL,1,2)) {
+    lambda <- if (is.null(shape)) 1 else shape
+    f <- suppressWarnings(mltlambda(x,sigma=3,lambda=shape),classes="univariateML_restricted")
+    axis <- attr(f,"maximizer_set")$pieces[[1]]$axes[[1]]
+    expect_true(attr(f,"certified"))
+    expect_false(attr(f,"unique"))
+    expect_equal(f[["lambda"]],lambda)
+    expect_equal(c(axis$lower,axis$upper),c(1-3/lambda,3/lambda))
+    expect_equal(f[["mu"]],.5)
+    # Inside the interval the likelihood is constant, outside it is zero.
+    expect_equal(sum(dtlambda(x,axis$upper,3,lambda,log=TRUE)),as.numeric(logLik(f)))
+    expect_equal(sum(dtlambda(x,axis$upper+1e-6,3,lambda,log=TRUE)),-Inf)
+  }
+  # No smaller shape reaches the uniform value -n log(2 sigma).
+  for (shape in seq(-1,.99,length.out=25))
+    expect_lt(as.numeric(logLik(mltlambda(x,sigma=3,lambda=shape))),-3*log(6))
+})

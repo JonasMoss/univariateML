@@ -609,7 +609,11 @@ inline SnormResult fit(span x,double tol,int maxit,double mean,double sd,double 
       {hm?0:std::max(std::abs(best.mu),best.sigma),hs?0:best.sigma,hx?0:best.xi});
     return failure;
   }
-  best.maximizers=reflected;
+  if (reflected.size) {
+    skew_reflection_detail::select_first(best.mu,best.xi,reflected_mean,reflected_xi);
+    best.maximizers=skew_reflection_detail::reflected_pair(
+        best.mu,best.sigma,best.xi,reflected_mean,reflected_xi);
+  }
   best.iterations=static_cast<int>(std::min(work,static_cast<std::int64_t>(2147483647)));return best;
 }
 } // namespace snorm_certificate

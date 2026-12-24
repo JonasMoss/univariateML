@@ -121,7 +121,7 @@ TEST_CASE("laplace: TASK-102.5 inference analytic and invalid-input checks") {
   CHECK(t.bandwidth==doctest::Approx(3*s.bandwidth));CHECK(t.density==doctest::Approx(s.density/3));
   CHECK(t.uncertainty.variance==doctest::Approx(9*s.uncertainty.variance));
   const auto ci=cppunivariate::laplace_location_wald_interval(mltest::as_span(x));
-  CHECK((ci.lower+ci.upper)/2==doctest::Approx(6));
+  CHECK((ci.lower+ci.upper)/2==doctest::Approx(5.5));
   CHECK((ci.upper-ci.lower)/2==doctest::Approx(1.959963984540054*2.5/std::sqrt(10.)));
   const std::vector<double> flat{2,2,2};
   CHECK(cppunivariate::median_sandwich(mltest::as_span(flat)).status==cppunivariate::InferenceStatus::NumericalFailure);
@@ -154,4 +154,15 @@ TEST_CASE("laplace likelihood uses the rounded returned subnormal scale") {
   REQUIRE(r.status==cppunivariate::LaplaceStatus::Ok);
   // Residual penalty is 2, whereas its profiled exact-scale value is n=3.
   CHECK(r.logLik==doctest::Approx(2229.2407742224641).epsilon(1e-14));
+}
+
+TEST_CASE("laplace: the median interval returns its midpoint") {
+  const std::vector<double> x{0,1,3,10};
+  for(double sigma:{double(NAN),2.})for(double sign:{1.,-1.}) {
+    auto y=x;for(double& v:y)v*=sign;
+    const auto r=cppunivariate::laplace_mle(mltest::as_span(y),NAN,sigma);
+    CHECK(r.mu==2*sign);
+    CHECK(r.maximizers.contains({{sign,r.sigma}}));
+    CHECK(r.maximizers.contains({{3*sign,r.sigma}}));
+  }
 }

@@ -112,7 +112,10 @@ inline std::string maxset_message(const cppunivariate::MaximizerSet& set, const 
     }
     append(clauses, clause, " or ");
   }
-  return message + clauses + ".";
+  message += clauses + ".";
+  if (set.arbitrary_choice)
+    message += " No symmetric choice exists, so the reported estimate is an arbitrary one of them.";
+  return message;
 }
 
 inline std::string maxset_json_string(const std::string& value) {

@@ -308,9 +308,13 @@ TEST_CASE("ged: small held scale certifies the Laplace maximum or its median tie
   const auto tied=cppunivariate::ged_mle(mltest::as_span(even),1e-6,1,NAN,.1,NAN);
   REQUIRE(tied.status==cppunivariate::GedStatus::Nonunique);
   CHECK(tied.stop_detail.comparison_tie);
-  REQUIRE(tied.stop_detail.candidates.size()==2);
-  CHECK(tied.stop_detail.candidates[0].coef[0]==-1);
-  CHECK(tied.stop_detail.candidates[1].coef[0]==1);
+  // The midpoint of the median interval comes first, then its two ends.
+  REQUIRE(tied.stop_detail.candidates.size()==3);
+  CHECK(tied.stop_detail.candidates[0].coef[0]==0);
+  CHECK(tied.stop_detail.candidates[1].coef[0]==-1);
+  CHECK(tied.stop_detail.candidates[2].coef[0]==1);
+  CHECK(cppunivariate::outcome(tied).certified);
+  CHECK_FALSE(cppunivariate::outcome(tied).unique);
   CHECK(tied.stop_detail.loglik_lower<=tied.stop_detail.loglik_upper);
   CHECK(std::isfinite(tied.stop_detail.loglik_upper));
   for(double mean:{-.8,0.,.7}) {
@@ -453,7 +457,9 @@ TEST_CASE("ged: held-shape certificates expose median and knot ties") {
   for(double nu:{.5,1.}) {
     const auto r=cppunivariate::ged_mle(data,1e-6,200,NAN,NAN,nu);
     CHECK(r.status==cppunivariate::GedStatus::Nonunique);
-    CHECK(r.stop_detail.candidates.size()==2);
+    CHECK(r.maximizers.size==(nu==1?1:0));
+    CHECK(r.stop_detail.candidates.size()==(nu==1?3:2));
+    if(nu==1)CHECK(cppunivariate::outcome(r).certified);
   }
   const auto normal=cppunivariate::ged_mle(data,1e-6,200,NAN,NAN,2.);
   REQUIRE(normal.status==cppunivariate::GedStatus::Ok);CHECK(normal.certified);
@@ -507,9 +513,10 @@ TEST_CASE("ged: the Laplace median interval retains original observation endpoin
   std::vector<double> x;for(int i=1;i<=19;++i)x.push_back(i);x.push_back(1e308);
   const auto r=cppunivariate::ged_mle(mltest::as_span(x),1e-6,200);
   REQUIRE(r.status==cppunivariate::GedStatus::Nonunique);
-  REQUIRE(r.stop_detail.candidates.size()==2);
-  CHECK(r.stop_detail.candidates[0].coef[0]==10);
-  CHECK(r.stop_detail.candidates[1].coef[0]==11);
+  REQUIRE(r.stop_detail.candidates.size()==3);
+  CHECK(r.stop_detail.candidates[0].coef[0]==10.5);
+  CHECK(r.stop_detail.candidates[1].coef[0]==10);
+  CHECK(r.stop_detail.candidates[2].coef[0]==11);
 }
 
 TEST_CASE("ged: held-shape arithmetic losses are numerical stops rather than certificates") {

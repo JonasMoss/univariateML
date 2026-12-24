@@ -31,6 +31,12 @@ inline Axis interval(double lower, double upper, bool lower_closed, bool upper_c
 inline Axis fixed(double value, bool integer = false) {
   return interval(value, value, true, true, integer);
 }
+// Selected point of a closed maximizing interval. Reflecting the ends reflects
+// the result exactly, and the result never leaves the interval.
+inline double interval_midpoint(double a, double b) {
+  const double sum = a+b;
+  return std::isfinite(sum) ? sum/2 : a/2+b/2;
+}
 struct Coordinates { std::array<double, maxset_dim> values{}; };
 struct Enclosure { Coordinates lower, upper; };
 struct Point { Coordinates estimate; std::optional<Enclosure> enclosure; };
@@ -393,6 +399,9 @@ inline std::optional<Coordinates> relation_witness(const Relation& r, std::size_
 struct MaximizerSet {
   std::array<Piece, 3> pieces{};
   std::uint8_t dimension = 0, size = 0;
+  // Different laws maximize and no equivariant rule selects one of them, so
+  // the returned point is only the first in coordinate order.
+  bool arbitrary_choice = false;
 
   bool valid_dimension() const { return dimension > 0 && dimension <= maxset_dim; }
 
@@ -541,6 +550,7 @@ struct MaximizerSet {
       if (holds[i] && !std::isfinite(*holds[i])) return MaxsetStatus::Invalid;
     MaximizerSet result;
     result.dimension = dimension;
+    result.arbitrary_choice = arbitrary_choice;
     for (std::size_t k = 0; k < size; ++k) {
       MaxsetStatus status = MaxsetStatus::Invalid;
       if (const auto* points = std::get_if<Points>(&pieces[k].value)) {

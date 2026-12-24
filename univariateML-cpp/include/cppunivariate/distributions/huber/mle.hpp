@@ -975,11 +975,6 @@ inline int huber_gap_sign(double a, double b, double c, double s) {
   return 0;
 }
 
-inline double huber_midpoint(double a, double b) {
-  const double sum=a+b;
-  return std::isfinite(sum) ? sum/2 : a/2+b/2;
-}
-
 inline void huber_location_box(HuberResult& r, double a, double b,
                                bool free_scale, bool free_shape, double half_gap=NAN) {
   const double weight=std::fma(-r.epsilon,r.epsilon,1.);
@@ -1024,7 +1019,7 @@ inline bool huber_isolate_tail_shape(span x, const std::vector<double>& sorted,
   }
   if (!concave || huber_gap_sign(a,b,edge,s)<=0) return false;
   ExtendedReal distance=0;
-  const double midpoint=huber_midpoint(a,b);
+  const double midpoint=interval_midpoint(a,b);
   for (double v:x) distance+=std::abs((static_cast<ExtendedReal>(v)-midpoint)/s)/n;
   const double boundary_score=edge+tail_mass/edge;
   if (!(std::isfinite(distance) && distance>boundary_score*(1+guard*(1+n)))) return false;
@@ -1114,7 +1109,7 @@ inline HuberResult huber_mle(span x,double tol=1e-10,int maxit=200,
     const double difference=b-a;
     const double gap=std::isfinite(difference) ? difference/2 : b/2-a/2;
     const double scale=epsilon*gap;
-    const double midpoint=huber_midpoint(a,b);
+    const double midpoint=interval_midpoint(a,b);
     const double ll=std::isnormal(scale) ? huber_point_loglik(x,midpoint,scale,epsilon) : NAN;
     if (std::isfinite(ll)) {
       result={midpoint,scale,epsilon,ll,result.iterations,HuberStatus::Ok};
@@ -1126,7 +1121,7 @@ inline HuberResult huber_mle(span x,double tol=1e-10,int maxit=200,
   const int held_gap=interval_possible && !free_scale && !free_shape ?
       huber_gap_sign(a,b,epsilon,sigma) : -1;
   if (held_gap>=0) {
-    result.mu=huber_midpoint(a,b);
+    result.mu=interval_midpoint(a,b);
     result.held_gap_equality=held_gap==0;
     if (held_gap>0) huber_location_box(result,a,b,false,false);
     result.logLik=huber_point_loglik(x,result.mu,sigma,epsilon);
@@ -1202,7 +1197,7 @@ inline HuberResult huber_mle(span x,double tol=1e-10,int maxit=200,
     const bool proved=free_shape ? huber_isolate_tail_shape(x,sorted,result,tol,maxit) :
         free_scale && huber_free_scale_flat(sorted,fitted_shape);
     if (proved) {
-      result.mu=huber_midpoint(a,b);
+      result.mu=interval_midpoint(a,b);
       huber_location_box(result,a,b,free_scale,free_shape);
       result.logLik=huber_point_loglik(x,result.mu,result.sigma,result.epsilon);
     } else {

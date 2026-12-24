@@ -94,3 +94,15 @@ TEST_CASE("dlaplace: slow reference discrete quantile round trips on every truth
     [](double x,const std::vector<double>& t,bool l,bool g) {return cppunivariate::distributions::pdlaplace(x,t[0], t[1],l,g);},
     [](double x,const std::vector<double>& t,bool l,bool g) {return cppunivariate::distributions::qdlaplace(x,t[0], t[1],l,g);});
 }
+
+TEST_CASE("dlaplace: tied medians return the middle integer, the lower of two") {
+  const auto fit=[](std::vector<int> x) {
+    return cppunivariate::dlaplace_mle({x.data(),x.size()});
+  };
+  CHECK(fit({0,1,3,10}).location==2);
+  CHECK(fit({-3,4}).location==0);
+  const auto r=fit({-4,3});
+  CHECK(r.location==-1);
+  CHECK(r.maximizers.contains({{-4,r.scale}}));
+  CHECK(r.maximizers.contains({{3,r.scale}}));
+}

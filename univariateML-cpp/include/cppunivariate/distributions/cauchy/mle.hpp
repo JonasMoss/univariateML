@@ -457,7 +457,14 @@ inline CauchyResult fit_cauchy_location(const std::vector<double>& data, double 
       // maxima on opposite sides must be the two equal minima of this product.
       out.unique=!(balanced&&out.candidate_evaluations.size()==2&&left&&right);
       if (!out.unique) {
+        // Reflection exchanges the two locations. Return the smaller one.
+        if (point_set[1].estimate.values[0] < point_set[0].estimate.values[0]) {
+          std::swap(point_set[0], point_set[1]);
+          std::swap(out.stop_detail.candidates[0], out.stop_detail.candidates[1]);
+          std::swap(out.candidate_evaluations[0], out.candidate_evaluations[1]);
+        }
         out.maximizers.dimension = 2;
+        out.maximizers.arbitrary_choice = true;
         if (out.maximizers.add_points({point_set.data(), point_set.size()}) != MaxsetStatus::Ok) {
           out.unique = true;
           out.maximizers = {};
