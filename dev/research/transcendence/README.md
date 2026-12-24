@@ -138,6 +138,9 @@ Nine base regimes have written uniqueness theorems under SC on specified
 arithmetic inputs. Seven also have [unconditional multiplicity bounds
 and an ordered classification](../evaluations/2026-12-16-pareto-peaks.md)
 on arbitrary real samples, where several optima can occur.
+For scores built from a gamma ratio $\Gamma(x+a)/\Gamma(x)$ with $a$ held, the
+[root count note](../evaluations/2026-12-25-gamma-ratios.md) bounds the number of
+candidates without any arithmetic hypothesis. Deciding exact ties stays open.
 The [six Lomax regimes](../evaluations/2026-12-13-lomax-transfers.md) give
 uniqueness **if attained** on positive algebraic data or excesses with
 rational held powers. The other three give **existence and uniqueness**.
