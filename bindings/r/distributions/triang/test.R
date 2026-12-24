@@ -42,9 +42,15 @@ expect_error(mltriang(x, c = Inf), "finite")
 expect_error(mltriang(x, c = NA_real_), "finite")
 expect_error(mltriang(x, a = 0, c = -1), "a <= c")
 expect_error(mltriang(x, iterlim = 0), "iterlim")
-expect_equal(pml(0, tie), 0)
-expect_equal(pml(0, tie, lower.tail = FALSE), 1)
-expect_equal(pml(0, tie, log.p = TRUE), -Inf)
+# CDF at the endpoint that carries the mode, on both sides.
+lower_mode <- mltriang(c(0, 1), c = 0)
+expect_equal(unname(coef(lower_mode)), c(0, 1.5, 0), tolerance = 1e-11)
+expect_equal(pml(0, lower_mode), 0)
+expect_equal(pml(0, lower_mode, lower.tail = FALSE), 1)
+expect_equal(pml(0, lower_mode, log.p = TRUE), -Inf)
+expect_equal(pml(1, tie), 1)
+expect_equal(pml(1, tie, lower.tail = FALSE), 0)
+expect_equal(pml(1, tie, lower.tail = FALSE, log.p = TRUE), -Inf)
 # Independent mode grid with a separate endpoint optim at every grid point.
 fit <- mltriang(x)
 for (mode in seq(0, 1, length.out = 31)) {

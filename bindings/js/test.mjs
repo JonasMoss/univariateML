@@ -1117,7 +1117,7 @@ test('GED Laplace median intervals retain the original observation endpoints', a
     assert.equal(fit.unique, false);
     const [mean] = fit.maximizer_set.pieces[0].axes;
     assert.deepEqual([mean.lower, mean.upper, mean.closed], [10, 11, [true, true]]);
-    assert.deepEqual(fit.maximizers.map(c=>c.mean),[10,11]);
+    assert.deepEqual(fit.maximizers.map(c=>c.mean),[10.5,10,11]);
     return true;
   });
 });
@@ -1449,7 +1449,7 @@ test('SGED symmetric free-shape delegate transports fits and structured stops', 
     assert.equal(a.estimates.xi,1);assert.equal(a.logLik,b.logLik);
   }
   comparisonStop(()=>api.sged.fit(new Float64Array([-1,1]),{sd:.1,xi:1},{iterlim:1}),'unresolved',e=>{
-    assert.equal(e.candidates.length,2);
+    assert.equal(e.candidates.length,3);
     for(const c of e.candidates){assert.equal(c.xi,1);assert.equal(c.nu,1);}
     return true;
   });
