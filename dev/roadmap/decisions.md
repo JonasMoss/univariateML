@@ -6,6 +6,33 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-24
+
+- **Which of several maximizers a fit returns (Jonas: "Let's go with your suggestions")**. One rule replaces the
+  per-family habits. (1) If all maximizers are the same distribution, return the simplest member, named in the
+  dossier. (2) If they differ and a symmetric choice exists, return it: the midpoint of an interval, or the middle
+  integer of an integer range, the lower of two. (3) If none exists, return the first in declared coordinate order and
+  say that the choice is arbitrary. (4) For unbounded sets and unions of different pieces the dossier names the point,
+  which is equivariant whenever an equivariant choice exists. "Midpoint" is read where the family's symmetry is
+  affine: double Pareto's symmetry is $x\mapsto1/x$, so it uses the geometric midpoint. The full set is still reported
+  and inference is still refused. Why: reflecting a sample should reflect its fit. `laplace` returned 3 for (0,1,3,10)
+  and $-1$ for its negative. Changed: `laplace`, `dlaplace`, `ged`, `st`, `dblpareto`, `gpd` at held uniform shape
+  (rule 2), and `cauchy`, `sn`, `snorm`, `sged`, `triang`, `dblpareto` pairs (rule 3). Rejected: a likelihood or
+  random tie-break. Design: [maximizer sets](../design/maximizer-sets.md#representatives-and-message).
+  Issue: [#104](https://github.com/JonasMoss/univariateML/issues/104).
+- **Near-ties end in one of five cases (Jonas, same message)**. (1) A certified single maximizer: `certified = TRUE,
+  unique = TRUE`. (2) A certified maximum value with unsettled cardinality: `TRUE, NA`. (3) Proved multiplicity with
+  the complete set: `TRUE, FALSE`. (4) Candidates that cannot be ordered: `FALSE, NA`. An accurate search fit is still
+  returned and the enclosures are diagnostics; it is a failure only when no accurate fit is in hand. (5) A certified
+  limit only after every finite candidate is excluded. Case 5 concerns certified limits. A limit decided by a margin
+  stays a limit stop with `certified = FALSE`, as decided in November. No likelihood tolerance picks the winner,
+  because adjacent binary64 inputs can swap the winner at gaps near $5\times10^{-19}$. Changed: a proved `ged` tie
+  reported `FALSE, FALSE`, which no case allows, and now reports `TRUE, FALSE`. Checked and left alone: the modified
+  and truncated binomials already return an accurate finite candidate as case 4, so their unresolved failure is
+  reached only without one. Known exception, not yet changed: `sged` at `xi = 1` still stops as unresolved on a
+  Laplace median tie that `ged` proves for the same sample. Evidence: [ties report](../research/evaluations/2026-11-25-ties-math-report.md).
+  Issue: [#84](https://github.com/JonasMoss/univariateML/issues/84).
+
 ## 2026-12-22
 
 - **Above $2^{53}$ the tie fuzz moves a discrete quantile by at most one double (Jonas: "Let's go")**. Amends the
