@@ -9,7 +9,7 @@ set_option linter.style.header false
 /-!
 # Weak limits of reports from finite lists of tests
 
-A countable list of real statistics can be tested one finite prefix at a
+A countable list of metric-valued statistics can be tested one finite prefix at a
 time. On successful samples the report need only be sequentially determined
 by the test limits, almost surely under the limit law. This is the cylinder
 version of `limit_of_successful_sequences`.
@@ -32,7 +32,8 @@ theorem limit_of_finite_tests
     {Ω Ω' V : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     [MetricSpace V] [MeasurableSpace V] [BorelSpace V]
-    {X : ℕ → Ω → ℕ → ℝ} {Z : Ω' → ℕ → ℝ} {a : ℕ → Ω → V} {b : Ω' → V}
+    {T : Type*} [MetricSpace T] [MeasurableSpace T] [BorelSpace T] [SecondCountableTopology T]
+    {X : ℕ → Ω → ℕ → T} {Z : Ω' → ℕ → T} {a : ℕ → Ω → V} {b : Ω' → V}
     {D : ℕ → Ω → Prop}
     (hX : ∀ m : ℕ, TendstoInDistribution (fun n ω (i : Fin m) ↦ X n ω i)
       atTop (fun z (i : Fin m) ↦ Z z i) (fun _ ↦ P) Q)
@@ -44,12 +45,12 @@ theorem limit_of_finite_tests
     TendstoInDistribution a atTop b (fun _ ↦ P) Q := by
   apply winner_of_windows ha hb
   intro ε hε F hF
-  let A (m : ℕ) := {x : Fin m → ℝ | ∃ n ≥ m, ∃ ω, D n ω ∧ a n ω ∈ F ∧
+  let A (m : ℕ) := {x : Fin m → T | ∃ n ≥ m, ∃ ω, D n ω ∧ a n ω ∈ F ∧
     (fun i : Fin m ↦ X n ω i) = x}
   let B (m : ℕ) := {z | (fun i : Fin m ↦ Z z i) ∈ closure (A m)}
   have hm : Antitone B := by
     intro m k hmk z hz
-    let cut : (Fin k → ℝ) → Fin m → ℝ := fun x i ↦ x (Fin.castLE hmk i)
+    let cut : (Fin k → T) → Fin m → T := fun x i ↦ x (Fin.castLE hmk i)
     have hc : Continuous cut := continuous_pi fun i ↦ continuous_apply _
     suffices closure (A k) ⊆ cut ⁻¹' closure (A m) from this hz
     apply closure_minimal _ (isClosed_closure.preimage hc)

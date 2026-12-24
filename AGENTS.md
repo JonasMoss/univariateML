@@ -2,7 +2,7 @@
 
 ## Purpose
 
-univariateML studies **solid maximum likelihood** across about a hundred univariate
+univariateML studies **solid maximum likelihood** across 88 univariate
 families. Every fit must verify an estimate, flag an unverified one, or explain
 precisely why there is no estimate. Study the model closure in this order.
 
@@ -28,8 +28,7 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   Publishing a separate branch, opening or merging a PR, and releasing
   to CRAN each require an explicit request.
 - After merging, remove temporary worktrees only when `git status --short`
-  is clean. Delete merged job branches with `git branch -d` and remove their
-  simbox mirrors (`simbox:umvl-wt/<name>`) if present. Keep unmerged work
+  is clean. Delete merged job branches with `git branch -d`. Keep unmerged work
   until Jonas decides.
 - Use [GitHub Issues](https://github.com/JonasMoss/univariateML/issues) for scheduled
   work. Check open issues and related pull requests for overlap before editing.
@@ -49,8 +48,8 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   We have not tried to copy the enormous proof into this repo, so Lean theorems
   here take [`RealSchanuel`](dev/lean/UnivariateML/Generic/Schanuel.lean) as an
   explicit hypothesis. Name it as the source where a result uses it.
-- Use at most four cores in total. Pin BLAS/OpenMP to one thread per parallel
-  worker and use `nice -n 10` for long runs.
+- Fit parallel work to the cores of the machine it runs on, counting all agents
+  together. Pin BLAS/OpenMP to one thread per parallel worker.
 
 ## Principles
 
@@ -130,7 +129,7 @@ dimension (such as finite mixtures and categorical models) are out of scope.
 |---|---|
 | `just cpp-test` | C++ ctest targets |
 | `just test-changed [base]` | changed families and transitive header dependants (default base: main) |
-| `just test` | default R tier (reserve all four CPU slots first) |
+| `just test` | default R tier (uses four workers) |
 | `just test-full` | exhaustive pre-merge suite with slow oracles |
 | `just quality [id ...]` | fitter goldens against symbolic densities and a multistart oracle |
 | `just dpqr-truth <id>` | regenerate a truth table |

@@ -146,7 +146,7 @@ test_that("mldgamma publishes the curvature certificate and keeps checked fallba
     cover = list(x = c(0, 2), unique = TRUE,
                  coef = c(1.4602615018243366, 0.98777443934235178),
                  logLik = -2.7473039618812719),
-    fallback = list(x = c(6, 7, 8), unique = NA,
+    fallback = list(x = c(6, 7, 8), unique = TRUE,
                     coef = c(97.099210667563159, 12.945326740553260),
                     logLik = -3.6448028515761808)
   )

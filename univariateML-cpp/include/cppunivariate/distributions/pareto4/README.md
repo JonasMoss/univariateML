@@ -309,6 +309,12 @@ coefficients on the original inputs.
 
 The inverse carries the log hazard, its division by shape1 and the final exponent in two words. At shape1 one it uses the Pareto III inverse; centering before exponentiation preserves answers close to a cancelling location and scale.
 
+With $t=\gamma\log((x-\mu)/\sigma)$ and $h=\alpha\log(1+e^t)$ the log density is
+$\log(\alpha\gamma/(x-\mu))-\log(1+e^{-t})-h$, as for the Burr law. The
+expanded form subtracts two terms of size $|t|$, which cancel when a small
+$\alpha$ meets a large $\gamma$.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 For a rounded excess $y_i=\operatorname{fl}(x_i-\mu)$, the exact
 subtraction residual $e_i=(x_i-\mu)-y_i$ contributes
 $\log(1+e_i/y_i)$ to its log excess. This term can affect the weak shape

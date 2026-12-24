@@ -273,7 +273,8 @@ TEST_CASE("ztbinom: signed moment enumeration and representation refusals retain
 
 #include "cppunivariate/distributions/binom/ztbinom_dpqr.hpp"
 TEST_CASE("ztbinom: quantile search guards and representability") {
-  CHECK(std::isnan(cppunivariate::distributions::qztbinom(.5,1e308,.9)));
+  // The parent median; the reason is in the binom test of the same name.
+  CHECK(cppunivariate::distributions::qztbinom(.5,1e308,.9)==9.0000000000000005e307);
 }
 
 TEST_CASE("ztbinom: extended positive-Poisson moment recheck retains strict signs") {

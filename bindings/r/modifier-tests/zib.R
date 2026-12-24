@@ -285,7 +285,6 @@ test_that("zib retains subnormal zero masses and resolves the held-inflation roo
 })
 
 test_that("zib native binding reports finite log-likelihood overflow numerically", {
-  # Exercise the adapter independently of the public median-evaluation guard.
   e <- getFromNamespace("modifier_zib_","univariateML")(0L,size=1e308,prob=.9,pi=0)
   expect_s3_class(e,"univariateML_numerical")
   expect_identical(e$kind,"numerical")
@@ -298,13 +297,10 @@ test_that("zib preserves the unique all-zero inflation even for a tiny held prob
   expect_equal(as.numeric(attr(f,"logLik")),0)
 })
 
-test_that("zib fixed models surface failed median evaluations", {
-  expect_error(.modifier_zib(0,size=1e308,prob=.9,pi=0),
-               "median quantile evaluation failed.*numerical failure",
-               class="univariateML_evaluation_error")
-  expect_error(.modifier_zib(size=1e308,prob=.9,pi=0),
-               "median quantile evaluation failed.*numerical failure",
-               class="univariateML_evaluation_error")
+test_that("zib fixed models at the largest sizes have a median but no finite log-likelihood", {
+  # log(.1)*1e308 overflows.
+  expect_error(.modifier_zib(0,size=1e308,prob=.9,pi=0), class="univariateML_numerical")
+  expect_identical(as.numeric(qml(.5,.modifier_zib(size=1e308,prob=.9,pi=0))),9.0000000000000005e307)
   expect_equal(as.numeric(qml(.5,.modifier_zib(size=1e308,prob=1,pi=0))),1e308)
 })
 

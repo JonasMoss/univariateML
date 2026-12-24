@@ -146,7 +146,8 @@ TEST_CASE("zmbinom: proved faces transport every candidate and global bound") {
 
 #include "cppunivariate/distributions/binom/zmbinom_dpqr.hpp"
 TEST_CASE("zmbinom: quantile search guards and representability") {
-  CHECK(std::isnan(cppunivariate::distributions::qzmbinom(.5,1e308,.9,.1)));
+  // The parent median; the reason is in the binom test of the same name.
+  CHECK(cppunivariate::distributions::qzmbinom(.5,1e308,.9,.1)==9.0000000000000005e307);
 }
 
 TEST_CASE("zmbinom: positive-count uncertified prefix propagates") {

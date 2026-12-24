@@ -160,7 +160,8 @@ test_that("held alpha free-size certificates and stopping outcomes", {
   expect_equal(as.numeric(logLik(zero)),0)
   expect_error(mlbbinom(c(3,3),size=NULL,alpha=1), "point mass")
   expect_identical(attr(mlbbinom(c(0,1001),size=NULL,alpha=1), "certified"), FALSE)
-  expect_identical(attr(mlbbinom(c(0,0,0,10),size=NULL,alpha=1), "certified"), FALSE)
+  # Every size visited loses to the negative binomial limit.
+  expect_error(mlbbinom(c(0,0,0,10),size=NULL,alpha=1), class="univariateML_budget")
 })
 
 test_that("signed zero-score face and small finite gains are distinguished", {
@@ -226,15 +227,19 @@ test_that("unattainable coefficient accuracy stops with a finite witness", {
 test_that("uncertified bbinom coefficients meet the local accuracy contract", {
   f <- mlbbinom(c(2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0),size=NULL,beta=1000000000.0)
   expect_identical(attr(f,"certified"),FALSE)
-  expect_equal(unname(f["size"]),503.0,tolerance=0)
-  expect_lte(abs(unname(f["alpha"])-(3241086.8209925364)),1e-10*3241086.8209925364)
+  # The profile still rises at the largest supported size.
+  expect_equal(unname(f["size"]),1e7,tolerance=0)
+  expect_lte(abs(unname(f["alpha"])-162.31774723343676),1e-10*162.31774723343676)
   expect_equal(unname(f["beta"]),1000000000.0,tolerance=0)
 })
 
 test_that("large-count beta-binomial logLik retains the exact-input reference", {
   x <- c(1000000,1000001,1000003,1000008,1000011)
-  fit <- mlbbinom(x,size=NULL,alpha=1.9337387365835597,beta=2.9406650178896676)
+  fit <- mlbbinom(x,size=1000019,alpha=1.9337387365835597,beta=2.9406650178896676)
   expect_equal(as.numeric(logLik(fit)),-164.81779817797852,tolerance=1e-10)
+  # Free size: the 60-digit profile peaks at size 2003591.
+  fit <- mlbbinom(x,size=NULL,alpha=1.9337387365835597,beta=2.9406650178896676)
+  expect_equal(as.numeric(logLik(fit)),-70.614524613750582,tolerance=1e-10)
 })
 
 test_that("beta-binomial size-zero maxima honor holds and return two shape witnesses", {

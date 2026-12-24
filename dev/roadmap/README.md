@@ -16,7 +16,7 @@ the queue.
   with tasks; a roadmap entry is the opposite — paused, captured, and
   out of head-state.
 - The directory is `.Rbuildignore`d so it does not ship to CRAN.
-- This is separate from `CLAUDE.md`: that file documents rules for the
+- This is separate from `AGENTS.md`: that file documents rules for the
   *current* codebase; this directory documents intentions for the
   future one.
 

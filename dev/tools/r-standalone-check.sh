@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run after `just regen`, under the workstation CPU slot lock.
+# Run after `just regen`.
 # Package installation by R CMD check is private to this fresh check directory.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)

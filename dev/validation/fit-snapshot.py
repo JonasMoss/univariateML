@@ -25,8 +25,7 @@ Doubles are stored as C hexadecimal floats; any NaN is "nan".
   fit-snapshot.py --output build/snapshots/base [--family a,b] [--classes c,d] [--jobs N]
   fit-snapshot.py --diff build/snapshots/base build/snapshots/new [--ignore message]
 
-Run builds and fits through /tmp/umvl-cpu/run (or run4 with --jobs 4). A case
-that uses more than --cpu-limit CPU seconds is recorded as kind "timeout";
+A case that uses more than --cpu-limit CPU seconds is recorded as kind "timeout";
 that is an audit guard, not a fitter status. Finished families are kept in
 <output>/<family>.jsonl and skipped on a rerun while the sources are unchanged.
 """

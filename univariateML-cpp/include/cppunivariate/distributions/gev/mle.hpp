@@ -69,8 +69,10 @@ inline double gev_public_loglik(span x, double mu, double sigma, double xi) {
       continue;
     }
     if (!(residual>0)) return -std::numeric_limits<double>::infinity();
-    const double L=xi==0 ? z : (std::abs(xi*z)<0.5 ? gev_log_ratio(z,xi) : std::log(residual)/xi);
-    ll-=(1+xi)*L+std::exp(-L);
+    // The density's own ratio, which survives an overflowing z or residual.
+    const double L=special::support_log_ratio(v,mu,sigma,xi), a=std::exp(-L);
+    if (!std::isfinite(a)) return -std::numeric_limits<double>::infinity();
+    ll-=(1+xi)*L+a;
   }
   return ll;
 }

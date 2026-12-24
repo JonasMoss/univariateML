@@ -21,6 +21,7 @@ export interface GeneratedAPI {
   exp: Family<{rate: number}, [rate: number], Record<string, never>>;
   expweibull: Family<{scale: number; shape: number; exponent: number}, [scale: number, shape: number, exponent: number], {tol?: number; iterlim?: number}>;
   fatigue: Family<{alpha: number; beta: number; mu: number}, [alpha: number, beta: number, mu: number], {tol?: number; iterlim?: number}>;
+  fkml: Evaluation<[mu: number, sigma: number, a: number, b: number]>;
   foldnorm: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
   fpareto: Family<{shape1: number; shape2: number; shape3: number; scale: number; min: number}, [shape1: number, shape2: number, shape3: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   frechet: Family<{lambda: number; mu: number; sigma: number}, [lambda: number, mu: number, sigma: number], {tol?: number; iterlim?: number}>;

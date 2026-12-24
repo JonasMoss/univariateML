@@ -160,7 +160,7 @@ test_that("generated d/p/q/r agree with independent truth tables", {
       if (nzchar(prefix) || !point %in% sampled) next
       # These inverse samplers consume exactly one uniform per draw.
       # Replay it to check every draw against the direct quantile.
-      inverse_rng <- id %in% c("zeta", "yulesimon", "pgw")
+      inverse_rng <- id %in% c("zeta", "yulesimon", "pgw", "fkml")
       draw_once <- function() do.call(fun[[4]], c(list(32L), theta))
       set.seed(20261029 + point)
       draws <- draw_once()
@@ -171,7 +171,7 @@ test_that("generated d/p/q/r agree with independent truth tables", {
         set.seed(20261029 + point)
         uniforms <- stats::runif(length(draws))
         replay <- do.call(fun[[3]], c(list(uniforms), theta))
-        if (id=="pgw") expect_identical(draws,replay,info=paste(info,"inverse RNG replay")) else {
+        if (id %in% c("pgw", "fkml")) expect_identical(draws,replay,info=paste(info,"inverse RNG replay")) else {
           # Samplers retain the unfuzzed inversion stream. Quantiles may
           # move left inside the declared band, especially beyond 2^53.
           expect_true(all(draws>=replay),info=paste(info,"inverse RNG order"))

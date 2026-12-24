@@ -413,7 +413,8 @@ def negative_binomial(r, p, x):
         return pair(lp,False)
     if r==1:return pair((x+1)*mp.log1p(-p),False)
     if r>100000:return beta(r,x+1,p)
-    if x>300:
+    # The series gives the upper tail; its complement keeps no digits of a small lower one.
+    if x>300 and (x+1)*p>r*(1-p):
         logfirst=r*mp.log(p)+(x+1)*mp.log1p(-p)+loggamma_ratio(x,r+1,2)-mp.loggamma(r)
         term=mp.mpf(1); total=mp.mpf(1)
         for j in range(200000):

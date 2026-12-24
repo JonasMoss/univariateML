@@ -388,3 +388,23 @@ TEST_CASE("held Poisson windows classify support separately from point evaluatio
   CHECK(cppunivariate::outcome(range).kind==cppunivariate::OutcomeKind::Failure);
   CHECK(cppunivariate::outcome(range).reason==cppunivariate::OutcomeReason::Evaluation);
 }
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("pois: tails at large counts match independent integrals") {
+  struct {double x,rate,lower,upper;} const cases[]={
+    {99980001.0,100000000.0, -3.782947004691028, -0.023018434959314334},
+    {999999000000.0,1000000000000.0, -1.8410208824415348, -0.1727539228235176},
+    {4.29e+20,4.29e+20, -0.6931471805342638, -0.6931471805856267},
+    {1000200.0,1000000.0, -0.5455589599593249, -0.8663530491302032},
+    {1e+18,1.000000003e+18, -6.607726209472321, -0.0013508099810202704},
+    {15,1000000.0, -999820.6665980143, -0.0}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.rate);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::ppois(c.x,c.rate,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::ppois(c.x,c.rate,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+}

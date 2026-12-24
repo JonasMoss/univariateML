@@ -8,6 +8,10 @@ public import UnivariateML.Generic.Compactification
 public import UnivariateML.Generic.Escape
 public import UnivariateML.Generic.Demo
 public import UnivariateML.Family.Lomax
+public import UnivariateML.Family.FKML
+public import UnivariateML.Family.FKMLContact
+public import UnivariateML.Family.FKMLExtremes
+public import UnivariateML.Family.FKMLGaussian
 public import UnivariateML.Family.Weibull
 public import UnivariateML.Generic.Rounding
 public import UnivariateML.Generic.ExactAccumulator
@@ -712,6 +716,7 @@ public import UnivariateML.Family.AE17SGEDSubunit
 public import UnivariateML.Family.AE17Triangular
 public import UnivariateML.Family.AE17TukeyHeldShape
 public import UnivariateML.Family.AE17TukeyShape
+public import UnivariateML.Family.FKMLSpacing
 public import UnivariateML.Family.AE17TwoPieceNormal
 public import UnivariateML.Generic.AE16Laplace
 public import UnivariateML.Family.MC2Binomial

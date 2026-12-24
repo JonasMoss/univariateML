@@ -4,6 +4,7 @@
 #include "../pois/dpqr.hpp"
 #include "../nbinom/dpqr.hpp"
 #include "../binom/dpqr.hpp"
+#include "../lgser/tails.hpp"
 namespace cppunivariate {
 namespace zero_detail {
 // kind: truncated Poisson, geometric, NB, binomial, logarithmic.
@@ -39,44 +40,37 @@ inline special::LogTails positive_tails(int kind,double q,double a,double b) {
   // Size-one NB conditioned positive is exactly geometric on 1,2,...
   if(kind==2 && a==1) return positive_tails(1,q,b,0);
   if(kind==1) return special::tails_from_log(q*std::log1p(-a),false);
-  if(kind==0 || (kind==2 && a>0) || kind==3) {
-    const double zero=kind==0 ? -a : kind==2 ? a*std::log(b) : a*std::log1p(-b);
-    const double base=kind==0 ? distributions::ppois(q,a,true,true) : kind==2
-        ? distributions::pnbinom(q,a,b,true,true) : distributions::pbinom(q,a,b,true,true);
-    // Subtract the zero mass only when the base lower tail is at least
-    // twice as large. The relative conditioning error is then bounded.
-    if(std::isfinite(base) && base<=-0.6931471805599453 && base-zero>0.6931471805599453) {
-      const double lower=base+special::log1mexp(zero-base)-special::log1mexp(zero);
-      return special::tails_from_log(std::min(0.0,lower),true);
-    }
+  if(kind==4) return lgser_detail::tail(q,lgser_detail::law(a)).logs();
+  if(kind==2 && a==0) return lgser_detail::tail(q,lgser_detail::complement_law(b)).logs();
+  const double zero=kind==0 ? -a : kind==2 ? a*std::log(b) : a*std::log1p(-b);
+  const double base=kind==0 ? distributions::ppois(q,a,true,true) : kind==2
+      ? distributions::pnbinom(q,a,b,true,true) : distributions::pbinom(q,a,b,true,true);
+  // Subtract the zero mass only when the base lower tail is at least
+  // twice as large. The relative conditioning error is then bounded.
+  if(std::isfinite(base) && base<=-0.6931471805599453 && base-zero>0.6931471805599453) {
+    const double lower=base+special::log1mexp(zero-base)-special::log1mexp(zero);
+    return special::tails_from_log(std::min(0.0,lower),true);
   }
   double upper;
   if(kind==0) upper=distributions::ppois(q,a,false,true)-std::log(-std::expm1(-a));
-  else if(kind==2 && a>0) upper=distributions::pnbinom(q,a,b,false,true)-std::log(-std::expm1(a*std::log(b)));
-  else if(kind==3) upper=distributions::pbinom(q,a,b,false,true)-std::log(-std::expm1(a*std::log1p(-b)));
-  else {
-    const double theta=kind==4?a:1-b, k=q+1;
-    upper=special::log_series(logd(kind,k,a,b),k,
-        [=](double j){return theta*j/(j+1);},[=](double){return theta;});
-  }
+  else if(kind==2) upper=distributions::pnbinom(q,a,b,false,true)-std::log(-std::expm1(a*std::log(b)));
+  else upper=distributions::pbinom(q,a,b,false,true)-std::log(-std::expm1(a*std::log1p(-b)));
   if(std::isnan(upper)) return {special::kNaN,special::kNaN,false};
   if(upper < -0.6931471805599453) return special::tails_from_log(upper,false);
-  // The conditional lower tail may be tiny even when the base CDF is large.
-  // Sum it directly rather than subtracting the zero mass or near-one survival.
+  // Here the zero mass is about a half or more, and the first conditional mass
+  // is then at least about 1/|log(b)|>1e-3 for every kind. Far out the
+  // complement therefore keeps all but three digits of the upper tail.
+  if(q>1000) return special::tails_from_log(upper,false);
+  // Sum short prefixes directly rather than subtract at all.
   double lower=logd(kind,1,a,b), term=lower;
-  double k=1;
-  // Structural CDF guard; an unfinished prefix is a numerical failure.
-  int count=0;
-  for(;k<q && count<1000000;++count,++k) {
+  for(double k=1;k<q;++k) {
     double ratio;
     if(kind==0) ratio=a/(k+1);
-    else if(kind==2 && a>0) ratio=(a+k)*(1-b)/(k+1);
-    else if(kind==3) ratio=(a-k)*b/((k+1)*(1-b));
-    else ratio=(kind==4?a:1-b)*k/(k+1);
+    else if(kind==2) ratio=(a+k)*(1-b)/(k+1);
+    else ratio=(a-k)*b/((k+1)*(1-b));
     term+=std::log(ratio);lower=special::log_sum_exp(lower,term);
-    if (k+1==k || std::isnan(lower)) return {special::kNaN,special::kNaN,false};
   }
-  if (count==1000000) return {special::kNaN,special::kNaN,false};
+  if(std::isnan(lower)) return {special::kNaN,special::kNaN,false};
   return special::tails_from_log(std::min(0.0,lower),true);
 }
 inline double logsurvival(int kind,double q,double a,double b) {

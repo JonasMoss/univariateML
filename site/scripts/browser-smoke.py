@@ -1,4 +1,4 @@
-"""Optional browser checks, pinned to the single acquired CPU slot."""
+"""Optional browser checks, pinned to one core."""
 from pathlib import Path
 import os
 ROOT=Path(__file__).resolve().parents[2]

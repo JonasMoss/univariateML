@@ -508,6 +508,15 @@ See the [certification evidence and open cases](../../../../../dev/research/eval
 
 The log base tail of the quantile is formed in two words before the gamma-power inverse. The inverse, the centering moment and its scale remain single-word, so a quantile near zero keeps an absolute error near one ulp of the centering shift.
 
+### Density near the edge (2026-12-22)
+
+At a large $\nu$ the cost $c=(|v|/s)^\nu$ multiplies the relative error of the
+radius by $\nu c$. Where a two-word centering cannot certify the density, the
+three-word coordinate already used by the CDF is tried, with its own gate. Before
+this, the density was NaN there. The gate for a natural density is now an
+absolute error of $10^{-11}$ in its logarithm; it was relative to the logarithm.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 ## R notes
 
 Estimated coefficients on an applicable `fit_domain` bound carry `restricted`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refit frozen audit datasets and goldens, checking the public log-density seam.
 
-Reserve one CPU slot per job. --family accepts comma-separated family IDs.
+Each job uses one core. --family accepts comma-separated family IDs.
 Completed probes are cached independently of the JSONL output.
 The timeout is an audit guard, never a fitter status or a claim of nonexistence.
 """

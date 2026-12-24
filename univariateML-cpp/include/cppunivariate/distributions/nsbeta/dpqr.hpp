@@ -61,8 +61,12 @@ inline double qnsbeta(double p,double shape1,double shape2,double min,double max
    missing_detail::beta_logit_q(log_p?p:std::log(p),shape1,shape2,lower_tail),
    missing_detail::beta_target(p,lower_tail,log_p),shape1,shape2);
  // Measure from the nearer endpoint, and halve a width that overflows.
- if(!point.natural || !std::isfinite(max-min))
-   return 2*(min*.5+(max*.5-min*.5)*missing_detail::beta_lower_coordinate(point));
+ if(!point.natural || !std::isfinite(max-min)) {
+   const double share=point.natural?point.small.high+point.small.low:std::exp(-missing_detail::softplus(std::abs(point.logit.high)));
+   const bool from_min=point.natural?point.small_lower:point.logit.high<0;
+   const double offset=(max*.5-min*.5)*share;
+   return 2*(from_min?min*.5+offset:max*.5-offset);
+ }
  const double offset=(max-min)*(point.small.high+point.small.low);
  return point.small_lower?min+offset:max-offset;
 }

@@ -120,6 +120,12 @@ physical value, rather than a dimensionless shape ratio.
 ### Extreme d/p/q arithmetic
 
 Near an edge of the uniform convolution, subtract its physical half-width before dividing by the Gaussian scale. Subtracting two separately standardized coordinates loses the edge distance when the Gaussian scale is small.
+Both $x-\mu$ and the edge distance keep their rounding residuals, and the
+density is the hazard times the tail that the CDF reports, so that the two agree
+where a residual decides the side of an edge. Quantiles displace from the
+two-word edge $\mu\pm a$ for the same reason.
+References at the extremes come from
+[closed.py](../../../../../dev/validation/silent-failures/closed.py).
 
 With $b=a/\sigma$, $z=|x-\mu|/\sigma$ and $H(u)=\varphi(u)-u\,Q(u)$, where
 $Q$ is the upper normal tail, the smaller tail is

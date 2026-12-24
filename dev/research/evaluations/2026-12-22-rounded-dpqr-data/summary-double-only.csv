@@ -1,0 +1,78 @@
+family,inputs,function,calls,wrong,undecided,fallback,most_bits,current_right,reference_beyond_390_digits,reference_ties,closest_log2_ulp
+exp,edge,all,24000,0,0,0,128,19898,0,0,-16
+exp,hard,all,17000,0,0,1508,2048,13659,248,248,-1076
+exp,hard,d,2000,0,0,0,128,897,0,0,-58
+exp,hard,d log,2000,0,0,0,128,1501,0,0,-64
+exp,hard,p,7000,0,0,1508,2048,5483,0,0,-1076
+exp,hard,p log,2000,0,0,0,128,1993,0,0,-52
+exp,hard,q,1000,0,0,0,128,866,0,0,-55
+exp,hard,q log,3000,0,0,0,128,2919,248,248,-53
+exp,hard: exp tuned,all,1000,0,0,0,128,501,0,0,-64
+exp,hard: long sum,all,1000,0,0,0,128,1000,0,0,-12
+exp,hard: near one,all,3000,0,0,0,128,2125,0,0,-56
+exp,hard: product,all,4000,0,0,0,128,3874,0,0,-52
+exp,hard: quotient,all,2000,0,0,0,128,1866,0,0,-55
+exp,hard: threshold,all,5000,0,0,685,2048,3766,248,248,-1076
+exp,hard: tie less square,all,1000,0,0,823,1024,527,0,0,-895
+exp,ordinary,all,24000,0,0,0,128,19533,0,0,-13
+exp,random,all,120000,0,0,2,1024,100955,61,61,-967
+exp,random,d,12106,0,0,0,128,4703,0,0,-56
+exp,random,d log,12102,0,0,0,128,11222,0,0,-20
+exp,random,p,23889,0,0,2,1024,22600,0,0,-967
+exp,random,p log,23955,0,0,0,128,22442,61,61,-18
+exp,random,q,24018,0,0,0,128,18809,0,0,-53
+exp,random,q log,23930,0,0,0,128,21179,0,0,-17
+exp,raw,all,24000,0,0,2,1024,20987,1,1,-967
+exp,simple,all,24000,0,0,0,128,20808,60,60,-56
+exp,wide,all,24000,0,0,0,128,19729,0,0,-18
+logis,edge,all,24000,0,0,0,128,18099,0,0,-52
+logis,hard,all,28000,0,0,334,256,16907,10000,10000,-168
+logis,hard,d,1000,0,0,4,256,223,0,0,-71
+logis,hard,d log,4000,0,0,7,256,2442,2000,2000,-73
+logis,hard,p,3000,0,0,314,256,1617,0,0,-113
+logis,hard,p log,10000,0,0,4,256,6844,4000,4000,-168
+logis,hard,q,2000,0,0,1,256,813,0,0,-70
+logis,hard,q log,8000,0,0,4,256,4968,4000,4000,-167
+logis,hard: infinitesimal,all,14000,0,0,0,128,8992,10000,10000,0
+logis,hard: logis tuned,all,10000,0,0,334,256,4146,0,0,-168
+logis,hard: long sum,all,1000,0,0,0,128,1000,0,0,-10
+logis,hard: threshold,all,3000,0,0,0,128,2769,0,0,-52
+logis,ordinary,all,24000,0,0,0,128,15883,2,1,-1203
+logis,random,all,120000,0,0,17,1024,91848,17,15,-2065
+logis,random,d,12052,0,0,0,128,3906,0,0,-21
+logis,random,d log,12065,0,0,0,128,9196,0,0,-22
+logis,random,p,24013,0,0,2,256,20520,0,0,-108
+logis,random,p log,24095,0,0,0,128,19772,7,7,-14
+logis,random,q,23920,0,0,0,128,18131,2,2,-56
+logis,random,q log,23855,0,0,15,1024,20323,8,6,-2065
+logis,raw,all,24000,0,0,0,128,20922,1,1,-51
+logis,simple,all,24000,0,0,16,1024,17893,14,13,-2065
+logis,wide,all,24000,0,0,1,256,19051,0,0,-191
+weibull,edge,all,24000,0,0,0,128,14560,0,0,-15
+weibull,hard,all,27000,0,0,1755,2048,22270,1561,1374,-1370
+weibull,hard,d,1000,0,0,933,2048,3,187,0,-1370
+weibull,hard,d log,4000,0,0,0,128,3229,0,0,-12
+weibull,hard,p,11000,0,0,822,1024,10009,0,0,-895
+weibull,hard,p log,6000,0,0,0,128,4983,792,792,-53
+weibull,hard,q,1000,0,0,0,128,891,0,0,-53
+weibull,hard,q log,4000,0,0,0,128,3155,582,582,-53
+weibull,hard: exact power,all,10000,0,0,0,128,9248,1374,1374,-10
+weibull,hard: near one,all,2000,0,0,0,128,2000,0,0,-56
+weibull,hard: product,all,2000,0,0,0,128,1891,0,0,-53
+weibull,hard: quotient,all,2000,0,0,0,128,1980,0,0,-54
+weibull,hard: square,all,4000,0,0,0,128,2331,0,0,-54
+weibull,hard: threshold,all,1000,0,0,0,128,982,0,0,-52
+weibull,hard: tie less square,all,2000,0,0,1755,2048,609,187,0,-1370
+weibull,hard: unit factor,all,3000,0,0,0,128,2686,0,0,-1
+weibull,hard: weibull tuned,all,1000,0,0,0,128,543,0,0,-12
+weibull,ordinary,all,24000,0,0,0,128,14918,0,0,-18
+weibull,random,all,120000,0,0,0,128,82361,0,0,-48
+weibull,random,d,11859,0,0,0,128,3370,0,0,-13
+weibull,random,d log,11948,0,0,0,128,7246,0,0,-13
+weibull,random,p,24087,0,0,0,128,20906,0,0,-27
+weibull,random,p log,24161,0,0,0,128,16909,0,0,-48
+weibull,random,q,23954,0,0,0,128,16176,0,0,-16
+weibull,random,q log,23991,0,0,0,128,17754,0,0,-18
+weibull,raw,all,24000,0,0,0,128,19890,0,0,-15
+weibull,simple,all,24000,0,0,0,128,17442,0,0,-48
+weibull,wide,all,24000,0,0,0,128,15551,0,0,-14

@@ -839,3 +839,105 @@ TEST_CASE("bnbinom disjoint certified label boxes prove nonunique maxima") {
   double swapped=0;for(int v:x)swapped+=cppunivariate::distributions::dbnbinom(v,r.beta,r.alpha,r.size,true);
   CHECK(swapped==doctest::Approx(r.logLik).epsilon(1e-12));
 }
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("bnbinom: tails without alternating sums, at any shape") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,r,a,b,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {320,80,20,80,-5.4171303412459886197,-0.71128475761159958556,-0.67533272329964165206},
+      {4500,300,20,300,-7.9016447075396216693,-0.74221323730570847352,-0.64637641952660385193},
+      {146,76.738,61.437,90.722,-5.0592638336386086077,-0.12278019485264329054,-2.1581216082827308244},
+      {30,316,5,.4,-5.0164825299043471092,-0.33050840874733269463,-1.2678300259205693045},
+      {2468,502,3,14.998557492310125,-8.3039079898800521276,-0.83470670951365799902,-0.56916429504748319011},
+      {7128,80,.01,90,-14.469807548496750242,-6.0894875489163530451,-0.0022691426816266916372},
+      {1e6,1e6,1e6,1e6,-8.5198411802467551032,-0.69274831791062904885,-0.69354620236415764393},
+      {1.0001e8,1e8,1e8,1e8,-10.947504209660186525,-0.36893050513117264674,-1.1759474187144815475},
+      {1e12,1e6,2,1e7,-33.025816830212626275,-7.6020597275242026485,-0.00049954645325249669223}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);CAPTURE(t.r);
+    CHECK(std::abs(d::dbnbinom(t.x,t.r,t.a,t.b,true)-t.mass)<=1e-12*std::abs(t.mass));
+    CHECK(std::abs(d::pbnbinom(t.x,t.r,t.a,t.b,true,true)-t.lower)<=1e-12*std::max(1.,std::abs(t.lower)));
+    CHECK(std::abs(d::pbnbinom(t.x,t.r,t.a,t.b,false,true)-t.upper)<=1e-12*std::max(1.,std::abs(t.upper)));
+    CHECK(d::pbnbinom(t.x,t.r,t.a,t.b,true,false)==doctest::Approx(std::exp(t.lower)).epsilon(2e-12).scale(0));
+    CHECK(d::pbnbinom(t.x,t.r,t.a,t.b,false,false)==doctest::Approx(std::exp(t.upper)).epsilon(2e-12).scale(0));
+    // The count shapes are interchangeable.
+    CHECK(d::pbnbinom(t.x,t.b,t.a,t.r,true,true)==doctest::Approx(t.lower).epsilon(1e-12).scale(1));
+    const double p=d::pbnbinom(t.x,t.r,t.a,t.b,true,false);
+    CHECK(d::qbnbinom(p,t.r,t.a,t.b,true,false)==doctest::Approx(t.x).epsilon(1e-9).scale(0));
+  }
+}
+TEST_CASE("count tails: ratios, quadrature and series agree across a law") {
+  // Sum one law from its own masses over a block where the routes change over.
+  namespace d=cppunivariate::distributions;
+  struct Shape {double r,a,b;};
+  for(const Shape &s:{Shape{502,3,15},{80,.01,90},{1e4,40,3e3},{.3,.7,2e4},{3e5,2.5,.2}})
+    for(double from:{0.,300.,5000.,40000.,2e6}) {
+      double sum=0;
+      for(int j=1;j<=2000;++j) sum+=d::dbnbinom(from+j,s.r,s.a,s.b,false);
+      const double below=d::pbnbinom(from,s.r,s.a,s.b,true,false),
+        above=d::pbnbinom(from,s.r,s.a,s.b,false,false),
+        below2=d::pbnbinom(from+2000,s.r,s.a,s.b,true,false),
+        above2=d::pbnbinom(from+2000,s.r,s.a,s.b,false,false);
+      CAPTURE(from);CAPTURE(s.r);
+      const double difference=above<below ? above-above2 : below2-below;
+      CHECK(std::abs(difference-sum)<=1e-12*std::max(std::min(above,below2),1e-300));
+      CHECK(below+above==doctest::Approx(1).epsilon(1e-13));
+    }
+}
+TEST_CASE("bnbinom: quantiles at extreme shapes finish and invert") {
+  namespace d=cppunivariate::distributions;
+  // A crossing beyond the largest double is infinite, not a failure.
+  CHECK(d::qbnbinom(.5977,3.5e10,6.4e-64,1.7e5,false,false)==std::numeric_limits<double>::infinity());
+  for(double a:{1e-6,.002,.3,4.,1e5,1e12}) for(double r:{.01,7.,1e6,1e15}) for(double p:{1e-10,.2,.9}) {
+    const double q=d::qbnbinom(p,r,a,33.5,true,false);
+    CAPTURE(a);CAPTURE(r);CAPTURE(p);
+    REQUIRE_FALSE(std::isnan(q));
+    if(!std::isfinite(q)) continue;
+    CHECK(d::pbnbinom(q,r,a,33.5,true,false)>=p*(1-1e-12));
+    if(q>0) CHECK(d::pbnbinom(q-std::max(1.,q*1e-9),r,a,33.5,true,false)<=p);
+  }
+}
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("bnbinom: unequal and huge shapes") {
+  namespace d=cppunivariate::distributions;
+  struct Row {double x,r,a,b,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {100,7.6,100,1e17,-239.3401958923406449,-236.6899234919052337,0},
+      {100,7.6,100,1e9,-99.343033783381406327,-96.692760131782722284,-1.0159394734108401947e-42},
+      {696,.016,7792084.8,59719334987.6,-10.800693403649252523,-0.030746033158160897057,-3.49732792465408819},
+      {40,3e9,1e18,1.2e10,-2.9798821815129953585,-0.25218311738214186331,-1.5010429138298342679}};
+  for(const auto &t:rows) {
+    CAPTURE(t.x);CAPTURE(t.b);
+    for(bool swap:{false,true}) {
+      const double r=swap ? t.b : t.r,b=swap ? t.r : t.b;
+      CHECK(std::abs(d::dbnbinom(t.x,r,t.a,b,true)-t.mass)<=1e-13*std::abs(t.mass));
+      CHECK(std::abs(d::pbnbinom(t.x,r,t.a,b,true,true)-t.lower)<=1e-12*std::max(1.,-t.lower));
+      CHECK(std::abs(d::pbnbinom(t.x,r,t.a,b,false,true)-t.upper)<=1e-12*std::max(1.,-t.upper));
+    }
+  }
+  // Raw log gammas once gave a log mass of +2104 here.
+  CHECK(d::dbnbinom(1202604,7.619640220510017,484477084.26611555,1.2202292007132e17,true)==
+    doctest::Approx(-62.495485287084374581).epsilon(1e-13).scale(0));
+}
+
+// Past 2^53 cells the mass ratio below the mode rounds to one, and a sum once
+// stopped after its first panels: -2.973 for -0.633. 80-digit limits: as the
+// size grows, count/size is beta prime with shapes (beta, alpha).
+TEST_CASE("bnbinom: the lower tail at huge sizes sums to the end") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pbnbinom(2.1930418635736652e39,3.0967571395504773e40,.4193261403279561,.14969053896340118,true,true)
+        ==doctest::Approx(-.6329751043696132).epsilon(1e-12).scale(0));
+  CHECK(d::pbnbinom(8.004426120443674e84,1.169027578277658e87,39.53289638656787,70,true,false)
+        ==doctest::Approx(5.3614971390150978588e-123).epsilon(1e-11).scale(0));
+}
+
+// Here alpha is far below one ulp of size. The panels were once sized without
+// it, stepped over the peak, and gave tails 1 and 0 at the mean. Reference:
+// size and beta are so large that the count is their product over a gamma
+// variable of shape alpha, by Temme's expansion with its first correction.
+TEST_CASE("bnbinom: tails near the mean with alpha far below size") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::pbnbinom(1.2210340715991953e80,1.771275930508083e30,128338902865.04106,8.847078561393045e60,false,true)
+        ==doctest::Approx(-.69314421090508302).epsilon(1e-12).scale(0));
+}

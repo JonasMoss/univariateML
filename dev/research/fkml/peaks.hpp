@@ -1,0 +1,295 @@
+// Exhaustive four-parameter search for the ordinary-sample worker.
+// See peaks.md for the supporting inequality and coverage argument.
+#pragma once
+#include "local_derivatives.hpp"
+
+M neighborhood_hessian(const vector<I> &x, V box) {
+  // Coordinates z = t + r*x
+  auto [t, r, a, b] = box;
+  check(r.l > 0 && a.mag() <= 1 && b.mag() < 1);
+  M h{};
+  for (auto y : x) {
+    I z = t + r * y;
+    // Q grows in the left shape and decreases in the right.
+    auto root = [&](double l, double m, double n) {
+      bool flip = l > primitive(.5, m) - primitive(.5, n);
+      return flip ? 1 - probability(-l, n, m) : probability(l, m, n);
+    };
+    I p(root(z.l, a.h, b.l).l, root(z.h, a.l, b.h).h);
+    I L = ln(p), R = ln(1 - p);
+    I X = expi((0 - a) * L), Y = expi((0 - b) * R);
+    I w = inv(1 + expi((b - 1) * R - (a - 1) * L)), v = 1 - w;
+    I c = 1 - a, d = 1 - b;
+    I g = c * sq(w) * X - d * sq(v) * Y;
+    I f = c * w * X + d * v * Y;
+    I second = 0 - a * c * sq(w * X) * w - b * d * sq(v * Y) * v - 2 * w * v * sq(f);
+    I ga = sq(w) * X * (0 - 1 - c * L) + 2 * w * v * f * L;
+    I gb = sq(v) * Y * (1 + d * R) - 2 * w * v * f * R;
+    Primitive al(L.l, a.l), ah(L.h, a.h), bl(R.l, b.l), bh(R.h, b.h);
+    V u{1, y, 0 - I(ah.first.l, al.first.h), I(bh.first.l, bl.first.h)};
+    V q{0, 0, ga, gb}, l{0, 0, L, 0 - R};
+    for (int i = 0; i < 4; ++i)
+      for (int j = 0; j <= i; ++j)
+        h[i][j] = h[j][i] =
+            h[i][j] + second * u[i] * u[j] + q[i] * u[j] + q[j] * u[i] - w * v * l[i] * l[j];
+    h[2][2] = h[2][2] - g * I(al.second.l, ah.second.h);
+    h[3][3] = h[3][3] + g * I(bl.second.l, bh.second.h);
+  }
+  h[1][1] = h[1][1] - int(x.size()) / sq(r);
+  return h;
+}
+
+bool strictly_concave(const vector<I> &x, V box) {
+  M h = neighborhood_hessian(x, box);
+  for (int i = 0; i < 4; ++i) {
+    if (h[i][i].h >= 0)
+      return false;
+    for (int j = i + 1; j < 4; ++j)
+      for (int k = i + 1; k < 4; ++k)
+        h[j][k] = h[j][k] + h[j][i] * h[i][k] / (0 - h[i][i]);
+  }
+  return true;
+}
+// Tangent in standardized position, expanded around the shape midpoint.
+struct Plane {
+  I q, qa, qb, ell, ea, eb, g;
+  double error, spread;
+  Plane(double p, I a, I b) {
+    I L = logp(p), R = ln(1 - I(p));
+    Primitive A(L, a.mid()), B(R, b.mid());
+    q = A.q - B.q;
+    qa = A.first;
+    qb = 0 - B.first;
+    I X = expi((a.mid() - 1) * L), Y = expi((b.mid() - 1) * R), D = X + Y;
+    I w = X / D, v = Y / D;
+    ea = 0 - w * L;
+    eb = 0 - v * R;
+    ell = 0 - log_interval(D);
+    g = (1 - a.mid()) * sq(w) / expi(a.mid() * L) - (1 - b.mid()) * sq(v) / expi(b.mid() * R);
+    I W = inv(1 + expi((b - 1) * R - (a - 1) * L)), Vv = 1 - W;
+    I U = expi((0 - a) * L), T = expi((0 - b) * R);
+    I mix = 2 * ((1 - a) * W * U + (1 - b) * Vv * T) * W * Vv;
+    I ga = sq(W) * U * (0 - 1 - (1 - a) * L) + mix * L;
+    I gb = 0 - sq(Vv) * T * (0 - 1 - (1 - b) * R) - mix * R;
+    spread = (I(ga.mag()) * a.rad() + I(gb.mag()) * b.rad()).h;
+    error = (I(Primitive(L, a.l).second.mag()) * sq(a.rad()) * .5 +
+             I(Primitive(R, b.l).second.mag()) * sq(b.rad()) * .5)
+                .h;
+  }
+};
+
+struct Mesh {
+  I a, b;
+  double k;
+  double delta;
+  struct Item {
+    int key;
+    Plane plane;
+  };
+  vector<Item> planes;
+  Mesh(I A, I B) : a(A), b(B) {
+    k = max({0., -a.l, -b.l});
+    if (k > 0)
+      k = (I(k) / (1 + I(k))).h;
+    delta = 1.2 * a.rad();
+  }
+  // A logit grid supplies trial points only. Each tangent is valid
+  // independently of how close the selected point is to the inverse.
+  const Plane &at(double z) {
+    auto it = lower_bound(planes.begin(), planes.end(), z,
+                          [](const Item &p, double y) { return p.plane.q.mid() < y; });
+    int lo = it == planes.begin() ? -int(10 / delta) - 1 : (it - 1)->key;
+    int hi = it == planes.end() ? int(10 / delta) + 1 : it->key;
+    while (hi - lo > 1) {
+      int i = lo + (hi - lo) / 2;
+      double p = 1 / (1 + exp(-i * delta));
+      if (primitive(p, a.mid()) - primitive(1 - p, b.mid()) < z)
+        lo = i;
+      else
+        hi = i;
+    }
+    if (it != planes.begin() && (it - 1)->key == lo)
+      return (it - 1)->plane;
+    if (it != planes.end() && it->key == hi)
+      return it->plane;
+    Item item{lo, Plane(1 / (1 + exp(-(lo + .5) * delta)), a, b)};
+    check(it == planes.begin() || (it - 1)->plane.q.mid() <= item.plane.q.mid());
+    check(it == planes.end() || item.plane.q.mid() <= it->plane.q.mid());
+    return planes.insert(it, item)->plane;
+  }
+};
+
+struct Peaks {
+  using Box = BoundarySearch::Box;
+  BoundarySearch &search;
+  vector<I> &x;
+  int depth = 0;
+  bool contact = false;
+  V region;
+  Peaks(BoundarySearch &s) : search(s), x(s.x) {}
+  bool reject(Mesh &mesh, I m, I s) {
+    if ((mesh.a.l > 0 && (s - m * mesh.a).h < 0) || (mesh.b.l > 0 && (s - (1 - m) * mesh.b).h < 0))
+      return true;
+
+    if (mesh.a.l >= region[2].l && mesh.a.h <= region[2].h && mesh.b.l >= region[3].l &&
+        mesh.b.h <= region[3].h) {
+      I t = contact ? inv(mesh.a) - m / s : (.5 - m) / s, r = inv(s);
+      if (t.l >= region[0].l && t.h <= region[0].h && r.l >= region[1].l && r.h <= region[1].h)
+        return true;
+    }
+    return upper_bound_loglik(mesh, m, s) < search.threshold;
+  }
+
+  double penalty(I z) {
+    double far = max(z.l, -z.h);
+    return far > 1 ? log_interval(1 + sq(I(far))).l : logtwo.l;
+  }
+
+  double upper_bound_loglik(Mesh &mesh, I m, I s) {
+    I r = inv(s), da = mesh.a - mesh.a.mid(), db = mesh.b - mesh.b.mid();
+    I C, G, H, A, B;
+    bool endpoint = contact && mesh.a.l >= .875 && (inv(mesh.a) - m * r).h < .05;
+    I gap;
+    if (endpoint) {
+      gap = inv(mesh.a) - m * r;
+      gap.l = max(0., gap.l);
+      if (gap.h < 0)
+        return -numeric_limits<double>::infinity();
+    }
+    for (size_t i = endpoint; i < x.size(); ++i) {
+      auto y = x[i];
+      I z = (y - m) * r;
+      double target = z.mid();
+      const auto &initial = mesh.at(target);
+      double offset = (abs(initial.qa.l) + abs(initial.qb.l)) * mesh.a.rad() + z.rad();
+      const auto &p = initial.g.mag() * offset > .35
+                          ? mesh.at(target + copysign(offset, initial.g.mid()))
+                          : initial;
+      I diff = z - p.q - p.qa * da - p.qb * db;
+      I dist = diff + sym(p.error);
+      I excess = I(p.spread) * dist.mag() + I(p.g.mag()) * p.error;
+      bool concave_side =
+          (mesh.a.l >= 0 && p.g.l >= p.spread) || (mesh.b.l >= 0 && p.g.h <= -p.spread);
+      if (mesh.k > 0 && !concave_side) {
+        I d = (p.g + sym(p.spread)) * dist;
+        // Fall back to the universal density cap before the supporting
+        // line of the inverse density power approaches zero.
+        if ((mesh.k * d).h >= .75) {
+          C = C - penalty(z);
+          continue;
+        }
+        excess = excess + .5 * mesh.k * sq(I(d.mag())) / (1 - I(max(0., (mesh.k * d).h)));
+      }
+      if (excess.h > .05) {
+        double cost = penalty(z);
+        if (p.ell.h + p.g.mid() * diff.mid() + excess.h > -cost) {
+          C = C - cost;
+          continue;
+        }
+      }
+      C = C + p.ell - p.g * p.q + excess;
+      G = G + p.g;
+      H = H + p.g * y;
+      A = A + p.ea - p.g * p.qa;
+      B = B + p.eb - p.g * p.qb;
+    }
+    // Sum slopes before taking ranges. All observations share the
+    // same shapes, location and reciprocal scale.
+    I base = C + A * da + B * db;
+    I slope = H - G * m;
+    if (endpoint) {
+      // z = r*y + gap - 1/a. Keep the support constraint when
+      // optimizing the common location term.
+      // The gap is at least p + p^a/a. Bound p by gap / divisor,
+      // then use weighted AM-GM on D >= p^(a-1) + 1.
+      double cap = max(1e-30, gap.h * .5);
+      I divisor = 1 + expi((mesh.a.h - 1) * logp(cap)) / mesh.a.h;
+      double w = 1 / (1 + pow(cap, 1 - mesh.a.mid()));
+      I entropy = I(w) * logp(w) + (1 - I(w)) * ln(1 - I(w));
+      I gradient = A + G / (mesh.a.mid() * mesh.a);
+      // At fixed gap the remaining bound is affine in a. A tangent
+      // to log(gap) bounds its maximum at either shape endpoint.
+      auto bound = [&](double a) {
+        I d = I(w) * (1 - a);
+        double g0 = clamp(d.mid() / max(1e-30, -G.h), max(1e-30, gap.l), max(1e-30, gap.h));
+        return (gradient * (a - mesh.a.mid()) + d * (logp(g0) - log_interval(divisor) - 1) +
+                (G + d / g0) * gap)
+            .h;
+      };
+      base = C + entropy - G / mesh.a.mid() + max(bound(mesh.a.l), bound(mesh.a.h)) + B * db;
+      slope = H;
+    }
+    double N = x.size();
+    double r0 = clamp(-N / min(-1e-60, slope.h), r.l, r.h);
+    I upper = base + N * log_positive(r0) - N + (slope + I(N) / r0) * r;
+    return upper.h;
+  }
+  void cell(I a, I b, int level, const vector<Box> &boxes) {
+    depth = max(depth, level);
+    // Coarse boxes use probability bins before the tangent test.
+    // At finer levels use tangents directly to avoid grid resolution loss.
+    vector<Box> keep;
+    if (level >= 6) {
+      Mesh mesh(a, b);
+      for (auto box : boxes) {
+        I m = box.m, s = box.s;
+        for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
+          for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)}) {
+            check(--search.remaining >= 0);
+            if (!reject(mesh, u, v))
+              keep.push_back({u, v});
+          }
+      }
+
+    } else {
+      Envelope env(a, b);
+      for (auto box : boxes)
+        search.collect(env, false, box.m, box.s, level ? 2 : 3, keep);
+      if (level >= 2) {
+        Mesh mesh(a, b);
+        keep.erase(remove_if(keep.begin(), keep.end(),
+                             [&](auto box) {
+                               check(--search.remaining >= 0);
+                               return reject(mesh, box.m, box.s);
+                             }),
+                   keep.end());
+      }
+    }
+    if (keep.empty())
+      return;
+    check(level < (contact ? 26 : 22));
+    for (auto u : {I(a.l, a.mid()), I(a.mid(), a.h)})
+      for (auto v : {I(b.l, b.mid()), I(b.mid(), b.h)})
+        cell(u, v, level + 1, keep);
+  }
+  void run(V fit, const vector<double> &raw) {
+
+    auto extremes = minmax_element(raw.begin(), raw.end());
+    I width = I(*extremes.second) - *extremes.first;
+    I center = I(*extremes.first) + width * .5;
+    vector<I> data;
+    for (auto y : x)
+      data.push_back(y - .5);
+    for (double h = .01; h > 1e-8; h *= .5) {
+      V block{(center - fit[0]) / fit[1] + sym(h * 2), width / fit[1] + sym(h * width.l / fit[1].l),
+              fit[2] + sym(h), fit[3] + sym(h)};
+      try {
+        if (strictly_concave(data, block)) {
+          region = block;
+          break;
+        }
+      } catch (const runtime_error &) {
+        // Retry with a smaller neighborhood. No box has been excluded.
+      }
+    }
+    check(region[1].l > 0);
+    cover();
+  }
+  void cover() {
+    vector<Box> boxes;
+    for (double scale = .5; scale > search.smallest; scale *= .5)
+      boxes.push_back({I(-1, 2), I(scale * .5, scale)});
+
+    cell(I(-1, 1), I(-1, 1), 0, boxes);
+  }
+};

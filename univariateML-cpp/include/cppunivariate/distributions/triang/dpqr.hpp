@@ -9,6 +9,11 @@ inline bool triang_valid(double a,double b,double c) {
 }
 inline double dtriang(double x,double a,double b,double c,bool log=false) {
   if(!triang_valid(a,b,c)||std::isnan(x)) return std::numeric_limits<double>::quiet_NaN();
+  // An overflowing width is quartered, as in the quantile.
+  if(!std::isfinite(b-a)) {
+    const double v=dtriang(x*0.25,a*0.25,b*0.25,c*0.25,true)-1.3862943611198906188;
+    return log?v:std::exp(v);
+  }
   double v=-INFINITY;
   if(x>=a&&x<=b) {
     v=std::log(2.0)-std::log(b-a);
@@ -22,6 +27,7 @@ inline double ptriang(double q,double a,double b,double c,bool lower_tail=true,b
   if (std::isnan(q)) return special::kNaN;
   if (q<=a) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
   if (q>=b) return special::tail_probability(special::tails_from_log(special::kNegInf,false),lower_tail,log_p);
+  if(!std::isfinite(b-a)) return ptriang(q*0.25,a*0.25,b*0.25,c*0.25,lower_tail,log_p);
   const double lw=std::log(b-a);
   double ll,lu;
   if (q<=c) {

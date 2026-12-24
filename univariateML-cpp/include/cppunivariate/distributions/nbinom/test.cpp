@@ -1177,3 +1177,27 @@ TEST_CASE("weighted negative-binomial boundary likelihood survives the cell budg
   CHECK(cppunivariate::outcome(r).certified);
   CHECK(r.stop_detail.limit_loglik == doctest::Approx(2*std::log(2./(upper+2))).epsilon(1e-13));
 }
+
+#include "cppunivariate/distributions/nbinom/dpqr.hpp"
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("nbinom: tails at large counts match independent integrals") {
+  struct {double x,a,b,lower,upper;} const cases[]={
+    {99999985857864.0,100000000000000.0,0.5, -1.8410216316657053, -0.1727537815396903},
+    {999665686.0,1000,1e-06, -0.6931471829226135, -0.6931471781972772},
+    {10000000000.0,1000,1e-06, -0.0, -6703.990105586148},
+    {300000,1000,1e-06, -7114.734201429472, -0.0},
+    {1000000000000.0,0.5,1e-06, -0.0, -1000007.9801220552},
+    {9007199254740992.0,1000,1e-13, -7.419855969044354, -0.0005994150610715329}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.a);CAPTURE(c.b);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::pnbinom(c.x,c.a,c.b,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::pnbinom(c.x,c.a,c.b,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+  CHECK(cppunivariate::distributions::qnbinom(.5,1000,1e-6,true,false)==999665687);
+  CHECK(cppunivariate::distributions::pnbinom(999665687,1000,1e-6,true,false)>=.5);
+  CHECK(cppunivariate::distributions::pnbinom(999665686,1000,1e-6,true,false)<.5);
+}

@@ -220,8 +220,8 @@ stopping count, initially over 256 populations. A candidate exceeding the
 largest face by more than `1e-9*(1+abs(face))` gives a tail cutoff; every
 population below it is searched, subject to the 10^7 evaluation budget.
 The upper bound must fall below the candidate by that margin. If exploration
-finds no strict improvement, or a face matches within the margin, the best
-finite profile is returned with `certified = FALSE`.
+finds no strict improvement, or a face matches within the margin, the
+bounded search below decides what is reported.
 
 For large counts the joint exploration starts at $N=\max_i x_i$, where
 feasibility forces $K=r$. The likelihood on that boundary has decreasing
@@ -236,19 +236,38 @@ Thus each observation with $x-r\ge r+1$ bounds $P(H_x=r)$ by $4/5$
 when $K>r$. The joint exploration returns an uncertified candidate when
 it cannot exclude the remaining compositions and stopping counts.
 
+When a joint certificate does not close, `explore.hpp` searches further.
+Given `r` and `K` the population likelihood has one crossing, and given `r`
+and `N` the composition likelihood is unimodal, so either is solved exactly.
+Only `r`, and `K` when both urn counts are free, is searched on a grid: dense
+at `K=r`, geometric up to populations of about $10^{12}$, then refined around
+the separate peaks and climbed over neighbouring integers. The number of
+profiles is bounded in advance and nothing is proved about unvisited urns.
+An urn above the growing-urn face is returned uncertified. If every visited
+urn is below it, the fit is a budget stop that names the face. For
+$(5,9,2,10,5,6,5000)$ the urn with $N=5255$ has log likelihood $-58.148$, the
+one with $N=5675$ has $-57.789$, and the face has $-53.046$, approached from
+below as $N$ grows. A held population whose $(K,r)$ grid exceeds the budget
+is solved for $K$ at each visited `r` instead of scanning part of the grid.
+References are in `dev/validation/silent-failures/fits.py`.
+
 For an interior face probability `p=r/mean(x)`, the first-order coefficient
 in `t=1/N` is one half of the sum over observations of
 `x*(x-1) - r*(r-1)/p - (x-r)*(x-r-1)/(1-p)`. Its sign is a local
 diagnostic, not a global search certificate; for free `r` it applies to
 each face separately.
 
+## d/p/q/r
+
+$T\le q$ exactly when $q$ ordinary draws contain at least $r$ marked items, so both tails are hypergeometric tails. They use the outward sums described in the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md), at a cost that does not grow with the urn.
+
 ## Stop details
 
 The growing-urn face is a negative binomial translated by r, since observations count total draws. Its payload explicitly records the shift and the absence of a corresponding package family.
 
-With composition held, a constant draw count $c\le m$ attains likelihood one at $N=m$, $r=c$. This exact member also settles the case at the largest represented population. Outside such attained cases, omitting stopping counts whose feasible populations exceed the representation range leaves the finite prefix uncertified. The large-count growing-urn search retains its best finite witness when the remaining compositions and stopping counts cannot be excluded.
+With composition held, a constant draw count $c\le m$ attains likelihood one at $N=m$, $r=c$. This exact member also settles the case at the largest represented population. Outside such attained cases, omitting stopping counts whose feasible populations exceed the representation range leaves the finite prefix uncertified. The large-count growing-urn search retains its best finite witness when the remaining compositions and stopping counts cannot be excluded, unless that witness loses to the growing-urn face.
 
 The finite-grid combination sums can cancel at large counts in double-only
 arithmetic. Once the grid selects a winner, its reported likelihood uses the
-hypergeometric saddle-point identity for the mass, retaining the search and
+hypergeometric table deviance for the mass, retaining the search and
 tie decisions from the grid.

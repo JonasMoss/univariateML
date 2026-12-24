@@ -11,6 +11,8 @@ run_script <- function(script) {
 run_script("scripts/assemble_package.R")
 headers <- file.path(root, "univariateML-cpp/include")
 files <- list.files(headers, pattern = "\\.hpp$", recursive = TRUE)
+# The opt-in correct rounding headers are not used by the package.
+files <- files[!startsWith(files, "cppunivariate/correct_rounding/")]
 for (f in files) {
   dest <- file.path(pkg, "inst/include", f)
   dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)

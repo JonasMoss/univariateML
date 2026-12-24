@@ -396,6 +396,12 @@ The identity mass(k;n,p) = beta_density(p;k+1,n-k+1)/(n+1) replaces three large 
 
 Counts below 16 use the finite binomial product directly, including Poisson limits with arbitrarily large represented trial counts. Once adding one ceases to be exact, two nonnegative binomial deviances replace the shifted-beta identity. FMA retains np-k; Stirling remainders at counts at least 16 bound the normalizer truncation.
 
+### Distribution function
+
+$P(X\le q)$ is the upper tail of a beta law with shapes $q+1$ and $n-q$ at the success probability. It takes the same routes as `pbeta`, because Boost's incomplete beta loses digits as the shapes grow: the relative error was $2\times10^{-7}$ at $n=10^{13}$. Shapes above $2^{53}$ carry a second word, which moves the two-word success probability so that the distance $(a+b)x-a$ from the mean stays exact. Central tails become NaN near sizes of $10^{40}$, where the shared beta expansion no longer resolves its argument.
+
+The sampler inverts Boost's distribution function for sizes below $2\times10^5$, where it is accurate and defines the existing streams, and this one above.
+
 ## Details
 
 The trial count $n$ is a nonnegative integer and $p$ is the common success

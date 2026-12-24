@@ -1,6 +1,8 @@
 #include "test_support.hpp"
 #include "cppunivariate/distributions/st/mle.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
+#include <cmath>
+#include <limits>
 #include <vector>
 TEST_CASE("st: symmetric Student-t identity and inversion") {
  for(double nu:{1.,4.,20.})for(double x:{-5.,-1.,0.,1.,5.}) {
@@ -571,4 +573,22 @@ TEST_CASE("st: mixed-sign critical scale collapse remains unresolved") {
   CHECK(result.kind==cppunivariate::OutcomeKind::Failure);
   CHECK(result.reason==cppunivariate::OutcomeReason::Unresolved);
   CHECK_FALSE(result.certified);
+}
+
+// 80-digit references from truth.py. The standardized argument overflows.
+TEST_CASE("st: d/p/q continue where the standardized value overflows") {
+  namespace d=cppunivariate::distributions;
+  const double largest=std::numeric_limits<double>::max();
+  const auto close=[](double value,double expected) {return std::abs(value/expected-1)<=1e-12;};
+  CHECK(close(d::pst(-largest,9.331573252631996,.7608819737686242,.46507266322075,.1,true,false),4.279773970087350262e-32));
+  CHECK(close(d::dst(-largest,9.331573252631996,.7608819737686242,.46507266322075,.1,true),-784.31412076471558899));
+  CHECK(close(d::pst(-1e200,1,1e-300,3,2,true,true),-2307.5579389121666));
+  CHECK(close(d::pst(1e200,1,1e-300,3,2,false,true),-2302.5920404885873));
+  CHECK(close(d::pst(1e200,1,1e-300,3,.001,false,false),.28271294102197939));
+  CHECK(close(d::pst(-1e200,1,1e-300,-3,.001,false,false),.71728705897802061));
+  CHECK(close(d::qst(1e-32,0,1e-10,.46507266322075,.1,true,false),-4.8708706274682474013e304));
+  // The tail beyond the largest double can hold more than half of the mass.
+  CHECK(d::qst(.9588673700263515,-6.16872513096351,.7479914634930813,-8.915766009423239,1.6294873712833033e-16,true,false)
+        ==-std::numeric_limits<double>::infinity());
+  CHECK(close(d::qst(-1e-32,0,1e-10,-.46507266322075,.1,true,true),4.8708706274682474013e304));
 }

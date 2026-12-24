@@ -4,7 +4,7 @@ Dated project decisions: what was decided, why, and where the evidence is.
 Newest first. A decision that replaces an earlier one says so; the earlier
 entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
-Active work lives on the board (`~/boards/univariateML`), not here.
+Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
 ## 2026-12-22
 

@@ -413,7 +413,8 @@ TEST_CASE("zib: a rounded base zero mass does not hide the unique all-zero infla
 
 #include "cppunivariate/distributions/binom/zib_dpqr.hpp"
 TEST_CASE("zib: quantile search guards and representability") {
-  CHECK(std::isnan(cppunivariate::distributions::qzib(.5,1e308,.9,0)));
+  // The parent median; the reason is in the binom test of the same name.
+  CHECK(cppunivariate::distributions::qzib(.5,1e308,.9,0)==9.0000000000000005e307);
   CHECK(cppunivariate::distributions::qzib(.5,1e308,1,0)==1e308);
   CHECK(cppunivariate::distributions::qzib(.5,1e308,.9,1)==0);
 }

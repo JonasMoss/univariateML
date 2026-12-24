@@ -93,8 +93,10 @@ TEST_CASE("zmlogarithmic: P2 held zero share and incompatible positive component
 }
 
 #include "cppunivariate/distributions/lgser/zmlogarithmic_dpqr.hpp"
-TEST_CASE("zmlogarithmic: failed integer inversion reports NaN") {
-  CHECK(std::isnan(cppunivariate::distributions::qzmlogarithmic(.5,std::nextafter(1.,0.),.1)));
+TEST_CASE("zmlogarithmic: integer inversion at the largest probability") {
+  // The mpmath CDF of dev/validation/silent-failures/counts-b.py is 1.3e-9
+  // below one half at the previous count and 2.2e-9 above it here.
+  CHECK(cppunivariate::distributions::qzmlogarithmic(.5,std::nextafter(1.,0.),.1)==6922249);
 }
 
 #include "roundtrips.hpp"
@@ -102,4 +104,20 @@ TEST_CASE("zmlogarithmic: modifier four-mode round trips") {
  mltest::modifier_roundtrips("zmlogarithmic",
  [](double x,const std::vector<double>& p,bool l,bool g){return cppunivariate::distributions::pzmlogarithmic(x,p[0],p[1],l,g);},
  [](double x,const std::vector<double>& p,bool l,bool g){return cppunivariate::distributions::qzmlogarithmic(x,p[0],p[1],l,g);});
+}
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("zmlogarithmic: tails near probability one") {
+  struct {double x,rest,lower,upper;} const cases[]={
+    {1,9.99999999995449e-06, -1.1547271221944098, -0.3785459821520955},
+    {300000,9.99999999995449e-06, -0.0008503658225110412, -7.070269074422989}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::pzmlogarithmic(c.x,1-c.rest,.25,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::pzmlogarithmic(c.x,1-c.rest,.25,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
 }

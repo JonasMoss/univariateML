@@ -376,9 +376,12 @@ uncertified legacy decisions when the search converges.
 ## d/p/q/r
 
 At large degrees of freedom, direct Student tails avoid a beta argument whose
-complement has rounded away. A normal-tail bridge covers the region where
-its relative correction is below binary64 accuracy; unsupported tail
-calculations return NaN. The
+complement has rounded away. From df=1e8 a tail at z is the density at z times
+the integral over s of exp(-(df+1)/2 log1p(((z+s)^2-z^2)/(df+z^2))), taken by
+quadrature, with the log density in two words. The difference 1-z of the beta
+coordinate is never formed: at df=1e17 it had lost every digit, and log P at
+z=-150.77 was wrong. A calculation that does not converge returns NaN.
+References: `dev/validation/silent-failures/special.py`. The
 [extreme-shape checks](../../../../../dev/research/evaluations/2026-11-09-tail-extreme-data/run-targeted.sh)
 cover the half-t, standardized-t and skew-t consumers as well.
 
@@ -391,8 +394,8 @@ formed in two words, on the natural scale where it is in range. The quantile
 radius is the square root of the two-word odds from the
 [beta quantile refinement](../beta/README.md#quantile-refinement),
 and a probability near one half is inverted from the central mass. From
-df=1e8 the central mass uses a series, and other quantiles take one Newton
-step from the large-df start.
+df=1e8 the central mass uses a series, and other quantiles solve for log z by
+Newton steps on the direct tail.
 
 ## Finite joint free-shape profiles
 

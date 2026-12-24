@@ -3,7 +3,7 @@
 
 Set CXX17 = <python3> <absolute-path>/benchmark_compile.py in a private
 R_MAKEVARS_USER, CXX17FLAGS = -g -O2, and UMVL_COMPILE_LOG to a JSONL path.
-Run R CMD INSTALL --preclean from a fresh package copy under one CPU slot,
+Run R CMD INSTALL --preclean from a fresh package copy on one core,
 with MAKEFLAGS=-j1 and CCACHE_DISABLE=1. This launcher bypasses ccache.
 Each record covers one compiler invocation and includes child peak RSS.
 """

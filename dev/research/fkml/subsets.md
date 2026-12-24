@@ -1,0 +1,153 @@
+# Held FKML parameters and generic uniqueness
+
+Written results for [#114](https://github.com/JonasMoss/univariateML/issues/114).
+Use the [FKML coordinates and one-sided endpoint density](theory.md).
+Every shape, held or free, belongs to the fitted square. Samples are finite
+and nonempty. Holding a median or IQR gives different constraints.
+
+## Almost-everywhere uniqueness conditional on attainment
+
+Fix the holds and positive integer counts at $m$ ordered distinct levels.
+Let $d$ be the number of free parameters. For $m>2d$, outside a Lebesgue
+null set of level vectors, there is at most one positive global maximizer,
+with the following exception. When scale is held and a uniform member
+is feasible, exactly the feasible uniforms maximize. With location
+free, their locations form $[x_m-\sigma,x_1+\sigma]$. With location held
+there is only one. This includes all boundary shapes and support contacts.
+
+**Proof.** Consider two parameters whose spatial log-density
+derivatives agree on an open interval interior to both supports.
+The densities are proportional there, so their CDFs satisfy $F_2=cF_1+e$
+there, $c>0$. Differentiating the corresponding quantile identity gives
+
+$$
+\sigma_1[u^{a_1-1}+(1-u)^{b_1-1}]
+=c\sigma_2[(cu+e)^{a_2-1}+(1-cu-e)^{b_2-1}].
+$$
+
+Extend this analytic identity on the intersection of the maximal
+open intervals obtained by requiring each **nonconstant** power's base
+positive. A missing constraint gives an infinite end. Every finite end
+has divergence, so the intervals coincide. With two finite ends
+this forces $c=1,e=0$, giving identical quantiles by analyticity and
+hence identical parameters by [identification](theory.md). With only
+the left end finite, $e=0$ and the powers at zero must agree. Comparing
+constant terms gives $\sigma_1=c\sigma_2$, then $c^{a_1-1}=1$, hence
+$c=1$. Reflect for just a right end. With neither end finite both are
+uniform. Thus for distinct parameters except two uniforms the spatial
+scores coincide only at isolated interior points.
+
+The dimension argument uses standard o-minimal results (Wilkie's theorem
+for the real exponential field, differentiable cell decomposition and the
+fiber dimension theorem). Quantiles, inverse graphs, endpoint conventions,
+positive likelihood and the relation of global optimality are definable
+there, including at zero shape. On the definable set of level vectors
+admitting two distinct positive maximizers other than a pair of uniforms,
+the optimized log likelihood is a finite definable function. Partition
+into cells on which it is differentiable. Lower dimensional cells are
+null. On each open cell, vary a single level interior to both fitted
+supports, holding the two parameter vectors fixed at their original values.
+Both resulting log likelihoods touch the differentiable optimized value
+from below. Their derivatives agree, so the spatial scores agree after
+cancelling the positive count. Every other level is an endpoint of at
+least one fit.
+
+For each fixed distinct parameter pair under consideration, the possible
+levels satisfying these necessary conditions form a finite set by
+definability and isolation, including the at most four endpoints.
+Restrict the incidence set of maximizing pairs and level vectors to
+the open differentiability cells above. It has dimension at most $2d$
+by finite fibers over parameter pairs. Its sample projection covers
+those cells and cannot have larger dimension.
+This rules out an open cell when $m>2d$ and proves the null-set claim.
+
+At fixed scale every nonuniform density is strictly below $1/(2\sigma)$
+in its interior. An endpoint can equal this only at shape one on that
+side, hence at most one level can have equality. For $m\ge2$ a feasible
+uniform therefore strictly beats all nonuniform members. With scale free
+the narrowest feasible uniform is unique for distinct levels (use the
+midrange or the held center), so two uniform winners are impossible.
+
+## All 15 subsets
+
+Letters denote free coordinates. The last column is sufficient for the
+theorem above, including its interval exception.
+
+| Free coordinates (one fit per group in a row) | Existence rule | Distinct levels |
+|---|---|---:|
+| $\mu$ or $a$ or $b$ | fixed scale | 3 |
+| $\sigma$ | fixed center | 3 |
+| $(\mu,a)$ or $(\mu,b)$ or $(a,b)$ | fixed scale | 5 |
+| $(\mu,\sigma)$ | movable center | 5 |
+| $(\sigma,a)$ or $(\sigma,b)$ | fixed center | 5 |
+| $(\mu,a,b)$ | fixed scale | 7 |
+| $(\sigma,a,b)$ | fixed center | 7 |
+| $(\mu,\sigma,a)$ or $(\mu,\sigma,b)$ | movable center | 7 |
+| $(\mu,\sigma,a,b)$ | movable center | 9 |
+
+## Existence rules
+
+**Fixed scale.** Set free shapes to zero. A held positive left shape requires
+$\mu\le x_1+\sigma/a$, strictly if $a<1$. A held positive right shape
+requires $\mu\ge x_m-\sigma/b$, strictly if $b<1$. Intersect with allowed
+centers. Empty means no positive likelihood. Otherwise a maximum exists by
+upper semicontinuity and decay at infinity from the
+[compact-branch bounds](../evaluations/2026-11-25-gld-math-report.md).
+
+**Free scale.** Large scales give feasibility. Only collapse onto an
+observed level $t$ can compete at infinity by the same bounds. With fixed
+center only $t=\mu$ is eligible. With movable center test every level.
+Write $k$ for its multiplicity and $n_L,n_R$ for counts strictly to each
+side. On each occupied side let $-A_j$ be the smallest allowed shape
+(free gives $A_j=1$). If any occupied side has $A_j\le0$, that collapse
+has zero limiting height. Otherwise compute, omitting empty sides,
+
+$$
+h_t=\sum_j n_j/A_j-k.
+$$
+
+Any negative exponent gives unboundedness. If all are positive or
+excluded, a finite maximum exists. For zero exponents compare with the
+largest such ceiling
+
+$$
+B_t=H_t^k\prod_{j=L,R}\prod_{x_i\text{ on side }j}
+  (A_j |x_i-t|)^{-1-1/A_j}.
+$$
+
+Here $H_t$ is the maximum standardized density with occupied shapes at
+their minima. With center held evaluate at standardized zero and set any
+unoccupied free shape to one. With movable center
+set unoccupied free shapes to one and maximize over the closed probability
+interval, using one-sided limits. A finite maximum exists iff a finite
+feasible point reaches or exceeds the largest ceiling. Equality counts as
+attainment. This comparison can remain numerically undecided.
+
+**Proof.** On an occupied left side let $z=(x-\mu)/\sigma$
+tend to $-\infty$ and $u$ be its inverse. Necessarily $u\to0$ uniformly
+over the square. The opposite primitive is $O(u)$. Along a subsequence
+with negative limiting shape put $B=-a$. Then
+$|z|\sim u^{-B}/B$ and $g(z)\sim u^{1+B}$. Thus
+$|z|^{1+1/A}g(z)$ has limsup at most $A^{-1-1/A}$ since
+$u^{1-B/A}\le1$, with equality for fixed $B=A$ and zero limit
+if $\lim B<A$. At a zero limiting shape the decay beats any power
+$p>0$. Eventually $a\ge-\epsilon$ and $a\le1/2$ give
+$|z|=O(u^{-\epsilon})$ and $g\le u^{1/2}$, with $\epsilon p<1/2$.
+A positive limiting shape precludes this tail. Reflect for the right side.
+
+Thus only minimal occupied shapes can contribute to a positive critical
+limit. For tied factors use compactness of inverse probabilities and upper
+semicontinuity. At fixed probability increasing an unoccupied shape
+decreases the derivative, giving the movable-center maximum. With center
+held the inverse solves $q(u)=0$, an interior solution. If the left
+side is occupied and the right free and empty, increasing $b$ to one
+decreases $q$ pointwise and hence increases the root $u$. The first
+term $u^{a-1}$ of $D$ then decreases and the second term becomes its
+minimum one. Reflect for the opposite case. All maxima defining
+$H_t$ exist by compactness. Realize the bound with these fixed shapes
+and $\mu=t-\sigma q(u)$ at a maximizing probability (or $\mu=t$ when
+held). A positive-density endpoint has finite quantile, so this
+construction includes possible contact with the tied level. The same paths
+prove divergence for negative exponents. The remaining claim follows by
+compactness of maximizing sequences above the ceiling or by an explicit
+equality witness.

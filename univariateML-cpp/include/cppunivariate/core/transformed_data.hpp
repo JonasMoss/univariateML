@@ -49,6 +49,14 @@ inline double log_ratio(double x,double anchor) {
     return std::log(ratio);
   return std::log(x)-std::log(anchor);
 }
+// log((1-x)/(1-anchor)) on (0,1). Near equality the difference of the
+// observations keeps relative accuracy. Elsewhere the ratio does: 1-x is
+// exact above 1/2 and has one rounding below. The log1p form must not be
+// used there, since its argument tends to -1 as x tends to 1.
+inline double log_complement_ratio(double x,double anchor) {
+  const double d=(anchor-x)/(1-anchor);
+  return std::abs(d)<.5?std::log1p(d):std::log((1-x)/(1-anchor));
+}
 struct Sum {
   double hi=0,lo=0;
   void push(double x){
@@ -72,8 +80,8 @@ inline Logs logs(span x,bool logit=false) {
   for(double v:x){
     double d=log_ratio(v,x[0]);
     if(logit) {
-      // 1-v may round for tiny v: log1p retains that complement.
-      d-=std::log1p((x[0]-v)/(1-x[0]));
+      // Both terms have the sign of v-x[0], so nothing cancels.
+      d-=log_complement_ratio(v,x[0]);
       jac.push(-std::log(v)-std::log1p(-v));
     } else jac.push(-std::log(v));
     r.delta.push_back(d);total.push(d);

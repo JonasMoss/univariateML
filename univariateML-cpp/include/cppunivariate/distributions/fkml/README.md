@@ -1,0 +1,132 @@
+---
+id: fkml
+name: Generalized lambda (FKML)
+stage: dpqr
+support:
+  type: real
+  lower: "if (a > 0) mu - sigma/a else -Inf"
+  upper: "if (b > 0) mu + sigma/b else Inf"
+  closed: [true, true]
+  endpoint_log_density:
+    lower: "if (a == 1) -log(2) - log(sigma) else -Inf"
+    upper: "if (b == 1) -log(2) - log(sigma) else -Inf"
+params:
+- {name: mu, symbol: '\mu', role: location, domain: '(-inf, inf)', simulate: 0, kind: regular}
+- {name: sigma, symbol: '\sigma', role: scale, domain: '(0, inf)', simulate: 1, kind: regular}
+- {name: a, symbol: a, role: shape, domain: '[-1, 1]', simulate: 0, kind: regular}
+- {name: b, symbol: b, role: shape, domain: '[-1, 1]', simulate: 0, kind: regular}
+r:
+  density: dfkml
+  sampler: rfkml
+log_density: '-log(sigma) - log(u**(a-1) + (1-u)**(b-1))'
+inference_numeric:
+- regime: shapes below one half
+  condition: 'Both shapes are in [-1, 1/2).'
+  available: false
+  reason: 'No numerical covariance path is available. Active lower bounds require constrained inference.'
+  classification: 'dev/research/fkml/asymptotics.md#coordinates-and-scope'
+- regime: moving endpoints below contact
+  condition: 'At least one shape is at least 1/2 and both shapes are below 1.'
+  available: false
+  reason: 'The endpoint rates depend on which coordinates can move. Numerical inference is unavailable.'
+  classification: 'dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds'
+- regime: contact
+  condition: 'At least one shape equals 1.'
+  available: false
+  reason: 'There is no numerical inference procedure for endpoint contacts or the uniform corner.'
+  classification: 'dev/research/fkml/contact.md#fkml-with-a-contact-edge'
+summary: The FKML generalized lambda distribution allows different tail shapes on the two sides of a location-scale model.
+classification: specialist
+classification_reason: Quantile models for asymmetric errors can combine a bounded tail with a heavy tail.
+group: skewed and robust location-scale
+construction: [location-scale, generalisation]
+areas: [robust modelling, measurement and errors]
+relations: {}
+---
+
+The Freimer–Kollia–Mudholkar–Lin (FKML) generalized lambda distribution
+extends [Tukey lambda](../tlambda/README.md) with a separate shape for
+each tail. It can model errors whose extremes differ substantially on the
+two sides.
+
+## Details
+
+For $0<u<1$, write $T_t(u)=(u^t-1)/t$ with $T_0(u)=\log u$. The quantile is
+
+$$
+Q(u)=\mu+\sigma q(u),\qquad q(u)=T_a(u)-T_b(1-u).
+$$
+
+Here $\sigma$ multiplies the standardized quantile. In the convention
+using four lambdas, $\sigma=1/\lambda_2$. The default parameters
+$(\mu,\sigma,a,b)=(0,1,0,0)$ give the standard logistic distribution.
+The density expression uses $u=F(x)$, the solution of $Q(u)=x$ in the
+interior. This solution is unique because
+$Q'(u)=\sigma[u^{a-1}+(1-u)^{b-1}]>0$.
+
+The implementation covers the square $[-1,1]^2$. The left shape $a$
+and right shape $b$ each give a power-law tail below zero, exponential
+decay at zero and a finite endpoint above zero. At a finite endpoint
+the density tends to zero for a shape below one and to $1/(2\sigma)$
+at one. Equal shapes recover the symmetric Tukey family. At $a=b=1$
+the law is uniform on $[\mu-\sigma,\mu+\sigma]$.
+
+For unequal shapes the median generally differs from $\mu$. To compare
+shapes at a common median $m$ and interquartile range $s>0$, use
+
+$$
+\sigma=\frac{s}{q(3/4)-q(1/4)},\qquad
+\mu=m-\sigma q(1/2).
+$$
+
+## See also
+
+The [identification proof](../../../../../dev/research/fkml/theory.md#identification-on-the-fitted-square)
+explains how the two tails determine the shapes.
+The [moving-shape analysis](../../../../../dev/research/fkml/transitions.md)
+derives the critical and contact transitions for the all-free global
+MLE when each shape approaches one of these two thresholds.
+The [likelihood analysis](../../../../../dev/research/evaluations/2026-11-25-gld-math-report.md)
+explains the choice of the square, including why unrestricted likelihood
+can diverge. The [research prototype](../../../../../dev/research/fkml/README.md)
+includes [global uniform certificates](../../../../../dev/research/fkml/global_uniform.md)
+and a [nonuniform corner theorem](../../../../../dev/research/fkml/global_corner.md)
+for the fitted square. The [shape cover](../../../../../dev/research/fkml/shape_cover.md)
+excludes regions using quantile spacings. A [local curvature check](../../../../../dev/research/fkml/interior.md)
+and [stationary-point exclusion](../../../../../dev/research/fkml/exclusion.md)
+prove a unique interior global maximum for the symmetric example.
+The [asymmetric example](../../../../../dev/research/fkml/edge.md) has a unique
+global maximum on the left contact edge. The [research fitter](../../../../../dev/research/fkml/certified.md)
+computes sample-specific bounds and attempts global exclusion for new data.
+[Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
+the global likelihood and rank bounds for irregular spacings.
+[Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
+strict local maxima and can exclude all four shape edges on ordinary samples.
+A [four-parameter search](../../../../../dev/research/fkml/peaks.md)
+can then certify global uniqueness, including on normal and logistic
+samples of sizes 30, 50 and 100. The
+[contact search](../../../../../dev/research/fkml/contact_fit.md)
+certifies the three symmetric half-shape samples at those sizes,
+including a right contact at size 50. Incomplete searches retain
+the global warning.
+The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
+verify the centered power criterion and its limiting maximizer in Lean.
+For two strictly fractional true shapes Lean proves global consistency
+in probability, measurable selection and independent Poisson endpoint
+limits over the full fitted square. The two shape errors have a joint
+Gaussian limit after root-n scaling, independent of both endpoint roots.
+Lean also verifies the [likelihood-ratio limit](../../../../../dev/research/fkml/fractional_lean.md#likelihood-ratio-limit)
+against truth. The Gaussian quadratic and two optimized Poisson gains
+are independent. A maximum exists for every pairwise distinct sample
+of size at least three. The selector maximizes
+almost surely for all such sizes, even when maximizers are nonunique.
+For [shape profiles](../../../../../dev/research/fkml/fractional_lean.md#shape-profiles-and-confidence-sets)
+with free location and scale, Lean verifies chi-square limits and pointwise
+coverage of the inverted tests. With both shapes free, the
+[physical profiles](../../../../../dev/research/fkml/fractional_lean.md#fixed-location-and-scale)
+also give chi-square limits and pointwise coverage for location, scale
+or both. The [combined holds](../../../../../dev/research/fkml/fractional_lean.md#combined-physical-and-shape-holds)
+complete the endpoint and likelihood-ratio laws for all 15 nonempty
+free subsets in the two-fractional regime. When only one coordinate
+is free the likelihood ratio retains a Poisson term.
+This dossier provides distribution functions only.

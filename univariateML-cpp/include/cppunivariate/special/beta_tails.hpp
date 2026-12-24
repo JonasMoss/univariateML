@@ -8,17 +8,42 @@
 namespace cppunivariate { namespace missing_detail {
 // Shared beta log-coordinate bridge. Contract and numerical limitations:
 // dev/research/evaluations/2026-10-31-step7-routines.md (repository root).
+typedef special::compensated_log::Number Number;
 inline double softplus(double x) { return std::fmax(x,0)+std::log1p(std::exp(-std::abs(x))); }
 inline double logprob(double p,bool log_p) {
  if(std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return std::numeric_limits<double>::quiet_NaN();
  return log_p ? p : std::log(p);
 }
-// Evaluate the favourable incomplete-beta continued fraction. The prefactor
-// remains in log coordinates even when exp(lx) underflows to zero.
+// r in I_x(c,d)=x^c*y^d*r/B(c,d) by Didonato and Morris's fraction (TOMS 708,
+// bfrac). lambda=(c+d)*y-d>=0 is supplied, because x near one would cancel it.
+inline double beta_fraction(double x,double y,double c,double d,double lambda) {
+ if(!(lambda>=0) || !std::isfinite(lambda)) return special::kNaN;
+ const double start=1+lambda,ratio=d/c,c1=1+1/c;
+ double p=1,q=c+1,an=0,bn=1,an1=1,bn1=start/c1,r=c1/start;
+ for(int n=1;n<=10000;++n) {
+  double t=n/c,e=c/q;
+  const double w=n*(d-n)*x;
+  const double alpha=(p*(p+ratio)*e*e)*(w*x);
+  e=(1+t)/(c1+t+t);
+  const double beta=n+w/q+e*(start+n*(1+y));
+  p=1+t;q+=2;
+  t=alpha*an+beta*an1;an=an1;an1=t;
+  t=alpha*bn+beta*bn1;bn=bn1;bn1=t;
+  const double next=an1/bn1;
+  const bool converged=std::abs(next-r)<=2e-16*next;
+  r=next;
+  if(converged) return r>0?r:special::kNaN;
+  an/=bn1;bn/=bn1;an1=r;bn1=1;
+ }
+ return special::kNaN;
+}
+// Log of a tail p that the backend gives to full precision, or else from its
+// expansion. The prefactor remains in log coordinates even when exp(lx)
+// underflows to zero.
 inline double beta_logit_density(double t,double a,double b,double coordinate_error);
 inline double beta_small(double lx,double ly,double a,double b,double p) {
  const double x=std::exp(lx);
- if(p>=1e-290 && lx>std::log(std::numeric_limits<double>::min())) return std::log(p);
+ if(p>=special::ibeta_smallest && lx>std::log(std::numeric_limits<double>::min())) return std::log(p);
  const double prefix=a>=16 && b>=16
    ? beta_logit_density(lx-ly,a,b,0)
    : a*lx+b*ly-cppunivariate::special::log_beta_positive(a,b);
@@ -37,7 +62,8 @@ inline double beta_small(double lx,double ly,double a,double b,double p) {
    }
    return cppunivariate::special::kNaN;
  }
- return prefix+std::log(cppunivariate::special::fs_beta_fraction(a,b,x)/a);
+ const double y=std::exp(ly);
+ return prefix+std::log(beta_fraction(x,y,a,b,x<=y?a-(a+b)*x:(a+b)*y-b));
 }
 // Two large shapes from rounded log coordinates. The tail multiplies their
 // rounding error by its slope, so refuse where that can exceed the contract.
@@ -53,6 +79,8 @@ inline double beta_large_log(double lx,double ly,double a,double b,bool lower) {
  if(!(error/t.mills<=2.5e-11*std::max(1.0,std::abs(t.log)))) return special::kNaN;
  return lower==small_lower?t.log:special::fs_log1mexp(t.log);
 }
+constexpr double beta_small_shape=1.0/32;
+inline Number log_beta_defect(double A,double B);
 inline double beta_log(double lx,double ly,double a,double b,bool lower) {
  // Exact unit/two-shape antiderivatives bypass backend normalizers that
  // lose relative tail accuracy when long-double promotion is unavailable.
@@ -80,6 +108,15 @@ inline double beta_log(double lx,double ly,double a,double b,bool lower) {
  }
  if(a==2) return beta_log(ly,lx,b,a,!lower);
  if(special::beta_large::applies(a,b)) return beta_large_log(lx,ly,a,b,lower);
+ // A coordinate below the normal range has no digits left, and a small shape
+ // keeps its tail visible: I_x(a,b)=x^a/(a*B(a,b)) up to relative a*b*x.
+ if(a<=beta_small_shape && lx<-690 && lx+std::log1p(b)<-40) {
+  const Number defect=log_beta_defect(a,b);
+  const auto tails=cppunivariate::special::tails_from_log_hazard(
+    std::log(a)+std::log((defect.high-lx)+defect.low),true);
+  return lower?tails.lower:tails.upper;
+ }
+ if(b<=beta_small_shape && ly<-690 && ly+std::log1p(a)<-40) return beta_log(ly,lx,b,a,!lower);
  const double p=lx<-.6931471805599453 ? cppunivariate::special::ibeta(a,b,std::exp(lx)) : cppunivariate::special::ibetac(b,a,std::exp(ly));
  const double q=ly<-.6931471805599453 ? cppunivariate::special::ibeta(b,a,std::exp(ly)) : cppunivariate::special::ibetac(a,b,std::exp(lx));
  if(p<=q) {
@@ -135,7 +172,9 @@ inline double beta_logit_density(double t,double a,double b,double coordinate_er
    const double ratio=a/b;
    const double mode_error=8*std::numeric_limits<double>::epsilon()*(std::abs(mode)+(ratio>=.5 && ratio<=2?0:1));
    const double error=coordinate_error+mode_error;
-   const double margin=std::abs(a*u)*error+.5*(a+b)*error*error;
+   // The log density has slope a*u and curvature n*p*q, p and q the two
+   // coordinates. |u|,|v|<=1/2 bounds the latter by 2.25*a*b/n<=2.5*min(a,b).
+   const double margin=std::abs(a*u)*error+1.25*std::min(a,b)*error*error;
    if(margin>1e-12*std::max(1.0,std::abs(value))) return special::kNaN;
    return value;
   }
@@ -155,7 +194,7 @@ inline double compensated_beta_logit_density(special::compensated_log::Number t,
  const double value=centered_beta_logit_density(a,b,u,v);
  const double error=input_error+special::compensated_log::margin(std::abs(std::log(a))+std::abs(std::log(b)))
      +8*std::numeric_limits<double>::epsilon()*std::abs(d);
- const double margin=std::abs(a*u)*error+.5*(a+b)*error*error;
+ const double margin=std::abs(a*u)*error+1.25*std::min(a,b)*error*error;
  return margin<=1e-11*std::max(1.0,std::abs(value))?value:special::kNaN;
 }
 // Retain q*(x-location)-p*scale before either ratio or beta coordinate
@@ -202,6 +241,15 @@ inline bool symmetric_beta_logit_quantile(double input,double a,double b,
  if(std::isfinite(d) && (a*d)*d<=1e-12) {answer=d;return true;}
  return false;
 }
+// beta_log at a log odds, or where it refuses because the rounded logit is too
+// coarse, at the binary64 coordinate nearest to it.
+inline double beta_log_at_logit(double t,double a,double b,bool lower);
+inline double beta_point_density(double s,double A,double B);
+inline double beta_density_at_logit(double t,double a,double b) {
+ const double value=beta_logit_density(t,a,b,0);
+ if(!std::isnan(value)) return value;
+ return beta_point_density(std::exp(-softplus(std::abs(t))),t<0?a:b,t<0?b:a);
+}
 // Newton steps inside a sign bracket [lo,hi] of the log tail. True once a step
 // is within rounding of t. False leaves the tightened bracket to bisection. If
 // a tail fails the original bracket is restored, since bisection may not need
@@ -215,7 +263,7 @@ inline bool beta_logit_newton(double &lo,double &hi,double lp,double a,double b,
   const double v=value(t);
   if(std::isnan(v)) {lo=first;hi=last;return false;}
   if(lower ? v<lp : v>lp) lo=t; else hi=t;
-  const double step=(lower?lp-v:v-lp)*std::exp(v-beta_logit_density(t,a,b,0));
+  const double step=(lower?lp-v:v-lp)*std::exp(v-beta_density_at_logit(t,a,b));
   const double next=t+step;
   if(std::abs(step)<=4*std::numeric_limits<double>::epsilon()*std::abs(t)) {answer=next;return true;}
   t=next>lo && next<hi ? next : lo*.5+hi*.5;
@@ -231,7 +279,7 @@ inline double beta_logit_q(double lp,double a,double b,bool lower) {
  if(special::beta_large::applies(a,b))
   return special::log_positive_ratio(a,b)+special::beta_large::quantile_offset({lp,0},lower,a,b).high;
  double lo=-1,hi=1;
- auto value=[&](double t) {return beta_log(-softplus(-t),-softplus(t),a,b,lower);};
+ auto value=[&](double t) {return beta_log_at_logit(t,a,b,lower);};
  for(int i=0;i<1024 && (lower ? value(lo)>lp : value(lo)<lp);++i) lo*=2;
  for(int i=0;i<1024 && (lower ? value(hi)<lp : value(hi)>lp);++i) hi*=2;
  const double vl=value(lo), vh=value(hi);
@@ -256,7 +304,6 @@ inline double beta_logit_q(double lp,double a,double b,bool lower) {
 // from the coordinate s<=1/2 nearest an endpoint on its natural scale and
 // compares the tail there with the caller's own probability. Newton's step is
 // kept as a second word, so odds, powers and roots of s round only once.
-typedef special::compensated_log::Number Number;
 // 1-exp(x) for x<0. expm1 alone would round a complement that a large shape
 // then magnifies.
 inline Number one_minus_exp(Number x) {
@@ -291,7 +338,6 @@ struct BetaPoint {
 // log(A*B(A,B))/A for 0<A<=1/32. Subtracting log gammas would leave an
 // absolute error of order epsilon/A. The midpoint series divides by A exactly
 // and omits less than 1e-15, and log1p(A/B)/A keeps a second word.
-constexpr double beta_small_shape=1.0/32;
 inline Number log_beta_defect(double A,double B) {
  namespace cl=special::compensated_log;
  const double w=1+B+.5*A,h=.5*A,h2=h*h;
@@ -329,32 +375,13 @@ inline Number beta_log_normalizer(double c,double d) {
 }
 // log(tail) in two words where the backend underflows or, with a huge shape,
 // loses digits. u is the tail's own coordinate and v its complement; c and d
-// are their shapes. The fraction is Didonato and Morris's (TOMS 708, bfrac),
-// started from lambda=(c+d)*v-d so that u near one does not cancel.
+// are their shapes.
 inline Number beta_deep_log(Number u,Number v,double c,double d) {
  namespace cl=special::compensated_log;
  const Number offset=cl::add(cl::multiply(cl::sum(c,d),v),{-d,0});
  const double lambda=offset.high+offset.low,x=u.high,y=v.high;
- if(!(lambda>=0) || !std::isfinite(lambda)) return {special::kNaN,0};
- const double start=1+lambda,ratio=d/c,c1=1+1/c;
- double p=1,q=c+1,an=0,bn=1,an1=1,bn1=start/c1,r=c1/start;
- bool converged=false;
- for(int n=1;n<=10000;++n) {
-  double t=n/c,e=c/q;
-  const double w=n*(d-n)*x;
-  const double alpha=(p*(p+ratio)*e*e)*(w*x);
-  e=(1+t)/(c1+t+t);
-  const double beta=n+w/q+e*(start+n*(1+y));
-  p=1+t;q+=2;
-  t=alpha*an+beta*an1;an=an1;an1=t;
-  t=alpha*bn+beta*bn1;bn=bn1;bn1=t;
-  const double next=an1/bn1;
-  converged=std::abs(next-r)<=2e-16*next;
-  r=next;
-  if(converged) break;
-  an/=bn1;bn/=bn1;an1=r;bn1=1;
- }
- if(!converged || !(r>0)) return {special::kNaN,0};
+ const double r=beta_fraction(x,y,c,d,lambda);
+ if(std::isnan(r)) return {special::kNaN,0};
  const Number lu=cl::logarithm(u),lv=cl::logarithm(v);
  // Near the mode of two large shapes the powers cancel the normalizer.
  if(c>=16 && d>=16 && lambda<=.5*std::min(c,d) && !beta_integer_shape(c,d))
@@ -449,7 +476,7 @@ inline BetaPoint beta_polish(double t,const BetaTarget &target,double a,double b
   if(!(std::abs(ls.high+std::abs(t))<=1e-8*std::abs(t))) return plain;
   return {{0,0},side?ls:cl::negative(ls),side,false};
  }
- const bool deep=target.small<1e-290 || beta_integer_backend(same,a,b);
+ const bool deep=target.small<special::ibeta_smallest || beta_integer_backend(same,a,b);
  double previous=1e-3;
  for(int i=0;i<6;++i) {
   const Number u{s,0},v=cl::sum(1,-s);
@@ -581,13 +608,19 @@ inline BetaTail beta_tail(Number s,bool s_lower,double a,double b) {
  double tail=special::ibeta(A,B,s.high);
  const bool same=tail<=.5;
  if(!same) tail=special::ibetac(A,B,s.high);
- if(tail>=1e-290 && !beta_integer_backend(same,a,b)) {
+ if(tail>=special::ibeta_smallest && !beta_integer_backend(same,a,b)) {
   const double shift=std::exp(beta_point_density(s.high,A,B))/(1-s.high)*(s.low/s.high);
   if(std::abs(shift)<=1e-6*tail) return {tail+(same?shift:-shift),{0,0},same==s_lower,false};
  }
  const Number v=cl::add({1,0},cl::negative(s));
  const Number lt=same?beta_deep_log(s,v,A,B):beta_deep_log(v,s,B,A);
  return {special::kNaN,lt,same==s_lower,true};
+}
+inline double beta_log_at_logit(double t,double a,double b,bool lower) {
+ const double value=beta_log(-softplus(-t),-softplus(t),a,b,lower);
+ const double s=std::exp(-softplus(std::abs(t)));
+ if(!std::isnan(value) || !(s>=1e-305)) return value;
+ return beta_tail({s,0},t<0,a,b).probability(lower,true);
 }
 // The same at two-word odds lower/upper. Odds outside the normal range, and
 // anything unresolved, stay with the logarithmic bridge.

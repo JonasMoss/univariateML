@@ -59,7 +59,7 @@ Usage:
                  [--dps 50] [--budget 4000] [--prune | --add REF [--match RE]]
 NATIVE and DOUBLE are as for fit-judge.py. Failures are keyed
 'cert-replay:<comparison>|mode|family|source|case' and compared with
-strict-known.json. Reserve one CPU slot per job.
+strict-known.json. Each job uses one core.
 """
 import argparse, collections, gzip, hashlib, heapq, json, math, re, sys, time
 from fractions import Fraction

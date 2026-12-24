@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare overlapping tail paths against mpmath; run with CPU slot lock."""
+"""Compare overlapping tail paths against mpmath."""
 from pathlib import Path
 import json,math,subprocess
 import mpmath as mp

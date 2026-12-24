@@ -4,10 +4,12 @@
 #include <cmath>
 #include <limits>
 namespace cppunivariate { namespace distributions {
-// Keep the ordinary lattice arithmetic; halve only an overflowing finite
-// difference. The half-difference fits even for opposite binary64 endpoints.
+// Keep the ordinary lattice arithmetic, with the part of the offset that x+offset
+// loses above 2^53 added last. Halve only an overflowing finite difference: the
+// half-difference fits even for opposite binary64 endpoints.
 inline double dnorm_standardize(double x, double offset, double mean, double sd) {
-  const double delta = x + offset - mean;
+  const double edge = x + offset;
+  const double delta = (edge - mean) + (std::isfinite(edge) ? special::addition_residual(x, offset, edge) : 0);
   if (std::isfinite(delta) || !std::isfinite(x)) return delta / sd;
   return ((x * 0.5 - mean * 0.5) / sd) * 2;
 }

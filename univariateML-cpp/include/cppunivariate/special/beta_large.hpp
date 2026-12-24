@@ -127,7 +127,16 @@ inline Tail tail(const Point &at,double a,double b,bool lower) {
   const double other=density_stirling_remainder(n)-density_stirling_remainder(a)
       -density_stirling_remainder(b)-at.penalty.low;
   const double centered=std::log(factor)+other;
-  return {centered-at.penalty.high,factor*std::exp(-at.penalty.high)*std::exp(other),mills,centered};
+  // The low word of a huge penalty is itself huge, so test for underflow first.
+  const double leading=std::exp(-at.penalty.high);
+  return {centered-at.penalty.high,leading>0?factor*leading*std::exp(other):0,mills,centered};
+}
+// I_x(a,b) or its complement at 0<x<1.
+inline double natural_tail(double x,double a,double b,bool lower) {
+  const Point at=from_coordinate({x,0},compensated_log::sum(1,-x),a,b);
+  const bool small_lower=at.slope<=0;
+  const double small=tail(at,a,b,small_lower).natural;
+  return lower==small_lower?small:1-small;
 }
 // Offset d of the log odds from log(a/b) at which the lower or upper tail has
 // this logarithm, for log tails of at most about log(1/2). Both log tails are

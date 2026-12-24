@@ -38,6 +38,7 @@
 #include "accuracy.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/discrete_stop.hpp"
+#include "../nbinom/dpqr.hpp"
 
 #include "../../core/span.hpp"
 #include "../../special/special.hpp"
@@ -49,7 +50,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <utility>
 #include <vector>
+
+#include "explore.hpp"
 
 namespace cppunivariate {
 
@@ -427,6 +431,39 @@ inline bool equal_size_ratio(double x, double gap, double alpha, double beta) {
   return size_ratio_sign(x,gap,alpha,beta)==0;
 }
 
+// Search the sizes on a grid when their certificate did not close, and never
+// return a fit that the negative binomial limit is known to beat.
+inline void explore_sizes(ispan x,double alpha_fixed,double beta_fixed,int maxit,BbinomResult& out) {
+  if(out.size_profiles || x.empty())return;
+  if(!(out.status==BbinomStatus::Ok && !out.certified) && out.status!=BbinomStatus::SizeBudget &&
+     out.status!=BbinomStatus::FaceUnresolved && out.status!=BbinomStatus::IterationFailure)return;
+  const auto found=SizeExplorer(x,alpha_fixed,beta_fixed,static_cast<double>(enumeration_budget(maxit))).run();
+  if(!std::isfinite(found.best.loglik))return;
+  const auto rounding=1e-12*(1+std::abs(found.best.loglik));
+  if(out.status!=BbinomStatus::Ok || !(out.logLik>=found.best.loglik-rounding)) {
+    out.size=found.best.size;out.alpha=found.best.alpha;out.beta=found.best.beta;out.logLik=found.best.loglik;
+    out.status=BbinomStatus::Ok;out.certified=false;
+    out.stop_detail.candidates.push_back({{out.size,out.alpha,out.beta},out.logLik,out.logLik});
+  }
+  auto& detail=out.stop_detail;
+  detail.loglik_upper=INFINITY;
+  if(!(found.face>-INFINITY)) {
+    if(out.logLik<=found.far+rounding)detail=discrete_budget(detail);
+    return;
+  }
+  if(detail.limit_model==StopModel::None) {
+    const auto face=discrete_face(StopModel::Nbinom,{alpha_fixed,found.prob},found.face);
+    detail.limit_model=face.limit_model;detail.limit_coef=face.limit_coef;detail.limit_loglik=face.limit_loglik;
+    detail.candidates.insert(detail.candidates.begin(),face.candidates.begin(),face.candidates.end());
+  }
+  const double gap=out.logLik-found.face;
+  // A profile that only creeps up to the limit has its best size at the end
+  // of the grid. An interior peak level with it to rounding stays a flagged fit.
+  if(gap<-rounding || (gap<=rounding && out.logLik<=found.far+rounding)) {
+    out.status=BbinomStatus::FaceUnresolved;detail=discrete_budget(detail);
+  }
+}
+
 }  // namespace bbinom_detail
 
 inline bool family_point(const BbinomResult& r,const FitCandidate& c);
@@ -444,13 +481,10 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
   BbinomResult out{size, nan, nan, nan, 0, BbinomStatus::InvalidInput};
   const bool fix_a = !std::isnan(alpha_fixed), fix_b = !std::isnan(beta_fixed);
   if (x.size() == 0 || !(tol > 0) || !std::isfinite(tol) || maxit < 1) return out;
-  const auto uncertified_prefix=[&](int minimum,BbinomResult best,StopDetail detail) {
-    for(std::int64_t j=1;j<solver_budget(maxit) && double(minimum)+j<=1e7 && !work.exhausted;++j) {
-      const auto candidate=bbinom_mle_work(x,double(minimum)+j,tol,maxit,alpha_fixed,beta_fixed,work);
-      if(candidate.status==BbinomStatus::Ok && std::isfinite(candidate.logLik) && candidate.logLik>best.logLik)best=candidate;
-    }
+  // Without a usable tail bound the enumeration stops at its first size;
+  // bbinom_mle then searches the sizes on a grid.
+  const auto uncertified_seed=[&](BbinomResult best,StopDetail detail) {
     best.status=BbinomStatus::Ok;best.certified=false;best.stop_detail=detail;
-    best.stop_detail.candidates.push_back({{best.size,best.alpha,best.beta},best.logLik,best.logLik});
     best.stop_detail.loglik_upper=INFINITY;
     if(work.exhausted)best.stop_detail=discrete_budget(best.stop_detail);
     return best;
@@ -507,8 +541,8 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
       if (candidate.logLik > best.logLik) { runner = best.logLik; best = candidate; }
       else runner = std::max(runner, candidate.logLik);
       // Neither outcome asserts that a larger finite size cannot improve the fit.
-      if (n == mx && best.logLik <= face + margin) return uncertified_prefix(mx,best,out.stop_detail);
-      if (n == mx && !excludes_tail(budget + 1.0, best.logLik)) return uncertified_prefix(mx,best,discrete_budget(out.stop_detail));
+      if (n == mx && best.logLik <= face + margin) return uncertified_seed(best,out.stop_detail);
+      if (n == mx && !excludes_tail(budget + 1.0, best.logLik)) return uncertified_seed(best,discrete_budget(out.stop_detail));
       if (excludes_tail(n + 1.0, best.logLik)) {
         if (runner + margin >= best.logLik) {best.status = BbinomStatus::ProfileTie;best.size_profiles=true;}
         best.stop_detail=out.stop_detail;
@@ -544,7 +578,7 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     // H_N >= (N+1)/(beta+N). If this lower bound already defeats
     // every affordable endpoint, spend the allowance on finite profiles.
     if(beta_fixed>1 && positives<margin*x.size()*mx*(beta_fixed-1)/(beta_fixed+budget))
-      return uncertified_prefix(mx,seed,discrete_budget(out.stop_detail));
+      return uncertified_seed(seed,discrete_budget(out.stop_detail));
     while (beta_fixed > 1 &&
            static_cast<double>(positives) * (end + 1.0 - mx) <
              margin * x.size() * mx * (beta_fixed - 1) * harmonic) {
@@ -617,13 +651,10 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     for(int v:x) {
       if(v<0)return out;
       if(v>size){out.status=BbinomStatus::SizeTooSmall;return out;}
-      // For small shapes and large counts the gamma-ratio identity has
-      // O(log size) terms, avoiding a million cancelling log increments.
+      // For small shapes and large counts the closed form avoids a million
+      // cancelling log increments.
       if(size>1024 && alpha_fixed+beta_fixed<16) {
-        ll+=special::log_gamma_ratio(size,1,alpha_fixed+beta_fixed)
-          +(v==0?special::lgamma(alpha_fixed):special::log_gamma_ratio(v,alpha_fixed,1))
-          +(v==size?special::lgamma(beta_fixed):special::log_gamma_ratio(size-v,beta_fixed,1))
-          -special::log_beta_positive(alpha_fixed,beta_fixed);
+        ll+=distributions::bbinom_log_pmf(v,size,alpha_fixed,beta_fixed);
       } else {
         // Rising-factorial differences avoid cancellation of large shapes.
         double term=0,correction=0;
@@ -653,7 +684,6 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
   d.zeros = counts[0];
   d.tops = counts[N];
   d.interior = N >= 1 ? d.n - d.zeros - d.tops : 0;
-  const double lgN = special::lgamma(size + 1);
   long double reflected_squares=0, reflected_total=0;
   for (int v = 0; v <= N; ++v) {
     if (counts[v] == 0) continue;
@@ -664,7 +694,7 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     reflected_squares += static_cast<long double>(counts[v])*(N-v)*(N-v);
     reflected_total += static_cast<long double>(counts[v])*(N-v);
     if (v > 0 && v < N)
-      d.log_choose += counts[v] * (lgN - special::lgamma(v + 1.0) - special::lgamma(N - v + 1.0));
+      d.log_choose += counts[v] * special::count_tails::log_choose(N, v);
   }
   if (fix_a) out.alpha = alpha_fixed;
   if (fix_b) out.beta = beta_fixed;
@@ -927,7 +957,7 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
   if(stopped.status==BbinomStatus::TwoPointLimit) stopped.stop_detail=discrete_two_point(x,0,size);
   if(stopped.status==BbinomStatus::BinomialLimit) {
     double m=0;for(int v:x)m+=v;m/=x.size();const double p=m/size;double ll=0;
-    for(int v:x)ll+=special::lgamma(size+1)-special::lgamma(v+1.)-special::lgamma(size-v+1)+v*std::log(p)+(size-v)*std::log1p(-p);
+    for(int v:x)ll+=special::count_tails::log_choose(size,v)+v*std::log(p)+(size-v)*std::log1p(-p);
     stopped.stop_detail=discrete_face(StopModel::Binom,{size,p},ll);
   }
   if(stopped.status==BbinomStatus::Unidentified && !x.empty()) {
@@ -992,6 +1022,7 @@ inline BbinomResult bbinom_mle(ispan x,double size,double tol=1e-10,int maxit=50
   if(unrestricted)return {NAN,NAN,NAN,NAN,0,BbinomStatus::Unsupported};
   const bbinom_detail::CellWork work(enumeration_budget(maxit));
   auto out=bbinom_mle_work(x,size,tol,maxit,alpha_fixed,beta_fixed,work,!std::isnan(size));
+  if(std::isnan(size))bbinom_detail::explore_sizes(x,alpha_fixed,beta_fixed,maxit,out);
   // An all-held fit is a singleton. At size one with one shape held,
   // the Bernoulli mean gives a bijection to the remaining shape.
   out.singleton_proved=out.singleton_proved || (!std::isnan(size) &&
@@ -1034,8 +1065,10 @@ inline BbinomResult bbinom_mle(ispan x,double size,double tol=1e-10,int maxit=50
     if(std::isnan(alpha_fixed)||std::isnan(beta_fixed)) {
       const double total=out.alpha+out.beta;
       local_accuracy::JetSum ll(0);
-      for(int v:x) {
-        double term=special::lgamma(out.size+1)-special::lgamma(v+1.)-special::lgamma(out.size-v+1);
+      if(out.size*x.size()>1e6)for(int v:x)
+        ll.add(local_accuracy::Jet(distributions::bbinom_log_pmf(v,out.size,out.alpha,out.beta)));
+      else for(int v:x) {
+        double term=special::count_tails::log_choose(out.size,v);
         for(int j=0;j<v;++j)term+=-std::log1p(out.beta/out.alpha)+std::log1p(j/out.alpha)-std::log1p(j/total);
         for(int j=0;j<out.size-v;++j)term+=-std::log1p(out.alpha/out.beta)+std::log1p(j/out.beta)-std::log1p((j+v)/total);
         ll.add(local_accuracy::Jet(term));
