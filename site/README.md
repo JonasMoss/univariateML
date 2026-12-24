@@ -16,8 +16,8 @@ npm ci --prefix site --no-audit --no-fund
 just site-check
 ```
 
-Node and npm are pinned local dependencies because Astro 7 requires a newer
-Node than the workstation default. Recipes prepend `site/node_modules/.bin`;
+Node is a pinned local dependency because Astro 7 requires a newer Node than
+the workstation default. npm comes from the host (Astro needs 9.6.5 or later). Recipes prepend `site/node_modules/.bin`;
 bootstrap `npm ci` may print engine warnings from the older host toolchain.
 No global installation is needed. Set `BOOST_INCLUDE_DIR` for a custom Boost path;
 the check also finds existing workstation BH headers without invoking R. Use `just site-dev`
