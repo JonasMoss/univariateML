@@ -990,7 +990,7 @@ test('GED analytic held-sd shape fits and median ties agree across bindings', as
     const [mean,sd,nu]=fit.maximizer_set.pieces[0].axes;
     assert.deepEqual([mean.lower,mean.upper,mean.closed],[-1,1,[true,true]]);
     assert.deepEqual([sd.lower,sd.upper,nu.lower,nu.upper],[.1,.1,1,1]);
-    assert.deepEqual(fit.maximizers.map(c=>c.mean),[-1,1]);
+    assert.deepEqual(fit.maximizers.map(c=>c.mean),[0,-1,1]);
     for (const row of fit.maximizers) {
       assert.ok(Math.abs(row.loglik_lower-fit.logLik)<1e-12);
       assert.equal(row.loglik_upper,row.loglik_lower);

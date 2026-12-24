@@ -18,7 +18,7 @@ test_that("discrete Laplace exact median profile and fixed subsets", {
  expect_silent(f<-mldlaplace(c(-3,4)))
  expect_false(attr(f,"unique"))
  expect_true(attr(f,"maximizer_set")$pieces[[1]]$axes[[1]]$integer)
- expect_equal(f[[1]], -3, tolerance = 0)
+ expect_equal(f[[1]], 0, tolerance = 0)
  expect_error(mldlaplace(rep(2,4)),"point mass")
  expect_silent(mldlaplace(rep(2,4),location=0))
  expect_silent(mldlaplace(rep(2,4),scale=.3))

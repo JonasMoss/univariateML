@@ -444,8 +444,9 @@ inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=
     std::array<Point,2> points{};
     points[0].estimate={{{std::min(best.mu,mirrored),best.sigma}}};
     points[1].estimate={{{std::max(best.mu,mirrored),best.sigma}}};
-    best.maximizers.dimension=2;
+    best.maximizers.dimension=2;best.maximizers.arbitrary_choice=true;
     if(best.maximizers.add_points({points.data(),points.size()})!=MaxsetStatus::Ok)best.maximizers={};
+    else best.mu=points[0].estimate.values[0];
   }
   if(!std::isnan(sigma)&&(!std::isfinite(best.mu)||!std::isfinite(best.logLik))) {
     bad.status=SlashStatus::IterationFailure;return bad;

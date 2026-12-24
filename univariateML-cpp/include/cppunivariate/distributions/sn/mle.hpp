@@ -544,9 +544,12 @@ inline SnResult sn_mle(span x,double tol=1e-10,int maxit=100,double xi=NAN,doubl
   // root at zero. A small numerical residual there is not a second mode.
   if (std::isnan(xi) && std::isnan(alpha) && r.alpha != 0) {
     const auto center = skew_reflection_detail::symmetric_center_unsorted(x,xi);
-    if (std::isfinite(center.high))
+    if (std::isfinite(center.high)) {
+      double other = center.reflect(r.xi), other_alpha = -r.alpha;
+      skew_reflection_detail::select_first(r.xi,r.alpha,other,other_alpha);
       r.maximizers = skew_reflection_detail::reflected_pair(
-          r.xi,r.omega,r.alpha,center.reflect(r.xi),-r.alpha);
+          r.xi,r.omega,r.alpha,other,other_alpha);
+    }
   }
   return r;
 }

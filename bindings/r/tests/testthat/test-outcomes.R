@@ -33,10 +33,12 @@ test_that("ties select existing witnesses and attach their complete set", {
   expect_equal(as.numeric(logLik(fit)),sum(dcauchy(c(-2,2),coef(fit)[["location"]],1,log=TRUE)),tolerance=1e-14)
   expect_output(print(fit),"Maximum is not unique")
   expect_output(summary(fit),"Maximum is not unique")
-  # Proved non-uniqueness with exact witnesses (GED median interval): first listed.
+  # Proved non-uniqueness with exact witnesses (GED median interval): the
+  # midpoint is returned and listed before the two ends.
   fit <- mlged(c(-1,1),sd=.1,iterlim=1L)
   expect_identical(attr(fit,"unique"),FALSE)
-  expect_equal(nrow(attr(fit,"maximizers")),2L)
+  expect_identical(attr(fit,"certified"),TRUE)
+  expect_equal(attr(fit,"maximizers")$mean,c(0,-1,1))
   expect_identical(unname(coef(fit)),unname(unlist(attr(fit,"maximizers")[1,names(fit)])))
   expect_equal(as.numeric(logLik(fit)),sum(dged(c(-1,1),coef(fit)[["mean"]],.1,coef(fit)[["nu"]],log=TRUE)),tolerance=1e-12)
   # Witnesses without coefficient accuracy (lst symmetry proof) are not an estimate.
@@ -102,4 +104,55 @@ test_that("folded-normal search reports its certification and cardinality separa
   expect_null(attr(fit, "maximizer_set"))
   expect_identical(model_select(x, "foldnorm", return = "all")$unique, NA)
   expect_error(vcov(fit), "Uniqueness is undetermined", class = "univariateML_unsupported")
+})
+
+test_that("a tie returns its symmetric choice whenever one exists", {
+  x <- c(0,1,3,10)
+  k <- c(0L,1L,4L,10L)
+  # Reflecting the sample reflects the returned location.
+  odd <- list(
+    list(mllaplace,x,list()),list(mllaplace,x,list(sigma=2)),
+    list(mlged,x,list(nu=1)),list(mlged,c(-1,1),list(sd=.1)),
+    list(mltlambda,c(0,1),list(sigma=3)),list(mltlambda,c(0,1),list(sigma=3,lambda=2)))
+  for (case in odd) {
+    f <- suppressWarnings(do.call(case[[1]],c(list(case[[2]]),case[[3]])))
+    g <- suppressWarnings(do.call(case[[1]],c(list(-case[[2]]),case[[3]])))
+    expect_false(attr(f,"unique"))
+    expect_true(attr(f,"certified"))
+    expect_identical(unname(coef(f))[1],-unname(coef(g))[1])
+    expect_equal(as.numeric(logLik(f)),as.numeric(logLik(g)),tolerance=1e-14)
+    expect_false(grepl("arbitrary",attr(f,"outcome_message")))
+  }
+  expect_identical(mllaplace(x)[["mu"]],2)
+  # The middle integer median, the lower of two.
+  expect_identical(mldlaplace(k)[["location"]],2)
+  expect_identical(mldlaplace(c(1L,3L))[["location"]],2)
+  # Skewness is free only where reflection keeps the sample.
+  expect_identical(mlst(c(2,2,2),xi=2,omega=1,nu=.5)[["alpha"]],0)
+  # Double Pareto reflects on the log scale.
+  flat <- mldblpareto(c(1,4,4,64),left_rate=3,right_rate=1)
+  inverse <- mldblpareto(1/c(1,4,4,64),left_rate=1,right_rate=3)
+  expect_equal(flat[["scale"]],2,tolerance=1e-14)
+  expect_equal(inverse[["scale"]],1/2,tolerance=1e-14)
+})
+
+test_that("a tie without a symmetric choice returns the first and says so", {
+  pairs <- list(
+    mlcauchy(c(-4,4),scale=1),
+    mlged(c(0,1),sd=1,nu=.5),
+    mltriang(c(0,1)),
+    mlsn(c(1,0,0,-1,0,0,0)),
+    mlsged(rep(2,4),mean=2,sd=3,nu=2.25),
+    mlslash(c(-10,10),sigma=1),
+    mldblpareto(c(1/1024,.5,.5,2,2,1024)),
+    mltlambda(c(0,0),sigma=3,lambda=1.5))
+  for (f in pairs) {
+    w <- attr(f,"maximizers")[names(f)]
+    expect_false(attr(f,"unique"))
+    expect_true(attr(f,"certified"))
+    expect_identical(do.call(order,unname(as.list(w))),seq_len(nrow(w)))
+    expect_identical(unname(coef(f)),unname(unlist(w[1,])))
+    expect_match(attr(f,"outcome_message"),"arbitrary")
+    expect_error(confint(f),"unique maximizer",class="univariateML_unsupported")
+  }
 })

@@ -616,8 +616,8 @@ test_that("SGED held unit skew transports the four free-shape GED fits", {
 test_that("SGED symmetric free-shape stops carry SGED and uniform coordinates", {
   e <- tryCatch(mlsged(c(-1,1),sd=.1,xi=1,iterlim=1),error=identity)
   expect_s3_class(e,"univariateML_unresolved")
-  expect_equal(fit_payload(e)$candidates$xi,c(1,1))
-  expect_equal(fit_payload(e)$candidates$nu,c(1,1))
+  expect_equal(fit_payload(e)$candidates$xi,c(1,1,1))
+  expect_equal(fit_payload(e)$candidates$nu,c(1,1,1))
   e <- tryCatch(mlsged(c(-1,1),xi=1),error=identity)
   expect_s3_class(e,'univariateML_limit')
   expect_identical(fit_payload(e)$model,'unif')

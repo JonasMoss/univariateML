@@ -302,7 +302,9 @@ $\sigma<a$. The fitter returns `AmbiguousMaximum` when the competing candidate l
 intervals cannot be strictly ordered. Its accurate location roots are retained;
 the better listed root is returned uncertified unless the symmetric two-point
 algebra proves non-uniqueness. The latter fit is flagged non-unique and keeps
-both roots. For equal counts at two distinct locations with half-gap $d$,
+both roots, with the smaller location returned. Reflection exchanges the two
+roots, so no symmetric choice exists and the message calls the choice arbitrary.
+For equal counts at two distinct locations with half-gap $d$,
 the product of the density denominators at a displacement $u$ from the
 midpoint is $(u^2-(d^2-\sigma^2))^2+4d^2\sigma^2$. For $d>\sigma$
 its two minima are precisely the reflected maximizers. Each returned

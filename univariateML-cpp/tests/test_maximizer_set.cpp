@@ -109,3 +109,14 @@ TEST_CASE("point unions deduplicate exact values and reject overlapping isolated
   overlapping.enclosure = cppunivariate::Enclosure{{{.9, 2}}, {{1.1, 2}}};
   CHECK(set.add_points({&overlapping, 1}) == cppunivariate::MaxsetStatus::Invalid);
 }
+
+TEST_CASE("sealing a set keeps its arbitrary-choice mark") {
+  cppunivariate::MaximizerSet set;
+  set.dimension = 1;
+  set.arbitrary_choice = true;
+  const std::array<cppunivariate::Point, 2> points{cppunivariate::Point{{{-1}}, {}},
+                                                   cppunivariate::Point{{{1}}, {}}};
+  REQUIRE(set.add_points({points.data(), points.size()}) == cppunivariate::MaxsetStatus::Ok);
+  REQUIRE(set.seal() == cppunivariate::MaxsetStatus::Ok);
+  CHECK(set.arbitrary_choice);
+}

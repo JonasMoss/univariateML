@@ -254,9 +254,12 @@ inline SnormResult snorm_mle(span x,double tol=1e-10,int maxit=200,
   }
   if (r.status==SnormStatus::Ok && !hm && !hs && !hx && r.xi!=1) {
     const auto center=skew_reflection_detail::symmetric_center_unsorted(x,fixed_mean);
-    if (std::isfinite(center.high))
+    if (std::isfinite(center.high)) {
+      double other=center.reflect(r.mu),other_xi=1/r.xi;
+      skew_reflection_detail::select_first(r.mu,r.xi,other,other_xi);
       r.maximizers=skew_reflection_detail::reflected_pair(
-          r.mu,r.sigma,r.xi,center.reflect(r.mu),1/r.xi);
+          r.mu,r.sigma,r.xi,other,other_xi);
+    }
   }
   return r;
 }

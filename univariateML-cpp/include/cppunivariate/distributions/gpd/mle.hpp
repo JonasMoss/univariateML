@@ -261,6 +261,8 @@ inline GpdResult gpd_mle(span x,double tol=1e-10,int maxit=200,double mu=0,doubl
           out.stop_detail.accuracy_stop=AccuracyStop::Conditioning;
           return out;
         }
+        // Reflecting the uniform member fixes the centred threshold.
+        out.mu=witness_mu;
       }
       auto& set = out.maximizers;
       set.dimension = 3;

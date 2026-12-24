@@ -93,14 +93,14 @@ def reference(id, dps=DPS):
             method = 'exhaustive knot profiling and endpoint comparison at 50 digits'
         if id == 'laplace':
             lower, upper = xs[(len(xs)-1)//2], xs[len(xs)//2]
-            mu = mp.mpf(theta[0]) if 'mu' in held_names else upper
+            mu = mp.mpf(theta[0]) if 'mu' in held_names else (lower+upper)/2
             closed['mu'] = mu
             if 'sigma' not in held_names:
                 closed['sigma'] = mp.fsum(abs(v-mu) for v in xs)/len(xs)
                 if closed['sigma'] <= 0:
                     raise ValueError('Laplace scale collapse: no finite MLE')
             evidence['median_interval'] = [mp.nstr(v, 25) for v in (lower, upper)]
-            method = 'closed form: median interval upper endpoint and mean absolute deviation at 50 digits'
+            method = 'closed form: median interval midpoint and mean absolute deviation at 50 digits'
         if id in ('unif', 'dunif', 'pareto', 'power', 'hnorm', 'zipf'):
             for p in params:
                 name = p['name']
@@ -117,7 +117,8 @@ def reference(id, dps=DPS):
         # Finite population designs permit exhaustive integer enumeration. The
         # binomial size cases need a separate tail argument, not an arbitrary cap.
         if id == 'dlaplace' and 'location' not in held_names:
-            closed['location'] = xs[(len(xs)-1)//2]
+            lower, upper = xs[(len(xs)-1)//2], xs[len(xs)//2]
+            closed['location'] = lower + (upper-lower)//2
             evidence['integer_enumeration'] = {'coefficient': 'location',
                 'median_interval': [int(xs[(len(xs)-1)//2]), int(xs[len(xs)//2])],
                 'argument': 'absolute-deviation convexity; all integer medians maximize'}

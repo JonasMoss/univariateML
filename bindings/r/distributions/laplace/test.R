@@ -36,8 +36,8 @@ test_that("laplace handles a seeded sample with a large outlier", {
   objective <- function(p) -sum(dlaplace(x = x, mu = p[1], sigma = exp(p[2]), log = TRUE))
   oracle <- optim(c(median(x), log(stats::mad(x))), objective,
     method = "Nelder-Mead", control = list(reltol = 1e-14, maxit = 10000))
-  # For even n the location MLE is an interval; choose its upper endpoint.
-  location <- sort(x)[length(x) / 2 + 1]
+  # For even n the location MLE is an interval; the fit returns its midpoint.
+  location <- median(x)
   expected <- c(location, mean(abs(x - location)))
   fit <- mllaplace(x)
   expect_true(all(is.finite(fit)))

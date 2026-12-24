@@ -27,10 +27,12 @@ inline DlaplaceResult dlaplace_mle(ispan x, double location=std::numeric_limits<
   DlaplaceResult r{location,scale,0,false,DlaplaceStatus::InvalidInput};
   const bool free_location=std::isnan(location), free_scale=std::isnan(scale);
   if(x.size()==0 || (!free_location && (!std::isfinite(location)||location!=std::floor(location))) || (!free_scale && !(scale>0 && scale<1))) return r;
-  double upper_median = r.location;
+  double lower_median = r.location, upper_median = r.location;
   if(free_location) {
     std::vector<int> y(x.begin(),x.end());std::sort(y.begin(),y.end());
-    r.location=y[(y.size()-1)/2];upper_median=y[y.size()/2];r.not_unique=r.location!=upper_median;
+    lower_median=y[(y.size()-1)/2];upper_median=y[y.size()/2];r.not_unique=lower_median!=upper_median;
+    // The middle integer median, the lower of two.
+    r.location=lower_median+std::floor((upper_median-lower_median)/2);
   }
   double s=0;for(int v:x)s+=std::abs(double(v)-r.location);
   if(free_scale) {
@@ -44,7 +46,7 @@ inline DlaplaceResult dlaplace_mle(ispan x, double location=std::numeric_limits<
   // absolute-deviation sum. Its value fixes the same profiled scale.
   if (r.not_unique) {
     Box piece;
-    piece.axes = {interval(r.location, upper_median, true, true, true), fixed(r.scale)};
+    piece.axes = {interval(lower_median, upper_median, true, true, true), fixed(r.scale)};
     piece.axes[1].range.lower_rounded = piece.axes[1].range.upper_rounded = free_scale;
     r.maximizers.dimension = 2;
     r.maximizers.add_box(piece);

@@ -215,6 +215,14 @@ for shape in (1, 2):
         loglik=-4*math.log(2*width))
 add('tlambda', 'scale', {'sigma': 2},
     lambda mu, **p: p['lambda'] == 1 and -2 <= mu <= 2, loglik=-4*math.log(4))
+# A covering uniform beats every other free shape, on nonconstant data too.
+for shape in (None, 1, 2):
+    width = 3/(shape or 1)
+    add('tlambda', 'covering-uniform-%s' % (shape or 'free'),
+        {'sigma': 3} | ({'lambda': shape} if shape else {}),
+        lambda mu, width=width, shape=shape, **p:
+        p['lambda'] == (shape or 1) and 1-width <= mu <= width,
+        data=(0., .5, 1.), loglik=-3*math.log(2*width), certified=True)
 add('tlambda', 'support-contacts', {'sigma': 3, 'lambda': 1.5},
     lambda mu, **p: mu in (-2, 2), loglik=-4*math.log(3))
 
@@ -298,10 +306,11 @@ add('dlaplace', 'median-lattice', {},
     certified=True)
 add('ged', 'laplace-median', {'nu': 1, 'sd': 1},
     lambda mean, sd, nu: -1 <= mean <= 1,
-    data=(-1., 1.), loglik=-math.log(2)-2*math.sqrt(2))
+    data=(-1., 1.), loglik=-math.log(2)-2*math.sqrt(2), certified=True)
 add('ged', 'subunit-knots', {'nu': .5, 'sd': 1},
     lambda mean, sd, nu: mean in (-1, 1),
-    data=(-1., 1.), loglik=2*math.log(math.sqrt(120)/4)-math.sqrt(2*math.sqrt(120)))
+    data=(-1., 1.), loglik=2*math.log(math.sqrt(120)/4)-math.sqrt(2*math.sqrt(120)),
+    certified=True)
 add('fatigue', 'reciprocal-scales', {'alpha': 3, 'mu': 1},
     lambda alpha, beta, mu: beta > 0 and math.isclose(beta+4/beta, 14, rel_tol=1e-9),
     x=3, loglik=4*(math.log(1/(4*math.sqrt(2*math.pi)))-5/18))
@@ -692,10 +701,11 @@ def typed_expected(family, case):
         sigma, shape = held['sigma'], held.get('lambda', 1)
         width = sigma/shape
         if shape in (1, 2):
-            bounds = axis(x-width, x+width, (True, True))
+            low, high = min(case.data), max(case.data)
+            bounds = axis(high-width, low+width, (True, True))
             exact = Fraction(sigma)/Fraction(shape)
-            rounded = [Fraction(bounds['lower']) != Fraction(x)-exact,
-                       Fraction(bounds['upper']) != Fraction(x)+exact]
+            rounded = [Fraction(bounds['lower']) != Fraction(high)-exact,
+                       Fraction(bounds['upper']) != Fraction(low)+exact]
             if any(rounded):
                 bounds['rounded'] = rounded
             pieces = [box(bounds, fixed_axis(sigma), fixed_axis(shape))]

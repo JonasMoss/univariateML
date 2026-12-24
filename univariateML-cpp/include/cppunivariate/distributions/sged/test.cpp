@@ -622,7 +622,7 @@ TEST_CASE("sged free-shape symmetric stops retain finite and face coordinates") 
   const auto tie=cppunivariate::sged_mle(data,1e-10,1,NAN,.1,NAN,1);
   REQUIRE(tie.status==cppunivariate::SgedStatus::CertificateFailure);
   CHECK_FALSE(tie.certified);CHECK(tie.stop_detail.comparison_tie);
-  REQUIRE(tie.stop_detail.candidates.size()==2);
+  REQUIRE(tie.stop_detail.candidates.size()==3);
   for(const auto& c:tie.stop_detail.candidates) {
     CHECK(c.model==cppunivariate::StopModel::None);
     REQUIRE(c.coef.size()==4);CHECK(c.coef[1]==.1);CHECK(c.coef[2]==1);CHECK(c.coef[3]==1);

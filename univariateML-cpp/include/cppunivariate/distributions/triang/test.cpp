@@ -19,8 +19,9 @@ TEST_CASE("triang: corners, ties, incompatible and constant samples") {
   auto r=cppunivariate::triang_mle(mltest::as_span(x));
   CHECK(r.status==cppunivariate::TriangStatus::Ok);
   CHECK(r.not_unique);
-  CHECK(r.c==0); CHECK(r.a==0);
-  CHECK(r.b==doctest::Approx(1.5).epsilon(mltest::kFitReferenceTol).scale(0));
+  // Of the two reflected fits, the first in the order a, b, c.
+  CHECK(r.c==1); CHECK(r.b==1);
+  CHECK(r.a==doctest::Approx(-.5).epsilon(mltest::kFitReferenceTol).scale(0));
   CHECK(std::exp(r.logLik)==doctest::Approx(16.0/27));
   CHECK(cppunivariate::triang_mle(mltest::as_span(x),1e-12,100,0,1).status==cppunivariate::TriangStatus::Incompatible);
   x={2,2,2};

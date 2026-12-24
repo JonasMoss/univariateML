@@ -120,6 +120,7 @@ inline TlambdaResult constant_location(double value,std::size_t n,double sigma,d
       const double error = std::max(m-p.enclosure->lower.values[0], p.enclosure->upper.values[0]-m);
       if (!(error <= tol*std::abs(m))) out.status = TlambdaStatus::CertificateFailure;
     }
+    out.maximizers.arbitrary_choice = true;
     if (out.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok)
       out.status = TlambdaStatus::CertificateFailure;
   }

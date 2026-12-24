@@ -443,8 +443,9 @@ the fitter stops at the corresponding half-t face. Each observation at the
 held endpoint contributes its symmetric t density, so the face likelihood
 is the closed half-t value divided by $2^k$. If all residuals vanish, alpha
 is unidentifiable: $2T_{\nu+1}(0)=1$ for every finite alpha. The entire real
-alpha line consists of maximizers. Representatives $-1$ and $1$ carry point
-likelihoods, giving a certified, non-unique estimate.
+alpha line consists of maximizers. The fit is certified and non-unique,
+and returns $\alpha=0$, the only shape fixed by reflection about
+$\xi$.
 
 With both signs present, all stationary points lie in $[-A_-,A_+]$.
 For $n_-$ negative residuals, set

@@ -264,7 +264,7 @@ is compatible when $\sigma\ge R$, and the interval is a singleton if $\sigma=R$.
 These thresholds attain the bound $\sigma^{-n}$. If shape is also free, a positive
 excess makes the density strictly less than $1/\sigma$ at any shape above
 $-1$. For a constant sample, the maximizer set therefore also includes all
-$\xi\ge-1$ at $\mu=x_1$. This constant-sample subset is implemented.
+$\xi\ge-1$ at $\mu=x_1$. This constant-sample subset is implemented. The fit returns $(x_1,-1)$ when shape is free. With shape held at $-1$ it returns $\mu=x_1-\sigma/2$, the midpoint, which centres the uniform on the sample.
 The fitter checks the support of the uniform witness with an error-free
 subtraction residual when the rounded distance equals the held scale.
 Numerical inference is unavailable for these non-unique free-threshold fits.

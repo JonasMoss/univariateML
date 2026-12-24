@@ -600,7 +600,19 @@ inline TriangResult triang_mle(span input, double tol=1e-10, int maxit=100,
         if (points[0].enclosure || points[1].enclosure) for (auto& point : points)
           if (!point.enclosure) point.enclosure = Enclosure{point.estimate,point.estimate};
         if (accurate) {
+          // Reflection exchanges the two maximizers. Return the first in
+          // coordinate order when its rounded coefficients evaluate as well.
+          if (rival < selected) {
+            double value = 0;
+            for (double z : input) value += distributions::dtriang(z,rival[0],rival[1],rival[2],true);
+            if (std::isfinite(value) && std::abs(value-out.logLik) <= margin) {
+              std::swap(points[0], points[1]);
+              out.a = rival[0]; out.b = rival[1]; out.c = rival[2];
+              out.logLik = value;
+            }
+          }
           out.maximizers.dimension = 3;
+          out.maximizers.arbitrary_choice = true;
           out.maximizers.add_points({points.data(), points.size()});
         }
       }

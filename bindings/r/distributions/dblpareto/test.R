@@ -36,10 +36,10 @@ test_that("double Pareto stops carry the appropriate one-sided models", {
 test_that("double Pareto returns all proved maximizing kinks", {
   flat <- mldblpareto(c(1, 2, 2, 4), left_rate = 3, right_rate = 1)
   expect_false(attr(flat, "unique"))
-  expect_equal(flat[["scale"]], 1)
+  expect_equal(flat[["scale"]], sqrt(2))
   reflected <- mldblpareto(c(1 / 1024, .5, .5, 2, 2, 1024))
   expect_false(attr(reflected, "unique"))
-  expect_true(reflected[["scale"]] %in% c(.5, 2))
+  expect_equal(reflected[["scale"]], .5)
 })
 
 test_that("an unseparated double Pareto comparison preserves its finite witness", {

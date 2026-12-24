@@ -130,7 +130,7 @@ have unbounded likelihood only when the held parameters allow the width to
 collapse at the observation. Observations outside held endpoints, both held
 endpoints observed, or held parameters inconsistent with $a<b$ and $a\le c\le b$ are incompatible with a positive-likelihood fit. Distinct maximizing modes can tie. A free mode is sought among the distinct observations, with endpoint profiles solved numerically. The interval bounds used to prune candidates do not prove uniqueness.
 
-Nonuniqueness occurs already for observations $(0,1)$. The reflected fits $(a,b,c)=(0,3/2,0)$ and $(-1/2,1,1)$ both maximize likelihood at $16/27$. At fixed endpoints the log-likelihood is convex between successive observations as a function of mode, so a free maximizing mode can be chosen at an observation. With $c=0$, maximizing first over $a$ gives $a=0$, then maximizing $(b-1)/b^3$ gives $b=3/2$. Reflection gives the other maximizer.
+Nonuniqueness occurs already for observations $(0,1)$. The reflected fits $(a,b,c)=(0,3/2,0)$ and $(-1/2,1,1)$ both maximize likelihood at $16/27$. At fixed endpoints the log-likelihood is convex between successive observations as a function of mode, so a free maximizing mode can be chosen at an observation. With $c=0$, maximizing first over $a$ gives $a=0$, then maximizing $(b-1)/b^3$ gives $b=3/2$. Reflection gives the other maximizer. No choice between them is symmetric, so the fit returns the first in the order $(a,b,c)$ and says that the choice is arbitrary.
 
 For a constant sample at $z$ and held mode $c<z$, a free lower endpoint equals $c$, and a free upper endpoint is $z+\sqrt{(z-a)(z-c)}$. The reflected formulas apply when $c>z$. These attained exterior-mode maxima are evaluated directly.
 

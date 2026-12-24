@@ -136,6 +136,8 @@ inline DblparetoResult dblpareto_mle(span x, double scale = NAN, double left = N
         interval_set.axes[2] = fixed(right);
         out.maximizers.dimension = 3;
         out.maximizers.add_box(interval_set);
+        // Inversion reflects the log scale, so take the geometric midpoint.
+        scale = std::min(sorted[low], std::max(scale, std::sqrt(scale)*std::sqrt(sorted[low])));
       }
     }
     best = {scale, left, right, 0};
@@ -204,6 +206,11 @@ inline DblparetoResult dblpareto_mle(span x, double scale = NAN, double left = N
             [&](const auto& p) { return p.scale == best.scale || p.scale == mirror || !close(p); })) {
           out.certified = true;
           if (finite(best)) {
+            // Inversion exchanges the two maximizers. Return the smaller scale.
+            if (mirror < best.scale) {
+              std::swap(best.scale, mirror);
+              std::swap(best.left, best.right);
+            }
             std::array<Point, 2> points{};
             points[0].estimate.values = {best.scale, static_cast<double>(best.left),
                                          static_cast<double>(best.right)};
@@ -218,6 +225,7 @@ inline DblparetoResult dblpareto_mle(span x, double scale = NAN, double left = N
               point.enclosure = Enclosure{lower, upper};
             }
             out.maximizers.dimension = 3;
+            out.maximizers.arbitrary_choice = true;
             if (out.maximizers.add_points({points.data(), points.size()}) != MaxsetStatus::Ok)
               out.certified = false;
           }

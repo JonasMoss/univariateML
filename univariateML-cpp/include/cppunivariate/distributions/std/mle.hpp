@@ -252,6 +252,7 @@ inline bool student_t_held_sd_pair(span x, double low, double high, double sd,
   StudentTResult result{mean,sd,shape,student_t_held_loglik(x,mean,sd,shape),
                         iterations,StudentTStatus::Ok};
   result.maximizers.dimension=3;
+  result.maximizers.arbitrary_choice=true;
   if (result.maximizers.add_points({points.data(),points.size()})!=MaxsetStatus::Ok) return false;
   out=std::move(result);
   return true;

@@ -306,8 +306,8 @@ Consequently $d\log[(R_1/b(\nu))^\nu]/d\nu
 The power-mean inequality gives a penalty lower bound
 $n(R_1/b(\nu))^\nu$, exact at shape one, while the peak height decreases.
 Therefore the global shape maximum is uniquely $\nu=1$. Mean, when free,
-can be any median. A nontrivial median interval stops with `Nonunique` and
-two endpoint witnesses. For example, observations $-1,1$, sd $0.1$ held,
+can be any median. A nontrivial median interval stops with `Nonunique`. Its
+witnesses are the midpoint, which is returned, and the two ends. For example, observations $-1,1$, sd $0.1$ held,
 and free mean and shape have every $(\mu,\nu)\in[-1,1]\times\{1\}$
 as global maximizers. This is a counterexample to free-shape uniqueness.
 
@@ -503,4 +503,4 @@ checks their effect in physical coordinates. The power-of-two-scaled sum
 handles cases outside this bound. At the steep large-shape edge,
 adjacent binary64 coordinates can imply appreciably different probabilities.
 
-For a proved Laplace median interval or reflected knot tie, `coef()` uses the first listed GED witness, an exact sample location with its conditional scale, and `logLik` is evaluated there; the listed set is attached as `maximizers`. Unproved comparisons list search roots with likelihood bounds and stop as unresolved, or as an uncertified uniform limit when that face is the better candidate.
+For a proved Laplace median interval or reflected knot tie, `coef()` uses the first listed GED witness and `logLik` is evaluated there. For a median interval this is the midpoint. For two reflected knots no choice is symmetric, so it is the smaller location and the message says that the choice is arbitrary. The listed set is attached as `maximizers`, and the fit is certified because a set is published only when the proof covers every maximizer. Unproved comparisons list search roots with likelihood bounds and stop as unresolved, or as an uncertified uniform limit when that face is the better candidate.

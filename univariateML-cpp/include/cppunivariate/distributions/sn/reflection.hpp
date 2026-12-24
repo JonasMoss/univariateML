@@ -50,12 +50,22 @@ inline Center symmetric_center_unsorted(span x, double held_location) {
   return symmetric_center({sorted.data(),sorted.size()},held_location);
 }
 
+// Reflection exchanges the two maximizers. Return the first in coordinate order.
+inline void select_first(double& location, double& shape,
+                         double& other_location, double& other_shape) {
+  if (other_location < location || (other_location == location && other_shape < shape)) {
+    std::swap(location,other_location);
+    std::swap(shape,other_shape);
+  }
+}
+
 inline MaximizerSet reflected_pair(double location, double scale, double shape,
                                    double other_location, double other_shape) {
   MaximizerSet set;
   const std::array<Point,2> points{Point{{{location,scale,shape}},{}},
                                   Point{{{other_location,scale,other_shape}},{}}};
   set.dimension = 3;
+  set.arbitrary_choice = true;
   if (set.add_points({points.data(),points.size()}) != MaxsetStatus::Ok) return {};
   return set;
 }

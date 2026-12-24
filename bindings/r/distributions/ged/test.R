@@ -309,8 +309,8 @@ test_that("ged small held sd returns the proved Laplace maximum or a median tie"
   expect_s3_class(e,"univariateML")
   expect_match(fit_diagnostic(e),"mean in [-1, 1]",fixed=TRUE)
   w <- attr(e,"maximizers")
-  expect_equal(w$mean,c(-1,1))
-  expect_equal(w$loglik_lower,rep(as.numeric(logLik(e)),2L))
+  expect_equal(w$mean,c(0,-1,1))
+  expect_equal(w$loglik_lower,rep(as.numeric(logLik(e)),3L))
   expect_equal(w$loglik_upper,w$loglik_lower)
   h <- suppressWarnings(mlged(c(-1,1),mean=.3,sd=.1,iterlim=1L),
                         classes="univariateML_restricted")
@@ -371,8 +371,11 @@ test_that("ged globally selected Laplace faces expose their whole median interva
   e <- tryCatch(mlged(x),error=identity)
   expect_s3_class(e,"univariateML")
   w <- attr(e,"maximizers")
-  expect_equal(w$nu,c(1,1))
-  expect_equal(sort(w$mean),sort(x)[10:11])
+  expect_equal(w$nu,c(1,1,1))
+  # The midpoint of the median interval, then its two ends.
+  expect_equal(w$mean[1],mean(sort(x)[10:11]))
+  expect_equal(sort(w$mean[-1]),sort(x)[10:11])
+  expect_true(attr(e,"certified"))
   expect_equal(unname(coef(e)),unname(unlist(w[1,names(e)])))
 })
 
@@ -419,7 +422,7 @@ test_that("ged Laplace median intervals retain original observations", {
   expect_s3_class(e,"univariateML")
   interval <- attr(e,"maximizer_set")$pieces[[1]]$axes[[1]]
   expect_equal(c(interval$lower,interval$upper),c(10,11))
-  expect_equal(sort(attr(e,"maximizers")$mean),c(10,11))
+  expect_equal(sort(attr(e,"maximizers")$mean),c(10,10.5,11))
 })
 
 test_that("held GED shape arithmetic losses stop numerically", {

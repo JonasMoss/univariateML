@@ -190,6 +190,7 @@ inline void fatigue_reciprocal_set(FatigueResult& result, double alpha, double m
       points[i] = Point{{{alpha,b,mu}}, Enclosure{{{alpha,lower,mu}},{{alpha,upper,mu}}}};
     }
     result.maximizers.dimension = dimension;
+    result.maximizers.arbitrary_choice = true;
     if (!accurate || result.maximizers.add_points({points.data(),points.size()}) != MaxsetStatus::Ok)
       result.proved_tie = false;
   }
