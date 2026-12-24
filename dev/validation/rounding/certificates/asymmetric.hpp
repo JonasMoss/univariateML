@@ -14,9 +14,18 @@ struct Grid {
 const Grid ordinary{pow(Integer(10), 30), pow(Integer(10), 50), Real("3.2e-29"), 16, "asym"};
 const Grid fine{pow(Integer(10), 48), pow(Integer(10), 70), Real("3.2e-47"), 64, "asymfine"};
 
+// Extreme-shape witnesses share the finer input log grid and the
+// reduced scale grid. Their score enclosures use separate coordinates.
+const Grid log_grid{pow(Integer(10), 60), pow(Integer(10), 80), 0, 0, ""};
+const Grid scale_grid{pow(Integer(10), 40), pow(Integer(10), 45), Real("1e-37"), 0, ""};
+
 Box around(const Grid& grid, const Real& x, const Real& radius) {
   const Integer& unit = grid.unit;
   return {scaled_floor(x - radius, unit), scaled_floor(x + radius, unit) + 1};
+}
+
+Box log_interval(const Real& x) {
+  return around(log_grid, x, abs(x) <= 2 ? Real("1e-55") : Real("3.2e-47"));
 }
 
 // Allow for the Taylor remainder at the selected verifier precision.
@@ -207,6 +216,10 @@ bool fits(const Grid& grid, const Box& box, double x, int exponent = 0) {
 
 #include "asymmetric_pair.hpp"
 #include "asymmetric_profile.hpp"
+#include "asymmetric_balanced.hpp"
+#include "asymmetric_huge.hpp"
+#include "asymmetric_tail.hpp"
+#include "asymmetric_even.hpp"
 
 std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word lower,
                                Word threshold, std::string* audit) {
@@ -245,6 +258,18 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
   }
   // Larger samples have already tried the scalar path above.
   auto fallback = [&]() -> std::string {
+    if (xs.size() > 2 && a == b && a >= 0x1p64) return asym_balanced::propose(logs, a);
+    if (xs.size() > 2 && a != b && std::min(a,b) > 0x1p32)
+      return asym_huge::propose(logs, a, b);
+    // Cap the smaller shape so the reduced exponential grid can still
+    // resolve the local location probes near the response zero.
+    if (xs.size() > 2 && std::min(a,b) <= 0x1p32) {
+      // An exact split can cancel the saturated score to working
+      // precision even at a wrong location. Try the gap first.
+      auto proposal = asym_even::propose(logs, a, b);
+      if (proposal != "defer") return proposal;
+      return asym_tail::propose(logs, a, b, low-rect::Rat(mu));
+    }
     return xs.size() == 2 ? asym_pair::propose(xs, logs, a, b, mu) : "defer";
   };
   Real c, k, regular, reflected;

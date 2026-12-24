@@ -889,3 +889,13 @@ TEST_CASE("betapr near-constant samples end at the face the skewness selects, un
     CHECK_FALSE(r.margin_decided);
   }
 }
+
+// 80-digit references. The log beta coordinate is below the normal range while
+// a tiny shape keeps the tail visible.
+TEST_CASE("betapr: quantiles with a tiny shape") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::qbetapr(-5347.900583946929,2.621417063928148e-31,167.68993142786152,85.59601221087723,false,true)
+        ==doctest::Approx(3865143945591197.4055).epsilon(1e-12).scale(0));
+  CHECK(d::qbetapr(-100,2.621417063928148e-31,167.68993142786152,1,false,true)
+        ==doctest::Approx(.17019745974009438774).epsilon(1e-12).scale(0));
+}

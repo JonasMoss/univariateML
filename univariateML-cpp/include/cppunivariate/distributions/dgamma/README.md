@@ -95,8 +95,8 @@ relations:
 fit:
   method: profile-search
   certified: "partial"
-  note: 'Free fits use a sample curvature bound or an interval cover to certify a unique profile root.
-    An inconclusive curvature check leaves a checked multistart estimate uncertified.'
+  note: 'Free fits enclose the unique profile root by score signs.
+    Unresolved signs leave a checked multistart estimate uncertified.'
 areas:
 - counts and ecology
 classification: specialist
@@ -122,6 +122,14 @@ At shape 1e8 and unit rate, generic incomplete-gamma endpoint errors were
 amplified by subtraction over one count bin. The CDF and bin endpoints use
 the protected unit-gamma CDF; the independent bin integrals resolve the
 previous double-precision discrepancies without a midpoint approximation.
+
+Write $u=x\lambda/k-1$. Rounding $x\lambda$ moves a log tail or log cell by about
+$k|u|2^{-53}$, which is of order one at shapes near $10^{28}$. For $k\ge16$ both
+therefore use $x\lambda-k$ in two words; $(x+1)\lambda$ adds $\lambda$ to the low
+word because $x+1$ rounds above $2^{53}$. Beside the density at $x$, the cell is
+$\int_0^1\exp\{sz-(k-1)(z/x-\log(1+z/x))\}\,dz$ with $s=(k-1)/x-\lambda$. A
+sixteen-point Gauss rule evaluates it where $x\ge8$, $|s|\le5$ and
+$|k-1|\le x^2$. Steeper or more curved cells difference their tails.
 
 ## Details
 
@@ -198,8 +206,8 @@ strictly before the optimum and decreases strictly after it. The
 [computer-assisted proof](../../../../../dev/research/evaluations/2026-12-13-dgamma-uniqueness.md)
 establishes a negative definite Hessian at the stationary point. These
 mathematical guarantees are separate from the numerical checks below.
-An inconclusive numerical certificate still leaves the uniqueness flag
-unknown in the current implementation.
+The free fit relies on this theorem. Score signs that cannot be
+resolved numerically still leave the uniqueness flag unknown.
 
 ## Curvature certificate for free fits
 
@@ -211,15 +219,16 @@ below one gives strictly negative profile curvature between the cutoffs.
 The zero cell uses its exponential hazard bound for the conditional
 variance of $\log Y-Y/m$, where $m$ is the profiled latent mean.
 
-When the trace test is inconclusive, the interval cover uses increasing
-profiled rate to bound it by endpoint brackets. Each shape box must exclude
-zero from the profiled score or establish negative curvature by covariance
-domination. The score bounds combine the singular $1/a$ terms for the zero
-cell before comparing signs. Together with the score tails, a completed cover
-proves exactly one score root. The fit is certified once the shape bracket and
-the rate brackets at its ends enclose both coefficients to the requested
-relative tolerance. These comparisons use practical arithmetic margins.
-If they remain unresolved, a successful locally checked multistart fit is
+The trace test now only sets the width of the rate brackets. The uniqueness
+theorem makes any two shapes with resolved, opposite score signs enclose the
+global maximizer, so no curvature cover is needed. The score bounds combine
+the singular $1/a$ terms for the zero cell before comparing signs. The fit is
+certified once the shape bracket and the rate brackets at its ends enclose
+both coefficients to the requested relative tolerance. Concentrated samples
+have a flat ridge where the padded score loses its sign earlier. The fit is
+then certified if the local refinement converges to the requested tolerance
+inside the bracket. These comparisons use practical arithmetic margins. If
+they remain unresolved, a successful locally checked multistart fit is
 returned with unknown uniqueness and `certified = FALSE`.
 [Curvature and score proofs](../../../../../dev/research/evaluations/2026-11-25-dgamma2-math-report.md#what-this-changes-for-the-fitter)
 
@@ -327,9 +336,8 @@ over each half interval. It discards
 an interval only when this upper bound is within $5\times10^{-9}$ per
 observation of the best candidate. The returned parameter's recomputed
 likelihood must be within another $5\times10^{-9}$ per observation of that
-candidate. The subdivision budget is 128 times the capped iteration limit in intervals. Invalid or
-nonfinite bounds, collapsed secants and an exhausted budget are inconclusive
-for a free fit. The secant step is $10^{-4}A$; its computed bounds are
+candidate. The subdivision budget is 128 times the capped iteration limit in intervals. The comparison runs only
+with the rate held: the uniqueness theorem makes it redundant for a free fit. The secant step is $10^{-4}A$; its computed bounds are
 widened by 64 machine epsilons times the magnitude of the summed terms,
 divided by that step. These are exact-arithmetic bounds conditional on the
 computed comparisons, with a practical $10^{-8}n$ likelihood allowance,
@@ -338,7 +346,7 @@ guarantee.
 
 ## R notes
 
-For adjacent values `j` and `j + 1`, `mlbinom(x - j, size = 1)` fits the limiting Bernoulli probabilities. Passing `NULL` estimates a coefficient; supplying a positive finite value holds it. Supplying both coefficients evaluates the likelihood without optimization. For a free fit, an inconclusive curvature certificate leaves the checked fit available with `certified = FALSE` and `unique = NA`.
+For adjacent values `j` and `j + 1`, `mlbinom(x - j, size = 1)` fits the limiting Bernoulli probabilities. Passing `NULL` estimates a coefficient; supplying a positive finite value holds it. Supplying both coefficients evaluates the likelihood without optimization. For a free fit, an inconclusive score certificate leaves the checked fit available with `certified = FALSE` and `unique = NA`.
 
 ## Decision history
 

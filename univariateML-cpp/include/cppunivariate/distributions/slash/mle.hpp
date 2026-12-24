@@ -1,5 +1,6 @@
 #pragma once
 #include "../../core/outcome.hpp"
+#include "../../core/maximizer_set.hpp"
 #include "../sstd/local_accuracy.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -11,7 +12,7 @@
 #include <vector>
 namespace cppunivariate {
 enum class SlashStatus { Ok, Unbounded, CollapseLimit, InvalidInput, IterationFailure };
-struct SlashResult {double mu,sigma,logLik;int iterations;SlashStatus status;StopDetail stop_detail{};bool budget_exhausted=false;bool accuracy_failure=false;bool margin_decided=false;bool singleton_proved=false;};
+struct SlashResult {double mu,sigma,logLik;int iterations;SlashStatus status;StopDetail stop_detail{};bool budget_exhausted=false;bool accuracy_failure=false;bool margin_decided=false;bool singleton_proved=false;MaximizerSet maximizers{};};
 namespace slash_detail {
 // A scale-score pass uses only log distances. Keep their subtraction and
 // summation order identical to the uncached expression, including zeros and
@@ -64,9 +65,7 @@ struct Profile {
     }
     const double log_s=std::log(s);
     double ll=0;for(double v:x)ll+=distributions::slash_log_density_cached(v,m,s,log_s);
-    SlashResult out{m,s,ll,0,SlashStatus::Ok};
-    out.singleton_proved=true;
-    return out;
+    return {m,s,ll,0,SlashStatus::Ok};
   }
 };
 
@@ -102,10 +101,12 @@ struct HeldInterval {double lo,hi,flo,fhi;};
 
 // Conditional on floating-point comparisons: exact-arithmetic Lipschitz and
 // curvature bounds, with a practical likelihood margin, not interval math.
+// A finite `strict` replaces the margin: the cover then succeeds only if
+// every location lies at or below that height.
 inline bool certify_held(const Profile& p,const std::vector<double>& grid,
                          const std::vector<double>& ll,double offset,
                          SlashResult& best,double& polish_lo,double& polish_hi,
-                         std::int64_t budget=-1) {
+                         std::int64_t budget=-1,double strict=special::kNaN) {
   if(!(p.held>0&&std::isfinite(p.held))||!std::isfinite(best.logLik)||!std::isfinite(offset))return false;
   const double lip=static_cast<double>(p.x.size())*1.4142135623730950488/p.held;
   if(!std::isfinite(lip))return false;
@@ -124,22 +125,24 @@ inline bool certify_held(const Profile& p,const std::vector<double>& grid,
       return false;
     }
     const HeldInterval q=stack.back();stack.pop_back();
-    const double margin=1e-9*(1+std::abs(best.logLik-offset));
+    const auto cutoff=[&]() {
+      return std::isnan(strict)?best.logLik+1e-9*(1+std::abs(best.logLik-offset)):strict;
+    };
     const double width=q.hi-q.lo;
     const double upper=std::max(std::max(q.flo,q.fhi),
         (q.flo/2+q.fhi/2)+(lip*width)/2);
-    if(upper<=best.logLik+margin)continue;
+    if(upper<=cutoff())continue;
+    if(std::max(q.flo,q.fhi)>strict)return false;
     const double mid=q.lo/2+q.hi/2;
     if(!(mid>q.lo&&mid<q.hi))return false;
     const SlashResult f=p(mid);
     if(!std::isfinite(f.logLik))return false;
     if(f.logLik>best.logLik){best=f;polish_lo=q.lo;polish_hi=q.hi;}
-    const double current_margin=1e-9*(1+std::abs(best.logLik-offset));
     double slope,curvature;
     if(held_slope_curvature(p,mid,q.lo,q.hi,slope,curvature)) {
       const double radius=std::max(mid-q.lo,q.hi-mid);
       const double bound=f.logLik+std::abs(slope)*radius+.5*curvature*radius*radius;
-      if(bound<=best.logLik+current_margin)continue;
+      if(bound<=cutoff())continue;
     }
     stack.push_back({q.lo,mid,q.flo,f.logLik});
     stack.push_back({mid,q.hi,f.logLik,q.fhi});
@@ -189,7 +192,7 @@ inline double residual_upper(const std::vector<double>& d,int maxit=200) {
 
 inline bool certify_free(const Profile& p,const std::vector<double>& grid,const std::vector<double>& ll,
                          double offset,double boundary,SlashResult& best,double& polish_lo,
-                         double& polish_hi,std::int64_t budget=-1) {
+                         double& polish_hi,std::int64_t budget=-1,double strict=special::kNaN) {
   struct Interval {double lo,hi,flo,fhi;};
   std::vector<Interval> stack;
   for(std::size_t i=1;i<grid.size();++i)stack.push_back({grid[i-1],grid[i],ll[i-1],ll[i]});
@@ -203,6 +206,7 @@ inline bool certify_free(const Profile& p,const std::vector<double>& grid,const 
       return false;
     }
     const auto q=stack.back();stack.pop_back();
+    if(std::max(q.flo,q.fhi)>strict)return false;
     const double mid=q.lo/2+q.hi/2;
     std::vector<double> near,far;
     for(double x:p.x) {
@@ -212,7 +216,8 @@ inline bool certify_free(const Profile& p,const std::vector<double>& grid,const 
     const ScaleScore near_score{near,0};
     const double raw_margin=1e-9*(1+std::abs(best.logLik-offset));
     const double margin=std::isfinite(boundary)?std::min(raw_margin,1e-9*n):raw_margin;
-    const double cutoff=best.logLik<=boundary+1e-8*n?boundary+1e-8*n:best.logLik+margin;
+    const double cutoff=!std::isnan(strict)?strict:
+        best.logLik<=boundary+1e-8*n?boundary+1e-8*n:best.logLik+margin;
     double lower=best.sigma/2;
     for(int j=0;j<p.maxit&&lower>0&&near_score(std::log(lower))<=0;++j)lower/=2;
     const bool have_lower=lower>0&&near_score(std::log(lower))>0;
@@ -265,7 +270,8 @@ inline bool certify_free(const Profile& p,const std::vector<double>& grid,const 
     }
     const double current_raw=1e-9*(1+std::abs(best.logLik-offset));
     const double current_margin=std::isfinite(boundary)?std::min(current_raw,1e-9*n):current_raw;
-    const double current_cutoff=best.logLik<=boundary+1e-8*n?boundary+1e-8*n:best.logLik+current_margin;
+    const double current_cutoff=!std::isnan(strict)?strict:
+        best.logLik<=boundary+1e-8*n?boundary+1e-8*n:best.logLik+current_margin;
     if(upper<=current_cutoff)continue;
     if(have_lower && residual_upper(near,near_score,p.maxit)<=current_cutoff)continue;
     stack.push_back({q.lo,mid,q.flo,f.logLik});stack.push_back({mid,q.hi,f.logLik,q.fhi});
@@ -273,6 +279,9 @@ inline bool certify_free(const Profile& p,const std::vector<double>& grid,const 
   return true;
 }
 }
+} // namespace cppunivariate
+#include "uniqueness.hpp"
+namespace cppunivariate {
 inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=special::kNaN,double mu=special::kNaN) {
   maxit = static_cast<int>(solver_budget(maxit));
   SlashResult bad={special::kNaN,special::kNaN,special::kNaN,0,SlashStatus::InvalidInput};
@@ -296,7 +305,8 @@ inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=
     if(!(unit>0))return bad;
     for(double& v:y)v=special::scaled_difference(v,mu,unit);
     slash_detail::Profile p{y,std::isnan(sigma)?sigma:sigma/unit,maxit,tol};
-    auto r=p(0);r.mu=mu;r.sigma=std::isnan(sigma)?unit*r.sigma:sigma;r.logLik-=y.size()*std::log(unit);
+    // The conditional scale score is strictly monotone.
+    auto r=p(0);r.singleton_proved=true;r.mu=mu;r.sigma=std::isnan(sigma)?unit*r.sigma:sigma;r.logLik-=y.size()*std::log(unit);
     if(r.status==SlashStatus::Ok && !(r.sigma>0 && std::isfinite(r.sigma) && std::isfinite(r.logLik)))r.status=SlashStatus::IterationFailure;
     if(r.status==SlashStatus::Ok && std::isnan(sigma) && !(std::abs(slash_detail::scale_score(x,mu,std::log(r.sigma)))<1e-3))r.status=SlashStatus::IterationFailure;
     if(r.status==SlashStatus::Ok&&std::isnan(sigma)&&!local_accuracy::represented(r.sigma,r.sigma,tol)){r.status=SlashStatus::IterationFailure;r.accuracy_failure=true;{if(r.sigma>0)record_accuracy(r,tol,{r.mu,r.sigma},{std::isnan(mu)?std::max(std::abs(r.mu),r.sigma):0,std::isnan(sigma)?r.sigma:0});else{r.stop_detail.accuracy_stop=AccuracyStop::None;r.stop_detail.attainable_tol=NAN;}}}
@@ -426,7 +436,17 @@ inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=
     if(!local_accuracy::subset(q,{{true,std::isnan(sigma),false,false}},tol,maxit,objective,[&](const std::array<double,4>& v,const std::array<double,4>& step){auto q=v;q[0]+=(centre/scale+accuracy_center)/accuracy_scale;return local_accuracy::location_error(q,step);},bad.stop_detail)){bad.mu=centre+scale*best.mu;bad.sigma=std::isnan(sigma)?scale*best.sigma:sigma;bad.logLik=best.logLik-n*std::log(scale);bad.status=SlashStatus::IterationFailure;bad.accuracy_failure=true;{if(bad.sigma>0)record_accuracy(bad,tol,{bad.mu,bad.sigma},{std::isnan(mu)?std::max(std::abs(bad.mu),bad.sigma):0,std::isnan(sigma)?bad.sigma:0});else{bad.stop_detail.accuracy_stop=AccuracyStop::None;bad.stop_detail.attainable_tol=NAN;}}return bad;}
     best.mu=accuracy_center+accuracy_scale*q[0];best.sigma=accuracy_scale*std::exp(q[1]);best.logLik=-objective(local_accuracy::variables(q)).v-y.size()*std::log(accuracy_scale);
   }
+  const auto multiplicity=slash_detail::count_maximizers(x,p,grid,ll,n*std::log(scale),best);
+  best.singleton_proved=multiplicity==slash_detail::Multiplicity::Single;
   best.mu=centre+scale*best.mu;best.sigma=std::isnan(sigma)?scale*best.sigma:sigma;best.logLik-=n*std::log(scale);
+  if(multiplicity==slash_detail::Multiplicity::Reflected && std::isfinite(best.mu)) {
+    const double mirrored=slash_detail::reflection_sum(x)-best.mu;
+    std::array<Point,2> points{};
+    points[0].estimate={{{std::min(best.mu,mirrored),best.sigma}}};
+    points[1].estimate={{{std::max(best.mu,mirrored),best.sigma}}};
+    best.maximizers.dimension=2;
+    if(best.maximizers.add_points({points.data(),points.size()})!=MaxsetStatus::Ok)best.maximizers={};
+  }
   if(!std::isnan(sigma)&&(!std::isfinite(best.mu)||!std::isfinite(best.logLik))) {
     bad.status=SlashStatus::IterationFailure;return bad;
   }
@@ -441,7 +461,8 @@ inline FitOutcome outcome(const SlashResult& r) {
   if (r.accuracy_failure) return FitOutcome::failure(OutcomeReason::NoConvergence);
   if (r.budget_exhausted && r.status != SlashStatus::Unbounded && r.status != SlashStatus::CollapseLimit) return FitOutcome::budget();
   switch (r.status) {
-    case SlashStatus::Ok: return r.singleton_proved ? FitOutcome::singleton(true) : FitOutcome::unknown_cardinality(true);
+    case SlashStatus::Ok: return r.maximizers.size ? FitOutcome::estimate(true,false) :
+        r.singleton_proved ? FitOutcome::singleton(true) : FitOutcome::unknown_cardinality(true);
     case SlashStatus::Unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
     // Held location: proved unattained (the scale likelihood lies below the collapse for every
     // positive scale). Free location: decided by the 1e-8 n margin, never certified.

@@ -108,6 +108,9 @@ log x, uses leading small-x asymptotics below −36, then Boost or a positive
 series / Lentz fraction. Its current series/fraction loops do not report
 budget exhaustion. `fs_gamma_p` works in x, uses extended Boost tails and
 an asymptotic upper-tail expansion with a remainder acceptance condition.
+(Update 2026-12-22: `fs_beta_fraction` and `fs_t_p` are gone. Student tails
+from df 1e8 are integrated directly in `lst/tails.hpp`, and every Boost call
+goes through `special::checked`, which turns a reported iteration cap into NaN.)
 `fs_beta_fraction` uses modified Lentz updates, `1e-300` denominator floors,
 `4e-16` multiplicative-change stopping and a 10,000-step NaN failure.
 That change test is not a rigorous remainder bound. `fs_t_p` combines it

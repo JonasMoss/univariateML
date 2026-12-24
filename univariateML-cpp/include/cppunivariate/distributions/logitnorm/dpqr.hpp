@@ -4,6 +4,7 @@
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/compensated_log.hpp"
+#include "../../special/three_word.hpp"
 #include <cmath>
 namespace cppunivariate {
 namespace distributions {
@@ -14,35 +15,42 @@ inline double logitnorm_logtail(double z, bool lower) {
 inline bool logitnorm_valid(double mu,double sigma) {
   return std::isfinite(mu) && std::isfinite(sigma) && sigma>0;
 }
+// z=(logit(x)-mu)/sigma with a bound on its error. An infinite z is exact in
+// the limit once the sign of its numerator is certain; otherwise error=Inf.
 struct LogitnormCoordinate {double value,error;};
-inline LogitnormCoordinate logitnorm_coordinate(double x,double mu,double sigma,bool precise) {
- const double l=std::log(x),r=std::log1p(-x);
- const double eps=std::numeric_limits<double>::epsilon();
- if(x==.5) {const double z=-mu/sigma;return {z,8*eps*std::abs(z)};}
- if(!precise) {
-   const double z=(l-r-mu)/sigma;
-   return {z,8*eps*(1+std::abs(l)+std::abs(r)+std::abs(mu))/sigma+8*eps*std::abs(z)};
- }
- const auto lx=special::compensated_log::logarithm(x);
- const auto ly=special::compensated_log::logarithm(special::compensated_log::sum(1,-x));
- const auto w=special::compensated_log::add(special::compensated_log::add(lx,special::compensated_log::negative(ly)),{-mu,0});
- const double error=special::compensated_log::margin(std::abs(l)+std::abs(r)+std::abs(mu));
- const double value=w.high+w.low,z=value/sigma;
- if(std::abs(value)<=2*error && error/sigma>1e-12)return {special::kNaN,special::kPosInf};
+inline LogitnormCoordinate logitnorm_scaled(double value,double error,double sigma) {
+ const double z=value/sigma, eps=std::numeric_limits<double>::epsilon();
+ if(std::isinf(z)) return {z,std::abs(value)>2*error ? 0 : special::kPosInf};
  return {z,error/sigma+8*eps*std::abs(z)};
 }
+// Precision 0, 1 and 2 form the numerator in one, two and three words. A tiny
+// sigma magnifies the difference of nearly equal logit(x) and mu.
+inline LogitnormCoordinate logitnorm_coordinate(double x,double mu,double sigma,int precision) {
+ const double l=std::log(x),r=std::log1p(-x), size=std::abs(l)+std::abs(r)+std::abs(mu);
+ if(x==.5) return logitnorm_scaled(-mu,0,sigma);
+ if(precision==0) return logitnorm_scaled(l-r-mu,8*std::numeric_limits<double>::epsilon()*(1+size),sigma);
+ if(precision==1) {
+  namespace cl=special::compensated_log;
+  const auto w=cl::add(cl::add(cl::logarithm(x),cl::negative(cl::logarithm(cl::sum(1,-x)))),{-mu,0});
+  return logitnorm_scaled(w.high+w.low,cl::margin(size),sigma);
+ }
+ namespace tw=special::three_word;
+ const auto w=tw::add(tw::add(tw::logarithm({x}),tw::negative(tw::logarithm(tw::add_scalar({1},-x)))),{-mu});
+ return logitnorm_scaled(w.high+(w.low+w.tiny),tw::margin(size),sigma);
+}
+// The first precision whose error bound meets the contract; NaN if none does.
 inline double dlogitnorm(double x,double mu,double sigma,bool log=false) {
   if (!logitnorm_valid(mu,sigma) || std::isnan(x)) return special::kNaN;
   if (x<=0 || x>=1) return log ? special::kNegInf : 0;
   const double l=std::log(x),r=std::log1p(-x),constant=-std::log(sigma)-.91893853320467274178-l-r;
-  auto coordinate=logitnorm_coordinate(x,mu,sigma,false);
-  double v=constant-(.5*coordinate.value)*coordinate.value;
-  if(coordinate.error*(std::abs(coordinate.value)+coordinate.error)>1e-11*std::max(1.0,std::abs(v))) {
-    coordinate=logitnorm_coordinate(x,mu,sigma,true);
-    v=constant-(.5*coordinate.value)*coordinate.value;
-    if(coordinate.error*(std::abs(coordinate.value)+coordinate.error)>1e-11*std::max(1.0,std::abs(v)))return special::kNaN;
+  for(int precision=0;precision<3;++precision) {
+    const auto z=logitnorm_coordinate(x,mu,sigma,precision);
+    if(std::isinf(z.error)) continue;
+    const double v=constant-(.5*z.value)*z.value;
+    if(std::isinf(v) ? z.error<std::abs(z.value)
+        : z.error*(std::abs(z.value)+z.error)<=1e-11*std::max(1.0,std::abs(v))) return log?v:std::exp(v);
   }
-  return log?v:std::exp(v);
+  return special::kNaN;
 }
 inline double logitnorm_probability_margin(LogitnormCoordinate coordinate,double selected) {
  double margin=coordinate.error*(1+std::abs(coordinate.value)+coordinate.error);
@@ -56,21 +64,19 @@ inline double logitnorm_probability_margin(LogitnormCoordinate coordinate,double
 }
 inline double plogitnorm(double q,double mu,double sigma,bool lower_tail=true,bool log_p=false) {
   if (!logitnorm_valid(mu,sigma) || std::isnan(q)) return special::kNaN;
-  double v;
-  if (q<=0) v=lower_tail ? special::kNegInf : 0;
-  else if (q>=1) v=lower_tail ? 0 : special::kNegInf;
-  else {
-    auto coordinate=logitnorm_coordinate(q,mu,sigma,false);
-    v=logitnorm_logtail(coordinate.value,lower_tail);
-    if(logitnorm_probability_margin(coordinate,v)>5e-11*(log_p?std::max(1.0,std::abs(v)):1)) {
-      coordinate=logitnorm_coordinate(q,mu,sigma,true);
-      v=logitnorm_logtail(coordinate.value,lower_tail);
-      if(!log_p && std::abs(coordinate.value)>40+coordinate.error)
-        return (coordinate.value>0)==lower_tail?1:0;
-      if(logitnorm_probability_margin(coordinate,v)>5e-11*(log_p?std::max(1.0,std::abs(v)):1))return special::kNaN;
-    }
+  if (q<=0 || q>=1) {
+    const bool one=(q>=1)==lower_tail;
+    return log_p ? (one ? 0 : special::kNegInf) : (one ? 1 : 0);
   }
-  return log_p ? v : std::exp(v);
+  for(int precision=0;precision<3;++precision) {
+    const auto z=logitnorm_coordinate(q,mu,sigma,precision);
+    if(std::isinf(z.error)) continue;
+    const double v=logitnorm_logtail(z.value,lower_tail);
+    if(!log_p && std::abs(z.value)>40+z.error) return (z.value>0)==lower_tail ? 1 : 0;
+    if(std::isinf(v) ? z.error<std::abs(z.value) : logitnorm_probability_margin(z,v)<=5e-11*(log_p?std::max(1.0,std::abs(v)):1))
+      return log_p ? v : std::exp(v);
+  }
+  return special::kNaN;
 }
 inline double qlogitnorm(double p,double mu,double sigma,bool lower_tail=true,bool log_p=false) {
   if (!logitnorm_valid(mu,sigma) || std::isnan(p) || (log_p ? p>0 : p<0 || p>1)) return special::kNaN;

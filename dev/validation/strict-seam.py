@@ -18,7 +18,7 @@ six-digit index, goldens as 'golden') and compared with strict-known.json.
 Usage:
   strict-seam.py MODE [MODE] [--jobs N] [--no-cache]
                  [--prune | --add REF [--match RE]]   (MODE: native or double)
-Reserve one CPU slot per job. The first run of a mode refits every case.
+Each job uses one core. The first run of a mode refits every case.
 """
 import argparse, json, subprocess, sys
 from strict_common import ROOT, HERE, add_arguments, positive_jobs, ratchet

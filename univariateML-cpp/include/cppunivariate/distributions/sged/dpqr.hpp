@@ -183,8 +183,11 @@ inline double dsged(double x, double mean, double sd, double nu, double xi, bool
   const auto moment=special::skew_moments::ged(nu);
   if(moment.valid) {
     if(!std::isfinite(x))return log?special::kNegInf:0;
+    // As for the tail below: near the edge at a large nu the double radius
+    // cannot certify nu*cost relative digits, and three words can.
+    const auto precise=[&]{return nu>=.05?sged_precise(x,mean,sd,nu,xi,true,true,log):special::kNaN;};
     const auto c=snorm_detail::coordinate_with_moment(x,mean,sd,xi,{moment.value.high,moment.value.low},0,moment.error);
-    if(!c.valid)return special::kNaN;
+    if(!c.valid)return precise();
     if(!std::isfinite(c.value))return sged_logradius_density(c,nu,log);
     const double ls=fs::ged_logscale(nu),lr=std::log(c.value)-ls;
     if(nu>=1e6 && !fs::ged_radius_precise(c.value,fs::ged_log_radius(c.value,nu,ls),nu,c.error))return special::kNaN;
@@ -195,7 +198,7 @@ inline double dsged(double x, double mean, double sd, double nu, double xi, bool
       :std::exp(nu*(std::log(c.value+c.error)-ls))-cost;
     const double decrease=ratio<1?-cost*std::expm1(nu*std::log1p(-ratio)):cost;
     const double margin=std::max(increase,decrease)+4*moment.error;
-    if(std::isfinite(ld) && (!(margin>=0) || margin>1e-11*std::max(1.0,std::abs(ld))))return special::kNaN;
+    if(std::isfinite(ld) && (!(margin>=0) || margin>1e-11*(log?std::max(1.0,std::abs(ld)):1)))return precise();
     return log?ld:std::exp(ld);
   }
   double mu = 0.0;

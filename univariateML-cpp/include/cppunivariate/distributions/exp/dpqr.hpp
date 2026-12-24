@@ -23,8 +23,11 @@ inline double dexp(double x, double rate, bool log) {
   if (!(rate>0 && std::isfinite(rate))) return special::kNaN;
   if (std::isnan(x)) return special::kNaN;
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
-  const double ld=std::fma(-rate,x,std::log(rate));
-  return log ? ld : std::exp(ld);
+  if (log) return std::fma(-rate,x,std::log(rate));
+  // exp(-h) amplifies the rounding of h=rate*x, so carry its residual.
+  const double h=rate*x, e=std::exp(-h), f=rate*std::fma(-e,std::fma(rate,x,-h),e);
+  if (e>=std::numeric_limits<double>::min() && f>=std::numeric_limits<double>::min()) return f;
+  return std::exp(std::fma(-rate,x,std::log(rate)));
 }
 
 inline double pexp(double q, double rate, bool lower_tail, bool log_p) {

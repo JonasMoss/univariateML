@@ -198,9 +198,26 @@ The Poisson distribution models counts of independent events over a fixed observ
 
 At large counts the log mass combines the Stirling remainder with the nonnegative Poisson deviance lambda-k-k*log(lambda/k). Sterbenz subtraction retains lambda-k near the mode. This avoids subtracting a factorial log from two terms of order k*log(k), whose errors can exceed the entire log-density tolerance at million-count fits.
 
-For exactly representable integer shapes of at least 16, the CDF uses the
-physical-coordinate gamma tail identity. This avoids large-rate tail errors
-from the generic incomplete-gamma evaluation in double precision.
+### Distribution function
+
+At ordinary counts Boost's incomplete gamma supplies the smaller tail. From a
+count or rate of $10^6$ on, the tail comes from the contour sum described in the
+[Skellam dossier](../skellam/README.md#dpqr) with one rate equal to zero. It
+takes the offset from the rate in two words, so it also separates a count above
+$2^{53}$ from the next integer, which is the same double.
+
+### Truncated windows
+
+`tpois` and `tbinom` sum masses relative to one cell of the window, so a window
+far out in a tail loses nothing to a small normalizer. At distance $t$ from the
+cell $x$ the log ratio is $t\log(\lambda/x)+\log\{x!\,x^t/(x+t)!\}$, plus
+the matching term in $n-x$ for the binomial. Away from the mode its large terms
+are all negative and do not cancel. Narrow laws and windows are summed cell by
+cell. Above 8192 cells on a law at least 1000 cells wide, the sum is the
+quadrature with Euler–Maclaurin ends of the
+[table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md),
+so the cost does not grow with the counts. The open lower end $a$ is kept as
+such: above $2^{53}$ the first cell $a+1$ need not be a double.
 
 ## Details
 

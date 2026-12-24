@@ -1,5 +1,4 @@
 #pragma once
-#include "special.hpp"
 #include "tails.hpp"
 #include <cmath>
 namespace cppunivariate { namespace special { namespace compensated_log {

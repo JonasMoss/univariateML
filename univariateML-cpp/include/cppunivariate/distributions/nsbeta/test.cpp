@@ -245,3 +245,14 @@ TEST_CASE("nsbeta: one-endpoint shape and width brackets close on the golden sam
   REQUIRE(fit.status==cppunivariate::BetaStatus::Ok);
   CHECK(fit.logLik>=golden.logLik-1e-8);
 }
+
+// 80-digit references. The quantile lies next to max, far below the rounding of min.
+TEST_CASE("nsbeta: a quantile next to max is measured from max") {
+  namespace d=cppunivariate::distributions;
+  CHECK(d::qnsbeta(.8320639032036407,1.2247086772034887e-05,5.158908398267067e-10,-20354798369560.723,4.961652839677734e-15,true,false)
+        ==4.961652839677734e-15);
+  CHECK(d::qnsbeta(.19345922393873116,222581836318861.94,1.7591835817018625e-05,-.005341207919450208,2.5191187881211357e-16,true,false)
+        ==2.5191187881211357e-16);
+  CHECK(d::qnsbeta(-1598.478773253474,5.3,.23301879245893628,-3032948793622167.0,3.2496607646099918,false,true)
+        ==3.2496607646099918);
+}

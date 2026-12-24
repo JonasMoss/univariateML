@@ -309,6 +309,12 @@ coefficients on the original inputs.
 
 The inverse carries the log hazard, its division by shape1 and the final exponent in two words. At shape1 one it uses the Pareto III inverse; centering before exponentiation preserves answers close to a cancelling location and scale.
 
+With $t=\gamma\log((x-\mu)/\sigma)$ and $h=\alpha\log(1+e^t)$ the log density is
+$\log(\alpha\gamma/(x-\mu))-\log(1+e^{-t})-h$, as for the Burr law. The
+expanded form subtracts two terms of size $|t|$, which cancel when a small
+$\alpha$ meets a large $\gamma$.
+References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
+
 For a rounded excess $y_i=\operatorname{fl}(x_i-\mu)$, the exact
 subtraction residual $e_i=(x_i-\mu)-y_i$ contributes
 $\log(1+e_i/y_i)$ to its log excess. This term can affect the weak shape
@@ -337,7 +343,17 @@ the profile checker brackets log scale separately at each endpoint of
 the proposed power interval. Opposite spread signs at the two location
 roots bracket the fitted power. The
 [extreme shape sweep](../../../../../dev/validation/rounding/certificates/stress_extreme.md)
-tests the initial intercept and residual limits separately.
+covers all 252 requests across five families. Subtracting an observed
+log excess preserves exact zeros at repeated pivots. The checker
+bounds saturated responses by monotonicity. For very large equal
+shapes it computes rational exponential bounds on the rectangle faces.
+The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
+separates numerical disagreements, deferrals and Lean rejections.
+When twice the sample size times the upper shape is below one, the
+scale lies strictly below every excess. A one-sided check can certify
+a scale next to an exact binary64 midpoint after threshold subtraction.
+The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
+tests three distinct levels with one observation repeated 62 times.
 Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently

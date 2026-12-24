@@ -501,8 +501,10 @@ TEST_CASE("hyper: fully free search, faces and work limit") {
   CHECK(s.tie == 0);
   CHECK(s.stop_detail.limit_model == cppunivariate::StopModel::Pois);
   const std::vector<double> large{0,100001};
-  CHECK(cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN).certified);
+  // Every urn visited loses to the Poisson limit by 200,000 log units.
+  const auto unfinished=cppunivariate::hyper_mle(as_span(large),kNaN,kNaN,kNaN);
+  CHECK(cppunivariate::outcome(unfinished).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK(unfinished.stop_detail.limit_model == cppunivariate::StopModel::Pois);
   const std::vector<double> invalid{1,1.5}, empty;
   CHECK(cppunivariate::hyper_mle(as_span(invalid),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::InvalidInput);
   CHECK(cppunivariate::hyper_mle(as_span(empty),kNaN,kNaN,kNaN).status == cppunivariate::HyperStatus::InvalidInput);
@@ -557,7 +559,7 @@ TEST_CASE("hyper: zero-count escape has a point-mass witness") {
 TEST_CASE("hyper: explicit exploratory-work preflight has an empty budget payload") {
   const std::vector<double> x{0,100001};
   const auto r=cppunivariate::hyper_mle({x.data(),x.size()},NAN,NAN,NAN);
-  CHECK(r.status==cppunivariate::HyperStatus::Ok);
+  CHECK(r.status==cppunivariate::HyperStatus::Refuted);
   CHECK_FALSE(r.certified);
   CHECK(r.stop_detail.budget_exhausted);
   CHECK_FALSE(r.stop_detail.candidates.empty());
@@ -974,16 +976,39 @@ TEST_CASE("hyper: a held-design point mass has structurally certified likelihood
   }
 }
 
-TEST_CASE("hyper: large-count exploration replaces a refuted seed") {
+TEST_CASE("hyper: large-count exploration never returns an urn below its limit") {
   const std::vector<double> x{0, 100001};
-  const auto exploratory = cppunivariate::hyper_mle_search(as_span(x), kNaN, kNaN, kNaN);
-  REQUIRE(exploratory.stop_detail.candidates.size() == 1);
   const auto fit = cppunivariate::hyper_mle(as_span(x), kNaN, kNaN, kNaN);
-  CHECK(fit.status == cppunivariate::HyperStatus::Ok);
-  CHECK_FALSE(cppunivariate::outcome(fit).certified);
+  CHECK(cppunivariate::outcome(fit).kind == cppunivariate::OutcomeKind::Budget);
   CHECK(fit.stop_detail.budget_exhausted);
-  REQUIRE(fit.stop_detail.candidates.size() == 1);
-  const auto& retained = fit.stop_detail.candidates.front();
-  CHECK(retained.coef != exploratory.stop_detail.candidates.front().coef);
-  CHECK(retained.loglik_lower == fit.logLik);
+  CHECK(fit.stop_detail.limit_model == cppunivariate::StopModel::Pois);
+  bool urn = false;
+  for (const auto& c : fit.stop_detail.candidates)
+    if (c.model == cppunivariate::StopModel::None) {
+      urn = true;
+      CHECK(c.loglik_lower < fit.stop_detail.limit_loglik);
+    }
+  CHECK(urn);
+}
+
+// References: dev/validation/silent-failures/counts-a.py, at two precisions.
+TEST_CASE("hyper: deep and wide tails at bounded cost") {
+  struct Row {double x,m,N,k,mass,lower,upper;};
+  const std::vector<Row> rows{
+      {1500,5000,10000,5000,-826.79234641827026692,-826.58963015648625589,0},
+      {3000,9000,20000,6000,-47.571699236091146994,-6.4767726872342069146e-21,-46.48606460866842056},
+      {2001000,1e7,2e7,4e6,-8.3401219905010666408,-0.14116836998873831003,-2.0275559559149453216},
+      {1499999950000000,4e15,8e15,3e15,-20.47615054647792352,-4.5601329305067815427,-0.010515765673461519633}};
+  for (const auto& t : rows) {
+    CAPTURE(t.x);
+    CHECK(std::abs(dist::dhyper(t.x,t.m,t.N,t.k,true)-t.mass)<=1e-12*std::abs(t.mass));
+    CHECK(std::abs(dist::phyper(t.x,t.m,t.N,t.k,true,true)-t.lower)<=1e-12*std::max(1.,std::abs(t.lower)));
+    CHECK(std::abs(dist::phyper(t.x,t.m,t.N,t.k,false,true)-t.upper)<=1e-12*std::max(1.,std::abs(t.upper)));
+  }
+  CHECK(dist::qhyper(-2000,5000,10000,5000,true,true)==976);
+  CHECK(dist::qhyper(.5,1e7,2e7,4e6,true,false)==2000000);
+  CHECK(dist::qhyper(rows[3].lower,4e15,8e15,3e15,true,true)==rows[3].x);
+  // Symmetric laws have an exact tie at one half.
+  CHECK(dist::qhyper(.5,1e9,2e9,1e8+1,true,false)==5e7);
+  CHECK(dist::phyper(5e7,1e9,2e9,1e8+1,false,false)==.5);
 }

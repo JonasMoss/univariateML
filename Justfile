@@ -40,7 +40,7 @@ assemble:
 # expects the headers there.
 sync-headers: assemble
 	mkdir -p univariateML-r/inst/include
-	rsync -a --delete --prune-empty-dirs --include='*/' --include='*.hpp' --exclude='*' \
+	rsync -a --delete --prune-empty-dirs --exclude='/cppunivariate/correct_rounding/' --include='*/' --include='*.hpp' --exclude='*' \
 	  univariateML-cpp/include/cppunivariate univariateML-r/inst/include/
 
 # Run Rcpp::compileAttributes() in package/ (RcppExports.{R,cpp} from the
@@ -63,7 +63,7 @@ gen: sync-headers
 regen: gen
 	cd univariateML-r && PKG_BUILD_EXTRA_FLAGS=false Rscript -e "options(pkg.build_extra_flags = FALSE); roxygen2::roxygenise()"
 
-# Default development tier; reserve all four CPU slots before invoking.
+# Default development tier; uses four workers.
 test:
 	MAKEFLAGS="-j${CMAKE_BUILD_PARALLEL_LEVEL:-1}" just regen
 	cd univariateML-r && \
@@ -156,6 +156,11 @@ quality *ids:
 dpqr-truth *ids:
 	PYTHONPATH={{repo_root}}/dev/validation python3 -m quality truth {{ids}}
 
+# Random d/p/q sweep of every base family, five minutes by default
+# (just dpqr-sweep --seed 7 --budget 60 gamma beta).
+dpqr-sweep *args:
+	python3 {{repo_root}}/dev/validation/dpqr-sweep/sweep.py {{args}}
+
 # Independent 50-digit reference MLEs for golden samples (report only;
 # add --write to update golden.json estimates and its reference block).
 golden-reference *args:
@@ -166,7 +171,7 @@ golden-reference *args:
 # dev/validation/strict-known.json; fails on any failure not listed there.
 # Arguments are comma-separated snapshot directories or stored .jsonl.gz files,
 # one precision mode each; double=none judges the native snapshots alone.
-# Reserve one slot per worker. The default is /tmp/umvl-cpu/run4 just strict.
+# Uses four workers by default.
 strict native="build/snapshots/native,build/snapshots/routes-native" double="build/snapshots/double,build/snapshots/routes-double" jobs="4":
     #!/usr/bin/env bash
     set -uo pipefail
@@ -231,7 +236,7 @@ note-build-all:
     done
     exit $fail
 
-# Emscripten pilot; callers reserve CPU slots as for native builds.
+# Emscripten pilot.
 js-build:
     bash bindings/js/build.sh
 

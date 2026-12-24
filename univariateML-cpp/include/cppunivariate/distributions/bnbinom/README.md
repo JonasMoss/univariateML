@@ -132,23 +132,13 @@ The beta negative binomial mixes a negative binomial success probability with a 
 
 ## d/p/q/r
 
-For a near-Poisson mixture, a mixed Taylor difference of log Gamma avoids subtracting increments of order size when the zero-count log mass is of order one. It is used for alpha at least $10^6$ and $(r+\beta)/\alpha\le10^{-3}$. The degree-12 remainder is bounded geometrically; the omitted mixed Stirling correction is of relative order $\alpha^{-4}$. For $r,\beta\ge1$, the positive mass ratios satisfy $R_j\le(j+D)/(j+E)$ for $j\ge k$, where $D=r+\beta-1+(r-1)(\beta-1)/(k+1)$ and $E=\alpha+r+\beta$. If $E>D+1$, telescoping bounds the uncomputed upper tail by $p_kR_k(k+E)/(E-D-1)$. The sum closes at relative remainder $2\times10^{-14}$ or returns NaN after 100000 cells. The new route covers cuts below 10000; the existing far-count restrictions still apply.
+The mass is a 2x2-table gamma ratio with cells $r,x;\alpha,\beta$. Its log is minus a sum of four nonnegative deviance terms, plus half logs and Stirling remainders. All four share the deviation $(r\beta-x\alpha)/(\alpha+\beta+r+x)$, formed in two words, so no large log gammas cancel at any shape or count.
 
-For near-Poisson masses beyond the prefix, the rising-factorial form retains extended precision through the final subtraction. Its practical cancellation margin is $32\epsilon_{\rm ext}$ times the sum of absolute terms, plus four binary64 rounding units on the result and an $8\times10^{-15}$ Stirling allowance. If this cannot meet the density contract, the far-count gamma-ratio form is used only when its analogous $32\epsilon_{64}$ margin closes. Otherwise the mass is NaN. This closes, for example, the large-alpha cancellation at counts 10000 and $10^6$ without claiming accuracy in unresolved subtraction regions.
+Each tail is summed outward on its lighter side. Narrow stretches use the exact mass ratios and stop at a proved bound: a geometric one below the mode, and above it the telescoped $f(k)(k+\alpha+\beta+r-1)/(\alpha-(r-1)(\beta-1)/(k+1))$. Wide stretches use Gauss quadrature of the smooth mass with Euler-Maclaurin end corrections. The far power tail uses Thomae's transformed $_3F_2$, only where its alternating terms hardly cancel; used at every count above 300, it once returned finite wrong tails (0.516 for 0.509 at $x=320$, $r=\beta=80$, $\alpha=20$). Failure to converge returns NaN. Derivations, bounds and evidence are in the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md).
 
-### Far-count beta normalization
+When one count shape is one, the upper tail is the gamma ratio $B(x+1+r,\alpha)/B(r,\alpha)$. It is evaluated as a mixed difference of log gamma, relatively accurate also when the lower tail is tiny. Below 100000 counts the natural tail is the product of its factors with first-order rounding compensation.
 
-The beta factor in the far-count tail prefactor is evaluated through a shifted gamma ratio, avoiding cancellation of large log-gamma values when a mixing shape diverges. This addresses the normalizing factor only; the extreme mixing-tail and quantile limitations recorded by the audit remain separate.
-
-On the uniform mixing submodel (alpha=beta=1), the mass is exactly r/((r+x)(r+x+1)); evaluating this rational identity removes gamma cancellation at arbitrarily large r. Interchangeability of r and beta gives the corresponding symmetric case. The remaining beta=1 path uses a short shifted gamma ratio when its relative shift is at most one half.
-
-### Extreme d/p/q arithmetic
-
-When one count-shape is one, the survival function is the beta ratio B(x+1+r,alpha)/B(r,alpha). Computing it directly avoids complementing a lower sum whose rounding error can exceed the entire upper tail. Positive small gamma increments use log1p in their recurrence. For large-count masses in this submodel, NaN is returned if the estimated subtraction margin 16 epsilon times the sum of absolute log-beta terms exceeds the log-density tolerance.
-
-When alpha and one count-shape are one, the two tails are the exact rational weights (x+1)/(r+x+1) and r/(r+x+1). Their log-odds form avoids subtracting two gamma increments near log(r), whose cancellation can spoil a small natural CDF even when the log-tail absolute error is tiny.
-
-The unit count-shape CDF at zero uses alpha/(alpha+r) directly, including when alpha+r overflows. For counts below the existing 100000-term structural guard, the unit count-shape bridge sums the exact product hazard in scaled, compensated coordinates; its mass uses the preceding survival times alpha/(alpha+r+x). The CDF first forms the same product $\prod_{j\le x}(r+j)/(r+\alpha+j)$ on its natural scale with the rounding of every factor collected to first order, and uses it when it is normal and at most one half. For larger counts the beta-ratio bridge returns NaN if x+1+r rounds back to r, if the practical log-beta subtraction margin exceeds the log-tail tolerance, or if a nonpositive/subnormal computed hazard cannot meet its resolution margin. Mass evaluations whose shape sum overflows the original rising-factorial kernel also return NaN. These named precision regions prevent a rounded beta-ratio difference from being reported as an exact zero probability.
+Quantiles take safeguarded Newton steps in $\log(x+1)$ on the log of the smaller tail. A crossing beyond the largest double returns infinity.
 
 ## Details
 

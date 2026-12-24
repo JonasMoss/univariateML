@@ -1,4 +1,6 @@
-import UnivariateML.Family.AsymmetricProfile
+import UnivariateML.Family.AsymmetricHuge
+import UnivariateML.Family.AsymmetricBalanced
+import UnivariateML.Family.AsymmetricTailProfile
 import UnivariateML.Family.HuberCheck
 import UnivariateML.Family.GompertzScaledCheck
 import UnivariateML.Family.AsymmetricLevels
@@ -260,6 +262,34 @@ private def profileFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
   guard (← get).isEmpty
   return decide (AsymmetricLogistic.Profile.Accept f xs z c k l r a result)
 
+private def tailPowers (n : ℕ) : Parser (Fin n → AsymmetricLogistic.Tail.Witness) := do
+  let v ← Vector.ofFnM (n := n) fun _ ↦ do
+    let s ← token
+    guard (s.utf8ByteSize ≤ 5)
+    let some e := s.toInt? | failure
+    guard (e.natAbs ≤ 4097 && toString e == s)
+    return AsymmetricLogistic.Tail.Witness.mk e (← readBox (grid 45 40))
+  return v.get
+
+private def tailFit {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model)
+    (a : ℕ) (status : String) (b : ℕ := 0) (pivotScale : Bool := false) : Parser Bool := do
+  let e ← if status == "ok" && !pivotScale then binaryExponent else pure 0
+  let index ← outputWord
+  let pivot ← if h : index < n then pure (⟨index, h⟩ : Fin n) else failure
+  let z ← boxes n (readBox (grid 80 60))
+  let c ← readBox (grid 70 48)
+  let k ← readBox (grid 370 48)
+  let bottom ← readBox (grid 380 350)
+  let top ← readBox (grid 380 350)
+  let l := AsymmetricLogistic.TailProfile.Probe.mk bottom (← tailPowers n) (← tailPowers n)
+  let r := AsymmetricLogistic.TailProfile.Probe.mk top (← tailPowers n) (← tailPowers n)
+  let result : AsymmetricLogistic.Pair.Levels.Scale ←
+    if pivotScale then pure (.word (Logistic.Check.pointBox 0) 0 b)
+    else if status == "ok" then do pure (.word (← readBox (grid 45 40)) e b)
+    else pure (.limit (status == "scaleoverflow"))
+  guard (← get).isEmpty
+  return decide (AsymmetricLogistic.TailProfile.Accept f xs pivot z c k l r a result pivotScale)
+
 private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Public.Model) :
     Parser Bool := do
   let status ← token
@@ -267,6 +297,14 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
     let a ← outputWord
     guard (0 < a && a < stop)
     let mode ← token
+    if mode == "hugeboundary" then
+      let z ← boxes n (readBox (grid 80 60))
+      let c ← readBox (grid 80 60)
+      let k ← readBox (grid 240 200)
+      let d ← readBox (grid 80 60)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (.limit (status == "scaleoverflow")))
+    if mode == "tailboundary" then return ← tailFit xs f a status
     if mode == "profileboundary" then return ← profileFit xs f a status
     if mode == "levelsboundary" then
       guard (n > 2)
@@ -322,6 +360,21 @@ private def asymmetric {n : ℕ} (xs : Fin n → ℕ) (f : AsymmetricLogistic.Pu
       guard (← get).isEmpty
       return decide (AsymmetricLogistic.Pair.Accept f ys h t s e a b)
     else failure
+  if mode == "asymbalanced" || mode == "asymshift" then
+    let e ← binaryExponent
+    let z ← boxes n (readBox (grid 80 60))
+    let c ← readBox (grid 80 60)
+    let k ← readBox (grid 240 200)
+    if mode == "asymshift" then
+      let d ← readBox (grid 80 60)
+      let s ← readBox (grid 45 40)
+      guard (← get).isEmpty
+      return decide (AsymmetricLogistic.Huge.Accept f xs z c k d a (.word s e b))
+    let s ← readBox (grid 45 40)
+    guard (← get).isEmpty
+    return decide (AsymmetricLogistic.Balanced.Accept f xs z c k s e a b)
+  if mode == "asympivot" then return ← tailFit xs f a status b true
+  if mode == "asymtail" then return ← tailFit xs f a status b
   if mode == "asymprofile" then return ← profileFit xs f a status b
   let wide := mode == "asym2" || mode == "asym2fine"
   guard (mode == "asym" || mode == "asymfine" || wide)

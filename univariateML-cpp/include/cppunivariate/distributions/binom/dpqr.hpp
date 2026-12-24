@@ -2,10 +2,11 @@
 // Parameters: size in {0, 1, 2, ...}, prob in [0, 1]; support x in {0, ..., size}.
 //   p(k) = C(size, k) * prob^k * (1-prob)^(size-k)
 //
-// Direct smaller tails and bounded log sums retain extreme probabilities;
+// Tails are the package's beta tails, on the log scale where they underflow;
 // integer log-tail inversion selects the smallest qualifying support point.
 
 #pragma once
+#include "../../special/binomial_tails.hpp"
 #include "../../special/tails.hpp"
 
 #include "../../special/constants.hpp"
@@ -76,34 +77,9 @@ inline special::LogTails binom_tails(double q,double size,double prob) {
   if(q>=size || prob==0) return special::tails_from_log(special::kNegInf,false);
   if(prob==1) return special::tails_from_log(special::kNegInf,true);
   q=std::floor(q);
-  const double lower=special::binomial_cdf(q,size,prob,true);
-  if (std::isnan(lower)) return {special::kNaN,special::kNaN,false};
-  const bool small_lower=lower<=0.5;
-  const double small=small_lower?lower:special::binomial_cdf(q,size,prob,false);
-  if (std::isnan(small)) return {special::kNaN,special::kNaN,false};
-  double lp;
-  if(small>1e-280) lp=std::log(small);
-  else if(small_lower) {
-    double k=q,term=1,total=1;
-    // Structural evaluator guard, as in log_series; no fitting iterlim.
-    int count=0;
-    for (;k>0 && count<1000000;++count) {
-      term*=k*(1-prob)/((size-k+1)*prob);total+=term;
-      if (k-1==k) return {special::kNaN,special::kNaN,false};
-      --k;
-      const double r=k*(1-prob)/((size-k+1)*prob);
-      if(r<1 && term*r<=total*2e-16*(1-r))break;
-      if (!std::isfinite(term) || !std::isfinite(total)) return {special::kNaN,special::kNaN,false};
-    }
-    if (count==1000000) return {special::kNaN,special::kNaN,false};
-    lp=dbinom(q,size,prob,true)+std::log(total);
-  } else {
-    const double k=q+1;
-    lp=special::log_series(dbinom(k,size,prob,true),k,
-        [=](double j){return (size-j)*prob/((j+1)*(1-prob));},
-        [=](double j){return (size-j)*prob/((j+1)*(1-prob));});
-  }
-  return special::tails_from_log(lp,small_lower);
+  // P(X<=q) is the upper tail of a beta law with shapes q+1 and size-q.
+  const auto t=special::beta_log_tails(prob,special::compensated_log::sum(q,1),special::compensated_log::sum(size,-q));
+  return {t.upper,t.lower,t.valid};
 }
 inline double pbinom(double q, double size, double prob, bool lower_tail, bool log_p) {
   return special::tail_probability(binom_tails(q,size,prob),lower_tail,log_p);
@@ -124,7 +100,10 @@ inline double rbinom(Rng &rng, double size, double prob) {
   // For large `size` the sequential-Bernoulli alternative is faster but
   // not bit-equivalent to qbinom-on-uniform; we keep the simple path.
   const double u = rng.runif(0.0, 1.0);
-  return cppunivariate::special::binomial_quantile(u, size, prob, true);
+  // Boost's CDF fixed the existing streams, and it is accurate at these sizes.
+  if (size<2e5) return cppunivariate::special::binomial_quantile(u, size, prob, true);
+  return special::discrete_quantile(special::discrete_log_tails(u,true,false),0,size,
+      [=](double x){return binom_tails(x,size,prob);},u,true,false,false);
 }
 
 }  // namespace distributions

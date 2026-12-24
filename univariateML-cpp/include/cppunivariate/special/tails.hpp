@@ -175,7 +175,9 @@ inline double log_shifted_positive_ratio(double x, double location, double scale
       return std::log1p((delta-low)/scale);
     }
   }
-  return log_positive_ratio(x-location,scale);
+  const double difference=x-location;
+  return std::isfinite(difference) ? log_positive_ratio(difference,scale)
+      : log_positive_ratio(x/2-location/2,scale)+0.69314718055994530942;
 }
 inline double shifted_scaled_exp(double location, double scale, double displacement) {
   const double center=location+scale;
@@ -242,15 +244,57 @@ inline double log_abs_difference(double x, double location) {
       : std::log(std::abs(x/2-location/2))+std::log(2.0);
 }
 
+// shape*(x-location)/scale without an intermediate leaving the double range.
+// Only a value outside the normal range takes the significand route.
+inline double support_offset(double x, double location, double scale, double shape) {
+  const double z = scaled_difference(x, location, scale), plain = shape * z;
+  if (shape == 0 || x == location) return 0;
+  if (!std::isfinite(x)) return plain;
+  if (std::isnormal(z) && std::isnormal(plain)) return plain;
+  const double d = x - location;
+  const bool halved = !std::isfinite(d);
+  int ed = 0, es = 0, ec = 0;
+  const double md = std::frexp(halved ? x/2 - location/2 : d, &ed);
+  const double ms = std::frexp(shape, &es), mc = std::frexp(scale, &ec);
+  return std::ldexp(ms * md / mc, ed + es - ec + (halved ? 1 : 0));
+}
 // (scale + shape*(x-location))/scale, retaining the subtraction residual.
-// Used by GEV and GPD at finite support endpoints.
+// Used by GEV and GPD at finite support endpoints. Where the difference, the
+// product or the scale is extreme, the same sum is formed on the exponent of
+// the scale: exact rescaling keeps the sign, hence the support, exact.
 inline double support_residual(double x, double location, double scale, double shape) {
   if (shape == 0) return 1;
-  const double d = x-location;
-  if (!std::isfinite(d)) return 1+shape*scaled_difference(x,location,scale);
-  const double v = d-x;
-  const double error = (x-(d-v))-(location+v);
-  return (std::fma(shape,d,scale)+shape*error)/scale;
+  double d = x-location;
+  if (!std::isfinite(d) && !std::isfinite(x)) return shape*d;
+  if (std::abs(shape*d) < 1e290 && scale > 1e-250 && scale < 1e290) {
+    const double v = d-x;
+    const double error = (x-(d-v))-(location+v);
+    return (std::fma(shape,d,scale)+shape*error)/scale;
+  }
+  int ed = 0, es = 0, ec = 0, halved = 0;
+  if (!std::isfinite(d)) { x /= 2; location /= 2; d = x-location; halved = 1; }
+  const double v = d-x, error = (x-(d-v))-(location+v);
+  const double md = std::frexp(d, &ed), ms = std::frexp(shape, &es), mc = std::frexp(scale, &ec);
+  const int k = ed + es - ec + halved;
+  if (md == 0 || k < -200) return 1;
+  if (k > 1020) return std::copysign(kPosInf, ms*md);
+  return (std::fma(ms, std::ldexp(md, k), mc) + ms*std::ldexp(error, k-ed))/mc;
+}
+// log(1+shape*z)/shape for z=(x-location)/scale, continued to z at shape=0.
+// The caller has checked that the support residual is positive.
+inline double support_log_ratio(double x, double location, double scale, double shape) {
+  if (shape == 0) return scaled_difference(x, location, scale);
+  const double v = support_offset(x, location, scale, shape);
+  if (std::abs(v) < 1e-8) return scaled_difference(x, location, scale)*(1-v/2+v*v/3);
+  if (std::abs(v) < 0.5) return std::log1p(v)/shape;
+  const double residual = support_residual(x, location, scale, shape);
+  return (std::isfinite(residual) ? std::log(residual)
+      : std::log(std::abs(shape)) + log_abs_difference(x, location) - std::log(scale))/shape;
+}
+// location-scale/shape, whose quotient alone may overflow.
+inline double support_endpoint(double location, double scale, double shape) {
+  const double width = scale/shape;
+  return std::isfinite(width) ? location-width : 4*(location/4-(scale/4)/shape);
 }
 
 struct LogTails {

@@ -130,7 +130,7 @@ test_that("fully free hyper fits and reports boundary outcomes", {
   expect_equal(vapply(attr(b, "maximizer_set")$pieces, function(p) p$form, ""),
                rep("count_ratio", 2))
   expect_error(mlhyper(c(0,0,0,5,5,5),N=NULL,k=NULL,m=NULL), "Use mlpois")
-  expect_identical(attr(mlhyper(c(0,100001),N=NULL,k=NULL,m=NULL), "certified"), FALSE)
+  expect_error(mlhyper(c(0,100001),N=NULL,k=NULL,m=NULL), "loses to the reachable Poisson face")
   expect_true(attr(mlhyper(c(8,8,9,9),N=NULL,k=NULL,m=NULL), "certified"))
 })
 

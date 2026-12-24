@@ -483,8 +483,12 @@ TEST_CASE("pig: analytic covariance derivatives and subset projection") {
 }
 
 #include "cppunivariate/distributions/pig/dpqr.hpp"
-TEST_CASE("pig: failed integer inversion reports NaN") {
-  CHECK(std::isnan(cppunivariate::distributions::qpig(.5,1e8,1e8,true,false)));
+TEST_CASE("pig: integer inversion at large means") {
+  for(double mean:{3.88e6,1e8,1e12}) for(double p:{1e-6,.5,.99}) {
+    const double q=cppunivariate::distributions::qpig(p,mean,mean,true,false);
+    CHECK(cppunivariate::distributions::ppig(q,mean,mean,true,false)>=p*(1-1e-12));
+    CHECK(cppunivariate::distributions::ppig(q-1,mean,mean,true,false)<p);
+  }
 }
 
 TEST_CASE("pig: Poisson-side score retains coefficient accuracy") {
@@ -575,4 +579,49 @@ TEST_CASE("pig separates a rounded held mean from exact all-free equality") {
   // The first-order root at this edge differs from the exact root by
   // O(2^-106) relatively. Written as a ratio to check coefficient accuracy.
   CHECK(std::abs(held.shape / std::ldexp(8.0 / 3, 106) - 1) < 1e-10);
+}
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("pig: closed forms at large counts match independent mixtures") {
+  struct {double x,a,b,mass,lower,upper;} const cases[]={
+    {100000000.0,100000000.0,1000000000.0, -18.188326776910014, -0.5769530096847623, -0.8246394494918541},
+    {1000000000.0,1000000000.0,1000000000000.0, -18.188327230284767, -0.6806135384741774, -0.7058399108938541},
+    {10000000.0,10000000.0,1000000000.0, -14.73445405364507, -0.6541231879388945, -0.7337561048319282},
+    {3880000.0,3880000.0,2670000.0, -16.277162577444585, -0.36779043110582116, -1.178507297392241},
+    {100000000.0,10000,1000, -524.9948345100901, -1.9832249844885777e-223, -512.7917514379446},
+    {10001,1000000.0,0.001, -18.188439274667843, -0.0002523283122225334, -8.284905653617926},
+    {20000,15000,400000000.0, -464.3362560138129, -1.1794901721285608e-201, -462.6545214042075},
+    {1000000000000.0,1000000000000.0,1000000000000.0, -28.549959649133346, -0.4033144206603849, -1.1029275898714648},
+    {50000,300,30000, -7619.801047427642, -0.0, -7618.009448931377}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.a);CAPTURE(c.b);
+    CHECK(cppunivariate::distributions::dpig(c.x,c.a,c.b,true)==doctest::Approx(c.mass).epsilon(1e-11).scale(0));
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::ppig(c.x,c.a,c.b,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::ppig(c.x,c.a,c.b,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+}
+
+TEST_CASE("pig: recurrence and closed forms meet") {
+  // Two unrelated evaluations on either side of the last recurrence count.
+  const double cut=cppunivariate::pig_detail::recurrence_limit;
+  for(double mean:{1.,300.,9000.,1e4,1e6}) for(double shape:{1e-3,1.,1e4,1e9}) {
+    CAPTURE(mean);CAPTURE(shape);
+    CHECK(cppunivariate::pig_detail::saddle_log_mass(cut,mean,shape)==
+      doctest::Approx(cppunivariate::distributions::dpig(cut,mean,shape,true)).epsilon(1e-11));
+    const auto large=cppunivariate::pig_detail::large_tail(cut,mean,shape);
+    for(bool lower:{true,false}) {
+      const double reference=cppunivariate::distributions::ppig(cut,mean,shape,lower,true);
+      CHECK(large.probability(lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+    }
+  }
+  // Beyond any resolvable Poisson noise the inverse Gaussian tail remains.
+  CHECK(cppunivariate::distributions::ppig(1e32,1e30,1,false,true)==
+    doctest::Approx(cppunivariate::distributions::pinvgauss(1e32,1e30,1,false,true)).epsilon(1e-12));
+  // The same lower tail as a Poisson count when the mixing mean is fixed.
+  CHECK(cppunivariate::distributions::ppig(362162,2983082.384857426,1.6893153351262775e44,true,true)==
+    doctest::Approx(cppunivariate::distributions::ppois(362162,2983082.384857426,true,true)).epsilon(1e-12));
 }

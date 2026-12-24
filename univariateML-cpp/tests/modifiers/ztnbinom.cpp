@@ -228,3 +228,25 @@ TEST_CASE("ztnbinom: modifier four-mode round trips") {
  [](double x,const std::vector<double>& p,bool l,bool g){return cppunivariate::distributions::pztnbinom(x,p[0],p[1],l,g);},
  [](double x,const std::vector<double>& p,bool l,bool g){return cppunivariate::distributions::qztnbinom(x,p[0],p[1],l,g);});
 }
+
+// References: dev/validation/silent-failures/counts-b.py, 20 and 30 digits.
+TEST_CASE("ztnbinom: tails at size zero and tiny probability") {
+  struct {double x,a,b,lower,upper;} const cases[]={
+    {5,0,1e-300, -5.712178556298133, -0.0033109386698911354},
+    {5,0,1e-18, -2.8987678395380962, -0.056666715156057305},
+    {10000000000,0,1e-18, -0.5630275595162354, -0.8427668634065073},
+    {1e+17,0,1e-18, -0.04497910808199836, -3.1239624206492342},
+    {1e+150,0,1e-300, -0.6914773649574303, -0.6948197891109658},
+    {10000000000,1e-05,1e-18, -0.5631171301751583, -0.8426483930134089},
+    {10000000,1e-05,1e-18, -0.9094005344469115, -0.5154456057668425}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);CAPTURE(c.a);CAPTURE(c.b);
+    for(bool lower:{true,false}) {
+      const double reference=lower?c.lower:c.upper;
+      CHECK(cppunivariate::distributions::pztnbinom(c.x,c.a,c.b,lower,true)==doctest::Approx(reference).epsilon(1e-11).scale(std::abs(reference)<1?1:0));
+      if(std::exp(reference)>1e-300)
+        CHECK(cppunivariate::distributions::pztnbinom(c.x,c.a,c.b,lower,false)==doctest::Approx(std::exp(reference)).epsilon(1e-10).scale(0));
+    }
+  }
+  CHECK(cppunivariate::distributions::qztnbinom(.5,1000,1e-6,true,false)==999665687);
+}

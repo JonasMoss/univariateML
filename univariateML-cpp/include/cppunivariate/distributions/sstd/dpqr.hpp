@@ -25,6 +25,15 @@ inline double sstd_logradius_probability(const snorm_detail::Coordinate &c,doubl
  const double margin=nu*c.log_error+2e-12+16*std::numeric_limits<double>::epsilon()*(1+std::abs(direct));
  return special::skew_probability::enclose(direct,margin,c.negative,lower,log);
 }
+// log |z| on the standardized base scale where (x-mean)/sd overflows. The
+// centering is then far below one ulp of the radius. NaN where it is finite.
+inline double sstd_far_log_radius(double x,double mean,double sd,double nu,double xi) {
+ const double half=x*.5-mean*.5;
+ if(!std::isfinite(x) || std::isfinite(half/sd*2))return special::kNaN;
+ double mu=0;
+ const double sigma=fs::sstd_sigma(nu,xi,mu);
+ return std::log(std::abs(half))+std::log(2.0)-std::log(sd)+std::log(sigma)-std::log(half<0?1/xi:xi);
+}
 inline double sstd_precise(double x,double mean,double sd,double nu,double xi,bool density,bool lower,bool log) {
  if(!std::isfinite(x))return density?(log?special::kNegInf:0):special::tail_probability(special::tails_from_log(special::kNegInf,x<0),lower,log);
  const auto c=special::skew_coordinate::coordinate(x,mean,sd,xi,special::skew_coordinate::student(nu));
@@ -55,6 +64,12 @@ inline double dsstd(double x, double mean, double sd, double nu, double xi, bool
   if (!(fs::valid(mean, sd, nu, xi) && nu > 2.0) || std::isnan(x)) return cppunivariate::special::kNaN;
   if(xi==1)return dstd(x,mean,sd,nu,log);
   if(xi<1e-6 || xi>1e6)return sstd_precise(x,mean,sd,nu,xi,true,true,log);
+  const double far=sstd_far_log_radius(x,mean,sd,nu,xi);
+  if(!std::isnan(far)) {
+    const double ld=std::log(2/(xi+1/xi))+dens::log_dstd_unit_const(nu)-.5*(nu+1)*special::softplus(2*far-std::log(nu-2))
+      +far+std::log(x<mean?1/xi:xi)-std::log(std::abs(x*.5-mean*.5))-std::log(2.0);
+    return log?ld:std::exp(ld);
+  }
   if(nu==5) {
     if(!std::isfinite(x))return log?special::kNegInf:0;
     const auto c=snorm_detail::coordinate_with_moment(x,mean,sd,xi,{0.7351051938957227,2.4362428464894153e-17},0);
@@ -94,6 +109,13 @@ inline double psstd(double q, double mean, double sd, double nu, double xi, bool
   if (!(fs::valid(mean, sd, nu, xi) && nu > 2.0) || std::isnan(q)) return cppunivariate::special::kNaN;
   if(xi==1)return pstd(q,mean,sd,nu,lower_tail,log_p);
   if(xi<1e-6 || xi>1e6)return sstd_precise(q,mean,sd,nu,xi,false,lower_tail,log_p);
+  const double far=sstd_far_log_radius(q,mean,sd,nu,xi);
+  if(!std::isnan(far)) {
+    const double skew_scale=q<mean?1/xi:xi;
+    const double small=std::log(2.0)-std::log(xi+1/xi)+std::log(skew_scale)
+      +student_detail::probability_log(far+.5*(std::log(nu)-std::log(nu-2)),true,nu,true,true);
+    return special::tail_probability(special::tails_from_log(small,q<mean),lower_tail,log_p);
+  }
   if(nu==5) {
    const auto c=snorm_detail::coordinate_with_moment(q,mean,sd,xi,{0.7351051938957227,2.4362428464894153e-17},0);
    if(c.valid && !std::isfinite(c.value))return sstd_logradius_probability(c,nu,xi,lower_tail,log_p);
@@ -161,7 +183,8 @@ inline double psstd(double q, double mean, double sd, double nu, double xi, bool
 // Quantile of the skewed base law before centering. The side of zero holding
 // the quantile has mass 1/w with w=1+xi^2 (left) or 1+xi^-2 (right), so |T|
 // beyond the quantile has probability w times the tail on that side.
-inline double sstd_skew_quantile(double p,double nu,double xi,bool lower_tail,bool log_p) {
+// The result carries the factor `unit`, for a quantile that overflows without it.
+inline double sstd_skew_quantile(double p,double nu,double xi,bool lower_tail,bool log_p,double unit=1) {
   namespace cl=special::compensated_log;
   if(std::isnan(p) || (log_p?p>0:(p<0||p>1))) return special::kNaN;
   const auto square=cl::multiply({xi,0},{xi,0});
@@ -190,7 +213,7 @@ inline double sstd_skew_quantile(double p,double nu,double xi,bool lower_tail,bo
     target.p=cl::add(tail,cl::logarithm(weight));
     target.log_p=true;
   }
-  const double z=student_detail::radius(target,nu,left?1/xi:xi,nu-2);
+  const double z=student_detail::radius(target,nu,(left?1/xi:xi)*unit,nu-2);
   return left?-z:z;
 }
 inline double qsstd(double p, double mean, double sd, double nu, double xi, bool lower_tail=true, bool log_p=false) {
@@ -200,8 +223,11 @@ inline double qsstd(double p, double mean, double sd, double nu, double xi, bool
   double mu = 0.0;
   const double sigma = fs::sstd_sigma(nu, xi, mu);
   // The two-word route needs a representable xi^2.
-  const double z = xi*xi>1e-290 && xi*xi<1e290 ? sstd_skew_quantile(p,nu,xi,lower_tail,log_p)
+  const bool representable = xi*xi>1e-290 && xi*xi<1e290;
+  const double z = representable ? sstd_skew_quantile(p,nu,xi,lower_tail,log_p)
     : fs::skew_q(p, xi, lower_tail, log_p, [&](double v) { return qstd(v, 0.0, 1.0, nu, true, true); });
+  if (representable && std::isinf(z))
+    return mean - sd*mu/sigma + sstd_skew_quantile(p,nu,xi,lower_tail,log_p,sd/sigma);
   return mean + sd*(z-mu)/sigma;
 }
 template <typename Rng>

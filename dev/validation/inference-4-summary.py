@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post-run diagnostics and optional figures; run under the CPU slot lock."""
+"""Post-run diagnostics and optional figures."""
 import json, math, os, subprocess
 from pathlib import Path
 import numpy as np

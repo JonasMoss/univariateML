@@ -1,4 +1,4 @@
-"""Run under the CPU slot lock after activating emsdk; no linking required."""
+"""Run after activating emsdk; no linking required."""
 from pathlib import Path
 import subprocess, json, os
 root=Path(__file__).resolve().parents[2]

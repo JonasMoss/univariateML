@@ -37,7 +37,8 @@ inline double qlogis(double p, double location, double scale, bool lower_tail,
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
-  if (std::fabs(offset)<1e-8) return std::fma(scale,std::log1p(2*offset)-std::log1p(-2*offset),location);
+  // The logs of the two tails cancel near the median.
+  if (std::fabs(offset)<0.25) return std::fma(scale,std::log1p(2*offset)-std::log1p(-2*offset),location);
 
   const double z=t.lower-t.upper;
   return std::fma(scale,z,location);

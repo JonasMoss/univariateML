@@ -69,6 +69,40 @@ rounding or overflow.
 
 | Design | Requests | Finite pairs | Power overflow | Scale overflow | Scale to +0 | Deferred |
 |---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 84 | 77 | 7 | 0 | 0 | 0 |
+| Close | 84 | 70 | 14 | 0 | 0 | 0 |
+| Wide | 84 | 47 | 7 | 24 | 6 | 0 |
+| Total | 252 | 194 | 28 | 24 | 6 | 0 |
+
+Lean accepted all 252 records. The 138 proposals from `195bd8076`
+are byte-identical. The script now requires full coverage and rejection
+of five altered records. These reverse the two saturation directions,
+change a binary shift, move a balanced power by one word and swap a
+scale limit. A power overflow makes no claim about scale. A scale
+boundary includes the rounded finite power.
+
+The [tail producer](asymmetric_tail.hpp) recovered 98 cases. It solves
+for the intercept at an observed pivot and the power multiplied by
+the smaller shape and log range. Beyond absolute argument 1600 the
+numerical solver substitutes a limiting response. Lean checks a
+one-sided enclosure there. At moderate arguments it checks a separate
+binary shift for each response. Of these records 88 give finite pairs,
+eight prove scale overflow and two prove rounding to +0.
+
+The [equal-shape producer](asymmetric_balanced.hpp) recovered ten
+iteration failures and six missing witnesses. It starts with a cubic
+correction to the quadratic limit, tries several rectangle sizes and
+uses a 200-place power grid. Lean computes the face exponentials
+directly with rational bounds, retaining tiny deviations from one.
+See the [proofs](../../../research/evaluations/2026-12-21-rounding-frontier/asymmetric.md#extreme-held-shapes)
+and [wire formats](FORMAT.md#pivoted-profiles-and-large-equal-shapes).
+This finite campaign does not establish that every sample admits one
+of these witnesses.
+
+## Earlier results at `195bd8076`
+
+| Design | Requests | Finite pairs | Power overflow | Scale overflow | Scale to +0 | Deferred |
+|---|---:|---:|---:|---:|---:|---:|
 | Ordinary | 84 | 37 | 7 | 0 | 0 | 40 |
 | Close | 84 | 32 | 14 | 0 | 0 | 38 |
 | Wide | 84 | 21 | 7 | 16 | 4 | 36 |
@@ -108,8 +142,7 @@ The numerical fits for all 98 requests in the first two rows have
 at least one absolute standardized argument above 64. A different
 starting value alone would leave the profile verifier's exponential
 range problem. The ten iteration failures have balanced shapes 2⁵⁰⁰
-or the largest finite value. They need investigation of precision
-near the quadratic limit. The six witness failures are GB2 and
+or the largest finite value. The six witness failures are GB2 and
 F-Pareto on close data with equal shapes 2⁶⁴ and 2⁸⁰, and wide data
 with equal shapes 2⁵⁰⁰. For the last two the power itself is smaller
 than one unit on the 48-place absolute grid.

@@ -13,26 +13,29 @@ inline double naka_logtail(double x, double a, bool lower) {
   const CPPUNIV_EXTENDED_REAL other=special::gamma_cdf_extended(x,a,!lower);
   if (other < CPPUNIV_EXTENDED_LITERAL(0.5,0.5L)) return static_cast<double>(std::log1p(-other));
   const CPPUNIV_EXTENDED_REAL v=special::gamma_cdf_extended(x,a,lower);
-  if (v > 0) return static_cast<double>(std::log(v));
+  // A subnormal tail has lost its digits.
+  if (v >= std::numeric_limits<CPPUNIV_EXTENDED_REAL>::min()) return static_cast<double>(std::log(v));
   // Underflowed upper tail: Lentz continued fraction for Gamma(a,x).
   if (!lower && x > a) {
     double b=x+1-a, c=1e300, h=1/b, dd=h;
+    bool converged=false;
     for (int i=1;i<10000;++i) {
       const double an=-static_cast<double>(i)*(i-a);
       b+=2; dd=an*dd+b; if (std::abs(dd)<1e-300) dd=1e-300;
       c=b+an/c; if (std::abs(c)<1e-300) c=1e-300;
       dd=1/dd; const double delta=dd*c; h*=delta;
-      if (std::abs(delta-1)<1e-15) break;
+      if (std::abs(delta-1)<1e-15) { converged=true; break; }
     }
+    if (!converged) return special::kNaN;
     return a*std::log(x)-x-special::lgamma(a)+std::log(h);
   }
   // Underflowed lower tail: convergent incomplete-gamma power series.
   double term=1, sum=1;
   for (int i=1;i<10000;++i) {
     term*=x/(a+i); sum+=term;
-    if (term<sum*1e-16) break;
+    if (term<sum*1e-16) return a*std::log(x)-x-special::lgamma(a+1)+std::log(sum);
   }
-  return a*std::log(x)-x-special::lgamma(a+1)+std::log(sum);
+  return special::kNaN;
 }
 
 

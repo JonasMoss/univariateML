@@ -5,6 +5,7 @@
 #include "../../core/precision.hpp"
 #include "../../core/work_budget.hpp"
 
+#include "../../special/count_tails.hpp"
 #include "../hyper/mle.hpp"
 #include <cmath>
 #include <limits>
@@ -26,13 +27,13 @@ struct NhyperResult {
 };
 
 // Total draws until the r-th white ball. P(T=x) = r/x P(H_x=r).
-// The hypergeometric saddle-point kernel avoids large log-gamma differences.
+// The hypergeometric table deviance avoids large log-gamma differences.
 inline double nhyper_log_pmf(double x, double n, double m, double r) {
   const double neginf = -std::numeric_limits<double>::infinity();
   if (r == 0) return x == 0 ? 0 : neginf;
   if (!std::isfinite(x) || x != std::floor(x) || x < r || x > n + r)
     return neginf;
-  return hyper_log_pmf(r, n + m, m, x) + std::log(r / x);
+  return special::count_tails::hyper_log_mass(r, n + m, m, x) + std::log(r / x);
 }
 
 namespace nhyper_detail {
@@ -179,6 +180,11 @@ inline NhyperResult population_peak(const hyper_detail::Counts& c, double m,
   return out;
 }
 }  // namespace nhyper_detail
+}  // namespace cppunivariate
+
+#include "explore.hpp"
+
+namespace cppunivariate {
 
 // NaN requests estimation. N held permits composition and stopping count
 // free; m held permits a finite search with N free. Existing composition
@@ -416,9 +422,12 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
 
     // Retain the fixed-population grid and its lexicographic tie convention.
     const double width = N - c.max + 1;
-    const auto grid_budget = enumeration_budget(maxit);
-    std::int64_t cells = 0;
-    const bool partial = 2 * width * (rhi-rlo+1) > grid_budget;
+    if (2 * width * (rhi-rlo+1) > enumeration_budget(maxit)) {
+      // Part of the grid says nothing about the rest. improve_exploration
+      // solves the composition for each stopping count instead.
+      out.stop_detail = discrete_budget(out.stop_detail);
+      return out;
+    }
     ExtendedReal best = -INFINITY;
     bool selected = false;
     for (int pass = 0; pass < 2; ++pass) {
@@ -430,26 +439,8 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
             ll.add(c.count[j] * (hyper_detail::grid_choose(v - 1, rr - 1) +
                 hyper_detail::grid_choose(N - v, mm - rr) - hyper_detail::grid_choose(N, mm)));
           }
-          ++cells;
           if (out.iterations < std::numeric_limits<int>::max()) ++out.iterations;
-          if (!std::isfinite(ll.value())) {
-            if (partial && std::isfinite(out.logLik)) {
-              out.status = NhyperStatus::Ok;
-              out.certified = false;
-            }
-            return out;
-          }
-          if (partial) {
-            if (ll.value() > best) {
-              best = ll.value(); out.m = mm; out.r = rr; out.logLik = static_cast<double>(best);
-            }
-            if (cells >= grid_budget / 2) {
-              out.status = NhyperStatus::Ok;
-              out.certified = false;
-              out.stop_detail = discrete_budget(out.stop_detail);
-              return out;
-            }
-          }
+          if (!std::isfinite(ll.value())) return out;
           if (pass == 0) best = std::max(best, ll.value());
           else if (hyper_detail::grid_tied(ll.value(), best) &&
               (!selected || mm < out.m || (mm == out.m && rr < out.r))) {
@@ -567,6 +558,54 @@ inline bool nhyper_exact_adjacent_tie(span x, double m, double N, double r,
   return std::all_of(denominator.begin(), denominator.end(), [](auto factor) { return factor == 1; });
 }
 
+namespace nhyper_detail {
+// Replace an uncertified best-so-far by a better urn when the bounded search
+// finds one, and never return an urn that the growing-urn limit is known to
+// beat.
+inline void improve_exploration(span x, double r, double N, double m, NhyperResult& out) {
+  const int free = int(std::isnan(r)) + int(std::isnan(N)) + int(std::isnan(m));
+  const bool joint = std::isnan(N) && std::isnan(m);
+  if (free < 2 && !joint) return;
+  if (!(out.status == NhyperStatus::Ok && !out.certified && out.unique) &&
+      out.status != NhyperStatus::NumericalFailure && out.status != NhyperStatus::FaceUnresolved &&
+      out.status != NhyperStatus::FaceTie) return;
+  // Held-population and held-composition grids are complete unless their
+  // work ran out.
+  if (!joint && !out.stop_detail.budget_exhausted) return;
+  const auto c = hyper_detail::tabulate(x);
+  auto found = UrnExplorer(c, r, N, m).run();
+  out.iterations += std::min(found.evaluations, std::numeric_limits<int>::max() - out.iterations);
+  if (!std::isfinite(found.best.loglik)) return;
+  const double rounding = 1e-12 * (1 + std::fabs(found.best.loglik));
+  auto& detail = out.stop_detail;
+  if (out.status != NhyperStatus::Ok || !(out.logLik >= found.best.loglik - rounding)) {
+    out.m = found.best.m; out.N = found.best.N; out.r = found.best.r;
+    out.logLik = found.best.loglik; out.tie = NAN;
+    out.status = NhyperStatus::Ok; out.certified = false;
+    detail.candidates.erase(std::remove_if(detail.candidates.begin(), detail.candidates.end(),
+        [](const FitCandidate& p) { return p.model == StopModel::None; }), detail.candidates.end());
+    detail.candidates.push_back({{out.m, out.N, out.r}, out.logLik, out.logLik});
+  }
+  detail.loglik_upper = INFINITY;
+  if (!joint || !(found.face > -INFINITY)) return;
+  const double tie = 1e-9 * (1 + std::fabs(found.face)), gap = out.logLik - found.face;
+  if (detail.limit_model == StopModel::None || found.face > detail.limit_loglik + tie) {
+    auto face = discrete_face(StopModel::ShiftedNbinom, {found.face_r, found.face_p, found.face_r}, found.face);
+    for (const auto& p : detail.candidates)
+      if (p.model == StopModel::None) face.candidates.push_back(p);
+    face.budget_exhausted = detail.budget_exhausted;
+    face.loglik_upper = INFINITY;
+    detail = std::move(face);
+  }
+  // A profile that only creeps up to the limit is best among the largest
+  // urns. A smaller urn level with the limit to rounding stays a flagged fit.
+  if (gap < -rounding || (gap <= rounding && out.logLik <= found.far + rounding)) {
+    out.status = NhyperStatus::FaceUnresolved;
+    detail = discrete_budget(detail);
+  }
+}
+}  // namespace nhyper_detail
+
 inline NhyperResult nhyper_mle(span x, double r, double N, double m, int maxit) {
   auto out=nhyper_mle_search(x, r, N, m, static_cast<int>(solver_budget(maxit)));
   if(out.status==NhyperStatus::FaceUnresolved || out.status==NhyperStatus::FaceTie ||
@@ -582,6 +621,7 @@ inline NhyperResult nhyper_mle(span x, double r, double N, double m, int maxit) 
     }
     if(!out.certified)out.status=NhyperStatus::Ok;
   }
+  nhyper_detail::improve_exploration(x, r, N, m, out);
   if(out.status==NhyperStatus::Ok &&
       std::isnan(r)&&std::isnan(m)&&!std::isnan(N)) {
     // Use stable masses at the public coefficients, including fixed-N grid fits.

@@ -440,7 +440,26 @@ the profile checker brackets log scale separately at each endpoint of
 the proposed power interval. Opposite spread signs at the two location
 roots bracket the fitted power. The
 [extreme shape sweep](../../../../../dev/validation/rounding/certificates/stress_extreme.md)
-tests the initial intercept and residual limits separately.
+covers all 252 requests across five families. Subtracting an observed
+log excess preserves exact zeros at repeated pivots. The checker
+bounds saturated responses by monotonicity. For very large equal
+shapes it computes rational exponential bounds on the rectangle faces.
+The [randomized sweep](../../../../../dev/validation/rounding/certificates/stress_random.md)
+separates numerical disagreements, deferrals and Lean rejections.
+At an exact quantile split, a nearby observation can change the rounded
+scale even after the leading terms cancel. The producer now retains its
+exponential correction when centering the gap probes.
+The [follow-up](../../../../../dev/validation/rounding/certificates/stress_frontier.md)
+tests three distinct levels with one observation repeated 62 times.
+It also varies both held shapes together. For an even sample and
+equal shapes, a rational bound on the ratios of tail corrections
+can establish the location signs inside the median gap. The same
+comparison works at exact unequal quantile splits and counts repeated
+endpoints. For unequal counts the producer adjusts the proposed
+midpoint by the log count ratio divided by twice the power.
+For large unequal shapes the validation checker shifts the location
+to center the response and restores the public log scale before
+testing a finite rounding cell or a scale limit.
 Comparing log scale with
 binary64 limits can also certify scale overflow or rounding to +0
 alongside the rounded power. For nonconstant samples a sufficiently

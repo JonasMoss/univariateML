@@ -297,7 +297,7 @@ TEST_CASE("dgamma: smooth narrow cells retain their likelihood derivatives") {
   CHECK(free.rate==approx(3.25051624549745014e-7));
 }
 
-TEST_CASE("dgamma: sample trace, interval cover and uncertified fallback") {
+TEST_CASE("dgamma: sample trace and score-sign certificates") {
   // Cell-integral reference at 70 and 100 decimal digits, agreeing to
   // 55 digits in 2026-11-26-dgamma-curv-data/references.json.
   struct Fixture {
@@ -308,7 +308,7 @@ TEST_CASE("dgamma: sample trace, interval cover and uncertified fallback") {
   const Fixture fixtures[]{
     {{0, 1000}, true, true, 0.10960112723365823, 0.00021907110238480158, -10.320485285814486},
     {{0, 2}, false, true, 1.4602615018243366, 0.98777443934235178, -2.7473039618812719},
-    {{6, 7, 8}, false, false, 97.099210667563159, 12.945326740553260, -3.6448028515761808}
+    {{6, 7, 8}, false, true, 97.099210667563159, 12.945326740553260, -3.6448028515761808}
   };
   for (const auto& fixture : fixtures) {
     CAPTURE(fixture.data.back());
@@ -328,5 +328,21 @@ TEST_CASE("dgamma: sample trace, interval cover and uncertified fallback") {
     CHECK(fit.shape==doctest::Approx(fixture.shape).epsilon(1e-10).scale(0));
     CHECK(fit.rate==doctest::Approx(fixture.rate).epsilon(1e-10).scale(0));
     CHECK(fit.logLik==doctest::Approx(fixture.logLik).epsilon(1e-10).scale(0));
+  }
+}
+
+// References: the cell and the tail beyond it integrated by mpmath, 80 digits.
+// Replay the first with dpqr-sweep --case 801/dgamma/extreme/1.
+TEST_CASE("dgamma: cells and tails above 2^53 keep the rounding of x*rate") {
+  struct {double x,shape,rate,cell;bool lower;double tail;} const cases[]={
+    {1.206482071977897e+51,5.453793848177886e+27,4.520410186644691e-24,-2204.9926529426729,true,-2123.4821735979827},
+    {6.366563350710663e+26,2.9112657310436545e+24,0.004572742892326418,-43.252225600639875,false,-11.182592318864007},
+    {9.863408342028616e+21,4.1730171982067684e+23,42.308064854470985,-24.368009038532478,true,-0.69317950357817996},
+    {1.0491664330001583e+39,2.9634441085546125e+21,2.8245700732918564e-18,-66.0474335880299,false,-0.69314962978784959},
+    {8.73370073896266e+31,1.1331228909879342e+16,1.2974143777709975e-16,-55.98309614198359,false,-0.69314717667727276}};
+  for(const auto &c:cases) {
+    CAPTURE(c.x);
+    CHECK(cppunivariate::distributions::ddgamma(c.x,c.shape,c.rate,true)==doctest::Approx(c.cell).epsilon(1e-11).scale(0));
+    CHECK(cppunivariate::distributions::pdgamma(c.x,c.shape,c.rate,c.lower,true)==doctest::Approx(c.tail).epsilon(1e-11).scale(0));
   }
 }

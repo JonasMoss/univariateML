@@ -58,7 +58,7 @@ int main() {
   }
   double y=-i*.001, z=-i*.003;
   const double c=cppunivariate::special::log_sum_exp(y,z);
-  for(double d:{cppunivariate::foldnorm_detail::logadd(y,z),cppunivariate::skellam_detail::logadd(y,z),cppunivariate::pig_detail::logadd(y,z)}) {
+  for(double d:{cppunivariate::foldnorm_detail::logadd(y,z),cppunivariate::pig_detail::logadd(y,z)}) {
    ++sum_total;if(std::memcmp(&c,&d,sizeof(double)))++sum_diff;
   }
  }

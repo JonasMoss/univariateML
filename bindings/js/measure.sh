@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reserve all four CPU slots before invoking; builds remain sequential.
+# Run on an otherwise idle machine; builds remain sequential.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export TMPDIR="$PWD/build/tmp" JUST_TEMPDIR="$PWD/build/tmp" XDG_RUNTIME_DIR="$PWD/build/tmp"

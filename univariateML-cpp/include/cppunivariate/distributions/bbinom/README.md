@@ -354,14 +354,34 @@ bounds at the next size excludes every subsequent size, using the retained
 cross-size ambiguity margin. The code
 selects $c$ by bisection and enumerates finite sizes subject to the enumeration-cell budget.
 Competing profiles within the margin are retained with the uncertified estimate. Before enumeration, it requires the first profile
-to exclude the tail beyond the budget; otherwise it reports a budget stop,
-even though a larger finite profile could improve the bound. If the first finite profile does not clearly beat
-$F$, it returns the prefix winner uncertified; this does not prove that the face wins.
+to exclude the tail beyond the budget and to beat $F$ clearly; otherwise it goes
+straight to the bounded search described next.
 The inequalities are proved in exact arithmetic conditional on computed
 comparisons; the practical floating-point margin is not an interval proof.
 At each fixed size, the same tangent/chord certificate used for held beta
 applies to the free beta directly. Reflection changes the data with $N$ and
 therefore cannot transfer the held-beta size-tail argument.
+
+### Sizes beyond the enumeration
+
+The profile over $N$ can rise again far beyond the sizes an enumeration can
+visit. When a free-size certificate does not close, `explore.hpp` evaluates
+the profile at $M,\dots,M+15$ and at 64 geometric sizes up to $10^7$, the
+largest size a fixed-size fit accepts, and refines the four highest separate
+peaks to neighbouring integers. One evaluation uses the $O(1)$ mass function,
+so its cost does not grow with $N$, and the number of evaluations is fixed.
+The winner passes the same local coefficient check as every uncertified fit.
+Nothing is proved about the sizes between the visited ones.
+
+With alpha held the result is then compared with $F$. A size above $F$ is
+returned uncertified, with the limit listed. If every visited size lies below
+$F$, the profile usually creeps up to $F$ as $N$ grows, and the fit is a
+budget stop that names the negative binomial. For $(0,3000,0,0)$ with
+$\alpha=1.36$ size 3000 has log likelihood $-38.457$, size 5184 has
+$-37.952$, size $10^7$ has $-36.78717$ and the limit has $-36.78671$. With
+beta held there is no such limit; if the best size is the last one, the
+estimate is returned uncertified with the budget marked as exhausted.
+References are in `dev/validation/silent-failures/fits.py`.
 
 With both shapes free, the correction above is not uniform in $a$: its
 $a^2$ factor diverges. For each fixed $a>0$ and $\mu>0$, the path
@@ -375,7 +395,7 @@ allowances. An exhaustive closure proof and a global search remain open.
 
 ## Stop details
 
-Binomial and endpoint faces retain their fitted probabilities. Uncertified free-size results retain evaluated finite profiles and the negative-binomial face when computed; their global upper bound remains infinite.
+Binomial and endpoint faces retain their fitted probabilities. Uncertified free-size results retain evaluated finite profiles and the negative-binomial face when computed. A size that loses to this face is never returned as an estimate; their global upper bound remains infinite.
 
 The size search charges rising-factorial, likelihood, derivative and
 certificate-bound scans by their support cells, sharing the cell budget
@@ -431,6 +451,8 @@ Newton solve.
 
 ### Extreme d/p/q arithmetic
 
-In the mass recurrence the remaining integer count is formed before adding beta. Subtracting the counts after adding a tiny beta can discard its significant digits at the last cell, contaminating both summed tails.
+The log mass is minus a sum of four nonnegative deviance terms of the table $x,n-x;\alpha,\beta$, plus half logs and Stirling remainders, so it stays accurate at any size and shape. Tails are summed outward on the lighter side by exact ratios or by quadrature instead of over the whole support. See the [table-law note](../../../../../dev/research/evaluations/2026-12-22-count-table-tails.md).
+
+In the mass ratio the remaining integer count is formed before adding beta. Subtracting the counts after adding a tiny beta can discard its significant digits at the last cell, contaminating both summed tails.
 
 Zero size and all-zero counts with free size have likelihood one for every positive free shape. A representative uses size zero and each free shape equal to one. With one trial and both shapes free, the identified coordinate is $p=\bar x$ and every $(\alpha,\beta)=c(p,1-p)$, $c>0$, maximizes the Bernoulli likelihood; the representative uses $c=1$. These analytic non-unique fits retain the held shapes and report `unique = FALSE`. The complete one-trial ray is specified by `maximizer_shape_ray = c(p, 1-p)`; at size zero, the alpha/beta flags in `free_positive_shapes` specify which shapes range independently over $(0,\infty)$. A free-size profile tie returns its best listed fixed-size fit uncertified; a fixed-size comparison uses the refined shape or mean/dispersion enclosure of each checked root. The likelihood is evaluated at the enclosed public shapes. An enclosed winner can be returned uncertified. Where the leading root lacks an enclosure, the ordinary finite-search fallback must pass its own accuracy check.

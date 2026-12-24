@@ -8,7 +8,6 @@
 #pragma once
 #include "compensated_log.hpp"
 #include "normal_mills.hpp"
-#include "special.hpp"
 #include "tails.hpp"
 #include <algorithm>
 #include <array>

@@ -387,8 +387,184 @@ Newton to refine the two locations. Neither iteration is trusted.
 See the [replay sweep](../../../validation/rounding/certificates/stress_profile.md).
 The [extreme shape study](../../../validation/rounding/certificates/stress_extreme.md)
 uses a separate numerical control centered at the response zero.
-It shows that for 98 deferrals the fitted argument itself exceeds
-the profile checker's exponential range.
+In 98 cases a fitted argument exceeds the original profile range.
+
+### Extreme held shapes
+
+The [pivoted proof](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
+subtracts one observed log excess $z_j$ from every $z_i$ and from
+$c$. Both scores are invariant. When observations coincide the
+difference is exactly zero. This matters because the power can be
+of order $10^{300}$, making even a tiny independent log enclosure
+useless. Add $z_j$ back only after bracketing the fitted offset.
+
+One can sometimes avoid adding the pivot log back entirely. Let $M$
+be the exact pivot excess and $s$ the fitted scale. If $2nA<B$, balance
+gives $\sum_i (A-\psi(t_i))=nA$. All terms are positive. If $s\ge M$,
+the pivot alone contributes at least $(A+B)/2>nA$, a contradiction.
+This [strict upper bound](../../../lean/UnivariateML/Family/AsymmetricMidpoint.lean)
+uses only the location score. If the transported interval for
+$\log s-\log M$ has lower endpoint $d$, then $M(1+d)\le s<M$
+by the exponential tangent inequality. The [tail checker](../../../lean/UnivariateML/Family/AsymmetricTailProfile.lean)
+can therefore verify a rounding cell whose upper midpoint equals $M$,
+even if that midpoint belongs to the next word.
+
+For a nonpivot log difference the producer bounds its displacement
+from the proposed value using both transmitted log intervals. Multiply
+that radius by $k$ to obtain $u$. When $u\le 0.1$, the derivative of
+the reduced exponential is at most $2\exp(u)<3$ throughout the interval.
+The producer pads each exponential by at least $3u$ and only proposes
+saturation when the whole argument interval clears its cutoff. Lean
+checks the transmitted endpoints independently.
+
+The [response bound](../../../lean/UnivariateML/Family/AsymmetricTail.lean)
+uses monotonicity of $\psi(t)=A-(A+B)/(1+e^t)$. At $t\ge 2048\log 2$
+the response lies in $[A-(A+B)/(1+2^{2048}),A]$. The corresponding
+negative interval is $[-B,A-(A+B)/(1+2^{-2048})]$. If the argument reaches
+$2304\log 2$ in absolute value the checker uses 2304 in place of 2048.
+This matters when $B/A$ or $A/B$ approaches $2^{2024}$. The original
+bound then leaves only about 24 bits relative to the smaller shape. For other arguments, verify a
+reduced exponential and restore an integer power of two. Taking the
+lower response at the right location endpoint and the upper response
+at the left encloses each response at the location root. The previous
+spread comparison and transport proof then apply unchanged.
+
+For equal shapes, $\psi(t)=A\tanh(t/2)$. Let $m_j$ denote empirical
+central moments of the logs and $u=2/(A m_2)$. The linear term gives
+$c=\bar z$ and $k^2=u$. Inserting the cubic correction once suggests
+
+$$
+c=\bar z-u m_3/12,\qquad k=\sqrt{u}\,(1+u m_4/(24m_2)).
+$$
+
+These expressions only seed a rectangle. For relative power radius
+$\epsilon$, linearizing the interval scores suggests a location radius
+between $\epsilon D$ and $\epsilon m_2/D$, where $D$ is the mean absolute
+deviation about the mean. C++ tries their midpoint at several precisions.
+The [balanced checker](../../../lean/UnivariateML/Family/AsymmetricBalanced.lean)
+uses rational exponential enclosures for the original scores. Computing
+them directly preserves the difference from one even for tiny arguments.
+Acceptance requires bounds that check all faces and both binary64 cells.
+These are sufficient tests and can still fail on other samples.
+
+### Small unequal shapes and the median gap
+
+When the standardized arguments are large, responses below the pivot
+approach $-B$ and those above approach $A$. Balance therefore selects
+an empirical $A/(A+B)$ quantile. The producer compares $jB$ with
+$(n-j)A$ to avoid forming a ratio that may round to one. When the split
+falls strictly inside the mass at the pivot, those tied observations
+can supply the remaining response. At an exact split the limiting
+location equation is flat throughout a gap.
+
+For equal shapes and an even sample, let $t_i=k(z_i-c)$ and let
+$D(v)=2A/(1+e^v)$. A negative argument contributes $-A+D(-t_i)$,
+and a positive one contributes $A-D(t_i)$. With equal counts the
+constant terms cancel. Pick one negative argument $t_j=-v$. For
+each positive argument $u$, find a rational lower bound $g$ on
+$u-v$ with $g\ge0$. Since $v\ge0$,
+
+$$
+\frac{D(u)}{D(v)}\le\frac{1+e^v}{1+e^v e^g}
+\le\frac{2}{1+e^g}\le\frac{2}{1+(1+g/4)^4}.
+$$
+
+The last step applies the tangent bound to $e^{g/4}$ four times.
+When these rational bounds sum to at most one, the single correction
+$D(v)$ covers all subtractions. All other observations assigned to
+the negative side contribute at least $-A$. Negating the arguments
+gives the opposite sign by oddness. The [Lean proof](../../../lean/UnivariateML/Family/AsymmetricGap.lean)
+uses only argument boxes, so it never needs to evaluate the common
+exponentially small factor. The usual location, spread, transport and
+rounding checks still apply. For reflected data a separate pairing
+test can establish the two location signs by monotonicity alone.
+
+At an exact split with unequal shapes the same proof uses limiting
+responses $-B$ and $A$, and $D(v)=(A+B)/(1+e^v)$. Negating the
+arguments also exchanges the shapes since $\psi_{B,A}(-t)=-\psi_{A,B}(t)$.
+Use a common upper bound $v$ for the absolute arguments of any
+selected nonpositive terms. Each contributes at least $D(v)$ above
+its limiting response, so the sum of rational bounds may now be as
+large as the number of selected terms. This is essential when both
+edges of a gap are repeated. All comparisons use the endpoints of
+the transmitted boxes, including the exact rational shape balance.
+
+### Unequal counts at a gap
+
+Suppose the nearest observations on the left and right have counts
+$L$ and $R$ and log excesses $l<r$. Balancing their leading corrections
+$L e^{-k(c-l)}$ and $R e^{-k(r-c)}$ suggests
+
+$$
+c=\frac{l+r}{2}+\frac{\log(L/R)}{2k}.
+$$
+
+This approximation seeds the local boxes. For standardized half gaps
+from 90 through 1600 the producer retains nearby observations by using
+$L(k)=\sum_{z_i\le l}\exp(k(z_i-l))$ and
+$R(k)=\sum_{z_i\ge r}\exp(k(r-z_i))$ in place of $L,R$.
+It drops terms with exponents below −1600 and recomputes both sums
+at each power endpoint. This approximation is only used for proposing
+a location. The checker verifies both score signs. The
+[randomized replay](../../../validation/rounding/certificates/stress_random.md)
+includes a case where the edge counts alone lose hundreds of binary64
+steps in the fitted scale.
+
+The signed gap $g$ may
+now be negative. When $v\ge100$ and $1/10\le|g|\le1$, use
+
+$$
+\frac{D(u)}{D(v)}\le(1+e^{-v})e^{-g}\le(1+10^{-26})e^{-g}.
+$$
+
+Indeed $e^v\ge2^{100}>10^{26}$. Lean bounds the final exponential
+with a 28-term rational series. Outside this window the original
+polynomial bound still applies for nonnegative gaps. A negative gap
+outside the window can therefore cause deferral. At a gap of one,
+the new comparison also proves that one negative correction covers
+two positive corrections, since $2(1+10^{-26})/e<1$.
+
+### Two enormous unequal shapes
+
+Write $d=\log(B/A)$, the exact response zero. The
+[shifted checker](../../../lean/UnivariateML/Family/AsymmetricHuge.lean)
+works in the location $y=c+d/k$ and uses
+$\phi(t)=\psi_{A,B}(t+d)$. The arguments satisfy
+$k(z_i-y)+d=k(z_i-c)$. The new spread score is the old one minus
+$d/k$ times the location score. Consequently both equations still
+vanish at the maximum, and strict monotonicity of the translated
+response gives the same rectangle argument.
+
+The derivative at zero is $S=AB/(A+B)$. For empirical log variance
+$m_2$, C++ proposes $y=\bar z$ and $k=1/\sqrt{S m_2}$. These
+linearized values only seed the search. On each face Lean encloses
+$\exp(t)$ by rational bounds and multiplies by the exact rational
+$B/A$ before applying the original response. It checks the log shift
+separately and recovers $c=y-d/k$ by interval arithmetic. A tiny
+power can make $|c|$ enormous even when the log observations are
+ordinary. Comparing $c$ with binary64 log limits avoids computing
+the scale in that regime.
+
+### Refinement for intermediate shapes
+
+When the linearized starting values need refinement, divide $\phi$
+by $S$ and put $q=B/(A+B)$, $w=\operatorname{expm1}(t)$. The resulting
+response is $w/(1+qw)$ with derivative $(1+w)/(1+qw)^2$. For
+$u_i=z_i-\bar z$ write $t_i=b+k u_i$ with $b=k(\bar z-y)$. Solve
+the two normalized equations in $b,k$,
+
+$$
+\sum_i \phi(t_i)/S=0,\qquad
+\sum_i u_i\phi(t_i)/S=n/(Sk).
+$$
+
+The second equation uses the first to change the origin. Newton's
+Jacobian is symmetric in these coordinates. Neither convergence nor
+linearization enters the proof. Lean checks order-ten exponential
+enclosures on the original rectangle faces after the shift, recovers
+$c=y-d/k$, then verifies a scale rounding cell or a boundary. A
+one-word change in a large hold can matter because $d$ is divided by
+a very small power.
 
 ### Constant samples
 

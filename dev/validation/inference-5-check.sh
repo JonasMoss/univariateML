@@ -9,7 +9,7 @@ stage_log=build/scratch/inference-5-final-stages.log
 run_stage() {
   local stage="$1"; shift
   printf '%s START %s\n' "$(date -Iseconds)" "$stage" | tee -a "$stage_log"
-  /tmp/umvl-cpu/run4 "$@" > "build/scratch/inference-5-${stage}.log" 2>&1
+  "$@" > "build/scratch/inference-5-${stage}.log" 2>&1
   printf '%s PASS %s\n' "$(date -Iseconds)" "$stage" | tee -a "$stage_log"
 }
 run_stage cpp-dev just cpp-test
@@ -18,4 +18,4 @@ run_stage calibration bash dev/validation/inference-5.sh --reps 5000 --reference
 run_stage r-dev just test
 run_stage cpp-full env UMVL_TEST_TIER=full just cpp-test
 run_stage r-full just test-full
-/tmp/umvl-cpu/run python3 dev/validation/inference-5-report.py
+python3 dev/validation/inference-5-report.py

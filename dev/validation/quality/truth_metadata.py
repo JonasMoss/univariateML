@@ -1,6 +1,6 @@
 """Migrate truth metadata without evaluating or reserializing numerical rows.
 
-Run through the CPU slot lock with PYTHONPATH=dev/validation:
+Run with PYTHONPATH=dev/validation:
 python3 -m quality.truth_metadata
 """
 import hashlib

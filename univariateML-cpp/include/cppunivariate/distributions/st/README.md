@@ -149,9 +149,34 @@ and are then tested. Newton steps on the log tail run inside the bracket
 before bisection. One last Newton step compares the natural tail
 with the caller's own probability.
 
-For $0.05\le\nu\le100$ and $|\alpha|<10^{10}$ the thin wedge is integrated as
-a ratio to its edge value, and the edge value is kept as a two-word log. The
-logarithmic wedge loses about $|\log P|$ units and serves the other cases.
+For $|\alpha|<10^6$ the thin wedge is integrated as a ratio to its edge value,
+and the edge value is kept as a two-word log. A difference of two log
+integrands would carry about $|\log P|$ units of noise, under which adaptive
+quadrature does not converge. With $\theta=\arctan(1/|\alpha|)$,
+$\cot r=|\alpha|+s$ and $q=t^2/(\nu+t^2(1+\alpha^2))$ the ratio is
+$[1+qs(2|\alpha|+s)]^{-\nu/2}$, a product without cancellation. The variable is
+
+- $\theta-r$ for $\nu>100$, cut where $\nu q(|\alpha|s+s^2/2)=62$. The exponent
+  is then at least 40, and the omitted relative mass is below $62e^{-39}$;
+- $(r/\theta)^{1/\max(1,8/\nu)}$ for $0.05\le\nu\le100$;
+- $\log(\theta/r)$ for $\nu<0.05$, cut at 45, which omits less than $e^{-45}$ of
+  the interval at its smallest values.
+
+Where the standardized value overflows, density and CDF continue from radius
+$10^{300}$ as powers of it, and the quantile inverts the same power.
+
+The adaptive rule has a budget of 4000 panels, and exhausting it gives NaN. The
+wedge is at most its edge value times $\theta/\pi$. Where that bound is below
+$e^{-45}$ of the two-sided Student tail, the integral is skipped.
+
+For $|z|\le0.1\min(1,\sqrt\nu)/(1+|\alpha|)$ the CDF is
+$\arctan(1/|\alpha|)/\pi$ plus a 16-point integral of the density from zero. The
+wedge holds that small difference in a layer at its vertex, which sampled
+nodes miss. A failed bracket evaluation in the quantile moves the endpoint on,
+at most eight times. The points in
+[closed.py](../../../../../dev/validation/silent-failures/closed.py) use the
+unscaled angular integral at 40 and 60 digits; there is no rounding-error proof.
+
 The [subnormal rounding limit](../ged/README.md) also applies in this
 angular branch. Both endpoints of the wedge error are transformed into the
 requested tail before accepting a natural or logarithmic probability.
@@ -299,6 +324,17 @@ check; failed searches stop. It compares the skew-normal, half-t, reflected
 half-t and half-normal faces. Half-t face profiling with a held endpoint
 retains the same df restriction. Face comparisons use numerical tolerance;
 these are multistart searches, not global certificates. Location-only, symmetric scale-only and one-sign alpha/scale subsets use the conditional certificates below; other subsets retain the free-coordinate search. No penalized likelihood is used.
+
+A few remote observations stretch the sample range far beyond the spread of
+the others, and the fit to those others is then a narrow peak that a search
+in units of the range misses. With scale free, the same starts are therefore
+repeated in the units of every separate spread: distances from the median,
+from the closer half of the sample outwards, that are at least 100 times
+smaller than the last unit, at most eight units in all. Samples without such
+a gap use the range alone. For the six observations in
+`dev/validation/silent-failures/fits.py` that span $5.7\cdot10^8$ the peak at
+$\omega=0.07$, $\nu=1$ has log likelihood $-79.416$; the search in units of the
+range reported the reflected half-t limit at $-110.016$.
 
 At held scale, the skew-normal face is bounded by the product of twice
 the symmetric Gaussian density at each observation. The two extreme
