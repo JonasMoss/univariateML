@@ -43,6 +43,10 @@ Run `--setup` again to check the cache after changing imports. It runs
 surface as a failed setup. Use a fresh private root if a pinned checkout
 has changed. Search for lemmas in `/workspace/lean-cloud/mathlib/Mathlib/`.
 
+To audit the axioms behind the shared exact-tie results, build the modules that
+[TiesAudit.lean](TiesAudit.lean) imports, then run it with the command in its header.
+It stops on any axiom beyond Lean's standard three, including a hidden `sorry`.
+
 ## Workstation with shared packages
 
 From `dev/lean/`, use the existing CPU runner and the pinned Elan installation.
