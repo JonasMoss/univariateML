@@ -106,7 +106,8 @@ fit:
   note: 'tlambda/certificate.hpp and Details: held nonnegative shapes (concavity below 1, exact uniforms at 1 and 2,
     support-contact reductions above 1), scalar negative-shape fits and shape-only fits
     have conditional arithmetic certificates or structured stops. A distinct pair with all
-    coefficients free has a closed-form certificate. Other free-shape fits with free nuisance
+    coefficients free has a closed-form certificate, and so has a held scale at which a uniform
+    covers the sample. Other free-shape fits with free nuisance
     coordinates and negative-shape joint location-scale fits use uncertified profile searches. All-held evaluation is not counted as fitting certification.'
 areas:
 - robust modelling
@@ -281,6 +282,27 @@ the uniform member at one maximizes. At a held $1<\lambda<2$, strict
 concavity of $u^{\lambda-1}+(1-u)^{\lambda-1}$ gives its minimum
 only at $u=0,1$, hence the two maximizing support contacts
 $\mu=x_1\pm\sigma/\lambda$.
+
+The bound needs no constant sample. For $\lambda<1$ and
+$0<u<1$, convexity of $t^{\lambda-1}$ gives
+$u^{\lambda-1}+(1-u)^{\lambda-1}\ge2^{2-\lambda}>2$, and
+endpoint densities are zero below one. Every density below
+$\lambda=1$ is therefore strictly less than $1/(2\sigma)$, the
+uniform value on its whole closed support. Let $R$ be the sample
+range. With scale held at $\sigma\ge R/2$, location free and
+shape free on $[-1,1]$, a uniform covering the sample thus wins at each
+observation. The maximizers are exactly $\lambda=1$ with
+$x_{(n)}-\sigma\le\mu\le x_{(1)}+\sigma$, a
+single location when $\sigma=R/2$. At a held uniform shape
+$\lambda\in\{1,2\}$ the interval is
+$x_{(n)}-\sigma/\lambda\le\mu\le x_{(1)}+\sigma/\lambda$.
+The fit certifies these sets and returns the midrange, which is the midpoint
+of the interval. When $\sigma/\lambda<R/2$ no uniform covers the
+sample and the searches above apply.
+
+For the two support contacts at held $1<\lambda<2$, reflection exchanges
+the maximizers and fixes neither. The fit returns the smaller location and
+says that the choice is arbitrary.
 
 A fixed uniform shape yields a singleton with scale free, or with scale held and zero width slack. The fixed-shape concave chart for $0\le\lambda<1$ also isolates one maximum. The likelihood-gap scalar and shape covers leave cardinality unknown.
 

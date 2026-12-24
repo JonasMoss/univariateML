@@ -452,3 +452,32 @@ TEST_CASE("tlambda: the density at mu is central when the support rounds onto it
   CHECK(cppunivariate::distributions::dtlambda(mu,mu,.02799851095309089,528093513.78164864,true)==
         doctest::Approx(366046532.33905396302).epsilon(1e-12).scale(0));
 }
+
+TEST_CASE("tlambda: a covering uniform settles held-scale fits") {
+  const std::vector<double> x{0,.4,1};
+  const auto data=mltest::as_span(x);
+  for(double shape:{double(NAN),1.,2.}) {
+    CAPTURE(shape);
+    const double lambda=shape==2?2:1;
+    const auto fit=cppunivariate::tlambda_mle(data,1e-10,200,shape,NAN,3);
+    const auto o=cppunivariate::outcome(fit);
+    CHECK(o.kind==cppunivariate::OutcomeKind::Estimate);
+    CHECK(o.certified);CHECK_FALSE(o.unique);
+    CHECK(fit.mu==.5);CHECK(fit.lambda==lambda);
+    CHECK(fit.maximizers.contains({{1-3/lambda,3,lambda}}));
+    CHECK(fit.maximizers.contains({{3/lambda,3,lambda}}));
+    CHECK_FALSE(fit.maximizers.contains({{3/lambda+1e-6,3,lambda}}));
+  }
+  // The support just covers the range, so one location remains.
+  for(double shape:{double(NAN),1.}) {
+    const auto fit=cppunivariate::tlambda_mle(data,1e-10,200,shape,NAN,.5);
+    const auto o=cppunivariate::outcome(fit);
+    CHECK(o.kind==cppunivariate::OutcomeKind::Estimate);
+    CHECK(o.certified);CHECK(o.unique);CHECK(o.uniqueness_known);
+    CHECK(fit.mu==.5);CHECK(fit.maximizers.size==0);
+  }
+  // No uniform covers the range at this scale.
+  const auto open=cppunivariate::tlambda_mle(data,1e-10,200,NAN,NAN,.4);
+  CHECK(open.lambda<1);
+  CHECK(open.maximizers.size==0);
+}
