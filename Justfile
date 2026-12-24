@@ -71,8 +71,12 @@ test:
 	  UMVL_TEST_TIER=${UMVL_TEST_TIER:-dev} PKG_BUILD_EXTRA_FLAGS=false TESTTHAT_CPUS=4 MAKEFLAGS=-j1 \
 	  Rscript ../bindings/r/scripts/test_local.R
 
+# Check that the R test runner fails when a test fails (#136).
+test-runner-check:
+	Rscript bindings/r/scripts/test_run_local_tests.R
+
 # Exhaustive pre-merge/release suite, including slow independent oracles.
-test-full: truth-check
+test-full: truth-check test-runner-check
 	UMVL_TEST_TIER=full just test
 
 # Truth-generator tests, including the spot regeneration that guards the

@@ -175,13 +175,15 @@ cases, assertions, skips and any `may_fail` cases. Read the individual cases.
 package and runs testthat. To run one assembled family file after generation:
 
 ```sh
-env NOT_CRAN=true UMVL_DISTRIBUTIONS_DIR="$PWD/univariateML-cpp/include/cppunivariate/distributions" PKG_BUILD_EXTRA_FLAGS=false Rscript -e 'options(pkg.build_extra_flags=FALSE); testthat::test_local("univariateML-r", filter="dist-exp", stop_on_failure=TRUE)'
+env NOT_CRAN=true UMVL_DISTRIBUTIONS_DIR="$PWD/univariateML-cpp/include/cppunivariate/distributions" PKG_BUILD_EXTRA_FLAGS=false Rscript -e 'options(pkg.build_extra_flags=FALSE); source("bindings/r/scripts/run_local_tests.R"); run_local_tests("univariateML-r", filter="dist-exp")'
 ```
 
 Use `filter="golden_regression"`, `"conformance"`, `"generated-dpqr"`,
 `"parameter_infrastructure"`, `"restricted"` or `"scale_equivariance"`
 for a shared file. These loops generally cover all families and do not expose
 a family selector. Testthat reports failures, warnings, skips and passes.
+`run_local_tests()` also stops for failures outside `test_that()`, which
+`stop_on_failure` misses. `just test-runner-check` tests this.
 
 - [Golden regression](../../bindings/r/tests/testthat/test_golden_regression.R)
   compares the rerun fit with stored estimates and likelihood. Tolerances are
