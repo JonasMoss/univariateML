@@ -6,6 +6,15 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-25
+
+- **`gev` and `gpd` keep the rounded upper endpoint at `xi = -1`**. The binary64 value of `mu + sigma` counts as the
+  endpoint: the quantile at one returns it, the distribution function there is one, and the density is `1/sigma`.
+  Alternative considered: compare with the exact sum. That would give the quantile at one zero density whenever the sum
+  rounds up, and a fit whose endpoint is the sample maximum could lose its likelihood. Cost: at that one double, within
+  half a unit in the last place of the exact endpoint, the result can differ from the exact formula.
+  Issue: [#126](https://github.com/JonasMoss/univariateML/issues/126).
+
 ## 2026-12-24
 
 - **`confint()` warns when regularity fails (Jonas)**. The interval is still the parametric bootstrap percentile

@@ -1124,3 +1124,16 @@ TEST_CASE("gev: structural non-uniqueness and the fully held singleton") {
   CHECK(cppunivariate::outcome(singleton).kind==cppunivariate::OutcomeKind::Estimate);
   CHECK(cppunivariate::outcome(singleton).unique);
 }
+
+TEST_CASE("gev: the rounded upper endpoint at xi=-1 belongs to the support (#126)") {
+  // 0.1+0.7 rounds inside the exact support and 0.1+0.2 outside it.
+  for(double sigma:{.7,.2}) {
+    const double top=cppunivariate::distributions::qgev(1,.1,sigma,-1,true,false);
+    CHECK(top==.1+sigma);
+    CHECK(cppunivariate::distributions::dgev(top,.1,sigma,-1,false)==std::exp(-std::log(sigma)));
+    CHECK(cppunivariate::distributions::pgev(top,.1,sigma,-1,true,false)==1);
+    const double above=std::nextafter(top,INFINITY);
+    CHECK(cppunivariate::distributions::dgev(above,.1,sigma,-1,false)==0);
+    CHECK(cppunivariate::distributions::pgev(above,.1,sigma,-1,false,false)==0);
+  }
+}

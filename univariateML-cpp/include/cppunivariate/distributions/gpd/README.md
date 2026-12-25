@@ -173,6 +173,14 @@ At fixed $-1<\xi<0$ the standard log density is strictly concave. At $\xi=-1$ wi
 
 Observations must be finite and at or above the held threshold. For negative shape they must also satisfy the upper support bound. At $\xi=-1$ the model is uniform on the closed interval $[\mu,\mu+\sigma]$, so the largest observation can equal the upper endpoint with positive density.
 
+At $\xi=-1$ the d/p/q functions take the binary64 value of $\mu+\sigma$ as the upper
+endpoint, unless it rounds to $\mu$. The quantile at probability one returns that
+number, where the distribution function is one and the density is $1/\sigma$. A sample whose
+maximum equals the fitted endpoint therefore keeps a finite likelihood. The rounded
+endpoint is within half a unit in the last place of the exact $\mu+\sigma$, on either side,
+so at that one double the result can differ from the exact formula. For example,
+$0.1+0.7$ rounds inside the exact support and $0.1+0.2$ rounds outside it.
+
 Without a shape restriction, approaching the sample maximum with an upper endpoint at $\xi<-1$ makes the likelihood unbounded when scale is free. Fitting therefore estimates shape within $\xi\ge-1$. A fully held model can still be evaluated outside this fitting range. Data generated below the bound can give constrained fits at $\xi=-1$. This existence restriction does not imply regular inference; the usual regular MLE asymptotics do not apply on $[-1,-1/2)$.
 
 For strictly positive excesses, a finite MLE exists within $\xi\ge-1$. Maximizing the density of one observation $y>0$ over scale gives the envelope $g(\xi)/y$, with $g$ defined above. Since $g(\xi)\to0$ as $\xi\to\infty$, a maximizing sequence has bounded shape. The density is also at most $1/\sigma$, excluding arbitrarily large scales. For bounded shapes it tends uniformly to zero as scale vanishes. This follows from exponential decay for feasible nonpositive shapes, and power bounds on positive-shape intervals, including the exponential limit at zero. The closed uniform endpoint makes the likelihood upper semicontinuous at the shape floor, so the remaining compact set contains a maximum. The certificate below supplies the separate algorithmic global argument.

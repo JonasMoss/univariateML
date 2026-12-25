@@ -516,3 +516,16 @@ TEST_CASE("gpd: held scale flat shapes, translations and their union") {
   CHECK(exact.mu==0);
   CHECK(exact.xi==-1);
 }
+
+TEST_CASE("gpd: the rounded upper endpoint at xi=-1 belongs to the support (#126)") {
+  // 0.1+0.7 rounds inside the exact support and 0.1+0.2 outside it.
+  for(double sigma:{.7,.2}) {
+    const double top=cppunivariate::distributions::qgpd(1,.1,sigma,-1,true,false);
+    CHECK(top==.1+sigma);
+    CHECK(cppunivariate::distributions::dgpd(top,.1,sigma,-1,false)==std::exp(-std::log(sigma)));
+    CHECK(cppunivariate::distributions::pgpd(top,.1,sigma,-1,true,false)==1);
+    const double above=std::nextafter(top,INFINITY);
+    CHECK(cppunivariate::distributions::dgpd(above,.1,sigma,-1,false)==0);
+    CHECK(cppunivariate::distributions::pgpd(above,.1,sigma,-1,false,false)==0);
+  }
+}

@@ -50,6 +50,3 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
 - The derivative bounds behind the `slash` uniqueness flag were checked on a
   grid with a factor of two to spare, not proved
   ([#125](https://github.com/JonasMoss/univariateML/issues/125)).
-- At `xi = -1`, `gev` and `gpd` keep their convention at the rounded upper
-  endpoint, which can differ from the exact formula one double away
-  ([#126](https://github.com/JonasMoss/univariateML/issues/126)).

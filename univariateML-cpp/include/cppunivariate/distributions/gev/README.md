@@ -174,6 +174,14 @@ The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-extr
 
 Fits restrict the shape to $-1 \le \xi \le 1$, because outside that range the likelihood can be made unbounded: at the upper end of the support for $\xi < -1$, and at a tied sample minimum for large $\xi$. At $\xi = -1$ the upper end point belongs to the support, so the boundary fit, the reversed exponential distribution, is a proper member of the family. Fits with $-1 \le \xi < -1/2$ are non-regular: the usual asymptotic theory for the MLE does not apply there.
 
+At $\xi=-1$ the d/p/q functions take the binary64 value of $\mu+\sigma$ as the upper
+endpoint, unless it rounds to $\mu$. The quantile at probability one returns that
+number, where the distribution function is one and the density is $1/\sigma$. A sample whose
+maximum equals the fitted endpoint therefore keeps a finite likelihood. The rounded
+endpoint is within half a unit in the last place of the exact $\mu+\sigma$, on either side,
+so at that one double the result can differ from the exact formula. For example,
+$0.1+0.7$ rounds inside the exact support and $0.1+0.2$ rounds outside it.
+
 Only ties at the sample minimum matter. Let $k$ observations equal the minimum. With $\xi > 0$ held and $\mu$ and $\sigma$ free, a finite maximum requires $\xi k < n - k$. With all three coefficients free, more than $n/2$ ties always make it unbounded. At exactly $k=n/2$, the global log-likelihood supremum is
 $A=n\log2-n-2\sum_{x_i>m}\log(x_i-m)$, by the pair bound below.
 It is attained only when all nonminimum observations equal a common $M$:
