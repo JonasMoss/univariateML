@@ -347,3 +347,11 @@ test_that("betapr core decides the data outcome", {
   expect_error(mlbetapr(2), class="univariateML_nomle")
   expect_error(mlbetapr(2,scale=1), class="univariateML_nomle")
 })
+
+test_that("betapr picks the global maximum among three stationary fits (#140)", {
+  # dev/research/evaluations/2026-12-25-gamma-ratios.md: a second maximum has log likelihood -57.472.
+  x <- c(rep(1, 5), 16, rep(608, 3), 3040)
+  f <- mlbetapr(x, shape1 = 1 / 3)
+  expect_equal(unname(coef(f)[c("shape2", "scale")]), c(.28819755, 6.3496995), tolerance = 1e-6)
+  expect_equal(as.numeric(logLik(f)), -57.35066381, tolerance = 1e-9)
+})
