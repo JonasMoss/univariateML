@@ -1054,6 +1054,9 @@ test_that("sged at xi = 1 returns the ties that ged proves (#122)", {
     for (f in list(g, s)) {
       expect_true(attr(f, "certified"))
       expect_false(attr(f, "unique"))
+      rows <- attr(f, "maximizers")
+      expect_gt(nrow(rows), 1L)
+      expect_equal(rows$loglik_lower, rep(as.numeric(logLik(f)), nrow(rows)), tolerance = 1e-12)
       expect_identical(attr(f, "restricted"), if (is.null(held$nu)) c(nu = "lower") else attr(f, "restricted"))
     }
   }

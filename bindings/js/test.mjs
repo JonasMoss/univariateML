@@ -1448,11 +1448,12 @@ test('SGED symmetric free-shape delegate transports fits and structured stops', 
     for(const name of ['mean','sd','nu'])assert.equal(a.estimates[name],b.estimates[name]);
     assert.equal(a.estimates.xi,1);assert.equal(a.logLik,b.logLik);
   }
-  comparisonStop(()=>api.sged.fit(new Float64Array([-1,1]),{sd:.1,xi:1},{iterlim:1}),'unresolved',e=>{
-    assert.equal(e.candidates.length,3);
-    for(const c of e.candidates){assert.equal(c.xi,1);assert.equal(c.nu,1);}
-    return true;
-  });
+  // GED proves this median tie, so SGED returns it (#122).
+  const tie=api.sged.fit(new Float64Array([-1,1]),{sd:.1,xi:1},{iterlim:1});
+  assert.equal(tie.status,'Ok');assert.equal(tie.certified,true);assert.equal(tie.unique,false);
+  assert.deepEqual({...tie.estimates},{mean:0,sd:.1,nu:1,xi:1});
+  assert.ok(tie.maximizers.length>1);
+  for(const row of tie.maximizers)assert.ok(Math.abs(row.loglik_lower-tie.logLik)<1e-12);
   assert.throws(()=>api.sged.fit(new Float64Array([-1,1]),{xi:1}),e=>{
     assert.equal(e.kind,'limit');assert.equal(e.model,'unif');
     assert.deepEqual(Object.values(e.estimates),[-1,1]);return true;

@@ -34,7 +34,9 @@ inline FitResult fit_sged(cppunivariate::span x, Held mean_arg = {}, Held sd_arg
     }
     if (o.kind == cppunivariate::OutcomeKind::Estimate)
       attach_maximizer_set(out, res.maximizers, "sged", [&](const auto& c) {
-        return x.size()*cppunivariate::distributions::dsged(x[0], c[0], c[1], c[2], c[3], true);
+        double ll = 0;
+        for (double value : x) ll += cppunivariate::distributions::dsged(value, c[0], c[1], c[2], c[3], true);
+        return ll;
       });
     return with_outcome(std::move(out), o, static_cast<int>(res.status),{{"mean",mean_arg.supplied},{"sd",sd_arg.supplied},{"nu",nu_arg.supplied},{"xi",xi_arg.supplied}});
   };
