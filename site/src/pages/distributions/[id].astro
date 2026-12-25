@@ -140,7 +140,7 @@ const toc=[['definition','Definition'],relations.length||seeAlso.length||closure
   <p>The {f.density_latex ? (discrete ? 'probability mass function' : 'density') : 'log-density'} is</p>
   <div class="formula plain" set:html={densityHtml}/>
   <p>for <span set:html={supportHtml}/> and zero elsewhere, where {f.params.map((p:any,i:number)=><>{i>0 && (i===f.params.length-1 ? ' and ' : ', ')}<span set:html={paramDomains[i]}/> is <code>{p.name}</code>{p.role!==p.name && <> ({p.role})</>}</>)}. Included endpoint values use the interior limit.{kindGroups.map((g:any)=>{const t=kindText[g.kind]||['The coefficient','The coefficients',`is a ${g.kind} coefficient`,`are ${g.kind} coefficients`];const many=g.idx.length>1;return <> {many ? t[1] : t[0]} {g.idx.map((i:number,j:number)=><>{j>0 && (j===g.idx.length-1 ? ' and ' : ', ')}<span set:html={paramLabels[i]}/></>)} {many ? t[3] : t[2]}.</>;})}</p>
-  {defProseHtml.map(h=><div set:html={h}/>)}
+  {defProseHtml.map((h,i)=><div id={i===0 ? 'dpqr' : undefined} set:html={h}/>)}
  </section>
 </div>
 
