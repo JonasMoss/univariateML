@@ -6,6 +6,11 @@ proof inputs. The [modifier overview](modifier-overview.md) summarizes the
 with `python3 dev/tools/existence_atlas.py --overview`. Use `--check` to
 validate the saved outputs.
 
+A family at `stage: dpqr` has no fitter. It enters the atlas and the
+[board](../../BOARD.md) once its dossier has an `existence` block. PGW has one.
+FKML does not yet, so its results are tracked in
+[#114](https://github.com/JonasMoss/univariateML/issues/114).
+
 ## Modifier regimes
 
 Each row combines a base family and its existing held mask with one eligible

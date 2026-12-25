@@ -60,7 +60,11 @@ def encode(value):
 def dossiers():
     for path in sorted(DIST.glob('*/README.md')):
         front = path.read_text(encoding='utf-8').split('---', 2)[1].removeprefix('\n')
-        yield path, yaml.safe_load(front), yaml.compose(front)
+        meta = yaml.safe_load(front)
+        # A probability-only family joins once its dossier makes existence claims.
+        if meta.get('stage') == 'dpqr' and 'existence' not in meta:
+            continue
+        yield path, meta, yaml.compose(front)
 
 
 def proof_reference_kind(ref):
