@@ -628,9 +628,16 @@ inline SgedResult sged_mle(span x,double tol=1e-10,int maxit=200,double mean= st
   auto result = [&]() -> SgedResult {
   maxit = static_cast<int>(solver_budget(maxit));
   auto r=sged_mle_impl(x,tol,maxit,mean,sd,nu,xi);
+  // A held-shape tie at xi=1 stops here, where GED can prove the maximizing
+  // set or return an accurate uncertified fit for the same problem.
+  bool delegated=xi==1&&std::isnan(nu);
+  if(xi==1 && !std::isnan(nu) && r.status==SgedStatus::CertificateFailure && r.stop_detail.comparison_tie) {
+    auto symmetric=sged_free_shape_certificate::symmetric(x,tol,maxit,mean,sd,nu);
+    if(symmetric.status==SgedStatus::Ok){r=std::move(symmetric);delegated=true;}
+  }
   // GED delegation owns its accuracy check. Other uncertified held searches
   // use the same analytic density, with held coordinates differentiated as constants.
-  if(r.status==SgedStatus::Ok&&!r.certified && !(xi==1&&std::isnan(nu)) &&
+  if(r.status==SgedStatus::Ok&&!r.certified && !delegated &&
       !(std::isnan(mean)&&std::isnan(sd)&&std::isnan(nu)&&std::isnan(xi))){
     if(r.nu<=1&&sged_local_accuracy::corner(r,x,mean,sd,xi,!std::isnan(nu),tol,maxit)){
       if(std::isnan(nu))r.restricted|=16u;
@@ -653,7 +660,7 @@ inline SgedResult sged_mle(span x,double tol=1e-10,int maxit=200,double mean= st
       if((std::isnan(mean)&&!local_accuracy::represented(r.mu,std::max(std::abs(r.mu),r.sigma),tol))||(std::isnan(sd)&&!local_accuracy::represented(r.sigma,r.sigma,tol))){r.status=SgedStatus::BfgsFailure;r.accuracy_failure=true;{if(r.sigma>0 && r.nu>0 && r.xi>0)record_accuracy(r,tol,{r.mu,r.sigma,r.nu,r.xi},{std::isnan(mean)?std::max(std::abs(r.mu),r.sigma):0,std::isnan(sd)?r.sigma:0,std::isnan(nu)?r.nu:0,std::isnan(xi)?r.xi:0});else{r.stop_detail.accuracy_stop=AccuracyStop::None;r.stop_detail.attainable_tol=NAN;}}}
     }else{r.status=SgedStatus::BfgsFailure;r.accuracy_failure=true;{if(r.sigma>0 && r.nu>0 && r.xi>0)record_accuracy(r,tol,{r.mu,r.sigma,r.nu,r.xi},{std::isnan(mean)?std::max(std::abs(r.mu),r.sigma):0,std::isnan(sd)?r.sigma:0,std::isnan(nu)?r.nu:0,std::isnan(xi)?r.xi:0});else{r.stop_detail.accuracy_stop=AccuracyStop::None;r.stop_detail.attainable_tol=NAN;}}}
   }
-  if (r.status==SgedStatus::Ok && std::isfinite(nu) && std::isfinite(xi))
+  if (r.status==SgedStatus::Ok && !r.maximizers.size && std::isfinite(nu) && std::isfinite(xi))
     r.singleton_proved=(std::isfinite(mean) && std::isfinite(sd)) ||
         (r.certified && (std::isnan(mean) || nu>=1));
   if(r.status==SgedStatus::Ok && (std::isnan(nu)) && r.nu==kSgedNuLower) r.restricted|=16u;

@@ -50,8 +50,9 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   because adjacent binary64 inputs can swap the winner at gaps near $5\times10^{-19}$. Changed: a proved `ged` tie
   reported `FALSE, FALSE`, which no case allows, and now reports `TRUE, FALSE`. Checked and left alone: the modified
   and truncated binomials already return an accurate finite candidate as case 4, so their unresolved failure is
-  reached only without one. Known exception, not yet changed: `sged` at `xi = 1` still stops as unresolved on a
-  Laplace median tie that `ged` proves for the same sample. Evidence: [ties report](../research/evaluations/2026-11-25-ties-math-report.md).
+  reached only without one. `sged` at `xi = 1` stopped as
+  unresolved on these ties until 2026-12-25 and now returns what `ged` returns
+  ([#122](https://github.com/JonasMoss/univariateML/issues/122)). Evidence: [ties report](../research/evaluations/2026-11-25-ties-math-report.md).
   Issue: [#84](https://github.com/JonasMoss/univariateML/issues/84).
 
 ## 2026-12-22

@@ -566,6 +566,14 @@ inline GedResult ged_uncertified(GedResult certificate,span x,double tol,int max
   searched.logLik=ll;searched.certified=false;searched.stop_detail=certificate.stop_detail;return searched;
 }
 
+// A fit, or every point of a proved tie, whose estimated shape is the lower bound.
+inline bool at_shape_bound(const GedResult& r) {
+  if(r.status==GedStatus::Ok)return r.nu==kGedNuLower;
+  const auto& tied=r.stop_detail.candidates;
+  return r.proved_tie && !tied.empty() && std::all_of(tied.begin(),tied.end(),
+      [](const FitCandidate& c){return c.coef.size()==3 && c.coef[2]==kGedNuLower;});
+}
+
 inline void ged_tie_payload(GedResult& result, span x, double held_sd) {
   if (!result.proved_tie || result.stop_detail.candidates.size() != 2) return;
   const auto& first = result.stop_detail.candidates[0].coef;
@@ -619,7 +627,7 @@ inline GedResult ged_mle(span x,double tol=1e-10,int maxit=200) {
   ged_uniform_certificate(r,x,NAN,tol,maxit);
   ged_failure_bounds(r,x,NAN,NAN,tol,maxit);
   r=ged_uncertified(r,x,tol,maxit,NAN,NAN,NAN);
-  if(r.status==GedStatus::Ok && (true) && r.nu==kGedNuLower) r.restricted|=16u;
+  if(at_shape_bound(r)) r.restricted|=16u;
   return r;
 
   }();
@@ -681,7 +689,7 @@ inline GedResult ged_mle(span x,double tol,int maxit,double mean,double sd,doubl
   if(std::isnan(nu))ged_failure_bounds(r,x,mean,sd,tol,maxit);
   r=ged_uncertified(r,x,tol,maxit,mean,sd,nu);
   if (r.status==GedStatus::Ok && !std::isnan(nu)) r.singleton_proved=r.certified;
-  if(r.status==GedStatus::Ok && (std::isnan(nu)) && r.nu==kGedNuLower) r.restricted|=16u;
+  if(std::isnan(nu) && at_shape_bound(r)) r.restricted|=16u;
   return r;
 
   }();

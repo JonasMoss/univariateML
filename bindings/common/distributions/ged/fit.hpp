@@ -53,6 +53,7 @@ inline FitResult fit_ged(cppunivariate::span x, Held mean_arg = {}, Held sd_arg 
     if(o.kind==cppunivariate::OutcomeKind::Estimate && out.estimates.size()==3) {
       out.logLik=res.comparison_logLik;
       if (res.maximizers.size) out.candidates.clear();
+      if (res.restricted & 16u) { out.restricted={{"nu","lower"}}; out.has_restricted=true; }
     }
     return out;
   };

@@ -31,12 +31,41 @@ inline bool balanced_uniform(span x,SgedResult& out) {
   for(auto& c:out.stop_detail.candidates){c.loglik_lower=ll-pad;c.loglik_upper=ll+pad;}
   return true;
 }
-inline SgedResult symmetric(span x,double tol,int maxit,double mean,double sd) {
+// At xi=1 the family is GED in the same mean and sd, so a complete maximizing
+// set proved for GED is SGED's set with xi appended. Tied maxima without a
+// complete set give the point GED selects, uncertified.
+inline bool transport_tie(const GedResult& r,SgedResult& out) {
+  if(!r.proved_tie || r.stop_detail.candidates.empty())return false;
+  const bool complete=r.maximizers.size && r.certified;
+  if(!complete && outcome(r).kind!=OutcomeKind::Estimate)return false;
+  MaximizerSet set;set.dimension=4;set.arbitrary_choice=r.maximizers.arbitrary_choice;
+  for(std::size_t k=0;k<r.maximizers.size;++k) {
+    MaxsetStatus added=MaxsetStatus::Invalid;
+    if(const auto* box=std::get_if<Box>(&r.maximizers.pieces[k].value)) {
+      Box lifted=*box;lifted.axes[3]=fixed(1);added=set.add_box(lifted);
+    } else if(const auto* points=std::get_if<Points>(&r.maximizers.pieces[k].value)) {
+      std::vector<Point> lifted;
+      for(std::size_t j=0;j<points->size;++j) {
+        lifted.push_back(points->values[j]);lifted.back().estimate.values[3]=1;
+      }
+      added=set.add_points({lifted.data(),lifted.size()});
+    }
+    if(added!=MaxsetStatus::Ok)return false;
+  }
+  const auto& c=r.stop_detail.candidates[complete?0:comparison_choice(r)].coef;
+  out={c[0],c[1],c[2],1,r.comparison_logLik,r.iterations,SgedStatus::Ok};
+  out.restricted=r.restricted;out.stop_detail=r.stop_detail;out.stop_detail.candidates.clear();
+  out.stop_detail.comparison_tie=false;out.certified=complete;out.maximizers=set;
+  return true;
+}
+inline SgedResult symmetric(span x,double tol,int maxit,double mean,double sd,double nu=NAN) {
   // xi is HELD at exactly one. The public moment map is then the identity
   // for every nu, including held moments and all limiting uniform paths.
+  // Held-shape fits come here only when their own search stops on a tie.
   // Do not apply this reduction to an estimated skew near one.
-  const auto r=ged_mle(x,tol,maxit,mean,sd,NAN);
+  const auto r=ged_mle(x,tol,maxit,mean,sd,nu);
   SgedResult out{r.mu,r.sigma,r.nu,1,r.logLik,r.iterations,SgedStatus::CertificateFailure};
+  if(transport_tie(r,out))return out;
   out.restricted=r.restricted;
   out.stop_detail=r.stop_detail;
   for(auto& c:out.stop_detail.candidates)
@@ -58,6 +87,7 @@ inline SgedResult symmetric(span x,double tol,int maxit,double mean,double sd) {
     case GedStatus::InvalidStart:
     case GedStatus::InvalidShape: out.status=SgedStatus::InvalidStart;break;
     case GedStatus::Nonunique: out.stop_detail.comparison_tie=true;break;
+    case GedStatus::Unbounded:
     case GedStatus::BfgsFailure:
     case GedStatus::UniformUnresolved:
     case GedStatus::TransformFailure: break;

@@ -506,9 +506,14 @@ test_that("sged certified normal submodels agree with sufficient statistics", {
 
 test_that("sged held-shape ties and budgets have structured witnesses", {
   for(nu in c(.5,1)) for(sd in list(NULL,1)) {
-    e <- tryCatch(mlsged(c(-1,1),sd=sd,nu=nu,xi=1),error=identity)
-    expect_s3_class(e,"univariateML_unresolved")
-    expect_equal(nrow(fit_payload(e)$candidates),2L)
+    # GED settles or flags these ties (#122).
+    f <- mlsged(c(-1,1),sd=sd,nu=nu,xi=1)
+    g <- mlged(c(-1,1),sd=sd,nu=nu)
+    expect_identical(attr(f,"certified"),nu==1 || !is.null(sd))
+    expect_identical(attr(f,"certified"),attr(g,"certified"))
+    expect_identical(attr(f,"unique"),attr(g,"unique"))
+    expect_equal(coef(f)[names(g)],coef(g))
+    expect_equal(as.numeric(logLik(f)),as.numeric(logLik(g)),tolerance=1e-14)
   }
   e <- tryCatch(mlsged(0:139,sd=1,nu=.7,xi=1.3,iterlim=1),error=identity)
   expect_s3_class(e,'univariateML_budget')
@@ -614,10 +619,10 @@ test_that("SGED held unit skew transports the four free-shape GED fits", {
   }
 })
 test_that("SGED symmetric free-shape stops carry SGED and uniform coordinates", {
-  e <- tryCatch(mlsged(c(-1,1),sd=.1,xi=1,iterlim=1),error=identity)
-  expect_s3_class(e,"univariateML_unresolved")
-  expect_equal(fit_payload(e)$candidates$xi,c(1,1,1))
-  expect_equal(fit_payload(e)$candidates$nu,c(1,1,1))
+  expect_warning(f <- mlsged(c(-1,1),sd=.1,xi=1,iterlim=1),class="univariateML_restricted")
+  expect_true(attr(f,"certified"))
+  expect_false(attr(f,"unique"))
+  expect_equal(coef(f),c(mean=0,sd=.1,nu=1,xi=1))
   e <- tryCatch(mlsged(c(-1,1),xi=1),error=identity)
   expect_s3_class(e,'univariateML_limit')
   expect_identical(fit_payload(e)$model,'unif')
@@ -1036,4 +1041,22 @@ test_that("sged reports the proved non-unique set and the held singleton", {
   expect_equal(sum(dml(x,f,log=TRUE)),as.numeric(logLik(f)),tolerance=1e-12)
   expect_true(attr(fixed,"unique"))
   expect_null(attr(fixed,"maximizers"))
+})
+
+test_that("sged at xi = 1 returns the ties that ged proves (#122)", {
+  x <- c(-40, -2.1, -.9, -.3, .4, 1.1, 1.8, 55)
+  quiet <- function(e) suppressWarnings(e, classes = "univariateML_restricted")
+  for (held in list(list(), list(sd = 2), list(nu = 1), list(nu = 1, sd = 2))) {
+    g <- quiet(do.call(mlged, c(list(x), held)))
+    s <- quiet(do.call(mlsged, c(list(x), held, xi = 1)))
+    expect_equal(coef(s)[c("mean", "sd", "nu")], coef(g), tolerance = 1e-12)
+    expect_equal(as.numeric(logLik(s)), as.numeric(logLik(g)), tolerance = 1e-12)
+    for (f in list(g, s)) {
+      expect_true(attr(f, "certified"))
+      expect_false(attr(f, "unique"))
+      expect_identical(attr(f, "restricted"), if (is.null(held$nu)) c(nu = "lower") else attr(f, "restricted"))
+    }
+  }
+  expect_warning(mlged(x), class = "univariateML_restricted")
+  expect_warning(mlsged(x, xi = 1), class = "univariateML_restricted")
 })

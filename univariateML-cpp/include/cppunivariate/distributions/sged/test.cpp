@@ -363,13 +363,17 @@ TEST_CASE("sged held-shape certificates expose flat and separated ties") {
   const std::vector<double> x{-1,1};
   const double nan=std::numeric_limits<double>::quiet_NaN();
   for(double nu:{.5,1.})for(bool held_scale:{false,true}) {
+    // GED solves the same problem. It proves these sets except at nu=.5 with
+    // free scale, where it returns an uncertified fit (#122).
     const auto r=cppunivariate::sged_mle(mltest::as_span(x),1e-8,200,nan,held_scale?1:nan,nu,1);
-    CHECK(r.status==cppunivariate::SgedStatus::CertificateFailure);
-    CHECK_FALSE(r.certified);
-    CHECK(r.stop_detail.comparison_tie);
-    REQUIRE(r.stop_detail.candidates.size()==2);
-    CHECK(r.stop_detail.candidates[0].coef[0]==-1);
-    CHECK(r.stop_detail.candidates[1].coef[0]==1);
+    const auto g=cppunivariate::ged_mle(mltest::as_span(x),1e-8,200,nan,held_scale?1:nan,nu);
+    CAPTURE(nu);CAPTURE(held_scale);
+    REQUIRE(r.status==cppunivariate::SgedStatus::Ok);
+    const bool proved=nu==1||held_scale;
+    CHECK(r.certified==proved);CHECK((r.maximizers.size>0)==proved);
+    CHECK(r.maximizers.size==g.maximizers.size);CHECK_FALSE(r.singleton_proved);
+    CHECK(r.logLik==g.comparison_logLik);
+    CHECK(std::abs(r.mu)==(nu==1?0:1));CHECK(r.xi==1);
   }
   const std::vector<double> odd{-2,-1,0,1,3};
   const auto r=cppunivariate::sged_mle(mltest::as_span(odd),1e-8,200,nan,1,1,1);
@@ -620,13 +624,14 @@ TEST_CASE("sged held unit skew transports all four free-shape certificates") {
 TEST_CASE("sged free-shape symmetric stops retain finite and face coordinates") {
   const std::vector<double> x{-1,1};const auto data=mltest::as_span(x);
   const auto tie=cppunivariate::sged_mle(data,1e-10,1,NAN,.1,NAN,1);
-  REQUIRE(tie.status==cppunivariate::SgedStatus::CertificateFailure);
-  CHECK_FALSE(tie.certified);CHECK(tie.stop_detail.comparison_tie);
-  REQUIRE(tie.stop_detail.candidates.size()==3);
-  for(const auto& c:tie.stop_detail.candidates) {
-    CHECK(c.model==cppunivariate::StopModel::None);
-    REQUIRE(c.coef.size()==4);CHECK(c.coef[1]==.1);CHECK(c.coef[2]==1);CHECK(c.coef[3]==1);
-  }
+  REQUIRE(tie.status==cppunivariate::SgedStatus::Ok);
+  CHECK(tie.certified);CHECK_FALSE(tie.stop_detail.comparison_tie);
+  CHECK(tie.mu==0);CHECK(tie.sigma==.1);CHECK(tie.nu==1);CHECK(tie.xi==1);CHECK(tie.restricted==16u);
+  REQUIRE(tie.maximizers.size==1);
+  const auto* box=std::get_if<cppunivariate::Box>(&tie.maximizers.pieces[0].value);
+  REQUIRE(box);
+  CHECK(box->axes[0].range.lower==-1);CHECK(box->axes[0].range.upper==1);
+  CHECK(box->axes[3].range.lower==1);CHECK(box->axes[3].range.upper==1);
   const auto face=cppunivariate::sged_mle(data,1e-10,200,NAN,NAN,NAN,1);
   REQUIRE(face.status==cppunivariate::SgedStatus::UniformBoundary);
   CHECK(face.stop_detail.limit_model==cppunivariate::StopModel::Unif);
@@ -1520,4 +1525,16 @@ TEST_CASE("sged: squared width order uses the exact binary64 endpoints") {
   CHECK(cppunivariate::sged_width_detail::compare(-tiny,tiny,tiny,12)<0);
   const double large=std::numeric_limits<double>::max();
   CHECK(cppunivariate::sged_width_detail::compare(-large,large,large/2,12)>0);
+}
+
+TEST_CASE("sged: a median tie at xi=1 loses once the skew is free (#122)") {
+  const std::vector<double> x{-40,-2,-1,1,2,40};const auto s=mltest::as_span(x);
+  const auto held=cppunivariate::sged_mle(s,1e-10,200,NAN,NAN,NAN,1);
+  REQUIRE(held.status==cppunivariate::SgedStatus::Ok);
+  CHECK(held.certified);CHECK(held.maximizers.size==1);
+  CHECK(held.logLik==doctest::Approx(-6*std::log(172./6)-6).epsilon(1e-13));
+  const auto free=cppunivariate::sged_mle(s,1e-10,200,NAN,NAN,NAN,NAN);
+  REQUIRE(free.status==cppunivariate::SgedStatus::Ok);
+  CHECK(free.logLik==doctest::Approx(-6*std::log((86+2*std::sqrt(1840.))/6)-6).epsilon(1e-12));
+  CHECK(std::abs(std::log(free.xi))==doctest::Approx(.25*std::log(46./40)).epsilon(1e-8));
 }

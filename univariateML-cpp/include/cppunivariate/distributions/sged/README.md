@@ -630,8 +630,30 @@ comparison payload, work count, budget state and numerical failure status are pr
 accepted with the GED parent's certification flag. Unclosed held-sd endpoint
 comparisons retain an accepted finite GED search as uncertified; failed or refuted parent searches remain stops. Free-shape uniqueness is false: at
 $x=(-1,1)$, held $\sigma=0.1$ and $\xi=1$, the entire Laplace
-median interval maximizes likelihood; the fitter retains its two endpoints
-as likelihood-bound comparison witnesses.
+median interval maximizes likelihood. A tie that GED proves in full is returned as
+GED returns it, with `unique = FALSE` and $\xi=1$ appended to the maximizing set.
+
+With the shape also held at $\xi=1$, the SGED certificate runs first. If it stops on
+a tie, the GED fit of the same sample is returned when there is one: the proved set, or
+an accurate fit with `certified = FALSE`.
+
+With $\xi$ and the mean estimated, a Laplace median interval at $\xi=1$ is never a set of
+global maxima, whether the sd is free or held. Let $n$ be even with $x_{(n/2)}<x_{(n/2+1)}$, fix
+$\nu=1$, take $\mu$ inside the median interval, and write $t=\log\xi$, $b$ for the
+Laplace scale and $m$ for the mode. At fixed mean and sd, $b(t)$ is even in $t$ and $m(t)=\mu+O(t)$. The
+log likelihood is
+
+$$
+-n\log\cosh t-n\log(2b)-\frac1b\Bigl(e^{-t}\sum_{x_i>m}(x_i-m)+e^{t}\sum_{x_i<m}(m-x_i)\Bigr).
+$$
+
+At $t=0$ the first two terms have zero derivative, and moving $m$ does not change the sum, because half the
+sample lies on each side. The derivative is therefore $(R-L)/b$ with
+$R=\sum_{x_i>\mu}(x_i-\mu)$ and $L=\sum_{x_i<\mu}(\mu-x_i)$. Since $R-L$ is strictly decreasing in
+$\mu$, it vanishes at one point at most, and every other point of the interval can be
+improved by moving $\xi$. For $x=(-40,-2,-1,1,2,40)$ the tie has log likelihood
+$-6\log(172/6)-6\simeq-26.1344$, while the mode at $1$ with $\xi^4=40/46$ gives
+$-6\log\bigl((86+2\sqrt{1840})/6\bigr)-6\simeq-26.1271$.
 
 For asymmetric held skew with a held public moment, a free shape changes
 the mode-to-mean and scale-to-sd conversions. Those holds cannot be replaced
