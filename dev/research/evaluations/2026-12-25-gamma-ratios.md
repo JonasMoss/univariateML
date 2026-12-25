@@ -198,6 +198,8 @@ The lower maximum also beats the gamma limit. A search that starts from the gamm
 
 ## Open
 
+Tracked in [#140](https://github.com/JonasMoss/univariateML/issues/140).
+
 * A usable explicit bound for the stationary fits in Theorem 5. For Lomax, $a=1$, there are at most [$k-1$ finite winners](2026-12-16-pareto-peaks.md). Whether the same holds for other $a$ is not settled here.
 * Theorem 3 for $a>1$, and sharp bounds in degree two.
 * Whether height ties can be excluded for algebraic data when $a$ is not an integer.
